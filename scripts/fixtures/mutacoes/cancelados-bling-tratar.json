@@ -206,8 +206,8 @@
   {
    "nome": "t29 a lista diz tiktok sem conta",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "x.marketplace === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta ? 'tiktok' : (x.marketplace",
-   "para": "x.marketplace === 'tiktok' && COM_LEITOR.tiktok ? 'tiktok' : (x.marketplace"
+   "de": "(m === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta ? 'tiktok'",
+   "para": "(m === 'tiktok' && COM_LEITOR.tiktok ? 'tiktok'"
   },
   {
    "nome": "m1 o ML não é lido (volta a pergunta)",
@@ -248,14 +248,14 @@
   {
    "nome": "m7 a lista não diz ml",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "(x.marketplace === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function' ? 'ml' : 'admin')",
-   "para": "('admin')"
+   "de": "(m === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function' ? 'ml' : null)",
+   "para": "(null)"
   },
   {
    "nome": "m8 a lista diz ml sem o token",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "(x.marketplace === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function' ? 'ml' : 'admin')",
-   "para": "(x.marketplace === 'ml' ? 'ml' : 'admin')"
+   "de": "(m === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function' ? 'ml' : null)",
+   "para": "(m === 'ml' ? 'ml' : null)"
   },
   {
    "nome": "m9 ML registrado como confirmado pelo admin",

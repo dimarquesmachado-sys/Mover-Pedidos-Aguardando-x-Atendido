@@ -190,6 +190,32 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
     c = cena(); c.aoTk = () => { c.conf[602] = { conferido_em: 'y' }; }; r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.etapa], [false, 'bipado']);
     c = cena(); c.aoLer = (cam) => { if (/nfe/.test(cam)) fs.writeFileSync(path.join(c.dir, T.ARQ), JSON.stringify({ 601: { em: AGORA_ISO, como: 'devolvida' } })); }; r = await c.pedir('?preparar=601&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa], [false, 'ja_tratado']);
 
+    /* ═══ B2. 28/11 — O GALPÃO PRIMEIRO: o app de Expedição (onde ele existe) diz se o pacote saiu ═══ */
+    { const expd = (mapa) => { const idas = []; return { idas, expedicao: { consultar: async (ids) => { idas.push(ids.slice()); if (mapa === 'ESTOURA') throw new Error('fora'); const o = {}; ids.forEach((i) => { if (mapa[i]) o[i] = mapa[i]; }); return o; } } }; };
+      /* a lista: o que SAIU pelo Expedição sai do aviso (vai em saiu_pelo_expedicao); o que estava lá sem bipe não pergunta nada */
+      let x = expd({ 601: 'nao_expedido', 603: 'expedido', 604: 'nao_expedido', 602: 'desconhecido' }); c = cena({ extra: x }); r = await c.pedir('');
+      assert.deepStrictEqual(x.idas, [['601', '602', '603', '604']], 'uma pergunta só, com todos os pendentes');
+      assert.deepStrictEqual(r.pendentes.map((p) => [p.pedido_id, p.confirmacao]), [['601', 'expedicao'], ['602', 'tiktok'], ['604', 'expedicao']], 'ML sem token: quem confirma é o Expedição; TikTok segue lido do TikTok');
+      assert.deepStrictEqual([r.total, r.saiu_pelo_expedicao], [3, [{ pedido_id: '603', numero: 9603, numero_loja: 'ML603', marketplace: 'ml', nf_numero: '131603' }]]);
+      /* preparar/resolver SEM &conferi: o Expedição confirma (Shopee, sem leitor) */
+      x = expd({ 604: 'nao_expedido' }); c = cena({ extra: x }); r = await c.pedir('?preparar=604'); assert.deepStrictEqual([r.ok, r.confirmacao, r.nfe_id], [true, 'expedicao', '7604']);
+      c = cena({ extra: expd({ 604: 'nao_expedido' }) }); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim'); assert.deepStrictEqual([r.ok, c.tratados()[604].confirmacao], [true, 'expedicao']);
+      /* SAIU pelo Expedição: recusa, mesmo com a palavra do admin e mesmo com o marketplace dizendo "sem envio" */
+      c = cena({ extra: expd({ 604: 'expedido' }) }); r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, /Expedição/.test(r.erro), /Devoluções/.test(r.erro)], [false, 'postado', true, true]);
+      c = cena({ extra: expd({ 602: 'expedido' }) }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.etapa, c.tkIdas.length], [false, 'postado', 0], 'nem consulta o TikTok');
+      c = cena({ extra: expd({ 604: 'expedido' }) }); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, c.tratados()], [false, 'postado', null]);
+      /* onde há leitor do marketplace, "não expedido" NÃO dispensa o leitor: os dois têm que concordar */
+      c = cena({ extra: expd({ 602: 'nao_expedido' }) }); c.tk.TK602 = TKCANC('TK602', { line_items: [{ display_status: 'IN_TRANSIT', package_status: 'IN_TRANSIT' }] }); r = await c.pedir('?preparar=602'); assert.strictEqual(r.ok, false, 'o TikTok mostra envio: recusa — ' + JSON.stringify(r).slice(0, 200));
+      c = cena({ extra: expd({ 602: 'nao_expedido' }) }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.confirmacao, c.tkIdas.length], [true, 'tiktok', 1]);
+      /* o Expedição não sabe / não responde / estoura / devolve lixo: tudo como antes (pergunta ao admin) */
+      for (const mapa of [{ 604: 'desconhecido' }, { 604: 'nao_sei' }, {}, 'ESTOURA', { 604: 'qualquer' }]) {
+        c = cena({ extra: expd(mapa) }); r = await c.pedir('?preparar=604'); assert.strictEqual(r.etapa, 'confirme_no_marketplace', JSON.stringify(mapa));
+        r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'admin'], JSON.stringify(mapa));
+        r = await c.pedir(''); assert.deepStrictEqual([r.pendentes.find((p) => p.pedido_id === '604').confirmacao, r.saiu_pelo_expedicao], ['admin', []], JSON.stringify(mapa)); }
+      /* peça torta (sem consultar) ou ausente: ignorada */
+      c = cena({ extra: { expedicao: {} } }); r = await c.pedir(''); assert.deepStrictEqual([r.pendentes.length, r.saiu_pelo_expedicao], [4, []]);
+      c = cena(); r = await c.pedir(''); assert.deepStrictEqual(r.saiu_pelo_expedicao, []); }
+
     /* ═══ C. resolver ═══ */
     for (const qs of ['?resolver=abc&como=devolvida&confirma=sim', '?resolver=602&como=outra&confirma=sim', '?resolver=602&confirma=sim']) { c = cena(); r = await c.pedir(qs); assert.deepStrictEqual([r._s, r.ok, c.lidas.length, c.tratados()], [400, false, 0, null], qs); }
     c = cena(); r = await c.pedir('?resolver=602&como=devolvida'); assert.deepStrictEqual([r.ok, r.etapa, c.lidas.length, c.tratados()], [false, 'confirmacao', 0, null]);

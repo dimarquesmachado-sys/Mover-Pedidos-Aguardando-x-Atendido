@@ -1,0 +1,155 @@
+{
+ "origem": "Consulta ao app de Expedição no aviso dos cancelados (28/11)",
+ "_nota": "lib/checkout/expedicao-consulta, a rota dos cancelados no Bling, a fábrica e a tela",
+ "testes": [
+  "scripts/teste-expedicao-consulta.js",
+  "scripts/teste-cancelados-bling-tratar.js",
+  "scripts/teste-cancelados-bling-aviso.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 http simples serve",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "return x.protocol === 'https:' && !!x.hostname",
+   "para": "return !!x.hostname"
+  },
+  {
+   "nome": "e2 sem chave a peça existe",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!base || !chave) return null;",
+   "para": "if (!base) return null;"
+  },
+  {
+   "nome": "e3 coletado não é expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (p.coletado === true || p.bipado === true || p.status === 'coletado') return 'expedido';",
+   "para": "if (p.bipado === true) return 'expedido';"
+  },
+  {
+   "nome": "e4 bipado não é expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (p.coletado === true || p.bipado === true || p.status === 'coletado') return 'expedido';",
+   "para": "if (p.coletado === true || p.status === 'coletado') return 'expedido';"
+  },
+  {
+   "nome": "e5 'problema' vira não expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "p.conhecido === true && p.status === 'pendente' && p.coletado === false && p.bipado === false",
+   "para": "p.conhecido === true && p.coletado === false && p.bipado === false"
+  },
+  {
+   "nome": "e6 sem bipado declarado vira não expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "p.conhecido === true && p.status === 'pendente' && p.coletado === false && p.bipado === false",
+   "para": "p.conhecido === true && p.status === 'pendente' && p.coletado === false"
+  },
+  {
+   "nome": "e7 desconhecido vira não expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (p.conhecido === false) return 'desconhecido';",
+   "para": "if (p.conhecido === false) return 'nao_expedido';"
+  },
+  {
+   "nome": "e8 segue redirecionamento",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "{ redirect: 'manual', signal:",
+   "para": "{ redirect: 'follow', signal:"
+  },
+  {
+   "nome": "e9 aceita resposta que não é 200",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!r || r.status !== 200) return null;",
+   "para": "if (!r) return null;"
+  },
+  {
+   "nome": "e10 aceita ok:false",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "return d && d.ok === true && d.pedidos",
+   "para": "return d && d.pedidos"
+  },
+  {
+   "nome": "e11 guarda o não sei",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(id, { em: agora(), estado: e });",
+   "para": "guarda.set(id, { em: agora(), estado: e });"
+  },
+  {
+   "nome": "e12 a guarda nunca vence",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);",
+   "para": "if (g) out[id] = g.estado; else falta.push(id);"
+  },
+  {
+   "nome": "e13 lote sem teto",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "for (let i = 0; i < falta.length; i += LOTE) {",
+   "para": "for (let i = 0; i < falta.length; i += 9999) {"
+  },
+  {
+   "nome": "e14 o que não veio vira não expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "? estadoDe(ped[id]) : 'nao_sei';",
+   "para": "? estadoDe(ped[id]) : 'nao_expedido';"
+  },
+  {
+   "nome": "e15 id torto é perguntado",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": ".filter((x) => /^\\d{1,20}$/.test(x)))];",
+   "para": ".filter((x) => x))];"
+  },
+  {
+   "nome": "e16 sem prazo",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "const t = ctl ? setTimeout(() => ctl.abort(), prazoMs) : null;",
+   "para": "const t = null;"
+  },
+  {
+   "nome": "r1 expedido não recusa no tratar",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (exp[id] === 'expedido') return nao('postado', 'o Expedição registra",
+   "para": "if (false) return nao('postado', 'o Expedição registra"
+  },
+  {
+   "nome": "r2 não expedido dispensa o leitor do marketplace",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "    if (mkt === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta) {\n      if (!nlPed) return nao('sem_numero', 'o pedido está sem o número do TikTok",
+   "para": "    if (exp[id] !== 'nao_expedido' && mkt === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta) {\n      if (!nlPed) return nao('sem_numero', 'o pedido está sem o número do TikTok"
+  },
+  {
+   "nome": "r3 desconhecido confirma sozinho",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "    } else if (exp[id] === 'nao_expedido') {\n      confirmacao = 'expedicao';",
+   "para": "    } else if (exp[id]) {\n      confirmacao = 'expedicao';"
+  },
+  {
+   "nome": "r4 expedido fica na lista",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "const ficam = lido.pendentes.filter((x) => exp[String(x.pedido_id)] !== 'expedido');",
+   "para": "const ficam = lido.pendentes;"
+  },
+  {
+   "nome": "r5 lista não diz que o Expedição confirma",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "(exp[String(x.pedido_id)] === 'nao_expedido' ? 'expedicao' : 'admin')",
+   "para": "'admin'"
+  },
+  {
+   "nome": "r6 peça que estoura derruba a rota",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "try { const r = await o.expedicao.consultar(ids); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; }",
+   "para": "const r = await o.expedicao.consultar(ids); return r && typeof r === 'object' ? r : {};"
+  },
+  {
+   "nome": "r7 fábrica não liga a peça",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "        expedicao: require('./expedicao-consulta').criar({ url: process.env['EXPEDICAO_URL_' + String(EMPRESA).toUpperCase()], chave: process.env['EXPEDICAO_KEY_' + String(EMPRESA).toUpperCase()] }),\n",
+   "para": ""
+  },
+  {
+   "nome": "p1 a tela pergunta mesmo com o Expedição confirmando",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": " || t.confirmacao === 'expedicao') ? 'servidor' : 'admin'",
+   "para": ") ? 'servidor' : 'admin'"
+  }
+ ]
+}

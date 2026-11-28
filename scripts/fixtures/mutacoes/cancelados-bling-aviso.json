@@ -230,20 +230,20 @@
   {
    "nome": "u8 TikTok também pergunta ao admin",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };",
-   "para": "{ confere: (t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };"
+   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };",
+   "para": "{ confere: (t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };"
   },
   {
    "nome": "u9 ninguém é perguntado",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };",
+   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };",
    "para": "{ confere: 'servidor', loja: loja };"
   },
   {
    "nome": "u40 o ML lido pelo servidor ainda pergunta",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };",
-   "para": "{ confere: (t.confirmacao === 'tiktok') ? 'servidor' : 'admin', loja: loja };"
+   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };",
+   "para": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };"
   }
  ]
 }
