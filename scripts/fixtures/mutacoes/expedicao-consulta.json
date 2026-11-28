@@ -76,8 +76,14 @@
   {
    "nome": "e12 a guarda nunca vence",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);",
-   "para": "if (g) out[id] = g.estado; else falta.push(id);"
+   "de": "if (!fresco && g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);",
+   "para": "if (!fresco && g) out[id] = g.estado; else falta.push(id);"
+  },
+  {
+   "nome": "e12b fresco não ignora a guarda",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!fresco && g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);",
+   "para": "if (g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);"
   },
   {
    "nome": "e13 lote sem teto",
@@ -136,8 +142,14 @@
   {
    "nome": "r6 peça que estoura derruba a rota",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "try { const r = await o.expedicao.consultar(ids); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; }",
-   "para": "const r = await o.expedicao.consultar(ids); return r && typeof r === 'object' ? r : {};"
+   "de": "try { const r = await o.expedicao.consultar(ids, opc); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; }",
+   "para": "const r = await o.expedicao.consultar(ids, opc); return r && typeof r === 'object' ? r : {};"
+  },
+  {
+   "nome": "r6b a conferência fiscal usa a guarda da lista",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "await naExpedicao([id], { fresco: true });",
+   "para": "await naExpedicao([id]);"
   },
   {
    "nome": "r7 fábrica não liga a peça",

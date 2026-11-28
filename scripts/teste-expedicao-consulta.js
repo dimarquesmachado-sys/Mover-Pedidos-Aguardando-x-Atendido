@@ -36,6 +36,10 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
   /* a guarda: o que DECIDIU não é perguntado de novo por 2 min; "não sei"/"desconhecido" são */
   r = await m.c.consultar(['11', '12', '13', '14']); assert.deepStrictEqual([m.idas.length, m.idas[1][0].includes('ids=13,14&')], [2, true]);
   m.passa(2 * 60 * 1000); await m.c.consultar(['11']); assert.strictEqual(m.idas.length, 3, 'passou a guarda: pergunta de novo');
+  /* fresco: ignora a guarda — bipou depois de a lista carregar, a ação fiscal tem que ver */
+  { let estado = P(); m = mundo(() => ok({ 11: estado })); await m.c.consultar(['11']); estado = P({ bipado: true });
+    assert.deepStrictEqual(await m.c.consultar(['11']), { 11: 'nao_expedido' }, 'a lista usa a guarda');
+    assert.deepStrictEqual(await m.c.consultar(['11'], { fresco: true }), { 11: 'expedido' }, 'fresco pergunta de novo'); assert.strictEqual(m.idas.length, 2); }
   /* lotes de 20 */
   m = mundo((u) => { const ids = /ids=([\d,]+)/.exec(u)[1].split(','); const o = {}; ids.forEach((i) => { o[i] = P(); }); return ok(o); });
   r = await m.c.consultar(Array.from({ length: 45 }, (_, i) => 100 + i)); assert.deepStrictEqual([m.idas.length, Object.keys(r).length, new Set(Object.values(r)).size], [3, 45, 1]);
