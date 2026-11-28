@@ -698,7 +698,15 @@ async function escolherImpressora(){
     if(idx>=0&&idx<lista.length){ localStorage.setItem('gbkp_printer', lista[idx]); toast('Impressora: '+lista[idx]); }
   }catch(e){ toast('Erro: '+e.message); }
 }
+/* 28/11 (GOOD, pedido da Amazon: saiu só a DANFE e a etiqueta de postagem não — "não conseguimos postar hoje"): a etiqueta
+   da Amazon NÃO existe em ZPL, só em PDF (o Bling não tem ZPL dela). O painel pedia o ZPL, recebia o aviso de erro do
+   servidor em texto, e mandava ESSE TEXTO pra Zebra — que não imprime nada, sem acusar. Agora: (1) o que não é ZPL nunca
+   é mandado cru pra Zebra; (2) etiqueta que só existe em PDF é impressa NA ZEBRA pelo caminho do PDF (o mesmo do frete
+   do vendedor no Madeira), com a DANFE 10x15 em seguida. */
+function ehZPL(z){ return typeof z === 'string' && z.indexOf('^XA') >= 0; }
+function urlEtiquetaPdf(id){ return location.origin+'{{PREFIXO}}/etiqueta-pdf/'+id; }
 async function imprimirZPL(zpl){
+  if(!ehZPL(zpl)) throw new Error('a etiqueta não veio em ZPL — nada foi enviado pra Zebra');
   await conectarQZ();
   const printer = await getImpressora();
   if(!printer) throw new Error('Nenhuma impressora encontrada');
@@ -754,6 +762,13 @@ async function imprimirSimplificadoZebra(id){
 // Nunca deixa o funcionário sem imprimir.
 async function imprimirEtiquetaZebra(id){
   const temNf = !!(pedidoAtual && pedidoAtual.nf);
+  if(!ehZPL(zplAtual)){
+    /* etiqueta só em PDF (Amazon; etiqueta anexada em PDF): PDF na Zebra + a DANFE 10x15 à parte. Se o PDF falhar, o erro
+       SOBE (a tela avisa) e a DANFE não sai sozinha — DANFE sem etiqueta de postagem parece "impresso" e não é. */
+    await imprimirPdfNaZebra(urlEtiquetaPdf(id));
+    if(temNf) imprimirSimplificadoZebra(id).catch(()=>{});
+    return { fundida:false, duas:temNf, pdf:true };
+  }
   const jaTem = etiquetaJaTemDanfe(pedidoAtual && pedidoAtual.marketplace, zplAtual, pedidoAtual && pedidoAtual.nf);
   if(!temNf || jaTem){ await imprimirZPL(zplAtual); return { fundida:false, duas:false }; }
   try{
@@ -799,8 +814,9 @@ async function imprimirEtiqueta(id, zpl){
   if(modoEtiqueta()==='a4' || ehPedidoMadeira(id)){
     window.open(location.origin+'{{PREFIXO}}/etiqueta-pdf/'+id, '_blank');  // Madeira em A4, ou modo A4 — imprime pelo navegador
   }else{
-    const z = zpl || await fetch('{{PREFIXO}}/etiqueta/'+id).then(r=>r.text());
-    await imprimirZPL(z);  // Zebra (QZ Tray)
+    const z = ehZPL(zpl) ? zpl : await fetch('{{PREFIXO}}/etiqueta/'+id).then(r=>r.text());
+    if(ehZPL(z)) await imprimirZPL(z);  // Zebra (QZ Tray)
+    else await imprimirPdfNaZebra(urlEtiquetaPdf(id));   // 28/11: etiqueta só em PDF (Amazon) — PDF na Zebra
   }
 }
 function aplicarModoLabel(){
@@ -1921,7 +1937,7 @@ async function finalizar(modo){
     else              toast('🖨 etiqueta enviada'+(temNf?' · DANFE já vem junto':''));
   }else{
     // etiqueta na Zebra + NF completa em A4 no navegador
-    try{ await imprimirZPL(zplAtual); }
+    try{ await imprimirEtiqueta(id, zplAtual); }   /* 28/11: pelo imprimirEtiqueta — etiqueta só em PDF (Amazon) vai pelo caminho do PDF */
     catch(e){ toast('Falha na etiqueta: '+e.message); return; }
     if(temNf) window.open(location.origin+'{{PREFIXO}}/danfe/'+id, '_blank');
   }

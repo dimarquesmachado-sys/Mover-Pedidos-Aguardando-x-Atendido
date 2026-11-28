@@ -1,0 +1,87 @@
+{
+ "origem": "Etiqueta só em PDF (Amazon) na Zebra (28/11)",
+ "_nota": "lib/checkout/painel/painel-galpao.html — impressão",
+ "testes": [
+  "scripts/teste-etiqueta-pdf-zebra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "z1 texto de erro vai cru pra Zebra",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!ehZPL(zpl)) throw new Error('a etiqueta não veio em ZPL — nada foi enviado pra Zebra');\n",
+   "para": ""
+  },
+  {
+   "nome": "z2 a etiqueta só em PDF não vai pelo PDF (o bug)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!ehZPL(zplAtual)){\n",
+   "para": "  if(false){\n"
+  },
+  {
+   "nome": "z3 a DANFE não sai depois do PDF",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(temNf) imprimirSimplificadoZebra(id).catch(()=>{});\n    return { fundida:false, duas:temNf, pdf:true };",
+   "para": "    return { fundida:false, duas:temNf, pdf:true };"
+  },
+  {
+   "nome": "z4 DANFE sai mesmo sem NF",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(temNf) imprimirSimplificadoZebra(id).catch(()=>{});\n    return { fundida:false, duas:temNf, pdf:true };",
+   "para": "    imprimirSimplificadoZebra(id).catch(()=>{});\n    return { fundida:false, duas:temNf, pdf:true };"
+  },
+  {
+   "nome": "z5 PDF que falha é engolido e a DANFE sai sozinha",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    await imprimirPdfNaZebra(urlEtiquetaPdf(id));\n    if(temNf)",
+   "para": "    try{ await imprimirPdfNaZebra(urlEtiquetaPdf(id)); }catch(e){}\n    if(temNf)"
+  },
+  {
+   "nome": "z6 reimprimir reaproveita o texto de erro",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "const z = ehZPL(zpl) ? zpl : await fetch(",
+   "para": "const z = zpl ? zpl : await fetch("
+  },
+  {
+   "nome": "z7 reimprimir sem ZPL não vai pelo PDF",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    else await imprimirPdfNaZebra(urlEtiquetaPdf(id));   // 28/11",
+   "para": "    else void 0;   // 28/11"
+  },
+  {
+   "nome": "z8 reimprimir manda o PDF mesmo tendo ZPL",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(ehZPL(z)) await imprimirZPL(z);  // Zebra (QZ Tray)",
+   "para": "    if(false) await imprimirZPL(z);  // Zebra (QZ Tray)"
+  },
+  {
+   "nome": "z9 finalizar com NF em A4 manda cru",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "try{ await imprimirEtiqueta(id, zplAtual); }   /* 28/11",
+   "para": "try{ await imprimirZPL(zplAtual); }   /* 28/11"
+  },
+  {
+   "nome": "z10 qualquer texto passa por ZPL",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "function ehZPL(z){ return typeof z === 'string' && z.indexOf('^XA') >= 0; }",
+   "para": "function ehZPL(z){ return typeof z === 'string' && z.length > 0; }"
+  },
+  {
+   "nome": "z11 o PDF vai pra impressora da NF",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "async function imprimirPdfNaZebra(url){\n  await conectarQZ();\n  const printer = await getImpressora();",
+   "para": "async function imprimirPdfNaZebra(url){\n  await conectarQZ();\n  const printer = await getImpressoraNF();"
+  },
+  {
+   "nome": "z12 o PDF é pedido em outra rota",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "function urlEtiquetaPdf(id){ return location.origin+'{{PREFIXO}}/etiqueta-pdf/'+id; }",
+   "para": "function urlEtiquetaPdf(id){ return location.origin+'{{PREFIXO}}/etiqueta/'+id; }"
+  },
+  {
+   "nome": "z13 PDF que não veio é impresso assim mesmo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const printer = await getImpressora();   // a Zebra (térmica)\n  if(!printer) throw new Error('Nenhuma impressora encontrada');\n  const resp = await fetch(url);\n  if(!resp.ok) throw new Error('PDF '+resp.status);",
+   "para": "  const printer = await getImpressora();   // a Zebra (térmica)\n  if(!printer) throw new Error('Nenhuma impressora encontrada');\n  const resp = await fetch(url);"
+  }
+ ]
+}
