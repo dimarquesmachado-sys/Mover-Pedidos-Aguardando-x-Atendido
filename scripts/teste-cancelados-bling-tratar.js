@@ -87,7 +87,7 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
     c = cena(); r = await c.pedir('');
     assert.deepStrictEqual(r.pendentes.map((x) => [x.pedido_id, x.acao, x.confirmacao, x.marketplace_nome]), [['601', 'devolucao', 'admin', 'Mercado Livre'], ['602', 'devolucao', 'tiktok', 'TikTok'], ['603', 'cancelar', 'admin', 'Mercado Livre'], ['604', 'devolucao', 'admin', 'Shopee']]);
     c = cena({ extra: { tiktokConta: null } }); r = await c.pedir(''); assert.strictEqual(r.pendentes[1].confirmacao, 'admin', 'empresa sem conta do TikTok: quem confirma é o admin');
-    assert.deepStrictEqual(Object.keys(R.COM_LEITOR), ['tiktok'], 'o ML só entra aqui depois de calibrado com caso real');
+    assert.deepStrictEqual(Object.keys(R.COM_LEITOR), ['tiktok', 'ml'], '28/11: o Mercado Livre entrou (leitura conferida com 3 vendas reais)');
 
     /* ═══ A. preparar ═══ */
     /* TikTok: o TikTok confirma sozinho */
@@ -143,7 +143,41 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
     c = cena(); c.ped[602] = PED(602, { numeroLoja: '' }); c.nfe[7602] = NF(602, { numeroPedidoLoja: null }); r = await c.pedir('?preparar=602&conferi=sim'); assert.deepStrictEqual([r.etapa, c.tkIdas.length], ['sem_numero', 0]);
     /* o número consultado no TikTok é o do PEDIDO no Bling, agora */
     c = cena(); c.ped[602] = PED(602, { numeroLoja: ' TK602 ' }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, c.tkIdas], [true, [['TK602', 'conta-emp']]]);
-    /* sem leitor (ML, Shopee…): só com a palavra do admin */
+    /* 28/11 — MERCADO LIVRE: com o token do ML o SERVIDOR confere (sem pergunta ao admin). A venda cancelada cujo envio não está
+       nem esteve enviado = pode devolver; sinal de envio = Devoluções; ativa / não sei = não trato. O conferi do admin não passa por cima. */
+    { const mlMundo = (ordens, envios, packs) => { const idasML = []; return { idasML, garantirTokenML: async () => 'tok-ml', fetchML: async (u, opt) => { idasML.push(u.replace('https://api.mercadolibre.com', '')); assert.strictEqual(opt.headers.Authorization, 'Bearer tok-ml');
+        const mo = /\/orders\/([^/]+)$/.exec(u), me = /\/shipments\/([^/]+)$/.exec(u), mp = /\/packs\/([^/]+)$/.exec(u); const d = mo ? ordens[mo[1]] : (me ? envios[me[1]] : (mp ? (packs || {})[mp[1]] : null));
+        if (d === 'ESTOURA') throw new Error('rede'); if (typeof d === 'number') return { ok: false, status: d, json: async () => ({}) }; return d ? { ok: true, status: 200, json: async () => d } : { ok: false, status: 404, json: async () => ({}) }; } }; };
+      const CANC = { id: 'ML601', status: 'cancelled', shipping: { id: 55 }, buyer: { nickname: 'FULANO' } };
+      let w = mlMundo({ ML601: CANC }, { 55: { status: 'cancelled', tracking_number: 'X1' } });
+      c = cena({ extra: w }); r = await c.pedir('');
+      assert.deepStrictEqual(r.pendentes.map((x) => [x.pedido_id, x.confirmacao]), [['601', 'ml'], ['602', 'tiktok'], ['603', 'ml'], ['604', 'admin']], 'a lista diz que no ML quem confere é o servidor');
+      r = await c.pedir('?preparar=601');
+      assert.deepStrictEqual([r.ok, r.confirmacao, r.nfe_id, w.idasML, c.tkIdas.length], [true, 'ml', '7601', ['/orders/ML601', '/shipments/55'], 0], 'sem &conferi: o servidor leu o ML e confirmou');
+      assert.ok(!/FULANO/.test(JSON.stringify(r)));
+      /* resolver devolvida: também sem conferi, e o registro diz quem confirmou */
+      w = mlMundo({ ML601: CANC }, { 55: { status: 'cancelled' } }); c = cena({ extra: w }); r = await c.pedir('?resolver=601&como=devolvida&confirma=sim'); assert.deepStrictEqual([r.ok, c.tratados()[601].confirmacao], [true, 'ml']);
+      /* venda sem envio criado */
+      w = mlMundo({ ML601: { id: 'ML601', status: 'cancelled', shipping: {} } }, {}); c = cena({ extra: w }); r = await c.pedir('?preparar=601'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'ml']);
+      /* sinal de envio: é do Devoluções — e o conferi do admin NÃO passa por cima */
+      for (const st of ['shipped', 'delivered', 'not_delivered']) { w = mlMundo({ ML601: CANC }, { 55: { status: st } }); c = cena({ extra: w }); r = await c.pedir('?preparar=601&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, /Devoluções/.test(r.erro)], [false, 'postado', true], st); }
+      w = mlMundo({ ML601: CANC }, { 55: { status: 'cancelled', status_history: { date_shipped: '2026-11-25T10:00:00Z' } } }); c = cena({ extra: w }); r = await c.pedir('?preparar=601&conferi=sim'); assert.strictEqual(r.etapa, 'postado', 'o histórico com data de envio também é sinal');
+      /* venda que o ML não mostra cancelada */
+      w = mlMundo({ ML601: { id: 'ML601', status: 'paid', shipping: { id: 55 } } }, {}); c = cena({ extra: w }); r = await c.pedir('?preparar=601&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa], [false, 'ativo']);
+      /* não sei: o envio não veio; o ML fora; a venda não existe; token que falha; leitura que estoura */
+      for (const [ord, env] of [[{ ML601: CANC }, {}], [{ ML601: CANC }, { 55: 500 }], [{ ML601: 500 }, {}], [{}, {}], [{ ML601: 429 }, {}], [{ ML601: 'ESTOURA' }, {}], [{ ML601: CANC }, { 55: { status: '' } }]]) {
+        w = mlMundo(ord, env); c = cena({ extra: w }); r = await c.pedir('?preparar=601&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa], [false, 'nao_sei'], JSON.stringify([ord, env]).slice(0, 80)); assert.strictEqual(c.tratados(), null); }
+      w = mlMundo({ ML601: CANC }, { 55: { status: 'cancelled' } }); w.garantirTokenML = async () => { throw new Error('token'); }; c = cena({ extra: w }); r = await c.pedir('?preparar=601&conferi=sim'); assert.deepStrictEqual([r.etapa, /sem token do Mercado Livre/.test(r.erro), w.idasML.length], ['nao_sei', true, 0]);
+      /* carrinho (o Bling guarda o número do pack): só passa se TODAS as vendas dele estiverem canceladas sem envio */
+      const PK = { ML601: { orders: [{ id: 'A1' }, { id: 'A2' }] } };
+      w = mlMundo({ A1: { id: 'A1', status: 'cancelled', shipping: { id: 61 } }, A2: { id: 'A2', status: 'cancelled', shipping: { id: 62 } } }, { 61: { status: 'cancelled' }, 62: { status: 'cancelled' } }, PK); c = cena({ extra: w }); r = await c.pedir('?preparar=601'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'ml']);
+      w = mlMundo({ A1: { id: 'A1', status: 'cancelled', shipping: { id: 61 } }, A2: { id: 'A2', status: 'cancelled', shipping: { id: 62 } } }, { 61: { status: 'cancelled' }, 62: { status: 'shipped' } }, PK); c = cena({ extra: w }); r = await c.pedir('?preparar=601'); assert.strictEqual(r.etapa, 'postado');
+      w = mlMundo({ A1: { id: 'A1', status: 'cancelled', shipping: { id: 61 } }, A2: { id: 'A2', status: 'paid' } }, { 61: { status: 'cancelled' } }, PK); c = cena({ extra: w }); r = await c.pedir('?preparar=601'); assert.strictEqual(r.etapa, 'ativo');
+      /* o número consultado é o do PEDIDO no Bling agora; sem número não consulta */
+      w = mlMundo({ ML601: CANC }, { 55: { status: 'cancelled' } }); c = cena({ extra: w }); c.ped[601] = PED(601, { numeroLoja: '' }); c.nfe[7601] = NF(601, { numeroPedidoLoja: null }); r = await c.pedir('?preparar=601&conferi=sim'); assert.deepStrictEqual([r.etapa, w.idasML.length], ['sem_numero', 0]);
+      /* Shopee (sem leitor) segue pela palavra do admin, mesmo com o token do ML presente */
+      w = mlMundo({}, {}); c = cena({ extra: w }); r = await c.pedir('?preparar=604'); assert.strictEqual(r.etapa, 'confirme_no_marketplace'); r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.confirmacao, w.idasML.length], [true, 'admin', 0]); }
+    /* sem leitor (Shopee…; e o ML na empresa que não passa o token dele): só com a palavra do admin */
     for (const [id, nome] of [['601', 'Mercado Livre'], ['604', 'Shopee']]) {
       for (const cf of ['', '&conferi=nao', '&conferi=1']) { c = cena(); r = await c.pedir('?preparar=' + id + cf); assert.deepStrictEqual([r.ok, r.etapa, r.erro.includes(nome), c.tkIdas.length], [false, 'confirme_no_marketplace', true, 0], id + cf); }
       c = cena(); r = await c.pedir('?preparar=' + id + '&conferi=SIM'); assert.deepStrictEqual([r.ok, r.confirmacao, r.nfe_id, c.tkIdas.length], [true, 'admin', '7' + id, 0]);

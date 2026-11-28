@@ -123,6 +123,12 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.deepStrictEqual([n.obs.confirma.length, /você CONFERIU no Mercado Livre que essa venda foi cancelada SEM ENVIO/.test(n.obs.confirma[1]), /caso do Devoluções/.test(n.obs.confirma[1]), n.obs.buscas[0]], [2, true, true, '/emp/cancelados-bling?resolver=22&como=devolvida&confirma=sim&conferi=sim']);
   n = nav({ lista: LISTA, confirma: (m) => !/CONFERIU/.test(m) }); await n.f.checarCancBling(); n.obs.buscas.length = 0; await n.f.resolverCancBling('22', '2002', 'devolvida');
   assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas, n.obs.toasts], [2, [], []], 'sem o sim do admin, nada é chamado');
+  /* 28/11: no MERCADO LIVRE lido pelo servidor (confirmacao 'ml') a tela também não pergunta nem manda conferi */
+  { const L2 = { ok: true, pendentes: [P({ pedido_id: '55', numero: 2055, confirmacao: 'ml', acao: 'devolucao', horas_desde_a_emissao: 50 })] };
+    n = nav({ lista: L2, preparar: { ok: true, nfe_id: '9055' }, ponte: { ok: true, resultado: { idNotaDevolucao: 1, numero: '2', emitida: true } } }); await n.f.checarCancBling();
+    assert.ok(!/sem envio/.test(n.el.innerHTML), 'sem o lembrete de conferir no marketplace'); n.obs.buscas.length = 0;
+    await n.f.resolverCancBling('55', '2055', 'devolvida'); assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0]], [1, '/emp/cancelados-bling?resolver=55&como=devolvida&confirma=sim']);
+    n.obs.buscas.length = 0; n.obs.confirma.length = 0; await n.f.gerarDevolucaoCancBling('55', '2055', '131188'); assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0]], [1, '/emp/cancelados-bling?preparar=55']); }
   /* pedido que a tela não conhece (lista ainda não carregou): trata como "o admin confere" */
   n = nav({ lista: LISTA }); await n.f.resolverCancBling('777', '7', 'devolvida'); assert.deepStrictEqual([n.obs.confirma.length, /no marketplace que/.test(n.obs.confirma[1]), /conferi=sim/.test(n.obs.buscas[0])], [2, true, true]);
 

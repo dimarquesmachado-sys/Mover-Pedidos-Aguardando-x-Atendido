@@ -48,18 +48,6 @@
    "para": "passou das 24 h do cancelamento)'; bts = bDevolvi + ' ' + bCancelei; }"
   },
   {
-   "nome": "u8 TikTok também pergunta ao admin",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "{ confere: t.confirmacao === 'tiktok' ? 'servidor' : 'admin', loja: loja };",
-   "para": "{ confere: 'admin', loja: loja };"
-  },
-  {
-   "nome": "u9 ninguém é perguntado",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "{ confere: t.confirmacao === 'tiktok' ? 'servidor' : 'admin', loja: loja };",
-   "para": "{ confere: 'servidor', loja: loja };"
-  },
-  {
    "nome": "u10 pedido desconhecido passa sem pergunta",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "const de = _cbDe[pid] || { confere: 'admin', loja: 'marketplace' };",
@@ -238,6 +226,24 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "const trava = 'bling:' + pid;\n  if(!souAdmin() || _cmFazendo[trava]) return;\n  if(!confirm('Gerar",
    "para": "const trava = pid;\n  if(!souAdmin() || _cmFazendo[trava]) return;\n  if(!confirm('Gerar"
+  },
+  {
+   "nome": "u8 TikTok também pergunta ao admin",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };",
+   "para": "{ confere: (t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };"
+  },
+  {
+   "nome": "u9 ninguém é perguntado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };",
+   "para": "{ confere: 'servidor', loja: loja };"
+  },
+  {
+   "nome": "u40 o ML lido pelo servidor ainda pergunta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };",
+   "para": "{ confere: (t.confirmacao === 'tiktok') ? 'servidor' : 'admin', loja: loja };"
   }
  ]
 }

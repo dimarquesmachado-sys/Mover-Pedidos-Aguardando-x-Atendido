@@ -72,24 +72,6 @@
    "para": "if (false) return nao('nota_de_outro_pedido'"
   },
   {
-   "nome": "t12 TikTok com envio passa",
-   "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "if (v === 'cancelado_depois_de_postado') return nao('postado'",
-   "para": "if (false) return nao('postado'"
-  },
-  {
-   "nome": "t13 TikTok ativo passa",
-   "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "if (v === 'ativo') return nao('ativo'",
-   "para": "if (false) return nao('ativo'"
-  },
-  {
-   "nome": "t14 TikTok não sei passa",
-   "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "if (v !== 'cancelado_antes_postagem') return nao('nao_sei', 'não consegui ler",
-   "para": "if (false) return nao('nao_sei', 'não consegui ler"
-  },
-  {
    "nome": "t15 TikTok que não devolve o pedido passa",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
    "de": "if (!ped) return nao('nao_sei', (tk && tk.erro",
@@ -174,12 +156,6 @@
    "para": "try { void 0; }"
   },
   {
-   "nome": "t29 a lista diz tiktok sem conta",
-   "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "x.marketplace === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta ? 'tiktok' : 'admin'",
-   "para": "x.marketplace === 'tiktok' && COM_LEITOR.tiktok ? 'tiktok' : 'admin'"
-  },
-  {
    "nome": "t30 TikTok sem conta tenta ler",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
    "de": "if (mkt === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta) {",
@@ -228,10 +204,94 @@
    "para": "if (false) delete todos[k]; }\n  todos[id] = campos;"
   },
   {
+   "nome": "t29 a lista diz tiktok sem conta",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "x.marketplace === 'tiktok' && COM_LEITOR.tiktok && o.tiktokConta ? 'tiktok' : (x.marketplace",
+   "para": "x.marketplace === 'tiktok' && COM_LEITOR.tiktok ? 'tiktok' : (x.marketplace"
+  },
+  {
+   "nome": "m1 o ML não é lido (volta a pergunta)",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "} else if (mkt === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function') {",
+   "para": "} else if (false) {"
+  },
+  {
+   "nome": "m2 ML com envio passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (v === 'cancelado_depois_de_postado') return nao('postado', 'o Mercado Livre mostra",
+   "para": "if (false) return nao('postado', 'o Mercado Livre mostra"
+  },
+  {
+   "nome": "m3 ML ativo passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (v === 'ativo') return nao('ativo', 'o Mercado Livre não mostra",
+   "para": "if (false) return nao('ativo', 'o Mercado Livre não mostra"
+  },
+  {
+   "nome": "m4 ML não sei passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (v !== 'cancelado_antes_postagem') return nao('nao_sei', 'não consegui ler o estado da venda no Mercado Livre",
+   "para": "if (false) return nao('nao_sei', 'não consegui ler o estado da venda no Mercado Livre"
+  },
+  {
+   "nome": "m5 ML que não devolve a venda passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (!lido) return nao('nao_sei', (ml && ml.erro",
+   "para": "if (false) return nao('nao_sei', (ml && ml.erro"
+  },
+  {
+   "nome": "m6 ML sem número consulta assim mesmo",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (!nlPed) return nao('sem_numero', 'o pedido está sem o número do Mercado Livre",
+   "para": "if (false) return nao('sem_numero', 'o pedido está sem o número do Mercado Livre"
+  },
+  {
+   "nome": "m7 a lista não diz ml",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "(x.marketplace === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function' ? 'ml' : 'admin')",
+   "para": "('admin')"
+  },
+  {
+   "nome": "m8 a lista diz ml sem o token",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "(x.marketplace === 'ml' && COM_LEITOR.ml && typeof o.garantirTokenML === 'function' ? 'ml' : 'admin')",
+   "para": "(x.marketplace === 'ml' ? 'ml' : 'admin')"
+  },
+  {
+   "nome": "m9 ML registrado como confirmado pelo admin",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "      confirmacao = 'ml';",
+   "para": "      confirmacao = 'admin';"
+  },
+  {
+   "nome": "m10 o número do ML vem do registro",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "ml = await L.consultarML([nlPed], 1);",
+   "para": "ml = await L.consultarML([reg.numero_loja + 'x'], 1);"
+  },
+  {
+   "nome": "t12 TikTok com envio passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (v === 'cancelado_depois_de_postado') return nao('postado', 'o TikTok mostra",
+   "para": "if (false) return nao('postado', 'o TikTok mostra"
+  },
+  {
+   "nome": "t13 TikTok ativo passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (v === 'ativo') return nao('ativo', 'o TikTok não mostra",
+   "para": "if (false) return nao('ativo', 'o TikTok não mostra"
+  },
+  {
+   "nome": "t14 TikTok não sei passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (v !== 'cancelado_antes_postagem') return nao('nao_sei', 'não consegui ler o estado do pedido no TikTok",
+   "para": "if (false) return nao('nao_sei', 'não consegui ler o estado do pedido no TikTok"
+  },
+  {
    "nome": "t38 pedido sem número do TikTok consulta assim mesmo",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "if (!nlPed) return nao('sem_numero'",
-   "para": "if (false) return nao('sem_numero'"
+   "de": "if (!nlPed) return nao('sem_numero', 'o pedido está sem o número do TikTok",
+   "para": "if (false) return nao('sem_numero', 'o pedido está sem o número do TikTok"
   }
  ]
 }
