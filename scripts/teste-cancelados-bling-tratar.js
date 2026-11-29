@@ -237,6 +237,38 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       c = cena(); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: false, respondeu: null });
       c = cena({ reg: { rodou_em: 'x', pedidos: {} }, extra: { expedicao: { consultar: async () => ({}) } } }); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: true, respondeu: null }, 'sem pendente não há o que perguntar'); }
 
+    /* ═══ B4. 29/11 — venda do Mercado Livre tratada: "OK" nas observações da venda lá ═══ */
+    { const NL = '2000019000000603';
+      const mlNotas = (op) => { op = op || {}; const idas = [], gravadas = []; return { idas, gravadas, garantirTokenML: async () => 'tok-ml', fetchML: async (u, opt) => { const cam = u.replace('https://api.mercadolibre.com', ''), met = (opt && opt.method) || 'GET'; idas.push(met + ' ' + cam);
+        const R = (st, d) => ({ ok: st < 300, status: st, json: async () => d });
+        if (/\/notes$/.test(cam) && met === 'POST') { if (op.post) return R(op.post, {}); gravadas.push(JSON.parse(opt.body).note); return R(201, {}); }
+        if (/\/notes$/.test(cam)) return R(200, [{ results: (op.ja || []).map((n) => ({ note: n })) }]);
+        if (cam === '/orders/' + NL) return R(200, { id: NL, status: 'cancelled', shipping: {} });
+        return R(404, {}); } }; };
+      const comNumero = () => { const g = REG(); g.pedidos[603].numero_loja = NL; return g; };
+      /* "já cancelei": a nota está cancelada no Bling → registra E anota no ML */
+      let w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
+      assert.deepStrictEqual([r.ok, r.ml_nota, w.gravadas, c.tratados()[603].como, c.tratados()[603].ml_nota], [true, { ok: true, anotadas: 1, ja_tinha: 0 }, ['OK - NF ' + r.resolvido.nf_numero + ' cancelada - via Checkout Offline'], 'cancelada', 'ok']);
+      assert.deepStrictEqual(w.idas.slice(-2), ['GET /orders/' + NL + '/notes', 'POST /orders/' + NL + '/notes'], 'a nota só vai DEPOIS de tudo conferido');
+      /* devolução com o número: o texto leva as duas notas */
+      w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); c.ped[603] = PED(603, { numeroLoja: NL }); c.nfe[7603] = NF(603, { numeroPedidoLoja: NL }); r = await c.pedir('?resolver=603&como=devolvida&confirma=sim&devolucao_id=555&devolucao_numero=131700');
+      assert.deepStrictEqual([r.ok, r.ml_nota && r.ml_nota.ok, w.gravadas], [true, true, ['OK - NF de devolução 131700 (da NF ' + r.resolvido.nf_numero + ') - pedido ' + r.resolvido.numero + ' - via Checkout Offline']], JSON.stringify(r).slice(0, 300));
+      /* o ML recusa a nota: o tratamento FICA (já registrado), e a resposta diz */
+      w = mlNotas({ post: 403 }); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
+      assert.deepStrictEqual([r.ok, r.ml_nota.ok, r.ml_nota.etapa, c.tratados()[603].como, c.tratados()[603].ml_nota], [true, false, 'nota_403', 'cancelada', 'nota_403']); assert.ok(!/tok-ml/.test(JSON.stringify(r)));
+      /* já tinha o OK: não repete */
+      w = mlNotas({ ja: ['OK - NF 0131603 cancelada - via Checkout Offline'] }); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
+      assert.deepStrictEqual([r.resolvido.nf_numero, r.ml_nota, w.gravadas], ['0131603', { ok: true, anotadas: 0, ja_tinha: 1 }, []]);
+      /* devolução sem o número da devolução: o texto não inventa */
+      w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); c.ped[603] = PED(603, { numeroLoja: NL }); c.nfe[7603] = NF(603, { numeroPedidoLoja: NL }); r = await c.pedir('?resolver=603&como=devolvida&confirma=sim');
+      assert.deepStrictEqual(w.gravadas, ['OK - NF de devolução (da NF ' + r.resolvido.nf_numero + ') - pedido ' + r.resolvido.numero + ' - via Checkout Offline']);
+      assert.ok(/^\d+$/.test(String(r.resolvido.numero)), 'o pedido é o número do Bling');
+      /* pedido que NÃO resolveu não anota nada */
+      w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ml_nota, w.gravadas.length, w.idas.some((x) => /notes/.test(x))], [false, undefined, 0, false], 'nota ainda autorizada: nada no ML');
+      /* outro marketplace, ou empresa sem token do ML: nem tenta */
+      w = mlNotas(); c = cena({ extra: w }); c.nfe[7604] = NF(604, { situacao: 2 }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ml_nota, w.idas.length], [true, undefined, 0]);
+      c = cena({ reg: comNumero() }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ml_nota], [true, undefined]); }
+
     /* ═══ C. resolver ═══ */
     for (const qs of ['?resolver=abc&como=devolvida&confirma=sim', '?resolver=602&como=outra&confirma=sim', '?resolver=602&confirma=sim']) { c = cena(); r = await c.pedir(qs); assert.deepStrictEqual([r._s, r.ok, c.lidas.length, c.tratados()], [400, false, 0, null], qs); }
     c = cena(); r = await c.pedir('?resolver=602&como=devolvida'); assert.deepStrictEqual([r.ok, r.etapa, c.lidas.length, c.tratados()], [false, 'confirmacao', 0, null]);

@@ -1334,6 +1334,12 @@ async function _cbPedir(qs, grava){
     return corpo && typeof corpo === 'object' ? corpo : { ok: false, erro: 'sem resposta do servidor — tente de novo' };
   }catch(e){ return { ok: false, erro: 'falha de comunicação — tente de novo' }; }
 }
+/* 29/11: venda do Mercado Livre tratada — o servidor escreve "OK" nas observações da venda lá (ml_nota); a tela diz se deu */
+function _cbNotaML(d){
+  const m = d && d.ml_nota; if(!m || typeof m !== 'object') return '';
+  if(m.ok === true) return m.anotadas > 0 ? ' · "OK" anotado no Mercado Livre' : ' · o "OK" já estava no Mercado Livre';
+  return ' · ⚠️ não anotei o "OK" no Mercado Livre (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';
+}
 async function resolverCancBling(pid, numero, como){
   const trava = 'bling:' + pid;
   if(!souAdmin() || _cmFazendo[trava]) return;
@@ -1343,7 +1349,7 @@ async function resolverCancBling(pid, numero, como){
   _cmFazendo[trava] = true;
   try{
     const d = await _cbPedir('resolver=' + encodeURIComponent(pid) + '&como=' + encodeURIComponent(como) + '&confirma=sim' + conferi, true);
-    toast(d.ok === true ? '✓ pedido ' + numero + ': nota tratada — saiu do aviso' : '⚠️ pedido ' + numero + ': ' + String(d.erro || 'sem resposta'), d.ok === true ? 7000 : 12000);
+    toast(d.ok === true ? '✓ pedido ' + numero + ': nota tratada — saiu do aviso' + _cbNotaML(d) : '⚠️ pedido ' + numero + ': ' + String(d.erro || 'sem resposta'), d.ok === true ? (_cbNotaML(d).indexOf('⚠️') !== -1 ? 12000 : 7000) : 12000);
   } finally { delete _cmFazendo[trava]; checarCancBling(); }
 }
 const _CB_AVISO_TOOLBOX = {
@@ -1369,7 +1375,7 @@ async function gerarDevolucaoCancBling(pid, numero, nf){
     const notaDevId = String((volta.ok ? feito.idNotaDevolucao : volta.idNotaDevolucao) || ''), notaDevNum = String((volta.ok ? feito.numero : volta.numero) || '');
     if(volta.ok && feito.emitida !== false){
       const fim = await _cbPedir('resolver=' + encodeURIComponent(pid) + '&como=devolvida&confirma=sim' + conferi + (notaDevId ? '&devolucao_id=' + encodeURIComponent(notaDevId) : '') + (notaDevNum ? '&devolucao_numero=' + encodeURIComponent(notaDevNum) : ''), true);
-      toast(fim.ok === true ? '✓ NF de devolução ' + notaDevNum + ' emitida — pedido ' + numero + ' saiu do aviso' : '✓ devolução ' + notaDevNum + ' emitida, mas não consegui dar baixa no aviso (' + String(fim.erro || 'sem resposta') + ') — toque em "já gerei a devolução"', 12000);
+      toast(fim.ok === true ? '✓ NF de devolução ' + notaDevNum + ' emitida — pedido ' + numero + ' saiu do aviso' + _cbNotaML(fim) : '✓ devolução ' + notaDevNum + ' emitida, mas não consegui dar baixa no aviso (' + String(fim.erro || 'sem resposta') + ') — toque em "já gerei a devolução"', 12000);
     } else if(volta.ok || volta.codigo === 'RASCUNHO_CRIADO'){
       toast('⚠️ a NF de devolução ' + (notaDevNum || notaDevId) + ' foi CRIADA no Bling mas não emitiu — emita ela por lá (não gere de novo) e depois toque em "já gerei a devolução". ' + String(volta.erro || '').slice(0, 160), 20000);
     } else if(_CB_AVISO_TOOLBOX[volta.codigo]){

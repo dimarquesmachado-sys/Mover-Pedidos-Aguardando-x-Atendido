@@ -112,6 +112,11 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
   assert.deepStrictEqual([n.obs.confirma.length, /a nota já foi CANCELADA no Bling\?/.test(n.obs.confirma[0]), /sai deste aviso/.test(n.obs.confirma[0])], [1, true, true], 'cancelada não pergunta do marketplace');
   assert.deepStrictEqual([n.obs.buscas, n.obs.toasts], [['/emp/cancelados-bling?resolver=27521125832&como=cancelada&confirma=sim', '/emp/cancelados-bling'], [['✓ pedido 125573: nota tratada — saiu do aviso', 7000]]]);
+  /* 29/11: venda do ML — o servidor diz se anotou o "OK" nas observações da venda; a tela repete */
+  for (const [ml, txt, ms] of [[{ ok: true, anotadas: 1, ja_tinha: 0 }, ' · "OK" anotado no Mercado Livre', 7000], [{ ok: true, anotadas: 0, ja_tinha: 1 }, ' · o "OK" já estava no Mercado Livre', 7000],
+    [{ ok: false, etapa: 'nota_403', erro: 'o Mercado Livre respondeu 403 ao gravar a observação' }, ' · ⚠️ não anotei o "OK" no Mercado Livre (o Mercado Livre respondeu 403 ao gravar a observação)', 12000], [{ ok: false }, ' · ⚠️ não anotei o "OK" no Mercado Livre (sem resposta)', 12000], ['torto', '', 7000]]) {
+    n = nav({ lista: LISTA, resolver: { ok: true, resolvido: {}, ml_nota: ml } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+    assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ pedido 125573: nota tratada — saiu do aviso' + txt, ms], JSON.stringify(ml)); }
   /* o servidor recusa: mostra o motivo dele */
   n = nav({ lista: LISTA, resolver: { ok: false, etapa: 'nao_cancelada', erro: 'a nota 131189 ainda NÃO aparece cancelada no Bling' } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
   assert.deepStrictEqual(n.obs.toasts, [['⚠️ pedido 125573: a nota 131189 ainda NÃO aparece cancelada no Bling', 12000]]);
@@ -157,6 +162,8 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.deepStrictEqual(n.obs.buscas, ['/emp/cancelados-bling?preparar=22&conferi=sim', '/emp/cancelados-bling?resolver=22&como=devolvida&confirma=sim&conferi=sim&devolucao_id=5550001&devolucao_numero=131700', '/emp/cancelados-bling']);
   assert.deepStrictEqual(n.obs.ponte, [{ empresa: 'empresa-x', idNFOriginal: '9022', idLoja: '204', idsFiscais: { idEmpresaControl: '1', idNaturezaDevolucaoEntrada: '2' }, emitir: true }]);
   assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ NF de devolução 131700 emitida — pedido 2002 saiu do aviso', 12000]);
+  n = nav({ lista: LISTA, preparar: PREP, ponte: OKTB, resolver: { ok: true, ml_nota: { ok: true, anotadas: 1 } } }); await n.f.checarCancBling(); await n.f.gerarDevolucaoCancBling('22', '2002', '131099');
+  assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ NF de devolução 131700 emitida — pedido 2002 saiu do aviso · "OK" anotado no Mercado Livre', 12000], 'a devolução também diz do OK');
   /* TikTok: sem pergunta e sem conferi; sem loja e sem ids fiscais vai null */
   n = nav({ lista: LISTA, preparar: { ok: true, nfe_id: 9033 }, ponte: OKTB }); await n.f.checarCancBling(); n.obs.buscas.length = 0; await n.f.gerarDevolucaoCancBling('33', '2003', '131000');
   assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0], n.obs.buscas[1], n.obs.ponte[0]], [1, '/emp/cancelados-bling?preparar=33', '/emp/cancelados-bling?resolver=33&como=devolvida&confirma=sim&devolucao_id=5550001&devolucao_numero=131700', { empresa: 'empresa-x', idNFOriginal: '9033', idLoja: null, idsFiscais: null, emitir: true }]);
