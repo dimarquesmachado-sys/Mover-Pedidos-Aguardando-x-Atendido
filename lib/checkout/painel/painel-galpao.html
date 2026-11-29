@@ -1296,7 +1296,7 @@ async function checarCancBling(){
     for(const t of lista.pendentes.slice(0,10)){
       const pid = _nfaLimpo(t.pedido_id), num = _nfaLimpo(t.numero || t.pedido_id), nf = _nfaLimpo(t.nf_numero || ''), nfe = _nfaLimpo(t.nfe_id || '');
       const loja = _nfaLimpo(t.marketplace_nome || 'marketplace');
-      _cbDe[pid] = { confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml') ? 'servidor' : 'admin', loja: loja };   /* 28/11: o Mercado Livre também é lido pelo servidor */
+      _cbDe[pid] = { confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };   /* 28/11: o Mercado Livre também é lido pelo servidor; e, onde há app de Expedição, é ele quem diz que o pacote não saiu */
       const notaLink = nfe ? '<a href="https://www.bling.com.br/notas.fiscais.php#edit/' + nfe + '" target="_blank" rel="noopener" style="color:#fecaca"><b>NF ' + nf + '</b></a>' : '<b>NF ' + nf + '</b>';
       const bCancelei = _cmBotao('resolverCancBling', pid, num, 'cancelada', '✓ já cancelei a NF', true, 'o servidor confere no Bling se a nota está cancelada e tira o pedido deste aviso');
       const bDevolvi = _cmBotao('resolverCancBling', pid, num, 'devolvida', '✓ já gerei a devolução', true, 'só se a NF de devolução já foi emitida no Bling: tira o pedido deste aviso');

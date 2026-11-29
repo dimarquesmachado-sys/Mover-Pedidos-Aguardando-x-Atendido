@@ -129,6 +129,12 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
     assert.ok(!/sem envio/.test(n.el.innerHTML), 'sem o lembrete de conferir no marketplace'); n.obs.buscas.length = 0;
     await n.f.resolverCancBling('55', '2055', 'devolvida'); assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0]], [1, '/emp/cancelados-bling?resolver=55&como=devolvida&confirma=sim']);
     n.obs.buscas.length = 0; n.obs.confirma.length = 0; await n.f.gerarDevolucaoCancBling('55', '2055', '131188'); assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0]], [1, '/emp/cancelados-bling?preparar=55']); }
+  /* 28/11: quando o EXPEDIÇÃO confirma que o pacote não saiu (confirmacao 'expedicao'), a tela também não pergunta — em qualquer marketplace */
+  { const L3 = { ok: true, pendentes: [P({ pedido_id: '66', numero: 2066, marketplace: 'shopee', marketplace_nome: 'Shopee', confirmacao: 'expedicao', acao: 'devolucao', horas_desde_a_emissao: 50 })] };
+    n = nav({ lista: L3, preparar: { ok: true, nfe_id: '9066' }, ponte: { ok: true, resultado: { idNotaDevolucao: 1, numero: '2', emitida: true } } }); await n.f.checarCancBling();
+    assert.ok(!/sem envio/.test(n.el.innerHTML), 'sem o lembrete de conferir no marketplace'); n.obs.buscas.length = 0;
+    await n.f.resolverCancBling('66', '2066', 'devolvida'); assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0]], [1, '/emp/cancelados-bling?resolver=66&como=devolvida&confirma=sim']);
+    n.obs.buscas.length = 0; n.obs.confirma.length = 0; await n.f.gerarDevolucaoCancBling('66', '2066', '131188'); assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0]], [1, '/emp/cancelados-bling?preparar=66']); }
   /* pedido que a tela não conhece (lista ainda não carregou): trata como "o admin confere" */
   n = nav({ lista: LISTA }); await n.f.resolverCancBling('777', '7', 'devolvida'); assert.deepStrictEqual([n.obs.confirma.length, /no marketplace que/.test(n.obs.confirma[1]), /conferi=sim/.test(n.obs.buscas[0])], [2, true, true]);
 
