@@ -1,0 +1,130 @@
+{
+ "origem": "'OK' nas observações da venda no Mercado Livre depois de tratar a nota (29/11)",
+ "_nota": "lib/checkout/ml-nota-venda + a rota dos cancelados no Bling",
+ "testes": [
+  "scripts/teste-ml-nota-venda.js",
+  "scripts/teste-cancelados-bling-tratar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 grava sem ler as notas",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "      if (!tem.ok) return { ok: false, etapa: 'nota_' + tem.http, erro: 'o Mercado Livre respondeu ' + tem.http + ' ao ler as observações da venda', vendas, anotadas, ja_tinha: jaTinha };\n",
+   "para": ""
+  },
+  {
+   "nome": "n2 repete a nota",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "if (notasDe(tem.d).some((t) => String(t).replace(/\\s+/g, ' ').trim() === texto)) { jaTinha++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "n3 nota parecida conta como igual",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": ".trim() === texto)) { jaTinha++; continue; }",
+   "para": ".trim().indexOf('OK') === 0)) { jaTinha++; continue; }"
+  },
+  {
+   "nome": "n4 POST que falha vira sucesso",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "      if (!p.ok) return { ok: false, etapa: 'nota_' + p.http, erro: 'o Mercado Livre respondeu ' + p.http + ' ao gravar a observação', vendas, anotadas, ja_tinha: jaTinha };\n",
+   "para": ""
+  },
+  {
+   "nome": "n5 qualquer falha da venda tenta o pack",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "      if (v.http !== 404) return { ok: false, etapa: 'venda', erro: 'o Mercado Livre respondeu ' + v.http + ' ao ler a venda' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n6 pack gigante é anotado",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "      if (vendas.length > VENDAS_MAX) return { ok: false, etapa: 'pack', erro: 'carrinho com ' + vendas.length + ' vendas — não anoto por aqui' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n7 número torto vai pra URL",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "if (!/^\\d{6,20}$/.test(n)) return { ok: false, etapa: 'sem_numero'",
+   "para": "if (!n) return { ok: false, etapa: 'sem_numero'"
+  },
+  {
+   "nome": "n8 texto sem corte",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": ".trim().slice(0, LIMITE);",
+   "para": ".trim();"
+  },
+  {
+   "nome": "n9 sem token segue",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "    if (!token) return { ok: false, etapa: 'sem_token', erro: 'sem token do Mercado Livre' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n10 id torto do pack entra",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": ".filter((x) => /^\\d{6,20}$/.test(x)) : [];",
+   "para": ".filter((x) => x) : [];"
+  },
+  {
+   "nome": "n11 só a primeira venda do pack",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "    for (const id of vendas) {",
+   "para": "    for (const id of vendas.slice(0, 1)) {"
+  },
+  {
+   "nome": "n12 nota vazia é gravada",
+   "arquivo": "lib/checkout/ml-nota-venda.js",
+   "de": "    if (!texto) return { ok: false, etapa: 'sem_texto', erro: 'nota vazia' };\n",
+   "para": ""
+  },
+  {
+   "nome": "m1 a rota não anota no ML",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "      if (reg.marketplace === 'ml' && typeof o.garantirTokenML === 'function') {\n        const texto",
+   "para": "      if (false) {\n        const texto"
+  },
+  {
+   "nome": "m2 anota em venda de outro marketplace",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "      if (reg.marketplace === 'ml' && typeof o.garantirTokenML === 'function') {\n        const texto",
+   "para": "      if (typeof o.garantirTokenML === 'function') {\n        const texto"
+  },
+  {
+   "nome": "m3 falha no ML some da resposta",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "mlNota ? { ml_nota: mlNota } : {}, base, { so_leitura: false }));",
+   "para": "{}, base, { so_leitura: false }));"
+  },
+  {
+   "nome": "m4 o registro não guarda o resultado da nota",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "Object.assign({}, campos, { ml_nota: mlNota.ok ? 'ok' : mlNota.etapa })",
+   "para": "Object.assign({}, campos)"
+  },
+  {
+   "nome": "m5 texto da devolução sem o número",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "(campos.devolucao_numero ? ' ' + campos.devolucao_numero : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m6 texto do cancelamento trocado",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "    if (como === 'cancelada') return 'OK - NF ' + nf + ' cancelada - via Checkout Offline';",
+   "para": "    if (como !== 'cancelada') return 'OK - NF ' + nf + ' cancelada - via Checkout Offline';"
+  },
+  {
+   "nome": "m7 devolução sem o pedido do Bling",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "(ped ? ' - pedido ' + ped : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m8 sem o 'via Checkout Offline'",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "(ped ? ' - pedido ' + ped : '') + ' - via Checkout Offline';",
+   "para": "(ped ? ' - pedido ' + ped : '');"
+  }
+ ]
+}
