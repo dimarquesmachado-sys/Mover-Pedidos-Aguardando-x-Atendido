@@ -1,0 +1,141 @@
+{
+ "origem": "Toolbox 2.1.24 — ocorrência no histórico do pedido do Bling (29/11)",
+ "_nota": "bg-devolucoes (adicionarOcorrencia) e ct-devolucoes (a ponte)",
+ "testes": [
+  "scripts/teste-toolbox-ocorrencia-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 sem escapar o texto",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "e('ocorrencia', ocorrXjx(texto))",
+   "para": "e('ocorrencia', texto)"
+  },
+  {
+   "nome": "t2 situação errada no corpo",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "e('id', sit.id) + e('valor', sit.valor)",
+   "para": "e('id', sit.id) + e('valor', sit.id)"
+  },
+  {
+   "nome": "t3 manda e-mail",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "e('enviarEmail', 'undefined')",
+   "para": "e('enviarEmail', 'true')"
+  },
+  {
+   "nome": "t4 sem o segundo argumento",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "'&xajaxargs[]=' + encodeURIComponent(obj) + '&xajaxargs[]=true'",
+   "para": "'&xajaxargs[]=' + encodeURIComponent(obj)"
+  },
+  {
+   "nome": "t5 hora em UTC",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "timeZone: 'America/Sao_Paulo', day:",
+   "para": "timeZone: 'UTC', day:"
+  },
+  {
+   "nome": "t7 qualquer 200 é anotou",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  return achou ? { ok: true } : { ok: false, codigo: 'FALHA', erro: 'o Bling respondeu, mas a ocorrencia nao apareceu no historico' };",
+   "para": "  return { ok: true };"
+  },
+  {
+   "nome": "t8 situação não confere",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "limpa(o.ocorrencia) === limpa(esperado.texto) && o.situacao && String(o.situacao.id) === String(esperado.situacaoId)",
+   "para": "limpa(o.ocorrencia) === limpa(esperado.texto)"
+  },
+  {
+   "nome": "t9 errors ignorado",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (Array.isArray(d.errors) && d.errors.length) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "t10 login não reconhecido",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "codigo: /login|senha|entrar/i.test(t.slice(0, 3000)) ? 'NAO_LOGADO' : 'FALHA'",
+   "para": "codigo: 'FALHA'"
+  },
+  {
+   "nome": "t11 HTTP ≠ 200 aceito",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (status !== 200) return { ok: false, codigo: 'FALHA', erro: 'o Bling respondeu ' + (status || 'nada') };\n",
+   "para": ""
+  },
+  {
+   "nome": "t12 situação personalizada passa",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "const OCORR_SITUACOES = { 12: { id: 12, valor: 2, nome: 'Cancelado' } };",
+   "para": "const OCORR_SITUACOES = { 12: { id: 12, valor: 2, nome: 'Cancelado' }, 15: { id: 15, valor: 2, nome: 'Cancelado' } };"
+  },
+  {
+   "nome": "t13 ativa a aba",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  const tab = await ocorrAcharAba();\n  if (!tab) return { ok: false, codigo: 'SEM_ABA'",
+   "para": "  const tab = await ocorrAcharAba(); if (tab) await chrome.tabs.update(tab.id, { active: true });\n  if (!tab) return { ok: false, codigo: 'SEM_ABA'"
+  },
+  {
+   "nome": "t14 aba dormindo serve",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "const vivas = (tabs || []).filter((t) => t && !t.discarded && t.id != null);",
+   "para": "const vivas = (tabs || []).filter((t) => t && t.id != null);"
+  },
+  {
+   "nome": "t15 qualquer aba do bling",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "tabs = await chrome.tabs.query({ url: 'https://www.bling.com.br/*' });",
+   "para": "tabs = await chrome.tabs.query({ url: 'https://*.bling.com.br/*' });"
+  },
+  {
+   "nome": "t16 sem prazo",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "      new Promise((ok) => setTimeout(() => ok('PRAZO'), OCORR_PRAZO_MS + 5000)),\n",
+   "para": ""
+  },
+  {
+   "nome": "t17 id torto passa",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (!/^\\d{6,20}$/.test(idPedido)) return { ok: false, codigo: 'FALHA', erro: 'pedido do Bling invalido' };",
+   "para": "if (!idPedido) return { ok: false, codigo: 'FALHA', erro: 'pedido do Bling invalido' };"
+  },
+  {
+   "nome": "t18 texto comprido passa",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (!texto || texto.length > 200) return { ok: false, codigo: 'FALHA', erro: 'texto da ocorrencia vazio",
+   "para": "if (!texto) return { ok: false, codigo: 'FALHA', erro: 'texto da ocorrencia vazio"
+  },
+  {
+   "nome": "t19 o fundo não atende",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (msg && msg.tipo === 'BLING_OCORRENCIA_ADICIONAR') {",
+   "para": "  if (msg && msg.tipo === 'BLING_OCORRENCIA_ADICIONARX') {"
+  },
+  {
+   "nome": "t20 na aba sem a sessão",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    const r = await fetch(p.url, { method: 'POST', credentials: 'include', signal:",
+   "para": "    const r = await fetch(p.url, { method: 'POST', signal:"
+  },
+  {
+   "nome": "c1 a ponte não leva",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "  if (!event.data || event.data.tipo !== 'GOOD_BRIDGE_OCORRENCIA') return;",
+   "para": "  if (!event.data || event.data.tipo !== 'GOOD_BRIDGE_OCORRENCIAX') return;"
+  },
+  {
+   "nome": "c2 a ponte inventa sucesso",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "ok: !!(r && r.ok === true), codigo:",
+   "para": "ok: true, codigo:"
+  },
+  {
+   "nome": "c3 o PONG não diz que sabe",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "    ocorrencia: true,\n  }, '*');",
+   "para": "  }, '*');"
+  }
+ ]
+}

@@ -44,6 +44,9 @@ window.addEventListener('message', (event) => {
   window.postMessage({
     tipo: 'GOOD_BRIDGE_PONG',
     versao: BRIDGE_VERSAO,
+    /* 2.1.24: a versao da TOOLBOX (a do manifesto) - o checkout so pede a ocorrencia no Bling a quem sabe faze-la */
+    toolbox: (function () { try { return chrome.runtime.getManifest().version; } catch (e) { return null; } })(),
+    ocorrencia: true,
   }, '*');
 });
 
@@ -100,6 +103,19 @@ window.addEventListener('message', async (event) => {
     // Erro ao falar com background (extensao foi desabilitada/recarregada)
     responder(false, null, 'Extensao indisponivel: ' + (err.message || String(err)) + '. Se voce acabou de recarregar a extensao, recarregue esta pagina do painel (Ctrl+Shift+R).', { codigo: 'FALHA' });
   }
+});
+
+// 2.1.24 - o checkout pede pra anotar uma ocorrencia no historico do pedido de venda do Bling
+window.addEventListener('message', async (event) => {
+  if (event.source !== window) return;
+  if (!event.data || event.data.tipo !== 'GOOD_BRIDGE_OCORRENCIA') return;
+  const requisicaoId = event.data.requisicaoId;
+  const responder = (r) => window.postMessage({ tipo: 'GOOD_BRIDGE_RESPOSTA', requisicaoId, ok: !!(r && r.ok === true), codigo: (r && r.codigo) || null, erro: (r && r.erro) || null }, '*');
+  if (!chrome.runtime || !chrome.runtime.id) { responder({ ok: false, codigo: 'FALHA', erro: 'a Toolbox foi atualizada: recarregue esta pagina (Ctrl+Shift+R)' }); return; }
+  try {
+    const r = await Promise.race([chrome.runtime.sendMessage({ tipo: 'BLING_OCORRENCIA_ADICIONAR', payload: event.data.payload }), new Promise((ok) => setTimeout(() => ok(null), 40000))]);
+    responder(r || { ok: false, codigo: 'TIMEOUT', erro: 'a Toolbox nao respondeu em 40 s' });
+  } catch (err) { responder({ ok: false, codigo: 'FALHA', erro: 'Toolbox indisponivel: ' + String((err && err.message) || err).slice(0, 120) }); }
 });
 
 console.log('[GOOD Devolucoes Bridge] content.js v' + BRIDGE_VERSAO + ' carregado');
