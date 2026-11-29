@@ -142,13 +142,13 @@
   {
    "nome": "p3 a devolução não diz do OK",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "' saiu do aviso' + _cbNotaML(fim) :",
-   "para": "' saiu do aviso' :"
+   "de": "' saiu do aviso' + _cbNotaML(fim) + (await",
+   "para": "' saiu do aviso' + (await"
   },
   {
    "nome": "p4 falha do ML some rápido",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "(_cbNotaML(d).indexOf('⚠️') !== -1 ? 12000 : 7000)",
+   "de": "extra.indexOf('⚠️') !== -1 ? 12000 : 7000",
    "para": "7000"
   },
   {

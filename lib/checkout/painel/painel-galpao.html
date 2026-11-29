@@ -1342,6 +1342,37 @@ function _cbNotaML(d){
   if(m.ok === true) return m.anotadas > 0 ? ' · "OK" anotado ' + onde : ' · o "OK" já estava ' + onde;
   return ' · ⚠️ não anotei o "OK" ' + onde + ' (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';
 }
+/* 29/11 — a Toolbox (2.1.24+) anota uma OCORRÊNCIA no histórico do pedido no Bling (GOOD_BRIDGE_OCORRENCIA). Pergunta
+   antes (o PONG diz se ela sabe): Toolbox antiga ou ausente é "não anotei", nunca espera à toa. Sem resposta = "não sei". */
+function _cbPedirOcorrencia(payload){
+  return new Promise(function(ok){
+    const rid = 'oc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    let feito = false, sabe = false, t1 = null, t2 = null;
+    function fim(r){ if(feito) return; feito = true; window.removeEventListener('message', h); clearTimeout(t1); clearTimeout(t2); ok(r); }
+    function h(ev){
+      if(ev.source !== window || !ev.data) return;
+      if(ev.data.tipo === 'GOOD_BRIDGE_PONG' && !sabe){
+        if(ev.data.ocorrencia === true){ sabe = true; window.postMessage({ tipo: 'GOOD_BRIDGE_OCORRENCIA', requisicaoId: rid, payload: payload }, '*'); }
+        else fim({ ok: false, codigo: 'VERSAO', erro: 'a Toolbox desta página é antiga — atualize para a 2.1.24 ou mais nova' });
+        return;
+      }
+      if(ev.data.tipo === 'GOOD_BRIDGE_RESPOSTA' && ev.data.requisicaoId === rid) fim(ev.data);
+    }
+    window.addEventListener('message', h);
+    window.postMessage({ tipo: 'GOOD_BRIDGE_PING' }, '*');
+    t1 = setTimeout(function(){ if(!sabe) fim({ ok: false, codigo: 'SEM_TOOLBOX', erro: 'Toolbox não encontrada nesta página (computador, navegador desta empresa)' }); }, 2500);
+    t2 = setTimeout(function(){ fim({ ok: false, codigo: 'TIMEOUT', erro: 'a Toolbox não respondeu a tempo' }); }, 45000);
+  });
+}
+/* 29/11: o "OK" também no HISTÓRICO do pedido no Bling (pela Toolbox 2.1.24) — só na situação "Cancelado" padrão (12) */
+async function _cbOcorrenciaBling(d){
+  const o = d && d.ocorrencia_bling; if(!o || typeof o !== 'object' || !o.pedido_id || !o.texto) return '';
+  if(Number(o.situacao_id) !== 12) return ' · ⚠️ não anotei no histórico do Bling (o pedido não está na situação "Cancelado" padrão)';
+  let r = null;
+  try{ r = await _cbPedirOcorrencia({ idPedido: String(o.pedido_id), texto: String(o.texto), situacaoId: 12 }); }catch(e){ r = null; }
+  if(r && r.ok === true) return ' · "OK" anotado no histórico do Bling';
+  return ' · ⚠️ não anotei no histórico do Bling (' + String((r && r.erro) || 'sem resposta').slice(0, 120) + ')';
+}
 async function resolverCancBling(pid, numero, como){
   const trava = 'bling:' + pid;
   if(!souAdmin() || _cmFazendo[trava]) return;
@@ -1351,7 +1382,10 @@ async function resolverCancBling(pid, numero, como){
   _cmFazendo[trava] = true;
   try{
     const d = await _cbPedir('resolver=' + encodeURIComponent(pid) + '&como=' + encodeURIComponent(como) + '&confirma=sim' + conferi, true);
-    toast(d.ok === true ? '✓ pedido ' + numero + ': nota tratada — saiu do aviso' + _cbNotaML(d) : '⚠️ pedido ' + numero + ': ' + String(d.erro || 'sem resposta'), d.ok === true ? (_cbNotaML(d).indexOf('⚠️') !== -1 ? 12000 : 7000) : 12000);
+    if(d.ok === true){
+      const extra = _cbNotaML(d) + (await _cbOcorrenciaBling(d));
+      toast('✓ pedido ' + numero + ': nota tratada — saiu do aviso' + extra, extra.indexOf('⚠️') !== -1 ? 12000 : 7000);
+    } else toast('⚠️ pedido ' + numero + ': ' + String(d.erro || 'sem resposta'), 12000);
   } finally { delete _cmFazendo[trava]; checarCancBling(); }
 }
 const _CB_AVISO_TOOLBOX = {
@@ -1377,7 +1411,7 @@ async function gerarDevolucaoCancBling(pid, numero, nf){
     const notaDevId = String((volta.ok ? feito.idNotaDevolucao : volta.idNotaDevolucao) || ''), notaDevNum = String((volta.ok ? feito.numero : volta.numero) || '');
     if(volta.ok && feito.emitida !== false){
       const fim = await _cbPedir('resolver=' + encodeURIComponent(pid) + '&como=devolvida&confirma=sim' + conferi + (notaDevId ? '&devolucao_id=' + encodeURIComponent(notaDevId) : '') + (notaDevNum ? '&devolucao_numero=' + encodeURIComponent(notaDevNum) : ''), true);
-      toast(fim.ok === true ? '✓ NF de devolução ' + notaDevNum + ' emitida — pedido ' + numero + ' saiu do aviso' + _cbNotaML(fim) : '✓ devolução ' + notaDevNum + ' emitida, mas não consegui dar baixa no aviso (' + String(fim.erro || 'sem resposta') + ') — toque em "já gerei a devolução"', 12000);
+      toast(fim.ok === true ? '✓ NF de devolução ' + notaDevNum + ' emitida — pedido ' + numero + ' saiu do aviso' + _cbNotaML(fim) + (await _cbOcorrenciaBling(fim)) : '✓ devolução ' + notaDevNum + ' emitida, mas não consegui dar baixa no aviso (' + String(fim.erro || 'sem resposta') + ') — toque em "já gerei a devolução"', 12000);
     } else if(volta.ok || volta.codigo === 'RASCUNHO_CRIADO'){
       toast('⚠️ a NF de devolução ' + (notaDevNum || notaDevId) + ' foi CRIADA no Bling mas não emitiu — emita ela por lá (não gere de novo) e depois toque em "já gerei a devolução". ' + String(volta.erro || '').slice(0, 160), 20000);
     } else if(_CB_AVISO_TOOLBOX[volta.codigo]){

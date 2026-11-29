@@ -31,10 +31,16 @@ const BLOCO = (AJUDA + _lm[0] + html.slice(i0, i1 + FIM.length)).split('{{PREFIX
 function nav(op) {
   op = op || {};
   const el = { style: { display: 'none' }, innerHTML: '' };
-  const obs = { buscas: [], toasts: [], confirma: [], intervalos: [], ponte: [], vivas: 0 };
+  const obs = { buscas: [], toasts: [], confirma: [], intervalos: [], ponte: [], vivas: 0, ocorr: [] };
   const cx = { el, obs, admin: op.admin !== false, lista: op.lista, resolver: op.resolver === undefined ? { ok: true } : op.resolver, preparar: op.preparar,
     confirma: op.confirma === undefined ? () => true : op.confirma, viva: op.viva !== false, ponte: op.ponte, rede: false, segura: null };
-  const f = new Function('document', 'fetch', 'setInterval', 'souAdmin', 'confirm', 'toast', '_nfaPonteViva', '_nfaPedirDevolucao', 'carregarLista',
+  /* 29/11: a página fala com a Toolbox por window.postMessage — uma janela de mentira faz o papel da Toolbox (PONG e resposta) */
+  const ouv = [];
+  const janela = { addEventListener: (k, fn) => ouv.push(fn), removeEventListener: (k, fn) => { const i = ouv.indexOf(fn); if (i >= 0) ouv.splice(i, 1); },
+    postMessage: (m) => { const manda = (dado) => Promise.resolve().then(() => ouv.slice().forEach((fn) => fn({ source: janela, data: dado })));
+      if (m.tipo === 'GOOD_BRIDGE_PING') { if (op.toolbox !== 'AUSENTE') manda(Object.assign({ tipo: 'GOOD_BRIDGE_PONG', versao: '1.4.3' }, op.toolbox === 'ANTIGA' ? {} : { toolbox: '2.1.24', ocorrencia: true })); }
+      else if (m.tipo === 'GOOD_BRIDGE_OCORRENCIA') { obs.ocorr.push(m.payload); if (op.outra) manda({ tipo: 'GOOD_BRIDGE_RESPOSTA', requisicaoId: 'de-outra-coisa', ok: true }); const r = op.ocorr === undefined ? { ok: true } : op.ocorr; if (r !== 'MUDO') manda(Object.assign({ tipo: 'GOOD_BRIDGE_RESPOSTA', requisicaoId: m.requisicaoId }, r || {})); } } };
+  const f = new Function('document', 'fetch', 'setInterval', 'souAdmin', 'confirm', 'toast', '_nfaPonteViva', '_nfaPedirDevolucao', 'carregarLista', 'window',
     BLOCO + '\nreturn { checarCancMkt, checarCancBling, resolverCancBling, gerarDevolucaoCancBling };')(
     { getElementById: (id) => (id === 'cancBling' && !op.semEl ? el : null) },   /* a caixa do aviso de cima não existe aqui: ele não consulta nada */
     async (u, o) => {
@@ -45,7 +51,8 @@ function nav(op) {
       return { json: async () => { if (resp === 'TORTO') throw new Error('json'); return resp; } };
     },
     (fn, ms) => obs.intervalos.push(ms), () => cx.admin, (m) => { obs.confirma.push(m); return cx.confirma(m); }, (m, ms) => obs.toasts.push([m, ms]),
-    async () => { obs.vivas++; return cx.viva; }, async (payload) => { obs.ponte.push(payload); return typeof cx.ponte === 'function' ? cx.ponte(payload) : cx.ponte; }, async () => { throw new Error('este aviso não mexe na fila'); });
+    async () => { obs.vivas++; return cx.viva; }, async (payload) => { obs.ponte.push(payload); return typeof cx.ponte === 'function' ? cx.ponte(payload) : cx.ponte; }, async () => { throw new Error('este aviso não mexe na fila'); },
+    janela);
   cx.f = f;
   return cx;
 }
@@ -121,6 +128,29 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   for (const [sh, txt, ms] of [[{ ok: true, anotadas: 1 }, ' · "OK" anotado na Shopee', 7000], [{ ok: true, anotadas: 0, ja_tinha: 1 }, ' · o "OK" já estava na Shopee', 7000], [{ ok: false, erro: 'o serviço da Shopee ainda não tem a rota das observações' }, ' · ⚠️ não anotei o "OK" na Shopee (o serviço da Shopee ainda não tem a rota das observações)', 12000]]) {
     n = nav({ lista: LISTA, resolver: { ok: true, resolvido: {}, shopee_nota: sh } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
     assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ pedido 125573: nota tratada — saiu do aviso' + txt, ms], JSON.stringify(sh)); }
+  /* 29/11 — o "OK" no HISTÓRICO do pedido no Bling (Toolbox 2.1.24): só na "Cancelado" padrão (12), e a tela diz se deu */
+  { const OB = (sid) => ({ pedido_id: '27536712940', texto: 'OK - NF 131255 cancelada - pedido 125646 - via Checkout Offline', situacao_id: sid });
+    for (const [ob, ocorr, txt, ms, pediu] of [[OB(12), { ok: true }, ' · "OK" anotado no histórico do Bling', 7000, 1],
+      [OB(12), { ok: false, codigo: 'VERSAO', erro: 'a Toolbox desta página é antiga — atualize para a 2.1.24 ou mais nova' }, ' · ⚠️ não anotei no histórico do Bling (a Toolbox desta página é antiga — atualize para a 2.1.24 ou mais nova)', 12000, 1],
+      [OB(12), { ok: false, codigo: 'SITUACAO', erro: 'o pedido esta numa situacao de cancelamento personalizada' }, ' · ⚠️ não anotei no histórico do Bling (o pedido esta numa situacao de cancelamento personalizada)', 12000, 1], [OB(12), { ok: 'sim' }, ' · ⚠️ não anotei no histórico do Bling (sem resposta)', 12000, 1],
+      [OB(15), { ok: true }, ' · ⚠️ não anotei no histórico do Bling (o pedido não está na situação "Cancelado" padrão)', 12000, 0], [OB(null), { ok: true }, ' · ⚠️ não anotei no histórico do Bling (o pedido não está na situação "Cancelado" padrão)', 12000, 0],
+      [undefined, { ok: true }, '', 7000, 0], [{ pedido_id: '1' }, { ok: true }, '', 7000, 0]]) {
+      n = nav({ lista: LISTA, resolver: Object.assign({ ok: true, resolvido: {} }, ob === undefined ? {} : { ocorrencia_bling: ob }), ocorr: ocorr }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+      assert.deepStrictEqual([n.obs.toasts[n.obs.toasts.length - 1], n.obs.ocorr.length], [['✓ pedido 125573: nota tratada — saiu do aviso' + txt, ms], pediu], JSON.stringify([ob, ocorr]));
+      if (pediu) assert.deepStrictEqual(n.obs.ocorr[0], { idPedido: '27536712940', texto: 'OK - NF 131255 cancelada - pedido 125646 - via Checkout Offline', situacaoId: 12 }); }
+    /* Toolbox antiga (o PONG não diz que sabe) ou ausente: não pede, e diz */
+    n = nav({ lista: LISTA, resolver: { ok: true, ocorrencia_bling: OB(12) }, toolbox: 'ANTIGA' }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+    assert.deepStrictEqual([n.obs.toasts[n.obs.toasts.length - 1], n.obs.ocorr.length], [['✓ pedido 125573: nota tratada — saiu do aviso · ⚠️ não anotei no histórico do Bling (a Toolbox desta página é antiga — atualize para a 2.1.24 ou mais nova)', 12000], 0]);
+    n = nav({ lista: LISTA, resolver: { ok: true, ocorrencia_bling: OB(12) }, toolbox: 'AUSENTE' }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+    assert.ok(/não anotei no histórico do Bling \(Toolbox não encontrada/.test(n.obs.toasts[n.obs.toasts.length - 1][0]), 'sem Toolbox: espera ~2,5 s e diz');
+    /* a resposta de OUTRO pedido à Toolbox (ex.: uma devolução) não vale como a desta ocorrência */
+    n = nav({ lista: LISTA, resolver: { ok: true, ocorrencia_bling: OB(12) }, outra: true, ocorr: { ok: false, erro: 'a de verdade' } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+    assert.ok(/não anotei no histórico do Bling \(a de verdade\)/.test(n.obs.toasts[n.obs.toasts.length - 1][0]));
+    /* junto com o do marketplace */
+    n = nav({ lista: LISTA, resolver: { ok: true, ml_nota: { ok: true, anotadas: 1 }, ocorrencia_bling: OB(12) } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+    assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ pedido 125573: nota tratada — saiu do aviso · "OK" anotado no Mercado Livre · "OK" anotado no histórico do Bling', 7000]);
+    /* o servidor recusa o resolver: a Toolbox nem é chamada */
+    n = nav({ lista: LISTA, resolver: { ok: false, erro: 'x', ocorrencia_bling: OB(12) } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada'); assert.strictEqual(n.obs.ocorr.length, 0); }
   /* o servidor recusa: mostra o motivo dele */
   n = nav({ lista: LISTA, resolver: { ok: false, etapa: 'nao_cancelada', erro: 'a nota 131189 ainda NÃO aparece cancelada no Bling' } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
   assert.deepStrictEqual(n.obs.toasts, [['⚠️ pedido 125573: a nota 131189 ainda NÃO aparece cancelada no Bling', 12000]]);
@@ -168,6 +198,8 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ NF de devolução 131700 emitida — pedido 2002 saiu do aviso', 12000]);
   n = nav({ lista: LISTA, preparar: PREP, ponte: OKTB, resolver: { ok: true, ml_nota: { ok: true, anotadas: 1 } } }); await n.f.checarCancBling(); await n.f.gerarDevolucaoCancBling('22', '2002', '131099');
   assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ NF de devolução 131700 emitida — pedido 2002 saiu do aviso · "OK" anotado no Mercado Livre', 12000], 'a devolução também diz do OK');
+  n = nav({ lista: LISTA, preparar: PREP, ponte: OKTB, resolver: { ok: true, ocorrencia_bling: { pedido_id: '22', texto: 'OK - NF de devolução 131700 (da NF 131099) - pedido 2002 - via Checkout Offline', situacao_id: 12 } } }); await n.f.checarCancBling(); await n.f.gerarDevolucaoCancBling('22', '2002', '131099');
+  assert.deepStrictEqual([n.obs.toasts[n.obs.toasts.length - 1], n.obs.ocorr], [['✓ NF de devolução 131700 emitida — pedido 2002 saiu do aviso · "OK" anotado no histórico do Bling', 12000], [{ idPedido: '22', texto: 'OK - NF de devolução 131700 (da NF 131099) - pedido 2002 - via Checkout Offline', situacaoId: 12 }]], 'a devolução também anota no Bling');
   /* TikTok: sem pergunta e sem conferi; sem loja e sem ids fiscais vai null */
   n = nav({ lista: LISTA, preparar: { ok: true, nfe_id: 9033 }, ponte: OKTB }); await n.f.checarCancBling(); n.obs.buscas.length = 0; await n.f.gerarDevolucaoCancBling('33', '2003', '131000');
   assert.deepStrictEqual([n.obs.confirma.length, n.obs.buscas[0], n.obs.buscas[1], n.obs.ponte[0]], [1, '/emp/cancelados-bling?preparar=33', '/emp/cancelados-bling?resolver=33&como=devolvida&confirma=sim&devolucao_id=5550001&devolucao_numero=131700', { empresa: 'empresa-x', idNFOriginal: '9033', idLoja: null, idsFiscais: null, emitir: true }]);

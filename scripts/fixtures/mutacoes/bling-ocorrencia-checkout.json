@@ -1,0 +1,94 @@
+{
+ "origem": "'OK' no histórico do pedido no Bling pela Toolbox 2.1.24 — o lado do checkout (29/11)",
+ "_nota": "rota dos cancelados (ocorrencia_bling) e a tela (_cbOcorrenciaBling)",
+ "testes": [
+  "scripts/teste-cancelados-bling-aviso.js",
+  "scripts/teste-cancelados-bling-tratar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 tela não anota no Bling",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "      const extra = _cbNotaML(d) + (await _cbOcorrenciaBling(d));",
+   "para": "      const extra = _cbNotaML(d);"
+  },
+  {
+   "nome": "b2 devolução não anota no Bling",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_cbNotaML(fim) + (await _cbOcorrenciaBling(fim)) :",
+   "para": "_cbNotaML(fim) :"
+  },
+  {
+   "nome": "b3 qualquer situação vai pra Toolbox",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(Number(o.situacao_id) !== 12) return ' · ⚠️ não anotei no histórico do Bling",
+   "para": "  if(false) return ' · ⚠️ não anotei no histórico do Bling"
+  },
+  {
+   "nome": "b4 falha vira sucesso",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(r && r.ok === true) return ' · \"OK\" anotado no histórico do Bling';",
+   "para": "  return ' · \"OK\" anotado no histórico do Bling';"
+  },
+  {
+   "nome": "b6 sem o que anotar chama a Toolbox",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(!o || typeof o !== 'object' || !o.pedido_id || !o.texto) return '';",
+   "para": "if(!o || typeof o !== 'object') return '';"
+  },
+  {
+   "nome": "b7 aviso com ⚠️ some rápido",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "toast('✓ pedido ' + numero + ': nota tratada — saiu do aviso' + extra, extra.indexOf('⚠️') !== -1 ? 12000 : 7000);",
+   "para": "toast('✓ pedido ' + numero + ': nota tratada — saiu do aviso' + extra, 7000);"
+  },
+  {
+   "nome": "s1 servidor não diz o que anotar",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "{ ocorrencia_bling: ocorrenciaBling }, base, { so_leitura: false }));",
+   "para": "base, { so_leitura: false }));"
+  },
+  {
+   "nome": "s2 situação não lida no já cancelei",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "      if (sitPedido == null) { const pe = await leBling('/pedidos/vendas/' + resolver);",
+   "para": "      if (false) { const pe = await leBling('/pedidos/vendas/' + resolver);"
+  },
+  {
+   "nome": "s3 situação da conferência perdida",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "confirmacao = cf.confirmacao; sitPedido = cf.situacao_id != null ? cf.situacao_id : null;",
+   "para": "confirmacao = cf.confirmacao;"
+  },
+  {
+   "nome": "s4 texto diferente do marketplace",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "const ocorrenciaBling = { pedido_id: resolver, texto: textoOK(como, campos),",
+   "para": "const ocorrenciaBling = { pedido_id: resolver, texto: 'OK',"
+  },
+  {
+   "nome": "s5 situação torta passa",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "situacao_id: Number.isInteger(sitPedido) ? sitPedido : null };",
+   "para": "situacao_id: sitPedido };"
+  },
+  {
+   "nome": "b8 Toolbox antiga recebe o pedido",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "        if(ev.data.ocorrencia === true){ sabe = true;",
+   "para": "        if(true){ sabe = true;"
+  },
+  {
+   "nome": "b9 resposta de outra requisição vale",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "      if(ev.data.tipo === 'GOOD_BRIDGE_RESPOSTA' && ev.data.requisicaoId === rid) fim(ev.data);",
+   "para": "      if(ev.data.tipo === 'GOOD_BRIDGE_RESPOSTA') fim(ev.data);"
+  },
+  {
+   "nome": "b10 sem Toolbox espera 45 s",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    t1 = setTimeout(function(){ if(!sabe) fim({ ok: false, codigo: 'SEM_TOOLBOX'",
+   "para": "    t1 = setTimeout(function(){ if(false) fim({ ok: false, codigo: 'SEM_TOOLBOX'"
+  }
+ ]
+}
