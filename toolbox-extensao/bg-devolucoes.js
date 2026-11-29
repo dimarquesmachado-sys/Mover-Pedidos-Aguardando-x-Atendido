@@ -328,6 +328,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // d) 2.1.24 - o checkout pede pra anotar uma OCORRENCIA no historico do pedido de venda (o "OK - ... - via Checkout Offline")
+  if (msg && msg.tipo === 'BLING_OCORRENCIA_ADICIONAR') {
+    adicionarOcorrencia(msg.payload).then(sendResponse, (e) => sendResponse({ ok: false, codigo: 'FALHA', erro: String((e && e.message) || e).slice(0, 200) }));
+    return true;
+  }
+
   // a) pedido do painel
   if (!msg || msg.tipo !== 'BLING_DEVOLUCAO_CRIAR') {
     return false; // nao e nossa mensagem
@@ -1069,3 +1075,98 @@ async function drenarRegPendentes(esperaMs) {
   } catch (e) { /* sem storage */ }
 }
 drenarRegPendentes(0);
+
+// ============================================================
+// 2.1.24 (29/11) - OCORRENCIA NO HISTORICO DO PEDIDO DE VENDA DO BLING
+// Pedido do dono: depois de tratar a nota de uma venda cancelada pelo checkout, o historico do pedido no Bling ganha
+// "OK - NF 131189 cancelada - pedido 125573 - via Checkout Offline". A API oficial nao tem isso; a tela tem: a janela
+// "Ocorrencias" do pedido grava pela chamada xajax adicionarOcorrenciaVenda (capturada pelo dono em 29/11, pedido 125646):
+//   POST /services/vendas.server.php?f=adicionarOcorrenciaVenda
+//   xajax=#services\vendas\#adicionarOcorrenciaVenda  xajaxr=<ms>
+//   xajaxargs[]=<xjxobj> idOrigem, data dd/mm/aaaa, hora hh:mm, ocorrencia, situacao <xjxobj> id/valor/nome, enviarEmail..undefined </xjxobj>
+//   xajaxargs[]=true
+//   resposta: { "ocorrencias": [ { data, hora, ocorrencia, usuario, situacao: { id, nome }, id } ] }
+// So ANOTA (nao troca a situacao) e so na situacao "Cancelado" PADRAO do Bling (id 12 / valor 2, a da captura): o pedido
+// ja esta nela. Situacao personalizada fica de fora - o "valor" dela nao foi visto, e chute aqui mudaria o pedido.
+// Roda DENTRO de uma aba do www.bling.com.br (a sessao do dono), sem ativar a aba. "Anotou" = a resposta traz a
+// ocorrencia com o MESMO texto e a mesma situacao; qualquer outra coisa e "nao anotou", com o motivo.
+// ============================================================
+const OCORR_SITUACOES = { 12: { id: 12, valor: 2, nome: 'Cancelado' } };
+const OCORR_URL = '/services/vendas.server.php?f=adicionarOcorrenciaVenda';
+const OCORR_PRAZO_MS = 25000;
+function ocorrXjx(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+/* data e hora de Sao Paulo (a do Bling), seja qual for o fuso do computador */
+function ocorrDataHora(agoraMs) {
+  const partes = {};
+  try {
+    new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+      .formatToParts(new Date(agoraMs)).forEach((p) => { partes[p.type] = p.value; });
+  } catch (e) { return null; }
+  if (!partes.day || !partes.month || !partes.year || partes.hour == null || !partes.minute) return null;
+  return { data: partes.day + '/' + partes.month + '/' + partes.year, hora: (partes.hour === '24' ? '00' : partes.hour) + ':' + partes.minute };
+}
+function ocorrCorpo(idPedido, texto, sit, agoraMs) {
+  const dh = ocorrDataHora(agoraMs);
+  if (!dh) return null;
+  const e = (k, v) => '<e><k>' + k + '</k><v>' + v + '</v></e>';
+  const obj = '<xjxobj>' + e('idOrigem', ocorrXjx(idPedido)) + e('data', dh.data) + e('hora', dh.hora) + e('ocorrencia', ocorrXjx(texto)) +
+    e('situacao', '<xjxobj>' + e('id', sit.id) + e('valor', sit.valor) + e('nome', ocorrXjx(sit.nome)) + '</xjxobj>') +
+    e('enviarEmail', 'undefined') + e('assunto', 'undefined') + e('mensagem', 'undefined') + e('enviarEmailVendedor', 'undefined') + '</xjxobj>';
+  return 'xajax=' + encodeURIComponent('#services\\vendas\\#adicionarOcorrenciaVenda') + '&xajaxr=' + agoraMs +
+    '&xajaxargs[]=' + encodeURIComponent(obj) + '&xajaxargs[]=true';
+}
+/* a resposta do Bling diz que a ocorrencia ENTROU? → { ok, codigo?, erro? } */
+function ocorrLerResposta(status, texto, esperado) {
+  const t = String(texto == null ? '' : texto);
+  if (status !== 200) return { ok: false, codigo: 'FALHA', erro: 'o Bling respondeu ' + (status || 'nada') };
+  let d = null; try { d = JSON.parse(t); } catch (e) { d = null; }
+  if (!d || typeof d !== 'object') return { ok: false, codigo: /login|senha|entrar/i.test(t.slice(0, 3000)) ? 'NAO_LOGADO' : 'FALHA', erro: /login|senha|entrar/i.test(t.slice(0, 3000)) ? 'o Bling desta aba nao esta logado' : 'o Bling respondeu algo que nao e a lista de ocorrencias' };
+  if (Array.isArray(d.errors) && d.errors.length) return { ok: false, codigo: 'FALHA', erro: 'o Bling recusou: ' + String(d.errors[0] && (d.errors[0].message || d.errors[0].msg) || d.errors[0]).slice(0, 160) };
+  if (!Array.isArray(d.ocorrencias)) return { ok: false, codigo: 'FALHA', erro: 'o Bling nao devolveu a lista de ocorrencias' };
+  const limpa = (x) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim();
+  const achou = d.ocorrencias.some((o) => o && limpa(o.ocorrencia) === limpa(esperado.texto) && o.situacao && String(o.situacao.id) === String(esperado.situacaoId));
+  return achou ? { ok: true } : { ok: false, codigo: 'FALHA', erro: 'o Bling respondeu, mas a ocorrencia nao apareceu no historico' };
+}
+/* a aba do www.bling.com.br que vai fazer a chamada (acordada; NAO e ativada - so le e grava pela sessao dela) */
+async function ocorrAcharAba() {
+  let tabs = [];
+  try { tabs = await chrome.tabs.query({ url: 'https://www.bling.com.br/*' }); } catch (e) { tabs = []; }
+  const vivas = (tabs || []).filter((t) => t && !t.discarded && t.id != null);
+  return vivas.find((t) => t.status === 'complete') || vivas[0] || null;
+}
+/* RODA NA ABA DO BLING (auto-contida) */
+async function ocorrenciaNaPagina(p) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const tm = ctl ? setTimeout(() => ctl.abort(), p.prazoMs) : null;
+  try {
+    const r = await fetch(p.url, { method: 'POST', credentials: 'include', signal: ctl ? ctl.signal : undefined,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body: p.corpo });
+    return { status: r.status, texto: (await r.text()).slice(0, 300000) };
+  } catch (e) { return { status: 0, texto: '', erro: String((e && e.message) || e).slice(0, 160) }; }
+  finally { if (tm) clearTimeout(tm); }
+}
+async function adicionarOcorrencia(payload) {
+  const p = payload || {};
+  const idPedido = String(p.idPedido == null ? '' : p.idPedido).trim();
+  const texto = String(p.texto == null ? '' : p.texto).replace(/\s+/g, ' ').trim();
+  if (!/^\d{6,20}$/.test(idPedido)) return { ok: false, codigo: 'FALHA', erro: 'pedido do Bling invalido' };
+  if (!texto || texto.length > 200) return { ok: false, codigo: 'FALHA', erro: 'texto da ocorrencia vazio ou comprido demais' };
+  const sit = OCORR_SITUACOES[Number(p.situacaoId)];
+  if (!sit) return { ok: false, codigo: 'SITUACAO', erro: 'o pedido esta numa situacao de cancelamento personalizada - nao anoto por aqui' };
+  const corpo = ocorrCorpo(idPedido, texto, sit, Date.now());
+  if (!corpo) return { ok: false, codigo: 'FALHA', erro: 'nao consegui montar a data e a hora' };
+  const tab = await ocorrAcharAba();
+  if (!tab) return { ok: false, codigo: 'SEM_ABA', erro: 'nenhuma aba do www.bling.com.br aberta (e acordada) neste navegador' };
+  let res = null;
+  try {
+    res = await Promise.race([
+      chrome.scripting.executeScript({ target: { tabId: tab.id }, func: ocorrenciaNaPagina, args: [{ url: OCORR_URL, corpo, prazoMs: OCORR_PRAZO_MS }] }),
+      new Promise((ok) => setTimeout(() => ok('PRAZO'), OCORR_PRAZO_MS + 5000)),
+    ]);
+  } catch (e) { return { ok: false, codigo: 'FALHA', erro: 'nao consegui rodar na aba do Bling: ' + String((e && e.message) || e).slice(0, 120) }; }
+  if (res === 'PRAZO') return { ok: false, codigo: 'TIMEOUT', erro: 'a aba do Bling nao respondeu a tempo' };
+  const r = Array.isArray(res) && res[0] ? res[0].result : null;
+  if (!r) return { ok: false, codigo: 'FALHA', erro: 'a aba do Bling nao devolveu resposta' };
+  if (r.erro && !r.status) return { ok: false, codigo: 'FALHA', erro: 'o Bling nao respondeu (' + r.erro + ')' };
+  return ocorrLerResposta(r.status, r.texto, { texto, situacaoId: sit.id });
+}
