@@ -248,7 +248,7 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       const comNumero = () => { const g = REG(); g.pedidos[603].numero_loja = NL; return g; };
       /* "já cancelei": a nota está cancelada no Bling → registra E anota no ML */
       let w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
-      assert.deepStrictEqual([r.ok, r.ml_nota, w.gravadas, c.tratados()[603].como, c.tratados()[603].ml_nota], [true, { ok: true, anotadas: 1, ja_tinha: 0 }, ['OK - NF ' + r.resolvido.nf_numero + ' cancelada - via Checkout Offline'], 'cancelada', 'ok']);
+      assert.deepStrictEqual([r.ok, r.ml_nota, w.gravadas, c.tratados()[603].como, c.tratados()[603].ml_nota], [true, { ok: true, anotadas: 1, ja_tinha: 0 }, ['OK - NF ' + r.resolvido.nf_numero + ' cancelada - pedido ' + r.resolvido.numero + ' - via Checkout Offline'], 'cancelada', 'ok']);
       assert.deepStrictEqual(w.idas.slice(-2), ['GET /orders/' + NL + '/notes', 'POST /orders/' + NL + '/notes'], 'a nota só vai DEPOIS de tudo conferido');
       /* devolução com o número: o texto leva as duas notas */
       w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); c.ped[603] = PED(603, { numeroLoja: NL }); c.nfe[7603] = NF(603, { numeroPedidoLoja: NL }); r = await c.pedir('?resolver=603&como=devolvida&confirma=sim&devolucao_id=555&devolucao_numero=131700');
@@ -257,7 +257,7 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       w = mlNotas({ post: 403 }); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
       assert.deepStrictEqual([r.ok, r.ml_nota.ok, r.ml_nota.etapa, c.tratados()[603].como, c.tratados()[603].ml_nota], [true, false, 'nota_403', 'cancelada', 'nota_403']); assert.ok(!/tok-ml/.test(JSON.stringify(r)));
       /* já tinha o OK: não repete */
-      w = mlNotas({ ja: ['OK - NF 0131603 cancelada - via Checkout Offline'] }); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
+      w = mlNotas({ ja: ['OK - NF 0131603 cancelada - pedido 9603 - via Checkout Offline'] }); c = cena({ reg: comNumero(), extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
       assert.deepStrictEqual([r.resolvido.nf_numero, r.ml_nota, w.gravadas], ['0131603', { ok: true, anotadas: 0, ja_tinha: 1 }, []]);
       /* devolução sem o número da devolução: o texto não inventa */
       w = mlNotas(); c = cena({ reg: comNumero(), extra: w }); c.ped[603] = PED(603, { numeroLoja: NL }); c.nfe[7603] = NF(603, { numeroPedidoLoja: NL }); r = await c.pedir('?resolver=603&como=devolvida&confirma=sim');
@@ -268,6 +268,22 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       /* outro marketplace, ou empresa sem token do ML: nem tenta */
       w = mlNotas(); c = cena({ extra: w }); c.nfe[7604] = NF(604, { situacao: 2 }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ml_nota, w.idas.length], [true, undefined, 0]);
       c = cena({ reg: comNumero() }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ml_nota], [true, undefined]); }
+
+    /* ═══ B5. 29/11 — venda da Shopee tratada: "OK" nas observações do pedido lá (pelo serviço dono do token) ═══ */
+    { const sh = (resp) => { const idas = []; return { idas, anotarShopee: async (sn, texto) => { idas.push([sn, texto]); if (resp === 'ESTOURA') throw new Error('x'); return resp; } }; };
+      let w = sh({ ok: true, anotadas: 1, ja_tinha: 0 }); c = cena({ extra: w }); c.nfe[7604] = NF(604, { situacao: 2 }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim');
+      assert.deepStrictEqual([r.ok, r.shopee_nota, w.idas, c.tratados()[604].shopee_nota, r.ml_nota], [true, { ok: true, anotadas: 1, ja_tinha: 0 }, [['SH604', 'OK - NF ' + r.resolvido.nf_numero + ' cancelada - pedido ' + r.resolvido.numero + ' - via Checkout Offline']], 'ok', undefined]);
+      /* devolução: o mesmo texto do ML (com o pedido do Bling) */
+      w = sh({ ok: true, anotadas: 1 }); c = cena({ extra: w }); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim&conferi=sim&devolucao_numero=131700');
+      assert.deepStrictEqual([r.ok, w.idas[0][1]], [true, 'OK - NF de devolução 131700 (da NF ' + r.resolvido.nf_numero + ') - pedido ' + r.resolvido.numero + ' - via Checkout Offline']);
+      /* a Shopee não deu: o tratamento fica, e a resposta diz */
+      for (const resp of [{ ok: false, etapa: 'servico_sem_rota', erro: 'o serviço da Shopee ainda não tem a rota das observações' }, null, 'ESTOURA', { ok: 'sim' }]) {
+        w = sh(resp); c = cena({ extra: w }); c.nfe[7604] = NF(604, { situacao: 2 }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim');
+        assert.deepStrictEqual([r.ok, r.shopee_nota.ok, c.tratados()[604].como, c.tratados()[604].shopee_nota === 'ok'], [true, false, 'cancelada', false], JSON.stringify(resp)); }
+      /* venda de outro marketplace: não chama a Shopee */
+      w = sh({ ok: true }); c = cena({ extra: w }); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, w.idas.length, r.shopee_nota], [true, 0, undefined]);
+      /* pedido que não resolveu: nada na Shopee */
+      w = sh({ ok: true }); c = cena({ extra: w }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, w.idas.length], [false, 0]); }
 
     /* ═══ C. resolver ═══ */
     for (const qs of ['?resolver=abc&como=devolvida&confirma=sim', '?resolver=602&como=outra&confirma=sim', '?resolver=602&confirma=sim']) { c = cena(); r = await c.pedir(qs); assert.deepStrictEqual([r._s, r.ok, c.lidas.length, c.tratados()], [400, false, 0, null], qs); }

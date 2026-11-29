@@ -1334,11 +1334,13 @@ async function _cbPedir(qs, grava){
     return corpo && typeof corpo === 'object' ? corpo : { ok: false, erro: 'sem resposta do servidor — tente de novo' };
   }catch(e){ return { ok: false, erro: 'falha de comunicação — tente de novo' }; }
 }
-/* 29/11: venda do Mercado Livre tratada — o servidor escreve "OK" nas observações da venda lá (ml_nota); a tela diz se deu */
+/* 29/11: venda do Mercado Livre (ml_nota) ou da Shopee (shopee_nota) tratada — o servidor escreve "OK" nas observações da
+   venda lá; a tela diz se deu */
 function _cbNotaML(d){
-  const m = d && d.ml_nota; if(!m || typeof m !== 'object') return '';
-  if(m.ok === true) return m.anotadas > 0 ? ' · "OK" anotado no Mercado Livre' : ' · o "OK" já estava no Mercado Livre';
-  return ' · ⚠️ não anotei o "OK" no Mercado Livre (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';
+  const m = d && (d.ml_nota || d.shopee_nota); if(!m || typeof m !== 'object') return '';
+  const onde = d.ml_nota ? 'no Mercado Livre' : 'na Shopee';
+  if(m.ok === true) return m.anotadas > 0 ? ' · "OK" anotado ' + onde : ' · o "OK" já estava ' + onde;
+  return ' · ⚠️ não anotei o "OK" ' + onde + ' (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';
 }
 async function resolverCancBling(pid, numero, como){
   const trava = 'bling:' + pid;
