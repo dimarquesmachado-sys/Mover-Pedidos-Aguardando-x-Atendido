@@ -550,6 +550,7 @@ function linkBlingNF(p){
 let zplAtual = null;
 let listaCache = [];
 let semEtiqCache = [];   // pedidos ATENDIDO sem etiqueta (problema)
+let aguardaMLCache = []; // 29/11: vendas que o ML ainda não liberou (fora da fila) — o aviso abre os cards
 let filtroBusca = '';
 let estoqueSaldos = {};      // sku → saldoVirtual do Bling (estoque restante), carregado async ao abrir o pedido
 let estoqueCheckout = {};    // sku → quanto desse produto está em pedidos no checkout agora (info, não subtrai)
@@ -924,6 +925,8 @@ async function carregarLista(){
         : '<span><b>0</b> sem etiqueta</span>') + _avisoFullML(d) + _avisoDispML(d);
     listaCache = d.pedidos||[];
     semEtiqCache = d.sem_etiqueta_pedidos||[];
+    aguardaMLCache = d.aguardando_disp_pedidos||[];
+    if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */
     renderChips();
     renderLista();
   }catch(e){
@@ -1451,7 +1454,7 @@ function setFiltroMkt(v){
 function chipBtn(label, n, val, cor){
   const ativo = (filtroMkt===val);
   const dot = cor ? '<span class="cdot" style="background:'+cor+'"></span>' : '';
-  const fx = val==='flex' ? ' flex' : ((val==='semetiqueta'||val==='serviconovo') ? ' serr' : '');
+  const fx = val==='flex' ? ' flex' : ((val==='semetiqueta'||val==='serviconovo'||val==='aguardandoml') ? ' serr' : '');
   return '<button class="chip'+fx+(ativo?' on':'')+'" onclick="setFiltroMkt('+(val===null?'null':("'"+val+"'"))+')">'+dot+esc(label)+' <b>'+n+'</b></button>';
 }
 function renderChips(){
@@ -1466,6 +1469,7 @@ function renderChips(){
   MKT_ORDEM.forEach(mk=>{ if(cont[mk]) html += chipBtn((MKT[mk]||MKT.outro).n, cont[mk], mk, (MKT[mk]||MKT.outro).c); });
   html += chipBtn('⚡ FLEX', flexN, 'flex');
   if((semEtiqCache||[]).length) html += chipBtn('⚠️ Sem etiqueta', semEtiqCache.length, 'semetiqueta');
+  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');
   const servNovoN = listaCache.filter(servicoDesconhecido).length;
   if(servNovoN) html += chipBtn('⚠️ Serviço a conferir', servNovoN, 'serviconovo');
   box.innerHTML = html;
@@ -1473,6 +1477,27 @@ function renderChips(){
 function renderLista(){
   const box = $('listaPedidos');
   const selId = pedidoAtual ? String(pedidoAtual.bling_id) : '';
+  /* 29/11 — "⏳ aguardando o ML liberar": os cards das vendas que o ML ainda não liberou (pedido do dono: "clicar e a
+     gente ver os cards, ver a NF, mesmo esqueminha do sem etiqueta"). Tocar no card abre a DANFE; não dá pra processar. */
+  if(filtroMkt==='aguardandoml'){
+    if(!(aguardaMLCache||[]).length){ box.innerHTML='<div class="empty">nenhum pedido aguardando o ML 🎉</div>'; return; }
+    box.innerHTML = aguardaMLCache.map(p=>{
+      const m = MKT[p.marketplace]||MKT.ml||MKT.outro;
+      return '<div class="scard semetiq" onclick="abrirAguardandoML(\''+esc(p.id)+'\',\''+esc(p.numero||p.id)+'\','+(p.nf_numero?'true':'false')+')" title="'+(p.nf_numero?'toque pra abrir a NF (DANFE)':'pedido ainda sem NF')+'">'+
+        '<div class="scl1">'+
+          '<span class="badge" style="background:'+m.c+'">'+m.n+'</span>'+
+          '<span class="num">'+esc(p.numero||p.id)+'</span>'+
+          linkBlingPedido(p)+linkBlingNF(p)+
+          ((souAdmin() && /^\d{6,}$/.test(String(p.numero_loja||'').trim()))?'<a href="https://vendedores.mercadolivre.com.br/vendas/'+encodeURIComponent(String(p.numero_loja).trim())+'/detalhe" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="abrir a venda no Mercado Livre (admin)" style="text-decoration:none;font-size:11px;font-weight:700;color:#38bdf8">MKTP↗</a>':'')+
+          '<span class="setag">⏳ aguardando o ML</span>'+
+        '</div>'+
+        (p.cliente?'<div class="scli">'+esc(p.cliente)+'</div>':'')+
+        '<div class="smeta">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · o ML ainda não liberou a etiqueta (aguardando estoque ou envio programado)</div>'+
+        blocoHora(p)+
+      '</div>';
+    }).join('');
+    return;
+  }
   // chip "sem etiqueta" ativo → mostra SÓ os pedidos com problema (vermelhos, não processáveis)
   if(filtroMkt==='semetiqueta'){
     if(!(semEtiqCache||[]).length){ box.innerHTML='<div class="empty">nenhum pedido sem etiqueta 🎉</div>'; return; }
@@ -1623,11 +1648,15 @@ async function anexarNF(id, numero){
 
 function _avisoDispML(d){   /* 17/10: vendas do ML com prazo de disponibilidade (aguardando estoque) — fora da fila, mas à vista */
   const l = (d && d.aguardando_disp_pedidos) || []; if (!l.length) return '';
-  return ' <span class="stwarn" title="vendas do Mercado Livre que o ML ainda não liberou: aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado pelo ML (a etiqueta sai na data que ele definir). Não é problema do galpão até lá.">⏳ '+l.length+' aguardando o ML liberar: '+l.map(x=>esc(String(x.numero||x.id))).join(', ')+'</span>';
+  return ' <span class="stwarn" onclick="setFiltroMkt(\'aguardandoml\')" title="toque pra ver os pedidos. Vendas do Mercado Livre que o ML ainda não liberou: aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado pelo ML (a etiqueta sai na data que ele definir). Não é problema do galpão até lá.">⏳ '+l.length+' aguardando o ML liberar: '+l.map(x=>esc(String(x.numero||x.id))).join(', ')+'</span>';
 }
 function _avisoFullML(d){   /* 15/10: vendas FULL do ML que o Bling gravou como loja comum — fora da fila, mas à vista */
   const l = (d && d.full_ml_pedidos) || []; if (!l.length) return '';
   return ' <span class="stwarn" title="vendas FULL do Mercado Livre que o Bling registrou como loja comum: saem do centro de distribuição do ML, não do galpão. Corrigir a loja/unidade no Bling e conferir a nota fiscal.">⚡ '+l.length+' Full fora da fila: '+l.map(x=>esc(String(x.numero||x.id))).join(', ')+'</span>';
+}
+function abrirAguardandoML(id, num, temNF){   /* 29/11: o card do "aguardando o ML" abre a NF; sem NF, só explica */
+  if(temNF){ abrirDanfe(id); return; }
+  toast('⏳ Pedido '+num+' ainda sem NF — e o ML ainda não liberou a etiqueta. Nada a fazer no galpão por enquanto.');
 }
 function avisoSemEtiqueta(num){
   toast('⚠️ Pedido '+num+' está SEM ETIQUETA — não dá pra processar aqui. Confira a emissão da etiqueta no Bling.');
