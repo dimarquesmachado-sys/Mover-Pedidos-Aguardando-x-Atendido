@@ -89,8 +89,8 @@
   {
    "nome": "r4 resposta sem a Shopee",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": ", shNota ? { shopee_nota: shNota } : {}, base",
-   "para": ", base"
+   "de": ", shNota ? { shopee_nota: shNota } : {}, { ocorrencia_bling",
+   "para": ", { ocorrencia_bling"
   },
   {
    "nome": "r5 ok frouxo",

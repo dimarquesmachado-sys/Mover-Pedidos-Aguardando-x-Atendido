@@ -285,12 +285,28 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       /* pedido que não resolveu: nada na Shopee */
       w = sh({ ok: true }); c = cena({ extra: w }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, w.idas.length], [false, 0]); }
 
+    /* ═══ B6. 29/11 — o que a Toolbox vai anotar no HISTÓRICO do pedido no Bling (ocorrencia_bling) ═══ */
+    { c = cena(); c.nfe[7604] = NF(604, { situacao: 2 }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim');
+      assert.deepStrictEqual(r.ocorrencia_bling, { pedido_id: '604', texto: 'OK - NF ' + r.resolvido.nf_numero + ' cancelada - pedido 9604 - via Checkout Offline', situacao_id: 12 }, 'no já cancelei a situação é lida agora');
+      assert.ok(c.lidas.includes('/pedidos/vendas/604'));
+      /* a situação personalizada vai como é (a tela decide não anotar) */
+      c = cena(); c.nfe[7604] = NF(604, { situacao: 2 }); c.ped[604] = PED(604, { situacao: { id: 15 } }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.strictEqual(r.ocorrencia_bling.situacao_id, 15);
+      /* o Bling não devolveu o pedido: sem situação (a tela não anota), e o tratamento fica */
+      c = cena(); c.nfe[7604] = NF(604, { situacao: 2 }); c.ped[604] = 'ESTOURA'; r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ocorrencia_bling.situacao_id, c.tratados()[604].como], [true, null, 'cancelada']);
+      c = cena(); c.nfe[7604] = NF(604, { situacao: 2 }); c.ped[604] = PED(604, { situacao: { id: 'x' } }); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.strictEqual(r.ocorrencia_bling.situacao_id, null);
+      /* devolução: a situação vem da conferência (uma leitura só do pedido) */
+      c = cena(); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim&conferi=sim&devolucao_numero=131700');
+      assert.deepStrictEqual(r.ocorrencia_bling, { pedido_id: '604', texto: 'OK - NF de devolução 131700 (da NF ' + r.resolvido.nf_numero + ') - pedido 9604 - via Checkout Offline', situacao_id: 12 });
+      assert.strictEqual(c.lidas.filter((x) => x === '/pedidos/vendas/604').length, 1, 'não lê o pedido duas vezes');
+      /* não resolveu: nada pra anotar */
+      c = cena(); r = await c.pedir('?resolver=604&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.ocorrencia_bling], [false, undefined]); }
+
     /* ═══ C. resolver ═══ */
     for (const qs of ['?resolver=abc&como=devolvida&confirma=sim', '?resolver=602&como=outra&confirma=sim', '?resolver=602&confirma=sim']) { c = cena(); r = await c.pedir(qs); assert.deepStrictEqual([r._s, r.ok, c.lidas.length, c.tratados()], [400, false, 0, null], qs); }
     c = cena(); r = await c.pedir('?resolver=602&como=devolvida'); assert.deepStrictEqual([r.ok, r.etapa, c.lidas.length, c.tratados()], [false, 'confirmacao', 0, null]);
     /* devolvida, TikTok */
     c = cena(); r = await c.pedir('?resolver=602&como=devolvida&confirma=sim&devolucao_id=5550001&devolucao_numero=131700');
-    assert.deepStrictEqual(r, { _s: 200, ok: true, resolvido: { pedido_id: '602', numero: 9602, nf_numero: '0131602', como: 'devolvida', devolucao_numero: '131700' }, empresa: 'emp', so_leitura: false });
+    assert.deepStrictEqual(r, { _s: 200, ok: true, resolvido: { pedido_id: '602', numero: 9602, nf_numero: '0131602', como: 'devolvida', devolucao_numero: '131700' }, ocorrencia_bling: { pedido_id: '602', texto: 'OK - NF de devolução 131700 (da NF 0131602) - pedido 9602 - via Checkout Offline', situacao_id: 12 }, empresa: 'emp', so_leitura: false });
     assert.deepStrictEqual(c.tratados(), { 602: { em: AGORA_ISO, como: 'devolvida', por: 'admin', origem: 'cancelado_no_bling', numero: 9602, numero_loja: 'TK602', nf_numero: '0131602', confirmacao: 'tiktok', devolucao_id: '5550001', devolucao_numero: '131700' } });
     assert.deepStrictEqual(await c.pend(), ['601', '603', '604'], 'saiu do aviso NA HORA');
     r = await c.pedir('?resolver=602&como=devolvida&confirma=sim'); assert.strictEqual(r.etapa, 'ja_tratado', 'duas vezes não');
@@ -308,7 +324,7 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
     /* cancelada: só com a nota CANCELADA no Bling; não precisa do marketplace nem do pedido */
     c = cena(); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.ok, r.etapa, /131603/.test(r.erro), c.lidas, c.tratados()], [false, 'nao_cancelada', true, ['/nfe/7603'], null]);
     c = cena(); c.nfe[7603] = NF(603, { situacao: { valor: 2 } }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim');
-    assert.deepStrictEqual([r.ok, r.resolvido, c.lidas, c.tkIdas.length, c.tratados()[603]], [true, { pedido_id: '603', numero: 9603, nf_numero: '0131603', como: 'cancelada', devolucao_numero: null }, ['/nfe/7603'], 0, { em: AGORA_ISO, como: 'cancelada', por: 'admin', origem: 'cancelado_no_bling', numero: 9603, numero_loja: 'ML603', nf_numero: '0131603' }]);
+    assert.deepStrictEqual([r.ok, r.resolvido, c.lidas, c.tkIdas.length, c.tratados()[603]], [true, { pedido_id: '603', numero: 9603, nf_numero: '0131603', como: 'cancelada', devolucao_numero: null }, ['/nfe/7603', '/pedidos/vendas/603' /* 29/11: depois do registro, a situação pro histórico do Bling */], 0, { em: AGORA_ISO, como: 'cancelada', por: 'admin', origem: 'cancelado_no_bling', numero: 9603, numero_loja: 'ML603', nf_numero: '0131603' }]);
     assert.deepStrictEqual(await c.pend(), ['601', '602', '604']);
     c = cena(); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?resolver=603&como=cancelada&confirma=sim&devolucao_id=5&devolucao_numero=6'); assert.deepStrictEqual(['devolucao_id' in c.tratados()[603], 'devolucao_numero' in c.tratados()[603]], [false, false], 'cancelada não guarda devolução');
     c = cena(); delete c.nfe[7603]; r = await c.pedir('?resolver=603&como=cancelada&confirma=sim'); assert.deepStrictEqual([r.etapa, c.tratados()], ['bling', null]);

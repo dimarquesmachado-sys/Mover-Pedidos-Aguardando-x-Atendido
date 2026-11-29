@@ -104,8 +104,8 @@
   {
    "nome": "u19 recusa do servidor vira sucesso",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "toast(d.ok === true ? '✓ pedido ' + numero + ': nota tratada",
-   "para": "toast(d.ok !== 'x' ? '✓ pedido ' + numero + ': nota tratada"
+   "de": "    if(d.ok === true){\n      const extra = _cbNotaML(d)",
+   "para": "    if(d.ok !== 'x'){\n      const extra = _cbNotaML(d)"
   },
   {
    "nome": "u20 gerar sem a Toolbox segue",
