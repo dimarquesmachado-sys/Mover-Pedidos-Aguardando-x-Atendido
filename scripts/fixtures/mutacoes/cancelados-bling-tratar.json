@@ -26,8 +26,8 @@
   {
    "nome": "t4 bipado é tratado por aqui",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "if ((o.lerConferidos() || {})[id]) return nao('bipado'",
-   "para": "if (false) return nao('bipado'"
+   "de": "if ((o.lerConferidos() || {})[id] && reg.conferido_nao_saiu !== true) return nao('bipado'",
+   "para": "if (false && reg.conferido_nao_saiu !== true) return nao('bipado'"
   },
   {
    "nome": "t5 pedido que não está mais cancelado passa",

@@ -239,6 +239,53 @@ process.on('exit', (cod) => { if (!_chegouAoFim && cod === 0) { console.error('F
   /* sem varredura ainda: vazio, sem inventar data */
   c = cena({}); assert.deepStrictEqual(c.vig.pendentes(), { rodou_em: null, pendentes: [], outras: [], devolvidas: [] });
 
+  /* ═══ F. 29/11 — CONFERIDO NO CHECKOUT NÃO É MAIS "SAIU": o Expedição barra o pacote cancelado ═══ */
+  { const expd = (mapa) => { const idas = []; return { idas, set: (m) => { mapa = m; }, expedicao: { consultar: async (ids) => { idas.push(ids.slice()); if (mapa === 'ESTOURA') throw new Error('fora'); const o = {}; ids.forEach((i) => { if (mapa[i]) o[i] = mapa[i]; }); return o; } } }; };
+    /* o Expedição diz que NÃO saiu: o conferido entra no aviso, marcado */
+    let x = expd({ 4: 'nao_expedido' }); let c = cena(Object.assign(MUNDO(), { extra: { expedicao: x.expedicao } })); let r = await c.vig.varrer({});
+    assert.deepStrictEqual(x.idas, [['4']], 'pergunta só pelos conferidos');
+    assert.deepStrictEqual([r.bipados, r.conferidos_que_nao_sairam, r.nf_valendo, c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu], [0, 1, 3, 'nf_valendo', true]);
+    let pe = c.vig.pendentes().pendentes; assert.deepStrictEqual(pe.map((p) => [p.pedido_id, p.conferido_nao_saiu]), [['1', undefined], ['4', true], ['7', undefined]]);
+    /* 7 dias depois o Expedição esqueceu o pacote ("nunca vi") — ou nem responde: o pedido NÃO some do aviso */
+    for (const depois of [{ 4: 'desconhecido' }, { 4: 'nao_sei' }, {}, 'ESTOURA']) { x.set(depois); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu, r.bipados], ['nf_valendo', true, 0], JSON.stringify(depois)); }
+    /* só o "SAIU" do Expedição desfaz */
+    x.set({ 4: 'expedido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu, r.bipados, c.vig.pendentes().pendentes.map((p) => p.pedido_id)], ['bipado', undefined, 1, ['1', '7']]);
+    /* o Expedição diz que saiu, não sabe, nunca viu, não responde: o conferido é "bipado", como sempre */
+    for (const mapa of [{ 4: 'expedido' }, { 4: 'desconhecido' }, { 4: 'nao_sei' }, {}, 'ESTOURA', { 4: 'qualquer' }]) {
+      x = expd(mapa); c = cena(Object.assign(MUNDO(), { extra: { expedicao: x.expedicao } })); r = await c.vig.varrer({});
+      assert.deepStrictEqual([r.bipados, r.conferidos_que_nao_sairam, c.reg().pedidos[4].estado, c.detalhes().includes('/pedidos/vendas/4')], [1, undefined, 'bipado', false], JSON.stringify(mapa)); }
+    /* RESGATE: o que eu já tinha fechado como "bipado" (antes desta peça) é reaberto quando o Expedição diz que não saiu */
+    c = cena(MUNDO()); r = await c.vig.varrer({}); assert.strictEqual(c.reg().pedidos[4].estado, 'bipado');
+    x = expd({ 4: 'nao_expedido' }); const c2 = cena(Object.assign(MUNDO(), { dir: c.dir, agora: AGORA + 3600e3, extra: { expedicao: x.expedicao } })); r = await c2.vig.varrer({});
+    assert.deepStrictEqual([x.idas, c2.reg().pedidos[4].estado, c2.reg().pedidos[4].conferido_nao_saiu, r.conferidos_que_nao_sairam], [[['4']], 'nf_valendo', true, 1]);
+    /* tratado não é perguntado nem reaberto; sem conferido nenhum, nenhuma pergunta */
+    x = expd({ 4: 'nao_expedido' }); c = cena(Object.assign(MUNDO(), { extra: { expedicao: x.expedicao, lerTratados: () => new Set(['4']) } })); r = await c.vig.varrer({}); assert.deepStrictEqual([x.idas, c.reg().pedidos[4].estado], [[], 'tratado']);
+    x = expd({}); c = cena(Object.assign(MUNDO(), { conf: {}, extra: { expedicao: x.expedicao } })); await c.vig.varrer({}); assert.deepStrictEqual(x.idas, []);
+    /* Codex #1009 (1): o "bipado" guardado que a LISTA desta rodada não traz (fora da janela) também é perguntado e reaberto */
+    c = cena(MUNDO()); await c.vig.varrer({}); assert.strictEqual(c.reg().pedidos[4].estado, 'bipado');
+    x = expd({ 4: 'nao_expedido' }); { const m2 = MUNDO(); m2.lista = { '12:1': [P(1)] }; m2.conf = {};   /* (e os conferidos do checkout já nem têm mais o pedido) */
+      const c3 = cena(Object.assign(m2, { dir: c.dir, agora: AGORA + 4 * 864e5, extra: { expedicao: x.expedicao } })); r = await c3.vig.varrer({});
+      assert.deepStrictEqual([x.idas, c3.reg().pedidos[4].estado, c3.reg().pedidos[4].conferido_nao_saiu, c3.reg().pedidos[4].numero], [[['4']], 'nf_valendo', true, 1004], 'fora da lista, mas reaberto com os dados que o registro tinha'); }
+    /* …mas só enquanto o Expedição ainda pode saber (10 dias): depois disso nem pergunta */
+    c = cena(MUNDO()); await c.vig.varrer({}); x = expd({ 4: 'nao_expedido' }); { const m2 = MUNDO(); m2.lista = { '12:1': [P(1)] }; const c3 = cena(Object.assign(m2, { dir: c.dir, agora: AGORA + 11 * 864e5, extra: { expedicao: x.expedicao } })); await c3.vig.varrer({});
+      assert.deepStrictEqual([x.idas, c3.reg().pedidos[4].estado], [[], 'bipado']); }
+    /* e o bipado guardado que o Expedição NÃO reabre continua resolvido, sem leitura no Bling */
+    c = cena(MUNDO()); await c.vig.varrer({}); x = expd({ 4: 'desconhecido' }); { const m2 = MUNDO(); m2.lista = { '12:1': [P(1)] }; const c3 = cena(Object.assign(m2, { dir: c.dir, agora: AGORA + 864e5, extra: { expedicao: x.expedicao } })); await c3.vig.varrer({});
+      assert.deepStrictEqual([c3.reg().pedidos[4].estado, c3.detalhes().includes('/pedidos/vendas/4')], ['bipado', false]); }
+    /* Codex #1009 (2): a prova do Expedição é gravada ANTES das leituras — orçamento que não coube não a perde */
+    x = expd({ 4: 'nao_expedido' }); c = cena(Object.assign(MUNDO(), { extra: { expedicao: x.expedicao } })); r = await c.vig.varrer({ leituras: 1 });
+    assert.deepStrictEqual([c.reg().pedidos[4].estado, c.reg().pedidos[4].motivo, c.reg().pedidos[4].conferido_nao_saiu, c.detalhes().includes('/pedidos/vendas/4')], ['nao_sei', 'aguardando_leitura', true, false], 'não coube, mas a marca ficou');
+    /* o Expedição esquece; os conferidos do checkout também somem; a rodada seguinte lê e o pedido aparece — com a marca */
+    x.set({ 4: 'desconhecido' }); c.conf = {}; c.passa(3600e3); r = await c.vig.varrer({});
+    assert.deepStrictEqual([c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu, c.vig.pendentes().pendentes.some((p) => p.pedido_id === '4' && p.conferido_nao_saiu === true)], ['nf_valendo', true, true]);
+    /* marcado, sem conferidos, e o Expedição passa a dizer que SAIU: sai do aviso */
+    x.set({ 4: 'expedido' }); c.passa(3600e3); await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, c.vig.pendentes().pendentes.some((p) => p.pedido_id === '4')], ['bipado', false], 'o marcado segue sendo perguntado, mesmo sem o conferido do checkout');
+    /* o Bling trava na leitura do reaberto: a marca fica do mesmo jeito */
+    c = cena(MUNDO()); await c.vig.varrer({}); x = expd({ 4: 'nao_expedido' }); { const m2 = MUNDO(); m2.ped[4] = 'ESTOURA'; const c3 = cena(Object.assign(m2, { dir: c.dir, agora: AGORA + 3600e3, extra: { expedicao: x.expedicao } })); await c3.vig.varrer({});
+      assert.deepStrictEqual([c3.reg().pedidos[4].estado, c3.reg().pedidos[4].conferido_nao_saiu], ['nao_sei', true]); }
+    /* peça torta: ignorada */
+    c = cena(Object.assign(MUNDO(), { extra: { expedicao: {} } })); r = await c.vig.varrer({}); assert.strictEqual(r.bipados, 1); }
+
   _chegouAoFim = true;
   console.log('ok — vigia dos pedidos cancelados no Bling com a nota valendo: o bipado sai, nota cancelada e sem nota são resolvidos e não são lidos de novo, falha é "não sei", orçamento de leituras por rodada, nada é apagado sem resposta; pendentes com cancelar até 24 h / devolução depois e prova de bipagem só até 28 dias');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
