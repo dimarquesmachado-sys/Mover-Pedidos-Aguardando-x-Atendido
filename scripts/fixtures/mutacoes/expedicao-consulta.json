@@ -154,7 +154,7 @@
   {
    "nome": "r7 fábrica não liga a peça",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "        expedicao: require('./expedicao-consulta').criar({ url: process.env['EXPEDICAO_URL_' + String(EMPRESA).toUpperCase()], chave: process.env['EXPEDICAO_KEY_' + String(EMPRESA).toUpperCase()] }),\n",
+   "de": "        expedicao: _expedicaoCanc,\n",
    "para": ""
   },
   {
@@ -162,6 +162,12 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": " || t.confirmacao === 'expedicao') ? 'servidor' : 'admin'",
    "para": ") ? 'servidor' : 'admin'"
+  },
+  {
+   "nome": "r8 a vigia não recebe a peça",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "lerConferidos: () => readJson(CONFERIDOS_FILE, {}), expedicao: _expedicaoCanc || undefined,",
+   "para": "lerConferidos: () => readJson(CONFERIDOS_FILE, {}),"
   }
  ]
 }

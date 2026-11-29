@@ -38,8 +38,8 @@
   {
    "nome": "v6 resolvido é lido de novo",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "if (ant && (ant.tratado || FINAIS.has(ant.estado))) { resumo.ja_resolvidos++; continue; }",
-   "para": "if (ant && ant.tratado) { resumo.ja_resolvidos++; continue; }"
+   "de": "if (ant && (ant.tratado || FINAIS.has(ant.estado)) && !(",
+   "para": "if (ant && ant.tratado && !("
   },
   {
    "nome": "v7 nota valendo relê o pedido também",
@@ -116,8 +116,8 @@
   {
    "nome": "v19 prova local sem limite de 28 dias",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "idade >= 0 && idade <= PROVA_LOCAL_DIAS });",
-   "para": "idade >= 0 });"
+   "de": "idade >= 0 && idade <= PROVA_LOCAL_DIAS },",
+   "para": "idade >= 0 },"
   },
   {
    "nome": "v20 registro ilegível vira vazio",

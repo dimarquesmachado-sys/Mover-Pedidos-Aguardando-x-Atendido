@@ -216,6 +216,27 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       c = cena({ extra: { expedicao: {} } }); r = await c.pedir(''); assert.deepStrictEqual([r.pendentes.length, r.saiu_pelo_expedicao], [4, []]);
       c = cena(); r = await c.pedir(''); assert.deepStrictEqual(r.saiu_pelo_expedicao, []); }
 
+    /* ═══ B3. 29/11 — conferido no checkout, mas a vigia anotou que o Expedição disse "não saiu" (`conferido_nao_saiu`) ═══ */
+    { const expd = (mapa) => ({ expedicao: { consultar: async (ids, opc) => { assert.deepStrictEqual(opc, { fresco: true }); const o = {}; ids.forEach((i) => { if (mapa[i]) o[i] = mapa[i]; }); return o; } } });
+      const comMarca = () => { const g = REG(); g.pedidos[604].conferido_nao_saiu = true; return g; };
+      /* o Expedição confirma AGORA que não saiu: trata, sem perguntar */
+      c = cena({ reg: comMarca(), conf: { 604: { conferido_em: 'x' } }, extra: expd({ 604: 'nao_expedido' }) }); r = await c.pedir('?preparar=604'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'expedicao'], JSON.stringify(r).slice(0, 200));
+      /* AGORA ele diz que saiu (bipado depois): recusa */
+      c = cena({ reg: comMarca(), conf: { 604: { conferido_em: 'x' } }, extra: expd({ 604: 'expedido' }) }); r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa], [false, 'postado']);
+      /* ele já esqueceu o pacote (7 dias): a marca da vigia deixa seguir, mas quem confirma é o admin */
+      c = cena({ reg: comMarca(), conf: { 604: { conferido_em: 'x' } }, extra: expd({ 604: 'desconhecido' }) }); r = await c.pedir('?preparar=604'); assert.strictEqual(r.etapa, 'confirme_no_marketplace');
+      r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'admin']);
+      /* SEM a marca, conferido é "bipado" — mesmo com o Expedição dizendo que não saiu (a vigia é quem reabre, na varredura) */
+      c = cena({ conf: { 604: { conferido_em: 'x' } }, extra: expd({ 604: 'nao_expedido' }) }); r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa], [false, 'bipado']);
+      /* a marca tem que ser `true` de verdade */
+      { const g = REG(); g.pedidos[604].conferido_nao_saiu = 'sim'; c = cena({ reg: g, conf: { 604: { conferido_em: 'x' } }, extra: expd({ 604: 'nao_expedido' }) }); r = await c.pedir('?preparar=604'); assert.strictEqual(r.etapa, 'bipado'); }
+      /* a lista diz se o Expedição está ligado e respondendo */
+      c = cena({ extra: { expedicao: { consultar: async () => ({ 601: 'desconhecido' }) } } }); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: true, respondeu: true });
+      c = cena({ extra: { expedicao: { consultar: async () => ({}) } } }); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: true, respondeu: false }, 'ligado, mas ninguém respondeu');
+      c = cena({ extra: { expedicao: { consultar: async () => ({ 601: 'nao_sei' }) } } }); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: true, respondeu: false });
+      c = cena(); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: false, respondeu: null });
+      c = cena({ reg: { rodou_em: 'x', pedidos: {} }, extra: { expedicao: { consultar: async () => ({}) } } }); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: true, respondeu: null }, 'sem pendente não há o que perguntar'); }
+
     /* ═══ C. resolver ═══ */
     for (const qs of ['?resolver=abc&como=devolvida&confirma=sim', '?resolver=602&como=outra&confirma=sim', '?resolver=602&confirma=sim']) { c = cena(); r = await c.pedir(qs); assert.deepStrictEqual([r._s, r.ok, c.lidas.length, c.tratados()], [400, false, 0, null], qs); }
     c = cena(); r = await c.pedir('?resolver=602&como=devolvida'); assert.deepStrictEqual([r.ok, r.etapa, c.lidas.length, c.tratados()], [false, 'confirmacao', 0, null]);

@@ -59,7 +59,9 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
 
   /* ═══ E. a fábrica ═══ */
   const fab = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/fabrica-rotas-painel.js'), 'utf8');
-  assert.ok(fab.includes("expedicao: require('./expedicao-consulta').criar({ url: process.env['EXPEDICAO_URL_' + String(EMPRESA).toUpperCase()], chave: process.env['EXPEDICAO_KEY_' + String(EMPRESA).toUpperCase()] }),"), 'a fábrica liga a peça pelas envs da empresa');
+  assert.ok(fab.includes("const _expedicaoCanc = require('./expedicao-consulta').criar({ url: process.env['EXPEDICAO_URL_' + String(EMPRESA).toUpperCase()], chave: process.env['EXPEDICAO_KEY_' + String(EMPRESA).toUpperCase()] });"), 'a fábrica liga a peça pelas envs da empresa');
+  /* 29/11: a MESMA peça vai pra rota e pra vigia dos cancelados */
+  assert.ok(fab.includes('        expedicao: _expedicaoCanc,\n') && fab.includes("lerConferidos: () => readJson(CONFERIDOS_FILE, {}), expedicao: _expedicaoCanc || undefined,"), 'a rota e a vigia recebem a peça');
 
   _chegouAoFim = true;
   console.log('ok — consulta ao Expedição: só "bipado/entregue" e "estava lá, pendente, sem bipe" decidem; falha, resposta torta, redirecionamento e prazo viram "não sei" (nunca rejeita, a chave não vaza); lotes de 20; guarda de 2 min só do que decide');
