@@ -101,7 +101,7 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
 
   /* ═══ E. o painel de cada empresa ═══ */
   const Pn = require('../lib/checkout/painel/painel-galpao');
-  const VERSOES = { 'girassol-backup-offline': 'b170', 'amb-checkout-offline': 'b162', 'good-checkout-offline': 'b100' };
+  const VERSOES = { 'girassol-backup-offline': 'b171', 'amb-checkout-offline': 'b163', 'good-checkout-offline': 'b101' };
   for (const pasta of Object.keys(VERSOES)) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
     const pg = Pn.renderizar(mk);

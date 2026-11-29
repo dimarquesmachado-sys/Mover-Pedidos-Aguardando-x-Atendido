@@ -1,0 +1,87 @@
+{
+ "origem": "Aviso 'aguardando o ML liberar' clicável, com os cards (29/11)",
+ "_nota": "painel-galpao (aviso, chip, lista de cards, toque) e a /lista (campos do card)",
+ "testes": [
+  "scripts/teste-ml-aguardando-disponibilidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 aviso não clica",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "<span class=\"stwarn\" onclick=\"setFiltroMkt(\\'aguardandoml\\')\" title=\"toque pra ver os pedidos.",
+   "para": "<span class=\"stwarn\" title=\"toque pra ver os pedidos."
+  },
+  {
+   "nome": "a2 sem a lista de cards",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(filtroMkt==='aguardandoml'){\n    if(!(aguardaMLCache||[]).length){",
+   "para": "  if(filtroMkt==='aguardandoMLx'){\n    if(!(aguardaMLCache||[]).length){"
+  },
+  {
+   "nome": "a3 lista vazia fica em branco",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(!(aguardaMLCache||[]).length){ box.innerHTML='<div class=\"empty\">nenhum pedido aguardando o ML 🎉</div>'; return; }",
+   "para": ""
+  },
+  {
+   "nome": "a4 link do ML sem validar o número",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(souAdmin() && /^\\d{6,}$/.test(String(p.numero_loja||'').trim()))?'<a href=\"https://vendedores",
+   "para": "(souAdmin() && p.numero_loja)?'<a href=\"https://vendedores"
+  },
+  {
+   "nome": "a5 link do ML pro estoquista",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(souAdmin() && /^\\d{6,}$/.test(String(p.numero_loja||'').trim()))?'<a href=\"https://vendedores",
+   "para": "(/^\\d{6,}$/.test(String(p.numero_loja||'').trim()))?'<a href=\"https://vendedores"
+  },
+  {
+   "nome": "a6 cliente sem escapar",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "        (p.cliente?'<div class=\"scli\">'+esc(p.cliente)+'</div>':'')+\n        '<div class=\"smeta\">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · o ML ainda não liberou",
+   "para": "        (p.cliente?'<div class=\"scli\">'+p.cliente+'</div>':'')+\n        '<div class=\"smeta\">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · o ML ainda não liberou"
+  },
+  {
+   "nome": "a7 sem NF tenta abrir a DANFE",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(temNF){ abrirDanfe(id); return; }",
+   "para": "  abrirDanfe(id); return;"
+  },
+  {
+   "nome": "a8 com NF não abre a DANFE",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(temNF){ abrirDanfe(id); return; }",
+   "para": ""
+  },
+  {
+   "nome": "a9 sem o chip",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');\n",
+   "para": ""
+  },
+  {
+   "nome": "a10 filtro preso na lista vazia",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */\n",
+   "para": ""
+  },
+  {
+   "nome": "a11 card sem o toque",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "onclick=\"abrirAguardandoML(\\''+esc(p.id)+'\\',\\''+esc(p.numero||p.id)+'\\','+(p.nf_numero?'true':'false')+')\"",
+   "para": "data-x=\"abrirAguardandoML(\\''+esc(p.id)+'\\',\\''+esc(p.numero||p.id)+'\\','+(p.nf_numero?'true':'false')+')\""
+  },
+  {
+   "nome": "s1 lista sem os campos do card",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "          cliente: man[i].cliente || '', nf_emissao: man[i].nf_emissao || null, marketplace: man[i].marketplace || 'outro', numero_loja: man[i].numero_loja || null, visto_em: man[i].visto_em || null, nf_id: man[i].nf_id || null }))\n          .sort(",
+   "para": "          }))\n          .sort("
+  },
+  {
+   "nome": "s2 lista sem ordem",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "          .sort((a, b) => Number(a.numero || 0) - Number(b.numero || 0)),   /* 17/10: o painel avisa */",
+   "para": "          ,   /* 17/10: o painel avisa */"
+  }
+ ]
+}

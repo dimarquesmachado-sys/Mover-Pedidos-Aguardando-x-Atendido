@@ -53,6 +53,13 @@ for (const [emp, pasta, tag, arq] of EMP) {
     let _p = P[k].split("'cancelados-' + EMPRESA + '.json'").join("'cancelados-" + emp + ".json'").split('sellerMagalu(EMPRESA)').join("sellerMagalu('" + emp + "')")
       .split("(EMPRESA, 'etiqueta_anexada'").join("('" + emp + "', 'etiqueta_anexada'")
       .split('const { garantirTokenML } = mlTokenManager();').join("const { garantirTokenML } = require('../" + _dirML + "/mlTokenManager');");
+    if (k === 'GET /lista') {   /* antes das trocas da GOOD logo abaixo, que mexem nos mesmos campos */
+      /* 29/11: ACRÉSCIMO de propósito nas três — o aviso "aguardando o ML liberar" abre os cards, então a lista dele traz os
+         campos do card e vem ordenada (provado em scripts/teste-ml-aguardando-disponibilidade.js). Volta pro que a empresa tinha. */
+      const _n2 = _p.length;
+      _p = _p.replace(/nf_numero: man\[i\]\.nf_numero \|\| null,\n[ \t]*\/\* 29\/11: o aviso virou clicável[^\n]*\n[ \t]*cliente: man\[i\]\.cliente \|\| '', nf_emissao: man\[i\]\.nf_emissao \|\| null, marketplace: man\[i\]\.marketplace \|\| 'outro', numero_loja: man\[i\]\.numero_loja \|\| null, visto_em: man\[i\]\.visto_em \|\| null, nf_id: man\[i\]\.nf_id \|\| null \}\)\)\n[ \t]*\.sort\(\(a, b\) => Number\(a\.numero \|\| 0\) - Number\(b\.numero \|\| 0\)\),   \/\* 17\/10: o painel avisa \*\//, 'nf_numero: man[i].nf_numero || null })),   /* 17/10: o painel avisa */');
+      assert.ok(_p.length < _n2 && !/29\/11: o aviso virou clicável/.test(_p), emp + ': o acréscimo dos cards do "aguardando o ML" não está na /lista da peça como registrado');
+    }
     if (emp === 'amb') _p = _p.split('mmEtq = mmEtiquetas();').join("mmEtq = require('../amb-mm-etiquetas');");
     else _p = _p.replace(/let mmEtq = null;\n[ \t]*try \{ mmEtq = mmEtiquetas\(\); \} catch \(e\) \{ mmEtq = null; \}[^\n]*/, "const mmEtq = require('../" + emp + "-mm-etiquetas');").split('if (mmEtq) for (const c of').join('for (const c of');
     /* a GOOD: lia o ZIP por uma variável dela; e na lista a data de emissão da NF vinha DEPOIS do numero_loja (só a ordem

@@ -107,11 +107,26 @@ const DS_CHAMADA = " + _nfaDicaSessao(d && d.erro), 20000);", DS_SEM = ", 20000)
 const IF_COM = "emitir: true, empresa: '{EMP}', idsFiscais: prep.ids_fiscais || null });", IF_SEM = "emitir: true, empresa: '{EMP}' });";
 function semDica(t) { const m = /emitir: true, empresa: '([^']+)', idsFiscais: prep\.ids_fiscais \|\| null \}\);/.exec(t.replace(cmBloco(t), '')); const emp = m ? m[1] : '\u0000';
   return desfazEtqPdf(t.replace(dsBloco(t), '').replace(DS_CHAMADA, DS_SEM).replace(IF_COM.replace('{EMP}', emp), IF_SEM.replace('{EMP}', emp))); }
+/* 29/11: o aviso "⏳ aguardando o ML liberar" virou clicável e abre os cards — 7 acréscimos de propósito (provados em
+   scripts/teste-ml-aguardando-disponibilidade.js), desfeitos aqui um a um e exatamente uma vez cada. */
+function desfazAguardaML(t) {
+  const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'aguardando o ML: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  t = umaVez(t, "let aguardaMLCache = []; // 29/11: vendas que o ML ainda não liberou (fora da fila) — o aviso abre os cards\n", '', 'a guarda da lista');
+  t = umaVez(t, "    aguardaMLCache = d.aguardando_disp_pedidos||[];\n    if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */\n", '', 'a leitura da lista');
+  t = umaVez(t, "<span class=\"stwarn\" onclick=\"setFiltroMkt(\\'aguardandoml\\')\" title=\"toque pra ver os pedidos. Vendas do Mercado Livre", "<span class=\"stwarn\" title=\"vendas do Mercado Livre", 'o aviso clicável');
+  t = umaVez(t, "  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');\n", '', 'o chip');
+  t = umaVez(t, "(val==='semetiqueta'||val==='serviconovo'||val==='aguardandoml') ? ' serr'", "(val==='semetiqueta'||val==='serviconovo') ? ' serr'", 'a cor do chip');
+  const r0 = t.indexOf("  /* 29/11 — \"⏳ aguardando o ML liberar\": os cards"), r1 = t.indexOf("  // chip \"sem etiqueta\" ativo");
+  assert.ok(r0 > 0 && r1 > r0, 'aguardando o ML: a lista de cards não está antes da lista do sem etiqueta'); t = t.slice(0, r0) + t.slice(r1);
+  const f0 = t.indexOf("function abrirAguardandoML(id, num, temNF){"), f1 = t.indexOf("function avisoSemEtiqueta(num){");
+  assert.ok(f0 > 0 && f1 > f0, 'aguardando o ML: o toque no card não está antes do avisoSemEtiqueta'); return t.slice(0, f0) + t.slice(f1);
+}
 /* 28/11: etiqueta só em PDF (Amazon) na Zebra — 4 acréscimos de propósito no trecho de impressão (provados em
    scripts/teste-etiqueta-pdf-zebra.js). Aqui são desfeitos, um a um e exatamente uma vez cada, pra comparação byte a byte
    seguir valendo pro resto do painel. O prefixo da empresa (ou o marcador do modelo) é preservado. */
 function desfazEtqPdf(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'etiqueta PDF na Zebra: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  t = desfazAguardaML(t);
   const i0 = t.indexOf('/* 28/11 (GOOD, pedido da Amazon'), i1 = t.indexOf('async function imprimirZPL(zpl){');
   assert.ok(i0 > 0 && i1 > i0, 'etiqueta PDF na Zebra: o cabeçalho do conserto não está antes do imprimirZPL');
   t = t.slice(0, i0) + t.slice(i1);
