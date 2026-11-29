@@ -1282,7 +1282,10 @@ const _cbDe = {};
 function _cbLinkVenda(t){
   const nl = _nfaLimpo(t.numero_loja || '');
   if(t.marketplace === 'ml' && /^[0-9]+$/.test(nl)) return ' <a href="https://vendedores.mercadolivre.com.br/vendas/' + nl + '/detalhe" target="_blank" rel="noopener" style="color:#fecaca">' + nl + '</a>';
-  return nl ? ' ' + nl : '';
+  /* 29/11: nos outros marketplaces (onde a tela pergunta "você conferiu lá?") o ↗ abre a venda no seller center — o mesmo
+     atalho dos cards e do histórico (linksMkt) */
+  const atalho = nl ? linksMkt({ marketplace: t.marketplace, numero_loja: nl }) : '';
+  return nl ? ' ' + nl + (atalho ? ' ' + atalho : '') : '';
 }
 async function checarCancBling(){
   const caixa = document.getElementById('cancBling'); if(!caixa) return;
