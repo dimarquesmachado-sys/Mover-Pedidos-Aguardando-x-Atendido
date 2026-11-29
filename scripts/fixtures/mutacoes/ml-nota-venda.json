@@ -2,8 +2,9 @@
  "origem": "'OK' nas observações da venda no Mercado Livre depois de tratar a nota (29/11)",
  "_nota": "lib/checkout/ml-nota-venda + a rota dos cancelados no Bling",
  "testes": [
-  "scripts/teste-ml-nota-venda.js",
-  "scripts/teste-cancelados-bling-tratar.js"
+  "scripts/teste-cancelados-bling-aviso.js",
+  "scripts/teste-cancelados-bling-tratar.js",
+  "scripts/teste-ml-nota-venda.js"
  ],
  "mutacoes": [
   {
@@ -125,6 +126,30 @@
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
    "de": "(ped ? ' - pedido ' + ped : '') + ' - via Checkout Offline';",
    "para": "(ped ? ' - pedido ' + ped : '');"
+  },
+  {
+   "nome": "p1 a tela não diz do OK",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "' · \"OK\" anotado no Mercado Livre' : ' · o \"OK\" já estava no Mercado Livre';",
+   "para": "'' : '';"
+  },
+  {
+   "nome": "p2 falha do ML vira sucesso na tela",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  return ' · ⚠️ não anotei o \"OK\" no Mercado Livre (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';",
+   "para": "  return '';"
+  },
+  {
+   "nome": "p3 a devolução não diz do OK",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "' saiu do aviso' + _cbNotaML(fim) :",
+   "para": "' saiu do aviso' :"
+  },
+  {
+   "nome": "p4 falha do ML some rápido",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(_cbNotaML(d).indexOf('⚠️') !== -1 ? 12000 : 7000)",
+   "para": "7000"
   }
  ]
 }
