@@ -24,7 +24,9 @@ assert.ok(i0 > 0 && iM > i0 && i1 > iM, 'o trecho do aviso dos cancelados no Bli
 assert.ok(/<div id="cancBling" style="display:none/.test(html), 'a caixa do aviso não está no painel (escondida até ter o que mostrar)');
 const DICA = (() => { const i = html.indexOf('function _nfaDicaSessao(erro){'); assert.ok(i > 0, 'falta a dica da sessão'); return html.slice(i, html.indexOf('\n}\n', i) + 3); })();
 const AJUDA = DICA + ['function _nfaLimpo(v){', 'function _nfaHoras(h){'].map((ini) => { const i = html.indexOf(ini); assert.ok(i > 0, 'falta ' + ini); return html.slice(i, html.indexOf('\n', i) + 1); }).join('');
-const BLOCO = AJUDA + html.slice(i0, i1 + FIM.length).split('{{PREFIXO}}').join('/emp').split('{{EMPRESA}}').join('empresa-x');
+/* 29/11: o ↗ do aviso é o linksMkt dos cards/histórico — o de PRODUÇÃO entra junto no bloco */
+const _lm = /\nfunction linksMkt\(o\)\{[\s\S]*?\n\}/.exec(html); assert.ok(_lm, 'não achei o linksMkt no painel');
+const BLOCO = (AJUDA + _lm[0] + html.slice(i0, i1 + FIM.length)).split('{{PREFIXO}}').join('/emp').split('{{EMPRESA}}').join('empresa-x');
 
 function nav(op) {
   op = op || {};
@@ -74,10 +76,18 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.ok(linhas[1].includes('<b>NF de DEVOLUÇÃO</b> (emitida há 2 dias') && linhas[1].includes('confira no Mercado Livre que a venda foi cancelada <b>sem envio</b>'));
   assert.deepStrictEqual((linhas[1].match(/onclick="[^"]+"/g) || []), ['onclick="gerarDevolucaoCancBling(\'22\',\'2002\',\'131099\')"', 'onclick="resolverCancBling(\'22\',\'2002\',\'devolvida\')"', 'onclick="resolverCancBling(\'22\',\'2002\',\'cancelada\')"']);
   /* TikTok: o servidor confere — a tela não manda conferir; o número da venda não vira link */
-  assert.ok(linhas[2].includes(' · TikTok TK-33 · ') && !/sem envio/.test(linhas[2]) && !/mercadolivre/.test(linhas[2]));
+  assert.ok(linhas[2].includes(' · TikTok TK-33 <a href="https://seller-br.tiktok.com/order/detail?order_no=33&shop_region=BR"') && !/sem envio/.test(linhas[2]) && !/mercadolivre/.test(linhas[2]), linhas[2].slice(0, 400));
+  /* 29/11: onde a tela pergunta "você conferiu lá?", o ↗ abre a venda no marketplace */
+  assert.ok(linhas[3].includes(' · Shopee SH44 <a href="/emp/ir-shopee?sn=SH44" target="_blank"'), 'Shopee sem o atalho: ' + linhas[3].slice(0, 400));
+  assert.strictEqual((linhas[0].match(/<a href="https:\/\/[a-z.]*mercadolivre/g) || []).length, 1, 'o ML segue com o link dele, um só');
+  { const n2 = nav({ lista: { ok: true, pendentes: [P({ pedido_id: '71', numero: 2071, numero_loja: '701-1234567-7654321', marketplace: 'amazon', marketplace_nome: 'Amazon' }), P({ pedido_id: '72', numero: 2072, numero_loja: 'LU-9988776655', marketplace: 'magalu', marketplace_nome: 'Magalu' }),
+      P({ pedido_id: '73', numero: 2073, numero_loja: 'X1', marketplace: 'madeira', marketplace_nome: 'Madeira' }), P({ pedido_id: '74', numero: 2074, numero_loja: null, marketplace: 'shopee', marketplace_nome: 'Shopee' })] } }); await n2.f.checarCancBling();
+    const h2 = n2.el.innerHTML;
+    assert.ok(h2.includes('Amazon 701-1234567-7654321 <a href="https://sellercentral.amazon.com.br/orders-v3/order/701-1234567-7654321"') && h2.includes('Magalu LU-9988776655 <a href="/magalu/ir/empresa-x?n=LU-9988776655"'), h2.slice(0, 900));
+    assert.ok(h2.includes(' · Madeira X1 · ') && h2.includes(' · Shopee · '), 'marketplace sem atalho, ou venda sem número: só o texto'); }
   /* sem data: os dois manuais; sem id da nota: sem link; pedido antigo: avisa */
   assert.ok(linhas[3].includes('não sei quando foi emitida') && linhas[3].includes(': cancelar') && linhas[3].includes('<b>NF 130500</b>') && !/notas\.fiscais/.test(linhas[3]) && linhas[3].includes('pedido antigo: não tenho mais o registro de bipagem'));
-  assert.deepStrictEqual((linhas[3].match(/onclick="[^"]+"/g) || []).map((x) => /Canc\w+\('44','2004','(\w+)'/.exec(x)[1]), ['cancelada', 'devolvida']);
+  assert.deepStrictEqual((linhas[3].match(/onclick="[^"]+"/g) || []).filter((x) => !/stopPropagation/.test(x) /* o ↗ do marketplace */).map((x) => /Canc\w+\('44','2004','(\w+)'/.exec(x)[1]), ['cancelada', 'devolvida']);
   assert.ok(!/pedido antigo/.test(linhas[0]) && /Se a devolução dessa nota já foi feita por fora/.test(h));
   /* um só: singular */
   n = nav({ lista: { ok: true, pendentes: [P()] } }); await n.f.checarCancBling(); assert.ok(/^<b>🚫 1 pedido que o Bling já CANCELOU com a nota de venda ainda VALENDO<\/b> — não está mais na fila/.test(n.el.innerHTML));

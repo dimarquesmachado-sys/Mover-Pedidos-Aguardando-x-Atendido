@@ -244,6 +244,12 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };",
    "para": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };"
+  },
+  {
+   "nome": "u50 aviso sem o atalho do marketplace",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  return nl ? ' ' + nl + (atalho ? ' ' + atalho : '') : '';",
+   "para": "  return nl ? ' ' + nl : '';"
   }
  ]
 }
