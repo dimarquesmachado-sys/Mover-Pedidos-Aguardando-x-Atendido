@@ -117,6 +117,10 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
     [{ ok: false, etapa: 'nota_403', erro: 'o Mercado Livre respondeu 403 ao gravar a observação' }, ' · ⚠️ não anotei o "OK" no Mercado Livre (o Mercado Livre respondeu 403 ao gravar a observação)', 12000], [{ ok: false }, ' · ⚠️ não anotei o "OK" no Mercado Livre (sem resposta)', 12000], ['torto', '', 7000]]) {
     n = nav({ lista: LISTA, resolver: { ok: true, resolvido: {}, ml_nota: ml } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
     assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ pedido 125573: nota tratada — saiu do aviso' + txt, ms], JSON.stringify(ml)); }
+  /* …e a Shopee (shopee_nota) */
+  for (const [sh, txt, ms] of [[{ ok: true, anotadas: 1 }, ' · "OK" anotado na Shopee', 7000], [{ ok: true, anotadas: 0, ja_tinha: 1 }, ' · o "OK" já estava na Shopee', 7000], [{ ok: false, erro: 'o serviço da Shopee ainda não tem a rota das observações' }, ' · ⚠️ não anotei o "OK" na Shopee (o serviço da Shopee ainda não tem a rota das observações)', 12000]]) {
+    n = nav({ lista: LISTA, resolver: { ok: true, resolvido: {}, shopee_nota: sh } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
+    assert.deepStrictEqual(n.obs.toasts[n.obs.toasts.length - 1], ['✓ pedido 125573: nota tratada — saiu do aviso' + txt, ms], JSON.stringify(sh)); }
   /* o servidor recusa: mostra o motivo dele */
   n = nav({ lista: LISTA, resolver: { ok: false, etapa: 'nao_cancelada', erro: 'a nota 131189 ainda NÃO aparece cancelada no Bling' } }); await n.f.checarCancBling(); await n.f.resolverCancBling('27521125832', '125573', 'cancelada');
   assert.deepStrictEqual(n.obs.toasts, [['⚠️ pedido 125573: a nota 131189 ainda NÃO aparece cancelada no Bling', 12000]]);

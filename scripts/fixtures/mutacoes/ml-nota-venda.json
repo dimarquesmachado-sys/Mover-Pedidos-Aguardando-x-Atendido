@@ -94,8 +94,8 @@
   {
    "nome": "m3 falha no ML some da resposta",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "mlNota ? { ml_nota: mlNota } : {}, base, { so_leitura: false }));",
-   "para": "{}, base, { so_leitura: false }));"
+   "de": "mlNota ? { ml_nota: mlNota } : {}, shNota ?",
+   "para": "{}, shNota ?"
   },
   {
    "nome": "m4 o registro não guarda o resultado da nota",
@@ -112,31 +112,31 @@
   {
    "nome": "m6 texto do cancelamento trocado",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "    if (como === 'cancelada') return 'OK - NF ' + nf + ' cancelada - via Checkout Offline';",
-   "para": "    if (como !== 'cancelada') return 'OK - NF ' + nf + ' cancelada - via Checkout Offline';"
+   "de": "    if (como === 'cancelada') return 'OK - NF ' + nf + ' cancelada' + pedido + ' - via Checkout Offline';",
+   "para": "    if (como !== 'cancelada') return 'OK - NF ' + nf + ' cancelada' + pedido + ' - via Checkout Offline';"
   },
   {
    "nome": "m7 devolução sem o pedido do Bling",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "(ped ? ' - pedido ' + ped : '')",
-   "para": "''"
+   "de": "    const pedido = ped ? ' - pedido ' + ped : '';",
+   "para": "    const pedido = '';"
   },
   {
    "nome": "m8 sem o 'via Checkout Offline'",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "(ped ? ' - pedido ' + ped : '') + ' - via Checkout Offline';",
-   "para": "(ped ? ' - pedido ' + ped : '');"
+   "de": "(campos.devolucao_numero ? ' ' + campos.devolucao_numero : '') + ' (da NF ' + nf + ')' + pedido + ' - via Checkout Offline';",
+   "para": "(campos.devolucao_numero ? ' ' + campos.devolucao_numero : '') + ' (da NF ' + nf + ')' + pedido;"
   },
   {
    "nome": "p1 a tela não diz do OK",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "' · \"OK\" anotado no Mercado Livre' : ' · o \"OK\" já estava no Mercado Livre';",
+   "de": "' · \"OK\" anotado ' + onde : ' · o \"OK\" já estava ' + onde;",
    "para": "'' : '';"
   },
   {
    "nome": "p2 falha do ML vira sucesso na tela",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  return ' · ⚠️ não anotei o \"OK\" no Mercado Livre (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';",
+   "de": "  return ' · ⚠️ não anotei o \"OK\" ' + onde + ' (' + String(m.erro || 'sem resposta').slice(0, 120) + ')';",
    "para": "  return '';"
   },
   {
@@ -150,6 +150,12 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "(_cbNotaML(d).indexOf('⚠️') !== -1 ? 12000 : 7000)",
    "para": "7000"
+  },
+  {
+   "nome": "m9 cancelada sem o pedido",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "' cancelada' + pedido + ' - via Checkout Offline';",
+   "para": "' cancelada' + ' - via Checkout Offline';"
   }
  ]
 }

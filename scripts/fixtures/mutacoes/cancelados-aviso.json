@@ -230,20 +230,20 @@
   {
    "nome": "v a versão do painel não sobe (girassol-backup-offline)",
    "arquivo": "girassol-backup-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b173\"",
-   "para": "UI_BUILD: \"b172\""
+   "de": "UI_BUILD: \"b174\"",
+   "para": "UI_BUILD: \"b173\""
   },
   {
    "nome": "v a versão do painel não sobe (amb-checkout-offline)",
    "arquivo": "amb-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b165\"",
-   "para": "UI_BUILD: \"b164\""
+   "de": "UI_BUILD: \"b166\"",
+   "para": "UI_BUILD: \"b165\""
   },
   {
    "nome": "v a versão do painel não sobe (good-checkout-offline)",
    "arquivo": "good-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b103\"",
-   "para": "UI_BUILD: \"b102\""
+   "de": "UI_BUILD: \"b104\"",
+   "para": "UI_BUILD: \"b103\""
   },
   {
    "nome": "g16 a Toolbox recebe outra empresa",

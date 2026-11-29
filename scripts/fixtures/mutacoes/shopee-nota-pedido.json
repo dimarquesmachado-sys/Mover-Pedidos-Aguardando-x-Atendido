@@ -1,0 +1,126 @@
+{
+ "origem": "'OK' nas observações do pedido na Shopee depois de tratar a nota (29/11)",
+ "_nota": "lib/checkout/shopee-nota-pedido + a rota dos cancelados + a tela + a fábrica",
+ "testes": [
+  "scripts/teste-shopee-nota-pedido.js",
+  "scripts/teste-cancelados-bling-tratar.js",
+  "scripts/teste-cancelados-bling-aviso.js",
+  "scripts/teste-shopee-nota-fabrica.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 chave na URL",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "headers: { 'Content-Type': 'application/json', 'x-internal-key': chave }",
+   "para": "headers: { 'Content-Type': 'application/json' }"
+  },
+  {
+   "nome": "s2 segue redirecionamento",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "redirect: 'manual', headers:",
+   "para": "redirect: 'follow', headers:"
+  },
+  {
+   "nome": "s3 http aceito",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "if (!/^https:\\/\\/[^\\s/?#]+$/.test(url) ||",
+   "para": "if (!url ||"
+  },
+  {
+   "nome": "s4 loja torta",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "|| !/^[a-z0-9_-]{2,30}$/.test(loja))",
+   "para": "|| !loja)"
+  },
+  {
+   "nome": "s5 número torto sai",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "if (!/^[A-Z0-9]{10,20}$/.test(sn)) return",
+   "para": "if (!sn) return"
+  },
+  {
+   "nome": "s6 404 sem motivo próprio",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "    if (r.status === 404) return { ok: false, etapa: 'servico_sem_rota', erro: 'o serviço da Shopee ainda não tem a rota das observações' };\n",
+   "para": ""
+  },
+  {
+   "nome": "s7 a chave volta no erro",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "String(t == null ? '' : t).split(chave).join('[chave]').slice(0, 200)",
+   "para": "String(t == null ? '' : t).slice(0, 200)"
+  },
+  {
+   "nome": "s8 etapa torta passa",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "etapa: /^[a-z_]{2,30}$/.test(String(d.etapa || '')) ? d.etapa : 'servico_' + (r.status || 0)",
+   "para": "etapa: d.etapa || 'servico_' + (r.status || 0)"
+  },
+  {
+   "nome": "s9 já tinha vira anotada",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "anotadas: d.anotada === true ? 1 : 0, ja_tinha",
+   "para": "anotadas: 1, ja_tinha"
+  },
+  {
+   "nome": "s10 texto comprido sai",
+   "arquivo": "lib/checkout/shopee-nota-pedido.js",
+   "de": "if (!texto || texto.length > 200) return",
+   "para": "if (!texto) return"
+  },
+  {
+   "nome": "r1 a rota não anota na Shopee",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (reg.marketplace === 'shopee' && typeof o.anotarShopee === 'function') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r2 anota a Shopee em qualquer venda",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (reg.marketplace === 'shopee' && typeof o.anotarShopee === 'function') {",
+   "para": "if (typeof o.anotarShopee === 'function') {"
+  },
+  {
+   "nome": "r3 peça que estoura derruba",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "try { shNota = await o.anotarShopee(reg.numero_loja, textoOK(como, campos)); } catch (e) { shNota = null; }",
+   "para": "shNota = await o.anotarShopee(reg.numero_loja, textoOK(como, campos));"
+  },
+  {
+   "nome": "r4 resposta sem a Shopee",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": ", shNota ? { shopee_nota: shNota } : {}, base",
+   "para": ", base"
+  },
+  {
+   "nome": "r5 ok frouxo",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "shNota = shNota && shNota.ok === true ? {",
+   "para": "shNota = shNota && shNota.ok ? {"
+  },
+  {
+   "nome": "r6 registro sem o resultado",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "Object.assign({}, campos, { shopee_nota: shNota.ok ? 'ok' : shNota.etapa })",
+   "para": "Object.assign({}, campos)"
+  },
+  {
+   "nome": "p1 tela diz Mercado Livre pra Shopee",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const onde = d.ml_nota ? 'no Mercado Livre' : 'na Shopee';",
+   "para": "  const onde = 'no Mercado Livre';"
+  },
+  {
+   "nome": "p2 tela ignora a Shopee",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "const m = d && (d.ml_nota || d.shopee_nota);",
+   "para": "const m = d && d.ml_nota;"
+  },
+  {
+   "nome": "f1 fábrica não liga a Shopee",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "        anotarShopee: (sn, texto) => require('./shopee-nota-pedido')",
+   "para": "        anotarShopeeX: (sn, texto) => require('./shopee-nota-pedido')"
+  }
+ ]
+}
