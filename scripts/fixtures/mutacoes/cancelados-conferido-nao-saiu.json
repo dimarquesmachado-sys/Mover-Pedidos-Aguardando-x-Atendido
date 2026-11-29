@@ -9,7 +9,7 @@
   {
    "nome": "v1 conferido é sempre bipado",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "const ficou = naExp[id] === 'nao_expedido' || (naExp[id] !== 'expedido' && ant && ant.conferido_nao_saiu === true && ant.estado !== 'bipado');",
+   "de": "const ficou = naExp[id] === 'nao_expedido' || (naExp[id] !== 'expedido' && marcado);",
    "para": "const ficou = false;"
   },
   {
@@ -21,20 +21,20 @@
   {
    "nome": "v3 a marca some quando o Expedição esquece",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "const ficou = naExp[id] === 'nao_expedido' || (naExp[id] !== 'expedido' && ant && ant.conferido_nao_saiu === true && ant.estado !== 'bipado');",
+   "de": "const ficou = naExp[id] === 'nao_expedido' || (naExp[id] !== 'expedido' && marcado);",
    "para": "const ficou = naExp[id] === 'nao_expedido';"
   },
   {
    "nome": "v4 o saiu do Expedição não desfaz",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "(naExp[id] !== 'expedido' && ant && ant.conferido_nao_saiu === true",
-   "para": "(ant && ant.conferido_nao_saiu === true"
+   "de": "(naExp[id] !== 'expedido' && marcado);",
+   "para": "(marcado);"
   },
   {
    "nome": "v5 não grava a marca",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "          base.conferido_nao_saiu = true; resumo.conferidos_que_nao_sairam",
-   "para": "          resumo.conferidos_que_nao_sairam"
+   "de": "          base.conferido_nao_saiu = true; resumo.conferidos_que_nao_sairam = (resumo.conferidos_que_nao_sairam || 0) + 1;\n        }\n        /* Codex #1009: a prova",
+   "para": "          resumo.conferidos_que_nao_sairam = (resumo.conferidos_que_nao_sairam || 0) + 1;\n        }\n        /* Codex #1009: a prova"
   },
   {
    "nome": "v6 bipado antigo não é reaberto",
@@ -45,7 +45,7 @@
   {
    "nome": "v7 pergunta por todo mundo",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "return !tratados.has(id) && !(a && a.tratado) && (conf[id] || (a && a.estado === 'bipado')); });",
+   "de": "return !tratados.has(id) && !(a && a.tratado) && (conf[id] || (a && (a.estado === 'bipado' || a.conferido_nao_saiu === true))); });",
    "para": "return true; });"
   },
   {
@@ -89,6 +89,42 @@
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
    "de": "respondeu: !lido.pendentes.length || !(o.expedicao",
    "para": "respondeu: !(o.expedicao"
+  },
+  {
+   "nome": "v11 bipado guardado fora da lista não é perguntado",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "if (!candidatos.has(id) && a && a.estado === 'bipado' && !a.tratado && Date.parse(a.visto_em) >= corteResgate) candidatos.set(id, null); }",
+   "para": "}"
+  },
+  {
+   "nome": "v12 resgate sem limite de dias",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": " && !a.tratado && Date.parse(a.visto_em) >= corteResgate) candidatos.set(id, null); }",
+   "para": " && !a.tratado) candidatos.set(id, null); }"
+  },
+  {
+   "nome": "v13 a prova não é gravada antes das leituras",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "if (base.conferido_nao_saiu === true) reg.pedidos[id] = ant && COM_NOTA.has(ant.estado)",
+   "para": "if (false) reg.pedidos[id] = ant && COM_NOTA.has(ant.estado)"
+  },
+  {
+   "nome": "v14 marcado sem conferido perde a marca",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "if (conf[id] || marcado || (ant && ant.estado === 'bipado')) {",
+   "para": "if (conf[id] || (ant && ant.estado === 'bipado')) {"
+  },
+  {
+   "nome": "v15 marcado deixa de ser perguntado",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "(a.estado === 'bipado' || a.conferido_nao_saiu === true))); });",
+   "para": "(a.estado === 'bipado'))); });"
+  },
+  {
+   "nome": "v16 reaberto sem conferido perde a prova",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "if (conf[id] || marcado || (ant && ant.estado === 'bipado')) {",
+   "para": "if (conf[id] || marcado) {"
   }
  ]
 }
