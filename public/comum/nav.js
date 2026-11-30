@@ -105,7 +105,10 @@
     desmontar();
     var emp = empresaDaTela();
     if (!emp) return;   /* fora do checkout de uma empresa o estoquista não ganha atalho nenhum */
-    var itens = itensEstoque().concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(emp) >= 0; }).map(function (d) { return [d[0].replace(' ' + emp, ''), d[1]]; }));
+    /* 30/11 (dono: "jamais eles podem acessar dashboard") — a APROVAÇÃO da contagem é do admin (o servidor recusa quem não
+       é): o atalho dela fica só na barra do admin; o estoquista leva Endereços e Localização, que são dele */
+    var itens = itensEstoque().filter(function (d) { return !/\/galpao-aprovar$/.test(d[1]); })
+      .concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(emp) >= 0; }).map(function (d) { return [d[0].replace(' ' + emp, ''), d[1]]; }));
     var bar = document.createElement('div');
     bar.id = 'nav-paineis';
     bar.setAttribute('data-papel', 'estoquista');

@@ -66,6 +66,19 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     GIRABKP_CACHE_DIR: path.join(tmp, 'g'), AMBBKP_CACHE_DIR: path.join(tmp, 'a'), GOODBKP_CACHE_DIR: path.join(tmp, 'o'),
     GIRABKP_OPERADORES: 'estoq:123,chefe:456', AMBBKP_OPERADORES: 'estoq:123,chefe:456', GOODBKP_OPERADORES: 'estoq:123,chefe:456',
     GIRABKP_ADMIN: 'chefe', AMBBKP_ADMIN: 'chefe', GOODBKP_ADMIN: '' });   /* a GOOD: lista de admins VAZIA */
+  /* 30/11: um pedido FINALIZADO com todo o financeiro que o checkout grava (o bipe, as tarifas do ML, o faturamento, o
+     custo) — o 🕘 do estoquista lê este arquivo e tem que receber só a identificação */
+  const FIN_TOPO = ['valor', 'vprod_nf', 'taxa_mkt', 'frete_mkt', 'tarifa_ml', 'frete_ml', 'credito_ml', 'credito_fonte', 'frete_recebido', 'renda_canal', 'comissao',
+    'imposto', 'valor_produto', 'valor_nota', 'logistica_ml', 'custo', 'margem', 'dev_frete_retorno', 'ml_costs_v3', 'venda_em'];
+  const FIN_ITEM = ['valor_unit', 'valor_total', 'custo', 'valor', 'preco'];
+  for (const d of ['g', 'a', 'o']) {
+    fs.mkdirSync(path.join(tmp, d), { recursive: true });
+    const reg = { user: 'estoq', conferido_em: new Date().toISOString(), numero: 555, cliente: 'X', marketplace: 'ml', nf_numero: '1', numero_loja: '2000', venda_dia: '2026-11-30',
+      itens: [{ sku: 'SKU-1', descricao: 'produto', qtd: 1, valor_unit: 99.9, valor_total: 99.9, custo: 40, valor: 99.9, preco: 99.9 }] };
+    for (const c of FIN_TOPO) reg[c] = c === 'credito_fonte' || c === 'venda_em' ? 'x' : 12.34;
+    fs.writeFileSync(path.join(tmp, d, 'conferidos.json'), JSON.stringify({ 9876543210: reg }));
+    fs.writeFileSync(path.join(tmp, d, '_vendas_dia.json'), JSON.stringify({ 1: { id: 1, numero: 555, total: 99.9, it: [{ sku: 'SKU-1', valor: 99.9 }] } }));
+  }
   const srv = spawn(process.execPath, ['index.js'], { cwd: raiz, env, stdio: 'ignore' });
   const encerrar = () => { try { srv.kill('SIGKILL'); } catch (e) { /* já foi */ } };
   process.on('exit', encerrar);
@@ -94,6 +107,12 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
         const x = await pedir(porta, 'GET', pref + r, lg.cookie);
         assert.ok(x.st === 404 || x.st === 401 || x.st === 403, emp + ': rota de admin respondeu pro estoquista: ' + r + ' → HTTP ' + x.st + ' ' + x.corpo.slice(0, 80));
       }
+      /* 30/11: o 🕘 Histórico é do galpão, mas SEM dinheiro nenhum pro estoquista (nem no pedido, nem nos itens, nem as vendas) */
+      { const h = JSON.parse((await pedir(porta, 'GET', pref + '/historico', lg.cookie)).corpo);
+        const it = (h.itens || []).find((x) => String(x.id) === '9876543210');
+        assert.ok(it && it.numero === 555 && it.itens && it.itens[0].sku === 'SKU-1', emp + ': o histórico do estoquista sem o pedido (o teste não provaria nada): ' + JSON.stringify(h).slice(0, 200));
+        const topo = FIN_TOPO.filter((c) => c in it), item = FIN_ITEM.filter((c) => c in it.itens[0]);
+        assert.deepStrictEqual([topo, item, (h.vendas_bling || []).length], [[], [], 0], emp + ': o HISTÓRICO entregou dinheiro pro ESTOQUISTA'); }
       /* 17/11 (Codex #936): o /sku-nomes (o nome dos SKUs pra busca da Análise) é POST e é de admin, como o /sku-info */
       for (const r of ['/sku-nomes', '/sku-info']) {
         const x = await pedir(porta, 'POST', pref + r, lg.cookie, { skus: ['X'] });
@@ -118,6 +137,9 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
         const x = await pedir(porta, 'GET', pref + r, ch.cookie);
         assert.strictEqual(x.st, 200, emp + ': o ADMIN perdeu acesso a ' + r + ' (HTTP ' + x.st + ' ' + x.corpo.slice(0, 80) + ')');
       }
+      { const h = JSON.parse((await pedir(porta, 'GET', pref + '/historico', ch.cookie)).corpo);
+        const it = (h.itens || []).find((x) => String(x.id) === '9876543210');
+        assert.ok(it && it.valor === 12.34 && it.itens[0].valor_total === 99.9 && h.vendas_bling.length === 1, emp + ': o ADMIN perdeu o financeiro do histórico'); }
       const op2 = JSON.parse((await pedir(porta, 'GET', pref + '/operadores')).corpo);
       assert.ok(op2.admins.join() === 'chefe' && !op2.aviso_admin, emp + ': com admin configurado não tem aviso');
     }
@@ -130,6 +152,25 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
   const me = nav.slice(nav.indexOf('function montarEstoquista()'), nav.indexOf('function montar() {'));
   assert.ok(me && !/fetch\(/.test(me) && !/PAINEIS|COMUNS|Dashboard/.test(me) && /itensEstoque\(\)/.test(me) && /d\[0\]\.indexOf\(emp\) >= 0/.test(me), 'a barra do estoquista só pode ter o Estoque e as Devoluções DA EMPRESA dele, sem avisos nem outros painéis');
   assert.ok(/function desmontar\(\)/.test(nav) && /aviso-chave-shopee/.test(nav.slice(nav.indexOf('function desmontar()'), nav.indexOf('function empresaDaTela()'))), 'trocar de usuário tem que tirar a barra e os avisos do admin');
+  /* 30/11 (dono: "jamais eles podem acessar dashboard") — a barra RODADA de verdade, nos dois papéis: o estoquista leva o
+     Estoque, os Endereços e a Localização DA EMPRESA dele — nunca a Aprovação da contagem nem o Dashboard; o admin leva tudo */
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    const body = { firstChild: null, insertBefore(n) { this.firstChild = n; return n; }, removeChild() {} };
+    const el = (tag) => ({ tag, filhos: [], style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, appendChild(c) { this.filhos.push(c); return c; }, addEventListener() {} });
+    const doc = { currentScript: { src: '', dataset: { soAdmin: '' } }, readyState: 'complete', createElement: el, body, querySelectorAll: () => [], addEventListener() {},
+      getElementById: (id) => (id === 'nav-paineis' && body.firstChild ? Object.assign(body.firstChild, { parentNode: body }) : null) };
+    const win = { location: { pathname: '/' + pasta + '/painel', origin: 'http://x' } };
+    new Function('window', 'document', 'fetch', nav)(win, doc, () => new Promise(() => {}));
+    const links = () => body.firstChild.filhos.map((a) => a.href).filter(Boolean);
+    win.navPaineisEstoquista();
+    const est = links();
+    assert.ok(est.includes('/' + pasta + '/localizacao') && est.includes('/' + pasta + '/enderecos'), pasta + ': o estoquista sem a Localização/Endereços dele: ' + est);
+    assert.ok(!est.some((h) => /galpao-aprovar|dashboard/.test(h)) && est.every((h) => !/-checkout-offline|backup-offline/.test(h) || h.indexOf('/' + pasta + '/') === 0), pasta + ': a barra do ESTOQUISTA leva a admin ou a outra empresa: ' + est);
+    body.firstChild = null;
+    win.navPaineisMostrar();
+    const adm = links();
+    assert.ok(adm.includes('/' + pasta + '/galpao-aprovar') && adm.some((h) => /\/dashboard$/.test(h)), pasta + ': o ADMIN perdeu a Aprovação ou o Dashboard na barra: ' + adm);
+  }
   console.log('ok — acesso do estoquista: só alcança o que é do galpão (lista revisada), nunca o dashboard nem rota de admin; lista de admins vazia = ninguém é admin pelo login; o admin segue entrando');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });
