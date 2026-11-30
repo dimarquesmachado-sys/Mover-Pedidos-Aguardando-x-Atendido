@@ -1,6 +1,6 @@
-/* 29/08 canário: CARREGOU — o script foi injetado nesta página-alvo. Se depois disso
-   ele não conseguir MONTAR, o servidor sabe que é quebra e não inatividade. */
-try { if (window.tbSinalDeVida) window.tbSinalDeVida('respostas', 'carregou'); } catch (e) {}
+/* 29/08 canário — o "carregou" (2.1.26) saiu do topo: este script é injetado em TODA página de /vendas/ do ML, mas o
+   painel só monta na conversa e nas perguntas. Sinalizar "carregou" na lista de vendas fazia o servidor acusar QUEBRA
+   num dia em que ninguém abriu mensagem. Agora ele sai do init(), só quando a página é uma das que o painel atende. */
 
 // AMB Respostas Rápidas ML - Content Script
 (function() {
@@ -239,6 +239,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('respostas', 'carregou'); }
       if (antigo) antigo.remove();
       return;
     }
+    /* canário: CARREGOU numa página onde o painel DEVE aparecer — se o "montou" não vier, é quebra */
+    try { if (window.tbSinalDeVida) window.tbSinalDeVida('respostas', 'carregou'); } catch (e) {}
 
     const cfg = await new Promise(resolve => {
       chrome.storage.sync.get(['apiUrl', 'apiKey', 'loja', 'detectarAuto'], resolve);

@@ -193,7 +193,7 @@ function bling(op) {
 
   /* ═══ N ═══ */
   const man = JSON.parse(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'manifest.json'), 'utf8'));
-  assert.strictEqual(man.version, '2.1.25');
+  { const v = man.version.split('.').map(Number); assert.ok(v[0] > 2 || (v[0] === 2 && (v[1] > 1 || (v[1] === 1 && v[2] >= 25))), 'a Toolbox voltou pra antes da 2.1.25: ' + man.version); }
   const grupo = man.content_scripts.find((c) => c.matches.length === 1 && c.matches[0] === 'https://www.bling.com.br/*');
   assert.ok(grupo && grupo.js.includes('ct-bling-lista.js'), 'não está nas páginas do Bling');
   assert.strictEqual(man.content_scripts.filter((c) => c.js.includes('ct-bling-lista.js')).length, 1, 'só no grupo do Bling');

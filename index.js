@@ -240,7 +240,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');   /* sinal vem de páginas de terceiros (Bling, ML, MM) */
     const canario = require('./lib/canario-modulos');
     return readBody(req).then(body => {
-      const ok = canario.registrar(body && body.modulo, body && body.empresa, body && body.versao, body && body.fase);
+      const ok = canario.registrar(body && body.modulo, body && body.empresa, body && body.versao, body && body.fase, !!(body && body.alvo === true));
       json(res, ok ? 200 : 400, { ok });
     }).catch(() => json(res, 400, { ok: false }));
   }
