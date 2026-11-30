@@ -1,14 +1,16 @@
 'use strict';
 /* 30/11 — ENDEREÇOS DO GALPÃO E ETIQUETAS (1º passo da contagem de 01/12). Prova, com as peças de produção:
-   A. o endereço: lê A03-2-1 / a03-2-1 / LOC-A03-2-1 / E05-3, recusa o torto; a seta (chão do porta-palete ▼, resto ▲);
-   B. a faixa: prédios/níveis/apartamentos, lado par/ímpar, sem apartamento, os erros e o teto do lote;
+   A. o endereço (30/11: A-03-02-01 — o dono escolheu o formato de 4 partes com hífen, nível 01 = o mais baixo em tudo,
+      sempre com apartamento): lê A-03-02-01 / a-3-2-1 / LOC-A-03-02-01, recusa o torto E o formato antigo (A03-2-1, cujo
+      nível tinha outro sentido); a seta (o nível 01 do porta-palete ▼, resto ▲);
+   B. a faixa: prédios/níveis/apartamentos, lado par/ímpar, prateleira sem divisória = apartamento 01, os erros e o teto;
    C. o cadastro: registra uma vez só (o que já existe fica), lista em ordem, busca; arquivo ilegível NÃO vira vazio (recusa
       e não apaga); o teto do cadastro;
    D. o código de barras (Code 128) é lido pelo zxing de volta — o mesmo leitor que o repo usa nas etiquetas da Shopee;
    E. a imagem → ZPL (^GFA com a compressão ASCII da Zebra) volta idêntica num decodificador INDEPENDENTE (escrito aqui
       pelo manual do ZPL, não pelo código de produção), inclusive linha repetida e cauda de 0/F;
    F. a etiqueta inteira (o desenho de produção num canvas de mentira que pinta retângulos) → ZPL → imagem → o zxing lê
-      LOC-A03-2-1 na 10x15 (girada pro rolo), na 10x5 e os 8 códigos da placa de coluna;
+      LOC-A-03-02-01 na 10x15 (girada pro rolo), na 10x5 e os 8 códigos da placa de coluna;
    G. a placa: um por prédio, níveis de cima pra baixo, teto de 8 linhas;
    H. as rotas: sem sessão = 401; a tela sai com a marca das três empresas e o desenho da etiqueta inteiro; prévia não
       cadastra, imprimir cadastra; lista e busca; rota desconhecida = 404; fora do prefixo não responde. */
@@ -86,96 +88,106 @@ function canvasFalso(W, H) {
 
 (async () => {
   /* ═══ A ═══ */
-  assert.deepStrictEqual(G.ler('A03-2-1'), { rua: 'A', predio: 3, nivel: 2, apto: 1, codigo: 'A03-2-1' });
-  assert.deepStrictEqual(G.ler(' loc-a03-2-1 '), { rua: 'A', predio: 3, nivel: 2, apto: 1, codigo: 'A03-2-1' });
-  assert.deepStrictEqual(G.ler('E05-3'), { rua: 'E', predio: 5, nivel: 3, apto: null, codigo: 'E05-3' });
-  assert.deepStrictEqual(G.ler('AB99-0-9').codigo, 'AB99-0-9');
-  for (const x of ['A3-2-1', 'A00-1', 'ABC01-1', 'A01-10', 'A01-1-0', 'A01-1-10', '1A01-1', 'A01 1', '', null, 'LOC-', 'A01-1-1-1'])
+  assert.deepStrictEqual(G.ler('A-03-02-01'), { rua: 'A', predio: 3, nivel: 2, apto: 1, codigo: 'A-03-02-01' });
+  assert.deepStrictEqual(G.ler(' loc-a-03-02-01 '), { rua: 'A', predio: 3, nivel: 2, apto: 1, codigo: 'A-03-02-01' });
+  assert.deepStrictEqual(G.ler('a-3-2-1'), { rua: 'A', predio: 3, nivel: 2, apto: 1, codigo: 'A-03-02-01' }, 'quem digita sem o zero');
+  assert.deepStrictEqual(G.ler('AB-99-12-10').codigo, 'AB-99-12-10');
+  /* o formato ANTIGO não é lido (o nível mudou de sentido: ler A03-2-1 como novo apontaria outra posição) */
+  for (const x of ['A03-2-1', 'A03-0-1', 'E05-3', 'LOC-A03-2-1', 'A-03-02', 'A-00-01-01', 'A-01-00-01', 'A-01-01-00', 'A-1-1-100', 'ABC-01-01-01', '1A-01-01-01', 'A-01-01-01-01', 'A 01 01 01', '', null, 'LOC-'])
     assert.strictEqual(G.ler(x), null, 'devia recusar ' + JSON.stringify(x));
-  assert.strictEqual(G.codigoBarras('a03-2-1'), 'LOC-A03-2-1'); assert.strictEqual(G.codigoBarras('torto'), null);
-  assert.deepStrictEqual([G.seta('palete', 0), G.seta('palete', 1), G.seta('estante', 0), G.seta('estante', 3)], ['baixo', 'cima', 'cima', 'cima']);
+  assert.strictEqual(G.codigoBarras('a-3-2-1'), 'LOC-A-03-02-01'); assert.strictEqual(G.codigoBarras('torto'), null);
+  assert.deepStrictEqual([G.seta('palete', 1), G.seta('palete', 2), G.seta('estante', 1), G.seta('estante', 3)], ['baixo', 'cima', 'cima', 'cima'], 'o nível 01 do porta-palete é o chão: etiqueta na viga de cima, ▼');
 
   /* ═══ B ═══ */
-  let f = G.gerarFaixa({ tipo: 'palete', rua: 'a', predioDe: 3, predioAte: 4, nivelDe: 0, nivelAte: 1, aptos: 2 });
-  assert.deepStrictEqual(f.enderecos.map((e) => e.codigo), ['A03-0-1', 'A03-0-2', 'A03-1-1', 'A03-1-2', 'A04-0-1', 'A04-0-2', 'A04-1-1', 'A04-1-2']);
+  let f = G.gerarFaixa({ tipo: 'palete', rua: 'a', predioDe: 3, predioAte: 4, nivelDe: 1, nivelAte: 2, aptos: 2 });
+  assert.deepStrictEqual(f.enderecos.map((e) => e.codigo), ['A-03-01-01', 'A-03-01-02', 'A-03-02-01', 'A-03-02-02', 'A-04-01-01', 'A-04-01-02', 'A-04-02-01', 'A-04-02-02']);
   assert.deepStrictEqual(f.enderecos.map((e) => e.seta), ['baixo', 'baixo', 'cima', 'cima', 'baixo', 'baixo', 'cima', 'cima']);
   assert.ok(f.enderecos.every((e) => e.tipo === 'palete'));
   f = G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: '1', predioAte: '5', lado: 'impar', nivelDe: '1', nivelAte: '1', aptos: '' });
-  assert.deepStrictEqual(f.enderecos.map((e) => e.codigo), ['E01-1', 'E03-1', 'E05-1']);
-  assert.deepStrictEqual(G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 1, predioAte: 4, lado: 'par', nivelDe: 2 }).enderecos.map((e) => e.codigo), ['E02-2', 'E04-2'], 'sem "até" = só aquele');
+  assert.deepStrictEqual(f.enderecos.map((e) => e.codigo), ['E-01-01-01', 'E-03-01-01', 'E-05-01-01'], 'prateleira sem divisória = apartamento 01');
+  assert.deepStrictEqual(G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 1, predioAte: 4, lado: 'par', nivelDe: 2 }).enderecos.map((e) => e.codigo), ['E-02-02-01', 'E-04-02-01'], 'sem "até" = só aquele');
+  assert.deepStrictEqual(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 12, aptos: 1 }).enderecos.map((e) => e.codigo), ['A-01-12-01'], 'nível de 2 dígitos');
   const erro = (o) => G.gerarFaixa(o).erro;
-  assert.ok(/porta-palete ou estante/.test(erro({ tipo: 'x', rua: 'A', predioDe: 1, nivelDe: 0 })));
-  assert.ok(/1 ou 2 letras/.test(erro({ tipo: 'palete', rua: 'A1', predioDe: 1, nivelDe: 0 })));
-  assert.ok(/prédio de 01 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 5, predioAte: 2, nivelDe: 0 })));
-  assert.ok(/prédio de 01 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 0, nivelDe: 0 })));
-  assert.ok(/nível de 0/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 3, nivelAte: 1 })));
-  assert.ok(/nível de 0/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 10 })));
-  assert.ok(/apartamentos/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, aptos: 10 })));
-  assert.ok(/nenhum endereço/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 2, predioAte: 2, lado: 'impar', nivelDe: 0 })));
-  assert.ok(/mais de 400/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, predioAte: 99, nivelDe: 0, nivelAte: 9, aptos: 1 })), 'teto do lote');
-  assert.strictEqual(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, predioAte: 40, nivelDe: 0, nivelAte: 4, aptos: 2 }).enderecos.length, 400, '400 cabe');
+  assert.ok(/porta-palete ou estante/.test(erro({ tipo: 'x', rua: 'A', predioDe: 1, nivelDe: 1 })));
+  assert.ok(/1 ou 2 letras/.test(erro({ tipo: 'palete', rua: 'A1', predioDe: 1, nivelDe: 1 })));
+  assert.ok(/prédio de 01 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 5, predioAte: 2, nivelDe: 1 })));
+  assert.ok(/prédio de 01 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 0, nivelDe: 1 })));
+  assert.ok(/nível de 01/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 3, nivelAte: 1 })));
+  assert.ok(/nível de 01/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 2 })), 'o chão é 01, não 0');
+  assert.ok(/nível de 01/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 100 })));
+  assert.ok(/apartamentos/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, aptos: 0 })), 'sem apartamento não existe mais');
+  assert.ok(/apartamentos/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, aptos: 100 })));
+  assert.ok(/nenhum endereço/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 2, predioAte: 2, lado: 'impar', nivelDe: 1 })));
+  assert.ok(/mais de 400/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, predioAte: 99, nivelDe: 1, nivelAte: 9, aptos: 1 })), 'teto do lote');
+  assert.strictEqual(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, predioAte: 40, nivelDe: 1, nivelAte: 5, aptos: 2 }).enderecos.length, 400, '400 cabe');
 
   /* ═══ C ═══ */
   assert.deepStrictEqual(G.listar(), { ok: true, enderecos: [] }, 'sem arquivo = cadastro vazio');
-  const f1 = G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 2, predioAte: 1 + 1, nivelDe: 0, nivelAte: 1, aptos: 1 }).enderecos;
+  const f1 = G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 2, predioAte: 1 + 1, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos;
   assert.deepStrictEqual(G.registrar(f1, 'joao', Date.parse('2026-12-01T10:00:00Z')), { ok: true, novos: 2, ja: 0 });
-  const f2 = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 1, aptos: 1 }).enderecos.concat(f1);
+  const f2 = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos.concat(f1);
   assert.deepStrictEqual(G.registrar(f2, 'maria'), { ok: true, novos: 2, ja: 2 }, 'o que já existe fica');
   const l = G.listar();
-  assert.deepStrictEqual(l.enderecos.map((e) => e.codigo), ['A01-0-1', 'A01-1-1', 'B02-0-1', 'B02-1-1'], 'em ordem de rua/prédio/nível');
-  assert.strictEqual(l.enderecos.find((e) => e.codigo === 'B02-0-1').criado_por, 'joao', 'quem cadastrou primeiro fica');
-  assert.strictEqual(l.enderecos.find((e) => e.codigo === 'B02-0-1').criado_em, '2026-12-01T10:00:00.000Z');
-  assert.deepStrictEqual(G.listar('b').enderecos.map((e) => e.codigo), ['B02-0-1', 'B02-1-1']);
-  assert.deepStrictEqual([G.buscar('loc-a01-1-1').endereco.codigo, G.buscar('A01-1-1').endereco.seta, G.buscar('A01-0-1').endereco.seta], ['A01-1-1', 'cima', 'baixo']);
-  assert.deepStrictEqual(G.buscar('Z09-9'), { ok: true, endereco: null, codigo: 'Z09-9' });
-  assert.deepStrictEqual(G.buscar('torto'), { ok: false, erro: 'endereço inválido (ex.: A03-2-1)' });
+  assert.deepStrictEqual(l.enderecos.map((e) => e.codigo), ['A-01-01-01', 'A-01-02-01', 'B-02-01-01', 'B-02-02-01'], 'em ordem de rua/prédio/nível');
+  assert.strictEqual(l.enderecos.find((e) => e.codigo === 'B-02-01-01').criado_por, 'joao', 'quem cadastrou primeiro fica');
+  assert.strictEqual(l.enderecos.find((e) => e.codigo === 'B-02-01-01').criado_em, '2026-12-01T10:00:00.000Z');
+  assert.deepStrictEqual(G.listar('b').enderecos.map((e) => e.codigo), ['B-02-01-01', 'B-02-02-01']);
+  assert.deepStrictEqual([G.buscar('loc-a-01-02-01').endereco.codigo, G.buscar('A-01-02-01').endereco.seta, G.buscar('a-1-1-1').endereco.seta], ['A-01-02-01', 'cima', 'baixo']);
+  assert.deepStrictEqual(G.buscar('Z-09-09-01'), { ok: true, endereco: null, codigo: 'Z-09-09-01' });
+  assert.deepStrictEqual(G.buscar('torto'), { ok: false, erro: 'endereço inválido (ex.: A-03-02-01)' });
+  /* a etiqueta de antes de 30/11: o aviso diz que é antiga (e "inválido", que a rota usa pra responder 400) */
+  for (const x of ['A01-1-1', ' loc-a01-0-1 ', 'E05-3', 'AB12-0-9'])
+    assert.deepStrictEqual(G.buscar(x), { ok: false, erro: 'etiqueta do formato antigo — endereço inválido desde 30/11: reimprima em 🏷️ Endereços (agora é A-03-02-01)' }, x);
+  assert.deepStrictEqual(['A01-1-1', 'LOC-E05-3', 'A01-1-0', 'A1-1-1', 'A01-12-1', 'A-01-01-01', 'torto', null].map(G.antigo), [true, true, false, false, false, false, false, false]);
   const antes = fs.readFileSync(process.env.GALPAO_ENDERECOS_FILE, 'utf8');
   fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, '{quebrado');
   assert.deepStrictEqual(G.registrar(f1, 'x'), { ok: false, erro: 'não consegui ler o cadastro de endereços — nada foi gravado' }, 'ilegível não vira vazio');
   assert.strictEqual(fs.readFileSync(process.env.GALPAO_ENDERECOS_FILE, 'utf8'), '{quebrado', 'e não apaga o que estava lá');
-  assert.strictEqual(G.listar().ok, false); assert.strictEqual(G.buscar('A01-1-1').ok, false);
+  assert.strictEqual(G.listar().ok, false); assert.strictEqual(G.buscar('A-01-02-01').ok, false);
   fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, antes);
   { const cheio = { enderecos: {} };
     for (let i = 0; i < G.MAX_TOTAL; i++) cheio.enderecos['X' + i] = { codigo: 'X' + i };
     const salvo = fs.readFileSync(process.env.GALPAO_ENDERECOS_FILE, 'utf8');
     fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, JSON.stringify(cheio));
-    assert.ok(/limite/.test(G.registrar([{ codigo: 'C01-1', tipo: 'estante' }], 'x').erro), 'teto do cadastro');
+    assert.ok(/limite/.test(G.registrar([{ codigo: 'C-01-01-01', tipo: 'estante' }], 'x').erro), 'teto do cadastro');
     fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, salvo); }
+  /* cadastro do formato ANTIGO no arquivo: não aparece, não conflita e não é achado (a etiqueta velha não vale) */
+  { const arq = process.env.GALPAO_ENDERECOS_FILE, salvo = fs.readFileSync(arq, 'utf8'), d = JSON.parse(salvo);
+    d.enderecos['Q01-0-1'] = { codigo: 'Q01-0-1', rua: 'Q', predio: 1, nivel: 0, apto: 1, tipo: 'estante' };
+    fs.writeFileSync(arq, JSON.stringify(d));
+    assert.deepStrictEqual([G.listar('q').enderecos, G.conferir(G.gerarFaixa({ tipo: 'palete', rua: 'Q', predioDe: 1, nivelDe: 1 }).enderecos)], [[], { ok: true }]);
+    fs.writeFileSync(arq, salvo); }
 
-  /* a estrutura não muda por cima do que já foi colado (Codex #1019): prédio é palete OU estante; nível com OU sem apto */
+  /* a estrutura não muda por cima do que já foi colado (Codex #1019): prédio é palete OU estante */
   { const arq = process.env.GALPAO_ENDERECOS_FILE, salvo = fs.readFileSync(arq, 'utf8');
-    const est = G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 1, aptos: 1 }).enderecos;   /* A01 é palete */
+    const est = G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos;   /* A-01 é palete */
     const r = G.registrar(est, 'x');
-    assert.deepStrictEqual([r.ok, r.conflitos], [false, ['o prédio A01 já está cadastrado como PORTA-PALETE']], 'tipo trocado no mesmo prédio');
+    assert.deepStrictEqual([r.ok, r.conflitos], [false, ['o prédio A-01 já está cadastrado como PORTA-PALETE']], 'tipo trocado no mesmo prédio');
     assert.ok(/nada foi impresso nem cadastrado/.test(r.erro), r.erro);
     assert.strictEqual(fs.readFileSync(arq, 'utf8'), salvo, 'a recusa não grava nada');
     assert.deepStrictEqual(G.conferir(est).conflitos, r.conflitos, 'a prévia recusa igual');
     /* um nível NOVO do mesmo prédio, de outro tipo, também é conflito (a placa da coluna é de um tipo só) */
-    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, nivelDe: 5 }).enderecos).conflitos, ['o prédio A01 já está cadastrado como PORTA-PALETE']);
+    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, nivelDe: 5 }).enderecos).conflitos, ['o prédio A-01 já está cadastrado como PORTA-PALETE']);
     /* faixa mista: o prédio que bate também NÃO entra — tudo ou nada */
-    const mista = G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, predioAte: 2, nivelDe: 0, aptos: 1 }).enderecos;
+    const mista = G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, predioAte: 2, nivelDe: 1, aptos: 1 }).enderecos;
     assert.strictEqual(G.registrar(mista, 'x').ok, false);
-    assert.strictEqual(G.buscar('A02-0-1').endereco, null, 'nada da faixa mista foi cadastrado');
-    /* nível COM apartamento cadastrado → o mesmo nível SEM é recusado, e vice-versa */
-    assert.deepStrictEqual(G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1 }).enderecos, 'x').conflitos, ['o nível A01-1 já está cadastrado COM apartamentos']);
-    assert.deepStrictEqual(G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 5, nivelDe: 2 }).enderecos, 'x'), { ok: true, novos: 1, ja: 0 });
-    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 5, nivelDe: 2, aptos: 2 }).enderecos).conflitos, ['o nível B05-2 já está cadastrado SEM apartamentos']);
-    /* o que é coerente passa: outro nível do mesmo prédio e mesmo tipo, com apto; e a mesma faixa de novo */
-    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 5, nivelDe: 3, aptos: 2 }).enderecos), { ok: true });
+    assert.strictEqual(G.buscar('A-02-01-01').endereco, null, 'nada da faixa mista foi cadastrado');
+    /* o que é coerente passa: outro nível e outro número de apartamentos no mesmo prédio e tipo; e a mesma faixa de novo */
+    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 3, aptos: 3 }).enderecos), { ok: true });
     assert.deepStrictEqual(G.conferir(f2), { ok: true });
     /* muitos conflitos: a mensagem mostra 5 e conta o resto */
     const sete = { enderecos: {} };
-    for (let p = 1; p <= 7; p++) { const c = 'K0' + p + '-0-1'; sete.enderecos[c] = { codigo: c, rua: 'K', predio: p, nivel: 0, apto: 1, tipo: 'palete' }; }
+    for (let p = 1; p <= 7; p++) { const c = 'K-0' + p + '-01-01'; sete.enderecos[c] = { codigo: c, rua: 'K', predio: p, nivel: 1, apto: 1, tipo: 'palete' }; }
     fs.writeFileSync(arq, JSON.stringify(sete));
-    const c7 = G.conferir(G.gerarFaixa({ tipo: 'estante', rua: 'K', predioDe: 1, predioAte: 7, nivelDe: 0, aptos: 1 }).enderecos);
-    assert.deepStrictEqual([c7.conflitos.length, /K05.*\(e mais 2\)/.test(c7.erro), /K06/.test(c7.erro)], [7, true, false], c7.erro);
+    const c7 = G.conferir(G.gerarFaixa({ tipo: 'estante', rua: 'K', predioDe: 1, predioAte: 7, nivelDe: 1, aptos: 1 }).enderecos);
+    assert.deepStrictEqual([c7.conflitos.length, /K-05.*\(e mais 2\)/.test(c7.erro), /K-06/.test(c7.erro)], [7, true, false], c7.erro);
     fs.writeFileSync(arq, '{quebrado');
     assert.deepStrictEqual(G.conferir(f2), { ok: false, erro: 'não consegui ler o cadastro de endereços' }, 'ilegível na prévia');
     fs.writeFileSync(arq, salvo); }
 
   /* ═══ D ═══ */
   const ler = leitor();
-  for (const t of ['LOC-A03-2-1', 'LOC-E05-3', 'LOC-AB99-0-9', 'LOC-Z01-9-9']) {
+  for (const t of ['LOC-A-03-02-01', 'LOC-E-05-03-01', 'LOC-AB-99-12-10', 'LOC-Z-01-09-09']) {
     const mods = E.code128(t), mod = 3, W = (mods.length + 20) * mod, H = 60, bits = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let i = 0; i < mods.length; i++) if (mods[i] === '1') for (let k = 0; k < mod; k++) bits[y * W + (10 + i) * mod + k] = 1;
     assert.deepStrictEqual(await ler(bits, W, H), [t], 'o zxing não leu ' + t);
@@ -198,8 +210,9 @@ function canvasFalso(W, H) {
     assert.deepStrictEqual(Array.from(E.girar(b, W, H)), [0, 1, 0, 0, 1, 0], 'giro de 90° horário'); }
 
   /* ═══ F ═══ */
-  const pal = { codigo: 'A03-2-1', rua: 'A', predio: 3, nivel: 2, apto: 1, tipo: 'palete', seta: 'cima' };
-  for (const [tam, it, rolo] of [['10x15', pal, [800, 1200]], ['10x5', Object.assign({}, pal, { codigo: 'E05-3-2', rua: 'E', predio: 5, nivel: 3, apto: 2, tipo: 'estante' }), [800, 400]]]) {
+  const pal = { codigo: 'A-03-02-01', rua: 'A', predio: 3, nivel: 2, apto: 1, tipo: 'palete', seta: 'cima' };
+  for (const [tam, it, rolo] of [['10x15', pal, [800, 1200]], ['10x5', Object.assign({}, pal, { codigo: 'E-05-03-02', rua: 'E', predio: 5, nivel: 3, apto: 2, tipo: 'estante' }), [800, 400]],
+    ['10x5', Object.assign({}, pal, { codigo: 'AB-99-12-10', rua: 'AB', predio: 99, nivel: 12, apto: 10 }), [800, 400]]]) {
     const T = E.TAMANHOS[tam], ctx = canvasFalso(T.W, T.H);
     E.desenhar(ctx, it, tam);
     const z = E.zplDoCanvas(ctx, tam), d = decodificarGFA(z);
@@ -207,7 +220,7 @@ function canvasFalso(W, H) {
     assert.ok(z.length < 60000, tam + ': ZPL grande demais (' + z.length + ')');
     assert.deepStrictEqual(await ler(d.bits, d.W, d.H), ['LOC-' + it.codigo], tam + ': o código da etiqueta impressa não lê');
   }
-  { const fx = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 3, nivelDe: 0, nivelAte: 3, aptos: 2 }).enderecos;
+  { const fx = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 3, nivelDe: 1, nivelAte: 4, aptos: 2 }).enderecos;
     const pl = E.agruparPlacas(fx).placas[0], ctx = canvasFalso(800, 1200);
     E.desenharPlaca(ctx, pl);
     const d = decodificarGFA(E.zplDoCanvas(ctx, 'placa'));
@@ -215,21 +228,21 @@ function canvasFalso(W, H) {
     assert.deepStrictEqual(await ler(d.bits, d.W, d.H), fx.map((e) => 'LOC-' + e.codigo).sort(), 'a placa tem que ler os 8 endereços'); }
 
   /* ═══ G ═══ */
-  { const fx = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 3, predioAte: 4, nivelDe: 0, nivelAte: 1, aptos: 2 }).enderecos;
+  { const fx = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 3, predioAte: 4, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos;
     const g = E.agruparPlacas(fx);
     assert.deepStrictEqual(g.placas.map((p) => [p.codigo, p.niveis.map((n) => [n.nivel, n.seta, n.codigos])]),
-      [['A03', [[1, 'cima', ['A03-1-1', 'A03-1-2']], [0, 'baixo', ['A03-0-1', 'A03-0-2']]]], ['A04', [[1, 'cima', ['A04-1-1', 'A04-1-2']], [0, 'baixo', ['A04-0-1', 'A04-0-2']]]]]);
+      [['A-03', [[2, 'cima', ['A-03-02-01', 'A-03-02-02']], [1, 'baixo', ['A-03-01-01', 'A-03-01-02']]]], ['A-04', [[2, 'cima', ['A-04-02-01', 'A-04-02-02']], [1, 'baixo', ['A-04-01-01', 'A-04-01-02']]]]]);
     assert.ok(g.placas.every((p) => p.parte === 1 && p.partes === 1));
     /* estante de 6 prateleiras com 5 divisórias = 30 endereços: sai em 4 partes de até 8 linhas, de cima pra baixo */
     const est = G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 5, nivelDe: 1, nivelAte: 6, aptos: 5 }).enderecos;
     const ge = E.agruparPlacas(est).placas;
     assert.deepStrictEqual(ge.map((p) => [p.parte, p.partes, p.niveis.reduce((s, n) => s + n.codigos.length, 0)]), [[1, 4, 8], [2, 4, 8], [3, 4, 8], [4, 4, 6]], 'as partes');
-    assert.deepStrictEqual(ge[0].niveis.map((n) => [n.nivel, n.codigos]), [[6, ['E05-6-1', 'E05-6-2', 'E05-6-3', 'E05-6-4', 'E05-6-5']], [5, ['E05-5-1', 'E05-5-2', 'E05-5-3']]]);
+    assert.deepStrictEqual(ge[0].niveis.map((n) => [n.nivel, n.codigos]), [[6, ['E-05-06-01', 'E-05-06-02', 'E-05-06-03', 'E-05-06-04', 'E-05-06-05']], [5, ['E-05-05-01', 'E-05-05-02', 'E-05-05-03']]]);
     assert.deepStrictEqual(ge.flatMap((p) => p.niveis.flatMap((n) => n.codigos)).sort(), est.map((e) => e.codigo).sort(), 'nenhum endereço some nem repete');
     { const ctx = canvasFalso(800, 1200); E.desenharPlaca(ctx, ge[3]); const d = decodificarGFA(E.zplDoCanvas(ctx, 'placa'));
       assert.deepStrictEqual(await ler(d.bits, d.W, d.H), ge[3].niveis.flatMap((n) => n.codigos).map((c) => 'LOC-' + c).sort(), 'a parte 4 lê os seus 6'); }
     /* estante só por prateleira (sem divisória): 6 prateleiras = 1 placa */
-    const so = E.agruparPlacas(G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 1, nivelDe: 1, nivelAte: 6, aptos: 0 }).enderecos).placas;
+    const so = E.agruparPlacas(G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 1, nivelDe: 1, nivelAte: 6, aptos: 1 }).enderecos).placas;
     assert.deepStrictEqual([so.length, so[0].niveis.length, so[0].partes], [1, 6, 1]); }
 
   /* ═══ H ═══ */
@@ -253,29 +266,29 @@ function canvasFalso(W, H) {
     assert.ok(x.corpo.includes("const MOD = '" + prefixo + "'") && x.corpo.includes(marca.NOME) && !/\{\{[A-Z_]+\}\}/.test(x.corpo), pasta + ': a tela com a marca');
     assert.strictEqual(x.corpo.split('raiz.EtiquetaEndereco = api').length - 1, 1, pasta + ': o desenho da etiqueta entra uma vez');
     assert.ok(x.corpo.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/etiqueta-endereco.js'), 'utf8')), pasta + ': o desenho é o arquivo de produção inteiro');
-    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
-    assert.deepStrictEqual([x.st, x.o.enderecos.map((e) => e.codigo), 'novos' in x.o], [200, ['C01-0-1'], false], pasta + ': prévia não cadastra');
-    if (pasta === 'girassol-backup-offline') assert.strictEqual(G.buscar('C01-0-1').endereco, null, 'a prévia não cadastra');
-    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
-    assert.deepStrictEqual([x.st, x.o.novos + x.o.ja, G.buscar('C01-0-1').endereco.criado_por], [200, 1, 'joao'], pasta + ': imprimir cadastra');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 1, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.enderecos.map((e) => e.codigo), 'novos' in x.o], [200, ['C-01-01-01'], false], pasta + ': prévia não cadastra');
+    if (pasta === 'girassol-backup-offline') assert.strictEqual(G.buscar('C-01-01-01').endereco, null, 'a prévia não cadastra');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 1, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.novos + x.o.ja, G.buscar('C-01-01-01').endereco.criado_por], [200, 1, 'joao'], pasta + ': imprimir cadastra');
     /* C01 está colado como porta-palete: gerar como estante é recusado já na prévia, e o imprimir não cadastra nem devolve o que imprimir */
-    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'estante', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
-    assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o], [409, ['o prédio C01 já está cadastrado como PORTA-PALETE'], false], pasta + ': a prévia já recusa o conflito');
-    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'estante', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
-    assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o, G.buscar('C01-0-1').endereco.tipo], [409, ['o prédio C01 já está cadastrado como PORTA-PALETE'], false, 'palete'], pasta + ': e o imprimir também');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'estante', rua: 'C', predioDe: 1, nivelDe: 1, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o], [409, ['o prédio C-01 já está cadastrado como PORTA-PALETE'], false], pasta + ': a prévia já recusa o conflito');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'estante', rua: 'C', predioDe: 1, nivelDe: 1, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o, G.buscar('C-01-01-01').endereco.tipo], [409, ['o prédio C-01 já está cadastrado como PORTA-PALETE'], false, 'palete'], pasta + ': e o imprimir também');
     if (pasta === 'girassol-backup-offline') {
       const arq = process.env.GALPAO_ENDERECOS_FILE, salvo = fs.readFileSync(arq, 'utf8');
       fs.writeFileSync(arq, '{quebrado');
-      x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
+      x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 1, aptos: 1 } });
       assert.deepStrictEqual([x.st, x.o.erro], [500, 'não consegui ler o cadastro de endereços'], 'cadastro ilegível na prévia é 500, não "pode imprimir"');
       fs.writeFileSync(arq, salvo);
     }
     x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'palete', rua: '9' } });
     assert.deepStrictEqual([x.st, /letras/.test(x.o.erro)], [400, true]);
     x = await chama('GET', prefixo + '/enderecos-lista?rua=c', 'ok');
-    assert.deepStrictEqual(x.o.enderecos.map((e) => e.codigo), ['C01-0-1']);
-    x = await chama('GET', prefixo + '/enderecos-ver?codigo=LOC-C01-0-1', 'ok');
-    assert.deepStrictEqual([x.st, x.o.endereco.codigo, x.o.endereco.seta], [200, 'C01-0-1', 'baixo']);
+    assert.deepStrictEqual(x.o.enderecos.map((e) => e.codigo), ['C-01-01-01']);
+    x = await chama('GET', prefixo + '/enderecos-ver?codigo=LOC-C-01-01-01', 'ok');
+    assert.deepStrictEqual([x.st, x.o.endereco.codigo, x.o.endereco.seta], [200, 'C-01-01-01', 'baixo']);
     x = await chama('GET', prefixo + '/enderecos-ver?codigo=xx', 'ok');
     assert.strictEqual(x.st, 400);
     x = await chama('GET', prefixo + '/enderecos-nada', 'ok');

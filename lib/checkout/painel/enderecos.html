@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e2 (atalhos entre as telas da contagem)
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e3 (formato A-03-02-01: nível 01 = o mais baixo, sempre com apartamento)
   1º passo da contagem de 01/12: o estoquista gera as etiquetas em lote (rua, prédios, níveis, apartamentos), vê a
   prévia e imprime na Zebra. O que ele imprime fica cadastrado — é o que a contagem por localização reconhece.
-  Padrão Rua-Prédio-Nível-Apartamento (A03-2-1); o código de barras é LOC-A03-2-1. A etiqueta é desenhada aqui
+  Padrão Rua-Prédio-Nível-Apartamento (A-03-02-01); o código de barras é LOC-A-03-02-01. A etiqueta é desenhada aqui
   (etiqueta-endereco.js) e vai pra Zebra como imagem: a prévia é exatamente o que sai impresso.
 -->
 <script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"></script>
@@ -73,9 +73,9 @@
       <label>Prédio até<input id="fPAte" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
       <label>Lado da rua
         <select id="fLado"><option value="todos">Todos os prédios</option><option value="impar">Só ímpares</option><option value="par">Só pares</option></select></label>
-      <label>Nível de (0 = chão)<input id="fNDe" type="number" min="0" max="9" value="0" inputmode="numeric"></label>
-      <label>Nível até<input id="fNAte" type="number" min="0" max="9" value="3" inputmode="numeric"></label>
-      <label id="lAptos">Paletes por nível<input id="fAptos" type="number" min="0" max="9" value="2" inputmode="numeric"></label>
+      <label>Nível de (1 = o mais baixo)<input id="fNDe" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+      <label>Nível até<input id="fNAte" type="number" min="1" max="99" value="4" inputmode="numeric"></label>
+      <label id="lAptos">Paletes por nível<input id="fAptos" type="number" min="1" max="99" value="2" inputmode="numeric"></label>
       <label>Formato
         <select id="fTam">
           <option value="10x15">Uma por posição · 10×15 deitada</option>
@@ -94,7 +94,7 @@
   <div class="carta">
     <h2>🔁 Reimprimir um endereço</h2>
     <div class="acoes" style="margin-top:0">
-      <input id="fUm" placeholder="Bipe ou digite (ex.: A03-2-1)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
+      <input id="fUm" placeholder="Bipe ou digite (ex.: A-03-02-01)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
       <select id="fUmTam"><option value="10x15">10×15 deitada</option><option value="10x5">10×5</option></select>
       <button onclick="umVer()">👁️ Ver</button>
       <button id="btUm" class="principal" onclick="umImprimir()" disabled>🖨️ Imprimir</button>
@@ -115,15 +115,18 @@
 
   <div class="carta dica">
     <h2>📌 Onde colar</h2>
-    <b>Endereço:</b> Rua-Prédio-Nível-Apartamento. <b>A03-2-1</b> = rua A, prédio 03, nível 2 (0 = chão), apartamento 1
-    (o palete da esquerda; 2 = o da direita). Prédios ímpares de um lado da rua e pares do outro.<br>
-    <b>Porta-palete:</b> a etiqueta vai na <b>viga embaixo</b> do palete, com a seta <b>▲</b>. No <b>chão</b> não há viga
-    embaixo: ela vai na primeira viga acima, com a seta <b>▼</b>. A <b>placa de coluna</b> vai no primeiro poste do prédio,
-    na altura dos olhos: o estoquista bipa do chão.<br>
-    <b>Estante:</b> nível = prateleira (1 = a de baixo). Mais simples: o endereço vai até a <b>prateleira</b> (E05-3) e
-    a placa de coluna vai num papelão no 1º poste do vão — 6 prateleiras cabem numa placa. Se quiser separar as
-    <b>divisórias</b>, cada uma vira um apartamento (E05-3-2): etiqueta 10×5 na borda, na frente da divisória, ou a placa
-    sai em partes (8 endereços por placa), coladas uma embaixo da outra.<br>
+    <b>Endereço:</b> Rua-Prédio-Nível-Apartamento, sempre as quatro partes. <b>A-03-02-01</b> = rua A, prédio 03, nível 02,
+    apartamento 01. Prédios numerados da entrada pro fundo, ímpares de um lado da rua e pares do outro.<br>
+    <b>Nível:</b> o mais <b>baixo é sempre 01</b> — o chão do porta-palete e a prateleira encostada no chão da estante —, e
+    sobe 02, 03… <b>Apartamento:</b> olhando de frente pra estrutura, o da <b>esquerda é 01</b> (02 o do lado), venha de
+    onde vier.<br>
+    <b>Porta-palete:</b> a etiqueta vai na <b>viga embaixo</b> do palete, com a seta <b>▲</b>. No <b>chão</b> (nível 01)
+    não há viga embaixo: ela vai na primeira viga acima, com a seta <b>▼</b>. A <b>placa de coluna</b> vai no primeiro
+    poste do prédio, na altura dos olhos: o estoquista bipa do chão.<br>
+    <b>Estante:</b> nível = prateleira (01 = a de baixo). Prateleira sem divisória = apartamento 01 (E-05-03-01); a placa
+    de coluna vai num papelão no 1º poste do vão — 6 prateleiras cabem numa placa. Com <b>divisórias</b>, cada uma é um
+    apartamento (E-05-03-02 = a 2ª da esquerda): etiqueta 10×5 na borda, na frente da divisória, ou a placa sai em partes
+    (8 endereços por placa), coladas uma embaixo da outra.<br>
     <b>Durabilidade:</b> a etiqueta térmica comum desbota com o tempo (sol e calor) — porta-etiqueta plástico ou fita
     transparente por cima ajudam.
   </div>
@@ -151,10 +154,11 @@ async function api(caminho, corpo){
 
 function ajustarPadroes(){
   const est = $('fTipo').value === 'estante';
-  $('lAptos').firstChild.nodeValue = est ? 'Divisórias por prateleira (0 = sem)' : 'Paletes por nível';
-  $('fAptos').value = est ? 0 : 2;
-  $('fNDe').value = est ? 1 : 0;
-  $('fNAte').value = est ? 6 : 3;
+  /* nível 01 = o mais baixo nas duas estruturas; prateleira sem divisória = 1 apartamento (30/11) */
+  $('lAptos').firstChild.nodeValue = est ? 'Divisórias por prateleira (1 = sem divisória)' : 'Paletes por nível';
+  $('fAptos').value = est ? 1 : 2;
+  $('fNDe').value = 1;
+  $('fNAte').value = est ? 6 : 4;
   /* estante: a placa vai num papelão no 1º poste do vão (o dono); porta-palete: uma etiqueta por posição na viga */
   $('fTam').value = est ? 'placa' : '10x15';
 }
