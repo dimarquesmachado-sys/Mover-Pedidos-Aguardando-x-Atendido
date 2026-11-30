@@ -18,7 +18,11 @@ window.tbSinalDeVida = function (modulo, fase) {
          o navegador o BLOQUEIA no preflight — nenhum sinal chegava. sendBeacon envia uma
          requisição SIMPLES (text/plain), que atravessa sem preflight e sem esperar resposta;
          o servidor faz JSON.parse do corpo de qualquer forma. */
-      var corpo = JSON.stringify({ modulo: modulo, empresa: cfg.tb_empresa || '', fase: fase, versao: (chrome.runtime.getManifest() || {}).version });
+      /* 2.1.26: "carregou" agora só é chamado na página onde o módulo DEVE montar — e diz isso (alvo), pro servidor saber
+         que pode acusar quebra se o "montou" não vier (o "carregou" das versões antigas não traz a marca) */
+      var dados = { modulo: modulo, empresa: cfg.tb_empresa || '', fase: fase, versao: (chrome.runtime.getManifest() || {}).version };
+      if (fase === 'carregou') dados.alvo = true;
+      var corpo = JSON.stringify(dados);
       var url = base + '/diagnostico/modulos';
       var enviado = false;
       try {

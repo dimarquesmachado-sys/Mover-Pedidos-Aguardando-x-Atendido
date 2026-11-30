@@ -1,0 +1,93 @@
+{
+ "origem": "Canário dos módulos sem quebra falsa (30/11) — a corrida carregou/montou e o Respostas fora da conversa",
+ "_nota": "lib/canario-modulos, a rota, toolbox-extensao/tb-sinal.js e ct-respostas.js",
+ "testes": [
+  "scripts/teste-canario-modulos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 sem a margem da corrida",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "Date.parse(carregou) - Date.parse(r.ultimoMontou) >= MARGEM_CORRIDA_MS",
+   "para": "Date.parse(carregou) > Date.parse(r.ultimoMontou)"
+  },
+  {
+   "nome": "c2 carregou antigo do Respostas conta",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "CARREGA_FORA_DO_ALVO.indexOf(r.modulo) >= 0 ? null : r.ultimoCarregou",
+   "para": "r.ultimoCarregou"
+  },
+  {
+   "nome": "c3 a marca de alvo não é gravada",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "    if (alvo === true) r.ultimoCarregouAlvo = r.ultimoCarregou;\n",
+   "para": ""
+  },
+  {
+   "nome": "c4 o carregou com alvo não conta",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "const c = [r.ultimoCarregouAlvo, CARREGA_FORA_DO_ALVO",
+   "para": "const c = [null, CARREGA_FORA_DO_ALVO"
+  },
+  {
+   "nome": "c5 não pega o carregou mais novo",
+   "arquivo": "lib/canario-modulos.js",
+   "de": ".reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a))",
+   "para": ".reduce((a) => a)"
+  },
+  {
+   "nome": "c6 diagnóstico sem os horários",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "ultimoMontou: r.ultimoMontou || null, ",
+   "para": ""
+  },
+  {
+   "nome": "c7 qualquer coisa vira alvo",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "if (alvo === true) r.ultimoCarregouAlvo",
+   "para": "if (alvo) r.ultimoCarregouAlvo"
+  },
+  {
+   "nome": "c8 data ilegível vira quebra",
+   "arquivo": "lib/canario-modulos.js",
+   "de": ".filter((x) => x && !isNaN(Date.parse(x)));",
+   "para": ".filter((x) => x);"
+  },
+  {
+   "nome": "i1 a rota não passa o alvo",
+   "arquivo": "index.js",
+   "de": "body && body.fase, !!(body && body.alvo === true));",
+   "para": "body && body.fase);"
+  },
+  {
+   "nome": "t1 o carregou sai sem alvo",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "      if (fase === 'carregou') dados.alvo = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "t2 o montou também sai com alvo",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "      if (fase === 'carregou') dados.alvo = true;\n",
+   "para": "      dados.alvo = true;\n"
+  },
+  {
+   "nome": "r1 Respostas sinaliza na lista de vendas",
+   "arquivo": "toolbox-extensao/ct-respostas.js",
+   "de": "  async function init() {\n    const categoria = detectarCategoria();",
+   "para": "  async function init() {\n    try { if (window.tbSinalDeVida) window.tbSinalDeVida('respostas', 'carregou'); } catch (e) {}\n    const categoria = detectarCategoria();"
+  },
+  {
+   "nome": "r2 Respostas não sinaliza na conversa",
+   "arquivo": "toolbox-extensao/ct-respostas.js",
+   "de": "    /* canário: CARREGOU numa página onde o painel DEVE aparecer — se o \"montou\" não vier, é quebra */\n    try { if (window.tbSinalDeVida) window.tbSinalDeVida('respostas', 'carregou'); } catch (e) {}\n",
+   "para": ""
+  },
+  {
+   "nome": "v1 a Toolbox fica na 2.1.25",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.26\"",
+   "para": "\"version\": \"2.1.25\""
+  }
+ ]
+}
