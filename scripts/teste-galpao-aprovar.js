@@ -216,6 +216,7 @@ function blingFalso() {
     assert.deepStrictEqual([por('VENDEU').bling_contagem, por('VENDEU').bling, por('VENDEU').delta], [5, 3, 0], 'vendeu DEPOIS da contagem: diferença 0, não +2');
     assert.deepStrictEqual([por('VELHO').base, por('VELHO').bling_contagem, por('VELHO').bling, por('VELHO').delta, /contado antes da referência/.test(por('VELHO').incerta), por('VELHO').bloqueio],
       ['agora', null, 2, 2, true, null], 'sem a foto: contra o Bling de agora, com o porquê');
+    assert.ok(/ — A01-0-2$/.test(por('VELHO').incerta), 'e onde: ' + por('VELHO').incerta);
     assert.deepStrictEqual(x.o.produtos.map((p) => p.chave), ['BROCA', 'LIXA-2', 'COLA', 'LIXA-1', 'VELHO', 'DISCO', 'VENDEU'], 'maior diferença primeiro');
 
     /* o que o admin VIU: contagem, base ou saldo que mudou = recusa */
@@ -302,7 +303,7 @@ function blingFalso() {
     M.conta('A01-0-1', 'lixa-1', 9, { agora: T0 + 1000, ref: 11 });
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
     assert.deepStrictEqual([por('LIXA-1').total, por('LIXA-1').base, por('LIXA-1').bling, por('LIXA-1').delta], [13, 'agora', 11, 2]);
-    assert.ok(/o Bling mudou entre a contagem de um endereço e a de outro \(12 → 11\)/.test(por('LIXA-1').incerta), por('LIXA-1').incerta);
+    assert.ok(/o Bling mudou entre a contagem de um endereço e a de outro \(12 em [A-Z0-9-]+ → 11 em A01-0-1\)/.test(por('LIXA-1').incerta), por('LIXA-1').incerta);
     /* recontou os outros também: a mesma hora de novo */
     M.conta('E05-3', 'lixa-1', 3, { agora: T0 + 1001, ref: 11 }); M.conta('A01-0-2', 'lixa-1', 1, { agora: T0 + 1002, ref: 11 });
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
@@ -436,11 +437,16 @@ function blingFalso() {
     /* a foto que ainda não chegou: sem a referência */
     { M.B.add(401, 'PEND'); M.est.definir({ endereco: 'B01-1', sku: 'pend', qtd: 2, produto: { id: 401 } });
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
-      assert.deepStrictEqual([por('PEND').base, por('PEND').incerta], ['agora', 'o saldo do Bling da hora da contagem ainda não chegou']);
+      assert.deepStrictEqual([por('PEND').base, por('PEND').incerta], ['agora', 'o saldo do Bling da hora da contagem ainda não chegou — B01-1'], 'o motivo diz o endereço a recontar');
       /* o aguardando ainda chegando NA HORA da contagem também bloqueia (não dava pra saber se tinha pedido) */
       M.B.add(402, 'INC'); M.conta('B01-1', 'inc', 1, { produto: { id: 402 }, ref: 0, fila: { aguardando_incompleto: true } });
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
-      assert.deepStrictEqual([por('INC').base, por('INC').bloqueio, por('INC').fila_contagem], ['contagem', 'pedidos', { atendido: 0, aguardando: 0, incompleto: true }]); }
+      assert.deepStrictEqual([por('INC').base, por('INC').bloqueio, por('INC').fila_contagem], ['contagem', 'pedidos', { atendido: 0, aguardando: 0, incompleto: true }]);
+      /* zerou um endereço e depois achou e contou NELE (Codex #1024): a contagem nova substitui o zero — não "diverge" */
+      M.B.add(404, 'REZ'); M.conta('B01-1', 'rez', 0, { produto: { id: 404 }, ref: 5 });
+      M.conta('B01-1', 'rez', 3, { agora: M.relogio.t + 1, ref: 3 });
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('REZ').base, por('REZ').bling_contagem, por('REZ').delta], ['contagem', 3, 0]); }
     /* a rota da Localização responde 409 com o produto travado */
     if (pasta === 'girassol-backup-offline') {
       const G = require('../lib/galpao-enderecos');

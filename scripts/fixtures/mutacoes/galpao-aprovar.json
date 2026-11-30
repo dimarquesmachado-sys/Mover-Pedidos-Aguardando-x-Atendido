@@ -380,7 +380,7 @@
   {
    "nome": "b4 foto pendente vale",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "    if (r.pendente) return { ok: false, motivo: 'o saldo do Bling da hora da contagem ainda não chegou' };",
+   "de": "    if (r.pendente) return { ok: false, motivo: 'o saldo do Bling da hora da contagem ainda não chegou' + onde };",
    "para": ""
   },
   {
@@ -496,6 +496,12 @@
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
    "de": "(!contagem && x.incerta ? '<span class=\"tag alerta\">⚠️ sem o Bling da hora da contagem: '",
    "para": "(false ? '<span class=\"tag alerta\">⚠️ sem o Bling da hora da contagem: '"
+  },
+  {
+   "nome": "b16 o motivo não diz o endereço",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    const onde = r && r.endereco ? ' — ' + r.endereco : '';",
+   "para": "    const onde = '';"
   }
  ]
 }

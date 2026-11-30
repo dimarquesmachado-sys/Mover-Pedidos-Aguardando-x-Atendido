@@ -472,6 +472,18 @@
    "arquivo": "lib/checkout/rotas-operacao.js",
    "de": "    /* a foto do saldo na hora da contagem é do MESMO depósito que a aprovação compara e lança */\n    envDeposito: cfg.tag + '_DEPOSITO_GERAL',\n  });",
    "para": "  });"
+  },
+  {
+   "nome": "l8 foto com a fila guardada (Codex #1024)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  function filaAgora(sku) { _fila = null; return filaDe(sku); }",
+   "para": "  function filaAgora(sku) { return filaDe(sku); }"
+  },
+  {
+   "nome": "e13 recontar o endereço não substitui o zero dele (Codex #1024)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      d.refZero[k] = d.refZero[k].filter((z) => z.endereco !== endereco);",
+   "para": "      d.refZero[k] = d.refZero[k].filter(() => true);"
   }
  ]
 }

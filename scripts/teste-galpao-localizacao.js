@@ -122,6 +122,13 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual(sem(refs('R1')).map((r) => [r.endereco, r.zero, r.pendente, r.bling]), [['A01-0-1', undefined, undefined, 4], ['A01-0-2', undefined, undefined, 4], ['E05-3', true, true, undefined]]);
     e.referencia({ sku: 'r1', id: z.referencia.id, bling: 4 });
     assert.deepStrictEqual(refs('R1').map((r) => r.bling), [4, 4, 4]);
+    /* contar o endereço de novo substitui o "não está aqui" DELE (Codex #1024); o de outro endereço fica */
+    { const z1 = e.definir({ endereco: 'Z01-1', sku: 'r4', qtd: 0, agora: T0 + 5 }).referencia.id; e.referencia({ sku: 'r4', id: z1, bling: 5 });
+      const z2 = e.definir({ endereco: 'Z01-2', sku: 'r4', qtd: 0, agora: T0 + 5 }).referencia.id; e.referencia({ sku: 'r4', id: z2, bling: 5 });
+      const z3 = e.definir({ endereco: 'Z01-1', sku: 'r4', qtd: 0, agora: T0 + 6 }).referencia.id; e.referencia({ sku: 'r4', id: z3, bling: 4 });
+      assert.deepStrictEqual(refs('R4').map((r) => [r.endereco, r.bling]), [['Z01-2', 5], ['Z01-1', 4]], 'zerar de novo: fica só o último daquele endereço');
+      const c = e.definir({ endereco: 'Z01-2', sku: 'r4', qtd: 3, agora: T0 + 7 }).referencia.id; e.referencia({ sku: 'r4', id: c, bling: 4 });
+      assert.deepStrictEqual(refs('R4').map((r) => [r.endereco, r.bling, !!r.zero]), [['Z01-2', 4, false], ['Z01-1', 4, true]], 'contou onde tinha zerado: a contagem substitui o zero'); }
     /* mover leva a foto (não é contagem nova): pro endereço vazio, a mesma; pro que tem o MESMO saldo, junta; outro saldo = misto */
     e.mover({ de: 'A01-0-1', para: 'B01-1', sku: 'r1', qtd: 2, agora: T0 + 6 });
     assert.deepStrictEqual(sem(refs('R1')).filter((r) => !r.zero).map((r) => [r.endereco, r.bling, r.em]), [['A01-0-1', 4, new Date(T0).toISOString()], ['A01-0-2', 4, new Date(T0 + 4).toISOString()], ['B01-1', 4, new Date(T0).toISOString()]]);
@@ -491,6 +498,15 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual(saldos(), ['/estoques/saldos/555?idsProdutos[]=41'], 'com o id guardado: 1 chamada');
     saldo[41] = 5;   /* vendeu depois: a foto da contagem não muda */
     assert.strictEqual(ref('foto-1', 'A01-0-1').bling, 7);
+    /* a fila da foto é a de AGORA, não a guardada há segundos (Codex #1024): pedido que entrou no manifesto logo depois de
+       uma consulta já baixou o Bling — a foto tem que levar o pedido junto */
+    saldo[43] = 3; M.chamadas.length = 0;
+    x = await M.chama('GET', P + '/localizacao-produto?sku=foto-3');
+    assert.deepStrictEqual(x.o.fila, { atendido: 0, aguardando: 0, pedidos: 0 });
+    grava(path.join(dir, 'manifest.json'), { 601: {}, 602: {} });
+    grava(path.join(dir, '602', 'pedido.json'), { itens: [{ sku: 'FOTO-3', qtd: 2 }] });
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-1-2', sku: 'foto-3', qtd: 5, produto: { id: 43 } });
+    assert.deepStrictEqual([ref('foto-3', 'A01-1-2').bling, ref('foto-3', 'A01-1-2').fila], [3, { atendido: 2, aguardando: 0, incompleto: false }], 'o pedido de 2 segundos atrás está na foto');
     /* sem o id: acha pelo código exato; sem saldo no depósito, diz */
     M.chamadas.length = 0;
     await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-2', sku: 'foto-2', qtd: 1 });
