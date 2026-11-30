@@ -72,9 +72,9 @@
    "para": "for(const t of d.pendentes){"
   },
   {
-   "nome": "s12 nota sem id ganha link quebrado",
+   "nome": "s12 nota sem número que preste e sem id ganha link quebrado",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "const linkNF = nf ? (nfe ? '<a href",
+   "de": "const linkNF = nf ? (hNF ? '<a href",
    "para": "const linkNF = nf ? (true ? '<a href"
   },
   {
@@ -230,19 +230,19 @@
   {
    "nome": "v a versão do painel não sobe (girassol-backup-offline)",
    "arquivo": "girassol-backup-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b176\"",
+   "de": "UI_BUILD: \"b177\"",
    "para": "UI_BUILD: \"b175\""
   },
   {
    "nome": "v a versão do painel não sobe (amb-checkout-offline)",
    "arquivo": "amb-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b168\"",
+   "de": "UI_BUILD: \"b169\"",
    "para": "UI_BUILD: \"b167\""
   },
   {
    "nome": "v a versão do painel não sobe (good-checkout-offline)",
    "arquivo": "good-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b106\"",
+   "de": "UI_BUILD: \"b107\"",
    "para": "UI_BUILD: \"b105\""
   },
   {

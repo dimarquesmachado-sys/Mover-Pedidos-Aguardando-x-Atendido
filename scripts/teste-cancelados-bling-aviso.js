@@ -76,7 +76,12 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.ok(/^<b>🚫 4 pedidos que o Bling já CANCELOU com a nota de venda ainda VALENDO<\/b> — não estão mais na fila/.test(h));
   assert.strictEqual(linhas.length, 4);
   /* cancelar (até 24 h): só "já cancelei" */
-  assert.ok(linhas[0].includes('href="https://www.bling.com.br/vendas.php#edit/27521125832"') && linhas[0].includes('<b>Pedido 125573</b>') && linhas[0].includes('href="https://www.bling.com.br/notas.fiscais.php#edit/27521126164"') && linhas[0].includes('<b>NF 131189</b>'));
+  /* 30/11: "Pedido N" e "NF N" abrem a LISTA do Bling já pesquisada pelo número, a partir do dia do pedido (a nota sai depois dele) */
+  assert.ok(linhas[0].includes('href="https://www.bling.com.br/vendas.php?tb_busca=125573&tb_desde=2026-11-26#list"') && linhas[0].includes('<b>Pedido 125573</b>') && linhas[0].includes('href="https://www.bling.com.br/notas.fiscais.php?tb_busca=131189&tb_desde=2026-11-26#list"') && linhas[0].includes('<b>NF 131189</b>') && !/#edit\//.test(linhas[0]), linhas[0]);
+  { /* sem o dia do pedido: o pedido vai sem data e a nota pelo dia da emissão (com 1 dia de folga) */
+    const n2 = nav({ lista: { ok: true, pendentes: [P({ data: null })] } }); await n2.f.checarCancBling();
+    const dia = new Date(Date.now() - (18.9 + 24) * 3600e3).toISOString().slice(0, 10);
+    assert.ok(n2.el.innerHTML.includes('href="https://www.bling.com.br/vendas.php?tb_busca=125573#list"') && n2.el.innerHTML.includes('href="https://www.bling.com.br/notas.fiscais.php?tb_busca=131189&tb_desde=' + dia + '#list"'), n2.el.innerHTML); }
   assert.ok(linhas[0].includes('Mercado Livre <a href="https://vendedores.mercadolivre.com.br/vendas/2000019794674158/detalhe"') && linhas[0].includes('<b>CANCELAR a nota</b> no Bling (emitida há 18,9 h'));
   assert.deepStrictEqual((linhas[0].match(/onclick="[^"]+"/g) || []), ['onclick="resolverCancBling(\'27521125832\',\'125573\',\'cancelada\')"']);
   /* devolução (passou das 24 h): gerar, já gerei, já cancelei */
@@ -92,8 +97,8 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
     const h2 = n2.el.innerHTML;
     assert.ok(h2.includes('Amazon 701-1234567-7654321 <a href="https://sellercentral.amazon.com.br/orders-v3/order/701-1234567-7654321"') && h2.includes('Magalu LU-9988776655 <a href="/magalu/ir/empresa-x?n=LU-9988776655"'), h2.slice(0, 900));
     assert.ok(h2.includes(' · Madeira X1 · ') && h2.includes(' · Shopee · '), 'marketplace sem atalho, ou venda sem número: só o texto'); }
-  /* sem data: os dois manuais; sem id da nota: sem link; pedido antigo: avisa */
-  assert.ok(linhas[3].includes('não sei quando foi emitida') && linhas[3].includes(': cancelar') && linhas[3].includes('<b>NF 130500</b>') && !/notas\.fiscais/.test(linhas[3]) && linhas[3].includes('pedido antigo: não tenho mais o registro de bipagem'));
+  /* sem data: os dois manuais; sem id da nota, o número basta pra pesquisar na lista (30/11), a partir do dia do pedido; pedido antigo: avisa */
+  assert.ok(linhas[3].includes('não sei quando foi emitida') && linhas[3].includes(': cancelar') && linhas[3].includes('<a href="https://www.bling.com.br/notas.fiscais.php?tb_busca=130500&tb_desde=2026-11-26#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 130500</b></a>') && linhas[3].includes('pedido antigo: não tenho mais o registro de bipagem'), linhas[3]);
   assert.deepStrictEqual((linhas[3].match(/onclick="[^"]+"/g) || []).filter((x) => !/stopPropagation/.test(x) /* o ↗ do marketplace */).map((x) => /Canc\w+\('44','2004','(\w+)'/.exec(x)[1]), ['cancelada', 'devolvida']);
   assert.ok(!/pedido antigo/.test(linhas[0]) && /Se a devolução dessa nota já foi feita por fora/.test(h));
   /* um só: singular */

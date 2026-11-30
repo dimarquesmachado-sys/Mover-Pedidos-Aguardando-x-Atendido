@@ -64,15 +64,24 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   const linhas = h.split('<div style="margin-top:6px">').slice(1);
   assert.strictEqual(linhas.length, 4, 'quatro pedidos');
   /* menos de 24 h: cancelar no Bling e avisar — sem botão de devolução */
-  assert.ok(linhas[0].indexOf('• <a href="https://www.bling.com.br/vendas.php#edit/27496395555" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido 125464</b></a> · TikTok 583000000000000001 · <a href="https://www.bling.com.br/notas.fiscais.php#edit/27496395841" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 131074</b></a>: <b>CANCELAR a nota</b> no Bling (emitida há 6 h — até 24 h ainda cancela) e depois tocar aqui<br>') === 0, linhas[0]);
+  /* 30/11: "Pedido N" e "NF N" abrem a LISTA do Bling já pesquisada pelo número (a Toolbox 2.1.25 pesquisa); a nota leva o dia
+     da emissão com 1 dia de folga (o pedido daqui não tem data: a lista abre nos últimos 30 dias, e ele está na fila) */
+  const DIA = (h) => new Date(Date.now() - (h + 24) * 3600e3).toISOString().slice(0, 10);
+  assert.ok(linhas[0].indexOf('• <a href="https://www.bling.com.br/vendas.php?tb_busca=125464#list" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido 125464</b></a> · TikTok 583000000000000001 · <a href="https://www.bling.com.br/notas.fiscais.php?tb_busca=131074&tb_desde=' + DIA(6) + '#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 131074</b></a>: <b>CANCELAR a nota</b> no Bling (emitida há 6 h — até 24 h ainda cancela) e depois tocar aqui<br>') === 0, linhas[0]);
   assert.deepStrictEqual([/onclick="resolverCancMkt\('27496395555','125464','cancelada'\)">✓ já cancelei a NF<\/button>/.test(linhas[0]), /gerarDevolucaoCancMkt|devolvida/.test(linhas[0])], [true, false], 'até 24 h: só "já cancelei"');
   /* passou das 24 h: gerar a devolução, e os dois "já tratei" */
   assert.ok(/<b>NF de DEVOLUÇÃO<\/b> \(emitida há 2 dias — passou das 24 h do cancelamento\)<br>/.test(linhas[1]), linhas[1]);
   assert.deepStrictEqual([/onclick="gerarDevolucaoCancMkt\('22','2002','131000'\)">🧾 Gerar devolução \(Toolbox\)<\/button>/.test(linhas[1]), /onclick="resolverCancMkt\('22','2002','devolvida'\)">✓ já gerei a devolução<\/button>/.test(linhas[1]), /onclick="resolverCancMkt\('22','2002','cancelada'\)"/.test(linhas[1])], [true, true, true]);
   /* sem nota: nenhum botão, só o que fazer */
   assert.deepStrictEqual([/<b>Pedido 2003<\/b><\/a> · TikTok 583000000000000001: sem nota fiscal — é só <b>cancelar o pedido<\/b> no Bling<\/div>$/.test(linhas[2]), /button|NF /.test(linhas[2])], [true, false], linhas[2]);
-  /* nota sem data e sem o id: número sem link, os dois "já tratei", sem Toolbox */
-  assert.deepStrictEqual([/ · <b>NF 131013<\/b>: cancelar a nota \(até 24 h da emissão\) ou devolver — não sei quando foi emitida<br>/.test(linhas[3]), /notas\.fiscais/.test(linhas[3]), /'cancelada'/.test(linhas[3]), /'devolvida'/.test(linhas[3]), /gerarDevolucaoCancMkt/.test(linhas[3])], [true, false, true, true, false], linhas[3]);
+  /* nota sem data e sem o id: o número basta pra pesquisar na lista (sem data: os 30 dias da tela); os dois "já tratei", sem Toolbox */
+  assert.deepStrictEqual([/ · <a href="https:\/\/www\.bling\.com\.br\/notas\.fiscais\.php\?tb_busca=131013#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 131013<\/b><\/a>: cancelar a nota \(até 24 h da emissão\) ou devolver — não sei quando foi emitida<br>/.test(linhas[3]), /#edit/.test(linhas[3]), /'cancelada'/.test(linhas[3]), /'devolvida'/.test(linhas[3]), /gerarDevolucaoCancMkt/.test(linhas[3])], [true, false, true, true, false], linhas[3]);
+  /* número que não é só dígitos: o link de antes (a tela de dentro, pelo id); nota sem número que preste e sem id: sem link */
+  n = nav({ lista: { ok: true, pendentes: [P({ numero: 'A-12', nf_numero: '13 10', nfe_id: '777' }), P({ pedido_id: '55', numero: null, nf_numero: 'x1', nfe_id: null })] } }); await n.f.checarCancMkt();
+  { const ls = n.el.innerHTML.split('<div style="margin-top:6px">').slice(1);
+    assert.ok(ls[0].includes('<a href="https://www.bling.com.br/vendas.php#edit/27496395555"') && ls[0].includes('<a href="https://www.bling.com.br/notas.fiscais.php#edit/777"') && !/tb_busca/.test(ls[0]), ls[0]);
+    assert.ok(ls[1].includes('<a href="https://www.bling.com.br/vendas.php#edit/55"') && ls[1].includes(' · <b>NF x1</b>:') && !/tb_busca/.test(ls[1]), ls[1]); }
+  n = nav({ lista: LISTA }); await n.f.checarCancMkt();
   assert.ok(/Tratada a nota, o pedido vai pra Cancelado no Bling e sai da fila na hora\.<\/div>$/.test(h));
   /* um só: singular */
   n = nav({ lista: { ok: true, pendentes: [P()] } }); await n.f.checarCancMkt();
@@ -174,7 +183,7 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
 
   /* ═══ D. o painel de cada empresa ═══ */
   const Pn = require('../lib/checkout/painel/painel-galpao');
-  const VERSOES = { 'girassol-backup-offline': 'b176', 'amb-checkout-offline': 'b168', 'good-checkout-offline': 'b106' };
+  const VERSOES = { 'girassol-backup-offline': 'b177', 'amb-checkout-offline': 'b169', 'good-checkout-offline': 'b107' };
   for (const pasta of Object.keys(VERSOES)) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
     assert.strictEqual(mk.UI_BUILD, VERSOES[pasta], pasta + ': a versão do painel sobe quando o painel muda (navegador com o painel velho em cache)');

@@ -1,0 +1,64 @@
+{
+ "origem": "\"Pedido N\"/\"NF N\" dos avisos de cancelados abrem a lista do Bling já pesquisada (30/11)",
+ "_nota": "_blingLista/_blingDesdeHoras e os quatro links (CANCMKT e CANCBLG) no painel-galpao",
+ "testes": [
+  "scripts/teste-cancelados-aviso.js",
+  "scripts/teste-cancelados-bling-aviso.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 número com letra vira pesquisa",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!/^\\d{1,15}$/.test(n)) return idDentro ?",
+   "para": "  if(!n) return idDentro ?"
+  },
+  {
+   "nome": "k2 sem o link de antes",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "return idDentro ? 'https://www.bling.com.br/' + pag + '#edit/' + idDentro : '';",
+   "para": "return '';"
+  },
+  {
+   "nome": "k3 sem a data",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(/^\\d{4}-\\d{2}-\\d{2}/.test(d) ? '&tb_desde=' + d.slice(0, 10) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k4 sem a folga de 1 dia",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(x + 24) * 3600e3",
+   "para": "x * 3600e3"
+  },
+  {
+   "nome": "k5 nota sem o dia da emissão",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_blingLista('nf', t.nf_numero, t.data || _blingDesdeHoras(t.horas_desde_a_emissao), nfe);",
+   "para": "_blingLista('nf', t.nf_numero, t.data, nfe);"
+  },
+  {
+   "nome": "k6 pedido sem o dia",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_blingLista('pedido', t.numero, t.data, pid)",
+   "para": "_blingLista('pedido', t.numero, '', pid)"
+  },
+  {
+   "nome": "k7 nota do CANCMKT pelo id",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_blingLista('nf', t.nf_numero, _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';",
+   "para": "_blingLista('nf', '', '', nfe) : '';"
+  },
+  {
+   "nome": "k8 tudo na lista de pedidos",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "const pag = tela === 'nf' ? 'notas.fiscais.php' : 'vendas.php',",
+   "para": "const pag = 'vendas.php',"
+  },
+  {
+   "nome": "k9 sem horas vira hoje",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(h == null || h === '' || !isFinite(x) || x < 0)",
+   "para": "(!isFinite(x) || x < 0)"
+  }
+ ]
+}
