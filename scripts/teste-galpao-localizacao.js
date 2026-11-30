@@ -373,7 +373,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const elems = {};
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {} };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, saldoAoVivo };')(doc, (...a) => respostaFetch(...a));
+  const F = new Function('document', 'fetch', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a));
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -421,6 +421,34 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, erro: 'x' }) });
     await F.saldoAoVivo('C', 'saldoW');
     assert.strictEqual(elems.saldoW.textContent, '—', 'sem saldo: traço, nunca número velho'); }
+  /* um envio por vez (Codex #1020): mover 2 de 10 com dois cliques antes da resposta NÃO move 4 */
+  { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
+    elems.local = Object.assign(el(), { querySelector: () => subEl });
+    const pedidos = []; let soltar = [];
+    respostaFetch = async (u, o) => {
+      const caminho = String(u).replace(/\?.*/, '');
+      if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A01-0-1', tipo: 'palete', nivel: 0, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) };
+      pedidos.push(caminho);
+      await new Promise((ok) => soltar.push(ok));
+      return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A01-0-1', qtd: 8 }, para: { endereco: 'A01-0-2', qtd: 2 }, item: {}, locais: [], bling: { ok: true, localizacao: 'A01-0-1' } }) };
+    };
+    await F.abrirLocal('A01-0-1');
+    F.abrirMover(0);
+    partes['.para'].value = 'A01-0-2'; partes['.q'].value = '2';
+    const m1 = F.salvarMover(0), m2 = F.salvarMover(0);
+    await new Promise((ok) => setTimeout(ok, 10));
+    assert.deepStrictEqual(pedidos, ['/girassol-backup-offline/localizacao-mover'], 'o 2º clique não mandou de novo');
+    soltar.forEach((s) => s()); soltar = []; await Promise.all([m1, m2]);
+    /* depois da resposta, um novo mover vai */
+    F.abrirMover(0); partes['.para'].value = 'A01-0-2'; partes['.q'].value = '1';
+    const m3 = F.salvarMover(0); await new Promise((ok) => setTimeout(ok, 10));
+    assert.strictEqual(pedidos.length, 2, 'acabou o envio, libera');
+    soltar.forEach((s) => s()); soltar = []; await m3;
+    /* o lançar também */
+    F.escolher({ sku: 'X1', ean: '7890000000001' }); elems.fQtd.value = '3';
+    const l1 = F.lancar(), l2 = F.lancar(); await new Promise((ok) => setTimeout(ok, 10));
+    assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/contagem-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
+    soltar.forEach((s) => s()); await Promise.all([l1, l2]); }
   for (const t of ['A03-2-1', 'loc-a03-2-1', 'E05-3', 'AB12-0-9']) assert.ok(F.RE_END.test(t), t);
   for (const t of ['7891234567895', 'ABC-1', 'A3-2-1', 'A03-2-0']) assert.ok(!F.RE_END.test(t), t);
 

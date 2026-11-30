@@ -244,11 +244,20 @@ function campoQtd(q, p, m, salvar){
   salvar();
 }
 
+/* UM envio por vez (Codex #1020): Enter de novo ou dois cliques enquanto o servidor responde (ele espera o Bling) não
+   mandam de novo. No MOVER isso muda o número — mover 2 duas vezes tira 4 da origem; no lançar e no contei repetiria
+   a mesma escrita. */
+let enviando = false;
+async function umEnvio(fn){
+  if (enviando) return;
+  enviando = true;
+  try { await fn(); } finally { enviando = false; }
+}
 async function lancar(){
   if (!escolhido || !atual) return;
   const v = $('fQtd').value.trim();
   if (!/^\d{1,6}$/.test(v)) { msg('msgQtd', '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
-  await definir(escolhido.sku, Number(v), escolhido, 'msgQtd');
+  await umEnvio(() => definir(escolhido.sku, Number(v), escolhido, 'msgQtd'));
 }
 
 async function definir(sku, qtd, produto, onde){
@@ -288,11 +297,13 @@ function salvarContei(i){
 }
 async function gravarContei(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]'), v = s.querySelector('.q').value.trim();
-  try {
-    const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: Number(v) });
-    mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo);
-  } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+  await umEnvio(async () => {
+    try {
+      const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: Number(v) });
+      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo);
+    } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+  });
 }
 function abrirMover(i){
   const x = atual.itens[i], s = sub(i);
@@ -310,21 +321,26 @@ async function salvarMover(i){
   const para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!RE_END.test(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A04-1-2)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1) { aviso(m, '⚠️ quantidade inválida', 'erro'); return; }
-  try {
-    const j = await api('/localizacao-mover', { de: atual.endereco.codigo, para, sku: x.sku, qtd: Number(v) });
-    mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco);
-  } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+  await umEnvio(async () => {
+    aviso(m, 'movendo…');
+    try {
+      const j = await api('/localizacao-mover', { de: atual.endereco.codigo, para, sku: x.sku, qtd: Number(v) });
+      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+      await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco);
+    } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+  });
 }
 async function tirar(i, bt){
   if (bt.dataset.certeza !== '1') { bt.dataset.certeza = '1'; bt.textContent = '🗑️ Toque de novo pra tirar daqui'; return; }
   const x = atual.itens[i];
-  bt.disabled = true;
-  try {
-    const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: 0 });
-    mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + x.sku + ' tirado de ' + atual.endereco.codigo);
-  } catch (e) { bt.disabled = false; msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
+  await umEnvio(async () => {
+    bt.disabled = true;
+    try {
+      const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: 0 });
+      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+      await recarregar('✅ ' + x.sku + ' tirado de ' + atual.endereco.codigo);
+    } catch (e) { bt.disabled = false; msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
+  });
 }
 
 /* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
