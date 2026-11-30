@@ -285,7 +285,56 @@ function canvasFalso(W, H) {
   }
   /* montada na peça de rotas das três empresas, e a barra leva cada uma pra tela DELA */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
-  assert.ok(/require\('\.\/rotas-enderecos'\)\.criar\(\{ prefixo, json, readBody, validarSessao, marca \}\)/.test(ro) && ro.includes('if (await _rotasEnderecos(req, res, urlObj, method)) return true;'), 'as rotas de endereço não estão montadas');
+  assert.ok(/require\('\.\/rotas-enderecos'\)\.criar\(\{ prefixo, json, readBody, validarSessao, marca, souAdmin: _souAdminGalpao \}\)/.test(ro) && ro.includes('if (await _rotasEnderecos(req, res, urlObj, method)) return true;'), 'as rotas de endereço não estão montadas');
+
+  /* ═══ 30/11 — OS ATALHOS entre as telas da contagem (o dono: "precisam de um botão atalho pra ficar fácil de ir de uma
+     pra outra, interligado"): a fileira nas três telas; ✅ Aprovar só pra admin, decidido pelo servidor ═══ */
+  { const A = require('../lib/checkout/painel/atalhos-galpao');
+    const hrefs = (h) => [...h.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+    const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(h) || [])[1];
+    let h = A.html('/girassol-backup-offline', 'localizacao', false);
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/painel', '/girassol-backup-offline/enderecos'], '📍 Localização'], 'estoquista: Painel e Endereços, a Localização destacada, sem Aprovar');
+    h = A.html('/amb-checkout-offline', 'enderecos', true);
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/painel', '/amb-checkout-offline/localizacao', '/amb-checkout-offline/galpao-aprovar'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar');
+    assert.deepStrictEqual(hrefs(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade');
+    assert.throws(() => A.html('javascript:x', 'enderecos', true), /prefixo inválido/);
+    /* nas três telas, com a marca de cada empresa */
+    for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+      const mk = require(path.join(raiz, pasta, 'painel-marca.js')), P = '/' + pasta;
+      const telas = { enderecos: require('../lib/checkout/painel/enderecos'), localizacao: require('../lib/checkout/painel/localizacao') };
+      for (const nome of Object.keys(telas)) {
+        const est = telas[nome].renderizar(mk), adm = telas[nome].renderizar(mk, { admin: true });
+        assert.ok(!est.includes('galpao-aprovar') && est.includes('<nav class="atalhos"') && hrefs(est).includes(P + '/painel'), pasta + ' ' + nome + ': a tela do estoquista leva o Aprovar ou ficou sem atalho');
+        assert.ok(hrefs(adm).includes(P + '/galpao-aprovar') && !/\{\{[A-Z_]+\}\}/.test(adm), pasta + ' ' + nome + ': a do admin sem o Aprovar');
+      }
+      const ap = require('../lib/checkout/painel/galpao-aprovar').renderizar(mk);
+      assert.deepStrictEqual([hrefs(ap.slice(ap.indexOf('<nav class="atalhos"'), ap.indexOf('</nav>'))), atual(ap)], [[P + '/painel', P + '/enderecos', P + '/localizacao'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras');
+    }
+    /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */
+    const Rl = require('../lib/checkout/rotas-galpao-local');
+    for (const [nome, criar, caminho] of [['endereços', (c) => R.criar(c), '/enderecos'], ['localização', (c) => Rl.criar(Object.assign({ readJson: () => ({}), CACHE_DIR: tmp, MANIFEST_FILE: '/x', CONFERIDOS_FILE: '/x' }, c)), '/localizacao']]) {
+      const base = { prefixo: '/g', marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), json: () => {}, readBody: async () => ({}), validarSessao: (c) => c };
+      const pagina = async (h, quem) => { const res = { writeHead() {}, end(b) { this.corpo = b; } }; await h({ headers: { cookie: quem } }, res, new URL('http://x/g' + caminho), 'GET'); return res.corpo; };
+      const comPeca = criar(Object.assign({ souAdmin: (n) => n === 'diego' }, base)), semPeca = criar(base);
+      assert.deepStrictEqual([(await pagina(comPeca, 'joao')).includes('galpao-aprovar'), (await pagina(comPeca, 'diego')).includes('/girassol-backup-offline/galpao-aprovar'), (await pagina(semPeca, 'diego')).includes('galpao-aprovar')],
+        [false, true, false], nome + ': o Aprovar nos atalhos tem que seguir a sessão');
+    }
+    /* a peça do rotas-operacao: a regra da aprovação (lista de admins vazia = ninguém) */
+    const kE = require.resolve('../lib/checkout/rotas-enderecos'), salvo = require.cache[kE], recebeu = [];
+    require.cache[kE] = { id: kE, filename: kE, loaded: true, exports: { criar: (cfg) => { recebeu.push(cfg); return async () => false; } } };
+    delete require.cache[require.resolve('../lib/checkout/rotas-operacao')];
+    try {
+      const { criar, PECAS } = require('../lib/checkout/rotas-operacao');
+      for (const admins of [[], ['diego']]) {
+        const Pc = {}; for (const n of PECAS) Pc[n] = () => {};
+        Object.assign(Pc, { tag: 'T', marca: {}, PAUSA_MS: 7, CACHE_DIR: tmp, locCache: {}, MANIFEST_FILE: '/x', CONFERIDOS_FILE: '/x', statusValores: {}, statusDetalhes: {}, statusMlSync: {},
+          ehAdmin: () => true, lerAdmins: () => admins });
+        criar('girassol', Pc);
+      }
+    } finally { require.cache[kE] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
+    assert.deepStrictEqual(recebeu.map((c) => [c.souAdmin('diego'), c.souAdmin('')]), [[false, false], [true, true]], 'lista de admins vazia: ninguém leva o Aprovar (ehAdmin sozinho libera todo mundo)');
+    assert.ok(/souAdmin: _souAdminGalpao,\n  \}\);/.test(ro), 'a Localização recebe a mesma regra');
+  }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'])

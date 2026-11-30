@@ -470,8 +470,8 @@
   {
    "nome": "o3 foto sem o depósito da empresa",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "    /* a foto do saldo na hora da contagem é do MESMO depósito que a aprovação compara e lança */\n    envDeposito: cfg.tag + '_DEPOSITO_GERAL',\n  });",
-   "para": "  });"
+   "de": "    /* a foto do saldo na hora da contagem é do MESMO depósito que a aprovação compara e lança */\n    envDeposito: cfg.tag + '_DEPOSITO_GERAL',\n    souAdmin: _souAdminGalpao,",
+   "para": "    souAdmin: _souAdminGalpao,"
   },
   {
    "nome": "l8 foto com a fila guardada (Codex #1024)",

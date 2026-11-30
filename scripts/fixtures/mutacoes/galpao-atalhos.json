@@ -1,0 +1,76 @@
+{
+ "origem": "Atalhos entre as telas da contagem (o dono, 30/11: \"precisam de um botão atalho pra ficar fácil de ir de uma pra outra, interligado\") — ✅ Aprovar só pra admin",
+ "_nota": "lib/checkout/painel/atalhos-galpao (a fileira), os três renderizadores, as rotas que decidem pela sessão e a regra do rotas-operacao",
+ "testes": [
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-acesso-estoquista.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 o Aprovar pra todo mundo",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "TELAS.filter((t) => !t[3] || admin === true)",
+   "para": "TELAS.filter(() => true)"
+  },
+  {
+   "nome": "t2 admin com qualquer valor",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "!t[3] || admin === true",
+   "para": "!t[3] || !!admin"
+  },
+  {
+   "nome": "t3 a tela atual vira link",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(id === atual\n",
+   "para": "(false\n"
+  },
+  {
+   "nome": "t4 prefixo sem conferir",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (!/^\\/[a-z0-9-]+$/.test(p)) throw new Error('atalhos-galpao: prefixo inválido');\n",
+   "para": ""
+  },
+  {
+   "nome": "t5 endereços: o Aprovar sem olhar a sessão",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "{ admin: typeof ctx.souAdmin === 'function' && ctx.souAdmin(String(sess.nome || sess || '')) === true }",
+   "para": "{ admin: true }"
+  },
+  {
+   "nome": "t6 localização: o Aprovar sem olhar a sessão",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ admin: typeof ctx.souAdmin === 'function' && ctx.souAdmin(quem) === true }",
+   "para": "{ admin: true }"
+  },
+  {
+   "nome": "t7 lista de admins vazia vira admin",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "(lerAdmins() || []).length > 0 && ",
+   "para": ""
+  },
+  {
+   "nome": "t8 localização sem atalhos",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'localizacao', !!(opcoes && opcoes.admin)));",
+   "para": "  html = html.split('{{ATALHOS}}').join('');"
+  },
+  {
+   "nome": "t9 endereços sem atalhos",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'enderecos', !!(opcoes && opcoes.admin)));",
+   "para": "  html = html.split('{{ATALHOS}}').join('');"
+  },
+  {
+   "nome": "t10 a aprovação sem atalhos",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.js",
+   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'galpao-aprovar', true));",
+   "para": "  html = html.split('{{ATALHOS}}').join('');"
+  },
+  {
+   "nome": "t11 a Localização sem a regra de admin",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    souAdmin: _souAdminGalpao,\n  });",
+   "para": "  });"
+  }
+ ]
+}
