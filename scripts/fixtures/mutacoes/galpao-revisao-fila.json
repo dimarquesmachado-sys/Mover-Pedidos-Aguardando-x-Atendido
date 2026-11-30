@@ -1,0 +1,45 @@
+{
+ "origem": "Revisão do módulo de estoque por localização (30/11): a fila incompleta e o bipe da posição no campo da quantidade",
+ "_nota": "lib/checkout/rotas-galpao-local (fila incompleta reaproveitada até chegar coisa nova do Bling) e a tela da Localização",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 fila incompleta relida a cada produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (_fila && _fila.parcial && !ag.completa && _fila.versao === _agVersao && agora() - _fila.t < FILA_CACHE_MS) return _fila.m;",
+   "para": "    if (false) return _fila.m;"
+  },
+  {
+   "nome": "f2 fila incompleta não vê o que chegou do Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "_fila.parcial && !ag.completa && _fila.versao === _agVersao && agora()",
+   "para": "_fila.parcial && !ag.completa && agora()"
+  },
+  {
+   "nome": "f3 fila incompleta presa além dos 30 s",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "_fila.versao === _agVersao && agora() - _fila.t < FILA_CACHE_MS) return _fila.m;",
+   "para": "_fila.versao === _agVersao) return _fila.m;"
+  },
+  {
+   "nome": "f4 leitura do Bling que terminou não muda a versão",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    _agVersao++;   /* a lista e os itens desta leitura: a fila refaz com eles */",
+   "para": ""
+  },
+  {
+   "nome": "q1 etiqueta da posição no campo da quantidade",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (etq) {\n    const antes = v.slice(0, etq.index);",
+   "para": "  if (false) {\n    const antes = v.slice(0, etq.index);"
+  },
+  {
+   "nome": "q2 etiqueta apaga o número contado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    q.value = /^\\d{1,6}$/.test(antes) ? antes : '';",
+   "para": "    q.value = '';"
+  }
+ ]
+}
