@@ -182,8 +182,8 @@
   {
    "nome": "n1 barra da AMB sem endereços",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos']]",
-   "para": "]"
+   "de": ", ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos'], ['📍",
+   "para": ", ['📍"
   }
  ]
 }

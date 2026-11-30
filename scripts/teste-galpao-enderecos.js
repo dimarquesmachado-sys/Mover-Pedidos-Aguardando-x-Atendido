@@ -289,7 +289,7 @@ function canvasFalso(W, H) {
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'])
-    assert.ok(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[\\[[^\\n]*\\['🏷️ Endereços e etiquetas', '/" + pasta + "/enderecos'\\]\\]").test(ie), 'a barra de ' + pasta + ' não leva pros endereços DELA');
+    assert.ok(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[\\[[^\\n]*\\['🏷️ Endereços e etiquetas', '/" + pasta + "/enderecos'\\][,\\]]").test(ie), 'a barra de ' + pasta + ' não leva pros endereços DELA');
   _fim = true;
   console.log('ok — endereços do galpão: Rua-Prédio-Nível-Apto, faixa e cadastro sem duplicar nem apagar; etiqueta 10x15/10x5 e placa de coluna desenhadas, viram ZPL que volta idêntico e o zxing lê o LOC- de cada uma; rotas com sessão nas três empresas');
 })().catch((e) => { console.error(e); process.exit(1); });

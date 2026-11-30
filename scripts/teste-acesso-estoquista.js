@@ -27,7 +27,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   '/painel', '/produto-fotos', '/qz-cert', '/qz-sign', '/saude', '/health', '/separacao', '/separacao-por-pedido', '/sincronizar', '/status',
   '/etiquetas-massa', '/sw.js', '/manifest.json',
   /* 30/11: endereços do galpão e etiquetas — é o estoquista quem etiqueta o galpão (1º passo da contagem de 01/12) */
-  '/enderecos', '/enderecos-lista']);
+  '/enderecos', '/enderecos-lista',
+  /* 30/11: a Localização — o estoquista bipa a posição e lança o que contou (é ele quem conta) */
+  '/localizacao', '/localizacao-ver', '/localizacao-produto']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 
