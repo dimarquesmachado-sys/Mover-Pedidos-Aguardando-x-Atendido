@@ -102,12 +102,15 @@ const NFE = () => ({
       const l1 = await a.pedir();
       assert.deepStrictEqual([l1._s, l1.ok, l1.total, l1.empresa, l1.erro], [200, true, 4, emp, undefined]);
       assert.deepStrictEqual(l1.pendentes, [
-        { pedido_id: '10', numero: 1010, numero_loja: 'T10', marketplace: 'tiktok', nf_numero: '131074', nfe_id: '9010', horas_desde_a_emissao: 6, acao: 'cancelar' },
-        { pedido_id: '11', numero: 1011, numero_loja: 'T11', marketplace: 'tiktok', nf_numero: '131000', nfe_id: '9011', horas_desde_a_emissao: 30, acao: 'devolucao' },
-        { pedido_id: '12', numero: 1012, numero_loja: 'T12', marketplace: 'tiktok', nf_numero: null, nfe_id: null, horas_desde_a_emissao: null, acao: 'sem_nf' },
-        { pedido_id: '13', numero: 1013, numero_loja: 'T13', marketplace: 'tiktok', nf_numero: '131013', nfe_id: '9013', horas_desde_a_emissao: null, acao: null },
+        { pedido_id: '10', numero: 1010, numero_loja: 'T10', marketplace: 'tiktok', data: null, nf_numero: '131074', nfe_id: '9010', horas_desde_a_emissao: 6, acao: 'cancelar' },
+        { pedido_id: '11', numero: 1011, numero_loja: 'T11', marketplace: 'tiktok', data: null, nf_numero: '131000', nfe_id: '9011', horas_desde_a_emissao: 30, acao: 'devolucao' },
+        { pedido_id: '12', numero: 1012, numero_loja: 'T12', marketplace: 'tiktok', data: null, nf_numero: null, nfe_id: null, horas_desde_a_emissao: null, acao: 'sem_nf' },
+        { pedido_id: '13', numero: 1013, numero_loja: 'T13', marketplace: 'tiktok', data: null, nf_numero: '131013', nfe_id: '9013', horas_desde_a_emissao: null, acao: null },
       ], emp + ': só fila sem conferência + cancelado sem envio (o postado, o ativo, o conferido, o de outro marketplace, o sem número e o que o TikTok não devolveu ficam de fora)');
       assert.ok(!/FULANO|BELTRANO|cliente/.test(JSON.stringify(l1)), emp + ': a lista não leva dado de gente');
+      /* 30/11: o dia da venda vem do pedido guardado (o link do aviso abre a lista do Bling a partir dele); torto ou ausente: null */
+      { const dv = cena({ snap: { 10: { venda_dia: '2026-10-02' }, 11: { venda_dia: '02/10/2026' }, 13: { venda_dia: '2026-13-45' } } });
+        assert.deepStrictEqual((await dv.pedir()).pendentes.map((x) => [x.pedido_id, x.data, x.nfe_id]), [['10', '2026-10-02', '9010'], ['11', null, '9011'], ['12', null, null], ['13', null, '9013']], emp + ': o dia da venda'); }
       assert.deepStrictEqual([a.o.tkIdas, a.o.lidas.length, a.o.escritas.length, a.tratados()], [[['/order/202309/orders', 'T10,T11,T12,T13,T14,T15,T19', 'GET', 'conta-' + emp]], 0, 0, null],
         emp + ': uma consulta ao TikTok com a conta da empresa; a lista não vai ao Bling nem grava nada');
       assert.strictEqual((await a.pedir('?k=chave-canc', null)).total, 4, emp + ': pela chave também');

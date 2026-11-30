@@ -3,7 +3,8 @@
  "_nota": "_blingLista/_blingDesdeHoras e os quatro links (CANCMKT e CANCBLG) no painel-galpao",
  "testes": [
   "scripts/teste-cancelados-aviso.js",
-  "scripts/teste-cancelados-bling-aviso.js"
+  "scripts/teste-cancelados-bling-aviso.js",
+  "scripts/teste-cancelados-tratar.js"
  ],
  "mutacoes": [
   {
@@ -45,7 +46,7 @@
   {
    "nome": "k7 nota do CANCMKT pelo id",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "_blingLista('nf', t.nf_numero, _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';",
+   "de": "_blingLista('nf', t.nf_numero, t.data || _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';",
    "para": "_blingLista('nf', '', '', nfe) : '';"
   },
   {
@@ -59,6 +60,36 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "(h == null || h === '' || !isFinite(x) || x < 0)",
    "para": "(!isFinite(x) || x < 0)"
+  },
+  {
+   "nome": "k10 pedido do TikTok sem o dia da venda",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_blingLista('pedido', t.numero, t.data, id)",
+   "para": "_blingLista('pedido', t.numero, '', id)"
+  },
+  {
+   "nome": "k11 nota do TikTok ignora o dia da venda",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_blingLista('nf', t.nf_numero, t.data || _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';",
+   "para": "_blingLista('nf', t.nf_numero, _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';"
+  },
+  {
+   "nome": "k12 servidor sem o dia da venda",
+   "arquivo": "lib/checkout/rota-cancelados-tratar.js",
+   "de": "marketplace: 'tiktok', data: vendaDiaDe(snap),",
+   "para": "marketplace: 'tiktok', data: null,"
+  },
+  {
+   "nome": "k13 dia da venda torto passa",
+   "arquivo": "lib/checkout/rota-cancelados-tratar.js",
+   "de": "    return /^\\d{4}-\\d{2}-\\d{2}$/.test(d) && !isNaN(Date.parse(d)) ? d : null;",
+   "para": "    return d || null;"
+  },
+  {
+   "nome": "k14 id da nota perde o pedido guardado",
+   "arquivo": "lib/checkout/rota-cancelados-tratar.js",
+   "de": "nfe_id: temNF ? nfeIdDe(p.id, snap) : null,",
+   "para": "nfe_id: temNF ? nfeIdDe(p.id, null) : null,"
   }
  ]
 }

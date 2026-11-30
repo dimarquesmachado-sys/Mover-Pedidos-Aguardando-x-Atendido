@@ -74,8 +74,8 @@
   {
    "nome": "b9 nota anexada à mão usa o id guardado",
    "arquivo": "lib/checkout/rota-cancelados-tratar.js",
-   "de": "const v = snap && !snap.nf_anexada && snap.nf && snap.nf.id;",
-   "para": "const v = snap && snap.nf && snap.nf.id;"
+   "de": "const v = s && !s.nf_anexada && s.nf && s.nf.id;",
+   "para": "const v = s && s.nf && s.nf.id;"
   },
   {
    "nome": "b10 registro ilegível vira vazio",
