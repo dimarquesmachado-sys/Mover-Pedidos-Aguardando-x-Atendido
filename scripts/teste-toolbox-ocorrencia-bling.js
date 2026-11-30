@@ -107,7 +107,9 @@ const desfaz = (corpo) => { const r = {}; corpo.split('&').forEach((par) => { co
     await new Promise((ok) => setTimeout(ok, 30));
     const volta = posts.find((p) => p.tipo === 'GOOD_BRIDGE_RESPOSTA' && p.requisicaoId === 'r2');
     assert.ok(volta && volta.ok === false && (resp && resp.codigo ? volta.codigo === 'SITUACAO' && volta.erro === 'personalizada' : true), JSON.stringify(resp) + ' → ' + JSON.stringify(volta)); }
-  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'manifest.json'), 'utf8')).version, '2.1.24');
+  /* 30/11: a 2.1.25 trouxe a pesquisa nas listas do Bling — a ocorrência vale da 2.1.24 em diante */
+  { const v = JSON.parse(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'manifest.json'), 'utf8')).version.split('.').map(Number);
+    assert.ok(v[0] > 2 || (v[0] === 2 && (v[1] > 1 || (v[1] === 1 && v[2] >= 24))), 'a Toolbox voltou pra antes da 2.1.24: ' + v.join('.')); }
   /* o PONG diz a versão da Toolbox e que ela sabe anotar a ocorrência (o checkout pergunta antes de pedir) */
   { const posts = [], ouvintes = [];
     const win = { addEventListener: (k, f) => ouvintes.push(f), postMessage: (m) => posts.push(m) };
