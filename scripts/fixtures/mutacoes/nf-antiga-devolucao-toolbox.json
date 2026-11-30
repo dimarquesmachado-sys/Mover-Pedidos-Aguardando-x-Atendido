@@ -200,7 +200,7 @@
   {
    "nome": "t1 a Toolbox fica na versão antiga",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.24\"",
+   "de": "\"version\": \"2.1.25\"",
    "para": "\"version\": \"2.1.21\""
   },
   {

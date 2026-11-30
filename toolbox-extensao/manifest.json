@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Toolbox — Girassol · GOOD · AMB",
-  "version": "2.1.24",
+  "version": "2.1.25",
   "description": "Todas as ferramentas de todas as empresas numa extensão só. Instale num navegador por empresa e escolha a empresa da instância na primeira configuração.",
   "permissions": [
     "storage",
@@ -55,7 +55,8 @@
         "ct-nf.js",
         "ct-mlfull.js",
         "situacao-nf.js",
-        "ct-situacao.js"
+        "ct-situacao.js",
+        "ct-bling-lista.js"
       ]
     },
     {
