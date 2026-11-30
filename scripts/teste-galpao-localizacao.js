@@ -103,7 +103,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const bling = o.bling || {};
     const gravar = { atraso: null, falha: null, nunca: false, sinais: [] };
     const ctx = {
-      prefixo: '/' + pasta, marca: require(path.join(raiz, pasta, 'painel-marca.js')), readJson, CACHE_DIR: cache,
+      prefixo: '/' + pasta, marca: require(path.join(raiz, pasta, 'painel-marca.js')), readJson: o.readJson || readJson, CACHE_DIR: cache,
       MANIFEST_FILE: path.join(cache, 'manifest.json'), CONFERIDOS_FILE: path.join(cache, 'conferidos.json'),
       readBody: async (req) => { if (req.corpo === 'quebrado') throw new Error('json'); return req.corpo; },
       validarSessao: (c) => (c === 'ok' ? { nome: 'joao' } : null),
@@ -246,9 +246,18 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   }
 
   /* sem a situação configurada: nada do Bling, e a fila avisa que o aguardando faltou */
-  { const M = mundo('good-checkout-offline', { sem: true });
-    const x = await M.chama('GET', '/good-checkout-offline/localizacao-produto?sku=q1');
-    assert.deepStrictEqual([x.o.fila, M.chamadas], [{ atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true }, []]); }
+  { const lidos = [];
+    const M = mundo('good-checkout-offline', { sem: true, readJson: (f, d) => { lidos.push(f); return readJson(f, d); } });
+    let x = await M.chama('GET', '/good-checkout-offline/localizacao-produto?sku=q1');
+    assert.deepStrictEqual([x.o.fila, M.chamadas], [{ atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true }, []]);
+    /* fila INCOMPLETA (aqui, sempre): não relê o manifesto a cada produto — a lista da aprovação pergunta centenas
+       (revisão de 30/11); refaz quando chega coisa nova do Bling (o teste do teto, acima) ou passados 30 s */
+    const manifestos = () => lidos.filter((f) => f === M.ctx.MANIFEST_FILE).length;
+    for (const sku of ['q2', 'q3', 'q4']) x = await M.chama('GET', '/good-checkout-offline/localizacao-produto?sku=' + sku);
+    assert.deepStrictEqual([manifestos(), x.o.fila.aguardando_incompleto], [1, true], 'leu o manifesto ' + manifestos() + ' vezes');
+    M.relogio.t += 31000;
+    await M.chama('GET', '/good-checkout-offline/localizacao-produto?sku=q1');
+    assert.strictEqual(manifestos(), 2, 'passados 30 s, lê de novo'); }
 
   /* C — as rotas, nas três empresas */
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
@@ -415,6 +424,11 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   assert.deepStrictEqual([c.m.className, c.salvou()], ['msg erro', 0], 'mil ou mais pede confirmação');
   F.campoQtd(c.q, prod, c.m, () => { c.ok = true; });
   assert.strictEqual(c.ok, true, 'o 2º Enter confirma');
+  /* bipou a etiqueta da próxima posição sem lançar esta: o número fica, e avisa (revisão de 30/11) */
+  c = campo('5LOC-A03-2-1', prod);
+  assert.deepStrictEqual([c.q.value, c.m.className, /etiqueta de uma posição/.test(c.m.textContent), c.salvou()], ['5', 'msg erro', true, 0]);
+  c = campo('loc-e05-3', prod);
+  assert.deepStrictEqual([c.q.value, c.m.className, c.salvou()], ['', 'msg erro', 0]);
   c = campo('4512', { sku: '4512' });
   assert.deepStrictEqual([c.q.value, c.salvou()], ['4512', 0], 'SKU curto só de dígitos não é bipe — e como número grande pede confirmação');
   assert.strictEqual(F.textoFila({ atendido: 2, aguardando: 1, pedidos: 2 }), '🛒 em pedidos: 3 (2 atendido · 1 aguardando — 2 pedidos)');

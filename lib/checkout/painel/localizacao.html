@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l1 — a contagem do galpão que começa em 01/12
+  LOCALIZAÇÃO (30/11/2026) · build l2 — a contagem do galpão que começa em 01/12
   O estoquista bipa a etiqueta da posição (LOC-A03-2-1) e vê o que está contado lá: foto, título, SKU, EAN e a
   quantidade. Bipa o produto pra lançar o que contou ali (bipe cada unidade ou digite o total), corrige, tira, e move
   De → Para. Se bipar um PRODUTO no campo de cima, vê onde ele está contado no galpão, o total e o saldo do Bling.
@@ -101,6 +101,7 @@
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
 const RE_END = /^(LOC-)?[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;
+const RE_ETIQUETA_NO_FIM = /LOC-[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
 let atual = null;          /* { endereco, itens } — a posição aberta */
 let escolhido = null;      /* produto escolhido pra lançar na posição aberta */
 
@@ -227,6 +228,15 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
    SKU curto só de dígitos não dá pra separar de uma quantidade — por isso número de 1000 pra cima pede confirmação. */
 function campoQtd(q, p, m, salvar){
   const v = q.value.trim().toUpperCase();
+  /* bipou a etiqueta da PRÓXIMA posição sem lançar esta (revisão de 30/11): o número contado fica, e avisa — sem isso o
+     campo virava "5LOC-A03-2-1" e o aviso era "digite só o número" */
+  const etq = RE_ETIQUETA_NO_FIM.exec(v);
+  if (etq) {
+    const antes = v.slice(0, etq.index);
+    q.value = /^\d{1,6}$/.test(antes) ? antes : '';
+    aviso(m, '⚠️ isso é a etiqueta de uma posição — lance a quantidade deste produto antes (Enter) ou Cancelar; depois bipe a posição', 'erro');
+    return;
+  }
   const codigo = [p.ean, p.sku].map((c) => String(c || '').trim().toUpperCase())
     .find((c) => c && (c.length >= 8 || /\D/.test(c)) && v.length >= c.length && v.slice(-c.length) === c);
   if (codigo) {
