@@ -1182,6 +1182,16 @@ setInterval(checarNFAntigas, 5*60000);
    · depois de 24 h: "Gerar devolução (Toolbox)" — a mesma ponte das notas antigas; só a devolução AUTORIZADA resolve;
    · resolvido = o servidor move o pedido pra Cancelado no Bling, e ele sai da fila na atualização seguinte. */
 const _cmFazendo = {};
+/* 30/11 (o dono: "fica melhor pra gente ver só o pedido e só a NF, sem tá dentro deles") — "Pedido N"/"NF N" abrem a LISTA do
+   Bling já pesquisada pelo número (Toolbox 2.1.25, ct-bling-lista.js); `desde` = a data mais antiga possível (a lista abre em
+   30 dias; a Toolbox abre o período se precisar). Número que não é só dígitos: o link de antes, pelo id; sem os dois, ''. */
+function _blingLista(tela, numero, desde, idDentro){
+  const pag = tela === 'nf' ? 'notas.fiscais.php' : 'vendas.php', n = String(numero == null ? '' : numero).trim(), d = String(desde == null ? '' : desde);
+  if(!/^\d{1,15}$/.test(n)) return idDentro ? 'https://www.bling.com.br/' + pag + '#edit/' + idDentro : '';
+  return 'https://www.bling.com.br/' + pag + '?tb_busca=' + n + (/^\d{4}-\d{2}-\d{2}/.test(d) ? '&tb_desde=' + d.slice(0, 10) : '') + '#list';
+}
+/* o dia da emissão da nota pelas horas desde ela, com 1 dia de folga (fuso, arredondamento) — aaaa-mm-dd ou '' */
+function _blingDesdeHoras(h){ const x = Number(h); return (h == null || h === '' || !isFinite(x) || x < 0) ? '' : new Date(Date.now() - (x + 24) * 3600e3).toISOString().slice(0, 10); }
 function _cmBotao(fn, id, a, b, rotulo, sec, dica){
   return '<button class="btn' + (sec ? ' sec' : '') + '" style="font-size:12px;padding:5px 9px;margin-top:4px"' + (dica ? ' title="' + dica + '"' : '') + ' onclick="' + fn + '(\'' + id + '\',\'' + a + '\'' + (b ? ',\'' + b + '\'' : '') + ')">' + rotulo + '</button>';
 }
@@ -1202,7 +1212,8 @@ async function checarCancMkt(){
     for(const t of d.pendentes.slice(0,8)){
       const id = _nfaLimpo(t.pedido_id), num = _nfaLimpo(t.numero || t.pedido_id), nf = _nfaLimpo(t.nf_numero || ''), nfe = _nfaLimpo(t.nfe_id || '');
       const mkt = t.marketplace === 'tiktok' ? 'TikTok' : _nfaLimpo(t.marketplace || '');
-      const linkNF = nf ? (nfe ? '<a href="https://www.bling.com.br/notas.fiscais.php#edit/' + nfe + '" target="_blank" rel="noopener" style="color:#fecaca"><b>NF ' + nf + '</b></a>' : '<b>NF ' + nf + '</b>') : '';
+      const hNF = nf ? _blingLista('nf', t.nf_numero, _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';
+      const linkNF = nf ? (hNF ? '<a href="' + hNF + '" target="_blank" rel="noopener" style="color:#fecaca"><b>NF ' + nf + '</b></a>' : '<b>NF ' + nf + '</b>') : '';
       const jaCancelei = _cmBotao('resolverCancMkt', id, num, 'cancelada', '✓ já cancelei a NF', true, 'o servidor confere no Bling se a nota está cancelada e move o pedido pra Cancelado');
       const jaDevolvi = _cmBotao('resolverCancMkt', id, num, 'devolvida', '✓ já gerei a devolução', true, 'só se a NF de devolução já foi emitida no Bling: move o pedido pra Cancelado');
       let oque, botoes;
@@ -1211,7 +1222,7 @@ async function checarCancMkt(){
       else if(t.acao === 'devolucao'){ oque = 'gerar a <b>NF de DEVOLUÇÃO</b> (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — passou das 24 h do cancelamento)';
         botoes = _cmBotao('gerarDevolucaoCancMkt', id, num, nf, '🧾 Gerar devolução (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: gera e emite a devolução, e move o pedido pra Cancelado') + ' ' + jaDevolvi + ' ' + jaCancelei; }
       else { oque = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; botoes = jaCancelei + ' ' + jaDevolvi; }
-      h += '<div style="margin-top:6px">• <a href="https://www.bling.com.br/vendas.php#edit/' + id + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
+      h += '<div style="margin-top:6px">• <a href="' + _blingLista('pedido', t.numero, '', id) + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
          + (mkt ? ' · ' + mkt + (t.numero_loja ? ' ' + _nfaLimpo(t.numero_loja) : '') : '') + (linkNF ? ' · ' + linkNF : '') + ': ' + oque
          + (botoes ? '<br>' + botoes : '') + '</div>';
     }
@@ -1305,7 +1316,8 @@ async function checarCancBling(){
       const pid = _nfaLimpo(t.pedido_id), num = _nfaLimpo(t.numero || t.pedido_id), nf = _nfaLimpo(t.nf_numero || ''), nfe = _nfaLimpo(t.nfe_id || '');
       const loja = _nfaLimpo(t.marketplace_nome || 'marketplace');
       _cbDe[pid] = { confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'ml' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };   /* 28/11: o Mercado Livre também é lido pelo servidor; e, onde há app de Expedição, é ele quem diz que o pacote não saiu */
-      const notaLink = nfe ? '<a href="https://www.bling.com.br/notas.fiscais.php#edit/' + nfe + '" target="_blank" rel="noopener" style="color:#fecaca"><b>NF ' + nf + '</b></a>' : '<b>NF ' + nf + '</b>';
+      const hNota = _blingLista('nf', t.nf_numero, t.data || _blingDesdeHoras(t.horas_desde_a_emissao), nfe);   /* a nota sai depois do pedido */
+      const notaLink = hNota ? '<a href="' + hNota + '" target="_blank" rel="noopener" style="color:#fecaca"><b>NF ' + nf + '</b></a>' : '<b>NF ' + nf + '</b>';
       const bCancelei = _cmBotao('resolverCancBling', pid, num, 'cancelada', '✓ já cancelei a NF', true, 'o servidor confere no Bling se a nota está cancelada e tira o pedido deste aviso');
       const bDevolvi = _cmBotao('resolverCancBling', pid, num, 'devolvida', '✓ já gerei a devolução', true, 'só se a NF de devolução já foi emitida no Bling: tira o pedido deste aviso');
       const bGerar = _cmBotao('gerarDevolucaoCancBling', pid, num, nf, '🧾 Gerar devolução (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: gera e emite a devolução');
@@ -1315,7 +1327,7 @@ async function checarCancBling(){
       else { fazer = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; bts = bCancelei + ' ' + bDevolvi; }
       const quemConfere = _cbDe[pid].confere === 'admin' ? ' <span style="opacity:.85">— antes de devolver, confira no ' + loja + ' que a venda foi cancelada <b>sem envio</b></span>' : '';
       const semProva = t.prova_local === false ? ' <span style="opacity:.85">⚠️ pedido antigo: não tenho mais o registro de bipagem dele</span>' : '';
-      out += '<div style="margin-top:6px">• <a href="https://www.bling.com.br/vendas.php#edit/' + pid + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
+      out += '<div style="margin-top:6px">• <a href="' + _blingLista('pedido', t.numero, t.data, pid) + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
           + ' · ' + loja + _cbLinkVenda(t) + ' · ' + notaLink + ': ' + fazer + quemConfere + semProva + '<br>' + bts + '</div>';
     }
     if(qtd > 10) out += '<div style="margin-top:6px;opacity:.85">… e mais ' + (qtd - 10) + '.</div>';
