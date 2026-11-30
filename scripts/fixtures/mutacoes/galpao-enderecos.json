@@ -54,6 +54,36 @@
    "para": "    if (false) return"
   },
   {
+   "nome": "g9 registrar não confere a estrutura",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (c.length) return { ok: false, erro: mensagemConflito(c), conflitos: c };\n  let novos = 0",
+   "para": "  let novos = 0"
+  },
+  {
+   "nome": "g10 prédio aceita outro tipo",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (predio[kp] && predio[kp] !== t && !visto.has(kp))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g11 nível aceita com e sem apto",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (nivel[kn] && nivel[kn] !== a && !visto.has(kn))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g12 mensagem não conta o resto",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "(msgs.length > 5 ? ' (e mais ' + (msgs.length - 5) + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g13 prévia com cadastro ilegível passa",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (!d) return { ok: false, erro: 'não consegui ler o cadastro de endereços' };\n  const c = conflitosCom(d, enderecos);\n  return c.length",
+   "para": "  if (!d) return { ok: true };\n  const c = conflitosCom(d, enderecos);\n  return c.length"
+  },
+  {
    "nome": "e1 dígito verificador errado",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "    vals.push(soma % 103);",
@@ -110,8 +140,8 @@
   {
    "nome": "r1 prévia cadastra",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "      if (!(body && body.registrar === true)) { json(res, 200, { ok: true, enderecos: f.enderecos }); return true; }\n",
-   "para": ""
+   "de": "      if (!(body && body.registrar === true)) {\n",
+   "para": "      if (false) {\n"
   },
   {
    "nome": "r2 sem sessão passa",
@@ -124,6 +154,24 @@
    "arquivo": "lib/checkout/rotas-enderecos.js",
    "de": "    if (typeof p !== 'string' || (p !== prefixo + '/enderecos' && p.indexOf(prefixo + '/enderecos-') !== 0)) return false;\n",
    "para": ""
+  },
+  {
+   "nome": "r4 prévia não confere o cadastro",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "        const c = G.conferir(f.enderecos);\n",
+   "para": "        const c = { ok: true };\n"
+  },
+  {
+   "nome": "r5 conflito no imprimir vira 500",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, r.conflitos ? 409 : 500, r)",
+   "para": "json(res, 500, r)"
+  },
+  {
+   "nome": "r6 conflito na prévia vira 500",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, c.conflitos ? 409 : 500, c)",
+   "para": "json(res, 500, c)"
   },
   {
    "nome": "o1 rotas desmontadas",

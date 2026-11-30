@@ -199,7 +199,7 @@ async function previa(){
     const n = it.itens.length;
     msg('msgFaixa', n + (tam === 'placa' ? (n === 1 ? ' placa' : ' placas') : (n === 1 ? ' etiqueta' : ' etiquetas')) + (n > 12 ? ' (prévia das 12 primeiras)' : ''));
     $('btImprimir').textContent = '🖨️ Imprimir ' + n; $('btImprimir').disabled = false;
-  } catch (e) { msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }
+  } catch (e) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }   /* ex.: prédio já colado como outro tipo */
 }
 
 /* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho */

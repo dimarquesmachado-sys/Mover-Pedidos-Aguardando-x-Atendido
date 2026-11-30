@@ -142,6 +142,37 @@ function canvasFalso(W, H) {
     assert.ok(/limite/.test(G.registrar([{ codigo: 'C01-1', tipo: 'estante' }], 'x').erro), 'teto do cadastro');
     fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, salvo); }
 
+  /* a estrutura não muda por cima do que já foi colado (Codex #1019): prédio é palete OU estante; nível com OU sem apto */
+  { const arq = process.env.GALPAO_ENDERECOS_FILE, salvo = fs.readFileSync(arq, 'utf8');
+    const est = G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 1, aptos: 1 }).enderecos;   /* A01 é palete */
+    const r = G.registrar(est, 'x');
+    assert.deepStrictEqual([r.ok, r.conflitos], [false, ['o prédio A01 já está cadastrado como PORTA-PALETE']], 'tipo trocado no mesmo prédio');
+    assert.ok(/nada foi impresso nem cadastrado/.test(r.erro), r.erro);
+    assert.strictEqual(fs.readFileSync(arq, 'utf8'), salvo, 'a recusa não grava nada');
+    assert.deepStrictEqual(G.conferir(est).conflitos, r.conflitos, 'a prévia recusa igual');
+    /* um nível NOVO do mesmo prédio, de outro tipo, também é conflito (a placa da coluna é de um tipo só) */
+    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, nivelDe: 5 }).enderecos).conflitos, ['o prédio A01 já está cadastrado como PORTA-PALETE']);
+    /* faixa mista: o prédio que bate também NÃO entra — tudo ou nada */
+    const mista = G.gerarFaixa({ tipo: 'estante', rua: 'A', predioDe: 1, predioAte: 2, nivelDe: 0, aptos: 1 }).enderecos;
+    assert.strictEqual(G.registrar(mista, 'x').ok, false);
+    assert.strictEqual(G.buscar('A02-0-1').endereco, null, 'nada da faixa mista foi cadastrado');
+    /* nível COM apartamento cadastrado → o mesmo nível SEM é recusado, e vice-versa */
+    assert.deepStrictEqual(G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1 }).enderecos, 'x').conflitos, ['o nível A01-1 já está cadastrado COM apartamentos']);
+    assert.deepStrictEqual(G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 5, nivelDe: 2 }).enderecos, 'x'), { ok: true, novos: 1, ja: 0 });
+    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 5, nivelDe: 2, aptos: 2 }).enderecos).conflitos, ['o nível B05-2 já está cadastrado SEM apartamentos']);
+    /* o que é coerente passa: outro nível do mesmo prédio e mesmo tipo, com apto; e a mesma faixa de novo */
+    assert.deepStrictEqual(G.conferir(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 5, nivelDe: 3, aptos: 2 }).enderecos), { ok: true });
+    assert.deepStrictEqual(G.conferir(f2), { ok: true });
+    /* muitos conflitos: a mensagem mostra 5 e conta o resto */
+    const sete = { enderecos: {} };
+    for (let p = 1; p <= 7; p++) { const c = 'K0' + p + '-0-1'; sete.enderecos[c] = { codigo: c, rua: 'K', predio: p, nivel: 0, apto: 1, tipo: 'palete' }; }
+    fs.writeFileSync(arq, JSON.stringify(sete));
+    const c7 = G.conferir(G.gerarFaixa({ tipo: 'estante', rua: 'K', predioDe: 1, predioAte: 7, nivelDe: 0, aptos: 1 }).enderecos);
+    assert.deepStrictEqual([c7.conflitos.length, /K05.*\(e mais 2\)/.test(c7.erro), /K06/.test(c7.erro)], [7, true, false], c7.erro);
+    fs.writeFileSync(arq, '{quebrado');
+    assert.deepStrictEqual(G.conferir(f2), { ok: false, erro: 'não consegui ler o cadastro de endereços' }, 'ilegível na prévia');
+    fs.writeFileSync(arq, salvo); }
+
   /* ═══ D ═══ */
   const ler = leitor();
   for (const t of ['LOC-A03-2-1', 'LOC-E05-3', 'LOC-AB99-0-9', 'LOC-Z01-9-9']) {
@@ -227,6 +258,18 @@ function canvasFalso(W, H) {
     if (pasta === 'girassol-backup-offline') assert.strictEqual(G.buscar('C01-0-1').endereco, null, 'a prévia não cadastra');
     x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
     assert.deepStrictEqual([x.st, x.o.novos + x.o.ja, G.buscar('C01-0-1').endereco.criado_por], [200, 1, 'joao'], pasta + ': imprimir cadastra');
+    /* C01 está colado como porta-palete: gerar como estante é recusado já na prévia, e o imprimir não cadastra nem devolve o que imprimir */
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'estante', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o], [409, ['o prédio C01 já está cadastrado como PORTA-PALETE'], false], pasta + ': a prévia já recusa o conflito');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'estante', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o, G.buscar('C01-0-1').endereco.tipo], [409, ['o prédio C01 já está cadastrado como PORTA-PALETE'], false, 'palete'], pasta + ': e o imprimir também');
+    if (pasta === 'girassol-backup-offline') {
+      const arq = process.env.GALPAO_ENDERECOS_FILE, salvo = fs.readFileSync(arq, 'utf8');
+      fs.writeFileSync(arq, '{quebrado');
+      x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 0, aptos: 1 } });
+      assert.deepStrictEqual([x.st, x.o.erro], [500, 'não consegui ler o cadastro de endereços'], 'cadastro ilegível na prévia é 500, não "pode imprimir"');
+      fs.writeFileSync(arq, salvo);
+    }
     x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'palete', rua: '9' } });
     assert.deepStrictEqual([x.st, /letras/.test(x.o.erro)], [400, true]);
     x = await chama('GET', prefixo + '/enderecos-lista?rua=c', 'ok');
