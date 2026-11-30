@@ -1,0 +1,357 @@
+{
+ "origem": "Localização (30/11) — a contagem do galpão de 01/12: o que tem em cada endereço, De → Para e a fila de pedidos",
+ "_nota": "lib/galpao-estoque, lib/checkout/rotas-galpao-local, a tela, a montagem e o atalho na barra",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 campo vazio vira 0 (apaga)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (typeof q === 'string' && /^\\s*\\d{1,7}\\s*$/.test(q))",
+   "para": "if (typeof q === 'string')"
+  },
+  {
+   "nome": "l2 lançar soma em vez de trocar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q }",
+   "para": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q + antes }"
+  },
+  {
+   "nome": "l3 move mais do que tem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (q > origem.qtd) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "l4 ilegível vira vazio",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    } catch (e) { return null; }   /* ilegível NÃO é vazio",
+   "para": "    } catch (e) { return { itens: {}, mov: [] }; }   /* ilegível NÃO é vazio"
+  },
+  {
+   "nome": "l5 endereço vazio fica no arquivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!Object.keys(d.itens[de]).length) delete d.itens[de];\n",
+   "para": ""
+  },
+  {
+   "nome": "l6 dados do produto só do próprio endereço",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!r[c]) for (const end of Object.keys(d.itens))",
+   "para": "if (false) for (const end of Object.keys(d.itens))"
+  },
+  {
+   "nome": "l7 histórico sem teto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (d.mov.length > MAX_MOV) d.mov.splice(0, d.mov.length - MAX_MOV);",
+   "para": ""
+  },
+  {
+   "nome": "l8 SKU diferencia caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "function chaveSku(sku) { return String(sku == null ? '' : sku).trim().toUpperCase(); }",
+   "para": "function chaveSku(sku) { return String(sku == null ? '' : sku).trim(); }"
+  },
+  {
+   "nome": "r1 sem sessão passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!sess) { json(res, 401,",
+   "para": "    if (false) { json(res, 401,"
+  },
+  {
+   "nome": "r2 endereço não cadastrado aceito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!b.endereco) return { erro:",
+   "para": "    if (false) return { erro:"
+  },
+  {
+   "nome": "r3 kit passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "            if (k && k.kit) {",
+   "para": "            if (false) {"
+  },
+  {
+   "nome": "r4 trava de kit pergunta todo bipe",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (ja.ok && ja.total === 0) {",
+   "para": "if (ja.ok) {"
+  },
+  {
+   "nome": "r5 conferido segue na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!e || conf[id] || e.full_ml) continue;",
+   "para": "if (!e || e.full_ml) continue;"
+  },
+  {
+   "nome": "r6 Full entra na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!e || conf[id] || e.full_ml) continue;",
+   "para": "if (!e || conf[id]) continue;"
+  },
+  {
+   "nome": "r7 kit do atendido não explode",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (it && it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) for (const c of it.componentes) itens.push",
+   "para": "if (false) for (const c of it.componentes) itens.push"
+  },
+  {
+   "nome": "r8 situação da lista não conferida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (p && p.id && p.situacao && Number(p.situacao.id) === sit) ids.push",
+   "para": "if (p && p.id) ids.push"
+  },
+  {
+   "nome": "r9 pedido nos dois conta duas vezes",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!at.ids.has(id) && _agItens.has(id))",
+   "para": "if (_agItens.has(id))"
+  },
+  {
+   "nome": "r10 lista do Bling sem cache",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if ((!_agLista || agora() - _agLista.t >= AG_LISTA_MS) && !_agEmVoo) {",
+   "para": "if (!_agEmVoo) {"
+  },
+  {
+   "nome": "r11 sem teto de detalhes",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (lidos >= AG_DETALHES_POR_VEZ) break;",
+   "para": "if (false) break;"
+  },
+  {
+   "nome": "r12 pedido sem itens lidos não marca incompleto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const inteira = completa && todos.every((id) => _agItens.has(id));",
+   "para": "const inteira = completa;"
+  },
+  {
+   "nome": "r13 bipe espera o Bling sem prazo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "await Promise.race([_agEmVoo, new Promise((ok) => { relogio = setTimeout(ok, AG_ESPERA_MS); })]);",
+   "para": "await _agEmVoo;"
+  },
+  {
+   "nome": "r14 kit fora do cache não explode",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (est.length) {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "r15 cache de kits ignorado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "let comps = prodId && Array.isArray(kits[prodId])",
+   "para": "let comps = false && Array.isArray(kits[prodId])"
+  },
+  {
+   "nome": "r16 fila incompleta fica em cache",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (_fila && agora() - _fila.t < FILA_CACHE_MS && !_fila.parcial) return _fila.m;",
+   "para": "if (_fila && agora() - _fila.t < FILA_CACHE_MS) return _fila.m;"
+  },
+  {
+   "nome": "r17 detalhe já lido é pedido de novo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (_agItens.has(id)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "r18 quem contou vem vazio",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  const quem = String(sess.nome || sess || '');",
+   "para": "  const quem = '';"
+  },
+  {
+   "nome": "h1 bipe não soma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "q.value = String(Number(antes || 0) + 1);\n",
+   "para": "q.value = String(1);\n"
+  },
+  {
+   "nome": "h2 código de outro produto fica no campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (/^\\d{7,}$/.test(v)) { q.value = '';",
+   "para": "if (false) { q.value = '';"
+  },
+  {
+   "nome": "h3 número grande sem confirmação",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (Number(v) >= 1000 && q.dataset.confirmado !== v)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "h4 SKU curto de dígitos vira bipe",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".find((c) => c && (c.length >= 8 || /\\D/.test(c)) &&",
+   "para": ".find((c) => c &&"
+  },
+  {
+   "nome": "h5 foto aceita qualquer URL",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const ok = /^https?:\\/\\//i.test(String(url || ''));",
+   "para": "const ok = !!url;"
+  },
+  {
+   "nome": "o1 rota desmontada",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasGalpaoLocal(req, res, urlObj, method)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "o2 situação ignora a env da empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "Number((_envAg && process.env[_envAg]) || ",
+   "para": "Number("
+  },
+  {
+   "nome": "o3 sem a trava de kit da contagem",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "  rotasContagem.ehKitNoBling = ehKitNoBling;\n",
+   "para": ""
+  },
+  {
+   "nome": "n1 barra da AMB sem localização",
+   "arquivo": "public/comum/nav.js",
+   "de": ", ['📍 Localização', '/amb-checkout-offline/localizacao']]",
+   "para": "]"
+  },
+  {
+   "nome": "r19 lista que falhou não marca incompleto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!l) { completa = false; break; }",
+   "para": "      if (!l) break;"
+  },
+  {
+   "nome": "r20 incompleta espera 5 min",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "t: inteira ? agora() : agora() - AG_LISTA_MS + AG_REFAZ_MS",
+   "para": "t: agora()"
+  },
+  {
+   "nome": "r21 lista que falhou esquece o que se sabia",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const todos = completa ? ids : [...new Set(ids.concat(_agLista ? _agLista.ids : []))];",
+   "para": "const todos = ids;"
+  },
+  {
+   "nome": "r22 lista que falhou apaga os detalhes",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (completa) for (const id of [..._agItens.keys()])",
+   "para": "    for (const id of [..._agItens.keys()])"
+  },
+  {
+   "nome": "h6 bipe deixa o número selecionado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (typeof q.setSelectionRange === 'function') q.setSelectionRange(q.value.length, q.value.length);",
+   "para": "q.select();"
+  },
+  {
+   "nome": "h7 saldo de um produto na tela de outro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (agora && agora.dataset.sku === sku) agora.textContent = txt;",
+   "para": "if (agora) agora.textContent = txt;"
+  },
+  {
+   "nome": "r23 localização no Bling sem fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const vez = _filaBling.then(() => { _esperandoBling.delete(k); return escreverBling(k, quem); });",
+   "para": "const vez = escreverBling(k, quem);"
+  },
+  {
+   "nome": "r24 mesmo produto escreve duas vezes na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (_esperandoBling.has(k)) return _esperandoBling.get(k);\n",
+   "para": ""
+  },
+  {
+   "nome": "r25 sem lugar apaga a localização do Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!r.locais.length) return { ok: true, mantida: true };\n",
+   "para": ""
+  },
+  {
+   "nome": "r26 Bling lento vira sucesso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return r || { ok: false, pendente: true,",
+   "para": "return r || { ok: true, pendente: true,"
+  },
+  {
+   "nome": "r27 kit do aguardando cortado em 12",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          for (const c of est) {",
+   "para": "          for (const c of est.slice(0, 12)) {"
+  },
+  {
+   "nome": "r28 SKU do item só o de cima",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const sku = (it && it.codigo) || (prodLido && prodLido.codigo) || (it && it.produto && it.produto.codigo) || '';",
+   "para": "const sku = (it && it.codigo) || '';"
+  },
+  {
+   "nome": "r29 item sem SKU some calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!String(sku).trim()) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "r30 cadastro ilegível vira 400",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "st: /inválido/.test(b.erro) ? 400 : 500",
+   "para": "st: 400"
+  },
+  {
+   "nome": "s1 a gravação da localização não sai do rotas-separacao",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "  handle.salvarLocalizacao = gravarLocalizacao;\n",
+   "para": ""
+  },
+  {
+   "nome": "l9 SKU digitado troca o código do Bling",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q }",
+   "para": "sku: String(o.sku).trim(), qtd: q }"
+  },
+  {
+   "nome": "h8 dois cliques movem duas vezes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (enviando) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "h9 mover sem a trava de envio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  await umEnvio(async () => {\n    aviso(m, 'movendo…');",
+   "para": "  await (async (f) => f())(async () => {\n    aviso(m, 'movendo…');"
+  },
+  {
+   "nome": "h10 trava não solta depois do envio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  try { await fn(); } finally { enviando = false; }",
+   "para": "  await fn();"
+  },
+  {
+   "nome": "r31 escrita no Bling sem prazo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "w = await Promise.race([ctx.salvarLocalizacao(r.codigo || k, localizacao, quem, ctl.signal), prazo]);",
+   "para": "w = await ctx.salvarLocalizacao(r.codigo || k, localizacao, quem, ctl.signal);"
+  },
+  {
+   "nome": "r32 prazo não cancela a chamada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "ctl.abort(); ok({ ok: false, erro: 'o Bling não respondeu em '",
+   "para": "ok({ ok: false, erro: 'o Bling não respondeu em '"
+  },
+  {
+   "nome": "s2 consulta sem o prazo",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "&limite=1`, 3, signal) :",
+   "para": "&limite=1`) :"
+  },
+  {
+   "nome": "s3 gravação sem o prazo",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "{ estoque: { localizacao } }, { signal }) :",
+   "para": "{ estoque: { localizacao } }) :"
+  }
+ ]
+}

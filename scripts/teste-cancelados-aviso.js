@@ -187,7 +187,7 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
 
   /* ═══ D. o painel de cada empresa ═══ */
   const Pn = require('../lib/checkout/painel/painel-galpao');
-  const VERSOES = { 'girassol-backup-offline': 'b179', 'amb-checkout-offline': 'b171', 'good-checkout-offline': 'b109' };
+  const VERSOES = { 'girassol-backup-offline': 'b180', 'amb-checkout-offline': 'b172', 'good-checkout-offline': 'b110' };
   for (const pasta of Object.keys(VERSOES)) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
     assert.strictEqual(mk.UI_BUILD, VERSOES[pasta], pasta + ': a versão do painel sobe quando o painel muda (navegador com o painel velho em cache)');
