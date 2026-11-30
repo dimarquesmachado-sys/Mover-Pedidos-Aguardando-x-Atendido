@@ -87,15 +87,16 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   /* devolução (passou das 24 h): gerar, já gerei, já cancelei */
   assert.ok(linhas[1].includes('<b>NF de DEVOLUÇÃO</b> (emitida há 2 dias') && linhas[1].includes('confira no Mercado Livre que a venda foi cancelada <b>sem envio</b>'));
   assert.deepStrictEqual((linhas[1].match(/onclick="[^"]+"/g) || []), ['onclick="gerarDevolucaoCancBling(\'22\',\'2002\',\'131099\')"', 'onclick="resolverCancBling(\'22\',\'2002\',\'devolvida\')"', 'onclick="resolverCancBling(\'22\',\'2002\',\'cancelada\')"']);
-  /* TikTok: o servidor confere — a tela não manda conferir; o número da venda não vira link */
-  assert.ok(linhas[2].includes(' · TikTok TK-33 <a href="https://seller-br.tiktok.com/order/detail?order_no=33&shop_region=BR"') && !/sem envio/.test(linhas[2]) && !/mercadolivre/.test(linhas[2]), linhas[2].slice(0, 400));
-  /* 29/11: onde a tela pergunta "você conferiu lá?", o ↗ abre a venda no marketplace */
-  assert.ok(linhas[3].includes(' · Shopee SH44 <a href="/emp/ir-shopee?sn=SH44" target="_blank"'), 'Shopee sem o atalho: ' + linhas[3].slice(0, 400));
+  /* TikTok: o servidor confere — a tela não manda conferir; 30/11 (o dono): o NÚMERO da venda é o link do seller center */
+  assert.ok(linhas[2].includes(' · TikTok <a href="https://seller-br.tiktok.com/order/detail?order_no=33&shop_region=BR" target="_blank" rel="noopener" style="color:#fecaca">TK-33</a> · ') && !/sem envio/.test(linhas[2]) && !/mercadolivre/.test(linhas[2]), linhas[2].slice(0, 400));
+  /* 29/11: onde a tela pergunta "você conferiu lá?", o número abre a venda no marketplace (30/11: o número, não um ↗ ao lado) */
+  assert.ok(linhas[3].includes(' · Shopee <a href="/emp/ir-shopee?sn=SH44" target="_blank" rel="noopener" style="color:#fecaca">SH44</a> · '), 'Shopee sem o atalho: ' + linhas[3].slice(0, 400));
+  assert.ok(!/↗/.test(n.el.innerHTML), 'sem ↗ solto: o número é o link');
   assert.strictEqual((linhas[0].match(/<a href="https:\/\/[a-z.]*mercadolivre/g) || []).length, 1, 'o ML segue com o link dele, um só');
   { const n2 = nav({ lista: { ok: true, pendentes: [P({ pedido_id: '71', numero: 2071, numero_loja: '701-1234567-7654321', marketplace: 'amazon', marketplace_nome: 'Amazon' }), P({ pedido_id: '72', numero: 2072, numero_loja: 'LU-9988776655', marketplace: 'magalu', marketplace_nome: 'Magalu' }),
       P({ pedido_id: '73', numero: 2073, numero_loja: 'X1', marketplace: 'madeira', marketplace_nome: 'Madeira' }), P({ pedido_id: '74', numero: 2074, numero_loja: null, marketplace: 'shopee', marketplace_nome: 'Shopee' })] } }); await n2.f.checarCancBling();
     const h2 = n2.el.innerHTML;
-    assert.ok(h2.includes('Amazon 701-1234567-7654321 <a href="https://sellercentral.amazon.com.br/orders-v3/order/701-1234567-7654321"') && h2.includes('Magalu LU-9988776655 <a href="/magalu/ir/empresa-x?n=LU-9988776655"'), h2.slice(0, 900));
+    assert.ok(h2.includes('Amazon <a href="https://sellercentral.amazon.com.br/orders-v3/order/701-1234567-7654321" target="_blank" rel="noopener" style="color:#fecaca">701-1234567-7654321</a>') && h2.includes('Magalu <a href="/magalu/ir/empresa-x?n=LU-9988776655" target="_blank" rel="noopener" style="color:#fecaca">LU-9988776655</a>'), h2.slice(0, 900));
     assert.ok(h2.includes(' · Madeira X1 · ') && h2.includes(' · Shopee · '), 'marketplace sem atalho, ou venda sem número: só o texto'); }
   /* sem data: os dois manuais; sem id da nota, o número basta pra pesquisar na lista (30/11), a partir do dia do pedido; pedido antigo: avisa */
   assert.ok(linhas[3].includes('não sei quando foi emitida') && linhas[3].includes(': cancelar') && linhas[3].includes('<a href="https://www.bling.com.br/notas.fiscais.php?tb_busca=130500&tb_desde=2026-11-26#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 130500</b></a>') && linhas[3].includes('pedido antigo: não tenho mais o registro de bipagem'), linhas[3]);

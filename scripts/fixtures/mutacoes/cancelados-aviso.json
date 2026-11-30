@@ -62,8 +62,8 @@
   {
    "nome": "s10 o número da loja vira HTML",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "(t.numero_loja ? ' ' + _nfaLimpo(t.numero_loja) : '')",
-   "para": "(t.numero_loja ? ' ' + t.numero_loja : '')"
+   "de": "  const nl = _nfaLimpo(t.numero_loja || '');\n  if(!nl) return '';",
+   "para": "  const nl = String(t.numero_loja || '');\n  if(!nl) return '';"
   },
   {
    "nome": "s11 mostra todos (sem o teto de 8)",
@@ -230,19 +230,19 @@
   {
    "nome": "v a versão do painel não sobe (girassol-backup-offline)",
    "arquivo": "girassol-backup-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b181\"",
+   "de": "UI_BUILD: \"b182\"",
    "para": "UI_BUILD: \"b175\""
   },
   {
    "nome": "v a versão do painel não sobe (amb-checkout-offline)",
    "arquivo": "amb-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b173\"",
+   "de": "UI_BUILD: \"b174\"",
    "para": "UI_BUILD: \"b167\""
   },
   {
    "nome": "v a versão do painel não sobe (good-checkout-offline)",
    "arquivo": "good-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b111\"",
+   "de": "UI_BUILD: \"b112\"",
    "para": "UI_BUILD: \"b105\""
   },
   {
@@ -322,6 +322,24 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "      if(rr.ok) carregarLista();   /* 27/11",
    "para": "      carregarLista();   /* 27/11"
+  },
+  {
+   "nome": "s20 o número da venda TikTok não abre (o dono, 30/11)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "         + (mkt ? ' · ' + mkt + _cbLinkVenda(t) : '')",
+   "para": "         + (mkt ? ' · ' + mkt + (t.numero_loja ? ' ' + _nfaLimpo(t.numero_loja) : '') : '')"
+  },
+  {
+   "nome": "s21 o link vai pro ↗ e não pro número",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  return ' ' + (href ? '<a href=\"' + href + '\" target=\"_blank\" rel=\"noopener\" style=\"color:#fecaca\">' + nl + '</a>' : nl);",
+   "para": "  return ' ' + nl + (href ? ' <a href=\"' + href + '\" target=\"_blank\" rel=\"noopener\" style=\"color:#fecaca\">↗</a>' : '');"
+  },
+  {
+   "nome": "s22 endereço do marketplace inventado aqui",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const m = /href=\"([^\"]+)\"/.exec(linksMkt({ marketplace: t.marketplace, numero_loja: nl }) || '');",
+   "para": "  const m = null;"
   }
  ]
 }

@@ -1226,7 +1226,7 @@ async function checarCancMkt(){
         botoes = _cmBotao('gerarDevolucaoCancMkt', id, num, nf, '🧾 Gerar devolução (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: gera e emite a devolução, e move o pedido pra Cancelado') + ' ' + jaDevolvi + ' ' + jaCancelei; }
       else { oque = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; botoes = jaCancelei + ' ' + jaDevolvi; }
       h += '<div style="margin-top:6px">• <a href="' + _blingLista('pedido', t.numero, t.data, id) + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
-         + (mkt ? ' · ' + mkt + (t.numero_loja ? ' ' + _nfaLimpo(t.numero_loja) : '') : '') + (linkNF ? ' · ' + linkNF : '') + ': ' + oque
+         + (mkt ? ' · ' + mkt + _cbLinkVenda(t) : '') + (linkNF ? ' · ' + linkNF : '') + ': ' + oque
          + (botoes ? '<br>' + botoes : '') + '</div>';
     }
     if(n > 8) h += '<div style="margin-top:6px;opacity:.85">… e mais ' + (n - 8) + '.</div>';
@@ -1295,13 +1295,20 @@ setInterval(checarCancMkt, 5*60000);
    servidor lê o marketplace (TikTok) ele mesmo confere; nos outros a tela PERGUNTA ao admin, que conferiu lá. Aqui nada é
    movido no Bling (o pedido já está cancelado): resolver só tira do aviso. */
 const _cbDe = {};
+/* 30/11 (o dono: "não deixa eu clicar no número ali da venda tiktok") — o próprio NÚMERO da venda abre ela no
+   marketplace, nos dois avisos de cancelados (este e o de cima, que mostrava o número como texto): o Mercado Livre na tela
+   de vendedor, como já era; os outros pelo MESMO endereço do ↗ dos cards e do histórico (linksMkt é o único lugar que
+   sabe os endereços — daqui só se tira o href). Marketplace sem endereço, ou venda sem número: só o texto. */
+function _cbUrlVenda(t, nl){
+  if(t.marketplace === 'ml' && /^[0-9]+$/.test(nl)) return 'https://vendedores.mercadolivre.com.br/vendas/' + nl + '/detalhe';
+  const m = /href="([^"]+)"/.exec(linksMkt({ marketplace: t.marketplace, numero_loja: nl }) || '');
+  return m ? m[1] : '';
+}
 function _cbLinkVenda(t){
   const nl = _nfaLimpo(t.numero_loja || '');
-  if(t.marketplace === 'ml' && /^[0-9]+$/.test(nl)) return ' <a href="https://vendedores.mercadolivre.com.br/vendas/' + nl + '/detalhe" target="_blank" rel="noopener" style="color:#fecaca">' + nl + '</a>';
-  /* 29/11: nos outros marketplaces (onde a tela pergunta "você conferiu lá?") o ↗ abre a venda no seller center — o mesmo
-     atalho dos cards e do histórico (linksMkt) */
-  const atalho = nl ? linksMkt({ marketplace: t.marketplace, numero_loja: nl }) : '';
-  return nl ? ' ' + nl + (atalho ? ' ' + atalho : '') : '';
+  if(!nl) return '';
+  const href = _cbUrlVenda(t, nl);
+  return ' ' + (href ? '<a href="' + href + '" target="_blank" rel="noopener" style="color:#fecaca">' + nl + '</a>' : nl);
 }
 async function checarCancBling(){
   const caixa = document.getElementById('cancBling'); if(!caixa) return;

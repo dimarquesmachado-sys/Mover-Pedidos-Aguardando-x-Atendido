@@ -246,10 +246,10 @@
    "para": "{ confere: (t.confirmacao === 'tiktok' || t.confirmacao === 'expedicao') ? 'servidor' : 'admin', loja: loja };"
   },
   {
-   "nome": "u50 aviso sem o atalho do marketplace",
+   "nome": "u50 aviso sem o link do marketplace no número",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  return nl ? ' ' + nl + (atalho ? ' ' + atalho : '') : '';",
-   "para": "  return nl ? ' ' + nl : '';"
+   "de": "  const href = _cbUrlVenda(t, nl);",
+   "para": "  const href = '';"
   }
  ]
 }
