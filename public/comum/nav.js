@@ -52,10 +52,10 @@
     /* dentro do painel de uma empresa o nome dela é redundante (pedido do dono) — nos
        painéis neutros os dois continuam identificados, aí a distinção é necessária. */
     /* 30/11 — + 🏷️ Endereços e etiquetas (o 1º passo da contagem de 01/12) e 📍 Localização (o que está contado em cada
-       posição), na tela da empresa onde a pessoa está */
-    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏷️ Endereços e etiquetas', '/girassol-backup-offline/enderecos'], ['📍 Localização', '/girassol-backup-offline/localizacao']];
-    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/good-checkout-offline/enderecos'], ['📍 Localização', '/good-checkout-offline/localizacao']];
-    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos'], ['📍 Localização', '/amb-checkout-offline/localizacao']];
+       posição) e ✅ Aprovar contagem (o admin lança a diferença no Bling), na tela da empresa onde a pessoa está */
+    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏷️ Endereços e etiquetas', '/girassol-backup-offline/enderecos'], ['📍 Localização', '/girassol-backup-offline/localizacao'], ['✅ Aprovar contagem', '/girassol-backup-offline/galpao-aprovar']];
+    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/good-checkout-offline/enderecos'], ['📍 Localização', '/good-checkout-offline/localizacao'], ['✅ Aprovar contagem', '/good-checkout-offline/galpao-aprovar']];
+    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos'], ['📍 Localização', '/amb-checkout-offline/localizacao'], ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']];
     return [['📱 Estoque (celular)', '/estoque/celular'], ['📱 Estoque Girassol (celular)', '/estoque-girassol/celular']];
   }
 

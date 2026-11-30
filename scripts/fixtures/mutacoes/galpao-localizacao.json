@@ -14,8 +14,8 @@
   {
    "nome": "l2 lançar soma em vez de trocar",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q }",
-   "para": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q + antes }"
+   "de": "lugar[k] = Object.assign({ sku: codigo, qtd: q }",
+   "para": "lugar[k] = Object.assign({ sku: codigo, qtd: q + antes }"
   },
   {
    "nome": "l3 move mais do que tem",
@@ -212,8 +212,8 @@
   {
    "nome": "n1 barra da AMB sem localização",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['📍 Localização', '/amb-checkout-offline/localizacao']]",
-   "para": "]"
+   "de": ", ['📍 Localização', '/amb-checkout-offline/localizacao'], ['✅",
+   "para": ", ['✅"
   },
   {
    "nome": "r19 lista que falhou não marca incompleto",
@@ -308,8 +308,8 @@
   {
    "nome": "l9 SKU digitado troca o código do Bling",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q }",
-   "para": "sku: String(o.sku).trim(), qtd: q }"
+   "de": "const codigo = codigoJa(d, k) || (d.zerados[k] && d.zerados[k].sku) || String(o.sku).trim();",
+   "para": "const codigo = String(o.sku).trim();"
   },
   {
    "nome": "h8 dois cliques movem duas vezes",
