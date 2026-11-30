@@ -230,19 +230,19 @@
   {
    "nome": "v a versão do painel não sobe (girassol-backup-offline)",
    "arquivo": "girassol-backup-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b180\"",
+   "de": "UI_BUILD: \"b181\"",
    "para": "UI_BUILD: \"b175\""
   },
   {
    "nome": "v a versão do painel não sobe (amb-checkout-offline)",
    "arquivo": "amb-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b172\"",
+   "de": "UI_BUILD: \"b173\"",
    "para": "UI_BUILD: \"b167\""
   },
   {
    "nome": "v a versão do painel não sobe (good-checkout-offline)",
    "arquivo": "good-checkout-offline/painel-marca.js",
-   "de": "UI_BUILD: \"b110\"",
+   "de": "UI_BUILD: \"b111\"",
    "para": "UI_BUILD: \"b105\""
   },
   {

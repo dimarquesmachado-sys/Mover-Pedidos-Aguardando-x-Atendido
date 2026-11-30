@@ -212,8 +212,8 @@
   {
    "nome": "n1 barra da AMB sem localização",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['📍 Localização', '/amb-checkout-offline/localizacao']]",
-   "para": "]"
+   "de": ", ['📍 Localização', '/amb-checkout-offline/localizacao'], ['✅",
+   "para": ", ['✅"
   },
   {
    "nome": "r19 lista que falhou não marca incompleto",

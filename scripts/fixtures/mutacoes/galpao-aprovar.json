@@ -1,0 +1,231 @@
+{
+ "origem": "Aprovar a contagem do galpão no Bling (30/11) — o admin bate o martelo",
+ "_nota": "a saída e o saldo do depósito em lib/checkout/estoque-entrada, lib/checkout/rotas-galpao-aprovar, a tela, a montagem e a barra",
+ "testes": [
+  "scripts/teste-galpao-aprovar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 saída vira entrada",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "operacao: 'S', quantidade: qtd,",
+   "para": "operacao: 'E', quantidade: qtd,"
+  },
+  {
+   "nome": "s2 saída repete sozinha",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "corpo, { semRetryDeRede: true }), 45000, 'ao lançar no estoque'); }\n    catch (e) { return { ok: false, ambiguo: true, erro: 'a resposta do Bling não chegou a tempo — NÃO SEI se a saída",
+   "para": "corpo, {}), 45000, 'ao lançar no estoque'); }\n    catch (e) { return { ok: false, ambiguo: true, erro: 'a resposta do Bling não chegou a tempo — NÃO SEI se a saída"
+  },
+  {
+   "nome": "s3 falha de rede vira recusa",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      if (r && r.ambiguo) return { ok: false, ambiguo: true, erro: 'não recebi confirmação do Bling (falha de rede) — CONFIRA MANUALMENTE no Bling se esta saída",
+   "para": "      if (false) return { ok: false, ambiguo: true, erro: 'não recebi confirmação do Bling (falha de rede) — CONFIRA MANUALMENTE no Bling se esta saída"
+  },
+  {
+   "nome": "s4 sem resposta não é ambíguo",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      return { ok: false, ambiguo: semResposta,\n",
+   "para": "      return { ok: false, ambiguo: false,\n"
+  },
+  {
+   "nome": "s5 kit passa na saída",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "    if (!chk.pode) {\n      return { ok: false, erro: chk.motivo === 'pai-de-variacao' ? 'esse SKU é o PAI da grade — o saldo mora nas variações'",
+   "para": "    if (false) {\n      return { ok: false, erro: chk.motivo === 'pai-de-variacao' ? 'esse SKU é o PAI da grade — o saldo mora nas variações'"
+  },
+  {
+   "nome": "s6 saldo total em vez do depósito",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "        if (deps) { const d = deps.find((x) => x && String(x.id) === String(depositoId)); v = d ? d.saldoFisico : null; }\n        else v = e.saldoFisicoTotal;",
+   "para": "        v = e.saldoFisicoTotal;"
+  },
+  {
+   "nome": "s7 saldo sem número vira 0",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (v != null && v !== '' && Number.isFinite(Number(v))) saldos[String(pid)] = Number(v);",
+   "para": "saldos[String(pid)] = Number(v) || 0;"
+  },
+  {
+   "nome": "s8 lote sem teto",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "for (let i = 0; i < lista.length; i += 40) {\n      const qs = lista.slice(i, i + 40)",
+   "para": "for (let i = 0; i < lista.length; i += 4000) {\n      const qs = lista.slice(i, i + 4000)"
+  },
+  {
+   "nome": "s9 saldo que falhou vira vazio",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (!arr) return { ok: false, erro: 'não consegui ler o saldo no Bling (HTTP ' + ((r && r.status) || '?') + ')' };",
+   "para": "if (!arr) continue;"
+  },
+  {
+   "nome": "a1 sem lista de admins passa",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (ctx.lerAdmins().length === 0) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "a2 estoquista aprova",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (!ehAdminExplicito(sess)) { json(res, 403,",
+   "para": "if (false) { json(res, 403,"
+  },
+  {
+   "nome": "a3 contado que mudou passa",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (Number(it.contado) !== p.total) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a4 saldo que mudou passa",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (Number(it.bling) !== agoraBling) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a5 alerta vai no lote",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (alerta(delta, agoraBling) && it.um_a_um !== true) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a6 pedido em aberto passa",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if ((fila.atendido + fila.aguardando > 0 || fila.aguardando_incompleto) && it.forcar !== true) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a7 aguardando que não carregou não bloqueia",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(fila.atendido + fila.aguardando > 0 || fila.aguardando_incompleto) && it.forcar !== true",
+   "para": "(fila.atendido + fila.aguardando > 0) && it.forcar !== true"
+  },
+  {
+   "nome": "a8 registro só depois da escrita",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "      if (!anotar(chave, Object.assign({}, reg, { em_andamento: true }))) { fim({ ok: false, erro: 'não consegui gravar o registro — nada foi lançado' }); break; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a9 ambíguo volta a pendente",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (u.ambiguo && !u.resolvido_em) return 'conferir';\n",
+   "para": ""
+  },
+  {
+   "nome": "a10 queda no meio vira pendente",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "return agora() - Date.parse(u.quando) < EM_ANDAMENTO_MS ? 'lancando' : 'conferir';",
+   "para": "return 'lancando';"
+  },
+  {
+   "nome": "a11 recontou segue aprovado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (u.ok && u.contagem_em === p.ultimo_em && u.contado === p.total) return 'aprovado';",
+   "para": "if (u.ok) return 'aprovado';"
+  },
+  {
+   "nome": "a12 sinal trocado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(delta > 0 ? lib().entrada : lib().saida)",
+   "para": "(delta < 0 ? lib().entrada : lib().saida)"
+  },
+  {
+   "nome": "a13 quantidade com sinal",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "quantidade: Math.abs(delta),",
+   "para": "quantidade: delta,"
+  },
+  {
+   "nome": "a14 dois lotes juntos",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (_aplicando) { json(res, 409, { ok: false, erro: 'já há um lote",
+   "para": "if (false) { json(res, 409, { ok: false, erro: 'já há um lote"
+  },
+  {
+   "nome": "a15 resolver no meio do lote",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (_aplicando) { json(res, 409, { ok: false, erro: 'há um lote sendo lançado agora",
+   "para": "if (false) { json(res, 409, { ok: false, erro: 'há um lote sendo lançado agora"
+  },
+  {
+   "nome": "a16 não para nas falhas seguidas",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "seguidas++; if (seguidas >= 3) { saida.push({ parou: true, erro: 'parei: 3 falhas seguidas falando com o Bling' }); break; }",
+   "para": "seguidas++;"
+  },
+  {
+   "nome": "a17 registro ilegível vira vazio",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    } catch (e) { return null; }   /* ilegível NÃO é vazio: sem o registro",
+   "para": "    } catch (e) { return { aprovacoes: {} }; }   /* ilegível NÃO é vazio: sem o registro"
+  },
+  {
+   "nome": "a18 repetido no lote entra duas vezes",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (!chave || vistos.has(chave)) continue;",
+   "para": "if (!chave) continue;"
+  },
+  {
+   "nome": "a19 resolver sem dizer se entrou",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (typeof body.entrou !== 'boolean') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a20 sem depósito tenta lançar",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (!dep) return { ok: false, erro: 'depósito desta empresa não configurado (' + ctx.envDeposito + ') — nada foi lançado' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a21 sem ordem por diferença",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    produtos.sort((a, b) => (Math.abs(b.delta || 0) - Math.abs(a.delta || 0)) || String(a.chave).localeCompare(String(b.chave)));\n",
+   "para": ""
+  },
+  {
+   "nome": "a22 resolver entrou não aprova",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "ok: body.entrou === true, resolvido_em",
+   "para": "ok: false, resolvido_em"
+  },
+  {
+   "nome": "h1 marcados levam alerta",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta; }",
+   "para": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null; }"
+  },
+  {
+   "nome": "h2 pedido sem o conferi",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "    acoes = x.bloqueio === 'pedidos' ? '<label class=\"loc\"><input type=\"checkbox\" data-a=\"forcar\" data-i=\"' + i + '\"> conferi os pedidos</label><br>' : '';\n",
+   "para": "    acoes = '';\n"
+  },
+  {
+   "nome": "o1 rota desmontada",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "o2 depósito de outro nome",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "filaDe: _rotasGalpaoLocal.filaDe, envDeposito: cfg.tag + '_DEPOSITO_GERAL',",
+   "para": "filaDe: _rotasGalpaoLocal.filaDe, envDeposito: 'DEPOSITO_GERAL',"
+  },
+  {
+   "nome": "o3 a fila da Localização não sai",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  rotasGalpaoLocal.filaDe = filaDe;\n",
+   "para": ""
+  },
+  {
+   "nome": "n1 barra da AMB sem aprovar",
+   "arquivo": "public/comum/nav.js",
+   "de": ", ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']]",
+   "para": "]"
+  }
+ ]
+}

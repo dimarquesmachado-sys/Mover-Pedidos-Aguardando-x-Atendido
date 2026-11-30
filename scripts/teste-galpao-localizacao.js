@@ -480,7 +480,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   { /* a peça de verdade, com a peça de localização trocada por um dublê que guarda o que recebeu */
     const k = require.resolve('../lib/checkout/rotas-galpao-local'), salvo = require.cache[k];
     const recebeu = [];
-    require.cache[k] = { id: k, filename: k, loaded: true, exports: { criar: (cfg) => { recebeu.push(cfg); return async () => false; } } };
+    require.cache[k] = { id: k, filename: k, loaded: true, exports: { criar: (cfg) => { recebeu.push(cfg); return Object.assign(async () => false, { filaDe: async () => ({}) }); } } };
     delete require.cache[require.resolve('../lib/checkout/rotas-operacao')];
     const { criar, PECAS } = require('../lib/checkout/rotas-operacao');
     const P = {}; for (const n of PECAS) P[n] = () => {};
@@ -498,7 +498,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
-    assert.ok(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['📍 Localização', '/" + pasta + "/localizacao'\\]\\]").test(ie), 'a barra de ' + pasta + ' não leva pra Localização DELA');
+    assert.ok(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['📍 Localização', '/" + pasta + "/localizacao'\\][,\\]]").test(ie), 'a barra de ' + pasta + ' não leva pra Localização DELA');
     /* a fila lê o cache de kits do checkout da empresa: o mesmo arquivo que o base dela declara */
     assert.ok(fs.readFileSync(path.join(raiz, pasta, 'base.js'), 'utf8').includes("const KIT_CACHE_FILE  = path.join(CACHE_DIR, 'kit-estrutura.json');"), pasta + ': o cache de kits mudou de lugar');
   }

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprovar contagem · {{NOME}}</title>
+<!--
+  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a1 — só admin
+  Por produto: o CONTADO (soma dos endereços da 📍 Localização) × o saldo FÍSICO do Bling no depósito da empresa.
+  Aprovar lança a diferença nesse depósito (entrada se contou mais, saída se contou menos). Produto com pedido em
+  aberto fica bloqueado (a venda confunde a diferença) até marcar que conferiu; diferença grande só um a um.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{max-width:1100px;margin:0 auto}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .carta h2{font-size:16px;margin:0 0 8px}
+  button{font:inherit;font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  .barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .barra label{font-size:14px;color:var(--calmo);display:flex;gap:6px;align-items:center}
+  .tab{width:100%;border-collapse:collapse;font-size:14px}
+  .tab th{text-align:left;color:var(--calmo);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--linha)}
+  .tab td{padding:8px;border-bottom:1px solid var(--linha);vertical-align:top}
+  .tab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .foto{width:44px;height:44px;border-radius:6px;background:#fff center/contain no-repeat}
+  .foto.vazia{background:var(--carta2)}
+  .nome{font-weight:600;line-height:1.25}
+  .ids,.loc{font-size:12px;color:var(--calmo);word-break:break-word}
+  .mais{color:var(--confere);font-weight:700} .menos{color:var(--difere);font-weight:700} .zero{color:var(--calmo)}
+  .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-top:3px}
+  .tag.alerta{background:#4a1515;color:#ffb4b4} .tag.pedido{background:#3a2610;color:var(--pedido)} .tag.bloq{background:var(--carta2);color:var(--calmo)}
+  .acoes button{padding:5px 10px;font-size:13px;margin:2px 0}
+  .res{font-size:13px;margin-top:4px}
+  @media (max-width:760px){ .tab .col-loc{display:none} .tab th,.tab td{padding:6px 4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"></div>
+    <h1>✅ Aprovar contagem no Bling</h1>
+    <span class="empresa">{{NOME}}</span>
+  </div>
+
+  <div class="carta">
+    <div class="barra">
+      <button id="btAtualizar">↻ Atualizar</button>
+      <label><input type="checkbox" id="fSoDif" checked> só com diferença</label>
+      <button id="btTodos" class="principal" disabled>Aprovar os marcados</button>
+      <span id="msg" class="msg"></span>
+    </div>
+    <div id="dep" class="msg" style="margin-top:6px"></div>
+  </div>
+
+  <div class="carta" style="overflow-x:auto">
+    <table class="tab">
+      <thead><tr><th></th><th></th><th>Produto</th><th class="col-loc">Onde</th><th class="n">Contado</th><th class="n">Bling</th><th class="n">Diferença</th><th></th></tr></thead>
+      <tbody id="lista"><tr><td colspan="8" class="msg">carregando…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="carta">
+    <h2>Já aprovados (mais recentes)</h2>
+    <div id="aprovados" class="msg">—</div>
+  </div>
+
+  <div class="carta msg" style="line-height:1.6">
+    <b style="color:var(--texto)">Como funciona:</b> o <b style="color:var(--texto)">contado</b> é a soma de todos os endereços
+    onde o produto foi lançado na 📍 Localização. O <b style="color:var(--texto)">Bling</b> é o saldo físico no depósito da
+    empresa. Aprovar lança a <b style="color:var(--texto)">diferença</b> nesse depósito: + vira entrada (com o custo do
+    cadastro), − vira saída. O que você aprova é o que está na tela: se o contado ou o saldo mudar antes, o lançamento é
+    recusado e pede pra atualizar.<br>
+    <b style="color:var(--texto)">🛒 pedido em aberto</b>: a unidade vendida pode estar na prateleira (contada) e já baixada no
+    Bling, ou já na separação (não contada) — a diferença pode ser a venda. Fica bloqueado; marque "conferi" pra liberar.<br>
+    <b style="color:var(--texto)">🔴 diferença grande</b> (5+ unidades e 20%+ do saldo): só aprova um a um.<br>
+    Produto que nunca foi contado não aparece aqui — o que não foi bipado não entra.
+  </div>
+</div>
+
+<script>
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+let dados = null;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function msg(t, tipo){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function foto(url){
+  const ok = /^https?:\/\//i.test(String(url || ''));
+  return '<div class="foto' + (ok ? '' : ' vazia') + '"' + (ok ? ' style="background-image:url(&quot;' + esc(String(url).replace(/["\\()]/g, encodeURIComponent)) + '&quot;)"' : '') + '></div>';
+}
+function quando(iso){ try { return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function sinal(d){ return d == null ? '—' : d > 0 ? '<span class="mais">+' + d + '</span>' : d < 0 ? '<span class="menos">' + d + '</span>' : '<span class="zero">0</span>'; }
+async function api(caminho, corpo){
+  const r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+    : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) throw new Error('a sessão caiu — entre de novo no checkout e volte aqui');
+  if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+
+/* o que dá pra aprovar marcando a caixinha (o "aprovar os marcados" nunca leva alerta nem bloqueado) */
+function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta; }
+function textoFila(f){
+  if (!f) return '';
+  const n = (f.atendido || 0) + (f.aguardando || 0);
+  return n ? '🛒 ' + n + ' em pedidos (' + [f.atendido ? f.atendido + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')' : (f.aguardando_incompleto ? '🛒 aguardando ainda carregando do Bling' : '');
+}
+
+function linha(x, i){
+  const bloqueado = x.bloqueio && x.bloqueio !== 'pedidos';
+  const tags = (x.alerta ? '<span class="tag alerta">🔴 diferença grande</span> ' : '') +
+    (x.bloqueio === 'pedidos' ? '<span class="tag pedido">' + esc(textoFila(x.fila)) + '</span> ' : '') +
+    (bloqueado ? '<span class="tag bloq">' + esc(x.bloqueio) + '</span>' : '');
+  let acoes = '';
+  if (x.estado === 'conferir') acoes = '<button data-a="entrou" data-i="' + i + '">Entrou no Bling</button><button data-a="naoentrou" data-i="' + i + '">Não entrou</button>';
+  else if (!bloqueado && x.delta != null) {
+    acoes = x.bloqueio === 'pedidos' ? '<label class="loc"><input type="checkbox" data-a="forcar" data-i="' + i + '"> conferi os pedidos</label><br>' : '';
+    acoes += x.delta === 0 ? '<button data-a="um" data-i="' + i + '">Confere ✓</button>' : '<button data-a="um" data-i="' + i + '">Aprovar ' + (x.delta > 0 ? '+' : '') + x.delta + '</button>';
+  }
+  return '<tr data-i="' + i + '"><td>' + (marcavel(x) ? '<input type="checkbox" class="sel" data-i="' + i + '">' : '') + '</td><td>' + foto(x.img) + '</td>' +
+    '<td><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' + tags +
+    (x.ultima && x.ultima.erro ? '<div class="res menos">último: ' + esc(x.ultima.erro) + '</div>' : '') + '<div class="res" data-res></div></td>' +
+    '<td class="col-loc loc">' + x.locais.map((l) => esc(l.endereco) + ': ' + l.qtd).join('<br>') + '<br><span class="ids">' + esc(quando(x.ultimo_em)) + '</span></td>' +
+    '<td class="n">' + x.total + '</td><td class="n">' + (x.bling == null ? '—' : x.bling) + '</td><td class="n">' + sinal(x.delta) + '</td>' +
+    '<td class="acoes">' + acoes + '</td></tr>';
+}
+
+function desenhar(){
+  if (!dados) return;
+  const so = $('fSoDif').checked;
+  const vis = dados.produtos.map((x, i) => [x, i]).filter(([x]) => !so || x.delta !== 0 || x.estado !== 'pendente');
+  $('lista').innerHTML = vis.length ? vis.map(([x, i]) => linha(x, i)).join('') : '<tr><td colspan="8" class="msg">Nada pendente' + (so ? ' com diferença' : '') + '.</td></tr>';
+  $('btTodos').disabled = !document.querySelector('.sel:checked');
+  $('aprovados').innerHTML = dados.aprovados.length ? dados.aprovados.map((a) => esc(a.sku) + ' · ' + a.total + (a.ultima && a.ultima.operacao ? ' (' + (a.ultima.delta > 0 ? '+' : '') + a.ultima.delta + ' ' + (a.ultima.operacao === 'E' ? 'entrada' : 'saída') + ')' : ' (conferia)') +
+    ' · ' + esc(quando(a.ultima && (a.ultima.resolvido_em || a.ultima.quando))) + ' · ' + esc((a.ultima && (a.ultima.resolvido_por || a.ultima.quem)) || '')).join('<br>') : 'nenhum ainda';
+}
+
+async function carregar(){
+  msg('lendo a contagem e o saldo do Bling…');
+  $('btTodos').disabled = true;
+  try {
+    dados = await api('/galpao-aprovar-lista');
+    $('dep').innerHTML = dados.deposito ? 'Depósito do Bling: <b>' + esc(dados.deposito) + '</b>' + (dados.erro_saldo ? ' · <span class="menos">⚠️ ' + esc(dados.erro_saldo) + '</span>' : '')
+      : '<span class="menos">⚠️ depósito não configurado (' + esc(dados.env_deposito) + ') — sem ele nada é lançado</span>';
+    desenhar();
+    const pend = dados.produtos.filter((x) => x.delta != null && x.delta !== 0 && x.estado === 'pendente').length;
+    msg(dados.produtos.length + ' produto(s) contados pendentes · ' + pend + ' com diferença', '');
+  } catch (e) { msg('⚠️ ' + e.message, 'erro'); }
+}
+
+async function aprovar(itens, origem){
+  msg('lançando no Bling… (' + itens.length + ')');
+  $('btTodos').disabled = true;
+  try {
+    const j = await api('/galpao-aprovar-aplicar', { itens });
+    const ok = j.itens.filter((r) => r.ok).length, falhas = j.itens.filter((r) => !r.ok && !r.parou);
+    const parou = j.itens.find((r) => r.parou);
+    msg('✅ ' + ok + ' aprovado(s)' + (falhas.length ? ' · ⚠️ ' + falhas.length + ' não: ' + falhas.map((r) => r.chave + ' — ' + r.erro).join(' | ') : '') + (parou ? ' · ' + parou.erro : ''), falhas.length || parou ? 'erro' : 'ok');
+  } catch (e) { msg('⚠️ ' + e.message, 'erro'); if (origem) origem.disabled = false; return; }
+  await carregar();
+}
+
+document.addEventListener('click', async (ev) => {
+  const bt = ev.target.closest('button[data-a]');
+  if (!bt) return;
+  const x = dados && dados.produtos[Number(bt.dataset.i)];
+  if (!x) return;
+  if (bt.dataset.a === 'um') {
+    const forcar = !!document.querySelector('input[data-a="forcar"][data-i="' + bt.dataset.i + '"]:checked');
+    if (x.bloqueio === 'pedidos' && !forcar) { msg('⚠️ ' + x.sku + ': tem pedido em aberto — marque "conferi os pedidos" antes', 'erro'); return; }
+    bt.disabled = true;
+    await aprovar([{ chave: x.chave, contado: x.total, bling: x.bling, forcar, um_a_um: true }], bt);
+  } else if (bt.dataset.a === 'entrou' || bt.dataset.a === 'naoentrou') {
+    bt.disabled = true;
+    try { await api('/galpao-aprovar-resolver', { chave: x.chave, entrou: bt.dataset.a === 'entrou' }); await carregar(); }
+    catch (e) { bt.disabled = false; msg('⚠️ ' + e.message, 'erro'); }
+  }
+});
+document.addEventListener('change', (ev) => { if (ev.target.classList && ev.target.classList.contains('sel')) $('btTodos').disabled = !document.querySelector('.sel:checked'); });
+$('btTodos').addEventListener('click', () => {
+  const itens = [...document.querySelectorAll('.sel:checked')].map((c) => dados.produtos[Number(c.dataset.i)]).filter(marcavel)
+    .map((x) => ({ chave: x.chave, contado: x.total, bling: x.bling }));
+  if (itens.length) aprovar(itens, $('btTodos'));
+});
+$('btAtualizar').addEventListener('click', carregar);
+$('fSoDif').addEventListener('change', desenhar);
+carregar();
+</script>
+</body>
+</html>
