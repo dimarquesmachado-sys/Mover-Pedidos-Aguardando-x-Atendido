@@ -24,7 +24,9 @@ assert.ok(i0 > 0 && i1 > i0, 'o bloco do aviso dos cancelados não está no pain
 assert.ok(/<div id="cancMkt" style="display:none/.test(html), 'a caixa do aviso não está no painel (escondida até ter o que mostrar)');
 const DICA = (() => { const i = html.indexOf('function _nfaDicaSessao(erro){'); assert.ok(i > 0, 'falta a dica da sessão'); return html.slice(i, html.indexOf('\n}\n', i) + 3); })();
 const AJUDA = DICA + ['function _nfaLimpo(v){', 'function _nfaHoras(h){'].map((ini) => { const i = html.indexOf(ini); assert.ok(i > 0, 'falta ' + ini); return html.slice(i, html.indexOf('\n', i) + 1); }).join('');
-const BLOCO = AJUDA + html.slice(i0, i1 + FIM.length).split('{{PREFIXO}}').join('/emp').split('{{EMPRESA}}').join('empresa-x');
+/* 30/11: o número da venda é o link do marketplace — o endereço vem do linksMkt de PRODUÇÃO, que entra junto no bloco */
+const _lm = /\nfunction linksMkt\(o\)\{[\s\S]*?\n\}/.exec(html); assert.ok(_lm, 'não achei o linksMkt no painel');
+const BLOCO = (AJUDA + _lm[0] + html.slice(i0, i1 + FIM.length)).split('{{PREFIXO}}').join('/emp').split('{{EMPRESA}}').join('empresa-x');
 
 function nav(op) {
   op = op || {};
@@ -67,13 +69,13 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   /* 30/11: "Pedido N" e "NF N" abrem a LISTA do Bling já pesquisada pelo número (a Toolbox 2.1.25 pesquisa); sem o dia da
      venda, o pedido vai sem data (os 30 dias da tela) e a nota leva o dia da emissão com 1 dia de folga */
   const DIA = (h) => new Date(Date.now() - (h + 24) * 3600e3).toISOString().slice(0, 10);
-  assert.ok(linhas[0].indexOf('• <a href="https://www.bling.com.br/vendas.php?tb_busca=125464#list" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido 125464</b></a> · TikTok 583000000000000001 · <a href="https://www.bling.com.br/notas.fiscais.php?tb_busca=131074&tb_desde=' + DIA(6) + '#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 131074</b></a>: <b>CANCELAR a nota</b> no Bling (emitida há 6 h — até 24 h ainda cancela) e depois tocar aqui<br>') === 0, linhas[0]);
+  assert.ok(linhas[0].indexOf('• <a href="https://www.bling.com.br/vendas.php?tb_busca=125464#list" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido 125464</b></a> · TikTok <a href="https://seller-br.tiktok.com/order/detail?order_no=583000000000000001&shop_region=BR" target="_blank" rel="noopener" style="color:#fecaca">583000000000000001</a> · <a href="https://www.bling.com.br/notas.fiscais.php?tb_busca=131074&tb_desde=' + DIA(6) + '#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 131074</b></a>: <b>CANCELAR a nota</b> no Bling (emitida há 6 h — até 24 h ainda cancela) e depois tocar aqui<br>') === 0, linhas[0]);
   assert.deepStrictEqual([/onclick="resolverCancMkt\('27496395555','125464','cancelada'\)">✓ já cancelei a NF<\/button>/.test(linhas[0]), /gerarDevolucaoCancMkt|devolvida/.test(linhas[0])], [true, false], 'até 24 h: só "já cancelei"');
   /* passou das 24 h: gerar a devolução, e os dois "já tratei" */
   assert.ok(/<b>NF de DEVOLUÇÃO<\/b> \(emitida há 2 dias — passou das 24 h do cancelamento\)<br>/.test(linhas[1]), linhas[1]);
   assert.deepStrictEqual([/onclick="gerarDevolucaoCancMkt\('22','2002','131000'\)">🧾 Gerar devolução \(Toolbox\)<\/button>/.test(linhas[1]), /onclick="resolverCancMkt\('22','2002','devolvida'\)">✓ já gerei a devolução<\/button>/.test(linhas[1]), /onclick="resolverCancMkt\('22','2002','cancelada'\)"/.test(linhas[1])], [true, true, true]);
   /* sem nota: nenhum botão, só o que fazer */
-  assert.deepStrictEqual([/<b>Pedido 2003<\/b><\/a> · TikTok 583000000000000001: sem nota fiscal — é só <b>cancelar o pedido<\/b> no Bling<\/div>$/.test(linhas[2]), /button|NF /.test(linhas[2])], [true, false], linhas[2]);
+  assert.deepStrictEqual([/<b>Pedido 2003<\/b><\/a> · TikTok <a href="https:\/\/seller-br\.tiktok\.com\/order\/detail\?order_no=583000000000000001&shop_region=BR" target="_blank" rel="noopener" style="color:#fecaca">583000000000000001<\/a>: sem nota fiscal — é só <b>cancelar o pedido<\/b> no Bling<\/div>$/.test(linhas[2]), /button|NF /.test(linhas[2])], [true, false], linhas[2]);
   /* nota sem data e sem o id: o número basta pra pesquisar na lista (sem data: os 30 dias da tela); os dois "já tratei", sem Toolbox */
   assert.deepStrictEqual([/ · <a href="https:\/\/www\.bling\.com\.br\/notas\.fiscais\.php\?tb_busca=131013#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 131013<\/b><\/a>: cancelar a nota \(até 24 h da emissão\) ou devolver — não sei quando foi emitida<br>/.test(linhas[3]), /#edit/.test(linhas[3]), /'cancelada'/.test(linhas[3]), /'devolvida'/.test(linhas[3]), /gerarDevolucaoCancMkt/.test(linhas[3])], [true, false, true, true, false], linhas[3]);
   /* com o dia da venda (o servidor manda `data`): o pedido e a nota abrem a lista a partir dele — pedido mais velho que os
@@ -187,7 +189,7 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
 
   /* ═══ D. o painel de cada empresa ═══ */
   const Pn = require('../lib/checkout/painel/painel-galpao');
-  const VERSOES = { 'girassol-backup-offline': 'b181', 'amb-checkout-offline': 'b173', 'good-checkout-offline': 'b111' };
+  const VERSOES = { 'girassol-backup-offline': 'b182', 'amb-checkout-offline': 'b174', 'good-checkout-offline': 'b112' };
   for (const pasta of Object.keys(VERSOES)) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
     assert.strictEqual(mk.UI_BUILD, VERSOES[pasta], pasta + ': a versão do painel sobe quando o painel muda (navegador com o painel velho em cache)');
