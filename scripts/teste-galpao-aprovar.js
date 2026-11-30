@@ -3,7 +3,9 @@
    A. a peça que escreve no Bling ganha a SAÍDA (mesmas travas da entrada: código exato, kit recusado, depósito, POST sem
       repetição, resposta perdida = ambíguo) e o saldo físico NO DEPÓSITO em lote (40 por chamada; o número do depósito
       certo; sem número = fora, nunca zero);
-   B. a tela do admin: sessão, admin EXPLÍCITO (lista vazia = ninguém), a lista (contado × Bling, diferença, alerta,
+   B. a tela do admin: sessão, admin EXPLÍCITO (lista vazia = ninguém), a lista (contado × o Bling DA HORA DA CONTAGEM —
+      revisão de 30/11: o que vendeu depois não vira sobra; sem essa referência, contra o Bling de agora, com o porquê e
+      só um a um —, diferença, alerta,
       bloqueios: sem depósito, sem saldo, pedido em aberto, sem confirmação), aprovar lança entrada (+) ou saída (−) da
       diferença com o que o admin VIU (contado ou saldo que mudou = recusa), diferença grande só um a um, pedido em
       aberto só marcando que conferiu, o registro antes da escrita (queda no meio = "confira"), o ambíguo que o admin
@@ -151,7 +153,14 @@ function blingFalso() {
       return Object.assign(res, { tratou });
     };
     const est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
-    return { ctx, chama, B, relogio, fila, est, cache, ganchos };
+    /* contar como a rota da Localização conta: grava e, com `ref`, a foto do Bling daquela hora (o saldo e a fila) */
+    const conta = (end, sku, qtd, o2) => {
+      o2 = o2 || {};
+      const r = est.definir({ endereco: end, sku, qtd, produto: o2.produto, quem: o2.quem || 'joao', agora: o2.agora == null ? relogio.t : o2.agora });
+      if (r.ok && o2.ref !== undefined) est.referencia({ sku, id: r.referencia.id, bling: o2.ref, fila: o2.fila });
+      return r;
+    };
+    return { ctx, chama, B, relogio, fila, est, cache, ganchos, conta };
   }
   assert.throws(() => R.criar({ prefixo: '/x' }), /falta json/);
 
@@ -174,151 +183,264 @@ function blingFalso() {
     x = await M.chama('GET', P + '/galpao-aprovar-nada');
     assert.strictEqual(x.st, 404);
 
-    /* a contagem: 4 produtos */
-    M.B.add(101, 'LIXA-1'); M.B.add(102, 'LIXA-2'); M.B.add(103, 'DISCO'); M.B.add(104, 'BROCA'); M.B.add(105, 'COLA');
-    Object.assign(M.B.saldo, { 101: 10, 102: 20, 103: 7, 104: 50, 105: 3 });
-    M.est.definir({ endereco: 'A01-0-1', sku: 'lixa-1', qtd: 8, produto: { nome: 'Lixa 1', id: 101 }, quem: 'joao', agora: T0 - 9e5 });
-    M.est.definir({ endereco: 'E05-3', sku: 'LIXA-1', qtd: 4, quem: 'joao', agora: T0 - 8e5 });            /* 12 no total: +2 */
-    M.est.definir({ endereco: 'A01-0-2', sku: 'lixa-2', qtd: 17, produto: { nome: 'Lixa 2' }, quem: 'joao', agora: T0 - 7e5 });  /* sem id: −3 */
-    M.est.definir({ endereco: 'A01-1-1', sku: 'disco', qtd: 7, produto: { id: 103 }, quem: 'joao', agora: T0 - 6e5 });          /* confere */
-    M.est.definir({ endereco: 'A01-1-2', sku: 'broca', qtd: 30, produto: { id: 104 }, quem: 'joao', agora: T0 - 5e5 });          /* −20: alerta */
-    M.est.definir({ endereco: 'A01-1-2', sku: 'cola', qtd: 5, produto: { id: 105 }, quem: 'joao', agora: T0 - 4e5 });            /* +2, com pedido */
-    M.fila.COLA = { atendido: 1, aguardando: 0, pedidos: 1 };
+    /* a contagem: cada endereço com a FOTO do Bling daquela hora (como a rota da Localização grava) */
+    M.B.add(101, 'LIXA-1'); M.B.add(102, 'LIXA-2'); M.B.add(103, 'DISCO'); M.B.add(104, 'BROCA'); M.B.add(105, 'COLA'); M.B.add(106, 'VENDEU'); M.B.add(107, 'VELHO');
+    Object.assign(M.B.saldo, { 101: 10, 102: 20, 103: 7, 104: 50, 105: 3, 106: 3, 107: 2 });
+    M.conta('A01-0-1', 'lixa-1', 8, { produto: { nome: 'Lixa 1', id: 101 }, agora: T0 - 9e5, ref: 10 });
+    M.conta('E05-3', 'LIXA-1', 4, { agora: T0 - 8e5, ref: 10 });                                              /* 12 contra 10: +2 */
+    M.conta('A01-0-2', 'lixa-2', 17, { produto: { nome: 'Lixa 2' }, agora: T0 - 7e5, ref: 20 });             /* sem id: −3 */
+    M.conta('A01-1-1', 'disco', 7, { produto: { id: 103 }, agora: T0 - 6e5, ref: 7 });                         /* confere */
+    M.conta('A01-1-2', 'broca', 30, { produto: { id: 104 }, agora: T0 - 5e5, ref: 50 });                       /* −20: alerta */
+    M.conta('A01-1-2', 'cola', 5, { produto: { id: 105 }, agora: T0 - 4e5, ref: 3, fila: { atendido: 1 } });  /* +2, com pedido NA HORA */
+    /* O CASO DA REVISÃO: contou 5 com o Bling em 5; depois vendeu 2 (saiu da prateleira e do Bling) — não é sobra */
+    M.conta('A01-0-1', 'vendeu', 5, { produto: { id: 106 }, agora: T0 - 3e5, ref: 5 });
+    /* contado antes da referência existir (o arquivo de antes desta versão): contra o Bling de agora, com aviso, um a um */
+    M.conta('A01-0-2', 'velho', 4, { produto: { id: 107 }, agora: T0 - 2e5 });
+    { const arq = path.join(M.cache, 'galpao-estoque.json'), d = JSON.parse(fs.readFileSync(arq, 'utf8')); delete d.itens['A01-0-2'].VELHO.ref; fs.writeFileSync(arq, JSON.stringify(d)); }
 
     /* sem depósito configurado: mostra, mas tudo bloqueado e nada consulta saldo */
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
-    assert.deepStrictEqual([x.st, x.o.deposito, x.o.produtos.length, x.o.produtos.every((p) => /depósito desta empresa não configurado/.test(p.bloqueio))], [200, null, 5, true]);
+    assert.deepStrictEqual([x.st, x.o.deposito, x.o.produtos.length, x.o.produtos.every((p) => /depósito desta empresa não configurado/.test(p.bloqueio))], [200, null, 7, true]);
     assert.ok(!M.B.gets.some((g) => g.indexOf('/estoques/') === 0));
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 12, bling: 10 }] });
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 12, bling: 10, base: 'contagem' }] });
     assert.ok(/depósito desta empresa não configurado/.test(x.o.erro) && M.B.lancados.length === 0);
 
     process.env[ENV] = '555';
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
     const por = (k) => x.o.produtos.find((p) => p.chave === k);
-    assert.deepStrictEqual([por('LIXA-1').total, por('LIXA-1').bling, por('LIXA-1').delta, por('LIXA-1').alerta, por('LIXA-1').bloqueio], [12, 10, 2, false, null]);
-    assert.deepStrictEqual([por('LIXA-2').bling, por('LIXA-2').delta, por('LIXA-2').bloqueio], [20, -3, null], 'sem id guardado: acha pelo código');
-    assert.deepStrictEqual([por('DISCO').delta, por('BROCA').delta, por('BROCA').alerta, por('COLA').bloqueio], [0, -20, true, 'pedidos']);
-    assert.deepStrictEqual(x.o.produtos.map((p) => p.chave), ['BROCA', 'LIXA-2', 'COLA', 'LIXA-1', 'DISCO'], 'maior diferença primeiro');
+    assert.deepStrictEqual([por('LIXA-1').total, por('LIXA-1').base, por('LIXA-1').bling_contagem, por('LIXA-1').bling, por('LIXA-1').delta, por('LIXA-1').alerta, por('LIXA-1').bloqueio, por('LIXA-1').incerta],
+      [12, 'contagem', 10, 10, 2, false, null, null]);
+    assert.deepStrictEqual([por('LIXA-1').ref_em, por('LIXA-2').bling_contagem, por('LIXA-2').bling, por('LIXA-2').delta, por('LIXA-2').bloqueio], [new Date(T0 - 8e5).toISOString(), 20, 20, -3, null], 'sem id guardado: acha pelo código (o "agora")');
+    assert.deepStrictEqual([por('DISCO').delta, por('BROCA').delta, por('BROCA').alerta, por('COLA').bloqueio, por('COLA').fila_contagem], [0, -20, true, 'pedidos', { atendido: 1, aguardando: 0, incompleto: false }],
+      'o pedido que bloqueia é o da HORA da contagem (a fila de agora está vazia)');
+    assert.deepStrictEqual([por('VENDEU').bling_contagem, por('VENDEU').bling, por('VENDEU').delta], [5, 3, 0], 'vendeu DEPOIS da contagem: diferença 0, não +2');
+    assert.deepStrictEqual([por('VELHO').base, por('VELHO').bling_contagem, por('VELHO').bling, por('VELHO').delta, /contado antes da referência/.test(por('VELHO').incerta), por('VELHO').bloqueio],
+      ['agora', null, 2, 2, true, null], 'sem a foto: contra o Bling de agora, com o porquê');
+    assert.deepStrictEqual(x.o.produtos.map((p) => p.chave), ['BROCA', 'LIXA-2', 'COLA', 'LIXA-1', 'VELHO', 'DISCO', 'VENDEU'], 'maior diferença primeiro');
 
-    /* o que o admin VIU: contagem ou saldo que mudou = recusa */
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 11, bling: 10 }] });
+    /* o que o admin VIU: contagem, base ou saldo que mudou = recusa */
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 11, bling: 10, base: 'contagem' }] });
     assert.deepStrictEqual([x.o.itens[0].ok, /a contagem mudou \(você viu 11, agora é 12\)/.test(x.o.itens[0].erro)], [false, true]);
-    M.B.saldo['101'] = 9;
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 12, bling: 10 }] });
-    assert.ok(/o saldo do Bling mudou \(você viu 10, agora é 9\)/.test(x.o.itens[0].erro));
+    assert.ok(/chegou o saldo do Bling da hora da contagem/.test(x.o.itens[0].erro), 'tela velha (sem a base): recusa');
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 12, bling: 9, base: 'contagem' }] });
+    assert.strictEqual(x.o.itens[0].erro, 'o saldo da hora da contagem mudou (você viu 9, agora é 10) — atualize e confira');
     assert.strictEqual(M.B.lancados.length, 0, 'nada lançado nas recusas');
-    M.B.saldo['101'] = 10;
-    /* aprova: entrada de +2 (com custo) e saída de −3, na ordem e no depósito da empresa */
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'lixa-1', contado: 12, bling: 10 }, { chave: 'LIXA-2', contado: 17, bling: 20 }, { chave: 'LIXA-1', contado: 12, bling: 10 }] });
-    assert.deepStrictEqual(x.o.itens.map((i) => [i.chave, i.ok, i.delta, i.operacao]), [['LIXA-1', true, 2, 'E'], ['LIXA-2', true, -3, 'S']], 'repetido no lote entra uma vez');
+    /* o Bling de AGORA mudou (vendeu 1 depois da contagem): não importa — a diferença é a da hora da contagem */
+    M.B.saldo['101'] = 9;
+    const g0 = M.B.gets.length;
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'lixa-1', contado: 12, bling: 10, base: 'contagem' }, { chave: 'LIXA-2', contado: 17, bling: 20, base: 'contagem' }, { chave: 'LIXA-1', contado: 12, bling: 10, base: 'contagem' }] });
+    assert.deepStrictEqual(x.o.itens.map((i) => [i.chave, i.ok, i.delta, i.operacao, i.aviso]), [['LIXA-1', true, 2, 'E', undefined], ['LIXA-2', true, -3, 'S', undefined]], 'repetido no lote entra uma vez');
     assert.deepStrictEqual(M.B.lancados.map((l) => [l.corpo.produto.id, l.corpo.deposito.id, l.corpo.operacao, l.corpo.quantidade, l.corpo.custo]), [[101, 555, 'E', 2, 10], [102, 555, 'S', 3, undefined]]);
-    assert.ok(/^Contagem do galpão: contado 12 \(A01-0-1:8 E05-3:4\), Bling tinha 10 — aprovado por diego$/.test(M.B.lancados[0].corpo.observacoes), M.B.lancados[0].corpo.observacoes);
+    assert.strictEqual(M.B.saldo['101'], 11, 'o Bling ficou com o que está na prateleira: 12 contados − 1 vendido depois');
+    assert.ok(/^Contagem do galpão: contado 12 \(A01-0-1:8 E05-3:4\), Bling tinha 10 na contagem — aprovado por diego$/.test(M.B.lancados[0].corpo.observacoes), M.B.lancados[0].corpo.observacoes);
+    assert.ok(M.B.gets.length > g0 && !M.B.gets.slice(g0).some((g) => g.indexOf('/estoques/saldos/') === 0), 'com a referência, aprovar não precisa do saldo de agora');
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
-    assert.deepStrictEqual([x.o.produtos.map((p) => p.chave).sort(), x.o.aprovados.map((a) => [a.chave, a.ultima.delta, a.ultima.quem]).sort()],
-      [['BROCA', 'COLA', 'DISCO'], [['LIXA-1', 2, 'diego'], ['LIXA-2', -3, 'diego']]], 'aprovado sai da lista');
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 12, bling: 12 }] });
+    assert.deepStrictEqual([x.o.produtos.map((p) => p.chave).sort(), x.o.aprovados.map((a) => [a.chave, a.ultima.delta, a.ultima.quem, a.ultima.base, a.ultima.bling_contagem]).sort()],
+      [['BROCA', 'COLA', 'DISCO', 'VELHO', 'VENDEU'], [['LIXA-1', 2, 'diego', 'contagem', 10], ['LIXA-2', -3, 'diego', 'contagem', 20]]], 'aprovado sai da lista');
+    /* a referência virou o número aprovado — e MOVER depois não reabre (não é contagem nova) */
+    assert.deepStrictEqual(M.est.resumo().produtos.find((p) => p.chave === 'LIXA-1').refs.map((r) => [r.endereco, r.bling, r.aprovado]), [['A01-0-1', 12, true], ['E05-3', 12, true]]);
+    M.est.mover({ de: 'E05-3', para: 'A01-0-2', sku: 'lixa-1', qtd: 1, agora: T0 + 10 });
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.ok(!por('LIXA-1') && x.o.aprovados.some((a) => a.chave === 'LIXA-1'), 'moveu depois de aprovado: continua aprovado');
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 12, bling: 12, base: 'contagem' }] });
     assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].ja, M.B.lancados.length], [true, true, 2], 'aprovar de novo não lança de novo');
-    /* confere (0): registra sem escrever */
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 7, bling: 7 }] });
-    assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.lancados.length], [true, 0, 2]);
+    /* confere (0) e o que vendeu depois da contagem (0): registram sem escrever */
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 7, bling: 7, base: 'contagem' }, { chave: 'VENDEU', contado: 5, bling: 5, base: 'contagem' }] });
+    assert.deepStrictEqual([x.o.itens.map((i) => [i.chave, i.ok, i.delta]), M.B.lancados.length, M.B.saldo['106']], [[['DISCO', true, 0], ['VENDEU', true, 0]], 2, 3], 'nada de entrada fantasma');
+    /* com a referência, o pedido que conta é o da HORA da contagem: pedido de agora não bloqueia quem foi contado sem */
+    M.fila.DISCO = { atendido: 3, aguardando: 0, pedidos: 1 };
+    M.conta('A01-1-1', 'disco', 8, { agora: T0 + 20, ref: 7 });
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([por('DISCO').delta, por('DISCO').bloqueio, por('DISCO').fila.atendido], [1, null, 3]);
+    delete M.fila.DISCO;
     /* diferença grande: no lote não; um a um sim */
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50 }] });
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, base: 'contagem' }] });
     assert.ok(/diferença grande \(-20\)/.test(x.o.itens[0].erro) && M.B.lancados.length === 2);
-    /* pedido em aberto: só marcando que conferiu */
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'COLA', contado: 5, bling: 3 }] });
-    assert.ok(/tem pedido em aberto/.test(x.o.itens[0].erro) && M.B.lancados.length === 2);
-    M.fila.COLA = { atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true };
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'COLA', contado: 5, bling: 3 }] });
-    assert.ok(/tem pedido em aberto/.test(x.o.itens[0].erro), 'aguardando que não carregou também bloqueia');
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'COLA', contado: 5, bling: 3, forcar: true }] });
+    /* pedido em aberto NA HORA da contagem: só marcando que conferiu */
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'COLA', contado: 5, bling: 3, base: 'contagem' }] });
+    assert.ok(/tinha pedido em aberto deste produto na hora da contagem \(1 un\.\)/.test(x.o.itens[0].erro) && M.B.lancados.length === 2, x.o.itens[0].erro);
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'COLA', contado: 5, bling: 3, base: 'contagem', forcar: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta], [true, 2]);
+    /* SEM a referência: só um a um, contra o Bling de agora, com a fila de agora */
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora' }] });
+    assert.ok(/^sem o saldo do Bling da hora da contagem \(contado antes da referência/.test(x.o.itens[0].erro), x.o.itens[0].erro);
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'contagem', um_a_um: true }] });
+    assert.ok(/não é mais contra o Bling da hora da contagem/.test(x.o.itens[0].erro));
+    M.fila.VELHO = { atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true };
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
+    assert.ok(/^tinha pedido em aberto deste produto \(0 un\.\)/.test(x.o.itens[0].erro), 'aguardando que não carregou também bloqueia');
+    delete M.fila.VELHO;
+    M.B.saldo['107'] = 1;
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
+    assert.strictEqual(x.o.itens[0].erro, 'o saldo do Bling mudou (você viu 2, agora é 1) — atualize e confira');
+    M.B.saldo['107'] = 2;
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
+    assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['107'], /Bling tinha 2 — aprovado/.test(M.B.lancados.slice(-1)[0].corpo.observacoes)], [true, 2, 4, true]);
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.ok(!por('VELHO') && M.est.resumo().produtos.find((p) => p.chave === 'VELHO').refs[0].bling === 4, 'aprovado sem a referência: ela passa a ser o número aprovado');
     /* resposta perdida do Bling: fica "confira", não volta a pendente sozinho */
     M.B.escrita = () => ({ ok: false, ambiguo: true });
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, um_a_um: true }] });
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, base: 'contagem', um_a_um: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].ambiguo], [false, true]);
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
     assert.deepStrictEqual([x.o.produtos[0].chave, x.o.produtos[0].estado, /confira lá/.test(x.o.produtos[0].bloqueio)], ['BROCA', 'conferir', true]);
     M.B.escrita = null;
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, um_a_um: true }] });
-    assert.ok(/sem confirmação/.test(x.o.itens[0].erro) && M.B.lancados.length === 4, 'sem resolver, não lança de novo');
+    const nLanc = M.B.lancados.length;
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, base: 'contagem', um_a_um: true }] });
+    assert.ok(/sem confirmação/.test(x.o.itens[0].erro) && M.B.lancados.length === nLanc, 'sem resolver, não lança de novo');
     x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'broca' });
     assert.deepStrictEqual([x.st, /entrou: true\/false/.test(x.o.erro)], [400, true]);
     x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'DISCO', entrou: true });
     assert.deepStrictEqual([x.st, x.o.erro], [400, 'não há lançamento sem confirmação pra este produto']);
     x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'broca', entrou: false });
     assert.strictEqual(x.st, 200);
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, um_a_um: true }] });
+    assert.strictEqual(M.est.resumo().produtos.find((p) => p.chave === 'BROCA').refs[0].bling, 50, 'não entrou: a referência fica como estava');
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, base: 'contagem', um_a_um: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['104']], [true, 30], 'não entrou → aprova de novo');
-    /* o ambíguo que ENTROU vale como aprovado */
-    M.est.definir({ endereco: 'A01-0-1', sku: 'lixa-1', qtd: 9, quem: 'joao', agora: T0 + 1000 });   /* recontou: volta a pendente, contra o saldo NOVO */
+    /* recontou UM endereço depois de aprovado, com o Bling já mexido: os endereços não são da mesma hora → sem a referência */
+    M.conta('A01-0-1', 'lixa-1', 9, { agora: T0 + 1000, ref: 11 });
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
-    assert.deepStrictEqual([por('LIXA-1').total, por('LIXA-1').bling, por('LIXA-1').delta, por('LIXA-1').estado], [13, 12, 1, 'pendente'], 'recontou');
+    assert.deepStrictEqual([por('LIXA-1').total, por('LIXA-1').base, por('LIXA-1').bling, por('LIXA-1').delta], [13, 'agora', 11, 2]);
+    assert.ok(/o Bling mudou entre a contagem de um endereço e a de outro \(12 → 11\)/.test(por('LIXA-1').incerta), por('LIXA-1').incerta);
+    /* recontou os outros também: a mesma hora de novo */
+    M.conta('E05-3', 'lixa-1', 3, { agora: T0 + 1001, ref: 11 }); M.conta('A01-0-2', 'lixa-1', 1, { agora: T0 + 1002, ref: 11 });
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([por('LIXA-1').base, por('LIXA-1').bling_contagem, por('LIXA-1').delta, por('LIXA-1').estado], ['contagem', 11, 2, 'pendente'], 'recontou');
+    /* o ambíguo que ENTROU, sem mexer na contagem depois: vale como aprovado e a referência vira o contado */
     M.B.escrita = () => ({ ok: false, status: 0 });
-    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 13, bling: 12 }] });
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-1', contado: 13, bling: 11, base: 'contagem' }] });
     assert.strictEqual(x.o.itens[0].ambiguo, true);
-    M.B.escrita = null;
+    M.B.escrita = null; M.B.saldo['101'] += 2;   /* entrou de fato */
     x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'LIXA-1', entrou: true });
+    assert.deepStrictEqual(x.o, { ok: true });
     x = await M.chama('GET', P + '/galpao-aprovar-lista');
-    assert.ok(!x.o.produtos.some((p) => p.chave === 'LIXA-1') && x.o.aprovados.find((a) => a.chave === 'LIXA-1').ultima.resolvido_por === 'diego', 'entrou = aprovado');
+    assert.ok(!por('LIXA-1') && x.o.aprovados.find((a) => a.chave === 'LIXA-1').ultima.resolvido_por === 'diego', 'entrou = aprovado');
+    assert.deepStrictEqual(M.est.resumo().produtos.find((p) => p.chave === 'LIXA-1').refs.map((r) => r.bling), [13, 13, 13]);
+    /* o ambíguo que ENTROU, e a contagem mexida depois dele: as fotos de ANTES ganham a diferença, as de depois já têm */
+    { M.relogio.t = T0 + 5000;
+      M.conta('E05-3', 'lixa-2', 2, { agora: T0 + 4000, ref: 17 });   /* 17 + 2 = 19 contra 17: +2 */
+      M.B.escrita = () => ({ ok: false, status: 0 });
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'LIXA-2', contado: 19, bling: 17, base: 'contagem' }] });
+      assert.deepStrictEqual([x.o.itens[0].ambiguo, x.o.itens[0].delta], [true, 2]);
+      M.B.escrita = null; M.B.saldo['102'] += 2;   /* entrou: 19 */
+      M.conta('E05-3', 'lixa-2', 3, { agora: T0 + 6000, ref: 19 });   /* achou mais 1 depois, com o Bling já com a entrada */
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('LIXA-2').estado, por('LIXA-2').base], ['conferir', 'agora'], 'antes de resolver: as fotos não batem (17 e 19)');
+      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'LIXA-2', entrou: true });
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('LIXA-2').base, por('LIXA-2').bling_contagem, por('LIXA-2').delta, por('LIXA-2').estado], ['contagem', 19, 1, 'pendente'], 'só o 1 achado depois');
+      M.relogio.t = T0; }
     /* queda no meio: o registro "em andamento" velho vira "confira" */
-    { const arq = path.join(M.cache, 'galpao-aprovacoes.json'), d = JSON.parse(fs.readFileSync(arq, 'utf8'));
-      M.est.definir({ endereco: 'A01-0-2', sku: 'lixa-2', qtd: 18, quem: 'joao', agora: T0 + 2000 });
-      d.aprovacoes['LIXA-2'].push({ id: 'x', contagem_em: new Date(T0 + 2000).toISOString(), contado: 18, em_andamento: true, quem: 'diego', quando: new Date(T0).toISOString() });
+    { M.B.add(108, 'QUEDA'); M.B.saldo['108'] = 1;
+      M.conta('B01-1', 'queda', 3, { produto: { id: 108 }, ref: 1 });
+      const arq = path.join(M.cache, 'galpao-aprovacoes.json'), d = JSON.parse(fs.readFileSync(arq, 'utf8'));
+      d.aprovacoes.QUEDA = [{ id: 'x', contagem_em: new Date(M.relogio.t).toISOString(), contado: 3, em_andamento: true, quem: 'diego', quando: new Date(M.relogio.t).toISOString() }];
       fs.writeFileSync(arq, JSON.stringify(d));
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
-      assert.strictEqual(por('LIXA-2').estado, 'lancando', 'em andamento recente');
+      assert.strictEqual(por('QUEDA').estado, 'lancando', 'em andamento recente');
       M.relogio.t += 121000;
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
-      assert.strictEqual(por('LIXA-2').estado, 'conferir', 'em andamento velho = o processo caiu: confira');
-      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'LIXA-2', entrou: false });
-      assert.strictEqual(x.st, 200); }
+      assert.strictEqual(por('QUEDA').estado, 'conferir', 'em andamento velho = o processo caiu: confira');
+      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'QUEDA', entrou: false });
+      assert.strictEqual(x.st, 200);
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('QUEDA').estado, por('QUEDA').delta], ['pendente', 2]); }
     /* o registro gravado ANTES da escrita: no meio do POST, já está lá como em andamento */
-    { M.est.definir({ endereco: 'A01-1-1', sku: 'disco', qtd: 6, quem: 'joao', agora: M.relogio.t });
+    { M.conta('A01-1-1', 'disco', 6, { ref: 7 });
       let visto = null;
       M.B.escrita = (corpo) => { visto = JSON.parse(fs.readFileSync(path.join(M.cache, 'galpao-aprovacoes.json'), 'utf8')).aprovacoes.DISCO.slice(-1)[0]; M.B.escrita = null; return M.B.write('POST', '/estoques', corpo); };
-      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 6, bling: 7 }] });
-      assert.deepStrictEqual([visto.em_andamento, visto.delta, x.o.itens[0].ok], [true, -1, true]); }
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 6, bling: 7, base: 'contagem' }] });
+      assert.deepStrictEqual([visto.em_andamento, visto.delta, visto.base, x.o.itens[0].ok], [true, -1, 'contagem', true]); }
     /* um lote por vez */
-    { M.est.definir({ endereco: 'A01-1-1', sku: 'disco', qtd: 8, quem: 'joao', agora: M.relogio.t + 1 });
+    { M.conta('A01-1-1', 'disco', 8, { agora: M.relogio.t + 1, ref: 6 });
       let soltar;
       M.B.escrita = (corpo) => new Promise((ok) => { soltar = () => { M.B.escrita = null; ok(M.B.write('POST', '/estoques', corpo)); }; });
-      const p1 = M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 8, bling: 6 }] });
+      const p1 = M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 8, bling: 6, base: 'contagem' }] });
       await new Promise((ok) => setTimeout(ok, 30));
-      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 8, bling: 6 }] });
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DISCO', contado: 8, bling: 6, base: 'contagem' }] });
       assert.deepStrictEqual([x.st, /já há um lote/.test(x.o.erro)], [409, true]);
-      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'DISCO', entrou: true });
-      assert.strictEqual(x.st, 409, 'nem resolver no meio do lote');
+      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'BROCA', entrou: true });
+      assert.strictEqual(x.st, 409, 'nem resolver (outro produto) no meio do lote');
       soltar();
       x = await p1;
       assert.strictEqual(x.o.itens[0].ok, true); }
-    /* 3 falhas de conexão seguidas param o lote */
+    /* 3 falhas de conexão seguidas param o lote (sem a referência, aprovar lê o saldo de agora) */
     { M.B.falhaSaldo = true;
       for (const [s, q] of [['p1', 1], ['p2', 1], ['p3', 1], ['p4', 1]]) { M.B.add(200 + Number(s[1]), s.toUpperCase()); M.est.definir({ endereco: 'B01-1', sku: s, qtd: q, produto: { id: 200 + Number(s[1]) } }); }
-      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: ['P1', 'P2', 'P3', 'P4'].map((c) => ({ chave: c, contado: 1, bling: 0 })) });
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: ['P1', 'P2', 'P3', 'P4'].map((c) => ({ chave: c, contado: 1, bling: 0, base: 'agora', um_a_um: true })) });
       assert.deepStrictEqual([x.o.itens.length, x.o.itens[3].parou], [4, true], 'parou depois da 3ª');
+      /* com a referência, o saldo de agora não é lido: aprova com ele fora */
+      M.B.add(205, 'P5'); M.B.saldo['205'] = 1; M.conta('B01-1', 'p5', 2, { produto: { id: 205 }, ref: 1 });
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'P5', contado: 2, bling: 1, base: 'contagem' }] });
+      assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['205']], [true, 2]);
       M.B.falhaSaldo = false; }
     /* contado ZERO: aparece com a baixa inteira (é alerta: só um a um) e aprova até zero */
     { M.B.add(300, 'ZERO1'); M.B.saldo['300'] = 5;
-      M.est.definir({ endereco: 'A01-0-1', sku: 'zero1', qtd: 3, produto: { id: 300 }, quem: 'joao', agora: M.relogio.t });
-      M.est.definir({ endereco: 'A01-0-1', sku: 'zero1', qtd: 0, quem: 'joao', agora: M.relogio.t + 1 });
+      M.conta('A01-0-1', 'zero1', 3, { produto: { id: 300 }, ref: 5 });
+      M.conta('A01-0-1', 'zero1', 0, { agora: M.relogio.t + 1, ref: 5 });
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
-      assert.deepStrictEqual([por('ZERO1').total, por('ZERO1').bling, por('ZERO1').delta, por('ZERO1').alerta, por('ZERO1').zerado], [0, 5, -5, true, { em: 'A01-0-1', por: 'joao' }]);
-      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'ZERO1', contado: 0, bling: 5, um_a_um: true }] });
-      assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['300']], [true, -5, 0], 'baixa até zero'); }
+      assert.deepStrictEqual([por('ZERO1').total, por('ZERO1').base, por('ZERO1').bling_contagem, por('ZERO1').delta, por('ZERO1').alerta, por('ZERO1').zerado], [0, 'contagem', 5, -5, true, { em: 'A01-0-1', por: 'joao' }]);
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'ZERO1', contado: 0, bling: 5, base: 'contagem', um_a_um: true }] });
+      assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['300']], [true, -5, 0], 'baixa até zero');
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.ok(!por('ZERO1') && x.o.aprovados.some((a) => a.chave === 'ZERO1'), 'zero aprovado'); }
     /* o estoquista mexendo no produto ENQUANTO o admin aprova: a contagem está travada, e o lançado é o que foi conferido */
     { M.B.add(301, 'TRV'); M.B.saldo['301'] = 2;
-      M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 4, produto: { id: 301 }, quem: 'joao', agora: M.relogio.t });
+      M.conta('A01-0-2', 'trv', 4, { produto: { id: 301 }, ref: 2 });
       const tentativas = [];
-      M.ganchos.fila = async (sku) => { if (sku.toUpperCase() === 'TRV') tentativas.push(M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 20 }), M.est.mover({ de: 'A01-0-2', para: 'E05-3', sku: 'trv', qtd: 1 })); };
-      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'TRV', contado: 4, bling: 2 }] });
-      M.ganchos.fila = null;
+      M.B.escrita = (corpo) => { M.B.escrita = null; tentativas.push(M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 20 }), M.est.mover({ de: 'A01-0-2', para: 'E05-3', sku: 'trv', qtd: 1 })); return M.B.write('POST', '/estoques', corpo); };
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'TRV', contado: 4, bling: 2, base: 'contagem' }] });
       assert.deepStrictEqual([tentativas.map((r) => r.travado), x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['301']], [[true, true], true, 2, 4], 'travado durante; lançou a diferença conferida');
       assert.strictEqual(M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 5 }).ok, true, 'soltou depois');
       /* e solta também quando o item é recusado */
-      M.ganchos.fila = async () => {};
-      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'TRV', contado: 99, bling: 4 }] });
-      M.ganchos.fila = null;
-      assert.ok(/a contagem mudou/.test(x.o.itens[0].erro) && M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 5 }).ok, 'recusado: solta'); }
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'TRV', contado: 99, bling: 4, base: 'contagem' }] });
+      assert.ok(/a contagem mudou/.test(x.o.itens[0].erro) && M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 5 }).ok, 'recusado: solta');
+      /* e o resolver também trava: com o produto travado, 409 */
+      M.est.travar('trv');
+      const d = JSON.parse(fs.readFileSync(path.join(M.cache, 'galpao-aprovacoes.json'), 'utf8'));
+      d.aprovacoes.TRV.push({ id: 'y', ambiguo: true, contado: 5, quando: new Date(M.relogio.t).toISOString() });
+      fs.writeFileSync(path.join(M.cache, 'galpao-aprovacoes.json'), JSON.stringify(d));
+      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'TRV', entrou: false });
+      assert.deepStrictEqual([x.st, x.o.erro], [409, 'este produto está sendo lançado agora — espere terminar']);
+      M.est.soltar('trv');
+      x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'TRV', entrou: false });
+      assert.strictEqual(x.st, 200);
+      assert.strictEqual(M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 5 }).ok, true, 'o resolver soltou'); }
+    /* acertar a referência falhou (disco): avisa, e o estado ainda reconhece a aprovação — não lança de novo */
+    { M.B.add(400, 'FIX'); M.B.saldo['400'] = 1;
+      M.conta('A01-0-1', 'fix', 3, { produto: { id: 400 }, ref: 1 });
+      const rn = fs.renameSync;
+      fs.renameSync = function (de, para) { if (String(para).endsWith('galpao-estoque.json')) throw new Error('disco'); return rn.apply(this, arguments); };
+      try { x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'FIX', contado: 3, bling: 1, base: 'contagem' }] }); }
+      finally { fs.renameSync = rn; }
+      assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].aviso, M.B.saldo['400']], [true, 'aprovado, mas não consegui acertar a referência da contagem', 3]);
+      assert.strictEqual(M.est.resumo().produtos.find((p) => p.chave === 'FIX').refs[0].bling, 1, 'a referência ficou a velha');
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.ok(!por('FIX') && x.o.aprovados.some((a) => a.chave === 'FIX'), 'mesmo assim: aprovado (a referência é a que a aprovação usou)');
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'FIX', contado: 3, bling: 1, base: 'contagem' }] });
+      assert.deepStrictEqual([x.o.itens[0].ja, M.B.saldo['400']], [true, 3], 'não lança de novo');
+      /* mas uma contagem NOVA (depois da aprovação), mesmo com o mesmo número e o mesmo saldo, é outra: pendente */
+      M.conta('A01-0-1', 'fix', 3, { agora: M.relogio.t + 5, ref: 1 });
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('FIX').estado, por('FIX').delta], ['pendente', 2]);
+      /* sem a referência e sem conseguir acertá-la: a regra de antes (a mesma contagem) reconhece a aprovação */
+      M.B.add(403, 'FIX2'); M.B.saldo['403'] = 1;
+      M.conta('A01-0-2', 'fix2', 3, { produto: { id: 403 } });   /* a foto não chega: pendente */
+      fs.renameSync = function (de, para) { if (String(para).endsWith('galpao-estoque.json')) throw new Error('disco'); return rn.apply(this, arguments); };
+      try { x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'FIX2', contado: 3, bling: 1, base: 'agora', um_a_um: true }] }); }
+      finally { fs.renameSync = rn; }
+      assert.deepStrictEqual([x.o.itens[0].ok, !!x.o.itens[0].aviso, M.B.saldo['403']], [true, true, 3]);
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.ok(!por('FIX2') && x.o.aprovados.some((a) => a.chave === 'FIX2'), 'aprovado pela regra de antes'); }
+    /* a foto que ainda não chegou: sem a referência */
+    { M.B.add(401, 'PEND'); M.est.definir({ endereco: 'B01-1', sku: 'pend', qtd: 2, produto: { id: 401 } });
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('PEND').base, por('PEND').incerta], ['agora', 'o saldo do Bling da hora da contagem ainda não chegou']);
+      /* o aguardando ainda chegando NA HORA da contagem também bloqueia (não dava pra saber se tinha pedido) */
+      M.B.add(402, 'INC'); M.conta('B01-1', 'inc', 1, { produto: { id: 402 }, ref: 0, fila: { aguardando_incompleto: true } });
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('INC').base, por('INC').bloqueio, por('INC').fila_contagem], ['contagem', 'pedidos', { atendido: 0, aguardando: 0, incompleto: true }]); }
     /* a rota da Localização responde 409 com o produto travado */
     if (pasta === 'girassol-backup-offline') {
       const G = require('../lib/galpao-enderecos');
@@ -356,12 +478,12 @@ function blingFalso() {
     M.est.definir({ endereco: 'A01-0-1', sku: 'par-2', qtd: 3, quem: 'joao', agora: T0 });   /* sem id: precisa achar pelo código */
     M.B.add(903, 'PAR-3'); M.est.definir({ endereco: 'A01-0-1', sku: 'par-3', qtd: 1, quem: 'joao', agora: T0 });
     M.B.parado = /^\/estoques\/saldos\//;
-    let x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1 }] });
+    let x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1, um_a_um: true }] });
     assert.deepStrictEqual([x.st, /não respondeu ao ler o saldo/.test(x.o.itens[0].erro)], [200, true], 'saldo parado: falha no prazo');
     assert.strictEqual(M.est.definir({ endereco: 'A01-0-1', sku: 'par-1', qtd: 3 }).ok, true, 'a trava soltou');
     assert.ok(M.B.args.filter((a) => a[1]).every((a) => a[1].aborted), 'e a consulta foi CANCELADA');
     M.B.parado = /^\/produtos\?codigo=/;
-    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-2', contado: 3, bling: 1 }] });
+    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-2', contado: 3, bling: 1, um_a_um: true }] });
     assert.deepStrictEqual([x.st, /não respondeu ao procurar o produto/.test(x.o.itens[0].erro)], [200, true], 'busca do produto parada: falha no prazo (o lote não ficou ocupado)');
     /* a lista também não fica pendurada: mostra o aviso e segue */
     const nBuscas = M.B.gets.length;
@@ -371,7 +493,7 @@ function blingFalso() {
     const p2 = x.o.produtos.find((p) => p.chave === 'PAR-2');
     assert.deepStrictEqual([x.st, /não respondeu/.test(x.o.erro_saldo), /o Bling não respondeu agora/.test(p2.bloqueio)], [200, true, true]);
     M.B.parado = null;
-    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1 }] });
+    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1, um_a_um: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['901']], [true, 3], 'Bling de volta: aprova');
     delete process.env[ENV]; }
 
@@ -382,11 +504,12 @@ function blingFalso() {
   { const html = require('../lib/checkout/painel/galpao-aprovar').renderizar(require(path.join(raiz, 'amb-checkout-offline', 'painel-marca.js')));
     const sc = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     assert.strictEqual(sc.length, 1);
-    const el = () => ({ addEventListener() {}, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; }, textContent: '', className: '', disabled: false, checked: true });
-    const elems = {};
-    const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+    const el = () => ({ addEventListener(t, f) { this['on' + t] = f; }, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; }, textContent: '', className: '', disabled: false, checked: true });
+    const elems = {}, sels = [], docEv = {};
+    const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener(t, f) { (docEv[t] = docEv[t] || []).push(f); },
+      querySelector: (q) => (q === '.sel:checked' ? sels.find((c) => c.checked) || null : null), querySelectorAll: (q) => (q === '.sel' ? sels : q === '.sel:checked' ? sels.filter((c) => c.checked) : []) };
     let responder = () => new Promise(() => {});
-    const F = new Function('document', 'fetch', sc[0] + '\nreturn { marcavel, linha, aprovar };')(doc, (...a) => responder(...a));
+    const F = new Function('document', 'fetch', sc[0] + '\nreturn { marcavel, linha, aprovar, carregar };')(doc, (...a) => responder(...a));
     /* o porquê de não ter aprovado fica na tela DEPOIS de atualizar a lista (Codex #1021) */
     { const prod = { chave: 'X9', sku: 'X9', nome: 'X9', total: 4, bling: 2, delta: 2, alerta: false, bloqueio: null, estado: 'pendente', locais: [{ endereco: 'A01-0-1', qtd: 4 }], fila: {} };
       responder = async (u) => ({ ok: true, status: 200, json: async () => (/aplicar/.test(u) ? { ok: true, itens: [{ chave: 'X9', ok: false, erro: 'a contagem mudou (você viu 3, agora é 4)' }] }
@@ -397,15 +520,71 @@ function blingFalso() {
       responder = async (u) => ({ ok: true, status: 200, json: async () => (/aplicar/.test(u) ? { ok: true, itens: [{ chave: 'X9', ok: true, delta: 2 }] } : { ok: true, deposito: '555', produtos: [prod], aprovados: [] }) });
       await F.aprovar([{ chave: 'X9', contado: 4, bling: 2 }]);
       assert.ok(!elems.lista.innerHTML.includes('não aprovado agora') && /1 aprovado/.test(elems.msg.textContent), 'aprovou: some o aviso'); }
-    const base = { estado: 'pendente', bloqueio: null, delta: 2, alerta: false, chave: 'X', sku: 'X', locais: [{ endereco: 'A01-0-1', qtd: 2 }], total: 2, bling: 0, fila: {} };
+    const base = { estado: 'pendente', bloqueio: null, delta: 2, alerta: false, chave: 'X', sku: 'X', locais: [{ endereco: 'A01-0-1', qtd: 2 }], total: 2, bling: 0, fila: {}, base: 'contagem', bling_contagem: 0 };
     assert.deepStrictEqual([F.marcavel(base), F.marcavel(Object.assign({}, base, { alerta: true })), F.marcavel(Object.assign({}, base, { bloqueio: 'pedidos' })),
-      F.marcavel(Object.assign({}, base, { delta: null })), F.marcavel(Object.assign({}, base, { estado: 'conferir' }))], [true, false, false, false, false], 'o "aprovar os marcados" nunca leva alerta, bloqueado ou sem saldo');
-    const lp = F.linha(Object.assign({}, base, { bloqueio: 'pedidos', fila: { atendido: 1, aguardando: 2 } }), 0);
-    assert.ok(lp.includes('conferi os pedidos') && lp.includes('🛒 3 em pedidos (1 atendido · 2 aguardando)') && !lp.includes('class="sel"'), lp);
+      F.marcavel(Object.assign({}, base, { delta: null })), F.marcavel(Object.assign({}, base, { estado: 'conferir' })), F.marcavel(Object.assign({}, base, { base: 'agora' }))],
+      [true, false, false, false, false, false], 'o "aprovar os marcados" nunca leva alerta, bloqueado, sem saldo, nem quem não tem o Bling da hora da contagem');
+    const lp = F.linha(Object.assign({}, base, { bloqueio: 'pedidos', fila_contagem: { atendido: 1, aguardando: 2 }, fila: {} }), 0);
+    assert.ok(lp.includes('conferi os pedidos') && lp.includes('🛒 3 em pedidos na hora da contagem (1 atendido · 2 aguardando)') && !lp.includes('class="sel"'), lp);
+    assert.ok(F.linha(Object.assign({}, base, { base: 'agora', bloqueio: 'pedidos', fila: { atendido: 0, aguardando: 0, aguardando_incompleto: true } }), 0).includes('🛒 o aguardando ainda carregava do Bling<'), 'sem a referência: a fila de agora');
+    /* a base: o Bling da hora da contagem, com o de agora ao lado; sem ela, o de agora com o porquê */
+    const lb = F.linha(Object.assign({}, base, { bling_contagem: 5, bling: 3, delta: 0, ref_em: '2026-12-01T13:00:00.000Z' }), 0);
+    assert.ok(/<td class="n">5<div class="ids">na contagem 01\/12, 10:00 · agora 3<\/div><\/td>/.test(lb) && !lb.includes('sem o Bling da hora'), lb);
+    const la = F.linha(Object.assign({}, base, { base: 'agora', bling_contagem: null, bling: 4, delta: -2, incerta: 'o Bling mudou entre a contagem de um endereço e a de outro (6 → 4)' }), 0);
+    assert.ok(la.includes('<td class="n">4<div class="ids">agora</div>') && la.includes('⚠️ sem o Bling da hora da contagem: o Bling mudou entre a contagem de um endereço e a de outro (6 → 4)') && la.includes('Aprovar -2') && !la.includes('class="sel"'), la);
     const lc = F.linha(Object.assign({}, base, { estado: 'conferir', bloqueio: 'o último lançamento ficou sem confirmação do Bling — confira lá e diga se entrou' }), 1);
     assert.ok(lc.includes('Entrou no Bling') && lc.includes('Não entrou') && !lc.includes('Aprovar'), lc);
     assert.ok(F.linha(Object.assign({}, base, { zerado: { em: 'A01-0-1', por: 'joao' }, total: 0 }), 4).includes('contado ZERO — tirado de A01-0-1 por joao'), 'o zero aparece como zero');
-    assert.ok(F.linha(Object.assign({}, base, { alerta: true, delta: -20 }), 2).includes('🔴 diferença grande') && F.linha(Object.assign({}, base, { delta: -3 }), 3).includes('Aprovar -3')); }
+    assert.ok(F.linha(Object.assign({}, base, { alerta: true, delta: -20 }), 2).includes('🔴 diferença grande') && F.linha(Object.assign({}, base, { delta: -3 }), 3).includes('Aprovar -3'));
+    /* aprovar em LOTES de 20, com o andamento na tela; o que o servidor parou para o resto; e o erro no meio diz onde parou */
+    { const pedidos = [], vistos = [];
+      const prods = Array.from({ length: 45 }, (_, i) => Object.assign({}, base, { chave: 'L' + i, sku: 'L' + i }));
+      responder = async (u, o) => {
+        if (!/aplicar/.test(u)) return { ok: true, status: 200, json: async () => ({ ok: true, deposito: '555', produtos: [], aprovados: [] }) };
+        const corpo = JSON.parse(o.body); pedidos.push(corpo.itens.length); vistos.push(elems.msg.textContent);
+        return { ok: true, status: 200, json: async () => ({ ok: true, itens: corpo.itens.map((it) => ({ chave: it.chave, ok: true, delta: 2 })) }) };
+      };
+      await F.aprovar(prods.map((x) => ({ chave: x.chave, contado: 2, bling: 0, base: 'contagem' })));
+      assert.deepStrictEqual([pedidos, vistos], [[20, 20, 5], ['lançando no Bling… 20 de 45', 'lançando no Bling… 40 de 45', 'lançando no Bling… 45 de 45']]);
+      assert.ok(/^✅ 45 aprovado/.test(elems.msg.textContent) && elems.msg.className === 'msg ok', elems.msg.textContent);
+      pedidos.length = 0;
+      responder = async (u, o) => {
+        if (!/aplicar/.test(u)) return { ok: true, status: 200, json: async () => ({ ok: true, deposito: '555', produtos: [], aprovados: [] }) };
+        pedidos.push(1);
+        return { ok: true, status: 200, json: async () => ({ ok: true, itens: [{ chave: 'L0', ok: false, erro: 'HTTP 429' }, { parou: true, erro: 'parei: 3 falhas seguidas falando com o Bling' }] }) };
+      };
+      await F.aprovar(prods.map((x) => ({ chave: x.chave, contado: 2, bling: 0, base: 'contagem' })));
+      assert.deepStrictEqual([pedidos.length, /parei: 3 falhas/.test(elems.msg.textContent), elems.msg.className], [1, true, 'msg erro'], 'o servidor parou: não manda o resto');
+      let n = 0;
+      responder = async (u, o) => {
+        if (!/aplicar/.test(u)) return { ok: true, status: 200, json: async () => ({ ok: true, deposito: '555', produtos: [], aprovados: [] }) };
+        if (++n === 2) return { ok: false, status: 502, json: async () => { throw new Error('html'); } };
+        return { ok: true, status: 200, json: async () => ({ ok: true, itens: JSON.parse(o.body).itens.map((it) => ({ chave: it.chave, ok: true, delta: 2, aviso: it.chave === 'L1' ? 'aprovado, mas não consegui acertar a referência da contagem' : undefined })) }) };
+      };
+      await F.aprovar(prods.map((x) => ({ chave: x.chave, contado: 2, bling: 0, base: 'contagem' })));
+      assert.ok(/^✅ 20 aprovado/.test(elems.msg.textContent) && elems.msg.textContent.includes('L1: aprovado, mas não consegui acertar a referência') && elems.msg.textContent.includes('⚠️ parei no meio: HTTP 502 — atualize e confira o que falta') && n === 2, elems.msg.textContent); }
+    /* o que os botões MANDAM: a base que o admin viu (o Bling da hora da contagem, ou o de agora com a base dita) */
+    { const corpos = [];
+      const vista = [Object.assign({}, base, { chave: 'C0', sku: 'C0', bling_contagem: 5, bling: 3, total: 7, delta: 2 }),
+        Object.assign({}, base, { chave: 'A1', sku: 'A1', base: 'agora', bling_contagem: null, bling: 4, total: 6, delta: 2 })];
+      responder = async (u, o) => { if (/aplicar/.test(u)) { corpos.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ ok: true, itens: [] }) }; }
+        return { ok: true, status: 200, json: async () => ({ ok: true, deposito: '555', produtos: vista, aprovados: [] }) }; };
+      await F.carregar();
+      sels.length = 0; sels.push({ checked: true, dataset: { i: '0' } }, { checked: true, dataset: { i: '1' } });
+      await elems.btTodos.onclick(); await new Promise((ok) => setTimeout(ok, 5));
+      assert.deepStrictEqual(corpos[0], { itens: [{ chave: 'C0', contado: 7, bling: 5, base: 'contagem' }] }, 'o lote: só quem tem a base da contagem, com ela');
+      for (const i of ['0', '1']) {
+        const bt = { dataset: { a: 'um', i }, disabled: false };
+        await docEv.click[0]({ target: { closest: (q) => (q === 'button[data-a]' ? bt : null) } });
+      }
+      assert.deepStrictEqual(corpos.slice(1), [{ itens: [{ chave: 'C0', contado: 7, bling: 5, base: 'contagem', forcar: false, um_a_um: true }] },
+        { itens: [{ chave: 'A1', contado: 6, bling: 4, base: 'agora', forcar: false, um_a_um: true }] }], 'um a um: a base de cada um');
+      sels.length = 0; }
+    /* marcar todos = os liberados que estão na tela */
+    { sels.push({ checked: false }, { checked: false }); elems.fTodos.checked = true; elems.fTodos.onchange();
+      assert.deepStrictEqual([sels.map((c) => c.checked), elems.btTodos.disabled], [[true, true], false]);
+      elems.fTodos.checked = false; elems.fTodos.onchange();
+      assert.deepStrictEqual([sels.map((c) => c.checked), elems.btTodos.disabled], [[false, false], true]); } }
 
   /* ═══ C ═══ */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');

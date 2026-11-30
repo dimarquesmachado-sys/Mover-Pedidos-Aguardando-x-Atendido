@@ -1,6 +1,6 @@
 {
  "origem": "Localização (30/11) — a contagem do galpão de 01/12: o que tem em cada endereço, De → Para e a fila de pedidos",
- "_nota": "lib/galpao-estoque, lib/checkout/rotas-galpao-local, a tela, a montagem e o atalho na barra",
+ "_nota": "lib/galpao-estoque, lib/checkout/rotas-galpao-local, a tela, a montagem e o atalho na barra; a referência da contagem (o saldo do Bling e a fila da hora) em lib/galpao-estoque e na rota (revisão de 30/11)",
  "testes": [
   "scripts/teste-galpao-localizacao.js"
  ],
@@ -352,6 +352,126 @@
    "arquivo": "lib/checkout/rotas-separacao.js",
    "de": "{ estoque: { localizacao } }, { signal }) :",
    "para": "{ estoque: { localizacao } }) :"
+  },
+  {
+   "nome": "e1 contagem nasce sem referência",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "contado_por: texto(o.quem, 60), ref });",
+   "para": "contado_por: texto(o.quem, 60) });"
+  },
+  {
+   "nome": "e2 não está aqui sem foto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (q === 0) {\n      const z = d.refZero[k]",
+   "para": "    if (false) {\n      const z = d.refZero[k]"
+  },
+  {
+   "nome": "e3 foto cai em outra contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (r && r.id === id && r.pendente) {",
+   "para": "if (r && r.pendente) {"
+  },
+  {
+   "nome": "e4 foto entra duas vezes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (r && r.id === id && r.pendente) {",
+   "para": "if (r && r.id === id) {"
+  },
+  {
+   "nome": "e5 mover deixa a foto pra trás",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(origem.ref ? Object.assign({}, origem.ref) : undefined)",
+   "para": "undefined"
+  },
+  {
+   "nome": "e6 mover junta saldos diferentes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " && Number(dest.bling) === Number(orig.bling)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "e7 aprovado mantém os não está aqui",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    else delete d.refZero[k];\n",
+   "para": "\n"
+  },
+  {
+   "nome": "e8 desloca as fotos de depois",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (refFechada(r) && String(r.em) < lim)",
+   "para": "if (refFechada(r))"
+  },
+  {
+   "nome": "e9 contagem antiga parece ter foto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "it.ref || { sem: true }",
+   "para": "it.ref || {}"
+  },
+  {
+   "nome": "e10 sem saldo vira zero",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const b = o.bling == null || o.bling === '' ? NaN : Number(o.bling);",
+   "para": "    const b = Number(o.bling);"
+  },
+  {
+   "nome": "e11 resumo sem os não está aqui",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    for (const k of Object.keys(m)) for (const z of (d.refZero[k] || [])) m[k].refs.push(Object.assign({ zero: true }, z));\n",
+   "para": ""
+  },
+  {
+   "nome": "e12 aprovado zero sem foto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!n && d.zerados[k]) d.refZero[k] = [Object.assign({ endereco: d.zerados[k].em }, ref)];\n    else delete d.refZero[k];",
+   "para": "    delete d.refZero[k];"
+  },
+  {
+   "nome": "l1 foto não é tirada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Promise.all([blingDaResposta(sku, quem), referenciaDaResposta(r.referencia)]);",
+   "para": "Promise.all([blingDaResposta(sku, quem)]);"
+  },
+  {
+   "nome": "l2 foto ignora o id guardado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      let id = /^\\d+$/.test(String(idGuardado || '')) ? String(idGuardado) : null;",
+   "para": "      let id = null;"
+  },
+  {
+   "nome": "l3 contagem espera o Bling parado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "REF_ESPERA_MS = Number(ctx.refEsperaMs) || 8000;",
+   "para": "REF_ESPERA_MS = 8000;"
+  },
+  {
+   "nome": "l4 foto sem prazo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "REF_PRAZO_MS = Number(ctx.refPrazoMs) || 20000,",
+   "para": "REF_PRAZO_MS = 20000,"
+  },
+  {
+   "nome": "l5 fila da hora não guardada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      fila: { atendido: f.atendido, aguardando: f.aguardando, incompleto: !!f.aguardando_incompleto } });",
+   "para": "      fila: null });"
+  },
+  {
+   "nome": "l6 depósito errado na foto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    const dep = ctx.envDeposito ? String(process.env[ctx.envDeposito] || '').trim() : '';",
+   "para": "    const dep = '555';"
+  },
+  {
+   "nome": "l7 foto sem o motivo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return estoque().referencia({ sku: rf.sku, id: rf.id, bling: s.bling, erro: s.erro,",
+   "para": "return estoque().referencia({ sku: rf.sku, id: rf.id, bling: s.bling,"
+  },
+  {
+   "nome": "o3 foto sem o depósito da empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    /* a foto do saldo na hora da contagem é do MESMO depósito que a aprovação compara e lança */\n    envDeposito: cfg.tag + '_DEPOSITO_GERAL',\n  });",
+   "para": "  });"
   }
  ]
 }
