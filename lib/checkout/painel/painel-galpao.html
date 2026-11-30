@@ -1212,7 +1212,7 @@ async function checarCancMkt(){
     for(const t of d.pendentes.slice(0,8)){
       const id = _nfaLimpo(t.pedido_id), num = _nfaLimpo(t.numero || t.pedido_id), nf = _nfaLimpo(t.nf_numero || ''), nfe = _nfaLimpo(t.nfe_id || '');
       const mkt = t.marketplace === 'tiktok' ? 'TikTok' : _nfaLimpo(t.marketplace || '');
-      const hNF = nf ? _blingLista('nf', t.nf_numero, _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';
+      const hNF = nf ? _blingLista('nf', t.nf_numero, t.data || _blingDesdeHoras(t.horas_desde_a_emissao), nfe) : '';   /* a nota sai depois da venda */
       const linkNF = nf ? (hNF ? '<a href="' + hNF + '" target="_blank" rel="noopener" style="color:#fecaca"><b>NF ' + nf + '</b></a>' : '<b>NF ' + nf + '</b>') : '';
       const jaCancelei = _cmBotao('resolverCancMkt', id, num, 'cancelada', '✓ já cancelei a NF', true, 'o servidor confere no Bling se a nota está cancelada e move o pedido pra Cancelado');
       const jaDevolvi = _cmBotao('resolverCancMkt', id, num, 'devolvida', '✓ já gerei a devolução', true, 'só se a NF de devolução já foi emitida no Bling: move o pedido pra Cancelado');
@@ -1222,7 +1222,7 @@ async function checarCancMkt(){
       else if(t.acao === 'devolucao'){ oque = 'gerar a <b>NF de DEVOLUÇÃO</b> (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — passou das 24 h do cancelamento)';
         botoes = _cmBotao('gerarDevolucaoCancMkt', id, num, nf, '🧾 Gerar devolução (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: gera e emite a devolução, e move o pedido pra Cancelado') + ' ' + jaDevolvi + ' ' + jaCancelei; }
       else { oque = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; botoes = jaCancelei + ' ' + jaDevolvi; }
-      h += '<div style="margin-top:6px">• <a href="' + _blingLista('pedido', t.numero, '', id) + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
+      h += '<div style="margin-top:6px">• <a href="' + _blingLista('pedido', t.numero, t.data, id) + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
          + (mkt ? ' · ' + mkt + (t.numero_loja ? ' ' + _nfaLimpo(t.numero_loja) : '') : '') + (linkNF ? ' · ' + linkNF : '') + ': ' + oque
          + (botoes ? '<br>' + botoes : '') + '</div>';
     }
