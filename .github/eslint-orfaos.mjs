@@ -132,6 +132,11 @@ export default [
     plugins: { html },
     languageOptions: { globals: { qz: "readonly", sha256: "readonly" } }
   },
+  { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
+    files: ["lib/checkout/painel/enderecos.html"],
+    plugins: { html },
+    languageOptions: { globals: { qz: "readonly" } }
+  },
   { // Chart.js 4.4.1 (gráficos)
     /* 20/10: o modelo da tela mudou de lugar — mora em lib/checkout/painel/ (tela única) */
     files: ["lib/checkout/painel/dashboard.html"],   /* 21/10: a cópia da Girassol saiu (tela única) */

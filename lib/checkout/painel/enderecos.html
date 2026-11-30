@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endereços do galpão · {{NOME}}</title>
+<!--
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e1
+  1º passo da contagem de 01/12: o estoquista gera as etiquetas em lote (rua, prédios, níveis, apartamentos), vê a
+  prévia e imprime na Zebra. O que ele imprime fica cadastrado — é o que a contagem por localização reconhece.
+  Padrão Rua-Prédio-Nível-Apartamento (A03-2-1); o código de barras é LOC-A03-2-1. A etiqueta é desenhada aqui
+  (etiqueta-endereco.js) e vai pra Zebra como imagem: a prévia é exatamente o que sai impresso.
+-->
+<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"></script>
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --girassol-fraco:#3a2e12;
+    --confere:#3ddc84; --difere:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{max-width:980px;margin:0 auto}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .qz{margin-left:auto;font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--linha);cursor:pointer;background:var(--carta)}
+  .qz.on{color:var(--confere)} .qz.off{color:var(--difere)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
+  .carta h2{font-size:16px;margin:0 0 10px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--calmo)}
+  input,select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:9px 10px;min-width:0}
+  input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:0}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  button{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  .previas{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+  .previas figure{margin:0;background:#fff;border-radius:6px;padding:4px}
+  .previas canvas{display:block;width:280px;height:auto}
+  .previas canvas.em-pe{width:170px}
+  .previas figcaption{color:#333;font-size:12px;text-align:center;padding-top:3px}
+  .dica{font-size:14px;color:var(--calmo);line-height:1.6}
+  .dica b{color:var(--texto)}
+  .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .lista button{padding:5px 9px;font-size:13px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"></div>
+    <h1>Endereços e etiquetas</h1>
+    <span class="empresa">{{NOME}}</span>
+    <span id="qzStatus" class="qz off" title="clique pra trocar a impressora" onclick="escolherImpressora()">QZ: …</span>
+  </div>
+
+  <div class="carta">
+    <h2>🏷️ Gerar etiquetas</h2>
+    <div class="grade">
+      <label>Estrutura
+        <select id="fTipo" onchange="ajustarPadroes()">
+          <option value="palete">Porta-palete</option>
+          <option value="estante">Estante</option>
+        </select></label>
+      <label>Rua (letra)<input id="fRua" maxlength="2" placeholder="A" autocapitalize="characters"></label>
+      <label>Prédio de<input id="fPDe" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+      <label>Prédio até<input id="fPAte" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+      <label>Lado da rua
+        <select id="fLado"><option value="todos">Todos os prédios</option><option value="impar">Só ímpares</option><option value="par">Só pares</option></select></label>
+      <label>Nível de (0 = chão)<input id="fNDe" type="number" min="0" max="9" value="0" inputmode="numeric"></label>
+      <label>Nível até<input id="fNAte" type="number" min="0" max="9" value="3" inputmode="numeric"></label>
+      <label id="lAptos">Paletes por nível<input id="fAptos" type="number" min="0" max="9" value="2" inputmode="numeric"></label>
+      <label>Formato
+        <select id="fTam">
+          <option value="10x15">Uma por posição · 10×15 deitada</option>
+          <option value="10x5">Uma por posição · 10×5</option>
+          <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio)</option>
+        </select></label>
+    </div>
+    <div class="acoes">
+      <button onclick="previa()">👁️ Ver prévia</button>
+      <button id="btImprimir" class="principal" onclick="imprimirFaixa()" disabled>🖨️ Imprimir</button>
+      <span id="msgFaixa" class="msg"></span>
+    </div>
+    <div id="previas" class="previas"></div>
+  </div>
+
+  <div class="carta">
+    <h2>🔁 Reimprimir um endereço</h2>
+    <div class="acoes" style="margin-top:0">
+      <input id="fUm" placeholder="Bipe ou digite (ex.: A03-2-1)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
+      <select id="fUmTam"><option value="10x15">10×15 deitada</option><option value="10x5">10×5</option></select>
+      <button onclick="umVer()">👁️ Ver</button>
+      <button id="btUm" class="principal" onclick="umImprimir()" disabled>🖨️ Imprimir</button>
+    </div>
+    <div id="msgUm" class="msg" style="margin-top:8px"></div>
+    <div id="previaUm" class="previas"></div>
+  </div>
+
+  <div class="carta">
+    <h2>📍 Endereços cadastrados</h2>
+    <div class="acoes" style="margin-top:0">
+      <input id="fListaRua" maxlength="2" placeholder="Rua (vazio = todas)" style="width:170px" onkeydown="if(event.key==='Enter')carregarLista()">
+      <button onclick="carregarLista()">Mostrar</button>
+      <span id="msgLista" class="msg"></span>
+    </div>
+    <div id="lista" class="lista"></div>
+  </div>
+
+  <div class="carta dica">
+    <h2>📌 Onde colar</h2>
+    <b>Endereço:</b> Rua-Prédio-Nível-Apartamento. <b>A03-2-1</b> = rua A, prédio 03, nível 2 (0 = chão), apartamento 1
+    (o palete da esquerda; 2 = o da direita). Prédios ímpares de um lado da rua e pares do outro.<br>
+    <b>Porta-palete:</b> a etiqueta vai na <b>viga embaixo</b> do palete, com a seta <b>▲</b>. No <b>chão</b> não há viga
+    embaixo: ela vai na primeira viga acima, com a seta <b>▼</b>. A <b>placa de coluna</b> vai no primeiro poste do prédio,
+    na altura dos olhos: o estoquista bipa do chão.<br>
+    <b>Estante:</b> nível = prateleira (1 = a de baixo). Mais simples: o endereço vai até a <b>prateleira</b> (E05-3) e
+    a placa de coluna vai num papelão no 1º poste do vão — 6 prateleiras cabem numa placa. Se quiser separar as
+    <b>divisórias</b>, cada uma vira um apartamento (E05-3-2): etiqueta 10×5 na borda, na frente da divisória, ou a placa
+    sai em partes (8 endereços por placa), coladas uma embaixo da outra.<br>
+    <b>Durabilidade:</b> a etiqueta térmica comum desbota com o tempo (sol e calor) — porta-etiqueta plástico ou fita
+    transparente por cima ajudam.
+  </div>
+</div>
+
+<script>
+/*{{ETIQUETA_JS}}*/
+</script>
+<script>
+const MOD = '{{PREFIXO}}';
+const E = window.EtiquetaEndereco;
+const $ = (id) => document.getElementById(id);
+let faixaAtual = null, enderecosAtuais = [], umAtual = null;
+
+function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(caminho, corpo){
+  const r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+    : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) throw new Error('a sessão caiu — entre de novo no checkout e volte aqui');
+  if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+
+function ajustarPadroes(){
+  const est = $('fTipo').value === 'estante';
+  $('lAptos').firstChild.nodeValue = est ? 'Divisórias por prateleira (0 = sem)' : 'Paletes por nível';
+  $('fAptos').value = est ? 0 : 2;
+  $('fNDe').value = est ? 1 : 0;
+  $('fNAte').value = est ? 6 : 3;
+  /* estante: a placa vai num papelão no 1º poste do vão (o dono); porta-palete: uma etiqueta por posição na viga */
+  $('fTam').value = est ? 'placa' : '10x15';
+}
+function faixaDoForm(){
+  return { tipo: $('fTipo').value, rua: $('fRua').value.trim().toUpperCase(), predioDe: $('fPDe').value, predioAte: $('fPAte').value,
+           lado: $('fLado').value, nivelDe: $('fNDe').value, nivelAte: $('fNAte').value, aptos: $('fAptos').value };
+}
+
+/* cada etiqueta (ou placa) vira um canvas: a prévia mostra e o ZPL sai do mesmo desenho */
+function canvasDe(item, tamanho){
+  const T = E.TAMANHOS[tamanho];
+  const c = document.createElement('canvas'); c.width = T.W; c.height = T.H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (tamanho === 'placa') E.desenharPlaca(ctx, item); else E.desenhar(ctx, item, tamanho);
+  return c;
+}
+function itensParaImprimir(enderecos, tamanho){
+  if (tamanho !== 'placa') return { ok: true, itens: enderecos };
+  const g = E.agruparPlacas(enderecos);
+  return g.ok ? { ok: true, itens: g.placas } : g;
+}
+function mostrarPrevias(div, itens, tamanho, max){
+  const alvo = $(div); alvo.innerHTML = '';
+  itens.slice(0, max).forEach((it) => {
+    const f = document.createElement('figure');
+    const c = canvasDe(it, tamanho); if (tamanho === 'placa') c.className = 'em-pe';
+    f.appendChild(c);
+    const cap = document.createElement('figcaption'); cap.textContent = tamanho === 'placa' ? 'Prédio ' + it.codigo + (it.partes > 1 ? ' · ' + it.parte + '/' + it.partes : '') : it.codigo;
+    f.appendChild(cap); alvo.appendChild(f);
+  });
+}
+
+async function previa(){
+  $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');
+  try {
+    const f = faixaDoForm();
+    const j = await api('/enderecos-gerar', { faixa: f, registrar: false });
+    const tam = $('fTam').value;
+    const it = itensParaImprimir(j.enderecos, tam);
+    if (!it.ok) { msg('msgFaixa', '⚠️ ' + it.erro, 'erro'); $('previas').innerHTML = ''; return; }
+    faixaAtual = { faixa: f, tamanho: tam }; enderecosAtuais = j.enderecos;
+    mostrarPrevias('previas', it.itens, tam, 12);
+    const n = it.itens.length;
+    msg('msgFaixa', n + (tam === 'placa' ? (n === 1 ? ' placa' : ' placas') : (n === 1 ? ' etiqueta' : ' etiquetas')) + (n > 12 ? ' (prévia das 12 primeiras)' : ''));
+    $('btImprimir').textContent = '🖨️ Imprimir ' + n; $('btImprimir').disabled = false;
+  } catch (e) { msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }
+}
+
+/* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho */
+async function imprimirLista(itens, tamanho, onde){
+  let lote = [], bytes = 0, feitas = 0;
+  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n')); feitas += lote.length; lote = []; bytes = 0; msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
+  for (const it of itens) {
+    const c = canvasDe(it, tamanho);
+    const z = E.zplDoCanvas(c.getContext('2d', { willReadFrequently: true }), tamanho);
+    if (bytes + z.length > 2500000) await enviar();
+    lote.push(z); bytes += z.length;
+  }
+  await enviar();
+  return feitas;
+}
+async function imprimirFaixa(){
+  if (!faixaAtual) return;
+  $('btImprimir').disabled = true;
+  try {
+    msg('msgFaixa', 'cadastrando os endereços…');
+    const j = await api('/enderecos-gerar', { faixa: faixaAtual.faixa, registrar: true });
+    const it = itensParaImprimir(j.enderecos, faixaAtual.tamanho);
+    if (!it.ok) throw new Error(it.erro);
+    const n = await imprimirLista(it.itens, faixaAtual.tamanho, 'msgFaixa');
+    msg('msgFaixa', '✅ ' + n + ' enviada(s) pra Zebra · ' + j.novos + ' endereço(s) novo(s) cadastrado(s)' + (j.ja ? ', ' + j.ja + ' já existia(m)' : ''), 'ok');
+    carregarLista();
+  } catch (e) { msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }
+  finally { $('btImprimir').disabled = false; }
+}
+
+async function umVer(){
+  $('btUm').disabled = true; umAtual = null; $('previaUm').innerHTML = '';
+  try {
+    const j = await api('/enderecos-ver?codigo=' + encodeURIComponent($('fUm').value));
+    if (!j.endereco) { msg('msgUm', '⚠️ ' + (j.codigo || 'esse endereço') + ' não está cadastrado — gere pela faixa acima', 'erro'); return; }
+    umAtual = j.endereco;
+    mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
+    msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete')); $('btUm').disabled = false;
+  } catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); }
+}
+async function umImprimir(){
+  if (!umAtual) return;
+  $('btUm').disabled = true;
+  try { await imprimirLista([umAtual], $('fUmTam').value, 'msgUm'); msg('msgUm', '✅ ' + umAtual.codigo + ' enviada pra Zebra', 'ok'); }
+  catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); }
+  finally { $('btUm').disabled = false; }
+}
+
+async function carregarLista(){
+  try {
+    const rua = $('fListaRua').value.trim().toUpperCase();
+    const j = await api('/enderecos-lista' + (rua ? '?rua=' + encodeURIComponent(rua) : ''));
+    const l = $('lista'); l.innerHTML = '';
+    j.enderecos.slice(0, 600).forEach((e) => {
+      const b = document.createElement('button'); b.textContent = e.codigo; b.title = 'reimprimir';
+      b.onclick = () => { $('fUm').value = e.codigo; umVer(); $('fUm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      l.appendChild(b);
+    });
+    msg('msgLista', j.enderecos.length + ' endereço(s)' + (j.enderecos.length > 600 ? ' (mostrando 600)' : ''));
+  } catch (e) { msg('msgLista', '⚠️ ' + e.message, 'erro'); }
+}
+
+/* ── QZ Tray: o mesmo jeito do painel (assinatura com o resumo E o pedido, a mesma impressora escolhida lá) ── */
+async function setupQZ(){
+  if (!window.qz) { qzUI(false, 'lib não carregou'); return; }
+  qz.api.setPromiseType((r) => new Promise(r));
+  const pedidos = new Map();
+  const hex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const sha = (d) => window.sha256 ? Promise.resolve(window.sha256(d)) : crypto.subtle.digest('SHA-256', new TextEncoder().encode(d)).then(hex);
+  qz.api.setSha256Type((d) => sha(d).then((h) => { if (pedidos.size > 50) pedidos.clear(); pedidos.set(h, d); return h; }));
+  try {
+    const cert = await fetch(MOD + '/qz-cert', { cache: 'no-store' }).then((r) => r.text());
+    if (cert && cert.indexOf('BEGIN CERTIFICATE') >= 0) {
+      qz.security.setCertificatePromise((resolve) => resolve(cert));
+      qz.security.setSignatureAlgorithm('SHA512');
+      qz.security.setSignaturePromise((toSign) => (resolve, reject) => {
+        const pedido = pedidos.get(toSign) || null; pedidos.delete(toSign);
+        fetch(MOD + '/qz-sign', { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: toSign, pedido }) })
+          .then((r) => { if (!r.ok) return r.json().then((j) => { throw new Error((j && j.erro) || ('HTTP ' + r.status)); }); return r.text(); }).then(resolve).catch(reject);
+      });
+    }
+  } catch (e) { /* sem certificado: o QZ pergunta na tela */ }
+  try { await conectarQZ(); } catch (e) { qzUI(false); }
+}
+function qzUI(on, txt){ const el = $('qzStatus'); el.className = 'qz ' + (on ? 'on' : 'off'); el.textContent = 'QZ: ' + (txt || (on ? 'conectado' : 'desconectado')); }
+async function conectarQZ(){
+  if (!window.qz) throw new Error('a biblioteca do QZ não carregou (sem internet?)');
+  if (!qz.websocket.isActive()) await qz.websocket.connect();
+  qzUI(true); return true;
+}
+async function getImpressora(){
+  let p = null; try { p = localStorage.getItem('gbkp_printer'); } catch (e) { /* sem armazenamento */ }
+  if (p) return p;
+  const lista = await qz.printers.find();
+  p = (lista || []).find((n) => /zebra|zdesigner|zpl|\bzd\b|\bgk\b|\bgc\b/i.test(n)) || (lista || [])[0];
+  if (p) { try { localStorage.setItem('gbkp_printer', p); } catch (e) { /* segue */ } }
+  return p;
+}
+async function escolherImpressora(){
+  try {
+    await conectarQZ();
+    const lista = await qz.printers.find();
+    if (!lista || !lista.length) { alert('Nenhuma impressora no QZ'); return; }
+    let atual = ''; try { atual = localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* segue */ }
+    const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da Zebra:', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
+    const idx = parseInt(r, 10) - 1;
+    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer', lista[idx]); } catch (e) { /* segue */ } qzUI(true, 'conectado · ' + lista[idx]); }
+  } catch (e) { qzUI(false); }
+}
+async function imprimirZPL(zpl){
+  if (typeof zpl !== 'string' || zpl.indexOf('^XA') < 0) throw new Error('a etiqueta não saiu em ZPL');
+  await conectarQZ();
+  const printer = await getImpressora();
+  if (!printer) throw new Error('nenhuma impressora encontrada no QZ');
+  await qz.print(qz.configs.create(printer), [{ type: 'raw', format: 'command', flavor: 'plain', data: zpl }]);
+}
+
+ajustarPadroes();
+setupQZ();
+carregarLista();
+</script>
+</body>
+</html>
