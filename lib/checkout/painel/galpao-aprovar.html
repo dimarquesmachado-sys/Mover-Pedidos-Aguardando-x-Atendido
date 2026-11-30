@@ -95,6 +95,7 @@
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
 let dados = null;
+let resultados = {};   /* o porquê de cada item recusado no último aprovar — fica na linha depois de atualizar (Codex #1021) */
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function msg(t, tipo){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (tipo ? ' ' + tipo : ''); }
@@ -135,7 +136,8 @@ function linha(x, i){
   }
   return '<tr data-i="' + i + '"><td>' + (marcavel(x) ? '<input type="checkbox" class="sel" data-i="' + i + '">' : '') + '</td><td>' + foto(x.img) + '</td>' +
     '<td><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' + tags +
-    (x.ultima && x.ultima.erro ? '<div class="res menos">último: ' + esc(x.ultima.erro) + '</div>' : '') + '<div class="res" data-res></div></td>' +
+    (x.ultima && x.ultima.erro ? '<div class="res menos">último: ' + esc(x.ultima.erro) + '</div>' : '') +
+    (resultados[x.chave] ? '<div class="res menos">⚠️ não aprovado agora: ' + esc(resultados[x.chave]) + '</div>' : '') + '<div class="res" data-res></div></td>' +
     '<td class="col-loc loc">' + x.locais.map((l) => esc(l.endereco) + ': ' + l.qtd).join('<br>') + '<br><span class="ids">' + esc(quando(x.ultimo_em)) + '</span></td>' +
     '<td class="n">' + x.total + '</td><td class="n">' + (x.bling == null ? '—' : x.bling) + '</td><td class="n">' + sinal(x.delta) + '</td>' +
     '<td class="acoes">' + acoes + '</td></tr>';
@@ -151,7 +153,7 @@ function desenhar(){
     ' · ' + esc(quando(a.ultima && (a.ultima.resolvido_em || a.ultima.quando))) + ' · ' + esc((a.ultima && (a.ultima.resolvido_por || a.ultima.quem)) || '')).join('<br>') : 'nenhum ainda';
 }
 
-async function carregar(){
+async function carregar(resultado){
   msg('lendo a contagem e o saldo do Bling…');
   $('btTodos').disabled = true;
   try {
@@ -160,8 +162,10 @@ async function carregar(){
       : '<span class="menos">⚠️ depósito não configurado (' + esc(dados.env_deposito) + ') — sem ele nada é lançado</span>';
     desenhar();
     const pend = dados.produtos.filter((x) => x.delta != null && x.delta !== 0 && x.estado === 'pendente').length;
-    msg(dados.produtos.length + ' produto(s) contados pendentes · ' + pend + ' com diferença', '');
-  } catch (e) { msg('⚠️ ' + e.message, 'erro'); }
+    /* depois de aprovar, o que fica na tela é o RESULTADO do lote (não o resumo da lista) */
+    if (resultado) msg(resultado.texto, resultado.tipo);
+    else msg(dados.produtos.length + ' produto(s) contados pendentes · ' + pend + ' com diferença', '');
+  } catch (e) { msg((resultado ? resultado.texto + ' · ' : '') + '⚠️ ' + e.message, 'erro'); }
 }
 
 async function aprovar(itens, origem){
@@ -171,9 +175,10 @@ async function aprovar(itens, origem){
     const j = await api('/galpao-aprovar-aplicar', { itens });
     const ok = j.itens.filter((r) => r.ok).length, falhas = j.itens.filter((r) => !r.ok && !r.parou);
     const parou = j.itens.find((r) => r.parou);
-    msg('✅ ' + ok + ' aprovado(s)' + (falhas.length ? ' · ⚠️ ' + falhas.length + ' não: ' + falhas.map((r) => r.chave + ' — ' + r.erro).join(' | ') : '') + (parou ? ' · ' + parou.erro : ''), falhas.length || parou ? 'erro' : 'ok');
-  } catch (e) { msg('⚠️ ' + e.message, 'erro'); if (origem) origem.disabled = false; return; }
-  await carregar();
+    for (const r of j.itens) { if (!r.chave) continue; if (r.ok) delete resultados[r.chave]; else resultados[r.chave] = r.erro || 'não aprovado'; }
+    await carregar({ texto: '✅ ' + ok + ' aprovado(s)' + (falhas.length ? ' · ⚠️ ' + falhas.length + ' não: ' + falhas.map((r) => r.chave + ' — ' + r.erro).join(' | ') : '') + (parou ? ' · ' + parou.erro : ''),
+      tipo: falhas.length || parou ? 'erro' : 'ok' });
+  } catch (e) { msg('⚠️ ' + e.message, 'erro'); if (origem) origem.disabled = false; }
 }
 
 document.addEventListener('click', async (ev) => {
@@ -198,7 +203,7 @@ $('btTodos').addEventListener('click', () => {
     .map((x) => ({ chave: x.chave, contado: x.total, bling: x.bling }));
   if (itens.length) aprovar(itens, $('btTodos'));
 });
-$('btAtualizar').addEventListener('click', carregar);
+$('btAtualizar').addEventListener('click', () => carregar());
 $('fSoDif').addEventListener('change', desenhar);
 carregar();
 </script>

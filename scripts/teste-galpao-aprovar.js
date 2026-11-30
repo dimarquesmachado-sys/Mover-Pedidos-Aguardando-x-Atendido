@@ -25,10 +25,11 @@ const T0 = Date.parse('2026-12-02T13:00:00Z');
 
 /* um Bling de mentira: produtos por código, saldo físico por depósito, e o que foi lançado */
 function blingFalso() {
-  const B = { produtos: {}, saldo: {}, lancados: [], gets: [], escrita: null, formato: 'total', falhaSaldo: false };
+  const B = { produtos: {}, saldo: {}, lancados: [], gets: [], args: [], escrita: null, formato: 'total', falhaSaldo: false, parado: null };
   B.add = (id, codigo, o) => { B.produtos[codigo] = Object.assign({ id, codigo, formato: 'S', precoCusto: 10 }, o || {}); };
-  B.get = async (p) => {
-    B.gets.push(p);
+  B.get = async (p, ...resto) => {
+    B.gets.push(p); B.args.push(resto);
+    if (B.parado && B.parado.test(p)) return new Promise(() => {});   /* um Bling que aceita e nunca responde */
     let m = /^\/produtos\?codigo=([^&]+)/.exec(p);
     if (m) { const c = decodeURIComponent(m[1]); return { ok: true, status: 200, data: { data: Object.values(B.produtos).filter((x) => x.codigo.toUpperCase().includes(c.toUpperCase())) } }; }
     m = /^\/produtos\/(\d+)$/.exec(p);
@@ -69,6 +70,12 @@ function blingFalso() {
     assert.deepStrictEqual(r.saldos, { 7: 14 }, 'com a lista de depósitos, o número do depósito certo (não o total, nem outro depósito)');
     B.falhaSaldo = true;
     assert.deepStrictEqual(await L.saldosNoDeposito([7], '555'), { ok: false, erro: 'não consegui ler o saldo no Bling (HTTP 503)' });
+    B.falhaSaldo = false;
+    /* o prazo de quem chama vai até o blingGet (Codex #1021); sem prazo, a chamada é a de sempre */
+    { const ctl = new AbortController(); B.args.length = 0;
+      await L.saldosNoDeposito([7], '555', ctl.signal); await L.saldosNoDeposito([7], '555');
+      B.add(77, 'PRZ-1'); await L.acharProduto('PRZ-1', ctl.signal); await L.acharProduto('PRZ-1');
+      assert.deepStrictEqual(B.args, [[3, ctl.signal], [], [3, ctl.signal], []]); }
     /* a saída */
     B.add(70, 'SAI-1'); B.add(71, 'SAI-10'); B.add(72, 'KIT-1', { formato: 'E' }); B.add(73, 'PAI-1', { formato: 'V' });
     B.saldo['71'] = 5;
@@ -124,7 +131,7 @@ function blingFalso() {
   const ENV = 'TESTE_APR_DEPOSITO_GERAL';
   function mundo(pasta, o) {
     o = o || {};
-    const cache = path.join(tmp, pasta);
+    const cache = o.dir || path.join(tmp, pasta);
     const B = blingFalso();
     const relogio = { t: T0 };
     const fila = {}, ganchos = { fila: null };
@@ -134,7 +141,7 @@ function blingFalso() {
       validarSessao: (c) => (c === 'adm' ? { nome: 'diego' } : c === 'ok' ? { nome: 'joao' } : null),
       json: (res, st, obj) => { res.st = st; res.o = obj; },
       ehAdmin: (n) => n === 'diego', lerAdmins: () => (o.semAdmins ? [] : ['diego']),
-      blingGet: B.get, blingWrite: B.write, PAUSA_MS: 0, sleep: async () => {}, agora: () => relogio.t,
+      blingGet: B.get, blingWrite: B.write, PAUSA_MS: 0, sleep: async () => {}, agora: () => relogio.t, blingPrazoMs: o.prazo || 2000,
       filaDe: async (sku) => { if (ganchos.fila) await ganchos.fila(sku); return fila[String(sku).toUpperCase()] || { atendido: 0, aguardando: 0, pedidos: 0 }; },
     };
     const h = R.criar(ctx);
@@ -341,6 +348,33 @@ function blingFalso() {
       fs.writeFileSync(arq, salvo); }
     delete process.env[ENV];
   }
+  /* um Bling que aceita a conexão e nunca responde: o item falha no prazo, a trava solta e o lote libera (Codex #1021) */
+  { process.env[ENV] = '555';
+    const M = mundo('girassol-backup-offline', { dir: path.join(tmp, 'parado'), prazo: 100 });
+    M.B.add(901, 'PAR-1'); M.B.add(902, 'PAR-2'); M.B.saldo['901'] = 1; M.B.saldo['902'] = 1;
+    M.est.definir({ endereco: 'A01-0-1', sku: 'par-1', qtd: 3, produto: { id: 901 }, quem: 'joao', agora: T0 });
+    M.est.definir({ endereco: 'A01-0-1', sku: 'par-2', qtd: 3, quem: 'joao', agora: T0 });   /* sem id: precisa achar pelo código */
+    M.B.add(903, 'PAR-3'); M.est.definir({ endereco: 'A01-0-1', sku: 'par-3', qtd: 1, quem: 'joao', agora: T0 });
+    M.B.parado = /^\/estoques\/saldos\//;
+    let x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1 }] });
+    assert.deepStrictEqual([x.st, /não respondeu ao ler o saldo/.test(x.o.itens[0].erro)], [200, true], 'saldo parado: falha no prazo');
+    assert.strictEqual(M.est.definir({ endereco: 'A01-0-1', sku: 'par-1', qtd: 3 }).ok, true, 'a trava soltou');
+    assert.ok(M.B.args.filter((a) => a[1]).every((a) => a[1].aborted), 'e a consulta foi CANCELADA');
+    M.B.parado = /^\/produtos\?codigo=/;
+    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-2', contado: 3, bling: 1 }] });
+    assert.deepStrictEqual([x.st, /não respondeu ao procurar o produto/.test(x.o.itens[0].erro)], [200, true], 'busca do produto parada: falha no prazo (o lote não ficou ocupado)');
+    /* a lista também não fica pendurada: mostra o aviso e segue */
+    const nBuscas = M.B.gets.length;
+    M.B.parado = /^\/(produtos\?codigo=|estoques\/saldos\/)/;   /* a lista com a busca E o saldo parados */
+    x = await M.chama('GET', '/girassol-backup-offline/galpao-aprovar-lista');
+    assert.strictEqual(M.B.gets.slice(nBuscas).filter((g) => g.indexOf('/produtos?codigo=') === 0).length, 1, 'parado no 1º: não pergunta o resto (30 s cada somariam minutos)');
+    const p2 = x.o.produtos.find((p) => p.chave === 'PAR-2');
+    assert.deepStrictEqual([x.st, /não respondeu/.test(x.o.erro_saldo), /o Bling não respondeu agora/.test(p2.bloqueio)], [200, true, true]);
+    M.B.parado = null;
+    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1 }] });
+    assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['901']], [true, 3], 'Bling de volta: aprova');
+    delete process.env[ENV]; }
+
   /* o alerta */
   assert.deepStrictEqual([R.alerta(4, 0), R.alerta(5, 0), R.alerta(5, 25), R.alerta(5, 26), R.alerta(-10, 50), R.alerta(-9, 50)], [false, true, true, false, true, false]);
 
@@ -349,8 +383,20 @@ function blingFalso() {
     const sc = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     assert.strictEqual(sc.length, 1);
     const el = () => ({ addEventListener() {}, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; }, textContent: '', className: '', disabled: false, checked: true });
-    const doc = { getElementById: () => el(), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
-    const F = new Function('document', 'fetch', sc[0] + '\nreturn { marcavel, linha };')(doc, () => new Promise(() => {}));
+    const elems = {};
+    const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+    let responder = () => new Promise(() => {});
+    const F = new Function('document', 'fetch', sc[0] + '\nreturn { marcavel, linha, aprovar };')(doc, (...a) => responder(...a));
+    /* o porquê de não ter aprovado fica na tela DEPOIS de atualizar a lista (Codex #1021) */
+    { const prod = { chave: 'X9', sku: 'X9', nome: 'X9', total: 4, bling: 2, delta: 2, alerta: false, bloqueio: null, estado: 'pendente', locais: [{ endereco: 'A01-0-1', qtd: 4 }], fila: {} };
+      responder = async (u) => ({ ok: true, status: 200, json: async () => (/aplicar/.test(u) ? { ok: true, itens: [{ chave: 'X9', ok: false, erro: 'a contagem mudou (você viu 3, agora é 4)' }] }
+        : { ok: true, deposito: '555', produtos: [prod], aprovados: [] }) });
+      await F.aprovar([{ chave: 'X9', contado: 3, bling: 2 }]);
+      assert.ok(/0 aprovado.*X9 — a contagem mudou/.test(elems.msg.textContent) && elems.msg.className === 'msg erro', 'o resultado ficou: ' + elems.msg.textContent);
+      assert.ok(elems.lista.innerHTML.includes('não aprovado agora: a contagem mudou (você viu 3, agora é 4)'), 'e o porquê ficou na linha');
+      responder = async (u) => ({ ok: true, status: 200, json: async () => (/aplicar/.test(u) ? { ok: true, itens: [{ chave: 'X9', ok: true, delta: 2 }] } : { ok: true, deposito: '555', produtos: [prod], aprovados: [] }) });
+      await F.aprovar([{ chave: 'X9', contado: 4, bling: 2 }]);
+      assert.ok(!elems.lista.innerHTML.includes('não aprovado agora') && /1 aprovado/.test(elems.msg.textContent), 'aprovou: some o aviso'); }
     const base = { estado: 'pendente', bloqueio: null, delta: 2, alerta: false, chave: 'X', sku: 'X', locais: [{ endereco: 'A01-0-1', qtd: 2 }], total: 2, bling: 0, fila: {} };
     assert.deepStrictEqual([F.marcavel(base), F.marcavel(Object.assign({}, base, { alerta: true })), F.marcavel(Object.assign({}, base, { bloqueio: 'pedidos' })),
       F.marcavel(Object.assign({}, base, { delta: null })), F.marcavel(Object.assign({}, base, { estado: 'conferir' }))], [true, false, false, false, false], 'o "aprovar os marcados" nunca leva alerta, bloqueado ou sem saldo');

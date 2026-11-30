@@ -152,8 +152,8 @@
   {
    "nome": "a16 não para nas falhas seguidas",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "seguidas++; if (seguidas >= 3) { saida.push({ parou: true, erro: 'parei: 3 falhas seguidas falando com o Bling' }); break; }",
-   "para": "seguidas++;"
+   "de": "s.erro });\n          seguidas++; if (seguidas >= 3) { saida.push({ parou: true, erro: 'parei: 3 falhas seguidas falando com o Bling' }); break; }",
+   "para": "s.erro });\n          seguidas++;"
   },
   {
    "nome": "a17 registro ilegível vira vazio",
@@ -292,6 +292,60 @@
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
    "de": "  const tags = (x.zerado ? '<span class=\"tag alerta\">contado ZERO — tirado de ' + esc(x.zerado.em) + (x.zerado.por ? ' por ' + esc(x.zerado.por) : '') + '</span> ' : '') +\n",
    "para": "  const tags = \n"
+  },
+  {
+   "nome": "p1 saldo do aprovar sem prazo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "const s = await comPrazo((sinal) => lib().saldosNoDeposito([id], dep, sinal), 'ao ler o saldo')",
+   "para": "const s = await lib().saldosNoDeposito([id], dep)"
+  },
+  {
+   "nome": "p2 busca do produto sem prazo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "const a = await comPrazo((sinal) => lib().acharProduto(p.sku, sinal), 'ao procurar o produto');",
+   "para": "const a = await lib().acharProduto(p.sku);"
+  },
+  {
+   "nome": "p3 prazo não cancela a consulta",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "ctl.abort(); nao(new Error('o Bling não respondeu '",
+   "para": "nao(new Error('o Bling não respondeu '"
+  },
+  {
+   "nome": "p4 lista sem prazo no saldo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "await comPrazo((sinal) => lib().saldosNoDeposito(produtos.map((x) => x.id).filter(Boolean), dep, sinal), 'ao ler o saldo')",
+   "para": "await lib().saldosNoDeposito(produtos.map((x) => x.id).filter(Boolean), dep)"
+  },
+  {
+   "nome": "p5 lista pergunta de novo ao Bling parado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (resolvidos >= 30 || erroSaldo) continue;",
+   "para": "if (resolvidos >= 30) continue;"
+  },
+  {
+   "nome": "p6 acharProduto não leva o prazo",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "'&limite=100&pagina=' + pagina, ...comPrazo);",
+   "para": "'&limite=100&pagina=' + pagina);"
+  },
+  {
+   "nome": "p7 saldo do depósito não leva o prazo",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "(signal ? blingGet('/estoques/saldos/'",
+   "para": "(false ? blingGet('/estoques/saldos/'"
+  },
+  {
+   "nome": "h4 resultado do aprovar some ao atualizar",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "    if (resultado) msg(resultado.texto, resultado.tipo);\n    else msg(",
+   "para": "    msg("
+  },
+  {
+   "nome": "h5 porquê não fica na linha",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "if (r.ok) delete resultados[r.chave]; else resultados[r.chave] = r.erro || 'não aprovado';",
+   "para": "if (r.ok) delete resultados[r.chave];"
   }
  ]
 }
