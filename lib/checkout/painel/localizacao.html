@@ -204,15 +204,18 @@ function escolher(p){
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase());
   $('escolha').innerHTML = '<div class="painel"><div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
     '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +
-    (p.estoque != null ? '<div class="quem">Bling agora: <b>' + esc(p.estoque) + '</b></div>' : '') +
+    '<div class="quem">Bling agora: <b id="saldoEscolhido">…</b></div>' +
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div></div>' +
     '<div class="linha" style="margin-top:10px"><label class="quem">Quantidade nesta posição<br>' +
     '<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe cada unidade ou digite"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
+  saldoAoVivo(p.sku, 'saldoEscolhido');
+  /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
+     selecionar e ser substituído por um bipe (Codex #1020) */
   const q = $('fQtd');
-  q.value = ja ? String(ja.qtd) : '';
+  q.value = '';
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); campoQtd(q, p, $('msgQtd'), () => lancar()); } });
-  q.focus(); q.select();
+  q.focus();
 }
 
 function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (tipo ? ' ' + tipo : ''); }
@@ -228,7 +231,10 @@ function campoQtd(q, p, m, salvar){
   if (codigo) {
     const antes = v.slice(0, v.length - codigo.length);
     if (!/^\d{0,6}$/.test(antes)) { q.value = ''; aviso(m, '⚠️ não entendi — digite o total', 'erro'); return; }
-    q.value = String(Number(antes || 0) + 1); q.select();
+    q.value = String(Number(antes || 0) + 1);
+    /* o cursor vai pro FIM, sem nada selecionado (Codex #1020): com o número selecionado, o próximo bipe o SUBSTITUÍA e a
+       contagem voltava pra 1 a cada unidade. Assim o código entra depois do número e o próximo Enter soma */
+    if (typeof q.setSelectionRange === 'function') q.setSelectionRange(q.value.length, q.value.length);
     aviso(m, '+1 → ' + q.value + ' (continue bipando, ou Enter de novo pra lançar)', 'ok');
     return;
   }
@@ -249,7 +255,7 @@ async function definir(sku, qtd, produto, onde){
   try {
     const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku, qtd,
       produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined });
-    subirBling(sku, j.locais);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+    mostrarBling(sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + atual.endereco.codigo + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : ''));
   } catch (e) { msg(onde, '⚠️ ' + e.message, 'erro'); }
 }
@@ -270,11 +276,11 @@ async function recarregar(feito){
 function sub(i){ return $('local').querySelector('.item[data-i="' + i + '"] .sub'); }
 function abrirContei(i){
   const x = atual.itens[i], s = sub(i);
-  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Quantidade aqui (substitui)<br><input class="q" inputmode="numeric" autocomplete="off"></label>' +
+  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Quantidade aqui (substitui os ' + x.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="bipe cada unidade ou digite"></label>' +
     '<button class="principal" data-acao="salvarq">Salvar</button></div><div class="msg" data-m></div></div>';
-  const q = s.querySelector('.q'); q.value = String(x.qtd);
+  const q = s.querySelector('.q'); q.value = '';   /* vazio, como no lançar: bipe soma de 1 em 1 (Codex #1020) */
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarContei(i); } });
-  q.focus(); q.select();
+  q.focus();
 }
 function salvarContei(i){
   const x = atual.itens[i], s = sub(i);
@@ -284,7 +290,7 @@ async function gravarContei(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]'), v = s.querySelector('.q').value.trim();
   try {
     const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: Number(v) });
-    subirBling(x.sku, j.locais);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+    mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo);
   } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
 }
@@ -306,7 +312,7 @@ async function salvarMover(i){
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1) { aviso(m, '⚠️ quantidade inválida', 'erro'); return; }
   try {
     const j = await api('/localizacao-mover', { de: atual.endereco.codigo, para, sku: x.sku, qtd: Number(v) });
-    subirBling(x.sku, j.locais);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+    mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco);
   } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
 }
@@ -316,40 +322,37 @@ async function tirar(i, bt){
   bt.disabled = true;
   try {
     const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: 0 });
-    subirBling(x.sku, j.locais);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+    mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + x.sku + ' tirado de ' + atual.endereco.codigo);
   } catch (e) { bt.disabled = false; msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
 }
 
-/* ── sobe pro Bling a lista de endereços do produto (o campo "localização" do produto) ── */
-const blingPendente = {};
-/* em FILA: duas mudanças seguidas do mesmo produto não podem chegar ao Bling fora de ordem (a última é a que vale) */
-let filaBling = Promise.resolve();
-function subirBling(sku, locais){ filaBling = filaBling.then(() => subirAgora(sku, locais)); return filaBling; }
-async function subirAgora(sku, locais){
+/* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
+   #1020); a tela só mostra como ficou e oferece tentar de novo ── */
+function mostrarBling(sku, r){
   const b = $('bling');
-  if (!locais || !locais.length) {   /* sem lugar contado: o Bling fica como está (não apaga a localização antiga) */
-    delete blingPendente[sku];
-    b.className = 'bling'; b.textContent = 'Bling: ' + sku + ' ficou sem posição contada — a localização no Bling não foi mexida';
-    return;
-  }
-  const loc = locais.map((l) => l.endereco).join(', ');
-  blingPendente[sku] = loc;
-  b.className = 'bling'; b.textContent = 'Bling: subindo a localização de ' + sku + '…';
-  try {
-    await api('/salvar-localizacao', { sku, localizacao: loc });
-    if (blingPendente[sku] === loc) delete blingPendente[sku];
-    b.className = 'bling ok'; b.textContent = '✅ Bling: ' + sku + ' → ' + loc;
-  } catch (e) {
-    b.className = 'bling erro';
-    b.innerHTML = '⚠️ Bling: a localização de ' + esc(sku) + ' NÃO subiu (' + esc(e.message) + ') <button data-acao="resubir">Tentar de novo</button>';
-  }
+  if (!r) { b.className = 'bling'; b.textContent = ''; return; }
+  if (r.ok && r.mantida) { b.className = 'bling'; b.textContent = 'Bling: ' + sku + ' ficou sem posição contada — a localização no Bling não foi mexida'; return; }
+  if (r.ok) { b.className = 'bling ok'; b.textContent = '✅ Bling: ' + sku + ' → ' + r.localizacao; return; }
+  b.className = 'bling erro';
+  b.innerHTML = (r.pendente ? '⏳ ' : '⚠️ ') + 'Bling: a localização de ' + esc(sku) + (r.pendente ? ' ainda está subindo' : ' NÃO subiu') + ' (' + esc(r.erro) + ') ' +
+    '<button data-acao="resubir" data-sku="' + esc(sku) + '">Tentar de novo</button>';
 }
-async function resubir(){
-  for (const sku of Object.keys(blingPendente)) {
-    try { const j = await api('/localizacao-produto?sku=' + encodeURIComponent(sku)); await subirBling(sku, j.locais); }
-    catch (e) { $('bling').className = 'bling erro'; $('bling').textContent = '⚠️ ' + e.message; return; }
-  }
+async function resubir(sku){
+  $('bling').className = 'bling'; $('bling').textContent = 'Bling: subindo a localização de ' + sku + '…';
+  try { const j = await api('/localizacao-bling', { sku }); mostrarBling(sku, j.bling); }
+  catch (e) { mostrarBling(sku, { ok: false, erro: e.message }); }
+}
+
+/* "Bling agora" é o saldo AO VIVO (o mesmo da contagem), não o do cadastro guardado no ciclo — Codex #1020 */
+async function saldoAoVivo(sku, id){
+  const el = $(id); if (!el) return;
+  el.dataset.sku = sku; el.textContent = '…';
+  let txt = '—';
+  try { const j = await api('/contagem-saldo?sku=' + encodeURIComponent(sku)); if (j.saldo != null) txt = String(j.saldo); }
+  catch (e) { txt = '—'; }
+  const agora = $(id);
+  if (agora && agora.dataset.sku === sku) agora.textContent = txt;   /* a tela já mostra outro produto: não escreve nele */
 }
 
 /* ── onde está um produto ── */
@@ -364,12 +367,13 @@ async function ondeEsta(q){
     let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
       '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
-      (p.estoque != null ? '<div>Bling agora<b>' + esc(p.estoque) + '</b></div>' : '') + '</div>';
+      (b && b.produto ? '<div>Bling agora<b id="saldoProduto">…</b></div>' : '') + '</div>';
     h += j.locais.length ? '<div class="locais">' + j.locais.map((l) => '<button data-acao="abrir" data-end="' + esc(l.endereco) + '">' + esc(l.endereco) + ' · ' + l.qtd + '</button>').join('') + '</div>' +
       '<div class="quem" style="margin-top:6px">' + j.locais.map((l) => esc(l.endereco) + ': ' + esc(quando(l.contado_em)) + (l.contado_por ? ' por ' + esc(l.contado_por) : '')).join(' · ') + '</div>'
       : '<div class="msg">Ainda não foi contado em nenhuma posição.</div>';
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null;
+    if (b && b.produto) saldoAoVivo(p.sku, 'saldoProduto');
   } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); }
 }
 
@@ -388,7 +392,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'tirar') tirar(i, bt);
   else if (a === 'abrir') abrirLocal(bt.dataset.end);
-  else if (a === 'resubir') resubir();
+  else if (a === 'resubir') resubir(bt.dataset.sku);
 });
 $('btIr').addEventListener('click', ir);
 $('fIr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ir(); });

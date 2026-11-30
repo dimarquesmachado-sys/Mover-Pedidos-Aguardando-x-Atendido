@@ -14,8 +14,8 @@
   {
    "nome": "l2 lançar soma em vez de trocar",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "else lugar[k] = Object.assign({ sku: String(o.sku).trim(), qtd: q }",
-   "para": "else lugar[k] = Object.assign({ sku: String(o.sku).trim(), qtd: q + antes }"
+   "de": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q }",
+   "para": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q + antes }"
   },
   {
    "nome": "l3 move mais do que tem",
@@ -164,8 +164,8 @@
   {
    "nome": "h1 bipe não soma",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "q.value = String(Number(antes || 0) + 1); q.select();",
-   "para": "q.value = String(1); q.select();"
+   "de": "q.value = String(Number(antes || 0) + 1);\n",
+   "para": "q.value = String(1);\n"
   },
   {
    "nome": "h2 código de outro produto fica no campo",
@@ -238,6 +238,78 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "    if (completa) for (const id of [..._agItens.keys()])",
    "para": "    for (const id of [..._agItens.keys()])"
+  },
+  {
+   "nome": "h6 bipe deixa o número selecionado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (typeof q.setSelectionRange === 'function') q.setSelectionRange(q.value.length, q.value.length);",
+   "para": "q.select();"
+  },
+  {
+   "nome": "h7 saldo de um produto na tela de outro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (agora && agora.dataset.sku === sku) agora.textContent = txt;",
+   "para": "if (agora) agora.textContent = txt;"
+  },
+  {
+   "nome": "r23 localização no Bling sem fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const vez = _filaBling.then(() => { _esperandoBling.delete(k); return escreverBling(k, quem); });",
+   "para": "const vez = escreverBling(k, quem);"
+  },
+  {
+   "nome": "r24 mesmo produto escreve duas vezes na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (_esperandoBling.has(k)) return _esperandoBling.get(k);\n",
+   "para": ""
+  },
+  {
+   "nome": "r25 sem lugar apaga a localização do Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!r.locais.length) return { ok: true, mantida: true };\n",
+   "para": ""
+  },
+  {
+   "nome": "r26 Bling lento vira sucesso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return r || { ok: false, pendente: true,",
+   "para": "return r || { ok: true, pendente: true,"
+  },
+  {
+   "nome": "r27 kit do aguardando cortado em 12",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          for (const c of est) {",
+   "para": "          for (const c of est.slice(0, 12)) {"
+  },
+  {
+   "nome": "r28 SKU do item só o de cima",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const sku = (it && it.codigo) || (prodLido && prodLido.codigo) || (it && it.produto && it.produto.codigo) || '';",
+   "para": "const sku = (it && it.codigo) || '';"
+  },
+  {
+   "nome": "r29 item sem SKU some calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!String(sku).trim()) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "r30 cadastro ilegível vira 400",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "st: /inválido/.test(b.erro) ? 400 : 500",
+   "para": "st: 400"
+  },
+  {
+   "nome": "s1 a gravação da localização não sai do rotas-separacao",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "  handle.salvarLocalizacao = gravarLocalizacao;\n",
+   "para": ""
+  },
+  {
+   "nome": "l9 SKU digitado troca o código do Bling",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "sku: codigoJa(d, k) || String(o.sku).trim(), qtd: q }",
+   "para": "sku: String(o.sku).trim(), qtd: q }"
   }
  ]
 }
