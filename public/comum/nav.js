@@ -51,8 +51,10 @@
     var aqui = window.location.pathname;
     /* dentro do painel de uma empresa o nome dela é redundante (pedido do dono) — nos
        painéis neutros os dois continuam identificados, aí a distinção é necessária. */
-    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular']];
-    if (aqui.indexOf('/good-checkout-offline') === 0 || aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];
+    /* 30/11 — + 🏷️ Endereços e etiquetas (o 1º passo da contagem de 01/12), na tela da empresa onde a pessoa está */
+    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏷️ Endereços e etiquetas', '/girassol-backup-offline/enderecos']];
+    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/good-checkout-offline/enderecos']];
+    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos']];
     return [['📱 Estoque (celular)', '/estoque/celular'], ['📱 Estoque Girassol (celular)', '/estoque-girassol/celular']];
   }
 

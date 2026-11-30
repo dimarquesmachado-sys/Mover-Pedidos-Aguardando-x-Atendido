@@ -1,0 +1,189 @@
+{
+ "origem": "Endereços do galpão e etiquetas (30/11) — 1º passo da contagem de 01/12",
+ "_nota": "lib/galpao-enderecos, o desenho/ZPL da etiqueta, as rotas, a montagem e o atalho na barra",
+ "testes": [
+  "scripts/teste-galpao-enderecos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 prédio 00 passa",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (predio < 1) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "g2 o LOC- do leitor não sai",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (s.indexOf(PREFIXO_BARRAS) === 0) s = s.slice(PREFIXO_BARRAS.length);\n",
+   "para": ""
+  },
+  {
+   "nome": "g3 chão com seta pra cima",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "(tipo === 'palete' && Number(nivel) === 0) ? 'baixo' : 'cima'",
+   "para": "'cima'"
+  },
+  {
+   "nome": "g4 só ímpares ignora",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "    if (lado === 'impar' && p % 2 === 0) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "g5 sem teto no lote",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "      if (lista.length > MAX_LOTE) return",
+   "para": "      if (lista.length > MAX_LOTE * 10) return"
+  },
+  {
+   "nome": "g6 regrava o que já existe",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "    if (d.enderecos[e.codigo]) { ja++; continue; }",
+   "para": "    if (false) { ja++; continue; }"
+  },
+  {
+   "nome": "g7 arquivo ilegível vira vazio",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  } catch (e) { return null; }   /* arquivo ilegível",
+   "para": "  } catch (e) { return { enderecos: {} }; }   /* arquivo ilegível"
+  },
+  {
+   "nome": "g8 sem teto no cadastro",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "    if (Object.keys(d.enderecos).length >= MAX_TOTAL) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "g9 registrar não confere a estrutura",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (c.length) return { ok: false, erro: mensagemConflito(c), conflitos: c };\n  let novos = 0",
+   "para": "  let novos = 0"
+  },
+  {
+   "nome": "g10 prédio aceita outro tipo",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (predio[kp] && predio[kp] !== t && !visto.has(kp))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g11 nível aceita com e sem apto",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (nivel[kn] && nivel[kn] !== a && !visto.has(kn))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g12 mensagem não conta o resto",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "(msgs.length > 5 ? ' (e mais ' + (msgs.length - 5) + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g13 prévia com cadastro ilegível passa",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (!d) return { ok: false, erro: 'não consegui ler o cadastro de endereços' };\n  const c = conflitosCom(d, enderecos);\n  return c.length",
+   "para": "  if (!d) return { ok: true };\n  const c = conflitosCom(d, enderecos);\n  return c.length"
+  },
+  {
+   "nome": "e1 dígito verificador errado",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    vals.push(soma % 103);",
+   "para": "    vals.push((soma + 1) % 103);"
+  },
+  {
+   "nome": "e2 contagem de 20 em 20 errada",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (n >= 20) { s += CONT_ALTO[Math.floor(n / 20) - 1]; n %= 20; }",
+   "para": "    if (n >= 20) { s += CONT_ALTO[Math.floor(n / 20)]; n %= 20; }"
+  },
+  {
+   "nome": "e3 cauda de F vira zero",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    else if (/F+$/.test(h)) { fim = h.search(/F+$/); cauda = '!'; }",
+   "para": "    else if (/F+$/.test(h)) { fim = h.search(/F+$/); cauda = ','; }"
+  },
+  {
+   "nome": "e4 linha repetida some",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if (h === anterior) { dados += ':'; continue; }",
+   "para": "      if (h === anterior) { continue; }"
+  },
+  {
+   "nome": "e5 giro espelhado",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    for (var y = 0; y < W; y++) for (var x = 0; x < H; x++) out[y * H + x] = bits[(H - 1 - x) * W + y];",
+   "para": "    for (var y = 0; y < W; y++) for (var x = 0; x < H; x++) out[y * H + x] = bits[x * W + y];"
+  },
+  {
+   "nome": "e6 código sem o LOC-",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var mods = code128('LOC-' + e.codigo);",
+   "para": "    var mods = code128(e.codigo);"
+  },
+  {
+   "nome": "e7 10x15 sai sem girar",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    '10x15': { W: 1200, H: 800, girar: true },",
+   "para": "    '10x15': { W: 1200, H: 800, girar: false },"
+  },
+  {
+   "nome": "e8 placa sem teto de linhas",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_MAX_LINHAS = 8;",
+   "para": "  var PLACA_MAX_LINHAS = 30;"
+  },
+  {
+   "nome": "e9 placa de baixo pra cima",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      pl.linhas.sort(function (a, b) { return b.nivel - a.nivel ||",
+   "para": "      pl.linhas.sort(function (a, b) { return a.nivel - b.nivel ||"
+  },
+  {
+   "nome": "r1 prévia cadastra",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (!(body && body.registrar === true)) {\n",
+   "para": "      if (false) {\n"
+  },
+  {
+   "nome": "r2 sem sessão passa",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 rota fora do prefixo",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (typeof p !== 'string' || (p !== prefixo + '/enderecos' && p.indexOf(prefixo + '/enderecos-') !== 0)) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "r4 prévia não confere o cadastro",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "        const c = G.conferir(f.enderecos);\n",
+   "para": "        const c = { ok: true };\n"
+  },
+  {
+   "nome": "r5 conflito no imprimir vira 500",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, r.conflitos ? 409 : 500, r)",
+   "para": "json(res, 500, r)"
+  },
+  {
+   "nome": "r6 conflito na prévia vira 500",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, c.conflitos ? 409 : 500, c)",
+   "para": "json(res, 500, c)"
+  },
+  {
+   "nome": "o1 rotas desmontadas",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasEnderecos(req, res, urlObj, method)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "n1 barra da AMB sem endereços",
+   "arquivo": "public/comum/nav.js",
+   "de": ", ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos']]",
+   "para": "]"
+  }
+ ]
+}
