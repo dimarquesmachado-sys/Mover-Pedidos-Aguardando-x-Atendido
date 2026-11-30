@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e1
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e2 (atalhos entre as telas da contagem)
   1º passo da contagem de 01/12: o estoquista gera as etiquetas em lote (rua, prédios, níveis, apartamentos), vê a
   prévia e imprime na Zebra. O que ele imprime fica cadastrado — é o que a contagem por localização reconhece.
   Padrão Rua-Prédio-Nível-Apartamento (A03-2-1); o código de barras é LOC-A03-2-1. A etiqueta é desenhada aqui
@@ -58,6 +58,7 @@
     <span class="empresa">{{NOME}}</span>
     <span id="qzStatus" class="qz off" title="clique pra trocar a impressora" onclick="escolherImpressora()">QZ: …</span>
   </div>
+  {{ATALHOS}}
 
   <div class="carta">
     <h2>🏷️ Gerar etiquetas</h2>

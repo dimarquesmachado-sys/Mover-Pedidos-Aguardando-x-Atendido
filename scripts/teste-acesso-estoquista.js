@@ -103,6 +103,11 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
       /* 2) dashboard e rotas de admin */
       const dash = await pedir(porta, 'GET', pref + '/dashboard', lg.cookie);
       assert.ok(dash.st !== 200, emp + ': o ESTOQUISTA abriu o dashboard (HTTP ' + dash.st + ')');
+      /* 30/11: as telas da contagem são do galpão, mas os atalhos delas NUNCA levam o estoquista à aprovação */
+      for (const t of ['/localizacao', '/enderecos']) {
+        const x = await pedir(porta, 'GET', pref + t, lg.cookie);
+        assert.ok(x.st === 200 && x.corpo.includes('<nav class="atalhos"') && !x.corpo.includes('galpao-aprovar'), emp + ': ' + t + ' do ESTOQUISTA leva o ✅ Aprovar (ou ficou sem atalhos)');
+      }
       for (const r of SO_ADMIN) {
         const x = await pedir(porta, 'GET', pref + r, lg.cookie);
         assert.ok(x.st === 404 || x.st === 401 || x.st === 403, emp + ': rota de admin respondeu pro estoquista: ' + r + ' → HTTP ' + x.st + ' ' + x.corpo.slice(0, 80));
@@ -124,6 +129,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     const op = JSON.parse((await pedir(porta, 'GET', '/good-checkout-offline/operadores')).corpo);
     assert.ok(Array.isArray(op.admins) && op.admins.length === 0 && /nenhum admin configurado/.test(op.aviso_admin || ''), 'lista vazia: o /operadores tinha que avisar: ' + JSON.stringify(op));
     const chefeGood = await pedir(porta, 'POST', '/good-checkout-offline/login', null, { nome: 'chefe', senha: '456' });
+    assert.ok(!(await pedir(porta, 'GET', '/good-checkout-offline/localizacao', chefeGood.cookie)).corpo.includes('galpao-aprovar'), 'lista de admins VAZIA deu o atalho do Aprovar pelo login na GOOD');
     for (const r of ['/dashboard', '/reaplicar-status', '/custos-manuais?lista=1']) {
       const x = await pedir(porta, 'GET', '/good-checkout-offline' + r, chefeGood.cookie);
       assert.ok(x.st !== 200, 'lista de admins VAZIA deu admin pelo login na GOOD: ' + r + ' → HTTP ' + x.st);
@@ -133,6 +139,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     for (const emp of ['girassol', 'amb']) {
       const [pref] = EMP[emp];
       const ch = await pedir(porta, 'POST', pref + '/login', null, { nome: 'chefe', senha: '456' });
+      for (const t of ['/localizacao', '/enderecos']) assert.ok((await pedir(porta, 'GET', pref + t, ch.cookie)).corpo.includes('href="' + pref + '/galpao-aprovar"'), emp + ': ' + t + ' do ADMIN sem o atalho do ✅ Aprovar');
       for (const r of ['/reaplicar-status', '/varrer-cancelados-status', '/vendas-sync?status=1', '/dashboard']) {
         const x = await pedir(porta, 'GET', pref + r, ch.cookie);
         assert.strictEqual(x.st, 200, emp + ': o ADMIN perdeu acesso a ' + r + ' (HTTP ' + x.st + ' ' + x.corpo.slice(0, 80) + ')');
