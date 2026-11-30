@@ -1,0 +1,69 @@
+{
+ "origem": "Mensagens de status do checkout em amarelo, no alto do meio da tela (30/11)",
+ "_nota": "a regra .toast do painel-galpao (peça única das três empresas)",
+ "testes": [
+  "scripts/teste-toast-destaque.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 atrás da janela",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "pointer-events:none;z-index:300}",
+   "para": "pointer-events:none;z-index:50}"
+  },
+  {
+   "nome": "t2 de volta ao rodapé",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "position:fixed;left:50%;top:28vh;",
+   "para": "position:fixed;left:50%;bottom:22px;"
+  },
+  {
+   "nome": "t3 embaixo da tela",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "position:fixed;left:50%;top:28vh;",
+   "para": "position:fixed;left:50%;top:80vh;"
+  },
+  {
+   "nome": "t4 fundo preto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "background:#facc15;color:#111;",
+   "para": "background:#000;color:#111;"
+  },
+  {
+   "nome": "t5 letra clara no amarelo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "background:#facc15;color:#111;",
+   "para": "background:#facc15;color:#fde68a;"
+  },
+  {
+   "nome": "t6 letra pequena",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "font-size:17px;font-weight:700;",
+   "para": "font-size:14px;font-weight:700;"
+  },
+  {
+   "nome": "t7 sem negrito",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "font-size:17px;font-weight:700;",
+   "para": "font-size:17px;"
+  },
+  {
+   "nome": "t8 mensagem comprida vaza",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "width:max-content;max-width:min(760px,calc(100vw - 32px));",
+   "para": "width:max-content;"
+  },
+  {
+   "nome": "t9 pega clique",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "pointer-events:none;z-index:300}",
+   "para": "z-index:300}"
+  },
+  {
+   "nome": "t10 sem aparecer",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  .toast.show{opacity:1}\n",
+   "para": "  .toast.show{opacity:.0}\n"
+  }
+ ]
+}
