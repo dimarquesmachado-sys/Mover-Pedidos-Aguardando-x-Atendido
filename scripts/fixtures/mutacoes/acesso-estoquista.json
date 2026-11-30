@@ -1,0 +1,45 @@
+{
+ "origem": "Estoquista nunca no dashboard (o dono, 30/11: \"jamais eles podem acessar dashboard!!!\") — a barra dele, o dashboard, o histórico sem dinheiro",
+ "_nota": "public/comum/nav.js (barra do estoquista), lib/checkout/rotas-comuns (/dashboard só admin), lib/checkout/historico (o 🕘 sem o financeiro pro operador)",
+ "testes": [
+  "scripts/teste-acesso-estoquista.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 a barra do estoquista leva a Aprovação da contagem",
+   "arquivo": "public/comum/nav.js",
+   "de": "    var itens = itensEstoque().filter(function (d) { return !/\\/galpao-aprovar$/.test(d[1]); })\n",
+   "para": "    var itens = itensEstoque()\n"
+  },
+  {
+   "nome": "n2 o dashboard abre pra quem está logado",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (!((process.env.ADMIN_KEY && kD === process.env.ADMIN_KEY) || (sD && ehAdmin(sD)))) { res.writeHead(302, { Location: PREFIXO + '/painel' });",
+   "para": "if (!((process.env.ADMIN_KEY && kD === process.env.ADMIN_KEY) || sD)) { res.writeHead(302, { Location: PREFIXO + '/painel' });"
+  },
+  {
+   "nome": "n3 o histórico entrega o dinheiro pro estoquista",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "      if (!admH9) {\n        // camada estoquista",
+   "para": "      if (false) {\n        // camada estoquista"
+  },
+  {
+   "nome": "n4 o histórico entrega o dinheiro dos itens",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "for (const c9 of ['custo','valor_unit','valor_total','valor','preco','vprod_nf','taxa_mkt','frete_mkt']) { if (c9 in o9) delete o9[c9]; }",
+   "para": "for (const c9 of ['custo']) { if (c9 in o9) delete o9[c9]; }"
+  },
+  {
+   "nome": "n5 o histórico entrega as vendas do dia",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "        while (vendasB.length) vendasB.pop();\n",
+   "para": "\n"
+  },
+  {
+   "nome": "n6 o histórico deixa a tarifa do ML",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const FIN9 = ['custo','margem','tarifa_ml',",
+   "para": "const FIN9 = ['custo','margem',"
+  }
+ ]
+}
