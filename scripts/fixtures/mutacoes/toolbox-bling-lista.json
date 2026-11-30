@@ -1,6 +1,6 @@
 {
  "origem": "Toolbox 2.1.25 — o link do checkout abre a lista do Bling já pesquisada (30/11)",
- "_nota": "ct-bling-lista.js (pesquisa na tela, período, avisos) e o registro no manifest",
+ "_nota": "ct-bling-lista.js (pesquisa na tela, período da data até hoje, avisos) e o registro no manifest",
  "testes": [
   "scripts/teste-toolbox-bling-lista.js"
  ],
@@ -14,89 +14,113 @@
   {
    "nome": "l2 abre o autocompletar",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    F.preencher(caixa, ped.numero, ['change']);\n    var periodo = null;",
-   "para": "    F.preencher(caixa, ped.numero, ['input', 'change']);\n    var periodo = null;"
+   "de": "    F.preencher(caixa, ped.numero, ['change']);\n    var periodo = await",
+   "para": "    F.preencher(caixa, ped.numero, ['input', 'change']);\n    var periodo = await"
   },
   {
    "nome": "l3 sempre abre o período",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    if (atual && atual <= desde) return { mudou: false };\n",
+   "de": "    if (!mudaIni && !mudaFim) return { mudou: false };\n",
    "para": ""
   },
   {
    "nome": "l4 não confere se o período pegou",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    return pegou ? { mudou: true } : { erro: 'periodo_nao_pegou' };",
-   "para": "    return { mudou: true };"
+   "de": "    return pegou ? { mudou: true, de: de, ate: ate } : { erro: 'periodo_nao_pegou', de: de, ate: ate };",
+   "para": "    return { mudou: true, de: de, ate: ate };"
   },
   {
-   "nome": "l5 aceita um campo só",
+   "nome": "l5 confere só o início",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    if (!campos || campos.length !== 2) return { erro: 'sem_periodo' };",
-   "para": "    if (!campos || !campos.length) return { erro: 'sem_periodo' };"
+   "de": "      return t.indexOf(br(de)) !== -1 && t.indexOf(br(ate)) !== -1;",
+   "para": "      return t.indexOf(br(de)) !== -1;"
   },
   {
-   "nome": "l6 não espera a lista da abertura",
+   "nome": "l6 aceita um campo só",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    await F.calma();\n    F.preencher(caixa, ped.numero, ['change']);\n    var periodo = null;",
-   "para": "    F.preencher(caixa, ped.numero, ['change']);\n    var periodo = null;"
+   "de": "!campos || campos.length !== 2) return desde",
+   "para": "!campos || campos.length < 1) return desde"
   },
   {
-   "nome": "l7 lupa uma vez só",
+   "nome": "l7 fim antes de hoje fica (Codex #1016)",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    if (caixa.value !== ped.numero) F.preencher(caixa, ped.numero, ['change']);\n    lupa.click();\n    if (periodo",
-   "para": "    if (periodo"
+   "de": "    var mudaFim = !fimAtual || fimAtual < hoje;",
+   "para": "    var mudaFim = !fimAtual;"
   },
   {
-   "nome": "l8 lupa só pelo id",
+   "nome": "l8 data no futuro vale",
+   "arquivo": "toolbox-extensao/ct-bling-lista.js",
+   "de": "    var alvo = desde ? (desde > hoje ? hoje : desde) : null;",
+   "para": "    var alvo = desde || null;"
+  },
+  {
+   "nome": "l9 sem período reclama sem data pedida",
+   "arquivo": "toolbox-extensao/ct-bling-lista.js",
+   "de": "return desde ? { erro: 'sem_periodo' } : { mudou: false };",
+   "para": "return { erro: 'sem_periodo' };"
+  },
+  {
+   "nome": "l10 sem Filtrar finge que cobriu",
+   "arquivo": "toolbox-extensao/ct-bling-lista.js",
+   "de": "    if (!filtrar) return { erro: 'sem_filtrar', de: de, ate: ate };",
+   "para": "    if (!filtrar) return { mudou: false };"
+  },
+  {
+   "nome": "l11 não espera a lista da abertura",
+   "arquivo": "toolbox-extensao/ct-bling-lista.js",
+   "de": "    await F.calma();\n    F.preencher(caixa, ped.numero, ['change']);\n    var periodo",
+   "para": "    F.preencher(caixa, ped.numero, ['change']);\n    var periodo"
+  },
+  {
+   "nome": "l12 lupa uma vez só",
+   "arquivo": "toolbox-extensao/ct-bling-lista.js",
+   "de": "    if (caixa.value !== ped.numero) F.preencher(caixa, ped.numero, ['change']);\n    lupa.click();\n    var faixa",
+   "para": "    var faixa"
+  },
+  {
+   "nome": "l13 lupa só pelo id",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
    "de": " || doc.querySelector('#search-input .search-actions [title=\"Pesquisar\"]')",
    "para": ""
   },
   {
-   "nome": "l9 desiste cedo da caixa",
+   "nome": "l14 desiste cedo da caixa",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
    "de": "var ESPERA_MS = 20000,",
    "para": "var ESPERA_MS = 2000,"
   },
   {
-   "nome": "l10 fim antes da data fica",
-   "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    if (!fimAtual || fimAtual < desde) F.preencher",
-   "para": "    if (!fimAtual) F.preencher"
-  },
-  {
-   "nome": "l11 sem a tela de notas",
+   "nome": "l15 sem a tela de notas",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
    "de": " '/notas.fiscais.php': 'nf',",
    "para": ""
   },
   {
-   "nome": "l12 número com letra",
+   "nome": "l16 número com letra",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
    "de": "    if (!/^\\d{1,15}$/.test(num)) return null;",
    "para": "    if (!num) return null;"
   },
   {
-   "nome": "l13 data torta aceita",
+   "nome": "l17 data torta aceita",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
    "de": "desde: /^\\d{4}-\\d{2}-\\d{2}$/.test(d) && !isNaN(Date.parse(d)) ? d : null",
    "para": "desde: d || null"
   },
   {
-   "nome": "l14 sem caixa clica assim mesmo",
+   "nome": "l18 sem caixa clica assim mesmo",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
    "de": "    if (!caixa || !lupa) { env.avisar(",
    "para": "    if (false) { env.avisar("
   },
   {
-   "nome": "l15 período falho sem aviso",
+   "nome": "l19 período falho sem aviso",
    "arquivo": "toolbox-extensao/ct-bling-lista.js",
-   "de": "    if (periodo && periodo.erro) env.avisar(",
+   "de": "    if (periodo.erro) env.avisar(",
    "para": "    if (false) env.avisar("
   },
   {
-   "nome": "l16 fora do Bling",
+   "nome": "l20 fora do Bling",
    "arquivo": "toolbox-extensao/manifest.json",
    "de": "        \"ct-situacao.js\",\n        \"ct-bling-lista.js\"",
    "para": "        \"ct-situacao.js\""

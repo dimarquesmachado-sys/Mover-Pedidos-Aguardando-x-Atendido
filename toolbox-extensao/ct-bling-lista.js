@@ -15,9 +15,10 @@
              abre div#dialog-picker: .input-daterange com DOIS campos dd/mm/aaaa (início e fim) e o botão "Filtrar".
              Os ids dos campos MUDAM de tela pra tela (pedidos: filtro-data-alteracao-ini/-fim; notas: data-ini/-fim):
              por isso vale a posição — o 1º é o início, o 2º o fim.
-   A pesquisa só olha o período da tela (o Bling abre nos últimos 30 dias). `tb_desde` é a data mais antiga em que o
-   pedido/nota pode estar: se o período da tela começa DEPOIS dela, abre o período até lá antes de pesquisar, e confere
-   no texto do botão que pegou. Não pegou: pesquisa mesmo assim e avisa na tela pra ajustar o período à mão. */
+   A pesquisa só olha o período da tela (o Bling abre nos últimos 30 dias). O pedido/nota está entre `tb_desde` (a data
+   mais antiga em que pode estar; sem ela, o início da tela) e HOJE — então o período tem que cobrir esse trecho inteiro
+   (Codex #1016: começar antes não basta, se terminar antes também). Não cobre: ajusta o início e/ou o fim antes de
+   pesquisar e confere no texto do botão que pegou. Não pegou: pesquisa mesmo assim e avisa pra ajustar à mão. */
 (function (raiz) {
   'use strict';
   var TELAS = { '/vendas.php': 'pedido', '/b/vendas.php': 'pedido', '/notas.fiscais.php': 'nf', '/b/notas.fiscais.php': 'nf' };
@@ -55,32 +56,38 @@
     return { dorme: dorme, esperar: esperar, calma: calma, preencher: preencher };
   }
 
-  /* abre o período da tela até `desde` (aaaa-mm-dd). → { mudou:false } (já cobria) · { mudou:true } · { erro:'…' } */
-  async function abrirPeriodo(env, F, desde) {
+  /* o período da tela passa a cobrir de `desde` (aaaa-mm-dd ou null) até hoje.
+     → { mudou:false } (já cobria, ou não há o que conferir) · { mudou:true, de, ate } · { erro, de?, ate? } */
+  async function ajustarPeriodo(env, F, desde) {
     var doc = env.doc;
     var botao = doc.getElementById('dtButton'), janela = doc.getElementById('dialog-picker');
-    if (!botao || !janela) return { erro: 'sem_periodo' };
-    var campos = janela.querySelectorAll('.input-daterange input[type="text"]');
-    if (!campos || campos.length !== 2) return { erro: 'sem_periodo' };
+    var campos = janela ? janela.querySelectorAll('.input-daterange input[type="text"]') : null;
+    if (!botao || !janela || !campos || campos.length !== 2) return desde ? { erro: 'sem_periodo' } : { mudou: false };
     var ini = campos[0], fim = campos[1];
-    var atual = isoDe(ini.value);
-    if (atual && atual <= desde) return { mudou: false };
+    var hoje = env.hoje();
+    var alvo = desde ? (desde > hoje ? hoje : desde) : null;   /* data no futuro não existe: vale hoje */
+    var iniAtual = isoDe(ini.value), fimAtual = isoDe(fim.value);
+    if (!iniAtual && !alvo) return { mudou: false };   /* sem data pedida e início ilegível: não dá pra montar um período */
+    var mudaIni = !!alvo && (!iniAtual || iniAtual > alvo);
+    var mudaFim = !fimAtual || fimAtual < hoje;
+    if (!mudaIni && !mudaFim) return { mudou: false };
+    var de = mudaIni ? alvo : iniAtual, ate = mudaFim ? hoje : fimAtual;
     var filtrar = null, bts = janela.querySelectorAll('button');
     for (var i = 0; i < bts.length; i++) if (String(bts[i].textContent || '').trim() === 'Filtrar') { filtrar = bts[i]; break; }
-    if (!filtrar) return { erro: 'sem_filtrar' };
+    if (!filtrar) return { erro: 'sem_filtrar', de: de, ate: ate };
     botao.click();
     await F.dorme(300);
-    var hoje = env.hoje();
-    var fimAtual = isoDe(fim.value);
-    F.preencher(ini, br(desde), ['input', 'keyup', 'change']);
-    if (!fimAtual || fimAtual < desde) F.preencher(fim, br(hoje), ['input', 'keyup', 'change']);
+    if (mudaIni) F.preencher(ini, br(de), ['input', 'keyup', 'change']);
+    if (mudaFim) F.preencher(fim, br(ate), ['input', 'keyup', 'change']);
     filtrar.click();
-    var alvo = br(desde);
-    var pegou = await F.esperar(function () { var s = doc.getElementById('interval_tmp_calendar'); return !!(s && String(s.textContent || '').indexOf(alvo) !== -1); }, PERIODO_MS);
-    return pegou ? { mudou: true } : { erro: 'periodo_nao_pegou' };
+    var pegou = await F.esperar(function () {
+      var s = doc.getElementById('interval_tmp_calendar'), t = String((s && s.textContent) || '');
+      return t.indexOf(br(de)) !== -1 && t.indexOf(br(ate)) !== -1;
+    }, PERIODO_MS);
+    return pegou ? { mudou: true, de: de, ate: ate } : { erro: 'periodo_nao_pegou', de: de, ate: ate };
   }
 
-  /* → { via: 'nada' | 'sem_caixa' | 'pesquisou', periodo: null | { mudou } | { erro } } */
+  /* → { via: 'nada' | 'sem_caixa' | 'pesquisou', periodo: null (sem caixa) | o que ajustarPeriodo devolveu } */
   async function rodar(env) {
     var ped = lerPedido(env.loc);
     if (!ped) return { via: 'nada' };
@@ -95,9 +102,8 @@
     /* a lista que a página pede ao abrir tem que chegar ANTES da nossa, senão ela cobre a pesquisa */
     await F.calma();
     F.preencher(caixa, ped.numero, ['change']);
-    var periodo = null;
-    if (ped.desde) periodo = await abrirPeriodo(env, F, ped.desde);
-    if (periodo && periodo.mudou) await F.calma();
+    var periodo = await ajustarPeriodo(env, F, ped.desde);
+    if (periodo.mudou) await F.calma();
     if (caixa.value !== ped.numero) F.preencher(caixa, ped.numero, ['change']);
     lupa.click();
     /* e de novo, depois que a lista assentar: se a carga da abertura chegou atrasada, a última palavra é a pesquisa */
@@ -105,12 +111,13 @@
     await F.calma();
     if (caixa.value !== ped.numero) F.preencher(caixa, ped.numero, ['change']);
     lupa.click();
-    if (periodo && periodo.erro) env.avisar('⚠️ Toolbox: pesquisei ' + oque + ', mas não consegui abrir o período desde ' + br(ped.desde) + ' — se não aparecer, aumente o período e pesquise de novo', 'erro');
-    else env.avisar('🔎 Toolbox: pesquisei ' + oque + (periodo && periodo.mudou ? ' (período aberto desde ' + br(ped.desde) + ')' : ''), 'ok');
+    var faixa = periodo.de ? ' (' + br(periodo.de) + ' até ' + br(periodo.ate) + ')' : '';
+    if (periodo.erro) env.avisar('⚠️ Toolbox: pesquisei ' + oque + ', mas não consegui ajustar o período da tela' + faixa + ' — se não aparecer, ajuste o período e pesquise de novo', 'erro');
+    else env.avisar('🔎 Toolbox: pesquisei ' + oque + (periodo.mudou ? ' — período' + faixa : ''), 'ok');
     return { via: 'pesquisou', periodo: periodo };
   }
 
-  raiz.tbBlingLista = { lerPedido: lerPedido, rodar: rodar, abrirPeriodo: abrirPeriodo, isoDe: isoDe, br: br, TELAS: TELAS };
+  raiz.tbBlingLista = { lerPedido: lerPedido, rodar: rodar, ajustarPeriodo: ajustarPeriodo, isoDe: isoDe, br: br, TELAS: TELAS };
 
   /* na página de verdade */
   if (typeof document === 'undefined' || typeof location === 'undefined' || raiz.__tbBlingListaTeste) return;
@@ -128,7 +135,11 @@
       setTimeout(function () { try { d.remove(); } catch (e) { /* já saiu */ } }, tipo === 'erro' ? 15000 : 6000);
     } catch (e) { /* sem aviso */ }
   }
-  function hoje() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  /* o "hoje" do Bling é o de São Paulo (o navegador pode estar em outro fuso) */
+  function hoje() {
+    try { var t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; } catch (e) { /* cai no fuso do navegador */ }
+    var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
   rodar({ doc: document, loc: location, hist: history, Evento: Event, hoje: hoje, avisar: avisar,
           dorme: function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); } })
     .catch(function () { /* nada a fazer: a página do Bling segue normal */ });
