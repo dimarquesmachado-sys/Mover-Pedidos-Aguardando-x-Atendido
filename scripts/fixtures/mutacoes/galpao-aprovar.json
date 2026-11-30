@@ -226,6 +226,72 @@
    "arquivo": "public/comum/nav.js",
    "de": ", ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']]",
    "para": "]"
+  },
+  {
+   "nome": "z1 último lugar zerado some da contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "else if (!locaisDe(d, k).length) d.zerados[k] =",
+   "para": "else if (false) d.zerados[k] ="
+  },
+  {
+   "nome": "z2 recontado segue zero",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (q > 0) delete d.zerados[k];\n",
+   "para": ""
+  },
+  {
+   "nome": "z3 resumo sem os zerados",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    for (const k of Object.keys(d.zerados)) {\n      const z = d.zerados[k];",
+   "para": "    for (const k of []) {\n      const z = d.zerados[k];"
+  },
+  {
+   "nome": "z4 zero perde o cadastro do produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "dadosDoProduto(d, k, o.produto, lugar[k] || d.zerados[k])",
+   "para": "dadosDoProduto(d, k, o.produto, lugar[k])"
+  },
+  {
+   "nome": "t1 lançar ignora a trava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "+ MAX_QTD + ')' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
+   "para": "+ MAX_QTD + ')' };\n"
+  },
+  {
+   "nome": "t2 mover ignora a trava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!k) return { ok: false, erro: 'falta o SKU do produto' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
+   "para": "    if (!k) return { ok: false, erro: 'falta o SKU do produto' };\n"
+  },
+  {
+   "nome": "t3 aprovação não trava o produto",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (!estoque().travar(chave)) { fim(",
+   "para": "if (false) { fim("
+  },
+  {
+   "nome": "t4 aprovação não solta o produto",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "} finally { estoque().soltar(chave); }",
+   "para": "} finally { /* nada */ }"
+  },
+  {
+   "nome": "t5 lançar travado não é 409",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "json(res, r.travado ? 409 : /falta|inválida/.test(r.erro) ? 400 : 500, r)",
+   "para": "json(res, /falta|inválida/.test(r.erro) ? 400 : 500, r)"
+  },
+  {
+   "nome": "t6 mover travado não é 409",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "json(res, r.travado ? 409 : /não consegui/.test(r.erro) ? 500 : 400, r)",
+   "para": "json(res, /não consegui/.test(r.erro) ? 500 : 400, r)"
+  },
+  {
+   "nome": "h3 zero não aparece como zero",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  const tags = (x.zerado ? '<span class=\"tag alerta\">contado ZERO — tirado de ' + esc(x.zerado.em) + (x.zerado.por ? ' por ' + esc(x.zerado.por) : '') + '</span> ' : '') +\n",
+   "para": "  const tags = \n"
   }
  ]
 }

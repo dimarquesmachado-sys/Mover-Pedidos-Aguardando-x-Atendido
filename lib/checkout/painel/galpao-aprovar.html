@@ -123,7 +123,8 @@ function textoFila(f){
 
 function linha(x, i){
   const bloqueado = x.bloqueio && x.bloqueio !== 'pedidos';
-  const tags = (x.alerta ? '<span class="tag alerta">🔴 diferença grande</span> ' : '') +
+  const tags = (x.zerado ? '<span class="tag alerta">contado ZERO — tirado de ' + esc(x.zerado.em) + (x.zerado.por ? ' por ' + esc(x.zerado.por) : '') + '</span> ' : '') +
+    (x.alerta ? '<span class="tag alerta">🔴 diferença grande</span> ' : '') +
     (x.bloqueio === 'pedidos' ? '<span class="tag pedido">' + esc(textoFila(x.fila)) + '</span> ' : '') +
     (bloqueado ? '<span class="tag bloq">' + esc(x.bloqueio) + '</span>' : '');
   let acoes = '';

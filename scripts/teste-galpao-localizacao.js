@@ -72,8 +72,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   /* o resumo por produto (a base da aprovação) e o histórico, do mais novo pro mais velho */
   est.definir({ endereco: 'E05-3', sku: 'p2', qtd: 2, produto: { nome: 'Parafuso' }, quem: 'joao', agora: T0 + 5000 });
   r = est.resumo();
-  assert.deepStrictEqual(r.produtos.map((p) => [p.chave, p.total, p.locais.length, p.nome]), [['ABC-1', 4, 1, 'Lixa 125'], ['P2', 2, 1, 'Parafuso']]);
-  assert.strictEqual(r.produtos[0].ultimo_em, '2026-12-01T10:00:02.000Z');
+  /* o ABC foi zerado no último lugar: fica como "contado 0" (a aprovação precisa poder baixar até zero) */
+  assert.deepStrictEqual(r.produtos.map((p) => [p.chave, p.total, p.locais.length, p.nome]), [['ABC', 0, 0, 'Lixa 125'], ['ABC-1', 4, 1, 'Lixa 125'], ['P2', 2, 1, 'Parafuso']]);
+  assert.strictEqual(r.produtos.find((p) => p.chave === 'ABC-1').ultimo_em, '2026-12-01T10:00:02.000Z');
   const mv = est.movimentos(3).mov;
   assert.deepStrictEqual(mv.map((m) => [m.tipo, m.sku, m.de, m.para]), [['contagem', 'P2', 0, 2], ['contagem', 'ABC-1', 3, 0], ['contagem', 'ABC', GE.MAX_QTD, 0]]);
   assert.deepStrictEqual(est.movimentos(50).mov.filter((m) => m.tipo === 'mover').map((m) => [m.de, m.para, m.qtd, m.quem]), [['E05-3', 'B02-1', 3, 'ana'], ['E05-3', 'A01-0-1', 1, 'ana']]);

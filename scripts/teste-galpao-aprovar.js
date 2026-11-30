@@ -15,6 +15,7 @@ const os = require('os');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-apr-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
 const GE = require('../lib/galpao-estoque');
 const R = require('../lib/checkout/rotas-galpao-aprovar');
 const { criar: criarEntrada } = require('../lib/checkout/estoque-entrada');
@@ -90,6 +91,35 @@ function blingFalso() {
     assert.deepStrictEqual([r.ok, r.ambiguo, r.erro], [false, false, 'o Bling recusou (HTTP 422): saldo insuficiente'], 'recusa com motivo não é ambígua');
   }
 
+  /* ═══ A2 — a contagem guarda o ZERO e trava o produto que o admin está lançando (Codex #1021) ═══ */
+  { const e = GE.criar({ arquivo: path.join(tmp, 'a2', 'est.json') });
+    e.definir({ endereco: 'A01-0-1', sku: 'zz-1', qtd: 3, produto: { nome: 'Zê', id: 9 }, quem: 'joao', agora: T0 });
+    e.definir({ endereco: 'E05-3', sku: 'zz-1', qtd: 2, quem: 'joao', agora: T0 + 1 });
+    e.definir({ endereco: 'A01-0-1', sku: 'zz-1', qtd: 0, quem: 'ana', agora: T0 + 2 });
+    assert.deepStrictEqual(e.resumo().produtos.map((p) => [p.chave, p.total, !!p.zerado]), [['ZZ-1', 2, false]], 'ainda tem em outro lugar: não é zero');
+    e.definir({ endereco: 'E05-3', sku: 'ZZ-1', qtd: 0, quem: 'ana', agora: T0 + 3 });
+    let p = e.resumo().produtos[0];
+    assert.deepStrictEqual([p.chave, p.sku, p.total, p.locais, p.nome, p.id, p.ultimo_em, p.zerado], ['ZZ-1', 'zz-1', 0, [], 'Zê', '9', new Date(T0 + 3).toISOString(), { em: 'E05-3', por: 'ana' }],
+      'o último lugar zerado: "contado 0", com o produto e quem zerou');
+    e.definir({ endereco: 'B01-1', sku: 'zz-1', qtd: 4, quem: 'joao', agora: T0 + 4 });
+    p = e.resumo().produtos[0];
+    assert.deepStrictEqual([p.total, p.zerado, p.nome, p.sku], [4, undefined, 'Zê', 'zz-1'], 'contou de novo: deixa de ser zero, e o cadastro volta junto');
+    e.definir({ endereco: 'B01-1', sku: 'nunca', qtd: 0, produto: { nome: 'Nunca' }, quem: 'joao', agora: T0 + 5 });
+    assert.deepStrictEqual(e.resumo().produtos.map((x) => [x.chave, x.total, !!x.zerado]), [['NUNCA', 0, true], ['ZZ-1', 4, false]], 'zero declarado de quem nunca foi contado também conta');
+    /* a trava */
+    assert.strictEqual(e.travar('zz-1'), true);
+    assert.strictEqual(e.travar('ZZ-1'), false, 'já travado');
+    const outro = GE.criar({ arquivo: path.join(tmp, 'a2', 'est.json') });   /* a Localização usa OUTRA instância no mesmo arquivo */
+    assert.deepStrictEqual([outro.definir({ endereco: 'B01-1', sku: 'zz-1', qtd: 9 }).travado, outro.mover({ de: 'B01-1', para: 'E05-3', sku: 'Zz-1' }).travado], [true, true]);
+    assert.strictEqual(outro.definir({ endereco: 'B01-1', sku: 'nunca', qtd: 1 }).ok, true, 'só o produto travado');
+    assert.strictEqual(GE.criar({ arquivo: path.join(tmp, 'a3', 'est.json') }).definir({ endereco: 'B01-1', sku: 'zz-1', qtd: 1 }).ok, true, 'a trava é do arquivo da empresa');
+    e.soltar('zz-1');
+    assert.strictEqual(outro.definir({ endereco: 'B01-1', sku: 'zz-1', qtd: 5 }).ok, true, 'soltou');
+    /* arquivo de antes, sem "zerados": lê e grava normal */
+    fs.writeFileSync(path.join(tmp, 'a2', 'velho.json'), JSON.stringify({ itens: { 'A01-0-1': { X: { sku: 'x', qtd: 1 } } }, mov: [] }));
+    const v = GE.criar({ arquivo: path.join(tmp, 'a2', 'velho.json') });
+    assert.deepStrictEqual([v.resumo().produtos.length, v.definir({ endereco: 'A01-0-1', sku: 'x', qtd: 0 }).ok, v.resumo().produtos[0].total], [1, true, 0]); }
+
   /* ═══ B ═══ */
   const ENV = 'TESTE_APR_DEPOSITO_GERAL';
   function mundo(pasta, o) {
@@ -97,7 +127,7 @@ function blingFalso() {
     const cache = path.join(tmp, pasta);
     const B = blingFalso();
     const relogio = { t: T0 };
-    const fila = {};
+    const fila = {}, ganchos = { fila: null };
     const ctx = {
       prefixo: '/' + pasta, marca: require(path.join(raiz, pasta, 'painel-marca.js')), CACHE_DIR: cache, envDeposito: ENV,
       readBody: async (req) => { if (req.corpo === 'quebrado') throw new Error('json'); return req.corpo; },
@@ -105,7 +135,7 @@ function blingFalso() {
       json: (res, st, obj) => { res.st = st; res.o = obj; },
       ehAdmin: (n) => n === 'diego', lerAdmins: () => (o.semAdmins ? [] : ['diego']),
       blingGet: B.get, blingWrite: B.write, PAUSA_MS: 0, sleep: async () => {}, agora: () => relogio.t,
-      filaDe: async (sku) => fila[String(sku).toUpperCase()] || { atendido: 0, aguardando: 0, pedidos: 0 },
+      filaDe: async (sku) => { if (ganchos.fila) await ganchos.fila(sku); return fila[String(sku).toUpperCase()] || { atendido: 0, aguardando: 0, pedidos: 0 }; },
     };
     const h = R.criar(ctx);
     const chama = async (method, caminho, cookie, corpo) => {
@@ -114,7 +144,7 @@ function blingFalso() {
       return Object.assign(res, { tratou });
     };
     const est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
-    return { ctx, chama, B, relogio, fila, est, cache };
+    return { ctx, chama, B, relogio, fila, est, cache, ganchos };
   }
   assert.throws(() => R.criar({ prefixo: '/x' }), /falta json/);
 
@@ -260,6 +290,42 @@ function blingFalso() {
       x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: ['P1', 'P2', 'P3', 'P4'].map((c) => ({ chave: c, contado: 1, bling: 0 })) });
       assert.deepStrictEqual([x.o.itens.length, x.o.itens[3].parou], [4, true], 'parou depois da 3ª');
       M.B.falhaSaldo = false; }
+    /* contado ZERO: aparece com a baixa inteira (é alerta: só um a um) e aprova até zero */
+    { M.B.add(300, 'ZERO1'); M.B.saldo['300'] = 5;
+      M.est.definir({ endereco: 'A01-0-1', sku: 'zero1', qtd: 3, produto: { id: 300 }, quem: 'joao', agora: M.relogio.t });
+      M.est.definir({ endereco: 'A01-0-1', sku: 'zero1', qtd: 0, quem: 'joao', agora: M.relogio.t + 1 });
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('ZERO1').total, por('ZERO1').bling, por('ZERO1').delta, por('ZERO1').alerta, por('ZERO1').zerado], [0, 5, -5, true, { em: 'A01-0-1', por: 'joao' }]);
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'ZERO1', contado: 0, bling: 5, um_a_um: true }] });
+      assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['300']], [true, -5, 0], 'baixa até zero'); }
+    /* o estoquista mexendo no produto ENQUANTO o admin aprova: a contagem está travada, e o lançado é o que foi conferido */
+    { M.B.add(301, 'TRV'); M.B.saldo['301'] = 2;
+      M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 4, produto: { id: 301 }, quem: 'joao', agora: M.relogio.t });
+      const tentativas = [];
+      M.ganchos.fila = async (sku) => { if (sku.toUpperCase() === 'TRV') tentativas.push(M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 20 }), M.est.mover({ de: 'A01-0-2', para: 'E05-3', sku: 'trv', qtd: 1 })); };
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'TRV', contado: 4, bling: 2 }] });
+      M.ganchos.fila = null;
+      assert.deepStrictEqual([tentativas.map((r) => r.travado), x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['301']], [[true, true], true, 2, 4], 'travado durante; lançou a diferença conferida');
+      assert.strictEqual(M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 5 }).ok, true, 'soltou depois');
+      /* e solta também quando o item é recusado */
+      M.ganchos.fila = async () => {};
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'TRV', contado: 99, bling: 4 }] });
+      M.ganchos.fila = null;
+      assert.ok(/a contagem mudou/.test(x.o.itens[0].erro) && M.est.definir({ endereco: 'A01-0-2', sku: 'trv', qtd: 5 }).ok, 'recusado: solta'); }
+    /* a rota da Localização responde 409 com o produto travado */
+    if (pasta === 'girassol-backup-offline') {
+      const G = require('../lib/galpao-enderecos');
+      G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, aptos: 2 }).enderecos, 'x');
+      const Lc = require('../lib/checkout/rotas-galpao-local').criar({ prefixo: P, marca: M.ctx.marca, readJson: () => ({}), CACHE_DIR: M.cache, MANIFEST_FILE: '/x', CONFERIDOS_FILE: '/x',
+        readBody: async (rq) => rq.corpo, validarSessao: () => ({ nome: 'joao' }), json: (res, st, o) => { res.st = st; res.o = o; } });
+      const res = {};
+      M.est.travar('trv');
+      await Lc({ headers: {}, corpo: { codigo: 'A01-0-1', sku: 'trv', qtd: 3 } }, res, new URL('http://x' + P + '/localizacao-definir'), 'POST');
+      assert.deepStrictEqual([res.st, res.o.travado], [409, true]);
+      await Lc({ headers: {}, corpo: { de: 'A01-0-2', para: 'A01-0-1', sku: 'trv' } }, res, new URL('http://x' + P + '/localizacao-mover'), 'POST');
+      assert.deepStrictEqual([res.st, res.o.travado], [409, true]);
+      M.est.soltar('trv');
+    }
     /* corpo e lista vazios */
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', 'quebrado');
     assert.strictEqual(x.st, 400);
@@ -292,6 +358,7 @@ function blingFalso() {
     assert.ok(lp.includes('conferi os pedidos') && lp.includes('🛒 3 em pedidos (1 atendido · 2 aguardando)') && !lp.includes('class="sel"'), lp);
     const lc = F.linha(Object.assign({}, base, { estado: 'conferir', bloqueio: 'o último lançamento ficou sem confirmação do Bling — confira lá e diga se entrou' }), 1);
     assert.ok(lc.includes('Entrou no Bling') && lc.includes('Não entrou') && !lc.includes('Aprovar'), lc);
+    assert.ok(F.linha(Object.assign({}, base, { zerado: { em: 'A01-0-1', por: 'joao' }, total: 0 }), 4).includes('contado ZERO — tirado de A01-0-1 por joao'), 'o zero aparece como zero');
     assert.ok(F.linha(Object.assign({}, base, { alerta: true, delta: -20 }), 2).includes('🔴 diferença grande') && F.linha(Object.assign({}, base, { delta: -3 }), 3).includes('Aprovar -3')); }
 
   /* ═══ C ═══ */
