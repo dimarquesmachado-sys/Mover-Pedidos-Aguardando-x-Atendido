@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aprovar contagem · {{NOME}}</title>
 <!--
-  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a1 — só admin
-  Por produto: o CONTADO (soma dos endereços da 📍 Localização) × o saldo FÍSICO do Bling no depósito da empresa.
+  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a2 — só admin
+  Por produto: o CONTADO (soma dos endereços da 📍 Localização) × o saldo FÍSICO do Bling no depósito da empresa NA HORA
+  DA CONTAGEM (a2, revisão de 30/11: o que vendeu depois da contagem não vira sobra).
   Aprovar lança a diferença nesse depósito (entrada se contou mais, saída se contou menos). Produto com pedido em
   aberto fica bloqueado (a venda confunde a diferença) até marcar que conferiu; diferença grande só um a um.
 -->
@@ -68,7 +69,7 @@
 
   <div class="carta" style="overflow-x:auto">
     <table class="tab">
-      <thead><tr><th></th><th></th><th>Produto</th><th class="col-loc">Onde</th><th class="n">Contado</th><th class="n">Bling</th><th class="n">Diferença</th><th></th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="fTodos" title="marcar todos os liberados"></th><th></th><th>Produto</th><th class="col-loc">Onde</th><th class="n">Contado</th><th class="n">Bling</th><th class="n">Diferença</th><th></th></tr></thead>
       <tbody id="lista"><tr><td colspan="8" class="msg">carregando…</td></tr></tbody>
     </table>
   </div>
@@ -81,11 +82,16 @@
   <div class="carta msg" style="line-height:1.6">
     <b style="color:var(--texto)">Como funciona:</b> o <b style="color:var(--texto)">contado</b> é a soma de todos os endereços
     onde o produto foi lançado na 📍 Localização. O <b style="color:var(--texto)">Bling</b> é o saldo físico no depósito da
-    empresa. Aprovar lança a <b style="color:var(--texto)">diferença</b> nesse depósito: + vira entrada (com o custo do
-    cadastro), − vira saída. O que você aprova é o que está na tela: se o contado ou o saldo mudar antes, o lançamento é
-    recusado e pede pra atualizar.<br>
-    <b style="color:var(--texto)">🛒 pedido em aberto</b>: a unidade vendida pode estar na prateleira (contada) e já baixada no
-    Bling, ou já na separação (não contada) — a diferença pode ser a venda. Fica bloqueado; marque "conferi" pra liberar.<br>
+    empresa <b style="color:var(--texto)">na hora em que foi contado</b> — o que vendeu depois saiu da prateleira e do Bling
+    juntos, então não muda a diferença (o "agora" aparece embaixo, só pra comparar). Aprovar lança a
+    <b style="color:var(--texto)">diferença</b> nesse depósito: + vira entrada (com o custo do cadastro), − vira saída. O que
+    você aprova é o que está na tela: se o contado ou o saldo mudar antes, o lançamento é recusado e pede pra atualizar.<br>
+    <b style="color:var(--texto)">⚠️ sem o Bling da hora da contagem</b> (contado antes desta versão, o Bling não respondeu, ou
+    o Bling mudou entre a contagem de um endereço e a de outro): a diferença é contra o Bling de AGORA — o que vendeu
+    depois da contagem aparece como sobra. Só um a um; o seguro é recontar (✏️ Contei) os endereços dele.<br>
+    <b style="color:var(--texto)">🛒 pedido em aberto</b> na hora da contagem: a unidade vendida podia estar na prateleira
+    (contada) e já baixada no Bling, ou já na separação (não contada) — a diferença pode ser a venda. Fica bloqueado;
+    marque "conferi" pra liberar.<br>
     <b style="color:var(--texto)">🔴 diferença grande</b> (5+ unidades e 20%+ do saldo): só aprova um a um.<br>
     Produto que nunca foi contado não aparece aqui — o que não foi bipado não entra.
   </div>
@@ -114,19 +120,25 @@ async function api(caminho, corpo){
   return j;
 }
 
-/* o que dá pra aprovar marcando a caixinha (o "aprovar os marcados" nunca leva alerta nem bloqueado) */
-function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta; }
-function textoFila(f){
+/* o que dá pra aprovar marcando a caixinha (o "aprovar os marcados" nunca leva alerta, bloqueado, nem quem não tem o
+   Bling da hora da contagem) */
+function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta && x.base === 'contagem'; }
+/* a base da diferença: o saldo da hora da contagem; sem ele, o de agora */
+function baseDe(x){ return x.base === 'contagem' ? x.bling_contagem : x.bling; }
+function textoFila(f, naContagem){
   if (!f) return '';
-  const n = (f.atendido || 0) + (f.aguardando || 0);
-  return n ? '🛒 ' + n + ' em pedidos (' + [f.atendido ? f.atendido + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')' : (f.aguardando_incompleto ? '🛒 aguardando ainda carregando do Bling' : '');
+  const n = (f.atendido || 0) + (f.aguardando || 0), quando = naContagem ? ' na hora da contagem' : '';
+  return n ? '🛒 ' + n + ' em pedidos' + quando + ' (' + [f.atendido ? f.atendido + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')'
+    : (f.aguardando_incompleto || f.incompleto) ? '🛒 o aguardando ainda carregava do Bling' + quando : '';
 }
 
 function linha(x, i){
   const bloqueado = x.bloqueio && x.bloqueio !== 'pedidos';
+  const contagem = x.base === 'contagem', b = baseDe(x);
   const tags = (x.zerado ? '<span class="tag alerta">contado ZERO — tirado de ' + esc(x.zerado.em) + (x.zerado.por ? ' por ' + esc(x.zerado.por) : '') + '</span> ' : '') +
     (x.alerta ? '<span class="tag alerta">🔴 diferença grande</span> ' : '') +
-    (x.bloqueio === 'pedidos' ? '<span class="tag pedido">' + esc(textoFila(x.fila)) + '</span> ' : '') +
+    (!contagem && x.incerta ? '<span class="tag alerta">⚠️ sem o Bling da hora da contagem: ' + esc(x.incerta) + ' — a diferença é contra o Bling de AGORA (o que vendeu depois aparece como sobra). Só um a um; o seguro é recontar.</span> ' : '') +
+    (x.bloqueio === 'pedidos' ? '<span class="tag pedido">' + esc(textoFila(contagem ? x.fila_contagem : x.fila, contagem)) + '</span> ' : '') +
     (bloqueado ? '<span class="tag bloq">' + esc(x.bloqueio) + '</span>' : '');
   let acoes = '';
   if (x.estado === 'conferir') acoes = '<button data-a="entrou" data-i="' + i + '">Entrou no Bling</button><button data-a="naoentrou" data-i="' + i + '">Não entrou</button>';
@@ -139,7 +151,8 @@ function linha(x, i){
     (x.ultima && x.ultima.erro ? '<div class="res menos">último: ' + esc(x.ultima.erro) + '</div>' : '') +
     (resultados[x.chave] ? '<div class="res menos">⚠️ não aprovado agora: ' + esc(resultados[x.chave]) + '</div>' : '') + '<div class="res" data-res></div></td>' +
     '<td class="col-loc loc">' + x.locais.map((l) => esc(l.endereco) + ': ' + l.qtd).join('<br>') + '<br><span class="ids">' + esc(quando(x.ultimo_em)) + '</span></td>' +
-    '<td class="n">' + x.total + '</td><td class="n">' + (x.bling == null ? '—' : x.bling) + '</td><td class="n">' + sinal(x.delta) + '</td>' +
+    '<td class="n">' + x.total + '</td><td class="n">' + (b == null ? '—' : b) + '<div class="ids">' + (contagem ? 'na contagem' + (x.ref_em ? ' ' + esc(quando(x.ref_em)) : '') +
+      (x.bling != null && x.bling !== b ? ' · agora ' + x.bling : '') : 'agora') + '</div></td><td class="n">' + sinal(x.delta) + '</td>' +
     '<td class="acoes">' + acoes + '</td></tr>';
 }
 
@@ -148,6 +161,7 @@ function desenhar(){
   const so = $('fSoDif').checked;
   const vis = dados.produtos.map((x, i) => [x, i]).filter(([x]) => !so || x.delta !== 0 || x.estado !== 'pendente');
   $('lista').innerHTML = vis.length ? vis.map(([x, i]) => linha(x, i)).join('') : '<tr><td colspan="8" class="msg">Nada pendente' + (so ? ' com diferença' : '') + '.</td></tr>';
+  $('fTodos').checked = false;
   $('btTodos').disabled = !document.querySelector('.sel:checked');
   $('aprovados').innerHTML = dados.aprovados.length ? dados.aprovados.map((a) => esc(a.sku) + ' · ' + a.total + (a.ultima && a.ultima.operacao ? ' (' + (a.ultima.delta > 0 ? '+' : '') + a.ultima.delta + ' ' + (a.ultima.operacao === 'E' ? 'entrada' : 'saída') + ')' : ' (conferia)') +
     ' · ' + esc(quando(a.ultima && (a.ultima.resolvido_em || a.ultima.quando))) + ' · ' + esc((a.ultima && (a.ultima.resolvido_por || a.ultima.quem)) || '')).join('<br>') : 'nenhum ainda';
@@ -168,17 +182,28 @@ async function carregar(resultado){
   } catch (e) { msg((resultado ? resultado.texto + ' · ' : '') + '⚠️ ' + e.message, 'erro'); }
 }
 
+/* em LOTES de 20 (o servidor lança um por vez, com pausa): cada pedido volta em segundos e a tela mostra o andamento —
+   um lote de 300 numa requisição só ficava minutos sem resposta (e o servidor corta em 100) */
+const LOTE = 20;
 async function aprovar(itens, origem){
-  msg('lançando no Bling… (' + itens.length + ')');
   $('btTodos').disabled = true;
-  try {
-    const j = await api('/galpao-aprovar-aplicar', { itens });
-    const ok = j.itens.filter((r) => r.ok).length, falhas = j.itens.filter((r) => !r.ok && !r.parou);
-    const parou = j.itens.find((r) => r.parou);
-    for (const r of j.itens) { if (!r.chave) continue; if (r.ok) delete resultados[r.chave]; else resultados[r.chave] = r.erro || 'não aprovado'; }
-    await carregar({ texto: '✅ ' + ok + ' aprovado(s)' + (falhas.length ? ' · ⚠️ ' + falhas.length + ' não: ' + falhas.map((r) => r.chave + ' — ' + r.erro).join(' | ') : '') + (parou ? ' · ' + parou.erro : ''),
-      tipo: falhas.length || parou ? 'erro' : 'ok' });
-  } catch (e) { msg('⚠️ ' + e.message, 'erro'); if (origem) origem.disabled = false; }
+  const todos = [];
+  let erro = null;
+  for (let i = 0; i < itens.length && !erro; i += LOTE) {
+    msg('lançando no Bling… ' + Math.min(i + LOTE, itens.length) + ' de ' + itens.length);
+    try {
+      const j = await api('/galpao-aprovar-aplicar', { itens: itens.slice(i, i + LOTE) });
+      todos.push(...j.itens);
+      if (j.itens.some((r) => r.parou)) break;
+    } catch (e) { erro = e; }
+  }
+  const ok = todos.filter((r) => r.ok).length, falhas = todos.filter((r) => !r.ok && !r.parou);
+  const parou = todos.find((r) => r.parou), avisos = todos.filter((r) => r.ok && r.aviso);
+  for (const r of todos) { if (!r.chave) continue; if (r.ok) delete resultados[r.chave]; else resultados[r.chave] = r.erro || 'não aprovado'; }
+  if (erro && !todos.length) { msg('⚠️ ' + erro.message, 'erro'); if (origem) origem.disabled = false; return; }
+  await carregar({ texto: '✅ ' + ok + ' aprovado(s)' + (falhas.length ? ' · ⚠️ ' + falhas.length + ' não: ' + falhas.map((r) => r.chave + ' — ' + r.erro).join(' | ') : '') + (parou ? ' · ' + parou.erro : '') +
+    (avisos.length ? ' · ' + avisos.map((r) => r.chave + ': ' + r.aviso).join(' | ') : '') + (erro ? ' · ⚠️ parei no meio: ' + erro.message + ' — atualize e confira o que falta' : ''),
+    tipo: falhas.length || parou || erro || avisos.length ? 'erro' : 'ok' });
 }
 
 document.addEventListener('click', async (ev) => {
@@ -190,7 +215,7 @@ document.addEventListener('click', async (ev) => {
     const forcar = !!document.querySelector('input[data-a="forcar"][data-i="' + bt.dataset.i + '"]:checked');
     if (x.bloqueio === 'pedidos' && !forcar) { msg('⚠️ ' + x.sku + ': tem pedido em aberto — marque "conferi os pedidos" antes', 'erro'); return; }
     bt.disabled = true;
-    await aprovar([{ chave: x.chave, contado: x.total, bling: x.bling, forcar, um_a_um: true }], bt);
+    await aprovar([{ chave: x.chave, contado: x.total, bling: baseDe(x), base: x.base, forcar, um_a_um: true }], bt);
   } else if (bt.dataset.a === 'entrou' || bt.dataset.a === 'naoentrou') {
     bt.disabled = true;
     try { await api('/galpao-aprovar-resolver', { chave: x.chave, entrou: bt.dataset.a === 'entrou' }); await carregar(); }
@@ -198,9 +223,14 @@ document.addEventListener('click', async (ev) => {
   }
 });
 document.addEventListener('change', (ev) => { if (ev.target.classList && ev.target.classList.contains('sel')) $('btTodos').disabled = !document.querySelector('.sel:checked'); });
+/* marcar todos = todos os liberados que estão NA TELA (o filtro "só com diferença" vale) */
+$('fTodos').addEventListener('change', () => {
+  for (const c of document.querySelectorAll('.sel')) c.checked = $('fTodos').checked;
+  $('btTodos').disabled = !document.querySelector('.sel:checked');
+});
 $('btTodos').addEventListener('click', () => {
   const itens = [...document.querySelectorAll('.sel:checked')].map((c) => dados.produtos[Number(c.dataset.i)]).filter(marcavel)
-    .map((x) => ({ chave: x.chave, contado: x.total, bling: x.bling }));
+    .map((x) => ({ chave: x.chave, contado: x.total, bling: baseDe(x), base: x.base }));
   if (itens.length) aprovar(itens, $('btTodos'));
 });
 $('btAtualizar').addEventListener('click', () => carregar());

@@ -3,6 +3,10 @@
    A. o que tem em cada endereço (lib/galpao-estoque): lança, troca (não soma), tira, o mesmo produto em vários lugares
       soma no total, SKU sem diferença de caixa, De → Para parcial e total, as recusas, o histórico, o resumo por produto,
       e o arquivo ilegível NÃO vira vazio (recusa e não apaga);
+   A2. a REFERÊNCIA da contagem (revisão de 30/11): cada contagem — e cada "não está aqui" — guarda o saldo do Bling e a
+      fila DAQUELA hora (nasce pendente, a foto entra uma vez e só na contagem dela); mover leva junto (mesmo saldo junta,
+      outro vira misto); aprovado fixa no número aprovado; o ambíguo que entrou desloca só as de antes; a rota tira a foto
+      depois de gravar (id guardado = 1 chamada; sem depósito, Bling fora ou parado: o motivo; não espera Bling parado);
    B. a fila de pedidos de cada produto: ATENDIDO pelo manifesto do checkout (fora conferido, Full e sem snapshot; kit
       explode), AGUARDANDO pelo Bling (só a situação certa, kit pelo cache de kits ou pelo detalhe do produto, o pedido que
       ainda está no manifesto conta uma vez só), lista no máximo a cada 5 min, detalhe lido uma vez, teto de 25 por vez, o
@@ -36,6 +40,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   assert.deepStrictEqual(est.doEndereco('A01-0-1'), { ok: true, itens: [] }, 'sem arquivo = nada contado');
   let r = est.definir({ endereco: 'A01-0-1', sku: ' abc-1 ', qtd: 5, produto: { nome: 'Lixa 125', ean: '7891234567895', img: 'https://x/i.png', id: 11 }, quem: 'joao', agora: T0 });
   const item1 = { endereco: 'A01-0-1', sku: 'abc-1', qtd: 5, nome: 'Lixa 125', ean: '7891234567895', img: 'https://x/i.png', id: '11', contado_em: '2026-12-01T10:00:00.000Z', contado_por: 'joao' };
+  /* a contagem nasce com a referência PENDENTE (a foto do Bling que a rota tira depois), ligada pelo id */
+  assert.deepStrictEqual([r.referencia.sku, r.referencia.produto_id, r.item.ref.pendente, r.item.ref.id === r.referencia.id, r.item.ref.em], ['abc-1', '11', true, true, item1.contado_em]);
+  delete r.referencia; delete r.item.ref;
   assert.deepStrictEqual(r, { ok: true, item: item1, de: 0, locais: [{ endereco: 'A01-0-1', qtd: 5, contado_em: item1.contado_em, contado_por: 'joao' }] });
   /* o mesmo produto (caixa diferente) no mesmo lugar: o número SUBSTITUI, e o que não veio do produto fica */
   r = est.definir({ endereco: 'A01-0-1', sku: 'ABC-1', qtd: 3, quem: 'maria', agora: T0 + 1000 });
@@ -91,13 +98,83 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   for (const f of [() => est.doEndereco('A01-0-1'), () => est.ondeEsta('abc-1'), () => est.resumo(), () => est.movimentos()]) assert.strictEqual(f().ok, false);
   fs.writeFileSync(arqA, antesA);
 
+  /* ═══ A2 — a REFERÊNCIA da contagem (revisão de 30/11): o saldo do Bling e a fila da HORA em que cada endereço foi
+     contado; o "não está aqui" também; mover leva junto; a aprovação fixa; o ambíguo que entrou desloca as de antes ═══ */
+  { const arq = path.join(tmp, 'ref', 'est.json'), e = GE.criar({ arquivo: arq });
+    const refs = (k) => (e.resumo().produtos.find((p) => p.chave === k) || {}).refs;
+    const sem = (l) => l.map((r) => { const o = Object.assign({}, r); delete o.id; return o; });
+    let a = e.definir({ endereco: 'A01-0-1', sku: 'r1', qtd: 5, produto: { id: 77 }, quem: 'joao', agora: T0 });
+    assert.deepStrictEqual(sem(refs('R1')), [{ endereco: 'A01-0-1', em: new Date(T0).toISOString(), pendente: true }], 'nasce pendente');
+    assert.deepStrictEqual(e.referencia({ sku: 'R1', id: 'outro', bling: 3 }), { ok: true, achou: 0 }, 'foto de outra contagem não entra');
+    assert.deepStrictEqual(e.referencia({ sku: 'r1', id: a.referencia.id, bling: '4', fila: { atendido: 2, aguardando: -1, aguardando_incompleto: 1 } }), { ok: true, achou: 1 });
+    assert.deepStrictEqual(sem(refs('R1')), [{ endereco: 'A01-0-1', em: new Date(T0).toISOString(), bling: 4, fila: { atendido: 2, aguardando: 0, incompleto: true } }], 'a foto: saldo e fila da hora');
+    assert.deepStrictEqual(e.referencia({ sku: 'r1', id: a.referencia.id, bling: 9 }), { ok: true, achou: 0 }, 'a foto entra uma vez só');
+    /* contou de novo antes da foto chegar: a foto velha não cai na contagem nova */
+    const velha = e.definir({ endereco: 'A01-0-2', sku: 'r1', qtd: 2, agora: T0 + 1 }).referencia.id;
+    const nova = e.definir({ endereco: 'A01-0-2', sku: 'r1', qtd: 3, agora: T0 + 2 }).referencia.id;
+    assert.deepStrictEqual([e.referencia({ sku: 'r1', id: velha, bling: 1 }).achou, e.referencia({ sku: 'r1', id: nova, bling: null, erro: 'HTTP 503' }).achou], [0, 1]);
+    assert.deepStrictEqual(sem(refs('R1'))[1], { endereco: 'A01-0-2', em: new Date(T0 + 2).toISOString(), bling: null, fila: null, erro: 'HTTP 503' }, 'sem saldo: o motivo fica');
+    e.referencia({ sku: 'r1', id: e.definir({ endereco: 'A01-0-2', sku: 'r1', qtd: 3, agora: T0 + 3 }).referencia.id });
+    assert.strictEqual(sem(refs('R1'))[1].erro, 'sem o saldo do Bling', 'sem saldo e sem motivo: um motivo');
+    e.referencia({ sku: 'r1', id: e.definir({ endereco: 'A01-0-2', sku: 'r1', qtd: 3, agora: T0 + 4 }).referencia.id, bling: 4 });
+    /* o "não está aqui" também é contagem: guarda a foto dele */
+    const z = e.definir({ endereco: 'E05-3', sku: 'r1', qtd: 0, agora: T0 + 5 });
+    assert.deepStrictEqual(sem(refs('R1')).map((r) => [r.endereco, r.zero, r.pendente, r.bling]), [['A01-0-1', undefined, undefined, 4], ['A01-0-2', undefined, undefined, 4], ['E05-3', true, true, undefined]]);
+    e.referencia({ sku: 'r1', id: z.referencia.id, bling: 4 });
+    assert.deepStrictEqual(refs('R1').map((r) => r.bling), [4, 4, 4]);
+    /* contar o endereço de novo substitui o "não está aqui" DELE (Codex #1024); o de outro endereço fica */
+    { const z1 = e.definir({ endereco: 'Z01-1', sku: 'r4', qtd: 0, agora: T0 + 5 }).referencia.id; e.referencia({ sku: 'r4', id: z1, bling: 5 });
+      const z2 = e.definir({ endereco: 'Z01-2', sku: 'r4', qtd: 0, agora: T0 + 5 }).referencia.id; e.referencia({ sku: 'r4', id: z2, bling: 5 });
+      const z3 = e.definir({ endereco: 'Z01-1', sku: 'r4', qtd: 0, agora: T0 + 6 }).referencia.id; e.referencia({ sku: 'r4', id: z3, bling: 4 });
+      assert.deepStrictEqual(refs('R4').map((r) => [r.endereco, r.bling]), [['Z01-2', 5], ['Z01-1', 4]], 'zerar de novo: fica só o último daquele endereço');
+      const c = e.definir({ endereco: 'Z01-2', sku: 'r4', qtd: 3, agora: T0 + 7 }).referencia.id; e.referencia({ sku: 'r4', id: c, bling: 4 });
+      assert.deepStrictEqual(refs('R4').map((r) => [r.endereco, r.bling, !!r.zero]), [['Z01-2', 4, false], ['Z01-1', 4, true]], 'contou onde tinha zerado: a contagem substitui o zero'); }
+    /* mover leva a foto (não é contagem nova): pro endereço vazio, a mesma; pro que tem o MESMO saldo, junta; outro saldo = misto */
+    e.mover({ de: 'A01-0-1', para: 'B01-1', sku: 'r1', qtd: 2, agora: T0 + 6 });
+    assert.deepStrictEqual(sem(refs('R1')).filter((r) => !r.zero).map((r) => [r.endereco, r.bling, r.em]), [['A01-0-1', 4, new Date(T0).toISOString()], ['A01-0-2', 4, new Date(T0 + 4).toISOString()], ['B01-1', 4, new Date(T0).toISOString()]]);
+    e.mover({ de: 'B01-1', para: 'A01-0-2', sku: 'r1', qtd: 1, agora: T0 + 7 });
+    const ja = refs('R1').find((r) => r.endereco === 'A01-0-2');
+    assert.deepStrictEqual([ja.bling, ja.em, ja.fila, ja.misto], [4, new Date(T0 + 4).toISOString(), { atendido: 2, aguardando: 0, incompleto: true }, undefined], 'mesmo saldo: junta (a hora mais nova, a fila maior)');
+    e.referencia({ sku: 'r1', id: e.definir({ endereco: 'C01-1', sku: 'r1', qtd: 1, agora: T0 + 8 }).referencia.id, bling: 6 });
+    e.mover({ de: 'C01-1', para: 'A01-0-2', sku: 'r1', agora: T0 + 9 });
+    assert.deepStrictEqual(sem(refs('R1')).find((r) => r.endereco === 'A01-0-2'), { endereco: 'A01-0-2', em: new Date(T0 + 9).toISOString(), misto: true, bling: null }, 'saldos diferentes no mesmo lugar: misto');
+    /* foto ainda pendente que vai junto no mover: chega nos dois */
+    const pend = e.definir({ endereco: 'D01-1', sku: 'r2', qtd: 4, agora: T0 + 10 }).referencia.id;
+    e.mover({ de: 'D01-1', para: 'D01-2', sku: 'r2', qtd: 1, agora: T0 + 11 });
+    assert.deepStrictEqual(e.referencia({ sku: 'r2', id: pend, bling: 8 }).achou, 2);
+    assert.deepStrictEqual(refs('R2').map((r) => [r.endereco, r.bling]), [['D01-1', 8], ['D01-2', 8]]);
+    /* aprovado: todas viram o número aprovado; os "não está aqui" somem */
+    assert.deepStrictEqual(e.fixarReferencias('R1', 6, T0 + 20), { ok: true });
+    assert.deepStrictEqual(sem(refs('R1')).map((r) => [r.endereco, r.bling, r.aprovado, r.em]), [['A01-0-1', 6, true, new Date(T0 + 20).toISOString()], ['A01-0-2', 6, true, new Date(T0 + 20).toISOString()], ['B01-1', 6, true, new Date(T0 + 20).toISOString()]]);
+    /* contado ZERO aprovado: fica um só, no zero */
+    e.definir({ endereco: 'D01-3', sku: 'r3', qtd: 0, agora: T0 + 21 }); e.definir({ endereco: 'D01-4', sku: 'r3', qtd: 0, agora: T0 + 22 });
+    e.fixarReferencias('r3', 0, T0 + 23);
+    assert.deepStrictEqual(sem(refs('R3')), [{ zero: true, endereco: 'D01-4', em: new Date(T0 + 23).toISOString(), bling: 0, aprovado: true }]);
+    assert.deepStrictEqual([e.fixarReferencias('', 1).ok, e.fixarReferencias('r1', 'x').ok], [false, false]);
+    /* o ambíguo que ENTROU: as fotos de antes dele ganham a diferença; as de depois, a pendente e o misto não */
+    e.referencia({ sku: 'r2', id: e.definir({ endereco: 'D01-5', sku: 'r2', qtd: 1, agora: T0 + 40 }).referencia.id, bling: 10 });
+    e.definir({ endereco: 'D01-6', sku: 'r2', qtd: 1, agora: T0 + 41 });
+    assert.deepStrictEqual(e.deslocarReferencias('r2', 2, new Date(T0 + 30).toISOString()), { ok: true });
+    assert.deepStrictEqual(refs('R2').map((r) => [r.endereco, r.bling, !!r.pendente]), [['D01-1', 10, false], ['D01-2', 10, false], ['D01-5', 10, false], ['D01-6', undefined, true]]);
+    assert.deepStrictEqual([e.deslocarReferencias('r2', 'x', 'y').ok, e.deslocarReferencias('r2', 1, '').ok], [false, false]);
+    /* o pedido mal formado e o arquivo ilegível */
+    assert.deepStrictEqual(e.referencia({ sku: '', id: 'x' }), { ok: false, erro: 'falta o produto ou a contagem' });
+    const salvo = fs.readFileSync(arq, 'utf8'); fs.writeFileSync(arq, '{x');
+    assert.deepStrictEqual([e.referencia({ sku: 'r1', id: 'x', bling: 1 }).ok, e.fixarReferencias('r1', 1).ok, e.deslocarReferencias('r1', 1, 'z').ok, fs.readFileSync(arq, 'utf8')], [false, false, false, '{x']);
+    fs.writeFileSync(arq, salvo);
+    /* arquivo de antes da referência: lê, e a contagem antiga sai "sem" */
+    fs.writeFileSync(path.join(tmp, 'ref', 'velho.json'), JSON.stringify({ itens: { 'A01-0-1': { X: { sku: 'x', qtd: 1 } } }, mov: [], zerados: {} }));
+    const v = GE.criar({ arquivo: path.join(tmp, 'ref', 'velho.json') });
+    assert.deepStrictEqual(v.resumo().produtos[0].refs, [{ endereco: 'A01-0-1', sem: true }]);
+    assert.strictEqual(v.definir({ endereco: 'A01-0-2', sku: 'x', qtd: 0 }).ok, true, 'e grava normal'); }
+
   /* ═══ B e C ═══ */
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 1, aptos: 2 }).enderecos, 'x');
   G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 5, nivelDe: 1, nivelAte: 6 }).enderecos, 'x');
   const SIT = 745122;
   function mundo(pasta, opcoes) {
     const o = opcoes || {};
-    const cache = path.join(tmp, pasta);
+    const cache = o.dir || path.join(tmp, pasta);
     const relogio = { t: T0 };
     const chamadas = [], kit = [], locBling = [];
     const bling = o.bling || {};
@@ -119,7 +196,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         locBling.push([sku, loc, op]);
         return gravar.falha ? { ok: false, erro: gravar.falha } : { ok: true, sku, localizacao: loc };
       },
-      blingEsperaMs: 300, blingPrazoMs: o.prazo || 2000,
+      blingEsperaMs: 300, blingPrazoMs: o.prazo || 2000, envDeposito: o.env, refEsperaMs: o.refEspera, refPrazoMs: o.refPrazo,
     };
     const h = R.criar(ctx);
     const chama = async (method, caminho, cookie, corpo) => {
@@ -392,6 +469,76 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   { const M = mundo('good-checkout-offline', { semGravar: true, bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } });
     const x = await M.chama('POST', '/good-checkout-offline/localizacao-definir', 'ok', { codigo: 'E05-4', sku: 'sem-gravar', qtd: 1 });
     assert.deepStrictEqual([x.st, x.o.bling], [200, { ok: false, erro: 'a gravação da localização no Bling não está ligada nesta empresa' }]); }
+  /* a FOTO do Bling na hora da contagem (revisão de 30/11): depois de gravar, o saldo no depósito da empresa e a fila
+     de pedidos daquela hora ficam na contagem — pelo id guardado (1 chamada) ou achando pelo código; sem depósito, Bling
+     fora ou parado, o motivo fica; a resposta não espera um Bling parado; kit recusado e mover não leem o Bling */
+  { const ENV = 'TESTE_LOC_DEPOSITO', dir = path.join(tmp, 'foto');
+    const saldo = { 41: 7 }, est = { parado: false, falha: false };
+    grava(path.join(dir, 'manifest.json'), { 601: {} });
+    grava(path.join(dir, '601', 'pedido.json'), { itens: [{ sku: 'foto-1', qtd: 2 }] });
+    const M = mundo('girassol-backup-offline', { dir, env: ENV, refEspera: 150, refPrazo: 400,
+      kits: { 'KIT-F': { kit: true, sabido: true, motivo: 'composicao', componentes: [] } },
+      bling: {
+        '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }),
+        '/produtos': (p) => { const c = decodeURIComponent(/codigo=([^&]+)/.exec(p)[1]).toUpperCase(); return { ok: true, data: { data: c === 'FOTO-2' ? [{ id: 42, codigo: 'FOTO-2' }] : [] } }; },
+        '/estoques/saldos/:id': (p) => (est.parado ? new Promise(() => {}) : est.falha ? { ok: false, status: 503 }
+          : { ok: true, data: { data: Object.keys(saldo).filter((id) => p.includes('idsProdutos[]=' + id + '&') || p.endsWith('idsProdutos[]=' + id)).map((id) => ({ produto: { id: Number(id) }, saldoFisicoTotal: saldo[id] })) } }),
+      } });
+    const P = '/girassol-backup-offline';
+    const ref = (sku, end) => { const pr = GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }).resumo().produtos.find((x) => x.chave === sku.toUpperCase()); const r = pr && pr.refs.find((y) => y.endereco === end && !y.zero); return r ? (delete r.id, r) : r; };
+    const refZero = (sku) => GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }).resumo().produtos.find((x) => x.chave === sku.toUpperCase()).refs.filter((y) => y.zero).map((y) => { delete y.id; return y; });
+    const saldos = () => M.chamadas.filter((c) => /^\/(estoques|produtos\?)/.test(c));
+    delete process.env[ENV];
+    let x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-1', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
+    assert.deepStrictEqual([x.st, 'referencia' in x.o, ref('foto-1', 'A01-0-1').erro, saldos()], [200, false, 'depósito desta empresa não configurado (' + ENV + ')', []], 'sem depósito: o motivo, sem ler o Bling');
+    process.env[ENV] = '555';
+    M.relogio.t += 1000;
+    x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-1', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
+    assert.deepStrictEqual(ref('foto-1', 'A01-0-1'), { endereco: 'A01-0-1', em: new Date(M.relogio.t).toISOString(), bling: 7, fila: { atendido: 2, aguardando: 0, incompleto: false } }, 'o saldo do depósito e a fila DAQUELA hora');
+    assert.deepStrictEqual(saldos(), ['/estoques/saldos/555?idsProdutos[]=41'], 'com o id guardado: 1 chamada');
+    saldo[41] = 5;   /* vendeu depois: a foto da contagem não muda */
+    assert.strictEqual(ref('foto-1', 'A01-0-1').bling, 7);
+    /* a fila da foto é a de AGORA, não a guardada há segundos (Codex #1024): pedido que entrou no manifesto logo depois de
+       uma consulta já baixou o Bling — a foto tem que levar o pedido junto */
+    saldo[43] = 3; M.chamadas.length = 0;
+    x = await M.chama('GET', P + '/localizacao-produto?sku=foto-3');
+    assert.deepStrictEqual(x.o.fila, { atendido: 0, aguardando: 0, pedidos: 0 });
+    grava(path.join(dir, 'manifest.json'), { 601: {}, 602: {} });
+    grava(path.join(dir, '602', 'pedido.json'), { itens: [{ sku: 'FOTO-3', qtd: 2 }] });
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-1-2', sku: 'foto-3', qtd: 5, produto: { id: 43 } });
+    assert.deepStrictEqual([ref('foto-3', 'A01-1-2').bling, ref('foto-3', 'A01-1-2').fila], [3, { atendido: 2, aguardando: 0, incompleto: false }], 'o pedido de 2 segundos atrás está na foto');
+    /* sem o id: acha pelo código exato; sem saldo no depósito, diz */
+    M.chamadas.length = 0;
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-2', sku: 'foto-2', qtd: 1 });
+    assert.deepStrictEqual([saldos(), ref('foto-2', 'A01-0-2').erro], [['/produtos?codigo=foto-2&limite=100&pagina=1', '/estoques/saldos/555?idsProdutos[]=42'], 'sem o saldo deste produto no depósito']);
+    saldo[42] = 0;
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-2', sku: 'foto-2', qtd: 1 });
+    assert.strictEqual(ref('foto-2', 'A01-0-2').bling, 0, 'zero é saldo (não é ausência)');
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-1-1', sku: 'foto-9', qtd: 1 });
+    assert.ok(/não encontrado no Bling/.test(ref('foto-9', 'A01-1-1').erro), 'produto que o Bling não tem: o motivo');
+    est.falha = true;
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-1', sku: 'foto-1', qtd: 4 });
+    assert.strictEqual(ref('foto-1', 'A01-0-1').erro, 'não consegui ler o saldo no Bling (HTTP 503)', 'Bling fora: o motivo');
+    est.falha = false;
+    /* "não está aqui": a foto dele também */
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E05-3', sku: 'foto-1', qtd: 0 });
+    assert.deepStrictEqual(refZero('foto-1').map((r) => [r.endereco, r.bling]), [['E05-3', 5]]);
+    /* Bling PARADO: a contagem responde sem esperar; a foto fica pendente e, no prazo, guarda o motivo */
+    est.parado = true;
+    const t0 = Date.now();
+    x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-0-1', sku: 'foto-1', qtd: 6 });
+    assert.ok(x.st === 200 && Date.now() - t0 < 380, 'esperou ' + (Date.now() - t0) + ' ms');
+    assert.strictEqual(ref('foto-1', 'A01-0-1').pendente, true);
+    await new Promise((ok) => setTimeout(ok, 450));
+    assert.deepStrictEqual([ref('foto-1', 'A01-0-1').pendente, ref('foto-1', 'A01-0-1').erro], [undefined, 'o Bling não respondeu em 0 s']);
+    est.parado = false;
+    /* kit recusado e mover: nada de foto nova */
+    M.chamadas.length = 0;
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A01-1-2', sku: 'kit-f', qtd: 1 });
+    await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A01-0-2', para: 'A01-1-2', sku: 'foto-2' });
+    assert.deepStrictEqual([saldos(), ref('foto-2', 'A01-1-2').bling], [[], 0], 'mover leva a foto, não tira outra');
+    delete process.env[ENV]; }
+
   /* cada empresa no arquivo DELA: o que a Girassol contou não aparece na AMB */
   assert.deepStrictEqual(GE.criar({ arquivo: path.join(tmp, 'girassol-backup-offline', 'galpao-estoque.json') }).ondeEsta('novo').total, 7);
   { const d = readJson(path.join(tmp, 'amb-checkout-offline', 'galpao-estoque.json')); assert.ok(d && !JSON.stringify(d).includes('ABC-1')); }
@@ -506,9 +653,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     finally { if (env0 === undefined) delete process.env.AMB_SITUACAO_AGUARDANDO; else process.env.AMB_SITUACAO_AGUARDANDO = env0; require.cache[k] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
     assert.ok(recebeu.every((c) => typeof c.salvarLocalizacao === 'function'), 'a gravação da localização é a do rotas-separacao');
     assert.ok(/salvarLocalizacao: _rotasSeparacao\.salvarLocalizacao,/.test(ro), 'a MESMA gravação do /salvar-localizacao');
-    assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.sitAguardando, typeof c.ehKitNoBling, c.blingGet === P.blingGet, c.produtoDetalhe === P.produtoDetalhe, c.CACHE_DIR, c.MANIFEST_FILE, c.CONFERIDOS_FILE, c.PAUSA_MS]),
-      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7], ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7],
-       ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7]], 'a ligação');
+    assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.sitAguardando, typeof c.ehKitNoBling, c.blingGet === P.blingGet, c.produtoDetalhe === P.produtoDetalhe, c.CACHE_DIR, c.MANIFEST_FILE, c.CONFERIDOS_FILE, c.PAUSA_MS, c.envDeposito]),
+      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL'], ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL'],
+       ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação)');
   }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));

@@ -1,6 +1,6 @@
 {
  "origem": "Aprovar a contagem do galpão no Bling (30/11) — o admin bate o martelo",
- "_nota": "a saída e o saldo do depósito em lib/checkout/estoque-entrada, lib/checkout/rotas-galpao-aprovar, a tela, a montagem e a barra",
+ "_nota": "a saída e o saldo do depósito em lib/checkout/estoque-entrada, lib/checkout/rotas-galpao-aprovar, a tela, a montagem e a barra; a base da diferença = o Bling da hora da contagem (revisão de 30/11)",
  "testes": [
   "scripts/teste-galpao-aprovar.js"
  ],
@@ -86,20 +86,20 @@
   {
    "nome": "a5 alerta vai no lote",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "if (alerta(delta, agoraBling) && it.um_a_um !== true) {",
+   "de": "if (alerta(delta, baseBling) && it.um_a_um !== true) {",
    "para": "if (false) {"
   },
   {
    "nome": "a6 pedido em aberto passa",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "if ((fila.atendido + fila.aguardando > 0 || fila.aguardando_incompleto) && it.forcar !== true) {",
+   "de": "if (temPedido(fila) && it.forcar !== true) {",
    "para": "if (false) {"
   },
   {
    "nome": "a7 aguardando que não carregou não bloqueia",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "(fila.atendido + fila.aguardando > 0 || fila.aguardando_incompleto) && it.forcar !== true",
-   "para": "(fila.atendido + fila.aguardando > 0) && it.forcar !== true"
+   "de": "> 0 || f.incompleto || f.aguardando_incompleto));",
+   "para": "> 0 || f.incompleto));"
   },
   {
    "nome": "a8 registro só depois da escrita",
@@ -122,8 +122,8 @@
   {
    "nome": "a11 recontou segue aprovado",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "if (u.ok && u.contagem_em === p.ultimo_em && u.contado === p.total) return 'aprovado';",
-   "para": "if (u.ok) return 'aprovado';"
+   "de": "if (ref && ref.ok) return ref.bling === p.total || (u.base === 'contagem' && u.bling_contagem === ref.bling && ref.em <= u.quando) ? 'aprovado' : 'pendente';",
+   "para": "if (ref && ref.ok) return 'aprovado';"
   },
   {
    "nome": "a12 sinal trocado",
@@ -152,8 +152,8 @@
   {
    "nome": "a16 não para nas falhas seguidas",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "s.erro });\n          seguidas++; if (seguidas >= 3) { saida.push({ parou: true, erro: 'parei: 3 falhas seguidas falando com o Bling' }); break; }",
-   "para": "s.erro });\n          seguidas++;"
+   "de": "s.erro });\n            seguidas++; if (seguidas >= 3) { saida.push({ parou: true, erro: 'parei: 3 falhas seguidas falando com o Bling' }); break; }",
+   "para": "s.erro });\n            seguidas++;"
   },
   {
    "nome": "a17 registro ilegível vira vazio",
@@ -194,8 +194,8 @@
   {
    "nome": "h1 marcados levam alerta",
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
-   "de": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta; }",
-   "para": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null; }"
+   "de": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta && x.base === 'contagem'; }",
+   "para": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && x.base === 'contagem'; }"
   },
   {
    "nome": "h2 pedido sem o conferi",
@@ -272,8 +272,8 @@
   {
    "nome": "t4 aprovação não solta o produto",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "} finally { estoque().soltar(chave); }",
-   "para": "} finally { /* nada */ }"
+   "de": "      } finally { estoque().soltar(chave); }\n      await dormir(400);",
+   "para": "      } finally { /* nada */ }\n      await dormir(400);"
   },
   {
    "nome": "t5 lançar travado não é 409",
@@ -346,6 +346,162 @@
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
    "de": "if (r.ok) delete resultados[r.chave]; else resultados[r.chave] = r.erro || 'não aprovado';",
    "para": "if (r.ok) delete resultados[r.chave];"
+  },
+  {
+   "nome": "t5 resolver não solta o produto",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        } finally { estoque().soltar(chave); }\n      }",
+   "para": "        } finally { /* nada */ }\n      }"
+  },
+  {
+   "nome": "a23 aguardando incompleto NA HORA não bloqueia",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "> 0 || f.incompleto || f.aguardando_incompleto));",
+   "para": "> 0 || f.aguardando_incompleto));"
+  },
+  {
+   "nome": "b1 lista: diferença contra o Bling de agora",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "const contagem = x.base === 'contagem', b = contagem ? x.bling_contagem : x.bling;",
+   "para": "const contagem = x.base === 'contagem', b = x.bling;"
+  },
+  {
+   "nome": "b2 aprovar ignora a referência",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        let baseBling;\n        if (ref.ok) {",
+   "para": "        let baseBling;\n        if (false) {"
+  },
+  {
+   "nome": "b3 fotos de horas diferentes valem",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "  if (refs.some((r) => Number(r.bling) !== Number(refs[0].bling))) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "b4 foto pendente vale",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (r.pendente) return { ok: false, motivo: 'o saldo do Bling da hora da contagem ainda não chegou' + onde };",
+   "para": ""
+  },
+  {
+   "nome": "b5 sem referência vai no lote",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        if (!ref.ok && it.um_a_um !== true) {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "b6 base que o admin viu não é conferida",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        if ((it.base === 'contagem' ? 'contagem' : 'agora') !== base) {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "b7 aprovar com a fila de agora",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        const fila = ref.ok ? ref.fila : await ctx.filaDe(p.sku);",
+   "para": "        const fila = await ctx.filaDe(p.sku);"
+  },
+  {
+   "nome": "b8 lista bloqueia pela fila de agora",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "temPedido(contagem ? x.fila_contagem : x.fila) ? 'pedidos' : null;",
+   "para": "temPedido(x.fila) ? 'pedidos' : null;"
+  },
+  {
+   "nome": "b9 aprovação não acerta a referência",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        const acertar = () => (estoque().fixarReferencias(chave, p.total, agora()).ok ? undefined : 'aprovado, mas não consegui acertar a referência da contagem');",
+   "para": "        const acertar = () => undefined;"
+  },
+  {
+   "nome": "b10 entrou e não mexeu: não acerta",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(p.total === u.contado && p.ultimo_em === u.contagem_em) ? estoque().fixarReferencias(chave, u.contado, agora())",
+   "para": "(p.total === u.contado && p.ultimo_em === u.contagem_em) ? { ok: true }"
+  },
+  {
+   "nome": "b11 entrou e mexeu depois: não desloca",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "              : estoque().deslocarReferencias(chave, u.delta, u.quando);",
+   "para": "              : { ok: true };"
+  },
+  {
+   "nome": "b12 não entrou também acerta",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "          if (body.entrou === true && Number.isFinite(Number(u.delta))) {",
+   "para": "          if (Number.isFinite(Number(u.delta))) {"
+  },
+  {
+   "nome": "b13 contagem nova coberta pela aprovação velha",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": " && u.bling_contagem === ref.bling && ref.em <= u.quando)",
+   "para": " && u.bling_contagem === ref.bling)"
+  },
+  {
+   "nome": "b14 acertar falhou e lança de novo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(u.base === 'contagem' && u.bling_contagem === ref.bling && ref.em <= u.quando)",
+   "para": "(false)"
+  },
+  {
+   "nome": "b15 aprovar sem referência some da lista",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    return u.contagem_em === p.ultimo_em ? 'aprovado' : 'pendente';\n  }",
+   "para": "    return 'pendente';\n  }"
+  },
+  {
+   "nome": "h3 lote leva quem não tem a base da contagem",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "&& !x.alerta && x.base === 'contagem'; }",
+   "para": "&& !x.alerta; }"
+  },
+  {
+   "nome": "h4 um lote só",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "const LOTE = 20;",
+   "para": "const LOTE = 1000;"
+  },
+  {
+   "nome": "h5 continua depois que o servidor parou",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "      if (j.itens.some((r) => r.parou)) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "h6 marcar todos não marca",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  for (const c of document.querySelectorAll('.sel')) c.checked = $('fTodos').checked;",
+   "para": "  for (const c of document.querySelectorAll('.sel')) c.checked = false;"
+  },
+  {
+   "nome": "h7 lote manda o Bling de agora",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "    .map((x) => ({ chave: x.chave, contado: x.total, bling: baseDe(x), base: x.base }));",
+   "para": "    .map((x) => ({ chave: x.chave, contado: x.total, bling: x.bling }));"
+  },
+  {
+   "nome": "h8 um a um manda o Bling de agora",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "bling: baseDe(x), base: x.base, forcar, um_a_um: true",
+   "para": "bling: x.bling, forcar, um_a_um: true"
+  },
+  {
+   "nome": "h9 erro no meio some",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "(erro ? ' · ⚠️ parei no meio: ' + erro.message + ' — atualize e confira o que falta' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h10 incerta sem aviso",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "(!contagem && x.incerta ? '<span class=\"tag alerta\">⚠️ sem o Bling da hora da contagem: '",
+   "para": "(false ? '<span class=\"tag alerta\">⚠️ sem o Bling da hora da contagem: '"
+  },
+  {
+   "nome": "b16 o motivo não diz o endereço",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    const onde = r && r.endereco ? ' — ' + r.endereco : '';",
+   "para": "    const onde = '';"
   }
  ]
 }
