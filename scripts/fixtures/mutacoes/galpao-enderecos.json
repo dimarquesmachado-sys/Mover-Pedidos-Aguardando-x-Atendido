@@ -8,20 +8,44 @@
   {
    "nome": "g1 prédio 00 passa",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "  if (predio < 1) return null;\n",
-   "para": ""
+   "de": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n",
+   "para": "  if (e.nivel < 1 || e.apto < 1) return null;\n"
+  },
+  {
+   "nome": "g14 nível 00 passa (o chão é 01)",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n",
+   "para": "  if (e.predio < 1 || e.apto < 1) return null;\n"
+  },
+  {
+   "nome": "g15 apartamento 00 passa",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n",
+   "para": "  if (e.predio < 1 || e.nivel < 1) return null;\n"
   },
   {
    "nome": "g2 o LOC- do leitor não sai",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "  if (s.indexOf(PREFIXO_BARRAS) === 0) s = s.slice(PREFIXO_BARRAS.length);\n",
-   "para": ""
+   "de": "  if (s.indexOf(PREFIXO_BARRAS) === 0) s = s.slice(PREFIXO_BARRAS.length);\n  const m = RE.exec(s);",
+   "para": "  const m = RE.exec(s);"
+  },
+  {
+   "nome": "g16 a etiqueta antiga com LOC- não é reconhecida",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (s.indexOf(PREFIXO_BARRAS) === 0) s = s.slice(PREFIXO_BARRAS.length);\n  return RE_ANTIGO.test(s);",
+   "para": "  return RE_ANTIGO.test(s);"
   },
   {
    "nome": "g3 chão com seta pra cima",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "(tipo === 'palete' && Number(nivel) === 0) ? 'baixo' : 'cima'",
+   "de": "(tipo === 'palete' && Number(nivel) === 1) ? 'baixo' : 'cima'",
    "para": "'cima'"
+  },
+  {
+   "nome": "g3b a seta ▼ fica no nível 0 de antes",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "(tipo === 'palete' && Number(nivel) === 1) ? 'baixo'",
+   "para": "(tipo === 'palete' && Number(nivel) === 0) ? 'baixo'"
   },
   {
    "nome": "g4 só ímpares ignora",
@@ -66,10 +90,46 @@
    "para": "if (false)"
   },
   {
-   "nome": "g11 nível aceita com e sem apto",
+   "nome": "g11 o formato antigo é lido como novo",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "if (nivel[kn] && nivel[kn] !== a && !visto.has(kn))",
-   "para": "if (false)"
+   "de": "const RE = /^([A-Z]{1,2})-(\\d{1,2})-",
+   "para": "const RE = /^([A-Z]{1,2})-?(\\d{1,2})-"
+  },
+  {
+   "nome": "g17 etiqueta antiga sem o aviso de reimprimir",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  if (!e && antigo(codigo)) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "g18 faixa aceita nível 0",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (!(nDe >= 1 && nAte <= 99",
+   "para": "if (!(nDe >= 0 && nAte <= 99"
+  },
+  {
+   "nome": "g19 faixa sem apartamento por padrão",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "o.aptos === '' ? 1 : o.aptos",
+   "para": "o.aptos === '' ? 0 : o.aptos"
+  },
+  {
+   "nome": "g20 listar mostra o cadastro antigo",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "(e) => e && ler(e.codigo) && ler(e.codigo).codigo === e.codigo && (!r || e.rua === r)",
+   "para": "(e) => e && (!r || e.rua === r)"
+  },
+  {
+   "nome": "g21 nível sem o zero à esquerda",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "dois(e.predio) + '-' + dois(e.nivel)",
+   "para": "dois(e.predio) + '-' + e.nivel"
+  },
+  {
+   "nome": "g22 apartamento acima de 99",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (!(aptos >= 1 && aptos <= 99))",
+   "para": "if (!(aptos >= 1 && aptos <= 999))"
   },
   {
    "nome": "g12 mensagem não conta o resto",

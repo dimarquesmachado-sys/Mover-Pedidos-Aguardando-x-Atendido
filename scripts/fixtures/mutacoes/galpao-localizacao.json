@@ -484,6 +484,24 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "      d.refZero[k] = d.refZero[k].filter((z) => z.endereco !== endereco);",
    "para": "      d.refZero[k] = d.refZero[k].filter(() => true);"
+  },
+  {
+   "nome": "h11 etiqueta antiga vira busca de produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const ehPosicao = (t) => RE_END.test(t) || RE_ANTIGO.test(t);",
+   "para": "const ehPosicao = (t) => RE_END.test(t);"
+  },
+  {
+   "nome": "h12 etiqueta antiga depois do número não é reconhecida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "/LOC-(?:[A-Z]{1,2}-\\d{2}-\\d{2}-\\d{2}|[A-Z]{1,2}\\d{2}-\\d(?:-[1-9])?)$/i",
+   "para": "/LOC-(?:[A-Z]{1,2}-\\d{2}-\\d{2}-\\d{2})$/i"
+  },
+  {
+   "nome": "h13 a tela aceita o formato antigo como novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const RE_END = /^(LOC-)?[A-Z]{1,2}-\\d{1,2}",
+   "para": "const RE_END = /^(LOC-)?[A-Z]{1,2}-?\\d{1,2}"
   }
  ]
 }

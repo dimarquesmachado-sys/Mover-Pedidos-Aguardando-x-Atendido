@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l3 (atalhos entre as telas da contagem) — a contagem do galpão que começa em 01/12
-  O estoquista bipa a etiqueta da posição (LOC-A03-2-1) e vê o que está contado lá: foto, título, SKU, EAN e a
+  LOCALIZAÇÃO (30/11/2026) · build l4 (endereço A-03-02-01) — a contagem do galpão que começa em 01/12
+  O estoquista bipa a etiqueta da posição (LOC-A-03-02-01) e vê o que está contado lá: foto, título, SKU, EAN e a
   quantidade. Bipa o produto pra lançar o que contou ali (bipe cada unidade ou digite o total), corrige, tira, e move
   De → Para. Se bipar um PRODUTO no campo de cima, vê onde ele está contado no galpão, o total e o saldo do Bling.
   Cada mudança sobe pro Bling a lista de endereços do produto (o mesmo /salvar-localizacao do painel).
@@ -101,8 +101,13 @@
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
-const RE_END = /^(LOC-)?[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;
-const RE_ETIQUETA_NO_FIM = /LOC-[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
+/* o endereço: Rua-Prédio-Nível-Apartamento, sempre as quatro partes (A-03-02-01; 1 ou 2 dígitos aceitos de quem digita) */
+const RE_END = /^(LOC-)?[A-Z]{1,2}-\d{1,2}-\d{1,2}-\d{1,2}$/i;
+/* a etiqueta de ANTES de 30/11 (LOC-A03-2-1): vai pro servidor como posição, e ele responde "formato antigo — reimprima"
+   (sem isso, ela virava busca de produto e o aviso era "nada encontrado") */
+const RE_ANTIGO = /^(LOC-)?[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;
+const ehPosicao = (t) => RE_END.test(t) || RE_ANTIGO.test(t);
+const RE_ETIQUETA_NO_FIM = /LOC-(?:[A-Z]{1,2}-\d{2}-\d{2}-\d{2}|[A-Z]{1,2}\d{2}-\d(?:-[1-9])?)$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
 let atual = null;          /* { endereco, itens } — a posição aberta */
 let escolhido = null;      /* produto escolhido pra lançar na posição aberta */
 
@@ -144,7 +149,7 @@ function ir(){
   const t = $('fIr').value.trim();
   if (!t) return;
   $('fIr').value = '';
-  if (RE_END.test(t)) abrirLocal(t); else ondeEsta(t);
+  if (ehPosicao(t)) abrirLocal(t); else ondeEsta(t);
 }
 
 async function abrirLocal(cod){
@@ -187,7 +192,7 @@ function desenharLocal(){
 async function buscarProduto(){
   const q = $('fAdd').value.trim();
   if (!q) return;
-  if (RE_END.test(q)) { $('fAdd').value = ''; abrirLocal(q); return; }   /* bipou outra posição: abre ela */
+  if (ehPosicao(q)) { $('fAdd').value = ''; abrirLocal(q); return; }   /* bipou outra posição: abre ela */
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = '';
   try {
     const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);
@@ -230,7 +235,7 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
 function campoQtd(q, p, m, salvar){
   const v = q.value.trim().toUpperCase();
   /* bipou a etiqueta da PRÓXIMA posição sem lançar esta (revisão de 30/11): o número contado fica, e avisa — sem isso o
-     campo virava "5LOC-A03-2-1" e o aviso era "digite só o número" */
+     campo virava "5LOC-A-03-02-01" e o aviso era "digite só o número" */
   const etq = RE_ETIQUETA_NO_FIM.exec(v);
   if (etq) {
     const antes = v.slice(0, etq.index);
@@ -319,7 +324,7 @@ async function gravarContei(i){
 }
 function abrirMover(i){
   const x = atual.itens[i], s = sub(i);
-  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Para (bipe a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A04-1-2"></label>' +
+  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Para (bipe a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
     '<label class="quem">Quantas (de ' + x.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off"></label>' +
     '<button class="principal" data-acao="salvarm">Mover</button></div><div class="msg" data-m></div></div>';
   s.querySelector('.q').value = String(x.qtd);
@@ -331,7 +336,7 @@ function abrirMover(i){
 async function salvarMover(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]');
   const para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
-  if (!RE_END.test(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A04-1-2)', 'erro'); return; }
+  if (!ehPosicao(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1) { aviso(m, '⚠️ quantidade inválida', 'erro'); return; }
   await umEnvio(async () => {
     aviso(m, 'movendo…');
