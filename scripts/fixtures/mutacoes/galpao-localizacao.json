@@ -328,6 +328,30 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  try { await fn(); } finally { enviando = false; }",
    "para": "  await fn();"
+  },
+  {
+   "nome": "r31 escrita no Bling sem prazo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "w = await Promise.race([ctx.salvarLocalizacao(r.codigo || k, localizacao, quem, ctl.signal), prazo]);",
+   "para": "w = await ctx.salvarLocalizacao(r.codigo || k, localizacao, quem, ctl.signal);"
+  },
+  {
+   "nome": "r32 prazo não cancela a chamada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "ctl.abort(); ok({ ok: false, erro: 'o Bling não respondeu em '",
+   "para": "ok({ ok: false, erro: 'o Bling não respondeu em '"
+  },
+  {
+   "nome": "s2 consulta sem o prazo",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "&limite=1`, 3, signal) :",
+   "para": "&limite=1`) :"
+  },
+  {
+   "nome": "s3 gravação sem o prazo",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "{ estoque: { localizacao } }, { signal }) :",
+   "para": "{ estoque: { localizacao } }) :"
   }
  ]
 }

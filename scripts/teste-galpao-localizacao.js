@@ -100,7 +100,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const relogio = { t: T0 };
     const chamadas = [], kit = [], locBling = [];
     const bling = o.bling || {};
-    const gravar = { atraso: null, falha: null };
+    const gravar = { atraso: null, falha: null, nunca: false, sinais: [] };
     const ctx = {
       prefixo: '/' + pasta, marca: require(path.join(raiz, pasta, 'painel-marca.js')), readJson, CACHE_DIR: cache,
       MANIFEST_FILE: path.join(cache, 'manifest.json'), CONFERIDOS_FILE: path.join(cache, 'conferidos.json'),
@@ -111,12 +111,14 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       ehKitNoBling: async (sku) => { kit.push(sku); return (o.kits || {})[sku.toUpperCase()] || { kit: false, sabido: true }; },
       blingGet: async (p) => { chamadas.push(p); const f = bling[p.split('?')[0].replace(/\/\d+$/, '/:id')]; return f ? f(p) : { ok: false, status: 404 }; },
       produtoDetalhe: async (id) => { chamadas.push('produto ' + id); return (o.produtos || {})[id] || null; },
-      salvarLocalizacao: o.semGravar ? undefined : async (sku, loc, op) => {
+      salvarLocalizacao: o.semGravar ? undefined : async (sku, loc, op, signal) => {
+        gravar.sinais.push(signal);
+        if (gravar.nunca) { gravar.nunca = false; return new Promise(() => {}); }   /* um Bling que nunca responde */
         if (gravar.atraso) await gravar.atraso();
         locBling.push([sku, loc, op]);
         return gravar.falha ? { ok: false, erro: gravar.falha } : { ok: true, sku, localizacao: loc };
       },
-      blingEsperaMs: 300,
+      blingEsperaMs: 300, blingPrazoMs: o.prazo || 2000,
     };
     const h = R.criar(ctx);
     const chama = async (method, caminho, cookie, corpo) => {
@@ -356,6 +358,26 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.strictEqual(x.st, 500);
       fs.writeFileSync(ce, sc); }
   }
+  /* um Bling que nunca responde não prende a fila (Codex #1020): passado o prazo, cancela e o próximo produto sobe */
+  { const M = mundo('amb-checkout-offline', { prazo: 100, bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } });
+    M.gravar.nunca = true;
+    let x = await M.chama('POST', '/amb-checkout-offline/localizacao-definir', 'ok', { codigo: 'E05-4', sku: 'trava-1', qtd: 1 });
+    assert.deepStrictEqual([x.st, x.o.bling.ok, /não respondeu/.test(x.o.bling.erro), M.gravar.sinais[0].aborted], [200, false, true, true], 'prazo: cancelou e respondeu');
+    x = await M.chama('POST', '/amb-checkout-offline/localizacao-definir', 'ok', { codigo: 'E05-4', sku: 'trava-2', qtd: 1 });
+    assert.deepStrictEqual([x.o.bling, M.locBling.map((l) => l[0])], [{ ok: true, localizacao: 'E05-4' }, ['trava-2']], 'a fila andou'); }
+  /* a gravação do rotas-separacao leva o prazo até a consulta e a gravação no Bling; a rota segue sem prazo */
+  { const vistos = [];
+    const Sx = require('../lib/checkout/rotas-separacao').criar({ prefixo: '/g', tag: 'T', json: () => {}, readBody: async () => ({}), readJson: () => [], writeJson: () => {},
+      blingGet: async (...a) => { vistos.push(['get', a.length, a[2]]); return { ok: true, data: { data: [{ id: 9 }] } }; },
+      blingWrite: async (...a) => { vistos.push(['write', a.length, a[3] && a[3].signal]); return { ok: true }; },
+      lerReservas: () => ({}), locCache: () => ({}), localizacaoDeProduto: () => '', salvarLoc: () => {}, montarSeparacao: () => ({}), montarSeparacaoPorPedido: () => ({}),
+      RESERVAS_FILE: '/x', LOC_LOG_FILE: path.join(tmp, 'loclog.json') });
+    const log0 = console.log; console.log = () => {};
+    const ctl = new AbortController();
+    let r;
+    try { r = await Sx.salvarLocalizacao('ABC', 'A01-0-1', 'joao', ctl.signal); await Sx.salvarLocalizacao('ABC', 'A01-0-1', 'joao'); } finally { console.log = log0; }
+    assert.deepStrictEqual([r.ok, vistos], [true, [['get', 3, ctl.signal], ['write', 4, ctl.signal], ['get', 1, undefined], ['write', 3, undefined]]]); }
+
   /* empresa sem a gravação ligada: lança, e diz que a localização não subiu */
   { const M = mundo('good-checkout-offline', { semGravar: true, bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } });
     const x = await M.chama('POST', '/good-checkout-offline/localizacao-definir', 'ok', { codigo: 'E05-4', sku: 'sem-gravar', qtd: 1 });
