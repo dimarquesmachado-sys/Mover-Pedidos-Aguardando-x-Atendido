@@ -114,8 +114,8 @@ function montar(o) {
   return { caixa, el, pedidos, impressos, destinos, guardado, saiu, gerar, trocarFalha: (fn) => { falhaQZ = fn; } };
 }
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
-const escolher = (t, v) => { t.el('pRua').value = v; t.caixa.primMudou(); };
-const marcar = (t, id, v) => { t.el(id).checked = v; t.caixa.primMudou(); };
+const escolher = (t, v) => { t.el('pRua').value = v; t.caixa.primRuaMudou(); };       /* o onchange da lista de ruas */
+const marcar = (t, id, v) => { t.el(id).checked = v; t.caixa.primMarcou(id); };         /* o onchange de cada caixinha */
 const COM_PEQUENA = { gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Pequena' };
 
 let terminou = false;
@@ -133,12 +133,47 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* como a página entrega as caixinhas: tudo do porta-palete e a bandeja; a placa da estante é opcional */
   assert.deepStrictEqual(['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => t.el(id).checked), [true, true, true, false]);
 
+  /* ── 01/12 — o dono escolheu a Rua D: "veio clicado estante, mas só tem porta-palete nessa rua D". As caixinhas do tipo que
+     a rua NÃO tem ficam desmarcadas e travadas (apagadas), com a linha dizendo por quê; a vontade de quem marcou fica
+     guardada e volta na rua que tem aquele tipo ── */
+  { const q = montar(); await folga();
+    const marcas = () => ['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => (q.el(id).checked ? 'x' : '-') + (q.el(id).disabled ? '!' : ''));
+    const aviso = () => (q.el('primAviso').hidden ? null : q.el('primAviso').textContent);
+    assert.deepStrictEqual([marcas(), aviso()], [['x', 'x', 'x', '-'], null], 'sem rua escolhida: tudo solto, como a página entrega');
+    escolher(q, 'D');
+    assert.deepStrictEqual([marcas(), aviso()], [['x', 'x', '-!', '-!'], 'A Rua D só tem porta-palete — as opções de estante não se aplicam.'], 'rua só de porta-palete: estante desmarcada e travada');
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(q.caixa.primOpcoes())), { placaPalete: true, posPalete: true, posEstante: false, placaEstante: false });
+    escolher(q, 'K');
+    assert.deepStrictEqual([marcas(), aviso()], [['-!', '-!', 'x', '-'], 'A Rua K só tem estante — as opções de porta-palete não se aplicam.'], 'rua só de estante: porta-palete desmarcado e travado; a bandeja volta');
+    marcar(q, 'pPlacaEstante', true); escolher(q, 'D'); marcar(q, 'pPlacaPalete', false);
+    assert.deepStrictEqual(marcas(), ['-', 'x', '-!', '-!'], 'na D: tirou a placa do porta-palete');
+    escolher(q, 'K');
+    assert.deepStrictEqual(marcas(), ['-!', '-!', 'x', 'x'], 'de volta na K: a placa da estante que ela tinha marcado continua marcada');
+    escolher(q, '*');
+    assert.deepStrictEqual([marcas(), aviso()], [['-', 'x', 'x', 'x'], null], 'galpão inteiro: tudo solto, com o que ela escolheu em cada rua');
+    escolher(q, 'D'); escolher(q, '');
+    assert.deepStrictEqual([marcas(), aviso()], [['-', 'x', 'x', 'x'], null], 'voltou pra "escolha a rua": tudo solto de novo');
+    /* e o que sai é o de sempre: a D confere só os prédios dela, e nada de bandeja */
+    escolher(q, 'D'); marcar(q, 'pPlacaPalete', true);
+    const pc = q.caixa.primConferir(); await folga(); await pc;
+    assert.deepStrictEqual([q.gerar(false).length, q.gerar(false)[0].corpo.predios.length, /bandeja/.test(q.el('resumoPrim').innerHTML)], [1, 21, false], q.el('resumoPrim').innerHTML.slice(0, 300)); }
+  /* um galpão que só tem porta-palete: no "galpão inteiro" a estante trava do mesmo jeito, e a linha (que fala de UMA rua) não aparece */
+  { const q = montar({ rotas: { '/enderecos-planta': () => [200, { ok: true, ruas: P.ruas().filter((r) => r.tipo !== 'estante'), totais: P.totais() }] } }); await folga();
+    escolher(q, '*');
+    assert.deepStrictEqual([['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => [q.el(id).checked, q.el(id).disabled]), q.el('primAviso').hidden, q.el('primAviso').textContent],
+      [[[true, false], [true, false], [false, true], [false, true]], true, '']); }
+  /* ao montar, as caixinhas voltam pro que está guardado (o navegador pode devolver a tela com uma caixinha diferente) */
+  { const q = montar({ segurar: (p) => p.caminho === '/enderecos-planta' }); await folga();
+    q.el('pPlacaEstante').checked = true; q.el('pPosPalete').checked = false;
+    q.pedidos.find((p) => p.soltar).soltar(); await folga();
+    assert.deepStrictEqual(['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => q.el(id).checked), [true, true, true, false]); }
+
   /* ── a rua A: confere (só pergunta — não cadastra) e imprime o que conferiu, na ordem de colar, tudo na Zebra ── */
   escolher(t, 'A');
   assert.strictEqual(t.el('btPrimVer').disabled, false);
   await t.caixa.primConferir();
   assert.deepStrictEqual([t.gerar(false).length, t.gerar(true).length, t.gerar(false)[0].corpo], [1, 0, { predios: rua('A'), registrar: false }], 'conferir só pergunta');
-  assert.strictEqual(t.el('resumoPrim').innerHTML, '<div><b>Rua A:</b> 34 placas de coluna + 186 etiquetas 10×15</div><div><b>Na Zebra (rolo 10×15):</b> 220</div>');
+  assert.strictEqual(t.el('resumoPrim').innerHTML, '<div><b>Rua A:</b> 34 placas de coluna (10×15 cm, vertical) + 186 etiquetas de posição (10×15 cm, horizontal)</div><div><b>Na Zebra (rolo 10×15 cm):</b> 220</div>');
   assert.deepStrictEqual([t.el('btPrimImprimir').disabled, t.el('btPrimImprimir').textContent, t.el('msgPrim').textContent, t.el('btPrimVer').disabled], [false, '🖨️ Imprimir tudo (220)', 'confira os rolos e mande: 220 etiquetas', false], 'conferiu: libera o imprimir (e dá pra conferir de novo)');
   const listas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lista').length, l0 = listas();
   await t.caixa.primImprimir(); await folga();
@@ -156,7 +191,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const n0 = t.gerar(true).length; await t.caixa.primImprimir();
   assert.strictEqual(t.gerar(true).length, n0, 'sem conferir de novo, não imprime');
   await t.caixa.primConferir();
-  assert.ok(t.el('resumoPrim').innerHTML.startsWith('<div><b>Rua A:</b> 186 etiquetas 10×15</div>') && t.el('btPrimImprimir').textContent === '🖨️ Imprimir tudo (186)', 'só as posições');
+  assert.ok(t.el('resumoPrim').innerHTML.startsWith('<div><b>Rua A:</b> 186 etiquetas de posição (10×15 cm, horizontal)</div>') && t.el('btPrimImprimir').textContent === '🖨️ Imprimir tudo (186)', 'só as posições');
   { const s = montar({ segurar: (p) => p.caminho === '/enderecos-gerar' }); await folga();
     escolher(s, 'F'); const c = s.caixa.primConferir(); await folga();
     escolher(s, 'E');   /* trocou a rua com a conferência da F a caminho */
@@ -167,12 +202,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* ── rua de estante: as bandejas na impressora pequena; a placa só se marcar ── */
   { const g = montar({ guardado: COM_PEQUENA }); await folga();
     escolher(g, 'G'); await g.caixa.primConferir();
-    assert.strictEqual(g.el('resumoPrim').innerHTML, '<div><b>Rua G:</b> 34 etiquetas de bandeja 4×2,5</div><div><b>Na impressora pequena (Pequena, rolo 4×2,5):</b> 34</div>');
+    assert.strictEqual(g.el('resumoPrim').innerHTML, '<div><b>Rua G:</b> 34 etiquetas de bandeja (4×2,5 cm, horizontal)</div><div><b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 34</div>');
     await g.caixa.primImprimir(); await folga();
     assert.deepStrictEqual([[...new Set(g.saiu().map((x) => x[0]))], g.saiu().length, g.saiu()[0][1]], [['Pequena'], 34, '4x2.5:G-01-01-01']);
     /* com a placa da estante: a placa na Zebra e as bandejas na pequena — nunca os dois no mesmo envio */
     marcar(g, 'pPlacaEstante', true); await g.caixa.primConferir();
-    assert.ok(g.el('resumoPrim').innerHTML.includes('8 placas de coluna + 34 etiquetas de bandeja 4×2,5') && g.el('resumoPrim').innerHTML.includes('<b>Na Zebra (rolo 10×15):</b> 8 · <b>Na impressora pequena (Pequena, rolo 4×2,5):</b> 34'));
+    assert.ok(g.el('resumoPrim').innerHTML.includes('8 placas de coluna (10×15 cm, vertical) + 34 etiquetas de bandeja (4×2,5 cm, horizontal)') && g.el('resumoPrim').innerHTML.includes('<b>Na Zebra (rolo 10×15 cm):</b> 8 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 34'));
     const antes = g.impressos.length; await g.caixa.primImprimir(); await folga();
     const lotes = g.impressos.slice(antes).map((z, i) => [g.destinos[antes + i], [...new Set(z.split('\n').map((x) => (/4x2\.5:/.test(x) ? 'pequena' : 'grande')))].join('+')]);
     assert.deepStrictEqual([...new Set(lotes.map((l) => l.join(' ← ')))].sort(), ['Pequena ← pequena', 'Zebra ZD220 ← grande'], 'cada rolo na impressora dele, sem misturar');
@@ -181,10 +216,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* ── os dois rolos na mesma impressora: recusa (na conferência; e de novo na hora, com a Zebra que o QZ escolhe) ── */
   { const s = montar(); await folga();   /* sem a impressora pequena escolhida */
     escolher(s, 'G'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
-    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora da etiqueta pequena em "🖨️ Impressoras", no alto da tela, ou desmarque/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled && s.el('resumoPrim').innerHTML === '', s.el('msgPrim').textContent);
+    assert.ok(/^⚠️ as bandejas \(4×2,5 cm\) e as etiquetas 10×15 cm são rolos diferentes e sairiam na mesma impressora — escolha a impressora da etiqueta pequena em "🖨️ Impressoras", no alto da tela, ou desmarque/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled && s.el('resumoPrim').innerHTML === '', s.el('msgPrim').textContent);
     /* só as bandejas (um rolo só): pode sair na Zebra, com o rolo trocado — como o mapa já faz */
     marcar(s, 'pPlacaEstante', false); await s.caixa.primConferir();
-    assert.ok(s.el('resumoPrim').innerHTML.endsWith('<div><b>Na Zebra, com o rolo 4×2,5</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): 34</div>'), 'diz onde vai sair de verdade');
+    assert.ok(s.el('resumoPrim').innerHTML.endsWith('<div><b>Na Zebra, com o rolo 4×2,5 cm</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): 34</div>'), 'diz onde vai sair de verdade');
     await s.caixa.primImprimir(); await folga();
     assert.deepStrictEqual([[...new Set(s.saiu().map((x) => x[0]))], s.saiu().length], [['Zebra ZD220'], 34]);
     /* a pequena "escolhida" é a própria Zebra que o QZ vai usar: só dá pra saber na hora — recusa antes de cadastrar */
@@ -192,7 +227,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     escolher(q, 'G'); marcar(q, 'pPlacaEstante', true); await q.caixa.primConferir();
     assert.strictEqual(q.el('btPrimImprimir').disabled, false, 'na conferência ainda não se sabe qual é a Zebra');
     await q.caixa.primImprimir(); await folga();
-    assert.deepStrictEqual([q.gerar(true).length, q.impressos.length, /^⚠️ parou: as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes/.test(q.el('msgPrim').textContent)], [0, 0, true], q.el('msgPrim').textContent); }
+    assert.deepStrictEqual([q.gerar(true).length, q.impressos.length, /^⚠️ parou: as bandejas \(4×2,5 cm\) e as etiquetas 10×15 cm são rolos diferentes/.test(q.el('msgPrim').textContent)], [0, 0, true], q.el('msgPrim').textContent); }
 
   /* ── as impressoras conferidas no começo valem até o fim do trabalho (Codex #1038): trocar a impressora na tela com a
      impressão em andamento não manda a bandeja pro rolo da Zebra (nem a placa pra outra impressora) ── */
@@ -220,7 +255,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* a pequena guardada é a própria Zebra guardada: a conferência já recusa os dois rolos juntos */
   { const s = montar({ guardado: { gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Zebra ZD220' } }); await folga();
     escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
-    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled); }
+    assert.ok(/^⚠️ as bandejas \(4×2,5 cm\) e as etiquetas 10×15 cm são rolos diferentes/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled); }
 
   /* ── só o tipo marcado é perguntado ao servidor (Codex #1038): o galpão inteiro só com as bandejas não toca nas ruas de
      porta-palete — um conflito de cadastro na rua A não barra as estantes ── */
@@ -251,8 +286,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual(g.gerar(false).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'uma pergunta por rua, na ordem');
     assert.ok(g.gerar(false).every((p) => P.enderecosDosPredios(p.corpo.predios).enderecos.length <= 400), 'nenhum pedido passa do teto do servidor');
     const r = g.el('resumoPrim').innerHTML;
-    assert.ok(r.includes('<div><b>Rua F:</b> 2 placas de coluna + 10 etiquetas 10×15</div>') && r.includes('<div><b>Rua K:</b> 18 etiquetas de bandeja 4×2,5</div>') &&
-      r.endsWith('<div><b>Na Zebra (rolo 10×15):</b> 835 · <b>Na impressora pequena (Pequena, rolo 4×2,5):</b> 160</div>'), r.slice(-200));
+    assert.ok(r.includes('<div><b>Rua F:</b> 2 placas de coluna (10×15 cm, vertical) + 10 etiquetas de posição (10×15 cm, horizontal)</div>') && r.includes('<div><b>Rua K:</b> 18 etiquetas de bandeja (4×2,5 cm, horizontal)</div>') &&
+      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 835 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 160</div>'), r.slice(-200));
     assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (995)', 'confira os rolos e mande: 995 etiquetas em 12 ruas']);
     await g.caixa.primImprimir(); await folga();
     assert.deepStrictEqual(g.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'cadastra rua por rua');
@@ -306,7 +341,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 
   /* a página: o card fechado no dia a dia, antes do mapa; as 4 caixinhas; os dois botões */
   assert.ok(/<details class="carta" id="cartaPrim">\s*<summary>🚀 Primeira impressão[^<]*<\/summary>/.test(HTML) && HTML.indexOf('id="cartaPrim"') < HTML.indexOf('🗺️ Mapa do galpão') && !/<details class="carta" id="cartaPrim" open/.test(HTML));
-  assert.ok(/<select id="pRua" onchange="primMudou\(\)">/.test(HTML) && (HTML.match(/<input type="checkbox" id="p(?:PlacaPalete|PosPalete|PosEstante|PlacaEstante)"(?: checked)? onchange="primMudou\(\)">/g) || []).length === 4);
+  assert.ok(/<select id="pRua" onchange="primRuaMudou\(\)">/.test(HTML) && (HTML.match(/<input type="checkbox" id="p(?:PlacaPalete|PosPalete|PosEstante|PlacaEstante)"(?: checked)? onchange="primMarcou\(this\.id\)">/g) || []).length === 4);
+  assert.ok(/<\/div>\s*<div id="primAviso" class="dica" hidden><\/div>\s*<div class="acoes">\s*<button id="btPrimVer"/.test(HTML) && HTML.includes('.marcas label:has(input:disabled){opacity:.42}'), 'a linha do aviso logo abaixo das caixinhas; a caixinha travada fica apagada');
+  /* o dono, 01/12: "essas informações não tão muito claras. não diz tamanho em todos em cm. se é vertical ou horizontal também" —
+     cada caixinha diz o tamanho em cm e a posição da etiqueta; a explicação do cartão e o seletor avulso também */
+  for (const [id, texto] of [['pPlacaPalete', 'Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por prédio, pro 1º poste)'], ['pPosPalete', 'Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)'],
+    ['pPosEstante', 'Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)'], ['pPlacaEstante', 'Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)']]) {
+    assert.ok(new RegExp('<label><input type="checkbox" id="' + id + '"[^>]*> ' + texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</label>').test(HTML), id + ': ' + texto);
+  }
+  assert.ok(HTML.includes('no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da') && HTML.includes('saem na impressora pequena (4×2,5 cm).'), 'a explicação do cartão');
+  assert.ok(HTML.includes('<select id="fUmTam"><option value="10x15">10×15 cm na horizontal</option><option value="10x5">10×5 cm na horizontal</option><option value="4x2.5">4×2,5 cm na horizontal (bandeja)</option></select>'), 'o formato do endereço avulso');
+  assert.ok(!/>[^<]*(?:10×15|10×5|4×2,5)(?! cm)[^<]*<\/(?:option|label)>/.test(HTML), 'nenhuma opção nem caixinha mostra tamanho sem "cm"');
   assert.ok(/<button id="btPrimVer" onclick="primConferir\(\)" disabled>/.test(HTML) && /<button id="btPrimImprimir" class="principal" onclick="primImprimir\(\)" disabled>/.test(HTML));
 
   /* ═══ C ═══ o "Onde colar" (o dono, 01/12): sempre de frente, 01 = braço esquerdo, 02 = braço direito, um palete só = só
