@@ -157,7 +157,9 @@ const gravouNoGitHub = () => chamadas.some((c) => /^(POST|DELETE|PATCH)/.test(c)
     /* H. /health e /testar dizem o estado da cifra e do destino */
     repo = { private: true, visibility: 'private' }; delete process.env.BACKUP_SEM_CIFRA;
     const mod = modulo(); const h = mod.routes(async () => ({}));
-    const chama = async (p) => { let saida = null; const res = { writeHead() {}, end(b) { saida = JSON.parse(b); } }; await h({ method: 'GET' }, res, new URL('http://x' + p)); return saida; };
+    /* 01/12: health/testar/listar passaram a exigir a ADMIN_KEY (teste-backup-rotas-admin.js) — aqui entra como admin */
+    process.env.ADMIN_KEY = 'admin-do-teste-backup';
+    const chama = async (p) => { let saida = null; const res = { writeHead() {}, end(b) { saida = JSON.parse(b); } }; await h({ method: 'GET', headers: { 'x-admin-key': 'admin-do-teste-backup' } }, res, new URL('http://x' + p)); return saida; };
     let hs = await chama('/backup-github/health');
     assert.ok(/sem BACKUP_CHAVE — o backup NÃO sobe/.test(hs.cifra) && hs.destino && 'privado' in hs.destino, 'health sem chave: ' + JSON.stringify(hs.cifra) + ' ' + JSON.stringify(hs.destino));
     process.env.BACKUP_CHAVE = SENHA; hs = await chama('/backup-github/health'); assert.ok(/BACKUP_CHAVE definida/.test(hs.cifra));
