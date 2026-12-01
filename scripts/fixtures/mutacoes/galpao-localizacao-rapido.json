@@ -117,14 +117,8 @@
   {
    "nome": "t2 o Mover sem o campo do destino na tela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n      '<label class=\"quem\">Quantas (de ' + esc(x.qtd)",
-   "para": "</label>' +\n      '<label class=\"quem\">Quantas (de ' + esc(x.qtd)"
-  },
-  {
-   "nome": "t3 o Mover sem a quantidade toda já no campo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\" value=\"' + esc(x.qtd) + '\"></label>'",
-   "para": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\"></label>'"
+   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)",
+   "para": "</label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)"
   },
   {
    "nome": "t4 o (deletar) some do botão",

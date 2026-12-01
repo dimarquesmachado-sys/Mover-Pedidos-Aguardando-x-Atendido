@@ -248,14 +248,26 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* De → Para do lugar 1 (A-03-01-02, 4): escolhendo na lista */
   t3.clicar({ acao: 'mover-prod', l: '1' });
   const sub = prod.querySelector('.lugar[data-l="1"] .sub');
-  assert.ok(sub.innerHTML.includes('Quantas (de 4)') && sub.querySelector('.q').value === '4', 'a quantidade de lá já vem');
+  /* 01/12 (5) — o dono: "tira o número que já vem pré configurado puxando a quantidade total […] deixa a pessoa digitar":
+     o "Quantas" diz quanto tem lá, mas o campo nasce VAZIO; mandar sem digitar não move nada */
+  assert.ok(sub.innerHTML.includes('Quantas (de 4)<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && sub.querySelector('.q').value === '', 'o Quantas vazio');
+  sub.querySelector('.para').value = 'G-03-04-01'; t3.pedidos.length = 0;
+  await t3.caixa.salvarMoverProduto(1);
+  assert.ok(/digite quantas vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'sem digitar a quantidade: não manda');
+  sub.querySelector('.para').value = '';
   sub.querySelector('.sp').ouvintes.change({ target: { value: 'G-03' } });
   assert.ok(sub.querySelector('.spos').innerHTML.includes('value="G-03-05-01"') && sub.querySelector('.spos').innerHTML.indexOf('G-03-01-01') < sub.querySelector('.spos').innerHTML.indexOf('G-03-05-01'), 'o destino também do nível 01 pra cima');
   sub.querySelector('.spos').ouvintes.change({ target: { value: 'G-03-04-01' } });
   assert.strictEqual(sub.querySelector('.para').value, 'G-03-04-01', 'escolher preenche o destino');
+  /* 01/12 (5) — a mesma lista do Mover da posição: leva pro "Quantas" com o número selecionado; aqui não há prédio já
+     escolhido; e a posição de ORIGEM (A-03-01-02) não aparece entre os destinos do prédio dela */
+  assert.deepStrictEqual([sub.querySelector('.q').focos, sub.querySelector('.q').selecoes, sub.querySelector('.sp').value], [1, 1, '']);
+  assert.ok(sub.innerHTML.includes('<label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino">'));
+  sub.querySelector('.sp').ouvintes.change({ target: { value: 'A-03' } });
+  assert.ok(sub.querySelector('.spos').innerHTML.includes('value="A-03-01-01"') && sub.querySelector('.spos').innerHTML.includes('value="A-03-02-02"') && !sub.querySelector('.spos').innerHTML.includes('value="A-03-01-02"'), 'a origem fora da lista');
   sub.querySelector('.q').value = '5'; t3.pedidos.length = 0;
   await t3.caixa.salvarMoverProduto(1);
-  assert.ok(/quantidade de 1 a 4/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'mais do que tem lá: não manda');
+  assert.ok(/digite quantas vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'mais do que tem lá: não manda');
   sub.querySelector('.para').value = 'XYZ'; sub.querySelector('.q').value = '3';
   await t3.caixa.salvarMoverProduto(1);
   assert.ok(/posição de destino/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'destino que não é posição: não manda');
@@ -585,8 +597,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const h2 = t.el('local').innerHTML;
     assert.ok(h2.indexOf('<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">A-02-01-02</span><span class="tipo">porta-palete · nível 01 · apartamento 02 (direita) · 1 produto · 7 un.</span>') === 0, h2.slice(0, 260));
     assert.ok(/<div class="sub formas"><div class="forma"><b>✏️ Contei<\/b><label class="quem">Quantidade aqui \(substitui os 7\)<br><input class="qc" [^>]*><\/label><button class="principal" data-acao="salvarq">Salvar<\/button><div class="msg" data-mc><\/div><\/div>/.test(h2), 'o Contei aberto');
-    assert.ok(/<div class="forma"><b>➡️ Mover<\/b><label class="quem">Para \(bipe a posição\)<br><input class="para" [^>]*><\/label><label class="quem">Quantas \(de 7\)<br><input class="qm" [^>]* value="7"><\/label><button class="principal" data-acao="salvarm">Mover<\/button><div class="msg" data-mm><\/div><\/div>/.test(h2), 'o Mover aberto, com a quantidade toda já no campo');
-    assert.ok(h2.includes('<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button>') && !/data-acao="(contei|mover)"/.test(h2), 'o (deletar) no botão; não há mais botão de abrir Contei/Mover');
+    /* 01/12 (5) — o dono: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei sempre
+       aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local": o Mover nasce FECHADO — um botão, e o
+       quadro dele vazio e escondido, logo depois do Contei */
+    assert.ok(h2.includes('<div class="msg" data-mc></div></div><button class="bt-mover" data-acao="abrirm">➡️ Mover</button><div class="forma mv" hidden></div><button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button></div></div>'), 'o Mover fechado (um botão), depois do Contei; o (deletar) no botão');
+    assert.ok(!/class="(para|qm|sp|spos)"|data-acao="(salvarm|fecharm|contei|mover)"/.test(h2), 'fechado: nenhum campo do Mover na tela; não há botão de abrir o Contei');
     /* aberta de DENTRO do card do prédio: a tela fica onde está; o foco vai pro campo de bipar o produto, do jeito de sempre */
     assert.deepStrictEqual([t.el('predio').rolou || 0, t.el('local').rolou || 0, t.el('fAdd').focos, t.el('fAdd').focoOpc], [0, 0, 1, undefined]);
     /* Enter no Contei grava (um ouvinte só, no card); o clique em Salvar também. (Cada gravação redesenha a posição: os
@@ -599,22 +614,66 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* campo vazio: avisa no aviso DO Contei, não grava; o do Mover fica quieto */
     s0().querySelector('.qc').value = ''; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-definir').length, s0().querySelector('[data-mc]').className, /digite só o número/.test(s0().querySelector('[data-mc]').textContent), s0().querySelector('[data-mm]').textContent], [2, 'msg erro', true, '']);
-    /* Enter no "Para" pula pro "Quantas" (selecionado, pra digitar por cima); Enter no "Quantas" move; o clique em Mover também */
-    s0().querySelector('.para').value = 'G-03-02-01'; s0().querySelector('.qm').value = '3';
-    assert.strictEqual(tecla(t, 'para', 0), 1);
-    assert.deepStrictEqual([s0().querySelector('.qm').focos, s0().querySelector('.qm').selecoes, t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length], [1, 1, 0]);
+    /* ── o toque em ➡️ Mover ABRE o formulário no lugar do botão: Para, a lista (prédio → posição), Quantas (VAZIO: "não
+       faça vir já puxando um número"), Mover e Fechar; o foco vai pro "Para" (é onde o leitor bipa) ── */
+    const abrirM = () => { t.clicar({ acao: 'abrirm' }, itemDe(0)); return s0(); };
+    let s = abrirM();
+    const fm = s.querySelector('.mv').innerHTML;
+    assert.ok(/^<b>➡️ Mover<\/b><label class="quem">Para \(bipe ou digite a posição\)<br><input class="para" [^>]*placeholder="ex\.: A-04-01-02"><\/label><label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino"><option value="">— escolha o prédio —<\/option><optgroup label="Rua A">/.test(fm), fm.slice(0, 400));
+    assert.ok(/<\/select> <select class="spos" aria-label="Posição de destino"><option value="">— posição —<\/option><\/select><\/label><label class="quem">Quantas \(de 7\)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"><\/label><button class="principal" data-acao="salvarm">Mover<\/button><button data-acao="fecharm">Fechar<\/button><div class="msg" data-mm><\/div>$/.test(fm), fm.slice(-420));
+    assert.deepStrictEqual([s.querySelector('.mv').hidden, s.querySelector('.bt-mover').hidden, s.querySelector('.para').focos, s.querySelector('.qm').focos || 0], [false, true, 1, 0], 'aberto: o quadro aparece, o botão some, o foco no Para');
+    /* a lista já vem no prédio em que a pessoa está, SEM a própria posição (mover pra ela mesma não existe) */
+    const opcoes = (x) => [...x.querySelector('.spos').innerHTML.matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)].map((m) => m[1]);
+    const a02 = P.ruas().find((r) => r.rua === 'A').par.find((p) => p.codigo === 'A-02');
+    assert.strictEqual(s.querySelector('.sp').value, 'A-02');
+    assert.deepStrictEqual([opcoes(s).slice(0, 3), opcoes(s).includes('A-02-01-02'), opcoes(s).length], [['', 'A-02-01-01', 'A-02-02-01'], false, a02.niveis * a02.aptos]);
+    /* outro prédio: as posições dele, do nível 01 pra cima; prédio nenhum: só o "— posição —" */
+    s.querySelector('.sp').ouvintes.change({ target: { value: 'G-03' } });
+    assert.deepStrictEqual([opcoes(s).slice(0, 2), opcoes(s).indexOf('G-03-01-01') < opcoes(s).indexOf('G-03-05-01')], [['', 'G-03-01-01'], true]);
+    s.querySelector('.sp').ouvintes.change({ target: { value: '' } }); assert.deepStrictEqual(opcoes(s), ['']);
+    s.querySelector('.sp').ouvintes.change({ target: { value: 'G-03' } });
+    /* escolher a posição escreve ela no "Para" e leva pro "Quantas", selecionado (digitar troca o número); o "— posição —" não mexe */
+    s.querySelector('.spos').ouvintes.change({ target: { value: '' } });
+    assert.deepStrictEqual([s.querySelector('.para').value, s.querySelector('.qm').focos || 0], ['', 0]);
+    s.querySelector('.spos').ouvintes.change({ target: { value: 'G-03-02-01' } });
+    assert.deepStrictEqual([s.querySelector('.para').value, s.querySelector('.qm').focos, s.querySelector('.qm').selecoes], ['G-03-02-01', 1, 1]);
+    /* o Quantas nasce vazio: Enter (ou Mover) sem digitar avisa e NÃO move; mais do que tem lá (7), também não */
+    assert.strictEqual(s.querySelector('.qm').value, '');
+    assert.strictEqual(tecla(t, 'qm', 0), 1); await folga();
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, s.querySelector('[data-mm]').textContent, s.querySelector('[data-mm]').className], [0, '⚠️ digite quantas vai mover (1 a 7)', 'msg erro']);
+    for (const ruim of ['0', '8', 'dois']) { s.querySelector('.qm').value = ruim; t.clicar({ acao: 'salvarm' }, itemDe(0)); await folga(); }
+    assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 0, 'quantidade fora de 1 a 7: não manda');
+    /* …e move: Enter no "Quantas" (o clique em Mover também). Gravou, a posição redesenha — o Mover volta FECHADO */
+    s.querySelector('.qm').value = '3';
     assert.strictEqual(tecla(t, 'qm', 0), 1); await folga();
     assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => p.corpo), [{ de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 3 }]);
-    s0().querySelector('.para').value = 'G-03-01-01'; s0().querySelector('.qm').value = '2'; t.clicar({ acao: 'salvarm' }, itemDe(0)); await folga();
+    assert.ok(t.el('local').innerHTML.includes('<div class="forma mv" hidden></div>') && !/class="para"/.test(t.el('local').innerHTML), 'depois de mover, o Mover fechado de novo');
+    /* bipando: Enter no "Para" pula pro "Quantas" (pra digitar); o clique em Mover move a quantidade digitada (7 = tudo) */
+    s = abrirM();
+    s.querySelector('.para').value = 'G-03-01-01';
+    assert.strictEqual(tecla(t, 'para', 0), 1);
+    assert.deepStrictEqual([s.querySelector('.qm').focos, s.querySelector('.qm').selecoes, s.querySelector('.qm').value, t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length], [1, 1, '', 1]);
+    s.querySelector('.qm').value = '2';
+    t.clicar({ acao: 'salvarm' }, itemDe(0)); await folga();
     assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => p.corpo.para + '=' + p.corpo.qtd), ['G-03-02-01=3', 'G-03-01-01=2']);
-    /* destino que não é posição: o aviso é o DO Mover; o Contei fica quieto */
-    s0().querySelector('.para').value = 'ali'; s0().querySelector('.qm').value = '1'; t.clicar({ acao: 'salvarm' }, itemDe(0)); await folga();
-    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, /bipe a etiqueta da posição de destino/.test(s0().querySelector('[data-mm]').textContent), s0().querySelector('[data-mc]').textContent], [2, true, '']);
+    /* destino que não é posição: o aviso é o DO Mover (e diz os três jeitos); o Contei fica quieto */
+    s = abrirM();
+    s.querySelector('.para').value = 'ali'; s.querySelector('.qm').value = '1'; t.clicar({ acao: 'salvarm' }, itemDe(0)); await folga();
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, /bipe, digite ou escolha a posição de destino/.test(s.querySelector('[data-mm]').textContent), s.querySelector('[data-mc]').textContent], [2, true, '']);
+    /* Fechar: o quadro esvazia e some, o botão volta — com o foco nele; abrir de novo monta tudo outra vez */
+    t.clicar({ acao: 'fecharm' }, itemDe(0));
+    assert.deepStrictEqual([s.querySelector('.mv').innerHTML, s.querySelector('.mv').hidden, s.querySelector('.bt-mover').hidden, s.querySelector('.bt-mover').focos], ['', true, false, 1]);
+    s = abrirM();
+    assert.ok(s.querySelector('.mv').innerHTML.includes('<input class="qm"') && s.querySelector('.mv').hidden === false && s.querySelector('.bt-mover').hidden === true);
     /* outra tecla, ou Enter fora de um produto (o campo de bipar, o de lançar), não é com este ouvinte; produto que não existe não quebra */
     const n0 = t.pedidos.length;
     subDe(t, 9).querySelector('.qc').value = '4'; subDe(t, 9).querySelector('.para').value = 'G-03-02-01'; subDe(t, 9).querySelector('.qm').value = '1';
     assert.deepStrictEqual([tecla(t, 'qc', 0, 'a'), tecla(t, 'qc', null), tecla(t, 'outro', 0), tecla(t, 'qc', 9), tecla(t, 'para', 9), tecla(t, 'qm', 9)], [0, 0, 0, 0, 0, 0]); await folga();
-    assert.strictEqual(t.pedidos.length, n0, 'nada foi mandado'); }
+    assert.strictEqual(t.pedidos.length, n0, 'nada foi mandado');
+    /* prédio que a planta não tem (posição cadastrada fora do desenho): o Mover abre com a lista sem prédio escolhido */
+    t.clicar({ acao: 'abrir', end: 'Z-09-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
+    const sz = abrirM();
+    assert.deepStrictEqual([sz.querySelector('.sp').value, sz.querySelector('.spos').innerHTML, sz.querySelector('.mv').hidden], ['', '', false]); }
   { /* a tela DESCE pro card do prédio: bipou/digitou a posição, o prédio, a rua; escolheu na lista; abriu de fora do card */
     const t = montar({ rotas: { '/localizacao-ver': (p) => verCod({ url: p.url.replace('LOC-', '') }) } }); await folga();
     const pr = t.el('predio'), rol = () => pr.rolou || 0;
@@ -675,7 +734,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(HTML.includes('.modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}')); }
     assert.ok(HTML.includes('.rack{display:grid;gap:5px}') && !/\.rack\{[^}]*max-width/.test(HTML), 'a grade do prédio ocupa o card');
     assert.ok(HTML.includes('#predio,#local{scroll-margin-top:8px}') && HTML.includes('.carta-tit{'));
-    assert.ok(/· build l10 \(/.test(HTML)); }
+    /* 01/12 (5) — o ➡️ Mover fechado é um botão que se VÊ (contorno amarelo, não a linha fina dos cards); no celular os
+       botões de fora dos quadros e os dois seletores da lista ocupam a largura toda */
+    assert.ok(HTML.includes('.formas>button{align-self:center;padding:9px 12px;font-size:14px}') && HTML.includes('.formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}'), 'o botão do Mover com contorno');
+    assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
+    { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
+      assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
+    assert.ok(/· build l11 \(/.test(HTML)); }
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });
