@@ -464,14 +464,14 @@
   {
    "nome": "x4 o Onde colar manda colar a continuação em cima",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "cole a continuação <b>logo abaixo</b> da primeira",
-   "para": "cole a continuação <b>logo acima</b> da primeira"
+   "de": "continuação <b>logo abaixo</b> da primeira",
+   "para": "continuação <b>logo acima</b> da primeira"
   },
   {
    "nome": "x5 o Onde colar não fala do corte",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "Onde sobrar etiqueta em branco vem a linha\n        tracejada <b>CORTE AQUI</b>: corte no estilete e cole",
-   "para": "Cole"
+   "de": "Onde\n        sobrar etiqueta em branco vem a linha tracejada <b>CORTE AQUI</b>: corte no estilete (só embaixo) e cole a",
+   "para": "Cole a"
   },
   {
    "nome": "x6 o Onde colar diz que todas levam o cabeçalho",
@@ -484,6 +484,18 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "fica nos <b>8 cm do\n        meio</b> da etiqueta",
    "para": "ocupa a etiqueta\n        toda"
+  },
+  {
+   "nome": "x8 o Onde colar volta a dizer que a continuação tem a linha no alto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "já começando no primeiro código — de quem ela é vem escrito no <b>rodapé</b>, abaixo do corte",
+   "para": "com uma linha pequena no alto dizendo de quem são"
+  },
+  {
+   "nome": "x9 o Onde colar não diz que o corte é só embaixo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "corte no estilete (só embaixo) e cole a",
+   "para": "corte no estilete e cole a"
   }
  ]
 }

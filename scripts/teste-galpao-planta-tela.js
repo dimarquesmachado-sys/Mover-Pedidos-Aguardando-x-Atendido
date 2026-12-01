@@ -584,6 +584,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* a versão da tela aparece ao lado do nome da empresa — e é a MESMA do comentário do alto do arquivo (não podem andar separadas) */
     const naTela = /<span id="versaoTela"[^>]*>(e\d+)<\/span>/.exec(HTML), noAlto = /ENDEREÇOS DO GALPÃO E ETIQUETAS \(30\/11\/2026\) · build (e\d+) \(/.exec(HTML);
     assert.ok(naTela && noAlto && naTela[1] === noAlto[1] && Number(naTela[1].slice(1)) >= 14, 'versão na tela ' + (naTela && naTela[1]) + ' × no arquivo ' + (noAlto && noAlto[1]));
+    /* 01/12 — a PRÉVIA: o quadro branco é só a etiqueta (o canvas com a moldura dele); a legenda fica fora, na cor da
+       tela. O dono leu a legenda (dentro do quadro branco) como rodapé impresso: "ali no rodapé da etiqueta, não pegou os
+       8cm. olha que o texto tá grande quase na borda" */
+    assert.ok(HTML.includes('.previas figure{margin:0;width:min-content}') && !/\.previas figure\{[^}]*background/.test(HTML), 'o quadro da prévia não é mais branco: a legenda fica fora da etiqueta');
+    assert.ok(HTML.includes('.previas canvas{display:block;box-sizing:content-box;width:280px;height:auto;background:#fff;border:4px solid #fff;border-radius:6px}'), 'a moldura branca é da etiqueta');
+    assert.ok(/\.previas figcaption\{color:var\(--calmo\);/.test(HTML) && !/\.previas figcaption\{color:#333/.test(HTML), 'a legenda na cor da tela (no quadro branco ela era escura)');
   }
   { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
     const x = montar({ extra: ['Z-99'] });

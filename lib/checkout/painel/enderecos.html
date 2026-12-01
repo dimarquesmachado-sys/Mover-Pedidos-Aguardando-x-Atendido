@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e15 (01/12: 📄 BAIXAR PDF — as mesmas etiquetas num arquivo, uma por página no tamanho do rolo, pra imprimir de
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e16 (01/12: na placa de coluna, a linha que diz de quem é a continuação foi do alto pro RODAPÉ (abaixo do corte) e o N#
+  com a seta fica na altura do código de barras; na PRÉVIA, a legenda sai de dentro do quadro branco — o quadro é só a etiqueta; e15: 📄 BAIXAR PDF — as mesmas etiquetas num arquivo, uma por página no tamanho do rolo, pra imprimir de
   outro computador; na primeira impressão e no mapa; e a versão da tela passa a aparecer ao lado do nome da empresa; e14: a placa de coluna num desenho só — 3 espaços por etiqueta, só a primeira com o cabeçalho; a
   continuação vem no mesmo desenho, com a linha "corte aqui" onde sobra, pra colar embaixo e parecer uma placa só; e tudo
   o que importa nela fica nos 8 cm do meio (o poste é estreito), com o código de barras curto LOC-D060401; e13: a PLACA DE COLUNA é uma por LADO do prédio — "palete da esquerda" com a seta → pro poste da esquerda,
@@ -73,10 +74,13 @@
   button:disabled{opacity:.5;cursor:default}
   .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
   .previas{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
-  .previas figure{margin:0;background:#fff;border-radius:6px;padding:4px}
-  .previas canvas{display:block;width:280px;height:auto}
+  /* 01/12 — o quadro branco é SÓ a etiqueta (o canvas, com a moldura dele); a legenda fica fora, na cor da tela, do
+     tamanho do quadro. Era tudo num quadro branco só, e o dono leu a legenda como rodapé impresso: "ali no rodapé da
+     etiqueta, não pegou os 8cm. olha que o texto tá grande quase na borda" */
+  .previas figure{margin:0;width:min-content}
+  .previas canvas{display:block;box-sizing:content-box;width:280px;height:auto;background:#fff;border:4px solid #fff;border-radius:6px}
   .previas canvas.em-pe{width:170px}
-  .previas figcaption{color:#333;font-size:12px;text-align:center;padding-top:3px}
+  .previas figcaption{color:var(--calmo);font-size:12px;line-height:1.3;text-align:center;padding-top:5px}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6}
   /* 01/12 — a primeira impressão: um card que abre (fechado no dia a dia) */
   details.carta>summary{cursor:pointer;font-size:16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
@@ -159,7 +163,7 @@
 <div class="wrap">
   <div class="top">
     <div class="logo"></div>
-    <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e15</span></span></div>
+    <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e16</span></span></div>
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
   </div>
   {{ATALHOS}}
@@ -303,9 +307,9 @@
       <li><b>Placa de coluna:</b> é <b>uma por lado</b> do prédio, com um código por nível e <b>no máximo 3 códigos</b>
         por etiqueta — o estoquista bipa do chão qualquer posição. Prédio com mais de 3 níveis sai em mais de uma etiqueta
         de cada lado: só a <b>primeira</b> leva o cabeçalho (o prédio e o lado); as outras são a <b>continuação</b>, no
-        mesmo desenho, com uma linha pequena no alto dizendo de quem são. Onde sobrar etiqueta em branco vem a linha
-        tracejada <b>CORTE AQUI</b>: corte no estilete e cole a continuação <b>logo abaixo</b> da primeira — fica
-        parecendo uma placa só. Tudo o que importa (o prédio, a seta, o nível e o código de barras) fica nos <b>8 cm do
+        mesmo desenho, já começando no primeiro código — de quem ela é vem escrito no <b>rodapé</b>, abaixo do corte. Onde
+        sobrar etiqueta em branco vem a linha tracejada <b>CORTE AQUI</b>: corte no estilete (só embaixo) e cole a
+        continuação <b>logo abaixo</b> da primeira — fica parecendo uma placa só. Tudo o que importa (o prédio, a seta, o nível e o código de barras) fica nos <b>8 cm do
         meio</b> da etiqueta: se o poste for mais estreito que ela, o que passar de cada lado é só margem — pode dobrar ou
         cortar. A <b>PALETE DA ESQUERDA</b> (seta <b>→</b>) vai no <b>poste da esquerda</b> do prédio; a
         <b>PALETE DA DIREITA</b> (seta <b>←</b>), no <b>poste da direita</b>. A seta aponta sempre pros paletes da
