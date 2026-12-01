@@ -3,7 +3,8 @@
  "_nota": "lib/galpao-planta (a planta medida e as posições), as rotas predios/codigos/planta, o mapa da tela e a montagem da página",
  "testes": [
   "scripts/teste-galpao-planta.js",
-  "scripts/teste-galpao-planta-tela.js"
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-gerar-planta-tela.js"
  ],
  "mutacoes": [
   {
@@ -303,8 +304,8 @@
   {
    "nome": "t3 mudar o tamanho com a prévia a caminho não invalida",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "$('mTam').addEventListener('change', selecaoMudou);",
-   "para": "$('mTam').addEventListener('change', () => { if (mapaAtual) selecaoMudou(); });"
+   "de": "$('mTam').addEventListener('change', () => { tamanhoManual = true; selecaoMudou(); });",
+   "para": "$('mTam').addEventListener('change', () => { tamanhoManual = true; if (mapaAtual) selecaoMudou(); });"
   },
   {
    "nome": "t4 erro de prévia velha do mapa aparece",
@@ -407,6 +408,174 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "  finally { $('btUm').disabled = !umAtual; }",
    "para": "  finally { $('btUm').disabled = false; }"
+  },
+  {
+   "nome": "pl1 um prédio some do desenho",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "<button type=\"button\" class=\"pl\" data-predio=\"E-02\" aria-label=\"E-02\" aria-pressed=\"false\" style=\"left: 852px; top: 286px; width: 48px; height: 128px\"></button>\n",
+   "para": ""
+  },
+  {
+   "nome": "pl2 a página sem o desenho",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  html = html.split('{{PLANTA}}').join(_planta);",
+   "para": "  html = html.split('{{PLANTA}}').join('');"
+  },
+  {
+   "nome": "pl3 desenho com <script> passa",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  if (/<\\/?script|\\{\\{/i.test(_planta)) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "pl4 a planta não acende o que está marcado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "document.querySelectorAll('#mapa .cel, #planta .pl')",
+   "para": "document.querySelectorAll('#mapa .cel')"
+  },
+  {
+   "nome": "pl5 tocar na planta não faz nada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('planta').addEventListener('click', tocarNoMapa);\n",
+   "para": ""
+  },
+  {
+   "nome": "pl6 prédio travado marca",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!b || !planta || b.disabled) return;",
+   "para": "  if (!b || !planta) return;"
+  },
+  {
+   "nome": "pl7 prédio fora dos dados não trava",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      b.disabled = !p;",
+   "para": "      b.disabled = false;"
+  },
+  {
+   "nome": "pl8 dica sem os apartamentos",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "' × ' + p.aptos + ' = '",
+   "para": "' × 2 = '"
+  },
+  {
+   "nome": "pl9 tela larga abre na lista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(window.innerWidth >= 900 ? 'planta' : 'lista')",
+   "para": "(window.innerWidth >= 900 ? 'lista' : 'planta')"
+  },
+  {
+   "nome": "pl10 não lembra a vista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "verMapa(v === 'planta' || v === 'lista' ? v :",
+   "para": "verMapa(false ? v :"
+  },
+  {
+   "nome": "pl11 não guarda a vista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  try { localStorage.setItem('enderecos_vista', ehPlanta ? 'planta' : 'lista'); }",
+   "para": "  try { }"
+  },
+  {
+   "nome": "pl12 celular encolhe a planta até sumir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const k = Math.max(0.55, Math.min(1,",
+   "para": "const k = Math.max(0.2, Math.min(1,"
+  },
+  {
+   "nome": "pl13 tela grande estica a planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const k = Math.max(0.55, Math.min(1, $('plantaRolagem').clientWidth / mw));",
+   "para": "const k = Math.max(0.55, $('plantaRolagem').clientWidth / mw);"
+  },
+  {
+   "nome": "pl14 escondida, a planta recalcula (e mede zero)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!d || $('plantaRolagem').hidden) return;",
+   "para": "  if (!d) return;"
+  },
+  {
+   "nome": "pl15 sem recortar na moldura",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'px,' + (-my) + 'px)'",
+   "para": "'px,0px)'"
+  },
+  {
+   "nome": "pl16 mostrar a planta não reajusta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (ehPlanta) ajustarPlanta();",
+   "para": ""
+  },
+  {
+   "nome": "pl17 a lista não esconde",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('plantaRolagem').hidden = !ehPlanta; $('mapa').hidden = ehPlanta;",
+   "para": "$('plantaRolagem').hidden = !ehPlanta; $('mapa').hidden = false;"
+  },
+  {
+   "nome": "ge1 gerador: selo avulso fica do tamanho do selo",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "    if (c.texto === cods[0]) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "ge2 gerador: prédio repetido passa",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "    if (predios.has(cods[0])) throw",
+   "para": "    if (false) throw"
+  },
+  {
+   "nome": "ge3 gerador: a legenda fica",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "  corpo = corpo.slice(0, iLegenda)",
+   "para": "  corpo = corpo.slice(0)"
+  },
+  {
+   "nome": "ge4 gerador: sem os nomes das ruas",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "  const ruas = caixas.filter((c) => /^RUA [A-Z]{1,2}$/.test(c.texto)",
+   "para": "  const ruas = caixas.filter((c) => false && /^RUA [A-Z]{1,2}$/.test(c.texto)"
+  },
+  {
+   "nome": "ge5 gerador: o título fica",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": ".filter((l) => !/^<h1 |^<p |^<!--/.test(l.trim()))",
+   "para": ".filter((l) => !/^<!--/.test(l.trim()))"
+  },
+  {
+   "nome": "ge6 gerador: duas caixas num código só",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "    if (cods.length > 1) throw",
+   "para": "    if (false) throw"
+  },
+  {
+   "nome": "f1 o formato não segue a escolha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!tamanhoManual) $('mTam').value = M.tamanhoPadrao(planta || [], selecao);\n",
+   "para": ""
+  },
+  {
+   "nome": "f2 trocar à mão não segura o formato",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "() => { tamanhoManual = true; selecaoMudou(); }",
+   "para": "() => { selecaoMudou(); }"
+  },
+  {
+   "nome": "f3 Limpar não volta ao automático",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "function limparMapa(){ selecao = []; tamanhoManual = false; selecaoMudou(); }",
+   "para": "function limparMapa(){ selecao = []; selecaoMudou(); }"
+  },
+  {
+   "nome": "f4 misturado vira placa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "s.every(function (c) { return tipo[c] === 'estante'; })",
+   "para": "s.some(function (c) { return tipo[c] === 'estante'; })"
+  },
+  {
+   "nome": "f5 nada marcado vira placa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return s.length && s.every(",
+   "para": "return s.every("
   }
  ]
 }
