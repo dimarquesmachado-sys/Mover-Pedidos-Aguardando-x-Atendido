@@ -101,7 +101,8 @@ function montar(o) {
   };
   const document = { getElementById: el, createElement: (t) => new El(t), querySelector: () => null, querySelectorAll: () => [] };
   const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: 1280,
-    localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, addEventListener() {} };
+    localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, addEventListener() {},
+    prompt: () => (opc.resposta ? opc.resposta() : null), alert() {} };
   caixa.window = caixa;
   vm.createContext(caixa);
   const blocos = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -193,6 +194,46 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     await q.caixa.primImprimir(); await folga();
     assert.deepStrictEqual([q.gerar(true).length, q.impressos.length, /^⚠️ parou: as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes/.test(q.el('msgPrim').textContent)], [0, 0, true], q.el('msgPrim').textContent); }
 
+  /* ── as impressoras conferidas no começo valem até o fim do trabalho (Codex #1038): trocar a impressora na tela com a
+     impressão em andamento não manda a bandeja pro rolo da Zebra (nem a placa pra outra impressora) ── */
+  { const s = montar({ guardado: COM_PEQUENA, segurar: (p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === true }); await folga();
+    escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
+    const a = s.caixa.primImprimir(); await folga();
+    s.guardado.gbkp_printer_etq = 'Zebra ZD220'; s.guardado.gbkp_printer = 'Outra';   /* trocaram as duas no meio */
+    s.pedidos.find((p) => p.soltar).soltar(); await a; await folga();
+    assert.deepStrictEqual([...new Set(s.saiu().map((x) => x[0] + ' ← ' + (/^4x2\.5:/.test(x[1]) ? 'bandeja' : 'placa')))].sort(), ['Pequena ← bandeja', 'Zebra ZD220 ← placa'], 'as impressoras do começo do trabalho');
+    assert.deepStrictEqual([s.saiu().length, s.el('msgPrim').className], [21, 'msg ok']); }
+  /* … e trocar a impressora (qualquer uma das duas) invalida a conferência: o resumo dizia onde ia sair */
+  { let resp = '2';
+    const s = montar({ guardado: COM_PEQUENA, resposta: () => resp }); await folga();
+    escolher(s, 'K'); await s.caixa.primConferir();
+    assert.strictEqual(s.el('btPrimImprimir').disabled, false);
+    resp = '1'; await s.caixa.escolherImpressoraPequena();   /* a pequena vira a Zebra ZD220 */
+    assert.deepStrictEqual([s.guardado.gbkp_printer_etq, s.el('btPrimImprimir').disabled, s.el('resumoPrim').innerHTML], ['Zebra ZD220', true, ''], 'trocou a pequena: confere de novo');
+    await s.caixa.primConferir(); assert.strictEqual(s.el('btPrimImprimir').disabled, false);
+    resp = '2'; await s.caixa.escolherImpressora();
+    assert.deepStrictEqual([s.guardado.gbkp_printer, s.el('btPrimImprimir').disabled], ['Pequena', true], 'trocou a Zebra: confere de novo');
+    resp = null; await s.caixa.primConferir(); await s.caixa.escolherImpressora();   /* desistiu de trocar: a conferência continua valendo */
+    assert.strictEqual(s.el('btPrimImprimir').disabled, false); }
+  /* a pequena guardada é a própria Zebra guardada: a conferência já recusa os dois rolos juntos */
+  { const s = montar({ guardado: { gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Zebra ZD220' } }); await folga();
+    escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
+    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled); }
+
+  /* ── só o tipo marcado é perguntado ao servidor (Codex #1038): o galpão inteiro só com as bandejas não toca nas ruas de
+     porta-palete — um conflito de cadastro na rua A não barra as estantes ── */
+  { const s = montar({ guardado: COM_PEQUENA, rotas: { '/enderecos-gerar': (p) => (p.corpo.predios[0].startsWith('A-') ? [409, { ok: false, erro: 'o A-01 já está colado como estante' }]
+      : [200, Object.assign({ ok: true, enderecos: P.enderecosDosPredios(p.corpo.predios).enderecos }, p.corpo.registrar ? { novos: 1, ja: 0 } : {})]) } }); await folga();
+    escolher(s, '*'); marcar(s, 'pPlacaPalete', false); marcar(s, 'pPosPalete', false);
+    await s.caixa.primConferir();
+    const letra = (p) => p.corpo.predios[0].split('-')[0];
+    assert.deepStrictEqual([s.gerar(false).map(letra), s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], [['G', 'H', 'K', 'L', 'M'], 'confira os rolos e mande: 160 etiquetas em 5 ruas', false], 'só as ruas de estante');
+    await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.gerar(true).map(letra), s.saiu().length], [['G', 'H', 'K', 'L', 'M'], 160], 'e só elas são cadastradas e impressas');
+    /* com o porta-palete marcado, a rua A é perguntada — e o erro diz em qual rua foi */
+    marcar(s, 'pPosPalete', true); await s.caixa.primConferir();
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], ['⚠️ rua A: o A-01 já está colado como estante', true]); }
+
   /* ── sem impressora (ou sem o QZ): para ANTES de cadastrar qualquer rua — mesmo com um rolo só ── */
   { const s = montar({ impressoras: [] }); await folga();
     escolher(s, 'F'); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
@@ -224,7 +265,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* ── nada do que está marcado existe na rua: diz, e não libera ── */
   { const s = montar(); await folga();
     escolher(s, 'G'); marcar(s, 'pPosEstante', false); await s.caixa.primConferir();
-    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], ['⚠️ nada pra imprimir: o que está marcado não existe nessa rua', true]);
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled, s.gerar(false).length], ['⚠️ nada pra imprimir: o que está marcado não existe nessa rua', true, 0], 'a rua do tipo desmarcado nem é perguntada');
     escolher(s, '*'); for (const id of ['pPlacaPalete', 'pPosPalete']) marcar(s, id, false); await s.caixa.primConferir();
     assert.strictEqual(s.el('msgPrim').textContent, '⚠️ nada pra imprimir: o que está marcado não existe no galpão'); }
 

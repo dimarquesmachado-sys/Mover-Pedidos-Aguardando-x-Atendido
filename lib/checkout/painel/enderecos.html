@@ -509,10 +509,16 @@ function primMontar(){
     '<option value="*">GALPÃO INTEIRO · ' + planta.length + ' ruas · ' + planta.reduce((s, r) => s + r.posicoes, 0) + ' posições</option>';
   primMudou();
 }
-function primRuas(){
+/* as ruas escolhidas. Com `opc`, só os prédios do TIPO que tem alguma coisa marcada — e a rua que não sobra com nenhum
+   fica de fora: ela nem é perguntada ao servidor (um conflito de cadastro numa rua de porta-palete não pode barrar a
+   impressão só das bandejas — Codex #1038) */
+function primRuas(opc){
   const v = $('pRua').value;
   if (!planta || !v) return [];
-  return (v === '*' ? planta : planta.filter((r) => r.rua === v)).map((r) => ({ rua: r.rua, predios: r.impar.concat(r.par).map((p) => p.codigo) }));
+  const quer = (tipo) => !opc || (tipo === 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);
+  return (v === '*' ? planta : planta.filter((r) => r.rua === v))
+    .map((r) => ({ rua: r.rua, predios: r.impar.concat(r.par).filter((p) => quer(p.tipo)).map((p) => p.codigo) }))
+    .filter((r) => r.predios.length);
 }
 function primOpcoes(){
   return { placaPalete: $('pPlacaPalete').checked === true, posPalete: $('pPosPalete').checked === true, posEstante: $('pPosEstante').checked === true, placaEstante: $('pPlacaEstante').checked === true };
@@ -525,31 +531,34 @@ function primMudou(){
   $('btPrimImprimir').disabled = true; $('btPrimImprimir').textContent = '🖨️ Imprimir tudo';
 }
 /* a 4×2,5 e a 10×15 são rolos diferentes: as duas juntas só saem certas com a impressora pequena escolhida (e diferente
-   da Zebra). Devolve o aviso, ou '' se está tudo certo. */
-function primRolos(total, zebra){
+   da Zebra). Na conferência, pelo que está guardado no navegador → o aviso, ou '' se está tudo certo; na hora de
+   imprimir, primImprimir compara as duas impressoras que o QZ vai usar de verdade. */
+const ROLOS_JUNTOS = 'as bandejas (4×2,5) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora pequena em "🏷️ 4×2,5" no alto da tela, ou desmarque um dos dois e imprima separado';
+function primRolos(total){
   if (!total.pequenas || !(total.placas + total.grandes)) return '';
-  let pe = '', z = zebra || ''; try { pe = localStorage.getItem('gbkp_printer_etq') || ''; z = z || localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* sem armazenamento: sem impressora pequena */ }
-  return pe && pe !== z ? '' : 'as bandejas (4×2,5) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora pequena em "🏷️ 4×2,5" no alto da tela, ou desmarque um dos dois e imprima separado';
+  let pe = '', z = ''; try { pe = localStorage.getItem('gbkp_printer_etq') || ''; z = localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* sem armazenamento: sem impressora pequena */ }
+  return pe && pe !== z ? '' : ROLOS_JUNTOS;
 }
 const un = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
 async function primConferir(){
-  const ruas = primRuas();
-  if (!ruas.length || imprimindoPrim) return;
-  const vez = ++vezPrim, vale = () => vez === vezPrim, opc = primOpcoes();
+  const todas = primRuas();
+  if (!todas.length || imprimindoPrim) return;
+  const vez = ++vezPrim, vale = () => vez === vezPrim, opc = primOpcoes(), ruas = primRuas(opc);
   primAtual = null; $('btPrimVer').disabled = true; $('btPrimImprimir').disabled = true; $('resumoPrim').innerHTML = '';
   try {
     const partes = [], soma = { placas: 0, grandes: 0, pequenas: 0 };
     for (const r of ruas) {
       msg('msgPrim', 'conferindo a rua ' + r.rua + '…');
-      const j = await api('/enderecos-gerar', { predios: r.predios, registrar: false });
+      let j;
+      try { j = await api('/enderecos-gerar', { predios: r.predios, registrar: false }); }
+      catch (e) { throw new Error('rua ' + r.rua + ': ' + e.message); }   /* no galpão inteiro, diz em qual rua foi */
       if (!vale()) return;
       const f = E.filaPrimeira(j.enderecos, opc);
       if (!f.ok) throw new Error(f.erro);
-      if (!f.fila.length) continue;   /* essa rua não tem nada do que foi marcado (ex.: só bandeja marcada, rua de porta-palete) */
       partes.push({ rua: r.rua, predios: r.predios, total: f.total });
       for (const k of Object.keys(soma)) soma[k] += f.total[k];
     }
-    if (!partes.length) throw new Error('nada pra imprimir: o que está marcado não existe ' + (ruas.length === 1 ? 'nessa rua' : 'no galpão'));
+    if (!partes.length) throw new Error('nada pra imprimir: o que está marcado não existe ' + (todas.length === 1 ? 'nessa rua' : 'no galpão'));
     const rolos = primRolos(soma);
     if (rolos) throw new Error(rolos);
     const linha = (t) => [t.placas ? un(t.placas, 'placa de coluna', 'placas de coluna') : '', t.grandes ? un(t.grandes, 'etiqueta 10×15', 'etiquetas 10×15') : '', t.pequenas ? un(t.pequenas, 'etiqueta de bandeja 4×2,5', 'etiquetas de bandeja 4×2,5') : ''].filter(Boolean).join(' + ');
@@ -569,11 +578,13 @@ async function primConferir(){
   finally { if (vale()) $('btPrimVer').disabled = !primRuas().length || imprimindoPrim; }
 }
 /* a fila mista: manda em pedaços (teto de tamanho por chamada ao QZ), trocando de impressora quando a etiqueta pede a
-   outra; `prog.feitas` anda a cada pedaço enviado (pra dizer onde parou, se parar) */
-async function imprimirFila(fila, prog, aviso){
+   outra; `prog.feitas` anda a cada pedaço enviado (pra dizer onde parou, se parar). `dest` = { zebra, pequena }: as
+   impressoras CONFERIDAS no começo do trabalho — valem até o fim, mesmo que alguém troque a impressora na tela no meio
+   (senão a conferência dos rolos deixava de valer no envio seguinte — Codex #1038) */
+async function imprimirFila(fila, prog, aviso, dest){
   let lote = [], bytes = 0, tamLote = null;
   const pequena = (t) => t === '4x2.5';
-  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamLote); prog.feitas += lote.length; lote = []; bytes = 0; aviso(); };
+  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamLote, pequena(tamLote) ? dest.pequena : dest.zebra); prog.feitas += lote.length; lote = []; bytes = 0; aviso(); };
   for (const x of fila) {
     const c = canvasDe(x.item, x.tamanho);
     const z = E.zplDoCanvas(c.getContext('2d', { willReadFrequently: true }), x.tamanho);
@@ -596,10 +607,9 @@ async function primImprimir(){
     const soma = { placas: 0, grandes: 0, pequenas: 0 };
     for (const p of partes) for (const k of Object.keys(soma)) soma[k] += p.total[k];
     await conectarQZ();
-    const zebra = await getImpressora('10x15');
-    if (!zebra) throw new Error('nenhuma impressora encontrada no QZ');
-    const rolos = primRolos(soma, zebra);
-    if (rolos) throw new Error(rolos);
+    const dest = { zebra: await getImpressora('10x15'), pequena: await getImpressora('4x2.5') };
+    if (!dest.zebra || !dest.pequena) throw new Error('nenhuma impressora encontrada no QZ');
+    if (soma.pequenas && soma.placas + soma.grandes && dest.pequena === dest.zebra) throw new Error(ROLOS_JUNTOS);
     for (const p of partes) {
       ruaAtual = p.rua; prog.feitas = 0; prog.total = 0;
       msg('msgPrim', 'rua ' + p.rua + ': cadastrando os endereços…');
@@ -608,7 +618,7 @@ async function primImprimir(){
       const f = E.filaPrimeira(j.enderecos, opc);
       if (!f.ok) throw new Error(f.erro);
       prog.total = f.fila.length;
-      await imprimirFila(f.fila, prog, () => msg('msgPrim', 'rua ' + p.rua + ': imprimindo… ' + prog.feitas + ' de ' + prog.total));
+      await imprimirFila(f.fila, prog, () => msg('msgPrim', 'rua ' + p.rua + ': imprimindo… ' + prog.feitas + ' de ' + prog.total), dest);
       prontas.push(p.rua);
     }
     msg('msgPrim', '✅ enviado pra impressora: ' + (prontas.length === 1 ? 'rua ' + prontas[0] : prontas.length + ' ruas (' + prontas.join(', ') + ')') + ' · ' + novos + ' endereço(s) novo(s) cadastrado(s)', 'ok');
@@ -739,7 +749,7 @@ async function escolherImpressora(){
     let atual = ''; try { atual = localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* segue */ }
     const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da Zebra:', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
     const idx = parseInt(r, 10) - 1;
-    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer', lista[idx]); } catch (e) { /* segue */ } qzUI(true, 'conectado · ' + lista[idx]); }
+    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer', lista[idx]); } catch (e) { /* segue */ } qzUI(true, 'conectado · ' + lista[idx]); primMudou(); }   /* a conferência da primeira impressão dizia onde ia sair */
   } catch (e) { qzUI(false); }
 }
 function mostrarPequena(){
@@ -754,13 +764,14 @@ async function escolherImpressoraPequena(){
     let atual = ''; try { atual = localStorage.getItem('gbkp_printer_etq') || ''; } catch (e) { /* segue */ }
     const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da impressora da etiqueta PEQUENA (4×2,5 — a da etiqueta de produto):', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
     const idx = parseInt(r, 10) - 1;
-    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer_etq', lista[idx]); } catch (e) { /* segue */ } mostrarPequena(); }
+    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer_etq', lista[idx]); } catch (e) { /* segue */ } mostrarPequena(); primMudou(); }
   } catch (e) { qzUI(false); }
 }
-async function imprimirZPL(zpl, tamanho){
+/* `fixa` = a impressora já escolhida por quem chama (a primeira impressão confere as duas no começo e não troca no meio) */
+async function imprimirZPL(zpl, tamanho, fixa){
   if (typeof zpl !== 'string' || zpl.indexOf('^XA') < 0) throw new Error('a etiqueta não saiu em ZPL');
   await conectarQZ();
-  const printer = await getImpressora(tamanho);
+  const printer = fixa || await getImpressora(tamanho);
   if (!printer) throw new Error('nenhuma impressora encontrada no QZ');
   await qz.print(qz.configs.create(printer), [{ type: 'raw', format: 'command', flavor: 'plain', data: zpl }]);
 }

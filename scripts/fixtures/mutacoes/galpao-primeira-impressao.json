@@ -68,8 +68,8 @@
   {
    "nome": "r1 conferir já cadastra",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "      const j = await api('/enderecos-gerar', { predios: r.predios, registrar: false });",
-   "para": "      const j = await api('/enderecos-gerar', { predios: r.predios, registrar: true });"
+   "de": "      try { j = await api('/enderecos-gerar', { predios: r.predios, registrar: false }); }",
+   "para": "      try { j = await api('/enderecos-gerar', { predios: r.predios, registrar: true }); }"
   },
   {
    "nome": "r2 imprimir não cadastra",
@@ -98,26 +98,20 @@
   {
    "nome": "r6 dois rolos na mesma impressora passam na hora de imprimir",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    const rolos = primRolos(soma, zebra);\n    if (rolos) throw new Error(rolos);\n    for (const p of partes) {",
-   "para": "    for (const p of partes) {"
+   "de": "    if (soma.pequenas && soma.placas + soma.grandes && dest.pequena === dest.zebra) throw new Error(ROLOS_JUNTOS);",
+   "para": "    if (false) throw new Error(ROLOS_JUNTOS);"
   },
   {
    "nome": "r7 a pequena igual à Zebra passa",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  return pe && pe !== z ? '' :",
-   "para": "  return pe ? '' :"
+   "de": "  return pe && pe !== z ? '' : ROLOS_JUNTOS;",
+   "para": "  return pe ? '' : ROLOS_JUNTOS;"
   },
   {
    "nome": "r8 um rolo só é recusado sem a impressora pequena",
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "  if (!total.pequenas || !(total.placas + total.grandes)) return '';\n",
    "para": ""
-  },
-  {
-   "nome": "r9 rua sem nada marcado entra na conta",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "      if (!f.fila.length) continue;   /* essa rua não tem nada",
-   "para": "      /* essa rua não tem nada"
   },
   {
    "nome": "r10 nada pra imprimir libera o botão",
@@ -134,8 +128,8 @@
   {
    "nome": "r12 conferir no meio da impressão",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (!ruas.length || imprimindoPrim) return;",
-   "para": "  if (!ruas.length) return;"
+   "de": "  if (!todas.length || imprimindoPrim) return;",
+   "para": "  if (!todas.length) return;"
   },
   {
    "nome": "r13 não diz o que já saiu",
@@ -176,8 +170,8 @@
   {
    "nome": "r19 escolher uma rua manda o galpão",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  return (v === '*' ? planta : planta.filter((r) => r.rua === v)).map(",
-   "para": "  return (planta).map("
+   "de": "  return (v === '*' ? planta : planta.filter((r) => r.rua === v))\n",
+   "para": "  return (planta)\n"
   },
   {
    "nome": "r20 a lista dos cadastrados não recarrega",
@@ -230,7 +224,7 @@
   {
    "nome": "r24 sem impressora, cadastra assim mesmo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    if (!zebra) throw new Error('nenhuma impressora encontrada no QZ');\n",
+   "de": "    if (!dest.zebra || !dest.pequena) throw new Error('nenhuma impressora encontrada no QZ');\n",
    "para": ""
   },
   {
@@ -238,6 +232,60 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "    $('pRua').innerHTML = '<option value=\"\">— o galpão não carregou: recarregue a página —</option>';\n",
    "para": ""
+  },
+  {
+   "nome": "s1 a impressora é lida de novo a cada envio",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "await imprimirZPL(lote.join('\\n'), tamLote, pequena(tamLote) ? dest.pequena : dest.zebra);",
+   "para": "await imprimirZPL(lote.join('\\n'), tamLote);"
+  },
+  {
+   "nome": "s2 imprimirZPL ignora a impressora já conferida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const printer = fixa || await getImpressora(tamanho);",
+   "para": "  const printer = await getImpressora(tamanho);"
+  },
+  {
+   "nome": "s3 pergunta as ruas do tipo desmarcado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const quer = (tipo) => !opc || (tipo === 'estante'",
+   "para": "  const quer = (tipo) => true || (tipo === 'estante'"
+  },
+  {
+   "nome": "s4 a rua sem nenhum prédio marcado é perguntada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    .filter((r) => r.predios.length);\n}",
+   "para": "    ;\n}"
+  },
+  {
+   "nome": "s5 trocar a impressora pequena não invalida a conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "mostrarPequena(); primMudou(); }",
+   "para": "mostrarPequena(); }"
+  },
+  {
+   "nome": "s6 trocar a Zebra não invalida a conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "qzUI(true, 'conectado · ' + lista[idx]); primMudou(); }",
+   "para": "qzUI(true, 'conectado · ' + lista[idx]); }"
+  },
+  {
+   "nome": "s7 o erro da conferência não diz a rua",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      catch (e) { throw new Error('rua ' + r.rua + ': ' + e.message); }",
+   "para": "      catch (e) { throw e; }"
+  },
+  {
+   "nome": "s8 a bandeja usa a impressora das grandes",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "pequena: await getImpressora('4x2.5') };",
+   "para": "pequena: await getImpressora('10x15') };"
+  },
+  {
+   "nome": "s9 a bandeja segue o tipo errado (estante pela caixinha do palete)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(tipo === 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);",
+   "para": "(tipo !== 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);"
   }
  ]
 }
