@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l10 (01/12: a tela vai até a borda da janela (sem teto de largura), os atalhos sobem pra linha do título, o campo de bipar fica
+  LOCALIZAÇÃO (30/11/2026) · build l11 (01/12: na posição aberta o ✏️ Contei fica aberto e o ➡️ Mover abre no toque, com o destino também por lista (prédio → posição) e o "Quantas" vazio (a pessoa digita);
+  l10: a tela vai até a borda da janela (sem teto de largura), os atalhos sobem pra linha do título, o campo de bipar fica
   ACIMA do submenu Bipar/Planta/Mapa (que é do que está embaixo) e a planta fica no meio do card; l9: MAIS RÁPIDO E MAIS LARGO — na posição aberta o ✏️ Contei e o ➡️ Mover já vêm abertos em cada produto; o prédio de
   frente diz NÍVEL 01 e o endereço inteiro em cada quadrado, com "apartamento 01 (esquerda)"; bipou ou tocou na planta, a tela desce pro card do prédio; título nos
   cards; a tela usa a largura do notebook; ▲ ⌂ ▼ no canto, como no dashboard; l8: tocar de novo fecha, o card abre embaixo da fileira tocada no ☰ Mapa, zoom − + / ver inteira na planta e a lista de Escolher começa do nível 01; l7: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
@@ -82,9 +83,13 @@
   .forma>b{align-self:center;white-space:nowrap;font-size:14px}
   .forma label{min-width:0}
   .forma input{width:150px} .forma input.qm{width:96px}
+  .forma select{max-width:190px;padding-top:11px;padding-bottom:11px}
   .forma button{padding:10px 14px;font-size:14px}
+  .forma button:not(.principal){border-color:var(--campo-borda)}
   .forma .msg{flex-basis:100%;margin-top:0} .forma .msg:empty{display:none}
-  .formas>button.perigo{align-self:center;padding:9px 12px;font-size:14px}
+  /* fora dos quadros: o ➡️ Mover fechado (contorno amarelo, pra se ver que é botão) e o 🗑️ */
+  .formas>button{align-self:center;padding:9px 12px;font-size:14px}
+  .formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}
   .resultados button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500}
   .resultados .foto{width:44px;height:44px}
   .locais button{margin:4px 6px 0 0;font-weight:600}
@@ -172,7 +177,8 @@
     #navCards button{width:42px;height:38px;font-size:14px}
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
     .forma input,.forma input.qm{width:100%}
-    .formas>button.perigo{flex:1 1 100%}
+    .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}
+    .formas>button{flex:1 1 100%}
     .lado{flex-direction:column;align-items:stretch;gap:4px}
     .lado .lado-bt{width:auto;align-self:flex-start}
     .cels{flex-wrap:wrap;overflow-x:visible}
@@ -394,14 +400,14 @@ function desenharLocal(){
       '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
       (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div><div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div>' +
-      /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto": os
-         dois formulários de cada produto nascem abertos (era um toque em ✏️ Contei ou ➡️ Mover pra abrir cada um) */
+      /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
+         depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
+         sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO; o
+         ➡️ Mover é um botão — o formulário dele é montado no toque (abrirMover) */
       '<div class="sub formas">' +
       '<div class="forma"><b>✏️ Contei</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
       '<button class="principal" data-acao="salvarq">Salvar</button><div class="msg" data-mc></div></div>' +
-      '<div class="forma"><b>➡️ Mover</b><label class="quem">Para (bipe a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
-      '<label class="quem">Quantas (de ' + esc(x.qtd) + ')<br><input class="qm" inputmode="numeric" autocomplete="off" value="' + esc(x.qtd) + '"></label>' +
-      '<button class="principal" data-acao="salvarm">Mover</button><div class="msg" data-mm></div></div>' +
+      '<button class="bt-mover" data-acao="abrirm">➡️ Mover</button><div class="forma mv" hidden></div>' +
       '<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button></div></div>';
   });
   $('local').innerHTML = h; $('local').hidden = false;
@@ -535,9 +541,47 @@ async function recarregar(feito, vez, cod){
   if ($('fAdd')) $('fAdd').focus();
 }
 
-/* ── ações em cada produto da posição: o ✏️ Contei e o ➡️ Mover já estão na tela (desenharLocal), cada um com o campo e
-   o aviso DELE (.qc / [data-mc] e .para + .qm / [data-mm]) ── */
+/* ── ações em cada produto da posição: o ✏️ Contei já está na tela (desenharLocal) e o ➡️ Mover abre no toque
+   (abrirMover), cada um com o campo e o aviso DELE (.qc / [data-mc] e .para + .qm / [data-mm]) ── */
 function sub(i){ return $('local').querySelector('.item[data-i="' + i + '"] .sub'); }
+
+/* O DESTINO PELA LISTA (prédio → posição), pros dois Mover da tela (o do card da posição e o "Mover daqui" do produto) —
+   o dono, 01/12: "esse local do mover, possibilita um dropdown também, pra não precisar digitar, se estiver longe da
+   posição, a pessoa conseguir escolher da lista". Escolher a posição escreve ela no "Para" e leva pro "Quantas", com o
+   número selecionado (digitar troca, em vez de emendar). A posição de ORIGEM não entra na lista (mover pra ela mesma o
+   servidor recusa). `predio` (opcional) já vem escolhido: o prédio onde a pessoa está */
+function htmlEscolhaDestino(){
+  return '<label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino">' + INV.opcoesPredios(planta) + '</select> ' +
+    '<select class="spos" aria-label="Posição de destino"><option value="">— posição —</option></select></label>';
+}
+function ligarEscolhaDestino(s, para, q, origem, predio){
+  const sp = s.querySelector('.sp'), spos = s.querySelector('.spos');
+  const posicoes = (cod) => {
+    const p = porCodigo[cod];
+    spos.innerHTML = '<option value="">— posição —</option>' + (p ? INV.posicoesDe(p).filter((c) => c !== origem).map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') : '');
+  };
+  sp.addEventListener('change', (ev) => posicoes(ev.target.value));
+  spos.addEventListener('change', (ev) => { if (ev.target.value) { para.value = ev.target.value; q.focus(); q.select(); } });
+  if (porCodigo[predio]) { sp.value = predio; posicoes(predio); }
+}
+/* o ➡️ Mover de um produto da posição: fechado é um botão; aberto, o formulário (Para, a lista, Quantas) no lugar dele.
+   O "Quantas" nasce VAZIO, aqui e no "Mover daqui" do produto — o dono, 01/12: "tira o número que já vem pré configurado
+   puxando a quantidade total do apartamento para o produto. deixa a pessoa digitar. não faça vir já puxando um número" */
+function abrirMover(i){
+  const x = atual.itens[i], s = sub(i), f = s.querySelector('.mv'), cod = atual.endereco.codigo;
+  f.innerHTML = '<b>➡️ Mover</b><label class="quem">Para (bipe ou digite a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
+    htmlEscolhaDestino() +
+    '<label class="quem">Quantas (de ' + esc(x.qtd) + ')<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
+    '<button class="principal" data-acao="salvarm">Mover</button><button data-acao="fecharm">Fechar</button><div class="msg" data-mm></div>';
+  f.hidden = false; s.querySelector('.bt-mover').hidden = true;
+  const para = s.querySelector('.para');
+  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));
+  para.focus();
+}
+function fecharMover(i){
+  const s = sub(i), f = s.querySelector('.mv'), bt = s.querySelector('.bt-mover');
+  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();
+}
 function salvarContei(i){
   const x = atual.itens[i], s = sub(i);
   campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mc]'), () => gravarContei(i));   /* bipe do próprio produto soma aqui também */
@@ -557,8 +601,8 @@ async function salvarMover(i){
   if (!atual) return;   /* a posição saiu da tela (não recarregou depois de gravar): nada de mover sobre o número velho */
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mm]');
   const para = s.querySelector('.para').value.trim(), v = s.querySelector('.qm').value.trim();
-  if (!ehPosicao(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }
-  if (!/^\d{1,6}$/.test(v) || Number(v) < 1) { aviso(m, '⚠️ quantidade inválida', 'erro'); return; }
+  if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
+  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) { aviso(m, '⚠️ digite quantas vai mover (1 a ' + x.qtd + ')', 'erro'); return; }
   const vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     aviso(m, 'movendo…');
@@ -569,8 +613,8 @@ async function salvarMover(i){
     } catch (e) { falhouLonge(vez, m, cod, e); }
   });
 }
-/* o Enter nos campos já abertos (um ouvinte só, no card da posição): no Contei grava (ou soma o bipe); no "Para" pula pro
-   "Quantas"; no "Quantas" move */
+/* o Enter nos campos do produto (um ouvinte só, no card da posição): no Contei grava (ou soma o bipe); com o Mover aberto,
+   no "Para" pula pro "Quantas" e no "Quantas" move */
 function teclaNaPosicao(ev){
   if (ev.key !== 'Enter') return;
   const c = ev.target, item = c && c.closest ? c.closest('.item[data-i]') : null;
@@ -686,6 +730,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; $('fAdd').focus(); }
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
+  else if (a === 'abrirm') abrirMover(i);
+  else if (a === 'fecharm') fecharMover(i);
   else if (a === 'tirar') tirar(i, bt);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
@@ -887,17 +933,11 @@ function abrirMoverProduto(i){
   const l = produtoAtual && produtoAtual.locais[i], s = lugarSub(i);
   if (!l || !s) return;
   s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Para (bipe ou digite a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
-    '<label class="quem">ou escolha<br><select class="sp" aria-label="Prédio de destino">' + INV.opcoesPredios(planta) + '</select> ' +
-    '<select class="spos" aria-label="Posição de destino"><option value="">— posição —</option></select></label>' +
-    '<label class="quem">Quantas (de ' + l.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off"></label>' +
+    htmlEscolhaDestino() +
+    '<label class="quem">Quantas (de ' + l.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
     '<button class="principal" data-acao="salvar-mp" data-l="' + i + '">Mover</button></div><div class="msg" data-m></div></div>';
   const para = s.querySelector('.para'), q = s.querySelector('.q');
-  q.value = String(l.qtd);
-  s.querySelector('.sp').addEventListener('change', (ev) => {
-    const p = porCodigo[ev.target.value];
-    s.querySelector('.spos').innerHTML = '<option value="">— posição —</option>' + (p ? INV.posicoesDe(p).map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') : '');
-  });
-  s.querySelector('.spos').addEventListener('change', (ev) => { if (ev.target.value) { para.value = ev.target.value; q.focus(); } });
+  ligarEscolhaDestino(s, para, q, l.endereco);
   para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); q.focus(); q.select(); } });
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });
   para.focus();
@@ -907,7 +947,7 @@ async function salvarMoverProduto(i){
   if (!l || !s) return;
   const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
-  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ quantidade de 1 a ' + l.qtd, 'erro'); return; }
+  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite quantas vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
   const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;
   await umEnvio(async () => {
     aviso(m, 'movendo…');

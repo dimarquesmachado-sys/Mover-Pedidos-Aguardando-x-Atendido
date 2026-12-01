@@ -1,0 +1,238 @@
+{
+ "origem": "Na posição aberta, o ✏️ Contei sempre aberto e o ➡️ Mover fechado, que abre no toque, com o destino também por lista (01/12 — o dono: \"deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local. e esse local do mover, possibilita um dropdown tb, pra não precisar digitar, se estiver longe da posição, a pessoa conseguir escolher da lista\"; e \"tira o número que já vem pré configurado puxando a quantidade total do apartamento para o produto. deixa a pessoa digitar. não faça vir já puxando um número\")",
+ "_nota": "localizacao.html: desenharLocal (o botão e o quadro vazio), abrirMover/fecharMover, ligarEscolhaDestino (a lista prédio → posição, usada também pelo Mover daqui do produto) e o CSS do botão",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 o Mover nasce aberto (o quadro sem o hidden)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<button class=\"bt-mover\" data-acao=\"abrirm\">➡️ Mover</button><div class=\"forma mv\" hidden></div>'",
+   "para": "<button class=\"bt-mover\" data-acao=\"abrirm\">➡️ Mover</button><div class=\"forma mv\"></div>'"
+  },
+  {
+   "nome": "v2 abrir não mostra o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.hidden = false; s.querySelector('.bt-mover').hidden = true;",
+   "para": "  s.querySelector('.bt-mover').hidden = true;"
+  },
+  {
+   "nome": "v3 abrir deixa o botão na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.hidden = false; s.querySelector('.bt-mover').hidden = true;",
+   "para": "  f.hidden = false;"
+  },
+  {
+   "nome": "v4 abrir sem levar o foco pro Para",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  para.focus();",
+   "para": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));"
+  },
+  {
+   "nome": "v5 a lista abre sem o prédio em que a pessoa está",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));",
+   "para": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod);"
+  },
+  {
+   "nome": "v6 a própria posição entra na lista de destinos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.posicoesDe(p).filter((c) => c !== origem).map(",
+   "para": "INV.posicoesDe(p).map("
+  },
+  {
+   "nome": "v7 escolher a posição não escreve no Para",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ para.value = ev.target.value; q.focus(); q.select(); }",
+   "para": "{ q.focus(); q.select(); }"
+  },
+  {
+   "nome": "v8 escolher a posição não leva pro Quantas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ para.value = ev.target.value; q.focus(); q.select(); }",
+   "para": "{ para.value = ev.target.value; q.select(); }"
+  },
+  {
+   "nome": "v9 o Quantas sem o número selecionado (digitar emenda)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ para.value = ev.target.value; q.focus(); q.select(); }",
+   "para": "{ para.value = ev.target.value; q.focus(); }"
+  },
+  {
+   "nome": "v10 o \"— posição —\" apaga o Para e pula de campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ev) => { if (ev.target.value) { para.value = ev.target.value;",
+   "para": "(ev) => { { para.value = ev.target.value;"
+  },
+  {
+   "nome": "v11 trocar o prédio não troca as posições",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  sp.addEventListener('change', (ev) => posicoes(ev.target.value));",
+   "para": "  sp.addEventListener('change', (ev) => posicoes(predio));"
+  },
+  {
+   "nome": "v12 o prédio já escolhido, mas a lista de posições vazia",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ sp.value = predio; posicoes(predio); }",
+   "para": "{ sp.value = predio; }"
+  },
+  {
+   "nome": "v13 prédio fora da planta entra como escolhido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (porCodigo[predio]) { sp.value = predio;",
+   "para": "  if (predio) { sp.value = predio;"
+  },
+  {
+   "nome": "v14 Fechar não esvazia o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
+   "para": "  f.hidden = true; bt.hidden = false; bt.focus();"
+  },
+  {
+   "nome": "v15 Fechar não esconde o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
+   "para": "  f.innerHTML = ''; bt.hidden = false; bt.focus();"
+  },
+  {
+   "nome": "v16 Fechar não devolve o botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
+   "para": "  f.innerHTML = ''; f.hidden = true; bt.focus();"
+  },
+  {
+   "nome": "v17 Fechar sem devolver o foco pro botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
+   "para": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false;"
+  },
+  {
+   "nome": "v18 o toque no ➡️ Mover não abre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'abrirm') abrirMover(i);\n",
+   "para": ""
+  },
+  {
+   "nome": "v19 o Fechar não fecha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'fecharm') fecharMover(i);\n",
+   "para": ""
+  },
+  {
+   "nome": "v20 destino inválido: o aviso só fala em bipar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }\n  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) {",
+   "para": "'⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }\n  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) {"
+  },
+  {
+   "nome": "v21 o Quantas volta a vir preenchido com tudo o que tem lá",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"digite\"></label>' +",
+   "para": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"digite\" value=\"' + esc(x.qtd) + '\"></label>' +"
+  },
+  {
+   "nome": "v22 o Mover aberto sem o Fechar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<button class=\"principal\" data-acao=\"salvarm\">Mover</button><button data-acao=\"fecharm\">Fechar</button>",
+   "para": "<button class=\"principal\" data-acao=\"salvarm\">Mover</button>"
+  },
+  {
+   "nome": "v23 o Mover da posição sem a lista de destinos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)",
+   "para": "    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)"
+  },
+  {
+   "nome": "v24 o Mover daqui (produto) sem a lista de destinos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + l.qtd",
+   "para": "    '<label class=\"quem\">Quantas (de ' + l.qtd"
+  },
+  {
+   "nome": "v25 o Mover daqui deixa a origem na lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  ligarEscolhaDestino(s, para, q, l.endereco);",
+   "para": "  ligarEscolhaDestino(s, para, q);"
+  },
+  {
+   "nome": "v26 o Para do Mover volta a dizer só \"bipe\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<b>➡️ Mover</b><label class=\"quem\">Para (bipe ou digite a posição)<br><input class=\"para\"",
+   "para": "<b>➡️ Mover</b><label class=\"quem\">Para (bipe a posição)<br><input class=\"para\""
+  },
+  {
+   "nome": "v27 o botão do Mover sem contorno (a linha fina dos cards)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}\n",
+   "para": ""
+  },
+  {
+   "nome": "v28 celular: os seletores da lista espremidos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}\n",
+   "para": ""
+  },
+  {
+   "nome": "v29 celular: os botões de fora dos quadros na largura do texto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .formas>button{flex:1 1 100%}\n",
+   "para": ""
+  },
+  {
+   "nome": "v30 o Fechar com a linha fina dos cards",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .forma button:not(.principal){border-color:var(--campo-borda)}\n",
+   "para": ""
+  },
+  {
+   "nome": "v31 o Contei nasce fechado junto (some o campo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"qc\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"bipe ou digite\"></label>' +\n      '<button class=\"principal\" data-acao=\"salvarq\">Salvar</button>",
+   "para": "</label>' +\n      '<button class=\"principal\" data-acao=\"salvarq\">Salvar</button>"
+  },
+  {
+   "nome": "v32 o Mover daqui (produto) volta a vir com a quantidade preenchida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const para = s.querySelector('.para'), q = s.querySelector('.q');\n",
+   "para": "  const para = s.querySelector('.para'), q = s.querySelector('.q');\n  q.value = String(l.qtd);\n"
+  },
+  {
+   "nome": "v33 mais do que tem na posição passa pro servidor",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " || Number(v) < 1 || Number(v) > x.qtd) {",
+   "para": " || Number(v) < 1) {"
+  },
+  {
+   "nome": "v34 o Quantas vazio (ou com letra) manda mesmo assim",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) {",
+   "para": "  if (Number(v) > x.qtd) {"
+  },
+  {
+   "nome": "v35 o aviso da quantidade sem dizer o que fazer",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aviso(m, '⚠️ digite quantas vai mover (1 a ' + x.qtd + ')', 'erro'); return; }",
+   "para": "aviso(m, '⚠️ quantidade inválida', 'erro'); return; }"
+  },
+  {
+   "nome": "v36 Mover daqui: o aviso da quantidade sem dizer o que fazer",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aviso(m, '⚠️ digite quantas vai mover (1 a ' + l.qtd + ')', 'erro'); return; }",
+   "para": "aviso(m, '⚠️ quantidade de 1 a ' + l.qtd, 'erro'); return; }"
+  },
+  {
+   "nome": "v37 o Quantas da posição sem o \"digite\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"digite\"></label>' +",
+   "para": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\"></label>' +"
+  },
+  {
+   "nome": "v38 o Quantas do Mover daqui sem o \"digite\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"q\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"digite\"></label>' +",
+   "para": "<input class=\"q\" inputmode=\"numeric\" autocomplete=\"off\"></label>' +"
+  }
+ ]
+}

@@ -10,8 +10,8 @@
   {
    "nome": "a2 o destino do De → Para do nível de cima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(p ? INV.posicoesDe(p).map((c) =>",
-   "para": "(p ? INV.posicoesDe(p).slice().reverse().map((c) =>"
+   "de": "(p ? INV.posicoesDe(p).filter((c) => c !== origem).map((c) =>",
+   "para": "(p ? INV.posicoesDe(p).slice().reverse().filter((c) => c !== origem).map((c) =>"
   },
   {
    "nome": "b1 tocar de novo no prédio aberto não fecha",
