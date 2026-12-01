@@ -1,0 +1,291 @@
+{
+ "origem": "A primeira impressão na tela de 🏷️ Endereços (01/12 — o dono: \"pra 1ª impressão, tem algum atalho rápido que já venha o que preciso? As etiquetinhas do prédio pra colar na coluna e as etiquetas de longarina, tudo de uma vez?\") e o \"Onde colar\" reescrito",
+ "_nota": "a fila (placa de coluna + posições, prédio por prédio, cada tipo no rolo dele), a tela (confere antes, imprime o que conferiu, galpão rua por rua, dois rolos nunca na mesma impressora, diz onde parou, uma impressão por vez) e o texto",
+ "testes": [
+  "scripts/teste-galpao-primeira-impressao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 a placa do porta-palete nunca sai",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if ((est ? o.placaEstante : o.placaPalete) === true) {",
+   "para": "      if ((est ? o.placaEstante : false) === true) {"
+  },
+  {
+   "nome": "q2 a placa liga com qualquer valor",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if ((est ? o.placaEstante : o.placaPalete) === true) {",
+   "para": "      if (est ? o.placaEstante : o.placaPalete) {"
+  },
+  {
+   "nome": "q3 as posições saem mesmo desmarcadas",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if ((est ? o.posEstante : o.posPalete) !== true) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "q4 a placa da estante segue a caixinha do porta-palete",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "(est ? o.placaEstante : o.placaPalete) === true",
+   "para": "(o.placaPalete) === true"
+  },
+  {
+   "nome": "q5 a bandeja segue a caixinha do porta-palete",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "(est ? o.posEstante : o.posPalete) !== true",
+   "para": "(o.posPalete) !== true"
+  },
+  {
+   "nome": "q6 a posição do porta-palete na pequena",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        if (!est) { fila.push({ tamanho: '10x15', item: lista[t] }); total.grandes++; continue; }",
+   "para": "        if (!est) { fila.push({ tamanho: '4x2.5', item: lista[t] }); total.grandes++; continue; }"
+  },
+  {
+   "nome": "q7 a bandeja na 10×15",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        fila.push({ tamanho: '4x2.5', item: lista[t] }); total.pequenas++;",
+   "para": "        fila.push({ tamanho: '10x15', item: lista[t] }); total.pequenas++;"
+  },
+  {
+   "nome": "q8 rua de duas letras vai pra pequena assim mesmo",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        if (!cabePequena(lista[t].codigo)) return { ok: false, erro: lista[t].codigo + ' não cabe na etiqueta pequena (4×2,5): rua de duas letras — imprima",
+   "para": "        if (false) return { ok: false, erro: lista[t].codigo + ' não cabe na etiqueta pequena (4×2,5): rua de duas letras — imprima"
+  },
+  {
+   "nome": "q9 a placa não entra na conta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "fila.push({ tamanho: 'placa', item: pls[p] }); total.placas++; }",
+   "para": "fila.push({ tamanho: 'placa', item: pls[p] }); }"
+  },
+  {
+   "nome": "q10 a placa de um prédio leva os endereços de todos",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        var pls = agruparPlacas(lista).placas;",
+   "para": "        var pls = agruparPlacas(enderecos).placas;"
+  },
+  {
+   "nome": "r1 conferir já cadastra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      try { j = await api('/enderecos-gerar', { predios: r.predios, registrar: false }); }",
+   "para": "      try { j = await api('/enderecos-gerar', { predios: r.predios, registrar: true }); }"
+  },
+  {
+   "nome": "r2 imprimir não cadastra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: true });",
+   "para": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: false });"
+  },
+  {
+   "nome": "r3 a conferência velha libera o imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      if (!vale()) return;\n      const f = E.filaPrimeira(j.enderecos, opc);",
+   "para": "      const f = E.filaPrimeira(j.enderecos, opc);"
+  },
+  {
+   "nome": "r4 mudar a escolha não invalida a conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  vezPrim++; primAtual = null;\n",
+   "para": "  vezPrim++;\n"
+  },
+  {
+   "nome": "r5 dois rolos na mesma impressora passam na conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    const rolos = primRolos(soma);\n    if (rolos) throw new Error(rolos);\n",
+   "para": ""
+  },
+  {
+   "nome": "r6 dois rolos na mesma impressora passam na hora de imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (soma.pequenas && soma.placas + soma.grandes && dest.pequena === dest.zebra) throw new Error(ROLOS_JUNTOS);",
+   "para": "    if (false) throw new Error(ROLOS_JUNTOS);"
+  },
+  {
+   "nome": "r7 a pequena igual à Zebra passa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  return pe && pe !== z ? '' : ROLOS_JUNTOS;",
+   "para": "  return pe ? '' : ROLOS_JUNTOS;"
+  },
+  {
+   "nome": "r8 um rolo só é recusado sem a impressora pequena",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!total.pequenas || !(total.placas + total.grandes)) return '';\n",
+   "para": ""
+  },
+  {
+   "nome": "r10 nada pra imprimir libera o botão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (!partes.length) throw new Error('nada pra imprimir",
+   "para": "    if (false) throw new Error('nada pra imprimir"
+  },
+  {
+   "nome": "r11 duas impressões ao mesmo tempo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!primAtual || imprimindoPrim) return;",
+   "para": "  if (!primAtual) return;"
+  },
+  {
+   "nome": "r12 conferir no meio da impressão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!todas.length || imprimindoPrim) return;",
+   "para": "  if (!todas.length) return;"
+  },
+  {
+   "nome": "r13 não diz o que já saiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      prontas.push(p.rua);\n",
+   "para": ""
+  },
+  {
+   "nome": "r14 os dois rolos no mesmo envio",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (lote.length && (pequena(x.tamanho) !== pequena(tamLote) || bytes + z.length > 2500000)) await enviar();",
+   "para": "    if (lote.length && (bytes + z.length > 2500000)) await enviar();"
+  },
+  {
+   "nome": "r15 não conta o que já foi enviado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "prog.feitas += lote.length; lote = []; bytes = 0; aviso(); };",
+   "para": "lote = []; bytes = 0; aviso(); };"
+  },
+  {
+   "nome": "r16 parou e nunca mais libera",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    imprimindoPrim = false;\n    $('btPrimImprimir').disabled = !primAtual;",
+   "para": "    $('btPrimImprimir').disabled = !primAtual;"
+  },
+  {
+   "nome": "r17 o resumo diz impressora pequena sem ela estar escolhida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (soma.pequenas) onde.push(pe ? '<b>Na impressora pequena ('",
+   "para": "    if (soma.pequenas) onde.push(true ? '<b>Na impressora pequena ('"
+  },
+  {
+   "nome": "r18 a caixinha da bandeja não vale",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "posEstante: $('pPosEstante').checked === true,",
+   "para": "posEstante: true,"
+  },
+  {
+   "nome": "r19 escolher uma rua manda o galpão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  return (v === '*' ? planta : planta.filter((r) => r.rua === v))\n",
+   "para": "  return (planta)\n"
+  },
+  {
+   "nome": "r20 a lista dos cadastrados não recarrega",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    $('btPrimImprimir').disabled = !primAtual; $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();",
+   "para": "    $('btPrimImprimir').disabled = !primAtual; $('btPrimVer').disabled = !primRuas().length;"
+  },
+  {
+   "nome": "r21 a rua em que parou segue pra próxima",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      if (!f.ok) throw new Error(f.erro);\n      prog.total = f.fila.length;",
+   "para": "      prog.total = f.fila.length;"
+  },
+  {
+   "nome": "r22 o Conferir fica travado depois de conferir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  finally { if (vale()) $('btPrimVer').disabled = !primRuas().length || imprimindoPrim; }\n}\n/* a fila mista",
+   "para": "  finally { }\n}\n/* a fila mista"
+  },
+  {
+   "nome": "r23 a lista de ruas sem o galpão inteiro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    '<option value=\"*\">GALPÃO INTEIRO · '",
+   "para": "    '<option value=\"\">GALPÃO INTEIRO · '"
+  },
+  {
+   "nome": "t1 o 01 vira o braço direito",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "O <b>01 é o do seu braço esquerdo</b> (o palete da\n    esquerda) e o <b>02 é o do braço direito</b>",
+   "para": "O <b>01 é o do seu braço direito</b> (o palete da\n    esquerda) e o <b>02 é o do braço esquerdo</b>"
+  },
+  {
+   "nome": "t2 a etiqueta do chão com a seta pra cima",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "A etiqueta vai na <b>primeira viga\n        acima</b>, com a seta <b>▼</b>",
+   "para": "A etiqueta vai na <b>primeira viga\n        acima</b>, com a seta <b>▲</b>"
+  },
+  {
+   "nome": "t3 a bandeja sem divisória vira apartamento 02",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<b>sem divisória é sempre apartamento 01</b>",
+   "para": "<b>sem divisória é sempre apartamento 02</b>"
+  },
+  {
+   "nome": "t4 some a regra do palete único",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " Nível com\n    <b>um palete só</b> (um único apartamento) leva <b>só o 01</b>.",
+   "para": ""
+  },
+  {
+   "nome": "r24 sem impressora, cadastra assim mesmo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (!dest.zebra || !dest.pequena) throw new Error('nenhuma impressora encontrada no QZ');\n",
+   "para": ""
+  },
+  {
+   "nome": "r25 a planta não carregou e a lista fica 'carregando' pra sempre",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    $('pRua').innerHTML = '<option value=\"\">— o galpão não carregou: recarregue a página —</option>';\n",
+   "para": ""
+  },
+  {
+   "nome": "s1 a impressora é lida de novo a cada envio",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "await imprimirZPL(lote.join('\\n'), tamLote, pequena(tamLote) ? dest.pequena : dest.zebra);",
+   "para": "await imprimirZPL(lote.join('\\n'), tamLote);"
+  },
+  {
+   "nome": "s2 imprimirZPL ignora a impressora já conferida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const printer = fixa || await getImpressora(tamanho);",
+   "para": "  const printer = await getImpressora(tamanho);"
+  },
+  {
+   "nome": "s3 pergunta as ruas do tipo desmarcado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const quer = (tipo) => !opc || (tipo === 'estante'",
+   "para": "  const quer = (tipo) => true || (tipo === 'estante'"
+  },
+  {
+   "nome": "s4 a rua sem nenhum prédio marcado é perguntada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    .filter((r) => r.predios.length);\n}",
+   "para": "    ;\n}"
+  },
+  {
+   "nome": "s5 trocar a impressora pequena não invalida a conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "mostrarPequena(); primMudou(); }",
+   "para": "mostrarPequena(); }"
+  },
+  {
+   "nome": "s6 trocar a Zebra não invalida a conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "qzUI(true, 'conectado · ' + lista[idx]); primMudou(); }",
+   "para": "qzUI(true, 'conectado · ' + lista[idx]); }"
+  },
+  {
+   "nome": "s7 o erro da conferência não diz a rua",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      catch (e) { throw new Error('rua ' + r.rua + ': ' + e.message); }",
+   "para": "      catch (e) { throw e; }"
+  },
+  {
+   "nome": "s8 a bandeja usa a impressora das grandes",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "pequena: await getImpressora('4x2.5') };",
+   "para": "pequena: await getImpressora('10x15') };"
+  },
+  {
+   "nome": "s9 a bandeja segue o tipo errado (estante pela caixinha do palete)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(tipo === 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);",
+   "para": "(tipo !== 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);"
+  }
+ ]
+}

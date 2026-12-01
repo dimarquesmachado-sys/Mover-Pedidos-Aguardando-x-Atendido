@@ -1,0 +1,323 @@
+'use strict';
+/* 01/12 — a PRIMEIRA IMPRESSÃO na tela de 🏷️ Endereços. O dono: "pra 1ª impressão, tem algum atalho rápido que já venha o
+   que preciso? Já as etiquetinhas do prédio pra colar na coluna e as etiquetas de longarina pra saírem já tudo de uma vez?"
+     A  a fila (E.filaPrimeira, a função de produção): prédio por prédio, a placa de coluna e depois as posições; porta-palete
+        na 10×15, estante na 4×2,5; só `true` liga cada tipo; rua de 2 letras não cabe na pequena
+     B  a tela (o script de verdade, DOM de mentira): escolhe a rua, CONFERE (quanto sai e onde), imprime o que conferiu, na
+        ordem; mudou a escolha → a conferência não vale; o galpão inteiro vai rua por rua; a 4×2,5 e a 10×15 não saem
+        misturadas na mesma impressora; parou no meio → diz o que saiu e onde parou; uma impressão por vez
+     C  o texto do "Onde colar" (braço esquerdo = 01; nível 01 primeiro; por que a bandeja é sempre apartamento 01) */
+const assert = require('assert');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const P = require('../lib/galpao-planta');
+const ETQ = require('../lib/checkout/painel/etiqueta-endereco');
+const tela = require('../lib/checkout/painel/enderecos');
+
+const dePredios = (cods) => P.enderecosDosPredios(cods).enderecos;
+const rua = (l) => { const r = P.ruas().find((x) => x.rua === l); return r.impar.concat(r.par).map((p) => p.codigo); };
+const rot = (x) => x.tamanho + ':' + x.item.codigo + (x.tamanho === 'placa' ? '#' + x.item.parte : '');
+const TUDO = { placaPalete: true, posPalete: true, posEstante: true, placaEstante: true };
+
+/* ═══ A ═══ a fila */
+let f = ETQ.filaPrimeira(dePredios(rua('A')), { placaPalete: true, posPalete: true, posEstante: true });
+assert.deepStrictEqual([f.ok, f.total], [true, { placas: 34, grandes: 186, pequenas: 0 }], 'rua A: 34 placas (prédio de 5 níveis × 2 = 2 partes) + 186 posições');
+/* o A-01 (5 níveis × 2 apartamentos): as 2 partes da placa e, em seguida, as 10 posições dele; depois o A-02 */
+assert.deepStrictEqual(f.fila.slice(0, 13).map(rot), ['placa:A-01#1', 'placa:A-01#2',
+  '10x15:A-01-01-01', '10x15:A-01-01-02', '10x15:A-01-02-01', '10x15:A-01-02-02', '10x15:A-01-03-01', '10x15:A-01-03-02', '10x15:A-01-04-01', '10x15:A-01-04-02', '10x15:A-01-05-01', '10x15:A-01-05-02',
+  'placa:A-02#1'], 'prédio por prédio: a placa e depois as posições');
+/* em toda a fila: cada posição vem depois da placa do prédio DELA e antes da placa do prédio seguinte */
+{ let atual = null; const fora = [];
+  for (const x of f.fila) { if (x.tamanho === 'placa') atual = x.item.codigo; else if (x.item.codigo.slice(0, 4) !== atual) fora.push(x.item.codigo); }
+  assert.deepStrictEqual(fora, [], 'nenhuma posição longe da placa do prédio dela'); }
+assert.deepStrictEqual([...new Set(f.fila.map((x) => x.tamanho))].sort(), ['10x15', 'placa'], 'porta-palete: tudo no rolo 10×15');
+/* estante: a bandeja na pequena; a placa só se pedir */
+f = ETQ.filaPrimeira(dePredios(rua('G')), { placaPalete: true, posPalete: true, posEstante: true });
+assert.deepStrictEqual([f.total, [...new Set(f.fila.map((x) => x.tamanho))], f.fila[0].item.codigo], [{ placas: 0, grandes: 0, pequenas: 34 }, ['4x2.5'], 'G-01-01-01']);
+f = ETQ.filaPrimeira(dePredios(rua('G')), TUDO);
+assert.deepStrictEqual([f.total, f.fila.slice(0, 2).map(rot)], [{ placas: 8, grandes: 0, pequenas: 34 }, ['placa:G-01#1', '4x2.5:G-01-01-01']]);
+/* cada caixinha liga só o tipo dela — e só com `true` de verdade */
+assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('F')), { placaPalete: true }).total, { placas: 2, grandes: 0, pequenas: 0 }, 'só a placa');
+assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('F')), { posPalete: true }).total, { placas: 0, grandes: 10, pequenas: 0 }, 'só as posições');
+assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('F')), { posEstante: true, placaEstante: true }), { ok: true, fila: [], total: { placas: 0, grandes: 0, pequenas: 0 } }, 'rua de porta-palete sem nada de porta-palete marcado: fila vazia');
+assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('G')), { placaPalete: true, posPalete: true }).fila, [], 'rua de estante sem nada de estante marcado');
+assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('F')), { placaPalete: 'sim', posPalete: 1, posEstante: 'true' }).fila, [], 'só true liga');
+assert.deepStrictEqual([ETQ.filaPrimeira([], TUDO), ETQ.filaPrimeira(null, null)].map((x) => x.fila.length), [0, 0]);
+/* duas ruas juntas (o que a tela nunca manda, mas a função aguenta): cada prédio no tipo dele */
+f = ETQ.filaPrimeira(dePredios(['F-01', 'G-01']), { placaPalete: true, posPalete: true, posEstante: true });
+assert.deepStrictEqual(f.total, { placas: 2, grandes: 10, pequenas: 4 });
+/* rua de DUAS letras não cabe na pequena: recusa (não imprime barra cortada) */
+f = ETQ.filaPrimeira([{ rua: 'AB', predio: 1, nivel: 1, apto: 1, codigo: 'AB-01-01-01', tipo: 'estante', seta: 'cima' }], { posEstante: true });
+assert.deepStrictEqual(f, { ok: false, erro: 'AB-01-01-01 não cabe na etiqueta pequena (4×2,5): rua de duas letras — imprima essa rua pelo mapa, na 10×5 ou na 10×15' });
+
+/* ═══ B ═══ a tela */
+class El {
+  constructor(id) { this.id = id; this.textContent = ''; this._html = ''; this.filhos = []; this.className = ''; this.value = ''; this.disabled = false; this.checked = false; this.hidden = false;
+    this.attrs = {}; this.ouvintes = {}; this.dataset = {}; this.style = {}; this.firstChild = { nodeValue: '' }; }
+  set innerHTML(v) { this._html = String(v); this.filhos = []; }
+  get innerHTML() { return this._html; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return this.attrs[k]; }
+  addEventListener(t, fn) { this.ouvintes[t] = fn; }
+  appendChild(c) { this.filhos.push(c); return c; }
+  scrollIntoView() {}
+  getContext() { return this.ctx || (this.ctx = {}); }
+}
+const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+function montar(o) {
+  const opc = o || {}, els = {}, pedidos = [], impressos = [], destinos = [], guardado = Object.assign({}, opc.guardado);
+  const el = (id) => els[id] || (els[id] = new El(id));
+  for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos']]) el(id).value = v;
+  /* as caixinhas como a página entrega: marcadas as que têm `checked` no HTML */
+  for (const m of HTML.matchAll(/<input type="checkbox" id="(p[A-Za-z]+)"( checked)?/g)) el(m[1]).checked = !!m[2];
+  const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => (typeof obj === 'string' ? obj : '') });
+  const rotas = Object.assign({
+    '/enderecos-planta': () => [200, { ok: true, ruas: P.ruas(), totais: P.totais() }],
+    '/enderecos-lista': () => [200, { ok: true, enderecos: [] }],
+    '/qz-cert': () => [200, ''],
+    '/enderecos-gerar': (p) => { const g = P.enderecosDosPredios(p.corpo.predios); return [200, Object.assign({ ok: true, enderecos: g.enderecos }, p.corpo.registrar ? { novos: g.enderecos.length, ja: 0 } : {})]; },
+  }, opc.rotas);
+  const fetch = async (url, op) => {
+    const caminho = String(url).replace(/^\/[a-z-]+/, '').replace(/\?.*/, '');
+    const pedido = { caminho, corpo: op && op.body ? JSON.parse(op.body) : null };
+    pedidos.push(pedido);
+    if (opc.segurar && opc.segurar(pedido)) await new Promise((r) => { pedido.soltar = r; });
+    const r = (rotas[caminho] || (() => [404, { ok: false, erro: 'sem rota ' + caminho }]))(pedido);
+    return resposta(r[0], r[1]);
+  };
+  /* o desenho deixa no "canvas" o que foi desenhado; o ZPL carrega isso — dá pra ler, na impressão, o que saiu e em que ordem */
+  const E = Object.assign({}, ETQ, {
+    TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
+    desenhar: (ctx, it, tam) => { ctx.rotulo = tam + ':' + it.codigo; }, desenharPlaca: (ctx, it) => { ctx.rotulo = 'placa:' + it.codigo + '#' + it.parte; },
+    zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + '^XZ',
+  });
+  let falhaQZ = opc.falhaQZ || (() => false);
+  const qz = {
+    api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
+    websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => opc.impressoras || ['Zebra ZD220', 'Pequena'] },
+    configs: { create: (p) => ({ p }) },
+    print: async (cfg, d) => { if (falhaQZ(impressos.length)) throw new Error('a impressora não respondeu'); impressos.push(d[0].data); destinos.push(cfg.p); },
+  };
+  const document = { getElementById: el, createElement: (t) => new El(t), querySelector: () => null, querySelectorAll: () => [] };
+  const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: 1280,
+    localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, addEventListener() {},
+    prompt: () => (opc.resposta ? opc.resposta() : null), alert() {} };
+  caixa.window = caixa;
+  vm.createContext(caixa);
+  const blocos = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  vm.runInContext(blocos.find((b) => b.includes('raiz.MapaGalpao = api')), caixa);
+  vm.runInContext(blocos.find((b) => b.includes("const MOD = '")), caixa);
+  /* as etiquetas que saíram, uma por uma, com a impressora: [['Zebra ZD220', 'placa:A-01#1'], …] */
+  const saiu = () => impressos.flatMap((z, i) => z.split('\n').map((x) => [destinos[i], x.replace(/^\^XA|\^XZ$/g, '')]));
+  const gerar = (registrar) => pedidos.filter((p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === registrar);
+  return { caixa, el, pedidos, impressos, destinos, guardado, saiu, gerar, trocarFalha: (fn) => { falhaQZ = fn; } };
+}
+const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+const escolher = (t, v) => { t.el('pRua').value = v; t.caixa.primMudou(); };
+const marcar = (t, id, v) => { t.el(id).checked = v; t.caixa.primMudou(); };
+const COM_PEQUENA = { gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Pequena' };
+
+let terminou = false;
+process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste parou no meio (promessa sem resposta)'); process.exitCode = 1; } });
+(async () => {
+  /* a tela abre: a lista das ruas (com o galpão inteiro por último); nada escolhido, nada a conferir */
+  const t = montar(); await folga();
+  const op = t.el('pRua').innerHTML;
+  assert.deepStrictEqual([...op.matchAll(/<option value="([^"]*)">/g)].map((m) => m[1]), [''].concat(P.ruas().map((r) => r.rua), ['*']));
+  assert.ok(op.includes('<option value="A">Rua A · porta-palete · 19 prédios · 186 posições</option>') && op.includes('<option value="G">Rua G · estante · 8 prédios · 34 posições</option>') &&
+    op.includes('<option value="*">GALPÃO INTEIRO · 12 ruas · 874 posições</option>'), op.slice(0, 200));
+  assert.deepStrictEqual([t.el('btPrimVer').disabled, t.el('btPrimImprimir').disabled], [true, true]);
+  await t.caixa.primConferir(); await t.caixa.primImprimir();
+  assert.strictEqual(t.gerar(false).length + t.gerar(true).length, 0, 'sem rua escolhida, nada sai');
+  /* como a página entrega as caixinhas: tudo do porta-palete e a bandeja; a placa da estante é opcional */
+  assert.deepStrictEqual(['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => t.el(id).checked), [true, true, true, false]);
+
+  /* ── a rua A: confere (só pergunta — não cadastra) e imprime o que conferiu, na ordem de colar, tudo na Zebra ── */
+  escolher(t, 'A');
+  assert.strictEqual(t.el('btPrimVer').disabled, false);
+  await t.caixa.primConferir();
+  assert.deepStrictEqual([t.gerar(false).length, t.gerar(true).length, t.gerar(false)[0].corpo], [1, 0, { predios: rua('A'), registrar: false }], 'conferir só pergunta');
+  assert.strictEqual(t.el('resumoPrim').innerHTML, '<div><b>Rua A:</b> 34 placas de coluna + 186 etiquetas 10×15</div><div><b>Na Zebra (rolo 10×15):</b> 220</div>');
+  assert.deepStrictEqual([t.el('btPrimImprimir').disabled, t.el('btPrimImprimir').textContent, t.el('msgPrim').textContent, t.el('btPrimVer').disabled], [false, '🖨️ Imprimir tudo (220)', 'confira os rolos e mande: 220 etiquetas', false], 'conferiu: libera o imprimir (e dá pra conferir de novo)');
+  const listas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lista').length, l0 = listas();
+  await t.caixa.primImprimir(); await folga();
+  assert.deepStrictEqual(t.gerar(true).map((p) => p.corpo), [{ predios: rua('A'), registrar: true }], 'imprimir cadastra a rua');
+  assert.strictEqual(listas(), l0 + 1, 'a lista dos cadastrados recarrega');
+  const esperado = ETQ.filaPrimeira(dePredios(rua('A')), { placaPalete: true, posPalete: true, posEstante: true }).fila.map(rot);
+  assert.deepStrictEqual(t.saiu().map((x) => x[1]), esperado, 'sai o que a fila manda, na ordem');
+  assert.deepStrictEqual([...new Set(t.saiu().map((x) => x[0]))], ['Zebra ZD220'], 'tudo na Zebra');
+  assert.deepStrictEqual([t.el('msgPrim').textContent, t.el('msgPrim').className, t.el('btPrimImprimir').disabled, t.el('btPrimVer').disabled],
+    ['✅ enviado pra impressora: rua A · 186 endereço(s) novo(s) cadastrado(s)', 'msg ok', false, false]);
+
+  /* ── mudou a escolha: a conferência não vale mais (e a que ainda estava a caminho não libera o imprimir) ── */
+  marcar(t, 'pPlacaPalete', false);
+  assert.deepStrictEqual([t.el('btPrimImprimir').disabled, t.el('btPrimImprimir').textContent, t.el('resumoPrim').innerHTML, t.el('msgPrim').textContent], [true, '🖨️ Imprimir tudo', '', '']);
+  const n0 = t.gerar(true).length; await t.caixa.primImprimir();
+  assert.strictEqual(t.gerar(true).length, n0, 'sem conferir de novo, não imprime');
+  await t.caixa.primConferir();
+  assert.ok(t.el('resumoPrim').innerHTML.startsWith('<div><b>Rua A:</b> 186 etiquetas 10×15</div>') && t.el('btPrimImprimir').textContent === '🖨️ Imprimir tudo (186)', 'só as posições');
+  { const s = montar({ segurar: (p) => p.caminho === '/enderecos-gerar' }); await folga();
+    escolher(s, 'F'); const c = s.caixa.primConferir(); await folga();
+    escolher(s, 'E');   /* trocou a rua com a conferência da F a caminho */
+    s.pedidos.find((p) => p.soltar).soltar(); await c; await folga();
+    assert.deepStrictEqual([s.el('btPrimImprimir').disabled, s.el('resumoPrim').innerHTML, s.el('btPrimVer').disabled], [true, '', false], 'a conferência velha não libera o imprimir');
+    await s.caixa.primImprimir(); assert.strictEqual(s.gerar(true).length, 0); }
+
+  /* ── rua de estante: as bandejas na impressora pequena; a placa só se marcar ── */
+  { const g = montar({ guardado: COM_PEQUENA }); await folga();
+    escolher(g, 'G'); await g.caixa.primConferir();
+    assert.strictEqual(g.el('resumoPrim').innerHTML, '<div><b>Rua G:</b> 34 etiquetas de bandeja 4×2,5</div><div><b>Na impressora pequena (Pequena, rolo 4×2,5):</b> 34</div>');
+    await g.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([[...new Set(g.saiu().map((x) => x[0]))], g.saiu().length, g.saiu()[0][1]], [['Pequena'], 34, '4x2.5:G-01-01-01']);
+    /* com a placa da estante: a placa na Zebra e as bandejas na pequena — nunca os dois no mesmo envio */
+    marcar(g, 'pPlacaEstante', true); await g.caixa.primConferir();
+    assert.ok(g.el('resumoPrim').innerHTML.includes('8 placas de coluna + 34 etiquetas de bandeja 4×2,5') && g.el('resumoPrim').innerHTML.includes('<b>Na Zebra (rolo 10×15):</b> 8 · <b>Na impressora pequena (Pequena, rolo 4×2,5):</b> 34'));
+    const antes = g.impressos.length; await g.caixa.primImprimir(); await folga();
+    const lotes = g.impressos.slice(antes).map((z, i) => [g.destinos[antes + i], [...new Set(z.split('\n').map((x) => (/4x2\.5:/.test(x) ? 'pequena' : 'grande')))].join('+')]);
+    assert.deepStrictEqual([...new Set(lotes.map((l) => l.join(' ← ')))].sort(), ['Pequena ← pequena', 'Zebra ZD220 ← grande'], 'cada rolo na impressora dele, sem misturar');
+    assert.deepStrictEqual(g.saiu().slice(34, 37).map((x) => x.join(' ')), ['Zebra ZD220 placa:G-01#1', 'Pequena 4x2.5:G-01-01-01', 'Pequena 4x2.5:G-01-02-01'], 'na ordem de colar'); }
+
+  /* ── os dois rolos na mesma impressora: recusa (na conferência; e de novo na hora, com a Zebra que o QZ escolhe) ── */
+  { const s = montar(); await folga();   /* sem a impressora pequena escolhida */
+    escolher(s, 'G'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
+    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora pequena/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled && s.el('resumoPrim').innerHTML === '', s.el('msgPrim').textContent);
+    /* só as bandejas (um rolo só): pode sair na Zebra, com o rolo trocado — como o mapa já faz */
+    marcar(s, 'pPlacaEstante', false); await s.caixa.primConferir();
+    assert.ok(s.el('resumoPrim').innerHTML.endsWith('<div><b>Na Zebra, com o rolo 4×2,5</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): 34</div>'), 'diz onde vai sair de verdade');
+    await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([[...new Set(s.saiu().map((x) => x[0]))], s.saiu().length], [['Zebra ZD220'], 34]);
+    /* a pequena "escolhida" é a própria Zebra que o QZ vai usar: só dá pra saber na hora — recusa antes de cadastrar */
+    const q = montar({ guardado: { gbkp_printer_etq: 'Zebra ZD220' } }); await folga();
+    escolher(q, 'G'); marcar(q, 'pPlacaEstante', true); await q.caixa.primConferir();
+    assert.strictEqual(q.el('btPrimImprimir').disabled, false, 'na conferência ainda não se sabe qual é a Zebra');
+    await q.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([q.gerar(true).length, q.impressos.length, /^⚠️ parou: as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes/.test(q.el('msgPrim').textContent)], [0, 0, true], q.el('msgPrim').textContent); }
+
+  /* ── as impressoras conferidas no começo valem até o fim do trabalho (Codex #1038): trocar a impressora na tela com a
+     impressão em andamento não manda a bandeja pro rolo da Zebra (nem a placa pra outra impressora) ── */
+  { const s = montar({ guardado: COM_PEQUENA, segurar: (p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === true }); await folga();
+    escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
+    const a = s.caixa.primImprimir(); await folga();
+    s.guardado.gbkp_printer_etq = 'Zebra ZD220'; s.guardado.gbkp_printer = 'Outra';   /* trocaram as duas no meio */
+    s.pedidos.find((p) => p.soltar).soltar(); await a; await folga();
+    assert.deepStrictEqual([...new Set(s.saiu().map((x) => x[0] + ' ← ' + (/^4x2\.5:/.test(x[1]) ? 'bandeja' : 'placa')))].sort(), ['Pequena ← bandeja', 'Zebra ZD220 ← placa'], 'as impressoras do começo do trabalho');
+    assert.deepStrictEqual([s.saiu().length, s.el('msgPrim').className], [21, 'msg ok']); }
+  /* … e trocar a impressora (qualquer uma das duas) invalida a conferência: o resumo dizia onde ia sair */
+  { let resp = '2';
+    const s = montar({ guardado: COM_PEQUENA, resposta: () => resp }); await folga();
+    escolher(s, 'K'); await s.caixa.primConferir();
+    assert.strictEqual(s.el('btPrimImprimir').disabled, false);
+    resp = '1'; await s.caixa.escolherImpressoraPequena();   /* a pequena vira a Zebra ZD220 */
+    assert.deepStrictEqual([s.guardado.gbkp_printer_etq, s.el('btPrimImprimir').disabled, s.el('resumoPrim').innerHTML], ['Zebra ZD220', true, ''], 'trocou a pequena: confere de novo');
+    await s.caixa.primConferir(); assert.strictEqual(s.el('btPrimImprimir').disabled, false);
+    resp = '2'; await s.caixa.escolherImpressora();
+    assert.deepStrictEqual([s.guardado.gbkp_printer, s.el('btPrimImprimir').disabled], ['Pequena', true], 'trocou a Zebra: confere de novo');
+    resp = null; await s.caixa.primConferir(); await s.caixa.escolherImpressora();   /* desistiu de trocar: a conferência continua valendo */
+    assert.strictEqual(s.el('btPrimImprimir').disabled, false); }
+  /* a pequena guardada é a própria Zebra guardada: a conferência já recusa os dois rolos juntos */
+  { const s = montar({ guardado: { gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Zebra ZD220' } }); await folga();
+    escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
+    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled); }
+
+  /* ── só o tipo marcado é perguntado ao servidor (Codex #1038): o galpão inteiro só com as bandejas não toca nas ruas de
+     porta-palete — um conflito de cadastro na rua A não barra as estantes ── */
+  { const s = montar({ guardado: COM_PEQUENA, rotas: { '/enderecos-gerar': (p) => (p.corpo.predios[0].startsWith('A-') ? [409, { ok: false, erro: 'o A-01 já está colado como estante' }]
+      : [200, Object.assign({ ok: true, enderecos: P.enderecosDosPredios(p.corpo.predios).enderecos }, p.corpo.registrar ? { novos: 1, ja: 0 } : {})]) } }); await folga();
+    escolher(s, '*'); marcar(s, 'pPlacaPalete', false); marcar(s, 'pPosPalete', false);
+    await s.caixa.primConferir();
+    const letra = (p) => p.corpo.predios[0].split('-')[0];
+    assert.deepStrictEqual([s.gerar(false).map(letra), s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], [['G', 'H', 'K', 'L', 'M'], 'confira os rolos e mande: 160 etiquetas em 5 ruas', false], 'só as ruas de estante');
+    await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.gerar(true).map(letra), s.saiu().length], [['G', 'H', 'K', 'L', 'M'], 160], 'e só elas são cadastradas e impressas');
+    /* com o porta-palete marcado, a rua A é perguntada — e o erro diz em qual rua foi */
+    marcar(s, 'pPosPalete', true); await s.caixa.primConferir();
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], ['⚠️ rua A: o A-01 já está colado como estante', true]); }
+
+  /* ── sem impressora (ou sem o QZ): para ANTES de cadastrar qualquer rua — mesmo com um rolo só ── */
+  { const s = montar({ impressoras: [] }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.gerar(true).length, s.impressos.length, s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], [0, 0, '⚠️ parou: nenhuma impressora encontrada no QZ', false]); }
+  { const s = montar({ rotas: { '/enderecos-planta': () => [500, { ok: false, erro: 'caiu' }] } }); await folga();
+    s.el('pRua').value = '*'; await s.caixa.primConferir(); await s.caixa.primImprimir();
+    assert.deepStrictEqual([s.el('pRua').innerHTML, s.gerar(false).length + s.gerar(true).length], ['<option value="">— o galpão não carregou: recarregue a página —</option>', 0], 'sem a planta: diz, e nada sai'); }
+
+  /* ── o GALPÃO INTEIRO: rua por rua (o servidor aceita até 400 por pedido); cada rua cadastrada e impressa na vez dela ── */
+  { const g = montar({ guardado: COM_PEQUENA }); await folga();
+    escolher(g, '*'); await g.caixa.primConferir();
+    const ruas = P.ruas().map((r) => r.rua);
+    assert.deepStrictEqual(g.gerar(false).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'uma pergunta por rua, na ordem');
+    assert.ok(g.gerar(false).every((p) => P.enderecosDosPredios(p.corpo.predios).enderecos.length <= 400), 'nenhum pedido passa do teto do servidor');
+    const r = g.el('resumoPrim').innerHTML;
+    assert.ok(r.includes('<div><b>Rua F:</b> 2 placas de coluna + 10 etiquetas 10×15</div>') && r.includes('<div><b>Rua K:</b> 18 etiquetas de bandeja 4×2,5</div>') &&
+      r.endsWith('<div><b>Na Zebra (rolo 10×15):</b> 835 · <b>Na impressora pequena (Pequena, rolo 4×2,5):</b> 160</div>'), r.slice(-200));
+    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (995)', 'confira os rolos e mande: 995 etiquetas em 12 ruas']);
+    await g.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual(g.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'cadastra rua por rua');
+    assert.deepStrictEqual([g.saiu().length, g.saiu().filter((x) => x[0] === 'Pequena').length, g.saiu().filter((x) => x[0] === 'Pequena').every((x) => /^4x2\.5:/.test(x[1])), g.saiu().filter((x) => x[0] !== 'Pequena').some((x) => /^4x2\.5:/.test(x[1]))],
+      [995, 160, true, false], 'as 160 bandejas na pequena, o resto na Zebra');
+    assert.deepStrictEqual([...new Set(g.saiu().map((x) => x[1].replace(/^[^:]+:([A-Z]+)-.*/, '$1')))], ruas, 'as ruas saem na ordem');
+    assert.strictEqual(g.el('msgPrim').textContent, '✅ enviado pra impressora: 12 ruas (A, B, C, D, E, F, G, H, J, K, L, M) · 874 endereço(s) novo(s) cadastrado(s)');
+    /* só o que é de porta-palete: as ruas de estante ficam de fora (não é erro) */
+    marcar(g, 'pPosEstante', false); await g.caixa.primConferir();
+    assert.ok(!g.el('resumoPrim').innerHTML.includes('Rua G') && g.el('msgPrim').textContent === 'confira os rolos e mande: 835 etiquetas em 7 ruas'); }
+
+  /* ── nada do que está marcado existe na rua: diz, e não libera ── */
+  { const s = montar(); await folga();
+    escolher(s, 'G'); marcar(s, 'pPosEstante', false); await s.caixa.primConferir();
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled, s.gerar(false).length], ['⚠️ nada pra imprimir: o que está marcado não existe nessa rua', true, 0], 'a rua do tipo desmarcado nem é perguntada');
+    escolher(s, '*'); for (const id of ['pPlacaPalete', 'pPosPalete']) marcar(s, id, false); await s.caixa.primConferir();
+    assert.strictEqual(s.el('msgPrim').textContent, '⚠️ nada pra imprimir: o que está marcado não existe no galpão'); }
+
+  /* ── parou no meio ── */
+  { /* o servidor recusa a rua C (ex.: prédio já colado como outro tipo): A e B já saíram, a C em diante não */
+    const s = montar({ guardado: COM_PEQUENA, rotas: { '/enderecos-gerar': (p) => (p.corpo.registrar && p.corpo.predios[0].startsWith('C-') ? [409, { ok: false, erro: 'o C-01 já está colado como estante' }]
+      : [200, Object.assign({ ok: true, enderecos: P.enderecosDosPredios(p.corpo.predios).enderecos }, p.corpo.registrar ? { novos: 1, ja: 0 } : {})]) } }); await folga();
+    escolher(s, '*'); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual(s.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), ['A', 'B', 'C'], 'parou na C: a D em diante nem é cadastrada');
+    assert.deepStrictEqual([...new Set(s.saiu().map((x) => x[1].replace(/^[^:]+:([A-Z]+)-.*/, '$1')))], ['A', 'B']);
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('msgPrim').className, s.el('btPrimImprimir').disabled, s.el('btPrimVer').disabled],
+      ['✅ já saiu: rua A, B · ⚠️ parou na rua C: o C-01 já está colado como estante — confira o que saiu e continue escolhendo a rua C', 'msg erro', false, false]); }
+  { /* a impressora cai no 2º envio da rua (os envios mudam de impressora a cada prédio na rua de estante com placa) */
+    const s = montar({ guardado: COM_PEQUENA, falhaQZ: (n) => n === 2 }); await folga();
+    escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual(s.saiu().map((x) => x[1]), ['placa:K-01#1', '4x2.5:K-01-01-01', '4x2.5:K-01-02-01', '4x2.5:K-01-03-01', '4x2.5:K-01-04-01', '4x2.5:K-01-05-01', '4x2.5:K-01-06-01']);
+    assert.strictEqual(s.el('msgPrim').textContent, '⚠️ parou na rua K (7 de 21 enviadas): a impressora não respondeu — confira o que saiu e continue escolhendo a rua K');
+    /* liberou: dá pra mandar de novo */
+    s.trocarFalha(() => false); const antes = s.saiu().length; await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.saiu().length - antes, s.el('msgPrim').className], [21, 'msg ok']); }
+
+  /* ── uma impressão por vez; e conferir não roda no meio da impressão ── */
+  { const s = montar({ segurar: (p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === true }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir();
+    const a = s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.el('btPrimImprimir').disabled, s.el('btPrimVer').disabled], [true, true]);
+    s.caixa.primImprimir(); s.caixa.primConferir(); await folga();   /* sem await: se um deles passasse, ficaria esperando o servidor */
+    assert.deepStrictEqual([s.gerar(true).length, s.gerar(false).length], [1, 1], 'o 2º imprimir e o conferir esperam');
+    s.pedidos.filter((p) => p.soltar).forEach((p) => p.soltar()); await a; await folga();
+    assert.deepStrictEqual([s.saiu().length, s.el('btPrimImprimir').disabled], [12, false]); }
+  { /* o servidor devolve, na hora de imprimir, um endereço que não cabe na pequena (não era o que foi conferido): para e diz */
+    const AB = [{ rua: 'AB', predio: 1, nivel: 1, apto: 1, codigo: 'AB-01-01-01', tipo: 'estante', seta: 'cima' }];
+    const s = montar({ guardado: COM_PEQUENA, rotas: { '/enderecos-gerar': (p) => [200, p.corpo.registrar ? { ok: true, enderecos: AB, novos: 1, ja: 0 } : { ok: true, enderecos: P.enderecosDosPredios(p.corpo.predios).enderecos }] } }); await folga();
+    escolher(s, 'K'); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.impressos.length, s.el('msgPrim').textContent], [0, '⚠️ parou na rua K: AB-01-01-01 não cabe na etiqueta pequena (4×2,5): rua de duas letras — imprima essa rua pelo mapa, na 10×5 ou na 10×15 — confira o que saiu e continue escolhendo a rua K']); }
+
+  /* a página: o card fechado no dia a dia, antes do mapa; as 4 caixinhas; os dois botões */
+  assert.ok(/<details class="carta" id="cartaPrim">\s*<summary>🚀 Primeira impressão[^<]*<\/summary>/.test(HTML) && HTML.indexOf('id="cartaPrim"') < HTML.indexOf('🗺️ Mapa do galpão') && !/<details class="carta" id="cartaPrim" open/.test(HTML));
+  assert.ok(/<select id="pRua" onchange="primMudou\(\)">/.test(HTML) && (HTML.match(/<input type="checkbox" id="p(?:PlacaPalete|PosPalete|PosEstante|PlacaEstante)"(?: checked)? onchange="primMudou\(\)">/g) || []).length === 4);
+  assert.ok(/<button id="btPrimVer" onclick="primConferir\(\)" disabled>/.test(HTML) && /<button id="btPrimImprimir" class="principal" onclick="primImprimir\(\)" disabled>/.test(HTML));
+
+  /* ═══ C ═══ o "Onde colar" (o dono, 01/12): sempre de frente, 01 = braço esquerdo, 02 = braço direito, um palete só = só
+     o 01; porta-palete começando pelo nível 01, depois os das vigas; estante: por que sem divisória é sempre apartamento 01 */
+  const dica = HTML.slice(HTML.indexOf('<h2>📌 Onde colar</h2>'), HTML.indexOf('<b>Durabilidade:</b>')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  assert.ok(dica.includes('fique sempre de frente pra estrutura. O 01 é o do seu braço esquerdo (o palete da esquerda) e o 02 é o do braço direito (o palete da direita)'), dica.slice(0, 600));
+  assert.ok(dica.includes('Nível com um palete só (um único apartamento) leva só o 01.'));
+  assert.ok(dica.indexOf('Nível 01 (o chão):') > 0 && dica.indexOf('Nível 01 (o chão):') < dica.indexOf('Nível 02 pra cima (os das vigas):') && dica.indexOf('Nível 02 pra cima') < dica.indexOf('Placa de coluna:'), 'o nível 01 primeiro, depois os das vigas');
+  assert.ok(dica.includes('A etiqueta vai na primeira viga acima, com a seta ▼') && dica.includes('a etiqueta vai na viga em que o palete está apoiado (a de baixo dele), com a seta ▲'));
+  assert.ok(dica.includes('Na estante não tem palete da esquerda e palete da direita como no porta-palete: a bandeja é um espaço só. Por isso, sem divisória é sempre apartamento 01'));
+  assert.ok(dica.includes('Só quando a bandeja tem divisórias cada divisão vira um apartamento, contando da esquerda: 01, 02, 03…'));
+  assert.ok(!/venha de onde vier\.\s*Porta-palete: a etiqueta vai na viga embaixo/.test(dica), 'o texto antigo saiu');
+
+  terminou = true;
+  console.log('ok — primeira impressão: a fila (placa de coluna + posições, prédio por prédio; porta-palete 10×15, bandeja 4×2,5), a tela confere antes, imprime o que conferiu, galpão inteiro rua por rua, cada rolo na impressora dele, diz onde parou; e o "Onde colar" novo');
+})().catch((e) => { console.error(e); process.exit(1); });

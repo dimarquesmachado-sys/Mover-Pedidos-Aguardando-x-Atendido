@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e8 (01/12: zoom − + / ver inteira na planta; e7: a planta no TEMA ESCURO — contorno, seleção em amarelo
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e9 (01/12: a PRIMEIRA IMPRESSÃO — uma rua ou o galpão inteiro de uma vez, placa de coluna + posições na
+  ordem de colar — e o "Onde colar" reescrito; e8: zoom − + / ver inteira na planta; e7: a planta no TEMA ESCURO — contorno, seleção em amarelo
   vivo; e6: a ETIQUETA PEQUENA da bandeja — 4×2,5 cm, a mesma da
   etiqueta de produto, código de barras curto LOC-G030201; o padrão das estantes. e5: a PLANTA clicável — o desenho do galpão que a equipe
   recebeu, tocar no prédio em cima dele; a lista continua como a outra vista. e4: o mapa, tocar nos prédios e imprimir
@@ -51,6 +52,18 @@
   .previas canvas.em-pe{width:170px}
   .previas figcaption{color:#333;font-size:12px;text-align:center;padding-top:3px}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6}
+  /* 01/12 — a primeira impressão: um card que abre (fechado no dia a dia) */
+  details.carta>summary{cursor:pointer;font-size:16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+  details.carta>summary::-webkit-details-marker{display:none}
+  details.carta>summary::after{content:'▾';margin-left:auto;color:var(--calmo)}
+  details.carta[open]>summary::after{content:'▴'}
+  details.carta[open]>summary{margin-bottom:10px}
+  .marcas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .marcas label{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--texto);min-height:32px}
+  .marcas input{width:20px;height:20px;flex:none}
+  .prim-resumo{margin-top:10px;font-size:14px;line-height:1.7}
+  .prim-resumo b{color:var(--texto)}
+  .dica ul{margin:6px 0 6px 20px;padding:0} .dica li{margin:3px 0}
   .dica b{color:var(--texto)}
   .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .lista button{padding:5px 9px;font-size:13px;font-weight:500}
@@ -111,6 +124,30 @@
     <span id="qzPequena" class="qz" title="a impressora da etiqueta pequena (4×2,5 — a mesma da etiqueta de produto do painel); clique pra trocar" onclick="escolherImpressoraPequena()">🏷️ 4×2,5: …</span>
   </div>
   {{ATALHOS}}
+
+  <details class="carta" id="cartaPrim">
+    <summary>🚀 Primeira impressão — uma rua (ou o galpão) inteiro de uma vez</summary>
+    <div class="dica">Pra etiquetar do zero, sem marcar prédio por prédio: escolha a rua e mande. Sai <b>na ordem de colar</b>,
+      prédio por prédio: a <b>placa de coluna</b> do prédio (pro 1º poste) e, em seguida, as <b>etiquetas das posições</b>
+      dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15; as <b>bandejas das estantes</b> saem na
+      impressora pequena (4×2,5). Imprimir aqui também cadastra as posições.</div>
+    <div class="acoes" style="align-items:flex-end">
+      <label>O que imprimir
+        <select id="pRua" onchange="primMudou()"><option value="">— carregando o galpão… —</option></select></label>
+    </div>
+    <div class="marcas">
+      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMudou()"> Porta-palete: placa de coluna (uma por prédio, pro 1º poste)</label>
+      <label><input type="checkbox" id="pPosPalete" checked onchange="primMudou()"> Porta-palete: etiqueta de cada posição (10×15, na longarina)</label>
+      <label><input type="checkbox" id="pPosEstante" checked onchange="primMudou()"> Estante: etiqueta de cada bandeja (4×2,5, na impressora pequena)</label>
+      <label><input type="checkbox" id="pPlacaEstante" onchange="primMudou()"> Estante: placa de coluna (opcional — a bandeja já leva a etiqueta dela)</label>
+    </div>
+    <div class="acoes">
+      <button id="btPrimVer" onclick="primConferir()" disabled>👁️ Conferir quanto sai</button>
+      <button id="btPrimImprimir" class="principal" onclick="primImprimir()" disabled>🖨️ Imprimir tudo</button>
+      <span id="msgPrim" class="msg"></span>
+    </div>
+    <div id="resumoPrim" class="prim-resumo"></div>
+  </details>
 
   <div class="carta">
     <h2>🗺️ Mapa do galpão</h2>
@@ -199,17 +236,26 @@
     <h2>📌 Onde colar</h2>
     <b>Endereço:</b> Rua-Prédio-Nível-Apartamento, sempre as quatro partes. <b>A-03-02-01</b> = rua A, prédio 03, nível 02,
     apartamento 01. Prédios numerados da entrada pro fundo, ímpares de um lado da rua e pares do outro.<br>
-    <b>Nível:</b> o mais <b>baixo é sempre 01</b> — o chão do porta-palete e a prateleira encostada no chão da estante —, e
-    sobe 02, 03… <b>Apartamento:</b> olhando de frente pra estrutura, o da <b>esquerda é 01</b> (02 o do lado), venha de
-    onde vier.<br>
-    <b>Porta-palete:</b> a etiqueta vai na <b>viga embaixo</b> do palete, com a seta <b>▲</b>. No <b>chão</b> (nível 01)
-    não há viga embaixo: ela vai na primeira viga acima, com a seta <b>▼</b>. A <b>placa de coluna</b> vai no primeiro
-    poste do prédio, na altura dos olhos: o estoquista bipa do chão.<br>
-    <b>Estante:</b> nível = prateleira (01 = a de baixo). Prateleira sem divisória = apartamento 01 (E-05-03-01). Cada
-    prateleira leva a <b>etiqueta pequena 4×2,5</b> (a mesma da etiqueta de produto) colada na <b>borda da frente</b>, com a
-    seta <b>▲</b>; o código de barras dela é o curto (LOC-E050301 — o mesmo endereço, sem os hífens). Com
-    <b>divisórias</b>, cada uma é um apartamento (E-05-03-02 = a 2ª da esquerda), com a sua etiqueta na frente dela.
-    A <b>placa de coluna</b> (todas as prateleiras numa 10×15 em pé, num papelão no 1º poste) continua como opção.<br>
+    <b>Nível:</b> o mais <b>baixo é sempre 01</b> e sobe 02, 03…<br>
+    <b>Apartamento:</b> fique <b>sempre de frente</b> pra estrutura. O <b>01 é o do seu braço esquerdo</b> (o palete da
+    esquerda) e o <b>02 é o do braço direito</b> (o palete da direita) — venha de onde vier pelo corredor. Nível com
+    <b>um palete só</b> (um único apartamento) leva <b>só o 01</b>.<br>
+    <b>Porta-palete</b> — a etiqueta da posição vai sempre numa viga (longarina):
+    <ul>
+      <li><b>Nível 01 (o chão):</b> o palete fica no piso e não tem viga embaixo dele. A etiqueta vai na <b>primeira viga
+        acima</b>, com a seta <b>▼</b> apontando pro palete do chão.</li>
+      <li><b>Nível 02 pra cima (os das vigas):</b> a etiqueta vai na <b>viga em que o palete está apoiado</b> (a de baixo
+        dele), com a seta <b>▲</b>. Na primeira viga ficam então as duas: a do nível 01 (▼) e a do nível 02 (▲).</li>
+      <li><b>Placa de coluna:</b> no primeiro poste do prédio, na altura dos olhos — o estoquista bipa do chão qualquer
+        posição do prédio.</li>
+    </ul>
+    <b>Estante:</b> nível = bandeja (01 = a de baixo, encostada no chão). Na estante <b>não tem palete da esquerda e palete da
+    direita</b> como no porta-palete: a bandeja é um espaço só. Por isso, <b>sem divisória é sempre apartamento 01</b>
+    (E-05-03-01 = a bandeja inteira do nível 03 do prédio E-05). Só quando a bandeja tem <b>divisórias</b> cada divisão
+    vira um apartamento, contando da esquerda: 01, 02, 03… (E-05-03-02 = a 2ª divisão da esquerda), cada uma com a sua
+    etiqueta na frente. A etiqueta é a <b>pequena 4×2,5</b> (a mesma da etiqueta de produto), colada na <b>borda da
+    frente</b> da bandeja, com a seta <b>▲</b>; o código de barras dela é o curto (LOC-E050301 — o mesmo endereço, sem os
+    hífens). A <b>placa de coluna</b> (todas as bandejas numa 10×15 em pé, num papelão no 1º poste) continua como opção.<br>
     <b>Durabilidade:</b> a etiqueta térmica comum desbota com o tempo (sol e calor) — porta-etiqueta plástico ou fita
     transparente por cima ajudam.
   </div>
@@ -362,7 +408,11 @@ async function carregarMapa(){
       b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + ' = ' + p.posicoes + (p.posicoes === 1 ? ' posição' : ' posições') : b.dataset.predio + ': fora da planta';
     });
     selecaoMudou();
-  } catch (e) { $('resumoMapa').textContent = ''; msg('msgMapa', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
+    primMontar();
+  } catch (e) {
+    $('resumoMapa').textContent = ''; msg('msgMapa', '⚠️ o mapa não carregou: ' + e.message, 'erro');
+    $('pRua').innerHTML = '<option value="">— o galpão não carregou: recarregue a página —</option>';
+  }
 }
 /* mudou a escolha (ou o tamanho): a prévia anterior — e a que ainda está a caminho — não vale mais (imprimir só depois de
    ver a prévia do que está marcado) */
@@ -444,6 +494,142 @@ async function mapaImprimir(){
   try { await gerarEImprimir(corpo, tamanho, UI_MAPA); }
   catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }
   finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
+}
+
+/* ── 01/12 — a PRIMEIRA IMPRESSÃO (o dono: "pra 1ª impressão, tem algum atalho rápido que já venha o que preciso? Já as
+   etiquetinhas do prédio pra colar na coluna e as etiquetas de longarina pra saírem já tudo de uma vez?"). Uma rua (ou o
+   galpão, rua por rua — o servidor aceita até 400 etiquetas por pedido): a placa de coluna de cada prédio e as posições
+   dele, na ordem de colar (E.filaPrimeira). Como no mapa: primeiro CONFERE (quanto sai, em qual impressora), depois
+   imprime o que foi conferido; mudou a escolha, a conferência não vale mais. ── */
+let primAtual = null, imprimindoPrim = false, vezPrim = 0;
+function primMontar(){
+  const nomes = { palete: 'porta-palete', estante: 'estante' };
+  $('pRua').innerHTML = '<option value="">— escolha a rua —</option>' +
+    planta.map((r) => '<option value="' + esc(r.rua) + '">Rua ' + esc(r.rua) + ' · ' + nomes[r.tipo === 'estante' ? 'estante' : 'palete'] + ' · ' + (r.impar.length + r.par.length) + ' prédios · ' + r.posicoes + ' posições</option>').join('') +
+    '<option value="*">GALPÃO INTEIRO · ' + planta.length + ' ruas · ' + planta.reduce((s, r) => s + r.posicoes, 0) + ' posições</option>';
+  primMudou();
+}
+/* as ruas escolhidas. Com `opc`, só os prédios do TIPO que tem alguma coisa marcada — e a rua que não sobra com nenhum
+   fica de fora: ela nem é perguntada ao servidor (um conflito de cadastro numa rua de porta-palete não pode barrar a
+   impressão só das bandejas — Codex #1038) */
+function primRuas(opc){
+  const v = $('pRua').value;
+  if (!planta || !v) return [];
+  const quer = (tipo) => !opc || (tipo === 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);
+  return (v === '*' ? planta : planta.filter((r) => r.rua === v))
+    .map((r) => ({ rua: r.rua, predios: r.impar.concat(r.par).filter((p) => quer(p.tipo)).map((p) => p.codigo) }))
+    .filter((r) => r.predios.length);
+}
+function primOpcoes(){
+  return { placaPalete: $('pPlacaPalete').checked === true, posPalete: $('pPosPalete').checked === true, posEstante: $('pPosEstante').checked === true, placaEstante: $('pPlacaEstante').checked === true };
+}
+/* mudou a rua ou o que imprimir: a conferência anterior (e a que está a caminho) não vale mais */
+function primMudou(){
+  vezPrim++; primAtual = null;
+  $('resumoPrim').innerHTML = ''; msg('msgPrim', '');
+  $('btPrimVer').disabled = !primRuas().length || imprimindoPrim;
+  $('btPrimImprimir').disabled = true; $('btPrimImprimir').textContent = '🖨️ Imprimir tudo';
+}
+/* a 4×2,5 e a 10×15 são rolos diferentes: as duas juntas só saem certas com a impressora pequena escolhida (e diferente
+   da Zebra). Na conferência, pelo que está guardado no navegador → o aviso, ou '' se está tudo certo; na hora de
+   imprimir, primImprimir compara as duas impressoras que o QZ vai usar de verdade. */
+const ROLOS_JUNTOS = 'as bandejas (4×2,5) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora pequena em "🏷️ 4×2,5" no alto da tela, ou desmarque um dos dois e imprima separado';
+function primRolos(total){
+  if (!total.pequenas || !(total.placas + total.grandes)) return '';
+  let pe = '', z = ''; try { pe = localStorage.getItem('gbkp_printer_etq') || ''; z = localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* sem armazenamento: sem impressora pequena */ }
+  return pe && pe !== z ? '' : ROLOS_JUNTOS;
+}
+const un = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+async function primConferir(){
+  const todas = primRuas();
+  if (!todas.length || imprimindoPrim) return;
+  const vez = ++vezPrim, vale = () => vez === vezPrim, opc = primOpcoes(), ruas = primRuas(opc);
+  primAtual = null; $('btPrimVer').disabled = true; $('btPrimImprimir').disabled = true; $('resumoPrim').innerHTML = '';
+  try {
+    const partes = [], soma = { placas: 0, grandes: 0, pequenas: 0 };
+    for (const r of ruas) {
+      msg('msgPrim', 'conferindo a rua ' + r.rua + '…');
+      let j;
+      try { j = await api('/enderecos-gerar', { predios: r.predios, registrar: false }); }
+      catch (e) { throw new Error('rua ' + r.rua + ': ' + e.message); }   /* no galpão inteiro, diz em qual rua foi */
+      if (!vale()) return;
+      const f = E.filaPrimeira(j.enderecos, opc);
+      if (!f.ok) throw new Error(f.erro);
+      partes.push({ rua: r.rua, predios: r.predios, total: f.total });
+      for (const k of Object.keys(soma)) soma[k] += f.total[k];
+    }
+    if (!partes.length) throw new Error('nada pra imprimir: o que está marcado não existe ' + (todas.length === 1 ? 'nessa rua' : 'no galpão'));
+    const rolos = primRolos(soma);
+    if (rolos) throw new Error(rolos);
+    const linha = (t) => [t.placas ? un(t.placas, 'placa de coluna', 'placas de coluna') : '', t.grandes ? un(t.grandes, 'etiqueta 10×15', 'etiquetas 10×15') : '', t.pequenas ? un(t.pequenas, 'etiqueta de bandeja 4×2,5', 'etiquetas de bandeja 4×2,5') : ''].filter(Boolean).join(' + ');
+    /* onde cada rolo sai: a 4×2,5 vai pra impressora pequena se ela está escolhida; senão sai na própria Zebra (só chega
+       aqui sozinha — junto com a 10×15 a conferência recusou acima), e o estoquista precisa trocar o rolo antes */
+    let pe = ''; try { pe = localStorage.getItem('gbkp_printer_etq') || ''; } catch (e) { /* sem armazenamento */ }
+    const onde = [];
+    if (soma.placas + soma.grandes) onde.push('<b>Na Zebra (rolo 10×15):</b> ' + (soma.placas + soma.grandes));
+    if (soma.pequenas) onde.push(pe ? '<b>Na impressora pequena (' + esc(pe) + ', rolo 4×2,5):</b> ' + soma.pequenas
+      : '<b>Na Zebra, com o rolo 4×2,5</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): ' + soma.pequenas);
+    $('resumoPrim').innerHTML = partes.map((p) => '<div><b>Rua ' + esc(p.rua) + ':</b> ' + esc(linha(p.total)) + '</div>').join('') + '<div>' + onde.join(' · ') + '</div>';
+    primAtual = { partes, opc };
+    const n = soma.placas + soma.grandes + soma.pequenas;
+    msg('msgPrim', 'confira os rolos e mande: ' + un(n, 'etiqueta', 'etiquetas') + (partes.length > 1 ? ' em ' + partes.length + ' ruas' : ''));
+    $('btPrimImprimir').textContent = '🖨️ Imprimir tudo (' + n + ')'; $('btPrimImprimir').disabled = false;
+  } catch (e) { if (vale()) { primAtual = null; $('resumoPrim').innerHTML = ''; msg('msgPrim', '⚠️ ' + e.message, 'erro'); } }
+  finally { if (vale()) $('btPrimVer').disabled = !primRuas().length || imprimindoPrim; }
+}
+/* a fila mista: manda em pedaços (teto de tamanho por chamada ao QZ), trocando de impressora quando a etiqueta pede a
+   outra; `prog.feitas` anda a cada pedaço enviado (pra dizer onde parou, se parar). `dest` = { zebra, pequena }: as
+   impressoras CONFERIDAS no começo do trabalho — valem até o fim, mesmo que alguém troque a impressora na tela no meio
+   (senão a conferência dos rolos deixava de valer no envio seguinte — Codex #1038) */
+async function imprimirFila(fila, prog, aviso, dest){
+  let lote = [], bytes = 0, tamLote = null;
+  const pequena = (t) => t === '4x2.5';
+  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamLote, pequena(tamLote) ? dest.pequena : dest.zebra); prog.feitas += lote.length; lote = []; bytes = 0; aviso(); };
+  for (const x of fila) {
+    const c = canvasDe(x.item, x.tamanho);
+    const z = E.zplDoCanvas(c.getContext('2d', { willReadFrequently: true }), x.tamanho);
+    if (lote.length && (pequena(x.tamanho) !== pequena(tamLote) || bytes + z.length > 2500000)) await enviar();
+    tamLote = x.tamanho; lote.push(z); bytes += z.length;
+  }
+  await enviar();
+}
+/* imprime o que foi conferido, rua por rua (cadastra a rua e manda a fila dela); uma impressão por vez. Se parar no
+   meio, diz o que já saiu e onde parou — o que saiu não sai de novo sozinho: é só escolher a rua em que parou */
+async function primImprimir(){
+  if (!primAtual || imprimindoPrim) return;
+  const { partes, opc } = primAtual;
+  imprimindoPrim = true; $('btPrimImprimir').disabled = true; $('btPrimVer').disabled = true;
+  const prontas = [], prog = { feitas: 0, total: 0 };
+  let ruaAtual = '', novos = 0;
+  try {
+    /* antes de cadastrar qualquer rua: a impressora tem que estar lá (sem QZ ou sem impressora, nada é cadastrado) e os
+       rolos conferidos de novo, agora com a Zebra que o QZ vai usar de verdade */
+    const soma = { placas: 0, grandes: 0, pequenas: 0 };
+    for (const p of partes) for (const k of Object.keys(soma)) soma[k] += p.total[k];
+    await conectarQZ();
+    const dest = { zebra: await getImpressora('10x15'), pequena: await getImpressora('4x2.5') };
+    if (!dest.zebra || !dest.pequena) throw new Error('nenhuma impressora encontrada no QZ');
+    if (soma.pequenas && soma.placas + soma.grandes && dest.pequena === dest.zebra) throw new Error(ROLOS_JUNTOS);
+    for (const p of partes) {
+      ruaAtual = p.rua; prog.feitas = 0; prog.total = 0;
+      msg('msgPrim', 'rua ' + p.rua + ': cadastrando os endereços…');
+      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: true });
+      novos += j.novos || 0;
+      const f = E.filaPrimeira(j.enderecos, opc);
+      if (!f.ok) throw new Error(f.erro);
+      prog.total = f.fila.length;
+      await imprimirFila(f.fila, prog, () => msg('msgPrim', 'rua ' + p.rua + ': imprimindo… ' + prog.feitas + ' de ' + prog.total), dest);
+      prontas.push(p.rua);
+    }
+    msg('msgPrim', '✅ enviado pra impressora: ' + (prontas.length === 1 ? 'rua ' + prontas[0] : prontas.length + ' ruas (' + prontas.join(', ') + ')') + ' · ' + novos + ' endereço(s) novo(s) cadastrado(s)', 'ok');
+  } catch (e) {
+    msg('msgPrim', (prontas.length ? '✅ já saiu: rua ' + prontas.join(', ') + ' · ' : '') + '⚠️ parou' + (ruaAtual ? ' na rua ' + ruaAtual + (prog.total ? ' (' + prog.feitas + ' de ' + prog.total + ' enviadas)' : '') : '') + ': ' + e.message +
+      (ruaAtual ? ' — confira o que saiu e continue escolhendo a rua ' + ruaAtual : ''), 'erro');
+  } finally {
+    imprimindoPrim = false;
+    $('btPrimImprimir').disabled = !primAtual; $('btPrimVer').disabled = !primRuas().length;
+    carregarLista();
+  }
 }
 
 /* o tamanho do "um endereço só": o padrão pelo tipo (estante → a pequena, se couber) só até o estoquista escolher um à
@@ -563,7 +749,7 @@ async function escolherImpressora(){
     let atual = ''; try { atual = localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* segue */ }
     const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da Zebra:', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
     const idx = parseInt(r, 10) - 1;
-    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer', lista[idx]); } catch (e) { /* segue */ } qzUI(true, 'conectado · ' + lista[idx]); }
+    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer', lista[idx]); } catch (e) { /* segue */ } qzUI(true, 'conectado · ' + lista[idx]); primMudou(); }   /* a conferência da primeira impressão dizia onde ia sair */
   } catch (e) { qzUI(false); }
 }
 function mostrarPequena(){
@@ -578,13 +764,14 @@ async function escolherImpressoraPequena(){
     let atual = ''; try { atual = localStorage.getItem('gbkp_printer_etq') || ''; } catch (e) { /* segue */ }
     const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da impressora da etiqueta PEQUENA (4×2,5 — a da etiqueta de produto):', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
     const idx = parseInt(r, 10) - 1;
-    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer_etq', lista[idx]); } catch (e) { /* segue */ } mostrarPequena(); }
+    if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer_etq', lista[idx]); } catch (e) { /* segue */ } mostrarPequena(); primMudou(); }
   } catch (e) { qzUI(false); }
 }
-async function imprimirZPL(zpl, tamanho){
+/* `fixa` = a impressora já escolhida por quem chama (a primeira impressão confere as duas no começo e não troca no meio) */
+async function imprimirZPL(zpl, tamanho, fixa){
   if (typeof zpl !== 'string' || zpl.indexOf('^XA') < 0) throw new Error('a etiqueta não saiu em ZPL');
   await conectarQZ();
-  const printer = await getImpressora(tamanho);
+  const printer = fixa || await getImpressora(tamanho);
   if (!printer) throw new Error('nenhuma impressora encontrada no QZ');
   await qz.print(qz.configs.create(printer), [{ type: 'raw', format: 'command', flavor: 'plain', data: zpl }]);
 }
