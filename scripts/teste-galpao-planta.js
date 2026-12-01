@@ -1,0 +1,204 @@
+'use strict';
+/* 01/12 — O MAPA DO GALPÃO NA TELA DE ENDEREÇOS. O dono: "ter esse mapinha na tela… ou só selecionar o A-02 e o A-03 e
+   bater pra imprimir que já vem todas as posições desses 2 prédios" — e o que já existia vai pra baixo, "pra caso o
+   estoquista quiser 1 endereço só". Prova, com as peças de produção:
+   A. a planta (lib/galpao-planta) é a que a equipe mediu em 30/11: os totais da legenda (714 posições de palete, 160 de
+      estante, rua por rua), ímpares 01, 03… e pares 02, 04… em cada lado, os níveis de prédios conferidos um a um, o B-01
+      e o D-01 com 1 palete, estante sempre 1; quem lê a planta não consegue mexer nela;
+   B. os prédios escolhidos → todas as posições, iguais às da faixa digitada (o mesmo formato, a mesma seta), em ordem,
+      sem repetir; prédio fora da planta, lista vazia, tetos — recusa com o motivo;
+   C. o endereço avulso: existe na planta → sai; nível ou apartamento além do prédio, prédio fora, torto → recusa dizendo
+      quantos níveis e apartamentos o prédio tem;
+   D. as rotas: a planta com sessão; prévia pelos prédios não cadastra, imprimir cadastra; conflito com o que já está
+      colado é recusado nos prédios E no avulso; prédio fora = 400; sem sessão = 401;
+   E. o mapa na tela (mapa-galpao.js): marcar/desmarcar, lado e rua inteira (de novo = desmarca), o resumo, o desenho com
+      todos os prédios, o marcado aceso, lado sem estrutura, o palete de 1 apartamento avisado;
+   F. a página leva o mapa inteiro (o arquivo de produção), carrega a planta ao abrir, e a faixa e o "um endereço só"
+      continuam lá embaixo. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-planta-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+const G = require('../lib/galpao-enderecos');
+const P = require('../lib/galpao-planta');
+const M = require('../lib/checkout/painel/mapa-galpao');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+
+(async () => {
+  /* ═══ A ═══ */
+  const t = P.totais();
+  assert.deepStrictEqual([t.palete, t.estante, t.predios], [714, 160, 127], 'os totais da legenda da planta');
+  assert.deepStrictEqual(t.porRua, { A: 186, B: 141, C: 124, D: 133, E: 36, F: 10, G: 34, H: 32, J: 84, K: 18, L: 41, M: 35 });
+  const ruas = P.ruas();
+  assert.deepStrictEqual(ruas.map((r) => r.rua + ':' + r.tipo).join(' '), 'A:palete B:palete C:palete D:palete E:palete F:palete G:estante H:estante J:palete K:estante L:estante M:estante', 'sem a rua I');
+  for (const r of ruas) {
+    r.impar.forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo, p.rua, p.tipo], [1 + 2 * i, 'impar', r.rua + '-' + String(1 + 2 * i).padStart(2, '0'), r.rua, r.tipo], 'ímpares em sequência: ' + p.codigo));
+    r.par.forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo], [2 + 2 * i, 'par', r.rua + '-' + String(2 + 2 * i).padStart(2, '0')], 'pares em sequência: ' + p.codigo));
+    for (const p of r.impar.concat(r.par)) {
+      const aptos = (p.codigo === 'B-01' || p.codigo === 'D-01') ? 1 : P.APTOS_PADRAO[p.tipo];
+      assert.deepStrictEqual([p.aptos, p.posicoes], [aptos, p.niveis * aptos], p.codigo + ': apartamentos');
+    }
+  }
+  assert.deepStrictEqual([P.APTOS_PADRAO.palete, P.APTOS_PADRAO.estante], [2, 1]);
+  /* os níveis medidos (30/11), lado a lado com o que a equipe mandou */
+  const niveis = (rua, lado) => ruas.find((r) => r.rua === rua)[lado].map((p) => p.niveis).join(',');
+  assert.deepStrictEqual([niveis('A', 'impar'), niveis('A', 'par')], ['5,5,5,5,5,5,5,5,3', '6,6,5,5,5,5,4,4,4,6']);
+  assert.deepStrictEqual([niveis('B', 'impar'), niveis('B', 'par')], ['5,5,5,5,3,4,3,3,3', '6,7,5,5,5,3,3,3']);
+  assert.deepStrictEqual([niveis('C', 'impar'), niveis('C', 'par')], ['4,4,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
+  assert.deepStrictEqual([niveis('D', 'impar'), niveis('D', 'par')], ['5,4,3,3,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
+  assert.deepStrictEqual([niveis('E', 'impar'), niveis('E', 'par'), niveis('F', 'impar'), niveis('F', 'par')], ['6', '6,6', '5', '']);
+  assert.deepStrictEqual([niveis('G', 'impar'), niveis('G', 'par'), niveis('H', 'impar'), niveis('H', 'par')], ['4,5,5,4', '4,4,4,4', '4,4,4,4', '4,4,4,4']);
+  assert.deepStrictEqual([niveis('J', 'impar'), niveis('J', 'par')], ['3,3,3,3,3,3', '3,3,3,3,3,3,3,3']);
+  assert.deepStrictEqual([niveis('K', 'impar'), niveis('K', 'par'), niveis('L', 'impar'), niveis('L', 'par'), niveis('M', 'impar'), niveis('M', 'par')], ['6,6,6', '', '5,5,5', '6,6,6,4,4', '6,6,6', '6,5,6']);
+  /* quem lê não mexe na planta */
+  ruas[0].impar[0].niveis = 99; ruas[0].impar.length = 0;
+  assert.deepStrictEqual([P.ruas()[0].impar[0].niveis, P.predio('A-01').niveis], [5, 5]);
+  const pa = P.predio('a-1'); pa.niveis = 1;
+  assert.strictEqual(P.predio('A-01').niveis, 5);
+  assert.deepStrictEqual([P.predio('A-1').codigo, P.predio(' b-04 ').niveis, P.predio('A-99'), P.predio('A-01-01-01'), P.predio(null), P.predio('I-01')], ['A-01', 7, null, null, null, null]);
+
+  /* ═══ B ═══ */
+  let r = P.enderecosDosPredios(['a-2', 'A-03', 'B-01']);
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.enderecos.length, 6 * 2 + 5 * 2 + 5 * 1, 'A-02 (6×2) + A-03 (5×2) + B-01 (5×1)');
+  assert.deepStrictEqual(r.enderecos.slice(0, 4).map((e) => e.codigo + ' ' + e.seta), ['A-02-01-01 baixo', 'A-02-01-02 baixo', 'A-02-02-01 cima', 'A-02-02-02 cima'], 'de baixo pra cima, esquerda e direita; o chão do porta-palete com ▼');
+  assert.deepStrictEqual(r.enderecos.filter((e) => e.rua === 'B').map((e) => e.codigo), ['B-01-01-01', 'B-01-02-01', 'B-01-03-01', 'B-01-04-01', 'B-01-05-01'], 'B-01: 1 palete só');
+  /* o mesmo formato da faixa digitada (as peças de impressão e o cadastro não distinguem de onde veio) */
+  assert.deepStrictEqual(P.enderecosDosPredios(['C-05']).enderecos, G.gerarFaixa({ tipo: 'palete', rua: 'C', predioDe: 5, nivelDe: 1, nivelAte: 3, aptos: 2 }).enderecos);
+  assert.deepStrictEqual(P.enderecosDosPredios(['G-03']).enderecos, G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, nivelDe: 1, nivelAte: 5 }).enderecos, 'estante: 1 por bandeja, ▲');
+  /* em ordem de rua e prédio, seja qual for a ordem dos toques; tocado duas vezes conta uma */
+  r = P.enderecosDosPredios(['L-02', 'B-01', 'A-20', 'a-20', 'A-02']);
+  assert.deepStrictEqual([...new Set(r.enderecos.map((e) => e.rua + '-' + String(e.predio).padStart(2, '0')))], ['A-02', 'A-20', 'B-01', 'L-02']);
+  assert.strictEqual(r.enderecos.length, 12 + 12 + 5 + 6);
+  assert.deepStrictEqual(P.enderecosDosPredios(['A-02', 'Z-01', 'A-99', 'I-01']), { ok: false, erro: 'não está na planta do galpão: Z-01, A-99, I-01' }, 'nada sai se um prédio está fora');
+  assert.deepStrictEqual(P.enderecosDosPredios(['Z-1', 'Z-2', 'Z-3', 'Z-4', 'Z-5', 'Z-6', 'Z-7']).erro, 'não está na planta do galpão: Z-1, Z-2, Z-3, Z-4, Z-5 (e mais 2)');
+  for (const x of [[], null, 'A-02', { 0: 'A-02' }]) assert.deepStrictEqual(P.enderecosDosPredios(x), { ok: false, erro: 'escolha pelo menos um prédio no mapa' });
+  assert.ok(/mais de 200 prédios/.test(P.enderecosDosPredios(new Array(201).fill('A-02')).erro), 'teto de prédios');
+  const abc = P.ruas().filter((x) => 'ABC'.includes(x.rua)).flatMap((x) => x.impar.concat(x.par)).map((p) => p.codigo);
+  assert.ok(/mais de 400 etiquetas/.test(P.enderecosDosPredios(abc).erro), 'teto de etiquetas (A+B+C = 451)');
+  assert.strictEqual(P.enderecosDosPredios(abc.filter((c) => c[0] !== 'C')).enderecos.length, 327, 'A+B = 327 cabe');
+
+  /* ═══ C ═══ */
+  assert.deepStrictEqual(P.enderecosDosCodigos(['a-2-6-2', 'LOC-A-02-06-02']), { ok: true, enderecos: [{ rua: 'A', predio: 2, nivel: 6, apto: 2, codigo: 'A-02-06-02', tipo: 'palete', seta: 'cima' }] });
+  assert.deepStrictEqual(P.enderecosDosCodigos(['M-04-05-01']).enderecos[0].tipo, 'estante');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['D-21-01-02']).enderecos[0].seta, 'baixo');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['A-02-07-01']).erro, 'A-02-07-01 não existe: o prédio A-02 tem 6 níveis e 2 apartamentos por nível');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['B-01-01-02']).erro, 'B-01-01-02 não existe: o prédio B-01 tem 5 níveis e 1 apartamento por nível');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['G-01-01-02']).erro, 'G-01-01-02 não existe: o prédio G-01 tem 4 níveis e 1 apartamento por nível', 'estante: só apartamento 01');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['Z-09-01-01']).erro, 'o prédio Z-09 não está na planta do galpão');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['A-02-01-01', 'torto']).erro, 'endereço inválido (ex.: A-03-02-01)', 'um torto recusa o pedido inteiro');
+  for (const x of [[], null, 'A-02-01-01']) assert.deepStrictEqual(P.enderecosDosCodigos(x).erro, 'diga o endereço (ex.: A-03-02-01)');
+  assert.ok(/mais de 400/.test(P.enderecosDosCodigos(new Array(401).fill('A-02-01-01')).erro));
+
+  /* ═══ D ═══ */
+  const R = require('../lib/checkout/rotas-enderecos');
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, JSON.stringify({ enderecos: {} }));
+    const marca = require(path.join(raiz, pasta, 'painel-marca.js'));
+    const prefixo = '/' + pasta;
+    const h = R.criar({ prefixo, marca, readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'ana' } : null),
+      json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => Date.parse('2026-12-01T12:00:00Z') });
+    const chama = async (method, caminho, cookie, corpo) => {
+      const res = { writeHead(st) { this.st = st; }, end(b) { this.corpo = b; } };
+      await h({ headers: { cookie }, corpo }, res, new URL('http://x' + caminho), method);
+      return res;
+    };
+    let x = await chama('GET', prefixo + '/enderecos-planta', null);
+    assert.deepStrictEqual([x.st, x.o.erro], [401, 'precisa estar logado'], pasta + ': a planta pede sessão');
+    x = await chama('GET', prefixo + '/enderecos-planta', 'ok');
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.ruas, x.o.totais], [200, true, P.ruas(), P.totais()], pasta + ': a planta inteira');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { predios: ['A-03'] });
+    assert.deepStrictEqual([x.st, x.o.enderecos.length, 'novos' in x.o, G.buscar('A-03-01-01').endereco], [200, 10, false, null], pasta + ': a prévia pelos prédios não cadastra');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { predios: ['A-03', 'G-01'], registrar: true });
+    assert.deepStrictEqual([x.st, x.o.enderecos.length, x.o.novos, x.o.ja], [200, 14, 14, 0], pasta + ': imprimir pelos prédios cadastra');
+    assert.deepStrictEqual([G.buscar('A-03-05-02').endereco.criado_por, G.buscar('G-01-04-01').endereco.tipo], ['ana', 'estante']);
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { predios: ['A-03', 'A-05'], registrar: true });
+    assert.deepStrictEqual([x.o.novos, x.o.ja], [10, 10], pasta + ': o que já existe fica');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { predios: ['A-03', 'Q-01'] });
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'não está na planta do galpão: Q-01'], pasta + ': prédio fora');
+    /* um prédio colado como outra estrutura (pela faixa digitada) recusa nos prédios E no avulso, na prévia e no imprimir */
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { registrar: true, faixa: { tipo: 'estante', rua: 'C', predioDe: 7, nivelDe: 1 } });
+    assert.strictEqual(x.st, 200);
+    for (const corpo of [{ predios: ['C-07'] }, { predios: ['C-07'], registrar: true }, { codigos: ['C-07-02-02'] }, { codigos: ['C-07-02-02'], registrar: true }]) {
+      x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', corpo);
+      assert.deepStrictEqual([x.st, x.o.conflitos, 'enderecos' in x.o], [409, ['o prédio C-07 já está cadastrado como ESTANTE'], false], pasta + ': conflito ' + JSON.stringify(corpo));
+    }
+    assert.strictEqual(G.buscar('C-07-02-02').endereco, null, 'o conflito não cadastrou');
+    /* o avulso: existe na planta → prévia e imprimir; fora da planta → 400 */
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { codigos: ['D-20-03-02'] });
+    assert.deepStrictEqual([x.st, x.o.enderecos.map((e) => e.codigo), G.buscar('D-20-03-02').endereco], [200, ['D-20-03-02'], null], pasta + ': prévia do avulso');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { codigos: ['D-20-03-02'], registrar: true });
+    assert.deepStrictEqual([x.st, x.o.novos, G.buscar('D-20-03-02').endereco.tipo], [200, 1, 'palete'], pasta + ': imprimir o avulso cadastra só ele');
+    assert.strictEqual(G.buscar('D-20-03-01').endereco, null, 'só ele');
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { codigos: ['D-20-04-01'] });
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'D-20-04-01 não existe: o prédio D-20 tem 3 níveis e 2 apartamentos por nível']);
+    /* a faixa digitada continua igual */
+    x = await chama('POST', prefixo + '/enderecos-gerar', 'ok', { faixa: { tipo: 'palete', rua: 'C', predioDe: 1, nivelDe: 1, aptos: 1 } });
+    assert.deepStrictEqual([x.st, x.o.enderecos.map((e) => e.codigo)], [200, ['C-01-01-01']], pasta + ': a faixa');
+  }
+
+  /* ═══ E ═══ */
+  const pr = P.ruas();
+  assert.deepStrictEqual(M.grupo(pr, 'E', 'impar'), ['E-01']);
+  assert.deepStrictEqual(M.grupo(pr, 'E', 'par'), ['E-02', 'E-04']);
+  assert.deepStrictEqual(M.grupo(pr, 'E', 'todos'), ['E-01', 'E-02', 'E-04']);
+  assert.deepStrictEqual([M.grupo(pr, 'F', 'par'), M.grupo(pr, 'I', 'todos'), M.grupo(null, 'A', 'todos')], [[], [], []]);
+  let sel = M.alternar([], 'A-02');
+  sel = M.alternar(sel, 'A-04');
+  assert.deepStrictEqual(sel, ['A-02', 'A-04']);
+  assert.deepStrictEqual(M.alternar(sel, 'A-02'), ['A-04'], 'tocar de novo desmarca');
+  assert.deepStrictEqual(sel, ['A-02', 'A-04'], 'sem mexer na seleção anterior');
+  sel = M.marcarGrupo(['A-02'], M.grupo(pr, 'E', 'par'));
+  assert.deepStrictEqual(sel, ['A-02', 'E-02', 'E-04'], 'o lado marca o que falta');
+  assert.deepStrictEqual(M.marcarGrupo(['E-02'], M.grupo(pr, 'E', 'par')), ['E-02', 'E-04'], 'meio marcado: completa');
+  assert.deepStrictEqual(M.marcarGrupo(sel, M.grupo(pr, 'E', 'par')), ['A-02'], 'todo marcado: o mesmo botão desmarca');
+  assert.deepStrictEqual(M.marcarGrupo(['A-02'], []), ['A-02']);
+  assert.deepStrictEqual(M.resumo(pr, ['A-02', 'A-03', 'B-01', 'Z-01']), { predios: 3, posicoes: 27 }, 'o resumo bate com o que o servidor gera');
+  assert.deepStrictEqual([M.texto(M.resumo(pr, [])), M.texto({ predios: 1, posicoes: 1 }), M.texto(M.resumo(pr, ['A-02', 'A-03']))], ['nenhum prédio escolhido', '1 prédio · 1 posição', '2 prédios · 22 posições']);
+  assert.deepStrictEqual(M.resumo(pr, M.grupo(pr, 'A', 'todos')).posicoes, 186, 'a rua inteira');
+  const hm = M.html(pr, ['A-02', 'B-01']);
+  const botoes = [...hm.matchAll(/data-predio="([^"]+)" aria-pressed="(true|false)"/g)];
+  assert.deepStrictEqual(botoes.length, 127, 'um botão por prédio');
+  assert.deepStrictEqual(botoes.filter((b) => b[2] === 'true').map((b) => b[1]), ['A-02', 'B-01'], 'aceso só o que está marcado');
+  assert.deepStrictEqual([...hm.matchAll(/data-grupo="([^"]+)"/g)].map((m) => m[1]).filter((g) => g[0] === 'F' || g[0] === 'E'), ['E:todos', 'E:impar', 'E:par', 'F:todos', 'F:impar'], 'lado vazio não tem botão');
+  assert.ok(/direita · pares: sem estrutura deste lado/.test(hm.slice(hm.indexOf('data-rua="F"'), hm.indexOf('data-rua="G"'))), 'a rua F avisa o lado vazio');
+  assert.ok(/data-predio="B-01"[^>]*><b>B-01<\/b><small>5 nív · 1 pal<\/small>/.test(hm) && /data-predio="B-03"[^>]*><b>B-03<\/b><small>5 nív<\/small>/.test(hm), 'o palete de 1 apartamento avisado');
+  assert.ok(/data-predio="G-03"[^>]*><b>G-03<\/b><small>5 nív<\/small>/.test(hm), 'estante sem aviso');
+  assert.ok(hm.indexOf('data-predio="A-01"') < hm.indexOf('RUA A ▶') && hm.indexOf('RUA A ▶') < hm.indexOf('data-predio="A-02"'), 'ímpares em cima do corredor, pares embaixo');
+  assert.ok(/title="A-02: 6 níveis × 2 = 12 posições"/.test(hm));
+  assert.strictEqual(M.html([{ rua: '<b>', tipo: 'palete', posicoes: 0, impar: [], par: [] }], []).includes('<b>RUA <b>'), false, 'escapa');
+
+  /* ═══ F ═══ */
+  const tela = require('../lib/checkout/painel/enderecos');
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    const html = tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js')));
+    assert.ok(html.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/mapa-galpao.js'), 'utf8')), pasta + ': o mapa é o arquivo de produção inteiro');
+    assert.strictEqual(html.split('raiz.MapaGalpao = api').length - 1, 1, pasta + ': uma vez');
+    assert.ok(!html.includes('{{MAPA_JS}}') && html.includes('id="mapa"') && /\ncarregarMapa\(\);\n/.test(html), pasta + ': a tela abre carregando a planta');
+    const iMapa = html.indexOf('🗺️ Mapa do galpão'), iFaixa = html.indexOf('✍️ Gerar por faixa'), iUm = html.indexOf('🔁 Um endereço só');
+    assert.ok(iMapa > 0 && iMapa < iFaixa && iFaixa < iUm, pasta + ': o mapa em cima, a faixa e o um-só embaixo');
+    /* o "um endereço só" que ainda não foi cadastrado sai pela planta (e o imprimir cadastra antes); a ordem das respostas
+       atrasadas é a scripts/teste-galpao-planta-tela.js, rodando este mesmo script */
+    assert.ok(/api\('\/enderecos-gerar', \{ codigos: \[j\.codigo\], registrar: false \}\)/.test(html) && /if \(novo\) \{ await api\('\/enderecos-gerar', \{ codigos: \[alvo\.codigo\], registrar: true \}\)/.test(html), pasta + ': o avulso pela planta');
+    assert.ok(/const corpo = \{ predios: selecao\.slice\(\) \}/.test(html) && /const \{ corpo, tamanho \} = mapaAtual;[\s\S]{0,200}gerarEImprimir\(corpo, tamanho, UI_MAPA\)/.test(html), pasta + ': o mapa imprime os prédios marcados');
+  }
+  /* um "</script" dentro do mapa ou da etiqueta fecharia o <script> da página no meio: a montagem recusa (a peça de produção
+     lendo um arquivo com o texto a mais — o require novo não leva o que a de cima já guardou) */
+  { const caminho = require.resolve('../lib/checkout/painel/enderecos'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+    for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia o <script> da tela/], ['etiqueta-endereco.js', /o desenho da etiqueta fecharia o <script> da tela/]]) {
+      const ler = fs.readFileSync;
+      delete require.cache[caminho];
+      fs.readFileSync = function (f, ...resto) { const t = ler.call(fs, f, ...resto); return path.basename(String(f)) === qual ? t + '\n/* </script> */' : t; };
+      try { assert.throws(() => require(caminho).renderizar(marca), erro, qual); }
+      finally { fs.readFileSync = ler; delete require.cache[caminho]; }
+    }
+    assert.ok(require(caminho).renderizar(marca).includes('raiz.MapaGalpao = api'), 'sem o texto a mais, monta');
+  }
+
+  _fim = true;
+  console.log('ok — mapa do galpão: a planta medida (714 de palete, 160 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
+})().catch((e) => { console.error(e); process.exit(1); });

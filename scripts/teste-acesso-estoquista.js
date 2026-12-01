@@ -28,6 +28,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   '/etiquetas-massa', '/sw.js', '/manifest.json',
   /* 30/11: endereços do galpão e etiquetas — é o estoquista quem etiqueta o galpão (1º passo da contagem de 01/12) */
   '/enderecos', '/enderecos-lista',
+  /* 01/12: a planta do galpão que o mapa da tela de Endereços desenha — só ruas, prédios, níveis e apartamentos (nada de
+     produto, preço, pedido ou cliente); é o estoquista quem toca nos prédios e imprime */
+  '/enderecos-planta',
   /* 30/11: a Localização — o estoquista bipa a posição e lança o que contou (é ele quem conta) */
   '/localizacao', '/localizacao-ver', '/localizacao-produto']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',

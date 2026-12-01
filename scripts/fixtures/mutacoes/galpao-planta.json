@@ -1,0 +1,406 @@
+{
+ "origem": "O mapa do galpão na tela de Endereços (01/12) — tocar nos prédios e imprimir todas as posições",
+ "_nota": "lib/galpao-planta (a planta medida e as posições), as rotas predios/codigos/planta, o mapa da tela e a montagem da página",
+ "testes": [
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 B-01 com 2 paletes",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "['B', 'palete', [{ n: 5, a: 1 }, 5,",
+   "para": "['B', 'palete', [5, 5,"
+  },
+  {
+   "nome": "p2 D-01 com 2 paletes",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "['D', 'palete', [{ n: 5, a: 1 }, 4,",
+   "para": "['D', 'palete', [5, 4,"
+  },
+  {
+   "nome": "p3 pares começam no 1",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "['par', pares, 2]",
+   "para": "['par', pares, 1]"
+  },
+  {
+   "nome": "p4 prédios em sequência (sem zigue-zague)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "const predio = primeiro + 2 * i;",
+   "para": "const predio = primeiro + i;"
+  },
+  {
+   "nome": "p5 palete com 1 palete por nível",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "const APTOS_PADRAO = { palete: 2, estante: 1 };",
+   "para": "const APTOS_PADRAO = { palete: 1, estante: 1 };"
+  },
+  {
+   "nome": "p6 a planta sai sem cópia",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "function ruas() { montar(); return JSON.parse(JSON.stringify(_ruas)); }",
+   "para": "function ruas() { montar(); return _ruas; }"
+  },
+  {
+   "nome": "p7 predio() entrega o original",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  return p ? Object.assign({}, p) : null;",
+   "para": "  return p || null;"
+  },
+  {
+   "nome": "p8 a-1 minúsculo não acha",
+   "arquivo": "lib/galpao-planta.js",
+   "de": ".trim().toUpperCase());\n  const p = m ?",
+   "para": ".trim());\n  const p = m ?"
+  },
+  {
+   "nome": "p9 totais sem contar prédios",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "t.predios += r.impar.length + r.par.length;",
+   "para": "t.predios += r.impar.length;"
+  },
+  {
+   "nome": "p10 nível de cima some",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  for (let n = 1; n <= p.niveis; n++) {",
+   "para": "  for (let n = 1; n < p.niveis; n++) {"
+  },
+  {
+   "nome": "p11 seta errada nas posições do prédio",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "seta: G.seta(p.tipo, n) }",
+   "para": "seta: G.seta(p.tipo, 1) }"
+  },
+  {
+   "nome": "p12 lista vazia passa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (!Array.isArray(lista) || !lista.length) return { ok: false, erro: 'escolha pelo menos um prédio no mapa' };",
+   "para": "  if (!Array.isArray(lista)) return { ok: false, erro: 'escolha pelo menos um prédio no mapa' };"
+  },
+  {
+   "nome": "p13 sem teto de prédios",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (lista.length > MAX_PREDIOS) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "p14 prédio fora da planta é ignorado",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (fora.length) return { ok: false, erro: 'não está na planta",
+   "para": "  if (false) return { ok: false, erro: 'não está na planta"
+  },
+  {
+   "nome": "p15 prédio repetido duplica",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (vistos.has(p.codigo)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "p16 sem ordenar",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  achados.sort((a, b) =>",
+   "para": "  achados.slice().sort((a, b) =>"
+  },
+  {
+   "nome": "p17 sem teto de etiquetas",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (enderecos.length > G.MAX_LOTE) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "p18 avulso: nível acima do prédio passa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (e.nivel > p.niveis || e.apto > p.aptos) {",
+   "para": "    if (e.apto > p.aptos) {"
+  },
+  {
+   "nome": "p19 avulso: apartamento a mais passa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (e.nivel > p.niveis || e.apto > p.aptos) {",
+   "para": "    if (e.nivel > p.niveis) {"
+  },
+  {
+   "nome": "p20 avulso: prédio fora da planta passa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (!p) return { ok: false, erro: 'o prédio '",
+   "para": "    if (false) return { ok: false, erro: 'o prédio '"
+  },
+  {
+   "nome": "p21 avulso: seta do nível 1 sempre",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "seta: G.seta(p.tipo, e.nivel) }",
+   "para": "seta: G.seta(p.tipo, 1) }"
+  },
+  {
+   "nome": "p22 avulso: tipo fixo palete",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "{ codigo: e.codigo, tipo: p.tipo,",
+   "para": "{ codigo: e.codigo, tipo: 'palete',"
+  },
+  {
+   "nome": "p23 avulso: inválido vira vazio",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (!e) return { ok: false, erro: 'endereço inválido (ex.: A-03-02-01)' };",
+   "para": "    if (!e) continue;"
+  },
+  {
+   "nome": "r1 a rota ignora os prédios",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "const f = Array.isArray(body && body.predios) ? P.enderecosDosPredios(body.predios)",
+   "para": "const f = false ? P.enderecosDosPredios(body.predios)"
+  },
+  {
+   "nome": "r2 a rota ignora os avulsos",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": ": Array.isArray(body && body.codigos) ? P.enderecosDosCodigos(body.codigos)",
+   "para": ": false ? P.enderecosDosCodigos(body.codigos)"
+  },
+  {
+   "nome": "r3 sem a rota da planta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "if (method === 'GET' && p === prefixo + '/enderecos-planta') {",
+   "para": "if (method === 'GET' && p === prefixo + '/enderecos-plantas') {"
+  },
+  {
+   "nome": "r4 planta sem os totais",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, 200, { ok: true, ruas: P.ruas(), totais: P.totais() });",
+   "para": "json(res, 200, { ok: true, ruas: P.ruas() });"
+  },
+  {
+   "nome": "m1 esquerda marca a direita",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var l = lado === 'impar' ? r.impar : lado === 'par' ? r.par",
+   "para": "var l = lado === 'impar' ? r.par : lado === 'par' ? r.par"
+  },
+  {
+   "nome": "m2 tocar de novo não desmarca",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (i >= 0) s.splice(i, 1); else s.push(codigo);",
+   "para": "    if (i < 0) s.push(codigo);"
+  },
+  {
+   "nome": "m3 grupo todo marcado não desmarca",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (todos) return s.filter(",
+   "para": "    if (false) return s.filter("
+  },
+  {
+   "nome": "m4 alternar mexe na seleção de antes",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var s = (sel || []).slice(), i = s.indexOf(codigo);",
+   "para": "    var s = sel || [], i = s.indexOf(codigo);"
+  },
+  {
+   "nome": "m5 resumo conta níveis em vez de posições",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "r.posicoes += p.posicoes;",
+   "para": "r.posicoes += p.niveis;"
+  },
+  {
+   "nome": "m6 resumo sem plural",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(r.predios === 1 ? ' prédio' : ' prédios')",
+   "para": "' prédios'"
+  },
+  {
+   "nome": "m7 nada aceso",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "aria-pressed=\"' + marcado + '\"",
+   "para": "aria-pressed=\"false\""
+  },
+  {
+   "nome": "m8 sem aviso de 1 palete",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var extra = p.tipo === 'palete' && p.aptos === 1 ? ' · 1 pal' : '';",
+   "para": "var extra = '';"
+  },
+  {
+   "nome": "m9 lado vazio com botão",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (!l.length) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "m10 pares em cima",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "        lado(r, 'impar', sel) +\n",
+   "para": "        lado(r, 'par', sel) +\n"
+  },
+  {
+   "nome": "m11 sem escapar",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return String(s == null ? '' : s).replace(",
+   "para": "return String(s == null ? '' : s); ''.replace("
+  },
+  {
+   "nome": "e1 o mapa não entra na página",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  html = html.split('/*{{MAPA_JS}}*/').join(_mapa);\n",
+   "para": ""
+  },
+  {
+   "nome": "e2 o mapa com </script passa",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  if (/<\\/script/i.test(_mapa)) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "e3 a etiqueta com </script passa",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  if (/<\\/script/i.test(_etiqueta)) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "h1 a tela não carrega o mapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\ncarregarMapa();\n",
+   "para": "\n"
+  },
+  {
+   "nome": "h2 o mapa imprime a faixa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const corpo = { predios: selecao.slice() }",
+   "para": "const corpo = { faixa: selecao.slice() }"
+  },
+  {
+   "nome": "h3 o avulso volta a exigir cadastro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "api('/enderecos-gerar', { codigos: [j.codigo], registrar: false })",
+   "para": "api('/enderecos-ver', { codigos: [j.codigo], registrar: false })"
+  },
+  {
+   "nome": "h4 imprimir o avulso não cadastra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (novo) { await api('/enderecos-gerar', { codigos: [alvo.codigo], registrar: true });",
+   "para": "if (false) { await api('/enderecos-gerar', { codigos: [alvo.codigo], registrar: true });"
+  },
+  {
+   "nome": "h5 o cartão do mapa some",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "🗺️ Mapa do galpão",
+   "para": "🗺 Mapa do galpão"
+  },
+  {
+   "nome": "t1 a prévia velha desenha (o achado do Codex)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!vale()) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "t2 mudar a escolha não invalida a prévia a caminho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  vezMapa++;\n",
+   "para": ""
+  },
+  {
+   "nome": "t3 mudar o tamanho com a prévia a caminho não invalida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('mTam').addEventListener('change', selecaoMudou);",
+   "para": "$('mTam').addEventListener('change', () => { if (mapaAtual) selecaoMudou(); });"
+  },
+  {
+   "nome": "t4 erro de prévia velha do mapa aparece",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "} catch (e) { if (vale()) { mapaAtual = null; $('previasMapa')",
+   "para": "} catch (e) { if (true) { mapaAtual = null; $('previasMapa')"
+  },
+  {
+   "nome": "t5 prévia no meio da impressão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!selecao.length || imprimindoMapa) return;",
+   "para": "  if (!selecao.length) return;"
+  },
+  {
+   "nome": "t6 duas impressões ao mesmo tempo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!mapaAtual || imprimindoMapa) return;",
+   "para": "  if (!mapaAtual) return;"
+  },
+  {
+   "nome": "t7 mudar a escolha imprimindo libera a prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('btMapaVer').disabled = !r.predios || imprimindoMapa;",
+   "para": "  $('btMapaVer').disabled = !r.predios;"
+  },
+  {
+   "nome": "t8 depois de imprimir libera o imprimir da escolha velha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual;",
+   "para": "finally { imprimindoMapa = false; $('btMapaImprimir').disabled = false;"
+  },
+  {
+   "nome": "t9 a trava de impressão não solta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "finally { imprimindoMapa = false; $('btMapaImprimir')",
+   "para": "finally { $('btMapaImprimir')"
+  },
+  {
+   "nome": "t10 faixa: a prévia velha vale",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const vez = ++vezFaixa, vale = () => vez === vezFaixa;",
+   "para": "  const vez = vezFaixa, vale = () => vez === vezFaixa;"
+  },
+  {
+   "nome": "t11 faixa: imprime a prévia velha com a nova a caminho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  faixaAtual = null; $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');",
+   "para": "  $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');"
+  },
+  {
+   "nome": "t12 faixa: erro velho apaga a prévia nova",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "} catch (e) { if (vale()) { faixaAtual = null; $('previas')",
+   "para": "} catch (e) { if (true) { faixaAtual = null; $('previas')"
+  },
+  {
+   "nome": "t13 faixa: terminar de imprimir libera antes da prévia nova",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  finally { $('btImprimir').disabled = !faixaAtual; }",
+   "para": "  finally { $('btImprimir').disabled = false; }"
+  },
+  {
+   "nome": "t14 um-só: o Ver velho vale",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const vez = ++vezUm, vale = () => vez === vezUm;",
+   "para": "  const vez = vezUm, vale = () => vez === vezUm;"
+  },
+  {
+   "nome": "t15 um-só: o Ver velho pede a planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (!vale()) return;\n    if (!j.endereco) {",
+   "para": "    if (!j.endereco) {"
+  },
+  {
+   "nome": "t16 um-só: a planta do Ver velho troca a prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      if (!vale()) return;\n      umAtual = g.enderecos[0]",
+   "para": "      umAtual = g.enderecos[0]"
+  },
+  {
+   "nome": "t17 um-só: erro do Ver velho aparece",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  } catch (e) { if (vale()) msg('msgUm'",
+   "para": "  } catch (e) { if (true) msg('msgUm'"
+  },
+  {
+   "nome": "t18 um-só: cadastra um e imprime outro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "await imprimirLista([alvo], tam, 'msgUm')",
+   "para": "await imprimirLista([umAtual], tam, 'msgUm')"
+  },
+  {
+   "nome": "t19 um-só: o cadastro do X apaga o \"novo\" do Y",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (umAtual === alvo) umNovo = false;",
+   "para": "umNovo = false;"
+  },
+  {
+   "nome": "t20 um-só: terminar de imprimir libera sem prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  finally { $('btUm').disabled = !umAtual; }",
+   "para": "  finally { $('btUm').disabled = false; }"
+  }
+ ]
+}
