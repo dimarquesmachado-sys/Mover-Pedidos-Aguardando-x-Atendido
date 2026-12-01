@@ -1,0 +1,269 @@
+{
+ "origem": "Ajustes da 📍 Localização pedidos do celular (01/12): \"faz começar do nível 1\", \"se eu clico de novo nela, faz des-selecionar\", \"ver o card expandindo logo abaixo de onde cliquei\" e \"um zoom out na planta\"",
+ "_nota": "a lista de Escolher do nível 01 pra cima; tocar de novo fecha; o card embaixo da fileira tocada no ☰ Mapa; zoom − + / ver inteira (as duas telas, mesma conta em mapa-galpao.js)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a2 o destino do De → Para do nível de cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(p ? INV.posicoesDe(p).map((c) =>",
+   "para": "(p ? INV.posicoesDe(p).slice().reverse().map((c) =>"
+  },
+  {
+   "nome": "b1 tocar de novo no prédio aberto não fecha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (aberto && predioAberto === b.dataset.predio) { fecharVista(); return; }",
+   "para": "    if (false) { fecharVista(); return; }"
+  },
+  {
+   "nome": "b2 fecha qualquer prédio tocado quando há um aberto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (aberto && predioAberto === b.dataset.predio) { fecharVista(); return; }",
+   "para": "    if (aberto) { fecharVista(); return; }"
+  },
+  {
+   "nome": "b3 tocar de novo na rua aberta não fecha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (aberto && !predioAberto && grupoAberto && grupoAberto.chave === b.dataset.grupo) { fecharVista(); return; }",
+   "para": "    if (false) { fecharVista(); return; }"
+  },
+  {
+   "nome": "b4 fecha a rua mesmo tocando noutro lado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "grupoAberto && grupoAberto.chave === b.dataset.grupo) { fecharVista(); return; }",
+   "para": "grupoAberto) { fecharVista(); return; }"
+  },
+  {
+   "nome": "b5 a rua fecha mesmo com um prédio aberto por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (aberto && !predioAberto && grupoAberto &&",
+   "para": "    if (aberto && grupoAberto &&"
+  },
+  {
+   "nome": "b6 fechar deixa o prédio marcado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  predioAberto = null; grupoAberto = null; focoNivel = null; acesos = []; atual = null; escolhido = null;\n  $('predio').innerHTML = '';",
+   "para": "  grupoAberto = null; focoNivel = null; atual = null; escolhido = null;\n  $('predio').innerHTML = '';"
+  },
+  {
+   "nome": "b7 fechar deixa a posição aberta na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('predio').hidden = true; $('local').innerHTML = ''; $('local').hidden = true;\n  detalheEm(null); marcar();",
+   "para": "$('predio').hidden = true;\n  detalheEm(null); marcar();"
+  },
+  {
+   "nome": "b8 a rua do campo não guarda a chave (não fecha no toque)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "M.grupo(planta, x.rua, 'todos'), x.rua + ':todos');",
+   "para": "M.grupo(planta, x.rua, 'todos'));"
+  },
+  {
+   "nome": "b9 fechar não leva o card de volta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  detalheEm(null); marcar();\n}",
+   "para": "  marcar();\n}"
+  },
+  {
+   "nome": "c1 no ☰ Mapa o card fica lá embaixo (prédio)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    detalheEm(naLista ? b.closest('.lado, .rua-cab') : null);\n    abrirPredio(b.dataset.predio);",
+   "para": "    detalheEm(null);\n    abrirPredio(b.dataset.predio);"
+  },
+  {
+   "nome": "c2 no ☰ Mapa o card fica lá embaixo (rua)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    detalheEm(naLista ? b.closest('.lado, .rua-cab') : null);\n    abrirGrupo(",
+   "para": "    detalheEm(null);\n    abrirGrupo("
+  },
+  {
+   "nome": "c3 o card não é levado pra vista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (naLista) $('detalhe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });",
+   "para": ""
+  },
+  {
+   "nome": "c4 a planta também rola a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (naLista) $('detalhe').scrollIntoView(",
+   "para": "  if (true) $('detalhe').scrollIntoView("
+  },
+  {
+   "nome": "c5 botão do card dentro do mapa vira toque no mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " || $('detalhe').contains(b)) return;   /* botão do card",
+   "para": ") return;   /* botão do card"
+  },
+  {
+   "nome": "c6 sair do ☰ Mapa deixa o card escondido lá",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (m !== 'mapa') detalheEm(null);",
+   "para": ""
+  },
+  {
+   "nome": "c7 bipado/digitado abre dentro do mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  detalheEm(null);   /* bipado/digitado: o card no lugar de sempre",
+   "para": "  /* bipado/digitado: o card no lugar de sempre"
+  },
+  {
+   "nome": "c8 escolher o prédio na lista abre dentro do mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  detalheEm(null);\n  if (c) abrirPredio(c);",
+   "para": "  if (c) abrirPredio(c);"
+  },
+  {
+   "nome": "c9 escolher a posição na lista abre dentro do mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  detalheEm(null);\n  if (v === 'P') abrirPredio(c);",
+   "para": "  if (v === 'P') abrirPredio(c);"
+  },
+  {
+   "nome": "c10 abrir de fora do card fica dentro do mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'abrir') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirLocal(bt.dataset.end); }",
+   "para": "  else if (a === 'abrir') { abrirLocal(bt.dataset.end); }"
+  },
+  {
+   "nome": "c11 abrir pelo card tira o card do lugar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'abrir') { if (!$('detalhe').contains(bt)) detalheEm(null);",
+   "para": "  else if (a === 'abrir') { detalheEm(null);"
+  },
+  {
+   "nome": "c12 abrir o prédio de fora do card fica dentro do mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'abrir-predio') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirPredio(bt.dataset.predio); }",
+   "para": "  else if (a === 'abrir-predio') { abrirPredio(bt.dataset.predio); }"
+  },
+  {
+   "nome": "c13 abrir o prédio pela lista da rua tira o card do lugar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'abrir-predio') { if (!$('detalhe').contains(bt)) detalheEm(null);",
+   "para": "  else if (a === 'abrir-predio') { detalheEm(null);"
+  },
+  {
+   "nome": "c14 o card não volta pra casa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (d.parentNode !== casa) casa.appendChild(d);",
+   "para": ""
+  },
+  {
+   "nome": "z1 inteira não cabe na largura",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (zoom === 'inteira') return { k: caber, caber: caber };",
+   "para": "    if (zoom === 'inteira') return { k: Math.max(0.55, caber), caber: caber };"
+  },
+  {
+   "nome": "z2 o zoom escolhido ignora a largura da tela",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return { k: Math.max(caber, Math.min(ZOOM_MAX, zoom)), caber: caber };",
+   "para": "return { k: Math.min(ZOOM_MAX, zoom), caber: caber };"
+  },
+  {
+   "nome": "z3 sem teto de zoom",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return { k: Math.max(caber, Math.min(ZOOM_MAX, zoom)), caber: caber };",
+   "para": "return { k: Math.max(caber, zoom), caber: caber };"
+  },
+  {
+   "nome": "z5 o + diminui",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var n = sentido === 'mais' ? k * ZOOM_PASSO : k / ZOOM_PASSO;",
+   "para": "    var n = sentido === 'mais' ? k / ZOOM_PASSO : k * ZOOM_PASSO;"
+  },
+  {
+   "nome": "z6 o − nunca vira inteira",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (n <= caber * 1.02) return 'inteira';",
+   "para": ""
+  },
+  {
+   "nome": "z7 o passo sem teto",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return Math.min(ZOOM_MAX, Math.round(n * 100) / 100);",
+   "para": "    return Math.round(n * 100) / 100;"
+  },
+  {
+   "nome": "z8 lixo guardado vira zoom",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return isFinite(n) && n > 0 ? n : null;",
+   "para": "    return n;"
+  },
+  {
+   "nome": "z9 Localização: o zoom não é guardado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }",
+   "para": ""
+  },
+  {
+   "nome": "z10 Localização: o zoom guardado não é lido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }",
+   "para": ""
+  },
+  {
+   "nome": "z11 Localização: a planta ignora o zoom",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const e = M.escalaPlanta(w, mw, zoomPl), k = e.k;",
+   "para": "  const e = M.escalaPlanta(w, mw, null), k = e.k;"
+  },
+  {
+   "nome": "z12 Localização: o − nunca trava",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('zoomMenos').disabled = k <= e.caber + 0.001;",
+   "para": "  $('zoomMenos').disabled = false;"
+  },
+  {
+   "nome": "z13 Localização: o + nunca trava",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;\n  $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));\n  return e;\n}\n/* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️",
+   "para": "$('zoomMais').disabled = false;\n  $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));\n  return e;\n}\n/* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️"
+  },
+  {
+   "nome": "z14 Localização: o botão não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);",
+   "para": ""
+  },
+  {
+   "nome": "z15 Localização: 'inteira' vira um passo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);\n  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }\n  ajustarPlanta();\n}\n\n/* o submenu",
+   "para": "  zoomPl = M.passoZoom(e.k, e.caber, qual);\n  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }\n  ajustarPlanta();\n}\n\n/* o submenu"
+  },
+  {
+   "nome": "z16 Endereços: o zoom não é guardado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }",
+   "para": ""
+  },
+  {
+   "nome": "z17 Endereços: o zoom guardado não é lido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }",
+   "para": ""
+  },
+  {
+   "nome": "z18 Endereços: a planta ignora o zoom",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "M.escalaPlanta($('plantaRolagem').clientWidth, mw, zoomPl), k = e.k;",
+   "para": "M.escalaPlanta($('plantaRolagem').clientWidth, mw, null), k = e.k;"
+  },
+  {
+   "nome": "z19 Endereços: o zoom mexe com a planta escondida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const e = ajustarPlanta();\n  if (!e) return;\n  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);",
+   "para": "  const e = ajustarPlanta() || { k: 1, caber: 1 };\n  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);"
+  },
+  {
+   "nome": "z20 Endereços: o − e o + nunca travam",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('zoomMenos').disabled = k <= e.caber + 0.001; $('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;",
+   "para": "  $('zoomMenos').disabled = false; $('zoomMais').disabled = false;"
+  }
+ ]
+}

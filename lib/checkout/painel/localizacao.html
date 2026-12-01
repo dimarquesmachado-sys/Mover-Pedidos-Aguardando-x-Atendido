@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l7 (01/12: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
+  LOCALIZAÇÃO (30/11/2026) · build l8 (01/12: tocar de novo fecha, o card abre embaixo da fileira tocada no ☰ Mapa, zoom − + / ver inteira na planta e a lista de Escolher começa do nível 01; l7: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
   desenhado de frente e o produto aceso na planta com o De → Para; l5: a etiqueta pequena da bandeja, LOC-G030201; l4:
   endereço A-03-02-01) — a contagem do galpão que começa em 01/12
   O estoquista bipa a etiqueta da posição (LOC-A-03-02-01) e vê o que está contado lá: foto, título, SKU, EAN e a
@@ -72,6 +72,13 @@
   .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
   .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px}
+  /* 01/12 — o zoom da planta: − + e "ver inteira" (o galpão todo na largura da tela); a faixa fica parada quando a planta rola de lado */
+  .pl-zoom{position:sticky;left:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-bottom:6px}
+  .pl-zoom button{min-width:44px;min-height:38px;padding:6px 12px;font-size:15px;font-weight:700}
+  .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  /* o card do prédio aberto DENTRO do ☰ Mapa, logo embaixo da fileira tocada */
+  #mapa #detalhe{margin:8px 0 2px}
+  #mapa #detalhe .carta{border-color:var(--girassol);margin:0 0 8px}
   .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
@@ -158,12 +165,12 @@
     </div>
   </div>
   <div class="carta" data-painel="planta" hidden>
-    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
-    <div class="legenda">Toque no prédio (ou no nome da rua).<i style="background:#3ddc84"></i>tem coisa contada<i style="background:#FFD60A"></i>aberto / onde está o produto</div>
+    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false">⤢ Ver inteira</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
+    <div class="legenda">Toque no prédio (ou no nome da rua); toque de novo pra fechar.<i style="background:#3ddc84"></i>tem coisa contada<i style="background:#FFD60A"></i>aberto / onde está o produto</div>
   </div>
   <div class="carta" data-painel="mapa" hidden>
     <div id="mapa" class="mapa"></div>
-    <div class="legenda">Toque no prédio, num lado ou na rua inteira.<i style="background:#3ddc84"></i>tem coisa contada</div>
+    <div class="legenda">Toque no prédio, num lado ou na rua inteira — abre ali embaixo; toque de novo pra fechar.<i style="background:#3ddc84"></i>tem coisa contada</div>
   </div>
   <div class="carta" data-painel="escolher" hidden>
     <div class="linha">
@@ -180,8 +187,11 @@
   <div id="avisoTudo" class="msg erro" hidden></div>
   <div id="bling" class="bling"></div>
 
-  <div id="predio" class="carta" hidden></div>
-  <div id="local" class="carta" hidden></div>
+  <!-- o prédio de frente e a posição aberta andam juntos: no ☰ Mapa vão pra baixo da fileira tocada (detalheEm) -->
+  <div id="casaDetalhe"><div id="detalhe">
+    <div id="predio" class="carta" hidden></div>
+    <div id="local" class="carta" hidden></div>
+  </div></div>
   <div id="produto" class="carta" hidden></div>
 
   <div class="carta dica">
@@ -272,6 +282,7 @@ async function ir(){
   const t = $('fIr').value.trim();
   if (!t) return;
   $('fIr').value = '';
+  detalheEm(null);   /* bipado/digitado: o card no lugar de sempre, embaixo do campo (não dentro do mapa) */
   if (ehPosicao(t)) { abrirLocal(t); return; }
   /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre. Antes de a planta chegar não dá
      pra saber qual é: espera ela (se não carregar, vira produto, como antes) — Codex #1034 */
@@ -280,7 +291,7 @@ async function ir(){
   if (vez !== vezTela) return;   /* enquanto esperava, o estoquista abriu outra coisa: o digitado antes não passa por cima */
   const x = INV.interpretar(t, planta);
   if (x && x.tipo === 'predio') abrirPredio(x.codigo);
-  else if (x && x.tipo === 'rua') abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'));
+  else if (x && x.tipo === 'rua') abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos');
   else ondeEsta(t);
 }
 
@@ -616,11 +627,12 @@ document.addEventListener('click', (ev) => {
   else if (a === 'mover') abrirMover(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'tirar') tirar(i, bt);
-  else if (a === 'abrir') abrirLocal(bt.dataset.end);
+  else if (a === 'abrir') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirLocal(bt.dataset.end); }
   else if (a === 'resubir') resubir(bt.dataset.sku);
   else if (a === 'predio') { focoNivel = null; desenharPredio(); }
   else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; desenharPredio(); }
-  else if (a === 'abrir-predio') abrirPredio(bt.dataset.predio);
+  else if (a === 'abrir-predio') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirPredio(bt.dataset.predio); }
+  else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
   else if (a === 'salvar-mp') salvarMoverProduto(Number(bt.dataset.l));
   else if (a === 'recarregar-tudo') { erroTudo = ''; mostrarErroTudo(); redesenharVista(); desenharTudo(); carregarTudo(); }
@@ -633,6 +645,7 @@ async function carregarPlanta(){
     if (!Array.isArray(j.ruas)) throw new Error('a planta veio vazia');
     planta = j.ruas; porCodigo = {};
     planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { porCodigo[p.codigo] = p; }));
+    detalheEm(null);   /* o card nunca fica dentro do mapa que vai ser redesenhado */
     $('mapa').innerHTML = M.html(planta, []);
     /* prédio desenhado que não está nos dados fica travado (o teste garante que os dois batem) */
     document.querySelectorAll('#planta .pl').forEach((b) => {
@@ -689,14 +702,38 @@ function marcar(){
     b.setAttribute('aria-pressed', String(acende.has(c)));
   });
 }
-function tocarNoMapa(ev){
+/* o toque na planta (naLista = false) ou no ☰ Mapa (naLista = true). 01/12 — o dono: "se eu clico de novo nela, faz
+   des-selecionar; hoje ela fica selecionada infinita" → tocar de novo no que está aberto FECHA; e "seria legal clicar e
+   já ver o card expandindo logo abaixo de onde cliquei, sem ter que descer tudo" → no ☰ Mapa o card vai pra baixo da
+   fileira tocada (na planta ele já fica logo embaixo do desenho). */
+function tocarNoMapa(ev, naLista){
   const b = ev.target.closest('button');
-  if (!b || !planta || b.disabled) return;
-  if (b.dataset.predio) abrirPredio(b.dataset.predio);
-  else if (b.dataset.grupo) {
+  if (!b || !planta || b.disabled || $('detalhe').contains(b)) return;   /* botão do card aberto dentro do mapa: é do ouvinte de cliques */
+  const aberto = !$('predio').hidden;
+  if (b.dataset.predio) {
+    if (aberto && predioAberto === b.dataset.predio) { fecharVista(); return; }
+    detalheEm(naLista ? b.closest('.lado, .rua-cab') : null);
+    abrirPredio(b.dataset.predio);
+  } else if (b.dataset.grupo) {
+    if (aberto && !predioAberto && grupoAberto && grupoAberto.chave === b.dataset.grupo) { fecharVista(); return; }
     const g = b.dataset.grupo.split(':');
-    abrirGrupo('Rua ' + g[0] + (g[1] === 'impar' ? ' · esquerda (ímpares)' : g[1] === 'par' ? ' · direita (pares)' : ''), M.grupo(planta, g[0], g[1]));
-  }
+    detalheEm(naLista ? b.closest('.lado, .rua-cab') : null);
+    abrirGrupo('Rua ' + g[0] + (g[1] === 'impar' ? ' · esquerda (ímpares)' : g[1] === 'par' ? ' · direita (pares)' : ''), M.grupo(planta, g[0], g[1]), b.dataset.grupo);
+  } else return;
+  if (naLista) $('detalhe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* onde fica o card do prédio/da posição: embaixo da fileira tocada no ☰ Mapa, ou (fileira null) no lugar de sempre */
+function detalheEm(fileira){
+  const d = $('detalhe'), casa = $('casaDetalhe');
+  if (fileira) fileira.after(d);
+  else if (d.parentNode !== casa) casa.appendChild(d);
+}
+/* fecha o prédio/a rua aberta (e a posição aberta dentro dele): nada mais selecionado */
+function fecharVista(){
+  vezTela++;
+  predioAberto = null; grupoAberto = null; focoNivel = null; acesos = []; atual = null; escolhido = null;
+  $('predio').innerHTML = ''; $('predio').hidden = true; $('local').innerHTML = ''; $('local').hidden = true;
+  detalheEm(null); marcar();
 }
 function abrirPredio(cod, nivel){
   const p = porCodigo[cod]; if (!p) return;
@@ -712,9 +749,9 @@ function desenharPredio(){
   $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null }, avisoTudo()));
   $('predio').hidden = false;
 }
-function abrirGrupo(titulo, codigos){
+function abrirGrupo(titulo, codigos, chave){
   vezTela++;
-  predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice() }; acesos = codigos.slice(); atual = null; produtoAtual = null;
+  predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice(), chave }; acesos = codigos.slice(); atual = null; produtoAtual = null;
   $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
   $('predio').hidden = false; desenharGrupo();
   marcar();
@@ -745,11 +782,24 @@ function plantaEm(onde){
 /* encolhe o desenho pra largura de onde ele está, recortado na moldura do galpão; abaixo de 55% rola de lado */
 function ajustarPlanta(){
   const d = document.querySelector('#planta .pl-desenho'), w = $('plantaRolagem').clientWidth;
-  if (!d || !w) return;
+  if (!d || !w) return null;
   const [mx, my, mw, mh] = String(d.dataset.moldura || '0 0 1587 1123').split(' ').map(Number);
-  const k = Math.max(0.55, Math.min(1, w / mw));
+  const e = M.escalaPlanta(w, mw, zoomPl), k = e.k;
   d.style.transform = 'scale(' + k + ') translate(' + (-mx) + 'px,' + (-my) + 'px)';
   $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';
+  $('zoomMenos').disabled = k <= e.caber + 0.001; $('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;
+  $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));
+  return e;
+}
+/* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️ Endereços */
+let zoomPl = null;
+try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }
+function zoomPlanta(qual){
+  const e = ajustarPlanta();
+  if (!e) return;
+  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);
+  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }
+  ajustarPlanta();
 }
 
 /* o submenu: o que aparece embaixo do campo de bipar (o campo fica sempre) */
@@ -759,6 +809,7 @@ function verModo(m){
   document.querySelectorAll('[data-painel]').forEach((d) => { d.hidden = d.dataset.painel !== m; });
   document.querySelectorAll('.modos [data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
   try { localStorage.setItem('localizacao_modo', m); } catch (e) { /* sem armazenamento: só não lembra */ }
+  if (m !== 'mapa') detalheEm(null);   /* o card não some junto com o ☰ Mapa: volta pro lugar de sempre */
   /* com um produto na tela, a planta vai pro resultado — menos no modo planta, onde ela já está à vista (plantaEm decide) */
   plantaEm(produtoAtual && !$('produto').hidden ? 'produto' : 'casa');
   if (m === 'tudo') desenharTudo();
@@ -779,7 +830,7 @@ function abrirMoverProduto(i){
   q.value = String(l.qtd);
   s.querySelector('.sp').addEventListener('change', (ev) => {
     const p = porCodigo[ev.target.value];
-    s.querySelector('.spos').innerHTML = '<option value="">— posição —</option>' + (p ? INV.posicoesDe(p).slice().reverse().map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') : '');
+    s.querySelector('.spos').innerHTML = '<option value="">— posição —</option>' + (p ? INV.posicoesDe(p).map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') : '');
   });
   s.querySelector('.spos').addEventListener('change', (ev) => { if (ev.target.value) { para.value = ev.target.value; q.focus(); } });
   para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); q.focus(); q.select(); } });
@@ -813,16 +864,18 @@ async function salvarMoverProduto(i){
 
 $('btIr').addEventListener('click', ir);
 $('fIr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ir(); });
-$('planta').addEventListener('click', tocarNoMapa);
-$('mapa').addEventListener('click', tocarNoMapa);
+$('planta').addEventListener('click', (ev) => tocarNoMapa(ev, false));
+$('mapa').addEventListener('click', (ev) => tocarNoMapa(ev, true));
 $('sPredio').addEventListener('change', () => {
   const c = $('sPredio').value;
   $('sPos').innerHTML = INV.opcoesPosicoes(porCodigo[c] || null);
+  detalheEm(null);
   if (c) abrirPredio(c);
 });
 $('sPos').addEventListener('change', () => {
   const c = $('sPredio').value, v = $('sPos').value;
   if (!c || !v) return;
+  detalheEm(null);
   if (v === 'P') abrirPredio(c);
   else if (v.indexOf('N:') === 0) abrirPredio(c, Number(v.slice(2)));
   else abrirLocal(v);

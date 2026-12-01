@@ -477,21 +477,21 @@
   },
   {
    "nome": "pl12 celular encolhe a planta até sumir",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "const k = Math.max(0.55, Math.min(1,",
-   "para": "const k = Math.max(0.2, Math.min(1,"
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return { k: Math.max(0.55, caber), caber: caber };",
+   "para": "    return { k: Math.max(0.2, caber), caber: caber };"
   },
   {
    "nome": "pl13 tela grande estica a planta",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "const k = Math.max(0.55, Math.min(1, $('plantaRolagem').clientWidth / mw));",
-   "para": "const k = Math.max(0.55, $('plantaRolagem').clientWidth / mw);"
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var caber = Math.min(1, largura / larguraDesenho);",
+   "para": "    var caber = largura / larguraDesenho;"
   },
   {
    "nome": "pl14 escondida, a planta recalcula (e mede zero)",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (!d || $('plantaRolagem').hidden) return;",
-   "para": "  if (!d) return;"
+   "de": "  if (!d || $('plantaRolagem').hidden) return null;",
+   "para": "  if (!d) return null;"
   },
   {
    "nome": "pl15 sem recortar na moldura",

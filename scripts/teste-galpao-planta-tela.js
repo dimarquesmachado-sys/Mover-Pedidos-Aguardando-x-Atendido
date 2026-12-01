@@ -413,6 +413,27 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const e = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta' } });
     assert.strictEqual(e.el('plantaRolagem').hidden, false, 'celular, mas escolheu a planta: planta');
   }
+  { /* 01/12 — o zoom da planta (o dono: "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo"): − + e
+       "ver inteira"; a escolha é a mesma da 📍 Localização (mesma chave no navegador) */
+    const z = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta' } });
+    const escala = () => Number(/^scale\(([\d.]+)\)/.exec(z.desenho.style.transform)[1]);
+    assert.deepStrictEqual([escala(), z.el('zoomMenos').disabled, z.el('zoomMais').disabled, z.el('zoomInteira').attrs['aria-pressed']], [0.55, false, false, 'false']);
+    z.caixa.zoomPlanta('inteira');
+    assert.deepStrictEqual([escala(), z.el('planta').style.width, z.el('zoomMenos').disabled, z.el('zoomInteira').attrs['aria-pressed'], z.guardado.galpao_planta_zoom], [358 / 1184, '358px', true, 'true', 'inteira'], 'o galpão inteiro na largura');
+    z.caixa.zoomPlanta('mais');
+    assert.deepStrictEqual([escala(), z.guardado.galpao_planta_zoom, z.el('zoomInteira').attrs['aria-pressed']], [0.38, '0.38', 'false']);
+    z.caixa.zoomPlanta('menos');
+    assert.deepStrictEqual([escala(), z.guardado.galpao_planta_zoom], [358 / 1184, 'inteira']);
+    for (let i = 0; i < 12; i++) z.caixa.zoomPlanta('mais');
+    assert.deepStrictEqual([escala(), z.el('zoomMais').disabled], [1.6, true], 'teto de 160%');
+    /* com a planta escondida (na lista) o zoom não mexe em nada */
+    z.caixa.verMapa('lista'); const antes = z.desenho.style.transform; z.caixa.zoomPlanta('menos');
+    assert.deepStrictEqual([z.desenho.style.transform, z.guardado.galpao_planta_zoom], [antes, '1.6']);
+    const z2 = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
+    assert.ok(/^scale\(0\.302/.test(z2.desenho.style.transform) && z2.el('zoomInteira').attrs['aria-pressed'] === 'true', 'lembra a escolha (feita aqui ou na Localização)');
+    const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+    assert.ok(/<div id="plantaRolagem" class="pl-rolagem" hidden><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" onclick="zoomPlanta\('(?:menos|mais|inteira)'\)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) && HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões, dentro da rolagem');
+  }
   { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
     const x = montar({ extra: ['Z-99'] });
     const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url));

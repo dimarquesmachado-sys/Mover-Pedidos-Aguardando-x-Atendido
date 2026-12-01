@@ -67,7 +67,10 @@ const op = INV.opcoesPredios(P.ruas());
 assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 127]);
 assert.ok(op.indexOf('value="A-01"') < op.indexOf('value="A-02"'), 'na ordem do prédio');
 const pp = INV.opcoesPosicoes(A02);
-assert.deepStrictEqual([(pp.match(/<option/g) || []).length, /^<option value="P">A-02 · prédio inteiro/.test(pp), pp.indexOf('value="N:6"') < pp.indexOf('value="N:1"'), pp.includes('value="A-02-06-02"')], [1 + 6 + 12, true, true, true]);
+assert.deepStrictEqual([(pp.match(/<option/g) || []).length, /^<option value="P">A-02 · prédio inteiro/.test(pp), pp.indexOf('value="N:1"') < pp.indexOf('value="N:2"') && pp.indexOf('value="N:2"') < pp.indexOf('value="N:6"'), pp.includes('value="A-02-06-02"')], [1 + 6 + 12, true, true, true]);
+/* 01/12 — o dono: "faz começar do nível 1, e não do 5": a lista vai do nível 01 pra cima */
+assert.deepStrictEqual([...pp.matchAll(/<optgroup label="Nível (\d\d)">/g)].map((m) => m[1]), ['01', '02', '03', '04', '05', '06']);
+assert.ok(pp.indexOf('value="A-02-01-01"') < pp.indexOf('value="A-02-01-02"') && pp.indexOf('value="A-02-01-02"') < pp.indexOf('value="A-02-02-01"'), 'dentro do nível, o apartamento 01 primeiro');
 assert.ok(INV.opcoesPosicoes(null).includes('escolha o prédio primeiro'));
 /* o campo de cima: prédio e rua só se existem na planta */
 assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ', P.ruas()), INV.interpretar('Z-99', P.ruas()), INV.interpretar('I', P.ruas()), INV.interpretar('LIXA-80', P.ruas()), INV.interpretar('', P.ruas()), INV.interpretar('A-02', null)],
@@ -86,9 +89,11 @@ class El {
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k]; }
   addEventListener(tp, f) { this.ouvintes[tp] = f; }
-  appendChild(c) { c.parentNode = this; return c; }
+  appendChild(c) { c.parentNode = this; c.depoisDe = null; return c; }
+  after(c) { c.parentNode = this.parentNode || this; c.depoisDe = this; }
+  contains(x) { return !!(x && x.dentroDe === this); }
   querySelector(sel) { return this.filhos[sel] || (this.filhos[sel] = new El(sel)); }
-  focus() {} select() {} scrollIntoView() {}
+  focus() {} select() {} scrollIntoView() { this.rolou = (this.rolou || 0) + 1; }
 }
 
 function montar(o) {
@@ -126,9 +131,11 @@ function montar(o) {
   janela.MapaGalpao = caixa.MapaGalpao || janela.MapaGalpao; janela.InventarioGalpao = caixa.InventarioGalpao || INV;
   vm.runInContext(BLOCOS.find((x) => x.includes("const MOD = '")), caixa);
   /* um clique no documento (os botões montados em HTML: data-acao / data-modo) */
-  const clicar = (dados) => ouvDoc.click({ target: { closest: (sel) => (sel === 'button[data-modo]' ? (dados.modo ? { dataset: { modo: dados.modo } } : null) : (dados.modo ? null : { dataset: dados, closest: () => null })) } });
+  const clicar = (dados, extra) => ouvDoc.click({ target: { closest: (sel) => (sel === 'button[data-modo]' ? (dados.modo ? { dataset: { modo: dados.modo } } : null) : (dados.modo ? null : Object.assign({ dataset: dados, closest: () => null }, extra))) } });
   return { caixa, el, pedidos, guardado, plBotoes, paineis, modos, clicar, celulas, ouvJan };
 }
+/* um toque na planta ou no ☰ Mapa: o botão tocado (dados = o dataset dele) e a fileira em que ele está (no ☰ Mapa) */
+const toque = (dados, extra) => { const b = Object.assign({ dataset: dados, disabled: false, closest: () => (extra && extra.fileira) || null }, extra); return { target: { closest: (sel) => (sel === 'button' ? b : null) } }; };
 const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) => setImmediate(r)); };
 
 /* um await que nunca volta deixaria o node sair com 0 sem rodar o resto: sair sem chegar ao fim é falha */
@@ -148,7 +155,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(el('sPredio').innerHTML.includes('value="A-02"') && el('sPos').innerHTML.includes('escolha o prédio primeiro'));
   assert.ok(/^scale\(0\.79\d*\) translate\(-48px,-128px\)$/.test(el('desenho') && w.document.querySelector('#planta .pl-desenho').style.transform), 'a planta encolhida na largura');
   /* tocar no prédio da planta → o prédio de frente; no nível → só ele (de novo → o prédio inteiro) */
-  el('planta').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'A-02' }, disabled: false }) } });
+  el('planta').ouvintes.click(toque({ predio: 'A-02' }, { disabled: false }));
   assert.ok(!el('predio').hidden && el('predio').innerHTML.includes('Tudo no prédio A-02') && bp('A-02').attrs['aria-pressed'] === 'true');
   clicar({ acao: 'nivel', nivel: '3' });
   assert.ok(el('predio').innerHTML.includes('Nível 03 do A-02'));
@@ -156,10 +163,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(el('predio').innerHTML.includes('Tudo no prédio A-02'), 'tocar de novo no nível volta pro prédio inteiro');
   clicar({ acao: 'nivel', nivel: '2' }); clicar({ acao: 'predio' });
   assert.ok(el('predio').innerHTML.includes('Tudo no prédio A-02'));
-  el('planta').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'A-04' }, disabled: true }) } });
+  el('planta').ouvintes.click(toque({ predio: 'A-04' }, { disabled: true }));
   assert.ok(el('predio').innerHTML.includes('A-02'), 'prédio travado não abre');
   /* o nome da rua / um lado no mapa → os prédios dela, acesos */
-  el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'E:impar' } }) } });
+  el('mapa').ouvintes.click(toque({ grupo: 'E:impar' }));
   assert.ok(el('predio').innerHTML.includes('Rua E · esquerda (ímpares)') && el('predio').innerHTML.includes('data-predio="E-03"'));
   assert.deepStrictEqual(plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.dataset.predio).sort(), ['E-01', 'E-03']);
   /* abrir uma posição pelo prédio: o prédio fica em cima, com ela marcada */
@@ -220,7 +227,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const sub = prod.querySelector('.lugar[data-l="1"] .sub');
   assert.ok(sub.innerHTML.includes('Quantas (de 4)') && sub.querySelector('.q').value === '4', 'a quantidade de lá já vem');
   sub.querySelector('.sp').ouvintes.change({ target: { value: 'G-03' } });
-  assert.ok(sub.querySelector('.spos').innerHTML.includes('value="G-03-05-01"') && sub.querySelector('.spos').innerHTML.indexOf('G-03-05-01') < sub.querySelector('.spos').innerHTML.indexOf('G-03-01-01'));
+  assert.ok(sub.querySelector('.spos').innerHTML.includes('value="G-03-05-01"') && sub.querySelector('.spos').innerHTML.indexOf('G-03-01-01') < sub.querySelector('.spos').innerHTML.indexOf('G-03-05-01'), 'o destino também do nível 01 pra cima');
   sub.querySelector('.spos').ouvintes.change({ target: { value: 'G-03-04-01' } });
   assert.strictEqual(sub.querySelector('.para').value, 'G-03-04-01', 'escolher preenche o destino');
   sub.querySelector('.q').value = '5'; t3.pedidos.length = 0;
@@ -304,7 +311,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'mover-prod', l: '1' });
     const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '3';
     const mv = t.caixa.salvarMoverProduto(1); await folga();
-    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }));
     const n0 = t.pedidos.length;
     t.pedidos.find((p) => p.caminho === '/localizacao-mover').soltar(); await mv; await folga();
     assert.deepStrictEqual([t.el('msgIr').textContent, caminhosDesde(t, n0).includes('/localizacao-produto'), caminhosDesde(t, n0).includes('/localizacao-tudo'), t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>')],
@@ -350,6 +357,88 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const r2 = t.caixa.resubir('SKU-A'); await folga();
     t.pedidos.filter((p) => p.caminho === '/localizacao-bling')[1].soltar(); await r2; await folga();
     assert.strictEqual(t.el('bling').textContent, '✅ Bling: SKU-A → VELHA', 'sem nada mais novo: mostra o resultado'); }
+  /* ═══ 01/12 — pedidos do dono, do celular ═══ */
+  { /* "se eu clico de novo nela, faz des-selecionar; hoje ela fica selecionada infinita": tocar de novo FECHA */
+    const t = montar({ rotas: { '/localizacao-ver': verCod } }); await folga();
+    const acesos = () => t.plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.dataset.predio).sort();
+    t.el('planta').ouvintes.click(toque({ predio: 'A-02' }));
+    assert.deepStrictEqual([t.el('predio').hidden, acesos()], [false, ['A-02']]);
+    t.el('planta').ouvintes.click(toque({ predio: 'A-02' }));
+    assert.deepStrictEqual([t.el('predio').hidden, t.el('predio').innerHTML, acesos()], [true, '', []], 'tocou de novo: fechou e apagou');
+    t.el('planta').ouvintes.click(toque({ predio: 'A-03' })); t.el('planta').ouvintes.click(toque({ predio: 'A-02' }));
+    assert.ok(!t.el('predio').hidden && t.el('predio').innerHTML.includes('<span class="cod">A-02</span>'), 'tocar em OUTRO prédio troca, não fecha');
+    /* com uma posição aberta dentro dele: fecha os dois */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.ok(!t.el('local').hidden && acesos().join() === 'A-02');
+    t.el('planta').ouvintes.click(toque({ predio: 'A-02' }));
+    assert.deepStrictEqual([t.el('predio').hidden, t.el('local').hidden, t.el('local').innerHTML, acesos()], [true, true, '', []], 'fecha o prédio e a posição');
+    /* a rua: de novo fecha; outro lado troca; a rua digitada no campo também fecha no toque */
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' })); assert.ok(acesos().length > 1 && !t.el('predio').hidden);
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' })); assert.deepStrictEqual([t.el('predio').hidden, acesos()], [true, []], 'a rua de novo: fecha');
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' })); t.el('mapa').ouvintes.click(toque({ grupo: 'G:impar' }));
+    assert.ok(!t.el('predio').hidden && t.el('predio').innerHTML.includes('Rua G · esquerda (ímpares)'), 'outro lado da rua troca, não fecha');
+    t.el('mapa').ouvintes.click(toque({ predio: 'G-03' })); t.el('mapa').ouvintes.click(toque({ grupo: 'G:impar' }));
+    assert.ok(!t.el('predio').hidden && t.el('predio').innerHTML.includes('Rua G · esquerda (ímpares)'), 'da rua pro prédio e de volta pra rua: abre a rua');
+    t.el('fIr').value = 'g'; await t.caixa.ir(); assert.ok(t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'));
+    t.el('planta').ouvintes.click(toque({ grupo: 'G:todos' })); assert.strictEqual(t.el('predio').hidden, true, 'a rua aberta pelo campo fecha no toque no nome dela'); }
+  { /* "seria legal clicar e já ver o card expandindo logo abaixo de onde cliquei, sem ter que descer tudo": no ☰ Mapa o
+       card (prédio + posição) vai pra baixo da fileira tocada; fora do mapa volta pro lugar de sempre */
+    const t = montar({ rotas: { '/localizacao-ver': verCod } }); await folga();
+    const det = t.el('detalhe'), casa = t.el('casaDetalhe'), fA = new El('lado A ímpar'), fG = new El('cabeçalho da rua G');
+    const emCasa = () => det.parentNode === casa && !det.depoisDe;
+    assert.ok(emCasa(), 'nasce no lugar de sempre');
+    t.clicar({ modo: 'mapa' });
+    t.el('mapa').ouvintes.click(toque({ predio: 'A-03' }, { fileira: fA }));
+    assert.ok(det.depoisDe === fA && det.rolou === 1 && t.el('predio').innerHTML.includes('<span class="cod">A-03</span>'), 'embaixo da fileira tocada, à vista');
+    /* a posição aberta pelo card continua ali (pra contar e mover sem descer a tela) */
+    t.clicar({ acao: 'abrir', end: 'A-03-01-02' }, { dentroDe: det }); await folga();
+    assert.ok(det.depoisDe === fA && !t.el('local').hidden && t.el('local').innerHTML.includes('A-03-01-02'));
+    /* um botão do card (que está DENTRO do mapa) não é um toque no mapa */
+    t.el('mapa').ouvintes.click(toque({ predio: 'A-05' }, { dentroDe: det, fileira: fG }));
+    assert.ok(det.depoisDe === fA && t.el('predio').innerHTML.includes('<span class="cod">A-03</span>'), 'clique dentro do card não troca de prédio');
+    /* outra fileira: o card vai pra lá; abrir um prédio pela lista da rua (dentro do card) fica lá */
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }, { fileira: fG }));
+    assert.ok(det.depoisDe === fG && t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'));
+    t.clicar({ acao: 'abrir-predio', predio: 'G-03' }, { dentroDe: det });
+    assert.ok(det.depoisDe === fG && t.el('predio').innerHTML.includes('<span class="cod">G-03</span>'));
+    /* sair do ☰ Mapa: volta pro lugar de sempre (senão sumia junto com o painel) */
+    t.clicar({ modo: 'planta' }); assert.ok(emCasa() && !t.el('predio').hidden, 'trocou de modo: o card volta');
+    const noMapa = () => { t.clicar({ modo: 'mapa' }); t.el('mapa').ouvintes.click(toque({ predio: 'A-05' }, { fileira: fA })); assert.ok(det.depoisDe === fA); };
+    noMapa(); t.el('fIr').value = 'a-2'; await t.caixa.ir(); assert.ok(emCasa() && t.el('predio').innerHTML.includes('<span class="cod">A-02</span>'), 'bipado/digitado: no lugar de sempre');
+    noMapa(); t.el('sPredio').value = 'G-03'; t.el('sPredio').ouvintes.change(); assert.ok(emCasa(), 'escolhido na lista de prédios');
+    noMapa(); t.el('sPredio').value = 'G-03'; t.el('sPos').value = 'N:2'; t.el('sPos').ouvintes.change(); assert.ok(emCasa(), 'escolhido na lista de posições');
+    noMapa(); t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga(); assert.ok(emCasa(), 'aberto pelo "todo o estoque" / pelo produto (fora do card)');
+    noMapa(); t.clicar({ acao: 'abrir-predio', predio: 'G-03' }); assert.ok(emCasa(), 'prédio aberto de fora do card');
+    noMapa(); const r0 = det.rolou; t.el('planta').ouvintes.click(toque({ predio: 'A-07' })); assert.ok(emCasa() && det.rolou === r0, 'tocado na planta: embaixo dela, sem rolar a tela');
+    noMapa(); t.el('mapa').ouvintes.click(toque({ predio: 'A-05' }, { fileira: fA })); assert.ok(emCasa() && t.el('predio').hidden, 'fechou (tocou de novo): o card volta vazio'); }
+  { /* "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo; hoje só deixa dar zoom in" */
+    const t = montar({ largura: 360 }); await folga();
+    const des = t.caixa.document.querySelector('#planta .pl-desenho'), escala = () => Number(/^scale\(([\d.]+)\)/.exec(des.style.transform)[1]);
+    assert.deepStrictEqual([escala(), t.el('zoomMenos').disabled, t.el('zoomMais').disabled, t.el('zoomInteira').attrs['aria-pressed']], [0.55, false, false, 'false'], 'celular sem escolha: 55%, rola de lado');
+    t.clicar({ acao: 'zoom', zoom: 'inteira' });
+    assert.deepStrictEqual([escala(), t.el('planta').style.width, t.el('zoomMenos').disabled, t.el('zoomInteira').attrs['aria-pressed'], t.guardado.galpao_planta_zoom], [360 / 1184, '360px', true, 'true', 'inteira'], 'o galpão inteiro na largura da tela');
+    t.el('plantaRolagem').clientWidth = 720; t.ouvJan.resize();
+    assert.strictEqual(escala(), 720 / 1184, '"inteira" acompanha a largura (celular deitado)');
+    t.el('plantaRolagem').clientWidth = 360; t.ouvJan.resize();
+    t.clicar({ acao: 'zoom', zoom: 'mais' });
+    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom, t.el('zoomInteira').attrs['aria-pressed'], t.el('zoomMenos').disabled], [0.38, '0.38', 'false', false]);
+    t.clicar({ acao: 'zoom', zoom: 'menos' });
+    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom], [360 / 1184, 'inteira'], 'voltou pra largura da tela');
+    for (let i = 0; i < 12; i++) t.clicar({ acao: 'zoom', zoom: 'mais' });
+    assert.deepStrictEqual([escala(), t.el('zoomMais').disabled, t.el('planta').style.width], [1.6, true, Math.round(1184 * 1.6) + 'px'], 'teto de 160%');
+    t.clicar({ acao: 'zoom', zoom: 'menos' }); assert.deepStrictEqual([escala(), t.el('zoomMais').disabled], [1.28, false]);
+    /* o navegador lembra (a mesma chave da tela de Endereços); lixo guardado = o automático */
+    const t2z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'inteira' } }); await folga();
+    assert.ok(/^scale\(0\.304/.test(t2z.caixa.document.querySelector('#planta .pl-desenho').style.transform) && t2z.el('zoomInteira').attrs['aria-pressed'] === 'true');
+    const t3z = montar({ largura: 360, guardado: { galpao_planta_zoom: '0.44' } }); await folga();
+    assert.ok(/^scale\(0\.44\)/.test(t3z.caixa.document.querySelector('#planta .pl-desenho').style.transform));
+    const t4z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'lixo' } }); await folga();
+    assert.ok(/^scale\(0\.55\)/.test(t4z.caixa.document.querySelector('#planta .pl-desenho').style.transform)); }
+  /* a faixa do zoom anda com a planta (dentro da rolagem, parada quando rola de lado) e a lista de Escolher/destino começa do 01 */
+  assert.ok(/<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" data-acao="zoom" data-zoom="(?:menos|mais|inteira)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) &&
+    HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões do zoom, dentro da rolagem');
+  assert.ok(/<div id="casaDetalhe"><div id="detalhe">\s*<div id="predio" class="carta" hidden><\/div>\s*<div id="local" class="carta" hidden><\/div>\s*<\/div><\/div>/.test(HTML), 'o prédio e a posição andam juntos');
+
   /* a planta chega DEPOIS (Codex #1034): a posição aberta antes ganha o prédio dela; o "a-3" digitado antes espera a
      planta (não vira busca de produto) */
   { const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta', rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [] }) } }); await folga();
@@ -364,11 +453,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(!t.el('predio').hidden && t.el('predio').innerHTML.includes('<span class="cod">A-03</span>') && !t.pedidos.some((p) => p.caminho === '/buscar-produto'), 'chegou: o prédio digitado'); }
   /* a rua aberta ANTES de o estoque contado chegar: "…" (não "vazio") e redesenha quando ele chega (Codex #1034) */
   { const t = montar({ segurar: (p) => p.caminho === '/localizacao-tudo' }); await folga();
-    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }));
     assert.ok(!/vazio/.test(t.el('predio').innerHTML) && t.el('predio').innerHTML.includes('carregando o estoque contado…'), 'antes: desconhecido');
-    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'A:todos' } }) } });
+    t.el('mapa').ouvintes.click(toque({ grupo: 'A:todos' }));
     assert.ok(t.el('predio').innerHTML.includes('<span class="cod">Rua A</span>'), 'outra rua: ela');
-    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });
+    t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }));
     assert.ok(t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'), 'a rua tocada por último');
     t.pedidos.find((p) => p.caminho === '/localizacao-tudo').soltar(); await folga();
     assert.ok(t.el('predio').innerHTML.includes('data-predio="G-03"><b>G-03</b><small>1 SKU · 3 un.</small>') && t.el('predio').innerHTML.includes('<small>vazio</small>') && !t.el('predio').innerHTML.includes('carregando'), 'chegou: a rua redesenhada'); }

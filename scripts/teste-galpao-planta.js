@@ -221,6 +221,18 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const TEMA = require('./gerar-planta-tela').TEMA;
     assert.deepStrictEqual(Object.keys(TEMA).filter((c) => TEMA[c] !== c && des.toUpperCase().includes(c)), [], 'o desenho gerado está no tema escuro');
     assert.strictEqual((des.match(/repeating-linear-gradient\(135deg/g) || []).length, 6, 'estacionamento, portão, 2 portões, insumos e banheiro listrados');
+    /* 01/12 — a conta do zoom da planta (as duas telas usam a mesma): sem escolha, a automática de sempre (nunca abaixo de
+       55%); 'inteira' = o galpão todo na largura; número = entre a largura da tela e 160% */
+    { const M2 = require('../lib/checkout/painel/mapa-galpao');
+      assert.deepStrictEqual([M2.escalaPlanta(946, 1184, null), M2.escalaPlanta(360, 1184, null), M2.escalaPlanta(2000, 1184, null)],
+        [{ k: 946 / 1184, caber: 946 / 1184 }, { k: 0.55, caber: 360 / 1184 }, { k: 1, caber: 1 }], 'automática');
+      assert.deepStrictEqual([M2.escalaPlanta(360, 1184, 'inteira').k, M2.escalaPlanta(2000, 1184, 'inteira').k], [360 / 1184, 1], 'inteira: a largura da tela, nunca maior que o desenho');
+      assert.deepStrictEqual([M2.escalaPlanta(360, 1184, 0.44).k, M2.escalaPlanta(360, 1184, 0.1).k, M2.escalaPlanta(360, 1184, 9).k, M2.escalaPlanta(360, 1184, NaN).k, M2.ZOOM_MAX],
+        [0.44, 360 / 1184, 1.6, 0.55, 1.6], 'número: preso entre a largura da tela e o teto; lixo = automática');
+      const c = 360 / 1184;
+      assert.deepStrictEqual([M2.passoZoom(0.55, c, 'menos'), M2.passoZoom(0.44, c, 'menos'), M2.passoZoom(0.35, c, 'menos'), M2.passoZoom(c, c, 'menos'), M2.passoZoom(c, c, 'mais'), M2.passoZoom(1.5, c, 'mais'), M2.passoZoom(1.6, c, 'mais')],
+        [0.44, 0.35, 'inteira', 'inteira', 0.38, 1.6, 1.6], '− e +: 25% por toque; chegando na largura da tela vira inteira; teto');
+      assert.deepStrictEqual(['inteira', '0.44', '1', '', null, undefined, 'lixo', '0', '-1'].map(M2.lerZoom), ['inteira', 0.44, 1, null, null, null, null, null, null], 'o guardado'); }
     const pe = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     assert.ok(pe.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}') &&
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(pe), 'Endereços: fundo escuro e o escolhido em amarelo vivo');
