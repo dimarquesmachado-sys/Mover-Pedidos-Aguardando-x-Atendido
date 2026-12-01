@@ -292,6 +292,156 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "escolha a impressora da etiqueta pequena em \"🖨️ Impressoras\", no alto da tela, ou",
    "para": "escolha a impressora pequena em \"🏷️ 4×2,5\" no alto da tela, ou"
+  },
+  {
+   "nome": "v1 rua sem estante continua com a estante marcada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$(id).checked = !fora && primQuer[id];",
+   "para": "$(id).checked = primQuer[id];"
+  },
+  {
+   "nome": "v2 a caixinha que não se aplica não trava",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$(id).disabled = fora; $(id).checked",
+   "para": "$(id).disabled = false; $(id).checked"
+  },
+  {
+   "nome": "v3 o que a pessoa marcou é esquecido ao trocar de rua",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "function primMarcou(id){ primQuer[id] = $(id).checked === true; primMudou(); }",
+   "para": "function primMarcou(id){ primMudou(); }"
+  },
+  {
+   "nome": "v4 sem rua escolhida tudo fica travado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const fora = !!v && !tem[tipo];",
+   "para": "const fora = !tem[tipo];"
+  },
+  {
+   "nome": "v5 o aviso nunca aparece",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('primAviso').hidden = !so;",
+   "para": "$('primAviso').hidden = true;"
+  },
+  {
+   "nome": "v6 o aviso troca os tipos",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(tem.palete ? ['porta-palete', 'estante'] : ['estante', 'porta-palete'])",
+   "para": "(tem.palete ? ['estante', 'porta-palete'] : ['porta-palete', 'estante'])"
+  },
+  {
+   "nome": "v7 no galpão inteiro tudo trava",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "for (const r of (v === '*' ? planta : planta.filter((x) => x.rua === v))) for (const p of r.impar.concat(r.par)) tem[",
+   "para": "for (const r of planta.filter((x) => x.rua === v)) for (const p of r.impar.concat(r.par)) tem["
+  },
+  {
+   "nome": "v8 trocar a rua não ajusta as caixinhas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "function primRuaMudou(){ primAjustarMarcas(); primMudou(); }",
+   "para": "function primRuaMudou(){ primMudou(); }"
+  },
+  {
+   "nome": "v9 a bandeja tratada como porta-palete",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "['pPosEstante', 'estante']",
+   "para": "['pPosEstante', 'palete']"
+  },
+  {
+   "nome": "v10 a caixinha travada não fica apagada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .marcas label:has(input:disabled){opacity:.42}\n",
+   "para": ""
+  },
+  {
+   "nome": "v11 ao montar, as caixinhas não voltam pro guardado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  primRuaMudou();\n}\n/* 01/12 — o dono escolheu a Rua D",
+   "para": "  primMudou();\n}\n/* 01/12 — o dono escolheu a Rua D"
+  },
+  {
+   "nome": "v12 o aviso aparece no galpão inteiro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const so = v && v !== '*' && tem.palete !== tem.estante ?",
+   "para": "const so = v && tem.palete !== tem.estante ?"
+  },
+  {
+   "nome": "v13 a placa da estante nasce marcada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "pPosEstante: true, pPlacaEstante: false };",
+   "para": "pPosEstante: true, pPlacaEstante: true };"
+  },
+  {
+   "nome": "v14 trocar a rua não derruba a conferência",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "function primRuaMudou(){ primAjustarMarcas(); primMudou(); }",
+   "para": "function primRuaMudou(){ primAjustarMarcas(); }"
+  },
+  {
+   "nome": "w1 a placa do porta-palete não diz o tamanho nem que é na vertical",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por prédio, pro 1º poste)</label>",
+   "para": "> Porta-palete: placa de coluna (uma por prédio, pro 1º poste)</label>"
+  },
+  {
+   "nome": "w2 a etiqueta da posição dita na vertical",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>",
+   "para": "> Porta-palete: etiqueta de cada posição — 10×15 cm, na vertical (na viga)</label>"
+  },
+  {
+   "nome": "w3 a bandeja sem o cm",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>",
+   "para": "> Estante: etiqueta de cada bandeja — 4×2,5, na horizontal (na impressora pequena)</label>"
+  },
+  {
+   "nome": "w4 a placa da estante dita na horizontal",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>",
+   "para": "> Estante: placa de coluna — 10×15 cm, na horizontal (opcional: a bandeja já leva a etiqueta dela)</label>"
+  },
+  {
+   "nome": "w5 o resumo não diz que a placa é vertical",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'placa de coluna (10×15 cm, vertical)', 'placas de coluna (10×15 cm, vertical)'",
+   "para": "'placa de coluna', 'placas de coluna'"
+  },
+  {
+   "nome": "w6 o resumo diz a etiqueta da posição sem o cm",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'etiqueta de posição (10×15 cm, horizontal)', 'etiquetas de posição (10×15 cm, horizontal)'",
+   "para": "'etiqueta de posição (10×15, horizontal)', 'etiquetas de posição (10×15, horizontal)'"
+  },
+  {
+   "nome": "w7 o resumo da bandeja sem o cm",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'etiqueta de bandeja (4×2,5 cm, horizontal)', 'etiquetas de bandeja (4×2,5 cm, horizontal)'",
+   "para": "'etiqueta de bandeja (4×2,5)', 'etiquetas de bandeja (4×2,5)'"
+  },
+  {
+   "nome": "w8 o rolo da Zebra sem o cm",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'<b>Na Zebra (rolo 10×15 cm):</b> '",
+   "para": "'<b>Na Zebra (rolo 10×15):</b> '"
+  },
+  {
+   "nome": "w9 o formato avulso sem cm",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<option value=\"10x5\">10×5 cm na horizontal</option>",
+   "para": "<option value=\"10x5\">10×5</option>"
+  },
+  {
+   "nome": "w10 o aviso dos rolos sem cm",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "as bandejas (4×2,5 cm) e as etiquetas 10×15 cm são rolos diferentes",
+   "para": "as bandejas (4×2,5) e as etiquetas 10×15 são rolos diferentes"
+  },
+  {
+   "nome": "w11 a explicação do cartão não diz vertical/horizontal",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da\n      posição na horizontal; as",
+   "para": "no mesmo rolo 10×15 cm; as"
   }
  ]
 }

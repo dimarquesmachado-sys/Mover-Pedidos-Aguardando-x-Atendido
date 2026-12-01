@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e11 (01/12: a tela diz PRA QUE serve cada coisa — no painel 🖨️ as grandes são "o padrão" e a
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e12 (01/12: na primeira impressão, as caixinhas do tipo que a rua NÃO tem ficam apagadas e desmarcadas — Rua D
+  não mostra mais "estante" marcada; e TODO tamanho na tela vem em cm, dizendo se é na vertical ou na horizontal; e11: a tela diz PRA QUE serve cada coisa — no painel 🖨️ as grandes são "o padrão" e a
   pequena é "só das estantes"; cada formato da lista diz onde vai (viga / poste / estante); o "Onde colar" diz em que ponto da viga; e10: o ALTO DA TELA enxuto — título e, logo abaixo, o menu; as impressoras num botão 🖨️ só; as
   instruções do mapa atrás de um botão; Planta · Lista · − + Inteira numa linha só; e9: a PRIMEIRA IMPRESSÃO — uma rua ou o galpão inteiro de uma vez, placa de coluna + posições na
   ordem de colar — e o "Onde colar" reescrito; e8: zoom − + / ver inteira na planta; e7: a planta no TEMA ESCURO — contorno, seleção em amarelo
@@ -81,6 +82,9 @@
   .marcas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .marcas label{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--texto);min-height:32px}
   .marcas input{width:20px;height:20px;flex:none}
+  /* a caixinha do tipo de estrutura que a rua escolhida não tem (estante numa rua só de porta-palete): apagada */
+  .marcas label:has(input:disabled){opacity:.42}
+  #primAviso{margin-top:8px}
   .prim-resumo{margin-top:10px;font-size:14px;line-height:1.7}
   .prim-resumo b{color:var(--texto)}
   .dica ul{margin:6px 0 6px 20px;padding:0} .dica li{margin:3px 0}
@@ -156,8 +160,8 @@
   {{ATALHOS}}
   <div class="carta imp" id="painelImp" hidden>
     <div class="imp-cab"><b>🖨️ Impressoras deste computador</b><span id="qzStatus" class="qz off">QZ: …</span></div>
-    <div class="imp-l"><span>Etiquetas grandes — o padrão<small>10×15, 10×5 e a placa de coluna: o porta-palete sai nelas</small></span><b id="impZebra">…</b><button type="button" onclick="escolherImpressora()">Trocar</button></div>
-    <div class="imp-l"><span>Etiqueta pequena 4×2,5 — só das estantes<small>uma por bandeja; é o mesmo rolo da etiqueta de produto do painel</small></span><b id="qzPequena">…</b><button type="button" onclick="escolherImpressoraPequena()">Trocar</button></div>
+    <div class="imp-l"><span>Etiquetas grandes — o padrão<small>10×15 cm e 10×5 cm (na horizontal) e a placa de coluna (10×15 cm, na vertical): o porta-palete sai nelas</small></span><b id="impZebra">…</b><button type="button" onclick="escolherImpressora()">Trocar</button></div>
+    <div class="imp-l"><span>Etiqueta pequena 4×2,5 cm — só das estantes<small>uma por bandeja, na horizontal; é o mesmo rolo da etiqueta de produto do painel</small></span><b id="qzPequena">…</b><button type="button" onclick="escolherImpressoraPequena()">Trocar</button></div>
     <div class="dica">Quem manda a etiqueta pra impressora é o <b>QZ Tray</b>: ele precisa estar aberto no computador da impressora. No celular dá pra olhar e conferir; a impressão sai de lá.</div>
   </div>
 
@@ -165,18 +169,19 @@
     <summary>🚀 Primeira impressão — uma rua (ou o galpão) inteiro de uma vez</summary>
     <div class="dica">Pra etiquetar do zero, sem marcar prédio por prédio: escolha a rua e mande. Sai <b>na ordem de colar</b>,
       prédio por prédio: a <b>placa de coluna</b> do prédio (pro 1º poste) e, em seguida, as <b>etiquetas das posições</b>
-      dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15; as <b>bandejas das estantes</b> saem na
-      impressora pequena (4×2,5). Imprimir aqui também cadastra as posições.</div>
+      dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da
+      posição na horizontal; as <b>bandejas das estantes</b> saem na impressora pequena (4×2,5 cm). Imprimir aqui também cadastra as posições.</div>
     <div class="acoes" style="align-items:flex-end">
       <label>O que imprimir
-        <select id="pRua" onchange="primMudou()"><option value="">— carregando o galpão… —</option></select></label>
+        <select id="pRua" onchange="primRuaMudou()"><option value="">— carregando o galpão… —</option></select></label>
     </div>
     <div class="marcas">
-      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMudou()"> Porta-palete: placa de coluna (uma por prédio, pro 1º poste)</label>
-      <label><input type="checkbox" id="pPosPalete" checked onchange="primMudou()"> Porta-palete: etiqueta de cada posição (10×15, na longarina)</label>
-      <label><input type="checkbox" id="pPosEstante" checked onchange="primMudou()"> Estante: etiqueta de cada bandeja (4×2,5, na impressora pequena)</label>
-      <label><input type="checkbox" id="pPlacaEstante" onchange="primMudou()"> Estante: placa de coluna (opcional — a bandeja já leva a etiqueta dela)</label>
+      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por prédio, pro 1º poste)</label>
+      <label><input type="checkbox" id="pPosPalete" checked onchange="primMarcou(this.id)"> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>
+      <label><input type="checkbox" id="pPosEstante" checked onchange="primMarcou(this.id)"> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>
+      <label><input type="checkbox" id="pPlacaEstante" onchange="primMarcou(this.id)"> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>
     </div>
+    <div id="primAviso" class="dica" hidden></div>
     <div class="acoes">
       <button id="btPrimVer" onclick="primConferir()" disabled>👁️ Conferir quanto sai</button>
       <button id="btPrimImprimir" class="principal" onclick="primImprimir()" disabled>🖨️ Imprimir tudo</button>
@@ -189,8 +194,8 @@
     <div class="cab"><h2>🗺️ Mapa do galpão</h2><button type="button" id="btInstr" aria-expanded="false" aria-controls="instrMapa" onclick="verInstrucoes()">ℹ️ Instruções</button></div>
     <div class="dica" id="instrMapa" hidden>Toque nos prédios e imprima <b>todas as posições</b> deles de uma vez. Na <b>planta</b>, tocar no nome da
       rua marca a rua inteira; na <b>lista</b>, cada rua tem <b>esquerda</b>, <b>direita</b> e <b>rua inteira</b>.
-      O formato vem sozinho: <b>estante</b> sai na etiqueta pequena <b>4×2,5</b> (uma por bandeja, na impressora da etiqueta
-      de produto); <b>porta-palete</b>, uma 10×15 por posição — marcou os dois juntos, sai tudo em 10×15 (imprima as
+      O formato vem sozinho: <b>estante</b> sai na etiqueta pequena <b>4×2,5 cm</b> (uma por bandeja, na impressora da etiqueta
+      de produto); <b>porta-palete</b>, uma 10×15 cm por posição — marcou os dois juntos, sai tudo em 10×15 cm (imprima as
       estantes separado).</div>
     <div class="barra-mapa">
       <div class="vistas" role="group" aria-label="Como ver o mapa"><button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')"><span class="so-largo">🗺️ </span>Planta</button><button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')"><span class="so-largo">☰ </span>Lista</button></div>
@@ -201,10 +206,10 @@
     <div class="acoes">
       <span id="resumoMapa" class="resumo">carregando o mapa…</span>
       <select id="mTam" aria-label="Formato das etiquetas do mapa">
-        <option value="10x15">Uma por posição · 10×15 deitada (na viga — o padrão)</option>
-        <option value="10x5">Uma por posição · 10×5 (na viga — só com rolo 10×5)</option>
-        <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio, no poste)</option>
-        <option value="4x2.5">Uma por bandeja · 4×2,5 (só estante)</option>
+        <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
+        <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
+        <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)</option>
+        <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
       </select>
       <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
       <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
@@ -232,10 +237,10 @@
       <label id="lAptos">Paletes por nível<input id="fAptos" type="number" min="1" max="99" value="2" inputmode="numeric"></label>
       <label>Formato
         <select id="fTam">
-          <option value="10x15">Uma por posição · 10×15 deitada (na viga — o padrão)</option>
-          <option value="10x5">Uma por posição · 10×5 (na viga — só com rolo 10×5)</option>
-          <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio, no poste)</option>
-          <option value="4x2.5">Uma por bandeja · 4×2,5 (só estante)</option>
+          <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
+          <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
+          <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)</option>
+          <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
         </select></label>
     </div>
     <div class="acoes">
@@ -250,7 +255,7 @@
     <h2>🔁 Um endereço só (imprimir ou reimprimir)</h2>
     <div class="acoes" style="margin-top:0">
       <input id="fUm" placeholder="Bipe ou digite (ex.: A-03-02-01)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
-      <select id="fUmTam"><option value="10x15">10×15 deitada</option><option value="10x5">10×5</option><option value="4x2.5">4×2,5 (bandeja)</option></select>
+      <select id="fUmTam"><option value="10x15">10×15 cm na horizontal</option><option value="10x5">10×5 cm na horizontal</option><option value="4x2.5">4×2,5 cm na horizontal (bandeja)</option></select>
       <button onclick="umVer()">👁️ Ver</button>
       <button id="btUm" class="principal" onclick="umImprimir()" disabled>🖨️ Imprimir</button>
     </div>
@@ -293,9 +298,9 @@
     direita</b> como no porta-palete: a bandeja é um espaço só. Por isso, <b>sem divisória é sempre apartamento 01</b>
     (E-05-03-01 = a bandeja inteira do nível 03 do prédio E-05). Só quando a bandeja tem <b>divisórias</b> cada divisão
     vira um apartamento, contando da esquerda: 01, 02, 03… (E-05-03-02 = a 2ª divisão da esquerda), cada uma com a sua
-    etiqueta na frente. A etiqueta é a <b>pequena 4×2,5</b> (a mesma da etiqueta de produto), colada na <b>borda da
+    etiqueta na frente. A etiqueta é a <b>pequena 4×2,5 cm</b> (a mesma da etiqueta de produto), colada na <b>borda da
     frente</b> da bandeja, com a seta <b>▲</b>; o código de barras dela é o curto (LOC-E050301 — o mesmo endereço, sem os
-    hífens). A <b>placa de coluna</b> (todas as bandejas numa 10×15 em pé, num papelão no 1º poste) continua como opção.<br>
+    hífens). A <b>placa de coluna</b> (todas as bandejas numa 10×15 cm na vertical, num papelão no 1º poste) continua como opção.<br>
     <b>Durabilidade:</b> a etiqueta térmica comum desbota com o tempo (sol e calor) — porta-etiqueta plástico ou fita
     transparente por cima ajudam.
   </div>
@@ -555,8 +560,31 @@ function primMontar(){
   $('pRua').innerHTML = '<option value="">— escolha a rua —</option>' +
     planta.map((r) => '<option value="' + esc(r.rua) + '">Rua ' + esc(r.rua) + ' · ' + nomes[r.tipo === 'estante' ? 'estante' : 'palete'] + ' · ' + (r.impar.length + r.par.length) + ' prédios · ' + r.posicoes + ' posições</option>').join('') +
     '<option value="*">GALPÃO INTEIRO · ' + planta.length + ' ruas · ' + planta.reduce((s, r) => s + r.posicoes, 0) + ' posições</option>';
-  primMudou();
+  primRuaMudou();
 }
+/* 01/12 — o dono escolheu a Rua D e estranhou: "veio clicado estante, mas só tem porta-palete nessa rua D". As caixinhas do
+   TIPO de estrutura que a escolha não tem ficam apagadas e desmarcadas, com uma linha dizendo por quê. O que a pessoa
+   marcou fica guardado (primQuer) e volta quando ela escolher uma rua que tem aquele tipo. Sem rua escolhida e no galpão
+   inteiro, tudo fica como ela deixou */
+const PRIM_MARCAS = [['pPlacaPalete', 'palete'], ['pPosPalete', 'palete'], ['pPosEstante', 'estante'], ['pPlacaEstante', 'estante']];
+const primQuer = { pPlacaPalete: true, pPosPalete: true, pPosEstante: true, pPlacaEstante: false };
+function primTipos(){
+  const tem = { palete: false, estante: false }, v = $('pRua').value;
+  if (planta && v) for (const r of (v === '*' ? planta : planta.filter((x) => x.rua === v))) for (const p of r.impar.concat(r.par)) tem[p.tipo === 'estante' ? 'estante' : 'palete'] = true;
+  return tem;
+}
+function primAjustarMarcas(){
+  const v = $('pRua').value, tem = primTipos();
+  for (const [id, tipo] of PRIM_MARCAS) {
+    const fora = !!v && !tem[tipo];
+    $(id).disabled = fora; $(id).checked = !fora && primQuer[id];
+  }
+  const so = v && v !== '*' && tem.palete !== tem.estante ? (tem.palete ? ['porta-palete', 'estante'] : ['estante', 'porta-palete']) : null;
+  $('primAviso').hidden = !so;
+  $('primAviso').textContent = so ? 'A Rua ' + v + ' só tem ' + so[0] + ' — as opções de ' + so[1] + ' não se aplicam.' : '';
+}
+function primRuaMudou(){ primAjustarMarcas(); primMudou(); }
+function primMarcou(id){ primQuer[id] = $(id).checked === true; primMudou(); }
 /* as ruas escolhidas. Com `opc`, só os prédios do TIPO que tem alguma coisa marcada — e a rua que não sobra com nenhum
    fica de fora: ela nem é perguntada ao servidor (um conflito de cadastro numa rua de porta-palete não pode barrar a
    impressão só das bandejas — Codex #1038) */
@@ -581,7 +609,7 @@ function primMudou(){
 /* a 4×2,5 e a 10×15 são rolos diferentes: as duas juntas só saem certas com a impressora pequena escolhida (e diferente
    da Zebra). Na conferência, pelo que está guardado no navegador → o aviso, ou '' se está tudo certo; na hora de
    imprimir, primImprimir compara as duas impressoras que o QZ vai usar de verdade. */
-const ROLOS_JUNTOS = 'as bandejas (4×2,5) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora da etiqueta pequena em "🖨️ Impressoras", no alto da tela, ou desmarque um dos dois e imprima separado';
+const ROLOS_JUNTOS = 'as bandejas (4×2,5 cm) e as etiquetas 10×15 cm são rolos diferentes e sairiam na mesma impressora — escolha a impressora da etiqueta pequena em "🖨️ Impressoras", no alto da tela, ou desmarque um dos dois e imprima separado';
 function primRolos(total){
   if (!total.pequenas || !(total.placas + total.grandes)) return '';
   let pe = '', z = ''; try { pe = localStorage.getItem('gbkp_printer_etq') || ''; z = localStorage.getItem('gbkp_printer') || ''; } catch (e) { /* sem armazenamento: sem impressora pequena */ }
@@ -609,14 +637,14 @@ async function primConferir(){
     if (!partes.length) throw new Error('nada pra imprimir: o que está marcado não existe ' + (todas.length === 1 ? 'nessa rua' : 'no galpão'));
     const rolos = primRolos(soma);
     if (rolos) throw new Error(rolos);
-    const linha = (t) => [t.placas ? un(t.placas, 'placa de coluna', 'placas de coluna') : '', t.grandes ? un(t.grandes, 'etiqueta 10×15', 'etiquetas 10×15') : '', t.pequenas ? un(t.pequenas, 'etiqueta de bandeja 4×2,5', 'etiquetas de bandeja 4×2,5') : ''].filter(Boolean).join(' + ');
+    const linha = (t) => [t.placas ? un(t.placas, 'placa de coluna (10×15 cm, vertical)', 'placas de coluna (10×15 cm, vertical)') : '', t.grandes ? un(t.grandes, 'etiqueta de posição (10×15 cm, horizontal)', 'etiquetas de posição (10×15 cm, horizontal)') : '', t.pequenas ? un(t.pequenas, 'etiqueta de bandeja (4×2,5 cm, horizontal)', 'etiquetas de bandeja (4×2,5 cm, horizontal)') : ''].filter(Boolean).join(' + ');
     /* onde cada rolo sai: a 4×2,5 vai pra impressora pequena se ela está escolhida; senão sai na própria Zebra (só chega
        aqui sozinha — junto com a 10×15 a conferência recusou acima), e o estoquista precisa trocar o rolo antes */
     let pe = ''; try { pe = localStorage.getItem('gbkp_printer_etq') || ''; } catch (e) { /* sem armazenamento */ }
     const onde = [];
-    if (soma.placas + soma.grandes) onde.push('<b>Na Zebra (rolo 10×15):</b> ' + (soma.placas + soma.grandes));
-    if (soma.pequenas) onde.push(pe ? '<b>Na impressora pequena (' + esc(pe) + ', rolo 4×2,5):</b> ' + soma.pequenas
-      : '<b>Na Zebra, com o rolo 4×2,5</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): ' + soma.pequenas);
+    if (soma.placas + soma.grandes) onde.push('<b>Na Zebra (rolo 10×15 cm):</b> ' + (soma.placas + soma.grandes));
+    if (soma.pequenas) onde.push(pe ? '<b>Na impressora pequena (' + esc(pe) + ', rolo 4×2,5 cm):</b> ' + soma.pequenas
+      : '<b>Na Zebra, com o rolo 4×2,5 cm</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): ' + soma.pequenas);
     $('resumoPrim').innerHTML = partes.map((p) => '<div><b>Rua ' + esc(p.rua) + ':</b> ' + esc(linha(p.total)) + '</div>').join('') + '<div>' + onde.join(' · ') + '</div>';
     primAtual = { partes, opc };
     const n = soma.placas + soma.grandes + soma.pequenas;
@@ -818,7 +846,7 @@ async function escolherImpressoraPequena(){
     const lista = await qz.printers.find();
     if (!lista || !lista.length) { alert('Nenhuma impressora no QZ'); return; }
     let atual = ''; try { atual = localStorage.getItem('gbkp_printer_etq') || ''; } catch (e) { /* segue */ }
-    const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da impressora da etiqueta PEQUENA (4×2,5 — a da etiqueta de produto):', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
+    const r = prompt('Impressoras:\n\n' + lista.map((n, i) => (i + 1) + ') ' + n + (n === atual ? '  ← atual' : '')).join('\n') + '\n\nNº da impressora da etiqueta PEQUENA (4×2,5 cm — a da etiqueta de produto):', lista.indexOf(atual) >= 0 ? String(lista.indexOf(atual) + 1) : '1');
     const idx = parseInt(r, 10) - 1;
     if (idx >= 0 && idx < lista.length) { try { localStorage.setItem('gbkp_printer_etq', lista[idx]); } catch (e) { /* segue */ } mostrarImpressoras(); primMudou(); }
   } catch (e) { qzUI(false); }
