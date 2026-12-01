@@ -273,7 +273,9 @@ async function ir(){
   if (ehPosicao(t)) { abrirLocal(t); return; }
   /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre. Antes de a planta chegar não dá
      pra saber qual é: espera ela (se não carregar, vira produto, como antes) — Codex #1034 */
+  const vez = vezTela;
   await plantaPronta;
+  if (vez !== vezTela) return;   /* enquanto esperava, o estoquista abriu outra coisa: o digitado antes não passa por cima */
   const x = INV.interpretar(t, planta);
   if (x && x.tipo === 'predio') abrirPredio(x.codigo);
   else if (x && x.tipo === 'rua') abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'));
@@ -404,10 +406,15 @@ function campoQtd(q, p, m, salvar){
 /* UM envio por vez (Codex #1020): Enter de novo ou dois cliques enquanto o servidor responde (ele espera o Bling) não
    mandam de novo. No MOVER isso muda o número — mover 2 duas vezes tira 4 da origem; no lançar e no contei repetiria
    a mesma escrita. */
-let enviando = false;
+let enviando = false, vezEnvio = 0;
 async function umEnvio(fn){
-  if (enviando) return;
-  enviando = true;
+  if (enviando) {
+    /* o envio que está no ar é de OUTRA tela (o estoquista saiu dela e já está lançando noutro lugar): este não foi — diz,
+       em vez de sumir calado (o formulário fica como está, é só mandar de novo) */
+    if (vezEnvio !== vezTela) msg('msgIr', '⏳ ainda gravando o lançamento anterior — este NÃO foi: mande de novo em seguida', 'erro');
+    return;
+  }
+  enviando = true; vezEnvio = vezTela;
   try { await fn(); } finally { enviando = false; }
 }
 async function lancar(){
@@ -514,7 +521,9 @@ async function tirar(i, bt){
 
 /* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
    #1020); a tela só mostra como ficou e oferece tentar de novo ── */
+let vezBling = 0;   /* cada estado novo da faixa do Bling avança: o "Tentar de novo" que volta depois não escreve por cima */
 function mostrarBling(sku, r){
+  vezBling++;
   const b = $('bling');
   if (!r) { b.className = 'bling'; b.textContent = ''; return; }
   if (r.ok && r.mantida) { b.className = 'bling'; b.textContent = 'Bling: ' + sku + ' ficou sem posição contada — a localização no Bling não foi mexida'; return; }
@@ -525,8 +534,11 @@ function mostrarBling(sku, r){
 }
 async function resubir(sku){
   $('bling').className = 'bling'; $('bling').textContent = 'Bling: subindo a localização de ' + sku + '…';
-  try { const j = await api('/localizacao-bling', { sku }); mostrarBling(sku, j.bling); }
-  catch (e) { mostrarBling(sku, { ok: false, erro: e.message }); }
+  const vez = ++vezBling;
+  let r;
+  try { r = (await api('/localizacao-bling', { sku })).bling; }
+  catch (e) { r = { ok: false, erro: e.message }; }
+  if (vez === vezBling) mostrarBling(sku, r);   /* outro lançamento já mostrou o Bling dele: fica o mais novo */
 }
 
 /* "Bling agora" é o saldo AO VIVO (o mesmo da contagem), não o do cadastro guardado no ciclo — Codex #1020 */

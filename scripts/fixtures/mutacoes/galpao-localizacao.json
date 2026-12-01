@@ -314,8 +314,8 @@
   {
    "nome": "h8 dois cliques movem duas vezes",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (enviando) return;\n",
-   "para": ""
+   "de": "  if (enviando) {\n",
+   "para": "  if (false) {\n"
   },
   {
    "nome": "h9 mover sem a trava de envio",

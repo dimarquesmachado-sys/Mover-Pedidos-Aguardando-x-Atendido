@@ -467,6 +467,42 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "      if (r.ok || r.velha) msg('msgIr', feito, 'ok');",
    "para": "      if (r.ok) msg('msgIr', feito, 'ok');"
+  },
+  {
+   "nome": "q1 o digitado antes da planta passa por cima do que abriu depois",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez !== vezTela) return;   /* enquanto esperava, o estoquista abriu outra coisa",
+   "para": "  /* enquanto esperava, o estoquista abriu outra coisa"
+  },
+  {
+   "nome": "q2 envio recusado em outra tela some calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vezEnvio !== vezTela) msg('msgIr', '⏳ ainda gravando",
+   "para": "    if (false) msg('msgIr', '⏳ ainda gravando"
+  },
+  {
+   "nome": "q3 Enter de novo na mesma tela também avisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vezEnvio !== vezTela) msg('msgIr', '⏳ ainda gravando",
+   "para": "    if (true) msg('msgIr', '⏳ ainda gravando"
+  },
+  {
+   "nome": "q4 o envio não guarda de qual tela é",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  enviando = true; vezEnvio = vezTela;",
+   "para": "  enviando = true;"
+  },
+  {
+   "nome": "q5 o Tentar de novo velho escreve por cima do Bling mais novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez === vezBling) mostrarBling(sku, r);",
+   "para": "  mostrarBling(sku, r);"
+  },
+  {
+   "nome": "q6 mostrar o Bling não avança a vez",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  vezBling++;\n  const b = $('bling');",
+   "para": "  const b = $('bling');"
   }
  ]
 }

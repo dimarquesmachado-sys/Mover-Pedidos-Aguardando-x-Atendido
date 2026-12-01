@@ -320,6 +320,36 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.pedidos.filter((p) => p.caminho === '/localizacao-produto')[1].soltar(); await mv; await folga();
     assert.deepStrictEqual([t.el('msgIr').textContent, t.el('predio').innerHTML.includes('<span class="cod">A-03</span>')], ['✅ 3 de LIXA-80: A-03-01-02 → G-03-04-01', true]); }
 
+  { /* digitou "a-2" antes de a planta chegar e bipou a G-03-02-01 em seguida: a planta chegando não troca a posição pelo prédio digitado antes */
+    const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta', rotas: { '/localizacao-ver': verCod } }); await folga();
+    t.el('fIr').value = 'a-2'; const indo = t.caixa.ir(); await folga();
+    t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
+    t.pedidos.find((p) => p.caminho === '/enderecos-planta').soltar(); await indo; await folga();
+    assert.ok(!t.el('local').hidden && t.el('local').innerHTML.includes('<span class="cod">G-03-02-01</span>') && t.el('predio').innerHTML.includes('<span class="cod">G-03</span>'), 'fica a posição bipada por último, com o prédio dela'); }
+  { /* contei gravando na A-02-01-02; foi pra G-03-02-01 e mandou outro contei antes de o 1º voltar: o 2º NÃO foi — avisa (não some calado); depois vai */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir' && p.corpo.codigo === 'A-02-01-02', rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.q').value = '5';
+    const g1 = t.caixa.gravarContei(0); await folga();
+    const g1b = t.caixa.gravarContei(0); await g1b;
+    assert.strictEqual(t.el('msgIr').textContent, '', 'Enter de novo na MESMA tela: calado, como sempre');
+    t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.q').value = '9';
+    await t.caixa.gravarContei(0);
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-definir').length, /^⏳ ainda gravando o lançamento anterior — este NÃO foi/.test(t.el('msgIr').textContent)], [1, true]);
+    t.pedidos.find((p) => p.caminho === '/localizacao-definir').soltar(); await g1; await folga();
+    assert.strictEqual(t.el('msgIr').textContent, '✅ DISCO-115: 5 em A-02-01-02');
+    await t.caixa.gravarContei(0); await folga();
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo.codigo + '=' + p.corpo.qtd), ['A-02-01-02=5', 'G-03-02-01=9'], 'mandou de novo: foi'); }
+  { /* "Tentar de novo" do Bling voltando DEPOIS de outro lançamento mostrar o Bling dele: fica o mais novo */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-bling', rotas: { '/localizacao-bling': () => ({ ok: true, bling: { ok: true, localizacao: 'VELHA' } }) } }); await folga();
+    const r1 = t.caixa.resubir('SKU-A'); await folga();
+    t.caixa.mostrarBling('SKU-B', { ok: true, localizacao: 'G-03-02-01' });
+    t.pedidos.find((p) => p.caminho === '/localizacao-bling').soltar(); await r1; await folga();
+    assert.strictEqual(t.el('bling').textContent, '✅ Bling: SKU-B → G-03-02-01');
+    const r2 = t.caixa.resubir('SKU-A'); await folga();
+    t.pedidos.filter((p) => p.caminho === '/localizacao-bling')[1].soltar(); await r2; await folga();
+    assert.strictEqual(t.el('bling').textContent, '✅ Bling: SKU-A → VELHA', 'sem nada mais novo: mostra o resultado'); }
   /* a planta chega DEPOIS (Codex #1034): a posição aberta antes ganha o prédio dela; o "a-3" digitado antes espera a
      planta (não vira busca de produto) */
   { const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta', rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [] }) } }); await folga();
