@@ -64,10 +64,9 @@ const naoCabem = todos.filter((e) => {
   return bw > 284 || bx < 20 || 320 - (bx + bw) < 20;
 }).map((e) => e.codigo);
 assert.deepStrictEqual(naoCabem, [], 'todo endereço da planta cabe na pequena');
-
-/* rua de 2 letras (a faixa aceita): 145 módulos = 290 pontos, não cabe nos 284 úteis → recusa em vez de cortar a barra */
-assert.deepStrictEqual([E.cabePequena('G-03-02-01'), E.cabePequena('AB-12-03-04')], [true, false], 'cabePequena');
-assert.throws(() => E.desenhar({}, { codigo: 'AB-12-03-04', rua: 'AB', predio: 12, nivel: 3, apto: 4, tipo: 'estante', seta: 'cima' }, '4x2.5'), /não cabe na etiqueta 4×2,5/);
+/* rua de DUAS letras não cabe (Codex #1033): cabePequena diz que não, e o desenho recusa em vez de imprimir a barra cortada */
+assert.deepStrictEqual([todos.every((e) => E.cabePequena(e.codigo)), E.cabePequena('AB-12-03-04'), E.cabePequena('Z-99-99-99')], [true, false, true]);
+assert.throws(() => E.desenhar({}, { codigo: 'AB-12-03-04', nivel: 3, apto: 4, tipo: 'estante', seta: 'cima' }, '4x2.5'), /AB-12-03-04 não cabe na etiqueta pequena \(4×2,5\): rua de duas letras — use a 10×5 ou a 10×15/);
 
 /* ═══ C ═══ a leitura do código curto */
 assert.strictEqual(E.barrasCurto('G-03-02-01'), 'LOC-G030201');

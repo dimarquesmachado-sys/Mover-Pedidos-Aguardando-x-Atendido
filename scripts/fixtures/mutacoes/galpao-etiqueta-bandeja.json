@@ -119,13 +119,13 @@
   {
    "nome": "b19 um-só cadastrado não olha o tipo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja",
-   "para": "    if (!umTamManual) $('fUmTam').value = '10x15';   /* a bandeja"
+   "de": "    umTamPadrao(umAtual);   /* a bandeja na pequena, como no lote */\n",
+   "para": ""
   },
   {
    "nome": "b20 um-só novo não olha o tipo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "      if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';\n      mostrarPrevias(",
+   "de": "      umTamPadrao(umAtual);\n      mostrarPrevias(",
    "para": "      mostrarPrevias("
   },
   {
@@ -133,6 +133,72 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "(p || 'a mesma Zebra')",
    "para": "('a mesma Zebra')"
+  },
+  {
+   "nome": "c1 a pequena 'cabe' sempre",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    return bw <= 284 && bx >= 20 && 320 - (bx + bw) >= 20;",
+   "para": "    return true;"
+  },
+  {
+   "nome": "c2 o desenho imprime a barra cortada",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (!cabePequena(e.codigo)) throw",
+   "para": "    if (false) throw"
+  },
+  {
+   "nome": "c3 o Ver troca o tamanho escolhido à mão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!umTamManual) $('fUmTam').value",
+   "para": "  if (true) $('fUmTam').value"
+  },
+  {
+   "nome": "c4 o padrão do um-só não olha se cabe",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "e.tipo === 'estante' && E.cabePequena(e.codigo) ? '4x2.5' : '10x15';",
+   "para": "e.tipo === 'estante' ? '4x2.5' : '10x15';"
+  },
+  {
+   "nome": "c5 trocar o tamanho não redesenha a prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  try { mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1); umMsg(); $('btUm').disabled = false; }",
+   "para": "  try { umMsg(); $('btUm').disabled = false; }"
+  },
+  {
+   "nome": "c6 tamanho que não cabe deixa imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  catch (e) { $('previaUm').innerHTML = ''; $('btUm').disabled = true;",
+   "para": "  catch (e) { $('previaUm').innerHTML = '';"
+  },
+  {
+   "nome": "c8 escolher o tamanho não conta como escolha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  umTamManual = true;\n  if (!umAtual) return;",
+   "para": "  if (!umAtual) return;"
+  },
+  {
+   "nome": "c9 digitar outro endereço não volta ao padrão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fUm').addEventListener('input', () => { umTamManual = false; });",
+   "para": "$('fUm').addEventListener('input', () => {});"
+  },
+  {
+   "nome": "c10 a lista não volta ao padrão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fUm').value = e.codigo; umTamManual = false; umVer();",
+   "para": "$('fUm').value = e.codigo; umVer();"
+  },
+  {
+   "nome": "c11 itensParaImprimir aceita a pequena que não cabe",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (ruim) return { ok: false,",
+   "para": "    if (false) return { ok: false,"
+  },
+  {
+   "nome": "c12 o um-só cadastra antes de ver se cabe",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (!it.ok) throw new Error(it.erro);\n    if (novo) {",
+   "para": "    if (novo) {"
   }
  ]
 }

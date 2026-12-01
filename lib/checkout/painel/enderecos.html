@@ -268,7 +268,7 @@ function canvasDe(item, tamanho){
 function itensParaImprimir(enderecos, tamanho){
   if (tamanho === '4x2.5') {   /* o código de barras curto de rua de 2 letras não cabe na pequena: recusa antes de cadastrar/imprimir */
     const ruim = enderecos.find((e) => !E.cabePequena(e.codigo));
-    if (ruim) return { ok: false, erro: ruim.codigo + ' não cabe na etiqueta 4×2,5 (rua de 2 letras): use 10×5 ou 10×15' };
+    if (ruim) return { ok: false, erro: ruim.codigo + ' não cabe na etiqueta pequena (4×2,5): rua de duas letras — use a 10×5 ou a 10×15' };
   }
   if (tamanho !== 'placa') return { ok: true, itens: enderecos };
   const g = E.agruparPlacas(enderecos);
@@ -424,11 +424,21 @@ async function mapaImprimir(){
   finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
 }
 
+/* o tamanho do "um endereço só": o padrão pelo tipo (estante → a pequena, se couber) só até o estoquista escolher um à
+   mão; e trocar o tamanho redesenha a prévia — o que sai impresso é o que a prévia mostra (Codex #1033) */
+function umTamPadrao(e){
+  if (!umTamManual) $('fUmTam').value = e.tipo === 'estante' && E.cabePequena(e.codigo) ? '4x2.5' : '10x15';
+}
+function umMsg(){
+  msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete') + (umNovo ? ' · ainda não cadastrado — imprimir cadastra' : ''));
+}
 $('fUmTam').addEventListener('change', () => {
   umTamManual = true;
-  if (umAtual) { try { mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1); msg('msgUm', ''); } catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); } }
+  if (!umAtual) return;
+  try { mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1); umMsg(); $('btUm').disabled = false; }
+  catch (e) { $('previaUm').innerHTML = ''; $('btUm').disabled = true; msg('msgUm', '⚠️ ' + e.message, 'erro'); }
 });
-$('fUm').addEventListener('input', () => { umTamManual = false; });
+$('fUm').addEventListener('input', () => { umTamManual = false; });   /* digitou outro endereço: volta ao padrão do tipo */
 async function umVer(){
   const vez = ++vezUm, vale = () => vez === vezUm;
   $('btUm').disabled = true; umAtual = null; umNovo = false; $('previaUm').innerHTML = '';
@@ -440,16 +450,16 @@ async function umVer(){
       const g = await api('/enderecos-gerar', { codigos: [j.codigo], registrar: false });
       if (!vale()) return;
       umAtual = g.enderecos[0]; umNovo = true;
-      if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';
+      umTamPadrao(umAtual);
       mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
-      msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete') + ' · ainda não cadastrado — imprimir cadastra');
+      umMsg();
       $('btUm').disabled = false;
       return;
     }
     umAtual = j.endereco;
-    if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja na pequena, como no lote */
+    umTamPadrao(umAtual);   /* a bandeja na pequena, como no lote */
     mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
-    msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete')); $('btUm').disabled = false;
+    umMsg(); $('btUm').disabled = false;
   } catch (e) { if (vale()) msg('msgUm', '⚠️ ' + e.message, 'erro'); }
 }
 /* imprime o endereço da prévia — o mesmo que cadastrou, mesmo que outro "Ver" termine no meio */
@@ -458,6 +468,8 @@ async function umImprimir(){
   const alvo = umAtual, novo = umNovo, tam = $('fUmTam').value;
   $('btUm').disabled = true;
   try {
+    const it = itensParaImprimir([alvo], tam);   /* o que não cabe no tamanho escolhido não é cadastrado nem impresso */
+    if (!it.ok) throw new Error(it.erro);
     if (novo) { await api('/enderecos-gerar', { codigos: [alvo.codigo], registrar: true }); if (umAtual === alvo) umNovo = false; carregarLista(); }
     await imprimirLista([alvo], tam, 'msgUm'); msg('msgUm', '✅ ' + alvo.codigo + ' enviada pra Zebra', 'ok');
   }
