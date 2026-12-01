@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e3 (formato A-03-02-01: nível 01 = o mais baixo, sempre com apartamento)
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e4 (01/12: o MAPA do galpão — tocar nos prédios e imprimir todas as
+  posições deles; um endereço só que existe na planta também imprime, mesmo antes de cadastrado)
   1º passo da contagem de 01/12: o estoquista gera as etiquetas em lote (rua, prédios, níveis, apartamentos), vê a
   prévia e imprime na Zebra. O que ele imprime fica cadastrado — é o que a contagem por localização reconhece.
   Padrão Rua-Prédio-Nível-Apartamento (A-03-02-01); o código de barras é LOC-A-03-02-01. A etiqueta é desenhada aqui
@@ -48,6 +49,32 @@
   .dica b{color:var(--texto)}
   .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .lista button{padding:5px 9px;font-size:13px;font-weight:500}
+  /* o mapa do galpão (01/12): cada rua como na vista de cima — ímpares em cima, o corredor, pares embaixo */
+  .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
+  .rua-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rua-cab b{font-size:16px} .rua-cab span{font-size:13px;color:var(--calmo)}
+  .rua-cab .rua-bt{margin-left:auto}
+  .rua button.rua-bt,.rua button.lado-bt{padding:5px 10px;font-size:12px;font-weight:600;background:var(--carta)}
+  .lado{display:flex;align-items:center;gap:8px;min-width:0}
+  .lado .lado-bt{flex:none;width:118px;white-space:normal;text-align:left;line-height:1.25}
+  .lado .vazio{font-size:12px;color:var(--calmo);padding:6px 0}
+  .cels{display:flex;gap:4px;overflow-x:auto;padding:3px 0;min-width:0}
+  .cel{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;min-height:44px;padding:5px 6px;
+       font-weight:700;font-size:13px;background:var(--carta);border-radius:7px}
+  .cel small{font-size:11px;font-weight:500;color:var(--calmo)}
+  .cel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .cel[aria-pressed="true"] small{color:#4a3a10}
+  .corredor{display:flex;align-items:center;gap:8px;margin:4px 0 4px 126px;font-size:11px;font-weight:700;color:var(--calmo)}
+  .corredor i{flex:1;height:2px;background:var(--linha)}
+  /* celular: o botão do lado vai pra cima e os prédios quebram linha — todos à vista, sem rolar cada lado de lado */
+  @media (max-width:600px){
+    .lado{flex-direction:column;align-items:stretch;gap:4px}
+    .lado .lado-bt{width:auto;align-self:flex-start}
+    .cels{flex-wrap:wrap;overflow-x:visible}
+    .corredor{margin-left:0}
+  }
+  .resumo{font-weight:600}
 </style>
 </head>
 <body>
@@ -61,7 +88,27 @@
   {{ATALHOS}}
 
   <div class="carta">
-    <h2>🏷️ Gerar etiquetas</h2>
+    <h2>🗺️ Mapa do galpão</h2>
+    <div class="dica">Toque nos prédios (ou em <b>esquerda</b>, <b>direita</b>, <b>rua inteira</b>) e imprima <b>todas as posições</b>
+      deles de uma vez. Cada rua aparece como vista de cima: a entrada à esquerda, os ímpares em cima e os pares embaixo.</div>
+    <div id="mapa" class="mapa"></div>
+    <div class="acoes">
+      <span id="resumoMapa" class="resumo">carregando o mapa…</span>
+      <select id="mTam" aria-label="Formato das etiquetas do mapa">
+        <option value="10x15">Uma por posição · 10×15 deitada</option>
+        <option value="10x5">Uma por posição · 10×5</option>
+        <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio)</option>
+      </select>
+      <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
+      <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
+      <button onclick="limparMapa()">Limpar</button>
+      <span id="msgMapa" class="msg"></span>
+    </div>
+    <div id="previasMapa" class="previas"></div>
+  </div>
+
+  <div class="carta">
+    <h2>✍️ Gerar por faixa (digitando)</h2>
     <div class="grade">
       <label>Estrutura
         <select id="fTipo" onchange="ajustarPadroes()">
@@ -92,7 +139,7 @@
   </div>
 
   <div class="carta">
-    <h2>🔁 Reimprimir um endereço</h2>
+    <h2>🔁 Um endereço só (imprimir ou reimprimir)</h2>
     <div class="acoes" style="margin-top:0">
       <input id="fUm" placeholder="Bipe ou digite (ex.: A-03-02-01)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
       <select id="fUmTam"><option value="10x15">10×15 deitada</option><option value="10x5">10×5</option></select>
@@ -136,10 +183,17 @@
 /*{{ETIQUETA_JS}}*/
 </script>
 <script>
+/*{{MAPA_JS}}*/
+</script>
+<script>
 const MOD = '{{PREFIXO}}';
 const E = window.EtiquetaEndereco;
+const M = window.MapaGalpao;
 const $ = (id) => document.getElementById(id);
-let faixaAtual = null, enderecosAtuais = [], umAtual = null;
+let faixaAtual = null, umAtual = null, umNovo = false;
+let planta = null, selecao = [], mapaAtual = null;
+const UI_FAIXA = { bt: 'btImprimir', msg: 'msgFaixa', previas: 'previas' };
+const UI_MAPA = { bt: 'btMapaImprimir', msg: 'msgMapa', previas: 'previasMapa' };
 
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -191,19 +245,33 @@ function mostrarPrevias(div, itens, tamanho, max){
   });
 }
 
+/* a prévia e a impressão, as mesmas pra faixa digitada e pro mapa: o corpo diz de onde vêm os endereços
+   ({ faixa } ou { predios }) e a ui, onde mostrar */
+async function gerarPrevia(corpo, tam, ui){
+  const j = await api('/enderecos-gerar', Object.assign({}, corpo, { registrar: false }));
+  const it = itensParaImprimir(j.enderecos, tam);
+  if (!it.ok) throw new Error(it.erro);
+  mostrarPrevias(ui.previas, it.itens, tam, 12);
+  const n = it.itens.length;
+  msg(ui.msg, n + (tam === 'placa' ? (n === 1 ? ' placa' : ' placas') : (n === 1 ? ' etiqueta' : ' etiquetas')) + (n > 12 ? ' (prévia das 12 primeiras)' : ''));
+  $(ui.bt).textContent = '🖨️ Imprimir ' + n; $(ui.bt).disabled = false;
+}
+async function gerarEImprimir(corpo, tam, ui){
+  msg(ui.msg, 'cadastrando os endereços…');
+  const j = await api('/enderecos-gerar', Object.assign({}, corpo, { registrar: true }));
+  const it = itensParaImprimir(j.enderecos, tam);
+  if (!it.ok) throw new Error(it.erro);
+  const n = await imprimirLista(it.itens, tam, ui.msg);
+  msg(ui.msg, '✅ ' + n + ' enviada(s) pra Zebra · ' + j.novos + ' endereço(s) novo(s) cadastrado(s)' + (j.ja ? ', ' + j.ja + ' já existia(m)' : ''), 'ok');
+  carregarLista();
+}
+
 async function previa(){
   $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');
   try {
-    const f = faixaDoForm();
-    const j = await api('/enderecos-gerar', { faixa: f, registrar: false });
-    const tam = $('fTam').value;
-    const it = itensParaImprimir(j.enderecos, tam);
-    if (!it.ok) { msg('msgFaixa', '⚠️ ' + it.erro, 'erro'); $('previas').innerHTML = ''; return; }
-    faixaAtual = { faixa: f, tamanho: tam }; enderecosAtuais = j.enderecos;
-    mostrarPrevias('previas', it.itens, tam, 12);
-    const n = it.itens.length;
-    msg('msgFaixa', n + (tam === 'placa' ? (n === 1 ? ' placa' : ' placas') : (n === 1 ? ' etiqueta' : ' etiquetas')) + (n > 12 ? ' (prévia das 12 primeiras)' : ''));
-    $('btImprimir').textContent = '🖨️ Imprimir ' + n; $('btImprimir').disabled = false;
+    const corpo = { faixa: faixaDoForm() }, tam = $('fTam').value;
+    await gerarPrevia(corpo, tam, UI_FAIXA);
+    faixaAtual = { corpo, tamanho: tam };
   } catch (e) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }   /* ex.: prédio já colado como outro tipo */
 }
 
@@ -223,23 +291,70 @@ async function imprimirLista(itens, tamanho, onde){
 async function imprimirFaixa(){
   if (!faixaAtual) return;
   $('btImprimir').disabled = true;
-  try {
-    msg('msgFaixa', 'cadastrando os endereços…');
-    const j = await api('/enderecos-gerar', { faixa: faixaAtual.faixa, registrar: true });
-    const it = itensParaImprimir(j.enderecos, faixaAtual.tamanho);
-    if (!it.ok) throw new Error(it.erro);
-    const n = await imprimirLista(it.itens, faixaAtual.tamanho, 'msgFaixa');
-    msg('msgFaixa', '✅ ' + n + ' enviada(s) pra Zebra · ' + j.novos + ' endereço(s) novo(s) cadastrado(s)' + (j.ja ? ', ' + j.ja + ' já existia(m)' : ''), 'ok');
-    carregarLista();
-  } catch (e) { msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }
+  try { await gerarEImprimir(faixaAtual.corpo, faixaAtual.tamanho, UI_FAIXA); }
+  catch (e) { msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }
   finally { $('btImprimir').disabled = false; }
 }
 
+/* ── o mapa do galpão (01/12): a planta vem do servidor; tocar num prédio marca/desmarca ── */
+async function carregarMapa(){
+  try {
+    const j = await api('/enderecos-planta');
+    planta = j.ruas;
+    $('mapa').innerHTML = M.html(planta, selecao);
+    selecaoMudou();
+  } catch (e) { $('resumoMapa').textContent = ''; msg('msgMapa', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
+}
+/* mudou a escolha: a prévia anterior não vale mais (imprimir só depois de ver a prévia do que está marcado) */
+function selecaoMudou(){
+  document.querySelectorAll('#mapa .cel').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));
+  const r = M.resumo(planta || [], selecao);
+  $('resumoMapa').textContent = M.texto(r);
+  mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '');
+  $('btMapaVer').disabled = !r.predios;
+  $('btMapaImprimir').disabled = true; $('btMapaImprimir').textContent = '🖨️ Imprimir';
+}
+$('mapa').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b || !planta) return;
+  if (b.dataset.predio) selecao = M.alternar(selecao, b.dataset.predio);
+  else if (b.dataset.grupo) { const g = b.dataset.grupo.split(':'); selecao = M.marcarGrupo(selecao, M.grupo(planta, g[0], g[1])); }
+  else return;
+  selecaoMudou();
+});
+$('mTam').addEventListener('change', () => { if (mapaAtual) selecaoMudou(); });
+function limparMapa(){ selecao = []; selecaoMudou(); }
+async function mapaPrevia(){
+  if (!selecao.length) return;
+  $('btMapaVer').disabled = true; $('btMapaImprimir').disabled = true; msg('msgMapa', 'montando…');
+  try {
+    const corpo = { predios: selecao.slice() }, tam = $('mTam').value;
+    await gerarPrevia(corpo, tam, UI_MAPA);
+    mapaAtual = { corpo, tamanho: tam };
+  } catch (e) { mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '⚠️ ' + e.message, 'erro'); }
+  finally { $('btMapaVer').disabled = !selecao.length; }
+}
+async function mapaImprimir(){
+  if (!mapaAtual) return;
+  $('btMapaImprimir').disabled = true;
+  try { await gerarEImprimir(mapaAtual.corpo, mapaAtual.tamanho, UI_MAPA); }
+  catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }
+  finally { $('btMapaImprimir').disabled = !mapaAtual; }
+}
+
 async function umVer(){
-  $('btUm').disabled = true; umAtual = null; $('previaUm').innerHTML = '';
+  $('btUm').disabled = true; umAtual = null; umNovo = false; $('previaUm').innerHTML = '';
   try {
     const j = await api('/enderecos-ver?codigo=' + encodeURIComponent($('fUm').value));
-    if (!j.endereco) { msg('msgUm', '⚠️ ' + (j.codigo || 'esse endereço') + ' não está cadastrado — gere pela faixa acima', 'erro'); return; }
+    if (!j.endereco) {
+      /* ainda não cadastrado: se existe na planta do galpão, imprime só ele (o imprimir cadastra); senão o servidor diz por quê */
+      const g = await api('/enderecos-gerar', { codigos: [j.codigo], registrar: false });
+      umAtual = g.enderecos[0]; umNovo = true;
+      mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
+      msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete') + ' · ainda não cadastrado — imprimir cadastra');
+      $('btUm').disabled = false;
+      return;
+    }
     umAtual = j.endereco;
     mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
     msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete')); $('btUm').disabled = false;
@@ -248,7 +363,10 @@ async function umVer(){
 async function umImprimir(){
   if (!umAtual) return;
   $('btUm').disabled = true;
-  try { await imprimirLista([umAtual], $('fUmTam').value, 'msgUm'); msg('msgUm', '✅ ' + umAtual.codigo + ' enviada pra Zebra', 'ok'); }
+  try {
+    if (umNovo) { await api('/enderecos-gerar', { codigos: [umAtual.codigo], registrar: true }); umNovo = false; carregarLista(); }
+    await imprimirLista([umAtual], $('fUmTam').value, 'msgUm'); msg('msgUm', '✅ ' + umAtual.codigo + ' enviada pra Zebra', 'ok');
+  }
   catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); }
   finally { $('btUm').disabled = false; }
 }
@@ -324,6 +442,7 @@ async function imprimirZPL(zpl){
 
 ajustarPadroes();
 setupQZ();
+carregarMapa();
 carregarLista();
 </script>
 </body>
