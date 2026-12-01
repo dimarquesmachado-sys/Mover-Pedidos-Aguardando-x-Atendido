@@ -154,20 +154,20 @@
   {
    "nome": "z1 inteira não cabe na largura",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "    if (zoom === 'inteira') return { k: caber, caber: caber };",
-   "para": "    if (zoom === 'inteira') return { k: Math.max(0.55, caber), caber: caber };"
+   "de": "    var k = zoom === 'inteira' ? caber :",
+   "para": "    var k = zoom === 'inteira' ? Math.max(K_MIN, caber) :"
   },
   {
    "nome": "z2 o zoom escolhido ignora a largura da tela",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "return { k: Math.max(caber, Math.min(ZOOM_MAX, zoom)), caber: caber };",
-   "para": "return { k: Math.min(ZOOM_MAX, zoom), caber: caber };"
+   "de": "? Math.max(caber, Math.min(ZOOM_MAX, zoom)) :",
+   "para": "? Math.min(ZOOM_MAX, zoom) :"
   },
   {
    "nome": "z3 sem teto de zoom",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "return { k: Math.max(caber, Math.min(ZOOM_MAX, zoom)), caber: caber };",
-   "para": "return { k: Math.max(caber, zoom), caber: caber };"
+   "de": "? Math.max(caber, Math.min(ZOOM_MAX, zoom)) :",
+   "para": "? Math.max(caber, zoom) :"
   },
   {
    "nome": "z5 o + diminui",
@@ -208,8 +208,8 @@
   {
    "nome": "z11 Localização: a planta ignora o zoom",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  const e = M.escalaPlanta(w, mw, zoomPl), k = e.k;",
-   "para": "  const e = M.escalaPlanta(w, mw, null), k = e.k;"
+   "de": "  const e = M.escalaPlanta(w, mw, zoomPl, livre, mh), k = e.k;",
+   "para": "  const e = M.escalaPlanta(w, mw, null, livre, mh), k = e.k;"
   },
   {
    "nome": "z12 Localização: o − nunca trava",
@@ -250,8 +250,8 @@
   {
    "nome": "z18 Endereços: a planta ignora o zoom",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "M.escalaPlanta($('plantaRolagem').clientWidth, mw, zoomPl), k = e.k;",
-   "para": "M.escalaPlanta($('plantaRolagem').clientWidth, mw, null), k = e.k;"
+   "de": "M.escalaPlanta($('plantaRolagem').clientWidth, mw, zoomPl, livre, mh), k = e.k;",
+   "para": "M.escalaPlanta($('plantaRolagem').clientWidth, mw, null, livre, mh), k = e.k;"
   },
   {
    "nome": "z19 Endereços: o zoom mexe com a planta escondida",

@@ -224,11 +224,57 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     /* 01/12 — a conta do zoom da planta (as duas telas usam a mesma): sem escolha, a automática de sempre (nunca abaixo de
        55%); 'inteira' = o galpão todo na largura; número = entre a largura da tela e 160% */
     { const M2 = require('../lib/checkout/painel/mapa-galpao');
-      assert.deepStrictEqual([M2.escalaPlanta(946, 1184, null), M2.escalaPlanta(360, 1184, null), M2.escalaPlanta(2000, 1184, null)],
-        [{ k: 946 / 1184, caber: 946 / 1184 }, { k: 0.55, caber: 360 / 1184 }, { k: 1, caber: 1 }], 'automática');
+      /* (sem a altura da tela: como era — só a largura, sem passar do tamanho natural e sem achatar; sobrando largura,
+         estica até 160%) */
+      assert.deepStrictEqual([M2.escalaPlanta(946, 1184, null), M2.escalaPlanta(360, 1184, null), M2.escalaPlanta(2000, 1184, null), M2.escalaPlanta(1500, 1184, null)],
+        [{ k: 946 / 1184, caber: 946 / 1184, ex: 1, ey: 1 }, { k: 0.55, caber: 360 / 1184, ex: 1, ey: 1 }, { k: 1, caber: 1, ex: 1.6, ey: 1 }, { k: 1, caber: 1, ex: 1500 / 1184, ey: 1 }], 'automática');
       assert.deepStrictEqual([M2.escalaPlanta(360, 1184, 'inteira').k, M2.escalaPlanta(2000, 1184, 'inteira').k], [360 / 1184, 1], 'inteira: a largura da tela, nunca maior que o desenho');
       assert.deepStrictEqual([M2.escalaPlanta(360, 1184, 0.44).k, M2.escalaPlanta(360, 1184, 0.1).k, M2.escalaPlanta(360, 1184, 9).k, M2.escalaPlanta(360, 1184, NaN).k, M2.ZOOM_MAX],
         [0.44, 360 / 1184, 1.6, 0.55, 1.6], 'número: preso entre a largura da tela e o teto; lixo = automática');
+      /* ═══ 01/12 (6) — o dono, no notebook: "tenta fazer a planta caber na tela. sem precisar rolar pra baixo. tem como?
+         e deixar ela mais larga também" ═══ */
+      { const MW = 1184, MH = 947, E = (W, zoom, livre) => M2.escalaPlanta(W, MW, zoom, livre, MH), perto = (a, b) => Math.abs(a - b) < 1e-9;
+        assert.deepStrictEqual([M2.ESTICA_MAX, M2.ACHATA_MIN, M2.ZOOM_MAX], [1.6, 0.87, 1.6]);
+        /* falta POUCA altura (até 13%): só achata — as letras ficam no tamanho natural (k = 1) — e estica na largura */
+        assert.deepStrictEqual(E(2128, 'inteira', 900), { k: 1, caber: 1, ex: 1.6, ey: 900 / MH });
+        /* falta mais: achata até o limite e o resto encolhe tudo junto. A tela dele (801 livres de 947) */
+        let r = E(2128, 'inteira', 801);
+        assert.ok(r.ey === 0.87 && perto(r.k, 801 / MH / 0.87) && r.caber === r.k && r.ex === 1.6, JSON.stringify(r));
+        /* sobra altura: nada achata e a planta CRESCE além do natural, até 160% — ou até a largura acabar */
+        assert.deepStrictEqual([E(4000, 'inteira', 1500), E(4000, 'inteira', 3000), E(1500, 'inteira', 3000)],
+          [{ k: 1500 / MH, caber: 1500 / MH, ex: 1.6, ey: 1 }, { k: 1.6, caber: 1.6, ex: 1.6, ey: 1 }, { k: 1500 / MW, caber: 1500 / MW, ex: 1, ey: 1 }]);
+        /* a largura manda quando é ela que falta: não estica */
+        r = E(1000, 'inteira', 801);
+        assert.ok(perto(r.k, 1000 / MW) && r.ex === 1 && r.ey === 0.87, JSON.stringify(r));
+        /* o automático não desce de 55% (aí rola); o zoom escolhido fica entre o "cabe" e 160% — e o que estica diminui
+           conforme a planta vai ocupando a largura */
+        assert.deepStrictEqual([E(700, null, 300).k, E(700, null, 300).ex, E(2128, 1.3, 801).k, E(2128, 1.3, 801).ex, E(2128, 0.2, 801).k === E(2128, 'inteira', 801).k, E(2128, 9, 801)],
+          [0.55, 700 / MW / 0.55, 1.3, 2128 / MW / 1.3, true, { k: 1.6, caber: 801 / MH / 0.87, ex: 2128 / MW / 1.6, ey: 0.87 }]);
+        /* a planta fora da tela (largura 0): nada de NaN indo pro desenho */
+        assert.deepStrictEqual([M2.escalaPlanta(0, MW, 'inteira'), E(0, 'inteira', 801).ex], [{ k: 0, caber: 0, ex: 1, ey: 1 }, 1]);
+        /* A PROPRIEDADE: em "inteira", com altura, a planta desenhada (largura × ex × k por altura × ey × k) cabe SEMPRE no
+           espaço dado — e encosta em pelo menos um dos dois lados quando não bateu no teto de 160% */
+        for (const W of [900, 1184, 1300, 1854, 2128, 3000, 5000]) for (const L of [460, 520, 586, 700, 801, 947, 1100, 1600, 2400]) {
+          const x = E(W, 'inteira', L), larg = MW * x.ex * x.k, alt = MH * x.ey * x.k;
+          assert.ok(larg <= W + 1e-6 && alt <= L + 1e-6, 'não cabe: ' + W + '×' + L + ' → ' + larg + '×' + alt);
+          assert.ok(x.k === 1.6 || Math.abs(alt - L) < 1e-6 || Math.abs(MW * x.k - W) < 1e-6, 'sobrou espaço sem motivo: ' + W + '×' + L + ' ' + JSON.stringify(x));
+          assert.ok(x.ex >= 1 && x.ex <= 1.6 && x.ey >= 0.87 && x.ey <= 1 && x.k <= 1.6, JSON.stringify(x));
+        }
+        /* quanta altura a planta tem: só na tela larga (900 pra cima); o que sobra da 1ª tela se der pra caber legível
+           (55% × 87% do desenho = 453 px); senão uma tela inteira; nem isso, 0 (= só a largura). A folga do fim é 64 */
+        const A = (jan, topo, larg) => M2.alturaLivre(jan, topo, MH, larg);
+        assert.deepStrictEqual([A(1173, 308, 2194), A(950, 308, 1920), A(650, 308, 1366), A(480, 308, 1366), A(1000, 2500, 1400), A(826, 308, 1280), A(825, 308, 1280), A(517, 0, 1280), A(518, 0, 1280)],
+          [801, 578, 586, 0, 936, 454, 761, 0, 454], 'tela larga (as viradas: 454 livres embaixo do título já servem; 453 não — aí é a tela inteira; janela de 517 nem isso)');
+        assert.deepStrictEqual([A(1173, 308, 899), A(800, 300, 390), A(1173, 308, undefined), A(undefined, 308, 1400), A(1173, undefined, 1400), A(1173, 308, 900)], [0, 0, 0, 0, 1109, 801], 'tela estreita ou medida que não veio');
+      }
+      /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
+      { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [437, 438, 437, 438], 'o desenho gerado tem tudo em px');
+        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [875, 875, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
+        assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
+        assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
+        assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1184 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
+        assert.deepStrictEqual([M2.esticavel('x: 1px; left: -3px;top: 2.5px;width:4px'), M2.esticavel(''), M2.esticavel(null)], ['x: 1px; left: calc(var(--ex, 1) * -3px);top: calc(var(--ey, 1) * 2.5px);width:4px', '', 'null']); }
       const c = 360 / 1184;
       assert.deepStrictEqual([M2.passoZoom(0.55, c, 'menos'), M2.passoZoom(0.44, c, 'menos'), M2.passoZoom(0.35, c, 'menos'), M2.passoZoom(c, c, 'menos'), M2.passoZoom(c, c, 'mais'), M2.passoZoom(1.5, c, 'mais'), M2.passoZoom(1.6, c, 'mais')],
         [0.44, 0.35, 'inteira', 'inteira', 0.38, 1.6, 1.6], '− e +: 25% por toque; chegando na largura da tela vira inteira; teto');
@@ -238,8 +284,10 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(pe), 'Endereços: fundo escuro e o escolhido em amarelo vivo');
     for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
       const html = tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js')));
-      assert.strictEqual(html.split(des).length - 1, 1, pasta + ': o desenho entra inteiro, uma vez');
-      assert.ok(html.indexOf('id="planta"') < html.indexOf(des) && html.indexOf(des) < html.indexOf('id="mapa"'), pasta + ': dentro da caixa da planta, antes da lista');
+      /* 01/12 (6) — o que entra na página é o desenho passado pelo esticavel (é ele que deixa a planta esticar/achatar) */
+      const desTela = require('../lib/checkout/painel/mapa-galpao').esticavel(des);
+      assert.deepStrictEqual([html.split(desTela).length - 1, html.split(des).length - 1], [1, 0], pasta + ': o desenho (o que estica) entra inteiro, uma vez; o de px fixo, nenhuma');
+      assert.ok(html.indexOf('id="planta"') < html.indexOf(desTela) && html.indexOf(desTela) < html.indexOf('id="mapa"'), pasta + ': dentro da caixa da planta, antes da lista');
     }
   }
 

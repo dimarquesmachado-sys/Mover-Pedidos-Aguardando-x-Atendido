@@ -161,6 +161,7 @@ class El {
   contains(x) { return !!(x && x.dentroDe === this); }
   querySelector(sel) { return this.filhos[sel] || (this.filhos[sel] = new El(sel)); }
   focus(o) { this.focos = (this.focos || 0) + 1; this.focoOpc = o; } select() { this.selecoes = (this.selecoes || 0) + 1; }
+  getBoundingClientRect() { return { top: (this.topoNaPagina || 0) - (this.janela ? this.janela.pageYOffset || 0 : 0) }; }   /* o topo na JANELA, como o navegador */
   scrollIntoView(o) { this.rolou = (this.rolou || 0) + 1; this.rolouOpc = o; }
 }
 
@@ -171,8 +172,9 @@ function montar(o) {
   const paineis = ['planta', 'mapa', 'escolher', 'tudo'].map((n) => { const p = new El('painel-' + n); p.dataset.painel = n; return p; });
   const modos = ['bipar', 'planta', 'mapa', 'escolher', 'tudo'].map((n) => { const b = new El('modo-' + n); b.dataset.modo = n; return b; });
   const desenho = new El('desenho'); desenho.dataset.moldura = /data-moldura="([^"]+)"/.exec(HTML)[1];
+  desenho.style = { setProperty(k, v) { this[k] = v; } };   /* as variáveis --ex/--ey ficam no style, como no navegador */
   const celulas = () => [...el('mapa').innerHTML.matchAll(/data-predio="([^"]+)" aria-pressed/g)].map((m) => { const k = 'cel-' + m[1]; if (!els[k]) { els[k] = new El(k); els[k].dataset.predio = m[1]; } return els[k]; });
-  el('plantaRolagem').parentNode = el('casaPlanta'); el('plantaRolagem').clientWidth = opc.largura || 946;
+  el('plantaRolagem').parentNode = el('casaPlanta'); el('plantaRolagem').clientWidth = opc.largura || 946; el('planta').topoNaPagina = opc.topoPlanta || 0;
   const ouvDoc = {}, ouvJan = {};
   const document = {
     getElementById: el, addEventListener: (tp, f) => { ouvDoc[tp] = f; },
@@ -195,7 +197,7 @@ function montar(o) {
     const f = rotas[caminho];
     return resposta(200, f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho });
   };
-  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, addEventListener: (tp, f) => { ouvJan[tp] = f; },
+  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { ouvJan[tp] = f; },
     pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); } };
   const caixa = { document, fetch, window: janela, localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, console };
   vm.createContext(caixa);
@@ -522,6 +524,43 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     noMapa(); const r0 = det.rolou, p0 = t.el('predio').rolou || 0; t.el('planta').ouvintes.click(toque({ predio: 'A-07' }));
     assert.ok(emCasa() && det.rolou === r0 && t.el('predio').rolou === p0 + 1 && t.el('predio').rolouOpc.block === 'start', 'tocado na planta: embaixo dela, e a tela desce pro card do prédio');
     noMapa(); t.el('mapa').ouvintes.click(toque({ predio: 'A-05' }, { fileira: fA })); assert.ok(emCasa() && t.el('predio').hidden, 'fechou (tocou de novo): o card volta vazio'); }
+  { /* 01/12 (6) — o dono, no notebook: "tenta fazer a planta caber na tela. sem precisar rolar pra baixo. tem como? e
+       deixar ela mais larga também". Na tela larga a planta cabe no que SOBRA da 1ª tela (a janela menos onde ela começa
+       na página e a folga do fim): achata o que precisar (até 87%, com as letras do tamanho de sempre), o resto encolhe
+       tudo junto, e ela estica pros lados (até 160%) na largura que sobra. A tela dele: janela de 2194 × 1173, a planta
+       começando a 308 da página, 2128 de largura no card */
+    const t = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const des = t.caixa.document.querySelector('#planta .pl-desenho'), livre = 1173 - 308 - 64, k = livre / 947 / 0.87;
+    const tam = () => [des.style['--ex'], des.style['--ey'], des.style.transform, t.el('planta').style.width, t.el('planta').style.height];
+    assert.deepStrictEqual(tam(), ['1.6', '0.87', 'scale(' + k + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1184 * 1.6 * k) + 'px', livre + 'px'], 'cabe na altura que sobra; mais larga');
+    assert.ok(k > 0.97 && k < 0.98 && Math.round(1184 * 1.6 * k) > 1184 * 1.5, 'as letras quase do tamanho natural; bem mais larga que os 1184 de antes');
+    assert.deepStrictEqual([t.el('zoomMenos').disabled, t.el('zoomMais').disabled, t.el('zoomInteira').attrs['aria-pressed']], [true, false, 'true'], '"ver inteira" é isso: − não tem mais pra onde ir');
+    /* a página rolada não muda a conta (o topo é o da PÁGINA, não o da janela) */
+    t.janela.pageYOffset = 200; t.el('planta').janela = t.janela; t.ouvJan.resize();
+    assert.strictEqual(t.el('planta').style.height, livre + 'px', 'rolar não muda o tamanho');
+    t.janela.pageYOffset = 0;
+    /* + aumenta tudo junto a partir dali (o que estica vai diminuindo, até a planta ocupar a largura e rolar de lado) */
+    t.clicar({ acao: 'zoom', zoom: 'mais' });
+    const k2 = Math.round(k * 1.25 * 100) / 100;
+    assert.deepStrictEqual(tam(), [String(2128 / 1184 / k2), '0.87', 'scale(' + k2 + ') translate(' + (-48 * (2128 / 1184 / k2)) + 'px,' + (-128 * 0.87) + 'px)', '2128px', Math.round(947 * 0.87 * k2) + 'px'], 'zoom: a largura do card, mais alta que a tela');
+    t.clicar({ acao: 'zoom', zoom: 'menos' });
+    assert.deepStrictEqual([tam()[4], t.guardado.galpao_planta_zoom], [livre + 'px', 'inteira'], '− volta pro "cabe na tela"');
+    /* sem escolha guardada (o automático): na tela larga também cabe */
+    const au = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
+    assert.strictEqual(au.el('planta').style.height, livre + 'px', 'o automático também cabe na tela');
+    /* janela folgada (mais alta que a planta): nada achata, e ela CRESCE além do tamanho natural (até 160%) */
+    const gr = montar({ janela: 3840, alturaJanela: 2000, largura: 3700, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const dg = gr.caixa.document.querySelector('#planta .pl-desenho');
+    assert.deepStrictEqual([dg.style['--ey'], dg.style['--ex'], dg.style.transform, gr.el('planta').style.height], ['1', '1.6', 'scale(1.6) translate(' + (-48 * 1.6) + 'px,-128px)', Math.round(947 * 1.6) + 'px']);
+    /* notebook pequeno (1366 × 650): embaixo do título não dá pra caber legível — ela ganha UMA TELA inteira (a pessoa
+       rola até a planta e vê o galpão todo) */
+    const nb = montar({ janela: 1366, alturaJanela: 650, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    assert.deepStrictEqual([nb.el('planta').style.height, nb.el('planta').style.width, nb.caixa.document.querySelector('#planta .pl-desenho').style['--ey']], [(650 - 64) + 'px', '1300px', '0.87']);
+    /* janela baixinha (não cabe nem numa tela, legível) e tela estreita (celular, tablet em pé): como era — só a largura */
+    const bx = montar({ janela: 1366, alturaJanela: 480, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    assert.deepStrictEqual([bx.el('planta').style.height, bx.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], bx.caixa.document.querySelector('#planta .pl-desenho').style['--ex']], ['947px', '1', String(1300 / 1184)]);
+    const ce = montar({ janela: 899, alturaJanela: 1173, largura: 860, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    assert.deepStrictEqual([ce.el('planta').style.height, ce.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], ce.caixa.document.querySelector('#planta .pl-desenho').style.transform], [Math.round(947 * 860 / 1184) + 'px', '1', 'scale(' + (860 / 1184) + ') translate(-48px,-128px)']); }
   { /* "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo; hoje só deixa dar zoom in" */
     const t = montar({ largura: 360 }); await folga();
     const des = t.caixa.document.querySelector('#planta .pl-desenho'), escala = () => Number(/^scale\(([\d.]+)\)/.exec(des.style.transform)[1]);
@@ -538,6 +577,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     for (let i = 0; i < 12; i++) t.clicar({ acao: 'zoom', zoom: 'mais' });
     assert.deepStrictEqual([escala(), t.el('zoomMais').disabled, t.el('planta').style.width], [1.6, true, Math.round(1184 * 1.6) + 'px'], 'teto de 160%');
     t.clicar({ acao: 'zoom', zoom: 'menos' }); assert.deepStrictEqual([escala(), t.el('zoomMais').disabled], [1.28, false]);
+    assert.deepStrictEqual([des.style['--ex'], des.style['--ey']], ['1', '1'], 'no celular a planta não estica nem achata');
     /* o navegador lembra (a mesma chave da tela de Endereços); lixo guardado = o automático */
     const t2z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'inteira' } }); await folga();
     assert.ok(/^scale\(0\.304/.test(t2z.caixa.document.querySelector('#planta .pl-desenho').style.transform) && t2z.el('zoomInteira').attrs['aria-pressed'] === 'true');
@@ -644,7 +684,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* a montagem: o mapa, o inventário e a planta entram INTEIROS; um "</script" num deles fecharia a página no meio */
   { const fs = require('fs'), caminho = require.resolve('../lib/checkout/painel/localizacao'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
     assert.ok(HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/inventario-galpao.js'), 'utf8')) && HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/mapa-galpao.js'), 'utf8')) &&
-      HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8')), 'os arquivos de produção inteiros');
+      HTML.includes(require('../lib/checkout/painel/mapa-galpao').esticavel(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8'))), 'os arquivos de produção inteiros (a planta, na versão que estica — 01/12 (6))');
+    /* a planta que vai pra tela NÃO tem mais posição nem tamanho fixos em px (senão não estica nem achata) */
+    { const des = /<div class="pl-desenho"[\s\S]*?<\/button>\n<\/div>/.exec(HTML)[0];
+      assert.ok(!/[\s;"](left|width|top|height): -?\d/.test(des) && des.includes('data-predio="A-20" aria-label="A-20" aria-pressed="false" style="left: calc(var(--ex, 1) * 234px); top: calc(var(--ey, 1) * 151px); width: calc(var(--ex, 1) * 61px); height: calc(var(--ey, 1) * 56px)"'), 'o desenho da tela estica (--ex) e achata (--ey)'); }
     assert.ok(HTML.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}') && HTML.includes('.pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}') &&
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(HTML), 'Localização: planta escura, verde e amarelo vivo');
     for (const pasta of ['amb-checkout-offline', 'good-checkout-offline']) assert.ok(tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js'))).includes('raiz.InventarioGalpao = api'), pasta);
@@ -673,7 +716,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     const h2 = t.el('local').innerHTML;
     assert.ok(h2.indexOf('<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">A-02-01-02</span><span class="tipo">porta-palete · nível 01 · apartamento 02 (direita) · 1 produto · 7 un.</span>') === 0, h2.slice(0, 260));
-    assert.ok(/<div class="sub formas"><div class="forma"><b>✏️ Contei<\/b><label class="quem">Quantidade aqui \(substitui os 7\)<br><input class="qc" [^>]*><\/label><button class="principal" data-acao="salvarq">Salvar<\/button><div class="msg" data-mc><\/div><\/div>/.test(h2), 'o Contei aberto');
+    /* 01/12 (6) — o dono: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas entenderem ao invés de contei" —
+       o nome na tela (o que ele faz não muda: o número lançado SUBSTITUI o que estava contado ali) */
+    assert.ok(h2.includes('<b>✏️ Contagem Total</b>') && !/Contei/.test(h2), 'o quadro da contagem se chama Contagem Total');
+    assert.ok(/<div class="sub formas"><div class="forma"><b>✏️ Contagem Total<\/b><label class="quem">Quantidade aqui \(substitui os 7\)<br><input class="qc" [^>]*><\/label><button class="principal" data-acao="salvarq">Salvar<\/button><div class="msg" data-mc><\/div><\/div>/.test(h2), 'o Contei aberto');
     /* 01/12 (5) — o dono: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei sempre
        aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local": o Mover nasce FECHADO — um botão, e o
        quadro dele vazio e escondido, logo depois do Contei */
@@ -808,7 +854,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        paradinha de busca tinha que tá em cima": o campo de bipar, depois o submenu, depois o que o submenu mostra */
     { const iBusca = HTML.indexOf('<div class="carta" id="cartaBusca">'), iCampo = HTML.indexOf('<input id="fIr"'), iModos = HTML.indexOf('<div class="modos" role="tablist"'), iPlanta = HTML.indexOf('<div class="carta" data-painel="planta"');
       assert.ok(iBusca > 0 && iBusca < iCampo && iCampo < iModos && iModos < iPlanta, 'a ordem: busca → submenu → planta/mapa: ' + [iBusca, iCampo, iModos, iPlanta]);
-      assert.ok(HTML.includes('.modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}')); }
+      /* 01/12 (6) — "e centraliza os menus submenus": o submenu no meio da tela */
+      assert.ok(HTML.includes('.modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}'), 'o submenu centralizado'); }
+    /* a ajuda do fim da tela fala o mesmo nome do quadro: Contagem Total (não mais "Contei") */
+    assert.ok(HTML.includes('<b>✏️ Contagem Total</b> troca a quantidade daquela posição (não soma). <b>➡️ Mover</b> leva de uma posição pra outra.') && !/>✏️ Contei</.test(HTML), 'a ajuda com o nome novo');
     /* 01/12 — O PRÉDIO DESENHADO. "ao invés de viga cinza, faz viga laranja": a cor da viga do porta-palete é LARANJA (o
        tom, medido na cor escrita na página) e é ela que pinta a viga; a estante tem a dela (aço claro) */
     { const viga = /\n  \.pp\{[^}]*--cor-viga:(#[0-9a-f]{6});/.exec(HTML)[1], [r, g, b] = [1, 3, 5].map((i) => parseInt(viga.slice(i, i + 2), 16));
@@ -844,7 +893,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l12 \(/.test(HTML)); }
+    assert.ok(/· build l13 \(/.test(HTML)); }
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });

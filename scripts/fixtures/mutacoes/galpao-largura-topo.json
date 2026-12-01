@@ -47,14 +47,14 @@
   {
    "nome": "w7 Localização: os atalhos voltam pra baixo da linha do título",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    <span class=\"empresa\">{{NOME}}</span>\n    {{ATALHOS}}\n  </div>\n",
-   "para": "    <span class=\"empresa\">{{NOME}}</span>\n  </div>\n  {{ATALHOS}}\n"
+   "de": "      <span class=\"empresa\">{{NOME}}</span>\n    </div>\n    {{ATALHOS}}\n  </div>\n",
+   "para": "      <span class=\"empresa\">{{NOME}}</span>\n    </div>\n  </div>\n  {{ATALHOS}}\n"
   },
   {
    "nome": "w8 Aprovar: os atalhos voltam pra baixo da linha do título",
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
-   "de": "    <span class=\"empresa\">{{NOME}}</span>\n    {{ATALHOS}}\n  </div>\n",
-   "para": "    <span class=\"empresa\">{{NOME}}</span>\n  </div>\n  {{ATALHOS}}\n"
+   "de": "      <span class=\"empresa\">{{NOME}}</span>\n    </div>\n    {{ATALHOS}}\n  </div>\n",
+   "para": "      <span class=\"empresa\">{{NOME}}</span>\n    </div>\n  </div>\n  {{ATALHOS}}\n"
   },
   {
    "nome": "w9 Endereços: os atalhos voltam pra baixo da linha do título",
@@ -77,19 +77,19 @@
   {
    "nome": "w12 Endereços: o 🖨️ sai da ponta direita",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": ".bt-imp{flex:none;margin-left:auto;",
-   "para": ".bt-imp{flex:none;"
+   "de": ".bt-imp{flex:none;grid-column:3;margin-left:auto;",
+   "para": ".bt-imp{flex:none;grid-column:3;"
   },
   {
    "nome": "w13 Endereços: a linha do título não quebra quando não cabe",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}\n  .top .tit",
-   "para": "  .top{display:flex;align-items:center;gap:11px;padding:20px 0 8px}\n  .top .tit"
+   "de": "  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }\n  .top .tit",
+   "para": "  @media (max-width:1279px){ .top{display:flex} }\n  .top .tit"
   },
   {
    "nome": "w14 a barra no título com a margem de quando era faixa sozinha",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  '.top>.atalhos[data-barra=\"galpao\"]{flex:0 1 auto;min-width:0;margin:0}' +\n",
+   "de": "  '.top>.atalhos[data-barra=\"galpao\"]{flex:0 1 auto;min-width:0;margin:0 auto;grid-column:2}' +\n",
    "para": ""
   },
   {

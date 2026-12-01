@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e17 (01/12: a tela vai até a borda da janela (era 980px), os atalhos sobem pra linha do título e a planta fica no
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e18 (01/12: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
+  e17: a tela vai até a borda da janela (era 980px), os atalhos sobem pra linha do título e a planta fica no
   meio do card — o mesmo esquema da 📍 Localização; e16: na placa de coluna, a linha que diz de quem é a continuação foi do alto pro RODAPÉ (abaixo do corte) e o N#
   com a seta fica na altura do código de barras; na PRÉVIA, a legenda sai de dentro do quadro branco — o quadro é só a etiqueta; e15: 📄 BAIXAR PDF — as mesmas etiquetas num arquivo, uma por página no tamanho do rolo, pra imprimir de
   outro computador; na primeira impressão e no mapa; e a versão da tela passa a aparecer ao lado do nome da empresa; e14: a placa de coluna num desenho só — 3 espaços por etiqueta, só a primeira com o cabeçalho; a
@@ -43,7 +44,12 @@
   .wrap{margin:0 auto}
   .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
   /* 01/12 — os atalhos ficam na linha do título, depois do nome da empresa; o 🖨️ Impressoras continua na ponta direita */
-  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
+  /* 01/12 (6) — o dono: "e centraliza os menus submenus". O título fica à esquerda e a barra de atalhos NO MEIO da
+     janela: as colunas dos dois lados têm a mesma largura (título comprido: a barra fica o mais no meio que der, sem
+     encostar nele). Janela que não dá uma linha: volta a fileira que quebra — a barra desce, no meio */
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
   .top .tit{flex:0 1 auto;min-width:0;display:flex;align-items:baseline;gap:2px 11px;flex-wrap:wrap}
   .top h1{font-size:19px;font-weight:600;margin:0}
   .top .empresa{font-size:14px;color:var(--calmo)}
@@ -52,7 +58,7 @@
      painel onde cada uma é dita por extenso. A bolinha é o QZ (verde ligado, vermelho desligado). Ele ainda perguntou, vendo
      o painel: "o padrão não deveria vir 10×15? por que aparece 4×2,5? isso é pras estantes, não?" — por isso cada linha diz
      PRA QUE serve: as grandes são "o padrão"; a pequena, "só das estantes" */
-  .bt-imp{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 11px;font-size:14px}
+  .bt-imp{flex:none;grid-column:3;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 11px;font-size:14px}
   .bt-imp i{width:9px;height:9px;border-radius:50%;background:var(--difere)}
   .bt-imp.on i{background:var(--confere)}
   .bt-imp[aria-expanded="true"]{border-color:var(--girassol)}
@@ -169,8 +175,10 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo"></div>
-    <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e17</span></span></div>
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e18</span></span></div>
+    </div>
     {{ATALHOS}}
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
   </div>
@@ -542,9 +550,13 @@ function ajustarPlanta(){
   const d = document.querySelector('#planta .pl-desenho');
   if (!d || $('plantaRolagem').hidden) return null;
   const [mx, my, mw, mh] = String(d.dataset.moldura || '0 0 1587 1123').split(' ').map(Number);
-  const e = M.escalaPlanta($('plantaRolagem').clientWidth, mw, zoomPl), k = e.k;
-  d.style.transform = 'scale(' + k + ') translate(' + (-mx) + 'px,' + (-my) + 'px)';
-  $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';
+  /* 01/12 (6) — na tela larga a planta CABE na tela (achata o que precisar na altura) e estica pros lados no que sobra
+     de largura: --ex e --ey mexem só nas posições e nos tamanhos; as letras ficam como são */
+  const livre = M.alturaLivre(window.innerHeight, $('planta').getBoundingClientRect().top + window.pageYOffset, mh, window.innerWidth);
+  const e = M.escalaPlanta($('plantaRolagem').clientWidth, mw, zoomPl, livre, mh), k = e.k;
+  d.style.setProperty('--ex', String(e.ex)); d.style.setProperty('--ey', String(e.ey));
+  d.style.transform = 'scale(' + k + ') translate(' + (-mx * e.ex) + 'px,' + (-my * e.ey) + 'px)';
+  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';
   $('zoomMenos').disabled = k <= e.caber + 0.001; $('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;
   $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));
   return e;

@@ -33,6 +33,7 @@ function bitsComRotulo(rotulo, W, H) {
 class El {
   constructor(id) { this.id = id; this.textContent = ''; this._html = ''; this.filhos = []; this.className = ''; this.value = ''; this.disabled = false; this.attrs = {}; this.ouvintes = {}; this.firstChild = { nodeValue: '' }; this.dataset = {}; this.title = ''; this.style = {}; }
   click() { this.cliques = (this.cliques || 0) + 1; }
+  getBoundingClientRect() { return { top: (this.topoNaPagina || 0) - (this.janela ? this.janela.pageYOffset || 0 : 0) }; }   /* o topo na JANELA, como o navegador */
   remove() { this.removido = true; }
   set innerHTML(v) { this._html = String(v); this.filhos = []; }
   get innerHTML() { return this._html; }
@@ -74,7 +75,7 @@ function montar(opcoes) {
   };
   const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   /* os botões da planta desenhada, do HTML que a rota entrega */
-  const desenho = Object.assign(new El('desenho'), { style: {} });
+  const desenho = Object.assign(new El('desenho'), { style: { setProperty(k, v) { this[k] = v; } } });   /* as variáveis --ex/--ey ficam no style, como no navegador */
   desenho.dataset.moldura = /data-moldura="([^"]+)"/.exec(html)[1];
   const botoesPlanta = [...html.matchAll(/<button type="button" class="pl" data-predio="([^"]+)"/g)].map((m) => m[1]).concat(o.extra || []).map((c) => { const b = new El('pl'); b.dataset.predio = c; return b; });
   const celulas = () => (els.mapa && els.mapa.innerHTML ? [...els.mapa.innerHTML.matchAll(/data-predio="([^"]+)"/g)].map((m) => ({ dataset: { predio: m[1] }, setAttribute() {} })) : []);
@@ -84,9 +85,9 @@ function montar(opcoes) {
     querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : null),
     querySelectorAll: (sel) => (sel === '#planta .pl' ? botoesPlanta : sel === '#mapa .cel, #planta .pl' ? celulas().concat(botoesPlanta) : []),
   };
-  el('plantaRolagem').clientWidth = o.largura || 946; el('planta').style = {};
+  el('plantaRolagem').clientWidth = o.largura || 946; el('planta').style = {}; el('planta').topoNaPagina = o.topoPlanta || 0;
   const ouvintesJanela = {};
-  const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: o.janela || 1280,
+  const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: o.janela || 1280, innerHeight: o.alturaJanela, pageYOffset: o.rolado || 0,
     localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } },
     addEventListener: (t, f) => { ouvintesJanela[t] = f; },
     Blob: global.Blob, Response: global.Response, CompressionStream: global.CompressionStream,
@@ -426,7 +427,39 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     w.verMapa('planta');
     assert.strictEqual(t.desenho.style.transform, 'scale(' + (700 / 1184) + ') translate(-48px,-128px)', 'mostrar de novo reajusta');
     el('plantaRolagem').clientWidth = 2000; t.ouvintesJanela.resize();
-    assert.strictEqual(t.desenho.style.transform, 'scale(1) translate(-48px,-128px)', 'nunca maior que o desenho');
+    /* sem a altura da janela (aqui o teste não deu): nunca maior que o desenho — mas ESTICA pros lados no que sobra de
+       largura (até 160%), e o recorte da moldura acompanha */
+    assert.deepStrictEqual([t.desenho.style.transform, t.desenho.style['--ex'], t.desenho.style['--ey'], el('planta').style.width, el('planta').style.height], ['scale(1) translate(-76.80000000000001px,-128px)', '1.6', '1', Math.round(1184 * 1.6) + 'px', '947px'], 'nunca maior que o desenho; estica na largura');
+    el('plantaRolagem').clientWidth = 946; t.ouvintesJanela.resize();
+    assert.deepStrictEqual([t.desenho.style.transform, t.desenho.style['--ex']], ['scale(' + k + ') translate(-48px,-128px)', '1'], 'voltou a caber justa: sem esticar');
+  }
+  { /* 01/12 (6) — o dono, no notebook: "tenta fazer a planta caber na tela. sem precisar rolar pra baixo […] e deixar ela
+       mais larga também". Nos Endereços a planta fica mais pra baixo na página (depois da primeira impressão): ela ganha
+       UMA TELA INTEIRA (a janela menos a folga). Faltando pouco, só ACHATA (as letras ficam do tamanho de sempre) e
+       estica pros lados até a largura do card */
+    const g = montar({ janela: 1920, largura: 1854, alturaJanela: 950, topoPlanta: 1400, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
+    await new Promise((r) => setImmediate(r));
+    const livre = 950 - 64, ex = 1854 / 1184, ey = livre / 947;
+    assert.deepStrictEqual([g.desenho.style['--ex'], g.desenho.style['--ey'], g.desenho.style.transform, g.el('planta').style.width, g.el('planta').style.height],
+      [String(ex), String(ey), 'scale(1) translate(' + (-48 * ex) + 'px,' + (-128 * ey) + 'px)', '1854px', livre + 'px'], 'a planta numa tela só, na largura toda: ' + JSON.stringify(g.desenho.style));
+    /* janela mais baixa: achata até o limite (87%, onde o texto ainda cabe nas caixas) e o que falta encolhe tudo junto;
+       estica até 160% */
+    const b = montar({ janela: 1920, largura: 1854, alturaJanela: 700, topoPlanta: 1400, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
+    await new Promise((r) => setImmediate(r));
+    const kb = (700 - 64) / 947 / 0.87;
+    assert.deepStrictEqual([b.desenho.style['--ex'], b.desenho.style['--ey'], b.desenho.style.transform, b.el('planta').style.width, b.el('planta').style.height],
+      ['1.6', '0.87', 'scale(' + kb + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1184 * 1.6 * kb) + 'px', (700 - 64) + 'px'], JSON.stringify(b.desenho.style));
+    /* a planta começando na 1ª tela (a 200 do alto da página): cabe no que sobra dali — e rolar a página não muda a
+       conta (o topo é o da PÁGINA, não o da janela) */
+    const p1 = montar({ janela: 1920, largura: 1854, alturaJanela: 1173, topoPlanta: 200, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
+    await new Promise((r) => setImmediate(r));
+    assert.strictEqual(p1.el('planta').style.height, (1173 - 200 - 64) + 'px', 'o que sobra da 1ª tela');
+    p1.caixa.pageYOffset = 150; p1.el('planta').janela = p1.caixa; p1.ouvintesJanela.resize();
+    assert.strictEqual(p1.el('planta').style.height, (1173 - 200 - 64) + 'px', 'rolar não muda o tamanho');
+    /* celular: como era — sem achatar, sem esticar, só a largura */
+    const c2 = montar({ janela: 390, largura: 358, alturaJanela: 800, topoPlanta: 300, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
+    await new Promise((r) => setImmediate(r));
+    assert.deepStrictEqual([c2.desenho.style['--ex'], c2.desenho.style['--ey'], c2.desenho.style.transform, c2.el('planta').style.height], ['1', '1', 'scale(' + (358 / 1184) + ') translate(-48px,-128px)', Math.round(947 * 358 / 1184) + 'px']);
   }
   { /* celular sem escolha: lista; escolhendo a planta, ela não encolhe abaixo de 55% (rola de lado) e fica lembrada */
     const c = montar({ janela: 390, largura: 358 });
@@ -470,10 +503,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        lado de mapa do galpão pra clicar instruções" */
     const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     /* no alto: a marca, o título com a empresa e UM botão 🖨️ — e logo o menu; nenhum chip de impressora */
-    assert.ok(/<div class="top">\s*<div class="logo"><\/div>\s*<div class="tit"><h1>Endereços e etiquetas<\/h1><span class="empresa">[^<]* · <span id="versaoTela"[^>]*>e\d+<\/span><\/span><\/div>\s*<style>[^<]*<\/style><nav class="atalhos" data-barra="galpao"[^>]*>(?:(?!<\/nav>)[\s\S])*<\/nav><details class="atalhos-cel" data-barra="galpao">(?:(?!<\/details>)[\s\S])*<\/details>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>\s*<div class="carta imp" id="painelImp" hidden>/.test(HTML), 'o alto, numa linha: a marca, o título com a empresa, os atalhos e o 🖨️ na ponta');
+    assert.ok(/<div class="top">\s*<div class="top-esq">\s*<div class="logo"><\/div>\s*<div class="tit"><h1>Endereços e etiquetas<\/h1><span class="empresa">[^<]* · <span id="versaoTela"[^>]*>e\d+<\/span><\/span><\/div>\s*<\/div>\s*<style>[^<]*<\/style><nav class="atalhos" data-barra="galpao"[^>]*>(?:(?!<\/nav>)[\s\S])*<\/nav><details class="atalhos-cel" data-barra="galpao">(?:(?!<\/details>)[\s\S])*<\/details>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>\s*<div class="carta imp" id="painelImp" hidden>/.test(HTML), 'o alto, numa linha: a marca, o título com a empresa, os atalhos e o 🖨️ na ponta');
     /* 01/12 — o dono: "os botões ali localização endereço, não dá pra colocar já lá em cima, depois do Girassol?": o 🖨️
        continua na ponta direita (margin-left:auto) e o título não estica mais (senão empurrava os atalhos pra longe do nome) */
-    assert.ok(HTML.includes('.top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}') && HTML.includes('.top .tit{flex:0 1 auto;') && HTML.includes('.bt-imp{flex:none;margin-left:auto;'), 'a linha do título quebra se não couber; título sem esticar; 🖨️ na ponta');
+    /* 01/12 (6) — "e centraliza os menus submenus": o alto vira três colunas — o título (.top-esq), a barra NO MEIO e o
+       🖨️ na 3ª, na ponta; as duas de fora com a mesma largura. Janela estreita: volta a fileira que quebra */
+    assert.ok(HTML.includes('.top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}') && HTML.includes('.top-esq{display:flex;align-items:center;gap:11px;min-width:0}') &&
+      HTML.includes('@media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }') && HTML.includes('.top .tit{flex:0 1 auto;') && HTML.includes('.bt-imp{flex:none;grid-column:3;margin-left:auto;'), 'título à esquerda, barra no meio, 🖨️ na ponta; janela estreita quebra a linha');
     const iMenu = HTML.indexOf('<details class="atalhos-cel"'), iPainel = HTML.indexOf('<div class="carta imp" id="painelImp" hidden>'), iPrim = HTML.indexOf('id="cartaPrim"');
     assert.ok(iMenu > 0 && iPainel > iMenu && iPrim > iPainel, 'o painel das impressoras nasce fechado, DEPOIS do menu');
     const painel = HTML.slice(iPainel, iPrim);
