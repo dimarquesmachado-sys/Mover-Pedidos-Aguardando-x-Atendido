@@ -74,8 +74,8 @@
   {
    "nome": "r2 imprimir não cadastra",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: true });",
-   "para": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: false });"
+   "de": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: true });\n      novos += j.novos || 0;\n      const f = E.filaPrimeira(j.enderecos, opc);\n      if (!f.ok) throw new Error(f.erro);\n      prog.total = f.fila.length;",
+   "para": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: false });\n      novos += j.novos || 0;\n      const f = E.filaPrimeira(j.enderecos, opc);\n      if (!f.ok) throw new Error(f.erro);\n      prog.total = f.fila.length;"
   },
   {
    "nome": "r3 a conferência velha libera o imprimir",
@@ -92,8 +92,8 @@
   {
    "nome": "r5 dois rolos na mesma impressora passam na conferência",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    const rolos = primRolos(soma);\n    if (rolos) throw new Error(rolos);\n",
-   "para": ""
+   "de": "    const rolos = primRolos(soma);\n    if (rolos) {",
+   "para": "    const rolos = '';\n    if (rolos) {"
   },
   {
    "nome": "r6 dois rolos na mesma impressora passam na hora de imprimir",
@@ -152,8 +152,8 @@
   {
    "nome": "r16 parou e nunca mais libera",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    imprimindoPrim = false;\n    $('btPrimImprimir').disabled = !primAtual;",
-   "para": "    $('btPrimImprimir').disabled = !primAtual;"
+   "de": "    imprimindoPrim = false;\n    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();\n  }\n}\n/* o PDF do que foi conferido",
+   "para": "    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();\n  }\n}\n/* o PDF do que foi conferido"
   },
   {
    "nome": "r17 o resumo diz impressora pequena sem ela estar escolhida",
@@ -176,8 +176,8 @@
   {
    "nome": "r20 a lista dos cadastrados não recarrega",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    $('btPrimImprimir').disabled = !primAtual; $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();",
-   "para": "    $('btPrimImprimir').disabled = !primAtual; $('btPrimVer').disabled = !primRuas().length;"
+   "de": "    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();\n  }\n}\n/* o PDF do que foi conferido",
+   "para": "    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n  }\n}\n/* o PDF do que foi conferido"
   },
   {
    "nome": "r21 a rua em que parou segue pra próxima",

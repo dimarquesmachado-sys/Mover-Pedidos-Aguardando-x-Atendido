@@ -1,0 +1,360 @@
+{
+ "origem": "PDF das etiquetas do galpão (01/12 — o dono, de outro computador: \"se eu quiser imprimir do meu, preciso do PDF. disponibiliza por favor essa opção\")",
+ "_nota": "lib/checkout/painel/pdf-etiquetas.js (o arquivo), E.bitsDoCanvas (os pontos na orientação do rolo), e os botões 📄 Baixar PDF da primeira impressão e do mapa em enderecos.html",
+ "testes": [
+  "scripts/teste-galpao-pdf-etiquetas.js",
+  "scripts/teste-galpao-primeira-impressao.js",
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-enderecos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 os pontos entram de trás pra frente no byte",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "|= 0x80 >> (x & 7);",
+   "para": "|= 1 << (x & 7);"
+  },
+  {
+   "nome": "m2 a linha da imagem não fecha em byte inteiro",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "var porLinha = Math.ceil(W / 8), saida",
+   "para": "var porLinha = Math.floor(W / 8), saida"
+  },
+  {
+   "nome": "m3 a imagem sai em negativo (preto por branco)",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "/BitsPerComponent 1 /Decode [1 0]'",
+   "para": "/BitsPerComponent 1 /Decode [0 1]'"
+  },
+  {
+   "nome": "m4 a página em pontos de tela, não em milímetros",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "var lp = num(p.larguraMm * PT_POR_MM), ap = num(p.alturaMm * PT_POR_MM);",
+   "para": "var lp = num(p.larguraMm), ap = num(p.alturaMm);"
+  },
+  {
+   "nome": "m5 a tabela não sabe onde começa a imagem",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "      inicio[img] = pos;\n",
+   "para": ""
+  },
+  {
+   "nome": "m6 o arquivo diz uma página a menos",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "'<< /Type /Pages /Count ' + N + ' /Kids",
+   "para": "'<< /Type /Pages /Count ' + (N - 1) + ' /Kids"
+  },
+  {
+   "nome": "m7 a imagem comprimida vai sem dizer que está comprimida",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "(p.comprimida ? ' /Filter /FlateDecode' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m8 a imagem crua diz que está comprimida",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "(p.comprimida ? ' /Filter /FlateDecode' : '')",
+   "para": "' /Filter /FlateDecode'"
+  },
+  {
+   "nome": "m9 aceita imagem crua de tamanho errado",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "if (!p.comprimida && p.dados.length !== Math.ceil(p.W / 8) * p.H) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m10 aceita arquivo sem etiqueta nenhuma",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "if (!paginas || !paginas.length) throw",
+   "para": "if (!paginas) throw"
+  },
+  {
+   "nome": "m11 o milímetro vira ponto na conta errada",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "var PT_POR_MM = 72 / 25.4;",
+   "para": "var PT_POR_MM = 72 / 25;"
+  },
+  {
+   "nome": "m12 o título do arquivo sai embaralhado",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "var h = 'FEFF';",
+   "para": "var h = 'FFFE';"
+  },
+  {
+   "nome": "m13 a imagem não cobre a página",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "var desenho = 'q ' + lp + ' 0 0 ' + ap + ' 0 0 cm /Im Do Q';",
+   "para": "var desenho = 'q ' + lp + ' 0 0 ' + lp + ' 0 0 cm /Im Do Q';"
+  },
+  {
+   "nome": "m14 a tabela começa uma linha antes",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "    var tabela = pos, linhas",
+   "para": "    var tabela = pos - 1, linhas"
+  },
+  {
+   "nome": "m15 a página sem tamanho passa",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "if (!(p.larguraMm > 0) || !(p.alturaMm > 0)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m16 a página sem imagem passa",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "if (!(p.W > 0) || !(p.H > 0) || !p.dados || !p.dados.length) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m17 empacotar aceita a imagem com pontos faltando",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "if (!bits || bits.length !== W * H) throw",
+   "para": "if (!bits) throw"
+  },
+  {
+   "nome": "m18 a altura da página é a largura",
+   "arquivo": "lib/checkout/painel/pdf-etiquetas.js",
+   "de": "/MediaBox [0 0 ' + lp + ' ' + ap + ']",
+   "para": "/MediaBox [0 0 ' + lp + ' ' + lp + ']"
+  },
+  {
+   "nome": "b1 a etiqueta 10×15 vai pro PDF (e pra Zebra) sem girar",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (T.girar) return { bits: girar(bits, T.W, T.H), W: T.H, H: T.W };",
+   "para": "    if (false) return { bits: girar(bits, T.W, T.H), W: T.H, H: T.W };"
+  },
+  {
+   "nome": "b2 o ZPL deixa de sair dos mesmos pontos",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    return zplDeBits(b.bits, b.W, b.H);",
+   "para": "    return zplDeBits(b.bits, b.H, b.W);"
+  },
+  {
+   "nome": "j1 a tela não leva o que escreve o PDF",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  html = html.split('/*{{PDF_JS}}*/').join(_pdf);\n",
+   "para": ""
+  },
+  {
+   "nome": "s1 o PDF não cadastra as posições",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: true });\n      novos += j.novos || 0;\n      const f = E.filaPrimeira(j.enderecos, opc);\n      if (!f.ok) throw new Error(f.erro);\n      for (const x of f.fila) {",
+   "para": "      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: false });\n      novos += j.novos || 0;\n      const f = E.filaPrimeira(j.enderecos, opc);\n      if (!f.ok) throw new Error(f.erro);\n      for (const x of f.fila) {"
+  },
+  {
+   "nome": "s2 a bandeja entra no arquivo do rolo 10×15",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const ROLO_DE = { '10x15': '10x15', placa: '10x15', '10x5': '10x5', '4x2.5': '4x2.5' };",
+   "para": "const ROLO_DE = { '10x15': '10x15', placa: '10x15', '10x5': '10x5', '4x2.5': '10x15' };"
+  },
+  {
+   "nome": "s3 a placa de coluna fica sem rolo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const ROLO_DE = { '10x15': '10x15', placa: '10x15',",
+   "para": "const ROLO_DE = { '10x15': '10x15', placa: 'placa',"
+  },
+  {
+   "nome": "s4 etiqueta fora do tamanho do rolo entra no arquivo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (b.W !== mm[0] * 8 || b.H !== mm[1] * 8) throw new Error(",
+   "para": "  if (false) throw new Error("
+  },
+  {
+   "nome": "s5 a página da bandeja com o tamanho errado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'4x2.5': [40, 25] };",
+   "para": "'4x2.5': [25, 40] };"
+  },
+  {
+   "nome": "s6 o Imprimir roda mesmo com o aviso dos rolos",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!primAtual || primAtual.soPdf || imprimindoPrim) return;",
+   "para": "  if (!primAtual || imprimindoPrim) return;"
+  },
+  {
+   "nome": "s7 o botão Imprimir libera com o aviso dos rolos",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('btPrimImprimir').disabled = imprimindoPrim || !primAtual || !!primAtual.soPdf;",
+   "para": "  $('btPrimImprimir').disabled = imprimindoPrim || !primAtual;"
+  },
+  {
+   "nome": "s8 o botão do PDF não trava durante o trabalho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('btPrimPdf').disabled = imprimindoPrim || !primAtual;",
+   "para": "  $('btPrimPdf').disabled = !primAtual;"
+  },
+  {
+   "nome": "s9 o botão do PDF libera sem conferir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('btPrimPdf').disabled = imprimindoPrim || !primAtual;",
+   "para": "  $('btPrimPdf').disabled = imprimindoPrim;"
+  },
+  {
+   "nome": "s10 dois PDFs ao mesmo tempo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!primAtual || imprimindoPrim) return;\n  const { partes, opc } = primAtual;\n  imprimindoPrim = true; primBotoes(); $('btPrimVer').disabled = true;\n  const rolos = {}, ordem = [];",
+   "para": "  if (!primAtual) return;\n  const { partes, opc } = primAtual;\n  imprimindoPrim = true; primBotoes(); $('btPrimVer').disabled = true;\n  const rolos = {}, ordem = [];"
+  },
+  {
+   "nome": "s11 a imagem nunca é comprimida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (typeof CompressionStream !== 'function' || typeof Response !== 'function' || typeof Blob !== 'function') return null;",
+   "para": "  if (true) return null;"
+  },
+  {
+   "nome": "s12 o arquivo é montado mas não é entregue",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    document.body.appendChild(a); a.click(); a.remove();",
+   "para": "    document.body.appendChild(a); a.remove();"
+  },
+  {
+   "nome": "s13 o arquivo é entregue como texto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ type: 'application/pdf' }",
+   "para": "{ type: 'text/plain' }"
+  },
+  {
+   "nome": "s14 com o aviso dos rolos o PDF também fica travado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      primAtual = { partes, opc, soPdf: true };",
+   "para": "      primAtual = null;"
+  },
+  {
+   "nome": "s15 o aviso dos rolos não fala do PDF",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " + ' — ou baixe o PDF, que sai num arquivo por rolo', 'erro');",
+   "para": ", 'erro');"
+  },
+  {
+   "nome": "s16 o nome do arquivo não diz o rolo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "nome: 'etiquetas-' + oque + '-rolo-' + r + '.pdf', paginas: rolos[r]",
+   "para": "nome: 'etiquetas-' + oque + '.pdf', paginas: rolos[r]"
+  },
+  {
+   "nome": "s17 o galpão inteiro com nome de rua",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    const oque = partes.length === 1 ? 'rua-' + partes[0].rua : 'galpao';",
+   "para": "    const oque = 'rua-' + partes[0].rua;"
+  },
+  {
+   "nome": "s18 parou no meio e baixa o que tinha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    msg('msgPrim', '⚠️ o PDF não saiu' + (ruaAtual ? ' (parou na rua ' + ruaAtual + ')' : '') + ': ' + e.message + ' — ' + quantosSairam(e), 'erro');",
+   "para": "    baixarPdfs(ordem.map((r) => ({ nome: r + '.pdf', paginas: rolos[r], titulo: r }))); msg('msgPrim', '⚠️ o PDF não saiu' + (ruaAtual ? ' (parou na rua ' + ruaAtual + ')' : '') + ': ' + e.message + ' — ' + quantosSairam(e), 'erro');"
+  },
+  {
+   "nome": "s19 o erro não diz em que rua parou",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'⚠️ o PDF não saiu' + (ruaAtual ? ' (parou na rua ' + ruaAtual + ')' : '') + ': '",
+   "para": "'⚠️ o PDF não saiu: '"
+  },
+  {
+   "nome": "s20 as páginas saem fora de ordem (a última primeiro)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "        rolos[g.rolo].push(g.pagina);",
+   "para": "        rolos[g.rolo].unshift(g.pagina);"
+  },
+  {
+   "nome": "s21 depois do PDF o botão fica travado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    imprimindoPrim = false;\n    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();\n  }\n}\n\n/* o tamanho do \"um endereço só\"",
+   "para": "    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();\n  }\n}\n\n/* o tamanho do \"um endereço só\""
+  },
+  {
+   "nome": "s22 a versão na tela diferente da do arquivo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e15</span>",
+   "para": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e14</span>"
+  },
+  {
+   "nome": "n1 o PDF do mapa não cadastra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    const j = await api('/enderecos-gerar', Object.assign({}, corpo, { registrar: true }));\n    const it = itensParaImprimir(j.enderecos, tamanho);\n    if (!it.ok) throw new Error(it.erro);\n    if (!it.itens.length)",
+   "para": "    const j = await api('/enderecos-gerar', Object.assign({}, corpo, { registrar: false }));\n    const it = itensParaImprimir(j.enderecos, tamanho);\n    if (!it.ok) throw new Error(it.erro);\n    if (!it.itens.length)"
+  },
+  {
+   "nome": "n2 o PDF do mapa roda sem prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "async function mapaPdf(){\n  if (!mapaAtual || imprimindoMapa) return;",
+   "para": "async function mapaPdf(){\n  if (imprimindoMapa) return;"
+  },
+  {
+   "nome": "n3 o PDF do mapa entra no meio de outro trabalho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "async function mapaPdf(){\n  if (!mapaAtual || imprimindoMapa) return;",
+   "para": "async function mapaPdf(){\n  if (!mapaAtual) return;"
+  },
+  {
+   "nome": "n4 a prévia não libera o PDF",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (ui.pdf) $(ui.pdf).disabled = false;\n",
+   "para": ""
+  },
+  {
+   "nome": "n5 mudar a escolha não trava o PDF do mapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('btMapaImprimir').textContent = '🖨️ Imprimir'; $('btMapaPdf').disabled = true;",
+   "para": "$('btMapaImprimir').textContent = '🖨️ Imprimir';"
+  },
+  {
+   "nome": "n6 com a prévia a caminho o PDF do mapa fica solto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('btMapaImprimir').disabled = true; $('btMapaPdf').disabled = true; msg('msgMapa', 'montando…');",
+   "para": "$('btMapaImprimir').disabled = true; msg('msgMapa', 'montando…');"
+  },
+  {
+   "nome": "n7 imprimindo pelo mapa, o PDF fica solto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  imprimindoMapa = true; $('btMapaImprimir').disabled = true; $('btMapaPdf').disabled = true; $('btMapaVer').disabled = true;\n  try { await gerarEImprimir(corpo, tamanho, UI_MAPA); }",
+   "para": "  imprimindoMapa = true; $('btMapaImprimir').disabled = true; $('btMapaVer').disabled = true;\n  try { await gerarEImprimir(corpo, tamanho, UI_MAPA); }"
+  },
+  {
+   "nome": "n8 depois de imprimir, o PDF do mapa continua travado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaPdf').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }\n}\n\n/* ── 01/12 — o PDF DAS ETIQUETAS",
+   "para": "  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }\n}\n\n/* ── 01/12 — o PDF DAS ETIQUETAS"
+  },
+  {
+   "nome": "n9 o nome do arquivo de vários prédios leva só o primeiro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    const oque = corpo.predios.length === 1 ? corpo.predios[0] : corpo.predios.length + '-predios';",
+   "para": "    const oque = corpo.predios[0];"
+  },
+  {
+   "nome": "n10 o erro do PDF do mapa some",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  } catch (e) { msg('msgMapa', '⚠️ o PDF não saiu: ' + e.message + ' — ' + quantosSairam(e), 'erro'); }",
+   "para": "  } catch (e) { }"
+  },
+  {
+   "nome": "n11 depois do PDF do mapa tudo fica travado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "quantosSairam(e), 'erro'); }\n  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaPdf').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }",
+   "para": "quantosSairam(e), 'erro'); }\n  finally { $('btMapaImprimir').disabled = !mapaAtual; $('btMapaPdf').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }"
+  },
+  {
+   "nome": "n12 o PDF do mapa não diz quantas já existiam",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " + (j.ja ? ', ' + j.ja + ' já existia(m)' : '') + ' — imprima em \"tamanho real\"', 'ok');\n    carregarLista();",
+   "para": " + ' — imprima em \"tamanho real\"', 'ok');\n    carregarLista();"
+  },
+  {
+   "nome": "s23 a tela diz nenhum arquivo tendo baixado um",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  } catch (e) { e.entregues = entregues; throw e; }",
+   "para": "  } catch (e) { throw e; }"
+  },
+  {
+   "nome": "s24 conta o arquivo que não saiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      setTimeout(() => URL.revokeObjectURL(url), 60000);\n      entregues++;",
+   "para": "      setTimeout(() => URL.revokeObjectURL(url), 60000);"
+  },
+  {
+   "nome": "s25 sempre diz que algum arquivo saiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const quantosSairam = (e) => (e && e.entregues ? un(",
+   "para": "const quantosSairam = (e) => (true ? un("
+  }
+ ]
+}

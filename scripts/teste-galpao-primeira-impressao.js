@@ -14,6 +14,7 @@ const raiz = path.join(__dirname, '..');
 const P = require('../lib/galpao-planta');
 const ETQ = require('../lib/checkout/painel/etiqueta-endereco');
 const tela = require('../lib/checkout/painel/enderecos');
+const { lerPdf } = require('./_pdf-etiquetas-ler');
 
 const dePredios = (cods) => P.enderecosDosPredios(cods).enderecos;
 const rua = (l) => { const r = P.ruas().find((x) => x.rua === l); return r.impar.concat(r.par).map((p) => p.codigo); };
@@ -67,7 +68,18 @@ class El {
   appendChild(c) { this.filhos.push(c); return c; }
   scrollIntoView() {}
   getContext() { return this.ctx || (this.ctx = {}); }
+  click() { this.cliques = (this.cliques || 0) + 1; }
+  remove() { this.removido = true; }
 }
+/* os pontos de mentira da etiqueta (pro PDF): do tamanho do ROLO de verdade, com o rótulo escrito nos primeiros bytes da
+   imagem — dá pra ler, no arquivo baixado, qual etiqueta ficou em cada página */
+const ROLO_PONTOS = { '10x15': [800, 1200], placa: [800, 1200], '10x5': [800, 400], '4x2.5': [320, 200] };
+function bitsComRotulo(rotulo, W, H) {
+  const bits = new Uint8Array(W * H), b = Buffer.from(rotulo + '\0');
+  for (let k = 0; k < b.length; k++) for (let j = 0; j < 8; j++) bits[k * 8 + j] = (b[k] >> (7 - j)) & 1;
+  return bits;
+}
+const rotuloDaPagina = (pg) => pg.dados.subarray(0, pg.dados.indexOf(0)).toString();
 const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
 function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], impressos = [], destinos = [], guardado = Object.assign({}, opc.guardado);
@@ -95,6 +107,7 @@ function montar(o) {
     TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
     desenhar: (ctx, it, tam) => { ctx.rotulo = tam + ':' + it.codigo; }, desenharPlaca: (ctx, it) => { ctx.rotulo = 'placa:' + it.codigo + '/' + String(it.apto).padStart(2, '0') + '#' + it.parte; },
     zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + '^XZ',
+    bitsDoCanvas: (ctx, tam) => { const t = opc.pontos ? opc.pontos(ctx.rotulo, tam) : ROLO_PONTOS[tam]; return { bits: bitsComRotulo(ctx.rotulo, t[0], t[1]), W: t[0], H: t[1] }; },
   });
   let falhaQZ = opc.falhaQZ || (() => false);
   const qz = {
@@ -103,19 +116,30 @@ function montar(o) {
     configs: { create: (p) => ({ p }) },
     print: async (cfg, d) => { if (falhaQZ(impressos.length)) throw new Error('a impressora não respondeu'); impressos.push(d[0].data); destinos.push(cfg.p); },
   };
-  const document = { getElementById: el, createElement: (t) => new El(t), querySelector: () => null, querySelectorAll: () => [] };
+  /* os arquivos que a tela entrega ao navegador: o <a download> clicado e o Blob por trás do endereço dele */
+  const ancoras = [], blobs = {};
+  const document = { getElementById: el, createElement: (t) => { const e = new El(t); if (t === 'a') ancoras.push(e); return e; }, querySelector: () => null, querySelectorAll: () => [], body: new El('body') };
   const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: 1280,
     localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, addEventListener() {},
-    prompt: () => (opc.resposta ? opc.resposta() : null), alert() {} };
+    prompt: () => (opc.resposta ? opc.resposta() : null), alert() {},
+    Blob: global.Blob, Response: global.Response, CompressionStream: opc.semCompressao ? undefined : global.CompressionStream,
+    URL: { createObjectURL: (b) => { const n = Object.keys(blobs).length + 1; if (opc.falhaUrl && opc.falhaUrl(n)) throw new Error('o navegador recusou o arquivo'); blobs['blob:' + n] = b; return 'blob:' + n; }, revokeObjectURL() {} },
+    setTimeout: (f, ms) => { if (!ms) setImmediate(f); return 0; } };
   caixa.window = caixa;
   vm.createContext(caixa);
   const blocos = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   vm.runInContext(blocos.find((b) => b.includes('raiz.MapaGalpao = api')), caixa);
+  vm.runInContext(blocos.find((b) => b.includes('raiz.PdfEtiquetas = api')), caixa);   /* o que escreve o PDF: o de produção */
   vm.runInContext(blocos.find((b) => b.includes("const MOD = '")), caixa);
   /* as etiquetas que saíram, uma por uma, com a impressora: [['Zebra ZD220', 'placa:A-01/01#1'], …] */
   const saiu = () => impressos.flatMap((z, i) => z.split('\n').map((x) => [destinos[i], x.replace(/^\^XA|\^XZ$/g, '')]));
   const gerar = (registrar) => pedidos.filter((p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === registrar);
-  return { caixa, el, pedidos, impressos, destinos, guardado, saiu, gerar, trocarFalha: (fn) => { falhaQZ = fn; } };
+  /* os PDFs baixados, abertos pelo leitor independente: [{ nome, tipo, paginas: [rótulos], mm: [l, a], comprimida, titulo }] */
+  const baixados = async () => Promise.all(ancoras.filter((a) => a.cliques).map(async (a) => {
+    const blob = blobs[a.href], pdf = lerPdf(Buffer.from(await blob.arrayBuffer()));
+    return { nome: a.download, tipo: blob.type, paginas: pdf.paginas.map(rotuloDaPagina), mm: [...new Set(pdf.paginas.map((p) => p.larguraMm + 'x' + p.alturaMm))], comprimida: pdf.paginas.every((p) => p.comprimida), titulo: pdf.titulo, noCorpo: document.body.filhos.includes(a), removido: !!a.removido };
+  }));
+  return { caixa, el, pedidos, impressos, destinos, guardado, saiu, gerar, baixados, ancoras, trocarFalha: (fn) => { falhaQZ = fn; } };
 }
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 const escolher = (t, v) => { t.el('pRua').value = v; t.caixa.primRuaMudou(); };       /* o onchange da lista de ruas */
@@ -327,6 +351,100 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* liberou: dá pra mandar de novo */
     s.trocarFalha(() => false); const antes = s.saiu().length; await s.caixa.primImprimir(); await folga();
     assert.deepStrictEqual([s.saiu().length - antes, s.el('msgPrim').className], [24, 'msg ok']); }
+
+  /* ═══ 01/12 — 📄 BAIXAR PDF (o dono, de outro computador, sem a Zebra: "se eu quiser imprimir do meu, preciso do PDF.
+     disponibiliza por favor essa opção"). As mesmas etiquetas, na mesma ordem, num arquivo: uma por página, a página do
+     tamanho da etiqueta no rolo; um arquivo por rolo; cadastra como a impressão; não usa impressora ═══ */
+  { const s = montar(); await folga();                       /* nenhuma impressora escolhida, como no computador dele */
+    assert.strictEqual(s.el('btPrimPdf').disabled, true, 'sem conferir, não tem PDF');
+    await s.caixa.primPdf();
+    assert.deepStrictEqual([s.gerar(true).length, (await s.baixados()).length], [0, 0], 'sem conferir, o PDF não faz nada');
+    escolher(s, 'A'); assert.strictEqual(s.el('btPrimPdf').disabled, true);
+    await s.caixa.primConferir();
+    assert.deepStrictEqual([s.el('btPrimPdf').disabled, s.el('btPrimImprimir').disabled], [false, false], 'conferiu: libera os dois');
+    await s.caixa.primPdf(); await folga();
+    const arqs = await s.baixados();
+    assert.strictEqual(arqs.length, 1);
+    const a = arqs[0];
+    assert.deepStrictEqual([a.nome, a.tipo, a.mm, a.paginas.length, a.comprimida, a.titulo, a.noCorpo, a.removido],
+      ['etiquetas-rua-A-rolo-10x15.pdf', 'application/pdf', ['100x150'], 260, true, 'Etiquetas do galpão · rua A · rolo 10×15 cm', true, true], 'um arquivo, páginas de 10×15 cm, comprimido');
+    assert.deepStrictEqual(a.paginas, ETQ.filaPrimeira(dePredios(rua('A')), { placaPalete: true, posPalete: true, posEstante: true }).fila.map(rot), 'as mesmas etiquetas da impressão, na ordem de colar');
+    assert.deepStrictEqual(a.paginas.slice(0, 5), ['placa:A-01/01#1', 'placa:A-01/01#2', 'placa:A-01/02#1', 'placa:A-01/02#2', '10x15:A-01-01-01']);
+    assert.deepStrictEqual([s.gerar(true).length, s.gerar(true)[0].corpo, s.impressos.length], [1, { predios: rua('A'), registrar: true }, 0], 'cadastra a rua como a impressão; nada vai pra impressora');
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('msgPrim').className],
+      ['✅ PDF baixado: etiquetas-rua-A-rolo-10x15.pdf (260 etiquetas, página de 10×15 cm) · 186 endereço(s) novo(s) cadastrado(s) — imprima em "tamanho real"', 'msg ok']);
+    assert.deepStrictEqual([s.el('btPrimPdf').disabled, s.el('btPrimImprimir').disabled, s.el('btPrimVer').disabled], [false, false, false], 'terminou: tudo liberado de novo');
+    marcar(s, 'pPlacaPalete', false);
+    assert.deepStrictEqual([s.el('btPrimPdf').disabled, s.el('btPrimImprimir').disabled], [true, true], 'mudou a escolha: confere de novo antes do PDF'); }
+  /* bandeja + placa na rua de estante, SEM impressora pequena: imprimir não pode (os dois rolos sairiam na mesma) — mas
+     o PDF não usa impressora: sai um arquivo por rolo */
+  { const s = montar(); await folga();
+    escolher(s, 'G'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
+    const aviso = s.el('msgPrim').textContent;
+    assert.ok(/^⚠️ as bandejas \(4×2,5 cm\) e as etiquetas 10×15 cm são rolos diferentes e sairiam na mesma impressora — .* — ou baixe o PDF, que sai num arquivo por rolo$/.test(aviso), aviso);
+    assert.deepStrictEqual([s.el('btPrimImprimir').disabled, s.el('btPrimPdf').disabled, s.el('resumoPrim').innerHTML], [true, false, ''], 'o Imprimir travado, o PDF liberado');
+    await s.caixa.primImprimir(); await folga();
+    assert.deepStrictEqual([s.gerar(true).length, s.impressos.length, s.el('msgPrim').textContent], [0, 0, aviso], 'chamar o Imprimir à força não faz nada: nem cadastra, nem troca o aviso');
+    await s.caixa.primPdf(); await folga();
+    const arqs = await s.baixados();
+    assert.deepStrictEqual(arqs.map((a) => [a.nome, a.mm, a.paginas.length, a.titulo]), [['etiquetas-rua-G-rolo-10x15.pdf', ['100x150'], 16, 'Etiquetas do galpão · rua G · rolo 10×15 cm'], ['etiquetas-rua-G-rolo-4x2.5.pdf', ['40x25'], 34, 'Etiquetas do galpão · rua G · rolo 4×2,5 cm']], 'um arquivo por rolo');
+    assert.ok(arqs[0].paginas.every((x) => /^placa:G-/.test(x)) && arqs[1].paginas.every((x) => /^4x2\.5:G-/.test(x)) && arqs[1].paginas[0] === '4x2.5:G-01-01-01', 'cada rolo só com as etiquetas dele, na ordem');
+    assert.strictEqual(s.el('msgPrim').textContent, '✅ PDF baixado: etiquetas-rua-G-rolo-10x15.pdf (16 etiquetas, página de 10×15 cm) e etiquetas-rua-G-rolo-4x2.5.pdf (34 etiquetas, página de 4×2,5 cm) · 34 endereço(s) novo(s) cadastrado(s) — imprima em "tamanho real"');
+    assert.deepStrictEqual([s.el('btPrimImprimir').disabled, s.el('btPrimPdf').disabled, s.impressos.length], [true, false, 0], 'depois do PDF o Imprimir continua travado pelos rolos'); }
+  /* o galpão (só as placas de porta-palete e as bandejas, pra ser rápido): rua por rua, dois arquivos */
+  { const s = montar(); await folga();
+    escolher(s, '*'); marcar(s, 'pPosPalete', false); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
+    const arqs = await s.baixados();
+    assert.deepStrictEqual(arqs.map((a) => [a.nome, a.mm, a.paginas.length, a.titulo]), [['etiquetas-galpao-rolo-10x15.pdf', ['100x150'], 270, 'Etiquetas do galpão · galpão inteiro · rolo 10×15 cm'], ['etiquetas-galpao-rolo-4x2.5.pdf', ['40x25'], 160, 'Etiquetas do galpão · galpão inteiro · rolo 4×2,5 cm']]);
+    assert.deepStrictEqual(s.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), P.ruas().map((r) => r.rua), 'cadastra rua por rua, na ordem');
+    assert.deepStrictEqual([...new Set(arqs[0].paginas.map((x) => x.replace(/^placa:([A-Z]+)-.*/, '$1')))], ['A', 'B', 'C', 'D', 'E', 'F', 'J'], 'as placas na ordem das ruas'); }
+  /* parou no meio (a rua C deu conflito no cadastro): NENHUM arquivo é baixado — e a tela diz onde parou */
+  { const s = montar({ rotas: { '/enderecos-gerar': (p) => (p.corpo.registrar && p.corpo.predios[0].startsWith('C-') ? [409, { ok: false, erro: 'o C-01 já está colado como estante' }]
+      : [200, Object.assign({ ok: true, enderecos: P.enderecosDosPredios(p.corpo.predios).enderecos }, p.corpo.registrar ? { novos: 1, ja: 0 } : {})]) } }); await folga();
+    escolher(s, '*'); marcar(s, 'pPosPalete', false); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
+    assert.deepStrictEqual([(await s.baixados()).length, s.ancoras.length, s.gerar(true).map((p) => p.corpo.predios[0].split('-')[0])], [0, 0, ['A', 'B', 'C']], 'parou na C: nada baixado, a D em diante nem é cadastrada');
+    assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('msgPrim').className, s.el('btPrimPdf').disabled, s.el('btPrimVer').disabled],
+      ['⚠️ o PDF não saiu (parou na rua C): o C-01 já está colado como estante — nenhum arquivo foi baixado', 'msg erro', false, false]); }
+  /* uma etiqueta que sai fora do tamanho do rolo não entra no arquivo: para e diz qual (nunca um PDF com página errada) */
+  { const s = montar({ pontos: (rotulo, tam) => (rotulo === '10x15:F-01-02-01' ? [800, 1000] : ROLO_PONTOS[tam]) }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
+    assert.deepStrictEqual([(await s.baixados()).length, s.el('msgPrim').textContent],
+      [0, '⚠️ o PDF não saiu (parou na rua F): a etiqueta F-01-02-01 saiu com 800 × 1000 pontos, fora do rolo 10×15 cm — nenhum arquivo foi baixado']); }
+  /* o navegador recusou o 2º arquivo na hora de entregar: a tela não diz "nenhum" — diz que um já tinha saído */
+  { const s = montar({ falhaUrl: (n) => n === 2 }); await folga();
+    escolher(s, 'G'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
+    assert.deepStrictEqual([(await s.baixados()).map((a) => a.nome), s.el('msgPrim').textContent, s.el('msgPrim').className],
+      [['etiquetas-rua-G-rolo-10x15.pdf'], '⚠️ o PDF não saiu: o navegador recusou o arquivo — 1 arquivo já tinha sido baixado', 'msg erro']); }
+  { const s = montar({ falhaUrl: () => true }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
+    assert.deepStrictEqual([(await s.baixados()).length, s.el('msgPrim').textContent], [0, '⚠️ o PDF não saiu: o navegador recusou o arquivo — nenhum arquivo foi baixado']); }
+  /* navegador sem compressão: o arquivo sai igual, com a imagem crua */
+  { const s = montar({ semCompressao: true }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
+    const [a] = await s.baixados();
+    assert.deepStrictEqual([a.nome, a.comprimida, a.paginas.length, a.paginas[0], a.paginas[13]], ['etiquetas-rua-F-rolo-10x15.pdf', false, 14, 'placa:F-01/01#1', '10x15:F-01-05-02']); }
+  /* um trabalho por vez: com o PDF sendo montado, o Imprimir, outro PDF e o Conferir esperam */
+  { const s = montar({ segurar: (p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === true }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir();
+    const a = s.caixa.primPdf(); await folga();
+    assert.deepStrictEqual([s.el('btPrimPdf').disabled, s.el('btPrimImprimir').disabled, s.el('btPrimVer').disabled], [true, true, true]);
+    s.caixa.primPdf(); s.caixa.primImprimir(); s.caixa.primConferir(); await folga();   /* sem await: se um deles passasse, ficaria esperando o servidor */
+    assert.deepStrictEqual([s.gerar(true).length, s.gerar(false).length], [1, 1], 'o 2º PDF, o imprimir e o conferir esperam');
+    s.pedidos.filter((p) => p.soltar).forEach((p) => p.soltar()); await a; await folga();
+    assert.deepStrictEqual([(await s.baixados()).map((x) => x.paginas.length), s.impressos.length, s.el('btPrimPdf').disabled, s.el('btPrimImprimir').disabled], [[14], 0, false, false]); }
+  /* … e com a impressão andando, o PDF espera */
+  { const s = montar({ segurar: (p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === true }); await folga();
+    escolher(s, 'F'); await s.caixa.primConferir();
+    const a = s.caixa.primImprimir(); await folga();
+    assert.strictEqual(s.el('btPrimPdf').disabled, true);
+    s.caixa.primPdf(); await folga();
+    assert.strictEqual(s.gerar(true).length, 1, 'o PDF não entra no meio da impressão');
+    s.pedidos.filter((p) => p.soltar).forEach((p) => p.soltar()); await a; await folga();
+    assert.deepStrictEqual([(await s.baixados()).length, s.saiu().length, s.el('btPrimPdf').disabled], [0, 14, false]); }
+  /* a página: o botão ao lado do Imprimir, a explicação, e o que escreve o PDF dentro dela */
+  assert.ok(/<button id="btPrimImprimir"[^>]*>🖨️ Imprimir tudo<\/button>\s*<button id="btPrimPdf" onclick="primPdf\(\)" disabled[^>]*>📄 Baixar PDF<\/button>/.test(HTML), 'o botão do PDF ao lado do Imprimir, travado até conferir');
+  assert.ok(HTML.includes('O <b>📄 Baixar PDF</b> gera as mesmas etiquetas num arquivo — uma por página, no tamanho do rolo') && HTML.includes('em <b>tamanho real</b> (sem "ajustar à página"); ele também cadastra as posições.'), 'a explicação do PDF');
+  assert.ok(HTML.includes('raiz.PdfEtiquetas = api') && !HTML.includes('{{PDF_JS}}') && HTML.indexOf('raiz.PdfEtiquetas = api') < HTML.indexOf("const MOD = '"), 'o que escreve o PDF vai dentro da página, antes do script dela');
 
   /* ── uma impressão por vez; e conferir não roda no meio da impressão ── */
   { const s = montar({ segurar: (p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === true }); await folga();

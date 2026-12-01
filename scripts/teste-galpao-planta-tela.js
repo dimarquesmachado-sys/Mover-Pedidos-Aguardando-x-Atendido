@@ -20,9 +20,20 @@ const ETQ = require('../lib/checkout/painel/etiqueta-endereco');
 const CTX = { save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, fillRect() {}, fillText() {},
   measureText: (t) => ({ width: String(t).length * 8 }), set font(v) {}, get font() { return ''; } };
 const tela = require('../lib/checkout/painel/enderecos');
+const { lerPdf } = require('./_pdf-etiquetas-ler');
+/* os pontos de mentira da etiqueta (pro PDF): do tamanho do rolo de verdade, com o nome da etiqueta escrito nos primeiros
+   bytes da imagem — dá pra ler, no arquivo baixado, qual etiqueta ficou em cada página */
+const ROLO_PONTOS = { '10x15': [800, 1200], placa: [800, 1200], '10x5': [800, 400], '4x2.5': [320, 200] };
+function bitsComRotulo(rotulo, W, H) {
+  const bits = new Uint8Array(W * H), b = Buffer.from(rotulo + '\0');
+  for (let k = 0; k < b.length; k++) for (let j = 0; j < 8; j++) bits[k * 8 + j] = (b[k] >> (7 - j)) & 1;
+  return bits;
+}
 
 class El {
-  constructor(id) { this.id = id; this.textContent = ''; this._html = ''; this.filhos = []; this.className = ''; this.value = ''; this.disabled = false; this.attrs = {}; this.ouvintes = {}; this.firstChild = { nodeValue: '' }; this.dataset = {}; this.title = ''; }
+  constructor(id) { this.id = id; this.textContent = ''; this._html = ''; this.filhos = []; this.className = ''; this.value = ''; this.disabled = false; this.attrs = {}; this.ouvintes = {}; this.firstChild = { nodeValue: '' }; this.dataset = {}; this.title = ''; this.style = {}; }
+  click() { this.cliques = (this.cliques || 0) + 1; }
+  remove() { this.removido = true; }
   set innerHTML(v) { this._html = String(v); this.filhos = []; }
   get innerHTML() { return this._html; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
@@ -53,6 +64,8 @@ function montar(opcoes) {
     desenhar: (ctx, it, tam) => { ETQ.desenhar(CTX, it, tam); desenhados.push(it.codigo); }, desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
     cabePequena: (c) => ETQ.cabePequena(c),
     agruparPlacas: require('../lib/checkout/painel/etiqueta-endereco').agruparPlacas, zplDoCanvas: () => '^XA^XZ',   /* o agrupamento de verdade */
+    /* a etiqueta que acabou de ser desenhada (canvasDe desenha e o PDF pede os pontos em seguida), no tamanho do rolo */
+    bitsDoCanvas: (ctx, tam) => ({ bits: bitsComRotulo(tam + ' ' + desenhados[desenhados.length - 1], ROLO_PONTOS[tam][0], ROLO_PONTOS[tam][1]), W: ROLO_PONTOS[tam][0], H: ROLO_PONTOS[tam][1] }),
   };
   const qz = {
     api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
@@ -65,8 +78,9 @@ function montar(opcoes) {
   desenho.dataset.moldura = /data-moldura="([^"]+)"/.exec(html)[1];
   const botoesPlanta = [...html.matchAll(/<button type="button" class="pl" data-predio="([^"]+)"/g)].map((m) => m[1]).concat(o.extra || []).map((c) => { const b = new El('pl'); b.dataset.predio = c; return b; });
   const celulas = () => (els.mapa && els.mapa.innerHTML ? [...els.mapa.innerHTML.matchAll(/data-predio="([^"]+)"/g)].map((m) => ({ dataset: { predio: m[1] }, setAttribute() {} })) : []);
+  const ancoras = [], blobs = {};   /* os arquivos que a tela entrega ao navegador */
   const document = {
-    getElementById: el, createElement: (t) => new El(t),
+    getElementById: el, createElement: (t) => { const e = new El(t); if (t === 'a') ancoras.push(e); return e; }, body: new El('body'),
     querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : null),
     querySelectorAll: (sel) => (sel === '#planta .pl' ? botoesPlanta : sel === '#mapa .cel, #planta .pl' ? celulas().concat(botoesPlanta) : []),
   };
@@ -74,15 +88,24 @@ function montar(opcoes) {
   const ouvintesJanela = {};
   const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: o.janela || 1280,
     localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } },
-    addEventListener: (t, f) => { ouvintesJanela[t] = f; } };
+    addEventListener: (t, f) => { ouvintesJanela[t] = f; },
+    Blob: global.Blob, Response: global.Response, CompressionStream: global.CompressionStream,
+    URL: { createObjectURL: (b) => { const u = 'blob:' + (Object.keys(blobs).length + 1); blobs[u] = b; return u; }, revokeObjectURL() {} },
+    setTimeout: (f, ms) => { if (!ms) setImmediate(f); return 0; } };
   caixa.window = caixa;
   vm.createContext(caixa);
   const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const mapa = blocos.filter((b) => b.includes('raiz.MapaGalpao = api')), principal = blocos.filter((b) => b.includes("const MOD = '"));
   assert.deepStrictEqual([mapa.length, principal.length], [1, 1], 'a página tem o mapa e o script principal, uma vez cada');
   vm.runInContext(mapa[0], caixa);
+  vm.runInContext(blocos.find((b) => b.includes('raiz.PdfEtiquetas = api')), caixa);   /* o que escreve o PDF: o de produção */
   vm.runInContext(principal[0], caixa);
-  return { caixa, el, chamadas, desenhados, impressos, destinos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela };
+  /* os PDFs baixados, abertos pelo leitor independente */
+  const baixados = async () => Promise.all(ancoras.filter((a) => a.cliques).map(async (a) => {
+    const pdf = lerPdf(Buffer.from(await blobs[a.href].arrayBuffer()));
+    return { nome: a.download, paginas: pdf.paginas.map((pg) => pg.dados.subarray(0, pg.dados.indexOf(0)).toString()), mm: [...new Set(pdf.paginas.map((p) => p.larguraMm + 'x' + p.alturaMm))], titulo: pdf.titulo };
+  }));
+  return { caixa, el, chamadas, desenhados, impressos, destinos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela, baixados };
 }
 
 const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
@@ -447,7 +470,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        lado de mapa do galpão pra clicar instruções" */
     const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     /* no alto: a marca, o título com a empresa e UM botão 🖨️ — e logo o menu; nenhum chip de impressora */
-    assert.ok(/<div class="top">\s*<div class="logo"><\/div>\s*<div class="tit"><h1>Endereços e etiquetas<\/h1><span class="empresa">[^<]*<\/span><\/div>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>\s*<style>/.test(HTML), 'o alto: título + 🖨️, e o menu em seguida');
+    assert.ok(/<div class="top">\s*<div class="logo"><\/div>\s*<div class="tit"><h1>Endereços e etiquetas<\/h1><span class="empresa">[^<]* · <span id="versaoTela"[^>]*>e\d+<\/span><\/span><\/div>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>\s*<style>/.test(HTML), 'o alto: título + 🖨️, e o menu em seguida');
     const iMenu = HTML.indexOf('<details class="atalhos-cel"'), iPainel = HTML.indexOf('<div class="carta imp" id="painelImp" hidden>'), iPrim = HTML.indexOf('id="cartaPrim"');
     assert.ok(iMenu > 0 && iPainel > iMenu && iPrim > iPainel, 'o painel das impressoras nasce fechado, DEPOIS do menu');
     const painel = HTML.slice(iPainel, iPrim);
@@ -491,6 +514,76 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* o A-02 tem 6 níveis: no máximo 3 códigos por placa → 2 partes de cada lado */
     assert.deepStrictEqual(x.el('previasMapa').filhos.map((f) => f.filhos[1].textContent), ['Prédio A-02 · palete da esquerda · 1/2', 'Prédio A-02 · palete da esquerda · 2/2', 'Prédio A-02 · palete da direita · 1/2', 'Prédio A-02 · palete da direita · 2/2']);
     assert.deepStrictEqual([x.el('msgMapa').textContent, x.el('btMapaImprimir').textContent, x.desenhados.slice(-4)], ['4 placas', '🖨️ Imprimir 4', ['placa A-02', 'placa A-02', 'placa A-02', 'placa A-02']]);
+  }
+  { /* 01/12 — 📄 BAIXAR PDF no mapa (o dono, de outro computador: "se eu quiser imprimir do meu, preciso do PDF"): o que a
+       prévia mostrou, num arquivo — uma etiqueta por página, no tamanho do rolo; cadastra como a impressão; sem impressora */
+    const novo = async () => { const x = montar();
+      const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl.feita = true; pl.res(x.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+      await folga(); return x; };
+    const tocar = (x, predio) => x.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio } }) } });
+    const pendente = (x) => x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url));
+    const atender = async (x, extra) => { const c = pendente(x); c.feita = true; c.res(x.resposta(200, Object.assign({ ok: true, enderecos: P.enderecosDosPredios(c.corpo.predios).enderecos }, c.corpo.registrar ? { novos: 5, ja: 7 } : {}, extra))); await folga(); return c; };
+    const x = await novo();
+    assert.strictEqual(x.el('btMapaPdf').disabled, true, 'sem prévia, sem PDF');
+    x.caixa.mapaPdf(); await folga();
+    assert.strictEqual(pendente(x), undefined, 'sem prévia o PDF não pede nada');
+    tocar(x, 'A-02'); assert.strictEqual(x.el('btMapaPdf').disabled, true);
+    x.caixa.mapaPrevia(); assert.strictEqual(x.el('btMapaPdf').disabled, true, 'com a prévia a caminho, o PDF espera');
+    await atender(x);
+    assert.deepStrictEqual([x.el('btMapaPdf').disabled, x.el('btMapaImprimir').disabled], [false, false], 'a prévia chegou: libera os dois');
+    const a = x.caixa.mapaPdf(); await folga();
+    assert.deepStrictEqual([x.el('btMapaPdf').disabled, x.el('btMapaImprimir').disabled, x.el('btMapaVer').disabled], [true, true, true], 'montando o PDF: tudo travado');
+    x.caixa.mapaPdf(); x.caixa.mapaImprimir(); x.caixa.mapaPrevia(); await folga();   /* um trabalho por vez */
+    const c1 = pendente(x);
+    assert.deepStrictEqual([x.chamadas.filter((k) => !k.feita && /enderecos-gerar$/.test(k.url)).length, c1.corpo], [1, { predios: ['A-02'], registrar: true }], 'cadastra como a impressão, uma vez só');
+    await atender(x); await a; await folga();
+    let arqs = await x.baixados();
+    assert.deepStrictEqual(arqs.map((f) => [f.nome, f.mm, f.paginas.length, f.titulo]), [['etiquetas-A-02-rolo-10x15.pdf', ['100x150'], 12, 'Etiquetas do galpão · A-02 · rolo 10×15 cm']]);
+    assert.deepStrictEqual(arqs[0].paginas, P.enderecosDosPredios(['A-02']).enderecos.map((e) => '10x15 ' + e.codigo), 'as etiquetas da prévia, na ordem');
+    assert.deepStrictEqual([x.el('msgMapa').textContent, x.el('msgMapa').className, x.impressos.length],
+      ['✅ PDF baixado: etiquetas-A-02-rolo-10x15.pdf (12 etiquetas, página de 10×15 cm) · 5 endereço(s) novo(s) cadastrado(s), 7 já existia(m) — imprima em "tamanho real"', 'msg ok', 0], 'nada foi pra impressora');
+    assert.deepStrictEqual([x.el('btMapaPdf').disabled, x.el('btMapaImprimir').disabled, x.el('btMapaVer').disabled], [false, false, false]);
+    /* pediu a prévia de novo (a mesma escolha): enquanto ela não chega, o PDF fica travado junto com o Imprimir */
+    x.caixa.mapaPrevia();
+    assert.deepStrictEqual([x.el('btMapaPdf').disabled, x.el('btMapaImprimir').disabled], [true, true], 'prévia a caminho: PDF e Imprimir esperam');
+    await atender(x);
+    assert.deepStrictEqual([x.el('btMapaPdf').disabled, x.el('btMapaImprimir').disabled], [false, false]);
+    /* mudou a escolha: o PDF trava até a prévia nova; dois prédios em placa de coluna → o nome diz quantos */
+    tocar(x, 'M-01');
+    assert.strictEqual(x.el('btMapaPdf').disabled, true, 'a escolha mudou: PDF só com prévia nova');
+    x.el('mTam').value = 'placa'; x.el('mTam').ouvintes.change();
+    x.caixa.mapaPrevia(); await atender(x);
+    const b = x.caixa.mapaPdf(); await folga(); await atender(x); await b; await folga();
+    arqs = await x.baixados();
+    assert.deepStrictEqual(arqs.slice(1).map((f) => [f.nome, f.mm, f.paginas.length, f.paginas[0]]), [['etiquetas-2-predios-rolo-10x15.pdf', ['100x150'], 6, 'placa placa A-02']], 'A-02: 4 placas (2 de cada lado) + M-01: 2');
+    /* bandejas (4×2,5): página de 4 × 2,5 cm */
+    const y = await novo();
+    tocar(y, 'M-01'); y.caixa.mapaPrevia(); await atender(y);
+    assert.strictEqual(y.el('mTam').value, '4x2.5', 'estante: o formato vem sozinho');
+    const p3 = y.caixa.mapaPdf(); await folga(); await atender(y); await p3; await folga();
+    assert.deepStrictEqual((await y.baixados()).map((f) => [f.nome, f.mm, f.paginas.length]), [['etiquetas-M-01-rolo-4x2.5.pdf', ['40x25'], P.enderecosDosPredios(['M-01']).enderecos.length]]);
+    /* o servidor recusou na hora de cadastrar: nada é baixado, a tela diz e libera de novo */
+    const z = await novo();
+    tocar(z, 'A-02'); z.caixa.mapaPrevia(); await atender(z);
+    const p4 = z.caixa.mapaPdf(); await folga();
+    const cz = pendente(z); cz.feita = true; cz.res(z.resposta(409, { ok: false, erro: 'o A-02 já está colado como estante' })); await p4; await folga();
+    assert.deepStrictEqual([(await z.baixados()).length, z.el('msgMapa').textContent, z.el('msgMapa').className, z.el('btMapaPdf').disabled, z.el('btMapaImprimir').disabled, z.el('btMapaVer').disabled],
+      [0, '⚠️ o PDF não saiu: o A-02 já está colado como estante — nenhum arquivo foi baixado', 'msg erro', false, false, false]);
+    /* imprimindo, o PDF espera */
+    const w = await novo();
+    tocar(w, 'A-02'); w.caixa.mapaPrevia(); await atender(w);
+    const p5 = w.caixa.mapaImprimir(); await folga();
+    assert.strictEqual(w.el('btMapaPdf').disabled, true);
+    w.caixa.mapaPdf(); await folga();
+    assert.strictEqual(w.chamadas.filter((k) => !k.feita && /enderecos-gerar$/.test(k.url)).length, 1, 'o PDF não entra no meio da impressão');
+    await atender(w); await p5; await folga();
+    assert.deepStrictEqual([(await w.baixados()).length, w.impressos.length > 0, w.el('btMapaPdf').disabled], [0, true, false]);
+    /* a página: o botão ao lado do Imprimir do mapa */
+    const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+    assert.ok(/<button id="btMapaImprimir"[^>]*>🖨️ Imprimir<\/button>\s*<button id="btMapaPdf" onclick="mapaPdf\(\)" disabled[^>]*>📄 Baixar PDF<\/button>/.test(HTML));
+    /* a versão da tela aparece ao lado do nome da empresa — e é a MESMA do comentário do alto do arquivo (não podem andar separadas) */
+    const naTela = /<span id="versaoTela"[^>]*>(e\d+)<\/span>/.exec(HTML), noAlto = /ENDEREÇOS DO GALPÃO E ETIQUETAS \(30\/11\/2026\) · build (e\d+) \(/.exec(HTML);
+    assert.ok(naTela && noAlto && naTela[1] === noAlto[1] && Number(naTela[1].slice(1)) >= 14, 'versão na tela ' + (naTela && naTela[1]) + ' × no arquivo ' + (noAlto && noAlto[1]));
   }
   { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
     const x = montar({ extra: ['Z-99'] });

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e14 (01/12: a placa de coluna num desenho só — 3 espaços por etiqueta, só a primeira com o cabeçalho; a
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e15 (01/12: 📄 BAIXAR PDF — as mesmas etiquetas num arquivo, uma por página no tamanho do rolo, pra imprimir de
+  outro computador; na primeira impressão e no mapa; e a versão da tela passa a aparecer ao lado do nome da empresa; e14: a placa de coluna num desenho só — 3 espaços por etiqueta, só a primeira com o cabeçalho; a
   continuação vem no mesmo desenho, com a linha "corte aqui" onde sobra, pra colar embaixo e parecer uma placa só; e tudo
   o que importa nela fica nos 8 cm do meio (o poste é estreito), com o código de barras curto LOC-D060401; e13: a PLACA DE COLUNA é uma por LADO do prédio — "palete da esquerda" com a seta → pro poste da esquerda,
   "palete da direita" com a seta ← pro poste da direita, um código por nível e no máximo 3 por placa (era tudo junto: 8
@@ -158,7 +159,7 @@
 <div class="wrap">
   <div class="top">
     <div class="logo"></div>
-    <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}}</span></div>
+    <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e15</span></span></div>
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
   </div>
   {{ATALHOS}}
@@ -174,7 +175,9 @@
     <div class="dica">Pra etiquetar do zero, sem marcar prédio por prédio: escolha a rua e mande. Sai <b>na ordem de colar</b>,
       prédio por prédio: as <b>placas de coluna</b> do prédio (uma por lado, cada uma pro poste do seu lado) e, em seguida, as <b>etiquetas das posições</b>
       dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da
-      posição na horizontal; as <b>bandejas das estantes</b> saem na impressora pequena (4×2,5 cm). Imprimir aqui também cadastra as posições.</div>
+      posição na horizontal; as <b>bandejas das estantes</b> saem na impressora pequena (4×2,5 cm). Imprimir aqui também cadastra as posições.
+      Longe da impressora? O <b>📄 Baixar PDF</b> gera as mesmas etiquetas num arquivo — uma por página, no tamanho do rolo — pra
+      imprimir de outro computador em <b>tamanho real</b> (sem "ajustar à página"); ele também cadastra as posições.</div>
     <div class="acoes" style="align-items:flex-end">
       <label>O que imprimir
         <select id="pRua" onchange="primRuaMudou()"><option value="">— carregando o galpão… —</option></select></label>
@@ -189,6 +192,7 @@
     <div class="acoes">
       <button id="btPrimVer" onclick="primConferir()" disabled>👁️ Conferir quanto sai</button>
       <button id="btPrimImprimir" class="principal" onclick="primImprimir()" disabled>🖨️ Imprimir tudo</button>
+      <button id="btPrimPdf" onclick="primPdf()" disabled title="As mesmas etiquetas num arquivo PDF, uma por página no tamanho do rolo">📄 Baixar PDF</button>
       <span id="msgPrim" class="msg"></span>
     </div>
     <div id="resumoPrim" class="prim-resumo"></div>
@@ -217,6 +221,7 @@
       </select>
       <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
       <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
+      <button id="btMapaPdf" onclick="mapaPdf()" disabled title="As mesmas etiquetas num arquivo PDF, uma por página no tamanho do rolo">📄 Baixar PDF</button>
       <button onclick="limparMapa()">Limpar</button>
       <span id="msgMapa" class="msg"></span>
     </div>
@@ -327,9 +332,13 @@
 /*{{MAPA_JS}}*/
 </script>
 <script>
+/*{{PDF_JS}}*/
+</script>
+<script>
 const MOD = '{{PREFIXO}}';
 const E = window.EtiquetaEndereco;
 const M = window.MapaGalpao;
+const PDF = window.PdfEtiquetas;
 const $ = (id) => document.getElementById(id);
 let faixaAtual = null, umAtual = null, umNovo = false;
 let planta = null, selecao = [], mapaAtual = null, imprimindoMapa = false;
@@ -340,7 +349,7 @@ let umTamManual = false;   /* o operador escolheu o tamanho do "Um endereço só
    da vez e só desenha/libera o imprimir se ainda for a vez dele */
 let vezMapa = 0, vezFaixa = 0, vezUm = 0;
 const UI_FAIXA = { bt: 'btImprimir', msg: 'msgFaixa', previas: 'previas' };
-const UI_MAPA = { bt: 'btMapaImprimir', msg: 'msgMapa', previas: 'previasMapa' };
+const UI_MAPA = { bt: 'btMapaImprimir', pdf: 'btMapaPdf', msg: 'msgMapa', previas: 'previasMapa' };
 
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -408,6 +417,7 @@ async function gerarPrevia(corpo, tam, ui, vale){
   const n = it.itens.length;
   msg(ui.msg, n + (tam === 'placa' ? (n === 1 ? ' placa' : ' placas') : (n === 1 ? ' etiqueta' : ' etiquetas')) + (n > 12 ? ' (prévia das 12 primeiras)' : ''));
   $(ui.bt).textContent = '🖨️ Imprimir ' + n; $(ui.bt).disabled = false;
+  if (ui.pdf) $(ui.pdf).disabled = false;
   return true;
 }
 async function gerarEImprimir(corpo, tam, ui){
@@ -483,7 +493,7 @@ function selecaoMudou(){
   if (!tamanhoManual) $('mTam').value = M.tamanhoPadrao(planta || [], selecao);
   mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '');
   $('btMapaVer').disabled = !r.predios || imprimindoMapa;
-  $('btMapaImprimir').disabled = true; $('btMapaImprimir').textContent = '🖨️ Imprimir';
+  $('btMapaImprimir').disabled = true; $('btMapaImprimir').textContent = '🖨️ Imprimir'; $('btMapaPdf').disabled = true;
 }
 function tocarNoMapa(ev){
   const b = ev.target.closest('button');
@@ -546,7 +556,7 @@ function limparMapa(){ selecao = []; tamanhoManual = false; selecaoMudou(); }
 async function mapaPrevia(){
   if (!selecao.length || imprimindoMapa) return;
   const vez = vezMapa, vale = () => vez === vezMapa;
-  $('btMapaVer').disabled = true; $('btMapaImprimir').disabled = true; msg('msgMapa', 'montando…');
+  $('btMapaVer').disabled = true; $('btMapaImprimir').disabled = true; $('btMapaPdf').disabled = true; msg('msgMapa', 'montando…');
   try {
     const corpo = { predios: selecao.slice() }, tam = $('mTam').value;
     if (await gerarPrevia(corpo, tam, UI_MAPA, vale)) mapaAtual = { corpo, tamanho: tam };
@@ -557,10 +567,77 @@ async function mapaPrevia(){
 async function mapaImprimir(){
   if (!mapaAtual || imprimindoMapa) return;
   const { corpo, tamanho } = mapaAtual;
-  imprimindoMapa = true; $('btMapaImprimir').disabled = true; $('btMapaVer').disabled = true;
+  imprimindoMapa = true; $('btMapaImprimir').disabled = true; $('btMapaPdf').disabled = true; $('btMapaVer').disabled = true;
   try { await gerarEImprimir(corpo, tamanho, UI_MAPA); }
   catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }
-  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
+  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaPdf').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
+}
+
+/* ── 01/12 — o PDF DAS ETIQUETAS (o dono, de outro computador, sem a Zebra: "se eu quiser imprimir do meu, preciso do PDF.
+   disponibiliza por favor essa opção"). As mesmas etiquetas num arquivo: UMA POR PÁGINA, a página do tamanho da etiqueta
+   NO ROLO e a imagem igual à que a Zebra recebe (E.bitsDoCanvas) — imprime em "tamanho real" de qualquer computador. Um
+   arquivo por rolo (a etiqueta 10×15 e a placa no mesmo; a bandeja 4×2,5 em outro). Gerar o PDF vale como imprimir:
+   cadastra as posições. Não usa QZ nem impressora. ── */
+const ROLO_DE = { '10x15': '10x15', placa: '10x15', '10x5': '10x5', '4x2.5': '4x2.5' };
+const ROLO_MM = { '10x15': [100, 150], '10x5': [100, 50], '4x2.5': [40, 25] };
+const ROLO_NOME = { '10x15': '10×15 cm', '10x5': '10×5 cm', '4x2.5': '4×2,5 cm' };
+const respiro = () => new Promise((r) => setTimeout(r, 0));   /* deixa a tela respirar (e mostrar o andamento) no arquivo grande */
+/* a imagem comprimida (zlib) pelo próprio navegador; sem isso (navegador antigo) → null e a imagem vai crua: o arquivo
+   fica maior, a etiqueta é a mesma */
+async function comprimirZlib(bytes){
+  if (typeof CompressionStream !== 'function' || typeof Response !== 'function' || typeof Blob !== 'function') return null;
+  try { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); }
+  catch (e) { return null; }
+}
+/* uma etiqueta → a página dela: { rolo, pagina } */
+async function paginaPdf(item, tamanho){
+  const rolo = ROLO_DE[tamanho], mm = ROLO_MM[rolo];
+  if (!mm) throw new Error('esse formato não tem PDF: ' + tamanho);
+  const b = E.bitsDoCanvas(canvasDe(item, tamanho).getContext('2d', { willReadFrequently: true }), tamanho);
+  if (b.W !== mm[0] * 8 || b.H !== mm[1] * 8) throw new Error('a etiqueta ' + (item.codigo || '') + ' saiu com ' + b.W + ' × ' + b.H + ' pontos, fora do rolo ' + ROLO_NOME[rolo]);
+  const cru = PDF.empacotar(b.bits, b.W, b.H), z = await comprimirZlib(cru);
+  return { rolo, pagina: { larguraMm: mm[0], alturaMm: mm[1], W: b.W, H: b.H, dados: z || cru, comprimida: !!z } };
+}
+/* monta os arquivos (se algum não fecha, nenhum é baixado) e só então entrega cada um ao navegador. Se a entrega falhar
+   no meio, o erro leva quantos já tinham saído (`entregues`) — a tela nunca diz "nenhum" tendo baixado algum */
+function baixarPdfs(arquivos){
+  const prontos = arquivos.map((a) => ({ nome: a.nome, blob: new Blob(PDF.montar(a.paginas, a.titulo).pedacos, { type: 'application/pdf' }) }));
+  let entregues = 0;
+  try {
+    for (const p of prontos) {
+      const url = URL.createObjectURL(p.blob), a = document.createElement('a');
+      a.href = url; a.download = p.nome; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      entregues++;
+    }
+  } catch (e) { e.entregues = entregues; throw e; }
+}
+const quantosSairam = (e) => (e && e.entregues ? un(e.entregues, 'arquivo já tinha sido baixado', 'arquivos já tinham sido baixados') : 'nenhum arquivo foi baixado');
+const descreverPdf = (nome, paginas, rolo) => nome + ' (' + un(paginas, 'etiqueta', 'etiquetas') + ', página de ' + ROLO_NOME[rolo] + ')';
+/* o PDF do mapa: o que a prévia mostrou, cadastrado como na impressão */
+async function mapaPdf(){
+  if (!mapaAtual || imprimindoMapa) return;
+  const { corpo, tamanho } = mapaAtual;
+  imprimindoMapa = true; $('btMapaImprimir').disabled = true; $('btMapaPdf').disabled = true; $('btMapaVer').disabled = true;
+  try {
+    msg('msgMapa', 'cadastrando os endereços…');
+    const j = await api('/enderecos-gerar', Object.assign({}, corpo, { registrar: true }));
+    const it = itensParaImprimir(j.enderecos, tamanho);
+    if (!it.ok) throw new Error(it.erro);
+    if (!it.itens.length) throw new Error('nenhuma etiqueta pra pôr no arquivo');
+    const paginas = []; let rolo = '';
+    for (const item of it.itens) {
+      const g = await paginaPdf(item, tamanho); rolo = g.rolo; paginas.push(g.pagina);
+      if (paginas.length % 20 === 0) { msg('msgMapa', 'montando o PDF… ' + paginas.length + ' de ' + it.itens.length); await respiro(); }
+    }
+    const oque = corpo.predios.length === 1 ? corpo.predios[0] : corpo.predios.length + '-predios';
+    const nome = 'etiquetas-' + oque + '-rolo-' + rolo + '.pdf';
+    baixarPdfs([{ nome, paginas, titulo: 'Etiquetas do galpão · ' + oque + ' · rolo ' + ROLO_NOME[rolo] }]);
+    msg('msgMapa', '✅ PDF baixado: ' + descreverPdf(nome, paginas.length, rolo) + ' · ' + j.novos + ' endereço(s) novo(s) cadastrado(s)' + (j.ja ? ', ' + j.ja + ' já existia(m)' : '') + ' — imprima em "tamanho real"', 'ok');
+    carregarLista();
+  } catch (e) { msg('msgMapa', '⚠️ o PDF não saiu: ' + e.message + ' — ' + quantosSairam(e), 'erro'); }
+  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaPdf').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
 }
 
 /* ── 01/12 — a PRIMEIRA IMPRESSÃO (o dono: "pra 1ª impressão, tem algum atalho rápido que já venha o que preciso? Já as
@@ -614,11 +691,17 @@ function primOpcoes(){
   return { placaPalete: $('pPlacaPalete').checked === true, posPalete: $('pPosPalete').checked === true, posEstante: $('pPosEstante').checked === true, placaEstante: $('pPlacaEstante').checked === true };
 }
 /* mudou a rua ou o que imprimir: a conferência anterior (e a que está a caminho) não vale mais */
+/* os dois botões de saída: o Imprimir precisa da conferência SEM o aviso dos rolos (primAtual.soPdf); o PDF, só da
+   conferência — ele não usa impressora. Um trabalho por vez */
+function primBotoes(){
+  $('btPrimImprimir').disabled = imprimindoPrim || !primAtual || !!primAtual.soPdf;
+  $('btPrimPdf').disabled = imprimindoPrim || !primAtual;
+}
 function primMudou(){
   vezPrim++; primAtual = null;
   $('resumoPrim').innerHTML = ''; msg('msgPrim', '');
   $('btPrimVer').disabled = !primRuas().length || imprimindoPrim;
-  $('btPrimImprimir').disabled = true; $('btPrimImprimir').textContent = '🖨️ Imprimir tudo';
+  primBotoes(); $('btPrimImprimir').textContent = '🖨️ Imprimir tudo';
 }
 /* a 4×2,5 e a 10×15 são rolos diferentes: as duas juntas só saem certas com a impressora pequena escolhida (e diferente
    da Zebra). Na conferência, pelo que está guardado no navegador → o aviso, ou '' se está tudo certo; na hora de
@@ -634,7 +717,7 @@ async function primConferir(){
   const todas = primRuas();
   if (!todas.length || imprimindoPrim) return;
   const vez = ++vezPrim, vale = () => vez === vezPrim, opc = primOpcoes(), ruas = primRuas(opc);
-  primAtual = null; $('btPrimVer').disabled = true; $('btPrimImprimir').disabled = true; $('resumoPrim').innerHTML = '';
+  primAtual = null; $('btPrimVer').disabled = true; primBotoes(); $('resumoPrim').innerHTML = '';
   try {
     const partes = [], soma = { placas: 0, grandes: 0, pequenas: 0 };
     for (const r of ruas) {
@@ -650,7 +733,14 @@ async function primConferir(){
     }
     if (!partes.length) throw new Error('nada pra imprimir: o que está marcado não existe ' + (todas.length === 1 ? 'nessa rua' : 'no galpão'));
     const rolos = primRolos(soma);
-    if (rolos) throw new Error(rolos);
+    if (rolos) {
+      /* os dois rolos sairiam na mesma impressora: IMPRIMIR não pode — mas o PDF não usa impressora (sai um arquivo por
+         rolo), então a conferência vale só pra ele */
+      primAtual = { partes, opc, soPdf: true };
+      msg('msgPrim', '⚠️ ' + rolos + ' — ou baixe o PDF, que sai num arquivo por rolo', 'erro');
+      primBotoes();
+      return;
+    }
     const linha = (t) => [t.placas ? un(t.placas, 'placa de coluna (10×15 cm, vertical)', 'placas de coluna (10×15 cm, vertical)') : '', t.grandes ? un(t.grandes, 'etiqueta de posição (10×15 cm, horizontal)', 'etiquetas de posição (10×15 cm, horizontal)') : '', t.pequenas ? un(t.pequenas, 'etiqueta de bandeja (4×2,5 cm, horizontal)', 'etiquetas de bandeja (4×2,5 cm, horizontal)') : ''].filter(Boolean).join(' + ');
     /* onde cada rolo sai: a 4×2,5 vai pra impressora pequena se ela está escolhida; senão sai na própria Zebra (só chega
        aqui sozinha — junto com a 10×15 a conferência recusou acima), e o estoquista precisa trocar o rolo antes */
@@ -663,7 +753,7 @@ async function primConferir(){
     primAtual = { partes, opc };
     const n = soma.placas + soma.grandes + soma.pequenas;
     msg('msgPrim', 'confira os rolos e mande: ' + un(n, 'etiqueta', 'etiquetas') + (partes.length > 1 ? ' em ' + partes.length + ' ruas' : ''));
-    $('btPrimImprimir').textContent = '🖨️ Imprimir tudo (' + n + ')'; $('btPrimImprimir').disabled = false;
+    $('btPrimImprimir').textContent = '🖨️ Imprimir tudo (' + n + ')'; primBotoes();
   } catch (e) { if (vale()) { primAtual = null; $('resumoPrim').innerHTML = ''; msg('msgPrim', '⚠️ ' + e.message, 'erro'); } }
   finally { if (vale()) $('btPrimVer').disabled = !primRuas().length || imprimindoPrim; }
 }
@@ -686,9 +776,9 @@ async function imprimirFila(fila, prog, aviso, dest){
 /* imprime o que foi conferido, rua por rua (cadastra a rua e manda a fila dela); uma impressão por vez. Se parar no
    meio, diz o que já saiu e onde parou — o que saiu não sai de novo sozinho: é só escolher a rua em que parou */
 async function primImprimir(){
-  if (!primAtual || imprimindoPrim) return;
+  if (!primAtual || primAtual.soPdf || imprimindoPrim) return;
   const { partes, opc } = primAtual;
-  imprimindoPrim = true; $('btPrimImprimir').disabled = true; $('btPrimVer').disabled = true;
+  imprimindoPrim = true; primBotoes(); $('btPrimVer').disabled = true;
   const prontas = [], prog = { feitas: 0, total: 0 };
   let ruaAtual = '', novos = 0;
   try {
@@ -717,7 +807,45 @@ async function primImprimir(){
       (ruaAtual ? ' — confira o que saiu e continue escolhendo a rua ' + ruaAtual : ''), 'erro');
   } finally {
     imprimindoPrim = false;
-    $('btPrimImprimir').disabled = !primAtual; $('btPrimVer').disabled = !primRuas().length;
+    primBotoes(); $('btPrimVer').disabled = !primRuas().length;
+    carregarLista();
+  }
+}
+/* o PDF do que foi conferido: cadastra rua por rua (como a impressão) e junta as páginas por rolo; os arquivos só são
+   baixados no fim, com tudo pronto — se parar no meio, nenhum arquivo sai */
+async function primPdf(){
+  if (!primAtual || imprimindoPrim) return;
+  const { partes, opc } = primAtual;
+  imprimindoPrim = true; primBotoes(); $('btPrimVer').disabled = true;
+  const rolos = {}, ordem = [];
+  let ruaAtual = '', novos = 0, feitas = 0, total = 0;
+  for (const p of partes) total += p.total.placas + p.total.grandes + p.total.pequenas;
+  try {
+    for (const p of partes) {
+      ruaAtual = p.rua;
+      msg('msgPrim', 'rua ' + p.rua + ': cadastrando os endereços…');
+      const j = await api('/enderecos-gerar', { predios: p.predios, registrar: true });
+      novos += j.novos || 0;
+      const f = E.filaPrimeira(j.enderecos, opc);
+      if (!f.ok) throw new Error(f.erro);
+      for (const x of f.fila) {
+        const g = await paginaPdf(x.item, x.tamanho);
+        if (!rolos[g.rolo]) { rolos[g.rolo] = []; ordem.push(g.rolo); }
+        rolos[g.rolo].push(g.pagina);
+        if (++feitas % 20 === 0) { msg('msgPrim', 'rua ' + p.rua + ': montando o PDF… ' + feitas + ' de ' + total); await respiro(); }
+      }
+    }
+    ruaAtual = '';
+    if (!ordem.length) throw new Error('nenhuma etiqueta pra pôr no arquivo');
+    const oque = partes.length === 1 ? 'rua-' + partes[0].rua : 'galpao';
+    const arquivos = ordem.map((r) => ({ rolo: r, nome: 'etiquetas-' + oque + '-rolo-' + r + '.pdf', paginas: rolos[r], titulo: 'Etiquetas do galpão · ' + (partes.length === 1 ? 'rua ' + partes[0].rua : 'galpão inteiro') + ' · rolo ' + ROLO_NOME[r] }));
+    baixarPdfs(arquivos);
+    msg('msgPrim', '✅ PDF baixado: ' + arquivos.map((a) => descreverPdf(a.nome, a.paginas.length, a.rolo)).join(' e ') + ' · ' + novos + ' endereço(s) novo(s) cadastrado(s) — imprima em "tamanho real"', 'ok');
+  } catch (e) {
+    msg('msgPrim', '⚠️ o PDF não saiu' + (ruaAtual ? ' (parou na rua ' + ruaAtual + ')' : '') + ': ' + e.message + ' — ' + quantosSairam(e), 'erro');
+  } finally {
+    imprimindoPrim = false;
+    primBotoes(); $('btPrimVer').disabled = !primRuas().length;
     carregarLista();
   }
 }
