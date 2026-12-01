@@ -509,6 +509,9 @@ function canvasFalso(W, H) {
     assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
     const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
     assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
+    /* na linha do título: sem a margem de faixa, encolhendo antes de empurrar; no celular, a linha inteira depois do resto */
+    assert.ok(css.includes('.top>.atalhos[data-barra="galpao"]{flex:0 1 auto;min-width:0;margin:0}') && celular.includes('.top>.atalhos-cel[data-barra="galpao"]{flex:1 1 100%;order:9;margin:0}') &&
+      css.indexOf('.top>.atalhos[data-barra="galpao"]{') < css.indexOf('@media (max-width:600px)'), 'a barra dentro do título');
     assert.ok(/\.atalhos-cel\[data-barra="galpao"\]>div\{position:absolute;[^}]*z-index:60/.test(celular) && /\.atalhos-cel\[data-barra="galpao"\]>div>\[aria-current="page"\]\{background:#f2b33d/.test(celular) &&
       /\.atalhos-cel\[data-barra="galpao"\]>div>a,[^{]*\{[^}]*min-height:46px/.test(celular), 'a lista por cima da tela, a atual acesa, toque de 46 px');
     for (const [adm, esperado] of [[false, ['/g/localizacao', '/g/painel']], [true, ['/g/localizacao', '/g/painel', '/g/galpao-aprovar']]]) {
@@ -526,6 +529,19 @@ function canvasFalso(W, H) {
         assert.ok(hrefs(adm).includes(P + '/galpao-aprovar') && hrefsCel(adm).includes(P + '/galpao-aprovar') && !/\{\{[A-Z_]+\}\}/.test(adm), pasta + ' ' + nome + ': a do admin sem o Aprovar');
       }
       const ap = require('../lib/checkout/painel/galpao-aprovar').renderizar(mk);
+      /* 01/12 — AS TRÊS TELAS NO MESMO ESQUEMA. O dono: "dá pra deixar mais pro lado ainda a borda […] pq vc faz tão
+         pequeno? e ajusta pra nas outras páginas do endereço também ficar no mesmo esquema" e "os botões ali localização
+         endereço, não dá pra colocar já lá em cima, depois do Girassol? assim também ganha espaço": nenhuma tem teto de
+         largura (eram 1500, 980 e 1100px) nem a folga de 64px; e os atalhos ficam DENTRO da linha do título, depois do
+         nome da empresa */
+      for (const [nome, h] of [['localizacao', telas.localizacao.renderizar(mk)], ['enderecos', telas.enderecos.renderizar(mk)], ['galpao-aprovar', ap]]) {
+        assert.ok(h.includes('.wrap{margin:0 auto}') && !/\.wrap\{[^}]*max-width/.test(h) && !h.includes('padding-left:64px') && /body\{[^}]*padding:0 16px 72px\}/.test(h), pasta + ' ' + nome + ': a tela vai até a borda da janela (16 pontos de cada lado)');
+        const i0 = h.indexOf('<div class="top">'), i1 = h.indexOf('\n  </div>\n', i0), topo = h.slice(i0, i1);
+        assert.ok(i0 > 0 && i1 > i0 && (h.match(/<nav class="atalhos"/g) || []).length === 1, pasta + ' ' + nome + ': uma barra só');
+        assert.ok(topo.indexOf('class="empresa"') > 0 && topo.indexOf('class="empresa"') < topo.indexOf('<nav class="atalhos" data-barra="galpao"') && topo.includes('<details class="atalhos-cel" data-barra="galpao">'), pasta + ' ' + nome + ': os atalhos na linha do título, depois do nome da empresa');
+        if (nome === 'enderecos') assert.ok(topo.indexOf('</details>') < topo.indexOf('id="btImp"'), 'nos Endereços, o 🖨️ depois dos atalhos (fica na ponta direita)');
+        assert.ok(/\.top\{display:flex;align-items:center;gap:11px;flex-wrap:wrap;/.test(h), pasta + ' ' + nome + ': a linha do título quebra quando não cabe');
+      }
       assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel'], [P + '/localizacao', P + '/enderecos', P + '/painel'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras');
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */

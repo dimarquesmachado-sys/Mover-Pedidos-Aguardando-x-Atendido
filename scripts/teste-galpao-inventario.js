@@ -556,7 +556,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { const fs = require('fs'), caminho = require.resolve('../lib/checkout/painel/localizacao'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
     assert.ok(HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/inventario-galpao.js'), 'utf8')) && HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/mapa-galpao.js'), 'utf8')) &&
       HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8')), 'os arquivos de produção inteiros');
-    assert.ok(HTML.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}') && HTML.includes('.pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}') &&
+    assert.ok(HTML.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}') && HTML.includes('.pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}') &&
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(HTML), 'Localização: planta escura, verde e amarelo vivo');
     for (const pasta of ['amb-checkout-offline', 'good-checkout-offline']) assert.ok(tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js'))).includes('raiz.InventarioGalpao = api'), pasta);
     for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia/], ['inventario-galpao.js', /o inventário fecharia/], ['planta-galpao.html', /o desenho da planta tem <script>/]]) {
@@ -663,11 +663,19 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     j.pageYOffset = 119; t.ouvJan.scroll(); assert.deepStrictEqual([topo.style.opacity, topo.style.pointerEvents], ['.35', 'none']); }
   { /* o que está escrito na página: os três botões do canto, a largura nova e a grade do prédio sem o teto de 640 */
     assert.ok(/<div id="navCards" role="group" aria-label="Pular entre os cards">\s*<button type="button" data-acao="nav" data-nav="-1"[^>]*>▲<\/button>\s*<button type="button" id="navTopo" class="topo" data-acao="nav" data-nav="0"[^>]*>⌂<\/button>\s*<button type="button" data-acao="nav" data-nav="1"[^>]*>▼<\/button>\s*<\/div>/.test(HTML), 'os botões do canto');
-    assert.ok(/#navCards\{position:fixed;right:14px;bottom:16px;/.test(HTML) && /#navCards button\{width:38px;height:34px;/.test(HTML), 'no canto de baixo, à direita, do tamanho dos do dashboard');
-    assert.ok(HTML.includes('.wrap{max-width:1500px;margin:0 auto}') && !HTML.includes('max-width:980px') && HTML.includes('@media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }'), 'a tela usa a largura do notebook, com a folga da coluna de botões');
+    /* 01/12 — o dono: "dá pra deixar mais pro lado ainda a borda […] mais uns 3cm pra esquerda e direita. pq vc faz tão
+       pequeno?": o conteúdo não tem mais teto de largura nem a folga de 64px — vai até a borda, com os 16px do body; e a
+       coluna ▲ ⌂ ▼ fica na beirada, estreita, pra cobrir só a margem de dentro dos cards */
+    assert.ok(HTML.includes('.wrap{margin:0 auto}') && !/\.wrap\{[^}]*max-width/.test(HTML) && !HTML.includes('padding-left:64px') && /body\{[^}]*padding:0 16px 72px\}/.test(HTML), 'a tela vai até a borda da janela');
+    assert.ok(/#navCards\{position:fixed;right:4px;bottom:16px;/.test(HTML) && /#navCards button\{width:30px;height:34px;/.test(HTML), 'a coluna de botões na beirada: 4 + 30 = 34 pontos, dentro dos 16 do body + 17 da margem do card');
+    /* "inverte a busca com os menus, porque os menus de planta mapa são referentes ao que tá embaixo, ao mapa, e a
+       paradinha de busca tinha que tá em cima": o campo de bipar, depois o submenu, depois o que o submenu mostra */
+    { const iBusca = HTML.indexOf('<div class="carta" id="cartaBusca">'), iCampo = HTML.indexOf('<input id="fIr"'), iModos = HTML.indexOf('<div class="modos" role="tablist"'), iPlanta = HTML.indexOf('<div class="carta" data-painel="planta"');
+      assert.ok(iBusca > 0 && iBusca < iCampo && iCampo < iModos && iModos < iPlanta, 'a ordem: busca → submenu → planta/mapa: ' + [iBusca, iCampo, iModos, iPlanta]);
+      assert.ok(HTML.includes('.modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}')); }
     assert.ok(HTML.includes('.rack{display:grid;gap:5px}') && !/\.rack\{[^}]*max-width/.test(HTML), 'a grade do prédio ocupa o card');
     assert.ok(HTML.includes('#predio,#local{scroll-margin-top:8px}') && HTML.includes('.carta-tit{'));
-    assert.ok(/· build l9 \(/.test(HTML)); }
+    assert.ok(/· build l10 \(/.test(HTML)); }
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -427,16 +427,16 @@
    "para": "window.addEventListener('scroll', acenderTopo, { passive: true });"
   },
   {
-   "nome": "t54 a tela volta a 980 de largura",
+   "nome": "t54 a tela volta a ter teto de largura",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".wrap{max-width:1500px;margin:0 auto}",
-   "para": ".wrap{max-width:980px;margin:0 auto}"
+   "de": "  .wrap{margin:0 auto}\n",
+   "para": "  .wrap{max-width:1500px;margin:0 auto}\n"
   },
   {
-   "nome": "t55 sem a folga da coluna de botões na tela larga",
+   "nome": "t55 volta a folga de 64px de cada lado na tela larga",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }\n",
-   "para": ""
+   "de": "  .wrap{margin:0 auto}\n",
+   "para": "  .wrap{margin:0 auto}\n  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }\n"
   },
   {
    "nome": "t56 a grade do prédio volta ao teto de 640",
@@ -459,8 +459,8 @@
   {
    "nome": "t59 os botões saem do canto (viram parte da página)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "#navCards{position:fixed;right:14px;bottom:16px;",
-   "para": "#navCards{position:static;right:14px;bottom:16px;"
+   "de": "#navCards{position:fixed;right:4px;bottom:16px;",
+   "para": "#navCards{position:static;right:4px;bottom:16px;"
   }
  ]
 }
