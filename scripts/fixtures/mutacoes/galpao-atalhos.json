@@ -81,8 +81,68 @@
   {
    "nome": "t13 a tela atual apagada",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": ">[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}",
-   "para": ">[aria-current=\"page\"]{}"
+   "de": ".atalhos[data-barra=\"galpao\"]>[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}",
+   "para": ".atalhos[data-barra=\"galpao\"]>[aria-current=\"page\"]{color:#1a1406}"
+  },
+  {
+   "nome": "u1 a ordem velha (Endereços antes da Localização)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['localizacao', '📍 Localização', '/localizacao'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
+   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['localizacao', '📍 Localização', '/localizacao'],\n"
+  },
+  {
+   "nome": "u2 o Checkout Offline antes dos Endereços",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['painel', '🛒 Checkout Offline', '/painel'],\n",
+   "para": "  ['painel', '🛒 Checkout Offline', '/painel'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n"
+  },
+  {
+   "nome": "u3 celular sem o botão",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'.atalhos-cel[data-barra=\"galpao\"]{display:block;position:relative;",
+   "para": "'.atalhos-cel[data-barra=\"galpao\"]{display:none;position:relative;"
+  },
+  {
+   "nome": "u4 celular com a barra junto",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'@media (max-width:600px){.atalhos[data-barra=\"galpao\"]{display:none}'",
+   "para": "'@media (max-width:600px){.atalhos[data-barra=\"galpao\"]{display:flex}'"
+  },
+  {
+   "nome": "u5 tela larga com o botão junto",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.atalhos-cel[data-barra=\"galpao\"]{display:none}' +\n",
+   "para": "  '.atalhos-cel[data-barra=\"galpao\"]{display:block}' +\n"
+  },
+  {
+   "nome": "u6 o botão sem a lista das telas",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "    '<div>' + itens.join('') + '</div></details>';",
+   "para": "    '<div></div></details>';"
+  },
+  {
+   "nome": "u7 o botão nasce aberto",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'<details class=\"atalhos-cel\" data-barra=\"galpao\"><summary>",
+   "para": "'<details class=\"atalhos-cel\" data-barra=\"galpao\" open><summary>"
+  },
+  {
+   "nome": "u8 o botão não diz em que tela se está",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(aqui ? aqui[1] : '☰ Telas do galpão')",
+   "para": "('☰ Telas do galpão')"
+  },
+  {
+   "nome": "u9 a lista empurra a tela em vez de abrir por cima",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": ">div{position:absolute;left:0;right:0;top:100%;z-index:60;",
+   "para": ">div{position:static;left:0;right:0;top:100%;z-index:60;"
+  },
+  {
+   "nome": "u10 a tela atual apagada na lista do celular",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": ">div>[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}}'",
+   "para": ">div>[aria-current=\"page\"]{color:#1a1406}}'"
   }
  ]
 }
