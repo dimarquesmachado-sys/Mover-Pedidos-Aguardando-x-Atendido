@@ -85,10 +85,10 @@
    "para": "return String(s == null ? '' : s); ''.replace("
   },
   {
-   "nome": "i14 escolher: níveis de baixo pra cima",
+   "nome": "i14 escolher: níveis de cima pra baixo (o dono quer do 01 pra cima)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      h += '<optgroup",
-   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      h += '<optgroup"
+   "de": "    for (var n = 1; n <= p.niveis; n++) {\n      h += '<optgroup",
+   "para": "    for (var n = p.niveis; n >= 1; n--) {\n      h += '<optgroup"
   },
   {
    "nome": "l1 a planta não marca o que tem",
@@ -195,8 +195,8 @@
   {
    "nome": "l18 prédio travado abre",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (!b || !planta || b.disabled) return;\n  if (b.dataset.predio) abrirPredio",
-   "para": "  if (!b || !planta) return;\n  if (b.dataset.predio) abrirPredio"
+   "de": "!planta || b.disabled ||",
+   "para": "!planta ||"
   },
   {
    "nome": "l19 gravar não recarrega o inventário (nem quando a posição não recarrega)",
@@ -207,8 +207,8 @@
   {
    "nome": "l20 o lado do mapa vira a rua inteira",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "M.grupo(planta, g[0], g[1]));\n  }",
-   "para": "M.grupo(planta, g[0], 'todos'));\n  }"
+   "de": "M.grupo(planta, g[0], g[1]), b.dataset.grupo);",
+   "para": "M.grupo(planta, g[0], 'todos'), b.dataset.grupo);"
   },
   {
    "nome": "r1 o contado zero entra no inventário",
@@ -339,8 +339,8 @@
   {
    "nome": "n8 abrir a rua não guarda qual é",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice() }; acesos",
-   "para": "  predioAberto = null; grupoAberto = grupoAberto || { titulo, codigos: codigos.slice() }; acesos"
+   "de": "grupoAberto = { titulo, codigos: codigos.slice(), chave }; acesos",
+   "para": "grupoAberto = grupoAberto || { titulo, codigos: codigos.slice(), chave }; acesos"
   },
   {
    "nome": "n9 não carregou: os números de antes ficam",
@@ -447,8 +447,8 @@
   {
    "nome": "p7 tocar na rua não é navegar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  vezTela++;\n  predioAberto = null; grupoAberto",
-   "para": "  predioAberto = null; grupoAberto"
+   "de": "  vezTela++;\n  predioAberto = null; grupoAberto = { titulo",
+   "para": "  predioAberto = null; grupoAberto = { titulo"
   },
   {
    "nome": "p8 moveu longe e volta pro produto",

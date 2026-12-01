@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e7 (01/12: a planta no TEMA ESCURO — contorno, seleção em amarelo
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e8 (01/12: zoom − + / ver inteira na planta; e7: a planta no TEMA ESCURO — contorno, seleção em amarelo
   vivo; e6: a ETIQUETA PEQUENA da bandeja — 4×2,5 cm, a mesma da
   etiqueta de produto, código de barras curto LOC-G030201; o padrão das estantes. e5: a PLANTA clicável — o desenho do galpão que a equipe
   recebeu, tocar no prédio em cima dele; a lista continua como a outra vista. e4: o mapa, tocar nos prédios e imprimir
@@ -86,6 +86,10 @@
   .vistas button{border:0;border-radius:0;padding:7px 14px;font-size:14px;background:var(--carta2)}
   .vistas button[aria-pressed="true"]{background:var(--girassol);color:#1a1406}
   .pl-rolagem{overflow-x:auto;border-radius:10px}
+  /* 01/12 — o zoom da planta: − + e "ver inteira" (o galpão todo na largura da tela); a faixa fica parada quando a planta rola de lado */
+  .pl-zoom{position:sticky;left:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-bottom:6px}
+  .pl-zoom button{min-width:44px;min-height:38px;padding:6px 12px;font-size:15px;font-weight:700}
+  .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
@@ -119,7 +123,7 @@
       <button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')">🗺️ Planta</button>
       <button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')">☰ Lista</button>
     </div>
-    <div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">{{PLANTA}}</div></div>
+    <div id="plantaRolagem" class="pl-rolagem" hidden><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" onclick="zoomPlanta('menos')" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" onclick="zoomPlanta('mais')" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" onclick="zoomPlanta('inteira')" aria-pressed="false">⤢ Ver inteira</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div>
     <div id="mapa" class="mapa" hidden></div>
     <div class="acoes">
       <span id="resumoMapa" class="resumo">carregando o mapa…</span>
@@ -391,14 +395,29 @@ function verMapa(qual){
   try { localStorage.setItem('enderecos_vista', ehPlanta ? 'planta' : 'lista'); } catch (e) { /* sem armazenamento: só não lembra */ }
   if (ehPlanta) ajustarPlanta();
 }
-/* encolhe o desenho pra largura disponível, recortado na moldura do galpão; abaixo de 55% rola de lado em vez de sumir */
+/* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 📍 Localização */
+let zoomPl = null;
+try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }
+/* encolhe o desenho pra largura disponível, recortado na moldura do galpão; sem zoom escolhido, abaixo de 55% rola de lado
+   em vez de sumir. Devolve a escala usada ({ k, caber }) ou null se a planta não está na tela */
 function ajustarPlanta(){
   const d = document.querySelector('#planta .pl-desenho');
-  if (!d || $('plantaRolagem').hidden) return;
+  if (!d || $('plantaRolagem').hidden) return null;
   const [mx, my, mw, mh] = String(d.dataset.moldura || '0 0 1587 1123').split(' ').map(Number);
-  const k = Math.max(0.55, Math.min(1, $('plantaRolagem').clientWidth / mw));
+  const e = M.escalaPlanta($('plantaRolagem').clientWidth, mw, zoomPl), k = e.k;
   d.style.transform = 'scale(' + k + ') translate(' + (-mx) + 'px,' + (-my) + 'px)';
   $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';
+  $('zoomMenos').disabled = k <= e.caber + 0.001; $('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;
+  $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));
+  return e;
+}
+/* 01/12 — o dono: "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo" */
+function zoomPlanta(qual){
+  const e = ajustarPlanta();
+  if (!e) return;
+  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);
+  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }
+  ajustarPlanta();
 }
 window.addEventListener('resize', ajustarPlanta);
 (function(){
