@@ -249,8 +249,8 @@
   {
    "nome": "l21 dois cliques no Mover daqui movem duas vezes",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;\n  await umEnvio(async () => {",
-   "para": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;\n  await (async (f) => f())(async () => {"
+   "de": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;\n  await umEnvio(async () => {",
+   "para": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;\n  await (async (f) => f())(async () => {"
   },
   {
    "nome": "k1 abrir a posição mantém o filtro de nível",
@@ -279,7 +279,7 @@
   {
    "nome": "k5 o sucesso escreve por cima do aviso",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      if (r.ok) msg('msgIr', feito, 'ok');\n      else {",
+   "de": "      if (r.ok || r.velha) msg('msgIr', feito, 'ok');\n      else {",
    "para": "      msg('msgIr', feito, 'ok');\n      if (false) {"
   },
   {
@@ -407,6 +407,66 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "plantaPronta = carregarPlanta();",
    "para": "carregarPlanta();"
+  },
+  {
+   "nome": "p1 a posição velha chega por último e volta pra ela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 gravou longe e a posição recarrega por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez !== vezTela) { gravouLonge(feito); return; }\n  try {\n    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));",
+   "para": "  try {\n    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));"
+  },
+  {
+   "nome": "p3 depois de gravar lê a posição aberta (que já pode ser outra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod, vez, cod);",
+   "para": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo, vez, cod);"
+  },
+  {
+   "nome": "p4 a falha longe escreve na tela que já saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez === vezTela) { if (typeof el === 'string')",
+   "para": "  if (true) { if (typeof el === 'string')"
+  },
+  {
+   "nome": "p5 o produto velho aparece por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */\n",
+   "para": ""
+  },
+  {
+   "nome": "p6 tocar no prédio não é navegar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  vezTela++;\n  predioAberto = cod;",
+   "para": "  predioAberto = cod;"
+  },
+  {
+   "nome": "p7 tocar na rua não é navegar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  vezTela++;\n  predioAberto = null; grupoAberto",
+   "para": "  predioAberto = null; grupoAberto"
+  },
+  {
+   "nome": "p8 moveu longe e volta pro produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto",
+   "para": "      /* já saiu do produto"
+  },
+  {
+   "nome": "p9 a busca velha vira lançamento na posição nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;\n",
+   "para": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);\n"
+  },
+  {
+   "nome": "p10 saiu no meio do recarregar do produto: apaga a tela nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (r.ok || r.velha) msg('msgIr', feito, 'ok');",
+   "para": "      if (r.ok) msg('msgIr', feito, 'ok');"
   }
  ]
 }

@@ -257,6 +257,69 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(t3b.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'mandar de novo não move de novo');
   assert.ok(t3b.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length > tudoAntes, 'o inventário recarrega mesmo assim');
 
+  /* ═══ a VEZ DA TELA (Codex #1034): o que termina depois que o estoquista saiu daquela tela não quebra, não puxa ele de
+     volta, e a gravação recarrega o inventário e avisa em cima ═══ */
+  const verCod = (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', qtd: 7, fila: {} }] });
+  const caminhosDesde = (t, n) => t.pedidos.slice(n).map((p) => p.caminho);
+  { /* contei gravando; abriu o G-03 no meio */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir', rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.q').value = '5';
+    const g = t.caixa.gravarContei(0); await folga();
+    t.caixa.abrirPredio('G-03');
+    const n0 = t.pedidos.length;
+    t.pedidos.find((p) => p.caminho === '/localizacao-definir').soltar(); await g; await folga();
+    assert.deepStrictEqual([t.el('msgIr').textContent, t.el('msgIr').className, caminhosDesde(t, n0).includes('/localizacao-ver'), caminhosDesde(t, n0).includes('/localizacao-tudo'), t.el('predio').innerHTML.includes('<span class="cod">G-03</span>')],
+      ['✅ DISCO-115: 5 em A-02-01-02', 'msg ok', false, true, true], 'gravou longe: avisa em cima, inventário de novo, fica no G-03'); }
+  { /* e quando a gravação FALHA depois que ele saiu: o erro em cima, dizendo de qual posição */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir', rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: false, erro: 'Bling fora' }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.q').value = '5';
+    const g = t.caixa.gravarContei(0); await folga();
+    t.caixa.abrirPredio('G-03');
+    t.pedidos.find((p) => p.caminho === '/localizacao-definir').soltar(); await g; await folga();
+    assert.deepStrictEqual([t.el('msgIr').textContent, t.el('msgIr').className], ['⚠️ A-02-01-02: Bling fora', 'msg erro']); }
+  { /* duas posições bipadas em seguida: a resposta da 1ª chegando por último não volta pra ela */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-ver', rotas: { '/localizacao-ver': verCod } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
+    const [a, b] = t.pedidos.filter((p) => p.caminho === '/localizacao-ver');
+    b.soltar(); await folga(); a.soltar(); await folga();
+    assert.ok(t.el('local').innerHTML.includes('<span class="cod">G-03-02-01</span>') && t.el('predio').innerHTML.includes('<span class="cod">G-03</span>'), 'a resposta velha não puxa de volta'); }
+  { /* buscou um produto pra lançar na A-02-01-02 e bipou a G-03-02-01 antes da resposta: o produto não aparece pra lançar na G-03 */
+    const t = montar({ segurar: (p) => p.caminho === '/buscar-produto', rotas: { '/localizacao-ver': verCod, '/buscar-produto': () => ({ ok: true, produto: { sku: 'LIXA-80', nome: 'Lixa 80' } }), '/contagem-saldo': () => ({ ok: true, saldo: 1 }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    t.el('fAdd').value = 'LIXA-80'; const bp = t.caixa.buscarProduto(); await folga();
+    t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
+    t.pedidos.find((p) => p.caminho === '/buscar-produto').soltar(); await bp; await folga();
+    assert.ok(!t.el('escolha').innerHTML.includes('Quantidade nesta posição') && t.el('local').innerHTML.includes('<span class="cod">G-03-02-01</span>'), 'a busca velha não vira lançamento na posição nova'); }
+  { /* buscou um produto e tocou no A-03 antes da resposta: o produto não aparece por cima */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-produto', rotas: rotasProduto }); await folga();
+    t.el('fIr').value = 'LIXA-80'; const indo = t.caixa.ir(); await folga();
+    t.caixa.abrirPredio('A-03');
+    t.pedidos.find((p) => p.caminho === '/localizacao-produto').soltar(); await indo; await folga();
+    assert.ok(t.el('produto').innerHTML === '' && t.el('predio').innerHTML.includes('<span class="cod">A-03</span>'), 'o produto velho não aparece'); }
+  { /* De → Para do produto; tocou numa rua antes de o servidor responder: avisa em cima, não volta pro produto */
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-mover', rotas: rotasProduto }); await folga();
+    t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
+    t.clicar({ acao: 'mover-prod', l: '1' });
+    const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '3';
+    const mv = t.caixa.salvarMoverProduto(1); await folga();
+    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });
+    const n0 = t.pedidos.length;
+    t.pedidos.find((p) => p.caminho === '/localizacao-mover').soltar(); await mv; await folga();
+    assert.deepStrictEqual([t.el('msgIr').textContent, caminhosDesde(t, n0).includes('/localizacao-produto'), caminhosDesde(t, n0).includes('/localizacao-tudo'), t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>')],
+      ['✅ 3 de LIXA-80: A-03-01-02 → G-03-04-01', false, true, true]); }
+  { /* … e se ele sai enquanto o PRODUTO recarrega depois do movimento: avisa o movimento, sem apagar a tela nova */
+    let np2 = 0;
+    const t = montar({ segurar: (p) => p.caminho === '/localizacao-produto' && np2 >= 1, rotas: Object.assign({}, rotasProduto, { '/localizacao-produto': (p) => { np2++; return rotasProduto['/localizacao-produto'](p); } }) }); await folga();
+    t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
+    t.clicar({ acao: 'mover-prod', l: '1' });
+    const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '3';
+    const mv = t.caixa.salvarMoverProduto(1); await folga();
+    t.caixa.abrirPredio('A-03');
+    t.pedidos.filter((p) => p.caminho === '/localizacao-produto')[1].soltar(); await mv; await folga();
+    assert.deepStrictEqual([t.el('msgIr').textContent, t.el('predio').innerHTML.includes('<span class="cod">A-03</span>')], ['✅ 3 de LIXA-80: A-03-01-02 → G-03-04-01', true]); }
+
   /* a planta chega DEPOIS (Codex #1034): a posição aberta antes ganha o prédio dela; o "a-3" digitado antes espera a
      planta (não vira busca de produto) */
   { const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta', rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [] }) } }); await folga();

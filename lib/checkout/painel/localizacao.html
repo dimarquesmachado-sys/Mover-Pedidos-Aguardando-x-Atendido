@@ -220,6 +220,17 @@ let planta = null, porCodigo = {}, indice = null, predioAberto = null, focoNivel
 let grupoAberto = null, erroTudo = '';
 /* a planta (GET /enderecos-planta) — quem precisa dela antes de ela chegar espera esta promessa (nunca rejeita) */
 let plantaPronta = Promise.resolve();
+/* a VEZ DA TELA: cada navegação (abrir posição, prédio, rua, produto) avança. O que estava esperando o servidor confere a
+   vez antes de mexer na tela — a resposta de uma tela que o estoquista já deixou não puxa ele de volta, e a gravação que
+   termina depois que ele saiu recarrega o inventário e avisa em cima, sem depender da posição aberta (Codex #1034) */
+let vezTela = 0;
+/* gravou, mas o estoquista já está em outra tela: só o aviso em cima e o inventário de novo */
+function gravouLonge(feito){ msg('msgIr', feito, 'ok'); carregarTudo(); }
+/* falhou: na tela da gravação, onde ela mostra; se já saiu dela, em cima, dizendo de onde era */
+function falhouLonge(vez, el, cod, e){
+  if (vez === vezTela) { if (typeof el === 'string') msg(el, '⚠️ ' + e.message, 'erro'); else aviso(el, '⚠️ ' + e.message, 'erro'); }
+  else msg('msgIr', '⚠️ ' + cod + ': ' + e.message, 'erro');
+}
 
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -270,9 +281,11 @@ async function ir(){
 }
 
 async function abrirLocal(cod){
+  const vez = ++vezTela;
   msg('msgIr', 'abrindo ' + cod + '…');
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
+    if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
     atual = { endereco: j.endereco, itens: j.itens }; escolhido = null;
     msg('msgIr', '');
@@ -286,7 +299,7 @@ async function abrirLocal(cod){
     desenharPredio(); marcar();
     desenharLocal();
     $('fAdd').focus();
-  } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); }
+  } catch (e) { if (vez === vezTela) msg('msgIr', '⚠️ ' + e.message, 'erro'); }
 }
 
 function desenharLocal(){
@@ -318,17 +331,20 @@ async function buscarProduto(){
   if (!q) return;
   if (ehPosicao(q)) { $('fAdd').value = ''; abrirLocal(q); return; }   /* bipou outra posição: abre ela */
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = '';
+  const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
     const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);
+    if (vez !== vezTela) return;
     if (j && j.produto) { $('fAdd').value = ''; msg('msgAdd', ''); escolher(j.produto); return; }
     if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     const n = await api('/buscar-produto-nome?q=' + encodeURIComponent(q));
+    if (vez !== vezTela) return;
     if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     msg('msgAdd', n.itens.length + ' encontrado(s) — toque no produto:');
     $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map((p, i) =>
       '<button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>').join('') + '</div>';
     $('escolha').resultados = n.itens.slice(0, 20);
-  } catch (e) { msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
+  } catch (e) { if (vez === vezTela) msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
 }
 
 function escolher(p){
@@ -402,21 +418,26 @@ async function lancar(){
 }
 
 async function definir(sku, qtd, produto, onde){
+  const vez = vezTela, cod = atual.endereco.codigo;   /* a posição DA gravação — o estoquista pode sair enquanto o servidor responde */
   try {
-    const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku, qtd,
+    const j = await api('/localizacao-definir', { codigo: cod, sku, qtd,
       produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined });
     mostrarBling(sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + atual.endereco.codigo + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : ''));
-  } catch (e) { msg(onde, '⚠️ ' + e.message, 'erro'); }
+    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : ''), vez, cod);
+  } catch (e) { falhouLonge(vez, onde, cod, e); }
 }
 
-async function recarregar(feito){
+/* depois de gravar em `cod` (na vez `vez` da tela): a posição de novo, se o estoquista ainda está nela */
+async function recarregar(feito, vez, cod){
+  if (vez !== vezTela) { gravouLonge(feito); return; }
   try {
-    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(atual.endereco.codigo));
+    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
+    if (vez !== vezTela) { gravouLonge(feito); return; }
     atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [] }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
   } catch (e) {
+    if (vez !== vezTela) { msg('msgIr', feito + ' · a tela de ' + cod + ' não recarregou (' + e.message + ')', 'erro'); carregarTudo(); return; }
     /* o que foi lançado JÁ está gravado — só a tela não atualizou. Os números dela ficaram velhos: saem da tela, com o
        formulário que acabou de mandar (Enter de novo repetiria o movimento sobre a quantidade velha — Codex #1034) */
     atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;
@@ -442,12 +463,13 @@ function salvarContei(i){
 }
 async function gravarContei(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]'), v = s.querySelector('.q').value.trim();
+  const vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     try {
-      const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: Number(v) });
+      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: Number(v) });
       mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo);
-    } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod, vez, cod);
+    } catch (e) { falhouLonge(vez, m, cod, e); }
   });
 }
 function abrirMover(i){
@@ -467,25 +489,26 @@ async function salvarMover(i){
   const para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1) { aviso(m, '⚠️ quantidade inválida', 'erro'); return; }
+  const vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     aviso(m, 'movendo…');
     try {
-      const j = await api('/localizacao-mover', { de: atual.endereco.codigo, para, sku: x.sku, qtd: Number(v) });
+      const j = await api('/localizacao-mover', { de: cod, para, sku: x.sku, qtd: Number(v) });
       mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco);
-    } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+      await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco, vez, cod);
+    } catch (e) { falhouLonge(vez, m, cod, e); }
   });
 }
 async function tirar(i, bt){
   if (bt.dataset.certeza !== '1') { bt.dataset.certeza = '1'; bt.textContent = '🗑️ Toque de novo pra tirar daqui'; return; }
-  const x = atual.itens[i];
+  const x = atual.itens[i], vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     bt.disabled = true;
     try {
-      const j = await api('/localizacao-definir', { codigo: atual.endereco.codigo, sku: x.sku, qtd: 0 });
+      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 0 });
       mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + x.sku + ' tirado de ' + atual.endereco.codigo);
-    } catch (e) { bt.disabled = false; msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
+      await recarregar('✅ ' + x.sku + ' tirado de ' + cod, vez, cod);
+    } catch (e) { bt.disabled = false; falhouLonge(vez, 'msgAdd', cod, e); }
   });
 }
 
@@ -518,13 +541,17 @@ async function saldoAoVivo(sku, id){
 }
 
 /* ── onde está um produto ── */
-/* devolve { ok } ou { ok: false, erro } — quem acabou de mover precisa saber se a tela tem os números novos */
+/* devolve { ok }, { ok: false, erro } ou { ok: false, velha } (saíram dela no meio) — quem acabou de mover precisa saber
+   se a tela tem os números novos */
 async function ondeEsta(q){
+  const vez = ++vezTela;
   msg('msgIr', 'procurando ' + q + '…');
   try {
     const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);
+    if (vez !== vezTela) return { ok: false, velha: true };
     const p = b && b.produto ? b.produto : { sku: q };
     const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku));
+    if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
     msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
@@ -548,7 +575,10 @@ async function ondeEsta(q){
     if (j.locais.length) plantaEm('produto');
     if (b && b.produto) saldoAoVivo(p.sku, 'saldoProduto');
     return { ok: true };
-  } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message }; }
+  } catch (e) {
+    if (vez !== vezTela) return { ok: false, velha: true };
+    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };
+  }
 }
 /* o produto sai da tela (com a planta de volta pro lugar dela antes, senão ia junto) */
 function esquecerProduto(){
@@ -656,6 +686,7 @@ function tocarNoMapa(ev){
 }
 function abrirPredio(cod, nivel){
   const p = porCodigo[cod]; if (!p) return;
+  vezTela++;
   predioAberto = cod; focoNivel = nivel == null ? null : Number(nivel); acesos = [];
   atual = null; produtoAtual = null; $('local').hidden = true; $('produto').hidden = true; plantaEm('casa');
   msg('msgIr', '');
@@ -668,6 +699,7 @@ function desenharPredio(){
   $('predio').hidden = false;
 }
 function abrirGrupo(titulo, codigos){
+  vezTela++;
   predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice() }; acesos = codigos.slice(); atual = null; produtoAtual = null;
   $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
   $('predio').hidden = false; desenharGrupo();
@@ -746,21 +778,22 @@ async function salvarMoverProduto(i){
   const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ quantidade de 1 a ' + l.qtd, 'erro'); return; }
-  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;
+  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;
   await umEnvio(async () => {
     aviso(m, 'movendo…');
     try {
       const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
       mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
       const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco;
+      if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
       const r = await ondeEsta(consulta);
-      if (r.ok) msg('msgIr', feito, 'ok');
+      if (r.ok || r.velha) msg('msgIr', feito, 'ok');
       else {   /* moveu, mas o produto não recarregou: as quantidades da tela são as de antes — saem, com o formulário (Codex #1034) */
         esquecerProduto();
         msg('msgIr', feito + ' · ⚠️ não consegui atualizar as quantidades (' + r.erro + ') — bipe o produto de novo pra ver como ficou', 'erro');
       }
       carregarTudo();
-    } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+    } catch (e) { falhouLonge(vez, m, l.endereco, e); }
   });
 }
 
