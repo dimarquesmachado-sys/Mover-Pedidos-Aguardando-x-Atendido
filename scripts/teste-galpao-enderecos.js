@@ -303,32 +303,53 @@ function canvasFalso(W, H) {
   /* ═══ 30/11 — OS ATALHOS entre as telas da contagem (o dono: "precisam de um botão atalho pra ficar fácil de ir de uma
      pra outra, interligado"): a fileira nas três telas; ✅ Aprovar só pra admin, decidido pelo servidor ═══ */
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    const hrefs = (h) => [...h.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-    const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(h) || [])[1];
+    /* a BARRA (tela larga) e o BOTÃO do celular (<details>) levam as mesmas telas, na mesma ordem: hrefs olha a barra,
+       hrefsCel a lista do botão */
+    const barra = (h) => h.slice(h.indexOf('<nav class="atalhos"'), h.indexOf('</nav>'));
+    const cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
+    const links = (h) => [...h.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+    const hrefs = (h) => links(barra(h)), hrefsCel = (h) => links(cel(h));
+    const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(barra(h)) || [])[1];
     let h = A.html('/girassol-backup-offline', 'localizacao', false);
-    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/painel', '/girassol-backup-offline/enderecos'], '📍 Localização'], 'estoquista: Painel e Endereços, a Localização destacada, sem Aprovar');
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/enderecos', '/girassol-backup-offline/painel'], '📍 Localização'], 'estoquista: Endereços e Checkout, a Localização destacada, sem Aprovar');
     h = A.html('/amb-checkout-offline', 'enderecos', true);
-    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/painel', '/amb-checkout-offline/localizacao', '/amb-checkout-offline/galpao-aprovar'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar');
-    assert.deepStrictEqual(hrefs(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade');
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/painel', '/amb-checkout-offline/galpao-aprovar'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar');
+    assert.deepStrictEqual(links(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade (na barra e no botão)');
     assert.throws(() => A.html('javascript:x', 'enderecos', true), /prefixo inválido/);
     /* 01/12 — o dono: "coloca eles numa barrinha, tipo de menu": a barra leva o próprio estilo (faixa única, rola de lado no
        celular), a tela atual acesa e o ✅ Aprovar do admin na ponta direita */
     h = A.html('/g', 'enderecos', true);
     assert.ok(/^<style>[^<]*\.atalhos\[data-barra="galpao"\]\{display:flex[^<]*overflow-x:auto[^<]*\[aria-current="page"\]\{background:#f2b33d[^<]*>i\{flex:0 0 1px[^<]*<\/style><nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão">/.test(h), 'a barra com o estilo dela: ' + h.slice(0, 120));
     /* "painel é o Checkout Offline… então não mude nome"; um depois do outro, com um tracinho entre eles */
-    assert.strictEqual(h.slice(h.indexOf('<nav')), '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i>' +
-      '<span aria-current="page">🏷️ Endereços</span><i aria-hidden="true"></i><a href="/g/localizacao">📍 Localização</a><i aria-hidden="true"></i><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></nav>');
+    /* 01/12 (2) — "a ordem: Localização 1º, depois Endereços, depois Checkout Offline e por último o Aprovar" */
+    assert.strictEqual(barra(h) + '</nav>', '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/localizacao">📍 Localização</a><i aria-hidden="true"></i>' +
+      '<span aria-current="page">🏷️ Endereços</span><i aria-hidden="true"></i><a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></nav>');
+    /* … e "deixa esse menu meio que drop down ou um botão pra selecionar as opções": no celular, UM botão com o nome da tela
+       atual que abre a lista das mesmas telas (a atual marcada, sem link); o estilo esconde a barra até 600 px e o botão
+       acima disso */
+    assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao"><summary><span>🏷️ Endereços</span><small>trocar de tela</small><b aria-hidden="true">▾</b></summary>' +
+      '<div><a href="/g/localizacao">📍 Localização</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></div></details>');
+    assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
+    const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
+    assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
+    assert.ok(/\.atalhos-cel\[data-barra="galpao"\]>div\{position:absolute;[^}]*z-index:60/.test(celular) && /\.atalhos-cel\[data-barra="galpao"\]>div>\[aria-current="page"\]\{background:#f2b33d/.test(celular) &&
+      /\.atalhos-cel\[data-barra="galpao"\]>div>a,[^{]*\{[^}]*min-height:46px/.test(celular), 'a lista por cima da tela, a atual acesa, toque de 46 px');
+    for (const [adm, esperado] of [[false, ['/g/localizacao', '/g/painel']], [true, ['/g/localizacao', '/g/painel', '/g/galpao-aprovar']]]) {
+      const x = A.html('/g', 'enderecos', adm);
+      assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [esperado, esperado], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');
+    }
+    assert.ok(A.html('/g', 'galpao-aprovar', false).includes('<summary><span>☰ Telas do galpão</span>'), 'tela que não está na lista de quem vê: o botão diz o que é');
     /* nas três telas, com a marca de cada empresa */
     for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
       const mk = require(path.join(raiz, pasta, 'painel-marca.js')), P = '/' + pasta;
       const telas = { enderecos: require('../lib/checkout/painel/enderecos'), localizacao: require('../lib/checkout/painel/localizacao') };
       for (const nome of Object.keys(telas)) {
         const est = telas[nome].renderizar(mk), adm = telas[nome].renderizar(mk, { admin: true });
-        assert.ok(!est.includes('galpao-aprovar') && est.includes('<nav class="atalhos"') && hrefs(est).includes(P + '/painel'), pasta + ' ' + nome + ': a tela do estoquista leva o Aprovar ou ficou sem atalho');
-        assert.ok(hrefs(adm).includes(P + '/galpao-aprovar') && !/\{\{[A-Z_]+\}\}/.test(adm), pasta + ' ' + nome + ': a do admin sem o Aprovar');
+        assert.ok(!est.includes('galpao-aprovar') && est.includes('<nav class="atalhos"') && hrefs(est).includes(P + '/painel') && hrefsCel(est).includes(P + '/painel'), pasta + ' ' + nome + ': a tela do estoquista leva o Aprovar ou ficou sem atalho');
+        assert.ok(hrefs(adm).includes(P + '/galpao-aprovar') && hrefsCel(adm).includes(P + '/galpao-aprovar') && !/\{\{[A-Z_]+\}\}/.test(adm), pasta + ' ' + nome + ': a do admin sem o Aprovar');
       }
       const ap = require('../lib/checkout/painel/galpao-aprovar').renderizar(mk);
-      assert.deepStrictEqual([hrefs(ap.slice(ap.indexOf('<nav class="atalhos"'), ap.indexOf('</nav>'))), atual(ap)], [[P + '/painel', P + '/enderecos', P + '/localizacao'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras');
+      assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel'], [P + '/localizacao', P + '/enderecos', P + '/painel'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras');
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */
     const Rl = require('../lib/checkout/rotas-galpao-local');
