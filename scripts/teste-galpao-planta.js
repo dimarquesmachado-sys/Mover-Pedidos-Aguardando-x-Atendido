@@ -217,6 +217,13 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.deepStrictEqual(fora, [], 'cada botão dentro do galpão e grande o bastante');
     assert.deepStrictEqual([...des.matchAll(/class="pl-rua" data-grupo="([^"]+):todos"/g)].map((m) => m[1]).sort(), P.ruas().map((r) => r.rua).sort(), 'um nome clicável por rua');
     assert.ok(!/<\/?script|\{\{|Planta de endereçamento do galpão<\/h1>|COMO LER O ENDEREÇO/.test(des), 'sem script, sem marcador, sem título e sem legenda');
+    /* 01/12 — no tema escuro (opção 3): nenhuma cor clara do desenho; o que é fora do estoque (6 áreas) listrado */
+    const TEMA = require('./gerar-planta-tela').TEMA;
+    assert.deepStrictEqual(Object.keys(TEMA).filter((c) => TEMA[c] !== c && des.toUpperCase().includes(c)), [], 'o desenho gerado está no tema escuro');
+    assert.strictEqual((des.match(/repeating-linear-gradient\(135deg/g) || []).length, 6, 'estacionamento, portão, 2 portões, insumos e banheiro listrados');
+    const pe = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+    assert.ok(pe.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}') &&
+      /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(pe), 'Endereços: fundo escuro e o escolhido em amarelo vivo');
     for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
       const html = tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js')));
       assert.strictEqual(html.split(des).length - 1, 1, pasta + ': o desenho entra inteiro, uma vez');

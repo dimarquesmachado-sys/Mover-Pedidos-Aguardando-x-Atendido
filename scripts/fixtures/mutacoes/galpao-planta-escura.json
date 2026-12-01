@@ -1,0 +1,71 @@
+{
+ "origem": "A planta no tema escuro (01/12, o dono escolheu a opção 3 — contorno; \"deixa o amarelo mais brilhante quando for selecionado\")",
+ "_nota": "o gerador escurece o desenho (cores, fora do estoque listrado, nome da rua), o desenho gerado e o fundo/seleção nas duas telas",
+ "testes": [
+  "scripts/teste-gerar-planta-tela.js",
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 o porta-palete fica claro",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "'#DFE7EF': 'transparent', '#8DA2B6'",
+   "para": "'#DFE7EF': '#DFE7EF', '#8DA2B6'"
+  },
+  {
+   "nome": "e2 fora do estoque sem o listrado",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": ".replace(/background: #EEF1F4; border: 1\\.5px solid #B9C3CD/g, FORA)",
+   "para": ".replace(/xx/g, FORA)"
+  },
+  {
+   "nome": "e3 o nome da rua com letra da cor do fundo",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": ".replace(/(background: #(?:17624A|5D3F80);[^\"]*color: )#FFFFFF/gi, '$1#0b1020');",
+   "para": ";"
+  },
+  {
+   "nome": "e4 cor nova no desenho passa sem tema",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "  if (nova.length) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "e5 o desenho gerado volta a ser claro",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "height: 947px; box-sizing: border-box; background: #0f1528; border: 2px solid #273149",
+   "para": "height: 947px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #8FA0B0"
+  },
+  {
+   "nome": "e6 Endereços: o fundo da planta claro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}",
+   "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}"
+  },
+  {
+   "nome": "e7 Endereços: o amarelo apagado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "button.pl[aria-pressed=\"true\"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;",
+   "para": "button.pl[aria-pressed=\"true\"]{background:rgba(242,179,61,.5);border-color:#C98A00;"
+  },
+  {
+   "nome": "e8 Localização: o fundo da planta claro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}",
+   "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}"
+  },
+  {
+   "nome": "e9 Localização: o amarelo apagado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "button.pl[aria-pressed=\"true\"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;",
+   "para": "button.pl[aria-pressed=\"true\"]{background:rgba(242,179,61,.62);border:3px solid #C98A00;"
+  },
+  {
+   "nome": "e10 Localização: o verde apagado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}",
+   "para": ".pl-desenho button.pl.tem{}"
+  }
+ ]
+}

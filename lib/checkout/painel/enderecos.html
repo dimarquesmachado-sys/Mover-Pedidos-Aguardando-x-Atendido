@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e6 (01/12: a ETIQUETA PEQUENA da bandeja — 4×2,5 cm, a mesma da
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e7 (01/12: a planta no TEMA ESCURO — contorno, seleção em amarelo
+  vivo; e6: a ETIQUETA PEQUENA da bandeja — 4×2,5 cm, a mesma da
   etiqueta de produto, código de barras curto LOC-G030201; o padrão das estantes. e5: a PLANTA clicável — o desenho do galpão que a equipe
   recebeu, tocar no prédio em cima dele; a lista continua como a outra vista. e4: o mapa, tocar nos prédios e imprimir
   todas as posições deles; um endereço só que existe na planta também imprime, mesmo antes de cadastrado)
@@ -85,13 +86,15 @@
   .vistas button{border:0;border-radius:0;padding:7px 14px;font-size:14px;background:var(--carta2)}
   .vistas button[aria-pressed="true"]{background:var(--girassol);color:#1a1406}
   .pl-rolagem{overflow-x:auto;border-radius:10px}
-  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
        border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
-  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#E0A100;outline:none}
-  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(242,179,61,.5);border-color:#C98A00}
-  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#E0A100;outline:none}
+  /* 01/12 — a planta escura (opção 3, contorno): o escolhido em amarelo VIVO ("deixa o amarelo mais brilhante") */
+  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}
+  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;
+       box-shadow:0 0 0 2px rgba(255,214,10,.35),0 0 16px rgba(255,214,10,.8)}
+  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#FFD60A;outline:none}
 </style>
 </head>
 <body>

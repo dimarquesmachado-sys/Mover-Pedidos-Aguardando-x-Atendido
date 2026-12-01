@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l6 (01/12: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
+  LOCALIZAÇÃO (30/11/2026) · build l7 (01/12: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
   desenhado de frente e o produto aceso na planta com o De → Para; l5: a etiqueta pequena da bandeja, LOC-G030201; l4:
   endereço A-03-02-01) — a contagem do galpão que começa em 01/12
   O estoquista bipa a etiqueta da posição (LOC-A-03-02-01) e vê o que está contado lá: foto, título, SKU, EAN e a
@@ -72,14 +72,16 @@
   .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
   .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px}
-  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
        border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
-  .pl-desenho button.pl.tem{background:rgba(61,220,132,.28);border-color:#1f9d5a}
-  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#E0A100;outline:none}
-  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(242,179,61,.62);border:3px solid #C98A00}
-  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#E0A100;outline:none}
+  /* 01/12 — a planta escura (opção 3, contorno): com coisa contada em verde; o aberto / onde está o produto em amarelo VIVO */
+  .pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}
+  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}
+  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;
+       box-shadow:0 0 0 2px rgba(255,214,10,.35),0 0 16px rgba(255,214,10,.8)}
+  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#FFD60A;outline:none}
   .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
   .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
   .rua-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -157,11 +159,11 @@
   </div>
   <div class="carta" data-painel="planta" hidden>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
-    <div class="legenda">Toque no prédio (ou no nome da rua).<i style="background:#1f9d5a"></i>tem coisa contada<i style="background:#f2b33d"></i>aberto / onde está o produto</div>
+    <div class="legenda">Toque no prédio (ou no nome da rua).<i style="background:#3ddc84"></i>tem coisa contada<i style="background:#FFD60A"></i>aberto / onde está o produto</div>
   </div>
   <div class="carta" data-painel="mapa" hidden>
     <div id="mapa" class="mapa"></div>
-    <div class="legenda">Toque no prédio, num lado ou na rua inteira.<i style="background:#1f9d5a"></i>tem coisa contada</div>
+    <div class="legenda">Toque no prédio, num lado ou na rua inteira.<i style="background:#3ddc84"></i>tem coisa contada</div>
   </div>
   <div class="carta" data-painel="escolher" hidden>
     <div class="linha">
