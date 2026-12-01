@@ -602,17 +602,30 @@ function blingFalso() {
     const { criar, PECAS } = require('../lib/checkout/rotas-operacao');
     const Pc = {}; for (const n of PECAS) Pc[n] = () => {};
     Object.assign(Pc, { tag: 'T', marca: {}, PAUSA_MS: 7, CACHE_DIR: '/tmp/x', locCache: {}, MANIFEST_FILE: '/tmp/m', CONFERIDOS_FILE: '/tmp/c', statusValores: {}, statusDetalhes: {}, statusMlSync: {} });
-    try { for (const emp of ['girassol', 'amb', 'good']) criar(emp, Pc); }
-    finally { require.cache[ka] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
+    /* 01/12 — o WMS é por FICHA da empresa (config-empresa: galpao). A AMB está desligada: a peça da aprovação NÃO é
+       montada pra ela (nada é lançado no Bling dela por aqui). RELIGADA, a ligação é a de sempre, com o depósito DELA */
+    const CE = require('../lib/checkout/config-empresa'), cfgReal = CE.configCheckout;
+    let comAFichaDeHoje = -1;
+    try {
+      for (const emp of ['girassol', 'amb', 'good']) criar(emp, Pc);
+      comAFichaDeHoje = recebeu.length;
+      CE.configCheckout = (e, o) => Object.assign({}, cfgReal(e, o), { galpao: true });
+      criar('amb', Pc);
+    }
+    finally { CE.configCheckout = cfgReal; require.cache[ka] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
+    assert.deepStrictEqual([comAFichaDeHoje, recebeu.slice(0, 2).map((c) => c.prefixo)], [2, ['/girassol-backup-offline', '/good-checkout-offline']], 'com a ficha de hoje a aprovação só é montada pra Girassol e pra GOOD (a AMB está com o galpão desligado)');
     assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.envDeposito, c.blingGet === Pc.blingGet, c.blingWrite === Pc.blingWrite, c.ehAdmin === Pc.ehAdmin, c.lerAdmins === Pc.lerAdmins, typeof c.filaDe, c.CACHE_DIR]),
-      [['/girassol-backup-offline', 'GIRABKP_DEPOSITO_GERAL', true, true, true, true, 'function', '/tmp/x'], ['/amb-checkout-offline', 'AMBBKP_DEPOSITO_GERAL', true, true, true, true, 'function', '/tmp/x'],
-       ['/good-checkout-offline', 'GOODBKP_DEPOSITO_GERAL', true, true, true, true, 'function', '/tmp/x']], 'a ligação');
+      [['/girassol-backup-offline', 'GIRABKP_DEPOSITO_GERAL', true, true, true, true, 'function', '/tmp/x'], ['/good-checkout-offline', 'GOODBKP_DEPOSITO_GERAL', true, true, true, true, 'function', '/tmp/x'],
+       ['/amb-checkout-offline', 'AMBBKP_DEPOSITO_GERAL', true, true, true, true, 'function', '/tmp/x']], 'a ligação — a da AMB, religada');
     assert.ok(/filaDe: _rotasGalpaoLocal\.filaDe/.test(ro), 'a fila é a MESMA da Localização');
   }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));
-  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'])
-    assert.ok(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['✅ Aprovar contagem', '/" + pasta + "/galpao-aprovar'\\]\\]").test(ie), 'a barra de ' + pasta + ' não leva pra aprovação DELA');
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    /* 01/12 — a barra segue a FICHA da empresa: com o galpão desligado (a AMB), a linha dela não leva pra aprovação */
+    const ligado = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
+    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['✅ Aprovar contagem', '/" + pasta + "/galpao-aprovar'\\]\\]").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra aprovação DELA' : ' leva pra aprovação com o galpão dela DESLIGADO'));
+  }
   _fim = true;
   console.log('ok — aprovar contagem: saída e saldo do depósito na peça que escreve no Bling; só admin explícito; contado × Bling com o que o admin viu, + entrada / − saída, alerta um a um, pedido em aberto só conferido, registro antes da escrita, ambíguo resolvido pelo admin, um lote por vez; nas três');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

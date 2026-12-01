@@ -1,0 +1,268 @@
+{
+ "origem": "O WMS do galpão desligado pra AMB, por ficha da empresa (01/12 — o dono: \"o estoque da ambtotal hoje não fica na good ou girassol. Precisa inutilizar pra lá o wms por hora. Mas ano que vem a ideia é estarem no mesmo galpão\" e \"pode deixar o wms lib multiempresa\")",
+ "_nota": "a ficha (config-empresa: galpao), a operação que monta as três peças ou a \"desligado\" (rotas-operacao), a peça \"desligado\" (rotas-galpao-desligado), o painel sem os dois botões (painel-galpao .js/.html e a rota em rotas-comuns) e a barra (public/comum/nav.js)",
+ "testes": [
+  "scripts/teste-galpao-wms-desligado.js",
+  "scripts/teste-acesso-estoquista.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a AMB religada na ficha (e a barra continua sem os atalhos)",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpao: false,\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a ficha não é lida (todo mundo ligado)",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpao: h.galpao !== false,",
+   "para": "    galpao: true,"
+  },
+  {
+   "nome": "c3 a convenção virou DESLIGADO (só quem declara true tem galpão)",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpao: h.galpao !== false,",
+   "para": "    galpao: h.galpao === true,"
+  },
+  {
+   "nome": "c4 todo mundo desligado",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpao: h.galpao !== false,",
+   "para": "    galpao: false,"
+  },
+  {
+   "nome": "o1 a operação ignora a ficha (o WMS é montado pra AMB)",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  const _galpaoDesligado = cfg.galpao ? null : require('./rotas-galpao-desligado').criar({ prefixo, json, validarSessao, nome: cfg.nomeEmpresa });",
+   "para": "  const _galpaoDesligado = null;"
+  },
+  {
+   "nome": "o2 a ficha lida ao contrário",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  const _galpaoDesligado = cfg.galpao ? null :",
+   "para": "  const _galpaoDesligado = !cfg.galpao ? null :"
+  },
+  {
+   "nome": "o3 os Endereços montados mesmo desligado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  const _rotasEnderecos = _galpaoDesligado || require('./rotas-enderecos')",
+   "para": "  const _rotasEnderecos = require('./rotas-enderecos')"
+  },
+  {
+   "nome": "o4 a Localização montada mesmo desligado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  const _rotasGalpaoLocal = _galpaoDesligado || require('./rotas-galpao-local')",
+   "para": "  const _rotasGalpaoLocal = require('./rotas-galpao-local')"
+  },
+  {
+   "nome": "o5 a aprovação montada mesmo desligado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  const _rotasGalpaoAprovar = _galpaoDesligado || require('./rotas-galpao-aprovar')",
+   "para": "  const _rotasGalpaoAprovar = require('./rotas-galpao-aprovar')"
+  },
+  {
+   "nome": "o6 o \"desligado\" com o nome errado da empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "validarSessao, nome: cfg.nomeEmpresa });",
+   "para": "validarSessao, nome: empresa });"
+  },
+  {
+   "nome": "o7 o \"desligado\" no prefixo de outra",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": ".criar({ prefixo, json, validarSessao, nome: cfg.nomeEmpresa });",
+   "para": ".criar({ prefixo: '/girassol-backup-offline', json, validarSessao, nome: cfg.nomeEmpresa });"
+  },
+  {
+   "nome": "d1 a aprovação fora dos caminhos do WMS",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao'];"
+  },
+  {
+   "nome": "d2 responde sem conferir a sessão",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "    if (!validarSessao(req.headers && req.headers['cookie'])) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "d3 sem sessão, deixa passar pras outras peças",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "{ json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }",
+   "para": "{ return false; }"
+  },
+  {
+   "nome": "d4 engole caminho que só COMEÇA parecido (/localizacaox)",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "p.indexOf(prefixo + t + '-') === 0);",
+   "para": "p.indexOf(prefixo + t) === 0);"
+  },
+  {
+   "nome": "d5 as rotas <tela>-… passam direto",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "p === prefixo + t || p.indexOf(prefixo + t + '-') === 0);",
+   "para": "p === prefixo + t);"
+  },
+  {
+   "nome": "d6 a tela passa direto (só as rotas <tela>-… seguram)",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "p === prefixo + t || p.indexOf(prefixo + t + '-') === 0);",
+   "para": "p.indexOf(prefixo + t + '-') === 0);"
+  },
+  {
+   "nome": "d7 POST na tela recebe a página",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "    if (method === 'GET' && p === prefixo + tela) {",
+   "para": "    if (p === prefixo + tela) {"
+  },
+  {
+   "nome": "d8 a página do \"desligado\" com 200",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });",
+   "para": "      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });"
+  },
+  {
+   "nome": "d9 a página do \"desligado\" guardada pelo navegador",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });",
+   "para": "'Content-Type': 'text/html; charset=utf-8' });"
+  },
+  {
+   "nome": "d10 a rota desligada responde 200",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "    json(res, 404, { ok: false, desligado: true,",
+   "para": "    json(res, 200, { ok: false, desligado: true,"
+  },
+  {
+   "nome": "d11 a resposta sem dizer que é \"desligado\"",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "    json(res, 404, { ok: false, desligado: true,",
+   "para": "    json(res, 404, { ok: false,"
+  },
+  {
+   "nome": "d12 o nome da empresa sem escapar na página",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "está desligado pra ' + esc(nome) + '</h1>'",
+   "para": "está desligado pra ' + nome + '</h1>'"
+  },
+  {
+   "nome": "d13 o voltar leva pro painel de ninguém",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "'<a href=\"' + esc(prefixo) + '/painel\">",
+   "para": "'<a href=\"/painel\">"
+  },
+  {
+   "nome": "d14 contexto incompleto sobe calado",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "    if (!ctx || ctx[n] === undefined) throw",
+   "para": "    if (!ctx) throw"
+  },
+  {
+   "nome": "d15 a sessão conferida sem o cookie do pedido",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "validarSessao(req.headers && req.headers['cookie'])",
+   "para": "validarSessao('ok')"
+  },
+  {
+   "nome": "p1 o painel não tira os botões do galpão",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  html = html.replace(RE_GALPAO, opc && opc.galpao === false ? '' : '$1');",
+   "para": "  html = html.replace(RE_GALPAO, '$1');"
+  },
+  {
+   "nome": "p2 o painel tira os botões de todo mundo",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  html = html.replace(RE_GALPAO, opc && opc.galpao === false ? '' : '$1');",
+   "para": "  html = html.replace(RE_GALPAO, '');"
+  },
+  {
+   "nome": "p3 qualquer opção sem `galpao` desliga",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  html = html.replace(RE_GALPAO, opc && opc.galpao === false ? '' : '$1');",
+   "para": "  html = html.replace(RE_GALPAO, opc && !opc.galpao ? '' : '$1');"
+  },
+  {
+   "nome": "p4 o painel guardado mistura ligado com desligado",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  const k = (marca && marca.PREFIXO) + (opc && opc.galpao === false ? '|sem-galpao' : '');",
+   "para": "  const k = (marca && marca.PREFIXO);"
+  },
+  {
+   "nome": "p5 o painel guardado é sempre o ligado",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  if (!_cache.has(k)) _cache.set(k, renderizar(marca, opc));",
+   "para": "  if (!_cache.has(k)) _cache.set(k, renderizar(marca));"
+  },
+  {
+   "nome": "p6 modelo com marcador repetido sobe",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  if (!RE_GALPAO.test(html) || html.split('<!--GALPAO-').length !== 3) throw",
+   "para": "  if (!RE_GALPAO.test(html)) throw"
+  },
+  {
+   "nome": "p7 modelo com marcador fora do lugar sobe",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  if (!RE_GALPAO.test(html) || html.split('<!--GALPAO-').length !== 3) throw",
+   "para": "  if (html.split('<!--GALPAO-').length !== 3) throw"
+  },
+  {
+   "nome": "h1 o botão dos Endereços fora do trecho que desliga",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/enderecos','_blank')\" title=\"gerar e imprimir as etiquetas de endereço do galpão\">🏷️ Endereços</button>\n      <!--GALPAO-FIM-->\n",
+   "para": "      <!--GALPAO-FIM-->\n      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/enderecos','_blank')\" title=\"gerar e imprimir as etiquetas de endereço do galpão\">🏷️ Endereços</button>\n"
+  },
+  {
+   "nome": "h2 o trecho que desliga engole o botão da Zebra",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "      <!--GALPAO-FIM-->\n      <button class=\"btn sec sm\" onclick=\"escolherImpressora()\">🖨 Zebra</button>\n",
+   "para": "      <button class=\"btn sec sm\" onclick=\"escolherImpressora()\">🖨 Zebra</button>\n      <!--GALPAO-FIM-->\n"
+  },
+  {
+   "nome": "r1 a rota do painel não passa a ficha (a AMB com os botões)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });",
+   "para": "painelDaEmpresa(painelMarca());",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "r2 a rota do painel desliga os botões de todo mundo",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });",
+   "para": "painelDaEmpresa(painelMarca(), { galpao: false });",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "n1 a barra da AMB com a Localização (ficha desligada)",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];",
+   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['📍 Localização', '/amb-checkout-offline/localizacao']];"
+  },
+  {
+   "nome": "n2 a barra da AMB com a aprovação (ficha desligada)",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];",
+   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']];"
+  },
+  {
+   "nome": "n3 a AMB sem linha própria (cai na barra neutra, com o estoque da Girassol)",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];\n",
+   "para": ""
+  },
+  {
+   "nome": "n4 a barra da Girassol sem a aprovação (ficha ligada)",
+   "arquivo": "public/comum/nav.js",
+   "de": ", ['✅ Aprovar contagem', '/girassol-backup-offline/galpao-aprovar']]",
+   "para": "]"
+  },
+  {
+   "nome": "n5 a barra da AMB com o estoque da Girassol",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];",
+   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular']];"
+  }
+ ]
+}

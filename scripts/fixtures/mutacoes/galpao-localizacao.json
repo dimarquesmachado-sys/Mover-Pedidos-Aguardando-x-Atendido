@@ -210,9 +210,9 @@
    "para": ""
   },
   {
-   "nome": "n1 barra da AMB sem localização",
+   "nome": "n1 barra da GOOD sem localização",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['📍 Localização', '/amb-checkout-offline/localizacao'], ['✅",
+   "de": ", ['📍 Localização', '/good-checkout-offline/localizacao'], ['✅",
    "para": ", ['✅"
   },
   {
