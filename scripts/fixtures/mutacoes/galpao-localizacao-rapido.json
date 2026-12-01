@@ -9,20 +9,20 @@
   {
    "nome": "r1 o nível volta a ser N01",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'\">NÍVEL ' + dois(n) + '</button>';",
-   "para": "'\">N' + dois(n) + '</button>';"
+   "de": "'\">NÍVEL ' + dois(n) + '</button><div class=\"pp-vao\">';",
+   "para": "'\">N' + dois(n) + '</button><div class=\"pp-vao\">';"
   },
   {
-   "nome": "r2 o quadrado volta a dizer só \"apto 01\" (sem o endereço inteiro)",
+   "nome": "r2 a etiqueta volta a dizer só \"apto 01\" (sem o endereço inteiro)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'<b>' + esc(c) + '</b><span class=\"rk-ap\">'",
-   "para": "'<b>' + (p.aptos > 1 ? 'apto ' + dois(i + 1) : esc(c)) + '</b><span class=\"rk-ap\">'"
+   "de": "'\">' + seta + ' ' + esc(c) + '</button>';",
+   "para": "'\">' + seta + ' apto ' + esc(c.slice(-2)) + '</button>';"
   },
   {
-   "nome": "r3 o quadrado sem o apartamento por extenso",
+   "nome": "r3 o vão sem o apartamento por extenso",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'</b><span class=\"rk-ap\">' + esc(nomeApto(p, i + 1)) + '</span><small>'",
-   "para": "'</b><small>'"
+   "de": "esc(c + ' · ' + nomeApto(p, a) + ' · ' + resumo)",
+   "para": "esc(c + ' · ' + resumo)"
   },
   {
    "nome": "r4 os lados trocados",
@@ -433,10 +433,10 @@
    "para": "  .wrap{margin:0 auto}\n  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }\n"
   },
   {
-   "nome": "t56 a grade do prédio volta ao teto de 640",
+   "nome": "t56 o desenho do prédio com largura fixa (não encolhe com a tela)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".rack{display:grid;gap:5px}",
-   "para": ".rack{display:grid;gap:5px;max-width:640px}"
+   "de": ".pp-lado{flex:0 1 var(--larg);min-width:0}",
+   "para": ".pp-lado{flex:0 0 640px;min-width:0}"
   },
   {
    "nome": "t57 a seta pra baixo some da página",

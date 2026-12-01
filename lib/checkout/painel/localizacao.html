@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l11 (01/12: na posição aberta o ✏️ Contei fica aberto e o ➡️ Mover abre no toque, com o destino também por lista (prédio → posição) e o "Quantas" vazio (a pessoa digita);
+  LOCALIZAÇÃO (30/11/2026) · build l12 (01/12: o prédio de frente DESENHADO como a estrutura — postes, vigas laranja com as etiquetas, palete com caixas, vão tracejado; a lista do que tem no prédio
+  recolhida atrás de um botão, cada posição no seu quadro e o "Abrir (contar / mover)" em destaque; l11: na posição aberta o ✏️ Contei fica aberto e o ➡️ Mover abre no toque, com o destino também por lista (prédio → posição) e o "Quantas" vazio (a pessoa digita);
   l10: a tela vai até a borda da janela (sem teto de largura), os atalhos sobem pra linha do título, o campo de bipar fica
   ACIMA do submenu Bipar/Planta/Mapa (que é do que está embaixo) e a planta fica no meio do card; l9: MAIS RÁPIDO E MAIS LARGO — na posição aberta o ✏️ Contei e o ➡️ Mover já vêm abertos em cada produto; o prédio de
   frente diz NÍVEL 01 e o endereço inteiro em cada quadrado, com "apartamento 01 (esquerda)"; bipou ou tocou na planta, a tela desce pro card do prédio; título nos
@@ -145,18 +146,69 @@
   .legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 8px}
   .rk-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
   .rk-acoes button[aria-pressed="true"],.rk-nivel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
-  .rack{display:grid;gap:5px}
-  .rk-nivel{padding:6px 12px;font-size:14px;white-space:nowrap}
+  /* 01/12 — O PRÉDIO DESENHADO COMO A ESTRUTURA (inventario-galpao.js › vistaPredio). O dono, aprovando o modelo: "ao invés
+     de viga cinza, faz viga laranja. e achei legal, clicar, ficar a moldura amareladinha quando seleciona um apartamento".
+     Postes azuis de cima a baixo, viga LARANJA embaixo de cada nível com a etiqueta de cada posição, palete com caixas
+     onde tem coisa contada, vão tracejado onde está vazio. Tudo em medidas que encolhem: --n (a coluna dos NÍVEL),
+     --poste, --vao1 (a largura de um apartamento, no máximo) e --alt (a altura do vão). Na tela larga a lista do que tem
+     no prédio fica ao lado do desenho; na estreita, embaixo */
+  .pp-duas{--n:96px;--poste:22px;--vao1:250px;--alt:104px;--larg:calc(var(--n) + 10px + 2*var(--poste) + var(--aptos)*var(--vao1));
+    display:flex;gap:16px 28px;align-items:flex-start;flex-wrap:wrap}
+  .pp-duas.estante{--poste:12px;--vao1:230px;--alt:64px}
+  .pp-lado{flex:0 1 var(--larg);min-width:0} .pp-lista{flex:1 1 320px;min-width:0}
+  .pp{--cor-poste:#2f5fb8;--cor-posteE:#1d3f85;--cor-viga:#f08a24;--cor-vigaE:#b9600f}
+  .pp-linha{display:flex;align-items:stretch;gap:10px}
+  .rk-nivel,.pp-n-vazio{flex:none;width:var(--n)}
+  .rk-nivel{padding:0;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;height:44px}
+  .pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:1 1 0;min-width:0}
+  .pp-aptos{display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));padding:0 var(--poste);margin-bottom:6px;font-size:13px;font-weight:700;color:var(--calmo);text-align:center}
+  .pp-aptos span{border-bottom:2px solid var(--linha);margin:0 8px;padding-bottom:3px}
+  .pp-estrutura{position:relative}
+  .pp-estrutura::before,.pp-estrutura::after{content:"";position:absolute;top:-10px;bottom:0;width:var(--poste);border-radius:3px;z-index:2;
+    background:repeating-linear-gradient(var(--cor-poste) 0 9px,var(--cor-posteE) 9px 15px,var(--cor-poste) 15px 24px);box-shadow:inset 0 0 0 2px var(--cor-posteE)}
+  .pp-estrutura::before{left:calc(var(--n) + 10px)} .pp-estrutura::after{right:0}
+  .pp-vao{display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));padding:8px var(--poste) 0}
+  .pp-pos{position:relative;margin:0 8px;padding:0;height:var(--alt);border-radius:8px 8px 0 0;border:2px dashed #3d4b6e;border-bottom:0;background:transparent;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .pp-pos .vz{margin:auto 0;font-size:13px;font-weight:600;color:#6f7da0}
+  .pp-pos.tem{border:2px solid transparent;border-bottom:0;background:linear-gradient(rgba(61,220,132,0) 30%,rgba(61,220,132,.13))}
+  .pp-pos.aberta{border-color:#FFD60A;border-style:solid;background:rgba(255,214,10,.12);box-shadow:0 0 14px rgba(255,214,10,.45)}
+  /* o resumo não sai do vão dele: no celular, com muito SKU, corta com reticências (o número inteiro está no rótulo e na lista) */
+  .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}
+  .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
+  .cx i{width:66px;height:28px;border-radius:3px;background:linear-gradient(90deg,transparent 47%,rgba(0,0,0,.18) 47% 53%,transparent 53%),#d9b98a;box-shadow:inset 0 0 0 2px #a8824d}
+  .plt{flex:none;width:78%;height:9px;margin-top:3px;border-radius:2px;background:#a67c45;box-shadow:inset 0 0 0 2px #7d5a2b}
+  .pp-viga{position:relative;z-index:3;display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));align-items:center;min-height:34px;padding:4px var(--poste)}
+  .pp-viga::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(var(--poste) - 8px);right:calc(var(--poste) - 8px);border-radius:4px;background:var(--cor-viga);box-shadow:inset 0 -3px 0 var(--cor-vigaE)}
+  .pp-etqs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap-reverse;min-width:0}
+  button.etq{padding:5px 7px;border:0;border-radius:3px;background:#fff;color:#111;font:700 12px/1 ui-monospace,'DejaVu Sans Mono',Menlo,Consolas,monospace;letter-spacing:-.3px;white-space:nowrap;box-shadow:0 0 0 1.5px #111}
+  button.etq.aberta{box-shadow:0 0 0 1.5px #111,0 0 0 4.5px #FFD60A,0 0 12px 4px rgba(255,214,10,.55)}
+  .pp-chao{border-top:5px solid #3a4666;padding-right:4px;text-align:right;font-size:12px;color:#6f7da0}
+  /* a estante: montantes finos de aço, bandejas claras e caixinhas que vão de coluna a coluna */
+  .estante .pp{--cor-poste:#9aa4b2;--cor-posteE:#6b7686;--cor-viga:#c8cfd8;--cor-vigaE:#8e98a6}
+  .estante .pp-estrutura::before,.estante .pp-estrutura::after{background:var(--cor-poste)}
+  .estante .pp-pos{margin:0 2px;border-radius:4px 4px 0 0}
+  .estante .cx{flex-direction:row;gap:3px;width:100%;padding:0 3px}
+  .estante .cx i{flex:1 1 0;width:auto;height:24px;background:#4f86c6;box-shadow:inset 0 0 0 2px #2f5f98} .estante .cx i.v{visibility:hidden}
+  .estante .pp-viga{min-height:26px;padding-top:3px;padding-bottom:3px}
+  .estante button.etq{font-size:11px;padding:3px 6px}
+  .pp-lado .legenda{margin-top:12px} .l-tem{background:rgba(61,220,132,.5)} .l-vz{border:2px dashed #3d4b6e} .l-ab{background:rgba(255,214,10,.25);box-shadow:0 0 0 2px #FFD60A}
+  /* a lista do que tem no prédio: RECOLHIDA atrás de um botão que se vê; aberta, cada posição no SEU quadro, com o
+     "Abrir (contar / mover)" em destaque (o dono: "faz um botão pra expandir", "tá meio imperceptível", "talvez uma linha
+     contornando") */
+  .pp-ver{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;font-size:15px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .pp-ver small{margin-left:auto;font-size:13px;font-weight:600;color:var(--calmo);white-space:nowrap}
+  .pp-ver[aria-expanded="true"]{border-color:var(--campo-borda);color:var(--texto)}
   .rk-pos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;min-height:52px;background:var(--carta2)}
   .rk-pos b{font-size:15px;letter-spacing:.3px} .rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}
-  .rk-pos .rk-ap{font-size:12px;font-weight:600;color:var(--calmo)}
-  .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small,.rk-pos.tem .rk-ap{color:#9be7bd}
-  .rk-pos.aberta{outline:3px solid var(--girassol);outline-offset:-1px}
+  .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small{color:#9be7bd}
   .rk-grupo{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}
-  .rk-titulo{font-weight:700;margin:16px 0 4px}
-  .rk-pos-lista{border-top:1px solid var(--linha);padding:10px 0}
-  .rk-pos-cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-  .rk-pos-cab button{margin-left:auto;padding:6px 10px;font-size:13px}
+  .rk-titulo{font-weight:700;margin:14px 0 2px}
+  .rk-pos-lista{margin-top:10px;padding:10px 12px;border:1px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
+  .rk-pos-cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .rk-pos-cab b{font-size:17px;letter-spacing:.3px}
+  .rk-pos-cab button{margin-left:auto;padding:7px 12px;font-size:14px}
+  .rk-pos-lista .rk-item{margin-top:8px;padding-top:8px;border-top:1px solid var(--linha)}
   .rk-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0 0}
   .rk-nome{flex:1;min-width:0;word-break:break-word} .rk-nome .ids{display:block}
   .rk-qtd{font-size:20px;font-weight:800;min-width:48px;text-align:right}
@@ -175,6 +227,13 @@
   @media (max-width:600px){
     #navCards{right:10px;bottom:26px;gap:5px}
     #navCards button{width:42px;height:38px;font-size:14px}
+    .pp-duas{--n:60px;--poste:14px;--alt:84px} .pp-duas.estante{--poste:9px;--alt:56px}
+    .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
+    .rk-nivel{font-size:11px;height:40px}
+    .pp-aptos{font-size:11px} .pp-aptos span{margin:0 4px}
+    .pp-pos{margin:0 4px} .pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px}
+    .cx i{width:36px;height:22px}
+    button.etq{font-size:10px;padding:4px 5px}
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
     .forma input,.forma input.qm{width:100%}
     .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}
@@ -284,6 +343,10 @@ let escolhido = null;      /* produto escolhido pra lançar na posição aberta 
    rua tocada) e o produto da busca (pro De → Para dele) ── */
 const M = window.MapaGalpao, INV = window.InventarioGalpao;
 let planta = null, porCodigo = {}, indice = null, predioAberto = null, focoNivel = null, acesos = [], produtoAtual = null;
+/* a lista "o que tem no prédio" nasce RECOLHIDA (o dono, 01/12: "faz um botão pra expandir […] assim fica menos coisa
+   aparecendo"). Abre no botão (ou tocando num nível) e fica como está enquanto a pessoa trabalha naquele prédio; abriu
+   outro prédio (ou o mesmo de novo), recolhida outra vez */
+let listaAberta = false;
 /* a rua (ou o lado) aberta, pra redesenhar quando o estoque contado chegar; e o erro do último carregamento dele (sem o
    índice, as vistas dizem "…" e o aviso — desconhecido não é vazio, Codex #1034) */
 let grupoAberto = null, erroTudo = '';
@@ -375,6 +438,7 @@ async function abrirLocal(cod, rolar){
     /* o filtro de nível só fica se a posição aberta está nele, no mesmo prédio — senão o "nível 06" do A-02 esconderia o
        G-03 inteiro (Codex #1034) */
     if (pr !== predioAberto || focoNivel !== Number(j.endereco.nivel)) focoNivel = null;
+    if (pr !== predioAberto) listaAberta = false;   /* posição de OUTRO prédio: a lista dele nasce recolhida */
     predioAberto = pr; acesos = [];
     desenharPredio(); marcar();
     desenharLocal();
@@ -739,7 +803,9 @@ document.addEventListener('click', (ev) => {
   else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirLocal(bt.dataset.end, fora); }
   else if (a === 'resubir') resubir(bt.dataset.sku);
   else if (a === 'predio') { focoNivel = null; desenharPredio(); }
-  else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; desenharPredio(); }
+  /* tocar num nível é pedir pra ver o que tem nele: a lista abre junto (tocar de novo volta pro prédio inteiro, e ela fica) */
+  else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; if (focoNivel != null) listaAberta = true; desenharPredio(); }
+  else if (a === 'lista') { listaAberta = !listaAberta; desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); }
   else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }
   else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
@@ -850,6 +916,7 @@ function abrirPredio(cod, nivel){
   const p = porCodigo[cod]; if (!p) return;
   vezTela++;
   predioAberto = cod; focoNivel = nivel == null ? null : Number(nivel); acesos = [];
+  listaAberta = focoNivel != null;   /* prédio aberto agora: a lista recolhida — menos quando escolheram "nível 03 inteiro", que é pra ver o que tem nele */
   atual = null; produtoAtual = null; $('local').hidden = true; $('produto').hidden = true; plantaEm('casa');
   msg('msgIr', '');
   desenharPredio(); marcar();
@@ -857,7 +924,7 @@ function abrirPredio(cod, nivel){
 function desenharPredio(){
   const p = porCodigo[predioAberto];
   if (!p) { $('predio').hidden = true; return; }
-  $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null }, avisoTudo()));
+  $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta }, avisoTudo()));
   $('predio').hidden = false;
 }
 function abrirGrupo(titulo, codigos, chave){
