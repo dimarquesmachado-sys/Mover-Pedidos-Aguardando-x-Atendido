@@ -159,20 +159,20 @@
   {
    "nome": "l12 digitar o prédio vira busca de produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (x && x.tipo === 'predio') abrirPredio(x.codigo);",
-   "para": "  if (false) abrirPredio(x.codigo);"
+   "de": "  if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); }",
+   "para": "  if (false) { abrirPredio(x.codigo); descerProPredio(); }"
   },
   {
    "nome": "l13 digitar a rua vira busca de produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (x && x.tipo === 'rua') abrirGrupo(",
-   "para": "  else if (false) abrirGrupo("
+   "de": "  else if (x && x.tipo === 'rua') { abrirGrupo(",
+   "para": "  else if (false) { abrirGrupo("
   },
   {
    "nome": "l14 escolher o nível abre o prédio inteiro",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (v.indexOf('N:') === 0) abrirPredio(c, Number(v.slice(2)));",
-   "para": "  else if (v.indexOf('N:') === 0) abrirPredio(c);"
+   "de": "  else if (v.indexOf('N:') === 0) { abrirPredio(c, Number(v.slice(2))); descerProPredio(); }",
+   "para": "  else if (v.indexOf('N:') === 0) { abrirPredio(c); descerProPredio(); }"
   },
   {
    "nome": "l15 o filtro do todo o estoque não escuta",
@@ -309,8 +309,8 @@
   {
    "nome": "n2 prédio sem índice: o quadrado diz vazio",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'</b><small>' + (!indice ? '…' : s.unidades ?",
-   "para": "'</b><small>' + (s.unidades ?"
+   "de": "'</span><small>' + (!indice ? '…' : s.unidades ?",
+   "para": "'</span><small>' + (s.unidades ?"
   },
   {
    "nome": "n3 prédio sem índice: a lista diz nada contado",
