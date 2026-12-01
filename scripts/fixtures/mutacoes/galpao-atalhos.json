@@ -143,6 +143,12 @@
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": ">div>[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}}'",
    "para": ">div>[aria-current=\"page\"]{color:#1a1406}}'"
+  },
+  {
+   "nome": "u11 o botão do celular volta a dizer trocar de tela",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "<small>opções</small>",
+   "para": "<small>trocar de tela</small>"
   }
  ]
 }

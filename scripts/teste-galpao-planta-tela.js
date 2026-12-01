@@ -282,7 +282,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const x = montar({ guardado: { gbkp_printer_etq: 'Zebra Produto' } });
     const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl.feita = true; pl.res(x.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
     await folga();
-    assert.strictEqual(x.el('qzPequena').textContent, '🏷️ 4×2,5: Zebra Produto', 'o chip mostra a impressora da pequena');
+    assert.deepStrictEqual([x.el('qzPequena').textContent, x.el('impZebra').textContent], ['Zebra Produto', 'a primeira Zebra que o QZ achar'], 'o painel 🖨️ diz a impressora da pequena; a das grandes ainda não foi escolhida');
     const tocarX = (predio) => x.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio } }) } });
     const imprimirX = async () => {
       x.caixa.mapaPrevia(); let c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(x.resposta(200, daPlanta(c))); await folga();
@@ -291,8 +291,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     tocarX('M-01'); await imprimirX();
     tocarX('M-01'); tocarX('A-02'); await imprimirX();
     assert.deepStrictEqual(x.destinos, ['Zebra Produto', 'Zebra ZD220'], 'a pequena na impressora da etiqueta de produto; a 10×15 na Zebra');
+    assert.strictEqual(x.el('impZebra').textContent, 'Zebra ZD220', 'a Zebra que o QZ achou sozinho passa a aparecer no painel');
     const y = montar();
-    assert.strictEqual(y.el('qzPequena').textContent, '🏷️ 4×2,5: a mesma Zebra');
+    assert.strictEqual(y.el('qzPequena').textContent, 'a mesma das grandes');
+    assert.strictEqual(montar({ guardado: { gbkp_printer: 'ZD-X' } }).el('impZebra').textContent, 'ZD-X', 'a Zebra já escolhida (aqui ou no painel de etiquetas)');
     const pl2 = y.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl2.feita = true; pl2.res(y.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
     await folga();
     y.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'M-01' } }) } });
@@ -405,8 +407,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   }
   { /* celular sem escolha: lista; escolhendo a planta, ela não encolhe abaixo de 55% (rola de lado) e fica lembrada */
     const c = montar({ janela: 390, largura: 358 });
-    assert.deepStrictEqual([c.el('plantaRolagem').hidden, c.el('mapa').hidden], [true, false], 'celular sem escolha: lista');
+    assert.deepStrictEqual([c.el('plantaRolagem').hidden, c.el('mapa').hidden, c.el('zoomBarra').hidden], [true, false, true], 'celular sem escolha: lista (e o − + Inteira, que é da planta, some)');
     c.caixa.verMapa('planta');
+    assert.strictEqual(c.el('zoomBarra').hidden, false, 'na planta o zoom aparece');
     assert.deepStrictEqual([c.desenho.style.transform, c.el('planta').style.width, c.guardado.enderecos_vista], ['scale(0.55) translate(-48px,-128px)', Math.round(1184 * 0.55) + 'px', 'planta']);
     const d = montar({ janela: 1280, guardado: { enderecos_vista: 'lista' } });
     assert.deepStrictEqual([d.el('plantaRolagem').hidden, d.el('mapa').hidden], [true, false], 'tela larga, mas escolheu a lista: lista');
@@ -432,7 +435,39 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const z2 = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
     assert.ok(/^scale\(0\.302/.test(z2.desenho.style.transform) && z2.el('zoomInteira').attrs['aria-pressed'] === 'true', 'lembra a escolha (feita aqui ou na Localização)');
     const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
-    assert.ok(/<div id="plantaRolagem" class="pl-rolagem" hidden><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" onclick="zoomPlanta\('(?:menos|mais|inteira)'\)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) && HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões, dentro da rolagem');
+    /* 01/12 — "Planta lista − + ver inteiro, não cabe tudo numa linha ao invés de 2 no celular?": o zoom saiu de dentro da
+       rolagem e ficou AO LADO do Planta/Lista, na mesma fileira; no celular os botões encolhem (sem o desenho) */
+    assert.ok(/<div class="barra-mapa">\s*<div class="vistas"[^>]*>(?:<button type="button" id="v(?:Planta|Lista)" aria-pressed="false" onclick="verMapa\('(?:planta|lista)'\)"><span class="so-largo">[^<]+<\/span>(?:Planta|Lista)<\/button>){2}<\/div>\s*<div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" onclick="zoomPlanta\('(?:menos|mais|inteira)'\)"[^>]*>[^<]+<\/button>){3}<\/div>\s*<\/div>\s*<div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta"/.test(HTML), 'Planta · Lista · − + Inteira na mesma fileira, fora da rolagem');
+    assert.ok(HTML.includes('.barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;') && HTML.includes('@media (max-width:600px){ .so-largo{display:none} .barra-mapa{gap:6px} .vistas button{padding:7px 10px}') &&
+      HTML.includes('.pl-zoom{gap:4px} .pl-zoom button{min-width:38px;padding:6px 9px;font-size:14px} }'), 'no celular os botões encolhem pra caber numa linha');
+    assert.ok(/id="zoomInteira"[^>]*aria-label="Ver a planta inteira"[^>]*>Inteira<\/button>/.test(HTML), 'o rótulo curto, com o nome inteiro pro leitor de tela');
+  }
+  { /* 01/12 — O ALTO DA TELA ENXUTO. O dono: "não entendi o botão 4×2,5 lá em cima. Além de comer espaço. […] Já tem que fazer
+       caber lá em cima: Endereços e etiquetas e logo abaixo o dropdown. As instruções ali em mapa do galpão, faz um botão ao
+       lado de mapa do galpão pra clicar instruções" */
+    const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+    /* no alto: a marca, o título com a empresa e UM botão 🖨️ — e logo o menu; nenhum chip de impressora */
+    assert.ok(/<div class="top">\s*<div class="logo"><\/div>\s*<div class="tit"><h1>Endereços e etiquetas<\/h1><span class="empresa">[^<]*<\/span><\/div>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>\s*<style>/.test(HTML), 'o alto: título + 🖨️, e o menu em seguida');
+    const iMenu = HTML.indexOf('<details class="atalhos-cel"'), iPainel = HTML.indexOf('<div class="carta imp" id="painelImp" hidden>'), iPrim = HTML.indexOf('id="cartaPrim"');
+    assert.ok(iMenu > 0 && iPainel > iMenu && iPrim > iPainel, 'o painel das impressoras nasce fechado, DEPOIS do menu');
+    const painel = HTML.slice(iPainel, iPrim);
+    assert.ok(/<span id="qzStatus" class="qz off">/.test(painel) && /Etiquetas grandes<small>10×15, 10×5 e a placa de coluna<\/small><\/span><b id="impZebra">…<\/b><button type="button" onclick="escolherImpressora\(\)">Trocar<\/button>/.test(painel) &&
+      /Etiqueta pequena 4×2,5<small>a da bandeja da estante[^<]*<\/small><\/span><b id="qzPequena">…<\/b><button type="button" onclick="escolherImpressoraPequena\(\)">Trocar<\/button>/.test(painel) && /QZ Tray/.test(painel), 'cada impressora dita por extenso, com o seu Trocar');
+    assert.ok(HTML.includes('.bt-imp span{display:none} }') && HTML.includes('.top .tit{flex-direction:column;align-items:flex-start}'), 'no celular o botão é só o ícone e a empresa vai pra baixo do título');
+    assert.ok(/<div class="cab"><h2>🗺️ Mapa do galpão<\/h2><button type="button" id="btInstr" aria-expanded="false" aria-controls="instrMapa" onclick="verInstrucoes\(\)">ℹ️ Instruções<\/button><\/div>\s*<div class="dica" id="instrMapa" hidden>Toque nos prédios/.test(HTML), 'as instruções do mapa atrás do botão, ao lado do título');
+    /* os dois botões abrem e fecham CADA UM o seu painel */
+    const t = montar(); await folga();
+    const estado = () => [t.el('btImp').attrs['aria-expanded'], t.el('painelImp').hidden, t.el('btInstr').attrs['aria-expanded'], t.el('instrMapa').hidden];
+    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['true', false, undefined, undefined], 'abre as impressoras (e só elas)');
+    t.caixa.verInstrucoes(); assert.deepStrictEqual(estado(), ['true', false, 'true', false], 'abre as instruções');
+    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['false', true, 'true', false], 'fecha as impressoras; as instruções ficam');
+    t.caixa.verInstrucoes(); assert.deepStrictEqual(estado(), ['false', true, 'false', true], 'fecha as instruções');
+    t.caixa.verImpressoras(); assert.deepStrictEqual(estado().slice(0, 2), ['true', false], 'e abre de novo');
+    /* o botão do alto acompanha o QZ: a bolinha (classe), a palavra da tela larga e o nome pro leitor de tela */
+    const botao = () => [t.el('btImp').className, t.el('btImpTxt').textContent, t.el('btImp').attrs['aria-label'], t.el('qzStatus').className, t.el('qzStatus').textContent];
+    assert.deepStrictEqual(botao(), ['bt-imp on', 'Impressoras', 'Impressoras — QZ conectado', 'qz on', 'QZ: conectado']);
+    t.caixa.qzUI(false);
+    assert.deepStrictEqual(botao(), ['bt-imp off', 'QZ desconectado', 'Impressoras — QZ desconectado', 'qz off', 'QZ: desconectado']);
   }
   { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
     const x = montar({ extra: ['Z-99'] });
