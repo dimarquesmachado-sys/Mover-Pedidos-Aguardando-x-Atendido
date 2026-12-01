@@ -311,6 +311,13 @@ function canvasFalso(W, H) {
     assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/painel', '/amb-checkout-offline/localizacao', '/amb-checkout-offline/galpao-aprovar'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar');
     assert.deepStrictEqual(hrefs(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade');
     assert.throws(() => A.html('javascript:x', 'enderecos', true), /prefixo inválido/);
+    /* 01/12 — o dono: "coloca eles numa barrinha, tipo de menu": a barra leva o próprio estilo (faixa única, rola de lado no
+       celular), a tela atual acesa e o ✅ Aprovar do admin na ponta direita */
+    h = A.html('/g', 'enderecos', true);
+    assert.ok(/^<style>[^<]*\.atalhos\[data-barra="galpao"\]\{display:flex[^<]*overflow-x:auto[^<]*\[aria-current="page"\]\{background:#f2b33d[^<]*>i\{flex:0 0 1px[^<]*<\/style><nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão">/.test(h), 'a barra com o estilo dela: ' + h.slice(0, 120));
+    /* "painel é o Checkout Offline… então não mude nome"; um depois do outro, com um tracinho entre eles */
+    assert.strictEqual(h.slice(h.indexOf('<nav')), '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i>' +
+      '<span aria-current="page">🏷️ Endereços</span><i aria-hidden="true"></i><a href="/g/localizacao">📍 Localização</a><i aria-hidden="true"></i><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></nav>');
     /* nas três telas, com a marca de cada empresa */
     for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
       const mk = require(path.join(raiz, pasta, 'painel-marca.js')), P = '/' + pasta;
