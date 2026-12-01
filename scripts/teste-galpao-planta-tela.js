@@ -46,7 +46,7 @@ function montar(opcoes) {
   }
   const E = {
     TAMANHOS: { '10x15': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
-    desenhar: (ctx, it) => desenhados.push(it.codigo), desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
+    cabePequena: () => true, desenhar: (ctx, it) => desenhados.push(it.codigo), desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
     agruparPlacas: require('../lib/checkout/painel/etiqueta-endereco').agruparPlacas, zplDoCanvas: () => '^XA^XZ',   /* o agrupamento de verdade */
   };
   const qz = {
@@ -306,6 +306,15 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     let v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: null, codigo: 'M-03-01-01' })); await folga();
     v = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); v.feita = true; v.res(y.resposta(200, daPlanta(v))); await folga();
     assert.strictEqual(y.el('fUmTam').value, '4x2.5', 'um-só ainda não cadastrado, estante: a pequena');
+    /* o operador escolheu o tamanho: o Ver não desfaz a escolha; mudar o endereço digitado volta ao padrão do tipo */
+    y.el('fUmTam').value = '10x5'; y.el('fUmTam').ouvintes.change();
+    y.caixa.umVer();
+    v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler('M-03-01-01'), { tipo: 'estante' }) })); await folga();
+    assert.strictEqual(y.el('fUmTam').value, '10x5', 'escolha manual preservada no Ver');
+    y.el('fUm').ouvintes.input();
+    y.caixa.umVer();
+    v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler('M-03-01-01'), { tipo: 'estante' }) })); await folga();
+    assert.strictEqual(y.el('fUmTam').value, '4x2.5', 'endereço novo digitado: de volta ao padrão do tipo');
   }
 
   /* ═══ F ═══ a planta clicável (o desenho): abre na tela larga, encolhe na largura, tocar no prédio e no nome da rua */

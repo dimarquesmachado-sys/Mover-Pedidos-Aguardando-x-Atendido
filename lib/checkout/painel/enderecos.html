@@ -223,6 +223,7 @@ let faixaAtual = null, umAtual = null, umNovo = false;
 let planta = null, selecao = [], mapaAtual = null, imprimindoMapa = false;
 /* o formato segue a escolha (estante → placa; porta-palete → 10×15) até o estoquista trocar à mão; Limpar volta ao automático */
 let tamanhoManual = false;
+let umTamManual = false;   /* o operador escolheu o tamanho do "Um endereço só": o Ver não troca mais, até mudar o endereço */
 /* a resposta que chega depois de o estoquista mudar a escolha (ou pedir de novo) não vale mais: cada pedido leva o número
    da vez e só desenha/libera o imprimir se ainda for a vez dele */
 let vezMapa = 0, vezFaixa = 0, vezUm = 0;
@@ -265,6 +266,10 @@ function canvasDe(item, tamanho){
   return c;
 }
 function itensParaImprimir(enderecos, tamanho){
+  if (tamanho === '4x2.5') {   /* o código de barras curto de rua de 2 letras não cabe na pequena: recusa antes de cadastrar/imprimir */
+    const ruim = enderecos.find((e) => !E.cabePequena(e.codigo));
+    if (ruim) return { ok: false, erro: ruim.codigo + ' não cabe na etiqueta 4×2,5 (rua de 2 letras): use 10×5 ou 10×15' };
+  }
   if (tamanho !== 'placa') return { ok: true, itens: enderecos };
   const g = E.agruparPlacas(enderecos);
   return g.ok ? { ok: true, itens: g.placas } : g;
@@ -419,6 +424,11 @@ async function mapaImprimir(){
   finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
 }
 
+$('fUmTam').addEventListener('change', () => {
+  umTamManual = true;
+  if (umAtual) { try { mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1); msg('msgUm', ''); } catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); } }
+});
+$('fUm').addEventListener('input', () => { umTamManual = false; });
 async function umVer(){
   const vez = ++vezUm, vale = () => vez === vezUm;
   $('btUm').disabled = true; umAtual = null; umNovo = false; $('previaUm').innerHTML = '';
@@ -430,14 +440,14 @@ async function umVer(){
       const g = await api('/enderecos-gerar', { codigos: [j.codigo], registrar: false });
       if (!vale()) return;
       umAtual = g.enderecos[0]; umNovo = true;
-      $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';
+      if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';
       mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
       msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete') + ' · ainda não cadastrado — imprimir cadastra');
       $('btUm').disabled = false;
       return;
     }
     umAtual = j.endereco;
-    $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja na pequena, como no lote */
+    if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja na pequena, como no lote */
     mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
     msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete')); $('btUm').disabled = false;
   } catch (e) { if (vale()) msg('msgUm', '⚠️ ' + e.message, 'erro'); }
@@ -462,7 +472,7 @@ async function carregarLista(){
     const l = $('lista'); l.innerHTML = '';
     j.enderecos.slice(0, 600).forEach((e) => {
       const b = document.createElement('button'); b.textContent = e.codigo; b.title = 'reimprimir';
-      b.onclick = () => { $('fUm').value = e.codigo; umVer(); $('fUm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      b.onclick = () => { $('fUm').value = e.codigo; umTamManual = false; umVer(); $('fUm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
       l.appendChild(b);
     });
     msg('msgLista', j.enderecos.length + ' endereço(s)' + (j.enderecos.length > 600 ? ' (mostrando 600)' : ''));

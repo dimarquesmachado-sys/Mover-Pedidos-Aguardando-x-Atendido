@@ -65,6 +65,10 @@ const naoCabem = todos.filter((e) => {
 }).map((e) => e.codigo);
 assert.deepStrictEqual(naoCabem, [], 'todo endereço da planta cabe na pequena');
 
+/* rua de 2 letras (a faixa aceita): 145 módulos = 290 pontos, não cabe nos 284 úteis → recusa em vez de cortar a barra */
+assert.deepStrictEqual([E.cabePequena('G-03-02-01'), E.cabePequena('AB-12-03-04')], [true, false], 'cabePequena');
+assert.throws(() => E.desenhar({}, { codigo: 'AB-12-03-04', rua: 'AB', predio: 12, nivel: 3, apto: 4, tipo: 'estante', seta: 'cima' }, '4x2.5'), /não cabe na etiqueta 4×2,5/);
+
 /* ═══ C ═══ a leitura do código curto */
 assert.strictEqual(E.barrasCurto('G-03-02-01'), 'LOC-G030201');
 assert.deepStrictEqual(G.ler('LOC-G030201'), { rua: 'G', predio: 3, nivel: 2, apto: 1, codigo: 'G-03-02-01' });

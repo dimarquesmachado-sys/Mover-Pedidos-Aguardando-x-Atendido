@@ -119,13 +119,13 @@
   {
    "nome": "b19 um-só cadastrado não olha o tipo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja",
-   "para": "    $('fUmTam').value = '10x15';   /* a bandeja"
+   "de": "    if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja",
+   "para": "    if (!umTamManual) $('fUmTam').value = '10x15';   /* a bandeja"
   },
   {
    "nome": "b20 um-só novo não olha o tipo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "      $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';\n      mostrarPrevias(",
+   "de": "      if (!umTamManual) $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';\n      mostrarPrevias(",
    "para": "      mostrarPrevias("
   },
   {
