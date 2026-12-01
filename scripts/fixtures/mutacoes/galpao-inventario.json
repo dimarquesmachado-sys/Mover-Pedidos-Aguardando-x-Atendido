@@ -147,8 +147,8 @@
   {
    "nome": "l10 o inventário velho passa por cima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTudo) return;\n",
-   "para": ""
+   "de": "    if (vez !== vezTudo) return;\n    indice = INV.indexar(j.produtos);",
+   "para": "    indice = INV.indexar(j.produtos);"
   },
   {
    "nome": "l11 abrir a posição não mostra o prédio",
@@ -299,6 +299,96 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "function esquecerProduto(){\n  plantaEm('casa');\n",
    "para": "function esquecerProduto(){\n"
+  },
+  {
+   "nome": "n1 prédio sem índice: o cabeçalho diz nada contado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' · ' + (!indice ? '…' : tudo.unidades ?",
+   "para": "' · ' + (tudo.unidades ?"
+  },
+  {
+   "nome": "n2 prédio sem índice: o quadrado diz vazio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'</b><small>' + (!indice ? '…' : s.unidades ?",
+   "para": "'</b><small>' + (s.unidades ?"
+  },
+  {
+   "nome": "n3 prédio sem índice: a lista diz nada contado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    return h + (indice ? listaItens(indice, alvo.slice().reverse()) : semIndice(o));",
+   "para": "    return h + listaItens(indice, alvo.slice().reverse());"
+  },
+  {
+   "nome": "n4 rua sem índice: vazio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        (!indice ? '…' : s ? esc(",
+   "para": "        (s ? esc("
+  },
+  {
+   "nome": "n5 rua sem índice: sem aviso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'</span></div>' + (indice ? '' : semIndice(opc || {})) + '<div class=\"rk-grupo\">'",
+   "para": "'</span></div>' + '<div class=\"rk-grupo\">'"
+  },
+  {
+   "nome": "n7 o estoque chegou e a rua aberta não redesenha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (grupoAberto) desenharGrupo();\n",
+   "para": ""
+  },
+  {
+   "nome": "n8 abrir a rua não guarda qual é",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice() }; acesos",
+   "para": "  predioAberto = null; grupoAberto = grupoAberto || { titulo, codigos: codigos.slice() }; acesos"
+  },
+  {
+   "nome": "n9 não carregou: os números de antes ficam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    indice = null; erroTudo = e.message || 'erro';",
+   "para": "    erroTudo = e.message || 'erro';"
+  },
+  {
+   "nome": "n10 não carregou: a vista não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  marcar();\n  redesenharVista();\n  desenharTudo();\n  mostrarErroTudo();",
+   "para": "  marcar();\n  if (!erroTudo) redesenharVista();\n  desenharTudo();\n  mostrarErroTudo();"
+  },
+  {
+   "nome": "n11 Tentar de novo não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "mostrarErroTudo(); redesenharVista(); desenharTudo(); carregarTudo(); }",
+   "para": "mostrarErroTudo(); redesenharVista(); desenharTudo(); }"
+  },
+  {
+   "nome": "n14 a falha velha apaga os números novos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTudo) return;\n    /* não carregou",
+   "para": "    /* não carregou"
+  },
+  {
+   "nome": "n6 falhou: o aviso de cima não aparece",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  a.hidden = !erroTudo;",
+   "para": "  a.hidden = true;"
+  },
+  {
+   "nome": "n12 falhou: o aviso de cima sem Tentar de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    '<button type=\"button\" data-acao=\"recarregar-tudo\">Tentar de novo</button>' : '';",
+   "para": "    '' : '';"
+  },
+  {
+   "nome": "n13 voltou a carregar: o aviso velho fica",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    indice = INV.indexar(j.produtos); erroTudo = '';",
+   "para": "    indice = INV.indexar(j.produtos);"
+  },
+  {
+   "nome": "n15 o aviso só muda quando o estoque chega",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'recarregar-tudo') { erroTudo = ''; mostrarErroTudo();",
+   "para": "  else if (a === 'recarregar-tudo') { erroTudo = '';"
   }
  ]
 }

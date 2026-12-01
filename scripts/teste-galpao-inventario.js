@@ -43,11 +43,18 @@ h = INV.vistaPredio(A02, ix, { foco: 1, aberta: 'A-02-01-02' });
 assert.ok(h.includes('data-nivel="1" aria-pressed="true"') && h.includes('aria-pressed="false">Prédio inteiro') && h.includes('Nível 01 do A-02'));
 assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-01-02'], 'o nível em foco: só ele');
 assert.ok(/class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(h), 'a posição aberta marcada');
-h = INV.vistaPredio(G03, null, {});
+h = INV.vistaPredio(G03, INV.indexar([]), {});
 assert.ok(h.includes('estante · 5 níveis × 1 apartamento · nada contado ainda') && h.includes('<b>G-03-05-01</b><small>vazio</small>') && h.includes('Nada contado aqui ainda.'), 'estante: um por nível, o código no quadrado');
 assert.ok(/grid-template-columns:auto repeat\(1,/.test(h) && /grid-template-columns:auto repeat\(2,/.test(INV.vistaPredio(A02, ix, {})));
 h = INV.vistaGrupo('Rua A', [A02, P.predio('A-04')], ix);
 assert.ok(h.includes('data-predio="A-02"><b>A-02</b><small>3 SKUs · 20 un.</small>') && h.includes('data-predio="A-04"><b>A-04</b><small>vazio</small>') && /class="rk-pos tem" data-acao="abrir-predio" data-predio="A-02"/.test(h));
+/* sem o índice (não chegou / não carregou): desconhecido, nunca "vazio" nem "nada contado" — Codex #1034 */
+h = INV.vistaPredio(A02, null, {});
+assert.ok(!/vazio|nada contado|Nada contado/i.test(h) && h.includes('6 níveis × 2 apartamentos · …</span>') && (h.match(/<small>…<\/small>/g) || []).length === 12 && h.includes('<div class="msg">carregando o estoque contado…</div>'), h.slice(0, 300));
+h = INV.vistaPredio(A02, null, { aviso: 'não carregou <x>' });
+assert.ok(h.includes('<div class="msg">não carregou &lt;x&gt;</div>'), 'o aviso, escapado');
+h = INV.vistaGrupo('Rua A', [A02, P.predio('A-04')], null, { aviso: 'carregando o estoque contado…' });
+assert.ok(!/vazio|class="rk-pos tem"/.test(h) && (h.match(/<small>…<\/small>/g) || []).length === 2 && h.includes('<div class="msg">carregando o estoque contado…</div>'));
 /* todo o estoque: cada palavra tem que aparecer; teto */
 let t = INV.tudoHtml(ix, 'disco 115');
 assert.deepStrictEqual([t.total, t.mostrados, [...t.html.matchAll(/data-end="([^"]+)"/g)].map((m) => m[1])], [1, 1, ['A-02-01-02', 'G-03-02-01', 'A-02-05-02']]);
@@ -250,6 +257,39 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(t3b.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'mandar de novo não move de novo');
   assert.ok(t3b.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length > tudoAntes, 'o inventário recarrega mesmo assim');
 
+  /* a rua aberta ANTES de o estoque contado chegar: "…" (não "vazio") e redesenha quando ele chega (Codex #1034) */
+  { const t = montar({ segurar: (p) => p.caminho === '/localizacao-tudo' }); await folga();
+    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });
+    assert.ok(!/vazio/.test(t.el('predio').innerHTML) && t.el('predio').innerHTML.includes('carregando o estoque contado…'), 'antes: desconhecido');
+    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'A:todos' } }) } });
+    assert.ok(t.el('predio').innerHTML.includes('<span class="cod">Rua A</span>'), 'outra rua: ela');
+    t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });
+    assert.ok(t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'), 'a rua tocada por último');
+    t.pedidos.find((p) => p.caminho === '/localizacao-tudo').soltar(); await folga();
+    assert.ok(t.el('predio').innerHTML.includes('data-predio="G-03"><b>G-03</b><small>1 SKU · 3 un.</small>') && t.el('predio').innerHTML.includes('<small>vazio</small>') && !t.el('predio').innerHTML.includes('carregando'), 'chegou: a rua redesenhada'); }
+  /* o estoque contado não carregou: o prédio aberto diz isso (não "vazio"), com Tentar de novo; o todo o estoque também */
+  { let n = 0;
+    const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 1 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
+    t.caixa.abrirPredio('A-02');
+    const h0 = t.el('predio').innerHTML, av = t.el('avisoTudo');
+    assert.ok(!/vazio|nada contado|Nada contado/i.test(h0) && h0.includes('<div class="msg">sem o estoque contado (não carregou)'), h0.slice(-300));
+    assert.ok(!av.hidden && av.innerHTML.startsWith('⚠️ o estoque contado não carregou (caiu)') && av.innerHTML.includes('<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>'), 'o aviso à vista, em qualquer modo');
+    t.clicar({ modo: 'tudo' });
+    assert.deepStrictEqual([t.el('tudo').innerHTML, t.el('resumoTudo').textContent], ['', '']);
+    t.clicar({ acao: 'recarregar-tudo' });
+    assert.ok(av.hidden && t.el('predio').innerHTML.includes('carregando o estoque contado…'), 'tentando: carregando');
+    await folga();
+    assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.') && av.hidden && av.innerHTML === '' && t.el('resumoTudo').textContent === '3 produtos contados', 'Tentar de novo: os números'); }
+  /* recarregar depois de gravar e falhar: os números de antes saem (podem ser de antes do movimento) */
+  { let n = 0;
+    const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 2 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
+    t.caixa.abrirPredio('A-02');
+    assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.'));
+    await t.caixa.carregarTudo();
+    assert.ok(!t.el('predio').innerHTML.includes('20 un.') && t.el('predio').innerHTML.includes('sem o estoque contado') && !t.el('avisoTudo').hidden && t.plBotoes.filter((b) => b.classes.has('tem')).length === 0, 'sem números velhos');
+    await t.caixa.carregarTudo();   /* voltou (outro lançamento recarregou): o aviso sai */
+    assert.ok(t.el('avisoTudo').hidden && t.el('predio').innerHTML.includes('3 SKUs · 20 un.'), 'voltou: os números, sem o aviso'); }
+
   /* 📋 escolher: prédio → nível → posição */
   const t4 = montar({ rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'G-03-02-01', tipo: 'estante', nivel: 2 }, itens: [] }) } });
   await folga();
@@ -284,6 +324,15 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   segunda.soltar(); await folga();   /* a nova (2ª resposta: n=1 → PRODUTOS) */
   primeira.soltar(); await folga();  /* a velha chega depois (n=2 → vazio) */
   assert.deepStrictEqual(t8.plBotoes.filter((b) => b.classes.has('tem')).map((b) => b.dataset.predio).sort(), ['A-02', 'A-03', 'G-03'], 'a velha (vazia) não apagou a nova');
+  /* e a velha que FALHOU depois da nova também não apaga os números (Codex #1034: falhar zera o índice — só a vez atual) */
+  let n9 = 0;
+  const t9 = montar({ segurar: (p) => p.caminho === '/localizacao-tudo', rotas: { '/localizacao-tudo': () => (++n9 === 1 ? { ok: true, produtos: PRODUTOS } : { ok: false, erro: 'velha' }) } });
+  await folga();
+  const v1 = t9.pedidos.find((p) => p.caminho === '/localizacao-tudo');
+  t9.caixa.carregarTudo(); await folga();
+  t9.pedidos.filter((p) => p.caminho === '/localizacao-tudo')[1].soltar(); await folga();
+  v1.soltar(); await folga();
+  assert.deepStrictEqual([t9.plBotoes.filter((b) => b.classes.has('tem')).length, t9.el('resumoTudo').textContent, t9.el('avisoTudo').hidden], [3, '3 produtos contados', true], 'a falha velha não apagou a nova');
 
   /* a montagem: o mapa, o inventário e a planta entram INTEIROS; um "</script" num deles fecharia a página no meio */
   { const fs = require('fs'), caminho = require.resolve('../lib/checkout/painel/localizacao'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));

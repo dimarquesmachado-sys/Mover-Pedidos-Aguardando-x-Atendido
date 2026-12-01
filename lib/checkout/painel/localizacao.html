@@ -175,6 +175,7 @@
     <div id="tudo"></div>
   </div>
   <div id="msgIr" class="msg"></div>
+  <div id="avisoTudo" class="msg erro" hidden></div>
   <div id="bling" class="bling"></div>
 
   <div id="predio" class="carta" hidden></div>
@@ -214,6 +215,9 @@ let escolhido = null;      /* produto escolhido pra lançar na posição aberta 
    rua tocada) e o produto da busca (pro De → Para dele) ── */
 const M = window.MapaGalpao, INV = window.InventarioGalpao;
 let planta = null, porCodigo = {}, indice = null, predioAberto = null, focoNivel = null, acesos = [], produtoAtual = null;
+/* a rua (ou o lado) aberta, pra redesenhar quando o estoque contado chegar; e o erro do último carregamento dele (sem o
+   índice, as vistas dizem "…" e o aviso — desconhecido não é vazio, Codex #1034) */
+let grupoAberto = null, erroTudo = '';
 
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -571,6 +575,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'abrir-predio') abrirPredio(bt.dataset.predio);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
   else if (a === 'salvar-mp') salvarMoverProduto(Number(bt.dataset.l));
+  else if (a === 'recarregar-tudo') { erroTudo = ''; mostrarErroTudo(); redesenharVista(); desenharTudo(); carregarTudo(); }
 });
 
 /* ── 01/12 — o INVENTÁRIO ── */
@@ -598,11 +603,31 @@ async function carregarTudo(){
   try {
     const j = await api('/localizacao-tudo');
     if (vez !== vezTudo) return;
-    indice = INV.indexar(j.produtos);
-    marcar();
-    if (predioAberto && !$('predio').hidden) desenharPredio();
-    desenharTudo();
-  } catch (e) { if (vez === vezTudo) $('resumoTudo').textContent = '⚠️ o estoque contado não carregou: ' + e.message; }
+    indice = INV.indexar(j.produtos); erroTudo = '';
+  } catch (e) {
+    if (vez !== vezTudo) return;
+    /* não carregou: o que estava na tela pode ser de antes de um lançamento/movimento — sai; o aviso (com Tentar de novo)
+       fica embaixo do submenu, à vista em qualquer modo, e o prédio/a rua abertos mostram "…" no lugar dos números */
+    indice = null; erroTudo = e.message || 'erro';
+  }
+  marcar();
+  redesenharVista();
+  desenharTudo();
+  mostrarErroTudo();
+}
+function avisoTudo(){
+  return { aviso: erroTudo ? 'sem o estoque contado (não carregou) — os números aparecem quando carregar' : 'carregando o estoque contado…' };
+}
+function mostrarErroTudo(){
+  const a = $('avisoTudo');
+  a.innerHTML = erroTudo ? '⚠️ o estoque contado não carregou (' + esc(erroTudo) + ') — a planta está sem as cores e o prédio sem os números ' +
+    '<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>' : '';
+  a.hidden = !erroTudo;
+}
+function redesenharVista(){
+  if ($('predio').hidden) return;
+  if (predioAberto) desenharPredio();
+  else if (grupoAberto) desenharGrupo();
 }
 /* prédio com coisa contada = verde; o aberto, a rua tocada e onde está o produto buscado = amarelo */
 function marcar(){
@@ -633,17 +658,24 @@ function abrirPredio(cod, nivel){
 function desenharPredio(){
   const p = porCodigo[predioAberto];
   if (!p) { $('predio').hidden = true; return; }
-  $('predio').innerHTML = INV.vistaPredio(p, indice, { foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null });
+  $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null }, avisoTudo()));
   $('predio').hidden = false;
 }
 function abrirGrupo(titulo, codigos){
-  predioAberto = null; acesos = codigos.slice(); atual = null; produtoAtual = null;
+  predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice() }; acesos = codigos.slice(); atual = null; produtoAtual = null;
   $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
-  $('predio').innerHTML = INV.vistaGrupo(titulo, codigos.map((c) => porCodigo[c]).filter(Boolean), indice); $('predio').hidden = false;
+  $('predio').hidden = false; desenharGrupo();
   marcar();
 }
+function desenharGrupo(){
+  $('predio').innerHTML = INV.vistaGrupo(grupoAberto.titulo, grupoAberto.codigos.map((c) => porCodigo[c]).filter(Boolean), indice, avisoTudo());
+}
 function desenharTudo(){
-  if (!indice) { $('resumoTudo').textContent = 'carregando…'; return; }
+  if (!indice) {
+    $('tudo').innerHTML = '';
+    $('resumoTudo').textContent = erroTudo ? '' : 'carregando…';   /* o erro está no aviso de cima */
+    return;
+  }
   const r = INV.tudoHtml(indice, $('fTudo').value, 300);
   $('tudo').innerHTML = r.html;
   $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '');
