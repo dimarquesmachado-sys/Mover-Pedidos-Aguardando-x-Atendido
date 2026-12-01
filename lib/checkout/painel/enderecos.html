@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e4 (01/12: o MAPA do galpão — tocar nos prédios e imprimir todas as
-  posições deles; um endereço só que existe na planta também imprime, mesmo antes de cadastrado)
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e5 (01/12: a PLANTA clicável — o desenho do galpão que a equipe
+  recebeu, tocar no prédio em cima dele; a lista continua como a outra vista. e4: o mapa, tocar nos prédios e imprimir
+  todas as posições deles; um endereço só que existe na planta também imprime, mesmo antes de cadastrado)
   1º passo da contagem de 01/12: o estoquista gera as etiquetas em lote (rua, prédios, níveis, apartamentos), vê a
   prévia e imprime na Zebra. O que ele imprime fica cadastrado — é o que a contagem por localização reconhece.
   Padrão Rua-Prédio-Nível-Apartamento (A-03-02-01); o código de barras é LOC-A-03-02-01. A etiqueta é desenhada aqui
@@ -20,6 +21,7 @@
     --confere:#3ddc84; --difere:#ff6b6b;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{margin:0;background:var(--noite);color:var(--texto);
        font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
   .wrap{max-width:980px;margin:0 auto}
@@ -75,6 +77,19 @@
     .corredor{margin-left:0}
   }
   .resumo{font-weight:600}
+  /* a planta clicável (01/12): o desenho do galpão (lib/checkout/painel/planta-galpao.html, 1587×1123) recortado na moldura
+     e encolhido pra largura da tela; um botão transparente por prédio. No celular não encolhe demais: rola de lado */
+  .vistas{display:inline-flex;gap:0;margin:2px 0 10px;border:1px solid var(--linha);border-radius:9px;overflow:hidden}
+  .vistas button{border:0;border-radius:0;padding:7px 14px;font-size:14px;background:var(--carta2)}
+  .vistas button[aria-pressed="true"]{background:var(--girassol);color:#1a1406}
+  .pl-rolagem{overflow-x:auto;border-radius:10px}
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}
+  .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
+  .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
+       border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
+  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#E0A100;outline:none}
+  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(242,179,61,.5);border-color:#C98A00}
+  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#E0A100;outline:none}
 </style>
 </head>
 <body>
@@ -89,9 +104,16 @@
 
   <div class="carta">
     <h2>🗺️ Mapa do galpão</h2>
-    <div class="dica">Toque nos prédios (ou em <b>esquerda</b>, <b>direita</b>, <b>rua inteira</b>) e imprima <b>todas as posições</b>
-      deles de uma vez. Cada rua aparece como vista de cima: a entrada à esquerda, os ímpares em cima e os pares embaixo.</div>
-    <div id="mapa" class="mapa"></div>
+    <div class="dica">Toque nos prédios e imprima <b>todas as posições</b> deles de uma vez. Na <b>planta</b>, tocar no nome da
+      rua marca a rua inteira; na <b>lista</b>, cada rua tem <b>esquerda</b>, <b>direita</b> e <b>rua inteira</b>.
+      O formato vem sozinho: <b>estante</b> sai em placa de coluna (uma por estante); <b>porta-palete</b>, uma 10×15 por
+      posição — marcou os dois juntos, sai tudo em 10×15 (imprima as estantes separado).</div>
+    <div class="vistas" role="group" aria-label="Como ver o mapa">
+      <button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')">🗺️ Planta</button>
+      <button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')">☰ Lista</button>
+    </div>
+    <div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">{{PLANTA}}</div></div>
+    <div id="mapa" class="mapa" hidden></div>
     <div class="acoes">
       <span id="resumoMapa" class="resumo">carregando o mapa…</span>
       <select id="mTam" aria-label="Formato das etiquetas do mapa">
@@ -192,6 +214,8 @@ const M = window.MapaGalpao;
 const $ = (id) => document.getElementById(id);
 let faixaAtual = null, umAtual = null, umNovo = false;
 let planta = null, selecao = [], mapaAtual = null, imprimindoMapa = false;
+/* o formato segue a escolha (estante → placa; porta-palete → 10×15) até o estoquista trocar à mão; Limpar volta ao automático */
+let tamanhoManual = false;
 /* a resposta que chega depois de o estoquista mudar a escolha (ou pedir de novo) não vale mais: cada pedido leva o número
    da vez e só desenha/libera o imprimir se ainda for a vez dele */
 let vezMapa = 0, vezFaixa = 0, vezUm = 0;
@@ -308,6 +332,15 @@ async function carregarMapa(){
     const j = await api('/enderecos-planta');
     planta = j.ruas;
     $('mapa').innerHTML = M.html(planta, selecao);
+    /* a planta desenhada: cada prédio ganha a dica (níveis × apartamentos) da planta em dados; prédio desenhado que não está
+       nos dados fica travado (o teste garante que os dois batem — isto é só pra nunca imprimir o que não existe) */
+    const porCodigo = {};
+    planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { porCodigo[p.codigo] = p; }));
+    document.querySelectorAll('#planta .pl').forEach((b) => {
+      const p = porCodigo[b.dataset.predio];
+      b.disabled = !p;
+      b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + ' = ' + p.posicoes + (p.posicoes === 1 ? ' posição' : ' posições') : b.dataset.predio + ': fora da planta';
+    });
     selecaoMudou();
   } catch (e) { $('resumoMapa').textContent = ''; msg('msgMapa', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
 }
@@ -315,23 +348,49 @@ async function carregarMapa(){
    ver a prévia do que está marcado) */
 function selecaoMudou(){
   vezMapa++;
-  document.querySelectorAll('#mapa .cel').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));
+  document.querySelectorAll('#mapa .cel, #planta .pl').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));
   const r = M.resumo(planta || [], selecao);
   $('resumoMapa').textContent = M.texto(r);
+  if (!tamanhoManual) $('mTam').value = M.tamanhoPadrao(planta || [], selecao);
   mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '');
   $('btMapaVer').disabled = !r.predios || imprimindoMapa;
   $('btMapaImprimir').disabled = true; $('btMapaImprimir').textContent = '🖨️ Imprimir';
 }
-$('mapa').addEventListener('click', (ev) => {
+function tocarNoMapa(ev){
   const b = ev.target.closest('button');
-  if (!b || !planta) return;
+  if (!b || !planta || b.disabled) return;
   if (b.dataset.predio) selecao = M.alternar(selecao, b.dataset.predio);
   else if (b.dataset.grupo) { const g = b.dataset.grupo.split(':'); selecao = M.marcarGrupo(selecao, M.grupo(planta, g[0], g[1])); }
   else return;
   selecaoMudou();
-});
-$('mTam').addEventListener('change', selecaoMudou);
-function limparMapa(){ selecao = []; selecaoMudou(); }
+}
+$('mapa').addEventListener('click', tocarNoMapa);
+$('planta').addEventListener('click', tocarNoMapa);
+/* planta ou lista (a escolha fica guardada neste navegador); sem escolha: planta na tela larga (o notebook da Zebra), lista
+   no celular */
+function verMapa(qual){
+  const ehPlanta = qual === 'planta';
+  $('plantaRolagem').hidden = !ehPlanta; $('mapa').hidden = ehPlanta;
+  $('vPlanta').setAttribute('aria-pressed', String(ehPlanta)); $('vLista').setAttribute('aria-pressed', String(!ehPlanta));
+  try { localStorage.setItem('enderecos_vista', ehPlanta ? 'planta' : 'lista'); } catch (e) { /* sem armazenamento: só não lembra */ }
+  if (ehPlanta) ajustarPlanta();
+}
+/* encolhe o desenho pra largura disponível, recortado na moldura do galpão; abaixo de 55% rola de lado em vez de sumir */
+function ajustarPlanta(){
+  const d = document.querySelector('#planta .pl-desenho');
+  if (!d || $('plantaRolagem').hidden) return;
+  const [mx, my, mw, mh] = String(d.dataset.moldura || '0 0 1587 1123').split(' ').map(Number);
+  const k = Math.max(0.55, Math.min(1, $('plantaRolagem').clientWidth / mw));
+  d.style.transform = 'scale(' + k + ') translate(' + (-mx) + 'px,' + (-my) + 'px)';
+  $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';
+}
+window.addEventListener('resize', ajustarPlanta);
+(function(){
+  let v = null; try { v = localStorage.getItem('enderecos_vista'); } catch (e) { /* segue com o padrão */ }
+  verMapa(v === 'planta' || v === 'lista' ? v : (window.innerWidth >= 900 ? 'planta' : 'lista'));
+})();
+$('mTam').addEventListener('change', () => { tamanhoManual = true; selecaoMudou(); });
+function limparMapa(){ selecao = []; tamanhoManual = false; selecaoMudou(); }
 async function mapaPrevia(){
   if (!selecao.length || imprimindoMapa) return;
   const vez = vezMapa, vale = () => vez === vezMapa;
