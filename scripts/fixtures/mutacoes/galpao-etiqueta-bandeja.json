@@ -129,10 +129,10 @@
    "para": "      mostrarPrevias("
   },
   {
-   "nome": "b21 o chip não mostra a impressora da pequena",
+   "nome": "b21 o painel não mostra a impressora da pequena",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "(p || 'a mesma Zebra')",
-   "para": "('a mesma Zebra')"
+   "de": "$('qzPequena').textContent = p || 'a mesma das grandes';",
+   "para": "$('qzPequena').textContent = 'a mesma das grandes';"
   },
   {
    "nome": "c1 a pequena 'cabe' sempre",

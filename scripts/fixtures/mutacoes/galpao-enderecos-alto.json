@@ -1,0 +1,166 @@
+{
+ "origem": "O alto da tela de Endereços enxuto (o dono, 01/12: \"não entendi o botão 4×2,5 lá em cima, além de comer espaço… Endereços e etiquetas e logo abaixo o dropdown… um botão ao lado de mapa do galpão pra clicar instruções… Planta lista − + ver inteiro numa linha\")",
+ "_nota": "lib/checkout/painel/enderecos.html: o botão 🖨️ e o painel das impressoras, as instruções do mapa atrás do botão, o zoom ao lado do Planta/Lista",
+ "testes": [
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-primeira-impressao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o painel das impressoras nasce aberto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"carta imp\" id=\"painelImp\" hidden>",
+   "para": "<div class=\"carta imp\" id=\"painelImp\">"
+  },
+  {
+   "nome": "a2 as instruções do mapa nascem abertas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"dica\" id=\"instrMapa\" hidden>",
+   "para": "<div class=\"dica\" id=\"instrMapa\">"
+  },
+  {
+   "nome": "a3 o botão abre ao contrário",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$(painel).hidden = !abre;",
+   "para": "$(painel).hidden = abre;"
+  },
+  {
+   "nome": "a4 abre e não fecha mais",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const abre = $(botao).getAttribute('aria-expanded') !== 'true';",
+   "para": "const abre = true;"
+  },
+  {
+   "nome": "a5 Instruções abre o painel das impressoras",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "function verInstrucoes(){ abrirFechar('btInstr', 'instrMapa'); }",
+   "para": "function verInstrucoes(){ abrirFechar('btInstr', 'painelImp'); }"
+  },
+  {
+   "nome": "a6 o 🖨️ abre as instruções do mapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "function verImpressoras(){ abrirFechar('btImp', 'painelImp'); }",
+   "para": "function verImpressoras(){ abrirFechar('btImp', 'instrMapa'); }"
+  },
+  {
+   "nome": "a7 o aria-expanded não acompanha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$(botao).setAttribute('aria-expanded', String(abre)); $(painel).hidden",
+   "para": "$(painel).hidden"
+  },
+  {
+   "nome": "a8 o zoom fica aparecendo na lista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('zoomBarra').hidden = !ehPlanta;",
+   "para": "$('zoomBarra').hidden = false;"
+  },
+  {
+   "nome": "a9 o zoom some na planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('zoomBarra').hidden = !ehPlanta;",
+   "para": "$('zoomBarra').hidden = ehPlanta;"
+  },
+  {
+   "nome": "a10 a bolinha do botão não fica verde com o QZ ligado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "b.className = 'bt-imp ' + (on ? 'on' : 'off');",
+   "para": "b.className = 'bt-imp off';"
+  },
+  {
+   "nome": "a11 desligado, o botão continua dizendo Impressoras",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('btImpTxt').textContent = on ? 'Impressoras' : 'QZ desconectado';",
+   "para": "$('btImpTxt').textContent = 'Impressoras';"
+  },
+  {
+   "nome": "a12 o leitor de tela ouve conectado com o QZ desligado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'Impressoras — QZ ' + (on ? 'conectado' : 'desconectado')",
+   "para": "'Impressoras — QZ conectado'"
+  },
+  {
+   "nome": "a13 o painel não diz a Zebra guardada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('impZebra').textContent = z || 'a primeira Zebra que o QZ achar';",
+   "para": "$('impZebra').textContent = 'a primeira Zebra que o QZ achar';"
+  },
+  {
+   "nome": "a14 sem pequena escolhida o painel fica mudo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('qzPequena').textContent = p || 'a mesma das grandes';",
+   "para": "$('qzPequena').textContent = p;"
+  },
+  {
+   "nome": "a15 o painel troca as duas impressoras",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "z = localStorage.getItem('gbkp_printer') || ''; p = localStorage.getItem('gbkp_printer_etq') || '';",
+   "para": "z = localStorage.getItem('gbkp_printer_etq') || ''; p = localStorage.getItem('gbkp_printer') || '';"
+  },
+  {
+   "nome": "a16 a Zebra achada sozinha não aparece no painel",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "/* segue */ } mostrarImpressoras(); }\n  return p;",
+   "para": "/* segue */ } }\n  return p;"
+  },
+  {
+   "nome": "a17 trocar a Zebra não atualiza o painel",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "qzUI(true); mostrarImpressoras(); primMudou(); }",
+   "para": "qzUI(true); primMudou(); }"
+  },
+  {
+   "nome": "a18 trocar a pequena não atualiza o painel",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "/* segue */ } mostrarImpressoras(); primMudou(); }",
+   "para": "/* segue */ } primMudou(); }"
+  },
+  {
+   "nome": "a19 o painel não é preenchido ao abrir a tela",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "ajustarPadroes();\nmostrarImpressoras();",
+   "para": "ajustarPadroes();"
+  },
+  {
+   "nome": "a20 no celular o botão das impressoras volta a ter a palavra (come o alto)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " .bt-imp span{display:none} }",
+   "para": " }"
+  },
+  {
+   "nome": "a21 no celular os botões do mapa não perdem o desenho (duas linhas)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "@media (max-width:600px){ .so-largo{display:none} .barra-mapa",
+   "para": "@media (max-width:600px){ .barra-mapa"
+  },
+  {
+   "nome": "a22 o zoom nasce visível (na lista também)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "id=\"zoomBarra\" role=\"group\" aria-label=\"Zoom da planta\" hidden>",
+   "para": "id=\"zoomBarra\" role=\"group\" aria-label=\"Zoom da planta\">"
+  },
+  {
+   "nome": "a23 no celular a empresa volta pro lado do título",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " .top .tit{flex-direction:column;align-items:flex-start}",
+   "para": ""
+  },
+  {
+   "nome": "a24 a fileira do mapa volta a não deixar o zoom ao lado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ".barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;",
+   "para": ".barra-mapa{display:block;"
+  },
+  {
+   "nome": "a25 o Trocar da pequena troca a Zebra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<b id=\"qzPequena\">…</b><button type=\"button\" onclick=\"escolherImpressoraPequena()\">Trocar</button>",
+   "para": "<b id=\"qzPequena\">…</b><button type=\"button\" onclick=\"escolherImpressora()\">Trocar</button>"
+  },
+  {
+   "nome": "a26 o QZ ligado não chega no painel",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "el.className = 'qz ' + (on ? 'on' : 'off'); el.textContent = 'QZ: ' + (txt || (on ? 'conectado' : 'desconectado'));",
+   "para": "el.className = 'qz off'; el.textContent = 'QZ: ' + (txt || (on ? 'conectado' : 'desconectado'));"
+  }
+ ]
+}

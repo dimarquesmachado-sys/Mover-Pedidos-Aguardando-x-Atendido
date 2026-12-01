@@ -181,7 +181,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* ── os dois rolos na mesma impressora: recusa (na conferência; e de novo na hora, com a Zebra que o QZ escolhe) ── */
   { const s = montar(); await folga();   /* sem a impressora pequena escolhida */
     escolher(s, 'G'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir();
-    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora pequena/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled && s.el('resumoPrim').innerHTML === '', s.el('msgPrim').textContent);
+    assert.ok(/^⚠️ as bandejas \(4×2,5\) e as etiquetas 10×15 são rolos diferentes e sairiam na mesma impressora — escolha a impressora da etiqueta pequena em "🖨️ Impressoras", no alto da tela, ou desmarque/.test(s.el('msgPrim').textContent) && s.el('btPrimImprimir').disabled && s.el('resumoPrim').innerHTML === '', s.el('msgPrim').textContent);
     /* só as bandejas (um rolo só): pode sair na Zebra, com o rolo trocado — como o mapa já faz */
     marcar(s, 'pPlacaEstante', false); await s.caixa.primConferir();
     assert.ok(s.el('resumoPrim').innerHTML.endsWith('<div><b>Na Zebra, com o rolo 4×2,5</b> (a impressora pequena não está escolhida — troque o rolo antes de mandar): 34</div>'), 'diz onde vai sair de verdade');
@@ -210,9 +210,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.strictEqual(s.el('btPrimImprimir').disabled, false);
     resp = '1'; await s.caixa.escolherImpressoraPequena();   /* a pequena vira a Zebra ZD220 */
     assert.deepStrictEqual([s.guardado.gbkp_printer_etq, s.el('btPrimImprimir').disabled, s.el('resumoPrim').innerHTML], ['Zebra ZD220', true, ''], 'trocou a pequena: confere de novo');
+    assert.deepStrictEqual([s.el('impZebra').textContent, s.el('qzPequena').textContent], ['Zebra ZD220', 'Zebra ZD220'], 'o painel 🖨️ diz a pequena nova');
     await s.caixa.primConferir(); assert.strictEqual(s.el('btPrimImprimir').disabled, false);
     resp = '2'; await s.caixa.escolherImpressora();
     assert.deepStrictEqual([s.guardado.gbkp_printer, s.el('btPrimImprimir').disabled], ['Pequena', true], 'trocou a Zebra: confere de novo');
+    assert.deepStrictEqual([s.el('impZebra').textContent, s.el('qzStatus').textContent], ['Pequena', 'QZ: conectado'], 'o painel 🖨️ diz a Zebra nova');
     resp = null; await s.caixa.primConferir(); await s.caixa.escolherImpressora();   /* desistiu de trocar: a conferência continua valendo */
     assert.strictEqual(s.el('btPrimImprimir').disabled, false); }
   /* a pequena guardada é a própria Zebra guardada: a conferência já recusa os dois rolos juntos */

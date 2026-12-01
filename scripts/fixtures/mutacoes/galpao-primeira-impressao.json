@@ -260,14 +260,14 @@
   {
    "nome": "s5 trocar a impressora pequena não invalida a conferência",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "mostrarPequena(); primMudou(); }",
-   "para": "mostrarPequena(); }"
+   "de": "/* segue */ } mostrarImpressoras(); primMudou(); }",
+   "para": "/* segue */ } mostrarImpressoras(); }"
   },
   {
    "nome": "s6 trocar a Zebra não invalida a conferência",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "qzUI(true, 'conectado · ' + lista[idx]); primMudou(); }",
-   "para": "qzUI(true, 'conectado · ' + lista[idx]); }"
+   "de": "qzUI(true); mostrarImpressoras(); primMudou(); }",
+   "para": "qzUI(true); mostrarImpressoras(); }"
   },
   {
    "nome": "s7 o erro da conferência não diz a rua",
@@ -286,6 +286,12 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "(tipo === 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);",
    "para": "(tipo !== 'estante' ? opc.posEstante || opc.placaEstante : opc.posPalete || opc.placaPalete);"
+  },
+  {
+   "nome": "u1 o aviso dos rolos manda pro chip que não existe mais",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "escolha a impressora da etiqueta pequena em \"🖨️ Impressoras\", no alto da tela, ou",
+   "para": "escolha a impressora pequena em \"🏷️ 4×2,5\" no alto da tela, ou"
   }
  ]
 }
