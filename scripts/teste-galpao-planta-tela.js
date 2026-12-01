@@ -29,8 +29,9 @@ class El {
   getContext() { return {}; }
 }
 
-function montar() {
-  const els = {}, chamadas = [], desenhados = [], impressos = [];
+function montar(opcoes) {
+  const o = opcoes || {};
+  const els = {}, chamadas = [], desenhados = [], impressos = [], guardado = Object.assign({}, o.guardado);
   const el = (id) => els[id] || (els[id] = new El(id));
   for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos']]) el(id).value = v;
   const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => (typeof obj === 'string' ? obj : '') });
@@ -45,24 +46,37 @@ function montar() {
   const E = {
     TAMANHOS: { '10x15': { W: 4, H: 4 }, placa: { W: 4, H: 4 } },
     desenhar: (ctx, it) => desenhados.push(it.codigo), desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
-    agruparPlacas: (l) => ({ ok: true, placas: l }), zplDoCanvas: () => '^XA^XZ',
+    agruparPlacas: require('../lib/checkout/painel/etiqueta-endereco').agruparPlacas, zplDoCanvas: () => '^XA^XZ',   /* o agrupamento de verdade */
   };
   const qz = {
     api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
     websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => ['Zebra ZD220'] },
     configs: { create: (p) => ({ p }) }, print: async (cfg, d) => { impressos.push(d[0].data); },
   };
-  const document = { getElementById: el, querySelectorAll: () => [], createElement: (t) => new El(t) };
-  const caixa = { document, fetch, EtiquetaEndereco: E, qz, localStorage: { getItem: () => null, setItem() {} }, console };
+  const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+  /* os botões da planta desenhada, do HTML que a rota entrega */
+  const desenho = Object.assign(new El('desenho'), { style: {} });
+  desenho.dataset.moldura = /data-moldura="([^"]+)"/.exec(html)[1];
+  const botoesPlanta = [...html.matchAll(/<button type="button" class="pl" data-predio="([^"]+)"/g)].map((m) => m[1]).concat(o.extra || []).map((c) => { const b = new El('pl'); b.dataset.predio = c; return b; });
+  const celulas = () => (els.mapa && els.mapa.innerHTML ? [...els.mapa.innerHTML.matchAll(/data-predio="([^"]+)"/g)].map((m) => ({ dataset: { predio: m[1] }, setAttribute() {} })) : []);
+  const document = {
+    getElementById: el, createElement: (t) => new El(t),
+    querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : null),
+    querySelectorAll: (sel) => (sel === '#planta .pl' ? botoesPlanta : sel === '#mapa .cel, #planta .pl' ? celulas().concat(botoesPlanta) : []),
+  };
+  el('plantaRolagem').clientWidth = o.largura || 946; el('planta').style = {};
+  const ouvintesJanela = {};
+  const caixa = { document, fetch, EtiquetaEndereco: E, qz, console, innerWidth: o.janela || 1280,
+    localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } },
+    addEventListener: (t, f) => { ouvintesJanela[t] = f; } };
   caixa.window = caixa;
   vm.createContext(caixa);
-  const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const mapa = blocos.filter((b) => b.includes('raiz.MapaGalpao = api')), principal = blocos.filter((b) => b.includes("const MOD = '"));
   assert.deepStrictEqual([mapa.length, principal.length], [1, 1], 'a página tem o mapa e o script principal, uma vez cada');
   vm.runInContext(mapa[0], caixa);
   vm.runInContext(principal[0], caixa);
-  return { caixa, el, chamadas, desenhados, impressos, resposta };
+  return { caixa, el, chamadas, desenhados, impressos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela };
 }
 
 const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
@@ -111,6 +125,22 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   w.mapaPrevia(); [c1] = gerar(); tocar('C-09');
   responder(c1, 409, { ok: false, erro: 'o prédio C-07 já está cadastrado como ESTANTE', conflitos: ['x'] }); await folga();
   assert.strictEqual(el('msgMapa').textContent, '', 'erro de prévia velha não aparece');
+  w.limparMapa();
+  /* o formato vem da escolha (estante → placa; porta-palete ou misturado → 10×15) até trocar à mão; Limpar volta ao automático */
+  assert.strictEqual(el('mTam').value, '10x15', 'Limpar volta ao automático (o tamanho tinha sido trocado à mão acima)');
+  tocar('G-03'); tocar('K-01');
+  assert.strictEqual(el('mTam').value, 'placa', 'só estante: placa');
+  w.mapaPrevia(); [c1] = gerar(); responder(c1, 200, daPlanta(c1)); await folga();
+  assert.strictEqual(el('msgMapa').textContent, '2 placas', 'e a prévia sai em placa');
+  tocar('A-02');
+  assert.strictEqual(el('mTam').value, '10x15', 'com porta-palete junto: 10×15');
+  tocar('A-02');
+  assert.strictEqual(el('mTam').value, 'placa');
+  el('mTam').value = '10x5'; el('mTam').ouvintes.change();
+  tocar('A-02'); tocar('A-02');
+  assert.strictEqual(el('mTam').value, '10x5', 'trocou à mão: a escolha não mexe mais');
+  w.limparMapa(); tocar('M-01');
+  assert.strictEqual(el('mTam').value, 'placa', 'depois do Limpar, automático de novo');
   w.limparMapa();
 
   /* ═══ B ═══ duas prévias: a nova chega antes da velha */
@@ -236,6 +266,55 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   w.umImprimir(); [ci] = gerar();
   assert.deepStrictEqual(ci && ci.corpo, { codigos: ['D-18-01-02'], registrar: true }, 'o Y ainda é cadastrado antes de imprimir');
   responder(ci, 200, daPlanta(ci)); await folga();
+
+  /* ═══ F ═══ a planta clicável (o desenho): abre na tela larga, encolhe na largura, tocar no prédio e no nome da rua */
+  {
+    const k = 946 / 1184;
+    assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, el('vPlanta').attrs['aria-pressed'], el('vLista').attrs['aria-pressed']], [false, true, 'true', 'false'], 'tela larga sem escolha: abre na planta');
+    assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'recortada na moldura do galpão');
+    assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1184 * k) + 'px', Math.round(947 * k) + 'px']);
+    assert.strictEqual(t.botoesPlanta.length, 127, 'um botão por prédio no desenho');
+    const bp = (c) => t.botoesPlanta.find((b) => b.dataset.predio === c);
+    assert.deepStrictEqual([bp('A-02').title, bp('B-01').title, bp('G-03').title], ['A-02: 6 níveis × 2 = 12 posições', 'B-01: 5 níveis × 1 = 5 posições', 'G-03: 5 níveis × 1 = 5 posições'], 'a dica vem da planta em dados');
+    assert.ok(t.botoesPlanta.every((b) => b.disabled === false), 'todos os desenhados existem nos dados');
+    w.limparMapa();
+    const tocarPlanta = (dataset) => el('planta').ouvintes.click({ target: { closest: () => Object.assign({ dataset, disabled: false }, dataset.trava ? { disabled: true } : {}) } });
+    tocarPlanta({ predio: 'A-02' });
+    assert.deepStrictEqual([bp('A-02').attrs['aria-pressed'], bp('A-04').attrs['aria-pressed'], el('resumoMapa').textContent], ['true', 'false', '1 prédio · 12 posições'], 'tocar no desenho marca e acende');
+    tocarPlanta({ grupo: 'E:todos' });
+    assert.strictEqual(el('resumoMapa').textContent, '4 prédios · 48 posições', 'o nome da rua marca a rua inteira');
+    tocarPlanta({ grupo: 'E:todos' });
+    tocarPlanta({ predio: 'A-02', trava: true });
+    assert.strictEqual(el('resumoMapa').textContent, '1 prédio · 12 posições', 'o nome de novo desmarca; prédio travado não marca');
+    tocar('A-02');
+    assert.strictEqual(bp('A-02').attrs['aria-pressed'], 'false', 'a lista e a planta mostram a mesma escolha');
+    w.verMapa('lista');
+    assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, t.guardado.enderecos_vista], [true, false, 'lista']);
+    el('plantaRolagem').clientWidth = 700; t.ouvintesJanela.resize();
+    assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'escondida, a planta não se mexe');
+    w.verMapa('planta');
+    assert.strictEqual(t.desenho.style.transform, 'scale(' + (700 / 1184) + ') translate(-48px,-128px)', 'mostrar de novo reajusta');
+    el('plantaRolagem').clientWidth = 2000; t.ouvintesJanela.resize();
+    assert.strictEqual(t.desenho.style.transform, 'scale(1) translate(-48px,-128px)', 'nunca maior que o desenho');
+  }
+  { /* celular sem escolha: lista; escolhendo a planta, ela não encolhe abaixo de 55% (rola de lado) e fica lembrada */
+    const c = montar({ janela: 390, largura: 358 });
+    assert.deepStrictEqual([c.el('plantaRolagem').hidden, c.el('mapa').hidden], [true, false], 'celular sem escolha: lista');
+    c.caixa.verMapa('planta');
+    assert.deepStrictEqual([c.desenho.style.transform, c.el('planta').style.width, c.guardado.enderecos_vista], ['scale(0.55) translate(-48px,-128px)', Math.round(1184 * 0.55) + 'px', 'planta']);
+    const d = montar({ janela: 1280, guardado: { enderecos_vista: 'lista' } });
+    assert.deepStrictEqual([d.el('plantaRolagem').hidden, d.el('mapa').hidden], [true, false], 'tela larga, mas escolheu a lista: lista');
+    const e = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta' } });
+    assert.strictEqual(e.el('plantaRolagem').hidden, false, 'celular, mas escolheu a planta: planta');
+  }
+  { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
+    const x = montar({ extra: ['Z-99'] });
+    const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url));
+    pl.feita = true; pl.res(x.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+    await folga();
+    const z = x.botoesPlanta.find((b) => b.dataset.predio === 'Z-99'), a = x.botoesPlanta.find((b) => b.dataset.predio === 'A-02');
+    assert.deepStrictEqual([z.disabled, z.title, a.disabled], [true, 'Z-99: fora da planta', false]);
+  }
 
   console.log('ok — tela de endereços com resposta atrasada: mapa (Limpar/outro prédio/tamanho/erro velho), prévia mais nova vale, uma impressão por vez e imprime o que a prévia mostrou; faixa e um-endereço-só idem');
 })().catch((e) => { console.error(e); process.exit(1); });

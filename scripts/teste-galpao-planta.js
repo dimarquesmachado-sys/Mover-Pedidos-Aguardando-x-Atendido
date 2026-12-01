@@ -162,6 +162,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(M.resumo(pr, ['A-02', 'A-03', 'B-01', 'Z-01']), { predios: 3, posicoes: 27 }, 'o resumo bate com o que o servidor gera');
   assert.deepStrictEqual([M.texto(M.resumo(pr, [])), M.texto({ predios: 1, posicoes: 1 }), M.texto(M.resumo(pr, ['A-02', 'A-03']))], ['nenhum prédio escolhido', '1 prédio · 1 posição', '2 prédios · 22 posições']);
   assert.deepStrictEqual(M.resumo(pr, M.grupo(pr, 'A', 'todos')).posicoes, 186, 'a rua inteira');
+  /* o formato que a escolha pede: só estante → placa; porta-palete, misturado ou nada → 10×15 */
+  assert.deepStrictEqual([M.tamanhoPadrao(pr, ['G-01', 'K-03', 'M-06']), M.tamanhoPadrao(pr, ['G-01', 'A-02']), M.tamanhoPadrao(pr, ['A-02']),
+    M.tamanhoPadrao(pr, []), M.tamanhoPadrao(pr, ['G-01', 'Z-01']), M.tamanhoPadrao(null, ['G-01'])], ['placa', '10x15', '10x15', '10x15', '10x15', '10x15']);
   const hm = M.html(pr, ['A-02', 'B-01']);
   const botoes = [...hm.matchAll(/data-predio="([^"]+)" aria-pressed="(true|false)"/g)];
   assert.deepStrictEqual(botoes.length, 127, 'um botão por prédio');
@@ -191,7 +194,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* um "</script" dentro do mapa ou da etiqueta fecharia o <script> da página no meio: a montagem recusa (a peça de produção
      lendo um arquivo com o texto a mais — o require novo não leva o que a de cima já guardou) */
   { const caminho = require.resolve('../lib/checkout/painel/enderecos'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
-    for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia o <script> da tela/], ['etiqueta-endereco.js', /o desenho da etiqueta fecharia o <script> da tela/]]) {
+    for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia o <script> da tela/], ['etiqueta-endereco.js', /o desenho da etiqueta fecharia o <script> da tela/],
+      ['planta-galpao.html', /o desenho da planta tem <script> ou marcador/]]) {
       const ler = fs.readFileSync;
       delete require.cache[caminho];
       fs.readFileSync = function (f, ...resto) { const t = ler.call(fs, f, ...resto); return path.basename(String(f)) === qual ? t + '\n/* </script> */' : t; };
@@ -199,6 +203,25 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       finally { fs.readFileSync = ler; delete require.cache[caminho]; }
     }
     assert.ok(require(caminho).renderizar(marca).includes('raiz.MapaGalpao = api'), 'sem o texto a mais, monta');
+  }
+
+  /* ═══ G ═══ a planta clicável (01/12): o desenho gerado tem UM botão por prédio da planta em dados (e nenhum a mais), cada um
+     dentro da moldura do galpão, e um botão por nome de rua; a página leva o desenho uma vez */
+  { const des = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8');
+    const bts = [...des.matchAll(/<button type="button" class="pl" data-predio="([^"]+)" aria-label="([^"]+)" aria-pressed="false" style="left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px"><\/button>/g)];
+    const doDesenho = bts.map((m) => m[1]).sort(), dosDados = P.ruas().flatMap((r) => r.impar.concat(r.par)).map((p) => p.codigo).sort();
+    assert.deepStrictEqual(doDesenho, dosDados, 'o desenho e a planta em dados têm os mesmos prédios, uma vez cada');
+    assert.strictEqual((des.match(/class="pl"/g) || []).length, bts.length, 'nenhum botão de prédio fora do formato');
+    const [mx, my, mw, mh] = /data-moldura="(\d+) (\d+) (\d+) (\d+)"/.exec(des).slice(1).map(Number);
+    const fora = bts.filter((m) => { const [x, y, w, h] = m.slice(3).map(Number); return m[2] !== m[1] || w < 20 || h < 20 || x < mx || y < my || x + w > mx + mw || y + h > my + mh; }).map((m) => m[1]);
+    assert.deepStrictEqual(fora, [], 'cada botão dentro do galpão e grande o bastante');
+    assert.deepStrictEqual([...des.matchAll(/class="pl-rua" data-grupo="([^"]+):todos"/g)].map((m) => m[1]).sort(), P.ruas().map((r) => r.rua).sort(), 'um nome clicável por rua');
+    assert.ok(!/<\/?script|\{\{|Planta de endereçamento do galpão<\/h1>|COMO LER O ENDEREÇO/.test(des), 'sem script, sem marcador, sem título e sem legenda');
+    for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+      const html = tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js')));
+      assert.strictEqual(html.split(des).length - 1, 1, pasta + ': o desenho entra inteiro, uma vez');
+      assert.ok(html.indexOf('id="planta"') < html.indexOf(des) && html.indexOf(des) < html.indexOf('id="mapa"'), pasta + ': dentro da caixa da planta, antes da lista');
+    }
   }
 
   _fim = true;
