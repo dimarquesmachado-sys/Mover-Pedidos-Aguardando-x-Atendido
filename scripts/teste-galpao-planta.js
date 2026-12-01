@@ -234,7 +234,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         [0.44, 0.35, 'inteira', 'inteira', 0.38, 1.6, 1.6], '− e +: 25% por toque; chegando na largura da tela vira inteira; teto');
       assert.deepStrictEqual(['inteira', '0.44', '1', '', null, undefined, 'lixo', '0', '-1'].map(M2.lerZoom), ['inteira', 0.44, 1, null, null, null, null, null, null], 'o guardado'); }
     const pe = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
-    assert.ok(pe.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}') &&
+    assert.ok(pe.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}') &&
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(pe), 'Endereços: fundo escuro e o escolhido em amarelo vivo');
     for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
       const html = tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js')));

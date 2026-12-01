@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l9 (01/12: MAIS RÁPIDO E MAIS LARGO — na posição aberta o ✏️ Contei e o ➡️ Mover já vêm abertos em cada produto; o prédio de
+  LOCALIZAÇÃO (30/11/2026) · build l10 (01/12: a tela vai até a borda da janela (sem teto de largura), os atalhos sobem pra linha do título, o campo de bipar fica
+  ACIMA do submenu Bipar/Planta/Mapa (que é do que está embaixo) e a planta fica no meio do card; l9: MAIS RÁPIDO E MAIS LARGO — na posição aberta o ✏️ Contei e o ➡️ Mover já vêm abertos em cada produto; o prédio de
   frente diz NÍVEL 01 e o endereço inteiro em cada quadrado, com "apartamento 01 (esquerda)"; bipou ou tocou na planta, a tela desce pro card do prédio; título nos
   cards; a tela usa a largura do notebook; ▲ ⌂ ▼ no canto, como no dashboard; l8: tocar de novo fecha, o card abre embaixo da fileira tocada no ☰ Mapa, zoom − + / ver inteira na planta e a lista de Escolher começa do nível 01; l7: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
   desenhado de frente e o produto aceso na planta com o De → Para; l5: a etiqueta pequena da bandeja, LOC-G030201; l4:
@@ -21,15 +22,19 @@
     --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
     --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --girassol-fraco:#3a2e12;
     --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+    --campo:#0b1020; --campo-borda:#6c7ba3;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   body{margin:0;background:var(--noite);color:var(--texto);
        font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
-  /* 01/12 — o dono: "a tela tá muito enxuta no notebook, dá pra crescer, alargar mais pra esquerda e pra direita": era 980px.
-     Na tela larga sobram 64px de cada lado, pra coluna ▲ ⌂ ▼ do canto (14 + 38 + 12 de folga) não cobrir o conteúdo */
-  .wrap{max-width:1500px;margin:0 auto}
-  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }
+  /* 01/12 — a LARGURA. O dono: "a tela tá muito enxuta no notebook" (era 980px) e, com 1500px e 64px de folga de cada
+     lado: "dá pra deixar mais pro lado ainda a borda […] mais uns 3cm pra esquerda e direita. pq vc faz tão pequeno? e
+     ajusta pra nas outras páginas do endereço também ficar no mesmo esquema". Agora o conteúdo NÃO tem teto: vai até a
+     borda da janela, com os 16px do body de cada lado — o mesmo em 📍 Localização, 🏷️ Endereços e ✅ Aprovar
+     (scripts/teste-galpao-inventario.js confere as três). A coluna ▲ ⌂ ▼ fica na beirada (4px), estreita (30px): cobre
+     só a margem de dentro dos cards (16px), não o conteúdo deles */
+  .wrap{margin:0 auto}
   .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
   .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
   .top h1{font-size:19px;font-weight:600;margin:0}
@@ -39,7 +44,12 @@
   /* 01/12 — o título do card (o dono: "coloca um título no card pra melhor identificação… pra ficar melhor delimitado") */
   .carta-tit{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--girassol);margin:0 0 8px}
   #predio,#local{scroll-margin-top:8px}
-  input{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:11px 12px;min-width:0}
+  /* 01/12 (4) — CAMPO DE BIPAR/DIGITAR QUE APARECE. O dono: "olha os campos de bipar e digitar, quase não dá pra ver".
+     O campo tinha a MESMA cor do quadro em volta (--carta2 sobre --carta2) e a borda era a linha fina dos cards (--linha:
+     contraste de 1,2 pra 1 — invisível). Agora o campo é um poço escuro (--campo) com borda clara (--campo-borda: mais
+     de 3 pra 1 contra os dois fundos de card), e o texto de exemplo na cor dos textos de apoio. */
+  input{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:11px 12px;min-width:0}
+  input::placeholder{color:var(--calmo);opacity:1}
   input:focus{outline:2px solid var(--girassol);outline-offset:0}
   .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .linha input.grande{flex:1;min-width:200px;font-size:18px}
@@ -84,10 +94,10 @@
   .totais div{font-size:13px;color:var(--calmo)} .totais b{display:block;font-size:22px;color:var(--texto)}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6} .dica b{color:var(--texto)}
   /* 01/12 — o INVENTÁRIO: o submenu (o jeito de achar o lugar), a planta, o mapa em lista e o prédio de frente */
-  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}
   .modos button{padding:8px 13px;font-size:14px;background:var(--carta)}
   .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
-  select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
+  select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
   .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px}
   /* 01/12 — o zoom da planta: − + e "ver inteira" (o galpão todo na largura da tela); a faixa fica parada quando a planta rola de lado */
   .pl-zoom{position:sticky;left:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-bottom:6px}
@@ -96,7 +106,9 @@
   /* o card do prédio aberto DENTRO do ☰ Mapa, logo embaixo da fileira tocada */
   #mapa #detalhe{margin:8px 0 2px}
   #mapa #detalhe .carta{border-color:var(--girassol);margin:0 0 8px}
-  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}
+  /* 01/12 — "centraliza o mapa também na tela": a planta no MEIO do card (ela não passa do tamanho natural; na tela
+     larga sobrava tudo à direita). Maior que o card (zoom), as margens somem e ela rola de lado como antes */
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
        border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
@@ -150,8 +162,8 @@
   .lugar .sub{flex-basis:100%}
   /* 01/12 — ▲ ⌂ ▼ no canto de baixo, como no dashboard (o dono: "aquele botãozinho igual tem no dashboard pra subir home…
      além de uma setinha pra cima pra subir 1 card, e setinha pra baixo pra descer 1 card") */
-  #navCards{position:fixed;right:14px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:6px}
-  #navCards button{width:38px;height:34px;padding:0;border-radius:9px;font-size:13px;line-height:1;font-weight:400;
+  #navCards{position:fixed;right:4px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:6px}
+  #navCards button{width:30px;height:34px;padding:0;border-radius:9px;font-size:13px;line-height:1;font-weight:400;
        background:rgba(19,26,48,.92);border:1px solid #33405e;color:#cfe0ff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
   #navCards button:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
   #navCards button.topo{font-size:15px;height:30px;opacity:.85}
@@ -170,29 +182,33 @@
 </head>
 <body>
 <div class="wrap">
+  <!-- 01/12 — os atalhos na linha do título (o dono: "não dá pra colocar já lá em cima, depois do Girassol? assim também ganha espaço") -->
   <div class="top">
     <div class="logo"></div>
     <h1>📍 Localização</h1>
     <span class="empresa">{{NOME}}</span>
+    {{ATALHOS}}
   </div>
-  {{ATALHOS}}
+
+  <!-- o campo de bipar fica SEMPRE (o leitor funciona em qualquer modo) e ACIMA do submenu — o dono, 01/12: "inverte a
+       busca com os menus, porque os menus de planta mapa são referentes ao que tá embaixo, ao mapa, e a paradinha de
+       busca tinha que tá em cima" -->
+  <div class="carta" id="cartaBusca">
+    <div class="linha">
+      <input id="fIr" class="grande" placeholder="Bipe a posição ou o produto — ou digite um prédio (A-02), uma rua (A), um SKU" autocomplete="off" autocapitalize="characters">
+      <button class="principal" id="btIr">Abrir</button>
+    </div>
+  </div>
 
   <!-- 01/12 — o INVENTÁRIO: o jeito de achar o lugar (o dono: "uns submenus, pra caso o funcionário queira um ou outro
-       modelo"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto -->
+       modelo"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto. O
+       submenu escolhe o que aparece logo embaixo dele -->
   <div class="modos" role="tablist" aria-label="Como achar o lugar">
     <button type="button" role="tab" data-modo="bipar" aria-selected="false">🔎 Bipar</button>
     <button type="button" role="tab" data-modo="planta" aria-selected="false">🗺️ Planta</button>
     <button type="button" role="tab" data-modo="mapa" aria-selected="false">☰ Mapa</button>
     <button type="button" role="tab" data-modo="escolher" aria-selected="false">📋 Escolher</button>
     <button type="button" role="tab" data-modo="tudo" aria-selected="false">📦 Todo o estoque</button>
-  </div>
-
-  <!-- o campo de bipar fica SEMPRE (o leitor funciona em qualquer modo); o submenu escolhe o que aparece embaixo dele -->
-  <div class="carta">
-    <div class="linha">
-      <input id="fIr" class="grande" placeholder="Bipe a posição ou o produto — ou digite um prédio (A-02), uma rua (A), um SKU" autocomplete="off" autocapitalize="characters">
-      <button class="principal" id="btIr">Abrir</button>
-    </div>
   </div>
   <div class="carta" data-painel="planta" hidden>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false">⤢ Ver inteira</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>

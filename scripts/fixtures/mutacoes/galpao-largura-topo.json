@@ -1,0 +1,180 @@
+{
+ "origem": "As telas do galpão até a borda da janela, com os atalhos na linha do título (01/12 — o dono: \"dá pra deixar mais pro lado ainda a borda… mais uns 3cm pra esquerda e direita. pq vc faz tão pequeno? e ajusta pra nas outras páginas do endereço também ficar no mesmo esquema\", \"os botões ali localização endereço, não dá pra colocar já lá em cima, depois do Girassol?\", \"inverte a busca com os menus… a paradinha de busca tinha que tá em cima\", \"centraliza o mapa também na tela\", \"olha os campos de bipar e digitar, quase não dá pra ver. tem que ajustar isso também\")",
+ "_nota": "localizacao.html, enderecos.html, galpao-aprovar.html e atalhos-galpao.js: sem teto de largura, atalhos dentro do .top, a busca acima do submenu, a planta no meio do card; os campos de digitar com fundo próprio e borda de pelo menos 3:1",
+ "testes": [
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "w1 a coluna ▲ ⌂ ▼ larga de novo (cobre o conteúdo dos cards)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "#navCards button{width:30px;height:34px;",
+   "para": "#navCards button{width:38px;height:34px;"
+  },
+  {
+   "nome": "w2 a coluna ▲ ⌂ ▼ longe da beirada (entra no conteúdo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "#navCards{position:fixed;right:4px;",
+   "para": "#navCards{position:fixed;right:14px;"
+  },
+  {
+   "nome": "w3 a Localização com margem larga no corpo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "sans-serif;padding:0 16px 72px}",
+   "para": "sans-serif;padding:0 64px 72px}"
+  },
+  {
+   "nome": "w4 os Endereços voltam ao teto de 980",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .wrap{margin:0 auto}\n",
+   "para": "  .wrap{max-width:980px;margin:0 auto}\n"
+  },
+  {
+   "nome": "w5 o Aprovar volta ao teto de 1100",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  .wrap{margin:0 auto}\n",
+   "para": "  .wrap{max-width:1100px;margin:0 auto}\n"
+  },
+  {
+   "nome": "w6 o campo de bipar volta pra baixo do submenu Bipar/Planta/Mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  <!-- o campo de bipar fica SEMPRE (o leitor funciona em qualquer modo) e ACIMA do submenu — o dono, 01/12: \"inverte a\n       busca com os menus, porque os menus de planta mapa são referentes ao que tá embaixo, ao mapa, e a paradinha de\n       busca tinha que tá em cima\" -->\n  <div class=\"carta\" id=\"cartaBusca\">\n    <div class=\"linha\">\n      <input id=\"fIr\" class=\"grande\" placeholder=\"Bipe a posição ou o produto — ou digite um prédio (A-02), uma rua (A), um SKU\" autocomplete=\"off\" autocapitalize=\"characters\">\n      <button class=\"principal\" id=\"btIr\">Abrir</button>\n    </div>\n  </div>\n\n  <!-- 01/12 — o INVENTÁRIO: o jeito de achar o lugar (o dono: \"uns submenus, pra caso o funcionário queira um ou outro\n       modelo\"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto. O\n       submenu escolhe o que aparece logo embaixo dele -->\n  <div class=\"modos\" role=\"tablist\" aria-label=\"Como achar o lugar\">\n    <button type=\"button\" role=\"tab\" data-modo=\"bipar\" aria-selected=\"false\">🔎 Bipar</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"planta\" aria-selected=\"false\">🗺️ Planta</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"mapa\" aria-selected=\"false\">☰ Mapa</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"escolher\" aria-selected=\"false\">📋 Escolher</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"tudo\" aria-selected=\"false\">📦 Todo o estoque</button>\n  </div>\n",
+   "para": "  <!-- 01/12 — o INVENTÁRIO: o jeito de achar o lugar (o dono: \"uns submenus, pra caso o funcionário queira um ou outro\n       modelo\"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto. O\n       submenu escolhe o que aparece logo embaixo dele -->\n  <div class=\"modos\" role=\"tablist\" aria-label=\"Como achar o lugar\">\n    <button type=\"button\" role=\"tab\" data-modo=\"bipar\" aria-selected=\"false\">🔎 Bipar</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"planta\" aria-selected=\"false\">🗺️ Planta</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"mapa\" aria-selected=\"false\">☰ Mapa</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"escolher\" aria-selected=\"false\">📋 Escolher</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"tudo\" aria-selected=\"false\">📦 Todo o estoque</button>\n  </div>\n\n  <!-- o campo de bipar fica SEMPRE (o leitor funciona em qualquer modo) e ACIMA do submenu — o dono, 01/12: \"inverte a\n       busca com os menus, porque os menus de planta mapa são referentes ao que tá embaixo, ao mapa, e a paradinha de\n       busca tinha que tá em cima\" -->\n  <div class=\"carta\" id=\"cartaBusca\">\n    <div class=\"linha\">\n      <input id=\"fIr\" class=\"grande\" placeholder=\"Bipe a posição ou o produto — ou digite um prédio (A-02), uma rua (A), um SKU\" autocomplete=\"off\" autocapitalize=\"characters\">\n      <button class=\"principal\" id=\"btIr\">Abrir</button>\n    </div>\n  </div>\n"
+  },
+  {
+   "nome": "w7 Localização: os atalhos voltam pra baixo da linha do título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    <span class=\"empresa\">{{NOME}}</span>\n    {{ATALHOS}}\n  </div>\n",
+   "para": "    <span class=\"empresa\">{{NOME}}</span>\n  </div>\n  {{ATALHOS}}\n"
+  },
+  {
+   "nome": "w8 Aprovar: os atalhos voltam pra baixo da linha do título",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "    <span class=\"empresa\">{{NOME}}</span>\n    {{ATALHOS}}\n  </div>\n",
+   "para": "    <span class=\"empresa\">{{NOME}}</span>\n  </div>\n  {{ATALHOS}}\n"
+  },
+  {
+   "nome": "w9 Endereços: os atalhos voltam pra baixo da linha do título",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    {{ATALHOS}}\n    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n  </div>\n",
+   "para": "    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n  </div>\n  {{ATALHOS}}\n"
+  },
+  {
+   "nome": "w10 Endereços: o 🖨️ antes dos atalhos (fica no meio da linha)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    {{ATALHOS}}\n    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n",
+   "para": "    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n    {{ATALHOS}}\n"
+  },
+  {
+   "nome": "w11 Endereços: o título estica e empurra os atalhos pra longe do nome",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ".top .tit{flex:0 1 auto;",
+   "para": ".top .tit{flex:1 1 auto;"
+  },
+  {
+   "nome": "w12 Endereços: o 🖨️ sai da ponta direita",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ".bt-imp{flex:none;margin-left:auto;",
+   "para": ".bt-imp{flex:none;"
+  },
+  {
+   "nome": "w13 Endereços: a linha do título não quebra quando não cabe",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}\n  .top .tit",
+   "para": "  .top{display:flex;align-items:center;gap:11px;padding:20px 0 8px}\n  .top .tit"
+  },
+  {
+   "nome": "w14 a barra no título com a margem de quando era faixa sozinha",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.top>.atalhos[data-barra=\"galpao\"]{flex:0 1 auto;min-width:0;margin:0}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "w15 celular: o botão de opções espremido na linha do título",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.top>.atalhos-cel[data-barra=\"galpao\"]{flex:1 1 100%;order:9;margin:0}' +",
+   "para": "  '' +"
+  },
+  {
+   "nome": "w16 Localização: a planta encostada na esquerda do card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "background:#0b1020;margin:0 auto}",
+   "para": "background:#0b1020}"
+  },
+  {
+   "nome": "w17 Endereços: a planta encostada na esquerda do card",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "background:#0b1020;margin:0 auto}",
+   "para": "background:#0b1020}"
+  },
+  {
+   "nome": "w18 Localização: a borda do campo volta a ser a linha fina dos cards (cor)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#0b1020; --campo-borda:#273149;"
+  },
+  {
+   "nome": "w19 Localização: o campo volta a ter a cor do quadro em volta (regra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  input{font:inherit;color:var(--texto);background:var(--campo);",
+   "para": "  input{font:inherit;color:var(--texto);background:var(--carta2);"
+  },
+  {
+   "nome": "w20 Localização: o campo com a linha fina na regra geral",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:11px 12px;",
+   "para": "background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:11px 12px;"
+  },
+  {
+   "nome": "w21 Localização: o seletor (prédio/posição) fica de fora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);",
+   "para": "  select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);"
+  },
+  {
+   "nome": "w22 Localização: o texto de exemplo sem cor própria",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  input::placeholder{color:var(--calmo);opacity:1}\n",
+   "para": ""
+  },
+  {
+   "nome": "w23 Localização: o fundo do campo igual ao do quadro do Contei/Mover (cor)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#1b2439; --campo-borda:#6c7ba3;"
+  },
+  {
+   "nome": "w24 Localização: os campos do Contei/Mover ganham de volta a cor do quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .forma input{width:150px}",
+   "para": "  .forma input{width:150px;background:var(--carta2)}"
+  },
+  {
+   "nome": "w25 Localização: borda fraca (2,2 pra 1) no lugar da clara",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#0b1020; --campo-borda:#4a5878;"
+  },
+  {
+   "nome": "w26 Endereços: a borda do campo volta a ser a linha fina (cor)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#0b1020; --campo-borda:#273149;"
+  },
+  {
+   "nome": "w27 Endereços: o campo volta à cor do card e à linha fina (regra)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  input,select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);",
+   "para": "  input,select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);"
+  },
+  {
+   "nome": "w28 Endereços: o texto de exemplo sem cor própria",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  input::placeholder{color:var(--calmo);opacity:1}\n",
+   "para": ""
+  }
+ ]
+}

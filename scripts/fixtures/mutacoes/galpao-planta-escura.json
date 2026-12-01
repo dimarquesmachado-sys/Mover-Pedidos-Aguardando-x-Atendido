@@ -40,8 +40,8 @@
   {
    "nome": "e6 Endereços: o fundo da planta claro",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}",
-   "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}"
+   "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}",
+   "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9;margin:0 auto}"
   },
   {
    "nome": "e7 Endereços: o amarelo apagado",
@@ -52,8 +52,8 @@
   {
    "nome": "e8 Localização: o fundo da planta claro",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}",
-   "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}"
+   "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}",
+   "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9;margin:0 auto}"
   },
   {
    "nome": "e9 Localização: o amarelo apagado",
