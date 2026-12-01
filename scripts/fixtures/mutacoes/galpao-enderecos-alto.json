@@ -1,6 +1,6 @@
 {
  "origem": "O alto da tela de Endereços enxuto (o dono, 01/12: \"não entendi o botão 4×2,5 lá em cima, além de comer espaço… Endereços e etiquetas e logo abaixo o dropdown… um botão ao lado de mapa do galpão pra clicar instruções… Planta lista − + ver inteiro numa linha\")",
- "_nota": "lib/checkout/painel/enderecos.html: o botão 🖨️ e o painel das impressoras, as instruções do mapa atrás do botão, o zoom ao lado do Planta/Lista",
+ "_nota": "lib/checkout/painel/enderecos.html: o botão 🖨️ e o painel das impressoras, as instruções do mapa atrás do botão, o zoom ao lado do Planta/Lista; e os textos que dizem pra que serve cada coisa (o painel 🖨️, os formatos da lista, o ponto da viga no Onde colar)",
  "testes": [
   "scripts/teste-galpao-planta-tela.js",
   "scripts/teste-galpao-primeira-impressao.js"
@@ -161,6 +161,90 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "el.className = 'qz ' + (on ? 'on' : 'off'); el.textContent = 'QZ: ' + (txt || (on ? 'conectado' : 'desconectado'));",
    "para": "el.className = 'qz off'; el.textContent = 'QZ: ' + (txt || (on ? 'conectado' : 'desconectado'));"
+  },
+  {
+   "nome": "a27 o painel não diz que as grandes são o padrão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<span>Etiquetas grandes — o padrão<small>",
+   "para": "<span>Etiquetas grandes<small>"
+  },
+  {
+   "nome": "a28 o painel não diz que a pequena é só das estantes",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<span>Etiqueta pequena 4×2,5 — só das estantes<small>",
+   "para": "<span>Etiqueta pequena 4×2,5<small>"
+  },
+  {
+   "nome": "a29 o Onde colar não diz o ponto da viga",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "no <b>meio do palete</b> a que a etiqueta pertence",
+   "para": "na viga"
+  },
+  {
+   "nome": "a30 as duas etiquetas da primeira viga em ordem trocada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<b>▼ à esquerda e ▲ à direita</b>",
+   "para": "<b>▲ à esquerda e ▼ à direita</b>"
+  },
+  {
+   "nome": "a31 o 01 vai pra metade direita",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "a do apartamento 01 no meio da\n        metade esquerda da viga, a do 02 no meio da metade direita",
+   "para": "a do apartamento 01 no meio da\n        metade direita da viga, a do 02 no meio da metade esquerda"
+  },
+  {
+   "nome": "a32 mapa: o 10×15 não diz que é o da viga, o padrão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n        <option value=\"10x15\">Uma por posição · 10×15 deitada (na viga — o padrão)</option>",
+   "para": "\n        <option value=\"10x15\">Uma por posição · 10×15 deitada</option>"
+  },
+  {
+   "nome": "a33 faixa: o 10×15 não diz que é o da viga, o padrão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n          <option value=\"10x15\">Uma por posição · 10×15 deitada (na viga — o padrão)</option>",
+   "para": "\n          <option value=\"10x15\">Uma por posição · 10×15 deitada</option>"
+  },
+  {
+   "nome": "a34 mapa: a placa não diz que é do poste",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n        <option value=\"placa\">Placa de coluna · 10×15 em pé (uma por prédio, no poste)</option>",
+   "para": "\n        <option value=\"placa\">Placa de coluna · 10×15 em pé (uma por prédio)</option>"
+  },
+  {
+   "nome": "a35 faixa: a placa não diz que é do poste",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n          <option value=\"placa\">Placa de coluna · 10×15 em pé (uma por prédio, no poste)</option>",
+   "para": "\n          <option value=\"placa\">Placa de coluna · 10×15 em pé (uma por prédio)</option>"
+  },
+  {
+   "nome": "a36 mapa: o 10×5 não avisa do rolo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n        <option value=\"10x5\">Uma por posição · 10×5 (na viga — só com rolo 10×5)</option>",
+   "para": "\n        <option value=\"10x5\">Uma por posição · 10×5</option>"
+  },
+  {
+   "nome": "a37 faixa: o 10×5 não avisa do rolo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n          <option value=\"10x5\">Uma por posição · 10×5 (na viga — só com rolo 10×5)</option>",
+   "para": "\n          <option value=\"10x5\">Uma por posição · 10×5</option>"
+  },
+  {
+   "nome": "a38 mapa: a bandeja não diz que é só estante",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n        <option value=\"4x2.5\">Uma por bandeja · 4×2,5 (só estante)</option>",
+   "para": "\n        <option value=\"4x2.5\">Uma por bandeja · 4×2,5</option>"
+  },
+  {
+   "nome": "a39 faixa: a bandeja não diz que é só estante",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n          <option value=\"4x2.5\">Uma por bandeja · 4×2,5 (só estante)</option>",
+   "para": "\n          <option value=\"4x2.5\">Uma por bandeja · 4×2,5</option>"
+  },
+  {
+   "nome": "a40 mapa: o padrão deixa de ser a primeira opção",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      <select id=\"mTam\" aria-label=\"Formato das etiquetas do mapa\">\n        <option value=\"10x15\">Uma por posição · 10×15 deitada (na viga — o padrão)</option>\n",
+   "para": "      <select id=\"mTam\" aria-label=\"Formato das etiquetas do mapa\">\n        <option value=\"placa\">Placa</option>\n        <option value=\"10x15\">Uma por posição · 10×15 deitada (na viga — o padrão)</option>\n"
   }
  ]
 }

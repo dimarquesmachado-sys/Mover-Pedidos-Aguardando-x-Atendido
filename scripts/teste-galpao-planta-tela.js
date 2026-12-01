@@ -451,10 +451,21 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const iMenu = HTML.indexOf('<details class="atalhos-cel"'), iPainel = HTML.indexOf('<div class="carta imp" id="painelImp" hidden>'), iPrim = HTML.indexOf('id="cartaPrim"');
     assert.ok(iMenu > 0 && iPainel > iMenu && iPrim > iPainel, 'o painel das impressoras nasce fechado, DEPOIS do menu');
     const painel = HTML.slice(iPainel, iPrim);
-    assert.ok(/<span id="qzStatus" class="qz off">/.test(painel) && /Etiquetas grandes<small>10×15, 10×5 e a placa de coluna<\/small><\/span><b id="impZebra">…<\/b><button type="button" onclick="escolherImpressora\(\)">Trocar<\/button>/.test(painel) &&
-      /Etiqueta pequena 4×2,5<small>a da bandeja da estante[^<]*<\/small><\/span><b id="qzPequena">…<\/b><button type="button" onclick="escolherImpressoraPequena\(\)">Trocar<\/button>/.test(painel) && /QZ Tray/.test(painel), 'cada impressora dita por extenso, com o seu Trocar');
+    assert.ok(/<span id="qzStatus" class="qz off">/.test(painel) && /Etiquetas grandes — o padrão<small>10×15, 10×5 e a placa de coluna: o porta-palete sai nelas<\/small><\/span><b id="impZebra">…<\/b><button type="button" onclick="escolherImpressora\(\)">Trocar<\/button>/.test(painel) &&
+      /Etiqueta pequena 4×2,5 — só das estantes<small>uma por bandeja; [^<]*<\/small><\/span><b id="qzPequena">…<\/b><button type="button" onclick="escolherImpressoraPequena\(\)">Trocar<\/button>/.test(painel) && /QZ Tray/.test(painel), 'cada impressora dita por extenso — as grandes são o padrão, a pequena é só das estantes —, com o seu Trocar');
+    assert.ok(painel.indexOf('Etiquetas grandes — o padrão') < painel.indexOf('Etiqueta pequena 4×2,5 — só das estantes'), 'o padrão (10×15) vem primeiro');
     assert.ok(HTML.includes('.bt-imp span{display:none} }') && HTML.includes('.top .tit{flex-direction:column;align-items:flex-start}'), 'no celular o botão é só o ícone e a empresa vai pra baixo do título');
     assert.ok(/<div class="cab"><h2>🗺️ Mapa do galpão<\/h2><button type="button" id="btInstr" aria-expanded="false" aria-controls="instrMapa" onclick="verInstrucoes\(\)">ℹ️ Instruções<\/button><\/div>\s*<div class="dica" id="instrMapa" hidden>Toque nos prédios/.test(HTML), 'as instruções do mapa atrás do botão, ao lado do título');
+    /* o dono, com a lista de formatos aberta: "qual a diferença dessas três 10×15? pra começar imprimindo, qual eu pego?" —
+       cada formato diz ONDE vai (viga / poste / estante), nas duas listas (a do mapa e a da faixa) */
+    for (const [valor, rotulo] of [['10x15', 'Uma por posição · 10×15 deitada (na viga — o padrão)'], ['10x5', 'Uma por posição · 10×5 (na viga — só com rolo 10×5)'],
+      ['placa', 'Placa de coluna · 10×15 em pé (uma por prédio, no poste)'], ['4x2.5', 'Uma por bandeja · 4×2,5 (só estante)']]) {
+      for (const lista of ['mTam', 'fTam']) {
+        const bloco = new RegExp('<select id="' + lista + '"[^>]*>([\\s\\S]*?)</select>').exec(HTML)[1];
+        assert.ok(bloco.includes('<option value="' + valor + '">' + rotulo + '</option>'), lista + ' · ' + valor + ': ' + bloco.replace(/\s+/g, ' ').slice(0, 400));
+      }
+    }
+    assert.ok(/<select id="mTam"[^>]*>\s*<option value="10x15">/.test(HTML) && /<select id="fTam"[^>]*>\s*<option value="10x15">/.test(HTML), 'o padrão (10×15 da viga) é a primeira opção das duas listas');
     /* os dois botões abrem e fecham CADA UM o seu painel */
     const t = montar(); await folga();
     const estado = () => [t.el('btImp').attrs['aria-expanded'], t.el('painelImp').hidden, t.el('btInstr').attrs['aria-expanded'], t.el('instrMapa').hidden];
