@@ -185,9 +185,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
   assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio A-02'), 'posição de outro nível: o prédio inteiro');
   /* digitar prédio e rua no campo; o resto é produto */
-  t2.el('fIr').value = 'a-3'; t2.caixa.ir();
+  t2.el('fIr').value = 'a-3'; await t2.caixa.ir();
   assert.ok(t2.el('predio').innerHTML.includes('<span class="cod">A-03</span>') && t2.el('local').hidden);
-  t2.el('fIr').value = 'g'; t2.caixa.ir();
+  t2.el('fIr').value = 'g'; await t2.caixa.ir();
   assert.ok(t2.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'));
   t2.pedidos.length = 0; t2.el('fIr').value = 'I'; t2.caixa.ir(); await folga();
   assert.ok(t2.pedidos.some((p) => p.caminho === '/buscar-produto'), '"I" não é rua (a planta não tem I): vira busca de produto');
@@ -257,6 +257,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(t3b.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'mandar de novo não move de novo');
   assert.ok(t3b.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length > tudoAntes, 'o inventário recarrega mesmo assim');
 
+  /* a planta chega DEPOIS (Codex #1034): a posição aberta antes ganha o prédio dela; o "a-3" digitado antes espera a
+     planta (não vira busca de produto) */
+  { const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta', rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [] }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.deepStrictEqual([t.el('local').hidden, t.el('predio').hidden], [false, true], 'sem a planta: a posição, sem o prédio');
+    t.pedidos.find((p) => p.caminho === '/enderecos-planta').soltar(); await folga();
+    assert.ok(!t.el('predio').hidden && /class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"|class="rk-pos aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t.el('predio').innerHTML), 'chegou: o prédio, com a posição marcada'); }
+  { const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta' }); await folga();
+    t.el('fIr').value = 'a-3'; const indo = t.caixa.ir(); await folga();
+    assert.ok(!t.pedidos.some((p) => p.caminho === '/buscar-produto') && !t.el('predio').innerHTML.includes('A-03'), 'esperando a planta: não buscou produto');
+    t.pedidos.find((p) => p.caminho === '/enderecos-planta').soltar(); await indo; await folga();
+    assert.ok(!t.el('predio').hidden && t.el('predio').innerHTML.includes('<span class="cod">A-03</span>') && !t.pedidos.some((p) => p.caminho === '/buscar-produto'), 'chegou: o prédio digitado'); }
   /* a rua aberta ANTES de o estoque contado chegar: "…" (não "vazio") e redesenha quando ele chega (Codex #1034) */
   { const t = montar({ segurar: (p) => p.caminho === '/localizacao-tudo' }); await folga();
     t.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'G:todos' } }) } });

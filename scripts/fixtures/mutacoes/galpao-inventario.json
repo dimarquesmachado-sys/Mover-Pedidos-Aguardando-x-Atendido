@@ -389,6 +389,24 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  else if (a === 'recarregar-tudo') { erroTudo = ''; mostrarErroTudo();",
    "para": "  else if (a === 'recarregar-tudo') { erroTudo = '';"
+  },
+  {
+   "nome": "o1 a planta chegou e o prédio aberto antes não aparece",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (predioAberto) desenharPredio();\n  } catch (e) { msg('msgIr', '⚠️ a planta não carregou",
+   "para": "  } catch (e) { msg('msgIr', '⚠️ a planta não carregou"
+  },
+  {
+   "nome": "o2 digitou o prédio antes da planta: vira produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  await plantaPronta;\n",
+   "para": ""
+  },
+  {
+   "nome": "o3 a promessa da planta não é guardada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "plantaPronta = carregarPlanta();",
+   "para": "carregarPlanta();"
   }
  ]
 }

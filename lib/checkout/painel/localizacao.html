@@ -218,6 +218,8 @@ let planta = null, porCodigo = {}, indice = null, predioAberto = null, focoNivel
 /* a rua (ou o lado) aberta, pra redesenhar quando o estoque contado chegar; e o erro do último carregamento dele (sem o
    índice, as vistas dizem "…" e o aviso — desconhecido não é vazio, Codex #1034) */
 let grupoAberto = null, erroTudo = '';
+/* a planta (GET /enderecos-planta) — quem precisa dela antes de ela chegar espera esta promessa (nunca rejeita) */
+let plantaPronta = Promise.resolve();
 
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -253,12 +255,14 @@ async function api(caminho, corpo){
 }
 
 /* ── o campo de cima: posição (LOC-…) ou produto ── */
-function ir(){
+async function ir(){
   const t = $('fIr').value.trim();
   if (!t) return;
   $('fIr').value = '';
   if (ehPosicao(t)) { abrirLocal(t); return; }
-  /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre */
+  /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre. Antes de a planta chegar não dá
+     pra saber qual é: espera ela (se não carregar, vira produto, como antes) — Codex #1034 */
+  await plantaPronta;
   const x = INV.interpretar(t, planta);
   if (x && x.tipo === 'predio') abrirPredio(x.codigo);
   else if (x && x.tipo === 'rua') abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'));
@@ -594,6 +598,8 @@ async function carregarPlanta(){
     });
     $('sPredio').innerHTML = INV.opcoesPredios(planta); $('sPos').innerHTML = INV.opcoesPosicoes(null);
     marcar(); ajustarPlanta();
+    /* abriram uma posição antes de a planta chegar: o prédio dela não tinha como desenhar — agora tem (Codex #1034) */
+    if (predioAberto) desenharPredio();
   } catch (e) { msg('msgIr', '⚠️ a planta não carregou: ' + e.message, 'erro'); }
 }
 /* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
@@ -781,7 +787,7 @@ window.addEventListener('resize', ajustarPlanta);
   let v = null; try { v = localStorage.getItem('localizacao_modo'); } catch (e) { /* segue com o padrão */ }
   verModo(MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));
 })();
-carregarPlanta();
+plantaPronta = carregarPlanta();
 carregarTudo();
 $('fIr').focus();
 </script>
