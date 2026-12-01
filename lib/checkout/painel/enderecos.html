@@ -191,7 +191,10 @@ const E = window.EtiquetaEndereco;
 const M = window.MapaGalpao;
 const $ = (id) => document.getElementById(id);
 let faixaAtual = null, umAtual = null, umNovo = false;
-let planta = null, selecao = [], mapaAtual = null;
+let planta = null, selecao = [], mapaAtual = null, imprimindoMapa = false;
+/* a resposta que chega depois de o estoquista mudar a escolha (ou pedir de novo) não vale mais: cada pedido leva o número
+   da vez e só desenha/libera o imprimir se ainda for a vez dele */
+let vezMapa = 0, vezFaixa = 0, vezUm = 0;
 const UI_FAIXA = { bt: 'btImprimir', msg: 'msgFaixa', previas: 'previas' };
 const UI_MAPA = { bt: 'btMapaImprimir', msg: 'msgMapa', previas: 'previasMapa' };
 
@@ -246,15 +249,17 @@ function mostrarPrevias(div, itens, tamanho, max){
 }
 
 /* a prévia e a impressão, as mesmas pra faixa digitada e pro mapa: o corpo diz de onde vêm os endereços
-   ({ faixa } ou { predios }) e a ui, onde mostrar */
-async function gerarPrevia(corpo, tam, ui){
+   ({ faixa } ou { predios }) e a ui, onde mostrar; `vale()` = a escolha ainda é a mesma (senão não desenha e devolve false) */
+async function gerarPrevia(corpo, tam, ui, vale){
   const j = await api('/enderecos-gerar', Object.assign({}, corpo, { registrar: false }));
+  if (!vale()) return false;
   const it = itensParaImprimir(j.enderecos, tam);
   if (!it.ok) throw new Error(it.erro);
   mostrarPrevias(ui.previas, it.itens, tam, 12);
   const n = it.itens.length;
   msg(ui.msg, n + (tam === 'placa' ? (n === 1 ? ' placa' : ' placas') : (n === 1 ? ' etiqueta' : ' etiquetas')) + (n > 12 ? ' (prévia das 12 primeiras)' : ''));
   $(ui.bt).textContent = '🖨️ Imprimir ' + n; $(ui.bt).disabled = false;
+  return true;
 }
 async function gerarEImprimir(corpo, tam, ui){
   msg(ui.msg, 'cadastrando os endereços…');
@@ -267,12 +272,12 @@ async function gerarEImprimir(corpo, tam, ui){
 }
 
 async function previa(){
-  $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');
+  const vez = ++vezFaixa, vale = () => vez === vezFaixa;
+  faixaAtual = null; $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');
   try {
     const corpo = { faixa: faixaDoForm() }, tam = $('fTam').value;
-    await gerarPrevia(corpo, tam, UI_FAIXA);
-    faixaAtual = { corpo, tamanho: tam };
-  } catch (e) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }   /* ex.: prédio já colado como outro tipo */
+    if (await gerarPrevia(corpo, tam, UI_FAIXA, vale)) faixaAtual = { corpo, tamanho: tam };
+  } catch (e) { if (vale()) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); } }   /* ex.: prédio já colado como outro tipo */
 }
 
 /* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho */
@@ -290,10 +295,11 @@ async function imprimirLista(itens, tamanho, onde){
 }
 async function imprimirFaixa(){
   if (!faixaAtual) return;
+  const { corpo, tamanho } = faixaAtual;
   $('btImprimir').disabled = true;
-  try { await gerarEImprimir(faixaAtual.corpo, faixaAtual.tamanho, UI_FAIXA); }
+  try { await gerarEImprimir(corpo, tamanho, UI_FAIXA); }
   catch (e) { msg('msgFaixa', '⚠️ ' + e.message, 'erro'); }
-  finally { $('btImprimir').disabled = false; }
+  finally { $('btImprimir').disabled = !faixaAtual; }   /* pediu outra prévia no meio: o imprimir espera ela */
 }
 
 /* ── o mapa do galpão (01/12): a planta vem do servidor; tocar num prédio marca/desmarca ── */
@@ -305,13 +311,15 @@ async function carregarMapa(){
     selecaoMudou();
   } catch (e) { $('resumoMapa').textContent = ''; msg('msgMapa', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
 }
-/* mudou a escolha: a prévia anterior não vale mais (imprimir só depois de ver a prévia do que está marcado) */
+/* mudou a escolha (ou o tamanho): a prévia anterior — e a que ainda está a caminho — não vale mais (imprimir só depois de
+   ver a prévia do que está marcado) */
 function selecaoMudou(){
+  vezMapa++;
   document.querySelectorAll('#mapa .cel').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));
   const r = M.resumo(planta || [], selecao);
   $('resumoMapa').textContent = M.texto(r);
   mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '');
-  $('btMapaVer').disabled = !r.predios;
+  $('btMapaVer').disabled = !r.predios || imprimindoMapa;
   $('btMapaImprimir').disabled = true; $('btMapaImprimir').textContent = '🖨️ Imprimir';
 }
 $('mapa').addEventListener('click', (ev) => {
@@ -322,33 +330,38 @@ $('mapa').addEventListener('click', (ev) => {
   else return;
   selecaoMudou();
 });
-$('mTam').addEventListener('change', () => { if (mapaAtual) selecaoMudou(); });
+$('mTam').addEventListener('change', selecaoMudou);
 function limparMapa(){ selecao = []; selecaoMudou(); }
 async function mapaPrevia(){
-  if (!selecao.length) return;
+  if (!selecao.length || imprimindoMapa) return;
+  const vez = vezMapa, vale = () => vez === vezMapa;
   $('btMapaVer').disabled = true; $('btMapaImprimir').disabled = true; msg('msgMapa', 'montando…');
   try {
     const corpo = { predios: selecao.slice() }, tam = $('mTam').value;
-    await gerarPrevia(corpo, tam, UI_MAPA);
-    mapaAtual = { corpo, tamanho: tam };
-  } catch (e) { mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '⚠️ ' + e.message, 'erro'); }
-  finally { $('btMapaVer').disabled = !selecao.length; }
+    if (await gerarPrevia(corpo, tam, UI_MAPA, vale)) mapaAtual = { corpo, tamanho: tam };
+  } catch (e) { if (vale()) { mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '⚠️ ' + e.message, 'erro'); } }
+  finally { if (vale()) $('btMapaVer').disabled = !selecao.length || imprimindoMapa; }
 }
+/* imprimindo: imprime o que a prévia mostrou; uma impressão por vez (a prévia nova espera) */
 async function mapaImprimir(){
-  if (!mapaAtual) return;
-  $('btMapaImprimir').disabled = true;
-  try { await gerarEImprimir(mapaAtual.corpo, mapaAtual.tamanho, UI_MAPA); }
+  if (!mapaAtual || imprimindoMapa) return;
+  const { corpo, tamanho } = mapaAtual;
+  imprimindoMapa = true; $('btMapaImprimir').disabled = true; $('btMapaVer').disabled = true;
+  try { await gerarEImprimir(corpo, tamanho, UI_MAPA); }
   catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }
-  finally { $('btMapaImprimir').disabled = !mapaAtual; }
+  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual; $('btMapaVer').disabled = !selecao.length; }
 }
 
 async function umVer(){
+  const vez = ++vezUm, vale = () => vez === vezUm;
   $('btUm').disabled = true; umAtual = null; umNovo = false; $('previaUm').innerHTML = '';
   try {
     const j = await api('/enderecos-ver?codigo=' + encodeURIComponent($('fUm').value));
+    if (!vale()) return;
     if (!j.endereco) {
       /* ainda não cadastrado: se existe na planta do galpão, imprime só ele (o imprimir cadastra); senão o servidor diz por quê */
       const g = await api('/enderecos-gerar', { codigos: [j.codigo], registrar: false });
+      if (!vale()) return;
       umAtual = g.enderecos[0]; umNovo = true;
       mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
       msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete') + ' · ainda não cadastrado — imprimir cadastra');
@@ -358,17 +371,19 @@ async function umVer(){
     umAtual = j.endereco;
     mostrarPrevias('previaUm', [umAtual], $('fUmTam').value, 1);
     msg('msgUm', umAtual.codigo + ' · ' + (umAtual.tipo === 'estante' ? 'estante' : 'porta-palete')); $('btUm').disabled = false;
-  } catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); }
+  } catch (e) { if (vale()) msg('msgUm', '⚠️ ' + e.message, 'erro'); }
 }
+/* imprime o endereço da prévia — o mesmo que cadastrou, mesmo que outro "Ver" termine no meio */
 async function umImprimir(){
   if (!umAtual) return;
+  const alvo = umAtual, novo = umNovo, tam = $('fUmTam').value;
   $('btUm').disabled = true;
   try {
-    if (umNovo) { await api('/enderecos-gerar', { codigos: [umAtual.codigo], registrar: true }); umNovo = false; carregarLista(); }
-    await imprimirLista([umAtual], $('fUmTam').value, 'msgUm'); msg('msgUm', '✅ ' + umAtual.codigo + ' enviada pra Zebra', 'ok');
+    if (novo) { await api('/enderecos-gerar', { codigos: [alvo.codigo], registrar: true }); if (umAtual === alvo) umNovo = false; carregarLista(); }
+    await imprimirLista([alvo], tam, 'msgUm'); msg('msgUm', '✅ ' + alvo.codigo + ' enviada pra Zebra', 'ok');
   }
   catch (e) { msg('msgUm', '⚠️ ' + e.message, 'erro'); }
-  finally { $('btUm').disabled = false; }
+  finally { $('btUm').disabled = !umAtual; }
 }
 
 async function carregarLista(){

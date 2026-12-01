@@ -181,9 +181,10 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(!html.includes('{{MAPA_JS}}') && html.includes('id="mapa"') && /\ncarregarMapa\(\);\n/.test(html), pasta + ': a tela abre carregando a planta');
     const iMapa = html.indexOf('🗺️ Mapa do galpão'), iFaixa = html.indexOf('✍️ Gerar por faixa'), iUm = html.indexOf('🔁 Um endereço só');
     assert.ok(iMapa > 0 && iMapa < iFaixa && iFaixa < iUm, pasta + ': o mapa em cima, a faixa e o um-só embaixo');
-    /* o "um endereço só" que ainda não foi cadastrado sai pela planta (e o imprimir cadastra antes) */
-    assert.ok(/api\('\/enderecos-gerar', \{ codigos: \[j\.codigo\], registrar: false \}\)/.test(html) && /if \(umNovo\) \{ await api\('\/enderecos-gerar', \{ codigos: \[umAtual\.codigo\], registrar: true \}\)/.test(html), pasta + ': o avulso pela planta');
-    assert.ok(/const corpo = \{ predios: selecao\.slice\(\) \}/.test(html) && /gerarEImprimir\(mapaAtual\.corpo, mapaAtual\.tamanho, UI_MAPA\)/.test(html), pasta + ': o mapa imprime os prédios marcados');
+    /* o "um endereço só" que ainda não foi cadastrado sai pela planta (e o imprimir cadastra antes); a ordem das respostas
+       atrasadas é a scripts/teste-galpao-planta-tela.js, rodando este mesmo script */
+    assert.ok(/api\('\/enderecos-gerar', \{ codigos: \[j\.codigo\], registrar: false \}\)/.test(html) && /if \(novo\) \{ await api\('\/enderecos-gerar', \{ codigos: \[alvo\.codigo\], registrar: true \}\)/.test(html), pasta + ': o avulso pela planta');
+    assert.ok(/const corpo = \{ predios: selecao\.slice\(\) \}/.test(html) && /const \{ corpo, tamanho \} = mapaAtual;[\s\S]{0,200}gerarEImprimir\(corpo, tamanho, UI_MAPA\)/.test(html), pasta + ': o mapa imprime os prédios marcados');
   }
   /* um "</script" dentro do mapa ou da etiqueta fecharia o <script> da página no meio: a montagem recusa (a peça de produção
      lendo um arquivo com o texto a mais — o require novo não leva o que a de cima já guardou) */
