@@ -32,6 +32,7 @@
     --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
     --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --girassol-fraco:#3a2e12;
     --confere:#3ddc84; --difere:#ff6b6b;
+    --campo:#0b1020; --campo-borda:#6c7ba3;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
@@ -70,7 +71,9 @@
   .carta h2{font-size:16px;margin:0 0 10px}
   .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--calmo)}
-  input,select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:9px 10px;min-width:0}
+  /* 01/12 (4) — campo que APARECE (o mesmo da Localização): poço escuro com borda clara, e o exemplo legível */
+  input,select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:9px 10px;min-width:0}
+  input::placeholder{color:var(--calmo);opacity:1}
   input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:0}
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}

@@ -542,6 +542,27 @@ function canvasFalso(W, H) {
         if (nome === 'enderecos') assert.ok(topo.indexOf('</details>') < topo.indexOf('id="btImp"'), 'nos Endereços, o 🖨️ depois dos atalhos (fica na ponta direita)');
         assert.ok(/\.top\{display:flex;align-items:center;gap:11px;flex-wrap:wrap;/.test(h), pasta + ' ' + nome + ': a linha do título quebra quando não cabe');
       }
+      /* 01/12 (4) — CAMPO QUE APARECE. O dono: "olha os campos de bipar e digitar, quase não dá pra ver. tem que ajustar
+         isso também". O campo tinha a cor do quadro em volta (--carta2 sobre --carta2) e a borda era a linha fina dos
+         cards (1,2 pra 1). Agora, nas duas telas que têm campo de digitar: fundo próprio (--campo, diferente dos dois
+         fundos de card), borda clara (--campo-borda) com pelo menos 3 pra 1 contra os dois fundos de card e contra o
+         próprio campo, e o texto de exemplo legível (4,5 pra 1) — as contas saem das cores escritas na página */
+      for (const [nome, h] of [['localizacao', telas.localizacao.renderizar(mk)], ['enderecos', telas.enderecos.renderizar(mk)]]) {
+        const css = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+        const cor = (n) => { const m = new RegExp('--' + n + ':(#[0-9a-f]{6});').exec(css); assert.ok(m, pasta + ' ' + nome + ': a página sem a cor --' + n); return m[1]; };
+        const lum = (x) => { const c = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+        const razao = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+        const campo = cor('campo'), borda = cor('campo-borda'), quem = pasta + ' ' + nome + ': ';
+        /* as regras gerais de campo (seletor `input`, `select` ou `input,select`): todas com o fundo e a borda de campo */
+        const gerais = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim().split(','), m[2]]).filter((g) => g[0].every((s) => s === 'input' || s === 'select'));
+        for (const tipo of ['input', 'select']) assert.ok(gerais.some((g) => g[0].includes(tipo)), quem + 'sem a regra geral de ' + tipo);
+        for (const g of gerais) assert.ok(g[1].includes('background:var(--campo);border:1px solid var(--campo-borda);'), quem + 'a regra de ' + g[0] + ' sem o fundo/borda de campo: ' + g[1]);
+        assert.ok(!/\b(?:input|select)\b[^{}]*\{[^}]*(?:background:var\(--carta2?\)|border(?:-color)?:[^;}]*var\(--linha\))/.test(css), quem + 'alguma regra devolve ao campo a cor do card ou a linha fina');
+        assert.ok(campo !== cor('carta') && campo !== cor('carta2'), quem + 'o campo com a mesma cor do quadro em volta');
+        for (const fundo of ['carta', 'carta2', 'campo']) assert.ok(razao(borda, cor(fundo)) >= 3, quem + 'a borda do campo com ' + razao(borda, cor(fundo)).toFixed(2) + ':1 contra --' + fundo + ' (mínimo 3:1)');
+        assert.ok(css.includes('input::placeholder{color:var(--calmo);opacity:1}') && razao(cor('calmo'), campo) >= 4.5, quem + 'o texto de exemplo do campo apagado');
+        assert.ok(razao(cor('texto'), campo) >= 7, quem + 'o texto digitado com pouco contraste');
+      }
       assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel'], [P + '/localizacao', P + '/enderecos', P + '/painel'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras');
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */

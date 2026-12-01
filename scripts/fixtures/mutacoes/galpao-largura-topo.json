@@ -1,6 +1,6 @@
 {
- "origem": "As telas do galpão até a borda da janela, com os atalhos na linha do título (01/12 — o dono: \"dá pra deixar mais pro lado ainda a borda… mais uns 3cm pra esquerda e direita. pq vc faz tão pequeno? e ajusta pra nas outras páginas do endereço também ficar no mesmo esquema\", \"os botões ali localização endereço, não dá pra colocar já lá em cima, depois do Girassol?\", \"inverte a busca com os menus… a paradinha de busca tinha que tá em cima\", \"centraliza o mapa também na tela\")",
- "_nota": "localizacao.html, enderecos.html, galpao-aprovar.html e atalhos-galpao.js: sem teto de largura, atalhos dentro do .top, a busca acima do submenu, a planta no meio do card",
+ "origem": "As telas do galpão até a borda da janela, com os atalhos na linha do título (01/12 — o dono: \"dá pra deixar mais pro lado ainda a borda… mais uns 3cm pra esquerda e direita. pq vc faz tão pequeno? e ajusta pra nas outras páginas do endereço também ficar no mesmo esquema\", \"os botões ali localização endereço, não dá pra colocar já lá em cima, depois do Girassol?\", \"inverte a busca com os menus… a paradinha de busca tinha que tá em cima\", \"centraliza o mapa também na tela\", \"olha os campos de bipar e digitar, quase não dá pra ver. tem que ajustar isso também\")",
+ "_nota": "localizacao.html, enderecos.html, galpao-aprovar.html e atalhos-galpao.js: sem teto de largura, atalhos dentro do .top, a busca acima do submenu, a planta no meio do card; os campos de digitar com fundo próprio e borda de pelo menos 3:1",
  "testes": [
   "scripts/teste-galpao-enderecos.js",
   "scripts/teste-galpao-inventario.js",
@@ -109,6 +109,72 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "background:#0b1020;margin:0 auto}",
    "para": "background:#0b1020}"
+  },
+  {
+   "nome": "w18 Localização: a borda do campo volta a ser a linha fina dos cards (cor)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#0b1020; --campo-borda:#273149;"
+  },
+  {
+   "nome": "w19 Localização: o campo volta a ter a cor do quadro em volta (regra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  input{font:inherit;color:var(--texto);background:var(--campo);",
+   "para": "  input{font:inherit;color:var(--texto);background:var(--carta2);"
+  },
+  {
+   "nome": "w20 Localização: o campo com a linha fina na regra geral",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:11px 12px;",
+   "para": "background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:11px 12px;"
+  },
+  {
+   "nome": "w21 Localização: o seletor (prédio/posição) fica de fora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);",
+   "para": "  select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);"
+  },
+  {
+   "nome": "w22 Localização: o texto de exemplo sem cor própria",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  input::placeholder{color:var(--calmo);opacity:1}\n",
+   "para": ""
+  },
+  {
+   "nome": "w23 Localização: o fundo do campo igual ao do quadro do Contei/Mover (cor)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#1b2439; --campo-borda:#6c7ba3;"
+  },
+  {
+   "nome": "w24 Localização: os campos do Contei/Mover ganham de volta a cor do quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .forma input{width:150px}",
+   "para": "  .forma input{width:150px;background:var(--carta2)}"
+  },
+  {
+   "nome": "w25 Localização: borda fraca (2,2 pra 1) no lugar da clara",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#0b1020; --campo-borda:#4a5878;"
+  },
+  {
+   "nome": "w26 Endereços: a borda do campo volta a ser a linha fina (cor)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
+   "para": "--campo:#0b1020; --campo-borda:#273149;"
+  },
+  {
+   "nome": "w27 Endereços: o campo volta à cor do card e à linha fina (regra)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  input,select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);",
+   "para": "  input,select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);"
+  },
+  {
+   "nome": "w28 Endereços: o texto de exemplo sem cor própria",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  input::placeholder{color:var(--calmo);opacity:1}\n",
+   "para": ""
   }
  ]
 }
