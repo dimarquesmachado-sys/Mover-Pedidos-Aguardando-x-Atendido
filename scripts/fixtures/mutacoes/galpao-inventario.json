@@ -27,19 +27,19 @@
   {
    "nome": "i4 o prédio de cabeça pra baixo",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      var doNivel",
-   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      var doNivel"
+   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      h += '<div class=\"pp-linha\"><button type=\"button\" class=\"rk-nivel\"",
+   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      h += '<div class=\"pp-linha\"><button type=\"button\" class=\"rk-nivel\""
   },
   {
    "nome": "i5 a posição aberta sem marca",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(o.aberta === c ? ' aberta' : '')",
-   "para": "''"
+   "de": "(s.unidades ? ' tem' : '') + (o.aberta === c ? ' aberta' : '')",
+   "para": "(s.unidades ? ' tem' : '') + ''"
   },
   {
    "nome": "i6 o nível em foco mostra tudo",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "return foco == null || Number(c.slice(-5, -3)) === foco;",
+   "de": "return foco == null || Number(k.slice(-5, -3)) === foco;",
    "para": "return true;"
   },
   {
@@ -307,16 +307,16 @@
    "para": "' · ' + (tudo.unidades ?"
   },
   {
-   "nome": "n2 prédio sem índice: o quadrado diz vazio",
+   "nome": "n2 prédio sem índice: o vão diz vazio",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'</span><small>' + (!indice ? '…' : s.unidades ?",
-   "para": "'</span><small>' + (s.unidades ?"
+   "de": "resumo = !indice ? '…' : s.unidades ?",
+   "para": "resumo = s.unidades ?"
   },
   {
-   "nome": "n3 prédio sem índice: a lista diz nada contado",
+   "nome": "n3 prédio sem índice: no lugar do aviso, o botão da lista diz nada contado",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "    return h + (indice ? listaItens(indice, alvo.slice().reverse()) : semIndice(o));",
-   "para": "    return h + listaItens(indice, alvo.slice().reverse());"
+   "de": "    if (!indice) h += semIndice(o);\n    else {",
+   "para": "    if (false) h += semIndice(o);\n    else {"
   },
   {
    "nome": "n4 rua sem índice: vazio",

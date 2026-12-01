@@ -1,0 +1,393 @@
+{
+ "origem": "O card do prédio DESENHADO como a estrutura, com a lista recolhida (01/12 — o dono: \"tá meio feinha o layout […] será que dava pra fazer tipo a imagem gráfica desenho de um porta palete mm\"; aprovando o modelo: \"ao invés de viga cinza, faz viga laranja. e achei legal, clicar, ficar a moldura amareladinha quando seleciona um apartamento […] se for prédio de 1 apartamento só, aí só ajustar […] a estante […] dá pra deixar as caixas mais ajustadas próximas das colunas\"; e \"ao invés d já listar tudo q tem no prédio, faz um botão pra expandir […] o botão Abrir (contar / mover) tá meio imperceptível […] talvez uma linha contornando\")",
+ "_nota": "inventario-galpao.js (caixas, vistaPredio, listaItens) e localizacao.html (o estado da lista e o CSS do desenho)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 2 unidades viram 1 caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "qtd >= 5 ? 3 : qtd >= 2 ? 2 : 1;",
+   "para": "qtd >= 5 ? 3 : qtd >= 3 ? 2 : 1;"
+  },
+  {
+   "nome": "p2 12 unidades ainda são 3 caixas",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var n = qtd >= 12 ? 4 :",
+   "para": "var n = qtd >= 13 ? 4 :"
+  },
+  {
+   "nome": "p3 5 unidades ainda são 2 caixas",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "qtd >= 12 ? 4 : qtd >= 5 ? 3 :",
+   "para": "qtd >= 12 ? 4 : qtd >= 6 ? 3 :"
+  },
+  {
+   "nome": "p4 a estante desenhada com pilha e palete",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (estante) return '<span class=\"cx\">'",
+   "para": "    if (false) return '<span class=\"cx\">'"
+  },
+  {
+   "nome": "p5 estante: as caixas a partir da coluna da direita",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return k <= n ? '<i></i>' : '<i class=\"v\"></i>';",
+   "para": "return k > 4 - n ? '<i></i>' : '<i class=\"v\"></i>';"
+  },
+  {
+   "nome": "p6 a pilha de 3 de cabeça pra baixo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "[[1], [2], [1, 2], [2, 2]][n - 1]",
+   "para": "[[1], [2], [2, 1], [2, 2]][n - 1]"
+  },
+  {
+   "nome": "p7 as caixas sem o palete embaixo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "}).join('') + '</span><span class=\"plt\"></span>';",
+   "para": "}).join('') + '</span>';"
+  },
+  {
+   "nome": "p8 a etiqueta da viga não abre a posição",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\" data-acao=\"abrir\" data-end=\"' + esc(c) + '\">' + seta + ' '",
+   "para": "'\" data-end=\"' + esc(c) + '\">' + seta + ' '"
+  },
+  {
+   "nome": "p9 a etiqueta da posição aberta sem a moldura",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<button type=\"button\" class=\"etq' + (o.aberta === c ? ' aberta' : '') + '\"",
+   "para": "'<button type=\"button\" class=\"etq' + '' + '\""
+  },
+  {
+   "nome": "p11 o vão com coisa contada sem a marca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<button type=\"button\" class=\"pp-pos' + (s.unidades ? ' tem' : '') +",
+   "para": "'<button type=\"button\" class=\"pp-pos' + '' +"
+  },
+  {
+   "nome": "p12 prédio de 1 apartamento ganha a linha dos nomes",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (p.aptos > 1) h += '<div class=\"pp-linha\"><span class=\"pp-n-vazio\"></span><div class=\"pp-aptos\">'",
+   "para": "    if (p.aptos > 0) h += '<div class=\"pp-linha\"><span class=\"pp-n-vazio\"></span><div class=\"pp-aptos\">'"
+  },
+  {
+   "nome": "p13 prédio de 2 apartamentos sem o nome de cada um",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (p.aptos > 1) h += '<div class=\"pp-linha\"><span class=\"pp-n-vazio\"></span><div class=\"pp-aptos\">'",
+   "para": "    if (p.aptos > 2) h += '<div class=\"pp-linha\"><span class=\"pp-n-vazio\"></span><div class=\"pp-aptos\">'"
+  },
+  {
+   "nome": "p14 o nome do apartamento sem o lado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return '<span>' + esc(nomeApto(p, x)) + '</span>';",
+   "para": "return '<span>apartamento ' + dois(x) + '</span>';"
+  },
+  {
+   "nome": "p15 porta-palete com viga embaixo do nível 01 (o chão)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (n >= 2 || estante) {",
+   "para": "      if (n >= 1 || estante) {"
+  },
+  {
+   "nome": "p16 estante sem a bandeja do nível 01",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (n >= 2 || estante) {",
+   "para": "      if (n >= 2) {"
+  },
+  {
+   "nome": "p17 a 1ª viga sem a ▼ do chão",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(n === 2 && !estante ? etiqueta('▼', cod(1, x)) : '')",
+   "para": "(false ? etiqueta('▼', cod(1, x)) : '')"
+  },
+  {
+   "nome": "p18 a estante ganha ▼",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(n === 2 && !estante ? etiqueta('▼'",
+   "para": "(n === 2 ? etiqueta('▼'"
+  },
+  {
+   "nome": "p19 a ▼ do chão na viga errada",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(n === 2 && !estante ? etiqueta('▼'",
+   "para": "(n === 3 && !estante ? etiqueta('▼'"
+  },
+  {
+   "nome": "p20 a ▼ apontando pro nível 02",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "etiqueta('▼', cod(1, x))",
+   "para": "etiqueta('▼', cod(2, x))"
+  },
+  {
+   "nome": "p21 a lista nasce expandida",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (o.lista) h += '<div class=\"rk-titulo\">'",
+   "para": "      if (true) h += '<div class=\"rk-titulo\">'"
+  },
+  {
+   "nome": "p22 a lista não expande",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (o.lista) h += '<div class=\"rk-titulo\">'",
+   "para": "      if (false) h += '<div class=\"rk-titulo\">'"
+  },
+  {
+   "nome": "p23 o botão da lista sempre diz Ver",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(o.lista ? '▾ Esconder' : '▸ Ver') + ' o que tem '",
+   "para": "'▸ Ver' + ' o que tem '"
+  },
+  {
+   "nome": "p24 o botão da lista sempre diz que está recolhida (aria)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "aria-expanded=\"' + !!o.lista + '\">'",
+   "para": "aria-expanded=\"false\">'"
+  },
+  {
+   "nome": "p25 o resumo do botão é sempre o do prédio inteiro",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "=== foco; }), tem = somar(indice, alvo);",
+   "para": "=== foco; }), tem = tudo;"
+  },
+  {
+   "nome": "p26 o botão da lista não diz o nível em foco",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(foco == null ? 'no prédio ' + esc(p.codigo) : 'no nível ' + dois(foco)) + '<small>'",
+   "para": "'no prédio ' + esc(p.codigo) + '<small>'"
+  },
+  {
+   "nome": "p27 o Abrir (contar / mover) sem destaque",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<button type=\"button\" class=\"principal\" data-acao=\"abrir\" data-end=\"' + esc(c) + '\">Abrir (contar / mover)</button></div>'",
+   "para": "'<button type=\"button\" data-acao=\"abrir\" data-end=\"' + esc(c) + '\">Abrir (contar / mover)</button></div>'"
+  },
+  {
+   "nome": "p28 o vão com coisa sem o resumo (SKUs · un.)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + caixas(",
+   "para": "(s.unidades ? caixas("
+  },
+  {
+   "nome": "p29 o rótulo do vão sem dizer o que tem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "esc(c + ' · ' + nomeApto(p, a) + ' · ' + resumo)",
+   "para": "esc(c + ' · ' + nomeApto(p, a))"
+  },
+  {
+   "nome": "p30 o apartamento 02 desenhado à esquerda",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      for (a = 1; a <= p.aptos; a++) {\n        var c = cod(n, a)",
+   "para": "      for (a = p.aptos; a >= 1; a--) {\n        var c = cod(n, a)"
+  },
+  {
+   "nome": "p31 as etiquetas da viga com os apartamentos trocados",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<div class=\"pp-viga\">' + aptos.map(function (x) {",
+   "para": "<div class=\"pp-viga\">' + aptos.slice().reverse().map(function (x) {"
+  },
+  {
+   "nome": "p32 a estante desenhada com as cores e medidas do porta-palete",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"pp-duas ' + (estante ? 'estante' : 'palete') + '\"",
+   "para": "'<div class=\"pp-duas ' + 'palete' + '\""
+  },
+  {
+   "nome": "p33 o desenho sempre com 2 vãos",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\" style=\"--aptos:' + p.aptos + '\">",
+   "para": "'\" style=\"--aptos:2\">"
+  },
+  {
+   "nome": "p34 a legenda sem a posição aberta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<i class=\"l-vz\"></i>vazio<i class=\"l-ab\"></i>posição aberta</div></div>'",
+   "para": "<i class=\"l-vz\"></i>vazio</div></div>'"
+  },
+  {
+   "nome": "p35 vão vazio também ganha caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + caixas(s.unidades, estante) : '<span class=\"vz\">' + esc(resumo) + '</span>')",
+   "para": "('<span class=\"chip\">' + esc(resumo) + '</span>' + caixas(s.unidades, estante))"
+  },
+  {
+   "nome": "q2 o botão da lista só abre (não recolhe)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ listaAberta = !listaAberta; desenharPredio();",
+   "para": "{ listaAberta = true; desenharPredio();"
+  },
+  {
+   "nome": "q3 o botão da lista não redesenha o card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ listaAberta = !listaAberta; desenharPredio(); $('predio')",
+   "para": "{ listaAberta = !listaAberta; $('predio')"
+  },
+  {
+   "nome": "q4 abrir/recolher a lista perde o foco do botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); }",
+   "para": "desenharPredio(); }"
+  },
+  {
+   "nome": "q5 o foco no botão da lista puxa a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".querySelector('.pp-ver').focus({ preventScroll: true });",
+   "para": ".querySelector('.pp-ver').focus({ preventScroll: false });"
+  },
+  {
+   "nome": "q6 tocar num nível não abre a lista dele",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " if (focoNivel != null) listaAberta = true; desenharPredio(); }",
+   "para": " desenharPredio(); }"
+  },
+  {
+   "nome": "q7 tocar de novo no nível recolhe a lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " if (focoNivel != null) listaAberta = true; desenharPredio(); }",
+   "para": " listaAberta = focoNivel != null; desenharPredio(); }"
+  },
+  {
+   "nome": "q8 abrir outro prédio leva a lista aberta junto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  listaAberta = focoNivel != null;   /* prédio aberto agora",
+   "para": "  listaAberta = listaAberta || focoNivel != null;   /* prédio aberto agora"
+  },
+  {
+   "nome": "q9 escolher \"nível inteiro\" não abre a lista dele",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  listaAberta = focoNivel != null;   /* prédio aberto agora",
+   "para": "  listaAberta = false;   /* prédio aberto agora"
+  },
+  {
+   "nome": "q10 abrir posição de outro prédio leva a lista aberta junto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (pr !== predioAberto) listaAberta = false;   /* posição de OUTRO prédio",
+   "para": "    if (false) listaAberta = false;   /* posição de OUTRO prédio"
+  },
+  {
+   "nome": "q11 abrir posição do mesmo prédio recolhe a lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (pr !== predioAberto) listaAberta = false;   /* posição de OUTRO prédio",
+   "para": "    listaAberta = false;   /* posição de OUTRO prédio"
+  },
+  {
+   "nome": "q12 o card não recebe o estado da lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "lista: listaAberta }, avisoTudo()));",
+   "para": "lista: false }, avisoTudo()));"
+  },
+  {
+   "nome": "c1 a viga cinza de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--cor-viga:#f08a24;--cor-vigaE:#b9600f}",
+   "para": "--cor-viga:#8a949c;--cor-vigaE:#b9600f}"
+  },
+  {
+   "nome": "c2 a viga vermelha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--cor-viga:#f08a24;--cor-vigaE:#b9600f}",
+   "para": "--cor-viga:#f03a24;--cor-vigaE:#b9600f}"
+  },
+  {
+   "nome": "c3 a viga amarela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "--cor-viga:#f08a24;--cor-vigaE:#b9600f}",
+   "para": "--cor-viga:#f0d024;--cor-vigaE:#b9600f}"
+  },
+  {
+   "nome": "c4 a viga pintada com a cor do poste",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "border-radius:4px;background:var(--cor-viga);box-shadow:inset 0 -3px 0 var(--cor-vigaE)}",
+   "para": "border-radius:4px;background:var(--cor-poste);box-shadow:inset 0 -3px 0 var(--cor-vigaE)}"
+  },
+  {
+   "nome": "c5 a posição aberta sem a moldura amarela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-pos.aberta{border-color:#FFD60A;border-style:solid;",
+   "para": ".pp-pos.aberta{border-color:#3d4b6e;border-style:solid;"
+  },
+  {
+   "nome": "c6 a etiqueta da posição aberta sem o anel amarelo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "button.etq.aberta{box-shadow:0 0 0 1.5px #111,0 0 0 4.5px #FFD60A,",
+   "para": "button.etq.aberta{box-shadow:0 0 0 1.5px #111,"
+  },
+  {
+   "nome": "c7 estante: caixinhas pequenas no meio (longe das colunas)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".estante .cx i{flex:1 1 0;width:auto;height:24px;",
+   "para": ".estante .cx i{flex:none;width:38px;height:24px;"
+  },
+  {
+   "nome": "c8 estante: o vão afastado dos montantes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".estante .pp-pos{margin:0 2px;",
+   "para": ".estante .pp-pos{margin:0 40px;"
+  },
+  {
+   "nome": "c9 estante: os lugares vazios da bandeja aparecem como caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " .estante .cx i.v{visibility:hidden}",
+   "para": ""
+  },
+  {
+   "nome": "c10 estante: a fileira de caixas não ocupa a bandeja toda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".estante .cx{flex-direction:row;gap:3px;width:100%;padding:0 3px}",
+   "para": ".estante .cx{flex-direction:row;gap:3px;padding:0 3px}"
+  },
+  {
+   "nome": "c11 o botão de ver a lista sem contorno (a linha fina dos cards)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "font-size:15px;border-color:var(--girassol);color:var(--girassol);background:transparent}\n  .pp-ver small",
+   "para": "font-size:15px}\n  .pp-ver small"
+  },
+  {
+   "nome": "c12 as posições da lista sem o quadro de cada uma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".rk-pos-lista{margin-top:10px;padding:10px 12px;border:1px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}",
+   "para": ".rk-pos-lista{border-top:1px solid var(--linha);padding:10px 0}"
+  },
+  {
+   "nome": "c13 na viga estreita a ▼ fica em cima da ▲",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "justify-content:center;flex-wrap:wrap-reverse;min-width:0}",
+   "para": "justify-content:center;flex-wrap:wrap;min-width:0}"
+  },
+  {
+   "nome": "c14 celular: o desenho com as medidas do notebook (estoura)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .pp-duas{--n:60px;--poste:14px;--alt:84px} .pp-duas.estante{--poste:9px;--alt:56px}\n",
+   "para": ""
+  },
+  {
+   "nome": "c15 o poste da direita fora da ponta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " .pp-estrutura::after{right:0}",
+   "para": " .pp-estrutura::after{right:40px}"
+  },
+  {
+   "nome": "c16 o vão vazio com linha cheia",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "border:2px dashed #3d4b6e;border-bottom:0;background:transparent;",
+   "para": "border:2px solid #3d4b6e;border-bottom:0;background:transparent;"
+  },
+  {
+   "nome": "c17 os vãos com largura fixa (não dividem o que sobra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:1 1 0;min-width:0}",
+   "para": ".pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:none;width:544px}"
+  },
+  {
+   "nome": "c18 o resumo comprido sai do vão (sem teto de largura)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;",
+   "para": "top:6px;left:6px;padding:0 9px;"
+  },
+  {
+   "nome": "c19 celular: o resumo comprido sai do vão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px}",
+   "para": ".pp-pos .chip{top:4px;left:4px;padding:0 6px;font-size:11px}"
+  }
+ ]
+}

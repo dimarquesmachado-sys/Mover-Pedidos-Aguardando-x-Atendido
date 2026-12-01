@@ -31,15 +31,75 @@ assert.deepStrictEqual(INV.indexar(null), { produtos: [], porEnd: {}, porPredio:
 const A02 = P.predio('A-02'), G03 = P.predio('G-03');
 assert.deepStrictEqual(INV.posicoesDe(G03), ['G-03-01-01', 'G-03-02-01', 'G-03-03-01', 'G-03-04-01', 'G-03-05-01']);
 assert.deepStrictEqual(INV.somar(ix, INV.posicoesDe(A02)), { skus: 3, unidades: 20, posicoes: 3 }, 'o mesmo SKU em duas posições do prédio conta uma vez');
-/* o prédio de frente: NÍVEL 06 em cima … NÍVEL 01 embaixo; apartamento 01 à esquerda */
+/* ═══ o PRÉDIO DE FRENTE, DESENHADO COMO A ESTRUTURA (01/12 — o dono: "tá meio feinha o layout […] será que dava pra fazer
+   tipo a imagem gráfica, desenho de um porta-palete mesmo", e aprovando o modelo: "ao invés de viga cinza, faz viga
+   laranja […] moldura amareladinha quando seleciona um apartamento […] se for prédio de 1 apartamento só, aí só ajustar
+   […] a estante […] as caixas mais ajustadas próximas das colunas") ═══ */
+const vaos = (x) => [...x.matchAll(/<button type="button" class="(pp-pos[^"]*)" data-acao="abrir" data-end="([^"]+)" title="([^"]+)" aria-label="([^"]+)">(.*?)<\/button>/g)].map((m) => ({ classe: m[1], end: m[2], title: m[3], rotulo: m[4], dentro: m[5] }));
+const vigas = (x) => [...x.matchAll(/<div class="pp-viga">(.*?)<\/div>/g)].map((m) => [...m[1].matchAll(/<span class="pp-etqs">(.*?)<\/span>/g)].map((e) => [...e[1].matchAll(/<button type="button" class="(etq[^"]*)" data-acao="abrir" data-end="([^"]+)">([^<]+)<\/button>/g)].map((b) => { assert.strictEqual(b[3].slice(2), b[2], 'a etiqueta mostra o endereço que ela abre'); return (b[1] === 'etq aberta' ? '*' : '') + b[3]; })));
 let h = INV.vistaPredio(A02, ix, {});
-/* 01/12 — o dono: "N01 tá estranho, escreve NÍVEL 01, e a localização inteira dele ao lado […] onde mostra apto 01, escreve
-   inteiro apartamento 01 (esquerda), e apartamento 02 (direita) […] coloca um título no card pra melhor identificação" */
-assert.deepStrictEqual([...h.matchAll(/data-acao="nivel" data-nivel="\d+" aria-pressed="[a-z]+">([^<]+)</g)].map((m) => m[1]), ['NÍVEL 06', 'NÍVEL 05', 'NÍVEL 04', 'NÍVEL 03', 'NÍVEL 02', 'NÍVEL 01'], 'o nível por extenso');
-assert.deepStrictEqual([...h.matchAll(/data-end="(A-02-0[16]-0\d)" title="[^"]+"><b>([^<]+)<\/b><span class="rk-ap">([^<]+)<\/span>/g)].map((m) => m.slice(1).join('|')),
-  ['A-02-06-01|A-02-06-01|apartamento 01 (esquerda)', 'A-02-06-02|A-02-06-02|apartamento 02 (direita)', 'A-02-01-01|A-02-01-01|apartamento 01 (esquerda)', 'A-02-01-02|A-02-01-02|apartamento 02 (direita)'], 'em cada quadrado o endereço INTEIRO e o apartamento por extenso, com o lado');
+/* NÍVEL 06 em cima … NÍVEL 01 embaixo, por extenso ("N01 tá estranho, escreve NÍVEL 01"); o título do card no alto */
+assert.deepStrictEqual([...h.matchAll(/<button type="button" class="rk-nivel" data-acao="nivel" data-nivel="(\d+)" aria-pressed="false">([^<]+)</g)].map((m) => m[1] + '=' + m[2]), ['6=NÍVEL 06', '5=NÍVEL 05', '4=NÍVEL 04', '3=NÍVEL 03', '2=NÍVEL 02', '1=NÍVEL 01'], 'o nível de cima em cima, por extenso');
+assert.ok(h.indexOf('<div class="carta-tit">🏢 Prédio — visto de frente</div><div class="cab"><span class="cod">A-02</span><span class="tipo">porta-palete · 6 níveis × 2 apartamentos · 3 SKUs · 20 un.</span></div><div class="pp-duas palete" style="--aptos:2"><div class="pp-lado">') === 0, h.slice(0, 300));
 assert.ok(!/>N0\d</.test(h) && !/apto \d/.test(h), 'nada de N01 nem de "apto 01"');
-assert.ok(h.indexOf('<div class="carta-tit">🏢 Prédio — visto de frente</div><div class="cab"><span class="cod">A-02</span>') === 0, 'o título do card do prédio, no alto');
+/* o nome de cada apartamento em cima do vão dele, com o lado ("apartamento 01 (esquerda), e apartamento 02 (direita)") */
+assert.strictEqual((h.match(/<div class="pp-linha"><span class="pp-n-vazio"><\/span><div class="pp-aptos"><span>apartamento 01 \(esquerda\)<\/span><span>apartamento 02 \(direita\)<\/span><\/div><\/div><div class="pp-estrutura">/g) || []).length, 1);
+/* um VÃO por posição: de cima pra baixo, o apartamento 01 à esquerda; o rótulo (pra quem não vê o desenho) diz o endereço
+   inteiro, o apartamento e o que tem */
+let v = vaos(h);
+assert.deepStrictEqual([v.length, v.slice(0, 4).map((x) => x.end), v.every((x) => x.title === x.end)], [12, ['A-02-06-01', 'A-02-06-02', 'A-02-05-01', 'A-02-05-02'], true]);
+assert.deepStrictEqual(v.filter((x) => /-0[16]-/.test(x.end)).map((x) => x.rotulo), ['A-02-06-01 · apartamento 01 (esquerda) · vazio', 'A-02-06-02 · apartamento 02 (direita) · vazio', 'A-02-01-01 · apartamento 01 (esquerda) · vazio', 'A-02-01-02 · apartamento 02 (direita) · 1 SKU · 7 un.']);
+/* onde tem coisa contada: o resumo e as caixas em cima do palete; onde não tem: o vão tracejado "vazio" */
+assert.deepStrictEqual(v.filter((x) => x.classe !== 'pp-pos').map((x) => x.classe + ' ' + x.end), ['pp-pos tem A-02-05-02', 'pp-pos tem A-02-03-01', 'pp-pos tem A-02-01-02']);
+const CX = (linhas) => '<span class="cx">' + linhas.map((q) => '<span class="cx-l">' + '<i></i>'.repeat(q) + '</span>').join('') + '</span><span class="plt"></span>';
+assert.deepStrictEqual(v.filter((x) => x.classe === 'pp-pos tem').map((x) => x.dentro), ['<span class="chip">1 SKU · 1 un.</span>' + CX([1]), '<span class="chip">2 SKUs · 12 un.</span>' + CX([2, 2]), '<span class="chip">1 SKU · 7 un.</span>' + CX([1, 2])]);
+assert.ok(v.filter((x) => x.classe === 'pp-pos').every((x) => x.dentro === '<span class="vz">vazio</span>'));
+/* as VIGAS com a etiqueta de cada posição, como no galpão: uma embaixo de cada nível do 02 pra cima; na 1ª viga (a do
+   nível 02) a ▼ do chão e a ▲ do 02, lado a lado, em cada apartamento. Cada posição tem a etiqueta dela, uma vez só */
+let vg = vigas(h);
+assert.deepStrictEqual(vg.map((x) => x.map((e) => e.join(' ')).join(' | ')), ['▲ A-02-06-01 | ▲ A-02-06-02', '▲ A-02-05-01 | ▲ A-02-05-02', '▲ A-02-04-01 | ▲ A-02-04-02', '▲ A-02-03-01 | ▲ A-02-03-02', '▼ A-02-01-01 ▲ A-02-02-01 | ▼ A-02-01-02 ▲ A-02-02-02']);
+assert.deepStrictEqual(vg.flat(2).map((e) => e.slice(2)).sort(), INV.posicoesDe(A02).slice().sort(), 'cada posição, uma etiqueta');
+/* a ordem do desenho: nível, a viga dele, o próximo nível…; o chão fecha */
+assert.deepStrictEqual([...h.matchAll(/data-nivel="(\d)"|class="(pp-viga|pp-chao)"/g)].map((m) => m[1] || m[2]).join(' '), '6 pp-viga 5 pp-viga 4 pp-viga 3 pp-viga 2 pp-viga 1 pp-chao');
+assert.ok(h.includes('</div><div class="pp-linha"><span class="pp-n-vazio"></span><div class="pp-chao">chão</div></div></div><div class="legenda"><i class="l-tem"></i>tem coisa contada<i class="l-vz"></i>vazio<i class="l-ab"></i>posição aberta</div></div><div class="pp-lista">'));
+/* A LISTA RECOLHIDA ("ao invés de já listar tudo que tem no prédio, faz um botão pra expandir […] assim fica menos coisa
+   aparecendo"): fechada, só o botão com o resumo; aberta, o título e cada posição no SEU quadro, com o Abrir em destaque */
+assert.ok(h.endsWith('<div class="pp-lista"><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver o que tem no prédio A-02<small>3 SKUs · 20 un.</small></button></div></div>'), h.slice(-260));
+assert.ok(h.includes('aria-pressed="true">Prédio inteiro') && !/Tudo no prédio|rk-pos-lista|Arruela/.test(h), 'recolhida: nada da lista na tela');
+h = INV.vistaPredio(A02, ix, { lista: true });
+assert.ok(h.includes('<button type="button" class="pp-ver" data-acao="lista" aria-expanded="true">▾ Esconder o que tem no prédio A-02<small>3 SKUs · 20 un.</small></button><div class="rk-titulo">Tudo no prédio A-02</div><div class="rk-pos-lista">'));
+assert.ok(h.includes('Arruela &lt;b&gt;') && !h.includes('<b>Arruela'), 'escapado');
+assert.deepStrictEqual([...h.matchAll(/<div class="rk-pos-lista"><div class="rk-pos-cab"><b>([^<]+)<\/b><span class="quem">([^<]+)<\/span><button type="button" class="principal" data-acao="abrir" data-end="([^"]+)">Abrir \(contar \/ mover\)<\/button><\/div>/g)].map((m) => m.slice(1).join('|')),
+  ['A-02-05-02|1 SKU · 1 un.|A-02-05-02', 'A-02-03-01|2 SKUs · 12 un.|A-02-03-01', 'A-02-01-02|1 SKU · 7 un.|A-02-01-02'], 'a lista de cima pra baixo, só o que tem; cada posição no seu quadro, com o Abrir em destaque');
+assert.deepStrictEqual(vaos(h).map((x) => x.end + x.classe), v.map((x) => x.end + x.classe), 'abrir a lista não muda o desenho');
+/* o nível em foco: o botão dele apertado, e a lista (e o resumo do botão) só dele */
+h = INV.vistaPredio(A02, ix, { foco: 1, aberta: 'A-02-01-02', lista: true });
+assert.ok(h.includes('data-nivel="1" aria-pressed="true"') && h.includes('aria-pressed="false">Prédio inteiro') && h.includes('aria-expanded="true">▾ Esconder o que tem no nível 01<small>1 SKU · 7 un.</small></button><div class="rk-titulo">Nível 01 do A-02</div>'));
+assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-01-02'], 'o nível em foco: só ele');
+/* a posição ABERTA: a moldura amarela no vão e na etiqueta dela — e só nela */
+assert.deepStrictEqual([vaos(h).filter((x) => / aberta/.test(x.classe)).map((x) => x.classe + ' ' + x.end), vigas(h).flat(2).filter((e) => e[0] === '*')], [['pp-pos tem aberta A-02-01-02'], ['*▼ A-02-01-02']]);
+assert.deepStrictEqual([vaos(INV.vistaPredio(A02, ix, { aberta: 'A-02-06-01' })).filter((x) => / aberta/.test(x.classe)).map((x) => x.classe + ' ' + x.end), vigas(INV.vistaPredio(A02, ix, { aberta: 'A-02-06-01' })).flat(2).filter((e) => e[0] === '*')], [['pp-pos aberta A-02-06-01'], ['*▲ A-02-06-01']]);
+h = INV.vistaPredio(A02, ix, { foco: 1 });
+assert.ok(h.endsWith('aria-expanded="false">▸ Ver o que tem no nível 01<small>1 SKU · 7 un.</small></button></div></div>') && !h.includes('Nível 01 do A-02'), 'em foco e recolhida: só o botão, com o resumo do nível');
+h = INV.vistaPredio(A02, ix, { foco: 2, lista: true });
+assert.ok(h.endsWith('▾ Esconder o que tem no nível 02<small>nada contado</small></button><div class="rk-titulo">Nível 02 do A-02</div><div class="msg">Nada contado aqui ainda.</div></div></div>'), h.slice(-200));
+/* quantas caixas no desenho: 1 · 2 a 4 · 5 a 11 · 12 ou mais (é desenho, não conta). No porta-palete, empilhadas no palete */
+const SEIS = { codigo: 'X-01', tipo: 'palete', niveis: 6, aptos: 1 }, ixSeis = INV.indexar([{ sku: 'K', nome: 'K', locais: [1, 2, 4, 5, 11, 12].map((q, i) => ({ endereco: 'X-01-0' + (i + 1) + '-01', qtd: q })) }]);
+assert.deepStrictEqual(vaos(INV.vistaPredio(SEIS, ixSeis, {})).reverse().map((x) => x.dentro.replace(/^<span class="chip">[^<]+<\/span>/, '')), [CX([1]), CX([2]), CX([2]), CX([1, 2]), CX([1, 2]), CX([2, 2])]);
+/* PRÉDIO DE 1 APARTAMENTO: um vão só, sem a linha dos nomes; a 1ª viga com a ▼ e a ▲ */
+h = INV.vistaPredio(P.predio('D-01'), INV.indexar([]), {});
+assert.ok(h.includes('<div class="pp-duas palete" style="--aptos:1">') && !h.includes('pp-aptos') && !/esquerda|direita/.test(h));
+assert.deepStrictEqual([vaos(h).length, vaos(h)[0].rotulo, vigas(h).map((x) => x.map((e) => e.join(' ')).join(' | '))], [5, 'D-01-05-01 · apartamento 01 · vazio', ['▲ D-01-05-01', '▲ D-01-04-01', '▲ D-01-03-01', '▼ D-01-01-01 ▲ D-01-02-01']]);
+/* a ESTANTE: uma bandeja (viga) embaixo de CADA nível, o 01 também, cada uma com a etiqueta dela (sem ▼); as caixas
+   enfileiradas a partir da coluna, em 4 lugares de coluna a coluna, sem palete */
+h = INV.vistaPredio(G03, INV.indexar([]), { lista: true });
+assert.ok(h.includes('estante · 5 níveis × 1 apartamento · nada contado ainda') && h.includes('<div class="pp-duas estante" style="--aptos:1">') && !h.includes('pp-aptos') && !/esquerda|direita|▼/.test(h), 'estante: um por nível, sem lado');
+assert.deepStrictEqual([vaos(h).map((x) => x.rotulo + '|' + x.dentro)[0], vigas(h).map((x) => x.map((e) => e.join(' ')).join(' | '))], ['G-03-05-01 · apartamento 01 · vazio|<span class="vz">vazio</span>', ['▲ G-03-05-01', '▲ G-03-04-01', '▲ G-03-03-01', '▲ G-03-02-01', '▲ G-03-01-01']]);
+assert.deepStrictEqual([...h.matchAll(/data-nivel="(\d)"|class="(pp-viga|pp-chao)"/g)].map((m) => m[1] || m[2]).join(' '), '5 pp-viga 4 pp-viga 3 pp-viga 2 pp-viga 1 pp-viga pp-chao');
+assert.ok(h.endsWith('▾ Esconder o que tem no prédio G-03<small>nada contado</small></button><div class="rk-titulo">Tudo no prédio G-03</div><div class="msg">Nada contado aqui ainda.</div></div></div>'));
+const EST = { codigo: 'Y-01', tipo: 'estante', niveis: 6, aptos: 1 }, ixEst = INV.indexar([{ sku: 'K', nome: 'K', locais: [1, 2, 4, 5, 11, 12].map((q, i) => ({ endereco: 'Y-01-0' + (i + 1) + '-01', qtd: q })) }]);
+const BJ = (n) => '<span class="cx">' + '<i></i>'.repeat(n) + '<i class="v"></i>'.repeat(4 - n) + '</span>';
+assert.deepStrictEqual(vaos(INV.vistaPredio(EST, ixEst, {})).reverse().map((x) => x.dentro.replace(/^<span class="chip">[^<]+<\/span>/, '')), [BJ(1), BJ(2), BJ(2), BJ(3), BJ(3), BJ(4)], 'estante: as caixas a partir da coluna da esquerda, sem palete');
 /* o lado só onde dá pra afirmar: porta-palete de 2 paletes. Um palete só, estante, 3 paletes, sem o prédio (a planta não chegou): só o apartamento */
 assert.deepStrictEqual([INV.nomeApto(A02, 1), INV.nomeApto(A02, 2), INV.nomeApto(P.predio('D-01'), 1), INV.nomeApto(G03, 1), INV.nomeApto({ tipo: 'palete', aptos: 3 }, 1), INV.nomeApto({ tipo: 'palete', aptos: 3 }, 3), INV.nomeApto({ tipo: 'estante', aptos: 2 }, 2), INV.nomeApto(null, 7), INV.nomeApto(A02, '2')],
   ['apartamento 01 (esquerda)', 'apartamento 02 (direita)', 'apartamento 01', 'apartamento 01', 'apartamento 01', 'apartamento 03', 'apartamento 02', 'apartamento 07', 'apartamento 02 (direita)']);
@@ -50,25 +110,14 @@ assert.deepStrictEqual([INV.alvoCard([290, 890, 1390], 0, 1, 3000), INV.alvoCard
 assert.deepStrictEqual([INV.alvoCard([290, 890, 1390], 1390, -1, 3000), INV.alvoCard([290, 890, 1390], 1000, -1, 3000), INV.alvoCard([290, 890, 1390], 892, -1, 3000), INV.alvoCard([290, 890, 1390], 290, -1, 3000), INV.alvoCard([], 500, -1, 3000)],
   [890, 890, 290, 0, 0], '▲: o card de cima; antes do primeiro, o alto da página');
 assert.deepStrictEqual([INV.alvoCard([1390, 290, 890], 300, 1, 3000), INV.alvoCard([1390, 290, 890], 1000, -1, 3000), INV.alvoCard([-40, 290], 100, -1, 3000), INV.alvoCard(null, 0, 1, undefined)], [890, 890, 0, 0], 'fora de ordem, topo negativo e sem nada');
-assert.deepStrictEqual([...h.matchAll(/data-nivel="(\d+)"/g)].map((m) => m[1]), ['6', '5', '4', '3', '2', '1'], 'o nível de cima em cima');
-assert.deepStrictEqual([...h.matchAll(/class="rk-pos[^"]*" data-acao="abrir" data-end="([^"]+)"/g)].map((m) => m[1]).slice(0, 4), ['A-02-06-01', 'A-02-06-02', 'A-02-05-01', 'A-02-05-02'], 'apto 01 à esquerda');
-assert.deepStrictEqual([...h.matchAll(/class="rk-pos tem" data-acao="abrir" data-end="([^"]+)"/g)].map((m) => m[1]), ['A-02-05-02', 'A-02-03-01', 'A-02-01-02']);
-assert.ok(h.includes('<small>2 SKUs · 12 un.</small>') && h.includes('porta-palete · 6 níveis × 2 apartamentos · 3 SKUs · 20 un.'), 'os números da posição e do prédio');
-assert.ok(h.includes('aria-pressed="true">Prédio inteiro') && h.includes('Tudo no prédio A-02') && h.includes('Arruela &lt;b&gt;') && !h.includes('<b>Arruela'), 'prédio inteiro, escapado');
-assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-05-02', 'A-02-03-01', 'A-02-01-02'], 'a lista de cima pra baixo, só o que tem');
-h = INV.vistaPredio(A02, ix, { foco: 1, aberta: 'A-02-01-02' });
-assert.ok(h.includes('data-nivel="1" aria-pressed="true"') && h.includes('aria-pressed="false">Prédio inteiro') && h.includes('Nível 01 do A-02'));
-assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-01-02'], 'o nível em foco: só ele');
-assert.ok(/class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(h), 'a posição aberta marcada');
-h = INV.vistaPredio(G03, INV.indexar([]), {});
-assert.ok(h.includes('estante · 5 níveis × 1 apartamento · nada contado ainda') && h.includes('<b>G-03-05-01</b><span class="rk-ap">apartamento 01</span><small>vazio</small>') && h.includes('Nada contado aqui ainda.') && !/esquerda|direita/.test(h), 'estante: um por nível, o código no quadrado, sem lado');
-assert.ok(/grid-template-columns:auto repeat\(1,/.test(h) && /grid-template-columns:auto repeat\(2,/.test(INV.vistaPredio(A02, ix, {})));
 h = INV.vistaGrupo('Rua A', [A02, P.predio('A-04')], ix);
 assert.ok(h.indexOf('<div class="carta-tit">🛣️ Prédios da rua</div><div class="cab"><span class="cod">Rua A</span>') === 0, 'o título do card da rua');
 assert.ok(h.includes('data-predio="A-02"><b>A-02</b><small>3 SKUs · 20 un.</small>') && h.includes('data-predio="A-04"><b>A-04</b><small>vazio</small>') && /class="rk-pos tem" data-acao="abrir-predio" data-predio="A-02"/.test(h));
-/* sem o índice (não chegou / não carregou): desconhecido, nunca "vazio" nem "nada contado" — Codex #1034 */
+/* sem o índice (não chegou / não carregou): desconhecido, nunca "vazio" nem "nada contado" — Codex #1034. E não há o que
+   expandir: no lugar do botão da lista vai a linha dizendo por quê (com a lista pedida ou não) */
 h = INV.vistaPredio(A02, null, {});
-assert.ok(!/vazio|nada contado|Nada contado/i.test(h) && h.includes('6 níveis × 2 apartamentos · …</span>') && (h.match(/<small>…<\/small>/g) || []).length === 12 && h.includes('<div class="msg">carregando o estoque contado…</div>'), h.slice(0, 300));
+assert.ok(!/class="vz">vazio|nada contado|Nada contado|pp-ver|class="pp-pos tem|class="chip"/i.test(h) && h.includes('6 níveis × 2 apartamentos · …</span>') && (h.match(/<span class="vz">…<\/span>/g) || []).length === 12 && h.endsWith('<div class="pp-lista"><div class="msg">carregando o estoque contado…</div></div></div>'), h.slice(-300));
+assert.deepStrictEqual([vaos(h)[0].rotulo, INV.vistaPredio(A02, null, { lista: true, foco: 3 }).slice(-90)], ['A-02-06-01 · apartamento 01 (esquerda) · …', h.slice(-90)]);
 h = INV.vistaPredio(A02, null, { aviso: 'não carregou <x>' });
 assert.ok(h.includes('<div class="msg">não carregou &lt;x&gt;</div>'), 'o aviso, escapado');
 h = INV.vistaGrupo('Rua A', [A02, P.predio('A-04')], null, { aviso: 'carregando o estoque contado…' });
@@ -160,6 +209,10 @@ function montar(o) {
 /* um toque na planta ou no ☰ Mapa: o botão tocado (dados = o dataset dele) e a fileira em que ele está (no ☰ Mapa) */
 const toque = (dados, extra) => { const b = Object.assign({ dataset: dados, disabled: false, closest: () => (extra && extra.fileira) || null }, extra); return { target: { closest: (sel) => (sel === 'button' ? b : null) } }; };
 const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) => setImmediate(r)); };
+/* o que o card do prédio está mostrando: o prédio, o nível em foco (ou null), o texto do botão da lista e o título dela
+   (null = recolhida) */
+const vista = (x) => { const g = x.el('predio').innerHTML, um = (re) => (re.exec(g) || [])[1] || null;
+  return [um(/<span class="cod">([^<]+)</), um(/data-nivel="(\d+)" aria-pressed="true"/), um(/class="pp-ver" data-acao="lista" aria-expanded="[a-z]+">([^<]+)</), um(/<div class="rk-titulo">([^<]+)</)]; };
 
 /* um await que nunca volta deixaria o node sair com 0 sem rodar o resto: sair sem chegar ao fim é falha */
 let terminou = false;
@@ -179,13 +232,30 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(/^scale\(0\.79\d*\) translate\(-48px,-128px\)$/.test(el('desenho') && w.document.querySelector('#planta .pl-desenho').style.transform), 'a planta encolhida na largura');
   /* tocar no prédio da planta → o prédio de frente; no nível → só ele (de novo → o prédio inteiro) */
   el('planta').ouvintes.click(toque({ predio: 'A-02' }, { disabled: false }));
-  assert.ok(!el('predio').hidden && el('predio').innerHTML.includes('Tudo no prédio A-02') && bp('A-02').attrs['aria-pressed'] === 'true');
+  assert.ok(!el('predio').hidden && bp('A-02').attrs['aria-pressed'] === 'true');
+  /* 01/12 — a lista do que tem no prédio nasce RECOLHIDA ("faz um botão pra expandir […] assim fica menos coisa aparecendo") */
+  assert.deepStrictEqual(vista(t1), ['A-02', null, '▸ Ver o que tem no prédio A-02', null]);
+  /* o botão abre e fecha (e o foco fica nele, sem a tela pular) */
+  clicar({ acao: 'lista' });
+  assert.deepStrictEqual([vista(t1), el('predio').querySelector('.pp-ver').focos, el('predio').querySelector('.pp-ver').focoOpc.preventScroll], [['A-02', null, '▾ Esconder o que tem no prédio A-02', 'Tudo no prédio A-02'], 1, true]);
+  clicar({ acao: 'lista' });
+  assert.deepStrictEqual([vista(t1), el('predio').querySelector('.pp-ver').focos], [['A-02', null, '▸ Ver o que tem no prédio A-02', null], 1]);
+  /* tocar num NÍVEL é pedir pra ver o que tem nele: o foco e a lista dele, aberta; de novo → o prédio inteiro (a lista fica) */
   clicar({ acao: 'nivel', nivel: '3' });
-  assert.ok(el('predio').innerHTML.includes('Nível 03 do A-02'));
+  assert.deepStrictEqual(vista(t1), ['A-02', '3', '▾ Esconder o que tem no nível 03', 'Nível 03 do A-02']);
   clicar({ acao: 'nivel', nivel: '3' });
-  assert.ok(el('predio').innerHTML.includes('Tudo no prédio A-02'), 'tocar de novo no nível volta pro prédio inteiro');
-  clicar({ acao: 'nivel', nivel: '2' }); clicar({ acao: 'predio' });
-  assert.ok(el('predio').innerHTML.includes('Tudo no prédio A-02'));
+  assert.deepStrictEqual(vista(t1), ['A-02', null, '▾ Esconder o que tem no prédio A-02', 'Tudo no prédio A-02'], 'tocar de novo no nível volta pro prédio inteiro');
+  clicar({ acao: 'lista' }); clicar({ acao: 'nivel', nivel: '2' });
+  assert.deepStrictEqual(vista(t1), ['A-02', '2', '▾ Esconder o que tem no nível 02', 'Nível 02 do A-02'], 'recolhida + nível: abre de novo');
+  clicar({ acao: 'lista' });
+  assert.deepStrictEqual(vista(t1), ['A-02', '2', '▸ Ver o que tem no nível 02', null], 'dá pra recolher com o nível em foco');
+  clicar({ acao: 'lista' }); clicar({ acao: 'predio' });
+  assert.deepStrictEqual(vista(t1), ['A-02', null, '▾ Esconder o que tem no prédio A-02', 'Tudo no prédio A-02']);
+  /* outro prédio: recolhida de novo; e voltar pro primeiro não traz ela aberta */
+  el('planta').ouvintes.click(toque({ predio: 'A-03' }, { disabled: false }));
+  assert.deepStrictEqual(vista(t1), ['A-03', null, '▸ Ver o que tem no prédio A-03', null]);
+  el('planta').ouvintes.click(toque({ predio: 'A-02' }, { disabled: false }));
+  assert.deepStrictEqual(vista(t1), ['A-02', null, '▸ Ver o que tem no prédio A-02', null]);
   el('planta').ouvintes.click(toque({ predio: 'A-04' }, { disabled: true }));
   assert.ok(el('predio').innerHTML.includes('A-02'), 'prédio travado não abre');
   /* o nome da rua / um lado no mapa → os prédios dela, acesos */
@@ -199,21 +269,26 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const t2 = montar({ rotas: { '/localizacao-ver': (p) => rotasVer(decodeURIComponent(p.url.split('codigo=')[1]).replace(/^LOC-/, ''))() } });
   await folga();
   t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-  assert.ok(!t2.el('local').hidden && !t2.el('predio').hidden && /class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t2.el('predio').innerHTML), 'a posição aberta, o prédio em cima');
-  /* o filtro de nível não passa pra outro prédio, nem pra uma posição de outro nível (Codex #1034) */
+  assert.ok(!t2.el('local').hidden && !t2.el('predio').hidden && /class="pp-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t2.el('predio').innerHTML) && /class="etq aberta" data-acao="abrir" data-end="A-02-01-02">▼ A-02-01-02</.test(t2.el('predio').innerHTML), 'a posição aberta, o prédio em cima — a moldura no vão e na etiqueta dela');
+  assert.deepStrictEqual(vista(t2), ['A-02', null, '▸ Ver o que tem no prédio A-02', null], 'abriu a posição: a lista do prédio recolhida');
+  /* o filtro de nível não passa pra outro prédio, nem pra uma posição de outro nível (Codex #1034) — e a lista aberta
+     também não passa pra outro prédio */
   t2.caixa.abrirPredio('A-02'); t2.clicar({ acao: 'nivel', nivel: '6' });
-  assert.ok(t2.el('predio').innerHTML.includes('Nível 06 do A-02'));
+  assert.deepStrictEqual(vista(t2), ['A-02', '6', '▾ Esconder o que tem no nível 06', 'Nível 06 do A-02']);
   t2.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
-  assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio G-03') && !t2.el('predio').innerHTML.includes('Nível 06'), 'outro prédio: o prédio inteiro');
+  assert.deepStrictEqual(vista(t2), ['G-03', null, '▸ Ver o que tem no prédio G-03', null], 'outro prédio: o prédio inteiro, a lista recolhida');
   t2.caixa.abrirPredio('A-02'); t2.clicar({ acao: 'nivel', nivel: '1' });
   t2.clicar({ acao: 'abrir', end: 'G-03-01-01' }); await folga();
-  assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio G-03'), 'outro prédio, mesmo número de nível: o prédio inteiro');
+  assert.deepStrictEqual(vista(t2), ['G-03', null, '▸ Ver o que tem no prédio G-03', null], 'outro prédio, mesmo número de nível: o prédio inteiro');
   t2.caixa.abrirPredio('A-02'); t2.clicar({ acao: 'nivel', nivel: '1' });
   t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-  assert.ok(t2.el('predio').innerHTML.includes('Nível 01 do A-02'), 'a posição é do nível filtrado: o filtro fica');
+  assert.deepStrictEqual(vista(t2), ['A-02', '1', '▾ Esconder o que tem no nível 01', 'Nível 01 do A-02'], 'a posição é do nível filtrado, no mesmo prédio: o filtro e a lista ficam');
   t2.clicar({ acao: 'nivel', nivel: '3' });
   t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-  assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio A-02'), 'posição de outro nível: o prédio inteiro');
+  assert.deepStrictEqual(vista(t2), ['A-02', null, '▾ Esconder o que tem no prédio A-02', 'Tudo no prédio A-02'], 'posição de outro nível do MESMO prédio: o prédio inteiro, e a lista como estava (aberta)');
+  /* o mesmo prédio aberto de novo (pela planta, pela lista, digitando): recolhida outra vez */
+  t2.caixa.abrirPredio('A-02');
+  assert.deepStrictEqual(vista(t2), ['A-02', null, '▸ Ver o que tem no prédio A-02', null]);
   /* digitar prédio e rua no campo; o resto é produto */
   t2.el('fIr').value = 'a-3'; await t2.caixa.ir();
   assert.ok(t2.el('predio').innerHTML.includes('<span class="cod">A-03</span>') && t2.el('local').hidden);
@@ -481,7 +556,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
     assert.deepStrictEqual([t.el('local').hidden, t.el('predio').hidden], [false, true], 'sem a planta: a posição, sem o prédio');
     t.pedidos.find((p) => p.caminho === '/enderecos-planta').soltar(); await folga();
-    assert.ok(!t.el('predio').hidden && /class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"|class="rk-pos aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t.el('predio').innerHTML), 'chegou: o prédio, com a posição marcada'); }
+    assert.ok(!t.el('predio').hidden && /class="pp-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t.el('predio').innerHTML), 'chegou: o prédio, com a posição marcada'); }
   { const t = montar({ segurar: (p) => p.caminho === '/enderecos-planta' }); await folga();
     t.el('fIr').value = 'a-3'; const indo = t.caixa.ir(); await folga();
     assert.ok(!t.pedidos.some((p) => p.caminho === '/buscar-produto') && !t.el('predio').innerHTML.includes('A-03'), 'esperando a planta: não buscou produto');
@@ -502,7 +577,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 1 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
     t.caixa.abrirPredio('A-02');
     const h0 = t.el('predio').innerHTML, av = t.el('avisoTudo');
-    assert.ok(!/vazio|nada contado|Nada contado/i.test(h0) && h0.includes('<div class="msg">sem o estoque contado (não carregou)'), h0.slice(-300));
+    assert.ok(!/class="vz">vazio|nada contado|Nada contado|pp-ver/i.test(h0) && (h0.match(/<span class="vz">…<\/span>/g) || []).length === 12 && h0.includes('<div class="pp-lista"><div class="msg">sem o estoque contado (não carregou)'), h0.slice(-300));
     assert.ok(!av.hidden && av.innerHTML.startsWith('⚠️ o estoque contado não carregou (caiu)') && av.innerHTML.includes('<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>'), 'o aviso à vista, em qualquer modo');
     t.clicar({ modo: 'tudo' });
     assert.deepStrictEqual([t.el('tudo').innerHTML, t.el('resumoTudo').textContent], ['', '']);
@@ -525,10 +600,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   await folga();
   t4.el('sPredio').value = 'G-03'; t4.el('sPredio').ouvintes.change();
   assert.ok(t4.el('sPos').innerHTML.includes('value="N:5"') && t4.el('predio').innerHTML.includes('<span class="cod">G-03</span>'));
+  assert.deepStrictEqual(vista(t4), ['G-03', null, '▸ Ver o que tem no prédio G-03', null]);
+  /* escolher "nível 02 inteiro" é pedir pra ver o que tem nele: a lista dele já aberta; "prédio inteiro": recolhida */
   t4.el('sPos').value = 'N:2'; t4.el('sPos').ouvintes.change();
-  assert.ok(t4.el('predio').innerHTML.includes('Nível 02 do G-03'));
+  assert.deepStrictEqual(vista(t4), ['G-03', '2', '▾ Esconder o que tem no nível 02', 'Nível 02 do G-03']);
   t4.el('sPos').value = 'P'; t4.el('sPos').ouvintes.change();
-  assert.ok(t4.el('predio').innerHTML.includes('Tudo no prédio G-03'));
+  assert.deepStrictEqual(vista(t4), ['G-03', null, '▸ Ver o que tem no prédio G-03', null]);
   t4.pedidos.length = 0; t4.el('sPos').value = 'G-03-02-01'; t4.el('sPos').ouvintes.change(); await folga();
   assert.ok(t4.pedidos.some((p) => p.url.includes('/localizacao-ver?codigo=G-03-02-01')) && !t4.el('local').hidden);
   /* 📦 todo o estoque, com filtro; lembrar o modo */
@@ -732,7 +809,34 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const iBusca = HTML.indexOf('<div class="carta" id="cartaBusca">'), iCampo = HTML.indexOf('<input id="fIr"'), iModos = HTML.indexOf('<div class="modos" role="tablist"'), iPlanta = HTML.indexOf('<div class="carta" data-painel="planta"');
       assert.ok(iBusca > 0 && iBusca < iCampo && iCampo < iModos && iModos < iPlanta, 'a ordem: busca → submenu → planta/mapa: ' + [iBusca, iCampo, iModos, iPlanta]);
       assert.ok(HTML.includes('.modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}')); }
-    assert.ok(HTML.includes('.rack{display:grid;gap:5px}') && !/\.rack\{[^}]*max-width/.test(HTML), 'a grade do prédio ocupa o card');
+    /* 01/12 — O PRÉDIO DESENHADO. "ao invés de viga cinza, faz viga laranja": a cor da viga do porta-palete é LARANJA (o
+       tom, medido na cor escrita na página) e é ela que pinta a viga; a estante tem a dela (aço claro) */
+    { const viga = /\n  \.pp\{[^}]*--cor-viga:(#[0-9a-f]{6});/.exec(HTML)[1], [r, g, b] = [1, 3, 5].map((i) => parseInt(viga.slice(i, i + 2), 16));
+      const tom = 60 * (((g - b) / (r - Math.min(g, b))) % 6);   /* vale pra r como o maior canal */
+      assert.ok(r > g && g > b && tom >= 18 && tom <= 40 && r - b >= 150, 'a viga não é laranja: ' + viga + ' (tom ' + Math.round(tom) + '°)');
+      assert.ok(HTML.includes('.pp-viga::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(var(--poste) - 8px);right:calc(var(--poste) - 8px);border-radius:4px;background:var(--cor-viga);'), 'a viga pintada com a cor da viga, de poste a poste');
+      assert.ok(/\n  \.estante \.pp\{--cor-poste:#9aa4b2;--cor-posteE:#6b7686;--cor-viga:#c8cfd8;/.test(HTML), 'a estante com as cores dela'); }
+    /* "achei legal, clicar, ficar a moldura amareladinha quando seleciona um apartamento": no vão e na etiqueta */
+    assert.ok(HTML.includes('.pp-pos.aberta{border-color:#FFD60A;border-style:solid;background:rgba(255,214,10,.12);box-shadow:0 0 14px rgba(255,214,10,.45)}') && HTML.includes('button.etq.aberta{box-shadow:0 0 0 1.5px #111,0 0 0 4.5px #FFD60A,'), 'a moldura amarela da posição aberta');
+    assert.ok(HTML.includes('.pp-pos{position:relative;margin:0 8px;padding:0;height:var(--alt);border-radius:8px 8px 0 0;border:2px dashed #3d4b6e;border-bottom:0;background:transparent;') && HTML.includes('.pp-pos.tem{border:2px solid transparent;border-bottom:0;'), 'vazio tracejado; com coisa, sem o tracejado');
+    /* o desenho ENCOLHE com a tela (nada de largura fixa): a coluna dos níveis é fixa, o resto divide o que sobra; a largura
+       máxima sai das medidas (um apartamento = --vao1) */
+    assert.ok(HTML.includes('.pp-duas{--n:96px;--poste:22px;--vao1:250px;--alt:104px;--larg:calc(var(--n) + 10px + 2*var(--poste) + var(--aptos)*var(--vao1));') && HTML.includes('.pp-lado{flex:0 1 var(--larg);min-width:0} .pp-lista{flex:1 1 320px;min-width:0}') &&
+      HTML.includes('.rk-nivel,.pp-n-vazio{flex:none;width:var(--n)}') && HTML.includes('.pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:1 1 0;min-width:0}') && HTML.includes('.pp-vao{display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));padding:8px var(--poste) 0}'), 'o desenho na medida da tela; a lista ao lado quando cabe');
+    assert.ok(HTML.includes('.pp-estrutura::before{left:calc(var(--n) + 10px)} .pp-estrutura::after{right:0}'), 'os dois postes: depois da coluna dos níveis e na ponta');
+    /* a estante: "as caixas mais ajustadas próximas das colunas" — os 4 lugares dividem a bandeja de coluna a coluna, o
+       vão quase encosta nos montantes, e não há palete */
+    assert.ok(HTML.includes('.pp-duas.estante{--poste:12px;--vao1:230px;--alt:64px}') && HTML.includes('.estante .pp-pos{margin:0 2px;') && HTML.includes('.estante .cx{flex-direction:row;gap:3px;width:100%;padding:0 3px}') &&
+      HTML.includes('.estante .cx i{flex:1 1 0;width:auto;height:24px;') && HTML.includes('.estante .cx i.v{visibility:hidden}'), 'estante: as caixas de coluna a coluna');
+    /* o resumo ("12 SKUs · 1234 un.") não sai do vão dele: tem teto de largura e corta com reticências */
+    assert.ok(HTML.includes('.pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;') && HTML.includes('.pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);'), 'o resumo dentro do vão');
+    /* na viga estreita (celular) as duas etiquetas da 1ª viga empilham com a ▲ em cima da ▼ */
+    assert.ok(HTML.includes('.pp-etqs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap-reverse;min-width:0}'));
+    /* a lista: o botão de expandir se VÊ (contorno amarelo); cada posição no SEU quadro ("talvez uma linha contornando") */
+    assert.ok(HTML.includes('.pp-ver{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;font-size:15px;border-color:var(--girassol);color:var(--girassol);background:transparent}'), 'o botão de ver a lista com contorno');
+    assert.ok(HTML.includes('.rk-pos-lista{margin-top:10px;padding:10px 12px;border:1px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}') && HTML.includes('.rk-pos-lista .rk-item{margin-top:8px;padding-top:8px;border-top:1px solid var(--linha)}'), 'cada posição da lista no seu quadro');
+    { const cel = HTML.slice(HTML.indexOf('    .pp-duas{--n:60px;')), fim = cel.indexOf('\n  }\n');
+      assert.ok(cel.indexOf('.pp-duas{--n:60px;--poste:14px;--alt:84px} .pp-duas.estante{--poste:9px;--alt:56px}') === 4 && cel.indexOf('.pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}') < fim && cel.indexOf('.cx i{width:36px;height:22px}') < fim && cel.indexOf('.cx i{width:36px;height:22px}') > 0, 'celular: as medidas menores'); }
     assert.ok(HTML.includes('#predio,#local{scroll-margin-top:8px}') && HTML.includes('.carta-tit{'));
     /* 01/12 (5) — o ➡️ Mover fechado é um botão que se VÊ (contorno amarelo, não a linha fina dos cards); no celular os
        botões de fora dos quadros e os dois seletores da lista ocupam a largura toda */
@@ -740,7 +844,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l11 \(/.test(HTML)); }
+    assert.ok(/· build l12 \(/.test(HTML)); }
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });
