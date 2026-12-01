@@ -17,16 +17,19 @@ const tela = require('../lib/checkout/painel/enderecos');
 
 const dePredios = (cods) => P.enderecosDosPredios(cods).enderecos;
 const rua = (l) => { const r = P.ruas().find((x) => x.rua === l); return r.impar.concat(r.par).map((p) => p.codigo); };
-const rot = (x) => x.tamanho + ':' + x.item.codigo + (x.tamanho === 'placa' ? '#' + x.item.parte : '');
+/* a placa de coluna é uma por LADO do prédio: placa:A-01/01#1 = prédio A-01, apartamento 01 (a coluna da esquerda), parte 1 */
+const rot = (x) => x.tamanho + ':' + x.item.codigo + (x.tamanho === 'placa' ? '/' + String(x.item.apto).padStart(2, '0') + '#' + x.item.parte : '');
 const TUDO = { placaPalete: true, posPalete: true, posEstante: true, placaEstante: true };
 
 /* ═══ A ═══ a fila */
 let f = ETQ.filaPrimeira(dePredios(rua('A')), { placaPalete: true, posPalete: true, posEstante: true });
-assert.deepStrictEqual([f.ok, f.total], [true, { placas: 34, grandes: 186, pequenas: 0 }], 'rua A: 34 placas (prédio de 5 níveis × 2 = 2 partes) + 186 posições');
-/* o A-01 (5 níveis × 2 apartamentos): as 2 partes da placa e, em seguida, as 10 posições dele; depois o A-02 */
-assert.deepStrictEqual(f.fila.slice(0, 13).map(rot), ['placa:A-01#1', 'placa:A-01#2',
+assert.deepStrictEqual([f.ok, f.total], [true, { placas: 38, grandes: 186, pequenas: 0 }], 'rua A: 38 placas (19 prédios de 2 paletes = uma por lado) + 186 posições');
+/* o A-01 (5 níveis × 2 apartamentos): a placa da esquerda, a da direita e, em seguida, as 10 posições dele; depois o A-02 */
+assert.deepStrictEqual(f.fila.slice(0, 13).map(rot), ['placa:A-01/01#1', 'placa:A-01/02#1',
   '10x15:A-01-01-01', '10x15:A-01-01-02', '10x15:A-01-02-01', '10x15:A-01-02-02', '10x15:A-01-03-01', '10x15:A-01-03-02', '10x15:A-01-04-01', '10x15:A-01-04-02', '10x15:A-01-05-01', '10x15:A-01-05-02',
-  'placa:A-02#1'], 'prédio por prédio: a placa e depois as posições');
+  'placa:A-02/01#1'], 'prédio por prédio: as placas (esquerda, direita) e depois as posições');
+assert.deepStrictEqual(f.fila.slice(0, 2).map((x) => [x.item.titulo, x.item.lado, x.item.niveis.map((n) => n.codigos.join())]),
+  [['PALETE DA ESQUERDA', 'esquerda', ['A-01-05-01', 'A-01-04-01', 'A-01-03-01', 'A-01-02-01', 'A-01-01-01']], ['PALETE DA DIREITA', 'direita', ['A-01-05-02', 'A-01-04-02', 'A-01-03-02', 'A-01-02-02', 'A-01-01-02']]], 'cada placa é uma coluna de paletes, de cima pra baixo');
 /* em toda a fila: cada posição vem depois da placa do prédio DELA e antes da placa do prédio seguinte */
 { let atual = null; const fora = [];
   for (const x of f.fila) { if (x.tamanho === 'placa') atual = x.item.codigo; else if (x.item.codigo.slice(0, 4) !== atual) fora.push(x.item.codigo); }
@@ -36,7 +39,7 @@ assert.deepStrictEqual([...new Set(f.fila.map((x) => x.tamanho))].sort(), ['10x1
 f = ETQ.filaPrimeira(dePredios(rua('G')), { placaPalete: true, posPalete: true, posEstante: true });
 assert.deepStrictEqual([f.total, [...new Set(f.fila.map((x) => x.tamanho))], f.fila[0].item.codigo], [{ placas: 0, grandes: 0, pequenas: 34 }, ['4x2.5'], 'G-01-01-01']);
 f = ETQ.filaPrimeira(dePredios(rua('G')), TUDO);
-assert.deepStrictEqual([f.total, f.fila.slice(0, 2).map(rot)], [{ placas: 8, grandes: 0, pequenas: 34 }, ['placa:G-01#1', '4x2.5:G-01-01-01']]);
+assert.deepStrictEqual([f.total, f.fila.slice(0, 2).map(rot)], [{ placas: 8, grandes: 0, pequenas: 34 }, ['placa:G-01/01#1', '4x2.5:G-01-01-01']]);
 /* cada caixinha liga só o tipo dela — e só com `true` de verdade */
 assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('F')), { placaPalete: true }).total, { placas: 2, grandes: 0, pequenas: 0 }, 'só a placa');
 assert.deepStrictEqual(ETQ.filaPrimeira(dePredios(rua('F')), { posPalete: true }).total, { placas: 0, grandes: 10, pequenas: 0 }, 'só as posições');
@@ -89,7 +92,7 @@ function montar(o) {
   /* o desenho deixa no "canvas" o que foi desenhado; o ZPL carrega isso — dá pra ler, na impressão, o que saiu e em que ordem */
   const E = Object.assign({}, ETQ, {
     TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
-    desenhar: (ctx, it, tam) => { ctx.rotulo = tam + ':' + it.codigo; }, desenharPlaca: (ctx, it) => { ctx.rotulo = 'placa:' + it.codigo + '#' + it.parte; },
+    desenhar: (ctx, it, tam) => { ctx.rotulo = tam + ':' + it.codigo; }, desenharPlaca: (ctx, it) => { ctx.rotulo = 'placa:' + it.codigo + '/' + String(it.apto).padStart(2, '0') + '#' + it.parte; },
     zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + '^XZ',
   });
   let falhaQZ = opc.falhaQZ || (() => false);
@@ -108,7 +111,7 @@ function montar(o) {
   const blocos = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   vm.runInContext(blocos.find((b) => b.includes('raiz.MapaGalpao = api')), caixa);
   vm.runInContext(blocos.find((b) => b.includes("const MOD = '")), caixa);
-  /* as etiquetas que saíram, uma por uma, com a impressora: [['Zebra ZD220', 'placa:A-01#1'], …] */
+  /* as etiquetas que saíram, uma por uma, com a impressora: [['Zebra ZD220', 'placa:A-01/01#1'], …] */
   const saiu = () => impressos.flatMap((z, i) => z.split('\n').map((x) => [destinos[i], x.replace(/^\^XA|\^XZ$/g, '')]));
   const gerar = (registrar) => pedidos.filter((p) => p.caminho === '/enderecos-gerar' && p.corpo.registrar === registrar);
   return { caixa, el, pedidos, impressos, destinos, guardado, saiu, gerar, trocarFalha: (fn) => { falhaQZ = fn; } };
@@ -173,8 +176,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(t.el('btPrimVer').disabled, false);
   await t.caixa.primConferir();
   assert.deepStrictEqual([t.gerar(false).length, t.gerar(true).length, t.gerar(false)[0].corpo], [1, 0, { predios: rua('A'), registrar: false }], 'conferir só pergunta');
-  assert.strictEqual(t.el('resumoPrim').innerHTML, '<div><b>Rua A:</b> 34 placas de coluna (10×15 cm, vertical) + 186 etiquetas de posição (10×15 cm, horizontal)</div><div><b>Na Zebra (rolo 10×15 cm):</b> 220</div>');
-  assert.deepStrictEqual([t.el('btPrimImprimir').disabled, t.el('btPrimImprimir').textContent, t.el('msgPrim').textContent, t.el('btPrimVer').disabled], [false, '🖨️ Imprimir tudo (220)', 'confira os rolos e mande: 220 etiquetas', false], 'conferiu: libera o imprimir (e dá pra conferir de novo)');
+  assert.strictEqual(t.el('resumoPrim').innerHTML, '<div><b>Rua A:</b> 38 placas de coluna (10×15 cm, vertical) + 186 etiquetas de posição (10×15 cm, horizontal)</div><div><b>Na Zebra (rolo 10×15 cm):</b> 224</div>');
+  assert.deepStrictEqual([t.el('btPrimImprimir').disabled, t.el('btPrimImprimir').textContent, t.el('msgPrim').textContent, t.el('btPrimVer').disabled], [false, '🖨️ Imprimir tudo (224)', 'confira os rolos e mande: 224 etiquetas', false], 'conferiu: libera o imprimir (e dá pra conferir de novo)');
   const listas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lista').length, l0 = listas();
   await t.caixa.primImprimir(); await folga();
   assert.deepStrictEqual(t.gerar(true).map((p) => p.corpo), [{ predios: rua('A'), registrar: true }], 'imprimir cadastra a rua');
@@ -211,7 +214,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const antes = g.impressos.length; await g.caixa.primImprimir(); await folga();
     const lotes = g.impressos.slice(antes).map((z, i) => [g.destinos[antes + i], [...new Set(z.split('\n').map((x) => (/4x2\.5:/.test(x) ? 'pequena' : 'grande')))].join('+')]);
     assert.deepStrictEqual([...new Set(lotes.map((l) => l.join(' ← ')))].sort(), ['Pequena ← pequena', 'Zebra ZD220 ← grande'], 'cada rolo na impressora dele, sem misturar');
-    assert.deepStrictEqual(g.saiu().slice(34, 37).map((x) => x.join(' ')), ['Zebra ZD220 placa:G-01#1', 'Pequena 4x2.5:G-01-01-01', 'Pequena 4x2.5:G-01-02-01'], 'na ordem de colar'); }
+    assert.deepStrictEqual(g.saiu().slice(34, 37).map((x) => x.join(' ')), ['Zebra ZD220 placa:G-01/01#1', 'Pequena 4x2.5:G-01-01-01', 'Pequena 4x2.5:G-01-02-01'], 'na ordem de colar'); }
 
   /* ── os dois rolos na mesma impressora: recusa (na conferência; e de novo na hora, com a Zebra que o QZ escolhe) ── */
   { const s = montar(); await folga();   /* sem a impressora pequena escolhida */
@@ -287,17 +290,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(g.gerar(false).every((p) => P.enderecosDosPredios(p.corpo.predios).enderecos.length <= 400), 'nenhum pedido passa do teto do servidor');
     const r = g.el('resumoPrim').innerHTML;
     assert.ok(r.includes('<div><b>Rua F:</b> 2 placas de coluna (10×15 cm, vertical) + 10 etiquetas de posição (10×15 cm, horizontal)</div>') && r.includes('<div><b>Rua K:</b> 18 etiquetas de bandeja (4×2,5 cm, horizontal)</div>') &&
-      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 835 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 160</div>'), r.slice(-200));
-    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (995)', 'confira os rolos e mande: 995 etiquetas em 12 ruas']);
+      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 902 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 160</div>'), r.slice(-200));
+    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (1062)', 'confira os rolos e mande: 1062 etiquetas em 12 ruas']);
     await g.caixa.primImprimir(); await folga();
     assert.deepStrictEqual(g.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'cadastra rua por rua');
     assert.deepStrictEqual([g.saiu().length, g.saiu().filter((x) => x[0] === 'Pequena').length, g.saiu().filter((x) => x[0] === 'Pequena').every((x) => /^4x2\.5:/.test(x[1])), g.saiu().filter((x) => x[0] !== 'Pequena').some((x) => /^4x2\.5:/.test(x[1]))],
-      [995, 160, true, false], 'as 160 bandejas na pequena, o resto na Zebra');
+      [1062, 160, true, false], 'as 160 bandejas na pequena, o resto na Zebra (714 posições + 188 placas de porta-palete)');
     assert.deepStrictEqual([...new Set(g.saiu().map((x) => x[1].replace(/^[^:]+:([A-Z]+)-.*/, '$1')))], ruas, 'as ruas saem na ordem');
     assert.strictEqual(g.el('msgPrim').textContent, '✅ enviado pra impressora: 12 ruas (A, B, C, D, E, F, G, H, J, K, L, M) · 874 endereço(s) novo(s) cadastrado(s)');
     /* só o que é de porta-palete: as ruas de estante ficam de fora (não é erro) */
     marcar(g, 'pPosEstante', false); await g.caixa.primConferir();
-    assert.ok(!g.el('resumoPrim').innerHTML.includes('Rua G') && g.el('msgPrim').textContent === 'confira os rolos e mande: 835 etiquetas em 7 ruas'); }
+    assert.ok(!g.el('resumoPrim').innerHTML.includes('Rua G') && g.el('msgPrim').textContent === 'confira os rolos e mande: 902 etiquetas em 7 ruas'); }
 
   /* ── nada do que está marcado existe na rua: diz, e não libera ── */
   { const s = montar(); await folga();
@@ -318,7 +321,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* a impressora cai no 2º envio da rua (os envios mudam de impressora a cada prédio na rua de estante com placa) */
     const s = montar({ guardado: COM_PEQUENA, falhaQZ: (n) => n === 2 }); await folga();
     escolher(s, 'K'); marcar(s, 'pPlacaEstante', true); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
-    assert.deepStrictEqual(s.saiu().map((x) => x[1]), ['placa:K-01#1', '4x2.5:K-01-01-01', '4x2.5:K-01-02-01', '4x2.5:K-01-03-01', '4x2.5:K-01-04-01', '4x2.5:K-01-05-01', '4x2.5:K-01-06-01']);
+    assert.deepStrictEqual(s.saiu().map((x) => x[1]), ['placa:K-01/01#1', '4x2.5:K-01-01-01', '4x2.5:K-01-02-01', '4x2.5:K-01-03-01', '4x2.5:K-01-04-01', '4x2.5:K-01-05-01', '4x2.5:K-01-06-01']);
     assert.strictEqual(s.el('msgPrim').textContent, '⚠️ parou na rua K (7 de 21 enviadas): a impressora não respondeu — confira o que saiu e continue escolhendo a rua K');
     /* liberou: dá pra mandar de novo */
     s.trocarFalha(() => false); const antes = s.saiu().length; await s.caixa.primImprimir(); await folga();
@@ -345,7 +348,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(/<\/div>\s*<div id="primAviso" class="dica" hidden><\/div>\s*<div class="acoes">\s*<button id="btPrimVer"/.test(HTML) && HTML.includes('.marcas label:has(input:disabled){opacity:.42}'), 'a linha do aviso logo abaixo das caixinhas; a caixinha travada fica apagada');
   /* o dono, 01/12: "essas informações não tão muito claras. não diz tamanho em todos em cm. se é vertical ou horizontal também" —
      cada caixinha diz o tamanho em cm e a posição da etiqueta; a explicação do cartão e o seletor avulso também */
-  for (const [id, texto] of [['pPlacaPalete', 'Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por prédio, pro 1º poste)'], ['pPosPalete', 'Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)'],
+  for (const [id, texto] of [['pPlacaPalete', 'Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)'], ['pPosPalete', 'Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)'],
     ['pPosEstante', 'Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)'], ['pPlacaEstante', 'Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)']]) {
     assert.ok(new RegExp('<label><input type="checkbox" id="' + id + '"[^>]*> ' + texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</label>').test(HTML), id + ': ' + texto);
   }
@@ -366,6 +369,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(dica.includes('Em que ponto da viga: no meio do palete a que a etiqueta pertence — a do apartamento 01 no meio da metade esquerda da viga, a do 02 no meio da metade direita; viga de um palete só, no meio da viga. Nunca na ponta, colada no poste') &&
     dica.includes('as duas de cada palete ficam lado a lado, ▼ à esquerda e ▲ à direita, sempre nessa ordem'), dica.slice(600, 1500));
   assert.ok(dica.indexOf('Nível 02 pra cima') < dica.indexOf('Em que ponto da viga') && dica.indexOf('Em que ponto da viga') < dica.indexOf('Placa de coluna:'), 'o ponto da viga vem depois dos níveis e antes da placa');
+  /* 01/12 — a placa é uma por lado; e a regra do poste dividido (o dono: "a dúvida é na 2ª coluna, porque vão ter 2 placas de prédio") */
+  assert.ok(dica.includes('Placa de coluna: é uma por lado do prédio, com um código por nível') && dica.includes('A PALETE DA ESQUERDA (seta →) vai no poste da esquerda do prédio; a PALETE DA DIREITA (seta ←), no poste da direita.') &&
+    dica.includes('No poste que fica entre dois prédios vão duas, na altura dos olhos, uma encostada na outra: em cima a de seta → (do prédio que começa à direita do poste) e embaixo a de seta ← (do prédio que termina à esquerda).'), dica.slice(dica.indexOf('Placa de coluna:'), dica.indexOf('Placa de coluna:') + 600));
   assert.ok(dica.includes('Na estante não tem palete da esquerda e palete da direita como no porta-palete: a bandeja é um espaço só. Por isso, sem divisória é sempre apartamento 01'));
   assert.ok(dica.includes('Só quando a bandeja tem divisórias cada divisão vira um apartamento, contando da esquerda: 01, 02, 03…'));
   assert.ok(!/venha de onde vier\.\s*Porta-palete: a etiqueta vai na viga embaixo/.test(dica), 'o texto antigo saiu');

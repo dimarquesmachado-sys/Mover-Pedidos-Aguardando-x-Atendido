@@ -459,7 +459,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* o dono, com a lista de formatos aberta: "qual a diferença dessas três 10×15? pra começar imprimindo, qual eu pego?" —
        cada formato diz ONDE vai (viga / poste / estante), nas duas listas (a do mapa e a da faixa) */
     for (const [valor, rotulo] of [['10x15', 'Uma por posição · 10×15 cm na horizontal (na viga — o padrão)'], ['10x5', 'Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)'],
-      ['placa', 'Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)'], ['4x2.5', 'Uma por bandeja · 4×2,5 cm na horizontal (só estante)']]) {
+      ['placa', 'Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)'], ['4x2.5', 'Uma por bandeja · 4×2,5 cm na horizontal (só estante)']]) {
       for (const lista of ['mTam', 'fTam']) {
         const bloco = new RegExp('<select id="' + lista + '"[^>]*>([\\s\\S]*?)</select>').exec(HTML)[1];
         assert.ok(bloco.includes('<option value="' + valor + '">' + rotulo + '</option>'), lista + ' · ' + valor + ': ' + bloco.replace(/\s+/g, ' ').slice(0, 400));
@@ -479,6 +479,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual(botao(), ['bt-imp on', 'Impressoras', 'Impressoras — QZ conectado', 'qz on', 'QZ: conectado']);
     t.caixa.qzUI(false);
     assert.deepStrictEqual(botao(), ['bt-imp off', 'QZ desconectado', 'Impressoras — QZ desconectado', 'qz off', 'QZ: desconectado']);
+  }
+  { /* 01/12 — a placa de coluna é uma por LADO do prédio: a prévia do mapa mostra as duas do A-02 e diz de que lado é cada uma */
+    const x = montar();
+    const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl.feita = true; pl.res(x.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+    await folga();
+    x.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'A-02' } }) } });
+    x.el('mTam').value = 'placa'; x.el('mTam').ouvintes.change();
+    x.caixa.mapaPrevia(); const c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true;
+    c.res(x.resposta(200, { ok: true, enderecos: P.enderecosDosPredios(c.corpo.predios).enderecos })); await folga();
+    assert.deepStrictEqual(x.el('previasMapa').filhos.map((f) => f.filhos[1].textContent), ['Prédio A-02 · palete da esquerda', 'Prédio A-02 · palete da direita']);
+    assert.deepStrictEqual([x.el('msgMapa').textContent, x.el('btMapaImprimir').textContent, x.desenhados.slice(-2)], ['2 placas', '🖨️ Imprimir 2', ['placa A-02', 'placa A-02']]);
   }
   { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
     const x = montar({ extra: ['Z-99'] });

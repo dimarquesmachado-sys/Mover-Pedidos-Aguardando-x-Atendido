@@ -207,14 +207,14 @@
   {
    "nome": "a34 mapa: a placa não diz que é do poste",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)</option>",
-   "para": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por prédio)</option>"
+   "de": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>",
+   "para": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical</option>"
   },
   {
    "nome": "a35 faixa: a placa não diz que é do poste",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n          <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)</option>",
-   "para": "\n          <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por prédio)</option>"
+   "de": "\n          <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>",
+   "para": "\n          <option value=\"placa\">Placa de coluna · 10×15 cm na vertical</option>"
   },
   {
    "nome": "a36 mapa: o 10×5 não avisa do rolo",

@@ -186,16 +186,16 @@
    "para": "    '10x15': { W: 1200, H: 800, girar: false },"
   },
   {
-   "nome": "e8 placa sem teto de linhas",
+   "nome": "e8 placa sem teto de níveis",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_MAX_LINHAS = 8;",
-   "para": "  var PLACA_MAX_LINHAS = 30;"
+   "de": "  var PLACA_MAX_NIVEIS = 6;",
+   "para": "  var PLACA_MAX_NIVEIS = 30;"
   },
   {
    "nome": "e9 placa de baixo pra cima",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      pl.linhas.sort(function (a, b) { return b.nivel - a.nivel ||",
-   "para": "      pl.linhas.sort(function (a, b) { return a.nivel - b.nivel ||"
+   "de": "        linhas.sort(function (x, y) { return y.nivel - x.nivel ||",
+   "para": "        linhas.sort(function (x, y) { return x.nivel - y.nivel ||"
   },
   {
    "nome": "r1 prévia cadastra",
@@ -244,6 +244,126 @@
    "arquivo": "public/comum/nav.js",
    "de": ", ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos'], ['📍",
    "para": ", ['📍"
+  },
+  {
+   "nome": "p1 as partes não são repartidas por igual (6 + 1)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "var leva = base + (p < sobra ? 1 : 0); partes.push",
+   "para": "var leva = p < quantas - 1 ? PLACA_MAX_NIVEIS : niveis.length - pos; partes.push"
+  },
+  {
+   "nome": "p2 a sobra vai pra placa de baixo (3 + 4)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "var leva = base + (p < sobra ? 1 : 0); partes.push",
+   "para": "var leva = base + (p >= quantas - sobra ? 1 : 0); partes.push"
+  },
+  {
+   "nome": "p3 os dois paletes voltam pra mesma placa",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      var ap = Number(e.apto) || 1;",
+   "para": "      var ap = 1;"
+  },
+  {
+   "nome": "p4 a placa da direita se diz da esquerda",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "(apto === 1 ? 'PALETE DA ESQUERDA' : 'PALETE DA DIREITA')",
+   "para": "(apto === 1 ? 'PALETE DA DIREITA' : 'PALETE DA ESQUERDA')"
+  },
+  {
+   "nome": "p5 os lados (e as setas) trocados",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "(apto === 1 ? 'esquerda' : (par ? 'direita' : null))",
+   "para": "(apto === 1 ? 'direita' : (par ? 'esquerda' : null))"
+  },
+  {
+   "nome": "p6 afirma lado sem ter os dois paletes",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      var par = pl.tipo !== 'estante' && aptos.length === 2 && aptos[0] === 1 && aptos[1] === 2;",
+   "para": "      var par = pl.tipo !== 'estante';"
+  },
+  {
+   "nome": "p7 a estante ganha lado e seta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        var lado = pl.tipo === 'estante' ? null : (apto === 1",
+   "para": "        var lado = (apto === 1"
+  },
+  {
+   "nome": "p8 a estante de um vão só ganha a faixa",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "(pl.tipo !== 'estante' || aptos.length > 1 ? 'APARTAMENTO ' + doisDigitos(apto) : '')",
+   "para": "('APARTAMENTO ' + doisDigitos(apto))"
+  },
+  {
+   "nome": "p9 a seta da placa da esquerda aponta pra fora",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        else { ctx.moveTo(sx + 140, cy); ctx.lineTo(sx + 84, cy - 34); ctx.lineTo(sx + 84, cy + 34); }",
+   "para": "        else { ctx.moveTo(sx, cy); ctx.lineTo(sx + 56, cy - 34); ctx.lineTo(sx + 56, cy + 34); }"
+  },
+  {
+   "nome": "p10 a seta da placa da direita aponta pra fora",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        if (naDireita) { ctx.moveTo(sx, cy); ctx.lineTo(sx + 56, cy - 34); ctx.lineTo(sx + 56, cy + 34); }",
+   "para": "        if (naDireita) { ctx.moveTo(sx + 140, cy); ctx.lineTo(sx + 84, cy - 34); ctx.lineTo(sx + 84, cy + 34); }"
+  },
+  {
+   "nome": "p11 a seta do mesmo lado do nome",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        var sx = naDireita ? m + 10 : W - m - 150;",
+   "para": "        var sx = naDireita ? W - m - 150 : m + 10;"
+  },
+  {
+   "nome": "p12 o nome da direita encostado na esquerda",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "ctx.textAlign = naDireita ? 'right' : 'left';",
+   "para": "ctx.textAlign = 'left';"
+  },
+  {
+   "nome": "p13 placa sem lado ganha seta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if (placa.lado) {\n        var sx",
+   "para": "      if (true) {\n        var sx"
+  },
+  {
+   "nome": "p14 placa sem título desenha a faixa",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (placa.titulo) {\n      var fy",
+   "para": "    if (true) {\n      var fy"
+  },
+  {
+   "nome": "p15 a barra volta a ocupar a linha toda",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "var hBarra = Math.min(alturaLinha - 48 - 12, PLACA_BARRA_MAX), folga",
+   "para": "var hBarra = alturaLinha - 48 - 12, folga"
+  },
+  {
+   "nome": "p16 o branco fica todo embaixo",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "folga = Math.floor((alturaLinha - 48 - hBarra) / 2);",
+   "para": "folga = 0;"
+  },
+  {
+   "nome": "p17 barra alta de novo",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80;",
+   "para": "  var PLACA_BARRA_MAX = 200;"
+  },
+  {
+   "nome": "p18 a faixa do lado não empurra os códigos pra baixo",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      topo = fy + fh + 12;",
+   "para": "      topo = 182;"
+  },
+  {
+   "nome": "p19 o título some da faixa",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillText(placa.titulo, naDireita ? W - m - 4 : m + 4, cy + 16);",
+   "para": ""
+  },
+  {
+   "nome": "p20 a ordem das placas do prédio: direita antes da esquerda",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "aptos = pl.lista.slice().sort(function (a, b) { return a - b; });",
+   "para": "aptos = pl.lista.slice().sort(function (a, b) { return b - a; });"
   }
  ]
 }
