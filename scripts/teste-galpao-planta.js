@@ -50,7 +50,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([niveis('B', 'impar'), niveis('B', 'par')], ['5,5,5,5,3,4,3,3,3', '6,7,5,5,5,3,3,3']);
   assert.deepStrictEqual([niveis('C', 'impar'), niveis('C', 'par')], ['4,4,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
   assert.deepStrictEqual([niveis('D', 'impar'), niveis('D', 'par')], ['5,4,3,3,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
-  assert.deepStrictEqual([niveis('E', 'impar'), niveis('E', 'par'), niveis('F', 'impar'), niveis('F', 'par')], ['6', '6,6', '5', '']);
+  assert.deepStrictEqual([niveis('E', 'impar'), niveis('E', 'par'), niveis('F', 'impar'), niveis('F', 'par')], ['6,6', '6', '5', '']);
+  /* a seta da E desce (01/12): a fileira do banheiro é a esquerda de quem desce — E-01 e E-03; o porta-palete é o E-02 */
+  assert.deepStrictEqual(['E-01', 'E-02', 'E-03', 'E-04'].map((c) => { const p = P.predio(c); return p && p.lado + ':' + p.niveis + 'x' + p.aptos; }), ['impar:6x2', 'par:6x2', 'impar:6x2', null]);
   assert.deepStrictEqual([niveis('G', 'impar'), niveis('G', 'par'), niveis('H', 'impar'), niveis('H', 'par')], ['4,5,5,4', '4,4,4,4', '4,4,4,4', '4,4,4,4']);
   assert.deepStrictEqual([niveis('J', 'impar'), niveis('J', 'par')], ['3,3,3,3,3,3', '3,3,3,3,3,3,3,3']);
   assert.deepStrictEqual([niveis('K', 'impar'), niveis('K', 'par'), niveis('L', 'impar'), niveis('L', 'par'), niveis('M', 'impar'), niveis('M', 'par')], ['6,6,6', '', '5,5,5', '6,6,6,4,4', '6,6,6', '6,5,6']);
@@ -143,19 +145,19 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
 
   /* ═══ E ═══ */
   const pr = P.ruas();
-  assert.deepStrictEqual(M.grupo(pr, 'E', 'impar'), ['E-01']);
-  assert.deepStrictEqual(M.grupo(pr, 'E', 'par'), ['E-02', 'E-04']);
-  assert.deepStrictEqual(M.grupo(pr, 'E', 'todos'), ['E-01', 'E-02', 'E-04']);
+  assert.deepStrictEqual(M.grupo(pr, 'E', 'impar'), ['E-01', 'E-03']);
+  assert.deepStrictEqual(M.grupo(pr, 'E', 'par'), ['E-02']);
+  assert.deepStrictEqual(M.grupo(pr, 'E', 'todos'), ['E-01', 'E-03', 'E-02']);
   assert.deepStrictEqual([M.grupo(pr, 'F', 'par'), M.grupo(pr, 'I', 'todos'), M.grupo(null, 'A', 'todos')], [[], [], []]);
   let sel = M.alternar([], 'A-02');
   sel = M.alternar(sel, 'A-04');
   assert.deepStrictEqual(sel, ['A-02', 'A-04']);
   assert.deepStrictEqual(M.alternar(sel, 'A-02'), ['A-04'], 'tocar de novo desmarca');
   assert.deepStrictEqual(sel, ['A-02', 'A-04'], 'sem mexer na seleção anterior');
-  sel = M.marcarGrupo(['A-02'], M.grupo(pr, 'E', 'par'));
-  assert.deepStrictEqual(sel, ['A-02', 'E-02', 'E-04'], 'o lado marca o que falta');
-  assert.deepStrictEqual(M.marcarGrupo(['E-02'], M.grupo(pr, 'E', 'par')), ['E-02', 'E-04'], 'meio marcado: completa');
-  assert.deepStrictEqual(M.marcarGrupo(sel, M.grupo(pr, 'E', 'par')), ['A-02'], 'todo marcado: o mesmo botão desmarca');
+  sel = M.marcarGrupo(['A-02'], M.grupo(pr, 'E', 'impar'));
+  assert.deepStrictEqual(sel, ['A-02', 'E-01', 'E-03'], 'o lado marca o que falta');
+  assert.deepStrictEqual(M.marcarGrupo(['E-01'], M.grupo(pr, 'E', 'impar')), ['E-01', 'E-03'], 'meio marcado: completa');
+  assert.deepStrictEqual(M.marcarGrupo(sel, M.grupo(pr, 'E', 'impar')), ['A-02'], 'todo marcado: o mesmo botão desmarca');
   assert.deepStrictEqual(M.marcarGrupo(['A-02'], []), ['A-02']);
   assert.deepStrictEqual(M.resumo(pr, ['A-02', 'A-03', 'B-01', 'Z-01']), { predios: 3, posicoes: 27 }, 'o resumo bate com o que o servidor gera');
   assert.deepStrictEqual([M.texto(M.resumo(pr, [])), M.texto({ predios: 1, posicoes: 1 }), M.texto(M.resumo(pr, ['A-02', 'A-03']))], ['nenhum prédio escolhido', '1 prédio · 1 posição', '2 prédios · 22 posições']);
