@@ -61,16 +61,28 @@
    "para": "  html = html.split('{{ATALHOS}}').join('');"
   },
   {
-   "nome": "t10 a aprovação sem atalhos",
-   "arquivo": "lib/checkout/painel/galpao-aprovar.js",
-   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'galpao-aprovar', true));",
-   "para": "  html = html.split('{{ATALHOS}}').join('');"
+   "nome": "t10 a barra sem o estilo (os botões soltos de novo)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  return ESTILO + '<nav class=\"atalhos\"",
+   "para": "  return '<nav class=\"atalhos\""
   },
   {
-   "nome": "t11 a Localização sem a regra de admin",
-   "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "    souAdmin: _souAdminGalpao,\n  });",
-   "para": "  });"
+   "nome": "t11 sem a divisória entre os botões",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "itens.join('<i aria-hidden=\"true\"></i>')",
+   "para": "itens.join('')"
+  },
+  {
+   "nome": "t12 o Checkout Offline vira Painel de novo",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "['painel', '🛒 Checkout Offline', '/painel'],",
+   "para": "['painel', '🛒 Painel', '/painel'],"
+  },
+  {
+   "nome": "t13 a tela atual apagada",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": ">[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}",
+   "para": ">[aria-current=\"page\"]{}"
   }
  ]
 }
