@@ -322,8 +322,8 @@
   {
    "nome": "t6 duas impressões ao mesmo tempo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (!mapaAtual || imprimindoMapa) return;",
-   "para": "  if (!mapaAtual) return;"
+   "de": "async function mapaImprimir(){\n  if (!mapaAtual || imprimindoMapa) return;",
+   "para": "async function mapaImprimir(){\n  if (!mapaAtual) return;"
   },
   {
    "nome": "t7 mudar a escolha imprimindo libera a prévia",
@@ -334,14 +334,14 @@
   {
    "nome": "t8 depois de imprimir libera o imprimir da escolha velha",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual;",
-   "para": "finally { imprimindoMapa = false; $('btMapaImprimir').disabled = false;"
+   "de": "  catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }\n  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = !mapaAtual;",
+   "para": "  catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }\n  finally { imprimindoMapa = false; $('btMapaImprimir').disabled = false;"
   },
   {
    "nome": "t9 a trava de impressão não solta",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "finally { imprimindoMapa = false; $('btMapaImprimir')",
-   "para": "finally { $('btMapaImprimir')"
+   "de": "  catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }\n  finally { imprimindoMapa = false; $('btMapaImprimir')",
+   "para": "  catch (e) { msg('msgMapa', '⚠️ ' + e.message, 'erro'); }\n  finally { $('btMapaImprimir')"
   },
   {
    "nome": "t10 faixa: a prévia velha vale",
