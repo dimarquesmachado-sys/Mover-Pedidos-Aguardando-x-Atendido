@@ -19,6 +19,12 @@
    "para": "['D', 'palete', [5, 4,"
   },
   {
+   "nome": "p2b a seta da E volta a subir",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['E', 'palete', [6, 6], [6]],",
+   "para": "  ['E', 'palete', [6], [6, 6]],"
+  },
+  {
    "nome": "p3 pares começam no 1",
    "arquivo": "lib/galpao-planta.js",
    "de": "['par', pares, 2]",
