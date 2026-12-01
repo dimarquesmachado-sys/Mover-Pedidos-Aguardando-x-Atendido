@@ -10,8 +10,9 @@
    E. a imagem → ZPL (^GFA com a compressão ASCII da Zebra) volta idêntica num decodificador INDEPENDENTE (escrito aqui
       pelo manual do ZPL, não pelo código de produção), inclusive linha repetida e cauda de 0/F;
    F. a etiqueta inteira (o desenho de produção num canvas de mentira que pinta retângulos) → ZPL → imagem → o zxing lê
-      LOC-A-03-02-01 na 10x15 (girada pro rolo), na 10x5 e os 8 códigos da placa de coluna;
-   G. a placa: um por prédio, níveis de cima pra baixo, teto de 8 linhas;
+      LOC-A-03-02-01 na 10x15 (girada pro rolo) e na 10x5; os códigos curtos (LOC-A030201) da placa de coluna, tudo nos
+      8 cm do meio;
+   G. a placa: uma por lado do prédio, níveis de cima pra baixo, 3 códigos por etiqueta e a sobra na continuação;
    H. as rotas: sem sessão = 401; a tela sai com a marca das três empresas e o desenho da etiqueta inteiro; prévia não
       cadastra, imprimir cadastra; lista e busca; rota desconhecida = 404; fora do prefixo não responde. */
 const assert = require('assert');
@@ -223,19 +224,57 @@ function canvasFalso(W, H) {
   /* 01/12 — a placa de coluna é UMA POR LADO do prédio (o dono, com a do D-06 impressa — 8 códigos juntos: "olha como
      fica apertado. correndo o risco de bipar errado"; e escolheu a "opção 1": uma placa só com os paletes da esquerda,
      outra só com os da direita, um código por nível, a seta apontando pro palete) */
-  /* o que o desenho escreve e as setas que ele traça (o canvas de mentira só pinta retângulo) */
-  const espiar = (ctx) => { const textos = [], tracos = []; let atual = null;
-    ctx.fillText = function (t, x) { textos.push([String(t), Math.round(x), this.textAlign]); };
+  /* o que o desenho escreve (com a caixa de cada texto: de onde até onde ele vai, na largura que o canvas mede) e as setas
+     que ele traça (o canvas de mentira só pinta retângulo) */
+  const espiar = (ctx) => { const textos = [], tracos = [], caixas = []; let atual = null;
+    ctx.fillText = function (t, x) { textos.push([String(t), Math.round(x), this.textAlign]);
+      const w = this.measureText(String(t)).width, x0 = this.textAlign === 'center' ? x - w / 2 : (this.textAlign === 'right' ? x - w : x);
+      caixas.push([String(t), Math.round(x0), Math.round(x0 + w)]); };
     ctx.beginPath = () => { atual = []; }; ctx.moveTo = (x, y) => atual.push([Math.round(x), Math.round(y)]); ctx.lineTo = (x, y) => atual.push([Math.round(x), Math.round(y)]);
     ctx.closePath = () => { tracos.push(atual); };
-    return { textos, tracos }; };
-  /* as faixas de barras na coluna dos códigos, abaixo do cabeçalho: [topo, altura] de cada uma (as linhas de 5–6 pontos que
-     separam os níveis não contam) */
+    return { textos, tracos, caixas }; };
+  /* as faixas de barras na área dos códigos (x de 210 a 720), abaixo do cabeçalho: [topo, altura] de cada uma (as linhas
+     de 5–6 pontos que separam os níveis não contam) */
   const faixasDeBarras = (bits, W, H) => { const f = []; let ini = -1;
-    for (let y = 170; y <= H; y++) { let preto = 0; if (y < H) for (let x = 150; x < 780; x++) preto += bits[y * W + x];
-      const tem = preto > 60 && preto < 560;   /* barras: nem vazio nem linha cheia */
+    for (let y = 170; y <= H; y++) { let preto = 0; if (y < H) for (let x = 210; x < 720; x++) preto += bits[y * W + x];
+      const tem = preto > 60 && preto < 450;   /* barras: nem vazio nem linha cheia */
       if (tem && ini < 0) ini = y; if (!tem && ini >= 0) { if (y - ini > 30) f.push([ini, y - ini]); ini = -1; } }   /* > 30: a haste da seta (22 pontos) não é barra */
     return f; };
+  /* o cabeçalho preto, de ponta a ponta (pintado até fora dos 8 cm do meio) e a linha tracejada de corte (uma faixa fina,
+     16 traços de 24 pontos = 384 de preto): onde está */
+  const cabecalhoPreto = (bits) => bits[5 * 800 + 5] === 1 && bits[160 * 800 + 795] === 1;
+  const linhaDeCorte = (bits, W, H) => { for (let y = 60; y < H - 2; y++) { let n = 0; for (let x = 16; x < 784; x++) n += bits[y * W + x];
+    if (n >= 350 && n <= 420) { let h = 0; while (y + h < H) { let k = 0; for (let x = 16; x < 784; x++) k += bits[(y + h) * W + x]; if (k < 350 || k > 420) break; h++; } if (h >= 3 && h <= 6) return y; } } return null; };
+  /* as linhas CHEIAS (a da faixa do lado, as que separam os níveis, a divisória da continuação), da linha `de` pra baixo:
+     [topo, altura] de cada uma — cheia = os 640 pontos dos 8 cm do meio pintados */
+  const linhasCheias = (bits, de) => { const f = []; let ini = -1;
+    for (let y = de; y <= 1200; y++) { let n = 0; if (y < 1200) for (let x = 80; x < 720; x++) n += bits[y * 800 + x];
+      if (n === 640 && ini < 0) ini = y; if (n !== 640 && ini >= 0) { f.push([ini, y - ini]); ini = -1; } }
+    return f; };
+  /* quantos pontos pretos FORA dos 8 cm do meio (x < 80 ou x ≥ 720), da linha `de` pra baixo */
+  const foraDos8cm = (bits, de) => { let n = 0; for (let y = de; y < 1200; y++) for (let x = 0; x < 800; x++) if ((x < 80 || x >= 720) && bits[y * 800 + x]) n++; return n; };
+  /* numa linha de barras: [onde começa, onde acaba, a barra mais fina] */
+  const borda = (bits, y) => { let a = -1, b = -1, fina = 999, corre = 0;
+    for (let x = 0; x <= 800; x++) { const p = x < 800 && bits[y * 800 + x]; if (p) { if (a < 0) a = x; b = x; corre++; } else { if (corre) fina = Math.min(fina, corre); corre = 0; } }
+    return [a, b, fina]; };
+  /* o código de barras da placa é o CURTO (LOC-A030201, sem os hífens do meio) — escrito aqui, não pela função de produção */
+  const curto = (c) => 'LOC-' + c.split('-').join('');
+  /* desenha a placa e devolve o que saiu; TODA placa desenhada aqui prova o enquadre: o dono, 01/12 — "tem coluna um pouco
+     no limite. acho que dava pra centralizar tudo em 8 cm. o resto fica só complemento, enfeite na etiqueta […] aí não tem
+     erro de colar na coluna e acabar passando". Abaixo da faixa preta do cabeçalho não há UM ponto fora dos 8 cm do meio
+     (x de 80 a 720), nenhum texto passa de lá, as setas ficam dentro, o N# fica na coluna dele (até 210) e o código e as
+     barras na deles (de 210 em diante); e cada código lido é entendido pelo leitor de endereços como o endereço escrito */
+  const desenhada = async (pl) => { const ctx = canvasFalso(800, 1200), visto = espiar(ctx); E.desenharPlaca(ctx, pl);
+    const d = decodificarGFA(E.zplDoCanvas(ctx, 'placa')), preto = cabecalhoPreto(d.bits), de = preto ? 170 : 0, quem = pl.codigo + ' ' + pl.titulo + ' ' + pl.parte + '/' + pl.partes;
+    assert.deepStrictEqual([d.W, d.H], [800, 1200]);
+    assert.strictEqual(foraDos8cm(d.bits, de), 0, quem + ': ponto preto fora dos 8 cm do meio');
+    assert.ok(visto.caixas.every((c) => c[1] >= 80 && c[2] <= 720), quem + ': texto fora dos 8 cm: ' + JSON.stringify(visto.caixas));
+    assert.ok(visto.tracos.every((t) => t.every((q) => q[0] >= 80 && q[0] <= 720)), quem + ': seta fora dos 8 cm: ' + JSON.stringify(visto.tracos));
+    assert.ok(visto.caixas.filter((c) => /^N\d+$/.test(c[0])).every((c) => c[2] <= 210), quem + ': o N# invade os códigos: ' + JSON.stringify(visto.caixas));
+    const cods = pl.niveis.flatMap((n) => n.codigos);
+    assert.ok(cods.every((c) => visto.caixas.some((x) => x[0] === c && x[1] >= 210)), quem + ': o código escrito fora da coluna dele');
+    const lidos = await ler(d.bits, d.W, d.H), barras = faixasDeBarras(d.bits, d.W, d.H);
+    return { visto, bits: d.bits, barras, corte: linhaDeCorte(d.bits, d.W, d.H), preto, lidos, textos: visto.textos.map((t) => t[0]), cheias: linhasCheias(d.bits, de), bordas: barras.map((f) => borda(d.bits, f[0] + 10)) }; };
   { const fx = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 3, nivelDe: 1, nivelAte: 3, aptos: 2 }).enderecos;
     const pls = E.agruparPlacas(fx).placas;
     assert.deepStrictEqual(pls.map((p) => [p.codigo, p.apto, p.titulo, p.lado, p.parte, p.partes, p.niveis.map((n) => [n.nivel, n.seta, n.codigos.join()])]), [
@@ -243,27 +282,31 @@ function canvasFalso(W, H) {
       ['A-03', 2, 'PALETE DA DIREITA', 'direita', 1, 1, [[3, 'cima', 'A-03-03-02'], [2, 'cima', 'A-03-02-02'], [1, 'baixo', 'A-03-01-02']]]], '3 níveis × 2 paletes: uma placa por lado, de cima pra baixo, um código por nível');
     const lidos = [];
     for (const pl of pls) {
-      const ctx = canvasFalso(800, 1200), visto = espiar(ctx);
-      E.desenharPlaca(ctx, pl);
-      const d = decodificarGFA(E.zplDoCanvas(ctx, 'placa'));
-      assert.deepStrictEqual([d.W, d.H], [800, 1200]);
-      const li = await ler(d.bits, d.W, d.H);
-      assert.deepStrictEqual(li, pl.niveis.map((n) => 'LOC-' + n.codigos[0]).sort(), pl.titulo + ': a placa lê os 3 códigos do lado DELA (e nenhum do outro)');
+      const a = await desenhada(pl), visto = a.visto, li = a.lidos;
+      assert.deepStrictEqual(li, pl.niveis.map((n) => curto(n.codigos[0])).sort(), pl.titulo + ': a placa lê os 3 códigos do lado DELA (e nenhum do outro), no código curto');
+      assert.deepStrictEqual(li.map((t) => G.ler(t).codigo).sort(), pl.niveis.map((n) => n.codigos[0]).sort(), pl.titulo + ': o leitor de endereços entende cada código curto como o endereço escrito na placa');
       lidos.push(...li);
-      /* a faixa do lado: o nome encostado no lado oposto ao da seta; a seta aponta pro palete (→ na da esquerda, ← na da direita) */
+      /* a faixa do lado: o nome encostado no lado oposto ao da seta; a seta aponta pro palete (→ na da esquerda, ← na da
+         direita) — os dois DENTRO dos 8 cm (o nome a partir de 84 ou até 716; a ponta da seta em 710 ou em 90), e o nome
+         sem pisar na seta */
       const nome = visto.textos.find((t) => /^PALETE DA /.test(t[0])), seta = visto.tracos.find((t) => t.length === 3 && t.every((q) => q[1] > 170 && q[1] < 262));
       assert.ok(nome && seta, 'a faixa do lado, com o nome e a seta');
-      const ponta = seta[0][0], base = seta[1][0];
-      if (pl.lado === 'esquerda') assert.ok(nome[0] === 'PALETE DA ESQUERDA' && nome[2] === 'left' && nome[1] < 40 && ponta > base && ponta > 700, 'esquerda: nome à esquerda, seta → na ponta direita: ' + JSON.stringify([nome, seta]));
-      else assert.ok(nome[0] === 'PALETE DA DIREITA' && nome[2] === 'right' && nome[1] > 760 && ponta < base && ponta < 100, 'direita: nome à direita, seta ← na ponta esquerda: ' + JSON.stringify([nome, seta]));
-      assert.ok(visto.textos.some((t) => t[0] === 'PRÉDIO A-03') && visto.textos.some((t) => t[0] === 'PORTA-PALETE · RUA A') && ['N3', 'N2', 'N1'].every((n) => visto.textos.some((t) => t[0] === n)), JSON.stringify(visto.textos));
+      const ponta = seta[0][0], base = seta[1][0], cx = visto.caixas.find((c) => /^PALETE DA /.test(c[0]));
+      if (pl.lado === 'esquerda') assert.ok(nome[0] === 'PALETE DA ESQUERDA' && nome[2] === 'left' && nome[1] === 84 && ponta > base && ponta === 710 && cx[2] < 570, 'esquerda: nome à esquerda, seta → na ponta direita: ' + JSON.stringify([nome, seta, cx]));
+      else assert.ok(nome[0] === 'PALETE DA DIREITA' && nome[2] === 'right' && nome[1] === 716 && ponta < base && ponta === 90 && cx[1] > 230, 'direita: nome à direita, seta ← na ponta esquerda: ' + JSON.stringify([nome, seta, cx]));
+      assert.ok(visto.textos.some((t) => t[0] === 'PRÉDIO A-03' && t[1] === 84) && visto.textos.some((t) => t[0] === 'PORTA-PALETE · RUA A' && t[1] === 84) && ['N3', 'N2', 'N1'].every((n) => visto.textos.some((t) => t[0] === n)), JSON.stringify(visto.textos));
       /* o que evita bipar o vizinho é o ESPAÇO EM BRANCO: a barra tem no máximo 10 mm (80 pontos) e, com 3 códigos (o
          máximo), sobram mais de 2,5 cm entre uma e outra */
-      const fb = faixasDeBarras(d.bits, d.W, d.H);
+      const fb = a.barras;
       assert.deepStrictEqual(fb, [[411, 80], [717, 80], [1023, 80]], 'abaixo da faixa do lado, cada código no meio da linha dele (branco em cima e embaixo)');
       for (let i = 1; i < fb.length; i++) assert.ok(fb[i][0] - (fb[i - 1][0] + fb[i - 1][1]) >= 200, '3 códigos: pelo menos 25 mm entre um e o outro: ' + JSON.stringify(fb));
+      /* a barra NÃO afinou pra caber nos 8 cm: 3 pontos (a mesma da 10x15); o código curto tem 402 pontos (5 cm), no meio
+         da área dos códigos — com 54 pontos de branco de cada lado */
+      assert.deepStrictEqual(a.bordas, [[264, 665, 3], [264, 665, 3], [264, 665, 3]], JSON.stringify(a.bordas));
+      assert.deepStrictEqual(a.cheias, [[256, 6], [575, 5], [881, 5]], 'a linha da faixa do lado e as duas que separam os níveis, de 80 a 720');
+      assert.deepStrictEqual([a.preto, a.corte, visto.textos.some((t) => t[0] === 'CORTE AQUI')], [true, null, false], 'a etiqueta cheia: com o cabeçalho, sem linha de corte');
     }
-    assert.deepStrictEqual(lidos.sort(), fx.map((e) => 'LOC-' + e.codigo).sort(), 'as duas placas juntas têm os 6 endereços'); }
+    assert.deepStrictEqual(lidos.sort(), fx.map((e) => curto(e.codigo)).sort(), 'as duas placas juntas têm os 6 endereços'); }
 
   /* ═══ G ═══ */
   { const formato = (g) => g.map((p) => [p.codigo + '/' + p.apto, p.titulo, p.lado, p.parte + '/' + p.partes, p.niveis.map((n) => n.nivel).join('')]);
@@ -271,17 +314,18 @@ function canvasFalso(W, H) {
     const g = E.agruparPlacas(fx);
     assert.deepStrictEqual(formato(g.placas), [['A-03/1', 'PALETE DA ESQUERDA', 'esquerda', '1/1', '21'], ['A-03/2', 'PALETE DA DIREITA', 'direita', '1/1', '21'], ['A-04/1', 'PALETE DA ESQUERDA', 'esquerda', '1/1', '21'], ['A-04/2', 'PALETE DA DIREITA', 'direita', '1/1', '21']], 'prédio por prédio: esquerda, direita');
     assert.deepStrictEqual(g.placas[1].niveis.map((n) => [n.nivel, n.seta, n.codigos]), [[2, 'cima', ['A-03-02-02']], [1, 'baixo', ['A-03-01-02']]]);
-    /* no máximo 3 códigos por placa (o dono: "faz máximo placa com 3 cód de barras. não 4"); passou disso, partes
-       repartidas por igual, de cima pra baixo: 4 = 2 + 2 (não 3 + 1), 5 = 3 + 2, 6 = 3 + 3, 7 = 3 + 2 + 2 */
+    /* no máximo 3 códigos por etiqueta (o dono: "faz máximo placa com 3 cód de barras. não 4"); passou disso enche de
+       CIMA pra baixo, de 3 em 3, e o que sobra vai pra etiqueta seguinte (o dono: "quando passar 1 a mais só pra outra
+       etiqueta, seguir o padrãozinho das 3"): 4 = 3 + 1 (não 2 + 2), 5 = 3 + 2, 6 = 3 + 3, 7 = 3 + 3 + 1 */
     const de = (o) => E.agruparPlacas(G.gerarFaixa(Object.assign({ tipo: 'palete', rua: 'B', predioDe: 4, nivelDe: 1 }, o)).enderecos).placas;
     const partes = (pl) => pl.map((x) => x.titulo.slice(-8).trim() + ' ' + x.parte + '/' + x.partes + ':' + x.niveis.map((n) => n.nivel).join(','));
     assert.deepStrictEqual(partes(de({ nivelAte: 3, aptos: 2 })), ['ESQUERDA 1/1:3,2,1', 'DIREITA 1/1:3,2,1']);
-    assert.deepStrictEqual(partes(de({ nivelAte: 4, aptos: 2 })), ['ESQUERDA 1/2:4,3', 'ESQUERDA 2/2:2,1', 'DIREITA 1/2:4,3', 'DIREITA 2/2:2,1'], 'o D-06 do dono: 2 placas por lado, 2 códigos cada');
+    assert.deepStrictEqual(partes(de({ nivelAte: 4, aptos: 2 })), ['ESQUERDA 1/2:4,3,2', 'ESQUERDA 2/2:1', 'DIREITA 1/2:4,3,2', 'DIREITA 2/2:1'], 'o D-06 do dono: a 1ª cheia e a sobra na continuação');
     assert.deepStrictEqual(partes(de({ nivelAte: 5, aptos: 2 })).slice(0, 2), ['ESQUERDA 1/2:5,4,3', 'ESQUERDA 2/2:2,1']);
     assert.deepStrictEqual(partes(de({ nivelAte: 6, aptos: 2 })).slice(2), ['DIREITA 1/2:6,5,4', 'DIREITA 2/2:3,2,1']);
-    assert.deepStrictEqual(formato(de({ nivelAte: 7, aptos: 2 })), [['B-04/1', 'PALETE DA ESQUERDA', 'esquerda', '1/3', '765'], ['B-04/1', 'PALETE DA ESQUERDA', 'esquerda', '2/3', '43'], ['B-04/1', 'PALETE DA ESQUERDA', 'esquerda', '3/3', '21'],
-      ['B-04/2', 'PALETE DA DIREITA', 'direita', '1/3', '765'], ['B-04/2', 'PALETE DA DIREITA', 'direita', '2/3', '43'], ['B-04/2', 'PALETE DA DIREITA', 'direita', '3/3', '21']]);
-    assert.deepStrictEqual(de({ nivelAte: 13, aptos: 1 }).map((x) => x.parte + '/' + x.partes + ':' + x.niveis.map((n) => n.nivel).join(',')), ['1/5:13,12,11', '2/5:10,9,8', '3/5:7,6,5', '4/5:4,3', '5/5:2,1'], '13 níveis: 3 + 3 + 3 + 2 + 2');
+    assert.deepStrictEqual(formato(de({ nivelAte: 7, aptos: 2 })), [['B-04/1', 'PALETE DA ESQUERDA', 'esquerda', '1/3', '765'], ['B-04/1', 'PALETE DA ESQUERDA', 'esquerda', '2/3', '432'], ['B-04/1', 'PALETE DA ESQUERDA', 'esquerda', '3/3', '1'],
+      ['B-04/2', 'PALETE DA DIREITA', 'direita', '1/3', '765'], ['B-04/2', 'PALETE DA DIREITA', 'direita', '2/3', '432'], ['B-04/2', 'PALETE DA DIREITA', 'direita', '3/3', '1']]);
+    assert.deepStrictEqual(de({ nivelAte: 13, aptos: 1 }).map((x) => x.parte + '/' + x.partes + ':' + x.niveis.map((n) => n.nivel).join(',')), ['1/5:13,12,11', '2/5:10,9,8', '3/5:7,6,5', '4/5:4,3,2', '5/5:1'], '13 níveis: 3 + 3 + 3 + 3 + 1');
     /* um palete só por nível: não dá pra dizer "esquerda" — diz o apartamento; a seta → continua (a placa vai no poste da esquerda) */
     assert.deepStrictEqual(formato(de({ nivelAte: 5, aptos: 1 })), [['B-04/1', 'APARTAMENTO 01', 'esquerda', '1/2', '543'], ['B-04/1', 'APARTAMENTO 01', 'esquerda', '2/2', '21']]);
     /* só o apartamento 02 chegou (faixa digitada pela metade): a placa não afirma um lado que os endereços não provam */
@@ -290,29 +334,64 @@ function canvasFalso(W, H) {
     assert.deepStrictEqual(formato(de({ nivelAte: 2, aptos: 3 })).map((x) => x.slice(0, 3)), [['B-04/1', 'APARTAMENTO 01', 'esquerda'], ['B-04/2', 'APARTAMENTO 02', null], ['B-04/3', 'APARTAMENTO 03', null]]);
     { const pl = de({ nivelAte: 2, aptos: 3 })[1], ctx = canvasFalso(800, 1200), visto = espiar(ctx); E.desenharPlaca(ctx, pl);
       assert.ok(visto.textos.some((t) => t[0] === 'APARTAMENTO 02' && t[2] === 'left') && !visto.tracos.some((t) => t.every((q) => q[1] > 170 && q[1] < 262)), 'sem lado: a faixa diz o apartamento e não tem seta'); }
-    /* a placa de 2 códigos (o prédio de 4 níveis): mais espaço ainda */
-    { const pl = de({ nivelAte: 4, aptos: 2 })[0], ctx = canvasFalso(800, 1200); E.desenharPlaca(ctx, pl);
-      const d = decodificarGFA(E.zplDoCanvas(ctx, 'placa')), fb = faixasDeBarras(d.bits, d.W, d.H);
-      assert.deepStrictEqual([fb, await ler(d.bits, d.W, d.H)], [[[487, 80], [946, 80]], ['LOC-B-04-03-01', 'LOC-B-04-04-01']]); }
+    /* 01/12 — UM DESENHO SÓ, e a continuação sem o cabeçalho. O dono: "não colocar tipo prédio D-06 em todas as placas de
+       prédio, só em uma, pois o estoquista pode cortar a sobra, e o resto vem colando embaixo. vai parecer que é tudo uma
+       só coisa, apesar de ter impresso em 2 ou mais etiquetas" */
+    { const [p1, p2] = de({ nivelAte: 4, aptos: 2 }), a1 = await desenhada(p1), a2 = await desenhada(p2);
+      /* a 1ª: cabeçalho, faixa do lado e os 3 espaços cheios, no lugar de sempre; sem corte */
+      assert.deepStrictEqual([a1.preto, a1.barras, a1.corte, a1.lidos], [true, [[411, 80], [717, 80], [1023, 80]], null, ['LOC-B040201', 'LOC-B040301', 'LOC-B040401']]);
+      assert.ok(a1.textos.includes('PRÉDIO B-04') && a1.textos.includes('PORTA-PALETE · RUA B · PARTE 1 DE 2') && a1.textos.includes('PALETE DA ESQUERDA') && !a1.textos.includes('CORTE AQUI'));
+      /* a continuação: SEM o cabeçalho preto, sem a faixa nem a seta — só a linha pequena dizendo de quem é e a divisória
+         fina embaixo dela; o código no 1º espaço, do MESMO tamanho (306 pontos por espaço, barra de 80, 3 pontos o módulo);
+         a linha de corte logo abaixo */
+      assert.deepStrictEqual([a2.preto, a2.barras, a2.corte, a2.lidos, a2.bordas, a2.cheias], [false, [[201, 80]], 382, ['LOC-B040101'], [[264, 665, 3]], [[54, 5]]], JSON.stringify([a2.barras, a2.corte, a2.bordas, a2.cheias]));
+      assert.deepStrictEqual(a2.visto.textos[0], ['PRÉDIO B-04 · PALETE DA ESQUERDA · PARTE 2 DE 2', 84, 'left'], 'a linha que diz de quem é a continuação');
+      assert.deepStrictEqual(a1.cheias, [[256, 6], [575, 5], [881, 5]]);
+      assert.ok(!a2.textos.includes('PRÉDIO B-04') && !a2.textos.includes('PALETE DA ESQUERDA') && !a2.textos.some((t) => /^PORTA-PALETE/.test(t)) && a2.textos.includes('N1') && a2.textos.includes('CORTE AQUI'), JSON.stringify(a2.textos));
+      assert.ok(!a2.visto.tracos.some((t) => t.every((q) => q[1] < 64)), 'sem seta no alto da continuação');
+      /* o espaço entre os códigos é o MESMO nas duas (306 pontos de um pro outro): coladas, parecem uma placa só */
+      assert.strictEqual(a1.barras[1][0] - a1.barras[0][0], 306); }
+    { /* a continuação com 2 e com 3 códigos: nos mesmos espaços; com 3 ainda sobra etiqueta embaixo → corta */
+      const c2 = await desenhada(de({ nivelAte: 5, aptos: 2 })[1]), c3 = await desenhada(de({ nivelAte: 6, aptos: 2 })[1]);
+      assert.deepStrictEqual([c2.barras, c2.corte, c2.lidos, c2.cheias], [[[201, 80], [507, 80]], 688, ['LOC-B040101', 'LOC-B040201'], [[54, 5], [365, 5]]]);
+      assert.deepStrictEqual([c3.barras, c3.corte, c3.preto, c3.lidos.length, c3.textos.includes('CORTE AQUI'), c3.cheias], [[[201, 80], [507, 80], [813, 80]], 994, false, 3, true, [[54, 5], [365, 5], [671, 5]]]);
+      /* a 1ª (e única) etiqueta com menos de 3 códigos: os mesmos espaços da cheia, e o corte embaixo */
+      const u = await desenhada(de({ nivelAte: 2, aptos: 2 })[0]);
+      assert.deepStrictEqual([u.preto, u.barras, u.corte, u.textos.includes('CORTE AQUI')], [true, [[411, 80], [717, 80]], 898, true]);
+      /* se vier mais código do que cabe numa etiqueta (agruparPlacas não manda; alguém pode), os espaços encolhem e todos saem inteiros */
+      const cheia = de({ nivelAte: 8, aptos: 1 }), forcada = Object.assign({}, cheia[1], { niveis: cheia[1].niveis.concat(cheia[2].niveis.slice(0, 1)) });
+      const f4 = await desenhada(forcada);
+      assert.deepStrictEqual([f4.barras.length, f4.lidos.length, f4.barras[3][0] + 80 < 1192], [4, 4, true], JSON.stringify(f4.barras)); }
+    { /* a rua de 2 letras (AB-99, níveis de 2 dígitos): o texto ENCOLHE pra caber nos 8 cm (o `desenhada` prova que nada
+         passa) e a barra continua com 3 pontos — o código curto dela tem 435 pontos, com 37 de branco de cada lado */
+      const ab = E.agruparPlacas(G.gerarFaixa({ tipo: 'palete', rua: 'AB', predioDe: 99, nivelDe: 10, nivelAte: 13, aptos: 2 }).enderecos).placas;
+      const b1 = await desenhada(ab[0]), b2 = await desenhada(ab[1]), b3 = await desenhada(ab[2]);
+      assert.deepStrictEqual([b1.lidos, b1.bordas, b2.lidos, b2.bordas], [['LOC-AB991101', 'LOC-AB991201', 'LOC-AB991301'], [[247, 681, 3], [247, 681, 3], [247, 681, 3]], ['LOC-AB991001'], [[247, 681, 3]]]);
+      assert.deepStrictEqual(b1.lidos.concat(b2.lidos).map((t) => G.ler(t).codigo), ['AB-99-11-01', 'AB-99-12-01', 'AB-99-13-01', 'AB-99-10-01']);
+      assert.ok(['PRÉDIO AB-99', 'PORTA-PALETE · RUA AB · PARTE 1 DE 2', 'PALETE DA ESQUERDA', 'N13'].every((t) => b1.textos.includes(t)) && b2.textos[0] === 'PRÉDIO AB-99 · PALETE DA ESQUERDA · PARTE 2 DE 2' && b3.textos.includes('PALETE DA DIREITA'));
+      /* um código mais comprido do que existe (rua de 3 letras, nível de 3 dígitos): a barra afina pra 2 pontos pra manter
+         o branco dos dois lados dela, e o N# encolhe pra não invadir o código */
+      const comprida = await desenhada({ codigo: 'ABC-99', rua: 'ABC', tipo: 'palete', titulo: 'PALETE DA ESQUERDA', lado: 'esquerda', parte: 1, partes: 1, niveis: [{ nivel: 123, seta: 'cima', codigos: ['ABC-99-12-10'] }] });
+      assert.deepStrictEqual([comprida.lidos, comprida.bordas], [['LOC-ABC991210'], [[309, 620, 2]]]); }
     /* estante de 6 prateleiras com 5 divisórias = 30 endereços: por divisória, 2 partes de 3 níveis cada, sem lado nem seta */
     const est = G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 5, nivelDe: 1, nivelAte: 6, aptos: 5 }).enderecos;
     const ge = E.agruparPlacas(est).placas;
     assert.deepStrictEqual(formato(ge).map((x) => x.slice(1)), [1, 2, 3, 4, 5].flatMap((n) => [['APARTAMENTO 0' + n, null, '1/2', '654'], ['APARTAMENTO 0' + n, null, '2/2', '321']]), 'as divisórias');
     assert.deepStrictEqual(ge[0].niveis.map((n) => [n.nivel, n.codigos]), [[6, ['E-05-06-01']], [5, ['E-05-05-01']], [4, ['E-05-04-01']]]);
     assert.deepStrictEqual(ge.flatMap((p) => p.niveis.flatMap((n) => n.codigos)).sort(), est.map((e) => e.codigo).sort(), 'nenhum endereço some nem repete');
-    { const ctx = canvasFalso(800, 1200), visto = espiar(ctx); E.desenharPlaca(ctx, ge[7]); const d = decodificarGFA(E.zplDoCanvas(ctx, 'placa'));
-      assert.deepStrictEqual(await ler(d.bits, d.W, d.H), ge[7].niveis.flatMap((n) => n.codigos).map((c) => 'LOC-' + c).sort(), 'a 2ª parte da 4ª divisória lê os seus 3');
-      assert.ok(visto.textos.some((t) => t[0] === 'ESTANTE · RUA E · PARTE 2 DE 2') && visto.textos.some((t) => t[0] === 'APARTAMENTO 04'), JSON.stringify(visto.textos.slice(0, 4))); }
+    { const e7 = await desenhada(ge[7]);
+      assert.deepStrictEqual(e7.lidos, ['LOC-E050104', 'LOC-E050204', 'LOC-E050304'], 'a continuação da 4ª divisória lê os seus 3');
+      assert.deepStrictEqual([e7.preto, e7.textos[0]], [false, 'PRÉDIO E-05 · APARTAMENTO 04 · PARTE 2 DE 2']); }
     /* estante só por prateleira (sem divisória): 6 prateleiras = 2 placas de 3, sem faixa de lado */
     const so = E.agruparPlacas(G.gerarFaixa({ tipo: 'estante', rua: 'E', predioDe: 1, nivelDe: 1, nivelAte: 6, aptos: 1 }).enderecos).placas;
     assert.deepStrictEqual(so.map((x) => [x.niveis.length, x.parte, x.partes, x.titulo, x.lado]), [[3, 1, 2, '', null], [3, 2, 2, '', null]]);
-    { const ctx = canvasFalso(800, 1200), visto = espiar(ctx); E.desenharPlaca(ctx, so[0]);
-      const fb = faixasDeBarras(decodificarGFA(E.zplDoCanvas(ctx, 'placa')).bits, 800, 1200);
+    { const a = await desenhada(so[0]), fb = a.barras, visto = a.visto;
       assert.deepStrictEqual([fb.length, fb[0]], [3, [334, 80]], 'sem a faixa do lado, os códigos começam logo abaixo do cabeçalho: ' + JSON.stringify(fb));
-      assert.ok(!visto.textos.some((t) => /APARTAMENTO|PALETE DA/.test(t[0])) && !visto.tracos.some((t) => t.every((q) => q[1] > 170 && q[1] < 262)), 'estante de um vão só: sem faixa'); }
-    /* prédio com parte: o cabeçalho diz qual */
-    { const pl = de({ nivelAte: 7, aptos: 2 })[1], ctx = canvasFalso(800, 1200), visto = espiar(ctx); E.desenharPlaca(ctx, pl);
-      assert.ok(visto.textos.some((t) => t[0] === 'PORTA-PALETE · RUA B · PARTE 2 DE 3'), JSON.stringify(visto.textos.slice(0, 3))); }
+      assert.ok(!visto.textos.some((t) => /APARTAMENTO|PALETE DA/.test(t[0])) && !visto.tracos.some((t) => t.every((q) => q[1] > 170 && q[1] < 262)), 'estante de um vão só: sem faixa');
+      assert.deepStrictEqual(a.cheias, [[513, 5], [849, 5]], 'nem a linha da faixa: só as duas que separam as prateleiras'); }
+    /* a estante de um vão só, em 2 etiquetas: a continuação diz só o prédio e a parte; os espaços são os da 1ª (336 pontos, sem a faixa) */
+    { const s1 = await desenhada(so[0]), s2 = await desenhada(so[1]);
+      assert.deepStrictEqual([s1.barras, s1.corte, s2.barras, s2.corte, s2.preto, s2.textos[0], s2.cheias], [[[334, 80], [670, 80], [1006, 80]], null, [[216, 80], [552, 80], [888, 80]], 1084, false, 'PRÉDIO E-01 · PARTE 2 DE 2', [[54, 5], [395, 5], [731, 5]]]); }
     /* a planta de verdade: nenhuma placa passa de 3 códigos, e todo endereço aparece em exatamente uma */
     { const P = require('../lib/galpao-planta'); let placas = 0;
       for (const r of P.ruas()) for (const pr of r.impar.concat(r.par)) {

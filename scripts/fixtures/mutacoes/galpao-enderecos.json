@@ -246,16 +246,10 @@
    "para": ", ['📍"
   },
   {
-   "nome": "p1 as partes não são repartidas por igual (4 níveis = 3 + 1)",
+   "nome": "p1 a sobra volta a ser repartida por igual (4 níveis = 2 + 2)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "var leva = base + (p < sobra ? 1 : 0); partes.push",
-   "para": "var leva = p < quantas - 1 ? PLACA_MAX_NIVEIS : niveis.length - pos; partes.push"
-  },
-  {
-   "nome": "p2 a sobra vai pra placa de baixo (5 níveis = 2 + 3)",
-   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "var leva = base + (p < sobra ? 1 : 0); partes.push",
-   "para": "var leva = base + (p >= quantas - sobra ? 1 : 0); partes.push"
+   "de": "    var partes = [];\n    for (var pos = 0; pos < niveis.length; pos += PLACA_MAX_NIVEIS) partes.push(niveis.slice(pos, pos + PLACA_MAX_NIVEIS));\n    return partes;",
+   "para": "    var quantas = Math.ceil(niveis.length / PLACA_MAX_NIVEIS), base = Math.floor(niveis.length / quantas), sobra = niveis.length % quantas;\n    var partes = [], pos = 0;\n    for (var q = 0; q < quantas; q++) { var leva = base + (q < sobra ? 1 : 0); partes.push(niveis.slice(pos, pos + leva)); pos += leva; }\n    return partes;"
   },
   {
    "nome": "p3 os dois paletes voltam pra mesma placa",
@@ -320,14 +314,14 @@
   {
    "nome": "p13 placa sem lado ganha seta",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      if (placa.lado) {\n        var sx",
-   "para": "      if (true) {\n        var sx"
+   "de": "        if (placa.lado) {\n          var sx",
+   "para": "        if (true) {\n          var sx"
   },
   {
    "nome": "p14 placa sem título desenha a faixa",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "    if (placa.titulo) {\n      var fy",
-   "para": "    if (true) {\n      var fy"
+   "de": "      if (placa.titulo) {\n        var fy",
+   "para": "      if (true) {\n        var fy"
   },
   {
    "nome": "p15 a barra volta a ocupar a linha toda",
@@ -344,14 +338,14 @@
   {
    "nome": "p17 barra alta de novo",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80;",
-   "para": "  var PLACA_BARRA_MAX = 200;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;",
+   "para": "  var PLACA_BARRA_MAX = 200, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;"
   },
   {
    "nome": "p18 a faixa do lado não empurra os códigos pra baixo",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      topo = fy + fh + 12;",
-   "para": "      topo = 182;"
+   "de": "    var topoCheia = placa.titulo ? 170 + 92 + 12 : 182, topo = topoCheia;",
+   "para": "    var topoCheia = 182, topo = topoCheia;"
   },
   {
    "nome": "p19 o título some da faixa",
@@ -370,6 +364,180 @@
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "  var PLACA_MAX_NIVEIS = 3;",
    "para": "  var PLACA_MAX_NIVEIS = 4;"
+  },
+  {
+   "nome": "c1 a continuação repete o cabeçalho do prédio",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var continua = placa.parte > 1;",
+   "para": "    var continua = false;"
+  },
+  {
+   "nome": "c2 a 1ª etiqueta sai sem o cabeçalho",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var continua = placa.parte > 1;",
+   "para": "    var continua = true;"
+  },
+  {
+   "nome": "c3 a continuação não diz de quem é",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillText(dono, m + 4, 40);\n",
+   "para": ""
+  },
+  {
+   "nome": "c4 a continuação não diz o lado",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "'PRÉDIO ' + placa.codigo + (placa.titulo ? ' · ' + placa.titulo : '') + ' · PARTE '",
+   "para": "'PRÉDIO ' + placa.codigo + ' · PARTE '"
+  },
+  {
+   "nome": "c5 a etiqueta com menos códigos estica os espaços (tamanhos diferentes)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "Math.max(total, PLACA_MAX_NIVEIS)), col = 130;",
+   "para": "Math.max(total, 1)), col = 130;"
+  },
+  {
+   "nome": "c6 sem a linha de corte",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (H - y > 120) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "c7 linha de corte até na etiqueta cheia",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (H - y > 120) {",
+   "para": "    if (H - y > 0) {"
+  },
+  {
+   "nome": "c8 a continuação começa lá embaixo, como a 1ª",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      topo = PLACA_TOPO_CONTINUA;\n",
+   "para": ""
+  },
+  {
+   "nome": "c9 a linha de corte sem o CORTE AQUI",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillText('CORTE AQUI', W / 2, y + 52);\n",
+   "para": ""
+  },
+  {
+   "nome": "c10 o tracejado vira linha cheia",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "for (var x = m; x < W - m; x += 40) ctx.fillRect(x, y + 12, 24, 4);",
+   "para": "for (var x = m; x < W - m; x += 24) ctx.fillRect(x, y + 12, 24, 4);"
+  },
+  {
+   "nome": "c11 código demais na etiqueta sai cortado (os espaços não encolhem)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "Math.max(total, PLACA_MAX_NIVEIS)), col = 130;",
+   "para": "PLACA_MAX_NIVEIS), col = 130;"
+  },
+  {
+   "nome": "c12 a continuação mais colada no alto (espaços fora do lugar)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 30, PLACA_MARGEM = 80;"
+  },
+  {
+   "nome": "c13 a continuação sem a divisória fina",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillRect(m, PLACA_TOPO_CONTINUA - 10, util, 5);\n",
+   "para": ""
+  },
+  {
+   "nome": "m1 a margem volta a 2 mm (o conteúdo sai dos 8 cm do meio)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 16;"
+  },
+  {
+   "nome": "m2 a barra da placa volta ao código comprido (não cabe nos 8 cm com 3 pontos)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "cod = nv.codigos[j], curto = barrasCurto(cod);",
+   "para": "cod = nv.codigos[j], curto = 'LOC-' + cod;"
+  },
+  {
+   "nome": "m3 o código curto sem os dígitos em pares (mais largo, come o branco dos lados)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        barras(ctx, curto, m + col, larg, yl + folga + 48, hBarra, mod, true);",
+   "para": "        barras(ctx, curto, m + col, larg, yl + folga + 48, hBarra, mod);"
+  },
+  {
+   "nome": "m4 o texto não encolhe pra caber nos 8 cm",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    while (px > min && ctx.measureText(texto).width > largura) {",
+   "para": "    while (false) {"
+  },
+  {
+   "nome": "m5 o nome do lado pisa na seta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "util - 8 - (placa.lado ? 166 : 0));",
+   "para": "util - 8);"
+  },
+  {
+   "nome": "m6 a barra da placa afina sem precisar (2 pontos)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        var mod = Math.max(2, Math.min(3, Math.floor(larg / (mods + 20))));",
+   "para": "        var mod = 2;"
+  },
+  {
+   "nome": "m7 o código comprido demais não afina (fica sem o branco dos lados)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        var mod = Math.max(2, Math.min(3, Math.floor(larg / (mods + 20))));",
+   "para": "        var mod = 3;"
+  },
+  {
+   "nome": "m8 o N# não encolhe e invade o código",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      fonteQueCabe(ctx, 'N' + nv.nivel, FONTE, 64, 24, col - 8);",
+   "para": "      ctx.font = 'bold 64px ' + FONTE;"
+  },
+  {
+   "nome": "m9 a linha da faixa do lado de ponta a ponta da etiqueta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        ctx.fillRect(m, fy + fh - 6, util, 6);",
+   "para": "        ctx.fillRect(0, fy + fh - 6, W, 6);"
+  },
+  {
+   "nome": "m10 a linha entre os níveis de ponta a ponta da etiqueta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if (i) ctx.fillRect(m, y - 5, util, 5);",
+   "para": "      if (i) ctx.fillRect(0, y - 5, W, 5);"
+  },
+  {
+   "nome": "m11 o tracejado de corte de ponta a ponta da etiqueta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "for (var x = m; x < W - m; x += 40) ctx.fillRect(x, y + 12, 24, 4);",
+   "para": "for (var x = 16; x < W - 16; x += 40) ctx.fillRect(x, y + 12, 24, 4);"
+  },
+  {
+   "nome": "m12 a faixa preta do cabeçalho deixa de ir de ponta a ponta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillRect(0, 0, W, 170);",
+   "para": "      ctx.fillRect(m, 0, util, 170);"
+  },
+  {
+   "nome": "m13 o nome do prédio encostado na borda da etiqueta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillText('PRÉDIO ' + placa.codigo, m + 4, 152);",
+   "para": "      ctx.fillText('PRÉDIO ' + placa.codigo, 20, 152);"
+  },
+  {
+   "nome": "m14 a divisória da continuação de ponta a ponta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillRect(m, PLACA_TOPO_CONTINUA - 10, util, 5);\n",
+   "para": "      ctx.fillRect(0, PLACA_TOPO_CONTINUA - 10, W, 5);\n"
+  },
+  {
+   "nome": "m15 o código escrito sai da coluna dele (em cima do N#)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        ctx.fillText(cod, m + col + larg / 2, yl + folga + 38);",
+   "para": "        ctx.fillText(cod, m + col, yl + folga + 38);"
+  },
+  {
+   "nome": "m16 o leitor de endereços deixa de entender o código curto da placa",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "  const m = RE.exec(s) || (comPrefixo ? RE_CURTO.exec(s) : null);",
+   "para": "  const m = RE.exec(s);"
   }
  ]
 }
