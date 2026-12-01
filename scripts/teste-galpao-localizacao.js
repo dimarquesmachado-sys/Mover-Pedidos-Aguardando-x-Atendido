@@ -584,6 +584,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   assert.deepStrictEqual([c.q.value, /etiqueta de uma posição/.test(c.m.textContent), c.salvou()], ['7', true, 0]);
   c = campo('loc-e05-3', prod);
   assert.deepStrictEqual([c.q.value, c.m.className, c.salvou()], ['', 'msg erro', 0]);
+  c = campo('4LOC-G030201', prod);   /* 01/12: a etiqueta pequena da bandeja (código curto) também é etiqueta */
+  assert.deepStrictEqual([c.q.value, /etiqueta de uma posição/.test(c.m.textContent), c.salvou()], ['4', true, 0]);
   c = campo('4512', { sku: '4512' });
   assert.deepStrictEqual([c.q.value, c.salvou()], ['4512', 0], 'SKU curto só de dígitos não é bipe — e como número grande pede confirmação');
   assert.strictEqual(F.textoFila({ atendido: 2, aguardando: 1, pedidos: 2 }), '🛒 em pedidos: 3 (2 atendido · 1 aguardando — 2 pedidos)');
@@ -644,6 +646,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   for (const t of ['A-03-02-01', 'loc-a-03-02-01', 'E-5-3-1', 'AB-12-01-09']) assert.ok(F.RE_END.test(t) && F.ehPosicao(t), t);
   for (const t of ['A03-2-1', 'loc-a03-2-1', 'E05-3', 'AB12-0-9']) assert.ok(!F.RE_END.test(t) && F.ehPosicao(t), 'a etiqueta antiga vai pro servidor (que diz reimprimir): ' + t);
   for (const t of ['7891234567895', 'ABC-1', 'A3-2-1', 'A03-2-0', 'A-03-02', 'A-03-02-01-01', 'ABC-01-01-01']) assert.ok(!F.ehPosicao(t), t);
+  /* 01/12 — o código CURTO da etiqueta pequena da bandeja (4×2,5): só com o LOC- na frente; sem ele é SKU */
+  for (const t of ['LOC-G030201', 'loc-ab120304']) assert.ok(F.RE_END.test(t) && F.ehPosicao(t), t);
+  for (const t of ['G030201', 'AB123456', 'LOC-G03020', 'LOC-G0302011', 'LOC-ABC030201']) assert.ok(!F.ehPosicao(t), 'não é posição: ' + t);
 
   /* ═══ E — a montagem ═══ */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');

@@ -15,6 +15,7 @@ const path = require('path');
 const vm = require('vm');
 const raiz = path.join(__dirname, '..');
 const P = require('../lib/galpao-planta');
+const G0 = require('../lib/galpao-enderecos');
 const tela = require('../lib/checkout/painel/enderecos');
 
 class El {
@@ -31,7 +32,7 @@ class El {
 
 function montar(opcoes) {
   const o = opcoes || {};
-  const els = {}, chamadas = [], desenhados = [], impressos = [], guardado = Object.assign({}, o.guardado);
+  const els = {}, chamadas = [], desenhados = [], impressos = [], destinos = [], guardado = Object.assign({}, o.guardado);
   const el = (id) => els[id] || (els[id] = new El(id));
   for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos']]) el(id).value = v;
   const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => (typeof obj === 'string' ? obj : '') });
@@ -44,14 +45,14 @@ function montar(opcoes) {
     return p;
   }
   const E = {
-    TAMANHOS: { '10x15': { W: 4, H: 4 }, placa: { W: 4, H: 4 } },
+    TAMANHOS: { '10x15': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
     desenhar: (ctx, it) => desenhados.push(it.codigo), desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
     agruparPlacas: require('../lib/checkout/painel/etiqueta-endereco').agruparPlacas, zplDoCanvas: () => '^XA^XZ',   /* o agrupamento de verdade */
   };
   const qz = {
     api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
     websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => ['Zebra ZD220'] },
-    configs: { create: (p) => ({ p }) }, print: async (cfg, d) => { impressos.push(d[0].data); },
+    configs: { create: (p) => ({ p }) }, print: async (cfg, d) => { impressos.push(d[0].data); destinos.push(cfg.p); },
   };
   const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   /* os botões da planta desenhada, do HTML que a rota entrega */
@@ -76,7 +77,7 @@ function montar(opcoes) {
   assert.deepStrictEqual([mapa.length, principal.length], [1, 1], 'a página tem o mapa e o script principal, uma vez cada');
   vm.runInContext(mapa[0], caixa);
   vm.runInContext(principal[0], caixa);
-  return { caixa, el, chamadas, desenhados, impressos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela };
+  return { caixa, el, chamadas, desenhados, impressos, destinos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela };
 }
 
 const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
@@ -126,21 +127,22 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   responder(c1, 409, { ok: false, erro: 'o prédio C-07 já está cadastrado como ESTANTE', conflitos: ['x'] }); await folga();
   assert.strictEqual(el('msgMapa').textContent, '', 'erro de prévia velha não aparece');
   w.limparMapa();
-  /* o formato vem da escolha (estante → placa; porta-palete ou misturado → 10×15) até trocar à mão; Limpar volta ao automático */
+  /* o formato vem da escolha (estante → a pequena 4×2,5, 01/12; porta-palete ou misturado → 10×15) até trocar à mão; Limpar
+     volta ao automático */
   assert.strictEqual(el('mTam').value, '10x15', 'Limpar volta ao automático (o tamanho tinha sido trocado à mão acima)');
   tocar('G-03'); tocar('K-01');
-  assert.strictEqual(el('mTam').value, 'placa', 'só estante: placa');
+  assert.strictEqual(el('mTam').value, '4x2.5', 'só estante: a pequena da bandeja');
   w.mapaPrevia(); [c1] = gerar(); responder(c1, 200, daPlanta(c1)); await folga();
-  assert.strictEqual(el('msgMapa').textContent, '2 placas', 'e a prévia sai em placa');
+  assert.strictEqual(el('msgMapa').textContent, '11 etiquetas', 'uma por bandeja (G-03 5 + K-01 6)');
   tocar('A-02');
   assert.strictEqual(el('mTam').value, '10x15', 'com porta-palete junto: 10×15');
   tocar('A-02');
-  assert.strictEqual(el('mTam').value, 'placa');
+  assert.strictEqual(el('mTam').value, '4x2.5');
   el('mTam').value = '10x5'; el('mTam').ouvintes.change();
   tocar('A-02'); tocar('A-02');
   assert.strictEqual(el('mTam').value, '10x5', 'trocou à mão: a escolha não mexe mais');
   w.limparMapa(); tocar('M-01');
-  assert.strictEqual(el('mTam').value, 'placa', 'depois do Limpar, automático de novo');
+  assert.strictEqual(el('mTam').value, '4x2.5', 'depois do Limpar, automático de novo');
   w.limparMapa();
 
   /* ═══ B ═══ duas prévias: a nova chega antes da velha */
@@ -266,6 +268,45 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   w.umImprimir(); [ci] = gerar();
   assert.deepStrictEqual(ci && ci.corpo, { codigos: ['D-18-01-02'], registrar: true }, 'o Y ainda é cadastrado antes de imprimir');
   responder(ci, 200, daPlanta(ci)); await folga();
+
+  /* ═══ G ═══ a etiqueta pequena (4×2,5) sai na impressora da ETIQUETA DE PRODUTO (a do 🖨 do painel); sem ela, na Zebra */
+  {
+    const x = montar({ guardado: { gbkp_printer_etq: 'Zebra Produto' } });
+    const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl.feita = true; pl.res(x.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+    await folga();
+    assert.strictEqual(x.el('qzPequena').textContent, '🏷️ 4×2,5: Zebra Produto', 'o chip mostra a impressora da pequena');
+    const tocarX = (predio) => x.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio } }) } });
+    const imprimirX = async () => {
+      x.caixa.mapaPrevia(); let c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(x.resposta(200, daPlanta(c))); await folga();
+      x.caixa.mapaImprimir(); c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(x.resposta(200, daPlanta(c))); await folga();
+    };
+    tocarX('M-01'); await imprimirX();
+    tocarX('M-01'); tocarX('A-02'); await imprimirX();
+    assert.deepStrictEqual(x.destinos, ['Zebra Produto', 'Zebra ZD220'], 'a pequena na impressora da etiqueta de produto; a 10×15 na Zebra');
+    const y = montar();
+    assert.strictEqual(y.el('qzPequena').textContent, '🏷️ 4×2,5: a mesma Zebra');
+    const pl2 = y.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl2.feita = true; pl2.res(y.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+    await folga();
+    y.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'M-01' } }) } });
+    y.caixa.mapaPrevia(); let c = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(y.resposta(200, daPlanta(c))); await folga();
+    y.caixa.mapaImprimir(); c = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(y.resposta(200, daPlanta(c))); await folga();
+    assert.deepStrictEqual(y.destinos, ['Zebra ZD220'], 'sem a impressora da etiqueta de produto: a Zebra');
+    /* a faixa digitada: estante já vem na pequena; o um-só escolhe pelo tipo do endereço */
+    y.el('fTipo').value = 'estante'; y.caixa.ajustarPadroes();
+    assert.strictEqual(y.el('fTam').value, '4x2.5');
+    y.el('fTipo').value = 'palete'; y.caixa.ajustarPadroes();
+    assert.strictEqual(y.el('fTam').value, '10x15');
+    for (const [cod, tipo, tam] of [['M-01-02-01', 'estante', '4x2.5'], ['A-01-01-01', 'palete', '10x15']]) {
+      y.el('fUm').value = cod; y.caixa.umVer();
+      const v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true;
+      v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler(cod), { tipo }) })); await folga();
+      assert.strictEqual(y.el('fUmTam').value, tam, 'um-só ' + tipo + ': ' + tam);
+    }
+    y.el('fUm').value = 'M-03-01-01'; y.caixa.umVer();
+    let v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: null, codigo: 'M-03-01-01' })); await folga();
+    v = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); v.feita = true; v.res(y.resposta(200, daPlanta(v))); await folga();
+    assert.strictEqual(y.el('fUmTam').value, '4x2.5', 'um-só ainda não cadastrado, estante: a pequena');
+  }
 
   /* ═══ F ═══ a planta clicável (o desenho): abre na tela larga, encolhe na largura, tocar no prédio e no nome da rua */
   {

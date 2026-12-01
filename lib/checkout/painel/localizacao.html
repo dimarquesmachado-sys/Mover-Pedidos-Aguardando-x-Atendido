@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l4 (endereço A-03-02-01) — a contagem do galpão que começa em 01/12
+  LOCALIZAÇÃO (30/11/2026) · build l5 (01/12: a etiqueta pequena da bandeja, LOC-G030201; l4: endereço A-03-02-01) — a contagem do galpão que começa em 01/12
   O estoquista bipa a etiqueta da posição (LOC-A-03-02-01) e vê o que está contado lá: foto, título, SKU, EAN e a
   quantidade. Bipa o produto pra lançar o que contou ali (bipe cada unidade ou digite o total), corrige, tira, e move
   De → Para. Se bipar um PRODUTO no campo de cima, vê onde ele está contado no galpão, o total e o saldo do Bling.
@@ -101,13 +101,15 @@
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
-/* o endereço: Rua-Prédio-Nível-Apartamento, sempre as quatro partes (A-03-02-01; 1 ou 2 dígitos aceitos de quem digita) */
-const RE_END = /^(LOC-)?[A-Z]{1,2}-\d{1,2}-\d{1,2}-\d{1,2}$/i;
+/* o endereço: Rua-Prédio-Nível-Apartamento, sempre as quatro partes (A-03-02-01; 1 ou 2 dígitos aceitos de quem digita).
+   A etiqueta PEQUENA da bandeja (01/12, 4×2,5 cm) leva o código curto, sem os hífens do meio: LOC-G030201 — só com o LOC-
+   na frente (sem ele, "AB123456" é SKU) */
+const RE_END = /^(?:(LOC-)?[A-Z]{1,2}-\d{1,2}-\d{1,2}-\d{1,2}|LOC-[A-Z]{1,2}\d{6})$/i;
 /* a etiqueta de ANTES de 30/11 (LOC-A03-2-1): vai pro servidor como posição, e ele responde "formato antigo — reimprima"
    (sem isso, ela virava busca de produto e o aviso era "nada encontrado") */
 const RE_ANTIGO = /^(LOC-)?[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;
 const ehPosicao = (t) => RE_END.test(t) || RE_ANTIGO.test(t);
-const RE_ETIQUETA_NO_FIM = /LOC-(?:[A-Z]{1,2}-\d{2}-\d{2}-\d{2}|[A-Z]{1,2}\d{2}-\d(?:-[1-9])?)$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
+const RE_ETIQUETA_NO_FIM = /LOC-(?:[A-Z]{1,2}-\d{2}-\d{2}-\d{2}|[A-Z]{1,2}\d{6}|[A-Z]{1,2}\d{2}-\d(?:-[1-9])?)$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
 let atual = null;          /* { endereco, itens } — a posição aberta */
 let escolhido = null;      /* produto escolhido pra lançar na posição aberta */
 

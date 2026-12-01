@@ -1,0 +1,138 @@
+{
+ "origem": "Etiqueta pequena da bandeja da estante (01/12, o dono: \"um formato tipo de etiqueta de produto\") — 4×2,5 com o código curto LOC-A030201",
+ "_nota": "o Code 128 com o conjunto C no fim, o desenho 320×200, a leitura do código curto (servidor e Localização), a impressora da etiqueta de produto e o padrão das estantes",
+ "testes": [
+  "scripts/teste-galpao-etiqueta-bandeja.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 verificador sempre com o início B",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var soma = vals[0];",
+   "para": "    var soma = 104;"
+  },
+  {
+   "nome": "b2 sem o CODE C",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if (corpo.length) vals.push(99);",
+   "para": "      if (false) vals.push(99);"
+  },
+  {
+   "nome": "b3 dígitos ímpares no C",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (cauda.length % 2) cauda = cauda.slice(1);\n",
+   "para": ""
+  },
+  {
+   "nome": "b4 dois dígitos já vão pro C",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (cauda.length < 4) cauda = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "b5 o curto ignorado",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var cauda = curto ? (",
+   "para": "    var cauda = false ? ("
+  },
+  {
+   "nome": "b6 o curto com os hífens",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": ".replace(/-/g, ''); }",
+   "para": ".replace(/x/g, ''); }"
+  },
+  {
+   "nome": "b7 a pequena com a barra de 1 ponto",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "mods = code128(txt, true), mod = 2;",
+   "para": "mods = code128(txt, true), mod = 1;"
+  },
+  {
+   "nome": "b8 a pequena desenhada como a grande",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    if (tamanho === '4x2.5') return desenharPequena(ctx, e);\n",
+   "para": ""
+  },
+  {
+   "nome": "b9 a pequena girada",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "'4x2.5': { W: 320, H: 200, girar: false }",
+   "para": "'4x2.5': { W: 320, H: 200, girar: true }"
+  },
+  {
+   "nome": "b10 código curto sem o LOC- vira endereço",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "(comPrefixo ? RE_CURTO.exec(s) : null)",
+   "para": "RE_CURTO.exec(s)"
+  },
+  {
+   "nome": "b11 o servidor não lê o curto",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": " || (comPrefixo ? RE_CURTO.exec(s) : null);",
+   "para": ";"
+  },
+  {
+   "nome": "b12 o curto com 1 dígito",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "const RE_CURTO = /^([A-Z]{1,2})(\\d{2})(\\d{2})(\\d{2})$/;",
+   "para": "const RE_CURTO = /^([A-Z]{1,2})(\\d{1,2})(\\d{2})(\\d{2})$/;"
+  },
+  {
+   "nome": "b13 a Localização não abre o curto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "|LOC-[A-Z]{1,2}\\d{6})$/i;",
+   "para": ")$/i;"
+  },
+  {
+   "nome": "b14 o curto bipado no campo da quantidade vira número",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "\\d{2}-\\d{2}-\\d{2}|[A-Z]{1,2}\\d{6}|",
+   "para": "\\d{2}-\\d{2}-\\d{2}|"
+  },
+  {
+   "nome": "b15 a pequena na Zebra da postagem",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (tamanho === '4x2.5') {\n    let pe",
+   "para": "  if (false) {\n    let pe"
+  },
+  {
+   "nome": "b16 a impressão não sabe o formato",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "await imprimirZPL(lote.join('\\n'), tamanho);",
+   "para": "await imprimirZPL(lote.join('\\n'));"
+  },
+  {
+   "nome": "b17 estante no mapa volta pra placa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "? '4x2.5' : '10x15';",
+   "para": "? 'placa' : '10x15';"
+  },
+  {
+   "nome": "b18 estante na faixa volta pra placa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('fTam').value = est ? '4x2.5' : '10x15';",
+   "para": "  $('fTam').value = est ? 'placa' : '10x15';"
+  },
+  {
+   "nome": "b19 um-só cadastrado não olha o tipo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';   /* a bandeja",
+   "para": "    $('fUmTam').value = '10x15';   /* a bandeja"
+  },
+  {
+   "nome": "b20 um-só novo não olha o tipo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      $('fUmTam').value = umAtual.tipo === 'estante' ? '4x2.5' : '10x15';\n      mostrarPrevias(",
+   "para": "      mostrarPrevias("
+  },
+  {
+   "nome": "b21 o chip não mostra a impressora da pequena",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(p || 'a mesma Zebra')",
+   "para": "('a mesma Zebra')"
+  }
+ ]
+}

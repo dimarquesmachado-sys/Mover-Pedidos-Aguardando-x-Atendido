@@ -26,8 +26,8 @@
   {
    "nome": "g2 o LOC- do leitor não sai",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "  if (s.indexOf(PREFIXO_BARRAS) === 0) s = s.slice(PREFIXO_BARRAS.length);\n  const m = RE.exec(s);",
-   "para": "  const m = RE.exec(s);"
+   "de": "  if (comPrefixo) s = s.slice(PREFIXO_BARRAS.length);\n",
+   "para": ""
   },
   {
    "nome": "g16 a etiqueta antiga com LOC- não é reconhecida",
