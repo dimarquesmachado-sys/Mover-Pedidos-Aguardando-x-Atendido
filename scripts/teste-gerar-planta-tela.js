@@ -31,7 +31,8 @@ const base = [
   caixa(300, 151, 61, 56, ' display: flex', '<span><b>A-04</b><br>4 níveis</span>'),
   caixa(852, 286, 48, 128, ' background: #DFE7EF; border: 1.5px solid #8DA2B6', '<span>PP<br>6 níveis</span>'),
   caixa(856, 290, 40, 22, ' background: #FFFFFF; border: 1.5px solid #1D2B3A', 'E-02'),
-  caixa(509, 225, 150, 44, ' background: #17624A; border-radius: 10px', 'RUA A'),
+  caixa(509, 225, 150, 44, ' background: #17624A; border-radius: 10px; color: #FFFFFF', 'RUA A'),
+  caixa(1000, 500, 60, 120, ' background: #EEF1F4; border: 1.5px solid #B9C3CD; color: #3E4D5C', 'PORTÃO'),
   caixa(1121, 179, 50, 16, ' background: #5D3F80', 'RUA G'),
 ];
 const r = gerar(desenho(base));
@@ -49,6 +50,15 @@ assert.ok(!/Planta de endereçamento|Vista de cima|ESQUEMA SEM ESCALA|COMO LER|<
 assert.strictEqual(r.html.split('<div class="pl-desenho"').length - 1, 1);
 assert.strictEqual((r.html.match(/<div/g) || []).length, (r.html.match(/<\/div>/g) || []).length, 'as caixas fecham');
 
+/* 01/12 — o tema escuro (opção 3, contorno): nenhuma cor clara do desenho sobra; moldura escura; fora do estoque listrado
+   e tracejado; o nome da rua com letra escura no verde vivo */
+const TEMA = require('./gerar-planta-tela').TEMA;
+assert.deepStrictEqual(Object.keys(TEMA).filter((c) => TEMA[c] !== c && r.html.toUpperCase().includes(c)), [], 'nenhuma cor do desenho claro sobra');
+assert.ok(r.html.includes('height: 947px; background: #0f1528'), 'a moldura escura');
+assert.ok(r.html.includes('background: transparent repeating-linear-gradient(135deg, rgba(141,154,184,.15) 0 6px, transparent 6px 13px); border: 1.5px dashed #33405e; color: #6f7d9c">PORTÃO'), 'fora do estoque: listrado');
+assert.ok(r.html.includes('background: #3ddc84; border-radius: 10px; color: #0b1020">RUA A'), 'o nome da rua: letra escura no verde vivo');
+assert.ok(r.html.includes('background: transparent; border: 1.5px solid #5b7bb3'), 'o porta-palete só com a borda');
+
 /* o que ele recusa */
 const erro = (miolo) => { try { gerar(typeof miolo === 'string' ? miolo : desenho(miolo)); return 'gerou'; } catch (e) { return e.message; } };
 assert.strictEqual(erro('<html><body>nada</body></html>'), 'não achei o desenho (a moldura de 1587×1123) no arquivo');
@@ -58,5 +68,6 @@ assert.strictEqual(erro(base.concat(caixa(400, 151, 61, 56, '', '<b>A-06</b> e <
 assert.strictEqual(erro(base.concat(caixa(1000, 700, 40, 22, ' background: #FFFFFF', 'F-01'))), 'o selo F-01 não está dentro de nenhuma estrutura');
 assert.strictEqual(erro(base.concat('<script>x()</script>')), 'o desenho tem <script> ou marcador {{…}}');
 assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, '', '{{LOGO}}'))), 'o desenho tem <script> ou marcador {{…}}');
+assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, ' background: #123456', 'x'))), 'o desenho tem cor que o tema não conhece: #123456', 'cor nova no desenho: o tema tem que saber dela');
 
 console.log('ok — gerador da planta clicável: recorta título/selo/legenda, um botão por prédio (o selo avulso vale pela estrutura), um por rua, e recusa desenho que não entende');

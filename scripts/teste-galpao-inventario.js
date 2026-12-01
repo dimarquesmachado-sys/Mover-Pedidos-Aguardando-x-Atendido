@@ -443,6 +443,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { const fs = require('fs'), caminho = require.resolve('../lib/checkout/painel/localizacao'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
     assert.ok(HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/inventario-galpao.js'), 'utf8')) && HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/mapa-galpao.js'), 'utf8')) &&
       HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8')), 'os arquivos de produção inteiros');
+    assert.ok(HTML.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020}') && HTML.includes('.pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}') &&
+      /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(HTML), 'Localização: planta escura, verde e amarelo vivo');
     for (const pasta of ['amb-checkout-offline', 'good-checkout-offline']) assert.ok(tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js'))).includes('raiz.InventarioGalpao = api'), pasta);
     for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia/], ['inventario-galpao.js', /o inventário fecharia/], ['planta-galpao.html', /o desenho da planta tem <script>/]]) {
       const ler = fs.readFileSync;

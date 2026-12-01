@@ -10,12 +10,38 @@
      node scripts/gerar-planta-tela.js <planta-exportada.html>
 
    Mudou o galpão? Muda o desenho, lib/galpao-planta.js (os níveis e apartamentos) e roda isto de novo.
+
+   01/12 — O TEMA ESCURO (o dono escolheu a opção 3, "contorno"): o desenho é claro (é o que a equipe imprime); na tela ele
+   sai no tema da página — prédios só com a borda, letras claras, as ruas numa linha verde viva, as estantes em roxo, a
+   expedição em azul-petróleo (o amarelo fica só pra seleção do clique) e o que é FORA do estoque (estacionamento,
+   portões, insumos, banheiro) listrado de "bloqueado". As cores trocam aqui, depois de achar os prédios.
    scripts/teste-galpao-planta.js confere que cada prédio da planta tem UM botão no desenho e vice-versa.
    ═════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
 
-const MOLDURA = { x: 48, y: 128, w: 1184, h: 947 };   /* o retângulo do galpão no desenho (o resto é título e legenda) */
+const MOLDURA = { x: 48, y: 128, w: 1184, h: 947 };
+/* cor do desenho → cor na tela (escura). O que é fora do estoque e o texto dos nomes das ruas são tratados antes */
+const TEMA = {
+  '#DFE7EF': 'transparent', '#8DA2B6': '#5b7bb3', '#1D2B3A': '#e8ecf5', '#3E5368': '#8d9ab8', '#FFFFFF': '#0f1528', '#15232F': '#e8ecf5',
+  '#E2F1EA': 'transparent', '#17624A': '#3ddc84',
+  '#E5D9F0': 'transparent', '#A98BC6': '#9b7be0', '#4E3470': '#cbb6f2', '#F2ECF8': 'transparent', '#CDB8E0': '#6d55a0', '#5D3F80': '#9b7be0',
+  '#EEF1F4': 'transparent', '#B9C3CD': '#33405e', '#3E4D5C': '#6f7d9c',
+  '#F8E7C9': 'transparent', '#D8A65A': '#4fb3c8', '#6E460C': '#7fd3e6',
+  '#8FA0B0': '#273149',
+};
+const FORA = 'background: transparent repeating-linear-gradient(135deg, rgba(141,154,184,.15) 0 6px, transparent 6px 13px); border: 1.5px dashed #33405e';
+function escurecer(html) {
+  let h = html
+    .replace(/background: #EEF1F4; border: 1\.5px solid #B9C3CD/g, FORA)                                                       /* fora do estoque */
+    .replace(/(background: #(?:17624A|5D3F80);[^"]*color: )#FFFFFF/gi, '$1#0b1020');                                            /* nome da rua: letra escura no verde/roxo vivo */
+  h = h.replace(/#[0-9A-Fa-f]{6}\b/g, (c) => TEMA[c.toUpperCase()] || c);
+  const sobrou = Object.keys(TEMA).filter((c) => h.toUpperCase().indexOf(c) >= 0 && TEMA[c] !== c);
+  if (sobrou.length) throw new Error('cor do desenho sem tema: ' + sobrou.join(', '));
+  const nova = [...new Set((h.match(/#[0-9A-Fa-f]{6}\b/g) || []).map((c) => c.toUpperCase()))].filter((c) => !Object.values(TEMA).map((v) => v.toUpperCase()).concat(['#0F1528', '#0B1020', '#33405E']).includes(c));
+  if (nova.length) throw new Error('o desenho tem cor que o tema não conhece: ' + nova.join(', '));
+  return h;
+}   /* o retângulo do galpão no desenho (o resto é título e legenda) */
 const DESTINO = path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'planta-galpao.html');
 
 function gerar(fonte) {
@@ -64,8 +90,8 @@ function gerar(fonte) {
     '<!-- lib/checkout/painel/planta-galpao.html — GERADO por scripts/gerar-planta-tela.js a partir do desenho "Planta de',
     '     endereçamento do galpão" (não edite à mão: mude o desenho e gere de novo). O desenho do galpão como a equipe recebeu',
     '     + um botão por prédio (data-predio) e por nome de rua (data-grupo = a rua inteira). -->',
-    '<div class="pl-desenho" style="width: 1587px; height: 1123px; font-family: \'Inter\', system-ui, sans-serif; color: #15232F" data-moldura="' + [MOLDURA.x, MOLDURA.y, MOLDURA.w, MOLDURA.h].join(' ') + '">',
-    ...corpo,
+    '<div class="pl-desenho" style="width: 1587px; height: 1123px; font-family: \'Inter\', system-ui, sans-serif; color: #e8ecf5" data-moldura="' + [MOLDURA.x, MOLDURA.y, MOLDURA.w, MOLDURA.h].join(' ') + '">',
+    ...escurecer(corpo.join('\n')).split('\n'),
     ...ordem.map((c) => '<button type="button" class="pl" data-predio="' + c + '" aria-label="' + c + '" aria-pressed="false" style="' + bt(predios.get(c)) + '"></button>'),
     ...ruas.map((r) => { const rua = r.texto.slice(4); return '<button type="button" class="pl-rua" data-grupo="' + rua + ':todos" aria-label="rua ' + rua + ' inteira" title="rua ' + rua + ' inteira" style="' + bt(r) + '"></button>'; }),
     '</div>',
@@ -82,4 +108,4 @@ if (require.main === module) {
   fs.writeFileSync(DESTINO, r.html);
   console.log('planta-galpao.html: ' + r.predios + ' prédios, ' + r.ruas + ' ruas clicáveis');
 }
-module.exports = { gerar, MOLDURA };
+module.exports = { gerar, MOLDURA, TEMA };
