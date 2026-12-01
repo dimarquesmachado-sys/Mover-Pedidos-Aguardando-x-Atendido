@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l5 (01/12: a etiqueta pequena da bandeja, LOC-G030201; l4: endereço A-03-02-01) — a contagem do galpão que começa em 01/12
+  LOCALIZAÇÃO (30/11/2026) · build l6 (01/12: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
+  desenhado de frente e o produto aceso na planta com o De → Para; l5: a etiqueta pequena da bandeja, LOC-G030201; l4:
+  endereço A-03-02-01) — a contagem do galpão que começa em 01/12
   O estoquista bipa a etiqueta da posição (LOC-A-03-02-01) e vê o que está contado lá: foto, título, SKU, EAN e a
   quantidade. Bipa o produto pra lançar o que contou ali (bipe cada unidade ou digite o total), corrige, tira, e move
   De → Para. Se bipar um PRODUTO no campo de cima, vê onde ele está contado no galpão, o total e o saldo do Bling.
@@ -19,9 +21,10 @@
     --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{margin:0;background:var(--noite);color:var(--texto);
        font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
-  .wrap{max-width:820px;margin:0 auto}
+  .wrap{max-width:980px;margin:0 auto}
   .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
   .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
   .top h1{font-size:19px;font-weight:600;margin:0}
@@ -63,6 +66,67 @@
   .totais{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}
   .totais div{font-size:13px;color:var(--calmo)} .totais b{display:block;font-size:22px;color:var(--texto)}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6} .dica b{color:var(--texto)}
+  /* 01/12 — o INVENTÁRIO: o submenu (o jeito de achar o lugar), a planta, o mapa em lista e o prédio de frente */
+  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .modos button{padding:8px 13px;font-size:14px;background:var(--carta)}
+  .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
+  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px}
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9}
+  .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
+  .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
+       border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
+  .pl-desenho button.pl.tem{background:rgba(61,220,132,.28);border-color:#1f9d5a}
+  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#E0A100;outline:none}
+  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(242,179,61,.62);border:3px solid #C98A00}
+  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#E0A100;outline:none}
+  .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
+  .rua-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rua-cab b{font-size:16px} .rua-cab span{font-size:13px;color:var(--calmo)}
+  .rua-cab .rua-bt{margin-left:auto}
+  .rua button.rua-bt,.rua button.lado-bt{padding:5px 10px;font-size:12px;font-weight:600;background:var(--carta)}
+  .lado{display:flex;align-items:center;gap:8px;min-width:0}
+  .lado .lado-bt{flex:none;width:118px;white-space:normal;text-align:left;line-height:1.25}
+  .lado .vazio{font-size:12px;color:var(--calmo);padding:6px 0}
+  .cels{display:flex;gap:4px;overflow-x:auto;padding:3px 0;min-width:0}
+  .cel{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;min-height:44px;padding:5px 6px;
+       font-weight:700;font-size:13px;background:var(--carta);border-radius:7px}
+  .cel small{font-size:11px;font-weight:500;color:var(--calmo)}
+  .cel.tem{border-color:#1f9d5a;box-shadow:inset 0 -3px 0 #1f9d5a}
+  .cel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .cel[aria-pressed="true"] small{color:#4a3a10}
+  .corredor{display:flex;align-items:center;gap:8px;margin:4px 0 4px 126px;font-size:11px;font-weight:700;color:var(--calmo)}
+  .corredor i{flex:1;height:2px;background:var(--linha)}
+  .legenda{font-size:13px;color:var(--calmo);margin-top:8px}
+  .legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 8px}
+  .rk-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .rk-acoes button[aria-pressed="true"],.rk-nivel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .rack{display:grid;gap:5px;max-width:640px}
+  .rk-nivel{padding:6px 10px;font-size:14px}
+  .rk-pos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;min-height:52px;background:var(--carta2)}
+  .rk-pos b{font-size:13px} .rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}
+  .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small{color:#9be7bd}
+  .rk-pos.aberta{outline:3px solid var(--girassol);outline-offset:-1px}
+  .rk-grupo{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}
+  .rk-titulo{font-weight:700;margin:16px 0 4px}
+  .rk-pos-lista{border-top:1px solid var(--linha);padding:10px 0}
+  .rk-pos-cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .rk-pos-cab button{margin-left:auto;padding:6px 10px;font-size:13px}
+  .rk-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0 0}
+  .rk-nome{flex:1;min-width:0;word-break:break-word} .rk-nome .ids{display:block}
+  .rk-qtd{font-size:20px;font-weight:800;min-width:48px;text-align:right}
+  .lugar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linha)}
+  .lugar .cod{font-weight:800;font-size:17px;min-width:118px}
+  .lugar .q{font-size:20px;font-weight:800;min-width:40px}
+  .lugar button{padding:6px 10px;font-size:13px}
+  .lugar .sub{flex-basis:100%}
+  @media (max-width:600px){
+    .lado{flex-direction:column;align-items:stretch;gap:4px}
+    .lado .lado-bt{width:auto;align-self:flex-start}
+    .cels{flex-wrap:wrap;overflow-x:visible}
+    .corredor{margin-left:0}
+  }
 </style>
 </head>
 <body>
@@ -74,15 +138,46 @@
   </div>
   {{ATALHOS}}
 
-  <div class="carta">
-    <div class="linha">
-      <input id="fIr" class="grande" placeholder="Bipe a etiqueta da posição — ou um produto pra ver onde ele está" autocomplete="off" autocapitalize="characters">
-      <button class="principal" id="btIr">Abrir</button>
-    </div>
-    <div id="msgIr" class="msg"></div>
-    <div id="bling" class="bling"></div>
+  <!-- 01/12 — o INVENTÁRIO: o jeito de achar o lugar (o dono: "uns submenus, pra caso o funcionário queira um ou outro
+       modelo"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto -->
+  <div class="modos" role="tablist" aria-label="Como achar o lugar">
+    <button type="button" role="tab" data-modo="bipar" aria-selected="false">🔎 Bipar</button>
+    <button type="button" role="tab" data-modo="planta" aria-selected="false">🗺️ Planta</button>
+    <button type="button" role="tab" data-modo="mapa" aria-selected="false">☰ Mapa</button>
+    <button type="button" role="tab" data-modo="escolher" aria-selected="false">📋 Escolher</button>
+    <button type="button" role="tab" data-modo="tudo" aria-selected="false">📦 Todo o estoque</button>
   </div>
 
+  <!-- o campo de bipar fica SEMPRE (o leitor funciona em qualquer modo); o submenu escolhe o que aparece embaixo dele -->
+  <div class="carta">
+    <div class="linha">
+      <input id="fIr" class="grande" placeholder="Bipe a posição ou o produto — ou digite um prédio (A-02), uma rua (A), um SKU" autocomplete="off" autocapitalize="characters">
+      <button class="principal" id="btIr">Abrir</button>
+    </div>
+  </div>
+  <div class="carta" data-painel="planta" hidden>
+    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
+    <div class="legenda">Toque no prédio (ou no nome da rua).<i style="background:#1f9d5a"></i>tem coisa contada<i style="background:#f2b33d"></i>aberto / onde está o produto</div>
+  </div>
+  <div class="carta" data-painel="mapa" hidden>
+    <div id="mapa" class="mapa"></div>
+    <div class="legenda">Toque no prédio, num lado ou na rua inteira.<i style="background:#1f9d5a"></i>tem coisa contada</div>
+  </div>
+  <div class="carta" data-painel="escolher" hidden>
+    <div class="linha">
+      <select id="sPredio" aria-label="Prédio"></select>
+      <select id="sPos" aria-label="Posição"></select>
+    </div>
+  </div>
+  <div class="carta" data-painel="tudo" hidden>
+    <div class="linha"><input id="fTudo" class="grande" placeholder="Filtrar por nome, SKU ou EAN" autocomplete="off"></div>
+    <div id="resumoTudo" class="msg"></div>
+    <div id="tudo"></div>
+  </div>
+  <div id="msgIr" class="msg"></div>
+  <div id="bling" class="bling"></div>
+
+  <div id="predio" class="carta" hidden></div>
   <div id="local" class="carta" hidden></div>
   <div id="produto" class="carta" hidden></div>
 
@@ -98,6 +193,8 @@
   </div>
 </div>
 
+<script>/*{{MAPA_JS}}*/</script>
+<script>/*{{INVENTARIO_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -112,6 +209,11 @@ const ehPosicao = (t) => RE_END.test(t) || RE_ANTIGO.test(t);
 const RE_ETIQUETA_NO_FIM = /LOC-(?:[A-Z]{1,2}-\d{2}-\d{2}-\d{2}|[A-Z]{1,2}\d{6}|[A-Z]{1,2}\d{2}-\d(?:-[1-9])?)$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
 let atual = null;          /* { endereco, itens } — a posição aberta */
 let escolhido = null;      /* produto escolhido pra lançar na posição aberta */
+/* ── 01/12 — o INVENTÁRIO: a planta em dados (GET /enderecos-planta), o que está contado (GET /localizacao-tudo, indexado
+   por posição e por prédio), o prédio aberto (com o nível em foco), os prédios acesos (onde está o produto buscado, ou a
+   rua tocada) e o produto da busca (pro De → Para dele) ── */
+const M = window.MapaGalpao, INV = window.InventarioGalpao;
+let planta = null, porCodigo = {}, indice = null, predioAberto = null, focoNivel = null, acesos = [], produtoAtual = null;
 
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -151,7 +253,12 @@ function ir(){
   const t = $('fIr').value.trim();
   if (!t) return;
   $('fIr').value = '';
-  if (ehPosicao(t)) abrirLocal(t); else ondeEsta(t);
+  if (ehPosicao(t)) { abrirLocal(t); return; }
+  /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre */
+  const x = INV.interpretar(t, planta);
+  if (x && x.tipo === 'predio') abrirPredio(x.codigo);
+  else if (x && x.tipo === 'rua') abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'));
+  else ondeEsta(t);
 }
 
 async function abrirLocal(cod){
@@ -161,7 +268,10 @@ async function abrirLocal(cod){
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
     atual = { endereco: j.endereco, itens: j.itens }; escolhido = null;
     msg('msgIr', '');
-    $('produto').hidden = true;
+    $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
+    /* o prédio de frente fica em cima, com a posição aberta marcada — dá pra pular pra outra posição do prédio */
+    predioAberto = INV.predioDe(j.endereco.codigo); acesos = [];
+    desenharPredio(); marcar();
     desenharLocal();
     $('fAdd').focus();
   } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); }
@@ -294,6 +404,7 @@ async function recarregar(feito){
     atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [] }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
+    carregarTudo();   /* os números do prédio de frente, da planta e do "todo o estoque" */
   } catch (e) {   /* o que foi lançado JÁ está gravado — só a tela não atualizou */
     msg('msgIr', (feito || '') + ' · ⚠️ não consegui recarregar a posição (' + e.message + ') — bipe a etiqueta de novo', 'erro');
   }
@@ -403,17 +514,29 @@ async function ondeEsta(q){
       '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
       (b && b.produto ? '<div>Bling agora<b id="saldoProduto">…</b></div>' : '') + '</div>';
-    h += j.locais.length ? '<div class="locais">' + j.locais.map((l) => '<button data-acao="abrir" data-end="' + esc(l.endereco) + '">' + esc(l.endereco) + ' · ' + l.qtd + '</button>').join('') + '</div>' +
-      '<div class="quem" style="margin-top:6px">' + j.locais.map((l) => esc(l.endereco) + ': ' + esc(quando(l.contado_em)) + (l.contado_por ? ' por ' + esc(l.contado_por) : '')).join(' · ') + '</div>'
+    /* cada lugar com a quantidade, Abrir e ➡️ Mover daqui (De → Para, o dono 01/12); embaixo, a planta com os prédios dele
+       acesos — "bater o olho e ver onde no estoque está" */
+    h += j.locais.length ? '<div class="lugares">' + j.locais.map((l, i) => '<div class="lugar" data-l="' + i + '"><span class="cod">' + esc(l.endereco) + '</span>' +
+      '<span class="q">' + esc(l.qtd) + '</span><span class="quem">' + esc(quando(l.contado_em)) + (l.contado_por ? ' por ' + esc(l.contado_por) : '') + '</span>' +
+      '<button data-acao="abrir" data-end="' + esc(l.endereco) + '">Abrir</button><button data-acao="mover-prod" data-l="' + i + '">➡️ Mover daqui</button><div class="sub"></div></div>').join('') + '</div>' +
+      '<div class="rk-titulo">Onde está no galpão</div><div id="plantaProduto"></div>'
       : '<div class="msg">Ainda não foi contado em nenhuma posição.</div>';
+    plantaEm('casa');   /* a planta pode estar DENTRO do resultado anterior: sai antes de ele ser trocado (senão vai junto) */
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null;
+    produtoAtual = { sku: p.sku, consulta: q, locais: j.locais };
+    predioAberto = null; $('predio').hidden = true;
+    acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
+    marcar();
+    if (j.locais.length) plantaEm('produto');
     if (b && b.produto) saldoAoVivo(p.sku, 'saldoProduto');
   } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); }
 }
 
 /* ── cliques (um ouvinte só: nada de onclick montado em string com SKU dentro) ── */
 document.addEventListener('click', (ev) => {
+  const bm = ev.target.closest('button[data-modo]');
+  if (bm) { verModo(bm.dataset.modo); return; }
   const bt = ev.target.closest('button[data-acao]');
   if (!bt) return;
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
@@ -428,9 +551,187 @@ document.addEventListener('click', (ev) => {
   else if (a === 'tirar') tirar(i, bt);
   else if (a === 'abrir') abrirLocal(bt.dataset.end);
   else if (a === 'resubir') resubir(bt.dataset.sku);
+  else if (a === 'predio') { focoNivel = null; desenharPredio(); }
+  else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; desenharPredio(); }
+  else if (a === 'abrir-predio') abrirPredio(bt.dataset.predio);
+  else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
+  else if (a === 'salvar-mp') salvarMoverProduto(Number(bt.dataset.l));
 });
+
+/* ── 01/12 — o INVENTÁRIO ── */
+async function carregarPlanta(){
+  try {
+    const j = await api('/enderecos-planta');
+    if (!Array.isArray(j.ruas)) throw new Error('a planta veio vazia');
+    planta = j.ruas; porCodigo = {};
+    planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { porCodigo[p.codigo] = p; }));
+    $('mapa').innerHTML = M.html(planta, []);
+    /* prédio desenhado que não está nos dados fica travado (o teste garante que os dois batem) */
+    document.querySelectorAll('#planta .pl').forEach((b) => {
+      const p = porCodigo[b.dataset.predio];
+      b.disabled = !p;
+      b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + (p.aptos === 1 ? ' apartamento' : ' apartamentos') : b.dataset.predio + ': fora da planta';
+    });
+    $('sPredio').innerHTML = INV.opcoesPredios(planta); $('sPos').innerHTML = INV.opcoesPosicoes(null);
+    marcar(); ajustarPlanta();
+  } catch (e) { msg('msgIr', '⚠️ a planta não carregou: ' + e.message, 'erro'); }
+}
+/* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
+let vezTudo = 0;
+async function carregarTudo(){
+  const vez = ++vezTudo;
+  try {
+    const j = await api('/localizacao-tudo');
+    if (vez !== vezTudo) return;
+    indice = INV.indexar(j.produtos);
+    marcar();
+    if (predioAberto && !$('predio').hidden) desenharPredio();
+    desenharTudo();
+  } catch (e) { if (vez === vezTudo) $('resumoTudo').textContent = '⚠️ o estoque contado não carregou: ' + e.message; }
+}
+/* prédio com coisa contada = verde; o aberto, a rua tocada e onde está o produto buscado = amarelo */
+function marcar(){
+  const tem = (indice && indice.porPredio) || {};
+  const acende = new Set(acesos.concat(predioAberto ? [predioAberto] : []));
+  document.querySelectorAll('#planta .pl, #mapa .cel').forEach((b) => {
+    const c = b.dataset.predio;
+    b.classList.toggle('tem', !!tem[c]);
+    b.setAttribute('aria-pressed', String(acende.has(c)));
+  });
+}
+function tocarNoMapa(ev){
+  const b = ev.target.closest('button');
+  if (!b || !planta || b.disabled) return;
+  if (b.dataset.predio) abrirPredio(b.dataset.predio);
+  else if (b.dataset.grupo) {
+    const g = b.dataset.grupo.split(':');
+    abrirGrupo('Rua ' + g[0] + (g[1] === 'impar' ? ' · esquerda (ímpares)' : g[1] === 'par' ? ' · direita (pares)' : ''), M.grupo(planta, g[0], g[1]));
+  }
+}
+function abrirPredio(cod, nivel){
+  const p = porCodigo[cod]; if (!p) return;
+  predioAberto = cod; focoNivel = nivel == null ? null : Number(nivel); acesos = [];
+  atual = null; produtoAtual = null; $('local').hidden = true; $('produto').hidden = true; plantaEm('casa');
+  msg('msgIr', '');
+  desenharPredio(); marcar();
+}
+function desenharPredio(){
+  const p = porCodigo[predioAberto];
+  if (!p) { $('predio').hidden = true; return; }
+  $('predio').innerHTML = INV.vistaPredio(p, indice, { foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null });
+  $('predio').hidden = false;
+}
+function abrirGrupo(titulo, codigos){
+  predioAberto = null; acesos = codigos.slice(); atual = null; produtoAtual = null;
+  $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
+  $('predio').innerHTML = INV.vistaGrupo(titulo, codigos.map((c) => porCodigo[c]).filter(Boolean), indice); $('predio').hidden = false;
+  marcar();
+}
+function desenharTudo(){
+  if (!indice) { $('resumoTudo').textContent = 'carregando…'; return; }
+  const r = INV.tudoHtml(indice, $('fTudo').value, 300);
+  $('tudo').innerHTML = r.html;
+  $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '');
+}
+
+/* a planta é UMA só: mora no painel 🗺️ Planta e, na busca de um produto (fora do modo planta), desce pra dentro do
+   resultado com os prédios dele acesos */
+function plantaEm(onde){
+  const r = $('plantaRolagem'), casa = $('casaPlanta'), prod = $('plantaProduto');
+  const painelPlanta = document.querySelector('[data-painel="planta"]');
+  const alvo = onde === 'produto' && prod && painelPlanta && painelPlanta.hidden ? prod : casa;
+  if (r.parentNode !== alvo) alvo.appendChild(r);
+  ajustarPlanta();
+}
+/* encolhe o desenho pra largura de onde ele está, recortado na moldura do galpão; abaixo de 55% rola de lado */
+function ajustarPlanta(){
+  const d = document.querySelector('#planta .pl-desenho'), w = $('plantaRolagem').clientWidth;
+  if (!d || !w) return;
+  const [mx, my, mw, mh] = String(d.dataset.moldura || '0 0 1587 1123').split(' ').map(Number);
+  const k = Math.max(0.55, Math.min(1, w / mw));
+  d.style.transform = 'scale(' + k + ') translate(' + (-mx) + 'px,' + (-my) + 'px)';
+  $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';
+}
+
+/* o submenu: o que aparece embaixo do campo de bipar (o campo fica sempre) */
+const MODOS = ['bipar', 'planta', 'mapa', 'escolher', 'tudo'];
+function verModo(m){
+  if (MODOS.indexOf(m) < 0) m = 'bipar';
+  document.querySelectorAll('[data-painel]').forEach((d) => { d.hidden = d.dataset.painel !== m; });
+  document.querySelectorAll('.modos [data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
+  try { localStorage.setItem('localizacao_modo', m); } catch (e) { /* sem armazenamento: só não lembra */ }
+  /* com um produto na tela, a planta vai pro resultado — menos no modo planta, onde ela já está à vista (plantaEm decide) */
+  plantaEm(produtoAtual && !$('produto').hidden ? 'produto' : 'casa');
+  if (m === 'tudo') desenharTudo();
+}
+
+/* ── De → Para a partir do produto buscado: daquele lugar, quantas (o que tem lá ou outro número), pra onde (bipar,
+   digitar ou escolher na lista) ── */
+function lugarSub(i){ return $('produto').querySelector('.lugar[data-l="' + i + '"] .sub'); }
+function abrirMoverProduto(i){
+  const l = produtoAtual && produtoAtual.locais[i], s = lugarSub(i);
+  if (!l || !s) return;
+  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Para (bipe ou digite a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
+    '<label class="quem">ou escolha<br><select class="sp" aria-label="Prédio de destino">' + INV.opcoesPredios(planta) + '</select> ' +
+    '<select class="spos" aria-label="Posição de destino"><option value="">— posição —</option></select></label>' +
+    '<label class="quem">Quantas (de ' + l.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off"></label>' +
+    '<button class="principal" data-acao="salvar-mp" data-l="' + i + '">Mover</button></div><div class="msg" data-m></div></div>';
+  const para = s.querySelector('.para'), q = s.querySelector('.q');
+  q.value = String(l.qtd);
+  s.querySelector('.sp').addEventListener('change', (ev) => {
+    const p = porCodigo[ev.target.value];
+    s.querySelector('.spos').innerHTML = '<option value="">— posição —</option>' + (p ? INV.posicoesDe(p).slice().reverse().map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') : '');
+  });
+  s.querySelector('.spos').addEventListener('change', (ev) => { if (ev.target.value) { para.value = ev.target.value; q.focus(); } });
+  para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); q.focus(); q.select(); } });
+  q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });
+  para.focus();
+}
+async function salvarMoverProduto(i){
+  const l = produtoAtual && produtoAtual.locais[i], s = lugarSub(i);
+  if (!l || !s) return;
+  const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
+  if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
+  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ quantidade de 1 a ' + l.qtd, 'erro'); return; }
+  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;
+  await umEnvio(async () => {
+    aviso(m, 'movendo…');
+    try {
+      const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
+      mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
+      const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco;
+      await ondeEsta(consulta);
+      msg('msgIr', feito, 'ok');
+      carregarTudo();
+    } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
+  });
+}
+
 $('btIr').addEventListener('click', ir);
 $('fIr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ir(); });
+$('planta').addEventListener('click', tocarNoMapa);
+$('mapa').addEventListener('click', tocarNoMapa);
+$('sPredio').addEventListener('change', () => {
+  const c = $('sPredio').value;
+  $('sPos').innerHTML = INV.opcoesPosicoes(porCodigo[c] || null);
+  if (c) abrirPredio(c);
+});
+$('sPos').addEventListener('change', () => {
+  const c = $('sPredio').value, v = $('sPos').value;
+  if (!c || !v) return;
+  if (v === 'P') abrirPredio(c);
+  else if (v.indexOf('N:') === 0) abrirPredio(c, Number(v.slice(2)));
+  else abrirLocal(v);
+});
+$('fTudo').addEventListener('input', desenharTudo);
+window.addEventListener('resize', ajustarPlanta);
+/* sem escolha guardada: a planta na tela larga (o notebook), só o campo no celular */
+(function(){
+  let v = null; try { v = localStorage.getItem('localizacao_modo'); } catch (e) { /* segue com o padrão */ }
+  verModo(MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));
+})();
+carregarPlanta();
+carregarTudo();
 $('fIr').focus();
 </script>
 </body>

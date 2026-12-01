@@ -1,0 +1,267 @@
+'use strict';
+/* 01/12 — O INVENTÁRIO NA 📍 LOCALIZAÇÃO. O dono: "o funcionário vai abrir a planta de endereço, vai clicar no A-02, e
+   consegue ver os níveis, os apartamentos ou tudo… não deixando as outras opções também (bipagem, listagem, mapa)" e
+   "bipar ou digitar um SKU, ver quantas tem no estoque total, quantas em cada localização… acender no mapa, ficar
+   amarelo… e manejar um de-para desse produto, com aquelas quantidades ou outra, e escolher um lugar X que ele possa
+   escolher ou bipar".
+     A  as peças puras (lib/checkout/painel/inventario-galpao.js): índice, o prédio de frente, listas, escolher, ler
+     B  a TELA de verdade (o script que a rota entrega, com o mapa e o inventário injetados) numa caixa com DOM de mentira:
+        o submenu, a planta marcada, tocar no prédio/nível, digitar prédio/rua, o produto aceso com a planta descendo pro
+        resultado, o De → Para (bipando ou escolhendo), o escolher, o todo o estoque, lembrar o modo, resposta atrasada */
+const assert = require('assert');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const INV = require('../lib/checkout/painel/inventario-galpao');
+const P = require('../lib/galpao-planta');
+
+/* ═══ A ═══ */
+const PRODUTOS = [
+  { sku: 'LIXA-80', nome: 'Lixa 80', ean: '789001', img: null, total: 14, locais: [{ endereco: 'A-02-03-01', qtd: 10, contado_em: '2026-12-01T10:00:00Z', contado_por: 'joao' }, { endereco: 'A-03-01-02', qtd: 4 }] },
+  { sku: 'DISCO-115', nome: 'Disco de corte 115mm inox', ean: null, total: 11, locais: [{ endereco: 'A-02-01-02', qtd: 7 }, { endereco: 'G-03-02-01', qtd: 3 }, { endereco: 'A-02-05-02', qtd: 1 }] },
+  { sku: 'ARRUELA', nome: 'Arruela <b>', total: 2, locais: [{ endereco: 'A-02-03-01', qtd: 2 }, { endereco: 'A-02-04-01', qtd: 0 }] },
+];
+const ix = INV.indexar(PRODUTOS);
+assert.deepStrictEqual([INV.predioDe('A-02-03-01'), INV.predioDe('AB-12-01-09'), INV.predioDe('A-02'), INV.predioDe(null)], ['A-02', 'AB-12', null, null]);
+assert.deepStrictEqual(ix.porEnd['A-02-03-01'].map((x) => x.sku + '=' + x.qtd), ['ARRUELA=2', 'LIXA-80=10'], 'na posição, por nome');
+assert.strictEqual(ix.porEnd['A-02-04-01'], undefined, 'quantidade 0 não é lugar');
+assert.deepStrictEqual(ix.porPredio, { 'A-02': { skus: 3, unidades: 20, posicoes: 3 }, 'A-03': { skus: 1, unidades: 4, posicoes: 1 }, 'G-03': { skus: 1, unidades: 3, posicoes: 1 } });
+assert.deepStrictEqual(ix.produtos.map((p) => p.sku), ['ARRUELA', 'DISCO-115', 'LIXA-80'], 'todo o estoque por nome');
+assert.deepStrictEqual(INV.indexar(null), { produtos: [], porEnd: {}, porPredio: {} });
+const A02 = P.predio('A-02'), G03 = P.predio('G-03');
+assert.deepStrictEqual(INV.posicoesDe(G03), ['G-03-01-01', 'G-03-02-01', 'G-03-03-01', 'G-03-04-01', 'G-03-05-01']);
+assert.deepStrictEqual(INV.somar(ix, INV.posicoesDe(A02)), { skus: 3, unidades: 20, posicoes: 3 }, 'o mesmo SKU em duas posições do prédio conta uma vez');
+/* o prédio de frente: N06 em cima … N01 embaixo; apto 01 à esquerda */
+let h = INV.vistaPredio(A02, ix, {});
+assert.deepStrictEqual([...h.matchAll(/data-nivel="(\d+)"/g)].map((m) => m[1]), ['6', '5', '4', '3', '2', '1'], 'o nível de cima em cima');
+assert.deepStrictEqual([...h.matchAll(/class="rk-pos[^"]*" data-acao="abrir" data-end="([^"]+)"/g)].map((m) => m[1]).slice(0, 4), ['A-02-06-01', 'A-02-06-02', 'A-02-05-01', 'A-02-05-02'], 'apto 01 à esquerda');
+assert.deepStrictEqual([...h.matchAll(/class="rk-pos tem" data-acao="abrir" data-end="([^"]+)"/g)].map((m) => m[1]), ['A-02-05-02', 'A-02-03-01', 'A-02-01-02']);
+assert.ok(h.includes('<small>2 SKUs · 12 un.</small>') && h.includes('porta-palete · 6 níveis × 2 apartamentos · 3 SKUs · 20 un.'), 'os números da posição e do prédio');
+assert.ok(h.includes('aria-pressed="true">Prédio inteiro') && h.includes('Tudo no prédio A-02') && h.includes('Arruela &lt;b&gt;') && !h.includes('<b>Arruela'), 'prédio inteiro, escapado');
+assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-05-02', 'A-02-03-01', 'A-02-01-02'], 'a lista de cima pra baixo, só o que tem');
+h = INV.vistaPredio(A02, ix, { foco: 1, aberta: 'A-02-01-02' });
+assert.ok(h.includes('data-nivel="1" aria-pressed="true"') && h.includes('aria-pressed="false">Prédio inteiro') && h.includes('Nível 01 do A-02'));
+assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-01-02'], 'o nível em foco: só ele');
+assert.ok(/class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(h), 'a posição aberta marcada');
+h = INV.vistaPredio(G03, null, {});
+assert.ok(h.includes('estante · 5 níveis × 1 apartamento · nada contado ainda') && h.includes('<b>G-03-05-01</b><small>vazio</small>') && h.includes('Nada contado aqui ainda.'), 'estante: um por nível, o código no quadrado');
+assert.ok(/grid-template-columns:auto repeat\(1,/.test(h) && /grid-template-columns:auto repeat\(2,/.test(INV.vistaPredio(A02, ix, {})));
+h = INV.vistaGrupo('Rua A', [A02, P.predio('A-04')], ix);
+assert.ok(h.includes('data-predio="A-02"><b>A-02</b><small>3 SKUs · 20 un.</small>') && h.includes('data-predio="A-04"><b>A-04</b><small>vazio</small>') && /class="rk-pos tem" data-acao="abrir-predio" data-predio="A-02"/.test(h));
+/* todo o estoque: cada palavra tem que aparecer; teto */
+let t = INV.tudoHtml(ix, 'disco 115');
+assert.deepStrictEqual([t.total, t.mostrados, [...t.html.matchAll(/data-end="([^"]+)"/g)].map((m) => m[1])], [1, 1, ['A-02-01-02', 'G-03-02-01', 'A-02-05-02']]);
+assert.strictEqual((INV.tudoHtml(ix, '', 2).html.match(/class="rk-item"/g) || []).length, 2, 'o teto vale no desenho');
+assert.deepStrictEqual([INV.tudoHtml(ix, '').total, INV.tudoHtml(ix, '789001').total, INV.tudoHtml(ix, 'x y').total, INV.tudoHtml(ix, '', 2).mostrados], [3, 1, 0, 2]);
+assert.ok(INV.tudoHtml(ix, 'zzz').html.includes('Nada contado com "zzz".') && INV.tudoHtml(null, '').html.includes('Nada contado ainda.'));
+assert.ok(!/data-end="A-02-04-01"/.test(INV.tudoHtml(ix, 'arruela').html), 'lugar com 0 não aparece');
+/* escolher */
+const op = INV.opcoesPredios(P.ruas());
+assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 127]);
+assert.ok(op.indexOf('value="A-01"') < op.indexOf('value="A-02"'), 'na ordem do prédio');
+const pp = INV.opcoesPosicoes(A02);
+assert.deepStrictEqual([(pp.match(/<option/g) || []).length, /^<option value="P">A-02 · prédio inteiro/.test(pp), pp.indexOf('value="N:6"') < pp.indexOf('value="N:1"'), pp.includes('value="A-02-06-02"')], [1 + 6 + 12, true, true, true]);
+assert.ok(INV.opcoesPosicoes(null).includes('escolha o prédio primeiro'));
+/* o campo de cima: prédio e rua só se existem na planta */
+assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ', P.ruas()), INV.interpretar('Z-99', P.ruas()), INV.interpretar('I', P.ruas()), INV.interpretar('LIXA-80', P.ruas()), INV.interpretar('', P.ruas()), INV.interpretar('A-02', null)],
+  [{ tipo: 'predio', codigo: 'A-02' }, { tipo: 'rua', rua: 'G' }, null, null, null, null, null]);
+
+/* ═══ B ═══ a tela */
+const tela = require('../lib/checkout/painel/localizacao');
+const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+const BLOCOS = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+
+class El {
+  constructor(id) { this.id = id; this._html = ''; this.textContent = ''; this.value = ''; this.hidden = false; this.disabled = false; this.dataset = {}; this.style = {}; this.attrs = {}; this.ouvintes = {}; this.filhos = {}; this.parentNode = null; this.clientWidth = 0; this.classes = new Set(); this.title = ''; this.className = ''; }
+  set innerHTML(v) { if (this.aoTrocar) this.aoTrocar(); this._html = String(v); this.filhos = {}; }
+  get innerHTML() { return this._html; }
+  get classList() { const c = this.classes; return { toggle: (k, s) => (s ? c.add(k) : c.delete(k)), contains: (k) => c.has(k), add: (k) => c.add(k) }; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return this.attrs[k]; }
+  addEventListener(tp, f) { this.ouvintes[tp] = f; }
+  appendChild(c) { c.parentNode = this; return c; }
+  querySelector(sel) { return this.filhos[sel] || (this.filhos[sel] = new El(sel)); }
+  focus() {} select() {} scrollIntoView() {}
+}
+
+function montar(o) {
+  const opc = o || {}, els = {}, pedidos = [], guardado = Object.assign({}, opc.guardado);
+  const el = (id) => els[id] || (els[id] = new El(id));
+  const plBotoes = [...HTML.matchAll(/<button type="button" class="pl" data-predio="([^"]+)"/g)].map((m) => { const b = new El('pl'); b.dataset.predio = m[1]; return b; });
+  const paineis = ['planta', 'mapa', 'escolher', 'tudo'].map((n) => { const p = new El('painel-' + n); p.dataset.painel = n; return p; });
+  const modos = ['bipar', 'planta', 'mapa', 'escolher', 'tudo'].map((n) => { const b = new El('modo-' + n); b.dataset.modo = n; return b; });
+  const desenho = new El('desenho'); desenho.dataset.moldura = /data-moldura="([^"]+)"/.exec(HTML)[1];
+  const celulas = () => [...el('mapa').innerHTML.matchAll(/data-predio="([^"]+)" aria-pressed/g)].map((m) => { const k = 'cel-' + m[1]; if (!els[k]) { els[k] = new El(k); els[k].dataset.predio = m[1]; } return els[k]; });
+  el('plantaRolagem').parentNode = el('casaPlanta'); el('plantaRolagem').clientWidth = opc.largura || 946;
+  const ouvDoc = {}, ouvJan = {};
+  const document = {
+    getElementById: el, addEventListener: (tp, f) => { ouvDoc[tp] = f; },
+    querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '[data-painel="planta"]' ? paineis[0] : null),
+    querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : []),
+  };
+  const resposta = (st, obj) => ({ ok: st >= 200 && st < 300, status: st, json: async () => obj });
+  const rotas = Object.assign({
+    '/enderecos-planta': () => ({ ok: true, ruas: P.ruas() }),
+    '/localizacao-tudo': () => ({ ok: true, produtos: PRODUTOS }),
+  }, opc.rotas);
+  const fetch = async (u, op2) => {
+    const url = String(u), caminho = url.replace(/^\/[a-z-]+/, '').replace(/\?.*/, '');
+    const pedido = { url, caminho, corpo: op2 && op2.body ? JSON.parse(op2.body) : null };
+    pedidos.push(pedido);
+    if (opc.segurar && opc.segurar(pedido)) await new Promise((r) => { pedido.soltar = r; });
+    const f = rotas[caminho];
+    return resposta(200, f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho });
+  };
+  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, addEventListener: (tp, f) => { ouvJan[tp] = f; } };
+  const caixa = { document, fetch, window: janela, localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, console };
+  vm.createContext(caixa);
+  for (const b of BLOCOS.filter((x) => !x.includes("const MOD = '"))) vm.runInContext(b, caixa);
+  janela.MapaGalpao = caixa.MapaGalpao || janela.MapaGalpao; janela.InventarioGalpao = caixa.InventarioGalpao || INV;
+  vm.runInContext(BLOCOS.find((x) => x.includes("const MOD = '")), caixa);
+  /* um clique no documento (os botões montados em HTML: data-acao / data-modo) */
+  const clicar = (dados) => ouvDoc.click({ target: { closest: (sel) => (sel === 'button[data-modo]' ? (dados.modo ? { dataset: { modo: dados.modo } } : null) : (dados.modo ? null : { dataset: dados, closest: () => null })) } });
+  return { caixa, el, pedidos, guardado, plBotoes, paineis, modos, clicar, celulas, ouvJan };
+}
+const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) => setImmediate(r)); };
+
+(async () => {
+  const t1 = montar();
+  const { caixa: w, el, plBotoes, paineis, modos, clicar } = t1;
+  await folga();
+  const bp = (c) => plBotoes.find((b) => b.dataset.predio === c);
+  /* abre na planta (tela larga), com o campo de bipar sempre */
+  assert.deepStrictEqual(paineis.map((p) => p.dataset.painel + ':' + p.hidden), ['planta:false', 'mapa:true', 'escolher:true', 'tudo:true']);
+  assert.deepStrictEqual(modos.filter((b) => b.attrs['aria-selected'] === 'true').map((b) => b.dataset.modo), ['planta']);
+  assert.deepStrictEqual(plBotoes.filter((b) => b.classes.has('tem')).map((b) => b.dataset.predio).sort(), ['A-02', 'A-03', 'G-03'], 'a planta marca o que tem contado');
+  assert.deepStrictEqual([bp('A-02').title, bp('A-02').disabled, plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').length], ['A-02: 6 níveis × 2 apartamentos', false, 0]);
+  assert.ok(t1.celulas().filter((c) => c.classes.has('tem')).length === 3, 'o mapa em lista também');
+  assert.ok(el('sPredio').innerHTML.includes('value="A-02"') && el('sPos').innerHTML.includes('escolha o prédio primeiro'));
+  assert.ok(/^scale\(0\.79\d*\) translate\(-48px,-128px\)$/.test(el('desenho') && w.document.querySelector('#planta .pl-desenho').style.transform), 'a planta encolhida na largura');
+  /* tocar no prédio da planta → o prédio de frente; no nível → só ele (de novo → o prédio inteiro) */
+  el('planta').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'A-02' }, disabled: false }) } });
+  assert.ok(!el('predio').hidden && el('predio').innerHTML.includes('Tudo no prédio A-02') && bp('A-02').attrs['aria-pressed'] === 'true');
+  clicar({ acao: 'nivel', nivel: '3' });
+  assert.ok(el('predio').innerHTML.includes('Nível 03 do A-02'));
+  clicar({ acao: 'nivel', nivel: '3' });
+  assert.ok(el('predio').innerHTML.includes('Tudo no prédio A-02'), 'tocar de novo no nível volta pro prédio inteiro');
+  clicar({ acao: 'nivel', nivel: '2' }); clicar({ acao: 'predio' });
+  assert.ok(el('predio').innerHTML.includes('Tudo no prédio A-02'));
+  el('planta').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'A-04' }, disabled: true }) } });
+  assert.ok(el('predio').innerHTML.includes('A-02'), 'prédio travado não abre');
+  /* o nome da rua / um lado no mapa → os prédios dela, acesos */
+  el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { grupo: 'E:impar' } }) } });
+  assert.ok(el('predio').innerHTML.includes('Rua E · esquerda (ímpares)') && el('predio').innerHTML.includes('data-predio="E-03"'));
+  assert.deepStrictEqual(plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.dataset.predio).sort(), ['E-01', 'E-03']);
+  /* abrir uma posição pelo prédio: o prédio fica em cima, com ela marcada */
+  t1.pedidos.length = 0;
+  const rotasVer = (cod) => () => ({ ok: true, endereco: { codigo: cod, tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', qtd: 7, fila: {} }] });
+  /* (a rota de ver responde pelo código pedido) */
+  const t2 = montar({ rotas: { '/localizacao-ver': (p) => rotasVer(decodeURIComponent(p.url.split('codigo=')[1]).replace(/^LOC-/, ''))() } });
+  await folga();
+  t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+  assert.ok(!t2.el('local').hidden && !t2.el('predio').hidden && /class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t2.el('predio').innerHTML), 'a posição aberta, o prédio em cima');
+  /* digitar prédio e rua no campo; o resto é produto */
+  t2.el('fIr').value = 'a-3'; t2.caixa.ir();
+  assert.ok(t2.el('predio').innerHTML.includes('<span class="cod">A-03</span>') && t2.el('local').hidden);
+  t2.el('fIr').value = 'g'; t2.caixa.ir();
+  assert.ok(t2.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'));
+  t2.pedidos.length = 0; t2.el('fIr').value = 'I'; t2.caixa.ir(); await folga();
+  assert.ok(t2.pedidos.some((p) => p.caminho === '/buscar-produto'), '"I" não é rua (a planta não tem I): vira busca de produto');
+
+  /* o PRODUTO: os lugares com Mover daqui; a planta acende onde ele está; fora do modo planta, ela desce pro resultado */
+  const rotasProduto = {
+    '/buscar-produto': () => ({ ok: true, produto: { sku: 'LIXA-80', nome: 'Lixa 80', ean: '789001' } }),
+    '/localizacao-produto': () => ({ ok: true, sku: 'LIXA-80', total: 14, locais: PRODUTOS[0].locais, fila: {} }),
+    '/contagem-saldo': () => ({ ok: true, saldo: 9 }),
+    '/localizacao-mover': (p) => ({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: { ok: true, localizacao: 'x' } }),
+  };
+  const t3 = montar({ rotas: rotasProduto });
+  await folga();
+  const prod = t3.el('produto'), rol = t3.el('plantaRolagem');
+  let dentroNaTroca = 0;
+  prod.aoTrocar = () => { if (rol.parentNode === t3.el('plantaProduto')) dentroNaTroca++; };
+  t3.el('fIr').value = 'LIXA-80'; t3.caixa.ir(); await folga();
+  assert.deepStrictEqual([...prod.innerHTML.matchAll(/class="lugar" data-l="(\d)"><span class="cod">([^<]+)<\/span><span class="q">(\d+)/g)].map((m) => m[2] + '=' + m[3]), ['A-02-03-01=10', 'A-03-01-02=4']);
+  assert.deepStrictEqual(t3.plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.dataset.predio).sort(), ['A-02', 'A-03'], 'acende onde ele está');
+  assert.strictEqual(rol.parentNode, t3.el('casaPlanta'), 'no modo planta, a planta fica no lugar dela (já está à vista)');
+  t3.clicar({ modo: 'bipar' });
+  assert.strictEqual(rol.parentNode, t3.el('plantaProduto'), 'fora do modo planta, a planta desce pro resultado');
+  t3.el('fIr').value = 'LIXA-80'; t3.caixa.ir(); await folga();
+  assert.strictEqual(dentroNaTroca, 0, 'a planta sai do resultado ANTES de ele ser trocado (senão ia junto)');
+  assert.strictEqual(rol.parentNode, t3.el('plantaProduto'));
+  t3.clicar({ modo: 'planta' });
+  assert.strictEqual(rol.parentNode, t3.el('casaPlanta'), 'o modo planta leva ela de volta');
+  /* De → Para do lugar 1 (A-03-01-02, 4): escolhendo na lista */
+  t3.clicar({ acao: 'mover-prod', l: '1' });
+  const sub = prod.querySelector('.lugar[data-l="1"] .sub');
+  assert.ok(sub.innerHTML.includes('Quantas (de 4)') && sub.querySelector('.q').value === '4', 'a quantidade de lá já vem');
+  sub.querySelector('.sp').ouvintes.change({ target: { value: 'G-03' } });
+  assert.ok(sub.querySelector('.spos').innerHTML.includes('value="G-03-05-01"') && sub.querySelector('.spos').innerHTML.indexOf('G-03-05-01') < sub.querySelector('.spos').innerHTML.indexOf('G-03-01-01'));
+  sub.querySelector('.spos').ouvintes.change({ target: { value: 'G-03-04-01' } });
+  assert.strictEqual(sub.querySelector('.para').value, 'G-03-04-01', 'escolher preenche o destino');
+  sub.querySelector('.q').value = '5'; t3.pedidos.length = 0;
+  await t3.caixa.salvarMoverProduto(1);
+  assert.ok(/quantidade de 1 a 4/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'mais do que tem lá: não manda');
+  sub.querySelector('.para').value = 'XYZ'; sub.querySelector('.q').value = '3';
+  await t3.caixa.salvarMoverProduto(1);
+  assert.ok(/posição de destino/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'destino que não é posição: não manda');
+  sub.querySelector('.para').value = 'LOC-G030401';
+  const ma = t3.caixa.salvarMoverProduto(1), mb = t3.caixa.salvarMoverProduto(1);
+  await Promise.all([ma, mb]); await folga();
+  assert.strictEqual(t3.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'dois cliques, um movimento');
+  const mov = t3.pedidos.find((p) => p.caminho === '/localizacao-mover');
+  assert.deepStrictEqual(mov.corpo, { de: 'A-03-01-02', para: 'LOC-G030401', sku: 'LIXA-80', qtd: 3 }, 'bipou a etiqueta pequena: o servidor lê');
+  assert.ok(/^✅ 3 de LIXA-80: A-03-01-02 → LOC-G030401/.test(t3.el('msgIr').textContent));
+  assert.ok(t3.pedidos.filter((p) => p.caminho === '/localizacao-produto').length && t3.pedidos.some((p) => p.caminho === '/localizacao-tudo'), 'o produto e o inventário de novo');
+
+  /* 📋 escolher: prédio → nível → posição */
+  const t4 = montar({ rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'G-03-02-01', tipo: 'estante', nivel: 2 }, itens: [] }) } });
+  await folga();
+  t4.el('sPredio').value = 'G-03'; t4.el('sPredio').ouvintes.change();
+  assert.ok(t4.el('sPos').innerHTML.includes('value="N:5"') && t4.el('predio').innerHTML.includes('<span class="cod">G-03</span>'));
+  t4.el('sPos').value = 'N:2'; t4.el('sPos').ouvintes.change();
+  assert.ok(t4.el('predio').innerHTML.includes('Nível 02 do G-03'));
+  t4.el('sPos').value = 'P'; t4.el('sPos').ouvintes.change();
+  assert.ok(t4.el('predio').innerHTML.includes('Tudo no prédio G-03'));
+  t4.pedidos.length = 0; t4.el('sPos').value = 'G-03-02-01'; t4.el('sPos').ouvintes.change(); await folga();
+  assert.ok(t4.pedidos.some((p) => p.url.includes('/localizacao-ver?codigo=G-03-02-01')) && !t4.el('local').hidden);
+  /* 📦 todo o estoque, com filtro; lembrar o modo */
+  t4.clicar({ modo: 'tudo' });
+  assert.deepStrictEqual([t4.el('resumoTudo').textContent, t4.guardado.localizacao_modo, t4.paineis.find((p) => p.dataset.painel === 'tudo').hidden], ['3 produtos contados', 'tudo', false]);
+  t4.el('fTudo').value = 'disco 115'; t4.el('fTudo').ouvintes.input();
+  assert.ok(t4.el('resumoTudo').textContent === '1 produto contado' && t4.el('tudo').innerHTML.includes('data-end="G-03-02-01"'));
+  const t5 = montar({ guardado: { localizacao_modo: 'mapa' } }); await folga();
+  assert.deepStrictEqual(t5.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel), ['mapa'], 'lembra o modo');
+  const t6 = montar({ janela: 390, largura: 358 }); await folga();
+  assert.deepStrictEqual([t6.paineis.filter((p) => !p.hidden).length, t6.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo], [0, 'bipar'], 'celular: só o campo');
+  const t7 = montar({ guardado: { localizacao_modo: 'xpto' } }); await folga();
+  assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'planta', 'guardado estranho: o padrão da tela');
+  t7.caixa.verModo('xpto');
+  assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'bipar', 'modo desconhecido: só o campo');
+  /* o inventário recarregado: a resposta velha não passa por cima da nova */
+  let n = 0;
+  const t8 = montar({ segurar: (p) => p.caminho === '/localizacao-tudo', rotas: { '/localizacao-tudo': () => (++n === 1 ? { ok: true, produtos: PRODUTOS } : n === 2 ? { ok: true, produtos: [] } : { ok: true, produtos: PRODUTOS.slice(0, 1) }) } });
+  await folga();
+  const primeira = t8.pedidos.find((p) => p.caminho === '/localizacao-tudo');
+  t8.caixa.carregarTudo(); await folga();
+  const segunda = t8.pedidos.filter((p) => p.caminho === '/localizacao-tudo')[1];
+  segunda.soltar(); await folga();   /* a nova (2ª resposta: n=1 → PRODUTOS) */
+  primeira.soltar(); await folga();  /* a velha chega depois (n=2 → vazio) */
+  assert.deepStrictEqual(t8.plBotoes.filter((b) => b.classes.has('tem')).map((b) => b.dataset.predio).sort(), ['A-02', 'A-03', 'G-03'], 'a velha (vazia) não apagou a nova');
+
+  /* a montagem: o mapa, o inventário e a planta entram INTEIROS; um "</script" num deles fecharia a página no meio */
+  { const fs = require('fs'), caminho = require.resolve('../lib/checkout/painel/localizacao'), marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+    assert.ok(HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/inventario-galpao.js'), 'utf8')) && HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/mapa-galpao.js'), 'utf8')) &&
+      HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8')), 'os arquivos de produção inteiros');
+    for (const pasta of ['amb-checkout-offline', 'good-checkout-offline']) assert.ok(tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js'))).includes('raiz.InventarioGalpao = api'), pasta);
+    for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia/], ['inventario-galpao.js', /o inventário fecharia/], ['planta-galpao.html', /o desenho da planta tem <script>/]]) {
+      const ler = fs.readFileSync;
+      delete require.cache[caminho];
+      fs.readFileSync = function (f, ...resto) { const x = ler.call(fs, f, ...resto); return path.basename(String(f)) === qual ? x + '\n/* </script> */' : x; };
+      try { assert.throws(() => require(caminho).renderizar(marca), erro, qual); }
+      finally { fs.readFileSync = ler; delete require.cache[caminho]; }
+    }
+  }
+
+  console.log('ok — inventário na Localização: índice e prédio de frente (níveis de cima pra baixo, apto 01 à esquerda), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,256 @@
+{
+ "origem": "O inventário do galpão na 📍 Localização (01/12) — submenu, planta, prédio de frente, produto aceso, De → Para",
+ "_nota": "as peças puras (inventario-galpao.js), a tela (localizacao.html), a rota /localizacao-tudo e a montagem da página",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 lugar com 0 vira posição",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (!l || !(l.qtd > 0)) return;",
+   "para": "        if (!l) return;"
+  },
+  {
+   "nome": "i2 o mesmo SKU conta duas vezes no prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!r._sku[it.sku]) { r._sku[it.sku] = 1; r.skus++; }",
+   "para": "r.skus++;"
+  },
+  {
+   "nome": "i3 a posição sem ordem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      porEnd[end].sort(function (a, b) { return String(a.nome || a.sku).localeCompare(String(b.nome || b.sku), 'pt'); });\n",
+   "para": ""
+  },
+  {
+   "nome": "i4 o prédio de cabeça pra baixo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      var doNivel",
+   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      var doNivel"
+  },
+  {
+   "nome": "i5 a posição aberta sem marca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(o.aberta === c ? ' aberta' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "i6 o nível em foco mostra tudo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return foco == null || Number(c.slice(-5, -3)) === foco;",
+   "para": "return true;"
+  },
+  {
+   "nome": "i7 a lista de baixo pra cima",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "listaItens(indice, alvo.slice().reverse())",
+   "para": "listaItens(indice, alvo)"
+  },
+  {
+   "nome": "i8 o filtro acha com uma palavra só",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return palavras.every(function (w)",
+   "para": "return palavras.some(function (w)"
+  },
+  {
+   "nome": "i9 sem teto no todo o estoque",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var h = lista.slice(0, max).map(",
+   "para": "var h = lista.map("
+  },
+  {
+   "nome": "i10 lugar com 0 no todo o estoque",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "p.locais.filter(function (l) { return l.qtd > 0; }).map(",
+   "para": "p.locais.map("
+  },
+  {
+   "nome": "i11 prédio que não existe abre",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (m && existe[m[1] + '-' + dois(Number(m[2]))]) return",
+   "para": "if (m) return"
+  },
+  {
+   "nome": "i12 rua que não existe abre",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (/^[A-Z]{1,2}$/.test(s) && temRua[s]) return",
+   "para": "if (/^[A-Z]{1,2}$/.test(s)) return"
+  },
+  {
+   "nome": "i13 sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return String(s == null ? '' : s).replace(",
+   "para": "return String(s == null ? '' : s); ''.replace("
+  },
+  {
+   "nome": "i14 escolher: níveis de baixo pra cima",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      h += '<optgroup",
+   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      h += '<optgroup"
+  },
+  {
+   "nome": "l1 a planta não marca o que tem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "b.classList.toggle('tem', !!tem[c]);",
+   "para": "b.classList.toggle('tem', false);"
+  },
+  {
+   "nome": "l2 a planta vai junto quando o resultado troca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    plantaEm('casa');   /* a planta pode estar DENTRO",
+   "para": "    /* a planta pode estar DENTRO"
+  },
+  {
+   "nome": "l3 o produto não acende na planta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);",
+   "para": "    acesos = [];"
+  },
+  {
+   "nome": "l4 a planta não desce pro resultado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j.locais.length) plantaEm('produto');\n",
+   "para": ""
+  },
+  {
+   "nome": "l5 trocar de modo não leva a planta pro resultado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  plantaEm(produtoAtual && !$('produto').hidden ? 'produto' : 'casa');",
+   "para": "  plantaEm('casa');"
+  },
+  {
+   "nome": "l6 a planta sai do painel mesmo no modo planta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "prod && painelPlanta && painelPlanta.hidden ? prod : casa",
+   "para": "prod ? prod : casa"
+  },
+  {
+   "nome": "l7 o nível não alterna",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "focoNivel = focoNivel === n ? null : n;",
+   "para": "focoNivel = n;"
+  },
+  {
+   "nome": "l8 mover mais do que tem lá",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " || Number(v) > l.qtd) { aviso(m,",
+   "para": ") { aviso(m,"
+  },
+  {
+   "nome": "l9 mover do lugar errado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ de: l.endereco, para, sku, qtd: Number(v) }",
+   "para": "{ de: para, para, sku, qtd: Number(v) }"
+  },
+  {
+   "nome": "l10 o inventário velho passa por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTudo) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "l11 abrir a posição não mostra o prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    predioAberto = INV.predioDe(j.endereco.codigo); acesos = [];",
+   "para": "    acesos = [];"
+  },
+  {
+   "nome": "l12 digitar o prédio vira busca de produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (x && x.tipo === 'predio') abrirPredio(x.codigo);",
+   "para": "  if (false) abrirPredio(x.codigo);"
+  },
+  {
+   "nome": "l13 digitar a rua vira busca de produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (x && x.tipo === 'rua') abrirGrupo(",
+   "para": "  else if (false) abrirGrupo("
+  },
+  {
+   "nome": "l14 escolher o nível abre o prédio inteiro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (v.indexOf('N:') === 0) abrirPredio(c, Number(v.slice(2)));",
+   "para": "  else if (v.indexOf('N:') === 0) abrirPredio(c);"
+  },
+  {
+   "nome": "l15 o filtro do todo o estoque não escuta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('fTudo').addEventListener('input', desenharTudo);\n",
+   "para": ""
+  },
+  {
+   "nome": "l16 não lembra o modo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  try { localStorage.setItem('localizacao_modo', m); }",
+   "para": "  try { }"
+  },
+  {
+   "nome": "l17 notebook abre no campo, celular na planta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(window.innerWidth >= 900 ? 'planta' : 'bipar')",
+   "para": "(window.innerWidth >= 900 ? 'bipar' : 'planta')"
+  },
+  {
+   "nome": "l18 prédio travado abre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!b || !planta || b.disabled) return;\n  if (b.dataset.predio) abrirPredio",
+   "para": "  if (!b || !planta) return;\n  if (b.dataset.predio) abrirPredio"
+  },
+  {
+   "nome": "l19 lançar não recarrega o inventário",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    carregarTudo();   /* os números do prédio de frente",
+   "para": "    /* os números do prédio de frente"
+  },
+  {
+   "nome": "l20 o lado do mapa vira a rua inteira",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "M.grupo(planta, g[0], g[1]));\n  }",
+   "para": "M.grupo(planta, g[0], 'todos'));\n  }"
+  },
+  {
+   "nome": "r1 o contado zero entra no inventário",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const produtos = r.produtos.filter((x) => x.total > 0).map(",
+   "para": "const produtos = r.produtos.map("
+  },
+  {
+   "nome": "r2 a referência da aprovação vaza",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "locais: x.locais.map((l) => ({ endereco: l.endereco, qtd: l.qtd, contado_em: l.contado_em || null, contado_por: l.contado_por || null })) }));",
+   "para": "locais: x.locais, refs: x.refs }));"
+  },
+  {
+   "nome": "r3 sem a rota do inventário",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (method === 'GET' && p === prefixo + '/localizacao-tudo') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "j1 o inventário não entra na página",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": ".split('/*{{INVENTARIO_JS}}*/').join(_inv);",
+   "para": ";"
+  },
+  {
+   "nome": "j2 o desenho com <script> passa",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "  if (/<\\/?script|\\{\\{/i.test(_planta)) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "j3 o inventário com </script passa",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "  if (/<\\/script/i.test(_inv)) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "l21 dois cliques no Mover daqui movem duas vezes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;\n  await umEnvio(async () => {",
+   "para": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;\n  await (async (f) => f())(async () => {"
+  }
+ ]
+}

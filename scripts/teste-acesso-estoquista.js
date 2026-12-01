@@ -32,7 +32,10 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
      produto, preço, pedido ou cliente); é o estoquista quem toca nos prédios e imprime */
   '/enderecos-planta',
   /* 30/11: a Localização — o estoquista bipa a posição e lança o que contou (é ele quem conta) */
-  '/localizacao', '/localizacao-ver', '/localizacao-produto']);
+  '/localizacao', '/localizacao-ver', '/localizacao-produto',
+  /* 01/12: o inventário da Localização — o que está contado e onde (nome, SKU, EAN, foto, quantidade, quem e quando
+     contou); nada de preço nem da referência da aprovação */
+  '/localizacao-tudo']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 

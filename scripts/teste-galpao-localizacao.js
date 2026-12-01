@@ -543,20 +543,42 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([saldos(), ref('foto-2', 'A-01-02-02').bling], [[], 0], 'mover leva a foto, não tira outra');
     delete process.env[ENV]; }
 
+  /* 01/12 — o INVENTÁRIO da tela (GET /localizacao-tudo): o que está contado e onde, igual à soma da contagem; sem o
+     "contado zero" (não está em lugar nenhum), sem a referência da aprovação; com sessão; cada empresa a sua */
+  { const P = '/girassol-backup-offline', M = mundo('girassol-backup-offline', { bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } });
+    let x = await M.chama('GET', P + '/localizacao-tudo', null);
+    assert.deepStrictEqual([x.st, x.o.ok], [401, false], 'sem sessão');
+    x = await M.chama('GET', P + '/localizacao-tudo');
+    const base = GE.criar({ arquivo: path.join(tmp, 'girassol-backup-offline', 'galpao-estoque.json') }).resumo().produtos;
+    assert.ok(base.some((b) => b.total === 0) && base.some((b) => b.total > 0) && base.some((b) => b.refs && b.refs.length), 'o teste precisa de contado zero e de referência pra provar algo');
+    assert.deepStrictEqual(x.o.produtos.map((p) => [p.sku, p.total, p.locais.map((l) => l.endereco + '=' + l.qtd).join(',')]),
+      base.filter((b) => b.total > 0).map((b) => [b.sku, b.total, b.locais.map((l) => l.endereco + '=' + l.qtd).join(',')]), 'o mesmo da contagem, sem o contado zero');
+    assert.deepStrictEqual([...new Set(x.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais'], 'só o que a tela mostra');
+    assert.deepStrictEqual([...new Set(x.o.produtos.flatMap((p) => p.locais.map((l) => Object.keys(l).join(','))))], ['endereco,qtd,contado_em,contado_por']);
+    assert.ok(!/"refs?"|"bling"|"zerado"/.test(JSON.stringify(x.o)), 'nada da referência da aprovação');
+    const amb = await mundo('amb-checkout-offline', { bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } }).chama('GET', '/amb-checkout-offline/localizacao-tudo');
+    const baseAmb = GE.criar({ arquivo: path.join(tmp, 'amb-checkout-offline', 'galpao-estoque.json') }).resumo().produtos.filter((b) => b.total > 0);
+    assert.deepStrictEqual([amb.st, amb.o.produtos.map((p) => p.sku + '=' + p.total)], [200, baseAmb.map((b) => b.sku + '=' + b.total)], 'a AMB vê a contagem DELA');
+    assert.notDeepStrictEqual(amb.o.produtos, x.o.produtos, 'e não a da Girassol'); }
+
   /* cada empresa no arquivo DELA: o que a Girassol contou não aparece na AMB */
   assert.deepStrictEqual(GE.criar({ arquivo: path.join(tmp, 'girassol-backup-offline', 'galpao-estoque.json') }).ondeEsta('novo').total, 7);
   { const d = readJson(path.join(tmp, 'amb-checkout-offline', 'galpao-estoque.json')); assert.ok(d && !JSON.stringify(d).includes('ABC-1')); }
 
   /* ═══ D — a tela, o código dela rodado aqui ═══ */
   const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  /* 01/12: o mapa e o inventário entram antes, inteiros (os arquivos de produção); o da tela é o que tem o MOD */
+  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length], [3, 1, 1]);
+  const scripts = blocos.filter((b) => b.includes("const MOD = '"));
   assert.strictEqual(scripts.length, 1);
   const el = () => ({ addEventListener() {}, focus() {}, select() { this.sel = true; }, setSelectionRange(a, b) { this.sel = a === 0 && b > 0 && b === this.value.length; },
-    dataset: {}, style: {}, value: '', textContent: '', className: '', innerHTML: '' });
+    dataset: {}, style: {}, value: '', textContent: '', className: '', innerHTML: '', classList: { toggle() {} }, setAttribute() {}, appendChild(c) { c.parentNode = this; }, clientWidth: 0 });
   const elems = {};
-  const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {} };
+  const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
+  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {} };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a));
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -618,9 +640,11 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   /* um envio por vez (Codex #1020): mover 2 de 10 com dois cliques antes da resposta NÃO move 4 */
   { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
     elems.local = Object.assign(el(), { querySelector: () => subEl });
-    const pedidos = []; let soltar = [];
+    const pedidos = []; let soltar = [], tudo = 0;
     respostaFetch = async (u, o) => {
       const caminho = String(u).replace(/\?.*/, '');
+      /* 01/12: depois de cada lançamento/movimento a tela recarrega o inventário (o prédio de frente, a planta) */
+      if (caminho.endsWith('/localizacao-tudo')) { tudo++; return { ok: true, status: 200, json: async () => ({ ok: true, produtos: [] }) }; }
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 0, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) };
       pedidos.push(caminho);
       await new Promise((ok) => soltar.push(ok));
@@ -633,6 +657,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual(pedidos, ['/girassol-backup-offline/localizacao-mover'], 'o 2º clique não mandou de novo');
     soltar.forEach((s) => s()); soltar = []; await Promise.all([m1, m2]);
+    assert.strictEqual(tudo, 1, 'moveu: o inventário da tela recarrega');
     /* depois da resposta, um novo mover vai */
     F.abrirMover(0); partes['.para'].value = 'A-01-01-02'; partes['.q'].value = '1';
     const m3 = F.salvarMover(0); await new Promise((ok) => setTimeout(ok, 10));
