@@ -1,0 +1,466 @@
+{
+ "origem": "A 📍 Localização mais rápida e mais larga (01/12 — o dono: \"pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto… N01 tá estranho, escreve NÍVEL 01, e a localização inteira dele ao lado… quando eu bipo uma localização ou seleciono no mapa, faz a telinha descer já pro card embaixo que mostra o prédio… coloca um título no card… apartamento 01 (esquerda), apartamento 02 (direita)… a tela tá muito enxuta no notebook… aquele botãozinho igual tem no dashboard… Não está aqui adiciona (deletar)\")",
+ "_nota": "lib/checkout/painel/localizacao.html e inventario-galpao.js: os formulários abertos, os nomes por extenso, a rolagem pro card do prédio, os títulos, a largura e os botões ▲ ⌂ ▼",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o nível volta a ser N01",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\">NÍVEL ' + dois(n) + '</button>';",
+   "para": "'\">N' + dois(n) + '</button>';"
+  },
+  {
+   "nome": "r2 o quadrado volta a dizer só \"apto 01\" (sem o endereço inteiro)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<b>' + esc(c) + '</b><span class=\"rk-ap\">'",
+   "para": "'<b>' + (p.aptos > 1 ? 'apto ' + dois(i + 1) : esc(c)) + '</b><span class=\"rk-ap\">'"
+  },
+  {
+   "nome": "r3 o quadrado sem o apartamento por extenso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'</b><span class=\"rk-ap\">' + esc(nomeApto(p, i + 1)) + '</span><small>'",
+   "para": "'</b><small>'"
+  },
+  {
+   "nome": "r4 os lados trocados",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "lado = a === 1 ? ' (esquerda)' : (a === 2 ? ' (direita)' : '');",
+   "para": "lado = a === 1 ? ' (direita)' : (a === 2 ? ' (esquerda)' : '');"
+  },
+  {
+   "nome": "r5 a estante ganha lado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (p && p.tipo !== 'estante' && Number(p.aptos) === 2)",
+   "para": "if (p && Number(p.aptos) === 2)"
+  },
+  {
+   "nome": "r6 três paletes ganham lado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (p && p.tipo !== 'estante' && Number(p.aptos) === 2)",
+   "para": "if (p && p.tipo !== 'estante' && Number(p.aptos) >= 2)"
+  },
+  {
+   "nome": "r7 um palete só ganha lado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (p && p.tipo !== 'estante' && Number(p.aptos) === 2)",
+   "para": "if (p && p.tipo !== 'estante')"
+  },
+  {
+   "nome": "r8 sem o prédio (a planta não chegou) quebra",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (p && p.tipo !== 'estante' && Number(p.aptos) === 2)",
+   "para": "if (p.tipo !== 'estante' && Number(p.aptos) === 2)"
+  },
+  {
+   "nome": "r9 o apartamento sem o zero na frente",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return 'apartamento ' + dois(a) + lado;",
+   "para": "return 'apartamento ' + a + lado;"
+  },
+  {
+   "nome": "r10 o card do prédio sem título",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var h = '<div class=\"carta-tit\">🏢 Prédio — visto de frente</div><div class=\"cab\"><span class=\"cod\">'",
+   "para": "var h = '<div class=\"cab\"><span class=\"cod\">'"
+  },
+  {
+   "nome": "r11 o card da rua sem título",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var h = '<div class=\"carta-tit\">🛣️ Prédios da rua</div><div class=\"cab\"><span class=\"cod\">'",
+   "para": "var h = '<div class=\"cab\"><span class=\"cod\">'"
+  },
+  {
+   "nome": "r12 a seta pra baixo fica presa no card em que já está",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (t[i] > y + 4) { alvo = t[i]; break; }",
+   "para": "if (t[i] >= y) { alvo = t[i]; break; }"
+  },
+  {
+   "nome": "r13 a seta pra cima fica presa no card em que já está",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (t[i] < y - 4) { alvo = t[i]; break; }",
+   "para": "if (t[i] <= y) { alvo = t[i]; break; }"
+  },
+  {
+   "nome": "r14 depois do último card a seta pra baixo não vai pro fim",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (alvo == null) alvo = fim; }",
+   "para": "if (alvo == null) alvo = y; }"
+  },
+  {
+   "nome": "r15 antes do primeiro card a seta pra cima não vai pro alto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (alvo == null) alvo = 0; }",
+   "para": "if (alvo == null) alvo = y; }"
+  },
+  {
+   "nome": "r16 os topos fora de ordem confundem a seta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var t = (topos || []).slice().sort(function (a, b) { return a - b; });",
+   "para": "var t = (topos || []).slice();"
+  },
+  {
+   "nome": "r17 a seta pode mandar rolar pra antes do alto da página",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return Math.max(0, Number(alvo) || 0);",
+   "para": "return Number(alvo) || 0;"
+  },
+  {
+   "nome": "t1 o Contei sem o campo na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"qc\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"bipe ou digite\"></label>'",
+   "para": "</label>'"
+  },
+  {
+   "nome": "t2 o Mover sem o campo do destino na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n      '<label class=\"quem\">Quantas (de ' + esc(x.qtd)",
+   "para": "</label>' +\n      '<label class=\"quem\">Quantas (de ' + esc(x.qtd)"
+  },
+  {
+   "nome": "t3 o Mover sem a quantidade toda já no campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\" value=\"' + esc(x.qtd) + '\"></label>'",
+   "para": "<input class=\"qm\" inputmode=\"numeric\" autocomplete=\"off\"></label>'"
+  },
+  {
+   "nome": "t4 o (deletar) some do botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "🗑️ Não está aqui (deletar)</button></div></div>';",
+   "para": "🗑️ Não está aqui</button></div></div>';"
+  },
+  {
+   "nome": "t5 o card da posição sem título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "let h = '<div class=\"carta-tit\">📦 Apartamento — produtos desta posição</div><div class=\"cab\"><span class=\"cod\">'",
+   "para": "let h = '<div class=\"cab\"><span class=\"cod\">'"
+  },
+  {
+   "nome": "t6 a posição volta a dizer \"apto 1\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto))",
+   "para": "'apto ' + esc(e.apto)"
+  },
+  {
+   "nome": "t7 o lado do apartamento da posição sem olhar o prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)",
+   "para": "INV.nomeApto(null, e.apto)"
+  },
+  {
+   "nome": "t8 o nível da posição sem o zero na frente",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "esc(String(e.nivel).padStart(2, '0'))",
+   "para": "esc(e.nivel)"
+  },
+  {
+   "nome": "t9 Enter no Contei não grava",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (c.classList.contains('qc')) { ev.preventDefault(); salvarContei(i); }",
+   "para": "if (c.classList.contains('qc')) { ev.preventDefault(); }"
+  },
+  {
+   "nome": "t10 Enter no \"Para\" já move (sem passar pela quantidade)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ ev.preventDefault(); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }",
+   "para": "{ ev.preventDefault(); salvarMover(i); }"
+  },
+  {
+   "nome": "t11 Enter no \"Para\" não seleciona a quantidade",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }",
+   "para": "const q = sub(i).querySelector('.qm'); q.focus(); }"
+  },
+  {
+   "nome": "t12 Enter no \"Quantas\" não move",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "else if (c.classList.contains('qm')) { ev.preventDefault(); salvarMover(i); }",
+   "para": "else if (c.classList.contains('qm')) { ev.preventDefault(); }"
+  },
+  {
+   "nome": "t13 qualquer tecla grava",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (ev.key !== 'Enter') return;\n  const c = ev.target, item",
+   "para": "  const c = ev.target, item"
+  },
+  {
+   "nome": "t14 Enter num produto que não está na tela quebra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!atual || !atual.itens[i]) return;   /* só os campos de um produto que está na tela */\n",
+   "para": ""
+  },
+  {
+   "nome": "t15 o ouvinte das teclas não é ligado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('local').addEventListener('keydown', teclaNaPosicao);\n",
+   "para": ""
+  },
+  {
+   "nome": "t16 o aviso do Contei aparece no do Mover",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mc]'),",
+   "para": "campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mm]'),"
+  },
+  {
+   "nome": "t17 o Contei valida o campo do Mover",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "campoQtd(s.querySelector('.qc'), x,",
+   "para": "campoQtd(s.querySelector('.qm'), x,"
+  },
+  {
+   "nome": "t18 o Contei grava a quantidade do campo do Mover",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "m = s.querySelector('[data-mc]'), v = s.querySelector('.qc').value.trim();",
+   "para": "m = s.querySelector('[data-mc]'), v = s.querySelector('.qm').value.trim();"
+  },
+  {
+   "nome": "t19 o Mover leva a quantidade do campo do Contei",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "v = s.querySelector('.qm').value.trim();\n  if (!ehPosicao(para))",
+   "para": "v = s.querySelector('.qc').value.trim();\n  if (!ehPosicao(para))"
+  },
+  {
+   "nome": "t20 o aviso do Mover aparece no do Contei",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mm]');",
+   "para": "const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mc]');"
+  },
+  {
+   "nome": "t21 bipou a posição e a tela não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (ehPosicao(t)) { abrirLocal(t, true); return; }",
+   "para": "  if (ehPosicao(t)) { abrirLocal(t); return; }"
+  },
+  {
+   "nome": "t22 o foco puxa a tela pro campo do produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('fAdd').focus(rolar ? { preventScroll: true } : undefined);",
+   "para": "$('fAdd').focus();"
+  },
+  {
+   "nome": "t23 o foco sem puxar a tela até quando ela não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('fAdd').focus(rolar ? { preventScroll: true } : undefined);",
+   "para": "$('fAdd').focus({ preventScroll: true });"
+  },
+  {
+   "nome": "t24 a posição pedida com rolar não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (rolar) descerProPredio();\n  } catch (e) { if (vez === vezTela) msg('msgIr'",
+   "para": "  } catch (e) { if (vez === vezTela) msg('msgIr'"
+  },
+  {
+   "nome": "t25 a posição aberta de dentro do card também desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (rolar) descerProPredio();\n  } catch (e) { if (vez === vezTela) msg('msgIr'",
+   "para": "    descerProPredio();\n  } catch (e) { if (vez === vezTela) msg('msgIr'"
+  },
+  {
+   "nome": "t26 aberta de fora do card (todo o estoque, lugares do produto) não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "abrirLocal(bt.dataset.end, fora); }",
+   "para": "abrirLocal(bt.dataset.end); }"
+  },
+  {
+   "nome": "t27 o prédio digitado não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ abrirPredio(x.codigo); descerProPredio(); }",
+   "para": "{ abrirPredio(x.codigo); }"
+  },
+  {
+   "nome": "t28 a rua digitada não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.rua + ':todos'); descerProPredio(); }",
+   "para": "x.rua + ':todos'); }"
+  },
+  {
+   "nome": "t29 a planta tocada não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else descerProPredio();\n}",
+   "para": "}"
+  },
+  {
+   "nome": "t30 o ☰ Mapa leva o prédio pro alto (some a fileira tocada)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (naLista) $('detalhe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });\n  else descerProPredio();",
+   "para": "  descerProPredio();"
+  },
+  {
+   "nome": "t31 escolher o prédio na lista não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c) { abrirPredio(c); descerProPredio(); }",
+   "para": "  if (c) { abrirPredio(c); }"
+  },
+  {
+   "nome": "t32 escolher \"prédio inteiro\" não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (v === 'P') { abrirPredio(c); descerProPredio(); }",
+   "para": "  if (v === 'P') { abrirPredio(c); }"
+  },
+  {
+   "nome": "t33 escolher o nível não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ abrirPredio(c, Number(v.slice(2))); descerProPredio(); }",
+   "para": "{ abrirPredio(c, Number(v.slice(2))); }"
+  },
+  {
+   "nome": "t34 escolher a posição na lista não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else abrirLocal(v, true);\n});",
+   "para": "  else abrirLocal(v);\n});"
+  },
+  {
+   "nome": "t35 bipou outra posição no campo do produto e não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */",
+   "para": "abrirLocal(q); return; }   /* bipou outra posição: abre ela */"
+  },
+  {
+   "nome": "t36 o prédio aberto de fora do card não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }",
+   "para": "abrirPredio(bt.dataset.predio); }"
+  },
+  {
+   "nome": "t37 o prédio aberto pela lista da rua (dentro do card) desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }",
+   "para": "abrirPredio(bt.dataset.predio); descerProPredio(); }"
+  },
+  {
+   "nome": "t38 desce só o bastante pra aparecer (não leva o card pro alto)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "scrollIntoView({ block: 'start', behavior: 'smooth' });",
+   "para": "scrollIntoView({ block: 'nearest', behavior: 'smooth' });"
+  },
+  {
+   "nome": "t39 sem o prédio desenhado não desce pra posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  (!$('predio').hidden ? $('predio') : $('local')).scrollIntoView(",
+   "para": "  $('predio').scrollIntoView("
+  },
+  {
+   "nome": "t40 desce sempre pra posição (nunca pro prédio)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  (!$('predio').hidden ? $('predio') : $('local')).scrollIntoView(",
+   "para": "  $('local').scrollIntoView("
+  },
+  {
+   "nome": "t41 as setas com o sentido trocado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "else if (a === 'nav') irCard(Number(bt.dataset.nav));",
+   "para": "else if (a === 'nav') irCard(-Number(bt.dataset.nav));"
+  },
+  {
+   "nome": "t42 o clique nas setas não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'nav') irCard(Number(bt.dataset.nav));\n",
+   "para": ""
+  },
+  {
+   "nome": "t43 o ⌂ não volta pro alto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!sentido) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }",
+   "para": "  if (!sentido) return;"
+  },
+  {
+   "nome": "t44 o card escondido conta como parada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".filter((c) => c.offsetParent !== null)\n",
+   "para": "\n"
+  },
+  {
+   "nome": "t45 sem o respiro acima do card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".map((c) => c.getBoundingClientRect().top + y - 10);",
+   "para": ".map((c) => c.getBoundingClientRect().top + y);"
+  },
+  {
+   "nome": "t46 a conta dos topos esquece o quanto a tela já rolou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".map((c) => c.getBoundingClientRect().top + y - 10);",
+   "para": ".map((c) => c.getBoundingClientRect().top - 10);"
+  },
+  {
+   "nome": "t47 depois do último card não usa a altura da página",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.alvoCard(topos, y, sentido, document.documentElement.scrollHeight)",
+   "para": "INV.alvoCard(topos, y, sentido, 0)"
+  },
+  {
+   "nome": "t48 as setas pulam de uma vez (sem a rolagem suave)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "sentido, document.documentElement.scrollHeight), behavior: 'smooth' });",
+   "para": "sentido, document.documentElement.scrollHeight) });"
+  },
+  {
+   "nome": "t49 o ⌂ nunca apaga",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "noTopo = (window.pageYOffset || 0) < 120;",
+   "para": "noTopo = false;"
+  },
+  {
+   "nome": "t50 o ⌂ sempre apagado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "noTopo = (window.pageYOffset || 0) < 120;",
+   "para": "noTopo = true;"
+  },
+  {
+   "nome": "t51 o ⌂ apagado mas ainda clicável",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "b.style.pointerEvents = noTopo ? 'none' : '';",
+   "para": "b.style.pointerEvents = '';"
+  },
+  {
+   "nome": "t52 o ⌂ não acompanha a rolagem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "window.addEventListener('scroll', acenderTopo, { passive: true });\n",
+   "para": ""
+  },
+  {
+   "nome": "t53 o ⌂ nasce aceso com a tela no alto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "window.addEventListener('scroll', acenderTopo, { passive: true });\nacenderTopo();",
+   "para": "window.addEventListener('scroll', acenderTopo, { passive: true });"
+  },
+  {
+   "nome": "t54 a tela volta a 980 de largura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".wrap{max-width:1500px;margin:0 auto}",
+   "para": ".wrap{max-width:980px;margin:0 auto}"
+  },
+  {
+   "nome": "t55 sem a folga da coluna de botões na tela larga",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }\n",
+   "para": ""
+  },
+  {
+   "nome": "t56 a grade do prédio volta ao teto de 640",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".rack{display:grid;gap:5px}",
+   "para": ".rack{display:grid;gap:5px;max-width:640px}"
+  },
+  {
+   "nome": "t57 a seta pra baixo some da página",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  <button type=\"button\" data-acao=\"nav\" data-nav=\"1\" title=\"próximo card\" aria-label=\"Próximo card\">▼</button>\n",
+   "para": ""
+  },
+  {
+   "nome": "t58 a seta pra baixo com o sentido da de cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "data-nav=\"1\" title=\"próximo card\"",
+   "para": "data-nav=\"-1\" title=\"próximo card\""
+  },
+  {
+   "nome": "t59 os botões saem do canto (viram parte da página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "#navCards{position:fixed;right:14px;bottom:16px;",
+   "para": "#navCards{position:static;right:14px;bottom:16px;"
+  }
+ ]
+}

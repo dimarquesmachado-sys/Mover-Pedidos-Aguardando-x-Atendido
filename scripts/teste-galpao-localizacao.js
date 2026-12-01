@@ -578,7 +578,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {} };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -651,15 +651,16 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, item: {}, locais: [], bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
     await F.abrirLocal('A-01-01-01');
-    F.abrirMover(0);
-    partes['.para'].value = 'A-01-01-02'; partes['.q'].value = '2';
+    /* 01/12: o Mover já vem aberto em cada produto (era preciso tocar em ➡️ Mover) — o campo dele é o .qm */
+    assert.ok(/<input class="para" /.test(elems.local.innerHTML) && /<input class="qm" [^>]*value="10">/.test(elems.local.innerHTML), 'o Mover na tela, com a quantidade que tem lá');
+    subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
     const m1 = F.salvarMover(0), m2 = F.salvarMover(0);
     await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual(pedidos, ['/girassol-backup-offline/localizacao-mover'], 'o 2º clique não mandou de novo');
     soltar.forEach((s) => s()); soltar = []; await Promise.all([m1, m2]);
     assert.strictEqual(tudo, 1, 'moveu: o inventário da tela recarrega');
     /* depois da resposta, um novo mover vai */
-    F.abrirMover(0); partes['.para'].value = 'A-01-01-02'; partes['.q'].value = '1';
+    partes['.para'].value = 'A-01-01-02'; partes['.qm'].value = '1';
     const m3 = F.salvarMover(0); await new Promise((ok) => setTimeout(ok, 10));
     assert.strictEqual(pedidos.length, 2, 'acabou o envio, libera');
     soltar.forEach((s) => s()); soltar = []; await m3;
@@ -684,7 +685,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
     await F.abrirLocal('A-01-01-01');
-    F.abrirMover(0); partes['.para'].value = 'A-01-01-02'; partes['.q'].value = '2';
+    subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
     await F.salvarMover(0);
     assert.deepStrictEqual([pedidos.length, elems.local.hidden, elems.local.innerHTML, /^✅ 2 de X1: A-01-01-01 → A-01-01-02 · ⚠️ não consegui recarregar a posição \(caiu a rede\)/.test(elems.msgIr.textContent), tudo],
       [1, true, '', true, 1], elems.msgIr.textContent);

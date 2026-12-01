@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l8 (01/12: tocar de novo fecha, o card abre embaixo da fileira tocada no ☰ Mapa, zoom − + / ver inteira na planta e a lista de Escolher começa do nível 01; l7: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
+  LOCALIZAÇÃO (30/11/2026) · build l9 (01/12: MAIS RÁPIDO E MAIS LARGO — na posição aberta o ✏️ Contei e o ➡️ Mover já vêm abertos em cada produto; o prédio de
+  frente diz NÍVEL 01 e o endereço inteiro em cada quadrado, com "apartamento 01 (esquerda)"; bipou ou tocou na planta, a tela desce pro card do prédio; título nos
+  cards; a tela usa a largura do notebook; ▲ ⌂ ▼ no canto, como no dashboard; l8: tocar de novo fecha, o card abre embaixo da fileira tocada no ☰ Mapa, zoom − + / ver inteira na planta e a lista de Escolher começa do nível 01; l7: a planta no TEMA ESCURO — contorno, seleção em amarelo vivo; l6: o INVENTÁRIO — submenu Bipar/Planta/Mapa/Escolher/Todo o estoque, o prédio
   desenhado de frente e o produto aceso na planta com o De → Para; l5: a etiqueta pequena da bandeja, LOC-G030201; l4:
   endereço A-03-02-01) — a contagem do galpão que começa em 01/12
   O estoquista bipa a etiqueta da posição (LOC-A-03-02-01) e vê o que está contado lá: foto, título, SKU, EAN e a
@@ -24,13 +26,19 @@
   [hidden]{display:none !important}
   body{margin:0;background:var(--noite);color:var(--texto);
        font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
-  .wrap{max-width:980px;margin:0 auto}
+  /* 01/12 — o dono: "a tela tá muito enxuta no notebook, dá pra crescer, alargar mais pra esquerda e pra direita": era 980px.
+     Na tela larga sobram 64px de cada lado, pra coluna ▲ ⌂ ▼ do canto (14 + 38 + 12 de folga) não cobrir o conteúdo */
+  .wrap{max-width:1500px;margin:0 auto}
+  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }
   .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
   .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
   .top h1{font-size:19px;font-weight:600;margin:0}
   .top .empresa{font-size:14px;color:var(--calmo)}
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
   .carta h2{font-size:16px;margin:0 0 10px}
+  /* 01/12 — o título do card (o dono: "coloca um título no card pra melhor identificação… pra ficar melhor delimitado") */
+  .carta-tit{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--girassol);margin:0 0 8px}
+  #predio,#local{scroll-margin-top:8px}
   input{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:8px;padding:11px 12px;min-width:0}
   input:focus{outline:2px solid var(--girassol);outline-offset:0}
   .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -54,10 +62,19 @@
   .qtd{font-size:28px;font-weight:800;min-width:56px;text-align:right}
   .qtd small{display:block;font-size:11px;font-weight:500;color:var(--calmo)}
   .fila{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--pedido);background:#3a2610;border-radius:6px;padding:2px 8px}
-  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .acoes button{padding:7px 11px;font-size:14px}
   .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
   .painel input{width:140px}
+  /* 01/12 — o Contei e o Mover de cada produto já ABERTOS, embaixo dele, na largura do card: lado a lado no notebook; no
+     celular um embaixo do outro, cada um com o campo e o botão na mesma linha */
+  .item.com-formas{flex-wrap:wrap}
+  .formas{flex-basis:100%;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .forma{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:var(--carta2);border-radius:10px;padding:10px 12px}
+  .forma>b{align-self:center;white-space:nowrap;font-size:14px}
+  .forma label{min-width:0}
+  .forma input{width:150px} .forma input.qm{width:96px}
+  .forma button{padding:10px 14px;font-size:14px}
+  .forma .msg{flex-basis:100%;margin-top:0} .forma .msg:empty{display:none}
+  .formas>button.perigo{align-self:center;padding:9px 12px;font-size:14px}
   .resultados button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500}
   .resultados .foto{width:44px;height:44px}
   .locais button{margin:4px 6px 0 0;font-weight:600}
@@ -111,11 +128,12 @@
   .legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 8px}
   .rk-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
   .rk-acoes button[aria-pressed="true"],.rk-nivel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
-  .rack{display:grid;gap:5px;max-width:640px}
-  .rk-nivel{padding:6px 10px;font-size:14px}
+  .rack{display:grid;gap:5px}
+  .rk-nivel{padding:6px 12px;font-size:14px;white-space:nowrap}
   .rk-pos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;min-height:52px;background:var(--carta2)}
-  .rk-pos b{font-size:13px} .rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}
-  .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small{color:#9be7bd}
+  .rk-pos b{font-size:15px;letter-spacing:.3px} .rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}
+  .rk-pos .rk-ap{font-size:12px;font-weight:600;color:var(--calmo)}
+  .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small,.rk-pos.tem .rk-ap{color:#9be7bd}
   .rk-pos.aberta{outline:3px solid var(--girassol);outline-offset:-1px}
   .rk-grupo{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}
   .rk-titulo{font-weight:700;margin:16px 0 4px}
@@ -130,7 +148,19 @@
   .lugar .q{font-size:20px;font-weight:800;min-width:40px}
   .lugar button{padding:6px 10px;font-size:13px}
   .lugar .sub{flex-basis:100%}
+  /* 01/12 — ▲ ⌂ ▼ no canto de baixo, como no dashboard (o dono: "aquele botãozinho igual tem no dashboard pra subir home…
+     além de uma setinha pra cima pra subir 1 card, e setinha pra baixo pra descer 1 card") */
+  #navCards{position:fixed;right:14px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:6px}
+  #navCards button{width:38px;height:34px;padding:0;border-radius:9px;font-size:13px;line-height:1;font-weight:400;
+       background:rgba(19,26,48,.92);border:1px solid #33405e;color:#cfe0ff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  #navCards button:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  #navCards button.topo{font-size:15px;height:30px;opacity:.85}
   @media (max-width:600px){
+    #navCards{right:10px;bottom:26px;gap:5px}
+    #navCards button{width:42px;height:38px;font-size:14px}
+    .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
+    .forma input,.forma input.qm{width:100%}
+    .formas>button.perigo{flex:1 1 100%}
     .lado{flex-direction:column;align-items:stretch;gap:4px}
     .lado .lado-bt{width:auto;align-self:flex-start}
     .cels{flex-wrap:wrap;overflow-x:visible}
@@ -204,6 +234,11 @@
     ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda,
     parado na situação Aguardando do Bling).
   </div>
+</div>
+<div id="navCards" role="group" aria-label="Pular entre os cards">
+  <button type="button" data-acao="nav" data-nav="-1" title="card anterior" aria-label="Card anterior">▲</button>
+  <button type="button" id="navTopo" class="topo" data-acao="nav" data-nav="0" title="voltar ao topo" aria-label="Voltar ao topo">⌂</button>
+  <button type="button" data-acao="nav" data-nav="1" title="próximo card" aria-label="Próximo card">▼</button>
 </div>
 
 <script>/*{{MAPA_JS}}*/</script>
@@ -283,19 +318,27 @@ async function ir(){
   if (!t) return;
   $('fIr').value = '';
   detalheEm(null);   /* bipado/digitado: o card no lugar de sempre, embaixo do campo (não dentro do mapa) */
-  if (ehPosicao(t)) { abrirLocal(t); return; }
+  if (ehPosicao(t)) { abrirLocal(t, true); return; }
   /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre. Antes de a planta chegar não dá
      pra saber qual é: espera ela (se não carregar, vira produto, como antes) — Codex #1034 */
   const vez = vezTela;
   await plantaPronta;
   if (vez !== vezTela) return;   /* enquanto esperava, o estoquista abriu outra coisa: o digitado antes não passa por cima */
   const x = INV.interpretar(t, planta);
-  if (x && x.tipo === 'predio') abrirPredio(x.codigo);
-  else if (x && x.tipo === 'rua') abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos');
+  if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); }
+  else if (x && x.tipo === 'rua') { abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos'); descerProPredio(); }
   else ondeEsta(t);
 }
 
-async function abrirLocal(cod){
+/* 01/12 — o dono: "quando eu bipo uma localização ou seleciono uma localização no mapa, faz a telinha descer já pro card
+   embaixo que mostra o prédio". O card do prédio vai pro alto da tela (sem ele — a planta não carregou —, o da posição) */
+function descerProPredio(){
+  (!$('predio').hidden ? $('predio') : $('local')).scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+/* `rolar`: a posição foi bipada, digitada, escolhida na lista ou aberta de fora do card do prédio → a tela desce pro card
+   do prédio. Aberta de DENTRO dele (o quadrado do apartamento), a tela fica onde está */
+async function abrirLocal(cod, rolar){
   const vez = ++vezTela;
   msg('msgIr', 'abrindo ' + cod + '…');
   try {
@@ -313,28 +356,37 @@ async function abrirLocal(cod){
     predioAberto = pr; acesos = [];
     desenharPredio(); marcar();
     desenharLocal();
-    $('fAdd').focus();
+    /* o foco vai pro campo de bipar o produto; quando a tela desce pro prédio, sem puxar ela pro campo */
+    $('fAdd').focus(rolar ? { preventScroll: true } : undefined);
+    if (rolar) descerProPredio();
   } catch (e) { if (vez === vezTela) msg('msgIr', '⚠️ ' + e.message, 'erro'); }
 }
 
 function desenharLocal(){
   const e = atual.endereco, it = atual.itens;
   const total = it.reduce((s, x) => s + x.qtd, 0);
-  let h = '<div class="cab"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
-    (e.tipo === 'estante' ? 'estante · prateleira ' : 'porta-palete · nível ') + esc(e.nivel) + (e.apto ? ' · apto ' + esc(e.apto) : '') +
+  /* o nível com 2 dígitos e o apartamento por extenso, com o lado (o prédio vem da planta; sem ela, sem o lado) */
+  let h = '<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
+    (e.tipo === 'estante' ? 'estante · prateleira ' : 'porta-palete · nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)) : '') +
     ' · ' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>';
   h += '<div class="linha" style="margin-top:10px"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off">' +
        '<button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div>' + avisoAguardando(it.map((x) => x.fila));
   if (!it.length) h += '<div class="msg">Nada contado aqui ainda.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
-    h += '<div class="item" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
+    h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
       '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
       (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
-      (f ? '<span class="fila">' + esc(f) + '</span>' : '') +
-      '<div class="acoes"><button data-acao="contei">✏️ Contei</button><button data-acao="mover">➡️ Mover</button>' +
-      '<button class="perigo" data-acao="tirar">🗑️ Não está aqui</button></div><div class="sub"></div></div>' +
-      '<div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div></div>';
+      (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div><div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div>' +
+      /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto": os
+         dois formulários de cada produto nascem abertos (era um toque em ✏️ Contei ou ➡️ Mover pra abrir cada um) */
+      '<div class="sub formas">' +
+      '<div class="forma"><b>✏️ Contei</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+      '<button class="principal" data-acao="salvarq">Salvar</button><div class="msg" data-mc></div></div>' +
+      '<div class="forma"><b>➡️ Mover</b><label class="quem">Para (bipe a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
+      '<label class="quem">Quantas (de ' + esc(x.qtd) + ')<br><input class="qm" inputmode="numeric" autocomplete="off" value="' + esc(x.qtd) + '"></label>' +
+      '<button class="principal" data-acao="salvarm">Mover</button><div class="msg" data-mm></div></div>' +
+      '<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button></div></div>';
   });
   $('local').innerHTML = h; $('local').hidden = false;
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
@@ -344,7 +396,7 @@ function desenharLocal(){
 async function buscarProduto(){
   const q = $('fAdd').value.trim();
   if (!q) return;
-  if (ehPosicao(q)) { $('fAdd').value = ''; abrirLocal(q); return; }   /* bipou outra posição: abre ela */
+  if (ehPosicao(q)) { $('fAdd').value = ''; abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = '';
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
@@ -467,22 +519,15 @@ async function recarregar(feito, vez, cod){
   if ($('fAdd')) $('fAdd').focus();
 }
 
-/* ── ações em cada produto da posição ── */
+/* ── ações em cada produto da posição: o ✏️ Contei e o ➡️ Mover já estão na tela (desenharLocal), cada um com o campo e
+   o aviso DELE (.qc / [data-mc] e .para + .qm / [data-mm]) ── */
 function sub(i){ return $('local').querySelector('.item[data-i="' + i + '"] .sub'); }
-function abrirContei(i){
-  const x = atual.itens[i], s = sub(i);
-  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Quantidade aqui (substitui os ' + x.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="bipe cada unidade ou digite"></label>' +
-    '<button class="principal" data-acao="salvarq">Salvar</button></div><div class="msg" data-m></div></div>';
-  const q = s.querySelector('.q'); q.value = '';   /* vazio, como no lançar: bipe soma de 1 em 1 (Codex #1020) */
-  q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarContei(i); } });
-  q.focus();
-}
 function salvarContei(i){
   const x = atual.itens[i], s = sub(i);
-  campoQtd(s.querySelector('.q'), x, s.querySelector('[data-m]'), () => gravarContei(i));   /* bipe do próprio produto soma aqui também */
+  campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mc]'), () => gravarContei(i));   /* bipe do próprio produto soma aqui também */
 }
 async function gravarContei(i){
-  const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]'), v = s.querySelector('.q').value.trim();
+  const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mc]'), v = s.querySelector('.qc').value.trim();
   const vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     try {
@@ -492,21 +537,10 @@ async function gravarContei(i){
     } catch (e) { falhouLonge(vez, m, cod, e); }
   });
 }
-function abrirMover(i){
-  const x = atual.itens[i], s = sub(i);
-  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Para (bipe a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
-    '<label class="quem">Quantas (de ' + x.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off"></label>' +
-    '<button class="principal" data-acao="salvarm">Mover</button></div><div class="msg" data-m></div></div>';
-  s.querySelector('.q').value = String(x.qtd);
-  const para = s.querySelector('.para');
-  para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); s.querySelector('.q').focus(); s.querySelector('.q').select(); } });
-  s.querySelector('.q').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMover(i); } });
-  para.focus();
-}
 async function salvarMover(i){
   if (!atual) return;   /* a posição saiu da tela (não recarregou depois de gravar): nada de mover sobre o número velho */
-  const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]');
-  const para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
+  const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mm]');
+  const para = s.querySelector('.para').value.trim(), v = s.querySelector('.qm').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1) { aviso(m, '⚠️ quantidade inválida', 'erro'); return; }
   const vez = vezTela, cod = atual.endereco.codigo;
@@ -519,8 +553,20 @@ async function salvarMover(i){
     } catch (e) { falhouLonge(vez, m, cod, e); }
   });
 }
+/* o Enter nos campos já abertos (um ouvinte só, no card da posição): no Contei grava (ou soma o bipe); no "Para" pula pro
+   "Quantas"; no "Quantas" move */
+function teclaNaPosicao(ev){
+  if (ev.key !== 'Enter') return;
+  const c = ev.target, item = c && c.closest ? c.closest('.item[data-i]') : null;
+  if (!item || !c.classList) return;
+  const i = Number(item.dataset.i);
+  if (!atual || !atual.itens[i]) return;   /* só os campos de um produto que está na tela */
+  if (c.classList.contains('qc')) { ev.preventDefault(); salvarContei(i); }
+  else if (c.classList.contains('para')) { ev.preventDefault(); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }
+  else if (c.classList.contains('qm')) { ev.preventDefault(); salvarMover(i); }
+}
 async function tirar(i, bt){
-  if (bt.dataset.certeza !== '1') { bt.dataset.certeza = '1'; bt.textContent = '🗑️ Toque de novo pra tirar daqui'; return; }
+  if (bt.dataset.certeza !== '1') { bt.dataset.certeza = '1'; bt.textContent = '🗑️ Toque de novo pra tirar daqui (deletar)'; return; }
   const x = atual.itens[i], vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     bt.disabled = true;
@@ -622,16 +668,17 @@ document.addEventListener('click', (ev) => {
   else if (a === 'escolher') escolher($('escolha').resultados[Number(bt.dataset.r)]);
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; $('fAdd').focus(); }
-  else if (a === 'contei') abrirContei(i);
   else if (a === 'salvarq') salvarContei(i);
-  else if (a === 'mover') abrirMover(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'tirar') tirar(i, bt);
-  else if (a === 'abrir') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirLocal(bt.dataset.end); }
+  else if (a === 'nav') irCard(Number(bt.dataset.nav));
+  /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
+     pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
+  else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirLocal(bt.dataset.end, fora); }
   else if (a === 'resubir') resubir(bt.dataset.sku);
   else if (a === 'predio') { focoNivel = null; desenharPredio(); }
   else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; desenharPredio(); }
-  else if (a === 'abrir-predio') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirPredio(bt.dataset.predio); }
+  else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }
   else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
   else if (a === 'salvar-mp') salvarMoverProduto(Number(bt.dataset.l));
@@ -720,7 +767,9 @@ function tocarNoMapa(ev, naLista){
     detalheEm(naLista ? b.closest('.lado, .rua-cab') : null);
     abrirGrupo('Rua ' + g[0] + (g[1] === 'impar' ? ' · esquerda (ímpares)' : g[1] === 'par' ? ' · direita (pares)' : ''), M.grupo(planta, g[0], g[1]), b.dataset.grupo);
   } else return;
+  /* no ☰ Mapa o card abriu embaixo da fileira tocada: só o bastante pra ele aparecer; na planta, a tela desce pro card */
   if (naLista) $('detalhe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  else descerProPredio();
 }
 /* onde fica o card do prédio/da posição: embaixo da fileira tocada no ☰ Mapa, ou (fileira null) no lugar de sempre */
 function detalheEm(fileira){
@@ -870,16 +919,32 @@ $('sPredio').addEventListener('change', () => {
   const c = $('sPredio').value;
   $('sPos').innerHTML = INV.opcoesPosicoes(porCodigo[c] || null);
   detalheEm(null);
-  if (c) abrirPredio(c);
+  if (c) { abrirPredio(c); descerProPredio(); }
 });
 $('sPos').addEventListener('change', () => {
   const c = $('sPredio').value, v = $('sPos').value;
   if (!c || !v) return;
   detalheEm(null);
-  if (v === 'P') abrirPredio(c);
-  else if (v.indexOf('N:') === 0) abrirPredio(c, Number(v.slice(2)));
-  else abrirLocal(v);
+  if (v === 'P') { abrirPredio(c); descerProPredio(); }
+  else if (v.indexOf('N:') === 0) { abrirPredio(c, Number(v.slice(2))); descerProPredio(); }
+  else abrirLocal(v, true);
 });
+$('local').addEventListener('keydown', teclaNaPosicao);
+/* ── 01/12 — ▲ ⌂ ▼ no canto, como no dashboard: ▲/▼ pulam pro começo do card anterior/seguinte (só os que estão à vista);
+   ⌂ volta pro alto e fica apagado enquanto a tela já está lá ── */
+function irCard(sentido){
+  if (!sentido) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const y = window.pageYOffset || 0;
+  const topos = Array.prototype.slice.call(document.querySelectorAll('.carta')).filter((c) => c.offsetParent !== null)
+    .map((c) => c.getBoundingClientRect().top + y - 10);
+  window.scrollTo({ top: INV.alvoCard(topos, y, sentido, document.documentElement.scrollHeight), behavior: 'smooth' });
+}
+function acenderTopo(){
+  const b = $('navTopo'), noTopo = (window.pageYOffset || 0) < 120;
+  b.style.opacity = noTopo ? '.35' : ''; b.style.pointerEvents = noTopo ? 'none' : '';
+}
+window.addEventListener('scroll', acenderTopo, { passive: true });
+acenderTopo();
 $('fTudo').addEventListener('input', desenharTudo);
 window.addEventListener('resize', ajustarPlanta);
 /* sem escolha guardada: a planta na tela larga (o notebook), só o campo no celular */

@@ -83,7 +83,7 @@
    "nome": "c3 o card não é levado pra vista",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  if (naLista) $('detalhe').scrollIntoView({ block: 'nearest', behavior: 'smooth' });",
-   "para": ""
+   "para": "  if (naLista) { /* nada */ }"
   },
   {
    "nome": "c4 a planta também rola a tela",
@@ -112,38 +112,38 @@
   {
    "nome": "c8 escolher o prédio na lista abre dentro do mapa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  detalheEm(null);\n  if (c) abrirPredio(c);",
-   "para": "  if (c) abrirPredio(c);"
+   "de": "  detalheEm(null);\n  if (c) { abrirPredio(c); descerProPredio(); }",
+   "para": "  if (c) { abrirPredio(c); descerProPredio(); }"
   },
   {
    "nome": "c9 escolher a posição na lista abre dentro do mapa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  detalheEm(null);\n  if (v === 'P') abrirPredio(c);",
-   "para": "  if (v === 'P') abrirPredio(c);"
+   "de": "  detalheEm(null);\n  if (v === 'P') { abrirPredio(c); descerProPredio(); }",
+   "para": "  if (v === 'P') { abrirPredio(c); descerProPredio(); }"
   },
   {
    "nome": "c10 abrir de fora do card fica dentro do mapa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'abrir') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirLocal(bt.dataset.end); }",
-   "para": "  else if (a === 'abrir') { abrirLocal(bt.dataset.end); }"
+   "de": "  else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirLocal(bt.dataset.end, fora); }",
+   "para": "  else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); abrirLocal(bt.dataset.end, fora); }"
   },
   {
    "nome": "c11 abrir pelo card tira o card do lugar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'abrir') { if (!$('detalhe').contains(bt)) detalheEm(null);",
-   "para": "  else if (a === 'abrir') { detalheEm(null);"
+   "de": "  else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null);",
+   "para": "  else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); detalheEm(null);"
   },
   {
    "nome": "c12 abrir o prédio de fora do card fica dentro do mapa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'abrir-predio') { if (!$('detalhe').contains(bt)) detalheEm(null); abrirPredio(bt.dataset.predio); }",
-   "para": "  else if (a === 'abrir-predio') { abrirPredio(bt.dataset.predio); }"
+   "de": "  else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }",
+   "para": "  else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }"
   },
   {
    "nome": "c13 abrir o prédio pela lista da rua tira o card do lugar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'abrir-predio') { if (!$('detalhe').contains(bt)) detalheEm(null);",
-   "para": "  else if (a === 'abrir-predio') { detalheEm(null);"
+   "de": "  else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null);",
+   "para": "  else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); detalheEm(null);"
   },
   {
    "nome": "c14 o card não volta pra casa",
