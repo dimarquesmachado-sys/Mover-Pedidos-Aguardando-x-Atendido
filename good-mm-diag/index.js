@@ -25,12 +25,14 @@
  * TEMPORÁRIO. Não toca na integração do Bling.
  *
  * Env: GOOD_MM_TOKEN (obrigatório), GOOD_MM_BASE (opcional),
- *      GOOD_MM_SELLER (opcional, default 25379), GOOD_MM_DIAG_KEY (opcional)
+ *      GOOD_MM_SELLER (opcional, default 25379), GOOD_MM_DIAG_KEY (opcional:
+ *      sem ela vale a ADMIN_KEY; sem nenhuma das duas o módulo fica FECHADO — 01/12)
  */
 
 const https = require('https');
+const { lerChaveAdmin } = require('../lib/http/chave-admin');
 
-const VERSAO = 'good-mm-diag v27/06 a6';
+const VERSAO = 'good-mm-diag v01/12 a7';
 
 const MM_BASE = (process.env.GOOD_MM_BASE || 'https://marketplace.madeiramadeira.com.br').replace(/\/+$/, '');
 const MM_VERSAO = '/v1';
@@ -127,8 +129,22 @@ function resumoPedido(p) {
     sros: srosDoPedido(p)
   };
 }
-function chaveOk(urlObj) {
-  const e = process.env.GOOD_MM_DIAG_KEY || ''; if (!e) return true; return urlObj.searchParams.get('k') === e;
+/* 01/12 (varredura de segurança): a chave era OPCIONAL — sem GOOD_MM_DIAG_KEY no Render o módulo ficava ABERTO pra
+   internet, e o /raw manda o TOKENMM pra QUALQUER URL (bastava apontar pra um site seu e ler o header), além de
+   /pedidos e /pedido devolverem pedidos da Madeira com dados de cliente. Agora: sem chave configurada = FECHADO.
+   Vale a chave própria ou a ADMIN_KEY do servidor, lidas como no resto do serviço (header x-admin-key, Bearer ou ?k=). */
+function chaveOk(req, urlObj) {
+  const k = lerChaveAdmin(req, urlObj);
+  if (!k) return false;
+  const propria = process.env.GOOD_MM_DIAG_KEY || '';
+  const admin = process.env.ADMIN_KEY || '';
+  return (!!propria && k === propria) || (!!admin && k === admin);
+}
+/* 01/12: o TOKENMM só viaja pra host da Madeira, por https. Antes o /raw e o /sonda-post aceitavam qualquer http(s). */
+function hostDaMadeira(u) {
+  let x; try { x = new URL(u); } catch (e) { return false; }
+  const h = x.hostname.toLowerCase();
+  return x.protocol === 'https:' && (h === 'madeiramadeira.com.br' || h.endsWith('.madeiramadeira.com.br'));
 }
 function interpretaAuth(r) {
   if (r.erro) return 'Erro de rede: ' + r.erro;
@@ -206,7 +222,7 @@ function veredito(r) {
 // ── Página HTML ──────────────────────────────────────────────────────
 function paginaHtml() {
   const temToken = !!process.env.GOOD_MM_TOKEN;
-  const temKey = !!process.env.GOOD_MM_DIAG_KEY;
+  const temKey = true;   /* 01/12: a chave é sempre exigida (sem ela o módulo fica fechado) */
   const ks = temKey ? '&k=SUA_CHAVE' : '';
   const ks1 = temKey ? '?k=SUA_CHAVE' : '';
   const askKey = temKey ? "var k=prompt('Chave (k):','');if(k)url+='&k='+encodeURIComponent(k);else return;" : '';
@@ -294,11 +310,11 @@ function routes(/* readBody */) {
 
     if (p === '/good-mm-diag/health') {
       json(res, 200, { ok: true, modulo: 'good-mm-diag', versao: VERSAO, base: MM_BASE + MM_VERSAO, seller: SELLER,
-        tokenConfigurado: !!process.env.GOOD_MM_TOKEN, chaveExigida: !!process.env.GOOD_MM_DIAG_KEY, ts: Date.now() });
+        tokenConfigurado: !!process.env.GOOD_MM_TOKEN, chaveExigida: true, ts: Date.now() });
       return true;
     }
 
-    if (!chaveOk(urlObj)) { json(res, 401, { erro: 'chave inválida ou ausente (?k=)' }); return true; }
+    if (!chaveOk(req, urlObj)) { json(res, 401, { erro: 'chave inválida ou ausente (?k=)' }); return true; }
 
     // ★★ VARREDURA sistemática (todas GET, read-only)
     if (p === '/good-mm-diag/varredura') {
@@ -336,7 +352,7 @@ function routes(/* readBody */) {
     // (que revela os campos exigidos) ou, se for rota de CONSULTA, os dados do lote.
     if (p === '/good-mm-diag/sonda-post') {
       const alvo = (urlObj.searchParams.get('url') || (ENVIOS + '/api/v1/lote')).trim();
-      if (!/^https?:\/\//i.test(alvo)) { json(res, 400, { erro: 'url inválida' }); return true; }
+      if (!hostDaMadeira(alvo)) { json(res, 400, { erro: 'url inválida (só https da Madeira: *.madeiramadeira.com.br)' }); return true; }
       const pedidoMM = (urlObj.searchParams.get('pedido') || TESTE_PEDIDO).trim();
       const batch = (urlObj.searchParams.get('batch') || TESTE_BATCH).trim();
       const FAKE = '999999999'; // pedido inexistente: estrutura pode ser válida, mas é IMPOSSÍVEL gerar
@@ -371,7 +387,7 @@ function routes(/* readBody */) {
     // ★ TESTE DE URL ARBITRÁRIA com TOKENMM (read-only) — só http(s)
     if (p === '/good-mm-diag/raw') {
       const alvo = (urlObj.searchParams.get('url') || '').trim();
-      if (!/^https?:\/\//i.test(alvo)) { json(res, 400, { erro: 'informe ?url=https://...' }); return true; }
+      if (!hostDaMadeira(alvo)) { json(res, 400, { erro: 'informe ?url=https://... (só host da Madeira: *.madeiramadeira.com.br)' }); return true; }
       const r = await reqRaw('GET', alvo);
       json(res, 200, {
         chamada: { url: alvo, metodo: 'GET', auth: 'header TOKENMM' },
