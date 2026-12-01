@@ -162,9 +162,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(M.resumo(pr, ['A-02', 'A-03', 'B-01', 'Z-01']), { predios: 3, posicoes: 27 }, 'o resumo bate com o que o servidor gera');
   assert.deepStrictEqual([M.texto(M.resumo(pr, [])), M.texto({ predios: 1, posicoes: 1 }), M.texto(M.resumo(pr, ['A-02', 'A-03']))], ['nenhum prédio escolhido', '1 prédio · 1 posição', '2 prédios · 22 posições']);
   assert.deepStrictEqual(M.resumo(pr, M.grupo(pr, 'A', 'todos')).posicoes, 186, 'a rua inteira');
-  /* o formato que a escolha pede: só estante → placa; porta-palete, misturado ou nada → 10×15 */
+  /* o formato que a escolha pede: só estante → a pequena 4×2,5 (01/12); porta-palete, misturado ou nada → 10×15 */
   assert.deepStrictEqual([M.tamanhoPadrao(pr, ['G-01', 'K-03', 'M-06']), M.tamanhoPadrao(pr, ['G-01', 'A-02']), M.tamanhoPadrao(pr, ['A-02']),
-    M.tamanhoPadrao(pr, []), M.tamanhoPadrao(pr, ['G-01', 'Z-01']), M.tamanhoPadrao(null, ['G-01'])], ['placa', '10x15', '10x15', '10x15', '10x15', '10x15']);
+    M.tamanhoPadrao(pr, []), M.tamanhoPadrao(pr, ['G-01', 'Z-01']), M.tamanhoPadrao(null, ['G-01'])], ['4x2.5', '10x15', '10x15', '10x15', '10x15', '10x15']);
   const hm = M.html(pr, ['A-02', 'B-01']);
   const botoes = [...hm.matchAll(/data-predio="([^"]+)" aria-pressed="(true|false)"/g)];
   assert.deepStrictEqual(botoes.length, 127, 'um botão por prédio');

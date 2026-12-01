@@ -15,6 +15,10 @@ const path = require('path');
 const vm = require('vm');
 const raiz = path.join(__dirname, '..');
 const P = require('../lib/galpao-planta');
+const G0 = require('../lib/galpao-enderecos');
+const ETQ = require('../lib/checkout/painel/etiqueta-endereco');
+const CTX = { save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, fillRect() {}, fillText() {},
+  measureText: (t) => ({ width: String(t).length * 8 }), set font(v) {}, get font() { return ''; } };
 const tela = require('../lib/checkout/painel/enderecos');
 
 class El {
@@ -31,7 +35,7 @@ class El {
 
 function montar(opcoes) {
   const o = opcoes || {};
-  const els = {}, chamadas = [], desenhados = [], impressos = [], guardado = Object.assign({}, o.guardado);
+  const els = {}, chamadas = [], desenhados = [], impressos = [], destinos = [], guardado = Object.assign({}, o.guardado);
   const el = (id) => els[id] || (els[id] = new El(id));
   for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos']]) el(id).value = v;
   const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => (typeof obj === 'string' ? obj : '') });
@@ -39,19 +43,21 @@ function montar(opcoes) {
     const c = { url: String(url), corpo: op && op.body ? JSON.parse(op.body) : null, feita: false, res: null };
     const p = new Promise((r) => { c.res = r; });
     if (/\/qz-cert$/.test(c.url)) { c.feita = true; c.res(resposta(200, '')); return p; }
-    if (/\/enderecos-lista/.test(c.url)) { c.feita = true; c.res(resposta(200, { ok: true, enderecos: [] })); return p; }
+    if (/\/enderecos-lista/.test(c.url)) { c.feita = true; c.res(resposta(200, { ok: true, enderecos: o.lista || [] })); return p; }
     chamadas.push(c);
     return p;
   }
   const E = {
-    TAMANHOS: { '10x15': { W: 4, H: 4 }, placa: { W: 4, H: 4 } },
-    desenhar: (ctx, it) => desenhados.push(it.codigo), desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
+    TAMANHOS: { '10x15': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
+    /* o desenho de verdade num canvas de mentira (a recusa da pequena que não cabe é a do módulo de produção) */
+    desenhar: (ctx, it, tam) => { ETQ.desenhar(CTX, it, tam); desenhados.push(it.codigo); }, desenharPlaca: (ctx, it) => desenhados.push('placa ' + it.codigo),
+    cabePequena: (c) => ETQ.cabePequena(c),
     agruparPlacas: require('../lib/checkout/painel/etiqueta-endereco').agruparPlacas, zplDoCanvas: () => '^XA^XZ',   /* o agrupamento de verdade */
   };
   const qz = {
     api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
     websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => ['Zebra ZD220'] },
-    configs: { create: (p) => ({ p }) }, print: async (cfg, d) => { impressos.push(d[0].data); },
+    configs: { create: (p) => ({ p }) }, print: async (cfg, d) => { impressos.push(d[0].data); destinos.push(cfg.p); },
   };
   const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   /* os botões da planta desenhada, do HTML que a rota entrega */
@@ -76,11 +82,14 @@ function montar(opcoes) {
   assert.deepStrictEqual([mapa.length, principal.length], [1, 1], 'a página tem o mapa e o script principal, uma vez cada');
   vm.runInContext(mapa[0], caixa);
   vm.runInContext(principal[0], caixa);
-  return { caixa, el, chamadas, desenhados, impressos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela };
+  return { caixa, el, chamadas, desenhados, impressos, destinos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela };
 }
 
 const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
 
+/* um await que nunca volta deixaria o node sair com 0 sem rodar o resto: sair sem chegar ao fim é falha */
+let terminou = false;
+process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste parou no meio (promessa sem resposta)'); process.exitCode = 1; } });
 (async () => {
   const t = montar();
   const { caixa: w, el, chamadas, impressos, desenhados } = t;
@@ -126,21 +135,22 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   responder(c1, 409, { ok: false, erro: 'o prédio C-07 já está cadastrado como ESTANTE', conflitos: ['x'] }); await folga();
   assert.strictEqual(el('msgMapa').textContent, '', 'erro de prévia velha não aparece');
   w.limparMapa();
-  /* o formato vem da escolha (estante → placa; porta-palete ou misturado → 10×15) até trocar à mão; Limpar volta ao automático */
+  /* o formato vem da escolha (estante → a pequena 4×2,5, 01/12; porta-palete ou misturado → 10×15) até trocar à mão; Limpar
+     volta ao automático */
   assert.strictEqual(el('mTam').value, '10x15', 'Limpar volta ao automático (o tamanho tinha sido trocado à mão acima)');
   tocar('G-03'); tocar('K-01');
-  assert.strictEqual(el('mTam').value, 'placa', 'só estante: placa');
+  assert.strictEqual(el('mTam').value, '4x2.5', 'só estante: a pequena da bandeja');
   w.mapaPrevia(); [c1] = gerar(); responder(c1, 200, daPlanta(c1)); await folga();
-  assert.strictEqual(el('msgMapa').textContent, '2 placas', 'e a prévia sai em placa');
+  assert.strictEqual(el('msgMapa').textContent, '11 etiquetas', 'uma por bandeja (G-03 5 + K-01 6)');
   tocar('A-02');
   assert.strictEqual(el('mTam').value, '10x15', 'com porta-palete junto: 10×15');
   tocar('A-02');
-  assert.strictEqual(el('mTam').value, 'placa');
+  assert.strictEqual(el('mTam').value, '4x2.5');
   el('mTam').value = '10x5'; el('mTam').ouvintes.change();
   tocar('A-02'); tocar('A-02');
   assert.strictEqual(el('mTam').value, '10x5', 'trocou à mão: a escolha não mexe mais');
   w.limparMapa(); tocar('M-01');
-  assert.strictEqual(el('mTam').value, 'placa', 'depois do Limpar, automático de novo');
+  assert.strictEqual(el('mTam').value, '4x2.5', 'depois do Limpar, automático de novo');
   w.limparMapa();
 
   /* ═══ B ═══ duas prévias: a nova chega antes da velha */
@@ -267,6 +277,102 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   assert.deepStrictEqual(ci && ci.corpo, { codigos: ['D-18-01-02'], registrar: true }, 'o Y ainda é cadastrado antes de imprimir');
   responder(ci, 200, daPlanta(ci)); await folga();
 
+  /* ═══ G ═══ a etiqueta pequena (4×2,5) sai na impressora da ETIQUETA DE PRODUTO (a do 🖨 do painel); sem ela, na Zebra */
+  {
+    const x = montar({ guardado: { gbkp_printer_etq: 'Zebra Produto' } });
+    const pl = x.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl.feita = true; pl.res(x.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+    await folga();
+    assert.strictEqual(x.el('qzPequena').textContent, '🏷️ 4×2,5: Zebra Produto', 'o chip mostra a impressora da pequena');
+    const tocarX = (predio) => x.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio } }) } });
+    const imprimirX = async () => {
+      x.caixa.mapaPrevia(); let c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(x.resposta(200, daPlanta(c))); await folga();
+      x.caixa.mapaImprimir(); c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(x.resposta(200, daPlanta(c))); await folga();
+    };
+    tocarX('M-01'); await imprimirX();
+    tocarX('M-01'); tocarX('A-02'); await imprimirX();
+    assert.deepStrictEqual(x.destinos, ['Zebra Produto', 'Zebra ZD220'], 'a pequena na impressora da etiqueta de produto; a 10×15 na Zebra');
+    const y = montar();
+    assert.strictEqual(y.el('qzPequena').textContent, '🏷️ 4×2,5: a mesma Zebra');
+    const pl2 = y.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl2.feita = true; pl2.res(y.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() }));
+    await folga();
+    y.el('mapa').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'M-01' } }) } });
+    y.caixa.mapaPrevia(); let c = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(y.resposta(200, daPlanta(c))); await folga();
+    y.caixa.mapaImprimir(); c = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(y.resposta(200, daPlanta(c))); await folga();
+    assert.deepStrictEqual(y.destinos, ['Zebra ZD220'], 'sem a impressora da etiqueta de produto: a Zebra');
+    /* a faixa digitada: estante já vem na pequena; o um-só escolhe pelo tipo do endereço */
+    y.el('fTipo').value = 'estante'; y.caixa.ajustarPadroes();
+    assert.strictEqual(y.el('fTam').value, '4x2.5');
+    y.el('fTipo').value = 'palete'; y.caixa.ajustarPadroes();
+    assert.strictEqual(y.el('fTam').value, '10x15');
+    for (const [cod, tipo, tam] of [['M-01-02-01', 'estante', '4x2.5'], ['A-01-01-01', 'palete', '10x15']]) {
+      y.el('fUm').value = cod; y.caixa.umVer();
+      const v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true;
+      v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler(cod), { tipo }) })); await folga();
+      assert.strictEqual(y.el('fUmTam').value, tam, 'um-só ' + tipo + ': ' + tam);
+    }
+    y.el('fUm').value = 'M-03-01-01'; y.caixa.umVer();
+    let v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: null, codigo: 'M-03-01-01' })); await folga();
+    v = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); v.feita = true; v.res(y.resposta(200, daPlanta(v))); await folga();
+    assert.strictEqual(y.el('fUmTam').value, '4x2.5', 'um-só ainda não cadastrado, estante: a pequena');
+    /* o operador escolheu o tamanho: o Ver não desfaz a escolha; mudar o endereço digitado volta ao padrão do tipo */
+    y.el('fUmTam').value = '10x5'; y.el('fUmTam').ouvintes.change();
+    y.caixa.umVer();
+    v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler('M-03-01-01'), { tipo: 'estante' }) })); await folga();
+    assert.strictEqual(y.el('fUmTam').value, '10x5', 'escolha manual preservada no Ver');
+    y.el('fUm').ouvintes.input();
+    y.caixa.umVer();
+    v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler('M-03-01-01'), { tipo: 'estante' }) })); await folga();
+    assert.strictEqual(y.el('fUmTam').value, '4x2.5', 'endereço novo digitado: de volta ao padrão do tipo');
+  }
+  {
+    /* tocar num endereço da lista (reimprimir) também volta ao padrão do tipo, mesmo depois de escolher o tamanho à mão */
+    const y = montar({ lista: [{ codigo: 'M-01-02-01' }] }); await folga();
+    y.el('fUmTam').value = '10x5'; y.el('fUmTam').ouvintes.change();
+    const b = y.el('lista').filhos.find((x) => x.textContent === 'M-01-02-01'); b.onclick();
+    const v = y.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true; v.res(y.resposta(200, { ok: true, endereco: Object.assign(G0.ler('M-01-02-01'), { tipo: 'estante' }) })); await folga();
+    assert.deepStrictEqual([y.el('fUm').value, y.el('fUmTam').value], ['M-01-02-01', '4x2.5'], 'tocou na lista: o padrão do tipo');
+  }
+  /* ═══ H ═══ (Codex #1033) a pequena que não cabe (rua de duas letras) é recusada; o tamanho escolhido à mão no um-só fica,
+     e trocar o tamanho redesenha a prévia */
+  {
+    const z = montar(); await folga();
+    const ver = async (cod, tipo) => {
+      z.el('fUm').value = cod; z.caixa.umVer();
+      const v = z.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); v.feita = true;
+      v.res(z.resposta(200, { ok: true, endereco: Object.assign(G0.ler(cod), { tipo }) })); await folga();
+    };
+    /* a faixa digitada de estante na rua AB: a prévia diz por quê e não libera o imprimir */
+    z.el('fTipo').value = 'estante'; z.caixa.ajustarPadroes(); z.el('fRua').value = 'AB'; z.el('fPDe').value = '1'; z.el('fPAte').value = '1';
+    z.caixa.previa();
+    const f = z.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); f.feita = true;
+    f.res(z.resposta(200, { ok: true, enderecos: [{ codigo: 'AB-01-01-01', rua: 'AB', predio: 1, nivel: 1, apto: 1, tipo: 'estante', seta: 'cima' }] })); await folga();
+    assert.deepStrictEqual([z.el('msgFaixa').textContent, z.el('btImprimir').disabled], ['⚠️ AB-01-01-01 não cabe na etiqueta pequena (4×2,5): rua de duas letras — use a 10×5 ou a 10×15', true]);
+    /* um-só: estante de rua AB → o padrão já é a 10×15 */
+    await ver('AB-12-03-04', 'estante');
+    assert.deepStrictEqual([z.el('fUmTam').value, z.el('btUm').disabled], ['10x15', false], 'rua de duas letras: a 10×15');
+    /* escolheu a 4×2,5 à mão pra ela: a prévia some, o imprimir trava e diz por quê; nada é cadastrado */
+    z.el('fUmTam').value = '4x2.5'; z.el('fUmTam').ouvintes.change();
+    assert.deepStrictEqual([z.el('btUm').disabled, /não cabe na etiqueta pequena/.test(z.el('msgUm').textContent)], [true, true]);
+    const antes = z.impressos.length; await z.caixa.umImprimir();
+    assert.deepStrictEqual([z.impressos.length - antes, /não cabe na etiqueta pequena/.test(z.el('msgUm').textContent)], [0, true], 'imprimir à força também recusa');
+    /* endereço ainda não cadastrado de rua AB com a 4×2,5 escolhida: imprimir à força não cadastra nada */
+    z.el('fUm').value = 'AB-12-03-05'; z.caixa.umVer();
+    let w = z.chamadas.find((k) => !k.feita && /enderecos-ver\?/.test(k.url)); w.feita = true; w.res(z.resposta(200, { ok: true, endereco: null, codigo: 'AB-12-03-05' })); await folga();
+    w = z.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); w.feita = true;
+    w.res(z.resposta(200, { ok: true, enderecos: [Object.assign(G0.ler('AB-12-03-05'), { tipo: 'estante', seta: 'cima' })] })); await folga();
+    assert.deepStrictEqual([z.el('fUmTam').value, z.el('btUm').disabled], ['4x2.5', true], 'novo de rua AB com a pequena escolhida: não libera');
+    const cad = z.chamadas.length; z.caixa.umImprimir(); await folga();   /* sem await: o cadastro que não devia sair ficaria esperando resposta */
+    assert.deepStrictEqual([z.chamadas.slice(cad).filter((k) => /enderecos-gerar$/.test(k.url)).length, z.impressos.length - antes, /não cabe na etiqueta pequena/.test(z.el('msgUm').textContent)], [0, 0, true], 'não cadastra nem imprime');
+    /* a escolha à mão fica: o próximo Ver não troca */
+    z.el('fUmTam').value = '10x5'; z.el('fUmTam').ouvintes.change();
+    await ver('M-01-02-01', 'estante');
+    assert.strictEqual(z.el('fUmTam').value, '10x5', 'escolheu 10×5: o Ver não troca pra 4×2,5');
+    /* trocar o tamanho depois do Ver redesenha a prévia (o impresso é o que a prévia mostra) */
+    const n = z.desenhados.length;
+    z.el('fUmTam').value = '4x2.5'; z.el('fUmTam').ouvintes.change();
+    assert.deepStrictEqual([z.desenhados.length - n, z.desenhados[z.desenhados.length - 1], z.el('btUm').disabled, z.el('msgUm').textContent], [1, 'M-01-02-01', false, 'M-01-02-01 · estante']);
+  }
+
   /* ═══ F ═══ a planta clicável (o desenho): abre na tela larga, encolhe na largura, tocar no prédio e no nome da rua */
   {
     const k = 946 / 1184;
@@ -316,5 +422,6 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     assert.deepStrictEqual([z.disabled, z.title, a.disabled], [true, 'Z-99: fora da planta', false]);
   }
 
+  terminou = true;
   console.log('ok — tela de endereços com resposta atrasada: mapa (Limpar/outro prédio/tamanho/erro velho), prévia mais nova vale, uma impressão por vez e imprime o que a prévia mostrou; faixa e um-endereço-só idem');
 })().catch((e) => { console.error(e); process.exit(1); });
