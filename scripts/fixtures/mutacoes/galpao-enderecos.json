@@ -338,8 +338,8 @@
   {
    "nome": "p17 barra alta de novo",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;",
-   "para": "  var PLACA_BARRA_MAX = 200, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;",
+   "para": "  var PLACA_BARRA_MAX = 200, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;"
   },
   {
    "nome": "p18 a faixa do lado não empurra os códigos pra baixo",
@@ -380,7 +380,7 @@
   {
    "nome": "c3 a continuação não diz de quem é",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      ctx.fillText(dono, m + 4, 40);\n",
+   "de": "        ctx.fillText(dono, W / 2, H - 24);\n",
    "para": ""
   },
   {
@@ -432,22 +432,22 @@
    "para": "PLACA_MAX_NIVEIS), col = 130;"
   },
   {
-   "nome": "c12 a continuação mais colada no alto (espaços fora do lugar)",
+   "nome": "c12 a continuação começa mais embaixo (espaços fora do lugar)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;",
-   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 30, PLACA_MARGEM = 80;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 40, PLACA_MARGEM = 80;"
   },
   {
-   "nome": "c13 a continuação sem a divisória fina",
+   "nome": "c13 a continuação sem a linha que separa do nível de cima",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      ctx.fillRect(m, PLACA_TOPO_CONTINUA - 10, util, 5);\n",
-   "para": ""
+   "de": "if (i || continua) ctx.fillRect(m, y - 5, util, 5);",
+   "para": "if (i) ctx.fillRect(m, y - 5, util, 5);"
   },
   {
    "nome": "m1 a margem volta a 2 mm (o conteúdo sai dos 8 cm do meio)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 80;",
-   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 64, PLACA_MARGEM = 16;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 16;"
   },
   {
    "nome": "m2 a barra da placa volta ao código comprido (não cabe nos 8 cm com 3 pontos)",
@@ -488,8 +488,8 @@
   {
    "nome": "m8 o N# não encolhe e invade o código",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      fonteQueCabe(ctx, 'N' + nv.nivel, FONTE, 64, 24, col - 8);",
-   "para": "      ctx.font = 'bold 64px ' + FONTE;"
+   "de": "      var pxN = fonteQueCabe(ctx, 'N' + nv.nivel, FONTE, 64, 24, col - 8), altN",
+   "para": "      ctx.font = 'bold 64px ' + FONTE; var pxN = 64, altN"
   },
   {
    "nome": "m9 a linha da faixa do lado de ponta a ponta da etiqueta",
@@ -500,8 +500,8 @@
   {
    "nome": "m10 a linha entre os níveis de ponta a ponta da etiqueta",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      if (i) ctx.fillRect(m, y - 5, util, 5);",
-   "para": "      if (i) ctx.fillRect(0, y - 5, W, 5);"
+   "de": "      if (i || continua) ctx.fillRect(m, y - 5, util, 5);",
+   "para": "      if (i || continua) ctx.fillRect(0, y - 5, W, 5);"
   },
   {
    "nome": "m11 o tracejado de corte de ponta a ponta da etiqueta",
@@ -522,12 +522,6 @@
    "para": "      ctx.fillText('PRÉDIO ' + placa.codigo, 20, 152);"
   },
   {
-   "nome": "m14 a divisória da continuação de ponta a ponta",
-   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      ctx.fillRect(m, PLACA_TOPO_CONTINUA - 10, util, 5);\n",
-   "para": "      ctx.fillRect(0, PLACA_TOPO_CONTINUA - 10, W, 5);\n"
-  },
-  {
    "nome": "m15 o código escrito sai da coluna dele (em cima do N#)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "        ctx.fillText(cod, m + col + larg / 2, yl + folga + 38);",
@@ -538,6 +532,60 @@
    "arquivo": "lib/galpao-enderecos.js",
    "de": "  const m = RE.exec(s) || (comPrefixo ? RE_CURTO.exec(s) : null);",
    "para": "  const m = RE.exec(s);"
+  },
+  {
+   "nome": "f1 a linha de quem é a continuação volta pro alto da etiqueta",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        ctx.fillText(dono, W / 2, H - 24);",
+   "para": "        ctx.fillText(dono, W / 2, 40);"
+  },
+  {
+   "nome": "f2 a 1ª etiqueta com sobra também ganha rodapé",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      if (continua) {\n        var dono",
+   "para": "      if (true) {\n        var dono"
+  },
+  {
+   "nome": "f3 o rodapé não encolhe e sai dos 8 cm",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        fonteQueCabe(ctx, dono, COMUM, 28, 14, util - 8);",
+   "para": "        ctx.font = 'bold 28px ' + COMUM;"
+  },
+  {
+   "nome": "f4 o rodapé fora do centro",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "        ctx.fillText(dono, W / 2, H - 24);",
+   "para": "        ctx.fillText(dono, m + 4, H - 24);"
+  },
+  {
+   "nome": "g1 o N# com a seta volta pro alto do espaço (acima do código de barras)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "topoN = Math.round(y + hNivel / 2 + 6 - (altSeta + 12 + altN) / 2);",
+   "para": "topoN = y + 14;"
+  },
+  {
+   "nome": "g2 o N# centrado no espaço, não no bloco do código (6 pontos acima)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "topoN = Math.round(y + hNivel / 2 + 6 - (altSeta + 12 + altN) / 2);",
+   "para": "topoN = Math.round(y + hNivel / 2 - (altSeta + 12 + altN) / 2);"
+  },
+  {
+   "nome": "g3 a seta encostada no N#",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillText('N' + nv.nivel, m + col / 2, topoN + altSeta + 12 + altN);",
+   "para": "      ctx.fillText('N' + nv.nivel, m + col / 2, topoN + altSeta + altN);"
+  },
+  {
+   "nome": "g4 a altura da letra do N# errada (o bloco sai do centro)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "altN = Math.round(pxN * 0.72);",
+   "para": "altN = pxN;"
+  },
+  {
+   "nome": "g5 a seta desenhada embaixo do N#",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      triangulo(ctx, m + col / 2, topoN, topoN + altSeta, 36, nv.seta === 'baixo');",
+   "para": "      triangulo(ctx, m + col / 2, topoN + altSeta + 12 + altN, topoN + 2 * altSeta + 12 + altN, 36, nv.seta === 'baixo');"
   }
  ]
 }
