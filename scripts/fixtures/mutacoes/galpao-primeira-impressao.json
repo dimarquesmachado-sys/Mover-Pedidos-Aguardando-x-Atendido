@@ -456,16 +456,34 @@
    "para": "A <b>PALETE DA ESQUERDA</b> (seta <b>→</b>) vai no <b>poste da direita</b> do prédio"
   },
   {
-   "nome": "x3 o Onde colar não diz o máximo de 3 códigos por placa",
+   "nome": "x3 o Onde colar não diz o máximo de 3 códigos por etiqueta",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "com um código por nível e <b>no máximo 3 códigos</b>\n        por placa",
-   "para": "com um código por nível\n        por placa"
+   "de": "com um código por nível e <b>no máximo 3 códigos</b>\n        por etiqueta",
+   "para": "com um código por nível\n        por etiqueta"
   },
   {
-   "nome": "x4 o Onde colar põe a parte 2 em cima",
+   "nome": "x4 o Onde colar manda colar a continuação em cima",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "a <b>PARTE 1</b> (os níveis de cima) colada em cima e a <b>PARTE 2</b> logo embaixo",
-   "para": "a <b>PARTE 2</b> (os níveis de cima) colada em cima e a <b>PARTE 1</b> logo embaixo"
+   "de": "cole a continuação <b>logo abaixo</b> da primeira",
+   "para": "cole a continuação <b>logo acima</b> da primeira"
+  },
+  {
+   "nome": "x5 o Onde colar não fala do corte",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "Onde sobrar etiqueta em branco vem a linha\n        tracejada <b>CORTE AQUI</b>: corte no estilete e cole",
+   "para": "Cole"
+  },
+  {
+   "nome": "x6 o Onde colar diz que todas levam o cabeçalho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "só a <b>primeira</b> leva o cabeçalho (o prédio e o lado)",
+   "para": "<b>todas</b> levam o cabeçalho (o prédio e o lado)"
+  },
+  {
+   "nome": "x7 o Onde colar não diz que o que importa fica nos 8 cm do meio",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "fica nos <b>8 cm do\n        meio</b> da etiqueta",
+   "para": "ocupa a etiqueta\n        toda"
   }
  ]
 }
