@@ -488,8 +488,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     x.el('mTam').value = 'placa'; x.el('mTam').ouvintes.change();
     x.caixa.mapaPrevia(); const c = x.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true;
     c.res(x.resposta(200, { ok: true, enderecos: P.enderecosDosPredios(c.corpo.predios).enderecos })); await folga();
-    assert.deepStrictEqual(x.el('previasMapa').filhos.map((f) => f.filhos[1].textContent), ['Prédio A-02 · palete da esquerda', 'Prédio A-02 · palete da direita']);
-    assert.deepStrictEqual([x.el('msgMapa').textContent, x.el('btMapaImprimir').textContent, x.desenhados.slice(-2)], ['2 placas', '🖨️ Imprimir 2', ['placa A-02', 'placa A-02']]);
+    /* o A-02 tem 6 níveis: no máximo 3 códigos por placa → 2 partes de cada lado */
+    assert.deepStrictEqual(x.el('previasMapa').filhos.map((f) => f.filhos[1].textContent), ['Prédio A-02 · palete da esquerda · 1/2', 'Prédio A-02 · palete da esquerda · 2/2', 'Prédio A-02 · palete da direita · 1/2', 'Prédio A-02 · palete da direita · 2/2']);
+    assert.deepStrictEqual([x.el('msgMapa').textContent, x.el('btMapaImprimir').textContent, x.desenhados.slice(-4)], ['4 placas', '🖨️ Imprimir 4', ['placa A-02', 'placa A-02', 'placa A-02', 'placa A-02']]);
   }
   { /* um prédio desenhado que não existe nos dados fica travado (nunca imprime o que não existe) */
     const x = montar({ extra: ['Z-99'] });

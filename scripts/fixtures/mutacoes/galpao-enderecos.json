@@ -188,7 +188,7 @@
   {
    "nome": "e8 placa sem teto de níveis",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_MAX_NIVEIS = 6;",
+   "de": "  var PLACA_MAX_NIVEIS = 3;",
    "para": "  var PLACA_MAX_NIVEIS = 30;"
   },
   {
@@ -246,13 +246,13 @@
    "para": ", ['📍"
   },
   {
-   "nome": "p1 as partes não são repartidas por igual (6 + 1)",
+   "nome": "p1 as partes não são repartidas por igual (4 níveis = 3 + 1)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "var leva = base + (p < sobra ? 1 : 0); partes.push",
    "para": "var leva = p < quantas - 1 ? PLACA_MAX_NIVEIS : niveis.length - pos; partes.push"
   },
   {
-   "nome": "p2 a sobra vai pra placa de baixo (3 + 4)",
+   "nome": "p2 a sobra vai pra placa de baixo (5 níveis = 2 + 3)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "var leva = base + (p < sobra ? 1 : 0); partes.push",
    "para": "var leva = base + (p >= quantas - sobra ? 1 : 0); partes.push"
@@ -364,6 +364,12 @@
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "aptos = pl.lista.slice().sort(function (a, b) { return a - b; });",
    "para": "aptos = pl.lista.slice().sort(function (a, b) { return b - a; });"
+  },
+  {
+   "nome": "p21 a placa volta a levar 4 códigos",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_MAX_NIVEIS = 3;",
+   "para": "  var PLACA_MAX_NIVEIS = 4;"
   }
  ]
 }
