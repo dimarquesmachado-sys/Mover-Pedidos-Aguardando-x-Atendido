@@ -576,6 +576,12 @@
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
    "de": "return s.length && s.every(",
    "para": "return s.every("
+  },
+  {
+   "nome": "pl96 a prévia da placa não diz o lado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'Prédio ' + it.codigo + (it.titulo ? ' · ' + it.titulo.toLowerCase() : '') + (it.partes > 1",
+   "para": "'Prédio ' + it.codigo + (it.partes > 1"
   }
  ]
 }

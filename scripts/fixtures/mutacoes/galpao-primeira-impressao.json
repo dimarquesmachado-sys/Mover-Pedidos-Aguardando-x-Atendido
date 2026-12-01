@@ -380,8 +380,8 @@
   {
    "nome": "w1 a placa do porta-palete não diz o tamanho nem que é na vertical",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por prédio, pro 1º poste)</label>",
-   "para": "> Porta-palete: placa de coluna (uma por prédio, pro 1º poste)</label>"
+   "de": "> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)</label>",
+   "para": "> Porta-palete: placa de coluna (uma por lado do prédio, pro poste daquele lado)</label>"
   },
   {
    "nome": "w2 a etiqueta da posição dita na vertical",
@@ -442,6 +442,18 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da\n      posição na horizontal; as",
    "para": "no mesmo rolo 10×15 cm; as"
+  },
+  {
+   "nome": "x1 o Onde colar inverte a regra do poste dividido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<b>em\n        cima a de seta →</b> (do prédio que começa à direita do poste) e <b>embaixo a de seta ←</b>",
+   "para": "<b>em\n        cima a de seta ←</b> (do prédio que começa à direita do poste) e <b>embaixo a de seta →</b>"
+  },
+  {
+   "nome": "x2 o Onde colar manda a placa da esquerda pro poste da direita",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "A <b>PALETE DA ESQUERDA</b> (seta <b>→</b>) vai no <b>poste da esquerda</b> do prédio",
+   "para": "A <b>PALETE DA ESQUERDA</b> (seta <b>→</b>) vai no <b>poste da direita</b> do prédio"
   }
  ]
 }

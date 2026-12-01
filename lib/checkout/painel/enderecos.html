@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e12 (01/12: na primeira impressão, as caixinhas do tipo que a rua NÃO tem ficam apagadas e desmarcadas — Rua D
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e13 (01/12: a PLACA DE COLUNA é uma por LADO do prédio — "palete da esquerda" com a seta → pro poste da esquerda,
+  "palete da direita" com a seta ← pro poste da direita, um código por nível (era tudo junto: 8 códigos apertados); e12: na primeira impressão, as caixinhas do tipo que a rua NÃO tem ficam apagadas e desmarcadas — Rua D
   não mostra mais "estante" marcada; e TODO tamanho na tela vem em cm, dizendo se é na vertical ou na horizontal; e11: a tela diz PRA QUE serve cada coisa — no painel 🖨️ as grandes são "o padrão" e a
   pequena é "só das estantes"; cada formato da lista diz onde vai (viga / poste / estante); o "Onde colar" diz em que ponto da viga; e10: o ALTO DA TELA enxuto — título e, logo abaixo, o menu; as impressoras num botão 🖨️ só; as
   instruções do mapa atrás de um botão; Planta · Lista · − + Inteira numa linha só; e9: a PRIMEIRA IMPRESSÃO — uma rua ou o galpão inteiro de uma vez, placa de coluna + posições na
@@ -168,7 +169,7 @@
   <details class="carta" id="cartaPrim">
     <summary>🚀 Primeira impressão — uma rua (ou o galpão) inteiro de uma vez</summary>
     <div class="dica">Pra etiquetar do zero, sem marcar prédio por prédio: escolha a rua e mande. Sai <b>na ordem de colar</b>,
-      prédio por prédio: a <b>placa de coluna</b> do prédio (pro 1º poste) e, em seguida, as <b>etiquetas das posições</b>
+      prédio por prédio: as <b>placas de coluna</b> do prédio (uma por lado, cada uma pro poste do seu lado) e, em seguida, as <b>etiquetas das posições</b>
       dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da
       posição na horizontal; as <b>bandejas das estantes</b> saem na impressora pequena (4×2,5 cm). Imprimir aqui também cadastra as posições.</div>
     <div class="acoes" style="align-items:flex-end">
@@ -176,7 +177,7 @@
         <select id="pRua" onchange="primRuaMudou()"><option value="">— carregando o galpão… —</option></select></label>
     </div>
     <div class="marcas">
-      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por prédio, pro 1º poste)</label>
+      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)</label>
       <label><input type="checkbox" id="pPosPalete" checked onchange="primMarcou(this.id)"> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>
       <label><input type="checkbox" id="pPosEstante" checked onchange="primMarcou(this.id)"> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>
       <label><input type="checkbox" id="pPlacaEstante" onchange="primMarcou(this.id)"> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>
@@ -208,7 +209,7 @@
       <select id="mTam" aria-label="Formato das etiquetas do mapa">
         <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
         <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
-        <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)</option>
+        <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
         <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
       </select>
       <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
@@ -239,7 +240,7 @@
         <select id="fTam">
           <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
           <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
-          <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por prédio, no poste)</option>
+          <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
           <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
         </select></label>
     </div>
@@ -291,8 +292,12 @@
         metade esquerda da viga, a do 02 no meio da metade direita; viga de <b>um palete só</b>, no meio da viga. Nunca na
         ponta, colada no poste: ali ela se confunde com a do prédio vizinho. Na primeira viga, as duas de cada palete ficam
         lado a lado, <b>▼ à esquerda e ▲ à direita</b>, sempre nessa ordem.</li>
-      <li><b>Placa de coluna:</b> no primeiro poste do prédio, na altura dos olhos — o estoquista bipa do chão qualquer
-        posição do prédio.</li>
+      <li><b>Placa de coluna:</b> é <b>uma por lado</b> do prédio, com um código por nível — o estoquista bipa do chão
+        qualquer posição. A <b>PALETE DA ESQUERDA</b> (seta <b>→</b>) vai no <b>poste da esquerda</b> do prédio; a
+        <b>PALETE DA DIREITA</b> (seta <b>←</b>), no <b>poste da direita</b>. A seta aponta sempre pros paletes da
+        placa. No poste que fica <b>entre dois prédios</b> vão duas, na altura dos olhos, uma encostada na outra: <b>em
+        cima a de seta →</b> (do prédio que começa à direita do poste) e <b>embaixo a de seta ←</b> (do prédio que
+        termina à esquerda).</li>
     </ul>
     <b>Estante:</b> nível = bandeja (01 = a de baixo, encostada no chão). Na estante <b>não tem palete da esquerda e palete da
     direita</b> como no porta-palete: a bandeja é um espaço só. Por isso, <b>sem divisória é sempre apartamento 01</b>
@@ -378,7 +383,7 @@ function mostrarPrevias(div, itens, tamanho, max){
     const f = document.createElement('figure');
     const c = canvasDe(it, tamanho); if (tamanho === 'placa') c.className = 'em-pe';
     f.appendChild(c);
-    const cap = document.createElement('figcaption'); cap.textContent = tamanho === 'placa' ? 'Prédio ' + it.codigo + (it.partes > 1 ? ' · ' + it.parte + '/' + it.partes : '') : it.codigo;
+    const cap = document.createElement('figcaption'); cap.textContent = tamanho === 'placa' ? 'Prédio ' + it.codigo + (it.titulo ? ' · ' + it.titulo.toLowerCase() : '') + (it.partes > 1 ? ' · ' + it.parte + '/' + it.partes : '') : it.codigo;
     f.appendChild(cap); alvo.appendChild(f);
   });
 }
