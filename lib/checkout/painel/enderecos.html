@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e10 (01/12: o ALTO DA TELA enxuto — título e, logo abaixo, o menu; as impressoras num botão 🖨️ só; as
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e11 (01/12: a tela diz PRA QUE serve cada coisa — no painel 🖨️ as grandes são "o padrão" e a
+  pequena é "só das estantes"; cada formato da lista diz onde vai (viga / poste / estante); o "Onde colar" diz em que ponto da viga; e10: o ALTO DA TELA enxuto — título e, logo abaixo, o menu; as impressoras num botão 🖨️ só; as
   instruções do mapa atrás de um botão; Planta · Lista · − + Inteira numa linha só; e9: a PRIMEIRA IMPRESSÃO — uma rua ou o galpão inteiro de uma vez, placa de coluna + posições na
   ordem de colar — e o "Onde colar" reescrito; e8: zoom − + / ver inteira na planta; e7: a planta no TEMA ESCURO — contorno, seleção em amarelo
   vivo; e6: a ETIQUETA PEQUENA da bandeja — 4×2,5 cm, a mesma da
@@ -36,7 +37,9 @@
   .top .empresa{font-size:14px;color:var(--calmo)}
   /* 01/12 — o alto da tela (o dono: "não entendi o botão 4×2,5 lá em cima, além de comer espaço… tem que fazer caber lá em
      cima: Endereços e etiquetas e logo abaixo o dropdown"): as duas impressoras saem do alto e viram UM botão 🖨️, que abre o
-     painel onde cada uma é dita por extenso. A bolinha é o QZ (verde ligado, vermelho desligado) */
+     painel onde cada uma é dita por extenso. A bolinha é o QZ (verde ligado, vermelho desligado). Ele ainda perguntou, vendo
+     o painel: "o padrão não deveria vir 10×15? por que aparece 4×2,5? isso é pras estantes, não?" — por isso cada linha diz
+     PRA QUE serve: as grandes são "o padrão"; a pequena, "só das estantes" */
   .bt-imp{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 11px;font-size:14px}
   .bt-imp i{width:9px;height:9px;border-radius:50%;background:var(--difere)}
   .bt-imp.on i{background:var(--confere)}
@@ -153,8 +156,8 @@
   {{ATALHOS}}
   <div class="carta imp" id="painelImp" hidden>
     <div class="imp-cab"><b>🖨️ Impressoras deste computador</b><span id="qzStatus" class="qz off">QZ: …</span></div>
-    <div class="imp-l"><span>Etiquetas grandes<small>10×15, 10×5 e a placa de coluna</small></span><b id="impZebra">…</b><button type="button" onclick="escolherImpressora()">Trocar</button></div>
-    <div class="imp-l"><span>Etiqueta pequena 4×2,5<small>a da bandeja da estante — o mesmo rolo da etiqueta de produto do painel</small></span><b id="qzPequena">…</b><button type="button" onclick="escolherImpressoraPequena()">Trocar</button></div>
+    <div class="imp-l"><span>Etiquetas grandes — o padrão<small>10×15, 10×5 e a placa de coluna: o porta-palete sai nelas</small></span><b id="impZebra">…</b><button type="button" onclick="escolherImpressora()">Trocar</button></div>
+    <div class="imp-l"><span>Etiqueta pequena 4×2,5 — só das estantes<small>uma por bandeja; é o mesmo rolo da etiqueta de produto do painel</small></span><b id="qzPequena">…</b><button type="button" onclick="escolherImpressoraPequena()">Trocar</button></div>
     <div class="dica">Quem manda a etiqueta pra impressora é o <b>QZ Tray</b>: ele precisa estar aberto no computador da impressora. No celular dá pra olhar e conferir; a impressão sai de lá.</div>
   </div>
 
@@ -198,10 +201,10 @@
     <div class="acoes">
       <span id="resumoMapa" class="resumo">carregando o mapa…</span>
       <select id="mTam" aria-label="Formato das etiquetas do mapa">
-        <option value="10x15">Uma por posição · 10×15 deitada</option>
-        <option value="10x5">Uma por posição · 10×5</option>
-        <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio)</option>
-        <option value="4x2.5">Uma por bandeja · 4×2,5 (etiqueta de produto)</option>
+        <option value="10x15">Uma por posição · 10×15 deitada (na viga — o padrão)</option>
+        <option value="10x5">Uma por posição · 10×5 (na viga — só com rolo 10×5)</option>
+        <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio, no poste)</option>
+        <option value="4x2.5">Uma por bandeja · 4×2,5 (só estante)</option>
       </select>
       <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
       <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
@@ -229,10 +232,10 @@
       <label id="lAptos">Paletes por nível<input id="fAptos" type="number" min="1" max="99" value="2" inputmode="numeric"></label>
       <label>Formato
         <select id="fTam">
-          <option value="10x15">Uma por posição · 10×15 deitada</option>
-          <option value="10x5">Uma por posição · 10×5</option>
-          <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio)</option>
-          <option value="4x2.5">Uma por bandeja · 4×2,5 (etiqueta de produto)</option>
+          <option value="10x15">Uma por posição · 10×15 deitada (na viga — o padrão)</option>
+          <option value="10x5">Uma por posição · 10×5 (na viga — só com rolo 10×5)</option>
+          <option value="placa">Placa de coluna · 10×15 em pé (uma por prédio, no poste)</option>
+          <option value="4x2.5">Uma por bandeja · 4×2,5 (só estante)</option>
         </select></label>
     </div>
     <div class="acoes">
@@ -279,6 +282,10 @@
         acima</b>, com a seta <b>▼</b> apontando pro palete do chão.</li>
       <li><b>Nível 02 pra cima (os das vigas):</b> a etiqueta vai na <b>viga em que o palete está apoiado</b> (a de baixo
         dele), com a seta <b>▲</b>. Na primeira viga ficam então as duas: a do nível 01 (▼) e a do nível 02 (▲).</li>
+      <li><b>Em que ponto da viga:</b> no <b>meio do palete</b> a que a etiqueta pertence — a do apartamento 01 no meio da
+        metade esquerda da viga, a do 02 no meio da metade direita; viga de <b>um palete só</b>, no meio da viga. Nunca na
+        ponta, colada no poste: ali ela se confunde com a do prédio vizinho. Na primeira viga, as duas de cada palete ficam
+        lado a lado, <b>▼ à esquerda e ▲ à direita</b>, sempre nessa ordem.</li>
       <li><b>Placa de coluna:</b> no primeiro poste do prédio, na altura dos olhos — o estoquista bipa do chão qualquer
         posição do prédio.</li>
     </ul>

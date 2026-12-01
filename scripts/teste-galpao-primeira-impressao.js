@@ -316,6 +316,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(dica.includes('Nível com um palete só (um único apartamento) leva só o 01.'));
   assert.ok(dica.indexOf('Nível 01 (o chão):') > 0 && dica.indexOf('Nível 01 (o chão):') < dica.indexOf('Nível 02 pra cima (os das vigas):') && dica.indexOf('Nível 02 pra cima') < dica.indexOf('Placa de coluna:'), 'o nível 01 primeiro, depois os das vigas');
   assert.ok(dica.includes('A etiqueta vai na primeira viga acima, com a seta ▼') && dica.includes('a etiqueta vai na viga em que o palete está apoiado (a de baixo dele), com a seta ▲'));
+  /* o dono, 01/12: "quando é essa etiqueta do nível 1, seta pra baixo, onde eu colo na viga, mais lateral nas pontas ou mais ao
+     meio? tem lugar certo?" — no meio do palete dela; e as duas da primeira viga sempre na mesma ordem */
+  assert.ok(dica.includes('Em que ponto da viga: no meio do palete a que a etiqueta pertence — a do apartamento 01 no meio da metade esquerda da viga, a do 02 no meio da metade direita; viga de um palete só, no meio da viga. Nunca na ponta, colada no poste') &&
+    dica.includes('as duas de cada palete ficam lado a lado, ▼ à esquerda e ▲ à direita, sempre nessa ordem'), dica.slice(600, 1500));
+  assert.ok(dica.indexOf('Nível 02 pra cima') < dica.indexOf('Em que ponto da viga') && dica.indexOf('Em que ponto da viga') < dica.indexOf('Placa de coluna:'), 'o ponto da viga vem depois dos níveis e antes da placa');
   assert.ok(dica.includes('Na estante não tem palete da esquerda e palete da direita como no porta-palete: a bandeja é um espaço só. Por isso, sem divisória é sempre apartamento 01'));
   assert.ok(dica.includes('Só quando a bandeja tem divisórias cada divisão vira um apartamento, contando da esquerda: 01, 02, 03…'));
   assert.ok(!/venha de onde vier\.\s*Porta-palete: a etiqueta vai na viga embaixo/.test(dica), 'o texto antigo saiu');
