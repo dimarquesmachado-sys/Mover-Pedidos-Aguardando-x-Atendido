@@ -153,7 +153,7 @@
   {
    "nome": "l11 abrir a posição não mostra o prédio",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    predioAberto = INV.predioDe(j.endereco.codigo); acesos = [];",
+   "de": "    predioAberto = pr; acesos = [];",
    "para": "    acesos = [];"
   },
   {
@@ -199,10 +199,10 @@
    "para": "  if (!b || !planta) return;\n  if (b.dataset.predio) abrirPredio"
   },
   {
-   "nome": "l19 lançar não recarrega o inventário",
+   "nome": "l19 gravar não recarrega o inventário (nem quando a posição não recarrega)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    carregarTudo();   /* os números do prédio de frente",
-   "para": "    /* os números do prédio de frente"
+   "de": "  carregarTudo();   /* os números do prédio de frente, da planta e do \"todo o estoque\" — gravou",
+   "para": "  /* os números do prédio de frente, da planta e do \"todo o estoque\" — gravou"
   },
   {
    "nome": "l20 o lado do mapa vira a rua inteira",
@@ -251,6 +251,54 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;\n  await umEnvio(async () => {",
    "para": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta;\n  await (async (f) => f())(async () => {"
+  },
+  {
+   "nome": "k1 abrir a posição mantém o filtro de nível",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (pr !== predioAberto || focoNivel !== Number(j.endereco.nivel)) focoNivel = null;\n",
+   "para": ""
+  },
+  {
+   "nome": "k2 o filtro só olha o nível (não o prédio)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (pr !== predioAberto || focoNivel !== Number(j.endereco.nivel)) focoNivel = null;",
+   "para": "    if (focoNivel !== Number(j.endereco.nivel)) focoNivel = null;"
+  },
+  {
+   "nome": "k3 o filtro só olha o prédio (não o nível)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (pr !== predioAberto || focoNivel !== Number(j.endereco.nivel)) focoNivel = null;",
+   "para": "    if (pr !== predioAberto) focoNivel = null;"
+  },
+  {
+   "nome": "k4 moveu e o produto não recarregou: os números velhos ficam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        esquecerProduto();\n",
+   "para": ""
+  },
+  {
+   "nome": "k5 o sucesso escreve por cima do aviso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (r.ok) msg('msgIr', feito, 'ok');\n      else {",
+   "para": "      msg('msgIr', feito, 'ok');\n      if (false) {"
+  },
+  {
+   "nome": "k6 a posição não recarregou: os números velhos ficam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "k7 mover sem posição na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!atual) return;   /* a posição saiu da tela",
+   "para": "  /* a posição saiu da tela"
+  },
+  {
+   "nome": "k9 esquecer o produto deixa a planta dentro dele",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function esquecerProduto(){\n  plantaEm('casa');\n",
+   "para": "function esquecerProduto(){\n"
   }
  ]
 }

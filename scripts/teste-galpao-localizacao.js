@@ -668,6 +668,28 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const l1 = F.lancar(), l2 = F.lancar(); await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/contagem-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
     soltar.forEach((s) => s()); await Promise.all([l1, l2]); }
+  /* moveu, mas a posição não recarregou: os números velhos saem da tela com o formulário — Enter de novo não move de novo;
+     o inventário recarrega mesmo assim (Codex #1034) */
+  { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
+    elems.local = Object.assign(el(), { querySelector: () => subEl });
+    const pedidos = []; let ver = 0, tudo = 0;
+    respostaFetch = async (u) => {
+      const caminho = String(u).replace(/\?.*/, '');
+      if (caminho.endsWith('/localizacao-tudo')) { tudo++; return { ok: true, status: 200, json: async () => ({ ok: true, produtos: [] }) }; }
+      if (caminho.endsWith('/localizacao-ver')) {
+        return ++ver === 1 ? { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) }
+          : { ok: false, status: 502, json: async () => ({ ok: false, erro: 'caiu a rede' }) };
+      }
+      pedidos.push(caminho);
+      return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, bling: { ok: true, localizacao: 'A-01-01-01' } }) };
+    };
+    await F.abrirLocal('A-01-01-01');
+    F.abrirMover(0); partes['.para'].value = 'A-01-01-02'; partes['.q'].value = '2';
+    await F.salvarMover(0);
+    assert.deepStrictEqual([pedidos.length, elems.local.hidden, elems.local.innerHTML, /^✅ 2 de X1: A-01-01-01 → A-01-01-02 · ⚠️ não consegui recarregar a posição \(caiu a rede\)/.test(elems.msgIr.textContent), tudo],
+      [1, true, '', true, 1], elems.msgIr.textContent);
+    await F.salvarMover(0);
+    assert.strictEqual(pedidos.length, 1, 'Enter de novo no formulário velho não move de novo'); }
   for (const t of ['A-03-02-01', 'loc-a-03-02-01', 'E-5-3-1', 'AB-12-01-09']) assert.ok(F.RE_END.test(t) && F.ehPosicao(t), t);
   for (const t of ['A03-2-1', 'loc-a03-2-1', 'E05-3', 'AB12-0-9']) assert.ok(!F.RE_END.test(t) && F.ehPosicao(t), 'a etiqueta antiga vai pro servidor (que diz reimprimir): ' + t);
   for (const t of ['7891234567895', 'ABC-1', 'A3-2-1', 'A03-2-0', 'A-03-02', 'A-03-02-01-01', 'ABC-01-01-01']) assert.ok(!F.ehPosicao(t), t);

@@ -270,7 +270,11 @@ async function abrirLocal(cod){
     msg('msgIr', '');
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
     /* o prédio de frente fica em cima, com a posição aberta marcada — dá pra pular pra outra posição do prédio */
-    predioAberto = INV.predioDe(j.endereco.codigo); acesos = [];
+    const pr = INV.predioDe(j.endereco.codigo);
+    /* o filtro de nível só fica se a posição aberta está nele, no mesmo prédio — senão o "nível 06" do A-02 esconderia o
+       G-03 inteiro (Codex #1034) */
+    if (pr !== predioAberto || focoNivel !== Number(j.endereco.nivel)) focoNivel = null;
+    predioAberto = pr; acesos = [];
     desenharPredio(); marcar();
     desenharLocal();
     $('fAdd').focus();
@@ -404,10 +408,13 @@ async function recarregar(feito){
     atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [] }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
-    carregarTudo();   /* os números do prédio de frente, da planta e do "todo o estoque" */
-  } catch (e) {   /* o que foi lançado JÁ está gravado — só a tela não atualizou */
+  } catch (e) {
+    /* o que foi lançado JÁ está gravado — só a tela não atualizou. Os números dela ficaram velhos: saem da tela, com o
+       formulário que acabou de mandar (Enter de novo repetiria o movimento sobre a quantidade velha — Codex #1034) */
+    atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;
     msg('msgIr', (feito || '') + ' · ⚠️ não consegui recarregar a posição (' + e.message + ') — bipe a etiqueta de novo', 'erro');
   }
+  carregarTudo();   /* os números do prédio de frente, da planta e do "todo o estoque" — gravou, mesmo que a posição não tenha recarregado */
   if ($('fAdd')) $('fAdd').focus();
 }
 
@@ -447,6 +454,7 @@ function abrirMover(i){
   para.focus();
 }
 async function salvarMover(i){
+  if (!atual) return;   /* a posição saiu da tela (não recarregou depois de gravar): nada de mover sobre o número velho */
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-m]');
   const para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }
@@ -502,6 +510,7 @@ async function saldoAoVivo(sku, id){
 }
 
 /* ── onde está um produto ── */
+/* devolve { ok } ou { ok: false, erro } — quem acabou de mover precisa saber se a tela tem os números novos */
 async function ondeEsta(q){
   msg('msgIr', 'procurando ' + q + '…');
   try {
@@ -530,7 +539,13 @@ async function ondeEsta(q){
     marcar();
     if (j.locais.length) plantaEm('produto');
     if (b && b.produto) saldoAoVivo(p.sku, 'saldoProduto');
-  } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); }
+    return { ok: true };
+  } catch (e) { msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message }; }
+}
+/* o produto sai da tela (com a planta de volta pro lugar dela antes, senão ia junto) */
+function esquecerProduto(){
+  plantaEm('casa');
+  $('produto').innerHTML = ''; $('produto').hidden = true; produtoAtual = null; acesos = []; marcar();
 }
 
 /* ── cliques (um ouvinte só: nada de onclick montado em string com SKU dentro) ── */
@@ -700,8 +715,12 @@ async function salvarMoverProduto(i){
       const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
       mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
       const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco;
-      await ondeEsta(consulta);
-      msg('msgIr', feito, 'ok');
+      const r = await ondeEsta(consulta);
+      if (r.ok) msg('msgIr', feito, 'ok');
+      else {   /* moveu, mas o produto não recarregou: as quantidades da tela são as de antes — saem, com o formulário (Codex #1034) */
+        esquecerProduto();
+        msg('msgIr', feito + ' · ⚠️ não consegui atualizar as quantidades (' + r.erro + ') — bipe o produto de novo pra ver como ficou', 'erro');
+      }
       carregarTudo();
     } catch (e) { aviso(m, '⚠️ ' + e.message, 'erro'); }
   });

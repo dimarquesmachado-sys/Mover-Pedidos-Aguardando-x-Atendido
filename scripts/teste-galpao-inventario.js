@@ -124,6 +124,9 @@ function montar(o) {
 }
 const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) => setImmediate(r)); };
 
+/* um await que nunca volta deixaria o node sair com 0 sem rodar o resto: sair sem chegar ao fim é falha */
+let terminou = false;
+process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste parou no meio (promessa sem resposta)'); process.exitCode = 1; } });
 (async () => {
   const t1 = montar();
   const { caixa: w, el, plBotoes, paineis, modos, clicar } = t1;
@@ -160,6 +163,20 @@ const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) =
   await folga();
   t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
   assert.ok(!t2.el('local').hidden && !t2.el('predio').hidden && /class="rk-pos tem aberta" data-acao="abrir" data-end="A-02-01-02"/.test(t2.el('predio').innerHTML), 'a posição aberta, o prédio em cima');
+  /* o filtro de nível não passa pra outro prédio, nem pra uma posição de outro nível (Codex #1034) */
+  t2.caixa.abrirPredio('A-02'); t2.clicar({ acao: 'nivel', nivel: '6' });
+  assert.ok(t2.el('predio').innerHTML.includes('Nível 06 do A-02'));
+  t2.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
+  assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio G-03') && !t2.el('predio').innerHTML.includes('Nível 06'), 'outro prédio: o prédio inteiro');
+  t2.caixa.abrirPredio('A-02'); t2.clicar({ acao: 'nivel', nivel: '1' });
+  t2.clicar({ acao: 'abrir', end: 'G-03-01-01' }); await folga();
+  assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio G-03'), 'outro prédio, mesmo número de nível: o prédio inteiro');
+  t2.caixa.abrirPredio('A-02'); t2.clicar({ acao: 'nivel', nivel: '1' });
+  t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+  assert.ok(t2.el('predio').innerHTML.includes('Nível 01 do A-02'), 'a posição é do nível filtrado: o filtro fica');
+  t2.clicar({ acao: 'nivel', nivel: '3' });
+  t2.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+  assert.ok(t2.el('predio').innerHTML.includes('Tudo no prédio A-02'), 'posição de outro nível: o prédio inteiro');
   /* digitar prédio e rua no campo; o resto é produto */
   t2.el('fIr').value = 'a-3'; t2.caixa.ir();
   assert.ok(t2.el('predio').innerHTML.includes('<span class="cod">A-03</span>') && t2.el('local').hidden);
@@ -214,6 +231,25 @@ const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) =
   assert.ok(/^✅ 3 de LIXA-80: A-03-01-02 → LOC-G030401/.test(t3.el('msgIr').textContent));
   assert.ok(t3.pedidos.filter((p) => p.caminho === '/localizacao-produto').length && t3.pedidos.some((p) => p.caminho === '/localizacao-tudo'), 'o produto e o inventário de novo');
 
+  /* moveu, mas o produto não recarregou: as quantidades velhas saem da tela com o formulário — mandar de novo não move de
+     novo; o inventário recarrega mesmo assim (Codex #1034) */
+  let np = 0;
+  const t3b = montar({ rotas: Object.assign({}, rotasProduto, { '/localizacao-produto': (p) => (++np === 1 ? rotasProduto['/localizacao-produto'](p) : { ok: false, erro: 'caiu a rede' }) }) });
+  await folga();
+  t3b.clicar({ modo: 'bipar' });
+  t3b.el('fIr').value = 'LIXA-80'; t3b.caixa.ir(); await folga();
+  t3b.clicar({ acao: 'mover-prod', l: '0' });
+  const sub0 = t3b.el('produto').querySelector('.lugar[data-l="0"] .sub');
+  sub0.querySelector('.para').value = 'G-03-04-01'; sub0.querySelector('.q').value = '2';
+  const tudoAntes = t3b.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length;
+  await t3b.caixa.salvarMoverProduto(0); await folga();
+  assert.ok(/^✅ 2 de LIXA-80: A-02-03-01 → G-03-04-01 · ⚠️ não consegui atualizar as quantidades \(caiu a rede\)/.test(t3b.el('msgIr').textContent), t3b.el('msgIr').textContent);
+  assert.deepStrictEqual([t3b.el('produto').hidden, t3b.el('produto').innerHTML, t3b.el('plantaRolagem').parentNode === t3b.el('casaPlanta'), t3b.plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').length],
+    [true, '', true, 0], 'os números velhos saíram; a planta voltou pro lugar dela, apagada');
+  await t3b.caixa.salvarMoverProduto(0); await folga();
+  assert.strictEqual(t3b.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'mandar de novo não move de novo');
+  assert.ok(t3b.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length > tudoAntes, 'o inventário recarrega mesmo assim');
+
   /* 📋 escolher: prédio → nível → posição */
   const t4 = montar({ rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'G-03-02-01', tipo: 'estante', nivel: 2 }, itens: [] }) } });
   await folga();
@@ -263,5 +299,6 @@ const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) =
     }
   }
 
+  terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (níveis de cima pra baixo, apto 01 à esquerda), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });
