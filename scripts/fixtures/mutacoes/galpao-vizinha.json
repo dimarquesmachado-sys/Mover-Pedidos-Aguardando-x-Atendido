@@ -657,8 +657,8 @@
   {
    "nome": "t27 a posição não avisa a vizinha fora do ar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " + avisoVizinha(atual.vizinha) + avisoAguardando(",
-   "para": " + avisoAguardando("
+   "de": "       avisoVizinha(atual.vizinha) + avisoAguardando(",
+   "para": "       avisoAguardando("
   },
   {
    "nome": "t28 a posição esquece o aviso da vizinha",

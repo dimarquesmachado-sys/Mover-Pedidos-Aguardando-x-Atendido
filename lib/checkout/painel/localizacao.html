@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l28 (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
+  LOCALIZAÇÃO (30/11/2026) · build l29 (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
   que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
+  l28: (02/12: a posição aberta em duas partes — a caixa ➕ Lançar produto nesta posição e a
+  barra 📦 Já está nesta posição antes dos produtos; o que foi buscado não parece mais estar na posição)
   l27: (02/12: o D-22, a estante fina no fim da rua D; 02/12: a rua A — A-14, A-16 e A-18 com 2 níveis, A-20 com 3; o J-13 (2 níveis × 3 paletes) e o J-15 (palete no chão); no lado par da J, o palete no chão é o J-08 e o resto andou uma casa (o J-10 é o de 1 palete); 02/12: a planta mudou — B-04 com 6 níveis, o lado ímpar da B com 10 prédios (como o dono conferiu), J-02 e J-08 com 1 palete, L-03 e L-05 com 4 níveis — e produto contado numa posição que saiu da planta aparece no card do prédio, com o botão de abrir; l26: 02/12: no celular o "◂ Prédio inteiro" (só com um nível escolhido) e o botão da lista LADO A LADO; abrir a lista desce até ela; l25: 02/12: a busca acha também os produtos da empresa VIZINHA no galpão (Girassol ↔ GOOD), com o nome dela na frente do SKU — lançar/contar/mover/deletar/desfazer gravam na contagem da dona; l24: 02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
   l21: (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
   l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
@@ -99,6 +101,12 @@
   button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}
   .fila{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--pedido);background:#3a2610;border-radius:6px;padding:2px 8px}
   .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
+  /* 02/12 — a posição aberta em duas partes que não se confundem: a caixa de LANÇAR (borda tracejada, o título dela) e a
+     barra que abre o que JÁ ESTÁ na posição (o dono: "senão parece q o q foi buscado já é o produto dentro da posição") */
+  .zona-lancar{border:1px dashed var(--girassol);border-radius:10px;padding:8px 10px 10px;margin-top:10px;background:rgba(242,179,61,.04)}
+  .zona-tit{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--girassol);margin:0 0 6px}
+  .na-posicao{margin:14px 0 2px;padding:7px 10px;border-radius:8px;background:var(--carta2);border-left:4px solid var(--girassol);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--texto)}
+  .na-posicao span{margin-left:6px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--calmo)}
   .painel input{width:140px}
   /* 01/12 — o Contei e o Mover de cada produto já ABERTOS, embaixo dele, na largura do card: lado a lado no notebook; no
      celular um embaixo do outro, cada um com o campo e o botão na mesma linha */
@@ -858,8 +866,14 @@ function desenharLocal(){
   let h = '<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
     (e.tipo === 'estante' ? 'estante · prateleira ' : 'porta-palete · nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)) : '') +
     ' · ' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>';
-  h += '<div class="linha" style="margin-top:10px"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off">' +
-       '<button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div>' + avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
+  /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
+     da posição. senão parece q o q foi buscado já é o produto dentro da posição": o campo de lançar e o produto achado ficam
+     na caixa deles (➕ Lançar produto nesta posição); embaixo, a barra 📦 Já está nesta posição abre a lista do que está lá */
+  h += '<div class="zona-lancar"><div class="zona-tit">➕ Lançar produto nesta posição</div>' +
+       '<div class="linha"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off">' +
+       '<button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
+  h += '<div class="na-posicao">📦 Já está nesta posição <span>' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +
+       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
   if (!it.length) h += '<div class="msg">Nada contado aqui ainda.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);

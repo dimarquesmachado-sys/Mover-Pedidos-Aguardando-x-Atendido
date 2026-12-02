@@ -159,7 +159,11 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
       /* desligado = o painel de sempre MENOS aquele trecho, e mais nada */
       const ini = com.lastIndexOf('\n', com.indexOf('<!-- 30/11: a contagem do galpão (01/12)')) + 1, fim = com.indexOf('\n', com.indexOf(botoes[0])) + 1;
       assert.ok(ini > 0 && fim > ini, emp + ': não achei o trecho do galpão no painel');
-      assert.strictEqual(sem, com.slice(0, ini) + com.slice(fim), emp + ': desligar o galpão mexeu em mais coisa do painel que o botão dele');
+      /* 02/12: fora o trecho, só a impressão digital do painel muda (é o painel que a página compara pra se atualizar sozinha
+         — lib/checkout/painel/painel-galpao.js); ela tem que ser outra, e o resto igual */
+      const digital = /const PAINEL_VERSAO = '([0-9a-f]{12})';/, semDigital = (h) => h.replace(digital, "const PAINEL_VERSAO = '';");
+      assert.ok(digital.test(com) && digital.test(sem) && digital.exec(com)[1] !== digital.exec(sem)[1], emp + ': ligado e desligado com a mesma impressão digital');
+      assert.strictEqual(semDigital(sem), semDigital(com.slice(0, ini) + com.slice(fim)), emp + ': desligar o galpão mexeu em mais coisa do painel que o botão dele');
       for (const fica of ['📋 Separar', '🕘 Histórico', '🔎 Produto', '🖨 Zebra']) assert.ok(sem.includes(fica), emp + ': o painel sem galpão perdeu o ' + fica);
       for (const opc of [undefined, null, {}, { galpao: true }, { galpao: undefined }]) assert.strictEqual(PG.renderizar(marca, opc), com, emp + ': só `galpao: false` desliga (' + JSON.stringify(opc) + ')');
       /* o painel guardado por processo não mistura o ligado com o desligado, em nenhuma ordem */
