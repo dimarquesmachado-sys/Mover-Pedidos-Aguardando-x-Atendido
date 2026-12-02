@@ -1,0 +1,40 @@
+{
+ "origem": "O D-22, a estante fina atrás do D-20 na rua D de porta-palete (02/12 — o dono: \"tem 1 estante fina atrás do D-20. 1 posição só. adiciona então pfavor, vai ser a D-22, 1 posição (apartament), 6 níveis\"): o prédio com estrutura própria ({ t: 'estante' }), os totais por prédio e a faixa pela estrutura do prédio",
+ "_nota": "lib/galpao-planta.js (PLANTA, montar, totais) e mapa-galpao.js (listasFaixa)",
+ "testes": [
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-primeira-impressao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o D-22 vira porta-palete",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "{ n: 6, a: 1, t: 'estante' }]],",
+   "para": "{ n: 6, a: 1 }]],"
+  },
+  {
+   "nome": "d2 o prédio não tem estrutura própria",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        const tp = (typeof x === 'object' && x.t) || tipo;",
+   "para": "        const tp = tipo;"
+  },
+  {
+   "nome": "d3 os totais pela estrutura da rua",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "for (const p of r.impar.concat(r.par)) t[p.tipo] += p.posicoes;",
+   "para": "t[r.tipo] += r.posicoes;"
+  },
+  {
+   "nome": "d4 a faixa só do D-22 sai de porta-palete",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "if (outros.length && outros.length === daPlanta.length && daPlanta.every(function (x) { return x.tipo === daPlanta[0].tipo; })) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "d5 a faixa misturada não avisa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (outros.length) dica += ' Atenção: '",
+   "para": "      if (false) dica += ' Atenção: '"
+  }
+ ]
+}
