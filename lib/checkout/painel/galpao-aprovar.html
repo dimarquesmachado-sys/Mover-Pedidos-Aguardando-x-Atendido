@@ -23,7 +23,12 @@
   /* 01/12 — sem teto de largura (era 1100px): o mesmo esquema da 📍 Localização e dos 🏷️ Endereços */
   .wrap{margin:0 auto}
   .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
-  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
+  /* 01/12 (6) — o dono: "e centraliza os menus submenus". O título fica à esquerda e a barra de atalhos NO MEIO da
+     janela: as colunas dos dois lados têm a mesma largura (título comprido: a barra fica o mais no meio que der, sem
+     encostar nele). Janela que não dá uma linha: volta a fileira que quebra — a barra desce, no meio */
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
   .top h1{font-size:19px;font-weight:600;margin:0}
   .top .empresa{font-size:14px;color:var(--calmo)}
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
@@ -53,9 +58,11 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo"></div>
-    <h1>✅ Aprovar contagem no Bling</h1>
-    <span class="empresa">{{NOME}}</span>
+    <div class="top-esq">
+      <div class="logo"></div>
+      <h1>✅ Aprovar contagem no Bling</h1>
+      <span class="empresa">{{NOME}}</span>
+    </div>
     {{ATALHOS}}
   </div>
 

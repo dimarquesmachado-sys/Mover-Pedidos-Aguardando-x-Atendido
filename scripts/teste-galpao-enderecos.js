@@ -510,7 +510,9 @@ function canvasFalso(W, H) {
     const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
     assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
     /* na linha do título: sem a margem de faixa, encolhendo antes de empurrar; no celular, a linha inteira depois do resto */
-    assert.ok(css.includes('.top>.atalhos[data-barra="galpao"]{flex:0 1 auto;min-width:0;margin:0}') && celular.includes('.top>.atalhos-cel[data-barra="galpao"]{flex:1 1 100%;order:9;margin:0}') &&
+    /* 01/12 (6) — "e centraliza os menus submenus": na coluna do MEIO do título (grid-column:2); com a linha quebrada
+       (janela estreita), as margens automáticas põem a barra no meio */
+    assert.ok(css.includes('.top>.atalhos[data-barra="galpao"]{flex:0 1 auto;min-width:0;margin:0 auto;grid-column:2}') && celular.includes('.top>.atalhos-cel[data-barra="galpao"]{flex:1 1 100%;order:9;margin:0}') &&
       css.indexOf('.top>.atalhos[data-barra="galpao"]{') < css.indexOf('@media (max-width:600px)'), 'a barra dentro do título');
     assert.ok(/\.atalhos-cel\[data-barra="galpao"\]>div\{position:absolute;[^}]*z-index:60/.test(celular) && /\.atalhos-cel\[data-barra="galpao"\]>div>\[aria-current="page"\]\{background:#f2b33d/.test(celular) &&
       /\.atalhos-cel\[data-barra="galpao"\]>div>a,[^{]*\{[^}]*min-height:46px/.test(celular), 'a lista por cima da tela, a atual acesa, toque de 46 px');
@@ -540,7 +542,15 @@ function canvasFalso(W, H) {
         assert.ok(i0 > 0 && i1 > i0 && (h.match(/<nav class="atalhos"/g) || []).length === 1, pasta + ' ' + nome + ': uma barra só');
         assert.ok(topo.indexOf('class="empresa"') > 0 && topo.indexOf('class="empresa"') < topo.indexOf('<nav class="atalhos" data-barra="galpao"') && topo.includes('<details class="atalhos-cel" data-barra="galpao">'), pasta + ' ' + nome + ': os atalhos na linha do título, depois do nome da empresa');
         if (nome === 'enderecos') assert.ok(topo.indexOf('</details>') < topo.indexOf('id="btImp"'), 'nos Endereços, o 🖨️ depois dos atalhos (fica na ponta direita)');
-        assert.ok(/\.top\{display:flex;align-items:center;gap:11px;flex-wrap:wrap;/.test(h), pasta + ' ' + nome + ': a linha do título quebra quando não cabe');
+        /* 01/12 (6) — "e centraliza os menus submenus": o alto são TRÊS colunas — o título (logo, nome da tela e empresa
+           juntos no .top-esq), a barra de atalhos e o que houver à direita —, as duas de fora com a mesma largura, pra a
+           barra ficar no MEIO da janela. A barra (e o botão do celular) continuam filhos diretos do .top. Janela que
+           não dá uma linha: volta a fileira que quebra */
+        { const esq = /^<div class="top">\s*<div class="top-esq">([\s\S]*?)\n    <\/div>\s*<style>/.exec(topo);
+          assert.ok(esq && esq[1].includes('class="logo"') && esq[1].includes('<h1>') && esq[1].includes('class="empresa"') && !esq[1].includes('atalhos'), pasta + ' ' + nome + ': o título agrupado à esquerda, sem a barra dentro');
+          assert.ok(/<\/style><nav class="atalhos" data-barra="galpao"/.test(topo.slice(esq[0].length - 7)) && (topo.match(/<div class="top-esq">/g) || []).length === 1, pasta + ' ' + nome + ': a barra é filha direta do alto'); }
+        assert.ok(h.includes('.top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}') && h.includes('.top-esq{display:flex;align-items:center;gap:11px;min-width:0}'), pasta + ' ' + nome + ': três colunas, as de fora iguais');
+        assert.ok(h.indexOf('@media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }') > h.indexOf('.top{display:grid;'), pasta + ' ' + nome + ': a linha do título quebra quando a janela não dá uma linha');
       }
       /* 01/12 (4) — CAMPO QUE APARECE. O dono: "olha os campos de bipar e digitar, quase não dá pra ver. tem que ajustar
          isso também". O campo tinha a cor do quadro em volta (--carta2 sobre --carta2) e a borda era a linha fina dos

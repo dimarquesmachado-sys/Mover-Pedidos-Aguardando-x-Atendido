@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localização · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l12 (01/12: o prédio de frente DESENHADO como a estrutura — postes, vigas laranja com as etiquetas, palete com caixas, vão tracejado; a lista do que tem no prédio
+  LOCALIZAÇÃO (30/11/2026) · build l13 (01/12: a planta CABE na tela do notebook (largura e altura) e estica pros lados; o menu e o submenu no meio da janela; o "Contei" passa a se chamar "Contagem Total";
+  l12: o prédio de frente DESENHADO como a estrutura — postes, vigas laranja com as etiquetas, palete com caixas, vão tracejado; a lista do que tem no prédio
   recolhida atrás de um botão, cada posição no seu quadro e o "Abrir (contar / mover)" em destaque; l11: na posição aberta o ✏️ Contei fica aberto e o ➡️ Mover abre no toque, com o destino também por lista (prédio → posição) e o "Quantas" vazio (a pessoa digita);
   l10: a tela vai até a borda da janela (sem teto de largura), os atalhos sobem pra linha do título, o campo de bipar fica
   ACIMA do submenu Bipar/Planta/Mapa (que é do que está embaixo) e a planta fica no meio do card; l9: MAIS RÁPIDO E MAIS LARGO — na posição aberta o ✏️ Contei e o ➡️ Mover já vêm abertos em cada produto; o prédio de
@@ -38,7 +39,12 @@
      só a margem de dentro dos cards (16px), não o conteúdo deles */
   .wrap{margin:0 auto}
   .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
-  .top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:20px 0 8px}
+  /* 01/12 (6) — o dono: "e centraliza os menus submenus". O título fica à esquerda e a barra de atalhos NO MEIO da
+     janela: as colunas dos dois lados têm a mesma largura (título comprido: a barra fica o mais no meio que der, sem
+     encostar nele). Janela que não dá uma linha: volta a fileira que quebra — a barra desce, no meio */
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
   .top h1{font-size:19px;font-weight:600;margin:0}
   .top .empresa{font-size:14px;color:var(--calmo)}
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
@@ -100,7 +106,8 @@
   .totais div{font-size:13px;color:var(--calmo)} .totais b{display:block;font-size:22px;color:var(--texto)}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6} .dica b{color:var(--texto)}
   /* 01/12 — o INVENTÁRIO: o submenu (o jeito de achar o lugar), a planta, o mapa em lista e o prédio de frente */
-  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  /* 01/12 (6) — o dono: "e centraliza os menus submenus": o submenu no meio da tela, como a planta */
+  .modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
   .modos button{padding:8px 13px;font-size:14px;background:var(--carta)}
   .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
@@ -249,9 +256,11 @@
 <div class="wrap">
   <!-- 01/12 — os atalhos na linha do título (o dono: "não dá pra colocar já lá em cima, depois do Girassol? assim também ganha espaço") -->
   <div class="top">
-    <div class="logo"></div>
-    <h1>📍 Localização</h1>
-    <span class="empresa">{{NOME}}</span>
+    <div class="top-esq">
+      <div class="logo"></div>
+      <h1>📍 Localização</h1>
+      <span class="empresa">{{NOME}}</span>
+    </div>
     {{ATALHOS}}
   </div>
 
@@ -310,7 +319,7 @@
     <b>quanto tem NAQUELA posição</b> (bipe cada unidade, ou digite o total e Enter). O mesmo produto em outro lugar é
     lançado lá também — o total do galpão é a <b>soma</b> dos lugares, e é ele que o admin compara com o Bling e
     aprova (✅ Aprovar contagem). Produto que não está em lugar nenhum: lance <b>0</b> — fica como "contado zero".<br>
-    <b>✏️ Contei</b> troca a quantidade daquela posição (não soma). <b>➡️ Mover</b> leva de uma posição pra outra.
+    <b>✏️ Contagem Total</b> troca a quantidade daquela posição (não soma). <b>➡️ Mover</b> leva de uma posição pra outra.
     <b>🛒 em pedidos</b> = unidades desse produto vendidas e ainda não despachadas: <b>atendido</b> (na fila do checkout,
     ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda,
     parado na situação Aguardando do Bling).
@@ -466,10 +475,12 @@ function desenharLocal(){
       (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div><div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div>' +
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
-         sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO; o
+         sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
+         ele se chama "Contagem Total" (o dono, 01/12: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas
+         entenderem ao invés de contei"); o
          ➡️ Mover é um botão — o formulário dele é montado no toque (abrirMover) */
       '<div class="sub formas">' +
-      '<div class="forma"><b>✏️ Contei</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+      '<div class="forma"><b>✏️ Contagem Total</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
       '<button class="principal" data-acao="salvarq">Salvar</button><div class="msg" data-mc></div></div>' +
       '<button class="bt-mover" data-acao="abrirm">➡️ Mover</button><div class="forma mv" hidden></div>' +
       '<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button></div></div>';
@@ -957,14 +968,19 @@ function plantaEm(onde){
   if (r.parentNode !== alvo) alvo.appendChild(r);
   ajustarPlanta();
 }
-/* encolhe o desenho pra largura de onde ele está, recortado na moldura do galpão; abaixo de 55% rola de lado */
+/* põe o desenho no tamanho de onde ele está (largura e altura da tela), recortado na moldura do galpão; sem zoom
+   escolhido, abaixo de 55% rola de lado */
 function ajustarPlanta(){
   const d = document.querySelector('#planta .pl-desenho'), w = $('plantaRolagem').clientWidth;
   if (!d || !w) return null;
   const [mx, my, mw, mh] = String(d.dataset.moldura || '0 0 1587 1123').split(' ').map(Number);
-  const e = M.escalaPlanta(w, mw, zoomPl), k = e.k;
-  d.style.transform = 'scale(' + k + ') translate(' + (-mx) + 'px,' + (-my) + 'px)';
-  $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';
+  /* 01/12 (6) — na tela larga a planta CABE na tela (achata o que precisar na altura) e estica pros lados no que sobra
+     de largura: --ex e --ey mexem só nas posições e nos tamanhos; as letras ficam como são */
+  const livre = M.alturaLivre(window.innerHeight, $('planta').getBoundingClientRect().top + window.pageYOffset, mh, window.innerWidth);
+  const e = M.escalaPlanta(w, mw, zoomPl, livre, mh), k = e.k;
+  d.style.setProperty('--ex', String(e.ex)); d.style.setProperty('--ey', String(e.ey));
+  d.style.transform = 'scale(' + k + ') translate(' + (-mx * e.ex) + 'px,' + (-my * e.ey) + 'px)';
+  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';
   $('zoomMenos').disabled = k <= e.caber + 0.001; $('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;
   $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));
   return e;

@@ -418,7 +418,7 @@
   {
    "nome": "pl2 a página sem o desenho",
    "arquivo": "lib/checkout/painel/enderecos.js",
-   "de": "  html = html.split('{{PLANTA}}').join(_planta);",
+   "de": "  html = html.split('{{PLANTA}}').join(require('./mapa-galpao').esticavel(_planta));",
    "para": "  html = html.split('{{PLANTA}}').join('');"
   },
   {
@@ -478,14 +478,14 @@
   {
    "nome": "pl12 celular encolhe a planta até sumir",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "    return { k: Math.max(0.55, caber), caber: caber };",
-   "para": "    return { k: Math.max(0.2, caber), caber: caber };"
+   "de": " : Math.max(K_MIN, caber);",
+   "para": " : Math.max(0.2, caber);"
   },
   {
-   "nome": "pl13 tela grande estica a planta",
+   "nome": "pl13 sem a altura da tela, a planta passa do tamanho natural",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "    var caber = Math.min(1, largura / larguraDesenho);",
-   "para": "    var caber = largura / larguraDesenho;"
+   "de": " : Math.min(1, naLargura);",
+   "para": " : naLargura;"
   },
   {
    "nome": "pl14 escondida, a planta recalcula (e mede zero)",
@@ -496,7 +496,7 @@
   {
    "nome": "pl15 sem recortar na moldura",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "'px,' + (-my) + 'px)'",
+   "de": "'px,' + (-my * e.ey) + 'px)'",
    "para": "'px,0px)'"
   },
   {

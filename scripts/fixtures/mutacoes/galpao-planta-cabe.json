@@ -1,0 +1,372 @@
+{
+ "origem": "A planta CABE na tela do notebook e fica mais larga; o menu e o submenu no meio (01/12 — o dono: \"no notebook desktop, tenta fazer a planta caber na tela. sem precisar rolar pra baixo. tem como? e deixar ela mais larga também\" e \"e centraliza os menus submenus\"; e \"coloca Contagem Total. Vai ficar mais facil pros estoquistas entenderem ao invés de contei\")",
+ "_nota": "mapa-galpao.js (escalaPlanta com ex/ey, alturaLivre, esticavel), quem monta as páginas (localizacao.js, enderecos.js), o ajustarPlanta das duas telas, o .top em três colunas nas três telas e a barra de atalhos",
+ "testes": [
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-enderecos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a planta não achata (falta altura: encolhe tudo, letras incluídas)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var ey = v ? Math.max(ACHATA_MIN, Math.min(1, v)) : 1;",
+   "para": "    var ey = 1;"
+  },
+  {
+   "nome": "e2 achata sem limite (o texto vaza das caixas)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var ey = v ? Math.max(ACHATA_MIN, Math.min(1, v)) : 1;",
+   "para": "    var ey = v ? Math.min(1, v) : 1;"
+  },
+  {
+   "nome": "e3 sobrando altura, a planta estica pra cima",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var ey = v ? Math.max(ACHATA_MIN, Math.min(1, v)) : 1;",
+   "para": "    var ey = v ? Math.max(ACHATA_MIN, v) : 1;"
+  },
+  {
+   "nome": "e4 com altura, a planta não cresce além do natural",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var caber = v ? Math.min(ZOOM_MAX, naLargura, v / ey) :",
+   "para": "    var caber = v ? Math.min(1, naLargura, v / ey) :"
+  },
+  {
+   "nome": "e5 a altura da tela não entra na conta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var caber = v ? Math.min(ZOOM_MAX, naLargura, v / ey) :",
+   "para": "    var caber = v ? Math.min(ZOOM_MAX, naLargura) :"
+  },
+  {
+   "nome": "e6 com altura, a largura não entra na conta (estoura de lado)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var caber = v ? Math.min(ZOOM_MAX, naLargura, v / ey) :",
+   "para": "    var caber = v ? Math.min(ZOOM_MAX, v / ey) :"
+  },
+  {
+   "nome": "e7 o \"cabe\" sem o teto de 160%",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var caber = v ? Math.min(ZOOM_MAX, naLargura, v / ey) :",
+   "para": "    var caber = v ? Math.min(naLargura, v / ey) :"
+  },
+  {
+   "nome": "e8 a planta não estica pros lados",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "ex: Math.max(1, Math.min(ESTICA_MAX, naLargura / k)) || 1, ey: ey };",
+   "para": "ex: 1, ey: ey };"
+  },
+  {
+   "nome": "e9 estica sem limite",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "ex: Math.max(1, Math.min(ESTICA_MAX, naLargura / k)) || 1, ey: ey };",
+   "para": "ex: Math.max(1, naLargura / k) || 1, ey: ey };"
+  },
+  {
+   "nome": "e10 faltando largura, a planta espreme de lado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "ex: Math.max(1, Math.min(ESTICA_MAX, naLargura / k)) || 1, ey: ey };",
+   "para": "ex: Math.min(ESTICA_MAX, naLargura / k) || 1, ey: ey };"
+  },
+  {
+   "nome": "e11 o teto de esticar em 250%",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var ESTICA_MAX = 1.6, ACHATA_MIN = 0.87,",
+   "para": "var ESTICA_MAX = 2.5, ACHATA_MIN = 0.87,"
+  },
+  {
+   "nome": "e12 achata até 75% (as estantes pequenas vazam)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var ESTICA_MAX = 1.6, ACHATA_MIN = 0.87,",
+   "para": "var ESTICA_MAX = 1.6, ACHATA_MIN = 0.75,"
+  },
+  {
+   "nome": "e13 o celular também entra na conta da altura",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (!(larguraJanela >= LARGURA_TELA_LARGA)) return 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "e14 tela larga a partir de 600 px",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "FOLGA_FIM = 64, LARGURA_TELA_LARGA = 900;",
+   "para": "FOLGA_FIM = 64, LARGURA_TELA_LARGA = 600;"
+  },
+  {
+   "nome": "e15 sem a folga do fim (a legenda fica fora da tela)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "FOLGA_FIM = 64, LARGURA_TELA_LARGA = 900;",
+   "para": "FOLGA_FIM = 0, LARGURA_TELA_LARGA = 900;"
+  },
+  {
+   "nome": "e16 ignora onde a planta começa (sempre a tela inteira)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (resto >= minimo) return resto;\n",
+   "para": ""
+  },
+  {
+   "nome": "e17 o resto da 1ª tela serve mesmo sem dar pra ler",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (resto >= minimo) return resto;",
+   "para": "    if (resto > 0) return resto;"
+  },
+  {
+   "nome": "e18 janela baixinha também espreme a planta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return inteira >= minimo ? inteira : 0;",
+   "para": "    return inteira;"
+  },
+  {
+   "nome": "e19 o mínimo legível sem contar o achatado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var minimo = K_MIN * ACHATA_MIN * alturaDesenho,",
+   "para": "var minimo = K_MIN * alturaDesenho,"
+  },
+  {
+   "nome": "e20 o desenho só estica (a vertical fica em px fixo)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "/(^|[\\s;\"])(left|width|top|height): (-?\\d+(?:\\.\\d+)?)px/g",
+   "para": "/(^|[\\s;\"])(left|width): (-?\\d+(?:\\.\\d+)?)px/g"
+  },
+  {
+   "nome": "e21 o top no eixo errado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "top: '--ey', height: '--ey' };",
+   "para": "top: '--ex', height: '--ey' };"
+  },
+  {
+   "nome": "e22 a largura no eixo errado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var EIXO = { left: '--ex', width: '--ex',",
+   "para": "var EIXO = { left: '--ex', width: '--ey',"
+  },
+  {
+   "nome": "e23 o esticar pega também o padding-left / padding-top",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "/(^|[\\s;\"])(left|width|top|height): (-?\\d+(?:\\.\\d+)?)px/g",
+   "para": "/(^|[\\s;\"-])(left|width|top|height): (-?\\d+(?:\\.\\d+)?)px/g"
+  },
+  {
+   "nome": "e24 Localização: a planta vai pra tela em px fixo",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "join(require('./mapa-galpao').esticavel(_planta));",
+   "para": "join(_planta);"
+  },
+  {
+   "nome": "e25 Endereços: a planta vai pra tela em px fixo",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "join(require('./mapa-galpao').esticavel(_planta));",
+   "para": "join(_planta);"
+  },
+  {
+   "nome": "L1 Localização: a altura da janela não entra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const livre = M.alturaLivre(window.innerHeight, $('planta').getBoundingClientRect().top + window.pageYOffset, mh, window.innerWidth);",
+   "para": "  const livre = 0;"
+  },
+  {
+   "nome": "L2 Localização: rolar a página muda o tamanho da planta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".getBoundingClientRect().top + window.pageYOffset, mh, window.innerWidth);",
+   "para": ".getBoundingClientRect().top, mh, window.innerWidth);"
+  },
+  {
+   "nome": "L3 Localização: a largura da janela não chega (celular entra na conta)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + window.pageYOffset, mh, window.innerWidth);",
+   "para": " + window.pageYOffset, mh, 1280);"
+  },
+  {
+   "nome": "L4 Localização: o esticado não chega no desenho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  d.style.setProperty('--ex', String(e.ex)); d.style.setProperty('--ey', String(e.ey));",
+   "para": "  d.style.setProperty('--ey', String(e.ey));"
+  },
+  {
+   "nome": "L5 Localização: o achatado não chega no desenho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  d.style.setProperty('--ex', String(e.ex)); d.style.setProperty('--ey', String(e.ey));",
+   "para": "  d.style.setProperty('--ex', String(e.ex));"
+  },
+  {
+   "nome": "L6 Localização: o recorte da moldura não acompanha o esticado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "translate(' + (-mx * e.ex) + 'px,'",
+   "para": "translate(' + (-mx) + 'px,'"
+  },
+  {
+   "nome": "L7 Localização: o recorte da moldura não acompanha o achatado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'px,' + (-my * e.ey) + 'px)'",
+   "para": "'px,' + (-my) + 'px)'"
+  },
+  {
+   "nome": "L8 Localização: a caixa da planta sem a largura esticada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';",
+   "para": "  $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';"
+  },
+  {
+   "nome": "L9 Localização: a caixa da planta sem a altura achatada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';",
+   "para": "  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';"
+  },
+  {
+   "nome": "E1 Endereços: a altura da janela não entra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const livre = M.alturaLivre(window.innerHeight, $('planta').getBoundingClientRect().top + window.pageYOffset, mh, window.innerWidth);",
+   "para": "  const livre = 0;"
+  },
+  {
+   "nome": "E2 Endereços: rolar a página muda o tamanho da planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ".getBoundingClientRect().top + window.pageYOffset, mh, window.innerWidth);",
+   "para": ".getBoundingClientRect().top, mh, window.innerWidth);"
+  },
+  {
+   "nome": "E3 Endereços: a largura da janela não chega (celular entra na conta)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " + window.pageYOffset, mh, window.innerWidth);",
+   "para": " + window.pageYOffset, mh, 1280);"
+  },
+  {
+   "nome": "E4 Endereços: o esticado não chega no desenho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  d.style.setProperty('--ex', String(e.ex)); d.style.setProperty('--ey', String(e.ey));",
+   "para": "  d.style.setProperty('--ey', String(e.ey));"
+  },
+  {
+   "nome": "E5 Endereços: o achatado não chega no desenho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  d.style.setProperty('--ex', String(e.ex)); d.style.setProperty('--ey', String(e.ey));",
+   "para": "  d.style.setProperty('--ex', String(e.ex));"
+  },
+  {
+   "nome": "E6 Endereços: o recorte da moldura não acompanha o esticado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "translate(' + (-mx * e.ex) + 'px,'",
+   "para": "translate(' + (-mx) + 'px,'"
+  },
+  {
+   "nome": "E7 Endereços: o recorte da moldura não acompanha o achatado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'px,' + (-my * e.ey) + 'px)'",
+   "para": "'px,' + (-my) + 'px)'"
+  },
+  {
+   "nome": "E8 Endereços: a caixa da planta sem a largura esticada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';",
+   "para": "  $('planta').style.width = Math.round(mw * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';"
+  },
+  {
+   "nome": "E9 Endereços: a caixa da planta sem a altura achatada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';",
+   "para": "  $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * k) + 'px';"
+  },
+  {
+   "nome": "T1a Localização: a barra fora do meio (as colunas dos lados diferentes)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}",
+   "para": "  .top{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px 11px;padding:20px 0 8px}"
+  },
+  {
+   "nome": "T1b Localização: a barra dentro do grupo do título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    </div>\n    {{ATALHOS}}\n",
+   "para": "      {{ATALHOS}}\n    </div>\n"
+  },
+  {
+   "nome": "T1c Localização: janela estreita não quebra a linha do título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }\n",
+   "para": ""
+  },
+  {
+   "nome": "T1d Localização: o grupo do título sem ser uma fileira",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "T2a Endereços: a barra fora do meio (as colunas dos lados diferentes)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}",
+   "para": "  .top{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px 11px;padding:20px 0 8px}"
+  },
+  {
+   "nome": "T2b Endereços: a barra dentro do grupo do título",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    </div>\n    {{ATALHOS}}\n",
+   "para": "      {{ATALHOS}}\n    </div>\n"
+  },
+  {
+   "nome": "T2d Endereços: o grupo do título sem ser uma fileira",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "T3a Aprovar: a barra fora do meio (as colunas dos lados diferentes)",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}",
+   "para": "  .top{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px 11px;padding:20px 0 8px}"
+  },
+  {
+   "nome": "T3b Aprovar: a barra dentro do grupo do título",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "    </div>\n    {{ATALHOS}}\n",
+   "para": "      {{ATALHOS}}\n    </div>\n"
+  },
+  {
+   "nome": "T3c Aprovar: janela estreita não quebra a linha do título",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }\n",
+   "para": ""
+  },
+  {
+   "nome": "T3d Aprovar: o grupo do título sem ser uma fileira",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "T4 a barra sem as margens automáticas (linha quebrada: encostada na esquerda)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "min-width:0;margin:0 auto;grid-column:2}",
+   "para": "min-width:0;margin:0;grid-column:2}"
+  },
+  {
+   "nome": "T5 a barra sem coluna certa no título",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "min-width:0;margin:0 auto;grid-column:2}",
+   "para": "min-width:0;margin:0 auto}"
+  },
+  {
+   "nome": "T6 o submenu encostado na esquerda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}",
+   "para": "  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}"
+  },
+  {
+   "nome": "e26 planta fora da tela manda NaN pro desenho",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "naLargura / k)) || 1, ey: ey };",
+   "para": "naLargura / k)), ey: ey };"
+  },
+  {
+   "nome": "N1 o quadro da contagem volta a se chamar Contei",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"forma\"><b>✏️ Contagem Total</b><label class=\"quem\">Quantidade aqui",
+   "para": "'<div class=\"forma\"><b>✏️ Contei</b><label class=\"quem\">Quantidade aqui"
+  },
+  {
+   "nome": "N2 a ajuda do fim da tela ainda diz Contei",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    <b>✏️ Contagem Total</b> troca a quantidade daquela posição (não soma).",
+   "para": "    <b>✏️ Contei</b> troca a quantidade daquela posição (não soma)."
+  }
+ ]
+}
