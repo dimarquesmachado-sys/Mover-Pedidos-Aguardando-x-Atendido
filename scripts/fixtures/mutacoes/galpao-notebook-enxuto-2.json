@@ -51,8 +51,8 @@
   {
    "nome": "f8 produto que o estoque não conhece quebra a linha",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "var p = doProduto(l.sku) || {}, ean",
-   "para": "var p = doProduto(l.sku), ean"
+   "de": "var p = doProduto(l.sku, l.empresa) || {}, ean",
+   "para": "var p = doProduto(l.sku, l.empresa), ean"
   },
   {
    "nome": "f9 quem lançou sem o \"por\"",
@@ -63,14 +63,14 @@
   {
    "nome": "f10 a tela não manda a foto/EAN do estoque pro histórico",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });",
+   "de": "produto: (sku, emp) => doSku[chaveProd(sku, emp)] || null });",
    "para": "produto: () => null });"
   },
   {
    "nome": "f11 a foto/EAN do histórico diferencia maiúsculas no SKU",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "doSku[String(p.sku).toUpperCase()] = p;",
-   "para": "doSku[String(p.sku)] = p;"
+   "de": "String(sku || '').toUpperCase();\n    for",
+   "para": "String(sku || '');\n    for"
   },
   {
    "nome": "f12 o \"ver inteira\" volta a ter o nome escrito (o botão não cabe no canto)",

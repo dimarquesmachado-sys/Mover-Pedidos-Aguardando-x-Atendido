@@ -7,6 +7,12 @@
  ],
  "mutacoes": [
   {
+   "nome": "f-hist o histórico acha o produto só pelo SKU",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "doProduto(l.sku, l.empresa)",
+   "para": "doProduto(l.sku)"
+  },
+  {
    "nome": "f1 a Girassol sem a vizinha na ficha",
    "arquivo": "lib/checkout/config-empresa.js",
    "de": "    galpaoVizinha: 'good',\n",

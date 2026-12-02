@@ -1246,8 +1246,10 @@ async function carregarHistorico(como){
     histLinhas = histLinhas.concat(j.linhas || []);
     /* a foto e o EAN de cada produto vêm do estoque contado de hoje (o histórico guarda só o SKU e o nome) */
     const doSku = {};
-    for (const p of ((indice && indice.produtos) || [])) doSku[String(p.sku).toUpperCase()] = p;
-    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });
+    /* 02/12 — a chave é empresa+SKU: Girassol e GOOD podem ter o mesmo SKU com EAN/foto diferentes (Codex #1074) */
+    const chaveProd = (sku, emp) => String(emp || '') + '|' + String(sku || '').toUpperCase();
+    for (const p of ((indice && indice.produtos) || [])) doSku[chaveProd(p.sku, p.empresa)] = p;
+    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku, emp) => doSku[chaveProd(sku, emp)] || null });
     msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '') + (j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da ' + (j.vizinha.nome || 'outra empresa') + ' (' + j.vizinha.erro + ')' : '')
       : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
     $('btHistMais').hidden = !j.mais;

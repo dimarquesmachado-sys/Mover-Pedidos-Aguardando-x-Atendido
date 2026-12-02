@@ -192,6 +192,9 @@ assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ',
   /* o lançamento de ANTES do histórico ("antigo"): o mover não tinha os números das posições — a linha não inventa */
   { const h = linha(Object.assign({}, MV, { antigo: true, nome: null, celulas: [{ endereco: 'A-01-01-01', antes: null, depois: null }, { endereco: 'B-02-01-01', antes: null, depois: null }] }));
     assert.ok(h.indexOf('<div class="hi-linha t-mover antigo">') === 0 && h.includes('<span class="hi-cel"><span class="quem">saiu de</span> <b class="cod">A-01-01-01</b></span><span class="hi-cel"><span class="quem">entrou em</span> <b class="cod">B-02-01-01</b></span></div><div class="hi-prod">') && !/tinha|ficou|hi-dif/.test(h), h); }
+  /* Codex #1074 — o histórico pergunta pelo produto com a EMPRESA da linha (o mesmo SKU nas duas empresas não troca de EAN) */
+  { const visto = []; INV.historicoHtml([C, Object.assign({}, C, { empresa: 'good' })], { quando: fmt.quando, produto: (sku, emp) => { visto.push([sku, emp]); return null; } });
+    assert.deepStrictEqual(visto, [[C.sku, undefined], [C.sku, 'good']], 'o histórico não passou a empresa da linha pro produto'); }
   /* várias linhas, na ordem em que vieram (a mais nova em cima é o servidor quem manda); nada = nada */
   assert.deepStrictEqual([INV.historicoHtml([MV, C, AP], fmt).match(/t-(mover|contagem|apagar)"/g), INV.historicoHtml([], fmt), INV.historicoHtml(null)], [['t-mover"', 't-contagem"', 't-apagar"'], '', '']);
 }
