@@ -315,8 +315,8 @@
   {
    "nome": "n3 prédio sem índice: no lugar do aviso, o botão da lista diz nada contado",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "    if (!indice) h += semIndice(o);\n    else {",
-   "para": "    if (false) h += semIndice(o);\n    else {"
+   "de": "    var lista = !indice ? semIndice(o)\n",
+   "para": "    var lista = false ? semIndice(o)\n"
   },
   {
    "nome": "n4 rua sem índice: vazio",

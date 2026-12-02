@@ -359,8 +359,8 @@
   {
    "nome": "N1 o quadro da contagem volta a se chamar Contei",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "f.innerHTML = '<b>✏️ Contagem Total</b><label class=\"quem\">Quantidade aqui",
-   "para": "f.innerHTML = '<b>✏️ Contei</b><label class=\"quem\">Quantidade aqui"
+   "de": "f.innerHTML = '<b>✏️ Contagem Total</b><label class=\"quem\">ESTOQUE TOTAL",
+   "para": "f.innerHTML = '<b>✏️ Contei</b><label class=\"quem\">ESTOQUE TOTAL"
   },
   {
    "nome": "N2 a ajuda do fim da tela ainda diz Contei",

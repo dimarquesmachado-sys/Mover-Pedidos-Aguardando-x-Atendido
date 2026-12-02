@@ -122,14 +122,14 @@
   {
    "nome": "p21 a lista nasce expandida",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "      if (o.lista) h += '<div class=\"rk-titulo\">'",
-   "para": "      if (true) h += '<div class=\"rk-titulo\">'"
+   "de": "      : o.lista ? '<div class=\"rk-titulo\">'",
+   "para": "      : true ? '<div class=\"rk-titulo\">'"
   },
   {
    "nome": "p22 a lista não expande",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "      if (o.lista) h += '<div class=\"rk-titulo\">'",
-   "para": "      if (false) h += '<div class=\"rk-titulo\">'"
+   "de": "      : o.lista ? '<div class=\"rk-titulo\">'",
+   "para": "      : false ? '<div class=\"rk-titulo\">'"
   },
   {
    "nome": "p23 o botão da lista sempre diz Ver",
