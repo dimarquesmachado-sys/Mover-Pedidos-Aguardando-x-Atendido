@@ -32,8 +32,8 @@
   {
    "nome": "b5 os sem localização no começo da planilha",
    "arquivo": "lib/checkout/localizacoes-bling.js",
-   "de": "its.sort((a, b) => (!a.loc - !b.loc) || ORDEM",
-   "para": "its.sort((a, b) => ORDEM"
+   "de": "porLocal.sort((a, b) => (!a.onde - !b.onde) || ORDEM",
+   "para": "porLocal.sort((a, b) => ORDEM"
   },
   {
    "nome": "b6 a anotação do painel cria uma foto sozinha",
@@ -56,8 +56,8 @@
   {
    "nome": "b9 A-2 e a-2 contam como dois locais",
    "arquivo": "lib/checkout/localizacoes-bling.js",
-   "de": "com.map((it) => texto(it.loc).toUpperCase())",
-   "para": "com.map((it) => texto(it.loc))"
+   "de": "locaisDe(it.loc).map((l) => l.toUpperCase())",
+   "para": "locaisDe(it.loc)"
   },
   {
    "nome": "b10 quebra de linha fica dentro do texto",
@@ -244,6 +244,78 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "(r.sem_detalhe>0?",
    "para": "(false?"
+  },
+  {
+   "nome": "x1 a varredura profunda aproveita o detalhe guardado (localização velha)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "            if (profundo && typeof o.produtos.esquecerDetalhe === 'function') o.produtos.esquecerDetalhe(it.id);\n",
+   "para": ""
+  },
+  {
+   "nome": "x2 a varredura rasa também esquece o detalhe (gasta cota)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (profundo && typeof o.produtos.esquecerDetalhe === 'function')",
+   "para": "if (typeof o.produtos.esquecerDetalhe === 'function')"
+  },
+  {
+   "nome": "x3 peça de produtos sem o esquecer derruba a varredura",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (profundo && typeof o.produtos.esquecerDetalhe === 'function')",
+   "para": "if (profundo)"
+  },
+  {
+   "nome": "x4 esquecer não esquece",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "  function esquecerDetalhe(id) { _prodCache.delete(id); }",
+   "para": "  function esquecerDetalhe(id) { }"
+  },
+  {
+   "nome": "x5 esquecer um apaga todos",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "  function esquecerDetalhe(id) { _prodCache.delete(id); }",
+   "para": "  function esquecerDetalhe(id) { _prodCache = new Map(); }"
+  },
+  {
+   "nome": "x6 a peça de produtos não entrega o esquecer",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "limparProdCache, esquecerDetalhe };",
+   "para": "limparProdCache };"
+  },
+  {
+   "nome": "x7 por localização: várias posições viram uma só",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "    return partes.length > 1 && partes.every((x) => RE_ENDERECO.test(x)) ? [...new Set(partes.map((x) => x.toUpperCase()))] : [t];",
+   "para": "    return [t];"
+  },
+  {
+   "nome": "x8 localização antiga com vírgula é separada",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "partes.length > 1 && partes.every((x) => RE_ENDERECO.test(x)) ?",
+   "para": "partes.length > 1 ?"
+  },
+  {
+   "nome": "x9 basta uma parte ser endereço pra separar",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "partes.every((x) => RE_ENDERECO.test(x))",
+   "para": "partes.some((x) => RE_ENDERECO.test(x))"
+  },
+  {
+   "nome": "x10 a mesma posição repetida entra duas vezes",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "[...new Set(partes.map((x) => x.toUpperCase()))]",
+   "para": "partes.map((x) => x.toUpperCase())"
+  },
+  {
+   "nome": "x11 o resumo conta o texto junto como um local",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "locaisDe(it.loc).map((l) => l.toUpperCase())",
+   "para": "[texto(it.loc).toUpperCase()]"
+  },
+  {
+   "nome": "x12 por localização o produto entra só na 1ª posição",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "(it.loc ? locaisDe(it.loc) : [''])",
+   "para": "(it.loc ? locaisDe(it.loc).slice(0, 1) : [''])"
   }
  ]
 }

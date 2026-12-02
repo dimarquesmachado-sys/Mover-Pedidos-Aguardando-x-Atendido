@@ -38,6 +38,16 @@ const disco = () => { const m = {}; return { m, readJson: (a, p) => (a in m ? JS
       ['B-2', 'Disco; "fino"', '', 'A-2', 'kit'], ['b-10', '=SOMA(A1)', '789', 'A-10', ''], ['c', 'Sem lugar', '', '', ''], ['D', 'linha quebrada', '', 'a-2', '']]);
     assert.deepStrictEqual(s.linhas('qualquer'), s.linhas('local'), 'o padrão é por localização');
     assert.strictEqual(s.csv('local'), '\ufeff"Localização no Bling";"SKU";"Produto";"EAN";"Kit"\r\n"A-2";"B-2";"Disco; ""fino""";"";"kit"\r\n"a-2";"D";"linha quebrada";"";""\r\n"A-10";"b-10";"\'=SOMA(A1)";"789";""\r\n"(sem localização)";"c";"Sem lugar";"";""\r\n');
+    /* Codex #1075 — o WMS grava no Bling TODAS as posições do produto num texto só ("A-01-01-01, B-01-01-01"): por
+       localização, o produto entra em CADA posição (e elas são contadas uma a uma); por produto, o texto inteiro fica.
+       Localização do formato antigo com vírgula NÃO é separada (não dá pra saber se a vírgula separa) */
+    { const dw = disco(), w = L.criar({ arquivo: 'w', readJson: dw.readJson, writeJson: dw.writeJson, agora: () => t });
+      w.gravarFoto([{ sku: 'X', nome: 'Em dois', loc: 'A-01-01-01, b-01-01-01' }, { sku: 'Y', nome: 'Só no A', loc: 'A-01-01-01' }, { sku: 'Z', nome: 'Só no B', loc: 'B-01-01-01' },
+        { sku: 'V', nome: 'Antigo com vírgula', loc: 'P3, fundo' }, { sku: 'M', nome: 'Misturado', loc: 'A-01-01-01, corredor' }, { sku: 'R', nome: 'Repetido', loc: 'C-02-01-01,C-02-01-01 , ' }]);
+      assert.deepStrictEqual(w.linhas('local').slice(1).map((l) => l[0] + '=' + l[1]),
+        ['A-01-01-01=X', 'A-01-01-01=Y', 'A-01-01-01, corredor=M', 'B-01-01-01=X', 'B-01-01-01=Z', 'C-02-01-01=R', 'P3, fundo=V'], 'X aparece no A e no B; o antigo e o misturado ficam inteiros; o repetido uma vez');
+      assert.deepStrictEqual(w.linhas('produto').slice(1).filter((l) => l[0] === 'X' || l[0] === 'R').map((l) => l[3]), ['C-02-01-01,C-02-01-01 ,', 'A-01-01-01, b-01-01-01'], 'por produto: o texto do Bling como está');
+      assert.strictEqual(w.resumo().locais, 5, 'A, B, C, o antigo e o misturado — não "A, B" como um local a mais'); }
     /* o que o painel grava depois: a foto acompanha (a data da foto não muda; o que a varredura não viu entra) */
     t += 3600000;
     assert.deepStrictEqual([s.anotar(' c ', 'B-1'), s.anotar('NOVO', 'B-1'), s.anotar('b-10', ''), s.anotar('', 'x'), s.anotar('__proto__', 'p')], [true, true, true, false, true]);
@@ -58,9 +68,10 @@ const disco = () => { const m = {}; return { m, readJson: (a, p) => (a in m ? JS
     const fn = /  async function indexarCatalogoCompleto\(opcoes\) \{[\s\S]*?\n  \}\n/.exec(src);
     assert.ok(fn, 'não achei a indexação do catálogo');
     const rodar = async (o) => {
-      const d = disco(), detalhes = [];
+      const d = disco(), detalhes = [], esquecidos = [];
       const deps = { blingGet: async (u) => { const pg = Number(/pagina=(\d+)/.exec(u)[1]); if (o.falhaNaPagina === pg) return { ok: false, status: 400 }; return { ok: true, data: { data: o.paginas[pg - 1] || [] } }; },
         produtoDetalhe: async (id) => { detalhes.push(id); return (o.detalhes || {})[id] || null; }, sleep: async () => {}, ENV: 'T',
+        o: { produtos: o.semEsquecer ? {} : { esquecerDetalhe: (id) => { esquecidos.push(id); assert.ok(!detalhes.includes(id), 'esquece ANTES de ler o ' + id); } } },
         getPossiveisGtins: (p) => [p.gtin].filter(Boolean), primeiraImagem: (p) => p.imagemURL || null,
         localizacaoDeProduto: (p) => String((p && p.estoque && p.estoque.localizacao) || '').trim(),
         readJson: d.readJson, writeJson: d.writeJson, EAN_INDEX_FILE: 'idx', EAN_INDEX_STATUS_FILE: 'st', LOC_LOG_FILE: path.join('cache', 'localizacao-log.json'),
@@ -69,7 +80,7 @@ const disco = () => { const m = {}; return { m, readJson: (a, p) => (a in m ? JS
       const f = new Function(...nomes, 'let idxStatus = { rodando: false };\n' + fn[0] + '\nreturn { indexar: indexarCatalogoCompleto, st: () => idxStatus };')(...nomes.map((n) => deps[n]));
       await f.indexar(o.opcoes);
       const arq = path.join('cache', 'localizacoes-bling.json');
-      return { st: f.st(), foto: d.m[arq] ? JSON.parse(d.m[arq]) : null, idx: d.m.idx ? JSON.parse(d.m.idx) : null, detalhes, d, arq };
+      return { st: f.st(), foto: d.m[arq] ? JSON.parse(d.m[arq]) : null, idx: d.m.idx ? JSON.parse(d.m.idx) : null, detalhes, esquecidos, d, arq };
     };
     const paginas = [[{ id: 1, codigo: 'PAI-X', nome: 'Lixa Disco', gtin: '7890000000011' }, { id: 2, codigo: 'lixa-100', nome: 'GRÃO:g100', gtin: '7890000000028', idProdutoPai: 1 }],
       [{ id: 3, codigo: 'KIT-1', nome: 'Kit 10 lixas', gtin: '7890000000035' }, { id: 4, codigo: 'SEM-EAN', nome: 'Sem EAN' }, { id: 5, codigo: 'SUMIU', nome: 'O Bling não devolve', gtin: '7890000000059' }]];
@@ -81,13 +92,26 @@ const disco = () => { const m = {}; return { m, readJson: (a, p) => (a in m ? JS
     { const r = await rodar({ paginas, detalhes, opcoes: { profundo: true } });
       assert.deepStrictEqual([r.st.abortou, r.st.erro, r.st.localizacoes, r.st.localizacoes_sem_detalhe, r.st.localizacoes_erro], [undefined, null, 4, 1, undefined], JSON.stringify(r.st));
       assert.deepStrictEqual(r.detalhes, [1, 2, 3, 4, 5], 'o modo profundo já buscava o detalhe de todos: nenhuma chamada a mais');
+      /* Codex #1075 — a varredura profunda lê do Bling AGORA: esquece o detalhe guardado de cada produto antes de ler */
+      assert.deepStrictEqual(r.esquecidos, [1, 2, 3, 4, 5]);
       assert.deepStrictEqual([r.foto.sem_detalhe, Object.keys(r.foto.itens), /^\d{4}-\d\d-\d\dT/.test(r.foto.feito_em)], [1, ['PAI-X', 'LIXA-100', 'KIT-1', 'SEM-EAN'], true]);
       assert.deepStrictEqual(r.foto.itens['LIXA-100'], { sku: 'lixa-100', nome: 'Lixa Disco GRÃO:g100', ean: '7890000000028', loc: 'P3-B', kit: false }, 'o nome da variação com o do pai, como no índice');
       assert.deepStrictEqual([r.foto.itens['KIT-1'].kit, r.foto.itens['KIT-1'].loc, r.foto.itens['PAI-X'].kit, r.foto.itens['PAI-X'].loc, r.foto.itens['SEM-EAN']], [true, 'P1-A', true, '', { sku: 'SEM-EAN', nome: 'Sem EAN', ean: '', loc: 'P1-A', kit: false }]);
       assert.ok(r.idx && r.idx['7890000000028'] && r.idx['sku:SEM-EAN'], 'o índice continua saindo'); }
     /* varredura rasa (a do botão de sempre): NÃO mexe na foto — ela não leu localização nenhuma */
     { const r = await rodar({ paginas, detalhes, opcoes: {} });
-      assert.deepStrictEqual([r.foto, r.st.localizacoes, r.detalhes, !!r.idx], [null, undefined, [4], true], 'só o produto sem EAN pede o detalhe, e a foto não é tocada'); }
+      assert.deepStrictEqual([r.foto, r.st.localizacoes, r.detalhes, !!r.idx, r.esquecidos], [null, undefined, [4], true, []], 'só o produto sem EAN pede o detalhe, a foto não é tocada — e a rasa aproveita o detalhe guardado, como sempre'); }
+    /* empresa cuja peça de produtos não sabe esquecer (peça antiga): a varredura profunda roda do mesmo jeito */
+    { const r = await rodar({ paginas, detalhes, opcoes: { profundo: true }, semEsquecer: true });
+      assert.deepStrictEqual([r.st.erro, r.st.localizacoes, r.detalhes], [null, 4, [1, 2, 3, 4, 5]]); }
+    /* a peça de produção: esquecer UM produto faz a próxima leitura ir ao Bling; os outros continuam guardados */
+    { let n = 0, loc = 'A-1';
+      const P = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async (u) => { n++; return { ok: true, data: { data: { id: Number(u.split('/').pop()), estoque: { localizacao: loc } } } }; } } });
+      assert.deepStrictEqual([(await P.produtoDetalhe(7)).estoque.localizacao, (await P.produtoDetalhe(8)).id, n], ['A-1', 8, 2]);
+      loc = 'B-2';
+      assert.deepStrictEqual([(await P.produtoDetalhe(7)).estoque.localizacao, n], ['A-1', 2], 'o guardado não tem prazo');
+      P.esquecerDetalhe(7);
+      assert.deepStrictEqual([(await P.produtoDetalhe(7)).estoque.localizacao, n, (await P.produtoDetalhe(8)).estoque.localizacao, n], ['B-2', 3, 'A-1', 3], 'só o esquecido é lido de novo'); }
     { const r = await rodar({ paginas, detalhes });
       assert.deepStrictEqual([r.foto, !!r.idx], [null, true], 'sem opções = rasa'); }
     /* varredura profunda que ABORTA: nem índice nem foto (parcial engana) */
