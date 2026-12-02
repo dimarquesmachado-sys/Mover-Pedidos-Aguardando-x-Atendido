@@ -155,7 +155,7 @@ assert.ok(INV.tudoHtml(ix, 'zzz').html.includes('Nada contado com "zzz".') && IN
 assert.ok(!/data-end="A-02-04-01"/.test(INV.tudoHtml(ix, 'arruela').html), 'lugar com 0 não aparece');
 /* escolher */
 const op = INV.opcoesPredios(P.ruas());
-assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 130]);
+assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 131]);
 assert.ok(op.indexOf('value="A-01"') < op.indexOf('value="A-02"'), 'na ordem do prédio');
 const pp = INV.opcoesPosicoes(A02);
 assert.deepStrictEqual([(pp.match(/<option/g) || []).length, /^<option value="P">A-02 · prédio inteiro/.test(pp), pp.indexOf('value="N:1"') < pp.indexOf('value="N:2"') && pp.indexOf('value="N:2"') < pp.indexOf('value="N:6"'), pp.includes('value="A-02-06-02"')], [1 + 6 + 12, true, true, true]);
