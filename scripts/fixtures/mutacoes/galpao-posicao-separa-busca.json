@@ -1,0 +1,51 @@
+{
+ "origem": "A posição aberta com a busca separada do que já está nela (02/12 — o dono: \"faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos da posição. senão parece q o q foi buscado já é o produto dentro da posição\")",
+ "_nota": "localizacao.html (desenharLocal: a caixa ➕ Lançar produto nesta posição e a barra 📦 Já está nesta posição; o estilo das duas)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o produto achado fica fora da caixa de lançar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "       '<button class=\"principal\" data-acao=\"buscar\">Buscar</button></div><div id=\"msgAdd\" class=\"msg\"></div><div id=\"escolha\"></div></div>';",
+   "para": "       '<button class=\"principal\" data-acao=\"buscar\">Buscar</button></div><div id=\"msgAdd\" class=\"msg\"></div></div><div id=\"escolha\"></div>';"
+  },
+  {
+   "nome": "s2 sem a barra entre a busca e os produtos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  h += '<div class=\"na-posicao\">📦 Já está nesta posição <span>' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +\n       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));",
+   "para": "  h += avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));"
+  },
+  {
+   "nome": "s3 a barra sem a conta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  h += '<div class=\"na-posicao\">📦 Já está nesta posição <span>' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +\n       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));",
+   "para": "  h += '<div class=\"na-posicao\">📦 Já está nesta posição </div>' +\n       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));"
+  },
+  {
+   "nome": "s4 a caixa de lançar sem o título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  h += '<div class=\"zona-lancar\"><div class=\"zona-tit\">➕ Lançar produto nesta posição</div>' +",
+   "para": "  h += '<div class=\"zona-lancar\">' +"
+  },
+  {
+   "nome": "s5 a caixa sem a borda tracejada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .zona-lancar{border:1px dashed var(--girassol);",
+   "para": "  .zona-lancar{border:0;"
+  },
+  {
+   "nome": "s6 a barra sem a faixa do lado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "background:var(--carta2);border-left:4px solid var(--girassol);font-size:12px;",
+   "para": "background:var(--carta2);font-size:12px;"
+  },
+  {
+   "nome": "s7 o nada contado antes da barra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!it.length) h += '<div class=\"msg\">Nada contado aqui ainda.</div>';\n  it.forEach((x, i) => {",
+   "para": "  it.forEach((x, i) => {"
+  }
+ ]
+}
