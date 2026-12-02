@@ -154,7 +154,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const op = t.el('pRua').innerHTML;
   assert.deepStrictEqual([...op.matchAll(/<option value="([^"]*)">/g)].map((m) => m[1]), [''].concat(P.ruas().map((r) => r.rua), ['*']));
   assert.ok(op.includes('<option value="A">Rua A · porta-palete · 19 prédios · 168 posições</option>') && op.includes('<option value="G">Rua G · estante · 8 prédios · 34 posições</option>') &&
-    op.includes('<option value="*">GALPÃO INTEIRO · 12 ruas · 864 posições</option>'), op.slice(0, 200));
+    op.includes('<option value="*">GALPÃO INTEIRO · 12 ruas · 870 posições</option>'), op.slice(0, 200));
   assert.deepStrictEqual([t.el('btPrimVer').disabled, t.el('btPrimImprimir').disabled], [true, true]);
   await t.caixa.primConferir(); await t.caixa.primImprimir();
   assert.strictEqual(t.gerar(false).length + t.gerar(true).length, 0, 'sem rua escolhida, nada sai');
@@ -168,25 +168,33 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const marcas = () => ['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => (q.el(id).checked ? 'x' : '-') + (q.el(id).disabled ? '!' : ''));
     const aviso = () => (q.el('primAviso').hidden ? null : q.el('primAviso').textContent);
     assert.deepStrictEqual([marcas(), aviso()], [['x', 'x', 'x', '-'], null], 'sem rua escolhida: tudo solto, como a página entrega');
-    escolher(q, 'D');
-    assert.deepStrictEqual([marcas(), aviso()], [['x', 'x', '-!', '-!'], 'A Rua D só tem porta-palete — as opções de estante não se aplicam.'], 'rua só de porta-palete: estante desmarcada e travada');
+    escolher(q, 'C');
+    assert.deepStrictEqual([marcas(), aviso()], [['x', 'x', '-!', '-!'], 'A Rua C só tem porta-palete — as opções de estante não se aplicam.'], 'rua só de porta-palete: estante desmarcada e travada');
     assert.deepStrictEqual(JSON.parse(JSON.stringify(q.caixa.primOpcoes())), { placaPalete: true, posPalete: true, posEstante: false, placaEstante: false });
     escolher(q, 'K');
     assert.deepStrictEqual([marcas(), aviso()], [['-!', '-!', 'x', '-'], 'A Rua K só tem estante — as opções de porta-palete não se aplicam.'], 'rua só de estante: porta-palete desmarcado e travado; a bandeja volta');
-    marcar(q, 'pPlacaEstante', true); escolher(q, 'D'); marcar(q, 'pPlacaPalete', false);
-    assert.deepStrictEqual(marcas(), ['-', 'x', '-!', '-!'], 'na D: tirou a placa do porta-palete');
+    marcar(q, 'pPlacaEstante', true); escolher(q, 'C'); marcar(q, 'pPlacaPalete', false);
+    assert.deepStrictEqual(marcas(), ['-', 'x', '-!', '-!'], 'na C: tirou a placa do porta-palete');
     escolher(q, 'K');
     assert.deepStrictEqual(marcas(), ['-!', '-!', 'x', 'x'], 'de volta na K: a placa da estante que ela tinha marcado continua marcada');
     escolher(q, '*');
     assert.deepStrictEqual([marcas(), aviso()], [['-', 'x', 'x', 'x'], null], 'galpão inteiro: tudo solto, com o que ela escolheu em cada rua');
-    escolher(q, 'D'); escolher(q, '');
+    escolher(q, 'C'); escolher(q, '');
     assert.deepStrictEqual([marcas(), aviso()], [['-', 'x', 'x', 'x'], null], 'voltou pra "escolha a rua": tudo solto de novo');
-    /* e o que sai é o de sempre: a D confere só os prédios dela, e nada de bandeja */
-    escolher(q, 'D'); marcar(q, 'pPlacaPalete', true);
+    /* e o que sai é o de sempre: a C confere só os prédios dela, e nada de bandeja (02/12: a rua de exemplo era a D — ela ganhou a estante D-22) */
+    escolher(q, 'C'); marcar(q, 'pPlacaPalete', true);
     const pc = q.caixa.primConferir(); await folga(); await pc;
-    assert.deepStrictEqual([q.gerar(false).length, q.gerar(false)[0].corpo.predios.length, /bandeja/.test(q.el('resumoPrim').innerHTML)], [1, 21, false], q.el('resumoPrim').innerHTML.slice(0, 300)); }
+    assert.deepStrictEqual([q.gerar(false).length, q.gerar(false)[0].corpo.predios.length, /bandeja/.test(q.el('resumoPrim').innerHTML)], [1, 19, false], q.el('resumoPrim').innerHTML.slice(0, 300)); }
+  /* 02/12 — a rua D ganhou a estante fina D-22 (o dono: "tem 1 estante fina atrás do D-20 … vai ser a D-22"): ela agora tem os
+     dois tipos — nada travado, e a conferência da D com só a bandeja marcada leva só o D-22 */
+  { const q = montar(); await folga();
+    escolher(q, 'D');
+    assert.deepStrictEqual([['pPlacaPalete', 'pPosPalete', 'pPosEstante'].map((id) => q.el(id).disabled), q.el('primAviso').hidden], [[false, false, false], true], 'a D tem porta-palete e estante');
+    marcar(q, 'pPlacaPalete', false); marcar(q, 'pPosPalete', false);
+    const pc = q.caixa.primConferir(); await folga(); await pc;
+    assert.deepStrictEqual(q.gerar(false).map((c) => c.corpo.predios), [['D-22']], 'só a bandeja: só a estante da D'); }
   /* um galpão que só tem porta-palete: no "galpão inteiro" a estante trava do mesmo jeito, e a linha (que fala de UMA rua) não aparece */
-  { const q = montar({ rotas: { '/enderecos-planta': () => [200, { ok: true, ruas: P.ruas().filter((r) => r.tipo !== 'estante'), totais: P.totais() }] } }); await folga();
+  { const q = montar({ rotas: { '/enderecos-planta': () => [200, { ok: true, ruas: P.ruas().filter((r) => r.impar.concat(r.par).every((p) => p.tipo !== 'estante')), totais: P.totais() }] } }); await folga();
     escolher(q, '*');
     assert.deepStrictEqual([['pPlacaPalete', 'pPosPalete', 'pPosEstante', 'pPlacaEstante'].map((id) => [q.el(id).checked, q.el(id).disabled]), q.el('primAviso').hidden, q.el('primAviso').textContent],
       [[[true, false], [true, false], [false, true], [false, true]], true, '']); }
@@ -292,9 +300,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     escolher(s, '*'); marcar(s, 'pPlacaPalete', false); marcar(s, 'pPosPalete', false);
     await s.caixa.primConferir();
     const letra = (p) => p.corpo.predios[0].split('-')[0];
-    assert.deepStrictEqual([s.gerar(false).map(letra), s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], [['G', 'H', 'K', 'L', 'M'], 'confira os rolos e mande: 158 etiquetas em 5 ruas', false], 'só as ruas de estante');
+    assert.deepStrictEqual([s.gerar(false).map(letra), s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], [['D', 'G', 'H', 'K', 'L', 'M'], 'confira os rolos e mande: 164 etiquetas em 6 ruas', false], 'só as ruas que têm estante (02/12: a D, com o D-22)');
     await s.caixa.primImprimir(); await folga();
-    assert.deepStrictEqual([s.gerar(true).map(letra), s.saiu().length], [['G', 'H', 'K', 'L', 'M'], 158], 'e só elas são cadastradas e impressas');
+    assert.deepStrictEqual([s.gerar(true).map(letra), s.saiu().length], [['D', 'G', 'H', 'K', 'L', 'M'], 164], 'e só elas são cadastradas e impressas');
     /* com o porta-palete marcado, a rua A é perguntada — e o erro diz em qual rua foi */
     marcar(s, 'pPosPalete', true); await s.caixa.primConferir();
     assert.deepStrictEqual([s.el('msgPrim').textContent, s.el('btPrimImprimir').disabled], ['⚠️ rua A: o A-01 já está colado como estante', true]); }
@@ -315,14 +323,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(g.gerar(false).every((p) => P.enderecosDosPredios(p.corpo.predios).enderecos.length <= 400), 'nenhum pedido passa do teto do servidor');
     const r = g.el('resumoPrim').innerHTML;
     assert.ok(r.includes('<div><b>Rua F:</b> 4 placas de coluna (10×15 cm, vertical) + 10 etiquetas de posição (10×15 cm, horizontal)</div>') && r.includes('<div><b>Rua K:</b> 18 etiquetas de bandeja (4×2,5 cm, horizontal)</div>') &&
-      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 973 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 158</div>'), r.slice(-200));
-    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (1131)', 'confira os rolos e mande: 1131 etiquetas em 12 ruas']);
+      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 973 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 164</div>'), r.slice(-200));
+    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (1137)', 'confira os rolos e mande: 1137 etiquetas em 12 ruas']);
     await g.caixa.primImprimir(); await folga();
     assert.deepStrictEqual(g.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'cadastra rua por rua');
     assert.deepStrictEqual([g.saiu().length, g.saiu().filter((x) => x[0] === 'Pequena').length, g.saiu().filter((x) => x[0] === 'Pequena').every((x) => /^4x2\.5:/.test(x[1])), g.saiu().filter((x) => x[0] !== 'Pequena').some((x) => /^4x2\.5:/.test(x[1]))],
-      [1131, 158, true, false], 'as 158 bandejas na pequena, o resto na Zebra (706 posições + 267 placas de porta-palete)');
+      [1137, 164, true, false], 'as 164 bandejas na pequena (158 das estantes + as 6 do D-22), o resto na Zebra (706 posições + 267 placas de porta-palete)');
     assert.deepStrictEqual([...new Set(g.saiu().map((x) => x[1].replace(/^[^:]+:([A-Z]+)-.*/, '$1')))], ruas, 'as ruas saem na ordem');
-    assert.strictEqual(g.el('msgPrim').textContent, '✅ enviado pra impressora: 12 ruas (A, B, C, D, E, F, G, H, J, K, L, M) · 864 endereço(s) novo(s) cadastrado(s)');
+    assert.strictEqual(g.el('msgPrim').textContent, '✅ enviado pra impressora: 12 ruas (A, B, C, D, E, F, G, H, J, K, L, M) · 870 endereço(s) novo(s) cadastrado(s)');
     /* só o que é de porta-palete: as ruas de estante ficam de fora (não é erro) */
     marcar(g, 'pPosEstante', false); await g.caixa.primConferir();
     assert.ok(!g.el('resumoPrim').innerHTML.includes('Rua G') && g.el('msgPrim').textContent === 'confira os rolos e mande: 973 etiquetas em 7 ruas'); }
@@ -395,7 +403,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { const s = montar(); await folga();
     escolher(s, '*'); marcar(s, 'pPosPalete', false); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
     const arqs = await s.baixados();
-    assert.deepStrictEqual(arqs.map((a) => [a.nome, a.mm, a.paginas.length, a.titulo]), [['etiquetas-galpao-rolo-10x15.pdf', ['100x150'], 267, 'Etiquetas do galpão · galpão inteiro · rolo 10×15 cm'], ['etiquetas-galpao-rolo-4x2.5.pdf', ['40x25'], 158, 'Etiquetas do galpão · galpão inteiro · rolo 4×2,5 cm']]);
+    assert.deepStrictEqual(arqs.map((a) => [a.nome, a.mm, a.paginas.length, a.titulo]), [['etiquetas-galpao-rolo-10x15.pdf', ['100x150'], 267, 'Etiquetas do galpão · galpão inteiro · rolo 10×15 cm'], ['etiquetas-galpao-rolo-4x2.5.pdf', ['40x25'], 164, 'Etiquetas do galpão · galpão inteiro · rolo 4×2,5 cm']]);
     assert.deepStrictEqual(s.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), P.ruas().map((r) => r.rua), 'cadastra rua por rua, na ordem');
     assert.deepStrictEqual([...new Set(arqs[0].paginas.map((x) => x.replace(/^placa:([A-Z]+)-.*/, '$1')))], ['A', 'B', 'C', 'D', 'E', 'F', 'J'], 'as placas na ordem das ruas'); }
   /* parou no meio (a rua C deu conflito no cadastro): NENHUM arquivo é baixado — e a tela diz onde parou */
