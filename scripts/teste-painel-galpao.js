@@ -136,9 +136,22 @@ function desfazAguardaML(t) {
 /* 28/11: etiqueta só em PDF (Amazon) na Zebra — 4 acréscimos de propósito no trecho de impressão (provados em
    scripts/teste-etiqueta-pdf-zebra.js). Aqui são desfeitos, um a um e exatamente uma vez cada, pra comparação byte a byte
    seguir valendo pro resto do painel. O prefixo da empresa (ou o marcador do modelo) é preservado. */
+/* 02/12: a relação das localizações do Bling no 🔎 Buscar produto (só admin) — 6 acréscimos de propósito (provados em
+   scripts/teste-localizacoes-bling.js), desfeitos aqui um a um e exatamente uma vez cada */
+function desfazRelacaoLoc(t) {
+  const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'relação das localizações: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  t = umaVez(t, "      /* 02/12 — a relação das localizações do Bling (só admin): de quando é a foto e os botões da planilha */\n      (souAdmin()?'<div id=\"relLoc\" style=\"font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5\"></div>':'')+\n", '', 'o quadro');
+  t = umaVez(t, "  if(souAdmin()){ pollIndexar(); verRelacaoLoc(); }\n", "  if(souAdmin()) pollIndexar();\n", 'a leitura ao abrir a busca');
+  t = umaVez(t, "let pollIdxTimer = null, idxEstavaRodando = false;\n", "let pollIdxTimer = null;\n", 'a marca da varredura rodando');
+  t = umaVez(t, "    pollIdxTimer = setTimeout(pollIndexar, 2500);\n    idxEstavaRodando = true;\n", "    pollIdxTimer = setTimeout(pollIndexar, 2500);\n", 'a marca ligada');
+  t = umaVez(t, "    if(idxEstavaRodando){ idxEstavaRodando = false; verRelacaoLoc(); }   /* a varredura acabou agora: a relação das localizações pode ter foto nova */\n", '', 'a releitura no fim da varredura');
+  const i = t.indexOf("\n/* ── 02/12 — A RELAÇÃO DAS LOCALIZAÇÕES DO BLING (admin)."), f = t.indexOf("\nfunction renderSepChips(counts){");
+  assert.ok(i > 0 && f > i && t.slice(i, f).includes('async function verRelacaoLoc(){') && t.slice(i, f).includes('async function lerLocalizacoesDoBling(){'), 'relação das localizações: o bloco das funções não está antes do renderSepChips');
+  return t.slice(0, i) + t.slice(f);
+}
 function desfazEtqPdf(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'etiqueta PDF na Zebra: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
-  t = desfazAguardaML(t);
+  t = desfazAguardaML(desfazRelacaoLoc(t));
   const i0 = t.indexOf('/* 28/11 (GOOD, pedido da Amazon'), i1 = t.indexOf('async function imprimirZPL(zpl){');
   assert.ok(i0 > 0 && i1 > i0, 'etiqueta PDF na Zebra: o cabeçalho do conserto não está antes do imprimirZPL');
   t = t.slice(0, i0) + t.slice(i1);

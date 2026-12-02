@@ -2688,6 +2688,8 @@ function abrirBusca(){
       '</div>'+
       '<div id="buscaRes"></div>'+
       '<div id="idxStatus" style="font-size:11px;color:var(--mut);margin-top:10px;min-height:14px"></div>'+
+      /* 02/12 — a relação das localizações do Bling (só admin): de quando é a foto e os botões da planilha */
+      (souAdmin()?'<div id="relLoc" style="font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5"></div>':'')+
       '<div class="mbtns">'+
         '<button class="btn warn sm" onclick="imprimirEtiquetaProduto()">🏷️ Imprimir etiqueta</button>'+
         '<button class="btn sec sm" onclick="escolherImpressoraEtiqueta()" title="escolher a impressora da etiqueta 4x2,5cm">🖨</button>'+
@@ -2698,7 +2700,7 @@ function abrirBusca(){
   md.classList.add('show');
   buscaProd = null;
   setTimeout(()=>{ const b=$('buscaInp'); if(b) b.focus(); }, 80);
-  if(souAdmin()) pollIndexar();
+  if(souAdmin()){ pollIndexar(); verRelacaoLoc(); }
 }
 /* 22/09 — BUSCA POR PARTE DO NOME no 🔎 do painel. O dono perguntou por que a contagem de
    estoque não usava esta busca: usava, pra SKU e EAN (a mesma rota /buscar-produto). O que só
@@ -2807,7 +2809,7 @@ function imprimirEtiquetaLinha(i){
 }
 
 // ── indexação total do catálogo (admin) — deixa todo EAN achável na hora ──
-let pollIdxTimer = null;
+let pollIdxTimer = null, idxEstavaRodando = false;
 async function indexarCatalogo(){
   if(!souAdmin()){ toast('Só admin'); return; }
   if(!confirm('Indexar o catálogo inteiro?\n\nVarre todos os produtos pra que qualquer EAN passe a achar na hora. Pode levar alguns minutos e roda em segundo plano — pode fechar a janela.')) return;
@@ -2824,9 +2826,39 @@ async function pollIndexar(){
   if(st.rodando){
     el.textContent = '⏳ indexando… '+st.feitos+' produtos · '+st.eans+' EANs';
     pollIdxTimer = setTimeout(pollIndexar, 2500);
+    idxEstavaRodando = true;
   } else if(st.em){
     el.textContent = '✅ índice pronto: '+st.feitos+' produtos · '+st.eans+' EANs'+(st.erro?(' (erro: '+st.erro+')'):'');
+    if(idxEstavaRodando){ idxEstavaRodando = false; verRelacaoLoc(); }   /* a varredura acabou agora: a relação das localizações pode ter foto nova */
   }
+}
+
+/* ── 02/12 — A RELAÇÃO DAS LOCALIZAÇÕES DO BLING (admin). O dono: "você consegue me entregar uma relação das localizações
+   todas, e seus respectivos produtos? Ou produto a produto e todas as localizações dele… vamos pegar o que tem no Bling
+   hoje e depois fazer um de-para". A planilha sai da FOTO que a varredura completa do catálogo guarda (a localização só
+   vem no detalhe de cada produto: uma chamada ao Bling por produto — por isso é um botão à parte, pra rodar com o galpão
+   parado). O que o painel grava depois já entra na foto sozinho. ── */
+async function verRelacaoLoc(){
+  const el = $('relLoc'); if(!el) return;
+  const r = await api('{{PREFIXO}}/localizacoes-bling').catch(()=>null);
+  if(!$('relLoc')) return;
+  const ler = '<button class="btn sec sm" onclick="lerLocalizacoesDoBling()" title="varredura completa do catálogo: uma chamada ao Bling por produto — só com o galpão parado">🔄 Ler do Bling</button>';
+  if(!r || !r.ok){ el.textContent = '📋 Localizações do Bling: não consegui ver agora'; return; }
+  if(!r.tem){ el.innerHTML = '📋 <b>Relação das localizações do Bling</b>: ainda não foi lida. '+ler; return; }
+  const n = (v)=>Number(v||0).toLocaleString('pt-BR'), quando = new Date(r.feito_em);
+  el.innerHTML = '📋 <b>Localizações do Bling</b> — foto de '+(isNaN(quando)?'?':quando.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+
+    ': '+n(r.total)+' produtos, '+n(r.com_local)+' com localização ('+n(r.locais)+' locais), '+n(r.sem_local)+' sem'+
+    (r.sem_detalhe>0?' · <b style="color:#f2b33d">⚠ '+n(r.sem_detalhe)+' produto(s) o Bling não devolveu na varredura e ficaram de fora</b>':'')+'<br>'+
+    '<a class="btn ok sm" href="{{PREFIXO}}/localizacoes-bling.csv?por=local" download>⬇ Planilha por localização</a> '+
+    '<a class="btn sec sm" href="{{PREFIXO}}/localizacoes-bling.csv?por=produto" download>⬇ Planilha por produto</a> '+ler;
+}
+async function lerLocalizacoesDoBling(){
+  if(!souAdmin()){ toast('Só admin'); return; }
+  if(!confirm('Ler as localizações de TODOS os produtos no Bling?\n\nÉ a varredura completa do catálogo: uma chamada ao Bling por produto (a Girassol tem uns 9 mil — leva mais de uma hora) e gasta a cota da conta.\n\nSó rode com o GALPÃO PARADO. Roda em segundo plano — pode fechar a janela; a planilha fica pronta quando terminar.')) return;
+  const r = await api('{{PREFIXO}}/indexar-catalogo?profundo=1&op='+encodeURIComponent(opAtual())).catch(()=>null);
+  if(!r || !r.ok){ toast('Não iniciou: '+((r&&r.erro)||'erro')); return; }
+  toast(r.jaRodando ? 'Já tem uma varredura rodando — espere ela terminar' : 'Varredura completa iniciada…');
+  pollIndexar();
 }
 
 function renderSepChips(counts){

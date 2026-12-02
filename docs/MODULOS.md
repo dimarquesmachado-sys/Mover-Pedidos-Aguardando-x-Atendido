@@ -164,6 +164,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/ids-fiscais-devolucao.js` — os dois ids fiscais da NF de devolução, por empresa (pra Toolbox).
 - `lib/checkout/inferir-canal.js` — de que marketplace é um pedido, pelo número na loja.
 - `lib/checkout/limpeza-expedicao.js` — poda do bucket de expedição no Supabase Storage (guarda 45 dias).
+- `lib/checkout/localizacoes-bling.js` — a relação das localizações do Bling por empresa: a foto que a varredura profunda do catálogo guarda, o que o painel grava depois e a planilha (por localização e por produto).
 - `lib/checkout/magalu-caca.js` — caça de vendas da Magalu: grava no histórico só o que falta (Magalu Full).
 - `lib/checkout/magalu-frete-pacote.js` — frete previsto do pacote da Magalu enquanto o real não vem.
 - `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
@@ -224,7 +225,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-painel-ml.js` — rotas do Mercado Livre no painel de vendas.
 - `lib/checkout/rotas-painel-produto-fotos.js` — a rota das fotos dos produtos do painel.
 - `lib/checkout/rotas-pwa.js` — ícone e manifesto do app (atalho no celular).
-- `lib/checkout/rotas-separacao.js` — separação, localização do produto e reservar/liberar pedido.
+- `lib/checkout/rotas-separacao.js` — separação, localização do produto (gravar no Bling, log e a planilha da relação das localizações — só admin) e reservar/liberar pedido.
 - `lib/checkout/rotas-shopee-sessao.js` — as rotas da sessão da Shopee (semear o cookie, devolução).
 - `lib/checkout/rotinas-custo-empresa.js` — monta as rotinas de custo de uma empresa.
 - `lib/checkout/saude-dados-empresa.js` — saúde dos dados da empresa e a preparação automática na subida.
