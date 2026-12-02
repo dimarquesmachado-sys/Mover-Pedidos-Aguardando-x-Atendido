@@ -187,9 +187,9 @@
   },
   {
    "nome": "h5 foto aceita qualquer URL",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "const ok = /^https?:\\/\\//i.test(String(url || ''));",
-   "para": "const ok = !!url;"
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var ok = /^https?:\\/\\//i.test(String(url || ''));",
+   "para": "var ok = !!url;"
   },
   {
    "nome": "o1 rota desmontada",

@@ -63,7 +63,7 @@
   {
    "nome": "a10 o \"em frente\" sem dizer que é em frente",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(sentido === 'frente' ? '<small>em frente</small>' : '') + '</span>' +",
+   "de": "(sentido === 'frente' ? ' <small>em frente</small>' : '') + '</span>' +",
    "para": "'</span>' +"
   },
   {

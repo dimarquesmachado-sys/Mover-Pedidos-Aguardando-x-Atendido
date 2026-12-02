@@ -1,0 +1,250 @@
+{
+ "origem": "Sem exagero de espaço (02/12 — o dono, do notebook): \"deixa tudo na mesma linha, centralizado na altura… e coloca a setinha ali também. E o botão de mostrar tudo do prédio também, 1 linha com tudo. Você gasta espaço demais\"; \"faz um botão, não faz essa barra gigante de esconder ou mostrar o que tem no prédio. Entenda, faça as coisas sem exagerar espaço. Torna isso padrão\"; \"coloca as imagens nesses produtos, foto pequenininha. Coloca uma separação entre os produtos\"; \"quando eu seleciono um nível, você podia abrir ao lado e não embaixo\"; \"os botões em cada produto não precisam ficar embaixo gastando mais 1 linha\"; e, sobre a aba Locais desalinhada: \"tem palavras à esquerda, depois tem coisa centralizado. Tá maior caos e bagunça… deixa junto ou tudo centralizado, num esquema mais padrão, num bloco, numa coisa justinha\"",
+ "_nota": "inventario-galpao.js (o alto do card do prédio no .pp-topo, a foto, a lista do prédio) e localizacao.html (o bloco de estilo \"sem exagero\", o trecho da tela larga, o celular)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a lista do prédio sem a foto do produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"rk-item\">' + foto(x.img, 'mini') + '<span class=\"rk-nome\">'",
+   "para": "'<div class=\"rk-item\">' + '<span class=\"rk-nome\">'"
+  },
+  {
+   "nome": "e2 a foto da lista do prédio do tamanho grande (sem o mini)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "foto(x.img, 'mini')",
+   "para": "foto(x.img)"
+  },
+  {
+   "nome": "e3 a lista do prédio sem a etiqueta do produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "            botaoEtiqueta(x) + '<span class=\"rk-qtd\">'",
+   "para": "            '<span class=\"rk-qtd\">'"
+  },
+  {
+   "nome": "e4 a foto ignora a classe extra",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(ok ? '' : ' vazia') + (cls ? ' ' + cls : '') + '\"'",
+   "para": "(ok ? '' : ' vazia') + '\"'"
+  },
+  {
+   "nome": "e5 a foto sem lugar guardado quando não tem imagem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"foto' + (ok ? '' : ' vazia')",
+   "para": "(ok ? '<div class=\"foto' : '<div class=\"sem-foto')"
+  },
+  {
+   "nome": "e6 o botão da lista volta pra baixo (fora do alto do card)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (indice) h += '<button type=\"button\" class=\"pp-ver\" data-acao=\"lista\"",
+   "para": "    if (indice && o.embaixo) h += '<button type=\"button\" class=\"pp-ver\" data-acao=\"lista\""
+  },
+  {
+   "nome": "e7 o alto do card sem o .pp-topo (cada coisa numa linha)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "</div><div class=\"pp-topo\"><div class=\"cab\"><span class=\"cod\">' + esc(p.codigo)",
+   "para": "</div><div class=\"pp-solto\"><div class=\"cab\"><span class=\"cod\">' + esc(p.codigo)"
+  },
+  {
+   "nome": "e8 o \"em frente\" grudado no código do prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' <small>em frente</small>'",
+   "para": "'<small>em frente</small>'"
+  },
+  {
+   "nome": "e9 a tela com outra regra de foto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function foto(url, cls){ return INV.foto(url, cls); }",
+   "para": "function foto(url, cls){ const ok = /^https?:/i.test(String(url || '')); return INV.foto(ok ? url : '', cls); }"
+  },
+  {
+   "nome": "e10 some a regra: .pp-topo{display:flex;align-items:center;flex-wrap:w",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-topo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e11 some a regra: .pp-topo .cab{align-items:center}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-topo .cab{align-items:center}\n",
+   "para": ""
+  },
+  {
+   "nome": "e12 some a regra: .pp-andar{display:flex;gap:6px;margin:0}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-andar{display:flex;gap:6px;margin:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "e13 some a regra: .pp-andar button{min-height:0;padding:5px 10px;gap:6",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-andar button{min-height:0;padding:5px 10px;gap:6px;font-size:13px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e14 some a regra: .pp-andar button b{font-size:11px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-andar button b{font-size:11px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e15 some a regra: .pp-andar button span{flex-direction:row;align-items",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-andar button span{flex-direction:row;align-items:baseline;gap:5px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e16 some a regra: .pp-ver{display:inline-flex;width:auto;margin-left:a",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-ver{display:inline-flex;width:auto;margin-left:auto;padding:6px 11px;gap:8px;font-size:13px;white-space:nowrap}\n",
+   "para": ""
+  },
+  {
+   "nome": "e17 some a regra: .pp-ver small{margin-left:0;font-size:12px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-ver small{margin-left:0;font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e18 some a regra: .rk-acoes{margin:8px 0} .rk-acoes button{padding:6px",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-acoes{margin:8px 0} .rk-acoes button{padding:6px 10px;font-size:13px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e19 some a regra: .foto.mini{width:40px;height:40px;border-radius:6px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .foto.mini{width:40px;height:40px;border-radius:6px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e20 some a regra: .rk-pos-lista .rk-item{align-items:center;border-top",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-pos-lista .rk-item{align-items:center;border-top:1px solid #3b4868}\n",
+   "para": ""
+  },
+  {
+   "nome": "e21 some a regra: .rk-item .etq-produto{flex:none;margin:0;padding:3px",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-item .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "e22 some a regra: .rk-item .etq-produto::before{content:'🏷️ Etiqueta';",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-item .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e23 some a regra: .item.com-formas,.item.com-formas:first-of-type{marg",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}\n",
+   "para": ""
+  },
+  {
+   "nome": "e24 some a regra: .item.com-formas{gap:8px} .item.com-formas .info{min",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas{gap:8px} .item.com-formas .info{min-width:200px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e25 some a regra: .item.com-formas .foto{width:56px;height:56px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .foto{width:56px;height:56px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e26 some a regra: .item.com-formas .nome{font-size:14px;line-height:1.",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .nome{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .item.com-formas .info .ids{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n",
+   "para": ""
+  },
+  {
+   "nome": "e27 some a regra: .item.com-formas .formas{display:contents}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .formas{display:contents}\n",
+   "para": ""
+  },
+  {
+   "nome": "e28 some a regra: .item.com-formas .formas>button{order:1;align-self:f",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .formas>button{order:1;align-self:flex-start;padding:5px 8px;font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e29 some a regra: .item.com-formas .lado{order:2}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .lado-qtd{order:2}\n",
+   "para": ""
+  },
+  {
+   "nome": "e30 some a regra: .item.com-formas .formas>.forma{order:3}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .formas>.forma{order:3}\n",
+   "para": ""
+  },
+  {
+   "nome": "e31 some a regra: #detalhe:has(#predio:not([hidden])):has(#local:not([",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden])):has(#local:not([hidden])){display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:0 14px;align-items:start}\n",
+   "para": ""
+  },
+  {
+   "nome": "e32 a posição ao lado do prédio vale em qualquer largura (celular também)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  @media (min-width:901px){\n",
+   "para": "  @media (min-width:1px){\n"
+  },
+  {
+   "nome": "e33 no celular o alto do card do prédio sem as setas na linha delas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "e34 no celular o botão da lista empurrado pra direita",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .pp-ver{margin-left:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "e35 no celular estreito os botões do produto quebram em duas linhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e36 o nome do produto sem o title (cortado, não dá pra ler inteiro)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<div class=\"nome\" title=\"' + esc(x.nome || x.sku) + '\">' + esc(x.nome || x.sku)",
+   "para": "<div class=\"nome\">' + esc(x.nome || x.sku)"
+  },
+  {
+   "nome": "e37 no notebook o nome do produto sem limite de linhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;",
+   "para": "line-height:1.25;display:-webkit-box;-webkit-line-clamp:9;"
+  },
+  {
+   "nome": "e38 no celular a lista do prédio espremida (o nome sem espaço)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e39 a coluna da quantidade volta a se chamar .lado no estilo (soma com a fileira da Locais)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}",
+   "para": "  .lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}"
+  },
+  {
+   "nome": "e40 o produto da posição volta a usar a classe da fileira da Locais",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"lado-qtd\"><button class=\"qtd\"",
+   "para": "'<div class=\"lado\"><button class=\"qtd\""
+  }
+ ]
+}

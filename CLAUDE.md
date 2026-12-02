@@ -81,6 +81,15 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - Mudou uma tela: teste no navegador de verdade (Chromium/Playwright com o servidor de produção), no notebook e no
   celular.
 
+**Telas (o padrão do dono — 02/12/2026)**
+- **Sem exagero de espaço.** "Faça as coisas sem exagerar espaço. Torna isso padrão. Não quero nada exagerado." Nada de
+  barra ou botão gigante, nem linha gasta com uma coisa só: o que cabe na mesma linha fica na mesma linha (título,
+  descrição, setas e botões), alinhado na altura.
+- Botão é do tamanho do texto dele. Ação secundária é botão pequeno; o quadro só abre quando a pessoa pede.
+- Lista de produto tem foto pequena e divisão que se vê entre um item e outro.
+- No notebook, o detalhe abre AO LADO do que a pessoa tocou (não embaixo, obrigando a rolar). No celular, embaixo.
+- Tudo alinhado no mesmo esquema: ou à esquerda, ou no meio — nunca título de um lado e conteúdo solto do outro.
+
 ## Documentação viva
 
 - Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.
