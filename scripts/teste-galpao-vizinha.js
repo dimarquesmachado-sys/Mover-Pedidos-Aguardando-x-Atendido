@@ -1,0 +1,401 @@
+'use strict';
+/* 02/12 — A VIZINHA NO GALPÃO (lib/checkout/galpao-vizinha). O dono: "tem como pegarmos o buscar produtos da GOOD e [da
+   Girassol] e unificar na consulta no WMS quando eu pesquisar por EAN ou SKU ou título do produto? Porque a GOOD vai ser
+   incorporada pela GIRASSOL" e "tanto GOOD, quanto funcionário da GIRASSOL, podem acessar e ter os dois mundos de produtos
+   no WMS pra incluir estoque". Prova, com as peças de produção:
+   A. a ficha: Girassol ↔ GOOD (as duas com o WMS ligado); a AMB (WMS desligado) e empresa desconhecida ficam sem par;
+   B. a LOCALIZAÇÃO (rotas-galpao-local, duas empresas de verdade, cada uma com a pasta dela e o mesmo cadastro de
+      endereços): o produto da vizinha é gravado NA CONTAGEM DELA, com as peças dela (kit, localização no Bling) — nunca na
+      de quem está logado; a posição, o estoque todo, o histórico e o ↩️ Desfazer juntam as duas; a vizinha fora do ar não
+      esconde o que é daqui e a resposta DIZ; empresa desconhecida é recusada (nunca cai calada na contagem daqui);
+   C. a BUSCA (rotas-catalogo): `vizinha=1` acha por SKU, EAN e nome nas duas, o desta empresa primeiro, o da vizinha
+      com o nome dela — e antes de varrer o Bling desta empresa atrás de um EAN que não é dela; sem o parâmetro, nada muda
+      (o painel, a contagem e as Devoluções continuam só com a empresa);
+   D. a montagem (rotas-operacao) e a tela (cada pedido de um produto da vizinha leva a dona). */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-viz-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+const G = require('../lib/galpao-enderecos');
+const V = require('../lib/checkout/galpao-vizinha');
+const R = require('../lib/checkout/rotas-galpao-local');
+const CAT = require('../lib/checkout/rotas-catalogo');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
+
+(async () => {
+  /* ═══ A — a ficha ═══ */
+  assert.deepStrictEqual([V.fichaDe('girassol'), V.fichaDe('good')], [{ id: 'good', nome: 'GOOD' }, { id: 'girassol', nome: 'Girassol' }], 'Girassol ↔ GOOD');
+  assert.deepStrictEqual([V.fichaDe('ambtotal'), V.fichaDe('nao-existe'), V.fichaDe('')], [null, null, null], 'AMB (WMS desligado) e desconhecida: sem par');
+  { const CE = require('../lib/checkout/config-empresa');
+    assert.deepStrictEqual([CE.configCheckout('girassol').galpaoVizinha, CE.configCheckout('good').galpaoVizinha, CE.configCheckout('ambtotal').galpaoVizinha], ['good', 'girassol', null]);
+    /* o par só vale com as DUAS no galpão: desligar o WMS de uma solta a outra (a ficha é lida na hora) */
+    const era = CE.HISTORICO.good.galpao; CE.HISTORICO.good.galpao = false;
+    try { assert.deepStrictEqual([V.fichaDe('girassol'), V.fichaDe('good')], [null, null], 'vizinha com o WMS desligado não é vizinha'); }
+    finally { if (era === undefined) delete CE.HISTORICO.good.galpao; else CE.HISTORICO.good.galpao = era; }
+    const viz = CE.HISTORICO.good.galpaoVizinha; CE.HISTORICO.good.galpaoVizinha = 'good';
+    try { assert.strictEqual(V.fichaDe('good'), null, 'ninguém é vizinha de si mesma'); } finally { CE.HISTORICO.good.galpaoVizinha = viz; } }
+  /* as peças se apresentam; `de` entrega a vizinha com o que ela já montou */
+  V._limpar();
+  assert.deepStrictEqual(V.de('girassol'), { id: 'good', nome: 'GOOD', local: null, catalogo: null });
+  V.registrar('good', 'local', { atender: 1 }); V.registrar('good', 'catalogo', { buscar: 2 }); V.registrar('good', 'outra', { x: 1 }); V.registrar('', 'local', { x: 1 }); V.registrar('good', 'local', null);
+  assert.deepStrictEqual(V.de('girassol'), { id: 'good', nome: 'GOOD', local: { atender: 1 }, catalogo: { buscar: 2 } });
+  assert.deepStrictEqual([V.de('good'), V.de('ambtotal')], [{ id: 'girassol', nome: 'Girassol', local: null, catalogo: null }, null]);
+  V._limpar();
+
+  /* ═══ B — a localização, duas empresas ═══ */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
+  let relogio = Date.parse('2026-12-02T10:00:00Z');
+  const empresa = (id, extra) => {
+    const dir = path.join(tmp, id), chamadas = { kit: [], loc: [] };
+    const ctx = Object.assign({
+      prefixo: '/' + id, json, readBody: async (req) => { if (req.ruim) throw new Error('json'); return req.corpo; },
+      validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+      marca: { nome: id }, readJson, CACHE_DIR: dir, MANIFEST_FILE: path.join(dir, 'man.json'), CONFERIDOS_FILE: path.join(dir, 'conf.json'),
+      ehKitNoBling: async (sku) => { chamadas.kit.push(sku); return /KIT/.test(sku) ? { kit: true, sabido: true, motivo: 'composicao', componentes: [{ sku: 'COMP-1' }] } : { kit: false, sabido: true }; },
+      salvarLocalizacao: async (sku, loc, quem) => { chamadas.loc.push([sku, loc, quem]); return { ok: true }; },
+      agora: () => (relogio += 1000),
+      empresaId: id, vizinha: () => V.de(id),
+    }, extra || {});
+    const h = R.criar(ctx);
+    const pedir = async (method, rota, corpo, o) => {
+      const op = o || {}, u = new URL('http://x/' + (op.prefixo || id) + rota), res = {};
+      const tratou = await h({ headers: op.semSessao ? {} : { cookie: 'u=' + (op.quem || 'joao') }, corpo, ruim: op.ruim }, res, u, method);
+      return Object.assign(res, { tratou });
+    };
+    const arquivo = () => readJson(path.join(dir, 'galpao-estoque.json'), null);
+    const contado = () => { const d = arquivo(), r = {}; if (!d) return r; for (const e of Object.keys(d.itens || {})) for (const k of Object.keys(d.itens[e] || {})) if (d.itens[e][k].qtd > 0) r[e + '|' + k] = d.itens[e][k].qtd; return r; };
+    return { h, pedir, chamadas, contado, dir };
+  };
+  const gira = empresa('girassol'), good = empresa('good');
+  V.registrar('girassol', 'local', { atender: gira.h.atender }); V.registrar('good', 'local', { atender: good.h.atender });
+  assert.strictEqual(typeof gira.h.atender, 'function', 'a peça se oferece pra vizinha');
+
+  /* o estoquista da GIRASSOL lança um produto da Girassol e um da GOOD na mesma posição */
+  let r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GIRA-1', qtd: 5, produto: { nome: 'Lixa da Girassol', ean: '7890000000011' } });
+  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.empresa, r.corpo.lancamento.empresa], [200, true, undefined, undefined], 'o que é daqui sai como sempre saiu, sem carimbo');
+  r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GOOD-9', qtd: 3, produto: { nome: 'Disco da GOOD', ean: '7890000000028' }, empresa: 'good' });
+  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.empresa, r.corpo.empresa_nome, r.corpo.item.sku, r.corpo.item.empresa, r.corpo.lancamento.empresa, r.corpo.lancamento.quem, r.corpo.bling.ok],
+    [200, true, 'good', 'GOOD', 'GOOD-9', 'good', 'good', 'joao', true], 'a resposta diz de quem é, e quem lançou é o da sessão');
+  /* gravou na contagem DA GOOD, com as peças DA GOOD — e nada na da Girassol */
+  assert.deepStrictEqual([gira.contado(), good.contado()], [{ 'A-01-01-01|GIRA-1': 5 }, { 'A-01-01-01|GOOD-9': 3 }], 'cada produto na contagem da dona');
+  assert.deepStrictEqual([gira.chamadas.kit, good.chamadas.kit, gira.chamadas.loc.map((x) => x[0]), good.chamadas.loc], [['GIRA-1'], ['GOOD-9'], ['GIRA-1'], [['GOOD-9', 'A-01-01-01', 'joao']]], 'a trava de kit e a localização no Bling são as da dona');
+  /* a própria empresa dita pelo id é ela mesma */
+  r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'GIRA-2', qtd: 1, empresa: 'girassol' });
+  assert.deepStrictEqual([r.st, r.corpo.empresa, gira.contado()['A-01-01-02|GIRA-2'], good.contado()['A-01-01-02|GIRA-2']], [200, undefined, 1, undefined]);
+  /* kit da vizinha: a recusa é a dela, com o nome dela */
+  r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'KIT-GOOD', qtd: 1, empresa: 'good' });
+  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.kit, r.corpo.empresa, /COMP-1/.test(r.corpo.erro)], [400, false, true, 'good', true]);
+
+  /* empresa que não é daqui nem a vizinha: recusada, e NADA é gravado em lugar nenhum */
+  { const antes = JSON.stringify([gira.contado(), good.contado()]);
+    for (const dona of ['amb', 'GOOD', 'goodx', 'x'.repeat(80)]) {
+      r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'INTRUSO', qtd: 9, empresa: dona });
+      assert.deepStrictEqual([r.st, r.corpo.ok, /não conheço a empresa/.test(r.corpo.erro), r.corpo.erro.length < 90], [400, false, true, true], 'aceitou a empresa ' + dona.slice(0, 10));
+    }
+    r = await gira.pedir('GET', '/localizacao-produto?sku=GIRA-1&empresa=amb');
+    assert.deepStrictEqual([r.st, r.corpo.ok], [400, false]);
+    assert.strictEqual(JSON.stringify([gira.contado(), good.contado()]), antes, 'pedido recusado não grava'); }
+
+  /* a POSIÇÃO: o que as duas contaram ali — o daqui primeiro e sem carimbo, o da vizinha com o nome dela */
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+  assert.deepStrictEqual([r.st, r.corpo.itens.map((x) => [x.sku, x.qtd, x.empresa, x.empresa_nome]), r.corpo.vizinha, typeof r.corpo.itens[1].fila],
+    [200, [['GIRA-1', 5, undefined, undefined], ['GOOD-9', 3, 'good', 'GOOD']], { id: 'good', nome: 'GOOD' }, 'object']);
+  /* do lado da GOOD é o espelho: o dela sem carimbo, o da Girassol com o nome */
+  r = await good.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+  assert.deepStrictEqual([r.corpo.itens.map((x) => [x.sku, x.empresa_nome]), r.corpo.vizinha], [[['GOOD-9', undefined], ['GIRA-1', 'Girassol']], { id: 'girassol', nome: 'Girassol' }]);
+  /* pedindo só o de uma dona, vem só o dela (com o carimbo, se é da vizinha) */
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01&empresa=good');
+  assert.deepStrictEqual([r.corpo.itens.map((x) => x.sku), r.corpo.empresa], [['GOOD-9'], 'good']);
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01&empresa=girassol');
+  assert.deepStrictEqual([r.corpo.itens.map((x) => x.sku), r.corpo.vizinha], [['GIRA-1'], undefined]);
+  /* posição não cadastrada e código inválido: como sempre, sem perguntar à vizinha */
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=Z-09-01-01');
+  assert.deepStrictEqual([r.st, r.corpo.endereco, r.corpo.itens, r.corpo.vizinha], [200, null, [], undefined]);
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=!!');
+  assert.deepStrictEqual([r.st, r.corpo.ok], [400, false]);
+
+  /* TODO O ESTOQUE: os produtos das duas */
+  r = await gira.pedir('GET', '/localizacao-tudo');
+  assert.deepStrictEqual([r.corpo.produtos.map((p) => [p.sku, p.total, p.empresa]), r.corpo.vizinha], [[['GIRA-1', 5, undefined], ['GIRA-2', 1, undefined], ['GOOD-9', 3, 'good']], { id: 'good', nome: 'GOOD' }]);
+
+  /* ONDE ESTÁ o produto: o da vizinha é perguntado a ela */
+  r = await gira.pedir('GET', '/localizacao-produto?sku=GOOD-9&empresa=good');
+  assert.deepStrictEqual([r.st, r.corpo.total, r.corpo.locais.map((l) => l.endereco), r.corpo.empresa], [200, 3, ['A-01-01-01'], 'good']);
+  r = await gira.pedir('GET', '/localizacao-produto?sku=GOOD-9');
+  assert.deepStrictEqual([r.corpo.total, r.corpo.empresa], [0, undefined], 'sem dizer a dona, é a contagem daqui (o SKU pode existir nas duas)');
+
+  /* MOVER e tentar de novo o Bling: na contagem da dona */
+  r = await gira.pedir('POST', '/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'GOOD-9', qtd: 2, empresa: 'good' });
+  assert.deepStrictEqual([r.st, r.corpo.empresa, r.corpo.lancamento.empresa, r.corpo.lancamento.tipo, good.contado(), gira.contado()['A-01-02-01|GOOD-9']],
+    [200, 'good', 'good', 'mover', { 'A-01-01-01|GOOD-9': 1, 'A-01-02-01|GOOD-9': 2 }, undefined]);
+  r = await gira.pedir('POST', '/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'GOOD-9', qtd: 1 });
+  assert.deepStrictEqual([r.st, r.corpo.ok], [400, false], 'sem a dona, o produto da GOOD não está na contagem da Girassol: não move');
+  { const n = good.chamadas.loc.length, m = gira.chamadas.loc.length;
+    r = await gira.pedir('POST', '/localizacao-bling', { sku: 'GOOD-9', empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.bling.ok, r.corpo.empresa, good.chamadas.loc.length - n, gira.chamadas.loc.length - m, good.chamadas.loc[n][1]], [200, true, 'good', 1, 0, 'A-01-01-01, A-01-02-01']); }
+
+  /* o HISTÓRICO: as duas contagens, do mais novo pro mais velho, o da vizinha com o nome dela — e em páginas */
+  r = await gira.pedir('GET', '/localizacao-historico?limite=100&pular=0');
+  { const l = r.corpo.linhas;
+    assert.deepStrictEqual([r.st, l.map((x) => [x.sku, x.tipo, x.empresa]), r.corpo.mais, r.corpo.vizinha],
+      [200, [['GOOD-9', 'mover', 'good'], ['GIRA-2', 'contagem', undefined], ['GOOD-9', 'contagem', 'good'], ['GIRA-1', 'contagem', undefined]], false, { id: 'good', nome: 'GOOD' }]);
+    assert.ok(l.every((x, i) => !i || String(l[i - 1].quando) >= String(x.quando)), 'da mais nova pra mais velha');
+    const p1 = (await gira.pedir('GET', '/localizacao-historico?limite=2&pular=0')).corpo, p2 = (await gira.pedir('GET', '/localizacao-historico?limite=2&pular=2')).corpo, fim = (await gira.pedir('GET', '/localizacao-historico?limite=2&pular=' + (l.length - 1))).corpo;
+    assert.deepStrictEqual([p1.linhas.map((x) => x.id), p1.mais, p2.linhas.map((x) => x.id), p2.mais, fim.linhas.map((x) => x.id), fim.mais], [l.slice(0, 2).map((x) => x.id), true, l.slice(2, 4).map((x) => x.id), false, l.slice(-1).map((x) => x.id), false], 'as páginas não pulam nem repetem');
+    const f = (await gira.pedir('GET', '/localizacao-historico?q=GIRA-2')).corpo;
+    assert.deepStrictEqual(f.linhas.map((x) => x.sku), ['GIRA-2'], 'o filtro vale nas duas'); }
+
+  /* o ↩️ DESFAZER: o último lançamento da PESSOA entre as duas contagens; desfaz na contagem da dona */
+  r = await gira.pedir('GET', '/localizacao-desfazer');
+  assert.deepStrictEqual([r.st, r.corpo.ultimo.sku, r.corpo.ultimo.tipo, r.corpo.ultimo.empresa, r.corpo.ultimo.empresa_nome], [200, 'GOOD-9', 'mover', 'good', 'GOOD'], 'o mais novo é o mover do produto da GOOD');
+  { const idGood = r.corpo.ultimo.id;
+    r = await gira.pedir('POST', '/localizacao-desfazer', { id: idGood });
+    assert.deepStrictEqual([r.st, r.corpo.ok, good.contado()['A-01-02-01|GOOD-9']], [409, false, 2], 'sem a dona, esse id não é da contagem daqui: não desfaz nada');
+    r = await gira.pedir('POST', '/localizacao-desfazer', { id: idGood, empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.empresa, good.contado(), gira.contado()], [200, true, 'good', { 'A-01-01-01|GOOD-9': 3 }, { 'A-01-01-01|GIRA-1': 5, 'A-01-01-02|GIRA-2': 1 }]); }
+  /* depois de desfeito o da GOOD, o último da pessoa é o da Girassol (sem carimbo); outra pessoa não tem nenhum */
+  r = await gira.pedir('GET', '/localizacao-desfazer');
+  assert.deepStrictEqual([r.corpo.ultimo.sku, r.corpo.ultimo.empresa], ['GIRA-2', undefined]);
+  r = await gira.pedir('GET', '/localizacao-desfazer', null, { quem: 'maria' });
+  assert.deepStrictEqual([r.st, r.corpo.ultimo], [200, null]);
+  /* a pessoa tem lançamento nas DUAS contagens: vale o mais novo, seja de quem for */
+  await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GOOD-7', qtd: 1, empresa: 'good' });
+  await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GIRA-3', qtd: 1 });
+  r = await gira.pedir('GET', '/localizacao-desfazer');
+  assert.deepStrictEqual([r.corpo.ultimo.sku, r.corpo.ultimo.empresa], ['GIRA-3', undefined], 'o da Girassol é mais novo que o da GOOD');
+  await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GOOD-7', qtd: 2, empresa: 'good' });
+  r = await gira.pedir('GET', '/localizacao-desfazer');
+  assert.deepStrictEqual([r.corpo.ultimo.sku, r.corpo.ultimo.empresa], ['GOOD-7', 'good'], 'agora o da GOOD é o mais novo');
+  /* (página do histórico com as duas contagens intercaladas: a 3ª linha é a 3ª mais nova, venha de quem vier) */
+  { const todas = (await gira.pedir('GET', '/localizacao-historico?limite=100')).corpo.linhas, p3 = (await gira.pedir('GET', '/localizacao-historico?limite=1&pular=2')).corpo;
+    assert.deepStrictEqual([todas.slice(0, 3).map((x) => x.sku), p3.linhas.map((x) => x.id), p3.mais], [['GOOD-7', 'GIRA-3', 'GOOD-7'], [todas[2].id], true]); }
+
+  /* a sessão é a de quem pede, sempre: sem ela, 401 — e a vizinha nem fica sabendo */
+  { const n = good.chamadas.kit.length, antes = JSON.stringify(good.contado());
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'SEM-SESSAO', qtd: 1, empresa: 'good' }, { semSessao: true });
+    assert.deepStrictEqual([r.st, r.tratou, good.chamadas.kit.length - n, JSON.stringify(good.contado())], [401, true, 0, antes]);
+    r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01', null, { semSessao: true });
+    assert.deepStrictEqual([r.st, r.corpo.itens], [401, undefined]);
+    /* corpo estragado: 400, nada gravado; caminho de outra empresa: não é desta peça */
+    r = await gira.pedir('POST', '/localizacao-definir', null, { ruim: true });
+    assert.deepStrictEqual([r.st, r.corpo.erro], [400, 'corpo inválido']);
+    r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01', null, { prefixo: 'good' });
+    assert.strictEqual(r.tratou, false, 'a Girassol não atende o caminho da GOOD');
+    r = await gira.pedir('POST', '/localizacao-nada', { empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.empresa], [404, 'good']); }
+  /* a tela é a de quem está logado (a vizinha não entra nela) */
+  { const res = { writeHead: (st, h) => { res.st = st; res.h = h; }, end: (t) => { res.html = t; } };
+    let tratou; try { tratou = await gira.h({ headers: { cookie: 'u=joao' } }, res, new URL('http://x/girassol/localizacao'), 'GET'); } catch (e) { tratou = 'erro'; }
+    assert.ok(tratou === true && (res.st === 200 || res.st === 500), 'a tela continua saindo desta peça'); }
+
+  /* A VIZINHA FORA DO AR: o que é daqui aparece, e a resposta DIZ que faltou o dela; gravar no dela é recusado */
+  V._limpar(); V.registrar('girassol', 'local', { atender: gira.h.atender });
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+  assert.deepStrictEqual([r.st, r.corpo.itens.map((x) => x.sku), r.corpo.vizinha], [200, ['GIRA-1'], { erro: 'o WMS da GOOD não está no ar', id: 'good', nome: 'GOOD' }]);
+  r = await gira.pedir('GET', '/localizacao-tudo');
+  assert.deepStrictEqual([r.corpo.produtos.map((p) => p.sku), r.corpo.vizinha.erro], [['GIRA-1', 'GIRA-2', 'GIRA-3'], 'o WMS da GOOD não está no ar']);
+  r = await gira.pedir('GET', '/localizacao-historico');
+  assert.deepStrictEqual([r.st, r.corpo.linhas.every((x) => !x.empresa), r.corpo.linhas.length > 0, r.corpo.vizinha.erro], [200, true, true, 'o WMS da GOOD não está no ar']);
+  r = await gira.pedir('GET', '/localizacao-desfazer');
+  assert.deepStrictEqual([r.st, r.corpo.ultimo.sku, r.corpo.vizinha.erro], [200, 'GIRA-3', 'o WMS da GOOD não está no ar']);
+  { const antes = JSON.stringify(gira.contado());
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GOOD-9', qtd: 8, empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.erro, r.corpo.empresa, JSON.stringify(gira.contado())], [503, false, 'o WMS da GOOD não está no ar', 'good', antes], 'não grava na contagem daqui no lugar da dela'); }
+  /* a peça da vizinha estoura: vira erro dito, não derruba a posição */
+  V.registrar('good', 'local', { atender: async () => { throw new Error('disco cheio'); } });
+  r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+  assert.deepStrictEqual([r.st, r.corpo.itens.map((x) => x.sku), r.corpo.vizinha.erro], [200, ['GIRA-1'], 'disco cheio']);
+  r = await gira.pedir('POST', '/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'GOOD-9', qtd: 1, empresa: 'good' });
+  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.erro], [500, false, 'disco cheio']);
+  /* a vizinha responde erro na leitura (o arquivo dela ilegível): o daqui continua, com o aviso */
+  V.registrar('good', 'local', { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'não consegui ler a contagem do galpão' } }) });
+  r = await gira.pedir('GET', '/localizacao-tudo');
+  assert.deepStrictEqual([r.st, r.corpo.produtos.length, r.corpo.vizinha.erro], [200, 3, 'não consegui ler a contagem do galpão']);
+  /* e o contrário: a contagem DAQUI ilegível continua sendo erro (não vira "só o da vizinha") */
+  V.registrar('good', 'local', { atender: good.h.atender });
+  { const arq = path.join(gira.dir, 'galpao-estoque.json'), bom = fs.readFileSync(arq);
+    fs.writeFileSync(arq, '{quebrado');
+    try {
+      r = await gira.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+      assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.itens], [500, false, undefined]);
+      r = await gira.pedir('GET', '/localizacao-tudo');
+      assert.deepStrictEqual([r.st, r.corpo.ok], [500, false]);
+    } finally { fs.writeFileSync(arq, bom); } }
+
+  /* EMPRESA SEM PAR (a AMB, ou empresa nova): tudo como antes — e um pedido com a dona de outra é recusado */
+  { const so = empresa('sozinha', { vizinha: undefined });
+    r = await so.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'SO-1', qtd: 2 });
+    assert.deepStrictEqual([r.st, so.contado()], [200, { 'A-01-01-01|SO-1': 2 }]);
+    r = await so.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+    assert.deepStrictEqual([r.corpo.itens.map((x) => x.sku), r.corpo.vizinha], [['SO-1'], undefined], 'sem par: só o dela, sem falar em vizinha');
+    r = await so.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'X', qtd: 1, empresa: 'good' });
+    assert.deepStrictEqual([r.st, so.contado()['A-01-01-01|X']], [400, undefined]);
+    r = await so.pedir('GET', '/localizacao-historico');
+    assert.deepStrictEqual([r.st, r.corpo.vizinha, r.corpo.linhas.length], [200, undefined, 1]);
+    /* a ficha que estoura ou aponta pra ela mesma: sem par */
+    const torta = empresa('torta', { vizinha: () => { throw new Error('x'); } });
+    r = await torta.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+    assert.deepStrictEqual([r.st, r.corpo.vizinha], [200, undefined]);
+    const eu = empresa('eumesma', { vizinha: () => ({ id: 'eumesma', nome: 'EU', local: { atender: async () => { throw new Error('não era pra chamar'); } } }) });
+    r = await eu.pedir('GET', '/localizacao-ver?codigo=A-01-01-01');
+    assert.deepStrictEqual([r.st, r.corpo.vizinha], [200, undefined]); }
+
+  /* ═══ C — a busca ═══ */
+  V._limpar();
+  const catalogo = (id, produtos, indice, extra) => {
+    const log = [];
+    const porId = (i) => produtos.find((x) => String(x.id) === String(i)) || null;
+    const blingGet = async (p) => {
+      log.push(p);
+      let m = /^\/produtos\?codigo=([^&]+)/.exec(p);
+      if (m) return { ok: true, data: { data: produtos.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+      m = /^\/produtos\?(gtin|gtinTributario|ean|codigoBarras)=([^&]+)/.exec(p);
+      if (m) return { ok: true, data: { data: m[1] === 'gtin' ? produtos.filter((x) => x.soNoFiltro && x.gtin === decodeURIComponent(m[2])).map((x) => ({ id: x.id })) : [] } };
+      return { ok: false };
+    };
+    const salvos = [];
+    const h = CAT.criar(Object.assign({
+      empresa: id, json, blingGet, ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => indice, salvarNoIndiceEan: (p) => salvos.push(p.codigo),
+      getPossiveisGtins: (p) => (p.gtin ? [p.gtin] : []), produtoDetalhe: async (i) => porId(i), primeiraImagem: (p) => p.img || '',
+      locCache: () => ({}), localizacaoDeProduto: (p) => p.loc || '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}),
+    }, extra || {}));
+    const prefixo = require('../lib/checkout/config-empresa').prefixoDe(id);
+    const pedir = async (rota) => { const res = {}; await h({ headers: {} }, res, new URL('http://x' + prefixo + rota), 'GET'); return res.corpo; };
+    return { pedir, log, salvos };
+  };
+  const cg = catalogo('girassol',
+    [{ id: 1, codigo: 'GIRA-1', nome: 'Lixa da Girassol', gtin: '7890000000011', estoque: { saldoVirtualTotal: 10 } }, { id: 2, codigo: 'IGUAL', nome: 'Produto igual (Girassol)', gtin: '7890000000035' },
+     { id: 3, codigo: 'SO-FILTRO-G', nome: 'Só pelo filtro', gtin: '7890000000097', soNoFiltro: true }],
+    { '7890000000011': { id: 1, sku: 'GIRA-1', nome: 'Lixa da Girassol', img: 'https://g/1.png' }, '7890000000035': { id: 2, sku: 'IGUAL', nome: 'Produto igual (Girassol)' }, 'sku:PARAF-G': { id: 4, sku: 'PARAF-G', nome: 'Parafuso sextavado' } });
+  const cd = catalogo('good',
+    [{ id: 91, codigo: 'GOOD-9', nome: 'Disco da GOOD', gtin: '7890000000028', estoque: { saldoVirtualTotal: 7 }, loc: 'B-02', img: 'https://d/9.png' }, { id: 92, codigo: 'IGUAL', nome: 'Produto igual (GOOD)', gtin: '7890000000042' },
+     { id: 93, codigo: 'SO-FILTRO-D', nome: 'Só pelo filtro da GOOD', gtin: '7890000000080', soNoFiltro: true }],
+    { '7890000000028': { id: 91, sku: 'GOOD-9', nome: 'Disco da GOOD', img: 'https://d/9.png' }, '7890000000042': { id: 92, sku: 'IGUAL', nome: 'Produto igual (GOOD)' }, 'sku:PARAF-D': { id: 94, sku: 'PARAF-D', nome: 'Parafuso phillips' }, 'sku:KIT-D': { id: 95, sku: 'KIT-D', nome: 'Kit de parafuso', kit: true } });
+  const zera = () => { cg.log.length = 0; cd.log.length = 0; };
+  assert.ok(V.de('girassol').catalogo && V.de('good').catalogo, 'os dois catálogos se apresentaram');
+
+  /* SKU desta empresa: é o dela, sem carimbo — e a vizinha nem é perguntada */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=GIRA-1');
+  assert.deepStrictEqual([r.ok, r.produto.sku, r.produto.estoque, r.produto.empresa, cd.log.length], [true, 'GIRA-1', 10, undefined, 0]);
+  /* SKU que só existe na vizinha: vem dela, com o nome dela, o estoque e a localização do Bling DELA */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=GOOD-9');
+  assert.deepStrictEqual([r.ok, r.produto, cd.salvos.includes('GOOD-9'), cg.salvos.includes('GOOD-9')],
+    [true, { id: 91, sku: 'GOOD-9', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 7, localizacao: 'B-02', img: 'https://d/9.png', empresa: 'good', empresa_nome: 'GOOD' }, true, false]);
+  assert.ok(cg.log.every((p) => /^\/produtos\?codigo=/.test(p)), 'achou na vizinha sem varrer o Bling desta empresa: ' + cg.log.join(' '));
+  /* o mesmo SKU nas duas: quem está logado na Girassol recebe o da Girassol; na GOOD, o da GOOD */
+  r = await cg.pedir('/buscar-produto?vizinha=1&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (Girassol)', undefined]);
+  r = await cd.pedir('/buscar-produto?vizinha=1&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (GOOD)', undefined]);
+  /* da GOOD pra Girassol é o espelho */
+  r = await cd.pedir('/buscar-produto?vizinha=1&q=GIRA-1'); assert.deepStrictEqual([r.produto.sku, r.produto.empresa, r.produto.empresa_nome], ['GIRA-1', 'girassol', 'Girassol']);
+  /* EAN da vizinha (bipado): acha pelo índice DELA antes dos filtros de EAN do Bling desta empresa (lentos, na cota dela) */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=7890000000028');
+  assert.deepStrictEqual([r.produto.sku, r.produto.empresa, cg.log, cd.log], ['GOOD-9', 'good', [], []], 'nenhuma chamada ao Bling de nenhuma das duas');
+  /* EAN desta empresa: o dela, direto */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=7890000000011');
+  assert.deepStrictEqual([r.produto.sku, r.produto.empresa, cd.log.length], ['GIRA-1', undefined, 0]);
+  /* o que só o caminho caro acha: primeiro o desta empresa, depois o da vizinha — nessa ordem (barato aqui → barato lá → caro aqui → caro lá) */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=7890000000097');
+  assert.deepStrictEqual([r.produto.sku, r.produto.empresa, cd.log.length], ['SO-FILTRO-G', undefined, 0], 'achou aqui no caro: a vizinha não gasta o caro dela');
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=7890000000080');
+  assert.deepStrictEqual([r.produto.sku, r.produto.empresa], ['SO-FILTRO-D', 'good']);
+  assert.ok(cg.log.some((p) => /codigoBarras=/.test(p)) && cd.log.some((p) => /gtin=/.test(p)), 'esgotou o caro daqui antes de usar o caro da vizinha');
+  /* não existe em nenhuma: "nada encontrado", depois de procurar nas duas */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=NAO-EXISTE');
+  assert.deepStrictEqual([r.ok, /nada encontrado/.test(r.erro), cg.log, cd.log.length], [false, true, ['/produtos?codigo=NAO-EXISTE&limite=1', '/produtos?codigo=nao-existe&limite=1'], 2], 'cada empresa procura uma vez só (o caminho caro não repete o barato)');
+  /* a vizinha estoura: vale o desta empresa (e o que não é daqui, "nada encontrado") */
+  { const real = V.de('girassol').catalogo;
+    V.registrar('good', 'catalogo', { buscar: async () => { throw new Error('x'); }, porNome: () => { throw new Error('x'); } });
+    r = await cg.pedir('/buscar-produto?vizinha=1&q=GOOD-9'); assert.strictEqual(r.ok, false);
+    r = await cg.pedir('/buscar-produto?vizinha=1&q=GIRA-1'); assert.strictEqual(r.produto.sku, 'GIRA-1');
+    r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=parafuso'); assert.deepStrictEqual(r.itens.map((x) => x.sku), ['PARAF-G']);
+    V.registrar('good', 'catalogo', real); }
+
+  /* SEM o parâmetro nada muda: o painel, a contagem e as Devoluções só enxergam a empresa — as MESMAS chamadas de sempre */
+  zera(); r = await cg.pedir('/buscar-produto?q=GOOD-9');
+  assert.deepStrictEqual([r.ok, cd.log.length, cg.log], [false, 0, ['/produtos?codigo=GOOD-9&limite=1', '/produtos?codigo=good-9&limite=1']]);
+  zera(); r = await cg.pedir('/buscar-produto?q=7890000000028');
+  assert.deepStrictEqual([r.ok, cd.log.length, cg.log.length], [false, 0, 5], '4 filtros + o código que é o número');
+  zera(); r = await cg.pedir('/buscar-produto?q=7890000000011');
+  assert.deepStrictEqual([r.produto, cg.log], [{ id: 1, sku: 'GIRA-1', nome: 'Lixa da Girassol', ean: '7890000000011', estoque: 10, localizacao: '', img: '' }, []]);
+  /* `so_indice=1` (o bipe das Devoluções) nunca vai à vizinha, mesmo com o parâmetro */
+  zera(); r = await cg.pedir('/buscar-produto?so_indice=1&vizinha=1&q=7890000000028');
+  assert.deepStrictEqual([r.ok, /\(so indice\)/.test(r.erro), cd.log.length, cg.log.length], [false, true, 0, 0]);
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=sim&q=GOOD-9'); assert.strictEqual(r.ok, false, 'só vizinha=1 liga');
+
+  /* POR NOME: as duas, em ordem, o da vizinha com o nome dela; kit fora; o mesmo SKU nas duas = o desta empresa */
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=parafuso');
+  assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.empresa_nome]), [['PARAF-D', 'Parafuso phillips', 'good', 'GOOD'], ['PARAF-G', 'Parafuso sextavado', undefined, undefined]]);
+  assert.deepStrictEqual([r.total, r.tem_mais], [2, false]);
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=produto igual');
+  assert.deepStrictEqual(r.itens.map((x) => [x.nome, x.empresa]), [['Produto igual (Girassol)', undefined]]);
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=disco');
+  assert.deepStrictEqual(r.itens, [{ sku: 'GOOD-9', nome: 'Disco da GOOD', id: 91, ean: '7890000000028', img: 'https://d/9.png', empresa: 'good', empresa_nome: 'GOOD' }]);
+  /* em partes (o cursor) continua valendo na lista junta */
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=parafuso&limite=1');
+  assert.deepStrictEqual([r.itens.map((x) => x.sku), r.tem_mais, r.total], [['PARAF-D'], true, 2]);
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=parafuso&limite=1&apos_nome=' + encodeURIComponent(r.proximo_apos_nome) + '&apos_sku=' + encodeURIComponent(r.proximo_apos_sku));
+  assert.deepStrictEqual([r.itens.map((x) => x.sku), r.tem_mais], [['PARAF-G'], false]);
+  /* sem o parâmetro: só a empresa */
+  r = await cg.pedir('/buscar-produto-nome?q=parafuso'); assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.empresa]), [['PARAF-G', undefined]]);
+  r = await cg.pedir('/buscar-produto-nome?q=disco'); assert.deepStrictEqual(r.itens, []);
+  /* empresa sem par (a AMB): o parâmetro não faz nada */
+  { const ca = catalogo('ambtotal', [{ id: 7, codigo: 'AMB-1', nome: 'Disco da AMB' }], { 'sku:AMB-1': { id: 7, sku: 'AMB-1', nome: 'Disco da AMB' } });
+    r = await ca.pedir('/buscar-produto?vizinha=1&q=GOOD-9'); assert.strictEqual(r.ok, false);
+    r = await ca.pedir('/buscar-produto-nome?vizinha=1&q=disco'); assert.deepStrictEqual(r.itens.map((x) => x.sku), ['AMB-1']); }
+  /* quem monta só com o prefixo (sem dizer a empresa) é reconhecido pelo prefixo dela */
+  V._limpar();
+  CAT.criar({ prefixo: '/good-checkout-offline', json, blingGet: async () => ({ ok: false }), ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => ({}), salvarNoIndiceEan: () => {}, getPossiveisGtins: () => [], produtoDetalhe: async () => null,
+    primeiraImagem: () => '', locCache: () => ({}), localizacaoDeProduto: () => '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}) });
+  assert.ok(V.de('girassol').catalogo && !V.de('good').catalogo, 'o catálogo da GOOD se apresentou pelo prefixo');
+  V._limpar();
+
+  /* ═══ D — a montagem e a tela ═══ */
+  const op = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
+  assert.ok(op.includes("empresaId: cfg.id, vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),") &&
+    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
+  for (const [arq, id] of [['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {
+    assert.ok(new RegExp("rotas-catalogo'\\)\\.criar\\(\\{\\s*empresa: '" + id + "'").test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ': o catálogo diz de que empresa é');
+  }
+  const HTML = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  /* a busca do WMS pede as duas empresas — nos três lugares que buscam por SKU/EAN e no por nome */
+  assert.strictEqual(HTML.split("api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(").length - 1, 3);
+  assert.ok(HTML.includes("api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q))") && !/api\('\/buscar-produto(-nome)?\?q=/.test(HTML), 'nenhuma busca do WMS ficou só com a empresa');
+  /* todo pedido de um produto leva a dona dele (dono(x) devolve { empresa } só quando o produto é da vizinha) */
+  assert.ok(HTML.includes("const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});") && HTML.includes("const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');"));
+  assert.strictEqual((HTML.match(/api\('\/localizacao-definir', Object\.assign\(\{[^;]*\}, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');
+  assert.strictEqual((HTML.match(/api\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
+  assert.ok(HTML.includes("api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
+    HTML.includes("api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))"), 'desfazer, tentar o Bling de novo e onde está');
+  assert.ok(!/api\('\/localizacao-(definir|mover|bling)', \{/.test(HTML) && !HTML.includes("api('/localizacao-desfazer', { id"), 'nenhum pedido de produto ficou sem a dona');
+  /* o "já contado AQUI" e o fechar do ↩️ não confundem o mesmo SKU/id das duas empresas */
+  assert.ok(HTML.includes("String(p.sku || '').toUpperCase() && mesmoDono(x, p));") && HTML.includes("const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;"));
+  /* o selo com o nome da empresa, escapado, em todo lugar que o produto aparece */
+  const INV = require('../lib/checkout/painel/inventario-galpao.js');
+  assert.deepStrictEqual([INV.selo({ sku: 'A' }), INV.selo(null), INV.selo({ empresa: 'good', empresa_nome: 'GOOD' }), INV.selo({ empresa: 'g"<' })],
+    ['', '', '<span class="selo-emp" title="produto da GOOD">GOOD</span> ', '<span class="selo-emp" title="produto da g&quot;&lt;">g&quot;&lt;</span> ']);
+  assert.ok((HTML.match(/' \+ selo\([xp]\) \+ 'SKU '/g) || []).length >= 5 && HTML.includes('.selo-emp{display:inline-block;'), 'a posição, a busca, o escolhido, o produto e a caixa de confirmação');
+  { const ix = INV.indexar([{ sku: 'GIRA-1', nome: 'Lixa', locais: [{ endereco: 'A-01-01-01', qtd: 5 }] }, { sku: 'GOOD-9', nome: 'Disco', empresa: 'good', empresa_nome: 'GOOD', locais: [{ endereco: 'A-01-01-01', qtd: 3 }] }]);
+    assert.deepStrictEqual(ix.porEnd['A-01-01-01'].map((x) => [x.sku, x.empresa, x.empresa_nome]), [['GOOD-9', 'good', 'GOOD'], ['GIRA-1', undefined, undefined]]);
+    const lista = INV.listaItens(ix, ['A-01-01-01']), tudo = INV.tudoHtml(ix, '', 50).html;
+    assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(lista) && /<span class="ids">SKU GIRA-1/.test(lista), 'a lista do prédio');
+    assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(tudo) && /<span class="ids">SKU GIRA-1/.test(tudo), 'todo o estoque');
+    const hist = INV.historicoHtml([{ id: '1', tipo: 'contagem', quando: 'x', quem: 'joao', sku: 'GOOD-9', nome: 'Disco', empresa: 'good', empresa_nome: 'GOOD', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 3 }] }], {});
+    assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(hist), 'o histórico'); }
+  /* a vizinha fora do ar aparece na tela (posição, estoque todo e histórico) */
+  assert.ok(HTML.includes("avisoVizinha(atual.vizinha) + avisoAguardando(") && HTML.includes("vizinha: j.vizinha || null }; escolhido = null;\n    msg('msgIr', '');") && HTML.includes("itens: j.itens || [], vizinha: j.vizinha || null }; escolhido = null;") &&
+    HTML.includes("const semVizinha = !erroTudo && vizinhaTudo && vizinhaTudo.erro;") && HTML.includes("a.hidden = !erroTudo && !semVizinha;") && HTML.includes("(j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da '"));
+  /* o saldo do produto da vizinha é o do Bling DELA (o que a busca trouxe), não o desta empresa */
+  assert.ok(HTML.includes("if (p.empresa) { el.textContent = p.estoque == null ? '—' : String(p.estoque); return; }") && HTML.includes("const rotuloSaldo = (p) => (p && p.empresa ? 'Bling da ' + esc(p.empresa_nome || p.empresa) : 'Bling agora');"));
+  assert.ok(/<li><b>Produto da outra empresa do galpão<\/b>/.test(HTML), 'as instruções ensinam');
+  /* no celular o resultado da busca (agora com as duas empresas) cabe: o produto na linha inteira, a 🏷️ embaixo */
+  assert.ok(HTML.includes('@media (max-width:600px){ .opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao="escolher"]{flex:1 1 100%} .opcao-produto>.etq-produto{margin:0 0 6px auto} }'));
+
+  _fim = true;
+  console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');
+})().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

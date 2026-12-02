@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l24 (02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
+  LOCALIZAÇÃO (30/11/2026) · build l25 (02/12: a busca acha também os produtos da empresa VIZINHA no galpão (Girassol ↔ GOOD), com o nome dela na frente do SKU — lançar/contar/mover/deletar/desfazer gravam na contagem da dona; l24: 02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
   l21: (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
   l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
   l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
@@ -87,6 +87,8 @@
   .info{flex:1;min-width:0}
   .nome{font-weight:600;line-height:1.3;word-break:break-word}
   .ids{font-size:13px;color:var(--calmo);word-break:break-all}
+  /* 02/12 — o selo da empresa VIZINHA no galpão (o produto é da GOOD, ou da Girassol): na frente do SKU, pequeno e inteiro */
+  .selo-emp{display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;line-height:17px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;word-break:normal;color:#0b1020;background:#9aa6ff;vertical-align:1px}
   .quem{font-size:12px;color:var(--calmo)}
   /* a coluna da direita do produto: a quantidade e, embaixo dela, a 🏷️ etiqueta (curta — o nome inteiro está no aria-label) */
   .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
@@ -122,6 +124,9 @@
   .etq-produto,.resultados .etq-produto{display:inline-flex;width:auto;margin:4px 0;padding:5px 9px;min-height:32px;align-items:center;font-size:13px;color:var(--girassol);border-color:var(--campo-borda)}
   .opcao-produto{display:flex;gap:6px;align-items:center}
   .opcao-produto>[data-acao="escolher"]{flex:1;min-width:0}
+  /* 02/12 — no celular o resultado da busca ocupa a linha inteira e a 🏷️ desce pra baixo dele, à direita: lado a lado o
+     nome do produto ficava espremido numa coluna de uma palavra por linha */
+  @media (max-width:600px){ .opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao="escolher"]{flex:1 1 100%} .opcao-produto>.etq-produto{margin:0 0 6px auto} }
   #avisoEtiqueta{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;max-width:90vw;width:max-content;background:var(--carta);color:var(--texto);border:1px solid var(--girassol);border-radius:8px;padding:8px 12px}
   #folhaEtiqueta{display:none}
   @media print{
@@ -636,6 +641,7 @@
       </ul>
       <h3>Errou? Quer conferir?</h3>
       <ul>
+        <li><b>Produto da outra empresa do galpão</b> — a busca acha os produtos da <b>Girassol e da GOOD</b> (por EAN, SKU ou nome). O que é da outra empresa aparece com o <b>nome dela na frente do SKU</b>; lança, conta, move e deleta do mesmo jeito — a contagem e a localização vão pro Bling da empresa dona do produto.</li>
         <li><b>↩️ Desfazer</b> — desfaz o <b>seu último lançamento</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.</li>
         <li><b>🕘 Histórico</b> — todo lançamento: quem fez, o dia e a hora, o produto, a posição, o que tinha e quanto ficou.</li>
       </ul>
@@ -733,6 +739,15 @@ function semTeclado(c){
 }
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* 02/12 — A VIZINHA NO GALPÃO. O dono: "tanto GOOD, quanto funcionário da GIRASSOL, podem acessar e ter os dois mundos de
+   produtos no WMS pra incluir estoque". O produto que é da outra empresa chega com `empresa` (o id) e `empresa_nome`: a
+   tela mostra o nome dela e DEVOLVE o id em todo pedido daquele produto — o servidor grava na contagem da dona */
+const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});
+const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');
+const mesmoDono = (a, b) => String((a && a.empresa) || '') === String((b && b.empresa) || '');
+const selo = (x) => INV.selo(x);
+/* a vizinha não respondeu: o que é dela não está na tela — diz (calado, a posição pareceria ter menos do que tem) */
+const avisoVizinha = (v) => (v && v.erro ? '<div class="msg erro">⚠️ não consegui ler os produtos da ' + esc(v.nome || 'outra empresa') + ' (' + esc(v.erro) + ') — pode ter mais coisa contada aqui</div>' : '');
 function foto(url, cls){ return INV.foto(url, cls); }   /* a peça é a do inventário (02/12: a lista do prédio também mostra a foto) */
 function quando(iso){
   if (!iso) return '';
@@ -794,7 +809,7 @@ async function abrirLocal(cod, rolar){
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
-    atual = { endereco: j.endereco, itens: j.itens }; escolhido = null;
+    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null }; escolhido = null;
     msg('msgIr', '');
     soltarAltura();
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
@@ -821,12 +836,12 @@ function desenharLocal(){
     (e.tipo === 'estante' ? 'estante · prateleira ' : 'porta-palete · nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)) : '') +
     ' · ' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>';
   h += '<div class="linha" style="margin-top:10px"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off">' +
-       '<button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div>' + avisoAguardando(it.map((x) => x.fila));
+       '<button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div>' + avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
   if (!it.length) h += '<div class="msg">Nada contado aqui ainda.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
     h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
-      '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
+      '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
       (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div>' +
       /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
@@ -862,31 +877,31 @@ async function buscarProduto(){
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = '';
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
-    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);
+    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);
     if (vez !== vezTela) return;
     if (j && j.produto) { $('fAdd').value = ''; msg('msgAdd', ''); escolher(j.produto); return; }
     if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
-    const n = await api('/buscar-produto-nome?q=' + encodeURIComponent(q));
+    const n = await api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q));
     if (vez !== vezTela) return;
     if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     msg('msgAdd', n.itens.length + ' encontrado(s) — toque no produto:');
     $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map((p, i) =>
-      '<div class="opcao-produto"><button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>' + INV.botaoEtiqueta(p) + '</div>').join('') + '</div>';
+      '<div class="opcao-produto"><button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>' + INV.botaoEtiqueta(p) + '</div>').join('') + '</div>';
     $('escolha').resultados = n.itens.slice(0, 20);
   } catch (e) { if (vez === vezTela) msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
 }
 
 function escolher(p){
   escolhido = p;
-  const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase());
+  const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
   $('escolha').innerHTML = '<div class="painel"><div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-    '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +
-    INV.botaoEtiqueta(p) + '<div class="quem">Bling agora: <b id="saldoEscolhido">…</b></div>' +
+    '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +
+    INV.botaoEtiqueta(p) + '<div class="quem">' + rotuloSaldo(p) + ': <b id="saldoEscolhido">…</b></div>' +
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div></div>' +
     '<div class="linha" style="margin-top:10px"><label class="quem">Quantidade nesta posição<br>' +
     '<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe cada unidade ou digite"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
-  saldoAoVivo(p.sku, 'saldoEscolhido');
+  saldoAoVivo(p, 'saldoEscolhido');
   /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
      selecionar e ser substituído por um bipe (Codex #1020) */
   const q = $('fQtd');
@@ -954,9 +969,9 @@ async function lancar(){
 async function definir(sku, qtd, produto, onde){
   const vez = vezTela, cod = atual.endereco.codigo;   /* a posição DA gravação — o estoquista pode sair enquanto o servidor responde */
   try {
-    const j = await api('/localizacao-definir', { codigo: cod, sku, qtd,
-      produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined });
-    mostrarBling(sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+    const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku, qtd,
+      produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined }, dono(produto)));
+    mostrarBling(sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
   } catch (e) { falhouLonge(vez, onde, cod, e); }
 }
@@ -967,7 +982,7 @@ async function recarregar(feito, vez, cod, semRolar){
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) { gravouLonge(feito); return; }
-    atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [] }; escolhido = null;
+    atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [], vizinha: j.vizinha || null }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
   } catch (e) {
@@ -1047,8 +1062,8 @@ async function gravarContei(i){
   const vez = vezTela, cod = atual.endereco.codigo;
   await umEnvio(async () => {
     try {
-      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: Number(v) });
-      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: Number(v) }, dono(x)));
+      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
       await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, m, cod, e); }
   });
@@ -1065,8 +1080,8 @@ async function salvarMover(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const j = await api('/localizacao-mover', { de: cod, para, sku: x.sku, qtd: Number(v) });
-        mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+        const j = await api('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, dono(x)));
+        mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
         await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j), vez, cod);
       } catch (e) { falhouLonge(vez, m, cod, e); }
     });
@@ -1111,7 +1126,7 @@ $('caixa').addEventListener('keydown', (ev) => {
 });
 /* o produto dentro da caixa: a foto, o nome e o SKU */
 function htmlProdutoCaixa(p){
-  return '<div class="caixa-prod">' + foto(p.img) + '<span>' + esc(p.nome || p.sku) + '<span class="ids">SKU ' + esc(p.sku) + '</span></span></div>';
+  return '<div class="caixa-prod">' + foto(p.img) + '<span>' + esc(p.nome || p.sku) + '<span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';
 }
 /* 01/12 (9) — o 🗑️. O dono: "quando clicar em deletar, dá um aviso diferente de alerta mais claro, algum vermelho diferente
    na tela, dizendo que vai apagar toda quantidade do produto naquela posição" (era o mesmo botão pedindo "toque de novo").
@@ -1128,8 +1143,8 @@ async function apagar(x, cod, vez){
   if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não apaga o que não está mais à vista */
   await umEnvio(async () => {
     try {
-      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 0 });
-      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 0 }, dono(x)));
+      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
       await recarregar('✅ ' + x.sku + ' tirado de ' + cod + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, 'msgAdd', cod, e); }
   });
@@ -1153,6 +1168,8 @@ function perguntarMover(p, de, para, n, tinha, feito){
 let ultimoLanc = null, vezUltimo = 0, ultimoFechado = null;   /* ultimoFechado: o lançamento que a pessoa fechou no ✕ — só volta com um lançamento NOVO */
 /* `aviso` (com o tipo 'ok' | 'erro'): o que deu no desfazer — fica na barra (é ela que está à vista, grudada no pé da
    janela) até o próximo lançamento ou o toque no botão, que sem lançamento pra desfazer vira "Ok" */
+/* o lançamento de uma empresa e o da vizinha são contagens diferentes: o id só vale junto com a dona */
+const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;
 function mostrarUltimo(l, aviso, tipo){
   vezUltimo++;
   ultimoLanc = l || null;
@@ -1163,10 +1180,10 @@ function mostrarUltimo(l, aviso, tipo){
   $('ultimoBt').title = $('ultimoTxt').textContent;
   $('ultimo').className = 'ultimo' + (aviso && !ultimoLanc ? ' so-aviso' : '');   /* só o aviso: ele e o Ok */
   /* fechado no ✕: fica fechado até um lançamento novo (outro id) ou um aviso do desfazer */
-  $('ultimo').hidden = aviso ? false : !ultimoLanc || ultimoLanc.id === ultimoFechado;
+  $('ultimo').hidden = aviso ? false : !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;
 }
 function fecharUltimo(){
-  ultimoFechado = ultimoLanc ? ultimoLanc.id : null;
+  ultimoFechado = ultimoLanc ? idLanc(ultimoLanc) : null;
   $('ultimoAviso').hidden = true; $('ultimo').hidden = true;
 }
 /* o que um lançamento desta tela devolveu: a barra passa a mostrar ele; → o aviso que vai junto do "✅ …" quando o
@@ -1196,11 +1213,11 @@ async function desfazer(l){
     let j;
     /* não deu (outro lançamento no produto, a aprovação do admin, a rede): diz por quê — na barra — e confere o que ainda
        dá pra desfazer */
-    try { j = await api('/localizacao-desfazer', { id: l.id }); }
+    try { j = await api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l))); }
     catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }
     const feito = '↩️ Desfeito — ' + INV.voltaLancamento(l) + (j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ desfez, mas o 🕘 Histórico não registrou' : '');
     mostrarUltimo(null, feito, 'ok');
-    mostrarBling(j.sku, j.bling);
+    mostrarBling(j.sku, j.bling, j);
     if (modoAtual === 'historico') carregarHistorico('recarregar');
     /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se
        mostrar de novo falhar, quem mostra diz; o desfeito continua dito na barra) */
@@ -1231,7 +1248,7 @@ async function carregarHistorico(como){
     const doSku = {};
     for (const p of ((indice && indice.produtos) || [])) doSku[String(p.sku).toUpperCase()] = p;
     $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });
-    msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '')
+    msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '') + (j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da ' + (j.vizinha.nome || 'outra empresa') + ' (' + j.vizinha.erro + ')' : '')
       : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
     $('btHistMais').hidden = !j.mais;
   } catch (e) {
@@ -1247,29 +1264,34 @@ async function carregarHistorico(como){
 /* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
    #1020); a tela só mostra como ficou e oferece tentar de novo ── */
 let vezBling = 0;   /* cada estado novo da faixa do Bling avança: o "Tentar de novo" que volta depois não escreve por cima */
-function mostrarBling(sku, r){
+function mostrarBling(sku, r, de){
   vezBling++;
-  const b = $('bling');
+  const b = $('bling'), Bling = de && de.empresa ? 'Bling da ' + (de.empresa_nome || de.empresa) : 'Bling';
   if (!r) { b.className = 'bling'; b.textContent = ''; return; }
-  if (r.ok && r.mantida) { b.className = 'bling'; b.textContent = 'Bling: ' + sku + ' ficou sem posição contada — a localização no Bling não foi mexida'; return; }
-  if (r.ok) { b.className = 'bling ok'; b.textContent = '✅ Bling: ' + sku + ' → ' + r.localizacao; return; }
+  if (r.ok && r.mantida) { b.className = 'bling'; b.textContent = Bling + ': ' + sku + ' ficou sem posição contada — a localização no Bling não foi mexida'; return; }
+  if (r.ok) { b.className = 'bling ok'; b.textContent = '✅ ' + Bling + ': ' + sku + ' → ' + r.localizacao; return; }
   b.className = 'bling erro';
-  b.innerHTML = (r.pendente ? '⏳ ' : '⚠️ ') + 'Bling: a localização de ' + esc(sku) + (r.pendente ? ' ainda está subindo' : ' NÃO subiu') + ' (' + esc(r.erro) + ') ' +
-    '<button data-acao="resubir" data-sku="' + esc(sku) + '">Tentar de novo</button>';
+  b.innerHTML = (r.pendente ? '⏳ ' : '⚠️ ') + esc(Bling) + ': a localização de ' + esc(sku) + (r.pendente ? ' ainda está subindo' : ' NÃO subiu') + ' (' + esc(r.erro) + ') ' +
+    '<button data-acao="resubir" data-sku="' + esc(sku) + '" data-empresa="' + esc((de && de.empresa) || '') + '" data-empresa-nome="' + esc((de && de.empresa_nome) || '') + '">Tentar de novo</button>';
 }
-async function resubir(sku){
+async function resubir(sku, de){
   $('bling').className = 'bling'; $('bling').textContent = 'Bling: subindo a localização de ' + sku + '…';
   const vez = ++vezBling;
   let r;
-  try { r = (await api('/localizacao-bling', { sku })).bling; }
+  try { r = (await api('/localizacao-bling', Object.assign({ sku }, dono(de)))).bling; }
   catch (e) { r = { ok: false, erro: e.message }; }
-  if (vez === vezBling) mostrarBling(sku, r);   /* outro lançamento já mostrou o Bling dele: fica o mais novo */
+  if (vez === vezBling) mostrarBling(sku, r, de);   /* outro lançamento já mostrou o Bling dele: fica o mais novo */
 }
 
 /* "Bling agora" é o saldo AO VIVO (o mesmo da contagem), não o do cadastro guardado no ciclo — Codex #1020 */
-async function saldoAoVivo(sku, id){
+/* 02/12 — produto da VIZINHA: o saldo ao vivo é do Bling DESTA empresa, onde ele não existe — mostra o estoque que a
+   busca trouxe do Bling da dona (e o rótulo diz de quem é) */
+const rotuloSaldo = (p) => (p && p.empresa ? 'Bling da ' + esc(p.empresa_nome || p.empresa) : 'Bling agora');
+async function saldoAoVivo(prod, id){
   const el = $(id); if (!el) return;
+  const p = typeof prod === 'string' ? { sku: prod } : (prod || {}), sku = p.sku;
   el.dataset.sku = sku; el.textContent = '…';
+  if (p.empresa) { el.textContent = p.estoque == null ? '—' : String(p.estoque); return; }
   let txt = '—';
   try { const j = await api('/contagem-saldo?sku=' + encodeURIComponent(sku)); if (j.saldo != null) txt = String(j.saldo); }
   catch (e) { txt = '—'; }
@@ -1284,18 +1306,18 @@ async function ondeEsta(q){
   const vez = ++vezTela;
   msg('msgIr', 'procurando ' + q + '…');
   try {
-    const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);
+    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);
     if (vez !== vezTela) return { ok: false, velha: true };
     const p = b && b.produto ? b.produto : { sku: q };
-    const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku));
+    const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
     if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
     msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-      '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) +
+      '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) +
       (b && b.produto ? INV.botaoEtiqueta(p) : j.locais.length ? INV.botaoEtiqueta({ sku: j.codigo || j.sku }) : '') + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
-      (b && b.produto ? '<div>Bling agora<b id="saldoProduto">…</b></div>' : '') + '</div>';
+      (b && b.produto ? '<div>' + rotuloSaldo(p) + '<b id="saldoProduto">…</b></div>' : '') + '</div>';
     /* cada lugar com a quantidade, Abrir e ➡️ Mover daqui (De → Para, o dono 01/12); embaixo, a planta com os prédios dele
        acesos — "bater o olho e ver onde no estoque está" */
     h += j.locais.length ? '<div class="lugares">' + j.locais.map((l, i) => '<div class="lugar" data-l="' + i + '"><span class="cod">' + esc(l.endereco) + '</span>' +
@@ -1306,12 +1328,12 @@ async function ondeEsta(q){
     plantaEm('casa');   /* a planta pode estar DENTRO do resultado anterior: sai antes de ele ser trocado (senão vai junto) */
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null;
-    produtoAtual = { sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais };
+    produtoAtual = Object.assign({ sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais }, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {});
     predioAberto = null; $('predio').hidden = true; listaDoPredio(''); soltarAltura();
     acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
     marcar();
     if (j.locais.length) plantaEm('produto');
-    if (b && b.produto) saldoAoVivo(p.sku, 'saldoProduto');
+    if (b && b.produto) saldoAoVivo(p, 'saldoProduto');
     return { ok: true };
   } catch (e) {
     if (vez !== vezTela) return { ok: false, velha: true };
@@ -1363,7 +1385,7 @@ async function imprimirDoMapa(bt){
       const contado = indice && indice.produtos.find(x => x.sku.toUpperCase() === sku);
       if (contado && contado.ean) p = contado;
       else if (bt.closest('#hist') || !p.nome) {
-        const j = await api('/buscar-produto?q=' + encodeURIComponent(p.sku));
+        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));
         if (!j.produto || String(j.produto.sku).toUpperCase() !== sku) throw new Error('O SKU não confere com o cadastro.');
         p = j.produto;
       }
@@ -1403,7 +1425,7 @@ document.addEventListener('click', (ev) => {
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
      pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
   else if (a === 'abrir') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirLocal(bt.dataset.end, fora); }
-  else if (a === 'resubir') resubir(bt.dataset.sku);
+  else if (a === 'resubir') resubir(bt.dataset.sku, bt.dataset.empresa ? { empresa: bt.dataset.empresa, empresa_nome: bt.dataset.empresaNome } : null);
   else if (a === 'predio') { focoNivel = null; desenharPredio(); }
   /* tocar num nível é pedir pra ver o que tem nele: a lista abre junto (tocar de novo volta pro prédio inteiro, e ela fica) */
   else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; if (focoNivel != null) listaAberta = true; desenharPredio(); }
@@ -1437,18 +1459,18 @@ async function carregarPlanta(){
   } catch (e) { msg('msgIr', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
 }
 /* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
-let vezTudo = 0;
+let vezTudo = 0, vizinhaTudo = null;   /* vizinhaTudo: a outra empresa do galpão, como veio no estoque contado ({ id, nome, erro? }) */
 async function carregarTudo(){
   const vez = ++vezTudo;
   try {
     const j = await api('/localizacao-tudo');
     if (vez !== vezTudo) return;
-    indice = INV.indexar(j.produtos); erroTudo = '';
+    indice = INV.indexar(j.produtos); erroTudo = ''; vizinhaTudo = j.vizinha || null;
   } catch (e) {
     if (vez !== vezTudo) return;
     /* não carregou: o que estava na tela pode ser de antes de um lançamento/movimento — sai; o aviso (com Tentar de novo)
        fica embaixo do submenu, à vista em qualquer modo, e o prédio/a rua abertos mostram "…" no lugar dos números */
-    indice = null; erroTudo = e.message || 'erro';
+    indice = null; erroTudo = e.message || 'erro'; vizinhaTudo = null;
   }
   marcar();
   redesenharVista();
@@ -1460,9 +1482,12 @@ function avisoTudo(){
 }
 function mostrarErroTudo(){
   const a = $('avisoTudo');
+  const semVizinha = !erroTudo && vizinhaTudo && vizinhaTudo.erro;
   a.innerHTML = erroTudo ? '⚠️ o estoque contado não carregou (' + esc(erroTudo) + ') — o mapa está sem as cores e o prédio sem os números ' +
+    '<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>'
+    : semVizinha ? '⚠️ o estoque contado da ' + esc(vizinhaTudo.nome || 'outra empresa') + ' não carregou (' + esc(vizinhaTudo.erro) + ') — o mapa e os prédios estão só com o desta empresa ' +
     '<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>' : '';
-  a.hidden = !erroTudo;
+  a.hidden = !erroTudo && !semVizinha;
 }
 function redesenharVista(){
   if ($('predio').hidden) return;
@@ -1666,14 +1691,14 @@ async function salvarMoverProduto(i){
   const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
-  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;
+  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela, dele = produtoAtual;
   perguntarMover(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {
     if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
-        mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
+        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v) }, dono(dele)));
+        mostrarBling(sku, j.bling, j);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
         const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j);
         if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
         const r = await ondeEsta(consulta);

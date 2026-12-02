@@ -448,8 +448,8 @@
   {
    "nome": "r10 corpo estragado no desfazer não é 400",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "try { body = await readBody(req); } catch (e) { json(res, 400, { ok: false, erro: 'corpo inválido' }); return true; }\n      const r = estoque().desfazer(",
-   "para": "try { body = await readBody(req); } catch (e) { body = null; }\n      const r = estoque().desfazer("
+   "de": "try { corpo = await readBody(req); } catch (e) { json(res, 400, { ok: false, erro: 'corpo inválido' }); return true; }",
+   "para": "try { corpo = await readBody(req); } catch (e) { corpo = null; }"
   },
   {
    "nome": "r11 a contagem ilegível no desfazer responde 400",
@@ -562,7 +562,7 @@
   {
    "nome": "i17 a linha sem o SKU",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "' <span class=\"ids\">SKU ' + esc(l.sku) + (ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +",
+   "de": "' <span class=\"ids\">' + selo(l) + 'SKU ' + esc(l.sku) + (ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +",
    "para": "'</span>' +"
   },
   {
@@ -622,8 +622,8 @@
   {
    "nome": "t8 manda desfazer sem o id do lançamento",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "j = await api('/localizacao-desfazer', { id: l.id });",
-   "para": "j = await api('/localizacao-desfazer', {});"
+   "de": "j = await api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)));",
+   "para": "j = await api('/localizacao-desfazer', Object.assign({}, dono(l)));"
   },
   {
    "nome": "t9 desfez e a barra some calada",
@@ -676,8 +676,8 @@
   {
    "nome": "t17 só com o aviso a barra fica escondida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  $('ultimo').hidden = aviso ? false : !ultimoLanc || ultimoLanc.id === ultimoFechado;\n",
-   "para": "  $('ultimo').hidden = !ultimoLanc || ultimoLanc.id === ultimoFechado;\n"
+   "de": "  $('ultimo').hidden = aviso ? false : !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;\n",
+   "para": "  $('ultimo').hidden = !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;\n"
   },
   {
    "nome": "t18 só o aviso sem a linha única",
@@ -1000,13 +1000,13 @@
   {
    "nome": "v25i o fechado volta sozinho",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  ultimoFechado = ultimoLanc ? ultimoLanc.id : null;\n",
+   "de": "  ultimoFechado = ultimoLanc ? idLanc(ultimoLanc) : null;\n",
    "para": ""
   },
   {
    "nome": "v25j lançamento novo continua fechado",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "!ultimoLanc || ultimoLanc.id === ultimoFechado;",
+   "de": "!ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;",
    "para": "!ultimoLanc || ultimoFechado !== null;"
   },
   {
