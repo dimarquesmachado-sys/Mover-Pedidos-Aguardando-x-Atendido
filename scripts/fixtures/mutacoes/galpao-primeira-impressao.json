@@ -380,26 +380,26 @@
   {
    "nome": "w1 a placa do porta-palete não diz o tamanho nem que é na vertical",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)</label>",
-   "para": "> Porta-palete: placa de coluna (uma por lado do prédio, pro poste daquele lado)</label>"
+   "de": "> Porta-palete: Etiqueta de Coluna · Vertical · 10×15 cm (uma por lado do prédio, no poste daquele lado)</label>",
+   "para": "> Porta-palete: Etiqueta de Coluna (uma por lado do prédio, no poste daquele lado)</label>"
   },
   {
    "nome": "w2 a etiqueta da posição dita na vertical",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>",
-   "para": "> Porta-palete: etiqueta de cada posição — 10×15 cm, na vertical (na viga)</label>"
+   "de": "> Porta-palete: Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição)</label>",
+   "para": "> Porta-palete: Etiqueta de Viga · Vertical · 10×15 cm (uma por posição)</label>"
   },
   {
    "nome": "w3 a bandeja sem o cm",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>",
-   "para": "> Estante: etiqueta de cada bandeja — 4×2,5, na horizontal (na impressora pequena)</label>"
+   "de": "> Estante: Etiqueta de Bandeja · Horizontal · 4×2,5 cm (uma por bandeja, na impressora pequena)</label>",
+   "para": "> Estante: Etiqueta de Bandeja · Horizontal · 4×2,5 (uma por bandeja, na impressora pequena)</label>"
   },
   {
    "nome": "w4 a placa da estante dita na horizontal",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>",
-   "para": "> Estante: placa de coluna — 10×15 cm, na horizontal (opcional: a bandeja já leva a etiqueta dela)</label>"
+   "de": "> Estante: Etiqueta de Coluna · Vertical · 10×15 cm (opcional: a bandeja já leva a etiqueta dela)</label>",
+   "para": "> Estante: Etiqueta de Coluna · Horizontal · 10×15 cm (opcional: a bandeja já leva a etiqueta dela)</label>"
   },
   {
    "nome": "w5 o resumo não diz que a placa é vertical",
@@ -428,8 +428,8 @@
   {
    "nome": "w9 o formato avulso sem cm",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "<option value=\"10x5\">10×5 cm na horizontal</option>",
-   "para": "<option value=\"10x5\">10×5</option>"
+   "de": "<option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm</option>",
+   "para": "<option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5</option>"
   },
   {
    "nome": "w10 o aviso dos rolos sem cm",
