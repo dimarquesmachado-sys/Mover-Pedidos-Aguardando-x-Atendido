@@ -1,0 +1,82 @@
+{
+ "origem": "As ruas L, M e N (02/12 — o dono: \"L-08 e L-10 o estoquista marcou errado, na verdade tá em outra rua. elas tão encostadas exatamente na L-04 e L-06. tem q arrumar d novo e nasce então + 1 rua\" … \"aí vai ser rua L, M mudando de posição, e uma nova N embaixo\" … \"tem um chão antes … ele então é o L-01. Daí vem depois as duas estantes L-03, e L-05 ambas com 4 níveis. tudo 1 apartamento\"): a L nova (o L-01 no chão + o L-03 e o L-05), a M (a L de antes sem o L-08/L-10) e a N (a M de antes)",
+ "_nota": "lib/galpao-planta.js (PLANTA); o desenho é conferido prédio a prédio contra a planta por fora (rótulo e botão de cada um dos 133)",
+ "testes": [
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-primeira-impressao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 o L-01 (a bandeja no chão) com 2 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['L', 'estante', [1, 4, 4], []],",
+   "para": "  ['L', 'estante', [2, 4, 4], []],"
+  },
+  {
+   "nome": "l2 o L-03 volta a ter 5 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['L', 'estante', [1, 4, 4], []],",
+   "para": "  ['L', 'estante', [1, 5, 4], []],"
+  },
+  {
+   "nome": "l3 sem o L-01: as estantes viram L-01 e L-03",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['L', 'estante', [1, 4, 4], []],",
+   "para": "  ['L', 'estante', [4, 4], []],"
+  },
+  {
+   "nome": "l4 a L nova com lado par (o L-08/L-10 de volta)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['L', 'estante', [1, 4, 4], []],",
+   "para": "  ['L', 'estante', [1, 4, 4], [4, 4]],"
+  },
+  {
+   "nome": "l5 a L nova como porta-palete",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['L', 'estante', [1, 4, 4], []],",
+   "para": "  ['L', 'palete', [1, 4, 4], []],"
+  },
+  {
+   "nome": "m1 a M ainda com o L-08/L-10 no lado par",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['M', 'estante', [5, 4, 4], [6, 6, 6]],",
+   "para": "  ['M', 'estante', [5, 4, 4], [6, 6, 6, 4, 4]],"
+  },
+  {
+   "nome": "m2 o M-01 com 6 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['M', 'estante', [5, 4, 4], [6, 6, 6]],",
+   "para": "  ['M', 'estante', [6, 4, 4], [6, 6, 6]],"
+  },
+  {
+   "nome": "m3 o M-04 com 5 níveis (era o da N)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['M', 'estante', [5, 4, 4], [6, 6, 6]],",
+   "para": "  ['M', 'estante', [5, 4, 4], [6, 5, 6]],"
+  },
+  {
+   "nome": "n1 sem a rua N",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['N', 'estante', [6, 6, 6], [6, 5, 6]],",
+   "para": ""
+  },
+  {
+   "nome": "n2 a N como porta-palete",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['N', 'estante', [6, 6, 6], [6, 5, 6]],",
+   "para": "  ['N', 'palete', [6, 6, 6], [6, 5, 6]],"
+  },
+  {
+   "nome": "n3 o N-04 com 6 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['N', 'estante', [6, 6, 6], [6, 5, 6]],",
+   "para": "  ['N', 'estante', [6, 6, 6], [6, 6, 6]],"
+  },
+  {
+   "nome": "n4 a M e a N trocadas",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  ['M', 'estante', [5, 4, 4], [6, 6, 6]],\n  ['N', 'estante', [6, 6, 6], [6, 5, 6]],",
+   "para": "  ['M', 'estante', [6, 6, 6], [6, 5, 6]],\n  ['N', 'estante', [5, 4, 4], [6, 6, 6]],"
+  }
+ ]
+}

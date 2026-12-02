@@ -325,7 +325,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual(v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos'), ['2', '2'].concat(fica), 'escolheu ' + id + ' à mão e trocou pro A-02 (6 níveis): a escolha fica');
     }
     /* em rua de fora, trocar a ESTRUTURA recomeça: o nível escolhido à mão pro porta-palete não serve pra estante */
-    mexer('fRua', M.RUA_OUTRA, 'rua'); f.el('fRuaOutra').value = 'N'; f.caixa.faixaMudou('outra'); mexer('fTipo', 'palete', 'tipo');
+    mexer('fRua', M.RUA_OUTRA, 'rua'); f.el('fRuaOutra').value = 'P'; f.caixa.faixaMudou('outra');   /* 02/12: a rua de fora era a N — ela entrou na planta */ mexer('fTipo', 'palete', 'tipo');
     mexer('fNAte', 2, 'nate'); mexer('fAptos', 3, 'aptos'); mexer('fPAte', 4, 'pate');
     assert.deepStrictEqual(v('fNDe', 'fNAte', 'fAptos'), ['1', '2', '3'], 'rua de fora: a escolha à mão fica ao trocar de prédio');
     mexer('fTipo', 'estante', 'tipo');
@@ -531,7 +531,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, el('vPlanta').attrs['aria-pressed'], el('vLista').attrs['aria-pressed']], [false, true, 'true', 'false'], 'tela larga sem escolha: abre na planta');
     assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'recortada na moldura do galpão');
     assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1184 * k) + 'px', Math.round(947 * k) + 'px']);
-    assert.strictEqual(t.botoesPlanta.length, 132, 'um botão por prédio no desenho');
+    assert.strictEqual(t.botoesPlanta.length, 133, 'um botão por prédio no desenho');
     const bp = (c) => t.botoesPlanta.find((b) => b.dataset.predio === c);
     assert.deepStrictEqual([bp('A-02').title, bp('B-01').title, bp('G-03').title], ['A-02: 6 níveis × 2 = 12 posições', 'B-01: 5 níveis × 1 = 5 posições', 'G-03: 5 níveis × 1 = 5 posições'], 'a dica vem da planta em dados');
     assert.ok(t.botoesPlanta.every((b) => b.disabled === false), 'todos os desenhados existem nos dados');

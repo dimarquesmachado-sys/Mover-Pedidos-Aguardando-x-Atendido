@@ -455,7 +455,7 @@ function canvasFalso(W, H) {
         assert.ok(g2.every((x) => x.niveis.length <= 3 && x.niveis.every((n) => n.codigos.length === 1)), pr.codigo);
         assert.deepStrictEqual(g2.flatMap((x) => x.niveis.map((n) => n.codigos[0])).sort(), en.map((e) => e.codigo).sort(), pr.codigo);
       }
-      assert.strictEqual(placas, 335, 'o galpão inteiro: 335 placas de coluna'); } }
+      assert.strictEqual(placas, 336, 'o galpão inteiro: 336 placas de coluna'   /* 02/12: L-08 e L-10 viraram L-03 e L-05 na rua L nova (4 níveis = 2 placas cada, como antes) + o L-01, a bandeja no chão (1 placa) */); } }
 
   /* ═══ H ═══ */
   const R = require('../lib/checkout/rotas-enderecos');

@@ -76,7 +76,7 @@ assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, ' background: #12345
 { const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '..');
   const r = gerar(fs.readFileSync(path.join(raiz, 'docs', 'planta-galpao-desenho.html'), 'utf8'));
   assert.strictEqual(r.html, fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'planta-galpao.html'), 'utf8'), 'a planta da tela não é a que o desenho do repositório gera: rode node scripts/gerar-planta-tela.js docs/planta-galpao-desenho.html');
-  assert.deepStrictEqual([r.predios, r.ruas], [132, 12]);
+  assert.deepStrictEqual([r.predios, r.ruas], [133, 13]);   /* 02/12: a rua N e o L-01 */
   /* as medidas que o dono pediu, no desenho: o portão de cima e os portões de baixo na mesma linha; o F-01 recuado junto */
   const caixaDe = (txt, n) => { const l = r.html.split('\n').filter((s) => s.includes('>' + txt + '<'))[n || 0], m = l && /^<div style="position: absolute; left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px;/.exec(l); return m ? m.slice(1).map(Number) : null; };
   const portao = caixaDe('PORTÃO'), portoes = caixaDe('PORTÕES', 0), banheiro = caixaDe('BANHEIRO'), estac = caixaDe('ESTACIONAMENTO');
