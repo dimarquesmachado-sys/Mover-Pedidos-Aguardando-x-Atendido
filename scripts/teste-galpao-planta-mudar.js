@@ -76,6 +76,14 @@ const T0 = Date.UTC(2026, 11, 2, 20, 0, 0);
   assert.deepStrictEqual([r.codigo, r.entrou], ['F-02', ['F-02-01-01', 'F-02-02-01', 'F-02-03-01']]);
   r = P.mudar({ acao: 'novo', rua: 'G', lado: 'par', niveis: 3, aptos: 1 }, 'chefe', T0);
   assert.strictEqual(r.predio.tipo, 'estante', 'a estrutura é a da rua');
+  /* o prédio com estrutura própria (02/12: o D-22, estante na rua D de porta-palete): mudado pelo painel, continua estante —
+     as posições dele seguem sendo de bandeja; e o acrescentado depois dele, no fim do lado, é da estrutura da rua */
+  r = P.mudar({ acao: 'editar', codigo: 'D-22', niveis: 5, aptos: 1 }, 'chefe', T0);
+  assert.deepStrictEqual([r.ok, r.predio.tipo, r.predio.niveis, r.saiu, P.enderecosDosPredios(['D-22']).enderecos.map((e) => e.tipo + ':' + e.codigo)],
+    [true, 'estante', 5, ['D-22-06-01'], ['estante:D-22-01-01', 'estante:D-22-02-01', 'estante:D-22-03-01', 'estante:D-22-04-01', 'estante:D-22-05-01']]);
+  r = P.mudar({ acao: 'novo', rua: 'D', lado: 'par', niveis: 3, aptos: 2 }, 'chefe', T0);
+  assert.deepStrictEqual([r.codigo, r.predio.tipo, P.predio('D-22').tipo], ['D-24', 'palete', 'estante']);
+  assert.ok(P.mudar({ acao: 'tirar', codigo: 'D-24' }, 'chefe', T0).ok && P.mudar({ acao: 'editar', codigo: 'D-22', niveis: 6, aptos: 1 }, 'chefe', T0).ok && !('D-22' in A.ler().ajustes.predios), 'voltou ao medido');
   /* editar o novo mexe na lista dos novos (não vira ajuste de prédio medido) */
   r = P.mudar({ acao: 'editar', codigo: 'F-02', niveis: 5, aptos: 2 }, 'chefe', T0);
   assert.deepStrictEqual([r.ok, A.ler().ajustes.novos['F:par'], 'F-02' in A.ler().ajustes.predios], [true, [{ niveis: 5, aptos: 2 }], false]);

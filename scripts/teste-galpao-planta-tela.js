@@ -532,7 +532,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, el('vPlanta').attrs['aria-pressed'], el('vLista').attrs['aria-pressed']], [false, true, 'true', 'false'], 'tela larga sem escolha: abre na planta');
     assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'recortada na moldura do galpão');
     assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1184 * k) + 'px', Math.round(947 * k) + 'px']);
-    assert.strictEqual(t.botoesPlanta.length, 131, 'um botão por prédio no desenho');
+    assert.strictEqual(t.botoesPlanta.length, 132, 'um botão por prédio no desenho');
     const bp = (c) => t.botoesPlanta.find((b) => b.dataset.predio === c);
     assert.deepStrictEqual([bp('A-02').title, bp('B-01').title, bp('G-03').title], ['A-02: 6 níveis × 2 = 12 posições', 'B-01: 5 níveis × 1 = 5 posições', 'G-03: 5 níveis × 1 = 5 posições'], 'a dica vem da planta em dados');
     assert.ok(t.botoesPlanta.every((b) => b.disabled === false), 'todos os desenhados existem nos dados');

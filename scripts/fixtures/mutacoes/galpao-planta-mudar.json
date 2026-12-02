@@ -199,6 +199,18 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    $('plantaNovos').innerHTML = M.novosHtml(planta, []);\n",
    "para": "\n"
+  },
+  {
+   "nome": "m40 o prédio mudado pelo painel perde a estrutura dele (o D-22 vira porta-palete)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        const p = { codigo, rua, predio, lado, tipo: tp, niveis, aptos, posicoes: niveis * aptos };\n        if (m) p.mudado = true;",
+   "para": "        const p = { codigo, rua, predio, lado, tipo: m ? tipo : tp, niveis, aptos, posicoes: niveis * aptos };\n        if (m) p.mudado = true;"
+  },
+  {
+   "nome": "m41 o acrescentado depois do D-22 herda a estrutura do D-22",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        const tp = (typeof x === 'object' && x.t) || tipo;",
+   "para": "        const tp = (typeof x === 'object' && x.t) || (x.novo && lista.length && lista[lista.length - 1].t) || tipo;"
   }
  ]
 }
