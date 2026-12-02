@@ -1153,6 +1153,24 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": ".ultimo-lista{position:fixed;left:10px;right:60px;bottom:78px;width:auto}",
    "para": ".ultimo-lista{position:fixed;left:10px;right:10px;bottom:78px;width:auto}"
+  },
+  {
+   "nome": "e58 desfeito, a lista não vem de novo do servidor (Codex #1087)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    carregarUltimo(feito, 'ok', true);\n",
+   "para": ""
+  },
+  {
+   "nome": "e59 desfeito e a conferência sem resposta: a barra perde a lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  catch (e) { if (manter) return; ultimo = null; lista = [];",
+   "para": "  catch (e) { ultimo = null; lista = [];"
+  },
+  {
+   "nome": "e60 o desfazer recusado mantém a barra velha quando a conferência não responde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }",
+   "para": "    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro', true); return; }"
   }
  ]
 }

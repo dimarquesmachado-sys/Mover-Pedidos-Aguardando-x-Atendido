@@ -1257,11 +1257,13 @@ function lancou(j){
   if (modoAtual === 'historico') carregarHistorico('recarregar');
   return j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '';
 }
-async function carregarUltimo(aviso, tipo){
+/* `manter` (Codex #1087 — depois de desfazer, a barra já mostra o que sobrou da lista): sem resposta do servidor, a barra
+   fica como está; sem ele (ao abrir a tela, ou depois de um desfazer recusado), sem resposta = sem lançamento na barra */
+async function carregarUltimo(aviso, tipo, manter){
   const vez = ++vezUltimo;
   let ultimo = null, lista = [];
   try { const r = await api('/localizacao-desfazer'); ultimo = r.ultimo || null; lista = Array.isArray(r.lista) ? r.lista : ultimo ? [ultimo] : []; }
-  catch (e) { ultimo = null; lista = []; /* sem o lançamento na barra agora: o próximo traz o dele */ }
+  catch (e) { if (manter) return; ultimo = null; lista = []; /* sem o lançamento na barra agora: o próximo traz o dele */ }
   if (vez !== vezUltimo) return;   /* enquanto perguntava, um lançamento (ou o desfazer) já pôs na barra o que vale agora */
   mostrarUltimo(ultimo, aviso, tipo, lista);
 }
@@ -1285,6 +1287,9 @@ async function desfazer(l){
     /* os outros da lista continuam desfazíveis (o desfazer só mexeu neste produto): o mais novo deles vira o da barra */
     const resto = listaDesfazer.filter((x) => idLanc(x) !== idLanc(l));
     mostrarUltimo(resto[0] || null, feito, 'ok', resto);
+    /* Codex #1087: e a lista de verdade vem do servidor (com as duas empresas, a da tela é só as 10 mais novas das duas —
+       desfeita uma, outra que estava de fora entra), com o aviso do desfeito */
+    carregarUltimo(feito, 'ok', true);
     mostrarBling(j.sku, j.bling, j);
     if (modoAtual === 'historico') carregarHistorico('recarregar');
     /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se

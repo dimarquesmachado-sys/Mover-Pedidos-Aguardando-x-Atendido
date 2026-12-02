@@ -1350,7 +1350,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const f0 = t.el('fAdd').focos, v0 = gets(t, '/localizacao-ver'), tu0 = gets(t, '/localizacao-tudo');
       t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
       assert.deepStrictEqual([posts(t, '/localizacao-desfazer'), barra(t), t.el('msgAdd').textContent, t.el('msgAdd').className, gets(t, '/localizacao-ver') - v0, gets(t, '/localizacao-tudo') - tu0, t.el('fAdd').focos - f0, t.el('fAdd').focoOpc && t.el('fAdd').focoOpc.preventScroll, gets(t, '/localizacao-desfazer')],
-        [[{ id: idC }], [false, 'ultimo so-aviso', '', 'Ok', 'msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7'], '↩️ Desfeito — A-02-01-02 volta a ter 7', 'msg ok', 1, 1, 1, true, 1]); }
+        [[{ id: idC }], [false, 'ultimo so-aviso', '', 'Ok', 'msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7'], '↩️ Desfeito — A-02-01-02 volta a ter 7', 'msg ok', 1, 1, 1, true, 2]); }   /* (Codex #1087: desfeito, a lista vem de novo do servidor — o 2º GET) */
     /* (nos outros lançamentos o foco vai pro campo do jeito de sempre — só o desfazer não puxa a tela) */
     s0().querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.strictEqual(t.el('fAdd').focoOpc, undefined);
@@ -1517,9 +1517,15 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const A = lanc('X3', { sku: 'PM1', celulas: [{ endereco: 'D-01-04-01', antes: 1, depois: 0 }] }),
         B = lanc('X2', { sku: 'GLOBO', quando: '2026-12-01T12:59:00.000Z', celulas: [{ endereco: 'D-03-04-01', antes: 2, depois: 0 }] }),
         C = lanc('X1', { sku: 'LIXA', quando: '2026-12-01T12:58:00.000Z', empresa: 'good', empresa_nome: 'GOOD', celulas: [{ endereco: 'A-02-01-02', antes: 5, depois: 0 }] });
-      const resp = { ultimo: A, lista: [A, B, C], recusa: null };
-      const rl = Object.assign(rotas(), { '/localizacao-desfazer': (p) => (p.corpo ? (resp.recusa ? { ok: false, mudou: true, erro: resp.recusa } : { ok: true, sku: 'GLOBO', bling: BL, lancamento: lanc('D' + (++srv.n), { tipo: 'desfazer' }) })
-        : { ok: true, ultimo: resp.ultimo, lista: resp.lista }) });
+      /* o servidor: a lista que ele dá (as 10 mais novas das duas empresas) e, de fora dela, as mais velhas — desfeito um, a
+         próxima de fora entra (Codex #1087) */
+      const D = lanc('X0', { sku: 'DISCO', quando: '2026-12-01T12:57:00.000Z', celulas: [{ endereco: 'G-03-02-01', antes: 3, depois: 0 }] });
+      const resp = { ultimo: A, lista: [A, B, C], fora: [D], recusa: null, semResposta: false };
+      const rl = Object.assign(rotas(), { '/localizacao-desfazer': (p) => {
+        if (!p.corpo) return resp.semResposta ? { ok: false, erro: 'fora do ar' } : { ok: true, ultimo: resp.ultimo, lista: resp.lista };
+        if (resp.recusa) return { ok: false, mudou: true, erro: resp.recusa };
+        resp.lista = resp.lista.filter((x) => x.id !== p.corpo.id).concat(resp.fora.splice(0, 1)); resp.ultimo = resp.lista[0] || null;
+        return { ok: true, sku: 'GLOBO', bling: BL, lancamento: lanc('D' + (++srv.n), { tipo: 'desfazer' }) }; } });
       const tl = montar({ perguntas: 'manual', rotas: rl }); tl.el('ultimoLista').hidden = true; tl.el('caixa').hidden = true; await folga();
       const mais = tl.el('ultimoMais'), cx = tl.el('ultimoLista'), Q2 = tl.caixa.quando(B.quando), Q3 = tl.caixa.quando(C.quando);
       assert.deepStrictEqual([barra(tl), mais.hidden, mais.textContent, cx.hidden, mais.attrs['aria-expanded']],
@@ -1535,12 +1541,20 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual([tl.el('caixa').hidden, tl.el('caixaTit').textContent, /GLOBO apagado de D-03-04-01/.test(tl.el('caixaTxt').innerHTML), posts(tl, '/localizacao-desfazer')], [false, '↩️ Desfazer este lançamento?', true, []]);
       tl.el('caixaNao').ouvintes.click(); await folga();
       assert.deepStrictEqual(posts(tl, '/localizacao-desfazer'), []);
-      /* o Sim: desfaz AQUELE (o id e — do da GOOD — a dona); ele sai da lista, a barra segue com o último e o ▴ +1 */
+      /* o Sim: desfaz AQUELE (o id e — do da GOOD — a dona); ele sai da lista, a barra segue com o último; e a lista vem de
+         novo do servidor, com o aviso do desfeito — o DISCO, que estava de fora das 10, entra (Codex #1087) */
+      { const g0 = gets(tl, '/localizacao-desfazer');
+        tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
+        assert.deepStrictEqual([posts(tl, '/localizacao-desfazer'), barra(tl)[2], barra(tl)[4], mais.textContent, cx.innerHTML.includes('GLOBO'), cx.innerHTML.includes('DISCO apagado de G-03-02-01'), gets(tl, '/localizacao-desfazer') - g0],
+          [[{ id: 'X2' }], 'Seu último lançamento: 🗑️ PM1 apagado de D-01-04-01 (tinha 1) · ' + Q, 'msg ok|↩️ Desfeito — D-03-04-01 volta a ter 2', '▴ +2', false, true, 1]); }
       tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
-      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer'), barra(tl)[2], barra(tl)[4], mais.textContent, cx.innerHTML.includes('GLOBO')],
-        [[{ id: 'X2' }], 'Seu último lançamento: 🗑️ PM1 apagado de D-01-04-01 (tinha 1) · ' + Q, 'msg ok|↩️ Desfeito — D-03-04-01 volta a ter 2', '▴ +1', false]);
+      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), mais.textContent, cx.hidden, barra(tl)[3]], [[{ id: 'X1', empresa: 'good' }], '▴ +1', false, ROT('🗑️')], 'o da GOOD vai com a dona');
+      /* desfez e a conferência não respondeu: a barra fica com o que sobrou (não some com a lista) */
+      resp.semResposta = true;
       tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
-      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), mais.hidden, cx.hidden, barra(tl)[3]], [[{ id: 'X1', empresa: 'good' }], true, true, ROT('🗑️')], 'o da GOOD vai com a dona; sobrou um: sem o ▴ e sem a lista');
+      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), mais.hidden, cx.hidden, barra(tl)[2], barra(tl)[4]],
+        [[{ id: 'X0' }], true, true, 'Seu último lançamento: 🗑️ PM1 apagado de D-01-04-01 (tinha 1) · ' + Q, 'msg ok|↩️ Desfeito — G-03-02-01 volta a ter 3'], 'sobrou um: sem o ▴ e sem a lista');
+      resp.semResposta = false;
       /* lançou aqui: o novo entra em cima, e o que era do MESMO produto sai da lista (aquele não se desfaz mais) */
       tl.caixa.mostrarUltimo(lanc('N1', { sku: 'GLOBO', celulas: [{ endereco: 'D-03-04-01', antes: 2, depois: 3 }] }));
       assert.deepStrictEqual([mais.textContent, cx.innerHTML.split('class="ul-item"').length - 1], ['▴ +1', 2]);
