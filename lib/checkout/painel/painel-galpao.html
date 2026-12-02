@@ -154,6 +154,7 @@
   .foot{flex:0 0 auto;text-align:center;color:var(--mut);font-size:11px;padding:6px;border-top:1px solid var(--line)}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:100}
   .modal.show{display:flex}
+  .painel-novo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:#1d4ed8;color:#fff;font-size:14px;font-weight:700;padding:8px 14px;border-radius:10px;z-index:150;box-shadow:0 6px 24px rgba(0,0,0,.45)}   /* 02/12: aviso de painel novo */
   /* lightbox: foto do produto em tamanho cheio ao clicar no thumb */
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:200;cursor:zoom-out;padding:20px;box-sizing:border-box}
   .lightbox.show{display:flex}
@@ -476,6 +477,7 @@
 
 <script>
 const UI_BUILD = '{{UI_BUILD}}';   // cravado no painel — se não bater com a versão do servidor, painel tá velho em cache
+const PAINEL_VERSAO = '__PAINEL_VERSAO__';   /* 02/12: a impressão digital DESTE painel (painel-galpao.js põe); o /lista diz a do servidor — verVersaoDoPainel */
 const MKT = {
   ml:{n:'ML',c:'#ffe600'}, shopee:{n:'Shopee',c:'#ee4d2d'}, tiktok:{n:'TikTok',c:'#69c9d0'},
   amazon:{n:'Amazon',c:'#b3b9c4'}, magalu:{n:'Magalu',c:'#0086ff'}, shein:{n:'Shein',c:'#e0e0e0'},
@@ -885,6 +887,34 @@ async function _esperarCicloDepois(pedidoEm, tetoMs){
   }
   return false;
 }
+/* 02/12 — O PAINEL SE ATUALIZA SOZINHO. O dono, com o print do computador do estoquista ainda com os botões de antes ("ui
+   b113": o painel aberto antes da atualização da véspera): "tem q mudar o nome do botão… o botão Localização some. Fica só 1
+   botão pra esse grupo. ver nos demais funcionários e no da girassol tb". A lista se atualiza de 20 em 20 s, mas a página
+   não: quem deixa a aba aberta fica com a tela velha até apertar Ctrl+Shift+R. Agora a /lista diz a impressão digital do
+   painel que o servidor entrega hoje; diferente da desta página = saiu versão nova → a página se recarrega sozinha, mas só
+   com a tela livre (sem pedido aberto, sem caixa aberta, sem nada digitado na busca nem em campo). Uma vez por versão: se
+   recarregou e voltou a velha (cache no caminho), fica o aviso pra apertar Ctrl+Shift+R — nunca recarrega em seguida */
+function verVersaoDoPainel(v){
+  if(!v || v === PAINEL_VERSAO){ avisoPainelNovo(''); return; }
+  let ja = null, guarda = true;
+  try{ ja = sessionStorage.getItem('painel_recarregou_para'); }catch(e){ guarda = false; }
+  const ae = document.activeElement;
+  const ocupado = !!pedidoAtual || modalAberto() || !!(($('busca')||{}).value||'').trim() || !!(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.value);
+  if(guarda && ja !== v && !ocupado){
+    try{ sessionStorage.setItem('painel_recarregou_para', v); }catch(e){ avisoPainelNovo('🔄 Saiu versão nova do painel — aperte Ctrl + Shift + R'); return; }
+    location.reload();
+    return;
+  }
+  avisoPainelNovo(guarda && ja === v ? '🔄 Saiu versão nova do painel e ela não carregou sozinha — aperte Ctrl + Shift + R'
+    : guarda ? '🔄 Saiu versão nova do painel — ela entra sozinha quando a tela ficar livre' : '🔄 Saiu versão nova do painel — aperte Ctrl + Shift + R');
+}
+function avisoPainelNovo(txt){
+  let el = $('painelNovo');
+  if(!txt){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('div'); el.id = 'painelNovo'; el.className = 'painel-novo'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = txt;
+}
+
 async function carregarLista(){
   _revelaRelatorio();
   umLinkDoWms();   /* depois da barra de cima montada pelo papel: o admin fica com UM link pro WMS */
@@ -921,6 +951,7 @@ async function carregarLista(){
     if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */
     renderChips();
     renderLista();
+    verVersaoDoPainel(d.painel_versao);   /* 02/12: saiu painel novo? se atualiza sozinho */
   }catch(e){
     /* prazo estourado com a lista já na tela: mantém o que está aí (o recarregamento de 20 s tenta de novo) */
     if(e && e.name==='AbortError' && listaCache && listaCache.length) return;

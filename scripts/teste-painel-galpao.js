@@ -164,9 +164,25 @@ function desfazResgate(t) {
   assert.ok(i > 0 && f > i && t.slice(i, f).includes('function abrirResgate(){'), 'resgate atrás do botão: a função abrirResgate não está no painel');
   return t.slice(0, i) + t.slice(f + FIM.length);
 }
+/* 02/12: o painel se atualiza sozinho quando sai versão nova (o dono, com o print do estoquista ainda com os botões de
+   antes) — a impressão digital da página, o aviso, a conferência depois de cada /lista e o estilo do aviso, de propósito
+   (provados em scripts/teste-painel-atualiza-sozinho.js); pro byte a byte, saem exatamente uma vez cada */
+function desfazPainelNovo(t) {
+  const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'painel que se atualiza: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  const linha = /const PAINEL_VERSAO = '[0-9a-f]{12}';   \/\* 02\/12: [^\n]*\*\/\n/;
+  assert.strictEqual((t.match(new RegExp(linha.source, 'g')) || []).length, 1, 'painel que se atualiza: a impressão digital não está no painel (uma vez)');
+  t = t.replace(linha, '');
+  t = umaVez(t, "    verVersaoDoPainel(d.painel_versao);   /* 02/12: saiu painel novo? se atualiza sozinho */\n", '', 'a conferência depois da /lista');
+  const c = t.indexOf('  .painel-novo{'), cf = t.indexOf('\n', c);
+  assert.ok(c > 0 && t.split('  .painel-novo{').length === 2, 'painel que se atualiza: o estilo do aviso não está no painel (uma vez)');
+  t = t.slice(0, c) + t.slice(cf + 1);
+  const i = t.indexOf('/* 02/12 — O PAINEL SE ATUALIZA SOZINHO.'), f = t.indexOf('async function carregarLista(){');
+  assert.ok(i > 0 && f > i && t.slice(i, f).includes('function verVersaoDoPainel(v){') && t.slice(i, f).includes('function avisoPainelNovo(txt){'), 'painel que se atualiza: as funções não estão antes do carregarLista');
+  return t.slice(0, i) + t.slice(f);
+}
 function desfazEtqPdf(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'etiqueta PDF na Zebra: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
-  t = desfazAguardaML(desfazRelacaoLoc(desfazResgate(t)));
+  t = desfazAguardaML(desfazRelacaoLoc(desfazResgate(desfazPainelNovo(t))));
   const i0 = t.indexOf('/* 28/11 (GOOD, pedido da Amazon'), i1 = t.indexOf('async function imprimirZPL(zpl){');
   assert.ok(i0 > 0 && i1 > i0, 'etiqueta PDF na Zebra: o cabeçalho do conserto não está antes do imprimirZPL');
   t = t.slice(0, i0) + t.slice(i1);
