@@ -31,10 +31,10 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
 (async () => {
   /* ═══ A ═══ */
   const t = P.totais();
-  assert.deepStrictEqual([t.palete, t.estante, t.predios], [706, 164, 132], 'os totais da legenda da planta'   /* 02/12: + o D-22, a estante fina da rua D (6 bandejas) */);
-  assert.deepStrictEqual(t.porRua, { A: 168, B: 149, C: 124, D: 139, E: 36, F: 10, G: 34, H: 32, J: 86, K: 18, L: 39, M: 35 });
+  assert.deepStrictEqual([t.palete, t.estante, t.predios], [706, 165, 133], 'os totais da legenda da planta'   /* 02/12: + o D-22, a estante fina da rua D (6 bandejas); as ruas L, M e N (o L-01 novo, a bandeja no chão) */);
+  assert.deepStrictEqual(t.porRua, { A: 168, B: 149, C: 124, D: 139, E: 36, F: 10, G: 34, H: 32, J: 86, K: 18, L: 9, M: 31, N: 35 });
   const ruas = P.ruas();
-  assert.deepStrictEqual(ruas.map((r) => r.rua + ':' + r.tipo).join(' '), 'A:palete B:palete C:palete D:palete E:palete F:palete G:estante H:estante J:palete K:estante L:estante M:estante', 'sem a rua I');
+  assert.deepStrictEqual(ruas.map((r) => r.rua + ':' + r.tipo).join(' '), 'A:palete B:palete C:palete D:palete E:palete F:palete G:estante H:estante J:palete K:estante L:estante M:estante N:estante', 'sem a rua I');
   for (const r of ruas) {
     r.impar.forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo, p.rua, p.tipo], [1 + 2 * i, 'impar', r.rua + '-' + String(1 + 2 * i).padStart(2, '0'), r.rua, r.tipo], 'ímpares em sequência: ' + p.codigo));
     r.par.forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo], [2 + 2 * i, 'par', r.rua + '-' + String(2 + 2 * i).padStart(2, '0')], 'pares em sequência: ' + p.codigo));
@@ -55,7 +55,15 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(['E-01', 'E-02', 'E-03', 'E-04'].map((c) => { const p = P.predio(c); return p && p.lado + ':' + p.niveis + 'x' + p.aptos; }), ['impar:6x2', 'par:6x2', 'impar:6x2', null]);
   assert.deepStrictEqual([niveis('G', 'impar'), niveis('G', 'par'), niveis('H', 'impar'), niveis('H', 'par')], ['4,5,5,4', '4,4,4,4', '4,4,4,4', '4,4,4,4']);
   assert.deepStrictEqual([niveis('J', 'impar'), niveis('J', 'par')], ['3,3,3,3,3,3,2,1', '3,3,3,1,3,3,3,3,3'])   /* 02/12: o J-13 (2 níveis) e o J-15 (o palete no chão); no par, o palete no chão é o J-08 e o resto andou uma casa */;
-  assert.deepStrictEqual([niveis('K', 'impar'), niveis('K', 'par'), niveis('L', 'impar'), niveis('L', 'par'), niveis('M', 'impar'), niveis('M', 'par')], ['6,6,6', '', '5,4,4', '6,6,6,4,4', '6,6,6', '6,5,6']);   /* 02/12: o L-03 e o L-05 com 4 níveis (eram 5) */
+  assert.deepStrictEqual([niveis('K', 'impar'), niveis('K', 'par'), niveis('L', 'impar'), niveis('L', 'par'), niveis('M', 'impar'), niveis('M', 'par'), niveis('N', 'impar'), niveis('N', 'par')],
+    ['6,6,6', '', '1,4,4', '', '5,4,4', '6,6,6', '6,6,6', '6,5,6']);
+  /* 02/12 — "L-08 e L-10 o estoquista marcou errado, na verdade tá em outra rua … aí vai ser rua L, M mudando de posição, e uma
+     nova N embaixo" … "tem um chão antes … ele então é o L-01. Daí vem depois as duas estantes L-03, e L-05 ambas com 4 níveis":
+     a L nova só tem o lado ímpar (a bandeja no chão + as duas estantes de 4); a M é a L de antes sem o L-08/L-10; a N é a M de antes */
+  assert.deepStrictEqual(['L-01', 'L-03', 'L-05', 'M-01', 'M-02', 'M-06', 'N-01', 'N-04'].map((c) => { const p = P.ruas().flatMap((r) => r.impar.concat(r.par)).find((x) => x.codigo === c); return c + ':' + p.niveis + 'x' + p.aptos + ':' + p.tipo; }),
+    ['L-01:1x1:estante', 'L-03:4x1:estante', 'L-05:4x1:estante', 'M-01:5x1:estante', 'M-02:6x1:estante', 'M-06:6x1:estante', 'N-01:6x1:estante', 'N-04:5x1:estante']);
+  assert.deepStrictEqual(['L-02', 'L-07', 'M-08', 'M-10', 'N-07'].map((c) => P.enderecosDosPredios([c]).erro), ['L-02', 'L-07', 'M-08', 'M-10', 'N-07'].map((c) => 'não está na planta do galpão: ' + c), 'o L-02 (agora M-02), o M-08/M-10 (eram L-08/L-10, agora L-03/L-05): não existem');
+  assert.deepStrictEqual(P.enderecosDosCodigos(['L-01-02-01']).erro, 'L-01-02-01 não existe: o prédio L-01 tem 1 nível e 1 apartamento por nível', 'o L-01 é a bandeja no chão');
   /* quem lê não mexe na planta */
   ruas[0].impar[0].niveis = 99; ruas[0].impar.length = 0;
   assert.deepStrictEqual([P.ruas()[0].impar[0].niveis, P.predio('A-01').niveis], [5, 5]);
@@ -73,9 +81,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(P.enderecosDosPredios(['C-05']).enderecos, G.gerarFaixa({ tipo: 'palete', rua: 'C', predioDe: 5, nivelDe: 1, nivelAte: 3, aptos: 2 }).enderecos);
   assert.deepStrictEqual(P.enderecosDosPredios(['G-03']).enderecos, G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, nivelDe: 1, nivelAte: 5 }).enderecos, 'estante: 1 por bandeja, ▲');
   /* em ordem de rua e prédio, seja qual for a ordem dos toques; tocado duas vezes conta uma */
-  r = P.enderecosDosPredios(['L-02', 'B-01', 'A-20', 'a-20', 'A-02']);
-  assert.deepStrictEqual([...new Set(r.enderecos.map((e) => e.rua + '-' + String(e.predio).padStart(2, '0')))], ['A-02', 'A-20', 'B-01', 'L-02']);
-  assert.strictEqual(r.enderecos.length, 12 + 6 + 5 + 6);   /* A-02 6×2 · A-20 3×2 (02/12: era 6 níveis) · B-01 5×1 · L-02 6×1 */
+  r = P.enderecosDosPredios(['M-02', 'B-01', 'A-20', 'a-20', 'A-02']);
+  assert.deepStrictEqual([...new Set(r.enderecos.map((e) => e.rua + '-' + String(e.predio).padStart(2, '0')))], ['A-02', 'A-20', 'B-01', 'M-02']);
+  assert.strictEqual(r.enderecos.length, 12 + 6 + 5 + 6);   /* A-02 6×2 · A-20 3×2 (02/12: era 6 níveis) · B-01 5×1 · M-02 6×1 (02/12: era o L-02) */
   assert.deepStrictEqual(P.enderecosDosPredios(['A-02', 'Z-01', 'A-99', 'I-01']), { ok: false, erro: 'não está na planta do galpão: Z-01, A-99, I-01' }, 'nada sai se um prédio está fora');
   assert.deepStrictEqual(P.enderecosDosPredios(['Z-1', 'Z-2', 'Z-3', 'Z-4', 'Z-5', 'Z-6', 'Z-7']).erro, 'não está na planta do galpão: Z-1, Z-2, Z-3, Z-4, Z-5 (e mais 2)');
   for (const x of [[], null, 'A-02', { 0: 'A-02' }]) assert.deepStrictEqual(P.enderecosDosPredios(x), { ok: false, erro: 'escolha pelo menos um prédio no mapa' });
@@ -181,7 +189,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     M.tamanhoPadrao(pr, []), M.tamanhoPadrao(pr, ['G-01', 'Z-01']), M.tamanhoPadrao(null, ['G-01'])], ['4x2.5', '10x15', '10x15', '10x15', '10x15', '10x15']);
   const hm = M.html(pr, ['A-02', 'B-01']);
   const botoes = [...hm.matchAll(/data-predio="([^"]+)" aria-pressed="(true|false)"/g)];
-  assert.deepStrictEqual(botoes.length, 132, 'um botão por prédio');
+  assert.deepStrictEqual(botoes.length, 133, 'um botão por prédio');
   assert.deepStrictEqual(botoes.filter((b) => b[2] === 'true').map((b) => b[1]), ['A-02', 'B-01'], 'aceso só o que está marcado');
   assert.deepStrictEqual([...hm.matchAll(/data-grupo="([^"]+)"/g)].map((m) => m[1]).filter((g) => g[0] === 'F' || g[0] === 'E'), ['E:todos', 'E:impar', 'E:par', 'F:todos', 'F:impar'], 'lado vazio não tem botão');
   assert.ok(/direita · pares: sem estrutura deste lado/.test(hm.slice(hm.indexOf('data-rua="F"'), hm.indexOf('data-rua="G"'))), 'a rua F avisa o lado vazio');
@@ -284,8 +292,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       }
       /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
       { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
-        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [452, 453, 452, 453], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões) */);
-        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [905, 905, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [457, 458, 457, 458], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N) */);
+        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [915, 915, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
         assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1184 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
@@ -452,8 +460,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     /* com prédio de fora junto, o padrão é o dos que ESTÃO na planta */
     assert.deepStrictEqual(M.listasFaixa(ruas, { rua: 'F', predioDe: 1, predioAte: 2 }).padrao, { nivelAte: 5, aptos: 2 });
     /* rua de fora da planta (ou sem a planta): a estrutura é a do formulário, o padrão é o dela, as listas sem grupo */
-    for (const [e, tipo, padrao, frase] of [[{ rua: 'n', tipo: 'estante' }, 'estante', { nivelAte: 6, aptos: 1 }, 'A rua N não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.'],
-      [{ rua: ' ab ', tipo: 'palete' }, 'palete', { nivelAte: 4, aptos: 2 }, 'A rua AB não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.'], [{ rua: 'N', tipo: 'outro' }, 'palete', { nivelAte: 4, aptos: 2 }, null], [{ rua: '' }, 'palete', { nivelAte: 4, aptos: 2 }, ''], [undefined, 'palete', { nivelAte: 4, aptos: 2 }, '']]) {
+    for (const [e, tipo, padrao, frase] of [[{ rua: 'p', tipo: 'estante' }, 'estante', { nivelAte: 6, aptos: 1 }, 'A rua P não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.'],
+      [{ rua: ' ab ', tipo: 'palete' }, 'palete', { nivelAte: 4, aptos: 2 }, 'A rua AB não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.'], [{ rua: 'P', tipo: 'outro' }, 'palete', { nivelAte: 4, aptos: 2 }, null], [{ rua: '' }, 'palete', { nivelAte: 4, aptos: 2 }, ''], [undefined, 'palete', { nivelAte: 4, aptos: 2 }, '']]) {
       for (const pl of [ruas, null, []]) {
         const L = M.listasFaixa(pl, e);
         assert.deepStrictEqual([L.naPlanta, L.tipo, L.padrao, L.predioDe, L.predioAte, L.predios, L.niveis, L.aptos], [false, tipo, padrao, 1, 1, { planta: [], fora: T99 }, { planta: [], fora: T99 }, { planta: [], fora: T99 }], JSON.stringify(e));
@@ -491,5 +499,5 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   }
 
   _fim = true;
-  console.log('ok — mapa do galpão: a planta medida (706 de palete, 164 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
+  console.log('ok — mapa do galpão: a planta medida (706 de palete, 165 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
 })().catch((e) => { console.error(e); process.exit(1); });
