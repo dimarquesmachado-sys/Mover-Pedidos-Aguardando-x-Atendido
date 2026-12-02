@@ -7,7 +7,9 @@
    B. a /lista (a rota de produção) diz a do painel que o GET /painel entrega; sem a marca, null
    C. a página (as funções de produção, recortadas do modelo): versão igual = nada; diferente com a tela livre = recarrega,
       uma vez por versão; com pedido aberto, caixa aberta, busca preenchida ou campo digitado = só o aviso; recarregou e
-      voltou a velha = aviso de Ctrl+Shift+R, sem recarregar de novo; sem como guardar = aviso, sem recarregar
+      voltou a velha = aviso de Ctrl+Shift+R, sem recarregar de novo; sem como guardar = aviso, sem recarregar.
+      Codex #1082: a gaveta da separação aberta (a localização sendo editada — apagada ou com o foco fora), a foto aberta e
+      a tela de entrar com a senha digitada também são tela ocupada, com ou sem o foco num campo
    D. a ligação: a conferência vem depois de cada /lista desenhar a fila, nas três empresas */
 const assert = require('assert');
 const crypto = require('crypto');
@@ -50,11 +52,18 @@ assert.strictEqual(PG.painelDaEmpresa(marca('good-checkout-offline')), PG.painel
 
   /* ═══ C ═══ as funções de produção da página */
   const modelo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
-  const i = modelo.indexOf('function verVersaoDoPainel(v){'), f = modelo.indexOf('\nasync function carregarLista(){');
+  const i = modelo.indexOf('function painelOcupado(){'), f = modelo.indexOf('\nasync function carregarLista(){');
   assert.ok(i > 0 && f > i, 'não achei as funções no painel');
   const codigo = modelo.slice(i, f);
   const rodar = (o) => {
     const corpo = [], guardado = Object.assign({}, o.guardado), els = {};
+    const cl = (...tem) => ({ contains: (c) => tem.includes(c) });
+    const fixos = {
+      sep: { classList: o.sep ? cl('sep', 'on') : cl('sep') },
+      lightbox: { classList: o.foto ? cl('lightbox', 'show') : cl('lightbox') },
+      loginback: { classList: o.login ? cl('loginback') : cl('loginback', 'hide') },
+      loginSenha: { value: (o.login && o.login.senha) || o.senhaFicou || '' },
+    };
     const doc = {
       activeElement: o.foco || null,
       createElement: () => { const e = { remove() { delete els[e.id]; corpo.splice(corpo.indexOf(e), 1); }, setAttribute(k, x) { this[k] = x; } }; return e; },
@@ -63,7 +72,7 @@ assert.strictEqual(PG.painelDaEmpresa(marca('good-checkout-offline')), PG.painel
     const c = {
       document: doc, recarregou: 0, location: { reload() { c.recarregou++; } }, pedidoAtual: o.pedido || null,
       modalAberto: () => !!o.modal,
-      $: (id) => (id === 'busca' ? { value: o.busca || '' } : els[id] || null),
+      $: (id) => (id === 'busca' ? { value: o.busca || '' } : (o.semFixos ? null : fixos[id]) || els[id] || null),
       sessionStorage: o.semGuarda ? { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } }
         : o.semLer ? { getItem() { throw new Error('não lê'); }, setItem: (k, x) => { guardado[k] = String(x); } }
         : { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, x) => { if (o.semGravar) throw new Error('cheio'); guardado[k] = String(x); } },
@@ -83,12 +92,21 @@ assert.strictEqual(PG.painelDaEmpresa(marca('good-checkout-offline')), PG.painel
   t.c.ver('cccccccccccc');
   assert.strictEqual(t.c.recarregou, 1, 'outra versão mais nova ainda: tenta de novo, uma vez');
   for (const [o, nome] of [[{ pedido: { id: 1 } }, 'pedido aberto'], [{ modal: true }, 'caixa aberta'], [{ busca: ' 123 ' }, 'busca preenchida'],
-    [{ foco: { tagName: 'INPUT', value: 'x' } }, 'campo digitado'], [{ foco: { tagName: 'TEXTAREA', value: 'obs' } }, 'texto digitado']]) {
+    [{ foco: { tagName: 'INPUT', value: 'x' } }, 'campo digitado'], [{ foco: { tagName: 'TEXTAREA', value: 'obs' } }, 'texto digitado'],
+    /* Codex #1082: a localização sendo editada na gaveta — apagada (o campo com o foco, vazio) ou com o foco fora dele */
+    [{ sep: true, foco: { tagName: 'INPUT', value: '' } }, 'gaveta da separação com a localização apagada'], [{ sep: true }, 'gaveta da separação, o foco fora do campo'],
+    [{ foto: true }, 'a foto aberta'], [{ login: { senha: 'x' } }, 'a tela de entrar com a senha digitada']]) {
     t = rodar(o); t.c.ver('bbbbbbbbbbbb');
     assert.deepStrictEqual([t.c.recarregou, t.aviso(), t.guardado.painel_recarregou_para], [0, '🔄 Saiu versão nova do painel — ela entra sozinha quando a tela ficar livre', undefined], nome + ': só o aviso');
   }
   t = rodar({ foco: { tagName: 'INPUT', value: '' } }); t.c.ver('bbbbbbbbbbbb');
   assert.strictEqual(t.c.recarregou, 1, 'campo com o foco mas vazio (o de bipar): a tela está livre');
+  t = rodar({ login: {} }); t.c.ver('bbbbbbbbbbbb');
+  assert.strictEqual(t.c.recarregou, 1, 'a tela de entrar sem nada digitado: livre (volta a mesma tela, já nova)');
+  t = rodar({ senhaFicou: 'x' }); t.c.ver('bbbbbbbbbbbb');
+  assert.strictEqual(t.c.recarregou, 1, 'já entrou (a tela de entrar escondida, com a senha ainda no campo): livre');
+  t = rodar({ semFixos: true }); t.c.ver('bbbbbbbbbbbb');
+  assert.strictEqual(t.c.recarregou, 1, 'sem gaveta, foto nem tela de entrar na página: livre (não quebra)');
   t = rodar({ semGuarda: true }); t.c.ver('bbbbbbbbbbbb');
   assert.deepStrictEqual([t.c.recarregou, t.aviso()], [0, '🔄 Saiu versão nova do painel — aperte Ctrl + Shift + R'], 'sem como guardar: nunca recarrega (podia virar um atrás do outro)');
   t = rodar({ semLer: true }); t.c.ver('bbbbbbbbbbbb'); t.c.ver('bbbbbbbbbbbb');

@@ -1,6 +1,6 @@
 {
  "origem": "O painel se atualiza sozinho quando sai versão nova (02/12 — o dono, com o print do computador do estoquista ainda com os botões de antes, \"ui b113\": \"tem q mudar o nome do botão… o botão Localização some. Fica só 1 botão pra esse grupo. ver nos demais funcionários e no da girassol tb\")",
- "_nota": "painel-galpao.js (a impressão digital), rotas-comuns.js (a /lista diz a do painel servido) e painel-galpao.html (verVersaoDoPainel/avisoPainelNovo e a chamada depois da /lista)",
+ "_nota": "painel-galpao.js (a impressão digital), rotas-comuns.js (a /lista diz a do painel servido) e painel-galpao.html (painelOcupado/verVersaoDoPainel/avisoPainelNovo e a chamada depois da /lista)",
  "testes": [
   "scripts/teste-painel-atualiza-sozinho.js"
  ],
@@ -38,14 +38,14 @@
   {
    "nome": "c1 recarrega com pedido aberto",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  const ocupado = !!pedidoAtual || modalAberto() ||",
-   "para": "  const ocupado = modalAberto() ||"
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')"
   },
   {
    "nome": "c2 recarrega com a caixa aberta",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  const ocupado = !!pedidoAtual || modalAberto() ||",
-   "para": "  const ocupado = !!pedidoAtual ||"
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || tem('sep', 'on') || tem('lightbox', 'show')"
   },
   {
    "nome": "c3 recarrega com a busca preenchida",
@@ -62,14 +62,14 @@
   {
    "nome": "c5 recarrega de novo pra mesma versão",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  if(guarda && ja !== v && !ocupado){",
-   "para": "  if(guarda && !ocupado){"
+   "de": "  if(guarda && ja !== v && !painelOcupado()){",
+   "para": "  if(guarda && !painelOcupado()){"
   },
   {
    "nome": "c6 recarrega sem ter como guardar",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  if(guarda && ja !== v && !ocupado){",
-   "para": "  if(ja !== v && !ocupado){"
+   "de": "  if(guarda && ja !== v && !painelOcupado()){",
+   "para": "  if(ja !== v && !painelOcupado()){"
   },
   {
    "nome": "c7 recarrega mesmo sem conseguir gravar",
@@ -94,6 +94,48 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "  if(!el){ el = document.createElement('div');",
    "para": "  if(true){ el = document.createElement('div');"
+  },
+  {
+   "nome": "c11 recarrega com a gaveta da separação aberta (Codex #1082)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || modalAberto() || tem('lightbox', 'show')"
+  },
+  {
+   "nome": "c12 recarrega com a foto aberta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on')"
+  },
+  {
+   "nome": "c13 a gaveta pela classe errada",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || modalAberto() || tem('sep', 'show') || tem('lightbox', 'show')"
+  },
+  {
+   "nome": "c14 recarrega com a senha digitada",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    || !!(lb && lb.classList && !lb.classList.contains('hide') && (($('loginSenha')||{}).value||''))",
+   "para": "    || false"
+  },
+  {
+   "nome": "c15 a tela de entrar conta como ocupada mesmo sem nada digitado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    || !!(lb && lb.classList && !lb.classList.contains('hide') && (($('loginSenha')||{}).value||''))",
+   "para": "    || !!(lb && lb.classList && !lb.classList.contains('hide'))"
+  },
+  {
+   "nome": "c16 a tela de entrar escondida conta como aberta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    || !!(lb && lb.classList && !lb.classList.contains('hide') && (($('loginSenha')||{}).value||''))",
+   "para": "    || !!(lb && lb.classList && (($('loginSenha')||{}).value||''))"
+  },
+  {
+   "nome": "c17 sem os elementos na página quebra",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const tem = (id, cls) => { const el = $(id); return !!(el && el.classList && el.classList.contains(cls)); };",
+   "para": "  const tem = (id, cls) => $(id).classList.contains(cls);"
   },
   {
    "nome": "d1 a página não confere a versão",
