@@ -285,8 +285,8 @@
   {
    "nome": "c18 o nome do produto sem escapar na caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<span>' + esc(p.nome || p.sku) + '<span class=\"ids\">SKU ' + esc(p.sku) + '</span></span></div>';",
-   "para": "'<span>' + (p.nome || p.sku) + '<span class=\"ids\">SKU ' + esc(p.sku) + '</span></span></div>';"
+   "de": "'<span>' + esc(p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';",
+   "para": "'<span>' + (p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';"
   },
   {
    "nome": "d1 o 🗑️ apaga direto, sem perguntar",
@@ -327,8 +327,8 @@
   {
    "nome": "d7 o \"Sim\" manda outra quantidade (não zero)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 0 });\n      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '",
-   "para": "      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 1 });\n      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '"
+   "de": "      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 0 }, dono(x)));\n      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '",
+   "para": "      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 1 }, dono(x)));\n      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '"
   },
   {
    "nome": "d8 produto que não está na lista abre a caixa (e quebra)",
@@ -357,14 +357,14 @@
   {
    "nome": "e3 Mover da posição: a tela mudou com a caixa aberta e move assim mesmo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: cod,",
-   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: cod,"
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: cod,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: cod,"
   },
   {
    "nome": "e4 Mover daqui: a tela mudou com a caixa aberta e move assim mesmo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,",
-   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,"
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,"
   },
   {
    "nome": "e5 a caixa do mover diz \"ficam\" o que tinha (não o que sobra)",
@@ -411,8 +411,8 @@
   {
    "nome": "e12 o Mover daqui sem o nome do produto na caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    produtoAtual = { sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais };",
-   "para": "    produtoAtual = { sku: p.sku, consulta: q, locais: j.locais };"
+   "de": "    produtoAtual = Object.assign({ sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais },",
+   "para": "    produtoAtual = Object.assign({ sku: p.sku, consulta: q, locais: j.locais },"
   },
   {
    "nome": "f1 o campo de bipar nasce chamando o teclado",

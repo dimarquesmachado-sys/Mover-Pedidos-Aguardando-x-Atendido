@@ -1068,7 +1068,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l24 \(/.test(HTML)); }
+    assert.ok(/· build l25 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1481,6 +1481,67 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(HTML.includes('body:has(#ultimo:not([hidden])){padding-bottom:64px}'), 'o fim da página não fica embaixo do botão');
       assert.deepStrictEqual([INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 0 }] }), INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 2 }] }), INV.rotuloDesfazer({ tipo: 'mover', celulas: [{}, {}] })],
         ['↩️ Desfazer\nExclusão de Estoque', '↩️ Desfazer\nContagem Total', '↩️ Desfazer\nMovimentação']); }
+    /* 02/12 — A VIZINHA NO GALPÃO NA TELA (o servidor: scripts/teste-galpao-vizinha.js). A posição tem o MESMO SKU das duas
+       empresas: o da Girassol (sem carimbo) e o da GOOD. Cada pedido leva a dona do produto DAQUELA linha — e só ela */
+    { const GOODC = { empresa: 'good', empresa_nome: 'GOOD' };
+      const itV = () => [{ sku: 'DISCO-115', nome: 'Disco', qtd: 7, fila: {} }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', qtd: 4, fila: {} }, GOODC)];
+      const carimbo = (p) => (p.corpo.empresa ? GOODC : {});
+      const rv = Object.assign({}, rotas(), {
+        '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: itV(), vizinha: srv.vizErro ? { id: 'good', nome: 'GOOD', erro: srv.vizErro } : { id: 'good', nome: 'GOOD' } }),
+        '/localizacao-definir': (p) => Object.assign({ ok: true, bling: srv.blingRuim ? { ok: false, erro: 'caiu' } : BL, lancamento: Object.assign(lanc('V' + (++srv.n), { celulas: [{ endereco: p.corpo.codigo, antes: 4, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)),
+        '/localizacao-mover': (p) => Object.assign({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: BL, lancamento: Object.assign(lanc('V' + (++srv.n), { tipo: 'mover', qtd: p.corpo.qtd, celulas: [{ endereco: p.corpo.de, antes: 4, depois: 4 - p.corpo.qtd }, { endereco: p.corpo.para, antes: 0, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)),
+        '/localizacao-desfazer': (p) => (p.corpo ? Object.assign({ ok: true, sku: 'DISCO-115', bling: BL, lancamento: lanc('V' + (++srv.n), { tipo: 'desfazer' }) }, carimbo(p)) : { ok: true, ultimo: null }),
+        '/localizacao-bling': (p) => Object.assign({ ok: true, bling: BL }, carimbo(p)) });
+      const tv = montar({ rotas: rv }); await folga();
+      tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
+      const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
+      assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
+      const corpos = (c) => posts(tv, c);
+      /* ✏️ Contagem Total na linha da Girassol: sem dona; na da GOOD: com ela — e a faixa do Bling diz de qual Bling é */
+      subDe(tv, 0).querySelector('.qc').value = '6'; tv.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 6 }, '✅ Bling: DISCO-115 → x']);
+      subDe(tv, 1).querySelector('.qc').value = '9'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
+      assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 9, empresa: 'good' }, '✅ Bling da GOOD: DISCO-115 → x']);
+      /* o ↩️ Desfazer desse lançamento volta pra dona dele */
+      tv.clicar({ acao: 'desfazer' }); await tv.sim(); await folga();
+      assert.deepStrictEqual(corpos('/localizacao-desfazer').pop(), { id: 'V' + (srv.n - 1), empresa: 'good' });
+      /* ➡️ Mover e 🗑️ Deletar da linha da GOOD */
+      tv.clicar({ acao: 'abrirm' }, itemDe(1)); subDe(tv, 1).querySelector('.para').value = 'G-03-02-01'; subDe(tv, 1).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(1)); await tv.sim(); await folga();
+      assert.deepStrictEqual(corpos('/localizacao-mover').pop(), { de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 2, empresa: 'good' });
+      assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');
+      tv.clicar({ acao: 'tirar' }, itemDe(1)); await tv.sim(); await folga();
+      assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0, empresa: 'good' });
+      tv.clicar({ acao: 'tirar' }, itemDe(0)); await tv.sim(); await folga();
+      assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }, 'a linha da Girassol continua sem dona');
+      /* o produto NOVO que a busca trouxe da vizinha: lança com a dona; o "já contado AQUI" é o da linha DELA (4), não o da Girassol (7) */
+      tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC));
+      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('Bling da GOOD: <b id="saldoEscolhido">') && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115'), tv.el('escolha').innerHTML);
+      tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' });
+      assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('Bling agora: <b id="saldoEscolhido">'));
+      await tv.caixa.definir('DISCO-115', 3, Object.assign({ nome: 'Disco da GOOD', ean: '7890000000028', img: '', id: 91 }, GOODC), 'msgQtd'); await folga();
+      assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 3, produto: { nome: 'Disco da GOOD', ean: '7890000000028', img: '', id: 91 }, empresa: 'good' });
+      /* o Bling da vizinha não subiu: o "Tentar de novo" volta pra ELA */
+      srv.blingRuim = true; subDe(tv, 1).querySelector('.qc').value = '8'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga(); srv.blingRuim = false;
+      assert.ok(/⚠️ Bling da GOOD: a localização de DISCO-115 NÃO subiu \(caiu\) <button data-acao="resubir" data-sku="DISCO-115" data-empresa="good" data-empresa-nome="GOOD">/.test(tv.el('bling').innerHTML), tv.el('bling').innerHTML);
+      tv.clicar({ acao: 'resubir', sku: 'DISCO-115', empresa: 'good', empresaNome: 'GOOD' }); await folga();
+      assert.deepStrictEqual([corpos('/localizacao-bling').pop(), tv.el('bling').textContent], [{ sku: 'DISCO-115', empresa: 'good' }, '✅ Bling da GOOD: DISCO-115 → x']);
+      tv.clicar({ acao: 'resubir', sku: 'DISCO-115', empresa: '' }); await folga();
+      assert.deepStrictEqual([corpos('/localizacao-bling').pop(), tv.el('bling').textContent], [{ sku: 'DISCO-115' }, '✅ Bling: DISCO-115 → x']);
+      /* a vizinha fora do ar: a posição avisa que pode ter mais (e sem erro, sem aviso) */
+      assert.ok(!tv.el('local').innerHTML.includes('não consegui ler os produtos da'));
+      srv.vizErro = 'o WMS da GOOD não está no ar'; tv.clicar({ acao: 'abrir', end: 'A-02-01-01' }, { dentroDe: tv.el('detalhe') }); await folga(); srv.vizErro = null;
+      assert.ok(tv.el('local').innerHTML.includes('<div class="msg erro">⚠️ não consegui ler os produtos da GOOD (o WMS da GOOD não está no ar) — pode ter mais coisa contada aqui</div>'));
+      /* o "todo o estoque" sem a contagem da vizinha: avisa em cima (com Tentar de novo) — e o que é daqui continua no mapa */
+      { const tt = montar({ rotas: Object.assign({}, rv, { '/localizacao-tudo': () => ({ ok: true, produtos: [{ sku: 'DISCO-115', nome: 'Disco', locais: [{ endereco: 'A-02-01-02', qtd: 7 }] }], vizinha: srv.tudoErro ? { id: 'good', nome: 'GOOD', erro: srv.tudoErro } : { id: 'good', nome: 'GOOD' } }) }) });
+        await folga(); assert.deepStrictEqual([tt.el('avisoTudo').hidden, tt.el('avisoTudo').innerHTML], [true, ''], 'a vizinha respondeu: sem aviso');
+        srv.tudoErro = 'o WMS da GOOD não está no ar'; tt.clicar({ acao: 'recarregar-tudo' }); await folga(); srv.tudoErro = null;
+        assert.deepStrictEqual([tt.el('avisoTudo').hidden, tt.el('avisoTudo').innerHTML], [false, '⚠️ o estoque contado da GOOD não carregou (o WMS da GOOD não está no ar) — o mapa e os prédios estão só com o desta empresa <button type="button" data-acao="recarregar-tudo">Tentar de novo</button>']);
+        tt.clicar({ acao: 'recarregar-tudo' }); await folga();
+        assert.strictEqual(tt.el('avisoTudo').hidden, true, 'voltou: o aviso sai'); }
+      /* fechar o ↩️ de um lançamento não fecha o da outra empresa com o mesmo id */
+      tv.caixa.mostrarUltimo(lanc('IGUAL')); tv.clicar({ acao: 'fechar-ultimo' });
+      tv.caixa.mostrarUltimo(lanc('IGUAL')); assert.strictEqual(tv.el('ultimo').hidden, true);
+      tv.caixa.mostrarUltimo(Object.assign(lanc('IGUAL'), GOODC)); assert.strictEqual(tv.el('ultimo').hidden, false, 'mesmo id, outra dona: é outro lançamento'); }
     /* o ✕ fecha o botão: fica fechado (mesmo a tela perguntando de novo ao servidor) até um lançamento NOVO; o lançamento
        fechado continua valendo no servidor — nada é desfeito nem apagado */
     { const L = (id) => lanc(id, { celulas: [{ endereco: 'A-02-01-02', antes: 3, depois: 0 }] });

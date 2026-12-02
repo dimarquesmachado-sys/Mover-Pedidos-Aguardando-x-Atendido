@@ -15,7 +15,7 @@
   {
    "nome": "i2 o mesmo SKU conta duas vezes no prédio",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "if (!r._sku[it.sku]) { r._sku[it.sku] = 1; r.skus++; }",
+   "de": "if (!r._sku[k]) { r._sku[k] = 1; r.skus++; }",
    "para": "r.skus++;"
   },
   {
@@ -249,8 +249,8 @@
   {
    "nome": "l21 dois cliques no Mover daqui movem duas vezes",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,",
-   "para": "    await (async (f) => f())(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,"
+   "de": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,",
+   "para": "    await (async (f) => f())(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,"
   },
   {
    "nome": "k1 abrir a posição mantém o filtro de nível",
@@ -369,14 +369,14 @@
   {
    "nome": "n6 falhou: o aviso de cima não aparece",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  a.hidden = !erroTudo;",
+   "de": "  a.hidden = !erroTudo && !semVizinha;",
    "para": "  a.hidden = true;"
   },
   {
    "nome": "n12 falhou: o aviso de cima sem Tentar de novo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    '<button type=\"button\" data-acao=\"recarregar-tudo\">Tentar de novo</button>' : '';",
-   "para": "    '' : '';"
+   "de": "    '<button type=\"button\" data-acao=\"recarregar-tudo\">Tentar de novo</button>'\n    : semVizinha ?",
+   "para": "    ''\n    : semVizinha ?"
   },
   {
    "nome": "n13 voltou a carregar: o aviso velho fica",
@@ -459,8 +459,8 @@
   {
    "nome": "p9 a busca velha vira lançamento na posição nova",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;\n",
-   "para": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);\n"
+   "de": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;\n",
+   "para": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);\n"
   },
   {
    "nome": "p10 saiu no meio do recarregar do produto: apaga a tela nova",
@@ -495,14 +495,14 @@
   {
    "nome": "q5 o Tentar de novo velho escreve por cima do Bling mais novo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (vez === vezBling) mostrarBling(sku, r);",
-   "para": "  mostrarBling(sku, r);"
+   "de": "  if (vez === vezBling) mostrarBling(sku, r, de);",
+   "para": "  mostrarBling(sku, r, de);"
   },
   {
    "nome": "q6 mostrar o Bling não avança a vez",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  vezBling++;\n  const b = $('bling');",
-   "para": "  const b = $('bling');"
+   "de": "  vezBling++;\n  const b = $('bling'),",
+   "para": "  const b = $('bling'),"
   }
  ]
 }

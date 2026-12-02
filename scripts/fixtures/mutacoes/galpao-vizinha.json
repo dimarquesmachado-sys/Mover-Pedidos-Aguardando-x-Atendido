@@ -1,0 +1,802 @@
+{
+ "origem": "A vizinha no galpão (02/12 — o dono): \"tem como pegarmos o buscar produtos da GOOD e [da Girassol] e unificar na consulta no WMS quando eu pesquisar por EAN ou SKU ou título do produto? Porque a GOOD vai ser incorporada pela GIRASSOL\" e \"tanto GOOD, quanto funcionário da GIRASSOL, podem acessar e ter os dois mundos de produtos no WMS pra incluir estoque\"",
+ "_nota": "lib/checkout/galpao-vizinha.js (a ficha e as peças), config-empresa.js (o par), rotas-galpao-local.js (o produto da vizinha gravado na contagem dela; as leituras juntas), rotas-catalogo.js (a busca nas duas), rotas-operacao.js (a montagem), localizacao.html e inventario-galpao.js (a dona em cada pedido e o selo)",
+ "testes": [
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 a Girassol sem a vizinha na ficha",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpaoVizinha: 'good',\n",
+   "para": ""
+  },
+  {
+   "nome": "f2 a GOOD sem a vizinha na ficha",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpaoVizinha: 'girassol',   /*",
+   "para": "    /*"
+  },
+  {
+   "nome": "f3 a ficha não entrega a vizinha",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    galpaoVizinha: h.galpaoVizinha || null,",
+   "para": "    galpaoVizinha: null,"
+  },
+  {
+   "nome": "f4 vizinha com o WMS desligado continua vizinha",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "  if (!viz || !viz.galpao) return null;",
+   "para": "  if (!viz) return null;"
+  },
+  {
+   "nome": "f5 empresa com o WMS desligado ganha vizinha",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "if (!cfg.galpao || !cfg.galpaoVizinha ||",
+   "para": "if (!cfg.galpaoVizinha ||"
+  },
+  {
+   "nome": "f6 a empresa vizinha de si mesma",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": " || cfg.galpaoVizinha === cfg.id) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "f8 registra peça vazia",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "  if (!k || !peca) return;",
+   "para": "  if (!k) return;"
+  },
+  {
+   "nome": "f9 a vizinha sem a peça da localização",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "local: p.local || null,",
+   "para": "local: null,"
+  },
+  {
+   "nome": "f10 a vizinha sem o catálogo",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "catalogo: p.catalogo || null };",
+   "para": "catalogo: null };"
+  },
+  {
+   "nome": "f11 a vizinha com o nome trocado pelo id",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "return { id: viz.id, nome: viz.nomeCurto };",
+   "para": "return { id: viz.id, nome: viz.id };"
+  },
+  {
+   "nome": "f12 as peças de uma empresa entregues como as da outra",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "  const p = pecas.get(f.id) || {};",
+   "para": "  const p = pecas.get(id) || {};"
+  },
+  {
+   "nome": "l1 o produto da vizinha gravado na contagem daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (v && dona === v.id) {\n      const params = {};",
+   "para": "    if (false) {\n      const params = {};"
+  },
+  {
+   "nome": "l2 empresa desconhecida cai calada na contagem daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (dona && dona !== EU && !(v && dona === v.id)) { json(res, 400, { ok: false, erro: 'não conheço a empresa \"' + dona.slice(0, 40) + '\" neste galpão' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "l3 a própria empresa dita pelo id é recusada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (dona && dona !== EU && !(v && dona === v.id)) {",
+   "para": "    if (dona && !(v && dona === v.id)) {"
+  },
+  {
+   "nome": "l4 a resposta da vizinha sem o carimbo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    carimbar(c, v); carimbar(c.lancamento, v); carimbar(c.item, v); carimbar(c.ultimo, v);",
+   "para": "    carimbar(c.lancamento, v); carimbar(c.item, v); carimbar(c.ultimo, v);"
+  },
+  {
+   "nome": "l5 o lançamento da vizinha sem o carimbo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "carimbar(c, v); carimbar(c.lancamento, v);",
+   "para": "carimbar(c, v);"
+  },
+  {
+   "nome": "l6 o item da vizinha sem o carimbo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": " carimbar(c.item, v);",
+   "para": ""
+  },
+  {
+   "nome": "l7 a posição só com o que é daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (okO && rota === '/localizacao-ver') m.itens = m.itens.concat((o.corpo.itens || []).map((x) => carimbar(x, v)));\n",
+   "para": ""
+  },
+  {
+   "nome": "l8 os itens da vizinha na posição sem o nome dela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m.itens = m.itens.concat((o.corpo.itens || []).map((x) => carimbar(x, v)));",
+   "para": "m.itens = m.itens.concat(o.corpo.itens || []);"
+  },
+  {
+   "nome": "l9 o estoque todo só com o que é daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (okO && rota === '/localizacao-tudo') m.produtos = m.produtos.concat((o.corpo.produtos || []).map((x) => carimbar(x, v)));\n",
+   "para": ""
+  },
+  {
+   "nome": "l10 os produtos da vizinha no estoque todo sem o nome dela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m.produtos = m.produtos.concat((o.corpo.produtos || []).map((x) => carimbar(x, v)));",
+   "para": "m.produtos = m.produtos.concat(o.corpo.produtos || []);"
+  },
+  {
+   "nome": "l11 a vizinha fora do ar some calada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    m.vizinha = okO ? info : Object.assign({ erro: (o.corpo && o.corpo.erro) || 'sem resposta' }, info);",
+   "para": "    m.vizinha = info;"
+  },
+  {
+   "nome": "l12 a vizinha fora do ar derruba o que é daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    const okO = o.st === 200 && o.corpo && o.corpo.ok === true;\n    m.vizinha",
+   "para": "    const okO = o.st === 200 && o.corpo && o.corpo.ok === true;\n    if (!okO) { json(res, o.st, o.corpo); return true; }\n    m.vizinha"
+  },
+  {
+   "nome": "l13 a contagem daqui ilegível vira só a da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (meu.st !== 200 || !meu.corpo || meu.corpo.ok !== true) { json(res, meu.st, meu.corpo); return true; }\n    const m = meu.corpo;",
+   "para": "    const m = meu.st === 200 && meu.corpo && meu.corpo.ok === true ? meu.corpo : { ok: true, itens: [], produtos: [] };"
+  },
+  {
+   "nome": "l14 posição não cadastrada pergunta à vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-ver' && !m.endereco) { json(res, 200, m); return true; }   /* posição não cadastrada: não tem o que juntar */\n",
+   "para": ""
+  },
+  {
+   "nome": "l15 o desfazer não olha a contagem da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (okO && rota === '/localizacao-desfazer' && o.corpo.ultimo && (!m.ultimo || String(o.corpo.ultimo.quando || '') > String(m.ultimo.quando || ''))) m.ultimo = carimbar(o.corpo.ultimo, v);\n",
+   "para": ""
+  },
+  {
+   "nome": "l16 o desfazer sempre o da vizinha, mesmo mais velho",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "o.corpo.ultimo && (!m.ultimo || String(o.corpo.ultimo.quando || '') > String(m.ultimo.quando || ''))) m.ultimo",
+   "para": "o.corpo.ultimo) m.ultimo"
+  },
+  {
+   "nome": "l17 o último da vizinha sem o carimbo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m.ultimo = carimbar(o.corpo.ultimo, v);",
+   "para": "m.ultimo = o.corpo.ultimo;"
+  },
+  {
+   "nome": "l18 o histórico só desta empresa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const todas = a.linhas.concat(b.erro ? [] : b.linhas.map((l) => carimbar(l, v)));",
+   "para": "      const todas = a.linhas.concat([]);"
+  },
+  {
+   "nome": "l19 o histórico sem ordenar as duas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      todas.sort((x, y) => (String(x.quando || '') < String(y.quando || '') ? 1 : String(x.quando || '') > String(y.quando || '') ? -1 : 0));\n",
+   "para": ""
+  },
+  {
+   "nome": "l20 o histórico do mais velho pro mais novo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(String(x.quando || '') < String(y.quando || '') ? 1 : String(x.quando || '') > String(y.quando || '') ? -1 : 0)",
+   "para": "(String(x.quando || '') < String(y.quando || '') ? -1 : String(x.quando || '') > String(y.quando || '') ? 1 : 0)"
+  },
+  {
+   "nome": "l21 o histórico não pagina (sempre do começo)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "linhas: todas.slice(pular, pular + limite),",
+   "para": "linhas: todas.slice(0, limite),"
+  },
+  {
+   "nome": "l22 o histórico nunca diz que tem mais",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "mais: todas.length > pular + limite,",
+   "para": "mais: false,"
+  },
+  {
+   "nome": "l23 as linhas da vizinha no histórico sem o nome dela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "b.linhas.map((l) => carimbar(l, v))",
+   "para": "b.linhas"
+  },
+  {
+   "nome": "l24 o histórico sem dizer que a vizinha faltou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "vizinha: b.erro ? Object.assign({ erro: (b.erro.corpo && b.erro.corpo.erro) || 'sem resposta' }, info) : info });",
+   "para": "vizinha: info });"
+  },
+  {
+   "nome": "l26 a vizinha sem a peça: estoura em vez de dizer",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!v.local || typeof v.local.atender !== 'function') return { st: 503, corpo: { ok: false, erro: 'o WMS da ' + v.nome + ' não está no ar' } };\n",
+   "para": ""
+  },
+  {
+   "nome": "l27 a peça da vizinha estourando derruba o pedido",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo); }\n    catch (e) { return { st: 500, corpo: { ok: false, erro: String((e && e.message) || e).slice(0, 160) } }; }",
+   "para": "    return await v.local.atender(quem, rota, method, params, corpo);"
+  },
+  {
+   "nome": "l28 a ficha que estoura derruba a posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "try { v = typeof ctx.vizinha === 'function' ? ctx.vizinha() : null; } catch (e) { v = null; }",
+   "para": "v = typeof ctx.vizinha === 'function' ? ctx.vizinha() : null;"
+  },
+  {
+   "nome": "l29 a empresa aceita a si mesma como vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return v && v.id && v.id !== EU ? v : null; };",
+   "para": "return v && v.id ? v : null; };"
+  },
+  {
+   "nome": "l30 quem lançou na vizinha não é o da sessão",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const r = await daVizinha(v, quem, rota, method, params, corpo);",
+   "para": "const r = await daVizinha(v, '', rota, method, params, corpo);"
+  },
+  {
+   "nome": "l31 a peça não se oferece pra vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  rotasGalpaoLocal.atender = atender;   /* a vizinha pede por aqui (lib/checkout/galpao-vizinha) */\n",
+   "para": ""
+  },
+  {
+   "nome": "l32 sem sessão a vizinha é chamada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n    const quem = String(sess.nome || sess || '');\n    if (p === prefixo + '/localizacao') return nucleo(req, res, urlObj, method, quem);",
+   "para": "    const quem = String((sess && sess.nome) || sess || '');\n    if (p === prefixo + '/localizacao') return nucleo(req, res, urlObj, method, quem);"
+  },
+  {
+   "nome": "l33 a vizinha responde com o status trocado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      json(res, r.st, respostaDaVizinha(v, r));",
+   "para": "      json(res, 200, respostaDaVizinha(v, r));"
+  },
+  {
+   "nome": "l34 leitura com dona desta empresa junta a vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!v || method !== 'GET' || dona) return nucleo(",
+   "para": "    if (!v || method !== 'GET') return nucleo("
+  },
+  {
+   "nome": "l35 o histórico lê só a 1ª página de cada contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        while (mais && linhas.length < preciso) {",
+   "para": "        while (mais && linhas.length < preciso && !primeira) {"
+  },
+  {
+   "nome": "l36 a vizinha que caiu no meio entra pela metade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const todas = a.linhas.concat(b.erro ? [] : b.linhas.map((l) => carimbar(l, v)));",
+   "para": "      const todas = a.linhas.concat(b.linhas.map((l) => carimbar(l, v)));"
+  },
+  {
+   "nome": "l38 a leitura em páginas não para com página vazia",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          mais = r.corpo.mais === true && r.corpo.linhas.length > 0;",
+   "para": "          mais = r.corpo.mais === true;"
+  },
+  {
+   "nome": "l39 cada página pedida além do teto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "limite: String(Math.min(H.LIMITE_MAX, preciso - linhas.length)) }));",
+   "para": "limite: String(preciso) }));"
+  },
+  {
+   "nome": "l40 a página seguinte recomeça do zero",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ pular: String(linhas.length), limite:",
+   "para": "{ pular: '0', limite:"
+  },
+  {
+   "nome": "c1 a busca por SKU nunca vai à vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      const viz = soIndice ? null : comVizinha(urlObj);",
+   "para": "      const viz = null;"
+  },
+  {
+   "nome": "c2 so_indice vai à vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      const viz = soIndice ? null : comVizinha(urlObj);",
+   "para": "      const viz = comVizinha(urlObj);"
+  },
+  {
+   "nome": "c3 sem o parâmetro a busca vai à vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    if (!_eu || String(urlObj.searchParams.get('vizinha') || '') !== '1') return null;",
+   "para": "    if (!_eu) return null;"
+  },
+  {
+   "nome": "c4 o produto da vizinha sem o nome dela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "produto: Object.assign({}, pv, { empresa: viz.id, empresa_nome: viz.nome }) });",
+   "para": "produto: Object.assign({}, pv) });"
+  },
+  {
+   "nome": "c5 a vizinha antes da própria empresa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        prod = await acharProduto(q, 'barato');\n        let pv = prod ? null : await dela('barato');",
+   "para": "        let pv = await dela('barato');\n        prod = pv ? null : await acharProduto(q, 'barato');"
+  },
+  {
+   "nome": "c6 varre o Bling daqui antes de perguntar à vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        prod = await acharProduto(q, 'barato');\n        let pv",
+   "para": "        prod = await acharProduto(q, 'tudo');\n        let pv"
+  },
+  {
+   "nome": "c7 não usa o caminho caro desta empresa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (!prod && !pv) prod = await acharProduto(q, 'caro');\n",
+   "para": ""
+  },
+  {
+   "nome": "c8 não usa o caminho caro da vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (!prod && !pv) pv = await dela('caro');\n",
+   "para": ""
+  },
+  {
+   "nome": "c9 a vizinha estourando derruba a busca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const dela = async (modo) => { try { return await viz.catalogo.buscar(q, modo); } catch (e) { return null; } };",
+   "para": "const dela = async (modo) => viz.catalogo.buscar(q, modo);"
+  },
+  {
+   "nome": "c10 sem a vizinha a busca vira só índice",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      } else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo');",
+   "para": "      } else prod = await acharProduto(q, 'barato');"
+  },
+  {
+   "nome": "c11 so_indice varre o Bling",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      } else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo');",
+   "para": "      } else prod = await acharProduto(q, 'tudo');"
+  },
+  {
+   "nome": "c12 o modo barato faz os filtros de EAN",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const barato = modo !== 'caro', caro = modo !== 'barato';",
+   "para": "const barato = modo !== 'caro', caro = true;"
+  },
+  {
+   "nome": "c13 o modo caro repete o barato",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const barato = modo !== 'caro', caro = modo !== 'barato';",
+   "para": "const barato = true, caro = modo !== 'barato';"
+  },
+  {
+   "nome": "c14 o nome nunca junta a vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      const viz = comVizinha(urlObj);\n      if (viz) {\n        let dela = [];",
+   "para": "      const viz = null;\n      if (viz) {\n        let dela = [];"
+  },
+  {
+   "nome": "c15 o nome da vizinha sem o carimbo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": ".map((it) => Object.assign({}, it, { empresa: viz.id, empresa_nome: viz.nome })));",
+   "para": ".map((it) => Object.assign({}, it)));"
+  },
+  {
+   "nome": "c16 o mesmo SKU nas duas aparece dobrado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "it && it.sku && !meus.has(String(it.sku).toUpperCase())",
+   "para": "it && it.sku"
+  },
+  {
+   "nome": "c17 a lista junta sem ordenar",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      itens.sort(ordemNome);\n",
+   "para": ""
+  },
+  {
+   "nome": "c18 a vizinha estourando derruba a busca por nome",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "try { dela = viz.catalogo.porNome(q) || []; } catch (e) { dela = []; }",
+   "para": "dela = viz.catalogo.porNome(q) || [];"
+  },
+  {
+   "nome": "c19 o catálogo não se apresenta",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "  if (_eu) V.registrar(_eu, 'catalogo', {",
+   "para": "  if (false) V.registrar(_eu, 'catalogo', {"
+  },
+  {
+   "nome": "c20 o catálogo montado só com o prefixo não se reconhece",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "_eu = cfg.empresa || Object.keys(CE.HISTORICO).find((id) => CE.prefixoDe(id) === prefixo) || null;",
+   "para": "_eu = cfg.empresa || null;"
+  },
+  {
+   "nome": "c21 a vizinha vê os kits no nome",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (it.kit === true) continue;\n      vistos.add(it.sku);",
+   "para": "      vistos.add(it.sku);"
+  },
+  {
+   "nome": "c23 o produto achado não entra no índice da dona",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    salvarNoIndiceEan(prod);                                 // alimenta o índice — toda resolução entra no cache\n",
+   "para": ""
+  },
+  {
+   "nome": "c24 o desta empresa só vale quando o nome casa com a busca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const meus = new Set(Object.keys(idx).map((k) => String((idx[k] && idx[k].sku) || '').toUpperCase()));",
+   "para": "const meus = new Set(itens.map((it) => String(it.sku).toUpperCase()));"
+  },
+  {
+   "nome": "c25 a dona pedida é ignorada (volta o desta empresa)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (String(urlObj.searchParams.get('empresa') || '') === viz.id) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "c26 qualquer dona pedida vai pra vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (String(urlObj.searchParams.get('empresa') || '') === viz.id) {",
+   "para": "if (urlObj.searchParams.get('empresa')) {"
+  },
+  {
+   "nome": "c27 o produto pedido à dona sem o nome dela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "json(res, 200, pv ? { ok: true, produto: Object.assign({}, pv, { empresa: viz.id, empresa_nome: viz.nome }) } :",
+   "para": "json(res, 200, pv ? { ok: true, produto: Object.assign({}, pv) } :"
+  },
+  {
+   "nome": "c28 a dona não tem e a busca cai nesta empresa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "          return true;\n        }\n        prod = await acharProduto(q, 'barato');",
+   "para": "          if (pv) return true;\n        }\n        prod = await acharProduto(q, 'barato');"
+  },
+  {
+   "nome": "o1 rotas-operacao não entrega a vizinha",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    empresaId: cfg.id, vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),\n",
+   "para": ""
+  },
+  {
+   "nome": "o2 rotas-operacao não apresenta a peça",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender });\n",
+   "para": ""
+  },
+  {
+   "nome": "t1 a busca do bipe só nesta empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;",
+   "para": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;"
+  },
+  {
+   "nome": "t2 a busca por nome só nesta empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "api('/buscar-produto-nome?vizinha=1&q='",
+   "para": "api('/buscar-produto-nome?q='"
+  },
+  {
+   "nome": "t3 o onde-está só nesta empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);",
+   "para": "    const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);"
+  },
+  {
+   "nome": "t4 a etiqueta do histórico confirma o cadastro sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));"
+  },
+  {
+   "nome": "t37 a etiqueta aceita o produto de outra dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " || !mesmoDono(j.produto, p)) throw new Error(",
+   "para": ") throw new Error("
+  },
+  {
+   "nome": "t38 a etiqueta esquece a dona do botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});",
+   "para": "bt.dataset.ean }, {});"
+  },
+  {
+   "nome": "t39 a etiqueta pega o contado da outra empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "indice.produtos.find(x => INV.chaveDona(x) === chave);",
+   "para": "indice.produtos.find(x => x.sku.toUpperCase() === sku);"
+  },
+  {
+   "nome": "t40 o histórico pega a foto/EAN sem olhar a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });",
+   "para": "doSku[INV.chaveDona({ sku })] || null });"
+  },
+  {
+   "nome": "t5 dono() nunca manda a empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});",
+   "para": "const dono = (x) => ({});"
+  },
+  {
+   "nome": "t6 a contagem total sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ codigo: cod, sku: x.sku, qtd: Number(v) }, dono(x))",
+   "para": "Object.assign({ codigo: cod, sku: x.sku, qtd: Number(v) }, {})"
+  },
+  {
+   "nome": "t7 o deletar sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ codigo: cod, sku: x.sku, qtd: 0 }, dono(x))",
+   "para": "Object.assign({ codigo: cod, sku: x.sku, qtd: 0 }, {})"
+  },
+  {
+   "nome": "t8 o lançar do produto novo sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "id: produto.id } : undefined }, dono(produto)));",
+   "para": "id: produto.id } : undefined }, {}));"
+  },
+  {
+   "nome": "t9 o mover da posição sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, dono(x))",
+   "para": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, {})"
+  },
+  {
+   "nome": "t10 o mover do produto sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ de: l.endereco, para, sku, qtd: Number(v) }, dono(dele))",
+   "para": "Object.assign({ de: l.endereco, para, sku, qtd: Number(v) }, {})"
+  },
+  {
+   "nome": "t11 o desfazer sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ id: l.id }, dono(l))",
+   "para": "Object.assign({ id: l.id }, {})"
+  },
+  {
+   "nome": "t12 o tentar de novo do Bling sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ sku }, dono(de))",
+   "para": "Object.assign({ sku }, {})"
+  },
+  {
+   "nome": "t13 o onde-está sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "api('/localizacao-produto?sku=' + encodeURIComponent(p.sku));"
+  },
+  {
+   "nome": "t14 donoUrl nunca manda a empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');",
+   "para": "const donoUrl = (x) => '';"
+  },
+  {
+   "nome": "t15 o já-contado confunde o SKU das duas empresas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "String(p.sku || '').toUpperCase() && mesmoDono(x, p));",
+   "para": "String(p.sku || '').toUpperCase());"
+  },
+  {
+   "nome": "t16 mesmoDono sempre verdadeiro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const mesmoDono = (a, b) => String((a && a.empresa) || '') === String((b && b.empresa) || '');",
+   "para": "const mesmoDono = (a, b) => true;"
+  },
+  {
+   "nome": "t17 o fechar do desfazer confunde o id das duas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;",
+   "para": "const idLanc = (l) => '|' + l.id;"
+  },
+  {
+   "nome": "t18 a posição sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      '<div class=\"ids\">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +\n      (x.contado_em ?",
+   "para": "      '<div class=\"ids\">' + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +\n      (x.contado_em ?"
+  },
+  {
+   "nome": "t19 o escolhido sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    '<div class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +\n    INV.botaoEtiqueta(p)",
+   "para": "    '<div class=\"ids\">' + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +\n    INV.botaoEtiqueta(p)"
+  },
+  {
+   "nome": "t20 a caixa que pergunta sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';",
+   "para": "'<span class=\"ids\">' + 'SKU ' + esc(p.sku) + '</span></span></div>';"
+  },
+  {
+   "nome": "t21 a faixa do Bling não diz de qual Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Bling = de && de.empresa ? 'Bling da ' + (de.empresa_nome || de.empresa) : 'Bling';",
+   "para": "Bling = 'Bling';"
+  },
+  {
+   "nome": "t22 o lançar não passa a dona pra faixa do Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ': ' + v",
+   "para": "      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ': ' + v"
+  },
+  {
+   "nome": "t23 o botão tentar de novo sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "data-empresa=\"' + esc((de && de.empresa) || '') + '\"",
+   "para": "data-empresa=\"\""
+  },
+  {
+   "nome": "t24 o tentar de novo ignora a dona do botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "resubir(bt.dataset.sku, bt.dataset.empresa ? { empresa: bt.dataset.empresa, empresa_nome: bt.dataset.empresaNome } : null);",
+   "para": "resubir(bt.dataset.sku, null);"
+  },
+  {
+   "nome": "t25 o saldo do produto da vizinha vai ao Bling desta empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (p.empresa) { el.textContent = p.estoque == null ? '—' : String(p.estoque); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t26 o rótulo do saldo não diz de qual Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const rotuloSaldo = (p) => (p && p.empresa ? 'Bling da ' + esc(p.empresa_nome || p.empresa) : 'Bling agora');",
+   "para": "const rotuloSaldo = (p) => 'Bling agora';"
+  },
+  {
+   "nome": "t27 a posição não avisa a vizinha fora do ar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + avisoVizinha(atual.vizinha) + avisoAguardando(",
+   "para": " + avisoAguardando("
+  },
+  {
+   "nome": "t28 a posição esquece o aviso da vizinha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null }; escolhido = null;",
+   "para": "    atual = { endereco: j.endereco, itens: j.itens, vizinha: null }; escolhido = null;"
+  },
+  {
+   "nome": "t29 o estoque todo não avisa a vizinha fora do ar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  a.hidden = !erroTudo && !semVizinha;",
+   "para": "  a.hidden = !erroTudo;"
+  },
+  {
+   "nome": "t30 o histórico não avisa a vizinha fora do ar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + (j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da ' + (j.vizinha.nome || 'outra empresa') + ' (' + j.vizinha.erro + ')' : '')",
+   "para": ""
+  },
+  {
+   "nome": "t31 o aviso da vizinha aparece sem erro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const avisoVizinha = (v) => (v && v.erro ?",
+   "para": "const avisoVizinha = (v) => (v ?"
+  },
+  {
+   "nome": "t32 as instruções não ensinam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        <li><b>Produto da outra empresa do galpão</b>",
+   "para": "        <li><b>Produto</b>"
+  },
+  {
+   "nome": "t33 o selo sem estilo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .selo-emp{display:inline-block;",
+   "para": "  .selo-empx{display:inline-block;"
+  },
+  {
+   "nome": "t34 no celular o resultado da busca espremido ao lado da etiqueta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao=\"escolher\"]{flex:1 1 100%}",
+   "para": ".opcao-produto{flex-wrap:nowrap}"
+  },
+  {
+   "nome": "t35 o aviso da vizinha no estoque todo sem Tentar de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    '<button type=\"button\" data-acao=\"recarregar-tudo\">Tentar de novo</button>' : '';",
+   "para": "    '' : '';"
+  },
+  {
+   "nome": "t36 o estoque todo esquece que a vizinha faltou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "erroTudo = ''; vizinhaTudo = j.vizinha || null;",
+   "para": "erroTudo = ''; vizinhaTudo = null;"
+  },
+  {
+   "nome": "i7 o botão da etiqueta sem a dona",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(p.empresa ? '\" data-empresa=\"' + esc(p.empresa) : '') + ",
+   "para": ""
+  },
+  {
+   "nome": "i8 a dona do botão sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\" data-empresa=\"' + esc(p.empresa) : '')",
+   "para": "'\" data-empresa=\"' + p.empresa : '')"
+  },
+  {
+   "nome": "i9 o mesmo SKU das duas empresas conta um só no prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var k = chaveDona(it); if (!r._sku[k])",
+   "para": "var k = it.sku; if (!r._sku[k])"
+  },
+  {
+   "nome": "i10 o mesmo SKU das duas empresas conta um só na soma",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var k = chaveDona(x); if (!visto[k])",
+   "para": "var k = x.sku; if (!visto[k])"
+  },
+  {
+   "nome": "i11 a chave da dona diferencia a caixa do SKU",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "String((x && x.sku) || '').toUpperCase(); }",
+   "para": "String((x && x.sku) || ''); }"
+  },
+  {
+   "nome": "i12 a chave sem a dona",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "function chaveDona(x) { return String((x && x.empresa) || '') + '|' +",
+   "para": "function chaveDona(x) { return '|' +"
+  },
+  {
+   "nome": "i13 o histórico não passa a linha pra achar o produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var p = doProduto(l.sku, l) || {}",
+   "para": "var p = doProduto(l.sku) || {}"
+  },
+  {
+   "nome": "i14 a etiqueta do histórico sem a dona",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "ean: ean, empresa: l.empresa })",
+   "para": "ean: ean })"
+  },
+  {
+   "nome": "i1 o selo em todo produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "function selo(x) { return x && x.empresa ?",
+   "para": "function selo(x) { return x ?"
+  },
+  {
+   "nome": "i2 o selo sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\">' + esc(x.empresa_nome || x.empresa) + '</span> ' : ''; }",
+   "para": "'\">' + (x.empresa_nome || x.empresa) + '</span> ' : ''; }"
+  },
+  {
+   "nome": "i3 o índice perde a dona do produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (p.empresa) { it.empresa = p.empresa; it.empresa_nome = p.empresa_nome || p.empresa; }\n",
+   "para": ""
+  },
+  {
+   "nome": "i4 a lista do prédio sem o selo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "esc(x.nome || x.sku) + '<span class=\"ids\">' + selo(x) + 'SKU '",
+   "para": "esc(x.nome || x.sku) + '<span class=\"ids\">' + 'SKU '"
+  },
+  {
+   "nome": "i5 o histórico sem o selo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<span class=\"ids\">' + selo(l) + 'SKU '",
+   "para": "<span class=\"ids\">' + 'SKU '"
+  },
+  {
+   "nome": "i6 o estoque todo sem o selo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "esc(p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU '",
+   "para": "esc(p.nome || p.sku) + '<span class=\"ids\">' + 'SKU '"
+  }
+ ]
+}

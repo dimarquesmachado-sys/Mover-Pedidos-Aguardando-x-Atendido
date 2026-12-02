@@ -159,6 +159,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/freio-etiqueta-shopee.js` — freio da busca direta da etiqueta Shopee (pedido que não resolve não é repetido pra sempre).
 - `lib/checkout/fusao-etiqueta.js` — junta a etiqueta do marketplace com o DANFE em ZPL.
 - `lib/checkout/galpao-foto-indice.js` — a foto do produto contado sem foto, lida do índice do catálogo da empresa (sem chamar o Bling).
+- `lib/checkout/galpao-vizinha.js` — a empresa VIZINHA no galpão (Girassol ↔ GOOD, pela ficha `galpaoVizinha` de `config-empresa`): o WMS de uma procura, mostra e lança também os produtos da outra, gravando na contagem (e no Bling) da empresa dona do produto.
 - `lib/checkout/historico.js` — rotas do histórico de vendas (dashboard, previsão, consultas).
 - `lib/checkout/id-pedido.js` — confere o id de pedido que vem de fora (só dígitos — não escapa da pasta da empresa).
 - `lib/checkout/ids-fiscais-devolucao.js` — os dois ids fiscais da NF de devolução, por empresa (pra Toolbox).
