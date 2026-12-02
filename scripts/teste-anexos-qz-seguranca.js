@@ -198,10 +198,10 @@ const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(400, 0x20)]).
     }
 
     /* ── o painel: manda resumo E pedido por POST; guarda o pedido no hash; não usa mais o GET ?request= ── */
-    const painel = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
+    const painel = require('../lib/checkout/painel/painel-galpao').renderizar(require('../girassol-backup-offline/painel-marca'));
     assert.ok(!/qz-sign\?request=/.test(painel), 'o painel ainda chama o GET /qz-sign?request= (o servidor responde 405)');
     assert.ok(/qz\.api\.setSha256Type\(d => _qzSha\(d\)\.then\(h => \{[^\n]*_qzPedidos\.set\(h, d\)/.test(painel), 'o painel tem que guardar o pedido pelo resumo no hash do qz-tray');
-    assert.ok(/fetch\('\{\{PREFIXO\}\}\/qz-sign', \{method:'POST'[^\n]*body: JSON\.stringify\(\{ request: toSign, pedido \}\)/.test(painel), 'o painel tem que mandar { request, pedido } por POST');
+    assert.ok(/fetch\('\/girassol-backup-offline\/qz-sign', \{method:'POST'[^\n]*body: JSON\.stringify\(\{ request: toSign, pedido \}\)/.test(painel), 'o painel tem que mandar { request, pedido } por POST');
     assert.ok(/const pedido = _qzPedidos\.get\(toSign\) \|\| null;/.test(painel), 'o pedido mandado é o guardado pelo resumo que o qz-tray pede');
     assert.ok(/window\.sha256 \? Promise\.resolve\(sha256\(d\)\) : crypto\.subtle\.digest\('SHA-256'/.test(painel), 'sem a lib sha256 (CDN fora) o navegador faz o hash — a impressão não pode depender do CDN');
     assert.ok(/if\(!r\.ok\) return r\.json\(\)\.then\(function\(j\)\{ throw new Error/.test(painel), 'recusa do servidor vira erro de assinatura (não uma assinatura vazia que o QZ aceita como "sem certificado")');

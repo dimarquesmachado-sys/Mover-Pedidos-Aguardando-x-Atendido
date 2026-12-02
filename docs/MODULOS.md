@@ -250,6 +250,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/contagem.js` — monta a tela de contagem com a marca da empresa.
 - `lib/checkout/painel/dashboard.html` — a tela única do dashboard de vendas das empresas.
 - `lib/checkout/painel/empresas.js` — o que muda de uma empresa pra outra no dashboard (nome, logo, capacidades).
+- `lib/checkout/painel/etiqueta-produto.js` — gera e envia a etiqueta de código de barras 4 × 2,5 cm usada no checkout e no mapeamento.
+- `lib/checkout/painel/qz-conexao-painel.js` — configura a assinatura QZ da empresa nas duas telas.
 - `lib/checkout/painel/enderecos.html` — modelo da tela de Endereços e etiquetas do galpão.
 - `lib/checkout/painel/enderecos.js` — monta a tela de Endereços com a marca da empresa e as peças injetadas (etiqueta, mapa, PDF).
 - `lib/checkout/painel/etiqueta-endereco.js` — desenha a etiqueta de endereço do galpão (roda no navegador e nos testes).

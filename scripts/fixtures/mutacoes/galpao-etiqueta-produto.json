@@ -1,0 +1,44 @@
+{
+ "origem": "02/12 — imprimir a etiqueta de barras do produto no mapeamento de estoque",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "botão de etiqueta sem impressão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (a === 'etiqueta') imprimirDoMapa(bt);",
+   "para": "if (a === 'etiqueta') return;"
+  },
+  {
+   "nome": "produto sai na impressora de postagem",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "let p = localStorage.getItem('gbkp_printer_etq');",
+   "para": "let p = localStorage.getItem('gbkp_printer');"
+  },
+  {
+   "nome": "EAN trocado pelo SKU na Zebra",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "const dados = ean || sku.replace",
+   "para": "const dados = sku || sku.replace"
+  },
+  {
+   "nome": "cancelar ainda envia uma cópia",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "if(r === null) return;",
+   "para": "if(r === null) copias = 1;"
+  },
+  {
+   "nome": "celular não abre a impressão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  window.print();",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "SKU que deveria aparecer sob as barras some",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'</svg><span>' + esc(dados)",
+   "para": "'</svg><span>' + esc(p.ean)"
+  }
+ ]
+}
