@@ -1,0 +1,238 @@
+{
+ "origem": "Posição cheia cabe (01/12 — o dono, do celular): \"porta palete nível escreve ao lado do código da posição. Pode ficar em 2 linhas ao lado, mas não maior que o código. Outra coisa, diminui a letra do título do produto. Tenta deixar mais encaixado no tamanho da imagem, porque se for um palete com 20 itens ficará bem bagunçado\"; \"eu tinha falado pra deixar aberto o espaço de contagem total, mas melhor fazer botão menor que se expande. O mover, e o deletar, também transforma em botões menores\"; \"ao invés de quantas, escreve Quantidade\"; \"a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do número\"; \"ao invés de escolher, escreve Listagem\"; \"quando eu bater bipar, leva o cursor dentro da barrinha de pesquisa, mas sem abrir o teclado numérico do celular\"; \"em Planta, muda nome pra Mapa. Em mapa, muda nome pra Locais. Onde falei Listagem, muda pra Lista\"",
+ "_nota": "localizacao.html: os três botões do produto (Contagem Total e Mover abrem no toque, um de cada vez), a quantidade-botão, os textos do Mover, a aba Listagem e o bloco do celular (a descrição do lado do código, o texto do produto da altura da foto)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o botão da Contagem Total abre o Mover",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "data-acao=\"abrirc\">✏️ Contagem Total</button>",
+   "para": "data-acao=\"abrirm\">✏️ Contagem Total</button>"
+  },
+  {
+   "nome": "p2 a quantidade volta a ter o \"aqui\" embaixo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aria-label=\"' + esc(x.qtd) + ' un. — abrir a Contagem Total\">' + esc(x.qtd) + '</button>'",
+   "para": "aria-label=\"' + esc(x.qtd) + ' un. — abrir a Contagem Total\">' + esc(x.qtd) + '<small>aqui</small></button>'"
+  },
+  {
+   "nome": "p3 a quantidade deixa de ser botão da Contagem Total",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<button class=\"qtd\" data-acao=\"abrirc\" title=",
+   "para": "<button class=\"qtd\" title="
+  },
+  {
+   "nome": "p4 abrir a Contagem Total não fecha o Mover",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  fecharForma(s, 'mv', 'bt-mover');   /* um de cada vez */\n",
+   "para": ""
+  },
+  {
+   "nome": "p5 abrir o Mover não fecha a Contagem Total",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  fecharForma(s, 'ct', 'bt-contar');   /* um de cada vez */\n",
+   "para": ""
+  },
+  {
+   "nome": "p6 a Contagem Total abre sem o foco no campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  s.querySelector('.qc').focus();\n",
+   "para": ""
+  },
+  {
+   "nome": "p7 a Contagem Total abre e o botão continua lá",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.hidden = false; s.querySelector('.bt-contar').hidden = true;\n",
+   "para": "  f.hidden = false;\n"
+  },
+  {
+   "nome": "p8 a Contagem Total monta o quadro mas não mostra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  f.hidden = false; s.querySelector('.bt-contar').hidden = true;\n",
+   "para": "  s.querySelector('.bt-contar').hidden = true;\n"
+  },
+  {
+   "nome": "p9 o toque em Fechar da Contagem Total não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'fecharc') fecharContar(i);\n",
+   "para": ""
+  },
+  {
+   "nome": "p10 o toque no botão da Contagem Total não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'abrirc') abrirContar(i);\n",
+   "para": ""
+  },
+  {
+   "nome": "p11 Fechar a Contagem Total sem devolver o foco",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function fecharContar(i){ fecharForma(sub(i), 'ct', 'bt-contar').focus(); }",
+   "para": "function fecharContar(i){ fecharForma(sub(i), 'ct', 'bt-contar'); }"
+  },
+  {
+   "nome": "p12 a Contagem Total aberta sem o Fechar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<button data-acao=\"fecharc\">Fechar</button>",
+   "para": ""
+  },
+  {
+   "nome": "p13 o botão de deletar sem o nome inteiro no title",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " title=\"Não está aqui (deletar)\">",
+   "para": ">"
+  },
+  {
+   "nome": "p14 a aba volta a se chamar Escolher",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<i aria-hidden=\"true\">📋</i> Lista</button>",
+   "para": "<i aria-hidden=\"true\">📋</i> Escolher</button>"
+  },
+  {
+   "nome": "p15 o Mover da posição volta a dizer Quantas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<label class=\"quem\">Quantidade (de ' + esc(x.qtd) + ')<br><input class=\"qm\"",
+   "para": "<label class=\"quem\">Quantas (de ' + esc(x.qtd) + ')<br><input class=\"qm\""
+  },
+  {
+   "nome": "p16 o Mover daqui (produto) volta a dizer Quantas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<label class=\"quem\">Quantidade (de ' + l.qtd + ')",
+   "para": "<label class=\"quem\">Quantas (de ' + l.qtd + ')"
+  },
+  {
+   "nome": "p17 o Mover daqui (produto) volta a dizer Para",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "s.innerHTML = '<div class=\"painel\"><div class=\"linha\"><label class=\"quem\">Nova localização (bipar ou digitar a posição)<br>",
+   "para": "s.innerHTML = '<div class=\"painel\"><div class=\"linha\"><label class=\"quem\">Para (bipe ou digite a posição)<br>"
+  },
+  {
+   "nome": "p18 a quantidade sem cara de botão (o estilo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}\n",
+   "para": "  .qtd{font-size:28px;font-weight:800;min-width:56px;text-align:right}\n"
+  },
+  {
+   "nome": "p19 os botões do produto do tamanho de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .formas>button{align-self:center;padding:6px 11px;font-size:13px}\n",
+   "para": "  .formas>button{align-self:center;padding:9px 12px;font-size:14px}\n"
+  },
+  {
+   "nome": "p20 o quadro aberto não ocupa a linha inteira",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .formas>.forma{flex-basis:100%}\n",
+   "para": ""
+  },
+  {
+   "nome": "p21 no celular some: .cab .tipo{flex:1 1 0;min-width:0;font-size:10",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .cab .tipo{flex:1 1 0;min-width:0;font-size:10px;line-height:1.15;text-wrap:balance}\n",
+   "para": ""
+  },
+  {
+   "nome": "p22 no celular some: .item{gap:9px;padding:9px 0}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item{gap:9px;padding:9px 0}\n",
+   "para": ""
+  },
+  {
+   "nome": "p23 no celular some: .item .nome{font-size:12.5px;line-height:1.2;d",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n",
+   "para": ""
+  },
+  {
+   "nome": "p24 no celular some: .info .ids,.item .quem{white-space:nowrap;over",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}\n",
+   "para": ""
+  },
+  {
+   "nome": "p25 no celular some: .info .ids{font-size:11px;line-height:1.25} .i",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}\n",
+   "para": ""
+  },
+  {
+   "nome": "p26 no celular some: .item .qtd{font-size:20px;min-width:44px;paddi",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item .qtd{font-size:20px;min-width:44px;padding:4px 8px}\n",
+   "para": ""
+  },
+  {
+   "nome": "p27 no celular some: .formas{gap:6px} .formas>button{flex:1 1 auto;",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}\n",
+   "para": ""
+  },
+  {
+   "nome": "p28 no celular a descrição da posição com a letra de antes (não cabe do lado)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .cab .tipo{flex:1 1 0;min-width:0;font-size:10px;",
+   "para": "    .cab .tipo{flex:1 1 0;min-width:0;font-size:12px;"
+  },
+  {
+   "nome": "p29 no celular o nome do produto sem limite de linhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n    .info .ids",
+   "para": "-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}\n    .info .ids"
+  },
+  {
+   "nome": "p30 o toque em Bipar não leva o foco pro campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "verModo(bm.dataset.modo); if (bm.dataset.modo === 'bipar') $('fIr').focus(); return; }",
+   "para": "verModo(bm.dataset.modo); return; }"
+  },
+  {
+   "nome": "p31 qualquer aba rouba o foco pro campo de bipar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (bm.dataset.modo === 'bipar') $('fIr').focus(); return; }",
+   "para": "$('fIr').focus(); return; }"
+  },
+  {
+   "nome": "p32 a aba do mapa volta a se chamar Planta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<i aria-hidden=\"true\">🗺️</i> Mapa</button>",
+   "para": "<i aria-hidden=\"true\">🗺️</i> Planta</button>"
+  },
+  {
+   "nome": "p33 a aba dos locais volta a se chamar Mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<i aria-hidden=\"true\">☰</i> Locais</button>",
+   "para": "<i aria-hidden=\"true\">☰</i> Mapa</button>"
+  },
+  {
+   "nome": "p34 as instruções ainda mandam tocar na Planta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ou toque nela no 🗺️ Mapa.</li>",
+   "para": "ou toque nela na 🗺️ Planta.</li>"
+  },
+  {
+   "nome": "p35 a etiqueta do produto some do card da posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "</button>' + INV.botaoEtiqueta(x) + '</div>' +",
+   "para": "</button>' + '</div>' +"
+  },
+  {
+   "nome": "p36 a etiqueta volta pro meio do texto do produto (a linha cresce)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(f ? '<span class=\"fila\">' + esc(f) + '</span>' : '') + '</div>' +\n      /* 01/12 (12)",
+   "para": "(f ? '<span class=\"fila\">' + esc(f) + '</span>' : '') + INV.botaoEtiqueta(x) + '</div>' +\n      /* 01/12 (12)"
+  },
+  {
+   "nome": "p37 a etiqueta da coluna com o nome inteiro (não cabe)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .lado .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "p38 no celular a etiqueta da coluna sem ser só o ícone",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .lado .etq-produto::before{content:'🏷️';font-size:15px}\n",
+   "para": ""
+  }
+ ]
+}

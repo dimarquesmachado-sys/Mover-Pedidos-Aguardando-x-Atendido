@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l18 (02/12: etiqueta de código de barras nos produtos do mapeamento). l17 (01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
+  LOCALIZAÇÃO (30/11/2026) · build l19 (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
+  l18: 02/12: etiqueta de código de barras nos produtos do mapeamento;
+  l17: 01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
   l16: 01/12: ↩️ DESFAZER o último lançamento de quem está na tela (a barra embaixo da busca) e 🕘 HISTÓRICO (quem, quando, o produto, a posição, o que tinha e quanto ficou);
   l15: no card do PRÉDIO, ◀ ⇄ ▶ pra andar pros vizinhos; apagar e mover perguntam antes numa caixa por cima da tela (a de apagar, vermelha); no celular o foco posto pela tela não chama o teclado; o "Esconder" cheio de amarelo; as instruções numa barrinha que abre;
   l14: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
@@ -83,8 +85,11 @@
   .nome{font-weight:600;line-height:1.3;word-break:break-word}
   .ids{font-size:13px;color:var(--calmo);word-break:break-all}
   .quem{font-size:12px;color:var(--calmo)}
-  .qtd{font-size:28px;font-weight:800;min-width:56px;text-align:right}
-  .qtd small{display:block;font-size:11px;font-weight:500;color:var(--calmo)}
+  /* a coluna da direita do produto: a quantidade e, embaixo dela, a 🏷️ etiqueta (curta — o nome inteiro está no aria-label) */
+  .lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .lado .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}
+  .lado .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}
   .fila{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--pedido);background:#3a2610;border-radius:6px;padding:2px 8px}
   .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
   .painel input{width:140px}
@@ -101,8 +106,10 @@
   .forma button:not(.principal){border-color:var(--campo-borda)}
   .forma .msg{flex-basis:100%;margin-top:0} .forma .msg:empty{display:none}
   /* fora dos quadros: o ➡️ Mover fechado (contorno amarelo, pra se ver que é botão) e o 🗑️ */
-  .formas>button{align-self:center;padding:9px 12px;font-size:14px}
-  .formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .formas{gap:8px}
+  .formas>button{align-self:center;padding:6px 11px;font-size:13px}
+  .formas>button.bt-mover,.formas>button.bt-contar{border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .formas>.forma{flex-basis:100%}
   .resultados button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500}
   .etq-produto,.resultados .etq-produto{display:inline-flex;width:auto;margin:4px 0;padding:5px 9px;min-height:32px;align-items:center;font-size:13px;color:var(--girassol);border-color:var(--campo-borda)}
   .opcao-produto{display:flex;gap:6px;align-items:center}
@@ -367,13 +374,26 @@
     .pl-zoom button{min-width:38px;min-height:32px;padding:4px 10px;font-size:13px}
     /* o topo do card do prédio (e o título dos cards): menor, e o "Prédio inteiro" com a dica do lado */
     .carta-tit{font-size:11px;margin:0 0 4px}
-    .cab{gap:0 8px} .cab .cod{font-size:21px} .cab .tipo{font-size:12px}
+    /* 01/12 (12) — o dono, com o print do celular: "porta palete nível escreve ao lado do código da posição. Pode ficar em
+       2 linhas ao lado, mas não maior que o código": o código não quebra e a descrição vai do lado dele, miúda, em até 2 linhas */
+    .cab{flex-wrap:nowrap;align-items:center;gap:0 6px} .cab .cod{flex:none;font-size:21px;letter-spacing:0;white-space:nowrap}
+    .cab .tipo{flex:1 1 0;min-width:0;font-size:10px;line-height:1.15;text-wrap:balance}
     .pp-andar{gap:6px;margin:8px 0 0}
     .pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}
     .pp-andar button b{font-size:12px} .pp-andar button span{line-height:1.05} .pp-andar button small{font-size:10px}
     .rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}
     .rk-acoes button{flex:none;padding:6px 10px;font-size:13px}
     .rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}
+    /* 01/12 (12) — "diminui a letra do título do produto. Tenta deixar mais encaixado no tamanho da imagem, porque se for um
+       palete com 20 itens ficará bem bagunçado": do lado da foto, o nome miúdo em até 3 linhas, o SKU/EAN e
+       quem contou numa linha cada — o bloco do texto fica da altura da foto */
+    .item{gap:9px;padding:9px 0}
+    .item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+    .info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}
+    .item .qtd{font-size:20px;min-width:44px;padding:4px 8px}
+    .lado .etq-produto::before{content:'🏷️';font-size:15px}
+    .formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}
   }
 </style>
 </head>
@@ -404,9 +424,9 @@
        submenu escolhe o que aparece logo embaixo dele -->
   <div class="modos" role="tablist" aria-label="Como achar o lugar">
     <button type="button" role="tab" data-modo="bipar" aria-selected="false"><i aria-hidden="true">🔎</i> Bipar</button>
-    <button type="button" role="tab" data-modo="planta" aria-selected="false"><i aria-hidden="true">🗺️</i> Planta</button>
-    <button type="button" role="tab" data-modo="mapa" aria-selected="false"><i aria-hidden="true">☰</i> Endereços</button>
-    <button type="button" role="tab" data-modo="escolher" aria-selected="false"><i aria-hidden="true">📋</i> Escolher</button>
+    <button type="button" role="tab" data-modo="planta" aria-selected="false"><i aria-hidden="true">🗺️</i> Mapa</button>
+    <button type="button" role="tab" data-modo="mapa" aria-selected="false"><i aria-hidden="true">☰</i> Locais</button>
+    <button type="button" role="tab" data-modo="escolher" aria-selected="false"><i aria-hidden="true">📋</i> Lista</button>
     <button type="button" role="tab" data-modo="tudo" aria-selected="false"><i aria-hidden="true">📦</i> <span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span></button>
     <button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>
   </div>
@@ -455,7 +475,7 @@
     <div class="instr-corpo">
       <h3>Contar uma posição</h3>
       <ol>
-        <li>Bipe a etiqueta da <b>posição</b> (ou a placa da coluna) — ou toque nela na 🗺️ Planta.</li>
+        <li>Bipe a etiqueta da <b>posição</b> (ou a placa da coluna) — ou toque nela no 🗺️ Mapa.</li>
         <li>Bipe o <b>produto</b> que está lá.</li>
         <li>Lance <b>quanto tem NAQUELA posição</b>: bipe cada unidade, ou digite o total e Enter.</li>
         <li>Repita pra cada produto da posição.</li>
@@ -464,7 +484,7 @@
       <ul>
         <li><b>✏️ Contagem Total</b> — troca a quantidade daquela posição pelo número lançado (<b>não soma</b>).</li>
         <li><b>➡️ Mover</b> — leva de uma posição pra outra: bipe ou escolha o destino e diga quantas.</li>
-        <li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>
+        <li><b>🗑️ Deletar</b> (não está aqui) — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>
       </ul>
       <h3>Errou? Quer conferir?</h3>
       <ul>
@@ -662,18 +682,26 @@ function desenharLocal(){
     h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
       '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
       (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
-      (f ? '<span class="fila">' + esc(f) + '</span>' : '') + INV.botaoEtiqueta(x) + '</div><div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div>' +
+      (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div>' +
+      /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
+         número": o número é um botão (o toque abre a ✏️ Contagem Total daquele produto) */
+      /* a 🏷️ etiqueta do produto (02/12) fica embaixo da quantidade, na coluna da direita: a linha dos botões não cresce */
+      '<div class="lado"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) + '</div>' +
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
          ele se chama "Contagem Total" (o dono, 01/12: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas
          entenderem ao invés de contei"); o
-         ➡️ Mover é um botão — o formulário dele é montado no toque (abrirMover) */
+         ➡️ Mover é um botão — o formulário dele é montado no toque (abrirMover).
+         01/12 (12) — o dono voltou atrás, pensando nas posições cheias: "eu tinha falado pra deixar aberto o espaço de
+         contagem total, mas melhor fazer botão menor que se expande. O mover e o deletar, também transforma em botões
+         menores… quando tiver paletes, posições com muitos itens, vai ficar muito longo e grande tudo". Os TRÊS são botões
+         pequenos numa linha só; a ✏️ Contagem Total e o ➡️ Mover abrem o formulário no toque (um de cada vez por produto) */
       '<div class="sub formas">' +
-      '<div class="forma"><b>✏️ Contagem Total</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
-      '<button class="principal" data-acao="salvarq">Salvar</button><div class="msg" data-mc></div></div>' +
-      '<button class="bt-mover" data-acao="abrirm">➡️ Mover</button><div class="forma mv" hidden></div>' +
-      '<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button></div></div>';
+      '<button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button>' +
+      '<button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
+      '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button>' +
+      '<div class="forma ct" hidden></div><div class="forma mv" hidden></div></div></div>';
   });
   $('local').innerHTML = h; $('local').hidden = false;
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
@@ -808,13 +836,13 @@ async function recarregar(feito, vez, cod, semRolar){
   if ($('fAdd')) $('fAdd').focus(semRolar ? { preventScroll: true } : undefined);
 }
 
-/* ── ações em cada produto da posição: o ✏️ Contei já está na tela (desenharLocal) e o ➡️ Mover abre no toque
+/* ── ações em cada produto da posição: a ✏️ Contagem Total (abrirContar) e o ➡️ Mover abrem no toque
    (abrirMover), cada um com o campo e o aviso DELE (.qc / [data-mc] e .para + .qm / [data-mm]) ── */
 function sub(i){ return $('local').querySelector('.item[data-i="' + i + '"] .sub'); }
 
 /* O DESTINO PELA LISTA (prédio → posição), pros dois Mover da tela (o do card da posição e o "Mover daqui" do produto) —
    o dono, 01/12: "esse local do mover, possibilita um dropdown também, pra não precisar digitar, se estiver longe da
-   posição, a pessoa conseguir escolher da lista". Escolher a posição escreve ela no "Para" e leva pro "Quantas", com o
+   posição, a pessoa conseguir escolher da lista". Escolher a posição escreve ela no "Para" e leva pra "Quantidade", com o
    número selecionado (digitar troca, em vez de emendar). A posição de ORIGEM não entra na lista (mover pra ela mesma o
    servidor recusa). `predio` (opcional) já vem escolhido: o prédio onde a pessoa está */
 function htmlEscolhaDestino(){
@@ -831,25 +859,39 @@ function ligarEscolhaDestino(s, para, q, origem, predio){
   spos.addEventListener('change', (ev) => { if (ev.target.value) { para.value = ev.target.value; q.focus(); q.select(); } });
   if (porCodigo[predio]) { sp.value = predio; posicoes(predio); }
 }
-/* o ➡️ Mover de um produto da posição: fechado é um botão; aberto, o formulário (Para, a lista, Quantas) no lugar dele.
-   O "Quantas" nasce VAZIO, aqui e no "Mover daqui" do produto — o dono, 01/12: "tira o número que já vem pré configurado
+/* o ➡️ Mover de um produto da posição: fechado é um botão; aberto, o formulário (Nova localização, a lista, Quantidade) no lugar dele.
+   A "Quantidade" nasce VAZIA, aqui e no "Mover daqui" do produto — o dono, 01/12: "tira o número que já vem pré configurado
    puxando a quantidade total do apartamento para o produto. deixa a pessoa digitar. não faça vir já puxando um número" */
 function abrirMover(i){
   const x = atual.itens[i], s = sub(i), f = s.querySelector('.mv'), cod = atual.endereco.codigo;
-  f.innerHTML = '<b>➡️ Mover</b><label class="quem">Para (bipe ou digite a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
+  f.innerHTML = '<b>➡️ Mover</b><label class="quem">Nova localização (bipar ou digitar a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
     htmlEscolhaDestino() +
-    '<label class="quem">Quantas (de ' + esc(x.qtd) + ')<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
+    '<label class="quem">Quantidade (de ' + esc(x.qtd) + ')<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
     '<button class="principal" data-acao="salvarm">Mover</button><button data-acao="fecharm">Fechar</button><div class="msg" data-mm></div>';
+  fecharForma(s, 'ct', 'bt-contar');   /* um de cada vez */
   f.hidden = false; s.querySelector('.bt-mover').hidden = true;
   const para = s.querySelector('.para');
   ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));
   semTeclado(para);
   para.focus();
 }
-function fecharMover(i){
-  const s = sub(i), f = s.querySelector('.mv'), bt = s.querySelector('.bt-mover');
-  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();
+function fecharForma(s, forma, botao){
+  const f = s.querySelector('.' + forma), bt = s.querySelector('.' + botao);
+  f.innerHTML = ''; f.hidden = true; bt.hidden = false;
+  return bt;
 }
+function fecharMover(i){ fecharForma(sub(i), 'mv', 'bt-mover').focus(); }
+/* a ✏️ Contagem Total de um produto da posição: fechada é um botão; aberta, o campo e o Salvar no lugar dele (o campo
+   nasce com o foco — a pessoa tocou pra digitar ou bipar a quantidade) */
+function abrirContar(i){
+  const x = atual.itens[i], s = sub(i), f = s.querySelector('.ct');
+  fecharForma(s, 'mv', 'bt-mover');   /* um de cada vez */
+  f.innerHTML = '<b>✏️ Contagem Total</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+    '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>';
+  f.hidden = false; s.querySelector('.bt-contar').hidden = true;
+  s.querySelector('.qc').focus();
+}
+function fecharContar(i){ fecharForma(sub(i), 'ct', 'bt-contar').focus(); }
 function salvarContei(i){
   const x = atual.itens[i], s = sub(i);
   campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mc]'), () => gravarContei(i));   /* bipe do próprio produto soma aqui também */
@@ -870,7 +912,7 @@ async function salvarMover(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mm]');
   const para = s.querySelector('.para').value.trim(), v = s.querySelector('.qm').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
-  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) { aviso(m, '⚠️ digite quantas vai mover (1 a ' + x.qtd + ')', 'erro'); return; }
+  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) { aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + x.qtd + ')', 'erro'); return; }
   const vez = vezTela, cod = atual.endereco.codigo;
   perguntarMover(x, cod, para, Number(v), x.qtd, async () => {
     if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */
@@ -885,7 +927,7 @@ async function salvarMover(i){
   });
 }
 /* o Enter nos campos do produto (um ouvinte só, no card da posição): no Contei grava (ou soma o bipe); com o Mover aberto,
-   no "Para" pula pro "Quantas" e no "Quantas" move */
+   na "Nova localização" pula pra "Quantidade" e na "Quantidade" move */
 function teclaNaPosicao(ev){
   if (ev.key !== 'Enter') return;
   const c = ev.target, item = c && c.closest ? c.closest('.item[data-i]') : null;
@@ -1180,7 +1222,9 @@ async function imprimirDoMapa(bt){
 /* ── cliques (um ouvinte só: nada de onclick montado em string com SKU dentro) ── */
 document.addEventListener('click', (ev) => {
   const bm = ev.target.closest('button[data-modo]');
-  if (bm) { verModo(bm.dataset.modo); return; }
+  /* 01/12 (12) — o dono: "quando eu bater Bipar, leva o cursor dentro da barrinha de pesquisa, mas sem abrir o teclado
+     numérico do celular": o foco vai pro campo (pronto pro leitor); o teclado só sobe se a pessoa tocar nele (semTeclado) */
+  if (bm) { verModo(bm.dataset.modo); if (bm.dataset.modo === 'bipar') $('fIr').focus(); return; }
   const bt = ev.target.closest('button[data-acao]');
   if (!bt) return;
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
@@ -1192,6 +1236,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);
+  else if (a === 'abrirc') abrirContar(i);
+  else if (a === 'fecharc') fecharContar(i);
   else if (a === 'fecharm') fecharMover(i);
   else if (a === 'tirar') tirar(i);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
@@ -1231,7 +1277,7 @@ async function carregarPlanta(){
     marcar(); ajustarPlanta();
     /* abriram uma posição antes de a planta chegar: o prédio dela não tinha como desenhar — agora tem (Codex #1034) */
     if (predioAberto) desenharPredio();
-  } catch (e) { msg('msgIr', '⚠️ a planta não carregou: ' + e.message, 'erro'); }
+  } catch (e) { msg('msgIr', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
 }
 /* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
 let vezTudo = 0;
@@ -1257,7 +1303,7 @@ function avisoTudo(){
 }
 function mostrarErroTudo(){
   const a = $('avisoTudo');
-  a.innerHTML = erroTudo ? '⚠️ o estoque contado não carregou (' + esc(erroTudo) + ') — a planta está sem as cores e o prédio sem os números ' +
+  a.innerHTML = erroTudo ? '⚠️ o estoque contado não carregou (' + esc(erroTudo) + ') — o mapa está sem as cores e o prédio sem os números ' +
     '<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>' : '';
   a.hidden = !erroTudo;
 }
@@ -1431,9 +1477,9 @@ function lugarSub(i){ return $('produto').querySelector('.lugar[data-l="' + i + 
 function abrirMoverProduto(i){
   const l = produtoAtual && produtoAtual.locais[i], s = lugarSub(i);
   if (!l || !s) return;
-  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Para (bipe ou digite a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
+  s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Nova localização (bipar ou digitar a posição)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
     htmlEscolhaDestino() +
-    '<label class="quem">Quantas (de ' + l.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
+    '<label class="quem">Quantidade (de ' + l.qtd + ')<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
     '<button class="principal" data-acao="salvar-mp" data-l="' + i + '">Mover</button></div><div class="msg" data-m></div></div>';
   const para = s.querySelector('.para'), q = s.querySelector('.q');
   ligarEscolhaDestino(s, para, q, l.endereco);
@@ -1447,7 +1493,7 @@ async function salvarMoverProduto(i){
   if (!l || !s) return;
   const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
-  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite quantas vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
+  if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
   const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;
   perguntarMover(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {
     if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */

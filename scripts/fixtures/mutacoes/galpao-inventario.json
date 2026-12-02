@@ -393,8 +393,8 @@
   {
    "nome": "o1 a planta chegou e o prédio aberto antes não aparece",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (predioAberto) desenharPredio();\n  } catch (e) { msg('msgIr', '⚠️ a planta não carregou",
-   "para": "  } catch (e) { msg('msgIr', '⚠️ a planta não carregou"
+   "de": "    if (predioAberto) desenharPredio();\n  } catch (e) { msg('msgIr', '⚠️ o mapa não carregou",
+   "para": "  } catch (e) { msg('msgIr', '⚠️ o mapa não carregou"
   },
   {
    "nome": "o2 digitou o prédio antes da planta: vira produto",

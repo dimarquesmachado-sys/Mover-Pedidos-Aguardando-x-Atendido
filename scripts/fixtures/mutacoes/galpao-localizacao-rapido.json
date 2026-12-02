@@ -117,14 +117,14 @@
   {
    "nome": "t2 o Mover sem o campo do destino na tela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)",
-   "para": "</label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)"
+   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade (de ' + esc(x.qtd)",
+   "para": "</label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade (de ' + esc(x.qtd)"
   },
   {
-   "nome": "t4 o (deletar) some do botão",
+   "nome": "t4 o botão de deletar sem dizer Deletar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "🗑️ Não está aqui (deletar)</button></div></div>';",
-   "para": "🗑️ Não está aqui</button></div></div>';"
+   "de": "title=\"Não está aqui (deletar)\">🗑️ Deletar</button>",
+   "para": "title=\"Não está aqui (deletar)\">🗑️ Não está aqui</button>"
   },
   {
    "nome": "t5 o card da posição sem título",

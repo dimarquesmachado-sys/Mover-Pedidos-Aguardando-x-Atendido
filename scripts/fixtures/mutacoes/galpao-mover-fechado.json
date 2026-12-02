@@ -9,8 +9,8 @@
   {
    "nome": "v1 o Mover nasce aberto (o quadro sem o hidden)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<button class=\"bt-mover\" data-acao=\"abrirm\">➡️ Mover</button><div class=\"forma mv\" hidden></div>'",
-   "para": "<button class=\"bt-mover\" data-acao=\"abrirm\">➡️ Mover</button><div class=\"forma mv\"></div>'"
+   "de": "<div class=\"forma ct\" hidden></div><div class=\"forma mv\" hidden></div>",
+   "para": "<div class=\"forma ct\" hidden></div><div class=\"forma mv\"></div>"
   },
   {
    "nome": "v2 abrir não mostra o quadro",
@@ -87,26 +87,26 @@
   {
    "nome": "v14 Fechar não esvazia o quadro",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
-   "para": "  f.hidden = true; bt.hidden = false; bt.focus();"
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false;\n  return bt;",
+   "para": "  f.hidden = true; bt.hidden = false;\n  return bt;"
   },
   {
    "nome": "v15 Fechar não esconde o quadro",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
-   "para": "  f.innerHTML = ''; bt.hidden = false; bt.focus();"
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false;\n  return bt;",
+   "para": "  f.innerHTML = ''; bt.hidden = false;\n  return bt;"
   },
   {
    "nome": "v16 Fechar não devolve o botão",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
-   "para": "  f.innerHTML = ''; f.hidden = true; bt.focus();"
+   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false;\n  return bt;",
+   "para": "  f.innerHTML = ''; f.hidden = true;\n  return bt;"
   },
   {
    "nome": "v17 Fechar sem devolver o foco pro botão",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false; bt.focus();",
-   "para": "  f.innerHTML = ''; f.hidden = true; bt.hidden = false;"
+   "de": "function fecharMover(i){ fecharForma(sub(i), 'mv', 'bt-mover').focus(); }",
+   "para": "function fecharMover(i){ fecharForma(sub(i), 'mv', 'bt-mover'); }"
   },
   {
    "nome": "v18 o toque no ➡️ Mover não abre",
@@ -141,14 +141,14 @@
   {
    "nome": "v23 o Mover da posição sem a lista de destinos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)",
-   "para": "    '<label class=\"quem\">Quantas (de ' + esc(x.qtd)"
+   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade (de ' + esc(x.qtd)",
+   "para": "    '<label class=\"quem\">Quantidade (de ' + esc(x.qtd)"
   },
   {
    "nome": "v24 o Mover daqui (produto) sem a lista de destinos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantas (de ' + l.qtd",
-   "para": "    '<label class=\"quem\">Quantas (de ' + l.qtd"
+   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade (de ' + l.qtd",
+   "para": "    '<label class=\"quem\">Quantidade (de ' + l.qtd"
   },
   {
    "nome": "v25 o Mover daqui deixa a origem na lista",
@@ -157,15 +157,15 @@
    "para": "  ligarEscolhaDestino(s, para, q);"
   },
   {
-   "nome": "v26 o Para do Mover volta a dizer só \"bipe\"",
+   "nome": "v26 a Nova localização do Mover volta a dizer só \"bipar\"",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<b>➡️ Mover</b><label class=\"quem\">Para (bipe ou digite a posição)<br><input class=\"para\"",
-   "para": "<b>➡️ Mover</b><label class=\"quem\">Para (bipe a posição)<br><input class=\"para\""
+   "de": "<b>➡️ Mover</b><label class=\"quem\">Nova localização (bipar ou digitar a posição)<br><input class=\"para\"",
+   "para": "<b>➡️ Mover</b><label class=\"quem\">Nova localização (bipar a posição)<br><input class=\"para\""
   },
   {
    "nome": "v27 o botão do Mover sem contorno (a linha fina dos cards)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}\n",
+   "de": "  .formas>button.bt-mover,.formas>button.bt-contar{border-color:var(--girassol);color:var(--girassol);background:transparent}\n",
    "para": ""
   },
   {
@@ -187,10 +187,10 @@
    "para": ""
   },
   {
-   "nome": "v31 o Contei nasce fechado junto (some o campo)",
+   "nome": "v31 a Contagem Total nasce com o quadro à mostra (sem o hidden)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<input class=\"qc\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"bipe ou digite\"></label>' +\n      '<button class=\"principal\" data-acao=\"salvarq\">Salvar</button>",
-   "para": "</label>' +\n      '<button class=\"principal\" data-acao=\"salvarq\">Salvar</button>"
+   "de": "<div class=\"forma ct\" hidden></div>",
+   "para": "<div class=\"forma ct\"></div>"
   },
   {
    "nome": "v32 o Mover daqui (produto) volta a vir com a quantidade preenchida",
@@ -213,13 +213,13 @@
   {
    "nome": "v35 o aviso da quantidade sem dizer o que fazer",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "aviso(m, '⚠️ digite quantas vai mover (1 a ' + x.qtd + ')', 'erro'); return; }",
+   "de": "aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + x.qtd + ')', 'erro'); return; }",
    "para": "aviso(m, '⚠️ quantidade inválida', 'erro'); return; }"
   },
   {
    "nome": "v36 Mover daqui: o aviso da quantidade sem dizer o que fazer",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "aviso(m, '⚠️ digite quantas vai mover (1 a ' + l.qtd + ')', 'erro'); return; }",
+   "de": "aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + l.qtd + ')', 'erro'); return; }",
    "para": "aviso(m, '⚠️ quantidade de 1 a ' + l.qtd, 'erro'); return; }"
   },
   {
