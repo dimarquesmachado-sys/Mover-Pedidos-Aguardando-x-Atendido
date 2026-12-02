@@ -90,6 +90,26 @@ assert.ok(h.includes('▾ Esconder os produtos do nível 02<small>nada contado</
 /* quantas caixas no desenho: 1 · 2 a 4 · 5 a 11 · 12 ou mais (é desenho, não conta). No porta-palete, empilhadas no palete */
 const SEIS = { codigo: 'X-01', tipo: 'palete', niveis: 6, aptos: 1 }, ixSeis = INV.indexar([{ sku: 'K', nome: 'K', locais: [1, 2, 4, 5, 11, 12].map((q, i) => ({ endereco: 'X-01-0' + (i + 1) + '-01', qtd: q })) }]);
 assert.deepStrictEqual(vaos(INV.vistaPredio(SEIS, ixSeis, {})).reverse().map((x) => x.dentro.replace(/^<span class="chip">[^<]+<\/span>/, '')), [CX([1]), CX([2]), CX([2]), CX([1, 2]), CX([1, 2]), CX([2, 2])]);
+/* 02/12 — POSIÇÃO QUE SAIU DA PLANTA (o dono, no galpão: "mudamos o estoque aqui. B-04 tem q tirar o nível 7"): o B-04
+   agora tem 6 níveis; o que ficou contado no nível 07 não some do card — vem o aviso, com o botão de abrir cada posição */
+{ const B04 = P.predio('B-04'), ixB = INV.indexar([
+    { sku: 'S1', nome: 'S1', locais: [{ endereco: 'B-04-07-02', qtd: 3 }, { endereco: 'B-04-01-01', qtd: 2 }, { endereco: 'B-02-07-01', qtd: 9 }] },
+    { sku: 'S2', nome: 'S2', locais: [{ endereco: 'B-04-07-01', qtd: 4 }, { endereco: 'B-04-07-02', qtd: 1 }, { endereco: 'B-04-08-01', qtd: 0 }] }]);
+  assert.strictEqual(B04.niveis, 6, 'o B-04 tem 6 níveis');
+  const hb = INV.vistaPredio(B04, ixB, {});
+  assert.ok(!hb.includes('NÍVEL 07') && hb.includes('NÍVEL 06'), 'o desenho para no nível 06');
+  const fora = [...hb.matchAll(/<div class="pp-fora" role="alert">([^<]+)<div>(.*?)<\/div><\/div>/g)];
+  assert.deepStrictEqual(fora.map((m) => [m[1], [...m[2].matchAll(/<button type="button" class="etq" data-acao="abrir" data-end="([^"]+)">([^<]+)<\/button>/g)].map((b) => b[1] + '=' + b[2])]),
+    [['⚠️ Tem produto contado em posição que não existe mais neste prédio — abra e mova pro lugar certo:', ['B-04-07-01=B-04-07-01 · 4 un.', 'B-04-07-02=B-04-07-02 · 4 un.']]],
+    'as duas posições do nível 07, em ordem, com o total de cada (os dois SKUs somados); a do B-02 e a de quantidade 0 não entram');
+  assert.ok(hb.indexOf('class="pp-fora"') < hb.indexOf('<div class="pp-duas'), 'o aviso vem antes do desenho');
+  assert.ok(!INV.vistaPredio(B04, INV.indexar([{ sku: 'S1', locais: [{ endereco: 'B-04-06-02', qtd: 3 }] }]), {}).includes('pp-fora'), 'tudo dentro da planta: sem aviso');
+  assert.ok(!INV.vistaPredio(B04, null, {}).includes('pp-fora'), 'sem o índice: sem aviso (não sabe)');
+  const dv = INV.vistaPredio(B04, ixB, { separado: true });
+  assert.ok(dv.predio.includes('B-04-07-01 · 4 un.'), 'no card separado também');
+  /* o J-02 virou 1 palete só: o que ficou no apartamento 02 também avisa */
+  const hj = INV.vistaPredio(P.predio('J-02'), INV.indexar([{ sku: 'J', nome: 'J', locais: [{ endereco: 'J-02-02-02', qtd: 5 }, { endereco: 'J-02-02-01', qtd: 1 }] }]), {});
+  assert.ok(hj.includes('data-end="J-02-02-02">J-02-02-02 · 5 un.</button>') && !hj.includes('data-end="J-02-02-01">J-02-02-01 ·'), 'J-02: o apartamento 02 que saiu'); }
 /* PRÉDIO DE 1 APARTAMENTO: um vão só, sem a linha dos nomes; a 1ª viga com a ▼ e a ▲ */
 h = INV.vistaPredio(P.predio('D-01'), INV.indexar([]), {});
 assert.ok(h.includes('<div class="pp-duas palete" style="--aptos:1">') && !h.includes('pp-aptos') && !/esquerda|direita/.test(h));
@@ -135,7 +155,7 @@ assert.ok(INV.tudoHtml(ix, 'zzz').html.includes('Nada contado com "zzz".') && IN
 assert.ok(!/data-end="A-02-04-01"/.test(INV.tudoHtml(ix, 'arruela').html), 'lugar com 0 não aparece');
 /* escolher */
 const op = INV.opcoesPredios(P.ruas());
-assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 127]);
+assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 128]);
 assert.ok(op.indexOf('value="A-01"') < op.indexOf('value="A-02"'), 'na ordem do prédio');
 const pp = INV.opcoesPosicoes(A02);
 assert.deepStrictEqual([(pp.match(/<option/g) || []).length, /^<option value="P">A-02 · prédio inteiro/.test(pp), pp.indexOf('value="N:1"') < pp.indexOf('value="N:2"') && pp.indexOf('value="N:2"') < pp.indexOf('value="N:6"'), pp.includes('value="A-02-06-02"')], [1 + 6 + 12, true, true, true]);
@@ -1083,7 +1103,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l26 \(/.test(HTML)); }
+    assert.ok(/· build l27 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */

@@ -154,7 +154,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const op = t.el('pRua').innerHTML;
   assert.deepStrictEqual([...op.matchAll(/<option value="([^"]*)">/g)].map((m) => m[1]), [''].concat(P.ruas().map((r) => r.rua), ['*']));
   assert.ok(op.includes('<option value="A">Rua A · porta-palete · 19 prédios · 186 posições</option>') && op.includes('<option value="G">Rua G · estante · 8 prédios · 34 posições</option>') &&
-    op.includes('<option value="*">GALPÃO INTEIRO · 12 ruas · 874 posições</option>'), op.slice(0, 200));
+    op.includes('<option value="*">GALPÃO INTEIRO · 12 ruas · 879 posições</option>'), op.slice(0, 200));
   assert.deepStrictEqual([t.el('btPrimVer').disabled, t.el('btPrimImprimir').disabled], [true, true]);
   await t.caixa.primConferir(); await t.caixa.primImprimir();
   assert.strictEqual(t.gerar(false).length + t.gerar(true).length, 0, 'sem rua escolhida, nada sai');
@@ -315,17 +315,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(g.gerar(false).every((p) => P.enderecosDosPredios(p.corpo.predios).enderecos.length <= 400), 'nenhum pedido passa do teto do servidor');
     const r = g.el('resumoPrim').innerHTML;
     assert.ok(r.includes('<div><b>Rua F:</b> 4 placas de coluna (10×15 cm, vertical) + 10 etiquetas de posição (10×15 cm, horizontal)</div>') && r.includes('<div><b>Rua K:</b> 18 etiquetas de bandeja (4×2,5 cm, horizontal)</div>') &&
-      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 984 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 160</div>'), r.slice(-200));
-    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (1144)', 'confira os rolos e mande: 1144 etiquetas em 12 ruas']);
+      r.endsWith('<div><b>Na Zebra (rolo 10×15 cm):</b> 990 · <b>Na impressora pequena (Pequena, rolo 4×2,5 cm):</b> 160</div>'), r.slice(-200));
+    assert.deepStrictEqual([g.el('btPrimImprimir').textContent, g.el('msgPrim').textContent], ['🖨️ Imprimir tudo (1150)', 'confira os rolos e mande: 1150 etiquetas em 12 ruas']);
     await g.caixa.primImprimir(); await folga();
     assert.deepStrictEqual(g.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), ruas, 'cadastra rua por rua');
     assert.deepStrictEqual([g.saiu().length, g.saiu().filter((x) => x[0] === 'Pequena').length, g.saiu().filter((x) => x[0] === 'Pequena').every((x) => /^4x2\.5:/.test(x[1])), g.saiu().filter((x) => x[0] !== 'Pequena').some((x) => /^4x2\.5:/.test(x[1]))],
-      [1144, 160, true, false], 'as 160 bandejas na pequena, o resto na Zebra (714 posições + 270 placas de porta-palete)');
+      [1150, 160, true, false], 'as 160 bandejas na pequena, o resto na Zebra (719 posições + 271 placas de porta-palete)');
     assert.deepStrictEqual([...new Set(g.saiu().map((x) => x[1].replace(/^[^:]+:([A-Z]+)-.*/, '$1')))], ruas, 'as ruas saem na ordem');
-    assert.strictEqual(g.el('msgPrim').textContent, '✅ enviado pra impressora: 12 ruas (A, B, C, D, E, F, G, H, J, K, L, M) · 874 endereço(s) novo(s) cadastrado(s)');
+    assert.strictEqual(g.el('msgPrim').textContent, '✅ enviado pra impressora: 12 ruas (A, B, C, D, E, F, G, H, J, K, L, M) · 879 endereço(s) novo(s) cadastrado(s)');
     /* só o que é de porta-palete: as ruas de estante ficam de fora (não é erro) */
     marcar(g, 'pPosEstante', false); await g.caixa.primConferir();
-    assert.ok(!g.el('resumoPrim').innerHTML.includes('Rua G') && g.el('msgPrim').textContent === 'confira os rolos e mande: 984 etiquetas em 7 ruas'); }
+    assert.ok(!g.el('resumoPrim').innerHTML.includes('Rua G') && g.el('msgPrim').textContent === 'confira os rolos e mande: 990 etiquetas em 7 ruas'); }
 
   /* ── nada do que está marcado existe na rua: diz, e não libera ── */
   { const s = montar(); await folga();
@@ -395,7 +395,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { const s = montar(); await folga();
     escolher(s, '*'); marcar(s, 'pPosPalete', false); await s.caixa.primConferir(); await s.caixa.primPdf(); await folga();
     const arqs = await s.baixados();
-    assert.deepStrictEqual(arqs.map((a) => [a.nome, a.mm, a.paginas.length, a.titulo]), [['etiquetas-galpao-rolo-10x15.pdf', ['100x150'], 270, 'Etiquetas do galpão · galpão inteiro · rolo 10×15 cm'], ['etiquetas-galpao-rolo-4x2.5.pdf', ['40x25'], 160, 'Etiquetas do galpão · galpão inteiro · rolo 4×2,5 cm']]);
+    assert.deepStrictEqual(arqs.map((a) => [a.nome, a.mm, a.paginas.length, a.titulo]), [['etiquetas-galpao-rolo-10x15.pdf', ['100x150'], 271, 'Etiquetas do galpão · galpão inteiro · rolo 10×15 cm'], ['etiquetas-galpao-rolo-4x2.5.pdf', ['40x25'], 160, 'Etiquetas do galpão · galpão inteiro · rolo 4×2,5 cm']]);
     assert.deepStrictEqual(s.gerar(true).map((p) => p.corpo.predios[0].split('-')[0]), P.ruas().map((r) => r.rua), 'cadastra rua por rua, na ordem');
     assert.deepStrictEqual([...new Set(arqs[0].paginas.map((x) => x.replace(/^placa:([A-Z]+)-.*/, '$1')))], ['A', 'B', 'C', 'D', 'E', 'F', 'J'], 'as placas na ordem das ruas'); }
   /* parou no meio (a rua C deu conflito no cadastro): NENHUM arquivo é baixado — e a tela diz onde parou */

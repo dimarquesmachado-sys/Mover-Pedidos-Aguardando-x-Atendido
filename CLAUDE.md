@@ -99,6 +99,14 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   `scripts/teste-galpao-versao.js` não passa com a marca velha.
 - Ao pedir o merge, dizer QUAL versão vai aparecer na tela depois dele — é assim que o dono confere se o que pediu entrou.
 
+**Medidas do galpão pra etiqueta (o dono — 02/12/2026)**
+- "a bandeja, a altura das estantes, elas tem 3cm de altura" → a etiqueta da bandeja tem no máximo **3 cm de altura**
+  (a de hoje é 4×2,5 cm: cabe).
+- "a largura da coluna das estantes, onde iria a placa de coluna, tem 3,4cm" → etiqueta na coluna da estante tem no
+  máximo **3,4 cm de largura**. A placa de coluna de hoje (10×15 na vertical = 10 cm de largura) não cabe ali — ela é
+  opcional e vem desmarcada na 1ª impressão.
+- As medidas também estão no cabeçalho de `lib/galpao-planta.js` (a planta: ruas, prédios, níveis).
+
 ## Documentação viva
 
 - Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.
