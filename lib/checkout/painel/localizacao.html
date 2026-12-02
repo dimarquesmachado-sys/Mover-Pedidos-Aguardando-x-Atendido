@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l19 (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
+  LOCALIZAÇÃO (30/11/2026) · build l20 (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
+  l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
   l18: 02/12: etiqueta de código de barras nos produtos do mapeamento;
   l17: 01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
   l16: 01/12: ↩️ DESFAZER o último lançamento de quem está na tela (a barra embaixo da busca) e 🕘 HISTÓRICO (quem, quando, o produto, a posição, o que tinha e quanto ficou);
@@ -196,7 +197,7 @@
   .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   .modos i{font-style:normal} .modos .so-cel{display:none}   /* (o ícone e o nome curto: pro celular, embaixo) */
   select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
-  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px}
+  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px;touch-action:pan-x pan-y}
   /* 01/12 — o zoom da planta: − + e "ver inteira" (o galpão todo na largura da tela); a faixa fica parada quando a planta rola de lado */
   .pl-zoom{position:sticky;left:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-bottom:6px}
   .pl-zoom button{min-width:44px;min-height:38px;padding:6px 12px;font-size:15px;font-weight:700}
@@ -1447,6 +1448,10 @@ function ajustarPlanta(){
 /* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️ Endereços */
 let zoomPl = null;
 try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }
+/* 02/12 — a PINÇA no celular (dois dedos no mapa aumentam e diminuem, entre o "ver inteira" e o máximo do +): a peça é a
+   do mapa (mapa-galpao.ligarPinca); o zoom escolhido fica guardado como o do − e do + */
+M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); },
+  guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });
 function zoomPlanta(qual){
   const e = ajustarPlanta();
   if (!e) return;
