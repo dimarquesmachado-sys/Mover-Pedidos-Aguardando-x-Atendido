@@ -225,13 +225,13 @@
   {
    "nome": "p37 a etiqueta da coluna com o nome inteiro (não cabe)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .lado .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}\n",
+   "de": "  .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}\n",
    "para": ""
   },
   {
    "nome": "p38 no celular a etiqueta da coluna sem ser só o ícone",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .lado .etq-produto::before{content:'🏷️';font-size:15px}\n",
+   "de": "    .lado-qtd .etq-produto::before{content:'🏷️';font-size:15px}\n",
    "para": ""
   }
  ]

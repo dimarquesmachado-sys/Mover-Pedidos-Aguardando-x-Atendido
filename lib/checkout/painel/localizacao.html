@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l20 (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
+  LOCALIZAÇÃO (30/11/2026) · build l21 (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
+  l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
   l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
   l18: 02/12: etiqueta de código de barras nos produtos do mapeamento;
   l17: 01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
@@ -87,9 +88,9 @@
   .ids{font-size:13px;color:var(--calmo);word-break:break-all}
   .quem{font-size:12px;color:var(--calmo)}
   /* a coluna da direita do produto: a quantidade e, embaixo dela, a 🏷️ etiqueta (curta — o nome inteiro está no aria-label) */
-  .lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
-  .lado .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}
-  .lado .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}
+  .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
   button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}
   .fila{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--pedido);background:#3a2610;border-radius:6px;padding:2px 8px}
   .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
@@ -359,6 +360,40 @@
     .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* (15 no celular comum, 14 nos de 360 px) */
     .top .wms,.top .empresa{display:none}
   }
+  /* 02/12 — SEM EXAGERO DE ESPAÇO (vale como padrão das telas). O dono, do notebook: "deixa tudo na mesma linha… você gasta
+     espaço demais", "faz um botão, não faz essa barra gigante", "entenda, faça as coisas sem exagerar espaço. Torna isso
+     padrão. Não quero nada exagerado", "coloca uma separação entre os produtos, porque a linha que tem quase não dá pra
+     ver", "quando eu seleciono um nível, você podia abrir ao lado e não embaixo" e "os botões em cada produto não precisam
+     ficar embaixo gastando mais 1 linha". Este bloco vem DEPOIS das regras de cada peça (ganha delas) e ANTES do celular */
+  /* o alto do card do prédio: código · descrição · ◀ ⇄ ▶ pequenos · o botão de ver/esconder a lista — uma linha, alinhados no meio */
+  .pp-topo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+  .pp-topo .cab{align-items:center}
+  .pp-andar{display:flex;gap:6px;margin:0}
+  .pp-andar button{min-height:0;padding:5px 10px;gap:6px;font-size:13px}
+  .pp-andar button b{font-size:11px}
+  .pp-andar button span{flex-direction:row;align-items:baseline;gap:5px}
+  .pp-ver{display:inline-flex;width:auto;margin-left:auto;padding:6px 11px;gap:8px;font-size:13px;white-space:nowrap}
+  .pp-ver small{margin-left:0;font-size:12px}
+  .rk-acoes{margin:8px 0} .rk-acoes button{padding:6px 10px;font-size:13px}
+  /* a lista do que tem no prédio: a foto pequena, a etiqueta curta do lado da quantidade, a divisão que se vê */
+  .foto.mini{width:40px;height:40px;border-radius:6px}
+  .rk-pos-lista .rk-item{align-items:center;border-top:1px solid #3b4868}
+  .rk-item .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:0}
+  .rk-item .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  /* cada produto da posição no seu quadro (a linha fina entre eles quase não se via) */
+  .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}
+  @media (min-width:901px){
+    /* os três botões do produto sobem pra linha dele (entre o texto e a quantidade); o quadro aberto continua embaixo, na largura toda */
+    .item.com-formas{gap:8px} .item.com-formas .info{min-width:200px}
+    .item.com-formas .foto{width:56px;height:56px}
+    .item.com-formas .nome{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .item.com-formas .info .ids{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item.com-formas .formas{display:contents}
+    .item.com-formas .formas>button{order:1;align-self:flex-start;padding:5px 8px;font-size:12px}
+    .item.com-formas .lado-qtd{order:2}
+    .item.com-formas .formas>.forma{order:3}
+    /* com o prédio na tela, a posição aberta fica AO LADO dele (não embaixo) */
+    #detalhe:has(#predio:not([hidden])):has(#local:not([hidden])){display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:0 14px;align-items:start}
+  }
   /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão
      ocupa muito espaço do layout do celular. Toda essa área de cima encurta, deixa menor pra caber em menos espaço" e
      "faz esse monte de 2 horizontais de botões caber numa linha só (bipar, planta…)". Só no celular: no notebook nada muda */
@@ -393,8 +428,15 @@
     .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
     .info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}
     .item .qtd{font-size:20px;min-width:44px;padding:4px 8px}
-    .lado .etq-produto::before{content:'🏷️';font-size:15px}
+    .lado-qtd .etq-produto::before{content:'🏷️';font-size:15px}
     .formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}
+    /* 02/12 — o alto do card do prédio no celular: as setas numa linha delas (três do mesmo tamanho) e o botão da lista embaixo */
+    .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}
+    .pp-ver{margin-left:0}
+    /* a lista do prédio no celular: a etiqueta só com o ícone e a letra menor, pra o nome ter onde caber */
+    .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}
+    /* o quadro de cada produto come um pouco da largura: no celular estreito (360 px) os três botões continuam numa linha */
+    .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}
   }
 </style>
 </head>
@@ -585,10 +627,7 @@ function semTeclado(c){
 }
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function foto(url, cls){
-  const ok = /^https?:\/\//i.test(String(url || ''));
-  return '<div class="foto' + (ok ? '' : ' vazia') + (cls ? ' ' + cls : '') + '"' + (ok ? ' style="background-image:url(&quot;' + esc(String(url).replace(/["\\()]/g, encodeURIComponent)) + '&quot;)"' : '') + '></div>';
-}
+function foto(url, cls){ return INV.foto(url, cls); }   /* a peça é a do inventário (02/12: a lista do prédio também mostra a foto) */
 function quando(iso){
   if (!iso) return '';
   try { return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
@@ -680,14 +719,14 @@ function desenharLocal(){
   if (!it.length) h += '<div class="msg">Nada contado aqui ainda.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
-    h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
+    h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
       '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
       (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div>' +
       /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
          número": o número é um botão (o toque abre a ✏️ Contagem Total daquele produto) */
       /* a 🏷️ etiqueta do produto (02/12) fica embaixo da quantidade, na coluna da direita: a linha dos botões não cresce */
-      '<div class="lado"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) + '</div>' +
+      '<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) + '</div>' +
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela

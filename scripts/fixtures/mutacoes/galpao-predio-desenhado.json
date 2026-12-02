@@ -134,8 +134,8 @@
   {
    "nome": "p23 o botão da lista sempre diz Ver",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(o.lista ? '▾ Esconder' : '▸ Ver') + ' o que tem '",
-   "para": "'▸ Ver' + ' o que tem '"
+   "de": "(o.lista ? '▾ Esconder' : '▸ Ver') + ' produtos'",
+   "para": "'▸ Ver' + ' produtos'"
   },
   {
    "nome": "p24 o botão da lista sempre diz que está recolhida (aria)",
@@ -146,14 +146,14 @@
   {
    "nome": "p25 o resumo do botão é sempre o do prédio inteiro",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "=== foco; }), tem = somar(indice, alvo);",
-   "para": "=== foco; }), tem = tudo;"
+   "de": "=== foco; }), tem = indice ? somar(indice, alvo) : null;",
+   "para": "=== foco; }), tem = indice ? tudo : null;"
   },
   {
    "nome": "p26 o botão da lista não diz o nível em foco",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(foco == null ? 'no prédio ' + esc(p.codigo) : 'no nível ' + dois(foco)) + '<small>'",
-   "para": "'no prédio ' + esc(p.codigo) + '<small>'"
+   "de": "(foco == null ? '' : ' do nível ' + dois(foco)) + '<small>'",
+   "para": "'' + '<small>'"
   },
   {
    "nome": "p27 o Abrir (contar / mover) sem destaque",
