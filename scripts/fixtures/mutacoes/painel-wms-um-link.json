@@ -1,0 +1,57 @@
+{
+ "origem": "02/12/2026 — o dono: \"no checkout offline tem 2 links de gestão estoque WMS. Pra mim, admin, tem que ficar 1 só\".",
+ "_nota": "painel-galpao.html › umLinkDoWms e a chamada dela",
+ "testes": [
+  "scripts/teste-painel-wms-um-link.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o botão some pro admin mesmo sem o item na barra de cima (fica sem caminho)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
+   "para": "bt.style.display = souAdmin() ? 'none' : '';"
+  },
+  {
+   "nome": "k2 o botão some pro estoquista",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
+   "para": "bt.style.display = naBarra ? 'none' : '';"
+  },
+  {
+   "nome": "k3 o botão nunca some (o admin continua com 2 links)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
+   "para": "bt.style.display = '';"
+  },
+  {
+   "nome": "k4 escondido uma vez, não volta ao trocar de usuário",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
+   "para": "if (souAdmin() && naBarra) bt.style.display = 'none';"
+  },
+  {
+   "nome": "k5 a barra do estoquista conta como a do admin",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'#nav-paineis[data-papel=\"admin\"] a[href*=\"localizacao?aba=planta\"]'",
+   "para": "'#nav-paineis a[href*=\"localizacao?aba=planta\"]'"
+  },
+  {
+   "nome": "k6 sem o botão (WMS desligado) dá erro",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const bt = document.querySelector('button[onclick*=\"localizacao?aba=planta\"]'); if(!bt) return;",
+   "para": "  const bt = document.querySelector('button[onclick*=\"localizacao?aba=planta\"]');"
+  },
+  {
+   "nome": "k7 a função existe mas ninguém chama",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  umLinkDoWms();   /* depois da barra de cima montada pelo papel: o admin fica com UM link pro WMS */\n",
+   "para": ""
+  },
+  {
+   "nome": "k8 procura um botão que não existe no painel",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'button[onclick*=\"localizacao?aba=planta\"]'",
+   "para": "'button[onclick*=\"localizacao?aba=mapa\"]'"
+  }
+ ]
+}
