@@ -475,12 +475,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.ok(/<\/div>\s*<div id="primAviso" class="dica" hidden><\/div>\s*<div class="acoes">\s*<button id="btPrimVer"/.test(HTML) && HTML.includes('.marcas label:has(input:disabled){opacity:.42}'), 'a linha do aviso logo abaixo das caixinhas; a caixinha travada fica apagada');
   /* o dono, 01/12: "essas informações não tão muito claras. não diz tamanho em todos em cm. se é vertical ou horizontal também" —
      cada caixinha diz o tamanho em cm e a posição da etiqueta; a explicação do cartão e o seletor avulso também */
-  for (const [id, texto] of [['pPlacaPalete', 'Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)'], ['pPosPalete', 'Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)'],
-    ['pPosEstante', 'Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)'], ['pPlacaEstante', 'Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)']]) {
+  /* 02/12 — no mesmo padrão das listas de formato (o dono: "Etiqueta de Coluna/Viga, Vertical/Horizontal, medida") */
+  for (const [id, texto] of [['pPlacaPalete', 'Porta-palete: Etiqueta de Coluna · Vertical · 10×15 cm (uma por lado do prédio, no poste daquele lado)'], ['pPosPalete', 'Porta-palete: Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição)'],
+    ['pPosEstante', 'Estante: Etiqueta de Bandeja · Horizontal · 4×2,5 cm (uma por bandeja, na impressora pequena)'], ['pPlacaEstante', 'Estante: Etiqueta de Coluna · Vertical · 10×15 cm (opcional: a bandeja já leva a etiqueta dela)']]) {
     assert.ok(new RegExp('<label><input type="checkbox" id="' + id + '"[^>]*> ' + texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</label>').test(HTML), id + ': ' + texto);
   }
   assert.ok(HTML.includes('no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da') && HTML.includes('saem na impressora pequena (4×2,5 cm).'), 'a explicação do cartão');
-  assert.ok(HTML.includes('<select id="fUmTam"><option value="10x15">10×15 cm na horizontal</option><option value="10x5">10×5 cm na horizontal</option><option value="4x2.5">4×2,5 cm na horizontal (bandeja)</option></select>'), 'o formato do endereço avulso');
+  assert.ok(HTML.includes('<select id="fUmTam"><option value="10x15" selected>Etiqueta de Viga · Horizontal · 10×15 cm</option><option value="4x2.5">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option><option value="10x5">Etiqueta de Viga · Horizontal · 10×5 cm</option></select>'), 'o formato do endereço avulso');
   assert.ok(!/>[^<]*(?:10×15|10×5|4×2,5)(?! cm)[^<]*<\/(?:option|label)>/.test(HTML), 'nenhuma opção nem caixinha mostra tamanho sem "cm"');
   assert.ok(/<button id="btPrimVer" onclick="primConferir\(\)" disabled>/.test(HTML) && /<button id="btPrimImprimir" class="principal" onclick="primImprimir\(\)" disabled>/.test(HTML));
 
