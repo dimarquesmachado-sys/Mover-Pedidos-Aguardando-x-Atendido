@@ -604,11 +604,14 @@ async function carregarMapa(){
     planta = j.ruas;
     /* a lista das ruas do "Gerar por faixa" é a da planta (a escolha que já estava fica) */
     { const antes = $('fRua').value; $('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; faixaMudou('planta'); }
+    const porCodigo = {};
+    planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { porCodigo[p.codigo] = p; }));
+    /* Codex #1088: prédio marcado que saiu da planta (o admin tirou o acrescentado pela aba ✏️ Planta) sai da seleção — senão a
+       prévia mandava o código que não existe mais e o servidor recusava o pedido inteiro */
+    selecao = selecao.filter((c) => porCodigo[c]);
     $('mapa').innerHTML = M.html(planta, selecao);
     /* a planta desenhada: cada prédio ganha a dica (níveis × apartamentos) da planta em dados; prédio desenhado que não está
        nos dados fica travado (o teste garante que os dois batem — isto é só pra nunca imprimir o que não existe) */
-    const porCodigo = {};
-    planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { porCodigo[p.codigo] = p; }));
     document.querySelectorAll('#planta .pl').forEach((b) => {
       const p = porCodigo[b.dataset.predio];
       b.disabled = !p;

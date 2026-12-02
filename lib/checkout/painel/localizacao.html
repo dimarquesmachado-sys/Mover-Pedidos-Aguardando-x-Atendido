@@ -1654,6 +1654,10 @@ function plantaEm(onde){
   const painelPlanta = document.querySelector('[data-painel="planta"]');
   const alvo = onde === 'produto' && prod && painelPlanta && painelPlanta.hidden ? prod : casa;
   if (r.parentNode !== alvo) alvo.appendChild(r);
+  /* Codex #1088: a fila dos prédios acrescentados pelo painel vai junto com o desenho (senão, na vista do produto, o prédio
+     acrescentado onde ele está não acende nem abre: o botão dele ficava no painel escondido) */
+  const nv = $('plantaNovos');
+  if (nv && nv.parentNode !== alvo) alvo.appendChild(nv);
   ajustarPlanta();
 }
 /* põe o desenho no tamanho de onde ele está (largura e altura da tela), recortado na moldura do galpão; sem zoom

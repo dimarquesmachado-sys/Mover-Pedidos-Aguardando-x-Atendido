@@ -886,6 +886,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     w2.plantaTirar(); await folga();
     assert.ok(perguntas[perguntas.length - 1].startsWith('Tirar o F-03 da planta? Somem as 3 posições dele'));
     assert.deepStrictEqual(ab(/\/enderecos-planta-mudar$/)[0].corpo, { acao: 'tirar', codigo: 'F-03' });
+    /* Codex #1088: o F-03 estava marcado pra imprimir (e o F-01 também); tirado pela aba ✏️ Planta, ele sai da seleção — a
+       prévia manda só o que existe (com o código que não existe, o servidor recusava o pedido inteiro) */
+    e2('plantaNovos').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'F-01' } }) } });
+    resp(ab(/\/enderecos-planta-mudar$/)[0], 200, { ok: true, acao: 'tirar', codigo: 'F-03', predio: null, saiu: ['F-03-01-01', 'F-03-02-01', 'F-03-03-01'], entrou: [] }); await folga();
+    resp(ab(/\/enderecos-planta$/)[0], 200, { ok: true, ruas: plantaCom((rs) => { const f = rs.find((x) => x.rua === 'F'); f.impar = f.impar.filter((p) => p.codigo !== 'F-03'); }), totais: P.totais() }); await folga();
+    assert.deepStrictEqual([e2('resumoMapa').textContent, e2('plantaNovos').innerHTML.includes('F-03')], [MG.texto(MG.resumo(ruasAgora, ['F-01'])), false], 'o F-03 saiu da seleção, o F-01 ficou');
+    w2.mapaPrevia(); await folga();
+    assert.deepStrictEqual(ab(/\/enderecos-gerar$/).map((c) => c.corpo.predios), [['F-01']], 'a prévia só com o que existe');
   }
 
   terminou = true;

@@ -447,11 +447,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(rol.parentNode, t3.el('casaPlanta'), 'no modo planta, a planta fica no lugar dela (já está à vista)');
   t3.clicar({ modo: 'bipar' });
   assert.strictEqual(rol.parentNode, t3.el('plantaProduto'), 'fora do modo planta, a planta desce pro resultado');
+  assert.strictEqual(t3.el('plantaNovos').parentNode, t3.el('plantaProduto'), 'Codex #1088: a fila dos prédios acrescentados pelo painel vai junto (o acrescentado acende e abre ali)');
   t3.el('fIr').value = 'LIXA-80'; t3.caixa.ir(); await folga();
   assert.strictEqual(dentroNaTroca, 0, 'a planta sai do resultado ANTES de ele ser trocado (senão ia junto)');
   assert.strictEqual(rol.parentNode, t3.el('plantaProduto'));
   t3.clicar({ modo: 'planta' });
   assert.strictEqual(rol.parentNode, t3.el('casaPlanta'), 'o modo planta leva ela de volta');
+  assert.strictEqual(t3.el('plantaNovos').parentNode, t3.el('casaPlanta'), 'e a fila dos acrescentados volta junto');
   /* De → Para do lugar 1 (A-03-01-02, 4): escolhendo na lista */
   t3.clicar({ acao: 'mover-prod', l: '1' });
   const sub = prod.querySelector('.lugar[data-l="1"] .sub');

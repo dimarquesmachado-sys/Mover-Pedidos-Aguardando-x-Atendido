@@ -211,6 +211,18 @@
    "arquivo": "lib/galpao-planta.js",
    "de": "        const tp = (typeof x === 'object' && x.t) || tipo;",
    "para": "        const tp = (typeof x === 'object' && x.t) || (x.novo && lista.length && lista[lista.length - 1].t) || tipo;"
+  },
+  {
+   "nome": "m42 o acrescentado tirado continua na seleção do mapa (Codex #1088)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    selecao = selecao.filter((c) => porCodigo[c]);\n",
+   "para": ""
+  },
+  {
+   "nome": "m43 a fila dos acrescentados não acompanha o desenho na vista do produto (Codex #1088)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (nv && nv.parentNode !== alvo) alvo.appendChild(nv);\n",
+   "para": ""
   }
  ]
 }
