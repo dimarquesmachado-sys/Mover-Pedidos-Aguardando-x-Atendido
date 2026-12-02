@@ -320,31 +320,31 @@
   {
    "nome": "p14 placa sem título desenha a faixa",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      if (placa.titulo) {\n        var fy",
-   "para": "      if (true) {\n        var fy"
+   "de": "      if (placa.titulo) {\n        /* 02/12 — MAIS RESPIRO",
+   "para": "      if (true) {\n        /* 02/12 — MAIS RESPIRO"
   },
   {
    "nome": "p15 a barra volta a ocupar a linha toda",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "var hBarra = Math.min(alturaLinha - 48 - 12, PLACA_BARRA_MAX), folga",
-   "para": "var hBarra = alturaLinha - 48 - 12, folga"
+   "de": "var hBarra = Math.min(alturaLinha - reserva - 12, PLACA_BARRA_MAX), folga",
+   "para": "var hBarra = alturaLinha - reserva - 12, folga"
   },
   {
    "nome": "p16 o branco fica todo embaixo",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "folga = Math.floor((alturaLinha - 48 - hBarra) / 2);",
+   "de": "folga = Math.floor((alturaLinha - reserva - hBarra) / 2);",
    "para": "folga = 0;"
   },
   {
    "nome": "p17 barra alta de novo",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;",
-   "para": "  var PLACA_BARRA_MAX = 200, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 200, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
   },
   {
    "nome": "p18 a faixa do lado não empurra os códigos pra baixo",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "    var topoCheia = placa.titulo ? 170 + 92 + 12 : 182, topo = topoCheia;",
+   "de": "    var topoCheia = placa.titulo ? 170 + PLACA_FAIXA + 12 : 182, topo = topoCheia;",
    "para": "    var topoCheia = 182, topo = topoCheia;"
   },
   {
@@ -434,8 +434,8 @@
   {
    "nome": "c12 a continuação começa mais embaixo (espaços fora do lugar)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;",
-   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 40, PLACA_MARGEM = 80;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 40, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
   },
   {
    "nome": "c13 a continuação sem a linha que separa do nível de cima",
@@ -446,8 +446,8 @@
   {
    "nome": "m1 a margem volta a 2 mm (o conteúdo sai dos 8 cm do meio)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80;",
-   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 16;"
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 16, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
   },
   {
    "nome": "m2 a barra da placa volta ao código comprido (não cabe nos 8 cm com 3 pontos)",
@@ -458,8 +458,8 @@
   {
    "nome": "m3 o código curto sem os dígitos em pares (mais largo, come o branco dos lados)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "        barras(ctx, curto, m + col, larg, yl + folga + 48, hBarra, mod, true);",
-   "para": "        barras(ctx, curto, m + col, larg, yl + folga + 48, hBarra, mod);"
+   "de": "        barras(ctx, curto, m + col, larg, yl + folga + reserva, hBarra, mod, true);",
+   "para": "        barras(ctx, curto, m + col, larg, yl + folga + reserva, hBarra, mod);"
   },
   {
    "nome": "m4 o texto não encolhe pra caber nos 8 cm",
@@ -470,7 +470,7 @@
   {
    "nome": "m5 o nome do lado pisa na seta",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "util - 8 - (placa.lado ? 166 : 0));",
+   "de": "util - 8 - (placa.lado ? PLACA_FAIXA_SETA : 0));",
    "para": "util - 8);"
   },
   {
@@ -518,14 +518,14 @@
   {
    "nome": "m13 o nome do prédio encostado na borda da etiqueta",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      ctx.fillText('PRÉDIO ' + placa.codigo, m + 4, 152);",
+   "de": "      ctx.fillText('PRÉDIO ' + placa.codigo, W / 2, 152);",
    "para": "      ctx.fillText('PRÉDIO ' + placa.codigo, 20, 152);"
   },
   {
    "nome": "m15 o código escrito sai da coluna dele (em cima do N#)",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "        ctx.fillText(cod, m + col + larg / 2, yl + folga + 38);",
-   "para": "        ctx.fillText(cod, m + col, yl + folga + 38);"
+   "de": "        ctx.fillText(cod, m + col + larg / 2, yl + folga + altC + 12);",
+   "para": "        ctx.fillText(cod, m + col, yl + folga + altC + 12);"
   },
   {
    "nome": "m16 o leitor de endereços deixa de entender o código curto da placa",
@@ -586,6 +586,84 @@
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
    "de": "      triangulo(ctx, m + col / 2, topoN, topoN + altSeta, 36, nv.seta === 'baixo');",
    "para": "      triangulo(ctx, m + col / 2, topoN + altSeta + 12 + altN, topoN + 2 * altSeta + 12 + altN, 36, nv.seta === 'baixo');"
+  },
+  {
+   "nome": "L1 o código escrito volta a ser pequeno (36)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 36, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
+  },
+  {
+   "nome": "L2 o código escrito grande demais (passa da conta do desenho do dono)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 92, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
+  },
+  {
+   "nome": "L3 o código escrito não encolhe em espaço apertado",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "var pxMax = Math.max(36, Math.min(PLACA_COD_MAX, Math.floor((alturaLinha - PLACA_BARRA_MAX - 90) / 0.72)));",
+   "para": "var pxMax = PLACA_COD_MAX;"
+  },
+  {
+   "nome": "L4 o código escrito some da medida (não respeita a largura das barras)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "fonteQueCabe(ctx, cod, COMUM, pxMax, 16, larg - 8) * 0.72)",
+   "para": "fonteQueCabe(ctx, cod, COMUM, pxMax, 16, 9999) * 0.72)"
+  },
+  {
+   "nome": "L5 as barras não descem com a letra maior (o código escrito em cima delas)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "reserva = altC + 22;",
+   "para": "reserva = 48;"
+  },
+  {
+   "nome": "L6 o cabeçalho volta a dizer PARTE 1 DE 2",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      var linha1 = (placa.tipo === 'estante' ? 'ESTANTE' : 'PORTA-PALETE') + ' · RUA ' + placa.rua;",
+   "para": "      var linha1 = (placa.tipo === 'estante' ? 'ESTANTE' : 'PORTA-PALETE') + ' · RUA ' + placa.rua + (placa.partes > 1 ? ' · PARTE ' + placa.parte + ' DE ' + placa.partes : '');"
+  },
+  {
+   "nome": "L7 a faixa do lado volta a ser apertada (92)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 92, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
+  },
+  {
+   "nome": "L8 o nome do lado volta a encostar na seta (166)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 166, PLACA_LINHA1 = 66;"
+  },
+  {
+   "nome": "L9 a versão da tela dos Endereços não subiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ">e22</span>",
+   "para": ">e21</span>"
+  },
+  {
+   "nome": "L10 a linha de cima do cabeçalho volta lá pro alto (longe do PRÉDIO)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;",
+   "para": "  var PLACA_BARRA_MAX = 80, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 40;"
+  },
+  {
+   "nome": "L11 o cabeçalho volta a encostar na esquerda",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.textAlign = 'center';\n      fonteQueCabe(ctx, linha1, COMUM, 30, 14, util - 8);",
+   "para": "      fonteQueCabe(ctx, linha1, COMUM, 30, 14, util - 8);"
+  },
+  {
+   "nome": "L12 a linha de cima fora do meio",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "ctx.fillText(linha1, W / 2, PLACA_LINHA1);",
+   "para": "ctx.fillText(linha1, m + 4, PLACA_LINHA1);"
+  },
+  {
+   "nome": "L13 o PRÉDIO fora do meio",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "ctx.fillText('PRÉDIO ' + placa.codigo, W / 2, 152);",
+   "para": "ctx.fillText('PRÉDIO ' + placa.codigo, m + 4, 152);"
   }
  ]
 }
