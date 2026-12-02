@@ -184,8 +184,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(html.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/mapa-galpao.js'), 'utf8')), pasta + ': o mapa é o arquivo de produção inteiro');
     assert.strictEqual(html.split('raiz.MapaGalpao = api').length - 1, 1, pasta + ': uma vez');
     assert.ok(!html.includes('{{MAPA_JS}}') && html.includes('id="mapa"') && /\ncarregarMapa\(\);\n/.test(html), pasta + ': a tela abre carregando a planta');
-    const iMapa = html.indexOf('🗺️ Mapa do galpão'), iFaixa = html.indexOf('✍️ Gerar por faixa'), iUm = html.indexOf('🔁 Um endereço só');
-    assert.ok(iMapa > 0 && iMapa < iFaixa && iFaixa < iUm, pasta + ': o mapa em cima, a faixa e o um-só embaixo');
+    /* 02/12 — os quadros viraram ABAS (o esquema do Mapeamento): o mapa é a primeira e é a que abre; a faixa e o um-só são as seguintes */
+    const iMapa = html.indexOf('<div class="carta" data-painel="mapa">'), iFaixa = html.indexOf('<div class="carta" data-painel="faixa" hidden>'), iUm = html.indexOf('<div class="carta" data-painel="um" hidden>');
+    assert.ok(iMapa > 0 && iMapa < iFaixa && iFaixa < iUm && html.indexOf('✍️ Gerar por faixa') > iFaixa && html.indexOf('🔁 Um endereço só') > iUm, pasta + ': o mapa primeiro (aberto), a faixa e o um-só nas abas seguintes');
     /* o "um endereço só" que ainda não foi cadastrado sai pela planta (e o imprimir cadastra antes); a ordem das respostas
        atrasadas é a scripts/teste-galpao-planta-tela.js, rodando este mesmo script */
     assert.ok(/api\('\/enderecos-gerar', \{ codigos: \[j\.codigo\], registrar: false \}\)/.test(html) && /if \(novo\) \{ await api\('\/enderecos-gerar', \{ codigos: \[alvo\.codigo\], registrar: true \}\)/.test(html), pasta + ': o avulso pela planta');

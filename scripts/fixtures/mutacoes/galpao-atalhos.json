@@ -57,7 +57,7 @@
   {
    "nome": "t9 endereços sem atalhos",
    "arquivo": "lib/checkout/painel/enderecos.js",
-   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'enderecos', !!(opcoes && opcoes.admin)));",
+   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'enderecos', !!(opcoes && opcoes.admin), { instrucoes: true }));",
    "para": "  html = html.split('{{ATALHOS}}').join('');"
   },
   {
