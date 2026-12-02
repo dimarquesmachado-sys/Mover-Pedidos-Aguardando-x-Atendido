@@ -210,10 +210,10 @@
    "para": ""
   },
   {
-   "nome": "n1 barra da GOOD sem localização",
+   "nome": "n1 o item da barra da GOOD não abre o inventário na Planta",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['📍 Localização', '/good-checkout-offline/localizacao'], ['✅",
-   "para": ", ['✅"
+   "de": "'/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "'/good-checkout-offline/localizacao']];"
   },
   {
    "nome": "r19 lista que falhou não marca incompleto",

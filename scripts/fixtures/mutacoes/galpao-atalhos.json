@@ -85,10 +85,10 @@
    "para": ".atalhos[data-barra=\"galpao\"]>[aria-current=\"page\"]{color:#1a1406}"
   },
   {
-   "nome": "u1 a ordem velha (Endereços antes da Localização)",
+   "nome": "u1 a ordem velha (Endereços antes do Mapeamento de Estoque)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['localizacao', '📍 Localização', '/localizacao'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
-   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['localizacao', '📍 Localização', '/localizacao'],\n"
+   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
+   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
   },
   {
    "nome": "u2 o Checkout Offline antes dos Endereços",

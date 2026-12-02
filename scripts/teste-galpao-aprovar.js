@@ -624,7 +624,11 @@ function blingFalso() {
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
     /* 01/12 — a barra segue a FICHA da empresa: com o galpão desligado (a AMB), a linha dela não leva pra aprovação */
     const ligado = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
-    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['✅ Aprovar contagem', '/" + pasta + "/galpao-aprovar'\\]\\]").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra aprovação DELA' : ' leva pra aprovação com o galpão dela DESLIGADO'));
+    /* 01/12 (8): a barra de cima não tem mais link direto pra aprovação, de ninguém — o item único (🏭 Gestão de Estoque (WMS))
+       abre o inventário, e é a barrinha de atalhos DAQUELA tela, montada pelo servidor, que mostra o ✅ Aprovar só pro admin
+       (a regra está em A, mais acima: o servidor decide pela sessão) */
+    assert.ok(!/galpao-aprovar/.test(ie), 'a barra de cima com link direto pra aprovação da contagem');
+    assert.strictEqual(ie.includes("['🏭 Gestão de Estoque (WMS)', '/" + pasta + "/localizacao?aba=planta']"), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra área do galpão DELA' : ' leva pro galpão com ele DESLIGADO'));
   }
   _fim = true;
   console.log('ok — aprovar contagem: saída e saldo do depósito na peça que escreve no Bling; só admin explícito; contado × Bling com o que o admin viu, + entrada / − saída, alerta um a um, pedido em aberto só conferido, registro antes da escrita, ambíguo resolvido pelo admin, um lote por vez; nas três');

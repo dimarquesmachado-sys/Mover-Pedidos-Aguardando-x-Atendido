@@ -1,0 +1,316 @@
+{
+ "origem": "UM botão só — 🏭 Gestão de Estoque (WMS) — na barra de cima e no painel, caindo no inventário (🗺️ Planta); a tela \"Localização\" passa a se chamar \"Mapeamento de Estoque\"; o nome da área no cabeçalho e no <title> das três telas (01/12 — o dono: \"Endereço, localização e aprovar. Faz tudo um só botão\", \"faz Gestão de Estoque (WMS). Ao invés de localização, chama de Mapeamento de Estoque\", \"associa o título da página também de destino\" e \"tem que cair a URL nessa página\")",
+ "_nota": "o nome da área (atalhos-galpao.js: AREA, o marcador {{AREA}} das três telas), o item único da barra (public/comum/nav.js), o botão único do painel (painel-galpao.html), o # da URL que escolhe a aba (localizacao.html) e os textos da página do \"desligado\"",
+ "testes": [
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-acesso-estoquista.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o nome da área diferente do que a barra e o painel escrevem",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "const AREA = '🏭 Gestão de Estoque (WMS)';",
+   "para": "const AREA = '🏭 Armazém (WMS)';",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js",
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-painel-galpao.js"
+   ]
+  },
+  {
+   "nome": "g2 a tela do inventário com o nome antigo na barrinha",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],",
+   "para": "  ['localizacao', '📍 Localização', '/localizacao'],",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g3 Mapeamento de Estoque: o nome da área não entra na página (fica o marcador)",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "  html = html.split('{{AREA}}').join(require('./atalhos-galpao').AREA);",
+   "para": "  html = html;",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g3 Endereços: o nome da área não entra na página (fica o marcador)",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  html = html.split('{{AREA}}').join(require('./atalhos-galpao').AREA);",
+   "para": "  html = html;",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g3 Aprovar: o nome da área não entra na página (fica o marcador)",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.js",
+   "de": "  html = html.split('{{AREA}}').join(require('./atalhos-galpao').AREA);",
+   "para": "  html = html;",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g4 a tela do inventário com o nome antigo no cabeçalho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<span class=\"wms\">{{AREA}}</span><h1>📍 Mapeamento de Estoque</h1>",
+   "para": "<span class=\"wms\">{{AREA}}</span><h1>📍 Localização</h1>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js",
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "g5 a tela do inventário sem o nome da área em cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<div class=\"tit-wms\"><span class=\"wms\">{{AREA}}</span><h1>📍 Mapeamento de Estoque</h1></div>",
+   "para": "<div class=\"tit-wms\"><h1>📍 Mapeamento de Estoque</h1></div>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js",
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "g6 a tela do inventário com o nome antigo no <title>",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>",
+   "para": "<title>Localização · {{AREA}} · {{NOME}}</title>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js",
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "g7 o <title> do inventário sem o nome da área",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>",
+   "para": "<title>Mapeamento de Estoque · {{NOME}}</title>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js",
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "g8 os Endereços sem o nome da área em cima",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"tit-wms\"><span class=\"wms\">{{AREA}}</span><h1>Endereços e etiquetas</h1></div>",
+   "para": "<div class=\"tit-wms\"><h1>Endereços e etiquetas</h1></div>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g8b os Endereços com a área e o título lado a lado (a coluna do título cresce e a barra estoura a janela)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"tit\"><div class=\"tit-wms\"><span class=\"wms\">{{AREA}}</span><h1>Endereços e etiquetas</h1></div>",
+   "para": "<div class=\"tit\"><span class=\"wms\">{{AREA}}</span><h1>Endereços e etiquetas</h1>",
+   "testes": [
+    "scripts/teste-galpao-planta-tela.js"
+   ]
+  },
+  {
+   "nome": "g9 o <title> dos Endereços sem o nome da área",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>",
+   "para": "<title>Endereços e etiquetas · {{NOME}}</title>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g10 o Aprovar sem o nome da área em cima",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "<div class=\"tit-wms\"><span class=\"wms\">{{AREA}}</span><h1>✅ Aprovar contagem no Bling</h1></div>",
+   "para": "<div class=\"tit-wms\"><h1>✅ Aprovar contagem no Bling</h1></div>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g11 o <title> do Aprovar sem o nome da área",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "<title>Aprovar contagem · {{AREA}} · {{NOME}}</title>",
+   "para": "<title>Aprovar contagem · {{NOME}}</title>",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g12 localizacao.html: o nome da área sem o estilo dele",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .top .wms{display:block;font-size:11px;",
+   "para": "  .top .wms-x{display:block;font-size:11px;",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g12 enderecos.html: o nome da área sem o estilo dele",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .top .wms{display:block;font-size:11px;",
+   "para": "  .top .wms-x{display:block;font-size:11px;",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g12 galpao-aprovar.html: o nome da área sem o estilo dele",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  .top .wms{display:block;font-size:11px;",
+   "para": "  .top .wms-x{display:block;font-size:11px;",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g13 o ?aba= da URL não escolhe a aba (o botão não cai na Planta)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "para": "  verModo(MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "g14 ?aba= que não é aba nenhuma apaga a aba guardada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "para": "  verModo(pedido ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "g15 a aba guardada passa na frente do ?aba= da URL",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "para": "  verModo(MODOS.indexOf(v) >= 0 ? v : MODOS.indexOf(pedido) >= 0 ? pedido : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "g16 parâmetro de outro nome que termina em \"aba\" vale como a aba",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const pedido = (/[?&]aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];",
+   "para": "  const pedido = (/aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "g16b só vale a aba no 1º parâmetro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const pedido = (/[?&]aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];",
+   "para": "  const pedido = (/^[?]aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "g16c a aba lida do # (o navegador rolaria até a planta)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const pedido = (/[?&]aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];",
+   "para": "  const pedido = (/[?&]aba=([a-z]+)/.exec(String(window.location.hash || '')) || [])[1];",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "g17 o botão do painel não abre na Planta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\"",
+   "para": "onclick=\"window.open('{{PREFIXO}}/localizacao','_blank')\"",
+   "testes": [
+    "scripts/teste-painel-galpao.js",
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-wms-desligado.js"
+   ]
+  },
+  {
+   "nome": "g18 o botão do painel com outro nome que o da área",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ">🏭 Gestão de Estoque (WMS)</button>",
+   "para": ">🏭 Armazém (WMS)</button>",
+   "testes": [
+    "scripts/teste-painel-galpao.js",
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-wms-desligado.js"
+   ]
+  },
+  {
+   "nome": "g19 o botão do painel leva pros Endereços",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\"",
+   "para": "onclick=\"window.open('{{PREFIXO}}/enderecos','_blank')\"",
+   "testes": [
+    "scripts/teste-painel-galpao.js",
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-wms-desligado.js"
+   ]
+  },
+  {
+   "nome": "g20 a barra da Girassol com o nome antigo",
+   "arquivo": "public/comum/nav.js",
+   "de": "['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "para": "['📍 Localização', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-wms-desligado.js"
+   ]
+  },
+  {
+   "nome": "g21 a barra da Girassol leva pros Endereços",
+   "arquivo": "public/comum/nav.js",
+   "de": "'/girassol-backup-offline/localizacao?aba=planta']];",
+   "para": "'/girassol-backup-offline/enderecos']];",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-wms-desligado.js"
+   ]
+  },
+  {
+   "nome": "g22 a barra da GOOD leva pro inventário da Girassol",
+   "arquivo": "public/comum/nav.js",
+   "de": "'/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "'/girassol-backup-offline/localizacao?aba=planta']];",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-wms-desligado.js",
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "g23 a barra da Girassol com os Endereços de volta (dois itens)",
+   "arquivo": "public/comum/nav.js",
+   "de": "['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "para": "['🏷️ Endereços e etiquetas', '/girassol-backup-offline/enderecos'], ['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js",
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "g24 a página do \"desligado\" com os nomes antigos",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "por isso o 📍 Mapeamento de Estoque, os 🏷️ Endereços e o ✅ Aprovar contagem não estão em uso pra ela.",
+   "para": "por isso 🏷️ Endereços, 📍 Localização e ✅ Aprovar contagem não estão em uso pra ela.",
+   "testes": [
+    "scripts/teste-galpao-wms-desligado.js"
+   ]
+  },
+  {
+   "nome": "g25 o \"desligado\" sem dizer o nome da área",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "'<div class=\"cx\"><h1>🏭 A Gestão de Estoque (WMS) está desligada pra '",
+   "para": "'<div class=\"cx\"><h1>📦 O endereçamento está desligado pra '",
+   "testes": [
+    "scripts/teste-galpao-wms-desligado.js",
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  }
+ ]
+}

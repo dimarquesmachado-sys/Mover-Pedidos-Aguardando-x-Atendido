@@ -47,7 +47,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
   for (const t of D.TELAS) {
     const x = await pedir(peca, 'GET', PREF + t, 'ok');
     assert.deepStrictEqual([x.pegou, x.st, x.hd, x.obj], [true, 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, undefined], t + ': a página do "desligado"');
-    assert.ok(/<h1>📦 O endereçamento do galpão está desligado pra AMBTotal<\/h1>/.test(x.corpo) && x.corpo.includes('<a href="' + PREF + '/painel">'), t + ': a página tem que dizer o que houve e levar de volta pro checkout DELA');
+    assert.ok(/<h1>🏭 A Gestão de Estoque \(WMS\) está desligada pra AMBTotal<\/h1>/.test(x.corpo) && /o 📍 Mapeamento de Estoque, os 🏷️ Endereços e o ✅ Aprovar contagem não estão em uso/.test(x.corpo) && x.corpo.includes('<a href="' + PREF + '/painel">'), t + ': a página tem que dizer o que houve e levar de volta pro checkout DELA');
     assert.ok(!/<script|<nav|LOC-/.test(x.corpo), t + ': a página do "desligado" não carrega nada do galpão');
     /* sem sessão: 401, e nada da página */
     for (const cookie of [undefined, 'outro']) {
@@ -68,7 +68,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     const x = await pedir(peca, metodo, caminho + (metodo === 'GET' ? '?codigo=A-02-01-01' : ''), 'ok');
     assert.ok(x.pegou === true && x.st === 404, metodo + ' ' + caminho + ': rota do WMS que a peça "desligado" não segura (passaria pras outras peças da empresa)');
     if (!(metodo === 'GET' && D.TELAS.includes(r))) {
-      assert.deepStrictEqual(x.obj, { ok: false, desligado: true, erro: 'o endereçamento do galpão (WMS) está desligado pra AMBTotal — o estoque dela não fica neste galpão' }, metodo + ' ' + caminho);
+      assert.deepStrictEqual(x.obj, { ok: false, desligado: true, erro: 'a Gestão de Estoque (WMS) está desligada pra AMBTotal — o estoque dela não fica neste galpão' }, metodo + ' ' + caminho);
       assert.strictEqual((await pedir(peca, metodo, caminho, undefined)).st, 401, metodo + ' ' + caminho + ': sem sessão é 401');
     }
   }
@@ -127,7 +127,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
         const x = await pedir(ops.amb, metodo, PREF + r, 'ok');
         assert.deepStrictEqual([x.pegou, x.st, x.obj && x.obj.desligado], [true, 404, true], 'AMB ' + metodo + ' ' + r + ': tinha que responder "desligado"');
       }
-      for (const t of D.TELAS) { const x = await pedir(ops.amb, 'GET', PREF + t, 'ok'); assert.ok(x.pegou === true && x.st === 404 && /está desligado pra AMBTotal/.test(x.corpo), 'AMB ' + t + ': a página do "desligado"'); }
+      for (const t of D.TELAS) { const x = await pedir(ops.amb, 'GET', PREF + t, 'ok'); assert.ok(x.pegou === true && x.st === 404 && /está desligada pra AMBTotal/.test(x.corpo), 'AMB ' + t + ': a página do "desligado"'); }
       assert.strictEqual((await pedir(ops.amb, 'GET', PREF + '/localizacao', undefined)).st, 401, 'AMB: sem sessão é 401');
       /* RELIGAR é só a ficha: as três peças voltam pra AMB, com o prefixo dela, e a "desligado" não entra */
       montou.length = 0; desligou.length = 0;
@@ -150,15 +150,16 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     for (const [emp, pasta] of EMPRESAS) {
       const marca = require(path.join(raiz, pasta, 'painel-marca.js'));
       const com = PG.renderizar(marca), sem = PG.renderizar(marca, { galpao: false });
-      const botoes = ["window.open('/" + pasta + "/localizacao','_blank')", "window.open('/" + pasta + "/enderecos','_blank')"];
-      assert.deepStrictEqual(botoes.map((b) => com.split(b).length - 1), [1, 1], emp + ': ligado, o painel tem os dois botões do galpão (uma vez cada)');
+      /* 01/12 (8): o botão do galpão no painel é UM — 🏭 Gestão de Estoque (WMS), que cai no inventário na 🗺️ Planta */
+      const botoes = ["window.open('/" + pasta + "/localizacao?aba=planta','_blank')"];
+      assert.deepStrictEqual([botoes.map((b) => com.split(b).length - 1), com.split('>' + require('../lib/checkout/painel/atalhos-galpao').AREA + '</button>').length - 1], [[1], 1], emp + ': ligado, o painel tem o botão da Gestão de Estoque (uma vez), com o nome da área');
       /* (o "📍 Localização atual:" da busca de produto é a localização do cadastro do Bling, não o WMS — esse fica) */
-      assert.ok(!/\/localizacao'|\/enderecos'|>📍 Localização<|>🏷️ Endereços</.test(sem) && />📍 Localização<\/button>/.test(com) && />🏷️ Endereços<\/button>/.test(com), emp + ': desligado, o painel ainda tem botão do galpão');
+      assert.ok(!/\/localizacao[^']*'|\/enderecos'|Gestão de Estoque|>📍 Localização<|>🏷️ Endereços</.test(sem) && !/\/enderecos'|>📍 Localização<|>🏷️ Endereços</.test(com), emp + ': desligado, o painel ainda tem botão do galpão (ou, ligado, sobrou botão antigo)');
       assert.ok(!/GALPAO-(INI|FIM)/.test(com + sem), emp + ': o marcador do trecho do galpão foi parar na tela');
       /* desligado = o painel de sempre MENOS aquele trecho, e mais nada */
-      const ini = com.lastIndexOf('\n', com.indexOf('<!-- 30/11: a contagem do galpão (01/12)')) + 1, fim = com.indexOf('\n', com.indexOf(botoes[1])) + 1;
+      const ini = com.lastIndexOf('\n', com.indexOf('<!-- 30/11: a contagem do galpão (01/12)')) + 1, fim = com.indexOf('\n', com.indexOf(botoes[0])) + 1;
       assert.ok(ini > 0 && fim > ini, emp + ': não achei o trecho do galpão no painel');
-      assert.strictEqual(sem, com.slice(0, ini) + com.slice(fim), emp + ': desligar o galpão mexeu em mais coisa do painel que os dois botões dele');
+      assert.strictEqual(sem, com.slice(0, ini) + com.slice(fim), emp + ': desligar o galpão mexeu em mais coisa do painel que o botão dele');
       for (const fica of ['📋 Separar', '🕘 Histórico', '🔎 Produto', '🖨 Zebra']) assert.ok(sem.includes(fica), emp + ': o painel sem galpão perdeu o ' + fica);
       for (const opc of [undefined, null, {}, { galpao: true }, { galpao: undefined }]) assert.strictEqual(PG.renderizar(marca, opc), com, emp + ': só `galpao: false` desliga (' + JSON.stringify(opc) + ')');
       /* o painel guardado por processo não mistura o ligado com o desligado, em nenhuma ordem */
@@ -180,12 +181,12 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     const ini = nav.indexOf('function itensEstoque() {'), fim = nav.indexOf('\n  }\n', ini) + 5;
     assert.ok(ini > 0 && fim > ini, 'não achei o itensEstoque da barra');
     const itens = (pathname) => new Function('window', nav.slice(ini, fim) + '\nreturn itensEstoque();')({ location: { pathname } });
-    const doGalpao = (l) => l.map((d) => d[1]).filter((h) => /\/(enderecos|localizacao|galpao-aprovar)$/.test(h));
+    const doGalpao = (l) => l.map((d) => d[1]).filter((h) => /\/(enderecos|localizacao|galpao-aprovar)(\?aba=\w*)?$/.test(h));
     for (const [emp, pasta] of EMPRESAS) {
       const ligado = CE.configCheckout(emp).galpao;
       for (const tela of ['/painel', '/dashboard', '/localizacao']) {
         const l = itens('/' + pasta + tela);
-        assert.deepStrictEqual(doGalpao(l), ligado ? ['/' + pasta + '/enderecos', '/' + pasta + '/localizacao', '/' + pasta + '/galpao-aprovar'] : [],
+        assert.deepStrictEqual(l.filter((d) => doGalpao([d]).length), ligado ? [[require('../lib/checkout/painel/atalhos-galpao').AREA, '/' + pasta + '/localizacao?aba=planta']] : [],
           emp + ': a ficha (lib/checkout/config-empresa) diz galpão ' + (ligado ? 'LIGADO' : 'DESLIGADO') + ' e a barra (public/comum/nav.js) diz outra coisa — religar/desligar é nos DOIS lugares');
         /* fora o galpão, o item é UM: o 📱 Estoque (celular) DA empresa (o de outra na barra do conferente é convite a bipar na errada) */
         assert.deepStrictEqual(l.filter((d) => !doGalpao([d]).length), [['📱 Estoque (celular)', emp === 'girassol' ? '/estoque-girassol/celular' : '/estoque/celular']], emp + ': a barra da empresa tem que ter o 📱 Estoque (celular) DELA, e só o dela: ' + JSON.stringify(l));
