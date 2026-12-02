@@ -352,8 +352,8 @@
   {
    "nome": "t11 faixa: imprime a prévia velha com a nova a caminho",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  faixaAtual = null; $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');",
-   "para": "  $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');"
+   "de": "  faixaAtual = null; $('btImprimir').disabled = true;\n  const faixa = faixaDoForm();",
+   "para": "  $('btImprimir').disabled = true;\n  const faixa = faixaDoForm();"
   },
   {
    "nome": "t12 faixa: erro velho apaga a prévia nova",

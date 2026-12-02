@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços do galpão · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e18 (01/12: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e19 (01/12: o Gerar por faixa TODO EM LISTA — rua, prédio de/até, nível de/até e quantos por nível escolhidos, com o que a planta tem em cima; mexer na faixa pede prévia nova;
+  e18: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
   e17: a tela vai até a borda da janela (era 980px), os atalhos sobem pra linha do título e a planta fica no
   meio do card — o mesmo esquema da 📍 Localização; e16: na placa de coluna, a linha que diz de quem é a continuação foi do alto pro RODAPÉ (abaixo do corte) e o N#
   com a seta fica na altura do código de barras; na PRÉVIA, a legenda sai de dentro do quadro branco — o quadro é só a etiqueta; e15: 📄 BAIXAR PDF — as mesmas etiquetas num arquivo, uma por página no tamanho do rolo, pra imprimir de
@@ -75,13 +76,17 @@
   @media (max-width:600px){ .top{padding:14px 0 6px} .top .tit{flex-direction:column;align-items:flex-start} .bt-imp{padding:6px 9px} .bt-imp span{display:none} }
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
   .carta h2{font-size:16px;margin:0 0 10px}
-  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+  /* a lista de texto comprido (a rua com a estrutura, o formato): a linha inteira no celular, duas colunas na tela larga */
+  .grade .larga{grid-column:1 / -1}
+  @media (min-width:700px){ .grade .larga{grid-column:span 2} }
   label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--calmo)}
   /* 01/12 (4) — campo que APARECE (o mesmo da Localização): poço escuro com borda clara, e o exemplo legível */
   input,select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:9px 10px;min-width:0}
   input::placeholder{color:var(--calmo);opacity:1}
   input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:0}
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .dica-faixa{margin-top:10px} .dica-faixa:empty{display:none}
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   button:disabled{opacity:.5;cursor:default}
@@ -177,7 +182,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e18</span></span></div>
+      <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e19</span></span></div>
     </div>
     {{ATALHOS}}
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
@@ -248,29 +253,35 @@
   </div>
 
   <div class="carta">
-    <h2>✍️ Gerar por faixa (digitando)</h2>
+    <!-- 01/12 (7) — tudo em LISTA (o dono: "esse gerar por faixa, faz sendo tudo lista selecionável"): a rua vem da planta
+         e, escolhida, enche as outras listas com o que ela tem (o resto fica embaixo, como "fora da planta"); só a rua
+         que não está na planta ainda se digita (✏️ Outra rua) -->
+    <h2>✍️ Gerar por faixa (escolhendo nas listas)</h2>
     <div class="grade">
+      <label class="larga">Rua
+        <select id="fRua" onchange="faixaMudou('rua')"><option value="">— escolha a rua —</option><option value="+">✏️ Outra rua (digitar)…</option></select></label>
+      <label id="lRuaOutra" hidden>Qual rua? (1 ou 2 letras)<input id="fRuaOutra" maxlength="2" placeholder="N" autocapitalize="characters" oninput="faixaMudou('outra')"></label>
       <label>Estrutura
-        <select id="fTipo" onchange="ajustarPadroes()">
+        <select id="fTipo" onchange="faixaMudou('tipo')" title="Em rua da planta, a estrutura é a que a planta diz">
           <option value="palete">Porta-palete</option>
           <option value="estante">Estante</option>
         </select></label>
-      <label>Rua (letra)<input id="fRua" maxlength="2" placeholder="A" autocapitalize="characters"></label>
-      <label>Prédio de<input id="fPDe" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
-      <label>Prédio até<input id="fPAte" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+      <label>Prédio de<select id="fPDe" onchange="faixaMudou('pde')"></select></label>
+      <label>Prédio até<select id="fPAte" onchange="faixaMudou('pate')"></select></label>
       <label>Lado da rua
-        <select id="fLado"><option value="todos">Todos os prédios</option><option value="impar">Só ímpares</option><option value="par">Só pares</option></select></label>
-      <label>Nível de (1 = o mais baixo)<input id="fNDe" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
-      <label>Nível até<input id="fNAte" type="number" min="1" max="99" value="4" inputmode="numeric"></label>
-      <label id="lAptos">Paletes por nível<input id="fAptos" type="number" min="1" max="99" value="2" inputmode="numeric"></label>
-      <label>Formato
-        <select id="fTam">
+        <select id="fLado" onchange="faixaMudou('lado')"><option value="todos">Todos os prédios</option><option value="impar">Só ímpares</option><option value="par">Só pares</option></select></label>
+      <label>Nível de (1 = o mais baixo)<select id="fNDe" onchange="faixaMudou('nde')"></select></label>
+      <label>Nível até<select id="fNAte" onchange="faixaMudou('nate')"></select></label>
+      <label id="lAptos">Paletes por nível<select id="fAptos" onchange="faixaMudou('aptos')"></select></label>
+      <label class="larga">Formato
+        <select id="fTam" onchange="faixaVelha()">
           <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
           <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
           <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
           <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
         </select></label>
     </div>
+    <div id="dicaFaixa" class="msg dica-faixa"></div>
     <div class="acoes">
       <button onclick="previa()">👁️ Ver prévia</button>
       <button id="btImprimir" class="principal" onclick="imprimirFaixa()" disabled>🖨️ Imprimir</button>
@@ -381,19 +392,49 @@ async function api(caminho, corpo){
   return j;
 }
 
-function ajustarPadroes(){
-  const est = $('fTipo').value === 'estante';
+/* ── gerar por faixa, tudo em lista (01/12 (7)) — as contas e o texto das listas são do M (mapa-galpao.js) ── */
+/* o estoquista escolheu o nível ou quantos por nível À MÃO: a planta não troca mais os dele (até mudar a rua ou a estrutura) */
+let faixaAMao = false;
+let faixaTipo = null;   /* a estrutura da vez anterior: mudou → o formato da etiqueta volta ao padrão dela */
+function ruaDaFaixa(){
+  const v = $('fRua').value;
+  return (v === M.RUA_OUTRA ? $('fRuaOutra').value : v).trim().toUpperCase();
+}
+/* mexeu na faixa: a prévia que está na tela é de OUTRA escolha — some, e o imprimir espera a prévia nova (como no mapa) */
+function faixaVelha(){
+  ++vezFaixa; faixaAtual = null;
+  $('btImprimir').disabled = true; $('btImprimir').textContent = '🖨️ Imprimir';
+  $('previas').innerHTML = ''; msg('msgFaixa', '');
+}
+/* oQue = a lista que o estoquista mexeu ('rua', 'outra', 'tipo', 'pde', 'pate', 'lado', 'nde', 'nate', 'aptos') ou
+   'planta' (a planta chegou / a tela abriu). Refaz as listas pela planta e deixa os pares "de / até" coerentes */
+function faixaMudou(oQue){
+  $('lRuaOutra').hidden = $('fRua').value !== M.RUA_OUTRA;
+  if (oQue === 'rua' || oQue === 'tipo') faixaAMao = false;
+  if (oQue === 'nde' || oQue === 'nate' || oQue === 'aptos') faixaAMao = true;
+  /* rua nova: começa do zero — os prédios voltam pro 1º dela e o lado pra "todos"; senão, o par que estava (quem foi mexido manda) */
+  if (oQue === 'rua') $('fLado').value = 'todos';
+  const pr = oQue === 'rua' ? ['', ''] : M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de');
+  const L = M.listasFaixa(planta, { rua: ruaDaFaixa(), tipo: $('fTipo').value, predioDe: pr[0], predioAte: pr[1], lado: $('fLado').value });
+  const por = (id, lista, valor, semZero) => { $(id).innerHTML = M.opcoesFaixa(lista, semZero); $(id).value = String(valor); };
+  /* rua da planta: a estrutura é a que a planta diz (travada); rua de fora: o estoquista escolhe */
+  $('fTipo').value = L.tipo; $('fTipo').disabled = L.naPlanta;
+  por('fPDe', L.predios, L.predioDe); por('fPAte', L.predios, L.predioAte);
+  /* níveis e quantos por nível: o que TODOS os prédios escolhidos têm, pela planta — até o estoquista escolher os dele */
+  const nv = faixaAMao ? M.parFaixa($('fNDe').value, $('fNAte').value, oQue === 'nate' ? 'ate' : 'de') : [1, L.padrao.nivelAte];
+  por('fNDe', L.niveis, nv[0]); por('fNAte', L.niveis, nv[1]);
+  por('fAptos', L.aptos, faixaAMao ? M.parFaixa($('fAptos').value)[0] : L.padrao.aptos, true);
+  const est = L.tipo === 'estante';
   /* nível 01 = o mais baixo nas duas estruturas; prateleira sem divisória = 1 apartamento (30/11) */
   $('lAptos').firstChild.nodeValue = est ? 'Divisórias por prateleira (1 = sem divisória)' : 'Paletes por nível';
-  $('fAptos').value = est ? 1 : 2;
-  $('fNDe').value = 1;
-  $('fNAte').value = est ? 6 : 4;
   /* estante: a etiqueta pequena 4×2,5 na borda de cada bandeja (o dono, 01/12 — antes era a placa no 1º poste, que
      continua como opção); porta-palete: uma etiqueta 10×15 por posição na viga */
-  $('fTam').value = est ? '4x2.5' : '10x15';
+  if (L.tipo !== faixaTipo) { faixaTipo = L.tipo; $('fTam').value = est ? '4x2.5' : '10x15'; }
+  $('dicaFaixa').textContent = L.dica;
+  faixaVelha();
 }
 function faixaDoForm(){
-  return { tipo: $('fTipo').value, rua: $('fRua').value.trim().toUpperCase(), predioDe: $('fPDe').value, predioAte: $('fPAte').value,
+  return { tipo: $('fTipo').value, rua: ruaDaFaixa(), predioDe: $('fPDe').value, predioAte: $('fPAte').value,
            lado: $('fLado').value, nivelDe: $('fNDe').value, nivelAte: $('fNAte').value, aptos: $('fAptos').value };
 }
 
@@ -451,9 +492,13 @@ async function gerarEImprimir(corpo, tam, ui){
 
 async function previa(){
   const vez = ++vezFaixa, vale = () => vez === vezFaixa;
-  faixaAtual = null; $('btImprimir').disabled = true; msg('msgFaixa', 'montando…');
+  faixaAtual = null; $('btImprimir').disabled = true;
+  const faixa = faixaDoForm();
+  /* sem rua não tem o que pedir ao servidor: diz o que falta (escolher na lista, ou digitar a "outra") */
+  if (!faixa.rua) { $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + ($('fRua').value === M.RUA_OUTRA ? 'digite a rua (1 ou 2 letras)' : 'escolha a rua'), 'erro'); return; }
+  msg('msgFaixa', 'montando…');
   try {
-    const corpo = { faixa: faixaDoForm() }, tam = $('fTam').value;
+    const corpo = { faixa }, tam = $('fTam').value;
     if (await gerarPrevia(corpo, tam, UI_FAIXA, vale)) faixaAtual = { corpo, tamanho: tam };
   } catch (e) { if (vale()) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); } }   /* ex.: prédio já colado como outro tipo */
 }
@@ -485,6 +530,8 @@ async function carregarMapa(){
   try {
     const j = await api('/enderecos-planta');
     planta = j.ruas;
+    /* a lista das ruas do "Gerar por faixa" é a da planta (a escolha que já estava fica) */
+    { const antes = $('fRua').value; $('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; faixaMudou('planta'); }
     $('mapa').innerHTML = M.html(planta, selecao);
     /* a planta desenhada: cada prédio ganha a dica (níveis × apartamentos) da planta em dados; prédio desenhado que não está
        nos dados fica travado (o teste garante que os dois batem — isto é só pra nunca imprimir o que não existe) */
@@ -1025,7 +1072,7 @@ async function imprimirZPL(zpl, tamanho, fixa){
   await qz.print(qz.configs.create(printer), [{ type: 'raw', format: 'command', flavor: 'plain', data: zpl }]);
 }
 
-ajustarPadroes();
+faixaMudou('planta');
 mostrarImpressoras();
 setupQZ();
 carregarMapa();

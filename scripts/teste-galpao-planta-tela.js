@@ -35,8 +35,14 @@ class El {
   click() { this.cliques = (this.cliques || 0) + 1; }
   getBoundingClientRect() { return { top: (this.topoNaPagina || 0) - (this.janela ? this.janela.pageYOffset || 0 : 0) }; }   /* o topo na JANELA, como o navegador */
   remove() { this.removido = true; }
-  set innerHTML(v) { this._html = String(v); this.filhos = []; }
+  /* como uma <select> de verdade (01/12 (7)): trocar as opções escolhe a 1ª; escolher um valor que não está na lista deixa
+     sem nenhum (''). Quem não recebeu opções (os campos de texto, as listas escritas no HTML) guarda o que mandarem */
+  set innerHTML(v) { this._html = String(v); this.filhos = [];
+    const ops = [...this._html.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+    if (ops.length) { this._opcoes = ops; this._valor = ops[0]; } }
   get innerHTML() { return this._html; }
+  get value() { return this._valor; }
+  set value(v) { const s = String(v); this._valor = this._opcoes && !this._opcoes.includes(s) ? '' : s; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k]; }
   addEventListener(t, f) { this.ouvintes[t] = f; }
@@ -208,8 +214,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   w.mapaImprimir(); [ci] = gerar(); responder(ci, 200, daPlanta(ci)); await folga();
   assert.deepStrictEqual([el('btMapaImprimir').disabled, el('btMapaImprimir').textContent], [false, '🖨️ Imprimir 6']);
 
-  /* ═══ D ═══ a faixa digitada */
-  const faixa = (rua) => { el('fRua').value = rua; el('fPDe').value = '1'; el('fPAte').value = '1'; el('fNDe').value = '1'; el('fNAte').value = rua === 'C' ? '2' : '1'; el('fAptos').value = '2'; };
+  /* ═══ D ═══ a faixa (01/12 (7): escolhida nas listas — a rua e depois o nível até, como o estoquista faz) */
+  const faixa = (rua) => { el('fRua').value = rua; w.faixaMudou('rua'); el('fNAte').value = rua === 'C' ? '2' : '1'; w.faixaMudou('nate'); };
   const daFaixa = (c) => ({ ok: true, enderecos: Array.from({ length: Number(c.corpo.faixa.nivelAte) * 2 }, (x, i) => ({ codigo: c.corpo.faixa.rua + '-01-0' + (1 + (i >> 1)) + '-0' + (1 + (i & 1)), tipo: 'palete' })), novos: 0, ja: 0 });
   faixa('C'); w.previa(); [c1] = gerar();
   faixa('D'); w.previa(); const f2 = gerar().filter((c) => c !== c1)[0];
@@ -235,6 +241,124 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(el('btImprimir').disabled, true, 'a prévia nova ainda não chegou');
   responder(c1, 200, daFaixa(c1)); await folga();
   assert.strictEqual(el('btImprimir').disabled, false);
+
+  /* ═══ D2 ═══ o ✍️ Gerar por faixa TODO EM LISTA (01/12 (7) — o dono: "Prédio de: até prédio. Faz também selecionando
+     dropdown. Mesma coisa níveis. Enfim, esse gerar por faixa, faz sendo tudo lista selecionável") */
+  { const f = montar();
+    const M = require('../lib/checkout/painel/mapa-galpao');
+    const v = (...ids) => ids.map((id) => f.el(id).value);
+    const mexer = (id, valor, oQue) => { f.el(id).value = String(valor); f.caixa.faixaMudou(oQue); };
+    const pedidosF = () => f.chamadas.filter((c) => !c.feita && /\/enderecos-gerar$/.test(c.url));
+    const atender = async (c, extra) => { c.feita = true; c.res(f.resposta(200, Object.assign({ ok: true, enderecos: G0.gerarFaixa(c.corpo.faixa).enderecos }, extra))); await folga(); };
+    const imprimir = () => [f.el('btImprimir').disabled, f.el('btImprimir').textContent, f.el('previas').filhos.length, f.el('previas').innerHTML, f.el('msgFaixa').textContent];
+    /* o que cada lista TEM que mostrar, montado aqui (não pela peça da tela): o que a planta tem em cima, o resto até 99 embaixo */
+    const T99 = Array.from({ length: 99 }, (x, i) => i + 1);
+    const ops = (planta, semZero) => { const op = (k) => '<option value="' + k + '">' + (semZero ? k : String(k).padStart(2, '0')) + '</option>', fora = T99.filter((k) => !planta.includes(k));
+      return planta.length ? '<optgroup label="Na planta">' + planta.map(op).join('') + '</optgroup><optgroup label="Fora da planta">' + fora.map(op).join('') + '</optgroup>' : fora.map(op).join(''); };
+    const listas = () => ['fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos'].map((id) => f.el(id).innerHTML);
+    const esperadas = (predios, niveis, aptos) => [ops(predios), ops(predios), ops(T99.slice(0, niveis)), ops(T99.slice(0, niveis)), ops(T99.slice(0, aptos), true)];
+    const A = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20];   /* a rua A da planta: ímpares até o 17, pares até o 20 */
+
+    /* a tela abre (a planta ainda não chegou): nenhuma rua, as listas de 01 a 99 sem grupo, o padrão do porta-palete */
+    assert.deepStrictEqual(v('fRua', 'fTipo', 'fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos', 'fTam'), ['', 'palete', '1', '1', '1', '4', '2', '10x15'], 'ao abrir');
+    assert.deepStrictEqual([listas(), f.el('fTipo').disabled, f.el('lRuaOutra').hidden, f.el('dicaFaixa').textContent, f.el('lAptos').firstChild.nodeValue], [esperadas([], 0, 0), false, true, '', 'Paletes por nível'], 'ao abrir: listas sem grupo');
+    /* sem rua não vai ao servidor */
+    f.caixa.previa();
+    assert.deepStrictEqual([pedidosF().length, f.el('msgFaixa').textContent, f.el('msgFaixa').className, f.el('btImprimir').disabled], [0, '⚠️ escolha a rua', 'msg erro', true]);
+    /* ✏️ Outra rua: aparece o campo de digitar; vazio, a prévia diz o que falta */
+    mexer('fRua', M.RUA_OUTRA, 'rua');
+    assert.strictEqual(f.el('lRuaOutra').hidden, false, 'a "outra rua" mostra o campo de digitar');
+    f.caixa.previa();
+    assert.deepStrictEqual([pedidosF().length, f.el('msgFaixa').textContent], [0, '⚠️ digite a rua (1 ou 2 letras)']);
+    f.el('fRuaOutra').value = ' k '; f.caixa.faixaMudou('outra');
+    assert.deepStrictEqual([f.el('dicaFaixa').textContent, f.el('fTipo').disabled, listas()], ['A rua K não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.', false, esperadas([], 0, 0)], 'sem a planta, a K é rua de fora');
+    mexer('fTipo', 'estante', 'tipo');
+    assert.deepStrictEqual([v('fNDe', 'fNAte', 'fAptos', 'fTam'), f.el('lAptos').firstChild.nodeValue], [['1', '6', '1', '4x2.5'], 'Divisórias por prateleira (1 = sem divisória)'], 'rua de fora, estante: o padrão dela');
+    mexer('fTipo', 'palete', 'tipo');
+    assert.deepStrictEqual(v('fNDe', 'fNAte', 'fAptos', 'fTam'), ['1', '4', '2', '10x15'], 'rua de fora, porta-palete: o padrão dele');
+
+    /* a planta chega: a lista das ruas é a dela; a escolha fica; a K digitada É da planta → vale a planta (estante, 3 prédios, 6 bandejas) */
+    const pl = f.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)); pl.feita = true; pl.res(f.resposta(200, { ok: true, ruas: P.ruas(), totais: P.totais() })); await folga();
+    const ruasHtml = f.el('fRua').innerHTML;
+    assert.ok(ruasHtml.startsWith('<option value="">— escolha a rua —</option><option value="A">A · porta-palete (19 prédios)</option>') && ruasHtml.includes('<option value="F">F · porta-palete (1 prédio)</option>') &&
+      ruasHtml.includes('<option value="K">K · estante (3 prédios)</option>') && ruasHtml.endsWith('<option value="+">✏️ Outra rua (digitar)…</option>') && ruasHtml.split('<option').length - 1 === P.ruas().length + 2, 'a lista das ruas: ' + ruasHtml.slice(0, 200));
+    assert.deepStrictEqual([v('fRua', 'fTipo', 'fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos', 'fTam'), f.el('fTipo').disabled, listas(), f.el('dicaFaixa').textContent],
+      [['+', 'estante', '1', '1', '1', '6', '1', '4x2.5'], true, esperadas([1, 3, 5], 6, 1), 'Pela planta, o K-01 tem 6 bandejas e 1 lugar por bandeja.'], 'a planta chegou com a K digitada');
+
+    /* rua A: os 19 prédios dela em cima; o A-01 = 5 níveis × 2 paletes; a estrutura travada na da planta */
+    mexer('fRua', 'A', 'rua');
+    assert.deepStrictEqual([v('fTipo', 'fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos', 'fTam'), f.el('fTipo').disabled, f.el('lRuaOutra').hidden, listas(), f.el('dicaFaixa').textContent, f.el('lAptos').firstChild.nodeValue],
+      [['palete', '1', '1', '1', '5', '2', '10x15'], true, true, esperadas(A, 5, 2), 'Pela planta, o A-01 tem 5 níveis e 2 paletes por nível.', 'Paletes por nível'], 'rua A');
+    /* o par "de / até": quem foi mexido manda, o outro acompanha */
+    mexer('fPDe', 5, 'pde'); assert.deepStrictEqual(v('fPDe', 'fPAte'), ['5', '5'], 'o "até" acompanha o "de"');
+    mexer('fPAte', 3, 'pate'); assert.deepStrictEqual(v('fPDe', 'fPAte'), ['3', '3'], 'o "de" acompanha o "até"');
+    mexer('fPDe', 1, 'pde'); mexer('fPAte', 4, 'pate');
+    /* A-01 a A-04: 5, 6, 5 e 6 níveis → a lista vem com 5 (o que TODOS têm), mostra até 6 como "na planta", e a frase avisa */
+    assert.deepStrictEqual([v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos'), listas(), f.el('dicaFaixa').textContent],
+      [['1', '4', '1', '5', '2'], esperadas(A, 6, 2), 'Pela planta, os 4 prédios escolhidos não são iguais (de 5 a 6 níveis; 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima.'], 'A-01 a A-04');
+    /* a prévia: o servidor recebe o que está nas listas; o gerador de verdade devolve 4 × 5 × 2 */
+    f.caixa.previa(); let [p1] = pedidosF();
+    assert.deepStrictEqual(p1.corpo, { faixa: { tipo: 'palete', rua: 'A', predioDe: '1', predioAte: '4', lado: 'todos', nivelDe: '1', nivelAte: '5', aptos: '2' }, registrar: false });
+    await atender(p1);
+    assert.deepStrictEqual(imprimir().filter((x, i) => i !== 3), [false, '🖨️ Imprimir 40', 12, '40 etiquetas (prévia das 12 primeiras)']);
+    /* mexer em QUALQUER lista: a prévia que está na tela é de outra escolha — some, e o imprimir espera a nova (como no mapa) */
+    for (const [id, valor, oQue] of [['fLado', 'impar', 'lado'], ['fNAte', 3, 'nate'], ['fNDe', 2, 'nde'], ['fAptos', 1, 'aptos'], ['fPAte', 6, 'pate'], ['fPDe', 2, 'pde'], ['fTam', '4x2.5', null], ['fRua', 'B', 'rua'], ['fRua', M.RUA_OUTRA, 'rua'], ['fRuaOutra', 'N', 'outra'], ['fTipo', 'estante', 'tipo']]) {
+      f.caixa.previa(); [p1] = pedidosF(); await atender(p1);
+      assert.strictEqual(f.el('btImprimir').disabled, false, 'antes de mexer em ' + id + ': prévia na tela');
+      if (oQue) mexer(id, valor, oQue); else { f.el(id).value = valor; f.caixa.faixaVelha(); }
+      assert.deepStrictEqual(imprimir(), [true, '🖨️ Imprimir', 0, '', ''], 'mexer em ' + id + ' tinha que derrubar a prévia');
+      f.caixa.imprimirFaixa(); assert.strictEqual(pedidosF().length, 0, 'mexeu em ' + id + ': o imprimir não sai com a prévia velha');
+    }
+    /* a resposta de uma prévia pedida ANTES de mexer chega depois: não aparece nem libera o imprimir */
+    mexer('fRua', 'A', 'rua'); f.caixa.previa(); [p1] = pedidosF(); mexer('fPAte', 2, 'pate'); await atender(p1);
+    assert.deepStrictEqual(imprimir(), [true, '🖨️ Imprimir', 0, '', ''], 'prévia de antes da mexida');
+    /* mexer com a IMPRESSÃO a caminho: terminar de imprimir não libera o imprimir (a escolha é outra) */
+    f.caixa.previa(); [p1] = pedidosF(); await atender(p1);
+    f.caixa.imprimirFaixa(); let [pi] = pedidosF();
+    assert.deepStrictEqual(pi.corpo, { faixa: { tipo: 'palete', rua: 'A', predioDe: '1', predioAte: '2', lado: 'todos', nivelDe: '1', nivelAte: '5', aptos: '2' }, registrar: true });
+    mexer('fLado', 'par', 'lado'); await atender(pi, { novos: 10, ja: 0 });
+    assert.deepStrictEqual([f.el('btImprimir').disabled, f.el('msgFaixa').textContent], [true, '✅ 20 enviada(s) pra Zebra · 10 endereço(s) novo(s) cadastrado(s)'], 'imprimiu o que a prévia mostrava; pra imprimir a escolha nova, prévia nova');
+
+    /* cada uma das três escolhas à mão (nível de, nível até, quantos por nível), sozinha, já segura as três ao trocar de prédio */
+    for (const [id, valor, oQue, fica] of [['fNDe', 2, 'nde', ['2', '5', '2']], ['fNAte', 3, 'nate', ['1', '3', '2']], ['fAptos', 1, 'aptos', ['1', '5', '1']]]) {
+      mexer('fRua', 'A', 'rua'); mexer(id, valor, oQue); mexer('fPDe', 2, 'pde');
+      assert.deepStrictEqual(v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos'), ['2', '2'].concat(fica), 'escolheu ' + id + ' à mão e trocou pro A-02 (6 níveis): a escolha fica');
+    }
+    /* em rua de fora, trocar a ESTRUTURA recomeça: o nível escolhido à mão pro porta-palete não serve pra estante */
+    mexer('fRua', M.RUA_OUTRA, 'rua'); f.el('fRuaOutra').value = 'N'; f.caixa.faixaMudou('outra'); mexer('fTipo', 'palete', 'tipo');
+    mexer('fNAte', 2, 'nate'); mexer('fAptos', 3, 'aptos'); mexer('fPAte', 4, 'pate');
+    assert.deepStrictEqual(v('fNDe', 'fNAte', 'fAptos'), ['1', '2', '3'], 'rua de fora: a escolha à mão fica ao trocar de prédio');
+    mexer('fTipo', 'estante', 'tipo');
+    assert.deepStrictEqual(v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos'), ['1', '4', '1', '6', '1'], 'estrutura nova: os níveis voltam pro padrão dela (os prédios ficam)');
+    /* o nível escolhido À MÃO fica ao trocar de prédio e de lado; rua nova volta pro que a planta diz, e o lado pra "todos" */
+    mexer('fRua', 'A', 'rua'); mexer('fNDe', 2, 'nde'); mexer('fNAte', 3, 'nate'); mexer('fAptos', 1, 'aptos');
+    mexer('fPAte', 7, 'pate'); mexer('fLado', 'par', 'lado');
+    assert.deepStrictEqual([v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos', 'fLado'), listas()], [['1', '7', '2', '3', '1', 'par'], esperadas(A, 6, 2)], 'a escolha à mão fica (A-02, A-04, A-06: 6, 5 e 5 níveis)');
+    mexer('fNDe', 4, 'nde'); assert.deepStrictEqual(v('fNDe', 'fNAte'), ['4', '4'], 'o nível "até" acompanha o "de"');
+    mexer('fNAte', 2, 'nate'); assert.deepStrictEqual(v('fNDe', 'fNAte'), ['2', '2'], 'o nível "de" acompanha o "até"');
+    mexer('fRua', 'B', 'rua');
+    assert.deepStrictEqual([v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos', 'fLado'), f.el('dicaFaixa').textContent], [['1', '1', '1', '5', '1', 'todos'], 'Pela planta, o B-01 tem 5 níveis e 1 palete por nível.'], 'rua nova: do zero, pela planta (o B-01 é estreito: 1 palete)');
+    /* sem escolha à mão, trocar de prédio troca o padrão: B-02 = 6 níveis × 2 */
+    mexer('fPDe', 2, 'pde');
+    assert.deepStrictEqual(v('fPDe', 'fPAte', 'fNAte', 'fAptos'), ['2', '2', '6', '2'], 'B-02');
+    /* lado que não deixa nenhum prédio: a frase diz, e as listas ficam sem grupo */
+    mexer('fLado', 'impar', 'lado');
+    assert.deepStrictEqual([f.el('dicaFaixa').textContent, f.el('fNAte').innerHTML === ops([]), v('fNAte', 'fAptos')], ['Nenhum prédio nessa faixa: confira o lado (pares / ímpares).', true, ['4', '2']]);
+
+    /* o formato segue a ESTRUTURA: só troca quando ela muda (a escolha à mão do formato fica ao trocar de prédio) */
+    mexer('fRua', 'G', 'rua');
+    assert.deepStrictEqual([v('fTipo', 'fTam', 'fNAte', 'fAptos'), f.el('fTipo').disabled, f.el('lAptos').firstChild.nodeValue, f.el('dicaFaixa').textContent], [['estante', '4x2.5', '4', '1'], true, 'Divisórias por prateleira (1 = sem divisória)', 'Pela planta, o G-01 tem 4 bandejas e 1 lugar por bandeja.']);
+    f.el('fTam').value = 'placa'; f.caixa.faixaVelha(); mexer('fPAte', 3, 'pate'); mexer('fRua', 'H', 'rua');
+    assert.strictEqual(f.el('fTam').value, 'placa', 'de estante pra estante o formato escolhido fica');
+    mexer('fRua', 'A', 'rua');
+    assert.strictEqual(f.el('fTam').value, '10x15', 'mudou a estrutura: o formato volta ao padrão dela');
+    /* prédio fora da planta: dá pra escolher (o galpão pode ganhar um prédio antes de a planta ser redesenhada), e a frase avisa */
+    mexer('fRua', 'F', 'rua'); mexer('fPDe', 3, 'pde');
+    assert.deepStrictEqual([v('fPDe', 'fPAte', 'fNAte', 'fAptos'), listas(), f.el('dicaFaixa').textContent], [['3', '3', '4', '2'], esperadas([1], 0, 0), 'Fora da planta: F-03. Confira os níveis e quantos por nível antes de imprimir.']);
+    f.caixa.previa(); [p1] = pedidosF();
+    assert.deepStrictEqual(p1.corpo.faixa, { tipo: 'palete', rua: 'F', predioDe: '3', predioAte: '3', lado: 'todos', nivelDe: '1', nivelAte: '4', aptos: '2' });
+    await atender(p1);
+    assert.strictEqual(f.el('msgFaixa').textContent, '8 etiquetas'); }
 
   /* ═══ E ═══ um endereço só */
   const ver = () => abertas(/\/enderecos-ver\?/);
@@ -326,9 +450,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     y.caixa.mapaImprimir(); c = y.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); c.feita = true; c.res(y.resposta(200, daPlanta(c))); await folga();
     assert.deepStrictEqual(y.destinos, ['Zebra ZD220'], 'sem a impressora da etiqueta de produto: a Zebra');
     /* a faixa digitada: estante já vem na pequena; o um-só escolhe pelo tipo do endereço */
-    y.el('fTipo').value = 'estante'; y.caixa.ajustarPadroes();
+    y.el('fTipo').value = 'estante'; y.caixa.faixaMudou('tipo');
     assert.strictEqual(y.el('fTam').value, '4x2.5');
-    y.el('fTipo').value = 'palete'; y.caixa.ajustarPadroes();
+    y.el('fTipo').value = 'palete'; y.caixa.faixaMudou('tipo');
     assert.strictEqual(y.el('fTam').value, '10x15');
     for (const [cod, tipo, tam] of [['M-01-02-01', 'estante', '4x2.5'], ['A-01-01-01', 'palete', '10x15']]) {
       y.el('fUm').value = cod; y.caixa.umVer();
@@ -368,9 +492,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       v.res(z.resposta(200, { ok: true, endereco: Object.assign(G0.ler(cod), { tipo }) })); await folga();
     };
     /* a faixa digitada de estante na rua AB: a prévia diz por quê e não libera o imprimir */
-    z.el('fTipo').value = 'estante'; z.caixa.ajustarPadroes(); z.el('fRua').value = 'AB'; z.el('fPDe').value = '1'; z.el('fPAte').value = '1';
+    /* (01/12 (7): rua de duas letras não está na planta — entra pela "✏️ Outra rua", a única que ainda se digita) */
+    z.el('fRua').value = '+'; z.caixa.faixaMudou('rua'); z.el('fRuaOutra').value = 'ab'; z.caixa.faixaMudou('outra'); z.el('fTipo').value = 'estante'; z.caixa.faixaMudou('tipo');
     z.caixa.previa();
     const f = z.chamadas.find((k) => !k.feita && /enderecos-gerar$/.test(k.url)); f.feita = true;
+    assert.deepStrictEqual(f.corpo, { faixa: { tipo: 'estante', rua: 'AB', predioDe: '1', predioAte: '1', lado: 'todos', nivelDe: '1', nivelAte: '6', aptos: '1' }, registrar: false }, 'a rua digitada vai em maiúscula, com o padrão da estante');
     f.res(z.resposta(200, { ok: true, enderecos: [{ codigo: 'AB-01-01-01', rua: 'AB', predio: 1, nivel: 1, apto: 1, tipo: 'estante', seta: 'cima' }] })); await folga();
     assert.deepStrictEqual([z.el('msgFaixa').textContent, z.el('btImprimir').disabled], ['⚠️ AB-01-01-01 não cabe na etiqueta pequena (4×2,5): rua de duas letras — use a 10×5 ou a 10×15', true]);
     /* um-só: estante de rua AB → o padrão já é a 10×15 */
