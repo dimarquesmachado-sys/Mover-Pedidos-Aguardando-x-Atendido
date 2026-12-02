@@ -94,14 +94,14 @@
   {
    "nome": "h15 diz que gravou sem gravar",
    "arquivo": "lib/galpao-historico.js",
-   "de": "    } catch (e) { return false; }",
-   "para": "    } catch (e) { return true; }"
+   "de": "      return true;\n    } catch (e) { return false; }\n  }\n  /* o último byte",
+   "para": "      return true;\n    } catch (e) { return true; }\n  }\n  /* o último byte"
   },
   {
    "nome": "h16 regrava o arquivo em vez de acrescentar",
    "arquivo": "lib/galpao-historico.js",
-   "de": "fs.appendFileSync(arquivo, JSON.stringify(linha) + '\\n');",
-   "para": "fs.writeFileSync(arquivo, JSON.stringify(linha) + '\\n');"
+   "de": "fs.appendFileSync(arquivo, (fimSemQuebra() ? '\\n' : '')",
+   "para": "fs.writeFileSync(arquivo, (fimSemQuebra() ? '\\n' : '')"
   },
   {
    "nome": "h17 as linhas sem a quebra",
@@ -118,14 +118,32 @@
   {
    "nome": "h19 não cria a pasta",
    "arquivo": "lib/galpao-historico.js",
-   "de": "      fs.mkdirSync(path.dirname(arquivo), { recursive: true });\n      fs.appendFileSync",
-   "para": "      fs.appendFileSync"
+   "de": "      fs.mkdirSync(path.dirname(arquivo), { recursive: true });\n      /* a gravação anterior",
+   "para": "      /* a gravação anterior"
   },
   {
    "nome": "h20 o padrão vira 1000 por pedido",
    "arquivo": "lib/galpao-historico.js",
    "de": "const LIMITE_PADRAO = 200, LIMITE_MAX = 1000;",
    "para": "const LIMITE_PADRAO = 1000, LIMITE_MAX = 1000;"
+  },
+  {
+   "nome": "h22 a linha nova gruda na gravação interrompida (as duas se perdem)",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "fs.appendFileSync(arquivo, (fimSemQuebra() ? '\\n' : '') + JSON.stringify(linha) + '\\n');",
+   "para": "fs.appendFileSync(arquivo, JSON.stringify(linha) + '\\n');"
+  },
+  {
+   "nome": "h23 linha em branco na frente de toda linha nova",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "      return b[0] !== 10;",
+   "para": "      return true;"
+  },
+  {
+   "nome": "h24 arquivo vazio ganha linha em branco",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "      if (!tam) return false;\n",
+   "para": ""
   },
   {
    "nome": "h21 o corte entre duas linhas perde a primeira",
@@ -688,13 +706,13 @@
   {
    "nome": "t22 lançou com o histórico aberto e ele não atualiza",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (modoAtual === 'historico') carregarHistorico(true);\n  return j &&",
+   "de": "  if (modoAtual === 'historico') carregarHistorico('recarregar');\n  return j &&",
    "para": "  return j &&"
   },
   {
    "nome": "t23 desfez com o histórico aberto e ele não atualiza",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (modoAtual === 'historico') carregarHistorico(true);\n    /* desfez:",
+   "de": "    if (modoAtual === 'historico') carregarHistorico('recarregar');\n    /* desfez:",
    "para": "    /* desfez:"
   },
   {
@@ -712,8 +730,8 @@
   {
    "nome": "t26 filtrar acrescenta ao que estava",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (doZero) histLinhas = [];\n",
-   "para": ""
+   "de": "  if (como !== 'mais') { histLinhas = []; $('btHistMais').hidden = true; }",
+   "para": "  if (como !== 'mais') { $('btHistMais').hidden = true; }"
   },
   {
    "nome": "t27 o filtro não vai pro servidor",
@@ -736,13 +754,13 @@
   {
    "nome": "t30 o histórico não leu e a tela não diz",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "catch (e) { if (vez === vezHist) { msg('resumoHist', '⚠️ ' + e.message, 'erro'); $('btHistMais').hidden = true; } }",
-   "para": "catch (e) { if (vez === vezHist) { msg('resumoHist', '', ''); $('btHistMais').hidden = true; } }"
+   "de": "    msg('resumoHist', '⚠️ ' + e.message, 'erro');\n    $('btHistMais').hidden = como !== 'mais';",
+   "para": "    msg('resumoHist', '', '');\n    $('btHistMais').hidden = como !== 'mais';"
   },
   {
    "nome": "t31 abrir a aba não busca o histórico",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (m === 'historico') carregarHistorico(true);\n",
+   "de": "  if (m === 'historico') carregarHistorico('filtrar');\n",
    "para": ""
   },
   {
@@ -754,26 +772,74 @@
   {
    "nome": "t33 qualquer tecla no filtro busca",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(ev) => { if (ev.key === 'Enter') carregarHistorico(true); });",
-   "para": "(ev) => { carregarHistorico(true); });"
+   "de": "(ev) => { if (ev.key === 'Enter') carregarHistorico('filtrar'); });",
+   "para": "(ev) => { carregarHistorico('filtrar'); });"
   },
   {
    "nome": "t34 o Enter no filtro não busca",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(ev) => { if (ev.key === 'Enter') carregarHistorico(true); });",
-   "para": "(ev) => { if (ev.key === 'F9') carregarHistorico(true); });"
+   "de": "(ev) => { if (ev.key === 'Enter') carregarHistorico('filtrar'); });",
+   "para": "(ev) => { if (ev.key === 'F9') carregarHistorico('filtrar'); });"
   },
   {
    "nome": "t35 o botão Filtrar não faz nada",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('btHist').addEventListener('click', () => carregarHistorico(true));",
+   "de": "$('btHist').addEventListener('click', () => carregarHistorico('filtrar'));",
    "para": "$('btHist').addEventListener('click', () => {});"
   },
   {
    "nome": "t36 \"mais antigos\" começa do zero",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('btHistMais').addEventListener('click', () => carregarHistorico(false));",
-   "para": "$('btHistMais').addEventListener('click', () => carregarHistorico(true));"
+   "de": "$('btHistMais').addEventListener('click', () => carregarHistorico('mais'));",
+   "para": "$('btHistMais').addEventListener('click', () => carregarHistorico('filtrar'));"
+  },
+  {
+   "nome": "t55 o \"mais antigos\" pega o que está digitado (não o filtro que vale)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (como === 'filtrar') histFiltro = $('fHist').value.trim();",
+   "para": "  histFiltro = $('fHist').value.trim();"
+  },
+  {
+   "nome": "t56 filtrar não guarda o filtro (o \"mais\" e o recarregar ficam com o velho)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (como === 'filtrar') histFiltro = $('fHist').value.trim();",
+   "para": "  if (como === 'nunca') histFiltro = $('fHist').value.trim();"
+  },
+  {
+   "nome": "t57 do começo, o \"mais\" da lista velha fica à vista enquanto carrega",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (como !== 'mais') { histLinhas = []; $('btHistMais').hidden = true; }",
+   "para": "  if (como !== 'mais') { histLinhas = []; }"
+  },
+  {
+   "nome": "t58 a busca do começo não veio e as linhas da outra busca ficam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (como !== 'mais') $('hist').innerHTML = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "t59 o \"mais\" não veio e o botão some (não dá pra tentar de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    $('btHistMais').hidden = como !== 'mais';",
+   "para": "    $('btHistMais').hidden = true;"
+  },
+  {
+   "nome": "t60 a pergunta do abrir a tela chega depois e troca a barra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez !== vezUltimo) return;   /* enquanto perguntava,",
+   "para": "  if (false) return;   /* enquanto perguntava,"
+  },
+  {
+   "nome": "t61 a barra mudar não passa a vez",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function mostrarUltimo(l, aviso, tipo){\n  vezUltimo++;\n",
+   "para": "function mostrarUltimo(l, aviso, tipo){\n"
+  },
+  {
+   "nome": "t62 o \"mais\" que não veio apaga as linhas que já estavam certas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (como !== 'mais') $('hist').innerHTML = '';\n",
+   "para": "    $('hist').innerHTML = '';\n"
   },
   {
    "nome": "t37 o resumo não diz que tem mais antigos",

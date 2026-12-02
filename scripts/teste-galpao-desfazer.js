@@ -76,6 +76,18 @@ const ids = (r) => r.linhas.map((l) => l.id);
       assert.deepStrictEqual([ids(r), r.inteiro, r.mais], [['l5', 'l4'], false, false]);
       assert.deepStrictEqual([ids(H.criar({ arquivo: arq, maxLer: fim }).ler()), ids(H.criar({ arquivo: arq, maxLer: fim - 1 }).ler())], [['l5', 'l4'], ['l5']], 'o corte certinho entre duas linhas não perde nenhuma; um byte a menos, a l4 fica de fora');
       assert.deepStrictEqual([ids(H.criar({ arquivo: arq, maxLer: 5 }).ler()), ids(H.criar({ arquivo: arq, maxLer: 0 }).ler()).length], [[], 5], 'pedaço sem linha inteira = nada; maxLer inválido = o padrão'); }
+    /* Codex #1059 — a gravação anterior parou no meio (sem a quebra de linha do fim): a próxima vai na linha de BAIXO — a
+       interrompida fica de fora, a nova não se perde junto */
+    { const arqI = path.join(tmp, 'h', 'interrompido.jsonl'), hi = H.criar({ arquivo: arqI });
+      hi.registrar(L(1));
+      fs.appendFileSync(arqI, '{"id":"l2","tipo":"contagem","celu');   /* a máquina caiu no meio desta */
+      assert.strictEqual(hi.registrar(L(3)), true);
+      assert.deepStrictEqual([ids(hi.ler()), fs.readFileSync(arqI, 'utf8').split('\n').length], [['l3', 'l1'], 4], 'a nova linha não grudou na interrompida');
+      hi.registrar(L(4));   /* (e com o fim certo, não sobra linha em branco no meio) */
+      assert.deepStrictEqual([ids(hi.ler()), fs.readFileSync(arqI, 'utf8').split('\n').filter((x) => !x).length], [['l4', 'l3', 'l1'], 1]);
+      const arqV = path.join(tmp, 'h', 'vazio.jsonl'); fs.writeFileSync(arqV, '');
+      H.criar({ arquivo: arqV }).registrar(L(5));
+      assert.strictEqual(fs.readFileSync(arqV, 'utf8'), JSON.stringify(L(5)) + '\n', 'arquivo vazio: sem linha em branco na frente'); }
     /* o que não dá pra ler nem gravar é DITO (o histórico não vira "vazio") */
     const ruim = H.criar({ arquivo: path.join(tmp, 'h', 'pasta-nova') });   /* uma pasta no lugar do arquivo */
     assert.deepStrictEqual([ruim.registrar(L(9)), ruim.ler()], [false, { ok: false, erro: 'não consegui ler o histórico do galpão' }]);

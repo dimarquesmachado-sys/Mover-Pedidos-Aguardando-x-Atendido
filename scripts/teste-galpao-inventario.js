@@ -1298,10 +1298,33 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([urls(t).slice(-1), hist(t)], [['?limite=100&pular=0&q=zzz'], ['', 'Nenhum lançamento com "zzz".', 'msg', true]]);
     t.el('fHist').value = ''; await t.el('btHist').ouvintes.click(); await folga();
     assert.deepStrictEqual(hist(t), ['', 'Nenhum lançamento ainda.', 'msg', true]);
-    /* o servidor não leu: a tela diz (não mostra "nenhum lançamento") */
+    /* o servidor não leu: a tela diz (não mostra "nenhum lançamento"). Nas MAIS ANTIGAS, o que já está na tela continua
+       valendo e o botão fica pra tentar de novo; numa busca DO COMEÇO, o que estava na tela era de outra busca — sai */
     srv.hist = () => ({ ok: true, linhas: [H1], mais: true }); await t.el('btHist').ouvintes.click(); await folga();
     srv.hist = () => ({ ok: false, erro: 'não consegui ler o histórico do galpão' }); await t.el('btHistMais').ouvintes.click(); await folga();
-    assert.deepStrictEqual(hist(t).slice(1), ['⚠️ não consegui ler o histórico do galpão', 'msg erro', true]);
+    assert.deepStrictEqual(hist(t), [desenho([H1]), '⚠️ não consegui ler o histórico do galpão', 'msg erro', false]);
+    srv.hist = () => ({ ok: true, linhas: [H3], mais: false }); await t.el('btHistMais').ouvintes.click(); await folga();
+    assert.deepStrictEqual([urls(t).slice(-1), hist(t)], [['?limite=100&pular=1'], [desenho([H1, H3]), '2 lançamentos', 'msg', true]], 'tentou de novo e veio: acrescenta de onde parou');
+    srv.hist = () => ({ ok: false, erro: 'não consegui ler o histórico do galpão' }); t.el('fHist').value = 'lixa'; await t.el('btHist').ouvintes.click(); await folga();
+    assert.deepStrictEqual(hist(t), ['', '⚠️ não consegui ler o histórico do galpão', 'msg erro', true], 'filtro novo que não veio: as linhas do filtro velho saem');
+    /* Codex #1059 — o filtro que VALE fica guardado: digitar no campo sem filtrar não muda o "Carregar mais antigos" (senão
+       pedia as linhas de outro filtro a partir de onde o primeiro parou, misturando as duas e pulando as primeiras) nem o
+       recarregar depois de um lançamento */
+    srv.hist = () => ({ ok: true, linhas: [H2, H1], mais: true });
+    t.el('fHist').value = 'disco'; await t.el('btHist').ouvintes.click(); await folga();
+    t.el('fHist').value = 'outro sku';   /* (digitou, não filtrou) */
+    srv.hist = () => ({ ok: true, linhas: [H3], mais: false }); await t.el('btHistMais').ouvintes.click(); await folga();
+    assert.deepStrictEqual([urls(t).slice(-1), hist(t)], [['?limite=100&pular=2&q=disco'], [desenho([H2, H1, H3]), '3 lançamentos', 'msg', true]]);
+    /* do começo, o "Carregar mais antigos" da lista velha some na hora (não dá pra pedir mais da lista que está saindo) */
+    { let segura = true; const tb = montar({ perguntas: 'manual', rotas: rotas(), segurar: (p) => p.caminho === '/localizacao-historico' && segura }); await folga();
+      srv.hist = () => ({ ok: true, linhas: [H2, H1], mais: true }); segura = false;
+      tb.clicar({ modo: 'historico' }); await folga();
+      assert.strictEqual(tb.el('btHistMais').hidden, false);
+      segura = true; tb.el('fHist').value = 'pm1'; tb.el('btHist').ouvintes.click(); await folga();
+      assert.deepStrictEqual([tb.el('btHistMais').hidden, tb.el('resumoHist').textContent], [true, 'carregando…']);
+      segura = false; tb.pedidos.filter((p) => p.soltar).forEach((p) => p.soltar()); await folga(); }
+    t.el('fHist').value = '';
+    srv.hist = () => ({ ok: true, linhas: [], mais: false }); await t.el('btHist').ouvintes.click(); await folga();
     /* lançou (ou desfez) com o histórico ABERTO: ele busca de novo, do zero — a linha nova aparece em cima */
     srv.hist = () => ({ ok: true, linhas: [H2, H1], mais: false });
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
@@ -1314,6 +1337,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       t.clicar({ modo: 'bipar' }); await folga();
       subDe(t, 0).querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
       assert.strictEqual(urls(t).length, n0 + 2); }
+    /* (o recarregar depois de um lançamento usa o filtro que vale, não o que está digitado e não foi aplicado) */
+    { t.el('fHist').value = 'pm1'; await t.el('btHist').ouvintes.click(); await folga(); t.el('fHist').value = 'digitado';
+      t.clicar({ modo: 'historico' }); await folga(); t.el('fHist').value = 'digitado de novo';
+      const n0 = urls(t).length; subDe(t, 0).querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      assert.deepStrictEqual(urls(t).slice(n0), ['?limite=100&pular=0&q=digitado'], 'lançou: recarrega com o filtro que vale (o da aba aberta), não o que está digitado');
+      t.el('fHist').value = ''; await t.el('btHist').ouvintes.click(); await folga(); }
     /* a resposta ATRASADA de um filtro anterior não troca o que o filtro novo já mostrou */
     { let segura = true;
       const ta = montar({ perguntas: 'manual', rotas: rotas(), segurar: (p) => p.caminho === '/localizacao-historico' && segura }); await folga();
@@ -1325,6 +1354,27 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual(hist(ta), [INV.historicoHtml([H4], { quando: ta.caixa.quando }), '1 lançamento', 'msg', true]);
       presa.soltar(); await folga();
       assert.deepStrictEqual(hist(ta), [INV.historicoHtml([H4], { quando: ta.caixa.quando }), '1 lançamento', 'msg', true], 'a resposta velha chegou depois: fica o filtro novo'); }
+    /* Codex #1059 — a pergunta do abrir a tela ("qual o último lançamento seu?") que chega DEPOIS de um lançamento não troca
+       a barra: o lançamento já pôs nela o que vale (vazio: o botão sumiria; um lançamento velho: desfazer o errado) */
+    for (const velho of [null, lanc('VELHO', { celulas: [{ endereco: 'A-02-01-02', antes: 1, depois: 2 }] })]) {
+      let segura = true; srv.ultimo = velho;
+      const tr = montar({ perguntas: 'manual', rotas: rotas(), segurar: (p) => p.caminho === '/localizacao-desfazer' && !p.corpo && segura }); await folga();
+      const presa = tr.pedidos.find((p) => p.caminho === '/localizacao-desfazer' && !p.corpo);
+      assert.ok(presa && presa.soltar, 'a pergunta do abrir a tela está no ar');
+      tr.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tr.el('detalhe') }); await folga();
+      subDe(tr, 0).querySelector('.qc').value = '4'; tr.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      const agora = barra(tr);
+      assert.deepStrictEqual(agora, com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 4'));
+      segura = false; presa.soltar(); await folga();
+      assert.deepStrictEqual(barra(tr), agora, 'a resposta velha (' + (velho ? 'outro lançamento' : 'nenhum') + ') chegou depois: a barra fica com o lançamento novo');
+    }
+    srv.ultimo = null;
+    /* (e sem lançamento no meio, a resposta do abrir a tela vale normalmente) */
+    { let segura = true; srv.ultimo = lanc('S7');
+      const tr = montar({ perguntas: 'manual', rotas: rotas(), segurar: (p) => p.caminho === '/localizacao-desfazer' && !p.corpo && segura }); await folga();
+      assert.strictEqual(tr.el('ultimoTxt').textContent, '', '(a resposta ainda não chegou: nada na barra)');
+      segura = false; tr.pedidos.find((p) => p.soltar).soltar(); await folga();
+      assert.deepStrictEqual(barra(tr), com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5')); srv.ultimo = null; }
     /* a aba é lembrada como as outras, e o endereço ?aba=historico abre nela — já buscando */
     { const tl = montar({ rotas: rotas(), guardado: { localizacao_modo: 'historico' } }); await folga();
       assert.deepStrictEqual([urls(tl), tl.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)], [['?limite=100&pular=0'], ['historico']]);

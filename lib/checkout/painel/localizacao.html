@@ -904,10 +904,13 @@ function perguntarMover(p, de, para, n, tinha, feito){
    lançamento dela mexeu e devolve exatamente aquilo (lib/galpao-estoque.desfazer); a barra mostra qual é e o botão
    pergunta antes. Cada lançamento desta tela traz o `lancamento` na resposta (lancou); ao abrir a tela, a barra pergunta
    ao servidor (o último pode ser de ontem, ou de outra aba). ── */
-let ultimoLanc = null;
+/* `vezUltimo` (Codex #1059): cada vez que a barra muda, a vez passa — a pergunta ao servidor que saiu ANTES (a do abrir
+   a tela, que pode chegar depois de um lançamento) não troca o que o lançamento acabou de pôr nela */
+let ultimoLanc = null, vezUltimo = 0;
 /* `aviso` (com o tipo 'ok' | 'erro'): o que deu no desfazer — fica na barra (é ela que está à vista, grudada no pé da
    janela) até o próximo lançamento ou o toque no botão, que sem lançamento pra desfazer vira "Ok" */
 function mostrarUltimo(l, aviso, tipo){
+  vezUltimo++;
   ultimoLanc = l || null;
   msg('ultimoAviso', aviso || '', aviso ? (tipo || 'erro') : '');
   $('ultimoAviso').hidden = !aviso;
@@ -920,12 +923,16 @@ function mostrarUltimo(l, aviso, tipo){
    lançamento valeu mas a linha do histórico não gravou */
 function lancou(j){
   mostrarUltimo(j && j.lancamento);
-  if (modoAtual === 'historico') carregarHistorico(true);
+  if (modoAtual === 'historico') carregarHistorico('recarregar');
   return j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '';
 }
 async function carregarUltimo(aviso, tipo){
-  try { mostrarUltimo((await api('/localizacao-desfazer')).ultimo, aviso, tipo); }
-  catch (e) { mostrarUltimo(null, aviso, tipo); /* sem o lançamento na barra agora: o próximo traz o dele */ }
+  const vez = ++vezUltimo;
+  let ultimo = null;
+  try { ultimo = (await api('/localizacao-desfazer')).ultimo; }
+  catch (e) { ultimo = null; /* sem o lançamento na barra agora: o próximo traz o dele */ }
+  if (vez !== vezUltimo) return;   /* enquanto perguntava, um lançamento (ou o desfazer) já pôs na barra o que vale agora */
+  mostrarUltimo(ultimo, aviso, tipo);
 }
 function pedirDesfazer(){
   const l = ultimoLanc;
@@ -944,7 +951,7 @@ async function desfazer(l){
     const feito = '↩️ Desfeito — ' + INV.voltaLancamento(l) + (j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ desfez, mas o 🕘 Histórico não registrou' : '');
     mostrarUltimo(null, feito, 'ok');
     mostrarBling(j.sku, j.bling);
-    if (modoAtual === 'historico') carregarHistorico(true);
+    if (modoAtual === 'historico') carregarHistorico('recarregar');
     /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se
        mostrar de novo falhar, quem mostra diz; o desfeito continua dito na barra) */
     if (atual) await recarregar(feito, vezTela, atual.endereco.codigo, true);
@@ -954,11 +961,17 @@ async function desfazer(l){
 }
 
 /* ── 01/12 (10) — 🕘 O HISTÓRICO: os lançamentos do galpão desta empresa, o mais novo em cima; o filtro procura no produto,
-   no SKU, na posição e em quem lançou (quem procura é o servidor: o histórico inteiro não vem pra tela) ── */
-let histLinhas = [], vezHist = 0;
-async function carregarHistorico(doZero){
-  const vez = ++vezHist, filtro = $('fHist').value.trim();
-  if (doZero) histLinhas = [];
+   no SKU, na posição e em quem lançou (quem procura é o servidor: o histórico inteiro não vem pra tela).
+   `como`: 'filtrar' (o Filtrar, o Enter no filtro, abrir a aba — vale o que está ESCRITO no filtro), 'recarregar' (lançou
+   ou desfez: do começo, com o filtro que está VALENDO) e 'mais' (as mais antigas do MESMO filtro, a partir de onde
+   parou). O filtro que vale fica guardado (Codex #1059): digitar no campo sem filtrar não muda o "Carregar mais
+   antigos" nem o recarregar — senão as linhas de um filtro iam se misturar com as de outro, pulando as primeiras ── */
+let histLinhas = [], vezHist = 0, histFiltro = '';
+async function carregarHistorico(como){
+  const vez = ++vezHist;
+  if (como === 'filtrar') histFiltro = $('fHist').value.trim();
+  if (como !== 'mais') { histLinhas = []; $('btHistMais').hidden = true; }   /* (do começo: o "mais" da lista velha sai) */
+  const filtro = histFiltro;
   msg('resumoHist', 'carregando…');
   try {
     const j = await api('/localizacao-historico?limite=100&pular=' + histLinhas.length + (filtro ? '&q=' + encodeURIComponent(filtro) : ''));
@@ -968,7 +981,14 @@ async function carregarHistorico(doZero){
     msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '')
       : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
     $('btHistMais').hidden = !j.mais;
-  } catch (e) { if (vez === vezHist) { msg('resumoHist', '⚠️ ' + e.message, 'erro'); $('btHistMais').hidden = true; } }
+  } catch (e) {
+    if (vez !== vezHist) return;
+    /* do começo e não veio: o que estava na tela era de OUTRA busca — sai (número errado é pior que ausente). Nas mais
+       antigas, o que já está na tela continua valendo, e o botão fica pra tentar de novo */
+    if (como !== 'mais') $('hist').innerHTML = '';
+    msg('resumoHist', '⚠️ ' + e.message, 'erro');
+    $('btHistMais').hidden = como !== 'mais';
+  }
 }
 
 /* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
@@ -1294,7 +1314,7 @@ function verModo(m){
   /* com um produto na tela, a planta vai pro resultado — menos no modo planta, onde ela já está à vista (plantaEm decide) */
   plantaEm(produtoAtual && !$('produto').hidden ? 'produto' : 'casa');
   if (m === 'tudo') desenharTudo();
-  if (m === 'historico') carregarHistorico(true);
+  if (m === 'historico') carregarHistorico('filtrar');
 }
 
 /* ── De → Para a partir do produto buscado: daquele lugar, quantas (o que tem lá ou outro número), pra onde (bipar,
@@ -1390,9 +1410,9 @@ window.addEventListener('resize', ajustarPlanta);
 plantaPronta = carregarPlanta();
 carregarTudo();
 carregarUltimo();
-$('btHist').addEventListener('click', () => carregarHistorico(true));
-$('fHist').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') carregarHistorico(true); });
-$('btHistMais').addEventListener('click', () => carregarHistorico(false));
+$('btHist').addEventListener('click', () => carregarHistorico('filtrar'));
+$('fHist').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') carregarHistorico('filtrar'); });
+$('btHistMais').addEventListener('click', () => carregarHistorico('mais'));
 semTeclado($('fIr'));
 $('fIr').focus();
 </script>
