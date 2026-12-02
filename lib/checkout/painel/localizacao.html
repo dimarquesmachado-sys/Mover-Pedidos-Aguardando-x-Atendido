@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l17 (01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
+  LOCALIZAÇÃO (30/11/2026) · build l18 (02/12: etiqueta de código de barras nos produtos do mapeamento). l17 (01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
   l16: 01/12: ↩️ DESFAZER o último lançamento de quem está na tela (a barra embaixo da busca) e 🕘 HISTÓRICO (quem, quando, o produto, a posição, o que tinha e quanto ficou);
   l15: no card do PRÉDIO, ◀ ⇄ ▶ pra andar pros vizinhos; apagar e mover perguntam antes numa caixa por cima da tela (a de apagar, vermelha); no celular o foco posto pela tela não chama o teclado; o "Esconder" cheio de amarelo; as instruções numa barrinha que abre;
   l14: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
@@ -104,6 +104,20 @@
   .formas>button{align-self:center;padding:9px 12px;font-size:14px}
   .formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}
   .resultados button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500}
+  .etq-produto,.resultados .etq-produto{display:inline-flex;width:auto;margin:4px 0;padding:5px 9px;min-height:32px;align-items:center;font-size:13px;color:var(--girassol);border-color:var(--campo-borda)}
+  .opcao-produto{display:flex;gap:6px;align-items:center}
+  .opcao-produto>[data-acao="escolher"]{flex:1;min-width:0}
+  #avisoEtiqueta{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;max-width:90vw;width:max-content;background:var(--carta);color:var(--texto);border:1px solid var(--girassol);border-radius:8px;padding:8px 12px}
+  #folhaEtiqueta{display:none}
+  @media print{
+    @page etiquetaProduto{size:40mm 25mm;margin:0}
+    body.imprimindo{margin:0;padding:0;background:white}
+    body.imprimindo>:not(#folhaEtiqueta){display:none!important}
+    body.imprimindo #folhaEtiqueta{page:etiquetaProduto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:40mm;height:25mm;overflow:hidden;padding:1.5mm 2mm;color:black;background:white;font:6pt Arial,sans-serif}
+    #folhaEtiqueta .titulo{align-self:flex-start;max-height:6mm;line-height:3mm;overflow:hidden}
+    #folhaEtiqueta b{align-self:flex-start;font-size:7pt;line-height:3mm}
+    #folhaEtiqueta svg{width:100%;height:8mm}
+  }
   .resultados .foto{width:44px;height:44px}
   .locais button{margin:4px 6px 0 0;font-weight:600}
   .bling{font-size:14px;margin-top:6px}
@@ -391,7 +405,7 @@
   <div class="modos" role="tablist" aria-label="Como achar o lugar">
     <button type="button" role="tab" data-modo="bipar" aria-selected="false"><i aria-hidden="true">🔎</i> Bipar</button>
     <button type="button" role="tab" data-modo="planta" aria-selected="false"><i aria-hidden="true">🗺️</i> Planta</button>
-    <button type="button" role="tab" data-modo="mapa" aria-selected="false"><i aria-hidden="true">☰</i> Mapa</button>
+    <button type="button" role="tab" data-modo="mapa" aria-selected="false"><i aria-hidden="true">☰</i> Endereços</button>
     <button type="button" role="tab" data-modo="escolher" aria-selected="false"><i aria-hidden="true">📋</i> Escolher</button>
     <button type="button" role="tab" data-modo="tudo" aria-selected="false"><i aria-hidden="true">📦</i> <span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span></button>
     <button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>
@@ -484,6 +498,10 @@
   </div>
 </div>
 
+<div id="avisoEtiqueta" role="status" hidden></div>
+<div id="folhaEtiqueta" aria-hidden="true"></div>
+<script defer src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"></script>
+<script>/*{{BARRAS_JS}}*/</script>
 <script>/*{{MAPA_JS}}*/</script>
 <script>/*{{INVENTARIO_JS}}*/</script>
 <script>
@@ -644,7 +662,7 @@ function desenharLocal(){
     h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
       '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
       (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
-      (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div><div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div>' +
+      (f ? '<span class="fila">' + esc(f) + '</span>' : '') + INV.botaoEtiqueta(x) + '</div><div class="qtd">' + esc(x.qtd) + '<small>aqui</small></div>' +
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
@@ -679,7 +697,7 @@ async function buscarProduto(){
     if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     msg('msgAdd', n.itens.length + ' encontrado(s) — toque no produto:');
     $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map((p, i) =>
-      '<button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>').join('') + '</div>';
+      '<div class="opcao-produto"><button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>' + INV.botaoEtiqueta(p) + '</div>').join('') + '</div>';
     $('escolha').resultados = n.itens.slice(0, 20);
   } catch (e) { if (vez === vezTela) msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
 }
@@ -689,7 +707,7 @@ function escolher(p){
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase());
   $('escolha').innerHTML = '<div class="painel"><div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
     '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +
-    '<div class="quem">Bling agora: <b id="saldoEscolhido">…</b></div>' +
+    INV.botaoEtiqueta(p) + '<div class="quem">Bling agora: <b id="saldoEscolhido">…</b></div>' +
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div></div>' +
     '<div class="linha" style="margin-top:10px"><label class="quem">Quantidade nesta posição<br>' +
     '<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe cada unidade ou digite"></label>' +
@@ -1077,7 +1095,8 @@ async function ondeEsta(q){
     msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-      '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) + '</div></div>';
+      '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) +
+      (b && b.produto ? INV.botaoEtiqueta(p) : j.locais.length ? INV.botaoEtiqueta({ sku: j.codigo || j.sku }) : '') + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
       (b && b.produto ? '<div>Bling agora<b id="saldoProduto">…</b></div>' : '') + '</div>';
     /* cada lugar com a quantidade, Abrir e ➡️ Mover daqui (De → Para, o dono 01/12); embaixo, a planta com os prédios dele
@@ -1108,6 +1127,56 @@ function esquecerProduto(){
   $('produto').innerHTML = ''; $('produto').hidden = true; produtoAtual = null; acesos = []; marcar();
 }
 
+/*{{QZ_SETUP}}*/
+/*{{ETIQUETA_PRODUTO}}*/
+let qzPreparado, avisoTimer;
+function toast(texto){
+  const el = $('avisoEtiqueta'); el.textContent = texto; el.hidden = false;
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(() => { el.hidden = true; }, 6500);
+}
+function qzUI(on, texto){ if (!on && texto) toast(texto); }
+async function conectarQZ(){
+  if (!window.qz) throw new Error('QZ Tray indisponível. Confira a conexão e abra o QZ no computador.');
+  if (!qzPreparado) qzPreparado = setupQZ();
+  await qzPreparado;
+  if (!qz.websocket.isActive()) await qz.websocket.connect();
+}
+/* 02/12 — o celular imprime a mesma identificação pelo serviço de impressão do aparelho. */
+function imprimirPeloCelular(p){
+  const dados = String(p.ean || '').replace(/\D/g, '') || p.sku;
+  const bits = window.EtiquetaEndereco.code128(dados, true);
+  const barras = Array.from(bits.matchAll(/1+/g), m => '<rect x="' + (10 + m.index) + '" width="' + m[0].length + '" height="1"/>').join('');
+  const folha = $('folhaEtiqueta');
+  folha.innerHTML = '<span class="titulo">' + esc(p.nome) + '</span><b>' + esc(p.sku) + '</b>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (bits.length + 20) + ' 1" preserveAspectRatio="none">' + barras + '</svg><span>' + esc(dados) + '</span>';
+  document.body.classList.add('imprimindo');
+  window.print();
+}
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('imprimindo'); $('folhaEtiqueta').textContent = '';
+});
+async function imprimirDoMapa(bt){
+  if (bt.disabled) return;
+  bt.disabled = true;
+  try {
+    let p = { sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean };
+    /* No histórico pode haver só o SKU. Aproveita a contagem da empresa, ou confirma o cadastro antes de imprimir. */
+    if (!p.ean && p.sku) {
+      const sku = p.sku.toUpperCase();
+      const contado = indice && indice.produtos.find(x => x.sku.toUpperCase() === sku);
+      if (contado && contado.ean) p = contado;
+      else if (bt.closest('#hist') || !p.nome) {
+        const j = await api('/buscar-produto?q=' + encodeURIComponent(p.sku));
+        if (!j.produto || String(j.produto.sku).toUpperCase() !== sku) throw new Error('O SKU não confere com o cadastro.');
+        p = j.produto;
+      }
+    }
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) imprimirPeloCelular(p);
+    else await imprimirEtiquetaProduto(p);
+  } catch (e) { toast('Falha ao imprimir: ' + e.message); }
+  finally { bt.disabled = false; }
+}
+
 /* ── cliques (um ouvinte só: nada de onclick montado em string com SKU dentro) ── */
 document.addEventListener('click', (ev) => {
   const bm = ev.target.closest('button[data-modo]');
@@ -1115,7 +1184,8 @@ document.addEventListener('click', (ev) => {
   const bt = ev.target.closest('button[data-acao]');
   if (!bt) return;
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
-  if (a === 'buscar') buscarProduto();
+  if (a === 'etiqueta') imprimirDoMapa(bt);
+  else if (a === 'buscar') buscarProduto();
   else if (a === 'escolher') escolher($('escolha').resultados[Number(bt.dataset.r)]);
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; $('fAdd').focus(); }

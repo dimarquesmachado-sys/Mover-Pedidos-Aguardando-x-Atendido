@@ -158,13 +158,13 @@ assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ',
   const linha = (l, o) => INV.historicoHtml([l], o === undefined ? fmt : o);
   /* a contagem: quando, quem, o que fez, o produto (nome e SKU), a posição, o que tinha → quanto ficou e a diferença */
   assert.strictEqual(linha(C), '<div class="hi-linha t-contagem"><div class="hi-cab"><span class="hi-quando">[Q1]</span><span class="hi-quem">joao</span><span class="hi-tipo">✏️ Contagem Total</span></div>' +
-    '<div class="hi-prod">Perna &lt;b&gt; <span class="ids">SKU PM-1</span></div><div class="hi-cel"><b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>7</b> <span class="hi-dif mais">+2</span></div></div>');
+    '<div class="hi-prod">Perna &lt;b&gt; <span class="ids">SKU PM-1</span> ' + INV.botaoEtiqueta(C) + '</div><div class="hi-cel"><b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>7</b> <span class="hi-dif mais">+2</span></div></div>');
   /* o deletar (com o nome dele e a cor dele); quem lançou escapado */
   assert.strictEqual(linha(AP), '<div class="hi-linha t-apagar"><div class="hi-cab"><span class="hi-quando">[Q2]</span><span class="hi-quem">ana &amp; cia</span><span class="hi-tipo">🗑️ Não está aqui (deletar)</span></div>' +
-    '<div class="hi-prod">Perna &lt;b&gt; <span class="ids">SKU PM-1</span></div><div class="hi-cel"><b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>0</b> <span class="hi-dif menos">−5</span></div></div>');
+    '<div class="hi-prod">Perna &lt;b&gt; <span class="ids">SKU PM-1</span> ' + INV.botaoEtiqueta(C) + '</div><div class="hi-cel"><b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>0</b> <span class="hi-dif menos">−5</span></div></div>');
   /* o mover: quantas, de onde saiu e onde entrou — cada posição com o que tinha e quanto ficou */
   assert.strictEqual(linha(MV), '<div class="hi-linha t-mover"><div class="hi-cab"><span class="hi-quando">[Q3]</span><span class="hi-quem">joao</span><span class="hi-tipo">➡️ Mover 2 un.</span></div>' +
-    '<div class="hi-prod">Perna &lt;b&gt; <span class="ids">SKU PM-1</span></div><div class="hi-cel"><span class="quem">saiu de</span> <b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>3</b> <span class="hi-dif menos">−2</span></div>' +
+    '<div class="hi-prod">Perna &lt;b&gt; <span class="ids">SKU PM-1</span> ' + INV.botaoEtiqueta(C) + '</div><div class="hi-cel"><span class="quem">saiu de</span> <b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>3</b> <span class="hi-dif menos">−2</span></div>' +
     '<div class="hi-cel"><span class="quem">entrou em</span> <b class="cod">D-01-02-01</b> tinha <b>0</b> → ficou <b>2</b> <span class="hi-dif mais">+2</span></div></div>');
   /* o desfazer diz O QUE desfez (e de quando): a contagem, o mover, e o deletar (a contagem que tinha deixado 0) */
   const DF = (tipo, cels) => Object.assign({}, C, { tipo: 'desfazer', quando: 'Q4', desfez: { id: 'x', tipo, quando: 'Q1' }, celulas: cels });
@@ -175,7 +175,7 @@ assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ',
   { const h = linha(DF('mover', [{ endereco: 'D-03-04-01', antes: 3, depois: 5 }, { endereco: 'D-01-02-01', antes: 2, depois: 0 }]));
     assert.ok(h.indexOf('<div class="hi-linha t-desfazer">') === 0 && !/saiu de|entrou em/.test(h) && h.includes('<b class="cod">D-03-04-01</b> tinha <b>3</b> → ficou <b>5</b> <span class="hi-dif mais">+2</span>') && h.includes('<b class="cod">D-01-02-01</b> tinha <b>2</b> → ficou <b>0</b> <span class="hi-dif menos">−2</span>'), h); }
   /* contagem que deu o mesmo número: "=" (nem mais, nem menos); produto sem nome: o SKU; sem quem: "—" */
-  assert.ok(linha(Object.assign({}, C, { nome: null, quem: null, celulas: [{ endereco: 'A-01-01-01', antes: 4, depois: 4 }] })).includes('<span class="hi-quem">—</span><span class="hi-tipo">✏️ Contagem Total</span></div><div class="hi-prod">PM-1 <span class="ids">SKU PM-1</span></div><div class="hi-cel"><b class="cod">A-01-01-01</b> tinha <b>4</b> → ficou <b>4</b> <span class="hi-dif">=</span></div>'));
+  assert.ok(linha(Object.assign({}, C, { nome: null, quem: null, celulas: [{ endereco: 'A-01-01-01', antes: 4, depois: 4 }] })).includes('<span class="hi-quem">—</span><span class="hi-tipo">✏️ Contagem Total</span></div><div class="hi-prod">PM-1 <span class="ids">SKU PM-1</span> ' + INV.botaoEtiqueta({ sku: C.sku }) + '</div><div class="hi-cel"><b class="cod">A-01-01-01</b> tinha <b>4</b> → ficou <b>4</b> <span class="hi-dif">=</span></div>'));
   /* o lançamento de ANTES do histórico ("antigo"): o mover não tinha os números das posições — a linha não inventa */
   { const h = linha(Object.assign({}, MV, { antigo: true, nome: null, celulas: [{ endereco: 'A-01-01-01', antes: null, depois: null }, { endereco: 'B-02-01-01', antes: null, depois: null }] }));
     assert.ok(h.indexOf('<div class="hi-linha t-mover antigo">') === 0 && h.includes('<div class="hi-cel"><span class="quem">saiu de</span> <b class="cod">A-01-01-01</b></div><div class="hi-cel"><span class="quem">entrou em</span> <b class="cod">B-02-01-01</b></div></div>') && !/tinha|ficou|hi-dif/.test(h), h); }
@@ -192,7 +192,7 @@ class El {
   constructor(id) { this.id = id; this._html = ''; this.textContent = ''; this.value = ''; this.hidden = false; this.disabled = false; this.dataset = {}; this.style = {}; this.attrs = {}; this.ouvintes = {}; this.filhos = {}; this.parentNode = null; this.clientWidth = 0; this.classes = new Set(); this.title = ''; this.className = ''; }
   set innerHTML(v) { if (this.aoTrocar) this.aoTrocar(); this._html = String(v); this.filhos = {}; }
   get innerHTML() { return this._html; }
-  get classList() { const c = this.classes; return { toggle: (k, s) => (s ? c.add(k) : c.delete(k)), contains: (k) => c.has(k), add: (k) => c.add(k) }; }
+  get classList() { const c = this.classes; return { toggle: (k, s) => (s ? c.add(k) : c.delete(k)), contains: (k) => c.has(k), add: (k) => c.add(k), remove: (k) => c.delete(k) }; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k]; }
   addEventListener(tp, f) { this.ouvintes[tp] = f; }
@@ -271,6 +271,34 @@ const vista = (x) => { const g = x.el('predio').innerHTML, um = (re) => (re.exec
 let terminou = false;
 process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste parou no meio (promessa sem resposta)'); process.exitCode = 1; } });
 (async () => {
+  /* 02/12 — o clique usa o produto da linha, a impressora de produto e as cópias pedidas. */
+  {
+    const x = montar({ guardado: { gbkp_printer_etq: 'Pequena', gbkp_printer: 'Postagem' } });
+    await folga();
+    const envios = [], qz = {
+      api: { setPromiseType() {}, setSha256Type() {} }, websocket: { isActive: () => true },
+      configs: { create: nome => nome }, print: async (nome, itens) => envios.push({ nome, zpl: itens[0].data }),
+    };
+    Object.assign(x.caixa, { qz, navigator: { userAgent: 'Desktop' }, prompt: () => '2', clearTimeout() {}, setTimeout() {} });
+    x.janela.qz = qz;
+    x.clicar({ acao: 'etiqueta', sku: 'ABC-2', ean: '0789123456789', nome: 'Produto 2' }); await folga();
+    assert.strictEqual(envios.length, 1);
+    assert.strictEqual(envios[0].nome, 'Pequena');
+    assert.ok(envios[0].zpl.includes('^FD0789123456789^FS') && envios[0].zpl.includes('^PQ2,'));
+    x.caixa.prompt = () => null;
+    x.clicar({ acao: 'etiqueta', sku: 'ABC-3', ean: '', nome: 'Produto 3' }); await folga();
+    assert.strictEqual(envios.length, 1, 'cancelou: nenhuma etiqueta extra');
+    const n = INV.botaoEtiqueta({ nome: 'A " e <', sku: 'ABC-3' });
+    assert.ok(n.includes('data-nome="A &quot; e &lt;"') && !INV.botaoEtiqueta({}));
+    x.caixa.navigator.userAgent = 'Android'; x.janela.EtiquetaEndereco = x.caixa.EtiquetaEndereco;
+    const corpo = new El('body'); x.caixa.document.body = corpo;
+    let impresso = 0; x.janela.print = () => { impresso++; };
+    x.clicar({ acao: 'etiqueta', sku: 'ABC-3', ean: '', nome: 'Produto 3' }); await folga();
+    const folha = x.el('folhaEtiqueta').innerHTML;
+    assert.ok(impresso === 1 && envios.length === 1 && folha.includes('<svg') && folha.includes('<span>ABC-3</span>'), 'celular imprime o SKU quando falta EAN');
+    assert.ok(corpo.classes.has('imprimindo'));
+    x.ouvJan.afterprint(); assert.ok(!corpo.classes.has('imprimindo'));
+  }
   const t1 = montar();
   const { caixa: w, el, plBotoes, paineis, modos, clicar } = t1;
   await folga();
@@ -987,7 +1015,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l17 \(/.test(HTML)); }
+    assert.ok(/· build l18 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1404,7 +1432,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* as abas: o ícone à parte do nome (no celular ele vai em cima); o "Todo o estoque" com o nome curto do celular */
     const a0 = HTML.indexOf('<div class="modos" role="tablist"'), abas = HTML.slice(a0, HTML.indexOf('\n  </div>', a0));
     assert.deepStrictEqual([...abas.matchAll(/<button type="button" role="tab" data-modo="([a-z]+)" aria-selected="false"><i aria-hidden="true">([^<]+)<\/i> (.*?)<\/button>/g)].map((m) => [m[1], m[2], m[3]]), [
-      ['bipar', '🔎', 'Bipar'], ['planta', '🗺️', 'Planta'], ['mapa', '☰', 'Mapa'], ['escolher', '📋', 'Escolher'],
+      ['bipar', '🔎', 'Bipar'], ['planta', '🗺️', 'Planta'], ['mapa', '☰', 'Endereços'], ['escolher', '📋', 'Escolher'],
       ['tudo', '📦', '<span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span>'], ['historico', '🕘', 'Histórico']]);
     assert.strictEqual((abas.match(/<button /g) || []).length, 6, 'as seis abas, nenhuma de fora');
     assert.ok(HTML.includes('.modos i{font-style:normal} .modos .so-cel{display:none}') && HTML.indexOf('.modos i{font-style:normal}') > HTML.indexOf('.modos button{padding:8px 13px;'), 'no notebook: o ícone sem itálico e só o nome comprido');

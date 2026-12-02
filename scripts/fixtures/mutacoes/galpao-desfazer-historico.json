@@ -562,7 +562,7 @@
   {
    "nome": "i17 a linha sem o SKU",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "' <span class=\"ids\">SKU ' + esc(l.sku) + '</span></div>' + corpo",
+   "de": "' <span class=\"ids\">SKU ' + esc(l.sku) + '</span> ' + botaoEtiqueta(l) + '</div>' + corpo",
    "para": "'</div>' + corpo"
   },
   {
