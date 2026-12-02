@@ -58,7 +58,7 @@ assert.throws(() => E.code128(''), /texto vazio/);
 /* ═══ B ═══ cabe: a barra de 2 pontos, na área útil x 20…304 da etiqueta de 320, com 10 módulos (20 pontos) de folga */
 assert.deepStrictEqual(E.TAMANHOS['4x2.5'], { W: 320, H: 200, girar: false });
 const todos = P.ruas().flatMap((r) => r.impar.concat(r.par)).flatMap((p) => P.enderecosDosPredios([p.codigo]).enderecos);
-assert.strictEqual(todos.length, 874, 'todos os endereços da planta');
+assert.strictEqual(todos.length, 864, 'todos os endereços da planta');
 const naoCabem = todos.filter((e) => {
   const bw = E.code128(E.barrasCurto(e.codigo), true).length * 2, bx = 20 + Math.floor((284 - bw) / 2);
   return bw > 284 || bx < 20 || 320 - (bx + bw) < 20;
