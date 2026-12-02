@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l27 (02/12: o D-22, a estante fina no fim da rua D; 02/12: a rua A — A-14, A-16 e A-18 com 2 níveis, A-20 com 3; o J-13 (2 níveis × 3 paletes) e o J-15 (palete no chão); no lado par da J, o palete no chão é o J-08 e o resto andou uma casa (o J-10 é o de 1 palete); 02/12: a planta mudou — B-04 com 6 níveis, o lado ímpar da B com 10 prédios (como o dono conferiu), J-02 e J-08 com 1 palete, L-03 e L-05 com 4 níveis — e produto contado numa posição que saiu da planta aparece no card do prédio, com o botão de abrir; l26: 02/12: no celular o "◂ Prédio inteiro" (só com um nível escolhido) e o botão da lista LADO A LADO; abrir a lista desce até ela; l25: 02/12: a busca acha também os produtos da empresa VIZINHA no galpão (Girassol ↔ GOOD), com o nome dela na frente do SKU — lançar/contar/mover/deletar/desfazer gravam na contagem da dona; l24: 02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
+  LOCALIZAÇÃO (30/11/2026) · build l28 (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
+  que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
+  l27: (02/12: o D-22, a estante fina no fim da rua D; 02/12: a rua A — A-14, A-16 e A-18 com 2 níveis, A-20 com 3; o J-13 (2 níveis × 3 paletes) e o J-15 (palete no chão); no lado par da J, o palete no chão é o J-08 e o resto andou uma casa (o J-10 é o de 1 palete); 02/12: a planta mudou — B-04 com 6 níveis, o lado ímpar da B com 10 prédios (como o dono conferiu), J-02 e J-08 com 1 palete, L-03 e L-05 com 4 níveis — e produto contado numa posição que saiu da planta aparece no card do prédio, com o botão de abrir; l26: 02/12: no celular o "◂ Prédio inteiro" (só com um nível escolhido) e o botão da lista LADO A LADO; abrir a lista desce até ela; l25: 02/12: a busca acha também os produtos da empresa VIZINHA no galpão (Girassol ↔ GOOD), com o nome dela na frente do SKU — lançar/contar/mover/deletar/desfazer gravam na contagem da dona; l24: 02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
   l21: (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
   l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
   l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
@@ -153,9 +155,19 @@
   #ultimoAviso{flex:1 1 auto;min-width:0;margin:0;padding:0 4px;font-weight:600;line-height:1.3}
   #ultimoBt{flex:none;padding:5px 10px;font-size:13px;line-height:1.25;white-space:pre-line;text-align:center;border-color:var(--girassol);color:var(--girassol);background:transparent}
   #ultimoX{flex:none;width:26px;height:26px;padding:0;border-radius:8px;font-size:13px;line-height:1;color:var(--calmo);background:transparent;border-color:var(--linha)}
+  /* 02/12 — A LISTA DO DESFAZER (o dono: "e se deletar mais de 1 item, tinha q pensar como mostrar, se abre uma listinha e a
+     pessoa escolhe qual desfazer"): o ▴ +N ao lado do botão abre, em cima da barra, os lançamentos da pessoa que ainda dá
+     pra desfazer, o mais novo em cima — cada um com o ↩️ dele */
+  #ultimoMais{flex:none;padding:5px 8px;font-size:13px;line-height:1.25;color:var(--girassol);background:transparent;border-color:var(--linha)}
+  .ultimo-lista{position:absolute;right:0;bottom:calc(100% + 6px);width:min(380px,calc(100vw - 54px));max-height:min(60vh,420px);overflow:auto;padding:6px;border:1px solid var(--girassol);border-radius:10px;background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .ul-tit{margin:2px 4px 4px;font-size:12px;font-weight:700;color:var(--girassol)}
+  .ul-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid var(--linha)}
+  .ul-item span{flex:1 1 auto;min-width:0;line-height:1.3}
+  .ul-item small{color:var(--calmo);white-space:nowrap}
+  .ul-item button{flex:none;padding:4px 9px;font-size:12px;border-color:var(--girassol);color:var(--girassol);background:transparent}
   /* no fim da página o botão não fica em cima da última linha: a página ganha o pé dele */
   body:has(#ultimo:not([hidden])){padding-bottom:64px}
-  @media (max-width:600px){ .ultimo{right:60px;bottom:26px;max-width:calc(100vw - 72px)} }
+  @media (max-width:600px){ .ultimo{right:60px;bottom:26px;max-width:calc(100vw - 72px)} .ultimo-lista{position:fixed;left:10px;right:60px;bottom:78px;width:auto} }
   /* 01/12 (10) — 🕘 o histórico: uma linha por lançamento (quando · quem · o que fez; o produto; o que tinha → quanto ficou) */
   .hi-linha{margin-top:8px;padding:9px 12px;border:1px solid var(--linha);border-left:4px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
   .hi-linha.t-apagar{border-left-color:var(--difere)} .hi-linha.t-mover{border-left-color:var(--girassol)} .hi-linha.t-contagem{border-left-color:var(--confere)} .hi-linha.t-desfazer{border-left-color:#9aa6ff}
@@ -659,7 +671,7 @@
   </details>
   <!-- 01/12 (10) — o dono: "cria um botão de Desfazer, caso eles quiserem desfazer último lançamento": o último lançamento de
        quem está na tela (contagem, mover ou deletar), enquanto ainda dá pra desfazer. Por último na página: gruda no pé da janela -->
-  <div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button><button type="button" id="ultimoX" data-acao="fechar-ultimo" title="fechar (o lançamento continua valendo)" aria-label="Fechar">✕</button></div>
+  <div id="ultimo" class="ultimo" hidden><div id="ultimoLista" class="ultimo-lista" hidden></div><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button><button type="button" id="ultimoMais" data-acao="ver-desfazer" aria-expanded="false" aria-controls="ultimoLista" hidden></button><button type="button" id="ultimoX" data-acao="fechar-ultimo" title="fechar (o lançamento continua valendo)" aria-label="Fechar">✕</button></div>
 </div>
 <div id="navCards" role="group" aria-label="Pular entre os cards">
   <button type="button" data-acao="nav" data-nav="-1" title="card anterior" aria-label="Card anterior">▲</button>
@@ -1181,9 +1193,19 @@ let ultimoLanc = null, vezUltimo = 0, ultimoFechado = null;   /* ultimoFechado: 
    janela) até o próximo lançamento ou o toque no botão, que sem lançamento pra desfazer vira "Ok" */
 /* o lançamento de uma empresa e o da vizinha são contagens diferentes: o id só vale junto com a dona */
 const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;
-function mostrarUltimo(l, aviso, tipo){
+/* 02/12 — a lista do ↩️ Desfazer: a que o servidor deu (o GET), ou — quando lança aqui — a de antes com o lançamento novo em
+   cima (sem o que era do mesmo produto: aquele não se desfaz mais). Um da lista que já não dá (outra pessoa lançou no
+   produto, o admin aprovou) o servidor recusa e diz por quê, e a lista vem de novo dele */
+let listaDesfazer = [];
+const MAX_LISTA_DESFAZER = 10;
+const chaveProdLanc = (l) => String((l && l.empresa) || '') + '|' + String((l && l.sku) || '').toUpperCase();
+function mostrarUltimo(l, aviso, tipo, lista){
   vezUltimo++;
   ultimoLanc = l || null;
+  if (Array.isArray(lista)) listaDesfazer = lista.filter((x) => x && x.id).slice(0, MAX_LISTA_DESFAZER);
+  else if (ultimoLanc) listaDesfazer = [ultimoLanc].concat(listaDesfazer.filter((x) => idLanc(x) !== idLanc(ultimoLanc) && chaveProdLanc(x) !== chaveProdLanc(ultimoLanc))).slice(0, MAX_LISTA_DESFAZER);
+  else listaDesfazer = [];
+  desenharListaDesfazer();
   msg('ultimoAviso', aviso || '', aviso ? (tipo || 'erro') : '');
   $('ultimoAviso').hidden = !aviso;
   $('ultimoTxt').textContent = ultimoLanc ? 'Seu último lançamento: ' + INV.fraseLancamento(ultimoLanc) + (quando(ultimoLanc.quando) ? ' · ' + quando(ultimoLanc.quando) : '') : '';
@@ -1193,7 +1215,24 @@ function mostrarUltimo(l, aviso, tipo){
   /* fechado no ✕: fica fechado até um lançamento novo (outro id) ou um aviso do desfazer */
   $('ultimo').hidden = aviso ? false : !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;
 }
+function desenharListaDesfazer(){
+  const n = listaDesfazer.length, bt = $('ultimoMais'), cx = $('ultimoLista');
+  bt.hidden = n < 2;
+  bt.textContent = n < 2 ? '' : '▴ +' + (n - 1);
+  bt.title = n < 2 ? '' : 'os seus ' + n + ' lançamentos que ainda dá pra desfazer — escolha qual';
+  if (n < 2) { cx.hidden = true; cx.innerHTML = ''; bt.setAttribute('aria-expanded', 'false'); return; }
+  bt.setAttribute('aria-expanded', String(!cx.hidden));
+  cx.innerHTML = '<div class="ul-tit">↩️ Seus lançamentos que ainda dá pra desfazer — o mais novo em cima</div>' + listaDesfazer.map((x, k) =>
+    '<div class="ul-item"><span>' + esc(INV.fraseLancamento(x)) + (quando(x.quando) ? ' <small>· ' + esc(quando(x.quando)) + '</small>' : '') + '</span>' +
+    '<button type="button" data-acao="desfazer-um" data-i="' + k + '">↩️ Desfazer</button></div>').join('');
+}
+function alternarListaDesfazer(){
+  const cx = $('ultimoLista'), abrir = cx.hidden && listaDesfazer.length > 1;
+  cx.hidden = !abrir;
+  $('ultimoMais').setAttribute('aria-expanded', String(abrir));
+}
 function fecharUltimo(){
+  $('ultimoLista').hidden = true; $('ultimoMais').setAttribute('aria-expanded', 'false');
   ultimoFechado = ultimoLanc ? idLanc(ultimoLanc) : null;
   $('ultimoAviso').hidden = true; $('ultimo').hidden = true;
 }
@@ -1206,16 +1245,18 @@ function lancou(j){
 }
 async function carregarUltimo(aviso, tipo){
   const vez = ++vezUltimo;
-  let ultimo = null;
-  try { ultimo = (await api('/localizacao-desfazer')).ultimo; }
-  catch (e) { ultimo = null; /* sem o lançamento na barra agora: o próximo traz o dele */ }
+  let ultimo = null, lista = [];
+  try { const r = await api('/localizacao-desfazer'); ultimo = r.ultimo || null; lista = Array.isArray(r.lista) ? r.lista : ultimo ? [ultimo] : []; }
+  catch (e) { ultimo = null; lista = []; /* sem o lançamento na barra agora: o próximo traz o dele */ }
   if (vez !== vezUltimo) return;   /* enquanto perguntava, um lançamento (ou o desfazer) já pôs na barra o que vale agora */
-  mostrarUltimo(ultimo, aviso, tipo);
+  mostrarUltimo(ultimo, aviso, tipo, lista);
 }
-function pedirDesfazer(){
-  const l = ultimoLanc;
+/* `x`: um da lista (02/12); sem ele, o último (o botão da barra) */
+function pedirDesfazer(x){
+  const l = x || ultimoLanc;
   if (!l) { mostrarUltimo(null); return; }   /* o "Ok" do aviso: fecha a barra */
-  perguntar({ tipo: 'atencao', titulo: '↩️ Desfazer o seu último lançamento?',
+  const oUltimo = !ultimoLanc || idLanc(l) === idLanc(ultimoLanc);
+  perguntar({ tipo: 'atencao', titulo: oUltimo ? '↩️ Desfazer o seu último lançamento?' : '↩️ Desfazer este lançamento?',
     html: '<p><b>' + esc(INV.fraseLancamento(l)) + '</b>' + (quando(l.quando) ? ' <span class="quem">(' + esc(quando(l.quando)) + ')</span>' : '') + '</p><p>Desfazendo: <b>' + esc(INV.voltaLancamento(l)) + '</b>.</p>',
     sim: '↩️ Sim, desfazer', feito: () => desfazer(l) });
 }
@@ -1227,7 +1268,9 @@ async function desfazer(l){
     try { j = await api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l))); }
     catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }
     const feito = '↩️ Desfeito — ' + INV.voltaLancamento(l) + (j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ desfez, mas o 🕘 Histórico não registrou' : '');
-    mostrarUltimo(null, feito, 'ok');
+    /* os outros da lista continuam desfazíveis (o desfazer só mexeu neste produto): o mais novo deles vira o da barra */
+    const resto = listaDesfazer.filter((x) => idLanc(x) !== idLanc(l));
+    mostrarUltimo(resto[0] || null, feito, 'ok', resto);
     mostrarBling(j.sku, j.bling, j);
     if (modoAtual === 'historico') carregarHistorico('recarregar');
     /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se
@@ -1431,6 +1474,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'tirar') tirar(i);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
   else if (a === 'desfazer') pedirDesfazer();
+  else if (a === 'ver-desfazer') alternarListaDesfazer();
+  else if (a === 'desfazer-um') { const x = listaDesfazer[Number(bt.dataset.i)]; if (x) pedirDesfazer(x); }
   else if (a === 'fechar-ultimo') fecharUltimo();
   else if (a === 'instrucoes') alternarInstrucoes(bt);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));

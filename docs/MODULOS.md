@@ -26,7 +26,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/encerramento.js` — encerramento com drenagem: no SIGTERM do deploy, espera a rotina em curso terminar e registra o que ficou pela metade.
 - `lib/escrita-atomica.js` — grava arquivo sem risco de deixar o anterior truncado (arquivo temporário + troca).
 - `lib/galpao-enderecos.js` — endereços do galpão (Rua-Prédio-Nível-Apartamento): formato, faixa, código de barras e o cadastro do que foi impresso.
-- `lib/galpao-estoque.js` — o que está contado em cada endereço do galpão, por empresa: lançar, mover, desfazer o último lançamento e a referência da aprovação.
+- `lib/galpao-estoque.js` — o que está contado em cada endereço do galpão, por empresa: lançar, mover, desfazer (os últimos lançamentos de cada pessoa, um por produto) e a referência da aprovação.
 - `lib/galpao-historico.js` — o histórico dos lançamentos do galpão: um arquivo por empresa, só de acrescentar, lido do fim, com filtro e página.
 - `lib/galpao-planta.js` — a planta do galpão: cada rua, cada prédio, quantos níveis e apartamentos.
 - `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.
