@@ -584,7 +584,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar, fecharCaixa, tirar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -658,9 +658,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     };
     await F.abrirLocal('A-01-01-01');
     /* 01/12: o Mover de cada produto nasce FECHADO (um botão); o toque monta o formulário — o campo da quantidade é o .qm */
-    assert.ok(elems.local.innerHTML.includes('<button class="bt-mover" data-acao="abrirm">➡️ Mover</button><div class="forma mv" hidden></div>') && !/class="(para|qm)"/.test(elems.local.innerHTML), 'o Mover fechado');
+    assert.ok(elems.local.innerHTML.includes('<button class="bt-mover" data-acao="abrirm">➡️ Mover</button>') && elems.local.innerHTML.includes('<div class="forma mv" hidden></div>') && !/class="(para|qm)"/.test(elems.local.innerHTML), 'o Mover fechado');
     F.abrirMover(0);
-    assert.ok(/<input class="para" /.test(partes['.mv'].innerHTML) && partes['.mv'].innerHTML.includes('Quantas (de 10)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && partes['.mv'].hidden === false && partes['.bt-mover'].hidden === true, 'aberto no toque; o Quantas vazio, dizendo quanto tem lá');
+    assert.ok(/<input class="para" /.test(partes['.mv'].innerHTML) && partes['.mv'].innerHTML.includes('Quantidade (de 10)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && partes['.mv'].hidden === false && partes['.bt-mover'].hidden === true, 'aberto no toque; o Quantas vazio, dizendo quanto tem lá');
     subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
     /* 01/12 (9) — o Mover PERGUNTA antes (a caixa por cima da tela): pedir não manda nada; quem manda é o "Sim" */
     F.salvarMover(0);
@@ -725,7 +725,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     };
     const focos = []; elems.caixaNao.focus = () => focos.push('nao'); elems.caixaSim.focus = () => focos.push('sim');
     await F.abrirLocal('A-01-01-01');
-    assert.ok(elems.local.innerHTML.includes('<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button>'));
+    assert.ok(elems.local.innerHTML.includes('<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button>'));
     F.tirar(0);
     assert.deepStrictEqual([pedidos, elems.caixa.hidden, elems.caixa.className, elems.caixaTit.textContent, elems.caixaSim.textContent, focos], [[], false, 'caixa perigo', '🗑️ Apagar TUDO deste produto nesta posição?', '🗑️ Sim, apagar as 10 un.', ['nao']], 'tocou no 🗑️: a caixa vermelha, nada apagado, o foco no Cancelar');
     assert.ok(elems.caixaTxt.innerHTML.includes('<span>Lixa &lt;b&gt;80&lt;/b&gt;<span class="ids">SKU X&lt;1</span></span></div><p>Vai apagar <b>toda a quantidade — 10 un.</b> — deste produto contada em <b>A-01-01-01</b>. A posição fica <b>sem este produto</b>.</p>') && !/<b>80<\/b>/.test(elems.caixaTxt.innerHTML), 'a caixa diz o produto (escapado), a quantidade e a posição: ' + elems.caixaTxt.innerHTML);
@@ -790,7 +790,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     respostaFetch = async (u) => ({ ok: true, status: 200, json: async () => (/localizacao-ver/.test(u) ? { ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] } : { ok: true, produtos: [] }) });
     await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
     assert.deepStrictEqual([elems.fAdd.attrs.inputmode, partes['.para'].attrs.inputmode, partes['.qm'].attrs.inputmode, partes['.qm'].dataset.semTeclado], ['none', 'none', undefined, undefined], 'bipar o produto e o Para: sem teclado; a quantidade não é mexida');
-    assert.ok(elems.local.innerHTML.includes('<input class="qc" inputmode="numeric"') && partes['.mv'].innerHTML.includes('<input class="qm" inputmode="numeric"') && !/id="fAdd"[^>]*inputmode/.test(elems.local.innerHTML), 'os campos de quantidade pedem o teclado numérico, no próprio HTML'); }
+    const mvAberto = partes['.mv'].innerHTML;
+    F.abrirContar(0);   /* 01/12 (12): a Contagem Total também abre no toque */
+    assert.ok(partes['.ct'].innerHTML.includes('<input class="qc" inputmode="numeric"') && mvAberto.includes('<input class="qm" inputmode="numeric"') && !/id="fAdd"[^>]*inputmode/.test(elems.local.innerHTML), 'os campos de quantidade pedem o teclado numérico, no próprio HTML'); }
   for (const t of ['A-03-02-01', 'loc-a-03-02-01', 'E-5-3-1', 'AB-12-01-09']) assert.ok(F.RE_END.test(t) && F.ehPosicao(t), t);
   for (const t of ['A03-2-1', 'loc-a03-2-1', 'E05-3', 'AB12-0-9']) assert.ok(!F.RE_END.test(t) && F.ehPosicao(t), 'a etiqueta antiga vai pro servidor (que diz reimprimir): ' + t);
   for (const t of ['7891234567895', 'ABC-1', 'A3-2-1', 'A03-2-0', 'A-03-02', 'A-03-02-01-01', 'ABC-01-01-01']) assert.ok(!F.ehPosicao(t), t);

@@ -495,8 +495,8 @@
   {
    "nome": "g3 o deletar sem dizer que apaga TUDO",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>",
-   "para": "<li><b>🗑️ Não está aqui (deletar)</b> — tira o produto.</li>"
+   "de": "<li><b>🗑️ Deletar</b> (não está aqui) — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>",
+   "para": "<li><b>🗑️ Deletar</b> (não está aqui) — tira o produto.</li>"
   },
   {
    "nome": "g4 os passos de contar fora de ordem",

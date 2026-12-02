@@ -111,7 +111,7 @@
   {
    "nome": "c18 no celular o código do prédio grande",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .cab{gap:0 8px} .cab .cod{font-size:21px} .cab .tipo{font-size:12px}\n",
+   "de": "    .cab{flex-wrap:nowrap;align-items:center;gap:0 6px} .cab .cod{flex:none;font-size:21px;letter-spacing:0;white-space:nowrap}\n",
    "para": ""
   },
   {
@@ -165,8 +165,8 @@
   {
    "nome": "c27 a versão da tela não subiu",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  LOCALIZAÇÃO (30/11/2026) · build l18 (",
-   "para": "  LOCALIZAÇÃO (30/11/2026) · build l16 ("
+   "de": "  LOCALIZAÇÃO (30/11/2026) · build l19 (",
+   "para": "  LOCALIZAÇÃO (30/11/2026) · build l18 ("
   },
   {
    "nome": "m1 Mapeamento: no celular o título volta a quebrar em linhas",

@@ -407,10 +407,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const sub = prod.querySelector('.lugar[data-l="1"] .sub');
   /* 01/12 (5) — o dono: "tira o número que já vem pré configurado puxando a quantidade total […] deixa a pessoa digitar":
      o "Quantas" diz quanto tem lá, mas o campo nasce VAZIO; mandar sem digitar não move nada */
-  assert.ok(sub.innerHTML.includes('Quantas (de 4)<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && sub.querySelector('.q').value === '', 'o Quantas vazio');
+  assert.ok(sub.innerHTML.includes('Quantidade (de 4)<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && sub.querySelector('.q').value === '', 'o Quantas vazio');
+  assert.ok(sub.innerHTML.includes('<label class="quem">Nova localização (bipar ou digitar a posição)<br><input class="para" '), 'o destino do Mover daqui se chama Nova localização (01/12 (12))');
   sub.querySelector('.para').value = 'G-03-04-01'; t3.pedidos.length = 0;
   await t3.caixa.salvarMoverProduto(1);
-  assert.ok(/digite quantas vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'sem digitar a quantidade: não manda');
+  assert.ok(/digite a quantidade que vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'sem digitar a quantidade: não manda');
   sub.querySelector('.para').value = '';
   sub.querySelector('.sp').ouvintes.change({ target: { value: 'G-03' } });
   assert.ok(sub.querySelector('.spos').innerHTML.includes('value="G-03-05-01"') && sub.querySelector('.spos').innerHTML.indexOf('G-03-01-01') < sub.querySelector('.spos').innerHTML.indexOf('G-03-05-01'), 'o destino também do nível 01 pra cima');
@@ -426,7 +427,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   sub.querySelector('[data-m]').textContent = '';   /* (o aviso de antes — do "sem digitar" — não pode passar por este) */
   await t3.caixa.salvarMoverProduto(1);
   /* (o Mover pergunta antes de mandar: "nada foi mandado" não basta — a caixa também não pode ter aberto) */
-  assert.ok(/digite quantas vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length && !t3.caixaAberta(), 'mais do que tem lá: não manda nem pergunta');
+  assert.ok(/digite a quantidade que vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length && !t3.caixaAberta(), 'mais do que tem lá: não manda nem pergunta');
   sub.querySelector('.para').value = 'XYZ'; sub.querySelector('.q').value = '3';
   await t3.caixa.salvarMoverProduto(1);
   assert.ok(/posição de destino/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'destino que não é posição: não manda');
@@ -743,6 +744,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const t7 = montar({ guardado: { localizacao_modo: 'xpto' } }); await folga();
   assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'planta', 'guardado estranho: o padrão da tela');
   t7.caixa.verModo('xpto');
+  /* 01/12 (12) — o dono: "quando eu bater Bipar, leva o cursor dentro da barrinha de pesquisa, mas sem abrir o teclado
+     numérico do celular": o toque na aba 🔎 Bipar põe o foco no campo de bipar (as outras abas não mexem no foco) — e o
+     campo é o que não chama o teclado no foco posto pela tela (inputmode="none" até a pessoa tocar nele) */
+  { const f0 = t7.el('fIr').focos || 0;
+    t7.clicar({ modo: 'planta' }); t7.clicar({ modo: 'tudo' });
+    assert.strictEqual(t7.el('fIr').focos || 0, f0, 'outra aba: o foco fica onde está');
+    t7.clicar({ modo: 'bipar' });
+    assert.deepStrictEqual([t7.el('fIr').focos, t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, t7.el('fIr').attrs.inputmode], [f0 + 1, 'bipar', 'none'], 'Bipar: o foco no campo, sem teclado'); }
   /* 01/12 (8) — quem chega pelo botão "🏭 Gestão de Estoque (WMS)" cai na 🗺️ Planta (o dono, com o print dela: "tem que cair
      a URL nessa página"): o link traz ?aba=planta, que passa na frente da aba guardada e do padrão do celular; aba que não
      existe não muda nada */
@@ -815,13 +824,34 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(h2.indexOf('<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">A-02-01-02</span><span class="tipo">porta-palete · nível 01 · apartamento 02 (direita) · 1 produto · 7 un.</span>') === 0, h2.slice(0, 260));
     /* 01/12 (6) — o dono: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas entenderem ao invés de contei" —
        o nome na tela (o que ele faz não muda: o número lançado SUBSTITUI o que estava contado ali) */
-    assert.ok(h2.includes('<b>✏️ Contagem Total</b>') && !/Contei/.test(h2), 'o quadro da contagem se chama Contagem Total');
-    assert.ok(/<div class="sub formas"><div class="forma"><b>✏️ Contagem Total<\/b><label class="quem">Quantidade aqui \(substitui os 7\)<br><input class="qc" [^>]*><\/label><button class="principal" data-acao="salvarq">Salvar<\/button><div class="msg" data-mc><\/div><\/div>/.test(h2), 'o Contei aberto');
+    assert.ok(h2.includes('data-acao="abrirc">✏️ Contagem Total</button>') && !/Contei/.test(h2), 'o quadro da contagem se chama Contagem Total');
+    /* 01/12 (12) — o dono: "eu tinha falado pra deixar aberto o espaço de contagem total, mas melhor fazer botão menor que
+       se expande… quando tiver paletes, posições com muitos itens, vai ficar muito longo": o toque (no botão, ou no número
+       do produto — a mesma ação) MONTA o quadro no lugar do botão, com o foco no campo; Fechar desmonta e devolve o foco */
+    { const sc = subDe(t, 0);
+      t.clicar({ acao: 'abrirc' }, itemDe(0));
+      assert.strictEqual(sc.querySelector('.ct').innerHTML, '<b>✏️ Contagem Total</b><label class="quem">Quantidade aqui (substitui os 7)<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+        '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>');
+      assert.deepStrictEqual([sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.qc').focos, sc.querySelector('.bt-mover').hidden], [false, true, 1, false], 'aberta: o quadro no lugar do botão, o foco no campo; o Mover continua botão');
+      /* um de cada vez por produto: abrir o Mover fecha a Contagem Total, e o contrário */
+      t.clicar({ acao: 'abrirm' }, itemDe(0));
+      assert.deepStrictEqual([sc.querySelector('.ct').innerHTML, sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.mv').hidden, sc.querySelector('.bt-mover').hidden], ['', true, false, false, true], 'abriu o Mover: a Contagem Total fecha');
+      t.clicar({ acao: 'abrirc' }, itemDe(0));
+      assert.deepStrictEqual([sc.querySelector('.mv').innerHTML, sc.querySelector('.mv').hidden, sc.querySelector('.bt-mover').hidden, sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden], ['', true, false, false, true], 'abriu a Contagem Total: o Mover fecha');
+      t.clicar({ acao: 'fecharc' }, itemDe(0));
+      assert.deepStrictEqual([sc.querySelector('.ct').innerHTML, sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.bt-contar').focos], ['', true, false, 1], 'Fechar: o quadro some, o botão volta com o foco'); }
     /* 01/12 (5) — o dono: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei sempre
        aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local": o Mover nasce FECHADO — um botão, e o
        quadro dele vazio e escondido, logo depois do Contei */
-    assert.ok(h2.includes('<div class="msg" data-mc></div></div><button class="bt-mover" data-acao="abrirm">➡️ Mover</button><div class="forma mv" hidden></div><button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button></div></div>'), 'o Mover fechado (um botão), depois do Contei; o (deletar) no botão');
-    assert.ok(!/class="(para|qm|sp|spos)"|data-acao="(salvarm|fecharm|contei|mover)"/.test(h2), 'fechado: nenhum campo do Mover na tela; não há botão de abrir o Contei');
+    /* 01/12 (12) — os TRÊS são botões pequenos numa linha (a Contagem Total também nasce fechada) e a quantidade é um botão, sem o "aqui" */
+    assert.ok(h2.includes('<div class="sub formas"><button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button><button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
+      '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button><div class="forma ct" hidden></div><div class="forma mv" hidden></div></div></div>'), 'os três botões, e os dois formulários fechados');
+    assert.ok(!/class="(para|qm|sp|spos|qc)"|data-acao="(salvarm|fecharm|salvarq|fecharc|contei|mover)"|data-mc|data-mm/.test(h2), 'fechado: nenhum campo do Mover nem da Contagem Total na tela');
+    /* …e, embaixo dela, a 🏷️ etiqueta do produto (02/12): na coluna da direita, pra linha dos botões não crescer */
+    { const i0 = h2.indexOf('<div class="lado">'), lado = h2.slice(i0, h2.indexOf('<div class="sub formas">'));
+      assert.ok(i0 > 0 && lado.indexOf('<div class="lado"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="7 un. — abrir a Contagem Total">7</button><button type="button" class="etq-produto" data-acao="etiqueta" data-sku="DISCO-115"') === 0 && /🏷️ Imprimir etiqueta<\/button><\/div>$/.test(lado) && !/<small>aqui<\/small>/.test(h2), 'a quantidade é um botão que abre a Contagem Total, sem o "aqui"; a etiqueta embaixo dela: ' + lado);
+      assert.strictEqual((h2.match(/data-acao="etiqueta"/g) || []).length, 1, 'uma etiqueta por produto');
+      assert.ok(HTML.includes("  .lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}\n  .lado .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}\n  .lado .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}\n"), 'a etiqueta curta na coluna da direita'); }
     /* aberta de DENTRO do card do prédio: a tela fica onde está; o foco vai pro campo de bipar o produto, do jeito de sempre */
     assert.deepStrictEqual([t.el('predio').rolou || 0, t.el('local').rolou || 0, t.el('fAdd').focos, t.el('fAdd').focoOpc], [0, 0, 1, undefined]);
     /* Enter no Contei grava (um ouvinte só, no card); o clique em Salvar também. (Cada gravação redesenha a posição: os
@@ -839,8 +869,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const abrirM = () => { t.clicar({ acao: 'abrirm' }, itemDe(0)); return s0(); };
     let s = abrirM();
     const fm = s.querySelector('.mv').innerHTML;
-    assert.ok(/^<b>➡️ Mover<\/b><label class="quem">Para \(bipe ou digite a posição\)<br><input class="para" [^>]*placeholder="ex\.: A-04-01-02"><\/label><label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino"><option value="">— escolha o prédio —<\/option><optgroup label="Rua A">/.test(fm), fm.slice(0, 400));
-    assert.ok(/<\/select> <select class="spos" aria-label="Posição de destino"><option value="">— posição —<\/option><\/select><\/label><label class="quem">Quantas \(de 7\)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"><\/label><button class="principal" data-acao="salvarm">Mover<\/button><button data-acao="fecharm">Fechar<\/button><div class="msg" data-mm><\/div>$/.test(fm), fm.slice(-420));
+    assert.ok(/^<b>➡️ Mover<\/b><label class="quem">Nova localização \(bipar ou digitar a posição\)<br><input class="para" [^>]*placeholder="ex\.: A-04-01-02"><\/label><label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino"><option value="">— escolha o prédio —<\/option><optgroup label="Rua A">/.test(fm), fm.slice(0, 400));
+    assert.ok(/<\/select> <select class="spos" aria-label="Posição de destino"><option value="">— posição —<\/option><\/select><\/label><label class="quem">Quantidade \(de 7\)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"><\/label><button class="principal" data-acao="salvarm">Mover<\/button><button data-acao="fecharm">Fechar<\/button><div class="msg" data-mm><\/div>$/.test(fm), fm.slice(-420));
     assert.deepStrictEqual([s.querySelector('.mv').hidden, s.querySelector('.bt-mover').hidden, s.querySelector('.para').focos, s.querySelector('.qm').focos || 0], [false, true, 1, 0], 'aberto: o quadro aparece, o botão some, o foco no Para');
     /* a lista já vem no prédio em que a pessoa está, SEM a própria posição (mover pra ela mesma não existe) */
     const opcoes = (x) => [...x.querySelector('.spos').innerHTML.matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)].map((m) => m[1]);
@@ -860,7 +890,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* o Quantas nasce vazio: Enter (ou Mover) sem digitar avisa e NÃO move; mais do que tem lá (7), também não */
     assert.strictEqual(s.querySelector('.qm').value, '');
     assert.strictEqual(tecla(t, 'qm', 0), 1); await folga();
-    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, s.querySelector('[data-mm]').textContent, s.querySelector('[data-mm]').className], [0, '⚠️ digite quantas vai mover (1 a 7)', 'msg erro']);
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, s.querySelector('[data-mm]').textContent, s.querySelector('[data-mm]').className], [0, '⚠️ digite a quantidade que vai mover (1 a 7)', 'msg erro']);
     for (const ruim of ['0', '8', 'dois']) { s.querySelector('.qm').value = ruim; t.clicar({ acao: 'salvarm' }, itemDe(0)); await folga(); }
     assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 0, 'quantidade fora de 1 a 7: não manda');
     /* …e move: Enter no "Quantas" (o clique em Mover também). Gravou, a posição redesenha — o Mover volta FECHADO */
@@ -966,7 +996,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const passos = ins.slice(ins.indexOf('<ol>'), ins.indexOf('</ol>'));
       assert.deepStrictEqual([(passos.match(/<li>/g) || []).length, /Bipe a etiqueta da <b>posição<\/b>/.test(passos), /Bipe o <b>produto<\/b>/.test(passos), /<b>quanto tem NAQUELA posição<\/b>/.test(passos), /Repita pra cada produto/.test(passos)], [4, true, true, true, true], 'contar em 4 passos, na ordem');
       assert.ok(passos.indexOf('posição</b>') < passos.indexOf('produto</b>') && passos.indexOf('produto</b>') < passos.indexOf('NAQUELA'));
-      for (const frase of ['<li><b>➡️ Mover</b> — leva de uma posição pra outra', '<li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>', 'O total do galpão é a <b>soma</b> dos lugares', 'lance <b>0</b> — fica como "contado zero"',
+      for (const frase of ['<li><b>➡️ Mover</b> — leva de uma posição pra outra', '<li><b>🗑️ Deletar</b> (não está aqui) — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>', 'O total do galpão é a <b>soma</b> dos lugares', 'lance <b>0</b> — fica como "contado zero"',
         '<b>🛒 em pedidos</b> = unidades vendidas e ainda não despachadas: <b>atendido</b>', '<b>aguardando</b> (pedido sem etiqueta ainda', '<b>◀</b> e <b>▶</b> vão pro vizinho do mesmo lado da rua e <b>⇄</b> pro que fica em frente']) assert.ok(ins.includes(frase), 'as instruções sem: ' + frase);
       assert.ok(!HTML.includes('<b>Como contar:</b>') && HTML.indexOf('id="instrucoes"') > HTML.indexOf('id="produto"') && HTML.indexOf('id="instrucoes"') < HTML.indexOf('id="navCards"'), 'no fim da tela, no lugar da ajuda antiga');
       assert.ok(HTML.includes('.instr>summary{display:flex;align-items:center;gap:10px;min-height:50px;') && HTML.includes('.instr>summary::-webkit-details-marker{display:none}') && HTML.includes('.instr[open]>summary>b{transform:rotate(180deg);margin-left:auto}'), 'a barrinha com cara de botão (alta, sem o triângulo do navegador, a seta vira aberta)'); }
@@ -1011,11 +1041,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('#predio,#local{scroll-margin-top:8px}') && HTML.includes('.carta-tit{'));
     /* 01/12 (5) — o ➡️ Mover fechado é um botão que se VÊ (contorno amarelo, não a linha fina dos cards); no celular os
        botões de fora dos quadros e os dois seletores da lista ocupam a largura toda */
-    assert.ok(HTML.includes('.formas>button{align-self:center;padding:9px 12px;font-size:14px}') && HTML.includes('.formas>button.bt-mover{border-color:var(--girassol);color:var(--girassol);background:transparent}'), 'o botão do Mover com contorno');
+    assert.ok(HTML.includes('.formas>button{align-self:center;padding:6px 11px;font-size:13px}') && HTML.includes('.formas>button.bt-mover,.formas>button.bt-contar{border-color:var(--girassol);color:var(--girassol);background:transparent}'), 'o botão do Mover com contorno');
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
+    assert.ok(HTML.includes('  button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}\n') && !/\.qtd small/.test(HTML), 'a quantidade com cara de botão, sem o "aqui"');
+    assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l18 \(/.test(HTML)); }
+    assert.ok(/· build l19 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1432,23 +1464,36 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* as abas: o ícone à parte do nome (no celular ele vai em cima); o "Todo o estoque" com o nome curto do celular */
     const a0 = HTML.indexOf('<div class="modos" role="tablist"'), abas = HTML.slice(a0, HTML.indexOf('\n  </div>', a0));
     assert.deepStrictEqual([...abas.matchAll(/<button type="button" role="tab" data-modo="([a-z]+)" aria-selected="false"><i aria-hidden="true">([^<]+)<\/i> (.*?)<\/button>/g)].map((m) => [m[1], m[2], m[3]]), [
-      ['bipar', '🔎', 'Bipar'], ['planta', '🗺️', 'Planta'], ['mapa', '☰', 'Endereços'], ['escolher', '📋', 'Escolher'],
+      ['bipar', '🔎', 'Bipar'], ['planta', '🗺️', 'Mapa'], ['mapa', '☰', 'Locais'], ['escolher', '📋', 'Lista'],   /* 01/12 (12) — o dono: "em Planta, muda nome pra Mapa. Em mapa, muda nome pra Locais. Onde falei Listagem, muda pra Lista" */
       ['tudo', '📦', '<span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span>'], ['historico', '🕘', 'Histórico']]);
     assert.strictEqual((abas.match(/<button /g) || []).length, 6, 'as seis abas, nenhuma de fora');
+    assert.ok(HTML.includes('<li>Bipe a etiqueta da <b>posição</b> (ou a placa da coluna) — ou toque nela no 🗺️ Mapa.</li>') && !/🗺️ Planta|☰ Mapa<|📋 (Escolher|Listagem)/.test(HTML.slice(HTML.indexOf('<body>'), HTML.indexOf('<script>', HTML.indexOf('<body>')))), 'as instruções e a tela falam das abas pelo nome novo');
     assert.ok(HTML.includes('.modos i{font-style:normal} .modos .so-cel{display:none}') && HTML.indexOf('.modos i{font-style:normal}') > HTML.indexOf('.modos button{padding:8px 13px;'), 'no notebook: o ícone sem itálico e só o nome comprido');
     const i0 = HTML.indexOf('/* 01/12 (11) — CELULAR MAIS ENXUTO.'), cel = HTML.slice(i0, HTML.indexOf('</style>', i0));
     assert.ok(i0 > 0 && /^\/\*[\s\S]*?\*\/\n  @media \(max-width:600px\)\{\n/.test(cel) && /\n  \}\n$/.test(cel), 'o bloco do celular, até 600 px, por último no estilo');
     for (const r of ['.carta{padding:12px;margin:10px 0}', '#cartaBusca .linha{flex-wrap:nowrap;gap:8px}', '.linha input.grande{min-width:0;font-size:16px;padding:9px 11px}', '#btIr{padding:9px 14px}',
       '.modos{flex-wrap:nowrap;gap:4px}', '.modos button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px}',
       '.modos i{font-size:16px;line-height:1.15}', '.modos .so-largo{display:none} .modos .so-cel{display:inline}', '.pl-zoom button{min-width:38px;min-height:32px;padding:4px 10px;font-size:13px}',
-      '.carta-tit{font-size:11px;margin:0 0 4px}', '.cab{gap:0 8px} .cab .cod{font-size:21px} .cab .tipo{font-size:12px}', '.pp-andar{gap:6px;margin:8px 0 0}',
+      '.carta-tit{font-size:11px;margin:0 0 4px}', '.pp-andar{gap:6px;margin:8px 0 0}',
       '.pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}', '.pp-andar button b{font-size:12px} .pp-andar button span{line-height:1.05} .pp-andar button small{font-size:10px}',
-      '.rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}', '.rk-acoes button{flex:none;padding:6px 10px;font-size:13px}', '.rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}']) {
+      '.rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}', '.rk-acoes button{flex:none;padding:6px 10px;font-size:13px}', '.rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}',
+      /* 01/12 (12) — o dono: "porta palete nível escreve ao lado do código da posição. Pode ficar em 2 linhas ao lado, mas
+         não maior que o código" e "diminui a letra do título do produto. Tenta deixar mais encaixado no tamanho da imagem,
+         porque se for um palete com 20 itens ficará bem bagunçado" (o roteiro no navegador mede: a descrição do lado do
+         código e mais baixa que ele, o texto do produto da altura da foto, os três botões numa linha) */
+      '.cab{flex-wrap:nowrap;align-items:center;gap:0 6px} .cab .cod{flex:none;font-size:21px;letter-spacing:0;white-space:nowrap}',
+      '.cab .tipo{flex:1 1 0;min-width:0;font-size:10px;line-height:1.15;text-wrap:balance}',
+      '.item{gap:9px;padding:9px 0}',
+      '.item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+      '.info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}',
+      '.info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}',
+      '.item .qtd{font-size:20px;min-width:44px;padding:4px 8px}', ".lado .etq-produto::before{content:'🏷️';font-size:15px}",
+      '.formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}']) {
       assert.ok(cel.includes('\n    ' + r + '\n'), 'o celular sem: ' + r);
     }
     /* depois de cada regra que ele muda (no CSS, a que vem depois ganha) */
     for (const base of ['.carta{background:', '.linha input.grande{flex:1;', 'button{font:inherit;', '.modos{display:flex;', '.modos button{padding:8px 13px;', '.pl-zoom button{min-width:44px;', '.carta-tit{font-size:12px;',
-      '.cab{display:flex;', '.cab .cod{font-size:26px;', '.pp-andar{display:grid;', '.pp-andar button{display:flex;', '.pp-andar button small{font-size:11px;', '.rk-acoes{display:flex;', '.quem{font-size:12px;']) {
+      '.cab{display:flex;', '.cab .cod{font-size:26px;', '.pp-andar{display:grid;', '.pp-andar button{display:flex;', '.pp-andar button small{font-size:11px;', '.rk-acoes{display:flex;', '.quem{font-size:12px;', '.item{display:flex;', '.nome{font-weight:600;', '.ids{font-size:13px;', 'button.qtd{flex:none;', '.formas{gap:8px}', '.formas>button{align-self:center;']) {
       assert.ok(HTML.indexOf(base) >= 0 && HTML.indexOf(base) < i0, 'o celular antes de ' + base + ' (ela ganharia)');
     }
   }
