@@ -1,0 +1,490 @@
+{
+ "origem": "O ✍️ Gerar por faixa TODO EM LISTA (01/12 — o dono: \"Prédio de: até prédio. Faz também selecionando dropdown. Mesma coisa níveis. Enfim, esse gerar por faixa, faz sendo tudo lista selecionável\")",
+ "_nota": "as contas das listas (mapa-galpao.js: listasFaixa, parFaixa, opcoesFaixa, opcoesRuas) e a tela (enderecos.html: faixaMudou, faixaVelha, ruaDaFaixa, a prévia sem rua, a chegada da planta e a marcação do quadro)",
+ "testes": [
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 as listas mais curtas que o que o servidor aceita",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var FAIXA_MAX = 99, RUA_OUTRA = '+';",
+   "para": "var FAIXA_MAX = 50, RUA_OUTRA = '+';"
+  },
+  {
+   "nome": "f2 o valor da \"outra rua\" diferente do que a tela escreve",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var FAIXA_MAX = 99, RUA_OUTRA = '+';",
+   "para": "var FAIXA_MAX = 99, RUA_OUTRA = '*';"
+  },
+  {
+   "nome": "f3 padrão do porta-palete sem planta: 5 níveis",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "palete: { nivelAte: 4, aptos: 2 }",
+   "para": "palete: { nivelAte: 5, aptos: 2 }"
+  },
+  {
+   "nome": "f4 padrão da estante sem planta: 2 por bandeja",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "estante: { nivelAte: 6, aptos: 1 }",
+   "para": "estante: { nivelAte: 6, aptos: 2 }"
+  },
+  {
+   "nome": "f5 número quebrado vale",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return n >= 1 && n <= FAIXA_MAX && Math.floor(n) === n ? n : padrao; }",
+   "para": "return n >= 1 && n <= FAIXA_MAX ? n : padrao; }"
+  },
+  {
+   "nome": "f6 número acima do teto vale",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return n >= 1 && n <= FAIXA_MAX && Math.floor(n) === n ? n : padrao; }",
+   "para": "return n >= 1 && Math.floor(n) === n ? n : padrao; }"
+  },
+  {
+   "nome": "f7 mexeu no \"até\": quem acompanha é o \"até\"",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (ate < de) { if (mexeu === 'ate') de = ate; else ate = de; }",
+   "para": "    if (ate < de) { ate = de; }"
+  },
+  {
+   "nome": "f8 mexeu no \"de\": quem acompanha é o \"de\"",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (ate < de) { if (mexeu === 'ate') de = ate; else ate = de; }",
+   "para": "    if (ate < de) { de = ate; }"
+  },
+  {
+   "nome": "f9 o par fica incoerente (até menor que de)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (ate < de) { if (mexeu === 'ate') de = ate; else ate = de; }\n",
+   "para": ""
+  },
+  {
+   "nome": "f10 a estrutura do formulário passa por cima da planta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var tipo = r ? r.tipo : e.tipo === 'estante' ? 'estante' : 'palete';",
+   "para": "    var tipo = e.tipo === 'estante' ? 'estante' : 'palete';"
+  },
+  {
+   "nome": "f11 os prédios da rua fora de ordem",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "r.impar.concat(r.par).sort(function (a, b) { return a.predio - b.predio; }) : [];",
+   "para": "r.impar.concat(r.par) : [];"
+  },
+  {
+   "nome": "f12 o lado da rua trocado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "if ((lado === 'impar' && p % 2 === 0) || (lado === 'par' && p % 2 === 1)) continue;",
+   "para": "if ((lado === 'impar' && p % 2 === 1) || (lado === 'par' && p % 2 === 0)) continue;"
+  },
+  {
+   "nome": "f13 o lado da rua não entra na conta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var lado = e.lado === 'impar' || e.lado === 'par' ? e.lado : 'todos';",
+   "para": "    var lado = 'todos';"
+  },
+  {
+   "nome": "f14 o padrão vem com o MAIOR número de níveis (pede posição que não existe)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "padrao: { nivelAte: nMin || PADRAO_FAIXA[tipo].nivelAte,",
+   "para": "padrao: { nivelAte: nMax || PADRAO_FAIXA[tipo].nivelAte,"
+  },
+  {
+   "nome": "f15 o padrão vem com o MAIOR número por nível",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "aptos: aMin || PADRAO_FAIXA[tipo].aptos },",
+   "para": "aptos: aMax || PADRAO_FAIXA[tipo].aptos },"
+  },
+  {
+   "nome": "f16 a lista de níveis só mostra o que TODOS têm como \"na planta\"",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      niveis: { planta: ateN(1, nMax), fora: ateN(nMax + 1, FAIXA_MAX) },",
+   "para": "      niveis: { planta: ateN(1, nMin), fora: ateN(nMin + 1, FAIXA_MAX) },"
+  },
+  {
+   "nome": "f17 a lista de quantos por nível feita pelos níveis",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      aptos: { planta: ateN(1, aMax), fora: ateN(aMax + 1, FAIXA_MAX) },",
+   "para": "      aptos: { planta: ateN(1, nMax), fora: ateN(nMax + 1, FAIXA_MAX) },"
+  },
+  {
+   "nome": "f18 prédio da planta repetido no \"fora da planta\"",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "fora: ateN(1, FAIXA_MAX).filter(function (k) { return nums.indexOf(k) < 0; }) },",
+   "para": "fora: ateN(1, FAIXA_MAX) },"
+  },
+  {
+   "nome": "f19 o prédio de fora sem o zero no código",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "if (q) daPlanta.push(q); else fora.push(rua + '-' + dois(p));",
+   "para": "if (q) daPlanta.push(q); else fora.push(rua + '-' + p);"
+  },
+  {
+   "nome": "f20 prédio de fora contado como da planta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      var q = todos[nums.indexOf(p)];",
+   "para": "      var q = todos[nums.indexOf(p)] || todos[0];"
+  },
+  {
+   "nome": "f21 a frase lista só 3 de fora",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var codsFora = fora.slice(0, 4).join(', ') + (fora.length > 4 ? ' e mais ' + (fora.length - 4) : '');",
+   "para": "var codsFora = fora.slice(0, 3).join(', ') + (fora.length > 4 ? ' e mais ' + (fora.length - 4) : '');"
+  },
+  {
+   "nome": "f22 a frase não diz quantos de fora ficaram sem listar",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(fora.length > 4 ? ' e mais ' + (fora.length - 4) : '');",
+   "para": "'';"
+  },
+  {
+   "nome": "f23 lado sem prédio nenhum vira \"fora da planta\" vazio",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    else if (!n) dica = 'Nenhum prédio nessa faixa: confira o lado (pares / ímpares).';\n",
+   "para": ""
+  },
+  {
+   "nome": "f24 rua de fora sem aviso",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    else if (!r) dica = 'A rua ' + rua + ' não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.';\n",
+   "para": ""
+  },
+  {
+   "nome": "f25 prédios diferentes só no \"quantos por nível\" passam por iguais",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      dica = nMin === nMax && aMin === aMax\n",
+   "para": "      dica = nMin === nMax\n"
+  },
+  {
+   "nome": "f26 prédios diferentes só nos níveis passam por iguais",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      dica = nMin === nMax && aMin === aMax\n",
+   "para": "      dica = aMin === aMax\n"
+  },
+  {
+   "nome": "f27 a frase esquece os de fora quando tem prédio da planta junto",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (fora.length) dica += ' Fora da planta: ' + codsFora + '.';\n",
+   "para": ""
+  },
+  {
+   "nome": "f28 estante descrita como porta-palete",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var u = tipo === 'estante' ? [' bandeja',",
+   "para": "    var u = tipo === 'palete' ? [' bandeja',"
+  },
+  {
+   "nome": "f29 quantos por nível com zero na frente",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(semZero ? k : dois(k)) + '</option>'; };",
+   "para": "dois(k) + '</option>'; };"
+  },
+  {
+   "nome": "f30 prédio e nível sem o zero",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(semZero ? k : dois(k)) + '</option>'; };",
+   "para": "k + '</option>'; };"
+  },
+  {
+   "nome": "f31 lista sem planta com grupo vazio",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (!lista.planta.length) return lista.fora.map(op).join('');\n",
+   "para": ""
+  },
+  {
+   "nome": "f32 a lista das ruas sem a \"outra\"",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": ".join('') + '<option value=\"' + RUA_OUTRA + '\">✏️ Outra rua (digitar)…</option>';",
+   "para": ".join('');"
+  },
+  {
+   "nome": "f33 a lista das ruas já vem com a 1ª rua escolhida",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return '<option value=\"\">— escolha a rua —</option>' + (ruas || []).map(",
+   "para": "    return (ruas || []).map("
+  },
+  {
+   "nome": "f34 a rua sem escapar na lista",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      return '<option value=\"' + esc(r.rua) + '\">' + esc(r.rua) + ' · ' +",
+   "para": "      return '<option value=\"' + r.rua + '\">' + r.rua + ' · ' +"
+  },
+  {
+   "nome": "f35 a lista das ruas conta só um lado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      var k = r.impar.length + r.par.length;",
+   "para": "      var k = r.impar.length;"
+  },
+  {
+   "nome": "t1 a rua digitada vai em minúscula / com espaço",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  return (v === M.RUA_OUTRA ? $('fRuaOutra').value : v).trim().toUpperCase();",
+   "para": "  return (v === M.RUA_OUTRA ? $('fRuaOutra').value : v);"
+  },
+  {
+   "nome": "t2 a \"outra rua\" manda o valor da lista, não o digitado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  return (v === M.RUA_OUTRA ? $('fRuaOutra').value : v).trim().toUpperCase();",
+   "para": "  return v.trim().toUpperCase();"
+  },
+  {
+   "nome": "t3 mexeu na faixa: o imprimir ainda sai com a prévia velha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  ++vezFaixa; faixaAtual = null;\n",
+   "para": "  ++vezFaixa;\n"
+  },
+  {
+   "nome": "t4 mexeu na faixa: a prévia pedida antes ainda aparece",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  ++vezFaixa; faixaAtual = null;\n",
+   "para": "  faixaAtual = null;\n"
+  },
+  {
+   "nome": "t5 mexeu na faixa: o imprimir continua aceso",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('btImprimir').disabled = true; $('btImprimir').textContent = '🖨️ Imprimir';\n  $('previas')",
+   "para": "  $('btImprimir').textContent = '🖨️ Imprimir';\n  $('previas')"
+  },
+  {
+   "nome": "t6 mexeu na faixa: o imprimir continua com a contagem velha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('btImprimir').disabled = true; $('btImprimir').textContent = '🖨️ Imprimir';\n  $('previas')",
+   "para": "  $('btImprimir').disabled = true;\n  $('previas')"
+  },
+  {
+   "nome": "t7 mexeu na faixa: as etiquetas da prévia velha ficam na tela",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('previas').innerHTML = ''; msg('msgFaixa', '');\n}",
+   "para": "  msg('msgFaixa', '');\n}"
+  },
+  {
+   "nome": "t8 mexeu na faixa: a contagem da prévia velha fica na tela",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('previas').innerHTML = ''; msg('msgFaixa', '');\n}",
+   "para": "  $('previas').innerHTML = '';\n}"
+  },
+  {
+   "nome": "t9 mexer nas listas não derruba a prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('dicaFaixa').textContent = L.dica;\n  faixaVelha();\n",
+   "para": "  $('dicaFaixa').textContent = L.dica;\n"
+  },
+  {
+   "nome": "t10 o campo de digitar a rua aparece na hora errada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('lRuaOutra').hidden = $('fRua').value !== M.RUA_OUTRA;",
+   "para": "  $('lRuaOutra').hidden = $('fRua').value === M.RUA_OUTRA;"
+  },
+  {
+   "nome": "t11 rua nova mantém o nível escolhido à mão na rua anterior",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (oQue === 'rua' || oQue === 'tipo') faixaAMao = false;\n",
+   "para": "  if (oQue === 'tipo') faixaAMao = false;\n"
+  },
+  {
+   "nome": "t12 estrutura nova mantém o nível escolhido à mão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (oQue === 'rua' || oQue === 'tipo') faixaAMao = false;\n",
+   "para": "  if (oQue === 'rua') faixaAMao = false;\n"
+  },
+  {
+   "nome": "t13 o \"nível de\" escolhido à mão não segura",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (oQue === 'nde' || oQue === 'nate' || oQue === 'aptos') faixaAMao = true;",
+   "para": "  if (oQue === 'nate' || oQue === 'aptos') faixaAMao = true;"
+  },
+  {
+   "nome": "t14 o \"nível até\" escolhido à mão não segura",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (oQue === 'nde' || oQue === 'nate' || oQue === 'aptos') faixaAMao = true;",
+   "para": "  if (oQue === 'nde' || oQue === 'aptos') faixaAMao = true;"
+  },
+  {
+   "nome": "t15 o \"quantos por nível\" escolhido à mão não segura",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (oQue === 'nde' || oQue === 'nate' || oQue === 'aptos') faixaAMao = true;",
+   "para": "  if (oQue === 'nde' || oQue === 'nate') faixaAMao = true;"
+  },
+  {
+   "nome": "t16 rua nova mantém o lado da anterior",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (oQue === 'rua') $('fLado').value = 'todos';\n",
+   "para": ""
+  },
+  {
+   "nome": "t17 rua nova mantém os prédios da anterior",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const pr = oQue === 'rua' ? ['', ''] : M.parFaixa(",
+   "para": "  const pr = M.parFaixa("
+  },
+  {
+   "nome": "t18 mexeu no \"prédio até\": o \"de\" não acompanha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fPAte').value, oQue === 'pate' ? 'ate' : 'de');",
+   "para": "$('fPAte').value, 'de');"
+  },
+  {
+   "nome": "t19 mexeu no \"nível até\": o \"de\" não acompanha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fNAte').value, oQue === 'nate' ? 'ate' : 'de') : [1, L.padrao.nivelAte];",
+   "para": "$('fNAte').value, 'de') : [1, L.padrao.nivelAte];"
+  },
+  {
+   "nome": "t20 rua da planta: a estrutura fica solta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('fTipo').value = L.tipo; $('fTipo').disabled = L.naPlanta;",
+   "para": "  $('fTipo').value = L.tipo; $('fTipo').disabled = false;"
+  },
+  {
+   "nome": "t21 rua da planta: a estrutura não vem da planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('fTipo').value = L.tipo; $('fTipo').disabled = L.naPlanta;",
+   "para": "  $('fTipo').disabled = L.naPlanta;"
+  },
+  {
+   "nome": "t22 o \"prédio de\" recebe o \"até\"",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  por('fPDe', L.predios, L.predioDe); por('fPAte', L.predios, L.predioAte);",
+   "para": "  por('fPDe', L.predios, L.predioAte); por('fPAte', L.predios, L.predioAte);"
+  },
+  {
+   "nome": "t23 as listas de nível com os prédios",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  por('fNDe', L.niveis, nv[0]); por('fNAte', L.niveis, nv[1]);",
+   "para": "  por('fNDe', L.predios, nv[0]); por('fNAte', L.predios, nv[1]);"
+  },
+  {
+   "nome": "t24 o \"nível até\" recebe o \"de\"",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  por('fNDe', L.niveis, nv[0]); por('fNAte', L.niveis, nv[1]);",
+   "para": "  por('fNDe', L.niveis, nv[0]); por('fNAte', L.niveis, nv[0]);"
+  },
+  {
+   "nome": "t25 a lista de quantos por nível com zero na frente",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " : L.padrao.aptos, true);",
+   "para": " : L.padrao.aptos);"
+  },
+  {
+   "nome": "t26 a lista de quantos por nível com os níveis",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  por('fAptos', L.aptos, faixaAMao",
+   "para": "  por('fAptos', L.niveis, faixaAMao"
+  },
+  {
+   "nome": "t27 o \"quantos por nível\" escolhido à mão volta pro da planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "faixaAMao ? M.parFaixa($('fAptos').value)[0] : L.padrao.aptos, true);",
+   "para": "L.padrao.aptos, true);"
+  },
+  {
+   "nome": "t28 a lista escolhe o valor antes de ter as opções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ $(id).innerHTML = M.opcoesFaixa(lista, semZero); $(id).value = String(valor); };",
+   "para": "{ $(id).value = String(valor); $(id).innerHTML = M.opcoesFaixa(lista, semZero); };"
+  },
+  {
+   "nome": "t29 o rótulo do \"quantos por nível\" trocado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "est ? 'Divisórias por prateleira (1 = sem divisória)' : 'Paletes por nível';",
+   "para": "est ? 'Paletes por nível' : 'Divisórias por prateleira (1 = sem divisória)';"
+  },
+  {
+   "nome": "t30 o formato volta ao padrão a cada mexida (desfaz a escolha do estoquista)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (L.tipo !== faixaTipo) { faixaTipo = L.tipo; $('fTam').value = est ? '4x2.5' : '10x15'; }",
+   "para": "  { faixaTipo = L.tipo; $('fTam').value = est ? '4x2.5' : '10x15'; }"
+  },
+  {
+   "nome": "t31 a frase da planta não aparece",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('dicaFaixa').textContent = L.dica;\n",
+   "para": ""
+  },
+  {
+   "nome": "t32 sem rua, a prévia vai ao servidor",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!faixa.rua) { $('previas').innerHTML = '';",
+   "para": "  if (false) { $('previas').innerHTML = '';"
+  },
+  {
+   "nome": "t33 sem rua: a mensagem trocada (escolher × digitar)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "($('fRua').value === M.RUA_OUTRA ? 'digite a rua (1 ou 2 letras)' : 'escolha a rua')",
+   "para": "($('fRua').value !== M.RUA_OUTRA ? 'digite a rua (1 ou 2 letras)' : 'escolha a rua')"
+  },
+  {
+   "nome": "t34 a planta chega e a lista das ruas não é montada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; faixaMudou('planta'); }",
+   "para": "$('fRua').value = antes; faixaMudou('planta'); }"
+  },
+  {
+   "nome": "t35 a planta chega e a rua que estava escolhida se perde",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; faixaMudou('planta'); }",
+   "para": "$('fRua').innerHTML = M.opcoesRuas(planta); faixaMudou('planta'); }"
+  },
+  {
+   "nome": "t36 a planta chega e as outras listas não são refeitas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; faixaMudou('planta'); }",
+   "para": "$('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; }"
+  },
+  {
+   "nome": "t37 a tela abre sem as listas montadas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "faixaMudou('planta');\nmostrarImpressoras();",
+   "para": "mostrarImpressoras();"
+  },
+  {
+   "nome": "t38 a faixa enviada com o nível \"de\" no lugar do \"até\"",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "nivelDe: $('fNDe').value, nivelAte: $('fNAte').value, aptos: $('fAptos').value };",
+   "para": "nivelDe: $('fNDe').value, nivelAte: $('fNDe').value, aptos: $('fAptos').value };"
+  },
+  {
+   "nome": "h1 o \"prédio de\" volta a ser de digitar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<label>Prédio de<select id=\"fPDe\" onchange=\"faixaMudou('pde')\"></select></label>",
+   "para": "<label>Prédio de<input id=\"fPDe\" type=\"number\" onchange=\"faixaMudou('pde')\"></label>"
+  },
+  {
+   "nome": "h2 o \"nível até\" volta a ser de digitar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<label>Nível até<select id=\"fNAte\" onchange=\"faixaMudou('nate')\"></select></label>",
+   "para": "<label>Nível até<input id=\"fNAte\" type=\"number\" onchange=\"faixaMudou('nate')\"></label>"
+  },
+  {
+   "nome": "h3 a rua volta a ser de digitar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "        <select id=\"fRua\" onchange=\"faixaMudou('rua')\"><option value=\"\">— escolha a rua —</option><option value=\"+\">✏️ Outra rua (digitar)…</option></select></label>",
+   "para": "        <input id=\"fRua\" onchange=\"faixaMudou('rua')\"></label>"
+  },
+  {
+   "nome": "h4 trocar o lado não avisa a peça",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<select id=\"fLado\" onchange=\"faixaMudou('lado')\">",
+   "para": "<select id=\"fLado\">"
+  },
+  {
+   "nome": "h5 trocar o formato não derruba a prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<select id=\"fTam\" onchange=\"faixaVelha()\">",
+   "para": "<select id=\"fTam\">"
+  },
+  {
+   "nome": "h6 o campo de digitar a rua já aparece ao abrir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<label id=\"lRuaOutra\" hidden>",
+   "para": "<label id=\"lRuaOutra\">"
+  },
+  {
+   "nome": "h7 digitar a rua não refaz as listas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "autocapitalize=\"characters\" oninput=\"faixaMudou('outra')\"></label>",
+   "para": "autocapitalize=\"characters\"></label>"
+  }
+ ]
+}

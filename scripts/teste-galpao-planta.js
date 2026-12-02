@@ -291,6 +291,104 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     }
   }
 
+  /* ═══ H ═══ o ✍️ Gerar por faixa TODO EM LISTA (01/12 (7) — o dono: "Prédio de: até prédio. Faz também selecionando dropdown.
+     Mesma coisa níveis. Enfim, esse gerar por faixa, faz sendo tudo lista selecionável"): as contas das listas, contra a
+     planta em dados e contra o gerador de verdade (a tela rodando está em scripts/teste-galpao-planta-tela.js) */
+  { const ruas = P.ruas(), T99 = Array.from({ length: 99 }, (x, i) => i + 1);
+    /* as listas oferecem o que o servidor aceita, nem mais nem menos: 1 a FAIXA_MAX em prédio, nível e quantos por nível */
+    assert.strictEqual(M.FAIXA_MAX, 99);
+    for (const campo of ['predio', 'nivel', 'aptos']) {
+      const faixa = (n) => Object.assign({ tipo: 'palete', rua: 'Z', predioDe: 1, predioAte: 1, nivelDe: 1, nivelAte: 1, aptos: 1 }, campo === 'aptos' ? { aptos: n } : campo === 'nivel' ? { nivelDe: n, nivelAte: n } : { predioDe: n, predioAte: n });
+      assert.deepStrictEqual([G.gerarFaixa(faixa(M.FAIXA_MAX)).ok, G.gerarFaixa(faixa(M.FAIXA_MAX + 1)).ok], [true, false], campo + ': o teto da lista é o do servidor');
+    }
+    /* UM prédio da planta: as listas vêm com os níveis e quantos por nível DELE — e a faixa com esse padrão gera exatamente
+       as posições que a planta diz que ele tem (o mesmo que tocar nele no mapa). Em todos os prédios do galpão */
+    let conferidos = 0;
+    for (const r of ruas) {
+      const nums = r.impar.concat(r.par).map((p) => p.predio).sort((x, y) => x - y);
+      for (const p of r.impar.concat(r.par)) {
+        const L = M.listasFaixa(ruas, { rua: r.rua, tipo: r.tipo === 'palete' ? 'estante' : 'palete', predioDe: p.predio, predioAte: p.predio, lado: 'todos' });
+        assert.deepStrictEqual([L.rua, L.naPlanta, L.tipo, L.predioDe, L.predioAte, L.padrao, L.predios.planta, L.niveis.planta, L.aptos.planta],
+          [r.rua, true, r.tipo, p.predio, p.predio, { nivelAte: p.niveis, aptos: p.aptos }, nums, T99.slice(0, p.niveis), T99.slice(0, p.aptos)], p.codigo + ': as listas pela planta (a estrutura é a da rua, não a que veio do formulário)');
+        for (const l of [L.predios, L.niveis, L.aptos]) assert.deepStrictEqual(l.planta.concat(l.fora).sort((x, y) => x - y), T99, p.codigo + ': cada lista tem de 1 a 99, uma vez cada (planta + fora)');
+        const g = G.gerarFaixa({ tipo: L.tipo, rua: L.rua, predioDe: L.predioDe, predioAte: L.predioAte, lado: 'todos', nivelDe: 1, nivelAte: L.padrao.nivelAte, aptos: L.padrao.aptos });
+        assert.deepStrictEqual(g.enderecos, P.enderecosDosPredios([p.codigo]).enderecos, p.codigo + ': a faixa com o padrão das listas = as posições do prédio na planta');
+        const u = r.tipo === 'estante' ? [' bandeja', ' bandejas', ' lugar por bandeja', ' lugares por bandeja'] : [' nível', ' níveis', ' palete por nível', ' paletes por nível'];
+        assert.strictEqual(L.dica, 'Pela planta, o ' + p.codigo + ' tem ' + p.niveis + u[p.niveis === 1 ? 0 : 1] + ' e ' + p.aptos + u[p.aptos === 1 ? 2 : 3] + '.', p.codigo + ': a frase');
+        conferidos++;
+      }
+    }
+    assert.strictEqual(conferidos, P.totais().predios, 'todos os prédios da planta');
+    /* VÁRIOS prédios: o padrão é o que TODOS têm (nunca gera posição que algum deles não tem); a lista mostra até o maior */
+    for (const r of ruas) for (const lado of ['todos', 'impar', 'par']) {
+      const todos = r.impar.concat(r.par).sort((x, y) => x.predio - y.predio), ult = todos[todos.length - 1].predio;
+      const sel = todos.filter((p) => lado === 'todos' || (lado === 'impar') === (p.predio % 2 === 1));
+      const L = M.listasFaixa(ruas, { rua: r.rua, predioDe: 1, predioAte: ult, lado });
+      if (!sel.length) {   /* nenhum prédio DA PLANTA desse lado (ex.: a K só tem ímpares): os números da faixa são de fora — a frase diz quais */
+        const nums = Array.from({ length: ult }, (z, i) => i + 1).filter((n) => lado === 'todos' || (lado === 'impar') === (n % 2 === 1)).map((n) => r.rua + '-' + String(n).padStart(2, '0'));
+        const frase = nums.length ? 'Fora da planta: ' + nums.slice(0, 4).join(', ') + (nums.length > 4 ? ' e mais ' + (nums.length - 4) : '') + '. Confira os níveis e quantos por nível antes de imprimir.' : 'Nenhum prédio nessa faixa: confira o lado (pares / ímpares).';
+        assert.deepStrictEqual([L.dica, L.padrao, L.niveis.planta, L.aptos.planta], [frase, r.tipo === 'estante' ? { nivelAte: 6, aptos: 1 } : { nivelAte: 4, aptos: 2 }, [], []], r.rua + ' ' + lado); continue; }
+      const nv = sel.map((p) => p.niveis), ap = sel.map((p) => p.aptos);
+      assert.deepStrictEqual([L.padrao, L.niveis.planta.length, L.aptos.planta.length], [{ nivelAte: Math.min(...nv), aptos: Math.min(...ap) }, Math.max(...nv), Math.max(...ap)], r.rua + ' ' + lado + ': o padrão de vários prédios');
+      const pedidos = new Set(G.gerarFaixa({ tipo: L.tipo, rua: r.rua, predioDe: 1, predioAte: ult, lado, nivelDe: 1, nivelAte: L.padrao.nivelAte, aptos: L.padrao.aptos }).enderecos.map((e) => e.codigo));
+      const existem = new Set(P.enderecosDosPredios(sel.map((p) => p.codigo)).enderecos.map((e) => e.codigo));
+      const semLugar = [...pedidos].filter((c) => !existem.has(c) && sel.some((p) => c.indexOf(p.codigo + '-') === 0));
+      assert.deepStrictEqual(semLugar, [], r.rua + ' ' + lado + ': o padrão das listas pediu etiqueta de posição que o prédio (da planta) não tem');
+    }
+    /* as frases de vários prédios, e o que está fora da planta */
+    const dica = (e) => M.listasFaixa(ruas, e).dica;
+    assert.strictEqual(dica({ rua: 'C', predioDe: 7, predioAte: 11 }), 'Pela planta, C-07 a C-11 (5 prédios) têm 3 níveis e 2 paletes por nível.');
+    assert.strictEqual(dica({ rua: 'H', predioDe: 1, predioAte: 8, lado: 'par' }), 'Pela planta, H-02 a H-08 (4 prédios) têm 4 bandejas e 1 lugar por bandeja.');
+    assert.strictEqual(dica({ rua: 'a', predioDe: '1', predioAte: '4' }), 'Pela planta, os 4 prédios escolhidos não são iguais (de 5 a 6 níveis; 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima.');
+    assert.strictEqual(dica({ rua: 'B', predioDe: 1, predioAte: 3, lado: 'impar' }), 'Pela planta, os 2 prédios escolhidos não são iguais (5 níveis; de 1 a 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima.');
+    assert.strictEqual(dica({ rua: 'D', predioDe: 1, predioAte: 3, lado: 'impar' }), 'Pela planta, os 2 prédios escolhidos não são iguais (de 4 a 5 níveis; de 1 a 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima.');
+    assert.strictEqual(dica({ rua: 'F', predioDe: 1, predioAte: 2 }), 'Pela planta, o F-01 tem 5 níveis e 2 paletes por nível. Fora da planta: F-02.');
+    assert.strictEqual(dica({ rua: 'F', predioDe: 2, predioAte: 9 }), 'Fora da planta: F-02, F-03, F-04, F-05 e mais 4. Confira os níveis e quantos por nível antes de imprimir.');
+    assert.strictEqual(dica({ rua: 'F', predioDe: 1, predioAte: 1, lado: 'par' }), 'Nenhum prédio nessa faixa: confira o lado (pares / ímpares).');
+    assert.strictEqual(dica({ rua: 'A', predioDe: 4, predioAte: 4, lado: 'impar' }), 'Nenhum prédio nessa faixa: confira o lado (pares / ímpares).');
+    assert.strictEqual(dica({ rua: 'F', predioDe: 2, predioAte: 5 }), 'Fora da planta: F-02, F-03, F-04, F-05. Confira os níveis e quantos por nível antes de imprimir.');
+    assert.strictEqual(dica({ rua: 'A', predioDe: 18, predioAte: 20 }), 'Pela planta, os 2 prédios escolhidos não são iguais (de 4 a 6 níveis; 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima. Fora da planta: A-19.');
+    /* com prédio de fora junto, o padrão é o dos que ESTÃO na planta */
+    assert.deepStrictEqual(M.listasFaixa(ruas, { rua: 'F', predioDe: 1, predioAte: 2 }).padrao, { nivelAte: 5, aptos: 2 });
+    /* rua de fora da planta (ou sem a planta): a estrutura é a do formulário, o padrão é o dela, as listas sem grupo */
+    for (const [e, tipo, padrao, frase] of [[{ rua: 'n', tipo: 'estante' }, 'estante', { nivelAte: 6, aptos: 1 }, 'A rua N não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.'],
+      [{ rua: ' ab ', tipo: 'palete' }, 'palete', { nivelAte: 4, aptos: 2 }, 'A rua AB não está na planta do galpão: confira os níveis e quantos por nível antes de imprimir.'], [{ rua: 'N', tipo: 'outro' }, 'palete', { nivelAte: 4, aptos: 2 }, null], [{ rua: '' }, 'palete', { nivelAte: 4, aptos: 2 }, ''], [undefined, 'palete', { nivelAte: 4, aptos: 2 }, '']]) {
+      for (const pl of [ruas, null, []]) {
+        const L = M.listasFaixa(pl, e);
+        assert.deepStrictEqual([L.naPlanta, L.tipo, L.padrao, L.predioDe, L.predioAte, L.predios, L.niveis, L.aptos], [false, tipo, padrao, 1, 1, { planta: [], fora: T99 }, { planta: [], fora: T99 }, { planta: [], fora: T99 }], JSON.stringify(e));
+        if (frase !== null) assert.strictEqual(L.dica, frase);
+      }
+    }
+    assert.deepStrictEqual([M.listasFaixa(null, { rua: 'A', predioDe: 3, predioAte: 7 }).naPlanta, M.listasFaixa(null, { rua: 'A', predioDe: 3, predioAte: 7 }).predioAte], [false, 7], 'sem a planta, a rua A é como uma de fora');
+    /* prédio vazio = o 1º da rua; "até" menor que o "de" = o "de"; lixo = o 1º */
+    assert.deepStrictEqual(['E', 'F', 'K'].map((rua) => { const L = M.listasFaixa(ruas, { rua, predioDe: '', predioAte: '' }); return [L.predioDe, L.predioAte]; }), [[1, 1], [1, 1], [1, 1]]);
+    assert.deepStrictEqual([[7, 3], ['x', 3], [0, 100], [2.5, 2]].map(([de, ate]) => { const L = M.listasFaixa(ruas, { rua: 'A', predioDe: de, predioAte: ate }); return [L.predioDe, L.predioAte]; }), [[7, 7], [1, 3], [1, 1], [1, 2]]);
+    /* o par "de / até": quem foi mexido manda */
+    assert.deepStrictEqual([M.parFaixa('5', '3', 'de'), M.parFaixa('5', '3', 'ate'), M.parFaixa('3', '5', 'ate'), M.parFaixa('', '', 'de'), M.parFaixa('100', '0'), M.parFaixa('99', '99'), M.parFaixa('4'), M.parFaixa(null, '6'), M.parFaixa('1.5', '2')],
+      [[5, 5], [3, 3], [3, 5], [1, 1], [1, 1], [99, 99], [4, 4], [1, 6], [1, 2]]);
+    /* o texto das listas */
+    assert.strictEqual(M.opcoesFaixa({ planta: [1, 2], fora: [3, 10] }), '<optgroup label="Na planta"><option value="1">01</option><option value="2">02</option></optgroup><optgroup label="Fora da planta"><option value="3">03</option><option value="10">10</option></optgroup>');
+    assert.strictEqual(M.opcoesFaixa({ planta: [], fora: [1, 12] }), '<option value="1">01</option><option value="12">12</option>', 'sem planta: uma lista só');
+    assert.strictEqual(M.opcoesFaixa({ planta: [1], fora: [] }), '<optgroup label="Na planta"><option value="1">01</option></optgroup>');
+    assert.strictEqual(M.opcoesFaixa({ planta: [1, 2], fora: [3] }, true), '<optgroup label="Na planta"><option value="1">1</option><option value="2">2</option></optgroup><optgroup label="Fora da planta"><option value="3">3</option></optgroup>', 'quantos por nível: a contagem, sem o zero');
+    assert.strictEqual(M.opcoesRuas([{ rua: 'A', tipo: 'palete', impar: [1, 2], par: [1] }, { rua: 'G', tipo: 'estante', impar: [1], par: [] }, { rua: '<x>', tipo: 'palete', impar: [], par: [] }]),
+      '<option value="">— escolha a rua —</option><option value="A">A · porta-palete (3 prédios)</option><option value="G">G · estante (1 prédio)</option><option value="&lt;x&gt;">&lt;x&gt; · porta-palete (0 prédios)</option><option value="+">✏️ Outra rua (digitar)…</option>');
+    assert.strictEqual(M.opcoesRuas(null), '<option value="">— escolha a rua —</option><option value="+">✏️ Outra rua (digitar)…</option>', 'sem a planta: só o "escolha" e a "outra"');
+    assert.ok(M.RUA_OUTRA === '+' && !G.gerarFaixa({ tipo: 'palete', rua: M.RUA_OUTRA, predioDe: 1, nivelDe: 1 }).ok, 'o valor da "outra rua" não pode ser uma rua que o servidor aceite');
+
+    /* a tela: TODO campo da faixa é lista; cada lista avisa a peça que mexeu; só a "outra rua" se digita, e começa escondida */
+    const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+    const ini = html.indexOf('<h2>✍️ Gerar por faixa (escolhendo nas listas)</h2>'), carta = html.slice(ini, html.indexOf('<h2>🔁 Um endereço só', ini));
+    assert.ok(ini > 0 && carta.length > 500, 'não achei o quadro do Gerar por faixa');
+    const campos = [...carta.matchAll(/<(select|input) id="(\w+)"([^>]*)>/g)].map((m) => m[1] + ' ' + m[2] + ' ' + ((/on(?:change|input)="([^"]+)"/.exec(m[3]) || [])[1] || ''));
+    assert.deepStrictEqual(campos, ['select fRua faixaMudou(\'rua\')', 'input fRuaOutra faixaMudou(\'outra\')', 'select fTipo faixaMudou(\'tipo\')', 'select fPDe faixaMudou(\'pde\')', 'select fPAte faixaMudou(\'pate\')', 'select fLado faixaMudou(\'lado\')',
+      'select fNDe faixaMudou(\'nde\')', 'select fNAte faixaMudou(\'nate\')', 'select fAptos faixaMudou(\'aptos\')', 'select fTam faixaVelha()'], 'os campos do Gerar por faixa');
+    assert.ok(/<label id="lRuaOutra" hidden>[^<]*<input id="fRuaOutra" maxlength="2"/.test(carta), 'a "outra rua" começa escondida, e são no máximo 2 letras');
+    assert.ok(carta.includes('<select id="fRua" onchange="faixaMudou(\'rua\')"><option value="">— escolha a rua —</option><option value="' + M.RUA_OUTRA + '">✏️ Outra rua (digitar)…</option></select>'), 'antes de a planta chegar a lista das ruas já tem o "escolha" e a "outra"');
+    assert.ok(carta.indexOf('id="dicaFaixa"') > carta.indexOf('id="fTam"') && carta.indexOf('id="dicaFaixa"') < carta.indexOf('onclick="previa()"'), 'a frase da planta fica entre as listas e os botões');
+    assert.ok(/\nfaixaMudou\('planta'\);\nmostrarImpressoras\(\);/.test(html) && /\$\('fRua'\)\.innerHTML = M\.opcoesRuas\(planta\); \$\('fRua'\)\.value = antes; faixaMudou\('planta'\);/.test(html), 'a tela abre com as listas montadas e refaz quando a planta chega');
+  }
+
   _fim = true;
   console.log('ok — mapa do galpão: a planta medida (714 de palete, 160 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -113,8 +113,8 @@
   {
    "nome": "b18 estante na faixa volta pra placa",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  $('fTam').value = est ? '4x2.5' : '10x15';",
-   "para": "  $('fTam').value = est ? 'placa' : '10x15';"
+   "de": "  if (L.tipo !== faixaTipo) { faixaTipo = L.tipo; $('fTam').value = est ? '4x2.5' : '10x15'; }",
+   "para": "  if (L.tipo !== faixaTipo) { faixaTipo = L.tipo; $('fTam').value = est ? 'placa' : '10x15'; }"
   },
   {
    "nome": "b19 um-só cadastrado não olha o tipo",

@@ -117,8 +117,8 @@
   {
    "nome": "a19 o painel não é preenchido ao abrir a tela",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "ajustarPadroes();\nmostrarImpressoras();",
-   "para": "ajustarPadroes();"
+   "de": "faixaMudou('planta');\nmostrarImpressoras();",
+   "para": "faixaMudou('planta');"
   },
   {
    "nome": "a20 no celular o botão das impressoras volta a ter a palavra (come o alto)",
