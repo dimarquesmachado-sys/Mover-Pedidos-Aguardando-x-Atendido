@@ -47,7 +47,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* os níveis medidos (30/11), lado a lado com o que a equipe mandou */
   const niveis = (rua, lado) => ruas.find((r) => r.rua === rua)[lado].map((p) => p.niveis).join(',');
   assert.deepStrictEqual([niveis('A', 'impar'), niveis('A', 'par')], ['5,5,5,5,5,5,5,5,3', '6,6,5,5,5,5,4,4,4,6']);
-  assert.deepStrictEqual([niveis('B', 'impar'), niveis('B', 'par')], ['5,5,5,5,3,4,3,3,3,5', '6,6,5,5,5,3,3,3']   /* 02/12: o B-04 com 6 níveis (era 7) e o B-19 novo */);
+  assert.deepStrictEqual([niveis('B', 'impar'), niveis('B', 'par')], ['5,5,5,5,5,3,4,3,3,3', '6,6,5,5,5,3,3,3']   /* 02/12: o lado ímpar como o dono conferiu ("Coluna 1 5 níveis … Coluna 10 3 niveis") e o B-04 com 6 níveis (era 7) */);
   assert.deepStrictEqual([niveis('C', 'impar'), niveis('C', 'par')], ['4,4,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
   assert.deepStrictEqual([niveis('D', 'impar'), niveis('D', 'par')], ['5,4,3,3,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
   assert.deepStrictEqual([niveis('E', 'impar'), niveis('E', 'par'), niveis('F', 'impar'), niveis('F', 'par')], ['6,6', '6', '5', '']);
@@ -89,9 +89,10 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(P.enderecosDosCodigos(['M-04-05-01']).enderecos[0].tipo, 'estante');
   assert.deepStrictEqual(P.enderecosDosCodigos(['B-04-07-01']), { ok: false, erro: 'B-04-07-01 não existe: o prédio B-04 tem 6 níveis e 2 apartamentos por nível' }, '02/12: o nível 07 do B-04 saiu');
   assert.strictEqual(P.enderecosDosCodigos(['B-04-06-02']).enderecos[0].codigo, 'B-04-06-02');
-  /* 02/12: o B-19 é novo (5 níveis, 2 paletes) e o J-02 tem 1 palete só */
-  assert.deepStrictEqual(['B-19', 'J-02'].map((c) => { const p = P.predio(c); return [p.lado, p.niveis, p.aptos, p.posicoes]; }), [['impar', 5, 2, 10], ['par', 3, 1, 3]]);
-  assert.deepStrictEqual(P.enderecosDosCodigos(['B-19-05-02']).enderecos.map((e) => e.codigo), ['B-19-05-02']);
+  /* 02/12: o lado ímpar da B com 10 prédios (o B-09 com 5 níveis, o B-19 com 3) e o J-02 com 1 palete só */
+  assert.deepStrictEqual(['B-09', 'B-13', 'B-19', 'J-02'].map((c) => { const p = P.predio(c); return [p.lado, p.niveis, p.aptos, p.posicoes]; }), [['impar', 5, 2, 10], ['impar', 4, 2, 8], ['impar', 3, 2, 6], ['par', 3, 1, 3]]);
+  assert.deepStrictEqual(P.enderecosDosCodigos(['B-09-05-02', 'B-19-03-02']).enderecos.map((e) => e.codigo), ['B-09-05-02', 'B-19-03-02']);
+  assert.deepStrictEqual(P.enderecosDosCodigos(['B-19-04-01']), { ok: false, erro: 'B-19-04-01 não existe: o prédio B-19 tem 3 níveis e 2 apartamentos por nível' });
   assert.deepStrictEqual(P.enderecosDosCodigos(['J-02-01-02']), { ok: false, erro: 'J-02-01-02 não existe: o prédio J-02 tem 3 níveis e 1 apartamento por nível' });
   assert.deepStrictEqual(P.enderecosDosPredios(['J-02']).enderecos.map((e) => e.codigo), ['J-02-01-01', 'J-02-02-01', 'J-02-03-01']);
   assert.deepStrictEqual(P.enderecosDosCodigos(['D-21-01-02']).enderecos[0].seta, 'baixo');
