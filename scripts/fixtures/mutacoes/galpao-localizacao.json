@@ -320,8 +320,8 @@
   {
    "nome": "h9 mover sem a trava de envio",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  const vez = vezTela, cod = atual.endereco.codigo;\n  await umEnvio(async () => {\n    aviso(m, 'movendo…');",
-   "para": "  const vez = vezTela, cod = atual.endereco.codigo;\n  await (async (f) => f())(async () => {\n    aviso(m, 'movendo…');"
+   "de": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: cod,",
+   "para": "    await (async (f) => f())(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: cod,"
   },
   {
    "nome": "h10 trava não solta depois do envio",

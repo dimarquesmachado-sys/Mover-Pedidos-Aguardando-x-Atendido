@@ -365,8 +365,8 @@
   {
    "nome": "N2 a ajuda do fim da tela ainda diz Contei",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    <b>✏️ Contagem Total</b> troca a quantidade daquela posição (não soma).",
-   "para": "    <b>✏️ Contei</b> troca a quantidade daquela posição (não soma)."
+   "de": "<li><b>✏️ Contagem Total</b> — troca a quantidade",
+   "para": "<li><b>✏️ Contei</b> — troca a quantidade"
   }
  ]
 }

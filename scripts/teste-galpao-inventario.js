@@ -159,8 +159,10 @@ class El {
   appendChild(c) { c.parentNode = this; c.depoisDe = null; return c; }
   after(c) { c.parentNode = this.parentNode || this; c.depoisDe = this; }
   contains(x) { return !!(x && x.dentroDe === this); }
+  closest() { return this.fileira || null; }   /* (a fileira do ☰ Mapa em que a célula está, quando o roteiro diz) */
   querySelector(sel) { return this.filhos[sel] || (this.filhos[sel] = new El(sel)); }
   focus(o) { this.focos = (this.focos || 0) + 1; this.focoOpc = o; } select() { this.selecoes = (this.selecoes || 0) + 1; }
+  blur() { this.borroes = (this.borroes || 0) + 1; if (this.ouvintes.blur) this.ouvintes.blur(); }
   getBoundingClientRect() { return { top: (this.topoNaPagina || 0) - (this.janela ? this.janela.pageYOffset || 0 : 0) }; }   /* o topo na JANELA, como o navegador */
   scrollIntoView(o) { this.rolou = (this.rolou || 0) + 1; this.rolouOpc = o; }
 }
@@ -179,7 +181,7 @@ function montar(o) {
   const document = {
     getElementById: el, addEventListener: (tp, f) => { ouvDoc[tp] = f; },
     querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '[data-painel="planta"]' ? paineis[0] : null),
-    querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : sel === '.carta' ? cartas() : []),
+    querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '#mapa .cel' ? celulas() : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : sel === '.carta' ? cartas() : []),
     documentElement: { scrollHeight: opc.altura || 0 },
   };
   /* os cards da página (opc.cartas = [{ topo, escondido }], o topo na PÁGINA): o navegador devolve o topo na janela */
@@ -205,8 +207,17 @@ function montar(o) {
   janela.MapaGalpao = caixa.MapaGalpao || janela.MapaGalpao; janela.InventarioGalpao = caixa.InventarioGalpao || INV;
   vm.runInContext(BLOCOS.find((x) => x.includes("const MOD = '")), caixa);
   /* um clique no documento (os botões montados em HTML: data-acao / data-modo) */
-  const clicar = (dados, extra) => ouvDoc.click({ target: { closest: (sel) => (sel === 'button[data-modo]' ? (dados.modo ? { dataset: { modo: dados.modo } } : null) : (dados.modo ? null : Object.assign({ dataset: dados, closest: () => null }, extra))) } });
-  return { caixa, el, pedidos, guardado, plBotoes, paineis, modos, clicar, celulas, ouvJan, janela };
+  /* 01/12 (9) — apagar e mover PERGUNTAM antes (a caixa por cima da tela). Nos roteiros que são sobre o que acontece DEPOIS
+     de mandar, quem está usando a tela toca no "Sim": `sim()` faz isso (e devolve a promessa do envio). opc.perguntas =
+     'manual' deixa a caixa aberta, pros roteiros que são sobre ela */
+  const caixaAberta = () => !!el('caixaTxt').innerHTML;
+  const sim = () => (caixaAberta() ? el('caixaSim').ouvintes.click() : undefined);
+  const clicar = (dados, extra) => {
+    const r = ouvDoc.click({ target: { closest: (sel) => (sel === 'button[data-modo]' ? (dados.modo ? { dataset: { modo: dados.modo } } : null) : (dados.modo ? null : Object.assign({ dataset: dados, closest: () => null }, extra))) } });
+    if (opc.perguntas !== 'manual' && ['salvarm', 'salvar-mp', 'tirar'].includes(dados.acao)) sim();
+    return r;
+  };
+  return { caixa, el, pedidos, guardado, plBotoes, paineis, modos, clicar, celulas, ouvJan, janela, sim, caixaAberta };
 }
 /* um toque na planta ou no ☰ Mapa: o botão tocado (dados = o dataset dele) e a fileira em que ele está (no ☰ Mapa) */
 const toque = (dados, extra) => { const b = Object.assign({ dataset: dados, disabled: false, closest: () => (extra && extra.fileira) || null }, extra); return { target: { closest: (sel) => (sel === 'button' ? b : null) } }; };
@@ -349,7 +360,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   await t3.caixa.salvarMoverProduto(1);
   assert.ok(/posição de destino/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'destino que não é posição: não manda');
   sub.querySelector('.para').value = 'LOC-G030401';
-  const ma = t3.caixa.salvarMoverProduto(1), mb = t3.caixa.salvarMoverProduto(1);
+  /* (01/12 (9): o Mover pergunta antes — o estoquista toca no "Sim"; dois toques seguidos continuam sendo UM movimento) */
+  const ma = (t3.caixa.salvarMoverProduto(1), t3.sim()), mb = (t3.caixa.salvarMoverProduto(1), t3.sim());
   await Promise.all([ma, mb]); await folga();
   assert.strictEqual(t3.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'dois cliques, um movimento');
   const mov = t3.pedidos.find((p) => p.caminho === '/localizacao-mover');
@@ -368,7 +380,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const sub0 = t3b.el('produto').querySelector('.lugar[data-l="0"] .sub');
   sub0.querySelector('.para').value = 'G-03-04-01'; sub0.querySelector('.q').value = '2';
   const tudoAntes = t3b.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length;
-  await t3b.caixa.salvarMoverProduto(0); await folga();
+  t3b.caixa.salvarMoverProduto(0); await t3b.sim(); await folga();
   assert.ok(/^✅ 2 de LIXA-80: A-02-03-01 → G-03-04-01 · ⚠️ não consegui atualizar as quantidades \(caiu a rede\)/.test(t3b.el('msgIr').textContent), t3b.el('msgIr').textContent);
   assert.deepStrictEqual([t3b.el('produto').hidden, t3b.el('produto').innerHTML, t3b.el('plantaRolagem').parentNode === t3b.el('casaPlanta'), t3b.plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').length],
     [true, '', true, 0], 'os números velhos saíram; a planta voltou pro lugar dela, apagada');
@@ -422,7 +434,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
     t.clicar({ acao: 'mover-prod', l: '1' });
     const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '3';
-    const mv = t.caixa.salvarMoverProduto(1); await folga();
+    t.caixa.salvarMoverProduto(1); const mv = t.sim(); await folga();
     t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }));
     const n0 = t.pedidos.length;
     t.pedidos.find((p) => p.caminho === '/localizacao-mover').soltar(); await mv; await folga();
@@ -434,7 +446,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
     t.clicar({ acao: 'mover-prod', l: '1' });
     const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '3';
-    const mv = t.caixa.salvarMoverProduto(1); await folga();
+    t.caixa.salvarMoverProduto(1); const mv = t.sim(); await folga();
     t.caixa.abrirPredio('A-03');
     t.pedidos.filter((p) => p.caminho === '/localizacao-produto')[1].soltar(); await mv; await folga();
     assert.deepStrictEqual([t.el('msgIr').textContent, t.el('predio').innerHTML.includes('<span class="cod">A-03</span>')], ['✅ 3 de LIXA-80: A-03-01-02 → G-03-04-01', true]); }
@@ -722,7 +734,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
      setinha pra cima pra subir 1 card, e setinha pra baixo pra descer 1 card" ═══ */
   const itemDe = (i) => ({ closest: (sel) => (sel === '.item[data-i]' ? { dataset: { i: String(i) } } : null) });
   const tecla = (t, classe, i, key) => { let parou = 0; t.el('local').ouvintes.keydown({ key: key || 'Enter', preventDefault() { parou++; },
-    target: { classList: { contains: (k) => k === classe }, closest: (sel) => (sel === '.item[data-i]' && i != null ? { dataset: { i: String(i) } } : null) } }); return parou; };
+    target: { classList: { contains: (k) => k === classe }, closest: (sel) => (sel === '.item[data-i]' && i != null ? { dataset: { i: String(i) } } : null) } }); if (classe === 'qm') t.sim(); return parou; };
   const subDe = (t, i) => t.el('local').querySelector('.item[data-i="' + i + '"] .sub');
   { /* a posição aberta: o título, o nível com 2 dígitos, o apartamento por extenso com o lado, e o Contei e o Mover JÁ na tela */
     const t = montar({ rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
@@ -871,7 +883,32 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       /* 01/12 (6) — "e centraliza os menus submenus": o submenu no meio da tela */
       assert.ok(HTML.includes('.modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}'), 'o submenu centralizado'); }
     /* a ajuda do fim da tela fala o mesmo nome do quadro: Contagem Total (não mais "Contei") */
-    assert.ok(HTML.includes('<b>✏️ Contagem Total</b> troca a quantidade daquela posição (não soma). <b>➡️ Mover</b> leva de uma posição pra outra.') && !/>✏️ Contei</.test(HTML), 'a ajuda com o nome novo');
+    assert.ok(HTML.includes('<li><b>✏️ Contagem Total</b> — troca a quantidade daquela posição pelo número lançado (<b>não soma</b>).</li>') && !/>✏️ Contei</.test(HTML), 'a ajuda com o nome novo');
+    /* 01/12 (9) — o dono: "as instruções embaixo no final, melhora por favor. E transforma num botão barrinha clicável que
+       abre as instruções. Instruções de Operação, algo assim": uma barrinha FECHADA ao abrir a tela (<details> sem o
+       `open`), com o nome pedido; dentro, em passos e em tópicos — contar, os três botões de cada produto (o deletar
+       dizendo que apaga TUDO), o que vale saber */
+    { const ini = HTML.indexOf('<details class="carta dica instr" id="instrucoes">'), fim = HTML.indexOf('</details>', ini), ins = HTML.slice(ini, fim);
+      assert.ok(ini > 0 && fim > ini && HTML.split('id="instrucoes"').length === 2 && !/<details[^>]*\bopen\b/.test(ins), 'as instruções numa barrinha fechada, uma vez');
+      assert.ok(ins.includes('<summary><span>📖 Instruções de Operação</span><small>toque pra abrir</small><b aria-hidden="true">▾</b></summary>'), 'a barrinha com o nome pedido');
+      assert.deepStrictEqual([...ins.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Contar uma posição', 'Os botões de cada produto', 'Vale saber'], 'as três partes');
+      const passos = ins.slice(ins.indexOf('<ol>'), ins.indexOf('</ol>'));
+      assert.deepStrictEqual([(passos.match(/<li>/g) || []).length, /Bipe a etiqueta da <b>posição<\/b>/.test(passos), /Bipe o <b>produto<\/b>/.test(passos), /<b>quanto tem NAQUELA posição<\/b>/.test(passos), /Repita pra cada produto/.test(passos)], [4, true, true, true, true], 'contar em 4 passos, na ordem');
+      assert.ok(passos.indexOf('posição</b>') < passos.indexOf('produto</b>') && passos.indexOf('produto</b>') < passos.indexOf('NAQUELA'));
+      for (const frase of ['<li><b>➡️ Mover</b> — leva de uma posição pra outra', '<li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>', 'O total do galpão é a <b>soma</b> dos lugares', 'lance <b>0</b> — fica como "contado zero"',
+        '<b>🛒 em pedidos</b> = unidades vendidas e ainda não despachadas: <b>atendido</b>', '<b>aguardando</b> (pedido sem etiqueta ainda', '<b>◀</b> e <b>▶</b> vão pro vizinho do mesmo lado da rua e <b>⇄</b> pro que fica em frente']) assert.ok(ins.includes(frase), 'as instruções sem: ' + frase);
+      assert.ok(!HTML.includes('<b>Como contar:</b>') && HTML.indexOf('id="instrucoes"') > HTML.indexOf('id="produto"') && HTML.indexOf('id="instrucoes"') < HTML.indexOf('id="navCards"'), 'no fim da tela, no lugar da ajuda antiga');
+      assert.ok(HTML.includes('.instr>summary{display:flex;align-items:center;gap:10px;min-height:50px;') && HTML.includes('.instr>summary::-webkit-details-marker{display:none}') && HTML.includes('.instr[open]>summary>b{transform:rotate(180deg);margin-left:auto}'), 'a barrinha com cara de botão (alta, sem o triângulo do navegador, a seta vira aberta)'); }
+    /* 01/12 (9) — "quando quero esconder, fica só branco, deixa melhor visível o botão": aberta, o botão cheio de amarelo */
+    assert.ok(HTML.includes('.pp-ver[aria-expanded="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}') && HTML.includes('.pp-ver[aria-expanded="true"] small{color:#3d2f0b}') && !HTML.includes('.pp-ver[aria-expanded="true"]{border-color:var(--campo-borda)'), 'o "Esconder" à vista');
+    /* 01/12 (9) — a caixa de confirmação: por cima de tudo; a de apagar, VERMELHA ("algum vermelho diferente na tela") */
+    assert.ok(/<div id="caixa" class="caixa" hidden>\s*<div class="caixa-quadro" role="alertdialog" aria-modal="true" aria-labelledby="caixaTit" aria-describedby="caixaTxt">\s*<div id="caixaTit" class="caixa-tit"><\/div>\s*<div id="caixaTxt" class="caixa-txt"><\/div>\s*<div class="caixa-acoes"><button type="button" id="caixaNao">Cancelar<\/button><button type="button" id="caixaSim"><\/button><\/div>/.test(HTML), 'a caixa na página, escondida, com o Cancelar antes do Sim');
+    { const fundo = /\.caixa\.perigo \.caixa-quadro\{background:(#[0-9a-f]{6});border-color:(#[0-9a-f]{6});/.exec(HTML), rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      assert.ok(fundo, 'a caixa de apagar sem a cor dela');
+      const [r, g, b] = rgb(fundo[1]), [br, bg, bb] = rgb(fundo[2]);
+      assert.ok(r >= 50 && r > 3 * g && r > 3 * b && br > 200 && bg < 130 && bb < 130, 'a caixa de apagar não é vermelha: fundo ' + fundo[1] + ' borda ' + fundo[2]);
+      assert.ok(HTML.includes('.caixa{position:fixed;inset:0;z-index:200;') && Number(/#navCards\{[^}]*z-index:(\d+)/.exec(HTML)[1]) < 200, 'por cima de tudo (inclusive dos botões ▲⌂▼)');
+      assert.ok(HTML.includes('.caixa.perigo #caixaSim{background:#e5484d;') && HTML.includes('.caixa-acoes button{min-height:48px;') && HTML.includes('@media (max-width:600px){ .caixa-acoes button{flex:1 1 100%} }'), 'o Sim do apagar vermelho; os botões altos; no celular um embaixo do outro'); }
     /* 01/12 — O PRÉDIO DESENHADO. "ao invés de viga cinza, faz viga laranja": a cor da viga do porta-palete é LARANJA (o
        tom, medido na cor escrita na página) e é ela que pinta a viga; a estante tem a dela (aço claro) */
     { const viga = /\n  \.pp\{[^}]*--cor-viga:(#[0-9a-f]{6});/.exec(HTML)[1], [r, g, b] = [1, 3, 5].map((i) => parseInt(viga.slice(i, i + 2), 16));
@@ -907,7 +944,180 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l14 \(/.test(HTML)); }
+    assert.ok(/· build l15 \(/.test(HTML)); }
+  /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
+     movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
+     prédios, no botão, muda também ali no mapa" ═══ */
+  { const ruas = P.ruas(), todos = ruas.flatMap((r) => r.impar.concat(r.par)), porCod = Object.fromEntries(todos.map((p) => [p.codigo, p]));
+    let pontas = 0, semFrente = 0;
+    for (const p of todos) {
+      const v = INV.vizinhos(ruas, p.codigo);
+      assert.deepStrictEqual(Object.keys(v), ['anterior', 'proximo', 'frente'], p.codigo);
+      /* o anterior e o próximo: da MESMA rua e do MESMO lado, os mais perto (nenhum prédio daquele lado no meio), e a ida e a volta batem */
+      for (const [k, sinal, volta] of [['anterior', -1, 'proximo'], ['proximo', 1, 'anterior']]) {
+        const q = v[k] && porCod[v[k]];
+        const doLado = todos.filter((x) => x.rua === p.rua && x.lado === p.lado && (x.predio - p.predio) * sinal > 0).sort((x, y) => (x.predio - y.predio) * sinal);
+        assert.strictEqual(v[k], doLado.length ? doLado[0].codigo : null, p.codigo + ' ' + k + ': o mais perto do mesmo lado (ou nenhum, na ponta)');
+        if (q) assert.strictEqual(INV.vizinhos(ruas, q.codigo)[volta], p.codigo, p.codigo + ' → ' + q.codigo + ': a volta não traz de volta');
+        else pontas++;
+      }
+      /* em frente: da mesma rua, do OUTRO lado, o par dele (01↔02, 03↔04…) — e de lá, em frente é ele */
+      const par = p.predio % 2 ? p.predio + 1 : p.predio - 1, f = todos.find((x) => x.rua === p.rua && x.predio === par) || null;
+      assert.strictEqual(v.frente, f ? f.codigo : null, p.codigo + ': em frente');
+      if (f) assert.ok(f.lado !== p.lado && INV.vizinhos(ruas, f.codigo).frente === p.codigo, p.codigo + ' ↔ ' + f.codigo);
+      else semFrente++;
+    }
+    assert.ok(pontas >= 2 * ruas.length && semFrente > 0, 'toda rua tem ponta, e tem prédio sem ninguém em frente (K, F…): ' + pontas + ' / ' + semFrente);
+    assert.deepStrictEqual([INV.vizinhos(ruas, 'D-01'), INV.vizinhos(ruas, 'D-04'), INV.vizinhos(ruas, 'A-20'), INV.vizinhos(ruas, 'F-01'), INV.vizinhos(ruas, 'K-03')],
+      [{ anterior: null, proximo: 'D-03', frente: 'D-02' }, { anterior: 'D-02', proximo: 'D-06', frente: 'D-03' }, { anterior: 'A-18', proximo: null, frente: null }, { anterior: null, proximo: null, frente: null }, { anterior: 'K-01', proximo: 'K-05', frente: null }]);
+    for (const [r, c] of [[ruas, 'Z-99'], [ruas, ''], [null, 'A-01'], [[], 'A-01']]) assert.deepStrictEqual(INV.vizinhos(r, c), { anterior: null, proximo: null, frente: null }, 'prédio que a planta não tem / sem a planta');
+    /* a planta fora de ordem não muda os vizinhos */
+    { const baguncada = JSON.parse(JSON.stringify(ruas)).map((r) => Object.assign(r, { impar: r.impar.slice().reverse(), par: r.par.slice().reverse() }));
+      for (const c of ['D-01', 'D-04', 'A-17', 'B-02']) assert.deepStrictEqual(INV.vizinhos(baguncada, c), INV.vizinhos(ruas, c), c + ': a ordem em que a planta chega não muda os vizinhos'); }
+    /* os botões no card: sempre os TRÊS, nesta ordem; o que não existe fica apagado (sem destino); cada um diz pra onde vai */
+    const andar = (v) => { const h = INV.vistaPredio(P.predio('D-03'), null, { vizinhos: v }), i = h.indexOf('<div class="pp-andar"'); return i < 0 ? null : h.slice(i, h.indexOf('</div>', i) + 6); };
+    assert.strictEqual(andar({ anterior: 'D-01', proximo: 'D-05', frente: 'D-04' }), '<div class="pp-andar" role="group" aria-label="Andar entre os prédios">' +
+      '<button type="button" data-acao="andar" data-andar="anterior" data-predio="D-01" aria-label="Prédio anterior, do mesmo lado: D-01"><b aria-hidden="true">◀</b><span>D-01</span></button>' +
+      '<button type="button" data-acao="andar" data-andar="frente" data-predio="D-04" aria-label="Prédio em frente, do outro lado do corredor: D-04"><b aria-hidden="true">⇄</b><span>D-04<small>em frente</small></span></button>' +
+      '<button type="button" data-acao="andar" data-andar="proximo" data-predio="D-05" aria-label="Próximo prédio, do mesmo lado: D-05"><span>D-05</span><b aria-hidden="true">▶</b></button></div>');
+    assert.strictEqual(andar({ anterior: null, proximo: null, frente: null }), '<div class="pp-andar" role="group" aria-label="Andar entre os prédios">' +
+      '<button type="button" data-acao="andar" data-andar="anterior" disabled aria-label="Não tem prédio antes deste, deste lado"><b aria-hidden="true">◀</b><span>—</span></button>' +
+      '<button type="button" data-acao="andar" data-andar="frente" disabled aria-label="Não tem prédio em frente a este"><b aria-hidden="true">⇄</b><span>—<small>em frente</small></span></button>' +
+      '<button type="button" data-acao="andar" data-andar="proximo" disabled aria-label="Não tem prédio depois deste, deste lado"><span>—</span><b aria-hidden="true">▶</b></button></div>');
+    assert.ok(andar({ anterior: 'A"<', proximo: null, frente: null }).includes('data-predio="A&quot;&lt;" aria-label="Prédio anterior, do mesmo lado: A&quot;&lt;"><b aria-hidden="true">◀</b><span>A&quot;&lt;</span>'), 'o código vai escapado');
+    assert.strictEqual(andar(undefined), null, 'sem os vizinhos (quem desenha não disse), sem os botões');
+    { const h = INV.vistaPredio(P.predio('D-03'), null, { vizinhos: INV.vizinhos(ruas, 'D-03') });
+      assert.ok(h.indexOf('class="cab"') < h.indexOf('class="pp-andar"') && h.indexOf('class="pp-andar"') < h.indexOf('class="pp-duas'), 'os botões de andar no alto do card: depois do nome do prédio, antes do desenho'); }
+    assert.ok(HTML.includes('.pp-andar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 2px}') && HTML.includes('.pp-andar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;') && HTML.includes('.pp-andar button:disabled{opacity:.35;cursor:default}'), 'três botões do mesmo tamanho, altos pro dedo; o que não existe, apagado');
+
+    /* a tela: o card do prédio aberto traz os vizinhos DELE; tocar anda — o card, a planta e o ☰ Mapa mudam juntos */
+    const t = montar({ rotas: Object.assign({}, rotasProduto, { '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 1 }, itens: [] }) }) }); await folga();
+    const aceso = () => [t.plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.dataset.predio).join(), t.celulas().filter((c) => c.attrs['aria-pressed'] === 'true').map((c) => c.dataset.predio).join()];
+    const botoes = () => [...t.el('predio').innerHTML.matchAll(/data-andar="(\w+)"(?: data-predio="([^"]+)"| disabled)/g)].map((m) => m[1] + '=' + (m[2] || '—')).join(' ');
+    const focoEm = (sentido) => t.el('predio').querySelector('.pp-andar [data-andar="' + sentido + '"]:not([disabled])');
+    t.caixa.abrirPredio('D-01');
+    assert.deepStrictEqual([vista(t)[0], botoes(), aceso()], ['D-01', 'anterior=— frente=D-02 proximo=D-03', ['D-01', 'D-01']], 'o D-01 aberto: os vizinhos dele nos botões');
+    /* uma posição aberta no D-01: andar fecha ela (é de outro prédio) */
+    t.clicar({ acao: 'abrir', end: 'D-01-02-01' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.strictEqual(t.el('local').hidden, false);
+    t.clicar({ acao: 'andar', predio: 'D-03', andar: 'proximo' });
+    assert.deepStrictEqual([vista(t)[0], botoes(), aceso(), t.el('local').hidden], ['D-03', 'anterior=D-01 frente=D-04 proximo=D-05', ['D-03', 'D-03'], true], 'próximo: o D-03 no card, aceso na planta e no ☰ Mapa; a posição do D-01 fechou');
+    assert.deepStrictEqual([focoEm('proximo').focos, (focoEm('proximo').focoOpc || {}).preventScroll, focoEm('anterior').focos || 0, t.el('predio').rolou || 0], [1, true, 0, 0], 'o foco volta pro botão do MESMO sentido, sem a tela pular');
+    t.clicar({ acao: 'andar', predio: 'D-04', andar: 'frente' });
+    assert.deepStrictEqual([vista(t)[0], botoes(), aceso(), focoEm('frente').focos], ['D-04', 'anterior=D-02 frente=D-03 proximo=D-06', ['D-04', 'D-04'], 1], 'em frente');
+    t.clicar({ acao: 'andar', predio: 'D-02', andar: 'anterior' });
+    assert.deepStrictEqual([vista(t)[0], botoes(), aceso()], ['D-02', 'anterior=— frente=D-01 proximo=D-04', ['D-02', 'D-02']], 'anterior, até a ponta');
+    /* na ponta o botão daquele sentido está apagado (o querySelector de verdade não acha um "não apagado"): o foco vai pro
+       primeiro botão de andar que existe */
+    { const pr = t.el('predio'), qs = pr.querySelector.bind(pr);
+      pr.querySelector = (sel) => (sel === '.pp-andar [data-andar="anterior"]:not([disabled])' ? null : qs(sel));
+      t.clicar({ acao: 'andar', predio: 'D-01', andar: 'anterior' });
+      assert.deepStrictEqual([vista(t)[0], botoes(), qs('.pp-andar button:not([disabled])').focos], ['D-01', 'anterior=— frente=D-02 proximo=D-03', 1], 'sem botão naquele sentido: o foco no primeiro que existe');
+      pr.querySelector = qs; }
+    /* prédio que a planta não tem (botão forjado): nada muda */
+    t.clicar({ acao: 'andar', predio: 'Z-99', andar: 'proximo' });
+    assert.deepStrictEqual([vista(t)[0], aceso()], ['D-01', ['D-01', 'D-01']], 'prédio que não existe: fica onde está');
+    /* a altura: andando, o lugar do card não encolhe (o prédio seguinte pode ser mais baixo, e a página encurtando puxaria
+       a tela, tirando o botão de baixo do dedo); abrir qualquer coisa por outro caminho solta */
+    const det = t.el('detalhe'); let altura = 612.4; det.getBoundingClientRect = () => ({ top: 0, height: altura });
+    t.clicar({ acao: 'andar', predio: 'D-03', andar: 'proximo' });
+    assert.strictEqual(det.style.minHeight, '613px', 'andando: a altura do card de antes fica segurada');
+    altura = 700; t.clicar({ acao: 'andar', predio: 'D-05', andar: 'proximo' });
+    assert.strictEqual(det.style.minHeight, '700px', 'e acompanha quando cresce');
+    for (const [oQue, fazer] of [['abrir um prédio pela planta', () => t.caixa.abrirPredio('A-02')], ['abrir uma posição', async () => { t.clicar({ acao: 'abrir', end: 'A-02-01-01' }, { dentroDe: det }); await folga(); }],
+      ['abrir uma rua', () => t.el('planta').ouvintes.click(toque({ grupo: 'G:todos' }))], ['fechar o prédio (tocar nele de novo na planta)', () => t.el('planta').ouvintes.click(toque({ predio: 'D-03' }))],
+      ['buscar um produto', async () => { t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga(); assert.strictEqual(t.el('produto').hidden, false); }]]) {
+      t.caixa.abrirPredio('D-01'); altura = 500; t.clicar({ acao: 'andar', predio: 'D-03', andar: 'proximo' });
+      assert.strictEqual(det.style.minHeight, '500px');
+      await fazer();
+      assert.strictEqual(det.style.minHeight, '', oQue + ': a altura segurada solta');
+    }
+    altura = 0; t.caixa.abrirPredio('D-01'); t.clicar({ acao: 'andar', predio: 'D-03', andar: 'proximo' });
+    assert.strictEqual(det.style.minHeight, '', 'sem altura medida (card fora da tela), não segura nada');
+    /* no ☰ Mapa o card fica embaixo da fileira tocada: andando, ele vai pra baixo da fileira do prédio NOVO */
+    t.clicar({ modo: 'mapa' });
+    const fila1 = new El('fila-D-impar'), fila2 = new El('fila-D-par');
+    t.el('mapa').ouvintes.click(toque({ predio: 'D-01' }, { fileira: fila1 }));
+    assert.deepStrictEqual([det.depoisDe, vista(t)[0]], [fila1, 'D-01'], 'tocou no ☰ Mapa: o card embaixo da fileira');
+    t.celulas().find((c) => c.dataset.predio === 'D-02').fileira = fila2;
+    t.clicar({ acao: 'andar', predio: 'D-02', andar: 'frente' });
+    assert.deepStrictEqual([det.depoisDe, vista(t)[0], aceso()], [fila2, 'D-02', ['D-02', 'D-02']], 'andou: o card foi pra baixo da fileira do D-02');
+    /* fora do ☰ Mapa (o card no lugar de sempre), andar não tira ele de lá — nem pra um prédio cuja fileira se conhece (o D-02) */
+    t.clicar({ modo: 'planta' });
+    assert.strictEqual(det.parentNode, t.el('casaDetalhe'));
+    t.clicar({ acao: 'andar', predio: 'D-01', andar: 'frente' }); t.clicar({ acao: 'andar', predio: 'D-02', andar: 'frente' });
+    assert.deepStrictEqual([det.parentNode, det.depoisDe, vista(t)[0]], [t.el('casaDetalhe'), null, 'D-02']); }
+
+  /* ═══ 01/12 (9) — o ➡️ MOVER PERGUNTA ANTES (o dono: "mesma ideia pro deletar do mover produto"): a caixa diz de onde, pra
+     onde, quantas e quanto fica; levando tudo, que a origem fica sem o produto. Nos dois Mover da tela ═══ */
+  { const verCod2 = (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', nome: 'Disco <115>', qtd: 7, fila: {} }] });
+    const t = montar({ perguntas: 'manual', rotas: Object.assign({}, rotasProduto, { '/localizacao-ver': verCod2 }) }); await folga();
+    const movs = () => t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => p.corpo);
+    const cx = () => [t.el('caixa').hidden, t.el('caixa').className, t.el('caixaTit').textContent, t.el('caixaSim').textContent];
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    t.el('caixa').hidden = true;   /* (como na página: a caixa nasce escondida) */
+    const pedir = (para, q) => { t.clicar({ acao: 'abrirm' }, itemDe(0)); const s = subDe(t, 0); s.querySelector('.para').value = para; s.querySelector('.qm').value = q; t.clicar({ acao: 'salvarm' }, itemDe(0)); return s; };
+    /* o botão 🗑️ do produto abre a caixa VERMELHA (o clique nele — o roteiro inteiro do apagar está em scripts/teste-galpao-localizacao.js) */
+    t.clicar({ acao: 'tirar' }, itemDe(0));
+    assert.deepStrictEqual([cx(), t.pedidos.filter((p) => p.caminho === '/localizacao-definir').length, t.el('caixaNao').focos], [[false, 'caixa perigo', '🗑️ Apagar TUDO deste produto nesta posição?', '🗑️ Sim, apagar as 7 un.'], 0, 1], 'o toque no 🗑️: a caixa de apagar, nada apagado');
+    t.el('caixaNao').ouvintes.click(); t.el('caixaNao').focos = 0;
+    assert.strictEqual(cx()[0], true);
+    pedir('g-03-02-01', '3');
+    assert.deepStrictEqual([cx(), movs(), t.el('caixaNao').focos, t.el('caixaSim').focos || 0], [[false, 'caixa atencao', '➡️ Mover este produto?', '➡️ Sim, mover 3'], [], 1, 0], 'pediu pra mover: a caixa pergunta, nada foi mandado, o foco no Cancelar');
+    assert.ok(t.el('caixaTxt').innerHTML.includes('<span>Disco &lt;115&gt;<span class="ids">SKU DISCO-115</span></span></div><p>Vai tirar <b>3 un.</b> de <b>A-02-01-02</b> (ficam 4) e pôr em <b>G-03-02-01</b>.</p>') && !/SEM este produto/.test(t.el('caixaTxt').innerHTML), t.el('caixaTxt').innerHTML);
+    t.el('caixaNao').ouvintes.click(); await folga();
+    assert.deepStrictEqual([cx()[0], movs(), t.el('caixaTxt').innerHTML], [true, [], ''], 'Cancelar: nada movido');
+    pedir('G-03-02-01', '6');
+    assert.ok(/\(fica 1\) e pôr em/.test(t.el('caixaTxt').innerHTML) && !/SEM este produto/.test(t.el('caixaTxt').innerHTML), 'sobra uma: no singular');
+    t.el('caixa').ouvintes.keydown({ key: 'Escape', preventDefault() {} });
+    pedir('G-03-02-01', '7');
+    assert.ok(/<p>Vai tirar <b>7 un\.<\/b> de <b>A-02-01-02<\/b> \(não fica nenhuma\) e pôr em <b>G-03-02-01<\/b>\.<\/p><p><b>⚠️ A-02-01-02 fica SEM este produto\.<\/b><\/p>$/.test(t.el('caixaTxt').innerHTML), 'levando TUDO, a caixa avisa: ' + t.el('caixaTxt').innerHTML);
+    await t.el('caixaSim').ouvintes.click(); await folga();
+    assert.deepStrictEqual([cx()[0], movs()], [true, [{ de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 7 }]], 'o "Sim" move o que a caixa mostrou');
+    /* Enter no "Quantas" também pergunta (não move direto) */
+    t.clicar({ acao: 'abrirm' }, itemDe(0)); subDe(t, 0).querySelector('.para').value = 'G-03-01-01'; subDe(t, 0).querySelector('.qm').value = '2';
+    t.el('local').ouvintes.keydown({ key: 'Enter', preventDefault() {}, target: { classList: { contains: (k) => k === 'qm' }, closest: (sel) => (sel === '.item[data-i]' ? { dataset: { i: '0' } } : null) } }); await folga();
+    assert.deepStrictEqual([cx()[0], movs().length], [false, 1], 'Enter no Quantas: a caixa, sem mover');
+    /* a tela mudou com a caixa aberta: o "Sim" não move o que não está mais à vista */
+    t.caixa.abrirPredio('A-03'); await t.el('caixaSim').ouvintes.click(); await folga();
+    assert.strictEqual(movs().length, 1, 'a tela mudou com a caixa aberta: não move');
+    /* o "Mover daqui" do produto: a mesma pergunta, com o produto buscado */
+    t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
+    t.clicar({ acao: 'mover-prod', l: '1' });
+    const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '4';
+    t.clicar({ acao: 'salvar-mp', l: '1' });
+    assert.deepStrictEqual([cx(), movs().length], [[false, 'caixa atencao', '➡️ Mover este produto?', '➡️ Sim, mover 4'], 1]);
+    assert.ok(t.el('caixaTxt').innerHTML.includes('<span>Lixa 80<span class="ids">SKU LIXA-80</span></span></div><p>Vai tirar <b>4 un.</b> de <b>A-03-01-02</b> (não fica nenhuma) e pôr em <b>G-03-04-01</b>.</p><p><b>⚠️ A-03-01-02 fica SEM este produto.</b></p>'), t.el('caixaTxt').innerHTML);
+    /* (a tela mudou com a caixa aberta — abriu um prédio —: o "Sim" não move; de volta no produto, pede de novo e vai) */
+    t.caixa.abrirPredio('A-02'); await t.el('caixaSim').ouvintes.click(); await folga();
+    assert.strictEqual(movs().length, 1, 'Mover daqui: a tela mudou com a caixa aberta, não move');
+    t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
+    t.clicar({ acao: 'mover-prod', l: '1' });
+    { const sb2 = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb2.querySelector('.para').value = 'G-03-04-01'; sb2.querySelector('.q').value = '4'; }   /* (o produto foi redesenhado: os campos são outros) */
+    t.clicar({ acao: 'salvar-mp', l: '1' });
+    await t.el('caixaSim').ouvintes.click(); await folga();
+    assert.deepStrictEqual(movs()[1], { de: 'A-03-01-02', para: 'G-03-04-01', sku: 'LIXA-80', qtd: 4 });
+    /* e o "Para" do Mover daqui também não chama o teclado do celular */
+    t.clicar({ acao: 'mover-prod', l: '0' });
+    assert.deepStrictEqual([t.el('produto').querySelector('.lugar[data-l="0"] .sub').querySelector('.para').attrs.inputmode, t.el('produto').querySelector('.lugar[data-l="0"] .sub').querySelector('.q').attrs.inputmode], ['none', undefined]); }
+
+  /* ═══ 01/12 (9) — CELULAR sem o teclado no foco que a tela põe: a busca de cima ao abrir, o bipar-produto da posição ═══ */
+  { const t = montar({ rotas: { '/localizacao-ver': verCod } }); await folga();
+    const fIr = t.el('fIr');
+    assert.deepStrictEqual([fIr.attrs.inputmode, fIr.focos, fIr.dataset.semTeclado], ['none', 1, '1'], 'ao abrir: o foco na busca, sem chamar o teclado');
+    fIr.ouvintes.pointerdown();
+    assert.deepStrictEqual([fIr.attrs.inputmode, fIr.borroes || 0], ['text', 0], 'a pessoa tocou: pede o teclado');
+    fIr.ouvintes.blur();
+    assert.strictEqual(fIr.attrs.inputmode, 'none');
+    t.caixa.document.activeElement = fIr; fIr.ouvintes.pointerdown();
+    assert.deepStrictEqual([fIr.attrs.inputmode, fIr.borroes, fIr.focos], ['text', 1, 2], 'o campo já com o foco da tela: solta, pede o teclado e pega de novo');
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.deepStrictEqual([t.el('fAdd').attrs.inputmode, t.el('fAdd').focos], ['none', 1], 'posição aberta: o foco no bipar o produto, sem teclado');
+    /* a posição redesenha a cada lançamento: o campo não ganha um segundo par de ouvintes */
+    const ouvinte = t.el('fAdd').ouvintes.pointerdown;
+    t.clicar({ acao: 'abrir', end: 'A-02-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.strictEqual(t.el('fAdd').ouvintes.pointerdown, ouvinte, 'o mesmo campo não é ligado duas vezes'); }
+
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });

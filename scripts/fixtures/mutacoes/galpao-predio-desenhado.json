@@ -272,8 +272,8 @@
   {
    "nome": "q12 o card não recebe o estado da lista",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "lista: listaAberta }, avisoTudo()));",
-   "para": "lista: false }, avisoTudo()));"
+   "de": "lista: listaAberta,\n    vizinhos:",
+   "para": "lista: false,\n    vizinhos:"
   },
   {
    "nome": "c1 a viga cinza de novo",
