@@ -1,0 +1,268 @@
+# Módulos do `lib/` — pra que serve cada um
+
+Uma linha por arquivo do `lib/` (o código único, com a empresa como parâmetro). O cabeçalho de cada arquivo tem a
+história inteira — o caso que motivou, as decisões do dono, as armadilhas. Aqui é o mapa pra achar o arquivo certo.
+
+**Regra:** módulo novo no `lib/` entra nesta lista no mesmo PR; módulo que mudou de papel tem a linha dele
+corrigida; módulo apagado sai daqui. `scripts/teste-modulos-documentados.js` (roda no `node scripts/verifica.js`)
+falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arquivo que não existe mais.
+
+## `lib/` — peças gerais
+
+- `lib/avisar-devolucoes.js` — avisa o serviço de Devoluções quando uma NF é anexada no checkout (não bloqueia o checkout, mas registra a falha no log).
+- `lib/backfill-fatiado.js` — motor do backfill de período longo em fatias gravadas em disco, com retomada e nova tentativa automática (cabe nos 512 MB do Render).
+- `lib/backup-cifra.js` — cifra o backup do `/data` (tokens, ponto, conferidos) antes de subir pro GitHub; a senha só está no Render (`BACKUP_CHAVE`).
+- `lib/bling-duplicatas.js` — procura venda importada duas vezes no Bling (mesmo número de venda em pedidos diferentes e sinais mais fracos).
+- `lib/canario-conserto.js` — reimporta no Bling, uma a uma, as poucas vendas do ML que o canário achou fora dele.
+- `lib/canario-marketplace.js` — o canário: confere se as vendas de cada marketplace chegaram ao Bling.
+- `lib/canario-modulos.js` — canário dos módulos das extensões: registra o "sinal de vida" de cada um e aponta quem ficou mudo.
+- `lib/canario-tokens.js` — canário dos tokens Bling dos módulos satélites (estoque, frágil…): avisa quando o refresh morreu.
+- `lib/cepResolver.js` — descobre a cidade oficial pelo CEP, tentando várias fontes (usado pra NF não ser recusada).
+- `lib/correcoesCidades.js` — correções de nome de município (grafias que a SEFAZ recusa) e cidade de reserva por CEP.
+- `lib/custo-composicao.js` — decide o custo de um produto quando há mais de uma fonte (kit, composição, fornecedor, banco).
+- `lib/custo.js` — custo manual por planilha, de-para de SKU e vigência dos custos — as regras de custo do dono.
+- `lib/embarcar-empresa.js` — confere e liga uma empresa nova com um comando (Supabase, coletores do histórico).
+- `lib/empresas.js` — a lista de empresas, vinda de env, e os nomes de env/loja de cada uma.
+- `lib/encerramento.js` — encerramento com drenagem: no SIGTERM do deploy, espera a rotina em curso terminar e registra o que ficou pela metade.
+- `lib/escrita-atomica.js` — grava arquivo sem risco de deixar o anterior truncado (arquivo temporário + troca).
+- `lib/galpao-enderecos.js` — endereços do galpão (Rua-Prédio-Nível-Apartamento): formato, faixa, código de barras e o cadastro do que foi impresso.
+- `lib/galpao-estoque.js` — o que está contado em cada endereço do galpão, por empresa: lançar, mover, desfazer o último lançamento e a referência da aprovação.
+- `lib/galpao-historico.js` — o histórico dos lançamentos do galpão: um arquivo por empresa, só de acrescentar, lido do fim, com filtro e página.
+- `lib/galpao-planta.js` — a planta do galpão: cada rua, cada prédio, quantos níveis e apartamentos.
+- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.
+- `lib/importar-pedido-ml.js` — importa no Bling uma venda do ML que não chegou (usado pelo conserto do canário).
+- `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.
+- `lib/indice-ean-disco.js` — índice EAN → produto (estoque e frágil) guardado em disco, pra não varrer o catálogo do Bling a cada boot.
+- `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra.
+- `lib/magalu-cruzar.js` — separa a NF de produto que nunca saiu do produto perdido, nos cancelados da Magalu.
+- `lib/magalu-nf-saude.js` — saúde da rodada das notas do Magalu Full: registra cada rodada e diz quando precisa recuperar.
+- `lib/ml-billing-mapa.js` — mapa de tarifas do ML por pedido sem carregar o arquivo de faturamento inteiro na memória.
+- `lib/ml-devolucoes.js` — devoluções do Mercado Livre: qual produto voltou, por quê, quanto e com que status.
+- `lib/ml-fatura-auditoria.js` — explica por que a fatura do ML no cartão não bate com o débito real (ciclos da fatura).
+- `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
+- `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
+- `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa.
+- `lib/shopee-ads.js` — coleta e resumo do Shopee Ads.
+- `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
+- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee.
+- `lib/shopee-escrow.js` — a fórmula do escrow (repasse) da Shopee.
+- `lib/supabase.js` — acesso ao histórico de vendas no Supabase, com as envs de cada empresa.
+- `lib/tiktok-completar.js` — completa as tarifas do TikTok Shop no histórico (e grava a fonte do número).
+- `lib/tiktok-conciliar.js` — junta devoluções e financeiro do TikTok por pedido (sem contar duas vezes).
+- `lib/tiktok-custo-devolucoes.js` — o custo das devoluções do TikTok num período (o que o dashboard soma).
+- `lib/tiktok-desfecho.js` — o que aconteceu com cada venda do TikTok (reembolso parcial, débito, ajuste).
+- `lib/tiktok-devolucoes-rotina.js` — a rotina diária de devoluções do TikTok, das três empresas.
+- `lib/tiktok-eventos.js` — a linha do tempo de uma devolução do TikTok.
+- `lib/tiktok-financeiro.js` — financeiro do TikTok Shop (extratos, tarifa, devoluções), multiempresa.
+- `lib/token-satelite-salvar.js` — grava o token dos módulos satélites sem apagar o que funcionava (resposta sem token não sobrescreve).
+- `lib/vendas-ops.js` — operações de venda: devoluções do ML, varredura de fornecedores e reaplicar custo, com estado por empresa.
+
+## `lib/empresas/`
+
+- `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot.
+
+## `lib/http/` — segurança das rotas
+
+- `lib/http/acao-segura.js` — recusa ação que grava vinda de fora do sistema (proteção contra CSRF).
+- `lib/http/admin-da-sessao.js` — quem é admin nesta requisição, pela identidade autenticada (nunca pelo nome que vem na URL).
+- `lib/http/chave-admin.js` — lê a chave de admin do header primeiro (a da URL fica só por compatibilidade).
+- `lib/http/rotas-protegidas.js` — a regra única de que caminho é rota central de admin, callback de OAuth ou rota da Toolbox.
+- `lib/http/sem-segredos.js` — tira pedaço de credencial de mensagem de erro antes de mostrar.
+
+## `lib/fiscal/` — Bling, NF-e e os fluxos fiscais
+
+- `lib/fiscal/bling-api.js` — cliente da API do Bling, com as pausas por empresa (a cota é da conta).
+- `lib/fiscal/classificar-full-ml.js` — diz se um pedido do ML é Full (quem emite a nota é o ML) — sim, não ou "não deu pra saber".
+- `lib/fiscal/criar-modulo.js` — fábrica do módulo fiscal de uma empresa (rotinas, rotas e crons a partir da configuração).
+- `lib/fiscal/f2-adiados.js` — lista durável dos pedidos que o ML adiou, pro F2 não perdê-los fora da janela.
+- `lib/fiscal/f3-aguardando-ml.js` — lista durável das notas que o ML está segurando, pro F3 mandar quando o ML pedir.
+- `lib/fiscal/fluxos-pedidos.js` — F1 e F2: mover pedidos (AGUARDANDO → ATENDIDO e a nota quando o ML pede).
+- `lib/fiscal/lixas-a-combinar.js` — diz se o pedido tem lixa A-COMBINAR (não pode ganhar nota antes de acertar o grão).
+- `lib/fiscal/ml-api.js` — cliente do Mercado Livre usado pelo fiscal (envio, XML da NF-e).
+- `lib/fiscal/ml-token-manager.js` — token do Mercado Livre por empresa (cada uma com o próprio arquivo e a própria renovação).
+- `lib/fiscal/montar-empresa.js` — monta uma empresa a partir do registro, sem pasta própria.
+- `lib/fiscal/nf-bling-api.js` — cliente da API de NF do Bling.
+- `lib/fiscal/nf-conserto-endereco.js` — conserto da NF que o ML recusa por endereço: o ensaio e a conferência da nota nova.
+- `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes.
+- `lib/fiscal/nf-fluxos.js` — fluxo de correção de NF-e (Corrigir-NFs).
+- `lib/fiscal/nf-token-manager.js` — token do app fiscal do Bling (Corrigir-NFs), com o caminho de arquivo de cada empresa.
+- `lib/fiscal/nfe-ml-fluxo.js` — F3: manda a NF-e pro Mercado Livre quando o envio pede a nota.
+- `lib/fiscal/oauth-codigo-uma-vez.js` — garante que o código de autorização do OAuth vai ao Bling uma vez só.
+- `lib/fiscal/painel-embarque.js` — página de embarque: o que falta autorizar pra ligar uma empresa.
+- `lib/fiscal/porteiro-fiscal.js` — faz cada chamada da fábrica fiscal pedir a vez ao porteiro do Bling (nunca segura mais de 20 s).
+- `lib/fiscal/situacao-vigia.js` — vigia das notas em "Consultar situação": memória e alarme do que a Toolbox não resolveu.
+- `lib/fiscal/token-manager.js` — token do Bling (app principal) por empresa, com renovação antes de vencer.
+- `lib/fiscal/trava-fluxos.js` — trava e estado do F1/F2 (rodada que nunca termina não prende a trava pra sempre).
+
+## `lib/checkout/` — o checkout das empresas (o servidor)
+
+- `lib/checkout/agendador.js` — o relógio da operação do checkout: tarifas do ML, custo, rodadas por empresa em horários separados.
+- `lib/checkout/anuncio-produto.js` — um produto de perto nos marketplaces: dado o SKU, lê os anúncios dele no ML e na Shopee.
+- `lib/checkout/anuncios-ml.js` — os anúncios da conta no ML (leitura ao vivo e uma foto por dia).
+- `lib/checkout/arquivo-empresa.js` — o arquivo do checkout: purgar o cache velho, arquivar o pedido finalizado, podar.
+- `lib/checkout/aviso-chave-shopee.js` — aviso, na barra dos painéis, de que a Partner Key da Shopee vai vencer.
+- `lib/checkout/backfill-ano-periodo.js` — o período do "backfill do ano", numa regra só.
+- `lib/checkout/backfill-deps.js` — as dependências financeiras do backfill, por empresa (nada emprestado de outra).
+- `lib/checkout/backfill-empresa.js` — monta o contexto do backfill de uma empresa.
+- `lib/checkout/backfill-estado.js` — o andamento e a vaga do backfill, por empresa.
+- `lib/checkout/backfill-motor.js` — o motor do histórico de vendas: percorre os pedidos do período, cruza com os marketplaces e grava no banco.
+- `lib/checkout/backfill-nf-local.js` — backfill das NFs a partir dos arquivos já baixados em disco.
+- `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada).
+- `lib/checkout/backfill-resgate.js` — resgata no histórico o pedido que nasce hoje com data de venda antiga.
+- `lib/checkout/backfill-rodar.js` — roda o backfill de uma empresa com o contexto dela (recusa contexto incompleto).
+- `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três.
+- `lib/checkout/cabeca-routes.js` — a cabeça comum do tratador de rotas: `/api/contexto`, descobrir ids e o portão de sessão.
+- `lib/checkout/canario-empresa.js` — os adaptadores do canário por empresa (pedidos no Bling, vendas em cada marketplace, conserto).
+- `lib/checkout/canario-integracoes.js` — canário das integrações: chama as APIs de verdade e confere se os campos de que o sistema depende ainda existem.
+- `lib/checkout/cancelados-bling-vigia.js` — vigia dos pedidos que o Bling já cancelou com a nota ainda autorizada.
+- `lib/checkout/cancelados-empresa.js` — monta, por empresa, a varredura de cancelados (a regra é a de `lib/imposto-cancelados`).
+- `lib/checkout/chat-analise.js` — o chat de análise do dashboard: consulta os números da empresa e conversa com o modelo.
+- `lib/checkout/chat-calendario.js` — calendário comercial do chat de análise (datas promocionais e feriados).
+- `lib/checkout/chat-conversas.js` — as conversas guardadas do chat de análise, por empresa.
+- `lib/checkout/chat-olhos.js` — o que o chat de análise enxerga além das vendas (estoque, Ads, reputação, expedição) — só leitura.
+- `lib/checkout/ciclo-empresa.js` — o ciclo do checkout: traz os pedidos do Bling, etiquetas e notas, e mantém a fila do galpão.
+- `lib/checkout/com-prazo.js` — prazo pro pedido inteiro: uma ida à rede que não volta não prende a rotina.
+- `lib/checkout/compras-a-caminho.js` — o que está a caminho: os Pedidos de Compra em aberto no Bling, somados por SKU.
+- `lib/checkout/compras-bling-sonda.js` — sonda se o app da empresa no Bling tem permissão de Pedido de Compra.
+- `lib/checkout/compras-fornecedores-sonda.js` — sonda como achar o fornecedor no cadastro de contatos do Bling.
+- `lib/checkout/compras-lancar.js` — lança o Pedido de Compra no Bling a partir dos itens marcados no Plano de Compra.
+- `lib/checkout/comum.js` — utilidades comuns do checkout (serviço do pedido e afins).
+- `lib/checkout/conferidos-atualizar.js` — atualiza um conferido sobre o estado ATUAL (sem apagar o que outro pedido gravou durante a espera).
+- `lib/checkout/conferir-expedicao.js` — confere que a capacidade `expedicao` e a env de VERIFICADO concordam.
+- `lib/checkout/config-empresa.js` — a configuração do checkout por empresa (envs, lojas, contas, o que é ligado ou não — ex.: o WMS do galpão).
+- `lib/checkout/contexto-api.js` — a rota `/api/contexto`: quem é a empresa, pro painel se montar sozinho.
+- `lib/checkout/contexto-fundo.js` — rotinas de fundo: o que está rodando, janela fora do horário do galpão e o encerramento.
+- `lib/checkout/custo-diario.js` — o custo diário (23h): o que mudou de custo no Bling e o carimbo do dia.
+- `lib/checkout/custo-empresa.js` — monta o custo de uma empresa (contexto de `lib/custo` e de `lib/vendas-ops`).
+- `lib/checkout/custo-recalculo.js` — recalcula as vendas já gravadas quando se lança ou apaga uma faixa de custo.
+- `lib/checkout/custo-sync-travado.js` — a sincronização de custo pegando a trava do processo (uma rodada pesada por vez).
+- `lib/checkout/custo-sync.js` — a sincronização de custo: busca no Bling o custo de cada SKU vendido, resolve kit e grava o vigente.
+- `lib/checkout/danfe-simplificado.js` — gera o DANFE simplificado (PDF e ZPL) e a tira da NF.
+- `lib/checkout/dashboard-modelo.js` — gera o painel de vendas de cada empresa a partir da tela única.
+- `lib/checkout/decodificar-zpl-shopee.js` — lê a chave da NF-e e o rastreio de dentro da etiqueta ZPL da Shopee (imagem).
+- `lib/checkout/descobrir-ids.js` — descobre os ids da empresa no Bling (situações, lojas, depósitos…), sem DevTools.
+- `lib/checkout/devolucoes-indice.js` — índice das notas de devolução: qual nota de venda cada uma devolve (lido do XML).
+- `lib/checkout/dia-venda-ml.js` — o dia da venda do ML é o de Brasília: as janelas e a decisão do dia de cada venda.
+- `lib/checkout/diagnostico-empresa.js` — rotas de raio-X, sonda e manutenção do checkout (só leem e respondem JSON).
+- `lib/checkout/diario-historico.js` — rotina diária do histórico pra empresa sem noturna própria.
+- `lib/checkout/email-docs.js` — envia documentos (NF, etiqueta) por e-mail.
+- `lib/checkout/emitente-descobrir.js` — descobre o emitente da empresa pelo XML de uma NF-e autorizada.
+- `lib/checkout/estado-rotinas.js` — estado das rotinas pesadas, por empresa.
+- `lib/checkout/estoque-entrada.js` — entrada de estoque no Bling (o caminho já provado no Devoluções).
+- `lib/checkout/etiqueta-madeira.js` — etiqueta do Madeira Madeira no ciclo do checkout.
+- `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
+- `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão.
+- `lib/checkout/fabrica-rotas-painel.js` — fábrica de rotas do painel de vendas, com a empresa como parâmetro.
+- `lib/checkout/fase-direta.js` — fase direta do marketplace: a venda entra pelo marketplace antes de o Bling enxergar.
+- `lib/checkout/fonte-financeira.js` — de onde veio a comissão e o frete de cada linha do histórico (real, estimado, ausente).
+- `lib/checkout/fotos-diarias.js` — guarda uma foto por dia dos leitores que só sabem o "agora" (pra responder "mudou?").
+- `lib/checkout/freio-etiqueta-shopee.js` — freio da busca direta da etiqueta Shopee (pedido que não resolve não é repetido pra sempre).
+- `lib/checkout/fusao-etiqueta.js` — junta a etiqueta do marketplace com o DANFE em ZPL.
+- `lib/checkout/historico.js` — rotas do histórico de vendas (dashboard, previsão, consultas).
+- `lib/checkout/id-pedido.js` — confere o id de pedido que vem de fora (só dígitos — não escapa da pasta da empresa).
+- `lib/checkout/ids-fiscais-devolucao.js` — os dois ids fiscais da NF de devolução, por empresa (pra Toolbox).
+- `lib/checkout/inferir-canal.js` — de que marketplace é um pedido, pelo número na loja.
+- `lib/checkout/limpeza-expedicao.js` — poda do bucket de expedição no Supabase Storage (guarda 45 dias).
+- `lib/checkout/magalu-caca.js` — caça de vendas da Magalu: grava no histórico só o que falta (Magalu Full).
+- `lib/checkout/magalu-frete-pacote.js` — frete previsto do pacote da Magalu enquanto o real não vem.
+- `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
+- `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa.
+- `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque.
+- `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.
+- `lib/checkout/ml-nota-venda.js` — escreve "OK" nas observações da venda no ML depois de tratar a nota de uma cancelada.
+- `lib/checkout/ml-sync-fees.js` — pesca no ML a tarifa real, o frete e a logística dos pedidos recentes.
+- `lib/checkout/ml-tarifa-categoria.js` — classifica a descrição do faturamento do ML em categoria (peça pura).
+- `lib/checkout/mm-etiquetas.js` — etiquetas do Madeira Madeira: mapa dos lotes, sync da Toolbox e download.
+- `lib/checkout/nf-pedido.js` — as notas fiscais do pedido: buscar a NF, baixar DANFE/XML, ler o XML.
+- `lib/checkout/noturna-empresa.js` — a rotina noturna: encadeia billing, backfill, pescaria, cancelados e poda, uma etapa por vez.
+- `lib/checkout/packs-ml.js` — packs do ML (carrinho com vários itens).
+- `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
+- `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel.
+- `lib/checkout/painel-ferramentas-custo.js` — ferramentas de custo do painel (de-para de SKU, custo manual).
+- `lib/checkout/painel-ficha-produto.js` — ficha do produto no painel: o histórico de custo de um SKU.
+- `lib/checkout/painel-manutencao.js` — seção de manutenção do histórico (custo, imposto, detalhes).
+- `lib/checkout/painel-ml-financeiro.js` — financeiro do ML no painel (despesas por categoria e fatura no cartão).
+- `lib/checkout/painel-nf-local.js` — seção que preenche produtos e frete pela nota já baixada (leitura local, sem API).
+- `lib/checkout/painel-plano-compra.js` — o Plano de Compra no painel.
+- `lib/checkout/painel-previsao-vendas.js` — previsão de vendas por produto no painel.
+- `lib/checkout/painel-projecao-mes.js` — projeção de como o mês deve fechar.
+- `lib/checkout/pescaria-empresa.js` — pescaria retroativa das tarifas do ML no histórico (comissão zerada vira a real).
+- `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
+- `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
+- `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling.
+- `lib/checkout/portao-sessao.js` — o portão de sessão do checkout e a lista das rotas públicas.
+- `lib/checkout/produto-ativo.js` — SKU → o produto certo no Bling (nunca o cadastro excluído).
+- `lib/checkout/produtos.js` — leitura e cache de produtos do checkout.
+- `lib/checkout/qz-pedido.js` — o que o servidor aceita assinar pro QZ Tray (impressão no PC do galpão).
+- `lib/checkout/render-despesas-shopee.js` — desenha as despesas da Shopee no painel.
+- `lib/checkout/repasse-pendente.js` — dias da Shopee sem repasse, anotados pra refazer sozinhos.
+- `lib/checkout/reputacao-ml.js` — reputação do vendedor no ML (leitura ao vivo e uma foto por dia).
+- `lib/checkout/resgate-atendido.js` — devolve o pedido pro ATENDIDO no Bling descendo os degraus das situações.
+- `lib/checkout/rota-backfill-periodo.js` — a rota do backfill manual de um período.
+- `lib/checkout/rota-backfill-status.js` — a rota `/backfill-status` da empresa.
+- `lib/checkout/rota-cancelados-bling.js` — a rota dos pedidos cancelados no Bling com a nota valendo (só leitura).
+- `lib/checkout/rota-cancelados-tratar.js` — tratar a venda cancelada no marketplace antes da postagem (o aviso do checkout).
+- `lib/checkout/rota-depara-sku.js` — a rota do de-para de SKU.
+- `lib/checkout/rota-nf-conserto-antigas.js` — as notas antigas que ficaram pra trás depois do conserto da NF recusada.
+- `lib/checkout/rota-nf-conserto.js` — o ensaio do conserto da NF recusada pelo ML por endereço (só lê).
+- `lib/checkout/rota-plano-foto.js` — serve a foto de um produto do Plano de Compra pelo próprio servidor.
+- `lib/checkout/rotas-backfill.js` — rotas que completam o detalhe, a NF e os valores do histórico.
+- `lib/checkout/rotas-cancelados-mkt.js` — sonda do cancelado no marketplace antes da postagem.
+- `lib/checkout/rotas-catalogo.js` — busca de produto e índice de EAN.
+- `lib/checkout/rotas-comuns.js` — as rotas comuns do checkout das três empresas.
+- `lib/checkout/rotas-conferido.js` — rotas de conferência (o estoquista termina o pedido) e disparo manual do ciclo.
+- `lib/checkout/rotas-contagem.js` — rotas da contagem de estoque (registro interno, não grava no Bling).
+- `lib/checkout/rotas-empresa.js` — o tratador de rotas de uma empresa: a fila de peças de rota, na ordem.
+- `lib/checkout/rotas-enderecos.js` — rotas dos endereços do galpão e das etiquetas.
+- `lib/checkout/rotas-galpao-aprovar.js` — aprovar a contagem do galpão no Bling (só admin).
+- `lib/checkout/rotas-galpao-desligado.js` — o WMS do galpão desligado pra uma empresa (as telas respondem que está desligado).
+- `lib/checkout/rotas-galpao-local.js` — rotas do Mapeamento de Estoque: o que tem em cada endereço, lançar, mover, desfazer e o histórico.
+- `lib/checkout/rotas-lote.js` — rotas de lote: etiquetas em massa (ZIP/ZPL da Shopee).
+- `lib/checkout/rotas-nf-anexar.js` — NF anexada, sessão da Shopee e pesca das tarifas do ML.
+- `lib/checkout/rotas-operacao.js` — liga as rotas da operação do galpão (contagem, separação, backfill, NF, conferido, WMS).
+- `lib/checkout/rotas-painel-ml.js` — rotas do Mercado Livre no painel de vendas.
+- `lib/checkout/rotas-painel-produto-fotos.js` — a rota das fotos dos produtos do painel.
+- `lib/checkout/rotas-pwa.js` — ícone e manifesto do app (atalho no celular).
+- `lib/checkout/rotas-separacao.js` — separação, localização do produto e reservar/liberar pedido.
+- `lib/checkout/rotas-shopee-sessao.js` — as rotas da sessão da Shopee (semear o cookie, devolução).
+- `lib/checkout/rotinas-custo-empresa.js` — monta as rotinas de custo de uma empresa.
+- `lib/checkout/saude-dados-empresa.js` — saúde dos dados da empresa e a preparação automática na subida.
+- `lib/checkout/saude-shopee.js` — saúde da conta na Shopee (leitura ao vivo e uma foto por dia).
+- `lib/checkout/separacao.js` — a lista de separação (picking) por SKU e por pedido.
+- `lib/checkout/sessao-operador.js` — a sessão de operador (cookie assinado).
+- `lib/checkout/shopee-empresa.js` — financeiro da Shopee por pedido, pelo serviço que tem o token.
+- `lib/checkout/shopee-nota-pedido.js` — escreve "OK" nas observações do pedido na Shopee, pelo serviço da Shopee.
+- `lib/checkout/shopee-sessao.js` — a sessão (cookie) do painel da Shopee, que sobrevive a deploy.
+- `lib/checkout/situacoes-cancelamento.js` — as situações de cancelamento do Bling de cada empresa.
+- `lib/checkout/sonda-devolucao-nf.js` — sonda: a API do Bling diz de qual nota uma NF de devolução é?
+- `lib/checkout/sondas-marketplace.js` — sondas de marketplace (anúncios, Full, promoções, Ads, saúde da conta) — só leitura.
+- `lib/checkout/trava-pesada.js` — a trava única das rotinas pesadas (uma por vez no servidor).
+- `lib/checkout/troca-periodo-historico.js` — troca segura do período do histórico (rascunho e troca numa transação do banco).
+- `lib/checkout/venda-direta-ml.js` — a comissão e o frete da venda que só existe no ML (ainda não no Bling).
+- `lib/checkout/vendas-dia-empresa.js` — monta a venda do dia de uma empresa.
+- `lib/checkout/vendas-dia.js` — a venda do dia.
+- `lib/checkout/zip-etiquetas.js` — lê ZIP de etiquetas pelo diretório central (o modo streaming dos marketplaces).
+
+## `lib/checkout/painel/` — as telas (o modelo da tela e quem a monta)
+
+- `lib/checkout/painel/atalhos-galpao.js` — os atalhos entre as telas da Gestão de Estoque (WMS) e o nome da área; no celular, o botão "opções".
+- `lib/checkout/painel/contagem.html` — modelo da tela de contagem de estoque.
+- `lib/checkout/painel/contagem.js` — monta a tela de contagem com a marca da empresa.
+- `lib/checkout/painel/dashboard.html` — a tela única do dashboard de vendas das empresas.
+- `lib/checkout/painel/empresas.js` — o que muda de uma empresa pra outra no dashboard (nome, logo, capacidades).
+- `lib/checkout/painel/enderecos.html` — modelo da tela de Endereços e etiquetas do galpão.
+- `lib/checkout/painel/enderecos.js` — monta a tela de Endereços com a marca da empresa e as peças injetadas (etiqueta, mapa, PDF).
+- `lib/checkout/painel/etiqueta-endereco.js` — desenha a etiqueta de endereço do galpão (roda no navegador e nos testes).
+- `lib/checkout/painel/galpao-aprovar.html` — modelo da tela de Aprovar a contagem no Bling.
+- `lib/checkout/painel/galpao-aprovar.js` — monta a tela de Aprovar a contagem.
+- `lib/checkout/painel/icone-ambtotal.js` — o ícone do app da AMBTotal.
+- `lib/checkout/painel/icone-girassol.js` — o ícone da aba do painel da Girassol.
+- `lib/checkout/painel/inventario-galpao.js` — as peças puras do inventário no Mapeamento de Estoque (prédio de frente, listas, o lançamento em palavras, as linhas do histórico).
+- `lib/checkout/painel/localizacao.html` — modelo da tela Mapeamento de Estoque (o endereço continua `/localizacao`).
+- `lib/checkout/painel/localizacao.js` — monta a tela Mapeamento de Estoque com a marca da empresa e as peças injetadas.
+- `lib/checkout/painel/mapa-galpao.js` — o mapa do galpão nas telas (roda no navegador e nos testes).
+- `lib/checkout/painel/painel-galpao.html` — modelo do painel do galpão (o checkout dos estoquistas).
+- `lib/checkout/painel/painel-galpao.js` — monta o painel do galpão com a marca da empresa.
+- `lib/checkout/painel/pdf-etiquetas.js` — PDF das etiquetas do galpão (uma por página, do tamanho do rolo).
+- `lib/checkout/painel/planilha-xlsx-fotos.js` — planilha .xlsx com a foto do produto em cada linha (Plano de Compra).
+- `lib/checkout/painel/planta-galpao.html` — a planta do galpão desenhada, com um botão por prédio (gerada por `scripts/gerar-planta-tela.js` — não editar à mão).

@@ -1,0 +1,96 @@
+# CLAUDE.md — como trabalhar neste repositório
+
+Serviço Node.js no Render que roda a operação de e-commerce de **três empresas** — Magazine Girassol, GOOD Import e
+AMBTotal (e as que vierem) — sobre contas separadas do Bling e dos marketplaces (Mercado Livre, Shopee, Magalu,
+TikTok Shop, Amazon, Madeira Madeira), num processo só. O dono é o Diego: não é programador, decide o que o sistema
+faz, testa no ar e mergeia os PRs.
+
+## Leia antes de mexer
+
+- `docs/CONTEXTO-NOVA-CONVERSA-CLAUDE.md` — o negócio, o sistema, os erros de método já cometidos e o padrão esperado.
+- `docs/MODULOS.md` — **pra que serve cada arquivo do `lib/`** (uma linha por módulo).
+- `docs/NORTE-2026-11.md` — o rumo atual da consolidação multiempresa; `docs/embarque-empresa-nova.md` — ligar um CNPJ novo.
+- O cabeçalho do arquivo que você vai mexer: quase todo arquivo abre com o caso que o motivou, as palavras do dono e as
+  armadilhas já encontradas. Leia o arquivo inteiro antes de escrever — trabalhe sobre o que está no repositório, nunca
+  de memória.
+
+## Mapa das pastas
+
+Toda pasta da raiz está aqui (`scripts/teste-modulos-documentados.js` cobra): pasta nova entra no mapa no mesmo PR.
+
+| Pasta | O que é |
+|---|---|
+| `lib/` | **O código único**, com a empresa como parâmetro. Peça nova nasce aqui. Mapa em `docs/MODULOS.md`. |
+| `girassol-backup-offline/`, `good-checkout-offline/`, `amb-checkout-offline/` | O checkout offline de cada empresa (painel do galpão, dashboard, rotas): cada vez mais só a montagem das peças do `lib/checkout/` com a configuração da empresa. |
+| `girassol/`, `good/`, `ambtotal/` | O módulo fiscal de cada empresa (F1/F2 mover pedidos, Corrigir-NFs, F3 NF → ML), montado pela fábrica de `lib/fiscal/`. |
+| `config/` | `config/empresas.js` — os módulos que o processo carrega (lojas e aplicações). |
+| `magalu-oauth/` | OAuth e rotinas da API oficial do Magalu (por empresa). |
+| `tiktok-oauth/`, `tiktok-ads/` | Conexão e sondas do TikTok Shop e do TikTok Ads. |
+| `estoque/`, `estoque-girassol/` | Localização e estoque do galpão por PWA de celular + extensão (anteriores ao WMS do `lib/`), com OAuth Bling próprio. |
+| `fragil/` | Painel dos SKUs frágeis e o alerta no checkout do Bling. |
+| `lixas-combinar/` | Pedidos de lixa "A COMBINAR": conversa com o cliente, grão escolhido, pedido e nota. |
+| `auto-mensagens/` | Mensagens automáticas pós-venda no Mercado Livre. |
+| `respostas-rapidas/` | Respostas rápidas pro Mercado Livre (painel + extensão). |
+| `ponto/` | Ponto dos funcionários pelo celular (geolocalização, horas extras). |
+| `amb-drive-imagens/`, `good-drive-imagens/` | Imagens do Google Drive → Bling. |
+| `girassol-mm-etiquetas/`, `good-mm-etiquetas/` | Entradas das etiquetas do Madeira Madeira (a peça é `lib/checkout/mm-etiquetas.js`). |
+| `good-mm-diag/` | Diagnóstico (só leitura) da API do Madeira Madeira. |
+| `backup-github/` | Backup diário do disco `/data` pro GitHub (cifrado por `lib/backup-cifra.js`). |
+| `toolbox-extensao/` | A Toolbox: a extensão de navegador única das três empresas. A versão aparece no menu do ícone. |
+| `public/` | Arquivos estáticos das telas (inclui `public/comum/nav.js`, a barra de cima das telas). |
+| `scripts/` | Testes (`teste-*.js`), `verifica.js`, a prova de mutações e ferramentas. |
+| `test/` | Testes `*.test.js` (rodam pelo `verifica.js`). |
+| `docs/` | Documentação: contexto, módulos, planos e históricos. |
+| `sql/` | Scripts do banco (Supabase), ex.: a troca segura do período do histórico. |
+
+Na raiz também: `index.js` (o processo — servidor, segurança central, crons; o inventário completo do que sobe),
+`bling-ritmo.js` (o porteiro da cota do Bling — a cota é da conta), `ml-full.js` (NF-e do Mercado Livre Full),
+`interno-token.js` (rota interna de leitura de token), `contrato-empresas.json` (o contrato das empresas) e
+`render.yaml`.
+
+## Regras de trabalho (do dono — valem pra todo PR)
+
+**Fluxo**
+- Nunca direto na `main`. Branch → PR com o título **"PR #NNN — …"** (o número do PR no título) → o Codex revisa a cada
+  push → **o dono mergeia**. Nunca mergear sozinho.
+- **`node scripts/verifica.js` antes de TODO push** (sintaxe, o JS dentro dos HTML, a bateria inteira, boot real).
+- `git add` arquivo por arquivo, pelo nome — **nunca `git add -A`**. `git status --short` antes de cada commit.
+- Pedido novo com PR aberto = PR novo. Resolveu o que motivou o PR, parou: melhoria vista no caminho vira anotação, não
+  commit no mesmo PR.
+- Revisão do Codex: o 1º apontamento numa função é sintoma — revise a função inteira e suba o conserto uma vez.
+  Conversas resolvidas só depois da revisão do último push.
+
+**Código**
+- **Multiempresa sempre**: todo ajuste vale pras três empresas e pras futuras. Código novo nasce no `lib/` com a empresa
+  como parâmetro. Unificar é **nivelar por cima** — nunca diminuir o que uma loja já tem.
+- Nome de módulo único no repositório (há vários `index.js`): módulo novo nasce com prefixo do assunto.
+- **Teto de ~3.000 linhas por arquivo**: modularize antes de passar.
+- Ler o produtor antes de escrever o consumidor: confira que o campo/função existe e como se chama.
+- **Número errado é pior que número ausente**: "sem dado" nunca vira zero na tela. Não inferir causa sem ver o dado.
+- **Cota do Bling é da conta**: rotina pesada só fora do horário do galpão; chamadas passam pelo porteiro (`bling-ritmo.js`).
+- Rotas e sondas nunca devolvem dado pessoal nem credencial; a chave de admin vem pelo header.
+- Mexeu em `.js` do front servido por `<script src>` → suba o `?v=` no HTML que o carrega. As telas de `lib/checkout/painel/`
+  têm a versão (build) no comentário do topo: suba junto.
+- Comentários em português, com a data e as palavras do dono quando a regra veio dele — é o que explica o porquê.
+
+**Testes**
+- Teste exercita o **código de produção** (importado), nunca uma cópia da lógica.
+- Toda proteção nova é **provada por mutação**: `scripts/prova-mutacoes.js <fixture>` com a lista em
+  `scripts/fixtures/mutacoes/<nome>.json`; a mutação tem que compilar e o teste tem que pegá-la.
+  `scripts/teste-prova-mutacoes.js` acusa trecho de fixture que sumiu do código — reaponte junto com a mudança.
+- Mudou uma tela: teste no navegador de verdade (Chromium/Playwright com o servidor de produção), no notebook e no
+  celular.
+
+## Documentação viva
+
+- Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.
+- Módulo novo no `lib/` → linha nova em `docs/MODULOS.md` no mesmo PR; módulo apagado → linha removida.
+- Pasta nova na raiz → entra no mapa acima.
+- `scripts/teste-modulos-documentados.js` (no `verifica.js`) falha se faltar ou sobrar alguma dessas.
+
+## Com o dono
+
+- Português do Brasil, informal. Ele não acompanha a conversa técnica: diga em poucas linhas o que muda pra ele.
+- Toda vez que falar em merge (inclusive "ainda não"), mande a URL completa do PR, em linha própria. "🔔 👉 MERGE AGORA"
+  só com os testes do GitHub verdes, o Codex sem apontamento no último commit, nenhuma conversa aberta e a branch em dia.
+- Ele nunca comenta no PR (nem `@claude`, nem `@codex`): se o ciclo parar, quem retoma é quem está trabalhando.

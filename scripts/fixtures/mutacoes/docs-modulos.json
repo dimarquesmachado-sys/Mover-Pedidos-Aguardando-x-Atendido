@@ -1,0 +1,105 @@
+{
+ "origem": "Documentação viva (02/12/2026): o dono perguntou se valia o Claude documentar cada módulo e manter a documentação atualizada a cada mudança — e combinou tratar quando a frente do WMS fechasse.",
+ "_nota": "docs/MODULOS.md (uma linha por arquivo do lib/), CLAUDE.md (o mapa das pastas e as regras) e o próprio teste (cada conferência dele)",
+ "testes": [
+  "scripts/teste-modulos-documentados.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 módulo do lib/ sem a linha dele",
+   "arquivo": "docs/MODULOS.md",
+   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n",
+   "para": ""
+  },
+  {
+   "nome": "d2 a linha aponta pra um módulo que não existe",
+   "arquivo": "docs/MODULOS.md",
+   "de": "- `lib/http.js` — respostas",
+   "para": "- `lib/http-velho.js` — respostas"
+  },
+  {
+   "nome": "d3 a mesma linha duas vezes",
+   "arquivo": "docs/MODULOS.md",
+   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n",
+   "para": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n"
+  },
+  {
+   "nome": "d4 linha sem dizer o que o módulo faz",
+   "arquivo": "docs/MODULOS.md",
+   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.",
+   "para": "- `lib/http.js` — TODO"
+  },
+  {
+   "nome": "d5 pasta da raiz fora do mapa",
+   "arquivo": "CLAUDE.md",
+   "de": "| `ponto/` | Ponto dos funcionários pelo celular (geolocalização, horas extras). |\n",
+   "para": ""
+  },
+  {
+   "nome": "d6 o mapa cita pasta que não existe",
+   "arquivo": "CLAUDE.md",
+   "de": "| `ponto/` | Ponto",
+   "para": "| `ponto/`, `relogio/` | Ponto"
+  },
+  {
+   "nome": "d7 o CLAUDE.md sem a regra do verifica antes do push",
+   "arquivo": "CLAUDE.md",
+   "de": "**`node scripts/verifica.js` antes de TODO push**",
+   "para": "**rodar os testes antes de subir**"
+  },
+  {
+   "nome": "d8 o CLAUDE.md sem o mapa das pastas",
+   "arquivo": "CLAUDE.md",
+   "de": "## Mapa das pastas",
+   "para": "## Pastas"
+  },
+  {
+   "nome": "d9 o teste não cobra módulo sem linha",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "  for (const a of arquivos) if (!vistos.has(a)) erros.push(",
+   "para": "  for (const a of []) if (!vistos.has(a)) erros.push("
+  },
+  {
+   "nome": "d10 o teste não cobra linha de módulo apagado",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "    if (!existe.has(e.arquivo)) erros.push(",
+   "para": "    if (false) erros.push("
+  },
+  {
+   "nome": "d11 o teste aceita a mesma linha duas vezes",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "    if (vistos.has(e.arquivo)) erros.push(",
+   "para": "    if (false) erros.push("
+  },
+  {
+   "nome": "d12 o teste aceita linha vazia de sentido",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "    if (e.texto.length < 15 || /^(todo|a fazer|\\.\\.\\.|…|-)/i.test(e.texto)) erros.push(",
+   "para": "    if (e.texto.length < 1) erros.push("
+  },
+  {
+   "nome": "d13 o teste não cobra pasta nova fora do mapa",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "  for (const p of pastasDaRaiz) if (!citadas.has(p)) erros.push(",
+   "para": "  for (const p of []) if (!citadas.has(p)) erros.push("
+  },
+  {
+   "nome": "d14 o teste não cobra pasta apagada no mapa",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "  for (const c of citadas) if (!pastasDaRaiz.includes(c)) erros.push(",
+   "para": "  for (const c of []) if (!pastasDaRaiz.includes(c)) erros.push("
+  },
+  {
+   "nome": "d15 o teste olha só a primeira pasta do lib/ (não desce nas subpastas)",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "    if (e.isDirectory()) out.push(...arquivosDe(rel));",
+   "para": "    if (e.isDirectory()) continue;"
+  },
+  {
+   "nome": "d16 formato errado passa calado",
+   "arquivo": "scripts/teste-modulos-documentados.js",
+   "de": "  for (const l of md.split('\\n')) if (/^- .*\\blib\\//.test(l) && !/^- `lib\\/[^`]+` — \\S/.test(l)) erros.push(",
+   "para": "  for (const l of []) if (/^- .*\\blib\\//.test(l) && !/^- `lib\\/[^`]+` — \\S/.test(l)) erros.push("
+  }
+ ]
+}
