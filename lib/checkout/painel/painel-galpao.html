@@ -389,7 +389,7 @@
 </style>
 </head>
 <body>
-<script src="/comum/nav.js?v=2026113004" data-so-admin></script>
+<script src="/comum/nav.js?v=2026120101" data-so-admin></script>
 <div class="loginback" id="loginback">
   <div class="loginbox">
     <div class="logoBig"></div>
@@ -413,9 +413,11 @@
       <button class="btn sec sm" onclick="abrirSeparacao()" title="lista de produtos a separar (somados por SKU)">📋 Separar</button>
       <button class="btn sec sm" onclick="abrirHistorico()" title="últimos pedidos finalizados">🕘 Histórico</button><button class="btn sec sm" id="btnRelatorio" onclick="abrirRelatorio()" title="ADMIN: relatório de pedidos por canal, FLEX e curva A de produtos" style="display:none">📊 Relatório</button><button class="btn sec sm" id="btnDashboard" onclick="window.open('{{PREFIXO}}/dashboard','_blank')" title="ADMIN: dashboard de margem, faturamento e previsão" style="display:none">📈 Dashboard</button>{{BOTOES_EXTRA}}
       <button class="btn sec sm" onclick="abrirBusca()" title="buscar produto por SKU/EAN, ver estoque e editar localização">🔎 Produto</button>
+      <!--GALPAO-INI-->
       <!-- 30/11: a contagem do galpão (01/12) — o estoquista chega nas duas telas pelo painel (a barra de cima é só do admin) -->
       <button class="btn sec sm" onclick="window.open('{{PREFIXO}}/localizacao','_blank')" title="contagem: bipe a posição e veja/lance o que tem lá; bipe um produto e veja onde ele está">📍 Localização</button>
       <button class="btn sec sm" onclick="window.open('{{PREFIXO}}/enderecos','_blank')" title="gerar e imprimir as etiquetas de endereço do galpão">🏷️ Endereços</button>
+      <!--GALPAO-FIM-->
       <button class="btn sec sm" onclick="escolherImpressora()">🖨 Zebra</button>
       <button class="btn sec sm" id="modoBtn" onclick="trocarModo()" title="alterna entre etiqueta na Zebra (ZPL) ou abrir PDF p/ imprimir no navegador">🖨️ Etiq: Zebra</button>
     </div>

@@ -74,7 +74,7 @@ assert.strictEqual(html.split(REABRIR_POST).length, 2, 'o reabrir do histórico 
    estoquista: só o Estoque e as Devoluções da empresa dele); e a versão nova da barra. Pro byte a byte, voltam ao de antes. */
 const ADM_NOVO = "/* 11/11: lista de admins vazia = NINGUÉM é admin (antes: todo mundo) — igual ao servidor */\nfunction souAdmin(){ const a = window.ADMINS || []; return a.includes(opAtual().toLowerCase()); }", ADM_VELHO = "function souAdmin(){ const a = window.ADMINS || []; return a.length===0 || a.includes(opAtual().toLowerCase()); }";
 const BARRA_NOVO = " /* 11/11: admin vê a barra de painéis (com os avisos); o ESTOQUISTA vê no máximo o Estoque e as Devoluções DA EMPRESA DELE — nada de outros painéis nem avisos. Trocar de usuário sem recarregar refaz a barra (não sobra a do admin). */\n  if(souAdmin()){ if(window.navPaineisMostrar) window.navPaineisMostrar(); } else if(window.navPaineisEstoquista) window.navPaineisEstoquista();}", BARRA_VELHO = " if(souAdmin() && window.navPaineisMostrar) window.navPaineisMostrar();}";
-const NAVV_NOVO = "<script src=\"/comum/nav.js?v=2026113004\" data-so-admin></script>", NAVV_VELHO = "<script src=\"/comum/nav.js?v=20261027\" data-so-admin></script>";
+const NAVV_NOVO = "<script src=\"/comum/nav.js?v=2026120101\" data-so-admin></script>", NAVV_VELHO = "<script src=\"/comum/nav.js?v=20261027\" data-so-admin></script>";
 for (const [n, oq] of [[ADM_NOVO, 'a regra do admin'], [BARRA_NOVO, 'a barra por papel'], [NAVV_NOVO, 'a versão da barra']]) assert.strictEqual(html.split(n).length, 2, oq + ' não está no painel (uma vez)');
 /* 11/11 (dono: no celular o checkout estava "praticamente inutilizável"): o PEDIDO ABERTO no celular — um bloco de estilo só
    pra tela estreita (topo e bipe presos, cabeçalho geral escondido dentro do pedido, item com a descrição em cima, o
@@ -207,7 +207,7 @@ assert.ok(erro && /não tem LOGO/.test(erro), 'marca incompleta tinha que recusa
 const gbo = fs.readFileSync(path.join(raiz, 'girassol-backup-offline', 'gbo-app.js'), 'utf8');
 /* 31/10: a rota do painel foi pra peça das rotas comuns, que entrega o painel com a marca DA EMPRESA (painelMarca) */
 const _rcP = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-comuns.js'), 'utf8');
-assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca());") && gbo.includes("painelMarca: () => require('./painel-marca'),"), 'a rota do painel da Girassol não entrega a peça');
+assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });") && gbo.includes("painelMarca: () => require('./painel-marca'),"), 'a rota do painel da Girassol não entrega a peça');
 assert.ok(gbo.includes("uiBuild: require('./painel-marca').UI_BUILD,"), 'a versão do painel da Girassol não vem da marca');
 assert.ok(!fs.existsSync(path.join(raiz, 'girassol-backup-offline', 'painel.html')), 'sobrou a cópia do painel na pasta da Girassol');
 assert.strictEqual(require('../lib/checkout/contexto-api').montar ? 'ok' : 'x', 'ok');
@@ -258,7 +258,7 @@ for (const [pasta, emp] of [['amb-checkout-offline', 'amb'], ['good-checkout-off
   assert.ok(/id="btnEtqMassa"/.test(h) && h.includes("window.open('/" + pasta + "/etiquetas-massa'"), pasta + ': o botão de etiquetas em massa tem que existir e apontar pra rota DELA');
   const ix = fs.readFileSync(path.join(raiz, pasta, 'index.js'), 'utf8');
   /* 31/10: a rota do painel foi pra peça das rotas comuns, que entrega o painel com a marca DA EMPRESA (painelMarca) */
-  assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca());") && ix.includes("painelMarca: () => require('./painel-marca'),") && ix.includes("uiBuild: require('./painel-marca').UI_BUILD,"), pasta + ': a rota não entrega a peça (ou a versão não vem da marca)');
+  assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });") && ix.includes("painelMarca: () => require('./painel-marca'),") && ix.includes("uiBuild: require('./painel-marca').UI_BUILD,"), pasta + ': a rota não entrega a peça (ou a versão não vem da marca)');
   assert.ok(!fs.existsSync(path.join(raiz, pasta, 'painel.html')), pasta + ': sobrou a cópia do painel');
 }
 console.log('ok — painel do galpão em peça única nas três: a Girassol byte a byte (fora o liga/desliga inerte); AMB e GOOD com tudo o que tinham e mais o que faltava');

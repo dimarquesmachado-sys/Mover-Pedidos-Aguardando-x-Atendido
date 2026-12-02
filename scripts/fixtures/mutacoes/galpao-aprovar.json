@@ -222,9 +222,9 @@
    "para": ""
   },
   {
-   "nome": "n1 barra da AMB sem aprovar",
+   "nome": "n1 barra da GOOD sem aprovar",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']]",
+   "de": ", ['✅ Aprovar contagem', '/good-checkout-offline/galpao-aprovar']]",
    "para": "]"
   },
   {

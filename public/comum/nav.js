@@ -55,7 +55,10 @@
        posição) e ✅ Aprovar contagem (o admin lança a diferença no Bling), na tela da empresa onde a pessoa está */
     if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏷️ Endereços e etiquetas', '/girassol-backup-offline/enderecos'], ['📍 Localização', '/girassol-backup-offline/localizacao'], ['✅ Aprovar contagem', '/girassol-backup-offline/galpao-aprovar']];
     if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/good-checkout-offline/enderecos'], ['📍 Localização', '/good-checkout-offline/localizacao'], ['✅ Aprovar contagem', '/good-checkout-offline/galpao-aprovar']];
-    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos'], ['📍 Localização', '/amb-checkout-offline/localizacao'], ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']];
+    /* 01/12 — a AMBTotal SEM os atalhos do galpão: o estoque dela não fica neste galpão por enquanto, e o WMS dela está
+       desligado na ficha da empresa (lib/checkout/config-empresa: galpao false). Quando religar lá, devolver aqui os três
+       itens, como os das outras duas — o teste scripts/teste-galpao-wms-desligado.js cobra as duas coisas juntas */
+    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];
     return [['📱 Estoque (celular)', '/estoque/celular'], ['📱 Estoque Girassol (celular)', '/estoque-girassol/celular']];
   }
 

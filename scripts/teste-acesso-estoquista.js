@@ -109,10 +109,40 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
       /* 2) dashboard e rotas de admin */
       const dash = await pedir(porta, 'GET', pref + '/dashboard', lg.cookie);
       assert.ok(dash.st !== 200, emp + ': o ESTOQUISTA abriu o dashboard (HTTP ' + dash.st + ')');
-      /* 30/11: as telas da contagem são do galpão, mas os atalhos delas NUNCA levam o estoquista à aprovação */
-      for (const t of ['/localizacao', '/enderecos']) {
-        const x = await pedir(porta, 'GET', pref + t, lg.cookie);
-        assert.ok(x.st === 200 && x.corpo.includes('<nav class="atalhos"') && !x.corpo.includes('galpao-aprovar'), emp + ': ' + t + ' do ESTOQUISTA leva o ✅ Aprovar (ou ficou sem atalhos)');
+      /* 30/11: as telas da contagem são do galpão, mas os atalhos delas NUNCA levam o estoquista à aprovação.
+         01/12: isso na empresa que USA o WMS do galpão (a ficha dela em lib/checkout/config-empresa) */
+      const comGalpao = require('../lib/checkout/config-empresa').configCheckout(emp).galpao;
+      assert.strictEqual(comGalpao, emp !== 'amb', emp + ': o WMS do galpão ligado/desligado diferente do combinado (só a AMB fica sem, por enquanto)');
+      const painel = await pedir(porta, 'GET', pref + '/painel', lg.cookie);
+      assert.strictEqual(painel.st, 200, emp + ': o painel não abriu pro estoquista');
+      if (comGalpao) {
+        for (const t of ['/localizacao', '/enderecos']) {
+          const x = await pedir(porta, 'GET', pref + t, lg.cookie);
+          assert.ok(x.st === 200 && x.corpo.includes('<nav class="atalhos"') && !x.corpo.includes('galpao-aprovar'), emp + ': ' + t + ' do ESTOQUISTA leva o ✅ Aprovar (ou ficou sem atalhos)');
+        }
+        assert.ok(painel.corpo.includes("window.open('" + pref + "/localizacao','_blank')") && painel.corpo.includes("window.open('" + pref + "/enderecos','_blank')"), emp + ': o painel sem os botões do galpão');
+      } else {
+        /* 01/12 — o WMS DESLIGADO (a AMB: "o estoque da ambtotal hoje não fica na good ou girassol. Precisa inutilizar pra lá
+           o wms por hora"), no SERVIDOR DE VERDADE: as três telas dizem "desligado" (404, sem atalho nem tela do galpão), as
+           rotas delas respondem 404 em JSON — inclusive as que gravam —, e o painel dela não tem os botões */
+        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar']) {
+          const x = await pedir(porta, 'GET', pref + t, lg.cookie);
+          assert.ok(x.st === 404 && /O endereçamento do galpão está desligado pra AMBTotal/.test(x.corpo) && x.corpo.includes('href="' + pref + '/painel"') && !x.corpo.includes('<nav class="atalhos"') && !/pl-desenho|localizacao-ver|enderecos-gerar/.test(x.corpo), emp + ': ' + t + ' tinha que dizer que o galpão está desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));
+        }
+        for (const [met, r, corpo] of [['GET', '/enderecos-planta'], ['GET', '/enderecos-lista'], ['GET', '/localizacao-tudo'], ['GET', '/localizacao-ver?codigo=A-02-01-01'], ['GET', '/galpao-aprovar-lista'],
+          ['POST', '/enderecos-gerar', { predios: ['A-02'], registrar: true }], ['POST', '/localizacao-definir', { codigo: 'A-02-01-01', sku: 'X', qtd: 1 }], ['POST', '/localizacao-mover', { de: 'A-02-01-01', para: 'A-02-01-02', sku: 'X' }], ['POST', '/galpao-aprovar-aplicar', { skus: ['X'] }]]) {
+          const x = await pedir(porta, met, pref + r, lg.cookie, corpo);
+          let j = null; try { j = JSON.parse(x.corpo); } catch (e) { j = null; }
+          assert.ok(x.st === 404 && j && j.ok === false && j.desligado === true && /desligado pra AMBTotal/.test(j.erro), emp + ': ' + met + ' ' + r + ' respondeu com o galpão desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));
+        }
+        assert.ok(!/\/localizacao','_blank'|\/enderecos','_blank'|GALPAO-/.test(painel.corpo) && painel.corpo.includes('🔎 Produto</button>'), emp + ': o painel ainda mostra os botões do galpão');
+        /* o que NÃO é do WMS continua de pé na AMB: a contagem por produto e a localização do produto no Bling */
+        assert.strictEqual((await pedir(porta, 'GET', pref + '/contagem', lg.cookie)).st, 200, emp + ': a tela de contagem (não é WMS) saiu do ar');
+        const sl = await pedir(porta, 'POST', pref + '/salvar-localizacao', lg.cookie, {});
+        assert.ok(!/desligado/.test(sl.corpo), emp + ': o /salvar-localizacao (não é WMS) caiu na peça do galpão desligado: ' + sl.corpo.slice(0, 120));
+        /* sem sessão: 401, como nas peças do WMS (nada de dizer "desligado" pra quem não entrou) */
+        const anon = await pedir(porta, 'GET', pref + '/localizacao-tudo');
+        assert.ok(anon.st === 401 || anon.st === 302 || anon.st === 403, emp + ': sem sessão a rota do galpão respondeu HTTP ' + anon.st);
       }
       for (const r of SO_ADMIN) {
         const x = await pedir(porta, 'GET', pref + r, lg.cookie);
@@ -145,7 +175,14 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     for (const emp of ['girassol', 'amb']) {
       const [pref] = EMP[emp];
       const ch = await pedir(porta, 'POST', pref + '/login', null, { nome: 'chefe', senha: '456' });
-      for (const t of ['/localizacao', '/enderecos']) assert.ok((await pedir(porta, 'GET', pref + t, ch.cookie)).corpo.includes('href="' + pref + '/galpao-aprovar"'), emp + ': ' + t + ' do ADMIN sem o atalho do ✅ Aprovar');
+      /* (01/12: na empresa com o WMS do galpão desligado — a AMB — nem o ADMIN abre as telas dele: "desligado", e pronto) */
+      if (require('../lib/checkout/config-empresa').configCheckout(emp).galpao) {
+        for (const t of ['/localizacao', '/enderecos']) assert.ok((await pedir(porta, 'GET', pref + t, ch.cookie)).corpo.includes('href="' + pref + '/galpao-aprovar"'), emp + ': ' + t + ' do ADMIN sem o atalho do ✅ Aprovar');
+      } else {
+        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar']) { const x = await pedir(porta, 'GET', pref + t, ch.cookie); assert.ok(x.st === 404 && /está desligado pra AMBTotal/.test(x.corpo), emp + ': ' + t + ' abriu pro ADMIN com o galpão desligado (HTTP ' + x.st + ')'); }
+        const ap = await pedir(porta, 'POST', pref + '/galpao-aprovar-aplicar', ch.cookie, { skus: ['X'] });
+        assert.ok(ap.st === 404 && /"desligado":true/.test(ap.corpo), emp + ': o ADMIN conseguiu chamar a aprovação com o galpão desligado: HTTP ' + ap.st + ' ' + ap.corpo.slice(0, 100));
+      }
       for (const r of ['/reaplicar-status', '/varrer-cancelados-status', '/vendas-sync?status=1', '/dashboard']) {
         const x = await pedir(porta, 'GET', pref + r, ch.cookie);
         assert.strictEqual(x.st, 200, emp + ': o ADMIN perdeu acesso a ' + r + ' (HTTP ' + x.st + ' ' + x.corpo.slice(0, 80) + ')');
@@ -177,12 +214,18 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     const links = () => body.firstChild.filhos.map((a) => a.href).filter(Boolean);
     win.navPaineisEstoquista();
     const est = links();
-    assert.ok(est.includes('/' + pasta + '/localizacao') && est.includes('/' + pasta + '/enderecos'), pasta + ': o estoquista sem a Localização/Endereços dele: ' + est);
+    /* 01/12 — a barra acompanha a FICHA da empresa (lib/checkout/config-empresa): com o WMS do galpão ligado, os atalhos
+       dele; desligado (a AMB, cujo estoque não fica neste galpão), NENHUM link do galpão — em nenhum dos dois papéis */
+    const comGalpao = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
+    const doGalpao = (l) => l.filter((h) => /\/(localizacao|enderecos|galpao-aprovar)$/.test(h));
+    if (comGalpao) assert.ok(est.includes('/' + pasta + '/localizacao') && est.includes('/' + pasta + '/enderecos'), pasta + ': o estoquista sem a Localização/Endereços dele: ' + est);
+    else assert.deepStrictEqual([doGalpao(est), est.includes('/estoque/celular')], [[], true], pasta + ': galpão desligado e a barra do estoquista ainda leva pra ele: ' + est);
     assert.ok(!est.some((h) => /galpao-aprovar|dashboard/.test(h)) && est.every((h) => !/-checkout-offline|backup-offline/.test(h) || h.indexOf('/' + pasta + '/') === 0), pasta + ': a barra do ESTOQUISTA leva a admin ou a outra empresa: ' + est);
     body.firstChild = null;
     win.navPaineisMostrar();
     const adm = links();
-    assert.ok(adm.includes('/' + pasta + '/galpao-aprovar') && adm.some((h) => /\/dashboard$/.test(h)), pasta + ': o ADMIN perdeu a Aprovação ou o Dashboard na barra: ' + adm);
+    if (comGalpao) assert.ok(adm.includes('/' + pasta + '/galpao-aprovar') && adm.some((h) => /\/dashboard$/.test(h)), pasta + ': o ADMIN perdeu a Aprovação ou o Dashboard na barra: ' + adm);
+    else assert.deepStrictEqual([doGalpao(adm), adm.some((h) => /\/dashboard$/.test(h))], [[], true], pasta + ': galpão desligado e a barra do ADMIN ainda leva pra ele (ou ficou sem o Dashboard): ' + adm);
   }
   console.log('ok — acesso do estoquista: só alcança o que é do galpão (lista revisada), nunca o dashboard nem rota de admin; lista de admins vazia = ninguém é admin pelo login; o admin segue entrando');
   process.exit(0);

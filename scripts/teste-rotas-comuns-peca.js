@@ -178,6 +178,13 @@ for (const [emp, pasta, tag, arq] of EMP) {
         "const _pk = snapP ? require('./pick-pedido').listaDoQuePegar(snapP.itens) : null;",
         'm.pick = _pk ? _pk.pick : null; m.unidades = _pk ? _pk.unidades : null; m.kits = _pk ? _pk.kits : [];', 'mexeu = true;', '}'], []]]);
 
+    /* 01/12: ACRÉSCIMO de propósito nas três — a rota do painel passa a FICHA da empresa (o WMS do galpão ligado/desligado,
+       lib/checkout/config-empresa: sem ele o painel sai sem os dois botões do galpão). O comportamento é provado em
+       scripts/teste-galpao-wms-desligado.js e, no servidor de verdade, em scripts/teste-acesso-estoquista.js. Volta pro que
+       a empresa tinha */
+    if (k === 'GET /painel') r = _trocar(r, [[["const htmlContent = require('../lib/checkout/painel/painel-galpao').painelDaEmpresa(require('./painel-marca'), { galpao: _cfg.galpao });"],
+      ["const htmlContent = require('../lib/checkout/painel/painel-galpao').painelDaEmpresa(require('./painel-marca'));"]]]);
+
     if (k === 'GET /dashboard') {
       const _tela = { girassol: "const htmlContent = require('../lib/checkout/painel/empresas').painelDaEmpresa('girassol', { defaultAliq: DEFAULT_ALIQ_BK });",
         amb: "const htmlContent = require('../lib/checkout/painel/empresas').painelDaEmpresa('ambtotal');" }[emp];

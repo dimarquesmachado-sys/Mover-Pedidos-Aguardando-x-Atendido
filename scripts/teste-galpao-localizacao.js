@@ -713,18 +713,31 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     Object.assign(P, { tag: 'T', marca: {}, PAUSA_MS: 7, CACHE_DIR: '/tmp/x', locCache: {}, MANIFEST_FILE: '/tmp/m', CONFERIDOS_FILE: '/tmp/c', statusValores: {}, statusDetalhes: {}, statusMlSync: {} });
     const env0 = process.env.AMB_SITUACAO_AGUARDANDO;
     process.env.AMB_SITUACAO_AGUARDANDO = '999';
-    try { for (const emp of ['girassol', 'amb', 'good']) criar(emp, P); }
-    finally { if (env0 === undefined) delete process.env.AMB_SITUACAO_AGUARDANDO; else process.env.AMB_SITUACAO_AGUARDANDO = env0; require.cache[k] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
+    /* 01/12 — o WMS é por FICHA da empresa (config-empresa: galpao). A AMB está desligada (o estoque dela não fica neste
+       galpão): a peça da Localização NÃO é montada pra ela. Mas a lib segue das três — RELIGADA (a ficha sem o
+       `galpao: false`), a ligação dela é a de sempre, com o prefixo, a situação e o depósito DELA */
+    const CE = require('../lib/checkout/config-empresa'), cfgReal = CE.configCheckout;
+    let comAFichaDeHoje = -1;
+    try {
+      for (const emp of ['girassol', 'amb', 'good']) criar(emp, P);
+      comAFichaDeHoje = recebeu.length;
+      CE.configCheckout = (e, o) => Object.assign({}, cfgReal(e, o), { galpao: true });
+      criar('amb', P);
+    }
+    finally { CE.configCheckout = cfgReal; if (env0 === undefined) delete process.env.AMB_SITUACAO_AGUARDANDO; else process.env.AMB_SITUACAO_AGUARDANDO = env0; require.cache[k] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
+    assert.deepStrictEqual([comAFichaDeHoje, recebeu.slice(0, 2).map((c) => c.prefixo)], [2, ['/girassol-backup-offline', '/good-checkout-offline']], 'com a ficha de hoje a Localização só é montada pra Girassol e pra GOOD (a AMB está com o galpão desligado)');
     assert.ok(recebeu.every((c) => typeof c.salvarLocalizacao === 'function'), 'a gravação da localização é a do rotas-separacao');
     assert.ok(/salvarLocalizacao: _rotasSeparacao\.salvarLocalizacao,/.test(ro), 'a MESMA gravação do /salvar-localizacao');
     assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.sitAguardando, typeof c.ehKitNoBling, c.blingGet === P.blingGet, c.produtoDetalhe === P.produtoDetalhe, c.CACHE_DIR, c.MANIFEST_FILE, c.CONFERIDOS_FILE, c.PAUSA_MS, c.envDeposito]),
-      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL'], ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL'],
-       ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação)');
+      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL'], ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL'],
+       ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação) — a da AMB, religada');
   }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
-    assert.ok(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['📍 Localização', '/" + pasta + "/localizacao'\\][,\\]]").test(ie), 'a barra de ' + pasta + ' não leva pra Localização DELA');
+    /* 01/12 — a barra segue a FICHA da empresa: com o galpão desligado (a AMB), a linha dela não leva pra Localização */
+    const ligado = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
+    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['📍 Localização', '/" + pasta + "/localizacao'\\][,\\]]").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra Localização DELA' : ' leva pra Localização com o galpão dela DESLIGADO'));
     /* a fila lê o cache de kits do checkout da empresa: o mesmo arquivo que o base dela declara */
     assert.ok(fs.readFileSync(path.join(raiz, pasta, 'base.js'), 'utf8').includes("const KIT_CACHE_FILE  = path.join(CACHE_DIR, 'kit-estrutura.json');"), pasta + ': o cache de kits mudou de lugar');
   }

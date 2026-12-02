@@ -240,9 +240,9 @@
    "para": ""
   },
   {
-   "nome": "n1 barra da AMB sem endereços",
+   "nome": "n1 barra da GOOD sem endereços",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['🏷️ Endereços e etiquetas', '/amb-checkout-offline/enderecos'], ['📍",
+   "de": ", ['🏷️ Endereços e etiquetas', '/good-checkout-offline/enderecos'], ['📍",
    "para": ", ['📍"
   },
   {
