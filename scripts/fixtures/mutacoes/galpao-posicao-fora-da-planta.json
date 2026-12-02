@@ -1,5 +1,5 @@
 {
- "origem": "O B-04 perdeu o nível 7 (02/12 — o dono, no galpão: \"mudamos o estoque aqui. B-04 tem q tirar o nível 7\"): a planta passa a ter 6 níveis no B-04 (e ganha o B-19, com o J-02 de 1 palete só), e o card do prédio avisa quando tem produto contado numa posição que saiu da planta, com o botão de abrir cada uma pra mover",
+ "origem": "O B-04 perdeu o nível 7 (02/12 — o dono, no galpão: \"mudamos o estoque aqui. B-04 tem q tirar o nível 7\"): a planta passa a ter 6 níveis no B-04 (e o lado ímpar da B com os 10 prédios que o dono conferiu, com o J-02 de 1 palete só), e o card do prédio avisa quando tem produto contado numa posição que saiu da planta, com o botão de abrir cada uma pra mover",
  "_nota": "lib/galpao-planta.js (os níveis do B-04) e inventario-galpao.js (vistaPredio: o aviso pp-fora)",
  "testes": [
   "scripts/teste-galpao-inventario.js",
@@ -9,8 +9,8 @@
   {
    "nome": "f1 o B-04 volta a ter 7 níveis",
    "arquivo": "lib/galpao-planta.js",
-   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6, 5, 5, 5, 3, 3, 3]],",
-   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 7, 5, 5, 5, 3, 3, 3]],"
+   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 5, 3, 4, 3, 3, 3], [6, 6, 5, 5, 5, 3, 3, 3]],",
+   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 5, 3, 4, 3, 3, 3], [6, 7, 5, 5, 5, 3, 3, 3]],"
   },
   {
    "nome": "f2 posição de outro prédio entra no aviso",
@@ -55,22 +55,64 @@
    "para": "'<button type=\"button\" class=\"etq\" data-end=\"' + esc(k) + '\">' + esc(k) + ' · '"
   },
   {
-   "nome": "f9 o B-19 não entra",
+   "nome": "f9 o lado ímpar volta a ter 9 prédios",
    "arquivo": "lib/galpao-planta.js",
-   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6,",
+   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 5, 3, 4, 3, 3, 3], [6, 6,",
    "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3], [6, 6,"
   },
   {
    "nome": "f10 o J-02 volta a ter 2 paletes",
    "arquivo": "lib/galpao-planta.js",
-   "de": "[3, 3, 3, 3, 3, 3], [{ n: 3, a: 1 }, 3,",
-   "para": "[3, 3, 3, 3, 3, 3], [{ n: 3, a: 2 }, 3,"
+   "de": "[3, 3, 3, 3, 3, 3, { n: 2, a: 3 }, { n: 1, a: 1 }], [{ n: 3, a: 1 }, 3, 3, { n: 1, a: 1 },",
+   "para": "[3, 3, 3, 3, 3, 3, { n: 2, a: 3 }, { n: 1, a: 1 }], [{ n: 3, a: 2 }, 3, 3, { n: 1, a: 1 },"
   },
   {
-   "nome": "f11 o B-19 com 4 níveis",
+   "nome": "f11 o B-09 com 3 níveis e o B-19 com 5 (o novo no fim)",
    "arquivo": "lib/galpao-planta.js",
-   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6,",
-   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 4], [6, 6,"
+   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 5, 3, 4, 3, 3, 3], [6, 6,",
+   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6,"
+  },
+  {
+   "nome": "f12 o J-10 (era o J-08) volta a ter 2 paletes",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "{ n: 1, a: 1 }, { n: 3, a: 1 }, 3, 3, 3, 3]],",
+   "para": "{ n: 1, a: 1 }, 3, 3, 3, 3, 3]],"
+  },
+  {
+   "nome": "f13 o L-05 volta a ter 5 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "['L', 'estante', [5, 4, 4],",
+   "para": "['L', 'estante', [5, 4, 5],"
+  },
+  {
+   "nome": "f14 o A-20 volta a ter 6 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[6, 6, 5, 5, 5, 5, 2, 2, 2, 3]],",
+   "para": "[6, 6, 5, 5, 5, 5, 2, 2, 2, 6]],"
+  },
+  {
+   "nome": "f15 o A-16 volta a ter 4 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[6, 6, 5, 5, 5, 5, 2, 2, 2, 3]],",
+   "para": "[6, 6, 5, 5, 5, 5, 2, 4, 2, 3]],"
+  },
+  {
+   "nome": "f16 o J-13 com 2 paletes",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[3, 3, 3, 3, 3, 3, { n: 2, a: 3 }, { n: 1, a: 1 }]",
+   "para": "[3, 3, 3, 3, 3, 3, { n: 2, a: 2 }, { n: 1, a: 1 }]"
+  },
+  {
+   "nome": "f17 o palete do chão (J-15) não entra",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[3, 3, 3, 3, 3, 3, { n: 2, a: 3 }, { n: 1, a: 1 }]",
+   "para": "[3, 3, 3, 3, 3, 3, { n: 2, a: 3 }]"
+  },
+  {
+   "nome": "f18 o palete no chão do lado par não entra (sem renumerar)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[{ n: 3, a: 1 }, 3, 3, { n: 1, a: 1 }, { n: 3, a: 1 }, 3, 3, 3, 3]],",
+   "para": "[{ n: 3, a: 1 }, 3, 3, { n: 3, a: 1 }, 3, 3, 3, 3]],"
   }
  ]
 }
