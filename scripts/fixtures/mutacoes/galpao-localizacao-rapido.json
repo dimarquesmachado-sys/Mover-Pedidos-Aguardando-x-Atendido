@@ -327,8 +327,8 @@
   {
    "nome": "t38 desce só o bastante pra aparecer (não leva o card pro alto)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "scrollIntoView({ block: 'start', behavior: 'smooth' });",
-   "para": "scrollIntoView({ block: 'nearest', behavior: 'smooth' });"
+   "de": "$('local')).scrollIntoView({ block: 'start', behavior: 'smooth' });",
+   "para": "$('local')).scrollIntoView({ block: 'nearest', behavior: 'smooth' });"
   },
   {
    "nome": "t39 sem o prédio desenhado não desce pra posição",

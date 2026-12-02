@@ -224,8 +224,8 @@
   {
    "nome": "q4 abrir/recolher a lista perde o foco do botão",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); }",
-   "para": "desenharPredio(); }"
+   "de": "desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); descerPraLista(); }",
+   "para": "desenharPredio(); descerPraLista(); }"
   },
   {
    "nome": "q5 o foco no botão da lista puxa a tela",
@@ -388,6 +388,78 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": ".pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px}",
    "para": ".pp-pos .chip{top:4px;left:4px;padding:0 6px;font-size:11px}"
+  },
+  {
+   "nome": "q20 abrir a lista não desce até ela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "focus({ preventScroll: true }); descerPraLista(); }",
+   "para": "focus({ preventScroll: true }); }"
+  },
+  {
+   "nome": "q21 a lista escondida também rola a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (q.hidden) return;\n  const r = q.getBoundingClientRect();",
+   "para": "  const r = q.getBoundingClientRect();"
+  },
+  {
+   "nome": "q22 a lista aparecendo só a pontinha não rola",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (r.top > window.innerHeight - 120 || r.top < 0)",
+   "para": "if (r.top > window.innerHeight || r.top < 0)"
+  },
+  {
+   "nome": "q23 a lista com o começo à vista rola mesmo assim",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (r.top > window.innerHeight - 120 || r.top < 0)",
+   "para": "if (r.top > window.innerHeight - 200 || r.top < 0)"
+  },
+  {
+   "nome": "q24 a tela que já passou da lista não volta pra ela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "window.innerHeight - 120 || r.top < 0)",
+   "para": "window.innerHeight - 120)"
+  },
+  {
+   "nome": "q25 a lista para no meio da tela, não no alto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "q.scrollIntoView({ block: 'start', behavior: 'smooth' });\n}",
+   "para": "q.scrollIntoView({ block: 'nearest', behavior: 'smooth' });\n}"
+  },
+  {
+   "nome": "q26 o Prédio inteiro sem a setinha de voltar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ">◂ Prédio inteiro</button>",
+   "para": ">Prédio inteiro</button>"
+  },
+  {
+   "nome": "q27 no celular os dois botões quebram em duas linhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-botoes{flex-wrap:nowrap;align-items:stretch;margin:6px 0}",
+   "para": ".pp-botoes{align-items:stretch;margin:6px 0}"
+  },
+  {
+   "nome": "q28 no celular o botão da lista empurra o Prédio inteiro pra fora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-botoes .pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;white-space:normal}",
+   "para": ".pp-botoes .pp-ver{flex:1 1 auto;white-space:nowrap}"
+  },
+  {
+   "nome": "q29 o Prédio inteiro some com um nível escolhido",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(foco == null ? '' : '<button type=\"button\" class=\"pp-inteiro\"",
+   "para": "(foco != null ? '' : '<button type=\"button\" class=\"pp-inteiro\""
+  },
+  {
+   "nome": "q30 no celular a contagem do botão espreme o texto (uma palavra por linha)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;",
+   "para": ".pp-ver{flex:1 1 0;min-width:0;"
+  },
+  {
+   "nome": "q31 no celular o Prédio inteiro largo (o botão da lista fica com 3 linhas)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2}",
+   "para": ""
   }
  ]
 }

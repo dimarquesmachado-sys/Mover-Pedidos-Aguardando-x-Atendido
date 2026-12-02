@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l25 (02/12: a busca acha também os produtos da empresa VIZINHA no galpão (Girassol ↔ GOOD), com o nome dela na frente do SKU — lançar/contar/mover/deletar/desfazer gravam na contagem da dona; l24: 02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
+  LOCALIZAÇÃO (30/11/2026) · build l26 (02/12: no celular o "◂ Prédio inteiro" (só com um nível escolhido) e o botão da lista LADO A LADO; abrir a lista desce até ela; l25: 02/12: a busca acha também os produtos da empresa VIZINHA no galpão (Girassol ↔ GOOD), com o nome dela na frente do SKU — lançar/contar/mover/deletar/desfazer gravam na contagem da dona; l24: 02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
   l21: (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
   l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
   l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
@@ -429,8 +429,8 @@
   .pp-topo .cod{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}
   .pp-topo .pp-andar{margin-left:auto}
   .pp-botoes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
-  .pp-inteiro{padding:6px 10px;font-size:13px}
-  .pp-inteiro[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  /* 02/12 (3) — o "◂ Prédio inteiro" só aparece com um nível escolhido: é o botão de voltar (nada do amarelo de "aceso") */
+  .pp-inteiro{flex:none;padding:6px 10px;font-size:13px;white-space:nowrap}
   .pp-botoes .pp-ver{margin-left:0}
   .pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}
   .pp-lado .legenda{margin-top:4px}
@@ -532,7 +532,7 @@
     /* 02/12 — o alto do card do prédio no celular: as setas numa linha delas (três do mesmo tamanho) e o botão da lista embaixo */
     .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}
     .pp-ver{margin-left:0}
-    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{margin:6px 0} .pp-botoes .pp-ver{flex:1 1 auto;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}
+    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{flex-wrap:nowrap;align-items:stretch;margin:6px 0} .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2} .pp-botoes .pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}
     /* a lista do prédio no celular: a etiqueta só com o ícone e a letra menor, pra o nome ter onde caber */
     .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}
     /* o 🕘 Histórico no celular: a etiqueta só com o ícone (o nome do produto precisa do espaço) e a letra um pouco menor */
@@ -798,6 +798,15 @@ async function ir(){
    embaixo que mostra o prédio". O card do prédio vai pro alto da tela (sem ele — a planta não carregou —, o da posição) */
 function descerProPredio(){
   (!$('predio').hidden ? $('predio') : $('local')).scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+/* 02/12 (3) — o dono: "quando clico em ver todos os produtos, tem que descer automaticamente pro card Tudo no Prédio". No
+   celular a lista abre EMBAIXO do desenho, fora da tela: desce até ela. Com a lista já à vista (no notebook ela abre do
+   lado do prédio), a tela fica onde está */
+function descerPraLista(){
+  const q = $('listaPredio');
+  if (q.hidden) return;
+  const r = q.getBoundingClientRect();
+  if (r.top > window.innerHeight - 120 || r.top < 0) q.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 /* `rolar`: a posição foi bipada, digitada, escolhida na lista ou aberta de fora do card do prédio → a tela desce pro card
@@ -1430,7 +1439,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'predio') { focoNivel = null; desenharPredio(); }
   /* tocar num nível é pedir pra ver o que tem nele: a lista abre junto (tocar de novo volta pro prédio inteiro, e ela fica) */
   else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; if (focoNivel != null) listaAberta = true; desenharPredio(); }
-  else if (a === 'lista') { listaAberta = !listaAberta; desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); }
+  else if (a === 'lista') { listaAberta = !listaAberta; desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); descerPraLista(); }   /* (fechada, a lista está escondida: não rola) */
   else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }
   else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
