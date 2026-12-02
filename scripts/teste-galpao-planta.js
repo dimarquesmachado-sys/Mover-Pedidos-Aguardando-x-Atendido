@@ -2,7 +2,7 @@
 /* 01/12 — O MAPA DO GALPÃO NA TELA DE ENDEREÇOS. O dono: "ter esse mapinha na tela… ou só selecionar o A-02 e o A-03 e
    bater pra imprimir que já vem todas as posições desses 2 prédios" — e o que já existia vai pra baixo, "pra caso o
    estoquista quiser 1 endereço só". Prova, com as peças de produção:
-   A. a planta (lib/galpao-planta) é a que a equipe mediu em 30/11: os totais da legenda (716 posições de palete, 160 de
+   A. a planta (lib/galpao-planta) é a que a equipe mediu em 30/11: os totais da legenda (698 posições de palete, 160 de
       estante, rua por rua), ímpares 01, 03… e pares 02, 04… em cada lado, os níveis de prédios conferidos um a um, o B-01
       e o D-01 com 1 palete, estante sempre 1; quem lê a planta não consegue mexer nela;
    B. os prédios escolhidos → todas as posições, iguais às da faixa digitada (o mesmo formato, a mesma seta), em ordem,
@@ -31,8 +31,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
 (async () => {
   /* ═══ A ═══ */
   const t = P.totais();
-  assert.deepStrictEqual([t.palete, t.estante, t.predios], [716, 158, 128], 'os totais da legenda da planta');
-  assert.deepStrictEqual(t.porRua, { A: 186, B: 149, C: 124, D: 133, E: 36, F: 10, G: 34, H: 32, J: 78, K: 18, L: 39, M: 35 });
+  assert.deepStrictEqual([t.palete, t.estante, t.predios], [698, 158, 128], 'os totais da legenda da planta');
+  assert.deepStrictEqual(t.porRua, { A: 168, B: 149, C: 124, D: 133, E: 36, F: 10, G: 34, H: 32, J: 78, K: 18, L: 39, M: 35 });
   const ruas = P.ruas();
   assert.deepStrictEqual(ruas.map((r) => r.rua + ':' + r.tipo).join(' '), 'A:palete B:palete C:palete D:palete E:palete F:palete G:estante H:estante J:palete K:estante L:estante M:estante', 'sem a rua I');
   for (const r of ruas) {
@@ -46,7 +46,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([P.APTOS_PADRAO.palete, P.APTOS_PADRAO.estante], [2, 1]);
   /* os níveis medidos (30/11), lado a lado com o que a equipe mandou */
   const niveis = (rua, lado) => ruas.find((r) => r.rua === rua)[lado].map((p) => p.niveis).join(',');
-  assert.deepStrictEqual([niveis('A', 'impar'), niveis('A', 'par')], ['5,5,5,5,5,5,5,5,3', '6,6,5,5,5,5,4,4,4,6']);
+  assert.deepStrictEqual([niveis('A', 'impar'), niveis('A', 'par')], ['5,5,5,5,5,5,5,5,3', '6,6,5,5,5,5,2,2,2,3']);   /* 02/12: A-14, A-16 e A-18 com 2 níveis, A-20 com 3 (o dono) */
   assert.deepStrictEqual([niveis('B', 'impar'), niveis('B', 'par')], ['5,5,5,5,5,3,4,3,3,3', '6,6,5,5,5,3,3,3']   /* 02/12: o lado ímpar como o dono conferiu ("Coluna 1 5 níveis … Coluna 10 3 niveis") e o B-04 com 6 níveis (era 7) */);
   assert.deepStrictEqual([niveis('C', 'impar'), niveis('C', 'par')], ['4,4,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
   assert.deepStrictEqual([niveis('D', 'impar'), niveis('D', 'par')], ['5,4,3,3,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
@@ -75,14 +75,14 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* em ordem de rua e prédio, seja qual for a ordem dos toques; tocado duas vezes conta uma */
   r = P.enderecosDosPredios(['L-02', 'B-01', 'A-20', 'a-20', 'A-02']);
   assert.deepStrictEqual([...new Set(r.enderecos.map((e) => e.rua + '-' + String(e.predio).padStart(2, '0')))], ['A-02', 'A-20', 'B-01', 'L-02']);
-  assert.strictEqual(r.enderecos.length, 12 + 12 + 5 + 6);
+  assert.strictEqual(r.enderecos.length, 12 + 6 + 5 + 6);   /* A-02 6×2 · A-20 3×2 (02/12: era 6 níveis) · B-01 5×1 · L-02 6×1 */
   assert.deepStrictEqual(P.enderecosDosPredios(['A-02', 'Z-01', 'A-99', 'I-01']), { ok: false, erro: 'não está na planta do galpão: Z-01, A-99, I-01' }, 'nada sai se um prédio está fora');
   assert.deepStrictEqual(P.enderecosDosPredios(['Z-1', 'Z-2', 'Z-3', 'Z-4', 'Z-5', 'Z-6', 'Z-7']).erro, 'não está na planta do galpão: Z-1, Z-2, Z-3, Z-4, Z-5 (e mais 2)');
   for (const x of [[], null, 'A-02', { 0: 'A-02' }]) assert.deepStrictEqual(P.enderecosDosPredios(x), { ok: false, erro: 'escolha pelo menos um prédio no mapa' });
   assert.ok(/mais de 200 prédios/.test(P.enderecosDosPredios(new Array(201).fill('A-02')).erro), 'teto de prédios');
   const abc = P.ruas().filter((x) => 'ABC'.includes(x.rua)).flatMap((x) => x.impar.concat(x.par)).map((p) => p.codigo);
-  assert.ok(/mais de 400 etiquetas/.test(P.enderecosDosPredios(abc).erro), 'teto de etiquetas (A+B+C = 459)');
-  assert.strictEqual(P.enderecosDosPredios(abc.filter((c) => c[0] !== 'C')).enderecos.length, 335, 'A+B = 335 cabe');
+  assert.ok(/mais de 400 etiquetas/.test(P.enderecosDosPredios(abc).erro), 'teto de etiquetas (A+B+C = 441)');
+  assert.strictEqual(P.enderecosDosPredios(abc.filter((c) => c[0] !== 'C')).enderecos.length, 317, 'A+B = 317 cabe');
 
   /* ═══ C ═══ */
   assert.deepStrictEqual(P.enderecosDosCodigos(['a-2-6-2', 'LOC-A-02-06-02']), { ok: true, enderecos: [{ rua: 'A', predio: 2, nivel: 6, apto: 2, codigo: 'A-02-06-02', tipo: 'palete', seta: 'cima' }] });
@@ -171,7 +171,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(M.marcarGrupo(['A-02'], []), ['A-02']);
   assert.deepStrictEqual(M.resumo(pr, ['A-02', 'A-03', 'B-01', 'Z-01']), { predios: 3, posicoes: 27 }, 'o resumo bate com o que o servidor gera');
   assert.deepStrictEqual([M.texto(M.resumo(pr, [])), M.texto({ predios: 1, posicoes: 1 }), M.texto(M.resumo(pr, ['A-02', 'A-03']))], ['nenhum prédio escolhido', '1 prédio · 1 posição', '2 prédios · 22 posições']);
-  assert.deepStrictEqual(M.resumo(pr, M.grupo(pr, 'A', 'todos')).posicoes, 186, 'a rua inteira');
+  assert.deepStrictEqual(M.resumo(pr, M.grupo(pr, 'A', 'todos')).posicoes, 168, 'a rua inteira');
   /* o formato que a escolha pede: só estante → a pequena 4×2,5 (01/12); porta-palete, misturado ou nada → 10×15 */
   assert.deepStrictEqual([M.tamanhoPadrao(pr, ['G-01', 'K-03', 'M-06']), M.tamanhoPadrao(pr, ['G-01', 'A-02']), M.tamanhoPadrao(pr, ['A-02']),
     M.tamanhoPadrao(pr, []), M.tamanhoPadrao(pr, ['G-01', 'Z-01']), M.tamanhoPadrao(null, ['G-01'])], ['4x2.5', '10x15', '10x15', '10x15', '10x15', '10x15']);
@@ -440,7 +440,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.strictEqual(dica({ rua: 'F', predioDe: 1, predioAte: 1, lado: 'par' }), 'Nenhum prédio nessa faixa: confira o lado (pares / ímpares).');
     assert.strictEqual(dica({ rua: 'A', predioDe: 4, predioAte: 4, lado: 'impar' }), 'Nenhum prédio nessa faixa: confira o lado (pares / ímpares).');
     assert.strictEqual(dica({ rua: 'F', predioDe: 2, predioAte: 5 }), 'Fora da planta: F-02, F-03, F-04, F-05. Confira os níveis e quantos por nível antes de imprimir.');
-    assert.strictEqual(dica({ rua: 'A', predioDe: 18, predioAte: 20 }), 'Pela planta, os 2 prédios escolhidos não são iguais (de 4 a 6 níveis; 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima. Fora da planta: A-19.');
+    assert.strictEqual(dica({ rua: 'A', predioDe: 18, predioAte: 20 }), 'Pela planta, os 2 prédios escolhidos não são iguais (de 2 a 3 níveis; 2 paletes por nível): as listas vêm com o que TODOS têm. Pra cada um sair do tamanho dele, use o 🗺️ mapa aqui em cima. Fora da planta: A-19.');
     /* com prédio de fora junto, o padrão é o dos que ESTÃO na planta */
     assert.deepStrictEqual(M.listasFaixa(ruas, { rua: 'F', predioDe: 1, predioAte: 2 }).padrao, { nivelAte: 5, aptos: 2 });
     /* rua de fora da planta (ou sem a planta): a estrutura é a do formulário, o padrão é o dela, as listas sem grupo */
@@ -483,5 +483,5 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   }
 
   _fim = true;
-  console.log('ok — mapa do galpão: a planta medida (716 de palete, 158 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
+  console.log('ok — mapa do galpão: a planta medida (698 de palete, 158 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
 })().catch((e) => { console.error(e); process.exit(1); });

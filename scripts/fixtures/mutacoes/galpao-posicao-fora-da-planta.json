@@ -83,6 +83,18 @@
    "arquivo": "lib/galpao-planta.js",
    "de": "['L', 'estante', [5, 4, 4],",
    "para": "['L', 'estante', [5, 4, 5],"
+  },
+  {
+   "nome": "f14 o A-20 volta a ter 6 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[6, 6, 5, 5, 5, 5, 2, 2, 2, 3]],",
+   "para": "[6, 6, 5, 5, 5, 5, 2, 2, 2, 6]],"
+  },
+  {
+   "nome": "f15 o A-16 volta a ter 4 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[6, 6, 5, 5, 5, 5, 2, 2, 2, 3]],",
+   "para": "[6, 6, 5, 5, 5, 5, 2, 4, 2, 3]],"
   }
  ]
 }
