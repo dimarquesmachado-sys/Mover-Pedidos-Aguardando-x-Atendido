@@ -74,7 +74,7 @@
   {
    "nome": "z12 a pinça não rola de lado",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "      el.scrollLeft = rolagemPinca(ini.noDesenho, meio(ev.touches), ini.k, e.k);\n",
+   "de": "      el.scrollLeft = rolagemPinca(ini.noDesenho, meio(ev.touches), ini.larg, largura(e));\n",
    "para": ""
   },
   {
@@ -164,14 +164,32 @@
   {
    "nome": "z28 a rolagem usa o meio do começo (não o de agora)",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.k, e.k)",
-   "para": "rolagemPinca(ini.noDesenho, ini.noDesenho - el.scrollLeft, ini.k, e.k)"
+   "de": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.larg, largura(e))",
+   "para": "rolagemPinca(ini.noDesenho, ini.noDesenho - el.scrollLeft, ini.larg, largura(e))"
   },
   {
    "nome": "z29 o terceiro dedo (ou um gesto novo) zera a pinça sem guardar o zoom que ela mudou",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
    "de": "      encerrar();\n      if (!ev.touches || ev.touches.length !== 2) return;",
    "para": "      ini = null;\n      if (!ev.touches || ev.touches.length !== 2) return;"
+  },
+  {
+   "nome": "z30 a âncora da pinça ignora o esticar da tela larga (só o k)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "function largura(e) { return e.k * (e.ex > 0 ? e.ex : 1); }",
+   "para": "function largura(e) { return e.k; }"
+  },
+  {
+   "nome": "z31 escala sem ex zera a largura (a rolagem vai pra 0)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "function largura(e) { return e.k * (e.ex > 0 ? e.ex : 1); }",
+   "para": "function largura(e) { return e.k * (e.ex || 0); }"
+  },
+  {
+   "nome": "z32 a âncora usa o esticar de agora nos dois lados (não guarda o do começo)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.larg, largura(e))",
+   "para": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.k * (e.ex > 0 ? e.ex : 1), largura(e))"
   }
  ]
 }

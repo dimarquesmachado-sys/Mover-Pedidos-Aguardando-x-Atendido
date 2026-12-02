@@ -336,6 +336,19 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         assert.strictEqual(guardou, g0 + 2, 'gesto novo por cima: o anterior é guardado');
         mover(dedos(100, 300)); ouv.touchcancel({ touches: [] });
         assert.strictEqual(guardou, g0 + 3);
+        /* Codex #1065 — na TELA LARGA o desenho estica pros lados (ex) e o esticar muda com o zoom: a largura de um px do
+           desenho na tela é k × ex. De "inteira" (k 0,5 × ex 1,3 = 0,65) pra k 1 × ex 1: o ponto a 450 px do começo vai pra
+           450 × 1/0,65 ≈ 692 — e não pros 900 que só o k daria */
+        { const ov = {}, ar = { scrollLeft: 300, addEventListener(n, f) { ov[n] = f; }, getBoundingClientRect: () => ({ left: 20 }) }; let esc2 = { k: 0.5, caber: 0.5, ex: 1.3 };
+          M2.ligarPinca(ar, { escala: () => esc2, por: (z) => (esc2 = { k: z === 'inteira' ? 0.5 : z, caber: 0.5, ex: z === 'inteira' ? 1.3 : 1 }), guardar: () => {} });
+          ov.touchstart({ touches: dedos(120, 220) });   /* o meio a 150 da borda → 450 do começo */
+          ov.touchmove({ touches: dedos(70, 270), preventDefault() {} });   /* dobra, o meio no mesmo lugar */
+          assert.deepStrictEqual([esc2.k, ar.scrollLeft], [1, Math.round(450 * (1 / 0.65) - 150)], 'o esticar entra na conta da âncora');
+          /* escala sem `ex` (tela estreita, ou quem liga não manda): vale 1 */
+          const ov2 = {}, ar2 = { scrollLeft: 300, addEventListener(n, f) { ov2[n] = f; }, getBoundingClientRect: () => ({ left: 20 }) }; let e3 = { k: 0.5, caber: 0.3, ex: 0 };
+          M2.ligarPinca(ar2, { escala: () => e3, por: (z) => (e3 = { k: z, caber: 0.3 }), guardar: () => {} });
+          ov2.touchstart({ touches: dedos(120, 220) }); ov2.touchmove({ touches: dedos(70, 270), preventDefault() {} });
+          assert.strictEqual(ar2.scrollLeft, 450 * 2 - 150); }
         /* o `por` que não aplicou (a planta saiu da tela no meio) não mexe na rolagem nem conta como mudança */
         escala = { k: 0.5, caber: c }; area.scrollLeft = 300;
         const semAplicar = {}; const a2 = { scrollLeft: 300, addEventListener(n, f) { semAplicar[n] = f; }, getBoundingClientRect: () => ({ left: 0 }) }; let g2 = 0;
