@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l15 (01/12: no card do PRÉDIO, ◀ ⇄ ▶ pra andar pros vizinhos; apagar e mover perguntam antes numa caixa por cima da tela (a de apagar, vermelha); no celular o foco posto pela tela não chama o teclado; o "Esconder" cheio de amarelo; as instruções numa barrinha que abre;
+  LOCALIZAÇÃO (30/11/2026) · build l16 (01/12: ↩️ DESFAZER o último lançamento de quem está na tela (a barra embaixo da busca) e 🕘 HISTÓRICO (quem, quando, o produto, a posição, o que tinha e quanto ficou);
+  l15: no card do PRÉDIO, ◀ ⇄ ▶ pra andar pros vizinhos; apagar e mover perguntam antes numa caixa por cima da tela (a de apagar, vermelha); no celular o foco posto pela tela não chama o teclado; o "Esconder" cheio de amarelo; as instruções numa barrinha que abre;
   l14: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
   l13: a planta CABE na tela do notebook (largura e altura) e estica pros lados; o menu e o submenu no meio da janela; o "Contei" passa a se chamar "Contagem Total";
   l12: o prédio de frente DESENHADO como a estrutura — postes, vigas laranja com as etiquetas, palete com caixas, vão tracejado; a lista do que tem no prédio
@@ -105,6 +106,29 @@
   .resultados .foto{width:44px;height:44px}
   .locais button{margin:4px 6px 0 0;font-weight:600}
   .bling{font-size:14px;margin-top:6px}
+  /* 01/12 (10) — a barra do ↩️ Desfazer: o último lançamento de quem está na tela, com o botão. Fica SEMPRE à vista
+     enquanto tem o que desfazer: é a última coisa da página e gruda no pé da janela — quem acabou de lançar está lá
+     embaixo, na posição; quem abriu o 🕘 Histórico tem 100 linhas na frente. A folga da direita é da coluna ▲ ⌂ ▼ */
+  .ultimo{position:sticky;bottom:8px;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;padding:8px 26px 8px 12px;
+       border:1px solid var(--girassol);border-radius:10px;font-size:14px;color:var(--texto);background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #ultimoTxt{flex:1 1 0;min-width:0}
+  /* o que deu no desfazer (✅ desfeito / ⚠️ não deu, e por quê) fica NA BARRA, que é o que está à vista: uma linha só dela */
+  #ultimoAviso{flex:0 0 100%;margin:0;font-weight:600}
+  .ultimo.so-aviso #ultimoAviso{flex:1 1 0;min-width:0} .ultimo.so-aviso #ultimoTxt{display:none}
+  .ultimo button{flex:none;padding:8px 14px;font-size:14px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  html:has(#ultimo:not([hidden])){scroll-padding-bottom:96px}
+  @media (max-width:600px){ .ultimo{font-size:13px;line-height:1.3;padding-right:48px} #ultimoTxt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} .ultimo button{padding:8px 10px} }
+  /* 01/12 (10) — 🕘 o histórico: uma linha por lançamento (quando · quem · o que fez; o produto; o que tinha → quanto ficou) */
+  .hi-linha{margin-top:8px;padding:9px 12px;border:1px solid var(--linha);border-left:4px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
+  .hi-linha.t-apagar{border-left-color:var(--difere)} .hi-linha.t-mover{border-left-color:var(--girassol)} .hi-linha.t-contagem{border-left-color:var(--confere)} .hi-linha.t-desfazer{border-left-color:#9aa6ff}
+  .hi-cab{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline;font-size:13px;color:var(--calmo)}
+  .hi-cab .hi-quando{font-variant-numeric:tabular-nums} .hi-cab .hi-quem{font-weight:700;color:var(--texto)} .hi-cab .hi-tipo{margin-left:auto;font-weight:700;color:var(--texto)}
+  .hi-prod{margin-top:4px;font-weight:600} .hi-prod .ids{display:inline-block;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo);white-space:nowrap}   /* (o SKU não quebra no hífen: desce inteiro) */
+  .hi-cel{margin-top:3px;font-size:14.5px} .hi-cel .cod{letter-spacing:.3px}
+  .hi-dif{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(141,154,184,.18);color:var(--calmo)}
+  .hi-dif.mais{background:rgba(61,220,132,.16);color:var(--confere)} .hi-dif.menos{background:rgba(255,107,107,.16);color:var(--difere)}
+  .hi-linha.antigo{opacity:.8}
+  #btHistMais{margin-top:10px}
   .bling.ok{color:var(--confere)} .bling.erro{color:var(--difere)}
   .totais{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}
   .totais div{font-size:13px;color:var(--calmo)} .totais b{display:block;font-size:22px;color:var(--texto)}
@@ -332,6 +356,7 @@
     <button type="button" role="tab" data-modo="mapa" aria-selected="false">☰ Mapa</button>
     <button type="button" role="tab" data-modo="escolher" aria-selected="false">📋 Escolher</button>
     <button type="button" role="tab" data-modo="tudo" aria-selected="false">📦 Todo o estoque</button>
+    <button type="button" role="tab" data-modo="historico" aria-selected="false">🕘 Histórico</button>
   </div>
   <div class="carta" data-painel="planta" hidden>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false">⤢ Ver inteira</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
@@ -351,6 +376,14 @@
     <div class="linha"><input id="fTudo" class="grande" placeholder="Filtrar por nome, SKU ou EAN" autocomplete="off"></div>
     <div id="resumoTudo" class="msg"></div>
     <div id="tudo"></div>
+  </div>
+  <!-- 01/12 (10) — o dono: "é legal também criar um histórico, por quem lançou, quando, hora, qual item, quantidade, o que
+       tinha antes, onde, e quanto ficou daquela alteração" -->
+  <div class="carta" data-painel="historico" hidden>
+    <div class="linha"><input id="fHist" class="grande" placeholder="Filtrar: produto, SKU, posição ou quem lançou" autocomplete="off"><button type="button" id="btHist">Filtrar</button></div>
+    <div id="resumoHist" class="msg"></div>
+    <div id="hist"></div>
+    <button type="button" id="btHistMais" hidden>Carregar mais antigos</button>
   </div>
   <div id="msgIr" class="msg"></div>
   <div id="avisoTudo" class="msg erro" hidden></div>
@@ -381,6 +414,11 @@
         <li><b>➡️ Mover</b> — leva de uma posição pra outra: bipe ou escolha o destino e diga quantas.</li>
         <li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>
       </ul>
+      <h3>Errou? Quer conferir?</h3>
+      <ul>
+        <li><b>↩️ Desfazer</b> — desfaz o <b>seu último lançamento</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.</li>
+        <li><b>🕘 Histórico</b> — todo lançamento: quem fez, o dia e a hora, o produto, a posição, o que tinha e quanto ficou.</li>
+      </ul>
       <h3>Vale saber</h3>
       <ul>
         <li><b>O mesmo produto em mais de um lugar:</b> lance em cada lugar. O total do galpão é a <b>soma</b> dos lugares — é ele que o admin compara com o Bling e aprova (✅ Aprovar contagem).</li>
@@ -390,6 +428,9 @@
       </ul>
     </div>
   </details>
+  <!-- 01/12 (10) — o dono: "cria um botão de Desfazer, caso eles quiserem desfazer último lançamento": o último lançamento de
+       quem está na tela (contagem, mover ou deletar), enquanto ainda dá pra desfazer. Por último na página: gruda no pé da janela -->
+  <div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button></div>
 </div>
 <div id="navCards" role="group" aria-label="Pular entre os cards">
   <button type="button" data-acao="nav" data-nav="-1" title="card anterior" aria-label="Card anterior">▲</button>
@@ -686,12 +727,12 @@ async function definir(sku, qtd, produto, onde){
     const j = await api('/localizacao-definir', { codigo: cod, sku, qtd,
       produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined });
     mostrarBling(sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : ''), vez, cod);
+    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
   } catch (e) { falhouLonge(vez, onde, cod, e); }
 }
 
 /* depois de gravar em `cod` (na vez `vez` da tela): a posição de novo, se o estoquista ainda está nela */
-async function recarregar(feito, vez, cod){
+async function recarregar(feito, vez, cod, semRolar){
   if (vez !== vezTela) { gravouLonge(feito); return; }
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
@@ -707,7 +748,8 @@ async function recarregar(feito, vez, cod){
     msg('msgIr', (feito || '') + ' · ⚠️ não consegui recarregar a posição (' + e.message + ') — bipe a etiqueta de novo', 'erro');
   }
   carregarTudo();   /* os números do prédio de frente, da planta e do "todo o estoque" — gravou, mesmo que a posição não tenha recarregado */
-  if ($('fAdd')) $('fAdd').focus();
+  /* (semRolar: o ↩️ Desfazer é tocado de qualquer lugar da página — o campo fica pronto pro leitor, a tela não pula pra ele) */
+  if ($('fAdd')) $('fAdd').focus(semRolar ? { preventScroll: true } : undefined);
 }
 
 /* ── ações em cada produto da posição: o ✏️ Contei já está na tela (desenharLocal) e o ➡️ Mover abre no toque
@@ -763,7 +805,7 @@ async function gravarContei(i){
     try {
       const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: Number(v) });
       mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod, vez, cod);
+      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, m, cod, e); }
   });
 }
@@ -781,7 +823,7 @@ async function salvarMover(i){
       try {
         const j = await api('/localizacao-mover', { de: cod, para, sku: x.sku, qtd: Number(v) });
         mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-        await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco, vez, cod);
+        await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j), vez, cod);
       } catch (e) { falhouLonge(vez, m, cod, e); }
     });
   });
@@ -835,7 +877,7 @@ function tirar(i){
   const x = atual.itens[i], cod = atual.endereco.codigo, vez = vezTela;
   perguntar({ tipo: 'perigo', titulo: '🗑️ Apagar TUDO deste produto nesta posição?',
     html: htmlProdutoCaixa(x) + '<p>Vai apagar <b>toda a quantidade — ' + esc(x.qtd) + ' un.</b> — deste produto contada em <b>' + esc(cod) + '</b>. ' +
-      'A posição fica <b>sem este produto</b>.</p><p class="caixa-obs">Ele só mudou de lugar? Use o ➡️ Mover. A quantidade é outra? Use a ✏️ Contagem Total.</p>',
+      'A posição fica <b>sem este produto</b>.</p><p class="caixa-obs">Ele só mudou de lugar? Use o ➡️ Mover. A quantidade é outra? Use a ✏️ Contagem Total. Apagou sem querer? Dá pra voltar atrás em seguida, no ↩️ Desfazer.</p>',
     sim: '🗑️ Sim, apagar ' + (x.qtd === 1 ? 'a 1 un.' : 'as ' + x.qtd + ' un.'), feito: () => apagar(x, cod, vez) });
 }
 async function apagar(x, cod, vez){
@@ -844,7 +886,7 @@ async function apagar(x, cod, vez){
     try {
       const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 0 });
       mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + x.sku + ' tirado de ' + cod, vez, cod);
+      await recarregar('✅ ' + x.sku + ' tirado de ' + cod + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, 'msgAdd', cod, e); }
   });
 }
@@ -856,6 +898,97 @@ function perguntarMover(p, de, para, n, tinha, feito){
     html: htmlProdutoCaixa(p) + '<p>Vai tirar <b>' + n + ' un.</b> de <b>' + esc(de) + '</b> (' + (resto ? (resto === 1 ? 'fica 1' : 'ficam ' + resto) : 'não fica nenhuma') + ') e pôr em <b>' + esc(para.toUpperCase()) + '</b>.</p>' +
       (resto ? '' : '<p><b>⚠️ ' + esc(de) + ' fica SEM este produto.</b></p>'),
     sim: '➡️ Sim, mover ' + n, feito });
+}
+
+/* ── 01/12 (10) — ↩️ DESFAZER o último lançamento de quem está na tela. O servidor guarda, por pessoa, o que o último
+   lançamento dela mexeu e devolve exatamente aquilo (lib/galpao-estoque.desfazer); a barra mostra qual é e o botão
+   pergunta antes. Cada lançamento desta tela traz o `lancamento` na resposta (lancou); ao abrir a tela, a barra pergunta
+   ao servidor (o último pode ser de ontem, ou de outra aba). ── */
+/* `vezUltimo` (Codex #1059): cada vez que a barra muda, a vez passa — a pergunta ao servidor que saiu ANTES (a do abrir
+   a tela, que pode chegar depois de um lançamento) não troca o que o lançamento acabou de pôr nela */
+let ultimoLanc = null, vezUltimo = 0;
+/* `aviso` (com o tipo 'ok' | 'erro'): o que deu no desfazer — fica na barra (é ela que está à vista, grudada no pé da
+   janela) até o próximo lançamento ou o toque no botão, que sem lançamento pra desfazer vira "Ok" */
+function mostrarUltimo(l, aviso, tipo){
+  vezUltimo++;
+  ultimoLanc = l || null;
+  msg('ultimoAviso', aviso || '', aviso ? (tipo || 'erro') : '');
+  $('ultimoAviso').hidden = !aviso;
+  $('ultimoTxt').textContent = ultimoLanc ? 'Seu último lançamento: ' + INV.fraseLancamento(ultimoLanc) + (quando(ultimoLanc.quando) ? ' · ' + quando(ultimoLanc.quando) : '') : '';
+  $('ultimoBt').textContent = ultimoLanc ? '↩️ Desfazer' : 'Ok';
+  $('ultimo').className = 'ultimo' + (aviso && !ultimoLanc ? ' so-aviso' : '');   /* só o aviso: ele e o Ok na mesma linha */
+  $('ultimo').hidden = !ultimoLanc && !aviso;
+}
+/* o que um lançamento desta tela devolveu: a barra passa a mostrar ele; → o aviso que vai junto do "✅ …" quando o
+   lançamento valeu mas a linha do histórico não gravou */
+function lancou(j){
+  mostrarUltimo(j && j.lancamento);
+  if (modoAtual === 'historico') carregarHistorico('recarregar');
+  return j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '';
+}
+async function carregarUltimo(aviso, tipo){
+  const vez = ++vezUltimo;
+  let ultimo = null;
+  try { ultimo = (await api('/localizacao-desfazer')).ultimo; }
+  catch (e) { ultimo = null; /* sem o lançamento na barra agora: o próximo traz o dele */ }
+  if (vez !== vezUltimo) return;   /* enquanto perguntava, um lançamento (ou o desfazer) já pôs na barra o que vale agora */
+  mostrarUltimo(ultimo, aviso, tipo);
+}
+function pedirDesfazer(){
+  const l = ultimoLanc;
+  if (!l) { mostrarUltimo(null); return; }   /* o "Ok" do aviso: fecha a barra */
+  perguntar({ tipo: 'atencao', titulo: '↩️ Desfazer o seu último lançamento?',
+    html: '<p><b>' + esc(INV.fraseLancamento(l)) + '</b>' + (quando(l.quando) ? ' <span class="quem">(' + esc(quando(l.quando)) + ')</span>' : '') + '</p><p>Desfazendo: <b>' + esc(INV.voltaLancamento(l)) + '</b>.</p>',
+    sim: '↩️ Sim, desfazer', feito: () => desfazer(l) });
+}
+async function desfazer(l){
+  await umEnvio(async () => {
+    let j;
+    /* não deu (outro lançamento no produto, a aprovação do admin, a rede): diz por quê — na barra — e confere o que ainda
+       dá pra desfazer */
+    try { j = await api('/localizacao-desfazer', { id: l.id }); }
+    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }
+    const feito = '↩️ Desfeito — ' + INV.voltaLancamento(l) + (j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ desfez, mas o 🕘 Histórico não registrou' : '');
+    mostrarUltimo(null, feito, 'ok');
+    mostrarBling(j.sku, j.bling);
+    if (modoAtual === 'historico') carregarHistorico('recarregar');
+    /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se
+       mostrar de novo falhar, quem mostra diz; o desfeito continua dito na barra) */
+    if (atual) await recarregar(feito, vezTela, atual.endereco.codigo, true);
+    else if (produtoAtual && !$('produto').hidden) { const r = await ondeEsta(produtoAtual.consulta); if (r.ok || r.velha) msg('msgIr', feito, 'ok'); carregarTudo(); }
+    else { msg('msgIr', feito, 'ok'); carregarTudo(); }
+  });
+}
+
+/* ── 01/12 (10) — 🕘 O HISTÓRICO: os lançamentos do galpão desta empresa, o mais novo em cima; o filtro procura no produto,
+   no SKU, na posição e em quem lançou (quem procura é o servidor: o histórico inteiro não vem pra tela).
+   `como`: 'filtrar' (o Filtrar, o Enter no filtro, abrir a aba — vale o que está ESCRITO no filtro), 'recarregar' (lançou
+   ou desfez: do começo, com o filtro que está VALENDO) e 'mais' (as mais antigas do MESMO filtro, a partir de onde
+   parou). O filtro que vale fica guardado (Codex #1059): digitar no campo sem filtrar não muda o "Carregar mais
+   antigos" nem o recarregar — senão as linhas de um filtro iam se misturar com as de outro, pulando as primeiras ── */
+let histLinhas = [], vezHist = 0, histFiltro = '';
+async function carregarHistorico(como){
+  const vez = ++vezHist;
+  if (como === 'filtrar') histFiltro = $('fHist').value.trim();
+  if (como !== 'mais') { histLinhas = []; $('btHistMais').hidden = true; }   /* (do começo: o "mais" da lista velha sai) */
+  const filtro = histFiltro;
+  msg('resumoHist', 'carregando…');
+  try {
+    const j = await api('/localizacao-historico?limite=100&pular=' + histLinhas.length + (filtro ? '&q=' + encodeURIComponent(filtro) : ''));
+    if (vez !== vezHist) return;   /* pediram de novo (outro filtro, outro lançamento): esta resposta já é velha */
+    histLinhas = histLinhas.concat(j.linhas || []);
+    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando });
+    msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '')
+      : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
+    $('btHistMais').hidden = !j.mais;
+  } catch (e) {
+    if (vez !== vezHist) return;
+    /* do começo e não veio: o que estava na tela era de OUTRA busca — sai (número errado é pior que ausente). Nas mais
+       antigas, o que já está na tela continua valendo, e o botão fica pra tentar de novo */
+    if (como !== 'mais') $('hist').innerHTML = '';
+    msg('resumoHist', '⚠️ ' + e.message, 'erro');
+    $('btHistMais').hidden = como !== 'mais';
+  }
 }
 
 /* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
@@ -954,6 +1087,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'fecharm') fecharMover(i);
   else if (a === 'tirar') tirar(i);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
+  else if (a === 'desfazer') pedirDesfazer();
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
      pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
@@ -1168,9 +1302,11 @@ function zoomPlanta(qual){
 }
 
 /* o submenu: o que aparece embaixo do campo de bipar (o campo fica sempre) */
-const MODOS = ['bipar', 'planta', 'mapa', 'escolher', 'tudo'];
+const MODOS = ['bipar', 'planta', 'mapa', 'escolher', 'tudo', 'historico'];
+let modoAtual = null;
 function verModo(m){
   if (MODOS.indexOf(m) < 0) m = 'bipar';
+  modoAtual = m;
   document.querySelectorAll('[data-painel]').forEach((d) => { d.hidden = d.dataset.painel !== m; });
   document.querySelectorAll('.modos [data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
   try { localStorage.setItem('localizacao_modo', m); } catch (e) { /* sem armazenamento: só não lembra */ }
@@ -1178,6 +1314,7 @@ function verModo(m){
   /* com um produto na tela, a planta vai pro resultado — menos no modo planta, onde ela já está à vista (plantaEm decide) */
   plantaEm(produtoAtual && !$('produto').hidden ? 'produto' : 'casa');
   if (m === 'tudo') desenharTudo();
+  if (m === 'historico') carregarHistorico('filtrar');
 }
 
 /* ── De → Para a partir do produto buscado: daquele lugar, quantas (o que tem lá ou outro número), pra onde (bipar,
@@ -1211,7 +1348,7 @@ async function salvarMoverProduto(i){
       try {
         const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
         mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
-        const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco;
+        const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j);
         if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
         const r = await ondeEsta(consulta);
         if (r.ok || r.velha) msg('msgIr', feito, 'ok');
@@ -1272,6 +1409,10 @@ window.addEventListener('resize', ajustarPlanta);
 })();
 plantaPronta = carregarPlanta();
 carregarTudo();
+carregarUltimo();
+$('btHist').addEventListener('click', () => carregarHistorico('filtrar'));
+$('fHist').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') carregarHistorico('filtrar'); });
+$('btHistMais').addEventListener('click', () => carregarHistorico('mais'));
 semTeclado($('fIr'));
 $('fIr').focus();
 </script>
