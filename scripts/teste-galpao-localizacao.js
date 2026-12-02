@@ -42,7 +42,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const item1 = { endereco: 'A-01-01-01', sku: 'abc-1', qtd: 5, nome: 'Lixa 125', ean: '7891234567895', img: 'https://x/i.png', id: '11', contado_em: '2026-12-01T10:00:00.000Z', contado_por: 'joao' };
   /* a contagem nasce com a referência PENDENTE (a foto do Bling que a rota tira depois), ligada pelo id */
   assert.deepStrictEqual([r.referencia.sku, r.referencia.produto_id, r.item.ref.pendente, r.item.ref.id === r.referencia.id, r.item.ref.em], ['abc-1', '11', true, true, item1.contado_em]);
-  delete r.referencia; delete r.item.ref;
+  /* 01/12 — e leva o LANÇAMENTO (o que a tela mostra no ↩️ Desfazer e o histórico guarda): o id é o da contagem */
+  assert.deepStrictEqual(r.lancamento, { id: r.referencia.id, tipo: 'contagem', quando: item1.contado_em, quem: 'joao', sku: 'abc-1', nome: 'Lixa 125', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 5 }] });
+  delete r.referencia; delete r.item.ref; delete r.lancamento;
   assert.deepStrictEqual(r, { ok: true, item: item1, de: 0, locais: [{ endereco: 'A-01-01-01', qtd: 5, contado_em: item1.contado_em, contado_por: 'joao' }] });
   /* o mesmo produto (caixa diferente) no mesmo lugar: o número SUBSTITUI, e o que não veio do produto fica */
   r = est.definir({ endereco: 'A-01-01-01', sku: 'ABC-1', qtd: 3, quem: 'maria', agora: T0 + 1000 });
@@ -82,20 +84,23 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   /* o ABC foi zerado no último lugar: fica como "contado 0" (a aprovação precisa poder baixar até zero) */
   assert.deepStrictEqual(r.produtos.map((p) => [p.chave, p.total, p.locais.length, p.nome]), [['ABC', 0, 0, 'Lixa 125'], ['ABC-1', 4, 1, 'Lixa 125'], ['P2', 2, 1, 'Parafuso']]);
   assert.strictEqual(r.produtos.find((p) => p.chave === 'ABC-1').ultimo_em, '2026-12-01T10:00:02.000Z');
-  const mv = est.movimentos(3).mov;
-  assert.deepStrictEqual(mv.map((m) => [m.tipo, m.sku, m.de, m.para]), [['contagem', 'P2', 0, 2], ['contagem', 'ABC-1', 3, 0], ['contagem', 'ABC', GE.MAX_QTD, 0]]);
-  assert.deepStrictEqual(est.movimentos(50).mov.filter((m) => m.tipo === 'mover').map((m) => [m.de, m.para, m.qtd, m.quem]), [['E-05-03-01', 'B-02-01-01', 3, 'ana'], ['E-05-03-01', 'A-01-01-01', 1, 'ana']]);
-  { const d = readJson(arqA), n0 = d.mov.length; for (let i = n0; i < GE.MAX_MOV; i++) d.mov.unshift({ tipo: 'velho' }); grava(arqA, d);
-    est.definir({ endereco: 'E-05-03-01', sku: 'p2', qtd: 3 });
-    const m2 = readJson(arqA).mov;
-    assert.deepStrictEqual([m2.length, m2[m2.length - 1].para], [GE.MAX_MOV, 3], 'o histórico guarda os últimos ' + GE.MAX_MOV); }
+  /* 01/12 — o histórico (scripts/teste-galpao-desfazer.js prova ele inteiro): uma linha por lançamento, a mais nova
+     primeiro, com a posição, o que tinha e quanto ficou; o registro curto de dentro da contagem (`mov`) parou de crescer */
+  const mv = est.historico({ limite: 3 });
+  assert.deepStrictEqual([mv.ok, mv.mais, mv.linhas.map((m) => [m.tipo, m.sku, m.celulas[0].endereco, m.celulas[0].antes, m.celulas[0].depois])],
+    [true, true, [['contagem', 'p2', 'E-05-03-01', 0, 2], ['contagem', 'abc-1', 'B-02-01-01', 3, 0], ['contagem', 'ABC', 'B-02-01-01', GE.MAX_QTD, 0]]]);
+  assert.deepStrictEqual(est.historico({ limite: 50 }).linhas.filter((m) => m.tipo === 'mover').map((m) => [m.celulas.map((c) => [c.endereco, c.antes, c.depois]), m.qtd, m.quem]),
+    [[[['E-05-03-01', 3, 0], ['B-02-01-01', 0, 3]], 3, 'ana'], [[['E-05-03-01', 4, 3], ['A-01-01-01', 3, 4]], 1, 'ana']]);
+  assert.deepStrictEqual(readJson(arqA).mov, [], 'o registro curto de dentro da contagem não cresce mais');
+  est.definir({ endereco: 'E-05-03-01', sku: 'p2', qtd: 3 });
   /* ilegível: recusa e não apaga */
   const antesA = fs.readFileSync(arqA, 'utf8');
   fs.writeFileSync(arqA, '{quebrado');
   assert.deepStrictEqual(est.definir({ endereco: 'A-01-01-01', sku: 'abc-1', qtd: 1 }), { ok: false, erro: 'não consegui ler a contagem do galpão — nada foi gravado' });
   assert.deepStrictEqual(est.mover({ de: 'A-01-01-01', para: 'E-05-03-01', sku: 'abc-1' }), { ok: false, erro: 'não consegui ler a contagem do galpão — nada foi gravado' });
   assert.strictEqual(fs.readFileSync(arqA, 'utf8'), '{quebrado', 'não apagou a contagem');
-  for (const f of [() => est.doEndereco('A-01-01-01'), () => est.ondeEsta('abc-1'), () => est.resumo(), () => est.movimentos()]) assert.strictEqual(f().ok, false);
+  for (const f of [() => est.doEndereco('A-01-01-01'), () => est.ondeEsta('abc-1'), () => est.resumo(), () => est.historico(), () => est.ultimoDe('joao')]) assert.strictEqual(f().ok, false);
+  assert.deepStrictEqual(est.desfazer({ quem: 'joao', id: 'x' }), { ok: false, erro: 'não consegui ler a contagem do galpão — nada foi gravado' });
   fs.writeFileSync(arqA, antesA);
 
   /* ═══ A2 — a REFERÊNCIA da contagem (revisão de 30/11): o saldo do Bling e a fila da HORA em que cada endereço foi

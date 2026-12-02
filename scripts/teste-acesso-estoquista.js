@@ -35,7 +35,11 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   '/localizacao', '/localizacao-ver', '/localizacao-produto',
   /* 01/12: o inventário da Localização — o que está contado e onde (nome, SKU, EAN, foto, quantidade, quem e quando
      contou); nada de preço nem da referência da aprovação */
-  '/localizacao-tudo']);
+  '/localizacao-tudo',
+  /* 01/12: o histórico dos lançamentos do galpão (quem lançou, quando, o produto, a posição, o que tinha e quanto ficou —
+     é o próprio estoquista quem lança e confere) e o último lançamento DELE que dá pra desfazer; nada de preço, pedido,
+     cliente nem da referência da aprovação */
+  '/localizacao-historico', '/localizacao-desfazer']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 

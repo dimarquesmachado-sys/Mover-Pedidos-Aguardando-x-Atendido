@@ -423,8 +423,8 @@
   {
    "nome": "p3 depois de gravar lê a posição aberta (que já pode ser outra)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod, vez, cod);",
-   "para": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo, vez, cod);"
+   "de": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + lancou(j), vez, cod);",
+   "para": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo + lancou(j), vez, cod);"
   },
   {
    "nome": "p4 a falha longe escreve na tela que já saiu",
