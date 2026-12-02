@@ -292,8 +292,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       }
       /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
       { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
-        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [457, 458, 457, 458], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N) */);
-        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [915, 915, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [458, 459, 458, 459], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par) */);
+        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [917, 917, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
         assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1184 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
@@ -499,5 +499,16 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   }
 
   _fim = true;
+  /* 02/12 — o dono: "tenta meio q deixar no mesmo tamanho os porta paletes, digo, os quadradinhos deles q tem 2 apartamentos,
+     e um pouco menos largo os q tem 1 so apartamento tb": nas fileiras de porta-palete (A a D), o botão de cada prédio de 2
+     paletes por nível tem a mesma largura (± 2 px da divisória) e o de 1 (o B-01, o D-01, a estante fina D-22) é um pouco
+     mais estreito */
+  { const tela = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8'), pr = {};
+    for (const r of P.ruas()) for (const p of r.impar.concat(r.par)) pr[p.codigo] = p;
+    const larg = { 1: [], 2: [] };
+    for (const m of tela.matchAll(/data-predio="([A-D]-\d\d)"[^>]*width: (\d+)px/g)) larg[pr[m[1]].aptos].push(+m[2]);
+    assert.deepStrictEqual([larg[2].length, larg[1].length], [75, 3], 'os prédios das fileiras A a D');
+    const mx = Math.max(...larg[2]), mn = Math.min(...larg[2]);
+    assert.ok(mx - mn <= 2 && Math.max(...larg[1]) <= mn - 6 && Math.min(...larg[1]) >= 0.7 * mn, 'os de 2 paletes do mesmo tamanho, os de 1 um pouco mais estreitos: ' + JSON.stringify([mn, mx, larg[1]])); }
   console.log('ok — mapa do galpão: a planta medida (706 de palete, 165 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
 })().catch((e) => { console.error(e); process.exit(1); });
