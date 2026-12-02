@@ -509,10 +509,17 @@ function canvasFalso(W, H) {
     assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
     const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
     assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
-    /* na linha do título: sem a margem de faixa, encolhendo antes de empurrar; no celular, a linha inteira depois do resto */
+    /* na linha do título: sem a margem de faixa, encolhendo antes de empurrar. 01/12 (11) — no celular, o "opções" na MESMA
+       linha do título, à direita (o dono: "1 linha só"): pequeno, sem o nome da tela (é o título), e a lista abrindo
+       embaixo dele, encostada na direita da tela */
     /* 01/12 (6) — "e centraliza os menus submenus": na coluna do MEIO do título (grid-column:2); com a linha quebrada
        (janela estreita), as margens automáticas põem a barra no meio */
-    assert.ok(css.includes('.top>.atalhos[data-barra="galpao"]{flex:0 1 auto;min-width:0;margin:0 auto;grid-column:2}') && celular.includes('.top>.atalhos-cel[data-barra="galpao"]{flex:1 1 100%;order:9;margin:0}') &&
+    assert.ok(css.includes('.top>.atalhos[data-barra="galpao"]{flex:0 1 auto;min-width:0;margin:0 auto;grid-column:2}') && celular.includes('.top>.atalhos-cel[data-barra="galpao"]{flex:0 0 auto;margin:0 0 0 auto}') && !css.includes('order:9') &&
+      celular.includes('.top>.atalhos-cel[data-barra="galpao"]>summary{min-height:36px;padding:5px 9px;gap:5px}') && celular.includes('.top>.atalhos-cel[data-barra="galpao"]>summary>span{display:none}') &&
+      celular.includes('.top>.atalhos-cel[data-barra="galpao"]>summary>small{margin:0;font-size:13px;color:#c9d2e6}') &&
+      celular.includes('.top>.atalhos-cel[data-barra="galpao"]>div{left:auto;width:min(290px,calc(100vw - 32px));border-top:1px solid #f2b33d;border-radius:11px 0 11px 11px}') &&
+      celular.indexOf('.top>.atalhos-cel[data-barra="galpao"]>summary{') > celular.indexOf('.atalhos-cel[data-barra="galpao"]>summary{') &&
+      celular.indexOf('.top>.atalhos-cel[data-barra="galpao"]>div{') > celular.indexOf('.atalhos-cel[data-barra="galpao"]>div{') &&
       css.indexOf('.top>.atalhos[data-barra="galpao"]{') < css.indexOf('@media (max-width:600px)'), 'a barra dentro do título');
     assert.ok(/\.atalhos-cel\[data-barra="galpao"\]>div\{position:absolute;[^}]*z-index:60/.test(celular) && /\.atalhos-cel\[data-barra="galpao"\]>div>\[aria-current="page"\]\{background:#f2b33d/.test(celular) &&
       /\.atalhos-cel\[data-barra="galpao"\]>div>a,[^{]*\{[^}]*min-height:46px/.test(celular), 'a lista por cima da tela, a atual acesa, toque de 46 px');
@@ -560,6 +567,19 @@ function canvasFalso(W, H) {
           assert.ok(topo.split('<span class="wms">' + AREA + '</span>' + TIT[1]).length === 2 && (h.match(/class="wms"/g) || []).length === 1, pasta + ' ' + nome + ': o nome da área em cima do nome da tela, uma vez');
           assert.ok(h.includes('.top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}'), pasta + ' ' + nome + ': o nome da área sem o estilo dele');
           assert.ok(!/<h1>[^<]*Localização/.test(h) && !/<title>[^<]*Localização/.test(h), pasta + ' ' + nome + ': o nome antigo da tela no título'); }
+        /* 01/12 (11) — CELULAR: O TÍTULO NUMA LINHA SÓ. O dono, com o print do celular: "esse gestão de estoque wms
+           mapeamento de estoque título também tá muito grande, tem que diminuir. 1 linha só": até 600 px, o logo menor, o
+           nome da tela numa linha (reticências se não couber) e o nome da área e o da empresa fora — o MESMO bloco nas
+           três telas (nos Endereços o título fica dentro do .tit, que também encolhe), DEPOIS das regras do título que ele
+           muda (no CSS, a que vem depois ganha) */
+        { const bloco = '  @media (max-width:600px){\n    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}\n    .top-esq{flex:1 1 auto;gap:8px}\n    .top .logo{width:28px;height:28px;border-radius:7px}\n    ' +
+            (nome === 'enderecos' ? '.top .tit,.top .tit-wms{min-width:0}' : '.top .tit-wms{min-width:0}') + '\n    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* (15 no celular comum, 14 nos de 360 px) */\n    .top .wms,.top .empresa{display:none}\n  }\n';
+          const i = h.indexOf(bloco);
+          assert.ok(i > 0 && h.split(bloco).length === 2, pasta + ' ' + nome + ': o título do celular numa linha (o bloco)');
+          for (const base of ['.top{display:grid;', '@media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }', '.top-esq{display:flex;', '.top h1{font-size:19px', '.top .wms{display:block;', '.top .empresa{font-size:14px', '.logo{width:34px;']) {
+            assert.ok(h.indexOf(base) >= 0 && h.indexOf(base) < i, pasta + ' ' + nome + ': o bloco do celular antes de ' + base + ' (ela ganharia)');
+          }
+          if (nome === 'enderecos') assert.ok(h.indexOf('@media (max-width:600px){ .top{padding:14px 0 6px}') < i, 'nos Endereços, depois da regra antiga do celular'); }
       }
       /* 01/12 (4) — CAMPO QUE APARECE. O dono: "olha os campos de bipar e digitar, quase não dá pra ver. tem que ajustar
          isso também". O campo tinha a cor do quadro em volta (--carta2 sobre --carta2) e a borda era a linha fina dos
