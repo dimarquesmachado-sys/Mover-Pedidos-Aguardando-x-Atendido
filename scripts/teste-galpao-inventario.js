@@ -1622,7 +1622,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* ═══ 02/12 (2) — MAIS DO "SEM EXAGERO": o zoom no canto do mapa, o histórico em duas linhas (com a foto e o EAN do estoque
      contado) e as 📖 Instruções abrindo pelo botão da barra de cima ═══ */
   { const b0 = HTML.indexOf('  /* 02/12 — SEM EXAGERO DE ESPAÇO'), b1 = HTML.indexOf('  /* 01/12 (11) — CELULAR MAIS ENXUTO.'), bloco = HTML.slice(b0, b1), cel = HTML.slice(b1, HTML.indexOf('</style>', b1));
-    for (const r of ['#casaPlanta{position:relative}', '.pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}',
+    for (const r of ['#casaPlanta,#plantaProduto{position:relative}', '.pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}',
       '.pl-zoom button{width:34px;min-width:0;height:32px;min-height:0;padding:0;font-size:16px;line-height:1;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}',
       '.hi-linha{margin-top:6px;padding:7px 10px}', '.hi-cab{align-items:center;gap:4px 10px;font-size:13.5px}', '.hi-cab .hi-tipo{margin-left:0;order:-1} .hi-cab .hi-quem{font-weight:600}',
       '.hi-cab .hi-cel{margin-top:0;font-size:13.5px;color:var(--texto)}', '.hi-prod{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:600;font-size:14px}',
@@ -1637,6 +1637,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     }
     assert.ok(cel.includes("\n    .hi-cab,.hi-cab .hi-cel{font-size:12.5px} .hi-prod{gap:6px;font-size:13px;line-height:1.25} .hi-prod .etq-produto{padding:3px 7px;font-size:0}\n    .hi-prod .etq-produto::before{content:'🏷️';font-size:15px}\n") &&
       cel.includes('\n    .instr[open]{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 72px)}\n'), 'o histórico e as instruções no celular');
+    /* Codex #1069: o zoom é preso na moldura de ONDE o mapa está — e o mapa tem duas casas (plantaEm leva a área que rola,
+       com os botões dentro, pra uma ou pra outra). Toda casa do plantaEm tem que ser moldura */
+    { const pe = HTML.slice(HTML.indexOf('function plantaEm(onde){'), HTML.indexOf('function ajustarPlanta(){'));
+      const casas = [...pe.matchAll(/\b(\w+) = \$\('(\w+)'\)/g)].filter((m) => new RegExp('\\? ' + m[1] + ' :|: ' + m[1] + ';').test(pe)).map((m) => '#' + m[2]).sort();
+      assert.deepStrictEqual(casas, ['#casaPlanta', '#plantaProduto'], 'as casas do mapa no plantaEm');
+      assert.ok(bloco.includes('\n  ' + casas.join(',') + '{position:relative}\n') && HTML.includes('<div id="plantaProduto"></div>') && HTML.includes('<div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom"'), 'cada casa do mapa é a moldura dos botões do zoom'); }
     /* o zoom: os três botões, o "ver inteira" só com o ícone (o nome dele no aria-label e no title), ainda DENTRO da área que rola */
     assert.ok(HTML.includes('<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button>' +
       '<button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">'));

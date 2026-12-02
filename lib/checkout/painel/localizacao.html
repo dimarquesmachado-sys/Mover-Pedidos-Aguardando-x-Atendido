@@ -385,9 +385,11 @@
   .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}
   /* o zoom do mapa: três botõezinhos empilhados NO CANTO do mapa, por cima dele (o dono: "ao invés de perder 1 linha só com
      − + ⤢ Ver inteira em cima do mapa… pode colocar até dentro do mapa, no canto, tipo como é no Google Maps"). No canto de
-     BAIXO, à direita (o desenho dele no Paint): presos na moldura do mapa (#casaPlanta), não na área que rola — o mapa
-     anda por baixo deles; a folga de baixo deixa a barra de rolagem livre */
-  #casaPlanta{position:relative}
+     BAIXO, à direita (o desenho dele no Paint): presos na moldura de ONDE o mapa está, não na área que rola — o mapa
+     anda por baixo deles; a folga de baixo deixa a barra de rolagem livre. O mapa tem DUAS casas (plantaEm): a aba 🗺️ Mapa
+     (#casaPlanta) e, na busca de um produto fora dela, o "Onde está no galpão" do resultado (#plantaProduto) — as duas
+     são a moldura (Codex #1069: só a primeira era, e na segunda os botões iam parar no canto da página) */
+  #casaPlanta,#plantaProduto{position:relative}
   .pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}
   .pl-zoom button{width:34px;min-width:0;height:32px;min-height:0;padding:0;font-size:16px;line-height:1;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
   /* o 🕘 Histórico em duas linhas: 1ª o que foi feito · quando e quem · cada posição com o antes e o depois; 2ª a foto, o produto e a etiqueta */

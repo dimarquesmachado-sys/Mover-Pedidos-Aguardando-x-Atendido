@@ -259,9 +259,9 @@
    "para": ""
   },
   {
-   "nome": "f43 some a regra: #casaPlanta{position:relative}",
+   "nome": "f43 some a regra: as casas do mapa são a moldura do zoom",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  #casaPlanta{position:relative}\n",
+   "de": "  #casaPlanta,#plantaProduto{position:relative}\n",
    "para": ""
   },
   {
@@ -599,6 +599,12 @@
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": "  '@media (max-width:1439px){.top>.bt-imp span{display:none}}' +\n",
    "para": ""
+  },
+  {
+   "nome": "f100 só a aba Mapa é moldura do zoom (na busca de produto os botões vão pro canto da página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  #casaPlanta,#plantaProduto{position:relative}\n",
+   "para": "  #casaPlanta{position:relative}\n"
   }
  ]
 }
