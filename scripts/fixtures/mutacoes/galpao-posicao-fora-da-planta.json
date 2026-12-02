@@ -1,0 +1,76 @@
+{
+ "origem": "O B-04 perdeu o nível 7 (02/12 — o dono, no galpão: \"mudamos o estoque aqui. B-04 tem q tirar o nível 7\"): a planta passa a ter 6 níveis no B-04 (e ganha o B-19, com o J-02 de 1 palete só), e o card do prédio avisa quando tem produto contado numa posição que saiu da planta, com o botão de abrir cada uma pra mover",
+ "_nota": "lib/galpao-planta.js (os níveis do B-04) e inventario-galpao.js (vistaPredio: o aviso pp-fora)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o B-04 volta a ter 7 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6, 5, 5, 5, 3, 3, 3]],",
+   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 7, 5, 5, 5, 3, 3, 3]],"
+  },
+  {
+   "nome": "f2 posição de outro prédio entra no aviso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return predioDe(k) === p.codigo && daPlanta.indexOf(k) < 0 &&",
+   "para": "return daPlanta.indexOf(k) < 0 &&"
+  },
+  {
+   "nome": "f3 posição que está na planta entra no aviso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return predioDe(k) === p.codigo && daPlanta.indexOf(k) < 0 &&",
+   "para": "return predioDe(k) === p.codigo && daPlanta.indexOf(k) < 99 &&"
+  },
+  {
+   "nome": "f4 o aviso não sai nunca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (fora.length) {\n      h += '<div class=\"pp-fora\"",
+   "para": "    if (fora.length > 99) {\n      h += '<div class=\"pp-fora\""
+  },
+  {
+   "nome": "f5 sem ordem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "&& somar(indice, [k]).unidades > 0;\n    }).sort();",
+   "para": "&& somar(indice, [k]).unidades > 0;\n    }).slice();"
+  },
+  {
+   "nome": "f6 a quantidade da posição fora não sai",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "esc(k) + ' · ' + un(somar(indice, [k]).unidades) + '</button>'",
+   "para": "esc(k) + '</button>'"
+  },
+  {
+   "nome": "f7 sem o índice o aviso quebra",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "fora = !indice ? [] : Object.keys(indice.porEnd)",
+   "para": "fora = Object.keys(indice.porEnd)"
+  },
+  {
+   "nome": "f8 o botão não abre a posição",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<button type=\"button\" class=\"etq\" data-acao=\"abrir\" data-end=\"' + esc(k) + '\">' + esc(k) + ' · '",
+   "para": "'<button type=\"button\" class=\"etq\" data-end=\"' + esc(k) + '\">' + esc(k) + ' · '"
+  },
+  {
+   "nome": "f9 o B-19 não entra",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6,",
+   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3], [6, 6,"
+  },
+  {
+   "nome": "f10 o J-02 volta a ter 2 paletes",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[3, 3, 3, 3, 3, 3], [{ n: 3, a: 1 }, 3,",
+   "para": "[3, 3, 3, 3, 3, 3], [{ n: 3, a: 2 }, 3,"
+  },
+  {
+   "nome": "f11 o B-19 com 4 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 5], [6, 6,",
+   "para": "[{ n: 5, a: 1 }, 5, 5, 5, 3, 4, 3, 3, 3, 4], [6, 6,"
+  }
+ ]
+}

@@ -212,7 +212,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* sem mexer na escolha, o imprimir volta (reimprimir) */
   w.limparMapa(); tocar('J-02'); w.mapaPrevia(); [c1] = gerar(); responder(c1, 200, daPlanta(c1)); await folga();
   w.mapaImprimir(); [ci] = gerar(); responder(ci, 200, daPlanta(ci)); await folga();
-  assert.deepStrictEqual([el('btMapaImprimir').disabled, el('btMapaImprimir').textContent], [false, '🖨️ Imprimir 6']);
+  assert.deepStrictEqual([el('btMapaImprimir').disabled, el('btMapaImprimir').textContent], [false, '🖨️ Imprimir 3']);   /* o J-02: 3 níveis × 1 palete (02/12) */
 
   /* ═══ D ═══ a faixa (01/12 (7): escolhida nas listas — a rua e depois o nível até, como o estoquista faz) */
   const faixa = (rua) => { el('fRua').value = rua; w.faixaMudou('rua'); el('fNAte').value = rua === 'C' ? '2' : '1'; w.faixaMudou('nate'); };
@@ -531,7 +531,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, el('vPlanta').attrs['aria-pressed'], el('vLista').attrs['aria-pressed']], [false, true, 'true', 'false'], 'tela larga sem escolha: abre na planta');
     assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'recortada na moldura do galpão');
     assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1184 * k) + 'px', Math.round(947 * k) + 'px']);
-    assert.strictEqual(t.botoesPlanta.length, 127, 'um botão por prédio no desenho');
+    assert.strictEqual(t.botoesPlanta.length, 128, 'um botão por prédio no desenho');
     const bp = (c) => t.botoesPlanta.find((b) => b.dataset.predio === c);
     assert.deepStrictEqual([bp('A-02').title, bp('B-01').title, bp('G-03').title], ['A-02: 6 níveis × 2 = 12 posições', 'B-01: 5 níveis × 1 = 5 posições', 'G-03: 5 níveis × 1 = 5 posições'], 'a dica vem da planta em dados');
     assert.ok(t.botoesPlanta.every((b) => b.disabled === false), 'todos os desenhados existem nos dados');
