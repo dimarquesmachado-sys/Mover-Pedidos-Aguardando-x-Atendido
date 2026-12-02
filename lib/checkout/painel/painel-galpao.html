@@ -2303,8 +2303,9 @@ async function abrirHistorico(){
       '<button class="mx" onclick="fecharConfirmacao()" title="fechar">✕</button>'+
       '<div class="mtit">🕘 Últimos pedidos finalizados</div>'+
       '<input id="histBusca" class="buscafld" style="margin-bottom:8px" placeholder="🔎 filtrar por nº do pedido, NF ou cliente" autocomplete="off" oninput="filtrarHist()" />'+
-      '<div style="margin:-2px 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="chip flex" id="histFlexBtn" onclick="toggleHistFlex()">⚡ Só FLEX</button><button class="chip on" id="histExpBtn" onclick="toggleHistExpand()">▲ Recolher tudo</button><button id="histPendBtn" onclick="toggleHistPend()" title="pedido(s) que o estoquista sinalizou pra reenvio — clique pra ver só eles e enviar" style="display:none;background:#dc2626;color:#fff;border:1px solid #dc2626;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer"></button></div>'+
-      (souAdmin()?'<div style="margin:-2px 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input id="resgNum" class="buscafld" style="flex:1;min-width:150px;margin:0" placeholder="↩ Resgatar pedido sumido: nº, ou id:<ID do Bling>" autocomplete="off" onkeydown="if(event.key===\'Enter\')resgatarPedido()" /><button class="btn warn sm" onclick="resgatarPedido()">Resgatar</button></div>':'')+
+      '<div style="margin:-2px 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="chip flex" id="histFlexBtn" onclick="toggleHistFlex()">⚡ Só FLEX</button><button class="chip on" id="histExpBtn" onclick="toggleHistExpand()">▲ Recolher tudo</button><button id="histPendBtn" onclick="toggleHistPend()" title="pedido(s) que o estoquista sinalizou pra reenvio — clique pra ver só eles e enviar" style="display:none;background:#dc2626;color:#fff;border:1px solid #dc2626;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer"></button>'+(souAdmin()?'<button class="chip" id="histResgBtn" onclick="abrirResgate()" aria-expanded="false" title="pra devolver pra lista um pedido que sumiu dela e daqui do histórico (não é a busca)">↩ Resgatar pedido que sumiu (clique aqui)</button>':'')+'</div>'+
+      /* 02/12: o campo do resgate fica fechado até clicarem no botão de cima (abrirResgate) */
+      (souAdmin()?'<div id="resgLinha" style="display:none;margin:-2px 0 8px;gap:6px;align-items:center;flex-wrap:wrap"><input id="resgNum" class="buscafld" style="flex:1;min-width:150px;margin:0" placeholder="nº do pedido que sumiu (ou id:&lt;ID do Bling&gt;)" autocomplete="off" onkeydown="if(event.key===\'Enter\')resgatarPedido()" /><button class="btn warn sm" onclick="resgatarPedido()">Resgatar</button></div>':'')+
       '<div id="histPerRow" style="margin:-2px 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"></div>'+
       '<select id="histMktSel" class="buscafld" style="margin-bottom:10px" onchange="histMkt=this.value;filtrarHist()"><option value="">Todos os marketplaces</option></select>'+
       '<div id="histBody" class="histbody">carregando…</div>'+
@@ -2548,6 +2549,20 @@ async function resgatarPedido(){
             cand);
     }
   }catch(e){ alert('Falhou: ' + e.message); }
+}
+
+/* 02/12 — O RESGATE SÓ ABRE QUANDO PEDEM. O dono: "Essa barrinha de busca, faz ela abrir só se clicar em "Resgatar Pedido
+   (clique aqui)". melhora o nome também. Pq como aparecem 2 barras, às vezes confunde a gente qdo queremos só pesquisar 1
+   pedido qualquer." A busca do histórico fica sozinha em cima; o campo do resgate (só admin) mora atrás do botão
+   "↩ Resgatar pedido que sumiu (clique aqui)", na linha do ⚡ Só FLEX — um clique abre (e já põe o cursor no campo), outro fecha */
+function abrirResgate(){
+  var linha = document.getElementById('resgLinha'), bt = document.getElementById('histResgBtn');
+  if(!linha) return;
+  var abrir = linha.style.display === 'none';
+  linha.style.display = abrir ? 'flex' : 'none';
+  if(bt){ bt.classList.toggle('on', abrir); bt.setAttribute('aria-expanded', abrir ? 'true' : 'false'); }
+  var campo = document.getElementById('resgNum');
+  if(abrir && campo) campo.focus();
 }
 
 async function reabrirPedido(id, numero){
