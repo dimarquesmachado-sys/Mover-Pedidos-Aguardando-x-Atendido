@@ -934,7 +934,7 @@
   {
    "nome": "t52 a aba Histórico sai do submenu",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    <button type=\"button\" role=\"tab\" data-modo=\"historico\" aria-selected=\"false\">🕘 Histórico</button>\n",
+   "de": "    <button type=\"button\" role=\"tab\" data-modo=\"historico\" aria-selected=\"false\"><i aria-hidden=\"true\">🕘</i> Histórico</button>\n",
    "para": ""
   },
   {

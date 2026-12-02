@@ -987,7 +987,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l16 \(/.test(HTML)); }
+    assert.ok(/· build l17 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1385,7 +1385,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual([urls(tb), tb.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)], [['?limite=100&pular=0'], ['historico']]); }
     /* a página: a aba, o painel com o filtro, e a barra do ↩️ Desfazer por ÚLTIMO na página (gruda no pé da janela — fica
        à vista de qualquer lugar), com o aviso, o texto e o botão */
-    assert.ok(HTML.includes('<button type="button" role="tab" data-modo="historico" aria-selected="false">🕘 Histórico</button>\n  </div>') && HTML.includes('<div class="carta" data-painel="historico" hidden>\n    <div class="linha"><input id="fHist" class="grande" placeholder="Filtrar: produto, SKU, posição ou quem lançou" autocomplete="off"><button type="button" id="btHist">Filtrar</button></div>'), 'a aba e o filtro');
+    assert.ok(HTML.includes('<button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>\n  </div>') && HTML.includes('<div class="carta" data-painel="historico" hidden>\n    <div class="linha"><input id="fHist" class="grande" placeholder="Filtrar: produto, SKU, posição ou quem lançou" autocomplete="off"><button type="button" id="btHist">Filtrar</button></div>'), 'a aba e o filtro');
     assert.ok(HTML.includes('<div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button></div>\n</div>\n<div id="navCards"'), 'a barra, por último na página');
     assert.ok(HTML.indexOf('id="ultimo"') > HTML.indexOf('id="instrucoes"') && /\.ultimo\{position:sticky;bottom:8px;z-index:50;display:flex;flex-wrap:wrap;[^}]*background:var\(--carta\)/.test(HTML) && HTML.includes('html:has(#ultimo:not([hidden])){scroll-padding-bottom:96px}'), 'gruda no pé da janela, com fundo (passa por cima da página)');
     assert.ok(HTML.includes('.ultimo.so-aviso #ultimoAviso{flex:1 1 0;min-width:0} .ultimo.so-aviso #ultimoTxt{display:none}') && /@media \(max-width:600px\)\{ \.ultimo\{[^}]*padding-right:48px\}/.test(HTML), 'só o aviso: ele e o Ok na mesma linha; no celular, a folga da coluna ▲ ⌂ ▼');
@@ -1394,6 +1394,35 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const ins = HTML.slice(HTML.indexOf('id="instrucoes"'), HTML.indexOf('</details>', HTML.indexOf('id="instrucoes"')));
       for (const frase of ['<li><b>↩️ Desfazer</b> — desfaz o <b>seu último lançamento</b> (contagem, mover ou deletar): a posição volta a ter o que tinha.', 'Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.</li>',
         '<li><b>🕘 Histórico</b> — todo lançamento: quem fez, o dia e a hora, o produto, a posição, o que tinha e quanto ficou.</li>']) assert.ok(ins.includes(frase), 'as instruções sem: ' + frase); }
+  }
+
+  /* ═══ 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores,
+     senão ocupa muito espaço do layout do celular. Toda essa área de cima encurta, deixa menor pra caber em menos
+     espaço" e "faz esse monte de 2 horizontais de botões caber numa linha só (bipar, planta…)". Só até 600 px: no
+     notebook nada muda (o roteiro no navegador mede o celular e compara as fotos do notebook de antes e de depois).
+     O título numa linha, nas três telas: scripts/teste-galpao-enderecos.js ═══ */
+  { /* as abas: o ícone à parte do nome (no celular ele vai em cima); o "Todo o estoque" com o nome curto do celular */
+    const a0 = HTML.indexOf('<div class="modos" role="tablist"'), abas = HTML.slice(a0, HTML.indexOf('\n  </div>', a0));
+    assert.deepStrictEqual([...abas.matchAll(/<button type="button" role="tab" data-modo="([a-z]+)" aria-selected="false"><i aria-hidden="true">([^<]+)<\/i> (.*?)<\/button>/g)].map((m) => [m[1], m[2], m[3]]), [
+      ['bipar', '🔎', 'Bipar'], ['planta', '🗺️', 'Planta'], ['mapa', '☰', 'Mapa'], ['escolher', '📋', 'Escolher'],
+      ['tudo', '📦', '<span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span>'], ['historico', '🕘', 'Histórico']]);
+    assert.strictEqual((abas.match(/<button /g) || []).length, 6, 'as seis abas, nenhuma de fora');
+    assert.ok(HTML.includes('.modos i{font-style:normal} .modos .so-cel{display:none}') && HTML.indexOf('.modos i{font-style:normal}') > HTML.indexOf('.modos button{padding:8px 13px;'), 'no notebook: o ícone sem itálico e só o nome comprido');
+    const i0 = HTML.indexOf('/* 01/12 (11) — CELULAR MAIS ENXUTO.'), cel = HTML.slice(i0, HTML.indexOf('</style>', i0));
+    assert.ok(i0 > 0 && /^\/\*[\s\S]*?\*\/\n  @media \(max-width:600px\)\{\n/.test(cel) && /\n  \}\n$/.test(cel), 'o bloco do celular, até 600 px, por último no estilo');
+    for (const r of ['.carta{padding:12px;margin:10px 0}', '#cartaBusca .linha{flex-wrap:nowrap;gap:8px}', '.linha input.grande{min-width:0;font-size:16px;padding:9px 11px}', '#btIr{padding:9px 14px}',
+      '.modos{flex-wrap:nowrap;gap:4px}', '.modos button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px}',
+      '.modos i{font-size:16px;line-height:1.15}', '.modos .so-largo{display:none} .modos .so-cel{display:inline}', '.pl-zoom button{min-width:38px;min-height:32px;padding:4px 10px;font-size:13px}',
+      '.carta-tit{font-size:11px;margin:0 0 4px}', '.cab{gap:0 8px} .cab .cod{font-size:21px} .cab .tipo{font-size:12px}', '.pp-andar{gap:6px;margin:8px 0 0}',
+      '.pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}', '.pp-andar button b{font-size:12px} .pp-andar button span{line-height:1.05} .pp-andar button small{font-size:10px}',
+      '.rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}', '.rk-acoes button{flex:none;padding:6px 10px;font-size:13px}', '.rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}']) {
+      assert.ok(cel.includes('\n    ' + r + '\n'), 'o celular sem: ' + r);
+    }
+    /* depois de cada regra que ele muda (no CSS, a que vem depois ganha) */
+    for (const base of ['.carta{background:', '.linha input.grande{flex:1;', 'button{font:inherit;', '.modos{display:flex;', '.modos button{padding:8px 13px;', '.pl-zoom button{min-width:44px;', '.carta-tit{font-size:12px;',
+      '.cab{display:flex;', '.cab .cod{font-size:26px;', '.pp-andar{display:grid;', '.pp-andar button{display:flex;', '.pp-andar button small{font-size:11px;', '.rk-acoes{display:flex;', '.quem{font-size:12px;']) {
+      assert.ok(HTML.indexOf(base) >= 0 && HTML.indexOf(base) < i0, 'o celular antes de ' + base + ' (ela ganharia)');
+    }
   }
 
   terminou = true;

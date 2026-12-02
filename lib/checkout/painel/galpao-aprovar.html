@@ -55,6 +55,18 @@
   .acoes button{padding:5px 10px;font-size:13px;margin:2px 0}
   .res{font-size:13px;margin-top:4px}
   @media (max-width:760px){ .tab .col-loc{display:none} .tab th,.tab td{padding:6px 4px} }
+  /* 01/12 (11) — CELULAR: o título numa linha só (o dono: "esse gestão de estoque wms mapeamento de estoque título também
+     tá muito grande, tem que diminuir. 1 linha só"): o logo, o nome da tela e o botão "opções" das telas
+     (lib/checkout/painel/atalhos-galpao), lado a lado. O nome da área e o da empresa saem do celular — a área está no
+     título da aba do navegador e no "opções", a empresa no logo. No notebook nada muda. O mesmo nas três telas da área */
+  @media (max-width:600px){
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* (15 no celular comum, 14 nos de 360 px) */
+    .top .wms,.top .empresa{display:none}
+  }
 </style>
 </head>
 <body>

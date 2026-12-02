@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l16 (01/12: ↩️ DESFAZER o último lançamento de quem está na tela (a barra embaixo da busca) e 🕘 HISTÓRICO (quem, quando, o produto, a posição, o que tinha e quanto ficou);
+  LOCALIZAÇÃO (30/11/2026) · build l17 (01/12: CELULAR MAIS ENXUTO — o título numa linha (o logo, a tela e o "opções"), as abas numa linha (o ícone em cima do nome), a busca, o zoom da planta e o topo do card do prédio menores; no notebook nada muda;
+  l16: 01/12: ↩️ DESFAZER o último lançamento de quem está na tela (a barra embaixo da busca) e 🕘 HISTÓRICO (quem, quando, o produto, a posição, o que tinha e quanto ficou);
   l15: no card do PRÉDIO, ◀ ⇄ ▶ pra andar pros vizinhos; apagar e mover perguntam antes numa caixa por cima da tela (a de apagar, vermelha); no celular o foco posto pela tela não chama o teclado; o "Esconder" cheio de amarelo; as instruções numa barrinha que abre;
   l14: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
   l13: a planta CABE na tela do notebook (largura e altura) e estica pros lados; o menu e o submenu no meio da janela; o "Contei" passa a se chamar "Contagem Total";
@@ -172,6 +173,7 @@
   .modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
   .modos button{padding:8px 13px;font-size:14px;background:var(--carta)}
   .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .modos i{font-style:normal} .modos .so-cel{display:none}   /* (o ícone e o nome curto: pro celular, embaixo) */
   select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
   .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px}
   /* 01/12 — o zoom da planta: − + e "ver inteira" (o galpão todo na largura da tela); a faixa fica parada quando a planta rola de lado */
@@ -323,6 +325,42 @@
     .cels{flex-wrap:wrap;overflow-x:visible}
     .corredor{margin-left:0}
   }
+  /* 01/12 (11) — CELULAR: o título numa linha só (o dono: "esse gestão de estoque wms mapeamento de estoque título também
+     tá muito grande, tem que diminuir. 1 linha só"): o logo, o nome da tela e o botão "opções" das telas
+     (lib/checkout/painel/atalhos-galpao), lado a lado. O nome da área e o da empresa saem do celular — a área está no
+     título da aba do navegador e no "opções", a empresa no logo. No notebook nada muda. O mesmo nas três telas da área */
+  @media (max-width:600px){
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* (15 no celular comum, 14 nos de 360 px) */
+    .top .wms,.top .empresa{display:none}
+  }
+  /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão
+     ocupa muito espaço do layout do celular. Toda essa área de cima encurta, deixa menor pra caber em menos espaço" e
+     "faz esse monte de 2 horizontais de botões caber numa linha só (bipar, planta…)". Só no celular: no notebook nada muda */
+  @media (max-width:600px){
+    .carta{padding:12px;margin:10px 0}
+    #cartaBusca .linha{flex-wrap:nowrap;gap:8px}
+    .linha input.grande{min-width:0;font-size:16px;padding:9px 11px}
+    #btIr{padding:9px 14px}
+    /* as abas numa linha só: o ícone em cima do nome (o "Todo o estoque" vira "Estoque") */
+    .modos{flex-wrap:nowrap;gap:4px}
+    .modos button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px}
+    .modos i{font-size:16px;line-height:1.15}
+    .modos .so-largo{display:none} .modos .so-cel{display:inline}
+    .pl-zoom button{min-width:38px;min-height:32px;padding:4px 10px;font-size:13px}
+    /* o topo do card do prédio (e o título dos cards): menor, e o "Prédio inteiro" com a dica do lado */
+    .carta-tit{font-size:11px;margin:0 0 4px}
+    .cab{gap:0 8px} .cab .cod{font-size:21px} .cab .tipo{font-size:12px}
+    .pp-andar{gap:6px;margin:8px 0 0}
+    .pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}
+    .pp-andar button b{font-size:12px} .pp-andar button span{line-height:1.05} .pp-andar button small{font-size:10px}
+    .rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}
+    .rk-acoes button{flex:none;padding:6px 10px;font-size:13px}
+    .rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}
+  }
 </style>
 </head>
 <body>
@@ -351,12 +389,12 @@
        modelo"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto. O
        submenu escolhe o que aparece logo embaixo dele -->
   <div class="modos" role="tablist" aria-label="Como achar o lugar">
-    <button type="button" role="tab" data-modo="bipar" aria-selected="false">🔎 Bipar</button>
-    <button type="button" role="tab" data-modo="planta" aria-selected="false">🗺️ Planta</button>
-    <button type="button" role="tab" data-modo="mapa" aria-selected="false">☰ Mapa</button>
-    <button type="button" role="tab" data-modo="escolher" aria-selected="false">📋 Escolher</button>
-    <button type="button" role="tab" data-modo="tudo" aria-selected="false">📦 Todo o estoque</button>
-    <button type="button" role="tab" data-modo="historico" aria-selected="false">🕘 Histórico</button>
+    <button type="button" role="tab" data-modo="bipar" aria-selected="false"><i aria-hidden="true">🔎</i> Bipar</button>
+    <button type="button" role="tab" data-modo="planta" aria-selected="false"><i aria-hidden="true">🗺️</i> Planta</button>
+    <button type="button" role="tab" data-modo="mapa" aria-selected="false"><i aria-hidden="true">☰</i> Mapa</button>
+    <button type="button" role="tab" data-modo="escolher" aria-selected="false"><i aria-hidden="true">📋</i> Escolher</button>
+    <button type="button" role="tab" data-modo="tudo" aria-selected="false"><i aria-hidden="true">📦</i> <span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span></button>
+    <button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>
   </div>
   <div class="carta" data-painel="planta" hidden>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false">⤢ Ver inteira</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
