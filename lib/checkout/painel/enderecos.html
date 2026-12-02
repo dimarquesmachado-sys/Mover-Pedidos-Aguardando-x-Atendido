@@ -120,6 +120,10 @@
   input::placeholder{color:var(--calmo);opacity:1}
   input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:0}
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  /* 02/12 — os prédios acrescentados pelo painel (fora do desenho) e a aba ✏️ Planta (só admin) */
+  .pl-novos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--calmo)}
+  .pl-novos button{padding:5px 10px;font-size:13px} .pl-novos button[aria-pressed="true"]{background:rgba(255,200,0,.42);border-color:#FFD60A}
+  #cartaEditar h3{font-size:14px;margin:16px 0 8px}
   .acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}
   .dica-faixa{margin-top:10px} .dica-faixa:empty{display:none}
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
@@ -239,6 +243,7 @@
       <button type="button" role="tab" data-aba="um" aria-selected="false" onclick="verAba('um')"><i aria-hidden="true">🔁</i> <span class="so-largo">Um endereço</span><span class="so-cel">Um só</span></button>
       <button type="button" role="tab" data-aba="lista" aria-selected="false" onclick="verAba('lista')"><i aria-hidden="true">📍</i> <span class="so-largo">Cadastrados</span><span class="so-cel">Lista</span></button>
       <button type="button" role="tab" data-aba="prim" aria-selected="false" onclick="verAba('prim')"><i aria-hidden="true">🚀</i> <span class="so-largo">1ª impressão</span><span class="so-cel">1ª vez</span></button>
+      {{ABA_PLANTA}}
     </div>
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
   </div>
@@ -329,6 +334,7 @@
     <div id="resumoPrim" class="prim-resumo"></div>
   </div>
 
+  {{CARTA_PLANTA}}
   <div class="carta" data-painel="mapa">
     <!-- a seleção e os botões na MESMA linha do Planta/Lista; o zoom no canto do mapa (como no Mapeamento) -->
     <div class="barra-mapa">
@@ -349,6 +355,7 @@
       </div>
     </div>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden><button type="button" id="zoomMenos" onclick="zoomPlanta('menos')" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" onclick="zoomPlanta('mais')" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" onclick="zoomPlanta('inteira')" aria-pressed="false" aria-label="Ver a planta inteira" title="O galpão todo na largura da tela">⤢</button></div></div>
+    <div id="plantaNovos"></div>
     <div id="mapa" class="mapa" hidden></div>
     <div id="previasMapa" class="previas"></div>
   </div>
@@ -601,8 +608,12 @@ async function carregarMapa(){
       b.disabled = !p;
       b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + ' = ' + p.posicoes + (p.posicoes === 1 ? ' posição' : ' posições') : b.dataset.predio + ': fora da planta';
     });
+    M.rotular($('planta'), planta);   /* 02/12: o desenho com os níveis e paletes da planta de agora (mudada pelo painel) */
+    $('plantaNovos').innerHTML = M.novosHtml(planta, selecao);
+    ultimaMudanca = j.ajustes || null;
     selecaoMudou();
     primMontar();
+    editarMontar();
   } catch (e) {
     $('resumoMapa').textContent = ''; msg('msgMapa', '⚠️ o mapa não carregou: ' + e.message, 'erro');
     $('pRua').innerHTML = '<option value="">— o galpão não carregou: recarregue a página —</option>';
@@ -613,6 +624,7 @@ async function carregarMapa(){
 function selecaoMudou(){
   vezMapa++;
   document.querySelectorAll('#mapa .cel, #planta .pl').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));
+  document.querySelectorAll('#plantaNovos .pl-novo').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));   /* 02/12: os acrescentados pelo painel */
   const r = M.resumo(planta || [], selecao);
   $('resumoMapa').textContent = M.texto(r);
   if (!tamanhoManual) $('mTam').value = M.tamanhoPadrao(planta || [], selecao);
@@ -630,15 +642,96 @@ function tocarNoMapa(ev){
 }
 $('mapa').addEventListener('click', tocarNoMapa);
 $('planta').addEventListener('click', tocarNoMapa);
+$('plantaNovos').addEventListener('click', tocarNoMapa);
+
+/* ── 02/12 — A ✏️ PLANTA: o ADMIN muda o galpão pela tela (o dono: "depois tinha q ver uma forma de eu conseguir editar
+   isso já lá dentro do painel não? menos trabalho pra vc, mais autonomia aqui pra mim"). A aba só vem na página do admin
+   (quem decide é o servidor, que também recusa a mudança de quem não é admin). Três coisas: as medidas de um prédio
+   (níveis e paletes por nível), um prédio novo no fim de um lado da rua, e tirar o último que o painel acrescentou.
+   Depois de cada uma a planta é lida de novo — o mapa, a faixa, a 1ª impressão e o WMS passam a usar na hora. ── */
+let ultimaMudanca = null, mudandoPlanta = false, numerosProntos = false;
+const ePl = (id) => document.getElementById(id);
+function opcoesNumeros(de, ate, el){ let h = ''; for (let k = de; k <= ate; k++) h += '<option value="' + k + '">' + k + '</option>'; el.innerHTML = h; }
+function plantaPorCodigo(){ const o = {}; (planta || []).forEach((r) => r.impar.concat(r.par).forEach((p) => { o[p.codigo] = p; })); return o; }
+function editarMontar(){
+  if (!comEditor() || !planta) return;
+  const antes = ePl('ePredio').value, rua = ePl('nRua').value;
+  ePl('ePredio').innerHTML = '<option value="">— escolha o prédio —</option>' + planta.map((r) => '<optgroup label="Rua ' + esc(r.rua) + '">' +
+    r.impar.concat(r.par).sort((a, b) => a.predio - b.predio).map((p) => '<option value="' + esc(p.codigo) + '">' + esc(p.codigo + ' · ' + p.niveis + ' níveis × ' + p.aptos + (p.novo ? ' · acrescentado' : p.mudado ? ' · mudado' : '')) + '</option>').join('') + '</optgroup>').join('');
+  ePl('ePredio').value = antes;
+  ePl('nRua').innerHTML = planta.map((r) => '<option value="' + esc(r.rua) + '">Rua ' + esc(r.rua) + ' · ' + (r.tipo === 'estante' ? 'estante' : 'porta-palete') + '</option>').join('');
+  if (rua) ePl('nRua').value = rua;
+  if (!numerosProntos) { numerosProntos = true; opcoesNumeros(1, 12, ePl('eNiveis')); opcoesNumeros(1, 4, ePl('eAptos')); opcoesNumeros(1, 12, ePl('nNiveis')); opcoesNumeros(1, 4, ePl('nAptos')); ePl('nNiveis').value = '5'; ePl('nAptos').value = '2'; }
+  const u = ultimaMudanca || {};
+  ePl('eUltima').textContent = u.erro ? '⚠️ ' + u.erro : u.ultima ? 'Última mudança: ' + u.ultima.codigo + ' (' + ({ editar: 'medidas', novo: 'acrescentado', tirar: 'tirado' }[u.ultima.acao] || u.ultima.acao) + ')' + (u.ultima.por ? ' por ' + u.ultima.por : '') + ' em ' + new Date(u.ultima.em).toLocaleString('pt-BR') : '';
+  ePl('eUltima').className = 'msg' + (u.erro ? ' erro' : '');
+  editarEscolheu(); novoMudou();
+}
+/* o prédio escolhido: as medidas dele nos campos; o 🗑️ só pro último que o painel acrescentou num lado */
+function editarEscolheu(){
+  const p = plantaPorCodigo()[ePl('ePredio').value];
+  ePl('btESalvar').disabled = !p || mudandoPlanta;
+  if (!p) { ePl('eAgora').textContent = ''; ePl('btETirar').hidden = true; return; }
+  ePl('eNiveis').value = String(p.niveis); ePl('eAptos').value = String(p.aptos);
+  const lado = planta.find((r) => r.rua === p.rua)[p.lado];
+  ePl('btETirar').hidden = !(p.novo && lado[lado.length - 1].codigo === p.codigo);
+  ePl('eAgora').textContent = 'Hoje: ' + (p.tipo === 'estante' ? 'estante' : 'porta-palete') + ', lado ' + (p.lado === 'impar' ? 'ímpar' : 'par') + ', ' + p.niveis + ' níveis × ' + p.aptos + (p.tipo === 'estante' ? ' lugar(es)' : ' palete(s)') + ' por nível = ' + p.posicoes + ' posições.';
+}
+/* o prédio novo: o número é o seguinte do lado (depois do último) */
+function novoMudou(){
+  if (!comEditor() || !planta) return;
+  const r = planta.find((x) => x.rua === ePl('nRua').value), lado = ePl('nLado').value;
+  if (!r) { ePl('nQual').textContent = ''; return; }
+  const l = r[lado], num = l.length ? l[l.length - 1].predio + 2 : (lado === 'impar' ? 1 : 2);
+  ePl('nQual').textContent = 'Vai ser o ' + r.rua + '-' + String(num).padStart(2, '0') + (l.length ? ', depois do ' + l[l.length - 1].codigo : '') + ' (' + (r.tipo === 'estante' ? 'estante' : 'porta-palete') + ').';
+}
+/* as posições que somem (o que estiver contado nelas aparece no card do prédio, no WMS, pra mover) */
+function posicoesQueSaem(p, niveis, aptos){
+  const l = [];
+  for (let n = 1; n <= p.niveis; n++) for (let a = 1; a <= p.aptos; a++) if (n > niveis || a > aptos) l.push(p.codigo + '-' + String(n).padStart(2, '0') + '-' + String(a).padStart(2, '0'));
+  return l;
+}
+async function mudarPlanta(corpo, pergunta){
+  if (mudandoPlanta) return;
+  if (pergunta && !confirm(pergunta)) return;
+  mudandoPlanta = true; ['btESalvar', 'btNovo', 'btETirar'].forEach((b) => { ePl(b).disabled = true; });
+  msg('msgEditar', 'gravando…');
+  try {
+    const j = await api('/enderecos-planta-mudar', corpo);
+    const p = j.predio;
+    msg('msgEditar', j.igual ? 'Nada mudou: o ' + j.codigo + ' já é assim.' :
+      '✅ ' + (j.acao === 'tirar' ? j.codigo + ' tirado da planta' : j.codigo + ': ' + p.niveis + ' níveis × ' + p.aptos + ' por nível') +
+      (j.saiu.length ? ' · saíram ' + j.saiu.length + ' posições' : '') + (j.entrou.length ? ' · ' + j.entrou.length + ' posições novas — imprima as etiquetas delas na aba 🗺️ Mapa' : ''), 'ok');
+    await carregarMapa();
+  } catch (e) { msg('msgEditar', '⚠️ ' + e.message, 'erro'); }
+  finally { mudandoPlanta = false; ePl('btNovo').disabled = false; ePl('btETirar').disabled = false; editarEscolheu(); }
+}
+function plantaSalvar(){
+  const p = plantaPorCodigo()[ePl('ePredio').value];
+  if (!p) return;
+  const niveis = Number(ePl('eNiveis').value), aptos = Number(ePl('eAptos').value), saem = posicoesQueSaem(p, niveis, aptos);
+  mudarPlanta({ acao: 'editar', codigo: p.codigo, niveis, aptos }, saem.length ? 'O ' + p.codigo + ' vai ficar com ' + niveis + ' níveis × ' + aptos + ' por nível.\n\nSomem ' + saem.length + ' posições (' + saem.slice(0, 6).join(', ') + (saem.length > 6 ? '…' : '') + '). O que estiver contado nelas continua no WMS, no card do prédio, pra mover.\n\nConfirma?' : null);
+}
+function plantaNovo(){
+  const r = (planta || []).find((x) => x.rua === ePl('nRua').value);
+  if (!r) return;
+  mudarPlanta({ acao: 'novo', rua: r.rua, lado: ePl('nLado').value, niveis: Number(ePl('nNiveis').value), aptos: Number(ePl('nAptos').value) }, ePl('nQual').textContent + '\n\nAcrescentar com ' + ePl('nNiveis').value + ' níveis × ' + ePl('nAptos').value + ' por nível?');
+}
+function plantaTirar(){
+  const p = plantaPorCodigo()[ePl('ePredio').value];
+  if (!p) return;
+  mudarPlanta({ acao: 'tirar', codigo: p.codigo }, 'Tirar o ' + p.codigo + ' da planta? Somem as ' + p.posicoes + ' posições dele (o que estiver contado nelas continua no WMS pra mover).');
+}
 /* abre/fecha um painel pelo seu botão; quem manda é o aria-expanded do botão (o que o leitor de tela anuncia) */
 function abrirFechar(botao, painel){
   const abre = $(botao).getAttribute('aria-expanded') !== 'true';
   $(botao).setAttribute('aria-expanded', String(abre)); $(painel).hidden = !abre;
 }
 /* 02/12 — as ABAS: um quadro de cada vez (o que estava aberto fica guardado neste navegador; sem escolha, o mapa) */
-const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim'];
+const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar'];
+const comEditor = () => !!document.querySelector('#cartaEditar');   /* a aba ✏️ Planta só vem na página do admin */
 function verAba(qual){
-  const a = ABAS.indexOf(qual) >= 0 ? qual : 'mapa';
+  const a = ABAS.indexOf(qual) >= 0 && (qual !== 'editar' || comEditor()) ? qual : 'mapa';   /* a ✏️ Planta só existe pro admin */
   document.querySelectorAll('[data-painel]').forEach((q) => { q.hidden = q.dataset.painel !== a; });
   document.querySelectorAll('.modos [data-aba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === a)));
   try { localStorage.setItem('enderecos_aba', a); } catch (e) { /* sem armazenamento: só não lembra */ }

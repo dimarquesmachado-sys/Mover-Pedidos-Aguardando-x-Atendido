@@ -20,6 +20,7 @@ const ETQ = require('../lib/checkout/painel/etiqueta-endereco');
 const CTX = { save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, fillRect() {}, fillText() {},
   measureText: (t) => ({ width: String(t).length * 8 }), set font(v) {}, get font() { return ''; } };
 const tela = require('../lib/checkout/painel/enderecos');
+const MG = require('../lib/checkout/painel/mapa-galpao');
 const { lerPdf } = require('./_pdf-etiquetas-ler');
 /* os pontos de mentira da etiqueta (pro PDF): do tamanho do rolo de verdade, com o nome da etiqueta escrito nos primeiros
    bytes da imagem — dá pra ler, no arquivo baixado, qual etiqueta ficou em cada página */
@@ -79,7 +80,7 @@ function montar(opcoes) {
     websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => ['Zebra ZD220'] },
     configs: { create: (p) => ({ p }) }, print: async (cfg, d) => { impressos.push(d[0].data); destinos.push(cfg.p); },
   };
-  const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
+  const html = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), { admin: !!o.admin });   /* 02/12: a aba ✏️ Planta só na do admin */
   /* os botões da planta desenhada, do HTML que a rota entrega */
   const desenho = Object.assign(new El('desenho'), { style: { setProperty(k, v) { this[k] = v; } } });   /* as variáveis --ex/--ey ficam no style, como no navegador */
   desenho.dataset.moldura = /data-moldura="([^"]+)"/.exec(html)[1];
@@ -88,7 +89,7 @@ function montar(opcoes) {
   const ancoras = [], blobs = {};   /* os arquivos que a tela entrega ao navegador */
   const document = {
     getElementById: el, createElement: (t) => { const e = new El(t); if (t === 'a') ancoras.push(e); return e; }, body: new El('body'),
-    querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : null),
+    querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '#cartaEditar' ? (html.includes('id="cartaEditar"') ? el('cartaEditar') : null) : null),
     querySelectorAll: (sel) => (sel === '#planta .pl' ? botoesPlanta : sel === '#mapa .cel, #planta .pl' ? celulas().concat(botoesPlanta) : []),
   };
   el('plantaRolagem').clientWidth = o.largura || 946; el('planta').style = {}; el('planta').topoNaPagina = o.topoPlanta || 0;
@@ -98,7 +99,7 @@ function montar(opcoes) {
     addEventListener: (t, f) => { ouvintesJanela[t] = f; },
     Blob: global.Blob, Response: global.Response, CompressionStream: global.CompressionStream,
     URL: { createObjectURL: (b) => { const u = 'blob:' + (Object.keys(blobs).length + 1); blobs[u] = b; return u; }, revokeObjectURL() {} },
-    setTimeout: (f, ms) => { if (!ms) setImmediate(f); return 0; } };
+    setTimeout: (f, ms) => { if (!ms) setImmediate(f); return 0; }, confirm: (q) => { (o.perguntas || []).push(q); return o.confirma !== false; } };
   caixa.window = caixa;
   vm.createContext(caixa);
   const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -112,7 +113,7 @@ function montar(opcoes) {
     const pdf = lerPdf(Buffer.from(await blobs[a.href].arrayBuffer()));
     return { nome: a.download, paginas: pdf.paginas.map((pg) => pg.dados.subarray(0, pg.dados.indexOf(0)).toString()), mm: [...new Set(pdf.paginas.map((p) => p.larguraMm + 'x' + p.alturaMm))], titulo: pdf.titulo };
   }));
-  return { caixa, el, chamadas, desenhados, impressos, destinos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela, baixados };
+  return { caixa, el, chamadas, desenhados, impressos, destinos, resposta, botoesPlanta, desenho, guardado, ouvintesJanela, baixados, html };
 }
 
 const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
@@ -807,6 +808,80 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     await folga();
     const z = x.botoesPlanta.find((b) => b.dataset.predio === 'Z-99'), a = x.botoesPlanta.find((b) => b.dataset.predio === 'A-02');
     assert.deepStrictEqual([z.disabled, z.title, a.disabled], [true, 'Z-99: fora da planta', false]);
+  }
+
+  /* ═══ 02/12 — A ✏️ PLANTA (só admin): o dono muda o galpão pela tela ("menos trabalho pra vc, mais autonomia aqui pra mim").
+     A aba e o quadro só vêm na página do admin; o estoquista não tem nem como chegar (e a rota recusa). No admin: escolher o
+     prédio põe as medidas dele nos campos; salvar pergunta antes quando posições somem, manda a mudança e lê a planta de
+     novo; prédio novo diz o número que vai ter; o 🗑️ só aparece no último acrescentado do lado; a fila dos acrescentados
+     vai embaixo do desenho e marca/desmarca como o desenho ═══ */
+  { const est = montar();
+    assert.ok(!est.html.includes('id="cartaEditar"') && !est.html.includes('data-aba="editar"'), 'estoquista: sem a aba');
+    est.caixa.verAba('editar'); assert.strictEqual(est.guardado.enderecos_aba, 'mapa', 'estoquista com a aba guardada: vai pro mapa');
+    const perguntas = [];
+    const adm = montar({ admin: true, perguntas });
+    const { el: e2, caixa: w2 } = adm;
+    assert.deepStrictEqual([...adm.html.matchAll(/role="tab" data-aba="([a-z]+)"/g)].map((m) => m[1]), ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar']);
+    const ab = (re) => adm.chamadas.filter((c) => !c.feita && re.test(c.url));
+    const resp = (c, st, obj) => { c.feita = true; c.res(adm.resposta(st, obj)); };
+    let ruasAgora = P.ruas();
+    const plantaCom = (mexe) => { ruasAgora = JSON.parse(JSON.stringify(ruasAgora)); mexe(ruasAgora); return ruasAgora; };
+    resp(ab(/\/enderecos-planta$/)[0], 200, { ok: true, ruas: ruasAgora, totais: P.totais(), ajustes: { erro: null, ultima: { em: '2026-12-02T20:00:00.000Z', por: 'chefe', acao: 'editar', codigo: 'B-04' } } });
+    await folga();
+    w2.verAba('editar'); assert.strictEqual(adm.guardado.enderecos_aba, 'editar');
+    assert.ok(e2('ePredio').innerHTML.includes('<optgroup label="Rua B">') && e2('ePredio').innerHTML.includes('<option value="B-04">B-04 · 6 níveis × 2</option>'), 'os prédios, por rua');
+    assert.ok(/^Última mudança: B-04 \(medidas\) por chefe em /.test(e2('eUltima').textContent), e2('eUltima').textContent);
+    assert.deepStrictEqual([e2('btESalvar').disabled, e2('eAgora').textContent], [true, ''], 'nada escolhido: nada a salvar');
+    e2('ePredio').value = 'B-04'; w2.editarEscolheu();
+    assert.deepStrictEqual([e2('eNiveis').value, e2('eAptos').value, e2('btESalvar').disabled, e2('btETirar').hidden, e2('eAgora').textContent],
+      ['6', '2', false, true, 'Hoje: porta-palete, lado par, 6 níveis × 2 palete(s) por nível = 12 posições.']);
+    /* salvar com posições sumindo: pergunta antes; "não" = nada vai */
+    e2('eNiveis').value = '5';
+    const nao = montar({ admin: true, confirma: false });
+    resp(nao.chamadas.find((c) => /\/enderecos-planta$/.test(c.url)), 200, { ok: true, ruas: P.ruas(), totais: P.totais(), ajustes: { erro: null, ultima: null } }); await folga();
+    nao.el('ePredio').value = 'B-04'; nao.caixa.editarEscolheu(); nao.el('eNiveis').value = '5'; nao.caixa.plantaSalvar(); await folga();
+    assert.strictEqual(nao.chamadas.filter((c) => /planta-mudar/.test(c.url)).length, 0, 'disse não: nada foi mandado');
+    w2.plantaSalvar(); await folga();
+    assert.ok(/^O B-04 vai ficar com 5 níveis × 2 por nível\.\n\nSomem 2 posições \(B-04-06-01, B-04-06-02\)/.test(perguntas[0]), perguntas[0]);
+    let [mu] = ab(/\/enderecos-planta-mudar$/);
+    assert.deepStrictEqual(mu.corpo, { acao: 'editar', codigo: 'B-04', niveis: 5, aptos: 2 });
+    assert.deepStrictEqual([e2('btESalvar').disabled, e2('btNovo').disabled, e2('msgEditar').textContent], [true, true, 'gravando…'], 'uma mudança por vez');
+    resp(mu, 200, { ok: true, acao: 'editar', codigo: 'B-04', predio: Object.assign(P.predio('B-04'), { niveis: 5, posicoes: 10, mudado: true }), saiu: ['B-04-06-01', 'B-04-06-02'], entrou: [] });
+    await folga();
+    const relida = ab(/\/enderecos-planta$/);
+    assert.strictEqual(relida.length, 1, 'depois de mudar, a planta é lida de novo');
+    resp(relida[0], 200, { ok: true, ruas: plantaCom((rs) => { const p = rs.find((x) => x.rua === 'B').par.find((q) => q.codigo === 'B-04'); p.niveis = 5; p.posicoes = 10; p.mudado = true; }), totais: P.totais(), ajustes: { erro: null, ultima: null } });
+    await folga();
+    assert.strictEqual(e2('msgEditar').textContent, '✅ B-04: 5 níveis × 2 por nível · saíram 2 posições');
+    assert.ok(e2('ePredio').innerHTML.includes('<option value="B-04">B-04 · 5 níveis × 2 · mudado</option>') && e2('ePredio').value === 'B-04' && e2('btESalvar').disabled === false, 'a lista com a medida nova, o prédio continua escolhido');
+    /* erro da rota: aparece, e dá pra tentar de novo */
+    e2('eNiveis').value = '4'; w2.plantaSalvar(); await folga();
+    resp(ab(/\/enderecos-planta-mudar$/)[0], 409, { ok: false, erro: 'a planta mudada pelo painel está ilegível (x) — nada foi mudado; chame o suporte' }); await folga();
+    assert.deepStrictEqual([e2('msgEditar').textContent, e2('btESalvar').disabled, ab(/\/enderecos-planta$/).length], ['⚠️ a planta mudada pelo painel está ilegível (x) — nada foi mudado; chame o suporte', false, 0]);
+    /* prédio novo: o número que vai ter; acrescentar manda a rua, o lado e as medidas */
+    e2('nRua').value = 'F'; e2('nLado').value = 'par'; w2.novoMudou();
+    assert.strictEqual(e2('nQual').textContent, 'Vai ser o F-02 (porta-palete).');
+    e2('nLado').value = 'impar'; w2.novoMudou();
+    assert.strictEqual(e2('nQual').textContent, 'Vai ser o F-03, depois do F-01 (porta-palete).');
+    e2('nNiveis').value = '3'; e2('nAptos').value = '1'; w2.plantaNovo(); await folga();
+    assert.ok(perguntas[perguntas.length - 1].startsWith('Vai ser o F-03, depois do F-01 (porta-palete).\n\nAcrescentar com 3 níveis × 1 por nível?'));
+    [mu] = ab(/\/enderecos-planta-mudar$/);
+    assert.deepStrictEqual(mu.corpo, { acao: 'novo', rua: 'F', lado: 'impar', niveis: 3, aptos: 1 });
+    resp(mu, 200, { ok: true, acao: 'novo', codigo: 'F-03', predio: { codigo: 'F-03', niveis: 3, aptos: 1 }, saiu: [], entrou: ['F-03-01-01', 'F-03-02-01', 'F-03-03-01'] }); await folga();
+    resp(ab(/\/enderecos-planta$/)[0], 200, { ok: true, ruas: plantaCom((rs) => { rs.find((x) => x.rua === 'F').impar.push({ codigo: 'F-03', rua: 'F', predio: 3, lado: 'impar', tipo: 'palete', niveis: 3, aptos: 1, posicoes: 3, novo: true }); }), totais: P.totais(), ajustes: { erro: null, ultima: null } });
+    await folga();
+    assert.strictEqual(e2('msgEditar').textContent, '✅ F-03: 3 níveis × 1 por nível · 3 posições novas — imprima as etiquetas delas na aba 🗺️ Mapa');
+    assert.strictEqual(e2('plantaNovos').innerHTML, MG.novosHtml(ruasAgora, []), 'a fila dos acrescentados embaixo do desenho');
+    assert.ok(e2('plantaNovos').innerHTML.includes('data-predio="F-03"'));
+    /* tocar na fila marca pra imprimir, como no desenho */
+    e2('plantaNovos').ouvintes.click({ target: { closest: () => ({ dataset: { predio: 'F-03' } }) } });
+    assert.strictEqual(e2('resumoMapa').textContent, '1 prédio · 3 posições');
+    /* o 🗑️: só no último acrescentado do lado; pergunta e manda o tirar */
+    e2('ePredio').value = 'F-01'; w2.editarEscolheu(); assert.strictEqual(e2('btETirar').hidden, true, 'o medido não tem 🗑️');
+    e2('ePredio').value = 'F-03'; w2.editarEscolheu(); assert.strictEqual(e2('btETirar').hidden, false);
+    w2.plantaTirar(); await folga();
+    assert.ok(perguntas[perguntas.length - 1].startsWith('Tirar o F-03 da planta? Somem as 3 posições dele'));
+    assert.deepStrictEqual(ab(/\/enderecos-planta-mudar$/)[0].corpo, { acao: 'tirar', codigo: 'F-03' });
   }
 
   terminou = true;

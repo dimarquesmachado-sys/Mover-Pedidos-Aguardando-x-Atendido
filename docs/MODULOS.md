@@ -28,7 +28,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/galpao-enderecos.js` — endereços do galpão (Rua-Prédio-Nível-Apartamento): formato, faixa, código de barras e o cadastro do que foi impresso.
 - `lib/galpao-estoque.js` — o que está contado em cada endereço do galpão, por empresa: lançar, mover, desfazer o último lançamento e a referência da aprovação.
 - `lib/galpao-historico.js` — o histórico dos lançamentos do galpão: um arquivo por empresa, só de acrescentar, lido do fim, com filtro e página.
-- `lib/galpao-planta.js` — a planta do galpão: cada rua, cada prédio, quantos níveis e apartamentos.
+- `lib/galpao-planta.js` — a planta do galpão: cada rua, cada prédio, quantos níveis e apartamentos (com o que o admin mudou pelo painel por cima).
+- `lib/galpao-planta-ajustes.js` — o que o admin mudou na planta pela tela (medidas de prédio, prédio novo no fim do lado): lê, confere e grava em /data.
 - `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.
 - `lib/importar-pedido-ml.js` — importa no Bling uma venda do ML que não chegou (usado pelo conserto do canário).
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.

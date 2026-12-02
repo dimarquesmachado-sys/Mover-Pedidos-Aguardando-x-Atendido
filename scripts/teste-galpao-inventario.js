@@ -1832,6 +1832,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       th.el('hist').innerHTML.includes('<span class="hi-nome">Lixa 80 <span class="ids">SKU lixa-80 · EAN 789001</span></span>') && th.el('hist').innerHTML.includes('data-ean="789001"'), th.el('hist').innerHTML);
   }
 
+  /* 02/12 — os prédios que o admin ACRESCENTOU pelo painel (lib/galpao-planta-ajustes) não estão no desenho: vão numa fila
+     embaixo dele, com o data-predio — tocar abre o card do prédio como no desenho; a cor de "tem coisa contada" e o aceso
+     do aberto valem pra eles também */
+  { const comNovo = P.ruas(); comNovo.find((x) => x.rua === 'B').impar.push({ codigo: 'B-21', rua: 'B', predio: 21, lado: 'impar', tipo: 'palete', niveis: 4, aptos: 2, posicoes: 8, novo: true });
+    const t = montar({ rotas: { '/enderecos-planta': () => ({ ok: true, ruas: comNovo }), '/localizacao-tudo': () => ({ ok: true, produtos: [{ sku: 'N', nome: 'N', locais: [{ endereco: 'B-21-02-01', qtd: 3 }] }] }) } });
+    await folga();
+    assert.strictEqual(t.el('plantaNovos').innerHTML, require('../lib/checkout/painel/mapa-galpao').novosHtml(comNovo, []));
+    assert.ok(t.el('plantaNovos').innerHTML.includes('<button type="button" class="pl-novo" data-predio="B-21"'));
+    t.el('plantaNovos').ouvintes.click(toque({ predio: 'B-21' })); await folga();
+    assert.deepStrictEqual([t.el('predio').hidden, vista(t)[0]], [false, 'B-21'], 'tocar na fila abre o card do prédio novo');
+    assert.ok(/NÍVEL 04/.test(t.el('predio').innerHTML) && !/NÍVEL 05/.test(t.el('predio').innerHTML), 'com as medidas da planta mudada'); }
+
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });
