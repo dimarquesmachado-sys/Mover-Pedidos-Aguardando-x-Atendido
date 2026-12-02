@@ -27,8 +27,8 @@
   {
    "nome": "v4 abrir sem levar o foco pro Para",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  para.focus();",
-   "para": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));"
+   "de": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  semTeclado(para);\n  para.focus();",
+   "para": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  semTeclado(para);"
   },
   {
    "nome": "v5 a lista abre sem o prédio em que a pessoa está",

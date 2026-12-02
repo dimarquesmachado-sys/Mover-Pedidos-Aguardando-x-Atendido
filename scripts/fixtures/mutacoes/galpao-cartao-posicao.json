@@ -1,0 +1,538 @@
+{
+ "origem": "O cartão da posição e do prédio (01/12 — o dono): \"cria um botão nesse card dos prédios de andar […] avançar nos próximos prédios ou voltar\" e \"muda também ali no mapa\"; \"quando clicar em deletar, dá um aviso diferente de alerta mais claro, algum vermelho diferente na tela, dizendo que vai apagar toda quantidade do produto naquela posição\"; \"mesma ideia pro deletar do mover produto\"; \"tem como cair na busca sem chamar o teclado do celular?\"; \"quando quero esconder, fica só branco, deixa melhor visível o botão\"; \"as instruções embaixo no final, melhora […] um botão barrinha clicável que abre as instruções. Instruções de Operação\"",
+ "_nota": "inventario-galpao.js (vizinhos, andarHtml, vistaPredio) e localizacao.html (andarPredio e a altura segurada, a caixa de confirmação, tirar/apagar, perguntarMover nos dois Mover, semTeclado, as Instruções de Operação, o Esconder e a marcação da caixa)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o \"anterior\" é o de depois",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "          v.anterior = i > 0 ? l[i - 1].codigo : null;",
+   "para": "          v.anterior = i < l.length - 1 ? l[i + 1].codigo : null;"
+  },
+  {
+   "nome": "a2 nunca tem próximo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "          v.proximo = i < l.length - 1 ? l[i + 1].codigo : null;",
+   "para": "          v.proximo = null;"
+  },
+  {
+   "nome": "a3 o próximo pula um prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "          v.proximo = i < l.length - 1 ? l[i + 1].codigo : null;",
+   "para": "          v.proximo = i < l.length - 2 ? l[i + 2].codigo : null;"
+  },
+  {
+   "nome": "a4 em frente do par é o ímpar seguinte (02 ↔ 03)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "          var par = lado === 'impar' ? l[i].predio + 1 : l[i].predio - 1;",
+   "para": "          var par = l[i].predio + 1;"
+  },
+  {
+   "nome": "a5 o \"em frente\" procurado do mesmo lado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "          var f = r[lado === 'impar' ? 'par' : 'impar'].filter(",
+   "para": "          var f = r[lado].filter("
+  },
+  {
+   "nome": "a6 os vizinhos na ordem em que a planta chega (sem ordenar)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        var l = r[lado].slice().sort(function (x, y) { return x.predio - y.predio; });\n        for (var i = 0; i < l.length; i++) {\n          if (l[i].codigo !== codigo) continue;",
+   "para": "        var l = r[lado].slice();\n        for (var i = 0; i < l.length; i++) {\n          if (l[i].codigo !== codigo) continue;"
+  },
+  {
+   "nome": "a7 o botão sem destino continua aceso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ": ' disabled aria-label=\"' + esc(falta) + '\"') + '>' +",
+   "para": ": ' aria-label=\"' + esc(falta) + '\"') + '>' +"
+  },
+  {
+   "nome": "a8 o código do vizinho sem escapar no botão",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(cod ? ' data-predio=\"' + esc(cod) + '\" aria-label=\"",
+   "para": "(cod ? ' data-predio=\"' + cod + '\" aria-label=\""
+  },
+  {
+   "nome": "a9 o card do prédio sem os botões de andar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (o.vizinhos) h += andarHtml(o.vizinhos);\n",
+   "para": ""
+  },
+  {
+   "nome": "a10 o \"em frente\" sem dizer que é em frente",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(sentido === 'frente' ? '<small>em frente</small>' : '') + '</span>' +",
+   "para": "'</span>' +"
+  },
+  {
+   "nome": "a11 os botões fora de ordem (em frente primeiro)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      bt('anterior', v.anterior, 'Prédio anterior, do mesmo lado', 'Não tem prédio antes deste, deste lado') +\n      bt('frente', v.frente, 'Prédio em frente, do outro lado do corredor', 'Não tem prédio em frente a este') +",
+   "para": "      bt('frente', v.frente, 'Prédio em frente, do outro lado do corredor', 'Não tem prédio em frente a este') +\n      bt('anterior', v.anterior, 'Prédio anterior, do mesmo lado', 'Não tem prédio antes deste, deste lado') +"
+  },
+  {
+   "nome": "a12 os botões de andar com outra ação (o clique não anda)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<button type=\"button\" data-acao=\"andar\" data-andar=\"' + sentido + '\"'",
+   "para": "'<button type=\"button\" data-acao=\"abrir-predio\" data-andar=\"' + sentido + '\"'"
+  },
+  {
+   "nome": "b1 o card do prédio não recebe os vizinhos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "lista: listaAberta,\n    vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));",
+   "para": "lista: listaAberta }, avisoTudo()));"
+  },
+  {
+   "nome": "b2 os vizinhos de outro prédio no card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));",
+   "para": "vizinhos: INV.vizinhos(planta, 'A-02') }, avisoTudo()));"
+  },
+  {
+   "nome": "b3 o botão de andar não está ligado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);\n",
+   "para": ""
+  },
+  {
+   "nome": "b4 depois de andar o foco se perde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (bt) bt.focus({ preventScroll: true });\n}\n",
+   "para": "}\n"
+  },
+  {
+   "nome": "b5 o foco no botão puxa a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (bt) bt.focus({ preventScroll: true });\n}\n",
+   "para": "  if (bt) bt.focus();\n}\n"
+  },
+  {
+   "nome": "b6 o foco vai sempre pro 1º botão (não pro do sentido)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('predio').querySelector('.pp-andar [data-andar=\"' + sentido + '\"]:not([disabled])') || $('predio').querySelector('.pp-andar button:not([disabled])');",
+   "para": "$('predio').querySelector('.pp-andar button:not([disabled])');"
+  },
+  {
+   "nome": "b7 na ponta (sem botão no sentido) ninguém recebe o foco",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ":not([disabled])') || $('predio').querySelector('.pp-andar button:not([disabled])');",
+   "para": ":not([disabled])');"
+  },
+  {
+   "nome": "b8 andando, o lugar do card encolhe",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n",
+   "para": ""
+  },
+  {
+   "nome": "b9 a altura segurada arredondada pra baixo (encolhe 1 ponto)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n",
+   "para": "  if (alturaAntes > 0) d.style.minHeight = Math.floor(alturaAntes) + 'px';\n"
+  },
+  {
+   "nome": "b10 segura altura mesmo sem medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n",
+   "para": "  d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n"
+  },
+  {
+   "nome": "b11 abrir um prédio por outro caminho não solta a altura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const p = porCodigo[cod]; if (!p) return;\n  soltarAltura();\n",
+   "para": "  const p = porCodigo[cod]; if (!p) return;\n"
+  },
+  {
+   "nome": "b12 fechar o prédio não solta a altura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function fecharVista(){\n  soltarAltura();\n",
+   "para": "function fecharVista(){\n"
+  },
+  {
+   "nome": "b13 abrir uma rua não solta a altura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function abrirGrupo(titulo, codigos, chave){\n  soltarAltura();\n",
+   "para": "function abrirGrupo(titulo, codigos, chave){\n"
+  },
+  {
+   "nome": "b14 buscar um produto não solta a altura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    predioAberto = null; $('predio').hidden = true; soltarAltura();",
+   "para": "    predioAberto = null; $('predio').hidden = true;"
+  },
+  {
+   "nome": "b15 no ☰ Mapa o card não acompanha a fileira do prédio novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    detalheEm(cel ? cel.closest('.lado, .rua-cab') : null);\n  }\n  abrirPredio(cod);",
+   "para": "    detalheEm(null);\n  }\n  abrirPredio(cod);"
+  },
+  {
+   "nome": "b16 fora do ☰ Mapa o card é levado pra fileira",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (d.parentNode !== $('casaDetalhe')) {\n    const cel = Array.from(",
+   "para": "  if (true) {\n    const cel = Array.from("
+  },
+  {
+   "nome": "b17 andar não abre o prédio novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    detalheEm(cel ? cel.closest('.lado, .rua-cab') : null);\n  }\n  abrirPredio(cod);",
+   "para": "    detalheEm(cel ? cel.closest('.lado, .rua-cab') : null);\n  }"
+  },
+  {
+   "nome": "c1 o foco da caixa nasce no \"Sim\" (um Enter confirma)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('caixa').hidden = false;\n  $('caixaNao').focus();",
+   "para": "  $('caixa').hidden = false;\n  $('caixaSim').focus();"
+  },
+  {
+   "nome": "c2 a caixa não aparece",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('caixa').hidden = false;\n  $('caixaNao').focus();",
+   "para": "  $('caixaNao').focus();"
+  },
+  {
+   "nome": "c3 cancelar também faz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (sim) return c.feito();",
+   "para": "  return c.feito();"
+  },
+  {
+   "nome": "c4 a caixa fechada ainda responde ao \"Sim\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  caixaAberta = null; $('caixa').hidden = true; $('caixaTxt').innerHTML = '';",
+   "para": "  $('caixa').hidden = true; $('caixaTxt').innerHTML = '';"
+  },
+  {
+   "nome": "c5 a caixa não some ao fechar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  caixaAberta = null; $('caixa').hidden = true; $('caixaTxt').innerHTML = '';",
+   "para": "  caixaAberta = null; $('caixaTxt').innerHTML = '';"
+  },
+  {
+   "nome": "c6 o texto da pergunta anterior fica na caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  caixaAberta = null; $('caixa').hidden = true; $('caixaTxt').innerHTML = '';",
+   "para": "  caixaAberta = null; $('caixa').hidden = true;"
+  },
+  {
+   "nome": "c7 cancelar não devolve o foco",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c.volta && c.volta.focus) c.volta.focus();\n",
+   "para": ""
+  },
+  {
+   "nome": "c8 o botão Sim cancela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('caixaSim').addEventListener('click', () => fecharCaixa(true));",
+   "para": "$('caixaSim').addEventListener('click', () => fecharCaixa(false));"
+  },
+  {
+   "nome": "c9 o botão Cancelar confirma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('caixaNao').addEventListener('click', () => fecharCaixa(false));",
+   "para": "$('caixaNao').addEventListener('click', () => fecharCaixa(true));"
+  },
+  {
+   "nome": "c10 qualquer toque dentro do quadro cancela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ev) => { if (ev.target === $('caixa')) fecharCaixa(false); });",
+   "para": "(ev) => { fecharCaixa(false); });"
+  },
+  {
+   "nome": "c11 tocar fora do quadro CONFIRMA",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ev) => { if (ev.target === $('caixa')) fecharCaixa(false); });",
+   "para": "(ev) => { if (ev.target === $('caixa')) fecharCaixa(true); });"
+  },
+  {
+   "nome": "c12 tocar fora do quadro não fecha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ev) => { if (ev.target === $('caixa')) fecharCaixa(false); });",
+   "para": "(ev) => { });"
+  },
+  {
+   "nome": "c13 o Esc confirma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (ev.key === 'Escape') { ev.preventDefault(); fecharCaixa(false); }",
+   "para": "  if (ev.key === 'Escape') { ev.preventDefault(); fecharCaixa(true); }"
+  },
+  {
+   "nome": "c14 o Esc não fecha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (ev.key === 'Escape') { ev.preventDefault(); fecharCaixa(false); }\n  else if (ev.key === 'Tab')",
+   "para": "  if (ev.key === 'Tab')"
+  },
+  {
+   "nome": "c15 o Tab sai da caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (ev.key === 'Tab') { ev.preventDefault(); (document.activeElement === $('caixaSim') ? $('caixaNao') : $('caixaSim')).focus(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "c16 o Tab não chega no Cancelar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(document.activeElement === $('caixaSim') ? $('caixaNao') : $('caixaSim')).focus(); }",
+   "para": "$('caixaSim').focus(); }"
+  },
+  {
+   "nome": "c17 qualquer tecla fecha a caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (ev.key === 'Escape') { ev.preventDefault(); fecharCaixa(false); }",
+   "para": "  if (ev.key !== 'Tab') { ev.preventDefault(); fecharCaixa(false); }"
+  },
+  {
+   "nome": "c18 o nome do produto sem escapar na caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<span>' + esc(p.nome || p.sku) + '<span class=\"ids\">SKU ' + esc(p.sku) + '</span></span></div>';",
+   "para": "'<span>' + (p.nome || p.sku) + '<span class=\"ids\">SKU ' + esc(p.sku) + '</span></span></div>';"
+  },
+  {
+   "nome": "d1 o 🗑️ apaga direto, sem perguntar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(x.qtd === 1 ? 'a 1 un.' : 'as ' + x.qtd + ' un.'), feito: () => apagar(x, cod, vez) });",
+   "para": "(x.qtd === 1 ? 'a 1 un.' : 'as ' + x.qtd + ' un.'), feito: apagar(x, cod, vez) });"
+  },
+  {
+   "nome": "d2 a caixa de apagar sem o vermelho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  perguntar({ tipo: 'perigo', titulo: '🗑️ Apagar TUDO deste produto nesta posição?',",
+   "para": "  perguntar({ tipo: 'atencao', titulo: '🗑️ Apagar TUDO deste produto nesta posição?',"
+  },
+  {
+   "nome": "d3 a caixa não diz quanto vai apagar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<p>Vai apagar <b>toda a quantidade — ' + esc(x.qtd) + ' un.</b> — deste produto",
+   "para": "'<p>Vai apagar <b>a quantidade</b> deste produto"
+  },
+  {
+   "nome": "d4 a caixa não diz de qual posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " — deste produto contada em <b>' + esc(cod) + '</b>. ' +",
+   "para": " — deste produto. ' +"
+  },
+  {
+   "nome": "d5 \"as 1 un.\" (sem o singular)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(x.qtd === 1 ? 'a 1 un.' : 'as ' + x.qtd + ' un.'), feito:",
+   "para": "('as ' + x.qtd + ' un.'), feito:"
+  },
+  {
+   "nome": "d6 a tela mudou com a caixa aberta e apaga assim mesmo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não apaga o que não está mais à vista */\n",
+   "para": ""
+  },
+  {
+   "nome": "d7 o \"Sim\" manda outra quantidade (não zero)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 0 });\n      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '",
+   "para": "      const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 1 });\n      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '"
+  },
+  {
+   "nome": "d8 produto que não está na lista abre a caixa (e quebra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function tirar(i){\n  if (!atual || !atual.itens[i]) return;\n",
+   "para": "function tirar(i){\n  if (!atual) return;\n"
+  },
+  {
+   "nome": "d9 o botão do 🗑️ não está ligado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'tirar') tirar(i);\n",
+   "para": ""
+  },
+  {
+   "nome": "e1 o Mover da posição move direto, sem perguntar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  perguntarMover(x, cod, para, Number(v), x.qtd, async () => {",
+   "para": "  ((p, de, pa, n, tinha, feito) => feito())(x, cod, para, Number(v), x.qtd, async () => {"
+  },
+  {
+   "nome": "e2 o \"Mover daqui\" do produto move direto, sem perguntar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  perguntarMover(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {",
+   "para": "  ((p, de, pa, n, tinha, feito) => feito())(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {"
+  },
+  {
+   "nome": "e3 Mover da posição: a tela mudou com a caixa aberta e move assim mesmo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: cod,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: cod,"
+  },
+  {
+   "nome": "e4 Mover daqui: a tela mudou com a caixa aberta e move assim mesmo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,"
+  },
+  {
+   "nome": "e5 a caixa do mover diz \"ficam\" o que tinha (não o que sobra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const resto = tinha - n;\n",
+   "para": "  const resto = tinha;\n"
+  },
+  {
+   "nome": "e6 \"ficam 1\" (sem o singular)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(resto ? (resto === 1 ? 'fica 1' : 'ficam ' + resto) : 'não fica nenhuma')",
+   "para": "(resto ? 'ficam ' + resto : 'não fica nenhuma')"
+  },
+  {
+   "nome": "e7 levando tudo, a caixa não avisa que a origem fica sem o produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      (resto ? '' : '<p><b>⚠️ ' + esc(de) + ' fica SEM este produto.</b></p>'),",
+   "para": "      '',"
+  },
+  {
+   "nome": "e8 a caixa avisa \"fica SEM\" mesmo sobrando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      (resto ? '' : '<p><b>⚠️ ' + esc(de) + ' fica SEM este produto.</b></p>'),",
+   "para": "      ('<p><b>⚠️ ' + esc(de) + ' fica SEM este produto.</b></p>'),"
+  },
+  {
+   "nome": "e9 o destino na caixa como foi digitado (minúsculo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "e pôr em <b>' + esc(para.toUpperCase()) + '</b>.</p>' +",
+   "para": "e pôr em <b>' + esc(para) + '</b>.</p>' +"
+  },
+  {
+   "nome": "e10 a caixa do mover vermelha (como a de apagar)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  perguntar({ tipo: 'atencao', titulo: '➡️ Mover este produto?',",
+   "para": "  perguntar({ tipo: 'perigo', titulo: '➡️ Mover este produto?',"
+  },
+  {
+   "nome": "e11 o \"Sim, mover\" sem dizer quantas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    sim: '➡️ Sim, mover ' + n, feito });",
+   "para": "    sim: '➡️ Sim, mover', feito });"
+  },
+  {
+   "nome": "e12 o Mover daqui sem o nome do produto na caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    produtoAtual = { sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais };",
+   "para": "    produtoAtual = { sku: p.sku, consulta: q, locais: j.locais };"
+  },
+  {
+   "nome": "f1 o campo de bipar nasce chamando o teclado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  c.dataset.semTeclado = '1';\n  c.setAttribute('inputmode', 'none');\n",
+   "para": "  c.dataset.semTeclado = '1';\n"
+  },
+  {
+   "nome": "f2 o toque da pessoa não pede o teclado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (focado) c.blur();\n    c.setAttribute('inputmode', 'text');\n",
+   "para": "    if (focado) c.blur();\n"
+  },
+  {
+   "nome": "f3 saiu do campo e ele continua chamando o teclado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));",
+   "para": "  c.addEventListener('blur', () => {});"
+  },
+  {
+   "nome": "f4 campo já com o foco: o toque não solta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (focado) c.blur();\n",
+   "para": ""
+  },
+  {
+   "nome": "f5 campo já com o foco: o toque não pega de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (focado) c.focus();\n",
+   "para": ""
+  },
+  {
+   "nome": "f6 o campo é ligado de novo a cada desenho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!c || c.dataset.semTeclado) return;",
+   "para": "  if (!c) return;"
+  },
+  {
+   "nome": "f7 a busca de cima chama o teclado ao abrir a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "semTeclado($('fIr'));\n$('fIr').focus();",
+   "para": "$('fIr').focus();"
+  },
+  {
+   "nome": "f8 o bipar-produto da posição chama o teclado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  semTeclado($('fAdd'));\n",
+   "para": ""
+  },
+  {
+   "nome": "f9 o \"Para\" do Mover da posição chama o teclado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  semTeclado(para);\n  para.focus();",
+   "para": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  para.focus();"
+  },
+  {
+   "nome": "f10 o \"Para\" do Mover daqui chama o teclado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });\n  semTeclado(para);\n",
+   "para": "  q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });\n"
+  },
+  {
+   "nome": "f11 o \"Quantas\" do Mover fica sem o teclado numérico",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  semTeclado(para);\n  para.focus();",
+   "para": "  ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));\n  semTeclado(para); semTeclado(s.querySelector('.qm'));\n  para.focus();"
+  },
+  {
+   "nome": "g1 as instruções já abertas ao abrir a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<details class=\"carta dica instr\" id=\"instrucoes\">",
+   "para": "<details class=\"carta dica instr\" id=\"instrucoes\" open>"
+  },
+  {
+   "nome": "g2 a barrinha com outro nome",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<summary><span>📖 Instruções de Operação</span>",
+   "para": "<summary><span>📖 Ajuda</span>"
+  },
+  {
+   "nome": "g3 o deletar sem dizer que apaga TUDO",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>",
+   "para": "<li><b>🗑️ Não está aqui (deletar)</b> — tira o produto.</li>"
+  },
+  {
+   "nome": "g4 os passos de contar fora de ordem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        <li>Bipe o <b>produto</b> que está lá.</li>\n        <li>Lance <b>quanto tem NAQUELA posição</b>: bipe cada unidade, ou digite o total e Enter.</li>\n",
+   "para": "        <li>Lance <b>quanto tem NAQUELA posição</b>: bipe cada unidade, ou digite o total e Enter.</li>\n        <li>Bipe o <b>produto</b> que está lá.</li>\n"
+  },
+  {
+   "nome": "g5 o \"Esconder\" volta a ficar só com a borda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-ver[aria-expanded=\"true\"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}",
+   "para": "  .pp-ver[aria-expanded=\"true\"]{border-color:var(--campo-borda);color:var(--texto)}"
+  },
+  {
+   "nome": "g6 a caixa de apagar sem ser vermelha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .caixa.perigo .caixa-quadro{background:#43090f;border-color:#ff5d5d;",
+   "para": "  .caixa.perigo .caixa-quadro{background:#141b2e;border-color:#f2b33d;"
+  },
+  {
+   "nome": "g7 a caixa embaixo dos botões ▲⌂▼",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .caixa{position:fixed;inset:0;z-index:200;",
+   "para": "  .caixa{position:fixed;inset:0;z-index:50;"
+  },
+  {
+   "nome": "g8 a caixa já aparece ao abrir a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<div id=\"caixa\" class=\"caixa\" hidden>",
+   "para": "<div id=\"caixa\" class=\"caixa\">"
+  },
+  {
+   "nome": "g9 o \"Sim\" antes do \"Cancelar\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<button type=\"button\" id=\"caixaNao\">Cancelar</button><button type=\"button\" id=\"caixaSim\"></button>",
+   "para": "<button type=\"button\" id=\"caixaSim\"></button><button type=\"button\" id=\"caixaNao\">Cancelar</button>"
+  }
+ ]
+}

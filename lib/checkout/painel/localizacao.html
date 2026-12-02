@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l14 (01/12: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
+  LOCALIZAÇÃO (30/11/2026) · build l15 (01/12: no card do PRÉDIO, ◀ ⇄ ▶ pra andar pros vizinhos; apagar e mover perguntam antes numa caixa por cima da tela (a de apagar, vermelha); no celular o foco posto pela tela não chama o teclado; o "Esconder" cheio de amarelo; as instruções numa barrinha que abre;
+  l14: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
   l13: a planta CABE na tela do notebook (largura e altura) e estica pros lados; o menu e o submenu no meio da janela; o "Contei" passa a se chamar "Contagem Total";
   l12: o prédio de frente DESENHADO como a estrutura — postes, vigas laranja com as etiquetas, palete com caixas, vão tracejado; a lista do que tem no prédio
   recolhida atrás de um botão, cada posição no seu quadro e o "Abrir (contar / mover)" em destaque; l11: na posição aberta o ✏️ Contei fica aberto e o ➡️ Mover abre no toque, com o destino também por lista (prédio → posição) e o "Quantas" vazio (a pessoa digita);
@@ -108,6 +109,40 @@
   .totais{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}
   .totais div{font-size:13px;color:var(--calmo)} .totais b{display:block;font-size:22px;color:var(--texto)}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6} .dica b{color:var(--texto)}
+  /* 01/12 (9) — 📖 Instruções de Operação: uma barrinha que abre e fecha no toque (<details>, sem script) */
+  .instr{padding:0}
+  .instr>summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:12px 16px;cursor:pointer;list-style:none;font-size:16px;font-weight:700;color:var(--texto);border-radius:12px}
+  .instr>summary::-webkit-details-marker{display:none}
+  .instr>summary small{margin-left:auto;font-size:13px;font-weight:600;color:var(--calmo)}
+  .instr>summary>b{color:var(--girassol);font-size:14px;transition:transform .15s}
+  .instr>summary:hover,.instr>summary:focus-visible{background:var(--carta2);outline:none}
+  .instr[open]>summary{border-radius:12px 12px 0 0;border-bottom:1px solid var(--linha)}
+  .instr[open]>summary small{display:none}
+  .instr[open]>summary>b{transform:rotate(180deg);margin-left:auto}
+  @media (max-width:600px){ .instr>summary small{display:none} .instr>summary>b{margin-left:auto} }
+  .instr-corpo{padding:4px 18px 16px}
+  .instr-corpo h3{font-size:13px;margin:16px 0 6px;color:var(--girassol);text-transform:uppercase;letter-spacing:.6px}
+  .instr-corpo ol,.instr-corpo ul{margin:0;padding-left:22px}
+  .instr-corpo li{margin:6px 0}
+  /* 01/12 (9) — A CAIXA DE CONFIRMAÇÃO, por cima da tela. Apagar: o quadro inteiro VERMELHO (o dono: "dá um aviso diferente
+     de alerta mais claro, algum vermelho diferente na tela"); mover: o amarelo de sempre */
+  .caixa{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,16,.8)}
+  .caixa-quadro{width:100%;max-width:470px;max-height:calc(100vh - 32px);overflow:auto;background:var(--carta);border:2px solid var(--girassol);border-radius:14px;padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .caixa-tit{font-size:20px;font-weight:800;line-height:1.25;margin:0 0 12px}
+  .caixa-txt{font-size:15px;line-height:1.5} .caixa-txt p{margin:10px 0 0} .caixa-txt b{color:#fff}
+  .caixa-prod{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(0,0,0,.28);font-weight:700}
+  .caixa-prod .foto{flex:0 0 46px;width:46px;height:46px}
+  .caixa-prod .ids{display:block;font-weight:500;font-size:13px;color:var(--calmo)}
+  .caixa-txt p.caixa-obs{font-size:13.5px;color:#c3cbe0}
+  .caixa-acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+  .caixa-acoes button{min-height:48px;padding:10px 18px;font-size:15px}
+  .caixa-acoes button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .caixa.atencao #caixaSim{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .caixa.perigo .caixa-quadro{background:#43090f;border-color:#ff5d5d;box-shadow:0 0 0 5px rgba(255,93,93,.28),0 24px 60px rgba(0,0,0,.7)}
+  .caixa.perigo .caixa-tit{color:#ffe1e1}
+  .caixa.perigo .caixa-txt{color:#ffe9e9}
+  .caixa.perigo #caixaSim{background:#e5484d;border-color:#ff8f8f;color:#fff}
+  @media (max-width:600px){ .caixa-acoes button{flex:1 1 100%} }
   /* 01/12 — o INVENTÁRIO: o submenu (o jeito de achar o lugar), a planta, o mapa em lista e o prédio de frente */
   /* 01/12 (6) — o dono: "e centraliza os menus submenus": o submenu no meio da tela, como a planta */
   .modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
@@ -208,7 +243,18 @@
      contornando") */
   .pp-ver{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;font-size:15px;border-color:var(--girassol);color:var(--girassol);background:transparent}
   .pp-ver small{margin-left:auto;font-size:13px;font-weight:600;color:var(--calmo);white-space:nowrap}
-  .pp-ver[aria-expanded="true"]{border-color:var(--campo-borda);color:var(--texto)}
+  /* 01/12 (9) — aberta, o botão de esconder fica CHEIO de amarelo (o dono: "quando quero esconder, fica só branco, deixa
+     melhor visível o botão") */
+  .pp-ver[aria-expanded="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pp-ver[aria-expanded="true"] small{color:#3d2f0b}
+  /* 01/12 (9) — andar entre os prédios: três botões do mesmo tamanho no alto do card (◀ anterior · ⇄ em frente · próximo ▶) */
+  .pp-andar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 2px}
+  .pp-andar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 8px;font-size:16px;font-weight:800;letter-spacing:.3px;border-color:var(--campo-borda)}
+  .pp-andar button b{font-size:15px;color:var(--girassol)}
+  .pp-andar button span{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .pp-andar button small{font-size:11px;font-weight:600;color:var(--calmo);letter-spacing:0}
+  .pp-andar button:disabled{opacity:.35;cursor:default}
+  .pp-andar button:not(:disabled):hover,.pp-andar button:focus-visible{border-color:var(--girassol);outline:none}
   .rk-pos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;min-height:52px;background:var(--carta2)}
   .rk-pos b{font-size:15px;letter-spacing:.3px} .rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}
   .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small{color:#9be7bd}
@@ -317,21 +363,46 @@
   </div></div>
   <div id="produto" class="carta" hidden></div>
 
-  <div class="carta dica">
-    <b>Como contar:</b> bipe a etiqueta da posição (ou da placa da coluna) → bipe cada produto que está lá e lance
-    <b>quanto tem NAQUELA posição</b> (bipe cada unidade, ou digite o total e Enter). O mesmo produto em outro lugar é
-    lançado lá também — o total do galpão é a <b>soma</b> dos lugares, e é ele que o admin compara com o Bling e
-    aprova (✅ Aprovar contagem). Produto que não está em lugar nenhum: lance <b>0</b> — fica como "contado zero".<br>
-    <b>✏️ Contagem Total</b> troca a quantidade daquela posição (não soma). <b>➡️ Mover</b> leva de uma posição pra outra.
-    <b>🛒 em pedidos</b> = unidades desse produto vendidas e ainda não despachadas: <b>atendido</b> (na fila do checkout,
-    ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda,
-    parado na situação Aguardando do Bling).
-  </div>
+  <!-- 01/12 (9) — o dono: "as instruções embaixo no final, melhora por favor. E transforma num botão barrinha clicável que
+       abre as instruções. Instruções de Operação, algo assim": fechada ao abrir a tela; um toque abre, outro fecha -->
+  <details class="carta dica instr" id="instrucoes">
+    <summary><span>📖 Instruções de Operação</span><small>toque pra abrir</small><b aria-hidden="true">▾</b></summary>
+    <div class="instr-corpo">
+      <h3>Contar uma posição</h3>
+      <ol>
+        <li>Bipe a etiqueta da <b>posição</b> (ou a placa da coluna) — ou toque nela na 🗺️ Planta.</li>
+        <li>Bipe o <b>produto</b> que está lá.</li>
+        <li>Lance <b>quanto tem NAQUELA posição</b>: bipe cada unidade, ou digite o total e Enter.</li>
+        <li>Repita pra cada produto da posição.</li>
+      </ol>
+      <h3>Os botões de cada produto</h3>
+      <ul>
+        <li><b>✏️ Contagem Total</b> — troca a quantidade daquela posição pelo número lançado (<b>não soma</b>).</li>
+        <li><b>➡️ Mover</b> — leva de uma posição pra outra: bipe ou escolha o destino e diga quantas.</li>
+        <li><b>🗑️ Não está aqui (deletar)</b> — apaga <b>toda</b> a quantidade daquele produto naquela posição.</li>
+      </ul>
+      <h3>Vale saber</h3>
+      <ul>
+        <li><b>O mesmo produto em mais de um lugar:</b> lance em cada lugar. O total do galpão é a <b>soma</b> dos lugares — é ele que o admin compara com o Bling e aprova (✅ Aprovar contagem).</li>
+        <li><b>Produto que não está em lugar nenhum:</b> lance <b>0</b> — fica como "contado zero".</li>
+        <li><b>🛒 em pedidos</b> = unidades vendidas e ainda não despachadas: <b>atendido</b> (na fila do checkout, ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda, parado na situação Aguardando do Bling).</li>
+        <li><b>Andar pelos prédios:</b> no card do prédio, <b>◀</b> e <b>▶</b> vão pro vizinho do mesmo lado da rua e <b>⇄</b> pro que fica em frente.</li>
+      </ul>
+    </div>
+  </details>
 </div>
 <div id="navCards" role="group" aria-label="Pular entre os cards">
   <button type="button" data-acao="nav" data-nav="-1" title="card anterior" aria-label="Card anterior">▲</button>
   <button type="button" id="navTopo" class="topo" data-acao="nav" data-nav="0" title="voltar ao topo" aria-label="Voltar ao topo">⌂</button>
   <button type="button" data-acao="nav" data-nav="1" title="próximo card" aria-label="Próximo card">▼</button>
+</div>
+<!-- 01/12 (9) — a caixa de confirmação (apagar / mover): por cima da tela, o foco preso nela; o "Cancelar" é o padrão -->
+<div id="caixa" class="caixa" hidden>
+  <div class="caixa-quadro" role="alertdialog" aria-modal="true" aria-labelledby="caixaTit" aria-describedby="caixaTxt">
+    <div id="caixaTit" class="caixa-tit"></div>
+    <div id="caixaTxt" class="caixa-txt"></div>
+    <div class="caixa-acoes"><button type="button" id="caixaNao">Cancelar</button><button type="button" id="caixaSim"></button></div>
+  </div>
 </div>
 
 <script>/*{{MAPA_JS}}*/</script>
@@ -376,6 +447,24 @@ function falhouLonge(vez, el, cod, e){
   else msg('msgIr', '⚠️ ' + cod + ': ' + e.message, 'erro');
 }
 
+/* 01/12 (9) — CELULAR: o foco que a TELA põe num campo de bipar (depois de abrir a posição, de lançar, de abrir o Mover…)
+   NÃO chama o teclado — quem digita ali é o leitor de código de barras. O dono, com o teclado tapando meia tela: "tem como
+   cair na busca sem chamar o teclado do celular?". O teclado aparece quando a PESSOA toca no campo (aí ela quer digitar)
+   e some de novo quando o campo perde o foco. Os campos de quantidade continuam com o teclado numérico. No computador
+   não muda nada (inputmode só fala com o teclado da tela). */
+function semTeclado(c){
+  if (!c || c.dataset.semTeclado) return;
+  c.dataset.semTeclado = '1';
+  c.setAttribute('inputmode', 'none');
+  c.addEventListener('pointerdown', () => {
+    /* já estava com o foco (posto pela tela, sem teclado): solta e pega de novo, agora pedindo o teclado — dentro do toque */
+    const focado = document.activeElement === c;
+    if (focado) c.blur();
+    c.setAttribute('inputmode', 'text');
+    if (focado) c.focus();
+  });
+  c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
+}
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function foto(url, cls){
@@ -444,6 +533,7 @@ async function abrirLocal(cod, rolar){
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
     atual = { endereco: j.endereco, itens: j.itens }; escolhido = null;
     msg('msgIr', '');
+    soltarAltura();
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
     /* o prédio de frente fica em cima, com a posição aberta marcada — dá pra pular pra outra posição do prédio */
     const pr = INV.predioDe(j.endereco.codigo);
@@ -490,6 +580,7 @@ function desenharLocal(){
   });
   $('local').innerHTML = h; $('local').hidden = false;
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
+  semTeclado($('fAdd'));
 }
 
 /* ── lançar produto na posição aberta ── */
@@ -654,6 +745,7 @@ function abrirMover(i){
   f.hidden = false; s.querySelector('.bt-mover').hidden = true;
   const para = s.querySelector('.para');
   ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));
+  semTeclado(para);
   para.focus();
 }
 function fecharMover(i){
@@ -682,13 +774,16 @@ async function salvarMover(i){
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) { aviso(m, '⚠️ digite quantas vai mover (1 a ' + x.qtd + ')', 'erro'); return; }
   const vez = vezTela, cod = atual.endereco.codigo;
-  await umEnvio(async () => {
-    aviso(m, 'movendo…');
-    try {
-      const j = await api('/localizacao-mover', { de: cod, para, sku: x.sku, qtd: Number(v) });
-      mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco, vez, cod);
-    } catch (e) { falhouLonge(vez, m, cod, e); }
+  perguntarMover(x, cod, para, Number(v), x.qtd, async () => {
+    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */
+    await umEnvio(async () => {
+      aviso(m, 'movendo…');
+      try {
+        const j = await api('/localizacao-mover', { de: cod, para, sku: x.sku, qtd: Number(v) });
+        mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
+        await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco, vez, cod);
+      } catch (e) { falhouLonge(vez, m, cod, e); }
+    });
   });
 }
 /* o Enter nos campos do produto (um ouvinte só, no card da posição): no Contei grava (ou soma o bipe); com o Mover aberto,
@@ -703,17 +798,64 @@ function teclaNaPosicao(ev){
   else if (c.classList.contains('para')) { ev.preventDefault(); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }
   else if (c.classList.contains('qm')) { ev.preventDefault(); salvarMover(i); }
 }
-async function tirar(i, bt){
-  if (bt.dataset.certeza !== '1') { bt.dataset.certeza = '1'; bt.textContent = '🗑️ Toque de novo pra tirar daqui (deletar)'; return; }
-  const x = atual.itens[i], vez = vezTela, cod = atual.endereco.codigo;
+/* ── 01/12 (9) — A CAIXA DE CONFIRMAÇÃO (apagar e mover). Uma por vez, por cima da tela. O foco nasce no "Cancelar": um
+   bipe perdido (que termina em Enter) ou um Enter a mais CANCELA — confirmar é sempre um gesto de propósito. Esc e o
+   toque fora do quadro cancelam; o Tab fica entre os dois botões. `feito` só roda no "Sim". ── */
+let caixaAberta = null;
+function perguntar(o){
+  $('caixa').className = 'caixa ' + o.tipo;
+  $('caixaTit').textContent = o.titulo; $('caixaTxt').innerHTML = o.html; $('caixaSim').textContent = o.sim;
+  caixaAberta = { feito: o.feito, volta: document.activeElement };
+  $('caixa').hidden = false;
+  $('caixaNao').focus();
+}
+function fecharCaixa(sim){
+  const c = caixaAberta;
+  if (!c) return;
+  caixaAberta = null; $('caixa').hidden = true; $('caixaTxt').innerHTML = '';
+  if (sim) return c.feito();   /* (devolve a promessa do que foi confirmado: quem chamou pode esperar o envio acabar) */
+  if (c.volta && c.volta.focus) c.volta.focus();
+}
+$('caixaSim').addEventListener('click', () => fecharCaixa(true));
+$('caixaNao').addEventListener('click', () => fecharCaixa(false));
+$('caixa').addEventListener('click', (ev) => { if (ev.target === $('caixa')) fecharCaixa(false); });
+$('caixa').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { ev.preventDefault(); fecharCaixa(false); }
+  else if (ev.key === 'Tab') { ev.preventDefault(); (document.activeElement === $('caixaSim') ? $('caixaNao') : $('caixaSim')).focus(); }
+});
+/* o produto dentro da caixa: a foto, o nome e o SKU */
+function htmlProdutoCaixa(p){
+  return '<div class="caixa-prod">' + foto(p.img) + '<span>' + esc(p.nome || p.sku) + '<span class="ids">SKU ' + esc(p.sku) + '</span></span></div>';
+}
+/* 01/12 (9) — o 🗑️. O dono: "quando clicar em deletar, dá um aviso diferente de alerta mais claro, algum vermelho diferente
+   na tela, dizendo que vai apagar toda quantidade do produto naquela posição" (era o mesmo botão pedindo "toque de novo").
+   O produto, a posição e a quantidade são os que estavam na tela quando a pessoa tocou — a caixa mostra, e é isso que vai */
+function tirar(i){
+  if (!atual || !atual.itens[i]) return;
+  const x = atual.itens[i], cod = atual.endereco.codigo, vez = vezTela;
+  perguntar({ tipo: 'perigo', titulo: '🗑️ Apagar TUDO deste produto nesta posição?',
+    html: htmlProdutoCaixa(x) + '<p>Vai apagar <b>toda a quantidade — ' + esc(x.qtd) + ' un.</b> — deste produto contada em <b>' + esc(cod) + '</b>. ' +
+      'A posição fica <b>sem este produto</b>.</p><p class="caixa-obs">Ele só mudou de lugar? Use o ➡️ Mover. A quantidade é outra? Use a ✏️ Contagem Total.</p>',
+    sim: '🗑️ Sim, apagar ' + (x.qtd === 1 ? 'a 1 un.' : 'as ' + x.qtd + ' un.'), feito: () => apagar(x, cod, vez) });
+}
+async function apagar(x, cod, vez){
+  if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não apaga o que não está mais à vista */
   await umEnvio(async () => {
-    bt.disabled = true;
     try {
       const j = await api('/localizacao-definir', { codigo: cod, sku: x.sku, qtd: 0 });
       mostrarBling(x.sku, j.bling);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
       await recarregar('✅ ' + x.sku + ' tirado de ' + cod, vez, cod);
-    } catch (e) { bt.disabled = false; falhouLonge(vez, 'msgAdd', cod, e); }
+    } catch (e) { falhouLonge(vez, 'msgAdd', cod, e); }
   });
+}
+/* 01/12 (9) — o ➡️ Mover também pergunta antes (o dono: "mesma ideia pro deletar do mover produto"): de onde, pra onde,
+   quantas e quanto fica — e, quando leva TUDO, que a posição de origem fica sem o produto. Vale pros dois Mover da tela */
+function perguntarMover(p, de, para, n, tinha, feito){
+  const resto = tinha - n;
+  perguntar({ tipo: 'atencao', titulo: '➡️ Mover este produto?',
+    html: htmlProdutoCaixa(p) + '<p>Vai tirar <b>' + n + ' un.</b> de <b>' + esc(de) + '</b> (' + (resto ? (resto === 1 ? 'fica 1' : 'ficam ' + resto) : 'não fica nenhuma') + ') e pôr em <b>' + esc(para.toUpperCase()) + '</b>.</p>' +
+      (resto ? '' : '<p><b>⚠️ ' + esc(de) + ' fica SEM este produto.</b></p>'),
+    sim: '➡️ Sim, mover ' + n, feito });
 }
 
 /* ── a localização do produto no Bling: quem sobe é o SERVIDOR (em fila, sempre com a contagem mais nova — Codex
@@ -777,8 +919,8 @@ async function ondeEsta(q){
     plantaEm('casa');   /* a planta pode estar DENTRO do resultado anterior: sai antes de ele ser trocado (senão vai junto) */
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null;
-    produtoAtual = { sku: p.sku, consulta: q, locais: j.locais };
-    predioAberto = null; $('predio').hidden = true;
+    produtoAtual = { sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais };
+    predioAberto = null; $('predio').hidden = true; soltarAltura();
     acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
     marcar();
     if (j.locais.length) plantaEm('produto');
@@ -810,7 +952,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);
   else if (a === 'fecharm') fecharMover(i);
-  else if (a === 'tirar') tirar(i, bt);
+  else if (a === 'tirar') tirar(i);
+  else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
      pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
@@ -921,13 +1064,17 @@ function detalheEm(fileira){
 }
 /* fecha o prédio/a rua aberta (e a posição aberta dentro dele): nada mais selecionado */
 function fecharVista(){
+  soltarAltura();
   vezTela++;
   predioAberto = null; grupoAberto = null; focoNivel = null; acesos = []; atual = null; escolhido = null;
   $('predio').innerHTML = ''; $('predio').hidden = true; $('local').innerHTML = ''; $('local').hidden = true;
   detalheEm(null); marcar();
 }
+/* a altura que o andar entre os prédios segurou (andarPredio) vale só enquanto se anda */
+function soltarAltura(){ $('detalhe').style.minHeight = ''; }
 function abrirPredio(cod, nivel){
   const p = porCodigo[cod]; if (!p) return;
+  soltarAltura();
   vezTela++;
   predioAberto = cod; focoNivel = nivel == null ? null : Number(nivel); acesos = [];
   listaAberta = focoNivel != null;   /* prédio aberto agora: a lista recolhida — menos quando escolheram "nível 03 inteiro", que é pra ver o que tem nele */
@@ -938,10 +1085,31 @@ function abrirPredio(cod, nivel){
 function desenharPredio(){
   const p = porCodigo[predioAberto];
   if (!p) { $('predio').hidden = true; return; }
-  $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta }, avisoTudo()));
+  $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta,
+    vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));
   $('predio').hidden = false;
 }
+/* 01/12 (9) — ANDAR pro prédio vizinho pelo botão do card (◀ anterior · ⇄ em frente · próximo ▶). O prédio aceso na planta
+   e no ☰ Mapa muda junto (o dono: "à medida que avança ou vai pra trás nos prédios, no botão, muda também ali no mapa" —
+   é o abrirPredio que acende). No ☰ Mapa o card vai pra baixo da fileira do prédio novo. O foco volta pro botão do mesmo
+   sentido (o card foi redesenhado), pra seguir andando sem procurar o botão — sem a tela pular */
+function andarPredio(cod, sentido){
+  if (!porCodigo[cod]) return;
+  const d = $('detalhe'), alturaAntes = d.getBoundingClientRect().height;
+  if (d.parentNode !== $('casaDetalhe')) {
+    const cel = Array.from(document.querySelectorAll('#mapa .cel')).find((c) => c.dataset.predio === cod);
+    detalheEm(cel ? cel.closest('.lado, .rua-cab') : null);
+  }
+  abrirPredio(cod);
+  /* o prédio novo pode ser mais baixo (3 níveis depois de um de 6): a página encurtaria e o navegador puxaria a tela pra
+     cima, tirando o botão de baixo do dedo. Enquanto se ANDA, o lugar do card não encolhe (abrir qualquer coisa por
+     outro caminho solta — soltarAltura) */
+  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';
+  const bt = $('predio').querySelector('.pp-andar [data-andar="' + sentido + '"]:not([disabled])') || $('predio').querySelector('.pp-andar button:not([disabled])');
+  if (bt) bt.focus({ preventScroll: true });
+}
 function abrirGrupo(titulo, codigos, chave){
+  soltarAltura();
   vezTela++;
   predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice(), chave }; acesos = codigos.slice(); atual = null; produtoAtual = null;
   $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
@@ -1026,6 +1194,7 @@ function abrirMoverProduto(i){
   ligarEscolhaDestino(s, para, q, l.endereco);
   para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); q.focus(); q.select(); } });
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });
+  semTeclado(para);
   para.focus();
 }
 async function salvarMoverProduto(i){
@@ -1035,21 +1204,24 @@ async function salvarMoverProduto(i){
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite quantas vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
   const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;
-  await umEnvio(async () => {
-    aviso(m, 'movendo…');
-    try {
-      const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
-      mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
-      const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco;
-      if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
-      const r = await ondeEsta(consulta);
-      if (r.ok || r.velha) msg('msgIr', feito, 'ok');
-      else {   /* moveu, mas o produto não recarregou: as quantidades da tela são as de antes — saem, com o formulário (Codex #1034) */
-        esquecerProduto();
-        msg('msgIr', feito + ' · ⚠️ não consegui atualizar as quantidades (' + r.erro + ') — bipe o produto de novo pra ver como ficou', 'erro');
-      }
-      carregarTudo();
-    } catch (e) { falhouLonge(vez, m, l.endereco, e); }
+  perguntarMover(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {
+    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */
+    await umEnvio(async () => {
+      aviso(m, 'movendo…');
+      try {
+        const j = await api('/localizacao-mover', { de: l.endereco, para, sku, qtd: Number(v) });
+        mostrarBling(sku, j.bling);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
+        const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco;
+        if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
+        const r = await ondeEsta(consulta);
+        if (r.ok || r.velha) msg('msgIr', feito, 'ok');
+        else {   /* moveu, mas o produto não recarregou: as quantidades da tela são as de antes — saem, com o formulário (Codex #1034) */
+          esquecerProduto();
+          msg('msgIr', feito + ' · ⚠️ não consegui atualizar as quantidades (' + r.erro + ') — bipe o produto de novo pra ver como ficou', 'erro');
+        }
+        carregarTudo();
+      } catch (e) { falhouLonge(vez, m, l.endereco, e); }
+    });
   });
 }
 
@@ -1100,6 +1272,7 @@ window.addEventListener('resize', ajustarPlanta);
 })();
 plantaPronta = carregarPlanta();
 carregarTudo();
+semTeclado($('fIr'));
 $('fIr').focus();
 </script>
 </body>

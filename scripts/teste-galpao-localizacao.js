@@ -575,10 +575,11 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const el = () => ({ addEventListener() {}, focus() {}, select() { this.sel = true; }, setSelectionRange(a, b) { this.sel = a === 0 && b > 0 && b === this.value.length; },
     dataset: {}, style: {}, value: '', textContent: '', className: '', innerHTML: '', classList: { toggle() {} }, setAttribute() {}, appendChild(c) { c.parentNode = this; }, clientWidth: 0 });
   const elems = {};
+  for (const id of ['caixa', 'caixaSim', 'caixaNao', 'fIr']) elems[id] = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; } });   /* (01/12 (9): os ouvintes e os atributos destes ficam guardados) */
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar, fecharCaixa, tirar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -656,14 +657,25 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     F.abrirMover(0);
     assert.ok(/<input class="para" /.test(partes['.mv'].innerHTML) && partes['.mv'].innerHTML.includes('Quantas (de 10)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && partes['.mv'].hidden === false && partes['.bt-mover'].hidden === true, 'aberto no toque; o Quantas vazio, dizendo quanto tem lá');
     subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
-    const m1 = F.salvarMover(0), m2 = F.salvarMover(0);
+    /* 01/12 (9) — o Mover PERGUNTA antes (a caixa por cima da tela): pedir não manda nada; quem manda é o "Sim" */
+    F.salvarMover(0);
     await new Promise((ok) => setTimeout(ok, 10));
-    assert.deepStrictEqual(pedidos, ['/girassol-backup-offline/localizacao-mover'], 'o 2º clique não mandou de novo');
+    assert.deepStrictEqual([pedidos, elems.caixa.hidden, elems.caixa.className, elems.caixaTit.textContent, elems.caixaSim.textContent], [[], false, 'caixa atencao', '➡️ Mover este produto?', '➡️ Sim, mover 2'], 'o Mover pergunta antes de mandar');
+    assert.ok(elems.caixaTxt.innerHTML.includes('<p>Vai tirar <b>2 un.</b> de <b>A-01-01-01</b> (ficam 8) e pôr em <b>A-01-01-02</b>.</p>') && !/SEM este produto/.test(elems.caixaTxt.innerHTML), elems.caixaTxt.innerHTML);
+    /* "Sim" duas vezes seguidas (e pedir de novo no meio) é UM movimento */
+    const m1 = F.fecharCaixa(true), nada = F.fecharCaixa(true);
+    F.salvarMover(0); const m2 = F.fecharCaixa(true);
+    await new Promise((ok) => setTimeout(ok, 10));
+    assert.deepStrictEqual([pedidos, nada, elems.caixa.hidden], [['/girassol-backup-offline/localizacao-mover'], undefined, true], 'o 2º clique não mandou de novo');
     soltar.forEach((s) => s()); soltar = []; await Promise.all([m1, m2]);
     assert.strictEqual(tudo, 1, 'moveu: o inventário da tela recarrega');
     /* depois da resposta, um novo mover vai */
     partes['.para'].value = 'A-01-01-02'; partes['.qm'].value = '1';
-    const m3 = F.salvarMover(0); await new Promise((ok) => setTimeout(ok, 10));
+    F.salvarMover(0);
+    /* cancelar não manda (e a caixa some) */
+    assert.strictEqual(F.fecharCaixa(false), undefined); await new Promise((ok) => setTimeout(ok, 10));
+    assert.deepStrictEqual([pedidos.length, elems.caixa.hidden, elems.caixaTxt.innerHTML], [1, true, ''], 'Cancelar: nada mandado');
+    F.salvarMover(0); const m3 = F.fecharCaixa(true); await new Promise((ok) => setTimeout(ok, 10));
     assert.strictEqual(pedidos.length, 2, 'acabou o envio, libera');
     soltar.forEach((s) => s()); soltar = []; await m3;
     /* o lançar também */
@@ -688,11 +700,92 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     };
     await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
     subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
-    await F.salvarMover(0);
+    F.salvarMover(0); await F.fecharCaixa(true);
     assert.deepStrictEqual([pedidos.length, elems.local.hidden, elems.local.innerHTML, /^✅ 2 de X1: A-01-01-01 → A-01-01-02 · ⚠️ não consegui recarregar a posição \(caiu a rede\)/.test(elems.msgIr.textContent), tudo],
       [1, true, '', true, 1], elems.msgIr.textContent);
     await F.salvarMover(0);
-    assert.strictEqual(pedidos.length, 1, 'Enter de novo no formulário velho não move de novo'); }
+    assert.deepStrictEqual([pedidos.length, F.fecharCaixa(true), elems.caixa.hidden], [1, undefined, true], 'Enter de novo no formulário velho não move de novo (nem abre a caixa)'); }
+  /* 01/12 (9) — o 🗑️ pergunta numa caixa VERMELHA, dizendo o que vai apagar; só o "Sim" apaga, e apaga o que estava na
+     tela quando a pessoa tocou (o dono: "dá um aviso diferente de alerta mais claro, algum vermelho diferente na tela,
+     dizendo que vai apagar toda quantidade do produto naquela posição") */
+  { const subEl = el(); elems.local = Object.assign(el(), { querySelector: () => subEl });
+    const pedidos = [];
+    let itens = [{ sku: 'X<1', nome: 'Lixa <b>80</b>', qtd: 10, fila: {} }, { sku: 'UM', qtd: 1, fila: {} }];
+    respostaFetch = async (u, o) => {
+      const caminho = String(u).replace(/\?.*/, '');
+      if (caminho.endsWith('/localizacao-tudo')) return { ok: true, status: 200, json: async () => ({ ok: true, produtos: [] }) };
+      if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: /A-01-01-02/.test(u) ? 'A-01-01-02' : 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens }) };
+      pedidos.push(caminho.replace(/^\/[a-z-]+/, '') + ' ' + (o && o.body));
+      return { ok: true, status: 200, json: async () => ({ ok: true, item: null, locais: [], bling: { ok: true, mantida: true } }) };
+    };
+    const focos = []; elems.caixaNao.focus = () => focos.push('nao'); elems.caixaSim.focus = () => focos.push('sim');
+    await F.abrirLocal('A-01-01-01');
+    assert.ok(elems.local.innerHTML.includes('<button class="perigo" data-acao="tirar">🗑️ Não está aqui (deletar)</button>'));
+    F.tirar(0);
+    assert.deepStrictEqual([pedidos, elems.caixa.hidden, elems.caixa.className, elems.caixaTit.textContent, elems.caixaSim.textContent, focos], [[], false, 'caixa perigo', '🗑️ Apagar TUDO deste produto nesta posição?', '🗑️ Sim, apagar as 10 un.', ['nao']], 'tocou no 🗑️: a caixa vermelha, nada apagado, o foco no Cancelar');
+    assert.ok(elems.caixaTxt.innerHTML.includes('<span>Lixa &lt;b&gt;80&lt;/b&gt;<span class="ids">SKU X&lt;1</span></span></div><p>Vai apagar <b>toda a quantidade — 10 un.</b> — deste produto contada em <b>A-01-01-01</b>. A posição fica <b>sem este produto</b>.</p>') && !/<b>80<\/b>/.test(elems.caixaTxt.innerHTML), 'a caixa diz o produto (escapado), a quantidade e a posição: ' + elems.caixaTxt.innerHTML);
+    F.fecharCaixa(false); await new Promise((ok) => setTimeout(ok, 5));
+    assert.deepStrictEqual([pedidos, elems.caixa.hidden], [[], true], 'Cancelar não apaga');
+    /* o que vai é o que a caixa mostrou: a lista mudou por trás (outro lançamento recarregou a tela), a caixa era do X<1 */
+    F.tirar(0); itens = [{ sku: 'OUTRO', qtd: 3, fila: {} }];
+    await F.fecharCaixa(true);
+    assert.deepStrictEqual(pedidos, ['/localizacao-definir {"codigo":"A-01-01-01","sku":"X<1","qtd":0}'], 'o "Sim" apaga o produto e a posição que a caixa mostrou');
+    assert.strictEqual(F.fecharCaixa(true), undefined, 'a caixa já fechou: outro "Sim" não faz nada');
+    /* 1 unidade: no singular */
+    itens = [{ sku: 'X<1', qtd: 10, fila: {} }, { sku: 'UM', qtd: 1, fila: {} }]; await F.abrirLocal('A-01-01-01');
+    F.tirar(1);
+    assert.deepStrictEqual([elems.caixaSim.textContent, /toda a quantidade — 1 un\./.test(elems.caixaTxt.innerHTML)], ['🗑️ Sim, apagar a 1 un.', true]);
+    /* a tela mudou com a caixa aberta (abriu outra posição): o "Sim" não apaga o que não está mais à vista */
+    pedidos.length = 0;
+    await F.abrirLocal('A-01-01-02'); await F.fecharCaixa(true);
+    assert.deepStrictEqual(pedidos, [], 'a tela mudou com a caixa aberta: não apaga');
+    /* produto que não existe na lista: nem abre */
+    F.tirar(7);
+    assert.strictEqual(elems.caixa.hidden, true);
+    /* a caixa em si: os dois botões, o Esc, o toque fora do quadro e o Tab (que fica entre os dois botões); cancelar devolve
+       o foco pra onde ele estava; confirmar, não */
+    pedidos.length = 0; focos.length = 0;
+    const deOnde = Object.assign(el(), { focus() { focos.push('volta'); } });
+    const abre = () => { doc.activeElement = deOnde; F.tirar(1); assert.strictEqual(elems.caixa.hidden, false); doc.activeElement = elems.caixaNao; };
+    abre(); elems.caixaNao.ouv.click();
+    assert.deepStrictEqual([elems.caixa.hidden, focos, pedidos], [true, ['nao', 'volta'], []], 'o botão Cancelar fecha e devolve o foco');
+    let parou = 0; const tecla = (key) => elems.caixa.ouv.keydown({ key, preventDefault() { parou++; } });
+    abre(); tecla('a'); tecla('Enter');
+    assert.deepStrictEqual([elems.caixa.hidden, parou], [false, 0], 'outra tecla não é com a caixa (o Enter é do botão que está com o foco)');
+    tecla('Escape');
+    assert.deepStrictEqual([elems.caixa.hidden, parou, pedidos], [true, 1, []], 'Esc cancela');
+    abre(); focos.length = 0; parou = 0;
+    tecla('Tab'); doc.activeElement = elems.caixaSim; tecla('Tab'); doc.activeElement = elems.caixaNao; tecla('Tab');
+    assert.deepStrictEqual([focos, parou, elems.caixa.hidden], [['sim', 'nao', 'sim'], 3, false], 'o Tab fica entre os dois botões');
+    elems.caixa.ouv.click({ target: elems.caixaTxt });
+    assert.strictEqual(elems.caixa.hidden, false, 'toque DENTRO do quadro não fecha');
+    elems.caixa.ouv.click({ target: elems.caixa });
+    assert.deepStrictEqual([elems.caixa.hidden, pedidos], [true, []], 'toque fora do quadro cancela');
+    abre(); focos.length = 0;
+    await elems.caixaSim.ouv.click();
+    assert.deepStrictEqual([elems.caixa.hidden, focos, pedidos], [true, [], ['/localizacao-definir {"codigo":"A-01-01-02","sku":"UM","qtd":0}']], 'o botão Sim apaga (e o foco não volta pro botão que sumiu)');
+    doc.activeElement = null; }
+  /* 01/12 (9) — CELULAR: o foco que a TELA põe no campo de bipar não chama o teclado (inputmode none); o toque da pessoa
+     pede o teclado; saindo do campo, volta. O dono: "tem como cair na busca sem chamar o teclado do celular?" */
+  { const c = elems.fIr;
+    assert.deepStrictEqual([c.attrs.inputmode, c.dataset.semTeclado, typeof c.ouv.pointerdown, typeof c.ouv.blur], ['none', '1', 'function', 'function'], 'a busca de cima nasce sem chamar o teclado');
+    let borrou = 0, focou = 0; c.blur = () => { borrou++; c.ouv.blur(); }; c.focus = () => { focou++; };
+    doc.activeElement = null; c.ouv.pointerdown();
+    assert.deepStrictEqual([c.attrs.inputmode, borrou, focou], ['text', 0, 0], 'a pessoa tocou no campo: pede o teclado');
+    c.ouv.blur();
+    assert.strictEqual(c.attrs.inputmode, 'none', 'saiu do campo: volta a não chamar');
+    /* o campo JÁ estava com o foco (posto pela tela, sem teclado): o toque solta e pega de novo, pedindo o teclado */
+    doc.activeElement = c; c.ouv.pointerdown();
+    assert.deepStrictEqual([c.attrs.inputmode, borrou, focou], ['text', 1, 1], 'com o foco da tela: solta, pede o teclado e pega de novo');
+    doc.activeElement = null; c.ouv.blur();
+    /* o campo de bipar o produto (na posição aberta) e o "Para" do Mover também; os de quantidade ficam com o numérico */
+    const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = Object.assign(el(), { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } })) });
+    elems.local = Object.assign(el(), { querySelector: () => subEl });
+    elems.fAdd = Object.assign(el(), { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
+    respostaFetch = async (u) => ({ ok: true, status: 200, json: async () => (/localizacao-ver/.test(u) ? { ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] } : { ok: true, produtos: [] }) });
+    await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
+    assert.deepStrictEqual([elems.fAdd.attrs.inputmode, partes['.para'].attrs.inputmode, partes['.qm'].attrs.inputmode, partes['.qm'].dataset.semTeclado], ['none', 'none', undefined, undefined], 'bipar o produto e o Para: sem teclado; a quantidade não é mexida');
+    assert.ok(elems.local.innerHTML.includes('<input class="qc" inputmode="numeric"') && partes['.mv'].innerHTML.includes('<input class="qm" inputmode="numeric"') && !/id="fAdd"[^>]*inputmode/.test(elems.local.innerHTML), 'os campos de quantidade pedem o teclado numérico, no próprio HTML'); }
   for (const t of ['A-03-02-01', 'loc-a-03-02-01', 'E-5-3-1', 'AB-12-01-09']) assert.ok(F.RE_END.test(t) && F.ehPosicao(t), t);
   for (const t of ['A03-2-1', 'loc-a03-2-1', 'E05-3', 'AB12-0-9']) assert.ok(!F.RE_END.test(t) && F.ehPosicao(t), 'a etiqueta antiga vai pro servidor (que diz reimprimir): ' + t);
   for (const t of ['7891234567895', 'ABC-1', 'A3-2-1', 'A03-2-0', 'A-03-02', 'A-03-02-01-01', 'ABC-01-01-01']) assert.ok(!F.ehPosicao(t), t);

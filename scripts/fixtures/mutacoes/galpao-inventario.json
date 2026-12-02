@@ -249,8 +249,8 @@
   {
    "nome": "l21 dois cliques no Mover daqui movem duas vezes",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;\n  await umEnvio(async () => {",
-   "para": "  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela;\n  await (async (f) => f())(async () => {"
+   "de": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,",
+   "para": "    await (async (f) => f())(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', { de: l.endereco,"
   },
   {
    "nome": "k1 abrir a posição mantém o filtro de nível",
@@ -279,8 +279,8 @@
   {
    "nome": "k5 o sucesso escreve por cima do aviso",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      if (r.ok || r.velha) msg('msgIr', feito, 'ok');\n      else {",
-   "para": "      msg('msgIr', feito, 'ok');\n      if (false) {"
+   "de": "        if (r.ok || r.velha) msg('msgIr', feito, 'ok');\n        else {",
+   "para": "        msg('msgIr', feito, 'ok');\n        if (false) {"
   },
   {
    "nome": "k6 a posição não recarregou: os números velhos ficam",
