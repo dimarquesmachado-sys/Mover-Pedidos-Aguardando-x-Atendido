@@ -45,8 +45,8 @@
   {
    "nome": "e7 o alto do card sem o .pp-topo (cada coisa numa linha)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "</div><div class=\"pp-topo\"><div class=\"cab\"><span class=\"cod\">' + esc(p.codigo)",
-   "para": "</div><div class=\"pp-solto\"><div class=\"cab\"><span class=\"cod\">' + esc(p.codigo)"
+   "de": "var h = '<div class=\"pp-topo\"><span class=\"carta-tit\">",
+   "para": "var h = '<div class=\"pp-solto\"><span class=\"carta-tit\">"
   },
   {
    "nome": "e8 o \"em frente\" grudado no código do prédio",
@@ -145,54 +145,6 @@
    "para": ""
   },
   {
-   "nome": "e24 some a regra: .item.com-formas{gap:8px} .item.com-formas .info{min",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas{gap:8px} .item.com-formas .info{min-width:200px}\n",
-   "para": ""
-  },
-  {
-   "nome": "e25 some a regra: .item.com-formas .foto{width:56px;height:56px}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .foto{width:56px;height:56px}\n",
-   "para": ""
-  },
-  {
-   "nome": "e26 some a regra: .item.com-formas .nome{font-size:14px;line-height:1.",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .nome{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .item.com-formas .info .ids{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n",
-   "para": ""
-  },
-  {
-   "nome": "e27 some a regra: .item.com-formas .formas{display:contents}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .formas{display:contents}\n",
-   "para": ""
-  },
-  {
-   "nome": "e28 some a regra: .item.com-formas .formas>button{order:1;align-self:f",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .formas>button{order:1;align-self:flex-start;padding:5px 8px;font-size:12px}\n",
-   "para": ""
-  },
-  {
-   "nome": "e29 some a regra: .item.com-formas .lado{order:2}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .lado-qtd{order:2}\n",
-   "para": ""
-  },
-  {
-   "nome": "e30 some a regra: .item.com-formas .formas>.forma{order:3}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .formas>.forma{order:3}\n",
-   "para": ""
-  },
-  {
-   "nome": "e31 some a regra: #detalhe:has(#predio:not([hidden])):has(#local:not([",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    #detalhe:has(#predio:not([hidden])):has(#local:not([hidden])){display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:0 14px;align-items:start}\n",
-   "para": ""
-  },
-  {
    "nome": "e32 a posição ao lado do prédio vale em qualquer largura (celular também)",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  @media (min-width:901px){\n",
@@ -221,12 +173,6 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "<div class=\"nome\" title=\"' + esc(x.nome || x.sku) + '\">' + esc(x.nome || x.sku)",
    "para": "<div class=\"nome\">' + esc(x.nome || x.sku)"
-  },
-  {
-   "nome": "e37 no notebook o nome do produto sem limite de linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;",
-   "para": "line-height:1.25;display:-webkit-box;-webkit-line-clamp:9;"
   },
   {
    "nome": "e38 no celular a lista do prédio espremida (o nome sem espaço)",

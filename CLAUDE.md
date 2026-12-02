@@ -90,6 +90,15 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - No notebook, o detalhe abre AO LADO do que a pessoa tocou (não embaixo, obrigando a rolar). No celular, embaixo.
 - Tudo alinhado no mesmo esquema: ou à esquerda, ou no meio — nunca título de um lado e conteúdo solto do outro.
 
+**Versão do WMS à vista (o dono — 02/12/2026)**
+- "Começa a colocar número de versão no WMS, aí não tem mais susto, e dá pra acompanhar data, hora e número da última
+  versão." As três telas do WMS mostram `v<número> · dd/mm/aaaa hh:mm` embaixo do nome da área (no celular, no fim do
+  "opções").
+- **Todo PR que mexe no WMS sobe a versão**: em `lib/checkout/painel/atalhos-galpao.js` › `VERSAO_WMS`, `numero + 1`, o
+  dia e a hora de agora (Brasília) e a `marca` nova (`node scripts/galpao-versao-marca.js`). O teste
+  `scripts/teste-galpao-versao.js` não passa com a marca velha.
+- Ao pedir o merge, dizer QUAL versão vai aparecer na tela depois dele — é assim que o dono confere se o que pediu entrou.
+
 ## Documentação viva
 
 - Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.

@@ -1,0 +1,75 @@
+{
+ "origem": "02/12/2026 — o dono: \"começa a colocar número de versão no WMS, aí não tem mais susto, e dá pra acompanhar data, hora e número da última versão\".",
+ "_nota": "atalhos-galpao.js (VERSAO_WMS, porArea, o selo) e scripts/galpao-versao-marca.js (a impressão digital dos arquivos do WMS). Mutação em arquivo do WMS muda a marca — o teste pega também por aí",
+ "testes": [
+  "scripts/teste-galpao-versao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a versão no <title> e sem o selo (a troca na ordem errada)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "return String(pagina).split('<span class=\"wms\">{{AREA}}</span>').join('<span class=\"wms\">' + AREA + '</span>' + VERSAO_HTML).split('{{AREA}}').join(AREA);",
+   "para": "return String(pagina).split('{{AREA}}').join(AREA);"
+  },
+  {
+   "nome": "v2 o texto da versão sem a data",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "const VERSAO_TEXTO = 'v' + VERSAO_WMS.numero + ' · ' + VERSAO_WMS.quando;",
+   "para": "const VERSAO_TEXTO = 'v' + VERSAO_WMS.numero;"
+  },
+  {
+   "nome": "v3 no celular a lista do opções sem a versão",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'<small>WMS ' + VERSAO_TEXTO + '</small></div></details>'",
+   "para": "'</div></details>'"
+  },
+  {
+   "nome": "v4 a marca conta a linha da própria versão (nunca fecharia)",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "    if (a === 'lib/checkout/painel/atalhos-galpao.js') t = t.replace(LINHA_DA_VERSAO, '');\n",
+   "para": ""
+  },
+  {
+   "nome": "v5 a marca muda com fim de linha do Windows",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": ".replace(/\\r\\n/g, '\\n');",
+   "para": ";"
+  },
+  {
+   "nome": "v6 a marca não olha as rotas do WMS",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "/^(rotas-galpao-.*|rotas-enderecos|galpao-.*)\\.js$/",
+   "para": "/^(galpao-.*)\\.js$/"
+  },
+  {
+   "nome": "v7 a marca não olha o que guarda a contagem (lib/galpao-*)",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "  ['lib', /^galpao-.*\\.js$/],\n",
+   "para": ""
+  },
+  {
+   "nome": "v8 a marca não olha a tela do Mapeamento",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "/^(localizacao|enderecos|galpao-aprovar|planta-galpao)\\.html$|",
+   "para": "/^(enderecos|galpao-aprovar|planta-galpao)\\.html$|"
+  },
+  {
+   "nome": "v9 a marca não leva o nome do arquivo (trocar conteúdo entre dois passaria)",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "h.update(a + '\\n' + t + '\\n');",
+   "para": "h.update(t + '\\n');"
+  },
+  {
+   "nome": "v10 a marca olha arquivo de fora do WMS",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "/^(rotas-galpao-.*|rotas-enderecos|galpao-.*)\\.js$/",
+   "para": "/\\.js$/"
+  },
+  {
+   "nome": "v11 a ordem dos arquivos depende do disco",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "path.join(raiz || RAIZ, pasta)).sort())",
+   "para": "path.join(raiz || RAIZ, pasta)).reverse())"
+  }
+ ]
+}

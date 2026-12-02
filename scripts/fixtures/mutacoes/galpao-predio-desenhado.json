@@ -134,8 +134,8 @@
   {
    "nome": "p23 o botão da lista sempre diz Ver",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(o.lista ? '▾ Esconder' : '▸ Ver') + ' produtos'",
-   "para": "'▸ Ver' + ' produtos'"
+   "de": "(o.lista ? '▾ Esconder os produtos' : foco == null ? '▸ Ver TODOS os produtos' : '▸ Ver os produtos')",
+   "para": "(foco == null ? '▸ Ver TODOS os produtos' : '▸ Ver os produtos')"
   },
   {
    "nome": "p24 o botão da lista sempre diz que está recolhida (aria)",
@@ -152,8 +152,8 @@
   {
    "nome": "p26 o botão da lista não diz o nível em foco",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(foco == null ? '' : ' do nível ' + dois(foco)) + '<small>'",
-   "para": "'' + '<small>'"
+   "de": "(foco == null ? ' do prédio' : ' do nível ' + dois(foco)) +\n      '<small>'",
+   "para": "' do prédio' +\n      '<small>'"
   },
   {
    "nome": "p27 o Abrir (contar / mover) sem destaque",

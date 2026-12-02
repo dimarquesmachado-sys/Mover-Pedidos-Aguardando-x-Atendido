@@ -51,7 +51,7 @@
   {
    "nome": "t8 localização sem atalhos",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'localizacao', !!(opcoes && opcoes.admin)));",
+   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'localizacao', !!(opcoes && opcoes.admin), { instrucoes: true }));",
    "para": "  html = html.split('{{ATALHOS}}').join('');"
   },
   {
@@ -117,8 +117,8 @@
   {
    "nome": "u6 o botão sem a lista das telas",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "    '<div>' + itens.join('') + '</div></details>';",
-   "para": "    '<div></div></details>';"
+   "de": "    '<div>' + itens.join('') + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>';",
+   "para": "    '<div><small>WMS ' + VERSAO_TEXTO + '</small></div></details>';"
   },
   {
    "nome": "u7 o botão nasce aberto",

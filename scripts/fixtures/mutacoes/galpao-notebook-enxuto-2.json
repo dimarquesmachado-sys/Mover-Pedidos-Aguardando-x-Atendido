@@ -1,0 +1,610 @@
+{
+ "origem": "Sem exagero de espaço, 2ª parte (02/12 — o dono, do notebook): \"no mapa, ao invés de perder também 1 linha só com − + ⤢ Ver inteira em cima do mapa, coloca isso na lateral do mapa… pode colocar até dentro do mapa, no canto, tipo como é no Google Maps\"; \"✏️ Contagem Total. 01/12, 19:37 por Diego. D-01-05-01 tinha 1 → ficou 2 +1 — a 1ª linha toda podia estar assim… e embaixo [o nome] SKU PM1, aqui adiciona também o EAN, 🏷️ Imprimir etiqueta (isso numa segunda linha)\"; \"contagem, é possível trazer a imagem também?\"; \"na versão desktop, 📖 Instruções de Operação, esse botão, joga lá pra cima, por último ali… depois de Checkout Offline\"",
+ "_nota": "inventario-galpao.js (historicoHtml em duas linhas), localizacao.html (o zoom no canto, o histórico, as instruções pelo botão da barra), atalhos-galpao.js (o botão das instruções) e localizacao.js (pede o botão) · 02/12 (2): o card do prédio (título+setas, botões, descrição embaixo), o produto em grade, o prédio à esquerda, a busca menor na linha das abas, o alto da tela numa linha e o ↩️ Devoluções",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-enderecos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o histórico volta a pôr o tipo por último (não abre a linha)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<div class=\"hi-cab\"><span class=\"hi-tipo\">' + titulo + '</span><span class=\"hi-quando\">' + esc(fmt(l.quando)) +\n        '</span><span class=\"hi-quem\">por ' + esc(l.quem || '—') + '</span>' + corpo + '</div>' +",
+   "para": "<div class=\"hi-cab\"><span class=\"hi-quando\">' + esc(fmt(l.quando)) +\n        '</span><span class=\"hi-quem\">por ' + esc(l.quem || '—') + '</span>' + corpo + '<span class=\"hi-tipo\">' + titulo + '</span></div>' +"
+  },
+  {
+   "nome": "f2 as posições do histórico voltam pra linha de baixo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'</span><span class=\"hi-quem\">por ' + esc(l.quem || '—') + '</span>' + corpo + '</div>' +\n        '<div class=\"hi-prod\">'",
+   "para": "'</span><span class=\"hi-quem\">por ' + esc(l.quem || '—') + '</span>' + '</div>' + corpo +\n        '<div class=\"hi-prod\">'"
+  },
+  {
+   "nome": "f3 o histórico sem a foto do produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"hi-prod\">' + foto(p.img, 'mini') + '<span class=\"hi-nome\">'",
+   "para": "'<div class=\"hi-prod\">' + '<span class=\"hi-nome\">'"
+  },
+  {
+   "nome": "f4 o histórico sem o EAN",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean })",
+   "para": "'</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean })"
+  },
+  {
+   "nome": "f5 a etiqueta do histórico sem o EAN do estoque",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean })",
+   "para": "botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: l.ean || '' })"
+  },
+  {
+   "nome": "f6 o EAN do estoque passa na frente do da linha",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "ean = l.ean || p.ean || '';",
+   "para": "ean = p.ean || l.ean || '';"
+  },
+  {
+   "nome": "f7 opc.produto que não é função quebra o histórico",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var doProduto = (opc && typeof opc.produto === 'function') ? opc.produto : function () { return null; };",
+   "para": "var doProduto = (opc && opc.produto) ? opc.produto : function () { return null; };"
+  },
+  {
+   "nome": "f8 produto que o estoque não conhece quebra a linha",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var p = doProduto(l.sku) || {}, ean",
+   "para": "var p = doProduto(l.sku), ean"
+  },
+  {
+   "nome": "f9 quem lançou sem o \"por\"",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<span class=\"hi-quem\">por ' + esc(l.quem || '—')",
+   "para": "<span class=\"hi-quem\">' + esc(l.quem || '—')"
+  },
+  {
+   "nome": "f10 a tela não manda a foto/EAN do estoque pro histórico",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });",
+   "para": "produto: () => null });"
+  },
+  {
+   "nome": "f11 a foto/EAN do histórico diferencia maiúsculas no SKU",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "doSku[String(p.sku).toUpperCase()] = p;",
+   "para": "doSku[String(p.sku)] = p;"
+  },
+  {
+   "nome": "f12 o \"ver inteira\" volta a ter o nome escrito (o botão não cabe no canto)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aria-label=\"Ver o mapa inteiro\" title=\"Ver inteira\">⤢</button>",
+   "para": "aria-label=\"Ver o mapa inteiro\" title=\"Ver inteira\">⤢ Ver inteira</button>"
+  },
+  {
+   "nome": "f13 o \"ver inteira\" sem nome pra quem não vê o ícone",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " aria-label=\"Ver o mapa inteiro\" title=\"Ver inteira\">⤢</button>",
+   "para": ">⤢</button>"
+  },
+  {
+   "nome": "f14 o toque no botão das instruções não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'instrucoes') alternarInstrucoes(bt);\n",
+   "para": ""
+  },
+  {
+   "nome": "f15 as instruções só abrem (não fecham no toque de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('instrucoes').open = !$('instrucoes').open;",
+   "para": "  $('instrucoes').open = true;"
+  },
+  {
+   "nome": "f16 abrir as instruções pela lista do celular deixa a lista aberta por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (menu) menu.open = false;",
+   "para": ""
+  },
+  {
+   "nome": "f17 Esc não fecha as instruções",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (ev.key === 'Escape' && $('instrucoes').open && !caixaAberta) { $('instrucoes').open = false; marcarInstrucoes(); }",
+   "para": "if (ev.key === 'Escapou' && $('instrucoes').open && !caixaAberta) { $('instrucoes').open = false; marcarInstrucoes(); }"
+  },
+  {
+   "nome": "f18 qualquer tecla fecha as instruções",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (ev.key === 'Escape' && $('instrucoes').open && !caixaAberta)",
+   "para": "if ($('instrucoes').open && !caixaAberta)"
+  },
+  {
+   "nome": "f19 o quadro das instruções não avisa os botões quando fecha pelo título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('instrucoes').addEventListener('toggle', marcarInstrucoes);\n",
+   "para": ""
+  },
+  {
+   "nome": "f20 o Mapeamento sem o botão das instruções na barra",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": ", { instrucoes: true }));",
+   "para": "));"
+  },
+  {
+   "nome": "f21 o botão das instruções entra em qualquer tela (sem pedir)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);",
+   "para": "  itens.push(BOTAO_INSTRUCOES);"
+  },
+  {
+   "nome": "f22 o botão das instruções entra com qualquer valor",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);",
+   "para": "  if (opc && opc.instrucoes) itens.push(BOTAO_INSTRUCOES);"
+  },
+  {
+   "nome": "f23 o botão das instruções em primeiro (não por último)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);",
+   "para": "  if (opc && opc.instrucoes === true) itens.unshift(BOTAO_INSTRUCOES);"
+  },
+  {
+   "nome": "f24 o botão das instruções sem dizer o que controla",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": " aria-controls=\"instrucoes\" aria-expanded=\"false\">📖 Instruções</button>';",
+   "para": ">📖 Instruções</button>';"
+  },
+  {
+   "nome": "f25 o botão das instruções sem o estilo da barra",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.atalhos[data-barra=\"galpao\"]>button{flex:0 0 auto;white-space:nowrap;font-size:14px;line-height:1.2;padding:8px 14px;border-radius:8px}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "f26 o botão das instruções sem o estilo da lista do celular",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.atalhos-cel[data-barra=\"galpao\"]>div>button{display:flex;align-items:center;width:100%;min-height:46px;padding:10px 12px;border-radius:8px;font-size:16px}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "f27 some a regra: .pl-zoom{position:absolute;…right:10px;bottom:18px",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f28 some a regra: .pl-zoom button{width:34px;min-width:0;height:32px;min",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-zoom button{width:34px;min-width:0;height:32px;min-height:0;padding:0;font-size:16px;line-height:1;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f29 some a regra: .hi-linha{margin-top:6px;padding:7px 10px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-linha{margin-top:6px;padding:7px 10px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f30 some a regra: .hi-cab{align-items:center;gap:4px 10px;font-size:13.5",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-cab{align-items:center;gap:4px 10px;font-size:13.5px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f31 some a regra: .hi-cab .hi-tipo{margin-left:0;order:-1} .hi-cab .hi-q",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-cab .hi-tipo{margin-left:0;order:-1} .hi-cab .hi-quem{font-weight:600}\n",
+   "para": ""
+  },
+  {
+   "nome": "f32 some a regra: .hi-cab .hi-cel{margin-top:0;font-size:13.5px;color:va",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-cab .hi-cel{margin-top:0;font-size:13.5px;color:var(--texto)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f33 some a regra: .hi-prod{display:flex;align-items:center;gap:8px;margi",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-prod{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:600;font-size:14px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f34 some a regra: .hi-prod .foto.mini{width:32px;height:32px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-prod .foto.mini{width:32px;height:32px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f35 some a regra: .hi-prod .hi-nome{min-width:0}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-prod .hi-nome{min-width:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f36 some a regra: .hi-prod .etq-produto{flex:none;margin:0;padding:3px 8",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .hi-prod .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f37 some a regra: .instr:not([open]){display:none}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .instr:not([open]){display:none}\n",
+   "para": ""
+  },
+  {
+   "nome": "f38 some a regra: .instr[open]{position:fixed;top:64px;right:16px;z-inde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .instr[open]{position:fixed;top:64px;right:16px;z-index:80;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;margin:0;box-shadow:0 18px 44px rgba(0,0,0,.6);border-color:var(--girassol)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f39 some a regra: .instr>summary small{display:none} .instr[open]>summar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .instr>summary small{display:none} .instr[open]>summary{position:sticky;top:0;background:var(--carta);z-index:1}\n",
+   "para": ""
+  },
+  {
+   "nome": "f40 no celular some: .hi-cab,.hi-cab .hi-cel{font-size:12.5px} .hi-prod",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .hi-cab,.hi-cab .hi-cel{font-size:12.5px} .hi-prod{gap:6px;font-size:13px;line-height:1.25} .hi-prod .etq-produto{padding:3px 7px;font-size:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f41 no celular some: .hi-prod .etq-produto::before{content:'🏷️';font-si",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .hi-prod .etq-produto::before{content:'🏷️';font-size:15px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f42 no celular some: .instr[open]{top:56px;right:8px;width:calc(100vw -",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .instr[open]{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 72px)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f43 some a regra: as casas do mapa são a moldura do zoom",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  #casaPlanta,#plantaProduto{position:relative}\n",
+   "para": ""
+  },
+  {
+   "nome": "f44 some a regra: .pp-topo{gap:4px 10px} .pp-topo .carta-tit{m",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-topo{gap:4px 10px} .pp-topo .carta-tit{margin:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f45 some a regra: .pp-topo .cod{font-size:24px;font-weight:800",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-topo .cod{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}\n",
+   "para": ""
+  },
+  {
+   "nome": "f46 some a regra: .pp-topo .pp-andar{margin-left:auto}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-topo .pp-andar{margin-left:auto}\n",
+   "para": ""
+  },
+  {
+   "nome": "f47 some a regra: .pp-botoes{display:flex;align-items:center;f",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-botoes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f48 some a regra: .pp-inteiro{padding:6px 10px;font-size:13px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-inteiro{padding:6px 10px;font-size:13px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f49 some a regra: .pp-inteiro[aria-pressed=\"true\"]{background:",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-inteiro[aria-pressed=\"true\"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}\n",
+   "para": ""
+  },
+  {
+   "nome": "f50 some a regra: .pp-botoes .pp-ver{margin-left:0}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-botoes .pp-ver{margin-left:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f51 some a regra: .pp-resumo{margin-top:8px;font-size:13px;col",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f52 some a regra: .pp-lado .legenda{margin-top:4px}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-lado .legenda{margin-top:4px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f53 tela larga some: .busca-abas{display:flex;align-items:center;fl",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f54 tela larga some: .busca-abas .modos{order:1;justify-content:fle",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo=\"bipar\"]{order:1}\n",
+   "para": ""
+  },
+  {
+   "nome": "f55 tela larga some: .busca-abas #cartaBusca{order:2;flex:0 1 470px",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .busca-abas #cartaBusca{order:2;flex:0 1 470px;min-width:300px;margin:0;padding:0;border:0;background:transparent}\n",
+   "para": ""
+  },
+  {
+   "nome": "f56 tela larga some: #cartaBusca .linha{flex-wrap:nowrap;gap:6px} #",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f57 tela larga some: .item.com-formas{display:grid;grid-template-co",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}\n",
+   "para": ""
+  },
+  {
+   "nome": "f58 tela larga some: .item.com-formas .info,.item.com-formas .forma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}\n",
+   "para": ""
+  },
+  {
+   "nome": "f59 tela larga some: .item.com-formas .foto{grid-column:1;grid-row:",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f60 tela larga some: .item.com-formas .nome{grid-column:2/7;grid-ro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .nome{grid-column:2/7;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n",
+   "para": ""
+  },
+  {
+   "nome": "f61 tela larga some: .item.com-formas .info .ids{grid-column:2/7;gr",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n",
+   "para": ""
+  },
+  {
+   "nome": "f62 tela larga some: .item.com-formas .info .quem{grid-column:2;gri",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n",
+   "para": ""
+  },
+  {
+   "nome": "f63 tela larga some: .item.com-formas .formas>button,.item.com-form",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}\n",
+   "para": ""
+  },
+  {
+   "nome": "f64 tela larga some: .item.com-formas .bt-contar{grid-column:3} .it",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}\n",
+   "para": ""
+  },
+  {
+   "nome": "f65 tela larga some: .item.com-formas .lado-qtd .etq-produto{grid-c",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f66 tela larga some: .item.com-formas button.qtd{grid-column:7;grid",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas button.qtd{grid-column:7;grid-row:1/3;justify-self:stretch}\n",
+   "para": ""
+  },
+  {
+   "nome": "f67 tela larga some: .item.com-formas .formas>.bt-tirar{grid-column",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .formas>.bt-tirar{grid-column:7}\n",
+   "para": ""
+  },
+  {
+   "nome": "f68 tela larga some: .item.com-formas .fila{grid-column:2/8;grid-ro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .fila{grid-column:2/8;grid-row:4;justify-self:start}\n",
+   "para": ""
+  },
+  {
+   "nome": "f69 tela larga some: .item.com-formas .formas>.forma{grid-column:1/",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}\n",
+   "para": ""
+  },
+  {
+   "nome": "f70 tela larga some: #detalhe:has(#predio:not([hidden]) .pp-duas){d",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas){display:grid;grid-template-columns:minmax(0,min(46%,max(620px,calc(190px + var(--aptos,1)*250px)))) minmax(0,1fr);gap:0 14px;align-items:start}\n",
+   "para": ""
+  },
+  {
+   "nome": "f71 tela larga some: #detalhe:has(#predio:not([hidden]) .pp-duas) .",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}\n",
+   "para": ""
+  },
+  {
+   "nome": "f72 tela larga some: #detalhe:has(#predio:not([hidden]) .pp-duas):h",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden])::after{content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f73 no celular some o ajuste do card do prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{margin:6px 0} .pp-botoes .pp-ver{flex:1 1 auto;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f74 o trecho do prédio ao lado junto do da tela larga (sem o bloco de 1200 px)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  }\n  @media (min-width:1200px){\n",
+   "para": ""
+  },
+  {
+   "nome": "f75 as abas e o campo sem o .busca-abas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  <div class=\"busca-abas\">\n",
+   "para": "  <div>\n"
+  },
+  {
+   "nome": "f76 as Instruções sem a dica do desenho do prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        <li><b>No desenho do prédio:</b> toque num <b>nível</b>",
+   "para": "        <li><b>No desenho:</b> toque num <b>nível</b>"
+  },
+  {
+   "nome": "f77 a coluna do prédio não recebe os apartamentos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('detalhe').style.setProperty('--aptos', String(p.aptos));",
+   "para": "  void p.aptos;"
+  },
+  {
+   "nome": "f78 a coluna do prédio sempre com 1 apartamento",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "style.setProperty('--aptos', String(p.aptos));",
+   "para": "style.setProperty('--aptos', '1');"
+  },
+  {
+   "nome": "f79 a descrição do prédio some do card",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    h += '<div class=\"pp-resumo\">' + (estante ?",
+   "para": "    if (o.resumo) h += '<div class=\"pp-resumo\">' + (estante ?"
+  },
+  {
+   "nome": "f80 a descrição do prédio sem o que tem contado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      ' · ' + (!indice ? '…' : tudo.unidades ? skus(tudo.skus) + ' · ' + un(tudo.unidades) : 'nada contado ainda') + '</div>';",
+   "para": "      '</div>';"
+  },
+  {
+   "nome": "f81 o Prédio inteiro sempre aceso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "class=\"pp-inteiro\" data-acao=\"predio\" aria-pressed=\"' + (foco == null) + '\"",
+   "para": "class=\"pp-inteiro\" data-acao=\"predio\" aria-pressed=\"' + true + '\""
+  },
+  {
+   "nome": "f82 o Prédio inteiro sem a ação",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "class=\"pp-inteiro\" data-acao=\"predio\"",
+   "para": "class=\"pp-inteiro\" data-acao=\"nada\""
+  },
+  {
+   "nome": "f83 as setas fora da linha do título (na dos botões)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (o.vizinhos) h += andarHtml(o.vizinhos);\n    h += '</div><div class=\"pp-botoes\">",
+   "para": "    h += '</div><div class=\"pp-botoes\">' + (o.vizinhos ? andarHtml(o.vizinhos) : '') + '"
+  },
+  {
+   "nome": "f84 o botão da lista não diz TODOS",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'▸ Ver TODOS os produtos'",
+   "para": "'▸ Ver os produtos' + ''"
+  },
+  {
+   "nome": "f85 o botão da lista no prédio inteiro não diz \"do prédio\"",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(foco == null ? ' do prédio' :",
+   "para": "(foco == null ? '' :"
+  },
+  {
+   "nome": "f86 Devoluções antes do Checkout Offline",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "t[0] === 'painel') + 1, 0,",
+   "para": "t[0] === 'painel'), 0,"
+  },
+  {
+   "nome": "f87 Devoluções sempre o da Girassol",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "? DEVOLUCOES[p] : '';",
+   "para": "? DEVOLUCOES['/girassol-backup-offline'] : '';"
+  },
+  {
+   "nome": "f88 Devoluções da GOOD sem a barra no fim… (a da Girassol)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "DEV_HOST + '/girassol/',",
+   "para": "DEV_HOST + '/girassol',"
+  },
+  {
+   "nome": "f89 Devoluções da AMB aponta pra GOOD",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'/amb-checkout-offline': DEV_HOST + '/amb/',",
+   "para": "'/amb-checkout-offline': DEV_HOST + '/',"
+  },
+  {
+   "nome": "f90 Devoluções na mesma aba",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "target=\"_blank\" rel=\"noopener\" data-fora",
+   "para": "rel=\"noopener\" data-fora"
+  },
+  {
+   "nome": "f91 Devoluções sem o noopener",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "target=\"_blank\" rel=\"noopener\" data-fora",
+   "para": "target=\"_blank\" data-fora"
+  },
+  {
+   "nome": "f92 Devoluções pra empresa sem endereço (link com undefined)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "Object.prototype.hasOwnProperty.call(DEVOLUCOES, p) ? DEVOLUCOES[p] : ''",
+   "para": "String(DEVOLUCOES[p])"
+  },
+  {
+   "nome": "f93 o alto da tela não vira uma linha",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'@media (min-width:901px){.top{display:flex;flex-wrap:wrap;padding:10px 0 6px}' +",
+   "para": "'@media (min-width:901px){.top{padding:10px 0 6px}' +"
+  },
+  {
+   "nome": "f94 o menu pode encolher e esconder item",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.top>.atalhos[data-barra=\"galpao\"]{flex:0 0 auto;max-width:100%;margin:0}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "f95 o menu largo demais (sem o aperto)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "{padding:6px 8px;font-size:13px}' +\n  '.top>.atalhos[data-barra=\"galpao\"]>i{margin:6px 2px}' +\n",
+   "para": "{padding:6px 8px}' +\n"
+  },
+  {
+   "nome": "f96 a empresa não vem antes do nome da área",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": ".top .empresa{order:-1;font-size:15px;",
+   "para": ".top .empresa{font-size:15px;"
+  },
+  {
+   "nome": "f97 o título some com display:none",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}' +",
+   "para": "'.top h1{display:none}}' +"
+  },
+  {
+   "nome": "f98 o 🖨️ dos Endereços não vai pra direita",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.top>.bt-imp{margin-left:auto}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "f99 o 🖨️ com o nome no notebook (não cabe)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '@media (max-width:1439px){.top>.bt-imp span{display:none}}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "f100 só a aba Mapa é moldura do zoom (na busca de produto os botões vão pro canto da página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  #casaPlanta,#plantaProduto{position:relative}\n",
+   "para": "  #casaPlanta{position:relative}\n"
+  }
+ ]
+}

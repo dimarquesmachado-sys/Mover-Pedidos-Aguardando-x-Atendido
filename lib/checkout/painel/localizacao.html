@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l21 (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
+  LOCALIZAÇÃO (30/11/2026) · build l22 (02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
+  l21: (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
   l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
   l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
   l18: 02/12: etiqueta de código de barras nos produtos do mapeamento;
@@ -382,17 +383,73 @@
   .rk-item .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
   /* cada produto da posição no seu quadro (a linha fina entre eles quase não se via) */
   .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}
+  /* o zoom do mapa: três botõezinhos empilhados NO CANTO do mapa, por cima dele (o dono: "ao invés de perder 1 linha só com
+     − + ⤢ Ver inteira em cima do mapa… pode colocar até dentro do mapa, no canto, tipo como é no Google Maps"). No canto de
+     BAIXO, à direita (o desenho dele no Paint): presos na moldura de ONDE o mapa está, não na área que rola — o mapa
+     anda por baixo deles; a folga de baixo deixa a barra de rolagem livre. O mapa tem DUAS casas (plantaEm): a aba 🗺️ Mapa
+     (#casaPlanta) e, na busca de um produto fora dela, o "Onde está no galpão" do resultado (#plantaProduto) — as duas
+     são a moldura (Codex #1069: só a primeira era, e na segunda os botões iam parar no canto da página) */
+  #casaPlanta,#plantaProduto{position:relative}
+  .pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}
+  .pl-zoom button{width:34px;min-width:0;height:32px;min-height:0;padding:0;font-size:16px;line-height:1;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  /* o 🕘 Histórico em duas linhas: 1ª o que foi feito · quando e quem · cada posição com o antes e o depois; 2ª a foto, o produto e a etiqueta */
+  .hi-linha{margin-top:6px;padding:7px 10px}
+  .hi-cab{align-items:center;gap:4px 10px;font-size:13.5px}
+  .hi-cab .hi-tipo{margin-left:0;order:-1} .hi-cab .hi-quem{font-weight:600}
+  .hi-cab .hi-cel{margin-top:0;font-size:13.5px;color:var(--texto)}
+  .hi-prod{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:600;font-size:14px}
+  .hi-prod .foto.mini{width:32px;height:32px}
+  .hi-prod .hi-nome{min-width:0}
+  .hi-prod .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:12px}
+  /* as 📖 Instruções: o botão fica na barra de cima (atalhos-galpao); fechado, o quadro não ocupa lugar; aberto, é um
+     painel por cima da tela, embaixo da barra, que rola por dentro */
+  .instr:not([open]){display:none}
+  .instr[open]{position:fixed;top:64px;right:16px;z-index:80;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;margin:0;box-shadow:0 18px 44px rgba(0,0,0,.6);border-color:var(--girassol)}
+  .instr>summary small{display:none} .instr[open]>summary{position:sticky;top:0;background:var(--carta);z-index:1}
+  /* 02/12 (2) — o dono, com o desenho dele no Paint e a prévia: "o top faz como indiquei… e logo abaixo, onde tem a barra de
+     pesquisa, diminui ela pela metade, não tem necessidade de tão grande assim"; do card do prédio: "olha o espaço morto…
+     arruma o botão pra Ver TODOS Produtos do Prédio. E se precisar faz mais 1 linha… o texto porta-palete 5 níveis… você
+     deixa lá embaixo do porta-palete todo… e nesse buraco você coloca os botõezinhos de avançar entre os prédios" */
+  /* o card do prédio: 1ª linha o título, o código e as setas (à direita); 2ª o "Prédio inteiro" e o botão de ver TODOS os
+     produtos; a descrição embaixo do desenho */
+  .pp-topo{gap:4px 10px} .pp-topo .carta-tit{margin:0}
+  .pp-topo .cod{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+  .pp-topo .pp-andar{margin-left:auto}
+  .pp-botoes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
+  .pp-inteiro{padding:6px 10px;font-size:13px}
+  .pp-inteiro[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pp-botoes .pp-ver{margin-left:0}
+  .pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}
+  .pp-lado .legenda{margin-top:4px}
   @media (min-width:901px){
-    /* os três botões do produto sobem pra linha dele (entre o texto e a quantidade); o quadro aberto continua embaixo, na largura toda */
-    .item.com-formas{gap:8px} .item.com-formas .info{min-width:200px}
-    .item.com-formas .foto{width:56px;height:56px}
-    .item.com-formas .nome{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .item.com-formas .info .ids{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .item.com-formas .formas{display:contents}
-    .item.com-formas .formas>button{order:1;align-self:flex-start;padding:5px 8px;font-size:12px}
-    .item.com-formas .lado-qtd{order:2}
-    .item.com-formas .formas>.forma{order:3}
-    /* com o prédio na tela, a posição aberta fica AO LADO dele (não embaixo) */
-    #detalhe:has(#predio:not([hidden])):has(#local:not([hidden])){display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:0 14px;align-items:start}
+    /* as abas e o campo de bipar NA MESMA LINHA: as abas primeiro (o 🔎 Bipar por último, colado no campo) e o campo com a
+       metade do tamanho que tinha */
+    .busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
+    .busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo="bipar"]{order:1}
+    .busca-abas #cartaBusca{order:2;flex:0 1 470px;min-width:300px;margin:0;padding:0;border:0;background:transparent}
+    #cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}
+    /* cada produto da posição: a foto · o nome e os códigos · na linha do "contado…" os botões ✏️ ➡️ 🏷️ · à direita a
+       quantidade com o 🗑️ Deletar embaixo. O quadro aberto (contagem ou mover) desce na largura toda */
+    .item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+    .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}
+    .item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}
+    .item.com-formas .nome{grid-column:2/7;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}
+    .item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}
+    .item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}
+    .item.com-formas button.qtd{grid-column:7;grid-row:1/3;justify-self:stretch}
+    .item.com-formas .formas>.bt-tirar{grid-column:7}
+    .item.com-formas .fila{grid-column:2/8;grid-row:4;justify-self:start}
+    .item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}
+  }
+  @media (min-width:1200px){
+    /* com o prédio na tela, ele fica À ESQUERDA, numa coluna do tamanho do desenho (sem sobra do lado), e a posição aberta
+       AO LADO dele; o desenho ocupa a coluna toda e a lista de todos os produtos do prédio abre embaixo dele, na mesma coluna */
+    #detalhe:has(#predio:not([hidden]) .pp-duas){display:grid;grid-template-columns:minmax(0,min(46%,max(620px,calc(190px + var(--aptos,1)*250px)))) minmax(0,1fr);gap:0 14px;align-items:start}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}
+    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden])::after{content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}
   }
   /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão
      ocupa muito espaço do layout do celular. Toda essa área de cima encurta, deixa menor pra caber em menos espaço" e
@@ -433,8 +490,14 @@
     /* 02/12 — o alto do card do prédio no celular: as setas numa linha delas (três do mesmo tamanho) e o botão da lista embaixo */
     .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}
     .pp-ver{margin-left:0}
+    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{margin:6px 0} .pp-botoes .pp-ver{flex:1 1 auto;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}
     /* a lista do prédio no celular: a etiqueta só com o ícone e a letra menor, pra o nome ter onde caber */
     .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}
+    /* o 🕘 Histórico no celular: a etiqueta só com o ícone (o nome do produto precisa do espaço) e a letra um pouco menor */
+    .hi-cab,.hi-cab .hi-cel{font-size:12.5px} .hi-prod{gap:6px;font-size:13px;line-height:1.25} .hi-prod .etq-produto{padding:3px 7px;font-size:0}
+    .hi-prod .etq-produto::before{content:'🏷️';font-size:15px}
+    /* as 📖 Instruções no celular: o painel na largura da tela */
+    .instr[open]{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 72px)}
     /* o quadro de cada produto come um pouco da largura: no celular estreito (360 px) os três botões continuam numa linha */
     .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}
   }
@@ -452,6 +515,8 @@
     {{ATALHOS}}
   </div>
 
+  <!-- 02/12 (2) — .busca-abas: no celular nada muda (o campo em cima, as abas embaixo); na tela larga os dois ficam na mesma linha -->
+  <div class="busca-abas">
   <!-- o campo de bipar fica SEMPRE (o leitor funciona em qualquer modo) e ACIMA do submenu — o dono, 01/12: "inverte a
        busca com os menus, porque os menus de planta mapa são referentes ao que tá embaixo, ao mapa, e a paradinha de
        busca tinha que tá em cima" -->
@@ -473,8 +538,9 @@
     <button type="button" role="tab" data-modo="tudo" aria-selected="false"><i aria-hidden="true">📦</i> <span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span></button>
     <button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>
   </div>
+  </div>
   <div class="carta" data-painel="planta" hidden>
-    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false">⤢ Ver inteira</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
+    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
     <div class="legenda">Toque no prédio (ou no nome da rua); toque de novo pra fechar.<i style="background:#3ddc84"></i>tem coisa contada<i style="background:#FFD60A"></i>aberto / onde está o produto</div>
   </div>
   <div class="carta" data-painel="mapa" hidden>
@@ -514,7 +580,7 @@
   <!-- 01/12 (9) — o dono: "as instruções embaixo no final, melhora por favor. E transforma num botão barrinha clicável que
        abre as instruções. Instruções de Operação, algo assim": fechada ao abrir a tela; um toque abre, outro fecha -->
   <details class="carta dica instr" id="instrucoes">
-    <summary><span>📖 Instruções de Operação</span><small>toque pra abrir</small><b aria-hidden="true">▾</b></summary>
+    <summary><span>📖 Instruções de Operação</span><small>toque pra fechar</small><b aria-hidden="true">✕</b></summary>
     <div class="instr-corpo">
       <h3>Contar uma posição</h3>
       <ol>
@@ -539,6 +605,7 @@
         <li><b>O mesmo produto em mais de um lugar:</b> lance em cada lugar. O total do galpão é a <b>soma</b> dos lugares — é ele que o admin compara com o Bling e aprova (✅ Aprovar contagem).</li>
         <li><b>Produto que não está em lugar nenhum:</b> lance <b>0</b> — fica como "contado zero".</li>
         <li><b>🛒 em pedidos</b> = unidades vendidas e ainda não despachadas: <b>atendido</b> (na fila do checkout, ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda, parado na situação Aguardando do Bling).</li>
+        <li><b>No desenho do prédio:</b> toque num <b>nível</b> pra ver só ele; num <b>apartamento</b> pra contar, adicionar ou mover; <b>Prédio inteiro</b> volta a mostrar tudo.</li>
         <li><b>Andar pelos prédios:</b> no card do prédio, <b>◀</b> e <b>▶</b> vão pro vizinho do mesmo lado da rua e <b>⇄</b> pro que fica em frente.</li>
       </ul>
     </div>
@@ -1115,7 +1182,10 @@ async function carregarHistorico(como){
     const j = await api('/localizacao-historico?limite=100&pular=' + histLinhas.length + (filtro ? '&q=' + encodeURIComponent(filtro) : ''));
     if (vez !== vezHist) return;   /* pediram de novo (outro filtro, outro lançamento): esta resposta já é velha */
     histLinhas = histLinhas.concat(j.linhas || []);
-    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando });
+    /* a foto e o EAN de cada produto vêm do estoque contado de hoje (o histórico guarda só o SKU e o nome) */
+    const doSku = {};
+    for (const p of ((indice && indice.produtos) || [])) doSku[String(p.sku).toUpperCase()] = p;
+    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });
     msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '')
       : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
     $('btHistMais').hidden = !j.mais;
@@ -1282,6 +1352,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'tirar') tirar(i);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
   else if (a === 'desfazer') pedirDesfazer();
+  else if (a === 'instrucoes') alternarInstrucoes(bt);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
      pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
@@ -1415,6 +1486,7 @@ function desenharPredio(){
   if (!p) { $('predio').hidden = true; return; }
   $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta,
     vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));
+  $('detalhe').style.setProperty('--aptos', String(p.aptos));   /* a coluna do prédio (tela larga) é do tamanho do desenho */
   $('predio').hidden = false;
 }
 /* 01/12 (9) — ANDAR pro prédio vizinho pelo botão do card (◀ anterior · ⇄ em frente · próximo ▶). O prédio aceso na planta
@@ -1611,6 +1683,21 @@ carregarUltimo();
 $('btHist').addEventListener('click', () => carregarHistorico('filtrar'));
 $('fHist').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') carregarHistorico('filtrar'); });
 $('btHistMais').addEventListener('click', () => carregarHistorico('mais'));
+/* 02/12 — as 📖 Instruções abrem pelo botão da barra de cima (o dono: "esse botão, joga lá pra cima, por último ali… depois
+   de Checkout Offline"): o quadro é o <details> das instruções; os botões (o da barra e o do "opções" do celular) dizem
+   se está aberto; tocar no título do quadro (ou no Esc) fecha */
+function marcarInstrucoes(){
+  const aberto = $('instrucoes').open;
+  document.querySelectorAll('[data-acao="instrucoes"]').forEach((b) => b.setAttribute('aria-expanded', String(aberto)));
+}
+function alternarInstrucoes(bt){
+  $('instrucoes').open = !$('instrucoes').open;
+  const menu = bt && bt.closest ? bt.closest('details.atalhos-cel') : null;
+  if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */
+  marcarInstrucoes();
+}
+$('instrucoes').addEventListener('toggle', marcarInstrucoes);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('instrucoes').open && !caixaAberta) { $('instrucoes').open = false; marcarInstrucoes(); } });
 semTeclado($('fIr'));
 $('fIr').focus();
 </script>

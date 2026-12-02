@@ -502,20 +502,20 @@
   {
    "nome": "i7 a linha sem quem lançou",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'</span><span class=\"hi-quem\">' + esc(l.quem || '—') + '</span>'",
-   "para": "'</span><span class=\"hi-quem\">—</span>'"
+   "de": "'</span><span class=\"hi-quem\">por ' + esc(l.quem || '—') + '</span>'",
+   "para": "'</span><span class=\"hi-quem\">por —</span>'"
   },
   {
    "nome": "i8 a linha sem a data e a hora",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "<span class=\"hi-quando\">' + esc(fmt(l.quando)) + '</span>",
-   "para": "<span class=\"hi-quando\"></span>"
+   "de": "<span class=\"hi-quando\">' + esc(fmt(l.quando)) +\n        '</span>",
+   "para": "<span class=\"hi-quando\">' +\n        '</span>"
   },
   {
    "nome": "i9 o nome do produto sem escapar",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'</span></div><div class=\"hi-prod\">' + esc(l.nome || l.sku) + ' <span",
-   "para": "'</span></div><div class=\"hi-prod\">' + (l.nome || l.sku) + ' <span"
+   "de": "'<span class=\"hi-nome\">' + esc(l.nome || l.sku) + ' <span",
+   "para": "'<span class=\"hi-nome\">' + (l.nome || l.sku) + ' <span"
   },
   {
    "nome": "i10 o mover sem dizer de onde saiu e onde entrou",
@@ -562,8 +562,8 @@
   {
    "nome": "i17 a linha sem o SKU",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "' <span class=\"ids\">SKU ' + esc(l.sku) + '</span> ' + botaoEtiqueta(l) + '</div>' + corpo",
-   "para": "'</div>' + corpo"
+   "de": "' <span class=\"ids\">SKU ' + esc(l.sku) + (ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +",
+   "para": "'</span>' +"
   },
   {
    "nome": "i18 a posição sem o que tinha (só o que ficou)",
@@ -856,8 +856,8 @@
   {
    "nome": "t39 a data crua (ISO) nas linhas",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "INV.historicoHtml(histLinhas, { quando });",
-   "para": "INV.historicoHtml(histLinhas);"
+   "de": "INV.historicoHtml(histLinhas, { quando, produto:",
+   "para": "INV.historicoHtml(histLinhas, { produto:"
   },
   {
    "nome": "t40 o botão da barra não faz nada",
