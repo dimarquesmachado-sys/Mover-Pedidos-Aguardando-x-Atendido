@@ -149,9 +149,24 @@ function desfazRelacaoLoc(t) {
   assert.ok(i > 0 && f > i && t.slice(i, f).includes('async function verRelacaoLoc(){') && t.slice(i, f).includes('async function lerLocalizacoesDoBling(){'), 'relação das localizações: o bloco das funções não está antes do renderSepChips');
   return t.slice(0, i) + t.slice(f);
 }
+/* 02/12: o campo do ↩ Resgatar (só admin) no histórico fica fechado atrás de um botão (o dono: "faz ela abrir só se clicar em
+   'Resgatar Pedido (clique aqui)' … como aparecem 2 barras, às vezes confunde a gente") — o botão na linha dos chips, a linha
+   fechada e a função abrirResgate, de propósito (provados em scripts/teste-painel-resgate-botao.js); pro byte a byte, saem
+   exatamente uma vez cada e o campo volta a ser o de antes */
+const RG_BOTAO = "</button>'+(souAdmin()?'<button class=\"chip\" id=\"histResgBtn\" onclick=\"abrirResgate()\" aria-expanded=\"false\" title=\"pra devolver pra lista um pedido que sumiu dela e daqui do histórico (não é a busca)\">↩ Resgatar pedido que sumiu (clique aqui)</button>':'')+'</div>'+\n      /* 02/12: o campo do resgate fica fechado até clicarem no botão de cima (abrirResgate) */\n";
+const RG_LINHA_NOVA = "(souAdmin()?'<div id=\"resgLinha\" style=\"display:none;margin:-2px 0 8px;gap:6px;align-items:center;flex-wrap:wrap\"><input id=\"resgNum\" class=\"buscafld\" style=\"flex:1;min-width:150px;margin:0\" placeholder=\"nº do pedido que sumiu (ou id:&lt;ID do Bling&gt;)\"";
+const RG_LINHA_VELHA = "(souAdmin()?'<div style=\"margin:-2px 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap\"><input id=\"resgNum\" class=\"buscafld\" style=\"flex:1;min-width:150px;margin:0\" placeholder=\"↩ Resgatar pedido sumido: nº, ou id:<ID do Bling>\"";
+function desfazResgate(t) {
+  const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'resgate atrás do botão: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  t = umaVez(t, RG_BOTAO, "</button></div>'+\n", 'o botão na linha dos chips');
+  t = umaVez(t, RG_LINHA_NOVA, RG_LINHA_VELHA, 'a linha fechada do campo');
+  const i = t.indexOf('\n/* 02/12 — O RESGATE SÓ ABRE QUANDO PEDEM.'), FIM = "  if(abrir && campo) campo.focus();\n}\n", f = t.indexOf(FIM);
+  assert.ok(i > 0 && f > i && t.slice(i, f).includes('function abrirResgate(){'), 'resgate atrás do botão: a função abrirResgate não está no painel');
+  return t.slice(0, i) + t.slice(f + FIM.length);
+}
 function desfazEtqPdf(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'etiqueta PDF na Zebra: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
-  t = desfazAguardaML(desfazRelacaoLoc(t));
+  t = desfazAguardaML(desfazRelacaoLoc(desfazResgate(t)));
   const i0 = t.indexOf('/* 28/11 (GOOD, pedido da Amazon'), i1 = t.indexOf('async function imprimirZPL(zpl){');
   assert.ok(i0 > 0 && i1 > i0, 'etiqueta PDF na Zebra: o cabeçalho do conserto não está antes do imprimirZPL');
   t = t.slice(0, i0) + t.slice(i1);
