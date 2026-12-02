@@ -40,8 +40,9 @@ const vigas = (x) => [...x.matchAll(/<div class="pp-viga">(.*?)<\/div>/g)].map((
 let h = INV.vistaPredio(A02, ix, {});
 /* NÍVEL 06 em cima … NÍVEL 01 embaixo, por extenso ("N01 tá estranho, escreve NÍVEL 01"); o título do card no alto */
 assert.deepStrictEqual([...h.matchAll(/<button type="button" class="rk-nivel" data-acao="nivel" data-nivel="(\d+)" aria-pressed="false">([^<]+)</g)].map((m) => m[1] + '=' + m[2]), ['6=NÍVEL 06', '5=NÍVEL 05', '4=NÍVEL 04', '3=NÍVEL 03', '2=NÍVEL 02', '1=NÍVEL 01'], 'o nível de cima em cima, por extenso');
-/* 02/12 (2) — 1ª linha: o título e o código (as setas entram aqui quando há vizinhos); 2ª: "Prédio inteiro" e o botão de ver TODOS os produtos; a descrição desce pra baixo do desenho */
-assert.ok(h.indexOf('<div class="pp-topo"><span class="carta-tit">🏢 Prédio — visto de frente</span><span class="cod">A-02</span></div><div class="pp-botoes"><button type="button" class="pp-inteiro" data-acao="predio" aria-pressed="true">Prédio inteiro</button><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver TODOS os produtos do prédio<small>3 SKUs · 20 un.</small></button></div><div class="pp-duas palete" style="--aptos:2"><div class="pp-lado"><div class="pp">') === 0, h.slice(0, 400));
+/* 02/12 (2) — 1ª linha: o título e o código (as setas entram aqui quando há vizinhos); 2ª: o botão de ver TODOS os produtos; a descrição desce pra baixo do desenho.
+   02/12 (3) — com o prédio inteiro à vista, sem o "Prédio inteiro" (o dono: "nem botão é… insignificante pra estar ali") */
+assert.ok(h.indexOf('<div class="pp-topo"><span class="carta-tit">🏢 Prédio — visto de frente</span><span class="cod">A-02</span></div><div class="pp-botoes"><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver TODOS os produtos do prédio<small>3 SKUs · 20 un.</small></button></div><div class="pp-duas palete" style="--aptos:2"><div class="pp-lado"><div class="pp">') === 0, h.slice(0, 400));
 assert.ok(h.includes('<div class="pp-chao">chão</div></div></div><div class="pp-resumo">porta-palete · 6 níveis × 2 apartamentos · 3 SKUs · 20 un.</div><div class="legenda">') && !/class="tipo"|rk-acoes|toque num nível/.test(h), 'a descrição do prédio embaixo do desenho; a dica saiu do card');
 assert.ok(!/>N0\d</.test(h) && !/apto \d/.test(h), 'nada de N01 nem de "apto 01"');
 /* o nome de cada apartamento em cima do vão dele, com o lado ("apartamento 01 (esquerda), e apartamento 02 (direita)") */
@@ -68,7 +69,7 @@ assert.ok(h.includes('</div><div class="pp-linha"><span class="pp-n-vazio"></spa
    aparecendo"): fechada, só o botão com o resumo; aberta, o título e cada posição no SEU quadro, com o Abrir em destaque */
 /* 02/12 — o botão de ver/esconder fica no ALTO do card (.pp-topo: "1 linha com tudo"); recolhida, o lado da lista fica vazio */
 assert.ok(h.endsWith('<div class="pp-lista"></div></div>') && (h.match(/class="pp-ver"/g) || []).length === 1 && h.indexOf('class="pp-ver"') < h.indexOf('class="pp-duas'), h.slice(-260));
-assert.ok(h.includes('aria-pressed="true">Prédio inteiro') && !/Tudo no prédio|rk-pos-lista|Arruela/.test(h), 'recolhida: nada da lista na tela');
+assert.ok(!h.includes('pp-inteiro') && !/Tudo no prédio|rk-pos-lista|Arruela/.test(h), 'recolhida: nada da lista na tela');
 h = INV.vistaPredio(A02, ix, { lista: true });
 assert.ok(h.includes('<button type="button" class="pp-ver" data-acao="lista" aria-expanded="true">▾ Esconder os produtos do prédio<small>3 SKUs · 20 un.</small></button></div><div class="pp-duas') && h.includes('<div class="pp-lista"><div class="rk-titulo">Tudo no prédio A-02</div><div class="rk-pos-lista">'));
 assert.ok(h.includes('Arruela &lt;b&gt;') && !h.includes('<b>Arruela'), 'escapado');
@@ -77,7 +78,7 @@ assert.deepStrictEqual([...h.matchAll(/<div class="rk-pos-lista"><div class="rk-
 assert.deepStrictEqual(vaos(h).map((x) => x.end + x.classe), v.map((x) => x.end + x.classe), 'abrir a lista não muda o desenho');
 /* o nível em foco: o botão dele apertado, e a lista (e o resumo do botão) só dele */
 h = INV.vistaPredio(A02, ix, { foco: 1, aberta: 'A-02-01-02', lista: true });
-assert.ok(h.includes('data-nivel="1" aria-pressed="true"') && h.includes('aria-pressed="false">Prédio inteiro') && h.includes('aria-expanded="true">▾ Esconder os produtos do nível 01<small>1 SKU · 7 un.</small></button></div><div class="pp-duas') && h.includes('<div class="pp-lista"><div class="rk-titulo">Nível 01 do A-02</div>'));
+assert.ok(h.includes('data-nivel="1" aria-pressed="true"') && h.includes('<div class="pp-botoes"><button type="button" class="pp-inteiro" data-acao="predio">◂ Prédio inteiro</button><button type="button" class="pp-ver" data-acao="lista"') && h.includes('aria-expanded="true">▾ Esconder os produtos do nível 01<small>1 SKU · 7 un.</small></button></div><div class="pp-duas') && h.includes('<div class="pp-lista"><div class="rk-titulo">Nível 01 do A-02</div>'));
 assert.deepStrictEqual([...h.matchAll(/rk-pos-cab"><b>([^<]+)</g)].map((m) => m[1]), ['A-02-01-02'], 'o nível em foco: só ele');
 /* a posição ABERTA: a moldura amarela no vão e na etiqueta dela — e só nela */
 assert.deepStrictEqual([vaos(h).filter((x) => / aberta/.test(x.classe)).map((x) => x.classe + ' ' + x.end), vigas(h).flat(2).filter((e) => e[0] === '*')], [['pp-pos tem aberta A-02-01-02'], ['*▼ A-02-01-02']]);
@@ -336,6 +337,20 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.deepStrictEqual([vista(t1), el('predio').querySelector('.pp-ver').focos, el('predio').querySelector('.pp-ver').focoOpc.preventScroll], [['A-02', null, '▾ Esconder os produtos do prédio', 'Tudo no prédio A-02'], 1, true]);
   clicar({ acao: 'lista' });
   assert.deepStrictEqual([vista(t1), el('predio').querySelector('.pp-ver').focos], [['A-02', null, '▸ Ver TODOS os produtos do prédio', null], 1]);
+  /* 02/12 (3) — o dono: "quando clico em ver todos os produtos, tem que descer automaticamente pro card Tudo no Prédio". A lista
+     que abre FORA da tela (no celular, embaixo do desenho; ou a tela já passou dela) → a tela desce até ela. Já à vista (no
+     notebook ela abre do lado do prédio) → fica. Fechar não mexe na tela */
+  { const lp = el('listaPredio'), jan = t1.janela, alt0 = jan.innerHeight, rol = () => lp.rolou || 0, a0 = rol();
+    jan.innerHeight = 700;
+    for (const [topo, desce, oque] of [[1400, 1, 'embaixo do desenho'], [581, 1, 'aparecendo só a pontinha'], [580, 0, 'com espaço pra ver o começo'], [200, 0, 'do lado do prédio'], [-50, 1, 'a tela já passou dela']]) {
+      lp.topoNaPagina = topo; const a = rol();
+      clicar({ acao: 'lista' });
+      assert.deepStrictEqual([rol() - a, desce ? JSON.stringify(lp.rolouOpc) : null], [desce, desce ? '{"block":"start","behavior":"smooth"}' : null], 'a lista ' + oque);   /* (o objeto vem do contexto da página)*/
+      clicar({ acao: 'lista' });
+      assert.strictEqual(rol() - a, desce, oque + ': fechar não rola');
+    }
+    assert.strictEqual(rol() - a0, 3);
+    jan.innerHeight = alt0; delete lp.topoNaPagina; }
   /* tocar num NÍVEL é pedir pra ver o que tem nele: o foco e a lista dele, aberta; de novo → o prédio inteiro (a lista fica) */
   clicar({ acao: 'nivel', nivel: '3' });
   assert.deepStrictEqual(vista(t1), ['A-02', '3', '▾ Esconder os produtos do nível 03', 'Nível 03 do A-02']);
@@ -1068,7 +1083,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l25 \(/.test(HTML)); }
+    assert.ok(/· build l26 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1618,15 +1633,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const h = INV.vistaPredio(P.predio('D-03'), INV.indexar([]), { vizinhos: { anterior: 'D-01', proximo: 'D-05', frente: 'D-04' } });
     const i = (s) => h.indexOf(s), topo = h.slice(0, i('<div class="pp-botoes">')), botoes = h.slice(i('<div class="pp-botoes">'), i('<div class="pp-duas'));
     assert.ok(/^<div class="pp-topo"><span class="carta-tit">🏢 Prédio — visto de frente<\/span><span class="cod">D-03<\/span><div class="pp-andar"[^>]*>.*<\/div><\/div>$/.test(topo) && !/pp-ver|pp-inteiro|níveis/.test(topo), topo);
-    assert.strictEqual(botoes, '<div class="pp-botoes"><button type="button" class="pp-inteiro" data-acao="predio" aria-pressed="true">Prédio inteiro</button><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver TODOS os produtos do prédio<small>nada contado</small></button></div>');
-    assert.deepStrictEqual([(h.match(/class="pp-ver"/g) || []).length, (h.match(/class="pp-andar"/g) || []).length, (h.match(/class="pp-inteiro"/g) || []).length, (h.match(/class="pp-resumo"/g) || []).length, (h.match(/class="cab"|class="tipo"|rk-acoes/g) || []).length], [1, 1, 1, 1, 0]);
+    assert.strictEqual(botoes, '<div class="pp-botoes"><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver TODOS os produtos do prédio<small>nada contado</small></button></div>');
+    assert.deepStrictEqual([(h.match(/class="pp-ver"/g) || []).length, (h.match(/class="pp-andar"/g) || []).length, (h.match(/class="pp-inteiro"/g) || []).length, (h.match(/class="pp-resumo"/g) || []).length, (h.match(/class="cab"|class="tipo"|rk-acoes/g) || []).length], [1, 1, 0, 1, 0]);
     assert.ok(i('<div class="pp-resumo">porta-palete · 4 níveis × 2 apartamentos · nada contado ainda</div><div class="legenda">') > i('class="pp-chao"'), 'a descrição do prédio embaixo do desenho, em cima da legenda');
-    /* com um nível em foco: o "Prédio inteiro" solto e o botão fala do nível */
+    /* 02/12 (3) — com um NÍVEL em foco o "◂ Prédio inteiro" aparece (é o botão de voltar), do lado do de ver os produtos do nível */
     const hN = INV.vistaPredio(P.predio('D-03'), INV.indexar([]), { foco: 2 });
-    assert.ok(hN.includes('class="pp-inteiro" data-acao="predio" aria-pressed="false">Prédio inteiro</button><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver os produtos do nível 02<small>'));
-    /* sem os vizinhos (o desenho sozinho) e sem o índice: o alto do card só com o que tem (o "Prédio inteiro" fica) */
+    assert.ok(hN.includes('<div class="pp-botoes"><button type="button" class="pp-inteiro" data-acao="predio">◂ Prédio inteiro</button><button type="button" class="pp-ver" data-acao="lista" aria-expanded="false">▸ Ver os produtos do nível 02<small>'));
+    /* sem os vizinhos (o desenho sozinho) e sem o índice: o alto do card só com o que tem — sem botão nenhum, nem a linha deles */
     const semV = INV.vistaPredio(P.predio('D-03'), null, {});
-    assert.ok(/^<div class="pp-topo"><span class="carta-tit">[^<]+<\/span><span class="cod">D-03<\/span><\/div><div class="pp-botoes"><button type="button" class="pp-inteiro"[^>]*>Prédio inteiro<\/button><\/div><div class="pp-duas/.test(semV) && !/pp-ver|pp-andar/.test(semV));
+    assert.ok(/^<div class="pp-topo"><span class="carta-tit">[^<]+<\/span><span class="cod">D-03<\/span><\/div><div class="pp-duas/.test(semV) && !/pp-ver|pp-andar|pp-botoes|pp-inteiro/.test(semV));
+    /* …e sem o índice com um nível em foco: só o de voltar */
+    assert.ok(INV.vistaPredio(P.predio('D-03'), null, { foco: 1 }).includes('</div><div class="pp-botoes"><button type="button" class="pp-inteiro" data-acao="predio">◂ Prédio inteiro</button></div><div class="pp-duas'));
     /* a FOTO: só http/https vira imagem; a classe extra entra; o resto é o quadro vazio */
     assert.deepStrictEqual([INV.foto('https://x.com/a.jpg'), INV.foto('http://x/a "b".jpg', 'mini'), INV.foto('javascript:alert(1)'), INV.foto(''), INV.foto(null, 'mini'), INV.foto('//x/a.jpg')],
       ['<div class="foto" style="background-image:url(&quot;https://x.com/a.jpg&quot;)"></div>', '<div class="foto mini" style="background-image:url(&quot;http://x/a %22b%22.jpg&quot;)"></div>',
@@ -1687,8 +1704,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     }
     /* o card do prédio (qualquer tela): as setas à direita na linha do título, a linha dos botões, a descrição embaixo */
     for (const r of ['.pp-topo{gap:4px 10px} .pp-topo .carta-tit{margin:0}', '.pp-topo .cod{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}', '.pp-topo .pp-andar{margin-left:auto}',
-      '.pp-botoes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0}', '.pp-inteiro{padding:6px 10px;font-size:13px}',
-      '.pp-inteiro[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}', '.pp-botoes .pp-ver{margin-left:0}', '.pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}', '.pp-lado .legenda{margin-top:4px}']) {
+      '.pp-botoes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0}', '.pp-inteiro{flex:none;padding:6px 10px;font-size:13px;white-space:nowrap}', '.pp-botoes .pp-ver{margin-left:0}', '.pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}', '.pp-lado .legenda{margin-top:4px}']) {
       assert.ok(bloco.includes('\n  ' + r + '\n') && bloco.indexOf('\n  ' + r + '\n') > bloco.indexOf('\n  .pp-topo{display:flex;'), 'o card do prédio, falta: ' + r);
     }
     /* 02/12 (4) — "tá cortando o texto dentro da caixa de pesquisa, aumenta o tamanho… de modo que dê pra ler tudo que está
@@ -1744,7 +1760,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(!/'<div class="lado">/.test(HTML.slice(HTML.indexOf('function desenharLocal'), HTML.indexOf('function buscarProduto'))), 'o produto da posição não usa a classe da fileira da Locais'); }
     /* e no celular: as setas numa linha delas (três do mesmo tamanho, o "em frente" embaixo do código), o botão da lista sem empurrar pra direita */
     const cel = HTML.slice(b1, HTML.indexOf('</style>', b1));
-    assert.ok(cel.includes('\n    .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}\n    .pp-ver{margin-left:0}\n    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{margin:6px 0} .pp-botoes .pp-ver{flex:1 1 auto;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}\n'), 'o alto do card do prédio no celular');
+    assert.ok(cel.includes('\n    .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}\n    .pp-ver{margin-left:0}\n    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{flex-wrap:nowrap;align-items:stretch;margin:6px 0} .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2} .pp-botoes .pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}\n'), 'o alto do card do prédio no celular: o "◂ Prédio inteiro" e o da lista LADO A LADO (o dono: "coloca lado a lado que salva espaço")');
     assert.ok(cel.includes("\n    .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}\n"), 'a lista do prédio no celular: o nome com espaço (o roteiro mede)');
     assert.ok(cel.includes('\n    .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}\n'), 'no celular estreito os três botões do produto continuam numa linha (o roteiro mede a 360 px)');
   }

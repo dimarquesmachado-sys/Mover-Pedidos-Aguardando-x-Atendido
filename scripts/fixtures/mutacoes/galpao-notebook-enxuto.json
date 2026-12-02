@@ -39,8 +39,8 @@
   {
    "nome": "e6 o botão da lista volta pra baixo (fora do alto do card)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "    if (indice) h += '<button type=\"button\" class=\"pp-ver\" data-acao=\"lista\"",
-   "para": "    if (indice && o.embaixo) h += '<button type=\"button\" class=\"pp-ver\" data-acao=\"lista\""
+   "de": "      (!indice ? '' : '<button type=\"button\" class=\"pp-ver\" data-acao=\"lista\"",
+   "para": "      (!indice || !o.embaixo ? '' : '<button type=\"button\" class=\"pp-ver\" data-acao=\"lista\""
   },
   {
    "nome": "e7 o alto do card sem o .pp-topo (cada coisa numa linha)",
