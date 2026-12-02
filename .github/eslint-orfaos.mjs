@@ -89,6 +89,10 @@ const SERVIDOR = Object.fromEntries(
    do ponto passaria batido e quebraria só no navegador do usuário (Codex #190). */
 const TELA = { ...globals.browser };
 
+// 02/12: a montagem do checkout e do mapeamento injeta estes scripts no navegador.
+const QZ_PAINEL = "lib/checkout/painel/qz-conexao-painel.js";
+const ETIQUETA_PRODUTO = "lib/checkout/painel/etiqueta-produto.js";
+
 export default [
   /* 28/08: as pastas de EXTENSÃO de navegador ficam fora — usam as APIs chrome/browser e rodam
      noutro ambiente; o detector foi desenhado pros .js do servidor e de tela (ver cabeçalho). */
@@ -100,14 +104,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js"],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js"],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -127,10 +131,22 @@ export default [
      repo todo criaria falso negativo: um `qz` esquecido em public/ponto/admin.html
      passaria no detector e quebraria no navegador (Codex #190).
      Se a biblioteca sair do HTML, TIRE o bloco — senão o nome fica desprotegido calado. */
-  { // qz-tray 2.2.6 (impressão) + js-sha256 0.11.0
+  { // Funções que incluirImpressao injeta nos dois modelos, antes de servir o HTML
+    files: ["lib/checkout/painel/painel-galpao.html", "lib/checkout/painel/localizacao.html"],
+    languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", qz: "readonly" } }
+  },
+  { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout
+    files: [QZ_PAINEL],
+    languageOptions: { globals: { qzUI: "readonly", qz: "readonly", sha256: "readonly" } }
+  },
+  { // a seleção padrão vem do checkout; no mapeamento o botão sempre passa o próprio produto
+    files: [ETIQUETA_PRODUTO],
+    languageOptions: { globals: { qz: "readonly", conectarQZ: "readonly", toast: "readonly", buscaProd: "readonly" } }
+  },
+  { // js-sha256 0.11.0 do checkout
     files: ["lib/checkout/painel/painel-galpao.html"],   /* 27/10: as três empresas servem a peça única */
     plugins: { html },
-    languageOptions: { globals: { qz: "readonly", sha256: "readonly" } }
+    languageOptions: { globals: { sha256: "readonly" } }
   },
   { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
     files: ["lib/checkout/painel/enderecos.html"],
