@@ -63,8 +63,8 @@
   {
    "nome": "r10 o card do prédio sem título",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "var h = '<div class=\"carta-tit\">🏢 Prédio — visto de frente</div><div class=\"pp-topo\"><div class=\"cab\"><span class=\"cod\">'",
-   "para": "var h = '<div class=\"pp-topo\"><div class=\"cab\"><span class=\"cod\">'"
+   "de": "var h = '<div class=\"pp-topo\"><span class=\"carta-tit\">🏢 Prédio — visto de frente</span><span class=\"cod\">'",
+   "para": "var h = '<div class=\"pp-topo\"><span class=\"cod\">'"
   },
   {
    "nome": "r11 o card da rua sem título",

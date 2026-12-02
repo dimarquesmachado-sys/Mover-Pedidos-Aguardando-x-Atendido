@@ -516,7 +516,8 @@ function canvasFalso(W, H) {
        hrefsCel a lista do botão */
     const barra = (h) => h.slice(h.indexOf('<nav class="atalhos"'), h.indexOf('</nav>'));
     const cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
-    const links = (h) => [...h.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+    /* (só os links das TELAS: o ↩️ Devoluções, que é de outro serviço, tem o teste dele logo abaixo) */
+    const links = (h) => [...h.matchAll(/<a href="(\/[^"]+)"/g)].map((m) => m[1]);
     const hrefs = (h) => links(barra(h)), hrefsCel = (h) => links(cel(h));
     const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(barra(h)) || [])[1];
     let h = A.html('/girassol-backup-offline', 'localizacao', false);
@@ -525,6 +526,35 @@ function canvasFalso(W, H) {
     assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/painel', '/amb-checkout-offline/galpao-aprovar'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar');
     assert.deepStrictEqual(links(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade (na barra e no botão)');
     assert.throws(() => A.html('javascript:x', 'enderecos', true), /prefixo inválido/);
+    /* 02/12 (2) — ↩️ DEVOLUÇÕES na barra, logo depois do 🛒 Checkout Offline (o dono: "adiciona 1 botão link rápido depois de
+       checkout offline, pro Devoluções"). Sempre o da EMPRESA da tela (o estoquista só vê as Devoluções da empresa dele),
+       em outra aba; o endereço é o MESMO da barra de cima (nav.js), com a barra no fim; empresa sem endereço: sem link */
+    { const nav = fs.readFileSync(path.join(raiz, 'public', 'comum', 'nav.js'), 'utf8');
+      const host = /var DEV_HOST = '([^']+)'/.exec(nav)[1], doNav = (nome) => host + new RegExp("\\['↩️ Devoluções " + nome + "', DEV_HOST \\+ '([^']+)'\\]").exec(nav)[1];
+      const casos = [['/girassol-backup-offline', 'Girassol', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/girassol/'], ['/good-checkout-offline', 'GOOD', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/'], ['/amb-checkout-offline', 'AMB', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/amb/']];
+      assert.deepStrictEqual(Object.keys(A.DEVOLUCOES), casos.map((c) => c[0]));
+      const ordem = (t) => [...t.matchAll(/>(📍|🏷️|🛒|↩️|✅|📖) /g)].map((m) => m[1]).join(' ');
+      for (const [pre, nome, url] of casos) {
+        assert.strictEqual(doNav(nome), url, 'o mesmo endereço da barra de cima: ' + nome);
+        for (const admin of [false, true]) {
+          const t = A.html(pre, 'localizacao', admin, { instrucoes: true }), link = '<a href="' + url + '" target="_blank" rel="noopener" data-fora="devolucoes">↩️ Devoluções</a>';
+          assert.deepStrictEqual([barra(t).split(link).length, cel(t).split(link).length, (t.match(/onrender\.com/g) || []).length], [2, 2, 2], nome + ': um link na barra e um na lista do celular, só o da empresa');
+          assert.strictEqual(ordem(barra(t)), admin ? '📍 🏷️ 🛒 ↩️ ✅ 📖' : '📍 🏷️ 🛒 ↩️ 📖', 'depois do Checkout Offline');
+          assert.strictEqual(ordem(cel(t).slice(cel(t).indexOf('<div>'))), admin ? '📍 🏷️ 🛒 ↩️ ✅ 📖' : '📍 🏷️ 🛒 ↩️ 📖');
+        }
+        /* estando no próprio Checkout Offline não existe (a barra é das telas do galpão), mas nas outras duas telas o link fica no mesmo lugar */
+        assert.strictEqual(ordem(barra(A.html(pre, 'enderecos', true))), '📍 🏷️ 🛒 ↩️ ✅');
+      }
+      for (const pre of ['/x', '/girassol', '/good-checkout-offline-2', '/constructor']) assert.ok(!/Devoluções|onrender|undefined|function/.test(A.html(pre, 'enderecos', true)), 'empresa sem endereço das Devoluções: sem link — ' + pre);
+      /* o ALTO DA TELA numa linha na tela larga (logo · empresa · área · menu), nas três telas: o estilo vem da barra */
+      const est = A.html('/g', 'enderecos', true).split('</style>')[0];
+      for (const r of ['@media (min-width:901px){.top{display:flex;flex-wrap:wrap;padding:10px 0 6px}', '.top>.atalhos[data-barra="galpao"]{flex:0 0 auto;max-width:100%;margin:0}',
+        '.top .logo{order:-2}.top .empresa{order:-1;font-size:15px;font-weight:700;color:#e8ecf5}', '.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}',
+        '.top>.bt-imp{margin-left:auto}', '@media (max-width:1439px){.top>.bt-imp span{display:none}}',
+        '.top>.atalhos[data-barra="galpao"]>a,.top>.atalhos[data-barra="galpao"]>span,.top>.atalhos[data-barra="galpao"]>button{padding:6px 8px;font-size:13px}', '.top>.atalhos[data-barra="galpao"]>i{margin:6px 2px}']) {
+        assert.ok(est.includes(r) && est.indexOf(r) > est.indexOf('@media (max-width:600px){'), 'o alto da tela numa linha, falta: ' + r);
+      }
+      assert.ok(!/\.top h1\{[^}]*display:none/.test(est), 'o título some da vista sem display:none (o leitor de tela continua lendo)'); }
     /* 01/12 — o dono: "coloca eles numa barrinha, tipo de menu": a barra leva o próprio estilo (faixa única, rola de lado no
        celular), a tela atual acesa e o ✅ Aprovar do admin na ponta direita */
     h = A.html('/g', 'enderecos', true);
@@ -537,8 +567,19 @@ function canvasFalso(W, H) {
        atual que abre a lista das mesmas telas (a atual marcada, sem link); o estilo esconde a barra até 600 px e o botão
        acima disso */
     assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
-      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></div></details>');
+      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
     assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
+    /* 02/12 — o 📖 Instruções na barra, POR ÚLTIMO (o dono: "esse botão, joga lá pra cima, por último ali… depois de Checkout
+       Offline"): só entra pra tela que pede (opc.instrucoes === true); é um <button> (quem abre o quadro é a tela) */
+    { const hi = A.html('/g', 'localizacao', true, { instrucoes: true }), he = A.html('/g', 'localizacao', false, { instrucoes: true });
+      assert.strictEqual(A.BOTAO_INSTRUCOES, '<button type="button" data-acao="instrucoes" aria-controls="instrucoes" aria-expanded="false">📖 Instruções</button>');
+      assert.ok(barra(hi).endsWith('<a href="/g/galpao-aprovar">✅ Aprovar contagem</a><i aria-hidden="true"></i>' + A.BOTAO_INSTRUCOES) && hi.endsWith('<a href="/g/galpao-aprovar">✅ Aprovar contagem</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'admin: depois do Aprovar, por último');
+      assert.ok(barra(he).endsWith('<a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i>' + A.BOTAO_INSTRUCOES) && he.endsWith('<a href="/g/painel">🛒 Checkout Offline</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'estoquista: depois do Checkout Offline');
+      for (const o of [undefined, {}, { instrucoes: false }, { instrucoes: 'sim' }, { instrucoes: 1 }]) assert.ok(!/data-acao="instrucoes"/.test(A.html('/g', 'localizacao', true, o)), 'sem pedir, sem botão');
+      assert.ok(/\.atalhos\[data-barra="galpao"\]>button\{flex:0 0 auto;white-space:nowrap;font-size:14px;line-height:1\.2;padding:8px 14px;border-radius:8px\}/.test(hi) && /\.atalhos-cel\[data-barra="galpao"\]>div>button\{display:flex;align-items:center;width:100%;min-height:46px;padding:10px 12px;border-radius:8px;font-size:16px\}/.test(hi), 'o botão com a cara dos outros itens');
+      /* só o Mapeamento tem o quadro das instruções: as outras duas telas não ganham o botão */
+      const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+      assert.deepStrictEqual([require('../lib/checkout/painel/localizacao').renderizar(marca).split('data-acao="instrucoes"').length - 1, require('../lib/checkout/painel/enderecos').renderizar(marca).split('data-acao="instrucoes"').length - 1, require('../lib/checkout/painel/galpao-aprovar').renderizar(marca).split('data-acao="instrucoes"').length - 1].map((n, i) => (i === 0 ? n >= 2 : n)), [true, 0, 0]); }
     const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
     assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
     /* na linha do título: sem a margem de faixa, encolhendo antes de empurrar. 01/12 (11) — no celular, o "opções" na MESMA
@@ -596,7 +637,8 @@ function canvasFalso(W, H) {
         { const AREA = A.AREA, TIT = { localizacao: ['Mapeamento de Estoque', '<h1>📍 Mapeamento de Estoque</h1>'], enderecos: ['Endereços e etiquetas', '<h1>Endereços e etiquetas</h1>'], 'galpao-aprovar': ['Aprovar contagem', '<h1>✅ Aprovar contagem no Bling</h1>'] }[nome];
           assert.strictEqual(AREA, '🏭 Gestão de Estoque (WMS)');
           assert.ok(!h.includes('{{AREA}}') && h.includes('<title>' + TIT[0] + ' · ' + AREA + ' · ' + mk.NOME + '</title>'), pasta + ' ' + nome + ': o <title> com o nome da tela e o da área: ' + (/<title>[^<]*<\/title>/.exec(h) || [''])[0]);
-          assert.ok(topo.split('<span class="wms">' + AREA + '</span>' + TIT[1]).length === 2 && (h.match(/class="wms"/g) || []).length === 1, pasta + ' ' + nome + ': o nome da área em cima do nome da tela, uma vez');
+          /* 02/12 — a versão do WMS entra entre o nome da área e o da tela (scripts/teste-galpao-versao.js cobra o resto) */
+          assert.ok(topo.split('<span class="wms">' + AREA + '</span><span class="wms-versao" title="Versão do WMS que está no ar: número · dia e hora em que foi feita">' + A.VERSAO_TEXTO + '</span>' + TIT[1]).length === 2 && (h.match(/class="wms"/g) || []).length === 1, pasta + ' ' + nome + ': o nome da área em cima do nome da tela, uma vez');
           assert.ok(h.includes('.top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}'), pasta + ' ' + nome + ': o nome da área sem o estilo dele');
           assert.ok(!/<h1>[^<]*Localização/.test(h) && !/<title>[^<]*Localização/.test(h), pasta + ' ' + nome + ': o nome antigo da tela no título'); }
         /* 01/12 (11) — CELULAR: O TÍTULO NUMA LINHA SÓ. O dono, com o print do celular: "esse gestão de estoque wms

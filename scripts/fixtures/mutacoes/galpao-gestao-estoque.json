@@ -29,8 +29,8 @@
   {
    "nome": "g3 Mapeamento de Estoque: o nome da área não entra na página (fica o marcador)",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": "  html = html.split('{{AREA}}').join(require('./atalhos-galpao').AREA);",
-   "para": "  html = html;",
+   "de": "  html = require('./atalhos-galpao').porArea(html);",
+   "para": "  void require('./atalhos-galpao').porArea(html);",
    "testes": [
     "scripts/teste-galpao-enderecos.js"
    ]
@@ -38,8 +38,8 @@
   {
    "nome": "g3 Endereços: o nome da área não entra na página (fica o marcador)",
    "arquivo": "lib/checkout/painel/enderecos.js",
-   "de": "  html = html.split('{{AREA}}').join(require('./atalhos-galpao').AREA);",
-   "para": "  html = html;",
+   "de": "  html = require('./atalhos-galpao').porArea(html);",
+   "para": "  void require('./atalhos-galpao').porArea(html);",
    "testes": [
     "scripts/teste-galpao-enderecos.js"
    ]
@@ -47,8 +47,8 @@
   {
    "nome": "g3 Aprovar: o nome da área não entra na página (fica o marcador)",
    "arquivo": "lib/checkout/painel/galpao-aprovar.js",
-   "de": "  html = html.split('{{AREA}}').join(require('./atalhos-galpao').AREA);",
-   "para": "  html = html;",
+   "de": "  html = require('./atalhos-galpao').porArea(html);",
+   "para": "  void require('./atalhos-galpao').porArea(html);",
    "testes": [
     "scripts/teste-galpao-enderecos.js"
    ]

@@ -1,0 +1,34 @@
+'use strict';
+/* A IMPRESSÃO DIGITAL DOS ARQUIVOS DO WMS (02/12/2026) — pra versão que aparece nas telas (lib/checkout/painel/
+   atalhos-galpao.js › VERSAO_WMS). `node scripts/galpao-versao-marca.js` mostra a marca dos arquivos como estão; o teste
+   scripts/teste-galpao-versao.js usa a mesma conta. Entram as telas do WMS e o que as serve; do atalhos-galpao.js sai a
+   linha da própria VERSAO_WMS (senão a marca dependeria dela mesma). Fim de linha do Windows não muda a marca. */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const RAIZ = path.join(__dirname, '..');
+const PASTAS = [
+  ['lib', /^galpao-.*\.js$/],
+  ['lib/checkout', /^(rotas-galpao-.*|rotas-enderecos|galpao-.*)\.js$/],
+  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco)\.js$/],
+];
+const LINHA_DA_VERSAO = /^const VERSAO_WMS = \{[^\n]*\};\n/m;
+
+function arquivos(raiz) {
+  const r = [];
+  for (const [pasta, regra] of PASTAS) for (const f of fs.readdirSync(path.join(raiz || RAIZ, pasta)).sort()) if (regra.test(f)) r.push(pasta + '/' + f);
+  return r;
+}
+function marca(raiz) {
+  const h = crypto.createHash('sha256');
+  for (const a of arquivos(raiz)) {
+    let t = fs.readFileSync(path.join(raiz || RAIZ, a), 'utf8').replace(/\r\n/g, '\n');
+    if (a === 'lib/checkout/painel/atalhos-galpao.js') t = t.replace(LINHA_DA_VERSAO, '');
+    h.update(a + '\n' + t + '\n');
+  }
+  return h.digest('hex').slice(0, 12);
+}
+
+module.exports = { marca, arquivos, LINHA_DA_VERSAO };
+if (require.main === module) console.log(marca());
