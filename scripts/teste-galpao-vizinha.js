@@ -172,6 +172,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GOOD-7', qtd: 2, empresa: 'good' });
   r = await gira.pedir('GET', '/localizacao-desfazer');
   assert.deepStrictEqual([r.corpo.ultimo.sku, r.corpo.ultimo.empresa], ['GOOD-7', 'good'], 'agora o da GOOD é o mais novo');
+  /* 02/12 — a LISTA do ↩️ Desfazer (o dono: "se abre uma listinha e a pessoa escolhe qual desfazer"): as duas contagens
+     juntas, a mais nova primeiro, cada uma com a dona; o GOOD-7 uma vez só (lançado de novo: vale o mais novo) */
+  { const l = r.corpo.lista;
+    assert.ok(Array.isArray(l) && l.length >= 3 && l.length <= require('../lib/galpao-estoque').MAX_DESFAZ && l[0].id === r.corpo.ultimo.id, JSON.stringify(l).slice(0, 300));
+    assert.ok(l.every((x, i) => !i || String(l[i - 1].quando) >= String(x.quando)), 'a mais nova primeiro');
+    assert.deepStrictEqual([l.filter((x) => x.sku === 'GOOD-7').map((x) => x.celulas[0].depois), l.filter((x) => x.sku === 'GIRA-3').map((x) => x.empresa)], [[2], [undefined]]);
+    assert.ok(l.every((x) => (/^GOOD/.test(x.sku) ? x.empresa === 'good' && x.empresa_nome === 'GOOD' : x.empresa === undefined)), 'cada um com a dona: ' + JSON.stringify(l.map((x) => [x.sku, x.empresa]))); }
   /* (página do histórico com as duas contagens intercaladas: a 3ª linha é a 3ª mais nova, venha de quem vier) */
   { const todas = (await gira.pedir('GET', '/localizacao-historico?limite=100')).corpo.linhas, p3 = (await gira.pedir('GET', '/localizacao-historico?limite=1&pular=2')).corpo;
     assert.deepStrictEqual([todas.slice(0, 3).map((x) => x.sku), p3.linhas.map((x) => x.id), p3.mais], [['GOOD-7', 'GIRA-3', 'GOOD-7'], [todas[2].id], true]); }
@@ -203,7 +210,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   r = await gira.pedir('GET', '/localizacao-historico');
   assert.deepStrictEqual([r.st, r.corpo.linhas.every((x) => !x.empresa), r.corpo.linhas.length > 0, r.corpo.vizinha.erro], [200, true, true, 'o WMS da GOOD não está no ar']);
   r = await gira.pedir('GET', '/localizacao-desfazer');
-  assert.deepStrictEqual([r.st, r.corpo.ultimo.sku, r.corpo.vizinha.erro], [200, 'GIRA-3', 'o WMS da GOOD não está no ar']);
+  assert.deepStrictEqual([r.st, r.corpo.ultimo.sku, r.corpo.vizinha.erro, r.corpo.lista[0].sku, r.corpo.lista.every((x) => !x.empresa && !/^GOOD/.test(x.sku))], [200, 'GIRA-3', 'o WMS da GOOD não está no ar', 'GIRA-3', true], 'a vizinha fora: a lista só com os daqui');
   { const antes = JSON.stringify(gira.contado());
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GOOD-9', qtd: 8, empresa: 'good' });
     assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.erro, r.corpo.empresa, JSON.stringify(gira.contado())], [503, false, 'o WMS da GOOD não está no ar', 'good', antes], 'não grava na contagem daqui no lugar da dela'); }
