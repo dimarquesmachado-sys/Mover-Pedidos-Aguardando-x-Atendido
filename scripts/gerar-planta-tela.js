@@ -7,7 +7,10 @@
    lib/checkout/painel/planta-galpao.html: o desenho do galpão (sem título e sem legenda) + um botão transparente em cima
    de cada prédio (data-predio) e de cada nome de rua (data-grupo="X:todos" — a rua inteira).
 
-     node scripts/gerar-planta-tela.js <planta-exportada.html>
+     node scripts/gerar-planta-tela.js docs/planta-galpao-desenho.html
+
+   02/12 — o desenho mora no repositório: docs/planta-galpao-desenho.html (antes só existia fora dele). Mudou o galpão →
+   mude o desenho lá e gere de novo; scripts/teste-gerar-planta-tela.js acusa se um ficar diferente do outro.
 
    Mudou o galpão? Muda o desenho, lib/galpao-planta.js (os níveis e apartamentos) e roda isto de novo.
 
