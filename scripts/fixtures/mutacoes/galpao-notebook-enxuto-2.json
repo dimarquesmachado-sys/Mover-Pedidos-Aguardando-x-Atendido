@@ -333,7 +333,7 @@
   {
    "nome": "f55 tela larga some: .busca-abas #cartaBusca{order:2;flex:0 1 470px",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .busca-abas #cartaBusca{order:2;flex:0 1 470px;min-width:300px;margin:0;padding:0;border:0;background:transparent}\n",
+   "de": "    .busca-abas #cartaBusca{order:2;flex:1 1 470px;max-width:760px;min-width:300px;margin:0;padding:0;border:0;background:transparent}\n",
    "para": ""
   },
   {
@@ -435,7 +435,7 @@
   {
    "nome": "f72 tela larga some: #detalhe:has(#predio:not([hidden]) .pp-duas):h",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden])::after{content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}\n",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}\n",
    "para": ""
   },
   {
@@ -605,6 +605,186 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  #casaPlanta,#plantaProduto{position:relative}\n",
    "para": "  #casaPlanta{position:relative}\n"
+  },
+  {
+   "nome": "f101 a Contagem Total com o rótulo antigo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<label class=\"quem\">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class=\"qc\"",
+   "para": "<label class=\"quem\">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class=\"qc\""
+  },
+  {
+   "nome": "f102 o rótulo dos quadros do tamanho miúdo de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .forma label.quem{font-size:13px;line-height:1.3}\n",
+   "para": ""
+  },
+  {
+   "nome": "f103 o rótulo dos quadros encostado na caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .forma label.quem input,.forma label.quem select{margin-top:5px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f104 a caixa de pesquisa não cresce (corta a frase)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "order:2;flex:1 1 470px;max-width:760px;",
+   "para": "order:2;flex:0 1 470px;max-width:760px;"
+  },
+  {
+   "nome": "f105 a caixa de pesquisa sem teto (volta a ser a barra da tela toda)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "order:2;flex:1 1 470px;max-width:760px;",
+   "para": "order:2;flex:1 1 470px;"
+  },
+  {
+   "nome": "f106 prédio parado/lista na lateral some: #predio{grid-column:1;grid-row:1 / span 3;position",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f107 prédio parado/lista na lateral some: #local{grid-column:2;grid-row:1}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}\n",
+   "para": ""
+  },
+  {
+   "nome": "f108 prédio parado/lista na lateral some: #listaPredio{grid-column:2;grid-row:2}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}\n",
+   "para": ""
+  },
+  {
+   "nome": "f109 prédio parado/lista na lateral some: .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f110 prédio parado/lista na lateral some: .pp-duas.estante{--alt:clamp(34px,calc((100vh - 21",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f111 quadro largo some: .item.com-formas{grid-template-columns:56px minmax(0,1fr) au",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto}\n",
+   "para": ""
+  },
+  {
+   "nome": "f112 quadro largo some: .item.com-formas .nome,.item.com-formas .info .ids{grid-colu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}\n",
+   "para": ""
+  },
+  {
+   "nome": "f113 quadro largo some: .item.com-formas .formas>button,.item.com-formas .lado-qtd .",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f114 quadro largo some: .item.com-formas .lado-qtd .etq-produto{font-size:0}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .lado-qtd .etq-produto{font-size:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f115 quadro largo some: .item.com-formas .lado-qtd .etq-produto::before{font-size:13",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .lado-qtd .etq-produto::before{font-size:13px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f116 quadro largo some: .item.com-formas button.qtd{grid-column:6}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas button.qtd{grid-column:6}\n",
+   "para": ""
+  },
+  {
+   "nome": "f117 quadro largo some: .item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "f118 quadro largo some: .item.com-formas .fila{grid-column:2/7}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .fila{grid-column:2/7}\n",
+   "para": ""
+  },
+  {
+   "nome": "f119 quadro largo some: .item.com-formas .formas>.forma{grid-column:1/7}",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .formas>.forma{grid-column:1/7}\n",
+   "para": ""
+  },
+  {
+   "nome": "f120 o quadro da posição não é medido (os botões nunca vão pro meio)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #local{container-type:inline-size}\n",
+   "para": ""
+  },
+  {
+   "nome": "f121 os botões no meio em qualquer largura do quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "@container (min-width:900px){",
+   "para": "@container (min-width:1px){"
+  },
+  {
+   "nome": "f122 o aviso do toque aparece com a lista do prédio aberta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ":has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;",
+   "para": ":has(#local[hidden])::after{grid-column:2;grid-row:1;"
+  },
+  {
+   "nome": "f123 a lista do prédio volta pra dentro do card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));\n  $('predio').innerHTML = v.predio;\n  listaDoPredio(v.lista);",
+   "para": "vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));\n  $('predio').innerHTML = v;"
+  },
+  {
+   "nome": "f124 a lista do prédio não é posta no quadro dela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('predio').innerHTML = v.predio;\n  listaDoPredio(v.lista);",
+   "para": "  $('predio').innerHTML = v.predio;"
+  },
+  {
+   "nome": "f125 o quadro da lista fica à vista vazio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  q.hidden = !html;\n",
+   "para": ""
+  },
+  {
+   "nome": "f126 abrir a rua deixa a lista do prédio de antes na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  listaDoPredio('');\n  $('predio').innerHTML = INV.vistaGrupo(",
+   "para": "  $('predio').innerHTML = INV.vistaGrupo("
+  },
+  {
+   "nome": "f127 a altura do desenho não sabe quantos níveis o prédio tem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('detalhe').style.setProperty('--niveis', String(p.niveis));",
+   "para": "  void p.niveis;"
+  },
+  {
+   "nome": "f128 separado com qualquer valor",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (o.separado === true) return",
+   "para": "if (o.separado) return"
+  },
+  {
+   "nome": "f129 separado devolve o card com a lista dentro",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return { predio: h + '</div>', lista: lista };",
+   "para": "return { predio: h + '<div class=\"pp-lista\">' + lista + '</div></div>', lista: lista };"
+  },
+  {
+   "nome": "f130 separado sem a lista",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return { predio: h + '</div>', lista: lista };",
+   "para": "return { predio: h + '</div>', lista: '' };"
   }
  ]
 }

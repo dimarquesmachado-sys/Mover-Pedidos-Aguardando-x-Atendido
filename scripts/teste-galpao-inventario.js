@@ -277,7 +277,8 @@ const toque = (dados, extra) => { const b = Object.assign({ dataset: dados, disa
 const folga = async () => { for (let i = 0; i < 15; i++) await new Promise((r) => setImmediate(r)); };
 /* o que o card do prédio está mostrando: o prédio, o nível em foco (ou null), o texto do botão da lista e o título dela
    (null = recolhida) */
-const vista = (x) => { const g = x.el('predio').innerHTML, um = (re) => (re.exec(g) || [])[1] || null;
+/* (02/12 (5): a lista do prédio mora no quadro dela — #listaPredio —, na lateral na tela larga; o card e a lista são lidos juntos) */
+const vista = (x) => { const g = x.el('predio').innerHTML + (x.el('listaPredio').hidden ? '' : x.el('listaPredio').innerHTML), um = (re) => (re.exec(g) || [])[1] || null;
   return [um(/<span class="cod">([^<]+)</), um(/data-nivel="(\d+)" aria-pressed="true"/), um(/class="pp-ver" data-acao="lista" aria-expanded="[a-z]+">([^<]+)</), um(/<div class="rk-titulo">([^<]+)</)]; };
 
 /* um await que nunca volta deixaria o node sair com 0 sem rodar o resto: sair sem chegar ao fim é falha */
@@ -686,7 +687,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* a faixa do zoom anda com a planta (dentro da rolagem, parada quando rola de lado) e a lista de Escolher/destino começa do 01 */
   assert.ok(/<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" data-acao="zoom" data-zoom="(?:menos|mais|inteira)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) &&
     HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões do zoom, dentro da rolagem');
-  assert.ok(/<div id="casaDetalhe"><div id="detalhe">\s*<div id="predio" class="carta" hidden><\/div>\s*<div id="local" class="carta" hidden><\/div>\s*<\/div><\/div>/.test(HTML), 'o prédio e a posição andam juntos');
+  assert.ok(/<div id="casaDetalhe"><div id="detalhe">\s*<div id="predio" class="carta" hidden><\/div>\s*<!--[^>]*-->\s*<div id="listaPredio" class="carta" hidden><\/div>\s*<div id="local" class="carta" hidden><\/div>\s*<\/div><\/div>/.test(HTML), 'o prédio, a lista dele e a posição andam juntos');
 
   /* a planta chega DEPOIS (Codex #1034): a posição aberta antes ganha o prédio dela; o "a-3" digitado antes espera a
      planta (não vira busca de produto) */
@@ -715,12 +716,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 1 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
     t.caixa.abrirPredio('A-02');
     const h0 = t.el('predio').innerHTML, av = t.el('avisoTudo');
-    assert.ok(!/class="vz">vazio|nada contado|Nada contado|pp-ver/i.test(h0) && (h0.match(/<span class="vz">…<\/span>/g) || []).length === 12 && h0.includes('<div class="pp-lista"><div class="msg">sem o estoque contado (não carregou)'), h0.slice(-300));
+    assert.ok(!/class="vz">vazio|nada contado|Nada contado|pp-ver/i.test(h0) && (h0.match(/<span class="vz">…<\/span>/g) || []).length === 12 && !t.el('listaPredio').hidden && t.el('listaPredio').innerHTML.startsWith('<div class="pp-lista"><div class="msg">sem o estoque contado (não carregou)') && !h0.includes('pp-lista'), h0.slice(-300));
     assert.ok(!av.hidden && av.innerHTML.startsWith('⚠️ o estoque contado não carregou (caiu)') && av.innerHTML.includes('<button type="button" data-acao="recarregar-tudo">Tentar de novo</button>'), 'o aviso à vista, em qualquer modo');
     t.clicar({ modo: 'tudo' });
     assert.deepStrictEqual([t.el('tudo').innerHTML, t.el('resumoTudo').textContent], ['', '']);
     t.clicar({ acao: 'recarregar-tudo' });
-    assert.ok(av.hidden && t.el('predio').innerHTML.includes('carregando o estoque contado…'), 'tentando: carregando');
+    assert.ok(av.hidden && t.el('listaPredio').innerHTML.includes('carregando o estoque contado…'), 'tentando: carregando');
     await folga();
     assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.') && av.hidden && av.innerHTML === '' && t.el('resumoTudo').textContent === '3 produtos contados', 'Tentar de novo: os números'); }
   /* recarregar depois de gravar e falhar: os números de antes saem (podem ser de antes do movimento) */
@@ -729,7 +730,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.caixa.abrirPredio('A-02');
     assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.'));
     await t.caixa.carregarTudo();
-    assert.ok(!t.el('predio').innerHTML.includes('20 un.') && t.el('predio').innerHTML.includes('sem o estoque contado') && !t.el('avisoTudo').hidden && t.plBotoes.filter((b) => b.classes.has('tem')).length === 0, 'sem números velhos');
+    assert.ok(!t.el('predio').innerHTML.includes('20 un.') && t.el('listaPredio').innerHTML.includes('sem o estoque contado') && !t.el('avisoTudo').hidden && t.plBotoes.filter((b) => b.classes.has('tem')).length === 0, 'sem números velhos');
     await t.caixa.carregarTudo();   /* voltou (outro lançamento recarregou): o aviso sai */
     assert.ok(t.el('avisoTudo').hidden && t.el('predio').innerHTML.includes('3 SKUs · 20 un.'), 'voltou: os números, sem o aviso'); }
 
@@ -844,7 +845,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        do produto — a mesma ação) MONTA o quadro no lugar do botão, com o foco no campo; Fechar desmonta e devolve o foco */
     { const sc = subDe(t, 0);
       t.clicar({ acao: 'abrirc' }, itemDe(0));
-      assert.strictEqual(sc.querySelector('.ct').innerHTML, '<b>✏️ Contagem Total</b><label class="quem">Quantidade aqui (substitui os 7)<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+      /* 02/12 — o dono, com o print: "melhora o texto, e ele tá muito baixo, encostando no box abaixo. E deixa levemente maior o
+         texto. Quantidade aqui (substitui os 2) — ao invés disso, coloque ESTOQUE TOTAL NESTA POSIÇÃO": o rótulo novo, e os
+         rótulos dos quadros (contagem e mover) um pouco maiores (13, eram 12) e com 5 pontos de folga até a caixa */
+      assert.ok(HTML.includes('\n  .forma label.quem{font-size:13px;line-height:1.3}\n  .forma label.quem input,.forma label.quem select{margin-top:5px}\n') && HTML.indexOf('  .forma label.quem{font-size:13px') > HTML.indexOf('  .quem{font-size:12px;') && !/Quantidade aqui|substitui os/.test(HTML));
+      assert.strictEqual(sc.querySelector('.ct').innerHTML, '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
         '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>');
       assert.deepStrictEqual([sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.qc').focos, sc.querySelector('.bt-mover').hidden], [false, true, 1, false], 'aberta: o quadro no lugar do botão, o foco no campo; o Mover continua botão');
       /* um de cada vez por produto: abrir o Mover fecha a Contagem Total, e o contrário */
@@ -1063,7 +1068,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l22 \(/.test(HTML)); }
+    assert.ok(/· build l24 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1257,7 +1262,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 
     /* ao abrir a tela: pergunta ao servidor o último lançamento de QUEM ESTÁ LOGADO — sem nenhum, sem a barra */
     let t = montar({ perguntas: 'manual', rotas: rotas() }); await folga();
-    const Q = t.caixa.quando('2026-12-01T13:00:00.000Z'), com = (frase) => [false, 'ultimo', 'Seu último lançamento: ' + frase + ' · ' + Q, '↩️ Desfazer', null];
+    const Q = t.caixa.quando('2026-12-01T13:00:00.000Z'), ROT = (frase) => '↩️ Desfazer\n' + (/^🗑️/.test(frase) ? 'Exclusão de Estoque' : /^➡️/.test(frase) ? 'Movimentação' : 'Contagem Total'), com = (frase) => [false, 'ultimo', 'Seu último lançamento: ' + frase + ' · ' + Q, ROT(frase), null];
     assert.ok(/^01\/12,? 10:00$/.test(Q), 'a hora de Brasília: ' + Q);
     assert.deepStrictEqual([gets(t, '/localizacao-desfazer'), posts(t, '/localizacao-desfazer'), barra(t)], [1, [], SEM]);
     /* o último pode ser de ontem, ou de outra aba: a barra já nasce com ele */
@@ -1317,7 +1322,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       srv.ultimo = lanc('S9', { sku: 'LIXA-80', celulas: [{ endereco: 'A-03-01-02', antes: 4, depois: 0 }] });
       t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
       assert.deepStrictEqual([posts(t, '/localizacao-desfazer').slice(-1), barra(t), gets(t, '/localizacao-desfazer') - g0, gets(t, '/localizacao-ver') - v0, t.el('msgAdd').textContent === msgAntes],
-        [[{ id: idC2 }], [false, 'ultimo', 'Seu último lançamento: 🗑️ LIXA-80 apagado de A-03-01-02 (tinha 4) · ' + Q, '↩️ Desfazer', 'msg erro|⚠️ Não desfez: não tem lançamento seu pra desfazer'], 1, 0, true]);
+        [[{ id: idC2 }], [false, 'ultimo', 'Seu último lançamento: 🗑️ LIXA-80 apagado de A-03-01-02 (tinha 4) · ' + Q, '↩️ Desfazer\nExclusão de Estoque', 'msg erro|⚠️ Não desfez: não tem lançamento seu pra desfazer'], 1, 0, true]);
       /* e se nem a conferência respondeu: só o aviso, com o Ok */
       srv.ultimo = 'fora';
       t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
@@ -1462,9 +1467,35 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* a página: a aba, o painel com o filtro, e a barra do ↩️ Desfazer por ÚLTIMO na página (gruda no pé da janela — fica
        à vista de qualquer lugar), com o aviso, o texto e o botão */
     assert.ok(HTML.includes('<button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>\n  </div>') && HTML.includes('<div class="carta" data-painel="historico" hidden>\n    <div class="linha"><input id="fHist" class="grande" placeholder="Filtrar: produto, SKU, posição ou quem lançou" autocomplete="off"><button type="button" id="btHist">Filtrar</button></div>'), 'a aba e o filtro');
-    assert.ok(HTML.includes('<div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button></div>\n</div>\n<div id="navCards"'), 'a barra, por último na página');
-    assert.ok(HTML.indexOf('id="ultimo"') > HTML.indexOf('id="instrucoes"') && /\.ultimo\{position:sticky;bottom:8px;z-index:50;display:flex;flex-wrap:wrap;[^}]*background:var\(--carta\)/.test(HTML) && HTML.includes('html:has(#ultimo:not([hidden])){scroll-padding-bottom:96px}'), 'gruda no pé da janela, com fundo (passa por cima da página)');
-    assert.ok(HTML.includes('.ultimo.so-aviso #ultimoAviso{flex:1 1 0;min-width:0} .ultimo.so-aviso #ultimoTxt{display:none}') && /@media \(max-width:600px\)\{ \.ultimo\{[^}]*padding-right:48px\}/.test(HTML), 'só o aviso: ele e o Ok na mesma linha; no celular, a folga da coluna ▲ ⌂ ▼');
+    assert.ok(HTML.includes('<div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button><button type="button" id="ultimoX" data-acao="fechar-ultimo" title="fechar (o lançamento continua valendo)" aria-label="Fechar">✕</button></div>\n</div>\n<div id="navCards"'), 'o botão do desfazer e o ✕, por último na página');
+    /* 02/12 — um BOTÃO no canto, não a barra da largura da tela; preso na janela À ESQUERDA da coluna ▲ ⌂ ▼ (nunca um em
+       cima do outro: a conta sai do CSS da própria coluna), em duas linhas, e a página ganha o pé dele */
+    { const nav = /#navCards\{position:fixed;right:(\d+)px;bottom:(\d+)px;z-index:(\d+);/.exec(HTML), navBt = /#navCards button\{width:(\d+)px;/.exec(HTML);
+      const u = /\n  \.ultimo\{position:fixed;right:(\d+)px;bottom:(\d+)px;z-index:(\d+);display:flex;align-items:center;gap:6px;max-width:min\(360px,calc\(100vw - 54px\)\);[^}]*background:var\(--carta\)/.exec(HTML);
+      assert.ok(nav && navBt && u, 'o botão preso na janela, estreito (até 360px)');
+      assert.ok(+u[1] >= +nav[1] + +navBt[1] + 6 && u[2] === nav[2] && +u[3] >= +nav[3], 'começa depois da coluna das setas e alinha pelo pé dela: ' + u[1]);
+      const celNav = /@media \(max-width:600px\)\{\s*#navCards\{right:(\d+)px;bottom:(\d+)px;[^}]*\}\s*#navCards button\{width:(\d+)px;/.exec(HTML), celU = /@media \(max-width:600px\)\{ \.ultimo\{right:(\d+)px;bottom:(\d+)px;max-width:calc\(100vw - 72px\)\} \}/.exec(HTML);
+      assert.ok(celNav && celU && +celU[1] >= +celNav[1] + +celNav[3] + 6 && celU[2] === celNav[2], 'no celular também: ao lado das setas');
+      assert.ok(!/\.ultimo\{position:sticky/.test(HTML) && !HTML.includes('scroll-padding-bottom:96px'), 'a barra da largura da tela saiu');
+      assert.ok(HTML.includes('#ultimoBt{flex:none;padding:5px 10px;font-size:13px;line-height:1.25;white-space:pre-line;text-align:center;') && HTML.includes('#ultimoTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'), 'duas linhas no botão; a frase comprida não ocupa a tela');
+      assert.ok(HTML.includes('body:has(#ultimo:not([hidden])){padding-bottom:64px}'), 'o fim da página não fica embaixo do botão');
+      assert.deepStrictEqual([INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 0 }] }), INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 2 }] }), INV.rotuloDesfazer({ tipo: 'mover', celulas: [{}, {}] })],
+        ['↩️ Desfazer\nExclusão de Estoque', '↩️ Desfazer\nContagem Total', '↩️ Desfazer\nMovimentação']); }
+    /* o ✕ fecha o botão: fica fechado (mesmo a tela perguntando de novo ao servidor) até um lançamento NOVO; o lançamento
+       fechado continua valendo no servidor — nada é desfeito nem apagado */
+    { const L = (id) => lanc(id, { celulas: [{ endereco: 'A-02-01-02', antes: 3, depois: 0 }] });
+      srv.ultimo = L('X1'); const tx = montar({ perguntas: 'manual', rotas: rotas() }); await folga();
+      assert.deepStrictEqual([tx.el('ultimo').hidden, tx.el('ultimoBt').textContent, tx.el('ultimoBt').title === tx.el('ultimoTxt').textContent, /apagado de A-02-01-02/.test(tx.el('ultimoBt').title)], [false, '↩️ Desfazer\nExclusão de Estoque', true, true]);
+      const n0 = posts(tx, '/localizacao-desfazer').length;
+      tx.clicar({ acao: 'fechar-ultimo' }); await folga();
+      assert.deepStrictEqual([tx.el('ultimo').hidden, posts(tx, '/localizacao-desfazer').length - n0], [true, 0], 'fechou sem desfazer');
+      tx.caixa.mostrarUltimo(L('X1'));
+      assert.strictEqual(tx.el('ultimo').hidden, true, 'o mesmo lançamento continua fechado');
+      tx.caixa.mostrarUltimo(L('X2'));
+      assert.strictEqual(tx.el('ultimo').hidden, false, 'lançamento novo: o botão volta');
+      tx.caixa.mostrarUltimo(null, '↩️ Desfeito', 'ok'); tx.clicar({ acao: 'fechar-ultimo' });
+      assert.strictEqual(tx.el('ultimo').hidden, true, 'o ✕ também fecha o aviso');
+      srv.ultimo = null; }
     assert.ok(/\.hi-prod \.ids\{display:inline-block;[^}]*white-space:nowrap\}/.test(HTML), 'no celular o SKU da linha do histórico desce inteiro (não quebra no hífen)');
     /* as instruções ensinam os dois */
     { const ins = HTML.slice(HTML.indexOf('id="instrucoes"'), HTML.indexOf('</details>', HTML.indexOf('id="instrucoes"')));
@@ -1567,7 +1598,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const m1 = largo.indexOf('  @media (min-width:1200px){\n'), tela = largo.slice(0, m1), lado = largo.slice(m1);
     assert.ok(m1 > 0 && /\n  \}\n$/.test(tela), 'o trecho do prédio ao lado (1200 px) vem depois, num bloco dele');
     for (const r of ['.busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}', '.busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo="bipar"]{order:1}',
-      '.busca-abas #cartaBusca{order:2;flex:0 1 470px;min-width:300px;margin:0;padding:0;border:0;background:transparent}',
+      '.busca-abas #cartaBusca{order:2;flex:1 1 470px;max-width:760px;min-width:300px;margin:0;padding:0;border:0;background:transparent}',
       '#cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}',
       '.item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}',
       '.item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}', '.item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}',
@@ -1584,7 +1615,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        aberta, o lugar dela diz o que fazer */
     for (const r of ['#detalhe:has(#predio:not([hidden]) .pp-duas){display:grid;grid-template-columns:minmax(0,min(46%,max(620px,calc(190px + var(--aptos,1)*250px)))) minmax(0,1fr);gap:0 14px;align-items:start}',
       '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}',
-      "#detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden])::after{content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}"]) {
+      /* 02/12 (5) — o prédio PARADO na esquerda (sticky) e, na direita, a posição em cima e a lista do prédio embaixo; o vão
+         encolhe com a altura da janela pra o prédio caber nela; o aviso do "toque num apartamento" só com a direita vazia */
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}', '#detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}',
+      "#detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}"]) {
       assert.ok(lado.includes('\n    ' + r + '\n'), 'prédio ao lado, falta: ' + r);
     }
     /* o card do prédio (qualquer tela): as setas à direita na linha do título, a linha dos botões, a descrição embaixo */
@@ -1593,9 +1630,41 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '.pp-inteiro[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}', '.pp-botoes .pp-ver{margin-left:0}', '.pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}', '.pp-lado .legenda{margin-top:4px}']) {
       assert.ok(bloco.includes('\n  ' + r + '\n') && bloco.indexOf('\n  ' + r + '\n') > bloco.indexOf('\n  .pp-topo{display:flex;'), 'o card do prédio, falta: ' + r);
     }
+    /* 02/12 (4) — "tá cortando o texto dentro da caixa de pesquisa, aumenta o tamanho… de modo que dê pra ler tudo que está
+       dentro": a caixa cresce com a sobra da linha (flex 1) até 760 px — o roteiro no navegador mede a frase inteira cabendo
+       a partir de 1366 px. Continua com teto (não volta a ser a barra da tela toda) */
+    assert.ok(/\.busca-abas #cartaBusca\{order:2;flex:1 1 470px;max-width:760px;/.test(tela) && !/\.busca-abas #cartaBusca\{[^}]*flex:0 /.test(HTML));
     /* a marcação: o campo e as abas dentro do .busca-abas (no celular nada muda: o campo em cima, as abas embaixo) */
     assert.ok(/<div class="busca-abas">\s*<!--[^]*?-->\s*<div class="carta" id="cartaBusca">[^]*?<\/div>\s*<\/div>\s*<!--[^]*?-->\s*<div class="modos" role="tablist"[^]*?<\/div>\s*<\/div>\s*<div class="carta" data-painel="planta" hidden>/.test(HTML), 'o .busca-abas embrulha o campo e as abas');
     assert.ok(!/busca-abas/.test(HTML.slice(b1, HTML.indexOf('</style>', b1))), 'no celular o .busca-abas não tem regra');
+    /* 02/12 (6) — "tenta dispor esses 3 botões mais alinhados centrais, ao invés de embaixo": com o QUADRO da posição largo (900 px
+       ou mais — container query no #local), os três botões ficam no meio da altura do produto, antes da quantidade; o 🗑️
+       continua embaixo da quantidade; quadro estreito fica como estava (o roteiro no navegador mede os dois) */
+    { const c0 = tela.indexOf('\n    #local{container-type:inline-size}\n    @container (min-width:900px){\n'), c1 = tela.indexOf('\n    }\n', c0), cq = tela.slice(c0, c1);
+      assert.ok(c0 > 0 && c1 > c0 && c0 > tela.indexOf('.item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}'), 'o trecho do quadro largo vem depois do desenho de base do produto');
+      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto}', '.item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}',
+        '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}', '.item.com-formas .lado-qtd .etq-produto{font-size:0}',
+        '.item.com-formas .lado-qtd .etq-produto::before{font-size:13px}', '.item.com-formas button.qtd{grid-column:6}',
+        '.item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}', '.item.com-formas .fila{grid-column:2/7}', '.item.com-formas .formas>.forma{grid-column:1/7}']) {
+        assert.ok((cq + '\n').includes('\n      ' + r + '\n'), 'quadro largo, falta: ' + r);
+      } }
+    /* 02/12 (5) — A LISTA DO PRÉDIO NA LATERAL. O dono: "todos produtos do prédio abrem lateral, não mais embaixo. Pra desktop…
+       pra celular vai rolar pra baixo então tanto faz". vistaPredio com `separado` devolve o card SEM a lista e o miolo dela;
+       a tela põe no #listaPredio (entre o prédio e a posição: no celular fica embaixo do prédio, como sempre) */
+    { const p3 = P.predio('D-03'), ix = INV.indexar([{ sku: 'PM-1', nome: 'Perna', total: 3, locais: [{ endereco: 'D-03-04-01', qtd: 3 }] }]);
+      const junto = INV.vistaPredio(p3, ix, { lista: true }), sep = INV.vistaPredio(p3, ix, { lista: true, separado: true }), fechada = INV.vistaPredio(p3, ix, { separado: true }), semIx = INV.vistaPredio(p3, null, { separado: true });
+      assert.deepStrictEqual(Object.keys(sep), ['predio', 'lista']);
+      assert.strictEqual(sep.predio.slice(0, -6) + '<div class="pp-lista">' + sep.lista + '</div></div>', junto, 'separado = o mesmo card e a mesma lista, em duas partes');
+      assert.ok(junto.endsWith('</div></div>') && sep.predio.endsWith('</div></div>') && !sep.predio.includes('pp-lista') && sep.lista.startsWith('<div class="rk-titulo">Tudo no prédio D-03</div><div class="rk-pos-lista">'));
+      assert.deepStrictEqual([fechada.lista, semIx.lista.startsWith('<div class="msg">'), typeof INV.vistaPredio(p3, ix, { separado: 'sim' })], ['', true, 'string'], 'recolhida = vazio; sem o índice, o aviso; só `true` separa');
+      assert.ok(HTML.includes("vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));\n  $('predio').innerHTML = v.predio;\n  listaDoPredio(v.lista);\n  $('detalhe').style.setProperty('--niveis', String(p.niveis));"));
+      const tl = montar(); await folga(); tl.caixa.abrirPredio('A-02');
+      assert.deepStrictEqual([tl.el('listaPredio').hidden, tl.el('listaPredio').innerHTML, tl.el('predio').innerHTML.includes('pp-lista'), tl.el('detalhe').style['--niveis']], [true, '', false, '6'], 'aberto o prédio: a lista recolhida, o quadro dela some');
+      tl.clicar({ acao: 'lista' });
+      assert.ok(!tl.el('listaPredio').hidden && tl.el('listaPredio').innerHTML.startsWith('<div class="pp-lista"><div class="rk-titulo">Tudo no prédio A-02</div>') && !tl.el('predio').innerHTML.includes('rk-titulo'), 'a lista abre no quadro DELA, fora do card do prédio');
+      tl.clicar({ acao: 'lista' }); assert.deepStrictEqual([tl.el('listaPredio').hidden, tl.el('listaPredio').innerHTML], [true, '']);
+      tl.clicar({ acao: 'lista' }); tl.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }));
+      assert.deepStrictEqual([tl.el('listaPredio').hidden, tl.el('listaPredio').innerHTML], [true, ''], 'abriu a rua: a lista do prédio de antes não fica na tela'); }
     /* a dica que saiu do card foi pras 📖 Instruções; a coluna do prédio recebe o número de apartamentos do prédio aberto */
     assert.ok(HTML.includes('<li><b>No desenho do prédio:</b> toque num <b>nível</b> pra ver só ele; num <b>apartamento</b> pra contar, adicionar ou mover; <b>Prédio inteiro</b> volta a mostrar tudo.</li>'));
     assert.ok(HTML.includes("  $('detalhe').style.setProperty('--aptos', String(p.aptos));"));

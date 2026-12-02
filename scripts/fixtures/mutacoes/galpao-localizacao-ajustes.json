@@ -52,8 +52,8 @@
   {
    "nome": "b7 fechar deixa a posição aberta na tela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('predio').hidden = true; $('local').innerHTML = ''; $('local').hidden = true;\n  detalheEm(null); marcar();",
-   "para": "$('predio').hidden = true;\n  detalheEm(null); marcar();"
+   "de": "listaDoPredio(''); $('local').innerHTML = ''; $('local').hidden = true;\n  detalheEm(null); marcar();",
+   "para": "listaDoPredio('');\n  detalheEm(null); marcar();"
   },
   {
    "nome": "b8 a rua do campo não guarda a chave (não fecha no toque)",

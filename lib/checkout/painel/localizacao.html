@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l22 (02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
+  LOCALIZAÇÃO (30/11/2026) · build l24 (02/12: o ↩️ Desfazer virou um botão de 2 linhas no canto, ao lado de ▲ ⌂ ▼, com ✕ pra fechar; l23: 02/12: na ✏️ Contagem Total o rótulo "ESTOQUE TOTAL NESTA POSIÇÃO", maior e com folga até a caixa; l22: 02/12: o zoom do mapa no CANTO dele (− + ⤢ empilhados, por cima); o 🕘 Histórico em duas linhas (o que foi feito, quando, quem e as posições na 1ª; a foto, o produto com SKU e EAN e a etiqueta na 2ª); as 📖 Instruções abrem pelo botão da barra de cima, num painel);
   l21: (02/12: SEM EXAGERO DE ESPAÇO — o alto do card do prédio numa linha (código, descrição, setas pequenas e o botão da lista), a lista do prédio com foto pequena e divisão que se vê, cada produto da posição no seu quadro com os botões na linha dele (notebook) e a posição aberta AO LADO do prédio (notebook));
   l20: (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem, entre o "ver inteira" e o máximo do +);
   l19: (01/12: POSIÇÃO CHEIA CABE — a ✏️ Contagem Total, o ➡️ Mover e o 🗑️ Deletar de cada produto são três botões pequenos numa linha (a contagem e o mover abrem no toque); no celular a descrição da posição vai do lado do código e o nome do produto fica miúdo, da altura da foto; as abas passam a se chamar 🗺️ Mapa (era Planta), ☰ Locais (era Mapa) e 📋 Lista (era Escolher) — por dentro (data-modo, ?aba=planta, a aba lembrada) continua planta / mapa / escolher; tocar em 🔎 Bipar leva o foco pro campo;
@@ -103,6 +103,11 @@
   .forma{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:var(--carta2);border-radius:10px;padding:10px 12px}
   .forma>b{align-self:center;white-space:nowrap;font-size:14px}
   .forma label{min-width:0}
+  /* 02/12 — o dono, com o print da ✏️ Contagem Total: "melhora o texto, e ele tá muito baixo, encostando no box abaixo. E
+     deixa levemente maior o texto… coloque ESTOQUE TOTAL NESTA POSIÇÃO". O rótulo de cada campo dos quadros (contagem e
+     mover) fica um pouco maior e com folga até a caixa dele */
+  .forma label.quem{font-size:13px;line-height:1.3}
+  .forma label.quem input,.forma label.quem select{margin-top:5px}
   .forma input{width:150px} .forma input.qm{width:96px}
   .forma select{max-width:190px;padding-top:11px;padding-bottom:11px}
   .forma button{padding:10px 14px;font-size:14px}
@@ -131,18 +136,21 @@
   .resultados .foto{width:44px;height:44px}
   .locais button{margin:4px 6px 0 0;font-weight:600}
   .bling{font-size:14px;margin-top:6px}
-  /* 01/12 (10) — a barra do ↩️ Desfazer: o último lançamento de quem está na tela, com o botão. Fica SEMPRE à vista
-     enquanto tem o que desfazer: é a última coisa da página e gruda no pé da janela — quem acabou de lançar está lá
-     embaixo, na posição; quem abriu o 🕘 Histórico tem 100 linhas na frente. A folga da direita é da coluna ▲ ⌂ ▼ */
-  .ultimo{position:sticky;bottom:8px;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;padding:8px 26px 8px 12px;
-       border:1px solid var(--girassol);border-radius:10px;font-size:14px;color:var(--texto);background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-  #ultimoTxt{flex:1 1 0;min-width:0}
-  /* o que deu no desfazer (✅ desfeito / ⚠️ não deu, e por quê) fica NA BARRA, que é o que está à vista: uma linha só dela */
-  #ultimoAviso{flex:0 0 100%;margin:0;font-weight:600}
-  .ultimo.so-aviso #ultimoAviso{flex:1 1 0;min-width:0} .ultimo.so-aviso #ultimoTxt{display:none}
-  .ultimo button{flex:none;padding:8px 14px;font-size:14px;border-color:var(--girassol);color:var(--girassol);background:transparent}
-  html:has(#ultimo:not([hidden])){scroll-padding-bottom:96px}
-  @media (max-width:600px){ .ultimo{font-size:13px;line-height:1.3;padding-right:48px} #ultimoTxt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} .ultimo button{padding:8px 10px} }
+  /* 02/12 — o ↩️ Desfazer é um BOTÃO no canto, ao lado da coluna ▲ ⌂ ▼ (o dono: "deixa no rodapé da página, algo como um
+     botão só. Não precisa essa barra infinita o tempo todo. Ali perto da setinha pra cima, pra baixo e do home, mas sem
+     conflitar, porque tá conflitando hoje. Faz em 2 linhas o botão. Com um X se quiser fechar"). Preso na janela, à
+     esquerda da coluna (4 + 30 + 8 = 42px; no celular 10 + 42 + 8 = 60px) e alinhado pelo pé dela: nunca um em cima do outro.
+     O que foi o lançamento fica na dica do botão e na caixa que pergunta antes de desfazer */
+  .ultimo{position:fixed;right:42px;bottom:16px;z-index:60;display:flex;align-items:center;gap:6px;max-width:min(360px,calc(100vw - 54px));padding:5px 6px;
+       border:1px solid var(--girassol);border-radius:10px;font-size:13px;color:var(--texto);background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #ultimoTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* o que deu no desfazer (✅ desfeito / ⚠️ não deu, e por quê) fica NO BOTÃO, que é o que está à vista */
+  #ultimoAviso{flex:1 1 auto;min-width:0;margin:0;padding:0 4px;font-weight:600;line-height:1.3}
+  #ultimoBt{flex:none;padding:5px 10px;font-size:13px;line-height:1.25;white-space:pre-line;text-align:center;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  #ultimoX{flex:none;width:26px;height:26px;padding:0;border-radius:8px;font-size:13px;line-height:1;color:var(--calmo);background:transparent;border-color:var(--linha)}
+  /* no fim da página o botão não fica em cima da última linha: a página ganha o pé dele */
+  body:has(#ultimo:not([hidden])){padding-bottom:64px}
+  @media (max-width:600px){ .ultimo{right:60px;bottom:26px;max-width:calc(100vw - 72px)} }
   /* 01/12 (10) — 🕘 o histórico: uma linha por lançamento (quando · quem · o que fez; o produto; o que tinha → quanto ficou) */
   .hi-linha{margin-top:8px;padding:9px 12px;border:1px solid var(--linha);border-left:4px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
   .hi-linha.t-apagar{border-left-color:var(--difere)} .hi-linha.t-mover{border-left-color:var(--girassol)} .hi-linha.t-contagem{border-left-color:var(--confere)} .hi-linha.t-desfazer{border-left-color:#9aa6ff}
@@ -426,7 +434,10 @@
        metade do tamanho que tinha */
     .busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
     .busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo="bipar"]{order:1}
-    .busca-abas #cartaBusca{order:2;flex:0 1 470px;min-width:300px;margin:0;padding:0;border:0;background:transparent}
+    /* 02/12 (4) — o dono, vendo a v23: "tá cortando o texto dentro da caixa de pesquisa, aumenta o tamanho da caixinha de
+       pesquisa de modo que dê pra ler tudo que está dentro". A caixa cresce com o espaço que sobra na linha das abas até
+       caber a frase inteira (até 760 px com o botão) — continua bem menor que a barra da tela toda que ele mandou encolher */
+    .busca-abas #cartaBusca{order:2;flex:1 1 470px;max-width:760px;min-width:300px;margin:0;padding:0;border:0;background:transparent}
     #cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}
     /* cada produto da posição: a foto · o nome e os códigos · na linha do "contado…" os botões ✏️ ➡️ 🏷️ · à direita a
        quantidade com o 🗑️ Deletar embaixo. O quadro aberto (contagem ou mover) desce na largura toda */
@@ -443,13 +454,39 @@
     .item.com-formas .formas>.bt-tirar{grid-column:7}
     .item.com-formas .fila{grid-column:2/8;grid-row:4;justify-self:start}
     .item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}
+    /* 02/12 (6) — o dono, com o print da posição na tela grande: "tenta dispor esses 3 botões mais alinhados centrais, ao invés
+       de embaixo". Quando o quadro da posição é LARGO (900 px ou mais — a medida é a do quadro, não a da janela), os três
+       botões saem da linha do "contado…" e ficam no meio da altura do produto, antes da quantidade; o nome, os códigos e o
+       "contado…" ficam empilhados à esquerda. Quadro estreito (notebook com o prédio do lado): como estava, na linha de baixo */
+    #local{container-type:inline-size}
+    @container (min-width:900px){
+      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto}
+      .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}
+      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}
+      .item.com-formas .lado-qtd .etq-produto{font-size:0}
+      .item.com-formas .lado-qtd .etq-produto::before{font-size:13px}
+      .item.com-formas button.qtd{grid-column:6}
+      .item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}
+      .item.com-formas .fila{grid-column:2/7}
+      .item.com-formas .formas>.forma{grid-column:1/7}
+    }
   }
   @media (min-width:1200px){
     /* com o prédio na tela, ele fica À ESQUERDA, numa coluna do tamanho do desenho (sem sobra do lado), e a posição aberta
        AO LADO dele; o desenho ocupa a coluna toda e a lista de todos os produtos do prédio abre embaixo dele, na mesma coluna */
     #detalhe:has(#predio:not([hidden]) .pp-duas){display:grid;grid-template-columns:minmax(0,min(46%,max(620px,calc(190px + var(--aptos,1)*250px)))) minmax(0,1fr);gap:0 14px;align-items:start}
     #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}
-    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden])::after{content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}
+    /* 02/12 (5) — o dono: "você desce a lista de produtos (do prédio ou da posição) e o prédio continua visível à esquerda,
+       grudado no alto da tela… gostei, faz isso. E todos produtos do prédio abrem lateral, não mais embaixo. Pra desktop".
+       O prédio fica PARADO (sticky) na coluna da esquerda enquanto a da direita rola com a página; na direita, a posição
+       aberta em cima e a lista do prédio embaixo dela. Pra ficar parado ele tem que caber na janela: o vão de cada nível
+       encolhe com a altura da janela e o número de níveis (--niveis, que a tela põe no #detalhe) */
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}
   }
   /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão
      ocupa muito espaço do layout do celular. Toda essa área de cima encurta, deixa menor pra caber em menos espaço" e
@@ -573,6 +610,8 @@
   <!-- o prédio de frente e a posição aberta andam juntos: no ☰ Mapa vão pra baixo da fileira tocada (detalheEm) -->
   <div id="casaDetalhe"><div id="detalhe">
     <div id="predio" class="carta" hidden></div>
+    <!-- 02/12 (5): a lista de todos os produtos do prédio num quadro dela — na tela larga fica na lateral; no celular, embaixo do prédio como sempre -->
+    <div id="listaPredio" class="carta" hidden></div>
     <div id="local" class="carta" hidden></div>
   </div></div>
   <div id="produto" class="carta" hidden></div>
@@ -612,7 +651,7 @@
   </details>
   <!-- 01/12 (10) — o dono: "cria um botão de Desfazer, caso eles quiserem desfazer último lançamento": o último lançamento de
        quem está na tela (contagem, mover ou deletar), enquanto ainda dá pra desfazer. Por último na página: gruda no pé da janela -->
-  <div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button></div>
+  <div id="ultimo" class="ultimo" hidden><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button><button type="button" id="ultimoX" data-acao="fechar-ultimo" title="fechar (o lançamento continua valendo)" aria-label="Fechar">✕</button></div>
 </div>
 <div id="navCards" role="group" aria-label="Pular entre os cards">
   <button type="button" data-acao="nav" data-nav="-1" title="card anterior" aria-label="Card anterior">▲</button>
@@ -993,7 +1032,7 @@ function fecharMover(i){ fecharForma(sub(i), 'mv', 'bt-mover').focus(); }
 function abrirContar(i){
   const x = atual.itens[i], s = sub(i), f = s.querySelector('.ct');
   fecharForma(s, 'mv', 'bt-mover');   /* um de cada vez */
-  f.innerHTML = '<b>✏️ Contagem Total</b><label class="quem">Quantidade aqui (substitui os ' + esc(x.qtd) + ')<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+  f.innerHTML = '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
     '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>';
   f.hidden = false; s.querySelector('.bt-contar').hidden = true;
   s.querySelector('.qc').focus();
@@ -1111,7 +1150,7 @@ function perguntarMover(p, de, para, n, tinha, feito){
    ao servidor (o último pode ser de ontem, ou de outra aba). ── */
 /* `vezUltimo` (Codex #1059): cada vez que a barra muda, a vez passa — a pergunta ao servidor que saiu ANTES (a do abrir
    a tela, que pode chegar depois de um lançamento) não troca o que o lançamento acabou de pôr nela */
-let ultimoLanc = null, vezUltimo = 0;
+let ultimoLanc = null, vezUltimo = 0, ultimoFechado = null;   /* ultimoFechado: o lançamento que a pessoa fechou no ✕ — só volta com um lançamento NOVO */
 /* `aviso` (com o tipo 'ok' | 'erro'): o que deu no desfazer — fica na barra (é ela que está à vista, grudada no pé da
    janela) até o próximo lançamento ou o toque no botão, que sem lançamento pra desfazer vira "Ok" */
 function mostrarUltimo(l, aviso, tipo){
@@ -1120,9 +1159,15 @@ function mostrarUltimo(l, aviso, tipo){
   msg('ultimoAviso', aviso || '', aviso ? (tipo || 'erro') : '');
   $('ultimoAviso').hidden = !aviso;
   $('ultimoTxt').textContent = ultimoLanc ? 'Seu último lançamento: ' + INV.fraseLancamento(ultimoLanc) + (quando(ultimoLanc.quando) ? ' · ' + quando(ultimoLanc.quando) : '') : '';
-  $('ultimoBt').textContent = ultimoLanc ? '↩️ Desfazer' : 'Ok';
-  $('ultimo').className = 'ultimo' + (aviso && !ultimoLanc ? ' so-aviso' : '');   /* só o aviso: ele e o Ok na mesma linha */
-  $('ultimo').hidden = !ultimoLanc && !aviso;
+  $('ultimoBt').textContent = ultimoLanc ? INV.rotuloDesfazer(ultimoLanc) : 'Ok';
+  $('ultimoBt').title = $('ultimoTxt').textContent;
+  $('ultimo').className = 'ultimo' + (aviso && !ultimoLanc ? ' so-aviso' : '');   /* só o aviso: ele e o Ok */
+  /* fechado no ✕: fica fechado até um lançamento novo (outro id) ou um aviso do desfazer */
+  $('ultimo').hidden = aviso ? false : !ultimoLanc || ultimoLanc.id === ultimoFechado;
+}
+function fecharUltimo(){
+  ultimoFechado = ultimoLanc ? ultimoLanc.id : null;
+  $('ultimoAviso').hidden = true; $('ultimo').hidden = true;
 }
 /* o que um lançamento desta tela devolveu: a barra passa a mostrar ele; → o aviso que vai junto do "✅ …" quando o
    lançamento valeu mas a linha do histórico não gravou */
@@ -1262,7 +1307,7 @@ async function ondeEsta(q){
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null;
     produtoAtual = { sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais };
-    predioAberto = null; $('predio').hidden = true; soltarAltura();
+    predioAberto = null; $('predio').hidden = true; listaDoPredio(''); soltarAltura();
     acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
     marcar();
     if (j.locais.length) plantaEm('produto');
@@ -1352,6 +1397,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'tirar') tirar(i);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
   else if (a === 'desfazer') pedirDesfazer();
+  else if (a === 'fechar-ultimo') fecharUltimo();
   else if (a === 'instrucoes') alternarInstrucoes(bt);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
@@ -1466,7 +1512,7 @@ function fecharVista(){
   soltarAltura();
   vezTela++;
   predioAberto = null; grupoAberto = null; focoNivel = null; acesos = []; atual = null; escolhido = null;
-  $('predio').innerHTML = ''; $('predio').hidden = true; $('local').innerHTML = ''; $('local').hidden = true;
+  $('predio').innerHTML = ''; $('predio').hidden = true; listaDoPredio(''); $('local').innerHTML = ''; $('local').hidden = true;
   detalheEm(null); marcar();
 }
 /* a altura que o andar entre os prédios segurou (andarPredio) vale só enquanto se anda */
@@ -1481,11 +1527,20 @@ function abrirPredio(cod, nivel){
   msg('msgIr', '');
   desenharPredio(); marcar();
 }
+/* a lista de todos os produtos do prédio (ou do nível em foco), no quadro dela; vazia = o quadro some */
+function listaDoPredio(html){
+  const q = $('listaPredio');
+  q.innerHTML = html ? '<div class="pp-lista">' + html + '</div>' : '';
+  q.hidden = !html;
+}
 function desenharPredio(){
   const p = porCodigo[predioAberto];
-  if (!p) { $('predio').hidden = true; return; }
-  $('predio').innerHTML = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta,
-    vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));
+  if (!p) { $('predio').hidden = true; listaDoPredio(''); return; }
+  const v = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta,
+    vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));
+  $('predio').innerHTML = v.predio;
+  listaDoPredio(v.lista);
+  $('detalhe').style.setProperty('--niveis', String(p.niveis));   /* o desenho encolhe na altura pra caber na janela (o prédio fica parado enquanto a lateral rola) */
   $('detalhe').style.setProperty('--aptos', String(p.aptos));   /* a coluna do prédio (tela larga) é do tamanho do desenho */
   $('predio').hidden = false;
 }
@@ -1517,6 +1572,7 @@ function abrirGrupo(titulo, codigos, chave){
   marcar();
 }
 function desenharGrupo(){
+  listaDoPredio('');
   $('predio').innerHTML = INV.vistaGrupo(grupoAberto.titulo, grupoAberto.codigos.map((c) => porCodigo[c]).filter(Boolean), indice, avisoTudo());
 }
 function desenharTudo(){

@@ -158,6 +158,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/fotos-diarias.js` — guarda uma foto por dia dos leitores que só sabem o "agora" (pra responder "mudou?").
 - `lib/checkout/freio-etiqueta-shopee.js` — freio da busca direta da etiqueta Shopee (pedido que não resolve não é repetido pra sempre).
 - `lib/checkout/fusao-etiqueta.js` — junta a etiqueta do marketplace com o DANFE em ZPL.
+- `lib/checkout/galpao-foto-indice.js` — a foto do produto contado sem foto, lida do índice do catálogo da empresa (sem chamar o Bling).
 - `lib/checkout/historico.js` — rotas do histórico de vendas (dashboard, previsão, consultas).
 - `lib/checkout/id-pedido.js` — confere o id de pedido que vem de fora (só dígitos — não escapa da pasta da empresa).
 - `lib/checkout/ids-fiscais-devolucao.js` — os dois ids fiscais da NF de devolução, por empresa (pra Toolbox).

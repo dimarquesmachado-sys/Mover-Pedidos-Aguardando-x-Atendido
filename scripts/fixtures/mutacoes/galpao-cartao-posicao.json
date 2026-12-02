@@ -81,14 +81,14 @@
   {
    "nome": "b1 o card do prédio não recebe os vizinhos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "lista: listaAberta,\n    vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));",
-   "para": "lista: listaAberta }, avisoTudo()));"
+   "de": "lista: listaAberta,\n    vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));",
+   "para": "lista: listaAberta, separado: true }, avisoTudo()));"
   },
   {
    "nome": "b2 os vizinhos de outro prédio no card",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));",
-   "para": "vizinhos: INV.vizinhos(planta, 'A-02') }, avisoTudo()));"
+   "de": "vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));",
+   "para": "vizinhos: INV.vizinhos(planta, 'A-02'), separado: true }, avisoTudo()));"
   },
   {
    "nome": "b3 o botão de andar não está ligado",
@@ -159,8 +159,8 @@
   {
    "nome": "b14 buscar um produto não solta a altura",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    predioAberto = null; $('predio').hidden = true; soltarAltura();",
-   "para": "    predioAberto = null; $('predio').hidden = true;"
+   "de": "    predioAberto = null; $('predio').hidden = true; listaDoPredio(''); soltarAltura();",
+   "para": "    predioAberto = null; $('predio').hidden = true; listaDoPredio('');"
   },
   {
    "nome": "b15 no ☰ Mapa o card não acompanha a fileira do prédio novo",

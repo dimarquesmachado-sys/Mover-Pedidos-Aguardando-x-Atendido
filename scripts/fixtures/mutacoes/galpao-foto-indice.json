@@ -1,0 +1,129 @@
+{
+ "origem": "02/12/2026 — o dono: \"cadê a foto do produto?\" e \"a foto pode buscar uma vez e guarda, muitas têm link URL, dá pra salvar o link também\". A foto de quem foi contado sem ela vem do índice do catálogo da empresa, sem chamar o Bling.",
+ "_nota": "lib/checkout/galpao-foto-indice.js (a peça), rotas-galpao-local.js (/localizacao-tudo e /localizacao-ver) e rotas-operacao.js (a ligação)",
+ "testes": [
+  "scripts/teste-galpao-foto-indice.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 qualquer texto vira link de foto",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "/^https?:\\/\\/\\S+$/i.test(s) ? s : '';",
+   "para": "/\\S/.test(s) ? s : '';"
+  },
+  {
+   "nome": "i2 link sem limite de tamanho",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "return s.length <= MAX_LINK && ",
+   "para": "return "
+  },
+  {
+   "nome": "i3 link com espaço no meio passa",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "/^https?:\\/\\/\\S+$/i",
+   "para": "/^https?:\\/\\//i"
+  },
+  {
+   "nome": "i4 vale a ÚLTIMA foto do produto no índice (não a 1ª)",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "if (sku && img && !m.has(sku)) m.set(sku, img);",
+   "para": "if (sku && img) m.set(sku, img);"
+  },
+  {
+   "nome": "i5 a pergunta não ignora maiúscula/minúscula",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "    const k = chaveSku(sku);\n    if (!k) return null;",
+   "para": "    const k = String(sku == null ? '' : sku).trim();\n    if (!k) return null;"
+  },
+  {
+   "nome": "i6 o índice não ignora maiúscula/minúscula",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "const sku = chaveSku(it.sku), img",
+   "para": "const sku = String(it.sku || ''), img"
+  },
+  {
+   "nome": "i7 o mapa nunca é refeito",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "if (!mapa || t - lidoEm >= validade || t < lidoEm)",
+   "para": "if (!mapa)"
+  },
+  {
+   "nome": "i8 o índice é relido a cada pergunta",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "if (!mapa || t - lidoEm >= validade || t < lidoEm)",
+   "para": "if (true)"
+  },
+  {
+   "nome": "i9 relógio que voltou prende o mapa velho",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "t - lidoEm >= validade || t < lidoEm)",
+   "para": "t - lidoEm >= validade)"
+  },
+  {
+   "nome": "i10 a validade passada é ignorada",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "const validade = o.validadeMs > 0 ? o.validadeMs : VALIDADE_MS;",
+   "para": "const validade = VALIDADE_MS;"
+  },
+  {
+   "nome": "i11 a validade de 5 minutos vira 1 hora",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "const VALIDADE_MS = 5 * 60 * 1000,",
+   "para": "const VALIDADE_MS = 60 * 60 * 1000,"
+  },
+  {
+   "nome": "i12 índice que estoura derruba a pergunta",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "try { idx = o.lerIndice(); } catch (e) { idx = null; }",
+   "para": "idx = o.lerIndice();"
+  },
+  {
+   "nome": "i13 item ruim do índice derruba o mapa",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "        if (!it || typeof it !== 'object') continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "i14 criar aceita ficar sem o leitor",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "  if (typeof o.lerIndice !== 'function') throw new Error('galpao-foto-indice: falta lerIndice');\n",
+   "para": ""
+  },
+  {
+   "nome": "i15 o inventário (localizacao-tudo) sem a foto do índice",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "img: x.img || fotoDoIndice(x.sku) || null, total",
+   "para": "img: x.img || null, total"
+  },
+  {
+   "nome": "i16 a posição (localizacao-ver) sem a foto do índice",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ img: it.img || fotoDoIndice(it.sku) || it.img, fila:",
+   "para": "{ fila:"
+  },
+  {
+   "nome": "i17 no inventário a foto do índice passa por cima da guardada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "img: x.img || fotoDoIndice(x.sku) || null, total",
+   "para": "img: fotoDoIndice(x.sku) || x.img || null, total"
+  },
+  {
+   "nome": "i18 na posição a foto do índice passa por cima da guardada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ img: it.img || fotoDoIndice(it.sku) || it.img, fila:",
+   "para": "{ img: fotoDoIndice(it.sku) || it.img, fila:"
+  },
+  {
+   "nome": "i19 sem o leitor do índice a rota quebra",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const _fotos = typeof ctx.lerIndiceEan === 'function' ? require('./galpao-foto-indice').criar({ lerIndice: ctx.lerIndiceEan, agora }) : null;",
+   "para": "const _fotos = require('./galpao-foto-indice').criar({ lerIndice: ctx.lerIndiceEan, agora });"
+  },
+  {
+   "nome": "i20 a rota do galpão não recebe o índice da empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    lerIndiceEan,\n    souAdmin: _souAdminGalpao,\n  });",
+   "para": "    souAdmin: _souAdminGalpao,\n  });"
+  }
+ ]
+}
