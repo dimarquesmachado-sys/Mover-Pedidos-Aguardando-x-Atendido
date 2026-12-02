@@ -119,4 +119,8 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - Português do Brasil, informal. Ele não acompanha a conversa técnica: diga em poucas linhas o que muda pra ele.
 - Toda vez que falar em merge (inclusive "ainda não"), mande a URL completa do PR, em linha própria. "🔔 👉 MERGE AGORA"
   só com os testes do GitHub verdes, o Codex sem apontamento no último commit, nenhuma conversa aberta e a branch em dia.
+- **Confira o PR NA HORA antes de qualquer aviso de merge** (o dono, 02/12/2026: "vc tem q conferir isso sempre" … "coloca
+  isso de regra, pra nunca mais falhar. é mto importante essa questão de ver o PR na hora"): antes de escrever "mergeia",
+  "ainda não mergeia" ou "tá esperando X", consulte o PR no GitHub naquele momento (`merged`, `state`, `head.sha`, checks)
+  — nunca de memória nem do que um vigia viu antes. Caso: "ainda não mergeia o #1077" quando ele já tinha sido mergeado.
 - Ele nunca comenta no PR (nem `@claude`, nem `@codex`): se o ciclo parar, quem retoma é quem está trabalhando.

@@ -1,0 +1,69 @@
+{
+ "origem": "No 🕘 Últimos pedidos finalizados do Checkout Offline, o campo do ↩ Resgatar (só admin) fica fechado atrás do botão \"↩ Resgatar pedido que sumiu (clique aqui)\" (02/12 — o dono: \"Essa barrinha de busca, faz ela abrir só se clicar em \\\"Resgatar Pedido (clique aqui)\\\". melhora o nome também. Pq como aparecem 2 barras, às vezes confunde a gente qdo queremos só pesquisar 1 pedido qualquer.\")",
+ "_nota": "painel-galpao.html (o miolo do modal no abrirHistorico e a função abrirResgate) — a peça das três empresas",
+ "testes": [
+  "scripts/teste-painel-resgate-botao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o campo do resgate nasce aberto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "<div id=\"resgLinha\" style=\"display:none;margin:-2px 0 8px;",
+   "para": "<div id=\"resgLinha\" style=\"display:flex;margin:-2px 0 8px;"
+  },
+  {
+   "nome": "r2 o botão aparece pro estoquista",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'+(souAdmin()?'<button class=\"chip\" id=\"histResgBtn\"",
+   "para": "'+(true?'<button class=\"chip\" id=\"histResgBtn\""
+  },
+  {
+   "nome": "r3 o clique não abre",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  var abrir = linha.style.display === 'none';",
+   "para": "  var abrir = linha.style.display !== 'none';"
+  },
+  {
+   "nome": "r4 o cursor vai pro campo também ao fechar",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(abrir && campo) campo.focus();",
+   "para": "  if(campo) campo.focus();"
+  },
+  {
+   "nome": "r5 o botão diz aberto sempre",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bt.setAttribute('aria-expanded', abrir ? 'true' : 'false');",
+   "para": "bt.setAttribute('aria-expanded', 'true');"
+  },
+  {
+   "nome": "r6 estoquista: o clique quebra",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!linha) return;\n  var abrir",
+   "para": "  var abrir"
+  },
+  {
+   "nome": "r7 o botão não fica marcado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bt.classList.toggle('on', abrir);",
+   "para": "bt.classList.toggle('on', false);"
+  },
+  {
+   "nome": "r8 o campo volta ao nome antigo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "placeholder=\"nº do pedido que sumiu (ou id:&lt;ID do Bling&gt;)\"",
+   "para": "placeholder=\"↩ Resgatar pedido sumido: nº, ou id:&lt;ID do Bling&gt;\""
+  },
+  {
+   "nome": "r9 o botão volta ao nome antigo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ">↩ Resgatar pedido que sumiu (clique aqui)</button>",
+   "para": ">↩ Resgatar</button>"
+  },
+  {
+   "nome": "r10 o botão vai pra uma linha só dele",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(clique aqui)</button>':'')+'</div>'+",
+   "para": "(clique aqui)</button>':'')+'</div><div>'+"
+  }
+ ]
+}
