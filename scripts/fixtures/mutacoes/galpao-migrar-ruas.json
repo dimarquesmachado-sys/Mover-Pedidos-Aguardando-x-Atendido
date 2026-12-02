@@ -1,0 +1,13 @@
+{
+ "origem": "A troca única dos endereços das ruas L/M/N sobre a contagem e o cadastro já salvos (02/12 — Codex P1 do PR #1084): sem ela, o estoque contado em M-01 (a estante de antes) apareceria na estante nova M-01 e a N-01 ficaria vazia",
+ "testes": ["scripts/teste-galpao-migrar-ruas.js"],
+ "mutacoes": [
+  { "nome": "m1 a M de antes não vira N", "arquivo": "lib/galpao-migrar-ruas.js", "de": "'M-01': 'N-01',", "para": "'M-01': 'M-01'," },
+  { "nome": "m2 o L-08 não vira L-03", "arquivo": "lib/galpao-migrar-ruas.js", "de": "'L-08': 'L-03',", "para": "'L-08': 'L-08'," },
+  { "nome": "m3 sem selo a troca rodaria de novo", "arquivo": "lib/galpao-migrar-ruas.js", "de": "  if (ehObj(d.migracoes) && d.migracoes[SELO]) return { ok: true, mudou: false };\n  let itens", "para": "  let itens" },
+  { "nome": "m4 o desfazer pendente fica com o nome velho", "arquivo": "lib/galpao-migrar-ruas.js", "de": "for (const c of s.celulas) if (c && c.endereco) c.endereco = novoCodigo(c.endereco);", "para": "for (const c of s.celulas) if (c && c.endereco) c.endereco = c.endereco;" },
+  { "nome": "m5 o arquivo novo nasce sem selo", "arquivo": "lib/galpao-estoque.js", "de": "desfaz: {}, migracoes: migrarRuas.SELADO() };", "para": "desfaz: {} };" },
+  { "nome": "m6 colisão troca mesmo assim", "arquivo": "lib/galpao-migrar-ruas.js", "de": "if (Object.prototype.hasOwnProperty.call(novo, k)) return { novo: null, colisao: k };", "para": "if (Object.prototype.hasOwnProperty.call(novo, k)) continue;" },
+  { "nome": "m7 o cadastro não é trocado", "arquivo": "lib/galpao-enderecos.js", "de": "const mig = migrarRuas.migrarCadastro(d);", "para": "const mig = { ok: true, mudou: false };" }
+ ]
+}
