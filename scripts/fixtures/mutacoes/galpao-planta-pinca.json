@@ -74,26 +74,26 @@
   {
    "nome": "z12 a pinça não rola de lado",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "      el.scrollLeft = rolagemPinca(ini.noDesenho, ini.x, ini.k, e.k);\n",
+   "de": "      el.scrollLeft = rolagemPinca(ini.noDesenho, meio(ev.touches), ini.k, e.k);\n",
    "para": ""
   },
   {
    "nome": "z13 a pinça não guarda o zoom",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "      if (mudou) o.guardar();",
-   "para": ""
+   "de": "      if (mudou) o.guardar();\n    }\n    el.addEventListener('touchstart'",
+   "para": "    }\n    el.addEventListener('touchstart'"
   },
   {
    "nome": "z14 guarda mesmo sem ter mudado",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "      if (mudou) o.guardar();",
-   "para": "      o.guardar();"
+   "de": "      if (mudou) o.guardar();\n    }\n    el.addEventListener('touchstart'",
+   "para": "      o.guardar();\n    }\n    el.addEventListener('touchstart'"
   },
   {
    "nome": "z15 guarda com os dois dedos ainda na tela",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "      if (!ini || (ev.touches && ev.touches.length >= 2)) return;",
-   "para": "      if (!ini) return;"
+   "de": "function fim(ev) { if (ini && !(ev.touches && ev.touches.length >= 2)) encerrar(); }",
+   "para": "function fim(ev) { if (ini) encerrar(); }"
   },
   {
    "nome": "z16 o toque cancelado não encerra a pinça",
@@ -116,13 +116,13 @@
   {
    "nome": "z19 a borda da área não entra na conta do ponto",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": " - el.getBoundingClientRect().left;",
-   "para": ";"
+   "de": "(t[0].clientX + t[1].clientX) / 2 - el.getBoundingClientRect().left; }",
+   "para": "(t[0].clientX + t[1].clientX) / 2; }"
   },
   {
    "nome": "z20 o toque novo não zera o gesto anterior",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "      ini = null;\n      if (!ev.touches || ev.touches.length !== 2) return;",
+   "de": "      encerrar();\n      if (!ev.touches || ev.touches.length !== 2) return;",
    "para": "      if (!ev.touches || ev.touches.length !== 2) return;"
   },
   {
@@ -160,6 +160,18 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": ";touch-action:pan-x pan-y}",
    "para": "}"
+  },
+  {
+   "nome": "z28 a rolagem usa o meio do começo (não o de agora)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.k, e.k)",
+   "para": "rolagemPinca(ini.noDesenho, ini.noDesenho - el.scrollLeft, ini.k, e.k)"
+  },
+  {
+   "nome": "z29 o terceiro dedo (ou um gesto novo) zera a pinça sem guardar o zoom que ela mudou",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      encerrar();\n      if (!ev.touches || ev.touches.length !== 2) return;",
+   "para": "      ini = null;\n      if (!ev.touches || ev.touches.length !== 2) return;"
   }
  ]
 }

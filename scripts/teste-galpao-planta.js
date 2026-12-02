@@ -318,6 +318,24 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         ouv.touchstart({ touches: dedos(150, 250).concat([{ clientX: 300, clientY: 300 }]) }); const n3para2 = mover(dedos(100, 300));
         ouv.touchstart({ touches: dedos(150, 250) }); ouv.touchstart({ touches: dedos(150, 250).concat([{ clientX: 300, clientY: 300 }]) }); const n2para3 = mover(dedos(100, 300));
         assert.deepStrictEqual([n3para2, n2para3, postos.length, guardou], [0, 0, 3, 1]);
+        /* Codex #1065 — o gesto ASSIMÉTRICO: um dedo parado em 120 e o outro indo de 220 pra 320 (dobra): o meio anda de 170
+           pra 220, e o ponto do desenho que estava no meio (a 150 px da borda, 450 do começo) fica debaixo do meio de AGORA */
+        escala = { k: 0.5, caber: c }; area.scrollLeft = 300; postos.length = 0;
+        ouv.touchstart({ touches: dedos(120, 220) });
+        assert.deepStrictEqual([mover(dedos(120, 320)), postos, area.scrollLeft], [1, [1], 450 * 2 - 200], 'a rolagem segue o meio dos dedos de agora');
+        /* Codex #1065 — um TERCEIRO dedo no meio de uma pinça que já mudou o zoom: o gesto encerra E o zoom é guardado (não
+           some); os dedos saindo depois não guardam de novo */
+        const g0 = guardou;
+        ouv.touchstart({ touches: dedos(120, 320).concat([{ clientX: 300, clientY: 300 }]) });
+        assert.strictEqual(guardou, g0 + 1, 'o terceiro dedo encerra e guarda');
+        ouv.touchend({ touches: dedos(120, 320) }); ouv.touchend({ touches: [] });
+        assert.deepStrictEqual([guardou, mover(dedos(100, 340))], [g0 + 1, 0], 'sem guardar duas vezes; o gesto acabou');
+        /* e uma pinça nova começando por cima de outra que mudou (o navegador não avisou o fim): guarda a primeira e segue */
+        escala = { k: 0.5, caber: c }; ouv.touchstart({ touches: dedos(150, 250) }); mover(dedos(100, 300));
+        ouv.touchstart({ touches: dedos(150, 250) });
+        assert.strictEqual(guardou, g0 + 2, 'gesto novo por cima: o anterior é guardado');
+        mover(dedos(100, 300)); ouv.touchcancel({ touches: [] });
+        assert.strictEqual(guardou, g0 + 3);
         /* o `por` que não aplicou (a planta saiu da tela no meio) não mexe na rolagem nem conta como mudança */
         escala = { k: 0.5, caber: c }; area.scrollLeft = 300;
         const semAplicar = {}; const a2 = { scrollLeft: 300, addEventListener(n, f) { semAplicar[n] = f; }, getBoundingClientRect: () => ({ left: 0 }) }; let g2 = 0;
