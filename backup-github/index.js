@@ -65,6 +65,7 @@ let ultimo = { em: null, ok: null, tipo: null, arquivo: null, tamanho_mb: null, 
    (1) o repo de destino tem que responder `private: true` (404/erro/público = aborta, nada sobe); (2) o arquivo é CIFRADO
    com BACKUP_CHAVE (AES-256-GCM; peça lib/backup-cifra) — sem chave não sobe, salvo BACKUP_SEM_CIFRA=1 dito pelo dono. */
 const CIFRA = require('../lib/backup-cifra');
+const { lerChaveAdmin } = require('../lib/http/chave-admin');
 let destino = { conferido_em: null, privado: null, erro: null };
 function chaveCifra() { return process.env.BACKUP_CHAVE || ''; }
 function semCifraAutorizado() { return process.env.BACKUP_SEM_CIFRA === '1'; }
@@ -225,6 +226,15 @@ function routes(readBody) {
     if (p === '/backup-github' || p === '/backup-github/') {
       json(200, { modulo: 'backup-github', dica: 'use /backup-github/health, /testar, /run (?tipo=essencial), /listar — todas com ?k=ADMIN_KEY' });
       return true;
+    }
+
+    /* 01/12 (varredura de segurança): o cabeçalho deste arquivo diz "atrás da trava ADMIN_KEY do root", mas a trava
+       central do index.js só cobre o /run — o health, o testar e o listar respondiam a QUALQUER UM (nome do repo de
+       backup, pasta, agenda, lista dos arquivos). Agora exigem a ADMIN_KEY como o resto do serviço (lerChaveAdmin:
+       header x-admin-key, Bearer ou ?k=); sem a env ou com chave errada, 404 — igual à trava central. */
+    if (p === '/backup-github/health' || p === '/backup-github/testar' || p === '/backup-github/listar') {
+      const adm = process.env.ADMIN_KEY || '';
+      if (!adm || lerChaveAdmin(req, urlObj) !== adm) { json(404, { error: 'not found' }); return true; }
     }
 
     if (method === 'GET' && p === '/backup-github/health') {
