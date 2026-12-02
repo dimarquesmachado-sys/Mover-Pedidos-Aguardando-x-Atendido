@@ -1,0 +1,234 @@
+{
+ "origem": "Os Endereços no esquema do Mapeamento (02/12 — o dono): \"a área de endereço tem que seguir o esquema da de Mapeamento!\" e, vendo a prévia, \"tem um baita buraco, onde no final tem 1 impressora\"",
+ "_nota": "lib/checkout/painel/enderecos.html (a linha das abas com o 🖨️ na ponta, um quadro de cada vez, a seleção na linha do Planta/Lista, o zoom no canto do mapa, as 📖 Instruções no menu de cima com o Onde colar) e enderecos.js (o botão na barra)",
+ "testes": [
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-primeira-impressao.js",
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a aba desconhecida não cai no mapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const a = ABAS.indexOf(qual) >= 0 ? qual : 'mapa';",
+   "para": "  const a = qual;"
+  },
+  {
+   "nome": "a2 trocar de aba deixa os outros quadros à vista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "q.hidden = q.dataset.painel !== a;",
+   "para": "q.hidden = false;"
+  },
+  {
+   "nome": "a3 a aba escolhida não acende",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "b.setAttribute('aria-selected', String(b.dataset.aba === a))",
+   "para": "b.setAttribute('aria-selected', 'false')"
+  },
+  {
+   "nome": "a4 a aba aberta não fica guardada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  try { localStorage.setItem('enderecos_aba', a); } catch (e) { /* sem armazenamento: só não lembra */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "a5 voltar pro mapa não mede a planta de novo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (a === 'mapa') ajustarPlanta();",
+   "para": "  if (false) ajustarPlanta();"
+  },
+  {
+   "nome": "a6 toda aba mexe na planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (a === 'mapa') ajustarPlanta();",
+   "para": "  ajustarPlanta();"
+  },
+  {
+   "nome": "a7 a tela abre sem olhar a aba guardada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  let a = null; try { a = localStorage.getItem('enderecos_aba'); } catch (e) { /* segue com o mapa */ }\n  verAba(a);",
+   "para": "  verAba(null);"
+  },
+  {
+   "nome": "a8 a tela não abre aba nenhuma",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  let a = null; try { a = localStorage.getItem('enderecos_aba'); } catch (e) { /* segue com o mapa */ }\n  verAba(a);",
+   "para": "  let a = null;"
+  },
+  {
+   "nome": "a9 a faixa nasce à vista junto do mapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"carta\" data-painel=\"faixa\" hidden>",
+   "para": "<div class=\"carta\" data-painel=\"faixa\">"
+  },
+  {
+   "nome": "a10 o um-só nasce à vista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"carta\" data-painel=\"um\" hidden>",
+   "para": "<div class=\"carta\" data-painel=\"um\">"
+  },
+  {
+   "nome": "a11 os cadastrados nascem à vista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"carta\" data-painel=\"lista\" hidden>",
+   "para": "<div class=\"carta\" data-painel=\"lista\">"
+  },
+  {
+   "nome": "a12 a primeira impressão nasce à vista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"carta\" id=\"cartaPrim\" data-painel=\"prim\" hidden>",
+   "para": "<div class=\"carta\" id=\"cartaPrim\" data-painel=\"prim\">"
+  },
+  {
+   "nome": "a13 o mapa nasce escondido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"carta\" data-painel=\"mapa\">",
+   "para": "<div class=\"carta\" data-painel=\"mapa\" hidden>"
+  },
+  {
+   "nome": "a14 sem a aba da primeira impressão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      <button type=\"button\" role=\"tab\" data-aba=\"prim\" aria-selected=\"false\" onclick=\"verAba('prim')\"><i aria-hidden=\"true\">🚀</i> <span class=\"so-largo\">1ª impressão</span><span class=\"so-cel\">1ª vez</span></button>\n",
+   "para": ""
+  },
+  {
+   "nome": "a15 a aba Cadastrados abre a faixa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "data-aba=\"lista\" aria-selected=\"false\" onclick=\"verAba('lista')\"",
+   "para": "data-aba=\"lista\" aria-selected=\"false\" onclick=\"verAba('faixa')\""
+  },
+  {
+   "nome": "a16 o 🖨️ fora da linha das abas (sozinho numa linha)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    </div>\n    <button type=\"button\" id=\"btImp\"",
+   "para": "    </div>\n  </div>\n  <div class=\"abas-linha\">\n    <button type=\"button\" id=\"btImp\""
+  },
+  {
+   "nome": "a17 a seleção fora da linha do Planta/Lista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      <div class=\"acoes sel\">",
+   "para": "    </div><div class=\"barra-mapa\">\n      <div class=\"acoes sel\">"
+  },
+  {
+   "nome": "a18 o zoom de volta dentro da rolagem",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{{PLANTA}}</div></div><div class=\"pl-zoom\" id=\"zoomBarra\"",
+   "para": "{{PLANTA}}</div><div class=\"pl-zoom\" id=\"zoomBarra\""
+  },
+  {
+   "nome": "a19 o zoom sem ficar no canto do mapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .pl-zoom{position:absolute;right:10px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:4px}",
+   "para": "  .pl-zoom{display:flex;gap:4px}"
+  },
+  {
+   "nome": "a20 o mapa sem ser a âncora do zoom",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  #casaPlanta{position:relative}\n",
+   "para": ""
+  },
+  {
+   "nome": "a21 as instruções fechadas ocupam lugar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .instr:not([open]){display:none}\n",
+   "para": ""
+  },
+  {
+   "nome": "a22 as instruções abertas empurram a página",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .instr[open]{position:fixed;top:64px;right:16px;z-index:80;",
+   "para": "  .instr[open]{"
+  },
+  {
+   "nome": "a23 o Esc não fecha as instruções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.key === 'Escape' && $('instrucoes').open) { $('instrucoes').open = false; marcarInstrucoes(); }",
+   "para": "if (false) { $('instrucoes').open = false; marcarInstrucoes(); }"
+  },
+  {
+   "nome": "a24 qualquer tecla fecha as instruções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.key === 'Escape' && $('instrucoes').open)",
+   "para": "if ($('instrucoes').open)"
+  },
+  {
+   "nome": "a25 toque em qualquer lugar abre as instruções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!bt) return;\n  $('instrucoes').open = !$('instrucoes').open;",
+   "para": "  $('instrucoes').open = !$('instrucoes').open;"
+  },
+  {
+   "nome": "a26 o opções do celular fica aberto por cima das instruções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */\n",
+   "para": ""
+  },
+  {
+   "nome": "a27 os botões das instruções não dizem o estado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  marcarInstrucoes();\n});",
+   "para": "});"
+  },
+  {
+   "nome": "a28 fechar pelo título não atualiza os botões",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('instrucoes').addEventListener('toggle', marcarInstrucoes);\n",
+   "para": ""
+  },
+  {
+   "nome": "a29 os Endereços sem o botão das Instruções na barra",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": ", { instrucoes: true }));",
+   "para": ", {}));"
+  },
+  {
+   "nome": "a30 o onde colar some das instruções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      <h3>📌 Onde colar</h3>\n",
+   "para": "      <h3>Colar</h3>\n"
+  },
+  {
+   "nome": "a31 as instruções do mapa somem",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      <h3>O mapa</h3>\n      <p>Toque nos prédios",
+   "para": "      <h3>O mapa</h3>\n      <p>"
+  },
+  {
+   "nome": "a32 o ícone do ver inteira sem o nome",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "title=\"O galpão todo na largura da tela\">⤢</button>",
+   "para": "title=\"O galpão todo na largura da tela\">Inteira</button>"
+  },
+  {
+   "nome": "a33 no notebook o pé da página volta a sobrar rolagem",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  @media (min-width:901px){ body{padding-bottom:24px} }\n",
+   "para": ""
+  },
+  {
+   "nome": "a34 no celular a lista da rua passa da tela",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}\n",
+   "para": ""
+  },
+  {
+   "nome": "a35 no celular as abas quebram em duas linhas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    .abas-linha{flex-wrap:nowrap;gap:4px}\n",
+   "para": "    .abas-linha{gap:4px}\n"
+  },
+  {
+   "nome": "a36 no celular o nome comprido das abas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    .modos i{font-size:16px;line-height:1.15} .modos .so-cel{display:inline}\n",
+   "para": "    .modos i{font-size:16px;line-height:1.15}\n"
+  },
+  {
+   "nome": "a37 a seleção do mapa sem enxugar (não cabe na linha)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}\n",
+   "para": ""
+  }
+ ]
+}

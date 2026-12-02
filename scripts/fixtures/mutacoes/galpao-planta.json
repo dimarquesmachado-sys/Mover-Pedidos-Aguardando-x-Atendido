@@ -284,10 +284,10 @@
    "para": "if (false) { await api('/enderecos-gerar', { codigos: [alvo.codigo], registrar: true });"
   },
   {
-   "nome": "h5 o cartão do mapa some",
+   "nome": "h5 o quadro do mapa some das abas",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "🗺️ Mapa do galpão",
-   "para": "🗺 Mapa do galpão"
+   "de": "<div class=\"carta\" data-painel=\"mapa\">",
+   "para": "<div class=\"carta\" data-painel=\"mapax\">"
   },
   {
    "nome": "t1 a prévia velha desenha (o achado do Codex)",

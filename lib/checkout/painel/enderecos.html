@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e23 (02/12: a etiqueta de coluna AINDA MAIOR — o código escrito da largura das barras e a barra com 14 mm; e22: a etiqueta de coluna com o código escrito MAIOR, sem o "parte 1 de 2" no cabeçalho e com mais respiro na faixa do lado; e21: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem);
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e24 (02/12: a tela no ESQUEMA DO MAPEAMENTO — uma linha de abas (Mapa · Por faixa · Um endereço · Cadastrados · 1ª impressão) com o 🖨️ na ponta, a seleção do mapa na linha do Planta/Lista, o zoom no canto do mapa e as 📖 Instruções (com o "Onde colar") no menu de cima; e23: 02/12: a etiqueta de coluna AINDA MAIOR — o código escrito da largura das barras e a barra com 14 mm; e22: a etiqueta de coluna com o código escrito MAIOR, sem o "parte 1 de 2" no cabeçalho e com mais respiro na faixa do lado; e21: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem);
   e20: (01/12: o nome da área — Gestão de Estoque (WMS) — em cima do título;
   e19: o Gerar por faixa TODO EM LISTA — rua, prédio de/até, nível de/até e quantos por nível escolhidos, com o que a planta tem em cima; mexer na faixa pede prévia nova;
   e18: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
@@ -66,7 +66,7 @@
      painel onde cada uma é dita por extenso. A bolinha é o QZ (verde ligado, vermelho desligado). Ele ainda perguntou, vendo
      o painel: "o padrão não deveria vir 10×15? por que aparece 4×2,5? isso é pras estantes, não?" — por isso cada linha diz
      PRA QUE serve: as grandes são "o padrão"; a pequena, "só das estantes" */
-  .bt-imp{flex:none;grid-column:3;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 11px;font-size:14px}
+  .bt-imp{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 11px;font-size:14px}
   .bt-imp i{width:9px;height:9px;border-radius:50%;background:var(--difere)}
   .bt-imp.on i{background:var(--confere)}
   .bt-imp[aria-expanded="true"]{border-color:var(--girassol)}
@@ -81,7 +81,34 @@
   .qz{font-size:13px}
   .qz.on{color:var(--confere)} .qz.off{color:var(--difere)}
   @media (max-width:600px){ .top{padding:14px 0 6px} .top .tit{flex-direction:column;align-items:flex-start} .bt-imp{padding:6px 9px} .bt-imp span{display:none} }
-  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:8px 0}
+  /* 02/12 — a linha das ABAS (o esquema do 📍 Mapeamento): os quadros da tela um de cada vez; o 🖨️ na ponta direita */
+  .abas-linha{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:6px 0}
+  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .modos button{padding:8px 13px;font-size:14px;background:var(--carta)}
+  .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .modos i{font-style:normal} .modos .so-cel{display:none}   /* (o nome curto: pro celular, embaixo) */
+  .abas-linha .bt-imp{margin-left:auto}
+  /* na tela larga o mapa cabe inteiro na janela, sem sobrar rolagem: o pé da página é só uma folga (os 72px são do celular) */
+  @media (min-width:901px){ body{padding-bottom:24px} }
+  @media (max-width:600px){
+    .abas-linha{flex-wrap:nowrap;gap:4px}
+    .modos{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:4px}
+    .modos button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px;white-space:nowrap;overflow:hidden}
+    .modos i{font-size:16px;line-height:1.15} .modos .so-cel{display:inline}
+  }
+  /* as 📖 Instruções: fechado, o quadro não ocupa lugar; aberto, é um painel por cima da tela, que rola por dentro */
+  .instr{padding:0}
+  .instr:not([open]){display:none}
+  .instr[open]{position:fixed;top:64px;right:16px;z-index:80;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;margin:0;box-shadow:0 18px 44px rgba(0,0,0,.6);border-color:var(--girassol)}
+  .instr>summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:12px 16px;cursor:pointer;list-style:none;font-size:16px;font-weight:700;color:var(--texto);position:sticky;top:0;background:var(--carta);z-index:1;border-bottom:1px solid var(--linha);border-radius:12px 12px 0 0}
+  .instr>summary::-webkit-details-marker{display:none}
+  .instr>summary small{display:none}
+  .instr>summary>b{margin-left:auto;color:var(--girassol);font-size:14px}
+  .instr-corpo{padding:4px 18px 16px}
+  .instr-corpo h3{font-size:13px;margin:16px 0 6px;color:var(--girassol);text-transform:uppercase;letter-spacing:.6px}
+  .instr-corpo p{margin:0}
+  @media (max-width:600px){ .instr[open]{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 72px)} }
   .carta h2{font-size:16px;margin:0 0 10px}
   .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
   /* a lista de texto comprido (a rua com a estrutura, o formato): a linha inteira no celular, duas colunas na tela larga */
@@ -93,6 +120,7 @@
   input::placeholder{color:var(--calmo);opacity:1}
   input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:0}
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}
   .dica-faixa{margin-top:10px} .dica-faixa:empty{display:none}
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
@@ -107,12 +135,6 @@
   .previas canvas.em-pe{width:170px}
   .previas figcaption{color:var(--calmo);font-size:12px;line-height:1.3;text-align:center;padding-top:5px}
   .dica{font-size:14px;color:var(--calmo);line-height:1.6}
-  /* 01/12 — a primeira impressão: um card que abre (fechado no dia a dia) */
-  details.carta>summary{cursor:pointer;font-size:16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
-  details.carta>summary::-webkit-details-marker{display:none}
-  details.carta>summary::after{content:'▾';margin-left:auto;color:var(--calmo)}
-  details.carta[open]>summary::after{content:'▴'}
-  details.carta[open]>summary{margin-bottom:10px}
   .marcas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .marcas label{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--texto);min-height:32px}
   .marcas input{width:20px;height:20px;flex:none}
@@ -155,24 +177,26 @@
      e encolhido pra largura da tela; um botão transparente por prédio. No celular não encolhe demais: rola de lado */
   /* o título do mapa e, ao lado, o botão das instruções (o dono: "as instruções ali em mapa do galpão, faz um botão ao lado
      de mapa do galpão pra clicar instruções") */
-  .cab{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
-  .cab h2{margin:0}
-  .cab button{min-height:36px;padding:5px 11px;font-size:14px}
-  .cab button[aria-expanded="true"]{border-color:var(--girassol)}
-  #instrMapa{margin-bottom:10px}
   /* 01/12 — Planta · Lista · − + Inteira NUMA LINHA SÓ (o dono: "não cabe tudo numa linha ao invés de 2 no celular?"): o zoom
      saiu de dentro da rolagem e ficou ao lado do Planta/Lista; no celular os botões encolhem (sem o desenho, menos margem) */
-  .barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+  .barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  /* a seleção do mapa (quantos marcados, o formato e os botões) na linha do Planta/Lista, enxuta */
+  .acoes.sel{flex:1 1 auto;min-width:0;margin:0;gap:6px 8px}
+  .acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}
+  .acoes.sel button{padding:7px 11px;font-size:13px}
+  .acoes.sel .msg:empty{display:none}
   .vistas{display:inline-flex;gap:0;border:1px solid var(--linha);border-radius:9px;overflow:hidden}
   .vistas button{border:0;border-radius:0;min-height:38px;padding:7px 14px;font-size:14px;background:var(--carta2)}
   .vistas button[aria-pressed="true"]{background:var(--girassol);color:#1a1406}
   .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}
   /* o zoom da planta: − + e "inteira" (o galpão todo na largura da tela) */
-  .pl-zoom{display:flex;align-items:center;gap:6px}
-  .pl-zoom button{min-width:44px;min-height:38px;padding:6px 12px;font-size:15px;font-weight:700}
+  /* 02/12 — no CANTO do mapa, em coluna (como no Mapeamento): não gasta a linha de cima */
+  #casaPlanta{position:relative}
+  .pl-zoom{position:absolute;right:10px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:4px}
+  .pl-zoom button{width:34px;height:32px;min-width:0;min-height:0;padding:0;font-size:16px;line-height:1;font-weight:700;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
   .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   @media (max-width:600px){ .so-largo{display:none} .barra-mapa{gap:6px} .vistas button{padding:7px 10px}
-    .pl-zoom{gap:4px} .pl-zoom button{min-width:38px;padding:6px 9px;font-size:14px} }
+    .pl-zoom{right:6px;bottom:14px} }
   .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}   /* a planta no meio do card */
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
@@ -201,138 +225,35 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e23</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e24</span></span></div>
     </div>
     {{ATALHOS}}
+  </div>
+  <!-- 02/12 — O ESQUEMA DO 📍 MAPEAMENTO (o dono: "a área de endereço tem que seguir o esquema da de Mapeamento!"): embaixo do
+       alto, UMA linha de abas — cada aba é um dos quadros que antes vinham empilhados na página — e, na ponta direita dela,
+       o 🖨️ das impressoras (sozinho numa linha ele deixava um buraco) -->
+  <div class="abas-linha">
+    <div class="modos" role="tablist" aria-label="O que fazer nos endereços">
+      <button type="button" role="tab" data-aba="mapa" aria-selected="true" onclick="verAba('mapa')"><i aria-hidden="true">🗺️</i> Mapa</button>
+      <button type="button" role="tab" data-aba="faixa" aria-selected="false" onclick="verAba('faixa')"><i aria-hidden="true">✍️</i> <span class="so-largo">Por faixa</span><span class="so-cel">Faixa</span></button>
+      <button type="button" role="tab" data-aba="um" aria-selected="false" onclick="verAba('um')"><i aria-hidden="true">🔁</i> <span class="so-largo">Um endereço</span><span class="so-cel">Um só</span></button>
+      <button type="button" role="tab" data-aba="lista" aria-selected="false" onclick="verAba('lista')"><i aria-hidden="true">📍</i> <span class="so-largo">Cadastrados</span><span class="so-cel">Lista</span></button>
+      <button type="button" role="tab" data-aba="prim" aria-selected="false" onclick="verAba('prim')"><i aria-hidden="true">🚀</i> <span class="so-largo">1ª impressão</span><span class="so-cel">1ª vez</span></button>
+    </div>
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
   </div>
-  <div class="carta imp" id="painelImp" hidden>
-    <div class="imp-cab"><b>🖨️ Impressoras deste computador</b><span id="qzStatus" class="qz off">QZ: …</span></div>
-    <div class="imp-l"><span>Etiquetas grandes — o padrão<small>10×15 cm e 10×5 cm (na horizontal) e a placa de coluna (10×15 cm, na vertical): o porta-palete sai nelas</small></span><b id="impZebra">…</b><button type="button" onclick="escolherImpressora()">Trocar</button></div>
-    <div class="imp-l"><span>Etiqueta pequena 4×2,5 cm — só das estantes<small>uma por bandeja, na horizontal; é o mesmo rolo da etiqueta de produto do painel</small></span><b id="qzPequena">…</b><button type="button" onclick="escolherImpressoraPequena()">Trocar</button></div>
-    <div class="dica">Quem manda a etiqueta pra impressora é o <b>QZ Tray</b>: ele precisa estar aberto no computador da impressora. No celular dá pra olhar e conferir; a impressão sai de lá.</div>
-  </div>
-
-  <details class="carta" id="cartaPrim">
-    <summary>🚀 Primeira impressão — uma rua (ou o galpão) inteiro de uma vez</summary>
-    <div class="dica">Pra etiquetar do zero, sem marcar prédio por prédio: escolha a rua e mande. Sai <b>na ordem de colar</b>,
-      prédio por prédio: as <b>placas de coluna</b> do prédio (uma por lado, cada uma pro poste do seu lado) e, em seguida, as <b>etiquetas das posições</b>
-      dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da
-      posição na horizontal; as <b>bandejas das estantes</b> saem na impressora pequena (4×2,5 cm). Imprimir aqui também cadastra as posições.
-      Longe da impressora? O <b>📄 Baixar PDF</b> gera as mesmas etiquetas num arquivo — uma por página, no tamanho do rolo — pra
-      imprimir de outro computador em <b>tamanho real</b> (sem "ajustar à página"); ele também cadastra as posições.</div>
-    <div class="acoes" style="align-items:flex-end">
-      <label>O que imprimir
-        <select id="pRua" onchange="primRuaMudou()"><option value="">— carregando o galpão… —</option></select></label>
-    </div>
-    <div class="marcas">
-      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)</label>
-      <label><input type="checkbox" id="pPosPalete" checked onchange="primMarcou(this.id)"> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>
-      <label><input type="checkbox" id="pPosEstante" checked onchange="primMarcou(this.id)"> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>
-      <label><input type="checkbox" id="pPlacaEstante" onchange="primMarcou(this.id)"> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>
-    </div>
-    <div id="primAviso" class="dica" hidden></div>
-    <div class="acoes">
-      <button id="btPrimVer" onclick="primConferir()" disabled>👁️ Conferir quanto sai</button>
-      <button id="btPrimImprimir" class="principal" onclick="primImprimir()" disabled>🖨️ Imprimir tudo</button>
-      <button id="btPrimPdf" onclick="primPdf()" disabled title="As mesmas etiquetas num arquivo PDF, uma por página no tamanho do rolo">📄 Baixar PDF</button>
-      <span id="msgPrim" class="msg"></span>
-    </div>
-    <div id="resumoPrim" class="prim-resumo"></div>
-  </details>
-
-  <div class="carta">
-    <div class="cab"><h2>🗺️ Mapa do galpão</h2><button type="button" id="btInstr" aria-expanded="false" aria-controls="instrMapa" onclick="verInstrucoes()">ℹ️ Instruções</button></div>
-    <div class="dica" id="instrMapa" hidden>Toque nos prédios e imprima <b>todas as posições</b> deles de uma vez. Na <b>planta</b>, tocar no nome da
+  <!-- 02/12 — as 📖 Instruções abrem pelo botão da barra de cima (como no Mapeamento): as do mapa e o "Onde colar", que
+       ocupavam a página (um botão dentro do quadro do mapa e um quadro inteiro no pé) -->
+  <details class="carta dica instr" id="instrucoes">
+    <summary><span>📖 Instruções — Endereços e etiquetas</span><small>toque pra fechar</small><b aria-hidden="true">✕</b></summary>
+    <div class="instr-corpo">
+      <h3>O mapa</h3>
+      <p>Toque nos prédios e imprima <b>todas as posições</b> deles de uma vez. Na <b>planta</b>, tocar no nome da
       rua marca a rua inteira; na <b>lista</b>, cada rua tem <b>esquerda</b>, <b>direita</b> e <b>rua inteira</b>.
       O formato vem sozinho: <b>estante</b> sai na etiqueta pequena <b>4×2,5 cm</b> (uma por bandeja, na impressora da etiqueta
       de produto); <b>porta-palete</b>, uma 10×15 cm por posição — marcou os dois juntos, sai tudo em 10×15 cm (imprima as
-      estantes separado).</div>
-    <div class="barra-mapa">
-      <div class="vistas" role="group" aria-label="Como ver o mapa"><button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')"><span class="so-largo">🗺️ </span>Planta</button><button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')"><span class="so-largo">☰ </span>Lista</button></div>
-      <div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden><button type="button" id="zoomMenos" onclick="zoomPlanta('menos')" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" onclick="zoomPlanta('mais')" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" onclick="zoomPlanta('inteira')" aria-pressed="false" aria-label="Ver a planta inteira" title="O galpão todo na largura da tela">Inteira</button></div>
-    </div>
-    <div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">{{PLANTA}}</div></div>
-    <div id="mapa" class="mapa" hidden></div>
-    <div class="acoes">
-      <span id="resumoMapa" class="resumo">carregando o mapa…</span>
-      <select id="mTam" aria-label="Formato das etiquetas do mapa">
-        <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
-        <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
-        <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
-        <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
-      </select>
-      <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
-      <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
-      <button id="btMapaPdf" onclick="mapaPdf()" disabled title="As mesmas etiquetas num arquivo PDF, uma por página no tamanho do rolo">📄 Baixar PDF</button>
-      <button onclick="limparMapa()">Limpar</button>
-      <span id="msgMapa" class="msg"></span>
-    </div>
-    <div id="previasMapa" class="previas"></div>
-  </div>
-
-  <div class="carta">
-    <!-- 01/12 (7) — tudo em LISTA (o dono: "esse gerar por faixa, faz sendo tudo lista selecionável"): a rua vem da planta
-         e, escolhida, enche as outras listas com o que ela tem (o resto fica embaixo, como "fora da planta"); só a rua
-         que não está na planta ainda se digita (✏️ Outra rua) -->
-    <h2>✍️ Gerar por faixa (escolhendo nas listas)</h2>
-    <div class="grade">
-      <label class="larga">Rua
-        <select id="fRua" onchange="faixaMudou('rua')"><option value="">— escolha a rua —</option><option value="+">✏️ Outra rua (digitar)…</option></select></label>
-      <label id="lRuaOutra" hidden>Qual rua? (1 ou 2 letras)<input id="fRuaOutra" maxlength="2" placeholder="N" autocapitalize="characters" oninput="faixaMudou('outra')"></label>
-      <label>Estrutura
-        <select id="fTipo" onchange="faixaMudou('tipo')" title="Em rua da planta, a estrutura é a que a planta diz">
-          <option value="palete">Porta-palete</option>
-          <option value="estante">Estante</option>
-        </select></label>
-      <label>Prédio de<select id="fPDe" onchange="faixaMudou('pde')"></select></label>
-      <label>Prédio até<select id="fPAte" onchange="faixaMudou('pate')"></select></label>
-      <label>Lado da rua
-        <select id="fLado" onchange="faixaMudou('lado')"><option value="todos">Todos os prédios</option><option value="impar">Só ímpares</option><option value="par">Só pares</option></select></label>
-      <label>Nível de (1 = o mais baixo)<select id="fNDe" onchange="faixaMudou('nde')"></select></label>
-      <label>Nível até<select id="fNAte" onchange="faixaMudou('nate')"></select></label>
-      <label id="lAptos">Paletes por nível<select id="fAptos" onchange="faixaMudou('aptos')"></select></label>
-      <label class="larga">Formato
-        <select id="fTam" onchange="faixaVelha()">
-          <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
-          <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
-          <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
-          <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
-        </select></label>
-    </div>
-    <div id="dicaFaixa" class="msg dica-faixa"></div>
-    <div class="acoes">
-      <button onclick="previa()">👁️ Ver prévia</button>
-      <button id="btImprimir" class="principal" onclick="imprimirFaixa()" disabled>🖨️ Imprimir</button>
-      <span id="msgFaixa" class="msg"></span>
-    </div>
-    <div id="previas" class="previas"></div>
-  </div>
-
-  <div class="carta">
-    <h2>🔁 Um endereço só (imprimir ou reimprimir)</h2>
-    <div class="acoes" style="margin-top:0">
-      <input id="fUm" placeholder="Bipe ou digite (ex.: A-03-02-01)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
-      <select id="fUmTam"><option value="10x15">10×15 cm na horizontal</option><option value="10x5">10×5 cm na horizontal</option><option value="4x2.5">4×2,5 cm na horizontal (bandeja)</option></select>
-      <button onclick="umVer()">👁️ Ver</button>
-      <button id="btUm" class="principal" onclick="umImprimir()" disabled>🖨️ Imprimir</button>
-    </div>
-    <div id="msgUm" class="msg" style="margin-top:8px"></div>
-    <div id="previaUm" class="previas"></div>
-  </div>
-
-  <div class="carta">
-    <h2>📍 Endereços cadastrados</h2>
-    <div class="acoes" style="margin-top:0">
-      <input id="fListaRua" maxlength="2" placeholder="Rua (vazio = todas)" style="width:170px" onkeydown="if(event.key==='Enter')carregarLista()">
-      <button onclick="carregarLista()">Mostrar</button>
-      <span id="msgLista" class="msg"></span>
-    </div>
-    <div id="lista" class="lista"></div>
-  </div>
-
-  <div class="carta dica">
-    <h2>📌 Onde colar</h2>
+      estantes separado).</p>
+      <h3>📌 Onde colar</h3>
     <b>Endereço:</b> Rua-Prédio-Nível-Apartamento, sempre as quatro partes. <b>A-03-02-01</b> = rua A, prédio 03, nível 02,
     apartamento 01. Prédios numerados da entrada pro fundo, ímpares de um lado da rua e pares do outro.<br>
     <b>Nível:</b> o mais <b>baixo é sempre 01</b> e sobe 02, 03…<br>
@@ -371,6 +292,125 @@
     hífens). A <b>placa de coluna</b> (todas as bandejas numa 10×15 cm na vertical, num papelão no 1º poste) continua como opção.<br>
     <b>Durabilidade:</b> a etiqueta térmica comum desbota com o tempo (sol e calor) — porta-etiqueta plástico ou fita
     transparente por cima ajudam.
+    </div>
+  </details>
+  <div class="carta imp" id="painelImp" hidden>
+    <div class="imp-cab"><b>🖨️ Impressoras deste computador</b><span id="qzStatus" class="qz off">QZ: …</span></div>
+    <div class="imp-l"><span>Etiquetas grandes — o padrão<small>10×15 cm e 10×5 cm (na horizontal) e a placa de coluna (10×15 cm, na vertical): o porta-palete sai nelas</small></span><b id="impZebra">…</b><button type="button" onclick="escolherImpressora()">Trocar</button></div>
+    <div class="imp-l"><span>Etiqueta pequena 4×2,5 cm — só das estantes<small>uma por bandeja, na horizontal; é o mesmo rolo da etiqueta de produto do painel</small></span><b id="qzPequena">…</b><button type="button" onclick="escolherImpressoraPequena()">Trocar</button></div>
+    <div class="dica">Quem manda a etiqueta pra impressora é o <b>QZ Tray</b>: ele precisa estar aberto no computador da impressora. No celular dá pra olhar e conferir; a impressão sai de lá.</div>
+  </div>
+
+  <div class="carta" id="cartaPrim" data-painel="prim" hidden>
+    <h2>🚀 Primeira impressão — uma rua (ou o galpão) inteiro de uma vez</h2>
+    <div class="dica">Pra etiquetar do zero, sem marcar prédio por prédio: escolha a rua e mande. Sai <b>na ordem de colar</b>,
+      prédio por prédio: as <b>placas de coluna</b> do prédio (uma por lado, cada uma pro poste do seu lado) e, em seguida, as <b>etiquetas das posições</b>
+      dele (as da longarina). Porta-palete sai tudo na Zebra, no mesmo rolo 10×15 cm — a placa na vertical, a etiqueta da
+      posição na horizontal; as <b>bandejas das estantes</b> saem na impressora pequena (4×2,5 cm). Imprimir aqui também cadastra as posições.
+      Longe da impressora? O <b>📄 Baixar PDF</b> gera as mesmas etiquetas num arquivo — uma por página, no tamanho do rolo — pra
+      imprimir de outro computador em <b>tamanho real</b> (sem "ajustar à página"); ele também cadastra as posições.</div>
+    <div class="acoes" style="align-items:flex-end">
+      <label>O que imprimir
+        <select id="pRua" onchange="primRuaMudou()"><option value="">— carregando o galpão… —</option></select></label>
+    </div>
+    <div class="marcas">
+      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)</label>
+      <label><input type="checkbox" id="pPosPalete" checked onchange="primMarcou(this.id)"> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>
+      <label><input type="checkbox" id="pPosEstante" checked onchange="primMarcou(this.id)"> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>
+      <label><input type="checkbox" id="pPlacaEstante" onchange="primMarcou(this.id)"> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>
+    </div>
+    <div id="primAviso" class="dica" hidden></div>
+    <div class="acoes">
+      <button id="btPrimVer" onclick="primConferir()" disabled>👁️ Conferir quanto sai</button>
+      <button id="btPrimImprimir" class="principal" onclick="primImprimir()" disabled>🖨️ Imprimir tudo</button>
+      <button id="btPrimPdf" onclick="primPdf()" disabled title="As mesmas etiquetas num arquivo PDF, uma por página no tamanho do rolo">📄 Baixar PDF</button>
+      <span id="msgPrim" class="msg"></span>
+    </div>
+    <div id="resumoPrim" class="prim-resumo"></div>
+  </div>
+
+  <div class="carta" data-painel="mapa">
+    <!-- a seleção e os botões na MESMA linha do Planta/Lista; o zoom no canto do mapa (como no Mapeamento) -->
+    <div class="barra-mapa">
+      <div class="vistas" role="group" aria-label="Como ver o mapa"><button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')"><span class="so-largo">🗺️ </span>Planta</button><button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')"><span class="so-largo">☰ </span>Lista</button></div>
+      <div class="acoes sel">
+        <span id="resumoMapa" class="resumo">carregando o mapa…</span>
+        <select id="mTam" aria-label="Formato das etiquetas do mapa">
+        <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
+        <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
+        <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
+        <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
+        </select>
+        <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
+        <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
+        <button id="btMapaPdf" onclick="mapaPdf()" disabled title="As mesmas etiquetas num arquivo PDF, uma por página no tamanho do rolo">📄 Baixar PDF</button>
+        <button onclick="limparMapa()">Limpar</button>
+        <span id="msgMapa" class="msg"></span>
+      </div>
+    </div>
+    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden><button type="button" id="zoomMenos" onclick="zoomPlanta('menos')" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" onclick="zoomPlanta('mais')" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" onclick="zoomPlanta('inteira')" aria-pressed="false" aria-label="Ver a planta inteira" title="O galpão todo na largura da tela">⤢</button></div></div>
+    <div id="mapa" class="mapa" hidden></div>
+    <div id="previasMapa" class="previas"></div>
+  </div>
+
+  <div class="carta" data-painel="faixa" hidden>
+    <!-- 01/12 (7) — tudo em LISTA (o dono: "esse gerar por faixa, faz sendo tudo lista selecionável"): a rua vem da planta
+         e, escolhida, enche as outras listas com o que ela tem (o resto fica embaixo, como "fora da planta"); só a rua
+         que não está na planta ainda se digita (✏️ Outra rua) -->
+    <h2>✍️ Gerar por faixa (escolhendo nas listas)</h2>
+    <div class="grade">
+      <label class="larga">Rua
+        <select id="fRua" onchange="faixaMudou('rua')"><option value="">— escolha a rua —</option><option value="+">✏️ Outra rua (digitar)…</option></select></label>
+      <label id="lRuaOutra" hidden>Qual rua? (1 ou 2 letras)<input id="fRuaOutra" maxlength="2" placeholder="N" autocapitalize="characters" oninput="faixaMudou('outra')"></label>
+      <label>Estrutura
+        <select id="fTipo" onchange="faixaMudou('tipo')" title="Em rua da planta, a estrutura é a que a planta diz">
+          <option value="palete">Porta-palete</option>
+          <option value="estante">Estante</option>
+        </select></label>
+      <label>Prédio de<select id="fPDe" onchange="faixaMudou('pde')"></select></label>
+      <label>Prédio até<select id="fPAte" onchange="faixaMudou('pate')"></select></label>
+      <label>Lado da rua
+        <select id="fLado" onchange="faixaMudou('lado')"><option value="todos">Todos os prédios</option><option value="impar">Só ímpares</option><option value="par">Só pares</option></select></label>
+      <label>Nível de (1 = o mais baixo)<select id="fNDe" onchange="faixaMudou('nde')"></select></label>
+      <label>Nível até<select id="fNAte" onchange="faixaMudou('nate')"></select></label>
+      <label id="lAptos">Paletes por nível<select id="fAptos" onchange="faixaMudou('aptos')"></select></label>
+      <label class="larga">Formato
+        <select id="fTam" onchange="faixaVelha()">
+          <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
+          <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
+          <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
+          <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
+        </select></label>
+    </div>
+    <div id="dicaFaixa" class="msg dica-faixa"></div>
+    <div class="acoes">
+      <button onclick="previa()">👁️ Ver prévia</button>
+      <button id="btImprimir" class="principal" onclick="imprimirFaixa()" disabled>🖨️ Imprimir</button>
+      <span id="msgFaixa" class="msg"></span>
+    </div>
+    <div id="previas" class="previas"></div>
+  </div>
+
+  <div class="carta" data-painel="um" hidden>
+    <h2>🔁 Um endereço só (imprimir ou reimprimir)</h2>
+    <div class="acoes" style="margin-top:0">
+      <input id="fUm" placeholder="Bipe ou digite (ex.: A-03-02-01)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
+      <select id="fUmTam"><option value="10x15">10×15 cm na horizontal</option><option value="10x5">10×5 cm na horizontal</option><option value="4x2.5">4×2,5 cm na horizontal (bandeja)</option></select>
+      <button onclick="umVer()">👁️ Ver</button>
+      <button id="btUm" class="principal" onclick="umImprimir()" disabled>🖨️ Imprimir</button>
+    </div>
+    <div id="msgUm" class="msg" style="margin-top:8px"></div>
+    <div id="previaUm" class="previas"></div>
+  </div>
+
+  <div class="carta" data-painel="lista" hidden>
+    <h2>📍 Endereços cadastrados</h2>
+    <div class="acoes" style="margin-top:0">
+      <input id="fListaRua" maxlength="2" placeholder="Rua (vazio = todas)" style="width:170px" onkeydown="if(event.key==='Enter')carregarLista()">
+      <button onclick="carregarLista()">Mostrar</button>
+      <span id="msgLista" class="msg"></span>
+    </div>
+    <div id="lista" class="lista"></div>
   </div>
 </div>
 
@@ -595,7 +635,30 @@ function abrirFechar(botao, painel){
   const abre = $(botao).getAttribute('aria-expanded') !== 'true';
   $(botao).setAttribute('aria-expanded', String(abre)); $(painel).hidden = !abre;
 }
-function verInstrucoes(){ abrirFechar('btInstr', 'instrMapa'); }
+/* 02/12 — as ABAS: um quadro de cada vez (o que estava aberto fica guardado neste navegador; sem escolha, o mapa) */
+const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim'];
+function verAba(qual){
+  const a = ABAS.indexOf(qual) >= 0 ? qual : 'mapa';
+  document.querySelectorAll('[data-painel]').forEach((q) => { q.hidden = q.dataset.painel !== a; });
+  document.querySelectorAll('.modos [data-aba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === a)));
+  try { localStorage.setItem('enderecos_aba', a); } catch (e) { /* sem armazenamento: só não lembra */ }
+  if (a === 'mapa') ajustarPlanta();   /* escondida, a planta não tem largura: mede de novo ao voltar */
+}
+/* as 📖 Instruções abrem pelo botão da barra de cima (e pelo do "opções" do celular); o título do quadro e o Esc fecham */
+function marcarInstrucoes(){
+  const aberto = $('instrucoes').open;
+  document.querySelectorAll('[data-acao="instrucoes"]').forEach((b) => b.setAttribute('aria-expanded', String(aberto)));
+}
+window.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('[data-acao="instrucoes"]') : null;
+  if (!bt) return;
+  $('instrucoes').open = !$('instrucoes').open;
+  const menu = bt.closest('details.atalhos-cel');
+  if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */
+  marcarInstrucoes();
+});
+$('instrucoes').addEventListener('toggle', marcarInstrucoes);
+window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('instrucoes').open) { $('instrucoes').open = false; marcarInstrucoes(); } });
 function verImpressoras(){ abrirFechar('btImp', 'painelImp'); }
 /* planta ou lista (a escolha fica guardada neste navegador); sem escolha: planta na tela larga (o notebook da Zebra), lista
    no celular */
@@ -643,6 +706,8 @@ window.addEventListener('resize', ajustarPlanta);
 (function(){
   let v = null; try { v = localStorage.getItem('enderecos_vista'); } catch (e) { /* segue com o padrão */ }
   verMapa(v === 'planta' || v === 'lista' ? v : (window.innerWidth >= 900 ? 'planta' : 'lista'));
+  let a = null; try { a = localStorage.getItem('enderecos_aba'); } catch (e) { /* segue com o mapa */ }
+  verAba(a);
 })();
 $('mTam').addEventListener('change', () => { tamanhoManual = true; selecaoMudou(); });
 function limparMapa(){ selecao = []; tamanhoManual = false; selecaoMudou(); }

@@ -384,7 +384,7 @@ function canvasFalso(W, H) {
       assert.deepStrictEqual([c5.map((c) => c[4]), b5.length], [[36, 36, 36, 36, 36], 5], 'espaço apertado: a letra de antes');
       assert.ok(c5.every((c, k) => b5[k][0] - c[3] === 10), 'e as barras 10 pontos abaixo do código escrito: ' + JSON.stringify([c5, b5]));
       const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'enderecos.html'), 'utf8');
-      assert.ok(tela.includes('· build e23 (') && tela.includes('aperte Ctrl + Shift + R">e23</span>'), 'a versão da tela dos Endereços subiu'); }
+      assert.ok(tela.includes('· build e24 (') && tela.includes('aperte Ctrl + Shift + R">e24</span>'), 'a versão da tela dos Endereços subiu'); }
     /* 01/12 — UM DESENHO SÓ, e a continuação sem o cabeçalho. O dono: "não colocar tipo prédio D-06 em todas as placas de
        prédio, só em uma, pois o estoquista pode cortar a sobra, e o resto vem colando embaixo. vai parecer que é tudo uma
        só coisa, apesar de ter impresso em 2 ou mais etiquetas" */
@@ -580,9 +580,9 @@ function canvasFalso(W, H) {
       assert.ok(barra(he).endsWith('<a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i>' + A.BOTAO_INSTRUCOES) && he.endsWith('<a href="/g/painel">🛒 Checkout Offline</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'estoquista: depois do Checkout Offline');
       for (const o of [undefined, {}, { instrucoes: false }, { instrucoes: 'sim' }, { instrucoes: 1 }]) assert.ok(!/data-acao="instrucoes"/.test(A.html('/g', 'localizacao', true, o)), 'sem pedir, sem botão');
       assert.ok(/\.atalhos\[data-barra="galpao"\]>button\{flex:0 0 auto;white-space:nowrap;font-size:14px;line-height:1\.2;padding:8px 14px;border-radius:8px\}/.test(hi) && /\.atalhos-cel\[data-barra="galpao"\]>div>button\{display:flex;align-items:center;width:100%;min-height:46px;padding:10px 12px;border-radius:8px;font-size:16px\}/.test(hi), 'o botão com a cara dos outros itens');
-      /* só o Mapeamento tem o quadro das instruções: as outras duas telas não ganham o botão */
+      /* o Mapeamento e (02/12) os Endereços têm o quadro das instruções; o Aprovar não ganha o botão */
       const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
-      assert.deepStrictEqual([require('../lib/checkout/painel/localizacao').renderizar(marca).split('data-acao="instrucoes"').length - 1, require('../lib/checkout/painel/enderecos').renderizar(marca).split('data-acao="instrucoes"').length - 1, require('../lib/checkout/painel/galpao-aprovar').renderizar(marca).split('data-acao="instrucoes"').length - 1].map((n, i) => (i === 0 ? n >= 2 : n)), [true, 0, 0]); }
+      assert.deepStrictEqual([require('../lib/checkout/painel/localizacao').renderizar(marca).split('data-acao="instrucoes"').length - 1, require('../lib/checkout/painel/enderecos').renderizar(marca).split('data-acao="instrucoes"').length - 1, require('../lib/checkout/painel/galpao-aprovar').renderizar(marca).split('data-acao="instrucoes"').length - 1].map((n, i) => (i < 2 ? n >= 2 : n)), [true, true, 0]); }
     const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
     assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
     /* na linha do título: sem a margem de faixa, encolhendo antes de empurrar. 01/12 (11) — no celular, o "opções" na MESMA
@@ -624,7 +624,8 @@ function canvasFalso(W, H) {
         const i0 = h.indexOf('<div class="top">'), i1 = h.indexOf('\n  </div>\n', i0), topo = h.slice(i0, i1);
         assert.ok(i0 > 0 && i1 > i0 && (h.match(/<nav class="atalhos"/g) || []).length === 1, pasta + ' ' + nome + ': uma barra só');
         assert.ok(topo.indexOf('class="empresa"') > 0 && topo.indexOf('class="empresa"') < topo.indexOf('<nav class="atalhos" data-barra="galpao"') && topo.includes('<details class="atalhos-cel" data-barra="galpao">'), pasta + ' ' + nome + ': os atalhos na linha do título, depois do nome da empresa');
-        if (nome === 'enderecos') assert.ok(topo.indexOf('</details>') < topo.indexOf('id="btImp"'), 'nos Endereços, o 🖨️ depois dos atalhos (fica na ponta direita)');
+        /* 02/12 — nos Endereços o 🖨️ saiu da linha do título: fica na ponta da linha das abas, logo embaixo (scripts/teste-galpao-planta-tela.js) */
+        if (nome === 'enderecos') assert.ok(!topo.includes('id="btImp"') && h.indexOf('id="btImp"') > h.indexOf('<div class="abas-linha">') && h.indexOf('<div class="abas-linha">') > i1, 'nos Endereços, o 🖨️ na linha das abas');
         /* 01/12 (6) — "e centraliza os menus submenus": o alto são TRÊS colunas — o título (logo, nome da tela e empresa
            juntos no .top-esq), a barra de atalhos e o que houver à direita —, as duas de fora com a mesma largura, pra a
            barra ficar no MEIO da janela. A barra (e o botão do celular) continuam filhos diretos do .top. Janela que

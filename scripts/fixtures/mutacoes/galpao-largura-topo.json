@@ -59,14 +59,14 @@
   {
    "nome": "w9 Endereços: os atalhos voltam pra baixo da linha do título",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    {{ATALHOS}}\n    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n  </div>\n",
-   "para": "    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n  </div>\n  {{ATALHOS}}\n"
+   "de": "    {{ATALHOS}}\n  </div>\n",
+   "para": "  </div>\n  {{ATALHOS}}\n"
   },
   {
-   "nome": "w10 Endereços: o 🖨️ antes dos atalhos (fica no meio da linha)",
+   "nome": "w10 Endereços: o 🖨️ volta pra linha do título",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    {{ATALHOS}}\n    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n",
-   "para": "    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n    {{ATALHOS}}\n"
+   "de": "    {{ATALHOS}}\n  </div>\n",
+   "para": "    {{ATALHOS}}\n    <button type=\"button\" id=\"btImp\" class=\"bt-imp off\" aria-expanded=\"false\" aria-controls=\"painelImp\" aria-label=\"Impressoras — QZ desconectado\" title=\"As impressoras deste computador\" onclick=\"verImpressoras()\">🖨️<span id=\"btImpTxt\">Impressoras</span><i aria-hidden=\"true\"></i></button>\n  </div>\n"
   },
   {
    "nome": "w11 Endereços: o título estica e empurra os atalhos pra longe do nome",
@@ -75,10 +75,10 @@
    "para": ".top .tit{flex:1 1 auto;"
   },
   {
-   "nome": "w12 Endereços: o 🖨️ sai da ponta direita",
+   "nome": "w12 Endereços: o 🖨️ sai da ponta direita da linha das abas",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": ".bt-imp{flex:none;grid-column:3;margin-left:auto;",
-   "para": ".bt-imp{flex:none;grid-column:3;"
+   "de": "  .abas-linha .bt-imp{margin-left:auto}\n",
+   "para": ""
   },
   {
    "nome": "w13 Endereços: a linha do título não quebra quando não cabe",

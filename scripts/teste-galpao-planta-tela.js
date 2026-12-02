@@ -617,25 +617,29 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const z2 = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
     assert.ok(/^scale\(0\.302/.test(z2.desenho.style.transform) && z2.el('zoomInteira').attrs['aria-pressed'] === 'true', 'lembra a escolha (feita aqui ou na Localização)');
     const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
-    /* 01/12 — "Planta lista − + ver inteiro, não cabe tudo numa linha ao invés de 2 no celular?": o zoom saiu de dentro da
-       rolagem e ficou AO LADO do Planta/Lista, na mesma fileira; no celular os botões encolhem (sem o desenho) */
-    assert.ok(/<div class="barra-mapa">\s*<div class="vistas"[^>]*>(?:<button type="button" id="v(?:Planta|Lista)" aria-pressed="false" onclick="verMapa\('(?:planta|lista)'\)"><span class="so-largo">[^<]+<\/span>(?:Planta|Lista)<\/button>){2}<\/div>\s*<div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" onclick="zoomPlanta\('(?:menos|mais|inteira)'\)"[^>]*>[^<]+<\/button>){3}<\/div>\s*<\/div>\s*<div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta"/.test(HTML), 'Planta · Lista · − + Inteira na mesma fileira, fora da rolagem');
-    assert.ok(HTML.includes('.barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;') && HTML.includes('@media (max-width:600px){ .so-largo{display:none} .barra-mapa{gap:6px} .vistas button{padding:7px 10px}') &&
-      HTML.includes('.pl-zoom{gap:4px} .pl-zoom button{min-width:38px;padding:6px 9px;font-size:14px} }'), 'no celular os botões encolhem pra caber numa linha');
-    assert.ok(/id="zoomInteira"[^>]*aria-label="Ver a planta inteira"[^>]*>Inteira<\/button>/.test(HTML), 'o rótulo curto, com o nome inteiro pro leitor de tela');
+    /* 02/12 — o ESQUEMA DO MAPEAMENTO (o dono: "a área de endereço tem que seguir o esquema da de Mapeamento!"): na linha do
+       Planta/Lista vem a SELEÇÃO (quantos marcados, o formato e os botões) e o zoom vai pro CANTO do mapa, em coluna — a
+       prova da página nova é scripts/teste-galpao-enderecos-abas.js */
+    assert.ok(/<div class="barra-mapa">\s*<div class="vistas"[^>]*>(?:<button type="button" id="v(?:Planta|Lista)" aria-pressed="false" onclick="verMapa\('(?:planta|lista)'\)"><span class="so-largo">[^<]+<\/span>(?:Planta|Lista)<\/button>){2}<\/div>\s*<div class="acoes sel">\s*<span id="resumoMapa" class="resumo">/.test(HTML), 'Planta · Lista e a seleção na mesma fileira');
+    assert.ok(/<div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">[\s\S]*?<\/div><\/div><div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" onclick="zoomPlanta\('(?:menos|mais|inteira)'\)"[^>]*>[^<]+<\/button>){3}<\/div><\/div>\n/.test(HTML), 'o zoom junto do mapa, fora da rolagem (não anda com ela)');
+    assert.ok(HTML.includes('.barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;') && HTML.includes('@media (max-width:600px){ .so-largo{display:none} .barra-mapa{gap:6px} .vistas button{padding:7px 10px}'), 'no celular os botões encolhem');
+    assert.ok(/id="zoomInteira"[^>]*aria-label="Ver a planta inteira"[^>]*>⤢<\/button>/.test(HTML), 'o ícone, com o nome inteiro pro leitor de tela');
   }
   { /* 01/12 — O ALTO DA TELA ENXUTO. O dono: "não entendi o botão 4×2,5 lá em cima. Além de comer espaço. […] Já tem que fazer
        caber lá em cima: Endereços e etiquetas e logo abaixo o dropdown. As instruções ali em mapa do galpão, faz um botão ao
        lado de mapa do galpão pra clicar instruções" */
     const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     /* no alto: a marca, o título com a empresa e UM botão 🖨️ — e logo o menu; nenhum chip de impressora */
-    assert.ok(/<div class="top">\s*<div class="top-esq">\s*<div class="logo"><\/div>\s*<div class="tit"><div class="tit-wms"><span class="wms">🏭 Gestão de Estoque \(WMS\)<\/span><span class="wms-versao"[^>]*>v\d+ · \d\d\/\d\d\/\d{4} \d\d:\d\d<\/span><h1>Endereços e etiquetas<\/h1><\/div><span class="empresa">[^<]* · <span id="versaoTela"[^>]*>e\d+<\/span><\/span><\/div>\s*<\/div>\s*<style>[^<]*<\/style><nav class="atalhos" data-barra="galpao"[^>]*>(?:(?!<\/nav>)[\s\S])*<\/nav><details class="atalhos-cel" data-barra="galpao">(?:(?!<\/details>)[\s\S])*<\/details>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>\s*<div class="carta imp" id="painelImp" hidden>/.test(HTML), 'o alto, numa linha: a marca, o título com a empresa, os atalhos e o 🖨️ na ponta');
+    assert.ok(/<div class="top">\s*<div class="top-esq">\s*<div class="logo"><\/div>\s*<div class="tit"><div class="tit-wms"><span class="wms">🏭 Gestão de Estoque \(WMS\)<\/span><span class="wms-versao"[^>]*>v\d+ · \d\d\/\d\d\/\d{4} \d\d:\d\d<\/span><h1>Endereços e etiquetas<\/h1><\/div><span class="empresa">[^<]* · <span id="versaoTela"[^>]*>e\d+<\/span><\/span><\/div>\s*<\/div>\s*<style>[^<]*<\/style><nav class="atalhos" data-barra="galpao"[^>]*>(?:(?!<\/nav>)[\s\S])*<\/nav><details class="atalhos-cel" data-barra="galpao">(?:(?!<\/details>)[\s\S])*<\/details>\s*<\/div>\s*<!--(?:(?!-->)[\s\S])*-->\s*<div class="abas-linha">/.test(HTML), 'o alto, numa linha: a marca, o título com a empresa e os atalhos — e logo a linha das abas');
+    /* 02/12 — o 🖨️ saiu da linha do título e fica na ponta direita da linha das ABAS (sozinho numa linha ele deixava um
+       buraco: o dono, vendo a prévia, "tem um baita buraco, onde no final tem 1 impressora") */
+    assert.ok(/<div class="abas-linha">\s*<div class="modos" role="tablist"[^>]*>(?:\s*<button type="button" role="tab" data-aba="(?:mapa|faixa|um|lista|prim)" aria-selected="(?:true|false)" onclick="verAba\('(?:mapa|faixa|um|lista|prim)'\)">(?:(?!<\/button>)[\s\S])*<\/button>){5}\s*<\/div>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>/.test(HTML) && HTML.includes('.abas-linha .bt-imp{margin-left:auto}'), 'as cinco abas e, na mesma linha, o 🖨️ na ponta');
     /* 01/12 — o dono: "os botões ali localização endereço, não dá pra colocar já lá em cima, depois do Girassol?": o 🖨️
        continua na ponta direita (margin-left:auto) e o título não estica mais (senão empurrava os atalhos pra longe do nome) */
     /* 01/12 (6) — "e centraliza os menus submenus": o alto vira três colunas — o título (.top-esq), a barra NO MEIO e o
        🖨️ na 3ª, na ponta; as duas de fora com a mesma largura. Janela estreita: volta a fileira que quebra */
     assert.ok(HTML.includes('.top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}') && HTML.includes('.top-esq{display:flex;align-items:center;gap:11px;min-width:0}') &&
-      HTML.includes('@media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }') && HTML.includes('.top .tit{flex:0 1 auto;') && HTML.includes('.bt-imp{flex:none;grid-column:3;margin-left:auto;'), 'título à esquerda, barra no meio, 🖨️ na ponta; janela estreita quebra a linha');
+      HTML.includes('@media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }') && HTML.includes('.top .tit{flex:0 1 auto;') && HTML.includes('.bt-imp{flex:none;display:inline-flex;'), 'título à esquerda, barra no meio, 🖨️ na ponta; janela estreita quebra a linha');
     const iMenu = HTML.indexOf('<details class="atalhos-cel"'), iPainel = HTML.indexOf('<div class="carta imp" id="painelImp" hidden>'), iPrim = HTML.indexOf('id="cartaPrim"');
     assert.ok(iMenu > 0 && iPainel > iMenu && iPrim > iPainel, 'o painel das impressoras nasce fechado, DEPOIS do menu');
     const painel = HTML.slice(iPainel, iPrim);
@@ -643,7 +647,16 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       /Etiqueta pequena 4×2,5 cm — só das estantes<small>uma por bandeja, na horizontal; [^<]*<\/small><\/span><b id="qzPequena">…<\/b><button type="button" onclick="escolherImpressoraPequena\(\)">Trocar<\/button>/.test(painel) && /QZ Tray/.test(painel), 'cada impressora dita por extenso — as grandes são o padrão, a pequena é só das estantes —, com o seu Trocar');
     assert.ok(painel.indexOf('Etiquetas grandes — o padrão') < painel.indexOf('Etiqueta pequena 4×2,5 cm — só das estantes'), 'o padrão (10×15) vem primeiro');
     assert.ok(HTML.includes('.bt-imp span{display:none} }') && HTML.includes('.top .tit{flex-direction:column;align-items:flex-start}'), 'no celular o botão é só o ícone e a empresa vai pra baixo do título');
-    assert.ok(/<div class="cab"><h2>🗺️ Mapa do galpão<\/h2><button type="button" id="btInstr" aria-expanded="false" aria-controls="instrMapa" onclick="verInstrucoes\(\)">ℹ️ Instruções<\/button><\/div>\s*<div class="dica" id="instrMapa" hidden>Toque nos prédios/.test(HTML), 'as instruções do mapa atrás do botão, ao lado do título');
+    /* cada aba abre o quadro DELA, e os estilos que fazem a linha caber: o zoom preso no canto do mapa, a seleção enxuta, o
+       pé da página sem sobra no notebook, e no celular as abas numa linha só, com o nome curto, e a lista da rua dentro da tela */
+    assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(?:true|false)" onclick="verAba\('([a-z]+)'\)"/g)].map((m) => m[1] === m[2]), [true, true, true, true, true]);
+    for (const css of ['#casaPlanta{position:relative}', '.pl-zoom{position:absolute;right:10px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:4px}', '.acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}',
+      '@media (min-width:901px){ body{padding-bottom:24px} }', '.acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}', '.abas-linha{flex-wrap:nowrap;gap:4px}', '.modos .so-cel{display:none}', '.modos i{font-size:16px;line-height:1.15} .modos .so-cel{display:inline}']) assert.ok(HTML.includes(css), 'falta no estilo: ' + css);
+    /* 02/12 — as instruções do mapa e o "Onde colar" foram pro quadro das 📖 Instruções, que abre pelo botão da BARRA DE CIMA
+       (como no Mapeamento): nada de botão dentro do quadro do mapa, nem de quadro inteiro no pé da página */
+    assert.ok(/<details class="carta dica instr" id="instrucoes">\s*<summary><span>📖 Instruções — Endereços e etiquetas<\/span>(?:(?!<\/summary>)[\s\S])*<\/summary>\s*<div class="instr-corpo">\s*<h3>O mapa<\/h3>\s*<p>Toque nos prédios(?:(?!<\/details>)[\s\S])*<h3>📌 Onde colar<\/h3>(?:(?!<\/details>)[\s\S])*<b>Durabilidade:<\/b>(?:(?!<\/details>)[\s\S])*<\/div>\s*<\/details>/.test(HTML), 'o quadro das instruções: o mapa e o onde colar');
+    assert.ok(!HTML.includes('id="btInstr"') && !HTML.includes('id="instrMapa"') && !HTML.includes('<h2>📌 Onde colar</h2>') && !HTML.includes('🗺️ Mapa do galpão'), 'saíram da página');
+    assert.ok((HTML.match(/<button type="button" data-acao="instrucoes" /g) || []).length === 2 && HTML.includes('.instr:not([open]){display:none}') && /\.instr\[open\]\{position:fixed;top:64px;right:16px;z-index:80;[^}]*overflow:auto;/.test(HTML), 'o botão na barra (e no "opções" do celular); fechado não ocupa lugar, aberto é um painel por cima que rola por dentro');
     /* o dono, com a lista de formatos aberta: "qual a diferença dessas três 10×15? pra começar imprimindo, qual eu pego?" —
        cada formato diz ONDE vai (viga / poste / estante), nas duas listas (a do mapa e a da faixa) */
     for (const [valor, rotulo] of [['10x15', 'Uma por posição · 10×15 cm na horizontal (na viga — o padrão)'], ['10x5', 'Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)'],
@@ -654,14 +667,45 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       }
     }
     assert.ok(/<select id="mTam"[^>]*>\s*<option value="10x15">/.test(HTML) && /<select id="fTam"[^>]*>\s*<option value="10x15">/.test(HTML), 'o padrão (10×15 da viga) é a primeira opção das duas listas');
-    /* os dois botões abrem e fecham CADA UM o seu painel */
+    /* o 🖨️ abre e fecha o painel dele */
     const t = montar(); await folga();
-    const estado = () => [t.el('btImp').attrs['aria-expanded'], t.el('painelImp').hidden, t.el('btInstr').attrs['aria-expanded'], t.el('instrMapa').hidden];
-    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['true', false, undefined, undefined], 'abre as impressoras (e só elas)');
-    t.caixa.verInstrucoes(); assert.deepStrictEqual(estado(), ['true', false, 'true', false], 'abre as instruções');
-    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['false', true, 'true', false], 'fecha as impressoras; as instruções ficam');
-    t.caixa.verInstrucoes(); assert.deepStrictEqual(estado(), ['false', true, 'false', true], 'fecha as instruções');
-    t.caixa.verImpressoras(); assert.deepStrictEqual(estado().slice(0, 2), ['true', false], 'e abre de novo');
+    const estado = () => [t.el('btImp').attrs['aria-expanded'], t.el('painelImp').hidden];
+    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['true', false], 'abre as impressoras');
+    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['false', true], 'fecha');
+    t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['true', false], 'e abre de novo');
+    /* 02/12 — AS ABAS: um quadro de cada vez; a que estava aberta fica guardada; nome desconhecido (ou nada guardado) = o mapa;
+       voltando pro mapa, a planta é medida de novo (escondida ela não tem largura) */
+    { const paineis = ['prim', 'mapa', 'faixa', 'um', 'lista'].map((n) => ({ dataset: { painel: n }, hidden: n !== 'mapa' }));
+      const botoes = ['mapa', 'faixa', 'um', 'lista', 'prim'].map((n) => ({ dataset: { aba: n }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }));
+      const instr = [{ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }, { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }];
+      const a = montar({ guardado: { enderecos_vista: 'planta' } }); await folga();
+      const de = a.caixa.document.querySelectorAll;
+      a.caixa.document.querySelectorAll = (sel) => (sel === '[data-painel]' ? paineis : sel === '.modos [data-aba]' ? botoes : sel === '[data-acao="instrucoes"]' ? instr : de(sel));
+      const visto = () => [paineis.filter((q) => !q.hidden).map((q) => q.dataset.painel), botoes.filter((b) => b.attrs['aria-selected'] === 'true').map((b) => b.dataset.aba), a.guardado.enderecos_aba];
+      assert.deepStrictEqual(a.caixa.ABAS, undefined, '(const do script: não vaza pra janela)');
+      a.caixa.verAba('faixa'); assert.deepStrictEqual(visto(), [['faixa'], ['faixa'], 'faixa']);
+      a.caixa.verAba('prim'); assert.deepStrictEqual(visto(), [['prim'], ['prim'], 'prim']);
+      for (const ruim of ['nada', '', null, undefined, 'MAPA']) { a.caixa.verAba('um'); a.caixa.verAba(ruim); assert.deepStrictEqual(visto(), [['mapa'], ['mapa'], 'mapa'], 'aba ' + ruim); }
+      a.caixa.verAba('lista'); a.desenho.style.transform = 'velho'; a.caixa.verAba('mapa');
+      assert.ok(/^scale\(/.test(a.desenho.style.transform), 'voltou pro mapa: a planta é medida de novo');
+      a.caixa.verAba('lista'); a.desenho.style.transform = 'velho'; a.caixa.verAba('um');
+      assert.strictEqual(a.desenho.style.transform, 'velho', 'nas outras abas a planta não é mexida');
+      /* a aba guardada é a que abre; sem nada guardado (ou lixo), o mapa — e a página nasce com o mapa à vista e as outras escondidas */
+      assert.strictEqual(montar({ guardado: { enderecos_aba: 'um' } }).guardado.enderecos_aba, 'um');
+      assert.strictEqual(montar({ guardado: { enderecos_aba: 'xx' } }).guardado.enderecos_aba, 'mapa');
+      assert.strictEqual(montar({}).guardado.enderecos_aba, 'mapa');
+      assert.deepStrictEqual([...HTML.matchAll(/<div class="carta"(?: id="cartaPrim")? data-painel="([a-z]+)"( hidden)?>/g)].map((m) => m[1] + (m[2] || '')), ['prim hidden', 'mapa', 'faixa hidden', 'um hidden', 'lista hidden']);
+      assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(true|false)"/g)].map((m) => m[1] + ':' + m[2]), ['mapa:true', 'faixa:false', 'um:false', 'lista:false', 'prim:false']);
+      /* as 📖 Instruções: o botão da barra abre e fecha o quadro (e fecha o "opções" do celular); o Esc fecha; os botões dizem o estado */
+      const quadro = a.el('instrucoes'); quadro.open = false;
+      const toque = (menu) => a.ouvintesJanela.click({ target: { closest: (sel) => (sel === '[data-acao="instrucoes"]' ? { closest: (s2) => (s2 === 'details.atalhos-cel' ? menu || null : null) } : null) } });
+      toque(); assert.deepStrictEqual([quadro.open, instr.map((b) => b.attrs['aria-expanded'])], [true, ['true', 'true']]);
+      toque(); assert.deepStrictEqual([quadro.open, instr.map((b) => b.attrs['aria-expanded'])], [false, ['false', 'false']]);
+      const menu = { open: true }; toque(menu); assert.deepStrictEqual([quadro.open, menu.open], [true, false], 'no celular o "opções" fecha e o quadro fica à vista');
+      a.ouvintesJanela.keydown({ key: 'a' }); assert.strictEqual(quadro.open, true);
+      a.ouvintesJanela.keydown({ key: 'Escape' }); assert.deepStrictEqual([quadro.open, instr[0].attrs['aria-expanded']], [false, 'false']);
+      a.ouvintesJanela.click({ target: { closest: () => null } }); assert.strictEqual(quadro.open, false, 'toque em outro lugar não abre');
+      quadro.open = true; quadro.ouvintes.toggle(); assert.strictEqual(instr[1].attrs['aria-expanded'], 'true', 'fechar pelo título do quadro também atualiza os botões'); }
     /* o botão do alto acompanha o QZ: a bolinha (classe), a palavra da tela larga e o nome pro leitor de tela */
     const botao = () => [t.el('btImp').className, t.el('btImpTxt').textContent, t.el('btImp').attrs['aria-label'], t.el('qzStatus').className, t.el('qzStatus').textContent];
     assert.deepStrictEqual(botao(), ['bt-imp on', 'Impressoras', 'Impressoras — QZ conectado', 'qz on', 'QZ: conectado']);

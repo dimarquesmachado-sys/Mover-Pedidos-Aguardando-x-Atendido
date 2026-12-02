@@ -678,10 +678,10 @@
    "para": "  var PLACA_BARRA_MAX = 112, PLACA_TOPO_CONTINUA = 12, PLACA_MARGEM = 80, PLACA_COD_MAX = 64, PLACA_FAIXA = 128, PLACA_FAIXA_SETA = 184, PLACA_LINHA1 = 66;"
   },
   {
-   "nome": "L17 a versão da tela dos Endereços não subiu (e23)",
+   "nome": "L17 a versão da tela dos Endereços não subiu (e24)",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": ">e23</span>",
-   "para": ">e22</span>"
+   "de": ">e24</span>",
+   "para": ">e23</span>"
   }
  ]
 }

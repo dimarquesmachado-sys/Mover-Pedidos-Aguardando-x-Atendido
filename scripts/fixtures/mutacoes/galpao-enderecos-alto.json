@@ -13,10 +13,10 @@
    "para": "<div class=\"carta imp\" id=\"painelImp\">"
   },
   {
-   "nome": "a2 as instruções do mapa nascem abertas",
+   "nome": "a2 as instruções nascem abertas",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "<div class=\"dica\" id=\"instrMapa\" hidden>",
-   "para": "<div class=\"dica\" id=\"instrMapa\">"
+   "de": "<details class=\"carta dica instr\" id=\"instrucoes\">",
+   "para": "<details class=\"carta dica instr\" id=\"instrucoes\" open>"
   },
   {
    "nome": "a3 o botão abre ao contrário",
@@ -31,10 +31,10 @@
    "para": "const abre = true;"
   },
   {
-   "nome": "a5 Instruções abre o painel das impressoras",
+   "nome": "a5 o botão das Instruções não abre o quadro",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "function verInstrucoes(){ abrirFechar('btInstr', 'instrMapa'); }",
-   "para": "function verInstrucoes(){ abrirFechar('btInstr', 'painelImp'); }"
+   "de": "  $('instrucoes').open = !$('instrucoes').open;\n  const menu = bt.closest('details.atalhos-cel');",
+   "para": "  const menu = bt.closest('details.atalhos-cel');"
   },
   {
    "nome": "a6 o 🖨️ abre as instruções do mapa",

@@ -461,8 +461,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     escolher(s, 'K'); await s.caixa.primConferir(); await s.caixa.primImprimir(); await folga();
     assert.deepStrictEqual([s.impressos.length, s.el('msgPrim').textContent], [0, '⚠️ parou na rua K: AB-01-01-01 não cabe na etiqueta pequena (4×2,5): rua de duas letras — imprima essa rua pelo mapa, na 10×5 ou na 10×15 — confira o que saiu e continue escolhendo a rua K']); }
 
-  /* a página: o card fechado no dia a dia, antes do mapa; as 4 caixinhas; os dois botões */
-  assert.ok(/<details class="carta" id="cartaPrim">\s*<summary>🚀 Primeira impressão[^<]*<\/summary>/.test(HTML) && HTML.indexOf('id="cartaPrim"') < HTML.indexOf('🗺️ Mapa do galpão') && !/<details class="carta" id="cartaPrim" open/.test(HTML));
+  /* a página: fora da vista no dia a dia (02/12: é a ÚLTIMA aba — era um card fechado em cima do mapa); as 4 caixinhas; os dois botões */
+  assert.ok(/<div class="carta" id="cartaPrim" data-painel="prim" hidden>\s*<h2>🚀 Primeira impressão[^<]*<\/h2>/.test(HTML) && /data-aba="lista"[^\n]*\n\s*<button type="button" role="tab" data-aba="prim" aria-selected="false" onclick="verAba\('prim'\)">/.test(HTML) && !HTML.includes('<details class="carta" id="cartaPrim"'));
   assert.ok(/<select id="pRua" onchange="primRuaMudou\(\)">/.test(HTML) && (HTML.match(/<input type="checkbox" id="p(?:PlacaPalete|PosPalete|PosEstante|PlacaEstante)"(?: checked)? onchange="primMarcou\(this\.id\)">/g) || []).length === 4);
   assert.ok(/<\/div>\s*<div id="primAviso" class="dica" hidden><\/div>\s*<div class="acoes">\s*<button id="btPrimVer"/.test(HTML) && HTML.includes('.marcas label:has(input:disabled){opacity:.42}'), 'a linha do aviso logo abaixo das caixinhas; a caixinha travada fica apagada');
   /* o dono, 01/12: "essas informações não tão muito claras. não diz tamanho em todos em cm. se é vertical ou horizontal também" —
@@ -478,7 +478,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 
   /* ═══ C ═══ o "Onde colar" (o dono, 01/12): sempre de frente, 01 = braço esquerdo, 02 = braço direito, um palete só = só
      o 01; porta-palete começando pelo nível 01, depois os das vigas; estante: por que sem divisória é sempre apartamento 01 */
-  const dica = HTML.slice(HTML.indexOf('<h2>📌 Onde colar</h2>'), HTML.indexOf('<b>Durabilidade:</b>')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const dica = HTML.slice(HTML.indexOf('<h3>📌 Onde colar</h3>'), HTML.indexOf('<b>Durabilidade:</b>')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   assert.ok(dica.includes('fique sempre de frente pra estrutura. O 01 é o do seu braço esquerdo (o palete da esquerda) e o 02 é o do braço direito (o palete da direita)'), dica.slice(0, 600));
   assert.ok(dica.includes('Nível com um palete só (um único apartamento) leva só o 01.'));
   assert.ok(dica.indexOf('Nível 01 (o chão):') > 0 && dica.indexOf('Nível 01 (o chão):') < dica.indexOf('Nível 02 pra cima (os das vigas):') && dica.indexOf('Nível 02 pra cima') < dica.indexOf('Placa de coluna:'), 'o nível 01 primeiro, depois os das vigas');
