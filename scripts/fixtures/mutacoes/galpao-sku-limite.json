@@ -1,0 +1,63 @@
+{
+ "origem": "Limite de tamanho do SKU na contagem do WMS (02/12): SKU comprido demais é recusado, nunca cortado, antes de ir ao Bling — o teto é o da rota do plano de compras (120)",
+ "_nota": "lib/galpao-estoque.js (erroDoSku no lançar e no mover) e lib/checkout/rotas-galpao-local.js (recusa antes da trava de kit e do tentar-de-novo do Bling)",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o SKU comprido entra",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.length > MAX_SKU) return 'SKU inválido: mais de ' + MAX_SKU + ' caracteres (confira o que foi bipado)';\n",
+   "para": ""
+  },
+  {
+   "nome": "s2 o SKU de exatamente 120 é recusado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.length > MAX_SKU) return",
+   "para": "  if (s.length >= MAX_SKU) return"
+  },
+  {
+   "nome": "s3 os espaços das pontas contam no tamanho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  const s = String(sku == null ? '' : sku).trim();\n  if (!s) return",
+   "para": "  const s = String(sku == null ? '' : sku);\n  if (!s.trim()) return"
+  },
+  {
+   "nome": "s4 o teto menor que o da casa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const MAX_SKU = 120;",
+   "para": "const MAX_SKU = 60;"
+  },
+  {
+   "nome": "s5 o lançar não confere o tamanho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!endereco) return { ok: false, erro: 'falta o endereço' };\n    const eSku = erroDoSku(o && o.sku); if (eSku) return { ok: false, erro: eSku };",
+   "para": "    if (!endereco) return { ok: false, erro: 'falta o endereço' };\n    if (!k) return { ok: false, erro: 'falta o SKU do produto' };"
+  },
+  {
+   "nome": "s6 o mover não confere o tamanho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (de === para) return { ok: false, erro: 'origem e destino são o mesmo endereço' };\n    const eSku = erroDoSku(o && o.sku); if (eSku) return { ok: false, erro: eSku };",
+   "para": "    if (de === para) return { ok: false, erro: 'origem e destino são o mesmo endereço' };\n    if (!k) return { ok: false, erro: 'falta o SKU do produto' };"
+  },
+  {
+   "nome": "s7 a rota pergunta ao Bling se é kit antes de conferir o tamanho",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const eSku = erroDoSku(sku);\n        if (eSku) { json(res, 400, { ok: false, erro: eSku }); return true; }\n        let kitNaoConferido = false;",
+   "para": "        let kitNaoConferido = false;"
+  },
+  {
+   "nome": "s8 o tentar-de-novo manda o comprido pro Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const eSku = erroDoSku(sku);   /* (o SKU vazio ou comprido demais não vai pro Bling) */\n      if (eSku) {",
+   "para": "      const eSku = sku ? null : 'falta o SKU do produto';\n      if (eSku) {"
+  },
+  {
+   "nome": "s9 o lançar recusa com 500 (erro do servidor)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (eSku) { json(res, 400, { ok: false, erro: eSku }); return true; }\n        let kitNaoConferido",
+   "para": "        if (eSku) { json(res, 500, { ok: false, erro: eSku }); return true; }\n        let kitNaoConferido"
+  }
+ ]
+}

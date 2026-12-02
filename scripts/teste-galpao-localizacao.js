@@ -59,6 +59,18 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   }
   assert.deepStrictEqual(est.definir({ endereco: 'A-01-01-01', sku: '  ', qtd: 1 }), { ok: false, erro: 'falta o SKU do produto' });
   assert.deepStrictEqual(est.definir({ endereco: '', sku: 'x', qtd: 1 }), { ok: false, erro: 'falta o endereço' });
+  /* 02/12 — SKU comprido demais (um bipe que juntou vários códigos, um texto colado): recusado, nunca cortado — no lançar e
+     no mover. O teto (120, o mesmo da rota do plano de compras) conta depois de tirar os espaços das pontas */
+  { const SKU_LONGO = 'A'.repeat(GE.MAX_SKU + 1), ERRO = 'SKU inválido: mais de 120 caracteres (confira o que foi bipado)';
+    assert.deepStrictEqual([GE.MAX_SKU, GE.erroDoSku('A'.repeat(120)), GE.erroDoSku('  ' + 'A'.repeat(120) + '  '), GE.erroDoSku(SKU_LONGO), GE.erroDoSku(' '), GE.erroDoSku(undefined)],
+      [120, null, null, ERRO, 'falta o SKU do produto', 'falta o SKU do produto']);
+    assert.deepStrictEqual(est.definir({ endereco: 'A-01-01-01', sku: SKU_LONGO, qtd: 1, agora: T0 + 1500 }), { ok: false, erro: ERRO });
+    assert.deepStrictEqual(est.mover({ de: 'E-05-03-01', para: 'A-01-01-01', sku: 'abc-1' + 'x'.repeat(120), qtd: 1 }), { ok: false, erro: ERRO });
+    assert.deepStrictEqual(est.mover({ de: 'E-05-03-01', para: 'A-01-01-01', sku: ' ', qtd: 1 }), { ok: false, erro: 'falta o SKU do produto' });
+    assert.deepStrictEqual(est.ondeEsta(SKU_LONGO).total, 0, 'o comprido não entrou');
+    /* exatamente 120 entra e move normal (num arquivo à parte, pra não mexer no resto deste teste) */
+    const e120 = GE.criar({ arquivo: path.join(tmp, 'sku120', 'est.json') }), SKU_120 = ' ' + 'B'.repeat(120) + ' ';
+    assert.deepStrictEqual([e120.definir({ endereco: 'A-01-01-01', sku: SKU_120, qtd: 2, agora: T0 }).ok, e120.mover({ de: 'A-01-01-01', para: 'E-05-03-01', sku: SKU_120, qtd: 1, agora: T0 + 1 }).ok, e120.ondeEsta(SKU_120).total], [true, true, 2]); }
   assert.strictEqual(est.ondeEsta('abc-1').total, 7, 'as recusas não gravaram nada');
   /* De → Para */
   r = est.mover({ de: 'E-05-03-01', para: 'A-01-01-01', sku: 'abc-1', qtd: 1, quem: 'ana', agora: T0 + 2000 });
@@ -385,6 +397,16 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual(M.kit, ['kit1', 'PAI1', 'novo'], pasta + ': a trava de kit perguntou além da 1ª vez');
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E-05-03-01', sku: 'novo', qtd: -2 });
     assert.deepStrictEqual([x.st, /quantidade inválida/.test(x.o.erro)], [400, true]);
+    /* 02/12 — SKU comprido demais: 400 ANTES de perguntar ao Bling se é kit, e nada sobe pro Bling (lançar, mover, tentar de novo) */
+    { const longo = 'Z'.repeat(121), kit0 = M.kit.length, loc0 = M.locBling.length, ERRO = 'SKU inválido: mais de 120 caracteres (confira o que foi bipado)';
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E-05-03-01', sku: longo, qtd: 3 });
+      assert.deepStrictEqual([x.st, x.o, M.kit.length - kit0, M.locBling.length - loc0], [400, { ok: false, erro: ERRO }, 0, 0], pasta + ': o comprido foi ao Bling');
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'E-05-03-01', sku: longo, qtd: 1 });
+      assert.deepStrictEqual([x.st, x.o.erro, M.locBling.length - loc0], [400, ERRO, 0]);
+      x = await M.chama('POST', P + '/localizacao-bling', 'ok', { sku: longo });
+      assert.deepStrictEqual([x.st, x.o.erro, M.locBling.length - loc0], [400, ERRO, 0]);
+      x = await M.chama('GET', P + '/localizacao-produto?sku=' + longo);
+      assert.deepStrictEqual([x.st, x.o.total], [200, 0], 'ler não grava nem chama o Bling: segue como sempre'); }
     /* ver a posição: o que tem, com a fila */
     x = await M.chama('GET', P + '/localizacao-ver?codigo=LOC-A-01-01-01');
     assert.deepStrictEqual([x.st, x.o.endereco.codigo, x.o.itens.map((i) => [i.sku, i.qtd, i.ean, i.fila])], [200, 'A-01-01-01', [['novo', 2, '789', { atendido: 0, aguardando: 0, pedidos: 0 }]]]);
