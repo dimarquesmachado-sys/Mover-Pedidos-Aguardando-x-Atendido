@@ -384,7 +384,7 @@ function canvasFalso(W, H) {
       assert.deepStrictEqual([c5.map((c) => c[4]), b5.length], [[36, 36, 36, 36, 36], 5], 'espaço apertado: a letra de antes');
       assert.ok(c5.every((c, k) => b5[k][0] - c[3] === 10), 'e as barras 10 pontos abaixo do código escrito: ' + JSON.stringify([c5, b5]));
       const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'enderecos.html'), 'utf8');
-      assert.ok(tela.includes('· build e25 (') && tela.includes('aperte Ctrl + Shift + R">e25</span>'), 'a versão da tela dos Endereços subiu'); }
+      assert.ok(tela.includes('· build e26 (') && tela.includes('aperte Ctrl + Shift + R">e26</span>'), 'a versão da tela dos Endereços subiu'); }
     /* 01/12 — UM DESENHO SÓ, e a continuação sem o cabeçalho. O dono: "não colocar tipo prédio D-06 em todas as placas de
        prédio, só em uma, pois o estoquista pode cortar a sobra, e o resto vem colando embaixo. vai parecer que é tudo uma
        só coisa, apesar de ter impresso em 2 ou mais etiquetas" */
@@ -455,7 +455,7 @@ function canvasFalso(W, H) {
         assert.ok(g2.every((x) => x.niveis.length <= 3 && x.niveis.every((n) => n.codigos.length === 1)), pr.codigo);
         assert.deepStrictEqual(g2.flatMap((x) => x.niveis.map((n) => n.codigos[0])).sort(), en.map((e) => e.codigo).sort(), pr.codigo);
       }
-      assert.strictEqual(placas, 335, 'o galpão inteiro: 335 placas de coluna'); } }
+      assert.strictEqual(placas, 336, 'o galpão inteiro: 336 placas de coluna'   /* 02/12: L-08 e L-10 viraram L-03 e L-05 na rua L nova (4 níveis = 2 placas cada, como antes) + o L-01, a bandeja no chão (1 placa) */); } }
 
   /* ═══ H ═══ */
   const R = require('../lib/checkout/rotas-enderecos');

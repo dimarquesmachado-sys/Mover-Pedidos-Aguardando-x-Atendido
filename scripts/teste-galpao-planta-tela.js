@@ -326,7 +326,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual(v('fPDe', 'fPAte', 'fNDe', 'fNAte', 'fAptos'), ['2', '2'].concat(fica), 'escolheu ' + id + ' à mão e trocou pro A-02 (6 níveis): a escolha fica');
     }
     /* em rua de fora, trocar a ESTRUTURA recomeça: o nível escolhido à mão pro porta-palete não serve pra estante */
-    mexer('fRua', M.RUA_OUTRA, 'rua'); f.el('fRuaOutra').value = 'N'; f.caixa.faixaMudou('outra'); mexer('fTipo', 'palete', 'tipo');
+    mexer('fRua', M.RUA_OUTRA, 'rua'); f.el('fRuaOutra').value = 'P'; f.caixa.faixaMudou('outra');   /* 02/12: a rua de fora era a N — ela entrou na planta */ mexer('fTipo', 'palete', 'tipo');
     mexer('fNAte', 2, 'nate'); mexer('fAptos', 3, 'aptos'); mexer('fPAte', 4, 'pate');
     assert.deepStrictEqual(v('fNDe', 'fNAte', 'fAptos'), ['1', '2', '3'], 'rua de fora: a escolha à mão fica ao trocar de prédio');
     mexer('fTipo', 'estante', 'tipo');
@@ -532,7 +532,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, el('vPlanta').attrs['aria-pressed'], el('vLista').attrs['aria-pressed']], [false, true, 'true', 'false'], 'tela larga sem escolha: abre na planta');
     assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'recortada na moldura do galpão');
     assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1184 * k) + 'px', Math.round(947 * k) + 'px']);
-    assert.strictEqual(t.botoesPlanta.length, 132, 'um botão por prédio no desenho');
+    assert.strictEqual(t.botoesPlanta.length, 133, 'um botão por prédio no desenho');
     const bp = (c) => t.botoesPlanta.find((b) => b.dataset.predio === c);
     assert.deepStrictEqual([bp('A-02').title, bp('B-01').title, bp('G-03').title], ['A-02: 6 níveis × 2 = 12 posições', 'B-01: 5 níveis × 1 = 5 posições', 'G-03: 5 níveis × 1 = 5 posições'], 'a dica vem da planta em dados');
     assert.ok(t.botoesPlanta.every((b) => b.disabled === false), 'todos os desenhados existem nos dados');
@@ -651,7 +651,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* cada aba abre o quadro DELA, e os estilos que fazem a linha caber: o zoom preso no canto do mapa, a seleção enxuta, o
        pé da página sem sobra no notebook, e no celular as abas numa linha só, com o nome curto, e a lista da rua dentro da tela */
     assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(?:true|false)" onclick="verAba\('([a-z]+)'\)"/g)].map((m) => m[1] === m[2]), [true, true, true, true, true]);
-    for (const css of ['#casaPlanta{position:relative}', '.pl-zoom{position:absolute;right:10px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:4px}', '.acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}',
+    for (const css of ['#casaPlanta{position:relative}', '.pl-zoom{position:absolute;right:10px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:4px}', '.acoes.sel select{max-width:100%;padding:7px 9px;font-size:13px}',
       '@media (min-width:901px){ body{padding-bottom:24px} }', '.acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}', '.abas-linha{flex-wrap:nowrap;gap:4px}', '.modos .so-cel{display:none}', '.modos i{font-size:16px;line-height:1.15} .modos .so-cel{display:inline}']) assert.ok(HTML.includes(css), 'falta no estilo: ' + css);
     /* 02/12 — as instruções do mapa e o "Onde colar" foram pro quadro das 📖 Instruções, que abre pelo botão da BARRA DE CIMA
        (como no Mapeamento): nada de botão dentro do quadro do mapa, nem de quadro inteiro no pé da página */
@@ -660,14 +660,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok((HTML.match(/<button type="button" data-acao="instrucoes" /g) || []).length === 2 && HTML.includes('.instr:not([open]){display:none}') && /\.instr\[open\]\{position:fixed;top:64px;right:16px;z-index:80;[^}]*overflow:auto;/.test(HTML), 'o botão na barra (e no "opções" do celular); fechado não ocupa lugar, aberto é um painel por cima que rola por dentro');
     /* o dono, com a lista de formatos aberta: "qual a diferença dessas três 10×15? pra começar imprimindo, qual eu pego?" —
        cada formato diz ONDE vai (viga / poste / estante), nas duas listas (a do mapa e a da faixa) */
-    for (const [valor, rotulo] of [['10x15', 'Uma por posição · 10×15 cm na horizontal (na viga — o padrão)'], ['10x5', 'Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)'],
-      ['placa', 'Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)'], ['4x2.5', 'Uma por bandeja · 4×2,5 cm na horizontal (só estante)']]) {
-      for (const lista of ['mTam', 'fTam']) {
-        const bloco = new RegExp('<select id="' + lista + '"[^>]*>([\\s\\S]*?)</select>').exec(HTML)[1];
-        assert.ok(bloco.includes('<option value="' + valor + '">' + rotulo + '</option>'), lista + ' · ' + valor + ': ' + bloco.replace(/\s+/g, ' ').slice(0, 400));
-      }
+    /* 02/12 — o dono: "arruma a ordem. Primeiro a Placa de Coluna 10x15cm. Depois embaixo a Etiqueta Horizontal 10x15cm na
+       viga … Aí embaixo a de 4x2,5cm … por último a de 10x5cm … pra ficar um padrão melhor, começa assim. Etiqueta de
+       Coluna/Viga, Vertical/Horizontal, medida": as duas listas nessa ordem, com esse nome; o padrão continua o 10×15 da viga
+       (marcado — não é mais o primeiro da lista); a do "Um endereço só" (sem a placa) no mesmo padrão */
+    const formatos = [['placa', 'Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)', ''], ['10x15', 'Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)', ' selected'],
+      ['4x2.5', 'Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)', ''], ['10x5', 'Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)', '']];
+    for (const lista of ['mTam', 'fTam']) {
+      const bloco = new RegExp('<select id="' + lista + '"[^>]*>([\\s\\S]*?)</select>').exec(HTML)[1];
+      assert.deepStrictEqual([...bloco.matchAll(/<option value="([^"]+)"( selected)?>([^<]*)<\/option>/g)].map((m) => [m[1], m[3], m[2] || '']), formatos, lista + ': ' + bloco.replace(/\s+/g, ' ').slice(0, 500));
+      assert.strictEqual(bloco.replace(/<option[^>]*>[^<]*<\/option>/g, '').trim(), '', lista + ': só as quatro opções');
     }
-    assert.ok(/<select id="mTam"[^>]*>\s*<option value="10x15">/.test(HTML) && /<select id="fTam"[^>]*>\s*<option value="10x15">/.test(HTML), 'o padrão (10×15 da viga) é a primeira opção das duas listas');
+    assert.ok(HTML.includes('<select id="fUmTam"><option value="10x15" selected>Etiqueta de Viga · Horizontal · 10×15 cm</option><option value="4x2.5">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option><option value="10x5">Etiqueta de Viga · Horizontal · 10×5 cm</option></select>'), 'o formato do endereço avulso, no mesmo padrão');
     /* o 🖨️ abre e fecha o painel dele */
     const t = montar(); await folga();
     const estado = () => [t.el('btImp').attrs['aria-expanded'], t.el('painelImp').hidden];

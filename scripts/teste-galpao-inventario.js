@@ -155,7 +155,7 @@ assert.ok(INV.tudoHtml(ix, 'zzz').html.includes('Nada contado com "zzz".') && IN
 assert.ok(!/data-end="A-02-04-01"/.test(INV.tudoHtml(ix, 'arruela').html), 'lugar com 0 não aparece');
 /* escolher */
 const op = INV.opcoesPredios(P.ruas());
-assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [12, 132]);
+assert.deepStrictEqual([(op.match(/<optgroup/g) || []).length, (op.match(/<option value="[A-Z]/g) || []).length], [13, 133]);   /* 02/12: a rua N (a M de antes) e o L-01 */
 assert.ok(op.indexOf('value="A-01"') < op.indexOf('value="A-02"'), 'na ordem do prédio');
 const pp = INV.opcoesPosicoes(A02);
 assert.deepStrictEqual([(pp.match(/<option/g) || []).length, /^<option value="P">A-02 · prédio inteiro/.test(pp), pp.indexOf('value="N:1"') < pp.indexOf('value="N:2"') && pp.indexOf('value="N:2"') < pp.indexOf('value="N:6"'), pp.includes('value="A-02-06-02"')], [1 + 6 + 12, true, true, true]);
@@ -772,6 +772,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* 📋 escolher: prédio → nível → posição */
   const t4 = montar({ rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'G-03-02-01', tipo: 'estante', nivel: 2 }, itens: [] }) } });
   await folga();
+  /* a posição vazia também tem a barra (a conta zerada) e, embaixo dela, o "nada contado" */
+  t4.clicar({ acao: 'abrir', end: 'G-03-02-01' }, { dentroDe: t4.el('detalhe') }); await folga();
+  { const hv = t4.el('local').innerHTML, ib = hv.indexOf('<div class="na-posicao">📦 Já está nesta posição <span>0 produtos · 0 un.</span></div>');
+    assert.ok(ib > hv.indexOf('<div id="escolha"></div></div>') && hv.indexOf('<div class="msg">Nada contado aqui ainda.</div>') > ib, hv.slice(0, 900)); }
   t4.el('sPredio').value = 'G-03'; t4.el('sPredio').ouvintes.change();
   assert.ok(t4.el('sPos').innerHTML.includes('value="N:5"') && t4.el('predio').innerHTML.includes('<span class="cod">G-03</span>'));
   assert.deepStrictEqual(vista(t4), ['G-03', null, '▸ Ver TODOS os produtos do prédio', null]);
@@ -872,6 +876,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     const h2 = t.el('local').innerHTML;
     assert.ok(h2.indexOf('<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">A-02-01-02</span><span class="tipo">porta-palete · nível 01 · apartamento 02 (direita) · 1 produto · 7 un.</span>') === 0, h2.slice(0, 260));
+    /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
+       da posição. senão parece q o q foi buscado já é o produto dentro da posição": o campo, a mensagem e o produto achado
+       ficam DENTRO da caixa de lançar; a barra 📦 Já está nesta posição (com a conta) vem depois dela e antes do 1º produto */
+    { const zona = '<div class="zona-lancar"><div class="zona-tit">➕ Lançar produto nesta posição</div><div class="linha"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off"><button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
+      const barra = '<div class="na-posicao">📦 Já está nesta posição <span>1 produto · 7 un.</span></div>';
+      const iz = h2.indexOf(zona), ib = h2.indexOf(barra), ii = h2.indexOf('<div class="item com-formas" data-i="0">');
+      assert.ok(iz > 0 && ib === iz + zona.length && ii > ib && h2.split('class="zona-lancar"').length === 2 && h2.split('class="na-posicao"').length === 2, 'a caixa de lançar, depois a barra, depois os produtos: ' + h2.slice(0, 900));
+      assert.ok(HTML.includes('  .zona-lancar{border:1px dashed var(--girassol);') && HTML.includes('  .na-posicao{margin:14px 0 2px;padding:7px 10px;border-radius:8px;background:var(--carta2);border-left:4px solid var(--girassol);'), 'a caixa tracejada e a barra com a faixa do lado'); }
     /* 01/12 (6) — o dono: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas entenderem ao invés de contei" —
        o nome na tela (o que ele faz não muda: o número lançado SUBSTITUI o que estava contado ali) */
     assert.ok(h2.includes('data-acao="abrirc">✏️ Contagem Total</button>') && !/Contei/.test(h2), 'o quadro da contagem se chama Contagem Total');
@@ -1103,7 +1115,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l28 \(/.test(HTML)); }
+    assert.ok(/· build l29 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */

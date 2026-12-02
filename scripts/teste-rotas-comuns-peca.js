@@ -59,6 +59,11 @@ for (const [emp, pasta, tag, arq] of EMP) {
       const _n2 = _p.length;
       _p = _p.replace(/nf_numero: man\[i\]\.nf_numero \|\| null,\n[ \t]*\/\* 29\/11: o aviso virou clicável[^\n]*\n[ \t]*cliente: man\[i\]\.cliente \|\| '', nf_emissao: man\[i\]\.nf_emissao \|\| null, marketplace: man\[i\]\.marketplace \|\| 'outro', numero_loja: man\[i\]\.numero_loja \|\| null, visto_em: man\[i\]\.visto_em \|\| null, nf_id: man\[i\]\.nf_id \|\| null \}\)\)\n[ \t]*\.sort\(\(a, b\) => Number\(a\.numero \|\| 0\) - Number\(b\.numero \|\| 0\)\),   \/\* 17\/10: o painel avisa \*\//, 'nf_numero: man[i].nf_numero || null })),   /* 17/10: o painel avisa */');
       assert.ok(_p.length < _n2 && !/29\/11: o aviso virou clicável/.test(_p), emp + ': o acréscimo dos cards do "aguardando o ML" não está na /lista da peça como registrado');
+      /* 02/12: ACRÉSCIMO de propósito nas três — a /lista diz a impressão digital do painel servido, e a página velha se
+         recarrega sozinha (provado em scripts/teste-painel-atualiza-sozinho.js). Volta pro que a empresa tinha. */
+      const _n3 = _p.length;
+      _p = _p.replace(/\n[ \t]*painel_versao: versaoDoPainelServido\(\),[^\n]*/, '');
+      assert.ok(_p.length < _n3 && !/painel_versao/.test(_p), emp + ': o acréscimo da impressão digital do painel não está na /lista da peça como registrado');
     }
     if (emp === 'amb') _p = _p.split('mmEtq = mmEtiquetas();').join("mmEtq = require('../amb-mm-etiquetas');");
     else _p = _p.replace(/let mmEtq = null;\n[ \t]*try \{ mmEtq = mmEtiquetas\(\); \} catch \(e\) \{ mmEtq = null; \}[^\n]*/, "const mmEtq = require('../" + emp + "-mm-etiquetas');").split('if (mmEtq) for (const c of').join('for (const c of');

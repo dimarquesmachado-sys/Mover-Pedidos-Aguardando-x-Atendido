@@ -81,8 +81,8 @@
   {
    "nome": "f13 o L-05 volta a ter 5 níveis",
    "arquivo": "lib/galpao-planta.js",
-   "de": "['L', 'estante', [5, 4, 4],",
-   "para": "['L', 'estante', [5, 4, 5],"
+   "de": "['L', 'estante', [1, 4, 4],",
+   "para": "['L', 'estante', [1, 4, 5],"
   },
   {
    "nome": "f14 o A-20 volta a ter 6 níveis",

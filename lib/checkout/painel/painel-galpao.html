@@ -154,6 +154,7 @@
   .foot{flex:0 0 auto;text-align:center;color:var(--mut);font-size:11px;padding:6px;border-top:1px solid var(--line)}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:100}
   .modal.show{display:flex}
+  .painel-novo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:#1d4ed8;color:#fff;font-size:14px;font-weight:700;padding:8px 14px;border-radius:10px;z-index:150;box-shadow:0 6px 24px rgba(0,0,0,.45)}   /* 02/12: aviso de painel novo */
   /* lightbox: foto do produto em tamanho cheio ao clicar no thumb */
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:200;cursor:zoom-out;padding:20px;box-sizing:border-box}
   .lightbox.show{display:flex}
@@ -476,6 +477,7 @@
 
 <script>
 const UI_BUILD = '{{UI_BUILD}}';   // cravado no painel — se não bater com a versão do servidor, painel tá velho em cache
+const PAINEL_VERSAO = '__PAINEL_VERSAO__';   /* 02/12: a impressão digital DESTE painel (painel-galpao.js põe); o /lista diz a do servidor — verVersaoDoPainel */
 const MKT = {
   ml:{n:'ML',c:'#ffe600'}, shopee:{n:'Shopee',c:'#ee4d2d'}, tiktok:{n:'TikTok',c:'#69c9d0'},
   amazon:{n:'Amazon',c:'#b3b9c4'}, magalu:{n:'Magalu',c:'#0086ff'}, shein:{n:'Shein',c:'#e0e0e0'},
@@ -885,6 +887,8 @@ async function _esperarCicloDepois(pedidoEm, tetoMs){
   }
   return false;
 }
+/*{{PAINEL_ATUALIZA}}*/   /* 02/12: o painel se atualiza sozinho quando sai versão nova — lib/checkout/painel/painel-atualiza-sozinho.js */
+
 async function carregarLista(){
   _revelaRelatorio();
   umLinkDoWms();   /* depois da barra de cima montada pelo papel: o admin fica com UM link pro WMS */
@@ -921,6 +925,7 @@ async function carregarLista(){
     if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */
     renderChips();
     renderLista();
+    verVersaoDoPainel(d.painel_versao);   /* 02/12: saiu painel novo? se atualiza sozinho */
   }catch(e){
     /* prazo estourado com a lista já na tela: mantém o que está aí (o recarregamento de 20 s tenta de novo) */
     if(e && e.name==='AbortError' && listaCache && listaCache.length) return;

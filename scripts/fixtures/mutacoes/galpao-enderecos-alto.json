@@ -195,56 +195,92 @@
   {
    "nome": "a32 mapa: o 10×15 não diz que é o da viga, o padrão",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n        <option value=\"10x15\">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>",
-   "para": "\n        <option value=\"10x15\">Uma por posição · 10×15 cm na horizontal</option>"
+   "de": "\n        <option value=\"10x15\" selected>Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)</option>",
+   "para": "\n        <option value=\"10x15\" selected>Etiqueta de Viga · Horizontal · 10×15 cm</option>"
   },
   {
    "nome": "a33 faixa: o 10×15 não diz que é o da viga, o padrão",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n          <option value=\"10x15\">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>",
-   "para": "\n          <option value=\"10x15\">Uma por posição · 10×15 cm na horizontal</option>"
+   "de": "\n          <option value=\"10x15\" selected>Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)</option>",
+   "para": "\n          <option value=\"10x15\" selected>Etiqueta de Viga · Horizontal · 10×15 cm</option>"
   },
   {
-   "nome": "a34 mapa: a placa não diz que é do poste",
+   "nome": "a34 mapa: a etiqueta de coluna não diz que é do poste",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>",
-   "para": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical</option>"
+   "de": "\n        <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>",
+   "para": "\n        <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm</option>"
   },
   {
-   "nome": "a35 faixa: a placa não diz que é do poste",
+   "nome": "a35 faixa: a etiqueta de coluna não diz que é do poste",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n          <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>",
-   "para": "\n          <option value=\"placa\">Placa de coluna · 10×15 cm na vertical</option>"
+   "de": "\n          <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>",
+   "para": "\n          <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm</option>"
   },
   {
    "nome": "a36 mapa: o 10×5 não avisa do rolo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n        <option value=\"10x5\">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>",
-   "para": "\n        <option value=\"10x5\">Uma por posição · 10×5 cm na horizontal</option>"
+   "de": "\n        <option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)</option>",
+   "para": "\n        <option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm</option>"
   },
   {
    "nome": "a37 faixa: o 10×5 não avisa do rolo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n          <option value=\"10x5\">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>",
-   "para": "\n          <option value=\"10x5\">Uma por posição · 10×5 cm na horizontal</option>"
+   "de": "\n          <option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)</option>",
+   "para": "\n          <option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm</option>"
   },
   {
    "nome": "a38 mapa: a bandeja não diz que é só estante",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n        <option value=\"4x2.5\">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>",
-   "para": "\n        <option value=\"4x2.5\">Uma por bandeja · 4×2,5 cm na horizontal</option>"
+   "de": "\n        <option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)</option>",
+   "para": "\n        <option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option>"
   },
   {
    "nome": "a39 faixa: a bandeja não diz que é só estante",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "\n          <option value=\"4x2.5\">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>",
-   "para": "\n          <option value=\"4x2.5\">Uma por bandeja · 4×2,5 cm na horizontal</option>"
+   "de": "\n          <option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)</option>",
+   "para": "\n          <option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option>"
   },
   {
-   "nome": "a40 mapa: o padrão deixa de ser a primeira opção",
+   "nome": "a40 mapa: o padrão (10×15 da viga) deixa de vir marcado — a lista abriria na etiqueta de coluna",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "      <select id=\"mTam\" aria-label=\"Formato das etiquetas do mapa\">\n        <option value=\"10x15\">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>\n",
-   "para": "      <select id=\"mTam\" aria-label=\"Formato das etiquetas do mapa\">\n        <option value=\"placa\">Placa</option>\n        <option value=\"10x15\">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>\n"
+   "de": "\n        <option value=\"10x15\" selected>",
+   "para": "\n        <option value=\"10x15\">"
+  },
+  {
+   "nome": "a40b faixa: o padrão deixa de vir marcado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n          <option value=\"10x15\" selected>",
+   "para": "\n          <option value=\"10x15\">"
+  },
+  {
+   "nome": "a40c mapa: a ordem de antes (a viga antes da coluna)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n        <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>\n        <option value=\"10x15\" selected>Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)</option>",
+   "para": "\n        <option value=\"10x15\" selected>Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)</option>\n        <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>"
+  },
+  {
+   "nome": "a40d faixa: o 10×5 antes da bandeja",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n          <option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)</option>\n          <option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)</option>",
+   "para": "\n          <option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)</option>\n          <option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)</option>"
+  },
+  {
+   "nome": "a40e mapa: o nome sem o padrão (Coluna/Viga, Vertical/Horizontal, medida)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\n        <option value=\"placa\">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>",
+   "para": "\n        <option value=\"placa\">Placa de coluna · 10×15 cm na vertical (no poste, uma por lado)</option>"
+  },
+  {
+   "nome": "a40f o Um endereço sem o padrão marcado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<select id=\"fUmTam\"><option value=\"10x15\" selected>",
+   "para": "<select id=\"fUmTam\"><option value=\"10x15\">"
+  },
+  {
+   "nome": "a40g o Um endereço com o 10×5 antes da bandeja",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option><option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm</option></select>",
+   "para": "<option value=\"10x5\">Etiqueta de Viga · Horizontal · 10×5 cm</option><option value=\"4x2.5\">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option></select>"
   }
  ]
 }

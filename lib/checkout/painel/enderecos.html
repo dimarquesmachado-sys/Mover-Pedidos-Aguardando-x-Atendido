@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e25 (02/12: a aba ✏️ Planta — o admin muda a planta pela tela (medidas de prédio, prédio novo no fim do lado, tirar o acrescentado); o desenho com os rótulos da planta de agora e a fila dos acrescentados; e24: 02/12: a tela no ESQUEMA DO MAPEAMENTO — uma linha de abas (Mapa · Por faixa · Um endereço · Cadastrados · 1ª impressão) com o 🖨️ na ponta, a seleção do mapa na linha do Planta/Lista, o zoom no canto do mapa e as 📖 Instruções (com o "Onde colar") no menu de cima; e23: 02/12: a etiqueta de coluna AINDA MAIOR — o código escrito da largura das barras e a barra com 14 mm; e22: a etiqueta de coluna com o código escrito MAIOR, sem o "parte 1 de 2" no cabeçalho e com mais respiro na faixa do lado; e21: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem);
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e26 (02/12: a aba ✏️ Planta — o admin muda a planta pela tela (medidas de prédio, prédio novo no fim do lado, tirar o acrescentado); o desenho com os rótulos da planta de agora e a fila dos acrescentados)
+  e25: (02/12: os formatos da etiqueta no padrão do dono — "Etiqueta de
+  Coluna/Viga, Vertical/Horizontal, medida" — na ordem Coluna 10×15 · Viga 10×15 · Bandeja 4×2,5 · Viga 10×5, e a lista do mapa
+  com a largura do texto)
+  e24: (02/12: a tela no ESQUEMA DO MAPEAMENTO — uma linha de abas (Mapa · Por faixa · Um endereço · Cadastrados · 1ª impressão) com o 🖨️ na ponta, a seleção do mapa na linha do Planta/Lista, o zoom no canto do mapa e as 📖 Instruções (com o "Onde colar") no menu de cima; e23: 02/12: a etiqueta de coluna AINDA MAIOR — o código escrito da largura das barras e a barra com 14 mm; e22: a etiqueta de coluna com o código escrito MAIOR, sem o "parte 1 de 2" no cabeçalho e com mais respiro na faixa do lado; e21: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem);
   e20: (01/12: o nome da área — Gestão de Estoque (WMS) — em cima do título;
   e19: o Gerar por faixa TODO EM LISTA — rua, prédio de/até, nível de/até e quantos por nível escolhidos, com o que a planta tem em cima; mexer na faixa pede prévia nova;
   e18: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
@@ -186,7 +190,9 @@
   .barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
   /* a seleção do mapa (quantos marcados, o formato e os botões) na linha do Planta/Lista, enxuta */
   .acoes.sel{flex:1 1 auto;min-width:0;margin:0;gap:6px 8px}
-  .acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}
+  /* 02/12 — o dono: "deixa essa barrinha de dropdown um pouco maiorzinha pra caber o texto pra quem lê": sem o teto de 330px,
+     a lista tem a largura do formato mais comprido (e nunca passa da linha — no celular ela encolhe) */
+  .acoes.sel select{max-width:100%;padding:7px 9px;font-size:13px}
   .acoes.sel button{padding:7px 11px;font-size:13px}
   .acoes.sel .msg:empty{display:none}
   .vistas{display:inline-flex;gap:0;border:1px solid var(--linha);border-radius:9px;overflow:hidden}
@@ -229,7 +235,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e25</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e26</span></span></div>
     </div>
     {{ATALHOS}}
   </div>
@@ -319,10 +325,10 @@
         <select id="pRua" onchange="primRuaMudou()"><option value="">— carregando o galpão… —</option></select></label>
     </div>
     <div class="marcas">
-      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: placa de coluna — 10×15 cm, na vertical (uma por lado do prédio, pro poste daquele lado)</label>
-      <label><input type="checkbox" id="pPosPalete" checked onchange="primMarcou(this.id)"> Porta-palete: etiqueta de cada posição — 10×15 cm, na horizontal (na viga)</label>
-      <label><input type="checkbox" id="pPosEstante" checked onchange="primMarcou(this.id)"> Estante: etiqueta de cada bandeja — 4×2,5 cm, na horizontal (na impressora pequena)</label>
-      <label><input type="checkbox" id="pPlacaEstante" onchange="primMarcou(this.id)"> Estante: placa de coluna — 10×15 cm, na vertical (opcional: a bandeja já leva a etiqueta dela)</label>
+      <label><input type="checkbox" id="pPlacaPalete" checked onchange="primMarcou(this.id)"> Porta-palete: Etiqueta de Coluna · Vertical · 10×15 cm (uma por lado do prédio, no poste daquele lado)</label>
+      <label><input type="checkbox" id="pPosPalete" checked onchange="primMarcou(this.id)"> Porta-palete: Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição)</label>
+      <label><input type="checkbox" id="pPosEstante" checked onchange="primMarcou(this.id)"> Estante: Etiqueta de Bandeja · Horizontal · 4×2,5 cm (uma por bandeja, na impressora pequena)</label>
+      <label><input type="checkbox" id="pPlacaEstante" onchange="primMarcou(this.id)"> Estante: Etiqueta de Coluna · Vertical · 10×15 cm (opcional: a bandeja já leva a etiqueta dela)</label>
     </div>
     <div id="primAviso" class="dica" hidden></div>
     <div class="acoes">
@@ -342,10 +348,10 @@
       <div class="acoes sel">
         <span id="resumoMapa" class="resumo">carregando o mapa…</span>
         <select id="mTam" aria-label="Formato das etiquetas do mapa">
-        <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
-        <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
-        <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
-        <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
+        <option value="placa">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>
+        <option value="10x15" selected>Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)</option>
+        <option value="4x2.5">Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)</option>
+        <option value="10x5">Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)</option>
         </select>
         <button id="btMapaVer" onclick="mapaPrevia()" disabled>👁️ Ver prévia</button>
         <button id="btMapaImprimir" class="principal" onclick="mapaImprimir()" disabled>🖨️ Imprimir</button>
@@ -383,10 +389,10 @@
       <label id="lAptos">Paletes por nível<select id="fAptos" onchange="faixaMudou('aptos')"></select></label>
       <label class="larga">Formato
         <select id="fTam" onchange="faixaVelha()">
-          <option value="10x15">Uma por posição · 10×15 cm na horizontal (na viga — o padrão)</option>
-          <option value="10x5">Uma por posição · 10×5 cm na horizontal (na viga — só com rolo 10×5 cm)</option>
-          <option value="placa">Placa de coluna · 10×15 cm na vertical (uma por lado do prédio, no poste)</option>
-          <option value="4x2.5">Uma por bandeja · 4×2,5 cm na horizontal (só estante)</option>
+          <option value="placa">Etiqueta de Coluna · Vertical · 10×15 cm (no poste, uma por lado)</option>
+          <option value="10x15" selected>Etiqueta de Viga · Horizontal · 10×15 cm (uma por posição — o padrão)</option>
+          <option value="4x2.5">Etiqueta de Bandeja · Horizontal · 4×2,5 cm (só estante)</option>
+          <option value="10x5">Etiqueta de Viga · Horizontal · 10×5 cm (só com rolo 10×5 cm)</option>
         </select></label>
     </div>
     <div id="dicaFaixa" class="msg dica-faixa"></div>
@@ -402,7 +408,7 @@
     <h2>🔁 Um endereço só (imprimir ou reimprimir)</h2>
     <div class="acoes" style="margin-top:0">
       <input id="fUm" placeholder="Bipe ou digite (ex.: A-03-02-01)" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')umVer()">
-      <select id="fUmTam"><option value="10x15">10×15 cm na horizontal</option><option value="10x5">10×5 cm na horizontal</option><option value="4x2.5">4×2,5 cm na horizontal (bandeja)</option></select>
+      <select id="fUmTam"><option value="10x15" selected>Etiqueta de Viga · Horizontal · 10×15 cm</option><option value="4x2.5">Etiqueta de Bandeja · Horizontal · 4×2,5 cm</option><option value="10x5">Etiqueta de Viga · Horizontal · 10×5 cm</option></select>
       <button onclick="umVer()">👁️ Ver</button>
       <button id="btUm" class="principal" onclick="umImprimir()" disabled>🖨️ Imprimir</button>
     </div>

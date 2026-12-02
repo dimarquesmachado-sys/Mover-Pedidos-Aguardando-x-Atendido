@@ -227,8 +227,14 @@
   {
    "nome": "a37 a seleção do mapa sem enxugar (não cabe na linha)",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  .acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}\n",
+   "de": "  .acoes.sel select{max-width:100%;padding:7px 9px;font-size:13px}\n",
    "para": ""
+  },
+  {
+   "nome": "a37b a lista do formato volta ao teto de 330px (o texto não cabe)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .acoes.sel select{max-width:100%;padding:7px 9px;font-size:13px}",
+   "para": "  .acoes.sel select{max-width:330px;padding:7px 9px;font-size:13px}"
   }
  ]
 }
