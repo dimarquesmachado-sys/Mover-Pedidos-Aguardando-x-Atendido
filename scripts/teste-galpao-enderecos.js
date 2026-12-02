@@ -488,7 +488,7 @@ function canvasFalso(W, H) {
     const hrefs = (h) => links(barra(h)), hrefsCel = (h) => links(cel(h));
     const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(barra(h)) || [])[1];
     let h = A.html('/girassol-backup-offline', 'localizacao', false);
-    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/enderecos', '/girassol-backup-offline/painel'], '📍 Localização'], 'estoquista: Endereços e Checkout, a Localização destacada, sem Aprovar');
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/enderecos', '/girassol-backup-offline/painel'], '📍 Mapeamento de Estoque'], 'estoquista: Endereços e Checkout, o Mapeamento de Estoque (a tela do inventário, ex-Localização) destacado, sem Aprovar');
     h = A.html('/amb-checkout-offline', 'enderecos', true);
     assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/painel', '/amb-checkout-offline/galpao-aprovar'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar');
     assert.deepStrictEqual(links(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade (na barra e no botão)');
@@ -499,13 +499,13 @@ function canvasFalso(W, H) {
     assert.ok(/^<style>[^<]*\.atalhos\[data-barra="galpao"\]\{display:flex[^<]*overflow-x:auto[^<]*\[aria-current="page"\]\{background:#f2b33d[^<]*>i\{flex:0 0 1px[^<]*<\/style><nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão">/.test(h), 'a barra com o estilo dela: ' + h.slice(0, 120));
     /* "painel é o Checkout Offline… então não mude nome"; um depois do outro, com um tracinho entre eles */
     /* 01/12 (2) — "a ordem: Localização 1º, depois Endereços, depois Checkout Offline e por último o Aprovar" */
-    assert.strictEqual(barra(h) + '</nav>', '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/localizacao">📍 Localização</a><i aria-hidden="true"></i>' +
+    assert.strictEqual(barra(h) + '</nav>', '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/localizacao">📍 Mapeamento de Estoque</a><i aria-hidden="true"></i>' +
       '<span aria-current="page">🏷️ Endereços</span><i aria-hidden="true"></i><a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></nav>');
     /* … e "deixa esse menu meio que drop down ou um botão pra selecionar as opções": no celular, UM botão com o nome da tela
        atual que abre a lista das mesmas telas (a atual marcada, sem link); o estilo esconde a barra até 600 px e o botão
        acima disso */
     assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
-      '<div><a href="/g/localizacao">📍 Localização</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></div></details>');
+      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a></div></details>');
     assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
     const css = /^<style>([^<]*)<\/style>/.exec(h)[1], celular = css.slice(css.indexOf('@media (max-width:600px){'));
     assert.ok(css.includes('.atalhos-cel[data-barra="galpao"]{display:none}@media (max-width:600px){.atalhos[data-barra="galpao"]{display:none}.atalhos-cel[data-barra="galpao"]{display:block;'), 'tela larga: só a barra; celular: só o botão');
@@ -551,6 +551,15 @@ function canvasFalso(W, H) {
           assert.ok(/<\/style><nav class="atalhos" data-barra="galpao"/.test(topo.slice(esq[0].length - 7)) && (topo.match(/<div class="top-esq">/g) || []).length === 1, pasta + ' ' + nome + ': a barra é filha direta do alto'); }
         assert.ok(h.includes('.top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}') && h.includes('.top-esq{display:flex;align-items:center;gap:11px;min-width:0}'), pasta + ' ' + nome + ': três colunas, as de fora iguais');
         assert.ok(h.indexOf('@media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }') > h.indexOf('.top{display:grid;'), pasta + ' ' + nome + ': a linha do título quebra quando a janela não dá uma linha');
+        /* 01/12 (8) — OS NOMES. O dono: "faz Gestão de Estoque (WMS). Ao invés de localização, chama de Mapeamento de Estoque"
+           e "associa o título da página também de destino": o nome da ÁREA (o do botão único) em cima do nome da tela e no
+           <title> das três; a tela do inventário se chama Mapeamento de Estoque (o endereço continua /localizacao) */
+        { const AREA = A.AREA, TIT = { localizacao: ['Mapeamento de Estoque', '<h1>📍 Mapeamento de Estoque</h1>'], enderecos: ['Endereços e etiquetas', '<h1>Endereços e etiquetas</h1>'], 'galpao-aprovar': ['Aprovar contagem', '<h1>✅ Aprovar contagem no Bling</h1>'] }[nome];
+          assert.strictEqual(AREA, '🏭 Gestão de Estoque (WMS)');
+          assert.ok(!h.includes('{{AREA}}') && h.includes('<title>' + TIT[0] + ' · ' + AREA + ' · ' + mk.NOME + '</title>'), pasta + ' ' + nome + ': o <title> com o nome da tela e o da área: ' + (/<title>[^<]*<\/title>/.exec(h) || [''])[0]);
+          assert.ok(topo.split('<span class="wms">' + AREA + '</span>' + TIT[1]).length === 2 && (h.match(/class="wms"/g) || []).length === 1, pasta + ' ' + nome + ': o nome da área em cima do nome da tela, uma vez');
+          assert.ok(h.includes('.top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}'), pasta + ' ' + nome + ': o nome da área sem o estilo dele');
+          assert.ok(!/<h1>[^<]*Localização/.test(h) && !/<title>[^<]*Localização/.test(h), pasta + ' ' + nome + ': o nome antigo da tela no título'); }
       }
       /* 01/12 (4) — CAMPO QUE APARECE. O dono: "olha os campos de bipar e digitar, quase não dá pra ver. tem que ajustar
          isso também". O campo tinha a cor do quadro em volta (--carta2 sobre --carta2) e a borda era a linha fina dos
@@ -606,7 +615,10 @@ function canvasFalso(W, H) {
      cujo estoque não fica neste galpão), a linha dela não tem nenhum atalho do galpão */
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
     const ligado = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
-    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[\\[[^\\n]*\\['🏷️ Endereços e etiquetas', '/" + pasta + "/enderecos'\\][,\\]]").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pros endereços DELA' : ' leva pros endereços com o galpão dela DESLIGADO'));
+    /* 01/12 (8): na barra de cima é UM item — 🏭 Gestão de Estoque (WMS), que abre o inventário; os Endereços ficam a um toque
+       de lá (a barrinha de atalhos da tela). Link direto pros endereços na barra, de ninguém */
+    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[\\['📱 Estoque \\(celular\\)', '[^']+'\\], \\['🏭 Gestão de Estoque \\(WMS\\)', '/" + pasta + "/localizacao\\?aba=planta'\\]\\];").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra Gestão de Estoque DELA' : ' leva pro galpão com o galpão dela DESLIGADO'));
+    assert.ok(!ie.includes('/' + pasta + '/enderecos'), 'a barra de ' + pasta + ' com link direto pros endereços (é pela Gestão de Estoque)');
   }
   _fim = true;
   console.log('ok — endereços do galpão: Rua-Prédio-Nível-Apto, faixa e cadastro sem duplicar nem apagar; etiqueta 10x15/10x5 e placa de coluna desenhadas, viram ZPL que volta idêntico e o zxing lê o LOC- de cada uma; rotas com sessão nas três empresas');

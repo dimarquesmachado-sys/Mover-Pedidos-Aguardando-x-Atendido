@@ -222,10 +222,10 @@
    "para": ""
   },
   {
-   "nome": "n1 barra da GOOD sem aprovar",
+   "nome": "n1 a barra de cima com link direto pra aprovação",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['✅ Aprovar contagem', '/good-checkout-offline/galpao-aprovar']]",
-   "para": "]"
+   "de": "['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta'], ['✅ Aprovar contagem', '/good-checkout-offline/galpao-aprovar']];"
   },
   {
    "nome": "z1 último lugar zerado some da contagem",

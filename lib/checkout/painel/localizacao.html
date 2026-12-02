@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Localização · {{NOME}}</title>
+<title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l13 (01/12: a planta CABE na tela do notebook (largura e altura) e estica pros lados; o menu e o submenu no meio da janela; o "Contei" passa a se chamar "Contagem Total";
+  LOCALIZAÇÃO (30/11/2026) · build l14 (01/12: a tela passa a se chamar MAPEAMENTO DE ESTOQUE, com o nome da área — Gestão de Estoque (WMS) — em cima; o link com ?aba=planta abre na 🗺️ Planta;
+  l13: a planta CABE na tela do notebook (largura e altura) e estica pros lados; o menu e o submenu no meio da janela; o "Contei" passa a se chamar "Contagem Total";
   l12: o prédio de frente DESENHADO como a estrutura — postes, vigas laranja com as etiquetas, palete com caixas, vão tracejado; a lista do que tem no prédio
   recolhida atrás de um botão, cada posição no seu quadro e o "Abrir (contar / mover)" em destaque; l11: na posição aberta o ✏️ Contei fica aberto e o ➡️ Mover abre no toque, com o destino também por lista (prédio → posição) e o "Quantas" vazio (a pessoa digita);
   l10: a tela vai até a borda da janela (sem teto de largura), os atalhos sobem pra linha do título, o campo de bipar fica
@@ -46,6 +47,8 @@
   .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
   @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
   .top h1{font-size:19px;font-weight:600;margin:0}
+  /* 01/12 (8) — o nome da ÁREA (Gestão de Estoque (WMS)) em cima do nome da tela: quem clicou no botão vê o mesmo nome onde chegou */
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
   .top .empresa{font-size:14px;color:var(--calmo)}
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
   .carta h2{font-size:16px;margin:0 0 10px}
@@ -258,7 +261,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <h1>📍 Localização</h1>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📍 Mapeamento de Estoque</h1></div>
       <span class="empresa">{{NOME}}</span>
     </div>
     {{ATALHOS}}
@@ -1089,7 +1092,11 @@ window.addEventListener('resize', ajustarPlanta);
 /* sem escolha guardada: a planta na tela larga (o notebook), só o campo no celular */
 (function(){
   let v = null; try { v = localStorage.getItem('localizacao_modo'); } catch (e) { /* segue com o padrão */ }
-  verModo(MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));
+  /* 01/12 (8) — quem chega pelo botão "Gestão de Estoque (WMS)" cai na 🗺️ Planta (o inventário), no celular também: o link
+     dele traz ?aba=planta (o dono, com o print dela: "tem que cair a URL nessa página"). O ?aba= diz a aba; sem ele, a de
+     sempre. (Não é um #planta: o navegador rolaria a página até a planta e esconderia o título e a busca) */
+  const pedido = (/[?&]aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];
+  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));
 })();
 plantaPronta = carregarPlanta();
 carregarTudo();

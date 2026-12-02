@@ -198,7 +198,7 @@ function montar(o) {
     return resposta(200, f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho });
   };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { ouvJan[tp] = f; },
-    pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); } };
+    pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); }, location: { search: opc.busca || '' } };
   const caixa = { document, fetch, window: janela, localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, console };
   vm.createContext(caixa);
   for (const b of BLOCOS.filter((x) => !x.includes("const MOD = '"))) vm.runInContext(b, caixa);
@@ -660,6 +660,20 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const t7 = montar({ guardado: { localizacao_modo: 'xpto' } }); await folga();
   assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'planta', 'guardado estranho: o padrão da tela');
   t7.caixa.verModo('xpto');
+  /* 01/12 (8) — quem chega pelo botão "🏭 Gestão de Estoque (WMS)" cai na 🗺️ Planta (o dono, com o print dela: "tem que cair
+     a URL nessa página"): o link traz ?aba=planta, que passa na frente da aba guardada e do padrão do celular; aba que não
+     existe não muda nada */
+  { const aba = async (opc) => { const x = montar(opc); await folga(); return [x.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, x.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel).join(), x.guardado.localizacao_modo]; };
+    assert.deepStrictEqual(await aba({ busca: '?aba=planta', guardado: { localizacao_modo: 'mapa' } }), ['planta', 'planta', 'planta'], '?aba=planta passa na frente da aba guardada');
+    assert.deepStrictEqual(await aba({ busca: '?aba=planta', janela: 390, largura: 358 }), ['planta', 'planta', 'planta'], '?aba=planta no celular (o padrão dele era só o campo)');
+    assert.deepStrictEqual(await aba({ busca: '?aba=tudo' }), ['tudo', 'tudo', 'tudo'], 'qualquer aba pelo ?aba=');
+    assert.deepStrictEqual(await aba({ busca: '?x=1&aba=mapa', guardado: { localizacao_modo: 'tudo' } }), ['mapa', 'mapa', 'mapa'], 'depois de outro parâmetro');
+    assert.deepStrictEqual(await aba({ busca: '?aba=escolher&x=1' }), ['escolher', 'escolher', 'escolher'], 'antes de outro parâmetro');
+    assert.deepStrictEqual(await aba({ busca: '?aba=xpto', guardado: { localizacao_modo: 'mapa' } }), ['mapa', 'mapa', 'mapa'], 'aba desconhecida: a guardada');
+    assert.deepStrictEqual(await aba({ busca: '?aba=plantas', guardado: { localizacao_modo: 'mapa' } }), ['mapa', 'mapa', 'mapa'], 'nome parecido não é a aba');
+    assert.deepStrictEqual(await aba({ busca: '?outraaba=planta', guardado: { localizacao_modo: 'mapa' } }), ['mapa', 'mapa', 'mapa'], 'parâmetro de outro nome não é a aba');
+    assert.deepStrictEqual(await aba({ busca: '?aba=', janela: 390, largura: 358 }), ['bipar', '', 'bipar'], 'aba vazia: o padrão');
+    assert.deepStrictEqual(await aba({ busca: '', guardado: { localizacao_modo: 'escolher' } }), ['escolher', 'escolher', 'escolher'], 'sem ?aba=: a aba guardada, como sempre'); }
   assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'bipar', 'modo desconhecido: só o campo');
   /* o inventário recarregado: a resposta velha não passa por cima da nova */
   let n = 0;
@@ -893,7 +907,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.forma button:not(.principal){border-color:var(--campo-borda)}'), 'o Fechar com borda que se vê');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l13 \(/.test(HTML)); }
+    assert.ok(/· build l14 \(/.test(HTML)); }
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -576,7 +576,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     dataset: {}, style: {}, value: '', textContent: '', className: '', innerHTML: '', classList: { toggle() {} }, setAttribute() {}, appendChild(c) { c.parentNode = this; }, clientWidth: 0 });
   const elems = {};
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
-  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {} };
+  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
   const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, salvarMover, escolher, lancar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
@@ -737,7 +737,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
     /* 01/12 — a barra segue a FICHA da empresa: com o galpão desligado (a AMB), a linha dela não leva pra Localização */
     const ligado = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
-    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['📍 Localização', '/" + pasta + "/localizacao'\\][,\\]]").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra Localização DELA' : ' leva pra Localização com o galpão dela DESLIGADO'));
+    /* 01/12 (8): o item se chama 🏭 Gestão de Estoque (WMS) e cai no inventário já na 🗺️ Planta (o ?aba=planta) */
+    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[[^\\n]*\\['🏭 Gestão de Estoque \\(WMS\\)', '/" + pasta + "/localizacao\\?aba=planta'\\]\\];").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pro inventário DELA (na Planta)' : ' leva pro inventário com o galpão dela DESLIGADO'));
     /* a fila lê o cache de kits do checkout da empresa: o mesmo arquivo que o base dela declara */
     assert.ok(fs.readFileSync(path.join(raiz, pasta, 'base.js'), 'utf8').includes("const KIT_CACHE_FILE  = path.join(CACHE_DIR, 'kit-estrutura.json');"), pasta + ': o cache de kits mudou de lugar');
   }

@@ -51,13 +51,15 @@
     var aqui = window.location.pathname;
     /* dentro do painel de uma empresa o nome dela é redundante (pedido do dono) — nos
        painéis neutros os dois continuam identificados, aí a distinção é necessária. */
-    /* 30/11 — + 🏷️ Endereços e etiquetas (o 1º passo da contagem de 01/12) e 📍 Localização (o que está contado em cada
-       posição) e ✅ Aprovar contagem (o admin lança a diferença no Bling), na tela da empresa onde a pessoa está */
-    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏷️ Endereços e etiquetas', '/girassol-backup-offline/enderecos'], ['📍 Localização', '/girassol-backup-offline/localizacao'], ['✅ Aprovar contagem', '/girassol-backup-offline/galpao-aprovar']];
-    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏷️ Endereços e etiquetas', '/good-checkout-offline/enderecos'], ['📍 Localização', '/good-checkout-offline/localizacao'], ['✅ Aprovar contagem', '/good-checkout-offline/galpao-aprovar']];
+    /* 30/11 — + as telas da contagem do galpão, na tela da empresa onde a pessoa está. 01/12 (8) — UM item só (o dono:
+       "Endereço, localização e aprovar. Faz tudo um só botão" … "Gestão de Estoque (WMS)" … "tem que cair a URL nessa
+       página"): leva pro inventário (o 📍 Mapeamento de Estoque, já na 🗺️ Planta — o ?aba=planta); de lá, a barrinha de
+       atalhos da própria tela leva pros 🏷️ Endereços e, só pro admin, pro ✅ Aprovar contagem (quem decide é o servidor) */
+    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];
+    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];
     /* 01/12 — a AMBTotal SEM os atalhos do galpão: o estoque dela não fica neste galpão por enquanto, e o WMS dela está
-       desligado na ficha da empresa (lib/checkout/config-empresa: galpao false). Quando religar lá, devolver aqui os três
-       itens, como os das outras duas — o teste scripts/teste-galpao-wms-desligado.js cobra as duas coisas juntas */
+       desligado na ficha da empresa (lib/checkout/config-empresa: galpao false). Quando religar lá, devolver aqui o item
+       da Gestão de Estoque, como o das outras duas — o teste scripts/teste-galpao-wms-desligado.js cobra as duas coisas juntas */
     if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];
     return [['📱 Estoque (celular)', '/estoque/celular'], ['📱 Estoque Girassol (celular)', '/estoque-girassol/celular']];
   }
@@ -109,8 +111,9 @@
     var emp = empresaDaTela();
     if (!emp) return;   /* fora do checkout de uma empresa o estoquista não ganha atalho nenhum */
     /* 30/11 (dono: "jamais eles podem acessar dashboard") — a APROVAÇÃO da contagem é do admin (o servidor recusa quem não
-       é): o atalho dela fica só na barra do admin; o estoquista leva Endereços e Localização, que são dele */
-    var itens = itensEstoque().filter(function (d) { return !/\/galpao-aprovar$/.test(d[1]); })
+       é). 01/12 (8): a barra não tem mais link direto pra ela, de ninguém — o item único leva pro inventário, e é a
+       barrinha de atalhos DAQUELA tela (montada pelo servidor) que mostra o ✅ Aprovar só pro admin */
+    var itens = itensEstoque()
       .concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(emp) >= 0; }).map(function (d) { return [d[0].replace(' ' + emp, ''), d[1]]; }));
     var bar = document.createElement('div');
     bar.id = 'nav-paineis';

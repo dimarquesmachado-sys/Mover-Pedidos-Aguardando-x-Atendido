@@ -141,8 +141,8 @@
   {
    "nome": "d12 o nome da empresa sem escapar na página",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "está desligado pra ' + esc(nome) + '</h1>'",
-   "para": "está desligado pra ' + nome + '</h1>'"
+   "de": "está desligada pra ' + esc(nome) + '</h1>'",
+   "para": "está desligada pra ' + nome + '</h1>'"
   },
   {
    "nome": "d13 o voltar leva pro painel de ninguém",
@@ -205,10 +205,10 @@
    "para": "  if (html.split('<!--GALPAO-').length !== 3) throw"
   },
   {
-   "nome": "h1 o botão dos Endereços fora do trecho que desliga",
+   "nome": "h1 o botão da Gestão de Estoque fora do trecho que desliga",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/enderecos','_blank')\" title=\"gerar e imprimir as etiquetas de endereço do galpão\">🏷️ Endereços</button>\n      <!--GALPAO-FIM-->\n",
-   "para": "      <!--GALPAO-FIM-->\n      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/enderecos','_blank')\" title=\"gerar e imprimir as etiquetas de endereço do galpão\">🏷️ Endereços</button>\n"
+   "de": "      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">🏭 Gestão de Estoque (WMS)</button>\n      <!--GALPAO-FIM-->\n",
+   "para": "      <!--GALPAO-FIM-->\n      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">🏭 Gestão de Estoque (WMS)</button>\n"
   },
   {
    "nome": "h2 o trecho que desliga engole o botão da Zebra",
@@ -253,10 +253,10 @@
    "para": ""
   },
   {
-   "nome": "n4 a barra da Girassol sem a aprovação (ficha ligada)",
+   "nome": "n4 a barra da Girassol sem a Gestão de Estoque (ficha ligada)",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['✅ Aprovar contagem', '/girassol-backup-offline/galpao-aprovar']]",
-   "para": "]"
+   "de": ", ['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "para": "];"
   },
   {
    "nome": "n5 a barra da AMB com o estoque da Girassol",

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endereços do galpão · {{NOME}}</title>
+<title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e19 (01/12: o Gerar por faixa TODO EM LISTA — rua, prédio de/até, nível de/até e quantos por nível escolhidos, com o que a planta tem em cima; mexer na faixa pede prévia nova;
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e20 (01/12: o nome da área — Gestão de Estoque (WMS) — em cima do título;
+  e19: o Gerar por faixa TODO EM LISTA — rua, prédio de/até, nível de/até e quantos por nível escolhidos, com o que a planta tem em cima; mexer na faixa pede prévia nova;
   e18: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
   e17: a tela vai até a borda da janela (era 980px), os atalhos sobem pra linha do título e a planta fica no
   meio do card — o mesmo esquema da 📍 Localização; e16: na placa de coluna, a linha que diz de quem é a continuação foi do alto pro RODAPÉ (abaixo do corte) e o N#
@@ -53,6 +54,11 @@
   @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
   .top .tit{flex:0 1 auto;min-width:0;display:flex;align-items:baseline;gap:2px 11px;flex-wrap:wrap}
   .top h1{font-size:19px;font-weight:600;margin:0}
+  /* 01/12 (8) — o nome da ÁREA (Gestão de Estoque (WMS)) em cima do nome da tela: quem clicou no botão vê o mesmo nome onde chegou */
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  /* (a área e o título num bloco só, um em cima do outro: a largura do título é a do MAIOR dos dois, não a soma — a coluna
+     dele no alto não cresce; a empresa e a versão acompanham a linha de baixo, a do título) */
+  .top .tit{align-items:flex-end}
   .top .empresa{font-size:14px;color:var(--calmo)}
   /* 01/12 — o alto da tela (o dono: "não entendi o botão 4×2,5 lá em cima, além de comer espaço… tem que fazer caber lá em
      cima: Endereços e etiquetas e logo abaixo o dropdown"): as duas impressoras saem do alto e viram UM botão 🖨️, que abre o
@@ -182,7 +188,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><h1>Endereços e etiquetas</h1><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e19</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e20</span></span></div>
     </div>
     {{ATALHOS}}
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>

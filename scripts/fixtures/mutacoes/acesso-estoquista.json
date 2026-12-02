@@ -6,10 +6,10 @@
  ],
  "mutacoes": [
   {
-   "nome": "n1 a barra do estoquista leva a Aprovação da contagem",
+   "nome": "n1 a barra de cima ganha link direto pra Aprovação da contagem (o estoquista também recebe)",
    "arquivo": "public/comum/nav.js",
-   "de": "    var itens = itensEstoque().filter(function (d) { return !/\\/galpao-aprovar$/.test(d[1]); })\n",
-   "para": "    var itens = itensEstoque()\n"
+   "de": "['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "para": "['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta'], ['✅ Aprovar contagem', '/girassol-backup-offline/galpao-aprovar']];"
   },
   {
    "nome": "n2 o dashboard abre pra quem está logado",
