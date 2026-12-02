@@ -278,7 +278,89 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       const c = 360 / 1184;
       assert.deepStrictEqual([M2.passoZoom(0.55, c, 'menos'), M2.passoZoom(0.44, c, 'menos'), M2.passoZoom(0.35, c, 'menos'), M2.passoZoom(c, c, 'menos'), M2.passoZoom(c, c, 'mais'), M2.passoZoom(1.5, c, 'mais'), M2.passoZoom(1.6, c, 'mais')],
         [0.44, 0.35, 'inteira', 'inteira', 0.38, 1.6, 1.6], '− e +: 25% por toque; chegando na largura da tela vira inteira; teto');
-      assert.deepStrictEqual(['inteira', '0.44', '1', '', null, undefined, 'lixo', '0', '-1'].map(M2.lerZoom), ['inteira', 0.44, 1, null, null, null, null, null, null], 'o guardado'); }
+      assert.deepStrictEqual(['inteira', '0.44', '1', '', null, undefined, 'lixo', '0', '-1'].map(M2.lerZoom), ['inteira', 0.44, 1, null, null, null, null, null, null], 'o guardado');
+      /* ═══ 02/12 — ZOOM DE PINÇA no celular. O dono: "não só dar zoom in e out clicando em + e −, teria como dar zoom fazendo
+         pinça no mapa no celular, com os dedos aumentando e diminuindo o zoom?" ═══ */
+      /* a escala: a do começo × o quanto os dedos abriram; os limites do − e do + (o "ver inteira" e o teto) */
+      assert.deepStrictEqual([M2.zoomPinca(0.5, c, 1.5), M2.zoomPinca(0.5, c, 2), M2.zoomPinca(0.5, c, 4), M2.zoomPinca(0.5, c, 0.8), M2.zoomPinca(0.5, c, 0.62), M2.zoomPinca(0.5, c, 0.3), M2.zoomPinca(c, c, 1.3), M2.zoomPinca(1.6, c, 1.2)],
+        [0.75, 1, 1.6, 0.4, 'inteira', 'inteira', 0.4, 1.6], 'abrir aumenta, fechar diminui; chegando na largura da tela vira inteira; teto');
+      assert.deepStrictEqual([M2.zoomPinca(0, c, 2), M2.zoomPinca(0.5, c, 0), M2.zoomPinca(0.5, c, NaN), M2.zoomPinca(0.5, c, -1), M2.zoomPinca(NaN, c, 2), M2.zoomPinca(0.5, c, Infinity)], [null, null, null, null, null, null], 'gesto sem medida: não mexe');
+      /* o ponto entre os dedos fica debaixo deles: estava a 600 px do começo do desenho e a 180 px da borda da área */
+      assert.deepStrictEqual([M2.rolagemPinca(600, 180, 0.5, 1), M2.rolagemPinca(600, 180, 1, 0.5), M2.rolagemPinca(600, 180, 0.5, 0.5), M2.rolagemPinca(100, 180, 1, 0.5), M2.rolagemPinca(600, 180, 0, 1), M2.rolagemPinca(600, 180, 1, 0)], [1020, 120, 420, 0, 0, 0]);
+      { /* a peça ligada numa área (os ouvintes de toque): dois dedos, a folga de 4%, o preventDefault só quando é zoom, guardar uma vez */
+        const ouv = {}, opc = {}, area = { scrollLeft: 300, addEventListener(n, f, o) { ouv[n] = f; opc[n] = o; }, getBoundingClientRect: () => ({ left: 20 }) };
+        let escala = { k: 0.5, caber: c }, postos = [], guardou = 0, semPlanta = false;
+        M2.ligarPinca(area, { escala: () => (semPlanta ? null : escala), por: (z) => { postos.push(z); escala = { k: z === 'inteira' ? c : z, caber: c }; return escala; }, guardar: () => { guardou++; } });
+        assert.deepStrictEqual([Object.keys(ouv).sort(), opc.touchmove, opc.touchstart], [['touchcancel', 'touchend', 'touchmove', 'touchstart'], { passive: false }, { passive: true }], 'o touchmove pode segurar o zoom do navegador');
+        const dedos = (x1, x2) => [{ clientX: x1, clientY: 400 }, { clientX: x2, clientY: 400 }];
+        const mover = (t) => { let parou = 0; ouv.touchmove({ touches: t, preventDefault() { parou++; } }); return parou; };
+        /* um dedo: não é com a pinça (a página rola, o prédio é tocado) */
+        ouv.touchstart({ touches: [{ clientX: 100, clientY: 400 }] });
+        assert.deepStrictEqual([mover([{ clientX: 160, clientY: 400 }]), postos, area.scrollLeft], [0, [], 300]);
+        /* dois dedos a 100 px (o meio em x=200 → a 180 px da borda, a 480 px do começo do desenho) */
+        ouv.touchstart({ touches: dedos(150, 250) });
+        assert.deepStrictEqual([mover(dedos(149, 252)), postos], [0, []], 'abriu 3%: ainda não é zoom (dois dedos rolando)');
+        assert.deepStrictEqual([mover(dedos(100, 300)), postos, area.scrollLeft], [1, [1], 780], 'abriu o dobro: 0,5 → 1, e o ponto continua debaixo dos dedos');
+        assert.deepStrictEqual([mover(dedos(149, 252)), postos, area.scrollLeft], [1, [1, 0.52], 319], 'depois que virou zoom, voltar perto do começo também vale (sem a folga)');
+        assert.deepStrictEqual([mover(dedos(190, 210)), postos, area.scrollLeft], [1, [1, 0.52, 'inteira'], 112], 'fechou até caber: inteira');
+        assert.strictEqual(guardou, 0, 'com os dedos na tela ainda não guarda');
+        ouv.touchend({ touches: dedos(190, 210) }); assert.strictEqual(guardou, 0, 'um terceiro dedo saiu, os dois continuam: nada');
+        ouv.touchend({ touches: [{ clientX: 190, clientY: 400 }] });
+        assert.strictEqual(guardou, 1, 'um dos dois saiu: guarda');
+        ouv.touchend({ touches: [] }); assert.deepStrictEqual([guardou, mover(dedos(100, 300)), postos.length], [1, 0, 3], 'acabou: não guarda de novo, e mexer sem começar não faz nada');
+        /* pinça que não mudou nada não guarda; o toque cancelado conta como fim; três dedos e a planta fora da tela não começam */
+        ouv.touchstart({ touches: dedos(150, 250) }); mover(dedos(150, 251)); ouv.touchcancel({ touches: [] });
+        ouv.touchstart({ touches: dedos(150, 250).concat([{ clientX: 300, clientY: 300 }]) }); const n3 = mover(dedos(100, 300).concat([{ clientX: 300, clientY: 300 }]));
+        semPlanta = true; ouv.touchstart({ touches: dedos(150, 250) }); const nSem = mover(dedos(100, 300)); semPlanta = false;
+        ouv.touchstart({ touches: dedos(200, 200) }); const nZero = mover(dedos(100, 300));
+        assert.deepStrictEqual([guardou, n3, nSem, nZero, postos.length], [1, 0, 0, 0, 3]);
+        /* começou com três dedos e um saiu: não vira pinça no meio; e um terceiro dedo entrando encerra a que estava começando */
+        ouv.touchstart({ touches: dedos(150, 250).concat([{ clientX: 300, clientY: 300 }]) }); const n3para2 = mover(dedos(100, 300));
+        ouv.touchstart({ touches: dedos(150, 250) }); ouv.touchstart({ touches: dedos(150, 250).concat([{ clientX: 300, clientY: 300 }]) }); const n2para3 = mover(dedos(100, 300));
+        assert.deepStrictEqual([n3para2, n2para3, postos.length, guardou], [0, 0, 3, 1]);
+        /* Codex #1065 — o gesto ASSIMÉTRICO: um dedo parado em 120 e o outro indo de 220 pra 320 (dobra): o meio anda de 170
+           pra 220, e o ponto do desenho que estava no meio (a 150 px da borda, 450 do começo) fica debaixo do meio de AGORA */
+        escala = { k: 0.5, caber: c }; area.scrollLeft = 300; postos.length = 0;
+        ouv.touchstart({ touches: dedos(120, 220) });
+        assert.deepStrictEqual([mover(dedos(120, 320)), postos, area.scrollLeft], [1, [1], 450 * 2 - 200], 'a rolagem segue o meio dos dedos de agora');
+        /* Codex #1065 — um TERCEIRO dedo no meio de uma pinça que já mudou o zoom: o gesto encerra E o zoom é guardado (não
+           some); os dedos saindo depois não guardam de novo */
+        const g0 = guardou;
+        ouv.touchstart({ touches: dedos(120, 320).concat([{ clientX: 300, clientY: 300 }]) });
+        assert.strictEqual(guardou, g0 + 1, 'o terceiro dedo encerra e guarda');
+        ouv.touchend({ touches: dedos(120, 320) }); ouv.touchend({ touches: [] });
+        assert.deepStrictEqual([guardou, mover(dedos(100, 340))], [g0 + 1, 0], 'sem guardar duas vezes; o gesto acabou');
+        /* e uma pinça nova começando por cima de outra que mudou (o navegador não avisou o fim): guarda a primeira e segue */
+        escala = { k: 0.5, caber: c }; ouv.touchstart({ touches: dedos(150, 250) }); mover(dedos(100, 300));
+        ouv.touchstart({ touches: dedos(150, 250) });
+        assert.strictEqual(guardou, g0 + 2, 'gesto novo por cima: o anterior é guardado');
+        mover(dedos(100, 300)); ouv.touchcancel({ touches: [] });
+        assert.strictEqual(guardou, g0 + 3);
+        /* Codex #1065 — na TELA LARGA o desenho estica pros lados (ex) e o esticar muda com o zoom: a largura de um px do
+           desenho na tela é k × ex. De "inteira" (k 0,5 × ex 1,3 = 0,65) pra k 1 × ex 1: o ponto a 450 px do começo vai pra
+           450 × 1/0,65 ≈ 692 — e não pros 900 que só o k daria */
+        { const ov = {}, ar = { scrollLeft: 300, addEventListener(n, f) { ov[n] = f; }, getBoundingClientRect: () => ({ left: 20 }) }; let esc2 = { k: 0.5, caber: 0.5, ex: 1.3 };
+          M2.ligarPinca(ar, { escala: () => esc2, por: (z) => (esc2 = { k: z === 'inteira' ? 0.5 : z, caber: 0.5, ex: z === 'inteira' ? 1.3 : 1 }), guardar: () => {} });
+          ov.touchstart({ touches: dedos(120, 220) });   /* o meio a 150 da borda → 450 do começo */
+          ov.touchmove({ touches: dedos(70, 270), preventDefault() {} });   /* dobra, o meio no mesmo lugar */
+          assert.deepStrictEqual([esc2.k, ar.scrollLeft], [1, Math.round(450 * (1 / 0.65) - 150)], 'o esticar entra na conta da âncora');
+          /* escala sem `ex` (tela estreita, ou quem liga não manda): vale 1 */
+          const ov2 = {}, ar2 = { scrollLeft: 300, addEventListener(n, f) { ov2[n] = f; }, getBoundingClientRect: () => ({ left: 20 }) }; let e3 = { k: 0.5, caber: 0.3, ex: 0 };
+          M2.ligarPinca(ar2, { escala: () => e3, por: (z) => (e3 = { k: z, caber: 0.3 }), guardar: () => {} });
+          ov2.touchstart({ touches: dedos(120, 220) }); ov2.touchmove({ touches: dedos(70, 270), preventDefault() {} });
+          assert.strictEqual(ar2.scrollLeft, 450 * 2 - 150); }
+        /* o `por` que não aplicou (a planta saiu da tela no meio) não mexe na rolagem nem conta como mudança */
+        escala = { k: 0.5, caber: c }; area.scrollLeft = 300;
+        const semAplicar = {}; const a2 = { scrollLeft: 300, addEventListener(n, f) { semAplicar[n] = f; }, getBoundingClientRect: () => ({ left: 0 }) }; let g2 = 0;
+        M2.ligarPinca(a2, { escala: () => ({ k: 0.5, caber: c }), por: () => null, guardar: () => { g2++; } });
+        semAplicar.touchstart({ touches: dedos(150, 250) }); semAplicar.touchmove({ touches: dedos(100, 300), preventDefault() {} }); semAplicar.touchend({ touches: [] });
+        assert.deepStrictEqual([a2.scrollLeft, g2], [300, 0]); }
+      /* as duas telas ligam a MESMA peça na área que rola a planta, e essa área deixa o navegador só rolar (sem ampliar a página) */
+      for (const [arq, regra] of [['localizacao.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px;touch-action:pan-x pan-y}\n'], ['enderecos.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}\n']]) {
+        const h = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', arq), 'utf8');
+        assert.ok(h.includes("M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); },\n  guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });\n"), arq + ': a pinça ligada na planta, guardando como o − e o +');
+        assert.ok(h.includes(regra), arq + ': a área da planta com touch-action'); }
+    }
     const pe = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     assert.ok(pe.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}') &&
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(pe), 'Endereços: fundo escuro e o escolhido em amarelo vivo');

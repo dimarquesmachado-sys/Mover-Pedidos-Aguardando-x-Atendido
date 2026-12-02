@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e20 (01/12: o nome da área — Gestão de Estoque (WMS) — em cima do título;
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e21 (02/12: ZOOM DE PINÇA no mapa, no celular — dois dedos aumentam e diminuem);
+  e20: (01/12: o nome da área — Gestão de Estoque (WMS) — em cima do título;
   e19: o Gerar por faixa TODO EM LISTA — rua, prédio de/até, nível de/até e quantos por nível escolhidos, com o que a planta tem em cima; mexer na faixa pede prévia nova;
   e18: a planta CABE na tela (largura e altura) e estica pros lados; a barra de atalhos no meio da janela;
   e17: a tela vai até a borda da janela (era 980px), os atalhos sobem pra linha do título e a planta fica no
@@ -165,7 +166,7 @@
   .vistas{display:inline-flex;gap:0;border:1px solid var(--linha);border-radius:9px;overflow:hidden}
   .vistas button{border:0;border-radius:0;min-height:38px;padding:7px 14px;font-size:14px;background:var(--carta2)}
   .vistas button[aria-pressed="true"]{background:var(--girassol);color:#1a1406}
-  .pl-rolagem{overflow-x:auto;border-radius:10px}
+  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}
   /* o zoom da planta: − + e "inteira" (o galpão todo na largura da tela) */
   .pl-zoom{display:flex;align-items:center;gap:6px}
   .pl-zoom button{min-width:44px;min-height:38px;padding:6px 12px;font-size:15px;font-weight:700}
@@ -200,7 +201,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e20</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e21</span></span></div>
     </div>
     {{ATALHOS}}
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
@@ -634,6 +635,10 @@ function zoomPlanta(qual){
   try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }
   ajustarPlanta();
 }
+/* 02/12 — a PINÇA no celular (dois dedos no mapa aumentam e diminuem, entre o "ver inteira" e o máximo do +): a peça é a
+   do mapa (mapa-galpao.ligarPinca); o zoom escolhido fica guardado como o do − e do + */
+M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); },
+  guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });
 window.addEventListener('resize', ajustarPlanta);
 (function(){
   let v = null; try { v = localStorage.getItem('enderecos_vista'); } catch (e) { /* segue com o padrão */ }

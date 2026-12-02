@@ -1,0 +1,195 @@
+{
+ "origem": "Zoom de pinça no mapa (02/12 — o dono, do celular): \"não só dar zoom in e out clicando em + e −, teria como dar zoom fazendo pinça no mapa no celular, com os dedos aumentando e diminuindo o zoom?\"",
+ "_nota": "mapa-galpao.js (zoomPinca, rolagemPinca, ligarPinca) e as duas telas que desenham a planta (localizacao.html e enderecos.html)",
+ "testes": [
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "z1 a pinça ao contrário (abrir diminui)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var n = k0 * razao;\n    if (!(k0 > 0) || !(razao > 0)",
+   "para": "    var n = k0 / razao;\n    if (!(k0 > 0) || !(razao > 0)"
+  },
+  {
+   "nome": "z2 a pinça sem o teto do zoom",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(z > ZOOM_MAX ? ZOOM_MAX : z);",
+   "para": "z;"
+  },
+  {
+   "nome": "z3 a pinça encolhe abaixo do ver inteira",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return n <= caber * 1.02 ? 'inteira' : (z > ZOOM_MAX ? ZOOM_MAX : z);",
+   "para": "    return z > ZOOM_MAX ? ZOOM_MAX : z;"
+  },
+  {
+   "nome": "z4 gesto sem medida vira zoom",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (!(k0 > 0) || !(razao > 0) || !isFinite(n)) return null;",
+   "para": "    if (!isFinite(n)) return null;"
+  },
+  {
+   "nome": "z5 o ponto entre os dedos não fica debaixo deles",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "Math.round(noDesenho * (k1 / k0) - naJanela)",
+   "para": "Math.round(noDesenho * (k1 / k0))"
+  },
+  {
+   "nome": "z6 a rolagem negativa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return Math.max(0, Math.round(noDesenho * (k1 / k0) - naJanela));",
+   "para": "    return Math.round(noDesenho * (k1 / k0) - naJanela);"
+  },
+  {
+   "nome": "z7 um dedo só já dá zoom (começa com qualquer toque)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (!ev.touches || ev.touches.length !== 2) return;\n      var e = o.escala(), d = dist(ev.touches);",
+   "para": "      if (!ev.touches || ev.touches.length < 2) return;\n      var e = o.escala(), d = dist(ev.touches);"
+  },
+  {
+   "nome": "z8 dois dedos rolando já viram zoom (sem a folga)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (!ini.mudou && Math.abs(razao - 1) < PINCA_FOLGA) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "z9 a folga vale o gesto inteiro (não dá pra voltar perto do começo)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (!ini.mudou && Math.abs(razao - 1) < PINCA_FOLGA) return;",
+   "para": "      if (Math.abs(razao - 1) < PINCA_FOLGA) return;"
+  },
+  {
+   "nome": "z10 o navegador amplia a página junto (sem o preventDefault)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      ev.preventDefault();   /* é zoom do mapa: o navegador não amplia a página junto */\n",
+   "para": ""
+  },
+  {
+   "nome": "z11 o touchmove passivo (o preventDefault não vale)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    }, { passive: false });",
+   "para": "    }, { passive: true });"
+  },
+  {
+   "nome": "z12 a pinça não rola de lado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      el.scrollLeft = rolagemPinca(ini.noDesenho, meio(ev.touches), ini.larg, largura(e));\n",
+   "para": ""
+  },
+  {
+   "nome": "z13 a pinça não guarda o zoom",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (mudou) o.guardar();\n    }\n    el.addEventListener('touchstart'",
+   "para": "    }\n    el.addEventListener('touchstart'"
+  },
+  {
+   "nome": "z14 guarda mesmo sem ter mudado",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (mudou) o.guardar();\n    }\n    el.addEventListener('touchstart'",
+   "para": "      o.guardar();\n    }\n    el.addEventListener('touchstart'"
+  },
+  {
+   "nome": "z15 guarda com os dois dedos ainda na tela",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "function fim(ev) { if (ini && !(ev.touches && ev.touches.length >= 2)) encerrar(); }",
+   "para": "function fim(ev) { if (ini) encerrar(); }"
+  },
+  {
+   "nome": "z16 o toque cancelado não encerra a pinça",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": " el.addEventListener('touchcancel', fim);",
+   "para": ""
+  },
+  {
+   "nome": "z17 o por que não aplicou conta como mudança",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      var e = o.por(z);\n      if (!e) return;",
+   "para": "      var e = o.por(z) || { k: ini.k };"
+  },
+  {
+   "nome": "z18 a planta fora da tela começa a pinça",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      if (!e || !(d > 0)) return;",
+   "para": "      if (!(d > 0)) return;"
+  },
+  {
+   "nome": "z19 a borda da área não entra na conta do ponto",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(t[0].clientX + t[1].clientX) / 2 - el.getBoundingClientRect().left; }",
+   "para": "(t[0].clientX + t[1].clientX) / 2; }"
+  },
+  {
+   "nome": "z20 o toque novo não zera o gesto anterior",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      encerrar();\n      if (!ev.touches || ev.touches.length !== 2) return;",
+   "para": "      if (!ev.touches || ev.touches.length !== 2) return;"
+  },
+  {
+   "nome": "z21 Mapeamento: a pinça não está ligada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta,",
+   "para": "(() => {})($('plantaRolagem'), { escala: ajustarPlanta,"
+  },
+  {
+   "nome": "z22 Mapeamento: a pinça não guarda como o − e o +",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });",
+   "para": "guardar: () => {} });"
+  },
+  {
+   "nome": "z23 Mapeamento: a área da planta sem o touch-action",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ";touch-action:pan-x pan-y}",
+   "para": "}"
+  },
+  {
+   "nome": "z24 Endereços: a pinça não está ligada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta,",
+   "para": "(() => {})($('plantaRolagem'), { escala: ajustarPlanta,"
+  },
+  {
+   "nome": "z25 Endereços: a pinça não guarda como o − e o +",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });",
+   "para": "guardar: () => {} });"
+  },
+  {
+   "nome": "z26 Endereços: a área da planta sem o touch-action",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ";touch-action:pan-x pan-y}",
+   "para": "}"
+  },
+  {
+   "nome": "z28 a rolagem usa o meio do começo (não o de agora)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.larg, largura(e))",
+   "para": "rolagemPinca(ini.noDesenho, ini.noDesenho - el.scrollLeft, ini.larg, largura(e))"
+  },
+  {
+   "nome": "z29 o terceiro dedo (ou um gesto novo) zera a pinça sem guardar o zoom que ela mudou",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      encerrar();\n      if (!ev.touches || ev.touches.length !== 2) return;",
+   "para": "      ini = null;\n      if (!ev.touches || ev.touches.length !== 2) return;"
+  },
+  {
+   "nome": "z30 a âncora da pinça ignora o esticar da tela larga (só o k)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "function largura(e) { return e.k * (e.ex > 0 ? e.ex : 1); }",
+   "para": "function largura(e) { return e.k; }"
+  },
+  {
+   "nome": "z31 escala sem ex zera a largura (a rolagem vai pra 0)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "function largura(e) { return e.k * (e.ex > 0 ? e.ex : 1); }",
+   "para": "function largura(e) { return e.k * (e.ex || 0); }"
+  },
+  {
+   "nome": "z32 a âncora usa o esticar de agora nos dois lados (não guarda o do começo)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.larg, largura(e))",
+   "para": "rolagemPinca(ini.noDesenho, meio(ev.touches), ini.k * (e.ex > 0 ? e.ex : 1), largura(e))"
+  }
+ ]
+}
