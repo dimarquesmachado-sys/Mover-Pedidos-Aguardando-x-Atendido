@@ -27,14 +27,14 @@
   {
    "nome": "f4 o histórico sem o EAN",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean })",
-   "para": "'</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean })"
+   "de": "(ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean, empresa: l.empresa })",
+   "para": "'</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean, empresa: l.empresa })"
   },
   {
    "nome": "f5 a etiqueta do histórico sem o EAN do estoque",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean })",
-   "para": "botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: l.ean || '' })"
+   "de": "botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean, empresa: l.empresa })",
+   "para": "botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: l.ean || '', empresa: l.empresa })"
   },
   {
    "nome": "f6 o EAN do estoque passa na frente do da linha",
@@ -51,8 +51,8 @@
   {
    "nome": "f8 produto que o estoque não conhece quebra a linha",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "var p = doProduto(l.sku) || {}, ean",
-   "para": "var p = doProduto(l.sku), ean"
+   "de": "var p = doProduto(l.sku, l) || {}, ean",
+   "para": "var p = doProduto(l.sku, l), ean"
   },
   {
    "nome": "f9 quem lançou sem o \"por\"",
@@ -63,14 +63,14 @@
   {
    "nome": "f10 a tela não manda a foto/EAN do estoque pro histórico",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });",
+   "de": "produto: (sku, l) => doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });",
    "para": "produto: () => null });"
   },
   {
    "nome": "f11 a foto/EAN do histórico diferencia maiúsculas no SKU",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "doSku[String(p.sku).toUpperCase()] = p;",
-   "para": "doSku[String(p.sku)] = p;"
+   "de": "doSku[INV.chaveDona(p)] = p;",
+   "para": "doSku['|' + String(p.sku)] = p;"
   },
   {
    "nome": "f12 o \"ver inteira\" volta a ter o nome escrito (o botão não cabe no canto)",

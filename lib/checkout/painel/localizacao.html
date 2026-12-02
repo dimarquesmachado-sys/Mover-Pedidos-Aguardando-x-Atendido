@@ -1245,9 +1245,9 @@ async function carregarHistorico(como){
     if (vez !== vezHist) return;   /* pediram de novo (outro filtro, outro lançamento): esta resposta já é velha */
     histLinhas = histLinhas.concat(j.linhas || []);
     /* a foto e o EAN de cada produto vêm do estoque contado de hoje (o histórico guarda só o SKU e o nome) */
-    const doSku = {};
-    for (const p of ((indice && indice.produtos) || [])) doSku[String(p.sku).toUpperCase()] = p;
-    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });
+    const doSku = {};   /* (por dona + SKU: o mesmo SKU nas duas empresas tem foto e EAN diferentes) */
+    for (const p of ((indice && indice.produtos) || [])) doSku[INV.chaveDona(p)] = p;
+    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku, l) => doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });
     msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '') + (j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da ' + (j.vizinha.nome || 'outra empresa') + ' (' + j.vizinha.erro + ')' : '')
       : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
     $('btHistMais').hidden = !j.mais;
@@ -1378,15 +1378,16 @@ async function imprimirDoMapa(bt){
   if (bt.disabled) return;
   bt.disabled = true;
   try {
-    let p = { sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean };
-    /* No histórico pode haver só o SKU. Aproveita a contagem da empresa, ou confirma o cadastro antes de imprimir. */
+    let p = Object.assign({ sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});
+    /* No histórico pode haver só o SKU. Aproveita a contagem da empresa, ou confirma o cadastro antes de imprimir —
+       sempre o produto da MESMA dona (o mesmo SKU na outra empresa tem outro EAN: Codex #1073) */
     if (!p.ean && p.sku) {
-      const sku = p.sku.toUpperCase();
-      const contado = indice && indice.produtos.find(x => x.sku.toUpperCase() === sku);
+      const sku = p.sku.toUpperCase(), chave = INV.chaveDona(p);
+      const contado = indice && indice.produtos.find(x => INV.chaveDona(x) === chave);
       if (contado && contado.ean) p = contado;
       else if (bt.closest('#hist') || !p.nome) {
-        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));
-        if (!j.produto || String(j.produto.sku).toUpperCase() !== sku) throw new Error('O SKU não confere com o cadastro.');
+        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));
+        if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
         p = j.produto;
       }
     }

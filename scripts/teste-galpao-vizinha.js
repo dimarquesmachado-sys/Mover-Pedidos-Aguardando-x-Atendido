@@ -228,6 +228,36 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       assert.deepStrictEqual([r.st, r.corpo.ok], [500, false]);
     } finally { fs.writeFileSync(arq, bom); } }
 
+  /* HISTÓRICO COMPRIDO (Codex #1073): cada contagem entrega no máximo 1000 linhas por pedido — a junta lê em PÁGINAS até
+     dar a página pedida; nada fica inalcançável. A vizinha aqui tem 1100 linhas (mais novas que as da Girassol) */
+  { const H = require('../lib/galpao-historico');
+    const grandes = Array.from({ length: 1100 }, (_, i) => ({ id: 'g' + i, tipo: 'contagem', quando: new Date(Date.parse('2027-01-01T00:00:00Z') - i * 1000).toISOString(), quem: 'ana', sku: 'G-' + i, celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 1 }] }));
+    const pedidos = []; let quebraNa = 0;
+    V.registrar('good', 'local', { atender: async (quem, rota, method, params) => {
+      const pular = Number(params.pular), limite = Number(params.limite); pedidos.push([pular, limite]);
+      if (quebraNa && pedidos.length === quebraNa) return { st: 500, corpo: { ok: false, erro: 'caiu no meio' } };
+      const corte = Math.min(limite, H.LIMITE_MAX);
+      return { st: 200, corpo: { ok: true, linhas: grandes.slice(pular, pular + corte).map((l) => Object.assign({}, l)), mais: grandes.length > pular + corte, inteiro: true } }; } });
+    const daqui = (await gira.pedir('GET', '/localizacao-historico?limite=100&empresa=girassol')).corpo.linhas.length;
+    assert.ok(daqui >= 3 && daqui < 50);
+    r = await gira.pedir('GET', '/localizacao-historico?limite=100&pular=900');
+    assert.deepStrictEqual([r.corpo.linhas.length, r.corpo.linhas[0].id, r.corpo.linhas[99].id, r.corpo.mais, r.corpo.linhas[0].empresa], [100, 'g900', 'g999', true, 'good'], 'a página 900-999: tem mais');
+    pedidos.length = 0; r = await gira.pedir('GET', '/localizacao-historico?limite=100&pular=1000');
+    assert.deepStrictEqual([r.corpo.linhas.length, r.corpo.linhas[0].id, r.corpo.linhas[99].id, r.corpo.mais, pedidos], [100, 'g1000', 'g1099', true, [[0, 1000], [1000, 101]]], 'passou das 1000: a 2ª página da vizinha é lida (e ainda faltam as da Girassol)');
+    r = await gira.pedir('GET', '/localizacao-historico?limite=100&pular=1100');
+    assert.deepStrictEqual([r.corpo.linhas.length, r.corpo.linhas.every((l) => !l.empresa), r.corpo.mais], [daqui, true, false], 'depois das 1100 da vizinha vêm as da Girassol, e acaba');
+    /* a vizinha cai no meio da leitura: NADA dela entra (metade, sem dizer, seria histórico faltando calado) — e a resposta diz */
+    pedidos.length = 0; quebraNa = 2; r = await gira.pedir('GET', '/localizacao-historico?limite=1000'); quebraNa = 0;
+    assert.deepStrictEqual([r.st, r.corpo.linhas.some((l) => l.empresa), r.corpo.vizinha.erro], [200, false, 'caiu no meio']);
+    /* o teto do pedido continua valendo (limite gigante não vira leitura sem fim) e a resposta de uma página não estoura */
+    pedidos.length = 0; r = await gira.pedir('GET', '/localizacao-historico?limite=999999');
+    assert.deepStrictEqual([r.corpo.linhas.length, r.corpo.mais, pedidos], [H.LIMITE_MAX, true, [[0, 1000], [1000, 1]]]);
+    /* vizinha que diz "tem mais" mas não manda nada: a leitura para (não gira pra sempre) */
+    V.registrar('good', 'local', { atender: async () => { pedidos.push('x'); return { st: 200, corpo: { ok: true, linhas: [], mais: true, inteiro: true } }; } });
+    pedidos.length = 0; r = await gira.pedir('GET', '/localizacao-historico?limite=10');
+    assert.deepStrictEqual([r.st, pedidos.length, r.corpo.linhas.length > 0], [200, 1, true]);
+    V.registrar('good', 'local', { atender: good.h.atender }); }
+
   /* EMPRESA SEM PAR (a AMB, ou empresa nova): tudo como antes — e um pedido com a dona de outra é recusado */
   { const so = empresa('sozinha', { vizinha: undefined });
     r = await so.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'SO-1', qtd: 2 });
@@ -308,6 +338,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* não existe em nenhuma: "nada encontrado", depois de procurar nas duas */
   zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=NAO-EXISTE');
   assert.deepStrictEqual([r.ok, /nada encontrado/.test(r.erro), cg.log, cd.log.length], [false, true, ['/produtos?codigo=NAO-EXISTE&limite=1', '/produtos?codigo=nao-existe&limite=1'], 2], 'cada empresa procura uma vez só (o caminho caro não repete o barato)');
+  /* A TELA JÁ SABE A DONA (a etiqueta de uma linha da vizinha — Codex #1073): `empresa=<a vizinha>` procura SÓ nela, mesmo
+     com o SKU existindo aqui (o EAN é outro); o que ela não tem é "nada encontrado na GOOD"; a própria empresa segue o normal */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&empresa=good&q=IGUAL');
+  assert.deepStrictEqual([r.produto.nome, r.produto.ean, r.produto.empresa, cg.log.length], ['Produto igual (GOOD)', '7890000000042', 'good', 0], 'nem pergunta ao Bling desta empresa');
+  r = await cg.pedir('/buscar-produto?vizinha=1&empresa=good&q=GIRA-1'); assert.deepStrictEqual([r.ok, r.erro], [false, 'nada encontrado p/ "GIRA-1" na GOOD']);
+  r = await cg.pedir('/buscar-produto?vizinha=1&empresa=girassol&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (Girassol)', undefined]);
+  r = await cg.pedir('/buscar-produto?empresa=good&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (Girassol)', undefined], 'sem vizinha=1 o parâmetro não faz nada');
   /* a vizinha estoura: vale o desta empresa (e o que não é daqui, "nada encontrado") */
   { const real = V.de('girassol').catalogo;
     V.registrar('good', 'catalogo', { buscar: async () => { throw new Error('x'); }, porNome: () => { throw new Error('x'); } });
@@ -334,6 +371,9 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.total, r.tem_mais], [2, false]);
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=produto igual');
   assert.deepStrictEqual(r.itens.map((x) => [x.nome, x.empresa]), [['Produto igual (Girassol)', undefined]]);
+  /* …e isso NÃO depende do texto buscado (Codex #1073): o texto que só casa com o nome da GOOD não traz o SKU que a Girassol tem */
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=(good)'); assert.deepStrictEqual(r.itens, [], 'o SKU IGUAL é da Girassol aqui, em qualquer busca');
+  r = await cd.pedir('/buscar-produto-nome?vizinha=1&q=(girassol)'); assert.deepStrictEqual(r.itens, []);
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=disco');
   assert.deepStrictEqual(r.itens, [{ sku: 'GOOD-9', nome: 'Disco da GOOD', id: 91, ean: '7890000000028', img: 'https://d/9.png', empresa: 'good', empresa_nome: 'GOOD' }]);
   /* em partes (o cursor) continua valendo na lista junta */
@@ -387,6 +427,23 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(tudo) && /<span class="ids">SKU GIRA-1/.test(tudo), 'todo o estoque');
     const hist = INV.historicoHtml([{ id: '1', tipo: 'contagem', quando: 'x', quem: 'joao', sku: 'GOOD-9', nome: 'Disco', empresa: 'good', empresa_nome: 'GOOD', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 3 }] }], {});
     assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(hist), 'o histórico'); }
+  /* O MESMO SKU NAS DUAS EMPRESAS SÃO DOIS PRODUTOS (Codex #1073): a etiqueta leva a dona; o histórico pega a foto e o EAN
+     do produto DA DONA da linha; o prédio conta dois SKUs; e a etiqueta que precisa confirmar o cadastro pergunta à dona */
+  { assert.deepStrictEqual([INV.chaveDona({ sku: 'ab-1' }), INV.chaveDona({ sku: 'Ab-1', empresa: 'good' }), INV.chaveDona(null)], ['|AB-1', 'good|AB-1', '|']);
+    assert.ok(INV.botaoEtiqueta({ sku: 'A', ean: '1', empresa: 'good' }).includes('data-nome="" data-empresa="good" aria-label=') && !INV.botaoEtiqueta({ sku: 'A', ean: '1' }).includes('data-empresa') &&
+      INV.botaoEtiqueta({ sku: 'A', empresa: 'g"<' }).includes('data-empresa="g&quot;&lt;"'), 'o botão da etiqueta leva a dona (escapada); o que é daqui, nada');
+    const dois = INV.indexar([{ sku: 'IGUAL', nome: 'Da Girassol', ean: '111', locais: [{ endereco: 'A-01-01-01', qtd: 5 }] }, { sku: 'IGUAL', nome: 'Da GOOD', ean: '222', empresa: 'good', empresa_nome: 'GOOD', locais: [{ endereco: 'A-01-01-01', qtd: 3 }] }]);
+    assert.deepStrictEqual([dois.porPredio['A-01'].skus, INV.somar(dois, ['A-01-01-01']).skus, INV.somar(dois, ['A-01-01-01']).unidades], [2, 2, 8], 'dois produtos, não um');
+    const doSku = {}; for (const p of dois.produtos) doSku[INV.chaveDona(p)] = p;
+    const linha = (emp) => Object.assign({ id: '1', tipo: 'contagem', quando: 'x', quem: 'joao', sku: 'IGUAL', nome: 'x', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 3 }] }, emp ? { empresa: emp, empresa_nome: 'GOOD' } : {});
+    const hh = (emp) => INV.historicoHtml([linha(emp)], { produto: (sku, l) => doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });
+    assert.ok(hh('good').includes('· EAN 222') && /data-ean="222" data-nome="x" data-empresa="good"/.test(hh('good')), 'a linha da GOOD: o EAN e a etiqueta da GOOD');
+    assert.ok(hh().includes('· EAN 111') && /data-ean="111" data-nome="x" aria-label/.test(hh()), 'a linha da Girassol: os da Girassol');
+    assert.ok(HTML.includes("for (const p of ((indice && indice.produtos) || [])) doSku[INV.chaveDona(p)] = p;") && HTML.includes("produto: (sku, l) => doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });"), 'a tela procura por dona + SKU');
+    assert.ok(HTML.includes("let p = Object.assign({ sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});") &&
+      HTML.includes("const contado = indice && indice.produtos.find(x => INV.chaveDona(x) === chave);") &&
+      HTML.includes("const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));") &&
+      HTML.includes("String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');"), 'imprimir: a dona do botão vai até o cadastro, e produto de outra dona é recusado'); }
   /* a vizinha fora do ar aparece na tela (posição, estoque todo e histórico) */
   assert.ok(HTML.includes("avisoVizinha(atual.vizinha) + avisoAguardando(") && HTML.includes("vizinha: j.vizinha || null }; escolhido = null;\n    msg('msgIr', '');") && HTML.includes("itens: j.itens || [], vizinha: j.vizinha || null }; escolhido = null;") &&
     HTML.includes("const semVizinha = !erroTudo && vizinhaTudo && vizinhaTudo.erro;") && HTML.includes("a.hidden = !erroTudo && !semVizinha;") && HTML.includes("(j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da '"));

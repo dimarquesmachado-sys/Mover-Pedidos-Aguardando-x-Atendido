@@ -15,7 +15,7 @@
   {
    "nome": "i2 o mesmo SKU conta duas vezes no prédio",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "if (!r._sku[it.sku]) { r._sku[it.sku] = 1; r.skus++; }",
+   "de": "if (!r._sku[k]) { r._sku[k] = 1; r.skus++; }",
    "para": "r.skus++;"
   },
   {
