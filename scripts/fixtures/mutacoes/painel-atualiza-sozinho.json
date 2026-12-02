@@ -1,0 +1,159 @@
+{
+ "origem": "O painel se atualiza sozinho quando sai versão nova (02/12 — o dono, com o print do computador do estoquista ainda com os botões de antes, \"ui b113\": \"tem q mudar o nome do botão… o botão Localização some. Fica só 1 botão pra esse grupo. ver nos demais funcionários e no da girassol tb\")",
+ "_nota": "painel-galpao.js (a impressão digital e o trecho no lugar do marcador), rotas-comuns.js (a /lista diz a do painel servido), painel-atualiza-sozinho.js (painelOcupado/verVersaoDoPainel/avisoPainelNovo) e painel-galpao.html (a chamada depois da /lista)",
+ "testes": [
+  "scripts/teste-painel-atualiza-sozinho.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a impressão digital não depende do painel",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  return html.replace(TOKEN_VERSAO, crypto.createHash('sha1').update(html).digest('hex').slice(0, 12));",
+   "para": "  return html.replace(TOKEN_VERSAO, crypto.createHash('sha1').update('x').digest('hex').slice(0, 12));"
+  },
+  {
+   "nome": "a2 a marca não é trocada",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  return html.replace(TOKEN_VERSAO, crypto.createHash('sha1').update(html).digest('hex').slice(0, 12));",
+   "para": "  return html;"
+  },
+  {
+   "nome": "a3 a leitura aceita a marca crua",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "const m = /const PAINEL_VERSAO = '([0-9a-f]{12})';/.exec(",
+   "para": "const m = /const PAINEL_VERSAO = '([0-9a-f_A-Z]{12,17})';/.exec("
+  },
+  {
+   "nome": "b1 a /lista não diz a versão",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        painel_versao: versaoDoPainelServido(),",
+   "para": "        painel_versao: null,"
+  },
+  {
+   "nome": "b2 a /lista diz a de outro painel (sem o galpão)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "PG.painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao }));",
+   "para": "PG.painelDaEmpresa(painelMarca(), { galpao: false }));"
+  },
+  {
+   "nome": "c1 recarrega com pedido aberto",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')"
+  },
+  {
+   "nome": "c2 recarrega com a caixa aberta",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || tem('sep', 'on') || tem('lightbox', 'show')"
+  },
+  {
+   "nome": "c3 recarrega com a busca preenchida",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "!!(($('busca')||{}).value||'').trim() || ",
+   "para": "false || "
+  },
+  {
+   "nome": "c4 recarrega com campo digitado",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "!!(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.value);",
+   "para": "false;"
+  },
+  {
+   "nome": "c5 recarrega de novo pra mesma versão",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  if(guarda && ja !== v && !painelOcupado()){",
+   "para": "  if(guarda && !painelOcupado()){"
+  },
+  {
+   "nome": "c6 recarrega sem ter como guardar",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  if(guarda && ja !== v && !painelOcupado()){",
+   "para": "  if(ja !== v && !painelOcupado()){"
+  },
+  {
+   "nome": "c7 recarrega mesmo sem conseguir gravar",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "    try{ sessionStorage.setItem('painel_recarregou_para', v); }catch(e){ avisoPainelNovo('🔄 Saiu versão nova do painel — aperte Ctrl + Shift + R'); return; }",
+   "para": "    try{ sessionStorage.setItem('painel_recarregou_para', v); }catch(e){ }"
+  },
+  {
+   "nome": "c8 a versão igual também recarrega",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  if(!v || v === PAINEL_VERSAO){ avisoPainelNovo(''); return; }",
+   "para": "  if(!v){ avisoPainelNovo(''); return; }"
+  },
+  {
+   "nome": "c9 o aviso não some",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  if(!txt){ if(el) el.remove(); return; }",
+   "para": "  if(!txt){ return; }"
+  },
+  {
+   "nome": "c10 dois avisos",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  if(!el){ el = document.createElement('div');",
+   "para": "  if(true){ el = document.createElement('div');"
+  },
+  {
+   "nome": "c11 recarrega com a gaveta da separação aberta (Codex #1082)",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || modalAberto() || tem('lightbox', 'show')"
+  },
+  {
+   "nome": "c12 recarrega com a foto aberta",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on')"
+  },
+  {
+   "nome": "c13 a gaveta pela classe errada",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  return !!pedidoAtual || modalAberto() || tem('sep', 'on') || tem('lightbox', 'show')",
+   "para": "  return !!pedidoAtual || modalAberto() || tem('sep', 'show') || tem('lightbox', 'show')"
+  },
+  {
+   "nome": "c14 recarrega com a senha digitada",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "    || !!(lb && lb.classList && !lb.classList.contains('hide') && (($('loginSenha')||{}).value||''))",
+   "para": "    || false"
+  },
+  {
+   "nome": "c15 a tela de entrar conta como ocupada mesmo sem nada digitado",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "    || !!(lb && lb.classList && !lb.classList.contains('hide') && (($('loginSenha')||{}).value||''))",
+   "para": "    || !!(lb && lb.classList && !lb.classList.contains('hide'))"
+  },
+  {
+   "nome": "c16 a tela de entrar escondida conta como aberta",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "    || !!(lb && lb.classList && !lb.classList.contains('hide') && (($('loginSenha')||{}).value||''))",
+   "para": "    || !!(lb && lb.classList && (($('loginSenha')||{}).value||''))"
+  },
+  {
+   "nome": "c17 sem os elementos na página quebra",
+   "arquivo": "lib/checkout/painel/painel-atualiza-sozinho.js",
+   "de": "  const tem = (id, cls) => { const el = $(id); return !!(el && el.classList && el.classList.contains(cls)); };",
+   "para": "  const tem = (id, cls) => $(id).classList.contains(cls);"
+  },
+  {
+   "nome": "d1 a página não confere a versão",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    verVersaoDoPainel(d.painel_versao);   /* 02/12: saiu painel novo? se atualiza sozinho */\n",
+   "para": "\n"
+  },
+  {
+   "nome": "d2 o trecho não entra no painel (fica o marcador)",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, () => painelAtualiza);",
+   "para": "    _modelo = h;"
+  },
+  {
+   "nome": "d3 o trecho entra no lugar errado (no fim)",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, () => painelAtualiza);",
+   "para": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, '').replace('</script>\\n</body>', () => painelAtualiza + '</script>\\n</body>');"
+  }
+ ]
+}
