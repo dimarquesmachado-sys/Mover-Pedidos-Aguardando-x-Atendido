@@ -1,0 +1,39 @@
+{
+ "origem": "Mapa do galpão (02/12 — o dono): \"os portões são na mesma linha, tem que ajustar um pouquinho os porta-paletes prédios C e D e empurrar um pouquinho pra trás, pra levar o porta-palete F-01 um pouco mais retraído\" e \"o banheiro é mais curto, ele termina ali onde acaba o porta-palete E-01. Daí você consegue aproximar mais todo o bloco ali da rua G H estacionamento, encostando no porta-paletes E-01 E-03 portão\"",
+ "_nota": "docs/planta-galpao-desenho.html (o desenho, agora no repositório) e lib/checkout/painel/planta-galpao.html (o que o gerador tira dele)",
+ "testes": [
+  "scripts/teste-gerar-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 a planta da tela com os portões de baixo fora da linha do de cima",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "<div style=\"position: absolute; left: 1005px; top: 660px; width: 34px; height: 244px;",
+   "para": "<div style=\"position: absolute; left: 1070px; top: 660px; width: 34px; height: 244px;"
+  },
+  {
+   "nome": "g2 o desenho mudou e a planta da tela não foi gerada de novo (portões)",
+   "arquivo": "docs/planta-galpao-desenho.html",
+   "de": "<div style=\"position: absolute; left: 1005px; top: 660px; width: 34px; height: 244px;",
+   "para": "<div style=\"position: absolute; left: 1070px; top: 660px; width: 34px; height: 244px;"
+  },
+  {
+   "nome": "g3 o desenho com o banheiro comprido de antes",
+   "arquivo": "docs/planta-galpao-desenho.html",
+   "de": "<div style=\"position: absolute; left: 982px; top: 151px; width: 52px; height: 70px;",
+   "para": "<div style=\"position: absolute; left: 982px; top: 151px; width: 80px; height: 70px;"
+  },
+  {
+   "nome": "g4 a planta da tela com o botão do F-01 no lugar de antes",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"F-01\" aria-label=\"F-01\" aria-pressed=\"false\" style=\"left: 885px;",
+   "para": "data-predio=\"F-01\" aria-label=\"F-01\" aria-pressed=\"false\" style=\"left: 950px;"
+  },
+  {
+   "nome": "g5 a planta da tela com o estacionamento longe do portão",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "<div style=\"position: absolute; left: 1044px; top: 328px; width: 140px; height: 310px;",
+   "para": "<div style=\"position: absolute; left: 1076px; top: 328px; width: 140px; height: 310px;"
+  }
+ ]
+}

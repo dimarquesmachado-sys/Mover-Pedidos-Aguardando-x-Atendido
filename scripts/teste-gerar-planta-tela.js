@@ -70,4 +70,20 @@ assert.strictEqual(erro(base.concat('<script>x()</script>')), 'o desenho tem <sc
 assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, '', '{{LOGO}}'))), 'o desenho tem <script> ou marcador {{…}}');
 assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, ' background: #123456', 'x'))), 'o desenho tem cor que o tema não conhece: #123456', 'cor nova no desenho: o tema tem que saber dela');
 
+/* 02/12 — o DESENHO de verdade mora no repositório (docs/planta-galpao-desenho.html) e a planta da tela é exatamente o que
+   o gerador tira dele: quem mexer num sem gerar o outro cai aqui. (O dono, 02/12: os portões na mesma linha, as fileiras
+   C/D e o F-01 recuados, o banheiro acabando junto com o E-01 e o bloco G/H + estacionamento encostado.) */
+{ const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '..');
+  const r = gerar(fs.readFileSync(path.join(raiz, 'docs', 'planta-galpao-desenho.html'), 'utf8'));
+  assert.strictEqual(r.html, fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'planta-galpao.html'), 'utf8'), 'a planta da tela não é a que o desenho do repositório gera: rode node scripts/gerar-planta-tela.js docs/planta-galpao-desenho.html');
+  assert.deepStrictEqual([r.predios, r.ruas], [127, 12]);
+  /* as medidas que o dono pediu, no desenho: o portão de cima e os portões de baixo na mesma linha; o F-01 recuado junto */
+  const caixaDe = (txt, n) => { const l = r.html.split('\n').filter((s) => s.includes('>' + txt + '<'))[n || 0], m = l && /^<div style="position: absolute; left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px;/.exec(l); return m ? m.slice(1).map(Number) : null; };
+  const portao = caixaDe('PORTÃO'), portoes = caixaDe('PORTÕES', 0), banheiro = caixaDe('BANHEIRO'), estac = caixaDe('ESTACIONAMENTO');
+  const bt = (c) => { const m = new RegExp('data-predio="' + c + '"[^>]*style="left: (\\d+)px; top: (\\d+)px; width: (\\d+)px; height: (\\d+)px"').exec(r.html); return m.slice(1).map(Number); };
+  assert.deepStrictEqual([portao[0], portoes[0]], [1005, 1005], 'os portões na mesma linha');
+  assert.ok(bt('F-01')[0] + bt('F-01')[2] < portoes[0] && bt('C-01')[0] + bt('C-01')[2] < bt('F-01')[0] && bt('D-02')[0] + bt('D-02')[2] < bt('F-01')[0], 'C-01 e D-02 acabam antes do F-01, e ele antes dos portões');
+  assert.strictEqual(banheiro[0] + banheiro[2], bt('E-01')[0] + bt('E-01')[2] + 2, 'o banheiro acaba junto com o E-01 (a estrutura dele)');
+  assert.ok(estac[0] - (portao[0] + portao[2]) <= 8 && estac[0] > portao[0] + portao[2], 'o estacionamento encostado no portão'); }
+
 console.log('ok — gerador da planta clicável: recorta título/selo/legenda, um botão por prédio (o selo avulso vale pela estrutura), um por rua, e recusa desenho que não entende');
