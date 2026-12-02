@@ -151,6 +151,21 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const f = (await gira.pedir('GET', '/localizacao-historico?q=GIRA-2')).corpo;
     assert.deepStrictEqual(f.linhas.map((x) => x.sku), ['GIRA-2'], 'o filtro vale nas duas'); }
 
+  /* Codex #1073: histórico com MAIS de 1.000 linhas numa empresa (o teto de cada pedido) segue alcançável, página a página */
+  { const N = 2500, quatro = (n) => String(n).padStart(4, '0');
+    const longa = Array.from({ length: N }, (_, i) => ({ id: 'L' + i, tipo: 'contagem', quando: '2020-01-01T00:00:' + quatro(N - i), sku: 'LONGA-' + i, celulas: [] }));
+    const falsa = { id: 'good', nome: 'GOOD', local: { atender: async (quem, rota, method, params) => { const lim = Math.min(1000, Number(params.limite) || 200), pu = Number(params.pular) || 0;
+      return { st: 200, corpo: { ok: true, linhas: longa.slice(pu, pu + lim).map((x) => Object.assign({}, x)), mais: longa.length > pu + lim, inteiro: true } }; } } };
+    const g2 = empresa('girassol', { vizinha: () => falsa });
+    const minhas = (await g2.pedir('GET', '/localizacao-historico?limite=1000')).corpo.linhas.filter((x) => !/^L\d+$/.test(x.id)).length;
+    for (const pular of [0, 900, 1000, 1500, 2400]) {
+      const c = (await g2.pedir('GET', '/localizacao-historico?limite=100&pular=' + pular)).corpo, de = Math.max(0, pular - minhas);
+      if (pular >= minhas) assert.deepStrictEqual(c.linhas.map((x) => x.id), longa.slice(de, de + 100).map((x) => x.id), 'pular=' + pular);
+      assert.strictEqual(c.mais, pular + 100 < minhas + N, 'mais com pular=' + pular);
+    }
+    const fim = (await g2.pedir('GET', '/localizacao-historico?limite=100&pular=' + (minhas + N - 50))).corpo;
+    assert.deepStrictEqual([fim.linhas.length, fim.mais], [50, false], 'o fim da lista é dito'); }
+
   /* o ↩️ DESFAZER: o último lançamento da PESSOA entre as duas contagens; desfaz na contagem da dona */
   r = await gira.pedir('GET', '/localizacao-desfazer');
   assert.deepStrictEqual([r.st, r.corpo.ultimo.sku, r.corpo.ultimo.tipo, r.corpo.ultimo.empresa, r.corpo.ultimo.empresa_nome], [200, 'GOOD-9', 'mover', 'good', 'GOOD'], 'o mais novo é o mover do produto da GOOD');
@@ -291,6 +306,9 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* o mesmo SKU nas duas: quem está logado na Girassol recebe o da Girassol; na GOOD, o da GOOD */
   r = await cg.pedir('/buscar-produto?vizinha=1&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (Girassol)', undefined]);
   r = await cd.pedir('/buscar-produto?vizinha=1&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (GOOD)', undefined]);
+  /* Codex #1073: a etiqueta de uma linha DA vizinha pede `empresa=<dela>`: nunca devolve o produto daqui de mesmo SKU */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&empresa=good&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa, cg.log.length], ['Produto igual (GOOD)', 'good', 0], 'só a dela — o catálogo daqui nem é consultado');
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&empresa=good&q=GIRA-1'); assert.strictEqual(r.ok, false, 'um SKU só daqui não é achado como se fosse da vizinha');
   /* da GOOD pra Girassol é o espelho */
   r = await cd.pedir('/buscar-produto?vizinha=1&q=GIRA-1'); assert.deepStrictEqual([r.produto.sku, r.produto.empresa, r.produto.empresa_nome], ['GIRA-1', 'girassol', 'Girassol']);
   /* EAN da vizinha (bipado): acha pelo índice DELA antes dos filtros de EAN do Bling desta empresa (lentos, na cota dela) */
@@ -334,6 +352,9 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.total, r.tem_mais], [2, false]);
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=produto igual');
   assert.deepStrictEqual(r.itens.map((x) => [x.nome, x.empresa]), [['Produto igual (Girassol)', undefined]]);
+  /* Codex #1073: mesmo SKU nas duas, nome diferente: o texto que casa SÓ com o da vizinha não a faz vencer — o SKU é decidido pelo catálogo inteiro daqui */
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=(good)');
+  assert.deepStrictEqual(r.itens.map((x) => x.sku), [], 'IGUAL é da Girassol, ache-se pelo texto que for');
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=disco');
   assert.deepStrictEqual(r.itens, [{ sku: 'GOOD-9', nome: 'Disco da GOOD', id: 91, ean: '7890000000028', img: 'https://d/9.png', empresa: 'good', empresa_nome: 'GOOD' }]);
   /* em partes (o cursor) continua valendo na lista junta */

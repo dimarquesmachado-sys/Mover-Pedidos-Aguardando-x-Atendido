@@ -1246,8 +1246,9 @@ async function carregarHistorico(como){
     histLinhas = histLinhas.concat(j.linhas || []);
     /* a foto e o EAN de cada produto vêm do estoque contado de hoje (o histórico guarda só o SKU e o nome) */
     const doSku = {};
-    for (const p of ((indice && indice.produtos) || [])) doSku[String(p.sku).toUpperCase()] = p;
-    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku) => doSku[String(sku || '').toUpperCase()] || null });
+    /* Codex #1073: a chave leva a DONA — o mesmo SKU nas duas empresas pode ter EAN diferente */
+    for (const p of ((indice && indice.produtos) || [])) doSku[String(p.empresa || '') + '|' + String(p.sku).toUpperCase()] = p;
+    $('hist').innerHTML = INV.historicoHtml(histLinhas, { quando, produto: (sku, emp) => doSku[String(emp || '') + '|' + String(sku || '').toUpperCase()] || null });
     msg('resumoHist', histLinhas.length ? histLinhas.length + (histLinhas.length === 1 ? ' lançamento' : ' lançamentos') + (j.mais ? ' — os mais novos; tem mais antigos' : '') + (j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da ' + (j.vizinha.nome || 'outra empresa') + ' (' + j.vizinha.erro + ')' : '')
       : filtro ? 'Nenhum lançamento com "' + filtro + '".' : 'Nenhum lançamento ainda.');
     $('btHistMais').hidden = !j.mais;
@@ -1378,15 +1379,16 @@ async function imprimirDoMapa(bt){
   if (bt.disabled) return;
   bt.disabled = true;
   try {
-    let p = { sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean };
-    /* No histórico pode haver só o SKU. Aproveita a contagem da empresa, ou confirma o cadastro antes de imprimir. */
+    const dona = bt.dataset.empresa || '';   /* Codex #1073: de quem é o produto ('' = desta empresa) */
+    let p = { sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean, empresa: dona };
+    /* No histórico pode haver só o SKU. Aproveita a contagem da empresa DONA, ou confirma o cadastro dela antes de imprimir. */
     if (!p.ean && p.sku) {
       const sku = p.sku.toUpperCase();
-      const contado = indice && indice.produtos.find(x => x.sku.toUpperCase() === sku);
+      const contado = indice && indice.produtos.find(x => x.sku.toUpperCase() === sku && String(x.empresa || '') === dona);
       if (contado && contado.ean) p = contado;
       else if (bt.closest('#hist') || !p.nome) {
-        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));
-        if (!j.produto || String(j.produto.sku).toUpperCase() !== sku) throw new Error('O SKU não confere com o cadastro.');
+        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + (dona ? '&empresa=' + encodeURIComponent(dona) : ''));
+        if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || String(j.produto.empresa || '') !== dona) throw new Error('O SKU não confere com o cadastro.');
         p = j.produto;
       }
     }

@@ -177,8 +177,8 @@
   {
    "nome": "l18 o histórico só desta empresa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const todas = a.corpo.linhas.concat(okB ? b.corpo.linhas.map((l) => carimbar(l, v)) : []);",
-   "para": "      const todas = a.corpo.linhas.concat([]);"
+   "de": "      const todas = a.linhas.concat(okB ? b.linhas.map((l) => carimbar(l, v)) : []);",
+   "para": "      const todas = a.linhas.concat([]);"
   },
   {
    "nome": "l19 o histórico sem ordenar as duas",
@@ -201,19 +201,19 @@
   {
    "nome": "l22 o histórico nunca diz que tem mais",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "mais: todas.length > pular + limite || (pede",
-   "para": "mais: (pede"
+   "de": "mais: todas.length > pular + limite || a.mais",
+   "para": "mais: a.mais"
   },
   {
    "nome": "l23 as linhas da vizinha no histórico sem o nome dela",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "b.corpo.linhas.map((l) => carimbar(l, v))",
-   "para": "b.corpo.linhas"
+   "de": "b.linhas.map((l) => carimbar(l, v))",
+   "para": "b.linhas"
   },
   {
    "nome": "l24 o histórico sem dizer que a vizinha faltou",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "vizinha: okB ? info : Object.assign({ erro: (b.corpo && b.corpo.erro) || 'sem resposta' }, info) });",
+   "de": "vizinha: okB ? info : Object.assign({ erro: (b.r && b.r.corpo && b.r.corpo.erro) || 'sem resposta' }, info) });",
    "para": "vizinha: info });"
   },
   {
@@ -273,8 +273,8 @@
   {
    "nome": "l35 o histórico pede página a mais do teto",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const pede = Math.min(H.LIMITE_MAX, pular + limite + 1);",
-   "para": "      const pede = limite;"
+   "de": "const preciso = pular + limite + 1, MAX_PAGINAS = 100;",
+   "para": "const preciso = limite, MAX_PAGINAS = 1;"
   },
   {
    "nome": "c1 a busca por SKU nunca vai à vizinha",
@@ -303,19 +303,19 @@
   {
    "nome": "c5 a vizinha antes da própria empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        prod = await acharProduto(q, 'barato');\n        let pv = prod ? null : await dela('barato');",
-   "para": "        let pv = await dela('barato');\n        prod = pv ? null : await acharProduto(q, 'barato');"
+   "de": "        if (!soDela) prod = await acharProduto(q, 'barato');\n        let pv = prod ? null : await dela('barato');",
+   "para": "        let pv = await dela('barato');\n        if (!soDela) prod = pv ? null : await acharProduto(q, 'barato');"
   },
   {
    "nome": "c6 varre o Bling daqui antes de perguntar à vizinha",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        prod = await acharProduto(q, 'barato');\n        let pv",
-   "para": "        prod = await acharProduto(q, 'tudo');\n        let pv"
+   "de": "        if (!soDela) prod = await acharProduto(q, 'barato');\n        let pv",
+   "para": "        if (!soDela) prod = await acharProduto(q, 'tudo');\n        let pv"
   },
   {
    "nome": "c7 não usa o caminho caro desta empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod && !pv) prod = await acharProduto(q, 'caro');\n",
+   "de": "        if (!soDela && !prod && !pv) prod = await acharProduto(q, 'caro');\n",
    "para": ""
   },
   {
@@ -441,8 +441,8 @@
   {
    "nome": "t4 a etiqueta do histórico só nesta empresa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));",
-   "para": "        const j = await api('/buscar-produto?q=' + encodeURIComponent(p.sku));"
+   "de": "'/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + (dona",
+   "para": "'/buscar-produto?q=' + encodeURIComponent(p.sku) + (dona"
   },
   {
    "nome": "t5 dono() nunca manda a empresa",
@@ -671,6 +671,18 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "esc(p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU '",
    "para": "esc(p.nome || p.sku) + '<span class=\"ids\">' + 'SKU '"
+  },
+  {
+   "nome": "c8 a etiqueta da vizinha cai no produto daqui de mesmo SKU",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const soDela = String(urlObj.searchParams.get('empresa') || '') === viz.id;",
+   "para": "const soDela = false;"
+  },
+  {
+   "nome": "c9 o SKU repetido decidido só pelo que casou com o texto",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "for (const ch of Object.keys(idx)) { const it = idx[ch]; if (it && it.sku) meus.add(String(it.sku).toUpperCase()); }",
+   "para": "for (const it of itens) meus.add(String(it.sku).toUpperCase());"
   }
  ]
 }
