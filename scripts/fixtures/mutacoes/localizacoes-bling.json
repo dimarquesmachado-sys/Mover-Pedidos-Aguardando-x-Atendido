@@ -1,0 +1,321 @@
+{
+ "origem": "02/12/2026 — o dono: \"você consegue me entregar uma relação das localizações todas, e seus respectivos produtos? Ou produto a produto e todas as localizações dele\" e \"vamos pegar o que tem no Bling hoje e depois fazer um de-para\".",
+ "_nota": "lib/checkout/localizacoes-bling.js (a peça), ciclo-empresa.js (a varredura profunda guarda a foto), rotas-separacao.js (as rotas, só admin, e a anotação do que o painel grava), rotas-operacao.js (a ligação) e painel-galpao.html (os botões)",
+ "testes": [
+  "scripts/teste-localizacoes-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 célula que começa com = vira fórmula no Excel",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "  if (/^[=+\\-@\\t\\r]/.test(s)) s = \"'\" + s;\n",
+   "para": ""
+  },
+  {
+   "nome": "b2 só o = é tratado como fórmula",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "/^[=+\\-@\\t\\r]/",
+   "para": "/^[=]/"
+  },
+  {
+   "nome": "b3 aspas dentro da célula não são dobradas",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "s.replace(/\"/g, '\"\"')",
+   "para": "s"
+  },
+  {
+   "nome": "b4 A-10 antes de A-2 (ordem de computador)",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "{ numeric: true, sensitivity: 'base' }",
+   "para": "{ sensitivity: 'base' }"
+  },
+  {
+   "nome": "b5 os sem localização no começo da planilha",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "porLocal.sort((a, b) => (!a.onde - !b.onde) || ORDEM",
+   "para": "porLocal.sort((a, b) => ORDEM"
+  },
+  {
+   "nome": "b6 a anotação do painel cria uma foto sozinha",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "    const d = ler();\n    if (!d) return false;\n    const ja",
+   "para": "    const d = ler() || { feito_em: new Date(agora()).toISOString(), itens: {} };\n    const ja"
+  },
+  {
+   "nome": "b7 a anotação apaga o nome de quem já estava",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "Object.assign({ sku: texto(sku), nome: '', ean: '', kit: false }, ja || {}, {",
+   "para": "Object.assign({ sku: texto(sku), nome: '', ean: '', kit: false }, {"
+  },
+  {
+   "nome": "b8 SKU repetido entra duas vezes (o último vence)",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "if (!k || itens[k] || total >= MAX_ITENS) continue;",
+   "para": "if (!k || total >= MAX_ITENS) continue;"
+  },
+  {
+   "nome": "b9 A-2 e a-2 contam como dois locais",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "locaisDe(it.loc).map((l) => l.toUpperCase())",
+   "para": "locaisDe(it.loc)"
+  },
+  {
+   "nome": "b10 quebra de linha fica dentro do texto",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": ".replace(/[\\u0000-\\u001f\\u007f]+/g, ' ')",
+   "para": ""
+  },
+  {
+   "nome": "b11 texto sem limite de tamanho",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": ".trim().slice(0, MAX_TEXTO); }",
+   "para": ".trim(); }"
+  },
+  {
+   "nome": "b12 a planilha sem o BOM (o Excel erra os acentos)",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "return '\\ufeff' + linhas(por)",
+   "para": "return linhas(por)"
+  },
+  {
+   "nome": "b13 a planilha separada por vírgula",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": ".join(';')).join('\\r\\n')",
+   "para": ".join(',')).join('\\r\\n')"
+  },
+  {
+   "nome": "b14 o resumo não diz quantos o Bling não devolveu",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "sem_detalhe: Math.max(0, Math.floor(Number(d.sem_detalhe) || 0)) };",
+   "para": "sem_detalhe: 0 };"
+  },
+  {
+   "nome": "b15 arquivo estragado vira foto vazia",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "if (!d || typeof d !== 'object' || !d.feito_em || !d.itens || typeof d.itens !== 'object' || Array.isArray(d.itens)) return null;",
+   "para": "if (!d || typeof d !== 'object') return null; d.itens = d.itens && typeof d.itens === 'object' && !Array.isArray(d.itens) ? d.itens : {}; d.feito_em = d.feito_em || 'x';"
+  },
+  {
+   "nome": "b16 kit marcado por qualquer valor",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "loc: texto(x.loc), kit: x.kit === true };",
+   "para": "loc: texto(x.loc), kit: !!x.kit };"
+  },
+  {
+   "nome": "b17 a por produto sai na ordem por localização",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "    if (por === 'produto') {",
+   "para": "    if (por === 'nunca') {"
+  },
+  {
+   "nome": "c1 a varredura rasa também grava a foto (sem ter lido localização)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    if (!idxStatus.abortou && profundo) {\n      try {",
+   "para": "    if (!idxStatus.abortou) {\n      try {"
+  },
+  {
+   "nome": "c2 a varredura abortada grava a foto parcial",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    if (!idxStatus.abortou && profundo) {\n      try {",
+   "para": "    if (profundo) {\n      try {"
+  },
+  {
+   "nome": "c3 produto sem detalhe some sem ser contado",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "            else _locsSemDetalhe++;\n",
+   "para": ""
+  },
+  {
+   "nome": "c4 produto sem detalhe entra com localização vazia",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "            if (det) _locs.push({ sku: sku || '',",
+   "para": "            if (det || !det) _locs.push({ sku: sku || '',"
+  },
+  {
+   "nome": "c5 a foto com o nome cru da variação",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "Object.assign({}, x, { nome: _nomeFinal[x.sku] || x.nome })",
+   "para": "x"
+  },
+  {
+   "nome": "c6 a peça da relação falhando derruba a indexação",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "      } catch (e) { idxStatus.localizacoes_erro = String(e && e.message || e); }\n",
+   "para": "      } catch (e) { throw e; }\n"
+  },
+  {
+   "nome": "c8 a localização lida da listagem (não do detalhe)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "loc: localizacaoDeProduto(det), kit",
+   "para": "loc: localizacaoDeProduto(it), kit"
+  },
+  {
+   "nome": "c9 a conta dos que faltaram não vai pra foto",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": ", { sem_detalhe: _locsSemDetalhe });",
+   "para": ");"
+  },
+  {
+   "nome": "r1 a relação aberta pra qualquer sessão",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "|| p === (prefixo + '/localizacoes-bling.csv')) && !_adminDaRelacao(req)) {",
+   "para": "|| p === (prefixo + '/localizacoes-bling.csv')) && false) {"
+  },
+  {
+   "nome": "r2 a planilha aberta pra qualquer sessão (só o resumo fechado)",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "    if (method === 'GET' && (p === (prefixo + '/localizacoes-bling') || p === (prefixo + '/localizacoes-bling.csv')) && !_adminDaRelacao(req)) {",
+   "para": "    if (method === 'GET' && p === (prefixo + '/localizacoes-bling') && !_adminDaRelacao(req)) {"
+  },
+  {
+   "nome": "r3 sem a regra de admin ligada, todo mundo é admin",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "(typeof handle.souAdmin === 'function' && !!req._op && handle.souAdmin(String(req._op)) === true)",
+   "para": "(typeof handle.souAdmin !== 'function' || (!!req._op && handle.souAdmin(String(req._op)) === true))"
+  },
+  {
+   "nome": "r4 a chave de admin não abre a relação",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "!!req && (req._admKey === true || (typeof",
+   "para": "!!req && ((typeof"
+  },
+  {
+   "nome": "r5 sem foto a planilha sai vazia (200) em vez de dizer o que fazer",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "      if (!r.tem) { json(res, 404,",
+   "para": "      if (false) { json(res, 404,"
+  },
+  {
+   "nome": "r6 a planilha por produto sai por localização",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "urlObj.searchParams.get('por') === 'produto' ? 'produto' : 'local'",
+   "para": "'local'"
+  },
+  {
+   "nome": "r7 gravar pelo painel não atualiza a relação",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "    try { _relacao().anotar(sku, localizacao); } catch (e) {",
+   "para": "    try { void 0; } catch (e) {"
+  },
+  {
+   "nome": "r8 a relação falhando desfaz a resposta da gravação",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "    try { _relacao().anotar(sku, localizacao); } catch (e) { console.warn(`[${tag}] relação das localizações não atualizada (${sku}): ` + (e && e.message || e)); }",
+   "para": "    _relacao().anotar(sku, localizacao);"
+  },
+  {
+   "nome": "r9 a planilha guardada em cache do navegador",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "'Content-Length': corpo.length, 'Cache-Control': 'no-store',",
+   "para": "'Content-Length': corpo.length,"
+  },
+  {
+   "nome": "r10 a planilha abre no navegador em vez de baixar",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "'Content-Disposition': 'attachment; filename=\"localizacoes-bling-'",
+   "para": "'Content-Disposition': 'inline; filename=\"localizacoes-bling-'"
+  },
+  {
+   "nome": "o1 rotas-operacao não liga a regra de admin da relação",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  _rotasSeparacao.souAdmin = _souAdminGalpao;\n",
+   "para": ""
+  },
+  {
+   "nome": "t1 o quadro da relação aparece pro estoquista",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(souAdmin()?'<div id=\"relLoc\"",
+   "para": "(true?'<div id=\"relLoc\""
+  },
+  {
+   "nome": "t2 a varredura completa sem pedir confirmação",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!confirm('Ler as localizações de TODOS os produtos no Bling?",
+   "para": "  if(false && !confirm('Ler as localizações de TODOS os produtos no Bling?"
+  },
+  {
+   "nome": "t3 o botão dispara a varredura RASA (não lê localização)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "indexar-catalogo?profundo=1&op='",
+   "para": "indexar-catalogo?x=1&op='"
+  },
+  {
+   "nome": "t4 a tela não avisa dos produtos que ficaram de fora",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(r.sem_detalhe>0?",
+   "para": "(false?"
+  },
+  {
+   "nome": "x1 a varredura profunda aproveita o detalhe guardado (localização velha)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "            if (profundo && typeof o.produtos.esquecerDetalhe === 'function') o.produtos.esquecerDetalhe(it.id);\n",
+   "para": ""
+  },
+  {
+   "nome": "x2 a varredura rasa também esquece o detalhe (gasta cota)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (profundo && typeof o.produtos.esquecerDetalhe === 'function')",
+   "para": "if (typeof o.produtos.esquecerDetalhe === 'function')"
+  },
+  {
+   "nome": "x3 peça de produtos sem o esquecer derruba a varredura",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (profundo && typeof o.produtos.esquecerDetalhe === 'function')",
+   "para": "if (profundo)"
+  },
+  {
+   "nome": "x4 esquecer não esquece",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "  function esquecerDetalhe(id) { _prodCache.delete(id); }",
+   "para": "  function esquecerDetalhe(id) { }"
+  },
+  {
+   "nome": "x5 esquecer um apaga todos",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "  function esquecerDetalhe(id) { _prodCache.delete(id); }",
+   "para": "  function esquecerDetalhe(id) { _prodCache = new Map(); }"
+  },
+  {
+   "nome": "x6 a peça de produtos não entrega o esquecer",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "limparProdCache, esquecerDetalhe };",
+   "para": "limparProdCache };"
+  },
+  {
+   "nome": "x7 por localização: várias posições viram uma só",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "    return partes.length > 1 && partes.every((x) => RE_ENDERECO.test(x)) ? [...new Set(partes.map((x) => x.toUpperCase()))] : [t];",
+   "para": "    return [t];"
+  },
+  {
+   "nome": "x8 localização antiga com vírgula é separada",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "partes.length > 1 && partes.every((x) => RE_ENDERECO.test(x)) ?",
+   "para": "partes.length > 1 ?"
+  },
+  {
+   "nome": "x9 basta uma parte ser endereço pra separar",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "partes.every((x) => RE_ENDERECO.test(x))",
+   "para": "partes.some((x) => RE_ENDERECO.test(x))"
+  },
+  {
+   "nome": "x10 a mesma posição repetida entra duas vezes",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "[...new Set(partes.map((x) => x.toUpperCase()))]",
+   "para": "partes.map((x) => x.toUpperCase())"
+  },
+  {
+   "nome": "x11 o resumo conta o texto junto como um local",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "locaisDe(it.loc).map((l) => l.toUpperCase())",
+   "para": "[texto(it.loc).toUpperCase()]"
+  },
+  {
+   "nome": "x12 por localização o produto entra só na 1ª posição",
+   "arquivo": "lib/checkout/localizacoes-bling.js",
+   "de": "(it.loc ? locaisDe(it.loc) : [''])",
+   "para": "(it.loc ? locaisDe(it.loc).slice(0, 1) : [''])"
+  }
+ ]
+}
