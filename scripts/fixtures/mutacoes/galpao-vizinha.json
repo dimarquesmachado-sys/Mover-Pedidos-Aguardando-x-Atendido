@@ -177,8 +177,8 @@
   {
    "nome": "l18 o histórico só desta empresa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const todas = a.corpo.linhas.concat(okB ? b.corpo.linhas.map((l) => carimbar(l, v)) : []);",
-   "para": "      const todas = a.corpo.linhas.concat([]);"
+   "de": "      const todas = a.linhas.concat(b.erro ? [] : b.linhas.map((l) => carimbar(l, v)));",
+   "para": "      const todas = a.linhas.concat([]);"
   },
   {
    "nome": "l19 o histórico sem ordenar as duas",
@@ -201,19 +201,19 @@
   {
    "nome": "l22 o histórico nunca diz que tem mais",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "mais: todas.length > pular + limite || (pede",
-   "para": "mais: (pede"
+   "de": "mais: todas.length > pular + limite,",
+   "para": "mais: false,"
   },
   {
    "nome": "l23 as linhas da vizinha no histórico sem o nome dela",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "b.corpo.linhas.map((l) => carimbar(l, v))",
-   "para": "b.corpo.linhas"
+   "de": "b.linhas.map((l) => carimbar(l, v))",
+   "para": "b.linhas"
   },
   {
    "nome": "l24 o histórico sem dizer que a vizinha faltou",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "vizinha: okB ? info : Object.assign({ erro: (b.corpo && b.corpo.erro) || 'sem resposta' }, info) });",
+   "de": "vizinha: b.erro ? Object.assign({ erro: (b.erro.corpo && b.erro.corpo.erro) || 'sem resposta' }, info) : info });",
    "para": "vizinha: info });"
   },
   {
@@ -271,10 +271,34 @@
    "para": "    if (!v || method !== 'GET') return nucleo("
   },
   {
-   "nome": "l35 o histórico pede página a mais do teto",
+   "nome": "l35 o histórico lê só a 1ª página de cada contagem",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const pede = Math.min(H.LIMITE_MAX, pular + limite + 1);",
-   "para": "      const pede = limite;"
+   "de": "        while (mais && linhas.length < preciso) {",
+   "para": "        while (mais && linhas.length < preciso && !primeira) {"
+  },
+  {
+   "nome": "l36 a vizinha que caiu no meio entra pela metade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const todas = a.linhas.concat(b.erro ? [] : b.linhas.map((l) => carimbar(l, v)));",
+   "para": "      const todas = a.linhas.concat(b.linhas.map((l) => carimbar(l, v)));"
+  },
+  {
+   "nome": "l38 a leitura em páginas não para com página vazia",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          mais = r.corpo.mais === true && r.corpo.linhas.length > 0;",
+   "para": "          mais = r.corpo.mais === true;"
+  },
+  {
+   "nome": "l39 cada página pedida além do teto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "limite: String(Math.min(H.LIMITE_MAX, preciso - linhas.length)) }));",
+   "para": "limite: String(preciso) }));"
+  },
+  {
+   "nome": "l40 a página seguinte recomeça do zero",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ pular: String(linhas.length), limite:",
+   "para": "{ pular: '0', limite:"
   },
   {
    "nome": "c1 a busca por SKU nunca vai à vizinha",
@@ -409,6 +433,36 @@
    "para": ""
   },
   {
+   "nome": "c24 o desta empresa só vale quando o nome casa com a busca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const meus = new Set(Object.keys(idx).map((k) => String((idx[k] && idx[k].sku) || '').toUpperCase()));",
+   "para": "const meus = new Set(itens.map((it) => String(it.sku).toUpperCase()));"
+  },
+  {
+   "nome": "c25 a dona pedida é ignorada (volta o desta empresa)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (String(urlObj.searchParams.get('empresa') || '') === viz.id) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "c26 qualquer dona pedida vai pra vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (String(urlObj.searchParams.get('empresa') || '') === viz.id) {",
+   "para": "if (urlObj.searchParams.get('empresa')) {"
+  },
+  {
+   "nome": "c27 o produto pedido à dona sem o nome dela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "json(res, 200, pv ? { ok: true, produto: Object.assign({}, pv, { empresa: viz.id, empresa_nome: viz.nome }) } :",
+   "para": "json(res, 200, pv ? { ok: true, produto: Object.assign({}, pv) } :"
+  },
+  {
+   "nome": "c28 a dona não tem e a busca cai nesta empresa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "          return true;\n        }\n        prod = await acharProduto(q, 'barato');",
+   "para": "          if (pv) return true;\n        }\n        prod = await acharProduto(q, 'barato');"
+  },
+  {
    "nome": "o1 rotas-operacao não entrega a vizinha",
    "arquivo": "lib/checkout/rotas-operacao.js",
    "de": "    empresaId: cfg.id, vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),\n",
@@ -439,10 +493,34 @@
    "para": "    const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);"
   },
   {
-   "nome": "t4 a etiqueta do histórico só nesta empresa",
+   "nome": "t4 a etiqueta do histórico confirma o cadastro sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));",
-   "para": "        const j = await api('/buscar-produto?q=' + encodeURIComponent(p.sku));"
+   "de": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));"
+  },
+  {
+   "nome": "t37 a etiqueta aceita o produto de outra dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " || !mesmoDono(j.produto, p)) throw new Error(",
+   "para": ") throw new Error("
+  },
+  {
+   "nome": "t38 a etiqueta esquece a dona do botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});",
+   "para": "bt.dataset.ean }, {});"
+  },
+  {
+   "nome": "t39 a etiqueta pega o contado da outra empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "indice.produtos.find(x => INV.chaveDona(x) === chave);",
+   "para": "indice.produtos.find(x => x.sku.toUpperCase() === sku);"
+  },
+  {
+   "nome": "t40 o histórico pega a foto/EAN sem olhar a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });",
+   "para": "doSku[INV.chaveDona({ sku })] || null });"
   },
   {
    "nome": "t5 dono() nunca manda a empresa",
@@ -495,8 +573,8 @@
   {
    "nome": "t13 o onde-está sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "encodeURIComponent(p.sku) + donoUrl(p));",
-   "para": "encodeURIComponent(p.sku));"
+   "de": "api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "api('/localizacao-produto?sku=' + encodeURIComponent(p.sku));"
   },
   {
    "nome": "t14 donoUrl nunca manda a empresa",
@@ -635,6 +713,54 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "erroTudo = ''; vizinhaTudo = j.vizinha || null;",
    "para": "erroTudo = ''; vizinhaTudo = null;"
+  },
+  {
+   "nome": "i7 o botão da etiqueta sem a dona",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(p.empresa ? '\" data-empresa=\"' + esc(p.empresa) : '') + ",
+   "para": ""
+  },
+  {
+   "nome": "i8 a dona do botão sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\" data-empresa=\"' + esc(p.empresa) : '')",
+   "para": "'\" data-empresa=\"' + p.empresa : '')"
+  },
+  {
+   "nome": "i9 o mesmo SKU das duas empresas conta um só no prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var k = chaveDona(it); if (!r._sku[k])",
+   "para": "var k = it.sku; if (!r._sku[k])"
+  },
+  {
+   "nome": "i10 o mesmo SKU das duas empresas conta um só na soma",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var k = chaveDona(x); if (!visto[k])",
+   "para": "var k = x.sku; if (!visto[k])"
+  },
+  {
+   "nome": "i11 a chave da dona diferencia a caixa do SKU",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "String((x && x.sku) || '').toUpperCase(); }",
+   "para": "String((x && x.sku) || ''); }"
+  },
+  {
+   "nome": "i12 a chave sem a dona",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "function chaveDona(x) { return String((x && x.empresa) || '') + '|' +",
+   "para": "function chaveDona(x) { return '|' +"
+  },
+  {
+   "nome": "i13 o histórico não passa a linha pra achar o produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var p = doProduto(l.sku, l) || {}",
+   "para": "var p = doProduto(l.sku) || {}"
+  },
+  {
+   "nome": "i14 a etiqueta do histórico sem a dona",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "ean: ean, empresa: l.empresa })",
+   "para": "ean: ean })"
   },
   {
    "nome": "i1 o selo em todo produto",
