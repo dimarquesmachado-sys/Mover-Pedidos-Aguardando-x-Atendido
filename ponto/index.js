@@ -11,7 +11,7 @@
  * Variáveis de ambiente no Render:
  *   PONTO_SUPABASE_URL          (Project Settings > API)
  *   PONTO_SUPABASE_SERVICE_KEY  (service_role — secret)
- *   PONTO_ADMIN_TOKEN           (senha do painel admin)
+ *   PONTO_ADMIN_TOKEN           (senha do painel admin; sem ela o admin fica FECHADO — 01/12)
  *   PONTO_SESSION_SECRET        (opcional; se não setar, usa o PONTO_ADMIN_TOKEN)
  *
  * Não tem cron nem dependência nova (usa node-fetch + crypto nativo).
@@ -52,10 +52,14 @@ async function sbFetch(url, opts = {}, tentativas = 3){
   throw ultimoErro;
 }
 
-const VERSAO_BACK    = 'back v15/11 b6';  // ↑ suba a cada deploy do ponto/index.js
+const VERSAO_BACK    = 'back v01/12 b7';  // ↑ suba a cada deploy do ponto/index.js
 
-const ADMIN_TOKEN    = process.env.PONTO_ADMIN_TOKEN || 'troque-este-token';
-const SESSION_SECRET = process.env.PONTO_SESSION_SECRET || ADMIN_TOKEN;
+/* 01/12 (varredura de segurança): sem PONTO_ADMIN_TOKEN o painel admin abria com a senha padrão que estava escrita AQUI
+   — e este código é público no GitHub. Agora, sem a env, o admin fica FECHADO (adminOk e o login recusam tudo, inclusive
+   token vazio). E a assinatura das sessões (e a semente da foto, que cai nela) não pode virar um valor conhecido: sem
+   segredo configurado, sorteia um por boot — as sessões vencem a cada reinício até alguém configurar as envs. */
+const ADMIN_TOKEN    = process.env.PONTO_ADMIN_TOKEN || '';
+const SESSION_SECRET = process.env.PONTO_SESSION_SECRET || ADMIN_TOKEN || crypto.randomBytes(32).toString('hex');
 const SB_URL = (process.env.PONTO_SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.PONTO_SUPABASE_SERVICE_KEY || '';
 
@@ -280,7 +284,7 @@ async function montarEscalas(funcIds){
 }
 async function buscarPorEmail(email){ const a=await sbGet(`funcionarios?email=ilike.${enc(email)}&ativo=eq.true&select=*`); return a[0]||null; }
 async function funcionarioDoToken(token){ const t=verificarToken(token); if(!t||!t.id) return null; const a=await sbGet(`funcionarios?id=eq.${t.id}&ativo=eq.true&select=*`); const f=a[0]||null; if(!f) return null; if(t.v!==versaoSenha(f.senha_hash)) return null; /* senha resetada/trocada: sessão antiga morre */ return f; }
-function adminOk(req){ return req.headers['x-admin-token']===ADMIN_TOKEN; }
+function adminOk(req){ return !!ADMIN_TOKEN && req.headers['x-admin-token']===ADMIN_TOKEN; }
 function naoAutorizado(res){ json(res,401,{erro:'Não autorizado.'}); return true; }
 
 // ── Rotas ─────────────────────────────────────────────────────────────
@@ -462,7 +466,7 @@ function routes(readBody){
       // ───────── ADMIN ─────────
       if (method==='POST' && p==='/ponto/admin/login') {
         const b=await readBody(req);
-        if(b.token===ADMIN_TOKEN){ json(res,200,{ok:true}); return true; }
+        if(ADMIN_TOKEN && b.token===ADMIN_TOKEN){ json(res,200,{ok:true}); return true; }
         json(res,401,{erro:'Token inválido.'}); return true;
       }
 
