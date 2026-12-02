@@ -10,7 +10,8 @@
       voltou a velha = aviso de Ctrl+Shift+R, sem recarregar de novo; sem como guardar = aviso, sem recarregar.
       Codex #1082: a gaveta da separação aberta (a localização sendo editada — apagada ou com o foco fora), a foto aberta e
       a tela de entrar com a senha digitada também são tela ocupada, com ou sem o foco num campo
-   D. a ligação: a conferência vem depois de cada /lista desenhar a fila, nas três empresas */
+   D. a ligação: a conferência vem depois de cada /lista desenhar a fila, nas três empresas; o trecho mora em
+      painel-atualiza-sozinho.js (o modelo passaria do teto de ~3.000 linhas) e entra uma vez, no lugar do marcador */
 const assert = require('assert');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -52,9 +53,8 @@ assert.strictEqual(PG.painelDaEmpresa(marca('good-checkout-offline')), PG.painel
 
   /* ═══ C ═══ as funções de produção da página */
   const modelo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
-  const i = modelo.indexOf('function painelOcupado(){'), f = modelo.indexOf('\nasync function carregarLista(){');
-  assert.ok(i > 0 && f > i, 'não achei as funções no painel');
-  const codigo = modelo.slice(i, f);
+  const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-atualiza-sozinho.js'), 'utf8');
+  assert.ok(codigo.includes('function painelOcupado(){') && codigo.includes('function verVersaoDoPainel(v){') && codigo.includes('function avisoPainelNovo(txt){'), 'as funções no arquivo delas');
   const rodar = (o) => {
     const corpo = [], guardado = Object.assign({}, o.guardado), els = {};
     const cl = (...tem) => ({ contains: (c) => tem.includes(c) });
@@ -122,10 +122,13 @@ assert.strictEqual(PG.painelDaEmpresa(marca('good-checkout-offline')), PG.painel
 
   /* ═══ D ═══ a ligação */
   assert.ok(modelo.includes("    renderChips();\n    renderLista();\n    verVersaoDoPainel(d.painel_versao);   /* 02/12: saiu painel novo? se atualiza sozinho */\n  }catch(e){"), 'a conferência vem depois de a /lista desenhar a fila');
-  assert.strictEqual(modelo.split('verVersaoDoPainel(').length - 1, 2, 'a função e UMA chamada');
+  assert.strictEqual(modelo.split('verVersaoDoPainel(').length - 1, 1, 'no modelo, UMA chamada (a função vem do arquivo dela)');
+  assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
+  assert.strictEqual(modelo.split('/*{{PAINEL_ATUALIZA}}*/').length, 2, 'o marcador, uma vez');
   for (const p of ['girassol-backup-offline', 'good-checkout-offline', 'amb-checkout-offline']) {
     const h = PG.renderizar(marca(p));
-    assert.ok(h.includes('function verVersaoDoPainel(v){') && /const PAINEL_VERSAO = '[0-9a-f]{12}';/.test(h), p);
+    assert.ok(h.includes(codigo) && h.split('function verVersaoDoPainel(v){').length === 2 && h.split('verVersaoDoPainel(').length === 3 && !h.includes('{{PAINEL_ATUALIZA}}') &&
+      h.indexOf(codigo) < h.indexOf('\nasync function carregarLista(){') && /const PAINEL_VERSAO = '[0-9a-f]{12}';/.test(h), p + ': o trecho inteiro, uma vez, antes do carregarLista');
   }
 
   console.log('✓ teste-painel-atualiza-sozinho: o painel aberto há dias percebe a versão nova pela /lista e se recarrega sozinho com a tela livre — uma vez por versão; ocupado, só o aviso');

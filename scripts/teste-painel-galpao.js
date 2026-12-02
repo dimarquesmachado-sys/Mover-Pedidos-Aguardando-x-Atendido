@@ -176,7 +176,8 @@ function desfazPainelNovo(t) {
   const c = t.indexOf('  .painel-novo{'), cf = t.indexOf('\n', c);
   assert.ok(c > 0 && t.split('  .painel-novo{').length === 2, 'painel que se atualiza: o estilo do aviso não está no painel (uma vez)');
   t = t.slice(0, c) + t.slice(cf + 1);
-  const i = t.indexOf('/* 02/12 — O PAINEL SE ATUALIZA SOZINHO.'), f = t.indexOf('async function carregarLista(){');
+  /* o trecho mora em painel-atualiza-sozinho.js (o modelo passaria do teto de ~3.000 linhas): entra com o cabeçalho dele */
+  const i = t.indexOf('/* lib/checkout/painel/painel-atualiza-sozinho.js — O PAINEL SE ATUALIZA SOZINHO'), f = t.indexOf('async function carregarLista(){');
   assert.ok(i > 0 && f > i && t.slice(i, f).includes('function verVersaoDoPainel(v){') && t.slice(i, f).includes('function avisoPainelNovo(txt){'), 'painel que se atualiza: as funções não estão antes do carregarLista');
   return t.slice(0, i) + t.slice(f);
 }
