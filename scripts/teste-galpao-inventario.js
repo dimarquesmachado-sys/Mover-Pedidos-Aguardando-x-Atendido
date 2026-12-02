@@ -270,7 +270,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   el('planta').ouvintes.click(toque({ predio: 'A-02' }, { disabled: false }));
   assert.deepStrictEqual(vista(t1), ['A-02', null, '▸ Ver o que tem no prédio A-02', null]);
   el('planta').ouvintes.click(toque({ predio: 'A-04' }, { disabled: true }));
-  assert.ok(el('predio').innerHTML.includes('A-02'), 'prédio travado não abre');
+  /* (o prédio ABERTO — o código no cabeçalho do card; o HTML do card também tem os vizinhos, então "tem A-02 nele" não diz qual é) */
+  assert.strictEqual(vista(t1)[0], 'A-02', 'prédio travado não abre');
   /* o nome da rua / um lado no mapa → os prédios dela, acesos */
   el('mapa').ouvintes.click(toque({ grupo: 'E:impar' }));
   assert.ok(el('predio').innerHTML.includes('Rua E · esquerda (ímpares)') && el('predio').innerHTML.includes('data-predio="E-03"'));
@@ -354,8 +355,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   sub.querySelector('.sp').ouvintes.change({ target: { value: 'A-03' } });
   assert.ok(sub.querySelector('.spos').innerHTML.includes('value="A-03-01-01"') && sub.querySelector('.spos').innerHTML.includes('value="A-03-02-02"') && !sub.querySelector('.spos').innerHTML.includes('value="A-03-01-02"'), 'a origem fora da lista');
   sub.querySelector('.q').value = '5'; t3.pedidos.length = 0;
+  sub.querySelector('[data-m]').textContent = '';   /* (o aviso de antes — do "sem digitar" — não pode passar por este) */
   await t3.caixa.salvarMoverProduto(1);
-  assert.ok(/digite quantas vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'mais do que tem lá: não manda');
+  /* (o Mover pergunta antes de mandar: "nada foi mandado" não basta — a caixa também não pode ter aberto) */
+  assert.ok(/digite quantas vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length && !t3.caixaAberta(), 'mais do que tem lá: não manda nem pergunta');
   sub.querySelector('.para').value = 'XYZ'; sub.querySelector('.q').value = '3';
   await t3.caixa.salvarMoverProduto(1);
   assert.ok(/posição de destino/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'destino que não é posição: não manda');
