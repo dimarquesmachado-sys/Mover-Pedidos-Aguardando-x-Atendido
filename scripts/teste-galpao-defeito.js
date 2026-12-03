@@ -148,6 +148,39 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, bom); P.recarregar();
   const ap = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/galpao-aprovar.html'), 'utf8');
   assert.ok(ap.includes('<div class="carta" id="cartaDefeito" hidden>') && ap.includes("$('cartaDefeito').hidden = !def.length && !dados.erro_defeito;"), 'a Aprovação mostra a lista à parte');
 }
+/* ═══ E — 03/12 (Codex #1094, 5ª): o "não está aqui" e o "contado zero" guardam a CONTA em que nasceram ═══
+   Esvaziar o J-13 (apagar o de defeito) e desligar o defeito dele: o zero continua na conta da área de defeito — senão
+   virava uma baixa no GERAL que ninguém contou. O filtro com `conta` usa a guardada; sem conta (ou o registro sem a marca,
+   de antes), o endereço */
+{ const e = GE.criar({ arquivo: path.join(dir, 'est-conta.json') });
+  let j13 = true;
+  const ehDef = (x) => j13 && /^J-13-/.test(x), geral = (x) => !ehDef(x), daDef = (x) => ehDef(x);
+  geral.conta = 'geral'; daDef.conta = 'defeito';
+  const semConta = (x) => !ehDef(x);
+  e.definir({ endereco: 'J-13-01-01', sku: 'z-1', qtd: 2, quem: 'joao', agora: T0, defeito: true });
+  const rz = e.definir({ endereco: 'J-13-01-01', sku: 'z-1', qtd: 0, quem: 'joao', agora: T0 + 1, defeito: true });
+  assert.strictEqual(e.referencia({ sku: 'z-1', id: rz.referencia.id, bling: 5, fila: {} }).ok, true);   /* a foto: o GERAL tinha 5 */
+  e.definir({ endereco: 'J-13-01-02', sku: 'z-2', qtd: 1, quem: 'joao', agora: T0 + 2 });
+  e.definir({ endereco: 'J-13-01-02', sku: 'z-2', qtd: 0, quem: 'joao', agora: T0 + 3 });                       /* sem a marca (de antes) */
+  e.definir({ endereco: 'A-01-01-01', sku: 'z-3', qtd: 0, produto: { nome: 'Z3' }, quem: 'joao', agora: T0 + 4, defeito: false });
+  const ks = (r) => r.produtos.map((p) => p.chave);
+  assert.deepStrictEqual([ks(e.resumo(geral)), ks(e.resumo(daDef))], [['Z-3'], ['Z-1', 'Z-2']], 'com o J-13 de defeito: cada zero na conta dele');
+  j13 = false;   /* o admin desligou o defeito do J-13 */
+  assert.deepStrictEqual([ks(e.resumo(geral)), ks(e.resumo(daDef)), ks(e.resumo(semConta))], [['Z-2', 'Z-3'], ['Z-1'], ['Z-1', 'Z-2', 'Z-3']],
+    'desligado: o zero marcado fica na área de defeito; o sem marca segue o endereço; o filtro sem conta segue o endereço');
+  /* aprovar o GERAL: o "não está aqui" aprovado ganha a conta do GERAL; o de defeito não é tocado */
+  assert.strictEqual(e.fixarReferencias('z-2', 0, T0 + 10, geral).ok, true);
+  assert.strictEqual(e.fixarReferencias('z-1', 0, T0 + 11, geral).ok, true);
+  const dz = JSON.parse(fs.readFileSync(path.join(dir, 'est-conta.json'), 'utf8')).refZero;
+  assert.deepStrictEqual([dz['Z-2'].map((z) => [z.endereco, z.defeito, !!z.aprovado]), dz['Z-1'].map((z) => [z.endereco, z.defeito, !!z.aprovado])],
+    [[['J-13-01-02', false, true]], [['J-13-01-01', true, false]]], 'o aprovado no GERAL com a conta dele; o zero de defeito intacto');
+  assert.strictEqual(dz['Z-1'][0].bling, 5);
+  /* deslocar no GERAL não mexe no zero de defeito */
+  const antes = JSON.stringify(dz['Z-1']);
+  assert.strictEqual(e.deslocarReferencias('z-1', 3, new Date(T0 + 99).toISOString(), geral).ok, true);
+  assert.strictEqual(JSON.stringify(JSON.parse(fs.readFileSync(path.join(dir, 'est-conta.json'), 'utf8')).refZero['Z-1']), antes);
+}
+
 /* ═══ D — 03/12 (Codex #1094): a chave da área de defeito só muda com o prédio VAZIO nas empresas do galpão ═══
    O caso do Codex: 5 aprovados no A-20 e ligar o defeito — o GERAL perdia o produto calado (a aprovação não tinha o que
    lançar e o Bling ficava com os 5). Agora: o que está contado (esta empresa + a vizinha) recusa, com a lista; vazio, muda;

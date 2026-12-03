@@ -157,7 +157,7 @@ function blingFalso() {
     /* contar como a rota da Localização conta: grava e, com `ref`, a foto do Bling daquela hora (o saldo e a fila) */
     const conta = (end, sku, qtd, o2) => {
       o2 = o2 || {};
-      const r = est.definir({ endereco: end, sku, qtd, produto: o2.produto, quem: o2.quem || 'joao', agora: o2.agora == null ? relogio.t : o2.agora });
+      const r = est.definir(Object.assign({ endereco: end, sku, qtd, produto: o2.produto, quem: o2.quem || 'joao', agora: o2.agora == null ? relogio.t : o2.agora }, typeof o2.defeito === 'boolean' ? { defeito: o2.defeito } : {}));
       if (r.ok && o2.ref !== undefined) est.referencia({ sku, id: r.referencia.id, bling: o2.ref, fila: o2.fila });
       return r;
     };
@@ -643,6 +643,28 @@ function blingFalso() {
       } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); }
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
       assert.strictEqual(x.o.ok, true, 'a planta lida de novo: a aprovação volta'); }
+    /* Codex #1094 (5ª): o "não está aqui" da área de defeito (com o Bling GERAL em 5 na foto) fica na conta dela mesmo
+       depois de o admin desligar o defeito do prédio — não vira uma baixa de 5 no GERAL que ninguém contou; o de antes da
+       marca (sem a conta guardada) segue o endereço, como sempre */
+    { let j13 = true;
+      const M2 = mundo(pasta, { dir: path.join(tmp, 'defeito-zero'), ehDefeito: (e) => j13 && /^J-13-/.test(String(e)) });
+      M2.B.add(401, 'ZD-1'); M2.B.saldo['401'] = 5; M2.B.add(402, 'ZD-2'); M2.B.saldo['402'] = 4;
+      M2.conta('J-13-01-01', 'ZD-1', 2, { produto: { nome: 'Zd 1', id: 401 }, ref: 5, defeito: true });
+      M2.conta('J-13-01-01', 'ZD-1', 0, { ref: 5, defeito: true });
+      M2.conta('J-13-01-02', 'ZD-2', 1, { produto: { nome: 'Zd 2', id: 402 }, ref: 4 });
+      M2.conta('J-13-01-02', 'ZD-2', 0, { ref: 4 });   /* (sem a conta: de antes da marca) */
+      const geral = (o) => o.produtos.concat(o.aprovados).map((p) => p.chave).filter((k) => /^ZD-/.test(k)).sort();
+      let y = await M2.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual(geral(y.o), [], 'com o J-13 de defeito: os dois zeros fora do GERAL (na conta dela — a lista dela só mostra o que tem)');
+      j13 = false;
+      y = await M2.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual(geral(y.o), ['ZD-2'], 'desligado o defeito: o zero marcado continua na conta da área de defeito (não vira baixa no GERAL); o sem marca segue o endereço');
+      const d2 = JSON.parse(fs.readFileSync(path.join(tmp, 'defeito-zero', 'galpao-estoque.json'), 'utf8'));
+      assert.deepStrictEqual([d2.refZero['ZD-1'].map((z) => z.defeito), d2.zerados['ZD-1'].defeito, 'defeito' in d2.refZero['ZD-2'][0]], [[true], true, false], 'a conta guardada no registro');
+      /* aprovar a conta da área de defeito não existe; aprovar o GERAL (o ZD-2) não mexe no zero de defeito */
+      x = await M2.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'ZD-2', contado: 0, bling: 4, base: 'contagem', um_a_um: true }] });
+      const d3 = JSON.parse(fs.readFileSync(path.join(tmp, 'defeito-zero', 'galpao-estoque.json'), 'utf8'));
+      assert.deepStrictEqual([x.o.itens[0].ok, d3.refZero['ZD-1'].map((z) => [z.defeito, !!z.aprovado]), d3.refZero['ZD-2'].map((z) => [z.defeito, !!z.aprovado])], [true, [[true, false]], [[false, true]]], 'o aprovado no GERAL ganha a conta dele; o zero de defeito fica como estava'); }
     delete process.env[ENV]; }
 
   /* ═══ C ═══ */

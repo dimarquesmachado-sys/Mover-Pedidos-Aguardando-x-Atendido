@@ -79,7 +79,7 @@
   {
    "nome": "d11 aprovar o GERAL apaga os não está aqui da área de defeito",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "fora = zs.filter((z) => !vale(z.endereco))",
+   "de": "fora = zs.filter((z) => !valeZ(z, z.endereco))",
    "para": "fora = []"
   },
   {
@@ -306,6 +306,110 @@
    "arquivo": "lib/galpao-planta.js",
    "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
    "para": "h.acao === 'defeito' && h.codigo === cod",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d40 o zero segue o endereço mesmo com a conta guardada (Codex #1094, 5ª)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  return (z, endereco) => (z && typeof z.defeito === 'boolean' ? z.defeito === (conta === 'defeito') : vale(endereco));",
+   "para": "  return (z, endereco) => vale(endereco);",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d41 o filtro sem conta usa a conta guardada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (conta !== 'geral' && conta !== 'defeito') return (z, endereco) => vale(endereco);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d42 o \"não está aqui\" nasce sem a conta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      z.push(Object.assign({ endereco }, ref, contaDoZero(o)));",
+   "para": "      z.push(Object.assign({ endereco }, ref));",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-aprovar.js",
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d43 o \"contado zero\" nasce sem a conta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "em: endereco }, contaDoZero(o));",
+   "para": "em: endereco });",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d44 o aprovado no GERAL sem a conta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "fora.concat([Object.assign({ endereco: zerado }, ref, contaDo(filtro))]) : fora;",
+   "para": "fora.concat([Object.assign({ endereco: zerado }, ref)]) : fora;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d45 o fixar usa o endereço pro zero",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const zs = d.refZero[k] || [], fora = zs.filter((z) => !valeZ(z, z.endereco)), dentro = zs.filter((z) => valeZ(z, z.endereco));",
+   "para": "const zs = d.refZero[k] || [], fora = zs.filter((z) => !vale(z.endereco)), dentro = zs.filter((z) => vale(z.endereco));",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d46 o deslocar usa o endereço pro zero",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    for (const r of (d.refZero[k] || [])) if (valeZ(r, r.endereco)) mexer(r);",
+   "para": "    for (const r of (d.refZero[k] || [])) if (vale(r.endereco)) mexer(r);",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d47 o resumo usa o endereço pro contado zero",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!valeZ(z, z.em)) continue;",
+   "para": "      if (!vale(z.em)) continue;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d48 a aprovação não diz a conta de cada filtro",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "  doGeral.conta = 'geral'; daAreaDeDefeito.conta = 'defeito';",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d49 a Localização grava o zero sem a conta da posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const contaDaPosicao = erroDaPlanta() ? {} : { defeito: ehDefeito(e.endereco.codigo) === true };",
+   "para": "        const contaDaPosicao = {};",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d50 com a planta ilegível, o zero nasce com uma conta chutada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const contaDaPosicao = erroDaPlanta() ? {} : { defeito: ehDefeito(e.endereco.codigo) === true };",
+   "para": "        const contaDaPosicao = { defeito: ehDefeito(e.endereco.codigo) === true };",
    "testes": [
     "scripts/teste-galpao-localizacao.js"
    ]
