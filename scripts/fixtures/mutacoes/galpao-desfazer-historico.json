@@ -4,7 +4,8 @@
  "testes": [
   "scripts/teste-galpao-desfazer.js",
   "scripts/teste-galpao-inventario.js",
-  "scripts/teste-galpao-localizacao.js"
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-vizinha.js"
  ],
  "mutacoes": [
   {
@@ -202,8 +203,8 @@
   {
    "nome": "e9 qualquer lançamento encerra o desfazer de todo mundo",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (d.desfaz[u] && d.desfaz[u].chave === k) delete d.desfaz[u];",
-   "para": "if (d.desfaz[u]) delete d.desfaz[u];"
+   "de": "      const l = pilha(d, u).filter((s) => s.chave !== k);",
+   "para": "      const l = [];"
   },
   {
    "nome": "e10 aprovado pelo admin e ainda desfaz",
@@ -226,20 +227,20 @@
   {
    "nome": "e13 desfaz sem conferir o id que a tela mostrou",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (!id || s.id !== id) return { ok: false, mudou: true, erro: 'o seu último",
-   "para": "if (false) return { ok: false, mudou: true, erro: 'o seu último"
+   "de": "    const l = pilha(d, u), i = id ? l.findIndex((x) => x.id === id) : -1;",
+   "para": "    const l = pilha(d, u), i = l.length - 1;"
   },
   {
    "nome": "e14 sem o id desfaz o que tiver",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (!id || s.id !== id) return { ok: false, mudou: true, erro: 'o seu último",
-   "para": "if (id && s.id !== id) return { ok: false, mudou: true, erro: 'o seu último"
+   "de": "    const l = pilha(d, u), i = id ? l.findIndex((x) => x.id === id) : -1;",
+   "para": "    const l = pilha(d, u), i = id ? l.findIndex((x) => x.id === id) : l.length - 1;"
   },
   {
    "nome": "e15 desfaz o lançamento de outra pessoa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const s = d.desfaz[u];\n    if (!s) return { ok: false, nada: true",
-   "para": "    const s = d.desfaz[u] || Object.values(d.desfaz)[0];\n    if (!s) return { ok: false, nada: true"
+   "de": "    const l = pilha(d, u), i = id ? l.findIndex((x) => x.id === id) : -1;",
+   "para": "    const l = pilha(d, u).length ? pilha(d, u) : pilha(d, Object.keys(d.desfaz)[0]), i = id ? l.findIndex((x) => x.id === id) : -1;"
   },
   {
    "nome": "e16 o nome com maiúscula é outra pessoa",
@@ -256,8 +257,8 @@
   {
    "nome": "e18 desfez e continua guardado (desfaz de novo)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    delete d.desfaz[u];\n    if (!gravar(d)) return ERRO_GRAVAR;\n",
-   "para": "    if (!gravar(d)) return ERRO_GRAVAR;\n"
+   "de": "    l.splice(i, 1);\n    if (l.length) d.desfaz[u] = l; else delete d.desfaz[u];",
+   "para": "    if (l.length) d.desfaz[u] = l; else delete d.desfaz[u];"
   },
   {
    "nome": "e19 a linha do desfazer não diz o que desfez",
@@ -358,8 +359,8 @@
   {
    "nome": "e32 o último que aparece é o de outra pessoa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const s = d.desfaz[chaveQuem(quem)];",
-   "para": "const s = Object.values(d.desfaz)[0];"
+   "de": "    const l = pilha(d, chaveQuem(quem));\n    return { ok: true, ultimo:",
+   "para": "    const l = pilha(d, Object.keys(d.desfaz)[0]);\n    return { ok: true, ultimo:"
   },
   {
    "nome": "e33 desfazer um mover apaga os \"não está aqui\" do produto",
@@ -400,8 +401,8 @@
   {
    "nome": "r2 o GET mostra o último de outra pessoa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const r = estoque().ultimoDe(quem);",
-   "para": "const r = estoque().ultimoDe('joao');"
+   "de": "      const r = estoque().desfaziveisDe(quem);",
+   "para": "      const r = estoque().desfaziveisDe('joao');"
   },
   {
    "nome": "r3 a recusa do desfazer não é 409",
@@ -442,8 +443,8 @@
   {
    "nome": "r9 o último ilegível responde 200",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const r = estoque().ultimoDe(quem);\n      json(res, r.ok ? 200 : 500, r);",
-   "para": "const r = estoque().ultimoDe(quem);\n      json(res, 200, r);"
+   "de": "      const r = estoque().desfaziveisDe(quem);   /* 02/12: o último E a lista dos que ainda dá pra desfazer */\n      json(res, r.ok ? 200 : 500, r);",
+   "para": "      const r = estoque().desfaziveisDe(quem);   /* 02/12: o último E a lista dos que ainda dá pra desfazer */\n      json(res, 200, r);"
   },
   {
    "nome": "r10 corpo estragado no desfazer não é 400",
@@ -616,8 +617,8 @@
   {
    "nome": "t7 o botão desfaz sem perguntar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  perguntar({ tipo: 'atencao', titulo: '↩️ Desfazer o seu último lançamento?',",
-   "para": "  desfazer(l); return; perguntar({ tipo: 'atencao', titulo: '↩️ Desfazer o seu último lançamento?',"
+   "de": "  perguntar({ tipo: 'atencao', titulo: oUltimo ? '↩️ Desfazer o seu último lançamento?' : '↩️ Desfazer este lançamento?',",
+   "para": "  desfazer(l); return;\n  perguntar({ tipo: 'atencao', titulo: oUltimo ? '↩️ Desfazer o seu último lançamento?' : '↩️ Desfazer este lançamento?',"
   },
   {
    "nome": "t8 manda desfazer sem o id do lançamento",
@@ -628,8 +629,8 @@
   {
    "nome": "t9 desfez e a barra some calada",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    mostrarUltimo(null, feito, 'ok');\n",
-   "para": "    mostrarUltimo(null);\n"
+   "de": "    mostrarUltimo(resto[0] || null, feito, 'ok', resto);",
+   "para": "    mostrarUltimo(resto[0] || null, null, null, resto);"
   },
   {
    "nome": "t10 não desfez e a tela não diz por quê",
@@ -832,8 +833,8 @@
   {
    "nome": "t61 a barra mudar não passa a vez",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "function mostrarUltimo(l, aviso, tipo){\n  vezUltimo++;\n",
-   "para": "function mostrarUltimo(l, aviso, tipo){\n"
+   "de": "function mostrarUltimo(l, aviso, tipo, lista){\n  vezUltimo++;\n",
+   "para": "function mostrarUltimo(l, aviso, tipo, lista){\n"
   },
   {
    "nome": "t62 o \"mais\" que não veio apaga as linhas que já estavam certas",
@@ -928,8 +929,8 @@
   {
    "nome": "t51 a caixa do desfazer vermelha (como a de apagar)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "perguntar({ tipo: 'atencao', titulo: '↩️ Desfazer o seu último lançamento?',",
-   "para": "perguntar({ tipo: 'perigo', titulo: '↩️ Desfazer o seu último lançamento?',"
+   "de": "  perguntar({ tipo: 'atencao', titulo: oUltimo ? '↩️ Desfazer o seu último lançamento?' : '↩️ Desfazer este lançamento?',",
+   "para": "  perguntar({ tipo: 'perigo', titulo: oUltimo ? '↩️ Desfazer o seu último lançamento?' : '↩️ Desfazer este lançamento?',"
   },
   {
    "nome": "t52 a aba Histórico sai do submenu",
@@ -946,8 +947,8 @@
   {
    "nome": "t53 o aviso do desfeito pintado de erro",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    mostrarUltimo(null, feito, 'ok');\n",
-   "para": "    mostrarUltimo(null, feito, 'erro');\n"
+   "de": "    mostrarUltimo(resto[0] || null, feito, 'ok', resto);",
+   "para": "    mostrarUltimo(resto[0] || null, feito, 'erro', resto);"
   },
   {
    "nome": "v25a o desfazer em cima da coluna das setas (desktop)",
@@ -1044,6 +1045,132 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  $('ultimoAviso').hidden = true; $('ultimo').hidden = true;",
    "para": "  $('ultimoAviso').hidden = true;"
+  },
+  {
+   "nome": "e40 a lista guarda um só por pessoa (o de antes)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (u) d.desfaz[u] = pilha(d, u).concat([s]).slice(-MAX_DESFAZ);",
+   "para": "    if (u) d.desfaz[u] = [s];"
+  },
+  {
+   "nome": "e41 a lista sem teto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (u) d.desfaz[u] = pilha(d, u).concat([s]).slice(-MAX_DESFAZ);",
+   "para": "    if (u) d.desfaz[u] = pilha(d, u).concat([s]);"
+  },
+  {
+   "nome": "e42 a lista do mais velho pro mais novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const lista = pilha(d, chaveQuem(quem)).slice().reverse().map(resumoDoLancamento);",
+   "para": "    const lista = pilha(d, chaveQuem(quem)).map(resumoDoLancamento);"
+  },
+  {
+   "nome": "e43 o arquivo de antes (o objeto) não vira lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    return (Array.isArray(s) ? s : s && typeof s === 'object' ? [s] : []).filter(",
+   "para": "    return (Array.isArray(s) ? s : []).filter("
+  },
+  {
+   "nome": "e44 desfazer tira da lista o lançamento errado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    l.splice(i, 1);",
+   "para": "    l.splice(l.length - 1, 1);"
+  },
+  {
+   "nome": "e45 a foto do Bling só entra no último da lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      for (const s of pilha(d, u)) {",
+   "para": "      for (const s of pilha(d, u).slice(-1)) {"
+  },
+  {
+   "nome": "e46 a rota não dá a lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const r = estoque().desfaziveisDe(quem);",
+   "para": "      const r = estoque().ultimoDe(quem);"
+  },
+  {
+   "nome": "e47 a vizinha fica fora da lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const lista = daLista(m).concat(daLista(o.corpo).map((x) => carimbar(x, v)));",
+   "para": "      const lista = daLista(m);"
+  },
+  {
+   "nome": "e48 a lista das duas fora de ordem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      lista.sort((x, y) => (String(x.quando || '') < String(y.quando || '') ? 1 : String(x.quando || '') > String(y.quando || '') ? -1 : 0));\n      m.lista",
+   "para": "      m.lista"
+  },
+  {
+   "nome": "e49 a tela: o ▴ +N aparece com um só",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  bt.hidden = n < 2;",
+   "para": "  bt.hidden = n < 1;"
+  },
+  {
+   "nome": "e50 a tela: lançou e o do mesmo produto fica na lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " && chaveProdLanc(x) !== chaveProdLanc(ultimoLanc))).slice(0, MAX_LISTA_DESFAZER);",
+   "para": ")).slice(0, MAX_LISTA_DESFAZER);"
+  },
+  {
+   "nome": "e51 a tela: o escolhido na lista desfaz o último",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'desfazer-um') { const x = listaDesfazer[Number(bt.dataset.i)]; if (x) pedirDesfazer(x); }",
+   "para": "  else if (a === 'desfazer-um') pedirDesfazer();"
+  },
+  {
+   "nome": "e52 a tela: desfeito, os outros somem da lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const resto = listaDesfazer.filter((x) => idLanc(x) !== idLanc(l));",
+   "para": "    const resto = [];"
+  },
+  {
+   "nome": "e53 a tela: a lista do servidor é ignorada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (Array.isArray(lista)) listaDesfazer = lista.filter((x) => x && x.id).slice(0, MAX_LISTA_DESFAZER);\n  else if",
+   "para": "  if"
+  },
+  {
+   "nome": "e54 a tela: o ✕ deixa a lista aberta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('ultimoLista').hidden = true; $('ultimoMais').setAttribute('aria-expanded', 'false');\n  ultimoFechado",
+   "para": "  ultimoFechado"
+  },
+  {
+   "nome": "e55 a tela: o ▴ não abre a lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const cx = $('ultimoLista'), abrir = cx.hidden && listaDesfazer.length > 1;",
+   "para": "  const cx = $('ultimoLista'), abrir = false;"
+  },
+  {
+   "nome": "e56 a tela: a caixa diz \"o seu último\" pra um do meio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const oUltimo = !ultimoLanc || idLanc(l) === idLanc(ultimoLanc);",
+   "para": "  const oUltimo = true;"
+  },
+  {
+   "nome": "e57 a tela: no celular a lista cobre as setas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".ultimo-lista{position:fixed;left:10px;right:60px;bottom:78px;width:auto}",
+   "para": ".ultimo-lista{position:fixed;left:10px;right:10px;bottom:78px;width:auto}"
+  },
+  {
+   "nome": "e58 desfeito, a lista não vem de novo do servidor (Codex #1087)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    carregarUltimo(feito, 'ok', true);\n",
+   "para": ""
+  },
+  {
+   "nome": "e59 desfeito e a conferência sem resposta: a barra perde a lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  catch (e) { if (manter) return; ultimo = null; lista = [];",
+   "para": "  catch (e) { ultimo = null; lista = [];"
+  },
+  {
+   "nome": "e60 o desfazer recusado mantém a barra velha quando a conferência não responde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }",
+   "para": "    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro', true); return; }"
   }
  ]
 }

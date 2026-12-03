@@ -159,20 +159,20 @@
   {
    "nome": "l15 o desfazer não olha a contagem da vizinha",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    if (okO && rota === '/localizacao-desfazer' && o.corpo.ultimo && (!m.ultimo || String(o.corpo.ultimo.quando || '') > String(m.ultimo.quando || ''))) m.ultimo = carimbar(o.corpo.ultimo, v);\n",
+   "de": "      m.ultimo = m.lista[0] || null;   /* o último da pessoa: o mais novo das duas */\n",
    "para": ""
   },
   {
    "nome": "l16 o desfazer sempre o da vizinha, mesmo mais velho",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "o.corpo.ultimo && (!m.ultimo || String(o.corpo.ultimo.quando || '') > String(m.ultimo.quando || ''))) m.ultimo",
-   "para": "o.corpo.ultimo) m.ultimo"
+   "de": "      m.ultimo = m.lista[0] || null;",
+   "para": "      m.ultimo = daLista(o.corpo).length ? carimbar(daLista(o.corpo)[0], v) : m.lista[0] || null;"
   },
   {
    "nome": "l17 o último da vizinha sem o carimbo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "m.ultimo = carimbar(o.corpo.ultimo, v);",
-   "para": "m.ultimo = o.corpo.ultimo;"
+   "de": "daLista(o.corpo).map((x) => carimbar(x, v))",
+   "para": "daLista(o.corpo)"
   },
   {
    "nome": "l18 o histórico só desta empresa",
@@ -189,8 +189,8 @@
   {
    "nome": "l20 o histórico do mais velho pro mais novo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "(String(x.quando || '') < String(y.quando || '') ? 1 : String(x.quando || '') > String(y.quando || '') ? -1 : 0)",
-   "para": "(String(x.quando || '') < String(y.quando || '') ? -1 : String(x.quando || '') > String(y.quando || '') ? 1 : 0)"
+   "de": "todas.sort((x, y) => (String(x.quando || '') < String(y.quando || '') ? 1 : String(x.quando || '') > String(y.quando || '') ? -1 : 0))",
+   "para": "todas.sort((x, y) => (String(x.quando || '') < String(y.quando || '') ? -1 : String(x.quando || '') > String(y.quando || '') ? 1 : 0))"
   },
   {
    "nome": "l21 o histórico não pagina (sempre do começo)",
