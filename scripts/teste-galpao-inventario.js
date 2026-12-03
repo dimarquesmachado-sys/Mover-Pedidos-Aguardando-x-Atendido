@@ -794,10 +794,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* 📋 escolher: prédio → nível → posição */
   const t4 = montar({ rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'G-03-02-01', tipo: 'estante', nivel: 2 }, itens: [] }) } });
   await folga();
-  /* a posição vazia também tem a barra (a conta zerada) e, embaixo dela, o "nada contado" */
+  /* a posição vazia também tem a barra (a conta zerada) e, embaixo dela, dentro da caixa azul, o "nenhum produto" */
   t4.clicar({ acao: 'abrir', end: 'G-03-02-01' }, { dentroDe: t4.el('detalhe') }); await folga();
-  { const hv = t4.el('local').innerHTML, ib = hv.indexOf('<div class="na-posicao">📦 Já está nesta posição <span>0 produtos · 0 un.</span></div>');
-    assert.ok(ib > hv.indexOf('<div id="escolha"></div></div>') && hv.indexOf('<div class="msg">Nada contado aqui ainda.</div>') > ib, hv.slice(0, 900)); }
+  { const hv = t4.el('local').innerHTML, ib = hv.indexOf('<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">0 produtos · 0 un.</span></div>');
+    assert.ok(ib > hv.indexOf('<div id="escolha"></div></div>') && hv.indexOf('<div class="msg">Nenhum produto nesta posição.</div></div>') > ib && hv.endsWith('<div class="msg">Nenhum produto nesta posição.</div></div>'), hv.slice(0, 900));
+    assert.ok(hv.includes('<span class="cod">G-03-02-01</span><span class="tipo">Estante · Prateleira 02</span>'), 'a estante: Prateleira com 2 dígitos'); }
   t4.el('sPredio').value = 'G-03'; t4.el('sPredio').ouvintes.change();
   assert.ok(t4.el('sPos').innerHTML.includes('value="N:5"') && t4.el('predio').innerHTML.includes('<span class="cod">G-03</span>'));
   assert.deepStrictEqual(vista(t4), ['G-03', null, '▸ Ver TODOS os produtos do prédio', null]);
@@ -897,15 +898,20 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '/localizacao-mover': (p) => ({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     const h2 = t.el('local').innerHTML;
-    assert.ok(h2.indexOf('<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">A-02-01-02</span><span class="tipo">porta-palete · nível 01 · apartamento 02 (direita) · 1 produto · 7 un.</span>') === 0, h2.slice(0, 260));
+    /* 03/12 — o card mais enxuto (o desenho do dono): numa linha o 📦, a posição com o tipo, o nível e o Apto embaixo ("ao
+       invés de escrever Apartamento, dá pra escrever Apto"), e o campo de buscar com o Buscar */
+    assert.ok(h2.indexOf('<div class="pos-topo"><span class="pos-ico" aria-hidden="true">📦</span><div class="pos-id"><span class="cod">A-02-01-02</span><span class="tipo">Porta-palete · Nível 01 · Apto 02 (direita)</span></div>' +
+      '<div class="linha pos-busca"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off" aria-label="Produto pra lançar nesta posição"><button class="principal" data-acao="buscar">Buscar</button></div></div>') === 0, h2.slice(0, 260));
+    assert.ok(!/Apartamento|apartamento/.test(h2) && !h2.includes('carta-tit'), 'sem o título comprido e sem "apartamento" no card');
     /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
        da posição. senão parece q o q foi buscado já é o produto dentro da posição": o campo, a mensagem e o produto achado
        ficam DENTRO da caixa de lançar; a barra 📦 Já está nesta posição (com a conta) vem depois dela e antes do 1º produto */
-    { const zona = '<div class="zona-lancar"><div class="zona-tit">➕ Lançar produto nesta posição</div><div class="linha"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off"><button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
-      const barra = '<div class="na-posicao">📦 Já está nesta posição <span>1 produto · 7 un.</span></div>';
+    { const zona = '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div><div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
+      const barra = '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">1 produto · 7 un.</span></div>';
       const iz = h2.indexOf(zona), ib = h2.indexOf(barra), ii = h2.indexOf('<div class="item com-formas" data-i="0">');
-      assert.ok(iz > 0 && ib === iz + zona.length && ii > ib && h2.split('class="zona-lancar"').length === 2 && h2.split('class="na-posicao"').length === 2, 'a caixa de lançar, depois a barra, depois os produtos: ' + h2.slice(0, 900));
-      assert.ok(HTML.includes('  .zona-lancar{border:1px dashed var(--girassol);') && HTML.includes('  .na-posicao{margin:14px 0 2px;padding:7px 10px;border-radius:8px;background:var(--carta2);border-left:4px solid var(--girassol);'), 'a caixa tracejada e a barra com a faixa do lado'); }
+      assert.ok(iz > 0 && ib === iz + zona.length && ii > ib && h2.endsWith('</div></div>') && h2.split('class="zona-lancar"').length === 2 && h2.split('class="na-posicao"').length === 2, 'a caixa de lançar, depois a caixa azul com a barra e os produtos DENTRO dela: ' + h2.slice(0, 900));
+      assert.ok(HTML.includes('  .zona-lancar{margin-top:12px;border:1px solid var(--borda-caixa);') && HTML.includes('  .ja-esta{margin-top:14px;border:1px solid rgba(76,155,232,.5);border-left:4px solid var(--ja-esta);') &&
+        HTML.includes('  .na-posicao{display:flex;align-items:baseline;justify-content:space-between;') && HTML.includes('--borda-caixa:#2b3754; --ja-esta:#4c9be8;'), 'a caixa de lançar e a azul do que já está, com a contagem à direita do título'); }
     /* 01/12 (6) — o dono: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas entenderem ao invés de contei" —
        o nome na tela (o que ele faz não muda: o número lançado SUBSTITUI o que estava contado ali) */
     assert.ok(h2.includes('data-acao="abrirc">✏️ Contagem Total</button>') && !/Contei/.test(h2), 'o quadro da contagem se chama Contagem Total');
@@ -1049,7 +1055,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('fIr').value = 'A-02-01-02'; await t.caixa.ir(); await folga();
     assert.deepStrictEqual([t.el('predio').hidden, t.el('predio').rolou || 0, t.el('local').rolou, t.el('local').rolouOpc.block], [true, 0, 1, 'start']);
     /* e sem a planta o apartamento vai sem o lado (não dá pra afirmar) */
-    assert.ok(t.el('local').innerHTML.includes('porta-palete · nível 01 · apartamento 02 · 1 produto'), t.el('local').innerHTML.slice(0, 300)); }
+    assert.ok(t.el('local').innerHTML.includes('<span class="tipo">Porta-palete · Nível 01 · Apto 02</span>'), t.el('local').innerHTML.slice(0, 300)); }
   { /* ▲ ⌂ ▼ no canto, como no dashboard: pulam pro começo do card anterior/seguinte À VISTA; ⌂ volta pro alto */
     const t = montar({ altura: 3000, cartas: [{ topo: 300 }, { topo: 900, escondido: true }, { topo: 1400 }] }); await folga();
     const j = t.janela, vai = (nav, de) => { j.pageYOffset = de; j.rolagens.length = 0; t.clicar({ acao: 'nav', nav: String(nav) }); return j.rolagens.map((r) => r.top + ':' + r.behavior).join(); };
@@ -1137,7 +1143,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l32 \(/.test(HTML)); }
+    assert.ok(/· build l34 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1634,7 +1640,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         '/localizacao-definir': (p) => Object.assign({ ok: true, bling: srv.blingRuim ? { ok: false, erro: 'caiu' } : BL, lancamento: Object.assign(lanc('V' + (++srv.n), { celulas: [{ endereco: p.corpo.codigo, antes: 4, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)),
         '/localizacao-mover': (p) => Object.assign({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: BL, lancamento: Object.assign(lanc('V' + (++srv.n), { tipo: 'mover', qtd: p.corpo.qtd, celulas: [{ endereco: p.corpo.de, antes: 4, depois: 4 - p.corpo.qtd }, { endereco: p.corpo.para, antes: 0, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)),
         '/localizacao-desfazer': (p) => (p.corpo ? Object.assign({ ok: true, sku: 'DISCO-115', bling: BL, lancamento: lanc('V' + (++srv.n), { tipo: 'desfazer' }) }, carimbo(p)) : { ok: true, ultimo: null }),
-        '/localizacao-bling': (p) => Object.assign({ ok: true, bling: BL }, carimbo(p)) });
+        '/localizacao-bling': (p) => Object.assign({ ok: true, bling: BL }, carimbo(p)),
+        /* 03/12 — o saldo no Bling por depósito: o da GOOD (empresa=good) tem o DEFEITO; a Girassol, não */
+        '/localizacao-saldo': (p) => (/empresa=good/.test(p.url) ? { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 31 }, defeito: { nome: 'DEFEITOS', saldo: 2 } }
+          : { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 184 }, defeito: null }),
+        '/buscar-produto': () => ({ ok: true, produto: null }),
+        '/buscar-produto-nome': () => ({ ok: true, itens: [{ sku: 'DISCO-115', nome: 'Disco' }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD' }, GOODC)] }) });
       const tv = montar({ rotas: rv }); await folga();
       tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
       const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
@@ -1657,10 +1668,28 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       tv.clicar({ acao: 'tirar' }, itemDe(0)); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }, 'a linha da Girassol continua sem dona');
       /* o produto NOVO que a busca trouxe da vizinha: lança com a dona; o "já contado AQUI" é o da linha DELA (4), não o da Girassol (7) */
-      tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC));
-      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('Bling da GOOD: <b id="saldoEscolhido">') && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115'), tv.el('escolha').innerHTML);
-      tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' });
-      assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('Bling agora: <b id="saldoEscolhido">'));
+      /* 03/12 — o produto achado numa linha só (o desenho do dono): a foto, o nome, os códigos com o saldo no Bling POR DEPÓSITO
+         (o GERAL em verde, o DEFEITO em vermelho) e a 🏷️ etiqueta; à direita a quantidade, o Lançar e o Cancelar. O pedido do
+         saldo leva a dona: o da GOOD é lido no Bling DELA */
+      const ultSaldo = () => tv.pedidos.filter((p) => p.caminho === '/localizacao-saldo').pop().url.replace(/^\/[a-z-]+/, '');
+      tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC)); await folga();
+      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
+        '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
+      assert.ok(tv.el('escolha').innerHTML.startsWith('<div class="lancar-prod"><div class="foto vazia"></div><div class="info"><div class="nome">Disco da GOOD</div>') &&
+        tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<br><input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');
+      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome e os códigos antes dela)');
+      assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden, tv.el('saldoDefeito').textContent], ['/localizacao-saldo?sku=DISCO-115&empresa=good', '31', false, '2'], 'o da GOOD, no Bling dela, com o DEFEITO');
+      tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' }); await folga();
+      assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && !/Bling agora|Bling da |saldoEscolhido/.test(tv.el('escolha').innerHTML));
+      assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden], ['/localizacao-saldo?sku=DISCO-115', '184', true], 'o da Girassol (sem o depósito DEFEITO: a parte dele não aparece)');
+      assert.ok(HTML.includes('  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}\n') && HTML.includes('  .lancar-prod{display:flex;align-items:center;flex-wrap:wrap;') && HTML.includes('  .lancar-acao{flex:none;display:flex;align-items:flex-end;gap:10px}'), 'o GERAL verde, o DEFEITO vermelho; o produto e a quantidade na mesma linha');
+      /* a busca com vários: o tanto à direita do título da caixa ("29 resultados" no desenho); escolhido um, o "toque no
+         produto" sai e o tanto fica */
+      tv.el('fAdd').value = 'disco'; tv.clicar({ acao: 'buscar' }); await folga();
+      assert.deepStrictEqual([tv.el('nAdd').textContent, tv.el('msgAdd').textContent], ['2 resultados', 'toque no produto:']);
+      tv.clicar({ acao: 'escolher', r: '1' }); await folga();
+      assert.deepStrictEqual([tv.el('nAdd').textContent, tv.el('msgAdd').textContent, /<div class="nome">Disco da GOOD<\/div>/.test(tv.el('escolha').innerHTML), ultSaldo()], ['2 resultados', '', true, '/localizacao-saldo?sku=DISCO-115&empresa=good']);
+      tv.el('fAdd').value = 'disco'; tv.clicar({ acao: 'buscar' }); assert.strictEqual(tv.el('nAdd').textContent, '', 'buscando de novo: o tanto da busca velha sai'); await folga();
       await tv.caixa.definir('DISCO-115', 3, Object.assign({ nome: 'Disco da GOOD', ean: '7890000000028', img: '', id: 91 }, GOODC), 'msgQtd'); await folga();
       assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 3, produto: { nome: 'Disco da GOOD', ean: '7890000000028', img: '', id: 91 }, empresa: 'good' });
       /* o Bling da vizinha não subiu: o "Tentar de novo" volta pra ELA */

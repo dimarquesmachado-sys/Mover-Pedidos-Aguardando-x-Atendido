@@ -57,8 +57,8 @@
   {
    "nome": "r9 o apartamento sem o zero na frente",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "return 'apartamento ' + dois(a) + lado;",
-   "para": "return 'apartamento ' + a + lado;"
+   "de": "return (curto ? 'Apto ' : 'apartamento ') + dois(a) + lado;",
+   "para": "return (curto ? 'Apto ' : 'apartamento ') + a + lado;"
   },
   {
    "nome": "r10 o card do prédio sem título",
@@ -127,22 +127,22 @@
    "para": "title=\"Não está aqui (deletar)\">🗑️ Não está aqui</button>"
   },
   {
-   "nome": "t5 o card da posição sem título",
+   "nome": "t5 o card da posição sem o 📦 na frente",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "let h = '<div class=\"carta-tit\">📦 Apartamento — produtos desta posição</div><div class=\"cab\"><span class=\"cod\">'",
-   "para": "let h = '<div class=\"cab\"><span class=\"cod\">'"
+   "de": "let h = '<div class=\"pos-topo\"><span class=\"pos-ico\" aria-hidden=\"true\">📦</span><div class=\"pos-id\">",
+   "para": "let h = '<div class=\"pos-topo\"><div class=\"pos-id\">"
   },
   {
    "nome": "t6 a posição volta a dizer \"apto 1\"",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto))",
+   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true))",
    "para": "'apto ' + esc(e.apto)"
   },
   {
    "nome": "t7 o lado do apartamento da posição sem olhar o prédio",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)",
-   "para": "INV.nomeApto(null, e.apto)"
+   "de": "INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true)",
+   "para": "INV.nomeApto(null, e.apto, true)"
   },
   {
    "nome": "t8 o nível da posição sem o zero na frente",
