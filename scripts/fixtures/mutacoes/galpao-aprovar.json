@@ -194,8 +194,8 @@
   {
    "nome": "h1 marcados levam alerta",
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
-   "de": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta && x.base === 'contagem'; }",
-   "para": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && x.base === 'contagem'; }"
+   "de": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta && x.base === 'contagem' && !acimas(x).length; }",
+   "para": "function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && x.base === 'contagem' && !acimas(x).length; }"
   },
   {
    "nome": "h2 pedido sem o conferi",
@@ -452,8 +452,8 @@
   {
    "nome": "h3 lote leva quem não tem a base da contagem",
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
-   "de": "&& !x.alerta && x.base === 'contagem'; }",
-   "para": "&& !x.alerta; }"
+   "de": "&& !x.alerta && x.base === 'contagem' && !acimas(x).length; }",
+   "para": "&& !x.alerta && !acimas(x).length; }"
   },
   {
    "nome": "h4 um lote só",

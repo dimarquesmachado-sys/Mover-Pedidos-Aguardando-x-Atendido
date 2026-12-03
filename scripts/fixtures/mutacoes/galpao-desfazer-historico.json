@@ -581,8 +581,8 @@
   {
    "nome": "t1 a Contagem Total não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + lancou(j), vez, cod);",
-   "para": "await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod, vez, cod);"
+   "de": "await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);",
+   "para": "await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (acima ? ' (acima do Bling — confirmado)' : ''), vez, cod);"
   },
   {
    "nome": "t2 o produto novo na posição não leva o lançamento pra barra",

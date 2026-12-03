@@ -543,6 +543,21 @@ function blingFalso() {
     assert.ok(lc.includes('Entrou no Bling') && lc.includes('Não entrou') && !lc.includes('Aprovar'), lc);
     assert.ok(F.linha(Object.assign({}, base, { zerado: { em: 'A-01-01-01', por: 'joao' }, total: 0 }), 4).includes('contado ZERO — tirado de A-01-01-01 por joao'), 'o zero aparece como zero');
     assert.ok(F.linha(Object.assign({}, base, { alerta: true, delta: -20 }), 2).includes('🔴 diferença grande') && F.linha(Object.assign({}, base, { delta: -3 }), 3).includes('Aprovar -3'));
+    /* 03/12 — o "acima do Bling" CONFIRMADO pelo estoquista (a tela do galpão perguntou antes — o dono: "esses aí depois láaaa
+       na tela de Aprovar, ter um destaque diferenciado, pois exigirá atenção e entender o pq de ter tão a mais"): a linha
+       laranja, quem confirmou, quanto, com que Bling e onde; fora do "aprovar os marcados" (um a um, olhando) — só enquanto
+       ainda é sobra (recontado pra baixo, o destaque sai) */
+    { const ac = { bling: 184, total: 200, quem: 'joao', quando: '2026-12-03T08:04:00.000Z' };
+      const xa = Object.assign({}, base, { delta: 16, total: 200, bling_contagem: 184, locais: [{ endereco: 'A-01-01-01', qtd: 150, acima: ac }, { endereco: 'B-01-01-01', qtd: 50 }] });
+      const l = F.linha(xa, 5);
+      assert.ok(l.startsWith('<tr data-i="5" class="acima"><td></td>') && l.includes('<span class="tag acima">🟠 lançado ACIMA do Bling: joao confirmou 200 un. com o Bling GERAL em 184 (+16) — A-01-01-01, 03/12, 05:04. Entenda o porquê antes de aprovar.</span>') &&
+        l.includes('Aprovar +16'), l);
+      assert.deepStrictEqual([F.marcavel(xa), F.marcavel(Object.assign({}, xa, { delta: 0 })), F.marcavel(Object.assign({}, xa, { delta: -2 }))], [false, true, true], 'um a um enquanto é sobra');
+      const l0 = F.linha(Object.assign({}, xa, { delta: 0 }), 6);
+      assert.ok(l0.startsWith('<tr data-i="6"><td><input type="checkbox" class="sel"') && !l0.includes('ACIMA do Bling'), 'sem sobra: sem o destaque');
+      assert.ok(!/ACIMA|class="acima"/.test(F.linha(Object.assign({}, xa, { estado: 'conferir' }), 7)), 'fora do pendente, nada');
+      const sc = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/galpao-aprovar.html'), 'utf8');
+      assert.ok(sc.includes('.tag.acima{background:#4a2c0a;color:#ffc27a}') && sc.includes('tr.acima td{background:rgba(255,154,46,.07)} tr.acima td:first-child{box-shadow:inset 4px 0 0 #ff9a2e}'), 'o laranja da linha'); }
     /* aprovar em LOTES de 20, com o andamento na tela; o que o servidor parou para o resto; e o erro no meio diz onde parou */
     { const pedidos = [], vistos = [];
       const prods = Array.from({ length: 45 }, (_, i) => Object.assign({}, base, { chave: 'L' + i, sku: 'L' + i }));

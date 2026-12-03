@@ -531,8 +531,8 @@
   {
    "nome": "t6 a contagem total sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Object.assign({ codigo: cod, sku: x.sku, qtd: Number(v) }, dono(x))",
-   "para": "Object.assign({ codigo: cod, sku: x.sku, qtd: Number(v) }, {})"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, {})"
   },
   {
    "nome": "t7 o deletar sem a dona",
@@ -543,8 +543,8 @@
   {
    "nome": "t8 o lançar do produto novo sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "id: produto.id } : undefined }, dono(produto)));",
-   "para": "id: produto.id } : undefined }, {}));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(produto)));",
+   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, {}));"
   },
   {
    "nome": "t9 o mover da posição sem a dona",

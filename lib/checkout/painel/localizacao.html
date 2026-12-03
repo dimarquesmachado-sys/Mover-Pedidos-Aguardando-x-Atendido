@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l36 (03/12: o saldo do Bling (GERAL e DEFEITOS) em cada produto que já está na posição; "contado dia … h"; os botões do produto mais pro centro; o Mapa primeiro e a página inicial; o campo da quantidade com o rótulo maior e a dica)
+  LOCALIZAÇÃO (30/11/2026) · build l37 (03/12: ACIMA DO BLING — o Lançar e a Contagem Total perguntam antes quando o total do produto no WMS passa do Bling GERAL; fora da área de defeito)
+  l36: (03/12: o saldo do Bling (GERAL e DEFEITOS) em cada produto que já está na posição; "contado dia … h"; os botões do produto mais pro centro; o Mapa primeiro e a página inicial; o campo da quantidade com o rótulo maior e a dica)
   l35: (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
   l34: (03/12: as setas ◀ ▶ do card na direção do MAPA (◀ = à esquerda, ou em cima na rua em pé), andando a tela desce até mostrar o card INTEIRO do prédio novo; a lista de TODOS os produtos do prédio e a posição aberta: um ou outro)
   l33: (03/12: o card da posição mais enxuto — a posição e o campo de buscar na mesma linha, o produto achado com a quantidade, Lançar e Cancelar numa linha só, Apto em vez de apartamento, o saldo do Bling no depósito GERAL em verde e no DEFEITOS em vermelho)
@@ -1087,18 +1088,62 @@ async function lancar(){
   if (!escolhido || !atual) return;
   const v = $('fQtd').value.trim();
   if (!/^\d{1,6}$/.test(v)) { msg('msgQtd', '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
-  await umEnvio(() => definir(escolhido.sku, Number(v), escolhido, 'msgQtd'));
+  const p = escolhido, qtd = Number(v), cod = atual.endereco.codigo, vez = vezTela;
+  await umEnvio(async () => {
+    const a = await acimaDoBling(p, qtd, cod);
+    if (vez !== vezTela) { naoFoi(p.sku, cod); return; }
+    if (!a) { await definir(p.sku, qtd, p, 'msgQtd'); return; }
+    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a)) : naoFoi(p.sku, cod)));
+  });
 }
 
-async function definir(sku, qtd, produto, onde){
+async function definir(sku, qtd, produto, onde, acima){
   const vez = vezTela, cod = atual.endereco.codigo;   /* a posição DA gravação — o estoquista pode sair enquanto o servidor responde */
   try {
     const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku, qtd,
-      produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined }, dono(produto)));
+      produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined },
+      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(produto)));
     mostrarBling(sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
+    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (acima ? ' (acima do Bling — confirmado)' : '') + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
   } catch (e) { falhouLonge(vez, onde, cod, e); }
 }
+
+/* ── 03/12 — ACIMA DO BLING: PERGUNTA ANTES. O dono: "testei aqui no sku dizia Bling 184. aí testei inserir 200 e deixou
+   mesmo assim. Nesse caso, é legal aparecer uma mensagem pra confirmar, pedir um OK. 'O estoque do Bling é de tantos, vc está
+   inserindo qtdade maior em X unidades. Você confirma a inclusão?'" — e o combinado: o TOTAL do produto no WMS (esta posição
+   + as outras, fora da área de defeito) contra o Bling GERAL; na área de defeito não pergunta ("Só defeitos q tanto faz, nao
+   precisa confirmar deixa eles lançarem livremente"). O "sim" vai junto do lançamento e a aprovação destaca o produto.
+   Sem o saldo do Bling ou sem a contagem (fora do ar), não dá pra saber: lança como sempre — nunca um número chutado ── */
+const saldoLido = new Map(), SALDO_VALE_MS = 2 * 60 * 1000;   /* o GERAL que a tela já leu (o card de lançar): chave → { n, em } */
+const chaveSaldo = (p) => String(p.sku || '') + '|' + String(p.empresa || '');
+const numSaldo = (x) => (x && x.saldo != null && x.saldo !== '' && isFinite(Number(x.saldo)) ? Number(x.saldo) : null);
+async function saldoGeralDe(p){
+  const s = saldoLido.get(chaveSaldo(p));
+  if (s && Date.now() - s.em < SALDO_VALE_MS) return s.n;
+  const j = await api('/localizacao-saldo?sku=' + encodeURIComponent(p.sku || '') + donoUrl(p));
+  const n = numSaldo(j.geral);
+  if (n != null) saldoLido.set(chaveSaldo(p), { n, em: Date.now() });
+  return n;
+}
+/* → null (não passa do Bling, ou não dá pra saber) | { bling, total, outros } */
+async function acimaDoBling(p, qtd, cod){
+  if (!(qtd > 0) || !atual || atual.defeito) return null;
+  try {
+    const [bling, onde] = await Promise.all([saldoGeralDe(p), api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))]);
+    if (bling == null) return null;
+    const outros = (onde.locais || []).filter((l) => l.endereco !== cod && !l.defeito).reduce((s, l) => s + (Number(l.qtd) || 0), 0);
+    return outros + qtd > bling ? { bling, total: outros + qtd, outros } : null;
+  } catch (e) { return null; }
+}
+function perguntarAcima(p, qtd, a, cod, feito){
+  perguntar({ tipo: 'atencao', titulo: '⚠️ Mais do que tem no Bling',
+    html: htmlProdutoCaixa(p) + '<p>O estoque do <b>Bling GERAL</b> é de <b>' + a.bling + ' un.</b> Você está lançando <b>' + qtd + '</b> em <b>' + esc(cod) + '</b>' +
+      (a.outros ? ' e o WMS já tem <b>' + a.outros + '</b> em outras posições' : '') + ': fica com <b>' + a.total + '</b> — <b>' + (a.total - a.bling) + ' a mais</b> que o Bling.</p>' +
+      '<p><b>Você confirma a inclusão?</b></p><p class="caixa-obs">Confirmando, este produto aparece destacado pro admin na aprovação.</p>',
+    sim: '✅ Sim, confirmo ' + qtd, feito });
+}
+/* a tela mudou com o lançamento no meio (conferindo o Bling, ou a caixa aberta): ele NÃO foi — diz */
+function naoFoi(sku, cod){ msg('msgIr', '⚠️ ' + sku + ' NÃO foi lançado em ' + cod + ' — a tela mudou antes de gravar: lance de novo', 'erro'); }
 
 /* depois de gravar em `cod` (na vez `vez` da tela): a posição de novo, se o estoquista ainda está nela */
 async function recarregar(feito, vez, cod, semRolar){
@@ -1183,13 +1228,20 @@ function salvarContei(i){
 }
 async function gravarContei(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mc]'), v = s.querySelector('.qc').value.trim();
-  const vez = vezTela, cod = atual.endereco.codigo;
-  await umEnvio(async () => {
+  const vez = vezTela, cod = atual.endereco.codigo, qtd = Number(v);
+  /* (03/12) a ✏️ Contagem Total também pergunta quando passa do Bling (acimaDoBling) */
+  const gravar = async (acima) => {
     try {
-      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: Number(v) }, dono(x)));
+      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(x)));
       mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + lancou(j), vez, cod);
+      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, m, cod, e); }
+  };
+  await umEnvio(async () => {
+    const a = await acimaDoBling(x, qtd, cod);
+    if (vez !== vezTela) { naoFoi(x.sku, cod); return; }
+    if (!a) { await gravar(null); return; }
+    perguntarAcima(x, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => gravar(a)) : naoFoi(x.sku, cod)));
   });
 }
 async function salvarMover(i){
@@ -1472,6 +1524,7 @@ async function saldoDepositos(p){
   catch (e) { j = { ok: false, erro: e.message }; }
   const g2 = $('saldoGeral');
   if (!g2 || g2.dataset.chave !== chave) return;   /* a tela já mostra outro produto: não escreve nele */
+  if (j.ok && numSaldo(j.geral) != null) saldoLido.set(chave, { n: numSaldo(j.geral), em: Date.now() });   /* (03/12) o Lançar compara com ele — acimaDoBling */
   pintarSaldo(g2, $('saldoDefeito'), $('linhaDefeito'), j);
 }
 /* o número de cada depósito (sem número: traço, com o motivo no título; sem o DEFEITOS nesta empresa: a parte dele some) —

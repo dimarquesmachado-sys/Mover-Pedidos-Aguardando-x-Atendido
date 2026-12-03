@@ -1,0 +1,203 @@
+{
+ "origem": "Acima do Bling, confirmado (03/12 — o dono: \"testei aqui no sku dizia Bling 184. aí testei inserir 200 e deixou mesmo assim. Nesse caso, é legal aparecer uma mensagem pra confirmar, pedir um OK … E nisso esses aí depois láaaa na tela de Aprovar, ter um destaque diferenciado\"; \"Só defeitos q tanto faz, nao precisa confirmar deixa eles lançarem livremente\")",
+ "_nota": "galpao-estoque.js (acimaDe, definir, mover, resumo); rotas-galpao-local.js (a rota passa o acima, menos na área de defeito); localizacao.html (acimaDoBling, perguntarAcima, lancar, gravarContei, definir); galpao-aprovar.html (acimas, marcavel, a linha)",
+ "testes": [
+  "scripts/teste-galpao-acima-bling.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-aprovar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o sim do estoquista não fica no item",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {});",
+   "para": "      {});"
+  },
+  {
+   "nome": "a2 o aviso fica sem quem e quando",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) }",
+   "para": "{ acima }"
+  },
+  {
+   "nome": "a3 total igual ao Bling vira acima",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "t <= b || t < q",
+   "para": "t < b || t < q"
+  },
+  {
+   "nome": "a4 texto vira número",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const b = a.bling, t = a.total;\n",
+   "para": "    const b = Number(a.bling), t = Number(a.total);\n"
+  },
+  {
+   "nome": "a5 total menor que esta posição vale",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || t < q || t > MAX_QTD * 100) return null;",
+   "para": " || t > MAX_QTD * 100) return null;"
+  },
+  {
+   "nome": "a7 o Bling negativo não vale",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "b < -MAX_QTD ||",
+   "para": "b < 0 ||"
+  },
+  {
+   "nome": "a8 sem teto no total",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || t > MAX_QTD * 100) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "a9 o resumo da aprovação sem o aviso",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "contado_por: it.contado_por }, it.acima ? { acima: it.acima } : {}));",
+   "para": "contado_por: it.contado_por }, {}));"
+  },
+  {
+   "nome": "a10 levar tudo no mover perde o aviso",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "|| (q === origem.qtd ? origem.acima : null)",
+   "para": "|| null"
+  },
+  {
+   "nome": "a11 levar uma parte duplica o aviso",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "|| (q === origem.qtd ? origem.acima : null)",
+   "para": "|| origem.acima"
+  },
+  {
+   "nome": "a12 o mover troca o aviso do destino pelo da origem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const acima = (destino[k] && destino[k].acima) || (q === origem.qtd ? origem.acima : null);",
+   "para": "const acima = (q === origem.qtd ? origem.acima : null) || (destino[k] && destino[k].acima);"
+  },
+  {
+   "nome": "r1 a área de defeito guarda o acima",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const acima = contaDaPosicao.defeito ? undefined : body.acima;",
+   "para": "const acima = body.acima;"
+  },
+  {
+   "nome": "r2 a rota não passa o acima",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "quem, agora: agora(), acima }, contaDaPosicao));",
+   "para": "quem, agora: agora() }, contaDaPosicao));"
+  },
+  {
+   "nome": "l1 o Lançar não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd'); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a)) : naoFoi(p.sku, cod)));",
+   "para": "    await definir(p.sku, qtd, p, 'msgQtd');"
+  },
+  {
+   "nome": "l2 o sim não leva o acima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(produto)));",
+   "para": "      dono(produto)));"
+  },
+  {
+   "nome": "l3 a Contagem Total não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!a) { await gravar(null); return; }\n    perguntarAcima(x, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => gravar(a)) : naoFoi(x.sku, cod)));",
+   "para": "    await gravar(null);"
+  },
+  {
+   "nome": "l4 o sim da Contagem Total não leva o acima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, dono(x))"
+  },
+  {
+   "nome": "l5 igual ao Bling pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return outros + qtd > bling ?",
+   "para": "return outros + qtd >= bling ?"
+  },
+  {
+   "nome": "l6 a área de defeito pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!(qtd > 0) || !atual || atual.defeito) return null;",
+   "para": "if (!(qtd > 0) || !atual) return null;"
+  },
+  {
+   "nome": "l7 conta a área de defeito no total",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".filter((l) => l.endereco !== cod && !l.defeito)",
+   "para": ".filter((l) => l.endereco !== cod)"
+  },
+  {
+   "nome": "l8 conta esta posição duas vezes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".filter((l) => l.endereco !== cod && !l.defeito)",
+   "para": ".filter((l) => !l.defeito)"
+  },
+  {
+   "nome": "l9 sem o Bling vira zero",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (bling == null) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "l10 a vizinha na contagem daqui",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "saldoGeralDe(p), api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))",
+   "para": "saldoGeralDe(p), api('/localizacao-produto?sku=' + encodeURIComponent(p.sku))"
+  },
+  {
+   "nome": "l11 o saldo do card não vale (pergunta ao Bling de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (s && Date.now() - s.em < SALDO_VALE_MS) return s.n;\n",
+   "para": ""
+  },
+  {
+   "nome": "l12 a tela mudou e o sim manda mesmo assim",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "perguntarAcima(x, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => gravar(a)) : naoFoi(x.sku, cod)));",
+   "para": "perguntarAcima(x, qtd, a, cod, () => umEnvio(() => gravar(a)));"
+  },
+  {
+   "nome": "l13 a caixa sem os números",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(a.total - a.bling) + ' a mais</b>",
+   "para": "'?' + ' a mais</b>"
+  },
+  {
+   "nome": "l14 a mensagem sem dizer que foi acima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (acima ? ' (acima do Bling — confirmado)' : '') +",
+   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod +"
+  },
+  {
+   "nome": "p1 o acima confirmado vai no aprovar os marcados",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": " && x.base === 'contagem' && !acimas(x).length; }",
+   "para": " && x.base === 'contagem'; }"
+  },
+  {
+   "nome": "p2 sem o destaque da linha",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "'<tr data-i=\"' + i + '\"' + (acimas(x).length ? ' class=\"acima\"' : '') + '><td>'",
+   "para": "'<tr data-i=\"' + i + '\"><td>'"
+  },
+  {
+   "nome": "p3 sem a etiqueta laranja",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "    acimas(x).map((l) => '<span class=\"tag acima\">",
+   "para": "    [].map((l) => '<span class=\"tag acima\">"
+  },
+  {
+   "nome": "p4 o destaque fica depois de recontar pra baixo",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "x.estado === 'pendente' && x.delta > 0 ?",
+   "para": "x.estado === 'pendente' ?"
+  },
+  {
+   "nome": "p5 sem o laranja no estilo",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": ".tag.acima{background:#4a2c0a;color:#ffc27a}",
+   "para": ".tag.acima{}"
+  }
+ ]
+}

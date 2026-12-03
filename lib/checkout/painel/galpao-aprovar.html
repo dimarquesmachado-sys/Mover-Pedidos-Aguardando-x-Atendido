@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aprovar contagem · {{AREA}} · {{NOME}}</title>
 <!--
-  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a5 (02/12: 🔁 o SKU/EAN igual nas duas empresas do galpão; a4: o nome da área — Gestão de Estoque (WMS) — em cima do título; a3: atalhos entre as telas da contagem) — só admin
+  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a6 (03/12: 🟠 o "acima do Bling" que o estoquista confirmou — a linha laranja, quem, quanto e onde; um a um)
+  a5: (02/12: 🔁 o SKU/EAN igual nas duas empresas do galpão; a4: o nome da área — Gestão de Estoque (WMS) — em cima do título; a3: atalhos entre as telas da contagem) — só admin
   Por produto: o CONTADO (soma dos endereços da 📍 Localização) × o saldo FÍSICO do Bling no depósito da empresa NA HORA
   DA CONTAGEM (a2, revisão de 30/11: o que vendeu depois da contagem não vira sobra).
   Aprovar lança a diferença nesse depósito (entrada se contou mais, saída se contou menos). Produto com pedido em
@@ -51,7 +52,9 @@
   .ids,.loc{font-size:12px;color:var(--calmo);word-break:break-word}
   .mais{color:var(--confere);font-weight:700} .menos{color:var(--difere);font-weight:700} .zero{color:var(--calmo)}
   .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-top:3px}
-  .tag.alerta{background:#4a1515;color:#ffb4b4} .tag.pedido{background:#3a2610;color:var(--pedido)} .tag.bloq{background:var(--carta2);color:var(--calmo)}
+  .tag.alerta{background:#4a1515;color:#ffb4b4} .tag.acima{background:#4a2c0a;color:#ffc27a}
+  /* 03/12 — a linha do "acima do Bling" confirmado: a faixa laranja na ponta e o fundo levemente laranja */
+  tr.acima td{background:rgba(255,154,46,.07)} tr.acima td:first-child{box-shadow:inset 4px 0 0 #ff9a2e} .tag.pedido{background:#3a2610;color:var(--pedido)} .tag.bloq{background:var(--carta2);color:var(--calmo)}
   .acoes button{padding:5px 10px;font-size:13px;margin:2px 0}
   .res{font-size:13px;margin-top:4px}
   .rep h3{font-size:14px;margin:12px 0 4px}
@@ -164,9 +167,13 @@ async function api(caminho, corpo){
   return j;
 }
 
-/* o que dá pra aprovar marcando a caixinha (o "aprovar os marcados" nunca leva alerta, bloqueado, nem quem não tem o
-   Bling da hora da contagem) */
-function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta && x.base === 'contagem'; }
+/* 03/12 — os lançamentos em que o estoquista CONFIRMOU que tem mais que o Bling GERAL (a tela do galpão perguntou antes — o
+   dono: "esses aí depois láaaa na tela de Aprovar, ter um destaque diferenciado, pois exigirá atenção e entender o pq de ter
+   tão a mais"). Só enquanto a diferença ainda é sobra (contado acima do Bling); recontado, o aviso sai com a contagem velha */
+function acimas(x){ return x.estado === 'pendente' && x.delta > 0 ? (x.locais || []).filter((l) => l.acima) : []; }
+/* o que dá pra aprovar marcando a caixinha (o "aprovar os marcados" nunca leva alerta, bloqueado, quem não tem o Bling da
+   hora da contagem, nem o "acima do Bling" confirmado — esse, um a um, olhando) */
+function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta != null && !x.alerta && x.base === 'contagem' && !acimas(x).length; }
 /* a base da diferença: o saldo da hora da contagem; sem ele, o de agora */
 function baseDe(x){ return x.base === 'contagem' ? x.bling_contagem : x.bling; }
 function textoFila(f, naContagem){
@@ -181,6 +188,8 @@ function linha(x, i){
   const contagem = x.base === 'contagem', b = baseDe(x);
   const tags = (x.zerado ? '<span class="tag alerta">contado ZERO — tirado de ' + esc(x.zerado.em) + (x.zerado.por ? ' por ' + esc(x.zerado.por) : '') + '</span> ' : '') +
     (x.alerta ? '<span class="tag alerta">🔴 diferença grande</span> ' : '') +
+    acimas(x).map((l) => '<span class="tag acima">🟠 lançado ACIMA do Bling: ' + esc(l.acima.quem || '?') + ' confirmou ' + l.acima.total + ' un. com o Bling GERAL em ' + l.acima.bling +
+      ' (+' + (l.acima.total - l.acima.bling) + ') — ' + esc(l.endereco) + ', ' + esc(quando(l.acima.quando)) + '. Entenda o porquê antes de aprovar.</span> ').join('') +
     (!contagem && x.incerta ? '<span class="tag alerta">⚠️ sem o Bling da hora da contagem: ' + esc(x.incerta) + ' — a diferença é contra o Bling de AGORA (o que vendeu depois aparece como sobra). Só um a um; o seguro é recontar.</span> ' : '') +
     (x.bloqueio === 'pedidos' ? '<span class="tag pedido">' + esc(textoFila(contagem ? x.fila_contagem : x.fila, contagem)) + '</span> ' : '') +
     (bloqueado ? '<span class="tag bloq">' + esc(x.bloqueio) + '</span>' : '');
@@ -190,7 +199,7 @@ function linha(x, i){
     acoes = x.bloqueio === 'pedidos' ? '<label class="loc"><input type="checkbox" data-a="forcar" data-i="' + i + '"> conferi os pedidos</label><br>' : '';
     acoes += x.delta === 0 ? '<button data-a="um" data-i="' + i + '">Confere ✓</button>' : '<button data-a="um" data-i="' + i + '">Aprovar ' + (x.delta > 0 ? '+' : '') + x.delta + '</button>';
   }
-  return '<tr data-i="' + i + '"><td>' + (marcavel(x) ? '<input type="checkbox" class="sel" data-i="' + i + '">' : '') + '</td><td>' + foto(x.img) + '</td>' +
+  return '<tr data-i="' + i + '"' + (acimas(x).length ? ' class="acima"' : '') + '><td>' + (marcavel(x) ? '<input type="checkbox" class="sel" data-i="' + i + '">' : '') + '</td><td>' + foto(x.img) + '</td>' +
     '<td><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' + tags +
     (x.ultima && x.ultima.erro ? '<div class="res menos">último: ' + esc(x.ultima.erro) + '</div>' : '') +
     (resultados[x.chave] ? '<div class="res menos">⚠️ não aprovado agora: ' + esc(resultados[x.chave]) + '</div>' : '') + '<div class="res" data-res></div></td>' +
