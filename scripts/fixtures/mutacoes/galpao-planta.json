@@ -412,7 +412,7 @@
   {
    "nome": "pl1 um prédio some do desenho",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "<button type=\"button\" class=\"pl\" data-predio=\"E-02\" aria-label=\"E-02\" aria-pressed=\"false\" style=\"left: 852px; top: 286px; width: 48px; height: 128px\"></button>\n",
+   "de": "<button type=\"button\" class=\"pl\" data-predio=\"E-02\" aria-label=\"E-02\" aria-pressed=\"false\" style=\"left: 825px; top: 286px; width: 48px; height: 128px\"></button>\n",
    "para": ""
   },
   {
