@@ -1628,10 +1628,11 @@ function fecharVista(){
 /* 03/12 — o dono: "não deixa os dois aparecerem juntos. ▸ Ver TODOS os produtos do prédio + 📦 Apartamento — produtos
    desta posição … Ou um ou outro só … se eu clicar pra ver todos produtos, aí recolhe a posição caso esteja aberta. e se
    eu clicar pra ver a posição, aí recolhe o Ver Todos Produtos". Abrir a lista (ou um nível, que abre a lista) fecha a
-   posição; abrir a posição recolhe a lista (abrirLocal). O que ainda vinha carregando da posição não volta a abrir */
+   posição; abrir a posição recolhe a lista (abrirLocal). O que ainda vinha carregando da posição não volta a abrir — nem
+   quando ela ainda não tinha chegado nenhuma vez (Codex #1095: a resposta que chega depois fechava a lista por cima) */
 function fecharPosicao(){
-  if (!atual) return;
   vezTela++;
+  if (!atual) return;
   atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;
 }
 /* 03/12 — AS POSIÇÕES DO DESENHO: o canto de cada prédio na planta (o estilo do botão dele), pras setas do card irem pra

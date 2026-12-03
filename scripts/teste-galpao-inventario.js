@@ -552,6 +552,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const [a, b] = t.pedidos.filter((p) => p.caminho === '/localizacao-ver');
     b.soltar(); await folga(); a.soltar(); await folga();
     assert.ok(t.el('local').innerHTML.includes('<span class="cod">G-03-02-01</span>') && t.el('predio').innerHTML.includes('<span class="cod">G-03</span>'), 'a resposta velha não puxa de volta'); }
+  { /* Codex #1095: tocou numa posição e, antes da resposta, na lista de TODOS os produtos do prédio (ou num nível) — a posição
+       que chega depois não abre por cima da lista (um ou outro: vale o último toque) */
+    for (const toque of [{ acao: 'lista' }, { acao: 'nivel', nivel: '1' }]) {
+      const t = montar({ segurar: (p) => p.caminho === '/localizacao-ver', rotas: { '/localizacao-ver': verCod } }); await folga();
+      t.caixa.abrirPredio('A-02'); t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+      t.clicar(toque);
+      t.pedidos.filter((p) => p.caminho === '/localizacao-ver').pop().soltar(); await folga();
+      assert.deepStrictEqual([t.el('local').innerHTML, /^▾ Esconder os produtos d/.test(vista(t)[2])], ['', true], JSON.stringify(toque) + ': a posição que chegou depois não fecha a lista'); } }
   { /* buscou um produto pra lançar na A-02-01-02 e bipou a G-03-02-01 antes da resposta: o produto não aparece pra lançar na G-03 */
     const t = montar({ segurar: (p) => p.caminho === '/buscar-produto', rotas: { '/localizacao-ver': verCod, '/buscar-produto': () => ({ ok: true, produto: { sku: 'LIXA-80', nome: 'Lixa 80' } }), '/contagem-saldo': () => ({ ok: true, saldo: 1 }) } }); await folga();
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();

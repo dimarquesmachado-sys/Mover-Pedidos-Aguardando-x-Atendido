@@ -539,6 +539,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  if (bt) bt.focus({ preventScroll: true });\n  mostrarCardInteiro();\n}\n",
    "para": "  if (bt) bt.focus({ preventScroll: true });\n}\n"
+  },
+  {
+   "nome": "b25 a posição que ainda não chegou abre por cima da lista (Codex #1095)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function fecharPosicao(){\n  vezTela++;\n  if (!atual) return;\n",
+   "para": "function fecharPosicao(){\n  if (!atual) return;\n  vezTela++;\n"
   }
  ]
 }
