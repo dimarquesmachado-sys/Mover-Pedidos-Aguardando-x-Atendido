@@ -51,8 +51,8 @@
   {
    "nome": "c8 a quantidade e os botões descem pra fora da linha do produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<br>",
-   "para": "'</div><div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<br>"
+   "de": "'<div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<input",
+   "para": "'</div><div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<input"
   },
   {
    "nome": "c9 o card de lançar volta pro saldo somado de todos os depósitos",
@@ -93,8 +93,8 @@
   {
    "nome": "c15 o Bling fora sem o motivo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  g2.title = !j.ok ? '⚠️ ' + (j.erro || 'sem resposta') : ",
-   "para": "  g2.title = !j.ok ? '' : "
+   "de": "  g.title = !j.ok ? '⚠️ ' + (j.erro || 'sem resposta') : ",
+   "para": "  g.title = !j.ok ? '' : "
   },
   {
    "nome": "c16 o GERAL e o DEFEITO com a mesma cor",
@@ -135,32 +135,32 @@
   {
    "nome": "c22 sem o saldo do produto no depósito vira número",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        return s.saldos[id] == null ? { nome, saldo: null, erro: 'sem o saldo deste produto no depósito' } : { nome, saldo: s.saldos[id] };",
-   "para": "        return { nome, saldo: s.saldos[id] };"
+   "de": "      : dep.mapa[id] == null ? { nome, saldo: null, erro: 'sem o saldo deste produto no depósito' } : { nome, saldo: dep.mapa[id] });",
+   "para": "      : { nome, saldo: dep.mapa[id] });"
   },
   {
    "nome": "c23 a lista dos depósitos fora derruba a resposta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        try { dep = await depositoDe(env, nome, nomes, ctl.signal); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
-   "para": "        dep = await depositoDe(env, nome, nomes, ctl.signal);"
+   "de": "      try { dep = await depositoDe(env, nome, nomes, sinal); } catch (e) { return { erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "      dep = await depositoDe(env, nome, nomes, sinal);"
   },
   {
    "nome": "c24 o Bling fora sem o motivo do saldo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (!s || !s.ok) return { nome, saldo: null, erro: String((s && s.erro) || 'não consegui ler o saldo no Bling').slice(0, 160) };",
-   "para": "        if (!s || !s.ok) return { nome, saldo: null };"
+   "de": "      if (!s || !s.ok) return { erro: String((s && s.erro) || 'não consegui ler o saldo no Bling').slice(0, 160) };",
+   "para": "      if (!s || !s.ok) return { erro: 'falhou' };"
   },
   {
    "nome": "c25 o DEFEITO lido no depósito do GERAL",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const defeito = await noDeposito(ctx.envDepositoDefeito, 'DEFEITOS', ['DEFEITOS', 'DEFEITO']);",
-   "para": "      const defeito = await noDeposito(ctx.envDeposito, 'GERAL', ['GERAL']);"
+   "de": "    const d = await noDeposito(ctx.envDepositoDefeito, 'DEFEITOS', ['DEFEITOS', 'DEFEITO']);",
+   "para": "    const d = await noDeposito(ctx.envDeposito, 'GERAL', ['GERAL']);"
   },
   {
    "nome": "c26 o Bling parado segura a tela (sem o prazo)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    try { return await Promise.race([ler(), prazo]); }\n    catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    finally { clearTimeout(relogio); }\n  }\n\n",
-   "para": "    try { return await ler(); }\n    catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    finally { clearTimeout(relogio); }\n  }\n\n"
+   "de": "    try { return await Promise.race([ler(ctl.signal), prazo]); }",
+   "para": "    try { return await ler(ctl.signal); }"
   },
   {
    "nome": "c27 sem o SKU, pergunta ao Bling",
@@ -171,8 +171,8 @@
   {
    "nome": "c28 o produto que o Bling não tem vira saldo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      if (!id) return { ok: false, erro: (a && a.erro) || 'produto não achado no Bling' };\n      const noDeposito",
-   "para": "      const noDeposito"
+   "de": "      if (!id) return { ok: false, erro: (a && a.erro) || 'produto não achado no Bling' };\n      const s = (await saldosDosIds",
+   "para": "      const s = (await saldosDosIds"
   },
   {
    "nome": "c29 cada empresa sem o depósito DEFEITO dela na montagem",
@@ -201,8 +201,8 @@
   {
    "nome": "c33 o depósito procurado sem o sinal do prazo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "dep = await depositoDe(env, nome, nomes, ctl.signal); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
-   "para": "dep = await depositoDe(env, nome, nomes); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }"
+   "de": "dep = await depositoDe(env, nome, nomes, sinal); } catch (e) { return { erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "dep = await depositoDe(env, nome, nomes); } catch (e) { return { erro: 'não consegui ler os depósitos do Bling' }; }"
   },
   {
    "nome": "c34 a lista dos depósitos ignora o sinal",

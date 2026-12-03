@@ -603,8 +603,8 @@
   {
    "nome": "t18 a posição sem o selo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      '<div class=\"ids\">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +\n      (x.contado_em ?",
-   "para": "      '<div class=\"ids\">' + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +\n      (x.contado_em ?"
+   "de": "      '<div class=\"ids\">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') +\n",
+   "para": "      '<div class=\"ids\">' + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') +\n"
   },
   {
    "nome": "t19 o escolhido sem o selo",

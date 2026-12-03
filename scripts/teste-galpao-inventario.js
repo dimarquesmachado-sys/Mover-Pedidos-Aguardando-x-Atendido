@@ -346,7 +346,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.deepStrictEqual([bp('A-02').title, bp('A-02').disabled, plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').length], ['A-02: 6 níveis × 2 apartamentos', false, 0]);
   assert.ok(t1.celulas().filter((c) => c.classes.has('tem')).length === 3, 'o mapa em lista também');
   assert.ok(el('sPredio').innerHTML.includes('value="A-02"') && el('sPos').innerHTML.includes('escolha o prédio primeiro'));
-  assert.ok(/^scale\(0\.79\d*\) translate\(-48px,-128px\)$/.test(el('desenho') && w.document.querySelector('#planta .pl-desenho').style.transform), 'a planta encolhida na largura');
+  assert.ok(/^scale\(0\.82\d*\) translate\(-48px,-128px\)$/.test(el('desenho') && w.document.querySelector('#planta .pl-desenho').style.transform), 'a planta encolhida na largura');
   /* tocar no prédio da planta → o prédio de frente; no nível → só ele (de novo → o prédio inteiro) */
   el('planta').ouvintes.click(toque({ predio: 'A-02' }, { disabled: false }));
   assert.ok(!el('predio').hidden && bp('A-02').attrs['aria-pressed'] === 'true');
@@ -688,8 +688,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const t = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
     const des = t.caixa.document.querySelector('#planta .pl-desenho'), livre = 1173 - 308 - 64, k = livre / 947 / 0.87;
     const tam = () => [des.style['--ex'], des.style['--ey'], des.style.transform, t.el('planta').style.width, t.el('planta').style.height];
-    assert.deepStrictEqual(tam(), ['1.6', '0.87', 'scale(' + k + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1184 * 1.6 * k) + 'px', livre + 'px'], 'cabe na altura que sobra; mais larga');
-    assert.ok(k > 0.97 && k < 0.98 && Math.round(1184 * 1.6 * k) > 1184 * 1.5, 'as letras quase do tamanho natural; bem mais larga que os 1184 de antes');
+    assert.deepStrictEqual(tam(), ['1.6', '0.87', 'scale(' + k + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1146 * 1.6 * k) + 'px', livre + 'px'], 'cabe na altura que sobra; mais larga');
+    assert.ok(k > 0.97 && k < 0.98 && Math.round(1146 * 1.6 * k) > 1146 * 1.5, 'as letras quase do tamanho natural; bem mais larga que os 1146 de antes');
     assert.deepStrictEqual([t.el('zoomMenos').disabled, t.el('zoomMais').disabled, t.el('zoomInteira').attrs['aria-pressed']], [true, false, 'true'], '"ver inteira" é isso: − não tem mais pra onde ir');
     /* a página rolada não muda a conta (o topo é o da PÁGINA, não o da janela) */
     t.janela.pageYOffset = 200; t.el('planta').janela = t.janela; t.ouvJan.resize();
@@ -698,7 +698,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* + aumenta tudo junto a partir dali (o que estica vai diminuindo, até a planta ocupar a largura e rolar de lado) */
     t.clicar({ acao: 'zoom', zoom: 'mais' });
     const k2 = Math.round(k * 1.25 * 100) / 100;
-    assert.deepStrictEqual(tam(), [String(2128 / 1184 / k2), '0.87', 'scale(' + k2 + ') translate(' + (-48 * (2128 / 1184 / k2)) + 'px,' + (-128 * 0.87) + 'px)', '2128px', Math.round(947 * 0.87 * k2) + 'px'], 'zoom: a largura do card, mais alta que a tela');
+    assert.deepStrictEqual(tam(), [String(2128 / 1146 / k2), '0.87', 'scale(' + k2 + ') translate(' + (-48 * (2128 / 1146 / k2)) + 'px,' + (-128 * 0.87) + 'px)', '2128px', Math.round(947 * 0.87 * k2) + 'px'], 'zoom: a largura do card, mais alta que a tela');
     t.clicar({ acao: 'zoom', zoom: 'menos' });
     assert.deepStrictEqual([tam()[4], t.guardado.galpao_planta_zoom], [livre + 'px', 'inteira'], '− volta pro "cabe na tela"');
     /* sem escolha guardada (o automático): na tela larga também cabe */
@@ -714,29 +714,29 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([nb.el('planta').style.height, nb.el('planta').style.width, nb.caixa.document.querySelector('#planta .pl-desenho').style['--ey']], [(650 - 64) + 'px', '1300px', '0.87']);
     /* janela baixinha (não cabe nem numa tela, legível) e tela estreita (celular, tablet em pé): como era — só a largura */
     const bx = montar({ janela: 1366, alturaJanela: 480, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
-    assert.deepStrictEqual([bx.el('planta').style.height, bx.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], bx.caixa.document.querySelector('#planta .pl-desenho').style['--ex']], ['947px', '1', String(1300 / 1184)]);
+    assert.deepStrictEqual([bx.el('planta').style.height, bx.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], bx.caixa.document.querySelector('#planta .pl-desenho').style['--ex']], ['947px', '1', String(1300 / 1146)]);
     const ce = montar({ janela: 899, alturaJanela: 1173, largura: 860, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
-    assert.deepStrictEqual([ce.el('planta').style.height, ce.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], ce.caixa.document.querySelector('#planta .pl-desenho').style.transform], [Math.round(947 * 860 / 1184) + 'px', '1', 'scale(' + (860 / 1184) + ') translate(-48px,-128px)']); }
+    assert.deepStrictEqual([ce.el('planta').style.height, ce.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], ce.caixa.document.querySelector('#planta .pl-desenho').style.transform], [Math.round(947 * 860 / 1146) + 'px', '1', 'scale(' + (860 / 1146) + ') translate(-48px,-128px)']); }
   { /* "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo; hoje só deixa dar zoom in" */
     const t = montar({ largura: 360 }); await folga();
     const des = t.caixa.document.querySelector('#planta .pl-desenho'), escala = () => Number(/^scale\(([\d.]+)\)/.exec(des.style.transform)[1]);
     assert.deepStrictEqual([escala(), t.el('zoomMenos').disabled, t.el('zoomMais').disabled, t.el('zoomInteira').attrs['aria-pressed']], [0.55, false, false, 'false'], 'celular sem escolha: 55%, rola de lado');
     t.clicar({ acao: 'zoom', zoom: 'inteira' });
-    assert.deepStrictEqual([escala(), t.el('planta').style.width, t.el('zoomMenos').disabled, t.el('zoomInteira').attrs['aria-pressed'], t.guardado.galpao_planta_zoom], [360 / 1184, '360px', true, 'true', 'inteira'], 'o galpão inteiro na largura da tela');
+    assert.deepStrictEqual([escala(), t.el('planta').style.width, t.el('zoomMenos').disabled, t.el('zoomInteira').attrs['aria-pressed'], t.guardado.galpao_planta_zoom], [360 / 1146, '360px', true, 'true', 'inteira'], 'o galpão inteiro na largura da tela');
     t.el('plantaRolagem').clientWidth = 720; t.ouvJan.resize();
-    assert.strictEqual(escala(), 720 / 1184, '"inteira" acompanha a largura (celular deitado)');
+    assert.strictEqual(escala(), 720 / 1146, '"inteira" acompanha a largura (celular deitado)');
     t.el('plantaRolagem').clientWidth = 360; t.ouvJan.resize();
     t.clicar({ acao: 'zoom', zoom: 'mais' });
-    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom, t.el('zoomInteira').attrs['aria-pressed'], t.el('zoomMenos').disabled], [0.38, '0.38', 'false', false]);
+    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom, t.el('zoomInteira').attrs['aria-pressed'], t.el('zoomMenos').disabled], [0.39, '0.39', 'false', false]);
     t.clicar({ acao: 'zoom', zoom: 'menos' });
-    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom], [360 / 1184, 'inteira'], 'voltou pra largura da tela');
+    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom], [360 / 1146, 'inteira'], 'voltou pra largura da tela');
     for (let i = 0; i < 12; i++) t.clicar({ acao: 'zoom', zoom: 'mais' });
-    assert.deepStrictEqual([escala(), t.el('zoomMais').disabled, t.el('planta').style.width], [1.6, true, Math.round(1184 * 1.6) + 'px'], 'teto de 160%');
+    assert.deepStrictEqual([escala(), t.el('zoomMais').disabled, t.el('planta').style.width], [1.6, true, Math.round(1146 * 1.6) + 'px'], 'teto de 160%');
     t.clicar({ acao: 'zoom', zoom: 'menos' }); assert.deepStrictEqual([escala(), t.el('zoomMais').disabled], [1.28, false]);
     assert.deepStrictEqual([des.style['--ex'], des.style['--ey']], ['1', '1'], 'no celular a planta não estica nem achata');
     /* o navegador lembra (a mesma chave da tela de Endereços); lixo guardado = o automático */
     const t2z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'inteira' } }); await folga();
-    assert.ok(/^scale\(0\.304/.test(t2z.caixa.document.querySelector('#planta .pl-desenho').style.transform) && t2z.el('zoomInteira').attrs['aria-pressed'] === 'true');
+    assert.ok(/^scale\(0\.314/.test(t2z.caixa.document.querySelector('#planta .pl-desenho').style.transform) && t2z.el('zoomInteira').attrs['aria-pressed'] === 'true');
     const t3z = montar({ largura: 360, guardado: { galpao_planta_zoom: '0.44' } }); await folga();
     assert.ok(/^scale\(0\.44\)/.test(t3z.caixa.document.querySelector('#planta .pl-desenho').style.transform));
     const t4z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'lixo' } }); await folga();
@@ -809,15 +809,19 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.deepStrictEqual(vista(t4), ['G-03', null, '▸ Ver TODOS os produtos do prédio', null]);
   t4.pedidos.length = 0; t4.el('sPos').value = 'G-03-02-01'; t4.el('sPos').ouvintes.change(); await folga();
   assert.ok(t4.pedidos.some((p) => p.url.includes('/localizacao-ver?codigo=G-03-02-01')) && !t4.el('local').hidden);
-  /* 📦 todo o estoque, com filtro; lembrar o modo */
+  /* 📦 todo o estoque, com filtro (03/12: a aba escolhida não é mais guardada — a tela abre sempre no 🗺️ Mapa) */
   t4.clicar({ modo: 'tudo' });
-  assert.deepStrictEqual([t4.el('resumoTudo').textContent, t4.guardado.localizacao_modo, t4.paineis.find((p) => p.dataset.painel === 'tudo').hidden], ['3 produtos contados', 'tudo', false]);
+  assert.deepStrictEqual([t4.el('resumoTudo').textContent, t4.guardado.localizacao_modo, t4.paineis.find((p) => p.dataset.painel === 'tudo').hidden], ['3 produtos contados', undefined, false]);
   t4.el('fTudo').value = 'disco 115'; t4.el('fTudo').ouvintes.input();
   assert.ok(t4.el('resumoTudo').textContent === '1 produto contado' && t4.el('tudo').innerHTML.includes('data-end="G-03-02-01"'));
+  /* 03/12 — o dono: "Por enquanto, Mapa deixa como sendo a página inicial mesmo. se alguem vem do checkout ou do devoluções,
+     pra cair em Mapeamento de Estoque - Mapa": a aba de antes (a guardada de quem já usava) não vale, e no celular também */
   const t5 = montar({ guardado: { localizacao_modo: 'mapa' } }); await folga();
-  assert.deepStrictEqual(t5.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel), ['mapa'], 'lembra o modo');
+  assert.deepStrictEqual(t5.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel), ['planta'], 'a aba guardada de antes não vale: o Mapa');
   const t6 = montar({ janela: 390, largura: 358 }); await folga();
-  assert.deepStrictEqual([t6.paineis.filter((p) => !p.hidden).length, t6.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo], [0, 'bipar'], 'celular: só o campo');
+  assert.deepStrictEqual([t6.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel), t6.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo], [['planta'], 'planta'], 'celular: o Mapa também');
+  /* a ordem das abas: o 🗺️ Mapa antes do 🔎 Bipar (o dono: "deixa Mapa antes de Bipar, nessa tela") */
+  assert.deepStrictEqual((HTML.match(/role="tab" data-modo="[a-z]+"/g) || []).slice(0, 2), ['role="tab" data-modo="planta"', 'role="tab" data-modo="bipar"'], 'o Mapa antes do Bipar');
   const t7 = montar({ guardado: { localizacao_modo: 'xpto' } }); await folga();
   assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'planta', 'guardado estranho: o padrão da tela');
   t7.caixa.verModo('xpto');
@@ -832,17 +836,20 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* 01/12 (8) — quem chega pelo botão "🏭 Gestão de Estoque (WMS)" cai na 🗺️ Planta (o dono, com o print dela: "tem que cair
      a URL nessa página"): o link traz ?aba=planta, que passa na frente da aba guardada e do padrão do celular; aba que não
      existe não muda nada */
-  { const aba = async (opc) => { const x = montar(opc); await folga(); return [x.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, x.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel).join(), x.guardado.localizacao_modo]; };
-    assert.deepStrictEqual(await aba({ busca: '?aba=planta', guardado: { localizacao_modo: 'mapa' } }), ['planta', 'planta', 'planta'], '?aba=planta passa na frente da aba guardada');
-    assert.deepStrictEqual(await aba({ busca: '?aba=planta', janela: 390, largura: 358 }), ['planta', 'planta', 'planta'], '?aba=planta no celular (o padrão dele era só o campo)');
-    assert.deepStrictEqual(await aba({ busca: '?aba=tudo' }), ['tudo', 'tudo', 'tudo'], 'qualquer aba pelo ?aba=');
-    assert.deepStrictEqual(await aba({ busca: '?x=1&aba=mapa', guardado: { localizacao_modo: 'tudo' } }), ['mapa', 'mapa', 'mapa'], 'depois de outro parâmetro');
-    assert.deepStrictEqual(await aba({ busca: '?aba=escolher&x=1' }), ['escolher', 'escolher', 'escolher'], 'antes de outro parâmetro');
-    assert.deepStrictEqual(await aba({ busca: '?aba=xpto', guardado: { localizacao_modo: 'mapa' } }), ['mapa', 'mapa', 'mapa'], 'aba desconhecida: a guardada');
-    assert.deepStrictEqual(await aba({ busca: '?aba=plantas', guardado: { localizacao_modo: 'mapa' } }), ['mapa', 'mapa', 'mapa'], 'nome parecido não é a aba');
-    assert.deepStrictEqual(await aba({ busca: '?outraaba=planta', guardado: { localizacao_modo: 'mapa' } }), ['mapa', 'mapa', 'mapa'], 'parâmetro de outro nome não é a aba');
-    assert.deepStrictEqual(await aba({ busca: '?aba=', janela: 390, largura: 358 }), ['bipar', '', 'bipar'], 'aba vazia: o padrão');
-    assert.deepStrictEqual(await aba({ busca: '', guardado: { localizacao_modo: 'escolher' } }), ['escolher', 'escolher', 'escolher'], 'sem ?aba=: a aba guardada, como sempre'); }
+  { const aba = async (opc) => { const x = montar(opc); await folga(); return [x.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, x.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel).join()]; };
+    assert.deepStrictEqual(await aba({ busca: '?aba=mapa', guardado: { localizacao_modo: 'planta' } }), ['mapa', 'mapa'], '?aba= diz a aba');
+    assert.deepStrictEqual(await aba({ busca: '?aba=planta', janela: 390, largura: 358 }), ['planta', 'planta'], '?aba=planta no celular');
+    assert.deepStrictEqual(await aba({ busca: '?aba=tudo' }), ['tudo', 'tudo'], 'qualquer aba pelo ?aba=');
+    assert.deepStrictEqual(await aba({ busca: '?x=1&aba=mapa', guardado: { localizacao_modo: 'tudo' } }), ['mapa', 'mapa'], 'depois de outro parâmetro');
+    assert.deepStrictEqual(await aba({ busca: '?aba=escolher&x=1' }), ['escolher', 'escolher'], 'antes de outro parâmetro');
+    assert.deepStrictEqual(await aba({ busca: '?aba=xpto', guardado: { localizacao_modo: 'mapa' } }), ['planta', 'planta'], 'aba desconhecida: o Mapa');
+    assert.deepStrictEqual(await aba({ busca: '?aba=tudos' }), ['planta', 'planta'], 'nome parecido não é a aba');
+    assert.deepStrictEqual(await aba({ busca: '?outraaba=tudo' }), ['planta', 'planta'], 'parâmetro de outro nome não é a aba');
+    assert.deepStrictEqual(await aba({ busca: '?aba=', janela: 390, largura: 358 }), ['planta', 'planta'], 'aba vazia: o Mapa');
+    assert.deepStrictEqual(await aba({ busca: '', guardado: { localizacao_modo: 'escolher' } }), ['planta', 'planta'], '03/12 — sem ?aba=: SEMPRE o Mapa, a aba de antes não é lembrada');
+    /* e trocar de aba não guarda nada (a próxima entrada é no Mapa de novo) */
+    const g = montar({}); await folga(); g.clicar({ modo: 'tudo' }); g.clicar({ modo: 'bipar' });
+    assert.deepStrictEqual([g.guardado.localizacao_modo, g.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo], [undefined, 'bipar'], 'a aba escolhida não é guardada'); }
   assert.strictEqual(t7.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, 'bipar', 'modo desconhecido: só o campo');
   /* o inventário recarregado: a resposta velha não passa por cima da nova */
   let n = 0;
@@ -1143,7 +1150,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l35 \(/.test(HTML)); }
+    assert.ok(/· build l36 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1457,7 +1464,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     srv.hist = () => ({ ok: true, linhas: [H2, H1], mais: true });
     t.clicar({ modo: 'historico' }); await folga();
     assert.deepStrictEqual([urls(t), t.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel), t.modos.filter((b) => b.attrs['aria-selected'] === 'true').map((b) => b.dataset.modo), t.guardado.localizacao_modo],
-      [['?limite=100&pular=0'], ['historico'], ['historico'], 'historico']);
+      [['?limite=100&pular=0'], ['historico'], ['historico'], undefined]);
     assert.deepStrictEqual(hist(t), [desenho([H2, H1]), '2 lançamentos — os mais novos; tem mais antigos', 'msg', false]);
     assert.ok(t.el('hist').innerHTML.includes('<span class="hi-tipo">➡️ Mover 2 un.</span><span class="hi-quando">' + Q + '</span><span class="hi-quem">por joao</span>') && /Disco &lt;115&gt; <span class="ids">SKU DISCO-115( · EAN \d+)?<\/span>/.test(t.el('hist').innerHTML), 'a data na hora de Brasília, o nome escapado');
     /* "Carregar mais antigos": pede a partir de onde parou e ACRESCENTA */
@@ -1552,9 +1559,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.strictEqual(tr.el('ultimoTxt').textContent, '', '(a resposta ainda não chegou: nada na barra)');
       segura = false; tr.pedidos.find((p) => p.soltar).soltar(); await folga();
       assert.deepStrictEqual(barra(tr), com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5')); srv.ultimo = null; }
-    /* a aba é lembrada como as outras, e o endereço ?aba=historico abre nela — já buscando */
+    /* o endereço ?aba=historico abre nela — já buscando (03/12: a aba guardada de antes não abre mais: a tela abre no Mapa) */
     { const tl = montar({ rotas: rotas(), guardado: { localizacao_modo: 'historico' } }); await folga();
-      assert.deepStrictEqual([urls(tl), tl.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)], [['?limite=100&pular=0'], ['historico']]);
+      assert.deepStrictEqual([urls(tl), tl.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)], [[], ['planta']]);
       const tb = montar({ rotas: rotas(), busca: '?aba=historico', guardado: { localizacao_modo: 'planta' } }); await folga();
       assert.deepStrictEqual([urls(tb), tb.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)], [['?limite=100&pular=0'], ['historico']]); }
     /* 02/12 — A LISTA DO ↩️ DESFAZER (o dono: "e se deletar mais de 1 item, tinha q pensar como mostrar, se abre uma
@@ -1633,7 +1640,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* 02/12 — A VIZINHA NO GALPÃO NA TELA (o servidor: scripts/teste-galpao-vizinha.js). A posição tem o MESMO SKU das duas
        empresas: o da Girassol (sem carimbo) e o da GOOD. Cada pedido leva a dona do produto DAQUELA linha — e só ela */
     { const GOODC = { empresa: 'good', empresa_nome: 'GOOD' };
-      const itV = () => [{ sku: 'DISCO-115', nome: 'Disco', qtd: 7, fila: {} }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', qtd: 4, fila: {} }, GOODC)];
+      const itV = () => [{ sku: 'DISCO-115', nome: 'Disco', qtd: 7, fila: {}, contado_em: '2026-12-03T03:24:00.000Z', contado_por: 'Diego' }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', qtd: 4, fila: {} }, GOODC)];
       const carimbo = (p) => (p.corpo.empresa ? GOODC : {});
       const rv = Object.assign({}, rotas(), {
         '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: itV(), vizinha: srv.vizErro ? { id: 'good', nome: 'GOOD', erro: srv.vizErro } : { id: 'good', nome: 'GOOD' } }),
@@ -1644,12 +1651,33 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         /* 03/12 — o saldo no Bling por depósito: o da GOOD (empresa=good) tem o DEFEITO; a Girassol, não */
         '/localizacao-saldo': (p) => (/empresa=good/.test(p.url) ? { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 31 }, defeito: { nome: 'DEFEITOS', saldo: 2 } }
           : { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 184 }, defeito: null }),
+        '/localizacao-saldos': (p) => ({ ok: true, saldos: { 'DISCO-115': /empresa=good/.test(p.url) ? { geral: { nome: 'GERAL', saldo: 31 }, defeito: { nome: 'DEFEITOS', saldo: 2 } }
+          : { geral: { nome: 'GERAL', saldo: 184 }, defeito: null } } }),
         '/buscar-produto': () => ({ ok: true, produto: null }),
         '/buscar-produto-nome': () => ({ ok: true, itens: [{ sku: 'DISCO-115', nome: 'Disco' }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD' }, GOODC)] }) });
       const tv = montar({ rotas: rv }); await folga();
       tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
       const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
       assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
+      /* 03/12 — o saldo no Bling de CADA produto da posição (o dono: "aqui q me referi a também mostrar o estoque do Bling"): um
+         pedido por dona (o da GOOD, no Bling dela), o GERAL em verde e o DEFEITOS em vermelho — a parte do DEFEITOS fica escondida
+         onde a empresa não tem o depósito; e "contado dia … h" (o dono: "consegue colocar o h de hora? e a palavra dia") */
+      { const sal = tv.pedidos.filter((p) => p.caminho === '/localizacao-saldos').map((p) => p.url.replace(/^\/[a-z-]+\/localizacao-saldos/, ''));
+        assert.deepStrictEqual(sal.sort(), ['?endereco=A-02-01-02', '?endereco=A-02-01-02&empresa=good'], 'um pedido por dona');
+        assert.deepStrictEqual([0, 1].map((i) => [tv.el('pg' + i).textContent, tv.el('pdl' + i).hidden, tv.el('pd' + i).textContent]), [['184', true, ''], ['31', false, '2']], 'cada linha com o saldo do Bling da dona dela');
+        assert.ok(linhas[0].includes('SKU DISCO-115&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg0">…</b></span><span id="pdl0" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd0">…</b></span></span></div>') &&
+          linhas[1].includes('<b id="pg1">…</b>') && linhas[0].includes('<div class="quem">contado dia 03/12, 00:24h por Diego</div>'), linhas[0]);
+        /* a resposta de uma posição que já saiu da tela não escreve na de agora */
+        const ts = montar({ rotas: rv, segurar: (p) => p.caminho === '/localizacao-saldos' }); await folga();
+        ts.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: ts.el('detalhe') }); await folga(); ts.el('caixa').hidden = true;
+        const velhos = ts.pedidos.filter((p) => p.caminho === '/localizacao-saldos');
+        ts.clicar({ acao: 'abrir', end: 'A-02-01-03' }, { dentroDe: ts.el('detalhe') }); await folga(); ts.el('caixa').hidden = true;
+        const novos = ts.pedidos.filter((p) => p.caminho === '/localizacao-saldos' && velhos.indexOf(p) < 0);
+        assert.deepStrictEqual([velhos.length, novos.length, novos.every((p) => /endereco=A-02-01-03/.test(p.url))], [2, 2, true]);
+        velhos.forEach((p) => p.soltar()); await folga();
+        assert.deepStrictEqual([ts.el('pg0').textContent, ts.el('pg1').textContent], ['', ''], 'a resposta velha não escreveu');
+        novos.forEach((p) => p.soltar()); await folga();
+        assert.deepStrictEqual([ts.el('pg0').textContent, ts.el('pg1').textContent, ts.el('pd1').textContent], ['184', '31', '2'], 'a de agora, sim'); }
       const corpos = (c) => posts(tv, c);
       /* ✏️ Contagem Total na linha da Girassol: sem dona; na da GOOD: com ela — e a faixa do Bling diz de qual Bling é */
       subDe(tv, 0).querySelector('.qc').value = '6'; tv.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
@@ -1676,7 +1704,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
         '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
       assert.ok(tv.el('escolha').innerHTML.startsWith('<div class="lancar-prod"><div class="foto vazia"></div><div class="info"><div class="nome">Disco da GOOD</div>') &&
-        tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<br><input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');
+        tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');
+      /* 03/12 — o dono: "arruma o texto Qtd. nesta posição … tá mto pequeno e grudado na caixinha embaixo"; "botões meio longe,
+         parecendo q tão desalinhado, o botão imprimir mto grudado ao número vermelho"; e o "bipe ou digite" que não cabia (a dica
+         inteira no title do campo, acima): o rótulo maior e afastado do campo, o campo e os botões da MESMA altura, a 🏷️ longe do
+         número */
+      for (const r of ['.lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}', '.lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}',
+        '.lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}', '.lancar-acao input::placeholder{font-size:14px;font-weight:500}',
+        '.lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}']) assert.ok(HTML.includes(r), 'o card de lançar, falta: ' + r);
       assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome e os códigos antes dela)');
       assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden, tv.el('saldoDefeito').textContent], ['/localizacao-saldo?sku=DISCO-115&empresa=good', '31', false, '2'], 'o da GOOD, no Bling dela, com o DEFEITO');
       tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' }); await folga();
@@ -1744,7 +1779,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* as abas: o ícone à parte do nome (no celular ele vai em cima); o "Todo o estoque" com o nome curto do celular */
     const a0 = HTML.indexOf('<div class="modos" role="tablist"'), abas = HTML.slice(a0, HTML.indexOf('\n  </div>', a0));
     assert.deepStrictEqual([...abas.matchAll(/<button type="button" role="tab" data-modo="([a-z]+)" aria-selected="false"><i aria-hidden="true">([^<]+)<\/i> (.*?)<\/button>/g)].map((m) => [m[1], m[2], m[3]]), [
-      ['bipar', '🔎', 'Bipar'], ['planta', '🗺️', 'Mapa'], ['mapa', '☰', 'Locais'], ['escolher', '📋', 'Lista'],   /* 01/12 (12) — o dono: "em Planta, muda nome pra Mapa. Em mapa, muda nome pra Locais. Onde falei Listagem, muda pra Lista" */
+      ['planta', '🗺️', 'Mapa'], ['bipar', '🔎', 'Bipar'], ['mapa', '☰', 'Locais'], ['escolher', '📋', 'Lista'],   /* 01/12 (12) — o dono: "em Planta, muda nome pra Mapa. Em mapa, muda nome pra Locais. Onde falei Listagem, muda pra Lista" */
       ['tudo', '📦', '<span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span>'], ['historico', '🕘', 'Histórico']]);
     assert.strictEqual((abas.match(/<button /g) || []).length, 6, 'as seis abas, nenhuma de fora');
     assert.ok(HTML.includes('<li>Bipe a etiqueta da <b>posição</b> (ou a placa da coluna) — ou toque nela no 🗺️ Mapa.</li>') && !/🗺️ Planta|☰ Mapa<|📋 (Escolher|Listagem)/.test(HTML.slice(HTML.indexOf('<body>'), HTML.indexOf('<script>', HTML.indexOf('<body>')))), 'as instruções e a tela falam das abas pelo nome novo');
@@ -1765,7 +1800,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '.cab .tipo{flex:1 1 0;min-width:0;font-size:10px;line-height:1.15;text-wrap:balance}',
       '.item{gap:9px;padding:9px 0}',
       '.item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
-      '.info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}',
+      '.info .ids,.info .quem{word-break:normal;overflow-wrap:anywhere}',   /* (03/12: quebram — o saldo do Bling e o "por quem" à vista) */
       '.info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}',
       '.item .qtd{font-size:20px;min-width:44px;padding:4px 8px}', ".lado-qtd .etq-produto::before{content:'🏷️';font-size:15px}",
       '.formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}']) {
@@ -1838,8 +1873,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '.item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}',
       '.item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}', '.item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}',
       '.item.com-formas .nome{grid-column:2/7;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
-      '.item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}',
+      '.item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}',
       '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}',
       '.item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}', '.item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}',
       '.item.com-formas button.qtd{grid-column:7;grid-row:1/3;justify-self:stretch}', '.item.com-formas .formas>.bt-tirar{grid-column:7}',
@@ -1876,10 +1911,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        continua embaixo da quantidade; quadro estreito fica como estava (o roteiro no navegador mede os dois) */
     { const c0 = tela.indexOf('\n    #local{container-type:inline-size}\n    @container (min-width:900px){\n'), c1 = tela.indexOf('\n    }\n', c0), cq = tela.slice(c0, c1);
       assert.ok(c0 > 0 && c1 > c0 && c0 > tela.indexOf('.item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}'), 'o trecho do quadro largo vem depois do desenho de base do produto');
-      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto}', '.item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}',
+      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto minmax(16px,.5fr) auto;column-gap:14px}', '.item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}', '.item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}',
         '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}', '.item.com-formas .lado-qtd .etq-produto{font-size:0}',
-        '.item.com-formas .lado-qtd .etq-produto::before{font-size:13px}', '.item.com-formas button.qtd{grid-column:6}',
-        '.item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}', '.item.com-formas .fila{grid-column:2/7}', '.item.com-formas .formas>.forma{grid-column:1/7}']) {
+        '.item.com-formas .lado-qtd .etq-produto::before{font-size:13px}', '.item.com-formas button.qtd{grid-column:7}',
+        '.item.com-formas .formas>.bt-tirar{grid-column:7;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}', '.item.com-formas .fila{grid-column:2/8}', '.item.com-formas .formas>.forma{grid-column:1/8}']) {
         assert.ok((cq + '\n').includes('\n      ' + r + '\n'), 'quadro largo, falta: ' + r);
       } }
     /* 02/12 (5) — A LISTA DO PRÉDIO NA LATERAL. O dono: "todos produtos do prédio abrem lateral, não mais embaixo. Pra desktop…

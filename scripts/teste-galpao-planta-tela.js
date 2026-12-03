@@ -528,10 +528,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 
   /* ═══ F ═══ a planta clicável (o desenho): abre na tela larga, encolhe na largura, tocar no prédio e no nome da rua */
   {
-    const k = 946 / 1184;
+    const k = 946 / 1146;
     assert.deepStrictEqual([el('plantaRolagem').hidden, el('mapa').hidden, el('vPlanta').attrs['aria-pressed'], el('vLista').attrs['aria-pressed']], [false, true, 'true', 'false'], 'tela larga sem escolha: abre na planta');
     assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'recortada na moldura do galpão');
-    assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1184 * k) + 'px', Math.round(947 * k) + 'px']);
+    assert.deepStrictEqual([el('planta').style.width, el('planta').style.height], [Math.round(1146 * k) + 'px', Math.round(947 * k) + 'px']);
     assert.strictEqual(t.botoesPlanta.length, 133, 'um botão por prédio no desenho');
     const bp = (c) => t.botoesPlanta.find((b) => b.dataset.predio === c);
     assert.deepStrictEqual([bp('A-02').title, bp('B-01').title, bp('G-03').title], ['A-02: 6 níveis × 2 = 12 posições', 'B-01: 5 níveis × 1 = 5 posições', 'G-03: 5 níveis × 1 = 5 posições'], 'a dica vem da planta em dados');
@@ -552,11 +552,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     el('plantaRolagem').clientWidth = 700; t.ouvintesJanela.resize();
     assert.strictEqual(t.desenho.style.transform, 'scale(' + k + ') translate(-48px,-128px)', 'escondida, a planta não se mexe');
     w.verMapa('planta');
-    assert.strictEqual(t.desenho.style.transform, 'scale(' + (700 / 1184) + ') translate(-48px,-128px)', 'mostrar de novo reajusta');
+    assert.strictEqual(t.desenho.style.transform, 'scale(' + (700 / 1146) + ') translate(-48px,-128px)', 'mostrar de novo reajusta');
     el('plantaRolagem').clientWidth = 2000; t.ouvintesJanela.resize();
     /* sem a altura da janela (aqui o teste não deu): nunca maior que o desenho — mas ESTICA pros lados no que sobra de
        largura (até 160%), e o recorte da moldura acompanha */
-    assert.deepStrictEqual([t.desenho.style.transform, t.desenho.style['--ex'], t.desenho.style['--ey'], el('planta').style.width, el('planta').style.height], ['scale(1) translate(-76.80000000000001px,-128px)', '1.6', '1', Math.round(1184 * 1.6) + 'px', '947px'], 'nunca maior que o desenho; estica na largura');
+    assert.deepStrictEqual([t.desenho.style.transform, t.desenho.style['--ex'], t.desenho.style['--ey'], el('planta').style.width, el('planta').style.height], ['scale(1) translate(-76.80000000000001px,-128px)', '1.6', '1', Math.round(1146 * 1.6) + 'px', '947px'], 'nunca maior que o desenho; estica na largura');
     el('plantaRolagem').clientWidth = 946; t.ouvintesJanela.resize();
     assert.deepStrictEqual([t.desenho.style.transform, t.desenho.style['--ex']], ['scale(' + k + ') translate(-48px,-128px)', '1'], 'voltou a caber justa: sem esticar');
   }
@@ -564,18 +564,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        mais larga também". Nos Endereços a planta fica mais pra baixo na página (depois da primeira impressão): ela ganha
        UMA TELA INTEIRA (a janela menos a folga). Faltando pouco, só ACHATA (as letras ficam do tamanho de sempre) e
        estica pros lados até a largura do card */
-    const g = montar({ janela: 1920, largura: 1854, alturaJanela: 950, topoPlanta: 1400, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
+    const g = montar({ janela: 1920, largura: 1800, alturaJanela: 950, topoPlanta: 1400, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
     await new Promise((r) => setImmediate(r));
-    const livre = 950 - 64, ex = 1854 / 1184, ey = livre / 947;
+    const livre = 950 - 64, ex = 1800 / 1146, ey = livre / 947;   /* (03/12: a moldura de 1146 — com 1854 passava do teto de 160%) */
     assert.deepStrictEqual([g.desenho.style['--ex'], g.desenho.style['--ey'], g.desenho.style.transform, g.el('planta').style.width, g.el('planta').style.height],
-      [String(ex), String(ey), 'scale(1) translate(' + (-48 * ex) + 'px,' + (-128 * ey) + 'px)', '1854px', livre + 'px'], 'a planta numa tela só, na largura toda: ' + JSON.stringify(g.desenho.style));
+      [String(ex), String(ey), 'scale(1) translate(' + (-48 * ex) + 'px,' + (-128 * ey) + 'px)', '1800px', livre + 'px'], 'a planta numa tela só, na largura toda: ' + JSON.stringify(g.desenho.style));
     /* janela mais baixa: achata até o limite (87%, onde o texto ainda cabe nas caixas) e o que falta encolhe tudo junto;
        estica até 160% */
     const b = montar({ janela: 1920, largura: 1854, alturaJanela: 700, topoPlanta: 1400, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
     await new Promise((r) => setImmediate(r));
     const kb = (700 - 64) / 947 / 0.87;
     assert.deepStrictEqual([b.desenho.style['--ex'], b.desenho.style['--ey'], b.desenho.style.transform, b.el('planta').style.width, b.el('planta').style.height],
-      ['1.6', '0.87', 'scale(' + kb + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1184 * 1.6 * kb) + 'px', (700 - 64) + 'px'], JSON.stringify(b.desenho.style));
+      ['1.6', '0.87', 'scale(' + kb + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1146 * 1.6 * kb) + 'px', (700 - 64) + 'px'], JSON.stringify(b.desenho.style));
     /* a planta começando na 1ª tela (a 200 do alto da página): cabe no que sobra dali — e rolar a página não muda a
        conta (o topo é o da PÁGINA, não o da janela) */
     const p1 = montar({ janela: 1920, largura: 1854, alturaJanela: 1173, topoPlanta: 200, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
@@ -586,14 +586,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* celular: como era — sem achatar, sem esticar, só a largura */
     const c2 = montar({ janela: 390, largura: 358, alturaJanela: 800, topoPlanta: 300, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
     await new Promise((r) => setImmediate(r));
-    assert.deepStrictEqual([c2.desenho.style['--ex'], c2.desenho.style['--ey'], c2.desenho.style.transform, c2.el('planta').style.height], ['1', '1', 'scale(' + (358 / 1184) + ') translate(-48px,-128px)', Math.round(947 * 358 / 1184) + 'px']);
+    assert.deepStrictEqual([c2.desenho.style['--ex'], c2.desenho.style['--ey'], c2.desenho.style.transform, c2.el('planta').style.height], ['1', '1', 'scale(' + (358 / 1146) + ') translate(-48px,-128px)', Math.round(947 * 358 / 1146) + 'px']);
   }
   { /* celular sem escolha: lista; escolhendo a planta, ela não encolhe abaixo de 55% (rola de lado) e fica lembrada */
     const c = montar({ janela: 390, largura: 358 });
     assert.deepStrictEqual([c.el('plantaRolagem').hidden, c.el('mapa').hidden, c.el('zoomBarra').hidden], [true, false, true], 'celular sem escolha: lista (e o − + Inteira, que é da planta, some)');
     c.caixa.verMapa('planta');
     assert.strictEqual(c.el('zoomBarra').hidden, false, 'na planta o zoom aparece');
-    assert.deepStrictEqual([c.desenho.style.transform, c.el('planta').style.width, c.guardado.enderecos_vista], ['scale(0.55) translate(-48px,-128px)', Math.round(1184 * 0.55) + 'px', 'planta']);
+    assert.deepStrictEqual([c.desenho.style.transform, c.el('planta').style.width, c.guardado.enderecos_vista], ['scale(0.55) translate(-48px,-128px)', Math.round(1146 * 0.55) + 'px', 'planta']);
     const d = montar({ janela: 1280, guardado: { enderecos_vista: 'lista' } });
     assert.deepStrictEqual([d.el('plantaRolagem').hidden, d.el('mapa').hidden], [true, false], 'tela larga, mas escolheu a lista: lista');
     const e = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta' } });
@@ -605,23 +605,23 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const escala = () => Number(/^scale\(([\d.]+)\)/.exec(z.desenho.style.transform)[1]);
     assert.deepStrictEqual([escala(), z.el('zoomMenos').disabled, z.el('zoomMais').disabled, z.el('zoomInteira').attrs['aria-pressed']], [0.55, false, false, 'false']);
     z.caixa.zoomPlanta('inteira');
-    assert.deepStrictEqual([escala(), z.el('planta').style.width, z.el('zoomMenos').disabled, z.el('zoomInteira').attrs['aria-pressed'], z.guardado.galpao_planta_zoom], [358 / 1184, '358px', true, 'true', 'inteira'], 'o galpão inteiro na largura');
+    assert.deepStrictEqual([escala(), z.el('planta').style.width, z.el('zoomMenos').disabled, z.el('zoomInteira').attrs['aria-pressed'], z.guardado.galpao_planta_zoom], [358 / 1146, '358px', true, 'true', 'inteira'], 'o galpão inteiro na largura');
     z.caixa.zoomPlanta('mais');
-    assert.deepStrictEqual([escala(), z.guardado.galpao_planta_zoom, z.el('zoomInteira').attrs['aria-pressed']], [0.38, '0.38', 'false']);
+    assert.deepStrictEqual([escala(), z.guardado.galpao_planta_zoom, z.el('zoomInteira').attrs['aria-pressed']], [0.39, '0.39', 'false']);
     z.caixa.zoomPlanta('menos');
-    assert.deepStrictEqual([escala(), z.guardado.galpao_planta_zoom], [358 / 1184, 'inteira']);
+    assert.deepStrictEqual([escala(), z.guardado.galpao_planta_zoom], [358 / 1146, 'inteira']);
     for (let i = 0; i < 12; i++) z.caixa.zoomPlanta('mais');
     assert.deepStrictEqual([escala(), z.el('zoomMais').disabled], [1.6, true], 'teto de 160%');
     /* com a planta escondida (na lista) o zoom não mexe em nada */
     z.caixa.verMapa('lista'); const antes = z.desenho.style.transform; z.caixa.zoomPlanta('menos');
     assert.deepStrictEqual([z.desenho.style.transform, z.guardado.galpao_planta_zoom], [antes, '1.6']);
     const z2 = montar({ janela: 390, largura: 358, guardado: { enderecos_vista: 'planta', galpao_planta_zoom: 'inteira' } });
-    assert.ok(/^scale\(0\.302/.test(z2.desenho.style.transform) && z2.el('zoomInteira').attrs['aria-pressed'] === 'true', 'lembra a escolha (feita aqui ou na Localização)');
+    assert.ok(/^scale\(0\.312/.test(z2.desenho.style.transform) && z2.el('zoomInteira').attrs['aria-pressed'] === 'true', 'lembra a escolha (feita aqui ou na Localização)');
     const HTML = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     /* 02/12 — o ESQUEMA DO MAPEAMENTO (o dono: "a área de endereço tem que seguir o esquema da de Mapeamento!"): na linha do
        Planta/Lista vem a SELEÇÃO (quantos marcados, o formato e os botões) e o zoom vai pro CANTO do mapa, em coluna — a
        prova da página nova é scripts/teste-galpao-enderecos-abas.js */
-    assert.ok(/<div class="barra-mapa">\s*<div class="vistas"[^>]*>(?:<button type="button" id="v(?:Planta|Lista)" aria-pressed="false" onclick="verMapa\('(?:planta|lista)'\)"><span class="so-largo">[^<]+<\/span>(?:Planta|Lista)<\/button>){2}<\/div>\s*<div class="acoes sel">\s*<span id="resumoMapa" class="resumo">/.test(HTML), 'Planta · Lista e a seleção na mesma fileira');
+    assert.ok(/<div class="barra-mapa">\s*<div class="vistas"[^>]*>(?:<button type="button" id="v(?:Planta|Lista)" aria-pressed="false" onclick="verMapa\('(?:planta|lista)'\)"><span class="so-largo">[^<]+<\/span>(?:Desenho|Lista)<\/button>){2}<\/div>\s*<div class="acoes sel">\s*<span id="resumoMapa" class="resumo">/.test(HTML), 'Desenho · Lista e a seleção na mesma fileira');
     assert.ok(/<div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">[\s\S]*?<\/div><\/div><div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" onclick="zoomPlanta\('(?:menos|mais|inteira)'\)"[^>]*>[^<]+<\/button>){3}<\/div><\/div>\n/.test(HTML), 'o zoom junto do mapa, fora da rolagem (não anda com ela)');
     assert.ok(HTML.includes('.barra-mapa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;') && HTML.includes('@media (max-width:600px){ .so-largo{display:none} .barra-mapa{gap:6px} .vistas button{padding:7px 10px}'), 'no celular os botões encolhem');
     assert.ok(/id="zoomInteira"[^>]*aria-label="Ver a planta inteira"[^>]*>⤢<\/button>/.test(HTML), 'o ícone, com o nome inteiro pro leitor de tela');
@@ -824,6 +824,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     est.caixa.verAba('editar'); assert.strictEqual(est.guardado.enderecos_aba, 'mapa', 'estoquista com a aba guardada: vai pro mapa');
     const perguntas = [];
     const adm = montar({ admin: true, perguntas });
+    /* 03/12 — os nomes sem repetir o mapa (o dono: "olha aí os menus, eles tão meio q se repetindo. tem o mapa, q eh o mapa, e
+       tem a planta como mapa também"): a aba do admin é "✏️ Editar planta" e, dentro do 🗺️ Mapa, o jeito de ver é 🖼️ Desenho ou
+       ☰ Lista — o 🗺️ e o "Mapa" ficam só na aba; "Planta", só no editar */
+    assert.ok(adm.html.includes('onclick="verAba(\'editar\')"><i aria-hidden="true">✏️</i> <span class="so-largo">Editar planta</span><span class="so-cel">Editar</span></button>') &&
+      adm.html.includes('onclick="verMapa(\'planta\')"><span class="so-largo">🖼️ </span>Desenho</button>') && adm.html.includes('onclick="verMapa(\'lista\')"><span class="so-largo">☰ </span>Lista</button>'), 'os nomes das abas');
+    { const vis = adm.html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+      const botoes = (vis.match(/<button[^>]*role="tab"[^>]*>[\s\S]*?<\/button>|<button[^>]*id="v(?:Planta|Lista)"[^>]*>[\s\S]*?<\/button>/g) || []).map((b) => b.replace(/<[^>]+>/g, ''));
+      assert.deepStrictEqual([botoes.filter((b) => /🗺️/.test(b)).length, botoes.filter((b) => /Planta/i.test(b)).length, botoes.filter((b) => /Mapa/.test(b)).length], [1, 1, 1], 'sem repetir: ' + botoes.join(' | ')); }
     const { el: e2, caixa: w2 } = adm;
     assert.deepStrictEqual([...adm.html.matchAll(/role="tab" data-aba="([a-z]+)"/g)].map((m) => m[1]), ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar']);
     const ab = (re) => adm.chamadas.filter((c) => !c.feita && re.test(c.url));

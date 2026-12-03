@@ -11,7 +11,7 @@ const desenho = (miolo) => [
   '<div style="position: relative; width: 1587px; height: 1123px; overflow: hidden; background: #F4F6F9">',
   '',
   '<!-- moldura do galpão -->',
-  caixa(48, 128, 1184, 947, ' background: #FFFFFF', ''),
+  caixa(48, 128, 1146, 947, ' background: #FFFFFF', ''),
   ...miolo,
   '<h1 style="position: absolute; left: 48px; top: 36px">Planta de endereçamento do galpão</h1>',
   '<p style="position: absolute; left: 48px; top: 86px">Vista de cima</p>',
@@ -44,7 +44,7 @@ assert.deepStrictEqual(bts, [
   'E-02 left: 852px; top: 286px; width: 48px; height: 128px',
 ], 'botão na caixa do código; o selo E-02 vale pela estrutura inteira');
 assert.deepStrictEqual([...r.html.matchAll(/data-grupo="([^"]+)"/g)].map((m) => m[1]), ['A:todos', 'G:todos'], 'os nomes das ruas');
-assert.ok(r.html.includes('data-moldura="48 128 1184 947"'));
+assert.ok(r.html.includes('data-moldura="48 128 1146 947"'));
 assert.ok(r.html.includes('>RUA A</div>') && r.html.includes('6 níveis'), 'o desenho do galpão fica');
 assert.ok(!/Planta de endereçamento|Vista de cima|ESQUEMA SEM ESCALA|COMO LER|<!-- moldura|<h1|<p /.test(r.html), 'sem título, selo, legenda e comentários');
 assert.strictEqual(r.html.split('<div class="pl-desenho"').length - 1, 1);

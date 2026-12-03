@@ -23,7 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const MOLDURA = { x: 48, y: 128, w: 1184, h: 947 };
+const MOLDURA = { x: 48, y: 128, w: 1146, h: 947 };   /* 03/12: a lateral direita sem sobra (era 1184) */
 /* cor do desenho → cor na tela (escura). O que é fora do estoque e o texto dos nomes das ruas são tratados antes */
 const TEMA = {
   '#DFE7EF': 'transparent', '#8DA2B6': '#5b7bb3', '#1D2B3A': '#e8ecf5', '#3E5368': '#8d9ab8', '#FFFFFF': '#0f1528', '#15232F': '#e8ecf5',

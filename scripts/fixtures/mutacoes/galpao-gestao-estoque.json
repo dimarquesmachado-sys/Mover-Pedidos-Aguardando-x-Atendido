@@ -168,26 +168,17 @@
   {
    "nome": "g13 o ?aba= da URL não escolhe a aba (o botão não cai na Planta)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
-   "para": "  verModo(MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'planta');",
+   "para": "  verModo('planta');",
    "testes": [
     "scripts/teste-galpao-inventario.js"
    ]
   },
   {
-   "nome": "g14 ?aba= que não é aba nenhuma apaga a aba guardada",
+   "nome": "g14 ?aba= que não é aba nenhuma não cai no Mapa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
-   "para": "  verModo(pedido ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
-   "testes": [
-    "scripts/teste-galpao-inventario.js"
-   ]
-  },
-  {
-   "nome": "g15 a aba guardada passa na frente do ?aba= da URL",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
-   "para": "  verModo(MODOS.indexOf(v) >= 0 ? v : MODOS.indexOf(pedido) >= 0 ? pedido : (window.innerWidth >= 900 ? 'planta' : 'bipar'));",
+   "de": "  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'planta');",
+   "para": "  verModo(pedido ? pedido : 'planta');",
    "testes": [
     "scripts/teste-galpao-inventario.js"
    ]
