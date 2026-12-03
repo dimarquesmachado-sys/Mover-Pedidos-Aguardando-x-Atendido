@@ -230,6 +230,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "'<span id=\"pdl' + i + '\" hidden>&nbsp;· <span",
    "para": "'<span id=\"pdl' + i + '\" hidden> · <span"
+  },
+  {
+   "nome": "s7 a posição corta os produtos depois do 30º (Codex #1098)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    const itens = r.itens.filter((x) => x && x.sku);\n",
+   "para": "    const itens = r.itens.filter((x) => x && x.sku).slice(0, 30);\n"
   }
  ]
 }

@@ -565,8 +565,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         '/produtos': (p) => { const c = decodeURIComponent(/codigo=([^&]+)/.exec(p)[1]).toUpperCase(); return { ok: true, data: { data: c === 'SEM-ID' ? [{ id: 71, codigo: 'SEM-ID' }] : [] } }; },
         '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }),
         '/estoques/saldos/:id': (p) => { if (est.parado) return new Promise(() => {});
-          const s2 = { 11: { 70: 184, 71: 5 }, 22: { 70: 3 } }[/\/estoques\/saldos\/(\d+)/.exec(p)[1]] || {};
+          const dep = /\/estoques\/saldos\/(\d+)/.exec(p)[1], s2 = Object.assign({}, { 11: { 70: 184, 71: 5 }, 22: { 70: 3 } }[dep] || {});
           const ids = (p.match(/idsProdutos\[\]=\d+/g) || []).map((x) => x.split('=')[1]);
+          if (dep === '11') for (const id of ids) if (Number(id) >= 100) s2[id] = Number(id);   /* (a posição cheia: o saldo é o próprio id) */
           return { ok: true, data: { data: ids.filter((id) => s2[id] != null).map((id) => ({ produto: { id: Number(id) }, saldoFisicoTotal: s2[id] })) } }; },
       } });
     const P = '/girassol-backup-offline';
@@ -591,6 +592,16 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([v.st, v.o, M.chamadas], [200, { ok: true, saldos: {} }, []], 'posição vazia: nada lido');
     const sx = await M.chama('GET', P + '/localizacao-saldos?endereco=%20');
     assert.deepStrictEqual([sx.st, sx.o], [400, { ok: false, erro: 'falta a posição' }]);
+    /* (Codex #1098) a posição com MUITOS produtos: todos vêm (o 31º não fica sem número), o saldo em lotes de 40 */
+    { const GEp = GE.criar({ arquivo: path.join(tmp, 'saldos-posicao', 'galpao-estoque.json') });
+      for (let n = 0; n < 45; n++) assert.ok(GEp.definir({ endereco: 'E-05-04-03', sku: 'P' + n, qtd: 1, produto: { id: String(100 + n), nome: 'P' + n }, quem: 'x' }).ok);
+      M.chamadas.length = 0;
+      const ch = await M.chama('GET', P + '/localizacao-saldos?endereco=E-05-04-03');
+      assert.deepStrictEqual([ch.st, Object.keys(ch.o.saldos).length, ch.o.saldos.P44.geral, ch.o.saldos.P30.geral, ch.o.saldos.P0.geral],
+        [200, 45, { nome: 'GERAL', saldo: 144 }, { nome: 'GERAL', saldo: 130 }, { nome: 'GERAL', saldo: 100 }], 'todos os 45');
+      assert.deepStrictEqual(M.chamadas.filter((c) => c.startsWith('/estoques')).map((c) => c.split('?')[0] + ' ' + (c.match(/idsProdutos/g) || []).length),
+        ['/estoques/saldos/11 40', '/estoques/saldos/11 5', '/estoques/saldos/22 40', '/estoques/saldos/22 5'], 'em lotes de 40, sem busca nenhuma');
+      assert.strictEqual(M.chamadas.some((c) => c.startsWith('/produtos')), false); }
     est.parado = true;
     assert.deepStrictEqual((await M.chama('GET', P + '/localizacao-saldos?endereco=E-05-04-01')).o, { ok: false, erro: 'o Bling não respondeu em 0 s' }, 'o Bling parado: o prazo');
     est.parado = false; delete process.env[ENV]; delete process.env[ENVD]; }
