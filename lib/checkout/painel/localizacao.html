@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l35 (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
+  LOCALIZAÇÃO (30/11/2026) · build l36 (03/12: o saldo do Bling (GERAL e DEFEITOS) em cada produto que já está na posição; "contado dia … h"; os botões do produto mais pro centro; o Mapa primeiro e a página inicial; o campo da quantidade com o rótulo maior e a dica)
+  l35: (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
   l34: (03/12: as setas ◀ ▶ do card na direção do MAPA (◀ = à esquerda, ou em cima na rua em pé), andando a tela desce até mostrar o card INTEIRO do prédio novo; a lista de TODOS os produtos do prédio e a posição aberta: um ou outro)
   l33: (03/12: o card da posição mais enxuto — a posição e o campo de buscar na mesma linha, o produto achado com a quantidade, Lançar e Cancelar numa linha só, Apto em vez de apartamento, o saldo do Bling no depósito GERAL em verde e no DEFEITOS em vermelho)
   l30: (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
@@ -135,15 +136,20 @@
   .lancar-prod .info{flex:1 1 320px;min-width:0}
   .lancar-prod .nome{font-size:16px;font-weight:700}
   .lancar-prod .ids{margin-top:4px;line-height:1.9}
-  .lancar-prod .ids .etq-produto{margin:0 0 0 6px;vertical-align:middle}
+  .lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}   /* 03/12: "o botão imprimir mto grudado ao número vermelho" */
   /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITOS em vermelho */
   .dep-bling{white-space:nowrap} .dep-bling b{margin-left:4px;font-size:19px;font-weight:800;vertical-align:-1px}
   .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}
   .dep-defeito{margin-left:2px}
+  .item .dep-bling b{font-size:14.5px;vertical-align:0}   /* (03/12) nos produtos da posição, do tamanho dos códigos */
   .lancar-acao{flex:none;display:flex;align-items:flex-end;gap:10px}
-  .lancar-acao label{white-space:nowrap}
-  .lancar-acao input{width:104px;font-size:20px;font-weight:700}
-  .lancar-acao button{padding:11px 16px;font-size:16px}
+  /* 03/12 — o dono: "arruma o texto Qtd. nesta posição, tá mto pequeno e grudado na caixinha embaixo" e "botões meio longe,
+     parecendo q tão desalinhado": o rótulo maior, com folga até o campo; o campo e os botões da MESMA altura (alinhados); o
+     "bipe ou digite" cabe no campo (e a dica inteira ao parar o mouse em cima) */
+  .lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}
+  .lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}
+  .lancar-acao input::placeholder{font-size:14px;font-weight:500}
+  .lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}
   .lancar-acao button:not(.principal){border-color:var(--campo-borda)}
   .lancar-prod>#msgQtd{flex-basis:100%;margin-top:0} .lancar-prod>#msgQtd:empty{display:none}
   .ja-esta{margin-top:14px;border:1px solid rgba(76,155,232,.5);border-left:4px solid var(--ja-esta);border-radius:12px}
@@ -159,7 +165,7 @@
     .lancar-prod .info .ids,.lancar-prod .info .quem{white-space:normal;overflow:visible}
     .lancar-prod .info .ids{line-height:1.7}
     .lancar-acao{flex:1 1 100%;gap:8px} .lancar-acao label{flex:1 1 auto;min-width:0} .lancar-acao input{width:100%}
-    .lancar-acao button{padding:10px 12px;font-size:15px}
+    .lancar-acao button{padding:0 12px;font-size:15px}
     .ja-esta>.item.com-formas{padding-left:10px;padding-right:10px}
   }
   .painel input{width:140px}
@@ -530,8 +536,10 @@
     .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}
     .item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}
     .item.com-formas .nome{grid-column:2/7;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* 03/12 — os códigos e o "contado dia … h" QUEBRAM em vez de sumir no "…": com o saldo do Bling na linha dos códigos, cortar
+       escondia justamente o número (o "Bling GERAL: 184" desce inteiro — .dep-bling não quebra) */
+    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}
+    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}
     .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}
     .item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}
     .item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}
@@ -545,15 +553,20 @@
        "contado…" ficam empilhados à esquerda. Quadro estreito (notebook com o prédio do lado): como estava, na linha de baixo */
     #local{container-type:inline-size}
     @container (min-width:900px){
-      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto}
+      /* 03/12 — o dono: "os 3 botões contagem total, mover e etiqueta, trás mais centralizado … deixa mais central pra não
+         ficar mto destacado longe e separa um pouquinho mais os botões um do outro": a sobra da linha fica dividida entre o
+         nome (à esquerda) e uma folga antes da quantidade (a coluna 6) — os botões vêm pro meio; e mais espaço entre eles */
+      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto minmax(16px,.5fr) auto;column-gap:14px}
       .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}
+      /* (o nome, com a coluna mais estreita, em até 2 linhas) */
+      .item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
       .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}
       .item.com-formas .lado-qtd .etq-produto{font-size:0}
       .item.com-formas .lado-qtd .etq-produto::before{font-size:13px}
-      .item.com-formas button.qtd{grid-column:6}
-      .item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}
-      .item.com-formas .fila{grid-column:2/7}
-      .item.com-formas .formas>.forma{grid-column:1/7}
+      .item.com-formas button.qtd{grid-column:7}
+      .item.com-formas .formas>.bt-tirar{grid-column:7;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}
+      .item.com-formas .fila{grid-column:2/8}
+      .item.com-formas .formas>.forma{grid-column:1/8}
     }
   }
   @media (min-width:1200px){
@@ -604,7 +617,8 @@
        quem contou numa linha cada — o bloco do texto fica da altura da foto */
     .item{gap:9px;padding:9px 0}
     .item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-    .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+    /* (03/12: os códigos e o "contado dia" quebram — o saldo do Bling e o "por quem" não somem no …) */
+    .info .ids,.info .quem{word-break:normal;overflow-wrap:anywhere}
     .info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}
     .item .qtd{font-size:20px;min-width:44px;padding:4px 8px}
     .lado-qtd .etq-produto::before{content:'🏷️';font-size:15px}
@@ -653,8 +667,9 @@
        modelo"). Todos levam pro mesmo lugar embaixo: o prédio de frente, a posição aberta, onde está o produto. O
        submenu escolhe o que aparece logo embaixo dele -->
   <div class="modos" role="tablist" aria-label="Como achar o lugar">
-    <button type="button" role="tab" data-modo="bipar" aria-selected="false"><i aria-hidden="true">🔎</i> Bipar</button>
+    <!-- 03/12 — o dono: "deixa Mapa antes de Bipar" (no celular também; no notebook o 🔎 Bipar fica por último, colado no campo) -->
     <button type="button" role="tab" data-modo="planta" aria-selected="false"><i aria-hidden="true">🗺️</i> Mapa</button>
+    <button type="button" role="tab" data-modo="bipar" aria-selected="false"><i aria-hidden="true">🔎</i> Bipar</button>
     <button type="button" role="tab" data-modo="mapa" aria-selected="false"><i aria-hidden="true">☰</i> Locais</button>
     <button type="button" role="tab" data-modo="escolher" aria-selected="false"><i aria-hidden="true">📋</i> Lista</button>
     <button type="button" role="tab" data-modo="tudo" aria-selected="false"><i aria-hidden="true">📦</i> <span class="so-largo">Todo o estoque</span><span class="so-cel">Estoque</span></button>
@@ -939,8 +954,14 @@ function desenharLocal(){
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
     h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
-      '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
-      (x.contado_em ? '<div class="quem">contado ' + esc(quando(x.contado_em)) + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
+      /* 03/12 — o saldo no Bling de cada produto que já está aqui (o dono: "aqui q me referi a também mostrar o estoque do
+         Bling"): o GERAL em verde e o DEFEITOS em vermelho, como no card de lançar (saldosDaPosicao) */
+      '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') +
+      /* (o "·" fica grudado no que vem antes — &nbsp; — pra linha que quebra não começar com ele) */
+      '&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg' + i + '">…</b></span>' +
+      '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span></div>' +
+      /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
+      (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div>' +
       /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
          número": o número é um botão (o toque abre a ✏️ Contagem Total daquele produto) */
@@ -966,6 +987,7 @@ function desenharLocal(){
   $('local').innerHTML = h; $('local').hidden = false;
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
   semTeclado($('fAdd'));
+  saldosDaPosicao();
 }
 
 /* ── lançar produto na posição aberta ── */
@@ -1001,7 +1023,7 @@ function escolher(p){
     '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
     INV.botaoEtiqueta(p) + '</div>' +
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div>' +
-    '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<br><input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+    '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
   saldoDepositos(p);
   /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
@@ -1448,15 +1470,41 @@ async function saldoDepositos(p){
   let j;
   try { j = await api('/localizacao-saldo?sku=' + encodeURIComponent(p.sku || '') + (p.empresa ? '&empresa=' + encodeURIComponent(p.empresa) : '')); }
   catch (e) { j = { ok: false, erro: e.message }; }
-  const g2 = $('saldoGeral'), d = $('saldoDefeito'), ld = $('linhaDefeito');
+  const g2 = $('saldoGeral');
   if (!g2 || g2.dataset.chave !== chave) return;   /* a tela já mostra outro produto: não escreve nele */
+  pintarSaldo(g2, $('saldoDefeito'), $('linhaDefeito'), j);
+}
+/* o número de cada depósito (sem número: traço, com o motivo no título; sem o DEFEITOS nesta empresa: a parte dele some) —
+   o card de lançar e cada produto da posição */
+function pintarSaldo(g, d, ld, j){
   const num = (x) => (x && x.saldo != null && x.saldo !== '' && isFinite(Number(x.saldo)) ? String(Number(x.saldo)) : '—');
-  g2.textContent = j.ok ? num(j.geral) : '—';
-  g2.title = !j.ok ? '⚠️ ' + (j.erro || 'sem resposta') : !j.geral ? 'esta empresa não tem o depósito GERAL no Bling' : (j.geral.erro || '');
+  g.textContent = j.ok ? num(j.geral) : '—';
+  g.title = !j.ok ? '⚠️ ' + (j.erro || 'sem resposta') : !j.geral ? 'esta empresa não tem o depósito GERAL no Bling' : (j.geral.erro || '');
   if (d && ld) {
     ld.hidden = !(j.ok && j.defeito);
     if (j.ok && j.defeito) { d.textContent = num(j.defeito); d.title = j.defeito.erro || ''; }
   }
+}
+/* 03/12 — o saldo no Bling de TODOS os produtos da posição aberta, de uma vez: um pedido por dona (os daqui; os da vizinha,
+   pela peça dela, no Bling dela) — no servidor, UMA leitura por depósito pra todos (rotas-galpao-local › saldosDaPosicaoNoBling).
+   A resposta de uma tela velha (outra posição, ou a mesma redesenhada depois de lançar) não escreve */
+let vezSaldosPosicao = 0;
+async function saldosDaPosicao(){
+  if (!atual || !atual.itens.length) return;
+  const vez = ++vezSaldosPosicao, itens = atual.itens, cod = atual.endereco.codigo, grupos = {};
+  itens.forEach((x, i) => { const k = x.empresa || ''; (grupos[k] || (grupos[k] = [])).push(i); });
+  await Promise.all(Object.keys(grupos).map(async (emp) => {
+    const is = grupos[emp];
+    let j;
+    try { j = await api('/localizacao-saldos?endereco=' + encodeURIComponent(cod) + (emp ? '&empresa=' + encodeURIComponent(emp) : '')); }
+    catch (e) { j = { ok: false, erro: e.message }; }
+    if (vez !== vezSaldosPosicao) return;
+    for (const i of is) {
+      const g = $('pg' + i); if (!g) continue;
+      const r = j.ok && j.saldos ? j.saldos[itens[i].sku] : null;
+      pintarSaldo(g, $('pd' + i), $('pdl' + i), !j.ok ? j : !r ? { ok: false, erro: 'sem resposta pra este produto' } : r.erro ? { ok: false, erro: r.erro } : { ok: true, geral: r.geral, defeito: r.defeito });
+    }
+  }));
 }
 
 /* ── onde está um produto ── */
@@ -1862,7 +1910,6 @@ function verModo(m){
   modoAtual = m;
   document.querySelectorAll('[data-painel]').forEach((d) => { d.hidden = d.dataset.painel !== m; });
   document.querySelectorAll('.modos [data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
-  try { localStorage.setItem('localizacao_modo', m); } catch (e) { /* sem armazenamento: só não lembra */ }
   if (m !== 'mapa') detalheEm(null);   /* o card não some junto com o ☰ Mapa: volta pro lugar de sempre */
   /* com um produto na tela, a planta vai pro resultado — menos no modo planta, onde ela já está à vista (plantaEm decide) */
   plantaEm(produtoAtual && !$('produto').hidden ? 'produto' : 'casa');
@@ -1954,12 +2001,13 @@ $('fTudo').addEventListener('input', desenharTudo);
 window.addEventListener('resize', ajustarPlanta);
 /* sem escolha guardada: a planta na tela larga (o notebook), só o campo no celular */
 (function(){
-  let v = null; try { v = localStorage.getItem('localizacao_modo'); } catch (e) { /* segue com o padrão */ }
   /* 01/12 (8) — quem chega pelo botão "Gestão de Estoque (WMS)" cai na 🗺️ Planta (o inventário), no celular também: o link
-     dele traz ?aba=planta (o dono, com o print dela: "tem que cair a URL nessa página"). O ?aba= diz a aba; sem ele, a de
-     sempre. (Não é um #planta: o navegador rolaria a página até a planta e esconderia o título e a busca) */
+     dele traz ?aba=planta (o dono, com o print dela: "tem que cair a URL nessa página"). O ?aba= diz a aba.
+     03/12 — sem ele, SEMPRE o 🗺️ Mapa (o dono: "Por enquanto, Mapa deixa como sendo a página inicial mesmo. se alguem vem do
+     checkout ou do devoluções, pra cair em Mapeamento de Estoque - Mapa") — a aba de antes não é mais lembrada.
+     (Não é um #planta: o navegador rolaria a página até a planta e esconderia o título e a busca) */
   const pedido = (/[?&]aba=([a-z]+)/.exec(String(window.location.search || '')) || [])[1];
-  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : (window.innerWidth >= 900 ? 'planta' : 'bipar'));
+  verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'planta');
 })();
 plantaPronta = carregarPlanta();
 carregarTudo();

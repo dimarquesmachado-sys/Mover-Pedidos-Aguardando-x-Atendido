@@ -369,13 +369,13 @@
   {
    "nome": "f61 tela larga some: .item.com-formas .info .ids{grid-column:2/7;gr",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n",
+   "de": "    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}\n",
    "para": ""
   },
   {
    "nome": "f62 tela larga some: .item.com-formas .info .quem{grid-column:2;gri",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n",
+   "de": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}\n",
    "para": ""
   },
   {
@@ -669,7 +669,7 @@
   {
    "nome": "f111 quadro largo some: .item.com-formas{grid-template-columns:56px minmax(0,1fr) au",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto}\n",
+   "de": "      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto minmax(16px,.5fr) auto;column-gap:14px}\n",
    "para": ""
   },
   {
@@ -699,25 +699,25 @@
   {
    "nome": "f116 quadro largo some: .item.com-formas button.qtd{grid-column:6}",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas button.qtd{grid-column:6}\n",
+   "de": "      .item.com-formas button.qtd{grid-column:7}\n",
    "para": ""
   },
   {
    "nome": "f117 quadro largo some: .item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas .formas>.bt-tirar{grid-column:6;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}\n",
+   "de": "      .item.com-formas .formas>.bt-tirar{grid-column:7;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}\n",
    "para": ""
   },
   {
    "nome": "f118 quadro largo some: .item.com-formas .fila{grid-column:2/7}",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas .fila{grid-column:2/7}\n",
+   "de": "      .item.com-formas .fila{grid-column:2/8}\n",
    "para": ""
   },
   {
    "nome": "f119 quadro largo some: .item.com-formas .formas>.forma{grid-column:1/7}",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas .formas>.forma{grid-column:1/7}\n",
+   "de": "      .item.com-formas .formas>.forma{grid-column:1/8}\n",
    "para": ""
   },
   {

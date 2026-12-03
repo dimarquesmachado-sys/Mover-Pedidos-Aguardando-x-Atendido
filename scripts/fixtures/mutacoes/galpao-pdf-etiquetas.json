@@ -263,7 +263,7 @@
   {
    "nome": "s22 a versão na tela diferente da do arquivo",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e27</span>",
+   "de": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e28</span>",
    "para": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e20</span>"
   },
   {

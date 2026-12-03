@@ -147,7 +147,7 @@
   {
    "nome": "p24 no celular some: .info .ids,.item .quem{white-space:nowrap;over",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}\n",
+   "de": "    .info .ids,.info .quem{word-break:normal;overflow-wrap:anywhere}\n",
    "para": ""
   },
   {
@@ -177,8 +177,8 @@
   {
    "nome": "p29 no celular o nome do produto sem limite de linhas",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n    .info .ids",
-   "para": "-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}\n    .info .ids"
+   "de": ".item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;",
+   "para": ".item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:9;"
   },
   {
    "nome": "p30 o toque em Bipar não leva o foco pro campo",

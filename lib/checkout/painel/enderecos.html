@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e27 (02/12: a ÁREA DE DEFEITO — a chave 🛠️ do prédio na aba ✏️ Planta e o prédio marcado no mapa)
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e28 (03/12: os nomes sem repetir o mapa — dentro do 🗺️ Mapa, "🖼️ Desenho | ☰ Lista"; a aba do admin é "✏️ Editar planta")
+  e27: (02/12: a ÁREA DE DEFEITO — a chave 🛠️ do prédio na aba ✏️ Planta e o prédio marcado no mapa)
   e26: (02/12: a aba ✏️ Planta — o admin muda a planta pela tela (medidas de prédio, prédio novo no fim do lado, tirar o acrescentado); o desenho com os rótulos da planta de agora e a fila dos acrescentados)
   e25: (02/12: os formatos da etiqueta no padrão do dono — "Etiqueta de
   Coluna/Viga, Vertical/Horizontal, medida" — na ordem Coluna 10×15 · Viga 10×15 · Bandeja 4×2,5 · Viga 10×5, e a lista do mapa
@@ -241,7 +242,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e27</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e28</span></span></div>
     </div>
     {{ATALHOS}}
   </div>
@@ -348,9 +349,11 @@
 
   {{CARTA_PLANTA}}
   <div class="carta" data-painel="mapa">
-    <!-- a seleção e os botões na MESMA linha do Planta/Lista; o zoom no canto do mapa (como no Mapeamento) -->
+    <!-- a seleção e os botões na MESMA linha do Desenho/Lista; o zoom no canto do mapa (como no Mapeamento).
+         03/12 — o dono: "olha aí os menus, eles tão meio q se repetindo. tem o mapa, q eh o mapa, e tem a planta como mapa
+         também": dentro da aba 🗺️ Mapa, o jeito de ver é 🖼️ Desenho ou ☰ Lista (o 🗺️ é só da aba) -->
     <div class="barra-mapa">
-      <div class="vistas" role="group" aria-label="Como ver o mapa"><button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')"><span class="so-largo">🗺️ </span>Planta</button><button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')"><span class="so-largo">☰ </span>Lista</button></div>
+      <div class="vistas" role="group" aria-label="Como ver o mapa"><button type="button" id="vPlanta" aria-pressed="false" onclick="verMapa('planta')"><span class="so-largo">🖼️ </span>Desenho</button><button type="button" id="vLista" aria-pressed="false" onclick="verMapa('lista')"><span class="so-largo">☰ </span>Lista</button></div>
       <div class="acoes sel">
         <span id="resumoMapa" class="resumo">carregando o mapa…</span>
         <select id="mTam" aria-label="Formato das etiquetas do mapa">

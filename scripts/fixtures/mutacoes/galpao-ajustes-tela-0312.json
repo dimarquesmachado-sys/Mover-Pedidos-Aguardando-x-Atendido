@@ -1,0 +1,241 @@
+{
+ "origem": "Ajustes de tela de 03/12 (o dono: \"faz esse tracinho verde da rua C começar ali a partir da lateral direita de C-02\"; \"em endereço, olha aí os menus, eles tão meio q se repetindo\"; \"deixa Mapa antes de Bipar … Mapa deixa como sendo a página inicial\"; \"arruma esse canto direito\"; \"consegue colocar o h de hora? e a palavra dia\"; \"aqui q me referi a também mostrar o estoque do Bling\"; \"os 3 botões … trás mais centralizado … separa um pouquinho mais\"; \"quando passar o mouse em cima dessa barrinha … dizer o q vc escreveu\"; \"Qtd. nesta posição … tá mto pequeno e grudado\"; \"botões meio longe … o botão imprimir mto grudado ao número vermelho\")",
+ "_nota": "localizacao.html (as abas, a página inicial, a linha do produto da posição, saldosDaPosicao/pintarSaldo, o card de lançar); rotas-galpao-local.js (saldosDaPosicaoNoBling e a rota /localizacao-saldos); enderecos.html/enderecos.js (os nomes); planta-galpao.html (a seta da rua C e a moldura, gerados do desenho)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-planta.js",
+  "scripts/teste-galpao-enderecos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 o Bipar volta pra antes do Mapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    <button type=\"button\" role=\"tab\" data-modo=\"planta\" aria-selected=\"false\"><i aria-hidden=\"true\">🗺️</i> Mapa</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"bipar\" aria-selected=\"false\"><i aria-hidden=\"true\">🔎</i> Bipar</button>\n",
+   "para": "    <button type=\"button\" role=\"tab\" data-modo=\"bipar\" aria-selected=\"false\"><i aria-hidden=\"true\">🔎</i> Bipar</button>\n    <button type=\"button\" role=\"tab\" data-modo=\"planta\" aria-selected=\"false\"><i aria-hidden=\"true\">🗺️</i> Mapa</button>\n"
+  },
+  {
+   "nome": "t2 sem ?aba= a tela abre no Bipar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'planta');",
+   "para": "verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'bipar');"
+  },
+  {
+   "nome": "t3 a aba volta a ser lembrada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'planta');",
+   "para": "let v = null; try { v = localStorage.getItem('localizacao_modo'); } catch (e) {} verModo(MODOS.indexOf(pedido) >= 0 ? pedido : MODOS.indexOf(v) >= 0 ? v : 'planta');"
+  },
+  {
+   "nome": "t4 trocar de aba guarda de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  modoAtual = m;\n",
+   "para": "  modoAtual = m; try { localStorage.setItem('localizacao_modo', m); } catch (e) {}\n"
+  },
+  {
+   "nome": "t5 sem a palavra dia",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"quem\">contado dia '",
+   "para": "'<div class=\"quem\">contado '"
+  },
+  {
+   "nome": "t6 sem o h da hora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "esc(quando(x.contado_em)) + 'h' + (x.contado_por",
+   "para": "esc(quando(x.contado_em)) + (x.contado_por"
+  },
+  {
+   "nome": "t7 o produto da posição sem o saldo do Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      '&nbsp;· <span class=\"dep-bling dep-geral\" title=\"o saldo no depósito GERAL do Bling\">Bling GERAL:<b id=\"pg' + i + '\">…</b></span>' +\n      '<span id=\"pdl' + i + '\" hidden>&nbsp;· <span class=\"dep-bling dep-defeito\" title=\"o saldo no depósito DEFEITOS do Bling\">Bling DEFEITOS:<b id=\"pd' + i + '\">…</b></span></span></div>' +",
+   "para": "      '</div>' +"
+  },
+  {
+   "nome": "t8 a posição não pede os saldos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  semTeclado($('fAdd'));\n  saldosDaPosicao();\n}",
+   "para": "  semTeclado($('fAdd'));\n}"
+  },
+  {
+   "nome": "t9 a resposta velha escreve na posição nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezSaldosPosicao) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "t10 um pedido só, sem separar as donas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "itens.forEach((x, i) => { const k = x.empresa || ''; (grupos[k]",
+   "para": "itens.forEach((x, i) => { const k = ''; (grupos[k]"
+  },
+  {
+   "nome": "t11 o pedido da vizinha sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "try { j = await api('/localizacao-saldos?endereco=' + encodeURIComponent(cod) + (emp ? '&empresa=' + encodeURIComponent(emp) : '')); }",
+   "para": "try { j = await api('/localizacao-saldos?endereco=' + encodeURIComponent(cod)); }"
+  },
+  {
+   "nome": "t12 o DEFEITOS sempre à mostra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    ld.hidden = !(j.ok && j.defeito);\n",
+   "para": "    ld.hidden = false;\n"
+  },
+  {
+   "nome": "t13 o saldo da linha vem de outro produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const r = j.ok && j.saldos ? j.saldos[itens[i].sku] : null;",
+   "para": "const r = j.ok && j.saldos ? j.saldos[itens[0].sku + 'x'] : null;"
+  },
+  {
+   "nome": "t14 os botões do produto voltam pra esquerda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "grid-template-columns:56px minmax(0,1fr) auto auto auto minmax(16px,.5fr) auto;column-gap:14px}",
+   "para": "grid-template-columns:56px minmax(0,1fr) auto auto auto auto}"
+  },
+  {
+   "nome": "t15 a etiqueta grudada no número",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".lancar-prod .ids .etq-produto{margin:0 0 0 16px;",
+   "para": ".lancar-prod .ids .etq-produto{margin:0 0 0 6px;"
+  },
+  {
+   "nome": "t16 o rótulo da quantidade pequeno",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".lancar-acao label.quem{white-space:nowrap;font-size:14px;",
+   "para": ".lancar-acao label.quem{white-space:nowrap;font-size:12px;"
+  },
+  {
+   "nome": "t17 o campo grudado no rótulo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".lancar-acao input{display:block;margin-top:7px;",
+   "para": ".lancar-acao input{"
+  },
+  {
+   "nome": "t18 os botões de outra altura que o campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}",
+   "para": ".lancar-acao button{padding:11px 16px;font-size:16px}"
+  },
+  {
+   "nome": "t19 o campo sem a dica",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " placeholder=\"bipe ou digite\" title=\"Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter\">",
+   "para": " placeholder=\"bipe ou digite\">"
+  },
+  {
+   "nome": "t20 o bipe ou digite não cabe",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .lancar-acao input::placeholder{font-size:14px;font-weight:500}\n",
+   "para": ""
+  },
+  {
+   "nome": "s1 sem a rota dos saldos da posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (method === 'GET' && p === prefixo + '/localizacao-saldos') {",
+   "para": "if (method === 'GET' && p === prefixo + '/localizacao-saldos-x') {"
+  },
+  {
+   "nome": "s2 o id guardado não vale (busca todos)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        let id = /^\\d+$/.test(String(x.id || '')) ? String(x.id) : null;\n",
+   "para": "        let id = null;\n"
+  },
+  {
+   "nome": "s3 um produto que o Bling não acha derruba a posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          if (!id) { saldos[x.sku] = { erro: (a && a.erro) || 'produto não achado no Bling' }; continue; }",
+   "para": "          if (!id) return { ok: false, erro: (a && a.erro) || 'produto não achado no Bling' };"
+  },
+  {
+   "nome": "s4 sem a posição não é recusado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!endereco) { json(res, 400, { ok: false, erro: 'falta a posição' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "s5 um depósito lido por produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const porId = ids.length ? await saldosDosIds(ids, sinal) : {};\n      for (const sku of Object.keys(idDe)) saldos[sku] = porId[idDe[sku]];",
+   "para": "      for (const sku of Object.keys(idDe)) saldos[sku] = (await saldosDosIds([idDe[sku]], sinal))[idDe[sku]];"
+  },
+  {
+   "nome": "s6 a posição vazia lê o Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const porId = ids.length ? await saldosDosIds(ids, sinal) : {};",
+   "para": "      const porId = await saldosDosIds(ids.length ? ids : ['0'], sinal);"
+  },
+  {
+   "nome": "e1 dentro do Mapa volta o Planta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<span class=\"so-largo\">🖼️ </span>Desenho</button>",
+   "para": "<span class=\"so-largo\">🗺️ </span>Planta</button>"
+  },
+  {
+   "nome": "e2 a aba do admin volta a ser só Planta",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "<i aria-hidden=\"true\">✏️</i> <span class=\"so-largo\">Editar planta</span><span class=\"so-cel\">Editar</span></button>",
+   "para": "<i aria-hidden=\"true\">✏️</i> Planta</button>"
+  },
+  {
+   "nome": "e3 a versão da tela dos Endereços não subiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "aperte Ctrl + Shift + R\">e28</span>",
+   "para": "aperte Ctrl + Shift + R\">e27</span>"
+  },
+  {
+   "nome": "p1 a seta da rua C volta comprida",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "left: 363px; top: 648px; width: 574px;",
+   "para": "left: 363px; top: 648px; width: 623px;"
+  },
+  {
+   "nome": "p2 a moldura volta a sobrar na direita",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-moldura=\"48 128 1146 947\"",
+   "para": "data-moldura=\"48 128 1184 947\""
+  },
+  {
+   "nome": "t21 os códigos voltam a cortar o saldo do Bling no …",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}",
+   "para": "    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+  },
+  {
+   "nome": "t22 o contado dia … h volta a cortar o por quem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}",
+   "para": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+  },
+  {
+   "nome": "t23 no celular o saldo do Bling some no …",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .info .ids,.info .quem{word-break:normal;overflow-wrap:anywhere}",
+   "para": "    .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}"
+  },
+  {
+   "nome": "t24 no quadro largo o nome numa linha só (cortado)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
+   "para": ""
+  },
+  {
+   "nome": "t25 a linha quebrada começa com o ·",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      '&nbsp;· <span class=\"dep-bling dep-geral\"",
+   "para": "      ' · <span class=\"dep-bling dep-geral\""
+  },
+  {
+   "nome": "t26 o DEFEITOS que quebra começa com o ·",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<span id=\"pdl' + i + '\" hidden>&nbsp;· <span",
+   "para": "'<span id=\"pdl' + i + '\" hidden> · <span"
+  },
+  {
+   "nome": "s7 a posição corta os produtos depois do 30º (Codex #1098)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    const itens = r.itens.filter((x) => x && x.sku);\n",
+   "para": "    const itens = r.itens.filter((x) => x && x.sku).slice(0, 30);\n"
+  }
+ ]
+}

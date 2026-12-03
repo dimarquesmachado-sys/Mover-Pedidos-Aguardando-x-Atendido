@@ -181,18 +181,6 @@
    "para": ""
   },
   {
-   "nome": "l16 não lembra o modo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  try { localStorage.setItem('localizacao_modo', m); }",
-   "para": "  try { }"
-  },
-  {
-   "nome": "l17 notebook abre no campo, celular na planta",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(window.innerWidth >= 900 ? 'planta' : 'bipar')",
-   "para": "(window.innerWidth >= 900 ? 'bipar' : 'planta')"
-  },
-  {
    "nome": "l18 prédio travado abre",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "!planta || b.disabled ||",

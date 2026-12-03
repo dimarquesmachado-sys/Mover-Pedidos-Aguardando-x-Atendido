@@ -555,6 +555,56 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([deps.esperando, deps.abortado], [true, true], 'a consulta da lista foi cancelada no prazo');
     deps.parado = false; deps.lista = [{ id: 11, descricao: 'GERAL' }]; saldo[11] = { 70: 9 };
     assert.deepStrictEqual((await ler('lamina-13')).geral, { nome: 'GERAL', saldo: 9 }, 'e a próxima lê a lista de novo'); }
+  /* 03/12 — o saldo de TODOS os produtos da posição de uma vez (o dono, com o print da lista "Já está nesta posição": "aqui q
+     me referi a também mostrar o estoque do Bling"): o id do Bling guardado na contagem (sem buscar), o sem id pela busca do
+     código, o que o Bling não acha com o erro DELE (não derruba os outros); UMA leitura por depósito pra todos; a posição
+     vazia não lê o Bling; sem a posição, 400; o Bling parado, o prazo */
+  { const ENV = 'TESTE_SALDOS_GERAL', ENVD = 'TESTE_SALDOS_DEFEITO', est = { parado: false };
+    const M = mundo('girassol-backup-offline', { dir: path.join(tmp, 'saldos-posicao'), env: ENV, envDef: ENVD, refPrazo: 400,
+      bling: {
+        '/produtos': (p) => { const c = decodeURIComponent(/codigo=([^&]+)/.exec(p)[1]).toUpperCase(); return { ok: true, data: { data: c === 'SEM-ID' ? [{ id: 71, codigo: 'SEM-ID' }] : [] } }; },
+        '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }),
+        '/estoques/saldos/:id': (p) => { if (est.parado) return new Promise(() => {});
+          const dep = /\/estoques\/saldos\/(\d+)/.exec(p)[1], s2 = Object.assign({}, { 11: { 70: 184, 71: 5 }, 22: { 70: 3 } }[dep] || {});
+          const ids = (p.match(/idsProdutos\[\]=\d+/g) || []).map((x) => x.split('=')[1]);
+          if (dep === '11') for (const id of ids) if (Number(id) >= 100) s2[id] = Number(id);   /* (a posição cheia: o saldo é o próprio id) */
+          return { ok: true, data: { data: ids.filter((id) => s2[id] != null).map((id) => ({ produto: { id: Number(id) }, saldoFisicoTotal: s2[id] })) } }; },
+      } });
+    const P = '/girassol-backup-offline';
+    delete process.env[ENV]; delete process.env[ENVD];
+    for (const [sku, produto] of [['COM-ID', { id: '70', nome: 'Com id' }], ['SEM-ID', { nome: 'Sem id' }], ['NAO-TEM', { nome: 'Nao tem' }]]) {
+      const d = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E-05-04-01', sku, qtd: 2, produto });
+      assert.strictEqual(d.st, 200, JSON.stringify(d.o));
+    }
+    await new Promise((ok) => setTimeout(ok, 5));
+    process.env[ENV] = '11'; process.env[ENVD] = '22'; M.chamadas.length = 0;
+    const r = await M.chama('GET', P + '/localizacao-saldos?endereco=E-05-04-01');
+    assert.ok(r.st === 200 && r.o.ok === true && /não encontrado no Bling/.test(r.o.saldos['NAO-TEM'].erro), JSON.stringify(r.o));
+    assert.deepStrictEqual([r.o.saldos['COM-ID'], r.o.saldos['SEM-ID'], Object.keys(r.o.saldos).sort()], [
+      { geral: { nome: 'GERAL', saldo: 184 }, defeito: { nome: 'DEFEITOS', saldo: 3 } },
+      { geral: { nome: 'GERAL', saldo: 5 }, defeito: { nome: 'DEFEITOS', saldo: null, erro: 'sem o saldo deste produto no depósito' } },
+      ['COM-ID', 'NAO-TEM', 'SEM-ID']], 'cada produto com o dele');
+    const lidas = M.chamadas.filter((c) => /^\/(estoques|produtos\?)/.test(c));
+    assert.deepStrictEqual([lidas.filter((c) => c.startsWith('/estoques')), lidas.some((c) => /codigo=COM-ID/i.test(c)), lidas.some((c) => /codigo=SEM-ID/i.test(c))],
+      [['/estoques/saldos/11?idsProdutos[]=70&idsProdutos[]=71', '/estoques/saldos/22?idsProdutos[]=70&idsProdutos[]=71'], false, true], 'uma leitura por depósito pra todos; o id guardado não busca');
+    M.chamadas.length = 0;
+    const v = await M.chama('GET', P + '/localizacao-saldos?endereco=E-05-04-02');
+    assert.deepStrictEqual([v.st, v.o, M.chamadas], [200, { ok: true, saldos: {} }, []], 'posição vazia: nada lido');
+    const sx = await M.chama('GET', P + '/localizacao-saldos?endereco=%20');
+    assert.deepStrictEqual([sx.st, sx.o], [400, { ok: false, erro: 'falta a posição' }]);
+    /* (Codex #1098) a posição com MUITOS produtos: todos vêm (o 31º não fica sem número), o saldo em lotes de 40 */
+    { const GEp = GE.criar({ arquivo: path.join(tmp, 'saldos-posicao', 'galpao-estoque.json') });
+      for (let n = 0; n < 45; n++) assert.ok(GEp.definir({ endereco: 'E-05-04-03', sku: 'P' + n, qtd: 1, produto: { id: String(100 + n), nome: 'P' + n }, quem: 'x' }).ok);
+      M.chamadas.length = 0;
+      const ch = await M.chama('GET', P + '/localizacao-saldos?endereco=E-05-04-03');
+      assert.deepStrictEqual([ch.st, Object.keys(ch.o.saldos).length, ch.o.saldos.P44.geral, ch.o.saldos.P30.geral, ch.o.saldos.P0.geral],
+        [200, 45, { nome: 'GERAL', saldo: 144 }, { nome: 'GERAL', saldo: 130 }, { nome: 'GERAL', saldo: 100 }], 'todos os 45');
+      assert.deepStrictEqual(M.chamadas.filter((c) => c.startsWith('/estoques')).map((c) => c.split('?')[0] + ' ' + (c.match(/idsProdutos/g) || []).length),
+        ['/estoques/saldos/11 40', '/estoques/saldos/11 5', '/estoques/saldos/22 40', '/estoques/saldos/22 5'], 'em lotes de 40, sem busca nenhuma');
+      assert.strictEqual(M.chamadas.some((c) => c.startsWith('/produtos')), false); }
+    est.parado = true;
+    assert.deepStrictEqual((await M.chama('GET', P + '/localizacao-saldos?endereco=E-05-04-01')).o, { ok: false, erro: 'o Bling não respondeu em 0 s' }, 'o Bling parado: o prazo');
+    est.parado = false; delete process.env[ENV]; delete process.env[ENVD]; }
   /* a FOTO do Bling na hora da contagem (revisão de 30/11): depois de gravar, o saldo no depósito da empresa e a fila
      de pedidos daquela hora ficam na contagem — pelo id guardado (1 chamada) ou achando pelo código; sem depósito, Bling
      fora ou parado, o motivo fica; a resposta não espera um Bling parado; kit recusado e mover não leem o Bling */
@@ -748,6 +798,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       /* 01/12: depois de cada lançamento/movimento a tela recarrega o inventário (o prédio de frente, a planta) */
       if (caminho.endsWith('/localizacao-tudo')) { tudo++; return { ok: true, status: 200, json: async () => ({ ok: true, produtos: [] }) }; }
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 0, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) };
+      /* 03/12: a posição aberta pede o saldo no Bling dos produtos dela (saldosDaPosicao) — não é envio */
+      if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
       pedidos.push(caminho);
       await new Promise((ok) => soltar.push(ok));
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, item: {}, locais: [], bling: { ok: true, localizacao: 'A-01-01-01' } }) };
@@ -796,6 +848,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         return ++ver === 1 ? { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) }
           : { ok: false, status: 502, json: async () => ({ ok: false, erro: 'caiu a rede' }) };
       }
+      if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
       pedidos.push(caminho);
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
@@ -816,6 +869,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       const caminho = String(u).replace(/\?.*/, '');
       if (caminho.endsWith('/localizacao-tudo')) return { ok: true, status: 200, json: async () => ({ ok: true, produtos: [] }) };
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: /A-01-01-02/.test(u) ? 'A-01-01-02' : 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens }) };
+      if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
       pedidos.push(caminho.replace(/^\/[a-z-]+/, '') + ' ' + (o && o.body));
       return { ok: true, status: 200, json: async () => ({ ok: true, item: null, locais: [], bling: { ok: true, mantida: true } }) };
     };

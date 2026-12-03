@@ -238,6 +238,17 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const [mx, my, mw, mh] = /data-moldura="(\d+) (\d+) (\d+) (\d+)"/.exec(des).slice(1).map(Number);
     const fora = bts.filter((m) => { const [x, y, w, h] = m.slice(3).map(Number); return m[2] !== m[1] || w < 20 || h < 20 || x < mx || y < my || x + w > mx + mw || y + h > my + mh; }).map((m) => m[1]);
     assert.deepStrictEqual(fora, [], 'cada botão dentro do galpão e grande o bastante');
+    /* 03/12 — o dono: "arruma esse canto direito, tá sobrando a lateral direita": a moldura acaba logo depois do que está
+       desenhado mais à direita (o estacionamento e os portões), com a mesma folga do lado esquerdo */
+    { const cx = [...des.matchAll(/left: (-?[\d.]+)px; top: (-?[\d.]+)px; width: ([\d.]+)px; height: ([\d.]+)px/g)].map((m) => m.slice(1).map(Number)).filter(([x, , w]) => !(x === mx && w === mw));
+      const dir = mx + mw - Math.max(...cx.map((c) => c[0] + c[2])), esq = Math.min(...cx.map((c) => c[0])) - mx;
+      assert.ok(dir >= 4 && dir <= 16 && Math.abs(dir - esq) <= 4, 'a folga da direita (' + dir + ') como a da esquerda (' + esq + ')'); }
+    /* 03/12 — o dono: "faz esse tracinho verde da rua C começar ali a partir da lateral direita de C-02, q aí fica igual ao
+       início da rua B": a seta da C começa na lateral direita do C-02 do MESMO jeito que a da B na do B-01 */
+    { const seta = (r) => { const m = new RegExp('aria-label="Rua ' + r + ': a numeração cresce para a esquerda"[^>]*style="position: absolute; left: (\\d+)px; top: \\d+px; width: (\\d+)px').exec(des); return Number(m[1]) + Number(m[2]); };
+      const direita = (c) => { const m = bts.find((b) => b[1] === c); return Number(m[3]) + Number(m[5]); };
+      const b = seta('B') - direita('B-01'), c = seta('C') - direita('C-02');
+      assert.ok(Math.abs(b - c) <= 1 && Math.abs(c) <= 6, 'o começo da seta: B ' + b + ' do B-01, C ' + c + ' do C-02'); }
     assert.deepStrictEqual([...des.matchAll(/class="pl-rua" data-grupo="([^"]+):todos"/g)].map((m) => m[1]).sort(), P.ruas().map((r) => r.rua).sort(), 'um nome clicável por rua');
     assert.ok(!/<\/?script|\{\{|Planta de endereçamento do galpão<\/h1>|COMO LER O ENDEREÇO/.test(des), 'sem script, sem marcador, sem título e sem legenda');
     /* 01/12 — no tema escuro (opção 3): nenhuma cor clara do desenho; o que é fora do estoque (6 áreas) listrado */
@@ -298,7 +309,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [927, 927, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
-        assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1184 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
+        assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1146 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
         assert.deepStrictEqual([M2.esticavel('x: 1px; left: -3px;top: 2.5px;width:4px'), M2.esticavel(''), M2.esticavel(null)], ['x: 1px; left: calc(var(--ex, 1) * -3px);top: calc(var(--ey, 1) * 2.5px);width:4px', '', 'null']); }
       const c = 360 / 1184;
       assert.deepStrictEqual([M2.passoZoom(0.55, c, 'menos'), M2.passoZoom(0.44, c, 'menos'), M2.passoZoom(0.35, c, 'menos'), M2.passoZoom(c, c, 'menos'), M2.passoZoom(c, c, 'mais'), M2.passoZoom(1.5, c, 'mais'), M2.passoZoom(1.6, c, 'mais')],
