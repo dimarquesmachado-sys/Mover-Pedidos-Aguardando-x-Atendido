@@ -221,7 +221,7 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
   const tela = require('../lib/checkout/painel/localizacao').renderizar({ LOGO: 'x.png', PREFIXO: '/girassol', NOME: 'Girassol' });
   assert.ok(tela.includes('function botaoCamera(campo, opc){') && !tela.includes('{{CAMERA_JS}}'), 'a câmera na página');
   const H = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
-  assert.ok(/c\.addEventListener\('blur', \(\) => c\.setAttribute\('inputmode', 'none'\)\);\n[^\n]*\n  if \(typeof botaoCamera === 'function'\) botaoCamera\(c\);\n\}/.test(H), 'todo campo de bipar');
+  assert.ok(/c\.addEventListener\('blur', \(\) => c\.setAttribute\('inputmode', 'none'\)\);\n(?:  [^\n]*\n){1,4}  if \(typeof botaoCamera === 'function'\) botaoCamera\(c\);\n\}/.test(H), 'todo campo de bipar');
   assert.ok(H.includes("  if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });") &&
     H.includes("  if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });"), 'as quantidades');
   assert.ok(H.includes('    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}\n'), 'no celular estreito a linha do Lançar quebra em vez de vazar da tela');

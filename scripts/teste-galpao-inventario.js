@@ -566,7 +566,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('fAdd').value = 'LIXA-80'; const bp = t.caixa.buscarProduto(); await folga();
     t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
     t.pedidos.find((p) => p.caminho === '/buscar-produto').soltar(); await bp; await folga();
-    assert.ok(!t.el('escolha').innerHTML.includes('Quantidade nesta posição') && t.el('local').innerHTML.includes('<span class="cod">G-03-02-01</span>'), 'a busca velha não vira lançamento na posição nova'); }
+    /* (03/12: o card de lançar é reconhecido pelo campo da quantidade — o rótulo mudou de "Quantidade" pra "Qtd." no #1096 e
+       a conferência antiga passava por qualquer coisa) */
+    assert.ok(!t.el('escolha').innerHTML.includes('id="fQtd"') && t.el('local').innerHTML.includes('<span class="cod">G-03-02-01</span>'), 'a busca velha não vira lançamento na posição nova'); }
   { /* buscou um produto e tocou no A-03 antes da resposta: o produto não aparece por cima */
     const t = montar({ segurar: (p) => p.caminho === '/localizacao-produto', rotas: rotasProduto }); await folga();
     t.el('fIr').value = 'LIXA-80'; const indo = t.caixa.ir(); await folga();
@@ -1150,7 +1152,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l38 \(/.test(HTML)); }
+    assert.ok(/· build l39 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */

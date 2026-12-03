@@ -711,7 +711,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -899,6 +899,83 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     defeito = true; await F.abrirLocal('A-01-01-01');
     await lancarCom({ sku: 'X1', nome: 'Lixa' }, '999');
     assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'string').filter((x) => /^produto/.test(x)), env.filter((x) => typeof x === 'object').map((x) => [x.qtd, 'acima' in x])], [true, [], [[999, false]]], 'área de defeito: direto'); }
+  /* 03/12 — O BIPADO FICA NO CAMPO e o erro de rede vira frase (o dono: "o ideal era aparecer o código ali no campinho da
+     busca, o funcionário ter certeza de que o texto tá batendo com o que ele bipou. E se tiver algum erro, aparecer alguma
+     mensagenzinha de erro ali também na tela" — ele tinha visto "failed to fetch"): o código lido fica no campo, selecionado
+     (o próximo bipe entra no lugar); se o leitor escreveu DEPOIS do que estava (a seleção se perdeu), o que estava sai; sem
+     resposta do servidor, a frase em português — e nunca "não achei" quando nem deu pra perguntar */
+  { const ped = []; let rede = true, cai = null;   /* `cai`: só essa rota fica sem resposta (a rede que oscila no meio) */
+    respostaFetch = async (u) => {
+      if (!rede || (cai && cai.test(String(u)))) throw new TypeError('Failed to fetch');
+      const url = String(u).replace(/^\/[a-z-]+/, ''), caminho = url.replace(/\?.*/, ''), r = (x) => ({ ok: true, status: 200, json: async () => x });
+      ped.push(url);
+      if (caminho === '/buscar-produto') return r({ ok: true, produto: /7890000000001/.test(url) ? { sku: 'X1', nome: 'Lixa', ean: '7890000000001' } : null });
+      if (caminho === '/buscar-produto-nome') return r({ ok: true, itens: [] });
+      if (caminho === '/localizacao-produto') return r({ ok: true, sku: 'X1', locais: [], total: 0, fila: {} });
+      if (caminho === '/localizacao-ver') return r({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [] });
+      return r({ ok: true, itens: [], produtos: [] });
+    };
+    const espera = () => new Promise((ok) => setTimeout(ok, 5));
+    /* o campo de cima: o EAN bipado fica lá, selecionado (com o foco nele) */
+    doc.activeElement = elems.fIr; elems.fIr.sel = false;
+    elems.fIr.value = '7890000000001'; await F.ir(); await espera();
+    assert.deepStrictEqual([elems.fIr.value, elems.fIr.dataset.lido, ped[0], elems.fIr.sel], ['7890000000001', '7890000000001', '/buscar-produto?vizinha=1&q=7890000000001', true], 'o EAN fica no campo, selecionado');
+    doc.activeElement = null;
+    /* o leitor escreveu DEPOIS do que estava: lê só o novo (a posição abre), e o campo fica com ele */
+    ped.length = 0; elems.fIr.value = '7890000000001LOC-A-01-01-01'; await F.ir(); await espera();
+    assert.deepStrictEqual([elems.fIr.value, ped.filter((x) => /localizacao-ver/.test(x))], ['LOC-A-01-01-01', ['/localizacao-ver?codigo=LOC-A-01-01-01']], 'nunca "789…LOC-…"');
+    /* a seleção valeu (o bipe entrou NO LUGAR): o que está no campo é o que vale */
+    ped.length = 0; elems.fIr.value = 'LOC-A-01'; await F.ir(); await espera();
+    assert.strictEqual(elems.fIr.value, 'LOC-A-01');
+    /* sem resposta do servidor: a frase em português, e não "não achei"; o produto da busca anterior SAI de baixo do aviso */
+    elems.fIr.value = '7890000000001'; await F.ir(); await espera();
+    assert.strictEqual(elems.produto.hidden, false, '(o achado está na tela)');
+    rede = false; elems.fIr.value = '7890000000001'; await F.ir(); await espera();
+    assert.strictEqual(elems.produto.hidden, true, 'o resultado velho não fica embaixo do aviso');
+    assert.deepStrictEqual([elems.msgIr.textContent, elems.msgIr.className, elems.fIr.value], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'msg erro', '7890000000001'], elems.msgIr.textContent);
+    /* a rede oscilou SÓ na busca do produto (o resto respondeu): não é "não achei no Bling" — é sem resposta */
+    rede = true; cai = /buscar-produto/; elems.fIr.value = 'ABC-9'; await F.ir(); await espera();
+    assert.strictEqual(elems.msgIr.textContent, '⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'oscilou na busca');
+    cai = null;
+    /* o campo da posição aberta: igual */
+    rede = true; await F.abrirLocal('A-01-01-01'); await espera();
+    ped.length = 0; elems.fAdd.value = '7890000000001'; elems.fAdd.dataset.lido = ''; await F.buscarProduto(); await espera();
+    assert.deepStrictEqual([elems.fAdd.value, ped], ['7890000000001', ['/buscar-produto?vizinha=1&q=7890000000001', '/localizacao-saldo?sku=X1']], 'o produto achado: o EAN fica no campo');
+    /* o leitor escreveu DEPOIS do que estava no campo da posição: busca só o novo */
+    ped.length = 0; elems.fAdd.value = '78900000000017890000000003'; await F.buscarProduto(); await espera();
+    assert.deepStrictEqual([elems.fAdd.value, ped[0]], ['7890000000003', '/buscar-produto?vizinha=1&q=7890000000003'], 'nunca dois EAN grudados');
+    rede = false; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
+    assert.deepStrictEqual([elems.msgAdd.textContent, elems.fAdd.value], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', '7890000000002'], 'sem rede não é "nada encontrado"');
+    rede = true; cai = /buscar-produto\?/; elems.fAdd.value = 'ABC-9'; await F.buscarProduto(); await espera();
+    assert.strictEqual(elems.msgAdd.textContent, '⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'oscilou só na busca: não é "nada encontrado"');
+    cai = null;
+    rede = true; ped.length = 0; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
+    assert.strictEqual(elems.msgAdd.textContent, '⚠️ nada encontrado p/ "7890000000002"', 'com rede, o não achado é dito como sempre');
+    /* voltou pro campo com o último bipado nele: seleciona tudo (o próximo bipe entra no lugar) */
+    elems.fIr.value = 'LOC-A-01'; elems.fIr.dataset.lido = 'LOC-A-01'; elems.fIr.sel = false; doc.activeElement = elems.fIr;
+    elems.fIr.ouv.focus(); await espera();
+    assert.strictEqual(elems.fIr.sel, true, 'selecionado ao voltar');
+    elems.fIr.value = 'LOC-A-01X'; elems.fIr.sel = false; elems.fIr.ouv.focus(); await espera();
+    assert.strictEqual(elems.fIr.sel, false, 'editado pela pessoa: não seleciona por cima');
+    doc.activeElement = null;
+    /* o código INTEIRO à vista: a letra diminui até caber (até 11px); tocar pra digitar volta ao normal */
+    { const antes = global.getComputedStyle;
+      global.getComputedStyle = () => ({ fontSize: '16px' });
+      const campo = (txt, larg) => ({ value: txt, style: {}, clientWidth: larg, get scrollWidth() { return Math.ceil(this.value.length * (parseFloat(this.style.fontSize) || 16) * 0.6); } });
+      const a = campo('7898693940160', 110); F.caberNoCampo(a);
+      const b = campo('LOC-D-03-04-02', 300); F.caberNoCampo(b);
+      const c = campo('LOC-D-03-04-02-XXXXXXXXXXXXXXXX', 60); F.caberNoCampo(c);
+      const z = campo('7898693940160', 0); F.caberNoCampo(z);
+      assert.deepStrictEqual([a.style.fontSize, a.scrollWidth <= a.clientWidth, b.style.fontSize, c.style.fontSize, z.style.fontSize], ['14px', true, '', '11px', ''], 'cabe: 14px; já cabia: nada; nem pequeno: para em 11; campo escondido: nada');
+      /* e o bipe no campo de cima passa por ela */
+      elems.fIr.clientWidth = 110; Object.defineProperty(elems.fIr, 'scrollWidth', { configurable: true, get() { return Math.ceil(this.value.length * (parseFloat(this.style.fontSize) || 16) * 0.6); } });
+      elems.fIr.style.fontSize = ''; elems.fIr.value = '7898693940160'; elems.fIr.dataset.lido = ''; await F.ir(); await espera();
+      assert.strictEqual(elems.fIr.style.fontSize, '14px', 'o bipado cabe no campo');
+      delete elems.fIr.scrollWidth; elems.fIr.clientWidth = 0;
+      global.getComputedStyle = antes; }
+    elems.fIr.style.fontSize = '11px'; elems.fIr.ouv.pointerdown();
+    assert.strictEqual(elems.fIr.style.fontSize, '', 'tocou pra digitar: o tamanho de sempre');
+    elems.fIr.ouv.blur(); elems.fIr.dataset.lido = ''; elems.fIr.value = ''; elems.msgIr.textContent = ''; }   /* (o campo volta como nasceu) */
   /* moveu, mas a posição não recarregou: os números velhos saem da tela com o formulário — Enter de novo não move de novo;
      o inventário recarrega mesmo assim (Codex #1034) */
   { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });

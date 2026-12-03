@@ -477,8 +477,8 @@
   {
    "nome": "t1 a busca do bipe só nesta empresa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;",
-   "para": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);\n    if (vez !== vezTela) return;"
+   "de": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;",
+   "para": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;"
   },
   {
    "nome": "t2 a busca por nome só nesta empresa",
@@ -489,8 +489,8 @@
   {
    "nome": "t3 o onde-está só nesta empresa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);",
-   "para": "    const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch(() => null);"
+   "de": "    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
+   "para": "    const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });"
   },
   {
    "nome": "t4 a etiqueta do histórico confirma o cadastro sem a dona",
