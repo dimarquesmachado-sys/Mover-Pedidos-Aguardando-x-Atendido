@@ -183,6 +183,9 @@ const CAT = require('../lib/checkout/rotas-catalogo');
     assert.deepStrictEqual([r.st.todos_os_skus, r.mem.todos_os_skus], [true, true], 'a varredura que terminou marca o índice como completo');
     const rc = RS.comparar(r.idx, { 'sku:DUPLICADO': { sku: 'DUPLICADO', nome: 'Da GOOD' } });
     assert.deepStrictEqual([rc.skus.map((s) => s.sku), rc.skus[0].aqui.eans], [['DUPLICADO'], ['7890000000011']], 'o caso do Codex: o SKU repetido aparece, com o EAN dele');
+    /* Codex #1093 (2ª): o mesmo código no gtin e no gtinEmbalagem (vem duas vezes) é UMA chave — o produto deslocado não some */
+    r = await rodar([[{ id: 1, codigo: 'DUPLICADO', nome: 'Primeiro', gtin: ['7890000000011', '7890000000011'] }, { id: 2, codigo: 'OUTRO', nome: 'Segundo', gtin: '7890000000011' }]]);
+    assert.deepStrictEqual([r.idx['7890000000011'].sku, !!r.idx['sku:DUPLICADO']], ['OUTRO', true], 'o código repetido no mesmo produto conta uma vez só');
     r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: false });
     assert.deepStrictEqual([r.idx, r.st.todos_os_skus], [null, false], 'abortou: o índice de antes fica, e a marca dele também');
     r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: true });
@@ -196,7 +199,11 @@ const CAT = require('../lib/checkout/rotas-catalogo');
     Pr.salvarNoIndiceEan({ id: 2, codigo: 'NOVO', nome: 'Novo', gtin: '7890000000011' });
     assert.deepStrictEqual([idx['7890000000011'].sku, idx['sku:VELHO'] && idx['sku:VELHO'].ean], ['NOVO', '7890000000011'], 'o achado fica com o EAN; o de antes, pela chave do SKU');
     Pr.salvarNoIndiceEan({ id: 4, codigo: 'OUTRO', nome: 'Outro', gtin: '7890000000035' });
-    assert.ok(idx['7890000000035'].sku === 'OUTRO' && !('sku:COM-DOIS' in idx), 'quem ainda tem outro EAN não ganha chave a mais'); }
+    assert.ok(idx['7890000000035'].sku === 'OUTRO' && !('sku:COM-DOIS' in idx), 'quem ainda tem outro EAN não ganha chave a mais');
+    /* Codex #1093 (2ª): o MESMO produto (mesmo id) com o SKU trocado no Bling — o que o dono vai fazer na GOOD — não deixa o velho */
+    idx = { '7890000000097': { sku: 'VELHO-SKU', nome: 'Renomear', id: 9, kit: false, img: '', ean: '7890000000097' } };
+    Pr.salvarNoIndiceEan({ id: 9, codigo: 'NOVO-SKU', nome: 'Renomear', gtin: '7890000000097' });
+    assert.deepStrictEqual([idx['7890000000097'].sku, Object.keys(idx)], ['NOVO-SKU', ['7890000000097']], 'renomeado: só o SKU novo'); }
 
   console.log('ok — SKU/EAN repetido nas duas empresas do galpão: a comparação, a planilha, a rota (admin, erros ditos, catálogos de verdade) e a montagem/tela');
 })().catch((e) => { console.error(e); process.exit(1); });

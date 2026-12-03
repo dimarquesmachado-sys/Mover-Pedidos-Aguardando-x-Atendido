@@ -79,13 +79,13 @@
   {
    "nome": "s13 a indexação deixa o produto do EAN repetido sem chave",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "if (antes && antes.sku && antes.sku !== sku && --_chavesDoSku[antes.sku] === 0) {",
+   "de": "if (antes && antes.sku && --_chavesDoSku[antes.sku] === 0) {",
    "para": "if (false) {"
   },
   {
    "nome": "s14 a gravação da busca deixa o produto do EAN repetido sem chave",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "if (antes && antes.sku && antes.sku !== comMarca.sku && !Object.keys(idx).some((k) => idx[k] && idx[k].sku === antes.sku)) {",
+   "de": "if (antes && antes.sku && antes.sku !== comMarca.sku && String(antes.id) !== String(comMarca.id) && !Object.keys(idx).some((k) => idx[k] && idx[k].sku === antes.sku)) {",
    "para": "if (false) {"
   },
   {
@@ -111,6 +111,18 @@
    "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
    "de": " else if (it.ean && /^\\d+$/.test(String(it.ean)) && !p.eans.includes(String(it.ean))) p.eans.push(String(it.ean));",
    "para": ";"
+  },
+  {
+   "nome": "s19 a 2ª vez do mesmo código no produto conta a chave duas vezes",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (antes && antes.sku && --_chavesDoSku[antes.sku] === 0) {",
+   "para": "if (antes && antes.sku && antes.sku !== sku && --_chavesDoSku[antes.sku] === 0) {"
+  },
+  {
+   "nome": "s21 o produto renomeado deixa o SKU velho",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": " && String(antes.id) !== String(comMarca.id) && !Object.keys(idx)",
+   "para": " && !Object.keys(idx)"
   }
  ]
 }

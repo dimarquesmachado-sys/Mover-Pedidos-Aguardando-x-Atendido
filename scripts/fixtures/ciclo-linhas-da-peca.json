@@ -118,15 +118,15 @@
   "let idxStatus = { rodando: false, feitos: 0, eans: 0, em: null, fim: _idxSalvo.fim || null, todos_os_skus: _idxSalvo.todos_os_skus === true, erro: null };",
   "idxStatus = { rodando: true, feitos: 0, eans: 0, em: new Date().toISOString(), fim: null, erro: null, todos_os_skus: idxStatus.todos_os_skus };",
   "const _chavesDoSku = {};",
-  "for (const e of eans) {",
   "const antes = novo[e];",
   "if (!antes) idxStatus.eans++;",
   "novo[e] = { sku: sku || '', nome: nome || '', id: it.id, kit: ehKit, img: foto, ean: e };",
   "if (sku) _chavesDoSku[sku] = (_chavesDoSku[sku] || 0) + 1;",
-  "if (antes && antes.sku && antes.sku !== sku && --_chavesDoSku[antes.sku] === 0) {",
   "novo['sku:' + antes.sku] = Object.assign({}, antes); _chavesDoSku[antes.sku] = 1;",
   "_chavesDoSku[sku] = (_chavesDoSku[sku] || 0) + 1;",
   "if (!idxStatus.abortou) idxStatus.todos_os_skus = true;",
-  "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim, todos_os_skus: !!idxStatus.todos_os_skus });"
+  "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim, todos_os_skus: !!idxStatus.todos_os_skus });",
+  "if (antes && antes.sku && --_chavesDoSku[antes.sku] === 0) {",
+  "for (const e of eans) {"
  ]
 }
