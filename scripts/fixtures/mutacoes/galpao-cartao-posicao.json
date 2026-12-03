@@ -69,8 +69,8 @@
   {
    "nome": "a11 os botões fora de ordem (em frente primeiro)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "      bt('anterior', v.anterior, 'Prédio anterior, do mesmo lado', 'Não tem prédio antes deste, deste lado') +\n      bt('frente', v.frente, 'Prédio em frente, do outro lado do corredor', 'Não tem prédio em frente a este') +",
-   "para": "      bt('frente', v.frente, 'Prédio em frente, do outro lado do corredor', 'Não tem prédio em frente a este') +\n      bt('anterior', v.anterior, 'Prédio anterior, do mesmo lado', 'Não tem prédio antes deste, deste lado') +"
+   "de": "      bt('esquerda', v.esquerda, 'Vizinho do mesmo lado, à esquerda no mapa (na rua em pé, o de cima)', 'Não tem prédio deste lado, à esquerda no mapa') +\n      bt('frente', v.frente, 'Prédio em frente, do outro lado do corredor', 'Não tem prédio em frente a este') +",
+   "para": "      bt('frente', v.frente, 'Prédio em frente, do outro lado do corredor', 'Não tem prédio em frente a este') +\n      bt('esquerda', v.esquerda, 'Vizinho do mesmo lado, à esquerda no mapa (na rua em pé, o de cima)', 'Não tem prédio deste lado, à esquerda no mapa') +"
   },
   {
    "nome": "a12 os botões de andar com outra ação (o clique não anda)",
@@ -81,13 +81,13 @@
   {
    "nome": "b1 o card do prédio não recebe os vizinhos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "lista: listaAberta,\n    vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));",
+   "de": "lista: listaAberta,\n    vizinhos: INV.ladosNaTela(INV.vizinhos(planta, p.codigo), p.codigo, posPlanta()), separado: true }, avisoTudo()));",
    "para": "lista: listaAberta, separado: true }, avisoTudo()));"
   },
   {
    "nome": "b2 os vizinhos de outro prédio no card",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));",
+   "de": "vizinhos: INV.ladosNaTela(INV.vizinhos(planta, p.codigo), p.codigo, posPlanta()), separado: true }, avisoTudo()));",
    "para": "vizinhos: INV.vizinhos(planta, 'A-02'), separado: true }, avisoTudo()));"
   },
   {
@@ -99,14 +99,14 @@
   {
    "nome": "b4 depois de andar o foco se perde",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (bt) bt.focus({ preventScroll: true });\n}\n",
-   "para": "}\n"
+   "de": "  if (bt) bt.focus({ preventScroll: true });\n  mostrarCardInteiro();\n}\n",
+   "para": "  mostrarCardInteiro();\n}\n"
   },
   {
    "nome": "b5 o foco no botão puxa a tela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (bt) bt.focus({ preventScroll: true });\n}\n",
-   "para": "  if (bt) bt.focus();\n}\n"
+   "de": "  if (bt) bt.focus({ preventScroll: true });\n  mostrarCardInteiro();\n}\n",
+   "para": "  if (bt) bt.focus();\n  mostrarCardInteiro();\n}\n"
   },
   {
    "nome": "b6 o foco vai sempre pro 1º botão (não pro do sentido)",
@@ -121,46 +121,22 @@
    "para": ":not([disabled])');"
   },
   {
-   "nome": "b8 andando, o lugar do card encolhe",
+   "nome": "b8 andando, o card que já está inteiro na tela rola mesmo assim",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n",
+   "de": "  if (r.top >= 0 && r.top + r.height <= alt) return;   /* já está inteiro na tela */\n",
    "para": ""
   },
   {
-   "nome": "b9 a altura segurada arredondada pra baixo (encolhe 1 ponto)",
+   "nome": "b9 o card que cabe sobe todo pro alto (em vez de só descer o que falta)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n",
-   "para": "  if (alturaAntes > 0) d.style.minHeight = Math.floor(alturaAntes) + 'px';\n"
+   "de": "block: r.height <= alt && r.top >= 0 ? 'end' : 'start'",
+   "para": "block: 'start'"
   },
   {
-   "nome": "b10 segura altura mesmo sem medida",
+   "nome": "b10 rola sem saber o tamanho da janela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n",
-   "para": "  d.style.minHeight = Math.ceil(alturaAntes) + 'px';\n"
-  },
-  {
-   "nome": "b11 abrir um prédio por outro caminho não solta a altura",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  const p = porCodigo[cod]; if (!p) return;\n  soltarAltura();\n",
-   "para": "  const p = porCodigo[cod]; if (!p) return;\n"
-  },
-  {
-   "nome": "b12 fechar o prédio não solta a altura",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "function fecharVista(){\n  soltarAltura();\n",
-   "para": "function fecharVista(){\n"
-  },
-  {
-   "nome": "b13 abrir uma rua não solta a altura",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "function abrirGrupo(titulo, codigos, chave){\n  soltarAltura();\n",
-   "para": "function abrirGrupo(titulo, codigos, chave){\n"
-  },
-  {
-   "nome": "b14 buscar um produto não solta a altura",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    predioAberto = null; $('predio').hidden = true; listaDoPredio(''); soltarAltura();",
-   "para": "    predioAberto = null; $('predio').hidden = true; listaDoPredio('');"
+   "de": "  if (!c || c.hidden || typeof c.getBoundingClientRect !== 'function' || !alt) return;",
+   "para": "  if (!c || c.hidden || typeof c.getBoundingClientRect !== 'function') return;"
   },
   {
    "nome": "b15 no ☰ Mapa o card não acompanha a fileira do prédio novo",
@@ -533,6 +509,36 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "<button type=\"button\" id=\"caixaNao\">Cancelar</button><button type=\"button\" id=\"caixaSim\"></button>",
    "para": "<button type=\"button\" id=\"caixaSim\"></button><button type=\"button\" id=\"caixaNao\">Cancelar</button>"
+  },
+  {
+   "nome": "b20 as setas na ordem dos números (sem olhar o mapa)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (Math.abs(dx) >= Math.abs(dy) ? dx < 0 : dy < 0) { r.esquerda = p; r.direita = a; }",
+   "para": "    if (false) { r.esquerda = p; r.direita = a; }"
+  },
+  {
+   "nome": "b21 na rua em pé, ◀ é o de baixo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (Math.abs(dx) >= Math.abs(dy) ? dx < 0 : dy < 0) { r.esquerda = p; r.direita = a; }",
+   "para": "    if (Math.abs(dx) >= Math.abs(dy) ? dx < 0 : dy > 0) { r.esquerda = p; r.direita = a; }"
+  },
+  {
+   "nome": "b22 a tela não manda a posição do desenho pras setas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.ladosNaTela(INV.vizinhos(planta, p.codigo), p.codigo, posPlanta())",
+   "para": "INV.ladosNaTela(INV.vizinhos(planta, p.codigo), p.codigo, {})"
+  },
+  {
+   "nome": "b23 a posição do desenho não lê o estilo esticado (calc)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const x = /left:\\s*(?:calc\\(var\\(--ex, 1\\) \\* )?(-?[\\d.]+)px/.exec(st)",
+   "para": "const x = /left:\\s*(-?[\\d.]+)px/.exec(st)"
+  },
+  {
+   "nome": "b24 andando, a tela não desce pro card novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (bt) bt.focus({ preventScroll: true });\n  mostrarCardInteiro();\n}\n",
+   "para": "  if (bt) bt.focus({ preventScroll: true });\n}\n"
   }
  ]
 }

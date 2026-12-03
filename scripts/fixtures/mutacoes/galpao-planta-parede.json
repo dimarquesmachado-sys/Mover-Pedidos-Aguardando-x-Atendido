@@ -1,0 +1,45 @@
+{
+ "origem": "A parede da frente, a expedição e os insumos embaixo (03/12 — o dono: \"a parte debaixo do expedição e de insumos … e coloquei a parede tb. essa parede vem do banheiro lá de cima, passando atrás do E-01, E-03, aí passa atrás do primeiro portão, depois 2o portão, e desce até embaixo\")",
+ "_nota": "lib/checkout/painel/planta-galpao.html (o desenho da tela, gerado de docs/planta-galpao-desenho.html por scripts/gerar-planta-tela.js)",
+ "testes": [
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 sem a parede da frente",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "aria-label=\"Parede: do banheiro até embaixo, atrás do E-01 e do E-03 e dos portões (a passagem pra G e H fica em cima, junto do banheiro)\"",
+   "para": "aria-label=\"Parede\""
+  },
+  {
+   "nome": "p2 o E-01 atravessa a parede",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 942px; top: 270px; width: 54px; height: 84px\"",
+   "para": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 270px; width: 54px; height: 84px\""
+  },
+  {
+   "nome": "p3 a expedição de baixo no lugar de antes",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "left: 892px; top: 928px; width: 104px; height: 62px;",
+   "para": "left: 956px; top: 978px; width: 106px; height: 60px;"
+  },
+  {
+   "nome": "p4 os insumos no lugar de antes",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "left: 1026px; top: 918px; width: 72px; height: 72px;",
+   "para": "left: 1076px; top: 978px; width: 70px; height: 72px;"
+  },
+  {
+   "nome": "p5 a rua C passa da parede",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "left: 343px; top: 618px; width: 653px; height: 68px;",
+   "para": "left: 343px; top: 618px; width: 699px; height: 68px;"
+  },
+  {
+   "nome": "p6 a parede não desce até embaixo",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "left: 1000px; top: 264px; width: 4px; height: 809px;",
+   "para": "left: 1000px; top: 264px; width: 4px; height: 600px;"
+  }
+ ]
+}

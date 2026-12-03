@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l30 (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
+  LOCALIZAÇÃO (30/11/2026) · build l32 (03/12: as setas ◀ ▶ do card na direção do MAPA (◀ = à esquerda, ou em cima na rua em pé), andando a tela desce até mostrar o card INTEIRO do prédio novo; a lista de TODOS os produtos do prédio e a posição aberta: um ou outro)
+  l30: (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
   l29: (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
   que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
   l28: (02/12: as ruas L, M e N — a L nova atrás da M, a M é a L de antes, a N é a M de antes; 02/12: a posição aberta em duas partes — a caixa ➕ Lançar produto nesta posição e a
@@ -846,14 +847,13 @@ async function abrirLocal(cod, rolar){
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
     atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null }; escolhido = null;
     msg('msgIr', '');
-    soltarAltura();
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
     /* o prédio de frente fica em cima, com a posição aberta marcada — dá pra pular pra outra posição do prédio */
     const pr = INV.predioDe(j.endereco.codigo);
     /* o filtro de nível só fica se a posição aberta está nele, no mesmo prédio — senão o "nível 06" do A-02 esconderia o
        G-03 inteiro (Codex #1034) */
     if (pr !== predioAberto || focoNivel !== Number(j.endereco.nivel)) focoNivel = null;
-    if (pr !== predioAberto) listaAberta = false;   /* posição de OUTRO prédio: a lista dele nasce recolhida */
+    listaAberta = false;   /* 03/12 — abriu a posição: a lista de TODOS os produtos do prédio recolhe (um ou outro — fecharPosicao) */
     predioAberto = pr; acesos = [];
     desenharPredio(); marcar();
     desenharLocal();
@@ -1406,7 +1406,7 @@ async function ondeEsta(q){
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null;
     produtoAtual = Object.assign({ sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais }, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {});
-    predioAberto = null; $('predio').hidden = true; listaDoPredio(''); soltarAltura();
+    predioAberto = null; $('predio').hidden = true; listaDoPredio('');
     acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
     marcar();
     if (j.locais.length) plantaEm('produto');
@@ -1508,8 +1508,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'resubir') resubir(bt.dataset.sku, bt.dataset.empresa ? { empresa: bt.dataset.empresa, empresa_nome: bt.dataset.empresaNome } : null);
   else if (a === 'predio') { focoNivel = null; desenharPredio(); }
   /* tocar num nível é pedir pra ver o que tem nele: a lista abre junto (tocar de novo volta pro prédio inteiro, e ela fica) */
-  else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; if (focoNivel != null) listaAberta = true; desenharPredio(); }
-  else if (a === 'lista') { listaAberta = !listaAberta; desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); descerPraLista(); }   /* (fechada, a lista está escondida: não rola) */
+  else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; if (focoNivel != null) { listaAberta = true; fecharPosicao(); } desenharPredio(); }
+  else if (a === 'lista') { listaAberta = !listaAberta; if (listaAberta) fecharPosicao(); desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); descerPraLista(); }   /* (fechada, a lista está escondida: não rola) */
   else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }
   else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
@@ -1620,17 +1620,47 @@ function detalheEm(fileira){
 }
 /* fecha o prédio/a rua aberta (e a posição aberta dentro dele): nada mais selecionado */
 function fecharVista(){
-  soltarAltura();
   vezTela++;
   predioAberto = null; grupoAberto = null; focoNivel = null; acesos = []; atual = null; escolhido = null;
   $('predio').innerHTML = ''; $('predio').hidden = true; listaDoPredio(''); $('local').innerHTML = ''; $('local').hidden = true;
   detalheEm(null); marcar();
 }
-/* a altura que o andar entre os prédios segurou (andarPredio) vale só enquanto se anda */
-function soltarAltura(){ $('detalhe').style.minHeight = ''; }
+/* 03/12 — o dono: "não deixa os dois aparecerem juntos. ▸ Ver TODOS os produtos do prédio + 📦 Apartamento — produtos
+   desta posição … Ou um ou outro só … se eu clicar pra ver todos produtos, aí recolhe a posição caso esteja aberta. e se
+   eu clicar pra ver a posição, aí recolhe o Ver Todos Produtos". Abrir a lista (ou um nível, que abre a lista) fecha a
+   posição; abrir a posição recolhe a lista (abrirLocal). O que ainda vinha carregando da posição não volta a abrir */
+function fecharPosicao(){
+  if (!atual) return;
+  vezTela++;
+  atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;
+}
+/* 03/12 — AS POSIÇÕES DO DESENHO: o canto de cada prédio na planta (o estilo do botão dele), pras setas do card irem pra
+   onde o mapa mostra (INV.ladosNaTela). Sem a planta na tela, nada — e as setas seguem a ordem dos números */
+let _posPlanta = null;
+function posPlanta(){
+  if (_posPlanta) return _posPlanta;
+  const o = {};
+  document.querySelectorAll('#planta .pl').forEach((b) => {
+    const st = String((b.getAttribute && b.getAttribute('style')) || '');
+    const x = /left:\s*(?:calc\(var\(--ex, 1\) \* )?(-?[\d.]+)px/.exec(st), y = /top:\s*(?:calc\(var\(--ey, 1\) \* )?(-?[\d.]+)px/.exec(st);
+    if (x && y && b.dataset && b.dataset.predio) o[b.dataset.predio] = { x: Number(x[1]), y: Number(y[1]) };
+  });
+  if (Object.keys(o).length) _posPlanta = o;
+  return o;
+}
+/* 03/12 — o dono: "quando por exemplo eu to no J-13 … o desenhinho do prédio é menor. e se eu clico pra ir pro J-11, que é
+   um prédio maior, faz a tela descer e mostrar todo prédio do J-11 … pra eu não ter q ficar fazendo scroll down": andando,
+   o card do prédio novo aparece INTEIRO — desce só o que falta (cabe na janela: a beirada de baixo; não cabe: o começo) */
+function mostrarCardInteiro(){
+  const c = $('predio'), alt = window.innerHeight || 0;
+  if (!c || c.hidden || typeof c.getBoundingClientRect !== 'function' || !alt) return;
+  const r = c.getBoundingClientRect();
+  if (!(r.height > 0)) return;
+  if (r.top >= 0 && r.top + r.height <= alt) return;   /* já está inteiro na tela */
+  c.scrollIntoView({ block: r.height <= alt && r.top >= 0 ? 'end' : 'start', behavior: 'smooth' });
+}
 function abrirPredio(cod, nivel){
   const p = porCodigo[cod]; if (!p) return;
-  soltarAltura();
   vezTela++;
   predioAberto = cod; focoNivel = nivel == null ? null : Number(nivel); acesos = [];
   listaAberta = focoNivel != null;   /* prédio aberto agora: a lista recolhida — menos quando escolheram "nível 03 inteiro", que é pra ver o que tem nele */
@@ -1648,34 +1678,31 @@ function desenharPredio(){
   const p = porCodigo[predioAberto];
   if (!p) { $('predio').hidden = true; listaDoPredio(''); return; }
   const v = INV.vistaPredio(p, indice, Object.assign({ foco: focoNivel, aberta: atual && atual.endereco ? atual.endereco.codigo : null, lista: listaAberta,
-    vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));
+    vizinhos: INV.ladosNaTela(INV.vizinhos(planta, p.codigo), p.codigo, posPlanta()), separado: true }, avisoTudo()));
   $('predio').innerHTML = v.predio;
   listaDoPredio(v.lista);
   $('detalhe').style.setProperty('--niveis', String(p.niveis));   /* o desenho encolhe na altura pra caber na janela (o prédio fica parado enquanto a lateral rola) */
   $('detalhe').style.setProperty('--aptos', String(p.aptos));   /* a coluna do prédio (tela larga) é do tamanho do desenho */
   $('predio').hidden = false;
 }
-/* 01/12 (9) — ANDAR pro prédio vizinho pelo botão do card (◀ anterior · ⇄ em frente · próximo ▶). O prédio aceso na planta
-   e no ☰ Mapa muda junto (o dono: "à medida que avança ou vai pra trás nos prédios, no botão, muda também ali no mapa" —
-   é o abrirPredio que acende). No ☰ Mapa o card vai pra baixo da fileira do prédio novo. O foco volta pro botão do mesmo
-   sentido (o card foi redesenhado), pra seguir andando sem procurar o botão — sem a tela pular */
+/* 01/12 (9) — ANDAR pro prédio vizinho pelo botão do card (◀ · ⇄ em frente · ▶ — 03/12: na direção do mapa). O prédio aceso
+   na planta e no ☰ Mapa muda junto (o dono: "à medida que avança ou vai pra trás nos prédios, no botão, muda também ali no
+   mapa" — é o abrirPredio que acende). No ☰ Mapa o card vai pra baixo da fileira do prédio novo. O foco volta pro botão do
+   mesmo sentido (o card foi redesenhado), pra seguir andando sem procurar o botão; e a tela desce até o card novo aparecer
+   inteiro (03/12 — antes ela segurava a altura do card de antes, e o prédio maior ficava cortado embaixo) */
 function andarPredio(cod, sentido){
   if (!porCodigo[cod]) return;
-  const d = $('detalhe'), alturaAntes = d.getBoundingClientRect().height;
+  const d = $('detalhe');
   if (d.parentNode !== $('casaDetalhe')) {
     const cel = Array.from(document.querySelectorAll('#mapa .cel')).find((c) => c.dataset.predio === cod);
     detalheEm(cel ? cel.closest('.lado, .rua-cab') : null);
   }
   abrirPredio(cod);
-  /* o prédio novo pode ser mais baixo (3 níveis depois de um de 6): a página encurtaria e o navegador puxaria a tela pra
-     cima, tirando o botão de baixo do dedo. Enquanto se ANDA, o lugar do card não encolhe (abrir qualquer coisa por
-     outro caminho solta — soltarAltura) */
-  if (alturaAntes > 0) d.style.minHeight = Math.ceil(alturaAntes) + 'px';
   const bt = $('predio').querySelector('.pp-andar [data-andar="' + sentido + '"]:not([disabled])') || $('predio').querySelector('.pp-andar button:not([disabled])');
   if (bt) bt.focus({ preventScroll: true });
+  mostrarCardInteiro();
 }
 function abrirGrupo(titulo, codigos, chave){
-  soltarAltura();
   vezTela++;
   predioAberto = null; grupoAberto = { titulo, codigos: codigos.slice(), chave }; acesos = codigos.slice(); atual = null; produtoAtual = null;
   $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
