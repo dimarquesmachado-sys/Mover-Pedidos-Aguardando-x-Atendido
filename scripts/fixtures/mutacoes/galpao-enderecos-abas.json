@@ -11,7 +11,7 @@
   {
    "nome": "a1 a aba desconhecida não cai no mapa",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  const a = ABAS.indexOf(qual) >= 0 ? qual : 'mapa';",
+   "de": "  const a = ABAS.indexOf(qual) >= 0 && (qual !== 'editar' || comEditor()) ? qual : 'mapa';",
    "para": "  const a = qual;"
   },
   {

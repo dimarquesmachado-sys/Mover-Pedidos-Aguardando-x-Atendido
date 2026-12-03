@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l29 (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
+  LOCALIZAÇÃO (30/11/2026) · build l30 (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
+  l29: (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
   que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
   l28: (02/12: as ruas L, M e N — a L nova atrás da M, a M é a L de antes, a N é a M de antes; 02/12: a posição aberta em duas partes — a caixa ➕ Lançar produto nesta posição e a
   barra 📦 Já está nesta posição antes dos produtos; o que foi buscado não parece mais estar na posição)
@@ -249,6 +250,9 @@
   /* 01/12 — a planta escura (opção 3, contorno): com coisa contada em verde; o aberto / onde está o produto em amarelo VIVO */
   .pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}
   .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}
+  /* 02/12 — os prédios que o painel acrescentou (fora do desenho), numa fila embaixo da planta */
+  .pl-novos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--calmo)}
+  .pl-novos button{padding:5px 10px;font-size:13px} .pl-novos button.tem{border-color:#3ddc84} .pl-novos button[aria-pressed="true"]{background:rgba(255,200,0,.42);border-color:#FFD60A}
   .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;
        box-shadow:0 0 0 2px rgba(255,214,10,.35),0 0 16px rgba(255,214,10,.8)}
   .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#FFD60A;outline:none}
@@ -604,7 +608,7 @@
   </div>
   </div>
   <div class="carta" data-painel="planta" hidden>
-    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div></div>
+    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div id="plantaNovos"></div></div>
     <div class="legenda">Toque no prédio (ou no nome da rua); toque de novo pra fechar.<i style="background:#3ddc84"></i>tem coisa contada<i style="background:#FFD60A"></i>aberto / onde está o produto</div>
   </div>
   <div class="carta" data-painel="mapa" hidden>
@@ -1522,6 +1526,10 @@ async function carregarPlanta(){
     planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { porCodigo[p.codigo] = p; }));
     detalheEm(null);   /* o card nunca fica dentro do mapa que vai ser redesenhado */
     $('mapa').innerHTML = M.html(planta, []);
+    /* 02/12: o desenho com os níveis e paletes da planta de agora (o admin muda pelo painel) e, embaixo dele, os prédios que
+       o painel acrescentou (não estão no desenho) */
+    M.rotular($('planta'), planta);
+    $('plantaNovos').innerHTML = M.novosHtml(planta, []);
     /* prédio desenhado que não está nos dados fica travado (o teste garante que os dois batem) */
     document.querySelectorAll('#planta .pl').forEach((b) => {
       const p = porCodigo[b.dataset.predio];
@@ -1574,11 +1582,13 @@ function redesenharVista(){
 function marcar(){
   const tem = (indice && indice.porPredio) || {};
   const acende = new Set(acesos.concat(predioAberto ? [predioAberto] : []));
-  document.querySelectorAll('#planta .pl, #mapa .cel').forEach((b) => {
+  const pinta = (b) => {
     const c = b.dataset.predio;
     b.classList.toggle('tem', !!tem[c]);
     b.setAttribute('aria-pressed', String(acende.has(c)));
-  });
+  };
+  document.querySelectorAll('#planta .pl, #mapa .cel').forEach(pinta);
+  document.querySelectorAll('#plantaNovos .pl-novo').forEach(pinta);   /* 02/12: os prédios acrescentados pelo painel */
 }
 /* o toque na planta (naLista = false) ou no ☰ Mapa (naLista = true). 01/12 — o dono: "se eu clico de novo nela, faz
    des-selecionar; hoje ela fica selecionada infinita" → tocar de novo no que está aberto FECHA; e "seria legal clicar e
@@ -1694,6 +1704,10 @@ function plantaEm(onde){
   const painelPlanta = document.querySelector('[data-painel="planta"]');
   const alvo = onde === 'produto' && prod && painelPlanta && painelPlanta.hidden ? prod : casa;
   if (r.parentNode !== alvo) alvo.appendChild(r);
+  /* Codex #1088: a fila dos prédios acrescentados pelo painel vai junto com o desenho (senão, na vista do produto, o prédio
+     acrescentado onde ele está não acende nem abre: o botão dele ficava no painel escondido) */
+  const nv = $('plantaNovos');
+  if (nv && nv.parentNode !== alvo) alvo.appendChild(nv);
   ajustarPlanta();
 }
 /* põe o desenho no tamanho de onde ele está (largura e altura da tela), recortado na moldura do galpão; sem zoom
@@ -1792,6 +1806,7 @@ async function salvarMoverProduto(i){
 $('btIr').addEventListener('click', ir);
 $('fIr').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ir(); });
 $('planta').addEventListener('click', (ev) => tocarNoMapa(ev, false));
+$('plantaNovos').addEventListener('click', (ev) => tocarNoMapa(ev, false));
 $('mapa').addEventListener('click', (ev) => tocarNoMapa(ev, true));
 $('sPredio').addEventListener('change', () => {
   const c = $('sPredio').value;

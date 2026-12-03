@@ -447,11 +447,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.strictEqual(rol.parentNode, t3.el('casaPlanta'), 'no modo planta, a planta fica no lugar dela (já está à vista)');
   t3.clicar({ modo: 'bipar' });
   assert.strictEqual(rol.parentNode, t3.el('plantaProduto'), 'fora do modo planta, a planta desce pro resultado');
+  assert.strictEqual(t3.el('plantaNovos').parentNode, t3.el('plantaProduto'), 'Codex #1088: a fila dos prédios acrescentados pelo painel vai junto (o acrescentado acende e abre ali)');
   t3.el('fIr').value = 'LIXA-80'; t3.caixa.ir(); await folga();
   assert.strictEqual(dentroNaTroca, 0, 'a planta sai do resultado ANTES de ele ser trocado (senão ia junto)');
   assert.strictEqual(rol.parentNode, t3.el('plantaProduto'));
   t3.clicar({ modo: 'planta' });
   assert.strictEqual(rol.parentNode, t3.el('casaPlanta'), 'o modo planta leva ela de volta');
+  assert.strictEqual(t3.el('plantaNovos').parentNode, t3.el('casaPlanta'), 'e a fila dos acrescentados volta junto');
   /* De → Para do lugar 1 (A-03-01-02, 4): escolhendo na lista */
   t3.clicar({ acao: 'mover-prod', l: '1' });
   const sub = prod.querySelector('.lugar[data-l="1"] .sub');
@@ -1115,7 +1117,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l29 \(/.test(HTML)); }
+    assert.ok(/· build l30 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1899,6 +1901,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(/<span class="hi-tipo">✏️ Contagem Total<\/span><span class="hi-quando">01\/12, 19:37<\/span><span class="hi-quem">por Diego<\/span><span class="hi-cel"><b class="cod">A-02-03-01<\/b> tinha <b>1<\/b> → ficou <b>2<\/b> <span class="hi-dif mais">\+1<\/span><\/span><\/div>/.test(th.el('hist').innerHTML) &&
       th.el('hist').innerHTML.includes('<span class="hi-nome">Lixa 80 <span class="ids">SKU lixa-80 · EAN 789001</span></span>') && th.el('hist').innerHTML.includes('data-ean="789001"'), th.el('hist').innerHTML);
   }
+
+  /* 02/12 — os prédios que o admin ACRESCENTOU pelo painel (lib/galpao-planta-ajustes) não estão no desenho: vão numa fila
+     embaixo dele, com o data-predio — tocar abre o card do prédio como no desenho; a cor de "tem coisa contada" e o aceso
+     do aberto valem pra eles também */
+  { const comNovo = P.ruas(); comNovo.find((x) => x.rua === 'B').impar.push({ codigo: 'B-21', rua: 'B', predio: 21, lado: 'impar', tipo: 'palete', niveis: 4, aptos: 2, posicoes: 8, novo: true });
+    const t = montar({ rotas: { '/enderecos-planta': () => ({ ok: true, ruas: comNovo }), '/localizacao-tudo': () => ({ ok: true, produtos: [{ sku: 'N', nome: 'N', locais: [{ endereco: 'B-21-02-01', qtd: 3 }] }] }) } });
+    await folga();
+    assert.strictEqual(t.el('plantaNovos').innerHTML, require('../lib/checkout/painel/mapa-galpao').novosHtml(comNovo, []));
+    assert.ok(t.el('plantaNovos').innerHTML.includes('<button type="button" class="pl-novo" data-predio="B-21"'));
+    t.el('plantaNovos').ouvintes.click(toque({ predio: 'B-21' })); await folga();
+    assert.deepStrictEqual([t.el('predio').hidden, vista(t)[0]], [false, 'B-21'], 'tocar na fila abre o card do prédio novo');
+    assert.ok(/NÍVEL 04/.test(t.el('predio').innerHTML) && !/NÍVEL 05/.test(t.el('predio').innerHTML), 'com as medidas da planta mudada'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

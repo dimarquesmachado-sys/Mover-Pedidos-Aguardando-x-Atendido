@@ -64,10 +64,10 @@ function gerar(fonte) {
 
   const rx = /^<div style="position: absolute; left: (-?\d+)px; top: (-?\d+)px; width: (\d+)px; height: (\d+)px;([^"]*)">(.*)<\/div>$/;
   const caixas = [];
-  for (const l of corpo) {
-    const m = rx.exec(l.trim()); if (!m) continue;
-    caixas.push({ x: +m[1], y: +m[2], w: +m[3], h: +m[4], estilo: m[5], texto: m[6].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() });
-  }
+  corpo.forEach((l, i) => {
+    const m = rx.exec(l.trim()); if (!m) return;
+    caixas.push({ x: +m[1], y: +m[2], w: +m[3], h: +m[4], estilo: m[5], texto: m[6].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), linha: i });
+  });
   const dentro = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
   /* cada prédio: a caixa com o código; o selo sozinho (o 1º prédio de um porta-palete avulso, como o E-02 e o F-01)
      vale pela estrutura que o contém */
@@ -86,6 +86,17 @@ function gerar(fonte) {
     predios.set(cods[0], r);
   }
   const ruas = caixas.filter((c) => /^RUA [A-Z]{1,2}$/.test(c.texto) && /background: #(17624A|5D3F80)/.test(c.estilo));
+  /* 02/12 — o RÓTULO de cada prédio (a caixa com "N níveis"): ganha data-rotulo="<prédio>", pra tela reescrever os níveis e
+     os paletes com os da planta de agora (o dono muda a planta pelo painel — lib/galpao-planta-ajustes). É a caixa do
+     código; no selo avulso (E-02, F-01), a da estrutura, que é onde o "PP · N níveis" está escrito */
+  const NIV = /\d+ (níveis|nível|nív)\b/;
+  for (const [cod, r] of predios) {
+    const comCod = caixas.find((c) => c.texto.split(' ').indexOf(cod) >= 0 && c !== r);
+    const alvo = NIV.test(r.texto) ? r : comCod && NIV.test(comCod.texto) ? comCod : null;
+    if (!alvo) throw new Error('o prédio ' + cod + ' não tem o "N níveis" escrito no desenho');
+    if (/ data-rotulo="/.test(corpo[alvo.linha])) throw new Error('duas caixas de prédio no mesmo rótulo: ' + cod);
+    corpo[alvo.linha] = corpo[alvo.linha].replace('">', '" data-rotulo="' + cod + '">');
+  }
 
   const ordem = [...predios.keys()].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }));
   const bt = (r) => 'left: ' + r.x + 'px; top: ' + r.y + 'px; width: ' + r.w + 'px; height: ' + r.h + 'px';

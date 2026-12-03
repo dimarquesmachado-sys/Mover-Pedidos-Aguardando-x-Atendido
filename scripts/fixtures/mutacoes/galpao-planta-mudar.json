@@ -1,0 +1,228 @@
+{
+ "origem": "A planta mudada pelo painel (02/12 — o dono: \"depois tinha q ver uma forma de eu conseguir editar isso já lá dentro do painel não? menos trabalho pra vc, mais autonomia aqui pra mim\"): o admin muda as medidas de um prédio, acrescenta prédio no fim de um lado e tira o que acrescentou; o resto lê na hora e o desenho reescreve os rótulos",
+ "_nota": "galpao-planta-ajustes.js (ler/gravar), galpao-planta.js (montar com os ajustes, mudar), rotas-enderecos.js (só admin), mapa-galpao.js (rotuloHtml, novosHtml), gerar-planta-tela.js (data-rotulo), enderecos.js/.html (a aba ✏️ Planta) e localizacao.html (a fila dos novos no WMS)",
+ "testes": [
+  "scripts/teste-galpao-planta-mudar.js",
+  "scripts/teste-galpao-planta-tela.js",
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-gerar-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 sem arquivo vira erro",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "    if (e && e.code === 'ENOENT') return { ok: true, ajustes: vazio() };",
+   "para": "    if (e && e.code === 'ENOENT') return { ok: false, erro: 'x' };"
+  },
+  {
+   "nome": "e2 nível 13 passa",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "return ok(n, MAX_NIVEIS) && ok(a, MAX_APTOS)",
+   "para": "return ok(n, MAX_NIVEIS + 1) && ok(a, MAX_APTOS)"
+  },
+  {
+   "nome": "e3 número em texto passa",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "const ok = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;",
+   "para": "const ok = (v, max) => Number.isInteger(Number(v)) && v >= 1 && v <= max;"
+  },
+  {
+   "nome": "e4 ilegível vira sem ajuste",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "  try { j = JSON.parse(txt); } catch (e) { return { ok: false, erro:",
+   "para": "  try { j = JSON.parse(txt); } catch (e) { return { ok: true, ajustes: vazio() }; return { ok: false, erro:"
+  },
+  {
+   "nome": "e5 grava sem o arquivo de passagem",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "    fs.writeFileSync(tmp, JSON.stringify(limpo));\n    fs.renameSync(tmp, f);",
+   "para": "    fs.writeFileSync(f, JSON.stringify(limpo));"
+  },
+  {
+   "nome": "p1 o ajuste não vale",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        if (m) { niveis = m.niveis; aptos = m.aptos; }",
+   "para": "        if (m) { niveis = m.niveis; }"
+  },
+  {
+   "nome": "p2 os novos não entram",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "      lista.concat(novos).forEach((x, i) => {",
+   "para": "      lista.forEach((x, i) => {"
+  },
+  {
+   "nome": "p3 ilegível não trava o salvar",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (_erroAjustes) return falha(_erroAjustes + ' — nada foi mudado; chame o suporte', 409);\n  const lido = A.ler();\n  if (!lido.ok) return falha(lido.erro + ' — nada foi mudado; chame o suporte', 409);\n  const aj = lido.ajustes,",
+   "para": "  const lido = A.ler();\n  const aj = lido.ok ? lido.ajustes : A.vazio(),"
+  },
+  {
+   "nome": "p4 voltar ao medido guarda o ajuste",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        delete aj.predios[p.codigo];   /* voltou à planta medida: sem ajuste */",
+   "para": "        aj.predios[p.codigo] = m;"
+  },
+  {
+   "nome": "p5 igual grava",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "      if (p.niveis === m.niveis && p.aptos === m.aptos) return { ok: true, acao, igual: true,",
+   "para": "      if (false) return { ok: true, acao, igual: true,"
+  },
+  {
+   "nome": "p6 tira o do meio",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (lado[lado.length - 1].codigo !== p.codigo) return falha(",
+   "para": "    if (false) return falha("
+  },
+  {
+   "nome": "p7 tira o medido",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (!p.novo) return falha(p.codigo + ' é da planta medida",
+   "para": "    if (false) return falha(p.codigo + ' é da planta medida"
+  },
+  {
+   "nome": "p8 o novo pula um número",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "num = l.length ? l[l.length - 1].predio + 2 : (lado === 'impar' ? 1 : 2);",
+   "para": "num = l.length ? l[l.length - 1].predio + 4 : (lado === 'impar' ? 1 : 2);"
+  },
+  {
+   "nome": "p9 o saiu não sai",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "saiu: ca.filter((c) => cd.indexOf(c) < 0),",
+   "para": "saiu: [],"
+  },
+  {
+   "nome": "p10 a planta não é relida depois de gravar",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (!g.ok) return falha(g.erro, 500);\n  recarregar();\n",
+   "para": "  if (!g.ok) return falha(g.erro, 500);\n"
+  },
+  {
+   "nome": "r1 qualquer logado muda",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "r2 regra que não diz true vale",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) {",
+   "para": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome))) {"
+  },
+  {
+   "nome": "r3 a tela não leva a última mudança",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "totais: P.totais(), ajustes: P.ajustesInfo() });",
+   "para": "totais: P.totais() });"
+  },
+  {
+   "nome": "m1 o nível no singular some",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(p.niveis === 1 ? 'nível' : 'níveis')",
+   "para": "'níveis'"
+  },
+  {
+   "nome": "m2 o 1 palete velho fica",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (mp && mp.index === 0) resto = resto.slice(mp[0].length);",
+   "para": "    if (false) resto = resto.slice(mp[0].length);"
+  },
+  {
+   "nome": "m3 os paletes fora do padrão não aparecem",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (p.aptos !== padrao) {   /* …e volta o de agora",
+   "para": "    if (false) {   /* …e volta o de agora"
+  },
+  {
+   "nome": "m4 o vertical vira horizontal",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "resto = '<br>' + p.aptos + (/<br>/.test(m[2]) ? '<br>' : ' ') + nome + resto;",
+   "para": "resto = '<br>' + p.aptos + ' ' + nome + resto;"
+  },
+  {
+   "nome": "m5 a fila dos novos some",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "if (p.novo) l.push(p);",
+   "para": "if (false) l.push(p);"
+  },
+  {
+   "nome": "g1 o rótulo não é marcado",
+   "arquivo": "scripts/gerar-planta-tela.js",
+   "de": "    corpo[alvo.linha] = corpo[alvo.linha].replace('\">', '\" data-rotulo=\"' + cod + '\">');",
+   "para": "    corpo[alvo.linha] = corpo[alvo.linha];"
+  },
+  {
+   "nome": "t1 a aba aparece pro estoquista",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "html.split('{{ABA_PLANTA}}').join(admin ? ABA_PLANTA : '')",
+   "para": "html.split('{{ABA_PLANTA}}').join(ABA_PLANTA)"
+  },
+  {
+   "nome": "t2 a aba guardada abre pro estoquista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(qual !== 'editar' || comEditor())",
+   "para": "(qual !== 'editar' || true)"
+  },
+  {
+   "nome": "t3 salvar não pergunta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (pergunta && !confirm(pergunta)) return;",
+   "para": "  if (false) return;"
+  },
+  {
+   "nome": "t4 depois de mudar a planta não é relida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      (j.saiu.length ? ' · saíram ' + j.saiu.length + ' posições' : '') + (j.entrou.length ? ' · ' + j.entrou.length + ' posições novas — imprima as etiquetas delas na aba 🗺️ Mapa' : ''), 'ok');\n    await carregarMapa();",
+   "para": "      (j.saiu.length ? ' · saíram ' + j.saiu.length + ' posições' : '') + (j.entrou.length ? ' · ' + j.entrou.length + ' posições novas — imprima as etiquetas delas na aba 🗺️ Mapa' : ''), 'ok');"
+  },
+  {
+   "nome": "t5 o 🗑️ aparece no medido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  ePl('btETirar').hidden = !(p.novo && lado[lado.length - 1].codigo === p.codigo);",
+   "para": "  ePl('btETirar').hidden = false;"
+  },
+  {
+   "nome": "t6 a fila dos novos não escuta o toque",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('plantaNovos').addEventListener('click', tocarNoMapa);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "w1 WMS: a fila dos novos não escuta o toque",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('plantaNovos').addEventListener('click', (ev) => tocarNoMapa(ev, false));\n",
+   "para": "\n"
+  },
+  {
+   "nome": "w2 WMS: a fila dos novos não é montada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    $('plantaNovos').innerHTML = M.novosHtml(planta, []);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "m40 o prédio mudado pelo painel perde a estrutura dele (o D-22 vira porta-palete)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        const p = { codigo, rua, predio, lado, tipo: tp, niveis, aptos, posicoes: niveis * aptos };\n        if (m) p.mudado = true;",
+   "para": "        const p = { codigo, rua, predio, lado, tipo: m ? tipo : tp, niveis, aptos, posicoes: niveis * aptos };\n        if (m) p.mudado = true;"
+  },
+  {
+   "nome": "m41 o acrescentado depois do D-22 herda a estrutura do D-22",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        const tp = (typeof x === 'object' && x.t) || tipo;",
+   "para": "        const tp = (typeof x === 'object' && x.t) || (x.novo && lista.length && lista[lista.length - 1].t) || tipo;"
+  },
+  {
+   "nome": "m42 o acrescentado tirado continua na seleção do mapa (Codex #1088)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    selecao = selecao.filter((c) => porCodigo[c]);\n",
+   "para": ""
+  },
+  {
+   "nome": "m43 a fila dos acrescentados não acompanha o desenho na vista do produto (Codex #1088)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (nv && nv.parentNode !== alvo) alvo.appendChild(nv);\n",
+   "para": ""
+  }
+ ]
+}
