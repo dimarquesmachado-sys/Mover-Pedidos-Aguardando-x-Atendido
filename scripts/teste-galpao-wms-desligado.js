@@ -22,7 +22,7 @@ const CE = require('../lib/checkout/config-empresa');
 const D = require('../lib/checkout/rotas-galpao-desligado');
 
 const EMPRESAS = [['girassol', 'girassol-backup-offline'], ['amb', 'amb-checkout-offline'], ['good', 'good-checkout-offline']];
-const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-aprovar'];
+const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos'];   /* 02/12: o SKU/EAN repetido entre as duas empresas */
 let _fim = false;
 process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o teste saiu antes do fim'); process.exitCode = 1; } });
 

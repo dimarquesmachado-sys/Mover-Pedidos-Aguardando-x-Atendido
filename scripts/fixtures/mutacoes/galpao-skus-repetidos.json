@@ -1,0 +1,80 @@
+{
+ "origem": "O mesmo SKU (ou EAN) nas duas empresas do galpão (02/12 — o dono: \"eu só preciso da sua ajuda pra checar se tem SKU igual. se tiver, precisava já saber quais e de repente vejo de alterar o SKU da GOOD\")",
+ "testes": [
+  "scripts/teste-galpao-skus-repetidos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 SKU com caixa diferente não casa",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "const k = sku.toUpperCase();",
+   "para": "const k = sku;"
+  },
+  {
+   "nome": "s2 não diz se o EAN também é o mesmo",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "mesmo_ean: pa.eans.some((e) => pb.eans.includes(e))",
+   "para": "mesmo_ean: true"
+  },
+  {
+   "nome": "s3 o mesmo SKU com o mesmo EAN entra de novo na lista do EAN",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (!kb || kb === ka) continue;",
+   "para": "if (!kb) continue;"
+  },
+  {
+   "nome": "s4 índice vazio passa como 'nenhum repetido'",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "    if (vazio) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "s5 sem a trava de admin",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (ctx.souAdmin(String(sess.nome || sess || '')) !== true) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s6 célula da planilha vira fórmula",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (/^[=+\\-@\\t]/.test(s)) s = \"'\" + s;",
+   "para": ""
+  },
+  {
+   "nome": "s7 o kit não vem marcado",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (it.kit === true) p.kit = true;",
+   "para": ""
+  },
+  {
+   "nome": "s8 a ficha que falha estoura",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "try { v = ctx.vizinha(); } catch (e) { v = null; }",
+   "para": "v = ctx.vizinha();"
+  },
+  {
+   "nome": "s9 o catálogo não se apresenta com o índice",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    indice: () => lerIndiceEan(),\n",
+   "para": ""
+  },
+  {
+   "nome": "s10 a rota depois da aprovação (que responde 404 a ela)",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasGalpaoSkusRepetidos(req, res, urlObj, method)) return true;\n    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n",
+   "para": "    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n    if (await _rotasGalpaoSkusRepetidos(req, res, urlObj, method)) return true;\n"
+  },
+  {
+   "nome": "s11 a tela não chama a rota",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "const j = await api('/galpao-aprovar-skus-repetidos');",
+   "para": "const j = await api('/galpao-aprovar-lista');"
+  },
+  {
+   "nome": "s12 sem a regra de admin da aprovação na montagem",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "prefixo, json, validarSessao, souAdmin: _souAdminGalpao, lerIndiceEan, getIdxStatus, nome: cfg.nomeCurto,",
+   "para": "prefixo, json, validarSessao, souAdmin: () => true, lerIndiceEan, getIdxStatus, nome: cfg.nomeCurto,"
+  }
+ ]
+}
