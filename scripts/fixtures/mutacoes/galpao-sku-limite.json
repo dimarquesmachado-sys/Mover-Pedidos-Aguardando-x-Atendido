@@ -44,8 +44,8 @@
   {
    "nome": "s7 a rota pergunta ao Bling se é kit antes de conferir o tamanho",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        const eSku = erroDoSku(sku);\n        if (eSku) { json(res, 400, { ok: false, erro: eSku }); return true; }\n        let kitNaoConferido = false;",
-   "para": "        let kitNaoConferido = false;"
+   "de": "        const eSku = erroDoSku(sku);\n        if (eSku) { json(res, 400, { ok: false, erro: eSku }); return true; }\n        /* 03/12 — contar numa posição",
+   "para": "        /* 03/12 — contar numa posição"
   },
   {
    "nome": "s8 o tentar-de-novo manda o comprido pro Bling",
@@ -56,8 +56,8 @@
   {
    "nome": "s9 o lançar recusa com 500 (erro do servidor)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (eSku) { json(res, 400, { ok: false, erro: eSku }); return true; }\n        let kitNaoConferido",
-   "para": "        if (eSku) { json(res, 500, { ok: false, erro: eSku }); return true; }\n        let kitNaoConferido"
+   "de": "        if (eSku) { json(res, 400, { ok: false, erro: eSku }); return true; }\n        /* 03/12 — contar numa posição",
+   "para": "        if (eSku) { json(res, 500, { ok: false, erro: eSku }); return true; }\n        /* 03/12 — contar numa posição"
   }
  ]
 }

@@ -1,0 +1,479 @@
+{
+ "origem": "O nível em chapa (03/12 — o dono: \"de marcar um porta paletes, escolhendo se algum nível dele é uma chapa de madeira sendo tudo 01? sem prejudicar o estoque? se tiver estoque nos dois apartamentos, o sistema ajusta e entende q vira tudo apartamento 01 naquele nível? e tem como eu tb fazer o inverso\")",
+ "_nota": "galpao-planta-ajustes (chapas), galpao-planta (aplicar, posicoes, posicaoNaPlanta, mudar 'chapa', editar/tirar), galpao-estoque (juntar), galpao-historico (busca), rotas-galpao-local (recusar a posição que saiu, juntarPosicoes), rotas-enderecos (juntar nas duas empresas antes), rotas-operacao (a ligação), as telas",
+ "testes": [
+  "scripts/teste-galpao-nivel-chapa.js",
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-galpao-vizinha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 as chapas do arquivo não são lidas",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "    if (l.length) aj.chapas[k] = l.slice().sort((a, b) => a - b);",
+   "para": "    if (false) aj.chapas[k] = l.slice().sort((a, b) => a - b);"
+  },
+  {
+   "nome": "k2 o nível repetido passa",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": " && new Set(l).size === l.length;",
+   "para": ";"
+  },
+  {
+   "nome": "k3 o nível 0 passa",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "n >= 1 && n <= MAX_NIVEIS) && new Set",
+   "para": "n >= 0 && n <= MAX_NIVEIS) && new Set"
+  },
+  {
+   "nome": "k4 os níveis fora de ordem",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "aj.chapas[k] = l.slice().sort((a, b) => a - b);",
+   "para": "aj.chapas[k] = l.slice();"
+  },
+  {
+   "nome": "k5 gravar perde as chapas",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "chapas: aj.chapas || {}, historico: (aj.historico",
+   "para": "historico: (aj.historico"
+  },
+  {
+   "nome": "k6 o vazio sem as chapas",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "defeito: {}, chapas: {}, historico: [] }; }",
+   "para": "defeito: {}, historico: [] }; }"
+  },
+  {
+   "nome": "k7 a planta não aplica as chapas",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        const ch = tp === 'palete' && aptos >= 2 ? (aj.chapas[codigo] || []).filter((n) => n <= niveis) : [];",
+   "para": "        const ch = [];"
+  },
+  {
+   "nome": "k9 o nível que o prédio não tem vira chapa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": ".filter((n) => n <= niveis) : [];",
+   "para": ".filter((n) => n <= 99) : [];"
+  },
+  {
+   "nome": "k10 as posições do prédio contam o nível em chapa inteiro",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "p.posicoes = niveis * aptos - ch.length * (aptos - 1);",
+   "para": "p.posicoes = niveis * aptos;"
+  },
+  {
+   "nome": "k11 o nível em chapa com os lugares de sempre",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "p.chapas.indexOf(n) >= 0 ? 1 : p.aptos; }",
+   "para": "p.chapas.indexOf(n) >= 0 ? p.aptos : p.aptos; }"
+  },
+  {
+   "nome": "k12 a impressão do prédio com o 02 da chapa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    for (let a = 1; a <= aptosNoNivel(p, n); a++) {\n      const e = { rua: p.rua",
+   "para": "    for (let a = 1; a <= p.aptos; a++) {\n      const e = { rua: p.rua"
+  },
+  {
+   "nome": "k13 o lugar certo não vem",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "' é chapa — um lugar só, o ' + certo, certo };",
+   "para": "' é chapa — um lugar só, o ' + certo };"
+  },
+  {
+   "nome": "k14 a posição que saiu existe",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  return fora ? Object.assign({ existe: false }, fora) : { existe: true };",
+   "para": "  return { existe: true };"
+  },
+  {
+   "nome": "k15 o prédio fora da planta vira \"não existe\"",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  const p = predio(e.rua + '-' + dois(e.predio));\n  if (!p) return null;",
+   "para": "  const p = predio(e.rua + '-' + dois(e.predio));\n  if (!p) return { existe: false, erro: 'x' };"
+  },
+  {
+   "nome": "k16 a estante aceita chapa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (p.tipo !== 'palete') return falha(",
+   "para": "  if (false) return falha("
+  },
+  {
+   "nome": "k17 o de 1 palete aceita chapa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (p.aptos < 2) return falha(",
+   "para": "    if (false) return falha("
+  },
+  {
+   "nome": "k18 o nível acima do prédio vira chapa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "nivel < 1 || nivel > p.niveis) return falha('o nível tem",
+   "para": "nivel < 1 || nivel > 99) return falha('o nível tem"
+  },
+  {
+   "nome": "k19 o \"sim\" vale como chapa",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (typeof o.chapa !== 'boolean') return falha('diga se o nível",
+   "para": "    if (o.chapa == null) return falha('diga se o nível"
+  },
+  {
+   "nome": "k20 o igual grava de novo",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (era === o.chapa) return { ok: true, acao, igual: true, codigo: p.codigo, nivel,",
+   "para": "    if (false) return { ok: true, acao, igual: true, codigo: p.codigo, nivel,"
+  },
+  {
+   "nome": "k21 a chapa sem quem e quando",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "concat([{ em: quando, por: quem, acao, codigo: p.codigo, nivel, de: { chapa: era }, para: { chapa: o.chapa } }]);",
+   "para": "concat([]);"
+  },
+  {
+   "nome": "k22 desligar não tira o nível",
+   "arquivo": "lib/galpao-planta.js",
+   "de": ".filter((n) => n !== nivel && n <= p.niveis)",
+   "para": ".filter((n) => n <= p.niveis)"
+  },
+  {
+   "nome": "k23 as medidas novas guardam o nível que sumiu",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "(aj.chapas[p.codigo] || []).filter((n) => n <= m.niveis) : [];",
+   "para": "(aj.chapas[p.codigo] || []) : [];"
+  },
+  {
+   "nome": "k24 com 1 palete a chapa fica",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "      const ch = m.aptos >= 2 ? (aj.chapas",
+   "para": "      const ch = true ? (aj.chapas"
+  },
+  {
+   "nome": "k25 o prédio tirado deixa a chapa pro próximo",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    delete aj.chapas[p.codigo];   /* (03/12)",
+   "para": "    /* (03/12)"
+  },
+  {
+   "nome": "k26 a chapa sem o saiu",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    return { ok: true, acao, codigo: p.codigo, nivel, predio: depois, saiu: ca.filter((c) => cd.indexOf(c) < 0),",
+   "para": "    return { ok: true, acao, codigo: p.codigo, nivel, predio: depois, saiu: [],"
+  },
+  {
+   "nome": "k27 o conferir grava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.conferir === true || !juntados.length) return { ok: true, juntados, lancamentos: [] };",
+   "para": "    if (!juntados.length) return { ok: true, juntados, lancamentos: [] };"
+  },
+  {
+   "nome": "k28 juntar passa por cima da trava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (_travas.has(travaDe(k))) return Object.assign({}, TRAVADO, { erro: 'o admin está lançando ' + (origem.sku || k)",
+   "para": "        if (false) return Object.assign({}, TRAVADO, { erro: 'o admin está lançando ' + (origem.sku || k)"
+  },
+  {
+   "nome": "k29 o desfazer do produto juntado continua",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        esquecerDesfazer(d, k);\n        juntados.push(",
+   "para": "        juntados.push("
+  },
+  {
+   "nome": "k30 o histórico sem o motivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "nome: lv.nome, qtd: origem.qtd }, motivo ? { motivo } : {},",
+   "para": "nome: lv.nome, qtd: origem.qtd }, {},"
+  },
+  {
+   "nome": "k31 o resumo perde o motivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.motivo) r.motivo = s.motivo;",
+   "para": ""
+  },
+  {
+   "nome": "k32 juntar leva uma parte",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const lv = levar(d, end, para, k, origem.qtd, quando, quem);",
+   "para": "const lv = levar(d, end, para, k, origem.qtd - 1 || 1, quando, quem);"
+  },
+  {
+   "nome": "k33 a linha do destino sem o que já tinha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ endereco: para, antes: lv.ja, depois: lv.ja + origem.qtd }",
+   "para": "{ endereco: para, antes: 0, depois: origem.qtd }"
+  },
+  {
+   "nome": "k34 o teto pula o produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (lv.erro) return { ok: false, erro: (origem.sku || k) + ': ' + lv.erro };",
+   "para": "        if (lv.erro) continue;"
+  },
+  {
+   "nome": "k35 a busca \"chapa\" não acha",
+   "arquivo": "lib/galpao-historico.js",
+   "de": ", l.motivo === 'chapa' ? 'chapa' : ''].join(' '));",
+   "para": "].join(' '));"
+  },
+  {
+   "nome": "k36 lançar na posição que saiu",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const fora = Number(body.qtd) > 0 ? foraDaPlanta(e.endereco.codigo) : null;",
+   "para": "        const fora = null;"
+  },
+  {
+   "nome": "k37 o 🗑️ da posição que saiu recusado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const fora = Number(body.qtd) > 0 ? foraDaPlanta",
+   "para": "        const fora = Number(body.qtd) >= 0 ? foraDaPlanta"
+  },
+  {
+   "nome": "k38 mover pra posição que saiu",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const foraPara = foraDaPlanta(para.endereco.codigo);",
+   "para": "      const foraPara = null;"
+  },
+  {
+   "nome": "k39 tirar da posição que saiu recusado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const foraPara = foraDaPlanta(para.endereco.codigo);",
+   "para": "      const foraPara = foraDaPlanta(de.endereco.codigo) || foraDaPlanta(para.endereco.codigo);"
+  },
+  {
+   "nome": "k40 o desfazer devolve pra posição que saiu",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const fora = Number(c.antes) > 0 ? foraDaPlanta(c.endereco) : null;",
+   "para": "        const fora = null;"
+  },
+  {
+   "nome": "k41 a planta ilegível recusa no escuro",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (erroDaPlanta()) return null;\n    let r = null;",
+   "para": "    let r = null;"
+  },
+  {
+   "nome": "k42 o conferir sobe o Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!r.ok || (o && o.conferir === true)) return r;",
+   "para": "    if (!r.ok) return r;"
+  },
+  {
+   "nome": "k43 juntar não sobe a localização",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    for (const k of skus) subirBling(k, o && o.quem).catch(() => {});",
+   "para": ""
+  },
+  {
+   "nome": "k44 a recusa sem o lugar certo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", certo: r.certo || null } : null;",
+   "para": ", certo: null } : null;"
+  },
+  {
+   "nome": "k45 junta sem conferir as duas antes",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  for (const pc of pecas) { const r = chamar(pc, true); if (!r.ok) return r; }\n",
+   "para": ""
+  },
+  {
+   "nome": "k46 a vizinha sem a peça",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (!v.local || typeof v.local.juntarPosicoes !== 'function') return { ok: false, erro: 'o WMS da ' + v.nome + ' não está no ar' };",
+   "para": "    if (false) return { ok: false, erro: 'o WMS da ' + v.nome + ' não está no ar' };"
+  },
+  {
+   "nome": "k47 o que já foi não é dito",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (!r.ok) return Object.assign(r, { parcial: juntados });",
+   "para": "    if (!r.ok) return r;"
+  },
+  {
+   "nome": "k48 junta de novo o que já é chapa",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": " && nivel <= pr.niveis && P.aptosNoNivel(pr, nivel) > 1) {",
+   "para": " && nivel <= pr.niveis) {"
+  },
+  {
+   "nome": "k49 junta com a planta ilegível",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "body.chapa === true && !P.ajustesInfo().erro) {",
+   "para": "body.chapa === true) {"
+  },
+  {
+   "nome": "k50 sem juntar, a planta muda",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          if (!j.ok) {\n            const ja",
+   "para": "          if (false) {\n            const ja"
+  },
+  {
+   "nome": "k51 sem o nome da vizinha",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "Object.assign({}, x, pc.nome ? { empresa: pc.nome } : {})",
+   "para": "Object.assign({}, x, {})"
+  },
+  {
+   "nome": "k52 o erro do disco sem dizer que juntou",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "        if (!r.ok && juntou.length) r.erro += ",
+   "para": "        if (false) r.erro += "
+  },
+  {
+   "nome": "k53 a resposta sem o que juntou",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "        r.juntou = juntou;\n",
+   "para": ""
+  },
+  {
+   "nome": "k54 o 3º palete não junta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "for (let a = 2; a <= pr.aptos; a++) de.push(",
+   "para": "for (let a = 2; a <= 2; a++) de.push("
+  },
+  {
+   "nome": "k55 a rota da planta sem o juntar desta empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": " juntarPosicoes: (o) => _rotasGalpaoLocal.juntarPosicoes(o),\n",
+   "para": "\n"
+  },
+  {
+   "nome": "k56 a peça desta empresa não se apresenta com o juntar",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": ", juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes });",
+   "para": " });"
+  },
+  {
+   "nome": "k57 a tela: o nível em chapa com os lugares de sempre",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "p.chapas.indexOf(Number(n)) >= 0 ? 1 : (p ? p.aptos : 0); }",
+   "para": "p.chapas.indexOf(Number(n)) >= 0 ? p.aptos : (p ? p.aptos : 0); }"
+  },
+  {
+   "nome": "k58 a tela: as posições com o 02 da chapa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "for (var a = 1; a <= aptosNoNivel(p, n); a++) l.push(",
+   "para": "for (var a = 1; a <= p.aptos; a++) l.push("
+  },
+  {
+   "nome": "k59 o nome sem a chapa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (p && nivel != null && aptosNoNivel(p, nivel) === 1 && Number(p.aptos) > 1) lado = a === 1 ? ' (chapa)' : '';",
+   "para": ""
+  },
+  {
+   "nome": "k60 o vão da chapa sem a classe",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(s.unidades ? ' tem' : '') + (chapa ? ' chapa' : '')",
+   "para": "(s.unidades ? ' tem' : '') + ''"
+  },
+  {
+   "nome": "k61 o vão da chapa sem a marca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(chapa ? '<span class=\"pp-tag\">🪵 chapa</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k62 a viga da chapa com dois ▲",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(x <= aptosNoNivel(p, n) ? etiqueta('▲', cod(n, x)) : '')",
+   "para": "etiqueta('▲', cod(n, x))"
+  },
+  {
+   "nome": "k63 o chão em chapa com dois ▼",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": " && x <= aptosNoNivel(p, 1) ? etiqueta('▼'",
+   "para": " ? etiqueta('▼'"
+  },
+  {
+   "nome": "k64 o resumo do prédio sem a chapa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(chapas.length ? ' · ' + (chapas.length === 1 ? 'nível ' + chapas[0] : 'níveis ' + chapas.join(', ')) + ' em chapa' : '') +",
+   "para": "'' +"
+  },
+  {
+   "nome": "k65 o Mover oferece o 02 da chapa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "for (var a = 1; a <= aptosNoNivel(p, n); a++) { var c = p.codigo",
+   "para": "for (var a = 1; a <= p.aptos; a++) { var c = p.codigo"
+  },
+  {
+   "nome": "k66 o histórico sem dizer por quê",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(l.motivo === 'chapa' ? ' · o nível virou chapa' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k67 o mapa: o nível em chapa com os lugares de sempre",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "p.chapas.indexOf(n) >= 0 ? 1 : (p ? p.aptos : 0); }",
+   "para": "p.chapas.indexOf(n) >= 0 ? p.aptos : (p ? p.aptos : 0); }"
+  },
+  {
+   "nome": "k68 o texto de várias chapas sem o \"e\"",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "'níveis ' + ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1]",
+   "para": "'níveis ' + ns.join(', ')"
+  },
+  {
+   "nome": "k69 o card sem o aviso da posição que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (prA && INV.posicoesDe(prA).indexOf(e.codigo) < 0) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "k70 o vão da chapa estreito",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pp-pos.chapa{grid-column:1/-1} ",
+   "para": "  .pp-pos.chapa{} "
+  },
+  {
+   "nome": "k71 o título do prédio sem a chapa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "' apartamentos') + M.textoChapas(p) : b.dataset.predio",
+   "para": "' apartamentos') : b.dataset.predio"
+  },
+  {
+   "nome": "k72 o que sai conta o 02 da chapa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "for (let a = 1; a <= M.aptosNoNivel(p, n); a++) if (n > niveis || a > aptos)",
+   "para": "for (let a = 1; a <= p.aptos; a++) if (n > niveis || a > aptos)"
+  },
+  {
+   "nome": "k73 desistir deixa a caixinha marcada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!confirm(pergunta)) { el.checked = !v; return; }\n  mudarPlanta({ acao: 'chapa'",
+   "para": "  if (!confirm(pergunta)) return;\n  mudarPlanta({ acao: 'chapa'"
+  },
+  {
+   "nome": "k74 a caixinha no porta-palete de 1 palete",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const comChapa = !!(p && p.tipo === 'palete' && p.aptos >= 2);",
+   "para": "const comChapa = !!(p && p.tipo === 'palete');"
+  },
+  {
+   "nome": "k75 a frase sem a etiqueta que sai",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "' · tire a etiqueta de ' + j.saiu.join(', ');",
+   "para": "'';"
+  },
+  {
+   "nome": "k76 a frase de desligar sem a etiqueta pra imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "' · imprima a etiqueta de ' + j.entrou.join(', ') + ' na aba 🗺️ Mapa';",
+   "para": "'';"
+  },
+  {
+   "nome": "k77 a ✏️ Planta sem o lugar das caixinhas",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "<div id=\"eChapas\" hidden>",
+   "para": "<div id=\"eChapasX\" hidden>"
+  },
+  {
+   "nome": "k78 o 02 do nível em chapa diz que é a chapa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "lado = a === 1 ? ' (chapa)' : '';",
+   "para": "lado = ' (chapa)';"
+  },
+  {
+   "nome": "k79 a caixinha em cima do texto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  .chk{display:flex;flex-direction:row;gap:8px;",
+   "para": "  .chk{display:flex;gap:8px;"
+  }
+ ]
+}

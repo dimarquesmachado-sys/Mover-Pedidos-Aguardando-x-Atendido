@@ -384,7 +384,7 @@ function canvasFalso(W, H) {
       assert.deepStrictEqual([c5.map((c) => c[4]), b5.length], [[36, 36, 36, 36, 36], 5], 'espaço apertado: a letra de antes');
       assert.ok(c5.every((c, k) => b5[k][0] - c[3] === 10), 'e as barras 10 pontos abaixo do código escrito: ' + JSON.stringify([c5, b5]));
       const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'enderecos.html'), 'utf8');
-      assert.ok(tela.includes('· build e28 (') && tela.includes('aperte Ctrl + Shift + R">e28</span>'), 'a versão da tela dos Endereços subiu'); }
+      assert.ok(tela.includes('· build e29 (') && tela.includes('aperte Ctrl + Shift + R">e29</span>'), 'a versão da tela dos Endereços subiu'); }
     /* 01/12 — UM DESENHO SÓ, e a continuação sem o cabeçalho. O dono: "não colocar tipo prédio D-06 em todas as placas de
        prédio, só em uma, pois o estoquista pode cortar a sobra, e o resto vem colando embaixo. vai parecer que é tudo uma
        só coisa, apesar de ter impresso em 2 ou mais etiquetas" */
@@ -510,7 +510,7 @@ function canvasFalso(W, H) {
   }
   /* montada na peça de rotas das três empresas, e a barra leva cada uma pra tela DELA */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
-  assert.ok(/require\('\.\/rotas-enderecos'\)\.criar\(\{ prefixo, json, readBody, validarSessao, marca, souAdmin: _souAdminGalpao,\s+contadoNoPredio: \(predio\) => _rotasGalpaoLocal\.contadoNoPredio\(predio\), vizinha: \(\) => require\('\.\/galpao-vizinha'\)\.de\(cfg\.id, opts\) \}\)/.test(ro) && ro.includes('if (await _rotasEnderecos(req, res, urlObj, method)) return true;'), 'as rotas de endereço não estão montadas');
+  assert.ok(/require\('\.\/rotas-enderecos'\)\.criar\(\{ prefixo, json, readBody, validarSessao, marca, souAdmin: _souAdminGalpao,\s+contadoNoPredio: \(predio\) => _rotasGalpaoLocal\.contadoNoPredio\(predio\), juntarPosicoes: \(o\) => _rotasGalpaoLocal\.juntarPosicoes\(o\),\s+vizinha: \(\) => require\('\.\/galpao-vizinha'\)\.de\(cfg\.id, opts\) \}\)/.test(ro) && ro.includes('if (await _rotasEnderecos(req, res, urlObj, method)) return true;'), 'as rotas de endereço não estão montadas');
 
   /* ═══ 30/11 — OS ATALHOS entre as telas da contagem (o dono: "precisam de um botão atalho pra ficar fácil de ir de uma
      pra outra, interligado"): a fileira nas três telas; ✅ Aprovar só pra admin, decidido pelo servidor ═══ */

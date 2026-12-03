@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l42 (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
+  LOCALIZAÇÃO (30/11/2026) · build l43 (03/12: o NÍVEL EM CHAPA — o desenho do prédio com o nível de um lugar só, "Apto 01 (chapa)", e o aviso na posição que saiu da planta, com o lugar certo)
+  l42: (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
   l41: (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
   l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
   l39: (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
@@ -371,6 +372,8 @@
   .pp-pos .vz{margin:auto 0;font-size:13px;font-weight:600;color:#6f7da0}
   .pp-pos.tem{border:2px solid transparent;border-bottom:0;background:linear-gradient(rgba(61,220,132,0) 30%,rgba(61,220,132,.13))}
   .pp-pos.aberta{border-color:#FFD60A;border-style:solid;background:rgba(255,214,10,.12);box-shadow:0 0 14px rgba(255,214,10,.45)}
+  /* 03/12 — o nível em CHAPA: um lugar só, da largura toda do prédio, com a marca no canto */
+  .pp-pos.chapa{grid-column:1/-1} .pp-pos .pp-tag{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#c9a46b;white-space:nowrap}
   /* o resumo não sai do vão dele: no celular, com muito SKU, corta com reticências (o número inteiro está no rótulo e na lista) */
   .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}
   .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
@@ -1085,10 +1088,19 @@ function desenharLocal(){
   /* 03/12 — o card mais enxuto (o desenho do dono; "ao invés de escrever Apartamento, dá pra escrever Apto, ocupa menos
      espaço"): numa linha o 📦, a posição — com o tipo, o nível e o Apto embaixo — e o campo de buscar o produto */
   let h = '<div class="pos-topo"><span class="pos-ico" aria-hidden="true">📦</span><div class="pos-id"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
-    (e.tipo === 'estante' ? 'Estante · Prateleira ' : 'Porta-palete · Nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true)) : '') + '</span></div>' +
+    (e.tipo === 'estante' ? 'Estante · Prateleira ' : 'Porta-palete · Nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true, e.nivel)) : '') + '</span></div>' +
     '<div class="linha pos-busca"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off" aria-label="Produto pra lançar nesta posição">' +
     '<button class="principal" data-acao="buscar">Buscar</button></div></div>';
   if (atual.defeito) h += '<div class="aviso-defeito">🛠️ <b>ÁREA DE DEFEITO</b> — o que for contado aqui é produto com defeito: fica fora do estoque bom (o GERAL) na aprovação.</div>';
+  /* 03/12 — a posição que SAIU DA PLANTA (o nível virou chapa, o prédio perdeu um nível): a etiqueta velha pode continuar
+     colada. O servidor recusa lançar aqui; o aviso diz antes — e, no nível em chapa, o lugar certo, pra abrir num toque */
+  const prA = porCodigo[INV.predioDe(e.codigo)];
+  if (prA && INV.posicoesDe(prA).indexOf(e.codigo) < 0) {
+    const nv = String(e.nivel).padStart(2, '0'), certo = e.nivel <= prA.niveis && e.apto <= prA.aptos && INV.aptosNoNivel(prA, e.nivel) === 1 ? prA.codigo + '-' + nv + '-01' : null;
+    h += '<div class="aviso-defeito aviso-fora" role="alert">⚠️ <b>' + esc(e.codigo) + ' não existe mais</b> — ' +
+      (certo ? 'o nível ' + nv + ' do ' + esc(prA.codigo) + ' é chapa, um lugar só: o <button type="button" class="etq" data-acao="abrir" data-end="' + esc(certo) + '">' + esc(certo) + '</button>. ' : 'saiu da planta do ' + esc(prA.codigo) + '. ') +
+      (it.length ? 'Mova (➡️) o que está aqui pro lugar certo e tire a etiqueta.' : 'Tire a etiqueta dela.') + '</div>';
+  }
   /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
      da posição. senão parece q o q foi buscado já é o produto dentro da posição": o produto achado fica na caixa dele
      (➕ Lançar produto nesta posição, com o tanto de resultados à direita); embaixo, a caixa azul 📦 Já está nesta posição
@@ -1915,7 +1927,7 @@ async function carregarPlanta(){
     document.querySelectorAll('#planta .pl').forEach((b) => {
       const p = porCodigo[b.dataset.predio];
       b.disabled = !p;
-      b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + (p.aptos === 1 ? ' apartamento' : ' apartamentos') : b.dataset.predio + ': fora da planta';
+      b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + (p.aptos === 1 ? ' apartamento' : ' apartamentos') + M.textoChapas(p) : b.dataset.predio + ': fora da planta';
     });
     $('sPredio').innerHTML = INV.opcoesPredios(planta); $('sPos').innerHTML = INV.opcoesPosicoes(null);
     marcar(); ajustarPlanta();
