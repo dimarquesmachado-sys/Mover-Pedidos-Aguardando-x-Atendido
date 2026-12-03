@@ -669,7 +669,7 @@ function blingFalso() {
 
   /* ═══ C ═══ */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
-  assert.ok(ro.includes('    if (await _rotasGalpaoLocal(req, res, urlObj, method)) return true;\n    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n'), 'a rota não está montada');
+  assert.ok(ro.includes('    if (await _rotasGalpaoLocal(req, res, urlObj, method)) return true;\n') && ro.includes('    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n') && ro.indexOf('_rotasGalpaoLocal(req') < ro.indexOf('_rotasGalpaoAprovar(req'), 'a rota não está montada');   /* 02/12: entre as duas, a do SKU repetido (scripts/teste-galpao-skus-repetidos) */
   { const ka = require.resolve('../lib/checkout/rotas-galpao-aprovar'), salvo = require.cache[ka];
     const recebeu = [];
     require.cache[ka] = { id: ka, filename: ka, loaded: true, exports: { criar: (cfg) => { recebeu.push(cfg); return async () => false; } } };

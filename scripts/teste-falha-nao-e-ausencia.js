@@ -32,7 +32,7 @@ for (const arq of ['amb-checkout-offline/ciclo.js', 'girassol-backup-offline/cic
   }
   assert.ok(/continue;/.test(b), arq + ': tem que tentar a MESMA página de novo, não pular');
   assert.ok(/abortou/.test(s), arq + ': falta a marca de abortado');
-  assert.ok(/if \(!idxStatus\.abortou\) writeJson/.test(s),
+  assert.ok(/if \(!idxStatus\.abortou\) (?:_idxGravado = )?writeJson/.test(s),   /* (Codex #1093: guarda se gravou — a marca de completo só com a gravação feita) */
     arq + ': o salvamento final grava mesmo após erro — o índice PARCIAL apagaria o bom, e índice velho serve, parcial cega');
 }
 
@@ -60,7 +60,7 @@ for (const arq of ['amb-checkout-offline/ciclo.js', 'girassol-backup-offline/cic
   assert.ok(laco, arq + ': não achei o laço de páginas');
   const gravaNoLaco = (laco[0].match(/writeJson\(EAN_INDEX_FILE/g) || []).length;
   assert.strictEqual(gravaNoLaco, 0, arq + ': a indexação não pode publicar o índice DENTRO do laço — o parcial chegaria ao disco antes do aborto');
-  assert.ok(/if \(!idxStatus\.abortou\) writeJson\(EAN_INDEX_FILE/.test(s),
+  assert.ok(/if \(!idxStatus\.abortou\) (?:_idxGravado = )?writeJson\(EAN_INDEX_FILE/.test(s),
     arq + ': a publicação tem que ser única, no fim, e só se completou');
 
   /* (1) retry que deu certo não pode deixar erro grudado: os painéis mostram st.erro junto

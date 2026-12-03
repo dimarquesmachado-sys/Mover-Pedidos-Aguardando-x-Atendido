@@ -741,7 +741,7 @@
   {
    "nome": "f123 a lista do prédio volta pra dentro do card",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "vizinhos: INV.vizinhos(planta, p.codigo), separado: true }, avisoTudo()));\n  $('predio').innerHTML = v.predio;\n  listaDoPredio(v.lista);",
+   "de": "vizinhos: INV.ladosNaTela(INV.vizinhos(planta, p.codigo), p.codigo, posPlanta()), separado: true }, avisoTudo()));\n  $('predio').innerHTML = v.predio;\n  listaDoPredio(v.lista);",
    "para": "vizinhos: INV.vizinhos(planta, p.codigo) }, avisoTudo()));\n  $('predio').innerHTML = v;"
   },
   {

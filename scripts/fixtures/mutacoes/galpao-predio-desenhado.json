@@ -212,14 +212,14 @@
   {
    "nome": "q2 o botão da lista só abre (não recolhe)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ listaAberta = !listaAberta; desenharPredio();",
-   "para": "{ listaAberta = true; desenharPredio();"
+   "de": "{ listaAberta = !listaAberta; if (listaAberta) fecharPosicao(); desenharPredio();",
+   "para": "{ listaAberta = true; if (listaAberta) fecharPosicao(); desenharPredio();"
   },
   {
    "nome": "q3 o botão da lista não redesenha o card",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ listaAberta = !listaAberta; desenharPredio(); $('predio')",
-   "para": "{ listaAberta = !listaAberta; $('predio')"
+   "de": "{ listaAberta = !listaAberta; if (listaAberta) fecharPosicao(); desenharPredio(); $('predio')",
+   "para": "{ listaAberta = !listaAberta; if (listaAberta) fecharPosicao(); $('predio')"
   },
   {
    "nome": "q4 abrir/recolher a lista perde o foco do botão",
@@ -236,13 +236,13 @@
   {
    "nome": "q6 tocar num nível não abre a lista dele",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " if (focoNivel != null) listaAberta = true; desenharPredio(); }",
+   "de": " if (focoNivel != null) { listaAberta = true; fecharPosicao(); } desenharPredio(); }",
    "para": " desenharPredio(); }"
   },
   {
    "nome": "q7 tocar de novo no nível recolhe a lista",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " if (focoNivel != null) listaAberta = true; desenharPredio(); }",
+   "de": " if (focoNivel != null) { listaAberta = true; fecharPosicao(); } desenharPredio(); }",
    "para": " listaAberta = focoNivel != null; desenharPredio(); }"
   },
   {
@@ -260,14 +260,14 @@
   {
    "nome": "q10 abrir posição de outro prédio leva a lista aberta junto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (pr !== predioAberto) listaAberta = false;   /* posição de OUTRO prédio",
-   "para": "    if (false) listaAberta = false;   /* posição de OUTRO prédio"
+   "de": "    listaAberta = false;   /* 03/12 — abriu a posição",
+   "para": "    if (false) listaAberta = false;   /* 03/12 — abriu a posição"
   },
   {
-   "nome": "q11 abrir posição do mesmo prédio recolhe a lista",
+   "nome": "q11 abrir posição do mesmo prédio deixa a lista aberta junto (os dois juntos)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (pr !== predioAberto) listaAberta = false;   /* posição de OUTRO prédio",
-   "para": "    listaAberta = false;   /* posição de OUTRO prédio"
+   "de": "    listaAberta = false;   /* 03/12 — abriu a posição",
+   "para": "    if (pr !== predioAberto) listaAberta = false;   /* 03/12 — abriu a posição"
   },
   {
    "nome": "q12 o card não recebe o estado da lista",
@@ -460,6 +460,24 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": " .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2}",
    "para": ""
+  },
+  {
+   "nome": "q20 abrir a lista não fecha a posição (os dois juntos)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ listaAberta = !listaAberta; if (listaAberta) fecharPosicao(); desenharPredio();",
+   "para": "{ listaAberta = !listaAberta; desenharPredio();"
+  },
+  {
+   "nome": "q21 tocar num nível não fecha a posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " if (focoNivel != null) { listaAberta = true; fecharPosicao(); } desenharPredio(); }",
+   "para": " if (focoNivel != null) { listaAberta = true; } desenharPredio(); }"
+  },
+  {
+   "nome": "q22 fechar a posição deixa o quadro dela na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;\n}",
+   "para": "  atual = null; escolhido = null;\n}"
   }
  ]
 }
