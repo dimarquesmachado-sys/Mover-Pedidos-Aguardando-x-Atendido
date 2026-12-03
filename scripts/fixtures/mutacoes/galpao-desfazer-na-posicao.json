@@ -1,0 +1,141 @@
+{
+ "origem": "O ↩️ Desfazer na posição e no \"opções\" (03/12 — o dono: \"Esse desfazer contagem total em todas as telas nao ta legal. Acho q era legal ficar só um botaozinho na tela ali enquanto ta na posição. Saiu dali ja some o botão. Ou deixa um submenu dele pra acessar via dropdown q permita entrar e ver a última e outros lançamentos, desfazer tb\")",
+ "_nota": "localizacao.html: desenharDesfAqui/lancDaPosicao, o quadro #painelDesfazer (alternarPainelDesfazer, Esc, Instruções), avisoNaTela; atalhos-galpao.js (BOTAO_DESFAZER); localizacao.js (opc.desfazer)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 a posição aberta sem o botão do desfazer",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  desenharDesfAqui();   /* (03/12) o último lançamento da pessoa NESTA posição, pra desfazer */\n",
+   "para": ""
+  },
+  {
+   "nome": "d2 lançou e o botão da posição não acompanha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  desenharListaDesfazer();\n  desenharDesfAqui();\n",
+   "para": "  desenharListaDesfazer();\n"
+  },
+  {
+   "nome": "d3 o botão de qualquer posição (não só a do lançamento)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  return listaDesfazer.find((x) => Array.isArray(x.celulas) && x.celulas.some((k) => k && k.endereco === c)) || null;",
+   "para": "  return listaDesfazer[0] || null;"
+  },
+  {
+   "nome": "d4 o mover só na posição de origem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.celulas.some((k) => k && k.endereco === c)",
+   "para": "x.celulas[0] && x.celulas[0].endereco === c"
+  },
+  {
+   "nome": "d5 o botão da posição não desfaz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'desfazer-aqui') pedirDesfazer(lancDaPosicao());\n",
+   "para": ""
+  },
+  {
+   "nome": "d6 o quadro não abre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  p.open = abrir;\n",
+   "para": ""
+  },
+  {
+   "nome": "d7 o quadro abre com a lista velha (não pergunta ao servidor)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    carregarUltimo(null, null, true);\n",
+   "para": ""
+  },
+  {
+   "nome": "d8 o quadro abre com o aviso do desfazer anterior",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    msg('desfAviso', ''); $('desfAviso').hidden = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "d9 abrir o quadro deixa as instruções abertas (uma em cima da outra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if ($('instrucoes').open) { $('instrucoes').open = false; marcarInstrucoes(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "d10 abrir as instruções deixa o quadro aberto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if ($('instrucoes').open && $('painelDesfazer').open) { $('painelDesfazer').open = false; marcarPainelDesfazer(); }   /* (03/12) as duas no mesmo lugar */\n",
+   "para": ""
+  },
+  {
+   "nome": "d11 o Esc não fecha o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if ($('painelDesfazer').open) { $('painelDesfazer').open = false; marcarPainelDesfazer(); }\n});",
+   "para": "});"
+  },
+  {
+   "nome": "d12 o Mapeamento sem o Desfazer no opções",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "{ instrucoes: true, desfazer: true }",
+   "para": "{ instrucoes: true }"
+  },
+  {
+   "nome": "d13 o Desfazer no opções de todas as telas",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.desfazer === true) itens.push(BOTAO_DESFAZER);",
+   "para": "  itens.push(BOTAO_DESFAZER);"
+  },
+  {
+   "nome": "d14 não desfez e a posição não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "avisoNaTela(m, 'erro'); await carregarUltimo(m, 'erro'); return; }",
+   "para": "await carregarUltimo(m, 'erro'); return; }"
+  },
+  {
+   "nome": "d15 o aviso sempre no alto da tela (longe da posição aberta)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (atual && !$('local').hidden) msg('msgAdd', texto, tipo); else msg('msgIr', texto, tipo);",
+   "para": "  msg('msgIr', texto, tipo);"
+  },
+  {
+   "nome": "d16 a lista vazia sem dizer nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    : '<p class=\"msg\">Nenhum lançamento seu pra desfazer agora.</p>';",
+   "para": "    : '';"
+  },
+  {
+   "nome": "d17 no celular o item do opções deixa a lista aberta por cima do quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */\n  if (abrir) {",
+   "para": "  if (abrir) {"
+  },
+  {
+   "nome": "d18 o quadro sem dizer que fica registrado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      <p class=\"desf-rodape\">Tudo fica registrado no 🕘 Histórico: quem lançou, quem desfez e quando.</p>\n",
+   "para": ""
+  },
+  {
+   "nome": "d19 o toque perdido no botão quebra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const l = x;\n  if (!l) return;\n",
+   "para": "  const l = x;\n"
+  },
+  {
+   "nome": "d20 o botão da posição sem estilo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .desf-aqui button{flex:none;padding:4px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}\n",
+   "para": ""
+  },
+  {
+   "nome": "d21 a barra presa no canto volta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  <details class=\"carta dica instr\" id=\"painelDesfazer\">",
+   "para": "  <div id=\"ultimo\" class=\"ultimo\" hidden></div>\n  <details class=\"carta dica instr\" id=\"painelDesfazer\">"
+  },
+  {
+   "nome": "d22 as instruções sem dizer onde fica o desfazer agora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Na posição aberta, o botão <b>↩️ Desfazer</b> embaixo do campo do produto desfaz o seu último ali; no <b>opções › ↩️ Desfazer lançamento</b> ficam todos os seus que ainda dá pra desfazer. ",
+   "para": ""
+  }
+ ]
+}

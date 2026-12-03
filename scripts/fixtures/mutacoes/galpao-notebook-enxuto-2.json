@@ -99,20 +99,20 @@
   {
    "nome": "f16 abrir as instruções pela lista do celular deixa a lista aberta por cima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (menu) menu.open = false;",
-   "para": ""
+   "de": "  if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */\n  marcarInstrucoes();",
+   "para": "  marcarInstrucoes();"
   },
   {
    "nome": "f17 Esc não fecha as instruções",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (ev.key === 'Escape' && $('instrucoes').open && !caixaAberta) { $('instrucoes').open = false; marcarInstrucoes(); }",
-   "para": "if (ev.key === 'Escapou' && $('instrucoes').open && !caixaAberta) { $('instrucoes').open = false; marcarInstrucoes(); }"
+   "de": "  if (ev.key !== 'Escape' || caixaAberta) return;",
+   "para": "  if (ev.key !== 'Escapou' || caixaAberta) return;"
   },
   {
    "nome": "f18 qualquer tecla fecha as instruções",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (ev.key === 'Escape' && $('instrucoes').open && !caixaAberta)",
-   "para": "if ($('instrucoes').open && !caixaAberta)"
+   "de": "  if (ev.key !== 'Escape' || caixaAberta) return;",
+   "para": "  if (caixaAberta) return;"
   },
   {
    "nome": "f19 o quadro das instruções não avisa os botões quando fecha pelo título",
@@ -123,7 +123,7 @@
   {
    "nome": "f20 o Mapeamento sem o botão das instruções na barra",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": ", { instrucoes: true }));",
+   "de": ", { instrucoes: true, desfazer: true }));",
    "para": "));"
   },
   {
