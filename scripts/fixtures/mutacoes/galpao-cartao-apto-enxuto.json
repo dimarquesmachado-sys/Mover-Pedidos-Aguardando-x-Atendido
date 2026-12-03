@@ -1,0 +1,214 @@
+{
+ "origem": "O card da posição mais enxuto (03/12 — o dono, com o desenho no paint: \"deixa mais enxuto. esse botão embaixo, traz ele mais linha de cima, assim economiza espaço … coloquei Bling GERAL: e o número em verde … fazer uma cor pra depósito DEFEITO e indicar ali também, mm esquema, mas outra cor\" e \"ao invés de escrever Apartamento, dá pra escrever Apto\")",
+ "_nota": "localizacao.html (desenharLocal, escolher, buscarProduto, saldoDepositos, o estilo); inventario-galpao.js (nomeApto curto); rotas-galpao-local.js (saldosPorDeposito e a rota /localizacao-saldo); rotas-operacao.js (a env do DEFEITO)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o card volta a dizer \"apartamento\" (o Apto curto some)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return (curto ? 'Apto ' : 'apartamento ') + dois(a) + lado;",
+   "para": "return 'apartamento ' + dois(a) + lado;"
+  },
+  {
+   "nome": "c2 a posição não pede o nome curto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true))",
+   "para": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto))"
+  },
+  {
+   "nome": "c3 o campo de buscar volta pra dentro da caixa de lançar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    '<button class=\"principal\" data-acao=\"buscar\">Buscar</button></div></div>';\n",
+   "para": "    '<button class=\"principal\" data-acao=\"buscar\">Buscar</button></div><span></span></div>';\n"
+  },
+  {
+   "nome": "c4 a caixa do que já está não fecha depois dos produtos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  h += '</div>';\n  $('local').innerHTML = h;",
+   "para": "  $('local').innerHTML = h;"
+  },
+  {
+   "nome": "c5 o tanto de resultados não aparece no título",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " $('nAdd').textContent = n.itens.length + (n.itens.length === 1 ? ' resultado' : ' resultados');",
+   "para": ""
+  },
+  {
+   "nome": "c6 a busca nova não limpa o tanto da velha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " $('escolha').innerHTML = ''; $('nAdd').textContent = '';\n",
+   "para": " $('escolha').innerHTML = '';\n"
+  },
+  {
+   "nome": "c7 escolher da lista não tira o \"toque no produto\"",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'escolher') { msg('msgAdd', ''); escolher(",
+   "para": "  else if (a === 'escolher') { escolher("
+  },
+  {
+   "nome": "c8 a quantidade e os botões descem pra fora da linha do produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<br>",
+   "para": "'</div><div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<br>"
+  },
+  {
+   "nome": "c9 o card de lançar volta pro saldo somado de todos os depósitos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  saldoDepositos(p);\n  /* o campo começa VAZIO",
+   "para": "  saldoAoVivo(p, 'saldoGeral');\n  /* o campo começa VAZIO"
+  },
+  {
+   "nome": "c10 a resposta de um produto escreve no card de outro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!g2 || g2.dataset.chave !== chave) return;",
+   "para": "  if (!g2) return;"
+  },
+  {
+   "nome": "c11 o mesmo SKU da vizinha é tratado como o mesmo produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const chave = String(p.sku || '') + '|' + String(p.empresa || '');",
+   "para": "  const chave = String(p.sku || '');"
+  },
+  {
+   "nome": "c12 o saldo do produto da vizinha é lido no Bling desta empresa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + (p.empresa ? '&empresa=' + encodeURIComponent(p.empresa) : '')); }\n  catch (e) { j = { ok: false, erro: e.message }; }",
+   "para": "); }\n  catch (e) { j = { ok: false, erro: e.message }; }"
+  },
+  {
+   "nome": "c13 a empresa sem o depósito DEFEITO mostra a parte dele",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    ld.hidden = !(j.ok && j.defeito);",
+   "para": "    ld.hidden = false;"
+  },
+  {
+   "nome": "c14 sem o número, mostra o que veio (não o traço)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const num = (x) => (x && x.saldo != null && x.saldo !== '' && isFinite(Number(x.saldo)) ? String(Number(x.saldo)) : '—');",
+   "para": "  const num = (x) => String(x && x.saldo);"
+  },
+  {
+   "nome": "c15 o Bling fora sem o motivo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  g2.title = !j.ok ? '⚠️ ' + (j.erro || 'sem resposta') : ",
+   "para": "  g2.title = !j.ok ? '' : "
+  },
+  {
+   "nome": "c16 o GERAL e o DEFEITO com a mesma cor",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}\n",
+   "para": "  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--confere)}\n"
+  },
+  {
+   "nome": "c17 o depósito da env é ignorado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (id) return { id, nome };\n",
+   "para": ""
+  },
+  {
+   "nome": "c18 dois depósitos com o mesmo nome: pega o primeiro (chute)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    return achados.length === 1 ? { id: String(achados[0].id), nome } : null;",
+   "para": "    return achados.length >= 1 ? { id: String(achados[0].id), nome } : null;"
+  },
+  {
+   "nome": "c19 o nome do depósito com espaço ou minúscula não casa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  const nomeDep = (x) => String(x || '').trim().toUpperCase();",
+   "para": "  const nomeDep = (x) => String(x || '');"
+  },
+  {
+   "nome": "c20 a lista dos depósitos é lida a cada produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!_depsBling || agora() - _depsBling.em > DEP_LISTA_MS) _depsBling",
+   "para": "    if (true) _depsBling"
+  },
+  {
+   "nome": "c21 a lista dos depósitos não é lida de novo nunca",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!_depsBling || agora() - _depsBling.em > DEP_LISTA_MS) _depsBling",
+   "para": "    if (!_depsBling) _depsBling"
+  },
+  {
+   "nome": "c22 sem o saldo do produto no depósito vira número",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        return s.saldos[id] == null ? { nome, saldo: null, erro: 'sem o saldo deste produto no depósito' } : { nome, saldo: s.saldos[id] };",
+   "para": "        return { nome, saldo: s.saldos[id] };"
+  },
+  {
+   "nome": "c23 a lista dos depósitos fora derruba a resposta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        try { dep = await depositoDe(env, nome, nomes, ctl.signal); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "        dep = await depositoDe(env, nome, nomes, ctl.signal);"
+  },
+  {
+   "nome": "c24 o Bling fora sem o motivo do saldo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!s || !s.ok) return { nome, saldo: null, erro: String((s && s.erro) || 'não consegui ler o saldo no Bling').slice(0, 160) };",
+   "para": "        if (!s || !s.ok) return { nome, saldo: null };"
+  },
+  {
+   "nome": "c25 o DEFEITO lido no depósito do GERAL",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const defeito = await noDeposito(ctx.envDepositoDefeito, 'DEFEITOS', ['DEFEITOS', 'DEFEITO']);",
+   "para": "      const defeito = await noDeposito(ctx.envDeposito, 'GERAL', ['GERAL']);"
+  },
+  {
+   "nome": "c26 o Bling parado segura a tela (sem o prazo)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    try { return await Promise.race([ler(), prazo]); }\n    catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    finally { clearTimeout(relogio); }\n  }\n\n",
+   "para": "    try { return await ler(); }\n    catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    finally { clearTimeout(relogio); }\n  }\n\n"
+  },
+  {
+   "nome": "c27 sem o SKU, pergunta ao Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!sku) { json(res, 400, { ok: false, erro: 'falta o SKU' }); return true; }\n      json(res, 200, await saldosPorDeposito(sku));",
+   "para": "      json(res, 200, await saldosPorDeposito(sku));"
+  },
+  {
+   "nome": "c28 o produto que o Bling não tem vira saldo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!id) return { ok: false, erro: (a && a.erro) || 'produto não achado no Bling' };\n      const noDeposito",
+   "para": "      const noDeposito"
+  },
+  {
+   "nome": "c29 cada empresa sem o depósito DEFEITO dela na montagem",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    envDepositoDefeito: cfg.tag + '_DEPOSITO_DEFEITOS',\n",
+   "para": ""
+  },
+  {
+   "nome": "c30 o depósito DEFEITOS (plural, o nome no Bling) não é achado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "['DEFEITOS', 'DEFEITO']);",
+   "para": "['DEFEITO']);"
+  },
+  {
+   "nome": "c31 o DEFEITO no singular não vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "['DEFEITOS', 'DEFEITO']);",
+   "para": "['DEFEITOS']);"
+  },
+  {
+   "nome": "c32 a lista dos depósitos sem o sinal do prazo fica pendurada (Codex #1096)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "lista: await libRef().listarDepositos(sinal) };",
+   "para": "lista: await libRef().listarDepositos() };"
+  },
+  {
+   "nome": "c33 o depósito procurado sem o sinal do prazo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "dep = await depositoDe(env, nome, nomes, ctl.signal); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "dep = await depositoDe(env, nome, nomes); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }"
+  },
+  {
+   "nome": "c34 a lista dos depósitos ignora o sinal",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "    const r = await (signal ? blingGet('/depositos?limite=100', 3, signal) : blingGet('/depositos?limite=100'));",
+   "para": "    const r = await blingGet('/depositos?limite=100');"
+  }
+ ]
+}

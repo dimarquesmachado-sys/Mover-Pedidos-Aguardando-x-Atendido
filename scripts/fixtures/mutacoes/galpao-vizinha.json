@@ -609,8 +609,8 @@
   {
    "nome": "t19 o escolhido sem o selo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    '<div class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +\n    INV.botaoEtiqueta(p)",
-   "para": "    '<div class=\"ids\">' + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +\n    INV.botaoEtiqueta(p)"
+   "de": "    '<div class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + ' · ' +",
+   "para": "    '<div class=\"ids\">' + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + ' · ' +"
   },
   {
    "nome": "t20 a caixa que pergunta sem o selo",
