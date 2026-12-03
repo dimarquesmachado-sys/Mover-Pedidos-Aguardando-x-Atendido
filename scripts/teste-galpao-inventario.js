@@ -947,17 +947,25 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local": o Mover nasce FECHADO — um botão, e o
        quadro dele vazio e escondido, logo depois do Contei */
     /* 02/12 — o nome inteiro fica no title (no notebook ele é cortado em 2 linhas; passando o mouse aparece todo) */
-    assert.ok(/<div class="info"><div class="nome" title="([^"<]+)">\1<\/div><div class="ids">SKU DISCO-115/.test(h2), 'o nome do produto com o title: ' + h2.slice(h2.indexOf('<div class="info">'), h2.indexOf('<div class="info">') + 160));
+    assert.ok(/<div class="info"><div class="lado-qtd">(?:(?!<div class="nome")[\s\S])*<\/div><div class="nome" title="([^"<]+)">\1<\/div><div class="ids">SKU DISCO-115/.test(h2), 'o nome do produto com o title: ' + h2.slice(h2.indexOf('<div class="info">'), h2.indexOf('<div class="info">') + 160));
     /* 01/12 (12) — os TRÊS são botões pequenos numa linha (a Contagem Total também nasce fechada) e a quantidade é um botão, sem o "aqui" */
     assert.ok(h2.includes('<div class="sub formas"><button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button><button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
       '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button><div class="forma ct" hidden></div><div class="forma mv" hidden></div></div></div>'), 'os três botões, e os dois formulários fechados');
     assert.ok(!/class="(para|qm|sp|spos|qc)"|data-acao="(salvarm|fecharm|salvarq|fecharc|contei|mover)"|data-mc|data-mm/.test(h2), 'fechado: nenhum campo do Mover nem da Contagem Total na tela');
     /* …e, embaixo dela, a 🏷️ etiqueta do produto (02/12): na coluna da direita, pra linha dos botões não crescer */
-    { const i0 = h2.indexOf('<div class="lado-qtd">'), lado = h2.slice(i0, h2.indexOf('<div class="sub formas">'));
+    /* 03/12 — "o nome Diego caiu pra linha debaixo, mas cabia em cima": a coluna da quantidade é a PRIMEIRA coisa do texto do
+       produto — à direita (float), e o texto que passa da altura dela corre por baixo, na largura toda. Na tela larga ela some
+       na grade (display:contents) e cada peça vai pra coluna dela, como antes */
+    { const i0 = h2.indexOf('<div class="lado-qtd">'), lado = h2.slice(i0, h2.indexOf('<div class="nome"', i0));
+      assert.ok(h2.indexOf('<div class="info"><div class="lado-qtd">') === i0 - '<div class="info">'.length, 'a coluna da quantidade no começo do texto do produto');
+      const flutua = HTML.indexOf('\n  .info>.lado-qtd{float:right;margin:0 0 4px 10px}\n'), grade = HTML.indexOf('    .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}\n');
+      assert.ok(flutua > 0 && grade > flutua, 'à direita, com o texto por baixo — e na tela larga a grade de sempre por cima');
+
       assert.ok(i0 > 0 && lado.indexOf('<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="7 un. — abrir a Contagem Total">7</button><button type="button" class="etq-produto" data-acao="etiqueta" data-sku="DISCO-115"') === 0 && /🏷️ Imprimir etiqueta<\/button><\/div>$/.test(lado) && !/<small>aqui<\/small>/.test(h2), 'a quantidade é um botão que abre a Contagem Total, sem o "aqui"; a etiqueta embaixo dela: ' + lado);
       assert.strictEqual((h2.match(/data-acao="etiqueta"/g) || []).length, 1, 'uma etiqueta por produto');
       assert.ok(HTML.includes("  .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}\n  .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}\n  .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}\n"), 'a etiqueta curta na coluna da direita'); }
-    /* aberta de DENTRO do card do prédio: a tela fica onde está; o foco vai pro campo de bipar o produto, do jeito de sempre */
+    /* aberta de DENTRO do card do prédio, sem saber onde os cards estão: a tela fica onde está; o foco vai pro campo de bipar
+       o produto, do jeito de sempre */
     assert.deepStrictEqual([t.el('predio').rolou || 0, t.el('local').rolou || 0, t.el('fAdd').focos, t.el('fAdd').focoOpc], [0, 0, 1, undefined]);
     /* Enter no Contei grava (um ouvinte só, no card); o clique em Salvar também. (Cada gravação redesenha a posição: os
        campos são pegos de novo a cada passo, como no navegador) */
@@ -1029,6 +1037,25 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'abrir', end: 'Z-09-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
     const sz = abrirM();
     assert.deepStrictEqual([sz.querySelector('.sp').value, sz.querySelector('.spos').innerHTML, sz.querySelector('.mv').hidden], ['', '', false]); }
+  { /* 03/12 — o dono, com o print do celular: "Qdo eu clico numa posição, ele desce automaticamente, legal, mas o card abaixo
+       q abre ta na metade" (o foco no campo puxava a tela só até ele aparecer). Tocado o quadrado do apartamento: com o card da
+       posição EMBAIXO do prédio (celular), a tela desce até o card da posição ficar no alto, e o foco não puxa ela de volta;
+       com ele AO LADO (tela larga), fica como era. E o EAN do produto numa peça só (nunca "789869394016" / "0") */
+    const t = montar({ rotas: { '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'LAMINA-13', ean: '7898693940160', qtd: 200, fila: {} }] }) } }); await folga();
+    const pr = t.el('predio'), lc = t.el('local'), caixa = (top, bottom) => () => ({ top, bottom, height: bottom - top, left: 0, right: 300 });
+    pr.getBoundingClientRect = caixa(-400, 300); lc.getBoundingClientRect = caixa(310, 900);
+    t.clicar({ acao: 'abrir', end: 'D-03-04-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.deepStrictEqual([lc.rolou, lc.rolouOpc && lc.rolouOpc.block, lc.rolouOpc && lc.rolouOpc.behavior, pr.rolou || 0, t.el('fAdd').focoOpc && t.el('fAdd').focoOpc.preventScroll],
+      [1, 'start', 'smooth', 0, true], 'embaixo do prédio: o card da posição vai pro alto da tela');
+    assert.ok(/<div class="ids">SKU LAMINA-13 · <span class="ean-cod">EAN 7898693940160<\/span>&nbsp;· /.test(lc.innerHTML) && HTML.includes('\n  .ean-cod{white-space:nowrap}\n'), 'o EAN numa peça só');
+    /* ao lado do prédio (a posição começa antes de o prédio terminar): nada rola, o foco do jeito de sempre */
+    lc.getBoundingClientRect = caixa(-400, 200);
+    t.clicar({ acao: 'abrir', end: 'D-03-04-01' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.deepStrictEqual([lc.rolou, pr.rolou || 0, t.el('fAdd').focoOpc], [1, 0, undefined], 'ao lado do prédio: a tela fica onde está');
+    /* sem o card do prédio na tela (a planta não carregou): nada a comparar, fica como era */
+    lc.getBoundingClientRect = caixa(310, 900); pr.hidden = true; pr.getBoundingClientRect = caixa(0, 0);
+    t.clicar({ acao: 'abrir', end: 'D-03-04-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.strictEqual(lc.rolou, 1, 'sem o prédio, a posição não rola sozinha'); }
   { /* a tela DESCE pro card do prédio: bipou/digitou a posição, o prédio, a rua; escolheu na lista; abriu de fora do card */
     const t = montar({ rotas: { '/localizacao-ver': (p) => verCod({ url: p.url.replace('LOC-', '') }) } }); await folga();
     const pr = t.el('predio'), rol = () => pr.rolou || 0;
@@ -1152,7 +1179,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l39 \(/.test(HTML)); }
+    assert.ok(/· build l40 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1842,10 +1869,19 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([INV.foto('https://x.com/a.jpg'), INV.foto('http://x/a "b".jpg', 'mini'), INV.foto('javascript:alert(1)'), INV.foto(''), INV.foto(null, 'mini'), INV.foto('//x/a.jpg')],
       ['<div class="foto" style="background-image:url(&quot;https://x.com/a.jpg&quot;)"></div>', '<div class="foto mini" style="background-image:url(&quot;http://x/a %22b%22.jpg&quot;)"></div>',
         '<div class="foto vazia"></div>', '<div class="foto vazia"></div>', '<div class="foto vazia mini"></div>', '<div class="foto vazia"></div>']);
-    /* a lista do prédio: a foto pequena · o nome com SKU/EAN · a etiqueta · a quantidade — numa linha */
+    /* a lista do prédio: a foto pequena · o nome com SKU/EAN · a quantidade com a etiqueta EMBAIXO dela (03/12 — o dono:
+       "Coloca a etiqueta debaixo do número e o numero um pouco maior. Assim sobra mais espaco pro texto") */
     const li = INV.listaItens(INV.indexar([{ sku: 'PM-1', nome: 'Perna', ean: '789', img: 'https://x.com/p.jpg', total: 3, locais: [{ endereco: 'D-03-04-01', qtd: 3 }] }, { sku: 'SEM', nome: 'Sem foto', total: 1, locais: [{ endereco: 'D-03-04-01', qtd: 1 }] }]), ['D-03-04-01']);
     assert.ok(li.includes('<div class="rk-item"><div class="foto mini" style="background-image:url(&quot;https://x.com/p.jpg&quot;)"></div><span class="rk-nome">Perna<span class="ids">SKU PM-1 · EAN 789</span></span>' +
-      INV.botaoEtiqueta({ sku: 'PM-1', ean: '789', nome: 'Perna' }) + '<span class="rk-qtd">3</span></div>'), li);
+      '<span class="rk-lado"><span class="rk-qtd">3</span>' + INV.botaoEtiqueta({ sku: 'PM-1', ean: '789', nome: 'Perna' }) + '</span></div>'), li);
+    { const b0 = HTML.indexOf('  /* 02/12 — SEM EXAGERO DE ESPAÇO'), b1 = HTML.indexOf('  /* 01/12 (11) — CELULAR MAIS ENXUTO.'), bloco = HTML.slice(b0, b1), cel = HTML.slice(b1, HTML.indexOf('</style>', b1));
+      /* numa coluna (o número em cima, a etiqueta embaixo, centrada), o número maior que o 18 px de antes no celular (o
+         .rk-qtd sozinho é o do 📦 Estoque, que fica como era); e o SKU/EAN quebra entre as palavras, nunca no meio do número */
+      for (const r of ['.rk-lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}', '.rk-lado .rk-qtd{min-width:0;font-size:22px;line-height:1.1;text-align:center}',
+        '.rk-lado .etq-produto{justify-content:center}', '.rk-nome .ids{word-break:normal;overflow-wrap:anywhere}']) assert.ok(bloco.includes('\n  ' + r + '\n'), 'a lista do prédio, falta: ' + r);
+      assert.ok(cel.includes('\n    .rk-nome .ids{font-size:12px}\n'), 'no celular o SKU/EAN um pouco menor (cabe numa linha em 360 px)');
+      /* o cabeçalho de cada posição numa linha: o código e o "N SKUs · N un." empilhados à esquerda, o Abrir à direita */
+      assert.ok(cel.includes('\n    .rk-pos-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center}\n    .rk-pos-cab b{grid-column:1;grid-row:1;white-space:nowrap} .rk-pos-cab .quem{grid-column:1;grid-row:2;white-space:nowrap}\n    .rk-pos-cab button{grid-column:2;grid-row:1/3;justify-self:end;margin-left:0;padding:7px 10px;font-size:13.5px;line-height:1.2}\n'), 'o cabeçalho da posição numa linha só'); }
     assert.ok(li.includes('<div class="rk-item"><div class="foto vazia mini"></div><span class="rk-nome">Sem foto<span class="ids">SKU SEM</span></span>'), 'sem foto: o quadro vazio guarda o lugar (os nomes ficam alinhados)');
     /* a tela usa a MESMA foto (a peça do inventário) */
     assert.ok(HTML.includes("function foto(url, cls){ return INV.foto(url, cls); }") && !HTML.includes('const ok = /^https?'), 'a tela não tem uma segunda regra de foto');
