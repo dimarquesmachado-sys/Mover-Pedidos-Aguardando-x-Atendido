@@ -405,7 +405,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* ═══ D — a montagem e a tela ═══ */
   const op = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
   assert.ok(op.includes("empresaId: cfg.id, vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),") &&
-    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
+    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
   for (const [arq, id] of [['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {
     assert.ok(new RegExp("rotas-catalogo'\\)\\.criar\\(\\{\\s*empresa: '" + id + "'").test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ': o catálogo diz de que empresa é');
   }

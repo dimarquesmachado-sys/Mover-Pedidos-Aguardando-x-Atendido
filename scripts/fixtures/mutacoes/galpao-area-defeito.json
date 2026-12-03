@@ -210,6 +210,69 @@
    "testes": [
     "scripts/teste-galpao-localizacao.js"
    ]
+  },
+  {
+   "nome": "d28 a chave da área de defeito muda com o prédio cheio (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (body && body.acao === 'defeito' && typeof body.defeito === 'boolean') {",
+   "para": "      if (false) {",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d29 sem dar pra conferir o contado, muda mesmo assim",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          if (!c.ok) { json(res, 409, {",
+   "para": "          if (false) { json(res, 409, {",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d30 o contado da vizinha não conta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  if (!v) return minhas;",
+   "para": "  return minhas;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d31 a vizinha sem a peça vale como vazia",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "return { ok: false, erro: 'o WMS da ' + v.nome + ' não está no ar' };",
+   "para": "return minhas;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d32 sem a peça da contagem vale como vazio",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  if (typeof ctx.contadoNoPredio !== 'function') return { ok: false, erro: 'a contagem do galpão não está ligada aqui' };",
+   "para": "  if (typeof ctx.contadoNoPredio !== 'function') return { ok: true, itens: [] };",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d34 a rota de endereços sem a contagem desta empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    contadoNoPredio: (predio) => _rotasGalpaoLocal.contadoNoPredio(predio), vizinha: () => require('./galpao-vizinha').de(cfg.id, opts) });",
+   "para": "    vizinha: () => require('./galpao-vizinha').de(cfg.id, opts) });",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "d35 a peça desta empresa não se apresenta com a contagem do prédio",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "{ atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio });",
+   "para": "{ atender: _rotasGalpaoLocal.atender });",
+   "testes": [
+    "scripts/teste-galpao-vizinha.js"
+   ]
   }
  ]
 }

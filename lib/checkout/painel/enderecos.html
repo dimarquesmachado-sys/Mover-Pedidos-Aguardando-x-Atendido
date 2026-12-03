@@ -735,8 +735,9 @@ function plantaSalvar(){
 function plantaDefeito(){
   const p = plantaPorCodigo()[ePl('ePredio').value], v = ePl('eDefeito').checked;
   if (!p) return;
-  const pergunta = v ? 'Marcar o ' + p.codigo + ' como ÁREA DE DEFEITO?\n\nO que estiver contado nele passa a ser produto com defeito: sai da conta do estoque bom (o GERAL) na ✅ Aprovação.'
-    : 'O ' + p.codigo + ' deixa de ser área de defeito?\n\nO que estiver contado nele volta pra conta do estoque bom (o GERAL) na ✅ Aprovação.';
+  /* 03/12 (Codex #1094): só muda com o prédio VAZIO (o servidor confere nas empresas do galpão) */
+  const pergunta = v ? 'Marcar o ' + p.codigo + ' como ÁREA DE DEFEITO?\n\nO que for contado nele fica fora da conta do estoque bom (o GERAL) na ✅ Aprovação. Só dá com o prédio vazio.'
+    : 'O ' + p.codigo + ' deixa de ser área de defeito?\n\nO que for contado nele volta pra conta do estoque bom (o GERAL) na ✅ Aprovação. Só dá com o prédio vazio.';
   if (!confirm(pergunta)) { ePl('eDefeito').checked = !v; return; }
   mudarPlanta({ acao: 'defeito', codigo: p.codigo, defeito: v });
 }

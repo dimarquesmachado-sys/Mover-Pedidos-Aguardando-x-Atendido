@@ -148,5 +148,65 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, bom); P.recarregar();
   const ap = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/galpao-aprovar.html'), 'utf8');
   assert.ok(ap.includes('<div class="carta" id="cartaDefeito" hidden>') && ap.includes("$('cartaDefeito').hidden = !def.length && !dados.erro_defeito;"), 'a Aprovação mostra a lista à parte');
 }
-fs.rmSync(dir, { recursive: true, force: true });
-console.log('ok — área de defeito: o J-13 de saída, a chave do admin (com quem e quando), a contagem por conta (o GERAL sem a área de defeito) e as telas');
+/* ═══ D — 03/12 (Codex #1094): a chave da área de defeito só muda com o prédio VAZIO nas empresas do galpão ═══
+   O caso do Codex: 5 aprovados no A-20 e ligar o defeito — o GERAL perdia o produto calado (a aprovação não tinha o que
+   lançar e o Bling ficava com os 5). Agora: o que está contado (esta empresa + a vizinha) recusa, com a lista; vazio, muda;
+   sem dar pra conferir (sem a peça, a vizinha fora), não muda */
+(async () => {
+  const RE = require('../lib/checkout/rotas-enderecos');
+  const conta = { minhas: { ok: true, itens: [] }, dela: { ok: true, itens: [] }, viz: 'ok' };
+  const vizinha = () => (conta.viz === null ? null : { id: 'good', nome: 'GOOD', local: conta.viz === 'sem' ? null : { contadoNoPredio: (pr) => { conta.pedidoDela = pr; if (conta.viz === 'estoura') throw new Error('caiu'); return conta.dela; } } });
+  const rodar = async (corpo, semPeca) => {
+    let saida = null;
+    const h = RE.criar(Object.assign({ prefixo: '/x', marca: { LOGO: 'l', PREFIXO: '/x', NOME: 'n' }, agora: () => T0, souAdmin: () => true, vizinha,
+      json: (res, st, obj) => { saida = { st, obj }; }, readBody: async () => corpo, validarSessao: () => ({ nome: 'diego' }) },
+      semPeca ? {} : { contadoNoPredio: (pr) => { conta.pedidoMinhas = pr; return conta.minhas; } }));
+    await h({ headers: {} }, {}, new URL('http://h/x/enderecos-planta-mudar'), 'POST');
+    return saida;
+  };
+  P.recarregar();
+  conta.minhas = { ok: true, itens: [{ endereco: 'A-20-01-01', sku: 'LIXA-80', qtd: 5 }] };
+  let s = await rodar({ acao: 'defeito', codigo: 'a-20', defeito: true });
+  assert.deepStrictEqual([s.st, s.obj.erro, s.obj.contado, conta.pedidoMinhas, conta.pedidoDela, P.ehDefeito('A-20-01-01')],
+    [409, 'o A-20 tem produto contado (A-20-01-01 LIXA-80 ×5) — mova (➡️) ou apague (🗑️) o que está lá antes de mudar a área de defeito', conta.minhas.itens, 'A-20', 'A-20', false], 'o caso do Codex: contado no A-20, a chave não muda');
+  conta.minhas = { ok: true, itens: [] }; conta.dela = { ok: true, itens: [{ endereco: 'A-20-02-01', sku: 'G1', qtd: 1 }, { endereco: 'A-20-02-02', sku: 'G2', qtd: 2 }, { endereco: 'A-20-03-01', sku: 'G3', qtd: 3 }, { endereco: 'A-20-03-02', sku: 'G4', qtd: 4 }] };
+  s = await rodar({ acao: 'defeito', codigo: 'A-20', defeito: true });
+  assert.deepStrictEqual([s.st, s.obj.erro, s.obj.contado.map((x) => x.empresa)], [409, 'o A-20 tem produto contado (A-20-02-01 G1 ×1 (GOOD), A-20-02-02 G2 ×2 (GOOD), A-20-03-01 G3 ×3 (GOOD) e mais 1) — mova (➡️) ou apague (🗑️) o que está lá antes de mudar a área de defeito', ['GOOD', 'GOOD', 'GOOD', 'GOOD']], 'o contado da vizinha também (com o nome dela)');
+  /* sem dar pra conferir: não muda */
+  conta.dela = { ok: true, itens: [] };
+  for (const [viz, semPeca, motivo] of [['sem', false, 'o WMS da GOOD não está no ar'], ['estoura', false, 'GOOD: caiu'], ['ok', true, 'a contagem do galpão não está ligada aqui']]) {
+    conta.viz = viz;
+    s = await rodar({ acao: 'defeito', codigo: 'A-20', defeito: true }, semPeca);
+    assert.deepStrictEqual([s.st, s.obj.erro, P.ehDefeito('A-20-01-01')], [409, 'não consegui conferir o que está contado no A-20 (' + motivo + ') — nada foi mudado', false], viz + '/' + semPeca);
+  }
+  conta.viz = 'ok'; conta.minhas = { ok: false, erro: 'disco' };
+  s = await rodar({ acao: 'defeito', codigo: 'A-20', defeito: true });
+  assert.deepStrictEqual([s.st, s.obj.erro], [409, 'não consegui conferir o que está contado no A-20 (disco) — nada foi mudado']);
+  /* vazio nas duas: muda; e desligar também confere */
+  conta.minhas = { ok: true, itens: [] }; conta.viz = null;
+  s = await rodar({ acao: 'defeito', codigo: 'A-20', defeito: true });
+  assert.deepStrictEqual([s.st, s.obj.ok, P.ehDefeito('A-20-01-01')], [200, true, true], 'vazio (e sem vizinha): muda');
+  conta.minhas = { ok: true, itens: [{ endereco: 'A-20-01-01', sku: 'DEF', qtd: 2 }] };
+  s = await rodar({ acao: 'defeito', codigo: 'A-20', defeito: false });
+  assert.deepStrictEqual([s.st, P.ehDefeito('A-20-01-01')], [409, true], 'desligar com produto (de defeito) contado também não muda');
+  /* o que não muda nada nem é da chave não precisa da conferência: o mesmo estado, outro pedido, prédio que não existe */
+  s = await rodar({ acao: 'defeito', codigo: 'A-20', defeito: true }, true);
+  assert.deepStrictEqual([s.st, s.obj.igual], [200, true], 'já é: nada a conferir');
+  s = await rodar({ acao: 'defeito', codigo: 'Z-01', defeito: true }, true);
+  assert.ok(s.st === 400 && /Z-01 não está na planta/.test(s.obj.erro), JSON.stringify(s));
+  conta.minhas = { ok: true, itens: [] };
+  assert.strictEqual((await rodar({ acao: 'defeito', codigo: 'A-20', defeito: false })).st, 200);
+  /* a peça da localização: só o que está contado (qtd > 0) nas posições DAQUELE prédio */
+  { const L = require('../lib/checkout/rotas-galpao-local'), cache = path.join(dir, 'loc');
+    fs.mkdirSync(cache, { recursive: true });
+    const h = L.criar({ prefixo: '/x', json: () => {}, readBody: async () => ({}), validarSessao: () => null, marca: {}, readJson: (a, pd) => pd, CACHE_DIR: cache, MANIFEST_FILE: path.join(cache, 'm.json'), CONFERIDOS_FILE: path.join(cache, 'c.json') });
+    const e = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
+    e.definir({ endereco: 'A-20-01-01', sku: 'p-1', qtd: 3, quem: 'joao', agora: T0 });
+    e.definir({ endereco: 'A-20-02-01', sku: 'p-2', qtd: 2, quem: 'joao', agora: T0 });
+    e.definir({ endereco: 'A-20-02-01', sku: 'p-2', qtd: 0, quem: 'joao', agora: T0 + 1 });   /* "não está aqui": não é contado */
+    e.definir({ endereco: 'A-02-01-01', sku: 'p-3', qtd: 4, quem: 'joao', agora: T0 });       /* o A-02 não é o A-20 */
+    assert.deepStrictEqual(h.contadoNoPredio('a-20'), { ok: true, itens: [{ endereco: 'A-20-01-01', sku: 'p-1', qtd: 3 }] });
+    assert.deepStrictEqual([h.contadoNoPredio('A-02').itens.map((x) => x.endereco), h.contadoNoPredio('torto'), h.contadoNoPredio('A-18').itens], [['A-02-01-01'], { ok: false, erro: 'prédio inválido' }, []]); }
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log('ok — área de defeito: o J-13 de saída, a chave do admin (com quem e quando, só com o prédio vazio nas empresas do galpão), a contagem por conta (o GERAL sem a área de defeito) e as telas');
+})().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
