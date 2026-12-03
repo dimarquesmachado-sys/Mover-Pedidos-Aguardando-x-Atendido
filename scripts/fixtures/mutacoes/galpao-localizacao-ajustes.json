@@ -220,8 +220,8 @@
   {
    "nome": "z13 Localização: o + nunca trava",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;\n  $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));\n  return e;\n}\n/* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️",
-   "para": "$('zoomMais').disabled = false;\n  $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));\n  return e;\n}\n/* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️"
+   "de": "$('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;",
+   "para": "$('zoomMais').disabled = false;"
   },
   {
    "nome": "z14 Localização: o botão não faz nada",
