@@ -707,7 +707,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const el = () => ({ addEventListener() {}, focus() {}, select() { this.sel = true; }, setSelectionRange(a, b) { this.sel = a === 0 && b > 0 && b === this.value.length; },
     dataset: {}, style: {}, value: '', textContent: '', className: '', innerHTML: '', classList: { toggle() {} }, setAttribute() {}, appendChild(c) { c.parentNode = this; }, clientWidth: 0 });
   const elems = {};
-  for (const id of ['caixa', 'caixaSim', 'caixaNao', 'fIr']) elems[id] = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; } });   /* (01/12 (9): os ouvintes e os atributos destes ficam guardados) */
+  for (const id of ['caixa', 'caixaSim', 'caixaNao', 'fIr']) elems[id] = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });   /* (01/12 (9): os ouvintes e os atributos destes ficam guardados) */
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
@@ -964,7 +964,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.strictEqual(elems.msgIr.textContent, '⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'oscilou na busca');
     cai = null;
     /* o campo da posição aberta: igual (um campo que guarda os ouvintes — os do semTeclado) */
-    elems.fAdd = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; } });
+    elems.fAdd = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });
     rede = true; await F.abrirLocal('A-01-01-01'); await espera();
     ped.length = 0; elems.fAdd.value = '7890000000001'; elems.fAdd.dataset.lido = ''; await F.buscarProduto(); await espera();
     assert.deepStrictEqual([elems.fAdd.value, ped], ['7890000000001', ['/buscar-produto?vizinha=1&q=7890000000001', '/localizacao-saldo?sku=X1']], 'o produto achado: o EAN fica no campo');
@@ -1100,11 +1100,22 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* o campo JÁ estava com o foco (posto pela tela, sem teclado): o toque solta e pega de novo, pedindo o teclado */
     doc.activeElement = c; c.ouv.pointerdown();
     assert.deepStrictEqual([c.attrs.inputmode, borrou, focou], ['text', 1, 1], 'com o foco da tela: solta, pede o teclado e pega de novo');
+    /* 03/12 — o dono, no computador, depois do Enter: "to tentando clicar na palavra pra corrigir o texto e não deixa, só fica
+       todo o texto selecionado". O 2º toque (o teclado já pedido) não solta nem pega de novo — soltar e pegar seleciona tudo
+       outra vez (o 'focus') */
+    c.ouv.pointerdown({ pointerType: 'touch' });
+    assert.deepStrictEqual([c.attrs.inputmode, borrou, focou], ['text', 1, 1], 'o 2º toque não solta nem pega de novo (não seleciona tudo outra vez)');
+    /* o MOUSE nunca solta nem pega de novo (não tem teclado da tela pra pedir), nem no 1º clique; a letra volta ao normal */
+    c.ouv.blur(); c.style = { fontSize: '11px' };
+    c.ouv.pointerdown({ pointerType: 'mouse' });
+    assert.deepStrictEqual([c.attrs.inputmode, borrou, focou, c.style.fontSize], ['none', 1, 1, ''], 'o clique do mouse: o cursor onde clicou');
+    c.ouv.pointerdown({ pointerType: 'pen' });
+    assert.deepStrictEqual([c.attrs.inputmode, borrou, focou], ['text', 2, 2], 'a caneta é como o toque');
     doc.activeElement = null; c.ouv.blur();
     /* o campo de bipar o produto (na posição aberta) e o "Para" do Mover também; os de quantidade ficam com o numérico */
-    const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = Object.assign(el(), { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } })) });
+    const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = Object.assign(el(), { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } })) });
     elems.local = Object.assign(el(), { querySelector: () => subEl });
-    elems.fAdd = Object.assign(el(), { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
+    elems.fAdd = Object.assign(el(), { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });
     respostaFetch = async (u) => ({ ok: true, status: 200, json: async () => (/localizacao-ver/.test(u) ? { ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] } : { ok: true, produtos: [] }) });
     await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
     assert.deepStrictEqual([elems.fAdd.attrs.inputmode, partes['.para'].attrs.inputmode, partes['.qm'].attrs.inputmode, partes['.qm'].dataset.semTeclado], ['none', 'none', undefined, undefined], 'bipar o produto e o Para: sem teclado; a quantidade não é mexida');

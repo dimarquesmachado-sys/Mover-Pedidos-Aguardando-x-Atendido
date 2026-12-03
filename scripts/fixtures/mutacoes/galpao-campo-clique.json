@@ -1,0 +1,33 @@
+{
+ "origem": "O clique no campo de busca (03/12 — o dono, no computador, depois do Enter: \"to tentando clicar na palavra pra corrigir o texto e não deixa, só fica todo o texto selecionado\")",
+ "_nota": "localizacao.html › semTeclado (o pointerdown: só no toque, e só o 1º)",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o clique do mouse solta e pega o campo (seleciona tudo de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (ev && ev.pointerType === 'mouse') return;\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 cada toque solta e pega o campo (seleciona tudo de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (c.getAttribute('inputmode') !== 'none') return;\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 a caneta tratada como mouse",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (ev && ev.pointerType === 'mouse') return;",
+   "para": "if (ev && ev.pointerType !== 'touch') return;"
+  },
+  {
+   "nome": "c4 o clique do mouse não volta a letra ao normal",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  c.addEventListener('pointerdown', (ev) => {\n    c.style.fontSize = '';",
+   "para": "  c.addEventListener('pointerdown', (ev) => {\n    if (ev && ev.pointerType === 'mouse') return;\n    c.style.fontSize = '';"
+  }
+ ]
+}

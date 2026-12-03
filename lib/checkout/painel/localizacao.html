@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l42 (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
+  LOCALIZAÇÃO (30/11/2026) · build l45 (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
+  l42: (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
   l41: (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
   l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
   l39: (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
@@ -857,8 +858,15 @@ function semTeclado(c){
   if (!c || c.dataset.semTeclado) return;
   c.dataset.semTeclado = '1';
   c.setAttribute('inputmode', 'none');
-  c.addEventListener('pointerdown', () => {
+  c.addEventListener('pointerdown', (ev) => {
     c.style.fontSize = '';   /* (03/12) a letra encolhida pro código caber volta ao normal pra digitar */
+    /* 03/12 — o dono, no computador, depois de buscar com o Enter: "to tentando clicar na palavra pra corrigir o texto e não
+       deixa, só fica todo o texto selecionado". Soltar e pegar o foco de novo (abaixo) fazia o campo selecionar tudo outra vez
+       a cada clique (o 'focus' de baixo). Isso só serve pra pedir o teclado do CELULAR: o mouse não tem teclado da tela — o
+       clique fica com o cursor onde clicou. E no celular só no 1º toque (o teclado ainda não foi pedido): do 2º toque em
+       diante o campo fica com o jeito do celular (segurar o dedo leva o cursor), sem selecionar tudo de novo */
+    if (ev && ev.pointerType === 'mouse') return;
+    if (c.getAttribute('inputmode') !== 'none') return;
     /* já estava com o foco (posto pela tela, sem teclado): solta e pega de novo, agora pedindo o teclado — dentro do toque */
     const focado = document.activeElement === c;
     if (focado) c.blur();
