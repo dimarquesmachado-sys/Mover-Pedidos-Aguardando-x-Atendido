@@ -19,8 +19,8 @@
   {
    "nome": "s3 o mesmo SKU com o mesmo EAN entra de novo na lista do EAN",
    "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
-   "de": "if (!kb || kb === ka) continue;",
-   "para": "if (!kb) continue;"
+   "de": "      if (ka === kb) continue;",
+   "para": "      ;"
   },
   {
    "nome": "s4 índice vazio passa como 'nenhum repetido'",
@@ -109,8 +109,8 @@
   {
    "nome": "s18 o EAN do produto que ficou pela chave do SKU não conta",
    "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
-   "de": " else if (it.ean && /^\\d+$/.test(String(it.ean)) && !p.eans.includes(String(it.ean))) p.eans.push(String(it.ean));",
-   "para": ";"
+   "de": ": (it.ean && /^\\d+$/.test(String(it.ean)) ? String(it.ean) : '');",
+   "para": ": '';"
   },
   {
    "nome": "s19 a 2ª vez do mesmo código no produto conta a chave duas vezes",
@@ -123,6 +123,12 @@
    "arquivo": "lib/checkout/produtos.js",
    "de": " && String(antes.id) !== String(comMarca.id) && !Object.keys(idx)",
    "para": " && !Object.keys(idx)"
+  },
+  {
+   "nome": "s22 só o dono da chave do EAN entra na comparação do EAN",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "      porEan.get(ean).add(k);",
+   "para": "      if (!porEan.get(ean).size) porEan.get(ean).add(k);"
   }
  ]
 }

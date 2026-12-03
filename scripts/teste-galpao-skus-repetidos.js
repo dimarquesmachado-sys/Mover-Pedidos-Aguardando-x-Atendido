@@ -46,6 +46,13 @@ const CAT = require('../lib/checkout/rotas-catalogo');
   assert.deepStrictEqual([r.total_aqui, r.total_la], [6, 6], 'quantos produtos (por SKU) cada catálogo tem');
   assert.deepStrictEqual(RS.comparar(gira, {}), { skus: [], eans: [], total_aqui: 6, total_la: 0 }, 'catálogo vazio: nada repete (e a rota não deixa isso passar como resposta)');
   assert.deepStrictEqual(RS.comparar(null, undefined), { skus: [], eans: [], total_aqui: 0, total_la: 0 });
+  /* Codex #1093 (3ª): dois produtos da mesma empresa com o mesmo EAN (um ficou pela chave do SKU) — cada um entra na
+     comparação do EAN, de cada lado; o par do mesmo SKU não (está na lista dos SKUs) */
+  const r3 = RS.comparar({ '7890000000011': { id: 1, sku: 'COMUM', nome: 'Comum' }, 'sku:SO-GIRA': { id: 2, sku: 'SO-GIRA', nome: 'Só na Girassol', ean: '7890000000011' } },
+    { '7890000000011': { id: 9, sku: 'COMUM', nome: 'Comum (GOOD)' }, 'sku:OUTRO-GOOD': { id: 8, sku: 'OUTRO-GOOD', nome: 'Outro da GOOD', ean: '7890000000011' } });
+  assert.deepStrictEqual(r3.eans.map((e) => [e.ean, e.aqui.sku, e.la.sku]),
+    [['7890000000011', 'COMUM', 'OUTRO-GOOD'], ['7890000000011', 'SO-GIRA', 'COMUM'], ['7890000000011', 'SO-GIRA', 'OUTRO-GOOD']], 'o caso do Codex: o SO-GIRA contra o COMUM da GOOD aparece (e os outros pares de SKU diferente)');
+  assert.deepStrictEqual([r3.skus.map((s) => s.sku), r3.skus[0].mesmo_ean], [['COMUM'], true], 'o COMUM nas duas fica na lista dos SKUs');
 
   /* ═══ B — a planilha ═══ */
   const planilha = RS.csv(RS.comparar(Object.assign({}, gira, { '7890000000073': { sku: 'FORM', nome: '=HYPERLINK("x")' } }), Object.assign({}, good, { 'sku:FORM': { sku: 'FORM', nome: 'a;b' } })), 'Girassol', 'GOOD');
