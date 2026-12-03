@@ -219,8 +219,8 @@
   {
    "nome": "j1 o inventário não entra na página",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": ".split('/*{{INVENTARIO_JS}}*/').join(_inv);",
-   "para": ";"
+   "de": ".split('/*{{INVENTARIO_JS}}*/').join(_inv)",
+   "para": ""
   },
   {
    "nome": "j2 o desenho com <script> passa",

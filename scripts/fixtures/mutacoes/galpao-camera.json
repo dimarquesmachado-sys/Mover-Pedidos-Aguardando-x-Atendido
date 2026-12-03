@@ -1,0 +1,304 @@
+{
+ "origem": "Câmera do celular como leitor no Mapeamento de Estoque (03/12 — o dono: \"configura pra gente conseguir bipar usando a câmera do celular\"; \"pra gente usar pra bipar o endereco, e tb pra bipar pra pesquisar o produto EAN\")",
+ "_nota": "camera-galpao.js (a peça), localizacao.html (os campos que ganham o 📷) e localizacao.js (a peça na página)",
+ "testes": [
+  "scripts/teste-galpao-camera.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o 📷 também no computador",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "window.matchMedia('(pointer: coarse)').matches",
+   "para": "true"
+  },
+  {
+   "nome": "k2 o 📷 em página sem https",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "return !!(window.isSecureContext && navigator.mediaDevices",
+   "para": "return !!(navigator.mediaDevices"
+  },
+  {
+   "nome": "k3 dois 📷 no mesmo campo",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "if (!campo || campo.dataset.camera || !temCamera()) return null;",
+   "para": "if (!campo || !temCamera()) return null;"
+  },
+  {
+   "nome": "k4 o 📷 dentro do rótulo (debaixo do campo)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "((opc && opc.depoisDe) || campo).insertAdjacentElement",
+   "para": "(campo).insertAdjacentElement"
+  },
+  {
+   "nome": "k5 a biblioteca de outra versão",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "html5-qrcode@2.3.8",
+   "para": "html5-qrcode@2.3.4"
+  },
+  {
+   "nome": "k6 baixa a biblioteca toda vez",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (camLib) return camLib;\n",
+   "para": ""
+  },
+  {
+   "nome": "k7 a falha de baixar fica pra sempre",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "}).catch((e) => { camLib = null; throw e; });",
+   "para": "});"
+  },
+  {
+   "nome": "k8 a câmera da frente",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "{ facingMode: 'environment' }",
+   "para": "{ facingMode: 'user' }"
+  },
+  {
+   "nome": "k9 sem o leitor do aparelho",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "experimentalFeatures: { useBarCodeDetectorIfSupported: true }",
+   "para": "experimentalFeatures: {}"
+  },
+  {
+   "nome": "k10 sem o EAN-13 nos formatos",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "['EAN_13', 'EAN_8',",
+   "para": "['EAN_8',"
+  },
+  {
+   "nome": "k11 liga a câmera depois de fechada",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (vez !== camVez || q.hidden) return;   /* fechou (ou abriu de novo) enquanto baixava */\n",
+   "para": ""
+  },
+  {
+   "nome": "k12 o mesmo código parado conta de novo",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "if (a.somar && codigo === camUltimo.codigo && agora - camUltimo.em < PAUSA_MESMO_MS) return;",
+   "para": "if (false) return;"
+  },
+  {
+   "nome": "k13 pausa curta demais",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "const PAUSA_MESMO_MS = 1500;",
+   "para": "const PAUSA_MESMO_MS = 500;"
+  },
+  {
+   "nome": "k14 o número curto entra na quantidade",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (a.somar && /^\\d{1,7}$/.test(codigo)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "k15 o leitor não manda o Enter",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  a.campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));\n",
+   "para": ""
+  },
+  {
+   "nome": "k16 o Enter não sobe (a Contagem Total não ouve)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "{ key: 'Enter', bubbles: true, cancelable: true }",
+   "para": "{ key: 'Enter', bubbles: false, cancelable: true }"
+  },
+  {
+   "nome": "k17 na quantidade o código troca o número (zera a contagem)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "a.campo.value = a.somar ? antes + codigo : codigo;",
+   "para": "a.campo.value = codigo;"
+  },
+  {
+   "nome": "k18 a leitura errada apaga a contagem",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (!/^\\d+$/.test(depois) || Number(depois) !== n0) a.campo.value = /^\\d+$/.test(antes) ? antes : '';\n",
+   "para": ""
+  },
+  {
+   "nome": "k19 a quantidade fecha na 1ª leitura",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (!a.somar) fecharCamera();\n",
+   "para": "  fecharCamera();\n"
+  },
+  {
+   "nome": "k20 achar não fecha a câmera",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (!a.somar) fecharCamera();\n",
+   "para": ""
+  },
+  {
+   "nome": "k22 fechar não devolve o foco à quantidade",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (a && a.somar && a.campo && document.body.contains(a.campo)) a.campo.focus();",
+   "para": ""
+  },
+  {
+   "nome": "k23 sem vibrar",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* sem vibrar */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "k25 sem internet sem dizer",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  catch (e) { if (vez === camVez) msgCamera('⚠️ ' + e.message + ' — use o leitor ou digite', 'erro'); return; }",
+   "para": "  catch (e) { return; }"
+  },
+  {
+   "nome": "k26 o arquivo errado passa por biblioteca",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "s.onload = () => (typeof window.Html5Qrcode === 'function' ? ok() : falha(new Error('a câmera não carregou')));",
+   "para": "s.onload = () => ok();"
+  },
+  {
+   "nome": "k27 o 📷 sem o estilo",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (!campo || campo.dataset.camera || !temCamera()) return null;\n  estiloCamera();",
+   "para": "  if (!campo || campo.dataset.camera || !temCamera()) return null;"
+  },
+  {
+   "nome": "k28 o título da contagem igual ao do achar",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "document.getElementById('camTit').textContent = somar ? '📷 Contando: aponte pra cada unidade' : '📷 Aponte pro código';",
+   "para": "document.getElementById('camTit').textContent = '📷 Aponte pro código';"
+  },
+  {
+   "nome": "h1 os campos de bipar sem o 📷",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (typeof botaoCamera === 'function') botaoCamera(c);\n",
+   "para": ""
+  },
+  {
+   "nome": "h2 o lançar sem contar com a câmera",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });",
+   "para": ""
+  },
+  {
+   "nome": "h3 a Contagem Total sem a câmera",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });",
+   "para": ""
+  },
+  {
+   "nome": "h4 a peça fora da página",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": ".split('/*{{CAMERA_JS}}*/').join(_camera)",
+   "para": ""
+  },
+  {
+   "nome": "h5 a peça depois da tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<script>/*{{INVENTARIO_JS}}*/</script>\n<script>/*{{CAMERA_JS}}*/</script>\n",
+   "para": "<script>/*{{INVENTARIO_JS}}*/</script>\n"
+  },
+  {
+   "nome": "k21 fechar não encerra a sessão",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  camVez++;\n  encerrarSessao();",
+   "para": "  camVez++;"
+  },
+  {
+   "nome": "k24 a câmera negada sem dizer",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "camSessao = null; msgCamera('⚠️ não deu pra abrir a câmera — permita o acesso à câmera nas configurações do navegador', 'erro');",
+   "para": "camSessao = null;"
+  },
+  {
+   "nome": "n1 fechada enquanto ligava, a câmera fica ligada (Codex #1100)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "    if (s.fechar) { desligarSessao(s); return; }",
+   "para": ""
+  },
+  {
+   "nome": "n2 fechar tenta parar o que ainda não ligou e esquece",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (s.ligada) desligarSessao(s);",
+   "para": "  desligarSessao(s);"
+  },
+  {
+   "nome": "n3 a leitura da sessão velha entra",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "(texto) => { if (camSessao === s) lidoCamera(texto); }",
+   "para": "(texto) => { lidoCamera(texto); }"
+  },
+  {
+   "nome": "n4 a nova não espera a de antes soltar a câmera",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  try { await carregarCamera(); await camFim; }",
+   "para": "  try { await carregarCamera(); }"
+  },
+  {
+   "nome": "n5 o parar que falha prende a câmera pra sempre",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  p.catch(() => {}).then(() => s.solta());",
+   "para": "  p.then(() => s.solta()).catch(() => {});"
+  },
+  {
+   "nome": "n6 o celular no bolso deixa a câmera ligada",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "if (document.hidden && camAlvo) fecharCamera();",
+   "para": ""
+  },
+  {
+   "nome": "n7 a leitura escreve no campo que saiu da tela",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (!document.body.contains(a.campo)) { fecharCamera(); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "n8 tocar no 📷 de novo não tira a sessão de antes",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  encerrarSessao();   /* (tocou no 📷 de novo com uma aberta: a de antes sai) */\n",
+   "para": ""
+  },
+  {
+   "nome": "q1 o quadro fixo de 280 (não cabe no celular estreito)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "qrbox: areaDeLeitura,",
+   "para": "qrbox: { width: 280, height: 150 },"
+  },
+  {
+   "nome": "q2 a área maior que o vídeo",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  return { width: Math.min(w, Math.floor(larg)), height: Math.min(h, Math.floor(alt)) };",
+   "para": "  return { width: w, height: h };"
+  },
+  {
+   "nome": "q3 a área estreita (o código não cabe)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "Math.floor(larg * 0.9)",
+   "para": "Math.floor(larg * 0.5)"
+  },
+  {
+   "nome": "q4 o leitor do tamanho da tela (a etiqueta da posição vira borrão)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "const CAM_ESCALA = 3;",
+   "para": "const CAM_ESCALA = 1;"
+  },
+  {
+   "nome": "q5 o vídeo em baixa",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "width: { ideal: 1920 }, height: { ideal: 1080 }",
+   "para": "width: { ideal: 640 }, height: { ideal: 480 }"
+  },
+  {
+   "nome": "q6 a janela não acompanha o leitor",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "j.style.height = Math.ceil(l.offsetHeight / CAM_ESCALA) + 'px';",
+   "para": "j.style.height = l.offsetHeight + 'px';"
+  },
+  {
+   "nome": "q7 sem a dica de chegar mais perto",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "'ponha o código dentro do quadro — se não ler, chegue mais perto'",
+   "para": "''"
+  },
+  {
+   "nome": "q8 no celular estreito a linha do Lançar vaza da tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " .lancar-acao{flex-wrap:wrap}\n",
+   "para": "\n"
+  }
+ ]
+}

@@ -94,6 +94,8 @@ const QZ_PAINEL = "lib/checkout/painel/qz-conexao-painel.js";
 const ETIQUETA_PRODUTO = "lib/checkout/painel/etiqueta-produto.js";
 // 02/12: o trecho do painel que se atualiza sozinho — painel-galpao.js põe no lugar do marcador, dentro do <script> do painel
 const PAINEL_ATUALIZA = "lib/checkout/painel/painel-atualiza-sozinho.js";
+// 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
+const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 
 export default [
   /* 28/08: as pastas de EXTENSÃO de navegador ficam fora — usam as APIs chrome/browser e rodam
@@ -113,7 +115,7 @@ export default [
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, CAMERA_GALPAO],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -136,6 +138,10 @@ export default [
   { // Funções que incluirImpressao injeta nos dois modelos, antes de servir o HTML
     files: ["lib/checkout/painel/painel-galpao.html", "lib/checkout/painel/localizacao.html"],
     languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", qz: "readonly" } }
+  },
+  { // 03/12: botaoCamera vem de camera-galpao.js, posto no lugar do CAMERA_JS antes do <script> da tela (localizacao.js)
+    files: ["lib/checkout/painel/localizacao.html"],
+    languageOptions: { globals: { botaoCamera: "readonly" } }
   },
   { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout
     files: [QZ_PAINEL],

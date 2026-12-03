@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l37 (03/12: ACIMA DO BLING — o Lançar e a Contagem Total perguntam antes quando o total do produto no WMS passa do Bling GERAL; fora da área de defeito)
+  LOCALIZAÇÃO (30/11/2026) · build l38 (03/12: a CÂMERA DO CELULAR como leitor — o 📷 ao lado de cada campo de bipar e das quantidades, só no celular)
+  l37: (03/12: ACIMA DO BLING — o Lançar e a Contagem Total perguntam antes quando o total do produto no WMS passa do Bling GERAL; fora da área de defeito)
   l36: (03/12: o saldo do Bling (GERAL e DEFEITOS) em cada produto que já está na posição; "contado dia … h"; os botões do produto mais pro centro; o Mapa primeiro e a página inicial; o campo da quantidade com o rótulo maior e a dica)
   l35: (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
   l34: (03/12: as setas ◀ ▶ do card na direção do MAPA (◀ = à esquerda, ou em cima na rua em pé), andando a tela desce até mostrar o card INTEIRO do prédio novo; a lista de TODOS os produtos do prédio e a posição aberta: um ou outro)
@@ -167,6 +168,9 @@
     .lancar-prod .info .ids{line-height:1.7}
     .lancar-acao{flex:1 1 100%;gap:8px} .lancar-acao label{flex:1 1 auto;min-width:0} .lancar-acao input{width:100%}
     .lancar-acao button{padding:0 12px;font-size:15px}
+    /* (03/12: com o 📷 da câmera na linha — o rótulo quebra em 2 linhas pra caber e, no celular estreito (320), os botões
+       descem pra linha de baixo em vez de vazar da tela) */
+    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}
     .ja-esta>.item.com-formas{padding-left:10px;padding-right:10px}
   }
   .painel input{width:140px}
@@ -775,6 +779,7 @@
 <script>/*{{BARRAS_JS}}*/</script>
 <script>/*{{MAPA_JS}}*/</script>
 <script>/*{{INVENTARIO_JS}}*/</script>
+<script>/*{{CAMERA_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -832,6 +837,8 @@ function semTeclado(c){
     if (focado) c.focus();
   });
   c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
+  /* 03/12 — e o 📷: a câmera do celular como leitor (camera-galpao.js — só no celular) */
+  if (typeof botaoCamera === 'function') botaoCamera(c);
 }
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1032,6 +1039,7 @@ function escolher(p){
   const q = $('fQtd');
   q.value = '';
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); campoQtd(q, p, $('msgQtd'), () => lancar()); } });
+  if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });   /* 03/12 — contar com a câmera: cada leitura soma 1 */
   q.focus();
 }
 
@@ -1219,7 +1227,9 @@ function abrirContar(i){
   f.innerHTML = '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
     '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>';
   f.hidden = false; s.querySelector('.bt-contar').hidden = true;
-  s.querySelector('.qc').focus();
+  const qc = s.querySelector('.qc');
+  if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });   /* 03/12 — contar com a câmera */
+  qc.focus();
 }
 function fecharContar(i){ fecharForma(sub(i), 'ct', 'bt-contar').focus(); }
 function salvarContei(i){
