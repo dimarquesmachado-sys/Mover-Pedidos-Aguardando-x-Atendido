@@ -1,0 +1,93 @@
+{
+ "origem": "O mezanino no fundo (do A-17 até o C-17) com o corredorzinho entre o A-17 e o A-15, a B ímpar e a C par mais pra frente, o D ímpar na proporção, a seta da rua D reta, o E-01/E-03 até o B-01 com a passagem pra G/H em cima e o portão pela metade (02/12 — o dono: \"onde seria entre o A-17 e o A-15 tem um corredozinho. coisa de 1,5m de largura. daí o B-16 fica na altura do A-15. Embaixo do A-17 até o C-17 é um mezanino\")",
+ "_nota": "lib/checkout/painel/planta-galpao.html (o desenho da tela, gerado de docs/planta-galpao-desenho.html por scripts/gerar-planta-tela.js)",
+ "testes": [
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o B-02 não começa junto do A-01",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"B-02\" aria-label=\"B-02\" aria-pressed=\"false\" style=\"left: 766px; top: 356px; width: 55px; height: 58px\"",
+   "para": "data-predio=\"B-02\" aria-label=\"B-02\" aria-pressed=\"false\" style=\"left: 706px; top: 356px; width: 55px; height: 58px\""
+  },
+  {
+   "nome": "m2 o B-16 fora da altura do A-15",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"B-16\" aria-label=\"B-16\" aria-pressed=\"false\" style=\"left: 345px; top: 356px; width: 57px; height: 58px\"",
+   "para": "data-predio=\"B-16\" aria-label=\"B-16\" aria-pressed=\"false\" style=\"left: 300px; top: 356px; width: 57px; height: 58px\""
+  },
+  {
+   "nome": "m3 a B ímpar encostada na parede (sem ir pra frente por causa do mezanino)",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"B-19\" aria-label=\"B-19\" aria-pressed=\"false\" style=\"left: 345px; top: 488px; width: 57px; height: 54px\"",
+   "para": "data-predio=\"B-19\" aria-label=\"B-19\" aria-pressed=\"false\" style=\"left: 234px; top: 488px; width: 57px; height: 54px\""
+  },
+  {
+   "nome": "m4 a C par encostada na parede",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"C-20\" aria-label=\"C-20\" aria-pressed=\"false\" style=\"left: 345px; top: 550px; width: 57px; height: 58px\"",
+   "para": "data-predio=\"C-20\" aria-label=\"C-20\" aria-pressed=\"false\" style=\"left: 234px; top: 550px; width: 57px; height: 58px\""
+  },
+  {
+   "nome": "m5 o D-22 sai da parede do fundo",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"D-22\" aria-label=\"D-22\" aria-pressed=\"false\" style=\"left: 234px; top: 766px; width: 48px; height: 66px\"",
+   "para": "data-predio=\"D-22\" aria-label=\"D-22\" aria-pressed=\"false\" style=\"left: 290px; top: 766px; width: 48px; height: 66px\""
+  },
+  {
+   "nome": "m6 sem o mezanino",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "aria-label=\"Mezanino no fundo, do A-17 até o C-17: embaixo dele não tem porta-palete\"",
+   "para": "aria-label=\"Área no fundo\""
+  },
+  {
+   "nome": "m7 o mezanino não chega no C-17",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "style=\"position: absolute; left: 232px; top: 356px; width: 109px; height: 402px;",
+   "para": "style=\"position: absolute; left: 232px; top: 356px; width: 109px; height: 200px;"
+  },
+  {
+   "nome": "m8 sem o corredorzinho entre o A-17 e o A-15",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "aria-label=\"Corredor estreito (~1,5 m) entre o A-17 e o A-15, até o mezanino\"",
+   "para": "aria-label=\"Faixa\""
+  },
+  {
+   "nome": "m9 o D-21 comprido de novo",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"D-21\" aria-label=\"D-21\" aria-pressed=\"false\" style=\"left: 234px; top: 926px; width: 57px; height: 66px\"",
+   "para": "data-predio=\"D-21\" aria-label=\"D-21\" aria-pressed=\"false\" style=\"left: 234px; top: 926px; width: 57px; height: 112px\""
+  },
+  {
+   "nome": "m10 a seta da rua D vira no fim",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "<path d=\"M 752 4 L 6 4\" marker-end=\"url(#dc-arrow-head-filled-4)\">",
+   "para": "<path d=\"M 752 4 L 6 4 L 6 -36\" marker-end=\"url(#dc-arrow-head-filled-4)\">"
+  },
+  {
+   "nome": "m11 o E-03 não chega no B-01",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"E-03\" aria-label=\"E-03\" aria-pressed=\"false\" style=\"left: 978px; top: 408px; width: 54px; height: 102px\"",
+   "para": "data-predio=\"E-03\" aria-label=\"E-03\" aria-pressed=\"false\" style=\"left: 978px; top: 408px; width: 54px; height: 60px\""
+  },
+  {
+   "nome": "m12 o E-01 sobe até o banheiro (some a passagem)",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 302px; width: 54px; height: 102px\"",
+   "para": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 236px; width: 54px; height: 102px\""
+  },
+  {
+   "nome": "m13 o portão da frente do B-01/C-02 inteiro de novo",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "left: 1005px; top: 536px; width: 34px; height: 66px;",
+   "para": "left: 1005px; top: 470px; width: 34px; height: 132px;"
+  },
+  {
+   "nome": "m14 sem a passagem pra G e H",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "aria-label=\"Passagem estreita (portinha) pra área das ruas G e H\"",
+   "para": "aria-label=\"Passagem\""
+  }
+ ]
+}

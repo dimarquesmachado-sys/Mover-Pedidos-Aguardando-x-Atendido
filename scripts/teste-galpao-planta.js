@@ -244,8 +244,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const TEMA = require('./gerar-planta-tela').TEMA;
     assert.deepStrictEqual(Object.keys(TEMA).filter((c) => TEMA[c] !== c && des.toUpperCase().includes(c)), [], 'o desenho gerado está no tema escuro');
     assert.strictEqual((des.match(/repeating-linear-gradient\(135deg, rgba\(141,154,184,\.15\)/g) || []).length, 6, 'estacionamento, portão, 2 portões, insumos e banheiro listrados');
-    /* 02/12 — e as 2 construções (depois do B-16 e do C-17) riscadas de outro jeito, pra não confundir com o que é fora do estoque */
-    assert.strictEqual((des.match(/repeating-linear-gradient\(135deg, #33405e 0 2px/g) || []).length, 2, 'as 2 construções riscadas');
+    /* 02/12 — e o mezanino (do A-17 até o C-17) riscado de outro jeito, pra não confundir com o que é fora do estoque */
+    assert.strictEqual((des.match(/repeating-linear-gradient\(135deg, #33405e 0 2px/g) || []).length, 1, 'o mezanino riscado');
     /* 01/12 — a conta do zoom da planta (as duas telas usam a mesma): sem escolha, a automática de sempre (nunca abaixo de
        55%); 'inteira' = o galpão todo na largura; número = entre a largura da tela e 160% */
     { const M2 = require('../lib/checkout/painel/mapa-galpao');
@@ -294,7 +294,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       }
       /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
       { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
-        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [462, 463, 462, 463], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; as 2 construções e a passagem pra G/H, rótulo e seta) */);
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [462, 463, 462, 463], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta) */);
         assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [925, 925, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
@@ -512,21 +512,27 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.deepStrictEqual([larg[2].length, larg[1].length], [75, 3], 'os prédios das fileiras A a D');
     const mx = Math.max(...larg[2]), mn = Math.min(...larg[2]);
     assert.ok(mx - mn <= 2 && Math.max(...larg[1]) <= mn - 6 && Math.min(...larg[1]) >= 0.7 * mn, 'os de 2 paletes do mesmo tamanho, os de 1 um pouco mais estreitos: ' + JSON.stringify([mn, mx, larg[1]])); }
-  /* 02/12 — o dono: "depois do B-16 e do C-17 coloca como área sombreada, riscadinha, pq tem uma construção lá, dessa forma,
-     os porta paletes começam no mesmo ponto"; "os porta paletes ali embaixo D-01 eles tão mto compridos em relação aos
-     quadradinhos dos outros porta paletes"; "não faz essa curva na seta da rua D"; "o porta paletes e-01 E-03 ele chega a
-     pegar um pouco o espaço até ali o B-01" (em cima dele, perto do banheiro, a passagem estreita pra rua H) e "o portão q
-     fica na frente do C-02 e do B-01 é metade do tamanho" */
+  /* 02/12 — o dono: "depois do B-16 e do C-17 coloca como área sombreada, riscadinha, pq tem uma construção lá" e, logo depois,
+     "descobri o q é. onde seria entre o A-17 e o A-15 tem um corredozinho. coisa de 1,5m de largura. daí o B-16 fica na
+     altura do A-15. Embaixo do A-17 até o C-17 é um mezanino. Já o D-22, D-21 são iguais ao A-20 e o A-17 pq eles encostam
+     na parede do fundo do galpão principal. O B-01 e toda sua fileira, assim como o C-02 e toda sua fileira, eles são um
+     pouco mais pra frente na direção do portão mm por conta lá do mezanino no fundo"; e mais: "os porta paletes ali embaixo
+     D-01 eles tão mto compridos em relação aos quadradinhos dos outros porta paletes"; "não faz essa curva na seta da rua
+     D"; "o porta paletes e-01 E-03 ele chega a pegar um pouco o espaço até ali o B-01" (em cima dele, perto do banheiro, a
+     passagem estreita pra rua H) e "o portão q fica na frente do C-02 e do B-01 é metade do tamanho" */
   { const tela = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8'), bt = {};
     for (const m of tela.matchAll(/data-predio="([A-Z]-\d\d)"[^>]*style="left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px"/g)) bt[m[1]] = { x: +m[2], y: +m[3], w: +m[4], h: +m[5] };
     const dir = (c) => bt[c].x + bt[c].w, baixo = (c) => bt[c].y + bt[c].h;
-    assert.deepStrictEqual([dir('B-02') - dir('A-01'), dir('C-01') - dir('D-02')], [0, 0], 'costas com costas, os porta-paletes começam no mesmo ponto (o B-02 com o A-01; o C-01 com o D-02)');
-    for (const c of ['B-16', 'C-17']) {
-      const m = new RegExp('aria-label="Construção depois do ' + c + '[^"]*" style="position: absolute; left: (\\d+)px; top: (\\d+)px; width: (\\d+)px; height: (\\d+)px;[^"]*repeating-linear-gradient').exec(tela);
-      assert.ok(m, 'a construção depois do ' + c + ', riscada');
-      const o = { x: +m[1], y: +m[2], w: +m[3], h: +m[4] };
-      assert.ok(o.x <= bt['A-17'].x && o.x + o.w <= bt[c].x && o.x + o.w >= bt[c].x - 6 && o.y === bt[c].y && o.h === bt[c].h, 'a construção ocupa o que falta da fileira, antes do ' + c + ': ' + JSON.stringify([o, bt[c]]));
-    }
+    const caixa = (rotulo) => { const m = new RegExp('aria-label="' + rotulo + '[^"]*" style="position: absolute; left: (\\d+)px; top: (\\d+)px; width: (\\d+)px; height: (\\d+)px;([^"]*)"').exec(tela); return m && { x: +m[1], y: +m[2], w: +m[3], h: +m[4], estilo: m[5] }; };
+    assert.deepStrictEqual(['A-20', 'A-17', 'D-22', 'D-21'].map((c) => bt[c].x), [234, 234, 234, 234], 'o A-20, o A-17, o D-22 e o D-21 encostam na parede do fundo');
+    assert.deepStrictEqual([bt['B-16'].x - bt['A-15'].x, bt['C-17'].x - bt['D-18'].x, dir('B-02') - dir('A-01'), dir('C-01') - dir('D-02')].map((d) => Math.abs(d) <= 2), [true, true, true, true], 'costas com costas, prédio com prédio (± a divisória): o B-16 na altura do A-15, o C-17 na do D-18; o B-02 com o A-01, o C-01 com o D-02');
+    const co = caixa('Corredor estreito');
+    assert.ok(co && co.x >= dir('A-17') && co.x + co.w <= bt['A-15'].x && co.w >= 30, 'o corredorzinho entre o A-17 e o A-15: ' + JSON.stringify([co, bt['A-17'], bt['A-15']]));
+    const mz = caixa('Mezanino');
+    assert.ok(mz && /repeating-linear-gradient/.test(mz.estilo), 'o mezanino, riscado');
+    assert.ok(mz.x <= bt['A-17'].x && mz.y >= baixo('A-17') && mz.y <= bt['B-16'].y && mz.y + mz.h >= baixo('C-17') && mz.y + mz.h <= bt['D-22'].y, 'o mezanino vai de baixo do A-17 até o C-17 (o D-22 fica fora): ' + JSON.stringify(mz));
+    const fimMz = mz.x + mz.w;
+    assert.ok(['B-16', 'B-19', 'C-20', 'C-17'].every((c) => bt[c].x >= fimMz && bt[c].x <= fimMz + 6), 'a B (os dois lados) e a C (os dois lados) começam depois do mezanino, mais pra frente: ' + JSON.stringify([fimMz, ['B-16', 'B-19', 'C-20', 'C-17'].map((c) => bt[c].x)]));
     const alt = Object.keys(bt).filter((c) => /^[A-D]-/.test(c)).map((c) => bt[c].h);
     assert.ok(Math.max(...alt) <= 1.25 * Math.min(...alt), 'os porta-paletes das fileiras A a D na mesma proporção (nenhum comprido demais): ' + JSON.stringify([Math.min(...alt), Math.max(...alt)]));
     const d = /aria-label="Rua D: [^"]*"[^>]*>(?:(?!<\/svg>).)*?<path d="M (\d+) (\d+) L (\d+) (\d+)" marker-end/.exec(tela);
