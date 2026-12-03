@@ -219,8 +219,8 @@
   {
    "nome": "p36 a etiqueta volta pro meio do texto do produto (a linha cresce)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(f ? '<span class=\"fila\">' + esc(f) + '</span>' : '') + '</div>' +\n      /* 01/12 (12)",
-   "para": "(f ? '<span class=\"fila\">' + esc(f) + '</span>' : '') + INV.botaoEtiqueta(x) + '</div>' +\n      /* 01/12 (12)"
+   "de": "'<span class=\"fila\" id=\"fila' + i + '\"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +\n      /* 01/12 (12)",
+   "para": "'<span class=\"fila\" id=\"fila' + i + '\"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span>' + INV.botaoEtiqueta(x) + '</div>' +\n      /* 01/12 (12)"
   },
   {
    "nome": "p37 a etiqueta da coluna com o nome inteiro (não cabe)",

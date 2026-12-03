@@ -239,6 +239,7 @@ class El {
   blur() { this.borroes = (this.borroes || 0) + 1; if (this.ouvintes.blur) this.ouvintes.blur(); }
   getBoundingClientRect() { return { top: (this.topoNaPagina || 0) - (this.janela ? this.janela.pageYOffset || 0 : 0) }; }   /* o topo na JANELA, como o navegador */
   scrollIntoView(o) { this.rolou = (this.rolou || 0) + 1; this.rolouOpc = o; }
+  remove() { this.removido = (this.removido || 0) + 1; }
 }
 
 function montar(o) {
@@ -276,7 +277,11 @@ function montar(o) {
   };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { ouvJan[tp] = f; },
     pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); }, location: { search: opc.busca || '' } };
-  const caixa = { document, fetch, window: janela, localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, console };
+  /* os relógios da tela (setTimeout) não andam sozinhos: `tique()` dispara os que estão marcados, como se o tempo tivesse passado */
+  const relogios = [];
+  const tique = async () => { const agora = relogios.filter((r) => r.vivo); for (const r of agora) { r.vivo = false; await r.f(); } };
+  const caixa = { document, fetch, window: janela, localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, console,
+    setTimeout: (f, ms) => { relogios.push({ f, ms, vivo: true }); return relogios.length; }, clearTimeout: (n) => { if (relogios[n - 1]) relogios[n - 1].vivo = false; } };
   vm.createContext(caixa);
   for (const b of BLOCOS.filter((x) => !x.includes("const MOD = '"))) vm.runInContext(b, caixa);
   janela.MapaGalpao = caixa.MapaGalpao || janela.MapaGalpao; janela.InventarioGalpao = caixa.InventarioGalpao || INV;
@@ -292,7 +297,7 @@ function montar(o) {
     if (opc.perguntas !== 'manual' && ['salvarm', 'salvar-mp', 'tirar'].includes(dados.acao)) sim();
     return r;
   };
-  return { caixa, el, pedidos, guardado, plBotoes, paineis, modos, clicar, celulas, ouvJan, ouvDoc, janela, sim, caixaAberta };
+  return { caixa, el, pedidos, guardado, plBotoes, paineis, modos, clicar, celulas, ouvJan, ouvDoc, janela, sim, caixaAberta, relogios, tique };
 }
 /* um toque na planta ou no ☰ Mapa: o botão tocado (dados = o dataset dele) e a fileira em que ele está (no ☰ Mapa) */
 const toque = (dados, extra) => { const b = Object.assign({ dataset: dados, disabled: false, closest: () => (extra && extra.fileira) || null }, extra); return { target: { closest: (sel) => (sel === 'button' ? b : null) } }; };
@@ -1152,7 +1157,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l39 \(/.test(HTML)); }
+    assert.ok(/· build l41 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -2017,6 +2022,72 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('plantaNovos').ouvintes.click(toque({ predio: 'B-21' })); await folga();
     assert.deepStrictEqual([t.el('predio').hidden, vista(t)[0]], [false, 'B-21'], 'tocar na fila abre o card do prédio novo');
     assert.ok(/NÍVEL 04/.test(t.el('predio').innerHTML) && !/NÍVEL 05/.test(t.el('predio').innerHTML), 'com as medidas da planta mudada'); }
+
+  /* ═══ 03/12 — O "EM PEDIDOS" SE COMPLETA SOZINHO. O dono, com o print do aviso antigo ("os pedidos no AGUARDANDO ainda estão
+     chegando do Bling — bipe de novo daqui a pouco pra ver completo"): "isso nao faz sentido. Fala pra bipar de novo depois.
+     Pq aparece isso?". Depois de uma atualização do sistema o AGUARDANDO é relido do Bling aos poucos; o aviso não pede nada
+     e a tela mesma pergunta de novo a cada 30 s, trocando SÓ o "em pedidos" (o que a pessoa digita fica) ═══ */
+  { let completo = false, falha = false, perguntas = 0;
+    const filaDisco = () => (completo ? { atendido: 1, aguardando: 3, pedidos: 2 } : { atendido: 1, aguardando: 1, pedidos: 1, aguardando_incompleto: true });
+    const ver = (p) => { perguntas++; if (falha) return { ok: false, erro: 'caiu' };
+      return { ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 },
+        /* (a 2ª pergunta em diante devolve os produtos em outra ordem: cada um é achado pela dona + SKU, não pela posição na lista) */
+        itens: [{ sku: 'LIXA-80', qtd: 2, fila: { atendido: 0, aguardando: 0, pedidos: 0 } }, { sku: 'DISCO-115', qtd: 7, fila: filaDisco() }][perguntas > 1 ? 'reverse' : 'slice']() }; };
+    const t = montar({ rotas: { '/localizacao-ver': ver } }); await folga();
+    const vivos = () => t.relogios.filter((r) => r.vivo);
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    const loc = t.el('local'), h = loc.innerHTML;
+    assert.ok(h.includes('<div class="quem aviso-ag">⏳ conferindo no Bling os pedidos em AGUARDANDO — o "em pedidos" se atualiza sozinho</div>') && !/bipe de novo|bipar de novo/.test(h), 'o aviso não pede nada: ' + h.slice(h.indexOf('aviso'), h.indexOf('aviso') + 160));
+    assert.ok(h.includes('<span class="fila" id="fila0" hidden></span>') && h.includes('<span class="fila" id="fila1">🛒 em pedidos: 2 (1 atendido · 1 aguardando — 1 pedido) · ainda conferindo o aguardando no Bling, pode ter mais</span>'), 'cada "em pedidos" com o lugar dele (vazio, escondido)');
+    assert.deepStrictEqual(vivos().map((r) => r.ms), [30000], 'a tela pergunta de novo em 30 s');
+    /* 30 s depois, ainda incompleto: troca só o texto (a posição não é redesenhada) e marca a próxima */
+    const p0 = perguntas; loc.innerHTML = h + '<!-- o que a pessoa está digitando -->';
+    await t.tique(); await folga();
+    assert.deepStrictEqual([perguntas - p0, loc.innerHTML.endsWith('<!-- o que a pessoa está digitando -->'), loc.filhos['.aviso-ag'].removido || 0, vivos().length], [1, true, 0, 1], 'incompleto: só pergunta de novo');
+    /* completou: o "em pedidos" novo no lugar, o aviso sai, para de perguntar */
+    completo = true; await t.tique(); await folga();
+    assert.deepStrictEqual([t.el('fila1').textContent, t.el('fila1').hidden, t.el('fila0').hidden, loc.filhos['.aviso-ag'].removido, vivos().length, loc.innerHTML.endsWith('<!-- o que a pessoa está digitando -->')],
+      ['🛒 em pedidos: 4 (1 atendido · 3 aguardando — 2 pedidos)', false, true, 1, 0, true], 'completou: o número certo, sem o aviso, sem perguntar mais');
+    /* saiu da posição antes dos 30 s: não pergunta mais por ela */
+    completo = false; t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.strictEqual(vivos().length, 1);
+    t.clicar({ acao: 'abrir-predio', predio: 'G-03' });
+    const p1 = perguntas; await t.tique(); await folga();
+    assert.strictEqual(perguntas, p1, 'saiu da tela: não pergunta');
+    /* nunca completa (o Bling fora, a rede caindo): 20 vezes, e o aviso diz que pode faltar — sem pedir nada */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    falha = true;
+    for (let i = 0; i < 25 && vivos().length; i++) { await t.tique(); await folga(); }
+    assert.deepStrictEqual([perguntas - p1 - 1, vivos().length, loc.filhos['.aviso-ag'].textContent], [20, 0, '⚠️ não deu pra conferir todos os pedidos em AGUARDANDO no Bling — o "em pedidos" pode estar faltando algum'], 'desistiu depois de 20');
+    /* redesenhada completa na mesma tela (depois de um lançamento): o relógio de antes sai */
+    falha = false; completo = false; t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.strictEqual(vivos().length, 1);
+    vm.runInContext("atual.itens.forEach((x) => { x.fila = { atendido: 1, aguardando: 3, pedidos: 2 }; }); desenharLocal();", t.caixa);
+    assert.strictEqual(vivos().length, 0, 'redesenhada completa: não pergunta mais');
+    /* a posição saiu da tela sem a vez mudar (não recarregou depois de um lançamento): a próxima pergunta para por aí */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    vm.runInContext('atual = null;', t.caixa); await t.tique(); await folga();
+    assert.strictEqual(vivos().length, 0, 'sem a posição: não pergunta mais');
+    /* sem nada incompleto: nem aviso nem relógio */
+    falha = false; completo = true; t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.ok(!t.el('local').innerHTML.includes('aviso-ag') && vivos().length === 0, 'completo: nada'); }
+  /* o mesmo no produto buscado: o "em pedidos" dele e o aviso dele */
+  { let completo = false;
+    const rp = Object.assign({}, rotasProduto, { '/localizacao-produto': () => ({ ok: true, sku: 'LIXA-80', total: 14, locais: PRODUTOS[0].locais,
+      fila: completo ? { atendido: 2, aguardando: 1, pedidos: 2 } : { atendido: 2, aguardando: 0, pedidos: 1, aguardando_incompleto: true } }) });
+    const t = montar({ rotas: rp }); await folga();
+    t.el('fIr').value = 'LIXA-80'; t.caixa.ir(); await folga();
+    const pr = t.el('produto');
+    assert.ok(pr.innerHTML.includes('<span class="fila" id="filaProd">🛒 em pedidos: 2 (2 atendido — 1 pedido) · ainda conferindo o aguardando no Bling, pode ter mais</span><div class="quem aviso-ag">⏳ conferindo no Bling'), pr.innerHTML.slice(0, 600));
+    assert.strictEqual(t.relogios.filter((r) => r.vivo).length, 1);
+    /* (escondido o produto sem a vez mudar: para) */
+    pr.hidden = true; await t.tique(); await folga();
+    assert.strictEqual(t.relogios.filter((r) => r.vivo).length, 0, 'sem o produto: não pergunta mais');
+    pr.hidden = false; t.el('fIr').value = 'LIXA-80'; t.caixa.ir(); await folga();
+    const n1 = t.pedidos.filter((p) => p.caminho === '/localizacao-produto').length;
+    completo = true; await t.tique(); await folga();
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-produto').length - n1, t.pedidos[t.pedidos.length - 1].url.includes('/localizacao-produto?sku=LIXA-80'), t.el('filaProd').textContent, pr.filhos['.aviso-ag'].removido, t.relogios.filter((r) => r.vivo).length],
+      [1, true, '🛒 em pedidos: 3 (2 atendido · 1 aguardando — 2 pedidos)', 1, 0], 'o produto: completou sozinho'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

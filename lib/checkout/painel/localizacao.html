@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l39 (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
+  LOCALIZAÇÃO (30/11/2026) · build l41 (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
+  l39: (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
   l38: (03/12: a CÂMERA DO CELULAR como leitor — o 📷 ao lado de cada campo de bipar e das quantidades, só no celular)
   l37: (03/12: ACIMA DO BLING — o Lançar e a Contagem Total perguntam antes quando o total do produto no WMS passa do Bling GERAL; fora da área de defeito)
   l36: (03/12: o saldo do Bling (GERAL e DEFEITOS) em cada produto que já está na posição; "contado dia … h"; os botões do produto mais pro centro; o Mapa primeiro e a página inicial; o campo da quantidade com o rótulo maior e a dica)
@@ -870,11 +871,62 @@ function textoFila(f){
   if (f.atendido) partes.push(f.atendido + ' atendido');
   if (f.aguardando) partes.push(f.aguardando + ' aguardando');
   return '🛒 em pedidos: ' + (f.atendido + f.aguardando) + ' (' + partes.join(' · ') + ' — ' + f.pedidos + (f.pedidos === 1 ? ' pedido' : ' pedidos') + ')' +
-    (f.aguardando_incompleto ? ' · o aguardando ainda está chegando do Bling, pode ter mais' : '');
+    (f.aguardando_incompleto ? ' · ainda conferindo o aguardando no Bling, pode ter mais' : '');
 }
+/* 03/12 — o dono, com o print do aviso antigo ("os pedidos no AGUARDANDO ainda estão chegando do Bling — bipe de novo daqui
+   a pouco pra ver completo"): "isso nao faz sentido. Fala pra bipar de novo depois. Pq aparece isso?". Depois de uma
+   atualização do sistema (o servidor reinicia), os pedidos em AGUARDANDO são relidos do Bling aos poucos — 25 por vez, um
+   lote por minuto. O aviso não pede nada ao estoquista: a tela mesma pergunta de novo (vigiarFila) e o "em pedidos" se
+   completa sozinho */
+const AVISO_AG = '⏳ conferindo no Bling os pedidos em AGUARDANDO — o "em pedidos" se atualiza sozinho';
+const AVISO_AG_DESISTIU = '⚠️ não deu pra conferir todos os pedidos em AGUARDANDO no Bling — o "em pedidos" pode estar faltando algum';
 function avisoAguardando(lista){
-  return lista.some((f) => f && f.aguardando_incompleto)
-    ? '<div class="quem">⏳ os pedidos no AGUARDANDO ainda estão chegando do Bling — bipe de novo daqui a pouco pra ver completo</div>' : '';
+  return lista.some((f) => f && f.aguardando_incompleto) ? '<div class="quem aviso-ag">' + AVISO_AG + '</div>' : '';
+}
+/* a cada FILA_DE_NOVO_MS, enquanto a tela for a mesma (vezTela) e o "em pedidos" estiver incompleto: `buscar` pergunta de
+   novo ao servidor e `aplicar` troca SÓ o "em pedidos" e o aviso (o que a pessoa está digitando fica) e diz se ainda falta.
+   Sem resposta do servidor também conta como "ainda falta". Passou de FILA_TENTATIVAS: o aviso diz que pode faltar, sem
+   pedir nada, e para de perguntar */
+const FILA_DE_NOVO_MS = 30000, FILA_TENTATIVAS = 20;
+let vigiaFila = null;
+function vigiarFila(onde, buscar, aplicar, n){
+  clearTimeout(vigiaFila);
+  const vez = vezTela, conta = n || 0;
+  vigiaFila = setTimeout(async () => {
+    if (vez !== vezTela) return;
+    let j = null;
+    try { j = await buscar(); } catch (e) { j = null; }
+    if (vez !== vezTela) return;   /* saíram da tela enquanto o servidor respondia */
+    if (j && !aplicar(j)) return;   /* completou: o aviso já saiu */
+    if (conta + 1 >= FILA_TENTATIVAS) { const a = onde.querySelector('.aviso-ag'); if (a) a.textContent = AVISO_AG_DESISTIU; return; }
+    vigiarFila(onde, buscar, aplicar, conta + 1);
+  }, FILA_DE_NOVO_MS);
+}
+/* troca o "em pedidos" de um lugar da tela (o span da fila) pela fila nova; o aviso sai quando nada mais falta */
+function trocarFila(span, f){
+  if (!span) return;
+  const t = textoFila(f);
+  span.textContent = t; span.hidden = !t;
+}
+function trocarAviso(onde, falta){
+  const a = onde.querySelector('.aviso-ag');
+  if (a && !falta) a.remove();
+}
+/* a posição aberta: cada produto pela dona + SKU (o que está na tela agora — a posição pode ter sido redesenhada) */
+function aplicarFilaLocal(j){
+  if (!atual) return false;   /* a posição saiu da tela (não recarregou depois de um lançamento): nada a completar */
+  if (!Array.isArray(j.itens)) return true;
+  const novo = {};
+  for (const x of j.itens) novo[INV.chaveDona(x)] = x.fila;
+  atual.itens.forEach((x, i) => {
+    const f = novo[INV.chaveDona(x)];
+    if (!f) return;
+    x.fila = f;
+    trocarFila($('fila' + i), f);
+  });
+  const falta = atual.itens.some((x) => x.fila && x.fila.aguardando_incompleto);
+  trocarAviso($('local'), falta);
+  return falta;
 }
 /* 03/12 — SEM RESPOSTA do servidor (a internet do celular caiu, o Wi-Fi do galpão oscilou, o sistema reiniciando numa
    atualização): o navegador só diz "Failed to fetch" (no iPhone, "Load failed") — o dono viu isso na tela. Vira uma frase que
@@ -1017,7 +1069,7 @@ function desenharLocal(){
       '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span></div>' +
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
-      (f ? '<span class="fila">' + esc(f) + '</span>' : '') + '</div>' +
+      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +
       /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
          número": o número é um botão (o toque abre a ✏️ Contagem Total daquele produto) */
       /* a 🏷️ etiqueta do produto (02/12) fica embaixo da quantidade, na coluna da direita: a linha dos botões não cresce */
@@ -1043,6 +1095,11 @@ function desenharLocal(){
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
   semTeclado($('fAdd'));
   saldosDaPosicao();
+  /* (03/12) o "em pedidos" incompleto se completa sozinho, na posição que está na tela */
+  if (it.some((x) => x.fila && x.fila.aguardando_incompleto)) {
+    const cod = e.codigo;
+    vigiarFila($('local'), () => api('/localizacao-ver?codigo=' + encodeURIComponent(cod)), aplicarFilaLocal);
+  } else clearTimeout(vigiaFila);
 }
 
 /* ── lançar produto na posição aberta ── */
@@ -1635,7 +1692,7 @@ async function ondeEsta(q){
     msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-      '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + (f ? '<span class="fila">' + esc(f) + '</span>' : '') + avisoAguardando([j.fila]) +
+      '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + '<span class="fila" id="filaProd"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span>' + avisoAguardando([j.fila]) +
       (b && b.produto ? INV.botaoEtiqueta(p) : j.locais.length ? INV.botaoEtiqueta({ sku: j.codigo || j.sku }) : '') + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
       (b && b.produto ? '<div>' + rotuloSaldo(p) + '<b id="saldoProduto">…</b></div>' : '') + '</div>';
@@ -1655,6 +1712,17 @@ async function ondeEsta(q){
     marcar();
     if (j.locais.length) plantaEm('produto');
     if (b && b.produto) saldoAoVivo(p, 'saldoProduto');
+    /* (03/12) o "em pedidos" incompleto se completa sozinho, no produto que está na tela */
+    if (j.fila && j.fila.aguardando_incompleto) {
+      const url = '/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p);
+      vigiarFila($('produto'), () => api(url), (k) => {
+        if ($('produto').hidden) return false;   /* o produto saiu da tela */
+        if (!k || !k.fila) return true;
+        const falta = !!k.fila.aguardando_incompleto;
+        trocarFila($('filaProd'), k.fila); trocarAviso($('produto'), falta);
+        return falta;
+      });
+    } else clearTimeout(vigiaFila);
     return { ok: true };
   } catch (e) {
     if (vez !== vezTela) return { ok: false, velha: true };
