@@ -711,7 +711,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -800,6 +800,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 0, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) };
       /* 03/12: a posição aberta pede o saldo no Bling dos produtos dela (saldosDaPosicao) — não é envio */
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
+      /* 03/12: antes de lançar, a tela confere o Bling e onde mais o produto está (acimaDoBling) — leitura, não envio */
+      if (/\/localizacao-(produto|saldo)$/.test(caminho)) return { ok: true, status: 200, json: async () => ({ ok: true, locais: [] }) };
       pedidos.push(caminho);
       await new Promise((ok) => soltar.push(ok));
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, item: {}, locais: [], bling: { ok: true, localizacao: 'A-01-01-01' } }) };
@@ -836,6 +838,67 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const l1 = F.lancar(), l2 = F.lancar(); await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/localizacao-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
     soltar.forEach((s) => s()); await Promise.all([l1, l2]); }
+  /* 03/12 — ACIMA DO BLING, PERGUNTA ANTES (o dono: "testei aqui no sku dizia Bling 184. aí testei inserir 200 e deixou mesmo
+     assim. Nesse caso, é legal aparecer uma mensagem pra confirmar, pedir um OK"): o Lançar e a ✏️ Contagem Total comparam o
+     TOTAL do produto no WMS (esta posição + as outras, fora da área de defeito) com o Bling GERAL; passou, a caixa pergunta e
+     o "sim" vai junto ({ acima: { bling, total } }); o "não" não manda nada. Igual ao Bling, abaixo, sem o saldo do Bling, ou
+     na área de defeito ("Só defeitos q tanto faz … deixa eles lançarem livremente"): lança direto, como sempre */
+  { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
+    elems.local = Object.assign(el(), { querySelector: () => subEl });
+    const env = []; let defeito = false, saldoG = { nome: 'GERAL', saldo: 184 };
+    const locais = [{ endereco: 'B-01-01-01', qtd: 50 }, { endereco: 'J-13-01-01', qtd: 9, defeito: true }, { endereco: 'A-01-01-01', qtd: 3 }];
+    respostaFetch = async (u, o) => {
+      const caminho = String(u).replace(/\?.*/, '').replace(/^\/[a-z-]+/, ''), r = (x) => ({ ok: true, status: 200, json: async () => x });
+      if (caminho === '/localizacao-ver') return r({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', qtd: 3, fila: {} }], defeito });
+      if (caminho === '/localizacao-saldo') { env.push('saldo ' + String(u).split('?')[1]); return r({ ok: true, geral: saldoG, defeito: null }); }
+      if (caminho === '/localizacao-produto') { env.push('produto ' + String(u).split('?')[1]); return r({ ok: true, locais }); }
+      if (caminho === '/localizacao-definir') { env.push(JSON.parse(o.body)); return r({ ok: true, item: null, locais: [], bling: { ok: true, mantida: true } }); }
+      return r({ ok: true, produtos: [], itens: [] });
+    };
+    const espera = () => new Promise((ok) => setTimeout(ok, 5));
+    const lancarCom = async (p, v) => { F.escolher(p); await espera(); elems.fQtd.value = v; env.length = 0; await F.lancar(); await espera(); };
+    await F.abrirLocal('A-01-01-01');
+    /* 140 aqui + 50 no B-01 (o J-13 é área de defeito: fora) = 190, o Bling em 184: pergunta; o saldo já lido pelo card vale */
+    await lancarCom({ sku: 'X1', nome: 'Lixa' }, '140');
+    assert.deepStrictEqual([env, elems.caixa.hidden, elems.caixa.className, elems.caixaTit.textContent, elems.caixaSim.textContent], [['produto sku=X1'], false, 'caixa atencao', '⚠️ Mais do que tem no Bling', '✅ Sim, confirmo 140'], 'pergunta antes');
+    assert.ok(elems.caixaTxt.innerHTML.includes('<p>O estoque do <b>Bling GERAL</b> é de <b>184 un.</b> Você está lançando <b>140</b> em <b>A-01-01-01</b> e o WMS já tem <b>50</b> em outras posições: fica com <b>190</b> — <b>6 a mais</b> que o Bling.</p><p><b>Você confirma a inclusão?</b></p>'), elems.caixaTxt.innerHTML);
+    F.fecharCaixa(false); await espera();
+    assert.deepStrictEqual([env.length, elems.caixa.hidden], [1, true], 'o "não": nada mandado');
+    await lancarCom({ sku: 'X1', nome: 'Lixa' }, '140');
+    await F.fecharCaixa(true); await espera();
+    assert.deepStrictEqual(env.filter((x) => typeof x === 'object'), [{ codigo: 'A-01-01-01', sku: 'X1', qtd: 140, produto: { nome: 'Lixa' }, acima: { bling: 184, total: 190 } }], 'o "sim" vai junto do lançamento');
+    assert.ok(/acima do Bling — confirmado/.test(elems.msgAdd.textContent), elems.msgAdd.textContent);
+    /* igual ao Bling (134 + 50 = 184) e abaixo: direto, sem o "acima" */
+    for (const v of ['134', '10']) {
+      await lancarCom({ sku: 'X1', nome: 'Lixa' }, v);
+      assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'object')], [true, [{ codigo: 'A-01-01-01', sku: 'X1', qtd: Number(v), produto: { nome: 'Lixa' } }]], v);
+    }
+    /* sem o saldo do Bling: não dá pra saber — direto (nunca um número chutado) */
+    saldoG = { nome: 'GERAL', saldo: null, erro: 'sem o saldo deste produto no depósito' };
+    await lancarCom({ sku: 'X2', nome: 'Outro' }, '999');
+    assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'object').map((x) => [x.sku, x.qtd, 'acima' in x])], [true, [['X2', 999, false]]], 'sem o Bling: direto');
+    /* a vizinha: o saldo e a contagem DELA */
+    saldoG = { nome: 'GERAL', saldo: 10 };
+    env.length = 0; F.escolher({ sku: 'X3', nome: 'Da GOOD', empresa: 'good', empresa_nome: 'GOOD' }); await espera(); elems.fQtd.value = '20'; await F.lancar(); await espera();
+    assert.deepStrictEqual(env.filter((x) => typeof x === 'string'), ['saldo sku=X3&empresa=good', 'produto sku=X3&empresa=good'], 'no Bling e na contagem da dona (o saldo, o do card)');
+    await F.fecharCaixa(true); await espera();
+    assert.deepStrictEqual(env.filter((x) => typeof x === 'object').map((x) => [x.empresa, x.acima]), [['good', { bling: 10, total: 70 }]]);
+    /* a ✏️ Contagem Total também pergunta */
+    saldoG = { nome: 'GERAL', saldo: 184 };
+    partes['.qc'] = Object.assign(el(), { value: '200' }); env.length = 0;
+    await F.gravarContei(0); await espera();
+    assert.deepStrictEqual([elems.caixa.hidden, elems.caixaSim.textContent, env.filter((x) => typeof x === 'object').length], [false, '✅ Sim, confirmo 200', 0], 'a Contagem Total pergunta');
+    await F.fecharCaixa(true); await espera();
+    assert.deepStrictEqual(env.filter((x) => typeof x === 'object'), [{ codigo: 'A-01-01-01', sku: 'X1', qtd: 200, acima: { bling: 184, total: 250 } }]);
+    /* a tela mudou com a caixa aberta: o "sim" não manda — e diz que não foi */
+    partes['.qc'].value = '300'; env.length = 0;
+    await F.gravarContei(0); await espera();
+    await F.abrirLocal('A-01-01-01'); await F.fecharCaixa(true); await espera();
+    assert.deepStrictEqual([env.filter((x) => typeof x === 'object').length, /X1 NÃO foi lançado em A-01-01-01/.test(elems.msgIr.textContent)], [0, true], elems.msgIr.textContent);
+    /* na área de defeito: nem pergunta, nem olha o Bling */
+    defeito = true; await F.abrirLocal('A-01-01-01');
+    await lancarCom({ sku: 'X1', nome: 'Lixa' }, '999');
+    assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'string').filter((x) => /^produto/.test(x)), env.filter((x) => typeof x === 'object').map((x) => [x.qtd, 'acima' in x])], [true, [], [[999, false]]], 'área de defeito: direto'); }
   /* moveu, mas a posição não recarregou: os números velhos saem da tela com o formulário — Enter de novo não move de novo;
      o inventário recarrega mesmo assim (Codex #1034) */
   { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
@@ -1004,6 +1067,13 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.strictEqual(x.o.defeito, true, 'todo o prédio');
     assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-01-01', sku: 'DEF-9', qtd: 2 })).o.ok, true);
     assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'DEF-9', qtd: 1 })).o.ok, true);
+    /* 03/12 — o "acima do Bling" confirmado (a tela perguntou antes) chega na contagem com quem e quando — menos na área de
+       defeito, onde ninguém pergunta ("Só defeitos q tanto faz, nao precisa confirmar deixa eles lançarem livremente") */
+    { const GEd = GE.criar({ arquivo: path.join(tmp, 'defeito', 'galpao-estoque.json') }), acimaEm = (end) => (GEd.doEndereco(end).itens.find((i) => i.sku === 'AC-1') || {}).acima;
+      assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-02', sku: 'AC-1', qtd: 20, acima: { bling: 15, total: 20 } })).o.ok, true);
+      assert.deepStrictEqual(acimaEm('A-01-01-02'), { bling: 15, total: 20, quem: 'joao', quando: new Date(M.relogio.t).toISOString() }, 'no estoque bom, guardado');
+      assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-01-03', sku: 'AC-1', qtd: 20, acima: { bling: 15, total: 40 } })).o.ok, true);
+      assert.strictEqual(acimaEm('J-13-01-03'), undefined, 'na área de defeito, não'); }
     x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
     assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd, l.defeito]).sort(), [['A-01-01-01', 1, undefined], ['J-13-01-01', 2, true]], 'o lugar que é área de defeito vem marcado');
     x = await M.chama('GET', P + '/localizacao-tudo');

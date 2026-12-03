@@ -356,8 +356,8 @@
   {
    "nome": "e1 contagem nasce sem referência",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "contado_por: texto(o.quem, 60), ref });",
-   "para": "contado_por: texto(o.quem, 60) });"
+   "de": "contado_por: texto(o.quem, 60), ref },",
+   "para": "contado_por: texto(o.quem, 60) },"
   },
   {
    "nome": "e2 não está aqui sem foto",
