@@ -765,7 +765,8 @@ function textoChapaFeita(j){
   const nv = String(j.nivel).padStart(2, '0'), um = j.codigo + '-' + nv + '-01', jt = j.juntou || [];
   if (j.predio && (j.predio.chapas || []).indexOf(j.nivel) >= 0) {
     return '✅ ' + j.codigo + ': o nível ' + nv + ' agora é chapa (um lugar só, o ' + um + ')' +
-      (jt.length ? ' · ' + jt.length + (jt.length === 1 ? ' produto foi' : ' produtos foram') + ' pro ' + um + ' (está no 🕘 Histórico)' : ' · não tinha nada contado no resto do nível') + ' · tire a etiqueta de ' + j.saiu.join(', ');
+      (jt.length ? ' · ' + jt.length + (jt.length === 1 ? ' produto foi' : ' produtos foram') + ' pro ' + um + ' (está no 🕘 Histórico)' : ' · não tinha nada contado no resto do nível') + ' · tire a etiqueta de ' + j.saiu.join(', ') +
+      (j.cadastrou ? ' · imprima a etiqueta do ' + j.cadastrou + ' na aba 🗺️ Mapa' : '');
   }
   return '✅ ' + j.codigo + ': o nível ' + nv + ' voltou a ter ' + (j.predio ? j.predio.aptos : 2) + ' paletes · o que estava contado continua no ' + um + ' · imprima a etiqueta de ' + j.entrou.join(', ') + ' na aba 🗺️ Mapa';
 }

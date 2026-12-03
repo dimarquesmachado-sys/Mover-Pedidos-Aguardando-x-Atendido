@@ -268,7 +268,7 @@
   {
    "nome": "k45 junta sem conferir as duas antes",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "  for (const pc of pecas) { const r = chamar(pc, true); if (!r.ok) return r; }\n",
+   "de": "  for (const pc of pecas) { const r = chamar(pc, true); if (!r.ok) return r; tem += r.juntados.length; }\n",
    "para": ""
   },
   {
@@ -448,8 +448,8 @@
   {
    "nome": "k75 a frase sem a etiqueta que sai",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "' · tire a etiqueta de ' + j.saiu.join(', ');",
-   "para": "'';"
+   "de": "' · tire a etiqueta de ' + j.saiu.join(', ') +\n",
+   "para": "'' +\n"
   },
   {
    "nome": "k76 a frase de desligar sem a etiqueta pra imprimir",
@@ -474,6 +474,48 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "  .chk{display:flex;flex-direction:row;gap:8px;",
    "para": "  .chk{display:flex;gap:8px;"
+  },
+  {
+   "nome": "k80 junta sem cadastrar o 01",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "motivo: 'chapa' }, cadastrarDestino);",
+   "para": "motivo: 'chapa' });"
+  },
+  {
+   "nome": "k81 cadastra o 01 sem ter o que juntar",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  if (tem && typeof preparar === 'function') {",
+   "para": "  if (typeof preparar === 'function') {"
+  },
+  {
+   "nome": "k82 não cadastrou e junta mesmo assim",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (!preparado || preparado.ok !== true) return { ok: false, erro: (preparado && preparado.erro) || 'não deu pra preparar o destino' };\n",
+   "para": ""
+  },
+  {
+   "nome": "k83 a chapa ligada durante o Bling passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const foraDepois = Number(body.qtd) > 0 ? foraDaPlanta(e.endereco.codigo) : null;",
+   "para": "        const foraDepois = null;"
+  },
+  {
+   "nome": "k84 a resposta sem o 01 cadastrado",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (cadastrou) r.cadastrou = cadastrou;",
+   "para": ""
+  },
+  {
+   "nome": "k85 a frase sem imprimir o 01",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      (j.cadastrou ? ' · imprima a etiqueta do ' + j.cadastrou + ' na aba 🗺️ Mapa' : '');",
+   "para": "      '';"
+  },
+  {
+   "nome": "k86 o 01 já cadastrado é cadastrado de novo",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "            if (b.endereco) return { ok: true };\n",
+   "para": ""
   }
  ]
 }

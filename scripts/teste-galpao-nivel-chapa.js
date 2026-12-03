@@ -175,6 +175,7 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
     log.push([quem, o.conferir, o.de, o.para, o.quem, o.motivo]);
     const modo = conta[chave];
     if (modo === 'estoura') throw new Error('caiu');
+    if (modo === 'vazio') return { ok: true, juntados: [], lancamentos: [] };
     if (modo === 'recusa' || (modo === 'recusa-depois' && !o.conferir)) return { ok: false, erro: 'o admin está lançando P2 no Bling agora' };
     return { ok: true, juntados: [{ sku: quem === 'minha' ? 'LIXA' : 'G1', chave: quem === 'minha' ? 'LIXA' : 'G1', de: o.de[0], qtd: 2 }], lancamentos: [] };
   };
@@ -192,6 +193,9 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   assert.deepStrictEqual([s.st, s.obj.ok, s.obj.saiu, s.obj.juntou], [200, true, ['D-03-02-02'], [{ sku: 'LIXA', chave: 'LIXA', de: 'D-03-02-02', qtd: 2 }, { sku: 'G1', chave: 'G1', de: 'D-03-02-02', qtd: 2, empresa: 'GOOD' }]]);
   assert.deepStrictEqual(log, [['minha', true, ['D-03-02-02'], 'D-03-02-01', 'Diego', 'chapa'], ['dela', true, ['D-03-02-02'], 'D-03-02-01', 'Diego', 'chapa'],
     ['minha', false, ['D-03-02-02'], 'D-03-02-01', 'Diego', 'chapa'], ['dela', false, ['D-03-02-02'], 'D-03-02-01', 'Diego', 'chapa']], 'confere as duas antes de juntar em qualquer uma');
+  /* Codex #1106 (P2): o 01 que não estava no cadastro de endereços entra nele ANTES de juntar (senão o Mapeamento não abriria
+     o que foi pra lá) — e a resposta diz, pra imprimir a etiqueta */
+  assert.deepStrictEqual([s.obj.cadastrou, (G.buscar('D-03-02-01').endereco || {}).codigo, (G.buscar('D-03-02-01').endereco || {}).criado_por], ['D-03-02-01', 'D-03-02-01', 'Diego'], 'o 01 cadastrado');
   /* já é chapa: não junta de novo; desligar não mexe no estoque */
   log.length = 0;
   s = await rodar({ acao: 'chapa', codigo: 'D-03', nivel: 2, chapa: true });
@@ -211,6 +215,19 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
     assert.deepStrictEqual([s.st, s.obj.erro, log.length, log.every((x) => x[1] === true), P.aptosNoNivel(P.predio('D-03'), 2)],
       [409, 'não deu pra juntar no D-03-02-01 o que está contado no nível 02 do D-03 (' + motivo + ') — nada foi mudado', chamadas, true, 2], [minha, dela, viz, semPeca].join('/'));
   }
+  /* Codex #1106: sem conseguir cadastrar o 01, nada é juntado (só conferido) e a planta não muda */
+  Object.assign(conta, { minha: 'ok', dela: 'ok', viz: 'ok' }); log.length = 0;
+  const cad = fs.readFileSync(process.env.GALPAO_ENDERECOS_FILE, 'utf8');
+  fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, '{');
+  s = await rodar({ acao: 'chapa', codigo: 'D-05', nivel: 2, chapa: true });
+  assert.deepStrictEqual([s.st, /^não deu pra juntar no D-05-02-01 o que está contado no nível 02 do D-05 \(o cadastro de endereços: .+\) — nada foi mudado$/.test(s.obj.erro), log.map((x) => x[1]), P.aptosNoNivel(P.predio('D-05'), 2)],
+    [409, true, [true, true], 2], JSON.stringify(s.obj));
+  fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, cad);
+  /* sem nada pra juntar, nada é cadastrado (o 01 entra quando a etiqueta dele for impressa, como sempre) */
+  Object.assign(conta, { minha: 'vazio', dela: 'vazio' }); log.length = 0;
+  s = await rodar({ acao: 'chapa', codigo: 'D-05', nivel: 1, chapa: true });
+  assert.deepStrictEqual([s.st, s.obj.juntou, 'cadastrou' in s.obj, G.buscar('D-05-01-01').endereco, log.map((x) => x[1])], [200, [], false, null, [true, true, false, false]], 'nada pra juntar: nada cadastrado');
+  P.mudar({ acao: 'chapa', codigo: 'D-05', nivel: 1, chapa: false }, 'Diego', T0);
   /* a 2ª empresa falha DEPOIS de a 1ª juntar (o disco): diz o que já foi, e a planta não muda */
   Object.assign(conta, { minha: 'ok', dela: 'recusa-depois', viz: 'ok' }); log.length = 0;
   s = await rodar({ acao: 'chapa', codigo: 'D-03', nivel: 2, chapa: true });
@@ -219,7 +236,7 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   /* sem vizinha (empresa sozinha no galpão): só a desta */
   Object.assign(conta, { minha: 'ok', dela: 'ok', viz: null }); log.length = 0;
   s = await rodar({ acao: 'chapa', codigo: 'D-03', nivel: 2, chapa: true });
-  assert.deepStrictEqual([s.st, log.map((x) => x[0]), s.obj.juntou.length], [200, ['minha', 'minha'], 1]);
+  assert.deepStrictEqual([s.st, log.map((x) => x[0]), s.obj.juntou.length, 'cadastrou' in s.obj], [200, ['minha', 'minha'], 1, false], 'o 01 já cadastrado: nada a cadastrar');
   P.mudar({ acao: 'chapa', codigo: 'D-03', nivel: 2, chapa: false }, 'Diego', T0);
   /* o pedido que não vale e a planta ilegível: não junta nada (a planta responde) */
   conta.viz = 'ok';
@@ -251,7 +268,7 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   limpar();
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'D', predioDe: 3, nivelDe: 1, nivelAte: 4, aptos: 2 }).enderecos, 'x');
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'Q', predioDe: 1, nivelDe: 1, nivelAte: 1, aptos: 2 }).enderecos, 'x');   /* (rua fora da planta) */
-  const cache = path.join(tmp, 'girassol-backup-offline'), locBling = [];
+  const cache = path.join(tmp, 'girassol-backup-offline'), locBling = [], kits = [];
   let erroPlanta = null;
   const ctx = {
     prefixo: '/g', marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), readJson: () => null, CACHE_DIR: cache,
@@ -260,6 +277,8 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
     agora: () => T0, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }), produtoDetalhe: async () => null,
     salvarLocalizacao: async (sku, loc) => { locBling.push([sku, loc]); return { ok: true }; }, blingEsperaMs: 300, blingPrazoMs: 2000,
     erroDaPlanta: () => erroPlanta,
+    /* Codex #1106 (P2): o 1º lançamento de um produto pergunta ao Bling se é kit — enquanto isso, o admin liga a chapa */
+    ehKitNoBling: async (sku) => { kits.push(sku); if (sku === 'CORRIDA') P.mudar({ acao: 'chapa', codigo: 'D-03', nivel: 4, chapa: true }, 'Diego', T0); return { kit: false, sabido: true }; },
   };
   const L = R.criar(ctx);
   const chama = async (method, caminho, corpo) => { const res = {}; await L({ headers: { cookie: 'ok' }, corpo }, res, new URL('http://x/g' + caminho), method); return res; };
@@ -270,6 +289,9 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   /* lançar no 02 (a etiqueta velha): recusado, com o lugar certo; o 0 (tirar dele) vale */
   x = await chama('POST', '/localizacao-definir', { codigo: 'D-03-02-02', sku: 'P2', qtd: 5 });
   assert.deepStrictEqual([x.st, x.o.fora, x.o.certo, x.o.erro], [400, true, 'D-03-02-01', 'D-03-02-02 não existe: o nível 02 do D-03 é chapa — um lugar só, o D-03-02-01 (a etiqueta do D-03-02-02 saiu de uso: lance no D-03-02-01)']);
+  kits.length = 0;
+  x = await chama('POST', '/localizacao-definir', { codigo: 'D-03-02-02', sku: 'NOVO-1', qtd: 5 });
+  assert.deepStrictEqual([x.st, x.o.fora, kits], [400, true, []], 'o produto novo na posição que saiu: recusado antes de perguntar ao Bling se é kit');
   x = await chama('POST', '/localizacao-definir', { codigo: 'D-03-09-01', sku: 'P2', qtd: 5 });
   assert.deepStrictEqual([x.st, x.o.erro], [400, 'D-03-09-01 não está cadastrado — imprima a etiqueta em 🏷️ Endereços primeiro'], 'o que nem está cadastrado continua o de sempre');
   x = await chama('POST', '/localizacao-definir', { codigo: 'Q-01-01-02', sku: 'P2', qtd: 1 });
@@ -289,6 +311,10 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   x = await chama('POST', '/localizacao-definir', { codigo: 'D-03-02-01', sku: 'P3', qtd: 2 });
   x = await chama('POST', '/localizacao-desfazer', { id: x.o.lancamento.id });
   assert.strictEqual(x.st, 200, 'o do 01: desfaz');
+  /* Codex #1106 (P2): a chapa ligada ENQUANTO o Bling respondia se é kit — confere de novo depois, e recusa */
+  x = await chama('POST', '/localizacao-definir', { codigo: 'D-03-04-02', sku: 'CORRIDA', qtd: 3 });
+  assert.deepStrictEqual([x.st, x.o.fora, x.o.certo, (await chama('GET', '/localizacao-ver?codigo=D-03-04-02')).o.itens], [400, true, 'D-03-04-01', []], 'a chapa ligada no meio: recusado, nada gravado');
+  P.mudar({ acao: 'chapa', codigo: 'D-03', nivel: 4, chapa: false }, 'Diego', T0);
   /* com a planta mudada ilegível, nada é recusado no escuro */
   erroPlanta = 'ilegível';
   x = await chama('POST', '/localizacao-definir', { codigo: 'D-03-02-02', sku: 'P9', qtd: 1 });
@@ -343,6 +369,8 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   const feita = new Function(fn('textoChapaFeita') + '; return textoChapaFeita;')();
   assert.strictEqual(feita({ codigo: 'D-03', nivel: 2, predio: pr, saiu: ['D-03-02-02'], entrou: [], juntou: [{ sku: 'A' }, { sku: 'B' }] }),
     '✅ D-03: o nível 02 agora é chapa (um lugar só, o D-03-02-01) · 2 produtos foram pro D-03-02-01 (está no 🕘 Histórico) · tire a etiqueta de D-03-02-02');
+  assert.strictEqual(feita({ codigo: 'D-03', nivel: 2, predio: pr, saiu: ['D-03-02-02'], entrou: [], juntou: [{ sku: 'A' }], cadastrou: 'D-03-02-01' }),
+    '✅ D-03: o nível 02 agora é chapa (um lugar só, o D-03-02-01) · 1 produto foi pro D-03-02-01 (está no 🕘 Histórico) · tire a etiqueta de D-03-02-02 · imprima a etiqueta do D-03-02-01 na aba 🗺️ Mapa', 'o 01 cadastrado agora: imprimir');
   assert.strictEqual(feita({ codigo: 'D-03', nivel: 2, predio: pr, saiu: ['D-03-02-02'], entrou: [], juntou: [] }), '✅ D-03: o nível 02 agora é chapa (um lugar só, o D-03-02-01) · não tinha nada contado no resto do nível · tire a etiqueta de D-03-02-02');
   assert.strictEqual(feita({ codigo: 'D-03', nivel: 2, predio: P.predio('D-05'), saiu: [], entrou: ['D-03-02-02'] }),
     '✅ D-03: o nível 02 voltou a ter 2 paletes · o que estava contado continua no D-03-02-01 · imprima a etiqueta de D-03-02-02 na aba 🗺️ Mapa');
