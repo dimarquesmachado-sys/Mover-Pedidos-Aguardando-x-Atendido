@@ -72,7 +72,8 @@ assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, ' background: #12345
 
 /* 02/12 — o DESENHO de verdade mora no repositório (docs/planta-galpao-desenho.html) e a planta da tela é exatamente o que
    o gerador tira dele: quem mexer num sem gerar o outro cai aqui. (O dono, 02/12: os portões na mesma linha, as fileiras
-   C/D e o F-01 recuados, o banheiro acabando junto com o E-01 e o bloco G/H + estacionamento encostado.) */
+   C/D e o F-01 recuados, o banheiro acabando junto com o E-01 e o bloco G/H + estacionamento encostado; 03/12: a parede
+   que sai do banheiro, com o E-01 encostado nela.) */
 { const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '..');
   const r = gerar(fs.readFileSync(path.join(raiz, 'docs', 'planta-galpao-desenho.html'), 'utf8'));
   assert.strictEqual(r.html, fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'planta-galpao.html'), 'utf8'), 'a planta da tela não é a que o desenho do repositório gera: rode node scripts/gerar-planta-tela.js docs/planta-galpao-desenho.html');
@@ -83,7 +84,12 @@ assert.strictEqual(erro(base.concat(caixa(400, 400, 10, 10, ' background: #12345
   const bt = (c) => { const m = new RegExp('data-predio="' + c + '"[^>]*style="left: (\\d+)px; top: (\\d+)px; width: (\\d+)px; height: (\\d+)px"').exec(r.html); return m.slice(1).map(Number); };
   assert.deepStrictEqual([portao[0], portoes[0]], [1005, 1005], 'os portões na mesma linha');
   assert.ok(bt('F-01')[0] + bt('F-01')[2] < portoes[0] && bt('C-01')[0] + bt('C-01')[2] < bt('F-01')[0] && bt('D-02')[0] + bt('D-02')[2] < bt('F-01')[0], 'C-01 e D-02 acabam antes do F-01, e ele antes dos portões');
-  assert.strictEqual(banheiro[0] + banheiro[2], bt('E-01')[0] + bt('E-01')[2] + 2, 'o banheiro acaba junto com o E-01 (a estrutura dele)');
+  /* 03/12 — a parede da frente (o dono: "essa parede vem do banheiro lá de cima, passando atrás do E-01, E-03 … e desce até
+     embaixo"): sai de baixo do banheiro, e o E-01 encosta nela (era "o banheiro acaba junto com o E-01", antes da parede) */
+  const parede = (() => { const m = /aria-label="Parede: do banheiro[^"]*" style="position: absolute; left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px;/.exec(r.html); return m ? m.slice(1).map(Number) : null; })();
+  assert.ok(parede && parede[0] > banheiro[0] && parede[0] + parede[2] < banheiro[0] + banheiro[2] && parede[1] >= banheiro[1] + banheiro[3], 'a parede sai de baixo do banheiro: ' + parede);
+  const fimE01 = bt('E-01')[0] + bt('E-01')[2] + 2;   /* (a estrutura do E-01: o botão + a borda) */
+  assert.ok(parede[0] >= fimE01 && parede[0] - fimE01 <= 2, 'o E-01 encosta na parede: ' + fimE01 + ' → ' + parede[0]);
   assert.ok(estac[0] - (portao[0] + portao[2]) <= 8 && estac[0] > portao[0] + portao[2], 'o estacionamento encostado no portão'); }
 
 console.log('ok — gerador da planta clicável: recorta título/selo/legenda, um botão por prédio (o selo avulso vale pela estrutura), um por rua, e recusa desenho que não entende');

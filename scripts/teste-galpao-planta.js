@@ -294,8 +294,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       }
       /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
       { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
-        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [462, 463, 462, 463], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta) */);
-        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [925, 925, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [463, 464, 463, 464], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta; 03/12: a parede da frente) */);
+        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [927, 927, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
         assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1184 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
@@ -550,6 +550,20 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
        deixou encostado o F-01 no C-01 e D-02" */
     assert.ok(bt['F-01'].y === bt['C-01'].y && Math.abs(baixo('F-01') - baixo('D-02')) <= 2 && bt['F-01'].x - dir('C-01') <= 6, 'o F-01 do C-01 ao D-02, encostado neles: ' + JSON.stringify([bt['F-01'], bt['C-01'], bt['D-02']]));
     assert.ok(bt['E-02'].y === bt['A-01'].y && Math.abs(baixo('E-02') - baixo('B-02')) <= 2 && bt['E-02'].x - dir('A-01') <= 6, 'o E-02 do A-01 ao B-02, encostado neles: ' + JSON.stringify([bt['E-02'], bt['A-01'], bt['B-02']]));
+    /* 03/12 — o dono: "a parte debaixo do expedição e de insumos … e coloquei a parede tb. essa parede vem do banheiro lá de
+       cima, passando atrás do E-01, E-03, aí passa atrás do primeiro portão, depois 2o portão, e desce até embaixo" */
+    const caixaTxt = (re) => { const m = new RegExp('left: (\\d+)px; top: (\\d+)px; width: (\\d+)px; height: (\\d+)px;[^>]*>(?:<[^>]+>)*' + re).exec(tela); return m && { x: +m[1], y: +m[2], w: +m[3], h: +m[4] }; };
+    const par = /aria-label="Parede: do banheiro até embaixo[^"]*" style="position: absolute; left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px/.exec(tela);
+    assert.ok(par, 'a parede da frente');
+    const pd = { x: +par[1], y: +par[2], w: +par[3], h: +par[4] }, ban2 = caixaTxt('BANHEIRO'), portao = caixaTxt('PORTÃO<'), exp = [...tela.matchAll(/left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px;[^>]*>EXPEDIÇÃO</g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] })).sort((a, b) => b.y - a.y)[0], ins = caixaTxt('INSUMOS<');
+    const portoes = [...tela.matchAll(/left: (\d+)px; top: (\d+)px; width: (\d+)px; height: (\d+)px;[^>]*><span[^>]*>PORTÕES</g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] })).sort((a, b) => a.x - b.x);
+    assert.ok(pd.y >= ban2.y + ban2.h && pd.y <= bt['E-01'].y && pd.y + pd.h >= 1070, 'do banheiro (embaixo da passagem) até embaixo: ' + JSON.stringify(pd));
+    assert.ok(dir('E-01') <= pd.x && dir('E-03') <= pd.x && bt['E-01'].x + bt['E-01'].w >= pd.x - 8, 'atrás do E-01 e do E-03 (encostada neles)');
+    assert.ok(portao.x >= pd.x + pd.w && portoes[0].x >= pd.x + pd.w, 'atrás do 1º portão e do 2º (do lado de lá)');
+    assert.ok(exp.x >= dir('D-01') && exp.x + exp.w <= pd.x && exp.y >= bt['D-01'].y - 2 && exp.y + exp.h <= baixo('D-01') + 2, 'a expedição ao lado do D-01, antes da parede: ' + JSON.stringify(exp));
+    assert.ok(ins.x >= pd.x + pd.w && ins.x <= portoes[0].x + portoes[0].w && ins.y >= portoes[0].y + portoes[0].h && ins.y - (portoes[0].y + portoes[0].h) <= 30 && ins.x + ins.w <= portoes[1].x, 'os insumos do lado de lá da parede, logo embaixo do 2º portão: ' + JSON.stringify(ins));
+    const ruaC = /left: (\d+)px; top: 618px; width: (\d+)px; height: 68px;/.exec(tela);
+    assert.ok(+ruaC[1] + +ruaC[2] <= pd.x && seta('C').y > 0, 'a rua C acaba na parede');
     assert.ok(tela.includes('aria-label="Passagem estreita (portinha) pra área das ruas G e H"'), 'a passagem pra G e H');
     const pt = /left: 1005px; top: (\d+)px; width: 34px; height: (\d+)px;[^>]*><span[^>]*>PORTÃO</.exec(tela);
     assert.ok(pt && +pt[2] <= 70 && +pt[1] >= baixo('E-03') && +pt[1] + +pt[2] <= baixo('C-02') + 2, 'o portão da frente do B-01/C-02 com metade do tamanho, depois do E-03: ' + (pt && pt.slice(1)));

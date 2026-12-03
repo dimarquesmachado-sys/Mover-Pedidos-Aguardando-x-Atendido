@@ -80,26 +80,26 @@
   {
    "nome": "m11 o E-03 comprido de novo",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "data-predio=\"E-03\" aria-label=\"E-03\" aria-pressed=\"false\" style=\"left: 978px; top: 358px; width: 54px; height: 84px\"",
-   "para": "data-predio=\"E-03\" aria-label=\"E-03\" aria-pressed=\"false\" style=\"left: 978px; top: 358px; width: 54px; height: 102px\""
+   "de": "data-predio=\"E-03\" aria-label=\"E-03\" aria-pressed=\"false\" style=\"left: 942px; top: 358px; width: 54px; height: 84px\"",
+   "para": "data-predio=\"E-03\" aria-label=\"E-03\" aria-pressed=\"false\" style=\"left: 942px; top: 358px; width: 54px; height: 102px\""
   },
   {
    "nome": "m12 o E-01 sobe até o banheiro (some a passagem)",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 270px; width: 54px; height: 84px\"",
-   "para": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 236px; width: 54px; height: 84px\""
+   "de": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 942px; top: 270px; width: 54px; height: 84px\"",
+   "para": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 942px; top: 236px; width: 54px; height: 84px\""
   },
   {
    "nome": "m15 a passagem larga de novo (o E-01 abaixo do E-02)",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 270px; width: 54px; height: 84px\"",
-   "para": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 978px; top: 302px; width: 54px; height: 84px\""
+   "de": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 942px; top: 270px; width: 54px; height: 84px\"",
+   "para": "data-predio=\"E-01\" aria-label=\"E-01\" aria-pressed=\"false\" style=\"left: 942px; top: 302px; width: 54px; height: 84px\""
   },
   {
    "nome": "m16 a seta da rua E quase na da rua B",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "left: 921px; top: 296px; width: 8px; height: 110px;",
-   "para": "left: 921px; top: 296px; width: 8px; height: 140px;"
+   "de": "left: 902px; top: 296px; width: 8px; height: 110px;",
+   "para": "left: 902px; top: 296px; width: 8px; height: 140px;"
   },
   {
    "nome": "m17 o F-01 passa do D-02 de novo",
