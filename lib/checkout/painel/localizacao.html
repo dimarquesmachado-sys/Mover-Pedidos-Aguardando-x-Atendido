@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l43 (03/12: o NÍVEL EM CHAPA — o desenho do prédio com o nível de um lugar só, "Apto 01 (chapa)", e o aviso na posição que saiu da planta, com o lugar certo)
+  LOCALIZAÇÃO (30/11/2026) · build l45 (03/12: o NÍVEL EM CHAPA — o desenho do prédio com o nível de um lugar só, "Apto 01 (chapa)", e o aviso na posição que saiu da planta, com o lugar certo)
+  l44: (03/12: no card da posição, depois do Bling DEFEITOS, os outros lugares de cada produto no galpão — com toque pra abrir — e o total contado)
   l42: (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
   l41: (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
   l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
@@ -150,6 +151,9 @@
   .lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}   /* 03/12: "o botão imprimir mto grudado ao número vermelho" */
   /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITOS em vermelho */
   .dep-bling{white-space:nowrap} .dep-bling b{margin-left:4px;font-size:19px;font-weight:800;vertical-align:-1px}
+  /* 03/12 — os outros lugares do produto: pequeno, cada lugar inteiro (nunca partido no hífen) e com toque pra abrir */
+  .outro-lugar{white-space:nowrap} .outro-lugar b{color:var(--texto,#e8ecf5)}
+  .outro-lugar .lugar{display:inline;min-height:0;margin:0;padding:0;border:0;background:none;font:inherit;color:#8fb8ff;text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
   .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}
   .dep-defeito{margin-left:2px}
   .item .dep-bling b{font-size:14.5px;vertical-align:0}   /* (03/12) nos produtos da posição, do tamanho dos códigos */
@@ -1128,7 +1132,9 @@ function desenharLocal(){
       '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · <span class="ean-cod">EAN ' + esc(x.ean) + '</span>' : '') +
       /* (o "·" fica grudado no que vem antes — &nbsp; — pra linha que quebra não começar com ele) */
       '&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg' + i + '">…</b></span>' +
-      '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span></div>' +
+      '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span>' +
+      /* 03/12 — os outros lugares do produto no galpão e o total contado (pintarOutrosLocais) */
+      '<span id="pol' + i + '" class="outros-locais" hidden></span></div>' +
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +
@@ -1153,6 +1159,7 @@ function desenharLocal(){
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
   semTeclado($('fAdd'));
   saldosDaPosicao();
+  pintarOutrosLocais();   /* (03/12) onde mais o produto está, e o total no galpão */
   desenharDesfAqui();   /* (03/12) o último lançamento da pessoa NESTA posição, pra desfazer */
   /* (03/12) o "em pedidos" incompleto se completa sozinho, na posição que está na tela */
   if (it.some((x) => x.fila && x.fila.aguardando_incompleto)) {
@@ -1935,10 +1942,26 @@ async function carregarPlanta(){
     if (predioAberto) desenharPredio();
   } catch (e) { msg('msgIr', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
 }
+/* 03/12 — OS OUTROS LUGARES DE CADA PRODUTO DA POSIÇÃO (o dono: "se eu tiver com um produto numa posição, eu consigo no card
+   ver onde tem mais dele e o total em estoque contado"): do estoque contado da tela (o índice), pintado no lugar, sem
+   redesenhar o card (o que está sendo digitado fica). Enquanto o índice recarrega — depois de cada lançamento — a linha some:
+   o número de antes do lançamento estaria errado; sem o índice, também (nunca um total chutado) */
+let tudoEmVoo = false;
+function pintarOutrosLocais(){
+  if (!atual || !Array.isArray(atual.itens)) return;
+  atual.itens.forEach((x, i) => {
+    const el = $('pol' + i);
+    if (!el) return;
+    const r = !tudoEmVoo && indice ? INV.outrosLocais(indice, x, atual.endereco.codigo, atual.defeito) : null;
+    const h = INV.outrosLocaisHtml(r);
+    el.innerHTML = h; el.hidden = !h;
+  });
+}
 /* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
 let vezTudo = 0, vizinhaTudo = null;   /* vizinhaTudo: a outra empresa do galpão, como veio no estoque contado ({ id, nome, erro? }) */
 async function carregarTudo(){
   const vez = ++vezTudo;
+  tudoEmVoo = true; pintarOutrosLocais();
   try {
     const j = await api('/localizacao-tudo');
     if (vez !== vezTudo) return;
@@ -1949,6 +1972,7 @@ async function carregarTudo(){
        fica embaixo do submenu, à vista em qualquer modo, e o prédio/a rua abertos mostram "…" no lugar dos números */
     indice = null; erroTudo = e.message || 'erro'; vizinhaTudo = null;
   }
+  tudoEmVoo = false; pintarOutrosLocais();
   marcar();
   redesenharVista();
   desenharTudo();
