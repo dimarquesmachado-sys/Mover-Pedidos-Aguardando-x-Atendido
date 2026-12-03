@@ -47,6 +47,7 @@
   "} catch (e) { erros++; console.error(`[GOODBKP] erro pedido ${id}:`, e.message); }",
   "let idxStatus = { rodando: false, feitos: 0, eans: 0, em: null, fim: (readJson(EAN_INDEX_STATUS_FILE, {}) || {}).fim || null, erro: null };",
   "idxStatus = { rodando: true, feitos: 0, eans: 0, em: new Date().toISOString(), fim: null, erro: null };",
-  "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim });"
+  "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim });",
+  "if (!idxStatus.abortou) writeJson(EAN_INDEX_FILE, novo);"
  ]
 }

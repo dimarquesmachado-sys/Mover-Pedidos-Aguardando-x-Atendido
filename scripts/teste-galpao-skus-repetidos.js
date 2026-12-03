@@ -169,12 +169,12 @@ const CAT = require('../lib/checkout/rotas-catalogo');
   { const src = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'ciclo-empresa.js'), 'utf8');
     const fn = /  async function indexarCatalogoCompleto\(opcoes\) \{[\s\S]*?\n  \}\n/.exec(src);
     assert.ok(fn, 'não achei a indexação do catálogo');
-    const rodar = async (paginas, falha, statusAntes) => {
+    const rodar = async (paginas, falha, statusAntes, falhaGravar) => {
       const m = {}; if (statusAntes) m.st = JSON.stringify(statusAntes);
       const deps = { blingGet: async (u) => { const pg = Number(/pagina=(\d+)/.exec(u)[1]); return falha === pg ? { ok: false, status: 400 } : { ok: true, data: { data: paginas[pg - 1] || [] } }; },
         produtoDetalhe: async () => null, sleep: async () => {}, ENV: 'T', o: { produtos: {} },
         getPossiveisGtins: (p) => [].concat(p.gtin || []), primeiraImagem: () => null, localizacaoDeProduto: () => '',
-        readJson: (a, pd) => (a in m ? JSON.parse(m[a]) : pd), writeJson: (a, d) => { m[a] = JSON.stringify(d); },
+        readJson: (a, pd) => (a in m ? JSON.parse(m[a]) : pd), writeJson: (a, d) => { if (falhaGravar && a === 'idx') return false; m[a] = JSON.stringify(d); return true; },
         EAN_INDEX_FILE: 'idx', EAN_INDEX_STATUS_FILE: 'st', LOC_LOG_FILE: 'loc', require, console: { warn() {}, log() {} } };
       const nomes = Object.keys(deps);
       const f = new Function(...nomes, 'let idxStatus = { rodando: false, todos_os_skus: ' + !!(statusAntes && statusAntes.todos_os_skus) + ' };\n' + fn[0] + '\nreturn { indexar: indexarCatalogoCompleto, st: () => idxStatus };')(...nomes.map((n) => deps[n]));
@@ -193,6 +193,15 @@ const CAT = require('../lib/checkout/rotas-catalogo');
     /* Codex #1093 (2ª): o mesmo código no gtin e no gtinEmbalagem (vem duas vezes) é UMA chave — o produto deslocado não some */
     r = await rodar([[{ id: 1, codigo: 'DUPLICADO', nome: 'Primeiro', gtin: ['7890000000011', '7890000000011'] }, { id: 2, codigo: 'OUTRO', nome: 'Segundo', gtin: '7890000000011' }]]);
     assert.deepStrictEqual([r.idx['7890000000011'].sku, !!r.idx['sku:DUPLICADO']], ['OUTRO', true], 'o código repetido no mesmo produto conta uma vez só');
+    /* Codex #1093 (4ª): o produto com DOIS EANs que perde um deles pra outro produto continua ligado a ele (`eans` em cada
+       chave dele) — a conferência acha o A da Girassol contra o B da GOOD no código que o B tomou */
+    r = await rodar([[{ id: 1, codigo: 'A', nome: 'Com dois', gtin: ['7890000000011', '7890000000028'] }, { id: 2, codigo: 'B', nome: 'Tomou um', gtin: '7890000000011' }]]);
+    assert.deepStrictEqual([r.idx['7890000000011'].sku, r.idx['7890000000028'].eans, 'eans' in r.idx['7890000000011'], !!r.idx['sku:A']], ['B', ['7890000000011', '7890000000028'], false, false], 'o A segue com os dois códigos na chave que sobrou (o B, com um só, sem a lista)');
+    const r4 = RS.comparar(r.idx, { '7890000000011': { sku: 'B', nome: 'B da GOOD' } });
+    assert.deepStrictEqual([r4.eans.map((e) => [e.ean, e.aqui.sku, e.la.sku]), r4.skus.map((s) => s.sku)], [[['7890000000011', 'A', 'B']], ['B']], 'o caso do Codex: o A contra o B da GOOD no 7890000000011');
+    /* (4ª): a gravação do índice que falha deixa o de antes — e a marca de completo NÃO vem */
+    r = await rodar(pgs, null, { fim: 'x', todos_os_skus: false }, true);
+    assert.deepStrictEqual([r.idx, r.st.todos_os_skus, r.mem.todos_os_skus, r.mem.erro], [null, false, false, 'não consegui gravar o índice novo — o de antes continua'], 'não gravou: sem a marca, com o motivo');
     r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: false });
     assert.deepStrictEqual([r.idx, r.st.todos_os_skus], [null, false], 'abortou: o índice de antes fica, e a marca dele também');
     r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: true });
@@ -204,9 +213,13 @@ const CAT = require('../lib/checkout/rotas-catalogo');
     const Pr = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false }),
       lerIndiceEan: () => JSON.parse(JSON.stringify(idx)), writeJson: (a, d) => { idx = d; }, EAN_INDEX_FILE: 'idx' } });
     Pr.salvarNoIndiceEan({ id: 2, codigo: 'NOVO', nome: 'Novo', gtin: '7890000000011' });
+    assert.ok(!('eans' in idx['7890000000011']), 'um EAN só: sem a lista');
     assert.deepStrictEqual([idx['7890000000011'].sku, idx['sku:VELHO'] && idx['sku:VELHO'].ean], ['NOVO', '7890000000011'], 'o achado fica com o EAN; o de antes, pela chave do SKU');
     Pr.salvarNoIndiceEan({ id: 4, codigo: 'OUTRO', nome: 'Outro', gtin: '7890000000035' });
     assert.ok(idx['7890000000035'].sku === 'OUTRO' && !('sku:COM-DOIS' in idx), 'quem ainda tem outro EAN não ganha chave a mais');
+    /* (4ª): o produto com dois códigos de barras leva os dois em cada chave dele (a regra da indexação completa) */
+    Pr.salvarNoIndiceEan({ id: 7, codigo: 'MULTI', nome: 'Multi', gtin: '7890000000042', gtinEmbalagem: '7890000000059' });
+    assert.deepStrictEqual([idx['7890000000042'].eans, idx['7890000000059'].eans, idx['7890000000059'].ean], [['7890000000042', '7890000000059'], ['7890000000042', '7890000000059'], '7890000000059']);
     /* Codex #1093 (2ª): o MESMO produto (mesmo id) com o SKU trocado no Bling — o que o dono vai fazer na GOOD — não deixa o velho */
     idx = { '7890000000097': { sku: 'VELHO-SKU', nome: 'Renomear', id: 9, kit: false, img: '', ean: '7890000000097' } };
     Pr.salvarNoIndiceEan({ id: 9, codigo: 'NOVO-SKU', nome: 'Renomear', gtin: '7890000000097' });

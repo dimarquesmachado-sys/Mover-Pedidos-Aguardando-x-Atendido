@@ -127,6 +127,12 @@
   "if (!idxStatus.abortou) idxStatus.todos_os_skus = true;",
   "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim, todos_os_skus: !!idxStatus.todos_os_skus });",
   "if (antes && antes.sku && --_chavesDoSku[antes.sku] === 0) {",
-  "for (const e of eans) {"
+  "for (const e of eans) {",
+  "const _todosEans = [...new Set(eans)];",
+  "if (!idxStatus.abortou && !_idxGravado) idxStatus.erro = 'não consegui gravar o índice novo — o de antes continua';",
+  "if (!idxStatus.abortou) _idxGravado = writeJson(EAN_INDEX_FILE, novo) !== false;",
+  "if (_idxGravado) idxStatus.todos_os_skus = true;",
+  "if (_todosEans.length > 1) novo[e].eans = _todosEans;",
+  "let _idxGravado = false;"
  ]
 }
