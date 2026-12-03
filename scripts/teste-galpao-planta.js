@@ -537,7 +537,19 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(Math.max(...alt) <= 1.25 * Math.min(...alt), 'os porta-paletes das fileiras A a D na mesma proporção (nenhum comprido demais): ' + JSON.stringify([Math.min(...alt), Math.max(...alt)]));
     const d = /aria-label="Rua D: [^"]*"[^>]*>(?:(?!<\/svg>).)*?<path d="M (\d+) (\d+) L (\d+) (\d+)" marker-end/.exec(tela);
     assert.ok(d && d[2] === d[4] && +d[3] < +d[1], 'a seta da rua D reta pro fundo do galpão, sem virar: ' + (d && d[0].slice(-60)));
-    assert.ok(bt['E-01'].y >= bt['A-01'].y && baixo('E-03') > bt['B-01'].y && baixo('E-03') < baixo('B-01'), 'o E-01/E-03 desce até o B-01, e em cima dele fica a passagem: ' + JSON.stringify([bt['E-01'], bt['E-03']]));
+    /* 02/12 (depois da prévia) — "reduz um pouco o E-03 e o E-01, ficaram mto compridos e não deixa a seta da Rua E quase
+       colidir com a seta da Rua B. O E-01 ele fica um pouco acima do E-02 entende? a passagem p G e H é um pouco menor do q
+       vc fez, uns 40% menor" */
+    const ban = /top: (\d+)px; width: \d+px; height: (\d+)px;[^>]*>BANHEIRO</.exec(tela), fimBan = +ban[1] + +ban[2];
+    const seta = (r) => { const m = new RegExp('aria-label="Rua ' + r + ':[^"]*"[^>]*style="position: absolute; left: \\d+px; top: (\\d+)px; width: \\d+px; height: (\\d+)px').exec(tela); return { y: +m[1], h: +m[2] }; };
+    assert.ok(bt['E-01'].y < bt['E-02'].y && bt['E-01'].y >= bt['E-02'].y - 30, 'o E-01 começa um pouco acima do E-02: ' + JSON.stringify([bt['E-01'], bt['E-02']]));
+    assert.ok(bt['E-01'].h <= 92 && bt['E-03'].h <= 92, 'o E-01 e o E-03 sem ficar compridos demais: ' + JSON.stringify([bt['E-01'].h, bt['E-03'].h]));
+    assert.ok(bt['E-01'].y - fimBan >= 30 && bt['E-01'].y - fimBan <= 55, 'a passagem pra G/H estreita, entre o banheiro e o E-01: ' + (bt['E-01'].y - fimBan));
+    assert.ok(seta('E').y + seta('E').h <= seta('B').y - 30, 'a seta da rua E acaba longe da seta da rua B: ' + JSON.stringify([seta('E'), seta('B')]));
+    /* "O F-01 é da medida do C-01 ao D-02 … o porta palete E-02 ele pode ser mais encostado aos A-01 e B-02, tipo como vc
+       deixou encostado o F-01 no C-01 e D-02" */
+    assert.ok(bt['F-01'].y === bt['C-01'].y && Math.abs(baixo('F-01') - baixo('D-02')) <= 2 && bt['F-01'].x - dir('C-01') <= 6, 'o F-01 do C-01 ao D-02, encostado neles: ' + JSON.stringify([bt['F-01'], bt['C-01'], bt['D-02']]));
+    assert.ok(bt['E-02'].y === bt['A-01'].y && Math.abs(baixo('E-02') - baixo('B-02')) <= 2 && bt['E-02'].x - dir('A-01') <= 6, 'o E-02 do A-01 ao B-02, encostado neles: ' + JSON.stringify([bt['E-02'], bt['A-01'], bt['B-02']]));
     assert.ok(tela.includes('aria-label="Passagem estreita (portinha) pra área das ruas G e H"'), 'a passagem pra G e H');
     const pt = /left: 1005px; top: (\d+)px; width: 34px; height: (\d+)px;[^>]*><span[^>]*>PORTÃO</.exec(tela);
     assert.ok(pt && +pt[2] <= 70 && +pt[1] >= baixo('E-03') && +pt[1] + +pt[2] <= baixo('C-02') + 2, 'o portão da frente do B-01/C-02 com metade do tamanho, depois do E-03: ' + (pt && pt.slice(1)));
