@@ -122,7 +122,7 @@ const ids = (r) => r.linhas.map((l) => l.id);
     assert.deepStrictEqual([e.ultimoDe('JOAO '), e.ultimoDe('diego'), e.ultimoDe('maria')], [{ ok: true, ultimo: lancB }, { ok: true, ultimo: null }, { ok: true, ultimo: null }]);
     assert.deepStrictEqual([e.desfazer({ quem: 'diego', id: a.referencia.id }), e.desfazer({ quem: 'maria', id: lancB.id })], [NADA, NADA], 'ninguém desfaz o lançamento de outra pessoa');
     /* o id tem que ser o que a tela mostrou; e a trava da aprovação do admin segura */
-    const MUDOU = { ok: false, mudou: true, erro: 'o seu último lançamento agora é outro — confira o que aparece no ↩️ Desfazer e tente de novo' };
+    const MUDOU = { ok: false, mudou: true, erro: 'esse lançamento já não dá pra desfazer (outro lançamento no mesmo produto, ou a aprovação do admin, encerram o desfazer) — confira a lista do ↩️ Desfazer' };
     assert.deepStrictEqual([e.desfazer({ quem: 'joao', id: 'outro' }), e.desfazer({ quem: 'joao' })], [MUDOU, MUDOU]);
     assert.strictEqual(e.travar('pm1'), true);
     assert.deepStrictEqual(e.desfazer({ quem: 'joao', id: lancB.id }), { ok: false, travado: true, erro: 'o admin está lançando este produto no Bling agora — espere uns segundos e lance de novo' });
@@ -202,7 +202,12 @@ const ids = (r) => r.linhas.map((l) => l.id);
     const p2 = e.definir({ endereco: 'A-01-01-01', sku: 'P2', qtd: 8, produto: { nome: 'Parafuso' }, quem: 'bia', agora: T0 + 603000 });
     assert.deepStrictEqual([e.ultimoDe('ana').ultimo.tipo, e.ultimoDe('bia').ultimo.id], ['mover', p2.lancamento.id]);
     const p3 = e.definir({ endereco: 'A-01-01-01', sku: 'P3', qtd: 1, quem: 'bia', agora: T0 + 604000 });
-    assert.deepStrictEqual([e.ultimoDe('bia').ultimo.id, e.desfazer({ quem: 'bia', id: p2.lancamento.id })], [p3.lancamento.id, MUDOU], 'só o ÚLTIMO de cada pessoa');
+    /* 02/12 — A LISTA (o dono: "se deletar mais de 1 item … se abre uma listinha e a pessoa escolhe qual desfazer"): o último
+       é o P3, mas o P2 (outro produto) continua na lista dela, e dá pra desfazer ele sem mexer no P3 */
+    assert.deepStrictEqual([e.ultimoDe('bia').ultimo.id, e.desfaziveisDe('bia').lista.map((x) => x.id), e.desfaziveisDe('bia').ultimo.id], [p3.lancamento.id, [p3.lancamento.id, p2.lancamento.id], p3.lancamento.id]);
+    { const up2 = e.desfazer({ quem: 'bia', id: p2.lancamento.id, agora: T0 + 604500 });
+      assert.deepStrictEqual([up2.ok, up2.desfeito.id, !!readJson(arq).itens['A-01-01-01'].P2, readJson(arq).itens['A-01-01-01'].P3.qtd, e.desfaziveisDe('bia').lista.map((x) => x.id), e.desfazer({ quem: 'bia', id: p2.lancamento.id })],
+        [true, p2.lancamento.id, false, 1, [p3.lancamento.id], MUDOU], 'desfez o de baixo: o P2 saiu da posição, o P3 ficou, e o P2 não se desfaz duas vezes'); }
     /* a aprovação do admin (o Bling já ficou com o número aprovado) e o acerto das referências */
     assert.strictEqual(e.fixarReferencias('p3', 1, T0 + 605000).ok, true);
     assert.deepStrictEqual([e.ultimoDe('bia'), e.ultimoDe('ana').ultimo.tipo], [{ ok: true, ultimo: null }, 'mover'], 'aprovado: não desfaz mais (só o daquele produto)');
@@ -241,6 +246,52 @@ const ids = (r) => r.linhas.map((l) => l.id);
       assert.deepStrictEqual(v.ultimoDe('joao'), { ok: true, ultimo: null });
       const k = v.definir({ endereco: 'A-01-01-01', sku: 'abc', qtd: 2, quem: 'joao', agora: T0 });
       assert.deepStrictEqual([k.lancamento.celulas, v.desfazer({ quem: 'joao', id: k.lancamento.id }).ok, readJson(arqV).itens['A-01-01-01'].ABC], [[{ endereco: 'A-01-01-01', antes: 1, depois: 2 }], true, { sku: 'abc', qtd: 1 }]); }
+
+    /* ── 02/12 — A LISTA DO DESFAZER (o dono: "e se deletar mais de 1 item, tinha q pensar como mostrar, se abre uma
+       listinha e a pessoa escolhe qual desfazer"): os últimos MAX_DESFAZ de cada pessoa, um por produto ── */
+    { const arqL = path.join(tmp, 'b', 'lista.json'), l = GE.criar({ arquivo: arqL }), lanc = [];
+      for (let i = 0; i < GE.MAX_DESFAZ + 2; i++) lanc.push(l.definir({ endereco: 'A-01-01-01', sku: 'L' + i, qtd: i + 1, quem: 'rui', agora: T0 + i * 1000 }).lancamento);
+      const idsDe = (q) => l.desfaziveisDe(q).lista.map((y) => y.id);
+      assert.deepStrictEqual([GE.MAX_DESFAZ, idsDe('RUI '), l.desfaziveisDe('rui').ultimo.id, l.ultimoDe('rui').ultimo.id], [10, lanc.slice(2).reverse().map((x) => x.id), lanc[11].id, lanc[11].id], 'os 10 mais novos, o mais novo primeiro');
+      assert.deepStrictEqual([l.desfazer({ quem: 'rui', id: lanc[0].id }), l.desfazer({ quem: 'rui', id: lanc[1].id })], [MUDOU, MUDOU], 'o que passou dos 10 não se desfaz mais');
+      /* desfazer um do MEIO: só ele volta (o L5 sai da posição), os outros ficam como estão e na lista */
+      const u5 = l.desfazer({ quem: 'rui', id: lanc[5].id, agora: T0 + 99000 });
+      assert.deepStrictEqual([u5.ok, readJson(arqL).itens['A-01-01-01'].L5, readJson(arqL).itens['A-01-01-01'].L6.qtd, readJson(arqL).itens['A-01-01-01'].L11.qtd, idsDe('rui')],
+        [true, undefined, 7, 12, lanc.slice(2).reverse().map((x) => x.id).filter((id) => id !== lanc[5].id)]);
+      assert.deepStrictEqual(l.desfazer({ quem: 'rui', id: lanc[5].id }), MUDOU, 'desfeito, sai da lista (uma vez só)');
+      /* lançou de novo num produto da lista: ele sobe pro topo, uma vez só (o de antes dele não volta mais) */
+      const de8 = l.definir({ endereco: 'A-01-01-01', sku: 'L8', qtd: 50, quem: 'rui', agora: T0 + 100000 }).lancamento;
+      assert.deepStrictEqual([idsDe('rui')[0], idsDe('rui').includes(lanc[8].id), l.desfaziveisDe('rui').lista.filter((x) => x.sku === 'L8').length, idsDe('rui').length], [de8.id, false, 1, 9]);
+      /* outra pessoa lança num produto da lista do Rui (ou o admin aprova um): só AQUELE sai da lista dele */
+      l.definir({ endereco: 'A-01-01-02', sku: 'L9', qtd: 1, quem: 'eva', agora: T0 + 101000 });
+      assert.deepStrictEqual([idsDe('rui').length, idsDe('rui').includes(lanc[9].id), idsDe('eva').length], [8, false, 1]);
+      assert.strictEqual(l.fixarReferencias('L10', 11, T0 + 102000).ok, true);
+      assert.deepStrictEqual([idsDe('rui').length, idsDe('rui').includes(lanc[10].id), l.desfaziveisDe('ninguem')], [7, false, { ok: true, ultimo: null, lista: [] }]);
+      /* o mover entra na lista como os outros */
+      const mv = l.mover({ de: 'A-01-01-01', para: 'A-01-02-02', sku: 'L3', quem: 'rui', agora: T0 + 103000 }).lancamento;
+      assert.deepStrictEqual([idsDe('rui')[0], idsDe('rui').includes(lanc[3].id), l.desfaziveisDe('rui').lista[0].tipo], [mv.id, false, 'mover']);
+      assert.strictEqual(l.desfazer({ quem: 'rui', id: mv.id }).ok, true); }
+    /* o arquivo com o desfazer de ANTES da lista (um objeto só por pessoa): é lido como a lista com ele; o próximo
+       lançamento entra junto (não apaga o de antes) e o de antes ainda se desfaz */
+    { const arqA = path.join(tmp, 'b', 'antes-da-lista.json'), a1 = GE.criar({ arquivo: arqA });
+      const x = a1.definir({ endereco: 'A-01-01-01', sku: 'Q1', qtd: 3, quem: 'joao', agora: T0 });
+      const dd = readJson(arqA); dd.desfaz.joao = dd.desfaz.joao[0]; grava(arqA, dd);   /* como gravava antes: o objeto */
+      assert.ok(!Array.isArray(readJson(arqA).desfaz.joao) && readJson(arqA).desfaz.joao.id === x.lancamento.id);
+      assert.deepStrictEqual([a1.desfaziveisDe('joao').lista.map((y) => y.id), a1.ultimoDe('joao').ultimo.id], [[x.lancamento.id], x.lancamento.id]);
+      const y = a1.definir({ endereco: 'A-01-01-01', sku: 'Q2', qtd: 1, quem: 'joao', agora: T0 + 1000 });
+      assert.deepStrictEqual([a1.desfaziveisDe('joao').lista.map((z) => z.id), Array.isArray(readJson(arqA).desfaz.joao)], [[y.lancamento.id, x.lancamento.id], true]);
+      assert.deepStrictEqual([a1.desfazer({ quem: 'joao', id: x.lancamento.id }).ok, readJson(arqA).itens['A-01-01-01'].Q1, readJson(arqA).itens['A-01-01-01'].Q2.qtd], [true, undefined, 1]);
+      /* lixo no lugar (não é lançamento): fica de fora, não quebra */
+      const de = readJson(arqA); de.desfaz.joao = [null, 7, { id: 'sem-celulas' }].concat(de.desfaz.joao); grava(arqA, de);
+      assert.deepStrictEqual(a1.desfaziveisDe('joao').lista.map((z) => z.id), [y.lancamento.id]); }
+    /* a foto do Bling que chega depois entra no guardado que NÃO é o último da lista */
+    { const arqF = path.join(tmp, 'b', 'foto-lista.json'), f = GE.criar({ arquivo: arqF });
+      const d1 = f.definir({ endereco: 'A-01-02-01', sku: 'R1', qtd: 5, quem: 'diego', agora: T0 });
+      const j1 = f.definir({ endereco: 'A-01-02-01', sku: 'R1', qtd: 7, quem: 'joao', agora: T0 + 1000 });
+      f.definir({ endereco: 'A-01-02-02', sku: 'R2', qtd: 1, quem: 'joao', agora: T0 + 2000 });
+      assert.deepStrictEqual(f.referencia({ sku: 'R1', id: d1.referencia.id, bling: 4 }), { ok: true, achou: 0 });
+      assert.strictEqual(f.desfazer({ quem: 'joao', id: j1.lancamento.id }).ok, true);
+      assert.deepStrictEqual(readJson(arqF).itens['A-01-02-01'].R1.ref, { id: d1.referencia.id, em: iso(T0), bling: 4, fila: null }, 'a foto entrou no guardado de baixo da lista'); }
   }
 
   /* a linha do histórico NÃO gravou: o lançamento vale (e o desfazer também), e a resposta avisa */
@@ -312,7 +363,7 @@ const ids = (r) => r.linhas.map((l) => l.id);
       assert.deepStrictEqual([x.tratou, x.st, x.o], [true, 401, { ok: false, erro: 'precisa estar logado' }], pasta + ' ' + mt + ' ' + c);
     }
     let x = await M.chama('GET', P + '/localizacao-desfazer', 'joao');
-    assert.deepStrictEqual([x.st, x.o], [200, { ok: true, ultimo: null }]);
+    assert.deepStrictEqual([x.st, x.o], [200, { ok: true, ultimo: null, lista: [] }]);
     x = await M.chama('GET', P + '/localizacao-historico', 'joao');
     assert.deepStrictEqual([x.st, x.o], [200, { ok: true, linhas: [], mais: false }]);
     x = await M.chama('POST', P + '/localizacao-desfazer', 'joao', { id: 'x' });
@@ -326,7 +377,7 @@ const ids = (r) => r.linhas.map((l) => l.id);
     assert.deepStrictEqual([x.st, Object.assign({}, lanc, { id: 0 })], [200, { id: 0, tipo: 'contagem', quando: iso(T0 + 60000), quem: 'joao', sku: 'PM1', nome: 'Perna Mecânica', celulas: [{ endereco: 'A-01-01-01', antes: 5, depois: 7 }] }]);
     /* o GET diz o último de QUEM ESTÁ LOGADO — o Diego não tem mais (o João lançou no mesmo produto), a Maria nunca teve */
     assert.deepStrictEqual([(await M.chama('GET', P + '/localizacao-desfazer', 'joao')).o, (await M.chama('GET', P + '/localizacao-desfazer', 'diego')).o, (await M.chama('GET', P + '/localizacao-desfazer', 'maria')).o],
-      [{ ok: true, ultimo: lanc }, { ok: true, ultimo: null }, { ok: true, ultimo: null }]);
+      [{ ok: true, ultimo: lanc, lista: [lanc] }, { ok: true, ultimo: null, lista: [] }, { ok: true, ultimo: null, lista: [] }]);
     /* ninguém desfaz o do outro, nem mandando o id; o id errado, o corpo estragado e a trava do admin recusam sem mexer */
     x = await M.chama('POST', P + '/localizacao-desfazer', 'maria', { id: lanc.id, quem: 'joao' });
     assert.deepStrictEqual([x.st, x.o.nada], [409, true], 'a Maria com o id do João (e dizendo no corpo que é o João: quem é vem da SESSÃO)');
@@ -350,7 +401,7 @@ const ids = (r) => r.linhas.map((l) => l.id);
     assert.deepStrictEqual([M.locBling.length, M.locBling[M.locBling.length - 1][0]], [nBling + 1, 'PM1'], 'subiu a localização do produto de novo');
     { const v = (await M.chama('GET', P + '/localizacao-ver?codigo=A-01-01-01', 'joao')).o.itens[0];
       assert.deepStrictEqual([v.qtd, v.contado_por, v.contado_em], [5, 'diego', iso(T0)], 'a contagem do Diego de volta'); }
-    assert.deepStrictEqual([(await M.chama('GET', P + '/localizacao-desfazer', 'joao')).o, (await M.chama('POST', P + '/localizacao-desfazer', 'joao', { id: lanc.id })).st], [{ ok: true, ultimo: null }, 409]);
+    assert.deepStrictEqual([(await M.chama('GET', P + '/localizacao-desfazer', 'joao')).o, (await M.chama('POST', P + '/localizacao-desfazer', 'joao', { id: lanc.id })).st], [{ ok: true, ultimo: null, lista: [] }, 409]);
     /* o mover pela rota também leva o lançamento, e desfaz */
     x = await M.chama('POST', P + '/localizacao-mover', 'ana', { de: 'A-01-01-01', para: 'A-01-02-02', sku: 'PM1', qtd: 2 });
     assert.deepStrictEqual([x.st, x.o.lancamento.tipo, x.o.lancamento.quem, x.o.lancamento.qtd, x.o.lancamento.celulas], [200, 'mover', 'ana', 2, [{ endereco: 'A-01-01-01', antes: 5, depois: 3 }, { endereco: 'A-01-02-02', antes: 0, depois: 2 }]]);
