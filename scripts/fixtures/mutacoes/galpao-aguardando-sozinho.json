@@ -1,0 +1,136 @@
+{
+ "origem": "O \"em pedidos\" se completa sozinho (03/12 — o dono, com o print do aviso \"bipe de novo daqui a pouco pra ver completo\": \"isso nao faz sentido. Fala pra bipar de novo depois. Pq aparece isso?\")",
+ "_nota": "localizacao.html: avisoAguardando, vigiarFila, trocarFila/trocarAviso, aplicarFilaLocal, o span da fila (posição e produto), os ganchos em desenharLocal e ondeEsta",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o aviso volta a mandar bipar de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const AVISO_AG = '⏳ conferindo no Bling os pedidos em AGUARDANDO — o \"em pedidos\" se atualiza sozinho';",
+   "para": "const AVISO_AG = '⏳ os pedidos no AGUARDANDO ainda estão chegando do Bling — bipe de novo daqui a pouco pra ver completo';"
+  },
+  {
+   "nome": "a2 a posição não pergunta de novo sozinha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    vigiarFila($('local'), () => api('/localizacao-ver?codigo=' + encodeURIComponent(cod)), aplicarFilaLocal);\n",
+   "para": ""
+  },
+  {
+   "nome": "a3 o \"em pedidos\" da posição não troca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    trocarFila($('fila' + i), f);\n",
+   "para": ""
+  },
+  {
+   "nome": "a4 o aviso não sai quando completa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (a && !falta) a.remove();",
+   "para": ""
+  },
+  {
+   "nome": "a5 continua perguntando depois de completar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j && !aplicar(j)) return;   /* completou: o aviso já saiu */",
+   "para": "    if (j) aplicar(j);"
+  },
+  {
+   "nome": "a6 continua perguntando depois de sair da tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela) return;\n    let j = null;",
+   "para": "    let j = null;"
+  },
+  {
+   "nome": "a7 nunca desiste",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (conta + 1 >= FILA_TENTATIVAS) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "a8 desiste sem dizer que pode faltar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const AVISO_AG_DESISTIU = '⚠️ não deu pra conferir todos os pedidos em AGUARDANDO no Bling — o \"em pedidos\" pode estar faltando algum';",
+   "para": "const AVISO_AG_DESISTIU = AVISO_AG;"
+  },
+  {
+   "nome": "a9 pergunta a cada 3 s (o servidor e o Bling)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const FILA_DE_NOVO_MS = 30000, FILA_TENTATIVAS = 20;",
+   "para": "const FILA_DE_NOVO_MS = 3000, FILA_TENTATIVAS = 20;"
+  },
+  {
+   "nome": "a10 desiste com 5",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const FILA_DE_NOVO_MS = 30000, FILA_TENTATIVAS = 20;",
+   "para": "const FILA_DE_NOVO_MS = 30000, FILA_TENTATIVAS = 5;"
+  },
+  {
+   "nome": "a11 sem resposta do servidor para de perguntar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j && !aplicar(j)) return;   /* completou: o aviso já saiu */",
+   "para": "    if (!j || !aplicar(j)) return;"
+  },
+  {
+   "nome": "a12 cada produto achado pela ordem da lista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const f = novo[INV.chaveDona(x)];",
+   "para": "    const f = (j.itens[i] || {}).fila;"
+  },
+  {
+   "nome": "a13 o lugar vazio do \"em pedidos\" à vista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      '<span class=\"fila\" id=\"fila' + i + '\"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +",
+   "para": "      '<span class=\"fila\" id=\"fila' + i + '\">' + esc(f) + '</span></div>' +"
+  },
+  {
+   "nome": "a14 o \"em pedidos\" da posição sem o lugar dele",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      '<span class=\"fila\" id=\"fila' + i + '\"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +",
+   "para": "      (f ? '<span class=\"fila\">' + esc(f) + '</span>' : '') + '</div>' +"
+  },
+  {
+   "nome": "a15 o produto não pergunta de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      vigiarFila($('produto'), () => api(url), (k) => {",
+   "para": "      (() => {})($('produto'), () => api(url), (k) => {"
+  },
+  {
+   "nome": "a16 o \"em pedidos\" do produto não troca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        trocarFila($('filaProd'), k.fila); trocarAviso($('produto'), falta);",
+   "para": "        trocarAviso($('produto'), falta);"
+  },
+  {
+   "nome": "a17 o produto pergunta na rota errada (sem a dona)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      const url = '/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p);",
+   "para": "      const url = '/localizacao-ver?codigo=' + encodeURIComponent(p.sku);"
+  },
+  {
+   "nome": "a18 o texto do \"em pedidos\" incompleto volta ao antigo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "' · ainda conferindo o aguardando no Bling, pode ter mais'",
+   "para": "' · o aguardando ainda está chegando do Bling, pode ter mais'"
+  },
+  {
+   "nome": "a19 completo: o relógio de antes continua",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  } else clearTimeout(vigiaFila);\n}",
+   "para": "  }\n}"
+  },
+  {
+   "nome": "a20 a posição saiu da tela e continua perguntando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!atual) return false;   /* a posição saiu da tela (não recarregou depois de um lançamento): nada a completar */\n",
+   "para": "  if (!atual) return true;\n"
+  },
+  {
+   "nome": "a21 o produto saiu da tela e continua perguntando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        if ($('produto').hidden) return false;   /* o produto saiu da tela */\n",
+   "para": ""
+  }
+ ]
+}
