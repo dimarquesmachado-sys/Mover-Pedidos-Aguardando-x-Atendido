@@ -214,6 +214,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         return gravar.falha ? { ok: false, erro: gravar.falha } : { ok: true, sku, localizacao: loc };
       },
       blingEsperaMs: 300, blingPrazoMs: o.prazo || 2000, envDeposito: o.env, refEsperaMs: o.refEspera, refPrazoMs: o.refPrazo,
+      envDepositoDefeito: o.envDef, depListaMs: o.depLista,
     };
     const h = R.criar(ctx);
     const chama = async (method, caminho, cookie, corpo) => {
@@ -500,6 +501,52 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   { const M = mundo('good-checkout-offline', { semGravar: true, bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } });
     const x = await M.chama('POST', '/good-checkout-offline/localizacao-definir', 'ok', { codigo: 'E-05-04-01', sku: 'sem-gravar', qtd: 1 });
     assert.deepStrictEqual([x.st, x.o.bling], [200, { ok: false, erro: 'a gravação da localização no Bling não está ligada nesta empresa' }]); }
+  /* 03/12 — o saldo do produto POR DEPÓSITO (o card de lançar: "Bling GERAL" em verde, o DEFEITO noutra cor): o FÍSICO do
+     GERAL (a env da contagem) e o do DEFEITO (a env dele); sem a env, o depósito do Bling com esse NOME — um só: nenhum, ou
+     dois, é "sem o depósito" (null), nunca um chute; a lista dos depósitos fica guardada um tempo; os motivos ditos */
+  { const ENV = 'TESTE_SALDO_GERAL', ENVD = 'TESTE_SALDO_DEFEITO', dir = path.join(tmp, 'saldo-dep');
+    const deps = { lista: [{ id: 11, descricao: 'Geral' }, { id: 22, descricao: ' defeito ' }, { id: 33, descricao: 'Defeitos antigos' }], falha: false };
+    const saldo = { 11: { 70: 184 }, 22: { 70: 3 }, 99: { 70: 8 }, 44: { 70: 0 } }, est = { falha: false, parado: false };
+    const M = mundo('girassol-backup-offline', { dir, env: ENV, envDef: ENVD, refPrazo: 400, depLista: 60000,
+      bling: {
+        '/produtos': (p) => { const c = decodeURIComponent(/codigo=([^&]+)/.exec(p)[1]).toUpperCase(); return { ok: true, data: { data: c === 'LAMINA-13' ? [{ id: 70, codigo: 'LAMINA-13' }] : [] } }; },
+        '/depositos': () => (deps.falha ? { ok: false, status: 503 } : { ok: true, data: { data: deps.lista } }),
+        '/estoques/saldos/:id': (p) => { if (est.parado) return new Promise(() => {}); if (est.falha) return { ok: false, status: 503 };
+          const s2 = saldo[/\/estoques\/saldos\/(\d+)/.exec(p)[1]] || {};
+          return { ok: true, data: { data: Object.keys(s2).filter((id) => p.endsWith('idsProdutos[]=' + id)).map((id) => ({ produto: { id: Number(id) }, saldoFisicoTotal: s2[id] })) } }; },
+      } });
+    const P = '/girassol-backup-offline', ler = async (sku) => (await M.chama('GET', P + '/localizacao-saldo?sku=' + encodeURIComponent(sku))).o;
+    const lidas = () => M.chamadas.filter((c) => /^\/(estoques|depositos|produtos\?)/.test(c));
+    delete process.env[ENV]; delete process.env[ENVD];
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 184 }, defeito: { nome: 'DEFEITO', saldo: 3 } }, 'sem as envs: os depósitos do Bling pelo nome (sem diferença de maiúscula e espaço; "Defeitos antigos" não é o DEFEITO)');
+    assert.deepStrictEqual(lidas(), ['/produtos?codigo=lamina-13&limite=100&pagina=1', '/depositos?limite=100', '/estoques/saldos/11?idsProdutos[]=70', '/estoques/saldos/22?idsProdutos[]=70'], 'o produto, a lista dos depósitos, o saldo em cada um');
+    M.chamadas.length = 0; await ler('LAMINA-13');
+    assert.deepStrictEqual(lidas().filter((c) => c.startsWith('/depositos')), [], 'a lista dos depósitos ficou guardada');
+    /* com as envs: os depósitos delas (o GERAL é o MESMO da contagem e da aprovação); zero é saldo */
+    process.env[ENV] = '99'; process.env[ENVD] = '44'; M.chamadas.length = 0;
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 8 }, defeito: { nome: 'DEFEITO', saldo: 0 } });
+    assert.deepStrictEqual(lidas(), ['/produtos?codigo=lamina-13&limite=100&pagina=1', '/estoques/saldos/99?idsProdutos[]=70', '/estoques/saldos/44?idsProdutos[]=70'], 'com as envs a lista dos depósitos nem é lida');
+    /* passou o tempo: a lista é lida de novo — dois DEFEITO (ou nenhum GERAL) não viram chute */
+    delete process.env[ENV]; delete process.env[ENVD];
+    deps.lista = [{ id: 22, descricao: 'DEFEITO' }, { id: 23, descricao: 'Defeito' }, { id: 12, descricao: 'Geral 2' }]; M.relogio.t += 60001;
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: null, defeito: null }, 'sem o depósito: null, nunca o primeiro que achou');
+    /* a lista dos depósitos não veio: o motivo (o da env continua lido) */
+    process.env[ENV] = '99'; deps.falha = true; M.relogio.t += 60001;
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 8 }, defeito: { nome: 'DEFEITO', saldo: null, erro: 'não consegui ler os depósitos do Bling' } });
+    /* sem o saldo do produto no depósito; o Bling fora; o produto que o Bling não tem; sem o SKU; o Bling parado */
+    deps.falha = false; deps.lista = [{ id: 22, descricao: 'DEFEITO' }]; saldo[22] = {}; M.relogio.t += 60001;
+    assert.deepStrictEqual((await ler('lamina-13')).defeito, { nome: 'DEFEITO', saldo: null, erro: 'sem o saldo deste produto no depósito' });
+    est.falha = true;
+    assert.deepStrictEqual((await ler('lamina-13')).geral, { nome: 'GERAL', saldo: null, erro: 'não consegui ler o saldo no Bling (HTTP 503)' });
+    est.falha = false;
+    const nx = await ler('nao-tem');
+    assert.ok(nx.ok === false && /não encontrado no Bling/.test(nx.erro), JSON.stringify(nx));
+    const sx = await M.chama('GET', P + '/localizacao-saldo?sku=%20');
+    assert.deepStrictEqual([sx.st, sx.o], [400, { ok: false, erro: 'falta o SKU' }]);
+    est.parado = true;
+    const px = await ler('lamina-13');
+    assert.deepStrictEqual(px, { ok: false, erro: 'o Bling não respondeu em 0 s' }, 'o Bling parado não segura a tela: o prazo');
+    est.parado = false; delete process.env[ENV]; }
   /* a FOTO do Bling na hora da contagem (revisão de 30/11): depois de gravar, o saldo no depósito da empresa e a fila
      de pedidos daquela hora ficam na contagem — pelo id guardado (1 chamada) ou achando pelo código; sem depósito, Bling
      fora ou parado, o motivo fica; a resposta não espera um Bling parado; kit recusado e mover não leem o Bling */
@@ -606,7 +653,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const doc = { getElementById: (id) => elems[id] || (elems[id] = el()), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -665,6 +712,25 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, erro: 'x' }) });
     await F.saldoAoVivo('C', 'saldoW');
     assert.strictEqual(elems.saldoW.textContent, '—', 'sem saldo: traço, nunca número velho'); }
+  /* 03/12 — o saldo POR DEPÓSITO no card de lançar: a resposta de um produto não escreve no card de outro (o mesmo SKU da
+     vizinha é OUTRO produto); sem o número, traço com o motivo; empresa sem o DEFEITO, a parte dele some */
+  { for (const k of ['saldoGeral', 'saldoDefeito', 'linhaDefeito']) elems[k] = el();
+    const fila = []; respostaFetch = (u) => new Promise((ok) => fila.push({ u: String(u), soltar: (j) => ok({ ok: true, status: 200, json: async () => j }) }));
+    const pG = F.saldoDepositos({ sku: 'D1', empresa: 'good' }), pL = F.saldoDepositos({ sku: 'D1' });
+    await new Promise((ok) => setTimeout(ok, 5));
+    assert.deepStrictEqual(fila.map((x) => x.u.replace(/^\/[a-z-]+/, '')), ['/localizacao-saldo?sku=D1&empresa=good', '/localizacao-saldo?sku=D1']);
+    fila[1].soltar({ ok: true, geral: { saldo: 5 }, defeito: { saldo: 0 } }); await pL;
+    fila[0].soltar({ ok: true, geral: { saldo: 99 }, defeito: null }); await pG;
+    assert.deepStrictEqual([elems.saldoGeral.textContent, elems.saldoDefeito.textContent, elems.linhaDefeito.hidden], ['5', '0', false], 'a resposta do D1 da GOOD não escreveu no card do D1 da Girassol (e zero é saldo)');
+    respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, geral: { nome: 'GERAL', saldo: null, erro: 'sem o saldo deste produto no depósito' }, defeito: null }) });
+    await F.saldoDepositos({ sku: 'D2' });
+    assert.deepStrictEqual([elems.saldoGeral.textContent, elems.saldoGeral.title, elems.linhaDefeito.hidden], ['—', 'sem o saldo deste produto no depósito', true]);
+    respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, erro: 'o Bling não respondeu em 20 s' }) });
+    await F.saldoDepositos({ sku: 'D3' });
+    assert.deepStrictEqual([elems.saldoGeral.textContent, elems.saldoGeral.title, elems.linhaDefeito.hidden], ['—', '⚠️ o Bling não respondeu em 20 s', true], 'o Bling fora: traço, e o motivo');
+    respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, geral: null, defeito: { nome: 'DEFEITO', saldo: 3 } }) });
+    await F.saldoDepositos({ sku: 'D4' });
+    assert.deepStrictEqual([elems.saldoGeral.textContent, elems.saldoGeral.title, elems.saldoDefeito.textContent, elems.linhaDefeito.hidden], ['—', 'esta empresa não tem o depósito GERAL no Bling', '3', false]); }
   /* um envio por vez (Codex #1020): mover 2 de 10 com dois cliques antes da resposta NÃO move 4 */
   { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
     elems.local = Object.assign(el(), { querySelector: () => subEl });
@@ -708,7 +774,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* o lançar também */
     F.escolher({ sku: 'X1', ean: '7890000000001' }); elems.fQtd.value = '3';
     const l1 = F.lancar(), l2 = F.lancar(); await new Promise((ok) => setTimeout(ok, 10));
-    assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/contagem-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
+    assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/localizacao-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
     soltar.forEach((s) => s()); await Promise.all([l1, l2]); }
   /* moveu, mas a posição não recarregou: os números velhos saem da tela com o formulário — Enter de novo não move de novo;
      o inventário recarrega mesmo assim (Codex #1034) */
@@ -850,9 +916,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([comAFichaDeHoje, recebeu.slice(0, 2).map((c) => c.prefixo)], [2, ['/girassol-backup-offline', '/good-checkout-offline']], 'com a ficha de hoje a Localização só é montada pra Girassol e pra GOOD (a AMB está com o galpão desligado)');
     assert.ok(recebeu.every((c) => typeof c.salvarLocalizacao === 'function'), 'a gravação da localização é a do rotas-separacao');
     assert.ok(/salvarLocalizacao: _rotasSeparacao\.salvarLocalizacao,/.test(ro), 'a MESMA gravação do /salvar-localizacao');
-    assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.sitAguardando, typeof c.ehKitNoBling, c.blingGet === P.blingGet, c.produtoDetalhe === P.produtoDetalhe, c.CACHE_DIR, c.MANIFEST_FILE, c.CONFERIDOS_FILE, c.PAUSA_MS, c.envDeposito]),
-      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL'], ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL'],
-       ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação) — a da AMB, religada');
+    assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.sitAguardando, typeof c.ehKitNoBling, c.blingGet === P.blingGet, c.produtoDetalhe === P.produtoDetalhe, c.CACHE_DIR, c.MANIFEST_FILE, c.CONFERIDOS_FILE, c.PAUSA_MS, c.envDeposito, c.envDepositoDefeito]),
+      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL', 'GIRABKP_DEPOSITO_DEFEITO'], ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL', 'GOODBKP_DEPOSITO_DEFEITO'],
+       ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL', 'AMBBKP_DEPOSITO_DEFEITO']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação; o DEFEITO de cada empresa, no card de lançar) — a da AMB, religada');
   }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));
