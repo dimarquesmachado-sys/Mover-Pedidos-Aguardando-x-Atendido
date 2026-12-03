@@ -1,0 +1,164 @@
+{
+ "origem": "O mesmo SKU (ou EAN) nas duas empresas do galpão (02/12 — o dono: \"eu só preciso da sua ajuda pra checar se tem SKU igual. se tiver, precisava já saber quais e de repente vejo de alterar o SKU da GOOD\"; Codex #1093: o índice guarda todo produto, mesmo o que divide o EAN com outro da mesma empresa)",
+ "testes": [
+  "scripts/teste-galpao-skus-repetidos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 SKU com caixa diferente não casa",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "const k = sku.toUpperCase();",
+   "para": "const k = sku;"
+  },
+  {
+   "nome": "s2 não diz se o EAN também é o mesmo",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "mesmo_ean: pa.eans.some((e) => pb.eans.includes(e))",
+   "para": "mesmo_ean: true"
+  },
+  {
+   "nome": "s3 o mesmo SKU com o mesmo EAN entra de novo na lista do EAN",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "      if (ka === kb) continue;",
+   "para": "      ;"
+  },
+  {
+   "nome": "s4 índice vazio passa como 'nenhum repetido'",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "    if (vazio) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "s5 sem a trava de admin",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (ctx.souAdmin(String(sess.nome || sess || '')) !== true) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s6 célula da planilha vira fórmula",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (/^[=+\\-@\\t]/.test(s)) s = \"'\" + s;",
+   "para": ""
+  },
+  {
+   "nome": "s7 o kit não vem marcado",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "if (it.kit === true) p.kit = true;",
+   "para": ""
+  },
+  {
+   "nome": "s8 a ficha que falha estoura",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "try { v = ctx.vizinha(); } catch (e) { v = null; }",
+   "para": "v = ctx.vizinha();"
+  },
+  {
+   "nome": "s9 o catálogo não se apresenta com o índice",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    indice: () => lerIndiceEan(),\n",
+   "para": ""
+  },
+  {
+   "nome": "s10 a rota depois da aprovação (que responde 404 a ela)",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasGalpaoSkusRepetidos(req, res, urlObj, method)) return true;\n    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n",
+   "para": "    if (await _rotasGalpaoAprovar(req, res, urlObj, method)) return true;\n    if (await _rotasGalpaoSkusRepetidos(req, res, urlObj, method)) return true;\n"
+  },
+  {
+   "nome": "s11 a tela não chama a rota",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "const j = await api('/galpao-aprovar-skus-repetidos');",
+   "para": "const j = await api('/galpao-aprovar-lista');"
+  },
+  {
+   "nome": "s12 sem a regra de admin da aprovação na montagem",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "prefixo, json, validarSessao, souAdmin: _souAdminGalpao, lerIndiceEan, getIdxStatus, nome: cfg.nomeCurto,",
+   "para": "prefixo, json, validarSessao, souAdmin: () => true, lerIndiceEan, getIdxStatus, nome: cfg.nomeCurto,"
+  },
+  {
+   "nome": "s13 a indexação deixa o produto do EAN repetido sem chave",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (antes && antes.sku && --_chavesDoSku[antes.sku] === 0) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s14 a gravação da busca deixa o produto do EAN repetido sem chave",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "if (antes && antes.sku && antes.sku !== comMarca.sku && String(antes.id) !== String(comMarca.id) && !Object.keys(idx).some((k) => idx[k] && idx[k].sku === antes.sku)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s15 a indexação completa não marca o índice como completo",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    if (_idxGravado) idxStatus.todos_os_skus = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "s16 não avisa do índice velho da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "    if (!completo(() => typeof v.catalogo.indiceCompleto === 'function' && v.catalogo.indiceCompleto())) incompleto.push(v.nome);\n",
+   "para": ""
+  },
+  {
+   "nome": "s17 o catálogo não diz se o índice é completo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    indiceCompleto: () => ((typeof getIdxStatus === 'function' && getIdxStatus()) || {}).todos_os_skus === true,\n",
+   "para": ""
+  },
+  {
+   "nome": "s18 o EAN do produto que ficou pela chave do SKU não conta",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "    for (const x of [/^\\d+$/.test(chave) ? chave : '', it.ean].concat(Array.isArray(it.eans) ? it.eans : [])) {",
+   "para": "    for (const x of [/^\\d+$/.test(chave) ? chave : ''].concat(Array.isArray(it.eans) ? it.eans : [])) {"
+  },
+  {
+   "nome": "s19 a 2ª vez do mesmo código no produto conta a chave duas vezes",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (antes && antes.sku && --_chavesDoSku[antes.sku] === 0) {",
+   "para": "if (antes && antes.sku && antes.sku !== sku && --_chavesDoSku[antes.sku] === 0) {"
+  },
+  {
+   "nome": "s21 o produto renomeado deixa o SKU velho",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": " && String(antes.id) !== String(comMarca.id) && !Object.keys(idx)",
+   "para": " && !Object.keys(idx)"
+  },
+  {
+   "nome": "s22 só o dono da chave do EAN entra na comparação do EAN",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "      porEan.get(ean).add(k);",
+   "para": "      if (!porEan.get(ean).size) porEan.get(ean).add(k);"
+  },
+  {
+   "nome": "s23 a comparação não conta os outros EANs do produto (o código que outro tomou)",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "    for (const x of [/^\\d+$/.test(chave) ? chave : '', it.ean].concat(Array.isArray(it.eans) ? it.eans : [])) {",
+   "para": "    for (const x of [/^\\d+$/.test(chave) ? chave : '', it.ean]) {"
+  },
+  {
+   "nome": "s24 a indexação não guarda os EANs do produto em cada chave",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "              if (_todosEans.length > 1) novo[e].eans = _todosEans;\n",
+   "para": ""
+  },
+  {
+   "nome": "s25 a gravação da busca não guarda os EANs do produto",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "todos.length > 1 ? { eans: todos } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "s26 a gravação do índice que falha marca como completo",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    if (_idxGravado) idxStatus.todos_os_skus = true;",
+   "para": "    if (!idxStatus.abortou) idxStatus.todos_os_skus = true;"
+  },
+  {
+   "nome": "s27 a gravação do índice que falha não diz",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    if (!idxStatus.abortou && !_idxGravado) idxStatus.erro = 'não consegui gravar o índice novo — o de antes continua';",
+   "para": ""
+  }
+ ]
+}
