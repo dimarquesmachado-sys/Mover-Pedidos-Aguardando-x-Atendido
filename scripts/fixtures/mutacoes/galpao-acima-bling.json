@@ -198,6 +198,12 @@
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
    "de": ".tag.acima{background:#4a2c0a;color:#ffc27a}",
    "para": ".tag.acima{}"
+  },
+  {
+   "nome": "l15 o card não guarda o saldo que leu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (j.ok && numSaldo(j.geral) != null) saldoLido.set(chave, { n: numSaldo(j.geral), em: Date.now() });   /* (03/12) o Lançar compara com ele — acimaDoBling */\n",
+   "para": ""
   }
  ]
 }
