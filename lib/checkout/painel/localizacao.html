@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l38 (03/12: a CÂMERA DO CELULAR como leitor — o 📷 ao lado de cada campo de bipar e das quantidades, só no celular)
+  LOCALIZAÇÃO (30/11/2026) · build l39 (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
+  l38: (03/12: a CÂMERA DO CELULAR como leitor — o 📷 ao lado de cada campo de bipar e das quantidades, só no celular)
   l37: (03/12: ACIMA DO BLING — o Lançar e a Contagem Total perguntam antes quando o total do produto no WMS passa do Bling GERAL; fora da área de defeito)
   l36: (03/12: o saldo do Bling (GERAL e DEFEITOS) em cada produto que já está na posição; "contado dia … h"; os botões do produto mais pro centro; o Mapa primeiro e a página inicial; o campo da quantidade com o rótulo maior e a dica)
   l35: (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
@@ -830,6 +831,7 @@ function semTeclado(c){
   c.dataset.semTeclado = '1';
   c.setAttribute('inputmode', 'none');
   c.addEventListener('pointerdown', () => {
+    c.style.fontSize = '';   /* (03/12) a letra encolhida pro código caber volta ao normal pra digitar */
     /* já estava com o foco (posto pela tela, sem teclado): solta e pega de novo, agora pedindo o teclado — dentro do toque */
     const focado = document.activeElement === c;
     if (focado) c.blur();
@@ -837,6 +839,10 @@ function semTeclado(c){
     if (focado) c.focus();
   });
   c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
+  /* 03/12 — a primeira letra depois do bipe diz se emendou no que estava ou entrou no lugar (lerCampo) */
+  c.addEventListener('beforeinput', (ev) => notarEmenda(c, ev));
+  /* 03/12 — voltou pro campo com o último bipado ainda nele: seleciona tudo (o próximo bipe entra no lugar) */
+  c.addEventListener('focus', () => { if (c.dataset.lido && c.value === c.dataset.lido) setTimeout(() => { if (document.activeElement === c) c.select(); }, 0); });
   /* 03/12 — e o 📷: a câmera do celular como leitor (camera-galpao.js — só no celular) */
   if (typeof botaoCamera === 'function') botaoCamera(c);
 }
@@ -870,20 +876,61 @@ function avisoAguardando(lista){
   return lista.some((f) => f && f.aguardando_incompleto)
     ? '<div class="quem">⏳ os pedidos no AGUARDANDO ainda estão chegando do Bling — bipe de novo daqui a pouco pra ver completo</div>' : '';
 }
+/* 03/12 — SEM RESPOSTA do servidor (a internet do celular caiu, o Wi-Fi do galpão oscilou, o sistema reiniciando numa
+   atualização): o navegador só diz "Failed to fetch" (no iPhone, "Load failed") — o dono viu isso na tela. Vira uma frase que
+   o estoquista entende, e o erro vem MARCADO (semRede): quem engolia a falha da busca no Bling como "não achei" não pode
+   dizer "não achei" quando nem perguntou */
+const SEM_REDE = 'sem resposta do servidor — confira a internet do celular e tente de novo';
 async function api(caminho, corpo){
-  const r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
-    : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
   if (r.status === 401) throw new Error('a sessão caiu — entre de novo no checkout e volte aqui');
   if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
   return j;
 }
 
+/* 03/12 — O QUE FOI BIPADO FICA NO CAMPO. O dono: "o ideal era aparecer o código ali no campinho da busca, o funcionário ter
+   certeza de que o texto tá batendo com o que ele bipou". Antes o campo esvaziava a cada bipe. Agora o código fica lá,
+   SELECIONADO: o próximo bipe (ou o que a pessoa digitar) entra no lugar dele. Se a seleção se perdeu e o leitor escreveu
+   DEPOIS do que estava, o que já estava sai na hora de ler — nunca vira "LOC-A…LOC-B…".
+   Codex #1101: "começa com o que estava" NÃO basta pra saber — trocar a rua "A" pelo prédio "A-02", ou refinar "LIXA" pra
+   "LIXA-80", também começa igual. Quem diz é a PRIMEIRA letra que entrou depois do bipe (`emendou`): entrou com o cursor
+   no FIM do texto guardado, sem nada selecionado → emendou; entrou no lugar da seleção (ou no meio) → é texto novo. A
+   câmera troca o valor inteiro, sem letra nenhuma: texto novo */
+function lerCampo(c){
+  const v = String(c.value || '').trim(), ant = c.dataset.lido || '';
+  return ant && c.dataset.emendou === '1' && v.length > ant.length && v.toUpperCase().startsWith(ant.toUpperCase()) ? v.slice(ant.length).trim() : v;
+}
+function notarEmenda(c, ev){
+  /* só LETRA decide: o Enter que manda a busca (insertLineBreak) chega depois do bipe ser guardado e não é emenda de nada */
+  if (!c.dataset.lido || c.dataset.emendou || !(ev && /^insert(Text|ReplacementText|FromPaste|CompositionText)$/.test(String(ev.inputType || '')))) return;
+  const n = String(c.value || '').length;
+  c.dataset.emendou = c.value === c.dataset.lido && c.selectionStart === n && c.selectionEnd === n ? '1' : '0';
+}
+function guardarLido(c, t){
+  c.value = t; c.dataset.lido = t; c.dataset.emendou = '';
+  caberNoCampo(c);
+  if (document.activeElement === c && typeof c.select === 'function') c.select();
+}
+/* o código INTEIRO à vista: no celular o campo é estreito e o EAN (13 dígitos) ou a etiqueta (LOC-D-03-04-02) passavam da
+   borda — a pessoa via "7898693940" e não tinha como conferir. A letra diminui até caber (até 11px); a pessoa tocando pra
+   digitar, ou o leitor escrevendo, ela volta ao tamanho de sempre (semTeclado) */
+function caberNoCampo(c){
+  c.style.fontSize = '';
+  if (!(c.clientWidth > 0) || typeof getComputedStyle !== 'function') return;
+  let t = parseFloat(getComputedStyle(c).fontSize) || 0;
+  while (c.scrollWidth > c.clientWidth && t > 11) { t -= 1; c.style.fontSize = t + 'px'; }
+}
+
 /* ── o campo de cima: posição (LOC-…) ou produto ── */
 async function ir(){
-  const t = $('fIr').value.trim();
+  const t = lerCampo($('fIr'));
   if (!t) return;
-  $('fIr').value = '';
+  guardarLido($('fIr'), t);
   detalheEm(null);   /* bipado/digitado: o card no lugar de sempre, embaixo do campo (não dentro do mapa) */
   if (ehPosicao(t)) { abrirLocal(t, true); return; }
   /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre. Antes de a planta chegar não dá
@@ -1000,15 +1047,16 @@ function desenharLocal(){
 
 /* ── lançar produto na posição aberta ── */
 async function buscarProduto(){
-  const q = $('fAdd').value.trim();
+  const q = lerCampo($('fAdd'));
   if (!q) return;
-  if (ehPosicao(q)) { $('fAdd').value = ''; abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */
+  guardarLido($('fAdd'), q);   /* (03/12) o bipado fica no campo, selecionado */
+  if (ehPosicao(q)) { abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = ''; $('nAdd').textContent = '';
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
-    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);
+    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
     if (vez !== vezTela) return;
-    if (j && j.produto) { $('fAdd').value = ''; msg('msgAdd', ''); escolher(j.produto); return; }
+    if (j && j.produto) { msg('msgAdd', ''); escolher(j.produto); return; }
     if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     const n = await api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q));
     if (vez !== vezTela) return;
@@ -1577,7 +1625,9 @@ async function ondeEsta(q){
   const vez = ++vezTela;
   msg('msgIr', 'procurando ' + q + '…');
   try {
-    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);
+    /* (03/12) a busca no Bling que FALHA no servidor não derruba (mostra o que está contado com esse código); sem resposta
+       do servidor é outra coisa — não dá pra dizer "não achei" */
+    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
     if (vez !== vezTela) return { ok: false, velha: true };
     const p = b && b.produto ? b.produto : { sku: q };
     const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
@@ -1608,6 +1658,8 @@ async function ondeEsta(q){
     return { ok: true };
   } catch (e) {
     if (vez !== vezTela) return { ok: false, velha: true };
+    /* (03/12) o produto da busca ANTERIOR não fica embaixo do aviso — parecia o resultado desta */
+    esquecerProduto();
     msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };
   }
 }

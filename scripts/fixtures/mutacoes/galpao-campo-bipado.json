@@ -1,0 +1,129 @@
+{
+ "origem": "O bipado fica no campo e o erro de rede vira frase (03/12 — o dono: \"o ideal era aparecer o código ali no campinho da busca, o funcionário ter certeza de que o texto tá batendo com o que ele bipou. E se tiver algum erro, aparecer alguma mensagenzinha de erro ali também na tela\")",
+ "_nota": "localizacao.html: lerCampo/guardarLido, ir, buscarProduto, o foco do semTeclado, api (SEM_REDE) e ondeEsta",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 o campo de cima esvazia de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  guardarLido($('fIr'), t);",
+   "para": "  $('fIr').value = '';"
+  },
+  {
+   "nome": "b2 o campo da posição esvazia de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  guardarLido($('fAdd'), q);   /* (03/12) o bipado fica no campo, selecionado */\n",
+   "para": ""
+  },
+  {
+   "nome": "b3 o bipe depois do que estava vira um código só",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return ant && c.dataset.emendou === '1' && v.length > ant.length && v.toUpperCase().startsWith(ant.toUpperCase()) ? v.slice(ant.length).trim() : v;",
+   "para": "return v;"
+  },
+  {
+   "nome": "b4 a seleção não fica (o próximo bipe gruda no fim)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (document.activeElement === c && typeof c.select === 'function') c.select();\n",
+   "para": ""
+  },
+  {
+   "nome": "b5 voltar pro campo não seleciona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  c.addEventListener('focus', () => { if (c.dataset.lido && c.value === c.dataset.lido) setTimeout(() => { if (document.activeElement === c) c.select(); }, 0); });",
+   "para": ""
+  },
+  {
+   "nome": "b6 seleciona por cima do que a pessoa editou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (c.dataset.lido && c.value === c.dataset.lido) setTimeout(",
+   "para": "if (c.dataset.lido) setTimeout("
+  },
+  {
+   "nome": "b7 sem rede volta a dizer Failed to fetch",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }",
+   "para": "  } catch (e) { throw e; }"
+  },
+  {
+   "nome": "b8 sem rede no campo de cima vira não achei",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
+   "para": "const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);"
+  },
+  {
+   "nome": "b9 sem rede na posição vira nada encontrado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
+   "para": "const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);"
+  },
+  {
+   "nome": "b10 o código passa da borda (a letra não diminui)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  caberNoCampo(c);\n  if (document.activeElement",
+   "para": "  if (document.activeElement"
+  },
+  {
+   "nome": "b11 a letra diminui sem limite",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "t > 11) { t -= 1;",
+   "para": "t > 1) { t -= 1;"
+  },
+  {
+   "nome": "b12 a letra pequena fica pra digitar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    c.style.fontSize = '';   /* (03/12) a letra encolhida pro código caber volta ao normal pra digitar */\n",
+   "para": ""
+  },
+  {
+   "nome": "b13 o resultado velho fica embaixo do aviso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    esquecerProduto();\n    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };",
+   "para": "    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };"
+  },
+  {
+   "nome": "b14 o texto que começa igual perde o começo (Codex #1101)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ant && c.dataset.emendou === '1' && v.length",
+   "para": "ant && v.length"
+  },
+  {
+   "nome": "b15 sem ouvir a 1ª letra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  c.addEventListener('beforeinput', (ev) => notarEmenda(c, ev));\n",
+   "para": ""
+  },
+  {
+   "nome": "b16 a seleção inteira conta como emenda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.selectionStart === n && c.selectionEnd === n ? '1' : '0';",
+   "para": "c.selectionEnd === n ? '1' : '0';"
+  },
+  {
+   "nome": "b17 apagar decide",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "!(ev && /^insert(Text|ReplacementText|FromPaste|CompositionText)$/.test(String(ev.inputType || '')))",
+   "para": "!ev"
+  },
+  {
+   "nome": "b18 a 2ª letra muda a decisão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!c.dataset.lido || c.dataset.emendou || !(ev",
+   "para": "if (!c.dataset.lido || !(ev"
+  },
+  {
+   "nome": "b19 o bipe novo herda a decisão do anterior",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.value = t; c.dataset.lido = t; c.dataset.emendou = '';",
+   "para": "c.value = t; c.dataset.lido = t;"
+  },
+  {
+   "nome": "b20 o Enter decide (a emenda nunca vale)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "/^insert(Text|ReplacementText|FromPaste|CompositionText)$/",
+   "para": "/^insert/"
+  }
+ ]
+}
