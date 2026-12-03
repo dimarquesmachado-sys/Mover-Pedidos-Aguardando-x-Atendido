@@ -21,8 +21,8 @@
   {
    "nome": "e3 a lista do prédio sem a etiqueta do produto",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "            botaoEtiqueta(x) + '<span class=\"rk-qtd\">'",
-   "para": "            '<span class=\"rk-qtd\">'"
+   "de": "'</span>' + botaoEtiqueta(x) + '</span></div>';",
+   "para": "'</span>' + '</span></div>';"
   },
   {
    "nome": "e4 a foto ignora a classe extra",

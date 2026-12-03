@@ -6,6 +6,7 @@
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
   LOCALIZAÇÃO (30/11/2026) · build l41 (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
+  l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
   l39: (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
   l38: (03/12: a CÂMERA DO CELULAR como leitor — o 📷 ao lado de cada campo de bipar e das quantidades, só no celular)
   l37: (03/12: ACIMA DO BLING — o Lançar e a Contagem Total perguntam antes quando o total do produto no WMS passa do Bling GERAL; fora da área de defeito)
@@ -108,6 +109,10 @@
   .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
   .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}
   .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  /* 03/12 — a coluna vai no começo do texto do produto (desenharLocal), à direita: o texto que passa da altura dela corre
+     por baixo dela, na largura toda (o dono: "o nome Diego caiu pra linha debaixo, mas cabia em cima") */
+  .info>.lado-qtd{float:right;margin:0 0 4px 10px}
+  .ean-cod{white-space:nowrap}
   button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}
   .fila{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--pedido);background:#3a2610;border-radius:6px;padding:2px 8px}
   .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
@@ -274,6 +279,7 @@
   .instr-corpo h3{font-size:13px;margin:16px 0 6px;color:var(--girassol);text-transform:uppercase;letter-spacing:.6px}
   .instr-corpo ol,.instr-corpo ul{margin:0;padding-left:22px}
   .instr-corpo li{margin:6px 0}
+  .instr-corpo i.cor{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 2px}
   /* 01/12 (9) — A CAIXA DE CONFIRMAÇÃO, por cima da tela. Apagar: o quadro inteiro VERMELHO (o dono: "dá um aviso diferente
      de alerta mais claro, algum vermelho diferente na tela"); mover: o amarelo de sempre */
   .caixa{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,16,.8)}
@@ -453,6 +459,10 @@
     .lado{flex-direction:column;align-items:stretch;gap:4px}
     .lado .lado-bt{width:auto;align-self:flex-start}
     .cels{flex-wrap:wrap;overflow-x:visible}
+    /* 03/12 — o dono, com o print da ☰ Locais no celular: "faz 5 quadradinhos por tela, tá só 4. Assim ganha otimiza espaço" —
+       os prédios de cada lado da rua numa grade de pelo menos 5 por linha (5 no celular de 320 a 412 px; mais, se couber) */
+    .cels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(58px,calc((100% - 16px) / 5)),1fr))}
+    .cel{min-width:0;padding:5px 3px} .cel small{text-align:center;line-height:1.15}
     .corredor{margin-left:0}
   }
   /* 01/12 (11) — CELULAR: o título numa linha só (o dono: "esse gestão de estoque wms mapeamento de estoque título também
@@ -487,6 +497,13 @@
   .rk-pos-lista .rk-item{align-items:center;border-top:1px solid #3b4868}
   .rk-item .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:0}
   .rk-item .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  /* 03/12 — o dono, com o print da lista do prédio no celular: "Coloca a etiqueta debaixo do número e o numero um pouco
+     maior. Assim sobra mais espaco pro texto … veja q 1 numero do Ean cai pra linha debaixo". A quantidade em cima e a 🏷️
+     embaixo, numa coluna só (listaItens); e o SKU/EAN quebra entre as palavras, nunca no meio do número */
+  .rk-lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  .rk-lado .rk-qtd{min-width:0;font-size:22px;line-height:1.1;text-align:center}
+  .rk-lado .etq-produto{justify-content:center}
+  .rk-nome .ids{word-break:normal;overflow-wrap:anywhere}
   /* cada produto da posição no seu quadro (a linha fina entre eles quase não se via) */
   .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}
   /* o zoom do mapa: três botõezinhos empilhados NO CANTO do mapa, por cima dele (o dono: "ao invés de perder 1 linha só com
@@ -635,6 +652,12 @@
     .pp-ver{margin-left:0}
     .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{flex-wrap:nowrap;align-items:stretch;margin:6px 0} .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2} .pp-botoes .pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}
     /* a lista do prédio no celular: a etiqueta só com o ícone e a letra menor, pra o nome ter onde caber */
+    /* 03/12 — "Tem q ser enxuto": o cabeçalho de cada posição da lista numa linha só — o código com o "N SKUs · N un."
+       embaixo dele, à esquerda, e o Abrir (contar / mover) à direita (antes ele descia pra uma linha só dele) */
+    .rk-pos-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center}
+    .rk-pos-cab b{grid-column:1;grid-row:1;white-space:nowrap} .rk-pos-cab .quem{grid-column:1;grid-row:2;white-space:nowrap}
+    .rk-pos-cab button{grid-column:2;grid-row:1/3;justify-self:end;margin-left:0;padding:7px 10px;font-size:13.5px;line-height:1.2}
+    .rk-nome .ids{font-size:12px}
     .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}
     /* o 🕘 Histórico no celular: a etiqueta só com o ícone (o nome do produto precisa do espaço) e a letra um pouco menor */
     .hi-cab,.hi-cab .hi-cel{font-size:12.5px} .hi-prod{gap:6px;font-size:13px;line-height:1.25} .hi-prod .etq-produto{padding:3px 7px;font-size:0}
@@ -685,11 +708,12 @@
   </div>
   <div class="carta" data-painel="planta" hidden>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div id="plantaNovos"></div></div>
-    <div class="legenda">Toque no prédio (ou no nome da rua); toque de novo pra fechar.<i style="background:#3ddc84"></i>tem coisa contada<i style="background:#FFD60A"></i>aberto / onde está o produto</div>
+    <!-- 03/12 — o dono: "Pra não ficar essa instrução de toque no prédio… o estoquista vai ler 1 ou 2x e vai aprender a mexer.
+         depois nao presta mais e acaba só ocupando área" e "tem ja o submenu de instruções. Qqer coisa coloca lá": a dica do
+         🗺️ Mapa e a do ☰ Locais foram pras 📖 Instruções (Vale saber) -->
   </div>
   <div class="carta" data-painel="mapa" hidden>
     <div id="mapa" class="mapa"></div>
-    <div class="legenda">Toque no prédio, num lado ou na rua inteira — abre ali embaixo; toque de novo pra fechar.<i style="background:#3ddc84"></i>tem coisa contada</div>
   </div>
   <div class="carta" data-painel="escolher" hidden>
     <div class="linha">
@@ -752,6 +776,8 @@
         <li><b>O mesmo produto em mais de um lugar:</b> lance em cada lugar. O total do galpão é a <b>soma</b> dos lugares — é ele que o admin compara com o Bling e aprova (✅ Aprovar contagem).</li>
         <li><b>Produto que não está em lugar nenhum:</b> lance <b>0</b> — fica como "contado zero".</li>
         <li><b>🛒 em pedidos</b> = unidades vendidas e ainda não despachadas: <b>atendido</b> (na fila do checkout, ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda, parado na situação Aguardando do Bling).</li>
+        <li><b>No 🗺️ Mapa:</b> toque no prédio (ou no nome da rua) pra abrir; toque de novo pra fechar. <i class="cor" style="background:#3ddc84"></i>verde: tem coisa contada · <i class="cor" style="background:#FFD60A"></i>amarelo: o aberto / onde está o produto. No canto do mapa, <b>−</b> e <b>+</b> diminuem e aumentam; <b>⤢</b> mostra o galpão inteiro.</li>
+        <li><b>No ☰ Locais:</b> toque no prédio, num lado ou na rua inteira — abre ali embaixo; toque de novo pra fechar. <i class="cor" style="background:#3ddc84"></i>verde: tem coisa contada.</li>
         <li><b>No desenho do prédio:</b> toque num <b>nível</b> pra ver só ele; num <b>apartamento</b> pra contar, adicionar ou mover; <b>Prédio inteiro</b> volta a mostrar tudo.</li>
         <li><b>Andar pelos prédios:</b> no card do prédio, <b>◀</b> e <b>▶</b> vão pro vizinho do mesmo lado da rua e <b>⇄</b> pro que fica em frente.</li>
       </ul>
@@ -1011,8 +1037,16 @@ function descerPraLista(){
   if (r.top > window.innerHeight - 120 || r.top < 0) q.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
+/* o card da posição está EMBAIXO do card do prédio (e não ao lado dele, como na tela larga). Card escondido não tem altura:
+   sem o prédio na tela (a planta não carregou), nada a comparar */
+function posicaoEmbaixo(){
+  const p = $('predio'), l = $('local');
+  if (!p || !l || typeof l.getBoundingClientRect !== 'function' || typeof p.getBoundingClientRect !== 'function') return false;
+  const a = p.getBoundingClientRect(), b = l.getBoundingClientRect();
+  return a.height > 0 && b.height > 0 && b.top >= a.bottom - 1;
+}
 /* `rolar`: a posição foi bipada, digitada, escolhida na lista ou aberta de fora do card do prédio → a tela desce pro card
-   do prédio. Aberta de DENTRO dele (o quadrado do apartamento), a tela fica onde está */
+   do prédio. Aberta de DENTRO dele (o quadrado do apartamento): a tela desce pro card da posição (posicaoEmbaixo) */
 async function abrirLocal(cod, rolar){
   const vez = ++vezTela;
   msg('msgIr', 'abrindo ' + cod + '…');
@@ -1032,9 +1066,15 @@ async function abrirLocal(cod, rolar){
     predioAberto = pr; acesos = [];
     desenharPredio(); marcar();
     desenharLocal();
-    /* o foco vai pro campo de bipar o produto; quando a tela desce pro prédio, sem puxar ela pro campo */
-    $('fAdd').focus(rolar ? { preventScroll: true } : undefined);
+    /* 03/12 — o dono, com o print do celular: "Qdo eu clico numa posição, ele desce automaticamente, legal, mas o card abaixo
+       q abre ta na metade" (o foco no campo puxava a tela só até o campo aparecer). Aberta pelo quadrado do apartamento, com
+       o card da posição EMBAIXO do prédio (celular, notebook estreito), a tela desce até o card da posição ficar no alto;
+       com ele AO LADO do prédio (tela larga), fica como era */
+    const praPosicao = !rolar && posicaoEmbaixo();
+    /* o foco vai pro campo de bipar o produto; quando a tela desce, sem puxar ela pro campo */
+    $('fAdd').focus(rolar || praPosicao ? { preventScroll: true } : undefined);
     if (rolar) descerProPredio();
+    else if (praPosicao) $('local').scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (e) { if (vez === vezTela) msg('msgIr', '⚠️ ' + e.message, 'erro'); }
 }
 
@@ -1060,20 +1100,26 @@ function desenharLocal(){
   if (!it.length) h += '<div class="msg">Nenhum produto nesta posição.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
-    h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
+    /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
+       número": o número é um botão (o toque abre a ✏️ Contagem Total daquele produto) */
+    /* a 🏷️ etiqueta do produto (02/12) fica embaixo da quantidade, na coluna da direita: a linha dos botões não cresce */
+    /* 03/12 — o dono, com o print do celular: "o nome Diego caiu pra linha debaixo, mas cabia em cima. Ou seja ta gastando
+       espaco. Tem q ser enxuto". A coluna da quantidade vai DENTRO do texto, no começo: no celular ela fica à direita
+       (float) e o texto que passa da altura dela — os códigos, o Bling, o "contado dia … por …" — usa a largura toda, por
+       baixo dela. Na tela larga (grade) nada muda: cada peça tem a coluna dela */
+    const lado = '<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) + '</div>';
+    h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info">' + lado + '<div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
       /* 03/12 — o saldo no Bling de cada produto que já está aqui (o dono: "aqui q me referi a também mostrar o estoque do
          Bling"): o GERAL em verde e o DEFEITOS em vermelho, como no card de lançar (saldosDaPosicao) */
-      '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') +
+      /* (03/12: o EAN inteiro — do lado da coluna da quantidade, sem espaço pra ele, desce pra linha de baixo em vez de partir
+         o número no meio: "789869394016" / "0") */
+      '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · <span class="ean-cod">EAN ' + esc(x.ean) + '</span>' : '') +
       /* (o "·" fica grudado no que vem antes — &nbsp; — pra linha que quebra não começar com ele) */
       '&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg' + i + '">…</b></span>' +
       '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span></div>' +
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +
-      /* 01/12 (12) — "a quantidade do item, pode fazer meio que botãozinho também, e não precisa a palavra aqui debaixo do
-         número": o número é um botão (o toque abre a ✏️ Contagem Total daquele produto) */
-      /* a 🏷️ etiqueta do produto (02/12) fica embaixo da quantidade, na coluna da direita: a linha dos botões não cresce */
-      '<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) + '</div>' +
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
@@ -2068,6 +2114,7 @@ function ajustarPlanta(){
   $('planta').style.width = Math.round(mw * e.ex * k) + 'px'; $('planta').style.height = Math.round(mh * e.ey * k) + 'px';
   $('zoomMenos').disabled = k <= e.caber + 0.001; $('zoomMais').disabled = k >= M.ZOOM_MAX - 0.001;
   $('zoomInteira').setAttribute('aria-pressed', String(zoomPl === 'inteira'));
+  desviarZoom();   /* o mapa mudou de tamanho: o − + ⤢ confere se encostou no ▲ ⌂ ▼ */
   return e;
 }
 /* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️ Endereços */
@@ -2077,6 +2124,24 @@ try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e
    do mapa (mapa-galpao.ligarPinca); o zoom escolhido fica guardado como o do − e do + */
 M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); },
   guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });
+/* 03/12 — o dono, com o print do mapa com zoom: "cuidado pra nao conflitar os botões ali da direita embaixo no canto da
+   tela … Veja q acabaram se sobrepondo". No celular o − + ⤢ (no canto do mapa) e o ▲ ⌂ ▼ (no canto da tela) ficam na
+   mesma faixa: quando o mapa desce até a altura do ▲ ⌂ ▼, o − + ⤢ sobe e fica em cima dele (M.subidaZoom) — a cada
+   rolagem, mudança de tamanho da janela e zoom. Sem cruzar (o notebook, o mapa mais pra cima), fica no canto de sempre */
+function desviarZoom(){
+  const z = document.querySelector('.pl-zoom'), n = $('navCards');
+  if (!z || !n || !z.style || typeof z.getBoundingClientRect !== 'function' || typeof n.getBoundingClientRect !== 'function') return;
+  z.style.transform = '';
+  const casa = z.offsetParent;   /* a moldura do mapa: a casa onde ele está (some com o mapa escondido) */
+  if (!casa || typeof casa.getBoundingClientRect !== 'function') return;
+  const s = M.subidaZoom(z.getBoundingClientRect(), n.getBoundingClientRect(), casa.getBoundingClientRect());
+  if (s > 0) z.style.transform = 'translateY(' + (-Math.round(s)) + 'px)';
+}
+let quadroDesvio = 0;
+window.addEventListener('scroll', () => {
+  if (typeof requestAnimationFrame !== 'function') { desviarZoom(); return; }
+  if (!quadroDesvio) quadroDesvio = requestAnimationFrame(() => { quadroDesvio = 0; desviarZoom(); });
+}, { passive: true });
 function zoomPlanta(qual){
   const e = ajustarPlanta();
   if (!e) return;

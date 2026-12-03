@@ -1,0 +1,190 @@
+{
+ "origem": "O celular mais enxuto (03/12 — o dono, com os prints do celular: \"Tem q ser enxuto\"; \"Coloca a etiqueta debaixo do número e o numero um pouco maior\"; \"o card abaixo q abre ta na metade\"; \"faz 5 quadradinhos por tela\"; a dica do mapa nas instruções; \"cuidado pra nao conflitar os botões ali da direita embaixo\")",
+ "_nota": "localizacao.html (a coluna da quantidade, a lista do prédio, o card da posição no alto, as dicas, a Locais, desviarZoom), inventario-galpao.js (listaItens), mapa-galpao.js (subidaZoom)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-celular-enxuto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a coluna volta pra depois do texto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"info\">' + lado + '<div class=\"nome\" title=\"'",
+   "para": "'<div class=\"info\"><div class=\"nome\" title=\"'"
+  },
+  {
+   "nome": "e2 a coluna não flutua (o texto não corre por baixo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .info>.lado-qtd{float:right;margin:0 0 4px 10px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e3 o EAN parte no meio do número",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(x.ean ? ' · <span class=\"ean-cod\">EAN ' + esc(x.ean) + '</span>' : '')",
+   "para": "(x.ean ? ' · EAN ' + esc(x.ean) : '')"
+  },
+  {
+   "nome": "e4 o EAN sem o nowrap",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .ean-cod{white-space:nowrap}\n",
+   "para": ""
+  },
+  {
+   "nome": "e5 a etiqueta volta pro lado do número",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<span class=\"rk-lado\"><span class=\"rk-qtd\">' + esc(x.qtd) + '</span>' + botaoEtiqueta(x) + '</span></div>'",
+   "para": "botaoEtiqueta(x) + '<span class=\"rk-qtd\">' + esc(x.qtd) + '</span></div>'"
+  },
+  {
+   "nome": "e6 a coluna da lista sem o empilhar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e7 o número da lista não cresce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-lado .rk-qtd{min-width:0;font-size:22px;line-height:1.1;text-align:center}\n",
+   "para": ""
+  },
+  {
+   "nome": "e8 o EAN da lista quebra no meio do número",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-nome .ids{word-break:normal;overflow-wrap:anywhere}\n",
+   "para": ""
+  },
+  {
+   "nome": "e9 o SKU/EAN da lista no tamanho de antes no celular",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .rk-nome .ids{font-size:12px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e10 o cabeçalho da posição em duas linhas de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .rk-pos-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center}\n",
+   "para": ""
+  },
+  {
+   "nome": "e11 a etiqueta da lista fora do centro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .rk-lado .etq-produto{justify-content:center}\n",
+   "para": ""
+  },
+  {
+   "nome": "e12 tocar no apartamento não desce pro card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    else if (praPosicao) $('local').scrollIntoView({ block: 'start', behavior: 'smooth' });\n",
+   "para": ""
+  },
+  {
+   "nome": "e13 o foco puxa a tela de volta pro campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    $('fAdd').focus(rolar || praPosicao ? { preventScroll: true } : undefined);",
+   "para": "    $('fAdd').focus(rolar ? { preventScroll: true } : undefined);"
+  },
+  {
+   "nome": "e14 desce até com a posição ao lado do prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  return a.height > 0 && b.height > 0 && b.top >= a.bottom - 1;",
+   "para": "  return a.height > 0 && b.height > 0;"
+  },
+  {
+   "nome": "e15 desce sem o prédio na tela (escondido, sem altura)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  return a.height > 0 && b.height > 0 && b.top >= a.bottom - 1;",
+   "para": "  return b.height > 0 && b.top >= a.bottom - 1;"
+  },
+  {
+   "nome": "e16 a dica do Mapa volta pro card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    <!-- 03/12 — o dono: \"Pra não ficar essa instrução de toque no prédio",
+   "para": "    <div class=\"legenda\">Toque no prédio (ou no nome da rua); toque de novo pra fechar.</div>\n    <!-- 03/12 — o dono: \"Pra não ficar essa instrução de toque no prédio"
+  },
+  {
+   "nome": "e17 a dica da Locais volta pro card",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    <div id=\"mapa\" class=\"mapa\"></div>\n",
+   "para": "    <div id=\"mapa\" class=\"mapa\"></div>\n    <div class=\"legenda\">Toque no prédio, num lado ou na rua inteira — abre ali embaixo; toque de novo pra fechar.</div>\n"
+  },
+  {
+   "nome": "e18 o Mapa some das Instruções",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        <li><b>No 🗺️ Mapa:</b>",
+   "para": "        <li><b>No mapa:</b>"
+  },
+  {
+   "nome": "e19 a Locais some das Instruções",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        <li><b>No ☰ Locais:</b>",
+   "para": "        <li><b>Na lista:</b>"
+  },
+  {
+   "nome": "e20 sem o quadradinho da cor",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .instr-corpo i.cor{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 2px}\n",
+   "para": ""
+  },
+  {
+   "nome": "e21 o zoom não sobe",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    var falta = zoom.bottom - (nav.top - DESVIO_FOLGA);",
+   "para": "    var falta = 0;"
+  },
+  {
+   "nome": "e22 o zoom sobe sem folga",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "  var DESVIO_FOLGA = 6;",
+   "para": "  var DESVIO_FOLGA = 0;"
+  },
+  {
+   "nome": "e23 o zoom sobe até no notebook (de lado)",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    if (!(zoom.left < nav.right && nav.left < zoom.right)) return 0;",
+   "para": ""
+  },
+  {
+   "nome": "e24 o zoom sai de cima do mapa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "    return Math.max(0, Math.min(falta, ate));",
+   "para": "    return Math.max(0, falta);"
+  },
+  {
+   "nome": "e25 a subida de antes não sai antes de medir",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  z.style.transform = '';\n  const casa = z.offsetParent;",
+   "para": "  const casa = z.offsetParent;"
+  },
+  {
+   "nome": "e26 rolar não confere",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!quadroDesvio) quadroDesvio = requestAnimationFrame(() => { quadroDesvio = 0; desviarZoom(); });",
+   "para": "  if (!quadroDesvio) quadroDesvio = requestAnimationFrame(() => { quadroDesvio = 0; });"
+  },
+  {
+   "nome": "e27 o zoom/pinça/janela não conferem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  desviarZoom();   /* o mapa mudou de tamanho: o − + ⤢ confere se encostou no ▲ ⌂ ▼ */\n",
+   "para": ""
+  },
+  {
+   "nome": "e28 a tela não aplica a subida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (s > 0) z.style.transform = 'translateY(' + (-Math.round(s)) + 'px)';",
+   "para": ""
+  },
+  {
+   "nome": "e29 a Locais volta pra 4 por linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .cels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(58px,calc((100% - 16px) / 5)),1fr))}\n",
+   "para": ""
+  },
+  {
+   "nome": "e30 o prédio da Locais com a largura mínima de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .cel{min-width:0;padding:5px 3px} .cel small{text-align:center;line-height:1.15}\n",
+   "para": ""
+  }
+ ]
+}

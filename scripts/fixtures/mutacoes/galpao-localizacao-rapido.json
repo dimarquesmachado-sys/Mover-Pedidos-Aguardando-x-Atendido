@@ -231,26 +231,26 @@
   {
    "nome": "t22 o foco puxa a tela pro campo do produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('fAdd').focus(rolar ? { preventScroll: true } : undefined);",
+   "de": "$('fAdd').focus(rolar || praPosicao ? { preventScroll: true } : undefined);",
    "para": "$('fAdd').focus();"
   },
   {
    "nome": "t23 o foco sem puxar a tela até quando ela não desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('fAdd').focus(rolar ? { preventScroll: true } : undefined);",
+   "de": "$('fAdd').focus(rolar || praPosicao ? { preventScroll: true } : undefined);",
    "para": "$('fAdd').focus({ preventScroll: true });"
   },
   {
    "nome": "t24 a posição pedida com rolar não desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (rolar) descerProPredio();\n  } catch (e) { if (vez === vezTela) msg('msgIr'",
-   "para": "  } catch (e) { if (vez === vezTela) msg('msgIr'"
+   "de": "    if (rolar) descerProPredio();\n    else if (praPosicao)",
+   "para": "    if (praPosicao)"
   },
   {
    "nome": "t25 a posição aberta de dentro do card também desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (rolar) descerProPredio();\n  } catch (e) { if (vez === vezTela) msg('msgIr'",
-   "para": "    descerProPredio();\n  } catch (e) { if (vez === vezTela) msg('msgIr'"
+   "de": "    if (rolar) descerProPredio();\n    else if (praPosicao)",
+   "para": "    descerProPredio();\n    if (praPosicao)"
   },
   {
    "nome": "t26 aberta de fora do card (todo o estoque, lugares do produto) não desce",
