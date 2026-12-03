@@ -392,8 +392,8 @@
   {
    "nome": "e7 aprovado mantém os não está aqui",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    else delete d.refZero[k];\n",
-   "para": "\n"
+   "de": "    if (novos.length) d.refZero[k] = novos; else delete d.refZero[k];\n",
+   "para": "    if (novos.length) d.refZero[k] = novos;\n"
   },
   {
    "nome": "e8 desloca as fotos de depois",
@@ -416,14 +416,14 @@
   {
    "nome": "e11 resumo sem os não está aqui",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    for (const k of Object.keys(m)) for (const z of (d.refZero[k] || [])) m[k].refs.push(Object.assign({ zero: true }, z));\n",
+   "de": "    for (const k of Object.keys(m)) for (const z of (d.refZero[k] || [])) if (vale(z.endereco)) m[k].refs.push(Object.assign({ zero: true }, z));\n",
    "para": ""
   },
   {
    "nome": "e12 aprovado zero sem foto",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (!n && d.zerados[k]) d.refZero[k] = [Object.assign({ endereco: d.zerados[k].em }, ref)];\n    else delete d.refZero[k];",
-   "para": "    delete d.refZero[k];"
+   "de": "    const novos = !n && zerado ? fora.concat([Object.assign({ endereco: zerado }, ref)]) : fora;",
+   "para": "    const novos = fora;"
   },
   {
    "nome": "l1 foto não é tirada",

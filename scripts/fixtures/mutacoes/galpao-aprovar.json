@@ -410,19 +410,19 @@
   {
    "nome": "b9 aprovação não acerta a referência",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "        const acertar = () => (estoque().fixarReferencias(chave, p.total, agora()).ok ? undefined : 'aprovado, mas não consegui acertar a referência da contagem');",
+   "de": "        const acertar = () => (estoque().fixarReferencias(chave, p.total, agora(), doGeral).ok ? undefined : 'aprovado, mas não consegui acertar a referência da contagem');",
    "para": "        const acertar = () => undefined;"
   },
   {
    "nome": "b10 entrou e não mexeu: não acerta",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "(p.total === u.contado && p.ultimo_em === u.contagem_em) ? estoque().fixarReferencias(chave, u.contado, agora())",
+   "de": "(p.total === u.contado && p.ultimo_em === u.contagem_em) ? estoque().fixarReferencias(chave, u.contado, agora(), doGeral)",
    "para": "(p.total === u.contado && p.ultimo_em === u.contagem_em) ? { ok: true }"
   },
   {
    "nome": "b11 entrou e mexeu depois: não desloca",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "              : estoque().deslocarReferencias(chave, u.delta, u.quando);",
+   "de": "              : estoque().deslocarReferencias(chave, u.delta, u.quando, doGeral);",
    "para": "              : { ok: true };"
   },
   {

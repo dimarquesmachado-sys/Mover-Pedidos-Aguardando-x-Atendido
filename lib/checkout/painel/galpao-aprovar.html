@@ -97,6 +97,13 @@
     </table>
   </div>
 
+  <!-- 02/12 — a ÁREA DE DEFEITO (o J-13, e o que o admin ligar na ✏️ Planta dos Endereços): o que está contado nela é produto
+       com defeito — não soma no contado de cima (o GERAL) nem é lançado; aqui só pra ver (o lançamento no DEFEITO vem depois) -->
+  <div class="carta" id="cartaDefeito" hidden>
+    <h2>🛠️ Contado em área de defeito <small class="msg">fora do estoque bom (o GERAL) — ainda não é lançado no Bling</small></h2>
+    <div id="defeito" class="msg"></div>
+  </div>
+
   <div class="carta">
     <h2>Já aprovados (mais recentes)</h2>
     <div id="aprovados" class="msg">—</div>
@@ -186,6 +193,11 @@ function desenhar(){
   $('lista').innerHTML = vis.length ? vis.map(([x, i]) => linha(x, i)).join('') : '<tr><td colspan="8" class="msg">Nada pendente' + (so ? ' com diferença' : '') + '.</td></tr>';
   $('fTodos').checked = false;
   $('btTodos').disabled = !document.querySelector('.sel:checked');
+  /* 02/12 — a área de defeito, à parte (o servidor manda `defeito`: null = não conseguiu ler) */
+  const def = dados.defeito || [];
+  $('cartaDefeito').hidden = !def.length && !dados.erro_defeito;
+  $('defeito').innerHTML = dados.erro_defeito ? '⚠️ ' + esc(dados.erro_defeito) : def.map((x) => '<b style="color:var(--texto)">' + esc(x.sku) + '</b> · ' + x.total + ' un. · ' +
+    esc(x.locais.map((l) => l.endereco + ' (' + l.qtd + ')').join(', ')) + (x.nome ? ' · ' + esc(x.nome) : '')).join('<br>');
   $('aprovados').innerHTML = dados.aprovados.length ? dados.aprovados.map((a) => esc(a.sku) + ' · ' + a.total + (a.ultima && a.ultima.operacao ? ' (' + (a.ultima.delta > 0 ? '+' : '') + a.ultima.delta + ' ' + (a.ultima.operacao === 'E' ? 'entrada' : 'saída') + ')' : ' (conferia)') +
     ' · ' + esc(quando(a.ultima && (a.ultima.resolvido_em || a.ultima.quando))) + ' · ' + esc((a.ultima && (a.ultima.resolvido_por || a.ultima.quem)) || '')).join('<br>') : 'nenhum ainda';
 }

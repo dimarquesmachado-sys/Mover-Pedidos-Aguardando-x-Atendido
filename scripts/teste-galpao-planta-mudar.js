@@ -29,7 +29,7 @@ const T0 = Date.UTC(2026, 11, 2, 20, 0, 0);
 (async () => {
   /* ═══ A ═══ */
   limpar();
-  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: {}, novos: {}, historico: [] } }, 'sem arquivo: nenhum ajuste');
+  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: {}, novos: {}, defeito: {}, historico: [] } }, 'sem arquivo: nenhum ajuste');
   for (const [txt, re] of [['{', /ilegível/], ['[]', /formato desconhecido/], ['{"predios":[]}', /formato desconhecido/],
     ['{"predios":{"B-04":{"niveis":0,"aptos":2}}}', /medida inválida: B-04/], ['{"predios":{"B-04":{"niveis":13,"aptos":2}}}', /medida inválida/],
     ['{"predios":{"B-04":{"niveis":5,"aptos":5}}}', /medida inválida/], ['{"predios":{"B-04":{"niveis":"5","aptos":2}}}', /medida inválida/],
@@ -40,7 +40,7 @@ const T0 = Date.UTC(2026, 11, 2, 20, 0, 0);
     assert.ok(r.ok === false && re.test(r.erro), txt + ' → ' + JSON.stringify(r));
   }
   fs.writeFileSync(ARQ, JSON.stringify({ predios: { 'B-04': { niveis: 5, aptos: 2, lixo: 1 } }, novos: { 'B:impar': [{ niveis: 4, aptos: 2 }] }, historico: [1, { a: 1 }] }));
-  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: { 'B-04': { niveis: 5, aptos: 2 } }, novos: { 'B:impar': [{ niveis: 4, aptos: 2 }] }, historico: [{ a: 1 }] } }, 'só os números; histórico só com objetos');
+  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: { 'B-04': { niveis: 5, aptos: 2 } }, novos: { 'B:impar': [{ niveis: 4, aptos: 2 }] }, defeito: {}, historico: [{ a: 1 }] } }, 'só os números; histórico só com objetos');
   assert.deepStrictEqual(A.gravar({ predios: {}, novos: {}, historico: new Array(A.MAX_HIST + 5).fill({ x: 1 }) }), { ok: true });
   assert.strictEqual(JSON.parse(fs.readFileSync(ARQ, 'utf8')).historico.length, A.MAX_HIST, 'o histórico guarda os últimos');
   assert.deepStrictEqual(fs.readdirSync(dir), ['ajustes.json'], 'sem arquivo de passagem sobrando');
@@ -60,7 +60,7 @@ const T0 = Date.UTC(2026, 11, 2, 20, 0, 0);
   r = P.mudar({ acao: 'editar', codigo: 'B-04', niveis: 6, aptos: 2 }, 'chefe', T0);
   assert.ok(r.ok && !('mudado' in P.predio('B-04')) && !('B-04' in A.ler().ajustes.predios), 'voltou à planta medida: o ajuste some');
   assert.strictEqual(JSON.stringify(P.ruas()), base);
-  for (const [o, re] of [[{ acao: 'apagar' }, /editar, novo ou tirar/], [null, /editar, novo ou tirar/], [{ acao: 'editar', codigo: 'Z-01', niveis: 3, aptos: 2 }, /Z-01 não está na planta/],
+  for (const [o, re] of [[{ acao: 'apagar' }, /editar, novo, tirar ou defeito/], [null, /editar, novo, tirar ou defeito/], [{ acao: 'editar', codigo: 'Z-01', niveis: 3, aptos: 2 }, /Z-01 não está na planta/],
     [{ acao: 'editar', codigo: 'B-04', niveis: 0, aptos: 2 }, /níveis de 1 a 12/], [{ acao: 'editar', codigo: 'B-04', niveis: 13, aptos: 2 }, /níveis de 1 a 12/],
     [{ acao: 'editar', codigo: 'B-04', niveis: 3, aptos: 5 }, /paletes por nível de 1 a 4/], [{ acao: 'editar', codigo: 'B-04', niveis: 2.5, aptos: 2 }, /níveis de 1 a 12/],
     [{ acao: 'novo', rua: 'Z', lado: 'impar', niveis: 3, aptos: 2 }, /rua Z não está na planta/], [{ acao: 'novo', rua: 'B', lado: 'meio', niveis: 3, aptos: 2 }, /ímpar ou par/]]) {

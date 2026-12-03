@@ -864,6 +864,32 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* a fila lê o cache de kits do checkout da empresa: o mesmo arquivo que o base dela declara */
     assert.ok(fs.readFileSync(path.join(raiz, pasta, 'base.js'), 'utf8').includes("const KIT_CACHE_FILE  = path.join(CACHE_DIR, 'kit-estrutura.json');"), pasta + ': o cache de kits mudou de lugar');
   }
+  /* ═══ 02/12 — a ÁREA DE DEFEITO (o J-13 da planta, lib/galpao-planta › ehDefeito): a posição diz que é, o lugar do produto
+     vem marcado, e mover entre ela e o estoque bom é recusado (mudaria a conta — conte lá e apague aqui); dentro dela, move ═══ */
+  { G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'J', predioDe: 13, nivelDe: 1, nivelAte: 2, aptos: 3 }).enderecos, 'x');
+    const M = mundo('girassol-backup-offline', { dir: path.join(tmp, 'defeito') }), P = '/girassol-backup-offline';
+    let x = await M.chama('GET', P + '/localizacao-ver?codigo=J-13-01-01');
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.defeito], [200, true, true], 'a posição do J-13 é área de defeito');
+    x = await M.chama('GET', P + '/localizacao-ver?codigo=A-01-01-01');
+    assert.deepStrictEqual([x.st, 'defeito' in x.o], [200, false], 'a do estoque bom, não');
+    x = await M.chama('GET', P + '/localizacao-ver?codigo=J-13-02-03');
+    assert.strictEqual(x.o.defeito, true, 'todo o prédio');
+    assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-01-01', sku: 'DEF-9', qtd: 2 })).o.ok, true);
+    assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'DEF-9', qtd: 1 })).o.ok, true);
+    x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
+    assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd, l.defeito]).sort(), [['A-01-01-01', 1, undefined], ['J-13-01-01', 2, true]], 'o lugar que é área de defeito vem marcado');
+    x = await M.chama('GET', P + '/localizacao-tudo');
+    assert.deepStrictEqual(x.o.produtos.find((p) => p.sku === 'DEF-9').locais.map((l) => [l.endereco, l.defeito]).sort(), [['A-01-01-01', undefined], ['J-13-01-01', true]], 'na lista de tudo também');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'J-13-01-02', sku: 'DEF-9', qtd: 1 });
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.defeito, x.o.erro], [400, false, true, 'J-13-01-02 é área de DEFEITO — entre ela e o estoque bom não dá pra mover: conte o produto em J-13-01-02 e apague (🗑️) em A-01-01-01'], 'do bom pro defeito: recusado');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'J-13-01-01', para: 'A-01-01-02', sku: 'DEF-9', qtd: 1 });
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'J-13-01-01 é área de DEFEITO — entre ela e o estoque bom não dá pra mover: conte o produto em A-01-01-02 e apague (🗑️) em J-13-01-01'], 'do defeito pro bom: recusado');
+    x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
+    assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd]).sort(), [['A-01-01-01', 1], ['J-13-01-01', 2]], 'recusado não mexe em nada');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'J-13-01-01', para: 'J-13-02-01', sku: 'DEF-9', qtd: 1 });
+    assert.strictEqual(x.o.ok, true, 'dentro da área de defeito, move');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'DEF-9', qtd: 1 });
+    assert.strictEqual(x.o.ok, true, 'no estoque bom, como sempre'); }
   _fim = true;
   console.log('ok — localização: o que tem em cada endereço (lança, troca, tira, soma entre lugares, De → Para, recusa sem apagar); fila de pedidos por produto (ATENDIDO do manifesto, AGUARDANDO do Bling com cache, teto e prazo); rotas com sessão e trava de kit nas três; a tela bipando quantidade');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

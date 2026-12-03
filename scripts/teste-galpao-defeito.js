@@ -1,0 +1,147 @@
+'use strict';
+/* scripts/teste-galpao-defeito.js — A ÁREA DE DEFEITO DO GALPÃO (02/12/2026)
+
+   O dono: "hj no estoque, tanto na good qto na girassol tem umas áreas q ficam so os defeitos … como tipo mudar a chave e
+   indicar onde e qdo serão produtos defeitos?" e "o da GOOD, o J-13 todo já pode deixar como DEFEITO". Confere:
+     A. a planta (lib/galpao-planta): o J-13 é área de defeito de saída; ehDefeito(posição | prédio); o admin liga e desliga
+        (mudar, acao 'defeito' — nos ajustes, com quem e quando; voltar ao do código apaga o ajuste); o prédio acrescentado
+        que sai leva a marca junto; o arquivo com uma marca estranha é ilegível (não "sem defeito");
+     B. a contagem (lib/galpao-estoque): resumo / fixarReferencias / deslocarReferencias com o filtro da CONTA — sem filtro,
+        tudo como sempre; com ele, só os endereços dela, e o produto que só tem "não está aqui" nela entra com 0; filtro que
+        estoura não deixa passar nada;
+     C. a tela: o desenho marca o prédio (mapa-galpao.marcarDefeito), a ✏️ Planta tem a chave, o Mapeamento avisa na posição
+        e no lugar do produto, a ✅ Aprovação mostra a lista à parte.
+   (a rota da Localização — mover recusado — e a da aprovação — fora do GERAL — estão em teste-galpao-localizacao e
+   teste-galpao-aprovar) */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-defeito-'));
+process.env.GALPAO_PLANTA_FILE = path.join(dir, 'ajustes.json');
+const P = require('../lib/galpao-planta');
+const A = require('../lib/galpao-planta-ajustes');
+const GE = require('../lib/galpao-estoque');
+const M = require('../lib/checkout/painel/mapa-galpao');
+const T0 = Date.UTC(2026, 11, 2, 12, 0, 0);
+
+/* ═══ A — a planta ═══ */
+P.recarregar();
+const defeitos = () => P.ruas().flatMap((r) => r.impar.concat(r.par)).filter((p) => p.defeito).map((p) => p.codigo);
+assert.deepStrictEqual(defeitos(), ['J-13'], 'de saída, o J-13 (o dono: "o J-13 todo já pode deixar como DEFEITO")');
+assert.deepStrictEqual([P.ehDefeito('J-13-01-01'), P.ehDefeito('J-13-02-03'), P.ehDefeito('J-13'), P.ehDefeito('j-13-01-02'), P.ehDefeito('J-11-01-01'), P.ehDefeito('J-15-01-01'), P.ehDefeito('A-20'), P.ehDefeito('torto'), P.ehDefeito(null)],
+  [true, true, true, true, false, false, false, false, false], 'toda posição do prédio; o resto, não');
+assert.strictEqual('defeito' in P.predio('J-11'), false, 'quem não é não leva a marca');
+/* o admin liga: fica nos ajustes, com quem e quando */
+let r = P.mudar({ acao: 'defeito', codigo: 'A-20', defeito: true }, 'Diego', T0);
+assert.deepStrictEqual([r.ok, r.acao, r.codigo, r.predio.defeito, r.saiu, r.entrou], [true, 'defeito', 'A-20', true, [], []]);
+assert.deepStrictEqual([P.ehDefeito('A-20-03-02'), defeitos()], [true, ['A-20', 'J-13']]);
+let aj = A.ler().ajustes;
+assert.deepStrictEqual([aj.defeito, aj.historico[aj.historico.length - 1]], [{ 'A-20': true }, { em: new Date(T0).toISOString(), por: 'Diego', acao: 'defeito', codigo: 'A-20', de: { defeito: false }, para: { defeito: true } }], 'com quem e quando');
+assert.deepStrictEqual([P.predio('A-20').niveis, P.predio('A-20').aptos], [3, 2], 'as medidas não mudam');
+assert.deepStrictEqual(P.mudar({ acao: 'defeito', codigo: 'A-20', defeito: true }, 'Diego', T0).igual, true, 'já é: nada muda');
+/* desliga o do código: o ajuste guarda o false; religa: o ajuste some (voltou ao do código) */
+r = P.mudar({ acao: 'defeito', codigo: 'J-13', defeito: false }, 'Diego', T0 + 1);
+assert.deepStrictEqual([r.ok, P.ehDefeito('J-13-01-01'), A.ler().ajustes.defeito], [true, false, { 'A-20': true, 'J-13': false }]);
+P.mudar({ acao: 'defeito', codigo: 'J-13', defeito: true }, 'Diego', T0 + 2);
+assert.deepStrictEqual([P.ehDefeito('J-13-01-01'), A.ler().ajustes.defeito], [true, { 'A-20': true }], 'voltou ao do código: o ajuste some');
+P.mudar({ acao: 'defeito', codigo: 'A-20', defeito: false }, 'Diego', T0 + 3);
+assert.deepStrictEqual([defeitos(), A.ler().ajustes.defeito], [['J-13'], {}]);
+/* o que não vale */
+for (const [o, re] of [[{ acao: 'defeito', codigo: 'Z-01', defeito: true }, /Z-01 não está na planta/], [{ acao: 'defeito', codigo: 'A-20' }, /diga se o A-20 é área de defeito/],
+  [{ acao: 'defeito', codigo: 'A-20', defeito: 'sim' }, /diga se o A-20 é área de defeito/]]) {
+  const x = P.mudar(o, 'Diego', T0);
+  assert.ok(!x.ok && x.status === 400 && re.test(x.erro), JSON.stringify(o) + ' → ' + JSON.stringify(x));
+}
+/* o prédio acrescentado pelo painel que sai leva a marca junto (o próximo com o mesmo número nasce sem) */
+r = P.mudar({ acao: 'novo', rua: 'K', lado: 'impar', niveis: 3, aptos: 1 }, 'Diego', T0);
+assert.strictEqual(r.codigo, 'K-07');
+assert.strictEqual(P.mudar({ acao: 'defeito', codigo: 'K-07', defeito: true }, 'Diego', T0).ok, true);
+assert.deepStrictEqual([P.ehDefeito('K-07-01-01'), A.ler().ajustes.defeito], [true, { 'K-07': true }]);
+assert.strictEqual(P.mudar({ acao: 'tirar', codigo: 'K-07' }, 'Diego', T0).ok, true);
+assert.deepStrictEqual(A.ler().ajustes.defeito, {}, 'saiu o prédio, saiu a marca');
+P.mudar({ acao: 'novo', rua: 'K', lado: 'impar', niveis: 3, aptos: 1 }, 'Diego', T0);
+assert.strictEqual(P.ehDefeito('K-07-01-01'), false, 'o K-07 novo nasce sem');
+P.mudar({ acao: 'tirar', codigo: 'K-07' }, 'Diego', T0);
+/* arquivo com uma marca estranha: ilegível (a planta usa a do código, com o aviso; mudar é recusado) */
+const bom = fs.readFileSync(process.env.GALPAO_PLANTA_FILE, 'utf8');
+for (const estranho of [{ defeito: { 'J-13': 'sim' } }, { defeito: { 'torto': true } }, { defeito: [] }]) {
+  fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, JSON.stringify(estranho));
+  const l = A.ler();
+  assert.ok(!l.ok && /área de defeito inválida|formato desconhecido/.test(l.erro), JSON.stringify(estranho) + ' → ' + JSON.stringify(l));
+  P.recarregar();
+  assert.strictEqual(P.ehDefeito('J-13-01-01'), true, 'ilegível: a planta do código (o J-13 continua)');
+  assert.strictEqual(P.mudar({ acao: 'defeito', codigo: 'A-20', defeito: true }, 'Diego', T0).status, 409, 'e nada é gravado por cima');
+}
+fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, bom); P.recarregar();
+
+/* ═══ B — a contagem, por CONTA ═══ */
+{ const arq = path.join(dir, 'est.json');
+  const e = GE.criar({ arquivo: arq });
+  const ehDef = (x) => /^J-13-/.test(x), geral = (x) => !ehDef(x);
+  e.definir({ endereco: 'A-01-01-01', sku: 'p-1', qtd: 3, produto: { nome: 'P1', id: 1 }, quem: 'joao', agora: T0 });
+  e.definir({ endereco: 'J-13-01-01', sku: 'P-1', qtd: 2, quem: 'joao', agora: T0 + 1 });
+  e.definir({ endereco: 'A-01-01-02', sku: 'p-2', qtd: 5, produto: { nome: 'P2', id: 2 }, quem: 'joao', agora: T0 + 2 });
+  e.definir({ endereco: 'J-13-01-02', sku: 'p-2', qtd: 5, quem: 'joao', agora: T0 + 3 });
+  e.definir({ endereco: 'A-01-01-02', sku: 'p-2', qtd: 0, quem: 'ana', agora: T0 + 4 });    /* levou pra área de defeito e zerou onde estava */
+  e.definir({ endereco: 'J-13-01-03', sku: 'p-3', qtd: 0, produto: { nome: 'P3' }, quem: 'ana', agora: T0 + 5 });   /* "contado 0" só na área de defeito */
+  const fotos = (rs) => rs.produtos.map((p) => [p.chave, p.total, p.locais.map((l) => l.endereco), p.refs.map((x) => x.endereco + (x.zero ? ':0' : '')), !!p.zerado]);
+  /* sem filtro: como sempre (o que é de um lugar e de outro, junto) */
+  assert.deepStrictEqual(fotos(e.resumo()), [['P-1', 5, ['A-01-01-01', 'J-13-01-01'], ['A-01-01-01', 'J-13-01-01'], false], ['P-2', 5, ['J-13-01-02'], ['J-13-01-02', 'A-01-01-02:0'], false],
+    ['P-3', 0, [], ['J-13-01-03:0'], true]], 'sem filtro: tudo como sempre foi');
+  assert.deepStrictEqual(fotos(e.resumo(geral)), [['P-1', 3, ['A-01-01-01'], ['A-01-01-01'], false], ['P-2', 0, [], ['A-01-01-02:0'], true]],
+    'o GERAL: só fora da área de defeito; o P-2 (levado pra lá, zerado aqui) entra com 0; o P-3 (só zerado na área de defeito) não é do GERAL');
+  const p2 = e.resumo(geral).produtos[1];
+  assert.deepStrictEqual([p2.sku, p2.nome, p2.id, p2.ultimo_em, p2.zerado], ['p-2', 'P2', '2', new Date(T0 + 4).toISOString(), { em: 'A-01-01-02', por: null }], 'o 0 do GERAL com o produto e a hora do "não está aqui"');
+  assert.deepStrictEqual(fotos(e.resumo(ehDef)), [['P-1', 2, ['J-13-01-01'], ['J-13-01-01'], false], ['P-2', 5, ['J-13-01-02'], ['J-13-01-02'], false], ['P-3', 0, [], ['J-13-01-03:0'], true]], 'a área de defeito, só ela');
+  assert.deepStrictEqual(e.resumo(() => { throw new Error('x'); }).produtos, [], 'filtro que estoura não deixa passar nada (nunca "tudo")');
+  /* fixar a referência no GERAL não mexe na área de defeito; e o "não está aqui" de lá fica */
+  assert.strictEqual(e.fixarReferencias('p-1', 3, T0 + 10, geral).ok, true);
+  let d = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  assert.deepStrictEqual([d.itens['A-01-01-01']['P-1'].ref.aprovado, d.itens['J-13-01-01']['P-1'].ref.aprovado], [true, undefined], 'só a referência do GERAL vira a aprovada');
+  assert.strictEqual(e.fixarReferencias('p-2', 0, T0 + 11, geral).ok, true);
+  d = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  assert.deepStrictEqual([d.refZero['P-2'].map((z) => [z.endereco, z.bling, !!z.aprovado]), d.itens['J-13-01-02']['P-2'].ref.aprovado], [[['A-01-01-02', 0, true]], undefined],
+    'o 0 aprovado no GERAL fica com um "não está aqui" aprovado; a área de defeito intacta');
+  e.definir({ endereco: 'J-13-01-04', sku: 'p-2', qtd: 0, quem: 'ana', agora: T0 + 12 });   /* um "não está aqui" na área de defeito */
+  assert.strictEqual(e.fixarReferencias('p-2', 0, T0 + 13, geral).ok, true);
+  d = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  assert.deepStrictEqual(d.refZero['P-2'].map((z) => z.endereco).sort(), ['A-01-01-02', 'J-13-01-04'], 'o "não está aqui" da outra conta fica');
+  /* deslocar só na conta */
+  e.referencia({ sku: 'p-1', id: d.itens['J-13-01-01']['P-1'].ref.id, bling: 7 });
+  assert.strictEqual(e.deslocarReferencias('p-1', 2, new Date(T0 + 99).toISOString(), geral).ok, true);
+  d = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  assert.deepStrictEqual([d.itens['A-01-01-01']['P-1'].ref.bling, d.itens['J-13-01-01']['P-1'].ref.bling], [5, 7], 'a diferença só nas referências do GERAL');
+}
+
+/* ═══ C — as telas ═══ */
+{ /* o desenho: a classe e o título (um DOM de mentira, do tamanho do que a função usa) */
+  const el = (cod, titulo) => { const a = { 'data-predio': cod }; if (titulo) a.title = titulo; const cls = new Set();
+    return { cls, getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = v; }, classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) }, a }; };
+  const els = [el('J-13', 'J-13: 2 níveis'), el('J-11', 'J-11'), el('A-20')];
+  const raizDom = { querySelectorAll: (q) => (q === '[data-predio]' ? els : []) };
+  const ruas = P.ruas();
+  assert.strictEqual(M.marcarDefeito(raizDom, ruas), 1);
+  assert.deepStrictEqual(els.map((x) => [x.cls.has('pl-defeito'), x.a.title || null]), [[true, 'J-13: 2 níveis · 🛠️ área de defeito'], [false, 'J-11'], [false, null]]);
+  assert.strictEqual(M.marcarDefeito(raizDom, ruas), 1, 'de novo: o título não acumula');
+  assert.strictEqual(els[0].a.title, 'J-13: 2 níveis · 🛠️ área de defeito');
+  ruas.forEach((rr) => rr.impar.concat(rr.par).forEach((p) => { delete p.defeito; }));
+  assert.strictEqual(M.marcarDefeito(raizDom, ruas), 0);
+  assert.deepStrictEqual([els[0].cls.has('pl-defeito'), els[0].a.title], [false, 'J-13: 2 níveis'], 'deixou de ser: perde a marca');
+  assert.strictEqual(M.marcarDefeito(null, ruas), 0);
+  /* a ✏️ Planta (só admin), o Mapeamento e a Aprovação */
+  const en = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/enderecos.js'), 'utf8'), eh = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/enderecos.html'), 'utf8');
+  assert.ok(en.includes('<input type="checkbox" id="eDefeito" onchange="plantaDefeito()" disabled>') && eh.includes("mudarPlanta({ acao: 'defeito', codigo: p.codigo, defeito: v });")
+    && eh.includes("if (!confirm(pergunta)) { ePl('eDefeito').checked = !v; return; }"), 'a chave na ✏️ Planta: pergunta, e desistir volta a caixinha');
+  assert.ok(eh.includes("ePl('eDefeito').disabled = !p || mudandoPlanta; ePl('eDefeito').checked = !!(p && p.defeito);"), 'a chave mostra o do prédio escolhido');
+  assert.ok(eh.includes("M.marcarDefeito($('planta'), planta); M.marcarDefeito($('mapa'), planta);") && /\.pl-desenho button\.pl\.pl-defeito\{/.test(eh), 'o mapa dos Endereços marca');
+  const lh = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  assert.ok(lh.includes("M.marcarDefeito($('planta'), planta);") && /\.pl-desenho button\.pl\.pl-defeito\{/.test(lh), 'a planta do Mapeamento marca');
+  assert.ok(lh.includes("if (atual.defeito) h += '<div class=\"aviso-defeito\">🛠️ <b>ÁREA DE DEFEITO</b>") && lh.includes('defeito: j.defeito === true }; escolhido = null;'), 'a posição avisa');
+  assert.ok(lh.includes("(l.defeito ? '<span class=\"tag-defeito\""), 'o lugar do produto avisa');
+  const ap = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/galpao-aprovar.html'), 'utf8');
+  assert.ok(ap.includes('<div class="carta" id="cartaDefeito" hidden>') && ap.includes("$('cartaDefeito').hidden = !def.length && !dados.erro_defeito;"), 'a Aprovação mostra a lista à parte');
+}
+fs.rmSync(dir, { recursive: true, force: true });
+console.log('ok — área de defeito: o J-13 de saída, a chave do admin (com quem e quando), a contagem por conta (o GERAL sem a área de defeito) e as telas');

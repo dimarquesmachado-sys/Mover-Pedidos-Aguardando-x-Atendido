@@ -663,8 +663,8 @@
   {
    "nome": "t28 a posição esquece o aviso da vizinha",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null }; escolhido = null;",
-   "para": "    atual = { endereco: j.endereco, itens: j.itens, vizinha: null }; escolhido = null;"
+   "de": "    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;",
+   "para": "    atual = { endereco: j.endereco, itens: j.itens, vizinha: null, defeito: j.defeito === true }; escolhido = null;"
   },
   {
    "nome": "t29 o estoque todo não avisa a vizinha fora do ar",

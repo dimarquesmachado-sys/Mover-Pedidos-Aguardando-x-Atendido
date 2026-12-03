@@ -219,7 +219,7 @@
   {
    "nome": "r2 a referência da aprovação vaza",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "locais: x.locais.map((l) => ({ endereco: l.endereco, qtd: l.qtd, contado_em: l.contado_em || null, contado_por: l.contado_por || null })) }));",
+   "de": "locais: x.locais.map((l) => Object.assign({ endereco: l.endereco, qtd: l.qtd, contado_em: l.contado_em || null, contado_por: l.contado_por || null }, ehDefeito(l.endereco) ? { defeito: true } : {})) }));",
    "para": "locais: x.locais, refs: x.refs }));"
   },
   {

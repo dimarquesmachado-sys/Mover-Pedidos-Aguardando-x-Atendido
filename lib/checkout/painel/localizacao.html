@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l30 (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
+  LOCALIZAÇÃO (30/11/2026) · build l31 (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
+  l30: (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
   l29: (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
   que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
   l28: (02/12: as ruas L, M e N — a L nova atrás da M, a M é a L de antes, a N é a M de antes; 02/12: a posição aberta em duas partes — a caixa ➕ Lançar produto nesta posição e a
@@ -104,6 +105,11 @@
   .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
   /* 02/12 — a posição aberta em duas partes que não se confundem: a caixa de LANÇAR (borda tracejada, o título dela) e a
      barra que abre o que JÁ ESTÁ na posição (o dono: "senão parece q o q foi buscado já é o produto dentro da posição") */
+  /* 02/12 — a posição de ÁREA DE DEFEITO (lib/galpao-planta › ehDefeito): o aviso em cima do que está nela */
+  .aviso-defeito{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#3a1717;border:1px solid #6b2a2a;color:#ffb4b4;font-size:14px}
+  .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
+  .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere);outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,107,107,.2) 0 3px,transparent 3px 8px)}
+  .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
   .zona-lancar{border:1px dashed var(--girassol);border-radius:10px;padding:8px 10px 10px;margin-top:10px;background:rgba(242,179,61,.04)}
   .zona-tit{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--girassol);margin:0 0 6px}
   .na-posicao{margin:14px 0 2px;padding:7px 10px;border-radius:8px;background:var(--carta2);border-left:4px solid var(--girassol);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--texto)}
@@ -844,7 +850,7 @@ async function abrirLocal(cod, rolar){
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
-    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null }; escolhido = null;
+    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
     msg('msgIr', '');
     soltarAltura();
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
@@ -870,6 +876,7 @@ function desenharLocal(){
   let h = '<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
     (e.tipo === 'estante' ? 'estante · prateleira ' : 'porta-palete · nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)) : '') +
     ' · ' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>';
+  if (atual.defeito) h += '<div class="aviso-defeito">🛠️ <b>ÁREA DE DEFEITO</b> — o que for contado aqui é produto com defeito: fica fora do estoque bom (o GERAL) na aprovação.</div>';
   /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
      da posição. senão parece q o q foi buscado já é o produto dentro da posição": o campo de lançar e o produto achado ficam
      na caixa deles (➕ Lançar produto nesta posição); embaixo, a barra 📦 Já está nesta posição abre a lista do que está lá */
@@ -1023,7 +1030,7 @@ async function recarregar(feito, vez, cod, semRolar){
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) { gravouLonge(feito); return; }
-    atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [], vizinha: j.vizinha || null }; escolhido = null;
+    atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.endereco ? j.defeito === true : atual.defeito }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
   } catch (e) {
@@ -1397,7 +1404,7 @@ async function ondeEsta(q){
       (b && b.produto ? '<div>' + rotuloSaldo(p) + '<b id="saldoProduto">…</b></div>' : '') + '</div>';
     /* cada lugar com a quantidade, Abrir e ➡️ Mover daqui (De → Para, o dono 01/12); embaixo, a planta com os prédios dele
        acesos — "bater o olho e ver onde no estoque está" */
-    h += j.locais.length ? '<div class="lugares">' + j.locais.map((l, i) => '<div class="lugar" data-l="' + i + '"><span class="cod">' + esc(l.endereco) + '</span>' +
+    h += j.locais.length ? '<div class="lugares">' + j.locais.map((l, i) => '<div class="lugar" data-l="' + i + '"><span class="cod">' + esc(l.endereco) + (l.defeito ? '<span class="tag-defeito" title="área de defeito: fora do estoque bom">🛠️ defeito</span>' : '') + '</span>' +
       '<span class="q">' + esc(l.qtd) + '</span><span class="quem">' + esc(quando(l.contado_em)) + (l.contado_por ? ' por ' + esc(l.contado_por) : '') + '</span>' +
       '<button data-acao="abrir" data-end="' + esc(l.endereco) + '">Abrir</button><button data-acao="mover-prod" data-l="' + i + '">➡️ Mover daqui</button><div class="sub"></div></div>').join('') + '</div>' +
       '<div class="rk-titulo">Onde está no galpão</div><div id="plantaProduto"></div>'
@@ -1529,6 +1536,7 @@ async function carregarPlanta(){
     /* 02/12: o desenho com os níveis e paletes da planta de agora (o admin muda pelo painel) e, embaixo dele, os prédios que
        o painel acrescentou (não estão no desenho) */
     M.rotular($('planta'), planta);
+    M.marcarDefeito($('planta'), planta);   /* 02/12: a área de defeito marcada no desenho */
     $('plantaNovos').innerHTML = M.novosHtml(planta, []);
     /* prédio desenhado que não está nos dados fica travado (o teste garante que os dois batem) */
     document.querySelectorAll('#planta .pl').forEach((b) => {
