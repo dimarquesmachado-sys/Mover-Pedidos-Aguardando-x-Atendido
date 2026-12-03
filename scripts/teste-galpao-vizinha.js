@@ -405,7 +405,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* ═══ D — a montagem e a tela ═══ */
   const op = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
   assert.ok(op.includes("empresaId: cfg.id, vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),") &&
-    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
+    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
   for (const [arq, id] of [['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {
     assert.ok(new RegExp("rotas-catalogo'\\)\\.criar\\(\\{\\s*empresa: '" + id + "'").test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ': o catálogo diz de que empresa é');
   }
@@ -452,7 +452,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       HTML.includes("const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));") &&
       HTML.includes("String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');"), 'imprimir: a dona do botão vai até o cadastro, e produto de outra dona é recusado'); }
   /* a vizinha fora do ar aparece na tela (posição, estoque todo e histórico) */
-  assert.ok(HTML.includes("avisoVizinha(atual.vizinha) + avisoAguardando(") && HTML.includes("vizinha: j.vizinha || null }; escolhido = null;\n    msg('msgIr', '');") && HTML.includes("itens: j.itens || [], vizinha: j.vizinha || null }; escolhido = null;") &&
+  assert.ok(HTML.includes("avisoVizinha(atual.vizinha) + avisoAguardando(") && HTML.includes("vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;\n    msg('msgIr', '');") && HTML.includes("itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.endereco ? j.defeito === true : atual.defeito }; escolhido = null;") &&
     HTML.includes("const semVizinha = !erroTudo && vizinhaTudo && vizinhaTudo.erro;") && HTML.includes("a.hidden = !erroTudo && !semVizinha;") && HTML.includes("(j.vizinha && j.vizinha.erro ? ' · ⚠️ sem os lançamentos da '"));
   /* o saldo do produto da vizinha é o do Bling DELA (o que a busca trouxe), não o desta empresa */
   assert.ok(HTML.includes("if (p.empresa) { el.textContent = p.estoque == null ? '—' : String(p.estoque); return; }") && HTML.includes("const rotuloSaldo = (p) => (p && p.empresa ? 'Bling da ' + esc(p.empresa_nome || p.empresa) : 'Bling agora');"));

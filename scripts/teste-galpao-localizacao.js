@@ -938,6 +938,77 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* a fila lê o cache de kits do checkout da empresa: o mesmo arquivo que o base dela declara */
     assert.ok(fs.readFileSync(path.join(raiz, pasta, 'base.js'), 'utf8').includes("const KIT_CACHE_FILE  = path.join(CACHE_DIR, 'kit-estrutura.json');"), pasta + ': o cache de kits mudou de lugar');
   }
+  /* ═══ 02/12 — a ÁREA DE DEFEITO (o J-13 da planta, lib/galpao-planta › ehDefeito): a posição diz que é, o lugar do produto
+     vem marcado, e mover entre ela e o estoque bom é recusado (mudaria a conta — conte lá e apague aqui); dentro dela, move ═══ */
+  { G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'J', predioDe: 13, nivelDe: 1, nivelAte: 2, aptos: 3 }).enderecos, 'x');
+    const M = mundo('girassol-backup-offline', { dir: path.join(tmp, 'defeito') }), P = '/girassol-backup-offline';
+    let x = await M.chama('GET', P + '/localizacao-ver?codigo=J-13-01-01');
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.defeito], [200, true, true], 'a posição do J-13 é área de defeito');
+    x = await M.chama('GET', P + '/localizacao-ver?codigo=A-01-01-01');
+    assert.deepStrictEqual([x.st, 'defeito' in x.o], [200, false], 'a do estoque bom, não');
+    x = await M.chama('GET', P + '/localizacao-ver?codigo=J-13-02-03');
+    assert.strictEqual(x.o.defeito, true, 'todo o prédio');
+    assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-01-01', sku: 'DEF-9', qtd: 2 })).o.ok, true);
+    assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'DEF-9', qtd: 1 })).o.ok, true);
+    x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
+    assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd, l.defeito]).sort(), [['A-01-01-01', 1, undefined], ['J-13-01-01', 2, true]], 'o lugar que é área de defeito vem marcado');
+    x = await M.chama('GET', P + '/localizacao-tudo');
+    assert.deepStrictEqual(x.o.produtos.find((p) => p.sku === 'DEF-9').locais.map((l) => [l.endereco, l.defeito]).sort(), [['A-01-01-01', undefined], ['J-13-01-01', true]], 'na lista de tudo também');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'J-13-01-02', sku: 'DEF-9', qtd: 1 });
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.defeito, x.o.erro], [400, false, true, 'J-13-01-02 é área de DEFEITO — entre ela e o estoque bom não dá pra mover: conte o produto em J-13-01-02 e apague (🗑️) em A-01-01-01'], 'do bom pro defeito: recusado');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'J-13-01-01', para: 'A-01-01-02', sku: 'DEF-9', qtd: 1 });
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'J-13-01-01 é área de DEFEITO — entre ela e o estoque bom não dá pra mover: conte o produto em A-01-01-02 e apague (🗑️) em J-13-01-01'], 'do defeito pro bom: recusado');
+    x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
+    assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd]).sort(), [['A-01-01-01', 1], ['J-13-01-01', 2]], 'recusado não mexe em nada');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'J-13-01-01', para: 'J-13-02-01', sku: 'DEF-9', qtd: 1 });
+    assert.strictEqual(x.o.ok, true, 'dentro da área de defeito, move');
+    x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'DEF-9', qtd: 1 });
+    assert.strictEqual(x.o.ok, true, 'no estoque bom, como sempre');
+    /* Codex #1094 (P1): a planta mudada pelo painel ilegível volta à do código (sem as áreas que o admin marcou): mover fica
+       parado, com o motivo — nada muda de lugar */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE, ruim = path.join(tmp, 'planta-ruim.json');
+      fs.writeFileSync(ruim, '{ quebrado');
+      process.env.GALPAO_PLANTA_FILE = ruim; PL.recarregar();
+      try {
+        x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-01', para: 'A-01-01-01', sku: 'DEF-9', qtd: 1 });
+        assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(a planta mudada pelo painel está ilegível \(.+\)\) — sem saber o que é área de defeito, mover fica parado; chame o suporte$/.test(x.o.erro), JSON.stringify(x.o));
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); }
+      x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
+      assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd]).sort(), [['A-01-02-01', 1], ['J-13-01-01', 1], ['J-13-02-01', 1]], 'nada mudou de lugar');
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-01', para: 'A-01-01-01', sku: 'DEF-9', qtd: 1 });
+      assert.strictEqual(x.o.ok, true, 'a planta lida de novo: move'); }
+    /* Codex #1094 (4ª): apagou o contado da área de defeito pra esvaziar o J-13 e o admin desligou o defeito — o ↩️ Desfazer
+       daquele apagar NÃO devolve o de defeito direto pro GERAL; o lançamento de depois da mudança desfaz como sempre; com a
+       planta ilegível, o desfazer fica parado */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE;
+      process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta-desfazer.json'); PL.recarregar();
+      try {
+        await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-02', sku: 'DEF-7', qtd: 5 });
+        M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-02', sku: 'DEF-7', qtd: 0 });
+        const apagou = x.o.lancamento.id;
+        M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'DEF-4', qtd: 3 });
+        const outroPredio = x.o.lancamento.id;   /* de antes da mudança, mas noutro prédio */
+        M.relogio.t += 1000;
+        assert.strictEqual(PL.mudar({ acao: 'defeito', codigo: 'J-13', defeito: false }, 'diego', M.relogio.t).ok, true);
+        M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: apagou });
+        assert.deepStrictEqual([x.st, x.o.erro], [409, 'J-13-02-02 mudou de conta (a área de defeito do prédio) depois do seu lançamento — não dá mais pra desfazer (lance a correção)'], 'o caso do Codex');
+        x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-7');
+        assert.deepStrictEqual(x.o.locais, [], 'nada voltou pro J-13');
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: outroPredio });
+        assert.strictEqual(x.o.ok, true, 'a mudança do J-13 não barra o desfazer de outro prédio');
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-01', sku: 'DEF-6', qtd: 1 });
+        const depois = x.o.lancamento.id; M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: depois });
+        assert.strictEqual(x.o.ok, true, 'o lançamento de depois da mudança (no mesmo prédio) desfaz como sempre');
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'DEF-5', qtd: 1 });
+        const fora = x.o.lancamento.id; M.relogio.t += 1000;
+        fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, '{ quebrado'); PL.recarregar();
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: fora });
+        assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(.+\) — sem saber o que é área de defeito, o desfazer fica parado; chame o suporte$/.test(x.o.erro), JSON.stringify(x.o));
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); } } }
   _fim = true;
   console.log('ok — localização: o que tem em cada endereço (lança, troca, tira, soma entre lugares, De → Para, recusa sem apagar); fila de pedidos por produto (ATENDIDO do manifesto, AGUARDANDO do Bling com cache, teto e prazo); rotas com sessão e trava de kit nas três; a tela bipando quantidade');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

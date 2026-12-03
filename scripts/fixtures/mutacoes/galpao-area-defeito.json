@@ -1,0 +1,314 @@
+{
+ "origem": "A área de defeito do galpão (02/12 — o dono: \"hj no estoque, tanto na good qto na girassol tem umas áreas q ficam so os defeitos … como tipo mudar a chave e indicar onde e qdo serão produtos defeitos?\" e \"o da GOOD, o J-13 todo já pode deixar como DEFEITO\")",
+ "testes": [
+  "scripts/teste-galpao-defeito.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o J-13 não é área de defeito de saída",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "{ n: 2, a: 3, d: true }",
+   "para": "{ n: 2, a: 3 }"
+  },
+  {
+   "nome": "d2 o que o admin liga/desliga não vale",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "if (Object.prototype.hasOwnProperty.call(aj.defeito, codigo) ? aj.defeito[codigo] === true : dBase) p.defeito = true;",
+   "para": "if (dBase) p.defeito = true;"
+  },
+  {
+   "nome": "d3 a posição não diz o prédio",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "const p = e ? predio(e.rua + '-' + dois(e.predio)) : predio(endereco);",
+   "para": "const p = predio(endereco);"
+  },
+  {
+   "nome": "d4 voltar ao do código não apaga o ajuste",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "if (o.defeito === doCodigo) delete aj.defeito[p.codigo]; else aj.defeito[p.codigo] = o.defeito;",
+   "para": "aj.defeito[p.codigo] = o.defeito;"
+  },
+  {
+   "nome": "d5 o prédio acrescentado que é área de defeito sai (o contado nele vai pro GERAL calado)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (p.defeito) return falha('o ' + p.codigo + ' é área de DEFEITO — desligue o defeito dele antes de tirar (o que estiver contado nele só passa pro GERAL com essa decisão)');\n",
+   "para": ""
+  },
+  {
+   "nome": "d6 marca estranha no arquivo passa",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "typeof defeito[k] !== 'boolean'",
+   "para": "false"
+  },
+  {
+   "nome": "d7 o resumo da conta soma tudo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!(it.qtd > 0) || !vale(end)) continue;",
+   "para": "if (!(it.qtd > 0)) continue;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d8 levou pra área de defeito e o GERAL não vê a baixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (filtro) for (const k of Object.keys(d.refZero)) {",
+   "para": "    if (false) for (const k of Object.keys(d.refZero)) {",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d9 filtro que estoura deixa tudo passar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return (e) => { try { return filtro(e) === true; } catch (x) { return false; } };",
+   "para": "return (e) => { try { return filtro(e) === true; } catch (x) { return true; } };"
+  },
+  {
+   "nome": "d10 aprovar o GERAL fixa a referência da área de defeito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const end of Object.keys(d.itens)) { if (!vale(end)) continue; const it = d.itens[end][k]; if (it) { it.ref = Object.assign({}, ref); n++; } }",
+   "para": "for (const end of Object.keys(d.itens)) { const it = d.itens[end][k]; if (it) { it.ref = Object.assign({}, ref); n++; } }",
+   "testes": [
+    "scripts/teste-galpao-defeito.js",
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d11 aprovar o GERAL apaga os não está aqui da área de defeito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "fora = zs.filter((z) => !vale(z.endereco))",
+   "para": "fora = []"
+  },
+  {
+   "nome": "d12 deslocar mexe na área de defeito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const end of Object.keys(d.itens)) { if (!vale(end)) continue; const it = d.itens[end][k]; if (it) mexer(it.ref); }",
+   "para": "for (const end of Object.keys(d.itens)) { const it = d.itens[end][k]; if (it) mexer(it.ref); }"
+  },
+  {
+   "nome": "d13 a lista da aprovação soma a área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    const r = estoque().resumo(doGeral);\n    if (!r.ok) return r;",
+   "para": "    const r = estoque().resumo();\n    if (!r.ok) return r;",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d14 o lançamento soma a área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        const r = estoque().resumo(doGeral);\n        if (!r.ok) { fim(",
+   "para": "        const r = estoque().resumo();\n        if (!r.ok) { fim(",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d15 aprovado acerta a referência da área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "fixarReferencias(chave, p.total, agora(), doGeral)",
+   "para": "fixarReferencias(chave, p.total, agora())",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d16 sem a lista da área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "rd.produtos.filter((p) => p.total > 0)",
+   "para": "[]",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d17 mover entre a área de defeito e o estoque bom passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (defDe !== defPara) {",
+   "para": "      if (false) {",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d18 a posição não diz que é área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign({ ok: true, endereco: b.endereco, codigo: b.endereco.codigo, itens }, ehDefeito(b.endereco.codigo) ? { defeito: true } : {})",
+   "para": "{ ok: true, endereco: b.endereco, codigo: b.endereco.codigo, itens }",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d19 o lugar do produto não diz",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      for (const l of r.locais) if (ehDefeito(l.endereco)) l.defeito = true;   /* 02/12: o lugar que é área de defeito vem marcado */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d20 o desenho marca todo prédio",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "el.classList.toggle('pl-defeito', d);",
+   "para": "el.classList.toggle('pl-defeito', true);"
+  },
+  {
+   "nome": "d21 desistir da pergunta deixa a caixinha marcada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (!confirm(pergunta)) { ePl('eDefeito').checked = !v; return; }",
+   "para": "if (!confirm(pergunta)) { return; }"
+  },
+  {
+   "nome": "d22 a posição do Mapeamento não avisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (atual.defeito) h += '<div class=\"aviso-defeito\">",
+   "para": "  if (false) h += '<div class=\"aviso-defeito\">"
+  },
+  {
+   "nome": "d23 a Aprovação esconde a lista",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "$('cartaDefeito').hidden = !def.length && !dados.erro_defeito;",
+   "para": "$('cartaDefeito').hidden = true;"
+  },
+  {
+   "nome": "d24 a planta ilegível não para a aprovação (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ')",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ')",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d25 a planta ilegível só nos testes (a de verdade não é lida)",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "require('../galpao-planta').ajustesInfo().erro) || null; }",
+   "para": "null) || null; }",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d26 a planta ilegível não para o mover (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, mover fica parado",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, mover fica parado",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d27 o mover não lê a planta de verdade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "require('../galpao-planta').ajustesInfo().erro) || null; }",
+   "para": "null) || null; }",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d28 a chave da área de defeito muda com o prédio cheio (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (body && body.acao === 'defeito' && typeof body.defeito === 'boolean') {",
+   "para": "      if (false) {",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d29 sem dar pra conferir o contado, muda mesmo assim",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          if (!c.ok) { json(res, 409, {",
+   "para": "          if (false) { json(res, 409, {",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d30 o contado da vizinha não conta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  if (!v) return minhas;",
+   "para": "  return minhas;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d31 a vizinha sem a peça vale como vazia",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "return { ok: false, erro: 'o WMS da ' + v.nome + ' não está no ar' };",
+   "para": "return minhas;",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d32 sem a peça da contagem vale como vazio",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  if (typeof ctx.contadoNoPredio !== 'function') return { ok: false, erro: 'a contagem do galpão não está ligada aqui' };",
+   "para": "  if (typeof ctx.contadoNoPredio !== 'function') return { ok: true, itens: [] };",
+   "testes": [
+    "scripts/teste-galpao-defeito.js"
+   ]
+  },
+  {
+   "nome": "d34 a rota de endereços sem a contagem desta empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    contadoNoPredio: (predio) => _rotasGalpaoLocal.contadoNoPredio(predio), vizinha: () => require('./galpao-vizinha').de(cfg.id, opts) });",
+   "para": "    vizinha: () => require('./galpao-vizinha').de(cfg.id, opts) });",
+   "testes": [
+    "scripts/teste-galpao-enderecos.js"
+   ]
+  },
+  {
+   "nome": "d35 a peça desta empresa não se apresenta com a contagem do prédio",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "{ atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio });",
+   "para": "{ atender: _rotasGalpaoLocal.atender });",
+   "testes": [
+    "scripts/teste-galpao-vizinha.js"
+   ]
+  },
+  {
+   "nome": "d36 o desfazer de antes da mudança da área de defeito devolve o contado pra outra conta (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (mudou !== false) {\n",
+   "para": "        if (false) {\n",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d37 o desfazer não olha a planta ilegível",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, o desfazer fica parado",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, o desfazer fica parado",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d38 a mudança da área de defeito de qualquer prédio barra o desfazer",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
+   "para": "h.acao === 'defeito' && !(Date.parse(h.em) < t)",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d39 a mudança de antes do lançamento também barra o desfazer",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
+   "para": "h.acao === 'defeito' && h.codigo === cod",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  }
+ ]
+}

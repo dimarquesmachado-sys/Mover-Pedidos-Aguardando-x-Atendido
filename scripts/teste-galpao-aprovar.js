@@ -146,6 +146,7 @@ function blingFalso() {
       blingGet: B.get, blingWrite: B.write, PAUSA_MS: 0, sleep: async () => {}, agora: () => relogio.t, blingPrazoMs: o.prazo || 2000,
       filaDe: async (sku) => { if (ganchos.fila) await ganchos.fila(sku); return fila[String(sku).toUpperCase()] || { atendido: 0, aguardando: 0, pedidos: 0 }; },
     };
+    if (o.ehDefeito) ctx.ehDefeito = o.ehDefeito;   /* 02/12: a área de defeito (sem isto, a da planta do galpão — o J-13) */
     const h = R.criar(ctx);
     const chama = async (method, caminho, cookie, corpo) => {
       const res = { writeHead(st, hd) { this.st = st; this.h = hd; }, end(b) { this.corpo = b; } };
@@ -591,6 +592,58 @@ function blingFalso() {
       assert.deepStrictEqual([sels.map((c) => c.checked), elems.btTodos.disabled], [[true, true], false]);
       elems.fTodos.checked = false; elems.fTodos.onchange();
       assert.deepStrictEqual([sels.map((c) => c.checked), elems.btTodos.disabled], [[false, false], true]); } }
+
+  /* ═══ B2 — 02/12: a ÁREA DE DEFEITO fica FORA da conta do GERAL (o dono: "o da GOOD, o J-13 todo já pode deixar como
+     DEFEITO"): o contado ali não soma no GERAL, não entra na base nem é lançado; aparece na lista à parte, só pra ver. Levou
+     da posição boa pra área de defeito e marcou "não está aqui" onde estava: o GERAL mostra a baixa — e aprovar a baixa não
+     mexe na referência do que está na área de defeito ═══ */
+  { const pasta = 'good-checkout-offline', P = '/' + pasta;
+    const M = mundo(pasta, { dir: path.join(tmp, 'defeito'), ehDefeito: (e) => /^J-13-/.test(String(e)) });
+    process.env[ENV] = '77';
+    M.B.add(301, 'DEF-1'); M.B.add(302, 'DEF-2'); M.B.saldo['301'] = 3; M.B.saldo['302'] = 5;
+    M.conta('A-01-01-01', 'DEF-1', 3, { produto: { nome: 'Def 1', id: 301 }, ref: 3 });
+    M.conta('J-13-01-01', 'DEF-1', 2, { produto: { id: 301 }, ref: 3 });                 /* 2 com defeito: não é sobra no GERAL */
+    M.conta('A-01-01-02', 'DEF-2', 5, { produto: { nome: 'Def 2', id: 302 }, ref: 5 });
+    M.conta('J-13-01-02', 'DEF-2', 5, { produto: { id: 302 }, ref: 5 });                 /* levou pra área de defeito… */
+    M.conta('A-01-01-02', 'DEF-2', 0, { ref: 5 });                                      /* …e marcou "não está aqui" onde estava */
+    let x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    const ver = (k) => x.o.produtos.concat(x.o.aprovados).find((p) => p.chave === k);
+    assert.deepStrictEqual([ver('DEF-1').total, ver('DEF-1').delta, ver('DEF-1').locais.map((l) => l.endereco)], [3, 0, ['A-01-01-01']], 'o GERAL só com o que está fora da área de defeito: confere com o Bling');
+    assert.deepStrictEqual([ver('DEF-2').total, ver('DEF-2').delta, ver('DEF-2').alerta, ver('DEF-2').base], [0, -5, true, 'contagem'], 'levou tudo pra área de defeito: o GERAL mostra a baixa (contra a foto da hora em que zerou)');
+    assert.deepStrictEqual(x.o.defeito.map((p) => [p.chave, p.total, p.locais.map((l) => l.endereco)]), [['DEF-1', 2, ['J-13-01-01']], ['DEF-2', 5, ['J-13-01-02']]], 'a área de defeito, à parte');
+    assert.strictEqual(x.o.erro_defeito, null);
+    /* aprovar a baixa: sai do GERAL; a área de defeito continua como estava */
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DEF-2', contado: 0, bling: 5, base: 'contagem', um_a_um: true }] });
+    assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.lancados.map((l) => [l.corpo.operacao, l.corpo.quantidade, l.corpo.deposito.id])], [true, -5, [['S', 5, 77]]], 'saída de 5 no GERAL');
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([x.o.aprovados.map((p) => p.chave), x.o.defeito.map((p) => [p.chave, p.total])], [['DEF-2'], [['DEF-1', 2], ['DEF-2', 5]]], 'aprovado no GERAL; a área de defeito intacta');
+    const d = JSON.parse(fs.readFileSync(path.join(tmp, 'defeito', 'galpao-estoque.json'), 'utf8'));
+    assert.deepStrictEqual([d.itens['J-13-01-02']['DEF-2'].ref.bling, d.itens['J-13-01-02']['DEF-2'].ref.aprovado, d.refZero['DEF-2'].map((z) => [z.endereco, z.bling, z.aprovado])],
+      [5, undefined, [['A-01-01-02', 0, true]]], 'a referência da área de defeito não virou a do GERAL; o "não está aqui" do GERAL ficou com o aprovado');
+    /* contar de novo no GERAL não traz a área de defeito junto */
+    M.conta('A-01-01-01', 'DEF-1', 4, { ref: 3 });
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([ver('DEF-1').total, ver('DEF-1').delta], [4, 1], '+1 no GERAL (os 2 com defeito fora)');
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DEF-1', contado: 6, bling: 3, base: 'contagem' }] });
+    assert.ok(/a contagem mudou \(você viu 6, agora é 4\)/.test(x.o.itens[0].erro), 'o contado que vale é o do GERAL: ' + x.o.itens[0].erro);
+    /* Codex #1094 (P1): a planta mudada pelo painel que não dá pra ler volta à do código — as áreas que o admin marcou somem
+       dela e o contado nelas entraria no GERAL calado: a lista, o lançamento e o "resolver" ficam parados, com o motivo; a
+       tela abre (é ela que mostra o motivo) */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE, ruim = path.join(tmp, 'planta-ruim.json'), lancados0 = M.B.lancados.length;
+      fs.writeFileSync(ruim, '{ isto não é json');
+      process.env.GALPAO_PLANTA_FILE = ruim; PL.recarregar();
+      try {
+        for (const [m, c, corpo] of [['GET', '/galpao-aprovar-lista'], ['POST', '/galpao-aprovar-aplicar', { itens: [{ chave: 'DEF-1', contado: 4, bling: 3, base: 'contagem' }] }], ['POST', '/galpao-aprovar-resolver', { chave: 'DEF-1', entrou: true }]]) {
+          x = await M.chama(m, P + c, 'adm', corpo);
+          assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(a planta mudada pelo painel está ilegível \(.+\)\) — sem saber o que é área de defeito, a aprovação fica parada; chame o suporte$/.test(x.o.erro), c + ' → ' + JSON.stringify(x.o));
+        }
+        assert.strictEqual(M.B.lancados.length, lancados0, 'nada lançado no Bling');
+        x = await M.chama('GET', P + '/galpao-aprovar', 'adm');
+        assert.strictEqual(x.st, 200, 'a tela abre');
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); }
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.strictEqual(x.o.ok, true, 'a planta lida de novo: a aprovação volta'); }
+    delete process.env[ENV]; }
 
   /* ═══ C ═══ */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
