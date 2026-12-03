@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l31 (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
+  LOCALIZAÇÃO (30/11/2026) · build l35 (02/12: a ÁREA DE DEFEITO — o aviso 🛠️ na posição e no lugar do produto, o prédio marcado na planta; mover entre ela e o estoque bom é recusado pelo servidor)
+  l33: (03/12: o card da posição mais enxuto — a posição e o campo de buscar na mesma linha, o produto achado com a quantidade, Lançar e Cancelar numa linha só, Apto em vez de apartamento, o saldo do Bling no depósito GERAL em verde e no DEFEITOS em vermelho)
   l30: (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
   l29: (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
   que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
@@ -40,6 +41,7 @@
     --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
     --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --girassol-fraco:#3a2e12;
     --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+    --borda-caixa:#2b3754; --ja-esta:#4c9be8;
     --campo:#0b1020; --campo-borda:#6c7ba3;
   }
   *{box-sizing:border-box}
@@ -110,10 +112,55 @@
   .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
   .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere);outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,107,107,.2) 0 3px,transparent 3px 8px)}
   .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
-  .zona-lancar{border:1px dashed var(--girassol);border-radius:10px;padding:8px 10px 10px;margin-top:10px;background:rgba(242,179,61,.04)}
-  .zona-tit{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--girassol);margin:0 0 6px}
-  .na-posicao{margin:14px 0 2px;padding:7px 10px;border-radius:8px;background:var(--carta2);border-left:4px solid var(--girassol);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--texto)}
-  .na-posicao span{margin-left:6px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--calmo)}
+  /* 03/12 — o card MAIS ENXUTO (o dono, com o desenho no paint: "deixa mais enxuto. esse botão embaixo, traz ele mais
+     linha de cima, assim economiza espaço … pega de exemplo e inspiração", nas cores do WMS): a linha de cima com o 📦, a
+     posição (o tipo, o nível e o Apto embaixo dela) e o campo de buscar o produto; a caixa de LANÇAR com o título e o tanto
+     de resultados numa linha, e o produto achado com a quantidade, o Lançar e o Cancelar ao lado; a caixa do que JÁ ESTÁ
+     na posição, de outra cor (azul), com a contagem à direita do título */
+  .pos-topo{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+  .pos-ico{flex:none;font-size:28px;line-height:1;padding-right:14px;border-right:1px solid var(--linha)}
+  .pos-id{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .pos-id .cod{font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1.05}
+  .pos-id .tipo{font-size:13.5px;color:var(--calmo)}
+  .linha.pos-busca{flex:1 1 280px;flex-wrap:nowrap;gap:8px;min-width:0}
+  .linha.pos-busca input.grande{min-width:0}
+  .zona-lancar{margin-top:12px;border:1px solid var(--borda-caixa);border-radius:12px;background:rgba(242,179,61,.03)}
+  .zona-tit{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:10px 14px;font-size:17px;font-weight:700;color:var(--girassol)}
+  .zona-n{font-size:13.5px;font-weight:500;color:var(--calmo)}
+  .zona-lancar>#msgAdd{margin:0 14px 10px} .zona-lancar>#msgAdd:empty{display:none}
+  .zona-lancar .resultados{padding:4px 14px 12px;border-top:1px solid var(--borda-caixa)}
+  .lancar-prod{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--borda-caixa)}
+  .lancar-prod .foto{width:78px;height:78px}
+  .lancar-prod .info{flex:1 1 320px;min-width:0}
+  .lancar-prod .nome{font-size:16px;font-weight:700}
+  .lancar-prod .ids{margin-top:4px;line-height:1.9}
+  .lancar-prod .ids .etq-produto{margin:0 0 0 6px;vertical-align:middle}
+  /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITOS em vermelho */
+  .dep-bling{white-space:nowrap} .dep-bling b{margin-left:4px;font-size:19px;font-weight:800;vertical-align:-1px}
+  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}
+  .dep-defeito{margin-left:2px}
+  .lancar-acao{flex:none;display:flex;align-items:flex-end;gap:10px}
+  .lancar-acao label{white-space:nowrap}
+  .lancar-acao input{width:104px;font-size:20px;font-weight:700}
+  .lancar-acao button{padding:11px 16px;font-size:16px}
+  .lancar-acao button:not(.principal){border-color:var(--campo-borda)}
+  .lancar-prod>#msgQtd{flex-basis:100%;margin-top:0} .lancar-prod>#msgQtd:empty{display:none}
+  .ja-esta{margin-top:14px;border:1px solid rgba(76,155,232,.5);border-left:4px solid var(--ja-esta);border-radius:12px}
+  .na-posicao{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:10px 14px;border-radius:8px 11px 0 0;background:rgba(76,155,232,.13);font-size:17px;font-weight:700;color:var(--texto)}
+  .na-posicao .np-n{font-size:13.5px;font-weight:500;color:var(--calmo)}
+  .ja-esta>.msg{margin:0;padding:10px 14px}
+  .ja-esta>.item.com-formas{padding-left:14px;padding-right:14px}
+  @media (max-width:600px){
+    .pos-ico{font-size:22px;padding-right:10px} .pos-id .cod{font-size:22px}
+    .linha.pos-busca{flex:1 1 100%}
+    .zona-tit,.na-posicao{font-size:14.5px;padding:8px 12px} .zona-n,.na-posicao .np-n{font-size:12px}
+    .lancar-prod{gap:8px 12px;padding:10px 12px} .lancar-prod .foto{width:56px;height:56px} .lancar-prod .info{flex:1 1 0}
+    .lancar-prod .info .ids,.lancar-prod .info .quem{white-space:normal;overflow:visible}
+    .lancar-prod .info .ids{line-height:1.7}
+    .lancar-acao{flex:1 1 100%;gap:8px} .lancar-acao label{flex:1 1 auto;min-width:0} .lancar-acao input{width:100%}
+    .lancar-acao button{padding:10px 12px;font-size:15px}
+    .ja-esta>.item.com-formas{padding-left:10px;padding-right:10px}
+  }
   .painel input{width:140px}
   /* 01/12 — o Contei e o Mover de cada produto já ABERTOS, embaixo dele, na largura do card: lado a lado no notebook; no
      celular um embaixo do outro, cada um com o campo e o botão na mesma linha */
@@ -873,19 +920,22 @@ function desenharLocal(){
   const e = atual.endereco, it = atual.itens;
   const total = it.reduce((s, x) => s + x.qtd, 0);
   /* o nível com 2 dígitos e o apartamento por extenso, com o lado (o prédio vem da planta; sem ela, sem o lado) */
-  let h = '<div class="carta-tit">📦 Apartamento — produtos desta posição</div><div class="cab"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
-    (e.tipo === 'estante' ? 'estante · prateleira ' : 'porta-palete · nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto)) : '') +
-    ' · ' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>';
+  /* 03/12 — o card mais enxuto (o desenho do dono; "ao invés de escrever Apartamento, dá pra escrever Apto, ocupa menos
+     espaço"): numa linha o 📦, a posição — com o tipo, o nível e o Apto embaixo — e o campo de buscar o produto */
+  let h = '<div class="pos-topo"><span class="pos-ico" aria-hidden="true">📦</span><div class="pos-id"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
+    (e.tipo === 'estante' ? 'Estante · Prateleira ' : 'Porta-palete · Nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true)) : '') + '</span></div>' +
+    '<div class="linha pos-busca"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off" aria-label="Produto pra lançar nesta posição">' +
+    '<button class="principal" data-acao="buscar">Buscar</button></div></div>';
   if (atual.defeito) h += '<div class="aviso-defeito">🛠️ <b>ÁREA DE DEFEITO</b> — o que for contado aqui é produto com defeito: fica fora do estoque bom (o GERAL) na aprovação.</div>';
   /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
-     da posição. senão parece q o q foi buscado já é o produto dentro da posição": o campo de lançar e o produto achado ficam
-     na caixa deles (➕ Lançar produto nesta posição); embaixo, a barra 📦 Já está nesta posição abre a lista do que está lá */
-  h += '<div class="zona-lancar"><div class="zona-tit">➕ Lançar produto nesta posição</div>' +
-       '<div class="linha"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off">' +
-       '<button class="principal" data-acao="buscar">Buscar</button></div><div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
-  h += '<div class="na-posicao">📦 Já está nesta posição <span>' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +
+     da posição. senão parece q o q foi buscado já é o produto dentro da posição": o produto achado fica na caixa dele
+     (➕ Lançar produto nesta posição, com o tanto de resultados à direita); embaixo, a caixa azul 📦 Já está nesta posição
+     com o que está lá */
+  h += '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div>' +
+       '<div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
+  h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +
        avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
-  if (!it.length) h += '<div class="msg">Nada contado aqui ainda.</div>';
+  if (!it.length) h += '<div class="msg">Nenhum produto nesta posição.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
     h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info"><div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
@@ -912,6 +962,7 @@ function desenharLocal(){
       '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button>' +
       '<div class="forma ct" hidden></div><div class="forma mv" hidden></div></div></div>';
   });
+  h += '</div>';
   $('local').innerHTML = h; $('local').hidden = false;
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
   semTeclado($('fAdd'));
@@ -922,7 +973,7 @@ async function buscarProduto(){
   const q = $('fAdd').value.trim();
   if (!q) return;
   if (ehPosicao(q)) { $('fAdd').value = ''; abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */
-  msg('msgAdd', 'buscando…'); $('escolha').innerHTML = '';
+  msg('msgAdd', 'buscando…'); $('escolha').innerHTML = ''; $('nAdd').textContent = '';
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
     const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);
@@ -932,7 +983,7 @@ async function buscarProduto(){
     const n = await api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q));
     if (vez !== vezTela) return;
     if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
-    msg('msgAdd', n.itens.length + ' encontrado(s) — toque no produto:');
+    msg('msgAdd', 'toque no produto:'); $('nAdd').textContent = n.itens.length + (n.itens.length === 1 ? ' resultado' : ' resultados');
     $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map((p, i) =>
       '<div class="opcao-produto"><button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>' + INV.botaoEtiqueta(p) + '</div>').join('') + '</div>';
     $('escolha').resultados = n.itens.slice(0, 20);
@@ -942,14 +993,17 @@ async function buscarProduto(){
 function escolher(p){
   escolhido = p;
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
-  $('escolha').innerHTML = '<div class="painel"><div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-    '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' +
-    INV.botaoEtiqueta(p) + '<div class="quem">' + rotuloSaldo(p) + ': <b id="saldoEscolhido">…</b></div>' +
-    (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div></div>' +
-    '<div class="linha" style="margin-top:10px"><label class="quem">Quantidade nesta posição<br>' +
-    '<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe cada unidade ou digite"></label>' +
+  /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITOS em vermelho) e a 🏷️
+     etiqueta; à direita a quantidade, o Lançar e o Cancelar (o dono: "esse botão embaixo, traz ele mais linha de cima") */
+  $('escolha').innerHTML = '<div class="lancar-prod">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
+    '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + ' · ' +
+    '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span>' +
+    '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
+    INV.botaoEtiqueta(p) + '</div>' +
+    (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div>' +
+    '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<br><input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
-  saldoAoVivo(p, 'saldoEscolhido');
+  saldoDepositos(p);
   /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
      selecionar e ser substituído por um bipe (Codex #1020) */
   const q = $('fQtd');
@@ -1383,6 +1437,28 @@ async function saldoAoVivo(prod, id){
   if (agora && agora.dataset.sku === sku) agora.textContent = txt;   /* a tela já mostra outro produto: não escreve nele */
 }
 
+/* 03/12 — o saldo do produto no Bling POR DEPÓSITO, no card de lançar (o dono: "Bling GERAL: e o número em verde … fazer
+   uma cor pra depósito DEFEITO e indicar ali também"). O servidor lê o físico de cada um (rotas-galpao-local ›
+   saldosPorDeposito); o da vizinha vai pro Bling DELA (empresa=…). Sem o número: traço — nunca o de outro produto (o mesmo
+   SKU nas duas empresas é outro produto: a chave leva a dona). Empresa sem o depósito DEFEITOS: a parte dele não aparece */
+async function saldoDepositos(p){
+  const g = $('saldoGeral'); if (!g || !p) return;
+  const chave = String(p.sku || '') + '|' + String(p.empresa || '');
+  g.dataset.chave = chave;
+  let j;
+  try { j = await api('/localizacao-saldo?sku=' + encodeURIComponent(p.sku || '') + (p.empresa ? '&empresa=' + encodeURIComponent(p.empresa) : '')); }
+  catch (e) { j = { ok: false, erro: e.message }; }
+  const g2 = $('saldoGeral'), d = $('saldoDefeito'), ld = $('linhaDefeito');
+  if (!g2 || g2.dataset.chave !== chave) return;   /* a tela já mostra outro produto: não escreve nele */
+  const num = (x) => (x && x.saldo != null && x.saldo !== '' && isFinite(Number(x.saldo)) ? String(Number(x.saldo)) : '—');
+  g2.textContent = j.ok ? num(j.geral) : '—';
+  g2.title = !j.ok ? '⚠️ ' + (j.erro || 'sem resposta') : !j.geral ? 'esta empresa não tem o depósito GERAL no Bling' : (j.geral.erro || '');
+  if (d && ld) {
+    ld.hidden = !(j.ok && j.defeito);
+    if (j.ok && j.defeito) { d.textContent = num(j.defeito); d.title = j.defeito.erro || ''; }
+  }
+}
+
 /* ── onde está um produto ── */
 /* devolve { ok }, { ok: false, erro } ou { ok: false, velha } (saíram dela no meio) — quem acabou de mover precisa saber
    se a tela tem os números novos */
@@ -1492,7 +1568,7 @@ document.addEventListener('click', (ev) => {
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
   if (a === 'etiqueta') imprimirDoMapa(bt);
   else if (a === 'buscar') buscarProduto();
-  else if (a === 'escolher') escolher($('escolha').resultados[Number(bt.dataset.r)]);
+  else if (a === 'escolher') { msg('msgAdd', ''); escolher($('escolha').resultados[Number(bt.dataset.r)]); }
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; $('fAdd').focus(); }
   else if (a === 'salvarq') salvarContei(i);

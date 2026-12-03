@@ -219,6 +219,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-empresa.js` — o tratador de rotas de uma empresa: a fila de peças de rota, na ordem.
 - `lib/checkout/rotas-enderecos.js` — rotas dos endereços do galpão e das etiquetas.
 - `lib/checkout/rotas-galpao-aprovar.js` — aprovar a contagem do galpão no Bling (só admin).
+- `lib/checkout/rotas-galpao-skus-repetidos.js` — o mesmo SKU (ou EAN) nas duas empresas do galpão: compara o índice do catálogo desta empresa com o da vizinha e devolve a lista (e a planilha), na tela de Aprovar contagem (só admin).
 - `lib/checkout/rotas-galpao-desligado.js` — o WMS do galpão desligado pra uma empresa (as telas respondem que está desligado).
 - `lib/checkout/rotas-galpao-local.js` — rotas do Mapeamento de Estoque: o que tem em cada endereço, lançar, mover, desfazer e o histórico.
 - `lib/checkout/rotas-lote.js` — rotas de lote: etiquetas em massa (ZIP/ZPL da Shopee).

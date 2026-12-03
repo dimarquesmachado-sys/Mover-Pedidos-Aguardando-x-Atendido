@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aprovar contagem · {{AREA}} · {{NOME}}</title>
 <!--
-  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a4 (o nome da área — Gestão de Estoque (WMS) — em cima do título; a3: atalhos entre as telas da contagem) — só admin
+  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a5 (02/12: 🔁 o SKU/EAN igual nas duas empresas do galpão; a4: o nome da área — Gestão de Estoque (WMS) — em cima do título; a3: atalhos entre as telas da contagem) — só admin
   Por produto: o CONTADO (soma dos endereços da 📍 Localização) × o saldo FÍSICO do Bling no depósito da empresa NA HORA
   DA CONTAGEM (a2, revisão de 30/11: o que vendeu depois da contagem não vira sobra).
   Aprovar lança a diferença nesse depósito (entrada se contou mais, saída se contou menos). Produto com pedido em
@@ -54,6 +54,7 @@
   .tag.alerta{background:#4a1515;color:#ffb4b4} .tag.pedido{background:#3a2610;color:var(--pedido)} .tag.bloq{background:var(--carta2);color:var(--calmo)}
   .acoes button{padding:5px 10px;font-size:13px;margin:2px 0}
   .res{font-size:13px;margin-top:4px}
+  .rep h3{font-size:14px;margin:12px 0 4px}
   @media (max-width:760px){ .tab .col-loc{display:none} .tab th,.tab td{padding:6px 4px} }
   /* 01/12 (11) — CELULAR: o título numa linha só (o dono: "esse gestão de estoque wms mapeamento de estoque título também
      tá muito grande, tem que diminuir. 1 linha só"): o logo, o nome da tela e o botão "opções" das telas
@@ -107,6 +108,19 @@
   <div class="carta">
     <h2>Já aprovados (mais recentes)</h2>
     <div id="aprovados" class="msg">—</div>
+  </div>
+
+  <!-- 02/12 — o dono: "eu só preciso da sua ajuda pra checar se tem SKU igual. se tiver, precisava já saber quais e de
+       repente vejo de alterar o SKU da GOOD". O SKU que existe nas duas cai na empresa de quem está logado (a busca do WMS);
+       o EAN igual com SKU diferente, idem no bipe (lib/checkout/rotas-galpao-skus-repetidos) -->
+  <div class="carta rep" style="overflow-x:auto">
+    <h2>🔁 SKU ou EAN igual nas duas empresas do galpão</h2>
+    <div class="barra">
+      <button id="btRepetidos">Conferir os catálogos</button>
+      <a id="lkRepetidos" class="msg" href="#" hidden download>⬇️ Baixar a planilha</a>
+      <span id="msgRepetidos" class="msg">Compara o catálogo das duas empresas (o índice de cada uma, sem chamar o Bling). Enquanto um SKU existir nas duas, a contagem dele cai na empresa de quem está logado.</span>
+    </div>
+    <div id="repetidos"></div>
   </div>
 
   <div class="carta msg" style="line-height:1.6">
@@ -268,6 +282,30 @@ $('btTodos').addEventListener('click', () => {
     .map((x) => ({ chave: x.chave, contado: x.total, bling: baseDe(x), base: x.base }));
   if (itens.length) aprovar(itens, $('btTodos'));
 });
+/* 🔁 o SKU/EAN igual nas duas empresas — as duas listas, e a planilha com a mesma conta */
+function ladoRep(x){ return '<b>' + esc(x.sku) + '</b>' + (x.kit ? ' <span class="tag bloq">kit</span>' : '') + '<div class="ids">' + esc(x.nome || '—') + (x.eans && x.eans.length ? ' · EAN ' + esc(x.eans.join(', ')) : '') + '</div>'; }
+async function conferirRepetidos(){
+  const bt = $('btRepetidos'), m = $('msgRepetidos');
+  bt.disabled = true; m.className = 'msg'; m.textContent = 'conferindo…'; $('repetidos').innerHTML = ''; $('lkRepetidos').hidden = true;
+  try {
+    const j = await api('/galpao-aprovar-skus-repetidos');
+    const a = j.empresa.nome, b = j.vizinha.nome;
+    const idx = (e) => e.produtos + ' produtos' + (e.indice_em ? ', índice de ' + quando(e.indice_em) : '');
+    m.className = 'msg' + (j.skus.length || j.eans.length ? ' erro' : ' ok');
+    m.textContent = (j.skus.length || j.eans.length ? j.skus.length + ' SKU(s) igual(is) e ' + j.eans.length + ' EAN(s) igual(is) com SKU diferente' : 'nenhum SKU nem EAN repetido')
+      + ' — ' + a + ': ' + idx(j.empresa) + ' · ' + b + ': ' + idx(j.vizinha);
+    let h = '';
+    if (j.skus.length) h += '<h3>SKU igual nas duas</h3><table class="tab"><thead><tr><th>' + esc(a) + '</th><th>' + esc(b) + '</th><th>EAN</th></tr></thead><tbody>'
+      + j.skus.map((s) => '<tr><td>' + ladoRep(s.aqui) + '</td><td>' + ladoRep(s.la) + '</td><td class="ids">' + (s.mesmo_ean ? 'o mesmo' : 'diferente') + '</td></tr>').join('') + '</tbody></table>';
+    if (j.eans.length) h += '<h3>EAN igual, SKU diferente</h3><table class="tab"><thead><tr><th>EAN</th><th>' + esc(a) + '</th><th>' + esc(b) + '</th></tr></thead><tbody>'
+      + j.eans.map((e) => '<tr><td class="ids">' + esc(e.ean) + '</td><td>' + ladoRep(e.aqui) + '</td><td>' + ladoRep(e.la) + '</td></tr>').join('') + '</tbody></table>';
+    if (j.aviso) h = '<div class="msg erro">⚠️ ' + esc(j.aviso) + '</div>' + h;   /* Codex #1093: o índice de antes pode não ter todo produto */
+    $('repetidos').innerHTML = h;
+    if (j.skus.length || j.eans.length || j.aviso) { $('lkRepetidos').href = MOD + '/galpao-aprovar-skus-repetidos?formato=csv'; $('lkRepetidos').hidden = false; }
+  } catch (e) { m.className = 'msg erro'; m.textContent = '⚠️ ' + e.message; }
+  finally { bt.disabled = false; }
+}
+$('btRepetidos').addEventListener('click', conferirRepetidos);
 $('btAtualizar').addEventListener('click', () => carregar());
 $('fSoDif').addEventListener('change', desenhar);
 carregar();
