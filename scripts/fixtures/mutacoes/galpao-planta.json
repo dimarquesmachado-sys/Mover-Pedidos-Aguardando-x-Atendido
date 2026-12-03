@@ -34,8 +34,8 @@
   {
    "nome": "p4 prédios em sequência (sem zigue-zague)",
    "arquivo": "lib/galpao-planta.js",
-   "de": "const predio = primeiro + 2 * i;",
-   "para": "const predio = primeiro + i;"
+   "de": "const predio = primeiro + 2 * i, codigo = rua + '-' + dois(predio);",
+   "para": "const predio = primeiro + i, codigo = rua + '-' + dois(predio);"
   },
   {
    "nome": "p5 palete com 1 palete por nível",
@@ -172,8 +172,8 @@
   {
    "nome": "r4 planta sem os totais",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "json(res, 200, { ok: true, ruas: P.ruas(), totais: P.totais() });",
-   "para": "json(res, 200, { ok: true, ruas: P.ruas() });"
+   "de": "json(res, 200, { ok: true, ruas: P.ruas(), totais: P.totais(), ajustes: P.ajustesInfo() });",
+   "para": "json(res, 200, { ok: true, ruas: P.ruas(), ajustes: P.ajustesInfo() });"
   },
   {
    "nome": "m1 esquerda marca a direita",
@@ -226,8 +226,8 @@
   {
    "nome": "m9 lado vazio com botão",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "    if (!l.length) return",
-   "para": "    if (false) return"
+   "de": "    if (!l.length) return '<div class=\"lado\"><span class=\"vazio\">'",
+   "para": "    if (false) return '<div class=\"lado\"><span class=\"vazio\">'"
   },
   {
    "nome": "m10 pares em cima",
