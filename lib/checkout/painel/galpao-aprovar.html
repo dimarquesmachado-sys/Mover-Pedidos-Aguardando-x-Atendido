@@ -287,8 +287,9 @@ async function conferirRepetidos(){
       + j.skus.map((s) => '<tr><td>' + ladoRep(s.aqui) + '</td><td>' + ladoRep(s.la) + '</td><td class="ids">' + (s.mesmo_ean ? 'o mesmo' : 'diferente') + '</td></tr>').join('') + '</tbody></table>';
     if (j.eans.length) h += '<h3>EAN igual, SKU diferente</h3><table class="tab"><thead><tr><th>EAN</th><th>' + esc(a) + '</th><th>' + esc(b) + '</th></tr></thead><tbody>'
       + j.eans.map((e) => '<tr><td class="ids">' + esc(e.ean) + '</td><td>' + ladoRep(e.aqui) + '</td><td>' + ladoRep(e.la) + '</td></tr>').join('') + '</tbody></table>';
+    if (j.aviso) h = '<div class="msg erro">⚠️ ' + esc(j.aviso) + '</div>' + h;   /* Codex #1093: o índice de antes pode não ter todo produto */
     $('repetidos').innerHTML = h;
-    if (j.skus.length || j.eans.length) { $('lkRepetidos').href = MOD + '/galpao-aprovar-skus-repetidos?formato=csv'; $('lkRepetidos').hidden = false; }
+    if (j.skus.length || j.eans.length || j.aviso) { $('lkRepetidos').href = MOD + '/galpao-aprovar-skus-repetidos?formato=csv'; $('lkRepetidos').hidden = false; }
   } catch (e) { m.className = 'msg erro'; m.textContent = '⚠️ ' + e.message; }
   finally { bt.disabled = false; }
 }

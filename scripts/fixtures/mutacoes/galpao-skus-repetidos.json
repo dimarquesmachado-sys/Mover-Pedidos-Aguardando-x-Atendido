@@ -1,5 +1,5 @@
 {
- "origem": "O mesmo SKU (ou EAN) nas duas empresas do galpão (02/12 — o dono: \"eu só preciso da sua ajuda pra checar se tem SKU igual. se tiver, precisava já saber quais e de repente vejo de alterar o SKU da GOOD\")",
+ "origem": "O mesmo SKU (ou EAN) nas duas empresas do galpão (02/12 — o dono: \"eu só preciso da sua ajuda pra checar se tem SKU igual. se tiver, precisava já saber quais e de repente vejo de alterar o SKU da GOOD\"; Codex #1093: o índice guarda todo produto, mesmo o que divide o EAN com outro da mesma empresa)",
  "testes": [
   "scripts/teste-galpao-skus-repetidos.js"
  ],
@@ -75,6 +75,42 @@
    "arquivo": "lib/checkout/rotas-operacao.js",
    "de": "prefixo, json, validarSessao, souAdmin: _souAdminGalpao, lerIndiceEan, getIdxStatus, nome: cfg.nomeCurto,",
    "para": "prefixo, json, validarSessao, souAdmin: () => true, lerIndiceEan, getIdxStatus, nome: cfg.nomeCurto,"
+  },
+  {
+   "nome": "s13 a indexação deixa o produto do EAN repetido sem chave",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (antes && antes.sku && antes.sku !== sku && --_chavesDoSku[antes.sku] === 0) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s14 a gravação da busca deixa o produto do EAN repetido sem chave",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "if (antes && antes.sku && antes.sku !== comMarca.sku && !Object.keys(idx).some((k) => idx[k] && idx[k].sku === antes.sku)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s15 a indexação completa não marca o índice como completo",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    if (!idxStatus.abortou) idxStatus.todos_os_skus = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "s16 não avisa do índice velho da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": "    if (!completo(() => typeof v.catalogo.indiceCompleto === 'function' && v.catalogo.indiceCompleto())) incompleto.push(v.nome);\n",
+   "para": ""
+  },
+  {
+   "nome": "s17 o catálogo não diz se o índice é completo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    indiceCompleto: () => ((typeof getIdxStatus === 'function' && getIdxStatus()) || {}).todos_os_skus === true,\n",
+   "para": ""
+  },
+  {
+   "nome": "s18 o EAN do produto que ficou pela chave do SKU não conta",
+   "arquivo": "lib/checkout/rotas-galpao-skus-repetidos.js",
+   "de": " else if (it.ean && /^\\d+$/.test(String(it.ean)) && !p.eans.includes(String(it.ean))) p.eans.push(String(it.ean));",
+   "para": ";"
   }
  ]
 }

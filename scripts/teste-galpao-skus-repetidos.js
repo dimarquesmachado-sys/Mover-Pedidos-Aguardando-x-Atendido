@@ -62,7 +62,8 @@ const CAT = require('../lib/checkout/rotas-catalogo');
   const montarCatalogo = (empresa, indice, fim) => CAT.criar({
     empresa, json, blingGet: async () => ({ ok: false }), ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => indice(), salvarNoIndiceEan: () => {},
     getPossiveisGtins: () => [], produtoDetalhe: async () => null, primeiraImagem: () => '', locCache: () => ({}), localizacaoDeProduto: () => '',
-    indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({ fim }) });
+    indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({ fim, todos_os_skus: completo[empresa] }) });
+  const completo = { girassol: true, good: true };
   let idxGira = () => gira, idxGood = () => good;
   montarCatalogo('girassol', () => idxGira(), '2026-12-01T10:00:00.000Z');
   montarCatalogo('good', () => idxGood(), '2026-12-02T09:30:00.000Z');
@@ -71,7 +72,7 @@ const CAT = require('../lib/checkout/rotas-catalogo');
 
   let viz = () => V.de('girassol');
   const ctx = { prefixo: '/girassol-backup-offline', json, validarSessao: (c) => (c === 'adm' ? { nome: 'Diego' } : c === 'est' ? { nome: 'Ygor' } : null),
-    souAdmin: (n) => n === 'Diego', lerIndiceEan: () => idxGira(), getIdxStatus: () => ({ fim: '2026-12-01T10:00:00.000Z' }), vizinha: () => viz(), nome: 'Girassol' };
+    souAdmin: (n) => n === 'Diego', lerIndiceEan: () => idxGira(), getIdxStatus: () => ({ fim: '2026-12-01T10:00:00.000Z', todos_os_skus: completo.girassol }), vizinha: () => viz(), nome: 'Girassol' };
   for (const n of ['prefixo', 'json', 'validarSessao', 'souAdmin', 'lerIndiceEan', 'vizinha', 'nome']) {
     const c = Object.assign({}, ctx); delete c[n];
     assert.throws(() => RS.criar(c), new RegExp('falta ' + n), 'sem ' + n + ' não monta');
@@ -97,6 +98,16 @@ const CAT = require('../lib/checkout/rotas-catalogo');
   assert.strictEqual(x.st, 200);
   assert.deepStrictEqual([x.obj.ok, x.obj.empresa, x.obj.vizinha], [true, { nome: 'Girassol', produtos: 6, indice_em: '2026-12-01T10:00:00.000Z' }, { nome: 'GOOD', produtos: 6, indice_em: '2026-12-02T09:30:00.000Z' }], 'as duas empresas, quantos produtos e de quando é cada índice');
   assert.deepStrictEqual([x.obj.skus.map((s) => s.sku), x.obj.eans.map((e) => e.ean)], [['IGUAL-1', 'igual-2', 'KIT-1', 'SEM-EAN'], ['7890000000035']], 'as duas listas');
+  assert.deepStrictEqual([x.obj.incompleto, x.obj.aviso], [[], null], 'os dois índices com todo produto: sem aviso');
+  /* Codex #1093 — o índice feito antes de a indexação guardar todo produto: a lista vem, com o aviso de quem está velho */
+  completo.good = false;
+  x = await pedir(P, 'adm');
+  assert.deepStrictEqual([x.obj.ok, x.obj.skus.length, x.obj.incompleto, x.obj.aviso], [true, 4, ['GOOD'],
+    'o índice do catálogo da GOOD é de antes desta conferência: produto que divide o EAN com outro da mesma empresa pode faltar — rode a indexação do catálogo de novo'], 'o índice velho da vizinha');
+  completo.girassol = false;
+  x = await pedir(P + '?formato=csv', 'adm');
+  assert.ok(x.corpo.split('\r\n')[1] === 'AVISO;;;;;;;;o índice do catálogo da Girassol e da GOOD é de antes desta conferência: produto que divide o EAN com outro da mesma empresa pode faltar — rode a indexação do catálogo de novo', 'a planilha avisa também');
+  completo.girassol = true; completo.good = true;
   x = await pedir(P + '?formato=csv', 'adm');
   assert.deepStrictEqual([x.st, x.hd['Content-Type'], x.hd['Content-Disposition'], x.hd['Cache-Control']], [200, 'text/csv; charset=utf-8', 'attachment; filename="skus-repetidos-Girassol-GOOD.csv"', 'no-store'], 'a planilha baixa');
   assert.strictEqual(x.corpo, RS.csv(RS.comparar(gira, good), 'Girassol', 'GOOD'), 'a planilha é a mesma conta da tela');
@@ -145,5 +156,47 @@ const CAT = require('../lib/checkout/rotas-catalogo');
   const tela = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/galpao-aprovar.html'), 'utf8');
   assert.ok(tela.includes('<button id="btRepetidos">Conferir os catálogos</button>') && tela.includes("$('btRepetidos').addEventListener('click', conferirRepetidos);"), 'o botão');
   assert.ok(tela.includes("const j = await api('/galpao-aprovar-skus-repetidos');") && tela.includes("$('lkRepetidos').href = MOD + '/galpao-aprovar-skus-repetidos?formato=csv';"), 'a tela e a planilha pela mesma rota');
+  /* ═══ E — Codex #1093: a indexação de produção (recortada do ciclo, com um Bling de mentira) guarda TODO produto ═══
+     Dois produtos da MESMA empresa com o mesmo EAN: o EAN fica com o mais novo (o bipe, como sempre) e o outro fica pela
+     chave do SKU dele, com o EAN como dado — some da busca, nunca mais; e o status diz que o índice é completo */
+  { const src = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'ciclo-empresa.js'), 'utf8');
+    const fn = /  async function indexarCatalogoCompleto\(opcoes\) \{[\s\S]*?\n  \}\n/.exec(src);
+    assert.ok(fn, 'não achei a indexação do catálogo');
+    const rodar = async (paginas, falha, statusAntes) => {
+      const m = {}; if (statusAntes) m.st = JSON.stringify(statusAntes);
+      const deps = { blingGet: async (u) => { const pg = Number(/pagina=(\d+)/.exec(u)[1]); return falha === pg ? { ok: false, status: 400 } : { ok: true, data: { data: paginas[pg - 1] || [] } }; },
+        produtoDetalhe: async () => null, sleep: async () => {}, ENV: 'T', o: { produtos: {} },
+        getPossiveisGtins: (p) => [].concat(p.gtin || []), primeiraImagem: () => null, localizacaoDeProduto: () => '',
+        readJson: (a, pd) => (a in m ? JSON.parse(m[a]) : pd), writeJson: (a, d) => { m[a] = JSON.stringify(d); },
+        EAN_INDEX_FILE: 'idx', EAN_INDEX_STATUS_FILE: 'st', LOC_LOG_FILE: 'loc', require, console: { warn() {}, log() {} } };
+      const nomes = Object.keys(deps);
+      const f = new Function(...nomes, 'let idxStatus = { rodando: false, todos_os_skus: ' + !!(statusAntes && statusAntes.todos_os_skus) + ' };\n' + fn[0] + '\nreturn { indexar: indexarCatalogoCompleto, st: () => idxStatus };')(...nomes.map((n) => deps[n]));
+      await f.indexar({});
+      return { idx: m.idx ? JSON.parse(m.idx) : null, st: JSON.parse(m.st), mem: f.st() };
+    };
+    const pgs = [[{ id: 1, codigo: 'DUPLICADO', nome: 'Primeiro', gtin: '7890000000011' }, { id: 2, codigo: 'OUTRO', nome: 'Segundo', gtin: '7890000000011' },
+      { id: 3, codigo: 'DOIS-EAN', nome: 'Dois EAN', gtin: ['7890000000028', '7890000000035'] }, { id: 4, codigo: 'TIRA-UM', nome: 'Tira um', gtin: '7890000000035' }]];
+    let r = await rodar(pgs);
+    assert.deepStrictEqual(r.idx['7890000000011'].sku, 'OUTRO', 'o EAN fica com o mais novo, como sempre (o bipe não muda)');
+    assert.deepStrictEqual(r.idx['sku:DUPLICADO'], { sku: 'DUPLICADO', nome: 'Primeiro', id: 1, kit: false, img: '', ean: '7890000000011' }, 'o de antes fica pela chave do SKU, com o EAN como dado');
+    assert.ok(!('sku:DOIS-EAN' in r.idx) && r.idx['7890000000028'].sku === 'DOIS-EAN' && r.idx['7890000000035'].sku === 'TIRA-UM', 'quem ainda tem outro EAN não ganha chave a mais');
+    assert.deepStrictEqual([r.st.todos_os_skus, r.mem.todos_os_skus], [true, true], 'a varredura que terminou marca o índice como completo');
+    const rc = RS.comparar(r.idx, { 'sku:DUPLICADO': { sku: 'DUPLICADO', nome: 'Da GOOD' } });
+    assert.deepStrictEqual([rc.skus.map((s) => s.sku), rc.skus[0].aqui.eans], [['DUPLICADO'], ['7890000000011']], 'o caso do Codex: o SKU repetido aparece, com o EAN dele');
+    r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: false });
+    assert.deepStrictEqual([r.idx, r.st.todos_os_skus], [null, false], 'abortou: o índice de antes fica, e a marca dele também');
+    r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: true });
+    assert.strictEqual(r.st.todos_os_skus, true, 'abortou depois de um completo: continua completo (o índice em disco é aquele)'); }
+  /* … e a gravação de um produto achado na busca (lib/checkout/produtos › salvarNoIndiceEan) segue a mesma regra: o EAN
+     vai pro produto achado, e o que o tinha (sem outra chave) fica pela do SKU dele */
+  { let idx = { '7890000000011': { sku: 'VELHO', nome: 'Velho', id: 1, kit: false, img: '', ean: '7890000000011' }, '7890000000028': { sku: 'COM-DOIS', nome: 'Com dois', id: 3, kit: false, img: '', ean: '7890000000028' },
+      '7890000000035': { sku: 'COM-DOIS', nome: 'Com dois', id: 3, kit: false, img: '', ean: '7890000000035' } };
+    const Pr = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false }),
+      lerIndiceEan: () => JSON.parse(JSON.stringify(idx)), writeJson: (a, d) => { idx = d; }, EAN_INDEX_FILE: 'idx' } });
+    Pr.salvarNoIndiceEan({ id: 2, codigo: 'NOVO', nome: 'Novo', gtin: '7890000000011' });
+    assert.deepStrictEqual([idx['7890000000011'].sku, idx['sku:VELHO'] && idx['sku:VELHO'].ean], ['NOVO', '7890000000011'], 'o achado fica com o EAN; o de antes, pela chave do SKU');
+    Pr.salvarNoIndiceEan({ id: 4, codigo: 'OUTRO', nome: 'Outro', gtin: '7890000000035' });
+    assert.ok(idx['7890000000035'].sku === 'OUTRO' && !('sku:COM-DOIS' in idx), 'quem ainda tem outro EAN não ganha chave a mais'); }
+
   console.log('ok — SKU/EAN repetido nas duas empresas do galpão: a comparação, a planilha, a rota (admin, erros ditos, catálogos de verdade) e a montagem/tela');
 })().catch((e) => { console.error(e); process.exit(1); });

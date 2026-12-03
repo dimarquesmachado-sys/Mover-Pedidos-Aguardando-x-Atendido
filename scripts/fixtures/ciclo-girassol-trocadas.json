@@ -57,6 +57,10 @@
   "rodando = false;",
   "rodando = true;",
   "novos, erros",
-  "} catch (e) { erros++; console.error(`[GIRABKP] erro pedido ${id}:`, e.message); }"
+  "} catch (e) { erros++; console.error(`[GIRABKP] erro pedido ${id}:`, e.message); }",
+  "let idxStatus = { rodando: false, feitos: 0, eans: 0, em: null, fim: (readJson(EAN_INDEX_STATUS_FILE, {}) || {}).fim || null, erro: null };",
+  "idxStatus = { rodando: true, feitos: 0, eans: 0, em: new Date().toISOString(), fim: null, erro: null };",
+  "for (const e of eans) { if (!novo[e]) idxStatus.eans++; novo[e] = { sku: sku || '', nome: nome || '', id: it.id, kit: ehKit, img: foto, ean: e }; }",
+  "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim });"
  ]
 }
