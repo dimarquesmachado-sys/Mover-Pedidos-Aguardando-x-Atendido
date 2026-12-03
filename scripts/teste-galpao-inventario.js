@@ -1604,7 +1604,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         '/localizacao-desfazer': (p) => (p.corpo ? Object.assign({ ok: true, sku: 'DISCO-115', bling: BL, lancamento: lanc('V' + (++srv.n), { tipo: 'desfazer' }) }, carimbo(p)) : { ok: true, ultimo: null }),
         '/localizacao-bling': (p) => Object.assign({ ok: true, bling: BL }, carimbo(p)),
         /* 03/12 — o saldo no Bling por depósito: o da GOOD (empresa=good) tem o DEFEITO; a Girassol, não */
-        '/localizacao-saldo': (p) => (/empresa=good/.test(p.url) ? { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 31 }, defeito: { nome: 'DEFEITO', saldo: 2 } }
+        '/localizacao-saldo': (p) => (/empresa=good/.test(p.url) ? { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 31 }, defeito: { nome: 'DEFEITOS', saldo: 2 } }
           : { ok: true, sku: 'DISCO-115', geral: { nome: 'GERAL', saldo: 184 }, defeito: null }),
         '/buscar-produto': () => ({ ok: true, produto: null }),
         '/buscar-produto-nome': () => ({ ok: true, itens: [{ sku: 'DISCO-115', nome: 'Disco' }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD' }, GOODC)] }) });
@@ -1636,7 +1636,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const ultSaldo = () => tv.pedidos.filter((p) => p.caminho === '/localizacao-saldo').pop().url.replace(/^\/[a-z-]+/, '');
       tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC)); await folga();
       assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
-        '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITO do Bling" hidden> · Bling DEFEITO:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
+        '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
       assert.ok(tv.el('escolha').innerHTML.startsWith('<div class="lancar-prod"><div class="foto vazia"></div><div class="info"><div class="nome">Disco da GOOD</div>') &&
         tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<br><input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');
       assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome e os códigos antes dela)');

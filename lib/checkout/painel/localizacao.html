@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l33 (03/12: o card da posição mais enxuto — a posição e o campo de buscar na mesma linha, o produto achado com a quantidade, Lançar e Cancelar numa linha só, Apto em vez de apartamento, o saldo do Bling no depósito GERAL em verde e no DEFEITO em vermelho)
+  LOCALIZAÇÃO (30/11/2026) · build l33 (03/12: o card da posição mais enxuto — a posição e o campo de buscar na mesma linha, o produto achado com a quantidade, Lançar e Cancelar numa linha só, Apto em vez de apartamento, o saldo do Bling no depósito GERAL em verde e no DEFEITOS em vermelho)
   l30: (02/12: a planta mudada pelo admin no desenho — os rótulos com os níveis e paletes de agora e a fila dos prédios acrescentados, tocáveis)
   l29: (02/12: a lista do ↩️ Desfazer — o ▴ +N ao lado do botão abre os lançamentos da pessoa
   que ainda dá pra desfazer, o mais novo em cima, e ela escolhe qual)
@@ -129,7 +129,7 @@
   .lancar-prod .nome{font-size:16px;font-weight:700}
   .lancar-prod .ids{margin-top:4px;line-height:1.9}
   .lancar-prod .ids .etq-produto{margin:0 0 0 6px;vertical-align:middle}
-  /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITO em vermelho */
+  /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITOS em vermelho */
   .dep-bling{white-space:nowrap} .dep-bling b{margin-left:4px;font-size:19px;font-weight:800;vertical-align:-1px}
   .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}
   .dep-defeito{margin-left:2px}
@@ -986,12 +986,12 @@ async function buscarProduto(){
 function escolher(p){
   escolhido = p;
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
-  /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITO em vermelho) e a 🏷️
+  /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITOS em vermelho) e a 🏷️
      etiqueta; à direita a quantidade, o Lançar e o Cancelar (o dono: "esse botão embaixo, traz ele mais linha de cima") */
   $('escolha').innerHTML = '<div class="lancar-prod">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
     '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + ' · ' +
     '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span>' +
-    '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITO do Bling" hidden> · Bling DEFEITO:<b id="saldoDefeito">…</b></span>' +
+    '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
     INV.botaoEtiqueta(p) + '</div>' +
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') + '</div>' +
     '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<br><input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
@@ -1433,7 +1433,7 @@ async function saldoAoVivo(prod, id){
 /* 03/12 — o saldo do produto no Bling POR DEPÓSITO, no card de lançar (o dono: "Bling GERAL: e o número em verde … fazer
    uma cor pra depósito DEFEITO e indicar ali também"). O servidor lê o físico de cada um (rotas-galpao-local ›
    saldosPorDeposito); o da vizinha vai pro Bling DELA (empresa=…). Sem o número: traço — nunca o de outro produto (o mesmo
-   SKU nas duas empresas é outro produto: a chave leva a dona). Empresa sem o depósito DEFEITO: a parte dele não aparece */
+   SKU nas duas empresas é outro produto: a chave leva a dona). Empresa sem o depósito DEFEITOS: a parte dele não aparece */
 async function saldoDepositos(p){
   const g = $('saldoGeral'); if (!g || !p) return;
   const chave = String(p.sku || '') + '|' + String(p.empresa || '');

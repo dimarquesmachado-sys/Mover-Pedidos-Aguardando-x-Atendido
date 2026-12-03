@@ -505,7 +505,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
      GERAL (a env da contagem) e o do DEFEITO (a env dele); sem a env, o depósito do Bling com esse NOME — um só: nenhum, ou
      dois, é "sem o depósito" (null), nunca um chute; a lista dos depósitos fica guardada um tempo; os motivos ditos */
   { const ENV = 'TESTE_SALDO_GERAL', ENVD = 'TESTE_SALDO_DEFEITO', dir = path.join(tmp, 'saldo-dep');
-    const deps = { lista: [{ id: 11, descricao: 'Geral' }, { id: 22, descricao: ' defeito ' }, { id: 33, descricao: 'Defeitos antigos' }], falha: false };
+    const deps = { lista: [{ id: 11, descricao: 'Geral' }, { id: 22, descricao: ' defeitos ' }, { id: 33, descricao: 'Defeitos antigos' }], falha: false };
     const saldo = { 11: { 70: 184 }, 22: { 70: 3 }, 99: { 70: 8 }, 44: { 70: 0 } }, est = { falha: false, parado: false };
     const M = mundo('girassol-backup-offline', { dir, env: ENV, envDef: ENVD, refPrazo: 400, depLista: 60000,
       bling: {
@@ -518,24 +518,24 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const P = '/girassol-backup-offline', ler = async (sku) => (await M.chama('GET', P + '/localizacao-saldo?sku=' + encodeURIComponent(sku))).o;
     const lidas = () => M.chamadas.filter((c) => /^\/(estoques|depositos|produtos\?)/.test(c));
     delete process.env[ENV]; delete process.env[ENVD];
-    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 184 }, defeito: { nome: 'DEFEITO', saldo: 3 } }, 'sem as envs: os depósitos do Bling pelo nome (sem diferença de maiúscula e espaço; "Defeitos antigos" não é o DEFEITO)');
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 184 }, defeito: { nome: 'DEFEITOS', saldo: 3 } }, 'sem as envs: os depósitos do Bling pelo nome (o dono: GERAL e DEFEITOS; sem diferença de maiúscula e espaço; "Defeitos antigos" não é o DEFEITOS)');
     assert.deepStrictEqual(lidas(), ['/produtos?codigo=lamina-13&limite=100&pagina=1', '/depositos?limite=100', '/estoques/saldos/11?idsProdutos[]=70', '/estoques/saldos/22?idsProdutos[]=70'], 'o produto, a lista dos depósitos, o saldo em cada um');
     M.chamadas.length = 0; await ler('LAMINA-13');
     assert.deepStrictEqual(lidas().filter((c) => c.startsWith('/depositos')), [], 'a lista dos depósitos ficou guardada');
     /* com as envs: os depósitos delas (o GERAL é o MESMO da contagem e da aprovação); zero é saldo */
     process.env[ENV] = '99'; process.env[ENVD] = '44'; M.chamadas.length = 0;
-    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 8 }, defeito: { nome: 'DEFEITO', saldo: 0 } });
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 8 }, defeito: { nome: 'DEFEITOS', saldo: 0 } });
     assert.deepStrictEqual(lidas(), ['/produtos?codigo=lamina-13&limite=100&pagina=1', '/estoques/saldos/99?idsProdutos[]=70', '/estoques/saldos/44?idsProdutos[]=70'], 'com as envs a lista dos depósitos nem é lida');
     /* passou o tempo: a lista é lida de novo — dois DEFEITO (ou nenhum GERAL) não viram chute */
     delete process.env[ENV]; delete process.env[ENVD];
-    deps.lista = [{ id: 22, descricao: 'DEFEITO' }, { id: 23, descricao: 'Defeito' }, { id: 12, descricao: 'Geral 2' }]; M.relogio.t += 60001;
-    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: null, defeito: null }, 'sem o depósito: null, nunca o primeiro que achou');
+    deps.lista = [{ id: 22, descricao: 'DEFEITOS' }, { id: 23, descricao: 'Defeito' }, { id: 12, descricao: 'Geral 2' }]; M.relogio.t += 60001;
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: null, defeito: null }, 'sem o depósito: null, nunca o primeiro que achou (o DEFEITOS e um DEFEITO no singular: dois)');
     /* a lista dos depósitos não veio: o motivo (o da env continua lido) */
     process.env[ENV] = '99'; deps.falha = true; M.relogio.t += 60001;
-    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 8 }, defeito: { nome: 'DEFEITO', saldo: null, erro: 'não consegui ler os depósitos do Bling' } });
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: true, sku: 'lamina-13', geral: { nome: 'GERAL', saldo: 8 }, defeito: { nome: 'DEFEITOS', saldo: null, erro: 'não consegui ler os depósitos do Bling' } });
     /* sem o saldo do produto no depósito; o Bling fora; o produto que o Bling não tem; sem o SKU; o Bling parado */
-    deps.falha = false; deps.lista = [{ id: 22, descricao: 'DEFEITO' }]; saldo[22] = {}; M.relogio.t += 60001;
-    assert.deepStrictEqual((await ler('lamina-13')).defeito, { nome: 'DEFEITO', saldo: null, erro: 'sem o saldo deste produto no depósito' });
+    deps.falha = false; deps.lista = [{ id: 22, descricao: 'Defeito' }]; saldo[22] = {}; M.relogio.t += 60001;
+    assert.deepStrictEqual((await ler('lamina-13')).defeito, { nome: 'DEFEITOS', saldo: null, erro: 'sem o saldo deste produto no depósito' }, 'o DEFEITO no singular também vale');
     est.falha = true;
     assert.deepStrictEqual((await ler('lamina-13')).geral, { nome: 'GERAL', saldo: null, erro: 'não consegui ler o saldo no Bling (HTTP 503)' });
     est.falha = false;
@@ -728,7 +728,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, erro: 'o Bling não respondeu em 20 s' }) });
     await F.saldoDepositos({ sku: 'D3' });
     assert.deepStrictEqual([elems.saldoGeral.textContent, elems.saldoGeral.title, elems.linhaDefeito.hidden], ['—', '⚠️ o Bling não respondeu em 20 s', true], 'o Bling fora: traço, e o motivo');
-    respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, geral: null, defeito: { nome: 'DEFEITO', saldo: 3 } }) });
+    respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, geral: null, defeito: { nome: 'DEFEITOS', saldo: 3 } }) });
     await F.saldoDepositos({ sku: 'D4' });
     assert.deepStrictEqual([elems.saldoGeral.textContent, elems.saldoGeral.title, elems.saldoDefeito.textContent, elems.linhaDefeito.hidden], ['—', 'esta empresa não tem o depósito GERAL no Bling', '3', false]); }
   /* um envio por vez (Codex #1020): mover 2 de 10 com dois cliques antes da resposta NÃO move 4 */
@@ -917,8 +917,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.ok(recebeu.every((c) => typeof c.salvarLocalizacao === 'function'), 'a gravação da localização é a do rotas-separacao');
     assert.ok(/salvarLocalizacao: _rotasSeparacao\.salvarLocalizacao,/.test(ro), 'a MESMA gravação do /salvar-localizacao');
     assert.deepStrictEqual(recebeu.map((c) => [c.prefixo, c.sitAguardando, typeof c.ehKitNoBling, c.blingGet === P.blingGet, c.produtoDetalhe === P.produtoDetalhe, c.CACHE_DIR, c.MANIFEST_FILE, c.CONFERIDOS_FILE, c.PAUSA_MS, c.envDeposito, c.envDepositoDefeito]),
-      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL', 'GIRABKP_DEPOSITO_DEFEITO'], ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL', 'GOODBKP_DEPOSITO_DEFEITO'],
-       ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL', 'AMBBKP_DEPOSITO_DEFEITO']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação; o DEFEITO de cada empresa, no card de lançar) — a da AMB, religada');
+      [['/girassol-backup-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GIRABKP_DEPOSITO_GERAL', 'GIRABKP_DEPOSITO_DEFEITOS'], ['/good-checkout-offline', 745122, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'GOODBKP_DEPOSITO_GERAL', 'GOODBKP_DEPOSITO_DEFEITOS'],
+       ['/amb-checkout-offline', 999, 'function', true, true, '/tmp/x', '/tmp/m', '/tmp/c', 7, 'AMBBKP_DEPOSITO_GERAL', 'AMBBKP_DEPOSITO_DEFEITOS']], 'a ligação (a foto do saldo é do MESMO depósito da aprovação; o DEFEITO de cada empresa, no card de lançar) — a da AMB, religada');
   }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));

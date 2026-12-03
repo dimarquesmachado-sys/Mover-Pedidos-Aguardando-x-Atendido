@@ -141,8 +141,8 @@
   {
    "nome": "c23 a lista dos depósitos fora derruba a resposta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        try { dep = await depositoDe(env, nome); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
-   "para": "        dep = await depositoDe(env, nome);"
+   "de": "        try { dep = await depositoDe(env, nome, nomes); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "        dep = await depositoDe(env, nome, nomes);"
   },
   {
    "nome": "c24 o Bling fora sem o motivo do saldo",
@@ -153,8 +153,8 @@
   {
    "nome": "c25 o DEFEITO lido no depósito do GERAL",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const defeito = await noDeposito(ctx.envDepositoDefeito, 'DEFEITO');",
-   "para": "      const defeito = await noDeposito(ctx.envDeposito, 'GERAL');"
+   "de": "      const defeito = await noDeposito(ctx.envDepositoDefeito, 'DEFEITOS', ['DEFEITOS', 'DEFEITO']);",
+   "para": "      const defeito = await noDeposito(ctx.envDeposito, 'GERAL', ['GERAL']);"
   },
   {
    "nome": "c26 o Bling parado segura a tela (sem o prazo)",
@@ -177,8 +177,20 @@
   {
    "nome": "c29 cada empresa sem o depósito DEFEITO dela na montagem",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "    envDepositoDefeito: cfg.tag + '_DEPOSITO_DEFEITO',\n",
+   "de": "    envDepositoDefeito: cfg.tag + '_DEPOSITO_DEFEITOS',\n",
    "para": ""
+  },
+  {
+   "nome": "c30 o depósito DEFEITOS (plural, o nome no Bling) não é achado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "['DEFEITOS', 'DEFEITO']);",
+   "para": "['DEFEITO']);"
+  },
+  {
+   "nome": "c31 o DEFEITO no singular não vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "['DEFEITOS', 'DEFEITO']);",
+   "para": "['DEFEITOS']);"
   }
  ]
 }
