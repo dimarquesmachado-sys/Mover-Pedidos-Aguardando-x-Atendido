@@ -204,7 +204,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       json: (res, st, obj) => { res.st = st; res.o = obj; },
       agora: () => relogio.t, sleep: async () => {}, PAUSA_MS: 0, sitAguardando: o.sem ? null : SIT,
       ehKitNoBling: async (sku) => { kit.push(sku); return (o.kits || {})[sku.toUpperCase()] || { kit: false, sabido: true }; },
-      blingGet: async (p) => { chamadas.push(p); const f = bling[p.split('?')[0].replace(/\/\d+$/, '/:id')]; return f ? f(p) : { ok: false, status: 404 }; },
+      blingGet: async (p, tentativas, sinal) => { chamadas.push(p); const f = bling[p.split('?')[0].replace(/\/\d+$/, '/:id')]; return f ? f(p, sinal) : { ok: false, status: 404 }; },
       produtoDetalhe: async (id) => { chamadas.push('produto ' + id); return (o.produtos || {})[id] || null; },
       salvarLocalizacao: o.semGravar ? undefined : async (sku, loc, op, signal) => {
         gravar.sinais.push(signal);
@@ -510,7 +510,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const M = mundo('girassol-backup-offline', { dir, env: ENV, envDef: ENVD, refPrazo: 400, depLista: 60000,
       bling: {
         '/produtos': (p) => { const c = decodeURIComponent(/codigo=([^&]+)/.exec(p)[1]).toUpperCase(); return { ok: true, data: { data: c === 'LAMINA-13' ? [{ id: 70, codigo: 'LAMINA-13' }] : [] } }; },
-        '/depositos': () => (deps.falha ? { ok: false, status: 503 } : { ok: true, data: { data: deps.lista } }),
+        '/depositos': (p, sinal) => (deps.parado ? new Promise((ok, nao) => { deps.esperando = true; if (sinal) sinal.addEventListener('abort', () => { deps.abortado = true; nao(new Error('abortado')); }); })
+          : deps.falha ? { ok: false, status: 503 } : { ok: true, data: { data: deps.lista } }),
         '/estoques/saldos/:id': (p) => { if (est.parado) return new Promise(() => {}); if (est.falha) return { ok: false, status: 503 };
           const s2 = saldo[/\/estoques\/saldos\/(\d+)/.exec(p)[1]] || {};
           return { ok: true, data: { data: Object.keys(s2).filter((id) => p.endsWith('idsProdutos[]=' + id)).map((id) => ({ produto: { id: Number(id) }, saldoFisicoTotal: s2[id] })) } }; },
@@ -546,7 +547,14 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     est.parado = true;
     const px = await ler('lamina-13');
     assert.deepStrictEqual(px, { ok: false, erro: 'o Bling não respondeu em 0 s' }, 'o Bling parado não segura a tela: o prazo');
-    est.parado = false; delete process.env[ENV]; }
+    est.parado = false;
+    /* (Codex #1096) a lista dos depósitos parada: o prazo cancela a consulta (não fica pendurada) e a próxima tenta de novo */
+    delete process.env[ENV]; delete process.env[ENVD]; deps.parado = true; M.relogio.t += 60001;
+    assert.deepStrictEqual(await ler('lamina-13'), { ok: false, erro: 'o Bling não respondeu em 0 s' });
+    await new Promise((ok) => setTimeout(ok, 5));
+    assert.deepStrictEqual([deps.esperando, deps.abortado], [true, true], 'a consulta da lista foi cancelada no prazo');
+    deps.parado = false; deps.lista = [{ id: 11, descricao: 'GERAL' }]; saldo[11] = { 70: 9 };
+    assert.deepStrictEqual((await ler('lamina-13')).geral, { nome: 'GERAL', saldo: 9 }, 'e a próxima lê a lista de novo'); }
   /* a FOTO do Bling na hora da contagem (revisão de 30/11): depois de gravar, o saldo no depósito da empresa e a fila
      de pedidos daquela hora ficam na contagem — pelo id guardado (1 chamada) ou achando pelo código; sem depósito, Bling
      fora ou parado, o motivo fica; a resposta não espera um Bling parado; kit recusado e mover não leem o Bling */

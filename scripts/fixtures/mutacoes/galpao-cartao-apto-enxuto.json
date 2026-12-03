@@ -141,8 +141,8 @@
   {
    "nome": "c23 a lista dos depósitos fora derruba a resposta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        try { dep = await depositoDe(env, nome, nomes); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
-   "para": "        dep = await depositoDe(env, nome, nomes);"
+   "de": "        try { dep = await depositoDe(env, nome, nomes, ctl.signal); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "        dep = await depositoDe(env, nome, nomes, ctl.signal);"
   },
   {
    "nome": "c24 o Bling fora sem o motivo do saldo",
@@ -191,6 +191,24 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "['DEFEITOS', 'DEFEITO']);",
    "para": "['DEFEITOS']);"
+  },
+  {
+   "nome": "c32 a lista dos depósitos sem o sinal do prazo fica pendurada (Codex #1096)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "lista: await libRef().listarDepositos(sinal) };",
+   "para": "lista: await libRef().listarDepositos() };"
+  },
+  {
+   "nome": "c33 o depósito procurado sem o sinal do prazo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "dep = await depositoDe(env, nome, nomes, ctl.signal); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }",
+   "para": "dep = await depositoDe(env, nome, nomes); } catch (e) { return { nome, saldo: null, erro: 'não consegui ler os depósitos do Bling' }; }"
+  },
+  {
+   "nome": "c34 a lista dos depósitos ignora o sinal",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "    const r = await (signal ? blingGet('/depositos?limite=100', 3, signal) : blingGet('/depositos?limite=100'));",
+   "para": "    const r = await blingGet('/depositos?limite=100');"
   }
  ]
 }
