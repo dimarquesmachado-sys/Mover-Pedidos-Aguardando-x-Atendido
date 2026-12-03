@@ -1,0 +1,33 @@
+{
+ "origem": "Os porta-paletes do mesmo tamanho no desenho (02/12 — o dono: \"tenta meio q deixar no mesmo tamanho os porta paletes, digo, os quadradinhos deles q tem 2 apartamentos, e um pouco menos largo os q tem 1 so apartamento tb\")",
+ "_nota": "lib/checkout/painel/planta-galpao.html (o desenho da tela, gerado de docs/planta-galpao-desenho.html por scripts/gerar-planta-tela.js)",
+ "testes": [
+  "scripts/teste-galpao-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 um prédio de 2 paletes mais largo que os outros (o A-20)",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"A-20\" aria-label=\"A-20\" aria-pressed=\"false\" style=\"left: 234px; top: 151px; width: 57px; height: 56px\"",
+   "para": "data-predio=\"A-20\" aria-label=\"A-20\" aria-pressed=\"false\" style=\"left: 234px; top: 151px; width: 69px; height: 56px\""
+  },
+  {
+   "nome": "p2 o de 1 palete do tamanho dos de 2 (o B-01)",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 46px; height: 54px\"",
+   "para": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 56px; height: 54px\""
+  },
+  {
+   "nome": "p3 a estante fina da D do tamanho dos de 2 (o D-22)",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"D-22\" aria-label=\"D-22\" aria-pressed=\"false\" style=\"left: 234px; top: 766px; width: 48px; height: 66px\"",
+   "para": "data-predio=\"D-22\" aria-label=\"D-22\" aria-pressed=\"false\" style=\"left: 234px; top: 766px; width: 56px; height: 66px\""
+  },
+  {
+   "nome": "p4 o de 1 palete estreito demais (o B-01)",
+   "arquivo": "lib/checkout/painel/planta-galpao.html",
+   "de": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 46px; height: 54px\"",
+   "para": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 30px; height: 54px\""
+  }
+ ]
+}
