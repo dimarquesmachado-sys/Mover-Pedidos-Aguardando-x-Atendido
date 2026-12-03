@@ -902,7 +902,39 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
       assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd]).sort(), [['A-01-02-01', 1], ['J-13-01-01', 1], ['J-13-02-01', 1]], 'nada mudou de lugar');
       x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-01', para: 'A-01-01-01', sku: 'DEF-9', qtd: 1 });
-      assert.strictEqual(x.o.ok, true, 'a planta lida de novo: move'); } }
+      assert.strictEqual(x.o.ok, true, 'a planta lida de novo: move'); }
+    /* Codex #1094 (4ª): apagou o contado da área de defeito pra esvaziar o J-13 e o admin desligou o defeito — o ↩️ Desfazer
+       daquele apagar NÃO devolve o de defeito direto pro GERAL; o lançamento de depois da mudança desfaz como sempre; com a
+       planta ilegível, o desfazer fica parado */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE;
+      process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta-desfazer.json'); PL.recarregar();
+      try {
+        await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-02', sku: 'DEF-7', qtd: 5 });
+        M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-02', sku: 'DEF-7', qtd: 0 });
+        const apagou = x.o.lancamento.id;
+        M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'DEF-4', qtd: 3 });
+        const outroPredio = x.o.lancamento.id;   /* de antes da mudança, mas noutro prédio */
+        M.relogio.t += 1000;
+        assert.strictEqual(PL.mudar({ acao: 'defeito', codigo: 'J-13', defeito: false }, 'diego', M.relogio.t).ok, true);
+        M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: apagou });
+        assert.deepStrictEqual([x.st, x.o.erro], [409, 'J-13-02-02 mudou de conta (a área de defeito do prédio) depois do seu lançamento — não dá mais pra desfazer (lance a correção)'], 'o caso do Codex');
+        x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-7');
+        assert.deepStrictEqual(x.o.locais, [], 'nada voltou pro J-13');
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: outroPredio });
+        assert.strictEqual(x.o.ok, true, 'a mudança do J-13 não barra o desfazer de outro prédio');
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-01', sku: 'DEF-6', qtd: 1 });
+        const depois = x.o.lancamento.id; M.relogio.t += 1000;
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: depois });
+        assert.strictEqual(x.o.ok, true, 'o lançamento de depois da mudança (no mesmo prédio) desfaz como sempre');
+        x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'DEF-5', qtd: 1 });
+        const fora = x.o.lancamento.id; M.relogio.t += 1000;
+        fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, '{ quebrado'); PL.recarregar();
+        x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: fora });
+        assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(.+\) — sem saber o que é área de defeito, o desfazer fica parado; chame o suporte$/.test(x.o.erro), JSON.stringify(x.o));
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); } } }
   _fim = true;
   console.log('ok — localização: o que tem em cada endereço (lança, troca, tira, soma entre lugares, De → Para, recusa sem apagar); fila de pedidos por produto (ATENDIDO do manifesto, AGUARDANDO do Bling com cache, teto e prazo); rotas com sessão e trava de kit nas três; a tela bipando quantidade');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

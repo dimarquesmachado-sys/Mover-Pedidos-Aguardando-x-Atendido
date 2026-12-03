@@ -273,6 +273,42 @@
    "testes": [
     "scripts/teste-galpao-vizinha.js"
    ]
+  },
+  {
+   "nome": "d36 o desfazer de antes da mudança da área de defeito devolve o contado pra outra conta (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (mudou !== false) {\n",
+   "para": "        if (false) {\n",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d37 o desfazer não olha a planta ilegível",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, o desfazer fica parado",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, o desfazer fica parado",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d38 a mudança da área de defeito de qualquer prédio barra o desfazer",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
+   "para": "h.acao === 'defeito' && !(Date.parse(h.em) < t)",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d39 a mudança de antes do lançamento também barra o desfazer",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
+   "para": "h.acao === 'defeito' && h.codigo === cod",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
   }
  ]
 }
