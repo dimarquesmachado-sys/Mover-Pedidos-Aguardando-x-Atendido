@@ -839,6 +839,8 @@ function semTeclado(c){
     if (focado) c.focus();
   });
   c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
+  /* 03/12 — a primeira letra depois do bipe diz se emendou no que estava ou entrou no lugar (lerCampo) */
+  c.addEventListener('beforeinput', (ev) => notarEmenda(c, ev));
   /* 03/12 — voltou pro campo com o último bipado ainda nele: seleciona tudo (o próximo bipe entra no lugar) */
   c.addEventListener('focus', () => { if (c.dataset.lido && c.value === c.dataset.lido) setTimeout(() => { if (document.activeElement === c) c.select(); }, 0); });
   /* 03/12 — e o 📷: a câmera do celular como leitor (camera-galpao.js — só no celular) */
@@ -893,14 +895,24 @@ async function api(caminho, corpo){
 
 /* 03/12 — O QUE FOI BIPADO FICA NO CAMPO. O dono: "o ideal era aparecer o código ali no campinho da busca, o funcionário ter
    certeza de que o texto tá batendo com o que ele bipou". Antes o campo esvaziava a cada bipe. Agora o código fica lá,
-   SELECIONADO: o próximo bipe (ou o que a pessoa digitar) entra no lugar dele. Se a seleção se perdeu (um toque no meio do
-   texto) e o leitor escreveu DEPOIS do que estava, o que já estava sai na hora de ler — nunca vira "LOC-A…LOC-B…" */
+   SELECIONADO: o próximo bipe (ou o que a pessoa digitar) entra no lugar dele. Se a seleção se perdeu e o leitor escreveu
+   DEPOIS do que estava, o que já estava sai na hora de ler — nunca vira "LOC-A…LOC-B…".
+   Codex #1101: "começa com o que estava" NÃO basta pra saber — trocar a rua "A" pelo prédio "A-02", ou refinar "LIXA" pra
+   "LIXA-80", também começa igual. Quem diz é a PRIMEIRA letra que entrou depois do bipe (`emendou`): entrou com o cursor
+   no FIM do texto guardado, sem nada selecionado → emendou; entrou no lugar da seleção (ou no meio) → é texto novo. A
+   câmera troca o valor inteiro, sem letra nenhuma: texto novo */
 function lerCampo(c){
   const v = String(c.value || '').trim(), ant = c.dataset.lido || '';
-  return ant && v.length > ant.length && v.toUpperCase().startsWith(ant.toUpperCase()) ? v.slice(ant.length).trim() : v;
+  return ant && c.dataset.emendou === '1' && v.length > ant.length && v.toUpperCase().startsWith(ant.toUpperCase()) ? v.slice(ant.length).trim() : v;
+}
+function notarEmenda(c, ev){
+  /* só LETRA decide: o Enter que manda a busca (insertLineBreak) chega depois do bipe ser guardado e não é emenda de nada */
+  if (!c.dataset.lido || c.dataset.emendou || !(ev && /^insert(Text|ReplacementText|FromPaste|CompositionText)$/.test(String(ev.inputType || '')))) return;
+  const n = String(c.value || '').length;
+  c.dataset.emendou = c.value === c.dataset.lido && c.selectionStart === n && c.selectionEnd === n ? '1' : '0';
 }
 function guardarLido(c, t){
-  c.value = t; c.dataset.lido = t;
+  c.value = t; c.dataset.lido = t; c.dataset.emendou = '';
   caberNoCampo(c);
   if (document.activeElement === c && typeof c.select === 'function') c.select();
 }

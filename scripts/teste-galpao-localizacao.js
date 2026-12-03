@@ -921,12 +921,35 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     elems.fIr.value = '7890000000001'; await F.ir(); await espera();
     assert.deepStrictEqual([elems.fIr.value, elems.fIr.dataset.lido, ped[0], elems.fIr.sel], ['7890000000001', '7890000000001', '/buscar-produto?vizinha=1&q=7890000000001', true], 'o EAN fica no campo, selecionado');
     doc.activeElement = null;
-    /* o leitor escreveu DEPOIS do que estava: lê só o novo (a posição abre), e o campo fica com ele */
+    /* o leitor escreveu DEPOIS do que estava (a 1ª letra entrou com o cursor no fim, nada selecionado): lê só o novo (a
+       posição abre), e o campo fica com ele */
+    const letra = (c, de, ate) => { c.selectionStart = de; c.selectionEnd = ate; c.ouv.beforeinput({ inputType: 'insertText' }); };
+    letra(elems.fIr, 13, 13); elems.fIr.value = '7890000000001L'; letra(elems.fIr, 14, 14);   /* (as letras seguintes não mudam a decisão) */
     ped.length = 0; elems.fIr.value = '7890000000001LOC-A-01-01-01'; await F.ir(); await espera();
     assert.deepStrictEqual([elems.fIr.value, ped.filter((x) => /localizacao-ver/.test(x))], ['LOC-A-01-01-01', ['/localizacao-ver?codigo=LOC-A-01-01-01']], 'nunca "789…LOC-…"');
     /* a seleção valeu (o bipe entrou NO LUGAR): o que está no campo é o que vale */
+    letra(elems.fIr, 0, 14);
     ped.length = 0; elems.fIr.value = 'LOC-A-01'; await F.ir(); await espera();
     assert.strictEqual(elems.fIr.value, 'LOC-A-01');
+    /* (Codex #1101) trocou o selecionado por um texto que COMEÇA igual — a rua "A" pelo prédio "A-02", o "LIXA" pelo "LIXA-80":
+       é texto novo, inteiro (não "-02" nem "-80") */
+    elems.fIr.value = 'LIXA'; await F.ir(); await espera();
+    letra(elems.fIr, 0, 4);
+    ped.length = 0; elems.fIr.value = 'LIXA-80'; await F.ir(); await espera();
+    assert.deepStrictEqual([elems.fIr.value, ped[0]], ['LIXA-80', '/buscar-produto?vizinha=1&q=LIXA-80'], 'trocou: o texto inteiro');
+    /* a pessoa pôs o cursor no MEIO e escreveu: é dela, inteiro */
+    letra(elems.fIr, 4, 4);
+    ped.length = 0; elems.fIr.value = 'LIXA-80X'; await F.ir(); await espera();
+    assert.strictEqual(ped[0], '/buscar-produto?vizinha=1&q=LIXA-80X', 'escreveu no meio: o texto inteiro');
+    /* a câmera troca o valor inteiro, sem letra nenhuma: o texto inteiro */
+    ped.length = 0; elems.fIr.value = 'LIXA-80X-2'; await F.ir(); await espera();
+    assert.strictEqual(ped[0], '/buscar-produto?vizinha=1&q=LIXA-80X-2', 'a câmera: o texto inteiro');
+    /* apagar não decide: a 1ª LETRA que entra decide (apagou do fim e escreveu → não é mais o guardado: texto inteiro) */
+    elems.fIr.ouv.beforeinput({ inputType: 'deleteContentBackward' });
+    assert.strictEqual(elems.fIr.dataset.emendou, '', 'apagar não decide');
+    /* nem o Enter que manda a busca (no navegador ele chega DEPOIS do bipe guardado, com o texto selecionado) */
+    elems.fIr.selectionStart = 0; elems.fIr.selectionEnd = elems.fIr.value.length; elems.fIr.ouv.beforeinput({ inputType: 'insertLineBreak' });
+    assert.strictEqual(elems.fIr.dataset.emendou, '', 'o Enter não decide');
     /* sem resposta do servidor: a frase em português, e não "não achei"; o produto da busca anterior SAI de baixo do aviso */
     elems.fIr.value = '7890000000001'; await F.ir(); await espera();
     assert.strictEqual(elems.produto.hidden, false, '(o achado está na tela)');
@@ -937,11 +960,13 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     rede = true; cai = /buscar-produto/; elems.fIr.value = 'ABC-9'; await F.ir(); await espera();
     assert.strictEqual(elems.msgIr.textContent, '⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'oscilou na busca');
     cai = null;
-    /* o campo da posição aberta: igual */
+    /* o campo da posição aberta: igual (um campo que guarda os ouvintes — os do semTeclado) */
+    elems.fAdd = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; } });
     rede = true; await F.abrirLocal('A-01-01-01'); await espera();
     ped.length = 0; elems.fAdd.value = '7890000000001'; elems.fAdd.dataset.lido = ''; await F.buscarProduto(); await espera();
     assert.deepStrictEqual([elems.fAdd.value, ped], ['7890000000001', ['/buscar-produto?vizinha=1&q=7890000000001', '/localizacao-saldo?sku=X1']], 'o produto achado: o EAN fica no campo');
     /* o leitor escreveu DEPOIS do que estava no campo da posição: busca só o novo */
+    letra(elems.fAdd, 13, 13);
     ped.length = 0; elems.fAdd.value = '78900000000017890000000003'; await F.buscarProduto(); await espera();
     assert.deepStrictEqual([elems.fAdd.value, ped[0]], ['7890000000003', '/buscar-produto?vizinha=1&q=7890000000003'], 'nunca dois EAN grudados');
     rede = false; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();

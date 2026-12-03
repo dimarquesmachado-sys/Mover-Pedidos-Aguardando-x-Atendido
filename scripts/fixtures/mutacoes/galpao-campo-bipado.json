@@ -20,7 +20,7 @@
   {
    "nome": "b3 o bipe depois do que estava vira um código só",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "return ant && v.length > ant.length && v.toUpperCase().startsWith(ant.toUpperCase()) ? v.slice(ant.length).trim() : v;",
+   "de": "return ant && c.dataset.emendou === '1' && v.length > ant.length && v.toUpperCase().startsWith(ant.toUpperCase()) ? v.slice(ant.length).trim() : v;",
    "para": "return v;"
   },
   {
@@ -82,6 +82,48 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    esquecerProduto();\n    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };",
    "para": "    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };"
+  },
+  {
+   "nome": "b14 o texto que começa igual perde o começo (Codex #1101)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ant && c.dataset.emendou === '1' && v.length",
+   "para": "ant && v.length"
+  },
+  {
+   "nome": "b15 sem ouvir a 1ª letra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  c.addEventListener('beforeinput', (ev) => notarEmenda(c, ev));\n",
+   "para": ""
+  },
+  {
+   "nome": "b16 a seleção inteira conta como emenda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.selectionStart === n && c.selectionEnd === n ? '1' : '0';",
+   "para": "c.selectionEnd === n ? '1' : '0';"
+  },
+  {
+   "nome": "b17 apagar decide",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "!(ev && /^insert(Text|ReplacementText|FromPaste|CompositionText)$/.test(String(ev.inputType || '')))",
+   "para": "!ev"
+  },
+  {
+   "nome": "b18 a 2ª letra muda a decisão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!c.dataset.lido || c.dataset.emendou || !(ev",
+   "para": "if (!c.dataset.lido || !(ev"
+  },
+  {
+   "nome": "b19 o bipe novo herda a decisão do anterior",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.value = t; c.dataset.lido = t; c.dataset.emendou = '';",
+   "para": "c.value = t; c.dataset.lido = t;"
+  },
+  {
+   "nome": "b20 o Enter decide (a emenda nunca vale)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "/^insert(Text|ReplacementText|FromPaste|CompositionText)$/",
+   "para": "/^insert/"
   }
  ]
 }
