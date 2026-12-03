@@ -19,7 +19,7 @@ function mundo(opc) {
   const ids = {}, scripts = [], vibrou = [], construidos = [], iniciados = [];
   let agora = 1000000;
   class El {
-    constructor(tag) { this.tagName = String(tag).toUpperCase(); this.dataset = {}; this.attrs = {}; this.ouvintes = {}; this.hidden = false; this.value = ''; this.textContent = ''; this.className = ''; this.pai = null; this.depois = []; this._id = ''; this._html = ''; this.focado = 0; }
+    constructor(tag) { this.tagName = String(tag).toUpperCase(); this.dataset = {}; this.style = {}; this.attrs = {}; this.ouvintes = {}; this.hidden = false; this.value = ''; this.textContent = ''; this.className = ''; this.pai = null; this.depois = []; this._id = ''; this._html = ''; this.focado = 0; }
     get id() { return this._id; }
     set id(v) { this._id = v; ids[v] = this; }
     get innerHTML() { return this._html; }
@@ -33,10 +33,12 @@ function mundo(opc) {
     focus() { this.focado++; }
   }
   const head = new El('head'), body = new El('body');
+  const docOuv = {};
   const document = {
-    head, body,
+    head, body, hidden: false,
     createElement: (t) => new El(t),
     getElementById: (id) => ids[id] || null,
+    addEventListener: (t, f) => { (docOuv[t] = docOuv[t] || []).push(f); },
   };
   body.contains = (el) => { for (let e = el; e; e = e.pai) if (e === body) return true; return false; };
   class KeyboardEvent { constructor(type, init) { this.type = type; Object.assign(this, init); } }
@@ -52,18 +54,22 @@ function mundo(opc) {
   vm.createContext(ctx);
   vm.runInContext(FONTE, ctx);
   /* a biblioteca de mentira (o que o html5-qrcode expõe e a peça usa) */
-  const lib = { falhaStart: null, parados: 0, limpos: 0 };
+  const lib = { falhaStart: null, falhaStop: null, segura: false, parados: 0, limpos: 0, oks: [] };
   function instalarLib() {
     ctx.Html5QrcodeSupportedFormats = { QR_CODE: 0, CODE_39: 2, CODE_128: 5, EAN_13: 9, EAN_8: 10, ITF: 8, UPC_A: 14, UPC_E: 15 };
     ctx.Html5Qrcode = function (id, cfg) {
       construidos.push({ id, cfg });
-      this.start = (cam, conf, ok) => { iniciados.push({ cam, conf }); lib.ok = ok; return lib.falhaStart ? Promise.reject(lib.falhaStart) : Promise.resolve(); };
-      this.stop = () => { lib.parados++; return Promise.resolve(); };
+      /* `lib.segura`: o start fica pendente (a pergunta da permissão) até lib.soltaStart(); parar antes de ligar FALHA, como a de verdade */
+      this.start = (cam, conf, ok) => { iniciados.push({ cam, conf }); lib.ok = ok; lib.oks.push(ok);
+        if (lib.falhaStart) return Promise.reject(lib.falhaStart);
+        if (lib.segura) return new Promise((r) => { lib.soltaStart = () => { this.ligada = true; r(); }; });
+        this.ligada = true; return Promise.resolve(); };
+      this.stop = () => { if (!this.ligada) return Promise.reject(new Error('Cannot stop, scanner is not running')); this.ligada = false; lib.parados++; return lib.falhaStop ? Promise.reject(lib.falhaStop) : Promise.resolve(); };
       this.clear = () => { lib.limpos++; };
     };
   }
   const campo = (id, aoEnter) => { const c = new El('input'); c.id = id; c.pai = body; if (aoEnter) c.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') aoEnter(c, ev); }); return c; };
-  return { ctx, ids, scripts, vibrou, construidos, iniciados, lib, instalarLib, campo, body, El, passar: (ms) => { agora += ms; } };
+  return { ctx, ids, scripts, vibrou, construidos, iniciados, lib, instalarLib, campo, body, El, document, esconder: () => { document.hidden = true; for (const f of docOuv.visibilitychange || []) f(); document.hidden = false; }, passar: (ms) => { agora += ms; } };
 }
 const folga = () => new Promise((ok) => setImmediate(ok));
 const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no outro contexto do vm) */
@@ -93,7 +99,17 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
     [1, 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js', false, 0, 'abrindo a câmera…']);
   M.instalarLib(); M.scripts[0].onload(); await folga(); await folga();
   assert.deepStrictEqual(puro(M.construidos), [{ id: 'camLeitor', cfg: { verbose: false, formatsToSupport: [9, 10, 5, 2, 14, 15, 8, 0], experimentalFeatures: { useBarCodeDetectorIfSupported: true } } }]);
-  assert.deepStrictEqual(puro(M.iniciados.map((x) => [x.cam, x.conf.fps, x.conf.qrbox])), [[{ facingMode: 'environment' }, 12, { width: 280, height: 150 }]]);
+  assert.deepStrictEqual(puro(M.iniciados.map((x) => [x.cam, x.conf.fps, x.conf.videoConstraints])), [[{ facingMode: 'environment' }, 12, { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }]]);
+  assert.strictEqual(M.ids.camMsg.textContent, 'ponha o código dentro do quadro — se não ler, chegue mais perto');
+  /* A ÁREA DE LEITURA acompanha o vídeo do aparelho: um quadro fixo de 280 não cabia no celular estreito (a biblioteca
+     recusa o quadro maior que o vídeo — a câmera abria e não lia nada). 90% da largura, nunca maior que o vídeo */
+  { const area = M.iniciados[0].conf.qrbox;
+    assert.deepStrictEqual([[960, 540], [810, 608], [300, 100], [40, 30]].map(([w, h]) => puro(area(w, h))), [{ width: 864, height: 378 }, { width: 729, height: 425 }, { width: 270, height: 70 }, { width: 40, height: 30 }]); }
+  /* A NITIDEZ: o leitor é montado 3× maior e encolhido no desenho (a biblioteca lê a cópia do tamanho da tela — a etiqueta
+     da posição, Code 128, virava borrão); a janela fica da altura do leitor encolhido */
+  assert.ok(est.textContent.includes('#camLeitor{width:300%;transform:scale(' + (1 / 3) + ');transform-origin:0 0}') && M.ids.camQuadro.innerHTML.includes('<div id="camJanela"><div id="camLeitor"></div></div>'), 'o leitor em 3×');
+  M.ids.camLeitor.offsetHeight = 601; M.ctx.ajustarJanela();
+  assert.strictEqual(M.ids.camJanela.style.height, '201px');
   /* uma leitura: o código e o Enter no campo (como o leitor), a câmera fecha e para, vibra */
   M.lib.ok('  LOC-A-02-01-02 '); await folga();
   assert.deepStrictEqual([enters, M.ids.camQuadro.hidden, M.lib.parados, M.vibrou], [[['fIr', 'LOC-A-02-01-02', true]], true, 1, [60]]);
@@ -156,6 +172,50 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
     N.instalarLib(); N.scripts[0].onload(); await folga(); await folga(); await folga();
     assert.deepStrictEqual([N.construidos.length, N.iniciados.length, N.ids.camQuadro.hidden], [1, 1, false]); }
 
+  /* 9. (Codex #1100) fechou enquanto a câmera ainda LIGAVA (a pergunta da permissão): não há o que parar ainda — quem para
+     é a própria sessão quando o start termina; a câmera não fica ligada atrás do quadro fechado, e a leitura dela não entra */
+  { const N = mundo(), lidos = [], c = N.campo('fAdd', (x) => lidos.push(x.value)), b = N.ctx.botaoCamera(c);
+    N.instalarLib(); N.lib.segura = true;
+    b.click(); await folga(); await folga();
+    assert.deepStrictEqual([N.iniciados.length, N.lib.parados], [1, 0]);
+    N.ids.camFechar.click(); await folga();
+    assert.deepStrictEqual([N.ids.camQuadro.hidden, N.lib.parados], [true, 0], 'ainda ligando: nada pra parar');
+    N.lib.soltaStart(); await folga(); await folga(); await folga();
+    assert.deepStrictEqual([N.lib.parados, N.lib.limpos], [1, 1], 'ligou → para na hora');
+    N.lib.ok('789'); assert.deepStrictEqual(lidos, [], 'a leitura da sessão fechada não entra');
+    /* fechou e abriu de novo com a 1ª ainda ligando: a 2ª ESPERA a 1ª soltar a câmera (dois leitores no mesmo quadro brigam) */
+    b.click(); await folga(); await folga(); N.ids.camFechar.click(); b.click(); await folga(); await folga();
+    assert.strictEqual(N.iniciados.length, 2, 'a nova espera a de antes');
+    const solta1 = N.lib.soltaStart; solta1(); await folga(); await folga(); await folga(); await folga();
+    assert.deepStrictEqual([N.iniciados.length, N.lib.parados], [3, 2], 'a de antes parou, a nova ligou');
+    N.lib.soltaStart(); await folga(); await folga();
+    N.lib.oks[1]('VELHA'); N.lib.oks[2]('NOVA'); await folga();
+    assert.deepStrictEqual(lidos, ['NOVA'], 'só a sessão de agora escreve'); }
+  /* parar falhou (o aparelho): a câmera é solta mesmo assim — a próxima abertura não fica esperando pra sempre */
+  { const N = mundo(), c = N.campo('fAdd'), b = N.ctx.botaoCamera(c);
+    N.instalarLib(); N.lib.falhaStop = new Error('x');
+    b.click(); await folga(); await folga(); await folga(); N.ids.camFechar.click(); await folga(); await folga();
+    N.lib.falhaStop = null; b.click(); await folga(); await folga(); await folga();
+    assert.strictEqual(N.iniciados.length, 2, 'abre de novo'); }
+  /* outro 📷 tocado com uma câmera aberta: a de antes para, a nova liga (nunca duas) */
+  { const N = mundo(), c = N.campo('fAdd'), b1 = N.ctx.botaoCamera(c), c2 = N.campo('fIr'), b2 = N.ctx.botaoCamera(c2);
+    N.instalarLib(); b1.click(); await folga(); await folga(); await folga();
+    b2.click(); await folga(); await folga(); await folga(); await folga();
+    assert.deepStrictEqual([N.lib.parados, N.iniciados.length, N.ids.camQuadro.hidden], [1, 2, false]); }
+  /* 10. o celular foi pro bolso / outro app com a câmera aberta: fecha e para; com ela fechada, nada */
+  { const N = mundo(), c = N.campo('fAdd'), b = N.ctx.botaoCamera(c);
+    N.instalarLib(); N.esconder();
+    b.click(); await folga(); await folga(); await folga();
+    N.esconder(); await folga();
+    assert.deepStrictEqual([N.ids.camQuadro.hidden, N.lib.parados], [true, 1]); }
+  /* 11. a tela trocou com a câmera aberta (o campo saiu da página): a leitura não escreve no nada — fecha */
+  { const N = mundo(), lidos = [], rot = new N.El('label'), c = N.campo('fQtd', (x) => lidos.push(x.value)); rot.pai = N.body; c.pai = rot;
+    const b = N.ctx.botaoCamera(c, { somar: true, depoisDe: rot });
+    N.instalarLib(); b.click(); await folga(); await folga(); await folga();
+    rot.pai = null;
+    N.lib.ok('7890000000001'); await folga();
+    assert.deepStrictEqual([lidos, c.value, N.ids.camQuadro.hidden, N.lib.parados], [[], '', true, 1]); }
+
   /* 8. na TELA: a peça entra no <script> (a página montada não sobra marcador), cada campo de bipar (o semTeclado: achar,
      produto da posição, destino do Mover) ganha o 📷, e as quantidades (o lançar e a ✏️ Contagem Total) contam com ela */
   const tela = require('../lib/checkout/painel/localizacao').renderizar({ LOGO: 'x.png', PREFIXO: '/girassol', NOME: 'Girassol' });
@@ -164,6 +224,7 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
   assert.ok(/c\.addEventListener\('blur', \(\) => c\.setAttribute\('inputmode', 'none'\)\);\n[^\n]*\n  if \(typeof botaoCamera === 'function'\) botaoCamera\(c\);\n\}/.test(H), 'todo campo de bipar');
   assert.ok(H.includes("  if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });") &&
     H.includes("  if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });"), 'as quantidades');
+  assert.ok(H.includes('    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}\n'), 'no celular estreito a linha do Lançar quebra em vez de vazar da tela');
   assert.ok(H.indexOf('<script>/*{{CAMERA_JS}}*/</script>') > 0 && H.indexOf('<script>/*{{CAMERA_JS}}*/</script>') < H.indexOf('function semTeclado(c){'), 'antes da tela');
 
   console.log('ok — câmera do celular: o 📷 só no celular (um por campo, como o do Estoque (celular)), a biblioteca no 1º toque, a leitura entra como o leitor (o código e o Enter), a quantidade soma 1 por leitura sem repetir o parado nem perder a contagem, sem internet/sem permissão/fechada no meio dizem');

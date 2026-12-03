@@ -168,7 +168,9 @@
     .lancar-prod .info .ids{line-height:1.7}
     .lancar-acao{flex:1 1 100%;gap:8px} .lancar-acao label{flex:1 1 auto;min-width:0} .lancar-acao input{width:100%}
     .lancar-acao button{padding:0 12px;font-size:15px}
-    .lancar-acao label.quem{white-space:normal}   /* (03/12: com o 📷 da câmera na linha, o rótulo quebra em 2 linhas pra caber) */
+    /* (03/12: com o 📷 da câmera na linha — o rótulo quebra em 2 linhas pra caber e, no celular estreito (320), os botões
+       descem pra linha de baixo em vez de vazar da tela) */
+    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}
     .ja-esta>.item.com-formas{padding-left:10px;padding-right:10px}
   }
   .painel input{width:140px}

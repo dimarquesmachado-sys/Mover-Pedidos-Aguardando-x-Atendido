@@ -127,12 +127,6 @@
    "para": ""
   },
   {
-   "nome": "k21 fechar não para a câmera",
-   "arquivo": "lib/checkout/painel/camera-galpao.js",
-   "de": "function fecharCamera(){\n  camVez++;\n  pararCamera();",
-   "para": "function fecharCamera(){\n  camVez++;"
-  },
-  {
    "nome": "k22 fechar não devolve o foco à quantidade",
    "arquivo": "lib/checkout/painel/camera-galpao.js",
    "de": "  if (a && a.somar && a.campo && document.body.contains(a.campo)) a.campo.focus();",
@@ -142,12 +136,6 @@
    "nome": "k23 sem vibrar",
    "arquivo": "lib/checkout/painel/camera-galpao.js",
    "de": "  try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* sem vibrar */ }\n",
-   "para": ""
-  },
-  {
-   "nome": "k24 a câmera negada sem dizer",
-   "arquivo": "lib/checkout/painel/camera-galpao.js",
-   "de": "    if (vez === camVez) msgCamera('⚠️ não deu pra abrir a câmera — permita o acesso à câmera nas configurações do navegador', 'erro');",
    "para": ""
   },
   {
@@ -203,6 +191,114 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "<script>/*{{INVENTARIO_JS}}*/</script>\n<script>/*{{CAMERA_JS}}*/</script>\n",
    "para": "<script>/*{{INVENTARIO_JS}}*/</script>\n"
+  },
+  {
+   "nome": "k21 fechar não encerra a sessão",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  camVez++;\n  encerrarSessao();",
+   "para": "  camVez++;"
+  },
+  {
+   "nome": "k24 a câmera negada sem dizer",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "camSessao = null; msgCamera('⚠️ não deu pra abrir a câmera — permita o acesso à câmera nas configurações do navegador', 'erro');",
+   "para": "camSessao = null;"
+  },
+  {
+   "nome": "n1 fechada enquanto ligava, a câmera fica ligada (Codex #1100)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "    if (s.fechar) { desligarSessao(s); return; }",
+   "para": ""
+  },
+  {
+   "nome": "n2 fechar tenta parar o que ainda não ligou e esquece",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (s.ligada) desligarSessao(s);",
+   "para": "  desligarSessao(s);"
+  },
+  {
+   "nome": "n3 a leitura da sessão velha entra",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "(texto) => { if (camSessao === s) lidoCamera(texto); }",
+   "para": "(texto) => { lidoCamera(texto); }"
+  },
+  {
+   "nome": "n4 a nova não espera a de antes soltar a câmera",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  try { await carregarCamera(); await camFim; }",
+   "para": "  try { await carregarCamera(); }"
+  },
+  {
+   "nome": "n5 o parar que falha prende a câmera pra sempre",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  p.catch(() => {}).then(() => s.solta());",
+   "para": "  p.then(() => s.solta()).catch(() => {});"
+  },
+  {
+   "nome": "n6 o celular no bolso deixa a câmera ligada",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "if (document.hidden && camAlvo) fecharCamera();",
+   "para": ""
+  },
+  {
+   "nome": "n7 a leitura escreve no campo que saiu da tela",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (!document.body.contains(a.campo)) { fecharCamera(); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "n8 tocar no 📷 de novo não tira a sessão de antes",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  encerrarSessao();   /* (tocou no 📷 de novo com uma aberta: a de antes sai) */\n",
+   "para": ""
+  },
+  {
+   "nome": "q1 o quadro fixo de 280 (não cabe no celular estreito)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "qrbox: areaDeLeitura,",
+   "para": "qrbox: { width: 280, height: 150 },"
+  },
+  {
+   "nome": "q2 a área maior que o vídeo",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  return { width: Math.min(w, Math.floor(larg)), height: Math.min(h, Math.floor(alt)) };",
+   "para": "  return { width: w, height: h };"
+  },
+  {
+   "nome": "q3 a área estreita (o código não cabe)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "Math.floor(larg * 0.9)",
+   "para": "Math.floor(larg * 0.5)"
+  },
+  {
+   "nome": "q4 o leitor do tamanho da tela (a etiqueta da posição vira borrão)",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "const CAM_ESCALA = 3;",
+   "para": "const CAM_ESCALA = 1;"
+  },
+  {
+   "nome": "q5 o vídeo em baixa",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "width: { ideal: 1920 }, height: { ideal: 1080 }",
+   "para": "width: { ideal: 640 }, height: { ideal: 480 }"
+  },
+  {
+   "nome": "q6 a janela não acompanha o leitor",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "j.style.height = Math.ceil(l.offsetHeight / CAM_ESCALA) + 'px';",
+   "para": "j.style.height = l.offsetHeight + 'px';"
+  },
+  {
+   "nome": "q7 sem a dica de chegar mais perto",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "'ponha o código dentro do quadro — se não ler, chegue mais perto'",
+   "para": "''"
+  },
+  {
+   "nome": "q8 no celular estreito a linha do Lançar vaza da tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " .lancar-acao{flex-wrap:wrap}\n",
+   "para": "\n"
   }
  ]
 }
