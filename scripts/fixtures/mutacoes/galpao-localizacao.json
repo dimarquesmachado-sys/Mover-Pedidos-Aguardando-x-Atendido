@@ -416,13 +416,13 @@
   {
    "nome": "e11 resumo sem os não está aqui",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    for (const k of Object.keys(m)) for (const z of (d.refZero[k] || [])) if (vale(z.endereco)) m[k].refs.push(Object.assign({ zero: true }, z));\n",
+   "de": "    for (const k of Object.keys(m)) for (const z of (d.refZero[k] || [])) if (valeZ(z, z.endereco)) m[k].refs.push(Object.assign({ zero: true }, z));\n",
    "para": ""
   },
   {
    "nome": "e12 aprovado zero sem foto",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const novos = !n && zerado ? fora.concat([Object.assign({ endereco: zerado }, ref)]) : fora;",
+   "de": "    const novos = !n && zerado ? fora.concat([Object.assign({ endereco: zerado }, ref, contaDo(filtro))]) : fora;",
    "para": "    const novos = fora;"
   },
   {

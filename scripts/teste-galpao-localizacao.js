@@ -913,6 +913,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         M.relogio.t += 1000;
         x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'J-13-02-02', sku: 'DEF-7', qtd: 0 });
         const apagou = x.o.lancamento.id;
+        /* (5ª) o "não está aqui" na área de defeito nasce com a CONTA dela (fica nela mesmo que o defeito do prédio mude) */
+        const arqEst = () => JSON.parse(fs.readFileSync(path.join(tmp, 'defeito', 'galpao-estoque.json'), 'utf8'));
+        assert.deepStrictEqual([arqEst().refZero['DEF-7'].map((z) => z.defeito), arqEst().zerados['DEF-7'].defeito], [[true], true], 'o zero da área de defeito com a conta dela');
         M.relogio.t += 1000;
         x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'DEF-4', qtd: 3 });
         const outroPredio = x.o.lancamento.id;   /* de antes da mudança, mas noutro prédio */
@@ -931,7 +934,11 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         assert.strictEqual(x.o.ok, true, 'o lançamento de depois da mudança (no mesmo prédio) desfaz como sempre');
         x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'DEF-5', qtd: 1 });
         const fora = x.o.lancamento.id; M.relogio.t += 1000;
+        await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-02', sku: 'DEF-3', qtd: 0 });
+        assert.deepStrictEqual(arqEst().refZero['DEF-3'].map((z) => z.defeito), [false], 'o zero no estoque bom com a conta do GERAL');
         fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, '{ quebrado'); PL.recarregar();
+        await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'DEF-2', qtd: 0 });
+        assert.deepStrictEqual(arqEst().refZero['DEF-2'].map((z) => 'defeito' in z), [false], 'com a planta ilegível, o zero nasce sem a conta (segue o endereço) — nunca uma conta chutada');
         x = await M.chama('POST', P + '/localizacao-desfazer', 'ok', { id: fora });
         assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(.+\) — sem saber o que é área de defeito, o desfazer fica parado; chame o suporte$/.test(x.o.erro), JSON.stringify(x.o));
       } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); } } }
