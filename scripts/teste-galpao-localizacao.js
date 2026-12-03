@@ -889,7 +889,20 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'J-13-01-01', para: 'J-13-02-01', sku: 'DEF-9', qtd: 1 });
     assert.strictEqual(x.o.ok, true, 'dentro da área de defeito, move');
     x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'DEF-9', qtd: 1 });
-    assert.strictEqual(x.o.ok, true, 'no estoque bom, como sempre'); }
+    assert.strictEqual(x.o.ok, true, 'no estoque bom, como sempre');
+    /* Codex #1094 (P1): a planta mudada pelo painel ilegível volta à do código (sem as áreas que o admin marcou): mover fica
+       parado, com o motivo — nada muda de lugar */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE, ruim = path.join(tmp, 'planta-ruim.json');
+      fs.writeFileSync(ruim, '{ quebrado');
+      process.env.GALPAO_PLANTA_FILE = ruim; PL.recarregar();
+      try {
+        x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-01', para: 'A-01-01-01', sku: 'DEF-9', qtd: 1 });
+        assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(a planta mudada pelo painel está ilegível \(.+\)\) — sem saber o que é área de defeito, mover fica parado; chame o suporte$/.test(x.o.erro), JSON.stringify(x.o));
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); }
+      x = await M.chama('GET', P + '/localizacao-produto?sku=DEF-9');
+      assert.deepStrictEqual(x.o.locais.map((l) => [l.endereco, l.qtd]).sort(), [['A-01-02-01', 1], ['J-13-01-01', 1], ['J-13-02-01', 1]], 'nada mudou de lugar');
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-01', para: 'A-01-01-01', sku: 'DEF-9', qtd: 1 });
+      assert.strictEqual(x.o.ok, true, 'a planta lida de novo: move'); } }
   _fim = true;
   console.log('ok — localização: o que tem em cada endereço (lança, troca, tira, soma entre lugares, De → Para, recusa sem apagar); fila de pedidos por produto (ATENDIDO do manifesto, AGUARDANDO do Bling com cache, teto e prazo); rotas com sessão e trava de kit nas três; a tela bipando quantidade');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

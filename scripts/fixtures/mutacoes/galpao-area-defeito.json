@@ -29,9 +29,9 @@
    "para": "aj.defeito[p.codigo] = o.defeito;"
   },
   {
-   "nome": "d5 o prédio que sai deixa a marca",
+   "nome": "d5 o prédio acrescentado que é área de defeito sai (o contado nele vai pro GERAL calado)",
    "arquivo": "lib/galpao-planta.js",
-   "de": "    delete aj.defeito[p.codigo];   /* a marca de defeito do prédio que saiu não fica pro próximo que nascer com o mesmo número */\n",
+   "de": "    if (p.defeito) return falha('o ' + p.codigo + ' é área de DEFEITO — desligue o defeito dele antes de tirar (o que estiver contado nele só passa pro GERAL com essa decisão)');\n",
    "para": ""
   },
   {
@@ -174,6 +174,42 @@
    "arquivo": "lib/checkout/painel/galpao-aprovar.html",
    "de": "$('cartaDefeito').hidden = !def.length && !dados.erro_defeito;",
    "para": "$('cartaDefeito').hidden = true;"
+  },
+  {
+   "nome": "d24 a planta ilegível não para a aprovação (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ')",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ')",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d25 a planta ilegível só nos testes (a de verdade não é lida)",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "require('../galpao-planta').ajustesInfo().erro) || null; }",
+   "para": "null) || null; }",
+   "testes": [
+    "scripts/teste-galpao-aprovar.js"
+   ]
+  },
+  {
+   "nome": "d26 a planta ilegível não para o mover (Codex #1094)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, mover fica parado",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'a planta do galpão não pôde ser lida (' + ep + ') — sem saber o que é área de defeito, mover fica parado",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "d27 o mover não lê a planta de verdade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "require('../galpao-planta').ajustesInfo().erro) || null; }",
+   "para": "null) || null; }",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
   }
  ]
 }

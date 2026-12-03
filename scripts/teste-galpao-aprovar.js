@@ -626,6 +626,23 @@ function blingFalso() {
     assert.deepStrictEqual([ver('DEF-1').total, ver('DEF-1').delta], [4, 1], '+1 no GERAL (os 2 com defeito fora)');
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DEF-1', contado: 6, bling: 3, base: 'contagem' }] });
     assert.ok(/a contagem mudou \(você viu 6, agora é 4\)/.test(x.o.itens[0].erro), 'o contado que vale é o do GERAL: ' + x.o.itens[0].erro);
+    /* Codex #1094 (P1): a planta mudada pelo painel que não dá pra ler volta à do código — as áreas que o admin marcou somem
+       dela e o contado nelas entraria no GERAL calado: a lista, o lançamento e o "resolver" ficam parados, com o motivo; a
+       tela abre (é ela que mostra o motivo) */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE, ruim = path.join(tmp, 'planta-ruim.json'), lancados0 = M.B.lancados.length;
+      fs.writeFileSync(ruim, '{ isto não é json');
+      process.env.GALPAO_PLANTA_FILE = ruim; PL.recarregar();
+      try {
+        for (const [m, c, corpo] of [['GET', '/galpao-aprovar-lista'], ['POST', '/galpao-aprovar-aplicar', { itens: [{ chave: 'DEF-1', contado: 4, bling: 3, base: 'contagem' }] }], ['POST', '/galpao-aprovar-resolver', { chave: 'DEF-1', entrou: true }]]) {
+          x = await M.chama(m, P + c, 'adm', corpo);
+          assert.ok(x.st === 409 && /^a planta do galpão não pôde ser lida \(a planta mudada pelo painel está ilegível \(.+\)\) — sem saber o que é área de defeito, a aprovação fica parada; chame o suporte$/.test(x.o.erro), c + ' → ' + JSON.stringify(x.o));
+        }
+        assert.strictEqual(M.B.lancados.length, lancados0, 'nada lançado no Bling');
+        x = await M.chama('GET', P + '/galpao-aprovar', 'adm');
+        assert.strictEqual(x.st, 200, 'a tela abre');
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); }
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.strictEqual(x.o.ok, true, 'a planta lida de novo: a aprovação volta'); }
     delete process.env[ENV]; }
 
   /* ═══ C ═══ */

@@ -5,7 +5,7 @@
    indicar onde e qdo serão produtos defeitos?" e "o da GOOD, o J-13 todo já pode deixar como DEFEITO". Confere:
      A. a planta (lib/galpao-planta): o J-13 é área de defeito de saída; ehDefeito(posição | prédio); o admin liga e desliga
         (mudar, acao 'defeito' — nos ajustes, com quem e quando; voltar ao do código apaga o ajuste); o prédio acrescentado
-        que sai leva a marca junto; o arquivo com uma marca estranha é ilegível (não "sem defeito");
+        que é área de defeito não sai (desliga primeiro); o arquivo com uma marca estranha é ilegível (não "sem defeito");
      B. a contagem (lib/galpao-estoque): resumo / fixarReferencias / deslocarReferencias com o filtro da CONTA — sem filtro,
         tudo como sempre; com ele, só os endereços dela, e o produto que só tem "não está aqui" nela entra com 0; filtro que
         estoura não deixa passar nada;
@@ -54,13 +54,18 @@ for (const [o, re] of [[{ acao: 'defeito', codigo: 'Z-01', defeito: true }, /Z-0
   const x = P.mudar(o, 'Diego', T0);
   assert.ok(!x.ok && x.status === 400 && re.test(x.erro), JSON.stringify(o) + ' → ' + JSON.stringify(x));
 }
-/* o prédio acrescentado pelo painel que sai leva a marca junto (o próximo com o mesmo número nasce sem) */
+/* o prédio acrescentado pelo painel que é área de defeito NÃO sai (Codex #1094: o contado nele entraria no GERAL sem
+   ninguém decidir): desligar o defeito é a decisão; depois ele sai, e o próximo com o mesmo número nasce sem */
 r = P.mudar({ acao: 'novo', rua: 'K', lado: 'impar', niveis: 3, aptos: 1 }, 'Diego', T0);
 assert.strictEqual(r.codigo, 'K-07');
 assert.strictEqual(P.mudar({ acao: 'defeito', codigo: 'K-07', defeito: true }, 'Diego', T0).ok, true);
 assert.deepStrictEqual([P.ehDefeito('K-07-01-01'), A.ler().ajustes.defeito], [true, { 'K-07': true }]);
+r = P.mudar({ acao: 'tirar', codigo: 'K-07' }, 'Diego', T0);
+assert.deepStrictEqual([r.ok, r.status, r.erro, P.ehDefeito('K-07-01-01'), A.ler().ajustes.defeito, P.predio('K-07') && P.predio('K-07').codigo],
+  [false, 400, 'o K-07 é área de DEFEITO — desligue o defeito dele antes de tirar (o que estiver contado nele só passa pro GERAL com essa decisão)', true, { 'K-07': true }, 'K-07'], 'área de defeito não sai');
+assert.strictEqual(P.mudar({ acao: 'defeito', codigo: 'K-07', defeito: false }, 'Diego', T0).ok, true);
+assert.deepStrictEqual(A.ler().ajustes.defeito, {}, 'desligado: a marca sai (o K-07 acrescentado é "sem" de saída)');
 assert.strictEqual(P.mudar({ acao: 'tirar', codigo: 'K-07' }, 'Diego', T0).ok, true);
-assert.deepStrictEqual(A.ler().ajustes.defeito, {}, 'saiu o prédio, saiu a marca');
 P.mudar({ acao: 'novo', rua: 'K', lado: 'impar', niveis: 3, aptos: 1 }, 'Diego', T0);
 assert.strictEqual(P.ehDefeito('K-07-01-01'), false, 'o K-07 novo nasce sem');
 P.mudar({ acao: 'tirar', codigo: 'K-07' }, 'Diego', T0);
