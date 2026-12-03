@@ -54,8 +54,8 @@
   {
    "nome": "t8 a posição não pede os saldos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  semTeclado($('fAdd'));\n  saldosDaPosicao();\n}",
-   "para": "  semTeclado($('fAdd'));\n}"
+   "de": "  semTeclado($('fAdd'));\n  saldosDaPosicao();\n",
+   "para": "  semTeclado($('fAdd'));\n"
   },
   {
    "nome": "t9 a resposta velha escreve na posição nova",

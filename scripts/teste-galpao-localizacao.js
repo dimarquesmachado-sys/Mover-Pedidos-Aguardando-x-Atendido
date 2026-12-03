@@ -744,9 +744,12 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   c = campo('4512', { sku: '4512' });
   assert.deepStrictEqual([c.q.value, c.salvou()], ['4512', 0], 'SKU curto só de dígitos não é bipe — e como número grande pede confirmação');
   assert.strictEqual(F.textoFila({ atendido: 2, aguardando: 1, pedidos: 2 }), '🛒 em pedidos: 3 (2 atendido · 1 aguardando — 2 pedidos)');
-  assert.strictEqual(F.textoFila({ atendido: 0, aguardando: 1, pedidos: 1, aguardando_incompleto: true }), '🛒 em pedidos: 1 (1 aguardando — 1 pedido) · o aguardando ainda está chegando do Bling, pode ter mais');
+  assert.strictEqual(F.textoFila({ atendido: 0, aguardando: 1, pedidos: 1, aguardando_incompleto: true }), '🛒 em pedidos: 1 (1 aguardando — 1 pedido) · ainda conferindo o aguardando no Bling, pode ter mais');
   assert.strictEqual(F.textoFila({ atendido: 0, aguardando: 0, pedidos: 0 }), '');
-  assert.ok(F.avisoAguardando([{}, { aguardando_incompleto: true }]).includes('AGUARDANDO') && F.avisoAguardando([{}]) === '');
+  /* 03/12 — o aviso não pede nada ao estoquista ("isso nao faz sentido. Fala pra bipar de novo depois"): a tela completa sozinha */
+  assert.strictEqual(F.avisoAguardando([{}, { aguardando_incompleto: true }]), '<div class="quem aviso-ag">⏳ conferindo no Bling os pedidos em AGUARDANDO — o "em pedidos" se atualiza sozinho</div>');
+  assert.strictEqual(F.avisoAguardando([{}]), '');
+  assert.ok(!html.includes('pra ver completo</div>') && !html.includes("'⏳ os pedidos no AGUARDANDO"), 'o aviso antigo ("bipe de novo daqui a pouco") saiu');
   assert.ok(F.foto('javascript:alert(1)').includes('vazia') && !F.foto('javascript:alert(1)').includes('javascript'), 'só http(s) vira foto');
   assert.ok(!/url\(&quot;[^&]*"/.test(F.foto('https://x/a"b.png')) && F.foto('https://x/a"b.png').includes('%22'), 'aspas na URL não fecham o estilo');
   /* o leitor digitando: o que está selecionado é SUBSTITUÍDO, senão o código entra depois — 3 bipes = 3 (Codex #1020) */
