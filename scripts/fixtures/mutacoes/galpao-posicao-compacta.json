@@ -39,7 +39,7 @@
   {
    "nome": "p6 a Contagem Total abre sem o foco no campo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  s.querySelector('.qc').focus();\n",
+   "de": "  qc.focus();\n",
    "para": ""
   },
   {

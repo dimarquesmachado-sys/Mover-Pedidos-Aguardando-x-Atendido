@@ -265,6 +265,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/galpao-aprovar.js` — monta a tela de Aprovar a contagem.
 - `lib/checkout/painel/icone-ambtotal.js` — o ícone do app da AMBTotal.
 - `lib/checkout/painel/icone-girassol.js` — o ícone da aba do painel da Girassol.
+- `lib/checkout/painel/camera-galpao.js` — a câmera do celular como leitor de código de barras no Mapeamento de Estoque (o 📷 nos campos de bipar e nas quantidades; html5-qrcode baixado no 1º toque).
 - `lib/checkout/painel/inventario-galpao.js` — as peças puras do inventário no Mapeamento de Estoque (prédio de frente, listas, o lançamento em palavras, as linhas do histórico).
 - `lib/checkout/painel/localizacao.html` — modelo da tela Mapeamento de Estoque (o endereço continua `/localizacao`).
 - `lib/checkout/painel/localizacao.js` — monta a tela Mapeamento de Estoque com a marca da empresa e as peças injetadas.

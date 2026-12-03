@@ -701,7 +701,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   /* 01/12: o mapa e o inventário entram antes, inteiros (os arquivos de produção); o da tela é o que tem o MOD */
-  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length, blocos.filter((b) => b.includes('raiz.EtiquetaEndereco = api')).length], [4, 1, 1, 1]);
+  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length, blocos.filter((b) => b.includes('raiz.EtiquetaEndereco = api')).length, blocos.filter((b) => b.includes('function botaoCamera(campo, opc){')).length], [5, 1, 1, 1, 1]);   /* (03/12: e a câmera do celular — camera-galpao.js) */
   const scripts = blocos.filter((b) => b.includes("const MOD = '"));
   assert.strictEqual(scripts.length, 1);
   const el = () => ({ addEventListener() {}, focus() {}, select() { this.sel = true; }, setSelectionRange(a, b) { this.sel = a === 0 && b > 0 && b === this.value.length; },
