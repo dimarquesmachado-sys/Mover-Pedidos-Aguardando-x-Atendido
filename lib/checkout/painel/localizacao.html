@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l41 (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
+  LOCALIZAÇÃO (30/11/2026) · build l42 (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
+  l41: (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
   l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
   l39: (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
   l38: (03/12: a CÂMERA DO CELULAR como leitor — o 📷 ao lado de cada campo de bipar e das quantidades, só no celular)
@@ -224,31 +225,23 @@
   .resultados .foto{width:44px;height:44px}
   .locais button{margin:4px 6px 0 0;font-weight:600}
   .bling{font-size:14px;margin-top:6px}
-  /* 02/12 — o ↩️ Desfazer é um BOTÃO no canto, ao lado da coluna ▲ ⌂ ▼ (o dono: "deixa no rodapé da página, algo como um
-     botão só. Não precisa essa barra infinita o tempo todo. Ali perto da setinha pra cima, pra baixo e do home, mas sem
-     conflitar, porque tá conflitando hoje. Faz em 2 linhas o botão. Com um X se quiser fechar"). Preso na janela, à
-     esquerda da coluna (4 + 30 + 8 = 42px; no celular 10 + 42 + 8 = 60px) e alinhado pelo pé dela: nunca um em cima do outro.
-     O que foi o lançamento fica na dica do botão e na caixa que pergunta antes de desfazer */
-  .ultimo{position:fixed;right:42px;bottom:16px;z-index:60;display:flex;align-items:center;gap:6px;max-width:min(360px,calc(100vw - 54px));padding:5px 6px;
-       border:1px solid var(--girassol);border-radius:10px;font-size:13px;color:var(--texto);background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-  #ultimoTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  /* o que deu no desfazer (✅ desfeito / ⚠️ não deu, e por quê) fica NO BOTÃO, que é o que está à vista */
-  #ultimoAviso{flex:1 1 auto;min-width:0;margin:0;padding:0 4px;font-weight:600;line-height:1.3}
-  #ultimoBt{flex:none;padding:5px 10px;font-size:13px;line-height:1.25;white-space:pre-line;text-align:center;border-color:var(--girassol);color:var(--girassol);background:transparent}
-  #ultimoX{flex:none;width:26px;height:26px;padding:0;border-radius:8px;font-size:13px;line-height:1;color:var(--calmo);background:transparent;border-color:var(--linha)}
-  /* 02/12 — A LISTA DO DESFAZER (o dono: "e se deletar mais de 1 item, tinha q pensar como mostrar, se abre uma listinha e a
-     pessoa escolhe qual desfazer"): o ▴ +N ao lado do botão abre, em cima da barra, os lançamentos da pessoa que ainda dá
-     pra desfazer, o mais novo em cima — cada um com o ↩️ dele */
-  #ultimoMais{flex:none;padding:5px 8px;font-size:13px;line-height:1.25;color:var(--girassol);background:transparent;border-color:var(--linha)}
-  .ultimo-lista{position:absolute;right:0;bottom:calc(100% + 6px);width:min(380px,calc(100vw - 54px));max-height:min(60vh,420px);overflow:auto;padding:6px;border:1px solid var(--girassol);border-radius:10px;background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-  .ul-tit{margin:2px 4px 4px;font-size:12px;font-weight:700;color:var(--girassol)}
-  .ul-item{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid var(--linha)}
+  /* 03/12 — o ↩️ DESFAZER sai do canto da tela (o dono, com o print do botão por cima do mapa: "Esse desfazer contagem total
+     em todas as telas nao ta legal. Acho q era legal ficar só um botaozinho na tela ali enquanto ta na posição. Saiu dali ja
+     some o botão. Ou deixa um submenu dele pra acessar via dropdown q permita entrar e ver a última e outros lançamentos,
+     desfazer tb. E lembrando, registrando sempre tudo, pra saber depois quem foi o usuario"). Os dois: na posição aberta,
+     um botãozinho embaixo do "✅ …" com o último lançamento da pessoa NAQUELA posição (desenharDesfAqui); e no "opções", o
+     ↩️ Desfazer lançamento abre o quadro com os lançamentos dela que ainda dá pra desfazer (o mesmo jeito das 📖 Instruções:
+     por cima da tela, fechado ao abrir) */
+  .desf-aqui{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--calmo)}
+  .desf-aqui button{flex:none;padding:4px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .desf-aqui span{min-width:0;line-height:1.3}
+  .ul-tit{margin:2px 0 4px;font-size:12px;font-weight:700;color:var(--girassol)}
+  .ul-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--linha)}
   .ul-item span{flex:1 1 auto;min-width:0;line-height:1.3}
   .ul-item small{color:var(--calmo);white-space:nowrap}
-  .ul-item button{flex:none;padding:4px 9px;font-size:12px;border-color:var(--girassol);color:var(--girassol);background:transparent}
-  /* no fim da página o botão não fica em cima da última linha: a página ganha o pé dele */
-  body:has(#ultimo:not([hidden])){padding-bottom:64px}
-  @media (max-width:600px){ .ultimo{right:60px;bottom:26px;max-width:calc(100vw - 72px)} .ultimo-lista{position:fixed;left:10px;right:60px;bottom:78px;width:auto} }
+  .ul-item button{flex:none;padding:5px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  #desfAviso{margin:8px 0 4px;font-weight:600;line-height:1.3}
+  .desf-rodape{margin:10px 0 0;font-size:12.5px;color:var(--calmo)}
   /* 01/12 (10) — 🕘 o histórico: uma linha por lançamento (quando · quem · o que fez; o produto; o que tinha → quanto ficou) */
   .hi-linha{margin-top:8px;padding:9px 12px;border:1px solid var(--linha);border-left:4px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
   .hi-linha.t-apagar{border-left-color:var(--difere)} .hi-linha.t-mover{border-left-color:var(--girassol)} .hi-linha.t-contagem{border-left-color:var(--confere)} .hi-linha.t-desfazer{border-left-color:#9aa6ff}
@@ -768,7 +761,7 @@
       <h3>Errou? Quer conferir?</h3>
       <ul>
         <li><b>Produto da outra empresa do galpão</b> — a busca acha os produtos da <b>Girassol e da GOOD</b> (por EAN, SKU ou nome). O que é da outra empresa aparece com o <b>nome dela na frente do SKU</b>; lança, conta, move e deleta do mesmo jeito — a contagem e a localização vão pro Bling da empresa dona do produto.</li>
-        <li><b>↩️ Desfazer</b> — desfaz o <b>seu último lançamento</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.</li>
+        <li><b>↩️ Desfazer</b> — desfaz um lançamento <b>seu</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Na posição aberta, o botão <b>↩️ Desfazer</b> embaixo do campo do produto desfaz o seu último ali; no <b>opções › ↩️ Desfazer lançamento</b> ficam todos os seus que ainda dá pra desfazer. Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo. Tudo fica no 🕘 Histórico: quem lançou e quem desfez.</li>
         <li><b>🕘 Histórico</b> — todo lançamento: quem fez, o dia e a hora, o produto, a posição, o que tinha e quanto ficou.</li>
       </ul>
       <h3>Vale saber</h3>
@@ -783,9 +776,16 @@
       </ul>
     </div>
   </details>
-  <!-- 01/12 (10) — o dono: "cria um botão de Desfazer, caso eles quiserem desfazer último lançamento": o último lançamento de
-       quem está na tela (contagem, mover ou deletar), enquanto ainda dá pra desfazer. Por último na página: gruda no pé da janela -->
-  <div id="ultimo" class="ultimo" hidden><div id="ultimoLista" class="ultimo-lista" hidden></div><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button><button type="button" id="ultimoMais" data-acao="ver-desfazer" aria-expanded="false" aria-controls="ultimoLista" hidden></button><button type="button" id="ultimoX" data-acao="fechar-ultimo" title="fechar (o lançamento continua valendo)" aria-label="Fechar">✕</button></div>
+  <!-- 03/12 — ↩️ Desfazer lançamento (aberto pelo "opções"): os lançamentos de quem está na tela que ainda dá pra desfazer, o
+       mais novo em cima, cada um com o ↩️ dele. Antes era um botão preso no canto da tela, por cima de tudo -->
+  <details class="carta dica instr" id="painelDesfazer">
+    <summary><span>↩️ Desfazer lançamento</span><small>toque pra fechar</small><b aria-hidden="true">✕</b></summary>
+    <div class="instr-corpo">
+      <p id="desfAviso" class="msg" role="status" hidden></p>
+      <div id="desfLista"></div>
+      <p class="desf-rodape">Tudo fica registrado no 🕘 Histórico: quem lançou, quem desfez e quando.</p>
+    </div>
+  </details>
 </div>
 <div id="navCards" role="group" aria-label="Pular entre os cards">
   <button type="button" data-acao="nav" data-nav="-1" title="card anterior" aria-label="Card anterior">▲</button>
@@ -1094,7 +1094,7 @@ function desenharLocal(){
      (➕ Lançar produto nesta posição, com o tanto de resultados à direita); embaixo, a caixa azul 📦 Já está nesta posição
      com o que está lá */
   h += '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div>' +
-       '<div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
+       '<div id="msgAdd" class="msg"></div><div id="desfAqui" class="desf-aqui" hidden></div><div id="escolha"></div></div>';
   h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +
        avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
   if (!it.length) h += '<div class="msg">Nenhum produto nesta posição.</div>';
@@ -1141,6 +1141,7 @@ function desenharLocal(){
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
   semTeclado($('fAdd'));
   saldosDaPosicao();
+  desenharDesfAqui();   /* (03/12) o último lançamento da pessoa NESTA posição, pra desfazer */
   /* (03/12) o "em pedidos" incompleto se completa sozinho, na posição que está na tela */
   if (it.some((x) => x.fila && x.fila.aguardando_incompleto)) {
     const cod = e.codigo;
@@ -1497,14 +1498,17 @@ function perguntarMover(p, de, para, n, tinha, feito){
 }
 
 /* ── 01/12 (10) — ↩️ DESFAZER o último lançamento de quem está na tela. O servidor guarda, por pessoa, o que o último
-   lançamento dela mexeu e devolve exatamente aquilo (lib/galpao-estoque.desfazer); a barra mostra qual é e o botão
-   pergunta antes. Cada lançamento desta tela traz o `lancamento` na resposta (lancou); ao abrir a tela, a barra pergunta
-   ao servidor (o último pode ser de ontem, ou de outra aba). ── */
-/* `vezUltimo` (Codex #1059): cada vez que a barra muda, a vez passa — a pergunta ao servidor que saiu ANTES (a do abrir
+   lançamento dela mexeu e devolve exatamente aquilo (lib/galpao-estoque.desfazer), e o 🕘 Histórico registra quem lançou e
+   quem desfez. Cada lançamento desta tela traz o `lancamento` na resposta (lancou); ao abrir a tela e ao abrir o quadro, a
+   tela pergunta ao servidor (o último pode ser de ontem, ou de outra aba).
+   03/12 — ONDE ELE APARECE (o dono: "Esse desfazer contagem total em todas as telas nao ta legal. Acho q era legal ficar só
+   um botaozinho na tela ali enquanto ta na posição. Saiu dali ja some o botão. Ou deixa um submenu dele pra acessar via
+   dropdown q permita entrar e ver a última e outros lançamentos, desfazer tb"): o botãozinho na POSIÇÃO ABERTA, embaixo do
+   "✅ …", com o lançamento mais novo da pessoa naquela posição (desenharDesfAqui — saiu da posição, ele vai junto); e o
+   ↩️ Desfazer lançamento do "opções", que abre o quadro com todos os que ainda dá pra desfazer. ── */
+/* `vezUltimo` (Codex #1059): cada vez que a lista muda, a vez passa — a pergunta ao servidor que saiu ANTES (a do abrir
    a tela, que pode chegar depois de um lançamento) não troca o que o lançamento acabou de pôr nela */
-let ultimoLanc = null, vezUltimo = 0, ultimoFechado = null;   /* ultimoFechado: o lançamento que a pessoa fechou no ✕ — só volta com um lançamento NOVO */
-/* `aviso` (com o tipo 'ok' | 'erro'): o que deu no desfazer — fica na barra (é ela que está à vista, grudada no pé da
-   janela) até o próximo lançamento ou o toque no botão, que sem lançamento pra desfazer vira "Ok" */
+let ultimoLanc = null, vezUltimo = 0;
 /* o lançamento de uma empresa e o da vizinha são contagens diferentes: o id só vale junto com a dona */
 const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;
 /* 02/12 — a lista do ↩️ Desfazer: a que o servidor deu (o GET), ou — quando lança aqui — a de antes com o lançamento novo em
@@ -1513,6 +1517,8 @@ const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;
 let listaDesfazer = [];
 const MAX_LISTA_DESFAZER = 10;
 const chaveProdLanc = (l) => String((l && l.empresa) || '') + '|' + String((l && l.sku) || '').toUpperCase();
+/* `aviso` (com o tipo 'ok' | 'erro'): o que deu no desfazer — no quadro (quem está na posição ou no produto vê também no
+   "✅ …" da tela: desfazer › avisoNaTela) */
 function mostrarUltimo(l, aviso, tipo, lista){
   vezUltimo++;
   ultimoLanc = l || null;
@@ -1520,71 +1526,86 @@ function mostrarUltimo(l, aviso, tipo, lista){
   else if (ultimoLanc) listaDesfazer = [ultimoLanc].concat(listaDesfazer.filter((x) => idLanc(x) !== idLanc(ultimoLanc) && chaveProdLanc(x) !== chaveProdLanc(ultimoLanc))).slice(0, MAX_LISTA_DESFAZER);
   else listaDesfazer = [];
   desenharListaDesfazer();
-  msg('ultimoAviso', aviso || '', aviso ? (tipo || 'erro') : '');
-  $('ultimoAviso').hidden = !aviso;
-  $('ultimoTxt').textContent = ultimoLanc ? 'Seu último lançamento: ' + INV.fraseLancamento(ultimoLanc) + (quando(ultimoLanc.quando) ? ' · ' + quando(ultimoLanc.quando) : '') : '';
-  $('ultimoBt').textContent = ultimoLanc ? INV.rotuloDesfazer(ultimoLanc) : 'Ok';
-  $('ultimoBt').title = $('ultimoTxt').textContent;
-  $('ultimo').className = 'ultimo' + (aviso && !ultimoLanc ? ' so-aviso' : '');   /* só o aviso: ele e o Ok */
-  /* fechado no ✕: fica fechado até um lançamento novo (outro id) ou um aviso do desfazer */
-  $('ultimo').hidden = aviso ? false : !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;
+  desenharDesfAqui();
+  msg('desfAviso', aviso || '', aviso ? (tipo || 'erro') : '');
+  $('desfAviso').hidden = !aviso;
 }
 function desenharListaDesfazer(){
-  const n = listaDesfazer.length, bt = $('ultimoMais'), cx = $('ultimoLista');
-  bt.hidden = n < 2;
-  bt.textContent = n < 2 ? '' : '▴ +' + (n - 1);
-  bt.title = n < 2 ? '' : 'os seus ' + n + ' lançamentos que ainda dá pra desfazer — escolha qual';
-  if (n < 2) { cx.hidden = true; cx.innerHTML = ''; bt.setAttribute('aria-expanded', 'false'); return; }
-  bt.setAttribute('aria-expanded', String(!cx.hidden));
-  cx.innerHTML = '<div class="ul-tit">↩️ Seus lançamentos que ainda dá pra desfazer — o mais novo em cima</div>' + listaDesfazer.map((x, k) =>
-    '<div class="ul-item"><span>' + esc(INV.fraseLancamento(x)) + (quando(x.quando) ? ' <small>· ' + esc(quando(x.quando)) + '</small>' : '') + '</span>' +
-    '<button type="button" data-acao="desfazer-um" data-i="' + k + '">↩️ Desfazer</button></div>').join('');
+  $('desfLista').innerHTML = listaDesfazer.length
+    ? '<div class="ul-tit">Seus lançamentos que ainda dá pra desfazer — o mais novo em cima</div>' + listaDesfazer.map((x, k) =>
+      '<div class="ul-item"><span>' + esc(INV.fraseLancamento(x)) + (quando(x.quando) ? ' <small>· ' + esc(quando(x.quando)) + '</small>' : '') + '</span>' +
+      '<button type="button" data-acao="desfazer-um" data-i="' + k + '">↩️ Desfazer</button></div>').join('')
+    : '<p class="msg">Nenhum lançamento seu pra desfazer agora.</p>';
 }
-function alternarListaDesfazer(){
-  const cx = $('ultimoLista'), abrir = cx.hidden && listaDesfazer.length > 1;
-  cx.hidden = !abrir;
-  $('ultimoMais').setAttribute('aria-expanded', String(abrir));
+/* o mais novo da pessoa que mexeu NA POSIÇÃO ABERTA (o mover mexe em duas: aparece nas duas) */
+function lancDaPosicao(){
+  if (!atual || !atual.endereco) return null;
+  const c = atual.endereco.codigo;
+  return listaDesfazer.find((x) => Array.isArray(x.celulas) && x.celulas.some((k) => k && k.endereco === c)) || null;
 }
-function fecharUltimo(){
-  $('ultimoLista').hidden = true; $('ultimoMais').setAttribute('aria-expanded', 'false');
-  ultimoFechado = ultimoLanc ? idLanc(ultimoLanc) : null;
-  $('ultimoAviso').hidden = true; $('ultimo').hidden = true;
+function desenharDesfAqui(){
+  const d = $('desfAqui');
+  if (!d) return;
+  const l = lancDaPosicao();
+  d.hidden = !l;
+  d.innerHTML = l ? '<button type="button" data-acao="desfazer-aqui" aria-label="Desfazer: ' + esc(INV.fraseLancamento(l)) + '">↩️ Desfazer</button><span>' + esc(INV.fraseLancamento(l)) + '</span>' : '';
 }
-/* o que um lançamento desta tela devolveu: a barra passa a mostrar ele; → o aviso que vai junto do "✅ …" quando o
-   lançamento valeu mas a linha do histórico não gravou */
+/* o quadro do "opções": abre com a lista de agora (pergunta de novo ao servidor; sem resposta, fica a que a tela tem) e o
+   aviso do desfazer anterior apagado; fecha as 📖 Instruções (as duas ocupam o mesmo lugar) */
+function alternarPainelDesfazer(bt){
+  const p = $('painelDesfazer'), abrir = !p.open;
+  p.open = abrir;
+  const menu = bt && bt.closest ? bt.closest('details.atalhos-cel') : null;
+  if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */
+  if (abrir) {
+    if ($('instrucoes').open) { $('instrucoes').open = false; marcarInstrucoes(); }
+    msg('desfAviso', ''); $('desfAviso').hidden = true;
+    carregarUltimo(null, null, true);
+  }
+  marcarPainelDesfazer();
+}
+function marcarPainelDesfazer(){
+  const aberto = !!$('painelDesfazer').open;
+  document.querySelectorAll('[data-acao="painel-desfazer"]').forEach((b) => b.setAttribute('aria-expanded', String(aberto)));
+}
+/* o que um lançamento desta tela devolveu: ele entra em cima da lista (e no botãozinho da posição); → o aviso que vai junto do
+   "✅ …" quando o lançamento valeu mas a linha do histórico não gravou */
 function lancou(j){
   mostrarUltimo(j && j.lancamento);
   if (modoAtual === 'historico') carregarHistorico('recarregar');
   return j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '';
 }
-/* `manter` (Codex #1087 — depois de desfazer, a barra já mostra o que sobrou da lista): sem resposta do servidor, a barra
-   fica como está; sem ele (ao abrir a tela, ou depois de um desfazer recusado), sem resposta = sem lançamento na barra */
+/* `manter` (Codex #1087 — depois de desfazer, a lista já mostra o que sobrou; e ao abrir o quadro): sem resposta do
+   servidor, a lista fica como está; sem ele (ao abrir a tela, ou depois de um desfazer recusado), sem resposta = lista vazia */
 async function carregarUltimo(aviso, tipo, manter){
   const vez = ++vezUltimo;
   let ultimo = null, lista = [];
   try { const r = await api('/localizacao-desfazer'); ultimo = r.ultimo || null; lista = Array.isArray(r.lista) ? r.lista : ultimo ? [ultimo] : []; }
-  catch (e) { if (manter) return; ultimo = null; lista = []; /* sem o lançamento na barra agora: o próximo traz o dele */ }
-  if (vez !== vezUltimo) return;   /* enquanto perguntava, um lançamento (ou o desfazer) já pôs na barra o que vale agora */
+  catch (e) { if (manter) return; ultimo = null; lista = []; /* sem a lista agora: o próximo lançamento traz o dele */ }
+  if (vez !== vezUltimo) return;   /* enquanto perguntava, um lançamento (ou o desfazer) já pôs na lista o que vale agora */
   mostrarUltimo(ultimo, aviso, tipo, lista);
 }
-/* `x`: um da lista (02/12); sem ele, o último (o botão da barra) */
+/* `x`: o lançamento escolhido (o do botãozinho da posição, ou um do quadro) */
 function pedirDesfazer(x){
-  const l = x || ultimoLanc;
-  if (!l) { mostrarUltimo(null); return; }   /* o "Ok" do aviso: fecha a barra */
+  const l = x;
+  if (!l) return;
   const oUltimo = !ultimoLanc || idLanc(l) === idLanc(ultimoLanc);
   perguntar({ tipo: 'atencao', titulo: oUltimo ? '↩️ Desfazer o seu último lançamento?' : '↩️ Desfazer este lançamento?',
     html: '<p><b>' + esc(INV.fraseLancamento(l)) + '</b>' + (quando(l.quando) ? ' <span class="quem">(' + esc(quando(l.quando)) + ')</span>' : '') + '</p><p>Desfazendo: <b>' + esc(INV.voltaLancamento(l)) + '</b>.</p>',
     sim: '↩️ Sim, desfazer', feito: () => desfazer(l) });
 }
+/* o que deu no desfazer, também onde a pessoa está olhando: a posição aberta (embaixo do campo do produto) ou o alto da tela */
+function avisoNaTela(texto, tipo){
+  if (atual && !$('local').hidden) msg('msgAdd', texto, tipo); else msg('msgIr', texto, tipo);
+}
 async function desfazer(l){
   await umEnvio(async () => {
     let j;
-    /* não deu (outro lançamento no produto, a aprovação do admin, a rede): diz por quê — na barra — e confere o que ainda
-       dá pra desfazer */
+    /* não deu (outro lançamento no produto, a aprovação do admin, a rede): diz por quê e confere o que ainda dá pra desfazer */
     try { j = await api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l))); }
-    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }
+    catch (e) { const m = '⚠️ Não desfez: ' + e.message; avisoNaTela(m, 'erro'); await carregarUltimo(m, 'erro'); return; }
     const feito = '↩️ Desfeito — ' + INV.voltaLancamento(l) + (j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ desfez, mas o 🕘 Histórico não registrou' : '');
-    /* os outros da lista continuam desfazíveis (o desfazer só mexeu neste produto): o mais novo deles vira o da barra */
+    /* os outros da lista continuam desfazíveis (o desfazer só mexeu neste produto): o mais novo deles vira o último */
     const resto = listaDesfazer.filter((x) => idLanc(x) !== idLanc(l));
     mostrarUltimo(resto[0] || null, feito, 'ok', resto);
     /* Codex #1087: e a lista de verdade vem do servidor (com as duas empresas, a da tela é só as 10 mais novas das duas —
@@ -1593,7 +1614,7 @@ async function desfazer(l){
     mostrarBling(j.sku, j.bling, j);
     if (modoAtual === 'historico') carregarHistorico('recarregar');
     /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se
-       mostrar de novo falhar, quem mostra diz; o desfeito continua dito na barra) */
+       mostrar de novo falhar, quem mostra diz; o desfeito continua dito no quadro) */
     if (atual) await recarregar(feito, vezTela, atual.endereco.codigo, true);
     else if (produtoAtual && !$('produto').hidden) { const r = await ondeEsta(produtoAtual.consulta); if (r.ok || r.velha) msg('msgIr', feito, 'ok'); carregarTudo(); }
     else { msg('msgIr', feito, 'ok'); carregarTudo(); }
@@ -1856,10 +1877,9 @@ document.addEventListener('click', (ev) => {
   else if (a === 'fecharm') fecharMover(i);
   else if (a === 'tirar') tirar(i);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
-  else if (a === 'desfazer') pedirDesfazer();
-  else if (a === 'ver-desfazer') alternarListaDesfazer();
+  else if (a === 'desfazer-aqui') pedirDesfazer(lancDaPosicao());
   else if (a === 'desfazer-um') { const x = listaDesfazer[Number(bt.dataset.i)]; if (x) pedirDesfazer(x); }
-  else if (a === 'fechar-ultimo') fecharUltimo();
+  else if (a === 'painel-desfazer') alternarPainelDesfazer(bt);
   else if (a === 'instrucoes') alternarInstrucoes(bt);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
@@ -2272,12 +2292,18 @@ function marcarInstrucoes(){
 }
 function alternarInstrucoes(bt){
   $('instrucoes').open = !$('instrucoes').open;
+  if ($('instrucoes').open && $('painelDesfazer').open) { $('painelDesfazer').open = false; marcarPainelDesfazer(); }   /* (03/12) as duas no mesmo lugar */
   const menu = bt && bt.closest ? bt.closest('details.atalhos-cel') : null;
   if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */
   marcarInstrucoes();
 }
 $('instrucoes').addEventListener('toggle', marcarInstrucoes);
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('instrucoes').open && !caixaAberta) { $('instrucoes').open = false; marcarInstrucoes(); } });
+$('painelDesfazer').addEventListener('toggle', marcarPainelDesfazer);
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape' || caixaAberta) return;
+  if ($('instrucoes').open) { $('instrucoes').open = false; marcarInstrucoes(); }
+  if ($('painelDesfazer').open) { $('painelDesfazer').open = false; marcarPainelDesfazer(); }
+});
 semTeclado($('fIr'));
 $('fIr').focus();
 </script>

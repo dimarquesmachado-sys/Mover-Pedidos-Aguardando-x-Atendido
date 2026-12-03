@@ -920,7 +920,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
        da posição. senão parece q o q foi buscado já é o produto dentro da posição": o campo, a mensagem e o produto achado
        ficam DENTRO da caixa de lançar; a barra 📦 Já está nesta posição (com a conta) vem depois dela e antes do 1º produto */
-    { const zona = '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div><div id="msgAdd" class="msg"></div><div id="escolha"></div></div>';
+    { const zona = '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div><div id="msgAdd" class="msg"></div><div id="desfAqui" class="desf-aqui" hidden></div><div id="escolha"></div></div>';
       const barra = '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">1 produto · 7 un.</span></div>';
       const iz = h2.indexOf(zona), ib = h2.indexOf(barra), ii = h2.indexOf('<div class="item com-formas" data-i="0">');
       assert.ok(iz > 0 && ib === iz + zona.length && ii > ib && h2.endsWith('</div></div>') && h2.split('class="zona-lancar"').length === 2 && h2.split('class="na-posicao"').length === 2, 'a caixa de lançar, depois a caixa azul com a barra e os produtos DENTRO dela: ' + h2.slice(0, 900));
@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l41 \(/.test(HTML)); }
+    assert.ok(/· build l42 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1390,35 +1390,47 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         lancamento: lanc('M' + (++srv.n), Object.assign({ tipo: 'mover', qtd: p.corpo.qtd, celulas: [{ endereco: p.corpo.de, antes: 7, depois: 7 - p.corpo.qtd }, { endereco: p.corpo.para, antes: 0, depois: p.corpo.qtd }] }, sh())) }),
       '/localizacao-desfazer': (p) => (p.corpo ? srv.desfazer(p) : srv.ultimo === 'fora' ? { ok: false, erro: 'fora do ar' } : { ok: true, ultimo: srv.ultimo }),
       '/localizacao-historico': (p) => srv.hist(p) });
-    const barra = (t) => [t.el('ultimo').hidden, t.el('ultimo').className, t.el('ultimoTxt').textContent, t.el('ultimoBt').textContent, t.el('ultimoAviso').hidden ? null : t.el('ultimoAviso').className + '|' + t.el('ultimoAviso').textContent];
+    /* 03/12 — o ↩️ não fica mais preso no canto de todas as telas (o dono: "Esse desfazer contagem total em todas as telas nao
+       ta legal. Acho q era legal ficar só um botaozinho na tela ali enquanto ta na posição. Saiu dali ja some o botão. Ou deixa
+       um submenu dele pra acessar via dropdown q permita entrar e ver a última e outros lançamentos, desfazer tb"): o
+       botãozinho da POSIÇÃO ABERTA, embaixo do campo do produto (`aqui`), e o quadro do "opções" com a lista (`naLista`) */
+    const aqui = (t) => (t.el('desfAqui').hidden ? null : t.el('desfAqui').innerHTML);
+    const botaoAqui = (frase) => '<button type="button" data-acao="desfazer-aqui" aria-label="Desfazer: ' + frase + '">↩️ Desfazer</button><span>' + frase + '</span>';
+    const aviso = (t) => (t.el('desfAviso').hidden ? null : t.el('desfAviso').className + '|' + t.el('desfAviso').textContent);
+    const naLista = (t) => [...t.el('desfLista').innerHTML.matchAll(/<div class="ul-item"><span>([^<]+?)(?: <small>|<\/span>)/g)].map((m) => m[1]);
+    const NADA = '<p class="msg">Nenhum lançamento seu pra desfazer agora.</p>';
     const posts = (t, c) => t.pedidos.filter((p) => p.caminho === c && p.corpo).map((p) => p.corpo), gets = (t, c) => t.pedidos.filter((p) => p.caminho === c && !p.corpo).length;
-    const SEM = [true, 'ultimo', '', 'Ok', null];
 
-    /* ao abrir a tela: pergunta ao servidor o último lançamento de QUEM ESTÁ LOGADO — sem nenhum, sem a barra */
+    /* ao abrir a tela: pergunta ao servidor os lançamentos de QUEM ESTÁ LOGADO — sem nenhum, a lista vazia e nada na tela */
     let t = montar({ perguntas: 'manual', rotas: rotas() }); await folga();
-    const Q = t.caixa.quando('2026-12-01T13:00:00.000Z'), ROT = (frase) => '↩️ Desfazer\n' + (/^🗑️/.test(frase) ? 'Exclusão de Estoque' : /^➡️/.test(frase) ? 'Movimentação' : 'Contagem Total'), com = (frase) => [false, 'ultimo', 'Seu último lançamento: ' + frase + ' · ' + Q, ROT(frase), null];
+    const Q = t.caixa.quando('2026-12-01T13:00:00.000Z');
     assert.ok(/^01\/12,? 10:00$/.test(Q), 'a hora de Brasília: ' + Q);
-    assert.deepStrictEqual([gets(t, '/localizacao-desfazer'), posts(t, '/localizacao-desfazer'), barra(t)], [1, [], SEM]);
-    /* o último pode ser de ontem, ou de outra aba: a barra já nasce com ele */
+    assert.deepStrictEqual([gets(t, '/localizacao-desfazer'), posts(t, '/localizacao-desfazer'), t.el('desfLista').innerHTML, aqui(t), aviso(t)], [1, [], NADA, null, null]);
+    /* o último pode ser de ontem, ou de outra aba: a lista já nasce com ele — e nenhum botão na tela enquanto a posição dele não
+       está aberta (ele fica no "opções") */
     srv.ultimo = lanc('S1', { celulas: [{ endereco: 'A-02-01-02', antes: 3, depois: 4 }] });
     t = montar({ perguntas: 'manual', rotas: rotas() }); await folga();
-    assert.deepStrictEqual(barra(t), com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 3 → 4'));
-    /* o servidor não respondeu ao abrir: sem a barra (o próximo lançamento traz o dele) */
-    srv.ultimo = 'fora'; { const tf = montar({ perguntas: 'manual', rotas: rotas() }); await folga(); assert.deepStrictEqual(barra(tf), SEM); }
+    assert.deepStrictEqual([naLista(t), aqui(t)], [['✏️ Contagem Total de DISCO-115 em A-02-01-02: 3 → 4'], null]);
+    /* o servidor não respondeu ao abrir: a lista vazia (o próximo lançamento traz o dele) */
+    srv.ultimo = 'fora'; { const tf = montar({ perguntas: 'manual', rotas: rotas() }); await folga(); assert.deepStrictEqual([tf.el('desfLista').innerHTML, aqui(tf)], [NADA, null]); }
     srv.ultimo = null;
 
-    /* LANÇOU (os cinco lançamentos da tela): a barra passa a mostrar o lançamento que a RESPOSTA trouxe, sem perguntar de novo */
+    /* abriu a posição desse lançamento: o botãozinho aparece embaixo do campo do produto */
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    assert.strictEqual(aqui(t), botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 3 → 4'));
+    /* LANÇOU (os lançamentos da tela): o botão passa a ser o lançamento que a RESPOSTA trouxe, sem perguntar de novo */
     t.el('caixa').hidden = true;   /* (como na página: a caixa nasce escondida) */
     const s0 = () => subDe(t, 0);
     s0().querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();   /* ✏️ Contagem Total */
-    assert.deepStrictEqual([barra(t), t.el('msgAdd').textContent, gets(t, '/localizacao-desfazer')], [com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5'), '✅ DISCO-115: 5 em A-02-01-02', 1]);
+    assert.deepStrictEqual([aqui(t), t.el('msgAdd').textContent, gets(t, '/localizacao-desfazer')], [botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5'), '✅ DISCO-115: 5 em A-02-01-02', 1]);
     await t.caixa.definir('DISCO-115', 3, { nome: 'Disco' }, 'msgQtd'); await folga();   /* o produto novo na posição (bipou, a quantidade, lançar) */
-    assert.deepStrictEqual(barra(t), com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 3'));
+    assert.strictEqual(aqui(t), botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 3'));
     t.clicar({ acao: 'abrirm' }, itemDe(0)); s0().querySelector('.para').value = 'G-03-02-01'; s0().querySelector('.qm').value = '2'; t.clicar({ acao: 'salvarm' }, itemDe(0)); await t.sim(); await folga();   /* ➡️ Mover */
-    assert.deepStrictEqual([barra(t), t.el('msgAdd').textContent], [com('➡️ Mover 2 de DISCO-115: A-02-01-02 → G-03-02-01'), '✅ 2 de DISCO-115: A-02-01-02 → G-03-02-01']);
+    assert.deepStrictEqual([aqui(t), t.el('msgAdd').textContent], [botaoAqui('➡️ Mover 2 de DISCO-115: A-02-01-02 → G-03-02-01'), '✅ 2 de DISCO-115: A-02-01-02 → G-03-02-01']);
     t.clicar({ acao: 'tirar' }, itemDe(0)); await t.sim(); await folga();   /* 🗑️ Não está aqui (deletar) */
-    assert.deepStrictEqual([barra(t), t.el('msgAdd').textContent], [com('🗑️ DISCO-115 apagado de A-02-01-02 (tinha 7)'), '✅ DISCO-115 tirado de A-02-01-02']);
+    assert.deepStrictEqual([aqui(t), t.el('msgAdd').textContent], [botaoAqui('🗑️ DISCO-115 apagado de A-02-01-02 (tinha 7)'), '✅ DISCO-115 tirado de A-02-01-02']);
+    /* (o mesmo produto lançado de novo: o lançamento velho dele não se desfaz mais — a lista fica só com o novo) */
+    assert.deepStrictEqual(naLista(t), ['🗑️ DISCO-115 apagado de A-02-01-02 (tinha 7)']);
     /* a caixa de apagar diz que dá pra voltar atrás */
     t.clicar({ acao: 'tirar' }, itemDe(0));
     assert.ok(t.el('caixaTxt').innerHTML.includes('Apagou sem querer? Dá pra voltar atrás em seguida, no ↩️ Desfazer.</p>'), t.el('caixaTxt').innerHTML);
@@ -1427,66 +1439,68 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* O BOTÃO pergunta antes (a caixa amarela, o foco no Cancelar): qual lançamento, de quando, e o que volta */
     s0().querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     const idC = 'C' + srv.n; t.el('caixaNao').focos = 0;
-    t.clicar({ acao: 'desfazer' });
+    t.clicar({ acao: 'desfazer-aqui' });
     assert.deepStrictEqual([t.el('caixa').hidden, t.el('caixa').className, t.el('caixaTit').textContent, t.el('caixaSim').textContent, t.el('caixaTxt').innerHTML, posts(t, '/localizacao-desfazer'), t.el('caixaNao').focos],
       [false, 'caixa atencao', '↩️ Desfazer o seu último lançamento?', '↩️ Sim, desfazer', '<p><b>✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5</b> <span class="quem">(' + Q + ')</span></p><p>Desfazendo: <b>A-02-01-02 volta a ter 7</b>.</p>', [], 1]);
     t.el('caixaNao').ouvintes.click(); await folga();
-    assert.deepStrictEqual([posts(t, '/localizacao-desfazer'), barra(t)], [[], com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5')], 'Cancelar: nada desfeito, a barra segue');
-    /* o "Sim": manda o id DAQUELE lançamento; desfez → a barra diz (ela é o que está à vista), a posição aberta mostra de
-       novo, e o campo de bipar fica pronto SEM a tela pular pra ele (o botão é tocado de qualquer lugar da página) */
+    assert.deepStrictEqual([posts(t, '/localizacao-desfazer'), aqui(t)], [[], botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5')], 'Cancelar: nada desfeito, o botão segue');
+    /* o "Sim": manda o id DAQUELE lançamento; desfez → a posição mostra de novo, com o "↩️ Desfeito" embaixo do campo (e no
+       quadro), o botão sai (não tem mais o que desfazer ali) e o campo de bipar fica pronto SEM a tela pular pra ele */
     { const f0 = t.el('fAdd').focos, v0 = gets(t, '/localizacao-ver'), tu0 = gets(t, '/localizacao-tudo');
-      t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
-      assert.deepStrictEqual([posts(t, '/localizacao-desfazer'), barra(t), t.el('msgAdd').textContent, t.el('msgAdd').className, gets(t, '/localizacao-ver') - v0, gets(t, '/localizacao-tudo') - tu0, t.el('fAdd').focos - f0, t.el('fAdd').focoOpc && t.el('fAdd').focoOpc.preventScroll, gets(t, '/localizacao-desfazer')],
-        [[{ id: idC }], [false, 'ultimo so-aviso', '', 'Ok', 'msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7'], '↩️ Desfeito — A-02-01-02 volta a ter 7', 'msg ok', 1, 1, 1, true, 2]); }   /* (Codex #1087: desfeito, a lista vem de novo do servidor — o 2º GET) */
+      t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
+      assert.deepStrictEqual([posts(t, '/localizacao-desfazer'), aviso(t), aqui(t), t.el('msgAdd').textContent, t.el('msgAdd').className, gets(t, '/localizacao-ver') - v0, gets(t, '/localizacao-tudo') - tu0, t.el('fAdd').focos - f0, t.el('fAdd').focoOpc && t.el('fAdd').focoOpc.preventScroll, gets(t, '/localizacao-desfazer')],
+        [[{ id: idC }], 'msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7', null, '↩️ Desfeito — A-02-01-02 volta a ter 7', 'msg ok', 1, 1, 1, true, 2]); }   /* (Codex #1087: desfeito, a lista vem de novo do servidor — o 2º GET) */
     /* (nos outros lançamentos o foco vai pro campo do jeito de sempre — só o desfazer não puxa a tela) */
     s0().querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.strictEqual(t.el('fAdd').focoOpc, undefined);
-    assert.deepStrictEqual(barra(t), com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 6'), 'o lançamento seguinte tira o aviso da barra');
-    /* sem lançamento pra desfazer, o botão da barra é o "Ok" do aviso: fecha a barra, não abre a caixa nem manda nada */
-    t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
-    assert.strictEqual(barra(t)[3], 'Ok');
-    { const n0 = t.pedidos.length; t.clicar({ acao: 'desfazer' }); await folga();
-      assert.deepStrictEqual([barra(t), t.caixaAberta(), t.pedidos.length - n0], [SEM, false, 0]); }
+    assert.deepStrictEqual([aqui(t), aviso(t)], [botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 6'), null], 'o lançamento seguinte tira o aviso do quadro');
+    /* desfeito o último dali, sem mais nada pra desfazer: o botão some; o toque perdido não abre a caixa nem manda nada */
+    t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
+    assert.strictEqual(aqui(t), null);
+    { const n0 = t.pedidos.length; t.clicar({ acao: 'desfazer-aqui' }); await folga();
+      assert.deepStrictEqual([t.caixaAberta(), t.pedidos.length - n0], [false, 0]); }
 
-    /* NÃO DESFEZ (outro lançamento no produto, a aprovação do admin): a barra diz por quê e confere com o servidor o que
-       ainda dá pra desfazer; a posição não é recarregada */
+    /* NÃO DESFEZ (outro lançamento no produto, a aprovação do admin): diz por quê embaixo do campo (e no quadro) e confere com o
+       servidor o que ainda dá pra desfazer; a posição não é recarregada */
     s0().querySelector('.qc').value = '4'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
-    { const idC2 = 'C' + srv.n, bom = srv.desfazer, v0 = gets(t, '/localizacao-ver'), g0 = gets(t, '/localizacao-desfazer'), msgAntes = t.el('msgAdd').textContent;
+    { const idC2 = 'C' + srv.n, bom = srv.desfazer, v0 = gets(t, '/localizacao-ver'), g0 = gets(t, '/localizacao-desfazer');
       srv.desfazer = () => ({ ok: false, nada: true, erro: 'não tem lançamento seu pra desfazer' });
       srv.ultimo = lanc('S9', { sku: 'LIXA-80', celulas: [{ endereco: 'A-03-01-02', antes: 4, depois: 0 }] });
-      t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
-      assert.deepStrictEqual([posts(t, '/localizacao-desfazer').slice(-1), barra(t), gets(t, '/localizacao-desfazer') - g0, gets(t, '/localizacao-ver') - v0, t.el('msgAdd').textContent === msgAntes],
-        [[{ id: idC2 }], [false, 'ultimo', 'Seu último lançamento: 🗑️ LIXA-80 apagado de A-03-01-02 (tinha 4) · ' + Q, '↩️ Desfazer\nExclusão de Estoque', 'msg erro|⚠️ Não desfez: não tem lançamento seu pra desfazer'], 1, 0, true]);
-      /* e se nem a conferência respondeu: só o aviso, com o Ok */
+      t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
+      const NAO = '⚠️ Não desfez: não tem lançamento seu pra desfazer';
+      assert.deepStrictEqual([posts(t, '/localizacao-desfazer').slice(-1), aviso(t), naLista(t), aqui(t), gets(t, '/localizacao-desfazer') - g0, gets(t, '/localizacao-ver') - v0, t.el('msgAdd').textContent, t.el('msgAdd').className],
+        [[{ id: idC2 }], 'msg erro|' + NAO, ['🗑️ LIXA-80 apagado de A-03-01-02 (tinha 4)'], null, 1, 0, NAO, 'msg erro']);
+      /* e se nem a conferência respondeu: o aviso fica e a lista sai (pelo quadro: o da lista é de outra posição) */
       srv.ultimo = 'fora';
-      t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
-      assert.deepStrictEqual(barra(t), [false, 'ultimo so-aviso', '', 'Ok', 'msg erro|⚠️ Não desfez: não tem lançamento seu pra desfazer']);
+      t.clicar({ acao: 'desfazer-um', i: '0' }); await t.sim(); await folga();
+      assert.deepStrictEqual([posts(t, '/localizacao-desfazer').slice(-1), aviso(t), t.el('desfLista').innerHTML], [[{ id: 'S9' }], 'msg erro|' + NAO, NADA]);
       srv.desfazer = bom; srv.ultimo = null; }
 
     /* o lançamento VALEU mas a linha do histórico não gravou: o "✅" avisa; no desfazer também */
     srv.semHist = true;
     s0().querySelector('.qc').value = '2'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.strictEqual(t.el('msgAdd').textContent, '✅ DISCO-115: 2 em A-02-01-02 · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento');
-    t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
-    assert.deepStrictEqual([barra(t)[4], t.el('msgAdd').textContent], ['msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7 · ⚠️ desfez, mas o 🕘 Histórico não registrou', '↩️ Desfeito — A-02-01-02 volta a ter 7 · ⚠️ desfez, mas o 🕘 Histórico não registrou']);
+    t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
+    assert.deepStrictEqual([aviso(t), t.el('msgAdd').textContent], ['msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7 · ⚠️ desfez, mas o 🕘 Histórico não registrou', '↩️ Desfeito — A-02-01-02 volta a ter 7 · ⚠️ desfez, mas o 🕘 Histórico não registrou']);
     srv.semHist = false;
 
-    /* o "Mover daqui" do PRODUTO buscado também traz o lançamento; desfazer com o produto na tela busca ele de novo */
+    /* o "Mover daqui" do PRODUTO buscado também traz o lançamento (no produto não tem botão na tela: o ↩️ fica no "opções");
+       desfazer pelo quadro com o produto na tela busca ele de novo */
     t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
     t.clicar({ acao: 'mover-prod', l: '1' });
     { const sb = t.el('produto').querySelector('.lugar[data-l="1"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '4'; }
     t.clicar({ acao: 'salvar-mp', l: '1' }); await t.sim(); await folga();
-    assert.deepStrictEqual(barra(t), com('➡️ Mover 4 de DISCO-115: A-03-01-02 → G-03-04-01'));
+    assert.deepStrictEqual([naLista(t)[0], aqui(t)], ['➡️ Mover 4 de DISCO-115: A-03-01-02 → G-03-04-01', null]);
     { const b0 = gets(t, '/buscar-produto'), v0 = gets(t, '/localizacao-ver');
-      t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
-      assert.deepStrictEqual([gets(t, '/buscar-produto') - b0, gets(t, '/localizacao-ver') - v0, t.el('msgIr').textContent, t.el('msgIr').className, barra(t)[4]],
+      t.clicar({ acao: 'desfazer-um', i: '0' }); await t.sim(); await folga();
+      assert.deepStrictEqual([gets(t, '/buscar-produto') - b0, gets(t, '/localizacao-ver') - v0, t.el('msgIr').textContent, t.el('msgIr').className, aviso(t)],
         [1, 0, '↩️ Desfeito — A-03-01-02 volta a ter 7 · G-03-04-01 volta a ter 0', 'msg ok', 'msg ok|↩️ Desfeito — A-03-01-02 volta a ter 7 · G-03-04-01 volta a ter 0']); }
-    /* sem posição nem produto na tela (o último veio do servidor ao abrir): desfaz, diz em cima e atualiza o inventário */
+    /* sem posição nem produto na tela (o último veio do servidor ao abrir): desfaz pelo quadro, diz em cima e atualiza o inventário */
     srv.ultimo = lanc('S2');
     { const tv = montar({ perguntas: 'manual', rotas: rotas() }); await folga(); srv.ultimo = null;
       const tu0 = gets(tv, '/localizacao-tudo');
-      tv.clicar({ acao: 'desfazer' }); await tv.sim(); await folga();
-      assert.deepStrictEqual([posts(tv, '/localizacao-desfazer'), tv.el('msgIr').textContent, gets(tv, '/localizacao-tudo') - tu0, gets(tv, '/localizacao-ver'), barra(tv)[1]], [[{ id: 'S2' }], '↩️ Desfeito — A-02-01-02 volta a ter 7', 1, 0, 'ultimo so-aviso']); }
+      tv.clicar({ acao: 'desfazer-um', i: '0' }); await tv.sim(); await folga();
+      assert.deepStrictEqual([posts(tv, '/localizacao-desfazer'), tv.el('msgIr').textContent, gets(tv, '/localizacao-tudo') - tu0, gets(tv, '/localizacao-ver'), aviso(tv)], [[{ id: 'S2' }], '↩️ Desfeito — A-02-01-02 volta a ter 7', 1, 0, 'msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7']); }
 
     /* ── 🕘 HISTÓRICO: a aba busca no servidor (100 por vez, o mais novo em cima) e desenha as linhas ── */
     const H1 = lanc('H1'), H2 = lanc('H2', { tipo: 'mover', qtd: 2, celulas: [{ endereco: 'A-02-01-02', antes: 7, depois: 5 }, { endereco: 'G-03-02-01', antes: 0, depois: 2 }] }), H3 = lanc('H3', { quem: 'ana' }), H4 = lanc('H4', { quem: 'bia' });
@@ -1549,7 +1563,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const n0 = urls(t).length;
       subDe(t, 0).querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
       assert.deepStrictEqual([urls(t).slice(n0), hist(t)[1]], [['?limite=100&pular=0'], '2 lançamentos']);
-      t.clicar({ acao: 'desfazer' }); await t.sim(); await folga();
+      t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
       assert.deepStrictEqual(urls(t).slice(n0), ['?limite=100&pular=0', '?limite=100&pular=0'], 'o desfazer também');
       /* noutra aba, lançar não pede o histórico */
       t.clicar({ modo: 'bipar' }); await folga();
@@ -1581,18 +1595,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(presa && presa.soltar, 'a pergunta do abrir a tela está no ar');
       tr.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tr.el('detalhe') }); await folga();
       subDe(tr, 0).querySelector('.qc').value = '4'; tr.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
-      const agora = barra(tr);
-      assert.deepStrictEqual(agora, com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 4'));
+      const agora = [naLista(tr), aqui(tr)];
+      assert.deepStrictEqual(agora, [['✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 4'], botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 4')]);
       segura = false; presa.soltar(); await folga();
-      assert.deepStrictEqual(barra(tr), agora, 'a resposta velha (' + (velho ? 'outro lançamento' : 'nenhum') + ') chegou depois: a barra fica com o lançamento novo');
+      assert.deepStrictEqual([naLista(tr), aqui(tr)], agora, 'a resposta velha (' + (velho ? 'outro lançamento' : 'nenhum') + ') chegou depois: fica o lançamento novo');
     }
     srv.ultimo = null;
     /* (e sem lançamento no meio, a resposta do abrir a tela vale normalmente) */
     { let segura = true; srv.ultimo = lanc('S7');
       const tr = montar({ perguntas: 'manual', rotas: rotas(), segurar: (p) => p.caminho === '/localizacao-desfazer' && !p.corpo && segura }); await folga();
-      assert.strictEqual(tr.el('ultimoTxt').textContent, '', '(a resposta ainda não chegou: nada na barra)');
+      assert.strictEqual(tr.el('desfLista').innerHTML, '', '(a resposta ainda não chegou: nada na lista)');
       segura = false; tr.pedidos.find((p) => p.soltar).soltar(); await folga();
-      assert.deepStrictEqual(barra(tr), com('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5')); srv.ultimo = null; }
+      assert.deepStrictEqual(naLista(tr), ['✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5']); srv.ultimo = null; }
     /* o endereço ?aba=historico abre nela — já buscando (03/12: a aba guardada de antes não abre mais: a tela abre no Mapa) */
     { const tl = montar({ rotas: rotas(), guardado: { localizacao_modo: 'historico' } }); await folga();
       assert.deepStrictEqual([urls(tl), tl.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)], [[], ['planta']]);
@@ -1613,13 +1627,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         if (resp.recusa) return { ok: false, mudou: true, erro: resp.recusa };
         resp.lista = resp.lista.filter((x) => x.id !== p.corpo.id).concat(resp.fora.splice(0, 1)); resp.ultimo = resp.lista[0] || null;
         return { ok: true, sku: 'GLOBO', bling: BL, lancamento: lanc('D' + (++srv.n), { tipo: 'desfazer' }) }; } });
-      const tl = montar({ perguntas: 'manual', rotas: rl }); tl.el('ultimoLista').hidden = true; tl.el('caixa').hidden = true; await folga();
-      const mais = tl.el('ultimoMais'), cx = tl.el('ultimoLista'), Q2 = tl.caixa.quando(B.quando), Q3 = tl.caixa.quando(C.quando);
-      assert.deepStrictEqual([barra(tl), mais.hidden, mais.textContent, cx.hidden, mais.attrs['aria-expanded']],
-        [com('🗑️ PM1 apagado de D-01-04-01 (tinha 1)'), false, '▴ +2', true, 'false'], 'o último na barra; o ▴ +2 diz que tem mais dois');
-      tl.clicar({ acao: 'ver-desfazer' });
-      assert.deepStrictEqual([cx.hidden, mais.attrs['aria-expanded']], [false, 'true'], 'o ▴ abre a lista');
-      assert.strictEqual(cx.innerHTML, '<div class="ul-tit">↩️ Seus lançamentos que ainda dá pra desfazer — o mais novo em cima</div>' +
+      const tl = montar({ perguntas: 'manual', rotas: rl }); tl.el('caixa').hidden = true; await folga();
+      const Q2 = tl.caixa.quando(B.quando), Q3 = tl.caixa.quando(C.quando);
+      assert.deepStrictEqual([naLista(tl), !!tl.el('painelDesfazer').open], [['🗑️ PM1 apagado de D-01-04-01 (tinha 1)', '🗑️ GLOBO apagado de D-03-04-01 (tinha 2)', INV.fraseLancamento(C)], false], 'a lista já vem ao abrir a tela; o quadro fechado');
+      /* o "opções › ↩️ Desfazer lançamento" abre o quadro — e pergunta de novo ao servidor (a lista de agora) */
+      { const g0 = gets(tl, '/localizacao-desfazer'); tl.clicar({ acao: 'painel-desfazer' }); await folga();
+        assert.deepStrictEqual([tl.el('painelDesfazer').open, gets(tl, '/localizacao-desfazer') - g0], [true, 1], 'o quadro abre com a lista de agora'); }
+      assert.strictEqual(tl.el('desfLista').innerHTML, '<div class="ul-tit">Seus lançamentos que ainda dá pra desfazer — o mais novo em cima</div>' +
         '<div class="ul-item"><span>🗑️ PM1 apagado de D-01-04-01 (tinha 1) <small>· ' + Q + '</small></span><button type="button" data-acao="desfazer-um" data-i="0">↩️ Desfazer</button></div>' +
         '<div class="ul-item"><span>🗑️ GLOBO apagado de D-03-04-01 (tinha 2) <small>· ' + Q2 + '</small></span><button type="button" data-acao="desfazer-um" data-i="1">↩️ Desfazer</button></div>' +
         '<div class="ul-item"><span>' + INV.fraseLancamento(C) + ' <small>· ' + Q3 + '</small></span><button type="button" data-acao="desfazer-um" data-i="2">↩️ Desfazer</button></div>');
@@ -1628,49 +1642,61 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual([tl.el('caixa').hidden, tl.el('caixaTit').textContent, /GLOBO apagado de D-03-04-01/.test(tl.el('caixaTxt').innerHTML), posts(tl, '/localizacao-desfazer')], [false, '↩️ Desfazer este lançamento?', true, []]);
       tl.el('caixaNao').ouvintes.click(); await folga();
       assert.deepStrictEqual(posts(tl, '/localizacao-desfazer'), []);
-      /* o Sim: desfaz AQUELE (o id e — do da GOOD — a dona); ele sai da lista, a barra segue com o último; e a lista vem de
-         novo do servidor, com o aviso do desfeito — o DISCO, que estava de fora das 10, entra (Codex #1087) */
+      /* o Sim: desfaz AQUELE (o id e — do da GOOD — a dona); ele sai da lista; e a lista vem de novo do servidor, com o aviso do
+         desfeito — o DISCO, que estava de fora das 10, entra (Codex #1087) */
       { const g0 = gets(tl, '/localizacao-desfazer');
         tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
-        assert.deepStrictEqual([posts(tl, '/localizacao-desfazer'), barra(tl)[2], barra(tl)[4], mais.textContent, cx.innerHTML.includes('GLOBO'), cx.innerHTML.includes('DISCO apagado de G-03-02-01'), gets(tl, '/localizacao-desfazer') - g0],
-          [[{ id: 'X2' }], 'Seu último lançamento: 🗑️ PM1 apagado de D-01-04-01 (tinha 1) · ' + Q, 'msg ok|↩️ Desfeito — D-03-04-01 volta a ter 2', '▴ +2', false, true, 1]); }
+        assert.deepStrictEqual([posts(tl, '/localizacao-desfazer'), aviso(tl), naLista(tl), gets(tl, '/localizacao-desfazer') - g0],
+          [[{ id: 'X2' }], 'msg ok|↩️ Desfeito — D-03-04-01 volta a ter 2', ['🗑️ PM1 apagado de D-01-04-01 (tinha 1)', INV.fraseLancamento(C), '🗑️ DISCO apagado de G-03-02-01 (tinha 3)'], 1]); }
       tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
-      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), mais.textContent, cx.hidden, barra(tl)[3]], [[{ id: 'X1', empresa: 'good' }], '▴ +1', false, ROT('🗑️')], 'o da GOOD vai com a dona');
-      /* desfez e a conferência não respondeu: a barra fica com o que sobrou (não some com a lista) */
+      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), naLista(tl).length], [[{ id: 'X1', empresa: 'good' }], 2], 'o da GOOD vai com a dona');
+      /* desfez e a conferência não respondeu: a lista fica com o que sobrou (não some) */
       resp.semResposta = true;
       tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
-      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), mais.hidden, cx.hidden, barra(tl)[2], barra(tl)[4]],
-        [[{ id: 'X0' }], true, true, 'Seu último lançamento: 🗑️ PM1 apagado de D-01-04-01 (tinha 1) · ' + Q, 'msg ok|↩️ Desfeito — G-03-02-01 volta a ter 3'], 'sobrou um: sem o ▴ e sem a lista');
+      assert.deepStrictEqual([posts(tl, '/localizacao-desfazer').slice(-1), naLista(tl), aviso(tl)],
+        [[{ id: 'X0' }], ['🗑️ PM1 apagado de D-01-04-01 (tinha 1)'], 'msg ok|↩️ Desfeito — G-03-02-01 volta a ter 3'], 'sobrou um');
+      /* fechou e abriu de novo o quadro, ainda sem resposta do servidor: a lista que a tela tem, sem o aviso de antes */
+      tl.clicar({ acao: 'painel-desfazer' }); tl.clicar({ acao: 'painel-desfazer' }); await folga();
+      assert.deepStrictEqual([tl.el('painelDesfazer').open, aviso(tl), naLista(tl)], [true, null, ['🗑️ PM1 apagado de D-01-04-01 (tinha 1)']], 'reaberto: sem o aviso velho');
       resp.semResposta = false;
       /* lançou aqui: o novo entra em cima, e o que era do MESMO produto sai da lista (aquele não se desfaz mais) */
       tl.caixa.mostrarUltimo(lanc('N1', { sku: 'GLOBO', celulas: [{ endereco: 'D-03-04-01', antes: 2, depois: 3 }] }));
-      assert.deepStrictEqual([mais.textContent, cx.innerHTML.split('class="ul-item"').length - 1], ['▴ +1', 2]);
+      assert.strictEqual(naLista(tl).length, 2);
       tl.caixa.mostrarUltimo(lanc('N2', { sku: 'pm1', celulas: [{ endereco: 'D-01-04-01', antes: 0, depois: 4 }] }));
-      assert.deepStrictEqual([mais.textContent, /PM1 apagado/.test(cx.innerHTML), /GLOBO em D-03-04-01: 2 → 3/.test(cx.innerHTML)], ['▴ +1', false, true], 'o PM1 lançado de novo: o apagado dele saiu (o mesmo produto, sem diferença de maiúsculas)');
-      /* o ✕ fecha a lista junto; o servidor recusa um da lista (outro lançou no produto): diz por quê e a lista vem de novo dele */
-      tl.clicar({ acao: 'ver-desfazer' }); tl.clicar({ acao: 'fechar-ultimo' });
-      assert.deepStrictEqual([tl.el('ultimo').hidden, cx.hidden, mais.attrs['aria-expanded']], [true, true, 'false']);
+      assert.deepStrictEqual(naLista(tl), ['✏️ Contagem Total de pm1 em D-01-04-01: 0 → 4', '✏️ Contagem Total de GLOBO em D-03-04-01: 2 → 3'], 'o PM1 lançado de novo: o apagado dele saiu (o mesmo produto, sem diferença de maiúsculas)');
+      /* o toque de novo no "opções" fecha o quadro; o servidor recusa um da lista (outro lançou no produto): diz por quê e a
+         lista vem de novo dele */
+      tl.clicar({ acao: 'painel-desfazer' });
+      assert.strictEqual(tl.el('painelDesfazer').open, false);
       resp.ultimo = A; resp.lista = [A]; resp.recusa = 'esse lançamento já não dá pra desfazer';
       tl.caixa.mostrarUltimo(A, null, null, [A, B]); tl.clicar({ acao: 'desfazer-um', i: '1' }); await tl.sim(); await folga();
-      assert.deepStrictEqual([barra(tl)[4], mais.hidden], ['msg erro|⚠️ Não desfez: esse lançamento já não dá pra desfazer', true], 'a lista do servidor (só o A): sem o ▴'); }
-    /* a página: a aba, o painel com o filtro, e a barra do ↩️ Desfazer por ÚLTIMO na página (gruda no pé da janela — fica
-       à vista de qualquer lugar), com o aviso, o texto e o botão */
+      assert.deepStrictEqual([aviso(tl), naLista(tl), tl.el('msgIr').textContent], ['msg erro|⚠️ Não desfez: esse lançamento já não dá pra desfazer', ['🗑️ PM1 apagado de D-01-04-01 (tinha 1)'], '⚠️ Não desfez: esse lançamento já não dá pra desfazer'], 'a lista do servidor (só o A); o aviso também em cima (sem posição aberta)'); }
+    /* a página: a aba e o painel do histórico com o filtro; o quadro ↩️ Desfazer lançamento (como o das 📖 Instruções: fechado,
+       por cima da tela) e o botão dele no "opções" — nada mais preso no canto da tela */
     assert.ok(HTML.includes('<button type="button" role="tab" data-modo="historico" aria-selected="false"><i aria-hidden="true">🕘</i> Histórico</button>\n  </div>') && HTML.includes('<div class="carta" data-painel="historico" hidden>\n    <div class="linha"><input id="fHist" class="grande" placeholder="Filtrar: produto, SKU, posição ou quem lançou" autocomplete="off"><button type="button" id="btHist">Filtrar</button></div>'), 'a aba e o filtro');
-    assert.ok(HTML.includes('<div id="ultimo" class="ultimo" hidden><div id="ultimoLista" class="ultimo-lista" hidden></div><span id="ultimoAviso" class="msg" role="status" hidden></span><span id="ultimoTxt"></span><button type="button" id="ultimoBt" data-acao="desfazer">↩️ Desfazer</button><button type="button" id="ultimoMais" data-acao="ver-desfazer" aria-expanded="false" aria-controls="ultimoLista" hidden></button><button type="button" id="ultimoX" data-acao="fechar-ultimo" title="fechar (o lançamento continua valendo)" aria-label="Fechar">✕</button></div>\n</div>\n<div id="navCards"'), 'o botão do desfazer, o ▴ +N da lista (02/12) e o ✕, por último na página');
-    /* 02/12 — um BOTÃO no canto, não a barra da largura da tela; preso na janela À ESQUERDA da coluna ▲ ⌂ ▼ (nunca um em
-       cima do outro: a conta sai do CSS da própria coluna), em duas linhas, e a página ganha o pé dele */
-    { const nav = /#navCards\{position:fixed;right:(\d+)px;bottom:(\d+)px;z-index:(\d+);/.exec(HTML), navBt = /#navCards button\{width:(\d+)px;/.exec(HTML);
-      const u = /\n  \.ultimo\{position:fixed;right:(\d+)px;bottom:(\d+)px;z-index:(\d+);display:flex;align-items:center;gap:6px;max-width:min\(360px,calc\(100vw - 54px\)\);[^}]*background:var\(--carta\)/.exec(HTML);
-      assert.ok(nav && navBt && u, 'o botão preso na janela, estreito (até 360px)');
-      assert.ok(+u[1] >= +nav[1] + +navBt[1] + 6 && u[2] === nav[2] && +u[3] >= +nav[3], 'começa depois da coluna das setas e alinha pelo pé dela: ' + u[1]);
-      const celNav = /@media \(max-width:600px\)\{\s*#navCards\{right:(\d+)px;bottom:(\d+)px;[^}]*\}\s*#navCards button\{width:(\d+)px;/.exec(HTML), celU = /@media \(max-width:600px\)\{ \.ultimo\{right:(\d+)px;bottom:(\d+)px;max-width:calc\(100vw - 72px\)\} \.ultimo-lista\{position:fixed;left:10px;right:(\d+)px;bottom:78px;width:auto\} \}/.exec(HTML);
-      assert.ok(celNav && celU && +celU[1] >= +celNav[1] + +celNav[3] + 6 && celU[2] === celNav[2], 'no celular também: ao lado das setas');
-      assert.strictEqual(celU[3], celU[1], 'no celular a lista do desfazer (02/12) acaba onde a barra acaba: não cobre as setas');
-      assert.ok(!/\.ultimo\{position:sticky/.test(HTML) && !HTML.includes('scroll-padding-bottom:96px'), 'a barra da largura da tela saiu');
-      assert.ok(HTML.includes('#ultimoBt{flex:none;padding:5px 10px;font-size:13px;line-height:1.25;white-space:pre-line;text-align:center;') && HTML.includes('#ultimoTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'), 'duas linhas no botão; a frase comprida não ocupa a tela');
-      assert.ok(HTML.includes('body:has(#ultimo:not([hidden])){padding-bottom:64px}'), 'o fim da página não fica embaixo do botão');
-      assert.deepStrictEqual([INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 0 }] }), INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 2 }] }), INV.rotuloDesfazer({ tipo: 'mover', celulas: [{}, {}] })],
-        ['↩️ Desfazer\nExclusão de Estoque', '↩️ Desfazer\nContagem Total', '↩️ Desfazer\nMovimentação']); }
+    assert.ok(HTML.includes('<details class="carta dica instr" id="painelDesfazer">\n    <summary><span>↩️ Desfazer lançamento</span><small>toque pra fechar</small><b aria-hidden="true">✕</b></summary>\n    <div class="instr-corpo">\n      <p id="desfAviso" class="msg" role="status" hidden></p>\n      <div id="desfLista"></div>\n      <p class="desf-rodape">Tudo fica registrado no 🕘 Histórico: quem lançou, quem desfez e quando.</p>\n    </div>\n  </details>'), 'o quadro, fechado ao abrir a tela');
+    assert.ok(!HTML.includes('id="ultimo"') && !/\.ultimo\{position:fixed/.test(HTML) && !HTML.includes('body:has(#ultimo'), 'o botão preso no canto da tela saiu');
+    { const ATL = require('../lib/checkout/painel/atalhos-galpao'), marcaG = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+      assert.strictEqual(ATL.BOTAO_DESFAZER, '<button type="button" data-acao="painel-desfazer" aria-controls="painelDesfazer" aria-expanded="false">↩️ Desfazer lançamento</button>');
+      assert.ok(HTML.split(ATL.BOTAO_DESFAZER + '<i aria-hidden="true"></i>' + ATL.BOTAO_INSTRUCOES).length === 2 && HTML.split(ATL.BOTAO_DESFAZER + ATL.BOTAO_INSTRUCOES).length === 2, 'no "opções" (a barra do notebook e a lista do celular), logo antes das Instruções');
+      assert.ok(!require('../lib/checkout/painel/enderecos').renderizar(marcaG).includes('painel-desfazer'), 'só no Mapeamento (os Endereços não lançam)'); }
+    /* o botãozinho da posição: embaixo do "✅ …" do campo do produto, discreto */
+    assert.ok(HTML.includes('  .desf-aqui{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--calmo)}\n  .desf-aqui button{flex:none;padding:4px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}\n'), 'o botãozinho');
+    /* o quadro e as 📖 Instruções no mesmo lugar: abrir um fecha o outro; o Esc fecha os dois */
+    { const tq = montar({ rotas: rotas() }); await folga();
+      tq.clicar({ acao: 'instrucoes' }); assert.strictEqual(tq.el('instrucoes').open, true);
+      tq.clicar({ acao: 'painel-desfazer' }); await folga();
+      assert.deepStrictEqual([tq.el('painelDesfazer').open, tq.el('instrucoes').open], [true, false], 'abriu o desfazer: as instruções fecham');
+      tq.clicar({ acao: 'instrucoes' });
+      assert.deepStrictEqual([tq.el('painelDesfazer').open, tq.el('instrucoes').open], [false, true], 'abriu as instruções: o desfazer fecha');
+      tq.clicar({ acao: 'painel-desfazer' }); await folga();
+      tq.ouvDoc.keydown({ key: 'Escape' });
+      assert.deepStrictEqual([tq.el('painelDesfazer').open, tq.el('instrucoes').open], [false, false], 'o Esc fecha');
+      /* no celular, o toque no item do "opções" fecha a lista de opções (o quadro fica à vista) */
+      const menu = { open: true }; tq.clicar({ acao: 'painel-desfazer' }, { closest: (sel) => (sel === 'details.atalhos-cel' ? menu : null) }); await folga();
+      assert.deepStrictEqual([tq.el('painelDesfazer').open, menu.open], [true, false]); }
+    assert.deepStrictEqual([INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 0 }] }), INV.rotuloDesfazer({ tipo: 'contagem', celulas: [{ antes: 4, depois: 2 }] }), INV.rotuloDesfazer({ tipo: 'mover', celulas: [{}, {}] })],
+      ['↩️ Desfazer\nExclusão de Estoque', '↩️ Desfazer\nContagem Total', '↩️ Desfazer\nMovimentação']);
     /* 02/12 — A VIZINHA NO GALPÃO NA TELA (o servidor: scripts/teste-galpao-vizinha.js). A posição tem o MESMO SKU das duas
        empresas: o da Girassol (sem carimbo) e o da GOOD. Cada pedido leva a dona do produto DAQUELA linha — e só ela */
     { const GOODC = { empresa: 'good', empresa_nome: 'GOOD' };
@@ -1719,7 +1745,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       subDe(tv, 1).querySelector('.qc').value = '9'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
       assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 9, empresa: 'good' }, '✅ Bling da GOOD: DISCO-115 → x']);
       /* o ↩️ Desfazer desse lançamento volta pra dona dele */
-      tv.clicar({ acao: 'desfazer' }); await tv.sim(); await folga();
+      tv.clicar({ acao: 'desfazer-aqui' }); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-desfazer').pop(), { id: 'V' + (srv.n - 1), empresa: 'good' });
       /* ➡️ Mover e 🗑️ Deletar da linha da GOOD */
       tv.clicar({ acao: 'abrirm' }, itemDe(1)); subDe(tv, 1).querySelector('.para').value = 'G-03-02-01'; subDe(tv, 1).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(1)); await tv.sim(); await folga();
@@ -1779,29 +1805,27 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         assert.deepStrictEqual([tt.el('avisoTudo').hidden, tt.el('avisoTudo').innerHTML], [false, '⚠️ o estoque contado da GOOD não carregou (o WMS da GOOD não está no ar) — o mapa e os prédios estão só com o desta empresa <button type="button" data-acao="recarregar-tudo">Tentar de novo</button>']);
         tt.clicar({ acao: 'recarregar-tudo' }); await folga();
         assert.strictEqual(tt.el('avisoTudo').hidden, true, 'voltou: o aviso sai'); }
-      /* fechar o ↩️ de um lançamento não fecha o da outra empresa com o mesmo id */
-      tv.caixa.mostrarUltimo(lanc('IGUAL')); tv.clicar({ acao: 'fechar-ultimo' });
-      tv.caixa.mostrarUltimo(lanc('IGUAL')); assert.strictEqual(tv.el('ultimo').hidden, true);
-      tv.caixa.mostrarUltimo(Object.assign(lanc('IGUAL'), GOODC)); assert.strictEqual(tv.el('ultimo').hidden, false, 'mesmo id, outra dona: é outro lançamento'); }
-    /* o ✕ fecha o botão: fica fechado (mesmo a tela perguntando de novo ao servidor) até um lançamento NOVO; o lançamento
-       fechado continua valendo no servidor — nada é desfeito nem apagado */
-    { const L = (id) => lanc(id, { celulas: [{ endereco: 'A-02-01-02', antes: 3, depois: 0 }] });
-      srv.ultimo = L('X1'); const tx = montar({ perguntas: 'manual', rotas: rotas() }); await folga();
-      assert.deepStrictEqual([tx.el('ultimo').hidden, tx.el('ultimoBt').textContent, tx.el('ultimoBt').title === tx.el('ultimoTxt').textContent, /apagado de A-02-01-02/.test(tx.el('ultimoBt').title)], [false, '↩️ Desfazer\nExclusão de Estoque', true, true]);
+      /* o mesmo id nas duas empresas: dois lançamentos (desfazer o de uma não tira o da outra da lista) */
+      assert.notStrictEqual(vm.runInContext("idLanc({ id: 'IGUAL' })", tv.caixa), vm.runInContext("idLanc({ id: 'IGUAL', empresa: 'good' })", tv.caixa), 'mesmo id, outra dona: é outro lançamento'); }
+    /* 03/12 — "Saiu dali ja some o botão": o botãozinho é da POSIÇÃO — outra posição aberta, ele some; de volta na posição do
+       lançamento, ele volta. O mover mexe em duas: aparece nas duas. Nada é desfeito nem mandado só por abrir */
+    { srv.ultimo = lanc('X1', { celulas: [{ endereco: 'A-02-01-02', antes: 3, depois: 0 }] }); const tx = montar({ perguntas: 'manual', rotas: rotas() }); await folga(); srv.ultimo = null;
       const n0 = posts(tx, '/localizacao-desfazer').length;
-      tx.clicar({ acao: 'fechar-ultimo' }); await folga();
-      assert.deepStrictEqual([tx.el('ultimo').hidden, posts(tx, '/localizacao-desfazer').length - n0], [true, 0], 'fechou sem desfazer');
-      tx.caixa.mostrarUltimo(L('X1'));
-      assert.strictEqual(tx.el('ultimo').hidden, true, 'o mesmo lançamento continua fechado');
-      tx.caixa.mostrarUltimo(L('X2'));
-      assert.strictEqual(tx.el('ultimo').hidden, false, 'lançamento novo: o botão volta');
-      tx.caixa.mostrarUltimo(null, '↩️ Desfeito', 'ok'); tx.clicar({ acao: 'fechar-ultimo' });
-      assert.strictEqual(tx.el('ultimo').hidden, true, 'o ✕ também fecha o aviso');
-      srv.ultimo = null; }
+      tx.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tx.el('detalhe') }); await folga();
+      assert.strictEqual(aqui(tx), botaoAqui('🗑️ DISCO-115 apagado de A-02-01-02 (tinha 3)'));
+      tx.clicar({ acao: 'abrir', end: 'A-02-01-01' }, { dentroDe: tx.el('detalhe') }); await folga();
+      assert.strictEqual(aqui(tx), null, 'outra posição: sem o botão');
+      tx.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tx.el('detalhe') }); await folga();
+      assert.strictEqual(aqui(tx), botaoAqui('🗑️ DISCO-115 apagado de A-02-01-02 (tinha 3)'), 'voltou: o botão volta');
+      const mv = '➡️ Mover 2 de LIXA-80: A-03-01-02 → G-03-02-01';
+      tx.caixa.mostrarUltimo(lanc('M9', { tipo: 'mover', sku: 'LIXA-80', qtd: 2, celulas: [{ endereco: 'A-03-01-02', antes: 7, depois: 5 }, { endereco: 'G-03-02-01', antes: 0, depois: 2 }] }));
+      assert.strictEqual(aqui(tx), botaoAqui('🗑️ DISCO-115 apagado de A-02-01-02 (tinha 3)'), 'um lançamento em outro lugar: o daqui continua');
+      for (const pos of ['A-03-01-02', 'G-03-02-01']) { tx.clicar({ acao: 'abrir', end: pos }, { dentroDe: tx.el('detalhe') }); await folga(); assert.strictEqual(aqui(tx), botaoAqui(mv), 'o mover nas duas: ' + pos); }
+      assert.strictEqual(posts(tx, '/localizacao-desfazer').length - n0, 0, 'nada desfeito'); }
     assert.ok(/\.hi-prod \.ids\{display:inline-block;[^}]*white-space:nowrap\}/.test(HTML), 'no celular o SKU da linha do histórico desce inteiro (não quebra no hífen)');
     /* as instruções ensinam os dois */
     { const ins = HTML.slice(HTML.indexOf('id="instrucoes"'), HTML.indexOf('</details>', HTML.indexOf('id="instrucoes"')));
-      for (const frase of ['<li><b>↩️ Desfazer</b> — desfaz o <b>seu último lançamento</b> (contagem, mover ou deletar): a posição volta a ter o que tinha.', 'Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.</li>',
+      for (const frase of ['<li><b>↩️ Desfazer</b> — desfaz um lançamento <b>seu</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Na posição aberta, o botão <b>↩️ Desfazer</b> embaixo do campo do produto desfaz o seu último ali; no <b>opções › ↩️ Desfazer lançamento</b> ficam todos os seus que ainda dá pra desfazer.', 'Tudo fica no 🕘 Histórico: quem lançou e quem desfez.</li>', 'Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.',
         '<li><b>🕘 Histórico</b> — todo lançamento: quem fez, o dia e a hora, o produto, a posição, o que tinha e quanto ficou.</li>']) assert.ok(ins.includes(frase), 'as instruções sem: ' + frase); }
   }
 

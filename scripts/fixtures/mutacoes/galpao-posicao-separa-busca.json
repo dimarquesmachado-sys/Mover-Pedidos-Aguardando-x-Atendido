@@ -8,8 +8,8 @@
   {
    "nome": "s1 o produto achado fica fora da caixa de lançar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "       '<div id=\"msgAdd\" class=\"msg\"></div><div id=\"escolha\"></div></div>';",
-   "para": "       '<div id=\"msgAdd\" class=\"msg\"></div></div><div id=\"escolha\"></div>';"
+   "de": "       '<div id=\"msgAdd\" class=\"msg\"></div><div id=\"desfAqui\" class=\"desf-aqui\" hidden></div><div id=\"escolha\"></div></div>';",
+   "para": "       '<div id=\"msgAdd\" class=\"msg\"></div><div id=\"desfAqui\" class=\"desf-aqui\" hidden></div></div><div id=\"escolha\"></div>';"
   },
   {
    "nome": "s2 sem a barra entre a caixa de lançar e os produtos",

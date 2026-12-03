@@ -635,14 +635,14 @@
   {
    "nome": "t10 não desfez e a tela não diz por quê",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }",
-   "para": "catch (e) { await carregarUltimo(); return; }"
+   "de": "    catch (e) { const m = '⚠️ Não desfez: ' + e.message; avisoNaTela(m, 'erro'); await carregarUltimo(m, 'erro'); return; }",
+   "para": "    catch (e) { await carregarUltimo(); return; }"
   },
   {
    "nome": "t11 não desfez e não confere o que ainda dá pra desfazer",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }",
-   "para": "catch (e) { mostrarUltimo(ultimoLanc, '⚠️ Não desfez: ' + e.message, 'erro'); return; }"
+   "de": "    catch (e) { const m = '⚠️ Não desfez: ' + e.message; avisoNaTela(m, 'erro'); await carregarUltimo(m, 'erro'); return; }",
+   "para": "    catch (e) { const m = '⚠️ Não desfez: ' + e.message; avisoNaTela(m, 'erro'); mostrarUltimo(ultimoLanc, m, 'erro'); return; }"
   },
   {
    "nome": "t12 desfazer puxa a tela pro campo da posição",
@@ -655,42 +655,6 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "$('fAdd').focus(semRolar ? { preventScroll: true } : undefined);",
    "para": "$('fAdd').focus({ preventScroll: true });"
-  },
-  {
-   "nome": "t14 o Ok do aviso não fecha a barra",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (!l) { mostrarUltimo(null); return; }",
-   "para": "if (!l) return;"
-  },
-  {
-   "nome": "t15 o aviso velho fica na barra pra sempre",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  $('ultimoAviso').hidden = !aviso;\n",
-   "para": "  $('ultimoAviso').hidden = false;\n"
-  },
-  {
-   "nome": "t16 sem lançamento o botão ainda diz Desfazer",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('ultimoBt').textContent = ultimoLanc ? INV.rotuloDesfazer(ultimoLanc) : 'Ok';",
-   "para": "$('ultimoBt').textContent = INV.rotuloDesfazer(ultimoLanc || {});"
-  },
-  {
-   "nome": "t17 só com o aviso a barra fica escondida",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  $('ultimo').hidden = aviso ? false : !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;\n",
-   "para": "  $('ultimo').hidden = !ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;\n"
-  },
-  {
-   "nome": "t18 só o aviso sem a linha única",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'ultimo' + (aviso && !ultimoLanc ? ' so-aviso' : '')",
-   "para": "'ultimo'"
-  },
-  {
-   "nome": "t19 a barra sem a hora do lançamento",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "INV.fraseLancamento(ultimoLanc) + (quando(ultimoLanc.quando) ? ' · ' + quando(ultimoLanc.quando) : '') : '';",
-   "para": "INV.fraseLancamento(ultimoLanc) : '';"
   },
   {
    "nome": "t20 a linha do histórico não gravou e o ✅ não avisa",
@@ -861,18 +825,6 @@
    "para": "INV.historicoHtml(histLinhas, { produto:"
   },
   {
-   "nome": "t40 o botão da barra não faz nada",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'desfazer') pedirDesfazer();\n",
-   "para": ""
-  },
-  {
-   "nome": "t41 o botão do desfazer não fica preso na janela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".ultimo{position:fixed;right:42px;bottom:16px;z-index:60;",
-   "para": ".ultimo{"
-  },
-  {
    "nome": "t42 a caixa de apagar não fala do desfazer",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": " Apagou sem querer? Dá pra voltar atrás em seguida, no ↩️ Desfazer.</p>",
@@ -881,7 +833,7 @@
   {
    "nome": "t43 as instruções sem o Desfazer",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        <li><b>↩️ Desfazer</b> — desfaz o <b>seu último lançamento</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.</li>\n",
+   "de": "        <li><b>↩️ Desfazer</b> — desfaz um lançamento <b>seu</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Na posição aberta, o botão <b>↩️ Desfazer</b> embaixo do campo do produto desfaz o seu último ali; no <b>opções › ↩️ Desfazer lançamento</b> ficam todos os seus que ainda dá pra desfazer. Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo. Tudo fica no 🕘 Histórico: quem lançou e quem desfez.</li>\n",
    "para": ""
   },
   {
@@ -907,18 +859,6 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    else { msg('msgIr', feito, 'ok'); carregarTudo(); }\n  });",
    "para": "    else { msg('msgIr', feito, 'ok'); }\n  });"
-  },
-  {
-   "nome": "t48 no celular o botão do desfazer fica em cima da coluna ▲ ⌂ ▼",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "@media (max-width:600px){ .ultimo{right:60px;bottom:26px;",
-   "para": "@media (max-width:600px){ .ultimo{right:10px;bottom:26px;"
-  },
-  {
-   "nome": "t49 a barra sem fundo (o texto da página aparece por trás)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "color:var(--texto);background:var(--carta);box-shadow:0 6px 18px rgba(0,0,0,.5)}",
-   "para": "color:var(--texto)}"
   },
   {
    "nome": "t50 a caixa do desfazer sem a hora do lançamento",
@@ -951,78 +891,6 @@
    "para": "    mostrarUltimo(resto[0] || null, feito, 'erro', resto);"
   },
   {
-   "nome": "v25a o desfazer em cima da coluna das setas (desktop)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".ultimo{position:fixed;right:42px;",
-   "para": ".ultimo{position:fixed;right:4px;"
-  },
-  {
-   "nome": "v25b o desfazer desalinhado do pé das setas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".ultimo{position:fixed;right:42px;bottom:16px;",
-   "para": ".ultimo{position:fixed;right:42px;bottom:60px;"
-  },
-  {
-   "nome": "v25c o desfazer volta a ser barra da largura da tela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "max-width:min(360px,calc(100vw - 54px));",
-   "para": ""
-  },
-  {
-   "nome": "v25d o botão do desfazer numa linha só",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "line-height:1.25;white-space:pre-line;text-align:center;",
-   "para": "line-height:1.25;text-align:center;"
-  },
-  {
-   "nome": "v25e a frase comprida volta a ocupar a tela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  #ultimoTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n",
-   "para": ""
-  },
-  {
-   "nome": "v25f o fim da página fica embaixo do botão",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  body:has(#ultimo:not([hidden])){padding-bottom:64px}\n",
-   "para": ""
-  },
-  {
-   "nome": "v25g sem o ✕ na página",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<button type=\"button\" id=\"ultimoX\" data-acao=\"fechar-ultimo\" title=\"fechar (o lançamento continua valendo)\" aria-label=\"Fechar\">✕</button>",
-   "para": ""
-  },
-  {
-   "nome": "v25h o ✕ não fecha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'fechar-ultimo') fecharUltimo();\n",
-   "para": ""
-  },
-  {
-   "nome": "v25i o fechado volta sozinho",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  ultimoFechado = ultimoLanc ? idLanc(ultimoLanc) : null;\n",
-   "para": ""
-  },
-  {
-   "nome": "v25j lançamento novo continua fechado",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "!ultimoLanc || idLanc(ultimoLanc) === ultimoFechado;",
-   "para": "!ultimoLanc || ultimoFechado !== null;"
-  },
-  {
-   "nome": "v25l o ✕ desfaz o lançamento",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'fechar-ultimo') fecharUltimo();",
-   "para": "  else if (a === 'fechar-ultimo') pedirDesfazer();"
-  },
-  {
-   "nome": "v25m a dica do botão sem o lançamento",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  $('ultimoBt').title = $('ultimoTxt').textContent;\n",
-   "para": ""
-  },
-  {
    "nome": "v25n apagar chamado de contagem no botão",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "(t === 'apagar' ? 'Exclusão de Estoque' :",
@@ -1039,12 +907,6 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "return '↩️ Desfazer\\n' + (t === 'apagar'",
    "para": "return '↩️ Desfazer ' + (t === 'apagar'"
-  },
-  {
-   "nome": "v25k o ✕ deixa o aviso na tela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  $('ultimoAviso').hidden = true; $('ultimo').hidden = true;",
-   "para": "  $('ultimoAviso').hidden = true;"
   },
   {
    "nome": "e40 a lista guarda um só por pessoa (o de antes)",
@@ -1101,12 +963,6 @@
    "para": "      m.lista"
   },
   {
-   "nome": "e49 a tela: o ▴ +N aparece com um só",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  bt.hidden = n < 2;",
-   "para": "  bt.hidden = n < 1;"
-  },
-  {
    "nome": "e50 a tela: lançou e o do mesmo produto fica na lista",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": " && chaveProdLanc(x) !== chaveProdLanc(ultimoLanc))).slice(0, MAX_LISTA_DESFAZER);",
@@ -1131,28 +987,10 @@
    "para": "  if"
   },
   {
-   "nome": "e54 a tela: o ✕ deixa a lista aberta",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  $('ultimoLista').hidden = true; $('ultimoMais').setAttribute('aria-expanded', 'false');\n  ultimoFechado",
-   "para": "  ultimoFechado"
-  },
-  {
-   "nome": "e55 a tela: o ▴ não abre a lista",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  const cx = $('ultimoLista'), abrir = cx.hidden && listaDesfazer.length > 1;",
-   "para": "  const cx = $('ultimoLista'), abrir = false;"
-  },
-  {
    "nome": "e56 a tela: a caixa diz \"o seu último\" pra um do meio",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  const oUltimo = !ultimoLanc || idLanc(l) === idLanc(ultimoLanc);",
    "para": "  const oUltimo = true;"
-  },
-  {
-   "nome": "e57 a tela: no celular a lista cobre as setas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".ultimo-lista{position:fixed;left:10px;right:60px;bottom:78px;width:auto}",
-   "para": ".ultimo-lista{position:fixed;left:10px;right:10px;bottom:78px;width:auto}"
   },
   {
    "nome": "e58 desfeito, a lista não vem de novo do servidor (Codex #1087)",
@@ -1169,8 +1007,8 @@
   {
    "nome": "e60 o desfazer recusado mantém a barra velha quando a conferência não responde",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro'); return; }",
-   "para": "    catch (e) { await carregarUltimo('⚠️ Não desfez: ' + e.message, 'erro', true); return; }"
+   "de": "    catch (e) { const m = '⚠️ Não desfez: ' + e.message; avisoNaTela(m, 'erro'); await carregarUltimo(m, 'erro'); return; }",
+   "para": "    catch (e) { const m = '⚠️ Não desfez: ' + e.message; avisoNaTela(m, 'erro'); await carregarUltimo(m, 'erro', true); return; }"
   }
  ]
 }
