@@ -14,8 +14,8 @@
   {
    "nome": "p2 o de 1 palete do tamanho dos de 2 (o B-01)",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 46px; height: 54px\"",
-   "para": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 56px; height: 54px\""
+   "de": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 886px; top: 488px; width: 46px; height: 54px\"",
+   "para": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 886px; top: 488px; width: 56px; height: 54px\""
   },
   {
    "nome": "p3 a estante fina da D do tamanho dos de 2 (o D-22)",
@@ -26,8 +26,8 @@
   {
    "nome": "p4 o de 1 palete estreito demais (o B-01)",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 46px; height: 54px\"",
-   "para": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 775px; top: 488px; width: 30px; height: 54px\""
+   "de": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 886px; top: 488px; width: 46px; height: 54px\"",
+   "para": "data-predio=\"B-01\" aria-label=\"B-01\" aria-pressed=\"false\" style=\"left: 886px; top: 488px; width: 30px; height: 54px\""
   }
  ]
 }
