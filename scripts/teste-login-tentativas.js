@@ -10,7 +10,8 @@
      C. a rota POST /login de verdade das TRÊS empresas: o 6º chute do mesmo aparelho é recusado sem nem conferir a senha
         (nem a certa entra), o estoquista de outro aparelho entra, nome inventado não conta, acertar zera, o cookie só
         vai por https (Secure) quando a conexão é https;
-     D. a chave da sessão: SESSION_SECRET na frente, ADMIN_KEY senão, e nada escrito no código (sem as duas, uma sorteada). */
+     D. a chave da sessão: SESSION_SECRET_WMS na frente, ADMIN_KEY senão, e nada escrito no código (sem as duas, uma
+        sorteada); o nome antigo, SESSION_SECRET sozinho, não vale mais. */
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -117,10 +118,12 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const r = spawnSync(process.execPath, ['-e', 'process.stdout.write(require(' + JSON.stringify(path.join(raiz, 'lib/checkout/sessao-operador')) + ').SESS_SECRET)'], { encoding: 'utf8', env: Object.assign({ PATH: process.env.PATH }, env) });
     return { chave: r.stdout, aviso: r.stderr };
   };
-  assert.strictEqual(chave({ SESSION_SECRET: 's1', ADMIN_KEY: 'a1' }).chave, 's1', 'a SESSION_SECRET na frente (a sessão separada da ADMIN_KEY dos links)');
+  assert.strictEqual(chave({ SESSION_SECRET_WMS: 's1', ADMIN_KEY: 'a1' }).chave, 's1', 'a SESSION_SECRET_WMS na frente (a sessão separada da ADMIN_KEY dos links)');
+  assert.strictEqual(chave({ SESSION_SECRET: 'velha', ADMIN_KEY: 'a1' }).chave, 'a1', 'o nome antigo, SESSION_SECRET sozinho, não vale mais (o dono: "Muda pra session_secret_wms")');
+  { const so = chave({ SESSION_SECRET: 'velha' }).chave; assert.ok(/^[0-9a-f]{64}$/.test(so), 'só com o nome antigo: chave sorteada, não a velha'); }
   assert.strictEqual(chave({ ADMIN_KEY: 'a1' }).chave, 'a1', 'sem ela, a ADMIN_KEY (como sempre)');
   { const a = chave({}), b = chave({});
-    assert.ok(/^[0-9a-f]{64}$/.test(a.chave) && a.chave !== b.chave && /sem SESSION_SECRET nem ADMIN_KEY/.test(a.aviso), 'sem as duas: uma chave sorteada a cada vez que sobe, com aviso no log');
+    assert.ok(/^[0-9a-f]{64}$/.test(a.chave) && a.chave !== b.chave && /sem SESSION_SECRET_WMS nem ADMIN_KEY/.test(a.aviso), 'sem as duas: uma chave sorteada a cada vez que sobe, com aviso no log');
     const fonte = require('fs').readFileSync(path.join(raiz, 'lib/checkout/sessao-operador.js'), 'utf8');
     assert.ok(!/'bkp-sess-2026'/.test(fonte), 'nenhuma chave escrita no código'); }
   /* a assinatura conferida em tempo constante: a certa vale, a errada e a do mesmo tamanho com letra acentuada (outro
