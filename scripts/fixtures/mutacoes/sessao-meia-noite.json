@@ -142,6 +142,78 @@
    "arquivo": "lib/checkout/sessao-operador.js",
    "de": "  return 86400 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second);",
    "para": "  return 86400 - (p.hour * 60 + p.minute * 60 + p.second);"
+  },
+  {
+   "nome": "o1 o olho manda o formulário (tipo submit)",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "<button type=\"button\" class=\"olho\"",
+   "para": "<button type=\"submit\" class=\"olho\""
+  },
+  {
+   "nome": "o2 o olho sem nome pra leitor de tela",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": " id=\"olho\" aria-label=\"Mostrar a senha\" aria-pressed=\"false\"",
+   "para": " id=\"olho\" aria-pressed=\"false\""
+  },
+  {
+   "nome": "o3 com a senha à mostra o teclado põe maiúscula",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": " autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\" required>",
+   "para": " required>"
+  },
+  {
+   "nome": "o4 o olho não mostra a senha",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "s.type=ver?\"text\":\"password\";",
+   "para": ""
+  },
+  {
+   "nome": "o5 o olho não fica riscado",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "b.innerHTML=ver?RISCADO:OLHO;",
+   "para": ""
+  },
+  {
+   "nome": "o6 o aria-pressed não muda",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "b.setAttribute(\"aria-pressed\",ver?\"true\":\"false\");",
+   "para": ""
+  },
+  {
+   "nome": "o7 o nome do olho não muda",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "b.setAttribute(\"aria-label\",ver?\"Esconder a senha\":\"Mostrar a senha\");",
+   "para": ""
+  },
+  {
+   "nome": "o8 o cursor não volta pro campo (o teclado fecha)",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "      's.focus()});' +\n",
+   "para": "      '});' +\n"
+  },
+  {
+   "nome": "o9 o texto passa por baixo do olho",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": ".cs input{padding-right:50px}",
+   "para": ""
+  },
+  {
+   "nome": "o10 o olho vira o botão amarelo de largura inteira",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "'.olho{position:absolute;top:1px;right:1px;bottom:1px;width:46px;margin:0;padding:0;",
+   "para": "'.olho{"
+  },
+  {
+   "nome": "o11 o olho riscado igual ao aberto",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "const OLHO_RISCADO = OLHO.replace('</svg>', '<path d=\"M4 4l16 16\"/></svg>');",
+   "para": "const OLHO_RISCADO = OLHO;"
+  },
+  {
+   "nome": "o12 o clarão azul ao tocar no olho",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": ";-webkit-tap-highlight-color:transparent}",
+   "para": "}"
   }
  ]
 }
