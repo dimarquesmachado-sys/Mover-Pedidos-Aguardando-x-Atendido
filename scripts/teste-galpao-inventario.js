@@ -2627,6 +2627,23 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const vAntes = vers().length;
     presos[0](); await v1; await folga();
     assert.strictEqual(vers().length - vAntes, 1, 'o aviso que chegou atrasado também atualiza');
+    /* Codex #1130 (4) — escondida (celular bloqueado), a tela saiu da posição e não recebeu os avisos de quem lançou: voltando,
+       a posição pede os números de agora (ocupada, fica pendente); e sem o api() — a sessão caída não recarrega a página */
+    t.caixa.fetch = fetchBom;
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null, mudou_por: null }; qtd = 90;
+    const vis = async (v) => { t.caixa.document.visibilityState = v; t.ouvDoc.visibilitychange(); await folga(); };
+    await vis('hidden'); let nv = vers().length; await vis('visible');
+    assert.deepStrictEqual([vers().length - nv, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 90 un.</span>')], [1, true], 'voltou à vista: os números de agora');
+    qtd = 91; ocupado = true;
+    await vis('hidden'); nv = vers().length; await vis('visible');
+    assert.strictEqual(vers().length - nv, 0, 'voltou com o quadro aberto: fica pendente');
+    ocupado = false; await tique();
+    assert.deepStrictEqual([vers().length - nv, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 91 un.</span>')], [1, true], 'o quadro fechou: atualizou');
+    let pediu401 = 0;
+    t.caixa.fetch = async (u, o) => (/localizacao-ver/.test(String(u)) ? (pediu401++, { ok: false, status: 401, json: async () => ({ ok: false, erro: 'Sessão necessária. Faça login.' }) }) : fetchBom(u, o));
+    await vis('hidden'); await vis('visible'); await tique(); await t.tique(); await folga();
+    assert.deepStrictEqual([pediu401 > 0, t.recargas.length], [true, 0], 'a sessão caída: pediu a posição, e não recarrega a página');
+    t.caixa.fetch = fetchBom;
     t.caixa.fetch = fetchBom; }
 
   terminou = true;

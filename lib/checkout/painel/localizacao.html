@@ -2616,7 +2616,9 @@ function vigiarVersao(){
      recarregando, a resposta dele já vem */
   /* (04/12: e a tela escondida — celular bloqueado, outro app — sai da posição na hora: quem chega não precisa tirar ela;
      voltando, avisa de novo — livre, é dela outra vez) */
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); } else if (document.visibilityState === 'hidden') sairDaPresenca(); });
+  /* (Codex #1130: e a posição aberta pede os números de agora — escondida, a tela saiu dela e não recebeu os avisos de quem
+     lançou; com a tela ocupada, fica pendente) */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) { marcarParaAtualizar(posicaoAberta()); avisarPresenca(); } } else if (document.visibilityState === 'hidden') sairDaPresenca(); });
 }
 vigiarVersao();
 /* depois de se atualizar sozinha: a posição que estava aberta abre de novo (uma vez) */
@@ -2678,13 +2680,21 @@ async function avisarPresenca(){
   } catch (e) { /* fica como estava: o próximo aviso pergunta de novo */ }
 }
 /* a posição aberta de novo, sem mexer em nada da tela (sem foco, sem rolar) — só se a pessoa não está no meio de algo */
+/* a posição de agora, direto (sem o api()): quem pede não é a pessoa (o aviso, a volta à vista) — a sessão caída não recarrega a
+   página por cima; quem leva pra tela de entrar é a próxima ação dela */
+async function posicaoSemRecarregar(cod){
+  const r = await fetch(MOD + '/localizacao-ver?codigo=' + encodeURIComponent(cod), { credentials: 'same-origin', cache: 'no-store' });
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
 async function atualizarPosicao(cod){
   if (atualizandoPosicao || telaOcupada()) return;   /* (ocupada: fica pendente — posicaoParaAtualizar) */
   const vez = vezTela, ger = geracaoAtualizar;
   atualizandoPosicao = true;
   let atualizou = false;
   try {
-    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
+    const j = await posicaoSemRecarregar(cod);
     if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */
     atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
     desenharLocal();

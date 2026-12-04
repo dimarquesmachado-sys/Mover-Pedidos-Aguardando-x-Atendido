@@ -130,8 +130,8 @@
   {
    "nome": "q21 a volta à vista não avisa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); }",
-   "para": "if (!tudoEmVoo) carregarTudo('vista'); }"
+   "de": "if (posicaoAberta()) { marcarParaAtualizar(posicaoAberta()); avisarPresenca(); } }",
+   "para": "}"
   },
   {
    "nome": "q22 o card redesenhado perde a linha",

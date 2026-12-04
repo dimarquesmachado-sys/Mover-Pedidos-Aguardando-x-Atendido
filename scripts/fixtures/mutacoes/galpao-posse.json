@@ -295,6 +295,18 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "      if (aqui && (j.tirado_por || j.mudou_por)) { pintarPresenca(); atualizarPosicao(cod); }\n",
    "para": ""
+  },
+  {
+   "nome": "p51 a volta à vista não pede a posição de agora (Codex #1130)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (posicaoAberta()) { marcarParaAtualizar(posicaoAberta()); avisarPresenca(); }",
+   "para": "if (posicaoAberta()) { avisarPresenca(); }"
+  },
+  {
+   "nome": "p52 a atualização pelo api() (a sessão caída recarrega a página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = await posicaoSemRecarregar(cod);",
+   "para": "    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));"
   }
  ]
 }
