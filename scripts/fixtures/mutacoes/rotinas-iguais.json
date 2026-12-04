@@ -36,7 +36,7 @@
   {
    "nome": "s5 segredo fixo",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();",
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.ADMIN_KEY || _chaveSorteada();",
    "para": "const SESS_SECRET = 'bkp-sess-2026';"
   },
   {

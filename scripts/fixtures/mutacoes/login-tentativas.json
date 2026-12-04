@@ -104,14 +104,26 @@
   {
    "nome": "s1 a chave reserva escrita no código volta",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();",
-   "para": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || 'bkp-sess-2026';"
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.ADMIN_KEY || _chaveSorteada();",
+   "para": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.ADMIN_KEY || 'bkp-sess-2026';"
   },
   {
-   "nome": "s2 a ADMIN_KEY na frente da SESSION_SECRET",
+   "nome": "s2 a ADMIN_KEY na frente da SESSION_SECRET_WMS",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();",
-   "para": "const SESS_SECRET = process.env.ADMIN_KEY || process.env.SESSION_SECRET || _chaveSorteada();"
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.ADMIN_KEY || _chaveSorteada();",
+   "para": "const SESS_SECRET = process.env.ADMIN_KEY || process.env.SESSION_SECRET_WMS || _chaveSorteada();"
+  },
+  {
+   "nome": "s2b o nome antigo SESSION_SECRET volta a valer",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.ADMIN_KEY || _chaveSorteada();",
+   "para": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();"
+  },
+  {
+   "nome": "s2c a variável volta a se chamar SESSION_SECRET",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET_WMS || process.env.ADMIN_KEY || _chaveSorteada();",
+   "para": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();"
   },
   {
    "nome": "s3 a chave sorteada sempre a mesma",
