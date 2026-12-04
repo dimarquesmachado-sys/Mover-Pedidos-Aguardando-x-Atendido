@@ -1,0 +1,33 @@
+{
+ "origem": "O EAN de um produto criado no Bling no dia não era achado no 📍 Mapeamento (04/12 — o dono: \"7908840144843. Pq mostra q nao achou … Esse item foi adicionado agorinha ao bling, produto novo\")",
+ "_nota": "rotas-catalogo › acharProduto: o filtro de EAN da API v3 (gtins[]) primeiro, com os dígitos, e o detalhe tem que ter o EAN",
+ "testes": [
+  "scripts/teste-rotas-catalogo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 sem o gtins[] (o EAN do produto novo não acha)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "for (const campo of ['gtins[]', 'gtin', 'gtinTributario', 'ean', 'codigoBarras']) {",
+   "para": "for (const campo of ['gtin', 'gtinTributario', 'ean', 'codigoBarras']) {"
+  },
+  {
+   "nome": "g2 o gtins[] depois dos que o Bling ignora",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "for (const campo of ['gtins[]', 'gtin', 'gtinTributario', 'ean', 'codigoBarras']) {",
+   "para": "for (const campo of ['gtin', 'gtinTributario', 'ean', 'codigoBarras', 'gtins[]']) {"
+  },
+  {
+   "nome": "g3 o gtins[] com o que foi digitado, não os dígitos",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "encodeURIComponent(campo === 'gtins[]' ? dig : q)",
+   "para": "encodeURIComponent(q)"
+  },
+  {
+   "nome": "g4 aceita o que o filtro devolver sem conferir o EAN",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (det && getPossiveisGtins(det).some(e => String(e).replace(/\\D/g, '') === dig)) { prod = det; break; }",
+   "para": "if (det) { prod = det; break; }"
+  }
+ ]
+}
