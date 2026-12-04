@@ -429,15 +429,16 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.ok(HTML.includes("api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q))") && !/api\('\/buscar-produto(-nome)?\?q=/.test(HTML), 'nenhuma busca do WMS ficou só com a empresa');
   /* todo pedido de um produto leva a dona dele (dono(x) devolve { empresa } só quando o produto é da vizinha) */
   assert.ok(HTML.includes("const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});") && HTML.includes("const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');"));
-  assert.strictEqual((HTML.match(/api\('\/localizacao-definir', Object\.assign\(\{[^;]*\}, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');
-  assert.strictEqual((HTML.match(/api\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
-  assert.ok(HTML.includes("api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
+  /* (04/12 (2): os lançamentos passam pelo apiComPosse — a posição que está com outra pessoa pergunta se tira) */
+  assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-definir', Object\.assign\(\{[^;]*\}, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');
+  assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
+  assert.ok(HTML.includes("apiComPosse('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
     HTML.includes("api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))"), 'desfazer, tentar o Bling de novo e onde está');
   /* (03/12) TODO pedido do onde-está leva a dona — o lançar, o buscar e o que completa o "em pedidos" sozinho: um "includes" só
      passava com um deles sem ela (o mesmo texto aparece em mais de um lugar) */
   assert.strictEqual(HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku)").length - 1, HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p)").length - 1, 'todo onde-está com a dona');
   assert.ok(HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p)").length - 1 >= 3 && !/'\/localizacao-produto\?sku=' \+ (?!encodeURIComponent\(p\.sku\))/.test(HTML), 'os três lugares, e nenhum com outro código');
-  assert.ok(!/api\('\/localizacao-(definir|mover|bling)', \{/.test(HTML) && !HTML.includes("api('/localizacao-desfazer', { id"), 'nenhum pedido de produto ficou sem a dona');
+  assert.ok(!/(?:api|apiComPosse)\('\/localizacao-(definir|mover|bling)', \{/.test(HTML) && !/(?:api|apiComPosse)\('\/localizacao-desfazer', \{ id/.test(HTML), 'nenhum pedido de produto ficou sem a dona');
   /* o "já contado AQUI" e o fechar do ↩️ não confundem o mesmo SKU/id das duas empresas */
   assert.ok(HTML.includes("String(p.sku || '').toUpperCase() && mesmoDono(x, p));") && HTML.includes("const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;"));
   /* o selo com o nome da empresa, escapado, em todo lugar que o produto aparece */

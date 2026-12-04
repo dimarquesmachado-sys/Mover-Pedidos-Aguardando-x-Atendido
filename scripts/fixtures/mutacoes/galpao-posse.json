@@ -1,0 +1,149 @@
+{
+ "origem": "Tirar quem está na posição pra lançar (04/12 — o dono: \"quando o Lucas já está na posição, daí o Adriano entra na mesma, aparecer pro Adriano um quadro, caso quiser lançar, retire Lucas da posição, Confirma? … O lucas recebe o aviso q saiu foi chutado da posição pelo Adriano\"; \"1 sim. 2 ok tb\": o Mover pela busca e o Desfazer perguntam também)",
+ "_nota": "lib/galpao-presenca (a posse), rotas-galpao-local (a recusa 409 / o tirar), localizacao.html (apiComPosse, a caixa, a linha, o aviso, os números de agora)",
+ "testes": [
+  "scripts/teste-galpao-presenca.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 quem chega depois também fica com a posição",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  if (!d && presenteEm(k, codigo)) { posse.set(codigo, k); d = k; }",
+   "para": "  if (presenteEm(k, codigo)) { posse.set(codigo, k); d = k; }"
+  },
+  {
+   "nome": "p2 ninguém esbarra no dono",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "    if (d && d !== k) r.push({ codigo: c, quem: ondeEsta.get(d).quem });",
+   "para": "    if (false) r.push({ codigo: c, quem: ondeEsta.get(d).quem });"
+  },
+  {
+   "nome": "p3 tirar sem o aviso",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "    if (d && d !== k) ondeEsta.get(d).tirado = { por: quem, codigo: c };\n",
+   "para": ""
+  },
+  {
+   "nome": "p4 tirar não passa a posição",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "    if (presenteEm(k, c)) posse.set(c, k); else posse.delete(c);",
+   "para": "    posse.delete(c);"
+  },
+  {
+   "nome": "p5 o aviso de quem tirou repete",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  if (eu) eu.tirado = null;   /* (o aviso, uma vez) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p7 o servidor não confere a posse",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (method === 'POST' && POSSE_ROTAS.indexOf(rota) >= 0) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "p8 o desfazer não confere",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover', '/localizacao-desfazer'];",
+   "para": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover'];"
+  },
+  {
+   "nome": "p9 o mover só confere a origem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-mover') return [corpo.de, corpo.para];",
+   "para": "    if (rota === '/localizacao-mover') return [corpo.de];"
+  },
+  {
+   "nome": "p10 confirmar qualquer pessoa vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const confirmou = oc.every(",
+   "para": "        const confirmou = conf.length > 0 || oc.every("
+  },
+  {
+   "nome": "p11 confirmou e não tira",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        Pres.tomar(oc.map((x) => x.codigo), pessoa);\n",
+   "para": ""
+  },
+  {
+   "nome": "p12 o desfazer não acha as posições",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    return alvo ? (alvo.celulas || []).map((c) => c.endereco) : [];",
+   "para": "    return [];"
+  },
+  {
+   "nome": "p13 o código da etiqueta (LOC-) escapa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ".map((c) => { const b = G.buscar(c); return b.ok && b.endereco ? b.endereco.codigo : null; }).filter(Boolean);",
+   "para": ".map((c) => String(c || '')).filter(Boolean);"
+  },
+  {
+   "nome": "p14 a recusa não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!oc) throw e;\n    if (!(await perguntarTirar(oc)))",
+   "para": "    throw e;\n    if (!(await perguntarTirar(oc)))"
+  },
+  {
+   "nome": "p15 manda de novo sem o tirar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = await api(caminho, Object.assign({}, corpo, { tirar: oc }));",
+   "para": "    const j = await api(caminho, Object.assign({}, corpo));"
+  },
+  {
+   "nome": "p16 o Cancelar manda assim mesmo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!(await perguntarTirar(oc))) throw new Error(",
+   "para": "    if (!(await perguntarTirar(oc)) && false) throw new Error("
+  },
+  {
+   "nome": "p17 a linha sem de quem é a posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!presencaDono && d) return (t ?",
+   "para": "  if (false) return (t ?"
+  },
+  {
+   "nome": "p18 o aviso de quem tirou some no reaviso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j.tirado_por) presencaTirado = j.tirado_por; else if (presencaDono) presencaTirado = null;",
+   "para": "    presencaTirado = j.tirado_por || null;"
+  },
+  {
+   "nome": "p19 os números não se atualizam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j.tirado_por) atualizarPosicao(cod);",
+   "para": "    void cod;"
+  },
+  {
+   "nome": "p20 atualiza por cima do que a pessoa faz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "async function atualizarPosicao(cod){\n  if (telaOcupada()) return;\n",
+   "para": "async function atualizarPosicao(cod){\n"
+  },
+  {
+   "nome": "p21 com outra pessoa, o tique não avisa sempre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (cod !== presencaEm || presencaOutros.length || !presencaDono || ++tiquesPresenca",
+   "para": "if (cod !== presencaEm || ++tiquesPresenca"
+  },
+  {
+   "nome": "p22 o erro sem a resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.resposta = j; throw x; }",
+   "para": "throw x; }"
+  },
+  {
+   "nome": "p23 tirou e a linha não se atualiza",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    avisarPresenca();   /* (a linha 👤 de agora: a posição passou pra quem tirou) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p24 o Cancelar da caixa não avisa quem perguntou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c.nao) c.nao();\n",
+   "para": ""
+  }
+ ]
+}

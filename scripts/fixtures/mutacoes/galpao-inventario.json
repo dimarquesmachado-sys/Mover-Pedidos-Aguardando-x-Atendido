@@ -237,8 +237,8 @@
   {
    "nome": "l21 dois cliques no Mover daqui movem duas vezes",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,",
-   "para": "    await (async (f) => f())(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,"
+   "de": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco,",
+   "para": "    await (async (f) => f())(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco,"
   },
   {
    "nome": "k1 abrir a posição mantém o filtro de nível",

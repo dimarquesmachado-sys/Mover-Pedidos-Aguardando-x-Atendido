@@ -623,8 +623,8 @@
   {
    "nome": "t8 manda desfazer sem o id do lançamento",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "j = await api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)));",
-   "para": "j = await api('/localizacao-desfazer', Object.assign({}, dono(l)));"
+   "de": "j = await apiComPosse('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)));",
+   "para": "j = await apiComPosse('/localizacao-desfazer', Object.assign({}, dono(l)));"
   },
   {
    "nome": "t9 desfez e a barra some calada",

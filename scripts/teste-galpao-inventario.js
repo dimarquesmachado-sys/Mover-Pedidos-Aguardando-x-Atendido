@@ -1200,7 +1200,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l60 \(/.test(HTML)); }
+    assert.ok(/· build l61 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -2431,7 +2431,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     outros = [{ quem: 'Bia', ha_min: 0 }]; p2.soltar(); await folga();
     assert.strictEqual(t.el('quemMais').innerHTML, '👤 <b>Bia</b> está nesta posição agora', 'a da posição de agora, sim');
     /* na MESMA posição: o reaviso de antes que chega depois do aviso mais novo não passa por cima dele */
-    for (let i = 0; i < 3; i++) await t.intervalos.find((x) => x.ms === 15000).f();
+    await t.intervalos.find((x) => x.ms === 15000).f();   /* (com mais alguém na posição, cada tique avisa — 04/12 (2)) */
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
     const [q1, q2] = t.pedidos.filter((p) => p.caminho === '/localizacao-presenca' && p.soltar && p !== p1 && p !== p2);
     outros = [{ quem: 'Bia', ha_min: 1 }]; q2.soltar(); await folga();
@@ -2446,6 +2446,101 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       await folga(); await t.tique(); await folga();
       assert.deepStrictEqual([t.recargas.length, t.el('quemMais').innerHTML], [0, '👤 <b>Bia</b> está nesta posição agora (abriu há 1 min)'], 'sem resposta boa: a linha fica, nada recarrega');
     } }
+
+  /* ═══ 04/12 (2) — A POSIÇÃO QUE ESTÁ COM OUTRA PESSOA (o dono: "aparecer pro Adriano um quadro, caso quiser lançar, retire
+     Lucas da posição, Confirma? Aí ele bate OK, o Lucas é desprendido da posição. O lucas recebe o aviso q saiu foi chutado da
+     posção pelo Adriano"; o Mover pela busca do produto e o ↩️ Desfazer perguntam também). As regras no servidor:
+     scripts/teste-galpao-presenca.js e scripts/teste-galpao-localizacao.js ═══ */
+  { const est = { pres: { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null } }, defs = [], movs = [], desfs = [];
+    const recusa = (cod) => ({ ok: false, ocupada: [{ codigo: cod, quem: 'Lucas' }], erro: cod + ' está com Lucas — pra lançar, tire ele da posição (nada foi gravado)' });
+    const t = montar({ perguntas: 'manual', rotas: Object.assign({}, rotasProduto, { '/localizacao-ver': verCod,
+      '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : Object.assign({ ok: true, codigo: p.corpo.codigo }, est.pres)),
+      '/localizacao-definir': (p) => { defs.push(p.corpo); return p.corpo.tirar ? { ok: true, bling: { ok: true, localizacao: 'x' } } : recusa(p.corpo.codigo); },
+      '/localizacao-desfazer': (p) => { if (!p.corpo) return { ok: true, ultimo: null, lista: [] }; desfs.push(p.corpo); return p.corpo.tirar ? { ok: true, desfeito: true, sku: 'DISCO-115', locais: [], bling: { ok: true, localizacao: 'x' } } : recusa('A-02-01-02'); },
+      '/localizacao-mover': (p) => { movs.push(p.corpo); return p.corpo.tirar ? { ok: true, de: { endereco: p.corpo.de, qtd: 1 }, para: { endereco: p.corpo.para, qtd: 1 }, bling: { ok: true, localizacao: 'x' } } : recusa(p.corpo.para); } }) }); await folga();
+    t.el('caixa').hidden = true;
+    const cx = () => [t.caixaAberta(), t.el('caixaTit').textContent, t.el('caixaSim').textContent];
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '👤 <b>Lucas</b> está com esta posição — pra lançar, você tira ele'], 'o Adriano vê que ela é do Lucas');
+    /* a ✏️ Contagem Total: o servidor recusa → a caixa pergunta; Cancelar = nada gravado, dito no formulário */
+    const sb = () => t.el('local').querySelector('.item[data-i="0"] .sub');
+    sb().querySelector('.qc').value = '5';
+    let g = t.caixa.gravarContei(0); await folga();
+    assert.deepStrictEqual([defs.length, cx()], [1, [true, '👤 A-02-01-02 está com Lucas', '👤 Sim, tirar Lucas']], 'recusado: a caixa pergunta se tira o Lucas');
+    assert.ok(t.el('caixaTxt').innerHTML === '<p>Pra lançar, você tira <b>Lucas</b> da posição — ele recebe o aviso. <b>Confirma?</b></p>', t.el('caixaTxt').innerHTML);
+    t.el('caixaNao').ouvintes.click(); await folga();   /* (antes de esperar o envio: o Cancelar tem que encerrar ele) */
+    assert.deepStrictEqual([defs.length, sb().querySelector('[data-mc]').textContent], [1, '⚠️ nada foi gravado — A-02-01-02 continua com Lucas'], 'Cancelar: nada gravado (não mandou de novo)');
+    await g;
+    /* Sim: manda de novo, tirando AQUELE Lucas; a linha 👤 pede de novo (a posição agora é do Adriano) */
+    const p0 = t.pedidos.filter((p) => p.caminho === '/localizacao-presenca').length;
+    sb().querySelector('.qc').value = '5';
+    g = t.caixa.gravarContei(0); await folga();
+    est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: true, dono_quem: null, tirado_por: null };
+    t.el('caixaSim').ouvintes.click(); await g; await folga();
+    assert.deepStrictEqual([defs.length, defs[2].tirar, defs[2].qtd], [3, [{ codigo: 'A-02-01-02', quem: 'Lucas' }], 5], 'Sim: mandou de novo, tirando o Lucas');
+    assert.ok(t.pedidos.filter((p) => p.caminho === '/localizacao-presenca').length > p0 && t.el('quemMais').innerHTML === '👤 <b>Lucas</b> está nesta posição agora', 'a linha de agora: a posição é do Adriano, o Lucas só olhando');
+    /* o Mover pela busca do produto (o destino com o Lucas) pergunta também */
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null };
+    t.el('fIr').value = 'LIXA-80'; await t.caixa.ir(); await folga();
+    t.clicar({ acao: 'mover-prod', l: '0' });
+    const s0 = t.el('produto').querySelector('.lugar[data-l="0"] .sub');
+    s0.querySelector('.para').value = 'G-03-04-01'; s0.querySelector('.q').value = '1';
+    t.clicar({ acao: 'salvar-mp', l: '0' });
+    assert.deepStrictEqual([movs.length, cx()[1]], [0, '➡️ Mover este produto?'], 'o Mover da busca pergunta antes, como sempre');
+    const mv = t.el('caixaSim').ouvintes.click(); await folga();
+    assert.deepStrictEqual([movs.length, cx()[1]], [1, '👤 G-03-04-01 está com Lucas'], 'o Mover da busca: o destino com o Lucas pergunta');
+    t.el('caixaSim').ouvintes.click(); await mv; await folga();
+    assert.deepStrictEqual([movs.length, movs[1].tirar, movs[1].para], [2, [{ codigo: 'G-03-04-01', quem: 'Lucas' }], 'G-03-04-01'], 'confirmou: moveu tirando o Lucas');
+    /* os outros lançamentos da posição perguntam do mesmo jeito: 🗑️ Deletar, ➡️ Mover, ➕ Lançar e o ↩️ Desfazer */
+    const tirando = async (nome, rota, fazer, antes) => {
+      const lista = rota === '/localizacao-mover' ? movs : rota === '/localizacao-desfazer' ? desfs : defs, n = lista.length;
+      const fim = fazer(); await folga();
+      if (antes) { assert.strictEqual(cx()[1], antes, nome + ': a pergunta de sempre antes'); t.el('caixaSim').ouvintes.click(); await folga(); }
+      assert.deepStrictEqual([lista.length - n, cx()[0], /^👤 .* está com Lucas$/.test(cx()[1])], [1, true, true], nome + ': recusado, a caixa pergunta se tira o Lucas');
+      t.el('caixaSim').ouvintes.click(); await fim; await folga();
+      assert.deepStrictEqual([lista.length - n, lista[lista.length - 1].tirar && lista[lista.length - 1].tirar[0].quem], [2, 'Lucas'], nome + ': confirmou, mandou de novo tirando o Lucas');
+    };
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    await tirando('o 🗑️ Deletar', '/localizacao-definir', () => t.clicar({ acao: 'tirar' }, itemDe(0)), '🗑️ Apagar TUDO deste produto nesta posição?');
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    await tirando('o ➡️ Mover da posição', '/localizacao-mover', () => { t.clicar({ acao: 'abrirm' }, itemDe(0)); const s1 = subDe(t, 0); s1.querySelector('.para').value = 'G-03-02-01'; s1.querySelector('.qm').value = '1'; return t.clicar({ acao: 'salvarm' }, itemDe(0)) || Promise.resolve(); }, '➡️ Mover este produto?');
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    t.el('fAdd').value = 'LIXA-80'; await t.caixa.buscarProduto(); await folga();
+    await tirando('o ➕ Lançar', '/localizacao-definir', () => { t.el('fQtd').value = '2'; return t.caixa.lancar(); });
+    await tirando('o ↩️ Desfazer', '/localizacao-desfazer', () => t.caixa.desfazer({ id: 'L9', tipo: 'contagem', sku: 'DISCO-115', celulas: [{ endereco: 'A-02-01-02', antes: 7, depois: 5 }] })); }
+  /* o Lucas: o aviso de quem tirou ele, os números de agora (sem mexer no que ele faz) e o tique a cada 15 s */
+  { const est = { pres: { outros: [], dono: true, dono_quem: null, tirado_por: null } };
+    let qtd = 7;
+    const t = montar({ rotas: { '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', qtd, fila: {} }] }),
+      '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : Object.assign({ ok: true, codigo: p.corpo.codigo }, est.pres)) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    const tique = async () => { await t.intervalos.find((x) => x.ms === 15000).f(); await folga(); };
+    const avisos = () => t.pedidos.filter((p) => p.caminho === '/localizacao-presenca').length;
+    let n = avisos(); await tique();
+    assert.strictEqual(avisos(), n, 'sozinho e dono: o tique (15 s) não avisa');
+    /* o Adriano tirou ele e lançou (12): o aviso, e a posição de agora */
+    est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: 'Adriano' }; qtd = 12;
+    for (let i = 0; i < 3; i++) await tique();
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '🚪 <b>Adriano</b> tirou você desta posição — pra lançar, você tira ele de volta'], 'o aviso de quem tirou');
+    assert.ok(t.el('local').innerHTML.includes('<span class="np-n">1 produto · 12 un.</span>'), 'os números de agora (12)');
+    /* o aviso fica enquanto a posição não volta (o servidor só manda uma vez); com outra pessoa, o tique avisa sempre */
+    est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: null };
+    n = avisos(); await tique();
+    assert.deepStrictEqual([avisos() - n, t.el('quemMais').innerHTML], [1, '🚪 <b>Adriano</b> tirou você desta posição — pra lançar, você tira ele de volta'], 'a cada tique, e o aviso fica');
+    /* o Adriano saiu: a posição volta pro Lucas, a linha some */
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null };
+    await tique();
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [true, ''], 'voltou pra ele: sem a linha');
+    /* mexeram pelo Mover da busca (sem estar na posição): ele continua dono, e sabe quem lançou */
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: 'Bia' }; qtd = 3;
+    for (let i = 0; i < 3; i++) await tique();
+    assert.deepStrictEqual([t.el('quemMais').innerHTML, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 3 un.</span>')], ['🚪 <b>Bia</b> lançou nesta posição — os números foram atualizados', true], 'mexeram de fora: o aviso e os números de agora');
+    /* no meio de uma Contagem Total (o quadro aberto): o aviso aparece, mas os números não se redesenham por cima */
+    est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: 'Adriano' }; qtd = 99;
+    const vers = t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length;
+    t.caixa.document.querySelectorAll = ((orig) => (sel) => (/\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? [{ getClientRects: () => [{}] }] : orig(sel)))(t.caixa.document.querySelectorAll);
+    for (let i = 0; i < 3; i++) await tique();
+    assert.deepStrictEqual([t.el('quemMais').innerHTML.startsWith('🚪 <b>Adriano</b> tirou você'), t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers], [true, 0], 'ocupado: só o aviso'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
