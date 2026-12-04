@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e29 (03/12: o NÍVEL EM CHAPA — na ✏️ Planta, uma caixinha por nível do porta-palete; ligar junta o estoque do nível no 01)
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e30 (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
+  e29: (03/12: o NÍVEL EM CHAPA — na ✏️ Planta, uma caixinha por nível do porta-palete; ligar junta o estoque do nível no 01)
   e28: (03/12: os nomes sem repetir o mapa — dentro do 🗺️ Mapa, "🖼️ Desenho | ☰ Lista"; a aba do admin é "✏️ Editar planta")
   e27: (02/12: a ÁREA DE DEFEITO — a chave 🛠️ do prédio na aba ✏️ Planta e o prédio marcado no mapa)
   e26: (02/12: a aba ✏️ Planta — o admin muda a planta pela tela (medidas de prédio, prédio novo no fim do lado, tirar o acrescentado); o desenho com os rótulos da planta de agora e a fila dos acrescentados)
@@ -243,7 +244,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e29</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e30</span></span></div>
     </div>
     {{ATALHOS}}
   </div>
@@ -469,7 +470,9 @@ async function api(caminho, corpo){
   const r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
     : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
-  if (r.status === 401) throw new Error('a sessão caiu — entre de novo no checkout e volte aqui');
+  /* 03/12 — a sessão cai todo dia à meia-noite (lib/checkout/sessao-operador): a tela recarrega e abre a de ENTRAR, ali mesmo
+     (lib/checkout/painel/entrar-galpao) — não precisa mais passar pelo checkout */
+  if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
   if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
   return j;
 }

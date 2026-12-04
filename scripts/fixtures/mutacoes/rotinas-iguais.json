@@ -5,7 +5,8 @@
   "scripts/teste-rotinas-iguais-peca.js",
   "scripts/teste-portao-sessao.js",
   "scripts/teste-custo-falhas-detalhe.js",
-  "scripts/teste-vendas-dia-peca.js"
+  "scripts/teste-vendas-dia-peca.js",
+  "scripts/teste-sessao-meia-noite.js"
  ],
  "mutacoes": [
   {
@@ -17,14 +18,14 @@
   {
    "nome": "s2 validade nao conferida",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "  if (!pl.exp || Date.now() > pl.exp) return null;\n",
+   "de": "  if (!pl.exp || t > pl.exp) return null;\n",
    "para": "  if (!pl.exp) return null;\n"
   },
   {
    "nome": "s3 sem validade passa",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "  if (!pl.exp || Date.now() > pl.exp) return null;\n",
-   "para": "  if (pl.exp && Date.now() > pl.exp) return null;\n"
+   "de": "  if (!pl.exp || t > pl.exp) return null;\n",
+   "para": "  if (pl.exp && t > pl.exp) return null;\n"
   },
   {
    "nome": "s4 cookie com nome parecido vale",

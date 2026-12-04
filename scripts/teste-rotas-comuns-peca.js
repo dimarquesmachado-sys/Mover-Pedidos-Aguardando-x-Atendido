@@ -230,6 +230,11 @@ for (const [emp, pasta, tag, arq] of EMP) {
     if (k === 'GET /pedido/') r = _trocar(r, TROCAS_PEDIDO);
     /* 01/11 (auditoria Codex F02): o reenvio direto marca o pedido sobre a lista ATUAL de conferidos depois da espera do
        e-mail (antes regravava a lista lida antes do envio) — a troca de propósito, revisada, nas três */
+    /* 03/12 (o dono: "sempre qdo der 0h, desconecta os usuários"): o cookie do login vai até a meia-noite de Brasília
+       (lib/checkout/sessao-operador.validadeDoCookie), no máximo as 14 h de antes — a troca de propósito, nas três */
+    if (k === 'POST /login') r = _trocar(r, [[
+      ["res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + require('./sessao-operador').validadeDoCookie());"],
+      ["res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESS_TTL/1000));"]]]);
     if (k === 'POST /pedir-reenvio/') r = _trocar(r, [[
       ["if (r.ok) require('./conferidos-atualizar').atualizarConferido(readJson, writeJson, CONFERIDOS_FILE, id, (e) => {", 'e.reenvios = (e.reenvios || 0) + 1;', 'e.ultimo_reenvio = { por: op, em: new Date().toISOString() };', '});'],
       ['if (r.ok && confR[id]) {', 'confR[id].reenvios = (confR[id].reenvios || 0) + 1;', 'confR[id].ultimo_reenvio = { por: op, em: new Date().toISOString() };', 'writeJson(CONFERIDOS_FILE, confR);', '}']]]);
