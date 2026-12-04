@@ -234,11 +234,14 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
        mais link direto pros Endereços nem pra Aprovação na barra (lá dentro, a barrinha da tela mostra o ✅ só pro admin) */
     const doGalpao = (l) => l.filter((h) => /\/(localizacao|enderecos|galpao-aprovar)(\?aba=\w*)?$/.test(h));
     if (comGalpao) assert.deepStrictEqual(doGalpao(est), ['/' + pasta + '/localizacao?aba=planta'], pasta + ': o estoquista sem a Gestão de Estoque dele (ou com link a mais): ' + est);
-    else assert.deepStrictEqual([doGalpao(est), est.includes('/estoque/celular')], [[], true], pasta + ': galpão desligado e a barra do estoquista ainda leva pra ele: ' + est);
+    else assert.deepStrictEqual(doGalpao(est), [], pasta + ': galpão desligado e a barra do estoquista ainda leva pra ele: ' + est);
+    /* 04/12 — o 📱 Estoque (celular) foi desligado (lib/estoque-celular-descontinuado): nenhuma barra leva mais pra ele */
+    assert.ok(!est.some((h) => /\/estoque(-girassol)?\//.test(h)), pasta + ': a barra do estoquista ainda leva pro Estoque (celular) desligado: ' + est);
     assert.ok(!est.some((h) => /galpao-aprovar|dashboard/.test(h)) && est.every((h) => !/-checkout-offline|backup-offline/.test(h) || h.indexOf('/' + pasta + '/') === 0), pasta + ': a barra do ESTOQUISTA leva a admin ou a outra empresa: ' + est);
     body.firstChild = null;
     win.navPaineisMostrar();
     const adm = links();
+    assert.ok(!adm.some((h) => /\/estoque(-girassol)?\//.test(h)), pasta + ': a barra do admin ainda leva pro Estoque (celular) desligado: ' + adm);
     /* o nome do item é o da ÁREA (o mesmo do cabeçalho das telas), nos dois papéis; os nomes antigos saíram da barra */
     { const AREA = require('../lib/checkout/painel/atalhos-galpao').AREA, velhos = (r) => r.filter((x) => /Endereços e etiquetas|Localização|Aprovar contagem/.test(x));
       assert.deepStrictEqual([rotEst.filter((x) => x === AREA).length, rotulos().filter((x) => x === AREA).length, velhos(rotEst), velhos(rotulos())], [comGalpao ? 1 : 0, comGalpao ? 1 : 0, [], []], pasta + ': o item da barra tem que se chamar ' + AREA + ' (uma vez): ' + rotEst + ' | ' + rotulos()); }

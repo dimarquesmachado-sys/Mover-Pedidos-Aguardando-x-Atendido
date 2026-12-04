@@ -1,0 +1,139 @@
+{
+ "origem": "O 📱 Estoque (celular) desligado (04/12 — o dono: \"melhor descontinuar e tirar esse botão dos menus ali do checkout offline? e também inviabilizar o uso dele?\" … \"inviabilizar a URL tb pra caso o funcionário acessar, não conseguir realizar lançamentos\")",
+ "_nota": "estoque/ e estoque-girassol/ (a tela vira o aviso, o salvar recusa), lib/estoque-celular-descontinuado (a peça), public/comum/nav.js (sem o botão; nos painéis neutros o WMS de cada empresa ligada), o painel (WMS_LIGADO: sem pedir nem editar a localização) e a rota /salvar-localizacao (recusa com o WMS ligado)",
+ "testes": [
+  "scripts/teste-estoque-celular-descontinuado.js",
+  "scripts/teste-rotas-separacao.js",
+  "scripts/teste-rotas-operacao.js",
+  "scripts/teste-galpao-wms-desligado.js",
+  "scripts/teste-acesso-estoquista.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a tela da GOOD volta a ser o Estoque (celular)",
+   "arquivo": "estoque/index.js",
+   "de": "      require('../lib/estoque-celular-descontinuado').responderPagina(res, 'GOOD', '/good-checkout-offline/localizacao?aba=planta');",
+   "para": "      servirArquivo(res, 'celular.html');"
+  },
+  {
+   "nome": "e2 a tela da Girassol volta a ser o Estoque (celular)",
+   "arquivo": "estoque-girassol/index.js",
+   "de": "      require('../lib/estoque-celular-descontinuado').responderPagina(res, 'Girassol', '/girassol-backup-offline/localizacao?aba=planta');",
+   "para": "      servirArquivo(res, 'celular.html');"
+  },
+  {
+   "nome": "e3 o salvar da GOOD responde que gravou",
+   "arquivo": "estoque/index.js",
+   "de": "      require('../lib/estoque-celular-descontinuado').recusarSalvar(res);   /* (04/12: desligado — nada chega no Bling) */",
+   "para": "      json(res, 200, { ok: true });"
+  },
+  {
+   "nome": "e4 o salvar da Girassol responde que gravou",
+   "arquivo": "estoque-girassol/index.js",
+   "de": "      require('../lib/estoque-celular-descontinuado').recusarSalvar(res);   /* (04/12: desligado — nada chega no Bling) */",
+   "para": "      json(res, 200, { ok: true });"
+  },
+  {
+   "nome": "e5 o /api/salvar da GOOD fica de fora",
+   "arquivo": "estoque/index.js",
+   "de": "if (method === 'POST' && (p === '/estoque/salvar' || p === '/estoque/api/salvar')) {",
+   "para": "if (method === 'POST' && p === '/estoque/salvar') {"
+  },
+  {
+   "nome": "e6 o aviso da GOOD leva pro Mapeamento da Girassol",
+   "arquivo": "estoque/index.js",
+   "de": "responderPagina(res, 'GOOD', '/good-checkout-offline/localizacao?aba=planta');",
+   "para": "responderPagina(res, 'GOOD', '/girassol-backup-offline/localizacao?aba=planta');"
+  },
+  {
+   "nome": "e7 a barra da Girassol volta a ter o Estoque (celular)",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['🏭 Gestão de Estoque (WMS)',",
+   "para": "    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏭 Gestão de Estoque (WMS)',"
+  },
+  {
+   "nome": "e8 a barra da GOOD volta a ter o Estoque (celular)",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)',",
+   "para": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏭 Gestão de Estoque (WMS)',"
+  },
+  {
+   "nome": "e9 a barra dos painéis neutros volta a ter os dois",
+   "arquivo": "public/comum/nav.js",
+   "de": "    return [['🏭 WMS Girassol', '/girassol-backup-offline/localizacao?aba=planta'], ['🏭 WMS GOOD', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "    return [['📱 Estoque (celular)', '/estoque/celular'], ['📱 Estoque Girassol (celular)', '/estoque-girassol/celular']];"
+  },
+  {
+   "nome": "e10 o aviso aceita qualquer endereço",
+   "arquivo": "lib/estoque-celular-descontinuado.js",
+   "de": "  if (!/^\\/[a-z0-9-]+\\/localizacao(\\?[a-z=]+)?$/.test(String(wms || ''))) throw new Error('estoque-celular-descontinuado: caminho do WMS inválido');\n",
+   "para": ""
+  },
+  {
+   "nome": "e11 a tela do aviso fica no cache",
+   "arquivo": "lib/estoque-celular-descontinuado.js",
+   "de": "  res.writeHead(410, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });",
+   "para": "  res.writeHead(410, { 'Content-Type': 'text/html; charset=utf-8' });"
+  },
+  {
+   "nome": "e12 o salvar recusado sem dizer por quê",
+   "arquivo": "lib/estoque-celular-descontinuado.js",
+   "de": "descontinuado: true, erro: ERRO_SALVAR, mensagem: ERRO_SALVAR }",
+   "para": "descontinuado: true }"
+  },
+  {
+   "nome": "e13 o painel com o WMS desligado sempre",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "html = html.split('/*{{WMS_LIGADO}}*/false').join(opc && opc.galpao === false ? 'false' : 'true');",
+   "para": "html = html.split('/*{{WMS_LIGADO}}*/false').join('false');"
+  },
+  {
+   "nome": "e14 a localização obrigatória antes de imprimir mesmo com o WMS",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }",
+   "para": "  if(faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }"
+  },
+  {
+   "nome": "e15 o ✏️ da separação mesmo com o WMS",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "        (WMS_LIGADO ? '' : '<button class=\"sepedit\" onclick=\"editarLoc('+i+')\" title=\"editar localização\">✏️</button>')+",
+   "para": "        ('<button class=\"sepedit\" onclick=\"editarLoc('+i+')\" title=\"editar localização\">✏️</button>')+"
+  },
+  {
+   "nome": "e16 o editar da busca mesmo com o WMS",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    (WMS_LIGADO\n      ? '<div class=\"bloc bloc-wms\">",
+   "para": "    (false\n      ? '<div class=\"bloc bloc-wms\">"
+  },
+  {
+   "nome": "e17 a rota grava por cima do WMS",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "    if (method === 'POST' && p === (prefixo + '/salvar-localizacao') && cfg.wmsLigado === true) {",
+   "para": "    if (method === 'POST' && p === (prefixo + '/salvar-localizacao') && cfg.wmsLigado === 'nunca') {"
+  },
+  {
+   "nome": "e18 a ligação não passa o WMS da ficha",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    wmsLigado: cfg.galpao !== false,   /* 04/12: com o WMS ligado, a localização é do Mapeamento (o /salvar-localizacao recusa) */\n",
+   "para": ""
+  },
+  {
+   "nome": "e19 a recusa grava assim mesmo (lê o pedido antes)",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "      json(res, 410, { ok: false, wms: true, erro: 'a localização agora é lançada no 📍 Mapeamento de Estoque (WMS) — nada foi gravado no Bling' });\n      return true;",
+   "para": "      await readBody(req);\n      json(res, 410, { ok: false, wms: true, erro: 'a localização agora é lançada no 📍 Mapeamento de Estoque (WMS) — nada foi gravado no Bling' });\n      return true;"
+  },
+  {
+   "nome": "e20 os painéis neutros sem o WMS da GOOD",
+   "arquivo": "public/comum/nav.js",
+   "de": ", ['🏭 WMS GOOD', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "];"
+  },
+  {
+   "nome": "e21 os painéis neutros com o WMS da AMB (desligada)",
+   "arquivo": "public/comum/nav.js",
+   "de": "    return [['🏭 WMS Girassol', '/girassol-backup-offline/localizacao?aba=planta'], ['🏭 WMS GOOD', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "    return [['🏭 WMS Girassol', '/girassol-backup-offline/localizacao?aba=planta'], ['🏭 WMS GOOD', '/good-checkout-offline/localizacao?aba=planta'], ['🏭 WMS AMB', '/amb-checkout-offline/localizacao?aba=planta']];"
+  }
+ ]
+}

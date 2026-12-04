@@ -55,13 +55,21 @@
        "Endereço, localização e aprovar. Faz tudo um só botão" … "Gestão de Estoque (WMS)" … "tem que cair a URL nessa
        página"): leva pro inventário (o 📍 Mapeamento de Estoque, já na 🗺️ Planta — o ?aba=planta); de lá, a barrinha de
        atalhos da própria tela leva pros 🏷️ Endereços e, só pro admin, pro ✅ Aprovar contagem (quem decide é o servidor) */
-    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular'], ['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];
-    if (aqui.indexOf('/good-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];
+    /* 04/12 — o 📱 Estoque (celular) SAIU da barra (o dono: "melhor descontinuar e tirar esse botão dos menus ali do checkout
+       offline? e também inviabilizar o uso dele?"): ele gravava no campo Localização do Bling o texto digitado — o mesmo campo
+       que o WMS grava a cada lançamento com as posições contadas. As duas telas antigas foram desligadas
+       (lib/estoque-celular-descontinuado) */
+    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];
+    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];
     /* 01/12 — a AMBTotal SEM os atalhos do galpão: o estoque dela não fica neste galpão por enquanto, e o WMS dela está
        desligado na ficha da empresa (lib/checkout/config-empresa: galpao false). Quando religar lá, devolver aqui o item
        da Gestão de Estoque, como o das outras duas — o teste scripts/teste-galpao-wms-desligado.js cobra as duas coisas juntas */
-    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];
-    return [['📱 Estoque (celular)', '/estoque/celular'], ['📱 Estoque Girassol (celular)', '/estoque-girassol/celular']];
+    /* (04/12: e sem o 📱 Estoque (celular) — o da AMB abria o /estoque/celular, que é o do Bling da GOOD) */
+    if (aqui.indexOf('/amb-checkout-offline') === 0) return [];
+    /* 04/12 — nos painéis NEUTROS (o Ponto, as Devoluções, o Frágil…), no lugar dos dois Estoque (celular), o 🏭 WMS de cada
+       empresa com o galpão ligado (o dono, com o print do Ponto: "Não pode ter esses estoque celular antigo, só o novo WMS nos 3
+       menus dessas páginas, pra todas lojas"). A AMB não entra enquanto o WMS dela estiver desligado na ficha */
+    return [['🏭 WMS Girassol', '/girassol-backup-offline/localizacao?aba=planta'], ['🏭 WMS GOOD', '/good-checkout-offline/localizacao?aba=planta']];
   }
 
   /* 30/09 — OS TRÊS SEMPRE, em qualquer painel. Antes, num painel de empresa aparecia só o
@@ -90,7 +98,8 @@
   /* 11/11 (dono: "pro estoquista aqueles painéis lá de cima não precisa mostrar nada... talvez só o estoque celular e o
      devoluções — Girassol só Girassol, AMB só AMB, GOOD só GOOD"). A barra tem DOIS públicos e nunca os mistura:
      · admin (montar): todos os painéis + os avisos (token, extensão, chave da Shopee);
-     · estoquista (montarEstoquista): só o Estoque (celular) e as Devoluções DA EMPRESA desta tela — sem avisos.
+     · estoquista (montarEstoquista): só a Gestão de Estoque (WMS) e as Devoluções DA EMPRESA desta tela — sem avisos (04/12: o
+       Estoque (celular) foi desligado).
      Trocar de usuário na mesma aba (admin sai, estoquista entra) REFAZ a barra: a do outro papel é removida antes. */
   function desmontar() {
     var b = document.getElementById('nav-paineis'); if (b && b.parentNode) b.parentNode.removeChild(b);

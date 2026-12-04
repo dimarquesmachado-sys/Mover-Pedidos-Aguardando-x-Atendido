@@ -242,8 +242,8 @@
   {
    "nome": "n1 barra da GOOD sem a Gestão de Estoque (o caminho pros endereços)",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];",
-   "para": "];"
+   "de": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [];"
   },
   {
    "nome": "p1 a sobra volta a ser repartida por igual (4 níveis = 2 + 2)",

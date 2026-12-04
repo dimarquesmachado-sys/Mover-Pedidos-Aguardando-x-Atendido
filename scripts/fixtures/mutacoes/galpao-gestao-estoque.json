@@ -266,8 +266,8 @@
   {
    "nome": "g22 a barra da GOOD leva pro inventário da Girassol",
    "arquivo": "public/comum/nav.js",
-   "de": "'/good-checkout-offline/localizacao?aba=planta']];",
-   "para": "'/girassol-backup-offline/localizacao?aba=planta']];",
+   "de": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
    "testes": [
     "scripts/teste-acesso-estoquista.js",
     "scripts/teste-galpao-wms-desligado.js",

@@ -722,7 +722,7 @@ function canvasFalso(W, H) {
     const ligado = require('../lib/checkout/config-empresa').configCheckout(pasta.split('-')[0]).galpao;
     /* 01/12 (8): na barra de cima é UM item — 🏭 Gestão de Estoque (WMS), que abre o inventário; os Endereços ficam a um toque
        de lá (a barrinha de atalhos da tela). Link direto pros endereços na barra, de ninguém */
-    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[\\['📱 Estoque \\(celular\\)', '[^']+'\\], \\['🏭 Gestão de Estoque \\(WMS\\)', '/" + pasta + "/localizacao\\?aba=planta'\\]\\];").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra Gestão de Estoque DELA' : ' leva pro galpão com o galpão dela DESLIGADO'));
+    assert.strictEqual(new RegExp("indexOf\\('/" + pasta + "'\\) === 0\\) return \\[\\['🏭 Gestão de Estoque \\(WMS\\)', '/" + pasta + "/localizacao\\?aba=planta'\\]\\];").test(ie), ligado, 'a barra de ' + pasta + (ligado ? ' não leva pra Gestão de Estoque DELA' : ' leva pro galpão com o galpão dela DESLIGADO'));
     assert.ok(!ie.includes('/' + pasta + '/enderecos'), 'a barra de ' + pasta + ' com link direto pros endereços (é pela Gestão de Estoque)');
   }
   _fim = true;
