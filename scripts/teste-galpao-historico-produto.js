@@ -148,6 +148,32 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   { const t = tela([{ ok: true, linhas: [lin(1, 'diego')], mais: false, segurar: true }]);
     const p = t.ctx.abrir(0); t.f.hidden = true; t.segura.forEach((s) => s()); await p;
     assert.strictEqual(t.f.lista, '', 'fecharam no meio: nada escrito'); }
+  /* fecharam e abriram de novo ANTES de a resposta chegar: a de antes não escreve (a 1ª página entraria duas vezes, e o "mais",
+     que pula as linhas que estão na tela, pularia lançamentos de verdade) — a velha chegando depois da nova, e antes */
+  { const t = tela([{ ok: true, linhas: [lin(8, 'velho'), lin(7, 'velho')], mais: true, segurar: true },
+    { ok: true, linhas: [lin(2, 'lucas'), lin(1, 'diego')], mais: true, segurar: true }, { ok: true, linhas: [lin(0, 'ana')], mais: false }]);
+    const p1 = t.ctx.abrir(0); await t.ctx.abrir(0); const p2 = t.ctx.abrir(0);
+    t.segura[1](); await p2; t.segura[0](); await p1;
+    assert.deepStrictEqual([(t.f.lista.match(/class="hi-linha/g) || []).length, /velho/.test(t.f.lista), t.f.msgTxt, t.f.mais], [2, false, '', true], 'a velha chegou depois da nova: só a nova');
+    await t.ctx.abrir(0, true);
+    assert.deepStrictEqual([t.pedidos[2], (t.f.lista.match(/class="hi-linha/g) || []).length], ['/localizacao-historico?sku=KJGD-339-PRETO&limite=20&pular=2', 3], 'e o "mais" pula só o que está na tela'); }
+  { const t = tela([{ ok: true, linhas: [lin(8, 'velho')], mais: true, segurar: true }, { ok: true, linhas: [lin(2, 'lucas')], mais: false, segurar: true }]);
+    const p1 = t.ctx.abrir(0); await t.ctx.abrir(0); const p2 = t.ctx.abrir(0);
+    t.segura[0](); await p1;
+    assert.deepStrictEqual([t.f.lista, t.f.msgTxt, t.f.mais], ['', 'carregando…', false], 'a velha chegou antes da nova: nada escrito, segue carregando');
+    t.segura[1](); await p2;
+    assert.deepStrictEqual([/por lucas/.test(t.f.lista), /velho/.test(t.f.lista), t.f.msgTxt], [true, false, ''], 'e a nova escreve'); }
+  { const t = tela([Object.assign(new Error('a velha caiu'), { segurar: true }), { ok: true, linhas: [lin(2, 'lucas')], mais: false, segurar: true }]);
+    const p1 = t.ctx.abrir(0); await t.ctx.abrir(0); const p2 = t.ctx.abrir(0);
+    t.segura[0](); await p1;
+    assert.strictEqual(t.f.msgTxt, 'carregando…', 'a velha que falhou não escreve o erro no quadro novo');
+    t.segura[1](); await p2;
+    assert.deepStrictEqual([/por lucas/.test(t.f.lista), t.f.msgTxt], [true, ''], 'e a nova escreve'); }
+  { const t = tela([{ ok: true, linhas: [lin(2, 'lucas'), lin(1, 'diego')], mais: true }, { ok: true, linhas: [lin(0, 'velho')], mais: false, segurar: true },
+    { ok: true, linhas: [lin(2, 'lucas'), lin(1, 'diego')], mais: true }]);
+    await t.ctx.abrir(0); const pm = t.ctx.abrir(0, true); await t.ctx.abrir(0); await t.ctx.abrir(0);
+    t.segura[0](); await pm;
+    assert.deepStrictEqual([(t.f.lista.match(/class="hi-linha/g) || []).length, /velho/.test(t.f.lista), t.f.mais], [2, false, true], 'o "mais" de antes de fechar e abrir de novo não entra'); }
   /* o produto da vizinha: o pedido leva a dona */
   { const f = quadro(), pedidos = [];
     const ctx = new Function('$', 'sub', 'api', 'INV', 'esc', 'quando', 'donoUrl', 'A', 'let atual = A, vezTela = 1;\nconst HIST_PROD = 20;\n' + m[1] + '\nreturn historicoDoProduto;')(
@@ -167,6 +193,9 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   tem('    .item.com-formas button.qtd{grid-column:8;grid-row:1/3;justify-self:stretch}', 'a quantidade uma coluna pra lá');
   tem('    .item.com-formas .formas>.bt-tirar{grid-column:8}\n', 'o 🗑️ também');
   tem('    .item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}', 'o quadro aberto na largura toda');
+  tem('    .item.com-formas .formas>.forma.hi{grid-row:6}\n', 'o 🕘 aberto numa linha dele, embaixo da Contagem ou do Mover aberto (na mesma linha, um tapava o outro)');
+  /* e nenhuma regra da grade põe os quadros de volta numa linha só (o quadro largo não mexe na linha deles) */
+  assert.deepStrictEqual(css.match(/\.formas>\.forma(\.hi)?\{[^}]*grid-row:[^}]*\}/g), ['.formas>.forma{grid-column:1/9;grid-row:5}', '.formas>.forma.hi{grid-row:6}'], 'as linhas dos quadros abertos');
   tem('      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}', 'no quadro largo também');
   tem("    .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️'}\n    .item.com-formas .lado-qtd .bt-hist{font-size:0} .item.com-formas .lado-qtd .bt-hist::before{content:'🕘';font-size:12px}\n", 'abaixo de 1200 px de quadro: só os ícones');
   tem("    @container (min-width:1200px){\n      .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta'}\n      .item.com-formas .lado-qtd .bt-hist{font-size:13px} .item.com-formas .lado-qtd .bt-hist::before{content:none}\n    }\n", 'no quadro bem largo: com o nome');

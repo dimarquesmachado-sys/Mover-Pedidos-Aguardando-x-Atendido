@@ -613,6 +613,9 @@
     .item.com-formas .formas>.bt-tirar{grid-column:8}
     .item.com-formas .fila{grid-column:2/9;grid-row:4;justify-self:start}
     .item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}
+    /* (04/12: o 🕘 Histórico aberto fica numa linha DELE, embaixo da ✏️ Contagem Total ou do ➡️ Mover aberto — na mesma linha,
+       um tapava o outro. Os dois abertos juntos, como no celular: quem digita a contagem pode olhar o que já foi lançado) */
+    .item.com-formas .formas>.forma.hi{grid-row:6}
     /* 02/12 (6) — o dono, com o print da posição na tela grande: "tenta dispor esses 3 botões mais alinhados centrais, ao invés
        de embaixo". Quando o quadro da posição é LARGO (900 px ou mais — a medida é a do quadro, não a da janela), os três
        botões saem da linha do "contado…" e ficam no meio da altura do produto, antes da quantidade; o nome, os códigos e o
@@ -1498,6 +1501,10 @@ async function historicoDoProduto(i, mais){
   const x = atual && atual.itens[i], s = sub(i), bt = $('local').querySelector('.item[data-i="' + i + '"] .bt-hist');
   if (!x || !s || !bt) return;
   const f = s.querySelector('.hi');
+  /* cada abrir, fechar e "Ver mais antigos" é uma vez nova DESTE quadro: a resposta de um pedido de antes (fecharam e abriram
+     de novo antes de ela chegar) não escreve — senão a 1ª página entrava duas vezes, e o "mais", que pula as linhas que estão
+     na tela, pulava lançamentos de verdade */
+  const vezQ = f.vezQuadro = (f.vezQuadro || 0) + 1;
   if (!mais && !f.hidden) { f.innerHTML = ''; f.hidden = true; bt.setAttribute('aria-expanded', 'false'); bt.focus(); return; }
   const vez = vezTela, cod = atual.endereco.codigo, ja = mais ? f.querySelectorAll('.hi-linha').length : 0;
   if (!mais) {
@@ -1507,15 +1514,15 @@ async function historicoDoProduto(i, mais){
   const tira = f.querySelector('.hi-mais'); if (tira) tira.remove();
   try {
     const j = await api('/localizacao-historico?sku=' + encodeURIComponent(x.sku) + '&limite=' + HIST_PROD + '&pular=' + ja + donoUrl(x));
-    /* a tela mudou (outra posição, outra busca) ou fecharam: a resposta não escreve em lugar nenhum */
-    if (vez !== vezTela || f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;
+    /* a tela mudou (outra posição, outra busca), fecharam ou pediram de novo: a resposta não escreve em lugar nenhum */
+    if (vezQ !== f.vezQuadro || vez !== vezTela || f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;
     const linhas = j.linhas || [];
     f.querySelector('.hi-lista').insertAdjacentHTML('beforeend', INV.historicoHtml(linhas, { quando, semProduto: true }));
     const total = f.querySelectorAll('.hi-linha').length;
     f.querySelector('.hi-msg').textContent = total ? '' : 'Nenhum lançamento deste produto ainda.';
     if (j.mais) f.insertAdjacentHTML('beforeend', '<button class="hi-mais" data-acao="hist-mais">Ver mais antigos</button>');
   } catch (e) {
-    if (vez !== vezTela || f.hidden || !f.isConnected) return;
+    if (vezQ !== f.vezQuadro || vez !== vezTela || f.hidden || !f.isConnected) return;
     f.querySelector('.hi-msg').textContent = '⚠️ ' + e.message;
     if (mais) f.insertAdjacentHTML('beforeend', '<button class="hi-mais" data-acao="hist-mais">Ver mais antigos</button>');   /* (pra tentar de novo) */
   }
