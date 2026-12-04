@@ -2509,14 +2509,17 @@ function alternarInstrucoes(bt){
    Sem resposta do servidor, ou com erro, nada muda: pergunta de novo depois. A sessão que caiu (meia-noite) também fica como
    era: quem leva pra tela de entrar é a próxima ação da pessoa (o api) — esta pergunta não recarrega por cima do que ela digita */
 const WMS_VERSAO = /*{{WMS_VERSAO}}*/'';
-/* ocupada = alguém pode ter algo pela metade: a caixa de confirmação, um quadro de Contagem ou Mover aberto, o produto escolhido
-   pra lançar, o "Mover daqui" aberto, a câmera aberta, ou um campo com o foco e algo digitado (menos o campo de bipar de cima,
-   que guarda o último bipe) */
+/* ocupada = alguém pode ter algo pela metade, À VISTA: a caixa de confirmação, um envio no ar (lançar, apagar, desfazer… —
+   a caixa já fechou, mas a resposta e o aviso do Bling chegam nesta página), o produto escolhido pra lançar (com a quantidade
+   a digitar), um quadro de Contagem ou Mover aberto, o "Mover daqui" aberto, a câmera aberta, ou um campo com o foco e algo
+   digitado (menos o campo de bipar de cima, que guarda o último bipe). Codex #1125: o que ficou aberto numa posição (ou num
+   produto) que a tela escondeu não conta — senão a tela nunca ficava livre */
+const visivel = (el) => !!(el && typeof el.getClientRects === 'function' && el.getClientRects().length);
 function telaOcupada(){
-  if (caixaAberta || escolhido) return true;
-  if (document.querySelector('.forma.ct:not([hidden]),.forma.mv:not([hidden]),#produto .sub .painel,#camQuadro:not([hidden])')) return true;
+  if (caixaAberta || enviando) return true;
+  for (const el of document.querySelectorAll('#escolha .lancar-prod,.forma.ct:not([hidden]),.forma.mv:not([hidden]),#produto .sub .painel,#camQuadro:not([hidden])')) if (visivel(el)) return true;
   const ae = document.activeElement;
-  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '') && String(ae.value || '').trim());
+  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '') && String(ae.value || '').trim() && visivel(ae));
 }
 const AVISO_F5 = '🔄 Saiu versão nova do Mapeamento — puxe a tela pra baixo (ou aperte F5) pra atualizar';
 function avisoVersao(txt){
