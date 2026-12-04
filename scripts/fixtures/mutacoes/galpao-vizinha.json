@@ -225,8 +225,8 @@
   {
    "nome": "l27 a peça da vizinha estourando derruba o pedido",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo); }\n    catch (e) { return { st: 500, corpo: { ok: false, erro: String((e && e.message) || e).slice(0, 160) } }; }",
-   "para": "    return await v.local.atender(quem, rota, method, params, corpo);"
+   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse); }\n    catch (e) { return { st: 500, corpo: { ok: false, erro: String((e && e.message) || e).slice(0, 160) } }; }",
+   "para": "    return await v.local.atender(quem, rota, method, params, corpo, posse);"
   },
   {
    "nome": "l28 a ficha que estoura derruba a posição",
@@ -243,8 +243,8 @@
   {
    "nome": "l30 quem lançou na vizinha não é o da sessão",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const r = await daVizinha(v, quem, rota, method, params, corpo);",
-   "para": "const r = await daVizinha(v, '', rota, method, params, corpo);"
+   "de": "const r = await daVizinha(v, quem, rota, method, params, corpo, posse);",
+   "para": "const r = await daVizinha(v, '', rota, method, params, corpo, posse);"
   },
   {
    "nome": "l31 a peça não se oferece pra vizinha",

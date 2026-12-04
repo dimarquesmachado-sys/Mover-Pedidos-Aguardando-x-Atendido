@@ -303,8 +303,8 @@
   {
    "nome": "d7 o \"Sim\" manda outra quantidade (não zero)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 0 }, dono(x)));\n      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '",
-   "para": "      const j = await api('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 1 }, dono(x)));\n      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '"
+   "de": "      const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 0 }, dono(x)));\n      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '",
+   "para": "      const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd: 1 }, dono(x)));\n      mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */\n      await recarregar('✅ ' + x.sku + ' tirado de '"
   },
   {
    "nome": "d8 produto que não está na lista abre a caixa (e quebra)",
@@ -333,14 +333,14 @@
   {
    "nome": "e3 Mover da posição: a tela mudou com a caixa aberta e move assim mesmo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: cod,",
-   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: cod,"
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod,"
   },
   {
    "nome": "e4 Mover daqui: a tela mudou com a caixa aberta e move assim mesmo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,",
-   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await api('/localizacao-mover', Object.assign({ de: l.endereco,"
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco,"
   },
   {
    "nome": "e5 a caixa do mover diz \"ficam\" o que tinha (não o que sobra)",

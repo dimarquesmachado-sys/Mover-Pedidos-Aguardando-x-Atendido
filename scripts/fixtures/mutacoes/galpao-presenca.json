@@ -22,8 +22,8 @@
   {
    "nome": "q3 ninguém sai sozinho (o celular bloqueado fica pra sempre)",
    "arquivo": "lib/galpao-presenca.js",
-   "de": "function limpar(agora) { for (const [k, x] of ondeEsta) if (agora - x.visto > TTL_MS) ondeEsta.delete(k); }",
-   "para": "function limpar(agora) { }"
+   "de": "  for (const [k, x] of ondeEsta) if (agora - x.visto > TTL_MS) ondeEsta.delete(k);\n",
+   "para": ""
   },
   {
    "nome": "q4 o reaviso zera o há quanto tempo",
@@ -70,14 +70,14 @@
   {
    "nome": "q11 a rota não confere a posição",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const e = enderecoCadastrado(b.codigo);\n      if (e.erro) { json(res, e.st || 400, { ok: false, erro: e.erro }); return true; }\n      const outros = Pres.estou({ codigo: e.endereco.codigo,",
-   "para": "      const e = { endereco: { codigo: String(b.codigo || '').toUpperCase() } };\n      const outros = Pres.estou({ codigo: e.endereco.codigo,"
+   "de": "      const e = enderecoCadastrado(b.codigo);\n      if (e.erro) { json(res, e.st || 400, { ok: false, erro: e.erro }); return true; }\n      const r = Pres.estou({ codigo: e.endereco.codigo,",
+   "para": "      const e = { endereco: { codigo: String(b.codigo || '').toUpperCase() } };\n      const r = Pres.estou({ codigo: e.endereco.codigo,"
   },
   {
    "nome": "q12 a rota sem a empresa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const outros = Pres.estou({ codigo: e.endereco.codigo, empresa: EU, quem,",
-   "para": "const outros = Pres.estou({ codigo: e.endereco.codigo, empresa: '', quem,"
+   "de": "const r = Pres.estou({ codigo: e.endereco.codigo, empresa: EU, quem,",
+   "para": "const r = Pres.estou({ codigo: e.endereco.codigo, empresa: '', quem,"
   },
   {
    "nome": "q13 a página não avisa ao abrir",
@@ -88,13 +88,13 @@
   {
    "nome": "q14 a página não reavisa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (cod !== presencaEm || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();",
+   "de": "    if (cod !== presencaEm || presencaOutros.length || !presencaDono || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();",
    "para": "    if (cod !== presencaEm) avisarPresenca();"
   },
   {
    "nome": "q15 reavisa a cada tique (15 s)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (cod !== presencaEm || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();",
+   "de": "    if (cod !== presencaEm || presencaOutros.length || !presencaDono || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();",
    "para": "    avisarPresenca();"
   },
   {
@@ -124,14 +124,14 @@
   {
    "nome": "q20 a resposta velha pinta a posição nova",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezPresenca || posicaoAberta() !== cod) return;",
-   "para": "    if (posicaoAberta() !== cod) return;"
+   "de": "    if (vez !== vezPresenca || !aqui) {",
+   "para": "    if (!aqui) {"
   },
   {
    "nome": "q21 a volta à vista não avisa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); }",
-   "para": "if (!tudoEmVoo) carregarTudo('vista'); }"
+   "de": "if (posicaoAberta()) { marcarParaAtualizar(posicaoAberta()); avisarPresenca(); } }",
+   "para": "}"
   },
   {
    "nome": "q22 o card redesenhado perde a linha",
@@ -154,7 +154,7 @@
   {
    "nome": "q25 a linha não esconde sem ninguém",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  el.hidden = !o.length;\n}",
+   "de": "  el.hidden = !h;\n}",
    "para": "  el.hidden = false;\n}"
   },
   {

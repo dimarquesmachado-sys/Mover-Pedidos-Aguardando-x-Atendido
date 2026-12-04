@@ -429,15 +429,16 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.ok(HTML.includes("api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q))") && !/api\('\/buscar-produto(-nome)?\?q=/.test(HTML), 'nenhuma busca do WMS ficou só com a empresa');
   /* todo pedido de um produto leva a dona dele (dono(x) devolve { empresa } só quando o produto é da vizinha) */
   assert.ok(HTML.includes("const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});") && HTML.includes("const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');"));
-  assert.strictEqual((HTML.match(/api\('\/localizacao-definir', Object\.assign\(\{[^;]*\}, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');
-  assert.strictEqual((HTML.match(/api\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
-  assert.ok(HTML.includes("api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
+  /* (04/12 (2): os lançamentos passam pelo apiComPosse — a posição que está com outra pessoa pergunta se tira) */
+  assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-definir', Object\.assign\(\{[^;]*\}, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');
+  assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
+  assert.ok(HTML.includes("apiComPosse('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
     HTML.includes("api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))"), 'desfazer, tentar o Bling de novo e onde está');
   /* (03/12) TODO pedido do onde-está leva a dona — o lançar, o buscar e o que completa o "em pedidos" sozinho: um "includes" só
      passava com um deles sem ela (o mesmo texto aparece em mais de um lugar) */
   assert.strictEqual(HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku)").length - 1, HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p)").length - 1, 'todo onde-está com a dona');
   assert.ok(HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p)").length - 1 >= 3 && !/'\/localizacao-produto\?sku=' \+ (?!encodeURIComponent\(p\.sku\))/.test(HTML), 'os três lugares, e nenhum com outro código');
-  assert.ok(!/api\('\/localizacao-(definir|mover|bling)', \{/.test(HTML) && !HTML.includes("api('/localizacao-desfazer', { id"), 'nenhum pedido de produto ficou sem a dona');
+  assert.ok(!/(?:api|apiComPosse)\('\/localizacao-(definir|mover|bling)', \{/.test(HTML) && !/(?:api|apiComPosse)\('\/localizacao-desfazer', \{ id/.test(HTML), 'nenhum pedido de produto ficou sem a dona');
   /* o "já contado AQUI" e o fechar do ↩️ não confundem o mesmo SKU/id das duas empresas */
   assert.ok(HTML.includes("String(p.sku || '').toUpperCase() && mesmoDono(x, p));") && HTML.includes("const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;"));
   /* o selo com o nome da empresa, escapado, em todo lugar que o produto aparece */
@@ -496,6 +497,26 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.ok(/<li><b>Produto da outra empresa do galpão<\/b>/.test(HTML), 'as instruções ensinam');
   /* no celular o resultado da busca (agora com as duas empresas) cabe: o produto na linha inteira, a 🏷️ embaixo */
   assert.ok(HTML.includes('@media (max-width:600px){ .opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao="escolher"]{flex:1 1 100%} .opcao-produto>.etq-produto{margin:0 0 6px auto} }'));
+
+  /* 04/12 (2) — A POSSE no produto da vizinha (Codex #1130): a conferência é na tela de quem lança (a pessoa desta empresa)
+     e vai junto até a contagem da vizinha — se a pergunta de kit ao Bling DELA esperou e nesse meio outra pessoa pegou a
+     posição, o lançamento é recusado na hora de gravar */
+  { const Pres = require('../lib/galpao-presenca'); Pres._zerar();
+    let soltarKit = null;
+    const goodK = empresa('good', { ehKitNoBling: async () => { await new Promise((ok) => { soltarKit = ok; }); return { kit: false, sabido: true }; } });
+    V.registrar('good', 'local', { atender: goodK.h.atender });
+    await gira.pedir('POST', '/localizacao-presenca', { codigo: 'A-01-02-01' }, { quem: 'joao' });
+    await gira.pedir('POST', '/localizacao-presenca', { codigo: 'A-01-02-01' }, { quem: 'maria' });
+    const pend = gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GOOD-NOVO', qtd: 3, empresa: 'good' }, { quem: 'joao' });
+    for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
+    assert.ok(soltarKit, 'o lançamento do joao (produto da GOOD) esperando o Bling da GOOD');
+    const m = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GIRA-1', qtd: 1, tirar: [{ codigo: 'A-01-02-01', quem: 'joao', empresa: 'girassol' }] }, { quem: 'maria' });
+    assert.strictEqual(m.st, 200, 'nesse meio, a maria tirou o joao e gravou');
+    soltarKit();
+    const r = await pend;
+    assert.deepStrictEqual([r.st, r.corpo && r.corpo.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'maria', empresa: 'girassol' }]], 'o do joao, na contagem da GOOD: recusado na hora de gravar');
+    assert.ok(!Object.keys(goodK.contado()).some((k) => /GOOD-NOVO/.test(k)), 'e nada foi gravado na GOOD');
+    V.registrar('good', 'local', { atender: good.h.atender }); Pres._zerar(); }
 
   _fim = true;
   console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');

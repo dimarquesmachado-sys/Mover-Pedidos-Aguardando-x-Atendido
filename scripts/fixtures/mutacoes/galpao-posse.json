@@ -1,0 +1,312 @@
+{
+ "origem": "Tirar quem está na posição pra lançar (04/12 — o dono: \"quando o Lucas já está na posição, daí o Adriano entra na mesma, aparecer pro Adriano um quadro, caso quiser lançar, retire Lucas da posição, Confirma? … O lucas recebe o aviso q saiu foi chutado da posição pelo Adriano\"; \"1 sim. 2 ok tb\": o Mover pela busca e o Desfazer perguntam também)",
+ "_nota": "lib/galpao-presenca (a posse), rotas-galpao-local (a recusa 409 / o tirar), localizacao.html (apiComPosse, a caixa, a linha, o aviso, os números de agora)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-presenca.js",
+  "scripts/teste-galpao-vizinha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 quem chega depois também fica com a posição",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  if (!d && presenteEm(k, codigo)) { posse.set(codigo, k); d = k; }",
+   "para": "  if (presenteEm(k, codigo)) { posse.set(codigo, k); d = k; }"
+  },
+  {
+   "nome": "p2 ninguém esbarra no dono",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "    if (d && d !== k) r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: ondeEsta.get(d).empresa });",
+   "para": "    if (false) r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: ondeEsta.get(d).empresa });"
+  },
+  {
+   "nome": "p3 tirar sem o aviso",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "    if (d && d !== k) ondeEsta.get(d).tirado = { por: quem, codigo: c };\n",
+   "para": ""
+  },
+  {
+   "nome": "p4 tirar não passa a posição",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "    if (presenteEm(k, c)) posse.set(c, k); else posse.delete(c);",
+   "para": "    posse.delete(c);"
+  },
+  {
+   "nome": "p5 o aviso de quem tirou repete",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  if (eu) { eu.tirado = null; eu.mudou = null; }",
+   "para": "  if (eu) { eu.mudou = null; }"
+  },
+  {
+   "nome": "p7 o servidor não confere a posse",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (method === 'POST' && POSSE_ROTAS.indexOf(rota) >= 0) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "p8 o desfazer não confere",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover', '/localizacao-desfazer'];",
+   "para": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover'];"
+  },
+  {
+   "nome": "p9 o mover só confere a origem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-mover') return [corpo.de, corpo.para];",
+   "para": "    if (rota === '/localizacao-mover') return [corpo.de];"
+  },
+  {
+   "nome": "p10 confirmar qualquer pessoa vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const confirmou = oc.every(",
+   "para": "        const confirmou = conf.length > 0 || oc.every("
+  },
+  {
+   "nome": "p11 confirmou e não tira",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        Pres.tomar(oc.map((x) => x.codigo), pessoa);\n",
+   "para": ""
+  },
+  {
+   "nome": "p12 o desfazer não acha as posições",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    return alvo ? (alvo.celulas || []).map((c) => c.endereco) : [];",
+   "para": "    return [];"
+  },
+  {
+   "nome": "p13 o código da etiqueta (LOC-) escapa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ".map((c) => { const b = G.buscar(c); return b.ok && b.endereco ? b.endereco.codigo : null; }).filter(Boolean);",
+   "para": ".map((c) => String(c || '')).filter(Boolean);"
+  },
+  {
+   "nome": "p14 a recusa não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!oc) throw e;\n    if (!(await perguntarTirar(oc)))",
+   "para": "    throw e;\n    if (!(await perguntarTirar(oc)))"
+  },
+  {
+   "nome": "p15 manda de novo sem o tirar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = await api(caminho, Object.assign({}, corpo, { tirar: oc }));",
+   "para": "    const j = await api(caminho, Object.assign({}, corpo));"
+  },
+  {
+   "nome": "p16 o Cancelar manda assim mesmo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!(await perguntarTirar(oc))) throw new Error(",
+   "para": "    if (!(await perguntarTirar(oc)) && false) throw new Error("
+  },
+  {
+   "nome": "p17 a linha sem de quem é a posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!presencaDono && d) return (t ?",
+   "para": "  if (false) return (t ?"
+  },
+  {
+   "nome": "p18 o aviso de quem tirou some no reaviso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!j.tirado_por && presencaDono) presencaTirado = null;",
+   "para": "    presencaTirado = j.tirado_por || null;"
+  },
+  {
+   "nome": "p19 os números não se atualizam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);\n  } catch (e) { /* fica como estava",
+   "para": "    void cod;\n  } catch (e) { /* fica como estava"
+  },
+  {
+   "nome": "p20 atualiza por cima do que a pessoa faz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (atualizandoPosicao || telaOcupada()) return;   /* (ocupada: fica pendente — posicaoParaAtualizar) */",
+   "para": "  if (atualizandoPosicao) return;"
+  },
+  {
+   "nome": "p21 com outra pessoa, o tique não avisa sempre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (cod !== presencaEm || presencaOutros.length || !presencaDono || ++tiquesPresenca",
+   "para": "if (cod !== presencaEm || ++tiquesPresenca"
+  },
+  {
+   "nome": "p22 o erro sem a resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.resposta = j; throw x; }",
+   "para": "throw x; }"
+  },
+  {
+   "nome": "p23 tirou e a linha não se atualiza",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    avisarPresenca();   /* (a linha 👤 de agora: a posição passou pra quem tirou) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p24 o Cancelar da caixa não avisa quem perguntou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c.nao) c.nao();\n",
+   "para": ""
+  },
+  {
+   "nome": "p25 ir pro prédio não avisa que saiu (só no tique)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "carregarTudo('toque');   /* 04/12: desenhou com o que tinha; a resposta nova corrige (o lançamento de outro celular) */\n  largouPosicao();",
+   "para": "carregarTudo('toque');   /* 04/12: desenhou com o que tinha; a resposta nova corrige (o lançamento de outro celular) */"
+  },
+  {
+   "nome": "p26 ir pra rua não avisa que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "carregarTudo('toque');   /* 04/12: os números da rua de agora */\n  largouPosicao();",
+   "para": "carregarTudo('toque');   /* 04/12: os números da rua de agora */"
+  },
+  {
+   "nome": "p27 ir pro produto não avisa que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('local').hidden = true; atual = null; largouPosicao();",
+   "para": "$('local').hidden = true; atual = null;"
+  },
+  {
+   "nome": "p28 fechar não avisa que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  detalheEm(null); marcar();\n  largouPosicao();\n}",
+   "para": "  detalheEm(null); marcar();\n}"
+  },
+  {
+   "nome": "p29 o celular bloqueado continua na posição (até 2 min)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " else if (document.visibilityState === 'hidden') sairDaPresenca(); });",
+   "para": " });"
+  },
+  {
+   "nome": "p30 o texto longo de volta (3 linhas no celular)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "' o tirou da posição.' + (presencaTirado !== presencaDonoQuem",
+   "para": "' tirou você desta posição' + (presencaTirado !== presencaDonoQuem"
+  },
+  {
+   "nome": "p31 contar sem reconferir na hora de gravar (Codex #1130: a pergunta de kit esperou)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (posseMudou(res, posse)) return true;   /* (Codex #1130: a pergunta de kit esperou o Bling — a posição pode ter mudado de mão) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p32 a vizinha sem a reconferência",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse); }",
+   "para": "    try { return await v.local.atender(quem, rota, method, params, corpo); }"
+  },
+  {
+   "nome": "p33 a reconferência sem a pessoa (nunca recusa)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      posse = { codigos, empresa: EU, quem };\n",
+   "para": ""
+  },
+  {
+   "nome": "p34 a atualização ocupada não fica pendente (Codex #1130)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);   /* (Codex #1130: a atualização que ficou pendente, com a tela livre agora) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p35 a pendente sai mesmo sem atualizar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (aqui && (j.tirado_por || j.mudou_por)) marcarParaAtualizar(cod);",
+   "para": "    if (aqui && (j.tirado_por || j.mudou_por)) atualizarPosicao(cod);"
+  },
+  {
+   "nome": "p36 bloquear e desbloquear perde a pendente",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (posicaoParaAtualizar !== cod) posicaoParaAtualizar = null;",
+   "para": "posicaoParaAtualizar = null;"
+  },
+  {
+   "nome": "p37 ficou ocupada enquanto vinha e redesenha por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */",
+   "para": "    if (vez !== vezTela || posicaoAberta() !== cod || !j.endereco) return;"
+  },
+  {
+   "nome": "p39 depois de gravar ninguém fica sabendo (Codex #1130)",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  for (const [kk, x] of ondeEsta) if (kk !== k && cs.has(x.codigo)) x.mudou = { por: quem, codigo: x.codigo };\n",
+   "para": ""
+  },
+  {
+   "nome": "p40 quem gravou também recebe o aviso",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "if (kk !== k && cs.has(x.codigo)) x.mudou =",
+   "para": "if (cs.has(x.codigo)) x.mudou ="
+  },
+  {
+   "nome": "p41 o aviso de mudou repete",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  if (eu) { eu.tirado = null; eu.mudou = null; }",
+   "para": "  if (eu) { eu.tirado = null; }"
+  },
+  {
+   "nome": "p42 o contar não avisa que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        avisarQueLancou(posse);\n        /* a foto do Bling desta contagem",
+   "para": "        /* a foto do Bling desta contagem"
+  },
+  {
+   "nome": "p43 o mover não avisa que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      avisarQueLancou(posse);\n      json(res, 200, Object.assign(r, { bling: await blingDaResposta(body.sku, quem) }));",
+   "para": "      json(res, 200, Object.assign(r, { bling: await blingDaResposta(body.sku, quem) }));"
+  },
+  {
+   "nome": "p44 o desfazer não avisa que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      avisarQueLancou(posse);\n      json(res, 200, Object.assign(r, { bling: await blingDaResposta(r.sku, quem) }));",
+   "para": "      json(res, 200, Object.assign(r, { bling: await blingDaResposta(r.sku, quem) }));"
+  },
+  {
+   "nome": "p45 a página ignora o mudou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (aqui && (j.tirado_por || j.mudou_por)) marcarParaAtualizar(cod);",
+   "para": "    if (aqui && j.tirado_por) marcarParaAtualizar(cod);"
+  },
+  {
+   "nome": "p46 a confirmação sem a empresa (o Lucas da Girassol tira o da GOOD)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": " && String(c.empresa || '') === x.empresa));",
+   "para": "));"
+  },
+  {
+   "nome": "p47 a recusa sem a empresa de quem está",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: ondeEsta.get(d).empresa });",
+   "para": "r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: '' });"
+  },
+  {
+   "nome": "p48 o aviso que chegou no meio da atualização se perde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (posicaoParaAtualizar === cod && ger === geracaoAtualizar) posicaoParaAtualizar = null;",
+   "para": "    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;"
+  },
+  {
+   "nome": "p49 a pendente não busca de novo logo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (atualizou && posicaoParaAtualizar === cod) atualizarPosicao(cod);   /* o aviso que chegou no meio: de novo, já */\n",
+   "para": ""
+  },
+  {
+   "nome": "p50 o aviso da resposta atrasada se perde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (aqui && (j.tirado_por || j.mudou_por)) { pintarPresenca(); atualizarPosicao(cod); }\n",
+   "para": ""
+  },
+  {
+   "nome": "p51 a volta à vista não pede a posição de agora (Codex #1130)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (posicaoAberta()) { marcarParaAtualizar(posicaoAberta()); avisarPresenca(); }",
+   "para": "if (posicaoAberta()) { avisarPresenca(); }"
+  },
+  {
+   "nome": "p52 a atualização pelo api() (a sessão caída recarrega a página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = await posicaoSemRecarregar(cod);",
+   "para": "    const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));"
+  }
+ ]
+}

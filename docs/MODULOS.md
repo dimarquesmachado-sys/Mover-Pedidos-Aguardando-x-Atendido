@@ -31,7 +31,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/galpao-historico.js` — o histórico dos lançamentos do galpão: um arquivo por empresa, só de acrescentar, lido do fim, com filtro e página.
 - `lib/galpao-planta.js` — a planta do galpão: cada rua, cada prédio, quantos níveis e apartamentos (com o que o admin mudou pelo painel por cima).
 - `lib/galpao-planta-ajustes.js` — o que o admin mudou na planta pela tela (medidas de prédio, prédio novo no fim do lado): lê, confere e grava em /data.
-- `lib/galpao-presenca.js` — 👤 quem está em cada posição do galpão agora (04/12): a página do Mapeamento avisa ao abrir a posição e reavisa; a resposta é quem MAIS está nela. Na memória, uma só pras duas empresas; sem aviso por 2 min, sai. Só aviso, não trava nada.
+- `lib/galpao-presenca.js` — 👤 quem está em cada posição do galpão agora (04/12): a página do Mapeamento avisa ao abrir a posição e reavisa; a resposta é quem MAIS está nela. Na memória, uma só pras duas empresas; sem aviso por 2 min, sai. E a posse: a posição é de quem chegou primeiro — lançar nela pede pra tirar quem está com ela (rotas-galpao-local recusa até confirmar), e quem foi tirado recebe o aviso.
 - `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.
 - `lib/importar-pedido-ml.js` — importa no Bling uma venda do ML que não chegou (usado pelo conserto do canário).
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.
