@@ -75,6 +75,20 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   const gira = empresa('girassol'), good = empresa('good');
   V.registrar('girassol', 'local', { atender: gira.h.atender }); V.registrar('good', 'local', { atender: good.h.atender });
   assert.strictEqual(typeof gira.h.atender, 'function', 'a peça se oferece pra vizinha');
+  /* 04/12 — a TELA diz de quem ela é quando o galpão é dividido (o selo do produto daqui): a rota põe a casa — o id e o nome
+     curto da ficha (rotas-operacao › empresaNome) — no INV.casa(...) da página; sem a vizinha, null (o daqui sem selo) */
+  { const tela = async (extra) => {
+      const t = empresa('girassol', Object.assign({ marca: { LOGO: 'data:,', PREFIXO: '/girassol', NOME: 'Magazine Girassol' }, empresaNome: 'Girassol' }, extra));
+      const res = { writeHead(st) { this.st = st; }, end(c) { this.c = c; } };
+      await t.h({ headers: { cookie: 'u=joao' } }, res, new URL('http://x/girassol/localizacao'), 'GET');
+      const m = /\nINV\.casa\((.*)\);   \/\* 04\/12/.exec(res.c || '');
+      return [res.st, m ? m[1] : 'sem INV.casa'];
+    };
+    assert.deepStrictEqual(await tela(), [200, '{"id":"girassol","nome":"Girassol"}'], 'com a vizinha: a casa na tela');
+    assert.deepStrictEqual(await tela({ vizinha: () => null }), [200, 'null'], 'sem a vizinha: null');
+    assert.deepStrictEqual(await tela({ empresaNome: undefined }), [200, '{"id":"girassol","nome":"girassol"}'], 'sem o nome curto: o id');
+    assert.deepStrictEqual(await tela({ empresaNome: '</script><b>' }), [200, '{"id":"girassol","nome":"\\u003c/script>\\u003cb>"}'], 'o nome não fecha o <script>');
+    assert.ok(fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8').includes("    empresaNome: cfg.nomeCurto,   /* 04/12"), 'rotas-operacao entrega o nome curto da ficha'); }
 
   /* o estoquista da GIRASSOL lança um produto da Girassol e um da GOOD na mesma posição */
   let r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GIRA-1', qtd: 5, produto: { nome: 'Lixa da Girassol', ean: '7890000000011' } });
@@ -429,7 +443,23 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* o selo com o nome da empresa, escapado, em todo lugar que o produto aparece */
   const INV = require('../lib/checkout/painel/inventario-galpao.js');
   assert.deepStrictEqual([INV.selo({ sku: 'A' }), INV.selo(null), INV.selo({ empresa: 'good', empresa_nome: 'GOOD' }), INV.selo({ empresa: 'g"<' })],
-    ['', '', '<span class="selo-emp" title="produto da GOOD">GOOD</span> ', '<span class="selo-emp" title="produto da g&quot;&lt;">g&quot;&lt;</span> ']);
+    ['', '', '<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> ', '<span class="selo-emp" data-emp="g&quot;&lt;" title="produto da g&quot;&lt;">g&quot;&lt;</span> ']);
+  /* 04/12 — o selo do produto DAQUI (o dono: "e o tagzinho da GIRASSOL … pq no da girassol não aparece?"): com a tela dizendo
+     de quem é (galpão dividido), o produto sem dona leva o selo da casa; o da vizinha continua com o dela; a cor é da dona
+     (data-emp). Sem a casa (sem vizinha), nada muda */
+  { assert.deepStrictEqual(INV.casa({ id: 'girassol', nome: 'Girassol' }), { id: 'girassol', nome: 'Girassol' });
+    assert.deepStrictEqual([INV.selo({ sku: 'A' }), INV.selo({ empresa: 'good', empresa_nome: 'GOOD' }), INV.selo(null)],
+      ['<span class="selo-emp" data-emp="girassol" title="produto da Girassol">Girassol</span> ', '<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> ', ''], 'na tela da Girassol: o dela e o da GOOD');
+    INV.casa({ id: 'good', nome: 'GOOD' });
+    assert.deepStrictEqual([INV.selo({ sku: 'A' }), INV.selo({ empresa: 'girassol', empresa_nome: 'Girassol' })],
+      ['<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> ', '<span class="selo-emp" data-emp="girassol" title="produto da Girassol">Girassol</span> '], 'na tela da GOOD: o mesmo selo em cada produto');
+    { const ix = INV.indexar([{ sku: 'GOOD-1', nome: 'Disco', locais: [{ endereco: 'A-01-01-01', qtd: 2 }] }]);
+      assert.ok(/<span class="ids"><span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD<\/span> SKU GOOD-1/.test(INV.listaItens(ix, ['A-01-01-01'])), 'a lista do prédio com o selo da casa');
+      assert.ok(/<span class="selo-emp" data-emp="good"[^>]*>GOOD<\/span> <span class="id">SKU GOOD-1/.test(INV.historicoHtml([{ id: '1', tipo: 'contagem', quando: 'x', quem: 'joao', sku: 'GOOD-1', nome: 'Disco', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 2 }] }], {})), 'o histórico também'); }
+    assert.strictEqual(INV.casa({ id: 'good' }), null, 'casa sem nome: nenhuma');
+    assert.deepStrictEqual([INV.casa(null), INV.selo({ sku: 'A' })], [null, ''], 'sem a casa (sem vizinha): o daqui sem selo, como antes'); }
+  /* a cor é da empresa: a Girassol no amarelo dela, as outras no roxo de sempre */
+  assert.ok(HTML.includes('  .selo-emp[data-emp="girassol"]{background:var(--girassol);color:#1a1406}\n') && /\.selo-emp\{[^}]*background:#9aa6ff/.test(HTML), 'Girassol amarelo, as outras roxo');
   assert.ok((HTML.match(/' \+ selo\([xp]\) \+ 'SKU '/g) || []).length >= 5 && HTML.includes('.selo-emp{display:inline-block;'), 'a posição, a busca, o escolhido, o produto e a caixa de confirmação');
   { const ix = INV.indexar([{ sku: 'GIRA-1', nome: 'Lixa', locais: [{ endereco: 'A-01-01-01', qtd: 5 }] }, { sku: 'GOOD-9', nome: 'Disco', empresa: 'good', empresa_nome: 'GOOD', locais: [{ endereco: 'A-01-01-01', qtd: 3 }] }]);
     assert.deepStrictEqual(ix.porEnd['A-01-01-01'].map((x) => [x.sku, x.empresa, x.empresa_nome]), [['GOOD-9', 'good', 'GOOD'], ['GIRA-1', undefined, undefined]]);

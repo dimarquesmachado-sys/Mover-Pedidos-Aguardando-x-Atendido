@@ -39,8 +39,8 @@
   {
    "nome": "t6 localização: o Aprovar sem olhar a sessão",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "{ admin: typeof ctx.souAdmin === 'function' && ctx.souAdmin(quem) === true }",
-   "para": "{ admin: true }"
+   "de": "{ admin: typeof ctx.souAdmin === 'function' && ctx.souAdmin(quem) === true, casa }",
+   "para": "{ admin: true, casa }"
   },
   {
    "nome": "t7 lista de admins vazia vira admin",
