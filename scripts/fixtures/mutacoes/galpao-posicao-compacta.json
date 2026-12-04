@@ -183,14 +183,14 @@
   {
    "nome": "p30 o toque em Bipar não leva o foco pro campo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "verModo(bm.dataset.modo); if (bm.dataset.modo === 'bipar') $('fIr').focus(); return; }",
-   "para": "verModo(bm.dataset.modo); return; }"
+   "de": "    verModo(bm.dataset.modo); if (bm.dataset.modo === 'bipar') $('fIr').focus();\n",
+   "para": "    verModo(bm.dataset.modo);\n"
   },
   {
    "nome": "p31 qualquer aba rouba o foco pro campo de bipar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (bm.dataset.modo === 'bipar') $('fIr').focus(); return; }",
-   "para": "$('fIr').focus(); return; }"
+   "de": "if (bm.dataset.modo === 'bipar') $('fIr').focus();\n    if (['planta'",
+   "para": "$('fIr').focus();\n    if (['planta'"
   },
   {
    "nome": "p32 a aba do mapa volta a se chamar Planta",

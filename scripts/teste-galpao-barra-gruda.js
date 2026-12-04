@@ -42,16 +42,17 @@ assert.strictEqual(css.split(GRUDA).length, 2, 'a barra gruda no alto, com o fun
 const IR = fn(/\nasync function ir\(\)\{\n[\s\S]*?\n\}\n/, 'o ir()');
 function rodarIr(texto, oque) {
   const chamadas = [];
-  const f = new Function('lerCampo', '$', 'guardarLido', 'detalheEm', 'ehPosicao', 'abrirLocal', 'plantaPronta', 'INV', 'planta', 'abrirPredio', 'descerProPredio', 'abrirGrupo', 'M', 'ondeEsta', 'descerProProduto', 'vezTela',
+  const f = new Function('lerCampo', '$', 'guardarLido', 'detalheEm', 'ehPosicao', 'abrirLocal', 'plantaPronta', 'INV', 'planta', 'abrirPredio', 'descerProPredio', 'abrirGrupo', 'M', 'ondeEsta', 'descerProProduto', 'vezTela', 'carregarTudo',
     IR + 'return ir();');
   return f(() => texto, () => ({}), () => {}, () => {}, (t) => /^LOC-/.test(t), (t) => chamadas.push('local ' + t), Promise.resolve(), { interpretar: (t) => (t === 'A-02' ? { tipo: 'predio', codigo: 'A-02' } : t === 'A' ? { tipo: 'rua', rua: 'A' } : null) }, [],
     (c) => chamadas.push('predio ' + c), () => chamadas.push('desce predio'), () => chamadas.push('rua'), { grupo: () => [] },
-    async (t) => { chamadas.push('produto ' + t); return oque; }, () => chamadas.push('desce produto'), 0).then(() => chamadas);
+    async (t) => { chamadas.push('produto ' + t); return oque; }, () => chamadas.push('desce produto'), 0, (m) => chamadas.push('estoque contado ' + m)).then(() => chamadas);
 }
 (async () => {
-  assert.deepStrictEqual(await rodarIr('KJDD-E-538-PRETO-4', { ok: true }), ['produto KJDD-E-538-PRETO-4', 'desce produto'], 'achou: desce até o produto');
-  assert.deepStrictEqual(await rodarIr('X', { ok: false, velha: true }), ['produto X'], 'a busca velha (outra coisa já na tela) não mexe na tela');
-  assert.deepStrictEqual(await rodarIr('X', { ok: false, erro: 'caiu' }), ['produto X'], 'não achou: não mexe');
+  /* (04/12: a busca do produto pede também o estoque contado de agora — as cores da planta) */
+  assert.deepStrictEqual(await rodarIr('KJDD-E-538-PRETO-4', { ok: true }), ['estoque contado toque', 'produto KJDD-E-538-PRETO-4', 'desce produto'], 'achou: desce até o produto');
+  assert.deepStrictEqual(await rodarIr('X', { ok: false, velha: true }), ['estoque contado toque', 'produto X'], 'a busca velha (outra coisa já na tela) não mexe na tela');
+  assert.deepStrictEqual(await rodarIr('X', { ok: false, erro: 'caiu' }), ['estoque contado toque', 'produto X'], 'não achou: não mexe');
   assert.deepStrictEqual(await rodarIr('LOC-A-02-01-01', { ok: true }), ['local LOC-A-02-01-01'], 'a posição segue o caminho dela');
   assert.deepStrictEqual(await rodarIr('A-02', { ok: true }), ['predio A-02', 'desce predio'], 'o prédio também');
   assert.deepStrictEqual(await rodarIr('A', { ok: true }), ['rua', 'desce predio'], 'e a rua');
@@ -103,7 +104,7 @@ function rodarIr(texto, oque) {
 
   /* ── F ── só a busca do campo desce */
   assert.deepStrictEqual(fonte.split('descerProProduto()').length - 1, 2, 'o descer: a função e o ir() — mais ninguém (o recarregar depois de mover não rola)');
-  assert.ok(IR.includes("  else if ((await ondeEsta(t)).ok) descerProProduto();"), 'no ir(), depois do produto achado');
+  assert.ok(IR.includes("    if ((await ondeEsta(t)).ok) descerProProduto();"), 'no ir(), depois do produto achado');
 
   console.log('ok — a busca desce até o produto achado; na tela larga a barra de cima gruda no alto, e o que desce para embaixo dela');
 })().catch((e) => { console.error(e); process.exit(1); });

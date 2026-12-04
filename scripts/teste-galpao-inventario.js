@@ -803,8 +803,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     await folga();
     assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.') && av.hidden && av.innerHTML === '' && t.el('resumoTudo').textContent === '3 produtos contados', 'Tentar de novo: os números'); }
   /* recarregar depois de gravar e falhar: os números de antes saem (podem ser de antes do movimento) */
-  { let n = 0;
-    const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 2 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
+  { let n = 0;   /* (o 1º pedido é o da abertura da página, o 2º o do toque no prédio — 04/12 —, o 3º o de depois de gravar) */
+    const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 3 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
     t.caixa.abrirPredio('A-02');
     assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.'));
     await t.caixa.carregarTudo();
@@ -1200,7 +1200,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l58 \(/.test(HTML)); }
+    assert.ok(/· build l59 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -2269,6 +2269,95 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* o aviso na página e o estilo */
     assert.ok(HTML.includes('<div id="avisoVersao" role="status" hidden><span id="avisoVersaoTxt"></span><button type="button" data-acao="atualizar-versao">🔄 Atualizar agora</button></div>') &&
       HTML.includes('  #avisoVersao[hidden]{display:none}\n'), 'o aviso no alto (escondido quando não há)'); }
+
+  /* ═══ 04/12 — O ESTOQUE CONTADO A CADA TOQUE (o dono: "eu conseguir abrir aqui no meu celular selecionar tipo A-02, e ver o
+     q tem no porta paletes de forma atualizada. Pq se o estoquista subiu algo 1 minuto atrás, já tem q refletir aqui pra mim
+     … na pesquisa no clique, já atualizar, sem eu ter q dar refresh"). O estoquista lança noutro celular (o servidor muda): o
+     toque traz, sem recarregar a página ═══ */
+  { const comDisco = (n) => PRODUTOS.map((p) => (p.sku !== 'DISCO-115' ? p : Object.assign({}, p, { total: n + 4, locais: [{ endereco: 'A-02-01-02', qtd: n }, { endereco: 'G-03-02-01', qtd: 3 }, { endereco: 'A-02-05-02', qtd: 1 }] })));
+    const tudos = (t) => t.pedidos.filter((p) => p.caminho === '/localizacao-tudo').length;
+    /* cada pedido leva o estoque do servidor NA HORA em que foi feito (p.estoque), pra soltar fora de ordem */
+    const mundo = (extra) => { const m = { estoque: PRODUTOS, segura: false, falha: false };
+      m.t = montar(Object.assign({ segurar: (p) => { p.estoque = m.estoque; p.falha = m.falha; return m.segura && p.caminho === '/localizacao-tudo'; },
+        rotas: Object.assign({}, rotasProduto, { '/localizacao-tudo': (p) => (p.falha ? { ok: false, erro: 'caiu' } : { ok: true, produtos: p.estoque }), '/localizacao-ver': verCod }) }, extra || {}));
+      return m; };
+    const presos = (t) => t.pedidos.filter((p) => p.caminho === '/localizacao-tudo' && p.soltar && !p.solto);
+    const soltar = async (p) => { p.solto = true; p.soltar(); await folga(); };
+    /* o prédio: desenha na hora com o que tinha; a resposta nova corrige */
+    { const m = mundo(), t = m.t; await folga();
+      t.caixa.abrirPredio('A-02'); await folga();
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.'), 'o A-02 de antes');
+      m.estoque = comDisco(12); const n0 = tudos(t);
+      t.caixa.abrirPredio('A-02');
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.'), 'o toque desenha na hora, com o que tinha');
+      await folga();
+      assert.deepStrictEqual([tudos(t) - n0, t.el('predio').innerHTML.includes('3 SKUs · 25 un.'), t.plBotoes.find((b) => b.dataset.predio === 'A-02').classes.has('tem')], [1, true, true], 'a resposta chegou: o A-02 com o lançamento do outro celular');
+      /* nada mudou no servidor: pede, mas não redesenha (sem piscar; o foco fica onde estava) */
+      let trocas = 0; t.el('predio').aoTrocar = () => { trocas++; };
+      t.caixa.abrirPredio('A-02'); const tr0 = trocas; await folga();
+      assert.deepStrictEqual([tr0, trocas], [1, 1], 'a mesma coisa: o card não é redesenhado de novo');
+      /* cada toque que mostra o estoque contado pede o de agora: a rua, a posição, o produto e as abas do estoque */
+      const pede = async (nome, fazer, quantos) => { const n = tudos(t); await fazer(); await folga(); assert.strictEqual(tudos(t) - n, quantos, nome); };
+      await pede('a rua', () => t.el('mapa').ouvintes.click(toque({ grupo: 'A:todos' })), 1);
+      await pede('a posição', () => t.clicar({ acao: 'abrir', end: 'A-02-01-02' }), 1);
+      await pede('o produto', () => { t.el('fIr').value = 'LIXA-80'; return t.caixa.ir(); }, 1);
+      for (const md of ['planta', 'mapa', 'escolher', 'tudo']) await pede('a aba ' + md, () => t.clicar({ modo: md }), 1);
+      for (const md of ['bipar', 'historico']) await pede('a aba ' + md + ' não mostra o estoque contado: não pede', () => t.clicar({ modo: md }), 0);
+      await pede('o ◀ ▶ (andar pro prédio vizinho)', () => t.caixa.andarPredio('A-03', 'frente'), 1); }
+    /* fora de ordem: a resposta de um toque que chega antes da do seguinte já entra; a mais velha que chega depois, não */
+    { const m = mundo(), t = m.t; await folga(); t.caixa.abrirPredio('A-02'); await folga();
+      m.segura = true;
+      m.estoque = comDisco(12); t.caixa.abrirPredio('A-02');
+      m.estoque = comDisco(30); t.caixa.abrirPredio('A-02');
+      const [p1, p2] = presos(t);
+      await soltar(p1);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 25 un.'), 'a do 1º toque chegou primeiro: já entra (não espera a outra)');
+      await soltar(p2);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 43 un.'), 'a do 2º toque: a mais nova');
+      m.estoque = comDisco(12); t.caixa.abrirPredio('A-02'); m.estoque = comDisco(50); t.caixa.abrirPredio('A-02');
+      const [q1, q2] = presos(t);
+      await soltar(q2); await soltar(q1);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 63 un.'), 'a mais velha chegou depois: não passa por cima da nova');
+      /* o erro de um toque com outro mais novo no ar não tira os números (o mais novo ainda pode dar certo) */
+      m.falha = true; t.caixa.abrirPredio('A-02'); m.falha = false; m.estoque = comDisco(12); t.caixa.abrirPredio('A-02');
+      const [r1, r2] = presos(t);
+      await soltar(r1);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 63 un.') && t.el('avisoTudo').hidden, 'o 1º falhou com o 2º no ar: os números ficam, sem o aviso');
+      await soltar(r2);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 25 un.') && t.el('avisoTudo').hidden, 'o 2º chegou: o de agora'); }
+    /* um lançamento DESTA página: a resposta de um toque pedida ANTES dele não entra (é de antes do lançamento); os "outros
+       locais" da posição ficam escondidos até a de depois do lançamento chegar */
+    { const m = mundo(), t = m.t; await folga(); t.caixa.abrirPredio('A-02'); await folga();
+      m.segura = true;
+      m.estoque = comDisco(12); t.caixa.abrirPredio('A-02');
+      m.estoque = comDisco(30); t.caixa.carregarTudo();   /* (o recarregar de depois de um lançamento) */
+      const [p1, p2] = presos(t);
+      await soltar(p1);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 20 un.') && !t.el('predio').innerHTML.includes('25 un.'), 'a do toque de antes do lançamento: não entra');
+      await soltar(p2);
+      assert.ok(t.el('predio').innerHTML.includes('3 SKUs · 43 un.'), 'a de depois do lançamento: entra'); }
+    /* o toque que não carregou: como sempre, os números saem e fica o aviso com o Tentar de novo (nunca o número velho) */
+    { let falha = false; const t = montar({ rotas: { '/localizacao-tudo': () => (falha ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();
+      t.caixa.abrirPredio('A-02'); await folga(); falha = true;
+      t.caixa.abrirPredio('A-02'); await folga();
+      assert.ok(!t.el('predio').innerHTML.includes('20 un.') && !t.el('avisoTudo').hidden && t.el('avisoTudo').innerHTML.startsWith('⚠️ o estoque contado não carregou (caiu)'), 'não carregou: sem os números, com o aviso'); }
+    /* a tela que volta a ficar à vista (desbloqueou o celular) pede o de agora — direto, sem o api(): sem rede ou com a sessão
+       caída fica como estava (não recarrega a página por cima do que a pessoa faz; a próxima ação dela é que leva pra entrar) */
+    { const m = mundo(), t = m.t; await folga(); t.caixa.abrirPredio('A-02'); await folga();
+      m.estoque = comDisco(12); const n0 = tudos(t);
+      t.caixa.document.visibilityState = 'visible'; t.ouvDoc.visibilitychange(); await folga();
+      assert.deepStrictEqual([tudos(t) - n0, t.el('predio').innerHTML.includes('3 SKUs · 25 un.')], [1, true], 'voltou à vista: o A-02 de agora');
+      const fetchBom = t.caixa.fetch;
+      t.caixa.fetch = async () => ({ ok: false, status: 401, json: async () => ({ ok: false, erro: 'Sessão necessária. Faça login.' }) });
+      t.ouvDoc.visibilitychange(); await folga(); await t.tique(); await folga();
+      assert.deepStrictEqual([t.recargas.length, t.el('predio').innerHTML.includes('3 SKUs · 25 un.'), t.el('avisoTudo').hidden], [0, true, true], 'a sessão caída: fica como estava, sem recarregar a página');
+      t.caixa.fetch = async () => { throw new TypeError('Failed to fetch'); };
+      t.ouvDoc.visibilitychange(); await folga();
+      assert.deepStrictEqual([t.el('predio').innerHTML.includes('3 SKUs · 25 un.'), t.el('avisoTudo').hidden], [true, true], 'sem rede: fica como estava');
+      /* com o recarregar de um lançamento no ar, a resposta dele já vem: não pede outro */
+      t.caixa.fetch = fetchBom; m.segura = true; t.caixa.carregarTudo(); const n1 = tudos(t);
+      t.ouvDoc.visibilitychange(); await folga();
+      assert.strictEqual(tudos(t) - n1, 0, 'o lançamento recarregando: não pede de novo'); } }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

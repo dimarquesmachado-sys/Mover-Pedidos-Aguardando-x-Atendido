@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l58 (04/12: no menu, as 📥 Devoluções com ícone próprio — o ↩️ é do Desfazer lançamento)
+  LOCALIZAÇÃO (30/11/2026) · build l59 (04/12: o estoque contado de agora a cada toque — prédio, rua, posição, produto, abas — e na volta à vista: o lançamento de outro celular aparece sem o F5)
+  l58: (04/12: no menu, as 📥 Devoluções com ícone próprio — o ↩️ é do Desfazer lançamento)
   l57: (04/12: a tela se atualiza sozinha quando sai versão nova do WMS — com a tela livre; ocupada, o aviso no alto)
   l56: (04/12: no celular a ✏️ Contagem Total com o 📷 sem espremer; o botão "✏️ Total"; o selo da dona embaixo da foto)
   l55: (04/12: o código que o Bling não achou aparece sem o selo da dona — não é um produto)
@@ -1122,7 +1123,10 @@ async function ir(){
   const x = INV.interpretar(t, planta);
   if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); }
   else if (x && x.tipo === 'rua') { abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos'); descerProPredio(); }
-  else if ((await ondeEsta(t)).ok) descerProProduto();   /* achou (e ainda é a busca da vez — a velha volta ok:false): desce até ele */
+  else {
+    carregarTudo('toque');   /* 04/12: as cores da planta de agora (onde ele está já vem do servidor) */
+    if ((await ondeEsta(t)).ok) descerProProduto();   /* achou (e ainda é a busca da vez — a velha volta ok:false): desce até ele */
+  }
 }
 /* 04/12 — o dono: "fiz a busca do SKU … aí achou, mas a tela fica parada. faz descer automaticamente lá pra baixo na tela,
    mostrando o resultado". Só na busca do campo (o recarregar depois de mover não mexe na tela). Já à vista: fica onde está */
@@ -1171,6 +1175,7 @@ function posicaoEmbaixo(){
    do prédio. Aberta de DENTRO dele (o quadrado do apartamento): a tela desce pro card da posição (posicaoEmbaixo) */
 async function abrirLocal(cod, rolar){
   const vez = ++vezTela;
+  carregarTudo('toque');   /* 04/12: o prédio de frente com os números de agora (a posição já vem do servidor) */
   msg('msgIr', 'abrindo ' + cod + '…');
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
@@ -2037,7 +2042,11 @@ document.addEventListener('click', (ev) => {
   const bm = ev.target.closest('button[data-modo]');
   /* 01/12 (12) — o dono: "quando eu bater Bipar, leva o cursor dentro da barrinha de pesquisa, mas sem abrir o teclado
      numérico do celular": o foco vai pro campo (pronto pro leitor); o teclado só sobe se a pessoa tocar nele (semTeclado) */
-  if (bm) { verModo(bm.dataset.modo); if (bm.dataset.modo === 'bipar') $('fIr').focus(); return; }
+  if (bm) {
+    verModo(bm.dataset.modo); if (bm.dataset.modo === 'bipar') $('fIr').focus();
+    if (['planta', 'mapa', 'escolher', 'tudo'].indexOf(bm.dataset.modo) >= 0) carregarTudo('toque');   /* 04/12: a aba com o estoque contado de agora */
+    return;
+  }
   const bt = ev.target.closest('button[data-acao]');
   if (!bt) return;
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
@@ -2119,22 +2128,54 @@ function pintarOutrosLocais(){
     el.innerHTML = h; el.hidden = !h;
   });
 }
-/* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
+/* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova.
+   04/12 — E A CADA TOQUE (o dono: "eu conseguir abrir aqui no meu celular selecionar tipo A-02, e ver o q tem no porta paletes
+   de forma atualizada. Pq se o estoquista subiu algo 1 minuto atrás, já tem q refletir aqui pra mim … na pesquisa no clique,
+   já atualizar, sem eu ter q dar refresh"). Antes, o card do prédio, a rua, as cores da planta e o 📦 Todo o estoque eram o
+   retrato de quando a página abriu (e dos lançamentos DESTA página): o lançamento do estoquista noutro celular só aparecia
+   no F5. `modo`:
+   - (nada) depois de um lançamento/movimento desta página: os "outros locais" somem enquanto carrega (o número de antes
+     estaria errado) e tudo se redesenha, como sempre;
+   - 'toque': a pessoa abriu um prédio, uma rua, uma posição, um produto ou uma aba — a tela já desenhou com o que tinha e se
+     corrige quando a resposta chega; se nada mudou, nada se redesenha (sem piscar, o foco fica onde estava). Não carregou:
+     como sempre, os números saem e fica o aviso com o Tentar de novo;
+   - 'vista': a tela voltou a ficar à vista (desbloqueou o celular, voltou pra aba) — pergunta direto, sem o api(): sem rede
+     ou com a sessão caída (meia-noite), fica como estava; quem leva pra tela de entrar é a próxima ação da pessoa.
+   A resposta que chega entra se for MAIS NOVA que a que está na tela e não for de antes do último lançamento desta página
+   (vezLancou) — a de um toque anterior que chega antes da do toque seguinte já serve (não espera a outra); o erro só entra
+   se for o do último pedido (um pedido mais novo ainda pode dar certo) */
 let vezTudo = 0, vizinhaTudo = null;   /* vizinhaTudo: a outra empresa do galpão, como veio no estoque contado ({ id, nome, erro? }) */
-async function carregarTudo(){
+let vezNaTela = 0, vezLancou = 0;   /* o pedido cuja resposta está na tela; o do último lançamento/movimento (ou o da abertura) */
+let assinaturaTudo = null;   /* o estoque contado que está na tela, como veio (pra saber se a resposta nova mudou alguma coisa) */
+async function tudoSemRecarregar(){
+  const r = await fetch(MOD + '/localizacao-tudo', { credentials: 'same-origin', cache: 'no-store' });
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+async function carregarTudo(modo){
   const vez = ++vezTudo;
-  tudoEmVoo = true; pintarOutrosLocais();
+  if (!modo) { vezLancou = vez; tudoEmVoo = true; pintarOutrosLocais(); }
+  let mudou = true;
   try {
-    const j = await api('/localizacao-tudo');
-    if (vez !== vezTudo) return;
-    indice = INV.indexar(j.produtos); erroTudo = ''; vizinhaTudo = j.vizinha || null;
+    const j = modo === 'vista' ? await tudoSemRecarregar() : await api('/localizacao-tudo');
+    if (vez <= vezNaTela || vez < vezLancou) return;   /* já tem uma mais nova na tela, ou é de antes do lançamento */
+    vezNaTela = vez;
+    const ass = JSON.stringify([j.produtos, j.vizinha || null]);
+    mudou = !(indice && !erroTudo && ass === assinaturaTudo);
+    if (mudou) { indice = INV.indexar(j.produtos); erroTudo = ''; vizinhaTudo = j.vizinha || null; assinaturaTudo = ass; }
   } catch (e) {
-    if (vez !== vezTudo) return;
+    if (vez !== vezTudo || vez <= vezNaTela) return;
+    if (modo === 'vista') return;   /* (a volta à vista que não deu certo: fica como estava) */
+    vezNaTela = vez;
     /* não carregou: o que estava na tela pode ser de antes de um lançamento/movimento — sai; o aviso (com Tentar de novo)
        fica embaixo do submenu, à vista em qualquer modo, e o prédio/a rua abertos mostram "…" no lugar dos números */
-    indice = null; erroTudo = e.message || 'erro'; vizinhaTudo = null;
+    indice = null; erroTudo = e.message || 'erro'; vizinhaTudo = null; assinaturaTudo = null;
   }
-  tudoEmVoo = false; pintarOutrosLocais();
+  const esperava = tudoEmVoo;
+  tudoEmVoo = false;
+  if (!mudou && !esperava) return;   /* a mesma coisa que já estava na tela: nada a redesenhar */
+  pintarOutrosLocais();
   marcar();
   redesenharVista();
   desenharTudo();
@@ -2247,6 +2288,7 @@ function abrirPredio(cod, nivel){
   atual = null; produtoAtual = null; $('local').hidden = true; $('produto').hidden = true; plantaEm('casa');
   msg('msgIr', '');
   desenharPredio(); marcar();
+  carregarTudo('toque');   /* 04/12: desenhou com o que tinha; a resposta nova corrige (o lançamento de outro celular) */
 }
 /* a lista de todos os produtos do prédio (ou do nível em foco), no quadro dela; vazia = o quadro some */
 function listaDoPredio(html){
@@ -2288,6 +2330,7 @@ function abrirGrupo(titulo, codigos, chave){
   $('local').hidden = true; $('produto').hidden = true; plantaEm('casa'); msg('msgIr', '');
   $('predio').hidden = false; desenharGrupo();
   marcar();
+  carregarTudo('toque');   /* 04/12: os números da rua de agora */
 }
 function desenharGrupo(){
   listaDoPredio('');
@@ -2557,7 +2600,9 @@ function atualizarVersao(){ if (!recarregarNaVersao('')) location.reload(); }
 function vigiarVersao(){
   const t = setInterval(() => { if (document.visibilityState !== 'hidden') verVersao(); }, 60000);
   if (t && typeof t.unref === 'function') t.unref();   /* (nos testes, em Node, o relógio não segura o processo) */
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verVersao(); });
+  /* a volta à vista também traz o estoque contado de agora (04/12 — carregarTudo 'vista'); com um lançamento desta página
+     recarregando, a resposta dele já vem */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); } });
 }
 vigiarVersao();
 /* depois de se atualizar sozinha: a posição que estava aberta abre de novo (uma vez) */
