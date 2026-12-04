@@ -52,7 +52,7 @@ function cookieDe(nome, fonte) {
   /* 15/11: a sessão de operador é a peça lib/checkout/sessao-operador — a empresa tem que usá-la; o nome do cookie vem dela */
   assert.ok(/= require\('\.\.\/lib\/checkout\/sessao-operador'\);/.test(fonte), 'a empresa tem que usar a peça da sessão de operador');
   const m = /const SESS_COOKIE\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'sessao-operador.js'), 'utf8'));
-  const pl = Buffer.from(JSON.stringify({ n: nome, exp: Date.now() + 600000 })).toString('base64url');
+  const pl = Buffer.from(JSON.stringify({ n: nome, exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })).toString('base64url');
   return m[1] + '=' + pl + '.' + crypto.createHmac('sha256', CHAVE).update(pl).digest('base64url');
 }
 async function pedir(handler, metodo, caminho, { cookie, chave, corpo } = {}) {

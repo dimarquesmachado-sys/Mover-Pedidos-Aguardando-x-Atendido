@@ -95,7 +95,7 @@ module.exports = (async () => {
     const segredo = process.env.ADMIN_KEY;
     const admin = ADMIN_TESTE;
     if (segredo) {
-      const pl = Buffer.from(JSON.stringify({ n: admin, exp: Date.now() + 600000 })).toString('base64url');
+      const pl = Buffer.from(JSON.stringify({ n: admin, exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })).toString('base64url');
       const sig = crypto.createHmac('sha256', segredo).update(pl).digest('base64url');
       const r = await chamar(handler, { cookie: nomeCookie + '=' + pl + '.' + sig });
       assert.strictEqual(r.status, 200,
