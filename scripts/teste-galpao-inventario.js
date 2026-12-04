@@ -2595,7 +2595,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null }; ocupado = false;
     const n0 = vers().length;
     await tique();
-    assert.deepStrictEqual([vers().length - n0, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 55 un.</span>')], [1, true], 'sozinho: o próximo tique (15 s) já atualiza'); }
+    assert.deepStrictEqual([vers().length - n0, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 55 un.</span>')], [1, true], 'sozinho: o próximo tique (15 s) já atualiza');
+    /* Codex #1130 (2) — quem só está olhando (a vez é do Lucas) fica sabendo DEPOIS que o Lucas gravou (`mudou_por`): os números
+       de agora, sem mudar a linha */
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null }; await t.caixa.avisarPresenca(); await folga();   /* (um aviso sem novidade: o "Bia lançou aqui" sai) */
+    est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null, mudou_por: 'Lucas' }; qtd = 77;
+    const n1 = vers().length;
+    await t.caixa.avisarPresenca(); await folga();   /* (o próximo aviso — sozinho, ele vem no 3º tique) */
+    assert.deepStrictEqual([vers().length - n1, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 77 un.</span>'), t.el('quemMais').innerHTML], [1, true, '👤 <b>Lucas</b> está com esta posição. Pra lançar, tire-o.'], 'o Lucas gravou: quem olha vê os números de agora'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

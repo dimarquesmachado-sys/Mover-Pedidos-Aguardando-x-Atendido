@@ -244,7 +244,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const Go = mundo('good-checkout-offline', { dir: path.join(tmp, 'pres-go'), sessao, empresaId: 'good' });
     const pres = (M, pasta, quem, corpo) => M.chama('POST', '/' + pasta + '/localizacao-presenca', 'quem=' + quem, corpo);
     let r = await pres(Gi, 'girassol-backup-offline', 'Lucas', { codigo: 'a-01-01-01' });
-    assert.deepStrictEqual([r.st, r.o], [200, { ok: true, codigo: 'A-01-01-01', outros: [], dono: true, dono_quem: null, tirado_por: null }], 'o Lucas abriu: ninguém mais (e é dele, pra lançar)');
+    assert.deepStrictEqual([r.st, r.o], [200, { ok: true, codigo: 'A-01-01-01', outros: [], dono: true, dono_quem: null, tirado_por: null, mudou_por: null }], 'o Lucas abriu: ninguém mais (e é dele, pra lançar)');
     Go.relogio.t = T0 + 90000;
     r = await pres(Go, 'good-checkout-offline', 'Adriano', { codigo: 'A-01-01-01' });
     assert.deepStrictEqual([r.st, r.o.outros], [200, [{ quem: 'Lucas', ha_min: 1 }]], 'o Adriano (GOOD) vê o Lucas (Girassol), aberto há 1 min');
@@ -322,6 +322,39 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-02', quem: 'Adriano' }]], 'o do Lucas, que esperava: recusado na hora de gravar');
       w = await Gk.chama('GET', '/' + GI + '/localizacao-ver?codigo=A-01-02-02', 'quem=Lucas');
       assert.deepStrictEqual(w.o.itens.map((x) => x.sku), [], 'e nada dele foi gravado'); }
+    /* Codex #1130 (2) — o aviso de que os números mudaram sai DEPOIS da gravação: o Adriano tira o Lucas lançando um produto
+       que espera a pergunta de kit; o Lucas avisa nesse meio (recebe "tirou" e atualiza — ainda os números de antes) e, depois
+       que gravou, o próximo aviso dele traz o "mudou" (a atualização de verdade) */
+    { let soltarKit = null;
+      const Gk2 = mundo(GO, { dir: path.join(tmp, 'pres-kit2'), sessao, empresaId: 'good', kitEspera: () => new Promise((ok) => { soltarKit = ok; }) });
+      require('../lib/galpao-presenca')._zerar();
+      await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      await pres(Gk2, GO, 'Adriano', { codigo: 'A-01-02-02' });
+      const pendente = gravar(Gk2, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'NOVO-K2', qtd: 4, tirar: [{ codigo: 'A-01-02-02', quem: 'Lucas' }] });
+      for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
+      r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      assert.deepStrictEqual([r.o.tirado_por, r.o.mudou_por], ['Adriano', null], 'no meio da espera: o Lucas sabe que foi tirado, mas nada mudou ainda');
+      soltarKit();
+      w = await pendente;
+      assert.strictEqual(w.st, 200, 'o do Adriano gravou');
+      r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      assert.deepStrictEqual([r.o.tirado_por, r.o.mudou_por], [null, 'Adriano'], 'gravou: o próximo aviso do Lucas traz que os números mudaram');
+      r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      assert.strictEqual(r.o.mudou_por, null, 'uma vez só');
+      /* o mover e o desfazer avisam também */
+      w = await gravar(Gk2, GO, 'Adriano', '/localizacao-mover', { de: 'A-01-02-02', para: 'A-01-01-02', sku: 'NOVO-K2', qtd: 1 });
+      assert.strictEqual(w.st, 200);
+      r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      assert.strictEqual(r.o.mudou_por, 'Adriano', 'o mover avisa');
+      w = await gravar(Gk2, GO, 'Adriano', '/localizacao-desfazer', { id: w.o.lancamento.id });
+      assert.strictEqual(w.st, 200);
+      r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      assert.strictEqual(r.o.mudou_por, 'Adriano', 'o desfazer avisa');
+      /* o que não gravou (recusado) não avisa */
+      w = await gravar(Gk2, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'NOVO-K2', qtd: -1 });
+      assert.strictEqual(w.st, 400);
+      r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      assert.strictEqual(r.o.mudou_por, null, 'recusado: nada mudou, nada a avisar'); }
     require('../lib/galpao-presenca')._zerar(); }
 
   /* B — a fila */

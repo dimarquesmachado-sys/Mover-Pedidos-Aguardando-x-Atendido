@@ -35,8 +35,8 @@
   {
    "nome": "p5 o aviso de quem tirou repete",
    "arquivo": "lib/galpao-presenca.js",
-   "de": "  if (eu) eu.tirado = null;   /* (o aviso, uma vez) */\n",
-   "para": ""
+   "de": "  if (eu) { eu.tirado = null; eu.mudou = null; }",
+   "para": "  if (eu) { eu.mudou = null; }"
   },
   {
    "nome": "p7 o servidor não confere a posse",
@@ -209,8 +209,8 @@
   {
    "nome": "p35 a pendente sai mesmo sem atualizar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (j.tirado_por) posicaoParaAtualizar = cod;   /* outra pessoa lançou aqui: os números de agora (se a pessoa não está no meio de algo) */\n    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);",
-   "para": "    if (j.tirado_por) atualizarPosicao(cod);"
+   "de": "    if (j.tirado_por || j.mudou_por) posicaoParaAtualizar = cod;\n    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);",
+   "para": "    if (j.tirado_por || j.mudou_por) atualizarPosicao(cod);"
   },
   {
    "nome": "p36 bloquear e desbloquear perde a pendente",
@@ -229,6 +229,48 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;\n  } catch (e) { return; } finally { atualizandoPosicao = false; }",
    "para": "  } catch (e) { return; } finally { atualizandoPosicao = false; }"
+  },
+  {
+   "nome": "p39 depois de gravar ninguém fica sabendo (Codex #1130)",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  for (const [kk, x] of ondeEsta) if (kk !== k && cs.has(x.codigo)) x.mudou = { por: quem, codigo: x.codigo };\n",
+   "para": ""
+  },
+  {
+   "nome": "p40 quem gravou também recebe o aviso",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "if (kk !== k && cs.has(x.codigo)) x.mudou =",
+   "para": "if (cs.has(x.codigo)) x.mudou ="
+  },
+  {
+   "nome": "p41 o aviso de mudou repete",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "  if (eu) { eu.tirado = null; eu.mudou = null; }",
+   "para": "  if (eu) { eu.tirado = null; }"
+  },
+  {
+   "nome": "p42 o contar não avisa que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        avisarQueLancou(posse);\n        /* a foto do Bling desta contagem",
+   "para": "        /* a foto do Bling desta contagem"
+  },
+  {
+   "nome": "p43 o mover não avisa que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      avisarQueLancou(posse);\n      json(res, 200, Object.assign(r, { bling: await blingDaResposta(body.sku, quem) }));",
+   "para": "      json(res, 200, Object.assign(r, { bling: await blingDaResposta(body.sku, quem) }));"
+  },
+  {
+   "nome": "p44 o desfazer não avisa que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      avisarQueLancou(posse);\n      json(res, 200, Object.assign(r, { bling: await blingDaResposta(r.sku, quem) }));",
+   "para": "      json(res, 200, Object.assign(r, { bling: await blingDaResposta(r.sku, quem) }));"
+  },
+  {
+   "nome": "p45 a página ignora o mudou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j.tirado_por || j.mudou_por) posicaoParaAtualizar = cod;",
+   "para": "    if (j.tirado_por) posicaoParaAtualizar = cod;"
   }
  ]
 }

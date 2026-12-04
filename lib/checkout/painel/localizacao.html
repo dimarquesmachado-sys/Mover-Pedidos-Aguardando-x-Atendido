@@ -2662,7 +2662,9 @@ async function avisarPresenca(){
     presencaDono = j.dono !== false; presencaDonoQuem = j.dono_quem || null;
     if (j.tirado_por) presencaTirado = j.tirado_por; else if (presencaDono) presencaTirado = null;
     pintarPresenca();
-    if (j.tirado_por) posicaoParaAtualizar = cod;   /* outra pessoa lançou aqui: os números de agora (se a pessoa não está no meio de algo) */
+    /* outra pessoa tirou a vez ou lançou aqui (o `mudou_por` vem DEPOIS da gravação — Codex #1130): os números de agora, se a
+       pessoa não está no meio de algo */
+    if (j.tirado_por || j.mudou_por) posicaoParaAtualizar = cod;
     if (posicaoParaAtualizar === cod) atualizarPosicao(cod);
   } catch (e) { /* fica como estava: o próximo aviso pergunta de novo */ }
 }
