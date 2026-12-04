@@ -1,0 +1,166 @@
+{
+ "origem": "O 📍 Mapeamento se atualiza sozinho quando sai versão nova (04/12 — o dono: \"qdo a gte atualiza aqui, os funcionários tem q sair e entrar d novo pra atualizar a versão não? Ou tem alguma forma de desligar eles na hora?\")",
+ "_nota": "rotas-galpao-local (/localizacao-versao), atalhos-galpao (versaoId), localizacao.js (a versão da página), localizacao.html (verVersao, telaOcupada, reabrir); telaOcupada só conta o que está À VISTA e o envio no ar (Codex #1125)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a página sem a versão dela (recarregaria sempre)",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "  html = html.split(\"/*{{WMS_VERSAO}}*/''\").join(JSON.stringify(require('./atalhos-galpao').versaoId()));\n",
+   "para": ""
+  },
+  {
+   "nome": "v2 a rota sem a versão",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      json(res, 200, { ok: true, versao: require('./painel/atalhos-galpao').versaoId() });",
+   "para": "      json(res, 200, { ok: true });"
+  },
+  {
+   "nome": "v3 a identidade sem a marca dos arquivos",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "function versaoId() { return VERSAO_WMS.numero + '-' + VERSAO_WMS.marca; }",
+   "para": "function versaoId() { return String(VERSAO_WMS.numero); }"
+  },
+  {
+   "nome": "v4 recarrega com a tela ocupada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (guarda && ja !== v && !telaOcupada() && recarregarNaVersao(v)) return;",
+   "para": "  if (guarda && ja !== v && recarregarNaVersao(v)) return;"
+  },
+  {
+   "nome": "v5 recarrega de novo a mesma versão (laço)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (guarda && ja !== v && !telaOcupada() && recarregarNaVersao(v)) return;",
+   "para": "  if (guarda && !telaOcupada() && recarregarNaVersao(v)) return;"
+  },
+  {
+   "nome": "v6 não lembra a posição aberta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (atual && atual.endereco && atual.endereco.codigo) sessionStorage.setItem('wms_reabrir', atual.endereco.codigo); else sessionStorage.removeItem('wms_reabrir');\n",
+   "para": ""
+  },
+  {
+   "nome": "v7 a posição não abre de novo depois",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c && ehPosicao(c)) abrirLocal(c);\n",
+   "para": ""
+  },
+  {
+   "nome": "v8 abre qualquer coisa que veio guardada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c && ehPosicao(c)) abrirLocal(c);",
+   "para": "  if (c) abrirLocal(c);"
+  },
+  {
+   "nome": "v9 o lembrete não sai (abre toda vez)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  try { c = sessionStorage.getItem('wms_reabrir'); sessionStorage.removeItem('wms_reabrir'); } catch (e) { c = null; }",
+   "para": "  try { c = sessionStorage.getItem('wms_reabrir'); } catch (e) { c = null; }"
+  },
+  {
+   "nome": "v10 sem o relógio de cada minuto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const t = setInterval(() => { if (document.visibilityState !== 'hidden') verVersao(); }, 60000);",
+   "para": "  const t = null;"
+  },
+  {
+   "nome": "v11 pergunta com a tela escondida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "setInterval(() => { if (document.visibilityState !== 'hidden') verVersao(); }, 60000);",
+   "para": "setInterval(() => { verVersao(); }, 60000);"
+  },
+  {
+   "nome": "v12 não pergunta ao voltar a ficar à vista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verVersao(); });\n",
+   "para": ""
+  },
+  {
+   "nome": "v13 a caixa aberta não segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (caixaAberta || enviando) return true;",
+   "para": "  if (enviando) return true;"
+  },
+  {
+   "nome": "v14 o quadro aberto não segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  for (const el of document.querySelectorAll('#escolha .lancar-prod,.forma.ct:not([hidden]),.forma.mv:not([hidden]),#produto .sub .painel,#camQuadro:not([hidden])')) if (visivel(el)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "v15 o campo digitado não segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '') && String(ae.value || '').trim() && visivel(ae));",
+   "para": "  return false;"
+  },
+  {
+   "nome": "v16 o bipe guardado no campo de cima segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '')",
+   "para": "  return !!(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '')"
+  },
+  {
+   "nome": "v17 a sessão caída recarrega por cima (pergunta pelo api)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const r = await fetch(MOD + '/localizacao-versao', { credentials: 'same-origin', cache: 'no-store' });\n    if (!r.ok) return;\n    j = await r.json();",
+   "para": "    j = await api('/localizacao-versao');"
+  },
+  {
+   "nome": "v18 a versão de volta não tira o aviso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!v || v === WMS_VERSAO) { avisoVersao(''); return; }",
+   "para": "  if (!v || v === WMS_VERSAO) return;"
+  },
+  {
+   "nome": "v19 sem o armazenamento recarrega sem saber",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  try { ja = sessionStorage.getItem('wms_recarregou_para'); } catch (e) { guarda = false; }",
+   "para": "  try { ja = sessionStorage.getItem('wms_recarregou_para'); } catch (e) { guarda = true; }"
+  },
+  {
+   "nome": "v20 o Atualizar agora não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'atualizar-versao') atualizarVersao();\n",
+   "para": ""
+  },
+  {
+   "nome": "v21 o aviso sem o texto de ocupada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    : '🔄 Saiu versão nova do Mapeamento — ela entra sozinha quando a tela ficar livre');",
+   "para": "    : '');"
+  },
+  {
+   "nome": "v22 o envio no ar não segura (Codex #1125: a caixa já fechou, a resposta não chegou)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (caixaAberta || enviando) return true;",
+   "para": "  if (caixaAberta) return true;"
+  },
+  {
+   "nome": "v23 o quadro numa parte escondida segura (Codex #1125: nunca ficava livre)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "#camQuadro:not([hidden])')) if (visivel(el)) return true;",
+   "para": "#camQuadro:not([hidden])')) if (el) return true;"
+  },
+  {
+   "nome": "v24 o campo digitado numa parte escondida segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".trim() && visivel(ae));",
+   "para": ".trim());"
+  },
+  {
+   "nome": "v25 o produto escolhido pra lançar não segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "querySelectorAll('#escolha .lancar-prod,.forma.ct",
+   "para": "querySelectorAll('.forma.ct"
+  },
+  {
+   "nome": "v26 o visível conta o que não tem caixas na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const visivel = (el) => !!(el && typeof el.getClientRects === 'function' && el.getClientRects().length);",
+   "para": "const visivel = (el) => !!el;"
+  }
+ ]
+}
