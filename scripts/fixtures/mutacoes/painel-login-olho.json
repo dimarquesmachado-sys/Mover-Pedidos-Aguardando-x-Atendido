@@ -1,0 +1,105 @@
+{
+ "origem": "Na tela de entrar do Checkout Offline, o olho mostra e esconde a senha (04/12 — o dono: \"Qdo digita a senha nao tem como ver nem aquele olho. Fica só *****\"; a tela de entrar do Mapeamento ganhou o olho no #1115, esta é a outra porta do mesmo login)",
+ "_nota": "painel-galpao.html (o estilo, o campo com o olho, as funções olhoSenha/verSenha e o mostrarLogin) — a peça das três empresas",
+ "testes": [
+  "scripts/teste-painel-login-olho.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o olho entra (tipo submit)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "<button type=\"button\" class=\"loginolho\"",
+   "para": "<button type=\"submit\" class=\"loginolho\""
+  },
+  {
+   "nome": "p2 o olho sem nome pra leitor de tela",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": " onclick=\"verSenha()\" aria-label=\"Mostrar a senha\" aria-pressed=\"false\"",
+   "para": " onclick=\"verSenha()\" aria-pressed=\"false\""
+  },
+  {
+   "nome": "p3 com a senha à mostra o teclado põe maiúscula",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": " autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\"senha\"",
+   "para": " placeholder=\"senha\""
+  },
+  {
+   "nome": "p4 o olho não mostra a senha",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  s.type = ver ? 'text' : 'password'; b.innerHTML",
+   "para": "  b.innerHTML"
+  },
+  {
+   "nome": "p5 o olho riscado igual ao aberto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_OLHO_RISCADO = _OLHO.replace('</svg>', '<path d=\"M4 4l16 16\"/></svg>');",
+   "para": "_OLHO_RISCADO = _OLHO;"
+  },
+  {
+   "nome": "p6 o aria-pressed não muda",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  b.setAttribute('aria-pressed', ver ? 'true' : 'false'); ",
+   "para": "  "
+  },
+  {
+   "nome": "p7 o nome do olho não muda",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "b.setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); ",
+   "para": ""
+  },
+  {
+   "nome": "p8 o cursor não volta pro campo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "function verSenha(){ olhoSenha($('loginSenha').type==='password'); $('loginSenha').focus(); }",
+   "para": "function verSenha(){ olhoSenha($('loginSenha').type==='password'); }"
+  },
+  {
+   "nome": "p9 a tela de entrar abre com a senha à mostra (de antes de sair)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "$('loginErr').textContent=''; olhoSenha(false);",
+   "para": "$('loginErr').textContent='';"
+  },
+  {
+   "nome": "p10 o texto passa por baixo do olho",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ".loginsenha .loginfld{margin-bottom:0;padding-right:46px}",
+   "para": ".loginsenha .loginfld{margin-bottom:0}"
+  },
+  {
+   "nome": "p11 o olho cai embaixo do campo (sem position)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ".loginolho{position:absolute;top:1px;",
+   "para": ".loginolho{top:1px;"
+  },
+  {
+   "nome": "p12 o clarão azul ao tocar no olho",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "justify-content:center;-webkit-tap-highlight-color:transparent}",
+   "para": "justify-content:center}"
+  },
+  {
+   "nome": "p13 o Entrar gruda no campo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ".loginsenha{position:relative;margin-bottom:11px}",
+   "para": ".loginsenha{position:relative}"
+  },
+  {
+   "nome": "p14 o olho sem o clique",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": " id=\"loginOlho\" onclick=\"verSenha()\" aria-label",
+   "para": " id=\"loginOlho\" aria-label"
+  },
+  {
+   "nome": "p15 o Enter no campo não entra mais",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": " placeholder=\"senha\" onkeydown=\"if(event.key==='Enter')fazerLogin()\" /><button",
+   "para": " placeholder=\"senha\" /><button"
+  },
+  {
+   "nome": "p16 o olho com o fundo cinza do navegador",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "border-radius:0 8px 8px 0;background:transparent;color:var(--mut)",
+   "para": "border-radius:0 8px 8px 0;color:var(--mut)"
+  }
+ ]
+}
