@@ -23,6 +23,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/custo.js` — custo manual por planilha, de-para de SKU e vigência dos custos — as regras de custo do dono.
 - `lib/embarcar-empresa.js` — confere e liga uma empresa nova com um comando (Supabase, coletores do histórico).
 - `lib/empresas.js` — a lista de empresas, vinda de env, e os nomes de env/loja de cada uma.
+- `lib/estoque-celular-descontinuado.js` — o 📱 Estoque (celular) desligado (04/12): o aviso que fica no lugar da tela (leva pro 📍 Mapeamento de Estoque da empresa) e a recusa do salvar — nada mais vai pro campo Localização do Bling por ele.
 - `lib/encerramento.js` — encerramento com drenagem: no SIGTERM do deploy, espera a rotina em curso terminar e registra o que ficou pela metade.
 - `lib/escrita-atomica.js` — grava arquivo sem risco de deixar o anterior truncado (arquivo temporário + troca).
 - `lib/galpao-enderecos.js` — endereços do galpão (Rua-Prédio-Nível-Apartamento): formato, faixa, código de barras e o cadastro do que foi impresso.

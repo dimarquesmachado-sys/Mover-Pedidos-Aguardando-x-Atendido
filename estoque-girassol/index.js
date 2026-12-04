@@ -15,7 +15,7 @@
  *
  * Rotas:
  *   GET  /estoque-girassol                     → redirect /estoque-girassol/celular
- *   GET  /estoque-girassol/celular             → serve celular.html
+ *   GET  /estoque-girassol/celular             → 04/12: DESLIGADO — o aviso que leva pro 📍 Mapeamento de Estoque da Girassol (410)
  *   GET  /estoque-girassol/health              → status
  *   GET  /estoque-girassol/cache-status        → debug cache
  *   POST /estoque-girassol/login               → autentica (compat com PWA atual)
@@ -23,8 +23,8 @@
  *   POST /estoque-girassol/api/logout          → encerra sessão
  *   GET  /estoque-girassol/buscar              → busca produto (JWT ou API_KEY)
  *   GET  /estoque-girassol/api/buscar          → busca produto (JWT ou API_KEY)
- *   POST /estoque-girassol/salvar              → atualiza localização (JWT ou API_KEY)
- *   POST /estoque-girassol/api/salvar          → atualiza localização (JWT ou API_KEY)
+ *   POST /estoque-girassol/salvar              → 04/12: DESLIGADO — recusa (410), nada vai pro Bling (o campo Localização é do WMS)
+ *   POST /estoque-girassol/api/salvar          → idem
  *   GET  /estoque-girassol/auth/bling          → inicia OAuth Bling
  *   GET  /estoque-girassol/bling/callback      → recebe code do OAuth
  */
@@ -136,49 +136,8 @@ async function handleBuscar(req, res, urlObj) {
   }
 }
 
-async function handleSalvar(req, res, body, urlObj) {
-  const { key, codigo, tipo, novaLocalizacao } = body || {};
-  const a = autenticarRequest(req, urlObj, key);
-  if (!a.ok) {
-    return json(res, 401, { ok: false, erro: a.erro || 'API key inválida' });
-  }
-  try {
-    const localizacaoFinal = String(novaLocalizacao ?? '');
-    let resultado = null;
-
-    if (tipo && String(tipo).toUpperCase() === 'EAN') {
-      resultado = await blingProdutos.resolverProduto('EAN', codigo);
-    } else {
-      resultado = await blingProdutos.resolverProduto('SKU', codigo);
-      if (!resultado.ok) resultado = await blingProdutos.resolverProduto('EAN', codigo);
-    }
-
-    if (!resultado.ok || !resultado.produto?.id) {
-      return json(res, 200, { ok: false, erro: 'Produto não encontrado' });
-    }
-
-    const r = await blingProdutos.atualizarLocalizacao(resultado.produto, localizacaoFinal);
-    if (!r.ok) return json(res, 200, { ok: false, erro: r.erro });
-
-    // Log com identificação do usuário (se via JWT)
-    if (a.via === 'jwt') {
-      console.log(`[estoque-girassol SALVAR] ${a.usuario} (${a.perfil}) → ${resultado.produto.codigo || resultado.produto.id} = "${localizacaoFinal}"`);
-    }
-
-    return json(res, 200, {
-      ok: true,
-      produto: {
-        id: resultado.produto.id,
-        codigo: resultado.produto.codigo || '',
-        nome: resultado.produto.nome || '',
-        localizacao: localizacaoFinal
-      }
-    });
-  } catch (e) {
-    console.error('[estoque-girassol /salvar] ERRO:', e.message);
-    return json(res, 200, { ok: false, erro: blingProdutos.traduzirErroBling(e.message) });
-  }
-}
+/* 04/12 — o "salvar" (gravava o texto digitado no campo Localização do produto no Bling) foi DESLIGADO: o campo é do WMS agora
+   (lib/estoque-celular-descontinuado › recusarSalvar, na rota) */
 
 async function handleLogin(req, res, body) {
   const { usuario, senha } = body || {};
@@ -216,8 +175,10 @@ function routes(readBody) {
       res.end();
       return true;
     }
+    /* 04/12 — o 📱 Estoque (celular) foi DESLIGADO (lib/estoque-celular-descontinuado): a tela leva pro 📍 Mapeamento de
+       Estoque da Girassol e o salvar não grava mais no Bling (o campo Localização é do WMS agora). A busca continua */
     if (method === 'GET' && p === '/estoque-girassol/celular') {
-      servirArquivo(res, 'celular.html');
+      require('../lib/estoque-celular-descontinuado').responderPagina(res, 'Girassol', '/girassol-backup-offline/localizacao?aba=planta');
       return true;
     }
     if (method === 'GET' && p.startsWith('/estoque-girassol/static/')) {
@@ -284,8 +245,7 @@ function routes(readBody) {
 
     // ─ SALVAR (compat + api) ─
     if (method === 'POST' && (p === '/estoque-girassol/salvar' || p === '/estoque-girassol/api/salvar')) {
-      const body = await readBody(req);
-      await handleSalvar(req, res, body, urlObj);
+      require('../lib/estoque-celular-descontinuado').recusarSalvar(res);   /* (04/12: desligado — nada chega no Bling) */
       return true;
     }
 

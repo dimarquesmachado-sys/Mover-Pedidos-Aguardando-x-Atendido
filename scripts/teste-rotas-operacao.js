@@ -45,6 +45,11 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     assert.strictEqual(antes.recebe['rotas-contagem'].prefixo, '/' + E.modulo);
 
     /* 1) cada peça de rota recebe o MESMO de antes */
+    /* 04/12 — ACRÉSCIMO de propósito: a separação recebe se o WMS do galpão está ligado na ficha da empresa (ligado, o
+       /salvar-localizacao recusa — a localização é do 📍 Mapeamento). Fora ele, o mesmo de antes */
+    { const sep = agora.recebe['rotas-separacao'];
+      assert.strictEqual(sep && sep.wmsLigado, require('../lib/checkout/config-empresa').configCheckout(E.id).galpao !== false, emp + ': a separação recebe o WMS ligado/desligado da ficha');
+      if (sep) delete sep.wmsLigado; }
     for (const n of L.PECAS) {
       assert.ok(agora.recebe[n], emp + ': a ligação de hoje não cria a peça ' + n);
       assert.deepStrictEqual(agora.recebe[n], antes.recebe[n], emp + ': a peça ' + n + ' NÃO recebe o que recebia do bloco escrito à mão');

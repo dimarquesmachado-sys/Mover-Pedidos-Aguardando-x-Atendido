@@ -237,32 +237,26 @@
   {
    "nome": "n1 a barra da AMB com a Localização (ficha desligada)",
    "arquivo": "public/comum/nav.js",
-   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];",
-   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['📍 Localização', '/amb-checkout-offline/localizacao']];"
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [];",
+   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📍 Localização', '/amb-checkout-offline/localizacao']];"
   },
   {
    "nome": "n2 a barra da AMB com a aprovação (ficha desligada)",
    "arquivo": "public/comum/nav.js",
-   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];",
-   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular'], ['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']];"
-  },
-  {
-   "nome": "n3 a AMB sem linha própria (cai na barra neutra, com o estoque da Girassol)",
-   "arquivo": "public/comum/nav.js",
-   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];\n",
-   "para": ""
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [];",
+   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['✅ Aprovar contagem', '/amb-checkout-offline/galpao-aprovar']];"
   },
   {
    "nome": "n4 a barra da Girassol sem a Gestão de Estoque (ficha ligada)",
    "arquivo": "public/comum/nav.js",
-   "de": ", ['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
-   "para": "];"
+   "de": "    if (aqui.indexOf('/girassol-backup-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/girassol-backup-offline/localizacao?aba=planta']];",
+   "para": "    if (aqui.indexOf('/girassol-backup-offline') === 0) return [];"
   },
   {
-   "nome": "n5 a barra da AMB com o estoque da Girassol",
+   "nome": "n5 a barra da AMB volta a abrir o Estoque (celular) da GOOD",
    "arquivo": "public/comum/nav.js",
-   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];",
-   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque-girassol/celular']];"
+   "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [];",
+   "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];"
   }
  ]
 }
