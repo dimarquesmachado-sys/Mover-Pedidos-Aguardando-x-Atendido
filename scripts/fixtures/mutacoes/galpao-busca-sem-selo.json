@@ -1,0 +1,21 @@
+{
+ "origem": "O código que o Bling não achou aparecia com o selo da dona, como se fosse produto (04/12 — o dono: \"Pq mostra q nao achou, mas embaixo mostra o produto?!\")",
+ "_nota": "localizacao.html › ondeEsta: o selo só no produto achado",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 o código que o Bling não achou com o selo da dona (parece produto)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"ids\">' + (b && b.produto ? selo(p) : '') + 'SKU '",
+   "para": "'<div class=\"ids\">' + selo(p) + 'SKU '"
+  },
+  {
+   "nome": "n2 o produto achado sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"ids\">' + (b && b.produto ? selo(p) : '') + 'SKU '",
+   "para": "'<div class=\"ids\">' + 'SKU '"
+  }
+ ]
+}

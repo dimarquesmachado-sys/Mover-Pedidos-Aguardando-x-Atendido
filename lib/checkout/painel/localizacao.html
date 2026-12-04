@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l54 (04/12: o 🚪 Sair no fim da barra de cima (e do "opções" no celular) — a tela volta pra de entrar; entrando, a versão que estiver no ar)
+  LOCALIZAÇÃO (30/11/2026) · build l55 (04/12: o código que o Bling não achou aparece sem o selo da dona — não é um produto)
+  l54: (04/12: o 🚪 Sair no fim da barra de cima (e do "opções" no celular) — a tela volta pra de entrar; entrando, a versão que estiver no ar)
   l53: (04/12: o 🕘 Histórico de cada produto, ao lado da 🏷️ Etiqueta — abre embaixo dele o que foi lançado DELE no galpão)
   l52: (04/12: com o galpão dividido, TODO produto leva o selo da dona — GIRASSOL em amarelo, GOOD em roxo — nas duas telas)
   l51: (04/12: a busca desce sozinha até o produto achado; no notebook a barra de cima (as abas e o campo de bipar) gruda no alto ao descer a tela)
@@ -1903,7 +1904,10 @@ async function ondeEsta(q){
     msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-      '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + '<span class="fila" id="filaProd"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span>' + avisoAguardando([j.fila]) +
+      /* 04/12 — o selo da dona só no produto que o Bling achou. O que não achou é só o CÓDIGO (o card mostra o que está contado
+         com ele): o dono, com o print do EAN de um produto novo — "Pq mostra q não achou, mas embaixo mostra o produto?!" — o
+         "GIRASSOL" do selo fazia o código parecer um produto */
+      '<div class="ids">' + (b && b.produto ? selo(p) : '') + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + '<span class="fila" id="filaProd"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span>' + avisoAguardando([j.fila]) +
       (b && b.produto ? INV.botaoEtiqueta(p) : j.locais.length ? INV.botaoEtiqueta({ sku: j.codigo || j.sku }) : '') + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
       (b && b.produto ? '<div>' + rotuloSaldo(p) + '<b id="saldoProduto">…</b></div>' : '') + '</div>';

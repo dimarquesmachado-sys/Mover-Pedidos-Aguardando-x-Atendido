@@ -955,6 +955,17 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* nem o Enter que manda a busca (no navegador ele chega DEPOIS do bipe guardado, com o texto selecionado) */
     elems.fIr.selectionStart = 0; elems.fIr.selectionEnd = elems.fIr.value.length; elems.fIr.ouv.beforeinput({ inputType: 'insertLineBreak' });
     assert.strictEqual(elems.fIr.dataset.emendou, '', 'o Enter não decide');
+    /* 04/12 — o código que o Bling NÃO achou: o card é só o código (o que está contado com ele), sem o selo da dona — o dono,
+       com o print de um EAN de produto novo: "Pq mostra q nao achou, mas embaixo mostra o produto?!". O achado leva o selo
+       (com o galpão dividido, a casa posta) */
+    janela.InventarioGalpao.casa({ id: 'girassol', nome: 'GIRASSOL' });
+    elems.fIr.value = '7890000000001'; await F.ir(); await espera();
+    const achado = elems.produto.innerHTML;
+    elems.fIr.value = '7908840144843'; await F.ir(); await espera();
+    const soCodigo = elems.produto.innerHTML, aviso = elems.msgIr.textContent;
+    janela.InventarioGalpao.casa(null);
+    assert.deepStrictEqual([/<span class="selo-emp" data-emp="girassol"[^>]*>GIRASSOL<\/span> SKU X1/.test(achado), /selo-emp/.test(soCodigo), /<div class="ids">SKU 7908840144843<\/div>/.test(soCodigo), aviso],
+      [true, false, true, '⚠️ não achei "7908840144843" no Bling — mostrando o que está contado com esse SKU'], 'o achado com o selo; o não achado, só o código: ' + soCodigo.slice(0, 300));
     /* sem resposta do servidor: a frase em português, e não "não achei"; o produto da busca anterior SAI de baixo do aviso */
     elems.fIr.value = '7890000000001'; await F.ir(); await espera();
     assert.strictEqual(elems.produto.hidden, false, '(o achado está na tela)');
