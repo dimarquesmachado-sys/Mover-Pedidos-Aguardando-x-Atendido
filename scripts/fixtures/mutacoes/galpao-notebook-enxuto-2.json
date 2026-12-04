@@ -639,7 +639,7 @@
   {
    "nome": "f106 prédio parado/lista na lateral some: #predio{grid-column:1;grid-row:1 / span 3;position",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}\n",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}\n",
    "para": ""
   },
   {
@@ -657,13 +657,13 @@
   {
    "nome": "f109 prédio parado/lista na lateral some: .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}\n",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}\n",
    "para": ""
   },
   {
    "nome": "f110 prédio parado/lista na lateral some: .pp-duas.estante{--alt:clamp(34px,calc((100vh - 21",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}\n",
+   "de": "    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}\n",
    "para": ""
   },
   {
