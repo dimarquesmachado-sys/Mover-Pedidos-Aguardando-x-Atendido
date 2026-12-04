@@ -8,14 +8,14 @@
   {
    "nome": "n1 o código que o Bling não achou com o selo da dona (parece produto)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<div class=\"ids\">' + (b && b.produto ? selo(p) : '') + 'SKU '",
-   "para": "'<div class=\"ids\">' + selo(p) + 'SKU '"
+   "de": "fotoComSelo(p.img, b && b.produto ? p : null)",
+   "para": "fotoComSelo(p.img, p)"
   },
   {
    "nome": "n2 o produto achado sem o selo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<div class=\"ids\">' + (b && b.produto ? selo(p) : '') + 'SKU '",
-   "para": "'<div class=\"ids\">' + 'SKU '"
+   "de": "fotoComSelo(p.img, b && b.produto ? p : null)",
+   "para": "foto(p.img)"
   }
  ]
 }

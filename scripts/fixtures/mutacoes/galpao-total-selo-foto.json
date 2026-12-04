@@ -1,0 +1,63 @@
+{
+ "origem": "O card do produto no 📍 Mapeamento (04/12 — o dono, com o print do celular: \"Olha o texto esmagado embolado… o botão de contagem Total, pra reduzir, deixa só mesmo como 'Total'… esse logo tag da girassol deixa abaixo da imagem\")",
+ "_nota": "localizacao.html: a Contagem com o 📷 no celular, o botão ✏️ Total, o selo embaixo da foto (fotoComSelo) e o estilo da coluna da foto",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 no celular o rótulo da Contagem espremido de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .forma.ct label.quem{flex:1 1 calc(100% - 62px)}\n",
+   "para": ""
+  },
+  {
+   "nome": "f2 no celular o Salvar e o Fechar sem dividir a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .forma.ct>button[data-acao]{flex:1 1 0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f3 o botão volta a ser Contagem Total",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aria-label=\"Contagem Total\">✏️ Total</button>",
+   "para": "aria-label=\"Contagem Total\">✏️ Contagem Total</button>"
+  },
+  {
+   "nome": "f4 o botão sem o nome inteiro pro leitor de tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "title=\"Contagem Total\" aria-label=\"Contagem Total\">✏️ Total</button>",
+   "para": "title=\"Contagem Total\">✏️ Total</button>"
+  },
+  {
+   "nome": "f5 a posição com o selo na linha do SKU",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<div class=\"ids\">SKU ' + esc(x.sku) + (x.ean ?",
+   "para": "'<div class=\"ids\">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ?"
+  },
+  {
+   "nome": "f6 a foto sem o selo embaixo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return s ? '<div class=\"col-foto\">' + foto(img) + s.trim() + '</div>' : foto(img);",
+   "para": "return foto(img);"
+  },
+  {
+   "nome": "f7 a coluna da foto fora da grade da tela larga",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .col-foto{grid-column:1;grid-row:1/4;align-self:start}\n",
+   "para": ""
+  },
+  {
+   "nome": "f8 na tela larga o selo cortado na coluna de 56 px",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .col-foto>.selo-emp{max-width:calc(100% + 14px);letter-spacing:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "f9 a coluna da foto sem empilhar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .col-foto{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}\n",
+   "para": ""
+  }
+ ]
+}

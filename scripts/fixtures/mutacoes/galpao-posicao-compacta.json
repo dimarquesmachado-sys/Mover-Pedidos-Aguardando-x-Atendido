@@ -9,8 +9,8 @@
   {
    "nome": "p1 o botão da Contagem Total abre o Mover",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "data-acao=\"abrirc\">✏️ Contagem Total</button>",
-   "para": "data-acao=\"abrirm\">✏️ Contagem Total</button>"
+   "de": "data-acao=\"abrirc\" title=\"Contagem Total\" aria-label=\"Contagem Total\">✏️ Total</button>",
+   "para": "data-acao=\"abrirm\" title=\"Contagem Total\" aria-label=\"Contagem Total\">✏️ Total</button>"
   },
   {
    "nome": "p2 a quantidade volta a ter o \"aqui\" embaixo",

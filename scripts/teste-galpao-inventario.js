@@ -928,7 +928,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         HTML.includes('  .na-posicao{display:flex;align-items:baseline;justify-content:space-between;') && HTML.includes('--borda-caixa:#2b3754; --ja-esta:#4c9be8;'), 'a caixa de lançar e a azul do que já está, com a contagem à direita do título'); }
     /* 01/12 (6) — o dono: "coloca Contagem Total. Vai ficar mais fácil pros estoquistas entenderem ao invés de contei" —
        o nome na tela (o que ele faz não muda: o número lançado SUBSTITUI o que estava contado ali) */
-    assert.ok(h2.includes('data-acao="abrirc">✏️ Contagem Total</button>') && !/Contei/.test(h2), 'o quadro da contagem se chama Contagem Total');
+    /* 04/12 — o dono: "o botão de contagem Total, pra reduzir, deixa só mesmo como 'Total'": o botão diz "✏️ Total" (o nome
+       inteiro no título e no leitor de tela); o quadro que ele abre continua "✏️ Contagem Total" */
+    assert.ok(h2.includes('data-acao="abrirc" title="Contagem Total" aria-label="Contagem Total">✏️ Total</button>') && HTML.includes("f.innerHTML = '<b>✏️ Contagem Total</b>") && !/Contei/.test(h2), 'o botão "Total"; o quadro da contagem se chama Contagem Total');
     /* 01/12 (12) — o dono: "eu tinha falado pra deixar aberto o espaço de contagem total, mas melhor fazer botão menor que
        se expande… quando tiver paletes, posições com muitos itens, vai ficar muito longo": o toque (no botão, ou no número
        do produto — a mesma ação) MONTA o quadro no lugar do botão, com o foco no campo; Fechar desmonta e devolve o foco */
@@ -954,7 +956,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* 02/12 — o nome inteiro fica no title (no notebook ele é cortado em 2 linhas; passando o mouse aparece todo) */
     assert.ok(/<div class="info"><div class="lado-qtd">(?:(?!<div class="nome")[\s\S])*<\/div><div class="nome" title="([^"<]+)">\1<\/div><div class="ids">SKU DISCO-115/.test(h2), 'o nome do produto com o title: ' + h2.slice(h2.indexOf('<div class="info">'), h2.indexOf('<div class="info">') + 160));
     /* 01/12 (12) — os TRÊS são botões pequenos numa linha (a Contagem Total também nasce fechada) e a quantidade é um botão, sem o "aqui" */
-    assert.ok(h2.includes('<div class="sub formas"><button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button><button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
+    assert.ok(h2.includes('<div class="sub formas"><button class="bt-contar" data-acao="abrirc" title="Contagem Total" aria-label="Contagem Total">✏️ Total</button><button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
       '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button><div class="forma ct" hidden></div><div class="forma mv" hidden></div><div class="forma hi" hidden></div></div></div>'), 'os três botões, e os formulários fechados (04/12: e o quadro do 🕘 Histórico)');
     assert.ok(!/class="(para|qm|sp|spos|qc)"|data-acao="(salvarm|fecharm|salvarq|fecharc|contei|mover)"|data-mc|data-mm/.test(h2), 'fechado: nenhum campo do Mover nem da Contagem Total na tela');
     /* …e, embaixo dela, a 🏷️ etiqueta do produto (02/12): na coluna da direita, pra linha dos botões não crescer */
@@ -1184,7 +1186,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l55 \(/.test(HTML)); }
+    assert.ok(/· build l56 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1721,7 +1723,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const tv = montar({ rotas: rv }); await folga();
       tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
       const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
-      assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
+      /* (04/12: o selo embaixo da foto — a linha do SKU sem ele) */
+      assert.deepStrictEqual(linhas.map((h) => [(/^ data-i="\d+"><div class="col-foto"><div class="foto[^>]*><\/div>(<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD<\/span>)<\/div><div class="info">/.exec(h) || [])[1] || '', /<div class="ids">SKU DISCO-115/.test(h)]),
+        [['', true], ['<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span>', true]], 'só a linha da GOOD leva o selo (embaixo da foto)');
       /* 03/12 — o saldo no Bling de CADA produto da posição (o dono: "aqui q me referi a também mostrar o estoque do Bling"): um
          pedido por dona (o da GOOD, no Bling dela), o GERAL em verde e o DEFEITOS em vermelho — a parte do DEFEITOS fica escondida
          onde a empresa não tem o depósito; e "contado dia … h" (o dono: "consegue colocar o h de hora? e a palavra dia") */
