@@ -63,4 +63,31 @@ for (const [pasta, esperado] of [['amb-checkout-offline', 'AMBBKP'], ['girassol-
     pasta + ': base.tag tem que ser "' + esperado + '" — undefined aqui derruba o boot de todas');
 }
 
-console.log('OK: rotas de separação — uma lib para as três, dependência ausente derruba na criação e a delegação fica depois do portão');
+/* 04/12 — COM O WMS LIGADO, A LOCALIZAÇÃO É DO 📍 MAPEAMENTO. O dono: "tem q ajustar tb o checkout offline, pq lá dentro na
+   separação, tinha como o funcionário editar localizações dos produtos a separar". Com cfg.wmsLigado, o /salvar-localizacao
+   recusa (410) sem ler o pedido e sem tocar no Bling; a gravação do WMS (handle.salvarLocalizacao, chamada direto) segue. Sem
+   o WMS (a AMB), a rota grava como sempre */
+(async () => {
+  const montar = (wms) => {
+    const chamadas = [], respostas = []; let leu = 0;
+    const h = criar(Object.assign({}, deps, { wmsLigado: wms,
+      json: (res, st, corpo) => respostas.push([st, corpo]), readBody: async () => { leu++; return { sku: 'LIXA-80', localizacao: 'PRATELEIRA 3' }; },
+      blingGet: async (u) => { chamadas.push(u); return { ok: false, status: 503 }; } }));
+    return { h, chamadas, respostas, leu: () => leu };
+  };
+  const pedir = (m) => m.h({ headers: {}, _op: 'joao' }, {}, { pathname: '/x/salvar-localizacao', searchParams: new URLSearchParams() }, 'POST');
+  { const m = montar(true);
+    assert.strictEqual(await pedir(m), true);
+    assert.deepStrictEqual([m.respostas, m.leu(), m.chamadas], [[[410, { ok: false, wms: true, erro: 'a localização agora é lançada no 📍 Mapeamento de Estoque (WMS) — nada foi gravado no Bling' }]], 0, []],
+      'WMS ligado: o /salvar-localizacao recusa sem ler o pedido e sem o Bling');
+    await m.h.salvarLocalizacao('LIXA-80', 'A-02-01-01', 'joao');
+    assert.deepStrictEqual(m.chamadas, ['/produtos?codigo=LIXA-80&limite=1'], 'a gravação do WMS (chamada direto) continua indo ao Bling'); }
+  for (const wms of [false, undefined]) {
+    const m = montar(wms);
+    assert.strictEqual(await pedir(m), true);
+    assert.deepStrictEqual([m.leu(), m.chamadas, m.respostas.length && m.respostas[0][0]], [1, ['/produtos?codigo=LIXA-80&limite=1'], 200], 'WMS desligado (' + wms + '): grava como sempre');
+  }
+  /* quem passa o liga/desliga é a ligação das rotas da operação, pela ficha da empresa */
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('    wmsLigado: cfg.galpao !== false,'), 'a ligação passa o WMS da ficha');
+  console.log('OK: rotas de separação — uma lib para as três, dependência ausente derruba na criação e a delegação fica depois do portão; com o WMS ligado, a localização não se edita por aqui');
+})().catch((e) => { console.error('FALHOU:', e && e.stack ? e.stack : e); process.exit(1); });

@@ -212,8 +212,8 @@
   {
    "nome": "n1 o item da barra da GOOD não abre o inventário na Planta",
    "arquivo": "public/comum/nav.js",
-   "de": "'/good-checkout-offline/localizacao?aba=planta']];",
-   "para": "'/good-checkout-offline/localizacao']];"
+   "de": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao?aba=planta']];",
+   "para": "    if (aqui.indexOf('/good-checkout-offline') === 0) return [['🏭 Gestão de Estoque (WMS)', '/good-checkout-offline/localizacao']];"
   },
   {
    "nome": "r19 lista que falhou não marca incompleto",
