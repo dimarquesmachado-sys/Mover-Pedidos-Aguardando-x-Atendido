@@ -1,0 +1,148 @@
+{
+ "origem": "Os outros lugares do produto no card da posição (03/12 — o dono: \"tem como tb mostrar pequeno ali depois de Bling Defeitos, os outros locais e qtdades de um item no galpão, caso ele tb esteja em outra posição? E o Total armazenado\")",
+ "_nota": "inventario-galpao.js (outrosLocais, outrosLocaisHtml), localizacao.html (pintarOutrosLocais, carregarTudo, o lugar no card, o estilo)",
+ "testes": [
+  "scripts/teste-galpao-card-outros-locais.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 sem o índice vira \"só aqui\"",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!indice || !x) return null;\n    var k = chaveDona(x)",
+   "para": "    if (!x) return null;\n    var k = chaveDona(x)"
+  },
+  {
+   "nome": "o2 o mesmo SKU da vizinha junta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(indice.produtos || []).some(function (y) { if (chaveDona(y) === k)",
+   "para": "(indice.produtos || []).some(function (y) { if (String(y.sku).toUpperCase() === String(x.sku).toUpperCase())"
+  },
+  {
+   "nome": "o3 a posição do card entre os outros",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return l && l.endereco && l.endereco !== aqui && l.qtd > 0; })",
+   "para": "return l && l.endereco && l.qtd > 0; })"
+  },
+  {
+   "nome": "o4 o lugar zerado entra",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "l.endereco !== aqui && l.qtd > 0; })",
+   "para": "l.endereco !== aqui; })"
+  },
+  {
+   "nome": "o5 o total sem o do card",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "Number(x.qtd) : 0, total = q, emDefeito",
+   "para": "Number(x.qtd) : 0, total = 0, emDefeito"
+  },
+  {
+   "nome": "o6 o card na área de defeito não conta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "emDefeito = aquiDefeito ? q : 0;",
+   "para": "emDefeito = 0;"
+  },
+  {
+   "nome": "o7 os outros na área de defeito não contam",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": " if (l.defeito) emDefeito += l.qtd; });",
+   "para": " });"
+  },
+  {
+   "nome": "o8 fora de ordem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "\n      .sort(function (a, b) { return a.endereco < b.endereco ? -1 : a.endereco > b.endereco ? 1 : 0; });\n    var q",
+   "para": ";\n    var q"
+  },
+  {
+   "nome": "o9 sem outro lugar, mostra o total mesmo assim",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!r || !r.outros.length) return '';",
+   "para": "    if (!r) return '';"
+  },
+  {
+   "nome": "o10 todos os lugares",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var l = r.outros.slice(0, MAX_OUTROS).map(",
+   "para": "var l = r.outros.map("
+  },
+  {
+   "nome": "o11 sem o \"e mais\"",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(mais > 0 ? ' e mais ' + mais : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o12 o lugar sem o toque de abrir",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "class=\"lugar\" data-acao=\"abrir\" data-end=\"",
+   "para": "class=\"lugar\" data-end=\""
+  },
+  {
+   "nome": "o13 o lugar sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(o.defeito ? '🛠️ ' : '') + esc(o.endereco) + '</button>",
+   "para": "(o.defeito ? '🛠️ ' : '') + o.endereco + '</button>"
+  },
+  {
+   "nome": "o14 o lugar da área de defeito sem a marca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(o.defeito ? '🛠️ ' : '') + esc(o.endereco)",
+   "para": "'' + esc(o.endereco)"
+  },
+  {
+   "nome": "o15 o total sem o que está em defeito",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(r.emDefeito ? ' (' + esc(r.emDefeito) + ' em defeito)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o16 pinta com o índice recarregando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const r = !tudoEmVoo && indice ? INV.outrosLocais(",
+   "para": "    const r = indice ? INV.outrosLocais("
+  },
+  {
+   "nome": "o17 recarregar não apaga a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  tudoEmVoo = true; pintarOutrosLocais();\n  try {",
+   "para": "  try {"
+  },
+  {
+   "nome": "o18 recarregou e a linha não volta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  tudoEmVoo = false; pintarOutrosLocais();\n  marcar();",
+   "para": "  marcar();"
+  },
+  {
+   "nome": "o19 a posição desenhada sem a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  pintarOutrosLocais();   /* (03/12) onde mais",
+   "para": "  /* (03/12) onde mais"
+  },
+  {
+   "nome": "o20 a linha fora dos códigos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<span id=\"pol' + i + '\" class=\"outros-locais\" hidden></span></div>' +",
+   "para": "'</div><span id=\"pol' + i + '\" class=\"outros-locais\" hidden></span>' +"
+  },
+  {
+   "nome": "o21 o lugar parte no hífen",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .outro-lugar{white-space:nowrap} ",
+   "para": "  .outro-lugar{} "
+  },
+  {
+   "nome": "o22 a linha vazia à vista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    el.innerHTML = h; el.hidden = !h;",
+   "para": "    el.innerHTML = h; el.hidden = false;"
+  },
+  {
+   "nome": "o23 sem dizer que o card é área de defeito",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.outrosLocais(indice, x, atual.endereco.codigo, atual.defeito)",
+   "para": "INV.outrosLocais(indice, x, atual.endereco.codigo)"
+  }
+ ]
+}

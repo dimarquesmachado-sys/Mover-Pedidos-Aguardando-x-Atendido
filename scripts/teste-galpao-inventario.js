@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l46 \(/.test(HTML)); }
+    assert.ok(/· build l47 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1714,7 +1714,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         '/localizacao-saldos': (p) => ({ ok: true, saldos: { 'DISCO-115': /empresa=good/.test(p.url) ? { geral: { nome: 'GERAL', saldo: 31 }, defeito: { nome: 'DEFEITOS', saldo: 2 } }
           : { geral: { nome: 'GERAL', saldo: 184 }, defeito: null } } }),
         '/buscar-produto': () => ({ ok: true, produto: null }),
-        '/buscar-produto-nome': () => ({ ok: true, itens: [{ sku: 'DISCO-115', nome: 'Disco' }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD' }, GOODC)] }) });
+        '/buscar-produto-nome': () => ({ ok: true, itens: [{ sku: 'DISCO-115', nome: 'Disco' }, Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD' }, GOODC)] }),
+        /* 03/12 — o estoque contado das duas: o Disco da Girassol também no B-02-01-01; o da GOOD só aqui */
+        '/localizacao-tudo': () => ({ ok: true, produtos: [{ sku: 'DISCO-115', nome: 'Disco', total: 10, locais: [{ endereco: 'A-02-01-02', qtd: 7 }, { endereco: 'B-02-01-01', qtd: 3 }] },
+          Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', total: 4, locais: [{ endereco: 'A-02-01-02', qtd: 4 }] }, GOODC)] }) });
       const tv = montar({ rotas: rv }); await folga();
       tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
       const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
@@ -1725,8 +1728,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       { const sal = tv.pedidos.filter((p) => p.caminho === '/localizacao-saldos').map((p) => p.url.replace(/^\/[a-z-]+\/localizacao-saldos/, ''));
         assert.deepStrictEqual(sal.sort(), ['?endereco=A-02-01-02', '?endereco=A-02-01-02&empresa=good'], 'um pedido por dona');
         assert.deepStrictEqual([0, 1].map((i) => [tv.el('pg' + i).textContent, tv.el('pdl' + i).hidden, tv.el('pd' + i).textContent]), [['184', true, ''], ['31', false, '2']], 'cada linha com o saldo do Bling da dona dela');
-        assert.ok(linhas[0].includes('SKU DISCO-115&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg0">…</b></span><span id="pdl0" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd0">…</b></span></span></div>') &&
+        assert.ok(linhas[0].includes('SKU DISCO-115&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg0">…</b></span><span id="pdl0" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd0">…</b></span></span><span id="pol0" class="outros-locais" hidden></span></div>') &&
           linhas[1].includes('<b id="pg1">…</b>') && linhas[0].includes('<div class="quem">contado dia 03/12, 00:24h por Diego</div>'), linhas[0]);
+        /* 03/12 — os outros lugares de cada produto no card (o estoque contado das duas, cada produto com a dona dele) */
+        assert.deepStrictEqual([tv.el('pol0').hidden, tv.el('pol1').hidden, tv.el('pol1').innerHTML], [false, true, ''], 'o Disco da Girassol tem outro lugar; o da GOOD, não');
+        assert.ok(tv.el('pol0').innerHTML.includes('data-end="B-02-01-01" title="abrir B-02-01-01">B-02-01-01</button> (3)</span> · <span class="outro-lugar">Total no galpão: <b>10</b></span>'), tv.el('pol0').innerHTML);
         /* a resposta de uma posição que já saiu da tela não escreve na de agora */
         const ts = montar({ rotas: rv, segurar: (p) => p.caminho === '/localizacao-saldos' }); await folga();
         ts.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: ts.el('detalhe') }); await folga(); ts.el('caixa').hidden = true;

@@ -33,8 +33,8 @@
   {
    "nome": "i5 a posição aberta sem marca",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(s.unidades ? ' tem' : '') + (o.aberta === c ? ' aberta' : '')",
-   "para": "(s.unidades ? ' tem' : '') + ''"
+   "de": "(s.unidades ? ' tem' : '') + (chapa ? ' chapa' : '') + (o.aberta === c ? ' aberta' : '')",
+   "para": "(s.unidades ? ' tem' : '') + (chapa ? ' chapa' : '') + ''"
   },
   {
    "nome": "i6 o nível em foco mostra tudo",
@@ -259,10 +259,10 @@
    "para": "    if (pr !== predioAberto) focoNivel = null;"
   },
   {
-   "nome": "k4 moveu e o produto não recarregou: os números velhos ficam",
+   "nome": "k4 o produto que não recarregou fica na tela: os números velhos ficam",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        esquecerProduto();\n",
-   "para": ""
+   "de": "    esquecerProduto();\n    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };",
+   "para": "    msg('msgIr', '⚠️ ' + e.message, 'erro'); return { ok: false, erro: e.message };"
   },
   {
    "nome": "k5 o sucesso escreve por cima do aviso",

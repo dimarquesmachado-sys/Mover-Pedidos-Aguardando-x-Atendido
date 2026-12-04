@@ -89,8 +89,8 @@
   {
    "nome": "p9 o saiu não sai",
    "arquivo": "lib/galpao-planta.js",
-   "de": "saiu: ca.filter((c) => cd.indexOf(c) < 0),",
-   "para": "saiu: [],"
+   "de": "predio: depois ? predio(codigo) : null, saiu: ca.filter((c) => cd.indexOf(c) < 0),",
+   "para": "predio: depois ? predio(codigo) : null, saiu: [],"
   },
   {
    "nome": "p10 a planta não é relida depois de gravar",
@@ -203,8 +203,8 @@
   {
    "nome": "m40 o prédio mudado pelo painel perde a estrutura dele (o D-22 vira porta-palete)",
    "arquivo": "lib/galpao-planta.js",
-   "de": "        const p = { codigo, rua, predio, lado, tipo: tp, niveis, aptos, posicoes: niveis * aptos };\n        if (m) p.mudado = true;",
-   "para": "        const p = { codigo, rua, predio, lado, tipo: m ? tipo : tp, niveis, aptos, posicoes: niveis * aptos };\n        if (m) p.mudado = true;"
+   "de": "        const p = { codigo, rua, predio, lado, tipo: tp, niveis, aptos, posicoes: niveis * aptos };\n        /* 03/12",
+   "para": "        const p = { codigo, rua, predio, lado, tipo: m ? tipo : tp, niveis, aptos, posicoes: niveis * aptos };\n        /* 03/12"
   },
   {
    "nome": "m41 o acrescentado depois do D-22 herda a estrutura do D-22",
