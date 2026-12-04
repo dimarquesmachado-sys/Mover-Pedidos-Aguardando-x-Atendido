@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l49 \(/.test(HTML)); }
+    assert.ok(/· build l52 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1721,7 +1721,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const tv = montar({ rotas: rv }); await folga();
       tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
       const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
-      assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
+      assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
       /* 03/12 — o saldo no Bling de CADA produto da posição (o dono: "aqui q me referi a também mostrar o estoque do Bling"): um
          pedido por dona (o da GOOD, no Bling dela), o GERAL em verde e o DEFEITOS em vermelho — a parte do DEFEITOS fica escondida
          onde a empresa não tem o depósito; e "contado dia … h" (o dono: "consegue colocar o h de hora? e a palavra dia") */
@@ -1756,7 +1756,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       /* ➡️ Mover e 🗑️ Deletar da linha da GOOD */
       tv.clicar({ acao: 'abrirm' }, itemDe(1)); subDe(tv, 1).querySelector('.para').value = 'G-03-02-01'; subDe(tv, 1).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(1)); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-mover').pop(), { de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 2, empresa: 'good' });
-      assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');
+      assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');
       tv.clicar({ acao: 'tirar' }, itemDe(1)); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0, empresa: 'good' });
       tv.clicar({ acao: 'tirar' }, itemDe(0)); await tv.sim(); await folga();
@@ -1767,7 +1767,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
          saldo leva a dona: o da GOOD é lido no Bling DELA */
       const ultSaldo = () => tv.pedidos.filter((p) => p.caminho === '/localizacao-saldo').pop().url.replace(/^\/[a-z-]+/, '');
       tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC)); await folga();
-      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
+      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
         '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
       assert.ok(tv.el('escolha').innerHTML.startsWith('<div class="lancar-prod"><div class="foto vazia"></div><div class="info"><div class="nome">Disco da GOOD</div>') &&
         tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');

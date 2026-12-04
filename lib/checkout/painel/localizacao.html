@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l49 (03/12: no 🕘 Histórico do celular o SKU e o EAN quebram entre eles — com SKU comprido a tela não rola mais de lado)
+  LOCALIZAÇÃO (30/11/2026) · build l52 (04/12: com o galpão dividido, TODO produto leva o selo da dona — GIRASSOL em amarelo, GOOD em roxo — nas duas telas)
+  l51: (04/12: a busca desce sozinha até o produto achado; no notebook a barra de cima (as abas e o campo de bipar) gruda no alto ao descer a tela)
+  l50: (04/12: o J-13 (área de defeito) com produto contado fica vermelho com a linha pontilhada em volta — não verde como os outros)
+  l49: (03/12: no 🕘 Histórico do celular o SKU e o EAN quebram entre eles — com SKU comprido a tela não rola mais de lado)
   l48: (03/12: no celular o ▲ ⌂ ▼ mais fino, só em cima da beirada da tela e da moldura dos cards — o 🗑️ Deletar (e todo botão) não passa mais por baixo dele)
   l47: (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
   l46: (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
@@ -111,6 +114,8 @@
   .ids{font-size:13px;color:var(--calmo);word-break:break-all}
   /* 02/12 — o selo da empresa VIZINHA no galpão (o produto é da GOOD, ou da Girassol): na frente do SKU, pequeno e inteiro */
   .selo-emp{display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;line-height:17px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;word-break:normal;color:#0b1020;background:#9aa6ff;vertical-align:1px}
+  /* 04/12 — o selo da GIRASSOL no amarelo dela (o dono: "e o tagzinho da GIRASSOL"); as outras no roxo de sempre */
+  .selo-emp[data-emp="girassol"]{background:var(--girassol);color:#1a1406}
   .quem{font-size:12px;color:var(--calmo)}
   /* a coluna da direita do produto: a quantidade e, embaixo dela, a 🏷️ etiqueta (curta — o nome inteiro está no aria-label) */
   .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
@@ -910,6 +915,7 @@ const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});
 const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');
 const mesmoDono = (a, b) => String((a && a.empresa) || '') === String((b && b.empresa) || '');
 const selo = (x) => INV.selo(x);
+INV.casa(/*{{CASA}}*/null);   /* 04/12: de quem é esta tela (com o galpão dividido: o produto daqui também leva o selo) — a rota põe */
 /* a vizinha não respondeu: o que é dela não está na tela — diz (calado, a posição pareceria ter menos do que tem) */
 const avisoVizinha = (v) => (v && v.erro ? '<div class="msg erro">⚠️ não consegui ler os produtos da ' + esc(v.nome || 'outra empresa') + ' (' + esc(v.erro) + ') — pode ter mais coisa contada aqui</div>' : '');
 function foto(url, cls){ return INV.foto(url, cls); }   /* a peça é a do inventário (02/12: a lista do prédio também mostra a foto) */
