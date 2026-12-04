@@ -103,3 +103,54 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   assert.ok(chamadas.length >= 4, 'SEM o flag o caminho antigo (filtros do Bling) continua: chamou ' + chamadas.length + 'x');
   console.log('ok  so_indice=1: EAN desconhecido sem Bling; sem o flag, caminho antigo intacto');
 })().catch((e) => { console.error('FALHA so_indice:', e.message); process.exit(1); });
+
+/* 04/12 — O EAN DE UM PRODUTO NOVO (o dono, com o print do 📍 Mapeamento: "7908840144843. Pq mostra q não achou … Esse item
+   foi adicionado agorinha ao bling, produto novo"). Fora do índice e do cache, o EAN vai ao Bling pelo filtro da API v3,
+   `gtins[]`. O Bling de mentira faz o que o de verdade faz: filtra pelo `gtins[]` e IGNORA os outros nomes (devolve o começo
+   do catálogo). E se o `gtins[]` também for ignorado, o detalhe que não tem o EAN não é aceito. */
+(async () => {
+  const CAT = {
+    1: { id: 1, codigo: 'VELHO-1', nome: 'O primeiro do catálogo', gtin: '7890000000001' },
+    2: { id: 2, codigo: 'VELHO-2', nome: 'O segundo do catálogo', gtin: '7890000000002' },
+    77: { id: 77, codigo: 'LIXA-NOVA-120', nome: 'Lixa nova grão 120', gtin: '7908840144843' },
+  };
+  const comeco = [{ id: 1, codigo: 'VELHO-1' }, { id: 2, codigo: 'VELHO-2' }];
+  function bling(filtra) {
+    const chamadas = [];
+    return { chamadas, get: async (u) => {
+      chamadas.push(u);
+      const q = new URLSearchParams(u.split('?')[1] || '');
+      if (q.has('codigo')) return { ok: true, data: { data: Object.values(CAT).filter((p) => p.codigo === q.get('codigo')).map((p) => ({ id: p.id, codigo: p.codigo })) } };
+      if (filtra && q.has('gtins[]')) return { ok: true, data: { data: Object.values(CAT).filter((p) => q.getAll('gtins[]').includes(p.gtin)).map((p) => ({ id: p.id, codigo: p.codigo })) } };
+      return { ok: true, data: { data: comeco.slice() } };   /* parâmetro que o Bling não conhece: o começo do catálogo */
+    } };
+  }
+  async function buscar(b, q) {
+    const respostas = [];
+    const h = criar(Object.assign({}, deps, {
+      json: (res, status, corpo) => { respostas.push(corpo); },
+      blingGet: b.get, skuEanCache: () => ({}), lerIndiceEan: () => ({}), locCache: () => ({}),
+      getPossiveisGtins: (p) => (p && p.gtin ? [p.gtin] : []),
+      produtoDetalhe: async (id) => CAT[id] || null,
+    }));
+    await h({ headers: {} }, {}, { pathname: '/x/buscar-produto', searchParams: new URLSearchParams('q=' + q) }, 'GET');
+    return respostas[respostas.length - 1];
+  }
+  let b = bling(true), r = await buscar(b, '7908840144843');
+  assert.deepStrictEqual([r.ok, r.produto && r.produto.sku, r.produto && r.produto.ean], [true, 'LIXA-NOVA-120', '7908840144843'],
+    'o produto novo (fora do índice) achado pelo EAN no filtro gtins[] do Bling: ' + JSON.stringify(r));
+  assert.strictEqual(b.chamadas[0], '/produtos?gtins[]=7908840144843&limite=5', 'o gtins[] vai primeiro, com os dígitos');
+  assert.strictEqual(b.chamadas.length, 1, 'achou no gtins[]: nenhuma chamada a mais');
+  b = bling(true); r = await buscar(b, ' 7908840144843 ');
+  assert.strictEqual(r.produto && r.produto.sku, 'LIXA-NOVA-120', 'com espaço em volta, o mesmo');
+  /* colado da tela ("EAN 7908840144843"): o gtins[] leva só os dígitos */
+  b = bling(true); r = await buscar(b, encodeURIComponent('EAN 7908840144843'));
+  assert.deepStrictEqual([r.produto && r.produto.sku, b.chamadas.includes('/produtos?gtins[]=7908840144843&limite=5')], ['LIXA-NOVA-120', true], 'colado com o "EAN" na frente: o gtins[] com os dígitos');
+  /* o Bling que ignora também o gtins[]: o começo do catálogo não tem o EAN no detalhe — "nada encontrado", não um produto errado */
+  b = bling(false); r = await buscar(b, '7908840144843');
+  assert.deepStrictEqual([r.ok, /nada encontrado/.test(r.erro)], [false, true], 'nada casa com o EAN: nada encontrado (nunca o primeiro do catálogo)');
+  /* EAN que não existe no Bling: o gtins[] volta vazio */
+  b = bling(true); r = await buscar(b, '7900000000099');
+  assert.deepStrictEqual([r.ok, b.chamadas[0]], [false, '/produtos?gtins[]=7900000000099&limite=5'], 'EAN que não existe: nada encontrado');
+  console.log('ok  EAN de produto novo: o filtro gtins[] do Bling acha (fora do índice), e o detalhe sem o EAN não é aceito');
+})().catch((e) => { console.error('FALHA gtins:', e && e.stack ? e.stack : e); process.exit(1); });
