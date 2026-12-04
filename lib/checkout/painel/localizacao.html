@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l47 (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
+  LOCALIZAÇÃO (30/11/2026) · build l48 (03/12: no celular o ▲ ⌂ ▼ mais fino, só em cima da beirada da tela e da moldura dos cards — o 🗑️ Deletar (e todo botão) não passa mais por baixo dele)
+  l47: (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
   l46: (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
   l45: (03/12: o NÍVEL EM CHAPA — o desenho do prédio com o nível de um lugar só, "Apto 01 (chapa)", e o aviso na posição que saiu da planta, com o lugar certo)
   l44: (03/12: no card da posição, depois do Bling DEFEITOS, os outros lugares de cada produto no galpão — com toque pra abrir — e o total contado)
@@ -445,8 +446,13 @@
   #navCards button:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
   #navCards button.topo{font-size:15px;height:30px;opacity:.85}
   @media (max-width:600px){
-    #navCards{right:10px;bottom:26px;gap:5px}
-    #navCards button{width:42px;height:38px;font-size:14px}
+    #navCards{right:1px;bottom:26px;gap:5px}
+    #navCards button{width:26px;height:42px;font-size:14px}
+    /* 03/12 — o ▲ ⌂ ▼ NÃO FICA EM CIMA DE BOTÃO (o dono, com o print do 🗑️ Deletar embaixo do ▲ ⌂ ▼: "isso aí é perigoso,
+       porque o estoquista vai mexer, vai querer subir ou descer e de repente vai apertar para deletar"). Era 42px a 10px da
+       beirada: cobria 52px da tela, e o que se toca começa a 29px (os 16px do body + a borda e o recuo do card). Agora a
+       coluna é mais fina e mais alta (26 × 42, a 1px da beirada: 27px) e fica só em cima da beirada e da moldura dos cards —
+       o 🗑️ Deletar do produto fica a 14px dela. Nada mais muda: a tela tem a mesma largura e nenhum texto muda de linha */
     .pp-duas{--n:60px;--poste:14px;--alt:84px} .pp-duas.estante{--poste:9px;--alt:56px}
     .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
     .rk-nivel{font-size:11px;height:40px}
