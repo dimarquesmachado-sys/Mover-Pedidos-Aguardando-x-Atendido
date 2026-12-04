@@ -251,6 +251,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 ## `lib/checkout/painel/` — as telas (o modelo da tela e quem a monta)
 
 - `lib/checkout/painel/atalhos-galpao.js` — os atalhos entre as telas da Gestão de Estoque (WMS) e o nome da área; no celular, o botão "opções".
+- `lib/checkout/painel/entrar-galpao.js` — a tela de entrar das telas do galpão (Mapeamento, Endereços, Aprovar): o portão de sessão a responde quando a página é aberta sem estar logado; o mesmo nome e senha do checkout.
 - `lib/checkout/painel/contagem.html` — modelo da tela de contagem de estoque.
 - `lib/checkout/painel/contagem.js` — monta a tela de contagem com a marca da empresa.
 - `lib/checkout/painel/dashboard.html` — a tela única do dashboard de vendas das empresas.

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l42 (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
+  LOCALIZAÇÃO (30/11/2026) · build l46 (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
+  l42: (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
   l41: (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
   l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
   l39: (03/12: o código bipado FICA no campo — selecionado, inteiro à vista; sem resposta do servidor vira frase, nunca "Failed to fetch" nem "não achei")
@@ -966,7 +967,9 @@ async function api(caminho, corpo){
       : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
   } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
-  if (r.status === 401) throw new Error('a sessão caiu — entre de novo no checkout e volte aqui');
+  /* 03/12 — a sessão cai todo dia à meia-noite (lib/checkout/sessao-operador): a tela recarrega e abre a de ENTRAR, ali mesmo
+     (lib/checkout/painel/entrar-galpao) — não precisa mais passar pelo checkout */
+  if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
   if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
   return j;
 }

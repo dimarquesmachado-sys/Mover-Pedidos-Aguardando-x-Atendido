@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aprovar contagem · {{AREA}} · {{NOME}}</title>
 <!--
-  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a6 (03/12: 🟠 o "acima do Bling" que o estoquista confirmou — a linha laranja, quem, quanto e onde; um a um)
+  APROVAR A CONTAGEM DO GALPÃO (30/11/2026) · build a7 (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
+  a6: (03/12: 🟠 o "acima do Bling" que o estoquista confirmou — a linha laranja, quem, quanto e onde; um a um)
   a5: (02/12: 🔁 o SKU/EAN igual nas duas empresas do galpão; a4: o nome da área — Gestão de Estoque (WMS) — em cima do título; a3: atalhos entre as telas da contagem) — só admin
   Por produto: o CONTADO (soma dos endereços da 📍 Localização) × o saldo FÍSICO do Bling no depósito da empresa NA HORA
   DA CONTAGEM (a2, revisão de 30/11: o que vendeu depois da contagem não vira sobra).
@@ -162,7 +163,9 @@ async function api(caminho, corpo){
   const r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
     : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
-  if (r.status === 401) throw new Error('a sessão caiu — entre de novo no checkout e volte aqui');
+  /* 03/12 — a sessão cai todo dia à meia-noite (lib/checkout/sessao-operador): a tela recarrega e abre a de ENTRAR, ali mesmo
+     (lib/checkout/painel/entrar-galpao) — não precisa mais passar pelo checkout */
+  if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
   if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
   return j;
 }

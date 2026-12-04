@@ -1,0 +1,147 @@
+{
+ "origem": "A sessão cai à meia-noite e as telas do galpão abrem com a tela de entrar (03/12 — o dono: \"sempre qdo der 0h, desconecta os usuários… e será q tem como eles entrarem direto pela tela do mapeamento ou tem sempre q vir pelo checkout offline?\")",
+ "_nota": "sessao-operador (a meia-noite, o cookie de antes, o Max-Age), rotas-comuns (o login), portao-sessao (a página com a tela de entrar), painel/entrar-galpao (a tela), as três telas do galpão (a sessão que cai recarrega)",
+ "testes": [
+  "scripts/teste-sessao-meia-noite.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 não cai à meia-noite",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  if (diaEmBrasilia(pl.exp - SESS_TTL) !== diaEmBrasilia(t)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "m2 o dia de quem entrou é o de agora",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "diaEmBrasilia(pl.exp - SESS_TTL) !== diaEmBrasilia(t)",
+   "para": "diaEmBrasilia(t) !== diaEmBrasilia(t)"
+  },
+  {
+   "nome": "m5 a meia-noite em UTC",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "const FUSO = 'America/Sao_Paulo';",
+   "para": "const FUSO = 'UTC';"
+  },
+  {
+   "nome": "m6 o Max-Age sem a meia-noite",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "Math.min(Math.floor(SESS_TTL / 1000), segundosAteMeiaNoite(t));",
+   "para": "Math.floor(SESS_TTL / 1000);"
+  },
+  {
+   "nome": "m8 o login com o cookie de 14 h",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "Max-Age=' + require('./sessao-operador').validadeDoCookie());",
+   "para": "Max-Age=' + Math.floor(SESS_TTL/1000));"
+  },
+  {
+   "nome": "m9 a página sem a tela de entrar",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "    if (tela) {\n      res.writeHead(401,",
+   "para": "    if (false) {\n      res.writeHead(401,"
+  },
+  {
+   "nome": "m10 os dados das telas com a tela de entrar",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "Object.prototype.hasOwnProperty.call(PAGINAS_COM_ENTRAR, resto) ? PAGINAS_COM_ENTRAR[resto] : null;",
+   "para": "Object.keys(PAGINAS_COM_ENTRAR).some((k) => resto.indexOf(k) === 0) ? (PAGINAS_COM_ENTRAR[resto] || 'tela') : null;"
+  },
+  {
+   "nome": "m11 o POST com a tela de entrar",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "const tela = req.method === 'GET' && cfg.galpao",
+   "para": "const tela = cfg.galpao"
+  },
+  {
+   "nome": "m12 a AMB (WMS desligado) com a tela de entrar",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": " && cfg.galpao !== false && Object",
+   "para": " && Object"
+  },
+  {
+   "nome": "m13 a tela de entrar em cache",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });\n      res.end(require('./painel/entrar-galpao')",
+   "para": "'Content-Type': 'text/html; charset=utf-8' });\n      res.end(require('./painel/entrar-galpao')"
+  },
+  {
+   "nome": "m14 a tela de entrar sem a empresa",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "empresa: cfg.nomeCurto || cfg.nomeEmpresa || '' }",
+   "para": "empresa: '' }"
+  },
+  {
+   "nome": "m15 o prefixo sem conferir",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "  if (!/^\\/[a-z0-9-]+$/.test(prefixo)) throw new Error('entrar-galpao: prefixo inválido');\n",
+   "para": ""
+  },
+  {
+   "nome": "m16 o título sem escapar",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "'<h1>' + esc(tela) + '</h1>",
+   "para": "'<h1>' + tela + '</h1>"
+  },
+  {
+   "nome": "m17 entrou e o painel não fica sabendo",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "lembrar(\"gbkp_op\",j.nome||nome);lembrar(\"gbkp_logado\",\"1\");",
+   "para": "lembrar(\"gbkp_op\",j.nome||nome);"
+  },
+  {
+   "nome": "m18 entrou e não abre a tela",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "lembrar(\"gbkp_logado\",\"1\");location.reload();return}",
+   "para": "lembrar(\"gbkp_logado\",\"1\");return}"
+  },
+  {
+   "nome": "m19 a senha errada trava o botão",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "$(\"msg\").textContent=(j&&j.erro)||\"nome ou senha inválidos\";$(\"entrar\").disabled=false;",
+   "para": "$(\"msg\").textContent=(j&&j.erro)||\"nome ou senha inválidos\";"
+  },
+  {
+   "nome": "m20 sem operadores dá pra tentar",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "\"Operadores não configurados — avise o admin\";$(\"entrar\").disabled=true;return}",
+   "para": "\"Operadores não configurados — avise o admin\";return}"
+  },
+  {
+   "nome": "m21 o último nome não vem escolhido",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "if(u&&ns.indexOf(u)>=0)$(\"nome\").value=u;",
+   "para": ""
+  },
+  {
+   "nome": "m22 o nome sem escapar",
+   "arquivo": "lib/checkout/painel/entrar-galpao.js",
+   "de": "var e=String(n).replace(/[&<>\"]/g,",
+   "para": "var e=String(n).replace(/[&]/g,"
+  },
+  {
+   "nome": "m23 o Mapeamento: a sessão caiu e fica parado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw",
+   "para": "  if (r.status === 401) { throw"
+  },
+  {
+   "nome": "m24 os Endereços: a sessão caiu e fica parado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw",
+   "para": "  if (r.status === 401) { throw"
+  },
+  {
+   "nome": "m25 o Aprovar: a sessão caiu e fica parado",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw",
+   "para": "  if (r.status === 401) { throw"
+  },
+  {
+   "nome": "m26 os segundos até a meia-noite contados errado",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  return 86400 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second);",
+   "para": "  return 86400 - (p.hour * 60 + p.minute * 60 + p.second);"
+  }
+ ]
+}
