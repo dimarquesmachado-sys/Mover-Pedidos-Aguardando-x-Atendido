@@ -184,7 +184,7 @@ assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ',
      podia estar assim" e, embaixo, o produto com "SKU PM1, aqui adiciona também o EAN, 🏷️ Imprimir etiqueta"; "é possível
      trazer a imagem também?"). 1ª: o que fez · quando · por quem · cada posição com o que tinha → quanto ficou e a diferença;
      2ª: a foto pequena, o nome, SKU e EAN, a etiqueta. Sem o estoque contado (opc.produto), o quadro da foto fica vazio */
-  const prod2 = (ean) => '<div class="hi-prod"><div class="foto vazia mini"></div><span class="hi-nome">Perna &lt;b&gt; <span class="ids">SKU PM-1' + (ean ? ' · EAN ' + ean : '') + '</span></span>' + INV.botaoEtiqueta({ sku: 'PM-1', nome: C.nome, ean: ean || '' }) + '</div></div>';
+  const prod2 = (ean) => '<div class="hi-prod"><div class="foto vazia mini"></div><span class="hi-nome">Perna &lt;b&gt; <span class="ids"><span class="id">SKU PM-1</span>' + (ean ? ' <span class="id">· EAN ' + ean + '</span>' : '') + '</span></span>' + INV.botaoEtiqueta({ sku: 'PM-1', nome: C.nome, ean: ean || '' }) + '</div></div>';
   assert.strictEqual(linha(C), '<div class="hi-linha t-contagem"><div class="hi-cab"><span class="hi-tipo">✏️ Contagem Total</span><span class="hi-quando">[Q1]</span><span class="hi-quem">por joao</span>' +
     '<span class="hi-cel"><b class="cod">D-03-04-01</b> tinha <b>5</b> → ficou <b>7</b> <span class="hi-dif mais">+2</span></span></div>' + prod2());
   /* o deletar (com o nome dele e a cor dele); quem lançou escapado */
@@ -197,9 +197,9 @@ assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ',
   /* a FOTO e o EAN vêm do estoque contado (opc.produto, pelo SKU da linha); o EAN que a linha já tiver vale; a etiqueta leva o EAN */
   { const pedidos = [], o2 = { quando: fmt.quando, produto: (sku) => { pedidos.push(sku); return { img: 'https://x.com/p.jpg', ean: '7890001' }; } };
     const h = linha(C, o2);
-    assert.ok(h.includes('<div class="hi-prod"><div class="foto mini" style="background-image:url(&quot;https://x.com/p.jpg&quot;)"></div><span class="hi-nome">Perna &lt;b&gt; <span class="ids">SKU PM-1 · EAN 7890001</span></span>' + INV.botaoEtiqueta({ sku: 'PM-1', nome: C.nome, ean: '7890001' }) + '</div></div>'), h);
+    assert.ok(h.includes('<div class="hi-prod"><div class="foto mini" style="background-image:url(&quot;https://x.com/p.jpg&quot;)"></div><span class="hi-nome">Perna &lt;b&gt; <span class="ids"><span class="id">SKU PM-1</span> <span class="id">· EAN 7890001</span></span></span>' + INV.botaoEtiqueta({ sku: 'PM-1', nome: C.nome, ean: '7890001' }) + '</div></div>'), h);
     assert.deepStrictEqual(pedidos, ['PM-1']);
-    assert.ok(linha(Object.assign({}, C, { ean: '111' }), o2).includes('SKU PM-1 · EAN 111</span>') && linha(C, { produto: () => null }).endsWith(prod2()) && linha(C, { produto: 'x' }).endsWith(prod2())); }
+    assert.ok(linha(Object.assign({}, C, { ean: '111' }), o2).includes('<span class="id">SKU PM-1</span> <span class="id">· EAN 111</span></span>') && linha(C, { produto: () => null }).endsWith(prod2()) && linha(C, { produto: 'x' }).endsWith(prod2())); }
   /* o desfazer diz O QUE desfez (e de quando): a contagem, o mover, e o deletar (a contagem que tinha deixado 0) */
   const DF = (tipo, cels) => Object.assign({}, C, { tipo: 'desfazer', quando: 'Q4', desfez: { id: 'x', tipo, quando: 'Q1' }, celulas: cels });
   const tit = (h) => /<span class="hi-tipo">([^<]*)<\/span>/.exec(h)[1];
@@ -209,7 +209,7 @@ assert.deepStrictEqual([INV.interpretar('a-2', P.ruas()), INV.interpretar(' G ',
   { const h = linha(DF('mover', [{ endereco: 'D-03-04-01', antes: 3, depois: 5 }, { endereco: 'D-01-02-01', antes: 2, depois: 0 }]));
     assert.ok(h.indexOf('<div class="hi-linha t-desfazer">') === 0 && !/saiu de|entrou em/.test(h) && h.includes('<b class="cod">D-03-04-01</b> tinha <b>3</b> → ficou <b>5</b> <span class="hi-dif mais">+2</span>') && h.includes('<b class="cod">D-01-02-01</b> tinha <b>2</b> → ficou <b>0</b> <span class="hi-dif menos">−2</span>'), h); }
   /* contagem que deu o mesmo número: "=" (nem mais, nem menos); produto sem nome: o SKU; sem quem: "—" */
-  assert.ok(linha(Object.assign({}, C, { nome: null, quem: null, celulas: [{ endereco: 'A-01-01-01', antes: 4, depois: 4 }] })).includes('<span class="hi-tipo">✏️ Contagem Total</span><span class="hi-quando">[Q1]</span><span class="hi-quem">por —</span><span class="hi-cel"><b class="cod">A-01-01-01</b> tinha <b>4</b> → ficou <b>4</b> <span class="hi-dif">=</span></span></div><div class="hi-prod"><div class="foto vazia mini"></div><span class="hi-nome">PM-1 <span class="ids">SKU PM-1</span></span>' + INV.botaoEtiqueta({ sku: C.sku }) + '</div></div>'));
+  assert.ok(linha(Object.assign({}, C, { nome: null, quem: null, celulas: [{ endereco: 'A-01-01-01', antes: 4, depois: 4 }] })).includes('<span class="hi-tipo">✏️ Contagem Total</span><span class="hi-quando">[Q1]</span><span class="hi-quem">por —</span><span class="hi-cel"><b class="cod">A-01-01-01</b> tinha <b>4</b> → ficou <b>4</b> <span class="hi-dif">=</span></span></div><div class="hi-prod"><div class="foto vazia mini"></div><span class="hi-nome">PM-1 <span class="ids"><span class="id">SKU PM-1</span></span></span>' + INV.botaoEtiqueta({ sku: C.sku }) + '</div></div>'));
   /* o lançamento de ANTES do histórico ("antigo"): o mover não tinha os números das posições — a linha não inventa */
   { const h = linha(Object.assign({}, MV, { antigo: true, nome: null, celulas: [{ endereco: 'A-01-01-01', antes: null, depois: null }, { endereco: 'B-02-01-01', antes: null, depois: null }] }));
     assert.ok(h.indexOf('<div class="hi-linha t-mover antigo">') === 0 && h.includes('<span class="hi-cel"><span class="quem">saiu de</span> <b class="cod">A-01-01-01</b></span><span class="hi-cel"><span class="quem">entrou em</span> <b class="cod">B-02-01-01</b></span></div><div class="hi-prod">') && !/tinha|ficou|hi-dif/.test(h), h); }
@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l48 \(/.test(HTML)); }
+    assert.ok(/· build l49 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1514,7 +1514,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([urls(t), t.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel), t.modos.filter((b) => b.attrs['aria-selected'] === 'true').map((b) => b.dataset.modo), t.guardado.localizacao_modo],
       [['?limite=100&pular=0'], ['historico'], ['historico'], undefined]);
     assert.deepStrictEqual(hist(t), [desenho([H2, H1]), '2 lançamentos — os mais novos; tem mais antigos', 'msg', false]);
-    assert.ok(t.el('hist').innerHTML.includes('<span class="hi-tipo">➡️ Mover 2 un.</span><span class="hi-quando">' + Q + '</span><span class="hi-quem">por joao</span>') && /Disco &lt;115&gt; <span class="ids">SKU DISCO-115( · EAN \d+)?<\/span>/.test(t.el('hist').innerHTML), 'a data na hora de Brasília, o nome escapado');
+    assert.ok(t.el('hist').innerHTML.includes('<span class="hi-tipo">➡️ Mover 2 un.</span><span class="hi-quando">' + Q + '</span><span class="hi-quem">por joao</span>') && /Disco &lt;115&gt; <span class="ids"><span class="id">SKU DISCO-115<\/span>( <span class="id">· EAN \d+<\/span>)?<\/span>/.test(t.el('hist').innerHTML), 'a data na hora de Brasília, o nome escapado');
     /* "Carregar mais antigos": pede a partir de onde parou e ACRESCENTA */
     srv.hist = () => ({ ok: true, linhas: [H3], mais: false });
     await t.el('btHistMais').ouvintes.click(); await folga();
@@ -1828,7 +1828,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.strictEqual(aqui(tx), botaoAqui('🗑️ DISCO-115 apagado de A-02-01-02 (tinha 3)'), 'um lançamento em outro lugar: o daqui continua');
       for (const pos of ['A-03-01-02', 'G-03-02-01']) { tx.clicar({ acao: 'abrir', end: pos }, { dentroDe: tx.el('detalhe') }); await folga(); assert.strictEqual(aqui(tx), botaoAqui(mv), 'o mover nas duas: ' + pos); }
       assert.strictEqual(posts(tx, '/localizacao-desfazer').length - n0, 0, 'nada desfeito'); }
-    assert.ok(/\.hi-prod \.ids\{display:inline-block;[^}]*white-space:nowrap\}/.test(HTML), 'no celular o SKU da linha do histórico desce inteiro (não quebra no hífen)');
+    /* 03/12 — o SKU e o EAN da linha do histórico: um bloco CADA (o SKU não quebra no hífen: desce inteiro) e a linha toda
+       quebra entre eles — antes ela não quebrava e, no celular, com SKU comprido, a tela inteira rolava de lado */
+    { const ids = /\.hi-prod \.ids\{([^}]*)\}/.exec(HTML), id = /\.hi-prod \.ids \.id\{([^}]*)\}/.exec(HTML);
+      assert.ok(ids && /display:inline-block/.test(ids[1]) && /max-width:100%/.test(ids[1]) && !/nowrap/.test(ids[1]), 'a linha do SKU e do EAN quebra (e não passa da largura): ' + (ids && ids[1]));
+      assert.ok(id && /display:inline-block/.test(id[1]) && /max-width:100%/.test(id[1]) && /overflow-wrap:anywhere/.test(id[1]), 'cada código desce inteiro; só o que sozinho não cabe quebra: ' + (id && id[1])); }
     /* as instruções ensinam os dois */
     { const ins = HTML.slice(HTML.indexOf('id="instrucoes"'), HTML.indexOf('</details>', HTML.indexOf('id="instrucoes"')));
       for (const frase of ['<li><b>↩️ Desfazer</b> — desfaz um lançamento <b>seu</b> (contagem, mover ou deletar): a posição volta a ter o que tinha. Na posição aberta, o botão <b>↩️ Desfazer</b> embaixo do campo do produto desfaz o seu último ali; no <b>opções › ↩️ Desfazer lançamento</b> ficam todos os seus que ainda dá pra desfazer.', 'Tudo fica no 🕘 Histórico: quem lançou e quem desfez.</li>', 'Só enquanto ninguém lançou mais nada naquele produto e o admin não aprovou — depois disso, a correção é um lançamento novo.',
@@ -2074,7 +2078,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '/localizacao-historico': () => ({ ok: true, linhas: [{ id: 'h1', tipo: 'contagem', quando: '2026-12-01T22:37:00Z', quem: 'Diego', sku: 'lixa-80', nome: 'Lixa 80', celulas: [{ endereco: 'A-02-03-01', antes: 1, depois: 2 }] }], mais: false }) } }); await folga();
     th.clicar({ modo: 'historico' }); await folga();
     assert.ok(/<span class="hi-tipo">✏️ Contagem Total<\/span><span class="hi-quando">01\/12, 19:37<\/span><span class="hi-quem">por Diego<\/span><span class="hi-cel"><b class="cod">A-02-03-01<\/b> tinha <b>1<\/b> → ficou <b>2<\/b> <span class="hi-dif mais">\+1<\/span><\/span><\/div>/.test(th.el('hist').innerHTML) &&
-      th.el('hist').innerHTML.includes('<span class="hi-nome">Lixa 80 <span class="ids">SKU lixa-80 · EAN 789001</span></span>') && th.el('hist').innerHTML.includes('data-ean="789001"'), th.el('hist').innerHTML);
+      th.el('hist').innerHTML.includes('<span class="hi-nome">Lixa 80 <span class="ids"><span class="id">SKU lixa-80</span> <span class="id">· EAN 789001</span></span></span>') && th.el('hist').innerHTML.includes('data-ean="789001"'), th.el('hist').innerHTML);
   }
 
   /* 02/12 — os prédios que o admin ACRESCENTOU pelo painel (lib/galpao-planta-ajustes) não estão no desenho: vão numa fila

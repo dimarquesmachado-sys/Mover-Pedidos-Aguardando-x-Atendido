@@ -563,7 +563,7 @@
   {
    "nome": "i17 a linha sem o SKU",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "' <span class=\"ids\">' + selo(l) + 'SKU ' + esc(l.sku) + (ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +",
+   "de": "' <span class=\"ids\">' + selo(l) + '<span class=\"id\">SKU ' + esc(l.sku) + '</span>' + (ean ? ' <span class=\"id\">· EAN ' + esc(ean) + '</span>' : '') + '</span></span>' +",
    "para": "'</span>' +"
   },
   {
@@ -881,8 +881,20 @@
   {
    "nome": "t54 no celular o SKU do histórico quebra no hífen",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".hi-prod .ids{display:inline-block;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo);white-space:nowrap}",
-   "para": ".hi-prod .ids{margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo)}"
+   "de": "  .hi-prod .ids .id{display:inline-block;max-width:100%;overflow-wrap:anywhere}\n",
+   "para": "  .hi-prod .ids .id{overflow-wrap:anywhere}\n"
+  },
+  {
+   "nome": "t54b no celular a linha do SKU e do EAN volta a não quebrar (a tela rola de lado)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".hi-prod .ids{display:inline-block;max-width:100%;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo)}",
+   "para": ".hi-prod .ids{display:inline-block;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo);white-space:nowrap}"
+  },
+  {
+   "nome": "t54c o SKU e o EAN viram um texto só (sem o bloco de cada um)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<span class=\"id\">SKU ' + esc(l.sku) + '</span>' + (ean ? ' <span class=\"id\">· EAN ' + esc(ean) + '</span>' : '')",
+   "para": "'SKU ' + esc(l.sku) + (ean ? ' · EAN ' + esc(ean) : '')"
   },
   {
    "nome": "t53 o aviso do desfeito pintado de erro",

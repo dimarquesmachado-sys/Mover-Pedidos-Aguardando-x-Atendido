@@ -27,7 +27,7 @@
   {
    "nome": "f4 o histórico sem o EAN",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(ean ? ' · EAN ' + esc(ean) : '') + '</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean, empresa: l.empresa })",
+   "de": "(ean ? ' <span class=\"id\">· EAN ' + esc(ean) + '</span>' : '') + '</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean, empresa: l.empresa })",
    "para": "'</span></span>' +\n        botaoEtiqueta({ sku: l.sku, nome: l.nome, ean: ean, empresa: l.empresa })"
   },
   {
