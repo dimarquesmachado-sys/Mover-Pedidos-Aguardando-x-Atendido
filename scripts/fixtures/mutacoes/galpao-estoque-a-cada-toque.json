@@ -44,8 +44,8 @@
   {
    "nome": "t7 a volta à vista não pede",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "verVersao(); if (!tudoEmVoo) carregarTudo('vista'); }",
-   "para": "verVersao(); }"
+   "de": "if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta())",
+   "para": "if (posicaoAberta())"
   },
   {
    "nome": "t8 a volta à vista pelo api() (a sessão caída recarregaria a página)",

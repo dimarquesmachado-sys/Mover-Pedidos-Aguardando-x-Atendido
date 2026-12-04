@@ -1200,7 +1200,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l59 \(/.test(HTML)); }
+    assert.ok(/· build l60 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -2190,7 +2190,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const perguntar = async (t) => { await t.intervalos[0].f(); await folga(); };
     /* o relógio: um minuto, só com a tela à vista; e a volta à vista pergunta na hora */
     { const t = comVersao(minha); await folga();
-      assert.deepStrictEqual([t.intervalos.length, t.intervalos[0].ms, t.pedidos.filter((p) => p.caminho === '/localizacao-versao').length], [1, 60000, 0], 'um relógio de um minuto; ao abrir não pergunta (a página acabou de vir)');
+      /* (04/12: o outro relógio da página é o do 👤 quem mais está na posição — vigiarPresenca) */
+      assert.deepStrictEqual([t.intervalos.filter((x) => x.ms === 60000).length, t.intervalos[0].ms, t.pedidos.filter((p) => p.caminho === '/localizacao-versao').length], [1, 60000, 0], 'um relógio de um minuto; ao abrir não pergunta (a página acabou de vir)');
       await perguntar(t);
       assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-versao').length, t.recargas.length, t.el('avisoVersao').hidden], [1, 0, true], 'a mesma versão: nada muda');
       t.caixa.document.visibilityState = 'hidden'; await perguntar(t);
@@ -2358,6 +2359,93 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       t.caixa.fetch = fetchBom; m.segura = true; t.caixa.carregarTudo(); const n1 = tudos(t);
       t.ouvDoc.visibilitychange(); await folga();
       assert.strictEqual(tudos(t) - n1, 0, 'o lançamento recarregando: não pede de novo'); } }
+
+  /* ═══ 04/12 — 👤 QUEM MAIS ESTÁ NESTA POSIÇÃO (o dono: "igual no checkout offline, se já tem 1 funcionário fazendo um
+     pedido, aparece quem tá fazendo, quem tá nele. Tipo se o Lucas for contar o A-01-01-01 e tiver com a posição aberta, e o
+     Adriano depois for tb contar essa posição, mostra pro Adriano q o Lucas tá lá"). A rota e a memória: scripts/teste-galpao-
+     localizacao.js e scripts/teste-galpao-presenca.js ═══ */
+  { const avisos = (t) => t.pedidos.filter((p) => p.caminho === '/localizacao-presenca').map((p) => p.corpo);
+    const relogioPres = (t) => t.intervalos.find((x) => x.ms === 15000);
+    let outros = [];
+    const t = montar({ rotas: { '/localizacao-ver': verCod, '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : { ok: true, codigo: p.corpo.codigo, outros }) } }); await folga();
+    const linha = () => [t.el('local').innerHTML.includes('<div id="quemMais" class="quem-mais" role="status" hidden></div>'), t.el('quemMais').hidden, t.el('quemMais').innerHTML];
+    assert.ok(relogioPres(t), 'o relógio da presença (15 s)');
+    /* abriu a posição: avisa; ninguém mais, a linha escondida */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.deepStrictEqual([avisos(t), linha()], [[{ codigo: 'A-02-01-02' }], [true, true, '']], 'abriu: avisou; sozinho, sem a linha');
+    /* o Lucas também está lá (o próximo aviso traz): a linha no alto do card */
+    outros = [{ quem: 'Lucas', ha_min: 0 }];
+    for (let i = 0; i < 2; i++) await relogioPres(t).f();
+    await folga();
+    assert.strictEqual(avisos(t).length, 1, 'os 2 primeiros tiques (30 s) não avisam de novo');
+    await relogioPres(t).f(); await folga();
+    assert.deepStrictEqual([avisos(t).length, t.el('quemMais').hidden, t.el('quemMais').innerHTML], [2, false, '👤 <b>Lucas</b> está nesta posição agora'], 'o 3º tique (45 s) reavisa: o Lucas');
+    /* abriu há uns minutos; dois; o nome escapado */
+    outros = [{ quem: 'Lucas', ha_min: 3 }];
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.strictEqual(t.el('quemMais').innerHTML, '👤 <b>Lucas</b> está nesta posição agora (abriu há 3 min)');
+    outros = [{ quem: 'Lucas', ha_min: 3 }, { quem: 'Adriano', ha_min: 0 }, { quem: '<i>Bia</i>', ha_min: 0 }];
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.strictEqual(t.el('quemMais').innerHTML, '👤 <b>Lucas</b>, <b>Adriano</b> e <b>&lt;i&gt;Bia&lt;/i&gt;</b> estão nesta posição agora', 'três, com o nome escapado');
+    /* o card redesenhado (depois de um lançamento) continua com a linha — o navegador troca o card inteiro: a linha nasce
+       vazia e escondida, como na marcação */
+    outros = [{ quem: 'Lucas', ha_min: 0 }];
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    t.el('local').aoTrocar = () => { t.el('quemMais').innerHTML = ''; t.el('quemMais').hidden = true; };
+    t.caixa.desenharLocal();
+    t.el('local').aoTrocar = null;
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '👤 <b>Lucas</b> está nesta posição agora'], 'redesenhou: a linha continua');
+    /* outra posição: avisa a nova (o servidor tira da anterior); a resposta velha não pinta a nova */
+    const n0 = avisos(t).length;
+    t.clicar({ acao: 'abrir', end: 'A-02-03-01' }); await folga();
+    assert.deepStrictEqual(avisos(t).slice(n0), [{ codigo: 'A-02-03-01' }], 'outra posição: avisa a nova');
+    /* com o celular bloqueado: não avisa */
+    t.caixa.document.visibilityState = 'hidden'; const n1 = avisos(t).length;
+    for (let i = 0; i < 6; i++) await relogioPres(t).f();
+    await folga();
+    assert.strictEqual(avisos(t).length, n1, 'com a tela escondida: não avisa');
+    /* voltou à vista: avisa na hora */
+    t.caixa.document.visibilityState = 'visible'; t.ouvDoc.visibilitychange(); await folga();
+    assert.deepStrictEqual(avisos(t).slice(n1), [{ codigo: 'A-02-03-01' }], 'voltou à vista: avisa na hora');
+    /* saiu da posição (foi pro prédio): o próximo tique avisa que saiu, e só uma vez */
+    t.caixa.abrirPredio('A-02'); const n2 = avisos(t).length;
+    await relogioPres(t).f(); await relogioPres(t).f(); await folga();
+    assert.deepStrictEqual(avisos(t).slice(n2), [{ sair: true }], 'saiu da posição: avisa uma vez');
+    /* fechou a página: avisa na hora (abriu outra posição antes) */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga(); const n3 = avisos(t).length;
+    t.ouvJan.pagehide(); await folga();
+    assert.deepStrictEqual(avisos(t).slice(n3), [{ sair: true }], 'fechou a página: avisa que saiu');
+  }
+  /* a resposta que chega DEPOIS de a pessoa sair da posição não pinta nada; sem rede ou com a sessão caída: a linha fica como
+     estava e nada recarrega a página */
+  { let segura = false, outros = [{ quem: 'Lucas', ha_min: 0 }];
+    const t = montar({ segurar: (p) => segura && p.caminho === '/localizacao-presenca', rotas: { '/localizacao-ver': verCod, '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : { ok: true, outros }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    assert.strictEqual(t.el('quemMais').innerHTML, '👤 <b>Lucas</b> está nesta posição agora');
+    segura = true;
+    t.clicar({ acao: 'abrir', end: 'A-02-03-01' }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    const [p1, p2] = t.pedidos.filter((p) => p.caminho === '/localizacao-presenca' && p.soltar);
+    outros = [{ quem: 'Adriano', ha_min: 0 }]; p1.soltar(); await folga();
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [true, ''], 'a resposta da posição de antes não pinta a de agora');
+    outros = [{ quem: 'Bia', ha_min: 0 }]; p2.soltar(); await folga();
+    assert.strictEqual(t.el('quemMais').innerHTML, '👤 <b>Bia</b> está nesta posição agora', 'a da posição de agora, sim');
+    /* na MESMA posição: o reaviso de antes que chega depois do aviso mais novo não passa por cima dele */
+    for (let i = 0; i < 3; i++) await t.intervalos.find((x) => x.ms === 15000).f();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    const [q1, q2] = t.pedidos.filter((p) => p.caminho === '/localizacao-presenca' && p.soltar && p !== p1 && p !== p2);
+    outros = [{ quem: 'Bia', ha_min: 1 }]; q2.soltar(); await folga();
+    outros = [{ quem: 'Adriano', ha_min: 0 }]; q1.soltar(); await folga();
+    assert.strictEqual(t.el('quemMais').innerHTML, '👤 <b>Bia</b> está nesta posição agora (abriu há 1 min)', 'a resposta mais velha não passa por cima da nova');
+    segura = false;
+    /* o reaviso (45 s) com a sessão caída ou sem rede: a linha fica, e nada recarrega a página por cima */
+    const relogioPres = t.intervalos.find((x) => x.ms === 15000);
+    for (const f of [async () => ({ ok: false, status: 401, json: async () => ({ ok: false, erro: 'Sessão necessária. Faça login.' }) }), async () => { throw new TypeError('Failed to fetch'); }]) {
+      t.caixa.fetch = f;
+      for (let i = 0; i < 3; i++) await relogioPres.f();
+      await folga(); await t.tique(); await folga();
+      assert.deepStrictEqual([t.recargas.length, t.el('quemMais').innerHTML], [0, '👤 <b>Bia</b> está nesta posição agora (abriu há 1 min)'], 'sem resposta boa: a linha fica, nada recarrega');
+    } }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

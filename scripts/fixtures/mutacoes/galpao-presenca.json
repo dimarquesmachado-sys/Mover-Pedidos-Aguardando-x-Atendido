@@ -1,0 +1,173 @@
+{
+ "origem": "👤 Quem mais está nesta posição (04/12 — o dono: \"igual no checkout offline … se o Lucas for contar o A-01-01-01 e tiver com a posição aberta, e o Adriano depois for tb contar essa posição, mostra pro Adriano q o Lucas tá lá\")",
+ "_nota": "lib/galpao-presenca (a memória), rotas-galpao-local (/localizacao-presenca), localizacao.html (avisar, reavisar, sair, a linha 👤)",
+ "testes": [
+  "scripts/teste-galpao-presenca.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 a pessoa vê ela mesma",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "if (k !== eu && x.codigo === codigo)",
+   "para": "if (x.codigo === codigo)"
+  },
+  {
+   "nome": "q2 vê quem está em qualquer posição",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "if (k !== eu && x.codigo === codigo)",
+   "para": "if (k !== eu)"
+  },
+  {
+   "nome": "q3 ninguém sai sozinho (o celular bloqueado fica pra sempre)",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "function limpar(agora) { for (const [k, x] of ondeEsta) if (agora - x.visto > TTL_MS) ondeEsta.delete(k); }",
+   "para": "function limpar(agora) { }"
+  },
+  {
+   "nome": "q4 o reaviso zera o há quanto tempo",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "desde: ja && ja.codigo === codigo ? ja.desde : agora",
+   "para": "desde: agora"
+  },
+  {
+   "nome": "q5 voltar pra posição não zera",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "desde: ja && ja.codigo === codigo ? ja.desde : agora",
+   "para": "desde: ja ? ja.desde : agora"
+  },
+  {
+   "nome": "q6 a pessoa sem a empresa (o Lucas da GOOD é o da Girassol)",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "function chave(empresa, quem) { return String(empresa || '') + '|' + String(quem || '').trim().toLowerCase(); }",
+   "para": "function chave(empresa, quem) { return String(quem || '').trim().toLowerCase(); }"
+  },
+  {
+   "nome": "q7 maiúscula vira outra pessoa",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "String(quem || '').trim().toLowerCase(); }",
+   "para": "String(quem || '').trim(); }"
+  },
+  {
+   "nome": "q8 sem teto de memória",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "if (ja || ondeEsta.size < MAX_PESSOAS) ondeEsta.set(",
+   "para": "if (true) ondeEsta.set("
+  },
+  {
+   "nome": "q9 o sair não tira",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "function sai(o) { ondeEsta.delete(chave(o && o.empresa, o && o.quem)); }",
+   "para": "function sai(o) { }"
+  },
+  {
+   "nome": "q10 a ordem de chegada",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "return r.sort((a, b) => a.desde - b.desde)",
+   "para": "return r"
+  },
+  {
+   "nome": "q11 a rota não confere a posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const e = enderecoCadastrado(b.codigo);\n      if (e.erro) { json(res, e.st || 400, { ok: false, erro: e.erro }); return true; }\n      const outros = Pres.estou({ codigo: e.endereco.codigo,",
+   "para": "      const e = { endereco: { codigo: String(b.codigo || '').toUpperCase() } };\n      const outros = Pres.estou({ codigo: e.endereco.codigo,"
+  },
+  {
+   "nome": "q12 a rota sem a empresa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const outros = Pres.estou({ codigo: e.endereco.codigo, empresa: EU, quem,",
+   "para": "const outros = Pres.estou({ codigo: e.endereco.codigo, empresa: '', quem,"
+  },
+  {
+   "nome": "q13 a página não avisa ao abrir",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    desenharLocal();\n    avisarPresenca();",
+   "para": "    desenharLocal();"
+  },
+  {
+   "nome": "q14 a página não reavisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (cod !== presencaEm || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();",
+   "para": "    if (cod !== presencaEm) avisarPresenca();"
+  },
+  {
+   "nome": "q15 reavisa a cada tique (15 s)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (cod !== presencaEm || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();",
+   "para": "    avisarPresenca();"
+  },
+  {
+   "nome": "q16 avisa com o celular bloqueado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (document.visibilityState === 'hidden') return;   /* celular bloqueado",
+   "para": "    /* celular bloqueado"
+  },
+  {
+   "nome": "q17 saiu da posição e não avisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (!cod) { sairDaPresenca(); return; }\n    if (document.visibilityState",
+   "para": "    if (!cod) return;\n    if (document.visibilityState"
+  },
+  {
+   "nome": "q18 avisa que saiu toda vez",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function sairDaPresenca(){\n  if (!presencaEm) return;\n",
+   "para": "function sairDaPresenca(){\n"
+  },
+  {
+   "nome": "q19 fechar a página não avisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  window.addEventListener('pagehide', () => { sairDaPresenca(); });\n",
+   "para": ""
+  },
+  {
+   "nome": "q20 a resposta velha pinta a posição nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezPresenca || posicaoAberta() !== cod) return;",
+   "para": "    if (posicaoAberta() !== cod) return;"
+  },
+  {
+   "nome": "q21 a volta à vista não avisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); }",
+   "para": "if (!tudoEmVoo) carregarTudo('vista'); }"
+  },
+  {
+   "nome": "q22 o card redesenhado perde a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  pintarPresenca();   /* (04/12) o card redesenhado",
+   "para": "  /* (04/12) o card redesenhado"
+  },
+  {
+   "nome": "q23 o nome sem escapar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const nomes = o.map((x) => '<b>' + esc(x.quem) + '</b>');",
+   "para": "const nomes = o.map((x) => '<b>' + x.quem + '</b>');"
+  },
+  {
+   "nome": "q24 sem o há quanto tempo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const ha = o.length === 1 && o[0].ha_min >= 1 ?",
+   "para": "const ha = false ?"
+  },
+  {
+   "nome": "q25 a linha não esconde sem ninguém",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  el.hidden = !o.length;\n}",
+   "para": "  el.hidden = false;\n}"
+  },
+  {
+   "nome": "q26 pelo api() (a sessão caída recarregaria a página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const r = await fetch(MOD + '/localizacao-presenca', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: corpo.sair === true });\n  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }\n  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));\n  return j;",
+   "para": "  return api('/localizacao-presenca', corpo);"
+  },
+  {
+   "nome": "q27 a falha apaga a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  } catch (e) { /* fica como estava: o próximo aviso pergunta de novo */ }",
+   "para": "  } catch (e) { presencaOutros = []; pintarPresenca(); }"
+  }
+ ]
+}

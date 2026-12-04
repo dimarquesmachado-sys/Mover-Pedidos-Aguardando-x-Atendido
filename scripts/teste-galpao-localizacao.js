@@ -200,8 +200,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       prefixo: '/' + pasta, marca: require(path.join(raiz, pasta, 'painel-marca.js')), readJson: o.readJson || readJson, CACHE_DIR: cache,
       MANIFEST_FILE: path.join(cache, 'manifest.json'), CONFERIDOS_FILE: path.join(cache, 'conferidos.json'),
       readBody: async (req) => { if (req.corpo === 'quebrado') throw new Error('json'); return req.corpo; },
-      validarSessao: (c) => (c === 'ok' ? { nome: 'joao' } : null),
-      json: (res, st, obj) => { res.st = st; res.o = obj; },
+      validarSessao: o.sessao || ((c) => (c === 'ok' ? { nome: 'joao' } : null)),
+      json: (res, st, obj) => { res.st = st; res.o = obj; }, empresaId: o.empresaId,
       agora: () => relogio.t, sleep: async () => {}, PAUSA_MS: 0, sitAguardando: o.sem ? null : SIT,
       ehKitNoBling: async (sku) => { kit.push(sku); return (o.kits || {})[sku.toUpperCase()] || { kit: false, sabido: true }; },
       blingGet: async (p, tentativas, sinal) => { chamadas.push(p); const f = bling[p.split('?')[0].replace(/\/\d+$/, '/:id')]; return f ? f(p, sinal) : { ok: false, status: 404 }; },
@@ -235,6 +235,37 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     r = await M.chama('GET', '/' + pasta + '/localizacao-versao', 'x');
     assert.deepStrictEqual([r.st, r.o && r.o.versao], [401, undefined], pasta + ': sem sessão, o 401 (e nada da versão)');
   }
+  /* 04/12 — 👤 QUEM MAIS ESTÁ NESTA POSIÇÃO (lib/galpao-presenca; o dono: "se o Lucas for contar o A-01-01-01 e tiver com a
+     posição aberta, e o Adriano depois for tb contar essa posição, mostra pro Adriano q o Lucas tá lá"). O Lucas na tela da
+     Girassol, o Adriano na da GOOD: o galpão é um só, os dois se veem. Só aviso: não toca no Bling nem na contagem */
+  { require('../lib/galpao-presenca')._zerar();
+    const sessao = (c) => (/^quem=/.test(c || '') ? { nome: c.slice(5) } : null);
+    const Gi = mundo('girassol-backup-offline', { dir: path.join(tmp, 'pres-gi'), sessao, empresaId: 'girassol' });
+    const Go = mundo('good-checkout-offline', { dir: path.join(tmp, 'pres-go'), sessao, empresaId: 'good' });
+    const pres = (M, pasta, quem, corpo) => M.chama('POST', '/' + pasta + '/localizacao-presenca', 'quem=' + quem, corpo);
+    let r = await pres(Gi, 'girassol-backup-offline', 'Lucas', { codigo: 'a-01-01-01' });
+    assert.deepStrictEqual([r.st, r.o], [200, { ok: true, codigo: 'A-01-01-01', outros: [] }], 'o Lucas abriu: ninguém mais');
+    Go.relogio.t = T0 + 90000;
+    r = await pres(Go, 'good-checkout-offline', 'Adriano', { codigo: 'A-01-01-01' });
+    assert.deepStrictEqual([r.st, r.o.outros], [200, [{ quem: 'Lucas', ha_min: 1 }]], 'o Adriano (GOOD) vê o Lucas (Girassol), aberto há 1 min');
+    Gi.relogio.t = T0 + 90000;   /* (o mesmo relógio nas duas) */
+    r = await pres(Gi, 'girassol-backup-offline', 'Lucas', { codigo: 'A-01-01-01' });
+    assert.deepStrictEqual(r.o.outros, [{ quem: 'Adriano', ha_min: 0 }], 'e o Lucas vê o Adriano');
+    r = await pres(Go, 'good-checkout-offline', 'Adriano', { sair: true });
+    assert.deepStrictEqual([r.st, r.o], [200, { ok: true }], 'o Adriano saiu');
+    r = await pres(Gi, 'girassol-backup-offline', 'Lucas', { codigo: 'A-01-01-01' });
+    assert.deepStrictEqual(r.o.outros, [], 'o Lucas sozinho de novo');
+    /* posição que não está cadastrada (ou nem é posição): recusa, sem guardar */
+    r = await pres(Gi, 'girassol-backup-offline', 'Bia', { codigo: 'Z-99-01-01' });
+    assert.deepStrictEqual([r.st, r.o.ok, /não está cadastrado/.test(r.o.erro)], [400, false, true], 'não cadastrada: recusa');
+    r = await pres(Gi, 'girassol-backup-offline', 'Bia', { codigo: '<x>' });
+    assert.deepStrictEqual([r.st, r.o.ok], [400, false], 'lixo: recusa');
+    r = await pres(Go, 'good-checkout-offline', 'Adriano', { codigo: 'A-01-01-01' });
+    assert.deepStrictEqual(r.o.outros.map((x) => x.quem), ['Lucas'], 'a Bia (recusada) não ficou em lugar nenhum');
+    /* sem sessão: o 401 (e nada guardado); e nada do Bling */
+    r = await Gi.chama('POST', '/girassol-backup-offline/localizacao-presenca', 'x', { codigo: 'A-01-01-01' });
+    assert.deepStrictEqual([r.st, Gi.chamadas.length, Go.chamadas.length], [401, 0, 0], 'sem sessão: 401; e o Bling nem foi chamado');
+    require('../lib/galpao-presenca')._zerar(); }
 
   /* B — a fila */
   { const pasta = 'girassol-backup-offline', cache = path.join(tmp, pasta);
@@ -815,6 +846,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 0, apto: 1 }, itens: [{ sku: 'X1', qtd: 10, fila: {} }] }) };
       /* 03/12: a posição aberta pede o saldo no Bling dos produtos dela (saldosDaPosicao) — não é envio */
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
+      if (caminho.endsWith('/localizacao-presenca')) return { ok: true, status: 200, json: async () => ({ ok: true, outros: [] }) };   /* (04/12: o 👤 quem mais está na posição — não é envio) */
       /* 03/12: antes de lançar, a tela confere o Bling e onde mais o produto está (acimaDoBling) — leitura, não envio */
       if (/\/localizacao-(produto|saldo)$/.test(caminho)) return { ok: true, status: 200, json: async () => ({ ok: true, locais: [] }) };
       pedidos.push(caminho);
@@ -1064,6 +1096,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
           : { ok: false, status: 502, json: async () => ({ ok: false, erro: 'caiu a rede' }) };
       }
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
+      if (caminho.endsWith('/localizacao-presenca')) return { ok: true, status: 200, json: async () => ({ ok: true, outros: [] }) };   /* (04/12: o 👤 quem mais está na posição — não é envio) */
       pedidos.push(caminho);
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
@@ -1086,6 +1119,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       if (caminho.endsWith('/localizacao-tudo')) return { ok: true, status: 200, json: async () => ({ ok: true, produtos: [] }) };
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: /A-01-01-02/.test(u) ? 'A-01-01-02' : 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens }) };
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
+      if (caminho.endsWith('/localizacao-presenca')) return { ok: true, status: 200, json: async () => ({ ok: true, outros: [] }) };   /* (04/12: o 👤 quem mais está na posição — não é envio) */
       pedidos.push(caminho.replace(/^\/[a-z-]+/, '') + ' ' + (o && o.body));
       return { ok: true, status: 200, json: async () => ({ ok: true, item: null, locais: [], bling: { ok: true, mantida: true } }) };
     };

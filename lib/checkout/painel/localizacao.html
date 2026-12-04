@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l59 (04/12: o estoque contado de agora a cada toque — prédio, rua, posição, produto, abas — e na volta à vista: o lançamento de outro celular aparece sem o F5)
+  LOCALIZAÇÃO (30/11/2026) · build l60 (04/12: 👤 no alto do card da posição, quem MAIS está nela agora — só aviso, das duas empresas)
+  l59: (04/12: o estoque contado de agora a cada toque — prédio, rua, posição, produto, abas — e na volta à vista: o lançamento de outro celular aparece sem o F5)
   l58: (04/12: no menu, as 📥 Devoluções com ícone próprio — o ↩️ é do Desfazer lançamento)
   l57: (04/12: a tela se atualiza sozinha quando sai versão nova do WMS — com a tela livre; ocupada, o aviso no alto)
   l56: (04/12: no celular a ✏️ Contagem Total com o 📷 sem espremer; o botão "✏️ Total"; o selo da dona embaixo da foto)
@@ -149,6 +150,9 @@
      barra que abre o que JÁ ESTÁ na posição (o dono: "senão parece q o q foi buscado já é o produto dentro da posição") */
   /* 02/12 — a posição de ÁREA DE DEFEITO (lib/galpao-planta › ehDefeito): o aviso em cima do que está nela */
   .aviso-defeito{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#3a1717;border:1px solid #6b2a2a;color:#ffb4b4;font-size:14px}
+  /* 04/12 — 👤 quem mais está nesta posição agora (só aviso) */
+  .quem-mais{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#2b2410;border:1px solid #6b5a1f;color:#ffe08a;font-size:14px}
+  .quem-mais[hidden]{display:none}
   .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
   .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere);outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,107,107,.2) 0 3px,transparent 3px 8px)}
   .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
@@ -1193,6 +1197,7 @@ async function abrirLocal(cod, rolar){
     predioAberto = pr; acesos = [];
     desenharPredio(); marcar();
     desenharLocal();
+    avisarPresenca();   /* 04/12: o servidor fica sabendo que a pessoa está aqui, e diz quem mais está */
     /* 03/12 — o dono, com o print do celular: "Qdo eu clico numa posição, ele desce automaticamente, legal, mas o card abaixo
        q abre ta na metade" (o foco no campo puxava a tela só até o campo aparecer). Aberta pelo quadrado do apartamento, com
        o card da posição EMBAIXO do prédio (celular, notebook estreito), a tela desce até o card da posição ficar no alto;
@@ -1216,6 +1221,7 @@ function desenharLocal(){
     '<div class="linha pos-busca"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off" aria-label="Produto pra lançar nesta posição">' +
     '<button class="principal" data-acao="buscar">Buscar</button></div></div>';
   if (atual.defeito) h += '<div class="aviso-defeito">🛠️ <b>ÁREA DE DEFEITO</b> — o que for contado aqui é produto com defeito: fica fora do estoque bom (o GERAL) na aprovação.</div>';
+  h += '<div id="quemMais" class="quem-mais" role="status" hidden></div>';   /* (04/12) 👤 quem mais está nesta posição — pintarPresenca */
   /* 03/12 — a posição que SAIU DA PLANTA (o nível virou chapa, o prédio perdeu um nível): a etiqueta velha pode continuar
      colada. O servidor recusa lançar aqui; o aviso diz antes — e, no nível em chapa, o lugar certo, pra abrir num toque */
   const prA = porCodigo[INV.predioDe(e.codigo)];
@@ -1285,6 +1291,7 @@ function desenharLocal(){
   saldosDaPosicao();
   pintarOutrosLocais();   /* (03/12) onde mais o produto está, e o total no galpão */
   desenharDesfAqui();   /* (03/12) o último lançamento da pessoa NESTA posição, pra desfazer */
+  pintarPresenca();   /* (04/12) o card redesenhado (depois de um lançamento) continua dizendo quem mais está aqui */
   /* (03/12) o "em pedidos" incompleto se completa sozinho, na posição que está na tela */
   if (it.some((x) => x.fila && x.fila.aguardando_incompleto)) {
     const cod = e.codigo;
@@ -2602,7 +2609,7 @@ function vigiarVersao(){
   if (t && typeof t.unref === 'function') t.unref();   /* (nos testes, em Node, o relógio não segura o processo) */
   /* a volta à vista também traz o estoque contado de agora (04/12 — carregarTudo 'vista'); com um lançamento desta página
      recarregando, a resposta dele já vem */
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); } });
 }
 vigiarVersao();
 /* depois de se atualizar sozinha: a posição que estava aberta abre de novo (uma vez) */
@@ -2611,6 +2618,66 @@ vigiarVersao();
   try { c = sessionStorage.getItem('wms_reabrir'); sessionStorage.removeItem('wms_reabrir'); } catch (e) { c = null; }
   if (c && ehPosicao(c)) abrirLocal(c);
 })();
+/* ── 04/12 — 👤 QUEM MAIS ESTÁ NESTA POSIÇÃO. O dono: "igual no checkout offline, se já tem 1 funcionário fazendo um pedido,
+   aparece quem tá fazendo, quem tá nele. Tipo se o Lucas for contar o A-01-01-01 e tiver com a posição aberta, e o Adriano
+   depois for tb contar essa posição, mostra pro Adriano q o Lucas tá lá". Abriu a posição: avisa o servidor
+   (lib/galpao-presenca — a memória é uma só pras duas empresas do galpão) e ele diz quem MAIS está nela: a linha 👤 no alto
+   do card. Enquanto ela está aberta e à vista, reavisa a cada 45 s (o servidor esquece quem passa 2 min sem avisar) e a linha
+   se atualiza; saiu dela (outra tela, fechou), avisa em até 15 s; fechou a página, avisa na hora. Só aviso: não trava nada.
+   O pedido vai direto (sem o api()): sem rede ou com a sessão caída, a linha fica como estava — nada recarrega a página por
+   cima do que a pessoa faz ── */
+let presencaEm = null, presencaOutros = [], vezPresenca = 0, tiquesPresenca = 0;
+const TIQUE_PRESENCA_MS = 15000, TIQUES_POR_AVISO = 3;
+async function presencaPost(corpo){
+  const r = await fetch(MOD + '/localizacao-presenca', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: corpo.sair === true });
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+/* a posição aberta À VISTA no card (null = nenhuma) */
+function posicaoAberta(){ return atual && atual.endereco && !$('local').hidden ? atual.endereco.codigo : null; }
+async function avisarPresenca(){
+  const cod = posicaoAberta();
+  if (!cod) { sairDaPresenca(); return; }
+  if (cod !== presencaEm) { presencaEm = cod; presencaOutros = []; pintarPresenca(); }
+  tiquesPresenca = 0;
+  const vez = ++vezPresenca;
+  try {
+    const j = await presencaPost({ codigo: cod });
+    if (vez !== vezPresenca || posicaoAberta() !== cod) return;   /* (a resposta de uma posição de onde a pessoa já saiu não vale) */
+    presencaOutros = Array.isArray(j.outros) ? j.outros : [];
+    pintarPresenca();
+  } catch (e) { /* fica como estava: o próximo aviso pergunta de novo */ }
+}
+function sairDaPresenca(){
+  if (!presencaEm) return;
+  presencaEm = null; presencaOutros = []; vezPresenca++;
+  presencaPost({ sair: true }).catch(() => {});
+}
+function textoPresenca(o){
+  const nomes = o.map((x) => '<b>' + esc(x.quem) + '</b>');
+  const lista = nomes.length === 1 ? nomes[0] : nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+  const ha = o.length === 1 && o[0].ha_min >= 1 ? ' (abriu há ' + o[0].ha_min + ' min)' : '';
+  return '👤 ' + lista + (o.length === 1 ? ' está' : ' estão') + ' nesta posição agora' + ha;
+}
+function pintarPresenca(){
+  const el = $('quemMais');
+  if (!el) return;
+  const o = presencaEm && posicaoAberta() === presencaEm ? presencaOutros : [];
+  el.innerHTML = o.length ? textoPresenca(o) : '';
+  el.hidden = !o.length;
+}
+function vigiarPresenca(){
+  const t = setInterval(() => {
+    const cod = posicaoAberta();
+    if (!cod) { sairDaPresenca(); return; }
+    if (document.visibilityState === 'hidden') return;   /* celular bloqueado: não avisa (passados 2 min, o servidor esquece) */
+    if (cod !== presencaEm || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();
+  }, TIQUE_PRESENCA_MS);
+  if (t && typeof t.unref === 'function') t.unref();
+  window.addEventListener('pagehide', () => { sairDaPresenca(); });
+}
+vigiarPresenca();
 /* 04/12 — 🚪 SAIR (o botão no fim da barra de cima e da lista do "opções" — atalhos-galpao). O dono: "adiciona um botãozinho
    de Sair, do mapeamento. assim se eu atualizo algo, os funcionários conseguem deslogar se precisar, e logar pegando a versão
    atualizada no celular ou notebook". O cookie da sessão é HttpOnly: quem apaga é o servidor (POST /logout). Saiu — ou já
