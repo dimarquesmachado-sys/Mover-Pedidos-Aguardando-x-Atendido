@@ -1,0 +1,63 @@
+{
+ "origem": "O ▲ ⌂ ▼ em cima do 🗑️ Deletar no celular (03/12 — o dono, com o print: \"isso aí é perigoso, porque o estoquista vai mexer, vai querer subir ou descer e de repente vai apertar para deletar\")",
+ "_nota": "localizacao.html › o bloco do celular: a coluna fina na beirada, só em cima da faixa que não se toca (o body e a moldura do card)",
+ "testes": [
+  "scripts/teste-galpao-setas-faixa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 a coluna volta como era (42 px a 10 px da beirada) — em cima do Deletar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #navCards{right:1px;bottom:26px;gap:5px}\n    #navCards button{width:26px;height:42px;font-size:14px}\n",
+   "para": "    #navCards{right:10px;bottom:26px;gap:5px}\n    #navCards button{width:42px;height:38px;font-size:14px}\n"
+  },
+  {
+   "nome": "f2 a coluna mais larga entra no que se toca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #navCards button{width:26px;height:42px;font-size:14px}\n",
+   "para": "    #navCards button{width:30px;height:42px;font-size:14px}\n"
+  },
+  {
+   "nome": "f3 a coluna mais longe da beirada entra no que se toca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #navCards{right:1px;bottom:26px;gap:5px}\n",
+   "para": "    #navCards{right:4px;bottom:26px;gap:5px}\n"
+  },
+  {
+   "nome": "f4 a coluna fina demais pro dedo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #navCards button{width:26px;height:42px;font-size:14px}\n",
+   "para": "    #navCards button{width:20px;height:42px;font-size:14px}\n"
+  },
+  {
+   "nome": "f5 a coluna baixa demais pro dedo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #navCards button{width:26px;height:42px;font-size:14px}\n",
+   "para": "    #navCards button{width:26px;height:34px;font-size:14px}\n"
+  },
+  {
+   "nome": "f6 o card com menos recuo: o que se toca chega na coluna",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .carta{padding:12px;margin:10px 0}\n",
+   "para": "    .carta{padding:8px;margin:10px 0}\n"
+  },
+  {
+   "nome": "f7 o quadro do produto sem recuo: o Deletar colado na coluna",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .ja-esta>.item.com-formas{padding-left:10px;padding-right:10px}\n",
+   "para": "    .ja-esta>.item.com-formas{padding-left:10px;padding-right:0px}\n"
+  },
+  {
+   "nome": "f8 o body do celular ganha faixa própria (a tela estreita e textos mudam de linha)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    #navCards button{width:26px;height:42px;font-size:14px}\n",
+   "para": "    #navCards button{width:26px;height:42px;font-size:14px}\n    body{padding-right:44px}\n"
+  },
+  {
+   "nome": "f9 a coluna fina vale também no notebook",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  #navCards button{width:30px;height:34px;",
+   "para": "  #navCards button{width:26px;height:34px;"
+  }
+ ]
+}

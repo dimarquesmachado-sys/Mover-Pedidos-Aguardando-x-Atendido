@@ -80,9 +80,9 @@ const fonte = require('fs').readFileSync(require('path').join(__dirname, '../lib
   assert.ok(HTML.includes('\n  .pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}\n'), 'o canto do zoom'); }
 
 /* ── 3. a ☰ Locais no celular: pelo menos 5 prédios por linha ── */
-{ const cel = HTML.slice(HTML.indexOf('    #navCards{right:10px;bottom:26px;gap:5px}'), HTML.indexOf('\n  }\n', HTML.indexOf('    #navCards{right:10px;bottom:26px;gap:5px}')));
+{ const cel = HTML.slice(HTML.indexOf('    #navCards{right:1px;bottom:26px;gap:5px}'), HTML.indexOf('\n  }\n', HTML.indexOf('    #navCards{right:1px;bottom:26px;gap:5px}')));
   assert.ok(cel.includes('\n    .cels{flex-wrap:wrap;overflow-x:visible}\n') && cel.includes('\n    .cels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(58px,calc((100% - 16px) / 5)),1fr))}\n    .cel{min-width:0;padding:5px 3px} .cel small{text-align:center;line-height:1.15}\n'), 'a grade dos prédios no celular');
-  assert.ok(/@media \(max-width:600px\)\{\n    #navCards\{right:10px;bottom:26px;gap:5px\}/.test(HTML), 'só no celular');
+  assert.ok(/@media \(max-width:600px\)\{\n    #navCards\{right:1px;bottom:26px;gap:5px\}/.test(HTML), 'só no celular');
   /* a conta da grade (auto-fill): coluna mínima = o menor entre 58 px e 1/5 da largura menos os 4 vãos de 4 px (o gap dos .cels) */
   assert.ok(HTML.includes('  .cels{display:flex;gap:4px;'), 'o vão de 4 px entre os prédios');
   for (let w = 200; w <= 560; w += 2) {
