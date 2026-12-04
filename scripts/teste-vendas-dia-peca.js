@@ -10,6 +10,19 @@ const path = require('path');
 const raiz = path.join(__dirname, '..');
 const { criarVendasSync, criarVendasSyncDaEmpresa } = require('../lib/checkout/vendas-dia');
 
+/* 03/12 — O RELÓGIO DO TESTE NO MEIO-DIA (UTC). A prova roda a função antiga e a peça uma depois da outra e compara as
+   chamadas — e a janela pedida ao Bling (dataInicial/dataFinal) sai da data de HOJE. Rodando colado na virada do dia
+   (0h UTC = 21h de Brasília), a antiga pedia uma janela e a peça a do dia seguinte: o teste caía sem nada estar errado
+   (achado rodando a bateria INTEIRA com o relógio 0,3 s antes da meia-noite: só este teste cai). Aqui o relógio anda
+   normal, só que a partir do meio-dia (UTC) de hoje: a data é a de hoje e a virada fica a 12 horas */
+{ const Real = Date, agora = Real.now(), meioDia = new Real(agora);
+  meioDia.setUTCHours(12, 0, 0, 0);
+  const desvio = meioDia.getTime() - agora;
+  global.Date = class extends Real {
+    constructor(...a) { if (a.length) super(...a); else super(Real.now() + desvio); }
+    static now() { return Real.now() + desvio; }
+  }; }
+
 /* .txt de propósito: é a função antiga SOLTA (sem o módulo em volta) — como .js, o checador de órfãos a leria como código do repo */
 const ORIG = fs.readFileSync(path.join(__dirname, 'fixtures', 'vendasSync-girassol-antes.txt'), 'utf8');
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;

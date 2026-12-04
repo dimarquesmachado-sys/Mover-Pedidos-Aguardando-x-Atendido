@@ -1,0 +1,27 @@
+{
+ "origem": "A prova da venda do dia caía na virada do dia (0h UTC = 21h de Brasília): a antiga e a peça pediam ao Bling janelas de dias diferentes (03/12 — achado rodando a bateria inteira com o relógio 0,3 s antes da meia-noite)",
+ "_nota": "scripts/teste-vendas-dia-peca.js › o relógio do teste no meio-dia (UTC) de hoje",
+ "testes": [
+  "scripts/teste-vendas-dia-virada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 sem o relógio no meio-dia: a prova volta a cair na virada",
+   "arquivo": "scripts/teste-vendas-dia-peca.js",
+   "de": "  global.Date = class extends Real {\n    constructor(...a) { if (a.length) super(...a); else super(Real.now() + desvio); }\n    static now() { return Real.now() + desvio; }\n  }; }",
+   "para": "  void desvio; }"
+  },
+  {
+   "nome": "v2 o relógio parado na hora de verdade (sem o desvio pro meio-dia)",
+   "arquivo": "scripts/teste-vendas-dia-peca.js",
+   "de": "  meioDia.setUTCHours(12, 0, 0, 0);\n",
+   "para": ""
+  },
+  {
+   "nome": "v3 o new Date() sem argumento fica com a hora de verdade",
+   "arquivo": "scripts/teste-vendas-dia-peca.js",
+   "de": "constructor(...a) { if (a.length) super(...a); else super(Real.now() + desvio); }",
+   "para": "constructor(...a) { super(...a); }"
+  }
+ ]
+}
