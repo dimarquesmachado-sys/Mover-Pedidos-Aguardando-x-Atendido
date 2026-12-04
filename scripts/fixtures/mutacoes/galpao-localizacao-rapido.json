@@ -21,7 +21,7 @@
   {
    "nome": "r3 o vão sem o apartamento por extenso",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "esc(c + ' · ' + nomeApto(p, a) + ' · ' + resumo)",
+   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + ' · ' + resumo)",
    "para": "esc(c + ' · ' + resumo)"
   },
   {
@@ -135,14 +135,14 @@
   {
    "nome": "t6 a posição volta a dizer \"apto 1\"",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true))",
+   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true, e.nivel))",
    "para": "'apto ' + esc(e.apto)"
   },
   {
    "nome": "t7 o lado do apartamento da posição sem olhar o prédio",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true)",
-   "para": "INV.nomeApto(null, e.apto, true)"
+   "de": "INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true, e.nivel)",
+   "para": "INV.nomeApto(null, e.apto, true, e.nivel)"
   },
   {
    "nome": "t8 o nível da posição sem o zero na frente",

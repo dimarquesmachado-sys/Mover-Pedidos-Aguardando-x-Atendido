@@ -405,7 +405,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* ═══ D — a montagem e a tela ═══ */
   const op = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
   assert.ok(op.includes("empresaId: cfg.id, vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),") &&
-    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
+    op.includes("if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio, juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes });"), 'rotas-operacao entrega a vizinha à localização e apresenta a peça desta empresa');
   for (const [arq, id] of [['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {
     assert.ok(new RegExp("rotas-catalogo'\\)\\.criar\\(\\{\\s*empresa: '" + id + "'").test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ': o catálogo diz de que empresa é');
   }
@@ -419,6 +419,10 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.strictEqual((HTML.match(/api\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
   assert.ok(HTML.includes("api('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
     HTML.includes("api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))"), 'desfazer, tentar o Bling de novo e onde está');
+  /* (03/12) TODO pedido do onde-está leva a dona — o lançar, o buscar e o que completa o "em pedidos" sozinho: um "includes" só
+     passava com um deles sem ela (o mesmo texto aparece em mais de um lugar) */
+  assert.strictEqual(HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku)").length - 1, HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p)").length - 1, 'todo onde-está com a dona');
+  assert.ok(HTML.split("'/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p)").length - 1 >= 3 && !/'\/localizacao-produto\?sku=' \+ (?!encodeURIComponent\(p\.sku\))/.test(HTML), 'os três lugares, e nenhum com outro código');
   assert.ok(!/api\('\/localizacao-(definir|mover|bling)', \{/.test(HTML) && !HTML.includes("api('/localizacao-desfazer', { id"), 'nenhum pedido de produto ficou sem a dona');
   /* o "já contado AQUI" e o fechar do ↩️ não confundem o mesmo SKU/id das duas empresas */
   assert.ok(HTML.includes("String(p.sku || '').toUpperCase() && mesmoDono(x, p));") && HTML.includes("const idLanc = (l) => String((l && l.empresa) || '') + '|' + l.id;"));

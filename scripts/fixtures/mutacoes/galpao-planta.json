@@ -118,14 +118,14 @@
   {
    "nome": "p18 avulso: nível acima do prédio passa",
    "arquivo": "lib/galpao-planta.js",
-   "de": "    if (e.nivel > p.niveis || e.apto > p.aptos) {",
-   "para": "    if (e.apto > p.aptos) {"
+   "de": "  if (e.nivel <= p.niveis && e.apto <= aptosNoNivel(p, e.nivel)) return null;",
+   "para": "  if (e.apto <= aptosNoNivel(p, e.nivel)) return null;"
   },
   {
    "nome": "p19 avulso: apartamento a mais passa",
    "arquivo": "lib/galpao-planta.js",
-   "de": "    if (e.nivel > p.niveis || e.apto > p.aptos) {",
-   "para": "    if (e.nivel > p.niveis) {"
+   "de": "  if (e.nivel <= p.niveis && e.apto <= aptosNoNivel(p, e.nivel)) return null;",
+   "para": "  if (e.nivel <= p.niveis) return null;"
   },
   {
    "nome": "p20 avulso: prédio fora da planta passa",
@@ -454,7 +454,7 @@
   {
    "nome": "pl8 dica sem os apartamentos",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "' × ' + p.aptos + ' = '",
+   "de": "' × ' + p.aptos + M.textoChapas(p) + ' = '",
    "para": "' × 2 = '"
   },
   {

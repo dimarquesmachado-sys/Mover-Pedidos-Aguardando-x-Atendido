@@ -98,20 +98,20 @@
   {
    "nome": "p17 a 1ª viga sem a ▼ do chão",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(n === 2 && !estante ? etiqueta('▼', cod(1, x)) : '')",
+   "de": "(n === 2 && !estante && x <= aptosNoNivel(p, 1) ? etiqueta('▼', cod(1, x)) : '')",
    "para": "(false ? etiqueta('▼', cod(1, x)) : '')"
   },
   {
    "nome": "p18 a estante ganha ▼",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(n === 2 && !estante ? etiqueta('▼'",
-   "para": "(n === 2 ? etiqueta('▼'"
+   "de": "(n === 2 && !estante && x <= aptosNoNivel(p, 1) ? etiqueta('▼'",
+   "para": "(n === 2 && x <= aptosNoNivel(p, 1) ? etiqueta('▼'"
   },
   {
    "nome": "p19 a ▼ do chão na viga errada",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(n === 2 && !estante ? etiqueta('▼'",
-   "para": "(n === 3 && !estante ? etiqueta('▼'"
+   "de": "(n === 2 && !estante && x <= aptosNoNivel(p, 1) ? etiqueta('▼'",
+   "para": "(n === 3 && !estante && x <= aptosNoNivel(p, 1) ? etiqueta('▼'"
   },
   {
    "nome": "p20 a ▼ apontando pro nível 02",
@@ -170,14 +170,14 @@
   {
    "nome": "p29 o rótulo do vão sem dizer o que tem",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "esc(c + ' · ' + nomeApto(p, a) + ' · ' + resumo)",
-   "para": "esc(c + ' · ' + nomeApto(p, a))"
+   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + ' · ' + resumo)",
+   "para": "esc(c + ' · ' + nomeApto(p, a, false, n))"
   },
   {
    "nome": "p30 o apartamento 02 desenhado à esquerda",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "      for (a = 1; a <= p.aptos; a++) {\n        var c = cod(n, a)",
-   "para": "      for (a = p.aptos; a >= 1; a--) {\n        var c = cod(n, a)"
+   "de": "      for (a = 1; a <= aptosNoNivel(p, n); a++) {\n        var c = cod(n, a)",
+   "para": "      for (a = aptosNoNivel(p, n); a >= 1; a--) {\n        var c = cod(n, a)"
   },
   {
    "nome": "p31 as etiquetas da viga com os apartamentos trocados",
