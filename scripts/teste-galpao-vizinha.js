@@ -498,6 +498,26 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* no celular o resultado da busca (agora com as duas empresas) cabe: o produto na linha inteira, a 🏷️ embaixo */
   assert.ok(HTML.includes('@media (max-width:600px){ .opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao="escolher"]{flex:1 1 100%} .opcao-produto>.etq-produto{margin:0 0 6px auto} }'));
 
+  /* 04/12 (2) — A POSSE no produto da vizinha (Codex #1130): a conferência é na tela de quem lança (a pessoa desta empresa)
+     e vai junto até a contagem da vizinha — se a pergunta de kit ao Bling DELA esperou e nesse meio outra pessoa pegou a
+     posição, o lançamento é recusado na hora de gravar */
+  { const Pres = require('../lib/galpao-presenca'); Pres._zerar();
+    let soltarKit = null;
+    const goodK = empresa('good', { ehKitNoBling: async () => { await new Promise((ok) => { soltarKit = ok; }); return { kit: false, sabido: true }; } });
+    V.registrar('good', 'local', { atender: goodK.h.atender });
+    await gira.pedir('POST', '/localizacao-presenca', { codigo: 'A-01-02-01' }, { quem: 'joao' });
+    await gira.pedir('POST', '/localizacao-presenca', { codigo: 'A-01-02-01' }, { quem: 'maria' });
+    const pend = gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GOOD-NOVO', qtd: 3, empresa: 'good' }, { quem: 'joao' });
+    for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
+    assert.ok(soltarKit, 'o lançamento do joao (produto da GOOD) esperando o Bling da GOOD');
+    const m = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GIRA-1', qtd: 1, tirar: [{ codigo: 'A-01-02-01', quem: 'joao' }] }, { quem: 'maria' });
+    assert.strictEqual(m.st, 200, 'nesse meio, a maria tirou o joao e gravou');
+    soltarKit();
+    const r = await pend;
+    assert.deepStrictEqual([r.st, r.corpo && r.corpo.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'maria' }]], 'o do joao, na contagem da GOOD: recusado na hora de gravar');
+    assert.ok(!Object.keys(goodK.contado()).some((k) => /GOOD-NOVO/.test(k)), 'e nada foi gravado na GOOD');
+    V.registrar('good', 'local', { atender: good.h.atender }); Pres._zerar(); }
+
   _fim = true;
   console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

@@ -2555,9 +2555,47 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* no meio de uma Contagem Total (o quadro aberto): o aviso aparece, mas os números não se redesenham por cima */
     est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: 'Adriano' }; qtd = 99;
     const vers = t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length;
+    const ocupadoAntes = t.caixa.document.querySelectorAll;
     t.caixa.document.querySelectorAll = ((orig) => (sel) => (/\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? [{ getClientRects: () => [{}] }] : orig(sel)))(t.caixa.document.querySelectorAll);
     for (let i = 0; i < 3; i++) await tique();
-    assert.deepStrictEqual([t.el('quemMais').innerHTML.startsWith('🚪 <b>Adriano</b> o tirou'), t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers], [true, 0], 'ocupado: só o aviso'); }
+    assert.deepStrictEqual([t.el('quemMais').innerHTML.startsWith('🚪 <b>Adriano</b> o tirou'), t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers], [true, 0], 'ocupado: só o aviso');
+    /* Codex #1130 — o servidor avisa uma vez: a atualização fica pendente e acontece quando a tela fica livre (o quadro
+       fechou) — mesmo bloqueando e desbloqueando o celular no meio */
+    est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: null };
+    await tique();
+    assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers, 0, 'ainda ocupado: continua pendente');
+    t.caixa.document.visibilityState = 'hidden'; t.ouvDoc.visibilitychange(); await folga();
+    t.caixa.document.visibilityState = 'visible'; t.ouvDoc.visibilitychange(); await folga();
+    t.caixa.document.querySelectorAll = ocupadoAntes;   /* fechou o quadro */
+    await tique();
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 99 un.</span>')], [1, true], 'a tela livre: atualizou (os números de agora)');
+    await tique(); await tique();
+    assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers, 1, 'e só uma vez'); }
+  /* Codex #1130 — ficou ocupada ENQUANTO a posição vinha do servidor: não redesenha por cima, e fica pendente */
+  { const est = { pres: { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: null } };
+    let qtd = 7, segura = false, ocupado = false;
+    const t = montar({ segurar: (p) => segura && p.caminho === '/localizacao-ver', rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', qtd, fila: {} }] }),
+      '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : Object.assign({ ok: true, codigo: p.corpo.codigo }, est.pres)) } }); await folga();
+    t.caixa.document.querySelectorAll = ((orig) => (sel) => (ocupado && /\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? [{ getClientRects: () => [{}] }] : orig(sel)))(t.caixa.document.querySelectorAll);
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+    const tique = async () => { await t.intervalos.find((x) => x.ms === 15000).f(); await folga(); };
+    const vers = () => t.pedidos.filter((p) => p.caminho === '/localizacao-ver');
+    est.pres = Object.assign({}, est.pres, { tirado_por: 'Adriano' }); qtd = 40; segura = true;
+    await tique();
+    const preso = vers().pop();
+    assert.ok(preso && preso.soltar, 'foi buscar a posição de agora');
+    ocupado = true; preso.soltar(); await folga();
+    assert.ok(!t.el('local').innerHTML.includes('40 un.'), 'ficou ocupada enquanto vinha: não redesenhou por cima');
+    est.pres = Object.assign({}, est.pres, { tirado_por: null }); segura = false; ocupado = false;
+    await tique();
+    assert.ok(t.el('local').innerHTML.includes('<span class="np-n">1 produto · 40 un.</span>'), 'livre: atualizou');
+    /* sozinho e com a posição (mexeram pelo Mover da busca): o aviso vem a cada 45 s, mas a pendente tenta a cada tique (15 s) */
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: 'Bia' }; qtd = 55; ocupado = true;
+    await tique();   /* (o aviso de quem mexeu chega com a tela ocupada: fica pendente) */
+    est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null }; ocupado = false;
+    const n0 = vers().length;
+    await tique();
+    assert.deepStrictEqual([vers().length - n0, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 55 un.</span>')], [1, true], 'sozinho: o próximo tique (15 s) já atualiza'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

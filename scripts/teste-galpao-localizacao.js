@@ -203,7 +203,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       validarSessao: o.sessao || ((c) => (c === 'ok' ? { nome: 'joao' } : null)),
       json: (res, st, obj) => { res.st = st; res.o = obj; }, empresaId: o.empresaId,
       agora: () => relogio.t, sleep: async () => {}, PAUSA_MS: 0, sitAguardando: o.sem ? null : SIT,
-      ehKitNoBling: async (sku) => { kit.push(sku); return (o.kits || {})[sku.toUpperCase()] || { kit: false, sabido: true }; },
+      ehKitNoBling: async (sku) => { kit.push(sku); if (o.kitEspera) await o.kitEspera(sku); return (o.kits || {})[sku.toUpperCase()] || { kit: false, sabido: true }; },
       blingGet: async (p, tentativas, sinal) => { chamadas.push(p); const f = bling[p.split('?')[0].replace(/\/\d+$/, '/:id')]; return f ? f(p, sinal) : { ok: false, status: 404 }; },
       produtoDetalhe: async (id) => { chamadas.push('produto ' + id); return (o.produtos || {})[id] || null; },
       salvarLocalizacao: o.semGravar ? undefined : async (sku, loc, op, signal) => {
@@ -306,6 +306,22 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* o Adriano saiu da A-01-01-01 (foi pra A-01-02-01): o Lucas lança nela sem perguntar */
     w = await gravar(Gi, GI, 'Lucas', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'Q1', qtd: 1 });
     assert.strictEqual(w.st, 200, 'o Adriano saiu dela: livre');
+    /* Codex #1130 — a pergunta de kit ao Bling (o produto que entra no galpão pela 1ª vez) espera. Se NESSE MEIO outra pessoa
+       pegou a posição (e gravou), o lançamento que estava esperando é recusado na hora de gravar — nada por cima do dela */
+    { let soltarKit = null;
+      const Gk = mundo(GI, { dir: path.join(tmp, 'pres-kit'), sessao, empresaId: 'girassol', kitEspera: () => new Promise((ok) => { soltarKit = ok; }) });
+      await pres(Gk, GI, 'Lucas', { codigo: 'A-01-02-02' });
+      await pres(Go, GO, 'Adriano', { codigo: 'A-01-02-02' });
+      const pendente = gravar(Gk, GI, 'Lucas', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'NOVO-K', qtd: 2 });
+      for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
+      assert.ok(soltarKit, 'o lançamento do Lucas está esperando o Bling (a pergunta de kit)');
+      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'P9', qtd: 1, tirar: [{ codigo: 'A-01-02-02', quem: 'Lucas' }] });
+      assert.strictEqual(w.st, 200, 'nesse meio, o Adriano tirou o Lucas e gravou');
+      soltarKit();
+      w = await pendente;
+      assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-02', quem: 'Adriano' }]], 'o do Lucas, que esperava: recusado na hora de gravar');
+      w = await Gk.chama('GET', '/' + GI + '/localizacao-ver?codigo=A-01-02-02', 'quem=Lucas');
+      assert.deepStrictEqual(w.o.itens.map((x) => x.sku), [], 'e nada dele foi gravado'); }
     require('../lib/galpao-presenca')._zerar(); }
 
   /* B — a fila */

@@ -2637,6 +2637,9 @@ let presencaEm = null, presencaOutros = [], vezPresenca = 0, tiquesPresenca = 0;
 /* 04/12 (2) — a posse: a posição é minha pra lançar? de quem é? quem me tirou dela (o aviso do servidor vem uma vez; a linha
    fica enquanto ela não voltar pra mim) */
 let presencaDono = true, presencaDonoQuem = null, presencaTirado = null;
+/* Codex #1130: a posição que outra pessoa mexeu e que a tela ainda não atualizou (estava ocupada na hora: o quadro aberto,
+   um campo digitado, um envio no ar) — o servidor só avisa uma vez; o tique tenta de novo quando a tela ficar livre */
+let posicaoParaAtualizar = null, atualizandoPosicao = false;
 const TIQUE_PRESENCA_MS = 15000, TIQUES_POR_AVISO = 3;
 async function presencaPost(corpo){
   const r = await fetch(MOD + '/localizacao-presenca', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: corpo.sair === true });
@@ -2649,7 +2652,7 @@ function posicaoAberta(){ return atual && atual.endereco && !$('local').hidden ?
 async function avisarPresenca(){
   const cod = posicaoAberta();
   if (!cod) { sairDaPresenca(); return; }
-  if (cod !== presencaEm) { presencaEm = cod; presencaOutros = []; presencaDono = true; presencaDonoQuem = null; presencaTirado = null; pintarPresenca(); }
+  if (cod !== presencaEm) { presencaEm = cod; presencaOutros = []; presencaDono = true; presencaDonoQuem = null; presencaTirado = null; if (posicaoParaAtualizar !== cod) posicaoParaAtualizar = null; pintarPresenca(); }   /* (a pendente da MESMA posição fica: bloqueou e desbloqueou no meio) */
   tiquesPresenca = 0;
   const vez = ++vezPresenca;
   try {
@@ -2659,19 +2662,22 @@ async function avisarPresenca(){
     presencaDono = j.dono !== false; presencaDonoQuem = j.dono_quem || null;
     if (j.tirado_por) presencaTirado = j.tirado_por; else if (presencaDono) presencaTirado = null;
     pintarPresenca();
-    if (j.tirado_por) atualizarPosicao(cod);   /* outra pessoa lançou aqui: os números de agora (se a pessoa não está no meio de algo) */
+    if (j.tirado_por) posicaoParaAtualizar = cod;   /* outra pessoa lançou aqui: os números de agora (se a pessoa não está no meio de algo) */
+    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);
   } catch (e) { /* fica como estava: o próximo aviso pergunta de novo */ }
 }
 /* a posição aberta de novo, sem mexer em nada da tela (sem foco, sem rolar) — só se a pessoa não está no meio de algo */
 async function atualizarPosicao(cod){
-  if (telaOcupada()) return;
+  if (atualizandoPosicao || telaOcupada()) return;   /* (ocupada: fica pendente — posicaoParaAtualizar) */
   const vez = vezTela;
+  atualizandoPosicao = true;
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
-    if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;
+    if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */
     atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
     desenharLocal();
-  } catch (e) { return; }
+    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;
+  } catch (e) { return; } finally { atualizandoPosicao = false; }
   carregarTudo('toque');
 }
 /* 04/12 (2) — A POSIÇÃO QUE ESTÁ COM OUTRA PESSOA (lib/galpao-presenca › a posse). O dono: "aparecer pro Adriano um quadro,
@@ -2733,6 +2739,7 @@ function vigiarPresenca(){
     const cod = posicaoAberta();
     if (!cod) { sairDaPresenca(); return; }
     if (document.visibilityState === 'hidden') return;   /* celular bloqueado: não avisa (passados 2 min, o servidor esquece) */
+    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);   /* (Codex #1130: a atualização que ficou pendente, com a tela livre agora) */
     /* (04/12 (2): com mais alguém na posição, ou ela com outra pessoa, a cada tique — o aviso de quem tirou chega logo) */
     if (cod !== presencaEm || presencaOutros.length || !presencaDono || ++tiquesPresenca >= TIQUES_POR_AVISO) avisarPresenca();
   }, TIQUE_PRESENCA_MS);

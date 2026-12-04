@@ -2,9 +2,10 @@
  "origem": "Tirar quem está na posição pra lançar (04/12 — o dono: \"quando o Lucas já está na posição, daí o Adriano entra na mesma, aparecer pro Adriano um quadro, caso quiser lançar, retire Lucas da posição, Confirma? … O lucas recebe o aviso q saiu foi chutado da posição pelo Adriano\"; \"1 sim. 2 ok tb\": o Mover pela busca e o Desfazer perguntam também)",
  "_nota": "lib/galpao-presenca (a posse), rotas-galpao-local (a recusa 409 / o tirar), localizacao.html (apiComPosse, a caixa, a linha, o aviso, os números de agora)",
  "testes": [
-  "scripts/teste-galpao-presenca.js",
+  "scripts/teste-galpao-inventario.js",
   "scripts/teste-galpao-localizacao.js",
-  "scripts/teste-galpao-inventario.js"
+  "scripts/teste-galpao-presenca.js",
+  "scripts/teste-galpao-vizinha.js"
  ],
  "mutacoes": [
   {
@@ -112,14 +113,14 @@
   {
    "nome": "p19 os números não se atualizam",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (j.tirado_por) atualizarPosicao(cod);",
-   "para": "    void cod;"
+   "de": "    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);\n  } catch (e) { /* fica como estava",
+   "para": "    void cod;\n  } catch (e) { /* fica como estava"
   },
   {
    "nome": "p20 atualiza por cima do que a pessoa faz",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "async function atualizarPosicao(cod){\n  if (telaOcupada()) return;\n",
-   "para": "async function atualizarPosicao(cod){\n"
+   "de": "  if (atualizandoPosicao || telaOcupada()) return;   /* (ocupada: fica pendente — posicaoParaAtualizar) */",
+   "para": "  if (atualizandoPosicao) return;"
   },
   {
    "nome": "p21 com outra pessoa, o tique não avisa sempre",
@@ -180,6 +181,54 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "' o tirou da posição.' + (presencaTirado !== presencaDonoQuem",
    "para": "' tirou você desta posição' + (presencaTirado !== presencaDonoQuem"
+  },
+  {
+   "nome": "p31 contar sem reconferir na hora de gravar (Codex #1130: a pergunta de kit esperou)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (posseMudou(res, posse)) return true;   /* (Codex #1130: a pergunta de kit esperou o Bling — a posição pode ter mudado de mão) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p32 a vizinha sem a reconferência",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse); }",
+   "para": "    try { return await v.local.atender(quem, rota, method, params, corpo); }"
+  },
+  {
+   "nome": "p33 a reconferência sem a pessoa (nunca recusa)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      posse = { codigos, empresa: EU, quem };\n",
+   "para": ""
+  },
+  {
+   "nome": "p34 a atualização ocupada não fica pendente (Codex #1130)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);   /* (Codex #1130: a atualização que ficou pendente, com a tela livre agora) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p35 a pendente sai mesmo sem atualizar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j.tirado_por) posicaoParaAtualizar = cod;   /* outra pessoa lançou aqui: os números de agora (se a pessoa não está no meio de algo) */\n    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);",
+   "para": "    if (j.tirado_por) atualizarPosicao(cod);"
+  },
+  {
+   "nome": "p36 bloquear e desbloquear perde a pendente",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (posicaoParaAtualizar !== cod) posicaoParaAtualizar = null;",
+   "para": "posicaoParaAtualizar = null;"
+  },
+  {
+   "nome": "p37 ficou ocupada enquanto vinha e redesenha por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */",
+   "para": "    if (vez !== vezTela || posicaoAberta() !== cod || !j.endereco) return;"
+  },
+  {
+   "nome": "p38 a pendente nunca sai (atualiza a cada tique)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;\n  } catch (e) { return; } finally { atualizandoPosicao = false; }",
+   "para": "  } catch (e) { return; } finally { atualizandoPosicao = false; }"
   }
  ]
 }
