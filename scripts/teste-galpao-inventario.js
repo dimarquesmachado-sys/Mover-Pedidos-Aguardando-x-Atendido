@@ -2574,7 +2574,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* Codex #1130 — ficou ocupada ENQUANTO a posição vinha do servidor: não redesenha por cima, e fica pendente */
   { const est = { pres: { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: null } };
     let qtd = 7, segura = false, ocupado = false;
-    const t = montar({ segurar: (p) => segura && p.caminho === '/localizacao-ver', rotas: { '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', qtd, fila: {} }] }),
+    /* (cada pedido da posição leva o número do servidor NA HORA em que foi feito — p.qtd) */
+    const t = montar({ segurar: (p) => { p.qtd = qtd; return segura && p.caminho === '/localizacao-ver'; }, rotas: { '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', qtd: p.qtd, fila: {} }] }),
       '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : Object.assign({ ok: true, codigo: p.corpo.codigo }, est.pres)) } }); await folga();
     t.caixa.document.querySelectorAll = ((orig) => (sel) => (ocupado && /\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? [{ getClientRects: () => [{}] }] : orig(sel)))(t.caixa.document.querySelectorAll);
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
@@ -2602,7 +2603,31 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null, mudou_por: 'Lucas' }; qtd = 77;
     const n1 = vers().length;
     await t.caixa.avisarPresenca(); await folga();   /* (o próximo aviso — sozinho, ele vem no 3º tique) */
-    assert.deepStrictEqual([vers().length - n1, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 77 un.</span>'), t.el('quemMais').innerHTML], [1, true, '👤 <b>Lucas</b> está com esta posição. Pra lançar, tire-o.'], 'o Lucas gravou: quem olha vê os números de agora'); }
+    assert.deepStrictEqual([vers().length - n1, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 77 un.</span>'), t.el('quemMais').innerHTML], [1, true, '👤 <b>Lucas</b> está com esta posição. Pra lançar, tire-o.'], 'o Lucas gravou: quem olha vê os números de agora');
+    /* Codex #1130 (3) — outro aviso chega com a atualização ainda no ar: quando ela volta (com os números de antes), busca de
+       novo, já — o servidor não manda o aviso outra vez */
+    est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null, mudou_por: 'Lucas' }; qtd = 80; segura = true;
+    await t.caixa.avisarPresenca(); await folga();
+    const a1 = vers().pop();
+    assert.ok(a1 && a1.soltar, 'a 1ª atualização no ar');
+    qtd = 81; segura = false;
+    await t.caixa.avisarPresenca(); await folga();   /* (o 2º aviso: a 1ª ainda não voltou — não começa outra) */
+    const n2 = vers().length;
+    a1.soltar(); await folga(); await folga();   /* (a 1ª volta com o número de quando foi pedida: 80) */
+    assert.deepStrictEqual([vers().length - n2 >= 1, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 81 un.</span>')], [true, true], 'buscou de novo: os números do 2º aviso');
+    /* a resposta de aviso que chega ATRASADA (outra mais nova já passou) ainda traz o aviso dela — que o servidor não manda de novo */
+    let presSegura = true; const presos = [];
+    const fetchBom = t.caixa.fetch;
+    t.caixa.fetch = async (u, o) => (/localizacao-presenca/.test(String(u)) && presSegura ? new Promise((ok) => presos.push(() => fetchBom(u, o).then(ok))) : fetchBom(u, o));
+    est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null, mudou_por: null };
+    const v1 = t.caixa.avisarPresenca(); await folga();   /* (o aviso que vai chegar atrasado) */
+    presSegura = false;
+    await t.caixa.avisarPresenca(); await folga();   /* (um mais novo passa na frente, sem novidade) */
+    est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null, mudou_por: 'Lucas' };   /* (o servidor respondeu o velho com o "mudou") */
+    const vAntes = vers().length;
+    presos[0](); await v1; await folga();
+    assert.strictEqual(vers().length - vAntes, 1, 'o aviso que chegou atrasado também atualiza');
+    t.caixa.fetch = fetchBom; }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

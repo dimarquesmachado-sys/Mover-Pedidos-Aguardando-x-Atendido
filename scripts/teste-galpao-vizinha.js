@@ -510,11 +510,11 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const pend = gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GOOD-NOVO', qtd: 3, empresa: 'good' }, { quem: 'joao' });
     for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
     assert.ok(soltarKit, 'o lançamento do joao (produto da GOOD) esperando o Bling da GOOD');
-    const m = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GIRA-1', qtd: 1, tirar: [{ codigo: 'A-01-02-01', quem: 'joao' }] }, { quem: 'maria' });
+    const m = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GIRA-1', qtd: 1, tirar: [{ codigo: 'A-01-02-01', quem: 'joao', empresa: 'girassol' }] }, { quem: 'maria' });
     assert.strictEqual(m.st, 200, 'nesse meio, a maria tirou o joao e gravou');
     soltarKit();
     const r = await pend;
-    assert.deepStrictEqual([r.st, r.corpo && r.corpo.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'maria' }]], 'o do joao, na contagem da GOOD: recusado na hora de gravar');
+    assert.deepStrictEqual([r.st, r.corpo && r.corpo.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'maria', empresa: 'girassol' }]], 'o do joao, na contagem da GOOD: recusado na hora de gravar');
     assert.ok(!Object.keys(goodK.contado()).some((k) => /GOOD-NOVO/.test(k)), 'e nada foi gravado na GOOD');
     V.registrar('good', 'local', { atender: good.h.atender }); Pres._zerar(); }
 

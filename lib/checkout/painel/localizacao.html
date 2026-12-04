@@ -2640,6 +2640,9 @@ let presencaDono = true, presencaDonoQuem = null, presencaTirado = null;
 /* Codex #1130: a posição que outra pessoa mexeu e que a tela ainda não atualizou (estava ocupada na hora: o quadro aberto,
    um campo digitado, um envio no ar) — o servidor só avisa uma vez; o tique tenta de novo quando a tela ficar livre */
 let posicaoParaAtualizar = null, atualizandoPosicao = false;
+/* Codex #1130: cada aviso novo conta uma vez — a atualização que estava no ar quando chegou outro não apaga a pendente */
+let geracaoAtualizar = 0;
+function marcarParaAtualizar(cod){ posicaoParaAtualizar = cod; geracaoAtualizar++; }
 const TIQUE_PRESENCA_MS = 15000, TIQUES_POR_AVISO = 3;
 async function presencaPost(corpo){
   const r = await fetch(MOD + '/localizacao-presenca', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: corpo.sair === true });
@@ -2657,29 +2660,40 @@ async function avisarPresenca(){
   const vez = ++vezPresenca;
   try {
     const j = await presencaPost({ codigo: cod });
-    if (vez !== vezPresenca || posicaoAberta() !== cod) return;   /* (a resposta de uma posição de onde a pessoa já saiu não vale) */
+    const aqui = posicaoAberta() === cod;
+    /* outra pessoa tirou a vez ou lançou aqui (o `mudou_por` vem DEPOIS da gravação — Codex #1130): os números de agora, se a
+       pessoa não está no meio de algo. O servidor manda cada aviso UMA vez: ele vale mesmo na resposta que chegou atrasada
+       (outra mais nova já passou na frente) — senão se perdia */
+    if (aqui && j.tirado_por) presencaTirado = j.tirado_por;
+    if (aqui && (j.tirado_por || j.mudou_por)) marcarParaAtualizar(cod);
+    if (vez !== vezPresenca || !aqui) {   /* (a resposta velha, ou de uma posição de onde a pessoa já saiu: o resto não vale) */
+      if (aqui && (j.tirado_por || j.mudou_por)) { pintarPresenca(); atualizarPosicao(cod); }
+      return;
+    }
     presencaOutros = Array.isArray(j.outros) ? j.outros : [];
     presencaDono = j.dono !== false; presencaDonoQuem = j.dono_quem || null;
-    if (j.tirado_por) presencaTirado = j.tirado_por; else if (presencaDono) presencaTirado = null;
+    if (!j.tirado_por && presencaDono) presencaTirado = null;
     pintarPresenca();
-    /* outra pessoa tirou a vez ou lançou aqui (o `mudou_por` vem DEPOIS da gravação — Codex #1130): os números de agora, se a
-       pessoa não está no meio de algo */
-    if (j.tirado_por || j.mudou_por) posicaoParaAtualizar = cod;
     if (posicaoParaAtualizar === cod) atualizarPosicao(cod);
   } catch (e) { /* fica como estava: o próximo aviso pergunta de novo */ }
 }
 /* a posição aberta de novo, sem mexer em nada da tela (sem foco, sem rolar) — só se a pessoa não está no meio de algo */
 async function atualizarPosicao(cod){
   if (atualizandoPosicao || telaOcupada()) return;   /* (ocupada: fica pendente — posicaoParaAtualizar) */
-  const vez = vezTela;
+  const vez = vezTela, ger = geracaoAtualizar;
   atualizandoPosicao = true;
+  let atualizou = false;
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */
     atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
     desenharLocal();
-    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;
-  } catch (e) { return; } finally { atualizandoPosicao = false; }
+    atualizou = true;
+    if (posicaoParaAtualizar === cod && ger === geracaoAtualizar) posicaoParaAtualizar = null;   /* (chegou outro aviso no meio: continua pendente) */
+  } catch (e) { return; } finally {
+    atualizandoPosicao = false;
+    if (atualizou && posicaoParaAtualizar === cod) atualizarPosicao(cod);   /* o aviso que chegou no meio: de novo, já */
+  }
   carregarTudo('toque');
 }
 /* 04/12 (2) — A POSIÇÃO QUE ESTÁ COM OUTRA PESSOA (lib/galpao-presenca › a posse). O dono: "aparecer pro Adriano um quadro,

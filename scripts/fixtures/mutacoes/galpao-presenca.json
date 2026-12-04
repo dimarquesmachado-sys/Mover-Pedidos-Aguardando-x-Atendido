@@ -124,8 +124,8 @@
   {
    "nome": "q20 a resposta velha pinta a posição nova",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezPresenca || posicaoAberta() !== cod) return;",
-   "para": "    if (posicaoAberta() !== cod) return;"
+   "de": "    if (vez !== vezPresenca || !aqui) {",
+   "para": "    if (!aqui) {"
   },
   {
    "nome": "q21 a volta à vista não avisa",

@@ -59,12 +59,12 @@ assert.deepStrictEqual(sit('Lucas', 'A-01-01-01'), { outros: [], dono: true, don
 assert.deepStrictEqual(sit('Adriano', 'A-01-01-01', 'good', 1000), { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: false, dono_quem: 'Lucas', tirado_por: null, mudou_por: null }, 'o Adriano vê que é do Lucas');
 assert.deepStrictEqual(sit('Lucas', 'A-01-01-01', 'girassol', 2000).dono, true, 'o reaviso do Lucas não muda');
 /* lançar nela: o Adriano esbarra no Lucas; o Lucas não esbarra em ninguém; posição livre (ninguém nela), ninguém */
-assert.deepStrictEqual(P.ocupadas(['a-01-01-01', 'A-01-01-02', 'A-01-01-01'], pes('Adriano', 'good', 3000)), [{ codigo: 'A-01-01-01', quem: 'Lucas' }], 'o Adriano: a A-01-01-01 está com o Lucas (a A-01-01-02, livre)');
+assert.deepStrictEqual(P.ocupadas(['a-01-01-01', 'A-01-01-02', 'A-01-01-01'], pes('Adriano', 'good', 3000)), [{ codigo: 'A-01-01-01', quem: 'Lucas', empresa: 'girassol' }], 'o Adriano: a A-01-01-01 está com o Lucas (a A-01-01-02, livre)');
 assert.deepStrictEqual(P.ocupadas(['A-01-01-01'], pes('lucas', 'girassol', 3000)), [], 'o Lucas: é dele');
 /* o Adriano tira o Lucas: a posse passa pro Adriano; o Lucas recebe o aviso UMA vez e vê de quem ficou */
 P.tomar(['A-01-01-01'], pes('Adriano', 'good', 4000));
 assert.deepStrictEqual(P.ocupadas(['A-01-01-01'], pes('Adriano', 'good', 4000)), [], 'agora é do Adriano');
-assert.deepStrictEqual(P.ocupadas(['A-01-01-01'], pes('Lucas', 'girassol', 4000)), [{ codigo: 'A-01-01-01', quem: 'Adriano' }], 'e o Lucas, pra lançar, tem que tirar o Adriano');
+assert.deepStrictEqual(P.ocupadas(['A-01-01-01'], pes('Lucas', 'girassol', 4000)), [{ codigo: 'A-01-01-01', quem: 'Adriano', empresa: 'good' }], 'e o Lucas, pra lançar, tem que tirar o Adriano');
 assert.deepStrictEqual(sit('Lucas', 'A-01-01-01', 'girassol', 5000), { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: 'Adriano', mudou_por: null }, 'o Lucas: o aviso de quem tirou ele');
 assert.deepStrictEqual(sit('Lucas', 'A-01-01-01', 'girassol', 6000).tirado_por, null, 'o aviso, uma vez só');
 assert.strictEqual(sit('Adriano', 'A-01-01-01', 'good', 7000).dono, true, 'o Adriano é o dono');

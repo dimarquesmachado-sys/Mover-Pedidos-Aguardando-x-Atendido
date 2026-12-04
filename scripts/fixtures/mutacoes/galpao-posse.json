@@ -17,8 +17,8 @@
   {
    "nome": "p2 ninguém esbarra no dono",
    "arquivo": "lib/galpao-presenca.js",
-   "de": "    if (d && d !== k) r.push({ codigo: c, quem: ondeEsta.get(d).quem });",
-   "para": "    if (false) r.push({ codigo: c, quem: ondeEsta.get(d).quem });"
+   "de": "    if (d && d !== k) r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: ondeEsta.get(d).empresa });",
+   "para": "    if (false) r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: ondeEsta.get(d).empresa });"
   },
   {
    "nome": "p3 tirar sem o aviso",
@@ -107,7 +107,7 @@
   {
    "nome": "p18 o aviso de quem tirou some no reaviso",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (j.tirado_por) presencaTirado = j.tirado_por; else if (presencaDono) presencaTirado = null;",
+   "de": "    if (!j.tirado_por && presencaDono) presencaTirado = null;",
    "para": "    presencaTirado = j.tirado_por || null;"
   },
   {
@@ -209,8 +209,8 @@
   {
    "nome": "p35 a pendente sai mesmo sem atualizar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (j.tirado_por || j.mudou_por) posicaoParaAtualizar = cod;\n    if (posicaoParaAtualizar === cod) atualizarPosicao(cod);",
-   "para": "    if (j.tirado_por || j.mudou_por) atualizarPosicao(cod);"
+   "de": "    if (aqui && (j.tirado_por || j.mudou_por)) marcarParaAtualizar(cod);",
+   "para": "    if (aqui && (j.tirado_por || j.mudou_por)) atualizarPosicao(cod);"
   },
   {
    "nome": "p36 bloquear e desbloquear perde a pendente",
@@ -223,12 +223,6 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */",
    "para": "    if (vez !== vezTela || posicaoAberta() !== cod || !j.endereco) return;"
-  },
-  {
-   "nome": "p38 a pendente nunca sai (atualiza a cada tique)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;\n  } catch (e) { return; } finally { atualizandoPosicao = false; }",
-   "para": "  } catch (e) { return; } finally { atualizandoPosicao = false; }"
   },
   {
    "nome": "p39 depois de gravar ninguém fica sabendo (Codex #1130)",
@@ -269,8 +263,38 @@
   {
    "nome": "p45 a página ignora o mudou",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (j.tirado_por || j.mudou_por) posicaoParaAtualizar = cod;",
-   "para": "    if (j.tirado_por) posicaoParaAtualizar = cod;"
+   "de": "    if (aqui && (j.tirado_por || j.mudou_por)) marcarParaAtualizar(cod);",
+   "para": "    if (aqui && j.tirado_por) marcarParaAtualizar(cod);"
+  },
+  {
+   "nome": "p46 a confirmação sem a empresa (o Lucas da Girassol tira o da GOOD)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": " && String(c.empresa || '') === x.empresa));",
+   "para": "));"
+  },
+  {
+   "nome": "p47 a recusa sem a empresa de quem está",
+   "arquivo": "lib/galpao-presenca.js",
+   "de": "r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: ondeEsta.get(d).empresa });",
+   "para": "r.push({ codigo: c, quem: ondeEsta.get(d).quem, empresa: '' });"
+  },
+  {
+   "nome": "p48 o aviso que chegou no meio da atualização se perde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (posicaoParaAtualizar === cod && ger === geracaoAtualizar) posicaoParaAtualizar = null;",
+   "para": "    if (posicaoParaAtualizar === cod) posicaoParaAtualizar = null;"
+  },
+  {
+   "nome": "p49 a pendente não busca de novo logo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (atualizou && posicaoParaAtualizar === cod) atualizarPosicao(cod);   /* o aviso que chegou no meio: de novo, já */\n",
+   "para": ""
+  },
+  {
+   "nome": "p50 o aviso da resposta atrasada se perde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (aqui && (j.tirado_por || j.mudou_por)) { pintarPresenca(); atualizarPosicao(cod); }\n",
+   "para": ""
   }
  ]
 }

@@ -275,22 +275,22 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* o Adriano conta nela: recusado, sem gravar nada (nem o Bling) */
     const loc0 = Go.locBling.length;
     let w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'LOC-A-01-01-01', sku: 'P1', qtd: 3 });
-    assert.deepStrictEqual([w.st, w.o.ok, w.o.ocupada, w.o.erro], [409, false, [{ codigo: 'A-01-01-01', quem: 'Lucas' }], 'A-01-01-01 está com Lucas — pra lançar, tire ele da posição (nada foi gravado)'], 'o Adriano esbarra no Lucas');
+    assert.deepStrictEqual([w.st, w.o.ok, w.o.ocupada, w.o.erro], [409, false, [{ codigo: 'A-01-01-01', quem: 'Lucas', empresa: 'girassol' }], 'A-01-01-01 está com Lucas — pra lançar, tire ele da posição (nada foi gravado)'], 'o Adriano esbarra no Lucas');
     w = await Go.chama('GET', '/' + GO + '/localizacao-ver?codigo=A-01-01-01', 'quem=Adriano');
     assert.deepStrictEqual([w.o.itens.length, Go.locBling.length - loc0], [0, 0], 'nada gravado, nada no Bling');
     /* confirmando OUTRA pessoa (a tela velha): recusa de novo */
-    w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'P1', qtd: 3, tirar: [{ codigo: 'A-01-01-01', quem: 'Bia' }] });
-    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-01-01', quem: 'Lucas' }]], 'confirmou tirar outra pessoa: pergunta de novo');
+    w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'P1', qtd: 3, tirar: [{ codigo: 'A-01-01-01', quem: 'Bia', empresa: 'girassol' }] });
+    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-01-01', quem: 'Lucas', empresa: 'girassol' }]], 'confirmou tirar outra pessoa: pergunta de novo');
     /* confirmou tirar o Lucas: grava; a posição passa pro Adriano; o Lucas recebe o aviso */
-    w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'P1', qtd: 3, tirar: [{ codigo: 'a-01-01-01', quem: 'LUCAS' }] });
+    w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'P1', qtd: 3, tirar: [{ codigo: 'a-01-01-01', quem: 'LUCAS', empresa: 'girassol' }] });
     assert.deepStrictEqual([w.st, w.o.item.endereco, w.o.item.qtd], [200, 'A-01-01-01', 3], 'tirou o Lucas: gravou');
     r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-01-01' });
     assert.deepStrictEqual([r.o.dono, r.o.dono_quem, r.o.tirado_por], [false, 'Adriano', 'Adriano'], 'o Lucas: o Adriano tirou ele');
     /* agora é o Lucas que esbarra: contar, mover (a origem; o destino livre não conta) e desfazer */
     w = await gravar(Gi, GI, 'Lucas', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'Q1', qtd: 1 });
-    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-01-01', quem: 'Adriano' }]], 'o Lucas esbarra no Adriano');
+    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-01-01', quem: 'Adriano', empresa: 'good' }]], 'o Lucas esbarra no Adriano');
     w = await gravar(Gi, GI, 'Lucas', '/localizacao-mover', { de: 'A-01-01-02', para: 'A-01-01-01', sku: 'Q1', qtd: 1 });
-    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-01-01', quem: 'Adriano' }]], 'o Mover pro destino que está com o Adriano (pela busca do produto, sem estar nela): pergunta também');
+    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-01-01', quem: 'Adriano', empresa: 'good' }]], 'o Mover pro destino que está com o Adriano (pela busca do produto, sem estar nela): pergunta também');
     /* o desfazer: o lançamento do Lucas na A-01-02-01 (livre) passa; depois de o Adriano pegar ela, pergunta */
     w = await gravar(Gi, GI, 'Lucas', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'Q2', qtd: 4 });
     assert.strictEqual(w.st, 200, 'a posição livre (ninguém nela): grava sem perguntar');
@@ -298,8 +298,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     r = await pres(Go, GO, 'Adriano', { codigo: 'A-01-02-01' });
     assert.strictEqual(r.o.dono, true, 'o Adriano foi pra A-01-02-01 (livre): é dele');
     w = await gravar(Gi, GI, 'Lucas', '/localizacao-desfazer', { id: idQ2 });
-    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'Adriano' }]], 'o ↩️ Desfazer numa posição que está com o Adriano: pergunta também');
-    w = await gravar(Gi, GI, 'Lucas', '/localizacao-desfazer', { id: idQ2, tirar: [{ codigo: 'A-01-02-01', quem: 'Adriano' }] });
+    assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'Adriano', empresa: 'good' }]], 'o ↩️ Desfazer numa posição que está com o Adriano: pergunta também');
+    w = await gravar(Gi, GI, 'Lucas', '/localizacao-desfazer', { id: idQ2, tirar: [{ codigo: 'A-01-02-01', quem: 'Adriano', empresa: 'good' }] });
     assert.deepStrictEqual([w.st, w.o.ok], [200, true], 'confirmou: desfez');
     r = await pres(Go, GO, 'Adriano', { codigo: 'A-01-02-01' });
     assert.deepStrictEqual([r.o.dono, r.o.tirado_por], [true, 'Lucas'], 'tirou pelo desfazer sem estar nela: a posição fica livre e volta pro Adriano, que sabe quem mexeu');
@@ -315,11 +315,11 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       const pendente = gravar(Gk, GI, 'Lucas', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'NOVO-K', qtd: 2 });
       for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
       assert.ok(soltarKit, 'o lançamento do Lucas está esperando o Bling (a pergunta de kit)');
-      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'P9', qtd: 1, tirar: [{ codigo: 'A-01-02-02', quem: 'Lucas' }] });
+      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'P9', qtd: 1, tirar: [{ codigo: 'A-01-02-02', quem: 'Lucas', empresa: 'girassol' }] });
       assert.strictEqual(w.st, 200, 'nesse meio, o Adriano tirou o Lucas e gravou');
       soltarKit();
       w = await pendente;
-      assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-02', quem: 'Adriano' }]], 'o do Lucas, que esperava: recusado na hora de gravar');
+      assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-02', quem: 'Adriano', empresa: 'good' }]], 'o do Lucas, que esperava: recusado na hora de gravar');
       w = await Gk.chama('GET', '/' + GI + '/localizacao-ver?codigo=A-01-02-02', 'quem=Lucas');
       assert.deepStrictEqual(w.o.itens.map((x) => x.sku), [], 'e nada dele foi gravado'); }
     /* Codex #1130 (2) — o aviso de que os números mudaram sai DEPOIS da gravação: o Adriano tira o Lucas lançando um produto
@@ -330,7 +330,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       require('../lib/galpao-presenca')._zerar();
       await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
       await pres(Gk2, GO, 'Adriano', { codigo: 'A-01-02-02' });
-      const pendente = gravar(Gk2, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'NOVO-K2', qtd: 4, tirar: [{ codigo: 'A-01-02-02', quem: 'Lucas' }] });
+      const pendente = gravar(Gk2, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'NOVO-K2', qtd: 4, tirar: [{ codigo: 'A-01-02-02', quem: 'Lucas', empresa: 'girassol' }] });
       for (let i = 0; i < 20 && !soltarKit; i++) await new Promise((ok) => setImmediate(ok));
       r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
       assert.deepStrictEqual([r.o.tirado_por, r.o.mudou_por], ['Adriano', null], 'no meio da espera: o Lucas sabe que foi tirado, mas nada mudou ainda');
@@ -355,6 +355,22 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.strictEqual(w.st, 400);
       r = await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-02' });
       assert.strictEqual(r.o.mudou_por, null, 'recusado: nada mudou, nada a avisar'); }
+    /* Codex #1130 (3) — a confirmação é da PESSOA (nome + empresa): confirmou tirar o Lucas da Girassol, mas quem está com a
+       posição agora é o Lucas da GOOD → pergunta de novo */
+    { require('../lib/galpao-presenca')._zerar();
+      await pres(Gi, GI, 'Lucas', { codigo: 'A-01-02-01' });
+      await pres(Go, GO, 'Adriano', { codigo: 'A-01-02-01' });
+      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'P1', qtd: 2 });
+      assert.deepStrictEqual(w.o.ocupada, [{ codigo: 'A-01-02-01', quem: 'Lucas', empresa: 'girassol' }], 'com o Lucas da Girassol');
+      await pres(Gi, GI, 'Lucas', { sair: true });
+      Go.relogio.t += 1000;
+      r = await pres(Go, GO, 'Lucas', { codigo: 'A-01-02-01' });
+      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'P1', qtd: 2 });
+      assert.deepStrictEqual(w.o.ocupada, [{ codigo: 'A-01-02-01', quem: 'Lucas', empresa: 'good' }], 'agora com o Lucas da GOOD (o da Girassol saiu e o Adriano não estava com ela)');
+      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'P1', qtd: 2, tirar: [{ codigo: 'A-01-02-01', quem: 'Lucas', empresa: 'girassol' }] });
+      assert.deepStrictEqual([w.st, w.o.ocupada], [409, [{ codigo: 'A-01-02-01', quem: 'Lucas', empresa: 'good' }]], 'a confirmação do Lucas da Girassol não tira o Lucas da GOOD');
+      w = await gravar(Go, GO, 'Adriano', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'P1', qtd: 2, tirar: [{ codigo: 'A-01-02-01', quem: 'Lucas', empresa: 'good' }] });
+      assert.strictEqual(w.st, 200, 'confirmou o Lucas da GOOD: gravou'); }
     require('../lib/galpao-presenca')._zerar(); }
 
   /* B — a fila */
