@@ -123,7 +123,7 @@
   {
    "nome": "f20 o Mapeamento sem o botão das instruções na barra",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": ", { instrucoes: true, desfazer: true }));",
+   "de": ", { instrucoes: true, desfazer: true, sair: true }));",
    "para": "));"
   },
   {

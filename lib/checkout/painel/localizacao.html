@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l53 (04/12: o 🕘 Histórico de cada produto, ao lado da 🏷️ Etiqueta — abre embaixo dele o que foi lançado DELE no galpão)
+  LOCALIZAÇÃO (30/11/2026) · build l54 (04/12: o 🚪 Sair no fim da barra de cima (e do "opções" no celular) — a tela volta pra de entrar; entrando, a versão que estiver no ar)
+  l53: (04/12: o 🕘 Histórico de cada produto, ao lado da 🏷️ Etiqueta — abre embaixo dele o que foi lançado DELE no galpão)
   l52: (04/12: com o galpão dividido, TODO produto leva o selo da dona — GIRASSOL em amarelo, GOOD em roxo — nas duas telas)
   l51: (04/12: a busca desce sozinha até o produto achado; no notebook a barra de cima (as abas e o campo de bipar) gruda no alto ao descer a tela)
   l50: (04/12: o J-13 (área de defeito) com produto contado fica vermelho com a linha pontilhada em volta — não verde como os outros)
@@ -2026,6 +2027,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'desfazer-um') { const x = listaDesfazer[Number(bt.dataset.i)]; if (x) pedirDesfazer(x); }
   else if (a === 'painel-desfazer') alternarPainelDesfazer(bt);
   else if (a === 'instrucoes') alternarInstrucoes(bt);
+  else if (a === 'sair') sair(bt);
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
      pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
@@ -2461,6 +2463,28 @@ function alternarInstrucoes(bt){
   const menu = bt && bt.closest ? bt.closest('details.atalhos-cel') : null;
   if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */
   marcarInstrucoes();
+}
+/* 04/12 — 🚪 SAIR (o botão no fim da barra de cima e da lista do "opções" — atalhos-galpao). O dono: "adiciona um botãozinho
+   de Sair, do mapeamento. assim se eu atualizo algo, os funcionários conseguem deslogar se precisar, e logar pegando a versão
+   atualizada no celular ou notebook". O cookie da sessão é HttpOnly: quem apaga é o servidor (POST /logout). Saiu — ou já
+   estava fora (401: a sessão tinha caído) —, o painel do checkout fica sabendo (o gbkp_logado que a tela de entrar marca) e a
+   página recarrega: sem sessão, abre a tela de ENTRAR ali mesmo; entrando, a tela vem do servidor, a versão que estiver no ar.
+   Sem resposta do servidor (ou com erro) a pessoa NÃO saiu: o aviso embaixo da tela diz (o 🚪 é tocado de qualquer lugar da
+   página — a mensagem da busca podia estar fora da vista), e o botão volta */
+async function sair(bt){
+  const bts = document.querySelectorAll('[data-acao="sair"]');
+  bts.forEach((b) => { b.disabled = true; });
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) {
+    try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento do navegador: nada guardado pra apagar) */ }
+    location.reload();
+    return;
+  }
+  bts.forEach((b) => { b.disabled = false; });
+  const menu = bt && bt.closest ? bt.closest('details.atalhos-cel') : null;
+  if (menu) menu.open = false;   /* no celular: fecha a lista de opções */
+  toast('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status + ' — toque em Sair de novo' : SEM_REDE));
 }
 $('instrucoes').addEventListener('toggle', marcarInstrucoes);
 $('painelDesfazer').addEventListener('toggle', marcarPainelDesfazer);

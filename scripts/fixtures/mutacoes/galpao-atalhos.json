@@ -51,7 +51,7 @@
   {
    "nome": "t8 localização sem atalhos",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'localizacao', !!(opcoes && opcoes.admin), { instrucoes: true, desfazer: true }));",
+   "de": "  html = html.split('{{ATALHOS}}').join(require('./atalhos-galpao').html(m.PREFIXO, 'localizacao', !!(opcoes && opcoes.admin), { instrucoes: true, desfazer: true, sair: true }));",
    "para": "  html = html.split('{{ATALHOS}}').join('');"
   },
   {
