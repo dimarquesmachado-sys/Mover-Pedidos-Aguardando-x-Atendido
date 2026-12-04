@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l61 (04/12: a posição é de quem chegou primeiro — pra lançar nela, o outro tira ele, e ele recebe o aviso 🚪)
+  LOCALIZAÇÃO (30/11/2026) · build l62 (04/12: no computador, o nome do produto numa linha só, da foto até a quantidade)
   l60: (04/12: 👤 no alto do card da posição, quem MAIS está nela agora — só aviso, das duas empresas)
   l59: (04/12: o estoque contado de agora a cada toque — prédio, rua, posição, produto, abas — e na volta à vista: o lançamento de outro celular aparece sem o F5)
   l58: (04/12: no menu, as 📥 Devoluções com ícone próprio — o ↩️ é do Desfazer lançamento)
@@ -650,10 +650,13 @@
          ficar mto destacado longe e separa um pouquinho mais os botões um do outro": a sobra da linha fica dividida entre o
          nome (à esquerda) e uma folga antes da quantidade (a coluna 6) — os botões vêm pro meio; e mais espaço entre eles */
       .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}
-      .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}
-      /* (o nome, com a coluna mais estreita, em até 2 linhas) */
-      .item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}
+      .item.com-formas .info .ids{grid-column:2}
+      /* 04/12 — o dono, com o print do computador: "o título em branco do produto, está sendo quebrado e indo pruma 2a linha, mas
+         tem espaço de montão, pra ficar tudo numa linha só". O nome é a 1ª linha do produto, da foto até a quantidade (por cima
+         da coluna dos botões e da folga); os botões ficam no meio das linhas de baixo (os códigos e o "contado…"), na mesma
+         coluna de antes — alinhados de um produto pro outro. Nome comprido demais: até 2 linhas */
+      .item.com-formas .nome{grid-column:2/8;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:2/4;align-self:center;padding:6px 11px;font-size:13px}
       .item.com-formas .lado-qtd .etq-produto{font-size:0}
       .item.com-formas .lado-qtd .etq-produto::before{font-size:13px}
       .item.com-formas .lado-qtd .bt-hist{font-size:0} .item.com-formas .lado-qtd .bt-hist::before{font-size:13px}   /* (04/12: o 🕘 como a 🏷️) */

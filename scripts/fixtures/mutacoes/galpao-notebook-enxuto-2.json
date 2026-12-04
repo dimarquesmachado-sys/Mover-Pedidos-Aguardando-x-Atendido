@@ -673,15 +673,15 @@
    "para": ""
   },
   {
-   "nome": "f112 quadro largo some: .item.com-formas .nome,.item.com-formas .info .ids{grid-colu",
+   "nome": "f112 quadro largo some: .item.com-formas .info .ids{grid-column:2}",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}\n",
+   "de": "      .item.com-formas .info .ids{grid-column:2}\n",
    "para": ""
   },
   {
    "nome": "f113 quadro largo some: .item.com-formas .formas>button,.item.com-formas .lado-qtd .",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}\n",
+   "de": "      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:2/4;align-self:center;padding:6px 11px;font-size:13px}\n",
    "para": ""
   },
   {

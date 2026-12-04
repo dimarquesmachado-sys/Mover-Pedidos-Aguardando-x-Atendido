@@ -1200,7 +1200,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l61 \(/.test(HTML)); }
+    assert.ok(/· build l62 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -2006,12 +2006,19 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        continua embaixo da quantidade; quadro estreito fica como estava (o roteiro no navegador mede os dois) */
     { const c0 = tela.indexOf('\n    #local{container-type:inline-size}\n    @container (min-width:900px){\n'), c1 = tela.indexOf('\n    }\n', c0), cq = tela.slice(c0, c1);
       assert.ok(c0 > 0 && c1 > c0 && c0 > tela.indexOf('.item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}'), 'o trecho do quadro largo vem depois do desenho de base do produto');
-      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}', '.item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}', '.item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}',
-        '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}', '.item.com-formas .lado-qtd .etq-produto{font-size:0}',
+      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}', '.item.com-formas .info .ids{grid-column:2}',
+        /* 04/12 — "o título em branco do produto, está sendo quebrado e indo pruma 2a linha, mas tem espaço de montão": o nome é
+           a 1ª linha, da foto até a quantidade (colunas 2 a 7, por cima dos botões e da folga), e os botões descem pro meio das
+           linhas de baixo (2 a 4) — na mesma coluna, alinhados de um produto pro outro (o roteiro no navegador mede o nome numa
+           linha e os botões no mesmo x) */
+        '.item.com-formas .nome{grid-column:2/8;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+        '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:2/4;align-self:center;padding:6px 11px;font-size:13px}', '.item.com-formas .lado-qtd .etq-produto{font-size:0}',
         '.item.com-formas .lado-qtd .etq-produto::before{font-size:13px}', '.item.com-formas button.qtd{grid-column:8}',
         '.item.com-formas .formas>.bt-tirar{grid-column:8;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}', '.item.com-formas .fila{grid-column:2/9}', '.item.com-formas .formas>.forma{grid-column:1/9}']) {
         assert.ok((cq + '\n').includes('\n      ' + r + '\n'), 'quadro largo, falta: ' + r);
-      } }
+      }
+      /* (o nome não volta pra coluna estreita, nem os botões pra linha dele) */
+      assert.ok(!/\.item\.com-formas \.nome[,{][^}]*grid-column:2[;}]/.test(cq) && !/grid-row:1\/4;align-self:center/.test(cq), 'quadro largo: o nome na coluna estreita ou os botões na linha do nome') }
     /* 02/12 (5) — A LISTA DO PRÉDIO NA LATERAL. O dono: "todos produtos do prédio abrem lateral, não mais embaixo. Pra desktop…
        pra celular vai rolar pra baixo então tanto faz". vistaPredio com `separado` devolve o card SEM a lista e o miolo dela;
        a tela põe no #listaPredio (entre o prédio e a posição: no celular fica embaixo do prédio, como sempre) */

@@ -1,0 +1,33 @@
+{
+ "origem": "O nome do produto numa linha só no computador (04/12, o dono: \"o título em branco do produto, está sendo quebrado e indo pruma 2a linha, mas tem espaço de montão, pra ficar tudo numa linha só\")",
+ "_nota": "localizacao.html — o quadro largo (@container min-width 900px) do produto que já está na posição: o nome da coluna 2 à 7 e os botões nas linhas 2 a 4",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "u1 o nome volta pra coluna estreita (quebra com espaço sobrando)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .nome{grid-column:2/8;white-space:normal;",
+   "para": "      .item.com-formas .nome{grid-column:2;white-space:normal;"
+  },
+  {
+   "nome": "u2 o nome volta pra coluna estreita pela regra dos códigos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .info .ids{grid-column:2}\n      /* 04/12",
+   "para": "      .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}\n      /* 04/12"
+  },
+  {
+   "nome": "u3 os botões voltam pra linha do nome (um por cima do outro)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".item.com-formas .lado-qtd .bt-hist{grid-row:2/4;align-self:center;",
+   "para": ".item.com-formas .lado-qtd .bt-hist{grid-row:1/4;align-self:center;"
+  },
+  {
+   "nome": "u4 o nome sem o teto de 2 linhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{grid-column:2/8;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;",
+   "para": "{grid-column:2/8;white-space:normal;display:-webkit-box;"
+  }
+ ]
+}
