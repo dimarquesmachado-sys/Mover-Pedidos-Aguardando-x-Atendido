@@ -789,8 +789,8 @@
   {
    "nome": "i5 o histórico sem o selo",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "<span class=\"ids\">' + selo(l) + 'SKU '",
-   "para": "<span class=\"ids\">' + 'SKU '"
+   "de": "<span class=\"ids\">' + selo(l) + '<span class=\"id\">SKU '",
+   "para": "<span class=\"ids\">' + '<span class=\"id\">SKU '"
   },
   {
    "nome": "i6 o estoque todo sem o selo",

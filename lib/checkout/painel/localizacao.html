@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l48 (03/12: no celular o ▲ ⌂ ▼ mais fino, só em cima da beirada da tela e da moldura dos cards — o 🗑️ Deletar (e todo botão) não passa mais por baixo dele)
+  LOCALIZAÇÃO (30/11/2026) · build l49 (03/12: no 🕘 Histórico do celular o SKU e o EAN quebram entre eles — com SKU comprido a tela não rola mais de lado)
+  l48: (03/12: no celular o ▲ ⌂ ▼ mais fino, só em cima da beirada da tela e da moldura dos cards — o 🗑️ Deletar (e todo botão) não passa mais por baixo dele)
   l47: (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
   l46: (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
   l45: (03/12: o NÍVEL EM CHAPA — o desenho do prédio com o nível de um lugar só, "Apto 01 (chapa)", e o aviso na posição que saiu da planta, com o lugar certo)
@@ -255,7 +256,12 @@
   .hi-linha.t-apagar{border-left-color:var(--difere)} .hi-linha.t-mover{border-left-color:var(--girassol)} .hi-linha.t-contagem{border-left-color:var(--confere)} .hi-linha.t-desfazer{border-left-color:#9aa6ff}
   .hi-cab{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline;font-size:13px;color:var(--calmo)}
   .hi-cab .hi-quando{font-variant-numeric:tabular-nums} .hi-cab .hi-quem{font-weight:700;color:var(--texto)} .hi-cab .hi-tipo{margin-left:auto;font-weight:700;color:var(--texto)}
-  .hi-prod{margin-top:4px;font-weight:600} .hi-prod .ids{display:inline-block;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo);white-space:nowrap}   /* (o SKU não quebra no hífen: desce inteiro) */
+  .hi-prod{margin-top:4px;font-weight:600} .hi-prod .ids{display:inline-block;max-width:100%;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo)}
+  /* (o SKU não quebra no hífen: desce inteiro) — 03/12: o SKU e o EAN são um bloco CADA (.id). Antes era uma linha só que não
+     quebrava: no celular, com SKU comprido ("SKU 10-CL-610x100-g240 · EAN 7908840105455"), ela passava da borda do card e a
+     tela inteira rolava de lado. Agora o EAN desce pra linha de baixo, inteiro; só um código que sozinho não cabe na
+     largura quebra */
+  .hi-prod .ids .id{display:inline-block;max-width:100%;overflow-wrap:anywhere}
   .hi-cel{margin-top:3px;font-size:14.5px} .hi-cel .cod{letter-spacing:.3px}
   .hi-dif{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(141,154,184,.18);color:var(--calmo)}
   .hi-dif.mais{background:rgba(61,220,132,.16);color:var(--confere)} .hi-dif.menos{background:rgba(255,107,107,.16);color:var(--difere)}

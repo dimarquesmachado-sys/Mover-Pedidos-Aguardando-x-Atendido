@@ -437,7 +437,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(lista) && /<span class="ids">SKU GIRA-1/.test(lista), 'a lista do prédio');
     assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(tudo) && /<span class="ids">SKU GIRA-1/.test(tudo), 'todo o estoque');
     const hist = INV.historicoHtml([{ id: '1', tipo: 'contagem', quando: 'x', quem: 'joao', sku: 'GOOD-9', nome: 'Disco', empresa: 'good', empresa_nome: 'GOOD', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 3 }] }], {});
-    assert.ok(/selo-emp[^>]*>GOOD<\/span> SKU GOOD-9/.test(hist), 'o histórico'); }
+    assert.ok(/selo-emp[^>]*>GOOD<\/span> <span class="id">SKU GOOD-9/.test(hist), 'o histórico'); }
   /* O MESMO SKU NAS DUAS EMPRESAS SÃO DOIS PRODUTOS (Codex #1073): a etiqueta leva a dona; o histórico pega a foto e o EAN
      do produto DA DONA da linha; o prédio conta dois SKUs; e a etiqueta que precisa confirmar o cadastro pergunta à dona */
   { assert.deepStrictEqual([INV.chaveDona({ sku: 'ab-1' }), INV.chaveDona({ sku: 'Ab-1', empresa: 'good' }), INV.chaveDona(null)], ['|AB-1', 'good|AB-1', '|']);
