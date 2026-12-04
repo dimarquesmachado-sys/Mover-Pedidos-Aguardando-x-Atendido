@@ -378,7 +378,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   zera(); r = await cg.pedir('/buscar-produto?q=GOOD-9');
   assert.deepStrictEqual([r.ok, cd.log.length, cg.log], [false, 0, ['/produtos?codigo=GOOD-9&limite=1', '/produtos?codigo=good-9&limite=1']]);
   zera(); r = await cg.pedir('/buscar-produto?q=7890000000028');
-  assert.deepStrictEqual([r.ok, cd.log.length, cg.log.length], [false, 0, 5], '4 filtros + o código que é o número');
+  assert.deepStrictEqual([r.ok, cd.log.length, cg.log.length, cg.log[0]], [false, 0, 6, '/produtos?gtins[]=7890000000028&limite=5'], '5 filtros (04/12: o gtins[] da API v3 primeiro) + o código que é o número');
   zera(); r = await cg.pedir('/buscar-produto?q=7890000000011');
   assert.deepStrictEqual([r.produto, cg.log], [{ id: 1, sku: 'GIRA-1', nome: 'Lixa da Girassol', ean: '7890000000011', estoque: 10, localizacao: '', img: '' }, []]);
   /* `so_indice=1` (o bipe das Devoluções) nunca vai à vizinha, mesmo com o parâmetro */
