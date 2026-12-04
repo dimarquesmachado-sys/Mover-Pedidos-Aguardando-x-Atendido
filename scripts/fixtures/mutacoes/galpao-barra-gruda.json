@@ -1,0 +1,105 @@
+{
+ "origem": "No 📍 Mapeamento: a busca desce até o produto achado e, na tela larga, a barra de cima (as abas e o campo de bipar) gruda no alto (04/12 — o dono: \"achou, mas a tela fica parada. faz descer automaticamente lá pra baixo na tela, mostrando o resultado\" e \"tornar esse menuzinho de cima pra ele grudar na tela, descer junto\")",
+ "_nota": "localizacao.html (o estilo da barra, ir/descerProProduto, alturaDaBarra/folgaDaBarra, irCard)",
+ "testes": [
+  "scripts/teste-galpao-barra-gruda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 a barra não gruda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".busca-abas{position:sticky;top:0;z-index:40;",
+   "para": ".busca-abas{position:static;top:0;z-index:40;"
+  },
+  {
+   "nome": "g2 a barra sem fundo (o mapa aparece por baixo dela)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "padding:6px 0;background:var(--noite);box-shadow",
+   "para": "padding:6px 0;box-shadow"
+  },
+  {
+   "nome": "g3 o zoom do mapa passa por cima da barra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "position:sticky;top:0;z-index:40;",
+   "para": "position:sticky;top:0;z-index:4;"
+  },
+  {
+   "nome": "g4 a busca não desce até o produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if ((await ondeEsta(t)).ok) descerProProduto();",
+   "para": "  else await ondeEsta(t);"
+  },
+  {
+   "nome": "g5 a busca que não achou desce também",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if ((await ondeEsta(t)).ok) descerProProduto();",
+   "para": "  else { await ondeEsta(t); descerProProduto(); }"
+  },
+  {
+   "nome": "g6 desce mesmo com o resultado à vista",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (r.top > window.innerHeight - 160 || r.top < alturaDaBarra()) p.scrollIntoView",
+   "para": "  p.scrollIntoView"
+  },
+  {
+   "nome": "g7 o resultado atrás da barra não desce",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "|| r.top < alturaDaBarra()) p.scrollIntoView",
+   "para": "|| r.top < 0) p.scrollIntoView"
+  },
+  {
+   "nome": "g8 a folga sem os 8 px",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "scrollPaddingTop = h ? (h + 8) + 'px' : '';",
+   "para": "scrollPaddingTop = h ? h + 'px' : '';"
+  },
+  {
+   "nome": "g9 a folga não é refeita ao mudar a janela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "window.addEventListener('resize', folgaDaBarra);\n",
+   "para": ""
+  },
+  {
+   "nome": "g10 o ▲ ▼ para atrás da barra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".map((c) => c.getBoundingClientRect().top + y - 10 - barra);",
+   "para": ".map((c) => c.getBoundingClientRect().top + y - 10);"
+  },
+  {
+   "nome": "g11 o card da busca (na barra) vira parada do ▲ ▼",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".filter((c) => c.offsetParent !== null && !(barra && c.closest('.busca-abas')))",
+   "para": ".filter((c) => c.offsetParent !== null)"
+  },
+  {
+   "nome": "g12 o recarregar depois de mover rola a tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        const r = await ondeEsta(consulta);\n",
+   "para": "        const r = await ondeEsta(consulta); descerProProduto();\n"
+  },
+  {
+   "nome": "g13 a barra gruda no celular",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  @media (min-width:901px){\n",
+   "para": "  .busca-abas{position:sticky;top:0;z-index:40}\n  @media (min-width:901px){\n"
+  },
+  {
+   "nome": "g14 o prédio parado fica atrás da barra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "position:sticky;top:calc(var(--alt-barra,0px) + 8px)}",
+   "para": "position:sticky;top:8px}"
+  },
+  {
+   "nome": "g15 a tela não diz a altura da barra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  document.documentElement.style.setProperty('--alt-barra', h + 'px');",
+   "para": "  void h;"
+  },
+  {
+   "nome": "g16 o prédio não encolhe o que a barra ocupa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px))",
+   "para": ".pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px)"
+  }
+ ]
+}

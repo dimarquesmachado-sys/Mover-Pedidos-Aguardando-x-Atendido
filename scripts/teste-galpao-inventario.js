@@ -258,7 +258,7 @@ function montar(o) {
     getElementById: el, addEventListener: (tp, f) => { ouvDoc[tp] = f; },
     querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '[data-painel="planta"]' ? paineis[0] : null),
     querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '#mapa .cel' ? celulas() : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : sel === '.carta' ? cartas() : []),
-    documentElement: { scrollHeight: opc.altura || 0 },
+    documentElement: { scrollHeight: opc.altura || 0, style: { setProperty() {} } },   /* 04/12: a folga da barra grudada (sem barra aqui: 0) */
   };
   /* os cards da página (opc.cartas = [{ topo, escondido }], o topo na PÁGINA): o navegador devolve o topo na janela */
   const cartas = () => (opc.cartas || []).map((c) => ({ offsetParent: c.escondido ? null : {}, getBoundingClientRect: () => ({ top: c.topo - janela.pageYOffset }) }));
@@ -275,7 +275,7 @@ function montar(o) {
     const f = rotas[caminho];
     return resposta(200, f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho });
   };
-  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { ouvJan[tp] = f; },
+  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { const ant = ouvJan[tp]; ouvJan[tp] = ant ? (...a) => { ant(...a); return f(...a); } : f; },   /* (04/12: mais de um ouvinte do mesmo evento — o resize do mapa e o da barra grudada — rodam todos, como no navegador) */
     pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); }, location: { search: opc.busca || '' } };
   /* os relógios da tela (setTimeout) não andam sozinhos: `tique()` dispara os que estão marcados, como se o tempo tivesse passado */
   const relogios = [];
@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l50 \(/.test(HTML)); }
+    assert.ok(/· build l51 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1964,10 +1964,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}',
       /* 02/12 (5) — o prédio PARADO na esquerda (sticky) e, na direita, a posição em cima e a lista do prédio embaixo; o vão
          encolhe com a altura da janela pra o prédio caber nela; o aviso do "toque num apartamento" só com a direita vazia */
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}',
       '#detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}', '#detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}',
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}',
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}',
       "#detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}"]) {
       assert.ok(lado.includes('\n    ' + r + '\n'), 'prédio ao lado, falta: ' + r);
     }

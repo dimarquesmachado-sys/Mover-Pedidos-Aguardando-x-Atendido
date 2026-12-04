@@ -363,20 +363,20 @@
   {
    "nome": "t44 o card escondido conta como parada",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".filter((c) => c.offsetParent !== null)\n",
-   "para": "\n"
+   "de": ".filter((c) => c.offsetParent !== null && !(barra && c.closest('.busca-abas')))\n",
+   "para": ".filter((c) => !(barra && c.closest('.busca-abas')))\n"
   },
   {
    "nome": "t45 sem o respiro acima do card",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".map((c) => c.getBoundingClientRect().top + y - 10);",
-   "para": ".map((c) => c.getBoundingClientRect().top + y);"
+   "de": ".map((c) => c.getBoundingClientRect().top + y - 10 - barra);",
+   "para": ".map((c) => c.getBoundingClientRect().top + y - barra);"
   },
   {
    "nome": "t46 a conta dos topos esquece o quanto a tela já rolou",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".map((c) => c.getBoundingClientRect().top + y - 10);",
-   "para": ".map((c) => c.getBoundingClientRect().top - 10);"
+   "de": ".map((c) => c.getBoundingClientRect().top + y - 10 - barra);",
+   "para": ".map((c) => c.getBoundingClientRect().top - 10 - barra);"
   },
   {
    "nome": "t47 depois do último card não usa a altura da página",
