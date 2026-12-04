@@ -574,6 +574,11 @@
     /* as abas e o campo de bipar NA MESMA LINHA: as abas primeiro (o 🔎 Bipar por último, colado no campo) e o campo com a
        metade do tamanho que tinha */
     .busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
+    /* 04/12 — a BARRA GRUDA no alto ao descer a tela (o dono: "tornar esse menuzinho de cima pra ele grudar na tela, descer
+       junto. no dashboard a gte fez isso em alguns menus"): as abas e o campo de bipar ficam à mão com a planta e o card lá
+       embaixo. O fundo é o da página (o que passa por baixo não aparece) e a altura é a mesma (a margem virou recheio).
+       Só na tela larga: no celular a barra tem duas linhas (o campo e as abas) e taparia um terço da tela */
+    .busca-abas{position:sticky;top:0;z-index:40;margin:0;padding:6px 0;background:var(--noite);box-shadow:0 8px 10px -10px rgba(0,0,0,.8)}
     .busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo="bipar"]{order:1}
     /* 02/12 (4) — o dono, vendo a v23: "tá cortando o texto dentro da caixa de pesquisa, aumenta o tamanho da caixinha de
        pesquisa de modo que dê pra ler tudo que está dentro". A caixa cresce com o espaço que sobra na linha das abas até
@@ -629,11 +634,12 @@
        O prédio fica PARADO (sticky) na coluna da esquerda enquanto a da direita rola com a página; na direita, a posição
        aberta em cima e a lista do prédio embaixo dela. Pra ficar parado ele tem que caber na janela: o vão de cada nível
        encolhe com a altura da janela e o número de níveis (--niveis, que a tela põe no #detalhe) */
-    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}
+    /* 04/12 — com a barra de cima grudada (--alt-barra, que a tela mede), o prédio para EMBAIXO dela e encolhe o que ela ocupa */
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}
     #detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}
     #detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}
-    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}
-    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}
     #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}
   }
   /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão
@@ -1062,7 +1068,26 @@ async function ir(){
   const x = INV.interpretar(t, planta);
   if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); }
   else if (x && x.tipo === 'rua') { abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos'); descerProPredio(); }
-  else ondeEsta(t);
+  else if ((await ondeEsta(t)).ok) descerProProduto();   /* achou (e ainda é a busca da vez — a velha volta ok:false): desce até ele */
+}
+/* 04/12 — o dono: "fiz a busca do SKU … aí achou, mas a tela fica parada. faz descer automaticamente lá pra baixo na tela,
+   mostrando o resultado". Só na busca do campo (o recarregar depois de mover não mexe na tela). Já à vista: fica onde está */
+function descerProProduto(){
+  const p = $('produto');
+  if (!p || p.hidden) return;
+  const r = p.getBoundingClientRect();
+  if (r.top > window.innerHeight - 160 || r.top < alturaDaBarra()) p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+/* 04/12 — a barra de cima grudada (tela larga) tapa o alto da tela: quem desce até um card (o scrollIntoView, o ▲ ▼) para
+   EMBAIXO dela. Sem a barra grudada (celular), 0 */
+function alturaDaBarra(){
+  const b = document.querySelector('.busca-abas');
+  return b && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0;
+}
+function folgaDaBarra(){
+  const h = alturaDaBarra();
+  document.documentElement.style.scrollPaddingTop = h ? (h + 8) + 'px' : '';
+  document.documentElement.style.setProperty('--alt-barra', h + 'px');   /* o prédio grudado do notebook largo para embaixo dela */
 }
 
 /* 01/12 — o dono: "quando eu bipo uma localização ou seleciono uma localização no mapa, faz a telinha descer já pro card
@@ -2327,8 +2352,9 @@ $('local').addEventListener('keydown', teclaNaPosicao);
 function irCard(sentido){
   if (!sentido) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const y = window.pageYOffset || 0;
-  const topos = Array.prototype.slice.call(document.querySelectorAll('.carta')).filter((c) => c.offsetParent !== null)
-    .map((c) => c.getBoundingClientRect().top + y - 10);
+  const barra = alturaDaBarra();   /* 04/12: com a barra grudada, o card para embaixo dela (e o card da busca, que está nela, não conta) */
+  const topos = Array.prototype.slice.call(document.querySelectorAll('.carta')).filter((c) => c.offsetParent !== null && !(barra && c.closest('.busca-abas')))
+    .map((c) => c.getBoundingClientRect().top + y - 10 - barra);
   window.scrollTo({ top: INV.alvoCard(topos, y, sentido, document.documentElement.scrollHeight), behavior: 'smooth' });
 }
 function acenderTopo(){
@@ -2339,6 +2365,8 @@ window.addEventListener('scroll', acenderTopo, { passive: true });
 acenderTopo();
 $('fTudo').addEventListener('input', desenharTudo);
 window.addEventListener('resize', ajustarPlanta);
+window.addEventListener('resize', folgaDaBarra);
+folgaDaBarra();
 /* sem escolha guardada: a planta na tela larga (o notebook), só o campo no celular */
 (function(){
   /* 01/12 (8) — quem chega pelo botão "Gestão de Estoque (WMS)" cai na 🗺️ Planta (o inventário), no celular também: o link
