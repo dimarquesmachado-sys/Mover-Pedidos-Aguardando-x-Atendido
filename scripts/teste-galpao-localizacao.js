@@ -225,6 +225,16 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     return { ctx, chama, relogio, chamadas, kit, cache, locBling, gravar };
   }
   assert.throws(() => R.criar({ prefixo: '/x' }), /falta json/);
+  /* 04/12 — a versão do WMS no ar (o Mapeamento se atualiza sozinho quando ela muda): com sessão, a de agora (o número e a marca
+     dos arquivos), sem tocar no Bling; sem sessão, o 401 de sempre */
+  for (const pasta of ['girassol-backup-offline', 'good-checkout-offline']) {
+    const M = mundo(pasta, { dir: path.join(tmp, 'versao-' + pasta) });
+    let r = await M.chama('GET', '/' + pasta + '/localizacao-versao');
+    assert.deepStrictEqual([r.st, r.o, M.chamadas.length], [200, { ok: true, versao: require('../lib/checkout/painel/atalhos-galpao').versaoId() }, 0], pasta + ': a versão no ar, sem o Bling');
+    assert.ok(/^\d+-[0-9a-f]{12}$/.test(r.o.versao), r.o.versao);
+    r = await M.chama('GET', '/' + pasta + '/localizacao-versao', 'x');
+    assert.deepStrictEqual([r.st, r.o && r.o.versao], [401, undefined], pasta + ': sem sessão, o 401 (e nada da versão)');
+  }
 
   /* B — a fila */
   { const pasta = 'girassol-backup-offline', cache = path.join(tmp, pasta);

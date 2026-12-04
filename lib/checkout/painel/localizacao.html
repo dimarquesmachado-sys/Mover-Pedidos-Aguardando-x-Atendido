@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l56 (04/12: no celular a ✏️ Contagem Total com o 📷 sem espremer; o botão "✏️ Total"; o selo da dona embaixo da foto)
+  LOCALIZAÇÃO (30/11/2026) · build l57 (04/12: a tela se atualiza sozinha quando sai versão nova do WMS — com a tela livre; ocupada, o aviso no alto)
+  l56: (04/12: no celular a ✏️ Contagem Total com o 📷 sem espremer; o botão "✏️ Total"; o selo da dona embaixo da foto)
   l55: (04/12: o código que o Bling não achou aparece sem o selo da dona — não é um produto)
   l54: (04/12: o 🚪 Sair no fim da barra de cima (e do "opções" no celular) — a tela volta pra de entrar; entrando, a versão que estiver no ar)
   l53: (04/12: o 🕘 Histórico de cada produto, ao lado da 🏷️ Etiqueta — abre embaixo dele o que foi lançado DELE no galpão)
@@ -246,6 +247,10 @@
   /* 02/12 — no celular o resultado da busca ocupa a linha inteira e a 🏷️ desce pra baixo dele, à direita: lado a lado o
      nome do produto ficava espremido numa coluna de uma palavra por linha */
   @media (max-width:600px){ .opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao="escolher"]{flex:1 1 100%} .opcao-produto>.etq-produto{margin:0 0 6px auto} }
+  /* 04/12 — o aviso de versão nova do Mapeamento (verVersao): no alto, por cima da tela, com o "Atualizar agora" */
+  #avisoVersao{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:96;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;box-sizing:border-box;max-width:calc(100vw - 16px);width:max-content;padding:8px 12px;border-radius:10px;background:var(--carta);border:1px solid var(--girassol);box-shadow:0 10px 24px rgba(0,0,0,.5);font-size:14px}
+  #avisoVersao[hidden]{display:none}
+  #avisoVersao button{padding:6px 12px;font-size:13px}
   #avisoEtiqueta{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;max-width:90vw;width:max-content;background:var(--carta);color:var(--texto);border:1px solid var(--girassol);border-radius:8px;padding:8px 12px}
   #folhaEtiqueta{display:none}
   @media print{
@@ -884,6 +889,8 @@
 </div>
 
 <div id="avisoEtiqueta" role="status" hidden></div>
+<!-- 04/12 — saiu versão nova do Mapeamento e a tela está ocupada (verVersao) -->
+<div id="avisoVersao" role="status" hidden><span id="avisoVersaoTxt"></span><button type="button" data-acao="atualizar-versao">🔄 Atualizar agora</button></div>
 <div id="folhaEtiqueta" aria-hidden="true"></div>
 <script defer src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"></script>
 <script>/*{{BARRAS_JS}}*/</script>
@@ -2053,6 +2060,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'painel-desfazer') alternarPainelDesfazer(bt);
   else if (a === 'instrucoes') alternarInstrucoes(bt);
   else if (a === 'sair') sair(bt);
+  else if (a === 'atualizar-versao') atualizarVersao();
   else if (a === 'nav') irCard(Number(bt.dataset.nav));
   /* de fora do card do prédio (todo o estoque, os lugares de um produto): o card volta pro lugar de sempre e a tela desce
      pra ele; de dentro (o quadrado do apartamento), a tela fica onde está */
@@ -2489,6 +2497,71 @@ function alternarInstrucoes(bt){
   if (menu) menu.open = false;   /* no celular: fecha a lista de opções, o quadro fica à vista */
   marcarInstrucoes();
 }
+/* 04/12 — O MAPEAMENTO SE ATUALIZA SOZINHO. O dono: "qdo a gte atualiza aqui, os funcionários tem q sair e entrar d novo pra
+   atualizar a versão não? Ou tem alguma forma de desligar eles na hora? Senão eles vão ficar em versão antiga". Como o painel do
+   Checkout (lib/checkout/painel/painel-atualiza-sozinho.js, 02/12): a tela pergunta ao servidor a versão do WMS no ar
+   (/localizacao-versao) a cada minuto com a tela à vista, e quando ela volta a ficar à vista (o celular desbloqueado, a aba de
+   volta). Diferente da desta página = saiu versão nova:
+   - tela LIVRE (telaOcupada): a página se recarrega sozinha, e a posição que estava aberta abre de novo;
+   - tela ocupada: o aviso no alto diz que ela entra quando a tela ficar livre — ou no "🔄 Atualizar agora";
+   - uma vez por versão: se recarregou e voltou a velha (cache no caminho), fica o aviso pra recarregar — nunca recarrega em
+     seguida. Sem o armazenamento do navegador, não recarrega sozinha (não teria como saber que já tentou): só o aviso.
+   Sem resposta do servidor, ou com erro, nada muda: pergunta de novo depois. A sessão que caiu (meia-noite) também fica como
+   era: quem leva pra tela de entrar é a próxima ação da pessoa (o api) — esta pergunta não recarrega por cima do que ela digita */
+const WMS_VERSAO = /*{{WMS_VERSAO}}*/'';
+/* ocupada = alguém pode ter algo pela metade: a caixa de confirmação, um quadro de Contagem ou Mover aberto, o produto escolhido
+   pra lançar, o "Mover daqui" aberto, a câmera aberta, ou um campo com o foco e algo digitado (menos o campo de bipar de cima,
+   que guarda o último bipe) */
+function telaOcupada(){
+  if (caixaAberta || escolhido) return true;
+  if (document.querySelector('.forma.ct:not([hidden]),.forma.mv:not([hidden]),#produto .sub .painel,#camQuadro:not([hidden])')) return true;
+  const ae = document.activeElement;
+  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '') && String(ae.value || '').trim());
+}
+const AVISO_F5 = '🔄 Saiu versão nova do Mapeamento — puxe a tela pra baixo (ou aperte F5) pra atualizar';
+function avisoVersao(txt){
+  const el = $('avisoVersao');
+  if (!txt) { el.hidden = true; return; }
+  $('avisoVersaoTxt').textContent = txt; el.hidden = false;
+}
+/* recarrega lembrando a posição aberta (ela abre de novo depois) — devolve false se o navegador não guarda */
+function recarregarNaVersao(v){
+  try {
+    if (v) sessionStorage.setItem('wms_recarregou_para', v);
+    if (atual && atual.endereco && atual.endereco.codigo) sessionStorage.setItem('wms_reabrir', atual.endereco.codigo); else sessionStorage.removeItem('wms_reabrir');
+  } catch (e) { return false; }
+  location.reload();
+  return true;
+}
+async function verVersao(){
+  let j = null;
+  try {
+    const r = await fetch(MOD + '/localizacao-versao', { credentials: 'same-origin', cache: 'no-store' });
+    if (!r.ok) return;
+    j = await r.json();
+  } catch (e) { return; }
+  const v = j && typeof j.versao === 'string' ? j.versao : '';
+  if (!v || v === WMS_VERSAO) { avisoVersao(''); return; }
+  let ja = null, guarda = true;
+  try { ja = sessionStorage.getItem('wms_recarregou_para'); } catch (e) { guarda = false; }
+  if (guarda && ja !== v && !telaOcupada() && recarregarNaVersao(v)) return;
+  avisoVersao(!guarda ? AVISO_F5 : ja === v ? '🔄 Saiu versão nova do Mapeamento e ela não carregou sozinha — puxe a tela pra baixo (ou aperte F5)'
+    : '🔄 Saiu versão nova do Mapeamento — ela entra sozinha quando a tela ficar livre');
+}
+/* o "🔄 Atualizar agora" do aviso: a pessoa escolheu — recarrega mesmo com a tela ocupada */
+function atualizarVersao(){ if (!recarregarNaVersao('')) location.reload(); }
+function vigiarVersao(){
+  const t = setInterval(() => { if (document.visibilityState !== 'hidden') verVersao(); }, 60000);
+  if (t && typeof t.unref === 'function') t.unref();   /* (nos testes, em Node, o relógio não segura o processo) */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verVersao(); });
+}
+vigiarVersao();
+/* depois de se atualizar sozinha: a posição que estava aberta abre de novo (uma vez) */
+(function reabrirDepoisDaVersao(){
+  let c = null;
+  try { c = sessionStorage.getItem('wms_reabrir'); sessionStorage.removeItem('wms_reabrir'); } catch (e) { c = null; }
+  if (c && ehPosicao(c)) abrirLocal(c);
+})();
 /* 04/12 — 🚪 SAIR (o botão no fim da barra de cima e da lista do "opções" — atalhos-galpao). O dono: "adiciona um botãozinho
    de Sair, do mapeamento. assim se eu atualizo algo, os funcionários conseguem deslogar se precisar, e logar pegando a versão
    atualizada no celular ou notebook". O cookie da sessão é HttpOnly: quem apaga é o servidor (POST /logout). Saiu — ou já
