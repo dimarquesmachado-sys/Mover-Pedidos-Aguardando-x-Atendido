@@ -64,8 +64,8 @@
   {
    "nome": "b9 fechar não leva o card de volta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  detalheEm(null); marcar();\n}",
-   "para": "  marcar();\n}"
+   "de": "  detalheEm(null); marcar();\n  largouPosicao();\n}",
+   "para": "  marcar();\n  largouPosicao();\n}"
   },
   {
    "nome": "c1 no ☰ Mapa o card fica lá embaixo (prédio)",

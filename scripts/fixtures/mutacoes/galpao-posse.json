@@ -144,6 +144,42 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  if (c.nao) c.nao();\n",
    "para": ""
+  },
+  {
+   "nome": "p25 ir pro prédio não avisa que saiu (só no tique)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "carregarTudo('toque');   /* 04/12: desenhou com o que tinha; a resposta nova corrige (o lançamento de outro celular) */\n  largouPosicao();",
+   "para": "carregarTudo('toque');   /* 04/12: desenhou com o que tinha; a resposta nova corrige (o lançamento de outro celular) */"
+  },
+  {
+   "nome": "p26 ir pra rua não avisa que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "carregarTudo('toque');   /* 04/12: os números da rua de agora */\n  largouPosicao();",
+   "para": "carregarTudo('toque');   /* 04/12: os números da rua de agora */"
+  },
+  {
+   "nome": "p27 ir pro produto não avisa que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('local').hidden = true; atual = null; largouPosicao();",
+   "para": "$('local').hidden = true; atual = null;"
+  },
+  {
+   "nome": "p28 fechar não avisa que saiu",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  detalheEm(null); marcar();\n  largouPosicao();\n}",
+   "para": "  detalheEm(null); marcar();\n}"
+  },
+  {
+   "nome": "p29 o celular bloqueado continua na posição (até 2 min)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " else if (document.visibilityState === 'hidden') sairDaPresenca(); });",
+   "para": " });"
+  },
+  {
+   "nome": "p30 o texto longo de volta (3 linhas no celular)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "' o tirou da posição.' + (presencaTirado !== presencaDonoQuem",
+   "para": "' tirou você desta posição' + (presencaTirado !== presencaDonoQuem"
   }
  ]
 }

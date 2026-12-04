@@ -1963,7 +1963,7 @@ async function ondeEsta(q){
       : '<div class="msg">Ainda não foi contado em nenhuma posição.</div>';
     plantaEm('casa');   /* a planta pode estar DENTRO do resultado anterior: sai antes de ele ser trocado (senão vai junto) */
     $('produto').innerHTML = h; $('produto').hidden = false;
-    $('local').hidden = true; atual = null;
+    $('local').hidden = true; atual = null; largouPosicao();
     produtoAtual = Object.assign({ sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais }, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {});
     predioAberto = null; $('predio').hidden = true; listaDoPredio('');
     acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
@@ -2253,6 +2253,7 @@ function fecharVista(){
   predioAberto = null; grupoAberto = null; focoNivel = null; acesos = []; atual = null; escolhido = null;
   $('predio').innerHTML = ''; $('predio').hidden = true; listaDoPredio(''); $('local').innerHTML = ''; $('local').hidden = true;
   detalheEm(null); marcar();
+  largouPosicao();
 }
 /* 03/12 — o dono: "não deixa os dois aparecerem juntos. ▸ Ver TODOS os produtos do prédio + 📦 Apartamento — produtos
    desta posição … Ou um ou outro só … se eu clicar pra ver todos produtos, aí recolhe a posição caso esteja aberta. e se
@@ -2298,6 +2299,7 @@ function abrirPredio(cod, nivel){
   msg('msgIr', '');
   desenharPredio(); marcar();
   carregarTudo('toque');   /* 04/12: desenhou com o que tinha; a resposta nova corrige (o lançamento de outro celular) */
+  largouPosicao();
 }
 /* a lista de todos os produtos do prédio (ou do nível em foco), no quadro dela; vazia = o quadro some */
 function listaDoPredio(html){
@@ -2340,6 +2342,7 @@ function abrirGrupo(titulo, codigos, chave){
   $('predio').hidden = false; desenharGrupo();
   marcar();
   carregarTudo('toque');   /* 04/12: os números da rua de agora */
+  largouPosicao();
 }
 function desenharGrupo(){
   listaDoPredio('');
@@ -2611,7 +2614,9 @@ function vigiarVersao(){
   if (t && typeof t.unref === 'function') t.unref();   /* (nos testes, em Node, o relógio não segura o processo) */
   /* a volta à vista também traz o estoque contado de agora (04/12 — carregarTudo 'vista'); com um lançamento desta página
      recarregando, a resposta dele já vem */
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); } });
+  /* (04/12: e a tela escondida — celular bloqueado, outro app — sai da posição na hora: quem chega não precisa tirar ela;
+     voltando, avisa de novo — livre, é dela outra vez) */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verVersao(); if (!tudoEmVoo) carregarTudo('vista'); if (posicaoAberta()) avisarPresenca(); } else if (document.visibilityState === 'hidden') sairDaPresenca(); });
 }
 vigiarVersao();
 /* depois de se atualizar sozinha: a posição que estava aberta abre de novo (uma vez) */
@@ -2689,9 +2694,13 @@ function perguntarTirar(oc){
   const nomes = [...new Set(oc.map((x) => x.quem))], um = nomes.length === 1;
   return new Promise((ok) => perguntar({ tipo: 'atencao', titulo: '👤 ' + (oc.length === 1 ? oc[0].codigo + ' está com ' + oc[0].quem : 'Posições com outra pessoa'),
     html: (oc.length > 1 ? '<p>' + oc.map((x) => '<b>' + esc(x.codigo) + '</b> está com <b>' + esc(x.quem) + '</b>').join('<br>') + '.</p>' : '') +   /* (uma só: o título já diz) */
-      '<p>Pra lançar, você tira ' + (um ? '<b>' + esc(nomes[0]) + '</b>' : 'eles') + ' da posição — ' + (um ? 'ele recebe' : 'eles recebem') + ' o aviso. <b>Confirma?</b></p>',
+      '<p>Pra lançar, você tira ' + (um ? '<b>' + esc(nomes[0]) + '</b>' : 'eles') + ' da posição — ' + (um ? 'ele recebe' : 'eles recebem') + ' um aviso. <b>Confirma?</b></p>',
     sim: '👤 Sim, tirar ' + (um ? nomes[0] : 'eles'), feito: () => ok(true), nao: () => ok(false) }));
 }
+/* 04/12 — o dono: "tem q tb qdo o Lucas q saiu da posição, quiser lançar … consultar se o Adriano já não saiu do local …
+   Aí o Lucas nem precisaria tirar o Adriano". O servidor confere na hora do lançamento; aqui, ele fica sabendo NA HORA que a
+   pessoa saiu (o prédio, a rua, o produto, fechar — antes, no próximo tique, até 15 s) */
+function largouPosicao(){ if (presencaEm && !posicaoAberta()) sairDaPresenca(); }
 function sairDaPresenca(){
   if (!presencaEm) return;
   presencaEm = null; presencaOutros = []; vezPresenca++;
@@ -2700,8 +2709,10 @@ function sairDaPresenca(){
 /* a linha: quem me tirou (🚪), de quem é a posição (quando não é minha) ou quem mais está nela */
 function textoPosse(o){
   const d = presencaDonoQuem ? '<b>' + esc(presencaDonoQuem) + '</b>' : '', t = presencaTirado ? '<b>' + esc(presencaTirado) + '</b>' : '';
-  if (!presencaDono && d) return (t ? '🚪 ' + t + ' tirou você desta posição' + (presencaTirado !== presencaDonoQuem ? ' · 👤 ' + d + ' está com ela' : '') : '👤 ' + d + ' está com esta posição') + ' — pra lançar, você tira ' + (t && presencaTirado === presencaDonoQuem ? 'ele de volta' : 'ele');
-  if (t) return '🚪 ' + t + ' lançou nesta posição — os números foram atualizados';
+  /* (04/12 — o dono: "deixa menor, pra caber em 2 linhas no máximo. Adriano o tirou da posição. Pra lançar, tire-o da posição
+     … Sem repetir posição 2x") */
+  if (!presencaDono && d) return (t ? '🚪 ' + t + ' o tirou da posição.' + (presencaTirado !== presencaDonoQuem ? ' Agora ' + d + ' está com ela.' : '') : '👤 ' + d + ' está com esta posição.') + ' Pra lançar, tire-o.';
+  if (t) return '🚪 ' + t + ' lançou aqui. Os números foram atualizados.';
   return o.length ? textoPresenca(o) : '';
 }
 function textoPresenca(o){

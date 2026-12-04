@@ -2367,7 +2367,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { const avisos = (t) => t.pedidos.filter((p) => p.caminho === '/localizacao-presenca').map((p) => p.corpo);
     const relogioPres = (t) => t.intervalos.find((x) => x.ms === 15000);
     let outros = [];
-    const t = montar({ rotas: { '/localizacao-ver': verCod, '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : { ok: true, codigo: p.corpo.codigo, outros }) } }); await folga();
+    const t = montar({ rotas: Object.assign({}, rotasProduto, { '/localizacao-ver': verCod, '/localizacao-presenca': (p) => (p.corpo.sair ? { ok: true } : { ok: true, codigo: p.corpo.codigo, outros }) }) }); await folga();
     const linha = () => [t.el('local').innerHTML.includes('<div id="quemMais" class="quem-mais" role="status" hidden></div>'), t.el('quemMais').hidden, t.el('quemMais').innerHTML];
     assert.ok(relogioPres(t), 'o relógio da presença (15 s)');
     /* abriu a posição: avisa; ninguém mais, a linha escondida */
@@ -2407,10 +2407,23 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* voltou à vista: avisa na hora */
     t.caixa.document.visibilityState = 'visible'; t.ouvDoc.visibilitychange(); await folga();
     assert.deepStrictEqual(avisos(t).slice(n1), [{ codigo: 'A-02-03-01' }], 'voltou à vista: avisa na hora');
-    /* saiu da posição (foi pro prédio): o próximo tique avisa que saiu, e só uma vez */
-    t.caixa.abrirPredio('A-02'); const n2 = avisos(t).length;
+    /* saiu da posição (foi pro prédio): avisa NA HORA que saiu (04/12 — antes, no próximo tique), e só uma vez */
+    const n2 = avisos(t).length; t.caixa.abrirPredio('A-02'); await folga();
+    assert.deepStrictEqual(avisos(t).slice(n2), [{ sair: true }], 'saiu da posição: avisa na hora');
     await relogioPres(t).f(); await relogioPres(t).f(); await folga();
-    assert.deepStrictEqual(avisos(t).slice(n2), [{ sair: true }], 'saiu da posição: avisa uma vez');
+    assert.deepStrictEqual(avisos(t).slice(n2), [{ sair: true }], 'e só uma vez');
+    /* a rua, o produto e o fechar também avisam na hora */
+    for (const [nome, sair] of [['a rua', () => t.el('mapa').ouvintes.click(toque({ grupo: 'A:todos' }))], ['o produto', () => { t.el('fIr').value = 'LIXA-80'; return t.caixa.ir(); }], ['fechar', () => t.caixa.fecharVista()]]) {
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga(); const k = avisos(t).length;
+      await sair(); await folga();
+      assert.deepStrictEqual(avisos(t).slice(k)[0], { sair: true }, nome + ': avisa na hora que saiu');
+    }
+    /* o celular bloqueado (outro app): sai na hora; desbloqueou, avisa de novo */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga(); const k2 = avisos(t).length;
+    t.caixa.document.visibilityState = 'hidden'; t.ouvDoc.visibilitychange(); await folga();
+    assert.deepStrictEqual(avisos(t).slice(k2), [{ sair: true }], 'bloqueou: saiu na hora');
+    t.caixa.document.visibilityState = 'visible'; t.ouvDoc.visibilitychange(); await folga();
+    assert.deepStrictEqual(avisos(t).slice(k2), [{ sair: true }, { codigo: 'A-02-01-02' }], 'desbloqueou: está de novo na posição');
     /* fechou a página: avisa na hora (abriu outra posição antes) */
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga(); const n3 = avisos(t).length;
     t.ouvJan.pagehide(); await folga();
@@ -2461,13 +2474,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('caixa').hidden = true;
     const cx = () => [t.caixaAberta(), t.el('caixaTit').textContent, t.el('caixaSim').textContent];
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '👤 <b>Lucas</b> está com esta posição — pra lançar, você tira ele'], 'o Adriano vê que ela é do Lucas');
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '👤 <b>Lucas</b> está com esta posição. Pra lançar, tire-o.'], 'o Adriano vê que ela é do Lucas');
     /* a ✏️ Contagem Total: o servidor recusa → a caixa pergunta; Cancelar = nada gravado, dito no formulário */
     const sb = () => t.el('local').querySelector('.item[data-i="0"] .sub');
     sb().querySelector('.qc').value = '5';
     let g = t.caixa.gravarContei(0); await folga();
     assert.deepStrictEqual([defs.length, cx()], [1, [true, '👤 A-02-01-02 está com Lucas', '👤 Sim, tirar Lucas']], 'recusado: a caixa pergunta se tira o Lucas');
-    assert.ok(t.el('caixaTxt').innerHTML === '<p>Pra lançar, você tira <b>Lucas</b> da posição — ele recebe o aviso. <b>Confirma?</b></p>', t.el('caixaTxt').innerHTML);
+    assert.ok(t.el('caixaTxt').innerHTML === '<p>Pra lançar, você tira <b>Lucas</b> da posição — ele recebe um aviso. <b>Confirma?</b></p>', t.el('caixaTxt').innerHTML);
     t.el('caixaNao').ouvintes.click(); await folga();   /* (antes de esperar o envio: o Cancelar tem que encerrar ele) */
     assert.deepStrictEqual([defs.length, sb().querySelector('[data-mc]').textContent], [1, '⚠️ nada foi gravado — A-02-01-02 continua com Lucas'], 'Cancelar: nada gravado (não mandou de novo)');
     await g;
@@ -2521,12 +2534,16 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* o Adriano tirou ele e lançou (12): o aviso, e a posição de agora */
     est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: 'Adriano' }; qtd = 12;
     for (let i = 0; i < 3; i++) await tique();
-    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '🚪 <b>Adriano</b> tirou você desta posição — pra lançar, você tira ele de volta'], 'o aviso de quem tirou');
+    assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '🚪 <b>Adriano</b> o tirou da posição. Pra lançar, tire-o.'], 'o aviso de quem tirou');
     assert.ok(t.el('local').innerHTML.includes('<span class="np-n">1 produto · 12 un.</span>'), 'os números de agora (12)');
     /* o aviso fica enquanto a posição não volta (o servidor só manda uma vez); com outra pessoa, o tique avisa sempre */
     est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: null };
     n = avisos(); await tique();
-    assert.deepStrictEqual([avisos() - n, t.el('quemMais').innerHTML], [1, '🚪 <b>Adriano</b> tirou você desta posição — pra lançar, você tira ele de volta'], 'a cada tique, e o aviso fica');
+    assert.deepStrictEqual([avisos() - n, t.el('quemMais').innerHTML], [1, '🚪 <b>Adriano</b> o tirou da posição. Pra lançar, tire-o.'], 'a cada tique, e o aviso fica');
+    /* quem tirou ele já saiu e outra pessoa pegou: diz as duas coisas, curto */
+    est.pres = { outros: [{ quem: 'Bia', ha_min: 0 }], dono: false, dono_quem: 'Bia', tirado_por: null };
+    await tique();
+    assert.strictEqual(t.el('quemMais').innerHTML, '🚪 <b>Adriano</b> o tirou da posição. Agora <b>Bia</b> está com ela. Pra lançar, tire-o.', 'tirado pelo Adriano, agora com a Bia');
     /* o Adriano saiu: a posição volta pro Lucas, a linha some */
     est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: null };
     await tique();
@@ -2534,13 +2551,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* mexeram pelo Mover da busca (sem estar na posição): ele continua dono, e sabe quem lançou */
     est.pres = { outros: [], dono: true, dono_quem: null, tirado_por: 'Bia' }; qtd = 3;
     for (let i = 0; i < 3; i++) await tique();
-    assert.deepStrictEqual([t.el('quemMais').innerHTML, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 3 un.</span>')], ['🚪 <b>Bia</b> lançou nesta posição — os números foram atualizados', true], 'mexeram de fora: o aviso e os números de agora');
+    assert.deepStrictEqual([t.el('quemMais').innerHTML, t.el('local').innerHTML.includes('<span class="np-n">1 produto · 3 un.</span>')], ['🚪 <b>Bia</b> lançou aqui. Os números foram atualizados.', true], 'mexeram de fora: o aviso e os números de agora');
     /* no meio de uma Contagem Total (o quadro aberto): o aviso aparece, mas os números não se redesenham por cima */
     est.pres = { outros: [{ quem: 'Adriano', ha_min: 0 }], dono: false, dono_quem: 'Adriano', tirado_por: 'Adriano' }; qtd = 99;
     const vers = t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length;
     t.caixa.document.querySelectorAll = ((orig) => (sel) => (/\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? [{ getClientRects: () => [{}] }] : orig(sel)))(t.caixa.document.querySelectorAll);
     for (let i = 0; i < 3; i++) await tique();
-    assert.deepStrictEqual([t.el('quemMais').innerHTML.startsWith('🚪 <b>Adriano</b> tirou você'), t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers], [true, 0], 'ocupado: só o aviso'); }
+    assert.deepStrictEqual([t.el('quemMais').innerHTML.startsWith('🚪 <b>Adriano</b> o tirou'), t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length - vers], [true, 0], 'ocupado: só o aviso'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');
