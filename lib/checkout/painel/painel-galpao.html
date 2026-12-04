@@ -481,6 +481,11 @@
 
 <script>
 const UI_BUILD = '{{UI_BUILD}}';   // cravado no painel — se não bater com a versão do servidor, painel tá velho em cache
+/* 04/12 — o WMS do galpão está ligado nesta empresa (painel-galpao.js põe): a localização do produto é do 📍 Mapeamento de
+   Estoque — o painel não pede nem edita mais (a obrigatória antes de imprimir, o ✏️ da separação e o da busca). O dono: "tem q
+   ajustar tb o checkout offline, pq lá dentro na separação, tinha como o funcionário editar localizações dos produtos a separar".
+   Desligado (a AMB): como era */
+const WMS_LIGADO = /*{{WMS_LIGADO}}*/false;
 const PAINEL_VERSAO = '__PAINEL_VERSAO__';   /* 02/12: a impressão digital DESTE painel (painel-galpao.js põe); o /lista diz a do servidor — verVersaoDoPainel */
 const MKT = {
   ml:{n:'ML',c:'#ffe600'}, shopee:{n:'Shopee',c:'#ee4d2d'}, tiktok:{n:'TikTok',c:'#69c9d0'},
@@ -2011,7 +2016,7 @@ function etiquetaJaTemDanfe(mkt, zpl, nf){
 async function finalizar(modo){
   // 📍 BLOQUEIO: itens sem localização precisam ser cadastrados antes de imprimir
   // (cadastro incremental — a próxima separação já vem com o local)
-  if(faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }
+  if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }   /* (04/12: com o WMS, a posição é do Mapeamento) */
   modoFinalizando = (modo==='a4') ? 'a4' : 'simp';
   const id = pedidoAtual.bling_id;
   const temNf = !!pedidoAtual.nf;
@@ -2634,7 +2639,7 @@ async function carregarSeparacao(){
     $('sepList').innerHTML = d.linhas.map((l,i) =>
       '<div class="seprow" id="seprow-'+i+'">'+
         '<div class="loc'+(l.loc?'':' vazia')+'">'+(l.loc?esc(l.loc):'—')+'</div>'+
-        '<button class="sepedit" onclick="editarLoc('+i+')" title="editar localização">✏️</button>'+
+        (WMS_LIGADO ? '' : '<button class="sepedit" onclick="editarLoc('+i+')" title="editar localização">✏️</button>')+   /* (04/12: com o WMS, sem o ✏️) */
         '<button class="sepedit" onclick="imprimirEtiquetaLinha('+i+')" title="imprimir etiqueta de código de barras">🏷️</button>'+
         '<div class="qtd">'+l.qtd+'</div>'+
         '<div class="meta">'+
@@ -2812,13 +2817,16 @@ async function fazerBusca(){
     '<div class="bloc-atual" id="blocAtual">📍 Localização atual: '+
       (p.localizacao ? '<b>'+esc(p.localizacao)+'</b>' : '<span class="semloc">sem localização cadastrada</span>')+
     '</div>'+
-    '<div class="bloc">'+
+    /* 04/12 — com o WMS, a posição se lança no 📍 Mapeamento de Estoque (o campo do Bling vem de lá): sem o editar daqui */
+    (WMS_LIGADO
+      ? '<div class="bloc bloc-wms">📍 A posição se lança no Mapeamento de Estoque (WMS) — o Bling recebe de lá</div>'
+      : '<div class="bloc">'+
       '<label>✏️ Editar localização (salva no Bling)</label>'+
       '<div style="display:flex;gap:8px">'+
         '<input id="buscaLoc" class="buscafld" style="text-transform:uppercase" value="'+esc(p.localizacao||'')+'" placeholder="nova localização" autocomplete="off" onkeydown="if(event.key===\'Enter\')salvarLocBusca()" />'+
         '<button class="btn ok" onclick="salvarLocBusca()">✓ Salvar</button>'+
       '</div>'+
-    '</div>';
+    '</div>');
   const b=$('buscaInp'); if(b) b.select();
 }
 async function salvarLocBusca(){

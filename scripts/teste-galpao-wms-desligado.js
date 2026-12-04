@@ -161,7 +161,9 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
       assert.ok(ini > 0 && fim > ini, emp + ': não achei o trecho do galpão no painel');
       /* 02/12: fora o trecho, só a impressão digital do painel muda (é o painel que a página compara pra se atualizar sozinha
          — lib/checkout/painel/painel-galpao.js); ela tem que ser outra, e o resto igual */
-      const digital = /const PAINEL_VERSAO = '([0-9a-f]{12})';/, semDigital = (h) => h.replace(digital, "const PAINEL_VERSAO = '';");
+      /* 04/12: e o WMS_LIGADO — ligado, a localização é do 📍 Mapeamento (o painel não pede nem edita); desligado, como era */
+      assert.deepStrictEqual([com.split('const WMS_LIGADO = true;').length, sem.split('const WMS_LIGADO = false;').length, /\{\{WMS_LIGADO\}\}/.test(com + sem)], [2, 2, false], emp + ': o painel sabe se o WMS está ligado');
+      const digital = /const PAINEL_VERSAO = '([0-9a-f]{12})';/, semDigital = (h) => h.replace(digital, "const PAINEL_VERSAO = '';").replace('const WMS_LIGADO = true;', 'const WMS_LIGADO = false;');
       assert.ok(digital.test(com) && digital.test(sem) && digital.exec(com)[1] !== digital.exec(sem)[1], emp + ': ligado e desligado com a mesma impressão digital');
       assert.strictEqual(semDigital(sem), semDigital(com.slice(0, ini) + com.slice(fim)), emp + ': desligar o galpão mexeu em mais coisa do painel que o botão dele');
       for (const fica of ['📋 Separar', '🕘 Histórico', '🔎 Produto', '🖨 Zebra']) assert.ok(sem.includes(fica), emp + ': o painel sem galpão perdeu o ' + fica);
@@ -192,12 +194,18 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
         const l = itens('/' + pasta + tela);
         assert.deepStrictEqual(l.filter((d) => doGalpao([d]).length), ligado ? [[require('../lib/checkout/painel/atalhos-galpao').AREA, '/' + pasta + '/localizacao?aba=planta']] : [],
           emp + ': a ficha (lib/checkout/config-empresa) diz galpão ' + (ligado ? 'LIGADO' : 'DESLIGADO') + ' e a barra (public/comum/nav.js) diz outra coisa — religar/desligar é nos DOIS lugares');
-        /* fora o galpão, o item é UM: o 📱 Estoque (celular) DA empresa (o de outra na barra do conferente é convite a bipar na errada) */
-        assert.deepStrictEqual(l.filter((d) => !doGalpao([d]).length), [['📱 Estoque (celular)', emp === 'girassol' ? '/estoque-girassol/celular' : '/estoque/celular']], emp + ': a barra da empresa tem que ter o 📱 Estoque (celular) DELA, e só o dela: ' + JSON.stringify(l));
+        /* fora o galpão, NADA (04/12: o 📱 Estoque (celular) foi desligado — ele gravava no campo Localização do Bling o mesmo
+           que o WMS grava; e o da AMB abria o da GOOD) */
+        assert.deepStrictEqual(l.filter((d) => !doGalpao([d]).length), [], emp + ': a barra da empresa com outro item além do WMS: ' + JSON.stringify(l));
       }
     }
-    /* fora das telas de empresa, nenhum atalho do galpão */
-    assert.deepStrictEqual(doGalpao(itens('/dashboard')), [], 'painel neutro com atalho do galpão'); }
+    /* 04/12 — fora das telas de empresa (o Ponto, as Devoluções, o Frágil…): o 🏭 WMS de CADA empresa com o galpão ligado na ficha
+       (o dono: "só o novo WMS nos 3 menus dessas páginas, pra todas lojas"), e nada do Estoque (celular) desligado */
+    for (const neutro of ['/dashboard', '/ponto/admin.html', '/fragil', '/girassol/', '/']) {
+      const l = itens(neutro);
+      assert.deepStrictEqual(l, EMPRESAS.filter(([emp]) => CE.configCheckout(emp).galpao).map(([emp, pasta]) => ['🏭 WMS ' + ({ girassol: 'Girassol', good: 'GOOD', amb: 'AMB' }[emp] || emp), '/' + pasta + '/localizacao?aba=planta']),
+        neutro + ': o painel neutro com o WMS de cada empresa ligada (e só elas): ' + JSON.stringify(l));
+    } }
 
   _fim = true;
   console.log('ok — WMS do galpão por ficha da empresa: só a AMB desligada (convenção = ligado); desligada, nenhuma das três peças é montada e os caminhos do WMS respondem "desligado" (com sessão), o painel sai sem os dois botões e a barra sem os atalhos; religar é só a ficha + a barra, e a lib segue das três');
