@@ -85,8 +85,8 @@ module.exports = (async () => {
     /* ⚠️ o módulo NÃO exporta nada de sessão — e eu não vou exportar só pra testar, porque isso
        alargaria a superfície pública de um arquivo de produção. Leio o nome do cookie do fonte e
        derivo o segredo como o próprio servidor faz:
-         const SESS_SECRET = process.env.ADMIN_KEY || process.env.SESSION_SECRET || …
-       Como este teste define ADMIN_KEY, o segredo é conhecido sem inventar nada. */
+         const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || (sorteada)
+       Como este teste define ADMIN_KEY (e não SESSION_SECRET), o segredo é conhecido sem inventar nada. */
     /* 15/11: a sessão de operador virou a peça lib/checkout/sessao-operador — o nome do cookie e a regra do segredo moram lá */
     const fonte = require('fs').readFileSync(path.join(raiz, 'good-checkout-offline', 'index.js'), 'utf8');
     assert.ok(/= require\('\.\.\/lib\/checkout\/sessao-operador'\);/.test(fonte), '[AUTH-REAL] a GOOD tem que usar a peça da sessão de operador');

@@ -1,0 +1,129 @@
+{
+ "origem": "O login com limite de senhas erradas (04/12 — o dono: \"O login, ta 100% seguro anti ataque haver?\"): os nomes são públicos e dava pra chutar senha sem parar",
+ "_nota": "lib/checkout/login-tentativas + o POST /login da peça comum (as três empresas) + a chave da sessão",
+ "testes": [
+  "scripts/teste-login-tentativas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 do mesmo aparelho: 50 chutes em vez de 5",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "const POR_APARELHO = 5;",
+   "para": "const POR_APARELHO = 50;"
+  },
+  {
+   "nome": "t2 o nome de qualquer lugar sem limite",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "const POR_NOME = 20;",
+   "para": "const POR_NOME = 2000;"
+  },
+  {
+   "nome": "t3 a janela não vale (as erradas velhas somam)",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "    r.erros = r.erros.filter((x) => t - x < janela);\n",
+   "para": "    r.erros = r.erros.filter(() => true);\n"
+  },
+  {
+   "nome": "t4 o bloqueio não acaba",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "    if (r.ate && r.ate <= t) r.ate = 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "t5 acertar não zera",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "  function acertou(empresa, ip, nome) { for (const k of chaves(empresa, ip, nome)) reg.delete(k); }",
+   "para": "  function acertou() { }"
+  },
+  {
+   "nome": "t6 o excesso de registros derruba o bloqueio de quem ataca",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "      for (const [k, r] of reg) { if (reg.size <= MAX_CHAVES) break; if (!r.ate) reg.delete(k); }\n",
+   "para": ""
+  },
+  {
+   "nome": "t7 o nome com outra caixa é outro nome",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "String(nome == null ? '' : nome).trim().toLowerCase()",
+   "para": "String(nome == null ? '' : nome)"
+  },
+  {
+   "nome": "t8 o IP do X-Forwarded-For (que quem pede forja) na frente do Cloudflare",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "return um(h['cf-connecting-ip']) || um(h['true-client-ip']) || um(h['x-forwarded-for'])",
+   "para": "return um(h['x-forwarded-for']) || um(h['cf-connecting-ip']) || um(h['true-client-ip'])"
+  },
+  {
+   "nome": "t9 a espera em minutos errada",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "Math.ceil(s / 60) + ' min'",
+   "para": "Math.floor(s / 60) + ' min'"
+  },
+  {
+   "nome": "r1 o login sem o limite",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (!_vez.ok) {\n",
+   "para": "      if (false) {\n"
+  },
+  {
+   "nome": "r2 o nome inventado conta (e enche a memória)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        if (_existe) _tentativas.errou(PREFIXO, _ip, nome);\n",
+   "para": "        _tentativas.errou(PREFIXO, _ip, nome);\n"
+  },
+  {
+   "nome": "r3 a senha errada não conta",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        if (_existe) _tentativas.errou(PREFIXO, _ip, nome);\n",
+   "para": ""
+  },
+  {
+   "nome": "r4 acertar no login não zera",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        _tentativas.acertou(PREFIXO, _ip, nome);\n",
+   "para": ""
+  },
+  {
+   "nome": "r5 o cookie sem o Secure por https",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "'; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age='",
+   "para": "'; HttpOnly; SameSite=Lax' + '; Max-Age='"
+  },
+  {
+   "nome": "r6 a senha conferida com === (o tempo diz quantas letras acertou)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (_existe && crypto.timingSafeEqual(_hash(ops[nome]), _hash(senha))) {",
+   "para": "if (_existe && String(ops[nome]) === senha) {"
+  },
+  {
+   "nome": "r7 o limite conta o aparelho de quem pede pelo X-Forwarded-For de qualquer jeito (sem a peça)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "const _ip = _loginLim.ipDe(req), _existe",
+   "para": "const _ip = String(req.headers['x-forwarded-for'] || ''), _existe"
+  },
+  {
+   "nome": "s1 a chave reserva escrita no código volta",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();",
+   "para": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || 'bkp-sess-2026';"
+  },
+  {
+   "nome": "s2 a ADMIN_KEY na frente da SESSION_SECRET",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();",
+   "para": "const SESS_SECRET = process.env.ADMIN_KEY || process.env.SESSION_SECRET || _chaveSorteada();"
+  },
+  {
+   "nome": "s3 a chave sorteada sempre a mesma",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  return crypto.randomBytes(32).toString('hex');",
+   "para": "  return 'f'.repeat(64);"
+  },
+  {
+   "nome": "s4 o tamanho conferido em letras, não em bytes (letra acentuada estoura o timingSafeEqual)",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  if (recebida.length !== esperada.length || !crypto.timingSafeEqual(recebida, esperada)) return null;",
+   "para": "  if (parts[1].length !== esp.length || !crypto.timingSafeEqual(recebida, esperada)) return null;"
+  }
+ ]
+}

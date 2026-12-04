@@ -12,7 +12,7 @@
   {
    "nome": "s1 assinatura nao conferida",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "  if (parts[1] !== esp) return null;\n",
+   "de": "  if (recebida.length !== esperada.length || !crypto.timingSafeEqual(recebida, esperada)) return null;\n",
    "para": ""
   },
   {
@@ -36,7 +36,7 @@
   {
    "nome": "s5 segredo fixo",
    "arquivo": "lib/checkout/sessao-operador.js",
-   "de": "const SESS_SECRET = process.env.ADMIN_KEY || process.env.SESSION_SECRET || 'bkp-sess-2026';",
+   "de": "const SESS_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_KEY || _chaveSorteada();",
    "para": "const SESS_SECRET = 'bkp-sess-2026';"
   },
   {

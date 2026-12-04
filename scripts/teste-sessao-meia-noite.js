@@ -46,7 +46,7 @@ const H = 3600 * 1000;
 
   /* ═══ B ═══ */
   const comuns = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-comuns.js'), 'utf8');
-  assert.ok(comuns.includes("'; HttpOnly; SameSite=Lax; Max-Age=' + require('./sessao-operador').validadeDoCookie());") && !comuns.includes('Max-Age=\' + Math.floor(SESS_TTL/1000)'), 'o login: o cookie até a meia-noite');
+  assert.ok(comuns.includes("'; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=' + require('./sessao-operador').validadeDoCookie());") && !comuns.includes('Max-Age=\' + Math.floor(SESS_TTL/1000)'), 'o login: o cookie até a meia-noite');
 
   /* ═══ C ═══ */
   const PS = require('../lib/checkout/portao-sessao');

@@ -235,6 +235,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/saude-shopee.js` — saúde da conta na Shopee (leitura ao vivo e uma foto por dia).
 - `lib/checkout/separacao.js` — a lista de separação (picking) por SKU e por pedido.
 - `lib/checkout/sessao-operador.js` — a sessão de operador (cookie assinado).
+- `lib/checkout/login-tentativas.js` — o limite de senhas erradas no login: 5 do mesmo aparelho no mesmo nome (ou 20 de qualquer lugar) em 15 min → 15 min sem tentar.
 - `lib/checkout/shopee-empresa.js` — financeiro da Shopee por pedido, pelo serviço que tem o token.
 - `lib/checkout/shopee-nota-pedido.js` — escreve "OK" nas observações do pedido na Shopee, pelo serviço da Shopee.
 - `lib/checkout/shopee-sessao.js` — a sessão (cookie) do painel da Shopee, que sobrevive a deploy.
