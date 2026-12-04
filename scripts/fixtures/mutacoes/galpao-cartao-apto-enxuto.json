@@ -15,8 +15,8 @@
   {
    "nome": "c2 a posição não pede o nome curto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true))",
-   "para": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto))"
+   "de": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true, e.nivel))",
+   "para": "esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, false, e.nivel))"
   },
   {
    "nome": "c3 o campo de buscar volta pra dentro da caixa de lançar",

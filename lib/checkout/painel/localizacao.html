@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l45 (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
+  LOCALIZAÇÃO (30/11/2026) · build l46 (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
+  l45: (03/12: o NÍVEL EM CHAPA — o desenho do prédio com o nível de um lugar só, "Apto 01 (chapa)", e o aviso na posição que saiu da planta, com o lugar certo)
+  l44: (03/12: no card da posição, depois do Bling DEFEITOS, os outros lugares de cada produto no galpão — com toque pra abrir — e o total contado)
   l42: (03/12: o ↩️ Desfazer sai do canto da tela — um botãozinho na posição aberta, embaixo do campo do produto, e o ↩️ Desfazer lançamento no "opções", com a lista)
   l41: (03/12: o "em pedidos" incompleto se completa sozinho — a tela pergunta de novo a cada 30 s e troca só o número; o aviso não manda mais bipar de novo)
   l40: (03/12: o celular mais enxuto — a quantidade com o texto correndo por baixo dela, a 🏷️ embaixo do número na lista do prédio, o card da posição no alto ao tocar no apartamento, 5 prédios por linha na Locais, a dica do Mapa e da Locais nas 📖 Instruções, o − + ⤢ do mapa sobe e não encosta no ▲ ⌂ ▼)
@@ -150,6 +152,9 @@
   .lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}   /* 03/12: "o botão imprimir mto grudado ao número vermelho" */
   /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITOS em vermelho */
   .dep-bling{white-space:nowrap} .dep-bling b{margin-left:4px;font-size:19px;font-weight:800;vertical-align:-1px}
+  /* 03/12 — os outros lugares do produto: pequeno, cada lugar inteiro (nunca partido no hífen) e com toque pra abrir */
+  .outro-lugar{white-space:nowrap} .outro-lugar b{color:var(--texto,#e8ecf5)}
+  .outro-lugar .lugar{display:inline;min-height:0;margin:0;padding:0;border:0;background:none;font:inherit;color:#8fb8ff;text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
   .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}
   .dep-defeito{margin-left:2px}
   .item .dep-bling b{font-size:14.5px;vertical-align:0}   /* (03/12) nos produtos da posição, do tamanho dos códigos */
@@ -372,6 +377,8 @@
   .pp-pos .vz{margin:auto 0;font-size:13px;font-weight:600;color:#6f7da0}
   .pp-pos.tem{border:2px solid transparent;border-bottom:0;background:linear-gradient(rgba(61,220,132,0) 30%,rgba(61,220,132,.13))}
   .pp-pos.aberta{border-color:#FFD60A;border-style:solid;background:rgba(255,214,10,.12);box-shadow:0 0 14px rgba(255,214,10,.45)}
+  /* 03/12 — o nível em CHAPA: um lugar só, da largura toda do prédio, com a marca no canto */
+  .pp-pos.chapa{grid-column:1/-1} .pp-pos .pp-tag{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#c9a46b;white-space:nowrap}
   /* o resumo não sai do vão dele: no celular, com muito SKU, corta com reticências (o número inteiro está no rótulo e na lista) */
   .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}
   .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
@@ -1093,10 +1100,19 @@ function desenharLocal(){
   /* 03/12 — o card mais enxuto (o desenho do dono; "ao invés de escrever Apartamento, dá pra escrever Apto, ocupa menos
      espaço"): numa linha o 📦, a posição — com o tipo, o nível e o Apto embaixo — e o campo de buscar o produto */
   let h = '<div class="pos-topo"><span class="pos-ico" aria-hidden="true">📦</span><div class="pos-id"><span class="cod">' + esc(e.codigo) + '</span><span class="tipo">' +
-    (e.tipo === 'estante' ? 'Estante · Prateleira ' : 'Porta-palete · Nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true)) : '') + '</span></div>' +
+    (e.tipo === 'estante' ? 'Estante · Prateleira ' : 'Porta-palete · Nível ') + esc(String(e.nivel).padStart(2, '0')) + (e.apto ? ' · ' + esc(INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true, e.nivel)) : '') + '</span></div>' +
     '<div class="linha pos-busca"><input id="fAdd" class="grande" placeholder="Bipe o produto (EAN/SKU) ou digite parte do nome" autocomplete="off" aria-label="Produto pra lançar nesta posição">' +
     '<button class="principal" data-acao="buscar">Buscar</button></div></div>';
   if (atual.defeito) h += '<div class="aviso-defeito">🛠️ <b>ÁREA DE DEFEITO</b> — o que for contado aqui é produto com defeito: fica fora do estoque bom (o GERAL) na aprovação.</div>';
+  /* 03/12 — a posição que SAIU DA PLANTA (o nível virou chapa, o prédio perdeu um nível): a etiqueta velha pode continuar
+     colada. O servidor recusa lançar aqui; o aviso diz antes — e, no nível em chapa, o lugar certo, pra abrir num toque */
+  const prA = porCodigo[INV.predioDe(e.codigo)];
+  if (prA && INV.posicoesDe(prA).indexOf(e.codigo) < 0) {
+    const nv = String(e.nivel).padStart(2, '0'), certo = e.nivel <= prA.niveis && e.apto <= prA.aptos && INV.aptosNoNivel(prA, e.nivel) === 1 ? prA.codigo + '-' + nv + '-01' : null;
+    h += '<div class="aviso-defeito aviso-fora" role="alert">⚠️ <b>' + esc(e.codigo) + ' não existe mais</b> — ' +
+      (certo ? 'o nível ' + nv + ' do ' + esc(prA.codigo) + ' é chapa, um lugar só: o <button type="button" class="etq" data-acao="abrir" data-end="' + esc(certo) + '">' + esc(certo) + '</button>. ' : 'saiu da planta do ' + esc(prA.codigo) + '. ') +
+      (it.length ? 'Mova (➡️) o que está aqui pro lugar certo e tire a etiqueta.' : 'Tire a etiqueta dela.') + '</div>';
+  }
   /* 02/12 — o dono: "faz uma barra de separação mais evidente, entre a barrinha de busca pesquisa, e o q mostra de produtos
      da posição. senão parece q o q foi buscado já é o produto dentro da posição": o produto achado fica na caixa dele
      (➕ Lançar produto nesta posição, com o tanto de resultados à direita); embaixo, a caixa azul 📦 Já está nesta posição
@@ -1124,7 +1140,9 @@ function desenharLocal(){
       '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · <span class="ean-cod">EAN ' + esc(x.ean) + '</span>' : '') +
       /* (o "·" fica grudado no que vem antes — &nbsp; — pra linha que quebra não começar com ele) */
       '&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg' + i + '">…</b></span>' +
-      '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span></div>' +
+      '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span>' +
+      /* 03/12 — os outros lugares do produto no galpão e o total contado (pintarOutrosLocais) */
+      '<span id="pol' + i + '" class="outros-locais" hidden></span></div>' +
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') + '</div>' : '') +
       '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +
@@ -1149,6 +1167,7 @@ function desenharLocal(){
   $('fAdd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') buscarProduto(); });
   semTeclado($('fAdd'));
   saldosDaPosicao();
+  pintarOutrosLocais();   /* (03/12) onde mais o produto está, e o total no galpão */
   desenharDesfAqui();   /* (03/12) o último lançamento da pessoa NESTA posição, pra desfazer */
   /* (03/12) o "em pedidos" incompleto se completa sozinho, na posição que está na tela */
   if (it.some((x) => x.fila && x.fila.aguardando_incompleto)) {
@@ -1923,7 +1942,7 @@ async function carregarPlanta(){
     document.querySelectorAll('#planta .pl').forEach((b) => {
       const p = porCodigo[b.dataset.predio];
       b.disabled = !p;
-      b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + (p.aptos === 1 ? ' apartamento' : ' apartamentos') : b.dataset.predio + ': fora da planta';
+      b.title = p ? p.codigo + ': ' + p.niveis + (p.niveis === 1 ? ' nível' : ' níveis') + ' × ' + p.aptos + (p.aptos === 1 ? ' apartamento' : ' apartamentos') + M.textoChapas(p) : b.dataset.predio + ': fora da planta';
     });
     $('sPredio').innerHTML = INV.opcoesPredios(planta); $('sPos').innerHTML = INV.opcoesPosicoes(null);
     marcar(); ajustarPlanta();
@@ -1931,10 +1950,26 @@ async function carregarPlanta(){
     if (predioAberto) desenharPredio();
   } catch (e) { msg('msgIr', '⚠️ o mapa não carregou: ' + e.message, 'erro'); }
 }
+/* 03/12 — OS OUTROS LUGARES DE CADA PRODUTO DA POSIÇÃO (o dono: "se eu tiver com um produto numa posição, eu consigo no card
+   ver onde tem mais dele e o total em estoque contado"): do estoque contado da tela (o índice), pintado no lugar, sem
+   redesenhar o card (o que está sendo digitado fica). Enquanto o índice recarrega — depois de cada lançamento — a linha some:
+   o número de antes do lançamento estaria errado; sem o índice, também (nunca um total chutado) */
+let tudoEmVoo = false;
+function pintarOutrosLocais(){
+  if (!atual || !Array.isArray(atual.itens)) return;
+  atual.itens.forEach((x, i) => {
+    const el = $('pol' + i);
+    if (!el) return;
+    const r = !tudoEmVoo && indice ? INV.outrosLocais(indice, x, atual.endereco.codigo, atual.defeito) : null;
+    const h = INV.outrosLocaisHtml(r);
+    el.innerHTML = h; el.hidden = !h;
+  });
+}
 /* o que está contado — de novo a cada lançamento/movimento; a resposta velha não passa por cima da nova */
 let vezTudo = 0, vizinhaTudo = null;   /* vizinhaTudo: a outra empresa do galpão, como veio no estoque contado ({ id, nome, erro? }) */
 async function carregarTudo(){
   const vez = ++vezTudo;
+  tudoEmVoo = true; pintarOutrosLocais();
   try {
     const j = await api('/localizacao-tudo');
     if (vez !== vezTudo) return;
@@ -1945,6 +1980,7 @@ async function carregarTudo(){
        fica embaixo do submenu, à vista em qualquer modo, e o prédio/a rua abertos mostram "…" no lugar dos números */
     indice = null; erroTudo = e.message || 'erro'; vizinhaTudo = null;
   }
+  tudoEmVoo = false; pintarOutrosLocais();
   marcar();
   redesenharVista();
   desenharTudo();

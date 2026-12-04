@@ -48,8 +48,8 @@
   {
    "nome": "t7 o produto da posição sem o saldo do Bling",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      '&nbsp;· <span class=\"dep-bling dep-geral\" title=\"o saldo no depósito GERAL do Bling\">Bling GERAL:<b id=\"pg' + i + '\">…</b></span>' +\n      '<span id=\"pdl' + i + '\" hidden>&nbsp;· <span class=\"dep-bling dep-defeito\" title=\"o saldo no depósito DEFEITOS do Bling\">Bling DEFEITOS:<b id=\"pd' + i + '\">…</b></span></span></div>' +",
-   "para": "      '</div>' +"
+   "de": "      '&nbsp;· <span class=\"dep-bling dep-geral\" title=\"o saldo no depósito GERAL do Bling\">Bling GERAL:<b id=\"pg' + i + '\">…</b></span>' +\n      '<span id=\"pdl' + i + '\" hidden>&nbsp;· <span class=\"dep-bling dep-defeito\" title=\"o saldo no depósito DEFEITOS do Bling\">Bling DEFEITOS:<b id=\"pd' + i + '\">…</b></span></span>' +",
+   "para": "      '' +"
   },
   {
    "nome": "t8 a posição não pede os saldos",
@@ -180,8 +180,8 @@
   {
    "nome": "e3 a versão da tela dos Endereços não subiu",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "aperte Ctrl + Shift + R\">e28</span>",
-   "para": "aperte Ctrl + Shift + R\">e27</span>"
+   "de": "aperte Ctrl + Shift + R\">e29</span>",
+   "para": "aperte Ctrl + Shift + R\">e28</span>"
   },
   {
    "nome": "p1 a seta da rua C volta comprida",
