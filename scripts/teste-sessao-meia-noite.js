@@ -12,6 +12,7 @@
         com sessão ou chave, passa;
      D. a tela de entrar (lib/checkout/painel/entrar-galpao), rodando: os nomes do checkout, o último deste aparelho já
         escolhido, entrou → o painel fica sabendo e a página recarrega; senha errada; sem operadores; sem servidor;
+        o olho da senha (04/12: mostra/esconde, não manda o formulário, o cursor volta pro campo);
      E. as telas do galpão: a sessão que cai recarrega a página (e abre a tela de entrar). */
 const assert = require('assert');
 const fs = require('fs');
@@ -80,8 +81,8 @@ const H = 3600 * 1000;
   const js = pagina.slice(pagina.indexOf('<script>') + 8, pagina.lastIndexOf('</script>'));
   const montar = (resp) => {
     const els = {}, armaz = Object.assign({}, resp.guardado || {}), pedidos = [];
-    const el = (id) => els[id] || (els[id] = { id, value: '', textContent: '', innerHTML: '', disabled: false, ouv: {}, focou: 0, sel: 0,
-      addEventListener(t, f) { this.ouv[t] = f; }, focus() { this.focou++; }, select() { this.sel++; } });
+    const el = (id) => els[id] || (els[id] = { id, value: '', textContent: '', innerHTML: '', disabled: false, ouv: {}, focou: 0, sel: 0, type: id === 'senha' ? 'password' : '', title: '', attrs: {},
+      addEventListener(t, f) { this.ouv[t] = f; }, focus() { this.focou++; }, select() { this.sel++; }, setAttribute(k, v) { this.attrs[k] = String(v); } });
     const ctx = { recarregou: 0 };
     const fetchF = (u, o) => { pedidos.push([u, o && o.method || 'GET', o && o.body]); const f = resp[u.replace('/girassol-backup-offline', '')];
       return f ? Promise.resolve(f(o)).then((d) => (d instanceof Error ? Promise.reject(d) : { json: async () => d })) : Promise.reject(new Error('sem rota')); };
@@ -100,6 +101,23 @@ const H = 3600 * 1000;
   pg.el('senha').value = '123';
   pg.el('f').ouv.submit({ preventDefault() {} }); await folga();
   assert.deepStrictEqual([pg.pedidos[pg.pedidos.length - 1], pg.ctx.recarregou, pg.armaz.gbkp_logado, pg.armaz.gbkp_op], [['/girassol-backup-offline/login', 'POST', '{"nome":"Lucas","senha":"123"}'], 1, '1', 'Lucas'], 'entrou: o painel do checkout fica sabendo, e a página abre a tela');
+  /* 04/12 — o olho da senha ("Qdo digita a senha nao tem como ver nem aquele olho. Fica só *****"): dentro do campo, à
+     direita, do tipo "button" (tocar nele não manda o formulário); com a senha à mostra o teclado não muda as letras */
+  assert.ok(/<div class="cs"><input id="senha" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" class="olho" id="olho" aria-label="Mostrar a senha" aria-pressed="false" title="Mostrar a senha"><svg [^>]*aria-hidden="true">(?:(?!<\/svg>)[\s\S])*<circle [^>]*\/><\/svg><\/button><\/div>/.test(pagina),
+    'o olho dentro do campo, do tipo button, com o nome pra quem usa leitor de tela; o campo sem maiúscula nem corretor');
+  { const css = pagina.slice(pagina.indexOf('<style>'), pagina.indexOf('</style>'));
+    const regra = (sel) => { const m = new RegExp('(?:^|[}>])' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}').exec(css); return m ? m[1] : ''; };
+    const ol = regra('.olho');
+    assert.ok(/position:absolute/.test(ol) && /top:1px/.test(ol) && /right:1px/.test(ol) && /bottom:1px/.test(ol) && /width:46px/.test(ol) && /margin:0/.test(ol) && /background:transparent/.test(ol) && /-webkit-tap-highlight-color:transparent/.test(ol),
+      'o olho por cima do campo, à direita, sem herdar o botão amarelo de largura inteira: ' + ol);
+    assert.ok(/position:relative/.test(regra('.cs')) && /padding-right:50px/.test(regra('.cs input')), 'o texto da senha não passa por baixo do olho'); }
+  pg = montar({ '/operadores': () => ({ operadores: ['Lucas'], login_ativo: true }) }); await folga();
+  { const s = pg.el('senha'), b = pg.el('olho'), f0 = s.focou;
+    b.ouv.click();
+    assert.deepStrictEqual([s.type, b.attrs['aria-pressed'], b.attrs['aria-label'], b.title, /<path d="M4 4l16 16"\/><\/svg>$/.test(b.innerHTML), s.focou - f0], ['text', 'true', 'Esconder a senha', 'Esconder a senha', true, 1], 'tocou no olho: a senha aparece, o olho fica riscado, o cursor volta pro campo');
+    b.ouv.click();
+    assert.deepStrictEqual([s.type, b.attrs['aria-pressed'], b.attrs['aria-label'], b.title, /M4 4l16 16/.test(b.innerHTML), /<circle /.test(b.innerHTML), s.focou - f0], ['password', 'false', 'Mostrar a senha', 'Mostrar a senha', false, true, 2], 'tocou de novo: esconde, e o olho volta');
+    assert.strictEqual(pg.pedidos.filter((p) => p[1] === 'POST').length, 0, 'tocar no olho não tenta entrar'); }
   pg = montar({ '/operadores': () => ({ operadores: [], login_ativo: false }) }); await folga();
   assert.deepStrictEqual([pg.el('msg').textContent, pg.el('entrar').disabled], ['Operadores não configurados — avise o admin', true]);
   pg = montar({ '/operadores': () => new Error('caiu') }); await folga();
