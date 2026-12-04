@@ -963,9 +963,32 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const achado = elems.produto.innerHTML;
     elems.fIr.value = '7908840144843'; await F.ir(); await espera();
     const soCodigo = elems.produto.innerHTML, aviso = elems.msgIr.textContent;
+    /* (04/12 — o dono: "esse logo tag da girassol deixa abaixo da imagem, pois tem espaço sobrando, o da Good tb": o selo vai
+       EMBAIXO DA FOTO, não mais na linha do SKU — no card da busca e nos da posição) */
+    const SELO_FOTO = /<div class="col-foto"><div class="foto vazia"><\/div><span class="selo-emp" data-emp="girassol" title="produto da GIRASSOL">GIRASSOL<\/span><\/div><div class="info">/;
+    /* os produtos da posição também: a foto com o selo embaixo, a linha do SKU sem ele, e o botão "✏️ Total" */
+    const _rf = respostaFetch;
+    respostaFetch = async (u, o) => (/\/localizacao-ver\?/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [{ sku: 'X1', nome: 'Lixa', qtd: 3, fila: {} }] }) } : _rf(u, o));
+    await F.abrirLocal('A-01-01-01'); await espera();
+    const posicao = elems.local.innerHTML;
+    respostaFetch = _rf;
     janela.InventarioGalpao.casa(null);
-    assert.deepStrictEqual([/<span class="selo-emp" data-emp="girassol"[^>]*>GIRASSOL<\/span> SKU X1/.test(achado), /selo-emp/.test(soCodigo), /<div class="ids">SKU 7908840144843<\/div>/.test(soCodigo), aviso],
-      [true, false, true, '⚠️ não achei "7908840144843" no Bling — mostrando o que está contado com esse SKU'], 'o achado com o selo; o não achado, só o código: ' + soCodigo.slice(0, 300));
+    assert.deepStrictEqual([SELO_FOTO.test(achado), /<div class="ids">SKU X1 · EAN 7890000000001<\/div>/.test(achado), /selo-emp|col-foto/.test(soCodigo), /<div class="ids">SKU 7908840144843<\/div>/.test(soCodigo), aviso],
+      [true, true, false, true, '⚠️ não achei "7908840144843" no Bling — mostrando o que está contado com esse SKU'], 'o achado com o selo embaixo da foto; o não achado, só o código: ' + soCodigo.slice(0, 300));
+    assert.deepStrictEqual([/<div class="item com-formas" data-i="0"><div class="col-foto"><div class="foto vazia"><\/div><span class="selo-emp" data-emp="girassol" title="produto da GIRASSOL">GIRASSOL<\/span><\/div><div class="info">/.test(posicao),
+      (posicao.match(/selo-emp/g) || []).length, /<div class="ids">SKU X1&nbsp;·/.test(posicao), posicao.includes('<button class="bt-contar" data-acao="abrirc" title="Contagem Total" aria-label="Contagem Total">✏️ Total</button>')],
+      [true, 1, true, true], 'o produto da posição: o selo embaixo da foto (um só), a linha do SKU sem ele, o "✏️ Total": ' + posicao.slice(0, 400));
+    /* o estilo (04/12): a coluna da foto com o selo; na grade da tela larga ela é a coluna 1 e o selo passa um pouco pros lados
+       (a coluna é de 56 px); no celular, a ✏️ Contagem Total com o 📷 sem espremer o rótulo e o campo (o print do dono: "ESTOQUE /
+       TOTAL / NESTA / POSIÇÃO" uma palavra por linha) — o rótulo e o campo com a linha menos o 📷, o Salvar e o Fechar embaixo */
+    { const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+      assert.ok(css.includes('  .col-foto{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}\n  .col-foto>.selo-emp{max-width:100%;overflow:hidden;text-overflow:ellipsis}\n'), 'a coluna da foto');
+      const d = css.indexOf('  @media (min-width:901px){'), dFim = css.indexOf('\n  }\n', d);
+      const k = css.indexOf('    .item.com-formas .col-foto{grid-column:1;grid-row:1/4;align-self:start}\n    .item.com-formas .col-foto>.selo-emp{max-width:calc(100% + 14px);letter-spacing:0}\n', d);
+      assert.ok(d > 0 && k > d && k < dFim, 'na grade da tela larga');
+      const c = css.lastIndexOf('  @media (max-width:600px){'), cFim = css.indexOf('\n  }\n', c);
+      const kc = css.indexOf('    .forma.ct label.quem{flex:1 1 calc(100% - 62px)}\n    .forma.ct>button[data-acao]{flex:1 1 0}\n', c);
+      assert.ok(c > 0 && kc > c && kc < cFim && css.indexOf('.forma label{flex:1}') < kc, 'no celular, depois do ".forma label{flex:1}" de antes'); }
     /* sem resposta do servidor: a frase em português, e não "não achei"; o produto da busca anterior SAI de baixo do aviso */
     elems.fIr.value = '7890000000001'; await F.ir(); await espera();
     assert.strictEqual(elems.produto.hidden, false, '(o achado está na tela)');

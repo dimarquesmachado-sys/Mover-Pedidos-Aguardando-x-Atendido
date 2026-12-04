@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l55 (04/12: o código que o Bling não achou aparece sem o selo da dona — não é um produto)
+  LOCALIZAÇÃO (30/11/2026) · build l56 (04/12: no celular a ✏️ Contagem Total com o 📷 sem espremer; o botão "✏️ Total"; o selo da dona embaixo da foto)
+  l55: (04/12: o código que o Bling não achou aparece sem o selo da dona — não é um produto)
   l54: (04/12: o 🚪 Sair no fim da barra de cima (e do "opções" no celular) — a tela volta pra de entrar; entrando, a versão que estiver no ar)
   l53: (04/12: o 🕘 Histórico de cada produto, ao lado da 🏷️ Etiqueta — abre embaixo dele o que foi lançado DELE no galpão)
   l52: (04/12: com o galpão dividido, TODO produto leva o selo da dona — GIRASSOL em amarelo, GOOD em roxo — nas duas telas)
@@ -119,6 +120,11 @@
   .selo-emp{display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;line-height:17px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;word-break:normal;color:#0b1020;background:#9aa6ff;vertical-align:1px}
   /* 04/12 — o selo da GIRASSOL no amarelo dela (o dono: "e o tagzinho da GIRASSOL"); as outras no roxo de sempre */
   .selo-emp[data-emp="girassol"]{background:var(--girassol);color:#1a1406}
+  /* 04/12 — nos cards de produto com foto (os da posição e o da busca), o selo vai EMBAIXO DA FOTO (fotoComSelo): o dono —
+     "esse logo tag da girassol deixa abaixo da imagem, pois tem espaço sobrando, o da Good tb, e libera mais área e espaço lá
+     pra parte dos textos" */
+  .col-foto{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .col-foto>.selo-emp{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .quem{font-size:12px;color:var(--calmo)}
   /* a coluna da direita do produto: a quantidade e, embaixo dela, a 🏷️ etiqueta (curta — o nome inteiro está no aria-label) */
   .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
@@ -598,6 +604,10 @@
     .item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}
     .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}
     .item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}
+    /* (04/12: a foto com o selo embaixo. A coluna da foto aqui é de 56 px e o "GIRASSOL" tem uns 68: o selo passa um pouco pros
+       dois lados, por cima da folga do card e da folga entre as colunas, sem encostar no texto; nome maior que isso: "…") */
+    .item.com-formas .col-foto{grid-column:1;grid-row:1/4;align-self:start}
+    .item.com-formas .col-foto>.selo-emp{max-width:calc(100% + 14px);letter-spacing:0}
     .item.com-formas .nome{grid-column:2/8;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     /* 03/12 — os códigos e o "contado dia … h" QUEBRAM em vez de sumir no "…": com o saldo do Bling na linha dos códigos, cortar
        escondia justamente o número (o "Bling GERAL: 184" desce inteiro — .dep-bling não quebra) */
@@ -725,6 +735,12 @@
     .instr[open]{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 72px)}
     /* o quadro de cada produto come um pouco da largura: no celular estreito (360 px) os três botões continuam numa linha */
     .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}
+    /* 04/12 — a ✏️ Contagem Total no celular. O dono, com o print: "Olha o texto esmagado embolado". Com o 📷 do lado, o rótulo e
+       o campo eram espremidos numa coluna de uma palavra por linha ("ESTOQUE / TOTAL / NESTA / POSIÇÃO", o campo com "bipe c").
+       O rótulo e o campo ficam com a linha inteira menos o 📷 (48 px + a folga); o Salvar e o Fechar descem pra linha de baixo,
+       meio a meio. Sem o 📷 (aparelho sem câmera), o campo fica com a linha toda */
+    .forma.ct label.quem{flex:1 1 calc(100% - 62px)}
+    .forma.ct>button[data-acao]{flex:1 1 0}
   }
 </style>
 </head>
@@ -955,6 +971,9 @@ const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});
 const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');
 const mesmoDono = (a, b) => String((a && a.empresa) || '') === String((b && b.empresa) || '');
 const selo = (x) => INV.selo(x);
+/* 04/12 — a foto com o selo da dona EMBAIXO dela (os cards de produto com foto: os da posição e o da busca). Sem selo (sem a
+   vizinha, ou o código que o Bling não achou), a foto sozinha, como antes */
+function fotoComSelo(img, x){ const s = selo(x); return s ? '<div class="col-foto">' + foto(img) + s.trim() + '</div>' : foto(img); }
 INV.casa(/*{{CASA}}*/null);   /* 04/12: de quem é esta tela (com o galpão dividido: o produto daqui também leva o selo) — a rota põe */
 /* a vizinha não respondeu: o que é dela não está na tela — diz (calado, a posição pareceria ter menos do que tem) */
 const avisoVizinha = (v) => (v && v.erro ? '<div class="msg erro">⚠️ não consegui ler os produtos da ' + esc(v.nome || 'outra empresa') + ' (' + esc(v.erro) + ') — pode ter mais coisa contada aqui</div>' : '');
@@ -1214,12 +1233,12 @@ function desenharLocal(){
     const lado = '<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) +
       /* 04/12 — o 🕘 Histórico do produto (historicoDoProduto), ao lado da 🏷️ Etiqueta */
       '<button type="button" class="bt-hist" data-acao="historico" aria-expanded="false" title="o que foi lançado deste produto no galpão" aria-label="Histórico de ' + esc(x.sku) + '">🕘 Histórico</button></div>';
-    h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info">' + lado + '<div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
+    h += '<div class="item com-formas" data-i="' + i + '">' + fotoComSelo(x.img, x) + '<div class="info">' + lado + '<div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
       /* 03/12 — o saldo no Bling de cada produto que já está aqui (o dono: "aqui q me referi a também mostrar o estoque do
          Bling"): o GERAL em verde e o DEFEITOS em vermelho, como no card de lançar (saldosDaPosicao) */
       /* (03/12: o EAN inteiro — do lado da coluna da quantidade, sem espaço pra ele, desce pra linha de baixo em vez de partir
          o número no meio: "789869394016" / "0") */
-      '<div class="ids">' + selo(x) + 'SKU ' + esc(x.sku) + (x.ean ? ' · <span class="ean-cod">EAN ' + esc(x.ean) + '</span>' : '') +
+      '<div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · <span class="ean-cod">EAN ' + esc(x.ean) + '</span>' : '') +
       /* (o "·" fica grudado no que vem antes — &nbsp; — pra linha que quebra não começar com ele) */
       '&nbsp;· <span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="pg' + i + '">…</b></span>' +
       '<span id="pdl' + i + '" hidden>&nbsp;· <span class="dep-bling dep-defeito" title="o saldo no depósito DEFEITOS do Bling">Bling DEFEITOS:<b id="pd' + i + '">…</b></span></span>' +
@@ -1239,7 +1258,9 @@ function desenharLocal(){
          menores… quando tiver paletes, posições com muitos itens, vai ficar muito longo e grande tudo". Os TRÊS são botões
          pequenos numa linha só; a ✏️ Contagem Total e o ➡️ Mover abrem o formulário no toque (um de cada vez por produto) */
       '<div class="sub formas">' +
-      '<button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button>' +
+      /* 04/12 — o dono: "o botão de contagem Total, pra reduzir, deixa só mesmo como 'Total'". O nome inteiro fica no título e no
+         leitor de tela; o quadro que ele abre continua "✏️ Contagem Total" */
+      '<button class="bt-contar" data-acao="abrirc" title="Contagem Total" aria-label="Contagem Total">✏️ Total</button>' +
       '<button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
       '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button>' +
       '<div class="forma ct" hidden></div><div class="forma mv" hidden></div><div class="forma hi" hidden></div></div></div>';
@@ -1903,11 +1924,11 @@ async function ondeEsta(q){
     if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
     msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
     const f = textoFila(j.fila);
-    let h = '<div class="item" style="border:0;padding:0">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-      /* 04/12 — o selo da dona só no produto que o Bling achou. O que não achou é só o CÓDIGO (o card mostra o que está contado
-         com ele): o dono, com o print do EAN de um produto novo — "Pq mostra q não achou, mas embaixo mostra o produto?!" — o
-         "GIRASSOL" do selo fazia o código parecer um produto */
-      '<div class="ids">' + (b && b.produto ? selo(p) : '') + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + '<span class="fila" id="filaProd"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span>' + avisoAguardando([j.fila]) +
+    let h = '<div class="item" style="border:0;padding:0">' + fotoComSelo(p.img, b && b.produto ? p : null) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
+      /* 04/12 — o selo da dona só no produto que o Bling achou (embaixo da foto: fotoComSelo). O que não achou é só o CÓDIGO (o
+         card mostra o que está contado com ele): o dono, com o print do EAN de um produto novo — "Pq mostra q não achou, mas
+         embaixo mostra o produto?!" — o "GIRASSOL" do selo fazia o código parecer um produto */
+      '<div class="ids">SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div>' + '<span class="fila" id="filaProd"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span>' + avisoAguardando([j.fila]) +
       (b && b.produto ? INV.botaoEtiqueta(p) : j.locais.length ? INV.botaoEtiqueta({ sku: j.codigo || j.sku }) : '') + '</div></div>';
     h += '<div class="totais"><div>Contado no galpão<b>' + j.total + '</b></div><div>Lugares<b>' + j.locais.length + '</b></div>' +
       (b && b.produto ? '<div>' + rotuloSaldo(p) + '<b id="saldoProduto">…</b></div>' : '') + '</div>';

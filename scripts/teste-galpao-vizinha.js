@@ -460,8 +460,10 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual([INV.casa(null), INV.selo({ sku: 'A' })], [null, ''], 'sem a casa (sem vizinha): o daqui sem selo, como antes'); }
   /* a cor é da empresa: a Girassol no amarelo dela, as outras no roxo de sempre */
   assert.ok(HTML.includes('  .selo-emp[data-emp="girassol"]{background:var(--girassol);color:#1a1406}\n') && /\.selo-emp\{[^}]*background:#9aa6ff/.test(HTML), 'Girassol amarelo, as outras roxo');
-  /* (04/12: na busca, o selo só no produto que o Bling achou — o código não achado fica sem ele) */
-  assert.ok((HTML.match(/' \+ selo\([xp]\) \+ 'SKU '/g) || []).length >= 4 && HTML.includes("'<div class=\"ids\">' + (b && b.produto ? selo(p) : '') + 'SKU '") && HTML.includes('.selo-emp{display:inline-block;'), 'a posição, a busca, o escolhido, o produto e a caixa de confirmação');
+  /* (04/12: na posição e na busca o selo vai embaixo da foto — fotoComSelo; no escolhido, no produto a lançar e na caixa de
+     confirmação, na frente do SKU) */
+  assert.ok((HTML.match(/' \+ selo\(p\) \+ 'SKU '/g) || []).length >= 3 && HTML.includes("fotoComSelo(x.img, x) + '<div class=\"info\">'") && HTML.includes("fotoComSelo(p.img, b && b.produto ? p : null) + '<div class=\"info\">") &&
+    HTML.includes('.selo-emp{display:inline-block;'), 'a posição, a busca, o escolhido, o produto e a caixa de confirmação');
   { const ix = INV.indexar([{ sku: 'GIRA-1', nome: 'Lixa', locais: [{ endereco: 'A-01-01-01', qtd: 5 }] }, { sku: 'GOOD-9', nome: 'Disco', empresa: 'good', empresa_nome: 'GOOD', locais: [{ endereco: 'A-01-01-01', qtd: 3 }] }]);
     assert.deepStrictEqual(ix.porEnd['A-01-01-01'].map((x) => [x.sku, x.empresa, x.empresa_nome]), [['GOOD-9', 'good', 'GOOD'], ['GIRA-1', undefined, undefined]]);
     const lista = INV.listaItens(ix, ['A-01-01-01']), tudo = INV.tudoHtml(ix, '', 50).html;
