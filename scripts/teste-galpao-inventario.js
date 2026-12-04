@@ -955,7 +955,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(/<div class="info"><div class="lado-qtd">(?:(?!<div class="nome")[\s\S])*<\/div><div class="nome" title="([^"<]+)">\1<\/div><div class="ids">SKU DISCO-115/.test(h2), 'o nome do produto com o title: ' + h2.slice(h2.indexOf('<div class="info">'), h2.indexOf('<div class="info">') + 160));
     /* 01/12 (12) — os TRÊS são botões pequenos numa linha (a Contagem Total também nasce fechada) e a quantidade é um botão, sem o "aqui" */
     assert.ok(h2.includes('<div class="sub formas"><button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button><button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
-      '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button><div class="forma ct" hidden></div><div class="forma mv" hidden></div></div></div>'), 'os três botões, e os dois formulários fechados');
+      '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button><div class="forma ct" hidden></div><div class="forma mv" hidden></div><div class="forma hi" hidden></div></div></div>'), 'os três botões, e os formulários fechados (04/12: e o quadro do 🕘 Histórico)');
     assert.ok(!/class="(para|qm|sp|spos|qc)"|data-acao="(salvarm|fecharm|salvarq|fecharc|contei|mover)"|data-mc|data-mm/.test(h2), 'fechado: nenhum campo do Mover nem da Contagem Total na tela');
     /* …e, embaixo dela, a 🏷️ etiqueta do produto (02/12): na coluna da direita, pra linha dos botões não crescer */
     /* 03/12 — "o nome Diego caiu pra linha debaixo, mas cabia em cima": a coluna da quantidade é a PRIMEIRA coisa do texto do
@@ -966,7 +966,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const flutua = HTML.indexOf('\n  .info>.lado-qtd{float:right;margin:0 0 4px 10px}\n'), grade = HTML.indexOf('    .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}\n');
       assert.ok(flutua > 0 && grade > flutua, 'à direita, com o texto por baixo — e na tela larga a grade de sempre por cima');
 
-      assert.ok(i0 > 0 && lado.indexOf('<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="7 un. — abrir a Contagem Total">7</button><button type="button" class="etq-produto" data-acao="etiqueta" data-sku="DISCO-115"') === 0 && /🏷️ Imprimir etiqueta<\/button><\/div>$/.test(lado) && !/<small>aqui<\/small>/.test(h2), 'a quantidade é um botão que abre a Contagem Total, sem o "aqui"; a etiqueta embaixo dela: ' + lado);
+      assert.ok(i0 > 0 && lado.indexOf('<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="7 un. — abrir a Contagem Total">7</button><button type="button" class="etq-produto" data-acao="etiqueta" data-sku="DISCO-115"') === 0 && /🏷️ Imprimir etiqueta<\/button><button type="button" class="bt-hist" data-acao="historico"[^>]*>🕘 Histórico<\/button><\/div>$/.test(lado) && !/<small>aqui<\/small>/.test(h2), 'a quantidade é um botão que abre a Contagem Total, sem o "aqui"; a etiqueta embaixo dela (04/12: e o 🕘 Histórico depois dela): ' + lado);
       assert.strictEqual((h2.match(/data-acao="etiqueta"/g) || []).length, 1, 'uma etiqueta por produto');
       assert.ok(HTML.includes("  .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}\n  .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}\n  .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}\n"), 'a etiqueta curta na coluna da direita'); }
     /* aberta de DENTRO do card do prédio, sem saber onde os cards estão: a tela fica onde está; o foco vai pro campo de bipar
@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l52 \(/.test(HTML)); }
+    assert.ok(/· build l53 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1947,15 +1947,15 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     for (const r of ['.busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}', '.busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo="bipar"]{order:1}',
       '.busca-abas #cartaBusca{order:2;flex:1 1 470px;max-width:760px;min-width:300px;margin:0;padding:0;border:0;background:transparent}',
       '#cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}',
-      '.item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}',
+      '.item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}',
       '.item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}', '.item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}',
-      '.item.com-formas .nome{grid-column:2/7;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
-      '.item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}',
+      '.item.com-formas .nome{grid-column:2/8;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+      '.item.com-formas .info .ids{grid-column:2/8;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}',
       '.item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}',
-      '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}',
+      '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}',
       '.item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}', '.item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}',
-      '.item.com-formas button.qtd{grid-column:7;grid-row:1/3;justify-self:stretch}', '.item.com-formas .formas>.bt-tirar{grid-column:7}',
-      '.item.com-formas .fila{grid-column:2/8;grid-row:4;justify-self:start}', '.item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}']) {
+      '.item.com-formas button.qtd{grid-column:8;grid-row:1/3;justify-self:stretch}', '.item.com-formas .formas>.bt-tirar{grid-column:8}',
+      '.item.com-formas .fila{grid-column:2/9;grid-row:4;justify-self:start}', '.item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}']) {
       assert.ok(tela.includes('\n    ' + r + '\n'), 'tela larga, falta: ' + r);
     }
     /* o prédio À ESQUERDA, numa coluna do tamanho do desenho (sem "espaço morto" do lado), e a posição ao lado; sem posição
@@ -1987,11 +1987,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        ou mais — container query no #local), os três botões ficam no meio da altura do produto, antes da quantidade; o 🗑️
        continua embaixo da quantidade; quadro estreito fica como estava (o roteiro no navegador mede os dois) */
     { const c0 = tela.indexOf('\n    #local{container-type:inline-size}\n    @container (min-width:900px){\n'), c1 = tela.indexOf('\n    }\n', c0), cq = tela.slice(c0, c1);
-      assert.ok(c0 > 0 && c1 > c0 && c0 > tela.indexOf('.item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}'), 'o trecho do quadro largo vem depois do desenho de base do produto');
-      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto minmax(16px,.5fr) auto;column-gap:14px}', '.item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}', '.item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}',
-        '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}', '.item.com-formas .lado-qtd .etq-produto{font-size:0}',
-        '.item.com-formas .lado-qtd .etq-produto::before{font-size:13px}', '.item.com-formas button.qtd{grid-column:7}',
-        '.item.com-formas .formas>.bt-tirar{grid-column:7;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}', '.item.com-formas .fila{grid-column:2/8}', '.item.com-formas .formas>.forma{grid-column:1/8}']) {
+      assert.ok(c0 > 0 && c1 > c0 && c0 > tela.indexOf('.item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}'), 'o trecho do quadro largo vem depois do desenho de base do produto');
+      for (const r of ['.item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}', '.item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}', '.item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}',
+        '.item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}', '.item.com-formas .lado-qtd .etq-produto{font-size:0}',
+        '.item.com-formas .lado-qtd .etq-produto::before{font-size:13px}', '.item.com-formas button.qtd{grid-column:8}',
+        '.item.com-formas .formas>.bt-tirar{grid-column:8;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}', '.item.com-formas .fila{grid-column:2/9}', '.item.com-formas .formas>.forma{grid-column:1/9}']) {
         assert.ok((cq + '\n').includes('\n      ' + r + '\n'), 'quadro largo, falta: ' + r);
       } }
     /* 02/12 (5) — A LISTA DO PRÉDIO NA LATERAL. O dono: "todos produtos do prédio abrem lateral, não mais embaixo. Pra desktop…

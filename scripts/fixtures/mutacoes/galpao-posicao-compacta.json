@@ -213,8 +213,8 @@
   {
    "nome": "p35 a etiqueta do produto some do card da posição",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "</button>' + INV.botaoEtiqueta(x) + '</div>';",
-   "para": "</button>' + '</div>';"
+   "de": "'</button>' + INV.botaoEtiqueta(x) +\n",
+   "para": "'</button>' +\n"
   },
   {
    "nome": "p36 a etiqueta volta pro meio do texto do produto (a linha cresce)",

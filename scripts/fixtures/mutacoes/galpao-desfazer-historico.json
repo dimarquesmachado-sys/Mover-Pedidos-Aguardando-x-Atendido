@@ -41,8 +41,8 @@
   {
    "nome": "h6 lê a mais velha primeiro",
    "arquivo": "lib/galpao-historico.js",
-   "de": "for (let i = todas.length - 1; i >= 0; i--) if (casa(todas[i], op.filtro)) achadas.push(todas[i]);",
-   "para": "for (let i = 0; i < todas.length; i++) if (casa(todas[i], op.filtro)) achadas.push(todas[i]);"
+   "de": "for (let i = todas.length - 1; i >= 0; i--) if (doSku(todas[i]) && casa(todas[i], op.filtro)) achadas.push(todas[i]);",
+   "para": "for (let i = 0; i < todas.length; i++) if (doSku(todas[i]) && casa(todas[i], op.filtro)) achadas.push(todas[i]);"
   },
   {
    "nome": "h7 nunca diz que tem mais",
