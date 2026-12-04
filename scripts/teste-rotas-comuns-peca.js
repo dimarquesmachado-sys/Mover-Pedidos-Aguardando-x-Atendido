@@ -232,9 +232,25 @@ for (const [emp, pasta, tag, arq] of EMP) {
        e-mail (antes regravava a lista lida antes do envio) — a troca de propósito, revisada, nas três */
     /* 03/12 (o dono: "sempre qdo der 0h, desconecta os usuários"): o cookie do login vai até a meia-noite de Brasília
        (lib/checkout/sessao-operador.validadeDoCookie), no máximo as 14 h de antes — a troca de propósito, nas três */
+    /* 04/12 (o dono: "O login, ta 100% seguro anti ataque haver?"): o limite de senhas erradas (lib/checkout/login-tentativas),
+       a senha conferida em tempo constante e o cookie Secure por https — a troca de propósito, nas três */
     if (k === 'POST /login') r = _trocar(r, [[
-      ["res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + require('./sessao-operador').validadeDoCookie());"],
-      ["res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESS_TTL/1000));"]]]);
+      ['const _ip = _loginLim.ipDe(req), _existe = ops[nome] !== undefined;',
+        'const _vez = _tentativas.pode(PREFIXO, _ip, nome);',
+        'if (!_vez.ok) {',
+        "console.log('[LOGIN] ' + nome + ' bloqueado (' + _ip + '): muitas senhas erradas — ' + _vez.espera_s + ' s');",
+        "json(res, 200, { ok: false, bloqueado: true, espera_s: _vez.espera_s, erro: 'muitas senhas erradas seguidas — ' + _loginLim.textoEspera(_vez.espera_s) + ' e tente de novo' });",
+        'return true;',
+        '}',
+        "const _hash = (x) => crypto.createHash('sha256').update(String(x)).digest();",
+        'if (_existe && crypto.timingSafeEqual(_hash(ops[nome]), _hash(senha))) {',
+        '_tentativas.acertou(PREFIXO, _ip, nome);',
+        "const _https = String((req.headers && req.headers['x-forwarded-proto']) || '').split(',')[0].trim() === 'https';",
+        "res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=' + require('./sessao-operador').validadeDoCookie());"],
+      ['if (ops[nome] !== undefined && String(ops[nome]) === senha) {',
+        "res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESS_TTL/1000));"]],
+      [['} else {', 'if (_existe) _tentativas.errou(PREFIXO, _ip, nome);', "json(res, 200, { ok: false, erro: 'nome ou senha inválidos' });"],
+        ['} else {', "json(res, 200, { ok: false, erro: 'nome ou senha inválidos' });"]]]);
     if (k === 'POST /pedir-reenvio/') r = _trocar(r, [[
       ["if (r.ok) require('./conferidos-atualizar').atualizarConferido(readJson, writeJson, CONFERIDOS_FILE, id, (e) => {", 'e.reenvios = (e.reenvios || 0) + 1;', 'e.ultimo_reenvio = { por: op, em: new Date().toISOString() };', '});'],
       ['if (r.ok && confR[id]) {', 'confR[id].reenvios = (confR[id].reenvios || 0) + 1;', 'confR[id].ultimo_reenvio = { por: op, em: new Date().toISOString() };', 'writeJson(CONFERIDOS_FILE, confR);', '}']]]);
