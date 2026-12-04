@@ -75,8 +75,8 @@
   {
    "nome": "v12 não pergunta ao voltar a ficar à vista",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verVersao(); });\n",
-   "para": ""
+   "de": "{ verVersao(); if (!tudoEmVoo) carregarTudo('vista'); }",
+   "para": "{ if (!tudoEmVoo) carregarTudo('vista'); }"
   },
   {
    "nome": "v13 a caixa aberta não segura",

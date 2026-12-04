@@ -53,9 +53,10 @@ assert.ok(!INV.outrosLocaisHtml({ outros: [{ endereco: '<x>', qtd: '<1>', defeit
 assert.ok(fonte.includes("Bling DEFEITOS:<b id=\"pd' + i + '\">…</b></span></span>' +\n      /* 03/12 — os outros lugares do produto no galpão e o total contado (pintarOutrosLocais) */\n      '<span id=\"pol' + i + '\" class=\"outros-locais\" hidden></span></div>' +"), 'o lugar da linha');
 assert.ok(/\n  saldosDaPosicao\(\);\n  pintarOutrosLocais\(\);[^\n]*\n  desenharDesfAqui\(\);/.test(fonte), 'pintada ao desenhar a posição');
 /* o índice recarregando some com a linha (antes do pedido) e volta com ele — nas duas saídas (carregou / não carregou) */
-const ct = fonte.slice(fonte.indexOf('async function carregarTudo(){'), fonte.indexOf('\n}\n', fonte.indexOf('async function carregarTudo(){')));
-assert.ok(/const vez = \+\+vezTudo;\n  tudoEmVoo = true; pintarOutrosLocais\(\);\n  try \{/.test(ct), 'recarregando: some antes do pedido');
-assert.ok(/\n  \}\n  tudoEmVoo = false; pintarOutrosLocais\(\);\n  marcar\(\);/.test(ct), 'carregou (ou não): pinta de novo');
+/* (04/12: o recarregar de DEPOIS DE UM LANÇAMENTO — sem `modo`; o de um toque não esconde, e só pinta de novo se mudou) */
+const ct = fonte.slice(fonte.indexOf('async function carregarTudo(modo){'), fonte.indexOf('\n}\n', fonte.indexOf('async function carregarTudo(modo){')));
+assert.ok(/const vez = \+\+vezTudo;\n  if \(!modo\) \{ vezLancou = vez; tudoEmVoo = true; pintarOutrosLocais\(\); \}\n  let mudou = true;\n  try \{/.test(ct), 'recarregando: some antes do pedido');
+assert.ok(/\n  \}\n  const esperava = tudoEmVoo;\n  tudoEmVoo = false;\n  if \(!mudou && !esperava\) return;[^\n]*\n  pintarOutrosLocais\(\);\n  marcar\(\);/.test(ct), 'carregou (ou não): pinta de novo');
 /* a função de verdade, com a página de mentira */
 const ini = fonte.indexOf('let tudoEmVoo = false;'), fim = fonte.indexOf('/* o que está contado — de novo a cada lançamento', ini);
 assert.ok(ini > 0 && fim > ini);

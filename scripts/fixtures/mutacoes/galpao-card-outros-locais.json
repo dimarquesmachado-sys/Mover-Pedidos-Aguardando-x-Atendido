@@ -105,14 +105,14 @@
   {
    "nome": "o17 recarregar não apaga a linha",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  tudoEmVoo = true; pintarOutrosLocais();\n  try {",
-   "para": "  try {"
+   "de": "  if (!modo) { vezLancou = vez; tudoEmVoo = true; pintarOutrosLocais(); }",
+   "para": "  if (!modo) { vezLancou = vez; }"
   },
   {
    "nome": "o18 recarregou e a linha não volta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  tudoEmVoo = false; pintarOutrosLocais();\n  marcar();",
-   "para": "  marcar();"
+   "de": "  pintarOutrosLocais();\n  marcar();\n  redesenharVista();\n  desenharTudo();\n  mostrarErroTudo();",
+   "para": "  marcar();\n  redesenharVista();\n  desenharTudo();\n  mostrarErroTudo();"
   },
   {
    "nome": "o19 a posição desenhada sem a linha",

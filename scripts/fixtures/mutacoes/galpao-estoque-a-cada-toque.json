@@ -1,0 +1,111 @@
+{
+ "origem": "O estoque contado de agora a cada toque (04/12 — o dono: \"eu conseguir abrir aqui no meu celular selecionar tipo A-02, e ver o q tem no porta paletes de forma atualizada. Pq se o estoquista subiu algo 1 minuto atrás, já tem q refletir aqui pra mim … na pesquisa no clique, já atualizar\")",
+ "_nota": "localizacao.html: carregarTudo('toque'/'vista'), os toques que pedem, a ordem das respostas, sem redesenhar o que não mudou",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 o toque no prédio não pede o estoque de agora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  desenharPredio(); marcar();\n  carregarTudo('toque');",
+   "para": "  desenharPredio(); marcar();"
+  },
+  {
+   "nome": "t2 a rua não pede",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  marcar();\n  carregarTudo('toque');   /* 04/12: os números da rua de agora */",
+   "para": "  marcar();"
+  },
+  {
+   "nome": "t3 a posição não pede",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  carregarTudo('toque');   /* 04/12: o prédio de frente com os números de agora",
+   "para": "  /* 04/12: o prédio de frente com os números de agora"
+  },
+  {
+   "nome": "t4 o produto não pede",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    carregarTudo('toque');   /* 04/12: as cores da planta de agora",
+   "para": "    /* 04/12: as cores da planta de agora"
+  },
+  {
+   "nome": "t5 as abas não pedem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (['planta', 'mapa', 'escolher', 'tudo'].indexOf(bm.dataset.modo) >= 0) carregarTudo('toque');",
+   "para": "    if (false) carregarTudo('toque');"
+  },
+  {
+   "nome": "t6 toda aba pede (o Bipar e o Histórico não mostram o estoque contado)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (['planta', 'mapa', 'escolher', 'tudo'].indexOf(bm.dataset.modo) >= 0) carregarTudo('toque');",
+   "para": "    carregarTudo('toque');"
+  },
+  {
+   "nome": "t7 a volta à vista não pede",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "verVersao(); if (!tudoEmVoo) carregarTudo('vista'); }",
+   "para": "verVersao(); }"
+  },
+  {
+   "nome": "t8 a volta à vista pelo api() (a sessão caída recarregaria a página)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!tudoEmVoo) carregarTudo('vista');",
+   "para": "if (!tudoEmVoo) carregarTudo('toque');"
+  },
+  {
+   "nome": "t9 a volta à vista pede com o lançamento recarregando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!tudoEmVoo) carregarTudo('vista');",
+   "para": "carregarTudo('vista');"
+  },
+  {
+   "nome": "t10 a volta à vista que falhou tira os números",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (modo === 'vista') return;   /* (a volta à vista que não deu certo: fica como estava) */\n",
+   "para": ""
+  },
+  {
+   "nome": "t11 redesenha mesmo sem mudar nada (pisca, perde o foco)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!mudou && !esperava) return;   /* a mesma coisa que já estava na tela: nada a redesenhar */\n",
+   "para": ""
+  },
+  {
+   "nome": "t12 só a resposta do último pedido entra (a de antes espera a outra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez <= vezNaTela || vez < vezLancou) return;",
+   "para": "    if (vez !== vezTudo) return;"
+  },
+  {
+   "nome": "t13 a resposta velha passa por cima da nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez <= vezNaTela || vez < vezLancou) return;",
+   "para": "    if (vez < vezLancou) return;"
+  },
+  {
+   "nome": "t14 a resposta de antes do lançamento entra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez <= vezNaTela || vez < vezLancou) return;",
+   "para": "    if (vez <= vezNaTela) return;"
+  },
+  {
+   "nome": "t15 a resposta nova nunca entra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    mudou = !(indice && !erroTudo && ass === assinaturaTudo);",
+   "para": "    mudou = false;"
+  },
+  {
+   "nome": "t16 o erro de um pedido velho tira os números com o novo no ar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTudo || vez <= vezNaTela) return;\n    if (modo === 'vista')",
+   "para": "    if (vez <= vezNaTela) return;\n    if (modo === 'vista')"
+  },
+  {
+   "nome": "t17 a volta à vista pede pelo api() (tudoSemRecarregar ignorado)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    const j = modo === 'vista' ? await tudoSemRecarregar() : await api('/localizacao-tudo');",
+   "para": "    const j = await api('/localizacao-tudo');"
+  }
+ ]
+}

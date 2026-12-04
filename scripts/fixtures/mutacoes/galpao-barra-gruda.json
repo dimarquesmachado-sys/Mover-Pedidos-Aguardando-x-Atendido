@@ -26,14 +26,14 @@
   {
    "nome": "g4 a busca não desce até o produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if ((await ondeEsta(t)).ok) descerProProduto();",
-   "para": "  else await ondeEsta(t);"
+   "de": "    if ((await ondeEsta(t)).ok) descerProProduto();",
+   "para": "    await ondeEsta(t);"
   },
   {
    "nome": "g5 a busca que não achou desce também",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if ((await ondeEsta(t)).ok) descerProProduto();",
-   "para": "  else { await ondeEsta(t); descerProProduto(); }"
+   "de": "    if ((await ondeEsta(t)).ok) descerProProduto();",
+   "para": "    { await ondeEsta(t); descerProProduto(); }"
   },
   {
    "nome": "g6 desce mesmo com o resultado à vista",

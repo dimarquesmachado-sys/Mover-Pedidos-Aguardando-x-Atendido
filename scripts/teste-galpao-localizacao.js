@@ -822,6 +822,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, item: {}, locais: [], bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
     await F.abrirLocal('A-01-01-01');
+    const tudoAntes = tudo;   /* (04/12: abrir a posição já pede o estoque contado de agora — conta daqui pra frente) */
     /* 01/12: o Mover de cada produto nasce FECHADO (um botão); o toque monta o formulário — o campo da quantidade é o .qm */
     assert.ok(elems.local.innerHTML.includes('<button class="bt-mover" data-acao="abrirm">➡️ Mover</button>') && elems.local.innerHTML.includes('<div class="forma mv" hidden></div>') && !/class="(para|qm)"/.test(elems.local.innerHTML), 'o Mover fechado');
     F.abrirMover(0);
@@ -838,7 +839,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual([pedidos, nada, elems.caixa.hidden], [['/girassol-backup-offline/localizacao-mover'], undefined, true], 'o 2º clique não mandou de novo');
     soltar.forEach((s) => s()); soltar = []; await Promise.all([m1, m2]);
-    assert.strictEqual(tudo, 1, 'moveu: o inventário da tela recarrega');
+    assert.strictEqual(tudo - tudoAntes, 1, 'moveu: o inventário da tela recarrega');
     /* depois da resposta, um novo mover vai */
     partes['.para'].value = 'A-01-01-02'; partes['.qm'].value = '1';
     F.salvarMover(0);
@@ -923,7 +924,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     respostaFetch = async (u) => {
       if (!rede || (cai && cai.test(String(u)))) throw new TypeError('Failed to fetch');
       const url = String(u).replace(/^\/[a-z-]+/, ''), caminho = url.replace(/\?.*/, ''), r = (x) => ({ ok: true, status: 200, json: async () => x });
-      ped.push(url);
+      if (caminho !== '/localizacao-tudo') ped.push(url);   /* (o estoque contado que cada busca também pede — 04/12 — não é o assunto daqui) */
       if (caminho === '/buscar-produto') return r({ ok: true, produto: /7890000000001/.test(url) ? { sku: 'X1', nome: 'Lixa', ean: '7890000000001' } : null });
       if (caminho === '/buscar-produto-nome') return r({ ok: true, itens: [] });
       if (caminho === '/localizacao-produto') return r({ ok: true, sku: 'X1', locais: [], total: 0, fila: {} });
@@ -1067,9 +1068,10 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
     await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
+    const tudoAntes = tudo;   /* (04/12: o do abrir a posição não conta) */
     subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
     F.salvarMover(0); await F.fecharCaixa(true);
-    assert.deepStrictEqual([pedidos.length, elems.local.hidden, elems.local.innerHTML, /^✅ 2 de X1: A-01-01-01 → A-01-01-02 · ⚠️ não consegui recarregar a posição \(caiu a rede\)/.test(elems.msgIr.textContent), tudo],
+    assert.deepStrictEqual([pedidos.length, elems.local.hidden, elems.local.innerHTML, /^✅ 2 de X1: A-01-01-01 → A-01-01-02 · ⚠️ não consegui recarregar a posição \(caiu a rede\)/.test(elems.msgIr.textContent), tudo - tudoAntes],
       [1, true, '', true, 1], elems.msgIr.textContent);
     await F.salvarMover(0);
     assert.deepStrictEqual([pedidos.length, F.fecharCaixa(true), elems.caixa.hidden], [1, undefined, true], 'Enter de novo no formulário velho não move de novo (nem abre a caixa)'); }
