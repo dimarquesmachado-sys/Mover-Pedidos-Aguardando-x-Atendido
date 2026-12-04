@@ -1184,7 +1184,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l53 \(/.test(HTML)); }
+    assert.ok(/· build l54 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -2061,10 +2061,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* o zoom: os três botões, o "ver inteira" só com o ícone (o nome dele no aria-label e no title), ainda DENTRO da área que rola */
     assert.ok(HTML.includes('<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button>' +
       '<button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">'));
-    /* as 📖 Instruções: o botão é o último da barra de cima e da lista do celular; o quadro nasce fechado; o toque abre e
-       fecha, fecha a lista do celular, e os botões dizem se está aberto; Esc fecha (menos com a caixa de confirmação na frente) */
+    /* as 📖 Instruções: o botão é o último da barra de cima e da lista do celular (04/12: antes só do 🚪 Sair); o quadro nasce
+       fechado; o toque abre e fecha, fecha a lista do celular, e os botões dizem se está aberto; Esc fecha (menos com a caixa de
+       confirmação na frente) */
     const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.ok(HTML.split(A.BOTAO_INSTRUCOES).length === 3 && HTML.includes(A.BOTAO_INSTRUCOES + '</nav>') && HTML.includes(A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'o botão das instruções por último, na barra e na lista do celular');
+    assert.ok(HTML.split(A.BOTAO_INSTRUCOES).length === 3 && HTML.includes(A.BOTAO_INSTRUCOES + '<i aria-hidden="true"></i><button type="button" data-acao="sair" data-rotulo="1440"') &&
+      HTML.includes(A.BOTAO_INSTRUCOES + '<button type="button" data-acao="sair" data-rotulo="1440"'), 'o botão das instruções por último (antes do Sair), na barra e na lista do celular');
     const t = montar(); await folga();
     const ins = t.el('instrucoes'), menu = { open: true };
     assert.ok(!ins.open && typeof ins.ouvintes.toggle === 'function');

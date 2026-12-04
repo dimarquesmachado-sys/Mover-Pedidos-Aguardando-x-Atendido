@@ -1,0 +1,183 @@
+{
+ "origem": "O 🚪 Sair do 📍 Mapeamento (04/12 — o dono: \"adiciona um botãozinho de Sair, do mapeamento. assim se eu atualizo algo, os funcionários conseguem deslogar se precisar, e logar pegando a versão atualizada no celular ou notebook\")",
+ "_nota": "rotas-comuns (POST /logout apaga o cookie), atalhos-galpao (o botão por último, opc.sair), localizacao.js (o Mapeamento pede), localizacao.html (a sair())",
+ "testes": [
+  "scripts/teste-galpao-sair.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o /logout por GET (um link tira a pessoa)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "    if (method === 'POST' && p === PREFIXO + '/logout') {",
+   "para": "    if ((method === 'POST' || method === 'GET') && p === PREFIXO + '/logout') {"
+  },
+  {
+   "nome": "s2 o /logout não existe",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "    if (method === 'POST' && p === PREFIXO + '/logout') {",
+   "para": "    if (method === 'POST' && p === PREFIXO + '/sair-x') {"
+  },
+  {
+   "nome": "s3 o cookie não vence",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "(_https ? '; Secure' : '') + '; Max-Age=0');",
+   "para": "(_https ? '; Secure' : ''));"
+  },
+  {
+   "nome": "s4 o cookie apagado em outro Path (o do login fica)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "res.setHeader('Set-Cookie', SESS_COOKIE + '=; Path=' + PREFIXO + '; HttpOnly",
+   "para": "res.setHeader('Set-Cookie', SESS_COOKIE + '=; Path=/; HttpOnly"
+  },
+  {
+   "nome": "s5 sem o Secure por https",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "'; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=0');",
+   "para": "'; HttpOnly; SameSite=Lax' + '; Max-Age=0');"
+  },
+  {
+   "nome": "s6 o /logout responde sem apagar",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      res.setHeader('Set-Cookie', SESS_COOKIE + '=; Path=' + PREFIXO + '; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=0');\n",
+   "para": ""
+  },
+  {
+   "nome": "s7 o menu ignora o pedido do Sair",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
+   "para": ""
+  },
+  {
+   "nome": "s8 o Sair sem pedir",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
+   "para": "  if (!opc || opc.sair !== false) itens.push(botaoSair(admin === true));\n"
+  },
+  {
+   "nome": "s9 o Sair antes das Instruções",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
+   "para": "  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n"
+  },
+  {
+   "nome": "s10 o Mapeamento sem o Sair",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "{ instrucoes: true, desfazer: true, sair: true }",
+   "para": "{ instrucoes: true, desfazer: true }"
+  },
+  {
+   "nome": "s11 o clique no Sair não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'sair') sair(bt);\n",
+   "para": ""
+  },
+  {
+   "nome": "s12 o Sair pede por GET",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ method: 'POST', credentials: 'same-origin', cache: 'no-store' }",
+   "para": "{ credentials: 'same-origin', cache: 'no-store' }"
+  },
+  {
+   "nome": "s13 a sessão que já caiu (401) não conta como fora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (r && (r.ok || r.status === 401)) {",
+   "para": "  if (r && r.ok) {"
+  },
+  {
+   "nome": "s14 sem rede recarrega como se tivesse saído",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (r && (r.ok || r.status === 401)) {",
+   "para": "  if (!r || r.ok || r.status === 401) {"
+  },
+  {
+   "nome": "s15 o erro do servidor recarrega como se tivesse saído",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (r && (r.ok || r.status === 401)) {",
+   "para": "  if (r) {"
+  },
+  {
+   "nome": "s16 o painel do checkout não fica sabendo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    try { localStorage.removeItem('gbkp_logado'); } catch (e) {",
+   "para": "    try { } catch (e) {"
+  },
+  {
+   "nome": "s17 apaga também o nome do último",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    try { localStorage.removeItem('gbkp_logado'); } catch (e) {",
+   "para": "    try { localStorage.removeItem('gbkp_logado'); localStorage.removeItem('gbkp_op'); } catch (e) {"
+  },
+  {
+   "nome": "s18 sem o armazenamento não recarrega",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento do navegador: nada guardado pra apagar) */ }\n",
+   "para": "    localStorage.removeItem('gbkp_logado');\n"
+  },
+  {
+   "nome": "s19 o botão não volta depois da falha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  bts.forEach((b) => { b.disabled = false; });\n",
+   "para": ""
+  },
+  {
+   "nome": "s20 o botão não espera a resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  bts.forEach((b) => { b.disabled = true; });\n",
+   "para": ""
+  },
+  {
+   "nome": "s21 a falha não diz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  toast('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status + ' — toque em Sair de novo' : SEM_REDE));\n",
+   "para": ""
+  },
+  {
+   "nome": "s22 a lista do opções fica aberta depois da falha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (menu) menu.open = false;   /* no celular: fecha a lista de opções */\n  toast(",
+   "para": "  toast("
+  },
+  {
+   "nome": "s23 o Sair recarrega sem esperar o servidor",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  try { r = await fetch(MOD + '/logout',",
+   "para": "  location.reload(); try { r = await fetch(MOD + '/logout',"
+  },
+  {
+   "nome": "s24 na barra o nome sempre (a barra do estoquista desce de linha a 1366 px)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:none}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "s25 o nome do estoquista antes de caber",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'@media (min-width:1440px){.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"][data-rotulo=\"1440\"]",
+   "para": "'@media (min-width:1366px){.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"][data-rotulo=\"1440\"]"
+  },
+  {
+   "nome": "s26 o admin com o nome na largura do estoquista",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(admin ? 1600 : 1440)",
+   "para": "(admin ? 1440 : 1440)"
+  },
+  {
+   "nome": "s27 no opções do celular também sem o nome",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:none}' +\n",
+   "para": "  '[data-barra=\"galpao\"] [data-acao=\"sair\"] .sair-rotulo{display:none}' +\n"
+  },
+  {
+   "nome": "s28 o nome nunca volta na janela larga",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  '@media (min-width:1600px){.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:inline}}' +\n",
+   "para": ""
+  },
+  {
+   "nome": "s29 o Sair sem o nome pro leitor de tela",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "data-acao=\"sair\" aria-label=\"Sair\" title=",
+   "para": "data-acao=\"sair\" title="
+  }
+ ]
+}
