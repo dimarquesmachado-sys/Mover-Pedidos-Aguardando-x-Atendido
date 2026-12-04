@@ -1,0 +1,153 @@
+{
+ "origem": "O 🕘 Histórico de um produto, ao lado da 🏷️ Etiqueta no 📍 Mapeamento (04/12 — o dono: \"criar um botãozinho de 'Histórico', assim daria pra clicar e ver as movimentações do produto, os lançamentos feitos dele. coloca ali botão ao lado de etiqueta\")",
+ "_nota": "galpao-historico (o sku exato), rotas-galpao-local (o sku e a dona), inventario-galpao (semProduto), localizacao.html (o botão, o quadro, historicoDoProduto, o estilo)",
+ "testes": [
+  "scripts/teste-galpao-historico-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "h1 o sku não filtra",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "const doSku = (l) => !sku || String((l && (l.chave || l.sku)) || '').toUpperCase() === sku;",
+   "para": "const doSku = () => true;"
+  },
+  {
+   "nome": "h2 o sku pega o parecido (KJGD-339 traz o KJGD-339-PRETO)",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "String((l && (l.chave || l.sku)) || '').toUpperCase() === sku;",
+   "para": "String((l && (l.chave || l.sku)) || '').toUpperCase().indexOf(sku) === 0;"
+  },
+  {
+   "nome": "h3 o sku com diferença de caixa",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "const sku = String(op.sku == null ? '' : op.sku).trim().toUpperCase();",
+   "para": "const sku = String(op.sku == null ? '' : op.sku).trim();"
+  },
+  {
+   "nome": "h4 a rota não passa o sku",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "sku: String(q.get('sku') || '').slice(0, 120), limite: q.get('limite')",
+   "para": "limite: q.get('limite')"
+  },
+  {
+   "nome": "h5 o histórico do produto junta com o da vizinha (o mesmo SKU é outro produto)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "|| dona || (rota === '/localizacao-historico' && String(q.get('sku') || '').trim())) return nucleo(",
+   "para": "|| dona) return nucleo("
+  },
+  {
+   "nome": "h6 o produto repetido em cada linha",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (semProduto) return cab + '</div>';\n",
+   "para": ""
+  },
+  {
+   "nome": "h7 sem o botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<button type=\"button\" class=\"bt-hist\" data-acao=\"historico\" aria-expanded=\"false\" title=\"o que foi lançado deste produto no galpão\" aria-label=\"Histórico de ' + esc(x.sku) + '\">🕘 Histórico</button></div>';",
+   "para": "'</div>';"
+  },
+  {
+   "nome": "h8 o SKU sem escapar no botão",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aria-label=\"Histórico de ' + esc(x.sku) + '\">🕘 Histórico",
+   "para": "aria-label=\"Histórico de ' + x.sku + '\">🕘 Histórico"
+  },
+  {
+   "nome": "h9 sem o quadro do histórico",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<div class=\"forma mv\" hidden></div><div class=\"forma hi\" hidden></div></div></div>';",
+   "para": "<div class=\"forma mv\" hidden></div></div></div>';"
+  },
+  {
+   "nome": "h10 o Fechar não fecha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'historico' || a === 'fechar-hist') historicoDoProduto(i);",
+   "para": "  else if (a === 'historico') historicoDoProduto(i);"
+  },
+  {
+   "nome": "h11 o Ver mais não faz nada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  else if (a === 'hist-mais') historicoDoProduto(i, true);\n",
+   "para": ""
+  },
+  {
+   "nome": "h12 o Ver mais repete a primeira página",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ja = mais ? f.querySelectorAll('.hi-linha').length : 0;",
+   "para": "ja = 0;"
+  },
+  {
+   "nome": "h13 a resposta velha escreve (a tela mudou)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela || f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;",
+   "para": "    if (f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;"
+  },
+  {
+   "nome": "h14 a resposta escreve no quadro fechado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela || f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;",
+   "para": "    if (vez !== vezTela || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;"
+  },
+  {
+   "nome": "h15 a resposta escreve em outra posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela || f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;",
+   "para": "    if (vez !== vezTela || f.hidden || !f.isConnected) return;"
+  },
+  {
+   "nome": "h16 sem o Ver mais antigos",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j.mais) f.insertAdjacentHTML('beforeend', '<button class=\"hi-mais\" data-acao=\"hist-mais\">Ver mais antigos</button>');\n",
+   "para": ""
+  },
+  {
+   "nome": "h17 nada lançado: não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "f.querySelector('.hi-msg').textContent = total ? '' : 'Nenhum lançamento deste produto ainda.';",
+   "para": "f.querySelector('.hi-msg').textContent = '';"
+  },
+  {
+   "nome": "h18 a falha não é dita",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    f.querySelector('.hi-msg').textContent = '⚠️ ' + e.message;\n",
+   "para": ""
+  },
+  {
+   "nome": "h19 fechou e o botão continua marcado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "f.innerHTML = ''; f.hidden = true; bt.setAttribute('aria-expanded', 'false'); bt.focus(); return; }",
+   "para": "f.innerHTML = ''; f.hidden = true; bt.focus(); return; }"
+  },
+  {
+   "nome": "h20 o produto da vizinha sem a dona no pedido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'&limite=' + HIST_PROD + '&pular=' + ja + donoUrl(x));",
+   "para": "'&limite=' + HIST_PROD + '&pular=' + ja);"
+  },
+  {
+   "nome": "h21 o 🕘 sem coluna na grade",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas .lado-qtd .bt-hist{grid-column:6}   /* 04/12",
+   "para": "    .item.com-formas .lado-qtd .bt-histx{grid-column:6}   /* 04/12"
+  },
+  {
+   "nome": "h22 no celular o 🕘 desce embaixo da 🏷️ (a coluna cresce)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .info>.lado-qtd{display:grid;grid-template-columns:1fr 1fr} .lado-qtd button.qtd{grid-column:1/3}\n",
+   "para": ""
+  },
+  {
+   "nome": "h23 no quadro bem largo sem o nome",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta'}\n      .item.com-formas .lado-qtd .bt-hist{font-size:13px} .item.com-formas .lado-qtd .bt-hist::before{content:none}\n",
+   "para": ""
+  },
+  {
+   "nome": "h24 a quantidade em cima do 🕘",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .item.com-formas button.qtd{grid-column:8;grid-row:1/3;justify-self:stretch}",
+   "para": "    .item.com-formas button.qtd{grid-column:7;grid-row:1/3;justify-self:stretch}"
+  }
+ ]
+}

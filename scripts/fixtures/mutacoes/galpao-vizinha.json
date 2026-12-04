@@ -267,8 +267,8 @@
   {
    "nome": "l34 leitura com dona desta empresa junta a vizinha",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    if (!v || method !== 'GET' || dona) return nucleo(",
-   "para": "    if (!v || method !== 'GET') return nucleo("
+   "de": "    if (!v || method !== 'GET' || dona || (rota === '/localizacao-historico'",
+   "para": "    if (!v || method !== 'GET' || (rota === '/localizacao-historico'"
   },
   {
    "nome": "l35 o histórico lê só a 1ª página de cada contagem",

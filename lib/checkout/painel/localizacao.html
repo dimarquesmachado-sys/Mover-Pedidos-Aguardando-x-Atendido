@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l49 (03/12: no 🕘 Histórico do celular o SKU e o EAN quebram entre eles — com SKU comprido a tela não rola mais de lado)
+  LOCALIZAÇÃO (30/11/2026) · build l53 (04/12: o 🕘 Histórico de cada produto, ao lado da 🏷️ Etiqueta — abre embaixo dele o que foi lançado DELE no galpão)
+  l52: (04/12: com o galpão dividido, TODO produto leva o selo da dona — GIRASSOL em amarelo, GOOD em roxo — nas duas telas)
+  l51: (04/12: a busca desce sozinha até o produto achado; no notebook a barra de cima (as abas e o campo de bipar) gruda no alto ao descer a tela)
+  l50: (04/12: o J-13 (área de defeito) com produto contado fica vermelho com a linha pontilhada em volta — não verde como os outros)
+  l49: (03/12: no 🕘 Histórico do celular o SKU e o EAN quebram entre eles — com SKU comprido a tela não rola mais de lado)
   l48: (03/12: no celular o ▲ ⌂ ▼ mais fino, só em cima da beirada da tela e da moldura dos cards — o 🗑️ Deletar (e todo botão) não passa mais por baixo dele)
   l47: (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
   l46: (03/12: no computador, clicar no campo de busca depois do Enter põe o cursor onde clicou — não seleciona tudo de novo a cada clique)
@@ -116,6 +120,11 @@
   .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
   .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}
   .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  /* 04/12 — o 🕘 Histórico do produto, embaixo (no celular, ao lado) da 🏷️ Etiqueta; aberto, marcado */
+  .lado-qtd .bt-hist{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:3px 8px;min-height:0;font-size:12px;color:var(--girassol);border-color:var(--campo-borda)}
+  .lado-qtd .bt-hist[aria-expanded="true"]{background:var(--girassol-fraco);border-color:var(--girassol)}
+  .forma.hi{display:block} .forma.hi .hi-topo{display:flex;align-items:center;justify-content:space-between;gap:8px} .forma.hi .hi-topo b{min-width:0;font-size:14px;overflow-wrap:anywhere} .forma.hi .hi-topo button{flex:none;padding:6px 12px;font-size:13px}
+  .forma.hi .hi-mais{margin-top:8px}
   /* 03/12 — a coluna vai no começo do texto do produto (desenharLocal), à direita: o texto que passa da altura dela corre
      por baixo dela, na largura toda (o dono: "o nome Diego caiu pra linha debaixo, mas cabia em cima") */
   .info>.lado-qtd{float:right;margin:0 0 4px 10px}
@@ -570,21 +579,26 @@
     #cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}
     /* cada produto da posição: a foto · o nome e os códigos · na linha do "contado…" os botões ✏️ ➡️ 🏷️ · à direita a
        quantidade com o 🗑️ Deletar embaixo. O quadro aberto (contagem ou mover) desce na largura toda */
-    .item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+    .item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}
     .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}
     .item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}
-    .item.com-formas .nome{grid-column:2/7;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .item.com-formas .nome{grid-column:2/8;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     /* 03/12 — os códigos e o "contado dia … h" QUEBRAM em vez de sumir no "…": com o saldo do Bling na linha dos códigos, cortar
        escondia justamente o número (o "Bling GERAL: 184" desce inteiro — .dep-bling não quebra) */
-    .item.com-formas .info .ids{grid-column:2/7;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}
+    .item.com-formas .info .ids{grid-column:2/8;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}
     .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}
-    .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}
+    .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}
     .item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}
     .item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}
-    .item.com-formas button.qtd{grid-column:7;grid-row:1/3;justify-self:stretch}
-    .item.com-formas .formas>.bt-tirar{grid-column:7}
-    .item.com-formas .fila{grid-column:2/8;grid-row:4;justify-self:start}
-    .item.com-formas .formas>.forma{grid-column:1/8;grid-row:5}
+    .item.com-formas .lado-qtd .bt-hist{grid-column:6}   /* 04/12: o 🕘 Histórico logo depois da 🏷️ Etiqueta */
+    /* (no quadro estreito — o notebook com o prédio do lado — a 🏷️ e o 🕘 só com o ícone: com o botão a mais, o "contado dia …
+       por …" não perde largura nem desce mais linhas; o nome inteiro está no título e no leitor de tela) */
+    .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️'}
+    .item.com-formas .lado-qtd .bt-hist{font-size:0} .item.com-formas .lado-qtd .bt-hist::before{content:'🕘';font-size:12px}
+    .item.com-formas button.qtd{grid-column:8;grid-row:1/3;justify-self:stretch}
+    .item.com-formas .formas>.bt-tirar{grid-column:8}
+    .item.com-formas .fila{grid-column:2/9;grid-row:4;justify-self:start}
+    .item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}
     /* 02/12 (6) — o dono, com o print da posição na tela grande: "tenta dispor esses 3 botões mais alinhados centrais, ao invés
        de embaixo". Quando o quadro da posição é LARGO (900 px ou mais — a medida é a do quadro, não a da janela), os três
        botões saem da linha do "contado…" e ficam no meio da altura do produto, antes da quantidade; o nome, os códigos e o
@@ -594,17 +608,24 @@
       /* 03/12 — o dono: "os 3 botões contagem total, mover e etiqueta, trás mais centralizado … deixa mais central pra não
          ficar mto destacado longe e separa um pouquinho mais os botões um do outro": a sobra da linha fica dividida entre o
          nome (à esquerda) e uma folga antes da quantidade (a coluna 6) — os botões vêm pro meio; e mais espaço entre eles */
-      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto minmax(16px,.5fr) auto;column-gap:14px}
+      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}
       .item.com-formas .nome,.item.com-formas .info .ids{grid-column:2}
       /* (o nome, com a coluna mais estreita, em até 2 linhas) */
       .item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}
+      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:1/4;align-self:center;padding:6px 11px;font-size:13px}
       .item.com-formas .lado-qtd .etq-produto{font-size:0}
       .item.com-formas .lado-qtd .etq-produto::before{font-size:13px}
-      .item.com-formas button.qtd{grid-column:7}
-      .item.com-formas .formas>.bt-tirar{grid-column:7;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}
-      .item.com-formas .fila{grid-column:2/8}
-      .item.com-formas .formas>.forma{grid-column:1/8}
+      .item.com-formas .lado-qtd .bt-hist{font-size:0} .item.com-formas .lado-qtd .bt-hist::before{font-size:13px}   /* (04/12: o 🕘 como a 🏷️) */
+      .item.com-formas button.qtd{grid-column:8}
+      .item.com-formas .formas>.bt-tirar{grid-column:8;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}
+      .item.com-formas .fila{grid-column:2/9}
+      .item.com-formas .formas>.forma{grid-column:1/9}
+    }
+    /* 04/12 — no quadro bem largo (1200 px ou mais) sobra espaço: a 🏷️ e o 🕘 com o nome. Abaixo disso, só o ícone — o
+       botão a mais não tira largura do nome, dos códigos e do "contado dia … por …" (que não desce linha à toa) */
+    @container (min-width:1200px){
+      .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta'}
+      .item.com-formas .lado-qtd .bt-hist{font-size:13px} .item.com-formas .lado-qtd .bt-hist::before{content:none}
     }
   }
   @media (min-width:1200px){
@@ -660,6 +681,10 @@
     .info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}
     .item .qtd{font-size:20px;min-width:44px;padding:4px 8px}
     .lado-qtd .etq-produto::before{content:'🏷️';font-size:15px}
+    /* 04/12 — no celular a 🏷️ e o 🕘 lado a lado embaixo da quantidade (só os ícones): a coluna não fica mais alta */
+    .info>.lado-qtd{display:grid;grid-template-columns:1fr 1fr} .lado-qtd button.qtd{grid-column:1/3}
+    .lado-qtd .bt-hist{padding:3px 4px;font-size:0} .lado-qtd .bt-hist::before{content:'🕘';font-size:15px}
+    .lado-qtd .etq-produto{padding:3px 4px}
     .formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}
     /* 02/12 — o alto do card do prédio no celular: as setas numa linha delas (três do mesmo tamanho) e o botão da lista embaixo */
     .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}
@@ -1146,7 +1171,9 @@ function desenharLocal(){
        espaco. Tem q ser enxuto". A coluna da quantidade vai DENTRO do texto, no começo: no celular ela fica à direita
        (float) e o texto que passa da altura dela — os códigos, o Bling, o "contado dia … por …" — usa a largura toda, por
        baixo dela. Na tela larga (grade) nada muda: cada peça tem a coluna dela */
-    const lado = '<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) + '</div>';
+    const lado = '<div class="lado-qtd"><button class="qtd" data-acao="abrirc" title="Contagem Total: trocar a quantidade" aria-label="' + esc(x.qtd) + ' un. — abrir a Contagem Total">' + esc(x.qtd) + '</button>' + INV.botaoEtiqueta(x) +
+      /* 04/12 — o 🕘 Histórico do produto (historicoDoProduto), ao lado da 🏷️ Etiqueta */
+      '<button type="button" class="bt-hist" data-acao="historico" aria-expanded="false" title="o que foi lançado deste produto no galpão" aria-label="Histórico de ' + esc(x.sku) + '">🕘 Histórico</button></div>';
     h += '<div class="item com-formas" data-i="' + i + '">' + foto(x.img) + '<div class="info">' + lado + '<div class="nome" title="' + esc(x.nome || x.sku) + '">' + esc(x.nome || x.sku) + '</div>' +
       /* 03/12 — o saldo no Bling de cada produto que já está aqui (o dono: "aqui q me referi a também mostrar o estoque do
          Bling"): o GERAL em verde e o DEFEITOS em vermelho, como no card de lançar (saldosDaPosicao) */
@@ -1175,7 +1202,7 @@ function desenharLocal(){
       '<button class="bt-contar" data-acao="abrirc">✏️ Contagem Total</button>' +
       '<button class="bt-mover" data-acao="abrirm">➡️ Mover</button>' +
       '<button class="perigo bt-tirar" data-acao="tirar" title="Não está aqui (deletar)">🗑️ Deletar</button>' +
-      '<div class="forma ct" hidden></div><div class="forma mv" hidden></div></div></div>';
+      '<div class="forma ct" hidden></div><div class="forma mv" hidden></div><div class="forma hi" hidden></div></div></div>';
   });
   h += '</div>';
   $('local').innerHTML = h; $('local').hidden = false;
@@ -1426,6 +1453,38 @@ function abrirContar(i){
   qc.focus();
 }
 function fecharContar(i){ fecharForma(sub(i), 'ct', 'bt-contar').focus(); }
+/* 04/12 — o 🕘 HISTÓRICO DO PRODUTO (o dono: "criar um botãozinho de 'Histórico', assim daria pra clicar e ver as
+   movimentações do produto, os lançamentos feitos dele. coloca ali botão ao lado de etiqueta"): abre embaixo do produto o
+   que foi lançado DELE no galpão inteiro — contou, moveu, deletou, desfez —, o mais novo em cima, com quando, quem, onde, o
+   que tinha e quanto ficou. É o mesmo histórico da aba 🕘 Histórico, só daquele produto: o SKU exato e a dona dele (o
+   mesmo SKU da vizinha é outro produto). Tocar de novo (ou no Fechar) fecha; "Ver mais antigos" traz os de antes */
+const HIST_PROD = 20;
+async function historicoDoProduto(i, mais){
+  const x = atual && atual.itens[i], s = sub(i), bt = $('local').querySelector('.item[data-i="' + i + '"] .bt-hist');
+  if (!x || !s || !bt) return;
+  const f = s.querySelector('.hi');
+  if (!mais && !f.hidden) { f.innerHTML = ''; f.hidden = true; bt.setAttribute('aria-expanded', 'false'); bt.focus(); return; }
+  const vez = vezTela, cod = atual.endereco.codigo, ja = mais ? f.querySelectorAll('.hi-linha').length : 0;
+  if (!mais) {
+    f.innerHTML = '<div class="hi-topo"><b>🕘 Histórico de ' + esc(x.sku) + '</b><button data-acao="fechar-hist">Fechar</button></div><div class="hi-lista"></div><div class="msg hi-msg">carregando…</div>';
+    f.hidden = false; bt.setAttribute('aria-expanded', 'true');
+  } else f.querySelector('.hi-msg').textContent = 'carregando…';
+  const tira = f.querySelector('.hi-mais'); if (tira) tira.remove();
+  try {
+    const j = await api('/localizacao-historico?sku=' + encodeURIComponent(x.sku) + '&limite=' + HIST_PROD + '&pular=' + ja + donoUrl(x));
+    /* a tela mudou (outra posição, outra busca) ou fecharam: a resposta não escreve em lugar nenhum */
+    if (vez !== vezTela || f.hidden || !atual || atual.endereco.codigo !== cod || !f.isConnected) return;
+    const linhas = j.linhas || [];
+    f.querySelector('.hi-lista').insertAdjacentHTML('beforeend', INV.historicoHtml(linhas, { quando, semProduto: true }));
+    const total = f.querySelectorAll('.hi-linha').length;
+    f.querySelector('.hi-msg').textContent = total ? '' : 'Nenhum lançamento deste produto ainda.';
+    if (j.mais) f.insertAdjacentHTML('beforeend', '<button class="hi-mais" data-acao="hist-mais">Ver mais antigos</button>');
+  } catch (e) {
+    if (vez !== vezTela || f.hidden || !f.isConnected) return;
+    f.querySelector('.hi-msg').textContent = '⚠️ ' + e.message;
+    if (mais) f.insertAdjacentHTML('beforeend', '<button class="hi-mais" data-acao="hist-mais">Ver mais antigos</button>');   /* (pra tentar de novo) */
+  }
+}
 function salvarContei(i){
   const x = atual.itens[i], s = sub(i);
   campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mc]'), () => gravarContei(i));   /* bipe do próprio produto soma aqui também */
@@ -1918,6 +1977,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'fecharc') fecharContar(i);
   else if (a === 'fecharm') fecharMover(i);
   else if (a === 'tirar') tirar(i);
+  else if (a === 'historico' || a === 'fechar-hist') historicoDoProduto(i);
+  else if (a === 'hist-mais') historicoDoProduto(i, true);
   else if (a === 'andar') andarPredio(bt.dataset.predio, bt.dataset.andar);
   else if (a === 'desfazer-aqui') pedirDesfazer(lancDaPosicao());
   else if (a === 'desfazer-um') { const x = listaDesfazer[Number(bt.dataset.i)]; if (x) pedirDesfazer(x); }
