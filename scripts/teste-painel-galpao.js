@@ -181,9 +181,25 @@ function desfazPainelNovo(t) {
   assert.ok(i > 0 && f > i && t.slice(i, f).includes('function verVersaoDoPainel(v){') && t.slice(i, f).includes('function avisoPainelNovo(txt){'), 'painel que se atualiza: as funções não estão antes do carregarLista');
   return t.slice(0, i) + t.slice(f);
 }
+/* 04/12: o olho da senha na tela de entrar do checkout (o dono: "Qdo digita a senha nao tem como ver nem aquele olho") — o
+   estilo, o campo dentro da caixa com o olho, a senha escondida ao abrir a tela e as funções olhoSenha/verSenha, de propósito
+   (provados em scripts/teste-painel-login-olho.js); pro byte a byte, saem exatamente uma vez cada e o campo volta a ser o de antes */
+function desfazOlho(t) {
+  const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'o olho da senha: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  const c0 = t.indexOf('  /* 04/12 — o olho da senha, dentro do campo à direita'), c1 = t.indexOf('  .loginolho:focus-visible{'), cf = t.indexOf('\n', c1);
+  assert.ok(c0 > 0 && c1 > c0 && t.split('  .loginolho:focus-visible{').length === 2, 'o olho da senha: o estilo não está no painel (uma vez)');
+  t = t.slice(0, c0) + t.slice(cf + 1);
+  const m = /      <div class="loginsenha"><input class="loginfld" id="loginSenha" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="senha" onkeydown="if\(event\.key==='Enter'\)fazerLogin\(\)" \/><button type="button" class="loginolho" id="loginOlho" onclick="verSenha\(\)" aria-label="Mostrar a senha" aria-pressed="false" title="Mostrar a senha"><svg [^\n]*?<\/svg><\/button><\/div>\n/.exec(t);
+  assert.ok(m && t.split('id="loginOlho"').length === 2, 'o olho da senha: o campo com o olho não está no painel (uma vez)');
+  t = t.replace(m[0], '      <input class="loginfld" id="loginSenha" type="password" autocomplete="off" placeholder="senha" onkeydown="if(event.key===\'Enter\')fazerLogin()" />\n');
+  t = umaVez(t, "  $('loginSenha').value=''; $('loginErr').textContent=''; olhoSenha(false);\n", "  $('loginSenha').value=''; $('loginErr').textContent='';\n", 'a senha escondida ao abrir a tela');
+  const j0 = t.indexOf('/* 04/12 — o olho da senha (o dono:'), j1 = t.indexOf('async function fazerLogin(){');
+  assert.ok(j0 > 0 && j1 > j0 && t.slice(j0, j1).includes('function olhoSenha(ver){') && t.slice(j0, j1).includes('function verSenha(){'), 'o olho da senha: as funções não estão antes do fazerLogin');
+  return t.slice(0, j0) + t.slice(j1);
+}
 function desfazEtqPdf(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'etiqueta PDF na Zebra: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
-  t = desfazAguardaML(desfazRelacaoLoc(desfazResgate(desfazPainelNovo(t))));
+  t = desfazOlho(desfazAguardaML(desfazRelacaoLoc(desfazResgate(desfazPainelNovo(t)))));
   const i0 = t.indexOf('/* 28/11 (GOOD, pedido da Amazon'), i1 = t.indexOf('async function imprimirZPL(zpl){');
   assert.ok(i0 > 0 && i1 > i0, 'etiqueta PDF na Zebra: o cabeçalho do conserto não está antes do imprimirZPL');
   t = t.slice(0, i0) + t.slice(i1);

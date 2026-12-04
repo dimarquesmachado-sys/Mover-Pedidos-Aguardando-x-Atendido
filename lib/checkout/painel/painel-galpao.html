@@ -34,6 +34,10 @@
   .loginsub{font-size:13px;color:var(--mut);margin-bottom:20px}
   .loginfld{width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:11px;background:#0e1620;border:1px solid var(--line);border-radius:9px;color:var(--tx);font-size:15px}
   .loginfld:focus{outline:none;border-color:var(--ac)}
+  /* 04/12 — o olho da senha, dentro do campo à direita (o texto não passa por baixo dele) */
+  .loginsenha{position:relative;margin-bottom:11px}.loginsenha .loginfld{margin-bottom:0;padding-right:46px}
+  .loginolho{position:absolute;top:1px;right:1px;bottom:1px;width:42px;margin:0;padding:0;border:0;border-radius:0 8px 8px 0;background:transparent;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+  .loginolho:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
   .loginbtn{width:100%;padding:12px;font-size:15px;margin-top:3px}
   .loginerr{color:var(--err);font-size:13px;margin-top:11px;min-height:16px}
   .stats{display:flex;gap:14px;margin-top:7px;font-size:13px;color:var(--mut);flex-wrap:wrap}
@@ -398,7 +402,7 @@
     <div class="loginsub" id="loginSub">verificando…</div>
     <div id="loginForm" style="display:none">
       <select class="loginfld" id="loginNome" autocomplete="off"></select>
-      <input class="loginfld" id="loginSenha" type="password" autocomplete="off" placeholder="senha" onkeydown="if(event.key==='Enter')fazerLogin()" />
+      <div class="loginsenha"><input class="loginfld" id="loginSenha" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="senha" onkeydown="if(event.key==='Enter')fazerLogin()" /><button type="button" class="loginolho" id="loginOlho" onclick="verSenha()" aria-label="Mostrar a senha" aria-pressed="false" title="Mostrar a senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <button class="btn ok loginbtn" id="loginBtn" onclick="fazerLogin()">Entrar</button>
       <div class="loginerr" id="loginErr"></div>
     </div>
@@ -613,10 +617,20 @@ function mostrarLogin(nomes){
   sel.innerHTML = (nomes||[]).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
   $('loginSub').textContent='Entre com seu nome e senha';
   $('loginForm').style.display='';
-  $('loginSenha').value=''; $('loginErr').textContent='';
+  $('loginSenha').value=''; $('loginErr').textContent=''; olhoSenha(false);
   $('loginback').classList.remove('hide');
   setTimeout(()=>$('loginSenha').focus(),100);
 }
+/* 04/12 — o olho da senha (o dono: "Qdo digita a senha nao tem como ver nem aquele olho. Fica só *****"): toca e a senha
+   aparece, toca de novo e esconde; o cursor volta pro campo. Com a senha à mostra o teclado não põe maiúscula nem corrige
+   (o campo tem autocapitalize/autocorrect/spellcheck desligados). A tela de entrar abre sempre com a senha escondida. */
+const _OLHO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', _OLHO_RISCADO = _OLHO.replace('</svg>', '<path d="M4 4l16 16"/></svg>');
+function olhoSenha(ver){
+  const s=$('loginSenha'), b=$('loginOlho');
+  s.type = ver ? 'text' : 'password'; b.innerHTML = ver ? _OLHO_RISCADO : _OLHO;
+  b.setAttribute('aria-pressed', ver ? 'true' : 'false'); b.setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); b.title = ver ? 'Esconder a senha' : 'Mostrar a senha';
+}
+function verSenha(){ olhoSenha($('loginSenha').type==='password'); $('loginSenha').focus(); }
 async function fazerLogin(){
   const nome=$('loginNome').value, senha=$('loginSenha').value;
   $('loginErr').textContent='';
