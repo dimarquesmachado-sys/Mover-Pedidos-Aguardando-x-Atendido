@@ -413,6 +413,48 @@
    "testes": [
     "scripts/teste-galpao-localizacao.js"
    ]
+  },
+  {
+   "nome": "v1 o J-13 com produto volta a ficar verde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "v2 o J-13 com produto sem a linha pontilhada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "border:2px dashed var(--difere);outline:0}",
+   "para": "border:2px solid var(--difere);outline:0}"
+  },
+  {
+   "nome": "v3 o J-13 com produto com o fundo verde",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{background:rgba(255,107,107,.26);border:2px dashed",
+   "para": "{background:rgba(61,220,132,.24);border:2px dashed"
+  },
+  {
+   "nome": "v4 o J-13 aberto volta ao amarelo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n",
+   "para": ""
+  },
+  {
+   "nome": "v5 o mouse no J-13 volta ao amarelo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n",
+   "para": ""
+  },
+  {
+   "nome": "v6 o aberto antes do contado (o aberto com produto parece fechado)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n",
+   "para": "  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n"
+  },
+  {
+   "nome": "v7 o prédio comum fica vermelho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}\n",
+   "para": "  .pl-desenho button.pl.tem{background:rgba(255,107,107,.26);border-color:#3ddc84}\n"
   }
  ]
 }
