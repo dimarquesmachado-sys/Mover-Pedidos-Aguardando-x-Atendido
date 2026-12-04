@@ -41,7 +41,7 @@ function cookieDe(fonte, nome) {
   assert.ok(/= require\('\.\.\/lib\/checkout\/sessao-operador'\);/.test(fonte), 'a empresa tem que usar a peça da sessão de operador');
   const m = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'sessao-operador.js'), 'utf8').match(/const SESS_COOKIE\s*=\s*'([^']+)'/);
   const cookie = m ? m[1] : 'bkp_sess';
-  const pl = Buffer.from(JSON.stringify({ n: nome, exp: Date.now() + 600000 })).toString('base64url');
+  const pl = Buffer.from(JSON.stringify({ n: nome, exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })).toString('base64url');
   const sig = crypto.createHmac('sha256', process.env.ADMIN_KEY).update(pl).digest('base64url');
   return cookie + '=' + pl + '.' + sig;
 }
@@ -124,6 +124,11 @@ module.exports = (async () => {
     const rr = await chamar(handler, 'GET', prefixo + '/reabrir/999999', cAdmin, null);
     assert.ok(!/apenas o admin|só admin|apenas admin/.test(rr.corpo),
       '[ADMIN-DECLARADO] ' + emp + ': o ADMIN de verdade foi barrado em /reabrir — teste vazio ou autorização quebrada: ' + rr.corpo.slice(0, 90));
+    /* 04/12 — e a sessão dele VALEU (a porta não mandou fazer login): com o cookie recusado, a resposta é "Sessão necessária"
+       — não fala de admin — e o controle passava sem provar nada (aconteceu: o cookie do teste vencia em 10 min e, desde
+       que a sessão cai à meia-noite, era recusado da meia-noite às 13h50) */
+    assert.ok(rr.status !== 401 && !/Sess[aã]o necess[aá]ria|precisa estar logado/i.test(rr.corpo),
+      '[ADMIN-DECLARADO] ' + emp + ': a sessão do admin de verdade foi recusada — o teste não está provando nada: ' + rr.corpo.slice(0, 90));
     const rk = await chamar(handler, 'GET', prefixo + '/reabrir/999999?k=' + process.env.ADMIN_KEY, null, null);
     assert.ok(!/apenas o admin|só admin|apenas admin/.test(rk.corpo),
       '[ADMIN-DECLARADO] ' + emp + ': a ADMIN_KEY deixou de valer em /reabrir: ' + rk.corpo.slice(0, 90));

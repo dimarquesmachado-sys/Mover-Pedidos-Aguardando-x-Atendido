@@ -1,0 +1,39 @@
+{
+ "origem": "Os testes da sessão ficavam vermelhos da meia-noite às 13h50 de Brasília (04/12 — achado rodando a bateria inteira à 01h20): montavam o cookie com vencimento de 10 min, e desde o #1108 a sessão sabe a hora em que a pessoa entrou pelo vencimento menos as 14 h",
+ "_nota": "os cinco testes que montam o cookie na mão + o controle positivo do teste-admin-nao-se-declara",
+ "testes": [
+  "scripts/teste-sessao-a-qualquer-hora.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o cookie do teste-admin-nao-se-declara volta a vencer em 10 min (o controle novo do admin é que pega: a sessão recusada)",
+   "arquivo": "scripts/teste-admin-nao-se-declara.js",
+   "de": "exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })",
+   "para": "exp: Date.now() + 600000 })"
+  },
+  {
+   "nome": "m2 o cookie do teste-portao-sessao volta a vencer em 10 min (recusado de manhã)",
+   "arquivo": "scripts/teste-portao-sessao.js",
+   "de": "exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })",
+   "para": "exp: Date.now() + 600000 })"
+  },
+  {
+   "nome": "m3 o cookie do teste-rotas-operacao-respondem volta a vencer em 10 min (recusado de manhã)",
+   "arquivo": "scripts/teste-rotas-operacao-respondem.js",
+   "de": "exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })",
+   "para": "exp: Date.now() + 600000 })"
+  },
+  {
+   "nome": "m4 o cookie do teste-auth-caminhos-reais volta a vencer em 10 min (recusado de manhã)",
+   "arquivo": "scripts/teste-auth-caminhos-reais.js",
+   "de": "exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })",
+   "para": "exp: Date.now() + 600000 })"
+  },
+  {
+   "nome": "m5 o cookie do teste-chat-analise-nas-tres volta a vencer em 10 min (recusado de manhã)",
+   "arquivo": "scripts/teste-chat-analise-nas-tres.js",
+   "de": "exp: Date.now() + require('../lib/checkout/sessao-operador').SESS_TTL })",
+   "para": "exp: Date.now() + 600000 })"
+  }
+ ]
+}
