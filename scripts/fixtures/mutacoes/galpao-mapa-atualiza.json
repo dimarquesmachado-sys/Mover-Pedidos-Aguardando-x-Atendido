@@ -1,6 +1,6 @@
 {
  "origem": "O 📍 Mapeamento se atualiza sozinho quando sai versão nova (04/12 — o dono: \"qdo a gte atualiza aqui, os funcionários tem q sair e entrar d novo pra atualizar a versão não? Ou tem alguma forma de desligar eles na hora?\")",
- "_nota": "rotas-galpao-local (/localizacao-versao), atalhos-galpao (versaoId), localizacao.js (a versão da página), localizacao.html (verVersao, telaOcupada, reabrir)",
+ "_nota": "rotas-galpao-local (/localizacao-versao), atalhos-galpao (versaoId), localizacao.js (a versão da página), localizacao.html (verVersao, telaOcupada, reabrir); telaOcupada só conta o que está À VISTA e o envio no ar (Codex #1125)",
  "testes": [
   "scripts/teste-galpao-inventario.js",
   "scripts/teste-galpao-localizacao.js"
@@ -81,19 +81,19 @@
   {
    "nome": "v13 a caixa aberta não segura",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (caixaAberta || escolhido) return true;",
-   "para": "  if (escolhido) return true;"
+   "de": "  if (caixaAberta || enviando) return true;",
+   "para": "  if (enviando) return true;"
   },
   {
    "nome": "v14 o quadro aberto não segura",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (document.querySelector('.forma.ct:not([hidden]),.forma.mv:not([hidden]),#produto .sub .painel,#camQuadro:not([hidden])')) return true;\n",
+   "de": "  for (const el of document.querySelectorAll('#escolha .lancar-prod,.forma.ct:not([hidden]),.forma.mv:not([hidden]),#produto .sub .painel,#camQuadro:not([hidden])')) if (visivel(el)) return true;\n",
    "para": ""
   },
   {
    "nome": "v15 o campo digitado não segura",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '') && String(ae.value || '').trim());",
+   "de": "  return !!(ae && ae !== $('fIr') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '') && String(ae.value || '').trim() && visivel(ae));",
    "para": "  return false;"
   },
   {
@@ -131,6 +131,36 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    : '🔄 Saiu versão nova do Mapeamento — ela entra sozinha quando a tela ficar livre');",
    "para": "    : '');"
+  },
+  {
+   "nome": "v22 o envio no ar não segura (Codex #1125: a caixa já fechou, a resposta não chegou)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (caixaAberta || enviando) return true;",
+   "para": "  if (caixaAberta) return true;"
+  },
+  {
+   "nome": "v23 o quadro numa parte escondida segura (Codex #1125: nunca ficava livre)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "#camQuadro:not([hidden])')) if (visivel(el)) return true;",
+   "para": "#camQuadro:not([hidden])')) if (el) return true;"
+  },
+  {
+   "nome": "v24 o campo digitado numa parte escondida segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".trim() && visivel(ae));",
+   "para": ".trim());"
+  },
+  {
+   "nome": "v25 o produto escolhido pra lançar não segura",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "querySelectorAll('#escolha .lancar-prod,.forma.ct",
+   "para": "querySelectorAll('.forma.ct"
+  },
+  {
+   "nome": "v26 o visível conta o que não tem caixas na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const visivel = (el) => !!(el && typeof el.getClientRects === 'function' && el.getClientRects().length);",
+   "para": "const visivel = (el) => !!el;"
   }
  ]
 }

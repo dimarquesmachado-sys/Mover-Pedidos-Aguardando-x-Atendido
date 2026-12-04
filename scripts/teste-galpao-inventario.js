@@ -240,6 +240,7 @@ class El {
   getBoundingClientRect() { return { top: (this.topoNaPagina || 0) - (this.janela ? this.janela.pageYOffset || 0 : 0) }; }   /* o topo na JANELA, como o navegador */
   scrollIntoView(o) { this.rolou = (this.rolou || 0) + 1; this.rolouOpc = o; }
   remove() { this.removido = (this.removido || 0) + 1; }
+  getClientRects() { return this.hidden ? [] : [{}]; }   /* (04/12: escondido = sem caixas na tela, como no navegador) */
 }
 
 function montar(o) {
@@ -256,12 +257,16 @@ function montar(o) {
   const ouvDoc = {}, ouvJan = {};
   const document = {
     getElementById: el, addEventListener: (tp, f) => { ouvDoc[tp] = f; },
-    querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '[data-painel="planta"]' ? paineis[0]
-      /* 04/12: o que deixa a tela ocupada pra versão nova (telaOcupada): um quadro aberto, o "Mover daqui", a câmera — o roteiro diz */
-      : /\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? (opc.quadroAberto ? {} : null) : null),
-    querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '#mapa .cel' ? celulas() : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : sel === '.carta' ? cartas() : []),
+    querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '[data-painel="planta"]' ? paineis[0] : null),
+    querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '#mapa .cel' ? celulas() : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : sel === '.carta' ? cartas() : /\.forma\.ct:not\(\[hidden\]\)/.test(sel) ? pelaMetade(sel) : []),
     documentElement: { scrollHeight: opc.altura || 0, style: { setProperty() {} } },   /* 04/12: a folga da barra grudada (sem barra aqui: 0) */
   };
+  /* 04/12 — o que deixa a tela ocupada pra versão nova (telaOcupada): o produto escolhido pra lançar (o card de lançar, de
+     verdade, à vista com a posição) e os quadros abertos — opc.quadros = [à vista?, …]: um quadro de Contagem/Mover, o "Mover
+     daqui", a câmera; o escondido (aberto numa parte que a tela escondeu) não tem caixas na tela, como no navegador */
+  const naTela = (sim2) => ({ getClientRects: () => (sim2 ? [{}] : []) });
+  const pelaMetade = (sel) => [].concat(sel.includes('#escolha .lancar-prod') && el('escolha').innerHTML.includes('<div class="lancar-prod">') ? [naTela(!el('local').hidden)] : [],
+    (opc.quadros || []).map(naTela));
   /* os cards da página (opc.cartas = [{ topo, escondido }], o topo na PÁGINA): o navegador devolve o topo na janela */
   const cartas = () => (opc.cartas || []).map((c) => ({ offsetParent: c.escondido ? null : {}, getBoundingClientRect: () => ({ top: c.topo - janela.pageYOffset }) }));
   const resposta = (st, obj) => ({ ok: st >= 200 && st < 300, status: st, json: async () => obj });
@@ -2206,7 +2211,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const t = comVersao(minha, { sessao: { wms_reabrir: '<img src=x>' } }); await folga();
       assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ver').length, 0, 'o lembrete que não é posição não abre nada'); }
     /* ocupada: não recarrega — o aviso; o "Atualizar agora" recarrega na hora */
-    for (const [nome, extra, antes] of [['um quadro de Contagem ou Mover aberto', { quadroAberto: true }, null], ['a caixa de confirmação aberta', { perguntas: 'manual' }, 'caixa'], ['algo digitado num campo', {}, 'digitado']]) {
+    for (const [nome, extra, antes] of [['um quadro de Contagem ou Mover aberto', { quadros: [true] }, null], ['a caixa de confirmação aberta', { perguntas: 'manual' }, 'caixa'], ['algo digitado num campo', {}, 'digitado']]) {
       const t = comVersao(nova, extra); await folga();
       if (antes === 'caixa') { t.caixa.perguntar({ tipo: 'atencao', titulo: 'x', html: 'x', sim: 'Sim', feito: () => {} }); }
       if (antes === 'digitado') { const c = t.el('qtdDigitada'); c.tagName = 'INPUT'; c.value = '12'; t.caixa.document.activeElement = c; }
@@ -2215,6 +2220,34 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       t.clicar({ acao: 'atualizar-versao' }); await folga();
       assert.strictEqual(t.recargas.length, 1, nome + ': o "Atualizar agora" recarrega');
     }
+    /* Codex #1125 — o que ficou pela metade numa parte que a tela ESCONDEU (o quadro aberto numa posição de onde a pessoa
+       saiu; o campo dentro dela) não segura: senão a tela nunca ficava livre */
+    for (const [nome, extra, antes] of [['um quadro aberto numa parte que a tela escondeu', { quadros: [false, false] }, null], ['um campo com algo digitado numa parte escondida', {}, 'escondido']]) {
+      const t = comVersao(nova, extra); await folga();
+      if (antes === 'escondido') { const c = t.el('qtdEscondida'); c.tagName = 'INPUT'; c.value = '12'; c.hidden = true; t.caixa.document.activeElement = c; }
+      await perguntar(t);
+      assert.strictEqual(t.recargas.length, 1, nome + ': não segura — recarrega');
+    }
+    /* Codex #1125 — um envio no ar (o apagar: a caixa JÁ fechou e a resposta ainda não chegou): ocupada; a resposta chegou, livre */
+    { const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir', rotas: { '/localizacao-versao': () => ({ ok: true, versao: nova }), '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+      t.clicar({ acao: 'tirar' }, itemDe(0)); await folga();
+      const envio = t.pedidos.find((p) => p.caminho === '/localizacao-definir');
+      assert.ok(envio && envio.soltar && !t.caixaAberta(), 'o apagar foi mandado e a caixa fechou');
+      await perguntar(t);
+      assert.deepStrictEqual([t.recargas.length, t.el('avisoVersao').hidden], [0, false], 'o apagar no ar: não recarrega por cima da resposta — avisa');
+      envio.soltar(); await folga(); await folga();
+      await perguntar(t);
+      assert.strictEqual(t.recargas.length, 1, 'a resposta chegou: a tela livre — recarrega'); }
+    /* o produto escolhido pra lançar (o card com a quantidade a digitar): ocupada; o Cancelar, livre */
+    { const t = montar({ rotas: { '/localizacao-versao': () => ({ ok: true, versao: nova }), '/localizacao-ver': verCod, '/buscar-produto': () => ({ ok: true, produto: { sku: 'LIXA-80', nome: 'Lixa 80' } }), '/contagem-saldo': () => ({ ok: true, saldo: 1 }) } }); await folga();
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
+      t.el('fAdd').value = 'LIXA-80'; await t.caixa.buscarProduto(); await folga();
+      assert.ok(t.el('escolha').innerHTML.includes('id="fQtd"'), 'o card de lançar na tela');
+      await perguntar(t);
+      assert.deepStrictEqual([t.recargas.length, t.el('avisoVersao').hidden], [0, false], 'o produto escolhido pra lançar: não recarrega — avisa');
+      t.clicar({ acao: 'cancelar' }); await perguntar(t);
+      assert.strictEqual(t.recargas.length, 1, 'cancelou: a tela livre — recarrega'); }
     /* o campo de bipar de cima guarda o último bipe: ele não deixa a tela ocupada */
     { const t = comVersao(nova); await folga(); t.el('fIr').tagName = 'INPUT'; t.el('fIr').value = 'LIXA-80'; t.caixa.document.activeElement = t.el('fIr');
       await perguntar(t); assert.strictEqual(t.recargas.length, 1, 'o bipe guardado no campo de cima não segura a versão'); }
@@ -2230,7 +2263,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       await perguntar(t); await t.tique();
       assert.strictEqual(t.recargas.length, 0, 'a sessão caída: esta pergunta não recarrega (quem leva pra tela de entrar é a próxima ação)'); }
     /* a versão que volta a ser a da página (desfizeram a subida): o aviso sai */
-    { let v = nova; const t = montar({ rotas: { '/localizacao-versao': () => ({ ok: true, versao: v }) }, quadroAberto: true }); await folga(); await perguntar(t);
+    { let v = nova; const t = montar({ rotas: { '/localizacao-versao': () => ({ ok: true, versao: v }) }, quadros: [true] }); await folga(); await perguntar(t);
       assert.strictEqual(t.el('avisoVersao').hidden, false); v = minha; await perguntar(t);
       assert.strictEqual(t.el('avisoVersao').hidden, true, 'a versão voltou a ser a da página: o aviso sai'); }
     /* o aviso na página e o estilo */
