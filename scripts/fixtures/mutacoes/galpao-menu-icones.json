@@ -1,0 +1,21 @@
+{
+ "origem": "Os ícones do menu do WMS (04/12 — o dono: \"o menu devoluções e o desfazer lançamento, no menu desktop, tão com o mesmo ícone. muda pra ficar diferente um do outro\")",
+ "_nota": "atalhos-galpao: o 📥 nas Devoluções, o ↩️ no Desfazer — um ícone diferente em cada item",
+ "testes": [
+  "scripts/teste-galpao-enderecos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 as Devoluções com o mesmo ícone do Desfazer",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "data-fora=\"devolucoes\">📥 Devoluções</a>');",
+   "para": "data-fora=\"devolucoes\">↩️ Devoluções</a>');"
+  },
+  {
+   "nome": "d2 o Desfazer com o ícone das Devoluções",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "data-acao=\"painel-desfazer\" aria-controls=\"painelDesfazer\" aria-expanded=\"false\">↩️ Desfazer lançamento</button>';",
+   "para": "data-acao=\"painel-desfazer\" aria-controls=\"painelDesfazer\" aria-expanded=\"false\">📥 Desfazer lançamento</button>';"
+  }
+ ]
+}

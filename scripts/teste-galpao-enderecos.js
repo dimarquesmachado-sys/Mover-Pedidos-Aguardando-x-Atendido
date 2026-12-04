@@ -519,7 +519,7 @@ function canvasFalso(W, H) {
        hrefsCel a lista do botão */
     const barra = (h) => h.slice(h.indexOf('<nav class="atalhos"'), h.indexOf('</nav>'));
     const cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
-    /* (só os links das TELAS: o ↩️ Devoluções, que é de outro serviço, tem o teste dele logo abaixo) */
+    /* (só os links das TELAS: o 📥 Devoluções, que é de outro serviço, tem o teste dele logo abaixo) */
     const links = (h) => [...h.matchAll(/<a href="(\/[^"]+)"/g)].map((m) => m[1]);
     const hrefs = (h) => links(barra(h)), hrefsCel = (h) => links(cel(h));
     const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(barra(h)) || [])[1];
@@ -536,19 +536,26 @@ function canvasFalso(W, H) {
       const host = /var DEV_HOST = '([^']+)'/.exec(nav)[1], doNav = (nome) => host + new RegExp("\\['↩️ Devoluções " + nome + "', DEV_HOST \\+ '([^']+)'\\]").exec(nav)[1];
       const casos = [['/girassol-backup-offline', 'Girassol', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/girassol/'], ['/good-checkout-offline', 'GOOD', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/'], ['/amb-checkout-offline', 'AMB', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/amb/']];
       assert.deepStrictEqual(Object.keys(A.DEVOLUCOES), casos.map((c) => c[0]));
-      const ordem = (t) => [...t.matchAll(/>(📍|🏷️|🛒|↩️|✅|📖) /g)].map((m) => m[1]).join(' ');
+      const ordem = (t) => [...t.matchAll(/>(📍|🏷️|🛒|📥|✅|📖) /g)].map((m) => m[1]).join(' ');
       for (const [pre, nome, url] of casos) {
         assert.strictEqual(doNav(nome), url, 'o mesmo endereço da barra de cima: ' + nome);
         for (const admin of [false, true]) {
-          const t = A.html(pre, 'localizacao', admin, { instrucoes: true }), link = '<a href="' + url + '" target="_blank" rel="noopener" data-fora="devolucoes">↩️ Devoluções</a>';
+          const t = A.html(pre, 'localizacao', admin, { instrucoes: true }), link = '<a href="' + url + '" target="_blank" rel="noopener" data-fora="devolucoes">📥 Devoluções</a>';
           assert.deepStrictEqual([barra(t).split(link).length, cel(t).split(link).length, (t.match(/onrender\.com/g) || []).length], [2, 2, 2], nome + ': um link na barra e um na lista do celular, só o da empresa');
-          assert.strictEqual(ordem(barra(t)), admin ? '📍 🏷️ 🛒 ↩️ ✅ 📖' : '📍 🏷️ 🛒 ↩️ 📖', 'depois do Checkout Offline');
-          assert.strictEqual(ordem(cel(t).slice(cel(t).indexOf('<div>'))), admin ? '📍 🏷️ 🛒 ↩️ ✅ 📖' : '📍 🏷️ 🛒 ↩️ 📖');
+          assert.strictEqual(ordem(barra(t)), admin ? '📍 🏷️ 🛒 📥 ✅ 📖' : '📍 🏷️ 🛒 📥 📖', 'depois do Checkout Offline');
+          assert.strictEqual(ordem(cel(t).slice(cel(t).indexOf('<div>'))), admin ? '📍 🏷️ 🛒 📥 ✅ 📖' : '📍 🏷️ 🛒 📥 📖');
         }
         /* estando no próprio Checkout Offline não existe (a barra é das telas do galpão), mas nas outras duas telas o link fica no mesmo lugar */
-        assert.strictEqual(ordem(barra(A.html(pre, 'enderecos', true))), '📍 🏷️ 🛒 ↩️ ✅');
+        assert.strictEqual(ordem(barra(A.html(pre, 'enderecos', true))), '📍 🏷️ 🛒 📥 ✅');
       }
       for (const pre of ['/x', '/girassol', '/good-checkout-offline-2', '/constructor']) assert.ok(!/Devoluções|onrender|undefined|function/.test(A.html(pre, 'enderecos', true)), 'empresa sem endereço das Devoluções: sem link — ' + pre);
+      /* 04/12 — o dono: "o menu devoluções e o desfazer lançamento, no menu desktop, tão com o mesmo ícone. muda pra ficar
+         diferente um do outro": no menu mais cheio (o Mapeamento do admin, com o Desfazer, as Instruções e o Sair) cada item com
+         o ícone dele — o 📥 nas Devoluções, o ↩️ no Desfazer */
+      for (const pre of Object.keys(A.DEVOLUCOES)) {
+        const icones = [...barra(A.html(pre, 'localizacao', true, { instrucoes: true, desfazer: true, sair: true })).matchAll(/<(?:a|span|button)\b[^>]*>(\S+)/g)].map((m) => m[1]);
+        assert.deepStrictEqual([icones.length, new Set(icones).size, icones.includes('📥'), icones.includes('↩️')], [8, 8, true, true], pre + ': um ícone diferente em cada item do menu: ' + icones.join(' '));
+      }
       /* o ALTO DA TELA numa linha na tela larga (logo · empresa · área · menu), nas três telas: o estilo vem da barra */
       const est = A.html('/g', 'enderecos', true).split('</style>')[0];
       for (const r of ['@media (min-width:901px){.top{display:flex;flex-wrap:wrap;padding:10px 0 6px}', '.top>.atalhos[data-barra="galpao"]{flex:0 0 auto;max-width:100%;margin:0}',
