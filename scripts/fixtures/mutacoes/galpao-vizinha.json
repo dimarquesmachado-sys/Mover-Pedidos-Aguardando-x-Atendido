@@ -763,16 +763,16 @@
    "para": "ean: ean })"
   },
   {
-   "nome": "i1 o selo em todo produto",
+   "nome": "i1 o selo em todo produto (mesmo sem a casa)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "function selo(x) { return x && x.empresa ?",
-   "para": "function selo(x) { return x ?"
+   "de": "    if (!dona) return '';\n",
+   "para": "    if (!dona) dona = { id: 'x', nome: 'x' };\n"
   },
   {
    "nome": "i2 o selo sem escapar",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'\">' + esc(x.empresa_nome || x.empresa) + '</span> ' : ''; }",
-   "para": "'\">' + (x.empresa_nome || x.empresa) + '</span> ' : ''; }"
+   "de": "'\">' + esc(dona.nome) + '</span> ';",
+   "para": "'\">' + dona.nome + '</span> ';"
   },
   {
    "nome": "i3 o índice perde a dona do produto",
@@ -797,6 +797,66 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "esc(p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU '",
    "para": "esc(p.nome || p.sku) + '<span class=\"ids\">' + 'SKU '"
+  },
+  {
+   "nome": "s1 a rota não diz de quem é a tela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "ctx.souAdmin(quem) === true, casa }); }",
+   "para": "ctx.souAdmin(quem) === true }); }"
+  },
+  {
+   "nome": "s2 a tela se diz da casa mesmo sem vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const v = vizinha(), casa = v ? { id: EU, nome: String(ctx.empresaNome || EU) } : null;",
+   "para": "const casa = { id: EU, nome: String(ctx.empresaNome || EU) };"
+  },
+  {
+   "nome": "s3 a casa não entra na página",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "  html = html.split('/*{{CASA}}*/null').join(JSON.stringify(casa).replace(/</g, '\\\\u003c'));\n",
+   "para": ""
+  },
+  {
+   "nome": "s4 o nome da casa fecha o <script>",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "JSON.stringify(casa).replace(/</g, '\\\\u003c')",
+   "para": "JSON.stringify(casa)"
+  },
+  {
+   "nome": "s5 o produto daqui sem selo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var dona = x.empresa ? { id: x.empresa, nome: x.empresa_nome || x.empresa } : CASA;",
+   "para": "var dona = x.empresa ? { id: x.empresa, nome: x.empresa_nome || x.empresa } : null;"
+  },
+  {
+   "nome": "s6 o selo sem a dona (a cor não sabe de quem é)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<span class=\"selo-emp\" data-emp=\"' + esc(String(dona.id).toLowerCase()) + '\" title=",
+   "para": "'<span class=\"selo-emp\" title="
+  },
+  {
+   "nome": "s7 o selo da Girassol no roxo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .selo-emp[data-emp=\"girassol\"]{background:var(--girassol);color:#1a1406}\n",
+   "para": ""
+  },
+  {
+   "nome": "s8 rotas-operacao sem o nome curto",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    empresaNome: cfg.nomeCurto,   /* 04/12",
+   "para": "    empresaNomeX: cfg.nomeCurto,   /* 04/12"
+  },
+  {
+   "nome": "s9 a página não guarda a casa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.casa(/*{{CASA}}*/null);",
+   "para": "void(/*{{CASA}}*/null);"
+  },
+  {
+   "nome": "s10 casa sem nome vale",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "CASA = c && c.id && c.nome ? {",
+   "para": "CASA = c && c.id ? {"
   }
  ]
 }

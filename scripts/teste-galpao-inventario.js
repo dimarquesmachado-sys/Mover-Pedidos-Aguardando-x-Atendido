@@ -258,7 +258,7 @@ function montar(o) {
     getElementById: el, addEventListener: (tp, f) => { ouvDoc[tp] = f; },
     querySelector: (sel) => (sel === '#planta .pl-desenho' ? desenho : sel === '[data-painel="planta"]' ? paineis[0] : null),
     querySelectorAll: (sel) => (sel === '#planta .pl' ? plBotoes : sel === '#planta .pl, #mapa .cel' ? plBotoes.concat(celulas()) : sel === '#mapa .cel' ? celulas() : sel === '[data-painel]' ? paineis : sel === '.modos [data-modo]' ? modos : sel === '.carta' ? cartas() : []),
-    documentElement: { scrollHeight: opc.altura || 0 },
+    documentElement: { scrollHeight: opc.altura || 0, style: { setProperty() {} } },   /* 04/12: a folga da barra grudada (sem barra aqui: 0) */
   };
   /* os cards da página (opc.cartas = [{ topo, escondido }], o topo na PÁGINA): o navegador devolve o topo na janela */
   const cartas = () => (opc.cartas || []).map((c) => ({ offsetParent: c.escondido ? null : {}, getBoundingClientRect: () => ({ top: c.topo - janela.pageYOffset }) }));
@@ -275,7 +275,7 @@ function montar(o) {
     const f = rotas[caminho];
     return resposta(200, f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho });
   };
-  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { ouvJan[tp] = f; },
+  const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { const ant = ouvJan[tp]; ouvJan[tp] = ant ? (...a) => { ant(...a); return f(...a); } : f; },   /* (04/12: mais de um ouvinte do mesmo evento — o resize do mapa e o da barra grudada — rodam todos, como no navegador) */
     pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); }, location: { search: opc.busca || '' } };
   /* os relógios da tela (setTimeout) não andam sozinhos: `tique()` dispara os que estão marcados, como se o tempo tivesse passado */
   const relogios = [];
@@ -1721,7 +1721,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const tv = montar({ rotas: rv }); await folga();
       tv.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tv.el('detalhe') }); await folga(); tv.el('caixa').hidden = true;
       const linhas = tv.el('local').innerHTML.split('<div class="item com-formas"').slice(1);
-      assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
+      assert.deepStrictEqual(linhas.map((h) => /<div class="ids">(<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD<\/span> )?SKU DISCO-115/.exec(h)[1] || ''), ['', '<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> '], 'só a linha da GOOD leva o selo');
       /* 03/12 — o saldo no Bling de CADA produto da posição (o dono: "aqui q me referi a também mostrar o estoque do Bling"): um
          pedido por dona (o da GOOD, no Bling dela), o GERAL em verde e o DEFEITOS em vermelho — a parte do DEFEITOS fica escondida
          onde a empresa não tem o depósito; e "contado dia … h" (o dono: "consegue colocar o h de hora? e a palavra dia") */
@@ -1756,7 +1756,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       /* ➡️ Mover e 🗑️ Deletar da linha da GOOD */
       tv.clicar({ acao: 'abrirm' }, itemDe(1)); subDe(tv, 1).querySelector('.para').value = 'G-03-02-01'; subDe(tv, 1).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(1)); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-mover').pop(), { de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 2, empresa: 'good' });
-      assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');
+      assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');
       tv.clicar({ acao: 'tirar' }, itemDe(1)); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0, empresa: 'good' });
       tv.clicar({ acao: 'tirar' }, itemDe(0)); await tv.sim(); await folga();
@@ -1767,7 +1767,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
          saldo leva a dona: o da GOOD é lido no Bling DELA */
       const ultSaldo = () => tv.pedidos.filter((p) => p.caminho === '/localizacao-saldo').pop().url.replace(/^\/[a-z-]+/, '');
       tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC)); await folga();
-      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
+      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
         '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
       assert.ok(tv.el('escolha').innerHTML.startsWith('<div class="lancar-prod"><div class="foto vazia"></div><div class="info"><div class="nome">Disco da GOOD</div>') &&
         tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');
@@ -1964,10 +1964,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}',
       /* 02/12 (5) — o prédio PARADO na esquerda (sticky) e, na direita, a posição em cima e a lista do prédio embaixo; o vão
          encolhe com a altura da janela pra o prédio caber nela; o aviso do "toque num apartamento" só com a direita vazia */
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:8px}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}',
       '#detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}', '#detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}',
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px) / var(--niveis,5) - 50px),104px)}',
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px) / var(--niveis,5) - 40px),64px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}',
       "#detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}"]) {
       assert.ok(lado.includes('\n    ' + r + '\n'), 'prédio ao lado, falta: ' + r);
     }
