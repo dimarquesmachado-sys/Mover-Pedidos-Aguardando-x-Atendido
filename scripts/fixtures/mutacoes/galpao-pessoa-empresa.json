@@ -69,8 +69,8 @@
   {
    "nome": "p11 a contagem da rota sem a conta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "produto: body.produto, quem, conta, agora: agora(), acima }",
-   "para": "produto: body.produto, quem, agora: agora(), acima }"
+   "de": "produto: body.produto, quem, conta, agora: agora(), acima, master: body.master === true }",
+   "para": "produto: body.produto, quem, agora: agora(), acima, master: body.master === true }"
   },
   {
    "nome": "p12 o mover da rota sem a conta",

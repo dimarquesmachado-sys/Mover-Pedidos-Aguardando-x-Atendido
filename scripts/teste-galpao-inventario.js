@@ -963,6 +963,44 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const tecla = (t, classe, i, key) => { let parou = 0; t.el('local').ouvintes.keydown({ key: key || 'Enter', preventDefault() { parou++; },
     target: { classList: { contains: (k) => k === classe }, closest: (sel) => (sel === '.item[data-i]' && i != null ? { dataset: { i: String(i) } } : null) } }); if (classe === 'qm') t.sim(); return parou; };
   const subDe = (t, i) => t.el('local').querySelector('.item[data-i="' + i + '"] .sub');
+  /* 05/12 — 📦 CAIXA MASTER FECHADA (o dono: "coloca opção caixa master fechada"): a marcação no lançamento — na ✏️ Contagem
+     Total e no card de lançar, já marcada quando o que está contado ali é master —, vai no pedido só marcada e com peça; o
+     selo na posição e no produto */
+  { const verM = (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 },
+      itens: [{ sku: 'DISCO-115', qtd: 7, fila: {}, master: true, contado_em: '2026-12-05T10:00:00.000Z', contado_por: 'Adriano' }, { sku: 'LIXA-80', qtd: 2, fila: {}, contado_em: '2026-12-05T10:00:00.000Z', contado_por: 'Adriano' }] });
+    const t = montar({ rotas: { '/localizacao-ver': verM, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
+      '/buscar-produto': () => ({ ok: true, produto: { sku: 'DISCO-115', nome: 'Disco', ean: '789' } }),
+      '/localizacao-produto': () => ({ ok: true, sku: 'DISCO-115', total: 9, locais: [{ endereco: 'A-02-01-02', qtd: 7, master: true }, { endereco: 'B-01-01-01', qtd: 2 }], fila: {} }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    const h = t.el('local').innerHTML;
+    assert.ok(h.includes('por Adriano<span class="tag-master" title="caixa master fechada">📦 caixa master</span></div>') && (h.match(/tag-master/g) || []).length === 1, 'o selo na posição, só no que é master');
+    assert.ok(HTML.includes('label.master-marca input[type=checkbox]{width:20px;height:20px;margin:0;padding:0;flex:none;') && HTML.indexOf('label.master-marca input[type=checkbox]') > HTML.indexOf('.forma input{width:150px}'), 'a caixinha não vira campo (a regra vem depois das de input)');
+    assert.ok(HTML.includes('  .forma label.master-marca{order:1;flex:1 1 100%;margin-top:0}') && HTML.includes('    .forma label.master-marca{order:0;flex:1 1 100%}'), 'no computador, a linha de baixo (o Salvar do lado do campo); no celular, a linha dela antes do Salvar');
+    const corpos = () => t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo);
+    t.clicar({ acao: 'abrirc' }, itemDe(0));
+    t.clicar({ acao: 'abrirc' }, itemDe(1));
+    assert.deepStrictEqual([subDe(t, 0).querySelector('.ct').innerHTML.includes('<input type="checkbox" class="qmaster" checked> 📦 caixa master fechada</label>'),
+      subDe(t, 1).querySelector('.ct').innerHTML.includes('<input type="checkbox" class="qmaster"> 📦 caixa master fechada</label>')], [true, true], 'já marcada só onde o contado é master');
+    subDe(t, 0).querySelector('.qmaster').checked = true; subDe(t, 0).querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    subDe(t, 1).querySelector('.qc').value = '3'; t.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
+    subDe(t, 0).querySelector('.qmaster').checked = true; subDe(t, 0).querySelector('.qc').value = '0'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.deepStrictEqual(corpos(), [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 6, master: true }, { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 3 }, { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }],
+      'marcada vai; desmarcada não; o 0 (não tem nada) nunca leva');
+    /* o card de lançar: já marcada quando o que está contado aqui é master; marcada vai, desmarcada não */
+    t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<input type="checkbox" id="fMaster" checked> 📦 caixa master fechada</label>'), t.el('escolha').innerHTML.slice(-600));
+    t.el('fMaster').checked = true; t.el('fQtd').value = '4'; await t.caixa.lancar(); await folga();
+    t.caixa.escolher({ sku: 'LIXA-80', nome: 'Lixa' }); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<input type="checkbox" id="fMaster"> 📦 caixa master fechada</label>'));
+    t.el('fMaster').checked = false; t.el('fQtd').value = '5'; await t.caixa.lancar(); await folga();
+    t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
+    t.el('fMaster').checked = true; t.el('fQtd').value = '0'; await t.caixa.lancar(); await folga();
+    assert.deepStrictEqual(corpos().slice(3).map((c) => [c.sku, c.qtd, c.master]), [['DISCO-115', 4, true], ['LIXA-80', 5, undefined], ['DISCO-115', 0, undefined]], 'o 0 (não tem nada) nunca leva');
+    /* o produto: o selo no lugar que é master */
+    t.clicar({ modo: 'bipar' }); t.el('fIr').value = 'DISCO-115'; await t.caixa.ir(); await folga();
+    const hp = t.el('produto').innerHTML;
+    assert.ok(hp.includes('<span class="cod">A-02-01-02<span class="tag-master" title="caixa master fechada">📦 master</span></span>') && hp.includes('<span class="cod">B-01-01-01</span>'), hp.slice(0, 900)); }
+
   { /* a posição aberta: o título, o nível com 2 dígitos, o apartamento por extenso com o lado, e o Contei e o Mover JÁ na tela */
     const t = montar({ rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
       '/localizacao-mover': (p) => ({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
@@ -997,6 +1035,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
          rótulos dos quadros (contagem e mover) um pouco maiores (13, eram 12) e com 5 pontos de folga até a caixa */
       assert.ok(HTML.includes('\n  .forma label.quem{font-size:13px;line-height:1.3}\n  .forma label.quem input,.forma label.quem select{margin-top:5px}\n') && HTML.indexOf('  .forma label.quem{font-size:13px') > HTML.indexOf('  .quem{font-size:12px;') && !/Quantidade aqui|substitui os/.test(HTML));
       assert.strictEqual(sc.querySelector('.ct').innerHTML, '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
+        '<label class="master-marca" title="Marque se TUDO o que está aqui deste produto está em caixa master fechada"><input type="checkbox" class="qmaster"> 📦 caixa master fechada</label>' +   /* (05/12) */
         '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>');
       assert.deepStrictEqual([sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.qc').focos, sc.querySelector('.bt-mover').hidden], [false, true, 1, false], 'aberta: o quadro no lugar do botão, o foco no campo; o Mover continua botão');
       /* um de cada vez por produto: abrir o Mover fecha a Contagem Total, e o contrário */
@@ -1242,7 +1281,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l64 \(/.test(HTML)); }
+    assert.ok(/· build l65 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1845,7 +1884,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       for (const r of ['.lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}', '.lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}',
         '.lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}', '.lancar-acao input::placeholder{font-size:14px;font-weight:500}',
         '.lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}']) assert.ok(HTML.includes(r), 'o card de lançar, falta: ' + r);
-      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome e os códigos antes dela)');
+      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><label class="master-marca" title="Marque se TUDO o que você contou aqui deste produto está em caixa master fechada"><input type="checkbox" id="fMaster"> 📦 caixa master fechada</label></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — antes dela)');
       assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden, tv.el('saldoDefeito').textContent], ['/localizacao-saldo?sku=DISCO-115&empresa=good', '31', false, '2'], 'o da GOOD, no Bling dela, com o DEFEITO');
       tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' }); await folga();
       assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && !/Bling agora|Bling da |saldoEscolhido/.test(tv.el('escolha').innerHTML));
