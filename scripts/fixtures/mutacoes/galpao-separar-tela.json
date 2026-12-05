@@ -31,19 +31,19 @@
   {
    "nome": "t5 mais do que a lista manda tirar ali",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (q > escolhido.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + escolhido.resta + ' — não ' + q, 'erro'); return; }\n",
-   "para": ""
+   "de": "  if (q > sel.resta && !(sr && q === sr.q)) { dizer(",
+   "para": "  if (false) { dizer("
   },
   {
    "nome": "t6 o código do bipe muda a cada tentativa",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  const corpo = { id: listaAtual.id, endereco: posAtual,",
-   "para": "  envio = 'sep-x' + Math.random().toString(36).slice(2, 12); const corpo = { id: listaAtual.id, endereco: posAtual,"
+   "de": "lido: sel.lido, qtd: q, envio: cod };",
+   "para": "lido: sel.lido, qtd: q, envio: 'sep-x' + Math.random().toString(36).slice(2, 12) };"
   },
   {
    "nome": "t7 confirmou tirar a pessoa e não manda quem",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (ocupada) corpo.tirar = ocupada;\n",
+   "de": "  if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;\n",
    "para": ""
   },
   {
@@ -73,8 +73,8 @@
   {
    "nome": "t12 a lista concluída sem fechar o bipe",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', 'ok'); return; }\n",
-   "para": ""
+   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo); return; }",
+   "para": "    if (false) {}"
   },
   {
    "nome": "t13 o recarregar não abre a lista de novo",
@@ -147,6 +147,54 @@
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": "t[4] !== 'cel' || t[0] === atual",
    "para": "t[4] !== 'cel'"
+  },
+  {
+   "nome": "c1 criar mostra o resumo (sem a foto e o local do Bling)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    try { l = (await api('/separar-lista?id=' + encodeURIComponent(r.lista.id))).lista; } catch (e) { /* (sem ela: o resumo — a lista já foi criada) */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a etiqueta nova recusada deixa a de antes valendo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  posAtual = null; escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; $('campoProd').hidden = true;",
+   "para": "  escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; $('campoProd').hidden = true;"
+  },
+  {
+   "nome": "c3 a resposta velha da etiqueta vale",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (vez !== vezPos) return;   /* (bipou outra etiqueta",
+   "para": "    /* (bipou outra etiqueta"
+  },
+  {
+   "nome": "c4 o Enter ou o ✓ Tirar tiram a pessoa sem a pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;",
+   "para": "  if (ocupada) corpo.tirar = ocupada;"
+  },
+  {
+   "nome": "c5 com a peça no ar, os botões mexem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado && a !== 'sair') return;",
+   "para": ""
+  },
+  {
+   "nome": "c6 voltar e bipar de novo: código novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  envio = sr ? sr.envio : 'sep-'",
+   "para": "  envio = 'sep-'"
+  },
+  {
+   "nome": "c7 a lista concluída com aviso dita como ok",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo);",
+   "para": "dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', 'ok');"
+  },
+  {
+   "nome": "c8 a etiqueta conferida no meio de um bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!lido || !listaAtual || ocupado) return;\n  /* (Codex #1141)",
+   "para": "  if (!lido || !listaAtual) return;\n  /* (Codex #1141)"
   }
  ]
 }

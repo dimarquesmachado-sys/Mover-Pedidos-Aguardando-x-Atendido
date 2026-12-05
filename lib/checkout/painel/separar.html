@@ -146,8 +146,9 @@
         <div class="linha-campo"><input id="fProd" autocomplete="off" spellcheck="false" placeholder="código de barras ou SKU" enterkeyhint="go"></div></label>
       <div id="confirma" class="confirma" hidden></div>
       <div id="pergunta" class="pergunta" hidden></div>
-      <div id="msgBipe" class="msg" role="status" aria-live="polite"></div>
     </div>
+    <!-- (fora do bipe: o resultado da última peça — e o aviso dela — continua à vista quando a lista fecha e o bipe some) -->
+    <div id="msgBipe" class="msg" role="status" aria-live="polite"></div>
     <div id="linhas"></div>
     <div class="fim">
       <button type="button" data-acao="encerrar">⏹ Encerrar lista</button>
@@ -184,7 +185,10 @@ async function api(caminho, corpo){
 function dizer(id, texto, tipo){ const m = $(id); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 
 /* ═══ AS LISTAS ═══ */
-let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false;
+let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false, vezPos = 0;
+/* o bipe que ficou SEM RESPOSTA (a peça pode ter saído): bipando de novo o mesmo produto na mesma posição, vai o MESMO código
+   — a repetição não tira duas vezes, nem depois de "voltar" — { lista, pos, sku, q, envio } */
+let semResposta = null;
 const extras = {};   /* sku → { img, loc_bling } — a lista inteira traz; a do bipe (só o resumo) não */
 
 function htmlDasListas(listas){
@@ -216,7 +220,10 @@ async function criarLista(){
   try {
     const r = await api('/separar-criar', { mkt: $('fMkt').value });
     dizer('msgListas', '');
-    mostrarLista(r.lista);
+    /* a resposta de criar é o resumo (sem a foto e o local do Bling do que ficou sem posição): a lista inteira vem da rota dela */
+    let l = r.lista;
+    try { l = (await api('/separar-lista?id=' + encodeURIComponent(r.lista.id))).lista; } catch (e) { /* (sem ela: o resumo — a lista já foi criada) */ }
+    mostrarLista(l);
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
   } finally { bt.disabled = false; }
@@ -282,16 +289,19 @@ function limparBipe(){
 /* 1) a etiqueta da posição: o servidor diz qual posição é (o cadastro de endereços — a etiqueta tem formatos) */
 async function posicaoBipada(){
   const lido = String($('fPos').value || '').trim();
-  if (!lido || !listaAtual) return;
-  escolhido = null; envio = null; ocupada = null;
-  $('confirma').hidden = true; $('pergunta').hidden = true;
+  if (!lido || !listaAtual || ocupado) return;
+  /* (Codex #1141) a posição de antes deixa de valer JÁ: com a etiqueta nova recusada, o produto bipado depois iria pra ela */
+  const vez = ++vezPos;
+  posAtual = null; escolhido = null; envio = null; ocupada = null;
+  $('aqui').hidden = true; $('campoProd').hidden = true; $('confirma').hidden = true; $('pergunta').hidden = true;
   dizer('msgBipe', 'conferindo a posição…');
   let cod;
   try {
     const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
+    if (vez !== vezPos) return;   /* (bipou outra etiqueta enquanto esta era conferida: vale a mais nova) */
     cod = r.endereco ? r.endereco.codigo : null;
     if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }
-  } catch (e) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); return; }
+  } catch (e) { if (vez === vezPos) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); } return; }
   posAtual = cod;
   $('fPos').value = cod;
   mostrarPosicao();
@@ -322,7 +332,7 @@ function mostrarPosicao(){
    um que só o catálogo conhece); vários e nenhum bate — a pessoa toca no que pegou ("É este") */
 function produtoBipado(){
   const lido = String($('fProd').value || '').trim();
-  if (!lido || !posAtual) return;
+  if (!lido || !posAtual || ocupado) return;
   const aqui = daPosicao(posAtual);
   const bate = aqui.filter((x) => chave(x.ln.sku) === chave(lido) || (x.ln.ean && String(x.ln.ean).trim() === lido));
   if (bate.length === 1 || (!bate.length && aqui.length === 1)) return escolher(bate[0] || aqui[0], lido);
@@ -331,40 +341,52 @@ function produtoBipado(){
 }
 function escolher(x, lido){
   escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku };
-  envio = 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);   /* o código deste bipe (a repetição não tira duas vezes) */
+  /* o código deste bipe (a repetição não tira duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo */
+  const sr = semResposta && semResposta.lista === listaAtual.id && semResposta.pos === posAtual && semResposta.sku === escolhido.sku ? semResposta : null;
+  envio = sr ? sr.envio : 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  const qtd0 = sr ? sr.q : escolhido.resta;
   ocupada = null;
   $('pergunta').hidden = true;
   $('confirma').innerHTML = '<div><b>' + esc(escolhido.nome) + '</b> <span class="ids">SKU ' + esc(escolhido.sku) + '</span></div>' +
-    '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + escolhido.resta + '" value="' + escolhido.resta + '">' +
+    (sr ? '<div class="ids">⚠️ o bipe de antes ficou sem resposta — é o mesmo (não tira duas vezes)</div>' : '') +
+    '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + Math.max(escolhido.resta, qtd0) + '" value="' + qtd0 + '">' +
     '<button type="button" class="principal" data-acao="tirar">✓ Tirar de ' + esc(posAtual) + '</button><button type="button" data-acao="desistir">voltar</button></div>';
   $('confirma').hidden = false;
   dizer('msgBipe', '');
   const q = $('fQtd'); if (q) { q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); tirar(); } }); q.focus(); if (q.select) q.select(); }
 }
 /* 3) ✓ Tirar: a peça sai da posição. Sem resposta, o mesmo bipe (o mesmo envio) pode ir de novo — não tira duas vezes */
-async function tirar(){
+/* `tirarPessoa`: só o botão da pergunta ("Tirar ele da posição e separar") manda tirar quem está na posição (Codex #1141 — o ✓
+   Tirar e o Enter da quantidade nunca: a pessoa tem que escolher na pergunta) */
+async function tirar(tirarPessoa){
   if (!escolhido || !posAtual || ocupado) return;
+  const sel = Object.assign({}, escolhido), pos = posAtual, lista = listaAtual.id, cod = envio;   /* (o que foi mandado: nada muda enquanto espera — Codex #1141) */
   const q = Number(($('fQtd') && $('fQtd').value) || 0);
   if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'quantidade inválida', 'erro'); return; }
-  if (q > escolhido.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + escolhido.resta + ' — não ' + q, 'erro'); return; }
+  const sr = semResposta && semResposta.envio === cod ? semResposta : null;
+  if (q > sel.resta && !(sr && q === sr.q)) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return; }
   ocupado = true;
   dizer('msgBipe', 'tirando…');
-  const corpo = { id: listaAtual.id, endereco: posAtual, sku: escolhido.sku, lido: escolhido.lido, qtd: q, envio };
-  if (ocupada) corpo.tirar = ocupada;
+  const corpo = { id: lista, endereco: pos, sku: sel.sku, lido: sel.lido, qtd: q, envio: cod };
+  if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;
   try {
     const r = await api('/separar-bipar', corpo);
-    const pos = posAtual, sku = escolhido.sku;
+    const sku = sel.sku;
+    semResposta = null;
     escolhido = null; envio = null; ocupada = null;
     $('confirma').hidden = true; $('pergunta').hidden = true;
     let aviso = '✓ Tirou ' + q + ' × ' + sku + ' de ' + pos + (r.repetido ? ' (já tinha ido)' : '');
     if (r.lista_sem_gravar) aviso += ' — ⚠️ ' + r.aviso;
     else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     if (r.lista) mostrarLista(r.lista);
-    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', 'ok'); return; }
+    const tipo = r.lista_sem_gravar || (r.bling && r.bling.ok === false) ? 'alerta' : 'ok';
+    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo); return; }   /* (a mensagem fica fora do bipe: à vista) */
     if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); }   /* (a posição acabou: o mostrarLista já a soltou) */
-    dizer('msgBipe', aviso, r.lista_sem_gravar || (r.bling && r.bling.ok === false) ? 'alerta' : 'ok');
+    dizer('msgBipe', aviso, tipo);
   } catch (e) {
     const j = e.resposta || {};
+    /* sem resposta: a peça pode ter saído — guarda o código (o mesmo produto na mesma posição vai com ele de novo) */
+    semResposta = e.semRede ? { lista, pos, sku: sel.sku, q, envio: cod } : null;
     if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }
     dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : 'Não tirou: ' + e.message) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
     if (j.lido_errado) { $('confirma').hidden = true; escolhido = null; $('fProd').value = ''; $('fProd').focus(); }
@@ -374,7 +396,7 @@ async function tirar(){
 function perguntarOcupada(oc){
   ocupada = oc;
   $('pergunta').innerHTML = '👤 <b>' + esc(oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Tirar a peça muda a contagem ' + (oc.length === 1 ? 'dele' : 'deles') + '.' +
-    '<div class="botoes"><button type="button" class="principal" data-acao="tirar">Tirar ' + (oc.length === 1 ? 'ele' : 'eles') + ' da posição e separar</button><button type="button" data-acao="nao-tirar">Esperar</button></div>';
+    '<div class="botoes"><button type="button" class="principal" data-acao="tirar-pessoa">Tirar ' + (oc.length === 1 ? 'ele' : 'eles') + ' da posição e separar</button><button type="button" data-acao="nao-tirar">Esperar</button></div>';
   $('pergunta').hidden = false;
   dizer('msgBipe', '');
   if (typeof $('pergunta').scrollIntoView === 'function') $('pergunta').scrollIntoView({ block: 'nearest' });   /* (no celular ela nasce embaixo do botão tocado) */
@@ -418,6 +440,7 @@ document.addEventListener('click', (ev) => {
   const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
   if (!bt || bt.disabled) return;
   const a = bt.dataset.acao, i = Number(bt.dataset.i);
+  if (ocupado && a !== 'sair') return;   /* (Codex #1141: com a peça sendo tirada, voltar/escolher/bipar outra mudariam o que foi mandado) */
   if (a === 'criar') criarLista();
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
@@ -428,6 +451,7 @@ document.addEventListener('click', (ev) => {
   }
   else if (a === 'nao-tem') { const x = daPosicao(posAtual)[i]; if (x) naoTem(x); }
   else if (a === 'tirar') tirar();
+  else if (a === 'tirar-pessoa') tirar(true);
   else if (a === 'desistir') { escolhido = null; envio = null; $('confirma').hidden = true; $('fProd').value = ''; $('fProd').focus(); }
   else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi tirado. Bipe de novo quando a posição estiver livre.'); }
   else if (a === 'encerrar') fecharLista('encerrar');
