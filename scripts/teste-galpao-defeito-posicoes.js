@@ -19,6 +19,7 @@ const os = require('os');
 const path = require('path');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-defpos-'));
 process.env.GALPAO_PLANTA_FILE = path.join(dir, 'ajustes.json');
+process.env.GALPAO_ENDERECOS_FILE = path.join(dir, 'enderecos.json');   /* (a chapa cadastra o 01 quando tem o que juntar: nunca no /data de verdade) */
 const P = require('../lib/galpao-planta');
 const A = require('../lib/galpao-planta-ajustes');
 const M = require('../lib/checkout/painel/mapa-galpao');
