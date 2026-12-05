@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Endereços e etiquetas · {{AREA}} · {{NOME}}</title>
 <!--
-  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e30 (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
+  ENDEREÇOS DO GALPÃO E ETIQUETAS (30/11/2026) · build e31 (05/12: a área de defeito em POSIÇÕES — na ✏️ Editar planta, a grade do prédio: cada posição vira área de defeito num toque)
+  e30: (03/12: a sessão caiu (todo dia à meia-noite) — a tela recarrega e abre a de entrar ali mesmo)
   e29: (03/12: o NÍVEL EM CHAPA — na ✏️ Planta, uma caixinha por nível do porta-palete; ligar junta o estoque do nível no 01)
   e28: (03/12: os nomes sem repetir o mapa — dentro do 🗺️ Mapa, "🖼️ Desenho | ☰ Lista"; a aba do admin é "✏️ Editar planta")
   e27: (02/12: a ÁREA DE DEFEITO — a chave 🛠️ do prédio na aba ✏️ Planta e o prédio marcado no mapa)
@@ -132,6 +133,12 @@
   .pl-novos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--calmo)}
   .pl-novos button{padding:5px 10px;font-size:13px} .pl-novos button[aria-pressed="true"]{background:rgba(255,200,0,.42);border-color:#FFD60A}
   #cartaEditar h3{font-size:14px;margin:16px 0 8px}
+  /* 05/12 — a grade das posições de área de defeito do prédio escolhido: um nível por linha (o mais alto em cima) */
+  .pos-def{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+  .pos-def .nv{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pos-def .nv>span{width:58px;flex:none;font-size:12px;font-weight:700;color:var(--calmo)}
+  .pos-def button{padding:5px 9px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pos-def button[aria-pressed="true"]{border:2px dashed var(--difere);color:#ffb4b4;background:repeating-linear-gradient(135deg,rgba(255,107,107,.22) 0 3px,transparent 3px 8px)}
   .acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}
   .dica-faixa{margin-top:10px} .dica-faixa:empty{display:none}
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
@@ -221,6 +228,9 @@
   .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere,#ff6b6b);outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,107,107,.2) 0 3px,transparent 3px 8px)}
   .pl-desenho button.pl.pl-defeito::after,.cel.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
   .cel.pl-defeito{position:relative;outline:2px dashed var(--difere,#ff6b6b);outline-offset:-3px}
+  /* 05/12 — o prédio com só ALGUMAS posições de área de defeito: o 🛠️ no canto, sem o riscado do prédio inteiro */
+  .pl-desenho button.pl.pl-defeito-parte::after,.cel.pl-defeito-parte::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
+  .cel.pl-defeito-parte{position:relative}
   .chk{display:flex;flex-direction:row;gap:8px;align-items:center;font-size:14px;cursor:pointer}   /* (03/12) a caixinha do lado do texto — o `label` de cima é em coluna */
   .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;
        box-shadow:0 0 0 2px rgba(255,214,10,.35),0 0 16px rgba(255,214,10,.8)}
@@ -244,7 +254,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e30</span></span></div>
+      <div class="tit"><div class="tit-wms"><span class="wms">{{AREA}}</span><h1>Endereços e etiquetas</h1></div><span class="empresa">{{NOME}} · <span id="versaoTela" title="A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R">e31</span></span></div>
     </div>
     {{ATALHOS}}
   </div>
@@ -680,13 +690,13 @@ function editarMontar(){
   if (!comEditor() || !planta) return;
   const antes = ePl('ePredio').value, rua = ePl('nRua').value;
   ePl('ePredio').innerHTML = '<option value="">— escolha o prédio —</option>' + planta.map((r) => '<optgroup label="Rua ' + esc(r.rua) + '">' +
-    r.impar.concat(r.par).sort((a, b) => a.predio - b.predio).map((p) => '<option value="' + esc(p.codigo) + '">' + esc(p.codigo + ' · ' + p.niveis + ' níveis × ' + p.aptos + M.textoChapas(p) + (p.novo ? ' · acrescentado' : p.mudado ? ' · mudado' : '') + (p.defeito ? ' · 🛠️ defeito' : '')) + '</option>').join('') + '</optgroup>').join('');
+    r.impar.concat(r.par).sort((a, b) => a.predio - b.predio).map((p) => '<option value="' + esc(p.codigo) + '">' + esc(p.codigo + ' · ' + p.niveis + ' níveis × ' + p.aptos + M.textoChapas(p) + (p.novo ? ' · acrescentado' : p.mudado ? ' · mudado' : '') + (p.defeito ? ' · 🛠️ defeito' : (p.defeitoPos || []).length ? ' · 🛠️ ' + p.defeitoPos.length + (p.defeitoPos.length === 1 ? ' posição' : ' posições') + ' de defeito' : '')) + '</option>').join('') + '</optgroup>').join('');
   ePl('ePredio').value = antes;
   ePl('nRua').innerHTML = planta.map((r) => '<option value="' + esc(r.rua) + '">Rua ' + esc(r.rua) + ' · ' + (r.tipo === 'estante' ? 'estante' : 'porta-palete') + '</option>').join('');
   if (rua) ePl('nRua').value = rua;
   if (!numerosProntos) { numerosProntos = true; opcoesNumeros(1, 12, ePl('eNiveis')); opcoesNumeros(1, 4, ePl('eAptos')); opcoesNumeros(1, 12, ePl('nNiveis')); opcoesNumeros(1, 4, ePl('nAptos')); ePl('nNiveis').value = '5'; ePl('nAptos').value = '2'; }
   const u = ultimaMudanca || {};
-  const defs = []; planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { if (p.defeito) defs.push(p.codigo); }));
+  const defs = []; planta.forEach((r) => r.impar.concat(r.par).forEach((p) => { if (p.defeito) defs.push(p.codigo); else defs.push(...(p.defeitoPos || [])); }));   /* (05/12: e as posições marcadas uma a uma) */
   ePl('eDefeitos').textContent = 'Área de defeito hoje: ' + (defs.length ? defs.join(', ') : 'nenhuma') + '. O que for contado nela é produto com defeito: fica fora do estoque bom (o GERAL) na ✅ Aprovação.';
   const nivelU = u.ultima && u.ultima.nivel ? 'nível ' + String(u.ultima.nivel).padStart(2, '0') : 'nível';
   ePl('eUltima').textContent = u.erro ? '⚠️ ' + u.erro : u.ultima ? 'Última mudança: ' + u.ultima.codigo + ' (' + ({ editar: 'medidas', novo: 'acrescentado', tirar: 'tirado', defeito: u.ultima.para && u.ultima.para.defeito ? 'virou área de defeito' : 'deixou de ser área de defeito',
@@ -704,11 +714,39 @@ function editarEscolheu(){
   ePl('eChapas').hidden = !comChapa;
   ePl('eChapasNiveis').innerHTML = !comChapa ? '' : Array.from({ length: p.niveis }, (x, i) => i + 1).map((n) => '<label class="chk"><input type="checkbox" data-nivel="' + n + '" onchange="plantaChapa(this)"' +
     ((p.chapas || []).indexOf(n) >= 0 ? ' checked' : '') + (mudandoPlanta ? ' disabled' : '') + '> nível ' + String(n).padStart(2, '0') + '</label>').join('');
+  desenharPosDefeito(p);
   if (!p) { ePl('eAgora').textContent = ''; ePl('btETirar').hidden = true; return; }
   ePl('eNiveis').value = String(p.niveis); ePl('eAptos').value = String(p.aptos);
   const lado = planta.find((r) => r.rua === p.rua)[p.lado];
   ePl('btETirar').hidden = !(p.novo && lado[lado.length - 1].codigo === p.codigo);
   ePl('eAgora').textContent = 'Hoje: ' + (p.tipo === 'estante' ? 'estante' : 'porta-palete') + ', lado ' + (p.lado === 'impar' ? 'ímpar' : 'par') + ', ' + p.niveis + ' níveis × ' + p.aptos + (p.tipo === 'estante' ? ' lugar(es)' : ' palete(s)') + ' por nível' + M.textoChapas(p) + ' = ' + p.posicoes + ' posições.';
+}
+/* 05/12 — as POSIÇÕES de área de defeito do prédio escolhido: a grade, de cima pra baixo (o nível em chapa tem um lugar só).
+   O prédio inteiro de defeito: a grade mostra tudo marcado e não deixa mexer (desliga o prédio inteiro antes) */
+function desenharPosDefeito(p){
+  ePl('ePosDef').hidden = !p;
+  if (!p) { ePl('ePosDefGrade').innerHTML = ''; return; }
+  const marcadas = p.defeitoPos || [], linhas = [];
+  ePl('ePosDefDica').innerHTML = p.defeito ? '🛠️ O ' + esc(p.codigo) + ' <b>inteiro</b> é área de defeito. Pra marcar só algumas posições, desmarque o prédio inteiro acima (com ele vazio).'
+    : '🛠️ Ou só <b>algumas posições</b> do ' + esc(p.codigo) + ' como área de defeito — toque na posição pra marcar ou desmarcar (só com ela vazia):';
+  for (let n = p.niveis; n >= 1; n--) {
+    let h = '<div class="nv"><span>Nível ' + String(n).padStart(2, '0') + '</span>';
+    for (let a = 1; a <= M.aptosNoNivel(p, n); a++) {
+      const c = p.codigo + '-' + String(n).padStart(2, '0') + '-' + String(a).padStart(2, '0'), on = !!p.defeito || marcadas.indexOf(c) >= 0;
+      /* (no botão, só o apartamento — o prédio está escolhido em cima e o nível na frente da linha; o código inteiro vai no título
+         e no leitor de tela. Com o código inteiro, no celular a 2ª posição marcada caía pra linha de baixo) */
+      h += '<button type="button" data-pos="' + esc(c) + '" aria-pressed="' + on + '" onclick="plantaDefeitoPos(this)"' + (p.defeito || mudandoPlanta ? ' disabled' : '') + ' title="' + esc(c) + (on ? ' · área de defeito' : '') + '" aria-label="' + esc(c) + '">Apto ' + String(a).padStart(2, '0') + '</button>';
+    }
+    linhas.push(h + '</div>');
+  }
+  ePl('ePosDefGrade').innerHTML = linhas.join('');
+}
+/* uma posição vira (ou deixa de ser) área de defeito — o servidor confere que ela está vazia nas duas empresas do galpão */
+function plantaDefeitoPos(b){
+  const c = b && b.dataset.pos, v = b && b.getAttribute('aria-pressed') !== 'true';
+  if (!c) return;
+  mudarPlanta({ acao: 'defeito', codigo: c, defeito: v }, v ? 'Marcar a posição ' + c + ' como ÁREA DE DEFEITO?\n\nO que for contado nela fica fora da conta do estoque bom (o GERAL) na ✅ Aprovação. Só dá com a posição vazia.'
+    : 'A posição ' + c + ' deixa de ser área de defeito?\n\nO que for contado nela volta pra conta do estoque bom (o GERAL) na ✅ Aprovação. Só dá com a posição vazia.');
 }
 /* o prédio novo: o número é o seguinte do lado (depois do último) */
 function novoMudou(){
@@ -730,12 +768,13 @@ async function mudarPlanta(corpo, pergunta){
   if (pergunta && !confirm(pergunta)) return;
   mudandoPlanta = true; ['btESalvar', 'btNovo', 'btETirar', 'eDefeito'].forEach((b) => { ePl(b).disabled = true; });
   document.querySelectorAll('#eChapasNiveis input').forEach((x) => { x.disabled = true; });
+  desenharPosDefeito(plantaPorCodigo()[ePl('ePredio').value]);   /* (05/12: a grade das posições de defeito, sem deixar tocar) */
   msg('msgEditar', 'gravando…');
   try {
     const j = await api('/enderecos-planta-mudar', corpo);
     const p = j.predio;
     msg('msgEditar', j.igual ? 'Nada mudou: o ' + j.codigo + ' já é assim.' : j.acao === 'chapa' ? textoChapaFeita(j) :
-      '✅ ' + (j.acao === 'tirar' ? j.codigo + ' tirado da planta' : j.acao === 'defeito' ? j.codigo + (p.defeito ? ' agora é área de defeito' : ' não é mais área de defeito') : j.codigo + ': ' + p.niveis + ' níveis × ' + p.aptos + ' por nível') +
+      '✅ ' + (j.acao === 'tirar' ? j.codigo + ' tirado da planta' : j.acao === 'defeito' ? j.codigo + (p.defeito || (p.defeitoPos || []).indexOf(j.codigo) >= 0 ? ' agora é área de defeito' : ' não é mais área de defeito') : j.codigo + ': ' + p.niveis + ' níveis × ' + p.aptos + ' por nível') +
       (j.saiu.length ? ' · saíram ' + j.saiu.length + ' posições' : '') + (j.entrou.length ? ' · ' + j.entrou.length + ' posições novas — imprima as etiquetas delas na aba 🗺️ Mapa' : ''), 'ok');
     await carregarMapa();
   } catch (e) { msg('msgEditar', '⚠️ ' + e.message, 'erro'); }

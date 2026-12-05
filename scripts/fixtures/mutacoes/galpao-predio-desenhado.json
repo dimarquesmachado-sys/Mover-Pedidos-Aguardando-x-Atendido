@@ -170,8 +170,8 @@
   {
    "nome": "p29 o rótulo do vão sem dizer o que tem",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + ' · ' + resumo)",
-   "para": "esc(c + ' · ' + nomeApto(p, a, false, n))"
+   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : '') + ' · ' + resumo)",
+   "para": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : ''))"
   },
   {
    "nome": "p30 o apartamento 02 desenhado à esquerda",
