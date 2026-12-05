@@ -140,7 +140,7 @@ export default [
     languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", qz: "readonly" } }
   },
   { // 03/12: botaoCamera vem de camera-galpao.js, posto no lugar do CAMERA_JS antes do <script> da tela (localizacao.js)
-    files: ["lib/checkout/painel/localizacao.html"],
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js) */
     languageOptions: { globals: { botaoCamera: "readonly" } }
   },
   { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout

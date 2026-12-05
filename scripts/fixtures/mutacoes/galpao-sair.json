@@ -56,8 +56,8 @@
   {
    "nome": "s9 o Sair antes das Instruções",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
-   "para": "  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n"
+   "de": "    if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n    if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
+   "para": "    if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n    if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n"
   },
   {
    "nome": "s10 o Mapeamento sem o Sair",

@@ -1,0 +1,344 @@
+{
+ "origem": "Separar pela posição — as telas (05/12 — passos 1+2 do WMS, parte (b2), docs/NORTE-WMS.md: \"ler a posição, e aí sim ler o produto\")",
+ "testes": [
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a posição sem perguntar ao servidor",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    cod = r.endereco ? r.endereco.codigo : null;",
+   "para": "    cod = r.endereco ? lido : null;"
+  },
+  {
+   "nome": "t2 o EAN da linha não reconhece",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " || (x.ln.ean && String(x.ln.ean).trim() === lido));",
+   "para": ");"
+  },
+  {
+   "nome": "t3 um produto só na posição não vai pro servidor conferir",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (bate.length === 1 || (!bate.length && aqui.length === 1))",
+   "para": "if (bate.length === 1)"
+  },
+  {
+   "nome": "t4 É este sem bipar o produto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (x && !lido) { dizer('msgBipe', 'Bipe o produto (ou digite o SKU) antes de escolher', 'alerta'); $('fProd').focus(); }\n    else if (x) escolher(x, lido);",
+   "para": "    if (x) escolher(x, lido || x.ln.sku);"
+  },
+  {
+   "nome": "t5 mais do que a lista manda tirar ali",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!sr && q > sel.resta) { dizer(",
+   "para": "  if (false) { dizer("
+  },
+  {
+   "nome": "t6 o código do bipe muda a cada tentativa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod };",
+   "para": "lido: sr ? sr.lido : sel.lido, qtd: q, envio: 'sep-x' + Math.random().toString(36).slice(2, 12) };"
+  },
+  {
+   "nome": "t7 confirmou tirar a pessoa e não manda quem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;\n",
+   "para": ""
+  },
+  {
+   "nome": "t8 a posição com outra pessoa não pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t9 o produto errado não volta pro bipe do produto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (j.lido_errado) { $('confirma').hidden = true; escolhido = null; $('fProd').value = ''; $('fProd').focus(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "t10 a foto some depois do bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if ('img' in ln || 'loc_bling' in ln) extras[",
+   "para": "if (true) extras["
+  },
+  {
+   "nome": "t11 a posição acabou sem dizer a próxima",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (px.length) aviso += ' · próxima posição: ' + px.join(', '); }",
+   "para": "}"
+  },
+  {
+   "nome": "t12 a lista concluída sem fechar o bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo); return; }",
+   "para": "    if (false) {}"
+  },
+  {
+   "nome": "t13 o recarregar não abre a lista de novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (m) abrirLista(decodeURIComponent(m[1])); else carregarListas();",
+   "para": "  carregarListas();"
+  },
+  {
+   "nome": "t14 encerrar sem confirmar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!confirm(txt)) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "t15 a sessão que caiu não recarrega",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); const x",
+   "para": "  if (r.status === 401) { const x"
+  },
+  {
+   "nome": "t16 o filtro de marketplace não vai",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "await api('/separar-criar', { mkt: $('fMkt').value });",
+   "para": "await api('/separar-criar', { mkt: '' });"
+  },
+  {
+   "nome": "t17 o nada pra separar dito como erro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "e.resposta && e.resposta.vazio ? 'alerta' : 'erro');",
+   "para": "'erro');"
+  },
+  {
+   "nome": "t18 o Bling que falhou não é dito",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;\n",
+   "para": ""
+  },
+  {
+   "nome": "r1 a tela com o ✅ Aprovar pra todo mundo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "{ admin: typeof ctx.souAdmin === 'function' && ctx.souAdmin(quem) === true }",
+   "para": "{ admin: true }"
+  },
+  {
+   "nome": "p1 o 📍 Pela posição também na AMB",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if (WMS_LIGADO && document.getElementById('svPos'))",
+   "para": "if (document.getElementById('svPos'))"
+  },
+  {
+   "nome": "p2 o 📍 Pela posição sumiu da gaveta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    <a class=\"svbtn\" id=\"svPos\"",
+   "para": "    <a class=\"svbtn\" id=\"svPosX\""
+  },
+  {
+   "nome": "m1 o Separar fora do menu (e da tela de entrar)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n",
+   "para": ""
+  },
+  {
+   "nome": "m2 o Separar na barra de toda tela",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "itensDe(telas.filter((t) => t[4] !== 'cel' || t[0] === atual))",
+   "para": "itensDe(telas)"
+  },
+  {
+   "nome": "m3 o Separar nunca na barra, nem na tela dele",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "t[4] !== 'cel' || t[0] === atual",
+   "para": "t[4] !== 'cel'"
+  },
+  {
+   "nome": "c1 criar mostra o resumo (sem a foto e o local do Bling)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    try { l = (await api('/separar-lista?id=' + encodeURIComponent(r.lista.id))).lista; } catch (e) { /* (sem ela: o resumo — a lista já foi criada) */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a etiqueta nova recusada deixa a de antes valendo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  posAtual = null; escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; $('campoProd').hidden = true;",
+   "para": "  escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; $('campoProd').hidden = true;"
+  },
+  {
+   "nome": "c3 a resposta velha da etiqueta vale",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta",
+   "para": "    /* (bipou outra etiqueta"
+  },
+  {
+   "nome": "c4 o Enter ou o ✓ Tirar tiram a pessoa sem a pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;",
+   "para": "  if (ocupada) corpo.tirar = ocupada;"
+  },
+  {
+   "nome": "c5 com a peça no ar, os botões mexem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado && a !== 'sair') return;",
+   "para": ""
+  },
+  {
+   "nome": "c6 voltar e bipar de novo: código novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  envio = sr ? sr.envio : 'sep-'",
+   "para": "  envio = 'sep-'"
+  },
+  {
+   "nome": "c7 a lista concluída com aviso dita como ok",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo);",
+   "para": "dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', 'ok');"
+  },
+  {
+   "nome": "c8 a etiqueta conferida no meio de um bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado) return esperarResposta('fPos');\n  if (!lido || !listaAtual) return;",
+   "para": "  if (!lido || !listaAtual) return;"
+  },
+  {
+   "nome": "d1 o bipe sem resposta esquecido quando outro dá certo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    delete semResposta[kb];   /* (este bipe teve resposta",
+   "para": "    for (const k in semResposta) delete semResposta[k];   /* (este bipe teve resposta"
+  },
+  {
+   "nome": "d2 o bipe novo do produto não invalida o escolhido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('confirma').hidden = true; $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
+   "para": "  if (!posicaoConfere()) return;"
+  },
+  {
+   "nome": "d3 a lista atrasada toma o lugar da aberta depois",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (vez !== vezLista) return; dizer('msgListas', ''); mostrarLista(r.lista); }",
+   "para": "dizer('msgListas', ''); mostrarLista(r.lista); }"
+  },
+  {
+   "nome": "e1 o 5xx ou a resposta sem corpo diz 'não tirou' e troca o código",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));",
+   "para": "const semSaber = e.semRede;"
+  },
+  {
+   "nome": "e2 o 5xx com o corpo vira decisão",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(!e.resposta || e.status >= 500));",
+   "para": "(!e.resposta));"
+  },
+  {
+   "nome": "e3 a resposta sem o corpo vira decisão",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(!e.resposta || e.status >= 500));",
+   "para": "(e.status >= 500));"
+  },
+  {
+   "nome": "e4 a sessão que caiu vira 'não dá pra saber'",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const semSaber = e.semRede || (e.status !== 401 && (",
+   "para": "const semSaber = e.semRede || (("
+  },
+  {
+   "nome": "e5 o erro da sessão sem o status",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "x.status = 401; throw x; }",
+   "para": "throw x; }"
+  },
+  {
+   "nome": "e6 o erro do servidor sem o status",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "x.resposta = j; x.status = r.status; throw x; }",
+   "para": "x.resposta = j; throw x; }"
+  },
+  {
+   "nome": "e7 a mensagem do 'não dá pra saber' diz 'não tirou'",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '",
+   "para": "semSaber ? 'Não tirou: ' + e.message + ' — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '"
+  },
+  {
+   "nome": "f1 a repetição vai com a quantidade do campo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  const q = sr ? sr.q : Number(($('fQtd')",
+   "para": "  const q = Number(($('fQtd')"
+  },
+  {
+   "nome": "f2 a repetição vai com o código lido novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "lido: sr ? sr.lido : sel.lido, qtd: q",
+   "para": "lido: sel.lido, qtd: q"
+  },
+  {
+   "nome": "f3 a guarda sem o código lido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "semResposta[kb] = { q, envio: cod, lido: corpo.lido }; const f",
+   "para": "semResposta[kb] = { q, envio: cod }; const f"
+  },
+  {
+   "nome": "f4 o campo da quantidade editável na repetição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'\"' + (sr ? ' readonly' : '') + '>'",
+   "para": "'\"' + '>'"
+  },
+  {
+   "nome": "f5 a repetição passa da conta da lista sem ser igual",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!sr && q > sel.resta) { dizer(",
+   "para": "  if (q > sel.resta) { dizer("
+  },
+  {
+   "nome": "f6 o campo continua editável logo sem a resposta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (f) { f.value = String(q); f.readOnly = true; } }",
+   "para": "if (f) { f.value = String(q); } }"
+  },
+  {
+   "nome": "g1 a etiqueta bipada com a peça no ar fica no campo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "function esperarResposta(campo){ $(campo).value = campo === 'fPos' ? (posAtual || '') : '';",
+   "para": "function esperarResposta(campo){"
+  },
+  {
+   "nome": "g2 a etiqueta com a peça no ar é ignorada calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado) return esperarResposta('fPos');",
+   "para": "  if (ocupado) return;"
+  },
+  {
+   "nome": "g3 o produto com a peça no ar é ignorado calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado) return esperarResposta('fProd');",
+   "para": "  if (ocupado) return;"
+  },
+  {
+   "nome": "g4 o produto se escolhe com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('confirma').hidden = true; $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
+   "para": "  $('confirma').hidden = true; $('pergunta').hidden = true;"
+  },
+  {
+   "nome": "g5 o ✓ Tirar sai com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!escolhido || !posAtual || ocupado) return;\n  if (!posicaoConfere()) return;",
+   "para": "  if (!escolhido || !posAtual || ocupado) return;"
+  },
+  {
+   "nome": "g6 o É este com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (!posicaoConfere()) return;\n    const x",
+   "para": "    const x"
+  },
+  {
+   "nome": "g7 o Não tem aqui com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (a === 'nao-tem') { if (!posicaoConfere()) return; const x",
+   "para": "  else if (a === 'nao-tem') { const x"
+  },
+  {
+   "nome": "g8 o campo confere sem olhar o que ele mostra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (v === posAtual) return true;",
+   "para": "  return true;"
+  }
+ ]
+}

@@ -69,8 +69,8 @@
   {
    "nome": "t11 sem a divisória entre os botões",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "itens.join('<i aria-hidden=\"true\"></i>')",
-   "para": "itens.join('')"
+   "de": ".join('<i aria-hidden=\"true\"></i>')",
+   "para": ".join('')"
   },
   {
    "nome": "t12 o Checkout Offline vira Painel de novo",
@@ -87,8 +87,8 @@
   {
    "nome": "u1 a ordem velha (Endereços antes do Mapeamento de Estoque)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
-   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
+   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
+   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
   },
   {
    "nome": "u2 o Checkout Offline antes dos Endereços",
@@ -117,7 +117,7 @@
   {
    "nome": "u6 o botão sem a lista das telas",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "    '<div>' + itens.join('') + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>';",
+   "de": "    '<div>' + itensDe(telas).join('') + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>';",
    "para": "    '<div><small>WMS ' + VERSAO_TEXTO + '</small></div></details>';"
   },
   {

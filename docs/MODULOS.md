@@ -281,3 +281,5 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/pdf-etiquetas.js` — PDF das etiquetas do galpão (uma por página, do tamanho do rolo).
 - `lib/checkout/painel/planilha-xlsx-fotos.js` — planilha .xlsx com a foto do produto em cada linha (Plano de Compra).
 - `lib/checkout/painel/planta-galpao.html` — a planta do galpão desenhada, com um botão por prédio (gerada por `scripts/gerar-planta-tela.js` — não editar à mão).
+- `lib/checkout/painel/separar.html` — a tela 📦 Separar pela posição (05/12, `docs/NORTE-WMS.md`): as listas, a lista na ordem de andar e o bipe (a posição, o produto, a quantidade), no celular com a câmera.
+- `lib/checkout/painel/separar.js` — monta a tela 📦 Separar pela posição com a marca da empresa e a câmera do Mapeamento.
