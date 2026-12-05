@@ -22,7 +22,7 @@ const CE = require('../lib/checkout/config-empresa');
 const D = require('../lib/checkout/rotas-galpao-desligado');
 
 const EMPRESAS = [['girassol', 'girassol-backup-offline'], ['amb', 'amb-checkout-offline'], ['good', 'good-checkout-offline']];
-const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos'];   /* 02/12: o SKU/EAN repetido entre as duas empresas */
+const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-separacao', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos'];   /* 02/12: o SKU/EAN repetido entre as duas empresas; 05/12: a separação pela posição (na ordem em que a operação monta) */
 let _fim = false;
 process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o teste saiu antes do fim'); process.exitCode = 1; } });
 
@@ -34,7 +34,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     assert.strictEqual(CE.configCheckout('nova', { registro: regNova }).galpao, true, 'a convenção é LIGADO: empresa nova entra no galpão do grupo sem declarar nada'); }
 
   /* ═══ B — a peça "desligado" ═══ */
-  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar'], 'os três começos de caminho do WMS');
+  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'], 'os começos de caminho do WMS (05/12: a separação pela posição)');
   const PREF = '/amb-checkout-offline';
   const json = (res, st, obj) => { res.st = st; res.obj = obj; };
   const sessoes = [];
@@ -62,7 +62,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
   /* TODAS as rotas que as três peças do WMS atendem caem no "desligado" (rota nova do WMS com outro começo = este teste avisa) */
   const rotasWms = [];
   for (const p of PECAS_WMS) for (const m of fs.readFileSync(path.join(raiz, 'lib/checkout', p + '.js'), 'utf8').matchAll(/prefixo \+ '(\/[a-z-]+)'/g)) if (!rotasWms.includes(m[1])) rotasWms.push(m[1]);
-  assert.ok(rotasWms.length >= 15 && ['/enderecos-gerar', '/localizacao-definir', '/localizacao-mover', '/galpao-aprovar-aplicar'].every((r) => rotasWms.includes(r)), 'não achei as rotas das peças do WMS (o jeito de declarar mudou?): ' + rotasWms);
+  assert.ok(rotasWms.length >= 15 && ['/enderecos-gerar', '/localizacao-definir', '/localizacao-mover', '/galpao-aprovar-aplicar', '/separar-bipar', '/separar-criar'].every((r) => rotasWms.includes(r)), 'não achei as rotas das peças do WMS (o jeito de declarar mudou?): ' + rotasWms);
   for (const r of rotasWms) for (const metodo of ['GET', 'POST']) {
     const caminho = PREF + r + (/-$/.test(r) ? 'qualquer' : '');
     const x = await pedir(peca, metodo, caminho + (metodo === 'GET' ? '?codigo=A-02-01-01' : ''), 'ok');
@@ -89,7 +89,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
       if (e.isDirectory()) { if (e.name !== 'painel' && e.name !== 'node_modules') olhar(path.join(dir, e.name)); continue; }
       if (!/\.js$/.test(e.name) || donas.has(e.name)) continue;
       const t = fs.readFileSync(path.join(dir, e.name), 'utf8');
-      for (const m of t.matchAll(/['"`]\/(?:enderecos|localizacao|galpao-aprovar)(?:-[a-z-]*)?['"`?]/g)) achou.push(path.relative(raiz, path.join(dir, e.name)) + ' ' + m[0]);
+      for (const m of t.matchAll(/['"`]\/(?:enderecos|localizacao|galpao-aprovar|separar)(?:-[a-z-]*)?['"`?]/g)) achou.push(path.relative(raiz, path.join(dir, e.name)) + ' ' + m[0]);
     } };
     olhar(path.join(raiz, 'lib', 'checkout'));
     for (const [, pasta] of EMPRESAS) olhar(path.join(raiz, pasta));
@@ -123,7 +123,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
       assert.deepStrictEqual(montou, ['girassol-backup-offline', 'good-checkout-offline'].flatMap((pasta) => PECAS_WMS.map((p) => p + ' /' + pasta)), 'com a ficha de hoje, as três peças do WMS só são montadas pra Girassol e pra GOOD — pra AMB, NENHUMA');
       assert.deepStrictEqual(desligou, ['/amb-checkout-offline AMBTotal'], 'a peça "desligado" entra só na AMB, com o prefixo e o nome DELA');
       /* pela operação inteira da AMB: os caminhos do WMS respondem "desligado" (e não chegam nas outras peças dela) */
-      for (const [metodo, r] of [['GET', '/localizacao-tudo'], ['POST', '/localizacao-definir'], ['POST', '/localizacao-mover'], ['POST', '/enderecos-gerar'], ['POST', '/galpao-aprovar-aplicar'], ['GET', '/enderecos-planta']]) {
+      for (const [metodo, r] of [['GET', '/localizacao-tudo'], ['POST', '/localizacao-definir'], ['POST', '/localizacao-mover'], ['POST', '/enderecos-gerar'], ['POST', '/galpao-aprovar-aplicar'], ['GET', '/enderecos-planta'], ['GET', '/separar-listas'], ['POST', '/separar-bipar']]) {
         const x = await pedir(ops.amb, metodo, PREF + r, 'ok');
         assert.deepStrictEqual([x.pegou, x.st, x.obj && x.obj.desligado], [true, 404, true], 'AMB ' + metodo + ' ' + r + ': tinha que responder "desligado"');
       }

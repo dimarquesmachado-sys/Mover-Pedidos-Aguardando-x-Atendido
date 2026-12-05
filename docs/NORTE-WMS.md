@@ -15,7 +15,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 | # | Passo | Estado |
 |---|---|---|
-| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | 🔄 (a) as peças · ⬜ (b) as rotas e as telas |
+| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · 🔄 (b1) as rotas · ⬜ (b2) as telas |
 | 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ⬜ (b) |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
@@ -80,6 +80,12 @@ recontar — sai da conta de onde tirar até alguém contar de novo.
 **Entrega**: (a) as peças — o `separar` da contagem e as listas (`lib/galpao-separacao`: de onde tirar, a reserva, o bipe,
 "não tem aqui", cancelar e encerrar), com testes; (b) as rotas e as telas — a lista no painel com as posições e a tela de
 separar no celular (bipar a posição, o produto, "não tem aqui").
+(b1) as rotas (`lib/checkout/rotas-galpao-separacao`): a lista nasce dos pedidos da separação de hoje (o filtro de
+marketplace); o bipe recebe a etiqueta da posição e o produto LIDOS (o SKU dele ou um EAN dele — o do pedido ou um do
+índice do catálogo: o EAN só confirma o produto que a lista mandou pegar); a posição que está com outra pessoa no 📍
+Mapeamento recusa até quem separa confirmar que tira ela; depois de cada peça, a foto do Bling daquela contagem e — só
+quando a posição fica sem o produto — a localização no Bling (a cada peça seria uma gravação à toa). A AMB (WMS desligado)
+responde "desligado" também aqui.
 
 ## Anotado (fora dos passos)
 

@@ -1,0 +1,176 @@
+{
+ "origem": "Separar pela posição — as rotas (05/12 — passos 1+2 do WMS, parte (b), docs/NORTE-WMS.md: \"ler a posição, e aí sim ler o produto\")",
+ "testes": [
+  "scripts/teste-galpao-separacao-rotas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 sem sessão passa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n    const quem = String(sess.nome || sess || '');",
+   "para": "    const quem = String((sess && sess.nome) || 'x');"
+  },
+  {
+   "nome": "r2 o filtro de marketplace não vai pra separação de hoje",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const sep = await ctx.montarSeparacaoPorPedido(mkt && mkt !== 'todos' ? mkt : null);",
+   "para": "const sep = await ctx.montarSeparacaoPorPedido(null);"
+  },
+  {
+   "nome": "r3 os pedidos vão sem o id",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "sep.pedidos.map((x) => ({ id: x.id, numero:",
+   "para": "sep.pedidos.map((x) => ({ numero:"
+  },
+  {
+   "nome": "r4 nada pra separar responde 200",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "r.st || (r.vazio || r.planta ? 409 :",
+   "para": "r.st || (r.planta ? 409 :"
+  },
+  {
+   "nome": "r5 as listas vão com as linhas",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "responder(res, { ok: true, listas: r.listas.map(leve) })",
+   "para": "responder(res, { ok: true, listas: r.listas })"
+  },
+  {
+   "nome": "r6 a lista sem a foto e o local do Bling",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (r.ok) for (const ln of r.lista.linhas) { ln.img = fotoDe(ln.sku); ln.loc_bling = locDoBling(ln.sku); }\n",
+   "para": ""
+  },
+  {
+   "nome": "r7 o produto errado tira mesmo assim",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (eLido) { json(res, 400, { ok: false, lido_errado: true, erro: eLido }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r8 o SKU com caixa diferente não confirma",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (chaveSku(l) === ln.chave) return null;",
+   "para": "    if (l === ln.sku) return null;"
+  },
+  {
+   "nome": "r9 o EAN do índice não confirma",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "|| eansDe(ln.sku).has(l)) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "r10 o EAN do pedido não confirma",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if ((ln.ean && String(ln.ean).trim() === l) || eansDe",
+   "para": "if ((false) || eansDe"
+  },
+  {
+   "nome": "r11 a etiqueta da posição sem o cadastro",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    const ps = posicao(body.endereco);\n    if (ps.erro) { json(res, ps.st, { ok: false, erro: ps.erro }); return true; }\n    const v = listas().ver({ id });",
+   "para": "    const ps = { codigo: String(body.endereco || '') };\n    const v = listas().ver({ id });"
+  },
+  {
+   "nome": "r12 a posição com outra pessoa não segura",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!confirmou) { json(res, 409,",
+   "para": "      if (false) { json(res, 409,"
+  },
+  {
+   "nome": "r13 a confirmação de outra empresa vale",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": " && String(c.empresa || '') === x.empresa));",
+   "para": " ));"
+  },
+  {
+   "nome": "r14 quem foi tirado não fica sabendo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (r.ok && oc.length) Pres.tomar(oc.map((x) => x.codigo), pessoa);\n",
+   "para": ""
+  },
+  {
+   "nome": "r15 quem está na posição não fica sabendo do número novo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    Pres.lancou([ps.codigo], { empresa: EU, quem, agora: agora() });",
+   "para": ""
+  },
+  {
+   "nome": "r16 a repetição chama o depois de novo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!r.ok || r.repetido) return responder(res, r);",
+   "para": "    if (!r.ok) return responder(res, r);"
+  },
+  {
+   "nome": "r17 o depois sem saber que esvaziou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "esvaziou: !r.item })",
+   "para": "esvaziou: false })"
+  },
+  {
+   "nome": "r18 o depois que estoura derruba o bipe",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }",
+   "para": "    catch (e) { throw e; }"
+  },
+  {
+   "nome": "r19 a referência vaza na resposta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    delete r.referencia;\n",
+   "para": ""
+  },
+  {
+   "nome": "r20 o st vaza no corpo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const c = Object.assign({}, r); delete c.st; json(res, st, c);",
+   "para": "json(res, st, r);"
+  },
+  {
+   "nome": "r21 o não tem aqui sem o cadastro da posição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      return responder(res, listas().naoTem({ id: String(body.id || ''), endereco: ps.codigo,",
+   "para": "      return responder(res, listas().naoTem({ id: String(body.id || ''), endereco: body.endereco,"
+  },
+  {
+   "nome": "r22 a lista na pasta de outra empresa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "criarListas({ arquivo: path.join(CACHE_DIR, 'galpao-separacao.json'),",
+   "para": "criarListas({ arquivo: path.join(CACHE_DIR, '..', 'galpao-separacao.json'),"
+  },
+  {
+   "nome": "r23 cancelar encerra",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "return responder(res, listas().cancelar({",
+   "para": "return responder(res, listas().encerrar({"
+  },
+  {
+   "nome": "l1 a localização sobe a cada peça tirada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "o && o.esvaziou ? blingDaResposta(o.sku, o.quem) : Promise.resolve(null)",
+   "para": "blingDaResposta(o.sku, o.quem)"
+  },
+  {
+   "nome": "l2 a separação sem a foto do Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", referenciaDaResposta(o && o.referencia)]);",
+   "para": ", Promise.resolve(null)]);"
+  },
+  {
+   "nome": "s1 a separação de hoje sem o id do pedido",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "      lista.push({ id, numero: snap.numero || id,",
+   "para": "      lista.push({ numero: snap.numero || id,"
+  },
+  {
+   "nome": "o1 a operação não passa pela separação",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasGalpaoSeparacao(req, res, urlObj, method)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "r24 o bipe recusado tira quem estava na posição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (r.ok && oc.length) Pres.tomar(",
+   "para": "    if (oc.length) Pres.tomar("
+  }
+ ]
+}

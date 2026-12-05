@@ -42,7 +42,10 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   '/localizacao-historico', '/localizacao-desfazer',
   /* 04/12: a versão do WMS no ar (o número e a marca dos arquivos) — a tela do estoquista pergunta pra se atualizar sozinha
      quando sai versão nova; nada de produto, preço, pedido nem cliente */
-  '/localizacao-versao']);
+  '/localizacao-versao',
+  /* 05/12: a separação pela posição — as listas (os pedidos, os produtos, de qual posição tirar e quanto); é o estoquista
+     quem separa. Nada de preço, cliente nem da referência da aprovação */
+  '/separar-listas', '/separar-lista']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 
