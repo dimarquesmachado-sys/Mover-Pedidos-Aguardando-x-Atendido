@@ -600,6 +600,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual([r.st, r.corpo.item.master, item(gira, 'A-01-01-02', 'MST-1').master], [200, true, true], 'a daqui');
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: 'sim' });
     assert.deepStrictEqual([r.st, 'master' in item(gira, 'A-01-01-02', 'MST-1')], [200, false], 'só true marca; contar de novo sem a marca tira');
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: false });
+    assert.deepStrictEqual([r.st, item(gira, 'A-01-01-02', 'MST-1').master], [200, false], '(passo 3b) o não respondido chega e fica');
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 4, master: true, empresa: 'good' });
     assert.deepStrictEqual([r.st, r.corpo.empresa, item(good, 'A-01-01-02', 'MST-G').master], [200, 'good', true], 'a da vizinha, na contagem dela');
     /* 05/12 (passo 3b) — quantas peças em cada caixa: chega na contagem (a daqui e a da vizinha), o que não fecha em caixas é 400, e

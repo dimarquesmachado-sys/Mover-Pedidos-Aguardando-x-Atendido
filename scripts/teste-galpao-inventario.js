@@ -592,7 +592,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* contei gravando; abriu o G-03 no meio */
     const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir', rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '5';
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qmasterN').checked = true; t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '5';
     const g = t.caixa.gravarContei(0); await folga();
     t.caixa.abrirPredio('G-03');
     const n0 = t.pedidos.length;
@@ -602,7 +602,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* e quando a gravação FALHA depois que ele saiu: o erro em cima, dizendo de qual posição */
     const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir', rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: false, erro: 'Bling fora' }) } }); await folga();
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '5';
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qmasterN').checked = true; t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '5';
     const g = t.caixa.gravarContei(0); await folga();
     t.caixa.abrirPredio('G-03');
     t.pedidos.find((p) => p.caminho === '/localizacao-definir').soltar(); await g; await folga();
@@ -667,12 +667,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   { /* contei gravando na A-02-01-02; foi pra G-03-02-01 e mandou outro contei antes de o 1º voltar: o 2º NÃO foi — avisa (não some calado); depois vai */
     const t = montar({ segurar: (p) => p.caminho === '/localizacao-definir' && p.corpo.codigo === 'A-02-01-02', rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
-    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '5';
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qmasterN').checked = true; t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '5';
     const g1 = t.caixa.gravarContei(0); await folga();
     const g1b = t.caixa.gravarContei(0); await g1b;
     assert.strictEqual(t.el('msgIr').textContent, '', 'Enter de novo na MESMA tela: calado, como sempre');
     t.clicar({ acao: 'abrir', end: 'G-03-02-01' }); await folga();
-    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '9';
+    t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qmasterN').checked = true; t.el('local').querySelector('.item[data-i="0"] .sub').querySelector('.qc').value = '9';
     await t.caixa.gravarContei(0);
     assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/localizacao-definir').length, /^⏳ ainda gravando o lançamento anterior — este NÃO foi/.test(t.el('msgIr').textContent)], [1, true]);
     t.pedidos.find((p) => p.caminho === '/localizacao-definir').soltar(); await g1; await folga();
@@ -971,7 +971,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       ['⚠️ "7898964351701" está nas DUAS empresas — toque na de quem é a peça:', 2, true, true], esc1.slice(0, 400));
     t.clicar({ acao: 'escolher', r: '1' }); await folga();
     assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Base Gimpo</div>'), 'a escolhida no card');
-    t.el('fQtd').value = '2'; await t.caixa.lancar(); await folga();
+    t.el('fMasterN').checked = true; t.el('fQtd').value = '2'; await t.caixa.lancar(); await folga();
     assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => [p.corpo.sku, p.corpo.empresa]), [['801-B', 'good']], 'lança na dona escolhida');
     /* no "onde está" (o campo de cima): a pergunta no lugar do produto — nada de produto antes de escolher */
     const prodAntes = n('/localizacao-produto');
@@ -1011,14 +1011,19 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     const h = t.el('local').innerHTML;
     assert.ok(h.includes('por Adriano<span class="tag-master" title="caixa master fechada">📦 caixa master de 3</span></div>') && (h.match(/tag-master/g) || []).length === 1, 'o selo na posição, só no que é master (com as peças por caixa)');
-    assert.ok(HTML.includes('label.master-marca input[type=checkbox]{width:20px;height:20px;margin:0;padding:0;flex:none;') && HTML.indexOf('label.master-marca input[type=checkbox]') > HTML.indexOf('.forma input{width:150px}'), 'a caixinha não vira campo (a regra vem depois das de input)');
-    assert.ok(HTML.includes('  .forma label.master-marca{order:1;flex:1 1 100%;margin-top:0}') && HTML.includes('    .forma label.master-marca{order:0;flex:1 1 100%}'), 'no computador, a linha de baixo (o Salvar do lado do campo); no celular, a linha dela antes do Salvar');
+    assert.ok(HTML.includes('.master-marca input[type=radio]{width:20px;height:20px;margin:0;padding:0;flex:none;') && HTML.indexOf('.master-marca input[type=radio]') > HTML.indexOf('.forma input{width:150px}'), 'o Sim e o Não não viram campo (a regra vem depois das de input)');
+    assert.ok(HTML.includes('  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}') && HTML.includes('    .forma .master-marca{order:0;flex:1 1 100%} .forma .master-marca label{flex:none}'), 'no computador, a linha de baixo (o Salvar do lado do campo); no celular, a linha dela antes do Salvar');
     const corpos = () => t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo);
     t.clicar({ acao: 'abrirc' }, itemDe(0));
     t.clicar({ acao: 'abrirc' }, itemDe(1));
     const PC = '<label class="por-caixa" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>';
-    assert.deepStrictEqual([subDe(t, 0).querySelector('.ct').innerHTML.includes('<input type="checkbox" class="qmaster" checked> 📦 caixa master fechada</label>' + PC),
-      subDe(t, 1).querySelector('.ct').innerHTML.includes('<input type="checkbox" class="qmaster"> 📦 caixa master fechada</label>' + PC)], [true, true], 'já marcada só onde o contado é master; as peças por caixa logo depois');
+    const PERG = (nome, resp, ids) => '<div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?' +
+      '<label><input type="radio" name="' + nome + '"' + (ids ? ' id="' + ids[0] + '"' : ' class="qmaster"') + (resp === true ? ' checked' : '') + '> Sim</label>' +
+      '<label><input type="radio" name="' + nome + '"' + (ids ? ' id="' + ids[1] + '"' : ' class="qmasterN"') + (resp === false ? ' checked' : '') + '> Não</label></div>';
+    assert.deepStrictEqual([subDe(t, 0).querySelector('.ct').innerHTML.includes(PERG('qmr0', true) + PC), subDe(t, 1).querySelector('.ct').innerHTML.includes(PERG('qmr1') + PC)], [true, true],
+      '(passo 3b) a pergunta Sim/Não: já respondida "Sim" onde o contado é master, sem resposta onde não foi respondida; as peças por caixa logo depois');
+    { const nao = vm.runInContext("perguntaMaster('qmr5', false)", t.caixa);
+      assert.ok(nao.includes('<input type="radio" name="qmr5" class="qmasterN" checked> Não') && !nao.includes('class="qmaster" checked'), '(passo 3b) o Não de antes já vem marcado'); }
     /* 05/12 (passo 3b) — quantas peças em cada caixa: a desta posição já vem; o total fecha em caixas inteiras; sem ela, não vai */
     assert.deepStrictEqual([subDe(t, 0).querySelector('.qpc').value, subDe(t, 1).querySelector('.qpc').value], ['3', ''], 'a desta posição já vem preenchida');
     const nDef = () => corpos().length;
@@ -1030,33 +1035,48 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([nDef(), subDe(t, 0).querySelector('[data-mc]').textContent], [0, '⚠️ quantas peças vêm em cada caixa master? (de 2 a 9999)'], 'caixa de 1 não é caixa');
     subDe(t, 0).querySelector('.qpc').value = '3'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     subDe(t, 1).querySelector('.qc').value = '3'; t.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
+    assert.deepStrictEqual([nDef(), subDe(t, 1).querySelector('[data-mc]').textContent], [1, '⚠️ responda: está em 📦 caixa master fechada? (Sim ou Não)'], '(passo 3b) sem responder: não vai');
+    subDe(t, 1).querySelector('.qmasterN').checked = true; t.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
     /* marcar a caixinha mostra o campo e traz a última conhecida do produto (o quadro aberto de novo: a posição recarregou) */
     t.clicar({ acao: 'abrirc' }, itemDe(1));
     assert.strictEqual(subDe(t, 1).querySelector('.por-caixa').hidden, true, 'desmarcada: o campo fica escondido');
-    subDe(t, 1).querySelector('.qmaster').checked = true; subDe(t, 1).querySelector('.qmaster').ouvintes.change(); await folga();
+    subDe(t, 1).querySelector('.qmasterN').checked = true; subDe(t, 1).querySelector('.qmasterN').ouvintes.change(); await folga();
+    assert.strictEqual(subDe(t, 1).querySelector('.por-caixa').hidden, true, 'o Não: o campo continua escondido');
+    subDe(t, 1).querySelector('.qmasterN').checked = false; subDe(t, 1).querySelector('.qmaster').checked = true; subDe(t, 1).querySelector('.qmaster').ouvintes.change(); await folga();
     assert.deepStrictEqual([subDe(t, 1).querySelector('.por-caixa').hidden, subDe(t, 1).querySelector('.qpc').value, t.pedidos.some((p) => p.url.includes('/localizacao-produto?sku=LIXA-80'))], [false, '4', true], 'a última conhecida do produto');
     subDe(t, 1).querySelector('.qc').value = '8'; t.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
     subDe(t, 0).querySelector('.qmaster').checked = true; subDe(t, 0).querySelector('.qc').value = '0'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
-    assert.deepStrictEqual(corpos(), [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 6, master: true, por_caixa: 3 }, { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 3 }, { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 8, master: true, por_caixa: 4 },
-      { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }], 'marcada vai, com as peças por caixa; desmarcada não; o 0 (não tem nada) nunca leva');
+    assert.deepStrictEqual(corpos(), [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 6, master: true, por_caixa: 3 }, { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 3, master: false }, { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 8, master: true, por_caixa: 4 },
+      { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }], 'o Sim vai com as peças por caixa; o Não vai como resposta; o 0 (não tem nada) nunca leva');
     /* o card de lançar: já marcada quando o que está contado aqui é master; marcada vai, desmarcada não */
     t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
-    assert.ok(t.el('escolha').innerHTML.includes('<input type="checkbox" id="fMaster" checked> 📦 caixa master fechada</label><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label></div>'), t.el('escolha').innerHTML.slice(-600));
+    assert.ok(t.el('escolha').innerHTML.includes(PERG('fMasterR', true, ['fMaster', 'fMasterN']) + '<label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label></div>'), t.el('escolha').innerHTML.slice(-600));
     assert.strictEqual(t.el('fPorCaixa').value, '3', 'a desta posição já vem preenchida');
     t.el('fMaster').checked = true; t.el('fQtd').value = '4'; await t.caixa.lancar(); await folga();
     assert.deepStrictEqual([corpos().length, t.el('msgQtd').textContent], [4, '⚠️ 4 peças não fecham caixas de 3 (1 caixa(s) e 1 a mais) — confira, ou conte sem a marca'], 'não fecha em caixas: não vai');
     t.el('fQtd').value = '6'; await t.caixa.lancar(); await folga();
     t.caixa.escolher({ sku: 'LIXA-80', nome: 'Lixa' }); await folga();
-    assert.ok(t.el('escolha').innerHTML.includes('<input type="checkbox" id="fMaster"> 📦 caixa master fechada</label>'));
-    t.el('fMaster').checked = false; t.el('fQtd').value = '5'; await t.caixa.lancar(); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes(PERG('fMasterR', undefined, ['fMaster', 'fMasterN'])));
+    t.el('fMaster').checked = false; t.el('fMasterN').checked = false; t.el('fQtd').value = '5'; await t.caixa.lancar(); await folga();
+    assert.deepStrictEqual([corpos().length, t.el('msgQtd').textContent], [5, '⚠️ responda: está em 📦 caixa master fechada? (Sim ou Não)'], '(passo 3b) sem responder: não vai');
+    t.el('fMasterN').checked = true; t.el('fMasterN').ouvintes.change(); await folga();
+    assert.strictEqual(t.el('msgQtd').textContent, '', 'respondeu: o aviso sai');
+    await t.caixa.lancar(); await folga();
     t.caixa.escolher({ sku: 'LIXA-80', nome: 'Lixa' }); await folga();
     assert.deepStrictEqual([t.el('fPorCaixaR').hidden, t.el('fPorCaixa').value], [true, ''], 'desmarcada: escondido e vazio');
-    t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.el('fMasterN').checked = false; t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
     assert.deepStrictEqual([t.el('fPorCaixaR').hidden, t.el('fPorCaixa').value], [false, '4'], 'marcar traz a última conhecida do produto');
     t.el('fPorCaixa').value = '5'; t.el('fQtd').value = '10'; await t.caixa.lancar(); await folga();   /* (a caixa deste lote é outra: a pessoa muda) */
     t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
     t.el('fMaster').checked = true; t.el('fQtd').value = '0'; await t.caixa.lancar(); await folga();
-    assert.deepStrictEqual(corpos().slice(4).map((c) => [c.sku, c.qtd, c.master, c.por_caixa]), [['DISCO-115', 6, true, 3], ['LIXA-80', 5, undefined, undefined], ['LIXA-80', 10, true, 5], ['DISCO-115', 0, undefined, undefined]], 'o 0 (não tem nada) nunca leva');
+    assert.deepStrictEqual(corpos().slice(4).map((c) => [c.sku, c.qtd, c.master, c.por_caixa]), [['DISCO-115', 6, true, 3], ['LIXA-80', 5, false, undefined], ['LIXA-80', 10, true, 5], ['DISCO-115', 0, undefined, undefined]], 'o Não vai como resposta; o 0 (não tem nada) nunca leva');
+    /* (passo 3b) o 0 ("não tem nada aqui") não pergunta: vai sem resposta */
+    t.caixa.escolher({ sku: 'LIXA-80', nome: 'Lixa' }); await folga();
+    t.el('fMaster').checked = false; t.el('fMasterN').checked = false; t.el('fQtd').value = '0'; await t.caixa.lancar(); await folga();
+    assert.deepStrictEqual(corpos().pop(), { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 0, produto: { nome: 'Lixa' } }, 'o card de lançar: o 0 não pergunta');
+    t.clicar({ acao: 'abrirc' }, itemDe(1));
+    subDe(t, 1).querySelector('.qmaster').checked = false; subDe(t, 1).querySelector('.qmasterN').checked = false; subDe(t, 1).querySelector('.qc').value = '0'; t.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
+    assert.deepStrictEqual(corpos().pop(), { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 0 }, 'a Contagem Total: o 0 não pergunta');
     /* o produto: o selo no lugar que é master */
     t.clicar({ modo: 'bipar' }); t.el('fIr').value = 'DISCO-115'; await t.caixa.ir(); await folga();
     const hp = t.el('produto').innerHTML;
@@ -1096,7 +1116,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
          rótulos dos quadros (contagem e mover) um pouco maiores (13, eram 12) e com 5 pontos de folga até a caixa */
       assert.ok(HTML.includes('\n  .forma label.quem{font-size:13px;line-height:1.3}\n  .forma label.quem input,.forma label.quem select{margin-top:5px}\n') && HTML.indexOf('  .forma label.quem{font-size:13px') > HTML.indexOf('  .quem{font-size:12px;') && !/Quantidade aqui|substitui os/.test(HTML));
       assert.strictEqual(sc.querySelector('.ct').innerHTML, '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
-        '<label class="master-marca" title="Marque se TUDO o que está aqui deste produto está em caixa master fechada"><input type="checkbox" class="qmaster"> 📦 caixa master fechada</label>' +   /* (05/12) */
+        '<div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?<label><input type="radio" name="qmr0" class="qmaster"> Sim</label><label><input type="radio" name="qmr0" class="qmasterN"> Não</label></div>' +   /* (05/12; passo 3b: Sim ou Não) */
         '<label class="por-caixa" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>' +   /* (05/12, passo 3b) */
         '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>');
       assert.deepStrictEqual([sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.qc').focos, sc.querySelector('.bt-mover').hidden], [false, true, 1, false], 'aberta: o quadro no lugar do botão, o foco no campo; o Mover continua botão');
@@ -1134,9 +1154,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* Enter no Contei grava (um ouvinte só, no card); o clique em Salvar também. (Cada gravação redesenha a posição: os
        campos são pegos de novo a cada passo, como no navegador) */
     const s0 = () => subDe(t, 0);
-    s0().querySelector('.qc').value = '5'; assert.strictEqual(tecla(t, 'qc', 0), 1); await folga();
-    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo), [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 5 }]);
-    s0().querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '5'; assert.strictEqual(tecla(t, 'qc', 0), 1); await folga();
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo), [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 5, master: false }]);
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo.qtd), [5, 6]);
     /* campo vazio: avisa no aviso DO Contei, não grava; o do Mover fica quieto */
     s0().querySelector('.qc').value = ''; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
@@ -1194,7 +1214,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(s.querySelector('.mv').innerHTML.includes('<input class="qm"') && s.querySelector('.mv').hidden === false && s.querySelector('.bt-mover').hidden === true);
     /* outra tecla, ou Enter fora de um produto (o campo de bipar, o de lançar), não é com este ouvinte; produto que não existe não quebra */
     const n0 = t.pedidos.length;
-    subDe(t, 9).querySelector('.qc').value = '4'; subDe(t, 9).querySelector('.para').value = 'G-03-02-01'; subDe(t, 9).querySelector('.qm').value = '1';
+    subDe(t, 9).querySelector('.qmasterN').checked = true; subDe(t, 9).querySelector('.qc').value = '4'; subDe(t, 9).querySelector('.para').value = 'G-03-02-01'; subDe(t, 9).querySelector('.qm').value = '1';
     assert.deepStrictEqual([tecla(t, 'qc', 0, 'a'), tecla(t, 'qc', null), tecla(t, 'outro', 0), tecla(t, 'qc', 9), tecla(t, 'para', 9), tecla(t, 'qm', 9)], [0, 0, 0, 0, 0, 0]); await folga();
     assert.strictEqual(t.pedidos.length, n0, 'nada foi mandado');
     /* prédio que a planta não tem (posição cadastrada fora do desenho): o Mover abre com a lista sem prédio escolhido */
@@ -1343,7 +1363,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l67 \(/.test(HTML)); }
+    assert.ok(/· build l68 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1580,7 +1600,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* LANÇOU (os lançamentos da tela): o botão passa a ser o lançamento que a RESPOSTA trouxe, sem perguntar de novo */
     t.el('caixa').hidden = true;   /* (como na página: a caixa nasce escondida) */
     const s0 = () => subDe(t, 0);
-    s0().querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();   /* ✏️ Contagem Total */
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();   /* ✏️ Contagem Total */
     assert.deepStrictEqual([aqui(t), t.el('msgAdd').textContent, gets(t, '/localizacao-desfazer')], [botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 5'), '✅ DISCO-115: 5 em A-02-01-02', 1]);
     await t.caixa.definir('DISCO-115', 3, { nome: 'Disco' }, 'msgQtd'); await folga();   /* o produto novo na posição (bipou, a quantidade, lançar) */
     assert.strictEqual(aqui(t), botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 3'));
@@ -1596,7 +1616,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('caixaNao').ouvintes.click();
 
     /* O BOTÃO pergunta antes (a caixa amarela, o foco no Cancelar): qual lançamento, de quando, e o que volta */
-    s0().querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     const idC = 'C' + srv.n; t.el('caixaNao').focos = 0;
     t.clicar({ acao: 'desfazer-aqui' });
     assert.deepStrictEqual([t.el('caixa').hidden, t.el('caixa').className, t.el('caixaTit').textContent, t.el('caixaSim').textContent, t.el('caixaTxt').innerHTML, posts(t, '/localizacao-desfazer'), t.el('caixaNao').focos],
@@ -1610,7 +1630,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual([posts(t, '/localizacao-desfazer'), aviso(t), aqui(t), t.el('msgAdd').textContent, t.el('msgAdd').className, gets(t, '/localizacao-ver') - v0, gets(t, '/localizacao-tudo') - tu0, t.el('fAdd').focos - f0, t.el('fAdd').focoOpc && t.el('fAdd').focoOpc.preventScroll, gets(t, '/localizacao-desfazer')],
         [[{ id: idC }], 'msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7', null, '↩️ Desfeito — A-02-01-02 volta a ter 7', 'msg ok', 1, 1, 1, true, 2]); }   /* (Codex #1087: desfeito, a lista vem de novo do servidor — o 2º GET) */
     /* (nos outros lançamentos o foco vai pro campo do jeito de sempre — só o desfazer não puxa a tela) */
-    s0().querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.strictEqual(t.el('fAdd').focoOpc, undefined);
     assert.deepStrictEqual([aqui(t), aviso(t)], [botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 6'), null], 'o lançamento seguinte tira o aviso do quadro');
     /* desfeito o último dali, sem mais nada pra desfazer: o botão some; o toque perdido não abre a caixa nem manda nada */
@@ -1621,7 +1641,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 
     /* NÃO DESFEZ (outro lançamento no produto, a aprovação do admin): diz por quê embaixo do campo (e no quadro) e confere com o
        servidor o que ainda dá pra desfazer; a posição não é recarregada */
-    s0().querySelector('.qc').value = '4'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '4'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     { const idC2 = 'C' + srv.n, bom = srv.desfazer, v0 = gets(t, '/localizacao-ver'), g0 = gets(t, '/localizacao-desfazer');
       srv.desfazer = () => ({ ok: false, nada: true, erro: 'não tem lançamento seu pra desfazer' });
       srv.ultimo = lanc('S9', { sku: 'LIXA-80', celulas: [{ endereco: 'A-03-01-02', antes: 4, depois: 0 }] });
@@ -1637,7 +1657,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 
     /* o lançamento VALEU mas a linha do histórico não gravou: o "✅" avisa; no desfazer também */
     srv.semHist = true;
-    s0().querySelector('.qc').value = '2'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    s0().querySelector('.qmasterN').checked = true; s0().querySelector('.qc').value = '2'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
     assert.strictEqual(t.el('msgAdd').textContent, '✅ DISCO-115: 2 em A-02-01-02 · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento');
     t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
     assert.deepStrictEqual([aviso(t), t.el('msgAdd').textContent], ['msg ok|↩️ Desfeito — A-02-01-02 volta a ter 7 · ⚠️ desfez, mas o 🕘 Histórico não registrou', '↩️ Desfeito — A-02-01-02 volta a ter 7 · ⚠️ desfez, mas o 🕘 Histórico não registrou']);
@@ -1720,18 +1740,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     srv.hist = () => ({ ok: true, linhas: [H2, H1], mais: false });
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     { const n0 = urls(t).length;
-      subDe(t, 0).querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      subDe(t, 0).querySelector('.qmasterN').checked = true; subDe(t, 0).querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
       assert.deepStrictEqual([urls(t).slice(n0), hist(t)[1]], [['?limite=100&pular=0'], '2 lançamentos']);
       t.clicar({ acao: 'desfazer-aqui' }); await t.sim(); await folga();
       assert.deepStrictEqual(urls(t).slice(n0), ['?limite=100&pular=0', '?limite=100&pular=0'], 'o desfazer também');
       /* noutra aba, lançar não pede o histórico */
       t.clicar({ modo: 'bipar' }); await folga();
-      subDe(t, 0).querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      subDe(t, 0).querySelector('.qmasterN').checked = true; subDe(t, 0).querySelector('.qc').value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
       assert.strictEqual(urls(t).length, n0 + 2); }
     /* (o recarregar depois de um lançamento usa o filtro que vale, não o que está digitado e não foi aplicado) */
     { t.el('fHist').value = 'pm1'; await t.el('btHist').ouvintes.click(); await folga(); t.el('fHist').value = 'digitado';
       t.clicar({ modo: 'historico' }); await folga(); t.el('fHist').value = 'digitado de novo';
-      const n0 = urls(t).length; subDe(t, 0).querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      const n0 = urls(t).length; subDe(t, 0).querySelector('.qmasterN').checked = true; subDe(t, 0).querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
       assert.deepStrictEqual(urls(t).slice(n0), ['?limite=100&pular=0&q=digitado'], 'lançou: recarrega com o filtro que vale (o da aba aberta), não o que está digitado');
       t.el('fHist').value = ''; await t.el('btHist').ouvintes.click(); await folga(); }
     /* a resposta ATRASADA de um filtro anterior não troca o que o filtro novo já mostrou */
@@ -1753,7 +1773,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const presa = tr.pedidos.find((p) => p.caminho === '/localizacao-desfazer' && !p.corpo);
       assert.ok(presa && presa.soltar, 'a pergunta do abrir a tela está no ar');
       tr.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tr.el('detalhe') }); await folga();
-      subDe(tr, 0).querySelector('.qc').value = '4'; tr.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      subDe(tr, 0).querySelector('.qmasterN').checked = true; subDe(tr, 0).querySelector('.qc').value = '4'; tr.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
       const agora = [naLista(tr), aqui(tr)];
       assert.deepStrictEqual(agora, [['✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 4'], botaoAqui('✏️ Contagem Total de DISCO-115 em A-02-01-02: 7 → 4')]);
       segura = false; presa.soltar(); await folga();
@@ -1907,10 +1927,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         assert.deepStrictEqual([ts.el('pg0').textContent, ts.el('pg1').textContent, ts.el('pd1').textContent], ['184', '31', '2'], 'a de agora, sim'); }
       const corpos = (c) => posts(tv, c);
       /* ✏️ Contagem Total na linha da Girassol: sem dona; na da GOOD: com ela — e a faixa do Bling diz de qual Bling é */
-      subDe(tv, 0).querySelector('.qc').value = '6'; tv.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
-      assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 6 }, '✅ Bling: DISCO-115 → x']);
-      subDe(tv, 1).querySelector('.qc').value = '9'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
-      assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 9, empresa: 'good' }, '✅ Bling da GOOD: DISCO-115 → x']);
+      subDe(tv, 0).querySelector('.qmasterN').checked = true; subDe(tv, 0).querySelector('.qc').value = '6'; tv.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 6, master: false }, '✅ Bling: DISCO-115 → x']);
+      subDe(tv, 1).querySelector('.qmasterN').checked = true; subDe(tv, 1).querySelector('.qc').value = '9'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
+      assert.deepStrictEqual([corpos('/localizacao-definir').pop(), tv.el('bling').textContent], [{ codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 9, master: false, empresa: 'good' }, '✅ Bling da GOOD: DISCO-115 → x']);
       /* o ↩️ Desfazer desse lançamento volta pra dona dele */
       tv.clicar({ acao: 'desfazer-aqui' }); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-desfazer').pop(), { id: 'V' + (srv.n - 1), empresa: 'good' });
@@ -1946,7 +1966,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       for (const r of ['.lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}', '.lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}',
         '.lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}', '.lancar-acao input::placeholder{font-size:14px;font-weight:500}',
         '.lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}']) assert.ok(HTML.includes(r), 'o card de lançar, falta: ' + r);
-      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><label class="master-marca" title="Marque se TUDO o que você contou aqui deste produto está em caixa master fechada"><input type="checkbox" id="fMaster"> 📦 caixa master fechada</label><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — antes dela)');
+      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?<label><input type="radio" name="fMasterR" id="fMaster"> Sim</label><label><input type="radio" name="fMasterR" id="fMasterN"> Não</label></div><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — antes dela)');
       assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden, tv.el('saldoDefeito').textContent], ['/localizacao-saldo?sku=DISCO-115&empresa=good', '31', false, '2'], 'o da GOOD, no Bling dela, com o DEFEITO');
       tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' }); await folga();
       assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && !/Bling agora|Bling da |saldoEscolhido/.test(tv.el('escolha').innerHTML));
@@ -1962,7 +1982,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       await tv.caixa.definir('DISCO-115', 3, Object.assign({ nome: 'Disco da GOOD', ean: '7890000000028', img: '', id: 91 }, GOODC), 'msgQtd'); await folga();
       assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 3, produto: { nome: 'Disco da GOOD', ean: '7890000000028', img: '', id: 91 }, empresa: 'good' });
       /* o Bling da vizinha não subiu: o "Tentar de novo" volta pra ELA */
-      srv.blingRuim = true; subDe(tv, 1).querySelector('.qc').value = '8'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga(); srv.blingRuim = false;
+      srv.blingRuim = true; subDe(tv, 1).querySelector('.qmasterN').checked = true; subDe(tv, 1).querySelector('.qc').value = '8'; tv.clicar({ acao: 'salvarq' }, itemDe(1)); await folga(); srv.blingRuim = false;
       assert.ok(/⚠️ Bling da GOOD: a localização de DISCO-115 NÃO subiu \(caiu\) <button data-acao="resubir" data-sku="DISCO-115" data-empresa="good" data-empresa-nome="GOOD">/.test(tv.el('bling').innerHTML), tv.el('bling').innerHTML);
       tv.clicar({ acao: 'resubir', sku: 'DISCO-115', empresa: 'good', empresaNome: 'GOOD' }); await folga();
       assert.deepStrictEqual([corpos('/localizacao-bling').pop(), tv.el('bling').textContent], [{ sku: 'DISCO-115', empresa: 'good' }, '✅ Bling da GOOD: DISCO-115 → x']);
@@ -2634,7 +2654,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([t.el('quemMais').hidden, t.el('quemMais').innerHTML], [false, '👤 <b>Lucas</b> está com esta posição. Pra lançar, tire-o.'], 'o Adriano vê que ela é do Lucas');
     /* a ✏️ Contagem Total: o servidor recusa → a caixa pergunta; Cancelar = nada gravado, dito no formulário */
     const sb = () => t.el('local').querySelector('.item[data-i="0"] .sub');
-    sb().querySelector('.qc').value = '5';
+    sb().querySelector('.qmasterN').checked = true; sb().querySelector('.qc').value = '5';
     let g = t.caixa.gravarContei(0); await folga();
     assert.deepStrictEqual([defs.length, cx()], [1, [true, '👤 A-02-01-02 está com Lucas', '👤 Sim, tirar Lucas']], 'recusado: a caixa pergunta se tira o Lucas');
     assert.ok(t.el('caixaTxt').innerHTML === '<p>Pra lançar, você tira <b>Lucas</b> da posição — ele recebe um aviso. <b>Confirma?</b></p>', t.el('caixaTxt').innerHTML);
@@ -2643,7 +2663,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     await g;
     /* Sim: manda de novo, tirando AQUELE Lucas; a linha 👤 pede de novo (a posição agora é do Adriano) */
     const p0 = t.pedidos.filter((p) => p.caminho === '/localizacao-presenca').length;
-    sb().querySelector('.qc').value = '5';
+    sb().querySelector('.qmasterN').checked = true; sb().querySelector('.qc').value = '5';
     g = t.caixa.gravarContei(0); await folga();
     est.pres = { outros: [{ quem: 'Lucas', ha_min: 0 }], dono: true, dono_quem: null, tirado_por: null };
     t.el('caixaSim').ouvintes.click(); await g; await folga();
@@ -2676,7 +2696,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     await tirando('o ➡️ Mover da posição', '/localizacao-mover', () => { t.clicar({ acao: 'abrirm' }, itemDe(0)); const s1 = subDe(t, 0); s1.querySelector('.para').value = 'G-03-02-01'; s1.querySelector('.qm').value = '1'; return t.clicar({ acao: 'salvarm' }, itemDe(0)) || Promise.resolve(); }, '➡️ Mover este produto?');
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga();
     t.el('fAdd').value = 'LIXA-80'; await t.caixa.buscarProduto(); await folga();
-    await tirando('o ➕ Lançar', '/localizacao-definir', () => { t.el('fQtd').value = '2'; return t.caixa.lancar(); });
+    await tirando('o ➕ Lançar', '/localizacao-definir', () => { t.el('fMasterN').checked = true; t.el('fQtd').value = '2'; return t.caixa.lancar(); });
     await tirando('o ↩️ Desfazer', '/localizacao-desfazer', () => t.caixa.desfazer({ id: 'L9', tipo: 'contagem', sku: 'DISCO-115', celulas: [{ endereco: 'A-02-01-02', antes: 7, depois: 5 }] })); }
   /* o Lucas: o aviso de quem tirou ele, os números de agora (sem mexer no que ele faz) e o tique a cada 15 s */
   { const est = { pres: { outros: [], dono: true, dono_quem: null, tirado_por: null } };

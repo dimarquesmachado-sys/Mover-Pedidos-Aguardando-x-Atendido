@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l67 (05/12: 📦 quantas peças em cada caixa master — na contagem com a marca, preenchido com a última conhecida; o total fecha em caixas inteiras)
+  LOCALIZAÇÃO (30/11/2026) · build l68 (05/12: 📦 "Caixa master fechada? Sim / Não" — obrigatório em toda contagem com peça; já vem com a resposta de antes desta posição)
+  l67: (05/12: 📦 quantas peças em cada caixa master — na contagem com a marca, preenchido com a última conhecida; o total fecha em caixas inteiras)
   l66: (05/12: o código que está nas DUAS empresas — a tela pergunta de quem é a peça, nunca escolhe pelo login)
   l65: (05/12: 📦 caixa master fechada — a marcação no lançamento da contagem e o selo na posição e no produto)
   l64: (05/12: o ➡️ Mover não se repete — a resposta perdida, mandada de novo, devolve o que já foi feito)
@@ -248,9 +249,11 @@
   .forma label.quem input,.forma label.quem select{margin-top:5px}
   .forma input{width:150px} .forma input.qm{width:96px}
   /* 05/12 — 📦 a marcação "caixa master fechada" no lançamento (depois das regras de input acima: a caixinha não vira campo) */
-  label.master-marca{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:14px;line-height:1.2;color:var(--texto);cursor:pointer;margin-top:6px}
-  label.master-marca input[type=checkbox]{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:var(--girassol)}
-  .forma label.master-marca{order:1;flex:1 1 100%;margin-top:0}   /* (na ✏️ Contagem Total do computador: a linha de baixo — o Salvar fica do lado do campo) */
+  /* (05/12, passo 3b) a pergunta obrigatória: "Caixa master fechada?" com Sim e Não */
+  .master-marca{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;max-width:100%;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px}
+  .master-marca label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;flex:none}
+  .master-marca input[type=radio]{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:var(--girassol)}
+  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}   /* (na ✏️ Contagem Total do computador: a linha de baixo — o Salvar fica do lado do campo) */
   /* 05/12 (passo 3b) — 📦 quantas peças em cada caixa master: aparece com a marca, logo embaixo dela */
   label.por-caixa{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px;white-space:nowrap}
   label.por-caixa input,.forma label.por-caixa input{width:64px;padding:7px 8px;margin:0;text-align:center;font-weight:700}
@@ -526,7 +529,7 @@
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
     .forma input,.forma input.qm{width:100%}
     .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}
-    .forma label.master-marca{order:0;flex:1 1 100%}   /* (05/12: no celular, a 📦 marcação numa linha só dela, entre o campo e o Salvar) */
+    .forma .master-marca{order:0;flex:1 1 100%} .forma .master-marca label{flex:none}   /* (05/12: no celular, a 📦 pergunta numa linha só dela, entre o campo e o Salvar) */
     .forma label.por-caixa{order:0;flex:1 1 100%} .forma label.por-caixa input{width:64px}   /* (e as peças por caixa embaixo dela) */
     .formas>button{flex:1 1 100%}
     .lado{flex-direction:column;align-items:stretch;gap:4px}
@@ -1369,13 +1372,13 @@ function escolher(p){
     '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
     INV.botaoEtiqueta(p) + '</div>' +
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') +
-    /* 05/12 — 📦 o dono: "coloca opção caixa master fechada" (os estoquistas marcam no inventário); já marcada se o que está
-       contado aqui já era master */
-    '<label class="master-marca" title="Marque se TUDO o que você contou aqui deste produto está em caixa master fechada"><input type="checkbox" id="fMaster"' + (ja && ja.master ? ' checked' : '') + '> 📦 caixa master fechada</label>' + porCaixaHtml('fPorCaixa') + '</div>' +
+    /* 05/12 — 📦 o dono: "coloca opção caixa master fechada"; e (passo 3b) "poderia fazer obrigatório … dizer se é caixa master
+       ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
+    perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN') + porCaixaHtml('fPorCaixa') + '</div>' +
     '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
   saldoDepositos(p);
-  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null);
+  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'));
   /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
      selecionar e ser substituído por um bipe (Codex #1020) */
   const q = $('fQtd');
@@ -1390,13 +1393,25 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
 /* 05/12 (passo 3b) — 📦 QUANTAS PEÇAS EM CADA CAIXA MASTER (o dono: "melhor o estoquista confirmar na contagem. Cadastra uma
    vez"; "vai q de um lote pra outro muda"): o campo aparece com a marca, já preenchido com a desta posição ou com a última
    conhecida do produto (/localizacao-produto) — a pessoa confere e muda se a caixa é outra. O total fecha em caixas inteiras */
+/* a pergunta: Sim (id do card de lançar, ou .qmaster) e Não (.qmasterN); `resp` = a resposta de antes (true, false ou nenhuma) */
+const perguntaMaster = (nome, resp, idSim, idNao) => '<div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?' +
+  '<label><input type="radio" name="' + nome + '"' + (idSim ? ' id="' + idSim + '"' : ' class="qmaster"') + (resp === true ? ' checked' : '') + '> Sim</label>' +
+  '<label><input type="radio" name="' + nome + '"' + (idNao ? ' id="' + idNao + '"' : ' class="qmasterN"') + (resp === false ? ' checked' : '') + '> Não</label></div>';
+/* → true (sim), false (não), ou null (sem resposta: a mensagem) */
+function respostaMaster(sim, nao, m){
+  if (sim && sim.checked) return true;
+  if (nao && nao.checked) return false;
+  aviso(m, '⚠️ responda: está em 📦 caixa master fechada? (Sim ou Não)', 'erro');
+  return null;
+}
 const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + 'R"' : '') + ' title="quantas peças vêm em cada caixa master" hidden><input class="qpc"' + (id ? ' id="' + id + '"' : '') + ' inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>';
 const deCaixa = (x) => (x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');
-function ligarPorCaixa(caixa, rotulo, campo, p, conhecida){
+function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m){
   if (!caixa || !rotulo || !campo) return;
   campo.value = conhecida ? String(conhecida) : '';
   const ver = async () => {
     rotulo.hidden = !caixa.checked;
+    if (m && /^⚠️ responda/.test(m.textContent || '')) aviso(m, '');   /* (respondeu: o aviso de antes sai) */
     if (!caixa.checked || campo.value) return;
     try {
       const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
@@ -1404,6 +1419,7 @@ function ligarPorCaixa(caixa, rotulo, campo, p, conhecida){
     } catch (e) { /* (sem a última conhecida: a pessoa digita) */ }
   };
   caixa.addEventListener('change', ver);
+  if (nao) nao.addEventListener('change', ver);   /* (o Não esconde o campo) */
   ver();
 }
 /* → as peças por caixa do campo, ou null (e a mensagem) */
@@ -1467,9 +1483,11 @@ async function lancar(){
   if (!escolhido || !atual) return;
   const v = $('fQtd').value.trim();
   if (!/^\d{1,6}$/.test(v)) { msg('msgQtd', '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
-  const p = escolhido, qtd = Number(v), cod = atual.endereco.codigo, vez = vezTela, master = !!($('fMaster') && $('fMaster').checked);
-  const pc = master && qtd > 0 ? porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd')) : null;   /* 05/12 (passo 3b) */
-  if (master && qtd > 0 && !pc) return;
+  const p = escolhido, qtd = Number(v), cod = atual.endereco.codigo, vez = vezTela;
+  const master = qtd > 0 ? respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd')) : undefined;   /* 05/12 (passo 3b): obrigatória com peça */
+  if (master === null) return;
+  const pc = master ? porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd')) : null;
+  if (master && !pc) return;
   await umEnvio(async () => {
     const a = await acimaDoBling(p, qtd, cod);
     if (vez !== vezTela) { naoFoi(p.sku, cod); return; }
@@ -1483,7 +1501,7 @@ async function definir(sku, qtd, produto, onde, acima, master, porCaixa){
   try {
     const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku, qtd,
       produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined },
-      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));
+      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));
     mostrarBling(sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
   } catch (e) { falhouLonge(vez, onde, cod, e); }
@@ -1598,11 +1616,11 @@ function abrirContar(i){
   const x = atual.itens[i], s = sub(i), f = s.querySelector('.ct');
   fecharForma(s, 'mv', 'bt-mover');   /* um de cada vez */
   f.innerHTML = '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
-    '<label class="master-marca" title="Marque se TUDO o que está aqui deste produto está em caixa master fechada"><input type="checkbox" class="qmaster"' + (x.master ? ' checked' : '') + '> 📦 caixa master fechada</label>' + porCaixaHtml() +   /* 05/12 */
+    perguntaMaster('qmr' + i, x.master) + porCaixaHtml() +   /* 05/12 (passo 3b: obrigatória) */
     '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>';
   f.hidden = false; s.querySelector('.bt-contar').hidden = true;
   const qc = s.querySelector('.qc');
-  ligarPorCaixa(s.querySelector('.qmaster'), s.querySelector('.por-caixa'), s.querySelector('.qpc'), x, x.master ? x.por_caixa : null);   /* 05/12 (passo 3b) */
+  ligarPorCaixa(s.querySelector('.qmaster'), s.querySelector('.por-caixa'), s.querySelector('.qpc'), x, x.master ? x.por_caixa : null, s.querySelector('.qmasterN'), s.querySelector('[data-mc]'));   /* 05/12 (passo 3b) */
   if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });   /* 03/12 — contar com a câmera */
   qc.focus();
 }
@@ -1649,13 +1667,15 @@ function salvarContei(i){
 }
 async function gravarContei(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mc]'), v = s.querySelector('.qc').value.trim();
-  const vez = vezTela, cod = atual.endereco.codigo, qtd = Number(v), cx = s.querySelector('.qmaster'), master = !!(cx && cx.checked) && qtd > 0;
-  const pc = master ? porCaixaDoCampo(s.querySelector('.qpc'), qtd, m) : null;   /* 05/12 (passo 3b) */
+  const vez = vezTela, cod = atual.endereco.codigo, qtd = Number(v);
+  const resp = qtd > 0 ? respostaMaster(s.querySelector('.qmaster'), s.querySelector('.qmasterN'), m) : undefined;   /* 05/12 (passo 3b): obrigatória com peça */
+  if (resp === null) return;
+  const master = resp === true, pc = master ? porCaixaDoCampo(s.querySelector('.qpc'), qtd, m) : null;
   if (master && !pc) return;
   /* (03/12) a ✏️ Contagem Total também pergunta quando passa do Bling (acimaDoBling) */
   const gravar = async (acima) => {
     try {
-      const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : {}, dono(x)));
+      const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x)));
       mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
       await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, m, cod, e); }
