@@ -1030,7 +1030,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.strictEqual(pedidos.length, 2, 'acabou o envio, libera');
     soltar.forEach((s) => s()); soltar = []; await m3;
     /* o lançar também */
-    F.escolher({ sku: 'X1', ean: '7890000000001' }); elems.fQtd.value = '3';
+    F.escolher({ sku: 'X1', ean: '7890000000001' }); elems.fMasterN.checked = true; elems.fQtd.value = '3';   /* (passo 3b: a resposta obrigatória) */
     const l1 = F.lancar(), l2 = F.lancar(); await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/localizacao-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
     soltar.forEach((s) => s()); await Promise.all([l1, l2]); }
@@ -1052,7 +1052,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       return r({ ok: true, produtos: [], itens: [] });
     };
     const espera = () => new Promise((ok) => setTimeout(ok, 5));
-    const lancarCom = async (p, v) => { F.escolher(p); await espera(); elems.fQtd.value = v; env.length = 0; await F.lancar(); await espera(); };
+    const lancarCom = async (p, v) => { F.escolher(p); await espera(); elems.fMasterN.checked = true; elems.fQtd.value = v; env.length = 0; await F.lancar(); await espera(); };
     await F.abrirLocal('A-01-01-01');
     /* 140 aqui + 50 no B-01 (o J-13 é área de defeito: fora) = 190, o Bling em 184: pergunta; o saldo já lido pelo card vale */
     await lancarCom({ sku: 'X1', nome: 'Lixa' }, '140');
@@ -1062,12 +1062,12 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([env.length, elems.caixa.hidden], [1, true], 'o "não": nada mandado');
     await lancarCom({ sku: 'X1', nome: 'Lixa' }, '140');
     await F.fecharCaixa(true); await espera();
-    assert.deepStrictEqual(env.filter((x) => typeof x === 'object'), [{ codigo: 'A-01-01-01', sku: 'X1', qtd: 140, produto: { nome: 'Lixa' }, acima: { bling: 184, total: 190 } }], 'o "sim" vai junto do lançamento');
+    assert.deepStrictEqual(env.filter((x) => typeof x === 'object'), [{ codigo: 'A-01-01-01', sku: 'X1', qtd: 140, produto: { nome: 'Lixa' }, acima: { bling: 184, total: 190 }, master: false }], 'o "sim" vai junto do lançamento');
     assert.ok(/acima do Bling — confirmado/.test(elems.msgAdd.textContent), elems.msgAdd.textContent);
     /* igual ao Bling (134 + 50 = 184) e abaixo: direto, sem o "acima" */
     for (const v of ['134', '10']) {
       await lancarCom({ sku: 'X1', nome: 'Lixa' }, v);
-      assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'object')], [true, [{ codigo: 'A-01-01-01', sku: 'X1', qtd: Number(v), produto: { nome: 'Lixa' } }]], v);
+      assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'object')], [true, [{ codigo: 'A-01-01-01', sku: 'X1', qtd: Number(v), produto: { nome: 'Lixa' }, master: false }]], v);
     }
     /* sem o saldo do Bling: não dá pra saber — direto (nunca um número chutado) */
     saldoG = { nome: 'GERAL', saldo: null, erro: 'sem o saldo deste produto no depósito' };
@@ -1075,17 +1075,17 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([elems.caixa.hidden, env.filter((x) => typeof x === 'object').map((x) => [x.sku, x.qtd, 'acima' in x])], [true, [['X2', 999, false]]], 'sem o Bling: direto');
     /* a vizinha: o saldo e a contagem DELA */
     saldoG = { nome: 'GERAL', saldo: 10 };
-    env.length = 0; F.escolher({ sku: 'X3', nome: 'Da GOOD', empresa: 'good', empresa_nome: 'GOOD' }); await espera(); elems.fQtd.value = '20'; await F.lancar(); await espera();
+    env.length = 0; F.escolher({ sku: 'X3', nome: 'Da GOOD', empresa: 'good', empresa_nome: 'GOOD' }); await espera(); elems.fMasterN.checked = true; elems.fQtd.value = '20'; await F.lancar(); await espera();
     assert.deepStrictEqual(env.filter((x) => typeof x === 'string'), ['saldo sku=X3&empresa=good', 'produto sku=X3&empresa=good'], 'no Bling e na contagem da dona (o saldo, o do card)');
     await F.fecharCaixa(true); await espera();
     assert.deepStrictEqual(env.filter((x) => typeof x === 'object').map((x) => [x.empresa, x.acima]), [['good', { bling: 10, total: 70 }]]);
     /* a ✏️ Contagem Total também pergunta */
     saldoG = { nome: 'GERAL', saldo: 184 };
-    partes['.qc'] = Object.assign(el(), { value: '200' }); env.length = 0;
+    partes['.qc'] = Object.assign(el(), { value: '200' }); partes['.qmasterN'] = Object.assign(el(), { checked: true }); env.length = 0;
     await F.gravarContei(0); await espera();
     assert.deepStrictEqual([elems.caixa.hidden, elems.caixaSim.textContent, env.filter((x) => typeof x === 'object').length], [false, '✅ Sim, confirmo 200', 0], 'a Contagem Total pergunta');
     await F.fecharCaixa(true); await espera();
-    assert.deepStrictEqual(env.filter((x) => typeof x === 'object'), [{ codigo: 'A-01-01-01', sku: 'X1', qtd: 200, acima: { bling: 184, total: 250 } }]);
+    assert.deepStrictEqual(env.filter((x) => typeof x === 'object'), [{ codigo: 'A-01-01-01', sku: 'X1', qtd: 200, acima: { bling: 184, total: 250 }, master: false }]);
     /* a tela mudou com a caixa aberta: o "sim" não manda — e diz que não foi */
     partes['.qc'].value = '300'; env.length = 0;
     await F.gravarContei(0); await espera();

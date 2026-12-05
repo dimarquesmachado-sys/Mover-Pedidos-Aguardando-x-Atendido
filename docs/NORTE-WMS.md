@@ -16,7 +16,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · 🔄 (b2) quantas peças em cada caixa, na contagem · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · 🔄 (b2') a pergunta Sim/Não obrigatória na contagem · ⬜ (b2'') a lista do que foi contado sem a resposta · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
@@ -38,6 +38,16 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     diferente"; "pq o fornecedor manda num modelo de caixa, mas vai q de um lote pra outro muda". Na contagem com a 📦, o
     estoquista informa as peças por caixa (já vem preenchido com a desta posição ou a última conhecida do produto); fica na
     posição (as caixas dela são de um lote) e vira a última conhecida do produto; o total fecha em caixas inteiras.
+  - (b2') **a pergunta obrigatória** — o dono (05/12): "poderia fazer obrigatório incluir estoque posição, dizer se é caixa
+    master ou não. Se sim, aí perguntando quantas unidades tem em cada caixa master". Toda contagem com peça responde "📦 Caixa
+    master fechada? Sim / Não" (já marcada com a resposta de antes da posição); o "não" fica guardado (`master: false`) e a
+    contagem sem resposta é a de antes da pergunta (pendente).
+  - (b2'') **o que já foi contado sem a resposta** — o dono: "alguma coisa melhor pros estoquistas, de informar se de repente a
+    posição toda tem caixa master ou não, pra não ter que refazer de novo item por item". Uma lista "📦 Caixa master pendente"
+    por posição: "nada aqui é caixa master" num toque; nas outras, Sim ou Não por produto, sem recontar.
+  - Depois: **o código da caixa** — o dono: "o ideal era ter também um EAN na caixa master que já dissesse o produto e a
+    quantidade". É o DUN-14 (GTIN-14) da caixa de embarque: o Bling tem o "GTIN/EAN da embalagem" (o índice de códigos já lê);
+    pra caixa sem código, uma etiqueta nossa (produto + quantidade).
   - (b3) **a separação com a caixa fechada** — o dono (05/12): "a maioria dos nossos pedidos são picados pq são pra consumidor
     final. Nesse caso, acho melhor pegar 1 cxa fechada + 2 soltas mesmo … senão ele vai pegar as 5 soltas, vai ter q abrir a
     caixa fechada com 10, e no fim deixar 3 na posição das soltas"; "Mas se tivesse 20 soltas, aí pegava das 20 soltas". Ou

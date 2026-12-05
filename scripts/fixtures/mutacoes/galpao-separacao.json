@@ -32,8 +32,8 @@
   {
    "nome": "s5 a separação não tira da posição",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "qtd: tem - q, acima: undefined",
-   "para": "qtd: tem, acima: undefined"
+   "de": "    const sobra = tem - q, pcIt",
+   "para": "    const sobra = tem, pcIt"
   },
   {
    "nome": "s6 separa zero",
