@@ -44,8 +44,8 @@
   {
    "nome": "l7 a linha do histórico sem o que tinha antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "nome, celulas: [{ endereco, antes, depois: q }] });",
-   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] });"
+   "de": "nome, celulas: [{ endereco, antes, depois: q }] }, daSep);",
+   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] }, daSep);"
   },
   {
    "nome": "l8 SKU diferencia caixa",

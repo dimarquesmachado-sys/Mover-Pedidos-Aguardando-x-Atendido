@@ -1,0 +1,345 @@
+{
+ "origem": "Separar pela posição (05/12 — passos 1+2 do WMS, docs/NORTE-WMS.md: \"pegar de onde tem menos primeiro … nunca pegar da área defeito … reservando na posição\")",
+ "_nota": "lib/galpao-estoque.js (separar: a peça sai como contagem da posição, sem tirar duas vezes), lib/galpao-separacao.js (a lista: de onde tirar, a reserva, o bipe, \"não tem aqui\", cancelar/encerrar); 05/12 (Codex #1137, 3ª): a separação da lista guardada até a lista confirmar, toda entrada acerta o em andamento pela contagem (Codex 4ª: o que não saiu volta a ser reservado e a faltar; o pedido repetido na chamada)",
+ "testes": [
+  "scripts/teste-galpao-separacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 separa mais do que tem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (q > tem) return { ok: false, falta: true,",
+   "para": "if (q > tem + 99) return { ok: false, falta: true,"
+  },
+  {
+   "nome": "s2 a separação repetida tira de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (repete) return repete;\n    const it = d.itens[endereco]",
+   "para": "    const it = d.itens[endereco]"
+  },
+  {
+   "nome": "s3 a separação entra como contagem comum",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "tipo = sep ? 'separacao' : 'contagem'",
+   "para": "tipo = 'contagem'"
+  },
+  {
+   "nome": "s4 o envio da separação não fica guardado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep && sep.envio) (sep.lista ? guardarSeparando : guardarEnvio)(",
+   "para": "    if (false) (sep.lista ? guardarSeparando : guardarEnvio)("
+  },
+  {
+   "nome": "s5 a separação não tira da posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "qtd: tem - q, acima: undefined",
+   "para": "qtd: tem, acima: undefined"
+  },
+  {
+   "nome": "s6 separa zero",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "q < 1) return { ok: false, erro: 'quantidade inválida (número inteiro, pelo menos 1)' }",
+   "para": "q < 0) return { ok: false, erro: 'quantidade inválida (número inteiro, pelo menos 1)' }"
+  },
+  {
+   "nome": "s7 o lançamento sem a lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.lista) r.lista = s.lista;",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "g1 de onde tem MAIS primeiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "cand.sort((a, b) => a.livre - b.livre ||",
+   "para": "cand.sort((a, b) => b.livre - a.livre ||"
+  },
+  {
+   "nome": "g2 a área de defeito entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (def) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "g3 planta ilegível vira nenhuma é defeito",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (def !== true && def !== false) return { ok: false, planta: true,",
+   "para": "if (false) return { ok: false, planta: true,"
+  },
+  {
+   "nome": "g4 a reserva não conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const livre = l.qtd - (res.get(l.endereco + '|' + k) || 0);",
+   "para": "const livre = l.qtd;"
+  },
+  {
+   "nome": "g5 a posição marcada pra recontar entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (marca && !(String(ct.contagens[l.endereco] || '') > String(marca.em))) continue;",
+   "para": "      void marca;"
+  },
+  {
+   "nome": "g6 recontar não solta a marca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (marca && !(String(ct.contagens[l.endereco] || '') > String(marca.em))) continue;",
+   "para": "if (marca) continue;"
+  },
+  {
+   "nome": "g7 o pedido da lista concluída entra de novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (d.listas[id].estado !== 'cancelada') for",
+   "para": "if (d.listas[id].estado === 'aberta') for"
+  },
+  {
+   "nome": "g8 o bipe passa do que falta na posição",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (q > restaDe(p)) return",
+   "para": "    if (q > restaDe(p) + 99) return"
+  },
+  {
+   "nome": "g10 o bipe sem envio",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, st: 400, erro: 'envio inválido' };\n",
+   "para": ""
+  },
+  {
+   "nome": "g11 bipe novo em lista fechada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro }; }\n    if (q > restaDe(p))",
+   "para": "    if (q > restaDe(p))"
+  },
+  {
+   "nome": "g12 a lista nunca conclui",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (l.linhas.every((ln) => ln.pegar.every((p) => restaDe(p) === 0)))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g13 não tem aqui sem marcar pra recontar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "d.recontar[p.endereco + '|' + ln.chave] = { em: iso(agora),",
+   "para": "({})[p.endereco] = { em: iso(agora),"
+  },
+  {
+   "nome": "g15 cancela lista com peça separada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (como === 'cancelar' && pegouAlgo)",
+   "para": "if (false && pegouAlgo)"
+  },
+  {
+   "nome": "g16 encerrada continua reservando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "{ estado: 'concluida', encerrada: true }",
+   "para": "{ estado: 'aberta', encerrada: true }"
+  },
+  {
+   "nome": "g17 arquivo ilegível vira sem listas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    } catch (e) { return null; }\n  }\n  function gravar(d, agora) {",
+   "para": "    } catch (e) { return { listas: {}, recontar: {} }; }\n  }\n  function gravar(d, agora) {"
+  },
+  {
+   "nome": "g18 os envios saem na resposta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete p.envios; ",
+   "para": ""
+  },
+  {
+   "nome": "g19 o que não coube na próxima some",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    ln.sem_posicao += nova.sem_posicao;\n",
+   "para": ""
+  },
+  {
+   "nome": "s8 a separação entra no Desfazer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep) esquecerDesfazer(d, k);",
+   "para": "    if (false) esquecerDesfazer(d, k);"
+  },
+  {
+   "nome": "s9 a separação não encerra o desfazer guardado do produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep) esquecerDesfazer(d, k);",
+   "para": "    if (sep) void 0;"
+  },
+  {
+   "nome": "g20 o bipe que a lista já contou passa de novo pela contagem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (ja) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "g21 o mesmo envio com outra quantidade passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (ja.q !== q) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "g22 a lista aberta velha sai do arquivo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "todas.filter((x) => d.listas[x].estado === 'aberta').concat(fechadas)",
+   "para": "fechadas"
+  },
+  {
+   "nome": "g23 o mover conta como recontagem (a origem)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "contado_em: quando, contado_por: quem, contagem_em: cOrig });",
+   "para": "contado_em: quando, contado_por: quem });"
+  },
+  {
+   "nome": "g24 a separação conta como recontagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o[SEP] && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "g25 a lista olha o contado_em (que o mover muda)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "String(ct.contagens[l.endereco] || '')",
+   "para": "String(l.contado_em || '')"
+  },
+  {
+   "nome": "g26 o bipe não reconfere a área de defeito",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (def !== false) return { ok: false, st: 409, defeito:",
+   "para": "    if (false) return { ok: false, st: 409, defeito:"
+  },
+  {
+   "nome": "g27 planta ilegível no bipe vira não é defeito",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "try { def = ehDefeito(p.endereco); } catch (e) { def = null; }",
+   "para": "try { def = ehDefeito(p.endereco); } catch (e) { def = false; }"
+  },
+  {
+   "nome": "g28 a quantidade quebrada é reservada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!ln.chave || ln.fracionada) { ln.sem_posicao",
+   "para": "if (!ln.chave) { ln.sem_posicao"
+  },
+  {
+   "nome": "g29 o número quebrado passa por inteiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(Number.isInteger(v) ? v : NaN)",
+   "para": "v"
+  },
+  {
+   "nome": "g36 a separação da lista vai pra memória curta (500, 2 dias)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep && sep.envio) (sep.lista ? guardarSeparando : guardarEnvio)(",
+   "para": "    if (sep && sep.envio) (guardarEnvio)("
+  },
+  {
+   "nome": "g38 a lista gravou e a contagem não esquece",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    estoque.confirmarSeparacao(envio);   /* (gravou:",
+   "para": "    /* (gravou:"
+  },
+  {
+   "nome": "g39 a lista que sai do arquivo deixa a contagem guardando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (envios.length) estoque.confirmarSeparacao(envios);\n",
+   "para": ""
+  },
+  {
+   "nome": "g43 confirmar não esquece",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    for (const x of sai) delete d.separando[x];\n",
+   "para": ""
+  },
+  {
+   "nome": "g44 a repetição não olha o guardado da lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(d.separando && d.separando[envio]) || ",
+   "para": ""
+  },
+  {
+   "nome": "g45 a pergunta com a lista errada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "chaveSku(o.sku), qtdValida(o.qtd), texto(o.lista, 40)));",
+   "para": "chaveSku(o.sku), qtdValida(o.qtd), ''));"
+  },
+  {
+   "nome": "g46 a confirmação que não gravou diz que esqueceu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    return gravar(d) ? { ok: true, confirmados: sai.length } : ERRO_GRAVAR;",
+   "para": "    gravar(d); return { ok: true, confirmados: sai.length };"
+  },
+  {
+   "nome": "g47 o bipe não fica em andamento antes de tirar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    p.pendentes = [{ e: envio, q, quem: o.quem ? String(o.quem).slice(0, 60) : null }];\n    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
+   "para": ""
+  },
+  {
+   "nome": "g48 o em andamento que não gravou tira mesmo assim",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n    const r = estoque.separar(",
+   "para": "    gravar(d, agora);\n    const r = estoque.separar("
+  },
+  {
+   "nome": "g49 nenhuma entrada acerta o em andamento",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const ac = acertar(d, agora);\n    if (!ac.ok)",
+   "para": "    const ac = { ok: true, mudou: false, confirmar: [] };\n    if (!ac.ok)"
+  },
+  {
+   "nome": "g50 o em andamento que a contagem tirou não vira pego",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (fx && fx.ok) { p.pegou += q;",
+   "para": "if (false) { p.pegou += q;"
+  },
+  {
+   "nome": "g51 o em andamento acertado fica no arquivo (e conta de novo)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        delete p.pendentes;\n        mudou = true;",
+   "para": "        mudou = true;"
+  },
+  {
+   "nome": "g52 a contagem que não lê vira não tirou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          else if (fx && /não consegui/.test(fx.erro || '')) return { ok: false, erro: fx.erro };\n",
+   "para": ""
+  },
+  {
+   "nome": "g53 o acerto não grava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (ac.mudou && gravar(d, agora) && ac.confirmar.length)",
+   "para": "if (ac.mudou && false && ac.confirmar.length)"
+  },
+  {
+   "nome": "g54 o acerto não deixa a contagem esquecer",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "&& ac.confirmar.length) estoque.confirmarSeparacao(ac.confirmar);",
+   "para": "&& ac.confirmar.length) void 0;"
+  },
+  {
+   "nome": "g55 o acerto que pegou tudo não fecha a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (tirou) talvezConcluir(l, quem, agora);\n",
+   "para": ""
+  },
+  {
+   "nome": "g56 o mesmo pedido duas vezes na chamada passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (vistos.has(idDe(p))) return",
+   "para": "      if (false) return"
+  },
+  {
+   "nome": "g57 o id do pedido com espaço é outro pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const idDe = (p) => String(p.id).trim();",
+   "para": "const idDe = (p) => String(p.id);"
+  },
+  {
+   "nome": "g58 ver a lista não acerta o em andamento",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  function ver(o) {\n    const lr = lerAcertado(); if (lr.erro) return lr.erro;",
+   "para": "  function ver(o) {\n    const lr = { d: ler() };"
+  },
+  {
+   "nome": "g59 quem fechou pelo acerto some",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "quem = x.quem || quem;",
+   "para": "quem = null;"
+  }
+ ]
+}

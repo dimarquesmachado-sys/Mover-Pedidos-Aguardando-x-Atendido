@@ -1,0 +1,88 @@
+# NORTE DO WMS DO GALPÃO — dezembro/2026
+
+> O dono, 04/12: *"o mundo ideal era ter uma inteligência por trás do estoque … O q vc acha, colocar um norte, fazer passo
+> por passo?"*. Este arquivo é esse norte: o que vem, em que ordem, o que ele já decidiu e o desenho de cada passo. Quem
+> retomar o trabalho do WMS lê AQUI primeiro; o estado de cada passo é mantido aqui, PR a PR.
+>
+> O que já existe (01–05/12): endereços e etiquetas (`lib/galpao-enderecos`), a planta (`lib/galpao-planta`), a contagem
+> por posição com histórico e desfazer (`lib/galpao-estoque`), o 📍 Mapeamento de Estoque (`lib/checkout/rotas-galpao-local`),
+> a aprovação no Bling (`lib/checkout/rotas-galpao-aprovar`), a área de defeito (prédio ou posição) e a vizinha no galpão
+> (Girassol ↔ GOOD, `lib/checkout/galpao-vizinha`).
+
+Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
+
+## Os passos, na ordem
+
+| # | Passo | Estado |
+|---|---|---|
+| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | 🔄 (a) as peças · ⬜ (b) as rotas e as telas |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ⬜ (b) |
+| 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
+| 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
+| 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
+
+**O que o dono já quer desses passos de depois** (pra não perder o caminho — nenhum é pra agora):
+- **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
+  identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
+  medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
+- **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
+  que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
+  uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
+  primeiro da unidade solta; precisando abrir uma master, abre uma só e diz pra onde vão as peças que sobraram (a posição
+  de unidade solta daquele produto), e a master vazia sai.
+
+## O que o dono decidiu (com data)
+
+- 04/12 — a lista de separação do checkout offline traz a posição EXATA de onde tirar cada produto, de forma inteligente,
+  nunca aleatória: **de onde tem MENOS primeiro** ("pq aí vai livrando aquele espaço"); a caixa aberta, os produtos soltos.
+- 04/12 — depois, quem separa **bipa a posição e depois o produto** ("evita q o funcionário pegue de qualquer lugar").
+- 05/12 — **nunca da área de defeito**.
+- 05/12 — **a lista reserva**: criada a lista, aquelas peças ficam reservadas naquelas posições — duas pessoas não vão
+  atrás das mesmas peças.
+- 05/12 — o fluxo do pedido (o dono): o pedido chega ao Bling "em aberto"; vira "aguardando" ou "atendido" quando a NF é
+  gerada (automática, se não der erro de endereço, IE, situação fiscal…); o Bling dá a baixa do estoque quando a NF é
+  validada; o checkout offline só mostra pro estoquista o que está **atendido**. Ou seja: quando a peça é separada, o
+  Bling JÁ baixou — o WMS só registra de que posição ela saiu. **A separação não mexe no Bling.**
+- 05/12 — caixa master: "coloca opção caixa master fechada" na contagem — os estoquistas marcam no inventário destas
+  semanas (ou alguém passa posição por posição depois).
+
+## Passos 1+2 — o desenho
+
+**A lista** (uma "onda"): quem cria escolhe o filtro de marketplace, como hoje; entram os pedidos que a separação de hoje
+mostra (no manifesto, não conferidos, com etiqueta) e que **não estão em outra lista aberta**. O kit vira os componentes,
+como hoje. Uma linha por produto, com a quantidade somada.
+
+**De onde tirar** (por produto): as posições contadas DA EMPRESA (cada empresa separa o que é dela, na contagem dela), fora
+a área de defeito e as marcadas "não tem aqui", menos o que outras listas abertas reservaram; da que tem menos pra que tem
+mais (empate: a ordem do endereço); vai pegando até completar. O que não couber fica "sem posição": a lista mostra o local
+do Bling, como hoje — o inventário ainda está acontecendo, e produto não contado não pode travar a separação.
+
+**A reserva** é o que as listas abertas ainda não pegaram, posição por posição. A lista fecha quando tudo foi pego (ou dado
+como "não tem aqui"); quem não vai terminar **encerra** (o que faltou fica "não separado" e deixa de estar reservado).
+**Cancelar** só a lista em que nada foi pego. O pedido entra numa lista uma vez só (o de uma lista que não foi cancelada
+não entra em outra, mesmo concluída): ele continua na fila do checkout até ser conferido, e listar de novo mandaria
+separar outra vez o que já saiu da posição.
+
+**O bipe**: a posição, depois o produto, e a quantidade. Só vale posição que está na linha daquele produto (outra é
+recusada — a lista é que diz de onde). A peça sai da posição como uma **contagem daquela posição** (`lib/galpao-estoque`,
+tipo `separacao`): o que tinha menos o que saiu, com a foto do Bling da hora e o 🕘 Histórico. Ela NÃO entra no ↩️
+Desfazer (desfazer só a contagem devolveria a peça com a lista contando ela como pega): a correção de um bipe errado é
+contar a posição de novo — o desfazer pela própria lista fica pra depois.
+Por que contagem e não "saída": a aprovação compara o contado com o Bling DA HORA DA CONTAGEM; uma saída que não
+renova essa foto faria a aprovação lançar de novo, no Bling, uma baixa que a NF já deu. Como contagem nova, a conta da
+aprovação continua certa sem mudar uma linha dela (o pedido ainda na fila do checkout deixa o produto pra conferir um a
+um, como já é). O envio da tela tem o código dela (a resposta perdida, mandada de novo, não tira duas vezes — o mesmo
+mecanismo do ➡️ Mover, #1135).
+
+**"Não tem aqui"**: o que faltava pegar naquela posição vai pra próxima (a mesma regra), e a posição fica marcada pra
+recontar — sai da conta de onde tirar até alguém contar de novo.
+
+**Entrega**: (a) as peças — o `separar` da contagem e as listas (`lib/galpao-separacao`: de onde tirar, a reserva, o bipe,
+"não tem aqui", cancelar e encerrar), com testes; (b) as rotas e as telas — a lista no painel com as posições e a tela de
+separar no celular (bipar a posição, o produto, "não tem aqui").
+
+## Anotado (fora dos passos)
+
+- O crachá da sessão (o cookie) não leva a empresa: quem limita é o caminho do cookie no navegador (#1136).
+- A foto da conferência (referência da contagem) não guarda de qual depósito do Bling ela é — só pega se o depósito da
+  empresa mudar na configuração (revisão do GPT, 05/12).

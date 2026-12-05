@@ -61,4 +61,9 @@ r = mov('D-01-01-01', 'D-01-01-02', 'M3', 5);
 ok(e.desfazer({ quem: 'adriano', id: r.lancamento.id, agora: agora() }));
 assert.deepStrictEqual(marcas('M3'), ['D-01-01-01:5 📦'], 'o mover desfeito também');
 
+/* tirar peça pela separação (docs/NORTE-WMS.md, passos 1+2) abre a caixa: a marca sai — mesmo que quem chama mande ela */
+def('E-01-01-01', 'M4', 10, true);
+ok(e.separar({ endereco: 'E-01-01-01', sku: 'M4', qtd: 1, quem: 'adriano', agora: agora(), master: true }));
+assert.deepStrictEqual(marcas('M4'), ['E-01-01-01:9'], 'a separação abriu a caixa');
+
 console.log('ok — 📦 caixa master fechada: a marca fica no item contado (só true), contar de novo sem ela tira, o 0 não guarda; o Mover leva pro destino sem o produto e só junta master com master; o Desfazer devolve');

@@ -10,8 +10,8 @@
   {
    "nome": "a1 o sim do estoquista não fica no item",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, o.master === true ? { master: true } : {});",
-   "para": "      {}, o.master === true ? { master: true } : {});"
+   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, o.master === true ? { master: true } : {},\n      o[SEP] && itemAntes",
+   "para": "      {}, o.master === true ? { master: true } : {},\n      o[SEP] && itemAntes"
   },
   {
    "nome": "a2 o aviso fica sem quem e quando",
