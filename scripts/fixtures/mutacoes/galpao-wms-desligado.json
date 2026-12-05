@@ -75,8 +75,8 @@
   {
    "nome": "d1 a aprovação fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/separar'];"
   },
   {
    "nome": "d2 responde sem conferir a sessão",
@@ -257,6 +257,18 @@
    "arquivo": "public/comum/nav.js",
    "de": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [];",
    "para": "    if (aqui.indexOf('/amb-checkout-offline') === 0) return [['📱 Estoque (celular)', '/estoque/celular']];"
+  },
+  {
+   "nome": "d10 a separação fora dos caminhos do WMS",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar'];"
+  },
+  {
+   "nome": "o8 a separação montada mesmo desligado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  const _rotasGalpaoSeparacao = _galpaoDesligado || require('./rotas-galpao-separacao')",
+   "para": "  const _rotasGalpaoSeparacao = require('./rotas-galpao-separacao')"
   }
  ]
 }
