@@ -359,7 +359,7 @@
   {
    "nome": "e32 o último que aparece é o de outra pessoa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const l = pilha(d, chaveQuem(quem));\n    return { ok: true, ultimo:",
+   "de": "    const l = pilha(d, chavePessoa(quem));\n    return { ok: true, ultimo:",
    "para": "    const l = pilha(d, Object.keys(d.desfaz)[0]);\n    return { ok: true, ultimo:"
   },
   {
@@ -935,8 +935,8 @@
   {
    "nome": "e42 a lista do mais velho pro mais novo",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const lista = pilha(d, chaveQuem(quem)).slice().reverse().map(resumoDoLancamento);",
-   "para": "    const lista = pilha(d, chaveQuem(quem)).map(resumoDoLancamento);"
+   "de": "    const lista = pilha(d, chavePessoa(quem)).slice().reverse().map(resumoDoLancamento);",
+   "para": "    const lista = pilha(d, chavePessoa(quem)).map(resumoDoLancamento);"
   },
   {
    "nome": "e43 o arquivo de antes (o objeto) não vira lista",

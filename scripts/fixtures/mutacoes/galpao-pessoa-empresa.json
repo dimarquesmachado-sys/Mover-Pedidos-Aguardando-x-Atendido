@@ -21,19 +21,19 @@
   {
    "nome": "p3 o desfazer procura pela pessoa sem a conta",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "u = chaveQuem(contaDe(o, quem))",
-   "para": "u = chaveQuem(quem)"
+   "de": "u = chavePessoa(contaDe(o, quem))",
+   "para": "u = chavePessoa(quem)"
   },
   {
-   "nome": "p4 conta vazia vira chave",
+   "nome": "p4 conta torta vira chave",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "return typeof c === 'string' && c.trim() ? c : quem;",
-   "para": "return typeof c === 'string' ? c : quem;"
+   "de": "return c && typeof c === 'object' && chaveQuem(c.nome) ? c : quem;",
+   "para": "return c ? c : quem;"
   },
   {
    "nome": "p5 a rota não monta a conta de quem veio da vizinha",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const conta = deEmpresa && deEmpresa !== EU ? deEmpresa + ':' + quem : undefined;",
+   "de": "const conta = deEmpresa && deEmpresa !== EU ? { empresa: deEmpresa, nome: quem } : undefined;",
    "para": "const conta = undefined;"
   },
   {
@@ -77,6 +77,24 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "qtd: body.qtd, quem, conta, agora: agora(), envio: body.envio });",
    "para": "qtd: body.qtd, quem, agora: agora(), envio: body.envio });"
+  },
+  {
+   "nome": "p13 o prefixo come o nome (Codex #1136)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return e && n ? e + ':' + n : n;",
+   "para": "return e && n ? chaveQuem(e + ':' + p.nome) : n;"
+  },
+  {
+   "nome": "p14 conta sem a empresa ganha prefixo vazio",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return e && n ? e + ':' + n : n;",
+   "para": "return n ? e + ':' + n : n;"
+  },
+  {
+   "nome": "p15 a pilha guardada pela chave do nome",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const u = chavePessoa(quem);",
+   "para": "    const u = chaveQuem(quem);"
   }
  ]
 }
