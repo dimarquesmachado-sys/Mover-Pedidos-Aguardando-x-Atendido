@@ -549,14 +549,14 @@
   {
    "nome": "t9 o mover da posição sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, dono(x))",
-   "para": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, {})"
+   "de": "'/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, dono(x))",
+   "para": "'/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, {})"
   },
   {
    "nome": "t10 o mover do produto sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Object.assign({ de: l.endereco, para, sku, qtd: Number(v) }, dono(dele))",
-   "para": "Object.assign({ de: l.endereco, para, sku, qtd: Number(v) }, {})"
+   "de": "'/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele))",
+   "para": "'/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, {})"
   },
   {
    "nome": "t11 o desfazer sem a dona",
