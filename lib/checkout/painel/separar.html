@@ -192,7 +192,7 @@ function dizer(id, texto, tipo){ const m = $(id); m.textContent = texto || ''; m
 let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false, vezPos = 0, vezLista = 0;
 /* os bipes que ficaram SEM RESPOSTA (a peça pode ter saído), um por lista + posição + produto: bipando de novo o mesmo produto
    na mesma posição, vai o MESMO código — a repetição não tira duas vezes, nem depois de "voltar", nem depois de outro produto
-   dar certo no meio. Sai quando ESSE bipe tem resposta → { 'lista|pos|SKU': { q, envio } } */
+   dar certo no meio. Sai quando ESSE bipe tem resposta → { 'lista|pos|SKU': { q, envio, lido } } */
 const semResposta = {};
 const chaveDoBipe = (lista, pos, sku) => lista + '|' + pos + '|' + chave(sku);
 const extras = {};   /* sku → { img, loc_bling } — a lista inteira traz; a do bipe (só o resumo) não */
@@ -356,15 +356,17 @@ function produtoBipado(){
 }
 function escolher(x, lido){
   escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku };
-  /* o código deste bipe (a repetição não tira duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo */
+  /* o código deste bipe (a repetição não tira duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo; e aí ele vai
+   IGUAL ao de antes (a quantidade e o código lido não mudam — Codex #1141, 3ª): a repetição com outra quantidade o servidor recusa
+   ("este envio já foi usado"), e essa recusa não diz se o de antes tirou */
   const sr = semResposta[chaveDoBipe(listaAtual.id, posAtual, escolhido.sku)] || null;
   envio = sr ? sr.envio : 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   const qtd0 = sr ? sr.q : escolhido.resta;
   ocupada = null;
   $('pergunta').hidden = true;
   $('confirma').innerHTML = '<div><b>' + esc(escolhido.nome) + '</b> <span class="ids">SKU ' + esc(escolhido.sku) + '</span></div>' +
-    (sr ? '<div class="ids">⚠️ o bipe de antes ficou sem resposta — é o mesmo (não tira duas vezes)</div>' : '') +
-    '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + Math.max(escolhido.resta, qtd0) + '" value="' + qtd0 + '">' +
+    (sr ? '<div class="ids">⚠️ o bipe de antes ficou sem resposta — vai o mesmo, com ' + sr.q + ' (não tira duas vezes)</div>' : '') +
+    '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + Math.max(escolhido.resta, qtd0) + '" value="' + qtd0 + '"' + (sr ? ' readonly' : '') + '>' +
     '<button type="button" class="principal" data-acao="tirar">✓ Tirar de ' + esc(posAtual) + '</button><button type="button" data-acao="desistir">voltar</button></div>';
   $('confirma').hidden = false;
   dizer('msgBipe', '');
@@ -376,13 +378,14 @@ function escolher(x, lido){
 async function tirar(tirarPessoa){
   if (!escolhido || !posAtual || ocupado) return;
   const sel = Object.assign({}, escolhido), pos = posAtual, lista = listaAtual.id, cod = envio;   /* (o que foi mandado: nada muda enquanto espera — Codex #1141) */
-  const q = Number(($('fQtd') && $('fQtd').value) || 0);
-  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'quantidade inválida', 'erro'); return; }
   const kb = chaveDoBipe(lista, pos, sel.sku), sr = semResposta[kb] && semResposta[kb].envio === cod ? semResposta[kb] : null;
-  if (q > sel.resta && !(sr && q === sr.q)) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return; }
+  /* a repetição do bipe sem resposta vai IGUAL (a quantidade e o código lido de antes), seja o que for que estiver no campo */
+  const q = sr ? sr.q : Number(($('fQtd') && $('fQtd').value) || 0);
+  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'quantidade inválida', 'erro'); return; }
+  if (!sr && q > sel.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return; }
   ocupado = true;
   dizer('msgBipe', 'tirando…');
-  const corpo = { id: lista, endereco: pos, sku: sel.sku, lido: sel.lido, qtd: q, envio: cod };
+  const corpo = { id: lista, endereco: pos, sku: sel.sku, lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod };
   if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;
   try {
     const r = await api('/separar-bipar', corpo);
@@ -402,11 +405,11 @@ async function tirar(tirarPessoa){
     const j = e.resposta || {};
     /* NÃO DÁ PRA SABER SE A PEÇA SAIU: sem resposta, ou a resposta não é a decisão da separação — o que está na frente do
        servidor (o 502 de um deploy, sem o corpo dele) ou um 5xx no meio do bipe. Aí guarda o código (o mesmo produto na mesma
-       posição vai com ele de novo) e não diz "não tirou". A decisão dela (o corpo, um 4xx): este código não tirou nada — se ele
-       fosse a repetição de um que tirou, a resposta seria o de antes. A sessão que caiu (401) não chegou na separação. A pessoa
-       na posição (`ocupada`) não chegou a tentar: fica como estava */
+       posição vai com ele de novo, igual) e não diz "não tirou". A decisão dela (o corpo, um 4xx) sobre o bipe IGUAL: este código
+       não tirou nada — se ele fosse a repetição de um que tirou, a resposta seria o de antes. A sessão que caiu (401) não chegou
+       na separação. A pessoa na posição (`ocupada`) não chegou a tentar: fica como estava */
     const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
-    if (semSaber) semResposta[kb] = { q, envio: cod };
+    if (semSaber) { semResposta[kb] = { q, envio: cod, lido: corpo.lido }; const f = $('fQtd'); if (f) { f.value = String(q); f.readOnly = true; } }   /* (o campo mostra o que vai de novo) */
     else if (!(Array.isArray(j.ocupada) && j.ocupada.length)) delete semResposta[kb];
     if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }
     dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: ' + e.message) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');

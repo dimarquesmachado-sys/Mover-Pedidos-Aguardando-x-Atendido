@@ -296,6 +296,48 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const e2 = await tirarP1({ _st: 401, ok: false, erro: 'precisa estar logado' });
     assert.deepStrictEqual([e2 !== e1, t6.el('msgBipe').textContent], [true, 'Não tirou: a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'], 'depois dela o bipe é outro; a sessão que caiu: não tirou');
     assert.notStrictEqual(await tirarP1({ _st: 400, ok: false, erro: 'x' }), e2, 'e o seguinte também é outro (a sessão não chegou na separação)'); }
+  /* (Codex #1141, 3ª) o bipe sem resposta vai de novo IGUAL: com outra quantidade no campo (ou bipado pelo SKU em vez do EAN), vai
+     a quantidade e o código lido de antes — a repetição diferente o servidor recusa, e a recusa não diz se o de antes tirou */
+  { const t7 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    t7.enter('fPos', 'A-01-01-01'); await folga();
+    t7.enter('fProd', '7891111111111'); await folga();
+    t7.rotas['/separar-bipar'] = () => 'sem-rede';
+    t7.el('fQtd').value = '1';
+    t7.clicar({ acao: 'tirar' }); await folga();
+    const e1 = t7.pedidos[t7.pedidos.length - 1].corpo.envio;
+    assert.deepStrictEqual([t7.el('fQtd').value, t7.el('fQtd').readOnly], ['1', true], 'logo sem a resposta: o campo trava no que vai de novo');
+    t7.enter('fProd', 'p1'); await folga();
+    assert.ok(t7.el('confirma').innerHTML.includes('vai o mesmo, com 1') && /id="fQtd"[^>]* readonly>/.test(t7.el('confirma').innerHTML), 'a quantidade de antes, sem mudar');
+    const vistos = {};
+    t7.rotas['/separar-bipar'] = (p) => { const c = p.corpo; if (vistos[c.envio] && vistos[c.envio] !== c.qtd) return { _st: 400, ok: false, erro: 'este envio já foi usado em outro bipe — atualize a lista e bipe de novo' }; vistos[c.envio] = c.qtd; return { ok: true, repetido: true, separado: c.qtd, lista: semExtras(LISTA()) }; };
+    vistos[e1] = 1;   /* (o de antes chegou no servidor: tirou 1) */
+    t7.el('fQtd').value = '2';
+    t7.clicar({ acao: 'tirar' }); await folga();
+    { const c = t7.pedidos[t7.pedidos.length - 1].corpo;
+      assert.deepStrictEqual([c.envio, c.qtd, c.lido, /^✓ Tirou 1 × P1 de A-01-01-01 \(já tinha ido\)/.test(t7.el('msgBipe').textContent)], [e1, 1, '7891111111111', true], 'a repetição IGUAL: o servidor responde o de antes'); }
+    t7.enter('fProd', '7891111111111'); await folga();
+    assert.ok(!t7.el('confirma').innerHTML.includes('readonly'), 'com a resposta, o bipe seguinte é livre');
+    t7.el('fQtd').value = '1';
+    t7.clicar({ acao: 'tirar' }); await folga();
+    assert.notStrictEqual(t7.pedidos[t7.pedidos.length - 1].corpo.envio, e1, 'e vai com outro código'); }
+  /* e a repetição IGUAL vai mesmo que a lista, atualizada no meio, mande tirar menos ali agora (a conta dela já pode incluir o de
+     antes): barrar aqui deixaria o bipe sem resposta pra sempre */
+  { const t8 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    t8.enter('fPos', 'A-01-01-01'); await folga();
+    t8.enter('fProd', '7891111111111'); await folga();
+    t8.rotas['/separar-bipar'] = () => 'sem-rede';
+    t8.el('fQtd').value = '2';
+    t8.clicar({ acao: 'tirar' }); await folga();
+    const e1 = t8.pedidos[t8.pedidos.length - 1].corpo.envio;
+    t8.enter('fProd', 'p2'); await folga();
+    t8.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
+    t8.clicar({ acao: 'tirar' }); await folga();
+    t8.enter('fProd', '7891111111111'); await folga();
+    const n = t8.pedidos.length;
+    t8.clicar({ acao: 'tirar' }); await folga();
+    assert.deepStrictEqual([t8.pedidos.length, t8.pedidos[t8.pedidos.length - 1].corpo.envio, t8.pedidos[t8.pedidos.length - 1].corpo.qtd], [n + 1, e1, 2], 'a repetição igual vai, mesmo acima do que a lista diz agora'); }
   /* (Codex #1141, 2ª) abrir uma lista e logo outra: a resposta atrasada da primeira não vale (nem a da etiqueta conferida antes de trocar) */
   { const seguradas = {};
     const t5 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }),

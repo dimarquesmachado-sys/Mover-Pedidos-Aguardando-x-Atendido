@@ -31,14 +31,14 @@
   {
    "nome": "t5 mais do que a lista manda tirar ali",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (q > sel.resta && !(sr && q === sr.q)) { dizer(",
+   "de": "  if (!sr && q > sel.resta) { dizer(",
    "para": "  if (false) { dizer("
   },
   {
    "nome": "t6 o código do bipe muda a cada tentativa",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "lido: sel.lido, qtd: q, envio: cod };",
-   "para": "lido: sel.lido, qtd: q, envio: 'sep-x' + Math.random().toString(36).slice(2, 12) };"
+   "de": "lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod };",
+   "para": "lido: sr ? sr.lido : sel.lido, qtd: q, envio: 'sep-x' + Math.random().toString(36).slice(2, 12) };"
   },
   {
    "nome": "t7 confirmou tirar a pessoa e não manda quem",
@@ -255,6 +255,42 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '",
    "para": "semSaber ? 'Não tirou: ' + e.message + ' — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '"
+  },
+  {
+   "nome": "f1 a repetição vai com a quantidade do campo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  const q = sr ? sr.q : Number(($('fQtd')",
+   "para": "  const q = Number(($('fQtd')"
+  },
+  {
+   "nome": "f2 a repetição vai com o código lido novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "lido: sr ? sr.lido : sel.lido, qtd: q",
+   "para": "lido: sel.lido, qtd: q"
+  },
+  {
+   "nome": "f3 a guarda sem o código lido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "semResposta[kb] = { q, envio: cod, lido: corpo.lido }; const f",
+   "para": "semResposta[kb] = { q, envio: cod }; const f"
+  },
+  {
+   "nome": "f4 o campo da quantidade editável na repetição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'\"' + (sr ? ' readonly' : '') + '>'",
+   "para": "'\"' + '>'"
+  },
+  {
+   "nome": "f5 a repetição passa da conta da lista sem ser igual",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!sr && q > sel.resta) { dizer(",
+   "para": "  if (q > sel.resta) { dizer("
+  },
+  {
+   "nome": "f6 o campo continua editável logo sem a resposta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (f) { f.value = String(q); f.readOnly = true; } }",
+   "para": "if (f) { f.value = String(q); } }"
   }
  ]
 }
