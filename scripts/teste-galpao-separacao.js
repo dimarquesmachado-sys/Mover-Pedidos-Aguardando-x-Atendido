@@ -12,7 +12,8 @@
      C. o bipe: só a posição da linha, no máximo o que falta ali; a repetição não conta duas vezes; a lista fecha sozinha;
      D. "não tem aqui": vai pra próxima posição e marca a posição pra recontar (até contarem de novo);
      E. cancelar (nada pego) e encerrar (o que faltou deixa de ser reservado; os pedidos continuam presos);
-     F. arquivo que não lê não vira "sem listas". */
+     F. arquivo que não lê não vira "sem listas";
+     G. a 📦 caixa master (passo 3b): a unidade solta antes da master fechada; a caixa aberta pela separação vira solta. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -394,6 +395,26 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   try { r = e.confirmarSeparacao('sep-perg-0004'); } finally { fs.writeFileSync = real; }
   assert.deepStrictEqual([r.ok, Object.keys(estoqueCru().separando)], [false, ['sep-perg-0004']]);
   assert.deepStrictEqual(e.confirmarSeparacao('sep-perg-0004'), { ok: true, confirmados: 1 }); }
+
+/* ═══ G — a 📦 caixa master (05/12, passo 3b: "a separação tira primeiro da unidade solta"; "nunca deixar uma caixa master
+   semiaberta"): a solta antes da master, mesmo a master tendo menos; a master só no que a solta não cobre; entre masters, a que
+   tem menos; o "não tem aqui" segue a mesma regra; a caixa aberta pela separação vira solta e passa a vir antes ═══ */
+{ const eG = GE.criar({ arquivo: path.join(dir, 'g-estoque.json') }), sG = GS.criar({ arquivo: path.join(dir, 'g-separacao.json'), estoque: eG, ehDefeito });
+  const contarG = (end, q, master) => ok(eG.definir(Object.assign({ endereco: end, sku: 'MST', qtd: q, quem: 'joao', agora: agora() }, master ? { master: true } : {})));
+  contarG('M-01-01-01', 3, true); contarG('M-01-01-02', 6); contarG('M-01-01-03', 2); contarG('M-01-01-04', 4, true);
+  let LG = ok(sG.criarLista({ pedidos: [ped(701, [{ sku: 'MST', qtd: 7 }])], quem: 'ana', agora: agora() })).lista;
+  assert.strictEqual(pegar(LG, 'MST'), 'M-01-01-03:2 M-01-01-02:5', 'só a solta (a que tem menos primeiro), mesmo com a master de 3');
+  LG = ok(sG.criarLista({ pedidos: [ped(702, [{ sku: 'MST', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
+  assert.strictEqual(pegar(LG, 'MST'), 'M-01-01-02:1 M-01-01-01:2', 'a solta que sobrou, depois a master que tem menos');
+  /* "não tem aqui" na solta: vai pra master que sobra */
+  r = ok(sG.naoTem({ id: LG.id, endereco: 'M-01-01-02', sku: 'MST', quem: 'ana', agora: agora() }));
+  assert.strictEqual(pegar(r.lista, 'MST'), 'M-01-01-02:1 M-01-01-01:3', 'o que faltava (1) vai pra master que tem menos livre');
+  /* a caixa aberta pela separação perde a marca: na próxima lista, ela é solta e vem antes da outra master */
+  ok(sG.bipar({ id: LG.id, endereco: 'M-01-01-01', sku: 'MST', qtd: 1, envio: 'bip-mst-0001', quem: 'ana', agora: agora() }));
+  ok(sG.encerrar({ id: LG.id, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(eG.ondeEsta('MST').locais.filter((l) => l.master).map((l) => l.endereco), ['M-01-01-04'], 'a M-01-01-01 foi aberta');
+  LG = ok(sG.criarLista({ pedidos: [ped(703, [{ sku: 'MST', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
+  assert.strictEqual(pegar(LG, 'MST'), 'M-01-01-01:2 M-01-01-04:1', 'a caixa aberta (2) antes da master fechada'); }
 
 /* ═══ F — arquivo que não lê não vira "sem listas" ═══ */
 { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');

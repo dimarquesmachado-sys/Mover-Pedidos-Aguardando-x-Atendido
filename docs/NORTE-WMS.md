@@ -15,13 +15,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 | # | Passo | Estado |
 |---|---|---|
-| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · 🔄 (b1) as rotas #1140 · 🔄 (b2) as telas |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ⬜ (b) |
+| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · 🔄 (b1) a lista tira da unidade solta antes da master · ⬜ (b2) abrir uma caixa só e pra onde vão as que sobram |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
 
-**O que o dono já quer desses passos de depois** (pra não perder o caminho — nenhum é pra agora):
+**O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
   identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
   medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
@@ -30,6 +30,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
   primeiro da unidade solta; precisando abrir uma master, abre uma só e diz pra onde vão as peças que sobraram (a posição
   de unidade solta daquele produto), e a master vazia sai.
+  - (b1, 05/12) **a unidade solta antes da master**: a lista tira da solta (a que tem menos primeiro) e só manda abrir master
+    no que a solta não cobre; entre as masters, a que tem menos. A caixa que a separação abriu perde a marca (#1138) e vira
+    solta — a próxima lista tira dela antes de abrir outra.
+  - (b2) **abrir UMA caixa só e dizer pra onde vão as que sobram** precisa saber quantas peças vêm em cada caixa master de
+    cada produto — perguntado ao dono (05/12) se isso está no Bling ou se o estoquista informa na contagem.
 
 ## O que o dono decidiu (com data)
 
@@ -54,7 +59,7 @@ como hoje. Uma linha por produto, com a quantidade somada.
 
 **De onde tirar** (por produto): as posições contadas DA EMPRESA (cada empresa separa o que é dela, na contagem dela), fora
 a área de defeito e as marcadas "não tem aqui", menos o que outras listas abertas reservaram; da que tem menos pra que tem
-mais (empate: a ordem do endereço); vai pegando até completar. O que não couber fica "sem posição": a lista mostra o local
+mais (empate: a ordem do endereço; desde o passo 3b, a unidade solta antes da 📦 caixa master); vai pegando até completar. O que não couber fica "sem posição": a lista mostra o local
 do Bling, como hoje — o inventário ainda está acontecendo, e produto não contado não pode travar a separação.
 
 **A reserva** é o que as listas abertas ainda não pegaram, posição por posição. A lista fecha quando tudo foi pego (ou dado
