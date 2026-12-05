@@ -65,7 +65,7 @@ function montar(o) {
     const r = await f(p);
     if (r === 'sem-rede') throw new Error('Failed to fetch');
     const st = r && r._st ? r._st : 200;
-    return { ok: st >= 200 && st < 300, status: st, json: async () => r };
+    return { ok: st >= 200 && st < 300, status: st, json: async () => { if (r && r._semCorpo) throw new SyntaxError('Unexpected token <'); return r; } };   /* (_semCorpo: o que está na frente do servidor respondeu — o 502 de um deploy) */
   };
   const location = { hash: opc.hash || '', pathname: marca.PREFIXO + '/separar', reload: () => recargas.push(1) };
   const caixa = {
@@ -255,6 +255,62 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     await folga(); const n = t2.pedidos.length;
     t2.clicar({ acao: 'encerrar' }); await folga();
     assert.strictEqual(t2.pedidos.length, n, 'não confirmou: nada foi pedido'); }
+  /* (Codex #1141, 2ª) os bipes sem resposta ficam guardados UM POR PRODUTO: o P1 sem resposta, o P2 dá certo no meio, e o P1 de
+     novo vai com o código DELE; e o bipe novo do produto invalida o escolhido antes (o ✓ Tirar não manda o de antes) */
+  { const t4 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    t4.enter('fPos', 'A-01-01-01'); await folga();
+    t4.enter('fProd', '7891111111111'); await folga();
+    t4.rotas['/separar-bipar'] = () => 'sem-rede';
+    t4.el('fQtd').value = '1';
+    t4.clicar({ acao: 'tirar' }); await folga();
+    const e1 = t4.pedidos[t4.pedidos.length - 1].corpo.envio;
+    t4.enter('fProd', '7899999999999'); await folga();   /* (um código que não bate, com o P1 escolhido) */
+    assert.deepStrictEqual([t4.el('confirma').hidden, vm.runInContext('escolhido', t4.caixa)], [true, null], 'o bipe novo invalida o escolhido antes');
+    const n = t4.pedidos.length; t4.clicar({ acao: 'tirar' }); await folga();
+    assert.strictEqual(t4.pedidos.length, n, 'e o ✓ Tirar não manda o de antes');
+    t4.enter('fProd', 'p2'); await folga();
+    t4.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA()) });
+    t4.el('fQtd').value = '2';
+    t4.clicar({ acao: 'tirar' }); await folga();
+    assert.notStrictEqual(t4.pedidos[t4.pedidos.length - 1].corpo.envio, e1, 'o P2 com o código dele');
+    t4.enter('fProd', '7891111111111'); await folga();
+    t4.el('fQtd').value = '1';
+    t4.clicar({ acao: 'tirar' }); await folga();
+    assert.deepStrictEqual([t4.pedidos[t4.pedidos.length - 1].corpo.sku, t4.pedidos[t4.pedidos.length - 1].corpo.envio], ['P1', e1], 'o P1 de novo: o código dele, mesmo com o P2 no meio'); }
+  /* (conferindo a mesma função) a resposta que NÃO é a decisão da separação — o 502 de um deploy, sem o corpo do servidor, ou um
+     5xx no meio do bipe: a peça pode ter saído — não diz "não tirou", e o mesmo produto vai com o MESMO código. A decisão dela
+     (um 4xx com o corpo): não tirou, e o bipe seguinte é outro */
+  { const t6 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    t6.enter('fPos', 'A-01-01-01'); await folga();
+    const tirarP1 = async (resposta) => { t6.enter('fProd', '7891111111111'); await folga(); t6.rotas['/separar-bipar'] = () => resposta; t6.el('fQtd').value = '1'; t6.clicar({ acao: 'tirar' }); await folga(); return t6.pedidos[t6.pedidos.length - 1].corpo.envio; };
+    const e1 = await tirarP1({ _st: 502, _semCorpo: true });
+    assert.strictEqual(t6.el('msgBipe').textContent, 'Não deu pra saber se tirou (HTTP 502) — toque em ✓ Tirar de novo: não tira duas vezes', 'o 502 sem o corpo do servidor: não diz "não tirou"');
+    assert.strictEqual(await tirarP1({ _st: 200, _semCorpo: true }), e1, 'bipando de novo: o mesmo código');
+    assert.strictEqual(t6.el('msgBipe').textContent, 'Não deu pra saber se tirou (HTTP 200) — toque em ✓ Tirar de novo: não tira duas vezes', 'a resposta sem o corpo: também não');
+    assert.strictEqual(await tirarP1({ _st: 500, ok: false, erro: 'falhou no meio' }), e1, 'o mesmo código');
+    assert.strictEqual(t6.el('msgBipe').textContent, 'Não deu pra saber se tirou (falhou no meio) — toque em ✓ Tirar de novo: não tira duas vezes', 'o 5xx: também não');
+    assert.strictEqual(await tirarP1({ _st: 400, ok: false, erro: 'quantidade inválida' }), e1, 'ainda o mesmo (o 5xx guardou)');
+    assert.strictEqual(t6.el('msgBipe').textContent, 'Não tirou: quantidade inválida', 'a decisão da separação: não tirou');
+    const e2 = await tirarP1({ _st: 401, ok: false, erro: 'precisa estar logado' });
+    assert.deepStrictEqual([e2 !== e1, t6.el('msgBipe').textContent], [true, 'Não tirou: a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'], 'depois dela o bipe é outro; a sessão que caiu: não tirou');
+    assert.notStrictEqual(await tirarP1({ _st: 400, ok: false, erro: 'x' }), e2, 'e o seguinte também é outro (a sessão não chegou na separação)'); }
+  /* (Codex #1141, 2ª) abrir uma lista e logo outra: a resposta atrasada da primeira não vale (nem a da etiqueta conferida antes de trocar) */
+  { const seguradas = {};
+    const t5 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }),
+      '/separar-lista': (p) => { const id = new URL('http://x' + p.url).searchParams.get('id'); const l = LISTA({ id });
+        return id === 'L1' ? new Promise((ok) => { seguradas.L1 = () => ok({ ok: true, lista: l }); }) : { ok: true, lista: l }; },
+      '/localizacao-ver': (p) => new Promise((ok) => { seguradas.ver = () => ok(ver(p)); }) } });
+    await folga();
+    t5.clicar({ acao: 'abrir', id: 'L1' }); await folga();
+    t5.clicar({ acao: 'abrir', id: 'L2' }); await folga();
+    t5.enter('fPos', 'A-01-01-01'); await folga();
+    seguradas.L1(); await folga();
+    assert.strictEqual(vm.runInContext('listaAtual.id', t5.caixa), 'L2', 'a L1 que chegou depois não toma o lugar da L2');
+    t5.clicar({ acao: 'voltar' }); t5.clicar({ acao: 'abrir', id: 'L2' }); await folga();
+    seguradas.ver(); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', t5.caixa), t5.el('campoProd').hidden], [null, true], 'a etiqueta conferida antes de trocar de lista não vale na nova'); }
   /* a sessão caiu: recarrega (a tela de entrar) */
   { const t3 = montar({ rotas: { '/separar-listas': () => ({ _st: 401, ok: false, erro: 'precisa estar logado' }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
     await folga();

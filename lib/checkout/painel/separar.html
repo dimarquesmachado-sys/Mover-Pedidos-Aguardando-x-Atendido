@@ -178,17 +178,23 @@ async function api(caminho, corpo){
       : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
   } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
-  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
-  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; throw x; }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); const x = new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); x.status = 401; throw x; }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }
   return j;
 }
 function dizer(id, texto, tipo){ const m = $(id); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 
 /* ═══ AS LISTAS ═══ */
-let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false, vezPos = 0;
-/* o bipe que ficou SEM RESPOSTA (a peça pode ter saído): bipando de novo o mesmo produto na mesma posição, vai o MESMO código
-   — a repetição não tira duas vezes, nem depois de "voltar" — { lista, pos, sku, q, envio } */
-let semResposta = null;
+/* O ESTADO DA TELA (Codex #1141): a lista aberta, a posição e o produto escolhidos valem UM de cada vez — a etiqueta nova
+   invalida a posição e o produto; o produto bipado de novo invalida o escolhido; outra lista invalida os dois. `ocupado`: um
+   pedido que muda a lista está no ar (tirar, não tem aqui, encerrar/cancelar) — nada muda até ele voltar. `vezPos`/`vezLista`:
+   a resposta que chegou depois de outra etiqueta ou de outra lista não vale */
+let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false, vezPos = 0, vezLista = 0;
+/* os bipes que ficaram SEM RESPOSTA (a peça pode ter saído), um por lista + posição + produto: bipando de novo o mesmo produto
+   na mesma posição, vai o MESMO código — a repetição não tira duas vezes, nem depois de "voltar", nem depois de outro produto
+   dar certo no meio. Sai quando ESSE bipe tem resposta → { 'lista|pos|SKU': { q, envio } } */
+const semResposta = {};
+const chaveDoBipe = (lista, pos, sku) => lista + '|' + pos + '|' + chave(sku);
 const extras = {};   /* sku → { img, loc_bling } — a lista inteira traz; a do bipe (só o resumo) não */
 
 function htmlDasListas(listas){
@@ -216,6 +222,7 @@ async function carregarMkts(){
 }
 async function criarLista(){
   const bt = $('btCriar'); bt.disabled = true;
+  const vez = ++vezLista;
   dizer('msgListas', 'criando a lista…');
   try {
     const r = await api('/separar-criar', { mkt: $('fMkt').value });
@@ -223,17 +230,20 @@ async function criarLista(){
     /* a resposta de criar é o resumo (sem a foto e o local do Bling do que ficou sem posição): a lista inteira vem da rota dela */
     let l = r.lista;
     try { l = (await api('/separar-lista?id=' + encodeURIComponent(r.lista.id))).lista; } catch (e) { /* (sem ela: o resumo — a lista já foi criada) */ }
+    if (vez !== vezLista) return;   /* (abriu outra lista enquanto esta era criada: vale a outra) */
     mostrarLista(l);
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
   } finally { bt.disabled = false; }
 }
 async function abrirLista(id){
+  const vez = ++vezLista;
   dizer('msgListas', 'abrindo…');
-  try { const r = await api('/separar-lista?id=' + encodeURIComponent(id)); dizer('msgListas', ''); mostrarLista(r.lista); }
-  catch (e) { dizer('msgListas', 'Não abriu: ' + e.message, 'erro'); carregarListas(); }
+  try { const r = await api('/separar-lista?id=' + encodeURIComponent(id)); if (vez !== vezLista) return; dizer('msgListas', ''); mostrarLista(r.lista); }
+  catch (e) { if (vez !== vezLista) return; dizer('msgListas', 'Não abriu: ' + e.message, 'erro'); carregarListas(); }
 }
 function voltar(){
+  vezLista++;   /* (a lista que ainda estava abrindo não abre mais) */
   listaAtual = null; limparBipe();
   $('cartaLista').hidden = true; $('cartaListas').hidden = false;
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* (sem histórico: segue) */ }
@@ -260,6 +270,7 @@ function htmlDasLinhas(l){
 }
 function mostrarLista(l){
   guardarExtras(l);
+  if (!listaAtual || listaAtual.id !== l.id) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
   listaAtual = l;
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
@@ -279,6 +290,7 @@ function daPosicao(cod){
   return r;
 }
 function limparBipe(){
+  vezPos++;   /* (a etiqueta que ainda estava sendo conferida não vale mais) */
   posAtual = null; escolhido = null; envio = null; ocupada = null;
   $('aqui').hidden = true; $('aqui').innerHTML = '';
   $('campoProd').hidden = true; $('fProd').value = '';
@@ -291,17 +303,17 @@ async function posicaoBipada(){
   const lido = String($('fPos').value || '').trim();
   if (!lido || !listaAtual || ocupado) return;
   /* (Codex #1141) a posição de antes deixa de valer JÁ: com a etiqueta nova recusada, o produto bipado depois iria pra ela */
-  const vez = ++vezPos;
+  const vez = ++vezPos, lista = listaAtual;
   posAtual = null; escolhido = null; envio = null; ocupada = null;
   $('aqui').hidden = true; $('campoProd').hidden = true; $('confirma').hidden = true; $('pergunta').hidden = true;
   dizer('msgBipe', 'conferindo a posição…');
   let cod;
   try {
     const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
-    if (vez !== vezPos) return;   /* (bipou outra etiqueta enquanto esta era conferida: vale a mais nova) */
+    if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta — ou abriu outra lista — enquanto esta era conferida: vale a mais nova) */
     cod = r.endereco ? r.endereco.codigo : null;
     if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }
-  } catch (e) { if (vez === vezPos) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); } return; }
+  } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); } return; }
   posAtual = cod;
   $('fPos').value = cod;
   mostrarPosicao();
@@ -333,6 +345,9 @@ function mostrarPosicao(){
 function produtoBipado(){
   const lido = String($('fProd').value || '').trim();
   if (!lido || !posAtual || ocupado) return;
+  /* (Codex #1141) o bipe novo invalida o produto escolhido antes: o ✓ Tirar não manda o de antes com o código de antes */
+  escolhido = null; envio = null; ocupada = null;
+  $('confirma').hidden = true; $('pergunta').hidden = true;
   const aqui = daPosicao(posAtual);
   const bate = aqui.filter((x) => chave(x.ln.sku) === chave(lido) || (x.ln.ean && String(x.ln.ean).trim() === lido));
   if (bate.length === 1 || (!bate.length && aqui.length === 1)) return escolher(bate[0] || aqui[0], lido);
@@ -342,7 +357,7 @@ function produtoBipado(){
 function escolher(x, lido){
   escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku };
   /* o código deste bipe (a repetição não tira duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo */
-  const sr = semResposta && semResposta.lista === listaAtual.id && semResposta.pos === posAtual && semResposta.sku === escolhido.sku ? semResposta : null;
+  const sr = semResposta[chaveDoBipe(listaAtual.id, posAtual, escolhido.sku)] || null;
   envio = sr ? sr.envio : 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   const qtd0 = sr ? sr.q : escolhido.resta;
   ocupada = null;
@@ -363,7 +378,7 @@ async function tirar(tirarPessoa){
   const sel = Object.assign({}, escolhido), pos = posAtual, lista = listaAtual.id, cod = envio;   /* (o que foi mandado: nada muda enquanto espera — Codex #1141) */
   const q = Number(($('fQtd') && $('fQtd').value) || 0);
   if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'quantidade inválida', 'erro'); return; }
-  const sr = semResposta && semResposta.envio === cod ? semResposta : null;
+  const kb = chaveDoBipe(lista, pos, sel.sku), sr = semResposta[kb] && semResposta[kb].envio === cod ? semResposta[kb] : null;
   if (q > sel.resta && !(sr && q === sr.q)) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return; }
   ocupado = true;
   dizer('msgBipe', 'tirando…');
@@ -372,7 +387,7 @@ async function tirar(tirarPessoa){
   try {
     const r = await api('/separar-bipar', corpo);
     const sku = sel.sku;
-    semResposta = null;
+    delete semResposta[kb];   /* (este bipe teve resposta; os outros sem resposta continuam guardados) */
     escolhido = null; envio = null; ocupada = null;
     $('confirma').hidden = true; $('pergunta').hidden = true;
     let aviso = '✓ Tirou ' + q + ' × ' + sku + ' de ' + pos + (r.repetido ? ' (já tinha ido)' : '');
@@ -385,10 +400,16 @@ async function tirar(tirarPessoa){
     dizer('msgBipe', aviso, tipo);
   } catch (e) {
     const j = e.resposta || {};
-    /* sem resposta: a peça pode ter saído — guarda o código (o mesmo produto na mesma posição vai com ele de novo) */
-    semResposta = e.semRede ? { lista, pos, sku: sel.sku, q, envio: cod } : null;
+    /* NÃO DÁ PRA SABER SE A PEÇA SAIU: sem resposta, ou a resposta não é a decisão da separação — o que está na frente do
+       servidor (o 502 de um deploy, sem o corpo dele) ou um 5xx no meio do bipe. Aí guarda o código (o mesmo produto na mesma
+       posição vai com ele de novo) e não diz "não tirou". A decisão dela (o corpo, um 4xx): este código não tirou nada — se ele
+       fosse a repetição de um que tirou, a resposta seria o de antes. A sessão que caiu (401) não chegou na separação. A pessoa
+       na posição (`ocupada`) não chegou a tentar: fica como estava */
+    const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
+    if (semSaber) semResposta[kb] = { q, envio: cod };
+    else if (!(Array.isArray(j.ocupada) && j.ocupada.length)) delete semResposta[kb];
     if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }
-    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : 'Não tirou: ' + e.message) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
+    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: ' + e.message) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
     if (j.lido_errado) { $('confirma').hidden = true; escolhido = null; $('fProd').value = ''; $('fProd').focus(); }
   } finally { ocupado = false; }
 }

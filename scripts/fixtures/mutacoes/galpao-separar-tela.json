@@ -91,8 +91,8 @@
   {
    "nome": "t15 a sessão que caiu não recarrega",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw",
-   "para": "  if (r.status === 401) { throw"
+   "de": "  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); const x",
+   "para": "  if (r.status === 401) { const x"
   },
   {
    "nome": "t16 o filtro de marketplace não vai",
@@ -163,7 +163,7 @@
   {
    "nome": "c3 a resposta velha da etiqueta vale",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (vez !== vezPos) return;   /* (bipou outra etiqueta",
+   "de": "    if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta",
    "para": "    /* (bipou outra etiqueta"
   },
   {
@@ -195,6 +195,66 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  if (!lido || !listaAtual || ocupado) return;\n  /* (Codex #1141)",
    "para": "  if (!lido || !listaAtual) return;\n  /* (Codex #1141)"
+  },
+  {
+   "nome": "d1 o bipe sem resposta esquecido quando outro dá certo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    delete semResposta[kb];   /* (este bipe teve resposta",
+   "para": "    for (const k in semResposta) delete semResposta[k];   /* (este bipe teve resposta"
+  },
+  {
+   "nome": "d2 o bipe novo do produto não invalida o escolhido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('confirma').hidden = true; $('pergunta').hidden = true;\n  const aqui = daPosicao(posAtual);",
+   "para": "  const aqui = daPosicao(posAtual);"
+  },
+  {
+   "nome": "d3 a lista atrasada toma o lugar da aberta depois",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (vez !== vezLista) return; dizer('msgListas', ''); mostrarLista(r.lista); }",
+   "para": "dizer('msgListas', ''); mostrarLista(r.lista); }"
+  },
+  {
+   "nome": "e1 o 5xx ou a resposta sem corpo diz 'não tirou' e troca o código",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));",
+   "para": "const semSaber = e.semRede;"
+  },
+  {
+   "nome": "e2 o 5xx com o corpo vira decisão",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(!e.resposta || e.status >= 500));",
+   "para": "(!e.resposta));"
+  },
+  {
+   "nome": "e3 a resposta sem o corpo vira decisão",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(!e.resposta || e.status >= 500));",
+   "para": "(e.status >= 500));"
+  },
+  {
+   "nome": "e4 a sessão que caiu vira 'não dá pra saber'",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const semSaber = e.semRede || (e.status !== 401 && (",
+   "para": "const semSaber = e.semRede || (("
+  },
+  {
+   "nome": "e5 o erro da sessão sem o status",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "x.status = 401; throw x; }",
+   "para": "throw x; }"
+  },
+  {
+   "nome": "e6 o erro do servidor sem o status",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "x.resposta = j; x.status = r.status; throw x; }",
+   "para": "x.resposta = j; throw x; }"
+  },
+  {
+   "nome": "e7 a mensagem do 'não dá pra saber' diz 'não tirou'",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '",
+   "para": "semSaber ? 'Não tirou: ' + e.message + ' — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '"
   }
  ]
 }
