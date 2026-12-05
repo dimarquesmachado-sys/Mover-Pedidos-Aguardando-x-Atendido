@@ -9,8 +9,8 @@
   {
    "nome": "r1 o mês sem alíquota volta a ser imposto zero",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "      return ALIQ_RESERVA; };",
-   "para": "      return 0; };"
+   "de": "      return { aliq: ALIQ_RESERVA, reserva: true }; };",
+   "para": "      return { aliq: 0, reserva: true }; };"
   },
   {
    "nome": "r2 a reserva padrão diferente da do backfill (15)",
@@ -33,13 +33,13 @@
   {
    "nome": "r5 a estimativa não é contada",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "      out.imposto_pela_reserva = (out.imposto_pela_reserva || 0) + 1;\n",
+   "de": "        if (aqReserva) out.imposto_pela_reserva = (out.imposto_pela_reserva || 0) + 1;   /* (uma por LINHA gravada) */\n",
    "para": ""
   },
   {
    "nome": "r6 o mês estimado não é dito",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "      if (!out.meses_pela_reserva.includes(m)) out.meses_pela_reserva.push(m);\n",
+   "de": "        if (!out.meses_pela_reserva.includes(dv.slice(0, 7))) out.meses_pela_reserva.push(dv.slice(0, 7));\n",
    "para": ""
   },
   {
@@ -59,6 +59,12 @@
    "arquivo": "amb-checkout-offline/index.js",
    "de": "  aliqReserva: 14.1,   /* 04/12 (Codex F04)",
    "para": "  /* 04/12 (Codex F04)"
+  },
+  {
+   "nome": "r10 a conta volta a ser por pedido (Codex #1132: dizia menos linhas do que as estimadas)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "        if (aqReserva) out.imposto_pela_reserva = (out.imposto_pela_reserva || 0) + 1;   /* (uma por LINHA gravada) */\n      }\n      out.pedidos++;",
+   "para": "      }\n      if (aqReserva) out.imposto_pela_reserva = (out.imposto_pela_reserva || 0) + 1;\n      out.pedidos++;"
   }
  ]
 }

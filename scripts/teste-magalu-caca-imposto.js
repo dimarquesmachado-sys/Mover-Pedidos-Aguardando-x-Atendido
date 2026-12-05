@@ -23,12 +23,14 @@ function caca(aliqReserva, painel) {
     { code: 'M-OUT', id: 'u1', purchased_at: '2026-10-20T10:00:00Z', status: 'approved', total: 100, itens: [{ sku: 'SK1', desc: 'a', qtd: 1, valor: 100 }] },
     { code: 'M-SET', id: 'u2', purchased_at: '2026-09-20T10:00:00Z', status: 'approved', total: 100, itens: [{ sku: 'SK1', desc: 'a', qtd: 1, valor: 100 }] },
     { code: 'M-AGO', id: 'u3', purchased_at: '2026-08-20T10:00:00Z', status: 'approved', total: 100, itens: [{ sku: 'SK1', desc: 'a', qtd: 1, valor: 100 }] },
+    /* (Codex #1132) um pedido de DOIS itens no mês da reserva: são duas linhas do histórico — a conta é de linhas, não de pedidos */
+    { code: 'M-AGO2', id: 'u4', purchased_at: '2026-08-21T10:00:00Z', status: 'approved', total: 100, itens: [{ sku: 'SK1', desc: 'a', qtd: 1, valor: 60 }, { sku: 'SK1', desc: 'b', qtd: 1, valor: 40 }] },
   ];
   const fetch = async (url) => {
     const r = (b) => ({ status: 200, ok: true, json: async () => b });
     if (/pedidos-do-dia/.test(url)) return r({ ok: true, pedidos, parcial: false });
     /* (o financeiro de cada venda: comissão R$ 16 e frete R$ 10 — a margem fecha e mostra o imposto) */
-    if (/financeiro-lote/.test(url)) return r({ ok: true, pedidos: { 'M-OUT': { comissao: 16, frete_debito: 10 }, 'M-SET': { comissao: 16, frete_debito: 10 }, 'M-AGO': { comissao: 16, frete_debito: 10 } } });
+    if (/financeiro-lote/.test(url)) return r({ ok: true, pedidos: { 'M-OUT': { comissao: 16, frete_debito: 10 }, 'M-SET': { comissao: 16, frete_debito: 10 }, 'M-AGO': { comissao: 16, frete_debito: 10 }, 'M-AGO2': { comissao: 16, frete_debito: 10 } } });
     return r(null);
   };
   const readJson = (arq, d) => {
@@ -56,7 +58,9 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       assert.strictEqual(Number(linha('M-OUT').imposto), 6.5, 'outubro: a alíquota do painel (6,5%)');
       assert.strictEqual(Number(linha('M-SET').imposto), 5, 'setembro: a alíquota da tabela de fábrica (5%)');
       assert.strictEqual(Number(linha('M-AGO').imposto), esperado, 'agosto, sem painel nem tabela: a RESERVA da empresa (' + esperado + '%), nunca zero — veio ' + linha('M-AGO').imposto);
-      assert.deepStrictEqual([r.imposto_pela_reserva, r.meses_pela_reserva], [1, ['2026-08']], 'conta as linhas e diz QUAL mês usou a reserva');
+      const ago2 = r.linhas.filter((x) => x.numero_loja === 'M-AGO2');
+      assert.deepStrictEqual(ago2.map((x) => Number(x.imposto)), [Math.round(60 * esperado) / 100, Math.round(40 * esperado) / 100], 'o pedido de dois itens: a reserva nas duas linhas');
+      assert.deepStrictEqual([r.imposto_pela_reserva, r.meses_pela_reserva], [3, ['2026-08']], 'conta as LINHAS (M-AGO 1 + M-AGO2 2) e diz QUAL mês usou a reserva');
       assert.deepStrictEqual([linha('M-OUT').margem, linha('M-AGO').margem], [100 - 20 - 16 - 10 - 6.5, Math.round((100 - 20 - 16 - 10 - esperado) * 100) / 100], 'a margem do mês da reserva desconta o imposto como a dos outros');
     }
     { const r = await caca(undefined, { '2026-08': 7, '2026-10': 6.5 }).magaluLinhas('2026-08-01', '2026-10-31', 'good', new Set());
@@ -69,8 +73,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     { const pc = caca(14.1);
       await pc.cacaMagalu('2026-08-01', '2026-10-31', 'good');
       const e = pc.estado();
-      assert.ok(!e.erro && e.inseridos === 3, 'a caça não rodou: ' + JSON.stringify(e));
-      assert.deepStrictEqual([e.imposto_pela_reserva, e.meses_pela_reserva], [1, ['2026-08']], 'o estado não mostra o imposto estimado: ' + JSON.stringify(e)); }
+      assert.ok(!e.erro && e.inseridos === 4, 'a caça não rodou: ' + JSON.stringify(e));
+      assert.deepStrictEqual([e.imposto_pela_reserva, e.meses_pela_reserva], [3, ['2026-08']], 'o estado não mostra o imposto estimado: ' + JSON.stringify(e)); }
     { const pc = caca(14.1);
       await pc.cacaMagalu('2026-08-01', '2026-10-31', 'good');
       const pc2 = pc;   /* a mesma peça, rodada de novo num período só com mês conhecido */
