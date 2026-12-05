@@ -146,7 +146,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   assert.ok(t.el('aqui').innerHTML.includes('📍 A-01-01-01 — tirar daqui:') && (t.el('aqui').innerHTML.match(/data-acao="nao-tem"/g) || []).length === 2, 'os dois produtos dela, cada um com o "não tem aqui"');
   /* (Codex #1141) a etiqueta nova recusada: a posição de antes deixa de valer — o produto bipado depois não vai pra ela */
   t.enter('fPos', 'Z-99-99-99'); await folga();
-  assert.deepStrictEqual([t.el('campoProd').hidden, t.el('aqui').hidden], [true, true]);
+  assert.deepStrictEqual([t.el('campoProd').hidden, t.el('aqui').hidden, vm.runInContext('posAtual', t.caixa)], [true, true, null], 'a de antes não vale mais (nem por trás do campo)');
   t.enter('fProd', '7891111111111'); await folga();
   assert.deepStrictEqual([t.el('confirma').hidden, t.pedidos.filter((p) => p.caminho === '/separar-bipar').length], [true, 0], 'sem posição valendo, nada');
   /* a resposta velha não vale: bipou A, depois B, e a de A chegou por último */
@@ -338,6 +338,39 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const n = t8.pedidos.length;
     t8.clicar({ acao: 'tirar' }); await folga();
     assert.deepStrictEqual([t8.pedidos.length, t8.pedidos[t8.pedidos.length - 1].corpo.envio, t8.pedidos[t8.pedidos.length - 1].corpo.qtd], [n + 1, e1, 2], 'a repetição igual vai, mesmo acima do que a lista diz agora'); }
+  /* (Codex #1141, 4ª) a posição que vale é a que o campo mostra: a etiqueta bipada com a peça no ar não vale e o campo volta pra
+     posição de agora (o caso do Codex: o campo dizia B e a peça seguinte saía da A); digitada sem Enter, ou o campo apagado, nada se
+     escolhe nem sai até conferir */
+  { let solta = null;
+    const t9 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-bipar': () => new Promise((ok) => { solta = () => ok({ ok: true, separado: 1, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) }); }),
+      '/separar-nao-tem': () => ({ ok: true, lista: semExtras(LISTA()), outras: [], sem_posicao: 0 }) } });
+    await folga();
+    t9.enter('fPos', 'A-01-01-01'); await folga();
+    t9.enter('fProd', '7891111111111'); await folga();
+    t9.el('fQtd').value = '1';
+    t9.clicar({ acao: 'tirar' }); await folga();
+    const nVer = t9.pedidos.filter((p) => p.caminho === '/localizacao-ver').length;
+    t9.enter('fPos', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual([t9.el('fPos').value, t9.pedidos.filter((p) => p.caminho === '/localizacao-ver').length, t9.el('msgBipe').textContent], ['A-01-01-01', nVer, 'espere a resposta — depois bipe de novo'], 'com a peça no ar: a etiqueta não vale e o campo volta pra A');
+    t9.enter('fProd', 'p2'); await folga();
+    assert.strictEqual(t9.el('fProd').value, '', 'o produto bipado com a peça no ar também não fica no campo');
+    solta(); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', t9.caixa), t9.el('fPos').value], ['A-01-01-01', 'A-01-01-01'], 'a resposta: a A continua, e o campo diz A');
+    const nBip = () => t9.pedidos.filter((p) => p.caminho === '/separar-bipar' || p.caminho === '/separar-nao-tem').length, n0 = nBip();
+    t9.el('fPos').value = 'B-01-01-01';   /* (digitada, sem Enter) */
+    t9.enter('fProd', 'p2'); await folga();
+    assert.deepStrictEqual([t9.el('confirma').hidden, t9.el('msgBipe').textContent], [true, 'o campo da posição está com "B-01-01-01" — bipe a etiqueta pra conferir (a conferida é A-01-01-01)'], 'o produto não se escolhe');
+    t9.el('fProd').value = 'p2';
+    t9.clicar({ acao: 'escolher', i: '1' });
+    t9.clicar({ acao: 'nao-tem', i: '1' }); await folga();
+    assert.deepStrictEqual([t9.el('confirma').hidden, nBip()], [true, n0], 'nem pelo "É este", nem o "Não tem aqui"');
+    t9.el('fPos').value = 'A-01-01-01';
+    t9.enter('fProd', 'p2'); await folga();
+    assert.ok(!t9.el('confirma').hidden, 'o campo de volta na A: escolhe');
+    t9.el('fPos').value = '';   /* (o campo apagado, com o produto escolhido) */
+    t9.clicar({ acao: 'tirar' }); await folga();
+    assert.deepStrictEqual([nBip(), /^o campo da posição está com nada/.test(t9.el('msgBipe').textContent)], [n0, true], 'e o ✓ Tirar não manda'); }
   /* (Codex #1141, 2ª) abrir uma lista e logo outra: a resposta atrasada da primeira não vale (nem a da etiqueta conferida antes de trocar) */
   { const seguradas = {};
     const t5 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }),

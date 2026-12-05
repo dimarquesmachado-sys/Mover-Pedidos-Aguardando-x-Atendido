@@ -193,8 +193,8 @@
   {
    "nome": "c8 a etiqueta conferida no meio de um bipe",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!lido || !listaAtual || ocupado) return;\n  /* (Codex #1141)",
-   "para": "  if (!lido || !listaAtual) return;\n  /* (Codex #1141)"
+   "de": "  if (ocupado) return esperarResposta('fPos');\n  if (!lido || !listaAtual) return;",
+   "para": "  if (!lido || !listaAtual) return;"
   },
   {
    "nome": "d1 o bipe sem resposta esquecido quando outro dá certo",
@@ -205,8 +205,8 @@
   {
    "nome": "d2 o bipe novo do produto não invalida o escolhido",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('confirma').hidden = true; $('pergunta').hidden = true;\n  const aqui = daPosicao(posAtual);",
-   "para": "  const aqui = daPosicao(posAtual);"
+   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('confirma').hidden = true; $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
+   "para": "  if (!posicaoConfere()) return;"
   },
   {
    "nome": "d3 a lista atrasada toma o lugar da aberta depois",
@@ -291,6 +291,54 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "if (f) { f.value = String(q); f.readOnly = true; } }",
    "para": "if (f) { f.value = String(q); } }"
+  },
+  {
+   "nome": "g1 a etiqueta bipada com a peça no ar fica no campo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "function esperarResposta(campo){ $(campo).value = campo === 'fPos' ? (posAtual || '') : '';",
+   "para": "function esperarResposta(campo){"
+  },
+  {
+   "nome": "g2 a etiqueta com a peça no ar é ignorada calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado) return esperarResposta('fPos');",
+   "para": "  if (ocupado) return;"
+  },
+  {
+   "nome": "g3 o produto com a peça no ar é ignorado calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado) return esperarResposta('fProd');",
+   "para": "  if (ocupado) return;"
+  },
+  {
+   "nome": "g4 o produto se escolhe com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('confirma').hidden = true; $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
+   "para": "  $('confirma').hidden = true; $('pergunta').hidden = true;"
+  },
+  {
+   "nome": "g5 o ✓ Tirar sai com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!escolhido || !posAtual || ocupado) return;\n  if (!posicaoConfere()) return;",
+   "para": "  if (!escolhido || !posAtual || ocupado) return;"
+  },
+  {
+   "nome": "g6 o É este com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (!posicaoConfere()) return;\n    const x",
+   "para": "    const x"
+  },
+  {
+   "nome": "g7 o Não tem aqui com o campo da posição mudado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (a === 'nao-tem') { if (!posicaoConfere()) return; const x",
+   "para": "  else if (a === 'nao-tem') { const x"
+  },
+  {
+   "nome": "g8 o campo confere sem olhar o que ele mostra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (v === posAtual) return true;",
+   "para": "  return true;"
   }
  ]
 }

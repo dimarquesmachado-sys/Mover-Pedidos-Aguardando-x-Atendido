@@ -298,10 +298,23 @@ function limparBipe(){
   $('pergunta').hidden = true; $('pergunta').innerHTML = '';
   $('fPos').value = '';
 }
+/* (Codex #1141, 4ª) A POSIÇÃO QUE VALE É A QUE O CAMPO MOSTRA: o campo com outra coisa (a etiqueta digitada sem Enter, o campo
+   apagado) → nada se escolhe nem sai até a etiqueta ser conferida de novo */
+function posicaoConfere(){
+  if (!posAtual) return false;
+  const v = String($('fPos').value || '').trim();
+  if (v === posAtual) return true;
+  dizer('msgBipe', 'o campo da posição está com ' + (v ? '"' + v + '"' : 'nada') + ' — bipe a etiqueta pra conferir (a conferida é ' + posAtual + ')', 'erro');
+  $('fPos').select();
+  return false;
+}
+/* com um pedido no ar, o bipe não vale — e o campo volta pro que vale, pra não mostrar uma posição que não é a de agora */
+function esperarResposta(campo){ $(campo).value = campo === 'fPos' ? (posAtual || '') : ''; dizer('msgBipe', 'espere a resposta — depois bipe de novo', 'alerta'); }
 /* 1) a etiqueta da posição: o servidor diz qual posição é (o cadastro de endereços — a etiqueta tem formatos) */
 async function posicaoBipada(){
   const lido = String($('fPos').value || '').trim();
-  if (!lido || !listaAtual || ocupado) return;
+  if (ocupado) return esperarResposta('fPos');
+  if (!lido || !listaAtual) return;
   /* (Codex #1141) a posição de antes deixa de valer JÁ: com a etiqueta nova recusada, o produto bipado depois iria pra ela */
   const vez = ++vezPos, lista = listaAtual;
   posAtual = null; escolhido = null; envio = null; ocupada = null;
@@ -344,10 +357,12 @@ function mostrarPosicao(){
    um que só o catálogo conhece); vários e nenhum bate — a pessoa toca no que pegou ("É este") */
 function produtoBipado(){
   const lido = String($('fProd').value || '').trim();
-  if (!lido || !posAtual || ocupado) return;
+  if (ocupado) return esperarResposta('fProd');
+  if (!lido || !posAtual) return;
   /* (Codex #1141) o bipe novo invalida o produto escolhido antes: o ✓ Tirar não manda o de antes com o código de antes */
   escolhido = null; envio = null; ocupada = null;
   $('confirma').hidden = true; $('pergunta').hidden = true;
+  if (!posicaoConfere()) return;
   const aqui = daPosicao(posAtual);
   const bate = aqui.filter((x) => chave(x.ln.sku) === chave(lido) || (x.ln.ean && String(x.ln.ean).trim() === lido));
   if (bate.length === 1 || (!bate.length && aqui.length === 1)) return escolher(bate[0] || aqui[0], lido);
@@ -377,6 +392,7 @@ function escolher(x, lido){
    Tirar e o Enter da quantidade nunca: a pessoa tem que escolher na pergunta) */
 async function tirar(tirarPessoa){
   if (!escolhido || !posAtual || ocupado) return;
+  if (!posicaoConfere()) return;
   const sel = Object.assign({}, escolhido), pos = posAtual, lista = listaAtual.id, cod = envio;   /* (o que foi mandado: nada muda enquanto espera — Codex #1141) */
   const kb = chaveDoBipe(lista, pos, sel.sku), sr = semResposta[kb] && semResposta[kb].envio === cod ? semResposta[kb] : null;
   /* a repetição do bipe sem resposta vai IGUAL (a quantidade e o código lido de antes), seja o que for que estiver no campo */
@@ -469,11 +485,12 @@ document.addEventListener('click', (ev) => {
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
   else if (a === 'escolher') {   /* (o produto tem que ter sido bipado — ou o SKU digitado: o servidor confere que é ele) */
+    if (!posicaoConfere()) return;
     const x = daPosicao(posAtual)[i], lido = String($('fProd').value || '').trim();
     if (x && !lido) { dizer('msgBipe', 'Bipe o produto (ou digite o SKU) antes de escolher', 'alerta'); $('fProd').focus(); }
     else if (x) escolher(x, lido);
   }
-  else if (a === 'nao-tem') { const x = daPosicao(posAtual)[i]; if (x) naoTem(x); }
+  else if (a === 'nao-tem') { if (!posicaoConfere()) return; const x = daPosicao(posAtual)[i]; if (x) naoTem(x); }
   else if (a === 'tirar') tirar();
   else if (a === 'tirar-pessoa') tirar(true);
   else if (a === 'desistir') { escolhido = null; envio = null; $('confirma').hidden = true; $('fProd').value = ''; $('fProd').focus(); }
