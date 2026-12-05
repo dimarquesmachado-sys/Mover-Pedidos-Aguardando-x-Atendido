@@ -197,6 +197,49 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   { const todas = (await gira.pedir('GET', '/localizacao-historico?limite=100')).corpo.linhas, p3 = (await gira.pedir('GET', '/localizacao-historico?limite=1&pular=2')).corpo;
     assert.deepStrictEqual([todas.slice(0, 3).map((x) => x.sku), p3.linhas.map((x) => x.id), p3.mais], [['GOOD-7', 'GIRA-3', 'GOOD-7'], [todas[2].id], true]); }
 
+  /* 05/12 — A PESSOA É A EMPRESA + O NOME (o dono: "é legal ter identificadores únicos no sistema pra cada usuario, no
+     futuro impossibilitar esse problema"). O João da GOOD não é o João da Girassol: a lista do ↩️ Desfazer de um não tem
+     o lançamento do outro — nem o que o da Girassol lançou na contagem da GOOD — e um não desfaz o do outro */
+  { const daGira = (await gira.pedir('GET', '/localizacao-desfazer')).corpo.lista, idsGira = daGira.map((x) => x.id), antes = JSON.stringify([gira.contado(), good.contado()]);
+    assert.ok(daGira.some((x) => x.empresa === 'good'), 'o João da Girassol tem lançamento na contagem da GOOD');
+    r = await good.pedir('GET', '/localizacao-desfazer');
+    assert.deepStrictEqual([r.st, r.corpo.ultimo, r.corpo.lista], [200, null, []], 'o João da GOOD não vê o que o João da Girassol lançou');
+    for (const x of daGira) {
+      r = await good.pedir('POST', '/localizacao-desfazer', { id: x.id, empresa: x.empresa === 'good' ? undefined : 'girassol' });
+      assert.deepStrictEqual([r.st, r.corpo.ok], [409, false], 'o João da GOOD desfez o ' + x.sku + ' do João da Girassol');
+    }
+    assert.strictEqual(JSON.stringify([gira.contado(), good.contado()]), antes, 'nada mudou');
+    /* o João da GOOD lança um da GOOD e um da Girassol: é dele, não do outro */
+    const g5 = (await good.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GOOD-5', qtd: 4 })).corpo;
+    const g6 = (await good.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GIRA-6', qtd: 1, empresa: 'girassol' })).corpo;
+    assert.deepStrictEqual([g5.ok, g6.ok, g6.lancamento.quem, g6.empresa], [true, true, 'joao', 'girassol'], 'o nome que aparece é o mesmo');
+    r = await good.pedir('GET', '/localizacao-desfazer');
+    assert.deepStrictEqual(r.corpo.lista.map((x) => [x.sku, x.empresa]), [['GIRA-6', 'girassol'], ['GOOD-5', undefined]], 'a lista do João da GOOD: só os dele');
+    r = await gira.pedir('GET', '/localizacao-desfazer');
+    assert.deepStrictEqual(r.corpo.lista.map((x) => x.id), idsGira, 'a do João da Girassol não mudou');
+    r = await gira.pedir('POST', '/localizacao-desfazer', { id: g6.lancamento.id });
+    assert.deepStrictEqual([r.st, r.corpo.ok, gira.contado()['A-01-02-02|GIRA-6']], [409, false, 1], 'o da Girassol não desfaz o do João da GOOD');
+    /* cada um desfaz o seu (o do produto da vizinha, na contagem dela) */
+    r = await good.pedir('POST', '/localizacao-desfazer', { id: g6.lancamento.id, empresa: 'girassol' });
+    assert.deepStrictEqual([r.st, r.corpo.ok, gira.contado()['A-01-02-02|GIRA-6']], [200, true, undefined]);
+    r = await good.pedir('POST', '/localizacao-desfazer', { id: g5.lancamento.id });
+    assert.deepStrictEqual([r.st, r.corpo.ok, JSON.stringify([gira.contado(), good.contado()])], [200, true, antes]);
+    /* no arquivo da GOOD: o João dela pelo nome, o da Girassol como "girassol:joao" */
+    assert.deepStrictEqual(Object.keys(readJson(path.join(good.dir, 'galpao-estoque.json'), {}).desfaz || {}).sort(), ['girassol:joao']);
+    /* a conferência do desfazer (a posição mudou de conta depois do lançamento) acha o lançamento NA LISTA DA PESSOA — a do
+       João da GOOD, na contagem da Girassol — e barra; a planta de volta como era, desfaz */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE;
+      const g7 = (await good.pedir('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GIRA-7', qtd: 2, empresa: 'girassol' })).corpo;
+      process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta-pessoa.json'); PL.recarregar();
+      try {
+        relogio += 1000;
+        assert.strictEqual(PL.mudar({ acao: 'defeito', codigo: 'A-01-02-01', defeito: true }, 'diego', relogio).ok, true);
+        r = await good.pedir('POST', '/localizacao-desfazer', { id: g7.lancamento.id, empresa: 'girassol' });
+        assert.deepStrictEqual([r.st, /^A-01-02-01 mudou de conta/.test(r.corpo.erro), gira.contado()['A-01-02-01|GIRA-7']], [409, true, 2], JSON.stringify(r.corpo));
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); }
+      r = await good.pedir('POST', '/localizacao-desfazer', { id: g7.lancamento.id, empresa: 'girassol' });
+      assert.deepStrictEqual([r.st, JSON.stringify([gira.contado(), good.contado()])], [200, antes]); } }
+
   /* a sessão é a de quem pede, sempre: sem ela, 401 — e a vizinha nem fica sabendo */
   { const n = good.chamadas.kit.length, antes = JSON.stringify(good.contado());
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'SEM-SESSAO', qtd: 1, empresa: 'good' }, { semSessao: true });

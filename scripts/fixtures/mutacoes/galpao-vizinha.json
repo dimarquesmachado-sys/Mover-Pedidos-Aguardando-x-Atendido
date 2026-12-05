@@ -225,8 +225,8 @@
   {
    "nome": "l27 a peça da vizinha estourando derruba o pedido",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse); }\n    catch (e) { return { st: 500, corpo: { ok: false, erro: String((e && e.message) || e).slice(0, 160) } }; }",
-   "para": "    return await v.local.atender(quem, rota, method, params, corpo, posse);"
+   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse, EU); }\n    catch (e) { return { st: 500, corpo: { ok: false, erro: String((e && e.message) || e).slice(0, 160) } }; }",
+   "para": "    return await v.local.atender(quem, rota, method, params, corpo, posse, EU);"
   },
   {
    "nome": "l28 a ficha que estoura derruba a posição",
