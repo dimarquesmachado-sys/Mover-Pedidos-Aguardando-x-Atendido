@@ -383,8 +383,8 @@
   {
    "nome": "e36 o registro curto de dentro da contagem volta a crescer",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    if (sep && sep.envio",
-   "para": "    d.mov.push({ tipo: 'contagem', endereco, sku: k, de: antes, para: q, quem, quando });\n    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    if (sep && sep.envio"
+   "de": "    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    const guardado = sep",
+   "para": "    d.mov.push({ tipo: 'contagem', endereco, sku: k, de: antes, para: q, quem, quando });\n    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    const guardado = sep"
   },
   {
    "nome": "e37 o histórico da empresa no arquivo da contagem (não ao lado)",

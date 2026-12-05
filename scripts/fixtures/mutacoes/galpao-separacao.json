@@ -1,6 +1,6 @@
 {
  "origem": "Separar pela posição (05/12 — passos 1+2 do WMS, docs/NORTE-WMS.md: \"pegar de onde tem menos primeiro … nunca pegar da área defeito … reservando na posição\")",
- "_nota": "lib/galpao-estoque.js (separar: a peça sai como contagem da posição, sem tirar duas vezes), lib/galpao-separacao.js (a lista: de onde tirar, a reserva, o bipe, \"não tem aqui\", cancelar/encerrar)",
+ "_nota": "lib/galpao-estoque.js (separar: a peça sai como contagem da posição, sem tirar duas vezes), lib/galpao-separacao.js (a lista: de onde tirar, a reserva, o bipe, \"não tem aqui\", cancelar/encerrar); 05/12 (Codex #1137, 3ª): a separação da lista guardada até a lista confirmar, a pergunta antes de repetir o em andamento",
  "testes": [
   "scripts/teste-galpao-separacao.js"
  ],
@@ -26,8 +26,8 @@
   {
    "nome": "s4 o envio da separação não fica guardado",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (sep && sep.envio) guardarEnvio(",
-   "para": "if (false) guardarEnvio("
+   "de": "    if (sep && sep.envio) (sep.lista ? guardarSeparando : guardarEnvio)(",
+   "para": "    if (false) (sep.lista ? guardarSeparando : guardarEnvio)("
   },
   {
    "nome": "s5 a separação não tira da posição",
@@ -256,6 +256,72 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "      tirarPendente(); gravar(d, agora);\n",
    "para": ""
+  },
+  {
+   "nome": "g36 a separação da lista vai pra memória curta (500, 2 dias)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep && sep.envio) (sep.lista ? guardarSeparando : guardarEnvio)(",
+   "para": "    if (sep && sep.envio) (guardarEnvio)("
+  },
+  {
+   "nome": "g37 a repetição do em andamento não pergunta se a contagem já tirou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (fx && fx.ok) return pegou(fx);\n",
+   "para": ""
+  },
+  {
+   "nome": "g38 a lista gravou e a contagem não esquece",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      estoque.confirmarSeparacao(envio);\n",
+   "para": ""
+  },
+  {
+   "nome": "g39 a lista que sai do arquivo deixa a contagem guardando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (envios.length) estoque.confirmarSeparacao(envios);\n",
+   "para": ""
+  },
+  {
+   "nome": "g40 a lista que sai esquece só os pegos (não o em andamento)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": ".concat(p.pendentes || [])",
+   "para": ""
+  },
+  {
+   "nome": "g41 a contagem que não lê vira não tirou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (fx && /não consegui/.test(fx.erro || '')) return Object.assign({ st: 500 }, fx);\n",
+   "para": ""
+  },
+  {
+   "nome": "g42 não tirou e virou área de defeito: o em andamento fica preso",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (def === true && naoTirou) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "g43 confirmar não esquece",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    for (const x of sai) delete d.separando[x];\n",
+   "para": ""
+  },
+  {
+   "nome": "g44 a repetição não olha o guardado da lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(d.separando && d.separando[envio]) || ",
+   "para": ""
+  },
+  {
+   "nome": "g45 a pergunta com a lista errada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "chaveSku(o.sku), qtdValida(o.qtd), texto(o.lista, 40)));",
+   "para": "chaveSku(o.sku), qtdValida(o.qtd), ''));"
+  },
+  {
+   "nome": "g46 a confirmação que não gravou diz que esqueceu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    return gravar(d) ? { ok: true, confirmados: sai.length } : ERRO_GRAVAR;",
+   "para": "    gravar(d); return { ok: true, confirmados: sai.length };"
   }
  ]
 }
