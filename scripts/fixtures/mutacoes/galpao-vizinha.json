@@ -531,8 +531,8 @@
   {
    "nome": "t6 a contagem total sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, {})"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true } : {}, {})"
   },
   {
    "nome": "t7 o deletar sem a dona",
@@ -543,8 +543,8 @@
   {
    "nome": "t8 o lançar do produto novo sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(produto)));",
-   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, {}));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? { master: true } : {}, dono(produto)));",
+   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? { master: true } : {}, {}));"
   },
   {
    "nome": "t9 o mover da posição sem a dona",
