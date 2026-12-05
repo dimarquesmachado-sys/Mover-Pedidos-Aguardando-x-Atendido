@@ -10,8 +10,8 @@
   {
    "nome": "a1 o sim do estoquista não fica no item",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {});",
-   "para": "      {});"
+   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, o.master === true ? { master: true } : {});",
+   "para": "      {}, o.master === true ? { master: true } : {});"
   },
   {
    "nome": "a2 o aviso fica sem quem e quando",
@@ -82,20 +82,20 @@
   {
    "nome": "r2 a rota não passa o acima",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, agora: agora(), acima }, contaDaPosicao));",
-   "para": "quem, agora: agora() }, contaDaPosicao));"
+   "de": "quem, agora: agora(), acima, master: body.master === true }, contaDaPosicao));",
+   "para": "quem, agora: agora(), master: body.master === true }, contaDaPosicao));"
   },
   {
    "nome": "l1 o Lançar não pergunta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd'); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a)) : naoFoi(p.sku, cod)));",
-   "para": "    await definir(p.sku, qtd, p, 'msgQtd');"
+   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master)) : naoFoi(p.sku, cod)));",
+   "para": "    await definir(p.sku, qtd, p, 'msgQtd', undefined, master);"
   },
   {
    "nome": "l2 o sim não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(produto)));",
-   "para": "      dono(produto)));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? { master: true } : {}, dono(produto)));",
+   "para": "      master && qtd > 0 ? { master: true } : {}, dono(produto)));"
   },
   {
    "nome": "l3 a Contagem Total não pergunta",
@@ -106,8 +106,8 @@
   {
    "nome": "l4 o sim da Contagem Total não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, dono(x))"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true } : {}, dono(x))"
   },
   {
    "nome": "l5 igual ao Bling pergunta",
@@ -166,8 +166,8 @@
   {
    "nome": "l14 a mensagem sem dizer que foi acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (acima ? ' (acima do Bling — confirmado)' : '') +",
-   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod +"
+   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada)' : '') + (acima ? ' (acima do Bling — confirmado)' : '') +",
+   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada)' : '') +"
   },
   {
    "nome": "p1 o acima confirmado vai no aprovar os marcados",

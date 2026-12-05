@@ -530,6 +530,15 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     r = await gira.pedir('POST', '/localizacao-mover', corpoMv);
     assert.deepStrictEqual([r.st, r.corpo.repetido, r.corpo.empresa, good.contado()], [200, true, 'good', depois], 'a vizinha reconhece a repetição: nada muda'); }
 
+  /* 05/12 — 📦 CAIXA MASTER FECHADA pela rota: `master: true` (só true) chega na contagem — a daqui e a da vizinha */
+  { const item = (emp, end, sku) => (readJson(path.join(emp.dir, 'galpao-estoque.json'), { itens: {} }).itens[end] || {})[sku];
+    let r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: true });
+    assert.deepStrictEqual([r.st, r.corpo.item.master, item(gira, 'A-01-01-02', 'MST-1').master], [200, true, true], 'a daqui');
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: 'sim' });
+    assert.deepStrictEqual([r.st, 'master' in item(gira, 'A-01-01-02', 'MST-1')], [200, false], 'só true marca; contar de novo sem a marca tira');
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 4, master: true, empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.empresa, item(good, 'A-01-01-02', 'MST-G').master], [200, 'good', true], 'a da vizinha, na contagem dela'); }
+
   _fim = true;
   console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
