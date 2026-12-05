@@ -10,14 +10,14 @@
   {
    "nome": "m1 a contagem não guarda a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": ", o.master === true ? { master: true } : {});",
-   "para": "); "
+   "de": ", o.master === true ? { master: true } : {},\n      o[SEP] && itemAntes",
+   "para": ",\n      o[SEP] && itemAntes"
   },
   {
    "nome": "m2 qualquer coisa marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "o.master === true ? { master: true } : {});",
-   "para": "o.master ? { master: true } : {});"
+   "de": "o.master === true ? { master: true } : {},\n      o[SEP]",
+   "para": "o.master ? { master: true } : {},\n      o[SEP]"
   },
   {
    "nome": "m3 onde está o produto sem a marca",
@@ -28,8 +28,8 @@
   {
    "nome": "m4 o Mover não leva a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "acima ? { acima } : {}, master ? { master: true } : {});",
-   "para": "acima ? { acima } : {});"
+   "de": "acima ? { acima } : {}, master ? { master: true } : {},\n      { contagem_em:",
+   "para": "acima ? { acima } : {},\n      { contagem_em:"
   },
   {
    "nome": "m5 o Mover junta master com peça solta",
@@ -120,6 +120,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    .forma label.master-marca{order:0;flex:1 1 100%}",
    "para": "    .forma label.master-marca{order:0}"
+  },
+  {
+   "nome": "m20 a separação deixa a caixa master fechada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "produto: undefined, master: undefined });",
+   "para": "produto: undefined });"
   }
  ]
 }
