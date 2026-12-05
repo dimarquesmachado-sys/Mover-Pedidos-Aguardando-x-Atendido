@@ -239,6 +239,16 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
   /* 05/12 — o dono: "esses 2 dropdown … pra celular … caberiam lado a lado": o prédio e a posição do destino, meio a meio (no celular) */
   { const i0 = H.indexOf('    .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}'), i1 = H.indexOf('    .forma label.escolha select{width:calc(50% - 4px);vertical-align:top;padding-left:8px;padding-right:4px}');
     assert.ok(i0 > 0 && i1 > i0 && H.lastIndexOf('@media (max-width:600px){', i1) > H.lastIndexOf('\n  }\n', i1), 'depois da regra do celular, dentro dela'); }
+  /* 05/12 — o dono: "Nova Localização (bipar ou digitar), escreve só isso … Quantidade total a ser movida: e pronto, cabendo
+     tudo numa única linha": no celular, o rótulo da quantidade numa linha só dele, e o campo, o Mover e o Fechar na de baixo
+     (com o "digite" inteiro em 320); e as duas listas meio a meio também no ➡️ Mover daqui da tela do produto */
+  { const ini = H.indexOf('    .forma label.escolha select{width:calc(50% - 4px)'), fim = H.indexOf('    .forma .master-marca{order:0', ini);
+    assert.ok(ini > 0 && fim > ini && H.lastIndexOf('@media (max-width:600px){', ini) > H.lastIndexOf('\n  }\n', ini), 'as regras da linha do Mover dentro da do celular');
+    const cel = H.slice(ini, fim);
+    assert.ok(cel.includes('    #produto .sub label.escolha{flex:1 1 100%} #produto .sub label.escolha select{width:calc(50% - 4px);max-width:none;vertical-align:top;padding-left:8px;padding-right:4px}\n'), 'o prédio e a posição lado a lado no Mover daqui');
+    assert.ok(cel.includes('    .forma label.qtd-mover{display:contents} .forma label.qtd-mover>span{flex:1 1 100%}\n    .forma label.qtd-mover input{flex:1 1 0;margin-top:0}'), 'o rótulo numa linha; o campo, o Mover e o Fechar na de baixo');
+    assert.ok(cel.includes('    .forma label.qtd-mover~button{padding-left:8px;padding-right:8px}'), 'o Mover e o Fechar mais justos (o "digite" inteiro em 320)'); }
+  assert.ok(H.includes('  .forma label.qtd-mover>span{display:block}'), 'no computador, o rótulo da quantidade em cima do campo, como os outros');
   assert.ok(H.includes("  if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });") &&
     H.includes("  if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });"), 'as quantidades');
   assert.ok(H.includes('    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}\n'), 'no celular estreito a linha do Lançar quebra em vez de vazar da tela');

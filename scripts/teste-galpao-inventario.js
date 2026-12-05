@@ -489,9 +489,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   t3.clicar({ acao: 'mover-prod', l: '1' });
   const sub = prod.querySelector('.lugar[data-l="1"] .sub');
   /* 01/12 (5) — o dono: "tira o número que já vem pré configurado puxando a quantidade total […] deixa a pessoa digitar":
-     o "Quantas" diz quanto tem lá, mas o campo nasce VAZIO; mandar sem digitar não move nada */
-  assert.ok(sub.innerHTML.includes('Quantidade (de 4)<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && sub.querySelector('.q').value === '', 'o Quantas vazio');
-  assert.ok(sub.innerHTML.includes('<label class="quem">Nova localização (bipar ou digitar a posição)<br><input class="para" '), 'o destino do Mover daqui se chama Nova localização (01/12 (12))');
+     o campo nasce VAZIO; mandar sem digitar não move nada. 05/12 — "Nova Localização (bipar ou digitar), escreve só isso …
+     Quantidade total a ser movida: e pronto, cabendo tudo numa única linha": os rótulos só com isso */
+  assert.ok(sub.innerHTML.includes('<label class="quem">Quantidade total a ser movida:<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && sub.querySelector('.q').value === '', 'o Quantas vazio');
+  assert.ok(sub.innerHTML.includes('<label class="quem">Nova localização (bipar ou digitar)<br><input class="para" '), 'o destino do Mover daqui se chama Nova localização (01/12 (12); 05/12 só "bipar ou digitar")');
   sub.querySelector('.para').value = 'G-03-04-01'; t3.pedidos.length = 0;
   await t3.caixa.salvarMoverProduto(1);
   assert.ok(/digite a quantidade que vai mover \(1 a 4\)/.test(sub.querySelector('[data-m]').textContent) && !t3.pedidos.length, 'sem digitar a quantidade: não manda');
@@ -1166,8 +1167,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const abrirM = () => { t.clicar({ acao: 'abrirm' }, itemDe(0)); return s0(); };
     let s = abrirM();
     const fm = s.querySelector('.mv').innerHTML;
-    assert.ok(/^<b>➡️ Mover<\/b><label class="quem">Nova localização \(bipar ou digitar a posição\)<br><input class="para" [^>]*placeholder="ex\.: A-04-01-02"><\/label><label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino"><option value="">— escolha o prédio —<\/option><optgroup label="Rua A">/.test(fm), fm.slice(0, 400));
-    assert.ok(/<\/select> <select class="spos" aria-label="Posição de destino"><option value="">— posição —<\/option><\/select><\/label><label class="quem">Quantidade \(de 7\)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"><\/label><button class="principal" data-acao="salvarm">Mover<\/button><button data-acao="fecharm">Fechar<\/button><div class="msg" data-mm><\/div>$/.test(fm), fm.slice(-420));
+    assert.ok(/^<b>➡️ Mover<\/b><label class="quem">Nova localização \(bipar ou digitar\)<br><input class="para" [^>]*placeholder="ex\.: A-04-01-02"><\/label><label class="quem escolha">ou escolha na lista<br><select class="sp" aria-label="Prédio de destino"><option value="">— escolha o prédio —<\/option><optgroup label="Rua A">/.test(fm), fm.slice(0, 400));
+    assert.ok(/<\/select> <select class="spos" aria-label="Posição de destino"><option value="">— posição —<\/option><\/select><\/label><label class="quem qtd-mover"><span>Quantidade total a ser movida:<\/span><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"><\/label><button class="principal" data-acao="salvarm">Mover<\/button><button data-acao="fecharm">Fechar<\/button><div class="msg" data-mm><\/div>$/.test(fm), fm.slice(-420));
     assert.deepStrictEqual([s.querySelector('.mv').hidden, s.querySelector('.bt-mover').hidden, s.querySelector('.para').focos, s.querySelector('.qm').focos || 0], [false, true, 1, 0], 'aberto: o quadro aparece, o botão some, o foco no Para');
     /* a lista já vem no prédio em que a pessoa está, SEM a própria posição (mover pra ela mesma não existe) */
     const opcoes = (x) => [...x.querySelector('.spos').innerHTML.matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)].map((m) => m[1]);
