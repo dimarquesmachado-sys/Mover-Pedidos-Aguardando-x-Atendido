@@ -129,6 +129,24 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "    <a class=\"svbtn\" id=\"svPos\"",
    "para": "    <a class=\"svbtn\" id=\"svPosX\""
+  },
+  {
+   "nome": "m1 o Separar fora do menu (e da tela de entrar)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n",
+   "para": ""
+  },
+  {
+   "nome": "m2 o Separar na barra de toda tela",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "itensDe(telas.filter((t) => t[4] !== 'cel' || t[0] === atual))",
+   "para": "itensDe(telas)"
+  },
+  {
+   "nome": "m3 o Separar nunca na barra, nem na tela dele",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "t[4] !== 'cel' || t[0] === atual",
+   "para": "t[4] !== 'cel'"
   }
  ]
 }

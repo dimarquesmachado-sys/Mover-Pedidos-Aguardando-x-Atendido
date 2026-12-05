@@ -91,7 +91,8 @@ painel, só com o WMS ligado): criar a lista (o filtro de marketplace de hoje) e
 produto com as posições e o que já foi; o bipe — a etiqueta da posição (o servidor diz qual é), o produto (o SKU ou o EAN;
 um só produto na posição vai pro servidor conferir; vários sem bater, "É este" depois de bipar), a quantidade (já vem o
 que a lista manda tirar ali) e ✓ Tirar; a posição com outra pessoa pergunta antes; "não tem aqui"; encerrar e cancelar. A
-câmera do celular é a do Mapeamento. O atalho na barra do WMS fica de fora por enquanto (a barra das quatro telas mudaria).
+câmera do celular é a do Mapeamento. No menu do WMS: no "opções" do celular de toda tela (o dono: "pode colocar no dropdown do
+layout no celular"); na barra da tela larga, só nela mesma (a barra das outras telas fica como estava).
 
 ## Anotado (fora dos passos)
 

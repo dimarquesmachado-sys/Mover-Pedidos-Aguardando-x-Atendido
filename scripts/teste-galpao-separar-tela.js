@@ -29,6 +29,17 @@ assert.ok(HTML.includes('<nav class="atalhos" data-barra="galpao"') && HTML.incl
 assert.ok(tela.renderizar(marca, { admin: true }).includes('href="' + marca.PREFIXO + '/galpao-aprovar"'), 'o admin vê o ✅ Aprovar');
 assert.ok(HTML.includes('function botaoCamera(') && HTML.includes("botaoCamera($('fPos')); botaoCamera($('fProd'));"), 'a câmera do celular nos dois campos de bipar');
 assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /a marca da empresa não tem NOME/);
+/* o dono: "O Separar pode colocar no dropdown do layout no celular, q tem em mapeamento": no "opções" do celular de toda tela
+   do WMS, logo depois do Mapeamento; na barra da tela larga, só nela mesma (acesa); e a página abre com a tela de entrar
+   quando a sessão caiu, como as outras do menu */
+{ const A = require('../lib/checkout/painel/atalhos-galpao');
+  const barra = (h) => h.slice(h.indexOf('<nav class="atalhos"'), h.indexOf('</nav>')), cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
+  const mapa = require('../lib/checkout/painel/localizacao').renderizar(marca);
+  assert.ok(cel(mapa).includes('<a href="' + marca.PREFIXO + '/localizacao">') === false && cel(mapa).includes('<span aria-current="page">📍 Mapeamento de Estoque</span><a href="' + marca.PREFIXO + '/separar">📦 Separar pela posição</a>'), 'no celular do Mapeamento, logo depois dele');
+  assert.ok(!barra(mapa).includes('/separar'), 'na barra do Mapeamento (tela larga), não');
+  assert.ok(barra(HTML).includes('<span aria-current="page">📦 Separar pela posição</span>') && cel(HTML).includes('<span aria-current="page">📦 Separar pela posição</span>'), 'na própria tela: acesa na barra e no celular');
+  assert.strictEqual(A.TELAS.find((t) => t[0] === 'separar')[2], '/separar');
+  assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/separar'], '📦 Separar pela posição', 'a sessão que caiu abre a tela de entrar'); }
 
 /* ═══ o documento de mentira ═══ */
 const BLOCOS = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
