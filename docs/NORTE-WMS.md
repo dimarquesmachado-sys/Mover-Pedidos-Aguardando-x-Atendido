@@ -15,7 +15,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 | # | Passo | Estado |
 |---|---|---|
-| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · 🔄 (b1) as rotas · ⬜ (b2) as telas |
+| 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · 🔄 (b1) as rotas #1140 · 🔄 (b2) as telas |
 | 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ⬜ (b) |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
@@ -86,6 +86,12 @@ marketplace); o bipe recebe a etiqueta da posição e o produto LIDOS (o SKU del
 Mapeamento recusa até quem separa confirmar que tira ela; depois de cada peça, a foto do Bling daquela contagem e — só
 quando a posição fica sem o produto — a localização no Bling (a cada peça seria uma gravação à toa). A AMB (WMS desligado)
 responde "desligado" também aqui.
+(b2) as telas (`lib/checkout/painel/separar`, em `/separar`, e o 📍 Pela posição na gaveta da 📋 Lista de Separação do
+painel, só com o WMS ligado): criar a lista (o filtro de marketplace de hoje) e abrir uma; a lista na ordem de andar, cada
+produto com as posições e o que já foi; o bipe — a etiqueta da posição (o servidor diz qual é), o produto (o SKU ou o EAN;
+um só produto na posição vai pro servidor conferir; vários sem bater, "É este" depois de bipar), a quantidade (já vem o
+que a lista manda tirar ali) e ✓ Tirar; a posição com outra pessoa pergunta antes; "não tem aqui"; encerrar e cancelar. A
+câmera do celular é a do Mapeamento. O atalho na barra do WMS fica de fora por enquanto (a barra das quatro telas mudaria).
 
 ## Anotado (fora dos passos)
 

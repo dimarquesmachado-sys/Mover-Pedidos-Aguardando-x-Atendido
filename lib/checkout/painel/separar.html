@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separar pela posição · {{AREA}} · {{NOME}}</title>
+<!--
+  SEPARAR PELA POSIÇÃO (05/12/2026 — passos 1+2 do WMS, docs/NORTE-WMS.md) · build s1
+  O dono: "a listagem de separação tirada no checkout offline, precisa começar a vir com a localização exata de onde tirar o
+  produto … ler a posição, e aí sim ler o produto … pegar de onde tem menos primeiro". As rotas são as de
+  lib/checkout/rotas-galpao-separacao (as listas e o bipe); a câmera do celular, a do Mapeamento (camera-galpao.js).
+  · As listas: criar uma com os pedidos da separação de hoje (o filtro de marketplace, como na 📋 Lista de Separação do
+    painel) e abrir uma que está aberta.
+  · A lista aberta: o que pegar, na ordem de andar — cada produto com as posições de onde tirar (de onde tem menos primeiro)
+    e o que já foi pego; o que ficou sem posição no WMS, com o local do Bling.
+  · O bipe: 1) a etiqueta da posição; 2) o produto (o código de barras dele ou o SKU); 3) quantas — já vem o que a lista
+    manda tirar ali — e ✓ Tirar. "Não tem aqui" manda o que faltava pra outra posição. A posição com outra pessoa
+    (contando no 📍 Mapeamento) pergunta antes de tirar ela.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:980px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .carta h2{font-size:16px;margin:0 0 10px}
+  button,select,input{font:inherit}
+  button{font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button.perigo{border-color:#5a2525;color:#ffb4b4}
+  button:disabled{opacity:.5;cursor:default}
+  select,input{min-height:44px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px}
+  input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:1px}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  .nova{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+  .nova label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--calmo);flex:1 1 200px}
+  .nova select{width:100%}
+  .uma{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linha)}
+  .uma .dados{min-width:0}
+  .uma .tit{font-weight:700}
+  .uma .sub{font-size:13px;color:var(--calmo)}
+  .uma.fechada .tit{color:var(--calmo)}
+  .lista-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .lista-topo .dados{flex:1 1 220px;min-width:0}
+  .lista-topo .tit{font-weight:700}
+  .lista-topo .sub{font-size:13px;color:var(--calmo);overflow-wrap:anywhere}
+  .bipe{background:var(--carta2);border:1px solid var(--linha);border-radius:11px;padding:12px;margin-bottom:12px}
+  .campo{display:block;margin-bottom:10px}
+  .campo>span{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
+  .linha-campo{display:flex;align-items:center;gap:0}
+  .linha-campo input{flex:1 1 auto;min-width:0;width:100%;font-size:17px}
+  .aqui{margin:4px 0 10px}
+  .aqui-tit{font-weight:700;color:var(--girassol);margin-bottom:6px}
+  .prod{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linha)}
+  .prod:first-of-type{border-top:0}
+  .foto{width:48px;height:48px;border-radius:7px;flex:none;background:#fff center/contain no-repeat}
+  .foto.vazia{background:var(--carta)}
+  .prod .dados{flex:1 1 auto;min-width:0}
+  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+  .ids{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
+  .qtd{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prod .acoes{display:flex;flex-direction:column;gap:6px;flex:none}
+  .prod .acoes button{min-height:38px;padding:6px 10px;font-size:13px}
+  .confirma{background:var(--carta);border:1px solid var(--girassol);border-radius:10px;padding:10px;margin:8px 0}
+  .confirma .qrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .confirma input{width:96px;font-size:20px;text-align:center}
+  .confirma .principal{flex:1 1 160px;font-size:17px}
+  .pergunta{background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px;margin:8px 0}
+  .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .linha{padding:10px 0;border-top:1px solid var(--linha)}
+  .linha .cab{display:flex;gap:10px;align-items:center}
+  .linha .cab .dados{flex:1 1 auto;min-width:0}
+  .pos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 0 58px;font-size:14px}
+  .pos .cod{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
+  .pos.feito{color:var(--calmo)} .pos.feito .cod{text-decoration:line-through}
+  .pos .ok{color:var(--confere);font-weight:700} .pos .nt{color:var(--pedido);font-weight:600}
+  .sem{margin:6px 0 0 58px;font-size:13px;color:var(--pedido)}
+  .linha.pronta .nome{color:var(--calmo)}
+  .fim{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
+  .vazio{color:var(--calmo);padding:6px 0}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:12px 10px;margin:10px 0}
+    .pos,.sem{margin-left:0}
+    .foto{width:42px;height:42px}
+    /* os botões do produto da posição numa linha só deles, embaixo (do lado, espremiam o nome numa coluna de uma palavra) */
+    .prod{flex-wrap:wrap}
+    .prod .dados{flex-basis:0}
+    .prod .acoes{flex:1 1 100%;flex-direction:row}
+    .prod .acoes button{flex:1 1 0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📦 Separar pela posição</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <!-- as listas: criar uma com os pedidos de hoje, abrir uma aberta -->
+  <section class="carta" id="cartaListas">
+    <h2>Listas de separação</h2>
+    <div class="nova">
+      <label for="fMkt">Pedidos da separação de hoje<select id="fMkt"><option value="">Todos os marketplaces</option></select></label>
+      <button type="button" class="principal" data-acao="criar" id="btCriar">➕ Criar lista</button>
+    </div>
+    <div id="msgListas" class="msg" role="status"></div>
+    <div id="listas" class="msg">carregando…</div>
+  </section>
+
+  <!-- a lista aberta -->
+  <section class="carta" id="cartaLista" hidden>
+    <div class="lista-topo">
+      <button type="button" data-acao="voltar">← Listas</button>
+      <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div></div>
+    </div>
+    <div class="bipe" id="bipe">
+      <label class="campo" for="fPos"><span>1 · Bipe a etiqueta da posição</span>
+        <div class="linha-campo"><input id="fPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div></label>
+      <div id="aqui" class="aqui" hidden></div>
+      <label class="campo" for="fProd" id="campoProd" hidden><span>2 · Bipe o produto</span>
+        <div class="linha-campo"><input id="fProd" autocomplete="off" spellcheck="false" placeholder="código de barras ou SKU" enterkeyhint="go"></div></label>
+      <div id="confirma" class="confirma" hidden></div>
+      <div id="pergunta" class="pergunta" hidden></div>
+      <div id="msgBipe" class="msg" role="status" aria-live="polite"></div>
+    </div>
+    <div id="linhas"></div>
+    <div class="fim">
+      <button type="button" data-acao="encerrar">⏹ Encerrar lista</button>
+      <button type="button" class="perigo" data-acao="cancelar">✖ Cancelar lista</button>
+    </div>
+  </section>
+</div>
+<script>/*{{CAMERA_JS}}*/</script>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const MKT_NOME = { ml: 'Mercado Livre', shopee: 'Shopee', tiktok: 'TikTok', magalu: 'Magalu', amazon: 'Amazon', shein: 'Shein', madeira: 'Madeira Madeira',
+  leroy: 'Leroy Merlin', carrefour: 'Carrefour', olist: 'Olist', b2w: 'Americanas', mercadoshops: 'MercadoShops', outro: 'Outro' };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();
+const mktNome = (m) => (m ? MKT_NOME[m] || m : 'Todos os marketplaces');
+function quando(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+
+/* o pedido ao servidor: a resposta (ok) ou um erro com a resposta junto (`resposta`: a posição com outra pessoa, o produto
+   errado…). A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como o Mapeamento */
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; throw x; }
+  return j;
+}
+function dizer(id, texto, tipo){ const m = $(id); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+
+/* ═══ AS LISTAS ═══ */
+let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false;
+const extras = {};   /* sku → { img, loc_bling } — a lista inteira traz; a do bipe (só o resumo) não */
+
+function htmlDasListas(listas){
+  const abertas = listas.filter((l) => l.aberta), outras = listas.filter((l) => !l.aberta).slice(0, 8);
+  const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + '"><div class="dados"><div class="tit">' + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
+    '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : 'concluída') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
+    ' · criada por ' + esc(l.quem || '—') + '</div></div>' + (l.aberta ? '<button type="button" class="principal" data-acao="abrir" data-id="' + esc(l.id) + '">Abrir</button>' : '') + '</div>';
+  if (!listas.length) return '<div class="vazio">Nenhuma lista ainda — crie uma com os pedidos da separação de hoje.</div>';
+  return (abertas.length ? abertas.map(uma).join('') : '<div class="vazio">Nenhuma lista aberta.</div>') +
+    (outras.length ? '<div class="sub" style="margin-top:10px">Fechadas (as mais novas)</div>' + outras.map(uma).join('') : '');
+}
+async function carregarListas(){
+  try { const r = await api('/separar-listas'); $('listas').className = ''; $('listas').innerHTML = htmlDasListas(r.listas || []); }
+  catch (e) { $('listas').className = 'msg erro'; $('listas').textContent = 'Não carregou as listas: ' + e.message; }
+}
+/* o filtro: os marketplaces que a separação de hoje tem (com quantos pedidos) */
+async function carregarMkts(){
+  try {
+    const r = await api('/separacao-por-pedido');
+    const c = r.counts || {}, sel = $('fMkt'), era = sel.value;
+    const total = Object.keys(c).reduce((s, k) => s + (Number(c[k]) || 0), 0);
+    sel.innerHTML = '<option value="">Todos os marketplaces (' + total + ')</option>' + Object.keys(c).sort().map((k) => '<option value="' + esc(k) + '">' + esc(mktNome(k)) + ' (' + Number(c[k]) + ')</option>').join('');
+    sel.value = era;
+  } catch (e) { /* sem os números: o filtro fica só com "todos" */ }
+}
+async function criarLista(){
+  const bt = $('btCriar'); bt.disabled = true;
+  dizer('msgListas', 'criando a lista…');
+  try {
+    const r = await api('/separar-criar', { mkt: $('fMkt').value });
+    dizer('msgListas', '');
+    mostrarLista(r.lista);
+  } catch (e) {
+    dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
+  } finally { bt.disabled = false; }
+}
+async function abrirLista(id){
+  dizer('msgListas', 'abrindo…');
+  try { const r = await api('/separar-lista?id=' + encodeURIComponent(id)); dizer('msgListas', ''); mostrarLista(r.lista); }
+  catch (e) { dizer('msgListas', 'Não abriu: ' + e.message, 'erro'); carregarListas(); }
+}
+function voltar(){
+  listaAtual = null; limparBipe();
+  $('cartaLista').hidden = true; $('cartaListas').hidden = false;
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* (sem histórico: segue) */ }
+  carregarListas(); carregarMkts();
+}
+
+/* ═══ A LISTA ABERTA ═══ */
+function guardarExtras(l){ for (const ln of (l && l.linhas) || []) if ('img' in ln || 'loc_bling' in ln) extras[ln.chave || ln.sku] = { img: ln.img || null, loc_bling: ln.loc_bling || '' }; }
+const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
+function fotoHtml(ln){ const i = extraDe(ln).img; return i ? '<div class="foto" style="background-image:url(&quot;' + esc(i) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
+function idsHtml(ln){ return '<div class="ids">SKU ' + esc(ln.sku) + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
+/* as linhas, na ordem de andar: cada produto com as posições de onde tirar e o que já foi */
+function htmlDasLinhas(l){
+  return (l.linhas || []).map((ln) => {
+    const falta = ln.pegar.reduce((s, p) => s + (p.resta || 0), 0);
+    const pos = ln.pegar.map((p) => '<div class="pos' + (p.resta ? '' : ' feito') + '"><span class="cod">' + esc(p.endereco) + '</span> tirar <b>' + p.qtd + '</b>' +
+      (p.pegou ? ' <span class="ok">✓ ' + p.pegou + '</span>' : '') + (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') +
+      (p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + '</div>').join('');
+    const sem = ln.sem_posicao ? '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') +
+      (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' : '';
+    return '<div class="linha' + (falta ? '' : ' pronta') + '"><div class="cab">' + fotoHtml(ln) + '<div class="dados"><div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' + idsHtml(ln) + '</div>' +
+      '<div class="qtd" title="o total do produto na lista">' + ln.qtd + '</div></div>' + pos + sem + '</div>';
+  }).join('') || '<div class="vazio">Lista sem produtos.</div>';
+}
+function mostrarLista(l){
+  guardarExtras(l);
+  listaAtual = l;
+  $('cartaListas').hidden = true; $('cartaLista').hidden = false;
+  $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
+  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—');
+  $('linhas').innerHTML = htmlDasLinhas(l);
+  try { history.replaceState(null, '', location.pathname + '#lista=' + encodeURIComponent(l.id)); } catch (e) { /* (sem histórico: segue) */ }
+  if (!l.aberta) { $('bipe').hidden = true; dizer('msgBipe', ''); return; }
+  $('bipe').hidden = false;
+  if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); }
+}
+
+/* ═══ O BIPE ═══ */
+/* o que a lista manda tirar desta posição: [{ ln, p }] (só o que ainda falta) */
+function daPosicao(cod){
+  const r = [];
+  for (const ln of (listaAtual && listaAtual.linhas) || []) for (const p of ln.pegar) if (p.endereco === cod && p.resta > 0) r.push({ ln, p });
+  return r;
+}
+function limparBipe(){
+  posAtual = null; escolhido = null; envio = null; ocupada = null;
+  $('aqui').hidden = true; $('aqui').innerHTML = '';
+  $('campoProd').hidden = true; $('fProd').value = '';
+  $('confirma').hidden = true; $('confirma').innerHTML = '';
+  $('pergunta').hidden = true; $('pergunta').innerHTML = '';
+  $('fPos').value = '';
+}
+/* 1) a etiqueta da posição: o servidor diz qual posição é (o cadastro de endereços — a etiqueta tem formatos) */
+async function posicaoBipada(){
+  const lido = String($('fPos').value || '').trim();
+  if (!lido || !listaAtual) return;
+  escolhido = null; envio = null; ocupada = null;
+  $('confirma').hidden = true; $('pergunta').hidden = true;
+  dizer('msgBipe', 'conferindo a posição…');
+  let cod;
+  try {
+    const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
+    cod = r.endereco ? r.endereco.codigo : null;
+    if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }
+  } catch (e) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); return; }
+  posAtual = cod;
+  $('fPos').value = cod;
+  mostrarPosicao();
+}
+/* as próximas posições da lista (na ordem de andar), pra quem terminou uma ou bipou uma que não está nela */
+function proximas(){
+  const r = [];
+  for (const ln of (listaAtual && listaAtual.linhas) || []) for (const p of ln.pegar) if (p.resta > 0 && r.indexOf(p.endereco) < 0) r.push(p.endereco);
+  return r.slice(0, 4);
+}
+function mostrarPosicao(){
+  const aqui = daPosicao(posAtual);
+  if (!aqui.length) {
+    const px = proximas();
+    $('aqui').hidden = true; $('campoProd').hidden = true;
+    dizer('msgBipe', 'A lista não manda tirar nada de ' + posAtual + (px.length ? ' — as próximas: ' + px.join(', ') : ' — já foi tudo'), 'alerta');
+    posAtual = null; $('fPos').select();
+    return;
+  }
+  $('aqui').innerHTML = '<div class="aqui-tit">📍 ' + esc(posAtual) + ' — tirar daqui:</div>' + aqui.map((x, i) => '<div class="prod">' + fotoHtml(x.ln) +
+    '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln) + '</div><div class="qtd">' + x.p.resta + '</div>' +
+    '<div class="acoes"><button type="button" data-acao="escolher" data-i="' + i + '">É este</button><button type="button" data-acao="nao-tem" data-i="' + i + '">Não tem aqui</button></div></div>').join('');
+  $('aqui').hidden = false;
+  $('campoProd').hidden = false;
+  if (!escolhido) { dizer('msgBipe', ''); $('fProd').value = ''; $('fProd').focus(); }
+}
+/* 2) o produto: o SKU ou o EAN de um dos produtos da posição; um só produto nela — vai pro servidor conferir (o EAN pode ser
+   um que só o catálogo conhece); vários e nenhum bate — a pessoa toca no que pegou ("É este") */
+function produtoBipado(){
+  const lido = String($('fProd').value || '').trim();
+  if (!lido || !posAtual) return;
+  const aqui = daPosicao(posAtual);
+  const bate = aqui.filter((x) => chave(x.ln.sku) === chave(lido) || (x.ln.ean && String(x.ln.ean).trim() === lido));
+  if (bate.length === 1 || (!bate.length && aqui.length === 1)) return escolher(bate[0] || aqui[0], lido);
+  dizer('msgBipe', 'Não reconheci ' + lido + ' entre os produtos desta posição — toque em "É este" no que você pegou', 'alerta');
+  $('fProd').select();
+}
+function escolher(x, lido){
+  escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku };
+  envio = 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);   /* o código deste bipe (a repetição não tira duas vezes) */
+  ocupada = null;
+  $('pergunta').hidden = true;
+  $('confirma').innerHTML = '<div><b>' + esc(escolhido.nome) + '</b> <span class="ids">SKU ' + esc(escolhido.sku) + '</span></div>' +
+    '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + escolhido.resta + '" value="' + escolhido.resta + '">' +
+    '<button type="button" class="principal" data-acao="tirar">✓ Tirar de ' + esc(posAtual) + '</button><button type="button" data-acao="desistir">voltar</button></div>';
+  $('confirma').hidden = false;
+  dizer('msgBipe', '');
+  const q = $('fQtd'); if (q) { q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); tirar(); } }); q.focus(); if (q.select) q.select(); }
+}
+/* 3) ✓ Tirar: a peça sai da posição. Sem resposta, o mesmo bipe (o mesmo envio) pode ir de novo — não tira duas vezes */
+async function tirar(){
+  if (!escolhido || !posAtual || ocupado) return;
+  const q = Number(($('fQtd') && $('fQtd').value) || 0);
+  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'quantidade inválida', 'erro'); return; }
+  if (q > escolhido.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + escolhido.resta + ' — não ' + q, 'erro'); return; }
+  ocupado = true;
+  dizer('msgBipe', 'tirando…');
+  const corpo = { id: listaAtual.id, endereco: posAtual, sku: escolhido.sku, lido: escolhido.lido, qtd: q, envio };
+  if (ocupada) corpo.tirar = ocupada;
+  try {
+    const r = await api('/separar-bipar', corpo);
+    const pos = posAtual, sku = escolhido.sku;
+    escolhido = null; envio = null; ocupada = null;
+    $('confirma').hidden = true; $('pergunta').hidden = true;
+    let aviso = '✓ Tirou ' + q + ' × ' + sku + ' de ' + pos + (r.repetido ? ' (já tinha ido)' : '');
+    if (r.lista_sem_gravar) aviso += ' — ⚠️ ' + r.aviso;
+    else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
+    if (r.lista) mostrarLista(r.lista);
+    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', 'ok'); return; }
+    if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); }   /* (a posição acabou: o mostrarLista já a soltou) */
+    dizer('msgBipe', aviso, r.lista_sem_gravar || (r.bling && r.bling.ok === false) ? 'alerta' : 'ok');
+  } catch (e) {
+    const j = e.resposta || {};
+    if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }
+    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : 'Não tirou: ' + e.message) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
+    if (j.lido_errado) { $('confirma').hidden = true; escolhido = null; $('fProd').value = ''; $('fProd').focus(); }
+  } finally { ocupado = false; }
+}
+/* a posição com outra pessoa (contando no 📍 Mapeamento): tirar a peça muda a contagem dela — pergunta antes */
+function perguntarOcupada(oc){
+  ocupada = oc;
+  $('pergunta').innerHTML = '👤 <b>' + esc(oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Tirar a peça muda a contagem ' + (oc.length === 1 ? 'dele' : 'deles') + '.' +
+    '<div class="botoes"><button type="button" class="principal" data-acao="tirar">Tirar ' + (oc.length === 1 ? 'ele' : 'eles') + ' da posição e separar</button><button type="button" data-acao="nao-tirar">Esperar</button></div>';
+  $('pergunta').hidden = false;
+  dizer('msgBipe', '');
+  if (typeof $('pergunta').scrollIntoView === 'function') $('pergunta').scrollIntoView({ block: 'nearest' });   /* (no celular ela nasce embaixo do botão tocado) */
+}
+/* "não tem aqui": o que faltava pegar nesta posição vai pra próxima (a mesma regra), e ela fica marcada pra recontar */
+async function naoTem(x){
+  if (ocupado) return;
+  if (!confirm('Não tem ' + x.ln.sku + ' em ' + posAtual + '?\n\nO que falta (' + x.p.resta + ') vai pra outra posição e esta fica marcada pra recontar.')) return;
+  ocupado = true;
+  dizer('msgBipe', 'mandando pra outra posição…');
+  try {
+    const r = await api('/separar-nao-tem', { id: listaAtual.id, endereco: posAtual, sku: x.ln.sku });
+    const outras = (r.outras || []).map((o) => o.endereco + ' (' + o.qtd + ')');
+    escolhido = null; $('confirma').hidden = true;
+    mostrarLista(r.lista);
+    dizer('msgBipe', 'Ok — ' + (outras.length ? 'pegue em ' + outras.join(', ') : '') + (r.sem_posicao ? (outras.length ? '; ' : '') + r.sem_posicao + ' sem outra posição no WMS (pegue pelo local do Bling)' : ''), 'ok');
+    if (r.lista && !r.lista.aberta) { limparBipe(); $('bipe').hidden = true; }
+  } catch (e) { dizer('msgBipe', 'Não marcou: ' + e.message, 'erro'); }
+  finally { ocupado = false; }
+}
+async function fecharLista(como){
+  if (!listaAtual || ocupado) return;
+  const txt = como === 'cancelar' ? 'Cancelar esta lista?\n\nSó dá se nada foi pego: os pedidos voltam a poder entrar numa lista nova.'
+    : 'Encerrar esta lista?\n\nO que faltou fica "não separado" e deixa de estar reservado; os pedidos continuam nesta lista.';
+  if (!confirm(txt)) return;
+  ocupado = true;
+  try { await api('/separar-' + como, { id: listaAtual.id }); dizer('msgListas', como === 'cancelar' ? 'Lista cancelada.' : 'Lista encerrada.', 'ok'); voltar(); }
+  catch (e) { dizer('msgBipe', 'Não ' + (como === 'cancelar' ? 'cancelou' : 'encerrou') + ': ' + e.message, 'erro'); }
+  finally { ocupado = false; }
+}
+
+/* 🚪 Sair (o botão da barra): o servidor apaga a sessão e a página recarrega na tela de entrar — como no Mapeamento */
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer(listaAtual ? 'msgBipe' : 'msgListas', '⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (!bt || bt.disabled) return;
+  const a = bt.dataset.acao, i = Number(bt.dataset.i);
+  if (a === 'criar') criarLista();
+  else if (a === 'abrir') abrirLista(bt.dataset.id);
+  else if (a === 'voltar') voltar();
+  else if (a === 'escolher') {   /* (o produto tem que ter sido bipado — ou o SKU digitado: o servidor confere que é ele) */
+    const x = daPosicao(posAtual)[i], lido = String($('fProd').value || '').trim();
+    if (x && !lido) { dizer('msgBipe', 'Bipe o produto (ou digite o SKU) antes de escolher', 'alerta'); $('fProd').focus(); }
+    else if (x) escolher(x, lido);
+  }
+  else if (a === 'nao-tem') { const x = daPosicao(posAtual)[i]; if (x) naoTem(x); }
+  else if (a === 'tirar') tirar();
+  else if (a === 'desistir') { escolhido = null; envio = null; $('confirma').hidden = true; $('fProd').value = ''; $('fProd').focus(); }
+  else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi tirado. Bipe de novo quando a posição estiver livre.'); }
+  else if (a === 'encerrar') fecharLista('encerrar');
+  else if (a === 'cancelar') fecharLista('cancelar');
+  else if (a === 'sair') sair();
+});
+$('fPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); posicaoBipada(); } });
+$('fProd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); produtoBipado(); } });
+if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); }   /* a câmera do celular como leitor (só no celular) */
+
+/* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas */
+(function iniciar(){
+  const m = /[#&]lista=([^&]+)/.exec(location.hash || '');
+  carregarMkts();
+  if (m) abrirLista(decodeURIComponent(m[1])); else carregarListas();
+})();
+</script>
+</body>
+</html>

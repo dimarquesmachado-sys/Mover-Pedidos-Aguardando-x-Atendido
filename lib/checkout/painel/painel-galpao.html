@@ -470,6 +470,7 @@
   <div class="sepviews">
     <button class="svbtn on" id="svProd" onclick="setSepView('produto')">📦 Por produto</button>
     <button class="svbtn" id="svPed" onclick="setSepView('pedido')">🧾 Por pedido</button>
+    <a class="svbtn" id="svPos" href="{{PREFIXO}}/separar" style="display:none;text-align:center;text-decoration:none" title="A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)">📍 Pela posição</a>
   </div>
   <div class="sepinfo" id="sepInfo">carregando…</div>
   <div class="seplist" id="sepList"></div>
@@ -486,6 +487,7 @@ const UI_BUILD = '{{UI_BUILD}}';   // cravado no painel — se não bater com a 
    ajustar tb o checkout offline, pq lá dentro na separação, tinha como o funcionário editar localizações dos produtos a separar".
    Desligado (a AMB): como era */
 const WMS_LIGADO = /*{{WMS_LIGADO}}*/false;
+if (WMS_LIGADO && document.getElementById('svPos')) document.getElementById('svPos').style.display = '';   /* 05/12 — 📍 Pela posição (a separação do WMS) */
 const PAINEL_VERSAO = '__PAINEL_VERSAO__';   /* 02/12: a impressão digital DESTE painel (painel-galpao.js põe); o /lista diz a do servidor — verVersaoDoPainel */
 const MKT = {
   ml:{n:'ML',c:'#ffe600'}, shopee:{n:'Shopee',c:'#ee4d2d'}, tiktok:{n:'TikTok',c:'#69c9d0'},
