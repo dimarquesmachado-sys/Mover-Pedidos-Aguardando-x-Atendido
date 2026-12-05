@@ -1,0 +1,125 @@
+{
+ "origem": "📦 Caixa master fechada na contagem (05/12 — o dono: \"coloca opção caixa master fechada\"; docs/NORTE-WMS.md, passo 3)",
+ "_nota": "lib/galpao-estoque.js (a marca no item, no onde está e no Mover), lib/checkout/rotas-galpao-local.js (só true chega), localizacao.html (a marcação nos dois lançamentos, já marcada quando o contado é master; o selo na posição e no produto)",
+ "testes": [
+  "scripts/teste-galpao-caixa-master.js",
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a contagem não guarda a marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", o.master === true ? { master: true } : {});",
+   "para": "); "
+  },
+  {
+   "nome": "m2 qualquer coisa marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o.master === true ? { master: true } : {});",
+   "para": "o.master ? { master: true } : {});"
+  },
+  {
+   "nome": "m3 onde está o produto sem a marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "it.master === true ? { master: true } : {}));",
+   "para": "{}));"
+  },
+  {
+   "nome": "m4 o Mover não leva a marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "acima ? { acima } : {}, master ? { master: true } : {});",
+   "para": "acima ? { acima } : {});"
+  },
+  {
+   "nome": "m5 o Mover junta master com peça solta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(!destino[k] || destino[k].master === true)",
+   "para": "true"
+  },
+  {
+   "nome": "m6 a rota não passa a marca",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "master: body.master === true }",
+   "para": "master: false }"
+  },
+  {
+   "nome": "m7 a rota aceita qualquer coisa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "master: body.master === true }",
+   "para": "master: !!body.master }"
+  },
+  {
+   "nome": "m8 o card de lançar não manda a marca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "master && qtd > 0 ? { master: true } : {}, dono(produto)",
+   "para": "{}, dono(produto)"
+  },
+  {
+   "nome": "m9 o card de lançar manda a marca no 0",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "master && qtd > 0 ? { master: true } : {}, dono(produto)",
+   "para": "master ? { master: true } : {}, dono(produto)"
+  },
+  {
+   "nome": "m10 a Contagem Total não manda a marca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "master = !!(cx && cx.checked) && qtd > 0;",
+   "para": "master = false;"
+  },
+  {
+   "nome": "m11 a Contagem Total manda a marca no 0",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "master = !!(cx && cx.checked) && qtd > 0;",
+   "para": "master = !!(cx && cx.checked);"
+  },
+  {
+   "nome": "m12 o card de lançar não vem marcado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ja && ja.master ? ' checked' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m13 a Contagem Total não vem marcada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(x.master ? ' checked' : '') + '> 📦 caixa master fechada</label>'",
+   "para": "'' + '> 📦 caixa master fechada</label>'"
+  },
+  {
+   "nome": "m14 a posição sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(x.master ? '<span class=\"tag-master\"",
+   "para": "(false ? '<span class=\"tag-master\""
+  },
+  {
+   "nome": "m15 o produto sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(l.master ? '<span class=\"tag-master\"",
+   "para": "(false ? '<span class=\"tag-master\""
+  },
+  {
+   "nome": "m16 o lançar não lê a marcação",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "master = !!($('fMaster') && $('fMaster').checked);",
+   "para": "master = false;"
+  },
+  {
+   "nome": "m17 a caixinha vira campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "label.master-marca input[type=checkbox]{width:20px",
+   "para": "label.master-marca input.x{width:20px"
+  },
+  {
+   "nome": "m18 no computador a marcação empurra o Salvar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .forma label.master-marca{order:1;flex:1 1 100%;margin-top:0}",
+   "para": "  .forma label.master-marca{margin-top:0}"
+  },
+  {
+   "nome": "m19 no celular a marcação espremida do lado do campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .forma label.master-marca{order:0;flex:1 1 100%}",
+   "para": "    .forma label.master-marca{order:0}"
+  }
+ ]
+}
