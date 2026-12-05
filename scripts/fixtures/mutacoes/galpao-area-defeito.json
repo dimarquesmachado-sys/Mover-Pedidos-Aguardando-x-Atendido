@@ -214,8 +214,8 @@
   {
    "nome": "d28 a chave da área de defeito muda com o prédio cheio (Codex #1094)",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "      if (body && body.acao === 'defeito' && typeof body.defeito === 'boolean') {",
-   "para": "      if (false) {",
+   "de": "      } else if (body && body.acao === 'defeito' && typeof body.defeito === 'boolean') {",
+   "para": "      } else if (false) {",
    "testes": [
     "scripts/teste-galpao-defeito.js"
    ]
@@ -223,8 +223,8 @@
   {
    "nome": "d29 sem dar pra conferir o contado, muda mesmo assim",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "          if (!c.ok) { json(res, 409, {",
-   "para": "          if (false) { json(res, 409, {",
+   "de": "          if (!c.ok) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pr.codigo + ' ('",
+   "para": "          if (false) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pr.codigo + ' (",
    "testes": [
     "scripts/teste-galpao-defeito.js"
    ]
@@ -295,7 +295,7 @@
   {
    "nome": "d38 a mudança da área de defeito de qualquer prédio barra o desfazer",
    "arquivo": "lib/galpao-planta.js",
-   "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
+   "de": "h.acao === 'defeito' && (h.codigo === cod || (e && h.codigo === e.codigo)) && !(Date.parse(h.em) < t)",
    "para": "h.acao === 'defeito' && !(Date.parse(h.em) < t)",
    "testes": [
     "scripts/teste-galpao-localizacao.js"
@@ -304,8 +304,8 @@
   {
    "nome": "d39 a mudança de antes do lançamento também barra o desfazer",
    "arquivo": "lib/galpao-planta.js",
-   "de": "h.acao === 'defeito' && h.codigo === cod && !(Date.parse(h.em) < t)",
-   "para": "h.acao === 'defeito' && h.codigo === cod",
+   "de": "h.acao === 'defeito' && (h.codigo === cod || (e && h.codigo === e.codigo)) && !(Date.parse(h.em) < t)",
+   "para": "h.acao === 'defeito' && (h.codigo === cod || (e && h.codigo === e.codigo))",
    "testes": [
     "scripts/teste-galpao-localizacao.js"
    ]

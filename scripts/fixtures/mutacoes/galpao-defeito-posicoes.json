@@ -1,0 +1,142 @@
+{
+ "origem": "A área de defeito em POSIÇÕES (05/12, o dono: \"editar e criar uma área ou posições em um prédio específicas, pra tornar espaço de defeito\")",
+ "_nota": "lib/galpao-planta(-ajustes).js (marcar, ehDefeito, o prédio inteiro cobre, tirar, defeitoMudouDesde), lib/checkout/rotas-enderecos.js (só com a posição vazia), mapa-galpao.marcarDefeito, inventario-galpao.vistaPredio, a grade da ✏️ Editar planta (enderecos.html)",
+ "testes": [
+  "scripts/teste-galpao-defeito-posicoes.js",
+  "scripts/teste-galpao-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 a posição marcada não é área de defeito",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (e && _defPos.has(e.codigo)) return true;   /* (predio() já montou a planta) */\n",
+   "para": ""
+  },
+  {
+   "nome": "n2 marca posição no prédio inteiro de defeito",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (p.defeito) return falha('o ' + p.codigo + ' inteiro já é área de defeito — pra marcar só algumas posições, desligue o prédio inteiro antes');\n",
+   "para": ""
+  },
+  {
+   "nome": "n3 marca posição que não existe na planta",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    const fora = foraDaPlanta(p, e);\n    if (fora) return falha(fora.erro);\n    if (typeof o.defeito !== 'boolean') return falha('diga se o ' + e.codigo",
+   "para": "    if (typeof o.defeito !== 'boolean') return falha('diga se o ' + e.codigo"
+  },
+  {
+   "nome": "n4 ligar o prédio inteiro deixa as marcas dele",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    for (const c of cobertas) delete aj.defeitoPos[c];\n",
+   "para": ""
+  },
+  {
+   "nome": "n5 tira o prédio acrescentado com posição marcada",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (marcadas.length) return falha(",
+   "para": "    if (false) return falha("
+  },
+  {
+   "nome": "n6 o prédio não lista as posições dele",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "        if (dp.length) p.defeitoPos = dp;\n",
+   "para": ""
+  },
+  {
+   "nome": "n7 o arquivo aceita marca que não é true",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "|| defeitoPos[k] !== true) return",
+   "para": "|| typeof defeitoPos[k] === 'number') return"
+  },
+  {
+   "nome": "n8 gravar perde as posições marcadas",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "defeitoPos: aj.defeitoPos || {}, chapas: aj.chapas || {}, historico: (aj.historico",
+   "para": "chapas: aj.chapas || {}, historico: (aj.historico"
+  },
+  {
+   "nome": "n9 a rota exige o prédio inteiro vazio pra uma posição",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          const aqui = c.itens.filter((x) => x.endereco === pos.codigo);",
+   "para": "          const aqui = c.itens;"
+  },
+  {
+   "nome": "n10 a rota marca a posição sem conseguir conferir",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          if (!c.ok) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pos.codigo",
+   "para": "          if (false) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pos.codigo"
+  },
+  {
+   "nome": "n11 a rota confere posição que a planta recusa",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "naPlanta && naPlanta.existe && P.ehDefeito(pos.codigo)",
+   "para": "P.ehDefeito(pos.codigo)"
+  },
+  {
+   "nome": "n12 o mapa não marca o prédio com algumas posições",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      el.classList.toggle('pl-defeito-parte', k > 0);\n",
+   "para": ""
+  },
+  {
+   "nome": "n13 o título do mapa acumula as posições",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "t = t.replace(/ · 🛠️ área de defeito( em \\d+ posiç(ão|ões))?$/, '');",
+   "para": "t = t.replace(/ · 🛠️ área de defeito$/, '');"
+  },
+  {
+   "nome": "n14 o card do prédio não risca as posições marcadas",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var def = p.defeito === true || (p.defeitoPos || []).indexOf(c) >= 0;",
+   "para": "var def = p.defeito === true;"
+  },
+  {
+   "nome": "n15 tocar na posição manda o contrário",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "v = b && b.getAttribute('aria-pressed') !== 'true';",
+   "para": "v = b && b.getAttribute('aria-pressed') === 'true';"
+  },
+  {
+   "nome": "n16 o prédio inteiro de defeito deixa mexer nas posições",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(p.defeito || mudandoPlanta ? ' disabled' : '')",
+   "para": "(mudandoPlanta ? ' disabled' : '')"
+  },
+  {
+   "nome": "n17 gravando, a grade continua tocável",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  desenharPosDefeito(plantaPorCodigo()[ePl('ePredio').value]);   /* (05/12: a grade das posições de defeito, sem deixar tocar) */\n",
+   "para": ""
+  },
+  {
+   "nome": "n18 o desfazer não enxerga a posição marcada depois",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "(h.codigo === cod || (e && h.codigo === e.codigo))",
+   "para": "h.codigo === cod"
+  },
+  {
+   "nome": "n19 a lista de hoje esquece as posições",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "else defs.push(...(p.defeitoPos || []));",
+   "para": "else defs.push();"
+  },
+  {
+   "nome": "n20 a chapa junta entre as contas (Codex #1133)",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          if (outraConta.length) {\n",
+   "para": "          if (false) {\n"
+  },
+  {
+   "nome": "n21 a chapa não acha o produto da outra conta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "            const aqui = cnt.itens.filter((x) => outraConta.indexOf(x.endereco) >= 0);",
+   "para": "            const aqui = cnt.itens.filter((x) => outraConta.indexOf(x.endereco) < 0 && false);"
+  },
+  {
+   "nome": "n22 a chapa junta sem conseguir conferir a outra conta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "            if (!cnt.ok) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no nível '",
+   "para": "            if (false) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no nível '"
+  }
+ ]
+}

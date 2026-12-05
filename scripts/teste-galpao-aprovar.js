@@ -98,6 +98,19 @@ function blingFalso() {
     B.escrita = () => ({ ok: false, status: 422, data: { error: { description: 'saldo insuficiente' } } });
     r = await L.saida({ sku: 'SAI-10', quantidade: 1, depositoId: 9 });
     assert.deepStrictEqual([r.ok, r.ambiguo, r.erro], [false, false, 'o Bling recusou (HTTP 422): saldo insuficiente'], 'recusa com motivo não é ambígua');
+    /* 05/12 — o ERRO DO LADO DO BLING (5xx) é INCERTO: ele pode ter gravado e só depois falhado ao responder (achado da revisão
+       do GPT: a aprovação voltava a "pendente" e aprovava de novo). Na saída e na entrada; o 4xx continua conclusivo */
+    for (const st of [500, 502, 503, 504]) {
+      B.escrita = () => ({ ok: false, status: st, raw: 'Internal Server Error' });
+      for (const [f, o] of [['saida', 'saída'], ['entrada', 'entrada']]) {
+        r = await L[f]({ sku: 'SAI-10', quantidade: 1, depositoId: 9 });
+        assert.deepStrictEqual([r.ok, r.ambiguo, r.erro], [false, true, 'o Bling deu erro do lado dele — NÃO SEI se a ' + o + ' foi registrada. Confira antes de lançar de novo. o Bling respondeu com erro (HTTP ' + st + '): Internal Server Error'], f + ' HTTP ' + st);
+      }
+    }
+    for (const st of [400, 404, 409, 429, 499]) {
+      B.escrita = () => ({ ok: false, status: st });
+      assert.deepStrictEqual([(await L.saida({ sku: 'SAI-10', quantidade: 1, depositoId: 9 })).ambiguo, (await L.entrada({ sku: 'SAI-10', quantidade: 1, depositoId: 9 })).ambiguo], [false, false], 'HTTP ' + st + ' é recusa');
+    }
   }
 
   /* ═══ A2 — a contagem guarda o ZERO e trava o produto que o admin está lançando (Codex #1021) ═══ */
@@ -300,6 +313,19 @@ function blingFalso() {
     assert.strictEqual(M.est.resumo().produtos.find((p) => p.chave === 'BROCA').refs[0].bling, 50, 'não entrou: a referência fica como estava');
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'BROCA', contado: 30, bling: 50, base: 'contagem', um_a_um: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['104']], [true, 30], 'não entrou → aprova de novo');
+    /* 05/12 — o caso da revisão do GPT: o Bling GRAVA a entrada e responde 500. Antes: "recusou", a lista voltava a pendente e
+       o 2º aprovar lançava de novo (o saldo ia pra 14 em vez de 12). Agora: "confira", e o 2º aprovar não lança */
+    { M.B.add(109, 'SERRA'); M.B.saldo['109'] = 10;
+      M.conta('A-01-01-01', 'serra', 12, { produto: { id: 109 }, ref: 10 });
+      M.B.escrita = (corpo) => { M.B.saldo[String(corpo.produto.id)] += corpo.quantidade; return { ok: false, status: 500, raw: 'erro interno' }; };
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'SERRA', contado: 12, bling: 10, base: 'contagem', um_a_um: true }] });
+      assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].ambiguo, M.B.saldo['109']], [false, true, 12], 'o 500 é "não sei se entrou" (e entrou)');
+      M.B.escrita = null;
+      x = await M.chama('GET', P + '/galpao-aprovar-lista');
+      assert.deepStrictEqual([por('SERRA').estado, /confira lá/.test(por('SERRA').bloqueio)], ['conferir', true], 'na lista: confira no Bling');
+      const n0 = M.B.lancados.length;
+      x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'SERRA', contado: 12, bling: 10, base: 'contagem', um_a_um: true }] });
+      assert.deepStrictEqual([x.o.itens[0].ok, /sem confirmação/.test(x.o.itens[0].erro), M.B.lancados.length, M.B.saldo['109']], [false, true, n0, 12], 'o 2º aprovar não lança de novo: o saldo fica 12 (não 14)'); }
     /* recontou UM endereço depois de aprovado, com o Bling já mexido: os endereços não são da mesma hora → sem a referência */
     M.conta('A-01-01-01', 'lixa-1', 9, { agora: T0 + 1000, ref: 11 });
     x = await M.chama('GET', P + '/galpao-aprovar-lista');

@@ -902,6 +902,43 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([e2('resumoMapa').textContent, e2('plantaNovos').innerHTML.includes('F-03')], [MG.texto(MG.resumo(ruasAgora, ['F-01'])), false], 'o F-03 saiu da seleção, o F-01 ficou');
     w2.mapaPrevia(); await folga();
     assert.deepStrictEqual(ab(/\/enderecos-gerar$/).map((c) => c.corpo.predios), [['F-01']], 'a prévia só com o que existe');
+    /* 05/12 — A ÁREA DE DEFEITO EM POSIÇÕES (o dono: "editar e criar uma área ou posições em um prédio específicas, pra tornar
+       espaço de defeito"): escolhido o prédio, a grade dele (de cima pra baixo); tocar marca ou desmarca a posição, com a
+       pergunta; a resposta e a planta relida mostram; o prédio inteiro de defeito não deixa mexer */
+    e2('ePredio').value = 'A-05'; w2.editarEscolheu();
+    const grade = () => [...e2('ePosDefGrade').innerHTML.matchAll(/data-pos="([^"]+)" aria-pressed="(true|false)" onclick="plantaDefeitoPos\(this\)"( disabled)?/g)].map((m) => m[1] + (m[2] === 'true' ? '*' : '') + (m[3] ? '!' : ''));
+    assert.deepStrictEqual([e2('ePosDef').hidden, grade(), /^🛠️ Ou só <b>algumas posições<\/b> do A-05/.test(e2('ePosDefDica').innerHTML)],
+      [false, ['A-05-05-01', 'A-05-05-02', 'A-05-04-01', 'A-05-04-02', 'A-05-03-01', 'A-05-03-02', 'A-05-02-01', 'A-05-02-02', 'A-05-01-01', 'A-05-01-02'], true], 'a grade do A-05, do nível mais alto pro chão');
+    assert.ok(e2('ePosDefGrade').innerHTML.startsWith('<div class="nv"><span>Nível 05</span>'), 'um nível por linha, com o nome');
+    const botaoPos = (pos, marcada) => ({ dataset: { pos }, getAttribute: (k) => (k === 'aria-pressed' ? String(marcada) : null) });
+    const nPerg = perguntas.length;
+    nao.el('ePredio').value = 'A-05'; nao.caixa.editarEscolheu(); nao.caixa.plantaDefeitoPos(botaoPos('A-05-02-01', false)); await folga();
+    assert.strictEqual(nao.chamadas.filter((c) => /planta-mudar/.test(c.url)).length, 0, 'disse não: nada foi mandado');
+    w2.plantaDefeitoPos(botaoPos('A-05-02-01', false)); await folga();
+    assert.ok(perguntas.length === nPerg + 1 && perguntas[nPerg].startsWith('Marcar a posição A-05-02-01 como ÁREA DE DEFEITO?\n\nO que for contado nela fica fora da conta do estoque bom (o GERAL) na ✅ Aprovação. Só dá com a posição vazia.'), perguntas[nPerg]);
+    [mu] = ab(/\/enderecos-planta-mudar$/);
+    assert.deepStrictEqual(mu.corpo, { acao: 'defeito', codigo: 'A-05-02-01', defeito: true });
+    assert.deepStrictEqual(grade().filter((x) => x.endsWith('!')).length, 10, 'gravando: a grade não deixa tocar de novo');
+    resp(mu, 200, { ok: true, acao: 'defeito', codigo: 'A-05-02-01', predio: Object.assign(P.predio('A-05'), { defeitoPos: ['A-05-02-01'] }), saiu: [], entrou: [] }); await folga();
+    assert.strictEqual(e2('msgEditar').textContent, '✅ A-05-02-01 agora é área de defeito');
+    resp(ab(/\/enderecos-planta$/)[0], 200, { ok: true, ruas: plantaCom((rs) => { rs.find((x) => x.rua === 'A').impar.find((q) => q.codigo === 'A-05').defeitoPos = ['A-05-02-01']; }), totais: P.totais(), ajustes: { erro: null, ultima: { em: '2026-12-05T04:00:00.000Z', por: 'diego', acao: 'defeito', codigo: 'A-05-02-01', para: { defeito: true } } } });
+    await folga();
+    assert.deepStrictEqual(grade().filter((x) => /\*/.test(x)), ['A-05-02-01*'], 'só ela marcada');
+    assert.ok(e2('ePosDefGrade').innerHTML.includes('aria-pressed="true" onclick="plantaDefeitoPos(this)" title="A-05-02-01 · área de defeito" aria-label="A-05-02-01">Apto 01</button>'), 'o título diz; no botão, o apartamento');
+    assert.ok(e2('ePredio').innerHTML.includes('<option value="A-05">A-05 · 5 níveis × 2 · 🛠️ 1 posição de defeito</option>') && /^Área de defeito hoje: (.*, )?A-05-02-01(, .*)?\./.test(e2('eDefeitos').textContent) &&
+      /^Última mudança: A-05-02-01 \(virou área de defeito\) por diego em /.test(e2('eUltima').textContent), 'a lista, o resumo e a última mudança dizem: ' + e2('eDefeitos').textContent + ' | ' + e2('eUltima').textContent);
+    w2.plantaDefeitoPos(botaoPos('A-05-02-01', true)); await folga();
+    assert.ok(perguntas[perguntas.length - 1].startsWith('A posição A-05-02-01 deixa de ser área de defeito?'), 'desmarcar também pergunta');
+    [mu] = ab(/\/enderecos-planta-mudar$/);
+    assert.deepStrictEqual(mu.corpo, { acao: 'defeito', codigo: 'A-05-02-01', defeito: false });
+    resp(mu, 409, { ok: false, erro: 'o A-05-02-01 tem produto contado (LIXA ×2) — mova (➡️) ou apague (🗑️) o que está lá antes de mudar a área de defeito' }); await folga();
+    assert.deepStrictEqual([e2('msgEditar').textContent, grade().filter((x) => /\*/.test(x)), grade().filter((x) => x.endsWith('!')).length],
+      ['⚠️ o A-05-02-01 tem produto contado (LIXA ×2) — mova (➡️) ou apague (🗑️) o que está lá antes de mudar a área de defeito', ['A-05-02-01*'], 0], 'recusado: aparece, continua marcada e dá pra tentar de novo');
+    /* o prédio inteiro de defeito: tudo marcado, nada mexe */
+    e2('ePredio').value = 'J-13'; w2.editarEscolheu();
+    assert.ok(grade().length === 6 && grade().every((x) => /\*!$/.test(x)) && /^🛠️ O J-13 <b>inteiro<\/b> é área de defeito/.test(e2('ePosDefDica').innerHTML), 'J-13: ' + grade().join(' '));
+    e2('ePredio').value = ''; w2.editarEscolheu();
+    assert.deepStrictEqual([e2('ePosDef').hidden, e2('ePosDefGrade').innerHTML], [true, ''], 'nenhum prédio: sem a grade');
   }
 
   terminou = true;

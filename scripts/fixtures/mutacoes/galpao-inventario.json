@@ -33,8 +33,8 @@
   {
    "nome": "i5 a posição aberta sem marca",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(s.unidades ? ' tem' : '') + (chapa ? ' chapa' : '') + (o.aberta === c ? ' aberta' : '')",
-   "para": "(s.unidades ? ' tem' : '') + (chapa ? ' chapa' : '') + ''"
+   "de": "(chapa ? ' chapa' : '') + (def ? ' defeito' : '') + (o.aberta === c ? ' aberta' : '')",
+   "para": "(chapa ? ' chapa' : '') + (def ? ' defeito' : '') + ''"
   },
   {
    "nome": "i6 o nível em foco mostra tudo",

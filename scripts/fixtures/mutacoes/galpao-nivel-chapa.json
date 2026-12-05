@@ -40,8 +40,8 @@
   {
    "nome": "k6 o vazio sem as chapas",
    "arquivo": "lib/galpao-planta-ajustes.js",
-   "de": "defeito: {}, chapas: {}, historico: [] }; }",
-   "para": "defeito: {}, historico: [] }; }"
+   "de": "defeito: {}, defeitoPos: {}, chapas: {}, historico: [] }; }",
+   "para": "defeito: {}, defeitoPos: {}, historico: [] }; }"
   },
   {
    "nome": "k7 a planta não aplica as chapas",

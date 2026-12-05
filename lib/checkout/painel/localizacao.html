@@ -6,6 +6,7 @@
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
   LOCALIZAÇÃO (30/11/2026) · build l64 (05/12: o ➡️ Mover não se repete — a resposta perdida, mandada de novo, devolve o que já foi feito)
+  l63: (05/12: a área de defeito em POSIÇÕES — riscadas no card do prédio, e o prédio com algumas marcado no mapa)
   l62: (04/12: no computador, o nome do produto numa linha só, da foto até a quantidade)
   l60: (04/12: 👤 no alto do card da posição, quem MAIS está nela agora — só aviso, das duas empresas)
   l59: (04/12: o estoque contado de agora a cada toque — prédio, rua, posição, produto, abas — e na volta à vista: o lançamento de outro celular aparece sem o F5)
@@ -158,6 +159,8 @@
   .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
   .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere);outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,107,107,.2) 0 3px,transparent 3px 8px)}
   .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
+  /* 05/12 — o prédio com só ALGUMAS posições de área de defeito: o 🛠️ no canto, sem o riscado do prédio inteiro */
+  .pl-desenho button.pl.pl-defeito-parte::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
   /* 04/12 — a área de defeito COM coisa contada (o dono: "o J-13 que era área defeitos, agora q colocamos produtos lá no
      sistema, ele ficou verde como outro qualquer. deixa o entorno dele aquela linha pontilhada, ao invés da cor amarelo, usa
      um tipo de vermelho"): no lugar do verde, vermelho com a linha pontilhada em volta; o aberto e o passar do mouse também
@@ -426,6 +429,8 @@
   .pp-pos.aberta{border-color:#FFD60A;border-style:solid;background:rgba(255,214,10,.12);box-shadow:0 0 14px rgba(255,214,10,.45)}
   /* 03/12 — o nível em CHAPA: um lugar só, da largura toda do prédio, com a marca no canto */
   .pp-pos.chapa{grid-column:1/-1} .pp-pos .pp-tag{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#c9a46b;white-space:nowrap}
+  /* 05/12 — a posição de ÁREA DE DEFEITO no card do prédio: riscada em vermelho, como o prédio no mapa (o que tem nela continua no chip) */
+  .pp-pos.defeito{outline:2px dashed var(--difere);outline-offset:-4px;background-image:repeating-linear-gradient(135deg,rgba(255,107,107,.16) 0 3px,transparent 3px 8px)}
   /* o resumo não sai do vão dele: no celular, com muito SKU, corta com reticências (o número inteiro está no rótulo e na lista) */
   .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}
   .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}

@@ -29,7 +29,7 @@ const T0 = Date.UTC(2026, 11, 2, 20, 0, 0);
 (async () => {
   /* ═══ A ═══ */
   limpar();
-  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: {}, novos: {}, defeito: {}, chapas: {}, historico: [] } }, 'sem arquivo: nenhum ajuste');
+  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: {}, novos: {}, defeito: {}, defeitoPos: {}, chapas: {}, historico: [] } }, 'sem arquivo: nenhum ajuste');
   for (const [txt, re] of [['{', /ilegível/], ['[]', /formato desconhecido/], ['{"predios":[]}', /formato desconhecido/],
     ['{"predios":{"B-04":{"niveis":0,"aptos":2}}}', /medida inválida: B-04/], ['{"predios":{"B-04":{"niveis":13,"aptos":2}}}', /medida inválida/],
     ['{"predios":{"B-04":{"niveis":5,"aptos":5}}}', /medida inválida/], ['{"predios":{"B-04":{"niveis":"5","aptos":2}}}', /medida inválida/],
@@ -40,7 +40,7 @@ const T0 = Date.UTC(2026, 11, 2, 20, 0, 0);
     assert.ok(r.ok === false && re.test(r.erro), txt + ' → ' + JSON.stringify(r));
   }
   fs.writeFileSync(ARQ, JSON.stringify({ predios: { 'B-04': { niveis: 5, aptos: 2, lixo: 1 } }, novos: { 'B:impar': [{ niveis: 4, aptos: 2 }] }, historico: [1, { a: 1 }] }));
-  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: { 'B-04': { niveis: 5, aptos: 2 } }, novos: { 'B:impar': [{ niveis: 4, aptos: 2 }] }, defeito: {}, chapas: {}, historico: [{ a: 1 }] } }, 'só os números; histórico só com objetos');
+  assert.deepStrictEqual(A.ler(), { ok: true, ajustes: { predios: { 'B-04': { niveis: 5, aptos: 2 } }, novos: { 'B:impar': [{ niveis: 4, aptos: 2 }] }, defeito: {}, defeitoPos: {}, chapas: {}, historico: [{ a: 1 }] } }, 'só os números; histórico só com objetos');
   assert.deepStrictEqual(A.gravar({ predios: {}, novos: {}, historico: new Array(A.MAX_HIST + 5).fill({ x: 1 }) }), { ok: true });
   assert.strictEqual(JSON.parse(fs.readFileSync(ARQ, 'utf8')).historico.length, A.MAX_HIST, 'o histórico guarda os últimos');
   assert.deepStrictEqual(fs.readdirSync(dir), ['ajustes.json'], 'sem arquivo de passagem sobrando');

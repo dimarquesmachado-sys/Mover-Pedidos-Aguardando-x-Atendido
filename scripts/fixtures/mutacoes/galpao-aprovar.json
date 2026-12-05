@@ -26,8 +26,8 @@
   {
    "nome": "s4 sem resposta não é ambíguo",
    "arquivo": "lib/checkout/estoque-entrada.js",
-   "de": "      return { ok: false, ambiguo: semResposta,\n",
-   "para": "      return { ok: false, ambiguo: false,\n"
+   "de": "      return { ok: false, ambiguo: semResposta || doLadoDoBling,\n",
+   "para": "      return { ok: false, ambiguo: doLadoDoBling,\n"
   },
   {
    "nome": "s5 kit passa na saída",
