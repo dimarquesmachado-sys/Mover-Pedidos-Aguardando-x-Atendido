@@ -57,8 +57,8 @@
   {
    "nome": "c9 o card de lançar volta pro saldo somado de todos os depósitos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  saldoDepositos(p);\n  /* o campo começa VAZIO",
-   "para": "  saldoAoVivo(p, 'saldoGeral');\n  /* o campo começa VAZIO"
+   "de": "  saldoDepositos(p);\n  ligarPorCaixa($('fMaster'),",
+   "para": "  saldoAoVivo(p, 'saldoGeral');\n  ligarPorCaixa($('fMaster'),"
   },
   {
    "nome": "c10 a resposta de um produto escreve no card de outro",

@@ -10,56 +10,56 @@
   {
    "nome": "m1 a contagem não guarda a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": ", o.master === true ? { master: true } : {},\n      o[SEP] && itemAntes",
+   "de": ", o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP] && itemAntes",
    "para": ",\n      o[SEP] && itemAntes"
   },
   {
    "nome": "m2 qualquer coisa marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "o.master === true ? { master: true } : {},\n      o[SEP]",
-   "para": "o.master ? { master: true } : {},\n      o[SEP]"
+   "de": "o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP]",
+   "para": "o.master ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP]"
   },
   {
    "nome": "m3 onde está o produto sem a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "it.master === true ? { master: true } : {}));",
-   "para": "{}));"
+   "de": "const marcaMaster = (it) => (it && it.master === true ? Object.assign({ master: true }, it.por_caixa ? { por_caixa: it.por_caixa } : {}) : {});",
+   "para": "const marcaMaster = (it) => ({});"
   },
   {
    "nome": "m4 o Mover não leva a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "acima ? { acima } : {}, master ? { master: true } : {},\n      { contagem_em:",
+   "de": "acima ? { acima } : {}, master ? marcaMaster(origem) : {},\n      { contagem_em:",
    "para": "acima ? { acima } : {},\n      { contagem_em:"
   },
   {
    "nome": "m5 o Mover junta master com peça solta",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "(!destino[k] || destino[k].master === true)",
+   "de": "(!destino[k] || (destino[k].master === true && destino[k].por_caixa === origem.por_caixa))",
    "para": "true"
   },
   {
    "nome": "m6 a rota não passa a marca",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true }",
-   "para": "master: false }"
+   "de": "master: body.master === true, por_caixa: body.por_caixa }",
+   "para": "master: false, por_caixa: body.por_caixa }"
   },
   {
    "nome": "m7 a rota aceita qualquer coisa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true }",
-   "para": "master: !!body.master }"
+   "de": "master: body.master === true, por_caixa: body.por_caixa }",
+   "para": "master: !!body.master, por_caixa: body.por_caixa }"
   },
   {
    "nome": "m8 o card de lançar não manda a marca",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master && qtd > 0 ? { master: true } : {}, dono(produto)",
+   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)",
    "para": "{}, dono(produto)"
   },
   {
    "nome": "m9 o card de lançar manda a marca no 0",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master && qtd > 0 ? { master: true } : {}, dono(produto)",
-   "para": "master ? { master: true } : {}, dono(produto)"
+   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)",
+   "para": "master ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)"
   },
   {
    "nome": "m10 a Contagem Total não manda a marca",
@@ -126,6 +126,168 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "produto: undefined, master: undefined });",
    "para": "produto: undefined });"
+  },
+  {
+   "nome": "p1 o total que não fecha em caixas inteiras passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc && q % pc) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "p2 a quantidade por caixa torta passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (comPc && pc == null) return { ok: false, erro: 'peças por caixa inválida",
+   "para": "    if (false) return { ok: false, erro: 'peças por caixa inválida"
+  },
+  {
+   "nome": "p3 caixa de 1 vale",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "n >= 2 && n <= MAX_POR_CAIXA ? n : null;",
+   "para": "n >= 1 && n <= MAX_POR_CAIXA ? n : null;"
+  },
+  {
+   "nome": "p4 o item sem as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},",
+   "para": "Object.assign({ master: true }, {}) : {},"
+  },
+  {
+   "nome": "p5 a última conhecida não guarda",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc) d.caixas[k] = { n: pc, em: quando, quem: texto(o.quem, 60) };",
+   "para": "    if (false) d.caixas[k] = { n: pc, em: quando, quem: texto(o.quem, 60) };"
+  },
+  {
+   "nome": "p6 o desfazer sem a caixa de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "refZero: refZeroAntes, caixa: caixaAntes }, daSep));",
+   "para": "refZero: refZeroAntes }, daSep));"
+  },
+  {
+   "nome": "p7 o desfazer não devolve a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if ('caixa' in s) { if (s.caixa) d.caixas[k] = copia(s.caixa); else delete d.caixas[k]; }",
+   "para": "      if (false) { if (s.caixa) d.caixas[k] = copia(s.caixa); else delete d.caixas[k]; }"
+  },
+  {
+   "nome": "p8 o mover de meia caixa leva a marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "origem.master === true && (!pc || q % pc === 0) && (!destino[k]",
+   "para": "origem.master === true && (!destino[k]"
+  },
+  {
+   "nome": "p9 caixas de tamanhos diferentes juntas continuam master",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(destino[k].master === true && destino[k].por_caixa === origem.por_caixa)",
+   "para": "(destino[k].master === true)"
+  },
+  {
+   "nome": "p10 a origem com caixa aberta continua master",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (pc && (origem.qtd - q) % pc) { delete",
+   "para": "      if (false) { delete"
+  },
+  {
+   "nome": "p11 onde está sem as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "Object.assign({ master: true }, it.por_caixa ? { por_caixa: it.por_caixa } : {}) : {});",
+   "para": "Object.assign({ master: true }, {}) : {});"
+  },
+  {
+   "nome": "p12 as peças por caixa sem a marca contam",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const comPc = o.master === true && q > 0 &&",
+   "para": "const comPc = q > 0 &&"
+  },
+  {
+   "nome": "p13 o zero com a marca guarda a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const comPc = o.master === true && q > 0 &&",
+   "para": "const comPc = o.master === true &&"
+  },
+  {
+   "nome": "p14 a última conhecida some",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "por_caixa: d.caixas[k] ? d.caixas[k].n : null };",
+   "para": "por_caixa: null };"
+  },
+  {
+   "nome": "p15 a rota não passa as peças por caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "master: body.master === true, por_caixa: body.por_caixa }",
+   "para": "master: body.master === true }"
+  },
+  {
+   "nome": "p16 o produto sem a última conhecida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "cx.ok && cx.por_caixa ? { por_caixa: cx.por_caixa } : {}));",
+   "para": "{}));"
+  },
+  {
+   "nome": "p17 o card de lançar manda sem as peças por caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (master && qtd > 0 && !pc) return;",
+   "para": "  if (false) return;"
+  },
+  {
+   "nome": "p18 a Contagem Total manda sem as peças por caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (master && !pc) return;",
+   "para": "  if (false) return;"
+  },
+  {
+   "nome": "p19 a desta posição não vem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  campo.value = conhecida ? String(conhecida) : '';",
+   "para": "  campo.value = '';"
+  },
+  {
+   "nome": "p20 a última conhecida não vem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (j && j.por_caixa && caixa.checked && !campo.value) campo.value = String(j.por_caixa);",
+   "para": "      if (false) campo.value = String(j.por_caixa);"
+  },
+  {
+   "nome": "p21 o campo não esconde desmarcado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    rotulo.hidden = !caixa.checked;",
+   "para": "    rotulo.hidden = false;"
+  },
+  {
+   "nome": "p22 o total que não fecha vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (qtd % n) { aviso(m, '⚠️ ' + qtd + ' peças não fecham caixas de '",
+   "para": "  if (false) { aviso(m, '⚠️ ' + qtd + ' peças não fecham caixas de '"
+  },
+  {
+   "nome": "p23 caixa de 1 vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!/^\\d{1,4}$/.test(v) || Number(v) < 2) { aviso(m, '⚠️ quantas peças",
+   "para": "  if (!/^\\d{1,4}$/.test(v)) { aviso(m, '⚠️ quantas peças"
+  },
+  {
+   "nome": "p24 o selo sem as peças por caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const deCaixa = (x) => (x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');",
+   "para": "const deCaixa = (x) => '';"
+  },
+  {
+   "nome": "p25 o card de lançar sem as peças por caixa no pedido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));",
+   "para": "Object.assign({ master: true }, {}) : {}, dono(produto)));"
+  },
+  {
+   "nome": "p26 a Contagem Total sem as peças por caixa no pedido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "master ? { master: true, por_caixa: pc } : {}, dono(x)));",
+   "para": "master ? { master: true } : {}, dono(x)));"
+  },
+  {
+   "nome": "p27 o card de lançar sem o campo ligado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null);",
+   "para": "  /* */"
   }
  ]
 }

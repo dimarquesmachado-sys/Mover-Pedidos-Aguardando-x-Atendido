@@ -10,8 +10,8 @@
   {
    "nome": "a1 o sim do estoquista não fica no item",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, o.master === true ? { master: true } : {},\n      o[SEP] && itemAntes",
-   "para": "      {}, o.master === true ? { master: true } : {},\n      o[SEP] && itemAntes"
+   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP] && itemAntes",
+   "para": "      {}, o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP] && itemAntes"
   },
   {
    "nome": "a2 o aviso fica sem quem e quando",
@@ -82,20 +82,20 @@
   {
    "nome": "r2 a rota não passa o acima",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, conta, agora: agora(), acima, master: body.master === true }, contaDaPosicao));",
-   "para": "quem, conta, agora: agora(), master: body.master === true }, contaDaPosicao));"
+   "de": "quem, conta, agora: agora(), acima, master: body.master === true, por_caixa: body.por_caixa }, contaDaPosicao));",
+   "para": "quem, conta, agora: agora(), master: body.master === true, por_caixa: body.por_caixa }, contaDaPosicao));"
   },
   {
    "nome": "l1 o Lançar não pergunta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master)) : naoFoi(p.sku, cod)));",
-   "para": "    await definir(p.sku, qtd, p, 'msgQtd', undefined, master);"
+   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master, pc)) : naoFoi(p.sku, cod)));",
+   "para": "    await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc);"
   },
   {
    "nome": "l2 o sim não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? { master: true } : {}, dono(produto)));",
-   "para": "      master && qtd > 0 ? { master: true } : {}, dono(produto)));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));",
+   "para": "      master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));"
   },
   {
    "nome": "l3 a Contagem Total não pergunta",
@@ -106,8 +106,8 @@
   {
    "nome": "l4 o sim da Contagem Total não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true } : {}, dono(x))"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true, por_caixa: pc } : {}, dono(x))"
   },
   {
    "nome": "l5 igual ao Bling pergunta",
@@ -166,8 +166,8 @@
   {
    "nome": "l14 a mensagem sem dizer que foi acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada)' : '') + (acima ? ' (acima do Bling — confirmado)' : '') +",
-   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada)' : '') +"
+   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') +",
+   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') +"
   },
   {
    "nome": "p1 o acima confirmado vai no aprovar os marcados",

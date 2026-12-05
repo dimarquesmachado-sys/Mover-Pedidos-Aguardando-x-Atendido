@@ -411,8 +411,8 @@
   {
    "nome": "p3 depois de gravar lê a posição aberta (que já pode ser outra)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada)' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);",
-   "para": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo + (master ? ' (📦 caixa master fechada)' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);"
+   "de": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);",
+   "para": "      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + atual.endereco.codigo + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);"
   },
   {
    "nome": "p4 a falha longe escreve na tela que já saiu",
