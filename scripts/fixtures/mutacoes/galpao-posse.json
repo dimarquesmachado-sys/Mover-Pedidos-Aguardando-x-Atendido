@@ -161,8 +161,8 @@
   {
    "nome": "p27 ir pro produto não avisa que saiu",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('local').hidden = true; atual = null; largouPosicao();",
-   "para": "$('local').hidden = true; atual = null;"
+   "de": "$('local').hidden = true; atual = null; largouPosicao();\n    produtoAtual = Object.assign(",
+   "para": "$('local').hidden = true; atual = null;\n    produtoAtual = Object.assign("
   },
   {
    "nome": "p28 fechar não avisa que saiu",

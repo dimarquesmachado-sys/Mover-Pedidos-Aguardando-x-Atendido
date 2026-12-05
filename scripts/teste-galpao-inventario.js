@@ -953,6 +953,42 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     }
   }
 
+  /* ═══ 05/12 — O CÓDIGO NAS DUAS EMPRESAS (o dono: "perguntar se é da good ou girassol é simples e ao mesmo tempo genial
+     forma de resolver"): o servidor manda `ambas` e a tela PERGUNTA de quem é a peça — no lançar da posição e no "onde está"
+     do campo de cima —, nunca escolhe pelo login; a escolhida segue (e o recarregar depois de mover volta nela sem perguntar) ═══ */
+  { const GOODC = { empresa: 'good', empresa_nome: 'GOOD' };
+    const AMBAS = [{ sku: '422', nome: 'Base Glee', ean: '7898964351701' }, Object.assign({ sku: '801-B', nome: 'Base Gimpo', ean: '7898964351701' }, GOODC)];
+    const t = montar({ rotas: { '/localizacao-ver': verCod, '/buscar-produto': () => ({ ok: true, produto: AMBAS[0], ambas: AMBAS }),
+      '/localizacao-produto': (p) => ({ ok: true, sku: /sku=801-B/.test(p.url) ? '801-B' : '422', total: 3, locais: [{ endereco: 'A-02-01-02', qtd: 3 }], fila: {} }),
+      '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
+      '/localizacao-mover': (p) => ({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: { ok: true, localizacao: 'x' } }) } }); await folga();
+    const n = (c) => t.pedidos.filter((p) => p.caminho === c).length;
+    /* no lançar da posição: a pergunta com as duas (o selo de cada uma); tocada a da GOOD, é ela que vai pro card e pro lançamento */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    t.el('fAdd').value = '7898964351701'; await t.caixa.buscarProduto(); await folga();
+    const esc1 = t.el('escolha').innerHTML;
+    assert.deepStrictEqual([t.el('msgAdd').textContent, (esc1.match(/data-acao="escolher" data-r="\d"/g) || []).length, /data-emp="good"/.test(esc1), esc1.includes('<b>Base Glee</b>') && esc1.includes('<b>Base Gimpo</b>')],
+      ['⚠️ "7898964351701" está nas DUAS empresas — toque na de quem é a peça:', 2, true, true], esc1.slice(0, 400));
+    t.clicar({ acao: 'escolher', r: '1' }); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Base Gimpo</div>'), 'a escolhida no card');
+    t.el('fQtd').value = '2'; await t.caixa.lancar(); await folga();
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => [p.corpo.sku, p.corpo.empresa]), [['801-B', 'good']], 'lança na dona escolhida');
+    /* no "onde está" (o campo de cima): a pergunta no lugar do produto — nada de produto antes de escolher */
+    const prodAntes = n('/localizacao-produto');
+    t.clicar({ modo: 'bipar' }); t.el('fIr').value = '7898964351701'; await t.caixa.ir(); await folga();
+    const pr = t.el('produto').innerHTML, busca0 = n('/buscar-produto');
+    const urlsProd = () => t.pedidos.filter((p) => p.caminho === '/localizacao-produto').slice(prodAntes).map((p) => p.url.replace(/^\/[a-z-]+/, ''));
+    assert.deepStrictEqual([pr.startsWith('<div class="msg erro">⚠️ "7898964351701" está nas DUAS empresas — toque na de quem é a peça:</div>'), (pr.match(/data-acao="dona-produto" data-r="\d"/g) || []).length, t.el('produto').hidden, urlsProd()],
+      [true, 2, false, []], pr.slice(0, 300));
+    /* tocada a da Girassol: o onde-está dela (sem perguntar de novo, sem a dona no pedido) */
+    t.clicar({ acao: 'dona-produto', r: '0' }); await folga(); await folga();
+    assert.deepStrictEqual([n('/buscar-produto') - busca0, urlsProd(), /Base Glee/.test(t.el('produto').innerHTML)], [0, ['/localizacao-produto?sku=422'], true]);
+    /* moveu daqui: recarrega o MESMO (a Girassol), sem perguntar de novo */
+    t.clicar({ acao: 'mover-prod', l: '0' });
+    { const sb = t.el('produto').querySelector('.lugar[data-l="0"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '1'; }
+    await t.caixa.salvarMoverProduto(0); await t.sim(); await folga(); await folga();
+    assert.deepStrictEqual([n('/localizacao-mover'), n('/buscar-produto') - busca0, urlsProd()], [1, 0, ['/localizacao-produto?sku=422', '/localizacao-produto?sku=422']], 'recarregou a escolhida'); }
+
   /* ═══ 01/12 — MAIS RÁPIDO E MAIS LARGO. O dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei,
      já virem aberto […] quando eu bipo uma localização ou seleciono uma localização no mapa, faz a telinha descer já pro
      card embaixo que mostra o prédio. e coloca um título no card […] o último card que edita os produtos no apartamento,
@@ -1281,7 +1317,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l65 \(/.test(HTML)); }
+    assert.ok(/· build l66 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */

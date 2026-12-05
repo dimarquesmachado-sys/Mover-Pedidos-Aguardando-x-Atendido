@@ -321,14 +321,14 @@
   {
    "nome": "c4 o produto da vizinha sem o nome dela",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "produto: Object.assign({}, pv, { empresa: viz.id, empresa_nome: viz.nome }) });",
-   "para": "produto: Object.assign({}, pv) });"
+   "de": "const delaComNome = (x) => Object.assign({}, x, { empresa: viz.id, empresa_nome: viz.nome });",
+   "para": "const delaComNome = (x) => Object.assign({}, x);"
   },
   {
    "nome": "c5 a vizinha antes da própria empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        prod = await acharProduto(q, 'barato');\n        let pv = prod ? null : await dela('barato');",
-   "para": "        let pv = await dela('barato');\n        prod = pv ? null : await acharProduto(q, 'barato');"
+   "de": "        prod = await acharProduto(q, 'barato');\n        let pv = prod || soDaqui ? null : await dela('barato');",
+   "para": "        let pv = soDaqui ? null : await dela('barato');\n        prod = pv ? null : await acharProduto(q, 'barato');"
   },
   {
    "nome": "c6 varre o Bling daqui antes de perguntar à vizinha",
@@ -345,7 +345,7 @@
   {
    "nome": "c8 não usa o caminho caro da vizinha",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod && !pv) pv = await dela('caro');\n",
+   "de": "        if (!prod && !pv && !soDaqui) pv = await dela('caro');\n",
    "para": ""
   },
   {
@@ -459,8 +459,8 @@
   {
    "nome": "c28 a dona não tem e a busca cai nesta empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "          return true;\n        }\n        prod = await acharProduto(q, 'barato');",
-   "para": "          if (pv) return true;\n        }\n        prod = await acharProduto(q, 'barato');"
+   "de": "          return true;\n        }\n        /* `empresa=<esta empresa>` (05/12)",
+   "para": "          if (pv) return true;\n        }\n        /* `empresa=<esta empresa>` (05/12)"
   },
   {
    "nome": "o1 rotas-operacao não entrega a vizinha",
@@ -489,8 +489,8 @@
   {
    "nome": "t3 o onde-está só nesta empresa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
-   "para": "    const b = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });"
+   "de": "const b = escolhido ? { ok: true, produto: escolhido } : await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q))",
+   "para": "const b = escolhido ? { ok: true, produto: escolhido } : await api('/buscar-produto?q=' + encodeURIComponent(q))"
   },
   {
    "nome": "t4 a etiqueta do histórico confirma o cadastro sem a dona",

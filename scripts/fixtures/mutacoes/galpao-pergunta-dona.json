@@ -1,0 +1,89 @@
+{
+ "origem": "O código nas duas empresas: a tela pergunta de quem é a peça (05/12 — o dono: \"perguntar se é da good ou girassol é simples e ao mesmo tempo genial forma de resolver\")",
+ "_nota": "lib/checkout/rotas-catalogo.js (ambas: o mesmo código no índice da outra; empresa=<esta> = a daqui, sem perguntar), localizacao.html (a pergunta no lançar e no onde-está; a escolhida segue no recarregar)",
+ "testes": [
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-barra-gruda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 sem ambas",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "          if (outro) {",
+   "para": "          if (false) {"
+  },
+  {
+   "nome": "d2 confere o próprio índice",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "noIndice(prod ? (typeof viz.catalogo.indice === 'function' ? viz.catalogo.indice() : null) : lerIndiceEan(), q)",
+   "para": "noIndice(lerIndiceEan(), q)"
+  },
+  {
+   "nome": "d3 o SKU com diferença de maiúscula",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "String(it.sku).trim().toUpperCase() === S",
+   "para": "String(it.sku).trim() === s"
+  },
+  {
+   "nome": "d5 a daqui escolhida pergunta de novo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const soDaqui = !!_eu && String(urlObj.searchParams.get('empresa') || '') === _eu;",
+   "para": "const soDaqui = false;"
+  },
+  {
+   "nome": "d6 a daqui escolhida ainda procura na vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "let pv = prod || soDaqui ? null",
+   "para": "let pv = prod ? null"
+  },
+  {
+   "nome": "d7 o produto da resposta é o da vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "produto: prod ? daqui : dela, ambas",
+   "para": "produto: dela, ambas"
+  },
+  {
+   "nome": "d8 a opção da vizinha sem o nome dela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "dela = pv ? delaComNome(pv) : delaComNome(doIndice(outro))",
+   "para": "dela = pv ? pv : doIndice(outro)"
+  },
+  {
+   "nome": "d9 o lançar não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j && Array.isArray(j.ambas) && j.ambas.length > 1) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "d10 o onde-está não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (b && Array.isArray(b.ambas) && b.ambas.length > 1) { perguntarDona(",
+   "para": "    if (false) { perguntarDona("
+  },
+  {
+   "nome": "d11 a escolhida pergunta de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const b = escolhido ? { ok: true, produto: escolhido } : await api(",
+   "para": "const b = await api("
+  },
+  {
+   "nome": "d12 o recarregar depois de mover esquece a escolha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ondeEsta(consulta, escolhido0)",
+   "para": "ondeEsta(consulta)"
+  },
+  {
+   "nome": "d14 a pergunta não desce até ela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (r.ok || r.escolher) descerProProduto();",
+   "para": "if (r.ok) descerProProduto();"
+  },
+  {
+   "nome": "d15 o produto da tela sem a escolha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "escolhido ? { escolhido } : {});",
+   "para": "{});"
+  }
+ ]
+}

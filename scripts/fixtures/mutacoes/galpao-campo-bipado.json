@@ -50,8 +50,8 @@
   {
    "nome": "b8 sem rede no campo de cima vira não achei",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
-   "para": "const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);"
+   "de": "const b = escolhido ? { ok: true, produto: escolhido } : await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
+   "para": "const b = escolhido ? { ok: true, produto: escolhido } : await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);"
   },
   {
    "nome": "b9 sem rede na posição vira nada encontrado",

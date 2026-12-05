@@ -26,14 +26,14 @@
   {
    "nome": "g4 a busca não desce até o produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if ((await ondeEsta(t)).ok) descerProProduto();",
+   "de": "    const r = await ondeEsta(t);\n    if (r.ok || r.escolher) descerProProduto();",
    "para": "    await ondeEsta(t);"
   },
   {
    "nome": "g5 a busca que não achou desce também",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if ((await ondeEsta(t)).ok) descerProProduto();",
-   "para": "    { await ondeEsta(t); descerProProduto(); }"
+   "de": "    const r = await ondeEsta(t);\n    if (r.ok || r.escolher) descerProProduto();",
+   "para": "    const r = await ondeEsta(t);\n    descerProProduto();"
   },
   {
    "nome": "g6 desce mesmo com o resultado à vista",
@@ -74,8 +74,8 @@
   {
    "nome": "g12 o recarregar depois de mover rola a tela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        const r = await ondeEsta(consulta);\n",
-   "para": "        const r = await ondeEsta(consulta); descerProProduto();\n"
+   "de": "        const r = await ondeEsta(consulta, escolhido0);\n",
+   "para": "        const r = await ondeEsta(consulta, escolhido0); descerProProduto();\n"
   },
   {
    "nome": "g13 a barra gruda no celular",
