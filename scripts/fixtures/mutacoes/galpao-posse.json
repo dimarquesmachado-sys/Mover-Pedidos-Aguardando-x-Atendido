@@ -191,8 +191,8 @@
   {
    "nome": "p32 a vizinha sem a reconferência",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse); }",
-   "para": "    try { return await v.local.atender(quem, rota, method, params, corpo); }"
+   "de": "    try { return await v.local.atender(quem, rota, method, params, corpo, posse, EU); }",
+   "para": "    try { return await v.local.atender(quem, rota, method, params, corpo, undefined, EU); }"
   },
   {
    "nome": "p33 a reconferência sem a pessoa (nunca recusa)",

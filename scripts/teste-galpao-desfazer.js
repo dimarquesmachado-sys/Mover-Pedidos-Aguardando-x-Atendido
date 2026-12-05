@@ -294,6 +294,41 @@ const ids = (r) => r.linhas.map((l) => l.id);
       assert.deepStrictEqual(readJson(arqF).itens['A-01-02-01'].R1.ref, { id: d1.referencia.id, em: iso(T0), bling: 4, fila: null }, 'a foto entrou no guardado de baixo da lista'); }
   }
 
+  /* 05/12 — A PESSOA É A EMPRESA + O NOME (o dono: "é legal ter identificadores únicos no sistema pra cada usuario"): no
+     mesmo arquivo, o João daqui e o João que veio da vizinha (`conta`) têm cada um a lista dele; o nome que aparece é o mesmo */
+  { const arq = path.join(tmp, 'conta', 'est.json'), e = GE.criar({ arquivo: arq });
+    const a = e.definir({ endereco: 'A-01-01-01', sku: 'C1', qtd: 2, quem: 'joao', agora: T0 });
+    const GJ = { empresa: 'girassol', nome: 'joao' };
+    e.definir({ endereco: 'A-01-01-02', sku: 'C2', qtd: 3, quem: 'joao', conta: GJ, agora: T0 + 1 });
+    const m = e.mover({ de: 'A-01-01-02', para: 'A-01-02-01', sku: 'C2', qtd: 1, quem: 'Joao', conta: { empresa: 'Girassol', nome: 'Joao' }, agora: T0 + 2 });
+    const lista = (c) => e.desfaziveisDe(c).lista.map((x) => x.sku + ':' + x.tipo);
+    assert.deepStrictEqual([lista('joao'), lista(GJ), lista({ empresa: 'good', nome: 'joao' }), m.lancamento.quem, a.lancamento.quem], [['C1:contagem'], ['C2:mover'], [], 'Joao', 'joao'], 'cada João com a lista dele');
+    assert.deepStrictEqual(Object.keys(readJson(arq).desfaz).sort(), ['girassol:joao', 'joao'], 'guardado pela conta (sem maiúscula), o daqui pelo nome como sempre');
+    /* o João daqui não desfaz o do outro — nem o outro o dele */
+    let u = e.desfazer({ quem: 'joao', id: m.lancamento.id, agora: T0 + 3 });
+    assert.deepStrictEqual([u.ok, u.mudou, readJson(arq).itens['A-01-02-01'].C2.qtd], [false, true, 1]);
+    u = e.desfazer({ quem: 'joao', conta: GJ, id: a.lancamento.id, agora: T0 + 3 });
+    assert.deepStrictEqual([u.ok, readJson(arq).itens['A-01-01-01'].C1.qtd], [false, 2]);
+    /* cada um desfaz o seu */
+    u = e.desfazer({ quem: 'joao', conta: GJ, id: m.lancamento.id, agora: T0 + 4 });
+    assert.deepStrictEqual([u.ok, u.lancamento.quem, readJson(arq).itens['A-01-01-02'].C2.qtd, readJson(arq).itens['A-01-02-01']], [true, 'joao', 3, undefined]);
+    u = e.desfazer({ quem: 'joao', id: a.lancamento.id, agora: T0 + 5 });
+    assert.deepStrictEqual([u.ok, readJson(arq).itens['A-01-01-01']], [true, undefined]);
+    /* conta torta (texto, número, sem nome): vale o nome (como sem ela); sem a empresa, o nome */
+    e.definir({ endereco: 'A-01-01-01', sku: 'C3', qtd: 1, quem: 'maria', conta: 'good:maria', agora: T0 + 6 });
+    e.definir({ endereco: 'A-01-01-01', sku: 'C4', qtd: 1, quem: 'maria', conta: 7, agora: T0 + 7 });
+    e.definir({ endereco: 'A-01-01-01', sku: 'C5', qtd: 1, quem: 'maria', conta: { empresa: 'good', nome: '  ' }, agora: T0 + 8 });
+    e.definir({ endereco: 'A-01-01-01', sku: 'C6', qtd: 1, quem: 'outro', conta: { nome: 'maria' }, agora: T0 + 9 });
+    assert.deepStrictEqual(lista('maria'), ['C6:contagem', 'C5:contagem', 'C4:contagem', 'C3:contagem']);
+    /* Codex #1136: dois nomes compridos que só mudam depois do 51º caractere continuam duas pessoas com o prefixo — o nome
+       guarda os 60 de sempre, o prefixo fica à parte */
+    const n1 = 'x'.repeat(55) + 'a', n2 = 'x'.repeat(55) + 'b';
+    const l1 = e.definir({ endereco: 'A-01-02-02', sku: 'C7', qtd: 1, quem: n1, conta: { empresa: 'girassol', nome: n1 }, agora: T0 + 10 });
+    e.definir({ endereco: 'A-01-02-02', sku: 'C8', qtd: 1, quem: n2, conta: { empresa: 'girassol', nome: n2 }, agora: T0 + 11 });
+    assert.deepStrictEqual([lista({ empresa: 'girassol', nome: n1 }), lista({ empresa: 'girassol', nome: n2 })], [['C7:contagem'], ['C8:contagem']]);
+    u = e.desfazer({ quem: n2, conta: { empresa: 'girassol', nome: n2 }, id: l1.lancamento.id, agora: T0 + 12 });
+    assert.deepStrictEqual([u.ok, readJson(arq).itens['A-01-02-02'].C7.qtd], [false, 1], 'um não desfaz o do outro'); }
+
   /* a linha do histórico NÃO gravou: o lançamento vale (e o desfazer também), e a resposta avisa */
   { const arq = path.join(tmp, 's', 'est.json'), e = GE.criar({ arquivo: arq, historico: path.join(tmp, 's') });   /* uma pasta no lugar do arquivo */
     const a = e.definir({ endereco: 'A-01-01-01', sku: 'q1', qtd: 2, quem: 'joao', agora: T0 });

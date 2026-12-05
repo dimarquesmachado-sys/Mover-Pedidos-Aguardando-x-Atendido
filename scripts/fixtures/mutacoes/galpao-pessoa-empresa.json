@@ -1,0 +1,100 @@
+{
+ "origem": "A pessoa é a empresa + o nome (05/12 — o dono: \"é legal ter identificadores únicos no sistema pra cada usuario, no futuro impossibilitar esse problema\")",
+ "_nota": "lib/galpao-estoque.js (a `conta` decide de quem é a lista do ↩️ Desfazer; sem ela, o nome), lib/checkout/rotas-galpao-local.js (quem entrou pela vizinha é \"empresa:nome\" na contagem dela)",
+ "testes": [
+  "scripts/teste-galpao-desfazer.js",
+  "scripts/teste-galpao-vizinha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a contagem ignora a conta ao guardar a contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "guardarDesfazer(d, contaDe(o, quem), { id: ref.id, tipo: 'contagem'",
+   "para": "guardarDesfazer(d, quem, { id: ref.id, tipo: 'contagem'"
+  },
+  {
+   "nome": "p2 a contagem ignora a conta ao guardar o mover",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "guardarDesfazer(d, contaDe(o, quem), { id, tipo: 'mover'",
+   "para": "guardarDesfazer(d, quem, { id, tipo: 'mover'"
+  },
+  {
+   "nome": "p3 o desfazer procura pela pessoa sem a conta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "u = chavePessoa(contaDe(o, quem))",
+   "para": "u = chavePessoa(quem)"
+  },
+  {
+   "nome": "p4 conta torta vira chave",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return c && typeof c === 'object' && chaveQuem(c.nome) ? c : quem;",
+   "para": "return c ? c : quem;"
+  },
+  {
+   "nome": "p5 a rota não monta a conta de quem veio da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const conta = deEmpresa && deEmpresa !== EU ? { empresa: deEmpresa, nome: quem } : undefined;",
+   "para": "const conta = undefined;"
+  },
+  {
+   "nome": "p6 a ponte pra vizinha não diz de que empresa é a pessoa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return await v.local.atender(quem, rota, method, params, corpo, posse, EU); }",
+   "para": "return await v.local.atender(quem, rota, method, params, corpo, posse); }"
+  },
+  {
+   "nome": "p7 a peça perde a empresa de quem pede no caminho",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "corpo == null ? {} : corpo, posse, deEmpresa);",
+   "para": "corpo == null ? {} : corpo, posse);"
+  },
+  {
+   "nome": "p8 a lista do Desfazer pelo nome",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const r = estoque().desfaziveisDe(conta || quem);   /* 02/12",
+   "para": "const r = estoque().desfaziveisDe(quem);   /* 02/12"
+  },
+  {
+   "nome": "p9 a conferência do desfazer procura na lista do nome",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const lz = estoque().desfaziveisDe(conta || quem), alvo",
+   "para": "const lz = estoque().desfaziveisDe(quem), alvo"
+  },
+  {
+   "nome": "p10 o desfazer da rota sem a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "estoque().desfazer({ id: body && body.id, quem, conta, agora: agora() })",
+   "para": "estoque().desfazer({ id: body && body.id, quem, agora: agora() })"
+  },
+  {
+   "nome": "p11 a contagem da rota sem a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "produto: body.produto, quem, conta, agora: agora(), acima }",
+   "para": "produto: body.produto, quem, agora: agora(), acima }"
+  },
+  {
+   "nome": "p12 o mover da rota sem a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "qtd: body.qtd, quem, conta, agora: agora(), envio: body.envio });",
+   "para": "qtd: body.qtd, quem, agora: agora(), envio: body.envio });"
+  },
+  {
+   "nome": "p13 o prefixo come o nome (Codex #1136)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return e && n ? e + ':' + n : n;",
+   "para": "return e && n ? chaveQuem(e + ':' + p.nome) : n;"
+  },
+  {
+   "nome": "p14 conta sem a empresa ganha prefixo vazio",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return e && n ? e + ':' + n : n;",
+   "para": "return n ? e + ':' + n : n;"
+  },
+  {
+   "nome": "p15 a pilha guardada pela chave do nome",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const u = chavePessoa(quem);",
+   "para": "    const u = chaveQuem(quem);"
+  }
+ ]
+}

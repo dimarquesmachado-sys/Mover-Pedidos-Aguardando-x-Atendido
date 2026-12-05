@@ -359,7 +359,7 @@
   {
    "nome": "e32 o último que aparece é o de outra pessoa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const l = pilha(d, chaveQuem(quem));\n    return { ok: true, ultimo:",
+   "de": "    const l = pilha(d, chavePessoa(quem));\n    return { ok: true, ultimo:",
    "para": "    const l = pilha(d, Object.keys(d.desfaz)[0]);\n    return { ok: true, ultimo:"
   },
   {
@@ -395,13 +395,13 @@
   {
    "nome": "r1 desfazer aceita o nome que vem no corpo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "estoque().desfazer({ id: body && body.id, quem, agora: agora() })",
-   "para": "estoque().desfazer({ id: body && body.id, quem: (body && body.quem) || quem, agora: agora() })"
+   "de": "estoque().desfazer({ id: body && body.id, quem, conta, agora: agora() })",
+   "para": "estoque().desfazer({ id: body && body.id, quem: (body && body.quem) || quem, conta, agora: agora() })"
   },
   {
    "nome": "r2 o GET mostra o último de outra pessoa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const r = estoque().desfaziveisDe(quem);",
+   "de": "      const r = estoque().desfaziveisDe(conta || quem);",
    "para": "      const r = estoque().desfaziveisDe('joao');"
   },
   {
@@ -443,8 +443,8 @@
   {
    "nome": "r9 o último ilegível responde 200",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const r = estoque().desfaziveisDe(quem);   /* 02/12: o último E a lista dos que ainda dá pra desfazer */\n      json(res, r.ok ? 200 : 500, r);",
-   "para": "      const r = estoque().desfaziveisDe(quem);   /* 02/12: o último E a lista dos que ainda dá pra desfazer */\n      json(res, 200, r);"
+   "de": "      const r = estoque().desfaziveisDe(conta || quem);   /* 02/12: o último E a lista dos que ainda dá pra desfazer */\n      json(res, r.ok ? 200 : 500, r);",
+   "para": "      const r = estoque().desfaziveisDe(conta || quem);   /* 02/12: o último E a lista dos que ainda dá pra desfazer */\n      json(res, 200, r);"
   },
   {
    "nome": "r10 corpo estragado no desfazer não é 400",
@@ -935,8 +935,8 @@
   {
    "nome": "e42 a lista do mais velho pro mais novo",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const lista = pilha(d, chaveQuem(quem)).slice().reverse().map(resumoDoLancamento);",
-   "para": "    const lista = pilha(d, chaveQuem(quem)).map(resumoDoLancamento);"
+   "de": "    const lista = pilha(d, chavePessoa(quem)).slice().reverse().map(resumoDoLancamento);",
+   "para": "    const lista = pilha(d, chavePessoa(quem)).map(resumoDoLancamento);"
   },
   {
    "nome": "e43 o arquivo de antes (o objeto) não vira lista",
@@ -959,8 +959,8 @@
   {
    "nome": "e46 a rota não dá a lista",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const r = estoque().desfaziveisDe(quem);",
-   "para": "      const r = estoque().ultimoDe(quem);"
+   "de": "      const r = estoque().desfaziveisDe(conta || quem);",
+   "para": "      const r = estoque().ultimoDe(conta || quem);"
   },
   {
    "nome": "e47 a vizinha fica fora da lista",

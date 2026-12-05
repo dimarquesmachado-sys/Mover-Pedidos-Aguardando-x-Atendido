@@ -82,8 +82,8 @@
   {
    "nome": "r2 a rota não passa o acima",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, agora: agora(), acima }, contaDaPosicao));",
-   "para": "quem, agora: agora() }, contaDaPosicao));"
+   "de": "quem, conta, agora: agora(), acima }, contaDaPosicao));",
+   "para": "quem, conta, agora: agora() }, contaDaPosicao));"
   },
   {
    "nome": "l1 o Lançar não pergunta",
