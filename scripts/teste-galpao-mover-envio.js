@@ -75,6 +75,19 @@ assert.deepStrictEqual(e.moverJaFeito({ de: 'A-01-01-01', para: 'A-01-01-02', sk
 assert.deepStrictEqual([e.moverJaFeito({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'p-1', qtd: 3, envio: 'tela-nunca-001' }), e.moverJaFeito({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'p-1', qtd: 3 }),
   e.moverJaFeito({ de: 'A', para: 'B', sku: 'p', qtd: 1, envio: 'x' }).erro], [null, null, 'envio inválido'], 'não é repetição: null; torto: recusa');
 
+/* ═══ F — o 🕘 Histórico que não registrou (Codex #1135): a repetição avisa como a 1ª resposta; registrou, a repetição sem
+   o aviso (e o guardado também — A já confere a resposta igual à 1ª) ═══ */
+{ const dh = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-envio-hist-')), arqH = path.join(dh, 'est.json');
+  const h = GE.criar({ arquivo: arqH, historico: dh });   /* (uma pasta no lugar do arquivo do histórico: a linha não grava) */
+  h.definir({ endereco: 'A-01-01-01', sku: 'q1', qtd: 5, quem: 'joao', agora: T0 });
+  const m1 = h.mover({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'q1', qtd: 2, quem: 'joao', agora: T0 + 1, envio: 'tela-hist-0001' });
+  const m2 = h.mover({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'q1', qtd: 2, quem: 'joao', agora: T0 + 2, envio: 'tela-hist-0001' });
+  const m3 = h.moverJaFeito({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'q1', qtd: 2, envio: 'tela-hist-0001' });
+  assert.deepStrictEqual([m1.ok, m1.lancamento.sem_historico, m2.repetido, m2.lancamento.sem_historico, m3.lancamento.sem_historico, h.ondeEsta('q1').locais.map((l) => l.endereco + ':' + l.qtd).join(' ')],
+    [true, true, true, true, true, 'A-01-01-01:3 A-01-01-02:2'], 'a repetição continua dizendo que o Histórico não registrou');
+  fs.rmSync(dh, { recursive: true, force: true }); }
+assert.strictEqual('sem_historico' in JSON.parse(fs.readFileSync(arq, 'utf8')).envios['tela-aaaa-0001'].r.lancamento, false, 'registrou: o guardado sem o aviso');
+
 /* ═══ D — prazo e teto ═══ */
 const guardados = () => Object.keys(JSON.parse(fs.readFileSync(arq, 'utf8')).envios || {});
 assert.ok(guardados().indexOf('tela-aaaa-0001') >= 0);

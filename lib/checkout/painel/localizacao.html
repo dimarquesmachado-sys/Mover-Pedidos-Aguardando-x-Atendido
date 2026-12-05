@@ -1614,7 +1614,7 @@ async function salvarMover(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const ev = envioDoMover(cod, para, x.sku, Number(v));
+        const ev = envioDoMover(cod, para, x.sku, Number(v), dono(x).empresa);
         const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, dono(x)));
         enviosMover.delete(ev.chave);
         mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
@@ -1777,10 +1777,18 @@ function lancou(j){
 /* 05/12 — O MOVER NÃO SE REPETE (achado da revisão do GPT: a resposta se perdeu, a tela disse "tente de novo" e o 2º envio
    moveu outra vez). Cada movimento leva um `envio`: o MESMO enquanto a tela tenta o mesmo movimento (mesma origem, destino,
    produto e quantidade) — o servidor reconhece a repetição e devolve o que já fez. Deu certo, o envio sai: mover de novo o
-   mesmo é um movimento novo */
+   mesmo é um movimento novo. A chave é a da DONA do produto e das posições como o servidor lê (Codex #1135: bipar a etiqueta
+   pequena LOC-A010102 e depois escolher A-01-01-02 é o mesmo destino — e o mesmo movimento de outra empresa é outro) */
 const enviosMover = new Map();
-function envioDoMover(de, para, sku, qtd){
-  const k = [String(de || '').trim().toUpperCase(), String(para || '').trim().toUpperCase(), String(sku || '').trim().toUpperCase(), qtd].join('|');
+function posicaoCanonica(t){
+  const s = String(t == null ? '' : t).trim().toUpperCase().replace(/^LOC-/, ''), d2 = (n) => String(Number(n)).padStart(2, '0');
+  let m = /^([A-Z]{1,2})-(\d{1,2})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  if (m) return m[1] + '-' + d2(m[2]) + '-' + d2(m[3]) + '-' + d2(m[4]);
+  m = /^([A-Z]{1,2})(\d{2})(\d{2})(\d{2})$/.exec(s);
+  return m ? m[1] + '-' + m[2] + '-' + m[3] + '-' + m[4] : s;
+}
+function envioDoMover(de, para, sku, qtd, empresa){
+  const k = [String(empresa || ''), posicaoCanonica(de), posicaoCanonica(para), String(sku || '').trim().toUpperCase(), qtd].join('|');
   if (!enviosMover.has(k)) enviosMover.set(k, Date.now().toString(36) + Math.random().toString(36).slice(2, 10).padEnd(8, '0'));
   return { chave: k, envio: enviosMover.get(k) };
 }
@@ -2488,7 +2496,7 @@ async function salvarMoverProduto(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const ev = envioDoMover(l.endereco, para, sku, Number(v));
+        const ev = envioDoMover(l.endereco, para, sku, Number(v), dono(dele).empresa);
         const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele)));
         enviosMover.delete(ev.chave);
         mostrarBling(sku, j.bling, j);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */

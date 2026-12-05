@@ -531,7 +531,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     let s4 = preencher();
     t4.caixa.salvarMoverProduto(0); await t4.sim(); await folga();
     assert.deepStrictEqual([s4.querySelector('[data-m]').textContent, vistos.length], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 1], 'a 1ª ficou sem resposta (a tela pede pra tentar de novo)');
-    s4.querySelector('.para').value = 'G-03-04-01';   /* (o mesmo destino, escrito de outro jeito) */
+    s4.querySelector('.para').value = 'LOC-G030401';   /* (o mesmo destino, pela etiqueta pequena — Codex #1135) */
     t4.caixa.salvarMoverProduto(0); await t4.sim(); await folga();
     assert.ok(/^✅ 2 de LIXA-80/.test(t4.el('msgIr').textContent), t4.el('msgIr').textContent);
     assert.deepStrictEqual([vistos.length, vistos[1] === vistos[0]], [2, true], 'mandou de novo: o MESMO envio');
@@ -548,7 +548,21 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t5.caixa.salvarMoverProduto(0); await t5.sim(); await folga();
     s5.querySelector('.q').value = '1';
     t5.caixa.salvarMoverProduto(0); await t5.sim(); await folga();
-    assert.deepStrictEqual([t5v.length, t5v[0] !== t5v[1]], [2, true], 'mudou a quantidade: é outro movimento'); }
+    assert.deepStrictEqual([t5v.length, t5v[0] !== t5v[1]], [2, true], 'mudou a quantidade: é outro movimento');
+    /* (Codex #1135) a posição como o servidor lê: a etiqueta pequena, o código com ou sem zero e o LOC- são a mesma posição */
+    assert.deepStrictEqual(['LOC-G030401', 'loc-g-3-4-1', ' G-3-04-1 ', 'g-03-04-01', 'LOC-AB120305', 'xyz 9'].map((x) => t5.caixa.posicaoCanonica(x)),
+      ['G-03-04-01', 'G-03-04-01', 'G-03-04-01', 'G-03-04-01', 'AB-12-03-05', 'XYZ 9']);
+    /* (Codex #1135) o mesmo SKU de OUTRA dona (a busca trouxe o da GOOD, depois o da Girassol): o mesmo movimento é outro movimento */
+    let daGood = true; const t6v = [];
+    const t6 = montar({ rotas: Object.assign({}, rotasProduto, {
+      '/buscar-produto': () => ({ ok: true, produto: Object.assign({ sku: 'LIXA-80', nome: 'Lixa 80', ean: '789001' }, daGood ? { empresa: 'good', empresa_nome: 'GOOD' } : {}) }),
+      '/localizacao-mover': (p) => { t6v.push(p.corpo); throw new Error('Failed to fetch'); } }) });
+    await folga(); t6.clicar({ modo: 'bipar' });
+    const moverP = async () => { t6.el('fIr').value = 'LIXA-80'; t6.caixa.ir(); await folga(); t6.clicar({ acao: 'mover-prod', l: '0' });
+      const s6 = t6.el('produto').querySelector('.lugar[data-l="0"] .sub'); s6.querySelector('.para').value = 'G-03-04-01'; s6.querySelector('.q').value = '2';
+      t6.caixa.salvarMoverProduto(0); await t6.sim(); await folga(); };
+    await moverP(); daGood = false; await moverP();
+    assert.deepStrictEqual([t6v.length, t6v[0].empresa, t6v[1].empresa, t6v[0].envio !== t6v[1].envio], [2, 'good', undefined, true], 'o mesmo SKU de outra dona: outro movimento'); }
   assert.ok(/^✅ 3 de LIXA-80: A-03-01-02 → LOC-G030401/.test(t3.el('msgIr').textContent));
   assert.ok(t3.pedidos.filter((p) => p.caminho === '/localizacao-produto').length && t3.pedidos.some((p) => p.caminho === '/localizacao-tudo'), 'o produto e o inventário de novo');
 
@@ -1749,7 +1763,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const rv = Object.assign({}, rotas(), {
         '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: itV(), vizinha: srv.vizErro ? { id: 'good', nome: 'GOOD', erro: srv.vizErro } : { id: 'good', nome: 'GOOD' } }),
         '/localizacao-definir': (p) => Object.assign({ ok: true, bling: srv.blingRuim ? { ok: false, erro: 'caiu' } : BL, lancamento: Object.assign(lanc('V' + (++srv.n), { celulas: [{ endereco: p.corpo.codigo, antes: 4, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)),
-        '/localizacao-mover': (p) => Object.assign({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: BL, lancamento: Object.assign(lanc('V' + (++srv.n), { tipo: 'mover', qtd: p.corpo.qtd, celulas: [{ endereco: p.corpo.de, antes: 4, depois: 4 - p.corpo.qtd }, { endereco: p.corpo.para, antes: 0, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)),
+        '/localizacao-mover': (p) => { if (srv.moverCai) { srv.moverCai = 0; throw new Error('Failed to fetch'); } return Object.assign({ ok: true, de: { endereco: p.corpo.de }, para: { endereco: p.corpo.para }, bling: BL, lancamento: Object.assign(lanc('V' + (++srv.n), { tipo: 'mover', qtd: p.corpo.qtd, celulas: [{ endereco: p.corpo.de, antes: 4, depois: 4 - p.corpo.qtd }, { endereco: p.corpo.para, antes: 0, depois: p.corpo.qtd }] }), carimbo(p)) }, carimbo(p)); },
         '/localizacao-desfazer': (p) => (p.corpo ? Object.assign({ ok: true, sku: 'DISCO-115', bling: BL, lancamento: lanc('V' + (++srv.n), { tipo: 'desfazer' }) }, carimbo(p)) : { ok: true, ultimo: null }),
         '/localizacao-bling': (p) => Object.assign({ ok: true, bling: BL }, carimbo(p)),
         /* 03/12 — o saldo no Bling por depósito: o da GOOD (empresa=good) tem o DEFEITO; a Girassol, não */
@@ -1800,8 +1814,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       tv.clicar({ acao: 'desfazer-aqui' }); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-desfazer').pop(), { id: 'V' + (srv.n - 1), empresa: 'good' });
       /* ➡️ Mover e 🗑️ Deletar da linha da GOOD */
-      tv.clicar({ acao: 'abrirm' }, itemDe(1)); subDe(tv, 1).querySelector('.para').value = 'G-03-02-01'; subDe(tv, 1).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(1)); await tv.sim(); await folga();
-      { const mv = corpos('/localizacao-mover').pop();   /* (05/12: o envio vai junto pra dona — é ela quem reconhece a repetição) */
+      /* (Codex #1135) a posição tem o MESMO produto das duas: o movimento da GOOD que ficou sem resposta e o mesmo movimento da
+         Girassol são DOIS movimentos (dois envios); a GOOD mandada de novo é o mesmo */
+      const moverLinha = async (i) => { tv.clicar({ acao: 'abrirm' }, itemDe(i)); subDe(tv, i).querySelector('.para').value = 'G-03-02-01'; subDe(tv, i).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(i)); await tv.sim(); await folga(); return corpos('/localizacao-mover').pop(); };
+      srv.moverCai = 1;
+      const g1 = await moverLinha(1), r0 = await moverLinha(0);
+      { const mv = await moverLinha(1);   /* (05/12: o envio vai junto pra dona — é ela quem reconhece a repetição) */
+        assert.deepStrictEqual([g1.empresa, r0.empresa, r0.envio !== g1.envio, mv.envio === g1.envio], ['good', undefined, true, true], 'a mesma posição, o mesmo produto, duas donas: dois movimentos');
         assert.ok(/^[a-z0-9]{16,}$/.test(mv.envio), mv.envio);
         assert.deepStrictEqual(Object.assign({}, mv, { envio: undefined }), { de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 2, empresa: 'good', envio: undefined }); }
       assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');

@@ -1,6 +1,6 @@
 {
  "origem": "O ➡️ Mover não se repete (05/12 — achado da revisão do GPT, conferido no código: a resposta se perdeu e o 2º envio movia outra vez)",
- "_nota": "lib/galpao-estoque.js (envio guardado na mesma gravação, prazo e teto, moverJaFeito), lib/checkout/rotas-galpao-local.js (a repetição responde antes de conferir a planta), localizacao.html (o envio: o mesmo enquanto tenta o mesmo movimento)",
+ "_nota": "lib/galpao-estoque.js (envio guardado na mesma gravação, prazo e teto, moverJaFeito), lib/checkout/rotas-galpao-local.js (a repetição responde antes de conferir a planta), localizacao.html (o envio: o mesmo enquanto tenta o mesmo movimento); 05/12 (Codex #1135): a chave da tela com a posição como o servidor lê e com a dona; a repetição com o aviso do Histórico",
  "testes": [
   "scripts/teste-galpao-mover-envio.js",
   "scripts/teste-galpao-localizacao.js",
@@ -81,10 +81,58 @@
    "para": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, dono(x))"
   },
   {
-   "nome": "v13 a chave da tela não ignora maiúscula do destino",
+   "nome": "v13 a chave da tela não tira o LOC- do destino",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "String(para || '').trim().toUpperCase()",
-   "para": "String(para || '')"
+   "de": ".trim().toUpperCase().replace(/^LOC-/, ''), d2",
+   "para": ".trim().toUpperCase(), d2"
+  },
+  {
+   "nome": "v14 a etiqueta pequena (LOC-G030401) não vira a posição na chave",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return m ? m[1] + '-' + m[2] + '-' + m[3] + '-' + m[4] : s;",
+   "para": "return s;"
+  },
+  {
+   "nome": "v15 a chave não completa o zero (G-3-4-1)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return m[1] + '-' + d2(m[2]) + '-'",
+   "para": "return m[1] + '-' + m[2] + '-'"
+  },
+  {
+   "nome": "v16 a chave sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "[String(empresa || ''), posicaoCanonica(de)",
+   "para": "[posicaoCanonica(de)"
+  },
+  {
+   "nome": "v17 o Mover do card da posição não passa a dona pra chave",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "envioDoMover(cod, para, x.sku, Number(v), dono(x).empresa)",
+   "para": "envioDoMover(cod, para, x.sku, Number(v))"
+  },
+  {
+   "nome": "v18 o Mover do produto não passa a dona pra chave",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "envioDoMover(l.endereco, para, sku, Number(v), dono(dele).empresa)",
+   "para": "envioDoMover(l.endereco, para, sku, Number(v))"
+  },
+  {
+   "nome": "v19 o guardado nasce sem o aviso do Histórico",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "lancamento: Object.assign(resumoDoLancamento(linha), { sem_historico: true }) }",
+   "para": "lancamento: resumoDoLancamento(linha) }"
+  },
+  {
+   "nome": "v20 o Histórico registrou e o guardado continua com o aviso",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }",
+   "para": "{ gravar(d); }"
+  },
+  {
+   "nome": "v21 tira o aviso do guardado mesmo sem o Histórico",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (envio && !lancamento.sem_historico && d.envios[envio])",
+   "para": "if (envio && d.envios[envio])"
   }
  ]
 }
