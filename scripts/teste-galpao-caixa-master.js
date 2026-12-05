@@ -66,4 +66,51 @@ def('E-01-01-01', 'M4', 10, true);
 ok(e.separar({ endereco: 'E-01-01-01', sku: 'M4', qtd: 1, quem: 'adriano', agora: agora(), master: true }));
 assert.deepStrictEqual(marcas('M4'), ['E-01-01-01:9'], 'a separação abriu a caixa');
 
-console.log('ok — 📦 caixa master fechada: a marca fica no item contado (só true), contar de novo sem ela tira, o 0 não guarda; o Mover leva pro destino sem o produto e só junta master com master; o Desfazer devolve');
+/* ═══ 05/12 (passo 3b) — QUANTAS PEÇAS EM CADA CAIXA (o dono: "melhor o estoquista confirmar na contagem. Cadastra uma vez";
+   "vai q de um lote pra outro muda") ═══ */
+const pcDe = (sku) => e.caixaDe(sku).por_caixa;
+const comPc = (end, sku, qtd, pc, quem) => e.definir({ endereco: end, sku, qtd, quem: quem || 'adriano', agora: agora(), master: true, por_caixa: pc });
+const marcasPc = (sku) => e.ondeEsta(sku).locais.map((l) => l.endereco + ':' + l.qtd + (l.master ? ' 📦' + (l.por_caixa ? l.por_caixa : '') : ''));
+/* fica no item (as caixas daquela posição) e vira a última conhecida do produto */
+r = ok(comPc('F-01-01-01', 'C1', 30, '10'));
+assert.deepStrictEqual([r.item.por_caixa, item('F-01-01-01', 'C1').por_caixa, marcasPc('C1'), pcDe('c1'), e.caixaDe('nunca').por_caixa], [10, 10, ['F-01-01-01:30 📦10'], 10, null]);
+/* o total que não fecha em caixas inteiras, e a quantidade por caixa torta: recusados, nada muda */
+r = comPc('F-01-01-01', 'C1', 25, 10);
+assert.deepStrictEqual([r.ok, r.erro, marcasPc('C1')], [false, '25 peças não fecham caixas de 10 (2 caixa(s) e 5 a mais) — quantidade inválida pra 📦 caixa master fechada: confira, ou conte sem a marca', ['F-01-01-01:30 📦10']]);
+for (const torto of [1, 0, -2, 2.5, 'x', '10000', 10000, {}]) {
+  r = comPc('F-01-01-01', 'C1', 30, torto);
+  assert.deepStrictEqual([r.ok, r.erro], [false, 'peças por caixa inválida (número inteiro de 2 a 9999)'], JSON.stringify(torto));
+}
+assert.deepStrictEqual([marcasPc('C1'), pcDe('C1')], [['F-01-01-01:30 📦10'], 10], 'nada mudou');
+/* sem ela, a marca vale como antes (a contagem de antes deste passo); sem a marca, ou com 0, ela não entra */
+ok(e.definir({ endereco: 'F-01-01-02', sku: 'C1', qtd: 7, quem: 'adriano', agora: agora(), master: true }));
+ok(e.definir({ endereco: 'F-01-01-03', sku: 'C1', qtd: 6, quem: 'adriano', agora: agora(), por_caixa: 3 }));
+ok(comPc('F-01-01-04', 'C1', 0, 12));
+assert.deepStrictEqual([marcasPc('C1'), pcDe('C1')], [['F-01-01-01:30 📦10', 'F-01-01-02:7 📦', 'F-01-01-03:6'], 10], 'só com a marca e com peça');
+/* o lote novo com outra caixa: a posição dele com a dela, a última conhecida passa a ser a nova; o ↩️ Desfazer devolve a de antes */
+r = ok(comPc('F-02-01-01', 'C1', 24, 12));
+assert.deepStrictEqual([marcasPc('C1').filter((x) => /F-0[12]-01-01/.test(x)), pcDe('C1')], [['F-01-01-01:30 📦10', 'F-02-01-01:24 📦12'], 12]);
+ok(e.desfazer({ quem: 'adriano', id: r.lancamento.id, agora: agora() }));
+assert.strictEqual(pcDe('C1'), 10, 'desfeito: a de antes');
+r = ok(comPc('G-01-01-01', 'C2', 8, 4));
+ok(e.desfazer({ quem: 'adriano', id: r.lancamento.id, agora: agora() }));
+assert.strictEqual(pcDe('C2'), null, 'desfeita a primeira: nenhuma conhecida');
+/* o ➡️ Mover: caixas inteiras levam a marca com a quantidade por caixa; a parte de uma caixa, não — e a origem que ficou com
+   caixa aberta perde; no destino que tinha o produto, só com a mesma quantidade por caixa */
+mov('F-01-01-01', 'H-01-01-01', 'C1', 10);
+assert.deepStrictEqual(marcasPc('C1').filter((x) => /^[FH]-01-01-01/.test(x)), ['F-01-01-01:20 📦10', 'H-01-01-01:10 📦10'], 'uma caixa inteira');
+mov('F-01-01-01', 'H-01-01-02', 'C1', 5);
+assert.deepStrictEqual(marcasPc('C1').filter((x) => /^(F-01-01-01|H-01-01-0[12])/.test(x)), ['F-01-01-01:15', 'H-01-01-01:10 📦10', 'H-01-01-02:5'], 'meia caixa: nem o destino nem a origem são caixa fechada');
+mov('H-01-01-01', 'F-02-01-01', 'C1', 10);
+assert.deepStrictEqual(marcasPc('C1').filter((x) => /^F-02-01-01/.test(x)), ['F-02-01-01:10 📦10'], 'pro destino sem o produto (o desfeito acima)');
+ok(comPc('H-02-01-01', 'C1', 24, 12));
+mov('F-02-01-01', 'H-02-01-01', 'C1', 10);
+assert.deepStrictEqual(marcasPc('C1').filter((x) => /^H-02-01-01/.test(x)), ['H-02-01-01:34'], 'caixas de 10 com caixas de 12: não é mais uma caixa só');
+ok(comPc('H-03-01-01', 'C3', 20, 5)); ok(comPc('H-03-01-02', 'C3', 5, 5));
+mov('H-03-01-01', 'H-03-01-02', 'C3', 10);
+assert.deepStrictEqual(marcasPc('C3'), ['H-03-01-01:10 📦5', 'H-03-01-02:15 📦5'], 'com a mesma quantidade por caixa: continua');
+/* a separação abriu a caixa: a marca e as peças por caixa saem */
+ok(e.separar({ endereco: 'H-03-01-01', sku: 'C3', qtd: 1, quem: 'adriano', agora: agora() }));
+assert.deepStrictEqual([marcasPc('C3')[0], 'por_caixa' in item('H-03-01-01', 'C3'), pcDe('C3')], ['H-03-01-01:9', false, 5], 'a última conhecida do produto continua');
+
+console.log('ok — 📦 caixa master fechada: a marca fica no item contado (só true), contar de novo sem ela tira, o 0 não guarda; o Mover leva pro destino sem o produto e só junta master com master; o Desfazer devolve; quantas peças em cada caixa (no item e a última conhecida do produto, o total em caixas inteiras, o Mover só com caixas inteiras, o Desfazer devolve a de antes)');

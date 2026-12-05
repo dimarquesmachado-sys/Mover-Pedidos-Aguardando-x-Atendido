@@ -16,7 +16,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · 🔄 (b1) a lista tira da unidade solta antes da master · ⬜ (b2) abrir uma caixa só e pra onde vão as que sobram |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · 🔄 (b2) quantas peças em cada caixa, na contagem · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
@@ -33,8 +33,16 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   - (b1, 05/12) **a unidade solta antes da master**: a lista tira da solta (a que tem menos primeiro) e só manda abrir master
     no que a solta não cobre; entre as masters, a que tem menos. A caixa que a separação abriu perde a marca (#1138) e vira
     solta — a próxima lista tira dela antes de abrir outra.
-  - (b2) **abrir UMA caixa só e dizer pra onde vão as que sobram** precisa saber quantas peças vêm em cada caixa master de
-    cada produto — perguntado ao dono (05/12) se isso está no Bling ou se o estoquista informa na contagem.
+  - (b2) **quantas peças vêm em cada caixa master** — o dono (05/12): "melhor o estoquista confirmar na contagem. Cadastra uma
+    vez. Se um dia precisar mudar, qdo for precisar abrir uma caixa master, algum botão pro estoquista marcar e informar q está
+    diferente"; "pq o fornecedor manda num modelo de caixa, mas vai q de um lote pra outro muda". Na contagem com a 📦, o
+    estoquista informa as peças por caixa (já vem preenchido com a desta posição ou a última conhecida do produto); fica na
+    posição (as caixas dela são de um lote) e vira a última conhecida do produto; o total fecha em caixas inteiras.
+  - (b3) **a separação com a caixa fechada** — o dono (05/12): "a maioria dos nossos pedidos são picados pq são pra consumidor
+    final. Nesse caso, acho melhor pegar 1 cxa fechada + 2 soltas mesmo … senão ele vai pegar as 5 soltas, vai ter q abrir a
+    caixa fechada com 10, e no fim deixar 3 na posição das soltas"; "Mas se tivesse 20 soltas, aí pegava das 20 soltas". Ou
+    seja: a solta cobre tudo → só a solta; não cobre → as caixas fechadas inteiras que couberem e a solta no resto; abrir caixa
+    só no que sobrar, uma só, com a tela dizendo pra onde vão as que sobram e o botão "a caixa veio com outra quantidade".
 
 ## O que o dono decidiu (com data)
 

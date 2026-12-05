@@ -531,8 +531,8 @@
   {
    "nome": "t6 a contagem total sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true } : {}, {})"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : {}, {})"
   },
   {
    "nome": "t7 o deletar sem a dona",
@@ -543,8 +543,8 @@
   {
    "nome": "t8 o lançar do produto novo sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? { master: true } : {}, dono(produto)));",
-   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? { master: true } : {}, {}));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));",
+   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, {}));"
   },
   {
    "nome": "t9 o mover da posição sem a dona",
@@ -573,8 +573,8 @@
   {
    "nome": "t13 o onde-está sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));",
-   "para": "api('/localizacao-produto?sku=' + encodeURIComponent(p.sku));"
+   "de": "    const p = b && b.produto ? b.produto : { sku: q };\n    const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "    const p = b && b.produto ? b.produto : { sku: q };\n    const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku));"
   },
   {
    "nome": "t14 donoUrl nunca manda a empresa",

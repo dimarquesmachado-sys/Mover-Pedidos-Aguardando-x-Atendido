@@ -601,7 +601,17 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: 'sim' });
     assert.deepStrictEqual([r.st, 'master' in item(gira, 'A-01-01-02', 'MST-1')], [200, false], 'só true marca; contar de novo sem a marca tira');
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 4, master: true, empresa: 'good' });
-    assert.deepStrictEqual([r.st, r.corpo.empresa, item(good, 'A-01-01-02', 'MST-G').master], [200, 'good', true], 'a da vizinha, na contagem dela'); }
+    assert.deepStrictEqual([r.st, r.corpo.empresa, item(good, 'A-01-01-02', 'MST-G').master], [200, 'good', true], 'a da vizinha, na contagem dela');
+    /* 05/12 (passo 3b) — quantas peças em cada caixa: chega na contagem (a daqui e a da vizinha), o que não fecha em caixas é 400, e
+       o produto diz a última conhecida */
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 6, master: true, por_caixa: 3 });
+    assert.deepStrictEqual([r.st, item(gira, 'A-01-01-02', 'MST-1').por_caixa], [200, 3], 'a daqui');
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 7, master: true, por_caixa: 3 });
+    assert.deepStrictEqual([r.st, /não fecham caixas de 3/.test(r.corpo.erro), item(gira, 'A-01-01-02', 'MST-1').qtd], [400, true, 6], 'não fecha: 400, nada muda');
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 8, master: true, por_caixa: '4', empresa: 'good' });
+    assert.deepStrictEqual([r.st, item(good, 'A-01-01-02', 'MST-G').por_caixa], [200, 4], 'a da vizinha');
+    const [pg, pv, pn] = await Promise.all([gira.pedir('GET', '/localizacao-produto?sku=MST-1'), gira.pedir('GET', '/localizacao-produto?sku=MST-G&empresa=good'), gira.pedir('GET', '/localizacao-produto?sku=NUNCA-CX')]);
+    assert.deepStrictEqual([pg.corpo.por_caixa, pv.corpo.por_caixa, 'por_caixa' in pn.corpo], [3, 4, false], 'a última conhecida, cada uma na sua contagem; sem ela, nada'); }
 
   _fim = true;
   console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');

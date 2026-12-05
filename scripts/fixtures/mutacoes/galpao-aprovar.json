@@ -254,8 +254,8 @@
   {
    "nome": "t1 lançar ignora a trava",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "+ MAX_QTD + ')' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
-   "para": "+ MAX_QTD + ')' };\n"
+   "de": "ou conte sem a marca' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
+   "para": "ou conte sem a marca' };\n"
   },
   {
    "nome": "t2 mover ignora a trava",
