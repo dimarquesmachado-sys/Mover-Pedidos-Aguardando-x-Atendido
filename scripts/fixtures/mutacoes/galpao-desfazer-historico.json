@@ -155,8 +155,8 @@
   {
    "nome": "e1 o lançamento não vai na resposta da contagem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "referencia: { id: ref.id, sku: codigo, produto_id: dados.id || null }, lancamento };",
-   "para": "referencia: { id: ref.id, sku: codigo, produto_id: dados.id || null } };"
+   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 05/12 — SEPARAR",
+   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });\n  }\n\n  /* 05/12 — SEPARAR"
   },
   {
    "nome": "e2 nenhuma linha é gravada no histórico",
@@ -167,20 +167,20 @@
   {
    "nome": "e3 a linha da contagem sem o que tinha antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "nome, celulas: [{ endereco, antes, depois: q }] });",
-   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] });"
+   "de": "nome, celulas: [{ endereco, antes, depois: q }] }, daSep);",
+   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] }, daSep);"
   },
   {
    "nome": "e4 o id do lançamento não é o que ficou guardado",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const lancamento = registrarLinha({ id: ref.id, tipo: 'contagem',",
-   "para": "const lancamento = registrarLinha({ id: novaRef(quando).id, tipo: 'contagem',"
+   "de": "const linha = Object.assign({ id: ref.id, tipo, quando,",
+   "para": "const linha = Object.assign({ id: novaRef(quando).id, tipo, quando,"
   },
   {
    "nome": "e5 guarda pra desfazer a posição de DEPOIS",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "celulas: [{ endereco, antes: itemAntes, depois: q }], zerado: zeradoAntes, refZero: refZeroAntes });",
-   "para": "celulas: [{ endereco, antes: copia(lugar[k]), depois: q }], zerado: zeradoAntes, refZero: refZeroAntes });"
+   "de": "celulas: [{ endereco, antes: itemAntes, depois: q }], zerado: zeradoAntes, refZero: refZeroAntes }, daSep));",
+   "para": "celulas: [{ endereco, antes: copia(lugar[k]), depois: q }], zerado: zeradoAntes, refZero: refZeroAntes }, daSep));"
   },
   {
    "nome": "e6 desfazer não devolve o \"contado zero\"",
@@ -371,8 +371,8 @@
   {
    "nome": "e34 o lançamento do mover não vai na resposta",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });",
-   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });"
+   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 03/12 — JUNTAR",
+   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });\n  }\n\n  /* 03/12 — JUNTAR"
   },
   {
    "nome": "e35 a linha do mover com as quantidades do destino na origem",
@@ -383,8 +383,8 @@
   {
    "nome": "e36 o registro curto de dentro da contagem volta a crescer",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha({ id: ref.id, tipo: 'contagem',",
-   "para": "    d.mov.push({ tipo: 'contagem', endereco, sku: k, de: antes, para: q, quem, quando });\n    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha({ id: ref.id, tipo: 'contagem',"
+   "de": "    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    if (sep && sep.envio",
+   "para": "    d.mov.push({ tipo: 'contagem', endereco, sku: k, de: antes, para: q, quem, quando });\n    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    if (sep && sep.envio"
   },
   {
    "nome": "e37 o histórico da empresa no arquivo da contagem (não ao lado)",

@@ -11,8 +11,8 @@
   {
    "nome": "v1 o mover não olha o envio (move de novo)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (repete) return repete;\n",
-   "para": ""
+   "de": "    if (repete) return repete;\n    const origem = d.itens[de]",
+   "para": "    const origem = d.itens[de]"
   },
   {
    "nome": "v2 o envio não é guardado com o movimento",
@@ -29,8 +29,8 @@
   {
    "nome": "v4 o envio torto passa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (envio != null && (typeof envio !== 'string' || !ENVIO_RE.test(envio))) return { ok: false, erro: 'envio inválido' };\n",
-   "para": ""
+   "de": "    if (envio != null && (typeof envio !== 'string' || !ENVIO_RE.test(envio))) return { ok: false, erro: 'envio inválido' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const marca = marcaDoMover",
+   "para": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const marca = marcaDoMover"
   },
   {
    "nome": "v5 a memória não tem prazo",
@@ -119,8 +119,8 @@
   {
    "nome": "v19 o guardado nasce sem o aviso do Histórico",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "lancamento: Object.assign(resumoDoLancamento(linha), { sem_historico: true }) }",
-   "para": "lancamento: resumoDoLancamento(linha) }"
+   "de": "if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: Object.assign(resumoDoLancamento(linha), { sem_historico: true }) }));",
+   "para": "if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: resumoDoLancamento(linha) }));"
   },
   {
    "nome": "v20 o Histórico registrou e o guardado continua com o aviso",
