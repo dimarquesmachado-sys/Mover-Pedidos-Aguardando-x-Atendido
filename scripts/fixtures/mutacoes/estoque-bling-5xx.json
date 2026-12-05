@@ -1,0 +1,40 @@
+{
+ "origem": "O erro do lado do Bling (5xx) numa escrita de estoque é INCERTO, não recusa (05/12 — achado da revisão do GPT, conferido no código: a aprovação do galpão aprovava de novo e a entrada entrava duas vezes)",
+ "_nota": "lib/checkout/estoque-entrada.js (entrada e saída)",
+ "testes": [
+  "scripts/teste-galpao-aprovar.js",
+  "scripts/teste-contagem-estoque.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 a entrada volta a chamar o 500 de recusa",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      const semResposta = !r || !r.status, doLadoDoBling = !semResposta && r.status >= 500;\n      return {\n        ok: false,",
+   "para": "      const semResposta = !r || !r.status, doLadoDoBling = false;\n      return {\n        ok: false,"
+  },
+  {
+   "nome": "x2 a saída volta a chamar o 500 de recusa",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      const semResposta = !r || !r.status, doLadoDoBling = !semResposta && r.status >= 500;\n      return { ok: false, ambiguo",
+   "para": "      const semResposta = !r || !r.status, doLadoDoBling = false;\n      return { ok: false, ambiguo"
+  },
+  {
+   "nome": "x3 a entrada só a partir do 501",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      const semResposta = !r || !r.status, doLadoDoBling = !semResposta && r.status >= 500;\n      return {\n        ok: false,",
+   "para": "      const semResposta = !r || !r.status, doLadoDoBling = !semResposta && r.status >= 501;\n      return {\n        ok: false,"
+  },
+  {
+   "nome": "x4 a saída marca incerto mas não diz",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "          : doLadoDoBling ? 'o Bling deu erro do lado dele — NÃO SEI se a saída foi registrada. Confira antes de lançar de novo. ' : '') +",
+   "para": "          : '') +"
+  },
+  {
+   "nome": "x5 o 4xx vira incerto também (a recusa conclusiva some)",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "        ambiguo: semResposta || doLadoDoBling,\n        erro: (semResposta ? 'não obtive resposta do Bling — NÃO SEI se a entrada",
+   "para": "        ambiguo: true,\n        erro: (semResposta ? 'não obtive resposta do Bling — NÃO SEI se a entrada"
+  }
+ ]
+}
