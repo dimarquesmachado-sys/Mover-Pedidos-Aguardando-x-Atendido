@@ -851,7 +851,7 @@
   {
    "nome": "t46 desfez com o produto na tela e ele fica com os números velhos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    else if (produtoAtual && !$('produto').hidden) { const r = await ondeEsta(produtoAtual.consulta); if (r.ok || r.velha) msg('msgIr', feito, 'ok'); carregarTudo(); }\n    else { msg('msgIr', feito, 'ok'); carregarTudo(); }\n  });",
+   "de": "    else if (produtoAtual && !$('produto').hidden) { const r = await ondeEsta(produtoAtual.consulta, produtoAtual.escolhido); if (r.ok || r.velha) msg('msgIr', feito, 'ok'); carregarTudo(); }\n    else { msg('msgIr', feito, 'ok'); carregarTudo(); }\n  });",
    "para": "    else { msg('msgIr', feito, 'ok'); carregarTudo(); }\n  });"
   },
   {
