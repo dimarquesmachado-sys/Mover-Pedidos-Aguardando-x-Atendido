@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l64 (05/12: o ➡️ Mover não se repete — a resposta perdida, mandada de novo, devolve o que já foi feito)
+  LOCALIZAÇÃO (30/11/2026) · build l66 (05/12: o código que está nas DUAS empresas — a tela pergunta de quem é a peça, nunca escolhe pelo login)
+  l64: (05/12: o ➡️ Mover não se repete — a resposta perdida, mandada de novo, devolve o que já foi feito)
   l63: (05/12: a área de defeito em POSIÇÕES — riscadas no card do prédio, e o prédio com algumas marcado no mapa)
   l62: (04/12: no computador, o nome do produto numa linha só, da foto até a quantidade)
   l60: (04/12: 👤 no alto do card da posição, quem MAIS está nela agora — só aviso, das duas empresas)
@@ -1139,7 +1140,8 @@ async function ir(){
   else if (x && x.tipo === 'rua') { abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos'); descerProPredio(); }
   else {
     carregarTudo('toque');   /* 04/12: as cores da planta de agora (onde ele está já vem do servidor) */
-    if ((await ondeEsta(t)).ok) descerProProduto();   /* achou (e ainda é a busca da vez — a velha volta ok:false): desce até ele */
+    const r = await ondeEsta(t);
+    if (r.ok || r.escolher) descerProProduto();   /* achou (e ainda é a busca da vez — a velha volta ok:false) ou pergunta de quem é: desce até ele */
   }
 }
 /* 04/12 — o dono: "fiz a busca do SKU … aí achou, mas a tela fica parada. faz descer automaticamente lá pra baixo na tela,
@@ -1309,6 +1311,8 @@ function desenharLocal(){
   } else clearTimeout(vigiaFila);
 }
 
+/* um produto pra tocar (a busca por nome, e o código que está nas duas empresas): a foto, o nome, o selo da dona e os códigos */
+const opcaoDeProduto = (acao) => (p, i) => '<div class="opcao-produto"><button data-acao="' + acao + '" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>' + INV.botaoEtiqueta(p) + '</div>';
 /* ── lançar produto na posição aberta ── */
 async function buscarProduto(){
   const q = lerCampo($('fAdd'));
@@ -1320,14 +1324,21 @@ async function buscarProduto(){
   try {
     const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
     if (vez !== vezTela) return;
+    /* 05/12 — o código está nas DUAS empresas (o dono: "perguntar se é da good ou girassol é simples e ao mesmo tempo genial
+       forma de resolver"): a pessoa toca na de quem é a peça — a tela nunca escolhe pelo login */
+    if (j && Array.isArray(j.ambas) && j.ambas.length > 1) {
+      msg('msgAdd', '⚠️ "' + q + '" está nas DUAS empresas — toque na de quem é a peça:', 'erro');
+      $('escolha').innerHTML = '<div class="resultados">' + j.ambas.map(opcaoDeProduto('escolher')).join('') + '</div>';
+      $('escolha').resultados = j.ambas;
+      return;
+    }
     if (j && j.produto) { msg('msgAdd', ''); escolher(j.produto); return; }
     if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     const n = await api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q));
     if (vez !== vezTela) return;
     if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
     msg('msgAdd', 'toque no produto:'); $('nAdd').textContent = n.itens.length + (n.itens.length === 1 ? ' resultado' : ' resultados');
-    $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map((p, i) =>
-      '<div class="opcao-produto"><button data-acao="escolher" data-r="' + i + '">' + foto(p.img) + '<span><b>' + esc(p.nome) + '</b><br><span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></span></button>' + INV.botaoEtiqueta(p) + '</div>').join('') + '</div>';
+    $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map(opcaoDeProduto('escolher')).join('') + '</div>';
     $('escolha').resultados = n.itens.slice(0, 20);
   } catch (e) { if (vez === vezTela) msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
 }
@@ -1833,7 +1844,7 @@ async function desfazer(l){
     /* desfez: o que está na tela mostra de novo — a posição aberta, ou o produto buscado; senão, só o inventário. (Se
        mostrar de novo falhar, quem mostra diz; o desfeito continua dito no quadro) */
     if (atual) await recarregar(feito, vezTela, atual.endereco.codigo, true);
-    else if (produtoAtual && !$('produto').hidden) { const r = await ondeEsta(produtoAtual.consulta); if (r.ok || r.velha) msg('msgIr', feito, 'ok'); carregarTudo(); }
+    else if (produtoAtual && !$('produto').hidden) { const r = await ondeEsta(produtoAtual.consulta, produtoAtual.escolhido); if (r.ok || r.velha) msg('msgIr', feito, 'ok'); carregarTudo(); }
     else { msg('msgIr', feito, 'ok'); carregarTudo(); }
   });
 }
@@ -1962,14 +1973,26 @@ async function saldosDaPosicao(){
 /* ── onde está um produto ── */
 /* devolve { ok }, { ok: false, erro } ou { ok: false, velha } (saíram dela no meio) — quem acabou de mover precisa saber
    se a tela tem os números novos */
-async function ondeEsta(q){
+/* 05/12 — o código bipado está nas DUAS empresas: a pessoa toca na de quem é a peça (ondeEsta de novo, com ela escolhida) */
+function perguntarDona(q, ambas){
+  plantaEm('casa');   /* (a planta pode estar dentro do resultado anterior) */
+  const pr = $('produto');
+  pr.innerHTML = '<div class="msg erro">⚠️ "' + esc(q) + '" está nas DUAS empresas — toque na de quem é a peça:</div><div class="resultados">' + ambas.map(opcaoDeProduto('dona-produto')).join('') + '</div>';
+  pr.ambas = ambas; pr.consulta = q; pr.hidden = false;
+  $('local').hidden = true; atual = null; largouPosicao(); produtoAtual = null;
+  msg('msgIr', '');
+}
+/* `escolhido` (05/12): o produto que a pessoa escolheu quando o código estava nas duas — não pergunta de novo (e o
+   recarregar depois de mover ou desfazer volta nele) */
+async function ondeEsta(q, escolhido){
   const vez = ++vezTela;
   msg('msgIr', 'procurando ' + q + '…');
   try {
     /* (03/12) a busca no Bling que FALHA no servidor não derruba (mostra o que está contado com esse código); sem resposta
        do servidor é outra coisa — não dá pra dizer "não achei" */
-    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
+    const b = escolhido ? { ok: true, produto: escolhido } : await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
     if (vez !== vezTela) return { ok: false, velha: true };
+    if (b && Array.isArray(b.ambas) && b.ambas.length > 1) { perguntarDona(q, b.ambas); return { ok: false, escolher: true }; }
     const p = b && b.produto ? b.produto : { sku: q };
     const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
     if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
@@ -1993,7 +2016,7 @@ async function ondeEsta(q){
     plantaEm('casa');   /* a planta pode estar DENTRO do resultado anterior: sai antes de ele ser trocado (senão vai junto) */
     $('produto').innerHTML = h; $('produto').hidden = false;
     $('local').hidden = true; atual = null; largouPosicao();
-    produtoAtual = Object.assign({ sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais }, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {});
+    produtoAtual = Object.assign({ sku: p.sku, nome: p.nome, img: p.img, consulta: q, locais: j.locais }, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {}, escolhido ? { escolhido } : {});
     predioAberto = null; $('predio').hidden = true; listaDoPredio('');
     acesos = j.locais.map((l) => INV.predioDe(l.endereco)).filter(Boolean);
     marcar();
@@ -2121,6 +2144,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }
   else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
+  else if (a === 'dona-produto') { const pr = $('produto'), p = pr.ambas && pr.ambas[Number(bt.dataset.r)]; if (p) ondeEsta(pr.consulta, p).then((r) => { if (r.ok) descerProProduto(); }); }   /* 05/12 */
   else if (a === 'salvar-mp') salvarMoverProduto(Number(bt.dataset.l));
   else if (a === 'recarregar-tudo') { erroTudo = ''; mostrarErroTudo(); redesenharVista(); desenharTudo(); carregarTudo(); }
 });
@@ -2490,7 +2514,7 @@ async function salvarMoverProduto(i){
   const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
-  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela, dele = produtoAtual;
+  const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela, dele = produtoAtual, escolhido0 = produtoAtual.escolhido;
   perguntarMover(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {
     if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */
     await umEnvio(async () => {
@@ -2502,7 +2526,7 @@ async function salvarMoverProduto(i){
         mostrarBling(sku, j.bling, j);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
         const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j);
         if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
-        const r = await ondeEsta(consulta);
+        const r = await ondeEsta(consulta, escolhido0);
         if (r.ok || r.velha) msg('msgIr', feito, 'ok');
         else {   /* moveu, mas o produto não recarregou: as quantidades da tela são as de antes — saem, com o formulário (Codex #1034) */
           esquecerProduto();

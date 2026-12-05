@@ -365,12 +365,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   };
   const cg = catalogo('girassol',
     [{ id: 1, codigo: 'GIRA-1', nome: 'Lixa da Girassol', gtin: '7890000000011', estoque: { saldoVirtualTotal: 10 } }, { id: 2, codigo: 'IGUAL', nome: 'Produto igual (Girassol)', gtin: '7890000000035' },
-     { id: 3, codigo: 'SO-FILTRO-G', nome: 'Só pelo filtro', gtin: '7890000000097', soNoFiltro: true }],
-    { '7890000000011': { id: 1, sku: 'GIRA-1', nome: 'Lixa da Girassol', img: 'https://g/1.png' }, '7890000000035': { id: 2, sku: 'IGUAL', nome: 'Produto igual (Girassol)' }, 'sku:PARAF-G': { id: 4, sku: 'PARAF-G', nome: 'Parafuso sextavado' } });
+     { id: 3, codigo: 'SO-FILTRO-G', nome: 'Só pelo filtro', gtin: '7890000000097', soNoFiltro: true }, { id: 5, codigo: '422', nome: 'Base de Parede Glee', gtin: '7898964351701' }],
+    { '7890000000011': { id: 1, sku: 'GIRA-1', nome: 'Lixa da Girassol', img: 'https://g/1.png' }, '7890000000035': { id: 2, sku: 'IGUAL', nome: 'Produto igual (Girassol)' }, 'sku:PARAF-G': { id: 4, sku: 'PARAF-G', nome: 'Parafuso sextavado' },
+      '7898964351701': { id: 5, sku: '422', nome: 'Base de Parede Glee', ean: '7898964351701' }, 'sku:SO-IDX': { id: 6, sku: 'SO-IDX', nome: 'Só no índice da Girassol' } });
   const cd = catalogo('good',
     [{ id: 91, codigo: 'GOOD-9', nome: 'Disco da GOOD', gtin: '7890000000028', estoque: { saldoVirtualTotal: 7 }, loc: 'B-02', img: 'https://d/9.png' }, { id: 92, codigo: 'IGUAL', nome: 'Produto igual (GOOD)', gtin: '7890000000042' },
-     { id: 93, codigo: 'SO-FILTRO-D', nome: 'Só pelo filtro da GOOD', gtin: '7890000000080', soNoFiltro: true }],
-    { '7890000000028': { id: 91, sku: 'GOOD-9', nome: 'Disco da GOOD', img: 'https://d/9.png' }, '7890000000042': { id: 92, sku: 'IGUAL', nome: 'Produto igual (GOOD)' }, 'sku:PARAF-D': { id: 94, sku: 'PARAF-D', nome: 'Parafuso phillips' }, 'sku:KIT-D': { id: 95, sku: 'KIT-D', nome: 'Kit de parafuso', kit: true } });
+     { id: 93, codigo: 'SO-FILTRO-D', nome: 'Só pelo filtro da GOOD', gtin: '7890000000080', soNoFiltro: true }, { id: 96, codigo: 'SO-IDX', nome: 'Só no Bling da GOOD' }],
+    { '7890000000028': { id: 91, sku: 'GOOD-9', nome: 'Disco da GOOD', img: 'https://d/9.png' }, '7890000000042': { id: 92, sku: 'IGUAL', nome: 'Produto igual (GOOD)' }, 'sku:PARAF-D': { id: 94, sku: 'PARAF-D', nome: 'Parafuso phillips' }, '7898964351701': { id: 95, sku: '801-B', nome: 'Base de Parede Gimpo', ean: '7898964351701' }, 'sku:KIT-D': { id: 95, sku: 'KIT-D', nome: 'Kit de parafuso', kit: true } });
   const zera = () => { cg.log.length = 0; cd.log.length = 0; };
   assert.ok(V.de('girassol').catalogo && V.de('good').catalogo, 'os dois catálogos se apresentaram');
 
@@ -383,8 +384,28 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     [true, { id: 91, sku: 'GOOD-9', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 7, localizacao: 'B-02', img: 'https://d/9.png', empresa: 'good', empresa_nome: 'GOOD' }, true, false]);
   assert.ok(cg.log.every((p) => /^\/produtos\?codigo=/.test(p)), 'achou na vizinha sem varrer o Bling desta empresa: ' + cg.log.join(' '));
   /* o mesmo SKU nas duas: quem está logado na Girassol recebe o da Girassol; na GOOD, o da GOOD */
-  r = await cg.pedir('/buscar-produto?vizinha=1&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (Girassol)', undefined]);
-  r = await cd.pedir('/buscar-produto?vizinha=1&q=IGUAL'); assert.deepStrictEqual([r.produto.nome, r.produto.empresa], ['Produto igual (GOOD)', undefined]);
+  /* 05/12 — O CÓDIGO NAS DUAS (o dono: "perguntar se é da good ou girassol é simples e ao mesmo tempo genial forma de
+     resolver"): a resposta traz as DUAS (`ambas`: a daqui sem carimbo, a da vizinha com o nome dela) e a tela pergunta — a
+     conferência é só no índice da outra (nenhuma chamada ao Bling dela). Antes: quem estava logado levava a daqui calado */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=IGUAL');
+  assert.deepStrictEqual([r.produto.nome, r.produto.empresa, r.ambas.map((x) => [x.sku, x.nome, x.empresa, x.empresa_nome]), cd.log],
+    ['Produto igual (Girassol)', undefined, [['IGUAL', 'Produto igual (Girassol)', undefined, undefined], ['IGUAL', 'Produto igual (GOOD)', 'good', 'GOOD']], []], 'o SKU nas duas');
+  r = await cd.pedir('/buscar-produto?vizinha=1&q=igual');
+  assert.deepStrictEqual(r.ambas.map((x) => [x.nome, x.empresa]), [['Produto igual (GOOD)', undefined], ['Produto igual (Girassol)', 'girassol']], 'da GOOD, o espelho (e sem diferença de maiúscula)');
+  /* o EAN nas duas, com SKU diferente (o caso do dono: o 422 da Girassol e o 801-B da GOOD) */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=7898964351701');
+  assert.deepStrictEqual([r.ambas.map((x) => [x.sku, x.empresa]), r.ambas[1].ean, cd.log], [[['422', undefined], ['801-B', 'good']], '7898964351701', []], 'o EAN nas duas');
+  /* achou só na vizinha pelo Bling, e o índice DAQUI também tem o código: as duas */
+  r = await cg.pedir('/buscar-produto?vizinha=1&q=SO-IDX');
+  assert.deepStrictEqual(r.ambas.map((x) => [x.sku, x.nome, x.empresa]), [['SO-IDX', 'Só no índice da Girassol', undefined], ['SO-IDX', 'Só no Bling da GOOD', 'good']]);
+  /* escolhida a daqui (`empresa=<esta>`): só ela, sem perguntar de novo — e a vizinha nem é procurada */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&empresa=girassol&q=IGUAL');
+  assert.deepStrictEqual([r.produto.nome, r.produto.empresa, r.ambas, cd.log], ['Produto igual (Girassol)', undefined, undefined, []]);
+  r = await cg.pedir('/buscar-produto?vizinha=1&empresa=girassol&q=GOOD-9');
+  assert.deepStrictEqual([r.ok, /nada encontrado/.test(r.erro)], [false, true], 'escolhida a daqui: o que é só da vizinha não vem');
+  /* o código de um lado só: como sempre, sem `ambas` */
+  r = await cg.pedir('/buscar-produto?vizinha=1&q=GIRA-1'); assert.strictEqual(r.ambas, undefined);
+  r = await cg.pedir('/buscar-produto?vizinha=1&q=GOOD-9'); assert.strictEqual(r.ambas, undefined);
   /* da GOOD pra Girassol é o espelho */
   r = await cd.pedir('/buscar-produto?vizinha=1&q=GIRA-1'); assert.deepStrictEqual([r.produto.sku, r.produto.empresa, r.produto.empresa_nome], ['GIRA-1', 'girassol', 'Girassol']);
   /* EAN da vizinha (bipado): acha pelo índice DELA antes dos filtros de EAN do Bling desta empresa (lentos, na cota dela) */

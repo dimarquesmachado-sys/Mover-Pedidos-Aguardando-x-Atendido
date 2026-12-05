@@ -103,8 +103,8 @@ function rodarIr(texto, oque) {
   assert.strictEqual(irCard(0, 1), 1000 + 100 - 10, 'sem a barra grudada (celular): como sempre, o card da busca conta');
 
   /* ── F ── só a busca do campo desce */
-  assert.deepStrictEqual(fonte.split('descerProProduto()').length - 1, 2, 'o descer: a função e o ir() — mais ninguém (o recarregar depois de mover não rola)');
-  assert.ok(IR.includes("    if ((await ondeEsta(t)).ok) descerProProduto();"), 'no ir(), depois do produto achado');
+  assert.deepStrictEqual(fonte.split('descerProProduto()').length - 1, 3, 'o descer: a função, o ir() e a escolha da dona (05/12: o código nas duas empresas — é a busca do campo continuando) — mais ninguém (o recarregar depois de mover não rola)');
+  assert.ok(IR.includes("    const r = await ondeEsta(t);\n    if (r.ok || r.escolher) descerProProduto();"), 'no ir(), depois do produto achado (05/12: ou da pergunta de quem é)');
 
   console.log('ok — a busca desce até o produto achado; na tela larga a barra de cima gruda no alto, e o que desce para embaixo dela');
 })().catch((e) => { console.error(e); process.exit(1); });
