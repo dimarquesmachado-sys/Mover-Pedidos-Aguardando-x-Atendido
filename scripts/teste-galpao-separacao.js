@@ -244,8 +244,9 @@ contar('G-01-02-01', 'METRO', 10);
   const m = LM.linhas.find((x) => x.sku === 'METRO');
   assert.deepStrictEqual([m.fracionada, m.qtd, m.sem_posicao, m.pegar, s.reservas().reservas['G-01-02-01|METRO']], [true, 3.5, 3.5, [], undefined]);
   ok(s.cancelar({ id: LM.id, quem: 'ana', agora: agora() })); }
-/* (4) a contagem tirou e a lista não gravou: o bipe fica EM ANDAMENTO — conta como pego (não cancela, não deixa tirar de
-   novo), e a repetição dele fecha a conta sem tirar duas vezes. E se nem o "em andamento" grava, nada é tirado */
+/* (4) a contagem tirou e a lista não gravou: o bipe fica EM ANDAMENTO no arquivo, e a próxima entrada acerta pela contagem —
+   tirou, vira pego (não cancela, não deixa tirar de novo); a repetição responde o de antes, sem tirar duas vezes. E se nem o
+   "em andamento" grava, nada é tirado */
 contar('G-01-03-01', 'P7', 5);
 { const real = fs.writeFileSync;
   let falhar = 0;
@@ -256,15 +257,15 @@ contar('G-01-03-01', 'P7', 5);
   try {
     const LP = ok(s2.criarLista({ pedidos: [ped(701, [{ sku: 'P7', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
     r = ok(s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 2, envio: 'bip-pend-0001', quem: 'ana', agora: agora() }));
-    assert.deepStrictEqual([r.lista_sem_gravar, onde('P7')], [true, 'G-01-03-01:3'], 'tirou, a lista não gravou');
-    const vista = s2.ver({ id: LP.id }).lista.linhas[0].pegar[0];
-    assert.deepStrictEqual([vista.pegou, vista.em_andamento, vista.resta], [0, 2, 0], 'no arquivo: em andamento');
-    assert.deepStrictEqual([s2.cancelar({ id: LP.id, quem: 'ana' }).pegou, s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 1, envio: 'bip-pend-0002', quem: 'ana', agora: agora() }).erro, onde('P7')],
-      [true, 'desta posição já foi tudo o que a lista mandava', 'G-01-03-01:3'], 'não cancela nem deixa tirar de novo');
+    assert.deepStrictEqual([r.lista_sem_gravar, onde('P7'), JSON.parse(fs.readFileSync(arqS2, 'utf8')).listas[LP.id].linhas[0].pegar[0].pendentes], [true, 'G-01-03-01:3', [{ e: 'bip-pend-0001', q: 2, quem: 'ana' }]], 'tirou, a lista não gravou: em andamento no arquivo');
+    const vista = s2.ver({ id: LP.id }).lista;
+    assert.deepStrictEqual([vista.linhas[0].pegar[0].pegou, vista.linhas[0].pegar[0].resta, vista.estado, vista.fechada_por], [2, 0, 'concluida', 'ana'], 'acertado: a contagem tirou — é pego (e fechou a lista, por quem bipou)');
+    assert.strictEqual('pendentes' in JSON.parse(fs.readFileSync(arqS2, 'utf8')).listas[LP.id].linhas[0].pegar[0], false, 'o acerto gravou');
+    assert.deepStrictEqual([s2.cancelar({ id: LP.id, quem: 'ana' }).st, s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 1, envio: 'bip-pend-0002', quem: 'ana', agora: agora() }).erro, onde('P7')],
+      [409, 'essa lista já foi concluída', 'G-01-03-01:3'], 'não cancela nem deixa tirar de novo');
     assert.strictEqual(s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 1, envio: 'bip-pend-0001', quem: 'ana', agora: agora() }).erro, 'este envio já foi usado em outro bipe — atualize a lista e bipe de novo');
     r = ok(s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 2, envio: 'bip-pend-0001', quem: 'ana', agora: agora() }));
-    const v2 = s2.ver({ id: LP.id }).lista;
-    assert.deepStrictEqual([r.repetido, onde('P7'), v2.linhas[0].pegar[0].pegou, v2.linhas[0].pegar[0].em_andamento, v2.estado], [true, 'G-01-03-01:3', 2, 0, 'concluida'], 'a repetição fechou a conta, uma vez só');
+    assert.deepStrictEqual([r.repetido, r.separado, onde('P7')], [true, 2, 'G-01-03-01:3'], 'a repetição: o de antes, uma vez só');
     /* nem o "em andamento" gravou: nada sai da posição */
     const LQ = ok(s2.criarLista({ pedidos: [ped(702, [{ sku: 'P7', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
     falhar = 1;
@@ -272,9 +273,11 @@ contar('G-01-03-01', 'P7', 5);
     assert.deepStrictEqual([r.ok, r.st, onde('P7')], [false, 500, 'G-01-03-01:3']);
   } finally { fs.writeFileSync = real; } }
 
-/* ═══ I — o que a revisão do Codex (#1137, 3ª) achou: o em andamento dependia da memória curta da contagem ═══
-   A separação de uma lista fica guardada na contagem (`separando`) até a lista confirmar; o bipe em andamento que se repete
-   pergunta antes (separacaoJaFeita) — tirou, fecha a conta sem mandar tirar de novo; não tirou, segue como bipe */
+/* ═══ I — o que a revisão do Codex (#1137, 3ª e 4ª) achou: o em andamento dependia da memória curta da contagem, e contava como
+   pego mesmo quando a peça não tinha saído ═══
+   A separação de uma lista fica guardada na contagem (`separando`) até a lista confirmar; toda entrada da lista acerta o em
+   andamento que ficou no arquivo pela contagem (separacaoJaFeita) — tirou, vira pego; não tirou, sai (volta a ser reservado
+   e a faltar pegar) */
 const estoqueCru = () => JSON.parse(fs.readFileSync(arqE, 'utf8'));
 /* (o separar com lista chamado direto, lá no A, ficou guardado: ninguém confirmou — todo bipe de lista até aqui, sim) */
 assert.deepStrictEqual(Object.keys(estoqueCru().separando || {}), ['sep-aaaa-0001']);
@@ -283,74 +286,99 @@ assert.deepStrictEqual(e.confirmarSeparacao(['sep-aaaa-0001']), { ok: true, conf
   const arqS3 = path.join(dir, 'pend3.json');
   let falhar = 0, quebrar = false;
   fs.writeFileSync = function (f, ...resto) { if (falhar && String(f).startsWith(arqS3 + '.tmp-')) { falhar--; throw new Error('disco cheio'); } return real.call(fs, f, ...resto); };
-  const est3 = Object.assign({}, e, { separar: (x) => { if (quebrar) throw new Error('caiu antes de tirar'); const r0 = e.separar(x); if (r0.ok && !r0.repetido) falhar = 1; return r0; } });
+  const separarDeVerdade = (x) => e.separar(x);
+  const comFalha = (x) => { if (quebrar) throw new Error('caiu antes de tirar'); const r0 = e.separar(x); if (r0.ok && !r0.repetido) falhar = 1; return r0; };
+  const est3 = Object.assign({}, e, { separar: comFalha });
   const s3 = GS.criar({ arquivo: arqS3, estoque: est3, ehDefeito });
   const bip3 = (id, end, sku, q, envio) => s3.bipar({ id, endereco: end, sku, qtd: q, envio, quem: 'ana', agora: agora() });
+  const posicao = (id) => s3.ver({ id }).lista.linhas[0].pegar[0];
+  const doArquivo = (id) => JSON.parse(fs.readFileSync(arqS3, 'utf8')).listas[id].linhas[0].pegar[0];
   try {
-    /* o caso do Codex: 2 peças, a lista não gravou o fim do bipe, 500 outros envios na contagem, a repetição — sai 2, não 4 */
+    /* (3ª) o caso do Codex: 2 peças, a lista não gravou o fim do bipe, 500 outros envios na contagem, a repetição — sai 2, não 4 */
     contar('K-01-01-01', 'P9', 6); contar('K-02-01-01', 'MV', 1);
     const LA = ok(s3.criarLista({ pedidos: [ped(801, [{ sku: 'P9', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
     r = ok(bip3(LA.id, 'K-01-01-01', 'P9', 2, 'bip-cdx3-0001'));
     assert.deepStrictEqual([r.lista_sem_gravar, onde('P9'), Object.keys(estoqueCru().separando || {})], [true, 'K-01-01-01:4', ['bip-cdx3-0001']], 'tirou; a contagem guarda até a lista confirmar');
     for (let i = 0; i < 501; i++) ok(e.mover({ de: i % 2 ? 'K-02-01-02' : 'K-02-01-01', para: i % 2 ? 'K-02-01-01' : 'K-02-01-02', sku: 'MV', qtd: 1, quem: 'joao', envio: 'mov-cdx3-' + String(i).padStart(4, '0'), agora: agora() }));
-    assert.strictEqual('bip-cdx3-0001' in (estoqueCru().envios || {}), false, 'a memória curta já não tem ele');
     r = ok(bip3(LA.id, 'K-01-01-01', 'P9', 2, 'bip-cdx3-0001'));
-    const va = s3.ver({ id: LA.id }).lista.linhas[0].pegar[0];
-    assert.deepStrictEqual([r.repetido, r.separado, onde('P9'), va.pegou, va.em_andamento, s3.ver({ id: LA.id }).lista.estado, estoqueCru().separando], [true, 2, 'K-01-01-01:4', 2, 0, 'concluida', undefined],
-      'a repetição fechou a conta sem tirar de novo — e, gravada, a contagem esqueceu');
+    assert.deepStrictEqual([r.repetido, r.separado, onde('P9'), posicao(LA.id).pegou, s3.ver({ id: LA.id }).lista.estado, estoqueCru().separando], [true, 2, 'K-01-01-01:4', 2, 'concluida', undefined],
+      'a repetição: o de antes, sem tirar de novo — e, gravada, a contagem esqueceu');
     /* o bipe comum: a lista gravou, a contagem não guarda nada */
     const LB = ok(s3.criarLista({ pedidos: [ped(802, [{ sku: 'P9', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
-    falhar = 0;
-    const est3sep = est3.separar; est3.separar = (x) => e.separar(x);
-    try { ok(bip3(LB.id, 'K-01-01-01', 'P9', 1, 'bip-cdx3-0002')); } finally { est3.separar = est3sep; }
+    est3.separar = separarDeVerdade;
+    try { ok(bip3(LB.id, 'K-01-01-01', 'P9', 1, 'bip-cdx3-0002')); } finally { est3.separar = comFalha; }
     assert.deepStrictEqual([onde('P9'), estoqueCru().separando], ['K-01-01-01:3', undefined], 'confirmado na hora');
     /* tirou e a lista não gravou; a repetição vem com a aprovação travando o produto, ou com a posição já área de defeito: a
-       peça JÁ saiu — fecha a conta (antes, a trava fazia a lista soltar o em andamento, e o bipe seguinte tirava de novo) */
+       peça JÁ saiu — é pego (a pergunta à contagem não passa pela trava nem pela planta) */
     contar('K-03-01-01', 'P10', 5);
     const LC = ok(s3.criarLista({ pedidos: [ped(803, [{ sku: 'P10', qtd: 2 }]), ped(804, [{ sku: 'P10', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
     assert.strictEqual(ok(bip3(LC.id, 'K-03-01-01', 'P10', 2, 'bip-cdx3-0003')).lista_sem_gravar, true);
     assert.strictEqual(e.travar('P10'), true);
     try { r = ok(bip3(LC.id, 'K-03-01-01', 'P10', 2, 'bip-cdx3-0003')); } finally { e.soltar('P10'); }
-    assert.deepStrictEqual([r.repetido, onde('P10'), s3.ver({ id: LC.id }).lista.linhas[0].pegar[0].pegou], [true, 'K-03-01-01:3', 2], 'travado: fechou a conta');
+    assert.deepStrictEqual([r.repetido, onde('P10'), posicao(LC.id).pegou], [true, 'K-03-01-01:3', 2], 'travado: é pego');
     assert.strictEqual(ok(bip3(LC.id, 'K-03-01-01', 'P10', 1, 'bip-cdx3-0004')).lista_sem_gravar, true);
     defeitos.add('K-03-01-01');
     try { r = ok(bip3(LC.id, 'K-03-01-01', 'P10', 1, 'bip-cdx3-0004')); } finally { defeitos.delete('K-03-01-01'); }
-    assert.deepStrictEqual([r.repetido, onde('P10'), s3.ver({ id: LC.id }).lista.estado], [true, 'K-03-01-01:2', 'concluida'], 'área de defeito depois: a peça já tinha saído — fechou a conta');
-    /* NÃO tirou (caiu antes de a contagem tirar): a repetição tira uma vez; e, com a posição virada área de defeito, o em
-       andamento sai (nada saiu) e o "não tem aqui" leva pra outra posição */
+    assert.deepStrictEqual([r.repetido, onde('P10'), s3.ver({ id: LC.id }).lista.estado], [true, 'K-03-01-01:2', 'concluida'], 'área de defeito depois: a peça já tinha saído — é pego');
+    /* NÃO tirou (caiu antes de a contagem tirar): o em andamento sai — a peça volta a faltar pegar; a repetição tira uma vez */
     contar('K-04-01-01', 'P11', 2); contar('K-04-01-02', 'P11', 7);
     const LD = ok(s3.criarLista({ pedidos: [ped(805, [{ sku: 'P11', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
     assert.strictEqual(pegar(LD, 'P11'), 'K-04-01-01:2');
     quebrar = true;
     try { assert.throws(() => bip3(LD.id, 'K-04-01-01', 'P11', 1, 'bip-cdx3-0005'), /caiu antes de tirar/); } finally { quebrar = false; }
-    assert.deepStrictEqual([s3.ver({ id: LD.id }).lista.linhas[0].pegar[0].em_andamento, onde('P11')], [1, 'K-04-01-01:2 K-04-01-02:7'], 'em andamento, nada saiu');
-    assert.strictEqual(e.separacaoJaFeita({ endereco: 'K-04-01-01', sku: 'P11', qtd: 1, lista: LD.id, envio: 'bip-cdx3-0005' }), null, 'a contagem: não tirou');
-    falhar = 0; est3.separar = (x) => e.separar(x);
+    assert.deepStrictEqual([doArquivo(LD.id).pendentes.length, e.separacaoJaFeita({ endereco: 'K-04-01-01', sku: 'P11', qtd: 1, lista: LD.id, envio: 'bip-cdx3-0005' })], [1, null], 'em andamento no arquivo; a contagem: não tirou');
+    assert.deepStrictEqual([posicao(LD.id).pegou, posicao(LD.id).resta, onde('P11'), 'pendentes' in doArquivo(LD.id)], [0, 2, 'K-04-01-01:2 K-04-01-02:7', false], 'acertado: nada saiu, falta pegar 2');
+    est3.separar = separarDeVerdade;
     try {
       r = ok(bip3(LD.id, 'K-04-01-01', 'P11', 1, 'bip-cdx3-0005'));
-      assert.deepStrictEqual([r.repetido, onde('P11'), s3.ver({ id: LD.id }).lista.linhas[0].pegar[0].pegou], [undefined, 'K-04-01-01:1 K-04-01-02:7', 1], 'não tinha tirado: tirou agora, uma vez');
-    } finally { est3.separar = est3sep; }
+      assert.deepStrictEqual([r.repetido, onde('P11'), posicao(LD.id).pegou], [undefined, 'K-04-01-01:1 K-04-01-02:7', 1], 'a repetição é um bipe novo: tira uma vez');
+    } finally { est3.separar = comFalha; }
+    /* (4ª) o que não saiu continua RESERVADO: outra lista não aloca as peças que ainda estão na posição */
     quebrar = true;
     try { assert.throws(() => bip3(LD.id, 'K-04-01-01', 'P11', 1, 'bip-cdx3-0006'), /caiu/); } finally { quebrar = false; }
+    { const LR = ok(s3.criarLista({ pedidos: [ped(806, [{ sku: 'P11', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+      assert.deepStrictEqual([pegar(LR, 'P11'), s3.reservas().reservas['K-04-01-01|P11']], ['K-04-01-02:1', 1], 'a peça do bipe que não saiu continua da primeira lista');
+      ok(s3.cancelar({ id: LR.id, quem: 'ana', agora: agora() })); }
+    /* (4ª) a lista não fecha com o bipe que não saiu: virou área de defeito — o "não tem aqui" ainda leva pra outra posição */
     defeitos.add('K-04-01-01');
     try {
       r = bip3(LD.id, 'K-04-01-01', 'P11', 1, 'bip-cdx3-0006');
-      assert.deepStrictEqual([r.ok, r.st, r.defeito, onde('P11'), s3.ver({ id: LD.id }).lista.linhas[0].pegar[0].em_andamento], [false, 409, true, 'K-04-01-01:1 K-04-01-02:7', 0], 'nada tinha saído: o em andamento sai');
+      assert.deepStrictEqual([r.ok, r.st, r.defeito, onde('P11'), s3.ver({ id: LD.id }).lista.estado], [false, 409, true, 'K-04-01-01:1 K-04-01-02:7', 'aberta'], 'nada tinha saído: a lista continua aberta');
       r = ok(s3.naoTem({ id: LD.id, endereco: 'K-04-01-01', sku: 'P11', quem: 'ana', agora: agora() }));
       assert.deepStrictEqual(r.outras, [{ endereco: 'K-04-01-02', qtd: 1 }], 'o "não tem aqui" leva pra outra posição');
     } finally { defeitos.delete('K-04-01-01'); }
-    /* a contagem que não lê: a pergunta não vira "não tirou" — parado, o em andamento fica */
+    { contar('K-08-01-01', 'P14', 2);
+      const LZ = ok(s3.criarLista({ pedidos: [ped(807, [{ sku: 'P14', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
+      quebrar = true;
+      try { assert.throws(() => bip3(LZ.id, 'K-08-01-01', 'P14', 1, 'bip-cdx4-0001'), /caiu/); } finally { quebrar = false; }
+      est3.separar = separarDeVerdade;
+      try { r = ok(bip3(LZ.id, 'K-08-01-01', 'P14', 1, 'bip-cdx4-0002')); } finally { est3.separar = comFalha; }
+      assert.deepStrictEqual([r.lista.estado, r.lista.a_pegar, onde('P14')], ['aberta', 1, 'K-08-01-01:1'], 'o outro bipe não fecha a lista: o que não saiu ainda falta');
+      assert.strictEqual(s3.cancelar({ id: LZ.id, quem: 'ana', agora: agora() }).pegou, true, 'uma peça saiu: não cancela');
+      ok(s3.encerrar({ id: LZ.id, quem: 'ana', agora: agora() })); }
+    /* a contagem que não lê: o acerto não vira "não tirou" — parado, o em andamento fica no arquivo */
     contar('K-05-01-01', 'P12', 3);
-    const LE = ok(s3.criarLista({ pedidos: [ped(806, [{ sku: 'P12', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    const LE = ok(s3.criarLista({ pedidos: [ped(808, [{ sku: 'P12', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
     assert.strictEqual(ok(bip3(LE.id, 'K-05-01-01', 'P12', 1, 'bip-cdx3-0007')).lista_sem_gravar, true);
     { const bom = fs.readFileSync(arqE, 'utf8'); fs.writeFileSync(arqE, '{ quebrado');
-      try { r = bip3(LE.id, 'K-05-01-01', 'P12', 1, 'bip-cdx3-0007'); } finally { fs.writeFileSync(arqE, bom); }
-      assert.deepStrictEqual([r.ok, r.st, s3.ver({ id: LE.id }).lista.linhas[0].pegar[0].em_andamento], [false, 500, 1]); }
-    /* a lista que sai do arquivo leva junto o que a contagem ainda guardava dela (o em andamento que nunca voltou) */
-    ok(s3.encerrar({ id: LE.id, quem: 'ana', agora: agora() }));
-    assert.deepStrictEqual(Object.keys(estoqueCru().separando || {}), ['bip-cdx3-0007']);
-    ok(s3.criarLista({ pedidos: [ped(807, [{ sku: 'P12', qtd: 1 }])], quem: 'ana', agora: t + 40 * 86400000 }));
+      try {
+        r = bip3(LE.id, 'K-05-01-01', 'P12', 1, 'bip-cdx3-0007');
+        assert.deepStrictEqual([r.ok, r.st, doArquivo(LE.id).pendentes.length, s3.ver({ id: LE.id }).ok, s3.reservas().ok], [false, 500, 1, false, false]);
+      } finally { fs.writeFileSync(arqE, bom); } }
+    /* a lista que sai do arquivo leva junto o que a contagem ainda guardava dela (a confirmação que não gravou) */
+    const confirmar = est3.confirmarSeparacao;
+    est3.confirmarSeparacao = () => ({ ok: false, erro: 'não consegui gravar a contagem do galpão' });
+    try { assert.deepStrictEqual([posicao(LE.id).pegou, s3.ver({ id: LE.id }).lista.estado], [1, 'concluida']); } finally { est3.confirmarSeparacao = confirmar; }
+    assert.deepStrictEqual(Object.keys(estoqueCru().separando || {}), ['bip-cdx3-0007'], 'a confirmação não gravou: a contagem ainda guarda');
+    ok(s3.criarLista({ pedidos: [ped(809, [{ sku: 'P12', qtd: 1 }])], quem: 'ana', agora: t + 40 * 86400000 }));
     assert.deepStrictEqual([s3.ver({ id: LE.id }).st, estoqueCru().separando], [404, undefined], 'a lista saiu: a contagem esqueceu');
+    /* (4ª) o mesmo pedido duas vezes na chamada: recusa, nada criado */
+    contar('K-09-01-01', 'P15', 9);
+    const antes = s3.listas().listas.length;
+    r = s3.criarLista({ pedidos: [ped(901, [{ sku: 'P15', qtd: 2 }]), ped(' 901 ', [{ sku: 'P15', qtd: 2 }])], quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([r.ok, r.erro, s3.listas().listas.length, s3.reservas().reservas['K-09-01-01|P15']], [false, 'o pedido 901 veio duas vezes — nada foi criado', antes, undefined]);
+    const L9 = ok(s3.criarLista({ pedidos: [ped(' 901 ', [{ sku: 'P15', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([L9.pedidos[0].id, s3.criarLista({ pedidos: [ped(901, [{ sku: 'P15', qtd: 1 }])], quem: 'ana', agora: agora() }).vazio], ['901', true], 'o id guardado sem espaço: o mesmo pedido não entra de novo');
   } finally { fs.writeFileSync = real; } }
 /* a pergunta da lista: o de antes | outro bipe | não tirou | envio torto; o separar sem lista fica na memória curta */
 ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: 'LX', envio: 'sep-perg-0001', agora: agora() }));
