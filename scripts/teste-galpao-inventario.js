@@ -520,7 +520,35 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   await Promise.all([ma, mb]); await folga();
   assert.strictEqual(t3.pedidos.filter((p) => p.caminho === '/localizacao-mover').length, 1, 'dois cliques, um movimento');
   const mov = t3.pedidos.find((p) => p.caminho === '/localizacao-mover');
-  assert.deepStrictEqual(mov.corpo, { de: 'A-03-01-02', para: 'LOC-G030401', sku: 'LIXA-80', qtd: 3 }, 'bipou a etiqueta pequena: o servidor lê');
+  assert.ok(/^[a-z0-9]{16,}$/.test(mov.corpo.envio), 'o movimento leva o envio dele: ' + mov.corpo.envio);
+  assert.deepStrictEqual(Object.assign({}, mov.corpo, { envio: undefined }), { de: 'A-03-01-02', para: 'LOC-G030401', sku: 'LIXA-80', qtd: 3, envio: undefined }, 'bipou a etiqueta pequena: o servidor lê');
+  /* 05/12 — O MOVER NÃO SE REPETE (achado da revisão do GPT): a resposta se perdeu (a rede caiu) e a pessoa manda de novo — o
+     MESMO envio (o servidor reconhece e não move outra vez); deu certo, o próximo movimento igual leva outro envio */
+  { let vez = 0; const vistos = [];
+    const t4 = montar({ rotas: Object.assign({}, rotasProduto, { '/localizacao-mover': (p) => { vistos.push(p.corpo.envio); if (++vez === 1) throw new Error('Failed to fetch'); return rotasProduto['/localizacao-mover'](p); } }) });
+    await folga(); t4.clicar({ modo: 'bipar' }); t4.el('fIr').value = 'LIXA-80'; t4.caixa.ir(); await folga();
+    const preencher = () => { t4.clicar({ acao: 'mover-prod', l: '0' }); const s4 = t4.el('produto').querySelector('.lugar[data-l="0"] .sub'); s4.querySelector('.para').value = 'g-03-04-01'; s4.querySelector('.q').value = '2'; return s4; };
+    let s4 = preencher();
+    t4.caixa.salvarMoverProduto(0); await t4.sim(); await folga();
+    assert.deepStrictEqual([s4.querySelector('[data-m]').textContent, vistos.length], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 1], 'a 1ª ficou sem resposta (a tela pede pra tentar de novo)');
+    s4.querySelector('.para').value = 'G-03-04-01';   /* (o mesmo destino, escrito de outro jeito) */
+    t4.caixa.salvarMoverProduto(0); await t4.sim(); await folga();
+    assert.ok(/^✅ 2 de LIXA-80/.test(t4.el('msgIr').textContent), t4.el('msgIr').textContent);
+    assert.deepStrictEqual([vistos.length, vistos[1] === vistos[0]], [2, true], 'mandou de novo: o MESMO envio');
+    s4 = preencher();
+    t4.caixa.salvarMoverProduto(0); await t4.sim(); await folga();
+    assert.deepStrictEqual([vistos.length, vistos[2] !== vistos[1], /^[a-z0-9]{16,}$/.test(vistos[2])], [3, true, true], 'deu certo: o próximo movimento igual é outro envio');
+    /* outro movimento (outra quantidade) não aproveita o envio de um que falhou */
+    vez = 0;
+    const t5v = [];
+    const t5 = montar({ rotas: Object.assign({}, rotasProduto, { '/localizacao-mover': (p) => { t5v.push(p.corpo.envio); throw new Error('Failed to fetch'); } }) });
+    await folga(); t5.clicar({ modo: 'bipar' }); t5.el('fIr').value = 'LIXA-80'; t5.caixa.ir(); await folga();
+    t5.clicar({ acao: 'mover-prod', l: '0' }); const s5 = t5.el('produto').querySelector('.lugar[data-l="0"] .sub');
+    s5.querySelector('.para').value = 'G-03-04-01'; s5.querySelector('.q').value = '2';
+    t5.caixa.salvarMoverProduto(0); await t5.sim(); await folga();
+    s5.querySelector('.q').value = '1';
+    t5.caixa.salvarMoverProduto(0); await t5.sim(); await folga();
+    assert.deepStrictEqual([t5v.length, t5v[0] !== t5v[1]], [2, true], 'mudou a quantidade: é outro movimento'); }
   assert.ok(/^✅ 3 de LIXA-80: A-03-01-02 → LOC-G030401/.test(t3.el('msgIr').textContent));
   assert.ok(t3.pedidos.filter((p) => p.caminho === '/localizacao-produto').length && t3.pedidos.some((p) => p.caminho === '/localizacao-tudo'), 'o produto e o inventário de novo');
 
@@ -1030,7 +1058,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* …e move: Enter no "Quantas" (o clique em Mover também). Gravou, a posição redesenha — o Mover volta FECHADO */
     s.querySelector('.qm').value = '3';
     assert.strictEqual(tecla(t, 'qm', 0), 1); await folga();
-    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => p.corpo), [{ de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 3 }]);
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => Object.assign({}, p.corpo, { envio: /^[a-z0-9]{16,}$/.test(p.corpo.envio) })), [{ de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 3, envio: true }]);   /* (05/12: com o envio do movimento) */
     assert.ok(t.el('local').innerHTML.includes('<div class="forma mv" hidden></div>') && !/class="para"/.test(t.el('local').innerHTML), 'depois de mover, o Mover fechado de novo');
     /* bipando: Enter no "Para" pula pro "Quantas" (pra digitar); o clique em Mover move a quantidade digitada (7 = tudo) */
     s = abrirM();
@@ -1200,7 +1228,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('  .formas>.forma{flex-basis:100%}\n'), 'o quadro aberto (Contagem Total ou Mover) ocupa a linha inteira, embaixo dos botões');
     { const cel = HTML.slice(HTML.indexOf('.forma{flex:1 1 100%}'));
       assert.ok(cel.indexOf('.forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') > 0 && cel.indexOf('.formas>button{flex:1 1 100%}') < cel.indexOf('}\n  }'), 'celular: a lista e os botões na largura toda'); }
-    assert.ok(/· build l62 \(/.test(HTML)); }
+    assert.ok(/· build l64 \(/.test(HTML)); }
   /* ═══ 01/12 (9) — ANDAR ENTRE OS PRÉDIOS. O dono, no card do prédio: "cria um botão nesse card dos prédios de andar,
      movimentar, como se quisesse avançar nos próximos prédios ou voltar" e "à medida que avança ou vai pra trás nos
      prédios, no botão, muda também ali no mapa" ═══ */
@@ -1326,7 +1354,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
      onde, quantas e quanto fica; levando tudo, que a origem fica sem o produto. Nos dois Mover da tela ═══ */
   { const verCod2 = (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, itens: [{ sku: 'DISCO-115', nome: 'Disco <115>', qtd: 7, fila: {} }] });
     const t = montar({ perguntas: 'manual', rotas: Object.assign({}, rotasProduto, { '/localizacao-ver': verCod2 }) }); await folga();
-    const movs = () => t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => p.corpo);
+    const movs = () => t.pedidos.filter((p) => p.caminho === '/localizacao-mover').map((p) => { const c = Object.assign({}, p.corpo); assert.ok(/^[a-z0-9]{16,}$/.test(c.envio), 'o envio: ' + c.envio); delete c.envio; return c; });   /* (05/12: o envio, conferido à parte) */
     const cx = () => [t.el('caixa').hidden, t.el('caixa').className, t.el('caixaTit').textContent, t.el('caixaSim').textContent];
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     t.el('caixa').hidden = true;   /* (como na página: a caixa nasce escondida) */
@@ -1773,7 +1801,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual(corpos('/localizacao-desfazer').pop(), { id: 'V' + (srv.n - 1), empresa: 'good' });
       /* ➡️ Mover e 🗑️ Deletar da linha da GOOD */
       tv.clicar({ acao: 'abrirm' }, itemDe(1)); subDe(tv, 1).querySelector('.para').value = 'G-03-02-01'; subDe(tv, 1).querySelector('.qm').value = '2'; tv.clicar({ acao: 'salvarm' }, itemDe(1)); await tv.sim(); await folga();
-      assert.deepStrictEqual(corpos('/localizacao-mover').pop(), { de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 2, empresa: 'good' });
+      { const mv = corpos('/localizacao-mover').pop();   /* (05/12: o envio vai junto pra dona — é ela quem reconhece a repetição) */
+        assert.ok(/^[a-z0-9]{16,}$/.test(mv.envio), mv.envio);
+        assert.deepStrictEqual(Object.assign({}, mv, { envio: undefined }), { de: 'A-02-01-02', para: 'G-03-02-01', sku: 'DISCO-115', qtd: 2, empresa: 'good', envio: undefined }); }
       assert.ok(tv.caixa.htmlProdutoCaixa(Object.assign({ sku: 'DISCO-115' }, GOODC)).includes('<span class="ids"><span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115</span>') && tv.caixa.htmlProdutoCaixa({ sku: 'DISCO-115' }).includes('<span class="ids">SKU DISCO-115</span>'), 'a caixa que pergunta diz de quem é');
       tv.clicar({ acao: 'tirar' }, itemDe(1)); await tv.sim(); await folga();
       assert.deepStrictEqual(corpos('/localizacao-definir').pop(), { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0, empresa: 'good' });

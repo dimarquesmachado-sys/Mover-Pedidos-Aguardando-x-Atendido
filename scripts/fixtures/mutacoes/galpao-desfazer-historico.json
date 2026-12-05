@@ -371,14 +371,14 @@
   {
    "nome": "e34 o lançamento do mover não vai na resposta",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "locais: locaisDe(d, k), lancamento };\n  }\n\n  /* 03/12 — JUNTAR",
-   "para": "locais: locaisDe(d, k) };\n  }\n\n  /* 03/12 — JUNTAR"
+   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });",
+   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });"
   },
   {
    "nome": "e35 a linha do mover com as quantidades do destino na origem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "celulas: [{ endereco: de, antes: origem.qtd, depois: origem.qtd - q }, { endereco: para, antes: ja, depois: ja + q }] });",
-   "para": "celulas: [{ endereco: de, antes: ja, depois: ja + q }, { endereco: para, antes: origem.qtd, depois: origem.qtd - q }] });"
+   "de": "      celulas: [{ endereco: de, antes: origem.qtd, depois: origem.qtd - q }, { endereco: para, antes: ja, depois: ja + q }] };\n    const feito",
+   "para": "      celulas: [{ endereco: de, antes: ja, depois: ja + q }, { endereco: para, antes: origem.qtd, depois: origem.qtd - q }] };\n    const feito"
   },
   {
    "nome": "e36 o registro curto de dentro da contagem volta a crescer",
@@ -659,8 +659,8 @@
   {
    "nome": "t20 a linha do histórico não gravou e o ✅ não avisa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "return j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '';",
-   "para": "return '';"
+   "de": " + (j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '');",
+   "para": " + '';"
   },
   {
    "nome": "t21 nem o desfazer avisa",
@@ -671,8 +671,8 @@
   {
    "nome": "t22 lançou com o histórico aberto e ele não atualiza",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (modoAtual === 'historico') carregarHistorico('recarregar');\n  return j &&",
-   "para": "  return j &&"
+   "de": "  if (modoAtual === 'historico') carregarHistorico('recarregar');\n  return (j && j.repetido",
+   "para": "  return (j && j.repetido"
   },
   {
    "nome": "t23 desfez com o histórico aberto e ele não atualiza",

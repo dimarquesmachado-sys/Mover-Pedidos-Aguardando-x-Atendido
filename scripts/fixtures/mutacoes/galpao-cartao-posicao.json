@@ -333,14 +333,14 @@
   {
    "nome": "e3 Mover da posição: a tela mudou com a caixa aberta e move assim mesmo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod,",
-   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod,"
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const ev = envioDoMover(cod,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const ev = envioDoMover(cod,"
   },
   {
    "nome": "e4 Mover daqui: a tela mudou com a caixa aberta e move assim mesmo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco,",
-   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco,"
+   "de": "    if (vez !== vezTela) return;   /* a tela mudou com a caixa aberta: não move o que não está mais à vista */\n    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const ev = envioDoMover(l.endereco,",
+   "para": "    await umEnvio(async () => {\n      aviso(m, 'movendo…');\n      try {\n        const ev = envioDoMover(l.endereco,"
   },
   {
    "nome": "e5 a caixa do mover diz \"ficam\" o que tinha (não o que sobra)",

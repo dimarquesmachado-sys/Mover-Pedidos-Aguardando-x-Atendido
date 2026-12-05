@@ -260,8 +260,8 @@
   {
    "nome": "t2 mover ignora a trava",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const eSku = erroDoSku(o && o.sku); if (eSku) return { ok: false, erro: eSku };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const origem",
-   "para": "    const eSku = erroDoSku(o && o.sku); if (eSku) return { ok: false, erro: eSku };\n    const d = ler(); if (!d) return ERRO_LER;\n    const origem"
+   "de": "    if (envio != null && (typeof envio !== 'string' || !ENVIO_RE.test(envio))) return { ok: false, erro: 'envio inválido' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const marca",
+   "para": "    if (envio != null && (typeof envio !== 'string' || !ENVIO_RE.test(envio))) return { ok: false, erro: 'envio inválido' };\n    const d = ler(); if (!d) return ERRO_LER;\n    const marca"
   },
   {
    "nome": "t3 aprovação não trava o produto",

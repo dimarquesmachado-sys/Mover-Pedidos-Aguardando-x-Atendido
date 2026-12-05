@@ -565,6 +565,48 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([x.st, x.o.erro], [400, 'em A-01-01-01 estão contados 2 — não dá pra mover 9']);
     x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'LOC-A-01-01-01', para: 'e-05-03-01', sku: 'novo', qtd: 1 });
     assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.bling], [200, { endereco: 'A-01-01-01', qtd: 1 }, { endereco: 'E-05-03-01', qtd: 1 }, { ok: true, localizacao: 'A-01-01-01, A-01-02-02, E-05-03-01' }]);
+    /* 05/12 — O MOVER NÃO SE REPETE (achado da revisão do GPT: a resposta se perdeu, a tela mandou de novo e moveu outra vez).
+       O mesmo `envio` com o mesmo movimento devolve o de antes (repetido) e não move; com outro movimento, recusa; vale depois
+       de reiniciar (está no arquivo); sem envio, como sempre */
+    { x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'env-1', qtd: 5 });
+      assert.strictEqual(x.st, 200);
+      const env = 'tela-k3j9x0a1b2c3';
+      const onde = async () => (await M.chama('GET', P + '/localizacao-produto?sku=env-1')).o.locais.map((l) => l.endereco + ':' + l.qtd).join(' ');
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 2, envio: env });
+      assert.deepStrictEqual([x.st, x.o.repetido, x.o.de, x.o.para, await onde()], [200, undefined, { endereco: 'A-01-02-02', qtd: 3 }, { endereco: 'E-05-02-01', qtd: 2 }, 'A-01-02-02:3 E-05-02-01:2'], 'o 1º move');
+      const lanc = x.o.lancamento;
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'loc-a-01-02-02', para: 'e-05-02-01', sku: 'ENV-1', qtd: 2, envio: env });
+      assert.deepStrictEqual([x.st, x.o.repetido, x.o.de, x.o.para, x.o.lancamento, x.o.bling.ok, await onde()], [200, true, { endereco: 'A-01-02-02', qtd: 3 }, { endereco: 'E-05-02-01', qtd: 2 }, lanc, true, 'A-01-02-02:3 E-05-02-01:2'],
+        'a repetição (com o código escrito de outro jeito) devolve o de antes e não move');
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 1, envio: env });
+      assert.deepStrictEqual([x.st, x.o.erro, await onde()], [400, 'este envio já foi usado em outro movimento — atualize a tela e mova de novo', 'A-01-02-02:3 E-05-02-01:2'], 'o mesmo envio pra outro movimento: recusa');
+      /* a repetição responde ANTES de conferir a planta de novo: com a planta ilegível agora (o mover novo fica parado), o que JÁ
+         foi feito continua respondendo o que fez */
+      { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE, ruim = path.join(tmp, 'planta-ruim-envio.json');
+        fs.writeFileSync(ruim, '{x'); process.env.GALPAO_PLANTA_FILE = ruim; PL.recarregar();
+        try {
+          x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 2, envio: env });
+          assert.deepStrictEqual([x.st, x.o.repetido, await onde()], [200, true, 'A-01-02-02:3 E-05-02-01:2'], 'planta ilegível: a repetição responde o de antes');
+          x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 1, envio: 'tela-novo-0000001' });
+          assert.deepStrictEqual([x.st, await onde()], [409, 'A-01-02-02:3 E-05-02-01:2'], '(o movimento novo continua parado)');
+        } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); } }
+      /* reiniciou o servidor: a peça nova lê o arquivo e reconhece */
+      const M2 = R.criar(M.ctx), res2 = { writeHead() {}, end() {} };
+      await M2({ headers: { cookie: 'ok' }, corpo: { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 2, envio: env } }, res2, new URL('http://x' + P + '/localizacao-mover'), 'POST');
+      assert.deepStrictEqual([res2.st, res2.o.repetido, await onde()], [200, true, 'A-01-02-02:3 E-05-02-01:2'], 'depois de reiniciar, ainda reconhece');
+      /* a repetição responde mesmo que a origem tenha mudado depois (contaram de novo): o que ELE fez, sem mexer */
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'env-1', qtd: 0 });
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 2, envio: env });
+      assert.deepStrictEqual([x.st, x.o.repetido, await onde()], [200, true, 'E-05-02-01:2'], 'origem zerada depois: a repetição não vira erro nem movimento');
+      /* outro envio = outro movimento; sem envio, como sempre; envio torto, recusa */
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'E-05-02-01', para: 'A-01-02-02', sku: 'env-1', qtd: 1, envio: 'tela-outro-0001' });
+      assert.deepStrictEqual([x.st, x.o.repetido, await onde()], [200, undefined, 'A-01-02-02:1 E-05-02-01:1']);
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'E-05-02-01', para: 'A-01-02-02', sku: 'env-1', qtd: 1 });
+      assert.deepStrictEqual([x.st, await onde()], [200, 'A-01-02-02:2']);
+      for (const torto of ['curto', 'tem espaço aqui', { a: 1 }, 'x'.repeat(65)]) {
+        x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'env-1', qtd: 1, envio: torto });
+        assert.deepStrictEqual([x.st, x.o.erro, await onde()], [400, 'envio inválido', 'A-01-02-02:2'], JSON.stringify(torto));
+      } }
     /* dois estoquistas no mesmo produto (Codex #1020): a escrita que chega por último é a do estado MAIS NOVO */
     { const n0 = M.locBling.length;
       let soltar; M.gravar.atraso = () => new Promise((ok) => { soltar = ok; });

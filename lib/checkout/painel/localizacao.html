@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l62 (04/12: no computador, o nome do produto numa linha só, da foto até a quantidade)
+  LOCALIZAÇÃO (30/11/2026) · build l64 (05/12: o ➡️ Mover não se repete — a resposta perdida, mandada de novo, devolve o que já foi feito)
+  l62: (04/12: no computador, o nome do produto numa linha só, da foto até a quantidade)
   l60: (04/12: 👤 no alto do card da posição, quem MAIS está nela agora — só aviso, das duas empresas)
   l59: (04/12: o estoque contado de agora a cada toque — prédio, rua, posição, produto, abas — e na volta à vista: o lançamento de outro celular aparece sem o F5)
   l58: (04/12: no menu, as 📥 Devoluções com ícone próprio — o ↩️ é do Desfazer lançamento)
@@ -1608,7 +1609,9 @@ async function salvarMover(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, dono(x)));
+        const ev = envioDoMover(cod, para, x.sku, Number(v));
+        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, dono(x)));
+        enviosMover.delete(ev.chave);
         mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
         await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j), vez, cod);
       } catch (e) { falhouLonge(vez, m, cod, e); }
@@ -1764,7 +1767,17 @@ function marcarPainelDesfazer(){
 function lancou(j){
   mostrarUltimo(j && j.lancamento);
   if (modoAtual === 'historico') carregarHistorico('recarregar');
-  return j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '';
+  return (j && j.repetido ? ' (já tinha ido — não moveu de novo)' : '') + (j && j.lancamento && j.lancamento.sem_historico ? ' · ⚠️ gravou, mas o 🕘 Histórico não registrou este lançamento' : '');
+}
+/* 05/12 — O MOVER NÃO SE REPETE (achado da revisão do GPT: a resposta se perdeu, a tela disse "tente de novo" e o 2º envio
+   moveu outra vez). Cada movimento leva um `envio`: o MESMO enquanto a tela tenta o mesmo movimento (mesma origem, destino,
+   produto e quantidade) — o servidor reconhece a repetição e devolve o que já fez. Deu certo, o envio sai: mover de novo o
+   mesmo é um movimento novo */
+const enviosMover = new Map();
+function envioDoMover(de, para, sku, qtd){
+  const k = [String(de || '').trim().toUpperCase(), String(para || '').trim().toUpperCase(), String(sku || '').trim().toUpperCase(), qtd].join('|');
+  if (!enviosMover.has(k)) enviosMover.set(k, Date.now().toString(36) + Math.random().toString(36).slice(2, 10).padEnd(8, '0'));
+  return { chave: k, envio: enviosMover.get(k) };
 }
 /* `manter` (Codex #1087 — depois de desfazer, a lista já mostra o que sobrou; e ao abrir o quadro): sem resposta do
    servidor, a lista fica como está; sem ele (ao abrir a tela, ou depois de um desfazer recusado), sem resposta = lista vazia */
@@ -2470,7 +2483,9 @@ async function salvarMoverProduto(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v) }, dono(dele)));
+        const ev = envioDoMover(l.endereco, para, sku, Number(v));
+        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele)));
+        enviosMover.delete(ev.chave);
         mostrarBling(sku, j.bling, j);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
         const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j);
         if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */

@@ -518,6 +518,18 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(!Object.keys(goodK.contado()).some((k) => /GOOD-NOVO/.test(k)), 'e nada foi gravado na GOOD');
     V.registrar('good', 'local', { atender: good.h.atender }); Pres._zerar(); }
 
+  /* 05/12 — O MOVER NÃO SE REPETE também no produto da vizinha: a repetição (a resposta se perdeu) vai pra dona com o MESMO
+     envio, e ela reconhece e não move de novo */
+  { const antes = good.contado(), deK = Object.keys(antes).find((k) => /\|GOOD-9$/.test(k) && antes[k] >= 1);
+    assert.ok(deK, 'tem GOOD-9 contado em algum lugar: ' + JSON.stringify(antes));
+    const de = deK.split('|')[0], para = de === 'A-01-01-01' ? 'A-01-02-01' : 'A-01-01-01';
+    const corpoMv = { de, para, sku: 'GOOD-9', qtd: 1, empresa: 'good', envio: 'tela-viz-000001' };
+    let r = await gira.pedir('POST', '/localizacao-mover', corpoMv);
+    const depois = good.contado();
+    assert.deepStrictEqual([r.st, r.corpo.repetido, depois[de + '|GOOD-9'] || 0, depois[para + '|GOOD-9'] || 0], [200, undefined, antes[deK] - 1, (antes[para + '|GOOD-9'] || 0) + 1], 'o 1º move na GOOD');
+    r = await gira.pedir('POST', '/localizacao-mover', corpoMv);
+    assert.deepStrictEqual([r.st, r.corpo.repetido, r.corpo.empresa, good.contado()], [200, true, 'good', depois], 'a vizinha reconhece a repetição: nada muda'); }
+
   _fim = true;
   console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
