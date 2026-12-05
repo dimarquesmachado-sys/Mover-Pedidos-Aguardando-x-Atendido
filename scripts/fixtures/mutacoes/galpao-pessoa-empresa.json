@@ -9,8 +9,8 @@
   {
    "nome": "p1 a contagem ignora a conta ao guardar a contagem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "guardarDesfazer(d, contaDe(o, quem), { id: ref.id, tipo: 'contagem'",
-   "para": "guardarDesfazer(d, quem, { id: ref.id, tipo: 'contagem'"
+   "de": "else guardarDesfazer(d, contaDe(o, quem), Object.assign({ id: ref.id, tipo,",
+   "para": "else guardarDesfazer(d, quem, Object.assign({ id: ref.id, tipo,"
   },
   {
    "nome": "p2 a contagem ignora a conta ao guardar o mover",
