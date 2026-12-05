@@ -16,10 +16,20 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | 🔄 (a) as peças · ⬜ (b) as rotas e as telas |
-| 3 | **Caixa master × unidade solta**: marcar, na contagem, se o que está na posição é caixa master fechada | ⬜ (o dono: dá pra pedir pros estoquistas marcarem no inventário destas semanas) |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ⬜ (a) · ⬜ (b) |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
-| 5 | **Medidas** das posições (estante, porta-palete) e das caixas dos produtos | ⬜ |
+| 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
+
+**O que o dono já quer desses passos de depois** (pra não perder o caminho — nenhum é pra agora):
+- **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
+  identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
+  medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
+- **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
+  que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
+  uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
+  primeiro da unidade solta; precisando abrir uma master, abre uma só e diz pra onde vão as peças que sobraram (a posição
+  de unidade solta daquele produto), e a master vazia sai.
 
 ## O que o dono decidiu (com data)
 
@@ -33,7 +43,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   gerada (automática, se não der erro de endereço, IE, situação fiscal…); o Bling dá a baixa do estoque quando a NF é
   validada; o checkout offline só mostra pro estoquista o que está **atendido**. Ou seja: quando a peça é separada, o
   Bling JÁ baixou — o WMS só registra de que posição ela saiu. **A separação não mexe no Bling.**
-- 05/12 — caixa master: ele pode pedir que indiquem na contagem, ou alguém passa posição por posição depois.
+- 05/12 — caixa master: "coloca opção caixa master fechada" na contagem — os estoquistas marcam no inventário destas
+  semanas (ou alguém passa posição por posição depois).
 
 ## Passos 1+2 — o desenho
 
