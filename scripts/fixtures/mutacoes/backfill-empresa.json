@@ -72,8 +72,8 @@
   {
    "nome": "b11 a AMB com a reserva padrao",
    "arquivo": "amb-checkout-offline/index.js",
-   "de": "  aliqReserva: 14.1,",
-   "para": "  aliqReserva: 15,"
+   "de": "  aliqReserva: 14.1,   /* a alíquota de reserva DA AMB",
+   "para": "  aliqReserva: 15,   /* a alíquota de reserva DA AMB"
   },
   {
    "nome": "b12 a AMB volta ao andamento proprio",

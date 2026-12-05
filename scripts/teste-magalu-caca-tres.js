@@ -50,7 +50,7 @@ require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'no
     // 1) com a caça da empresa: as vendas que só a Magalu tem entram na MESMA gravação; a caça recebe o que o Bling já trouxe
     let jaRecebido = null;
     const linhaMg = { empresa: 'good', numero_pedido: 'MG-M9', numero_loja: 'M9', canal: 'magalu', data_venda: '2026-10-05', sku: 'X1', quantidade: 1, valor_produto: 77, valor_nota: 77, custo: 20, comissao: 7, frete_vendedor: 3, imposto: 7.7, margem: 39.3 };
-    const ctx1 = Object.assign({}, base, { magaluLinhas: async (de, ate, emp, ja) => { jaRecebido = Array.from(ja); return { linhas: [linhaMg], pedidos: 1, na_magalu: 2, parcial: false, erro: null }; } });
+    const ctx1 = Object.assign({}, base, { magaluLinhas: async (de, ate, emp, ja) => { jaRecebido = Array.from(ja); return { linhas: [linhaMg], pedidos: 1, na_magalu: 2, parcial: false, erro: null, imposto_pela_reserva: 1, meses_pela_reserva: ['2026-10'] }; } });
     gravadas.length = 0;
     const r1 = await gbo.backfillVendas('2026-10-05', '2026-10-05', 'good', ctx1);
     assert.ok(r1 && r1.desfecho !== 'abortado' && r1.desfecho !== 'erro', 'o backfill não rodou: ' + JSON.stringify(r1 && { desfecho: r1.desfecho, msg: r1.msg }));
@@ -58,6 +58,8 @@ require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'no
     assert.strictEqual(gravadas.length, 3, 'linhas gravadas (2 do Bling + 1 da Magalu): ' + gravadas.length);
     assert.deepStrictEqual(jaRecebido, ['LU-123456'], 'a caça não recebeu o que o Bling já trouxe da Magalu (duplicaria): ' + JSON.stringify(jaRecebido));
     assert.ok(r1.do_magalu && r1.do_magalu.vendas === 1 && r1.do_magalu.linhas === 1, 'o resultado não diz o que veio da Magalu: ' + JSON.stringify(r1.do_magalu));
+    /* 04/12 (Codex F04): o imposto que a caça estimou pela reserva da empresa (mês sem alíquota) aparece no resultado do backfill */
+    assert.deepStrictEqual([r1.do_magalu.imposto_pela_reserva, r1.do_magalu.meses_pela_reserva], [1, ['2026-10']], 'o backfill não diz o imposto estimado pela reserva: ' + JSON.stringify(r1.do_magalu));
     // 2) a caça falhando: ABORTA antes de trocar o período e diz por quê (15/11, auditoria do Codex P1 nº 3 — antes
     //    "seguia com o Bling", e a venda que só a Magalu tinha sumia do período regravado; scripts/teste-backfill-fonte-magalu.js)
     const ctx2 = Object.assign({}, base, { magaluLinhas: async () => ({ linhas: [], pedidos: 0, erro: 'rota da Magalu: HTTP 500' }) });

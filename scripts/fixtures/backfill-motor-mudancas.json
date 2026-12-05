@@ -24,6 +24,10 @@
   {
    "nova": "                  comissao: com2, frete_vendedor: fre2, imposto: imp2, margem: mg2,\n                  comissao_fonte: _cf2, frete_fonte: _ff2 });   /* 16/11 (P1-4) */\n",
    "velha": "                  comissao: com2, frete_vendedor: fre2, imposto: imp2, margem: mg2 });\n"
+  },
+  {
+   "nova": "          _backfill.do_magalu = { vendas: resMg.pedidos, linhas: resMg.linhas.length, parcial: resMg.parcial, na_magalu: resMg.na_magalu,\n            imposto_pela_reserva: resMg.imposto_pela_reserva || 0, meses_pela_reserva: resMg.meses_pela_reserva || [] };   /* 04/12 (Codex F04): o imposto estimado pela reserva */\n",
+   "velha": "          _backfill.do_magalu = { vendas: resMg.pedidos, linhas: resMg.linhas.length, parcial: resMg.parcial, na_magalu: resMg.na_magalu };\n"
   }
  ]
 }

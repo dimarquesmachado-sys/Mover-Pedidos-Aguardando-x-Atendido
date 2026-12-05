@@ -1,0 +1,64 @@
+{
+ "origem": "Caça da Magalu: mês sem alíquota usa a reserva da empresa, nunca imposto zero (Codex F04 — era o PR #790, refeito em cima da main em 04/12)",
+ "_nota": "lib/checkout/magalu-caca.js (aliqDe2, a reserva, o estado), lib/checkout/backfill-motor.js (do_magalu), amb-checkout-offline/index.js (a reserva da AMB na caça)",
+ "testes": [
+  "scripts/teste-magalu-caca-imposto.js",
+  "scripts/teste-magalu-caca-tres.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o mês sem alíquota volta a ser imposto zero",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      return ALIQ_RESERVA; };",
+   "para": "      return 0; };"
+  },
+  {
+   "nome": "r2 a reserva padrão diferente da do backfill (15)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "Number(o.aliqReserva) : 15;",
+   "para": "Number(o.aliqReserva) : 14.1;"
+  },
+  {
+   "nome": "r3 a reserva declarada é ignorada",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "const ALIQ_RESERVA = o.aliqReserva != null ? Number(o.aliqReserva) : 15;",
+   "para": "const ALIQ_RESERVA = 15;"
+  },
+  {
+   "nome": "r4 reserva inválida passa calada",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "  if (o.aliqReserva != null && !(Number(o.aliqReserva) > 0)) throw new Error('lib/checkout/magalu-caca: aliqReserva inválida');\n",
+   "para": ""
+  },
+  {
+   "nome": "r5 a estimativa não é contada",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      out.imposto_pela_reserva = (out.imposto_pela_reserva || 0) + 1;\n",
+   "para": ""
+  },
+  {
+   "nome": "r6 o mês estimado não é dito",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      if (!out.meses_pela_reserva.includes(m)) out.meses_pela_reserva.push(m);\n",
+   "para": ""
+  },
+  {
+   "nome": "r7 o estado da caça não mostra a estimativa",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      if (res2.imposto_pela_reserva) { _mgc.imposto_pela_reserva = res2.imposto_pela_reserva; _mgc.meses_pela_reserva = res2.meses_pela_reserva || []; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r8 o backfill não leva a estimativa pro do_magalu",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": ",\n            imposto_pela_reserva: resMg.imposto_pela_reserva || 0, meses_pela_reserva: resMg.meses_pela_reserva || [] };",
+   "para": " };"
+  },
+  {
+   "nome": "r9 a AMB não entrega a reserva dela à caça (cairia em 15, e o backfill dela usa 14,1)",
+   "arquivo": "amb-checkout-offline/index.js",
+   "de": "  aliqReserva: 14.1,   /* 04/12 (Codex F04)",
+   "para": "  /* 04/12 (Codex F04)"
+  }
+ ]
+}
