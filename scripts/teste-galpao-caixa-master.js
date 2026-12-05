@@ -25,10 +25,13 @@ const item = (end, sku) => (e.doEndereco(end).itens || []).find((x) => x.sku ===
 /* a marca fica no item e aparece em onde está o produto; só true marca */
 let r = def('A-01-01-01', 'M1', 30, true);
 assert.deepStrictEqual([r.item.master, item('A-01-01-01', 'M1').master, marcas('M1')], [true, true, ['A-01-01-01:30 📦']]);
-for (const torto of ['sim', 1, {}, false]) {
+for (const torto of ['sim', 1, {}, null]) {
   def('A-01-01-02', 'M9', 1, torto);
   assert.strictEqual('master' in item('A-01-01-02', 'M9'), false, JSON.stringify(torto));
 }
+/* (passo 3b) o "não" é resposta: fica no item (a contagem sem resposta é a de antes da pergunta: pendente) */
+def('A-01-01-02', 'M9', 1, false);
+assert.deepStrictEqual([item('A-01-01-02', 'M9').master, e.ondeEsta('M9').locais[0].master], [false, undefined], 'o não fica; onde está mostra só o sim');
 /* contar de novo sem a marca tira; com ela, volta; o "0" não guarda nada */
 def('A-01-01-01', 'M1', 30);
 assert.deepStrictEqual(marcas('M1'), ['A-01-01-01:30']);
@@ -113,4 +116,35 @@ assert.deepStrictEqual(marcasPc('C3'), ['H-03-01-01:10 📦5', 'H-03-01-02:15 �
 ok(e.separar({ endereco: 'H-03-01-01', sku: 'C3', qtd: 1, quem: 'adriano', agora: agora() }));
 assert.deepStrictEqual([marcasPc('C3')[0], 'por_caixa' in item('H-03-01-01', 'C3'), pcDe('C3')], ['H-03-01-01:9', false, 5], 'a última conhecida do produto continua');
 
-console.log('ok — 📦 caixa master fechada: a marca fica no item contado (só true), contar de novo sem ela tira, o 0 não guarda; o Mover leva pro destino sem o produto e só junta master com master; o Desfazer devolve; quantas peças em cada caixa (no item e a última conhecida do produto, o total em caixas inteiras, o Mover só com caixas inteiras, o Desfazer devolve a de antes)');
+/* ═══ 05/12 (passo 3b) — A RESPOSTA OBRIGATÓRIA: o "não" continua na separação e no Mover; a caixa aberta vira "não"; o sim que
+   ficou com caixas inteiras continua; com uma pendente, fica pendente ═══ */
+const resp = (end, sku) => { const it = item(end, sku); return it ? ('master' in it ? (it.master ? 'sim' : 'não') : 'pendente') + (it.por_caixa ? '/' + it.por_caixa : '') : 'nada'; };
+def('J-01-01-01', 'R1', 6, false);
+ok(e.separar({ endereco: 'J-01-01-01', sku: 'R1', qtd: 1, quem: 'adriano', agora: agora() }));
+assert.strictEqual(resp('J-01-01-01', 'R1'), 'não', 'a separação mantém o não');
+ok(comPc('J-01-01-02', 'R1', 30, 10));
+ok(e.separar({ endereco: 'J-01-01-02', sku: 'R1', qtd: 10, quem: 'adriano', agora: agora() }));
+assert.strictEqual(resp('J-01-01-02', 'R1'), 'sim/10', 'saiu uma caixa inteira: continua sim, com as peças por caixa');
+ok(e.separar({ endereco: 'J-01-01-02', sku: 'R1', qtd: 3, quem: 'adriano', agora: agora() }));
+assert.deepStrictEqual([resp('J-01-01-02', 'R1'), pcDe('R1')], ['não', 10], 'abriu uma caixa: não (a última conhecida do produto continua)');
+ok(comPc('J-01-01-03', 'R2', 20, 10)); ok(comPc('J-01-01-04', 'R2', 24, 12));
+ok(e.separar({ endereco: 'J-01-01-03', sku: 'R2', qtd: 10, quem: 'adriano', agora: agora() }));
+assert.strictEqual(pcDe('R2'), 12, 'a separação não muda a última conhecida do produto (a da posição é de outro lote)');
+def('J-01-01-05', 'R1', 4);
+ok(e.separar({ endereco: 'J-01-01-05', sku: 'R1', qtd: 1, quem: 'adriano', agora: agora() }));
+assert.strictEqual(resp('J-01-01-05', 'R1'), 'pendente', 'a pendente continua pendente');
+/* o Mover: o não vai pro destino sem o produto e junta com outro não; com uma pendente, fica pendente; a origem que abriu caixa
+   vira não */
+mov('J-01-01-01', 'J-02-01-01', 'R1', 2);
+assert.deepStrictEqual([resp('J-01-01-01', 'R1'), resp('J-02-01-01', 'R1')], ['não', 'não'], 'não → vazio');
+mov('J-01-01-01', 'J-02-01-01', 'R1', 1);
+assert.strictEqual(resp('J-02-01-01', 'R1'), 'não', 'não com não');
+mov('J-01-01-01', 'J-01-01-05', 'R1', 1);
+assert.strictEqual(resp('J-01-01-05', 'R1'), 'pendente', 'não com pendente: pendente');
+mov('J-01-01-05', 'J-02-01-02', 'R1', 1);
+assert.strictEqual(resp('J-02-01-02', 'R1'), 'pendente', 'pendente → vazio: pendente');
+ok(comPc('J-02-01-03', 'R3', 20, 10));
+mov('J-02-01-03', 'J-02-01-04', 'R3', 4);
+assert.deepStrictEqual([resp('J-02-01-03', 'R3'), resp('J-02-01-04', 'R3')], ['não', 'não'], 'meia caixa: os dois lados são não');
+
+console.log('ok — 📦 caixa master fechada: a marca fica no item contado (só true), contar de novo sem ela tira, o 0 não guarda; o Mover leva pro destino sem o produto e só junta master com master; o Desfazer devolve; quantas peças em cada caixa (no item e a última conhecida do produto, o total em caixas inteiras, o Mover só com caixas inteiras, o Desfazer devolve a de antes); a resposta obrigatória (o não fica, na separação e no Mover; a caixa aberta vira não; a pendente fica pendente)');

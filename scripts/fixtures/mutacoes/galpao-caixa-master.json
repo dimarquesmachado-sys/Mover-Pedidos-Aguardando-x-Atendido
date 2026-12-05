@@ -10,14 +10,14 @@
   {
    "nome": "m1 a contagem não guarda a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": ", o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP] && itemAntes",
+   "de": ", resp === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : resp === false ? { master: false } : {},\n      o[SEP] && itemAntes",
    "para": ",\n      o[SEP] && itemAntes"
   },
   {
    "nome": "m2 qualquer coisa marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP]",
-   "para": "o.master ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP]"
+   "de": "const resp = q > 0 && (o.master === true || o.master === false) ? o.master : undefined;",
+   "para": "const resp = q > 0 && (o.master === true || o.master === false) ? o.master : q > 0 && o.master ? true : undefined;"
   },
   {
    "nome": "m3 onde está o produto sem a marca",
@@ -28,8 +28,8 @@
   {
    "nome": "m4 o Mover não leva a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "acima ? { acima } : {}, master ? marcaMaster(origem) : {},\n      { contagem_em:",
-   "para": "acima ? { acima } : {},\n      { contagem_em:"
+   "de": "acima ? { acima } : {}, master ? marcaMaster(origem) : nao ? { master: false } : {},\n      { contagem_em:",
+   "para": "acima ? { acima } : {}, nao ? { master: false } : {},\n      { contagem_em:"
   },
   {
    "nome": "m5 o Mover junta master com peça solta",
@@ -40,50 +40,50 @@
   {
    "nome": "m6 a rota não passa a marca",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true, por_caixa: body.por_caixa }",
-   "para": "master: false, por_caixa: body.por_caixa }"
+   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }",
+   "para": "master: undefined, por_caixa: body.por_caixa }"
   },
   {
    "nome": "m7 a rota aceita qualquer coisa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true, por_caixa: body.por_caixa }",
-   "para": "master: !!body.master, por_caixa: body.por_caixa }"
+   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }",
+   "para": "master: body.master === false ? false : !!body.master, por_caixa: body.por_caixa }"
   },
   {
    "nome": "m8 o card de lançar não manda a marca",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)",
-   "para": "{}, dono(produto)"
+   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)",
+   "para": "master === false && qtd > 0 ? { master: false } : {}, dono(produto)"
   },
   {
    "nome": "m9 o card de lançar manda a marca no 0",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)",
-   "para": "master ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)"
+   "de": "  const master = qtd > 0 ? respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd')) : undefined;",
+   "para": "  const master = respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd'));"
   },
   {
    "nome": "m10 a Contagem Total não manda a marca",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master = !!(cx && cx.checked) && qtd > 0;",
-   "para": "master = false;"
+   "de": "  const master = resp === true, pc",
+   "para": "  const master = false, pc"
   },
   {
    "nome": "m11 a Contagem Total manda a marca no 0",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master = !!(cx && cx.checked) && qtd > 0;",
-   "para": "master = !!(cx && cx.checked);"
+   "de": "  const resp = qtd > 0 ? respostaMaster(s.querySelector('.qmaster'), s.querySelector('.qmasterN'), m) : undefined;",
+   "para": "  const resp = respostaMaster(s.querySelector('.qmaster'), s.querySelector('.qmasterN'), m);"
   },
   {
    "nome": "m12 o card de lançar não vem marcado",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(ja && ja.master ? ' checked' : '')",
-   "para": "''"
+   "de": "perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN')",
+   "para": "perguntaMaster('fMasterR', undefined, 'fMaster', 'fMasterN')"
   },
   {
    "nome": "m13 a Contagem Total não vem marcada",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(x.master ? ' checked' : '') + '> 📦 caixa master fechada</label>'",
-   "para": "'' + '> 📦 caixa master fechada</label>'"
+   "de": "perguntaMaster('qmr' + i, x.master)",
+   "para": "perguntaMaster('qmr' + i, undefined)"
   },
   {
    "nome": "m14 a posição sem o selo",
@@ -100,32 +100,32 @@
   {
    "nome": "m16 o lançar não lê a marcação",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master = !!($('fMaster') && $('fMaster').checked);",
-   "para": "master = false;"
+   "de": "  if (sim && sim.checked) return true;",
+   "para": "  if (false) return true;"
   },
   {
    "nome": "m17 a caixinha vira campo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "label.master-marca input[type=checkbox]{width:20px",
-   "para": "label.master-marca input.x{width:20px"
+   "de": ".master-marca input[type=radio]{width:20px",
+   "para": ".master-marca input.x{width:20px"
   },
   {
    "nome": "m18 no computador a marcação empurra o Salvar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .forma label.master-marca{order:1;flex:1 1 100%;margin-top:0}",
-   "para": "  .forma label.master-marca{margin-top:0}"
+   "de": "  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}",
+   "para": "  .forma .master-marca{margin-top:0}"
   },
   {
    "nome": "m19 no celular a marcação espremida do lado do campo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    .forma label.master-marca{order:0;flex:1 1 100%}",
-   "para": "    .forma label.master-marca{order:0}"
+   "de": "    .forma .master-marca{order:0;flex:1 1 100%}",
+   "para": "    .forma .master-marca{order:0}"
   },
   {
    "nome": "m20 a separação deixa a caixa master fechada",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "produto: undefined, master: undefined });",
-   "para": "produto: undefined });"
+   "de": "it.master === true && pcIt ? sobra % pcIt === 0 : undefined;",
+   "para": "it.master === true ? true : undefined;"
   },
   {
    "nome": "p1 o total que não fecha em caixas inteiras passa",
@@ -148,14 +148,14 @@
   {
    "nome": "p4 o item sem as peças por caixa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},",
-   "para": "Object.assign({ master: true }, {}) : {},"
+   "de": "resp === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {})",
+   "para": "resp === true ? Object.assign({ master: true }, {})"
   },
   {
    "nome": "p5 a última conhecida não guarda",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (pc) d.caixas[k] = { n: pc, em: quando, quem: texto(o.quem, 60) };",
-   "para": "    if (false) d.caixas[k] = { n: pc, em: quando, quem: texto(o.quem, 60) };"
+   "de": "    if (pc && !o[SEP]) d.caixas[k] =",
+   "para": "    if (false) d.caixas[k] ="
   },
   {
    "nome": "p6 o desfazer sem a caixa de antes",
@@ -184,8 +184,8 @@
   {
    "nome": "p10 a origem com caixa aberta continua master",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      if (pc && (origem.qtd - q) % pc) { delete",
-   "para": "      if (false) { delete"
+   "de": "      if (pc && (origem.qtd - q) % pc) { d.itens[de][k].master = false;",
+   "para": "      if (false) { d.itens[de][k].master = false;"
   },
   {
    "nome": "p11 onde está sem as peças por caixa",
@@ -214,8 +214,8 @@
   {
    "nome": "p15 a rota não passa as peças por caixa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true, por_caixa: body.por_caixa }",
-   "para": "master: body.master === true }"
+   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }",
+   "para": "master: body.master === true ? true : body.master === false ? false : undefined }"
   },
   {
    "nome": "p16 o produto sem a última conhecida",
@@ -226,14 +226,14 @@
   {
    "nome": "p17 o card de lançar manda sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && qtd > 0 && !pc) return;",
-   "para": "  if (false) return;"
+   "de": "  if (master && !pc) return;\n  await umEnvio",
+   "para": "  if (false) return;\n  await umEnvio"
   },
   {
    "nome": "p18 a Contagem Total manda sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !pc) return;",
-   "para": "  if (false) return;"
+   "de": "  if (master && !pc) return;\n  /* (03/12)",
+   "para": "  if (false) return;\n  /* (03/12)"
   },
   {
    "nome": "p19 a desta posição não vem",
@@ -274,20 +274,116 @@
   {
    "nome": "p25 o card de lançar sem as peças por caixa no pedido",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));",
-   "para": "Object.assign({ master: true }, {}) : {}, dono(produto)));"
+   "de": "Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0",
+   "para": "Object.assign({ master: true }, {}) : master === false && qtd > 0"
   },
   {
    "nome": "p26 a Contagem Total sem as peças por caixa no pedido",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master ? { master: true, por_caixa: pc } : {}, dono(x)));",
-   "para": "master ? { master: true } : {}, dono(x)));"
+   "de": "master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x)));",
+   "para": "master ? { master: true } : resp === false ? { master: false } : {}, dono(x)));"
   },
   {
    "nome": "p27 o card de lançar sem o campo ligado",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null);",
+   "de": "  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'));",
    "para": "  /* */"
+  },
+  {
+   "nome": "n1 o não não fica",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "resp === false ? { master: false } : {},\n      o[SEP]",
+   "para": "{},\n      o[SEP]"
+  },
+  {
+   "nome": "n2 a separação perde o não",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const resp = it.master === false ? false :",
+   "para": "const resp = it.master === false ? undefined :"
+  },
+  {
+   "nome": "n3 a separação de caixa inteira vira não",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "it.master === true && pcIt ? sobra % pcIt === 0 : undefined;",
+   "para": "it.master === true && pcIt ? false : undefined;"
+  },
+  {
+   "nome": "n4 o mover perde o não",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "acima ? { acima } : {}, master ? marcaMaster(origem) : nao ? { master: false } : {},",
+   "para": "acima ? { acima } : {}, master ? marcaMaster(origem) : {},"
+  },
+  {
+   "nome": "n5 o mover junta pendente como não",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const nao = !master && origem.master !== undefined && (!destino[k] || destino[k].master !== undefined);",
+   "para": "const nao = !master && origem.master !== undefined;"
+  },
+  {
+   "nome": "n6 o mover da pendente vira não",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const nao = !master && origem.master !== undefined && (!destino[k]",
+   "para": "const nao = !master && (!destino[k]"
+  },
+  {
+   "nome": "n7 a origem aberta vira pendente",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ d.itens[de][k].master = false; delete",
+   "para": "{ delete d.itens[de][k].master; delete"
+  },
+  {
+   "nome": "n8 a rota não passa o não",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "body.master === true ? true : body.master === false ? false : undefined",
+   "para": "body.master === true ? true : undefined"
+  },
+  {
+   "nome": "n9 sem responder vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  aviso(m, '⚠️ responda: está em 📦 caixa master fechada? (Sim ou Não)', 'erro');\n  return null;",
+   "para": "  return false;"
+  },
+  {
+   "nome": "n10 o Não não é lido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (nao && nao.checked) return false;",
+   "para": "  if (false) return false;"
+  },
+  {
+   "nome": "n11 o card de lançar não manda o não",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ": master === false && qtd > 0 ? { master: false } : {}, dono(produto)));",
+   "para": ": {}, dono(produto)));"
+  },
+  {
+   "nome": "n12 a Contagem Total não manda o não",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ": resp === false ? { master: false } : {}, dono(x)));",
+   "para": ": {}, dono(x)));"
+  },
+  {
+   "nome": "n13 o Não não esconde o campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (nao) nao.addEventListener('change', ver);",
+   "para": "  if (false) nao.addEventListener('change', ver);"
+  },
+  {
+   "nome": "n14 o Não de antes não vem marcado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(resp === false ? ' checked' : '') + '> Não</label></div>'",
+   "para": "'' + '> Não</label></div>'"
+  },
+  {
+   "nome": "n15 o Sim de antes não vem marcado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(resp === true ? ' checked' : '') + '> Sim</label>'",
+   "para": "'' + '> Sim</label>'"
+  },
+  {
+   "nome": "n16 o aviso de responder fica depois de responder",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (m && /^⚠️ responda/.test(m.textContent || '')) aviso(m, '');",
+   "para": ""
   }
  ]
 }

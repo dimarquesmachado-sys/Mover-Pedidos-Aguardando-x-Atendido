@@ -10,8 +10,8 @@
   {
    "nome": "a1 o sim do estoquista não fica no item",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP] && itemAntes",
-   "para": "      {}, o.master === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : {},\n      o[SEP] && itemAntes"
+   "de": "      acima ? { acima: Object.assign(acima, { quem: texto(o.quem, 60), quando }) } : {}, resp === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : resp === false ? { master: false } : {},\n      o[SEP] && itemAntes",
+   "para": "      {}, resp === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : resp === false ? { master: false } : {},\n      o[SEP] && itemAntes"
   },
   {
    "nome": "a2 o aviso fica sem quem e quando",
@@ -82,8 +82,8 @@
   {
    "nome": "r2 a rota não passa o acima",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, conta, agora: agora(), acima, master: body.master === true, por_caixa: body.por_caixa }, contaDaPosicao));",
-   "para": "quem, conta, agora: agora(), master: body.master === true, por_caixa: body.por_caixa }, contaDaPosicao));"
+   "de": "quem, conta, agora: agora(), acima, master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }, contaDaPosicao));",
+   "para": "quem, conta, agora: agora(), master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }, contaDaPosicao));"
   },
   {
    "nome": "l1 o Lançar não pergunta",
@@ -94,8 +94,8 @@
   {
    "nome": "l2 o sim não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));",
-   "para": "      master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : {}, dono(produto)));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));",
+   "para": "      master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));"
   },
   {
    "nome": "l3 a Contagem Total não pergunta",
@@ -106,8 +106,8 @@
   {
    "nome": "l4 o sim da Contagem Total não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true, por_caixa: pc } : {}, dono(x))"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x))"
   },
   {
    "nome": "l5 igual ao Bling pergunta",
