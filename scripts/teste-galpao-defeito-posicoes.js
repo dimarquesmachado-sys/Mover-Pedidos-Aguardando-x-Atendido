@@ -148,11 +148,11 @@ assert.deepStrictEqual(JSON.parse(fs.readFileSync(process.env.GALPAO_PLANTA_FILE
   const RE = require('../lib/checkout/rotas-enderecos');
   const conta = { minhas: { ok: true, itens: [] }, dela: { ok: true, itens: [] }, viz: 'ok' };
   const vizinha = () => (conta.viz === null ? null : { id: 'good', nome: 'GOOD', local: conta.viz === 'sem' ? null : { contadoNoPredio: (pr) => { conta.pedidoDela = pr; return conta.dela; } } });
-  const rodar = async (corpo, semPeca) => {
+  const rodar = async (corpo, semPeca, extra) => {
     let saida = null;
     const h = RE.criar(Object.assign({ prefixo: '/x', marca: { LOGO: 'l', PREFIXO: '/x', NOME: 'n' }, agora: () => T0 + 100, souAdmin: () => true, vizinha,
       json: (res, st, obj) => { saida = { st, obj }; }, readBody: async () => corpo, validarSessao: () => ({ nome: 'diego' }) },
-      semPeca ? {} : { contadoNoPredio: (pr) => { conta.pedidoMinhas = pr; return conta.minhas; } }));
+      semPeca ? {} : { contadoNoPredio: (pr) => { conta.pedidoMinhas = pr; return conta.minhas; } }, extra || {}));
     await h({ headers: {} }, {}, new URL('http://h/x/enderecos-planta-mudar'), 'POST');
     return saida;
   };
@@ -190,6 +190,34 @@ assert.deepStrictEqual(JSON.parse(fs.readFileSync(process.env.GALPAO_PLANTA_FILE
   conta.minhas = { ok: true, itens: [{ endereco: 'A-05-03-01', sku: 'LIXA-80', qtd: 5 }] };
   s = await rodar({ acao: 'defeito', codigo: 'A-05', defeito: true });
   assert.deepStrictEqual([s.st, /^o A-05 tem produto contado \(A-05-03-01 LIXA-80 ×5\)/.test(s.obj.erro), P.ehDefeito('A-05-03-01')], [409, true, false], 'o prédio inteiro: o prédio todo vazio');
+  /* Codex #1133 (P1): o NÍVEL QUE VIRA CHAPA não junta entre as contas — com o A-05-02-02 de defeito e produto contado nele, juntar
+     no A-05-02-01 (estoque bom) passava o defeito pro GERAL calado. Com produto na outra conta (desta empresa ou da vizinha):
+     409, nada juntado, a planta igual; vazia, a chapa segue; sem conferir, não muda */
+  { const juntados = [];
+    const juntar = { juntarPosicoes: (o) => { if (!o.conferir) juntados.push(o); return { ok: true, juntados: [] }; } };
+    conta.viz = null;
+    P.mudar({ acao: 'defeito', codigo: 'A-05-02-01', defeito: false }, 'Diego', T0 + 150);   /* (só o 02 de defeito) */
+    assert.ok(P.ehDefeito('A-05-02-02') && !P.ehDefeito('A-05-02-01'), 'o nível 02 do A-05 mistura as contas');
+    conta.minhas = { ok: true, itens: [{ endereco: 'A-05-02-02', sku: 'DEF-1', qtd: 3 }, { endereco: 'A-05-03-01', sku: 'LIXA-80', qtd: 5 }] };
+    s = await rodar({ acao: 'chapa', codigo: 'A-05', nivel: 2, chapa: true }, false, juntar);
+    assert.deepStrictEqual([s.st, s.obj.contado, juntados.length, P.predio('A-05').chapas], [409, [{ endereco: 'A-05-02-02', sku: 'DEF-1', qtd: 3 }], 0, undefined], 'produto de defeito no 02: não junta no 01 (nem muda a planta)');
+    assert.strictEqual(s.obj.erro, 'o nível 02 do A-05 mistura área de defeito e estoque bom, e tem produto contado na outra conta (A-05-02-02 DEF-1 ×3) — juntar no A-05-02-01 passaria de uma conta pra outra: apague (🗑️) o que está lá e conte de novo no lugar certo antes de virar chapa (nada foi mudado)');
+    conta.viz = 'ok'; conta.minhas = { ok: true, itens: [] }; conta.dela = { ok: true, itens: [{ endereco: 'A-05-02-02', sku: 'G9', qtd: 1 }] };
+    s = await rodar({ acao: 'chapa', codigo: 'A-05', nivel: 2, chapa: true }, false, Object.assign({}, juntar));
+    assert.deepStrictEqual([s.st, s.obj.contado[0].empresa, juntados.length], [409, 'GOOD', 0], 'da vizinha também segura');
+    conta.viz = 'sem';
+    s = await rodar({ acao: 'chapa', codigo: 'A-05', nivel: 2, chapa: true }, false, juntar);
+    assert.deepStrictEqual([s.st, /^não consegui conferir o que está contado no nível 02 do A-05 \(o WMS da GOOD não está no ar\)/.test(s.obj.erro), juntados.length, P.predio('A-05').chapas], [409, true, 0, undefined], 'sem conferir, não muda');
+    /* a outra conta vazia (o produto está só no 01, da mesma conta dele): a chapa segue */
+    conta.viz = null; conta.minhas = { ok: true, itens: [{ endereco: 'A-05-02-01', sku: 'BOM', qtd: 2 }] };
+    s = await rodar({ acao: 'chapa', codigo: 'A-05', nivel: 2, chapa: true }, false, juntar);
+    assert.deepStrictEqual([s.st, s.obj.ok, P.predio('A-05').chapas, juntados.length], [200, true, [2], 1], 'a outra conta vazia: vira chapa (e junta como sempre)');
+    P.mudar({ acao: 'chapa', codigo: 'A-05', nivel: 2, chapa: false }, 'Diego', T0 + 200);
+    /* o nível todo de uma conta só: segue como antes (sem a conferência extra) */
+    conta.minhas = { ok: true, itens: [{ endereco: 'A-05-04-02', sku: 'X', qtd: 1 }] };
+    s = await rodar({ acao: 'chapa', codigo: 'A-05', nivel: 4, chapa: true }, false, { juntarPosicoes: (o) => { if (!o.conferir) juntados.push(o); return { ok: true, juntados: o.conferir ? [{ sku: 'X', chave: 'X', de: 'A-05-04-02', qtd: 1 }] : [{ sku: 'X', chave: 'X', de: 'A-05-04-02', qtd: 1 }] }; } });
+    assert.deepStrictEqual([s.st, juntados.length, P.predio('A-05').chapas], [200, 2, [4]], 'uma conta só: junta como sempre');
+    P.mudar({ acao: 'chapa', codigo: 'A-05', nivel: 4, chapa: false }, 'Diego', T0 + 201); }
   fs.rmSync(dir, { recursive: true, force: true });
   _fim = true;
   console.log('ok — área de defeito em posições: marcar e desmarcar uma a uma (com quem e quando, só com a posição vazia nas empresas do galpão), o prédio inteiro leva as marcas, a que sai da planta continua de defeito, e as telas mostram');

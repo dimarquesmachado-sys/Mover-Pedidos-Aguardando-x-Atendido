@@ -119,6 +119,24 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "else defs.push(...(p.defeitoPos || []));",
    "para": "else defs.push();"
+  },
+  {
+   "nome": "n20 a chapa junta entre as contas (Codex #1133)",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          if (outraConta.length) {\n",
+   "para": "          if (false) {\n"
+  },
+  {
+   "nome": "n21 a chapa não acha o produto da outra conta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "            const aqui = cnt.itens.filter((x) => outraConta.indexOf(x.endereco) >= 0);",
+   "para": "            const aqui = cnt.itens.filter((x) => outraConta.indexOf(x.endereco) < 0 && false);"
+  },
+  {
+   "nome": "n22 a chapa junta sem conseguir conferir a outra conta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "            if (!cnt.ok) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no nível '",
+   "para": "            if (false) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no nível '"
   }
  ]
 }
