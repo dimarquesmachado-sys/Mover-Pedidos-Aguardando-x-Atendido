@@ -92,14 +92,8 @@
   {
    "nome": "g8 o bipe passa do que falta na posição",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (!ja && q > restaDe(p))",
-   "para": "if (!ja && q > restaDe(p) + 99)"
-  },
-  {
-   "nome": "g9 a repetição conta de novo na lista",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!ja) {   /* (a repetição",
-   "para": "    if (true) {   /* (a repetição"
+   "de": "    if (q > restaDe(p)) return",
+   "para": "    if (q > restaDe(p) + 99) return"
   },
   {
    "nome": "g10 o bipe sem envio",
@@ -110,8 +104,8 @@
   {
    "nome": "g11 bipe novo em lista fechada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (!ja && !aberta(l)) {",
-   "para": "if (false) {"
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro }; }\n    if (q > restaDe(p))",
+   "para": "    if (q > restaDe(p))"
   },
   {
    "nome": "g12 a lista nunca conclui",
@@ -154,6 +148,36 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "    ln.sem_posicao += nova.sem_posicao;\n",
    "para": ""
+  },
+  {
+   "nome": "s8 a separação entra no Desfazer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep) esquecerDesfazer(d, k);",
+   "para": "    if (false) esquecerDesfazer(d, k);"
+  },
+  {
+   "nome": "s9 a separação não encerra o desfazer guardado do produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep) esquecerDesfazer(d, k);",
+   "para": "    if (sep) void 0;"
+  },
+  {
+   "nome": "g20 o bipe que a lista já contou passa de novo pela contagem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (ja) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "g21 o mesmo envio com outra quantidade passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (ja.q !== q) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "g22 a lista aberta velha sai do arquivo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "todas.filter((x) => d.listas[x].estado === 'aberta').concat(fechadas)",
+   "para": "fechadas"
   }
  ]
 }

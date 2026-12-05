@@ -65,7 +65,9 @@ separar outra vez o que já saiu da posição.
 
 **O bipe**: a posição, depois o produto, e a quantidade. Só vale posição que está na linha daquele produto (outra é
 recusada — a lista é que diz de onde). A peça sai da posição como uma **contagem daquela posição** (`lib/galpao-estoque`,
-tipo `separacao`): o que tinha menos o que saiu, com a foto do Bling da hora, o 🕘 Histórico e o ↩️ Desfazer de sempre.
+tipo `separacao`): o que tinha menos o que saiu, com a foto do Bling da hora e o 🕘 Histórico. Ela NÃO entra no ↩️
+Desfazer (desfazer só a contagem devolveria a peça com a lista contando ela como pega): a correção de um bipe errado é
+contar a posição de novo — o desfazer pela própria lista fica pra depois.
 Por que contagem e não "saída": a aprovação compara o contado com o Bling DA HORA DA CONTAGEM; uma saída que não
 renova essa foto faria a aprovação lançar de novo, no Bling, uma baixa que a NF já deu. Como contagem nova, a conta da
 aprovação continua certa sem mudar uma linha dela (o pedido ainda na fila do checkout deixa o produto pra conferir um a

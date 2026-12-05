@@ -4,8 +4,9 @@
    O dono: a lista de separação "precisa começar a vir com a localização exata de onde tirar o produto … pegar de onde tem
    menos primeiro … nunca pegar da área defeito … não deixa 2 pessoas pegarem coisas da mesma lista ao mesmo tempo. Ok
    reservando na posição". Com as peças de produção (lib/galpao-estoque e lib/galpao-separacao, arquivos temporários):
-     A. o `separar` da contagem: a peça sai da posição como uma CONTAGEM dela (foto nova do Bling, 🕘 Histórico, ↩️
-        Desfazer); nunca mais do que tem; a repetição do envio não tira duas vezes;
+     A. o `separar` da contagem: a peça sai da posição como uma CONTAGEM dela (foto nova do Bling, 🕘 Histórico); NÃO entra
+        no ↩️ Desfazer (Codex #1137 — a lista continuaria contando a peça que voltou); nunca mais do que tem; a repetição do
+        envio não tira duas vezes;
      B. a lista: de onde tem MENOS, fora a área de defeito, menos o reservado por outra lista; o que não couber, sem posição;
         o pedido entra numa lista uma vez só; planta que não lê não faz lista;
      C. o bipe: só a posição da linha, no máximo o que falta ali; a repetição não conta duas vezes; a lista fecha sozinha;
@@ -58,11 +59,14 @@ assert.strictEqual(onde('LIXA-80'), 'A-01-01-01:3', 'nada disso mexeu');
 /* a aprovação travando o produto: não separa */
 assert.strictEqual(e.travar('lixa-80'), true);
 try { assert.strictEqual(e.separar({ endereco: 'A-01-01-01', sku: 'lixa-80', qtd: 1, quem: 'maria' }).travado, true); } finally { e.soltar('lixa-80'); }
-/* o ↩️ Desfazer de sempre: volta o que tinha */
-{ const l = e.desfaziveisDe('maria').lista;
-  assert.deepStrictEqual([l[0].tipo, l[0].qtd, l[0].lista], ['separacao', 2, 'L1']);
-  ok(e.desfazer({ quem: 'maria', id: l[0].id, agora: agora() }));
-  assert.strictEqual(onde('LIXA-80'), 'A-01-01-01:5', 'desfeito: voltou a 5'); }
+/* NÃO entra no ↩️ Desfazer (Codex #1137: desfazer só a contagem devolveria a peça com a lista contando ela como pega) — e,
+   como todo lançamento no produto, encerra o desfazer guardado dele (a contagem do joao) */
+assert.deepStrictEqual([e.desfaziveisDe('maria').lista, e.desfaziveisDe('joao').lista.filter((x) => /lixa/i.test(x.sku))], [[], []]);
+{ const id = e.historico({}).linhas.find((x) => x.tipo === 'separacao').id;
+  assert.strictEqual(e.desfazer({ quem: 'maria', id, agora: agora() }).ok, false, 'nem pelo id'); }
+/* a correção de um bipe errado é contar a posição de novo */
+ok(e.definir({ endereco: 'A-01-01-01', sku: 'lixa-80', qtd: 5, quem: 'joao', agora: agora() }));
+assert.strictEqual(onde('LIXA-80'), 'A-01-01-01:5');
 /* tirou tudo: a posição fica sem o produto, como um "não está aqui" (contado zero, com a foto da hora) */
 ok(e.definir({ endereco: 'A-01-01-02', sku: 'disco', qtd: 2, quem: 'joao', agora: agora() }));
 r = ok(e.separar({ endereco: 'A-01-01-02', sku: 'disco', qtd: 2, quem: 'maria', agora: agora() }));
@@ -108,7 +112,13 @@ assert.deepStrictEqual([r.separado, r.lancamento.lista, onde('P1'), r.lista.a_pe
 assert.ok(!('envios' in r.lista.linhas[0].pegar[0]), 'os envios lembrados não saem');
 /* a resposta se perdeu: o mesmo bipe de novo não tira nem conta de novo */
 r = ok(bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 2, envio: 'bip-l1-00001' }));
-assert.deepStrictEqual([r.repetido, onde('P1'), r.lista.a_pegar], [true, 'B-01-01-01:5 C-01-01-01:10 J-13-01-01:1', 5]);
+assert.deepStrictEqual([r.repetido, r.separado, onde('P1'), r.lista.a_pegar], [true, 2, 'B-01-01-01:5 C-01-01-01:10 J-13-01-01:1', 5]);
+/* Codex #1137 (P1): a memória de envios da contagem é mais curta que a da lista — passada ela, o bipe que a lista já contou
+   continua sem tirar de novo (a lista responde, sem passar pela contagem); o mesmo envio com outra quantidade é recusado */
+{ const dE = JSON.parse(fs.readFileSync(arqE, 'utf8')); dE.envios = {}; fs.writeFileSync(arqE, JSON.stringify(dE)); }
+r = ok(bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 2, envio: 'bip-l1-00001' }));
+assert.deepStrictEqual([r.repetido, onde('P1'), r.lista.a_pegar, (r.locais || []).length], [true, 'B-01-01-01:5 C-01-01-01:10 J-13-01-01:1', 5, 3], 'a contagem esqueceu: a lista lembra');
+assert.deepStrictEqual(bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 1, envio: 'bip-l1-00001' }).erro, 'este envio já foi usado em outro bipe — atualize a lista e bipe de novo');
 assert.deepStrictEqual(bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 1, envio: 'bip-l1-00002' }).erro, 'desta posição já foi tudo o que a lista mandava');
 /* a contagem mudou depois da lista (recontaram 1 onde a lista manda tirar 4): a contagem recusa, a lista não conta */
 contar('B-01-01-01', 'P1', 1);
@@ -178,6 +188,16 @@ assert.deepStrictEqual([s.encerrar({ id: L2.id }).erro, s.cancelar({ id: L1.id }
   assert.ok(ls[0].aberta && ls.slice(1).every((x) => !x.aberta), JSON.stringify(ls.map((x) => [x.id, x.estado])));
   assert.strictEqual(new Set(ls.map((x) => x.id)).size, ls.length); }
 
+/* ═══ G — o que sai do arquivo (Codex #1137): a fechada de mais de 30 dias sai; a ABERTA fica sempre, por mais velha que
+   seja (cortar soltaria a reserva e os pedidos dela no meio da separação) ═══ */
+{ const arqV = path.join(dir, 'velhas.json'), sv = GS.criar({ arquivo: arqV, estoque: e, ehDefeito });
+  contar('E-01-01-01', 'V1', 9);
+  const A = ok(sv.criarLista({ pedidos: [ped(301, [{ sku: 'V1', qtd: 1 }])], quem: 'ana', agora: T0 })).lista;
+  const F = ok(sv.criarLista({ pedidos: [ped(302, [{ sku: 'V1', qtd: 1 }])], quem: 'ana', agora: T0 + 1000 })).lista;
+  ok(sv.cancelar({ id: F.id, quem: 'ana', agora: T0 + 2000 }));
+  ok(sv.criarLista({ pedidos: [ped(303, [{ sku: 'V1', qtd: 1 }])], quem: 'ana', agora: T0 + 40 * 86400000 }));
+  assert.deepStrictEqual([sv.ver({ id: A.id }).ok, sv.ver({ id: F.id }).st, sv.reservas().reservas['E-01-01-01|V1']], [true, 404, 2], 'a aberta de 40 dias fica (e reserva); a fechada sai'); }
+
 /* ═══ F — arquivo que não lê não vira "sem listas" ═══ */
 { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');
   const sr = GS.criar({ arquivo: ruim, estoque: e, ehDefeito });
@@ -185,4 +205,4 @@ assert.deepStrictEqual([s.encerrar({ id: L2.id }).erro, s.cancelar({ id: L1.id }
     [false, false, 500, '{ quebrado'], 'nada foi gravado por cima');
   assert.throws(() => GS.criar({ arquivo: ruim, estoque: e }), /falta/); }
 
-console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, desfazer, sem tirar duas vezes); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar e o arquivo ilegível');
+console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar e o arquivo ilegível');
