@@ -216,7 +216,7 @@
   {
    "nome": "t24 no quadro largo o nome numa linha só (cortado)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      .item.com-formas .nome{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
+   "de": "      .item.com-formas .nome{grid-column:2/8;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
    "para": ""
   },
   {
