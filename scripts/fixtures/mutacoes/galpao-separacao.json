@@ -74,13 +74,13 @@
   {
    "nome": "g5 a posição marcada pra recontar entra",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (marca && !(String(l.contado_em || '') > String(marca.em))) continue;",
+   "de": "      if (marca && !(String(ct.contagens[l.endereco] || '') > String(marca.em))) continue;",
    "para": "      void marca;"
   },
   {
    "nome": "g6 recontar não solta a marca",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (marca && !(String(l.contado_em || '') > String(marca.em))) continue;",
+   "de": "if (marca && !(String(ct.contagens[l.endereco] || '') > String(marca.em))) continue;",
    "para": "if (marca) continue;"
   },
   {
@@ -104,8 +104,8 @@
   {
    "nome": "g11 bipe novo em lista fechada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro }; }\n    if (q > restaDe(p))",
-   "para": "    if (q > restaDe(p))"
+   "de": "      if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro }; }\n      if (q > restaDe(p))",
+   "para": "      if (q > restaDe(p))"
   },
   {
    "nome": "g12 a lista nunca conclui",
@@ -178,6 +178,84 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "todas.filter((x) => d.listas[x].estado === 'aberta').concat(fechadas)",
    "para": "fechadas"
+  },
+  {
+   "nome": "g23 o mover conta como recontagem (a origem)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "contado_em: quando, contado_por: quem, contagem_em: cOrig });",
+   "para": "contado_em: quando, contado_por: quem });"
+  },
+  {
+   "nome": "g24 a separação conta como recontagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o[SEP] && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "g25 a lista olha o contado_em (que o mover muda)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "String(ct.contagens[l.endereco] || '')",
+   "para": "String(l.contado_em || '')"
+  },
+  {
+   "nome": "g26 o bipe não reconfere a área de defeito",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (def !== false) return { ok: false, st: 409, defeito:",
+   "para": "    if (false) return { ok: false, st: 409, defeito:"
+  },
+  {
+   "nome": "g27 planta ilegível no bipe vira não é defeito",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "try { def = ehDefeito(p.endereco); } catch (e) { def = null; }",
+   "para": "try { def = ehDefeito(p.endereco); } catch (e) { def = false; }"
+  },
+  {
+   "nome": "g28 a quantidade quebrada é reservada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!ln.chave || ln.fracionada) { ln.sem_posicao",
+   "para": "if (!ln.chave) { ln.sem_posicao"
+  },
+  {
+   "nome": "g29 o número quebrado passa por inteiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(Number.isInteger(v) ? v : NaN)",
+   "para": "v"
+  },
+  {
+   "nome": "g30 o bipe não fica em andamento antes de tirar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      p.pendentes = (p.pendentes || []).concat([{ e: envio, q }]);\n      if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);   /* (nada foi tirado) */\n",
+   "para": ""
+  },
+  {
+   "nome": "g31 o em andamento deixa cancelar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.pegou > 0 || emAndamento(p) > 0",
+   "para": "p.pegou > 0"
+  },
+  {
+   "nome": "g32 o em andamento não conta no que falta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "- p.falta - emAndamento(p)",
+   "para": "- p.falta"
+  },
+  {
+   "nome": "g33 o em andamento que não gravou tira mesmo assim",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);   /* (nada foi tirado) */",
+   "para": "      gravar(d, agora);"
+  },
+  {
+   "nome": "g34 a repetição do em andamento passa pela conta de novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!pend) {   /* (o bipe EM ANDAMENTO",
+   "para": "    if (true) {   /* (o bipe EM ANDAMENTO"
+  },
+  {
+   "nome": "g35 a recusa da contagem deixa o bipe em andamento",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      tirarPendente(); gravar(d, agora);\n",
+   "para": ""
   }
  ]
 }
