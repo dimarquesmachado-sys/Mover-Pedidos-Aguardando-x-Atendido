@@ -223,7 +223,22 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
   const H = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
   /* (dentro do semTeclado, a última coisa dele — o que vem antes muda com o tempo) */
   { const i0 = H.indexOf('function semTeclado(c){'), corpo = H.slice(i0, H.indexOf('\n}\n', i0) + 2);
-    assert.ok(i0 > 0 && corpo.endsWith("\n  if (typeof botaoCamera === 'function') botaoCamera(c);\n}"), 'todo campo de bipar'); }
+    assert.ok(i0 > 0 && corpo.endsWith("\n  if (typeof botaoCamera === 'function') cameraNoFim(c, botaoCamera(c));\n}"), 'todo campo de bipar'); }
+  /* 05/12 — o dono: "Não deixa a câmera embaixo, mas à direita da caixinha … Bem no fim da caixinha": o campo que é a linha
+     inteira de um rótulo (o destino do ➡️ Mover) e o 📷 vão numa linha só deles; o que já está numa linha com botões, não */
+  { const i0 = H.indexOf('function cameraNoFim(c, bt){'), fn = vm.runInNewContext('(' + H.slice(i0, H.indexOf('\n}\n', i0) + 2) + ')',
+      { document: { createElement: (t) => ({ tagName: t.toUpperCase(), filhos: [], appendChild(e) { this.filhos.push(e); e.parentNode = this; } }) } });
+    const pai = (tag) => ({ tagName: tag, antes: [], insertBefore(n, ref) { this.antes.push([n, ref]); n.parentNode = this; } });
+    const rot = pai('LABEL'), c = { parentNode: rot }, bt = { b: 1 };
+    fn(c, bt);
+    assert.deepStrictEqual([rot.antes.length, rot.antes[0][0].className, rot.antes[0][1] === c, rot.antes[0][0].filhos[0] === c, rot.antes[0][0].filhos[1] === bt], [1, 'campo-cam', true, true, true], 'o campo e o 📷 numa linha, no lugar do campo');
+    const linha = pai('DIV'), c2 = { parentNode: linha };
+    fn(c2, bt); const rot3 = pai('LABEL'); fn({ parentNode: rot3 }, null);
+    assert.deepStrictEqual([linha.antes.length, rot3.antes.length], [0, 0], 'na linha com botões, ou sem o 📷 (no computador), nada muda');
+    assert.ok(H.includes('  .campo-cam{display:flex;align-items:center;margin-top:5px}\n  .campo-cam input,.forma label.quem .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}'), 'o campo encolhe o que o 📷 precisa'); }
+  /* 05/12 — o dono: "esses 2 dropdown … pra celular … caberiam lado a lado": o prédio e a posição do destino, meio a meio (no celular) */
+  { const i0 = H.indexOf('    .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}'), i1 = H.indexOf('    .forma label.escolha select{width:calc(50% - 4px);vertical-align:top;padding-left:8px;padding-right:4px}');
+    assert.ok(i0 > 0 && i1 > i0 && H.lastIndexOf('@media (max-width:600px){', i1) > H.lastIndexOf('\n  }\n', i1), 'depois da regra do celular, dentro dela'); }
   assert.ok(H.includes("  if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });") &&
     H.includes("  if (typeof botaoCamera === 'function') botaoCamera(qc, { somar: true, depoisDe: qc.closest('label') });"), 'as quantidades');
   assert.ok(H.includes('    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}\n'), 'no celular estreito a linha do Lançar quebra em vez de vazar da tela');

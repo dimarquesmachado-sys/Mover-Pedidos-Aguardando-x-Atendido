@@ -165,7 +165,7 @@
   {
    "nome": "h1 os campos de bipar sem o 📷",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (typeof botaoCamera === 'function') botaoCamera(c);\n",
+   "de": "  if (typeof botaoCamera === 'function') cameraNoFim(c, botaoCamera(c));\n",
    "para": ""
   },
   {
@@ -299,6 +299,42 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": " .lancar-acao{flex-wrap:wrap}\n",
    "para": "\n"
+  },
+  {
+   "nome": "k1 o 📷 do Mover volta pra baixo do campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (typeof botaoCamera === 'function') cameraNoFim(c, botaoCamera(c));\n",
+   "para": "  if (typeof botaoCamera === 'function') botaoCamera(c);\n"
+  },
+  {
+   "nome": "k2 o campo da linha com botões também vira linha nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!bt || !c.parentNode || c.parentNode.tagName !== 'LABEL') return;",
+   "para": "  if (!bt || !c.parentNode) return;"
+  },
+  {
+   "nome": "k3 a linha sem o 📷",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  linha.appendChild(c);\n  linha.appendChild(bt);",
+   "para": "  linha.appendChild(c);"
+  },
+  {
+   "nome": "k4 no computador (sem 📷) a linha nasce igual",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!bt || !c.parentNode ||",
+   "para": "  if (!c.parentNode ||"
+  },
+  {
+   "nome": "k5 o campo não encolhe pro 📷",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .campo-cam input,.forma label.quem .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}",
+   "para": "  .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}"
+  },
+  {
+   "nome": "k6 os dois da lista um embaixo do outro no celular",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    .forma label.escolha select{width:calc(50% - 4px);vertical-align:top;padding-left:8px;padding-right:4px}\n",
+   "para": ""
   }
  ]
 }

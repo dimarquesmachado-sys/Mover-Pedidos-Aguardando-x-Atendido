@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapeamento de Estoque · {{AREA}} · {{NOME}}</title>
 <!--
-  LOCALIZAÇÃO (30/11/2026) · build l68 (05/12: 📦 "Caixa master fechada? Sim / Não" — obrigatório em toda contagem com peça; já vem com a resposta de antes desta posição)
+  LOCALIZAÇÃO (30/11/2026) · build l69 (05/12: no ➡️ Mover do celular, o 📷 do destino à direita do campo, no fim dele, e o prédio e a posição lado a lado)
+  l68: (05/12: 📦 "Caixa master fechada? Sim / Não" — obrigatório em toda contagem com peça; já vem com a resposta de antes desta posição)
   l67: (05/12: 📦 quantas peças em cada caixa master — na contagem com a marca, preenchido com a última conhecida; o total fecha em caixas inteiras)
   l66: (05/12: o código que está nas DUAS empresas — a tela pergunta de quem é a peça, nunca escolhe pelo login)
   l65: (05/12: 📦 caixa master fechada — a marcação no lançamento da contagem e o selo na posição e no produto)
@@ -262,6 +263,9 @@
   .forma button{padding:10px 14px;font-size:14px}
   .forma button:not(.principal){border-color:var(--campo-borda)}
   .forma .msg{flex-basis:100%;margin-top:0} .forma .msg:empty{display:none}
+  /* 05/12 — o 📷 no fim do campo do destino do ➡️ Mover (cameraNoFim): o campo encolhe o que o 📷 precisa, na mesma linha */
+  .campo-cam{display:flex;align-items:center;margin-top:5px}
+  .campo-cam input,.forma label.quem .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}
   /* fora dos quadros: o ➡️ Mover fechado (contorno amarelo, pra se ver que é botão) e o 🗑️ */
   .formas{gap:8px}
   .formas>button{align-self:center;padding:6px 11px;font-size:13px}
@@ -529,6 +533,9 @@
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
     .forma input,.forma input.qm{width:100%}
     .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}
+    /* 05/12 — o dono: "esses 2 dropdown um em cima e outro embaixo, pra celular … caberiam lado a lado … metade de 1 no lado
+       esquerdo e na outra metade o outro dropdown à direita. Economiza espaço": o prédio e a posição do destino, meio a meio */
+    .forma label.escolha select{width:calc(50% - 4px);vertical-align:top;padding-left:8px;padding-right:4px}
     .forma .master-marca{order:0;flex:1 1 100%} .forma .master-marca label{flex:none}   /* (05/12: no celular, a 📦 pergunta numa linha só dela, entre o campo e o Salvar) */
     .forma label.por-caixa{order:0;flex:1 1 100%} .forma label.por-caixa input{width:64px}   /* (e as peças por caixa embaixo dela) */
     .formas>button{flex:1 1 100%}
@@ -1001,7 +1008,18 @@ function semTeclado(c){
   /* 03/12 — voltou pro campo com o último bipado ainda nele: seleciona tudo (o próximo bipe entra no lugar) */
   c.addEventListener('focus', () => { if (c.dataset.lido && c.value === c.dataset.lido) setTimeout(() => { if (document.activeElement === c) c.select(); }, 0); });
   /* 03/12 — e o 📷: a câmera do celular como leitor (camera-galpao.js — só no celular) */
-  if (typeof botaoCamera === 'function') botaoCamera(c);
+  if (typeof botaoCamera === 'function') cameraNoFim(c, botaoCamera(c));
+}
+/* 05/12 — o 📷 do campo que ocupa a linha inteira de um rótulo (o destino do ➡️ Mover) fica À DIREITA dele, no fim (o dono: "Não
+   deixa a câmera embaixo, mas à direita da caixinha de pesquisa. Assim ganha espaço. Bem no fim da caixinha"): o campo e o 📷
+   vão numa linha só deles, dentro do rótulo. O campo que já está numa linha com botões (achar, o produto da posição) fica como está */
+function cameraNoFim(c, bt){
+  if (!bt || !c.parentNode || c.parentNode.tagName !== 'LABEL') return;
+  const linha = document.createElement('span');
+  linha.className = 'campo-cam';
+  c.parentNode.insertBefore(linha, c);
+  linha.appendChild(c);
+  linha.appendChild(bt);
 }
 function msg(el, t, tipo){ const m = $(el); m.textContent = t || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
