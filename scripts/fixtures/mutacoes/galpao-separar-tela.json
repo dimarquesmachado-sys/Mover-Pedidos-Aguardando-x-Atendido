@@ -109,8 +109,8 @@
   {
    "nome": "t18 o Bling que falhou não é dito",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;\n",
-   "para": ""
+   "de": "    else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;\n    if (r.lista) mostrarLista(r.lista);\n    const tipo = r.lista_sem_gravar",
+   "para": "    if (r.lista) mostrarLista(r.lista);\n    const tipo = r.lista_sem_gravar"
   },
   {
    "nome": "r1 a tela com o ✅ Aprovar pra todo mundo",
@@ -187,8 +187,8 @@
   {
    "nome": "c7 a lista concluída com aviso dita como ok",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista);",
-   "para": "dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista);"
+   "de": "dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista); return true; }",
+   "para": "dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista); return true; }"
   },
   {
    "nome": "c8 a etiqueta conferida no meio de um bipe",
@@ -217,26 +217,26 @@
   {
    "nome": "e1 o 5xx ou a resposta sem corpo diz 'não tirou' e troca o código",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));",
-   "para": "const semSaber = e.semRede;"
+   "de": "const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));\n    const naPessoa",
+   "para": "const semSaber = e.semRede;\n    const naPessoa"
   },
   {
    "nome": "e2 o 5xx com o corpo vira decisão",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(!e.resposta || e.status >= 500));",
-   "para": "(!e.resposta));"
+   "de": "(!e.resposta || e.status >= 500));\n    const naPessoa",
+   "para": "(!e.resposta));\n    const naPessoa"
   },
   {
    "nome": "e3 a resposta sem o corpo vira decisão",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(!e.resposta || e.status >= 500));",
-   "para": "(e.status >= 500));"
+   "de": "(!e.resposta || e.status >= 500));\n    const naPessoa",
+   "para": "(e.status >= 500));\n    const naPessoa"
   },
   {
    "nome": "e4 a sessão que caiu vira 'não dá pra saber'",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "const semSaber = e.semRede || (e.status !== 401 && (",
-   "para": "const semSaber = e.semRede || (("
+   "de": "const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));\n    const naPessoa",
+   "para": "const semSaber = e.semRede || ((!e.resposta || e.status >= 500));\n    const naPessoa"
   },
   {
    "nome": "e5 o erro da sessão sem o status",
@@ -355,8 +355,8 @@
   {
    "nome": "b3s6 a lista sem o 📦 da posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '');",
-   "para": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '');"
+   "de": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '') +",
+   "para": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') +"
   },
   {
    "nome": "b3s7 com a aberta, o texto longo (quebra em 320)",
@@ -517,7 +517,7 @@
   {
    "nome": "s20 o produto todo separado da posição sem o verde",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    const tudo = !p.resta && !p.falta && p.pegou >= p.qtd;",
+   "de": "    const tudo = !p.resta && !p.falta && p.pegou >= p.qtd && !p.caixa_aberta;",
    "para": "    const tudo = false;"
   },
   {
@@ -733,7 +733,7 @@
   {
    "nome": "o10 os dois 📷 verdes",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  #bipe[data-vez=\"pos\"] #fPos+button.bt-cam,#bipe[data-vez=\"prod\"] #fProd+button.bt-cam{border-color:var(--confere)}\n",
+   "de": "  #bipe[data-vez=\"pos\"] #fPos+button.bt-cam,#bipe[data-vez=\"prod\"] #fProd+button.bt-cam,#bipe[data-vez=\"solta\"] #fSolta+button.bt-cam{border-color:var(--confere)}\n",
    "para": "  #bipe button.bt-cam{border-color:var(--confere)}\n"
   },
   {
@@ -769,7 +769,7 @@
   {
    "nome": "h3 a trava (e o pedido no ar) não segura o voltar",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (ocupado || t) { sincronizarHistorico();",
+   "de": "  if (ocupado || t || c) { sincronizarHistorico();",
    "para": "  if (false) { sincronizarHistorico();"
   },
   {

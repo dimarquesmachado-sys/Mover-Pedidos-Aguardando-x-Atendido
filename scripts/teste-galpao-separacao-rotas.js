@@ -10,7 +10,8 @@
    (rotas-galpao-local › depoisDaSeparacao): a localização no Bling só quando esvazia, a foto da contagem sempre; G. a
    operação (rotas-operacao) monta a peça e passa por ela; H. (06/12) as posições pra 📋 Lista de Separação do painel, só
    consulta: fora a área de defeito, só leitura (a contagem lida uma vez), os erros; e (Codex #1148) a planta mudada que não lê
-   para a separação inteira. */
+   para a separação inteira; X. (06/12, b3 2ª parte) fechar a 📦 caixa aberta: as etiquetas conferidas, a posição das soltas no
+   estoque bom, na planta e sem outra pessoa; a localização no Bling quando as posições mudam; a repetição. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -299,6 +300,61 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       finally { fs.readFileSync = lerOrig; }
       assert.deepStrictEqual([x.st, x.corpo.posicoes.Q1.length, x.corpo.posicoes.S7, leituras], [200, 2, [], 1], 'uma leitura pra 302 SKUs'); } }
 
+  /* ═══ X — (06/12, b3 2ª parte) FECHAR A 📦 CAIXA ABERTA ═══ */
+  { Pres._zerar();
+    const fora = new Set(['A-02-01-01']);
+    const hx = empresa('caixa', { posicaoNaPlanta: (c) => (fora.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }) });
+    const est = GE.criar({ arquivo: path.join(tmp, 'caixa', 'galpao-estoque.json') });
+    assert.ok(est.definir({ endereco: 'A-01-01-02', sku: 'CX1', qtd: 30, master: true, por_caixa: 10, quem: 'conta', agora: agora() }).ok);
+    hx.setPedidos([{ id: 901, numero: 'N901', marketplace: 'ml', itens: [{ sku: 'CX1', qtd: 3 }] }]);
+    let x = await hx.pedir('POST', '/separar-criar', {});
+    const L = x.corpo.lista;
+    x = await hx.pedir('POST', '/separar-bipar', { id: L.id, endereco: 'A-01-01-02', sku: 'CX1', lido: 'CX1', qtd: 3, envio: 'bip-cx1-0001' });
+    assert.deepStrictEqual([x.st, x.corpo.lista.estado, x.corpo.lista.caixas_abertas, hx.onde('CX1')], [200, 'aberta', 1, 'A-01-01-02:27']);
+    const caixa = (corpo, o) => hx.pedir('POST', '/separar-caixa', Object.assign({ id: L.id, endereco: 'A-01-01-02', sku: 'CX1', tinha: 10 }, corpo), o);
+    /* a etiqueta das soltas: não cadastrada, de defeito, fora da planta, com outra pessoa contando — nada muda */
+    x = await caixa({ para: 'B-09-09-09' });
+    assert.deepStrictEqual([x.st, x.corpo.erro], [400, 'B-09-09-09 não está cadastrado']);
+    defeitos.add('A-01-02-01');
+    x = await caixa({ para: 'A-01-02-01' });
+    defeitos.delete('A-01-02-01');
+    assert.deepStrictEqual([x.st, x.corpo.defeito, x.corpo.erro], [400, true, 'A-01-02-01 é área de defeito — as que sobraram da caixa vão pra uma posição do estoque bom']);
+    fora.add('A-01-02-01');
+    x = await caixa({ para: 'A-01-02-01' });
+    fora.delete('A-01-02-01');
+    assert.deepStrictEqual([x.st, x.corpo.fora, x.corpo.erro], [400, true, 'A-01-02-01 não existe mais na planta (a etiqueta do A-01-02-01 saiu de uso: use a A-01-02-02)']);
+    Pres.estou({ codigo: 'A-01-02-01', quem: 'beto', empresa: 'caixa', agora: relogio });
+    x = await caixa({ para: 'A-01-02-01' });
+    assert.deepStrictEqual([x.st, x.corpo.erro], [409, 'A-01-02-01 está com beto (contando) — espere ele terminar, ou leve as soltas pra outra posição (nada mudou)']);
+    Pres._zerar();
+    Pres.estou({ codigo: 'A-01-01-02', quem: 'beto', empresa: 'caixa', agora: relogio });
+    x = await caixa({ para: 'A-01-02-01' });
+    assert.deepStrictEqual([x.st, x.corpo.erro], [409, 'A-01-01-02 está com beto (contando) — espere ele terminar (nada mudou)']);
+    Pres._zerar();
+    x = await caixa({ para: 'A-01-02-01' }, { semSessao: true });
+    assert.deepStrictEqual([x.st, hx.onde('CX1'), hx.chamadas.depois.length], [401, 'A-01-01-02:27', 1], 'nada mudou (o 1 depois é o do bipe)');
+    /* fecha: as 7 nas soltas, a master com 2 caixas; as posições mudaram → a localização no Bling */
+    x = await caixa({ para: 'A-01-02-01', envio: 'cx-rota-0001' });
+    assert.deepStrictEqual([x.st, x.corpo.fechadas, x.corpo.sobra, x.corpo.para, x.corpo.lista.estado, x.corpo.bling, hx.onde('CX1'), hx.chamadas.depois.slice(1).map((o) => [o.sku, o.esvaziou, o.referencia])],
+      [200, 2, 7, 'A-01-02-01', 'concluida', { ok: true, localizacao: 'x' }, 'A-01-01-02:20 A-01-02-01:7', [['CX1', true, null]]]);
+    /* a repetição: o de antes, sem mexer nem subir de novo */
+    x = await caixa({ para: 'A-01-02-01', envio: 'cx-rota-0001' });
+    assert.deepStrictEqual([x.st, x.corpo.repetido, hx.onde('CX1'), hx.chamadas.depois.length], [200, true, 'A-01-01-02:20 A-01-02-01:7', 2]);
+    /* sem sobra, com caixas fechadas ainda: as posições não mudaram → sem subir a localização */
+    assert.ok(est.definir({ endereco: 'A-01-01-02', sku: 'CX1', qtd: 30, master: true, por_caixa: 10, quem: 'conta', agora: agora() }).ok);
+    assert.ok(est.definir({ endereco: 'A-01-02-01', sku: 'CX1', qtd: 0, quem: 'conta', agora: agora() }).ok);
+    hx.setPedidos([{ id: 902, numero: 'N902', marketplace: 'ml', itens: [{ sku: 'CX1', qtd: 6 }] }]);
+    const L2 = (await hx.pedir('POST', '/separar-criar', {})).corpo.lista;
+    assert.deepStrictEqual(L2.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd), ['A-01-01-02:6'], '(6 de uma caixa aberta)');
+    await hx.pedir('POST', '/separar-bipar', { id: L2.id, endereco: 'A-01-01-02', sku: 'CX1', lido: 'CX1', qtd: 6, envio: 'bip-cx1-0003' });
+    const antes = hx.chamadas.depois.length;
+    x = await hx.pedir('POST', '/separar-caixa', { id: L2.id, endereco: 'A-01-01-02', sku: 'CX1', tinha: 6 });
+    assert.deepStrictEqual([x.st, x.corpo.sobra, x.corpo.fechadas, x.corpo.bling, hx.onde('CX1'), hx.chamadas.depois.length], [200, 0, 2, null, 'A-01-01-02:20', antes]);
+    /* a planta que não lê: parado */
+    const hy = empresa('caixa2', { erroDaPlanta: () => 'ilegível' });
+    x = await hy.pedir('POST', '/separar-caixa', { id: 'x', endereco: 'A-01-01-02', sku: 'CX1', tinha: 10, para: 'A-01-02-01' });
+    assert.deepStrictEqual([x.st, x.corpo.planta], [409, true]); }
+
   _fim = true;
-  console.log('ok — separação pela posição, as rotas: criar com os pedidos de hoje (pelo id), as listas, o bipe com a posição e o produto lidos (SKU, EAN do pedido, EAN do índice), a posição com outra pessoa, a foto e a localização no Bling só quando esvazia, a repetição, não tem aqui, cancelar, encerrar, cada empresa com a dela');
+  console.log('ok — separação pela posição, as rotas: criar com os pedidos de hoje (pelo id), as listas, o bipe com a posição e o produto lidos (SKU, EAN do pedido, EAN do índice), a posição com outra pessoa, a foto e a localização no Bling só quando esvazia, a repetição, não tem aqui, cancelar, encerrar, cada empresa com a dela; fechar a 📦 caixa aberta (a posição das soltas conferida, a localização no Bling quando as posições mudam)');
 })().catch((e) => { console.error(e); process.exit(1); });

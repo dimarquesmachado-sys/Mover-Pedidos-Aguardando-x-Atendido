@@ -109,8 +109,8 @@
   {
    "nome": "r18 o depois que estoura derruba o bipe",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }",
-   "para": "    catch (e) { throw e; }"
+   "de": "    try { bling = await ctx.depoisDaSeparacao({ sku: ln.sku, quem, referencia: r.referencia, esvaziou: !r.item }); }\n    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }",
+   "para": "    try { bling = await ctx.depoisDaSeparacao({ sku: ln.sku, quem, referencia: r.referencia, esvaziou: !r.item }); }\n    catch (e) { throw e; }"
   },
   {
    "nome": "r19 a referência vaza na resposta",
