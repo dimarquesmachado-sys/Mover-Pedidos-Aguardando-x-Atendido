@@ -154,6 +154,54 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "require('../galpao-planta').ajustesInfo().erro) || null; }",
    "para": "null) || null; }"
+  },
+  {
+   "nome": "w26 o 📋 Separar continua abrindo a gaveta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (bt) { bt.onclick = () => { location.href = '{{PREFIXO}}/separar'; }; bt.title",
+   "para": "  if (bt) { bt.title"
+  },
+  {
+   "nome": "w27 o 📋 Separar vai pra outra tela",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "location.href = '{{PREFIXO}}/separar';",
+   "para": "location.href = '{{PREFIXO}}/localizacao';"
+  },
+  {
+   "nome": "w28 procura o botão errado",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "document.querySelector('.sbtools button[onclick=\"abrirSeparacao()\"]')",
+   "para": "document.querySelector('.sbtools button[onclick=\"abrirHistorico()\"]')"
+  },
+  {
+   "nome": "w29 a gaveta abre sempre",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (location.hash === '#separacao') {",
+   "para": "  if (location.hash !== '#nada') {"
+  },
+  {
+   "nome": "w30 o #separacao fica no endereço",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "history.replaceState(null, '', location.pathname + location.search); ",
+   "para": ""
+  },
+  {
+   "nome": "w31 o endereço perde o ?",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "history.replaceState(null, '', location.pathname + location.search);",
+   "para": "history.replaceState(null, '', location.pathname);"
+  },
+  {
+   "nome": "w32 a gaveta abre na hora (antes do script inteiro)",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "setTimeout(() => abrirSeparacao(), 0);",
+   "para": "abrirSeparacao();"
+  },
+  {
+   "nome": "w33 o título de antes",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": " bt.title = 'separar pela posição: a lista diz de qual posição tirar cada peça'; ",
+   "para": " "
   }
  ]
 }
