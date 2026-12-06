@@ -692,6 +692,14 @@ function travaDoSemResposta(){
   }
   return null;
 }
+/* a ação `a` (do produto `sku`, no ✓ Separar e no "não tem aqui") que a trava não deixa → true (e a tela vai pra trava). Vale no
+   toque e de novo depois da pergunta da tela (Codex #1161): com o quadro aberto o leitor segue bipando, e o bipe que ficou sem
+   resposta nesse meio segura o que tinha sido perguntado */
+function barradoPelaTrava(a, sku){
+  const t = travaDoSemResposta();
+  if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos && sku === t.sku)) { segurarNaTrava(t); return true; }
+  return false;
+}
 function segurarNaTrava(t){
   if (posAtual !== t.pos || String($('fPos').value || '').trim() !== t.pos) { vezPos++; posAtual = t.pos; $('fPos').value = t.pos; mostrarPosicao(); }
   dizer('msgBipe', '⚠️ Antes de seguir: ' + t.q + ' × ' + t.sku + ' de ' + t.pos + ' ficou sem resposta do servidor — toque em ↻ Enviar de novo (não separa duas vezes)', 'erro');
@@ -937,6 +945,7 @@ async function naoTem(x){
   if (!sim) return;
   /* (a tela mudou com a pergunta aberta — o leitor bipou outra etiqueta ou mais uma peça: o que foi perguntado não vale mais) */
   if (ocupado || posAtual !== pos0 || listaAtual !== lista0 || (bipados[kb] || 0) !== n || semResposta[kb]) { dizer('msgBipe', 'a tela mudou enquanto a pergunta estava aberta — toque no ! de novo', 'alerta'); return; }
+  if (barradoPelaTrava('nao-tem', x.ln.sku)) return;   /* (outro produto daqui ficou sem resposta com ela aberta) */
   if (n) { escolher(x); if (!(await tirar())) return; }   /* (não tirou, ou perguntou da pessoa na posição: o resto espera) */
   const pos = posAtual;
   if (!pos) return;   /* (os bipados eram o que faltava: a posição acabou) */
@@ -973,7 +982,7 @@ async function fecharLista(como){
   const sim = await perguntar(como === 'cancelar' ? { tit: '✖ Cancelar esta lista?', itens: ['só dá se nada foi pego', 'os pedidos voltam a poder entrar numa lista nova'], sim: 'Sim, cancelar a lista', perigo: true }
     : { tit: '⏹ Encerrar esta lista?', itens: ['o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos', 'o que ficou sem posição no WMS não volta: pegue pelo local do Bling'],
       sim: 'Sim, encerrar a lista', perigo: true });
-  if (!sim || ocupado || listaAtual !== lista0) return;
+  if (!sim || ocupado || listaAtual !== lista0 || barradoPelaTrava(como)) return;   /* (Codex #1161: o bipe sem resposta com ela aberta) */
   ocupado = true;
   try { await api('/separar-' + como, { id: listaAtual.id }); dizer('msgListas', como === 'cancelar' ? 'Lista cancelada.' : 'Lista encerrada.', 'ok'); voltar(); }
   catch (e) { dizer('msgBipe', 'Não ' + (como === 'cancelar' ? 'cancelou' : 'encerrou') + ': ' + e.message, 'erro'); }
@@ -997,8 +1006,8 @@ document.addEventListener('click', (ev) => {
   /* (06/12) a trava do sem resposta: voltar pras listas, encerrar, cancelar, e o ✓ Separar e o "não tem aqui" de OUTRO produto não
      vão — os do produto sem resposta vão (o ↻ Enviar de novo; o "não tem aqui" diz pra enviar antes) */
   if (['voltar', 'encerrar', 'cancelar', 'tirar', 'nao-tem', 'trocar-parte'].indexOf(a) >= 0) {
-    const t = travaDoSemResposta(), y = posAtual ? daPosicao(posAtual)[i] : null;
-    if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos && y && y.ln.sku === t.sku)) { segurarNaTrava(t); return; }
+    const y = posAtual ? daPosicao(posAtual)[i] : null;
+    if (barradoPelaTrava(a, y ? y.ln.sku : null)) return;
   }
   /* (06/12) a caixa aberta: voltar pras listas não vai (encerrar vai) */
   if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;

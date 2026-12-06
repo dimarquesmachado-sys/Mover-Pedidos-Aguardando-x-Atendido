@@ -574,6 +574,29 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ id: 'L7' })) + ')', te.caixa);
     te.clicar({ acao: 'conf-sim' }); await folga();
     assert.deepStrictEqual(te.pedidos.filter((p) => p.caminho === '/separar-cancelar').length, 0, 'abriu outra lista: o cancelar não vai'); }
+  /* (Codex #1161) com a pergunta aberta o leitor segue bipando: o bipe que ficou sem resposta nesse meio segura o sim — encerrar
+     e o "não tem aqui" de OUTRO produto não vão, como no toque; depois do ↻ Enviar de novo, vão */
+  for (const qual of ['encerrar', 'nao-tem']) {
+    const tw = montar({ hash: '#lista=L1', confirmar: 'manual', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-bipar': () => 'sem-rede', '/separar-encerrar': () => ({ ok: true }), '/separar-listas': () => ({ ok: true, listas: [] }),
+      '/separar-nao-tem': () => ({ ok: true, lista: semExtras(LISTA()), recontar: 'A-01-01-01', outras: [], sem_posicao: 2 }) } });
+    await folga();
+    const foi = () => tw.pedidos.filter((p) => p.caminho === '/separar-' + qual).length;
+    tw.enter('fPos', 'A-01-01-01'); await folga();
+    tw.enter('fProd', '7891111111111'); await folga();   /* (1 das 2 do P1) */
+    const abrir = () => tw.clicar(qual === 'encerrar' ? { acao: 'encerrar' } : { acao: 'nao-tem', i: String(vm.runInContext("daPosicao(posAtual).findIndex((x) => x.ln.sku === 'P2')", tw.caixa)) });
+    abrir(); await folga();
+    tw.enter('fProd', '7891111111111'); await folga();   /* (a 2ª, com a pergunta aberta: vai pro servidor e fica sem resposta) */
+    assert.deepStrictEqual([tw.pedidos.filter((p) => p.caminho === '/separar-bipar').length, tw.el('quadro').hidden], [1, false], qual + ': o bipe foi, a pergunta segue aberta');
+    tw.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([foi(), /^⚠️ Antes de seguir: 2 × P1 de A-01-01-01 ficou sem resposta do servidor/.test(tw.el('msgBipe').textContent), tw.el('cartaLista').hidden],
+      [0, true, false], qual + ': o sim não vai — a trava, e a lista fica aberta (' + tw.el('msgBipe').textContent + ')');
+    tw.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
+    tw.clicar({ acao: 'tirar', i: '0' }); await folga();   /* (o ↻ Enviar de novo) */
+    abrir(); await folga();
+    tw.clicar({ acao: 'conf-sim' }); await folga();
+    assert.strictEqual(foi(), 1, qual + ': resolvido, vai (' + tw.el('msgBipe').textContent + ')');
+  }
   /* (Codex #1141, 2ª) os bipes sem resposta ficam guardados UM POR PRODUTO, e o P1 de novo vai com o código DELE; e o bipe novo
      invalida o produto da pergunta (o ✓ Separar da pergunta não manda o de antes). (06/12) Com a trava, o P2 não vai no meio */
   { const t4 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });

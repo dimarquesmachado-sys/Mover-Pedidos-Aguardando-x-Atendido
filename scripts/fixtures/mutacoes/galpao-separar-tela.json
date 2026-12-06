@@ -85,7 +85,7 @@
   {
    "nome": "t14 encerrar sem confirmar",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!sim || ocupado || listaAtual !== lista0) return;\n",
+   "de": "  if (!sim || ocupado || listaAtual !== lista0 || barradoPelaTrava(como)) return;   /* (Codex #1161: o bipe sem resposta com ela aberta) */\n",
    "para": ""
   },
   {
@@ -613,20 +613,20 @@
   {
    "nome": "w3 a trava não segura os botões (voltar, encerrar, cancelar, os de outro produto)",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos",
-   "para": "    if (false && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos"
+   "de": "  if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos",
+   "para": "  if (false && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos"
   },
   {
    "nome": "w4 a trava segura o próprio produto (o ↻ Enviar de novo não vai)",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos && y && y.ln.sku === t.sku)) { segurarNaTrava(t); return; }",
-   "para": "    if (t) { segurarNaTrava(t); return; }"
+   "de": "  if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos && sku === t.sku)) { segurarNaTrava(t); return true; }",
+   "para": "  if (t) { segurarNaTrava(t); return true; }"
   },
   {
    "nome": "w5 o ✓ Separar de outro produto passa na trava",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "posAtual === t.pos && y && y.ln.sku === t.sku)) { segurarNaTrava(t); return; }",
-   "para": "posAtual === t.pos && y)) { segurarNaTrava(t); return; }"
+   "de": "posAtual === t.pos && sku === t.sku)) { segurarNaTrava(t); return true; }",
+   "para": "posAtual === t.pos)) { segurarNaTrava(t); return true; }"
   },
   {
    "nome": "w6 a trava vale pro que a lista não manda mais tirar dali",
@@ -931,8 +931,26 @@
   {
    "nome": "q12 o cancelar que vale noutra lista",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!sim || ocupado || listaAtual !== lista0) return;",
-   "para": "  if (!sim || ocupado) return;"
+   "de": "  if (!sim || ocupado || listaAtual !== lista0 || barradoPelaTrava(como)) return;",
+   "para": "  if (!sim || ocupado || barradoPelaTrava(como)) return;"
+  },
+  {
+   "nome": "q13 encerrar/cancelar sem a trava depois da pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "listaAtual !== lista0 || barradoPelaTrava(como)) return;",
+   "para": "listaAtual !== lista0) return;"
+  },
+  {
+   "nome": "q14 o \"não tem aqui\" sem a trava depois da pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (barradoPelaTrava('nao-tem', x.ln.sku)) return;   /* (outro produto daqui ficou sem resposta com ela aberta) */\n",
+   "para": ""
+  },
+  {
+   "nome": "q15 o toque mandando o produto da trava errado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (barradoPelaTrava(a, y ? y.ln.sku : null)) return;",
+   "para": "if (barradoPelaTrava(a, null)) return;"
   }
  ]
 }
