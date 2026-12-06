@@ -50,14 +50,18 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     def('A-01-01-05', 'P6', 0);
     assert.deepStrictEqual(pend(), ['A-01-01-01:P1:30', 'A-01-01-01:P3:7', 'A-01-01-02:P1:20', 'B-01-01-01:P2:12'], 'só o sem a resposta, na ordem do endereço');
     { const x = ok(e.pendentesCaixa()).itens[0];
-      assert.deepStrictEqual(Object.keys(x).sort(), ['ean', 'endereco', 'id', 'img', 'nome', 'por_caixa', 'qtd', 'sku'], 'o que a tela precisa, e só isso'); }
+      assert.deepStrictEqual(Object.keys(x).sort(), ['contado_em', 'ean', 'endereco', 'id', 'img', 'nome', 'por_caixa', 'qtd', 'sku'], 'o que a tela precisa, e só isso'); }
     /* as peças por caixa: a última conhecida do PRODUTO (a da contagem com a marca em outra posição) */
     def('C-01-01-01', 'P1', 40, { master: true, por_caixa: 10 });
     assert.deepStrictEqual(pend(), ['A-01-01-01:P1:30/10', 'A-01-01-01:P3:7', 'A-01-01-02:P1:20/10', 'B-01-01-01:P2:12'], 'com a última conhecida do produto');
 
+    /* a versão que a lista mostrou (`contado_em` + `qtd`): é dela a resposta */
+    const v = (end, sku) => { const x = ok(e.pendentesCaixa()).itens.find((y) => y.endereco === end && y.sku === sku); return x ? { qtd: x.qtd, contado_em: x.contado_em } : { qtd: 0, contado_em: null }; };
+    assert.ok(v('A-01-01-01', 'P1').contado_em && v('A-01-01-01', 'P1').contado_em === item('A-01-01-01', 'P1').contado_em, 'a lista leva a hora da contagem');
+
     /* o que não é resposta: nada muda */
     const antes = fs.readFileSync(arq, 'utf8');
-    const recusa = (o, re) => { const r = e.responderCaixa(Object.assign({ endereco: 'A-01-01-01', sku: 'P1', quem: 'bia', agora: agora() }, o)); assert.ok(r && r.ok === false && re.test(r.erro), JSON.stringify(o) + ' → ' + JSON.stringify(r)); return r; };
+    const recusa = (o, re) => { const r = e.responderCaixa(Object.assign({ endereco: 'A-01-01-01', sku: 'P1', quem: 'bia', agora: agora() }, v('A-01-01-01', 'P1'), o)); assert.ok(r && r.ok === false && re.test(r.erro), JSON.stringify(o) + ' → ' + JSON.stringify(r)); return r; };
     recusa({ endereco: '' , master: false }, /^falta a posição$/);
     recusa({ sku: '', master: false }, /SKU/);
     for (const torto of ['sim', 1, null, undefined, {}]) recusa({ master: torto }, /^falta a resposta: Sim ou Não$/);
@@ -66,6 +70,11 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     let r = recusa({ sku: 'P9', master: false }, /^esse produto não está mais contado em A-01-01-01 — atualize a lista$/);
     assert.strictEqual(r.mudou, true, 'a lista velha: a tela recarrega');
     r = recusa({ endereco: 'A-01-01-05', sku: 'P6', master: false }, /não está mais contado/);   /* (o zerado também) */
+    /* (Codex #1146) a versão que não é a de agora: outra quantidade, outra hora, ou nenhuma — "mudou" */
+    for (const outra of [{ qtd: 31 }, { qtd: 'trinta' }, { contado_em: '2026-12-05T13:00:00.000Z' }, { contado_em: undefined }, { qtd: undefined }]) {
+      r = recusa(Object.assign({ master: false }, outra), /^esse produto foi contado ou mexido em A-01-01-01 depois que a lista abriu \(agora 30\) — atualize a lista$/);
+      assert.strictEqual(r.mudou, true, JSON.stringify(outra));
+    }
     assert.ok(e.travar('P1'));
     r = recusa({ master: false }, /o admin está lançando este produto no Bling agora/);
     assert.strictEqual(r.travado, true);
@@ -74,39 +83,66 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
 
     /* o Não: fica a resposta; a quantidade, quem contou e quando ficam */
     const eraP3 = item('A-01-01-01', 'P3');
-    r = ok(e.responderCaixa({ endereco: 'A-01-01-01', sku: 'p3', master: false, quem: 'bia', agora: agora() }));
+    r = ok(e.responderCaixa(Object.assign({ endereco: 'A-01-01-01', sku: 'p3', master: false, quem: 'bia', agora: agora() }, v('A-01-01-01', 'P3'))));
     assert.deepStrictEqual(item('A-01-01-01', 'P3'), Object.assign({}, eraP3, { master: false }), 'só a resposta muda');
     assert.deepStrictEqual([r.item.endereco, r.item.sku, r.item.master, r.item.qtd], ['A-01-01-01', 'P3', false, 7], 'a resposta diz o item');
     /* o Sim: com as peças por caixa, que viram a última conhecida do produto */
-    const eraP1 = item('A-01-01-01', 'P1');
-    r = ok(e.responderCaixa({ endereco: 'A-01-01-01', sku: 'P1', master: true, por_caixa: '6', quem: 'bia', agora: agora() }));
+    const eraP1 = item('A-01-01-01', 'P1'), vP1 = v('A-01-01-01', 'P1');
+    r = ok(e.responderCaixa(Object.assign({ endereco: 'A-01-01-01', sku: 'P1', master: true, por_caixa: '6', quem: 'bia', agora: agora() }, vP1)));
     assert.deepStrictEqual(item('A-01-01-01', 'P1'), Object.assign({}, eraP1, { master: true, por_caixa: 6 }));
     assert.deepStrictEqual([r.item.master, r.item.por_caixa, ok(e.caixaDe('P1')).por_caixa], [true, 6, 6], 'o lote desta posição é a última conhecida');
     assert.deepStrictEqual(pend(), ['A-01-01-02:P1:20/6', 'B-01-01-01:P2:12'], 'os respondidos saem da lista');
-    /* responder de novo vale (a pessoa errou): o Não tira as peças por caixa da posição; a última conhecida do produto fica */
-    ok(e.responderCaixa({ endereco: 'A-01-01-01', sku: 'P1', master: false, quem: 'bia', agora: agora() }));
-    assert.deepStrictEqual([item('A-01-01-01', 'P1').master, 'por_caixa' in item('A-01-01-01', 'P1'), ok(e.caixaDe('P1')).por_caixa], [false, false, 6]);
+    /* a mesma lista de novo (outra pessoa, ou o toque que repetiu): já respondido — "mudou", e a resposta de antes fica */
+    r = e.responderCaixa(Object.assign({ endereco: 'A-01-01-01', sku: 'P1', master: false, quem: 'caio', agora: agora() }, vP1));
+    assert.deepStrictEqual([r.ok, r.mudou, r.erro, item('A-01-01-01', 'P1').master], [false, true, 'esse produto já foi respondido em A-01-01-01 — atualize a lista', true]);
+    /* (Codex #1146) contado de novo depois que a lista abriu — aqui, solto: a resposta velha ("Sim, 4") NÃO cai no contado novo */
+    const vB = v('B-01-01-01', 'P2');
+    def('B-01-01-01', 'P2', 16, { master: false });
+    r = e.responderCaixa(Object.assign({ endereco: 'B-01-01-01', sku: 'P2', master: true, por_caixa: 4, quem: 'bia', agora: agora() }, vB));
+    assert.deepStrictEqual([r.ok, r.mudou, item('B-01-01-01', 'P2').master, 'por_caixa' in item('B-01-01-01', 'P2')], [false, true, false, false], 'o contado novo fica como foi contado');
+    /* … e mexido sem recontar (o ➡️ Mover tirou 5): também */
+    const vA2 = v('A-01-01-02', 'P1');
+    ok(e.mover({ de: 'A-01-01-02', para: 'A-01-01-04', sku: 'P1', qtd: 5, quem: 'adriano', agora: agora() }));
+    r = e.responderCaixa(Object.assign({ endereco: 'A-01-01-02', sku: 'P1', master: false, quem: 'bia', agora: agora() }, vA2));
+    assert.deepStrictEqual([r.ok, r.mudou, 'master' in item('A-01-01-02', 'P1')], [false, true, false]);
 
-    /* "nada aqui é caixa master": Não pra todos os pendentes da posição; o respondido fica como está */
+    /* (Codex #1146) o ↩️ Desfazer de uma contagem de antes não apaga as peças por caixa que alguém respondeu depois */
+    def('E-01-01-01', 'R1', 12);
+    const cB = def('E-01-01-02', 'R1', 5);   /* (o desfazer guardado do produto: o de E-01-01-02, de antes de saber a caixa) */
+    ok(e.responderCaixa(Object.assign({ endereco: 'E-01-01-01', sku: 'R1', master: true, por_caixa: 6, quem: 'bia', agora: agora() }, v('E-01-01-01', 'R1'))));
+    ok(e.desfazer({ quem: 'adriano', id: cB.referencia.id, agora: agora() }));
+    assert.deepStrictEqual([item('E-01-01-02', 'R1'), ok(e.caixaDe('R1')).por_caixa, item('E-01-01-01', 'R1').por_caixa], [undefined, 6, 6], 'desfeito o de E-01-01-02, as caixas de 6 ficam');
+
+    /* "nada aqui é caixa master": Não pros produtos que a lista mostrou e que continuam como ela mostrou */
     def('D-01-01-01', 'Q1', 4);
     def('D-01-01-01', 'Q2', 9);
     def('D-01-01-01', 'Q3', 10, { master: true, por_caixa: 5 });
     def('D-01-01-01', 'Q4', 0);
-    assert.deepStrictEqual(e.responderPosicao({ endereco: '' }), { ok: false, erro: 'falta a posição' });
+    const vista = () => ok(e.pendentesCaixa()).itens.filter((x) => x.endereco === 'D-01-01-01').map((x) => ({ sku: x.sku, qtd: x.qtd, contado_em: x.contado_em }));
+    const lista = vista();
+    assert.deepStrictEqual(lista.map((x) => x.sku), ['Q1', 'Q2']);
+    assert.deepStrictEqual(e.responderPosicao({ endereco: '', itens: lista }), { ok: false, erro: 'falta a posição' });
+    for (const torta of [undefined, null, [], 'Q1', Array(501).fill(lista[0])]) assert.deepStrictEqual(e.responderPosicao({ endereco: 'D-01-01-01', itens: torta }), { ok: false, erro: 'falta a lista dos produtos da posição' }, String(torta && torta.length));
+    assert.ok(/SKU/.test(e.responderPosicao({ endereco: 'D-01-01-01', itens: [{ sku: '' }] }).erro));
     assert.ok(e.travar('Q2'));
     const antesD = fs.readFileSync(arq, 'utf8');
-    assert.strictEqual(e.responderPosicao({ endereco: 'D-01-01-01', quem: 'bia' }).travado, true, 'um travado: nenhum vai (nem os outros)');
+    assert.strictEqual(e.responderPosicao({ endereco: 'D-01-01-01', itens: lista, quem: 'bia' }).travado, true, 'um travado: nenhum vai (nem os outros)');
     assert.strictEqual(fs.readFileSync(arq, 'utf8'), antesD);
     e.soltar('Q2');
+    /* depois que a lista abriu: o Q2 foi contado de novo e o Q5 entrou — os dois ficam como estão */
+    def('D-01-01-01', 'Q2', 8);
+    def('D-01-01-01', 'Q5', 3);
     const eraQ1 = item('D-01-01-01', 'Q1');
-    assert.deepStrictEqual(e.responderPosicao({ endereco: 'D-01-01-01', quem: 'bia' }), { ok: true, respondidos: 2 });
-    assert.deepStrictEqual([item('D-01-01-01', 'Q1'), item('D-01-01-01', 'Q2').master, item('D-01-01-01', 'Q3').master, item('D-01-01-01', 'Q3').por_caixa],
-      [Object.assign({}, eraQ1, { master: false }), false, true, 5], 'os pendentes viram Não (só a resposta muda); o Sim continua Sim');
-    assert.deepStrictEqual([e.responderPosicao({ endereco: 'D-01-01-01' }), e.responderPosicao({ endereco: 'Z-09-09-09' })], [{ ok: true, respondidos: 0 }, { ok: true, respondidos: 0 }], 'sem pendente: nada a fazer');
-    assert.deepStrictEqual(pend(), ['A-01-01-02:P1:20/6', 'B-01-01-01:P2:12']);
+    assert.deepStrictEqual(e.responderPosicao({ endereco: 'D-01-01-01', itens: lista, quem: 'bia' }), { ok: true, respondidos: 1, mudaram: 1 });
+    assert.deepStrictEqual([item('D-01-01-01', 'Q1'), 'master' in item('D-01-01-01', 'Q2'), 'master' in item('D-01-01-01', 'Q5'), item('D-01-01-01', 'Q3').master, item('D-01-01-01', 'Q3').por_caixa],
+      [Object.assign({}, eraQ1, { master: false }), false, false, true, 5], 'o Q1 vira Não (só a resposta muda); o contado de novo e o novo ficam pendentes; o Sim continua Sim');
+    assert.deepStrictEqual(e.responderPosicao({ endereco: 'D-01-01-01', itens: lista }), { ok: true, respondidos: 0, mudaram: 2 }, 'a mesma lista de novo: nada');
+    assert.deepStrictEqual(e.responderPosicao({ endereco: 'D-01-01-01', itens: vista(), quem: 'bia' }), { ok: true, respondidos: 2, mudaram: 0 }, 'a lista nova');
+    assert.ok(!pend().some((x) => x.startsWith('D-01-01-01')), 'a posição sem pendente');
     /* a contagem ilegível: diz, não inventa lista vazia */
     fs.writeFileSync(arq, '{quebrado');
-    assert.deepStrictEqual([e.pendentesCaixa().ok, e.responderCaixa({ endereco: 'A-01-01-02', sku: 'P1', master: false }).ok, e.responderPosicao({ endereco: 'A-01-01-02' }).ok], [false, false, false]);
+    assert.deepStrictEqual([e.pendentesCaixa().ok, e.responderCaixa({ endereco: 'A-01-01-02', sku: 'P1', master: false }).erro, e.responderPosicao({ endereco: 'A-01-01-02', itens: [{ sku: 'P1' }] }).erro],
+      [false, 'não consegui ler a contagem do galpão — nada foi gravado', 'não consegui ler a contagem do galpão — nada foi gravado']);
   }
 
   /* ═══ B — a rota, as duas empresas do galpão ═══ */
@@ -138,49 +174,62 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   V.registrar('girassol', 'local', { atender: gira.h.atender }); V.registrar('good', 'local', { atender: good.h.atender });
   const def = (emp, end, sku, qtd, extra) => { const r = emp.est.definir(Object.assign({ endereco: end, sku, qtd, quem: 'ana', agora: relogio += 1000 }, extra || {})); assert.ok(r.ok, JSON.stringify(r)); };
   def(gira, 'A-01-01-01', 'G1', 10);
-  def(gira, 'A-01-01-01', 'G2', 6, { master: false });
+  def(gira, 'A-01-01-01', 'G2', 6);
+  def(gira, 'A-01-01-01', 'G6', 2, { master: false });   /* (respondido: fora da lista) */
   def(gira, 'Z-09-01-01', 'G3', 5);   /* (área de defeito: de lá a separação não tira) */
   def(good, 'A-01-01-01', 'G1', 8);   /* (o mesmo SKU na vizinha é OUTRO produto) */
   def(good, 'A-01-01-02', 'D1', 12);
 
-  /* a lista: as duas juntas, a da vizinha com o nome dela; fora a área de defeito */
+  /* a lista: as duas juntas, a da vizinha com o nome dela; fora a área de defeito; cada um com a versão que a lista mostra */
   let r = await gira.pedir('GET', '/localizacao-caixa-pendentes');
   assert.strictEqual(r.st, 200, JSON.stringify(r.corpo));
-  assert.deepStrictEqual(r.corpo.itens.map((x) => x.endereco + ':' + x.sku + ':' + x.qtd + ':' + (x.empresa_nome || '')), ['A-01-01-01:G1:10:', 'A-01-01-01:G1:8:GOOD', 'A-01-01-02:D1:12:GOOD'], 'as duas, sem a de defeito');
-  assert.deepStrictEqual([r.corpo.vizinha, r.corpo.itens.map((x) => x.img)], [{ id: 'good', nome: 'GOOD' }, ['https://img/g1.jpg', null, null]], 'diz a vizinha; a foto do produto daqui sem ela vem do índice do catálogo daqui');
+  assert.deepStrictEqual(r.corpo.itens.map((x) => x.endereco + ':' + x.sku + ':' + x.qtd + ':' + (x.empresa_nome || '')), ['A-01-01-01:G1:10:', 'A-01-01-01:G2:6:', 'A-01-01-01:G1:8:GOOD', 'A-01-01-02:D1:12:GOOD'], 'as duas, sem a de defeito');
+  assert.deepStrictEqual([r.corpo.vizinha, r.corpo.itens.map((x) => x.img), r.corpo.itens.every((x) => /^2026-12-05T/.test(x.contado_em))], [{ id: 'good', nome: 'GOOD' }, ['https://img/g1.jpg', null, null, null], true], 'diz a vizinha; a foto do produto daqui sem ela vem do índice do catálogo daqui');
+  const vers = {}; for (const x of r.corpo.itens) vers[x.endereco + '|' + (x.empresa || '') + '|' + x.sku] = { qtd: x.qtd, contado_em: x.contado_em };
   r = await good.pedir('GET', '/localizacao-caixa-pendentes');
-  assert.deepStrictEqual(r.corpo.itens.map((x) => x.endereco + ':' + x.sku + ':' + (x.empresa || '')), ['A-01-01-01:G1:', 'A-01-01-02:D1:', 'A-01-01-01:G1:girassol'], 'do lado da GOOD, a mesma coisa');
+  assert.deepStrictEqual(r.corpo.itens.map((x) => x.endereco + ':' + x.sku + ':' + (x.empresa || '')), ['A-01-01-01:G1:', 'A-01-01-02:D1:', 'A-01-01-01:G1:girassol', 'A-01-01-01:G2:girassol'], 'do lado da GOOD, a mesma coisa');
   r = await gira.pedir('GET', '/localizacao-caixa-pendentes', undefined, '');
   assert.deepStrictEqual([r.st, r.corpo], [401, { ok: false, erro: 'precisa estar logado' }]);
 
   /* a resposta vai pra contagem da DONA: o G1 da GOOD não é o G1 daqui */
-  r = await gira.pedir('POST', '/localizacao-caixa-responder', { codigo: 'a-01-01-01', sku: 'G1', master: true, por_caixa: 4, empresa: 'good' });
+  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'a-01-01-01', sku: 'G1', master: true, por_caixa: 4, empresa: 'good' }, vers['A-01-01-01|good|G1']));
   assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.item.master, r.corpo.item.por_caixa, r.corpo.item.empresa], [200, true, true, 4, 'good'], JSON.stringify(r.corpo));
   assert.deepStrictEqual([good.est.doEndereco('A-01-01-01').itens.find((x) => x.sku === 'G1').master, 'master' in gira.est.doEndereco('A-01-01-01').itens.find((x) => x.sku === 'G1')], [true, false], 'gravou na GOOD; a daqui continua pendente');
-  r = await gira.pedir('POST', '/localizacao-caixa-responder', { codigo: 'A-01-01-01', sku: 'G1', master: false });
+  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G1', master: false }, vers['A-01-01-01||G1']));
   assert.deepStrictEqual([r.st, gira.est.doEndereco('A-01-01-01').itens.find((x) => x.sku === 'G1').master], [200, false], 'sem a dona: a daqui');
   /* os erros, com o status de cada um — e nada gravado */
   const antesG = fs.readFileSync(path.join(gira.dir, 'galpao-estoque.json'), 'utf8');
-  const st = async (corpo, esperado, re) => { const x = await gira.pedir('POST', '/localizacao-caixa-responder', corpo); assert.ok(x.st === esperado && re.test(x.corpo.erro), JSON.stringify(corpo) + ' → ' + x.st + ' ' + JSON.stringify(x.corpo)); };
-  await st({ codigo: 'A-01-01-01', sku: 'G2', master: 'sim' }, 400, /^falta a resposta/);
-  await st({ codigo: 'A-01-01-01', sku: 'G2', master: true, por_caixa: 1 }, 400, /^peças por caixa inválida/);
-  await st({ codigo: 'A-01-01-01', sku: 'G2', master: true, por_caixa: 4 }, 400, /^6 peças não fecham caixas de 4/);
-  await st({ codigo: 'A-01-01-01', sku: 'NAO-TEM', master: false }, 409, /não está mais contado em A-01-01-01/);
-  await st({ codigo: 'A-09-09-09', sku: 'G2', master: false }, 400, /não está cadastrado/);
-  await st({ codigo: 'xx', sku: 'G2', master: false }, 400, /inválido/);
-  await st({ codigo: 'A-01-01-01', sku: 'G2', master: false, empresa: 'outra' }, 400, /^não conheço a empresa "outra" neste galpão$/);
+  const st = async (corpo, esperado, re) => { const x = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G2' }, vers['A-01-01-01||G2'], corpo)); assert.ok(x.st === esperado && re.test(x.corpo.erro), JSON.stringify(corpo) + ' → ' + x.st + ' ' + JSON.stringify(x.corpo)); };
+  await st({ master: 'sim' }, 400, /^falta a resposta/);
+  await st({ master: true, por_caixa: 1 }, 400, /^peças por caixa inválida/);
+  await st({ master: true, por_caixa: 4 }, 400, /^6 peças não fecham caixas de 4/);
+  await st({ sku: 'NAO-TEM', master: false }, 409, /não está mais contado em A-01-01-01/);
+  await st({ sku: 'G6', master: false }, 409, /já foi respondido em A-01-01-01/);
+  await st({ master: false, qtd: 5 }, 409, /contado ou mexido em A-01-01-01 depois que a lista abriu/);
+  await st({ master: false, contado_em: null }, 409, /contado ou mexido/);
+  await st({ codigo: 'A-09-09-09', master: false }, 400, /não está cadastrado/);
+  await st({ codigo: 'xx', master: false }, 400, /inválido/);
+  await st({ master: false, empresa: 'outra' }, 400, /^não conheço a empresa "outra" neste galpão$/);
   assert.ok(gira.est.travar('G2'));
-  await st({ codigo: 'A-01-01-01', sku: 'G2', master: false }, 409, /o admin está lançando/);
+  await st({ master: false }, 409, /o admin está lançando/);
   gira.est.soltar('G2');
   assert.strictEqual(fs.readFileSync(path.join(gira.dir, 'galpao-estoque.json'), 'utf8'), antesG, 'nada gravado');
-  /* "nada aqui é caixa master": a posição da dona */
+  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G2', master: true, por_caixa: '3' }, vers['A-01-01-01||G2']));
+  assert.deepStrictEqual([r.st, r.corpo.item.por_caixa], [200, 3], 'com a versão certa vai');
+  /* "nada aqui é caixa master": a posição da dona, com os produtos que a lista mostrou */
   def(gira, 'A-01-01-02', 'G4', 3);
-  r = await gira.pedir('POST', '/localizacao-caixa-nada', { codigo: 'A-01-01-02', empresa: 'good' });
-  assert.deepStrictEqual([r.st, r.corpo.respondidos, good.est.doEndereco('A-01-01-02').itens[0].master, 'master' in gira.est.doEndereco('A-01-01-02').itens[0]], [200, 1, false, false], 'a da GOOD; a daqui fica');
-  r = await gira.pedir('POST', '/localizacao-caixa-nada', { codigo: 'A-01-01-02' });
-  assert.deepStrictEqual([r.st, r.corpo, gira.est.doEndereco('A-01-01-02').itens[0].master], [200, { ok: true, respondidos: 1 }, false]);
-  r = await gira.pedir('POST', '/localizacao-caixa-nada', { codigo: 'A-09-09-09' });
-  assert.ok(r.st === 400 && /não está cadastrado/.test(r.corpo.erro));
+  r = await gira.pedir('GET', '/localizacao-caixa-pendentes');
+  const noA2 = (emp) => r.corpo.itens.filter((x) => x.endereco === 'A-01-01-02' && (x.empresa || '') === emp).map((x) => ({ sku: x.sku, qtd: x.qtd, contado_em: x.contado_em }));
+  const daGood = noA2('good'), daqui = noA2('');
+  assert.deepStrictEqual([daGood.map((x) => x.sku), daqui.map((x) => x.sku)], [['D1'], ['G4']]);
+  r = await gira.pedir('POST', '/localizacao-caixa-nada', { codigo: 'A-01-01-02', empresa: 'good', itens: daGood });
+  assert.deepStrictEqual([r.st, r.corpo.respondidos, r.corpo.mudaram, good.est.doEndereco('A-01-01-02').itens[0].master, 'master' in gira.est.doEndereco('A-01-01-02').itens[0]], [200, 1, 0, false, false], 'a da GOOD; a daqui fica');
+  r = await gira.pedir('POST', '/localizacao-caixa-nada', { codigo: 'A-01-01-02', itens: daqui });
+  assert.deepStrictEqual([r.st, r.corpo, gira.est.doEndereco('A-01-01-02').itens[0].master], [200, { ok: true, respondidos: 1, mudaram: 0 }, false]);
+  for (const [corpo, re] of [[{ codigo: 'A-09-09-09', itens: daqui }, /não está cadastrado/], [{ codigo: 'A-01-01-02' }, /^falta a lista dos produtos da posição$/]]) {
+    r = await gira.pedir('POST', '/localizacao-caixa-nada', corpo);
+    assert.ok(r.st === 400 && re.test(r.corpo.erro), JSON.stringify(r.corpo));
+  }
   r = await gira.pedir('GET', '/localizacao-caixa-pendentes');
   assert.deepStrictEqual(r.corpo.itens, [], 'tudo respondido');
   /* a vizinha fora do ar: o daqui aparece, e a resposta diz */
@@ -246,15 +295,15 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     vm.createContext(caixa);
     for (const b of BLOCOS) vm.runInContext(b, caixa);
     const clicar = (dados) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
-    const enter = () => ouv.keydown({ key: 'Enter', target: { closest: (s) => (s === '.sim' ? {} : null) }, preventDefault() {} });
+    const enter = (tag) => ouv.keydown({ key: 'Enter', target: { tagName: tag || 'INPUT', closest: (s) => (s === '.sim' ? {} : null) }, preventDefault() {} });
     return { el, campo, pedidos, recargas, clicar, enter, rotas };
   }
   const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok)); };
   const ITENS = () => [
-    { endereco: 'A-01-01-01', sku: 'G1', qtd: 30, nome: 'Lixa <80>', ean: '789', img: 'https://img/g1.jpg', id: 1, por_caixa: 10 },
-    { endereco: 'A-01-01-01', sku: 'G1', qtd: 8, nome: 'Outro G1', ean: null, img: null, id: 2, por_caixa: null, empresa: 'good', empresa_nome: 'GOOD' },
-    { endereco: 'A-01-01-01', sku: 'G2', qtd: 6, nome: null, ean: null, img: null, id: 3, por_caixa: null },
-    { endereco: 'B-02-01-01', sku: 'G3', qtd: 4, nome: 'Disco', ean: null, img: null, id: 4, por_caixa: null },
+    { endereco: 'A-01-01-01', sku: 'G1', qtd: 30, contado_em: '2026-12-05T10:00:01.000Z', nome: 'Lixa <80>', ean: '789', img: 'https://img/g1.jpg', id: 1, por_caixa: 10 },
+    { endereco: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', nome: 'Outro G1', ean: null, img: null, id: 2, por_caixa: null, empresa: 'good', empresa_nome: 'GOOD' },
+    { endereco: 'A-01-01-01', sku: 'G2', qtd: 6, contado_em: '2026-12-05T10:00:03.000Z', nome: null, ean: null, img: null, id: 3, por_caixa: null },
+    { endereco: 'B-02-01-01', sku: 'G3', qtd: 4, contado_em: '2026-12-05T10:00:04.000Z', nome: 'Disco', ean: null, img: null, id: 4, por_caixa: null },
   ];
   const k = (x) => x.endereco + '|' + (x.empresa || '') + '|' + x.sku;
   let t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS(), vizinha: { id: 'good', nome: 'GOOD' } }) });
@@ -287,13 +336,16 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/localizacao-caixa-pendentes'], 'nada foi pedido');
   /* o Sim confirmado (com o Enter no campo): a dona vai junto; o produto sai da lista */
   t.rotas['/localizacao-caixa-responder'] = () => ({ ok: true, item: {} });
-  t.campo.value = '4'; t.enter(); await folga();
-  assert.deepStrictEqual(t.pedidos[1], { caminho: '/localizacao-caixa-responder', corpo: { codigo: 'A-01-01-01', sku: 'G1', master: true, por_caixa: 4, empresa: 'good' } });
+  t.campo.value = '4';
+  t.enter('BUTTON'); await folga();   /* (Codex #1146: o Enter no "voltar" é o voltar, não o Confirmar) */
+  assert.strictEqual(t.pedidos.length, 1, 'o Enter fora do campo não responde');
+  t.enter(); await folga();
+  assert.deepStrictEqual(t.pedidos[1], { caminho: '/localizacao-caixa-responder', corpo: { codigo: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', master: true, por_caixa: 4, empresa: 'good' } }, 'com a versão que a lista mostrou');
   assert.ok(!L().includes('A-01-01-01|good|G1') && !L().includes('<div class="sim">') && t.el('msg').textContent === '✅ G1 em A-01-01-01: caixa master de 4' && t.el('msg').className === 'msg ok', 'respondido');
   assert.strictEqual(t.el('conta').textContent, '3 produtos em 2 posições');
   /* o Não: um toque, sem a dona quando é daqui */
   t.clicar({ acao: 'nao', k: 'A-01-01-01||G2' }); await folga();
-  assert.deepStrictEqual(t.pedidos[2].corpo, { codigo: 'A-01-01-01', sku: 'G2', master: false });
+  assert.deepStrictEqual(t.pedidos[2].corpo, { codigo: 'A-01-01-01', sku: 'G2', qtd: 6, contado_em: '2026-12-05T10:00:03.000Z', master: false });
   assert.ok(!L().includes('A-01-01-01||G2') && t.el('msg').textContent === '✅ G2 em A-01-01-01: não é caixa master');
   /* o erro do servidor: diz, e o produto fica; a lista que mudou: diz e recarrega */
   t.rotas['/localizacao-caixa-responder'] = () => ({ _st: 400, ok: false, erro: '30 peças não fecham caixas de 7' });
@@ -328,13 +380,22 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   t.clicar({ acao: 'sair' }); await folga();
   assert.deepStrictEqual([t.recargas.length, t.el('msg').textContent], [1, '⚠️ Não saiu: sem resposta do servidor (a internet caiu?) — tente de novo']);
 
-  /* "nada aqui é caixa master": uma vez pra cada empresa que tem produto na posição; todos saem */
-  t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS() }), '/localizacao-caixa-nada': () => ({ ok: true, respondidos: 1 }) });
+  /* "nada aqui é caixa master": uma vez pra cada empresa que tem produto na posição, com os produtos dela que a lista mostra
+     (e a versão de cada um); todos saem */
+  t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS() }), '/localizacao-caixa-nada': () => ({ ok: true, respondidos: 1, mudaram: 0 }) });
   await folga();
   t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
   t.clicar({ acao: 'nada', end: 'A-01-01-01' }); await folga();
-  assert.deepStrictEqual(t.pedidos.slice(1), [{ caminho: '/localizacao-caixa-nada', corpo: { codigo: 'A-01-01-01' } }, { caminho: '/localizacao-caixa-nada', corpo: { codigo: 'A-01-01-01', empresa: 'good' } }]);
+  assert.deepStrictEqual(t.pedidos.slice(1), [
+    { caminho: '/localizacao-caixa-nada', corpo: { codigo: 'A-01-01-01', itens: [{ sku: 'G1', qtd: 30, contado_em: '2026-12-05T10:00:01.000Z' }, { sku: 'G2', qtd: 6, contado_em: '2026-12-05T10:00:03.000Z' }] } },
+    { caminho: '/localizacao-caixa-nada', corpo: { codigo: 'A-01-01-01', itens: [{ sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z' }], empresa: 'good' } }]);
   assert.ok(!L().includes('A-01-01-01') && L().includes('B-02-01-01') && !L().includes('<div class="sim">') && t.el('msg').textContent === '✅ A-01-01-01: nada aqui é caixa master', 'a posição sai');
+  /* o que mudou depois que a lista abriu ficou sem a resposta: diz quantos e traz a lista nova */
+  t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS() }), '/localizacao-caixa-nada': (p) => (p.corpo.empresa ? { ok: true, respondidos: 1, mudaram: 0 } : { ok: true, respondidos: 1, mudaram: 1 }) });
+  await folga();
+  t.clicar({ acao: 'nada', end: 'A-01-01-01' }); await folga();
+  assert.deepStrictEqual([t.pedidos.map((p) => p.caminho), t.el('msg').textContent, t.el('msg').className],
+    [['/localizacao-caixa-pendentes', '/localizacao-caixa-nada', '/localizacao-caixa-nada', '/localizacao-caixa-pendentes'], '⚠️ A-01-01-01: 1 produto(s) mudaram depois que a lista abriu e ficaram sem a resposta — confira na lista nova', 'msg alerta']);
   /* a segunda empresa falhou: a primeira já saiu, a dela fica — e diz */
   t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS() }), '/localizacao-caixa-nada': (p) => (p.corpo.empresa ? { _st: 500, ok: false, erro: 'o WMS da GOOD não está no ar' } : { ok: true, respondidos: 2 }) });
   await folga();
@@ -346,10 +407,16 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   t.clicar({ acao: 'nao', k: 'B-02-01-01||G3' }); await folga();
   assert.deepStrictEqual([L(), t.el('conta').textContent, t.el('fPredio').innerHTML], ['<div class="vazio">✅ Nenhum produto sem a resposta — tudo respondido.</div>', '', '<option value="">Todos os prédios (0)</option>']);
 
-  /* a vizinha fora do ar: diz que os dela não estão na lista; a lista que não carregou: diz; a sessão que caiu: recarrega */
-  t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS().slice(3), vizinha: { id: 'good', nome: 'GOOD', erro: 'sem resposta' } }) });
+  /* a vizinha fora do ar: o aviso FICA (responder não apaga), e a lista nunca diz "tudo respondido" sem a dela (Codex #1146) */
+  t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS().slice(3), vizinha: { id: 'good', nome: 'GOOD', erro: 'sem resposta' } }), '/localizacao-caixa-responder': () => ({ ok: true, item: {} }) });
   await folga();
-  assert.deepStrictEqual([t.el('msg').textContent, t.el('msg').className], ['⚠️ a GOOD não respondeu agora — os produtos dela não estão na lista', 'msg alerta']);
+  const aviso = '⚠️ a GOOD não respondeu — os produtos dela não estão na lista (atualize a página daqui a pouco)';
+  assert.deepStrictEqual([t.el('aviso').hidden, t.el('aviso').textContent], [false, aviso]);
+  t.clicar({ acao: 'nao', k: 'B-02-01-01||G3' }); await folga();
+  assert.deepStrictEqual([t.el('aviso').hidden, t.el('aviso').textContent, L()], [false, aviso, '<div class="vazio">Nada sem a resposta na lista — mas falta a da GOOD.</div>']);
+  t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS().slice(3), vizinha: { id: 'good', nome: 'GOOD' } }) });
+  await folga();
+  assert.deepStrictEqual([t.el('aviso').hidden, t.el('aviso').textContent], [true, ''], 'com as duas: sem aviso');
   t = montar({ '/localizacao-caixa-pendentes': () => ({ _st: 500, ok: false, erro: 'não consegui ler a contagem do galpão' }) });
   await folga();
   assert.deepStrictEqual([t.el('lista').textContent, t.el('lista').className], ['Não carregou: não consegui ler a contagem do galpão', 'msg erro']);

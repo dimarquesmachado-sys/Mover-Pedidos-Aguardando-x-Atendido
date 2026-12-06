@@ -56,14 +56,8 @@
   {
    "nome": "e9 o Sim sem virar a última conhecida",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (pc) { it.por_caixa = pc; d.caixas[k] = { n: pc, em: new Date(o.agora == null ? agoraPadrao() : o.agora).toISOString(), quem: texto(o.quem, 60) }; }\n    else delete it.por_caixa;",
-   "para": "if (pc) { it.por_caixa = pc; }\n    else delete it.por_caixa;"
-  },
-  {
-   "nome": "e10 o Não deixa as peças por caixa de antes",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "    else delete it.por_caixa;\n    if (!gravar(d)) return ERRO_GRAVAR;\n    return { ok: true, item: Object.assign({ endereco }, it) };",
-   "para": "    if (!gravar(d)) return ERRO_GRAVAR;\n    return { ok: true, item: Object.assign({ endereco }, it) };"
+   "de": "      d.caixas[k] = { n: pc, em: new Date(o.agora == null ? agoraPadrao() : o.agora).toISOString(), quem: texto(o.quem, 60) };\n",
+   "para": ""
   },
   {
    "nome": "e11 a resposta sem dizer o item",
@@ -74,26 +68,68 @@
   {
    "nome": "e12 o nada aqui com o travado",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const travado = pend.find((k) => _travas.has(travaDe(k)));\n    if (travado) return TRAVADO;\n",
+   "de": "    if (ks.some((k) => _travas.has(travaDe(k)))) return TRAVADO;\n",
    "para": ""
   },
   {
-   "nome": "e13 o nada aqui muda o já respondido",
+   "nome": "e13 o já respondido responde de novo (por cima da resposta de outra pessoa)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "lugar[k] && lugar[k].qtd > 0 && !('master' in lugar[k]));",
-   "para": "lugar[k] && lugar[k].qtd > 0);"
+   "de": "    if ('master' in it) return { ok: false, mudou: true, erro: 'esse produto já foi respondido em ' + endereco + ' — atualize a lista' };\n",
+   "para": ""
   },
   {
-   "nome": "e14 o nada aqui sem dizer quantos",
+   "nome": "e14 o nada aqui sem dizer quantos mudaram",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "return { ok: true, respondidos: pend.length };",
-   "para": "return { ok: true, respondidos: 1 };"
+   "de": "    const mudaram = ks.length - vale.length;",
+   "para": "    const mudaram = 0;"
   },
   {
    "nome": "e15 o nada aqui sem a posição",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const endereco = String((o && o.endereco) || '');\n    if (!endereco) return { ok: false, erro: 'falta a posição' };\n    const d = ler(); if (!d) return ERRO_LER;\n    const lugar",
-   "para": "    const endereco = String((o && o.endereco) || '');\n    const d = ler(); if (!d) return ERRO_LER;\n    const lugar"
+   "de": "    if (!endereco) return { ok: false, erro: 'falta a posição' };\n    const lista",
+   "para": "    const lista"
+  },
+  {
+   "nome": "e17 a resposta sem conferir a versão (contado de novo depois da lista)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (it.qtd !== Number(v && v.qtd) || String(it.contado_em || '') !== String((v && v.contado_em) || '')) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "e18 a versão só pela quantidade (recontado com a mesma quantidade passa)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (it.qtd !== Number(v && v.qtd) || String(it.contado_em || '') !== String((v && v.contado_em) || '')) return",
+   "para": "    if (it.qtd !== Number(v && v.qtd)) return"
+  },
+  {
+   "nome": "e19 a lista sem a versão",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "qtd: it.qtd, contado_em: it.contado_em || null, nome:",
+   "para": "qtd: it.qtd, nome:"
+  },
+  {
+   "nome": "e20 o desfazer de antes apaga as peças por caixa respondidas depois",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      for (const u of Object.keys(d.desfaz)) for (const g of pilha(d, u)) if (g.chave === k && 'caixa' in g) g.caixa = copia(d.caixas[k]);\n",
+   "para": ""
+  },
+  {
+   "nome": "e21 o nada aqui responde o que não estava na lista (ou mudou)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const vale = ks.filter((k, i) => !mudouDesde(lugar[k], lista[i], endereco));",
+   "para": "    const vale = Object.keys(lugar).filter((k) => lugar[k] && lugar[k].qtd > 0 && !('master' in lugar[k]));"
+  },
+  {
+   "nome": "e22 o nada aqui sem a lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!lista || !lista.length || lista.length > MAX_LISTA_POSICAO) return { ok: false, erro: 'falta a lista dos produtos da posição' };",
+   "para": "    if (!lista) return { ok: true, respondidos: 0, mudaram: 0 };"
+  },
+  {
+   "nome": "e23 o nada aqui sem limite",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "!lista.length || lista.length > MAX_LISTA_POSICAO) return",
+   "para": "!lista.length) return"
   },
   {
    "nome": "e16 as funções fora da peça",
@@ -130,6 +166,18 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "estoque().responderCaixa({ endereco: e.endereco.codigo,",
    "para": "estoque().responderCaixa({ endereco: body.codigo,"
+  },
+  {
+   "nome": "r12 a resposta sem a versão que a lista mostrou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "sku: body.sku, qtd: body.qtd, contado_em: body.contado_em, master: body.master,",
+   "para": "sku: body.sku, master: body.master,"
+  },
+  {
+   "nome": "r13 o nada aqui sem os produtos da lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "responderPosicao({ endereco: e.endereco.codigo, itens: body.itens, quem })",
+   "para": "responderPosicao({ endereco: e.endereco.codigo, quem })"
   },
   {
    "nome": "r6 o nada aqui responde produto (as rotas trocadas)",
@@ -242,8 +290,8 @@
   {
    "nome": "t13 o nada aqui uma vez só (sem a vizinha)",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "      await api('/localizacao-caixa-nada', Object.assign({ codigo: end }, d ? { empresa: d } : {}));",
-   "para": "      if (d) continue;\n      await api('/localizacao-caixa-nada', { codigo: end });"
+   "de": "      const r = await api('/localizacao-caixa-nada', Object.assign({ codigo: end, itens: dela }, d ? { empresa: d } : {}));",
+   "para": "      if (d) continue;\n      const r = await api('/localizacao-caixa-nada', { codigo: end, itens: dela });"
   },
   {
    "nome": "t14 o nada aqui tira a posição toda mesmo com a vizinha falhando",
@@ -254,7 +302,49 @@
   {
    "nome": "t15 a vizinha fora do ar calada",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "    dizer(j.vizinha && j.vizinha.erro ? '⚠️ a ' + j.vizinha.nome + ' não respondeu agora — os produtos dela não estão na lista' : '', j.vizinha && j.vizinha.erro ? 'alerta' : '');\n",
+   "de": "    faltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;",
+   "para": "    faltou = null;"
+  },
+  {
+   "nome": "t23 a resposta sem a versão",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }",
+   "para": "sku: x.sku, master }"
+  },
+  {
+   "nome": "t24 o nada aqui sem a versão de cada produto",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "map((x) => ({ sku: x.sku, qtd: x.qtd, contado_em: x.contado_em }));",
+   "para": "map((x) => ({ sku: x.sku }));"
+  },
+  {
+   "nome": "t25 o que mudou no nada aqui sem a lista nova",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (mudaram) carregar();\n",
+   "para": ""
+  },
+  {
+   "nome": "t26 o que mudou no nada aqui sem dizer",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "      mudaram += Number(r.mudaram) || 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "t27 o aviso da vizinha some ao responder",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  $('aviso').hidden = !faltou;",
+   "para": "  $('aviso').hidden = !faltou || !itens.length;"
+  },
+  {
+   "nome": "t28 'tudo respondido' sem a lista da vizinha",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "faltou ? '<div class=\"vazio\">Nada sem a resposta na lista — mas falta a da ' + esc(faltou) + '.</div>' : '<div class=\"vazio\">✅",
+   "para": "'<div class=\"vazio\">✅"
+  },
+  {
+   "nome": "t29 o Enter no voltar confirma o Sim",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "ev.target.tagName !== 'INPUT' || ",
    "para": ""
   },
   {
@@ -272,8 +362,8 @@
   {
    "nome": "t18 a lista vazia sem dizer",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "  if (!itens.length) { $('lista').innerHTML = '<div class=\"vazio\">✅ Nenhum produto sem a resposta — tudo respondido.</div>'; return; }\n",
-   "para": ""
+   "de": "  if (!itens.length) { $('lista').innerHTML = faltou ?",
+   "para": "  if (false) { $('lista').innerHTML = faltou ?"
   },
   {
    "nome": "t19 a sessão que caiu sem a tela de entrar",

@@ -100,6 +100,7 @@
       <span class="conta" id="conta"></span>
     </div>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="aviso" class="msg alerta" hidden></div>
     <div id="lista" class="msg">carregando…</div>
   </section>
 </div>
@@ -126,9 +127,10 @@ async function api(caminho, corpo){
 }
 function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 
-/* O ESTADO: os produtos sem a resposta (os das duas empresas do galpão), o que está com o Sim aberto (as peças por caixa) e o
-   pedido no ar (`ocupado`: um de cada vez — o toque duplo não responde duas vezes) */
-let itens = [], aberto = null, ocupado = false;
+/* O ESTADO: os produtos sem a resposta (os das duas empresas do galpão), o que está com o Sim aberto (as peças por caixa), o
+   pedido no ar (`ocupado`: um de cada vez — o toque duplo não responde duas vezes) e a empresa do galpão cuja lista NÃO veio
+   (`faltou`: Codex #1146 — o aviso fica na tela enquanto ela faltar, e a lista nunca diz "tudo respondido" sem ela) */
+let itens = [], aberto = null, ocupado = false, faltou = null;
 const chaveDe = (x) => x.endereco + '|' + (x.empresa || '') + '|' + x.sku;
 const predioDe = (end) => String(end).split('-').slice(0, 2).join('-');
 const dono = (x) => (x.empresa ? { empresa: x.empresa } : {});
@@ -137,7 +139,7 @@ async function carregar(){
   try {
     const j = await api('/localizacao-caixa-pendentes');
     itens = j.itens || []; aberto = null;
-    dizer(j.vizinha && j.vizinha.erro ? '⚠️ a ' + j.vizinha.nome + ' não respondeu agora — os produtos dela não estão na lista' : '', j.vizinha && j.vizinha.erro ? 'alerta' : '');
+    faltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;
     desenhar();
   } catch (e) { $('lista').className = 'msg erro'; $('lista').textContent = 'Não carregou: ' + e.message; }
 }
@@ -151,8 +153,10 @@ function desenhar(){
   const vis = itens.filter((x) => !sel.value || predioDe(x.endereco) === sel.value);
   const posicoes = [...new Set(vis.map((x) => x.endereco))];
   $('conta').textContent = vis.length ? vis.length + (vis.length === 1 ? ' produto' : ' produtos') + ' em ' + posicoes.length + (posicoes.length === 1 ? ' posição' : ' posições') : '';
+  $('aviso').hidden = !faltou;
+  $('aviso').textContent = faltou ? '⚠️ a ' + faltou + ' não respondeu — os produtos dela não estão na lista (atualize a página daqui a pouco)' : '';
   $('lista').className = '';
-  if (!itens.length) { $('lista').innerHTML = '<div class="vazio">✅ Nenhum produto sem a resposta — tudo respondido.</div>'; return; }
+  if (!itens.length) { $('lista').innerHTML = faltou ? '<div class="vazio">Nada sem a resposta na lista — mas falta a da ' + esc(faltou) + '.</div>' : '<div class="vazio">✅ Nenhum produto sem a resposta — tudo respondido.</div>'; return; }
   $('lista').innerHTML = posicoes.map((end) => '<div class="posicao"><div class="pos-topo"><span class="cod">📍 ' + esc(end) + '</span>' +
     '<button type="button" data-acao="nada" data-end="' + esc(end) + '">Nada aqui é <span class="cx">caixa </span>master</button></div>' +
     vis.filter((x) => x.endereco === end).map(htmlDoProduto).join('') + '</div>').join('');
@@ -180,7 +184,8 @@ async function responder(x, master){
   }
   ocupado = true;
   try {
-    await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, master }, master ? { por_caixa: pc } : {}, dono(x)));
+    /* (a versão que a lista mostrou: contado de novo, mexido ou já respondido depois, o servidor diz que mudou) */
+    await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }, master ? { por_caixa: pc } : {}, dono(x)));
     itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); aberto = null;
     dizer('✅ ' + x.sku + ' em ' + x.endereco + ': ' + (master ? 'caixa master de ' + pc : 'não é caixa master'), 'ok');
     desenhar();
@@ -189,19 +194,24 @@ async function responder(x, master){
     if (e.resposta && e.resposta.mudou) carregar();   /* (a posição mudou depois da lista: a lista nova) */
   } finally { ocupado = false; }
 }
-/* "nada aqui é caixa master": Não pra todos os pendentes da posição — uma vez pra cada empresa que tem produto nela */
+/* "nada aqui é caixa master": Não pros produtos da posição que a lista mostra — uma vez pra cada empresa que tem produto nela,
+   com os dela (o que mudou depois que a lista abriu fica como está, e a lista se atualiza) */
 async function nadaAqui(end){
   const daqui = itens.filter((x) => x.endereco === end), donas = [...new Set(daqui.map((x) => x.empresa || ''))];
+  let mudaram = 0;
   ocupado = true;
   try {
     for (const d of donas) {
-      await api('/localizacao-caixa-nada', Object.assign({ codigo: end }, d ? { empresa: d } : {}));
+      const dela = daqui.filter((x) => (x.empresa || '') === d).map((x) => ({ sku: x.sku, qtd: x.qtd, contado_em: x.contado_em }));
+      const r = await api('/localizacao-caixa-nada', Object.assign({ codigo: end, itens: dela }, d ? { empresa: d } : {}));
+      mudaram += Number(r.mudaram) || 0;
       itens = itens.filter((x) => !(x.endereco === end && (x.empresa || '') === d));
     }
     aberto = null;
-    dizer('✅ ' + end + ': nada aqui é caixa master', 'ok');
+    dizer(mudaram ? '⚠️ ' + end + ': ' + mudaram + ' produto(s) mudaram depois que a lista abriu e ficaram sem a resposta — confira na lista nova' : '✅ ' + end + ': nada aqui é caixa master', mudaram ? 'alerta' : 'ok');
   } catch (e) { dizer('⚠️ ' + end + ': ' + e.message, 'erro'); }
   finally { ocupado = false; desenhar(); }
+  if (mudaram) carregar();
 }
 
 async function sair(){
@@ -225,7 +235,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'nada') nadaAqui(bt.dataset.end);
 });
 document.addEventListener('keydown', (ev) => {
-  if (ev.key !== 'Enter' || !ev.target || !ev.target.closest || !ev.target.closest('.sim') || ocupado) return;
+  /* (só no campo das peças por caixa: o Enter no "voltar" é o voltar — Codex #1146) */
+  if (ev.key !== 'Enter' || !ev.target || ev.target.tagName !== 'INPUT' || !ev.target.closest || !ev.target.closest('.sim') || ocupado) return;
   ev.preventDefault();
   const x = itens.find((y) => chaveDe(y) === aberto);
   if (x) responder(x, true);

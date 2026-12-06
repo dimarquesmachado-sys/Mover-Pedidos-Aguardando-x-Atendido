@@ -47,7 +47,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     por posição: "nada aqui é caixa master" num toque; nas outras, Sim ou Não por produto, sem recontar. É a tela
     `/localizacao-caixas` (no "opções" do celular, logo depois da 📦 Separar), com as duas empresas do galpão; fora a área de
     defeito. O Sim pede as peças por caixa (já com a última conhecida do produto; o total fecha em caixas inteiras). Só a
-    resposta muda: a quantidade, quem contou e quando ficam (não é uma contagem).
+    resposta muda: a quantidade, quem contou e quando ficam (não é uma contagem). A resposta vale só pro que a lista mostrou: contado
+    de novo, mexido ou já respondido depois que ela abriu, a tela diz e traz a lista nova.
   - Depois: **o código da caixa** — o dono: "o ideal era ter também um EAN na caixa master que já dissesse o produto e a
     quantidade". É o DUN-14 (GTIN-14) da caixa de embarque: o Bling tem o "GTIN/EAN da embalagem" (o índice de códigos já lê);
     pra caixa sem código, uma etiqueta nossa (produto + quantidade).
