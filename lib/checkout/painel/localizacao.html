@@ -945,6 +945,7 @@
 <script>/*{{MAPA_JS}}*/</script>
 <script>/*{{INVENTARIO_JS}}*/</script>
 <script>/*{{CAMERA_JS}}*/</script>
+<script>/*{{SOM_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -1171,19 +1172,20 @@ async function ir(){
   if (!t) return;
   guardarLido($('fIr'), t);
   detalheEm(null);   /* bipado/digitado: o card no lugar de sempre, embaixo do campo (não dentro do mapa) */
-  if (ehPosicao(t)) { abrirLocal(t, true); return; }
+  if (ehPosicao(t)) { somBipe(await abrirLocal(t, true)); return; }   /* (06/12: o som do bipe — lido, ou com erro; a resposta velha, nenhum) */
   /* prédio ("A-02") ou rua ("A") que existem na planta; o resto é produto, como sempre. Antes de a planta chegar não dá
      pra saber qual é: espera ela (se não carregar, vira produto, como antes) — Codex #1034 */
   const vez = vezTela;
   await plantaPronta;
   if (vez !== vezTela) return;   /* enquanto esperava, o estoquista abriu outra coisa: o digitado antes não passa por cima */
   const x = INV.interpretar(t, planta);
-  if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); }
-  else if (x && x.tipo === 'rua') { abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos'); descerProPredio(); }
+  if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); somBipe(true); }
+  else if (x && x.tipo === 'rua') { abrirGrupo('Rua ' + x.rua, M.grupo(planta, x.rua, 'todos'), x.rua + ':todos'); descerProPredio(); somBipe(true); }
   else {
     carregarTudo('toque');   /* 04/12: as cores da planta de agora (onde ele está já vem do servidor) */
     const r = await ondeEsta(t);
     if (r.ok || r.escolher) descerProProduto();   /* achou (e ainda é a busca da vez — a velha volta ok:false) ou pergunta de quem é: desce até ele */
+    somBipe(r.velha ? null : r.escolher === true || r.achou === true);   /* (o código que o Bling não conhece: o de erro) */
   }
 }
 /* 04/12 — o dono: "fiz a busca do SKU … aí achou, mas a tela fica parada. faz descer automaticamente lá pra baixo na tela,
@@ -1238,7 +1240,7 @@ async function abrirLocal(cod, rolar){
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */
-    if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }
+    if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return false; }
     atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
     msg('msgIr', '');
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
@@ -1261,7 +1263,8 @@ async function abrirLocal(cod, rolar){
     $('fAdd').focus(rolar || praPosicao ? { preventScroll: true } : undefined);
     if (rolar) descerProPredio();
     else if (praPosicao) $('local').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  } catch (e) { if (vez === vezTela) msg('msgIr', '⚠️ ' + e.message, 'erro'); }
+    return true;   /* (06/12: abriu — o bipe valeu; false: não abriu; nada: a tela já é outra) */
+  } catch (e) { if (vez === vezTela) { msg('msgIr', '⚠️ ' + e.message, 'erro'); return false; } }
 }
 
 function desenharLocal(){
@@ -1361,7 +1364,7 @@ async function buscarProduto(){
   const q = lerCampo($('fAdd'));
   if (!q) return;
   guardarLido($('fAdd'), q);   /* (03/12) o bipado fica no campo, selecionado */
-  if (ehPosicao(q)) { abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */
+  if (ehPosicao(q)) { somBipe(await abrirLocal(q, true)); return; }   /* bipou outra posição: abre ela */
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = ''; $('nAdd').textContent = '';
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
@@ -1373,17 +1376,17 @@ async function buscarProduto(){
       msg('msgAdd', '⚠️ "' + q + '" está nas DUAS empresas — toque na de quem é a peça:', 'erro');
       $('escolha').innerHTML = '<div class="resultados">' + j.ambas.map(opcaoDeProduto('escolher')).join('') + '</div>';
       $('escolha').resultados = j.ambas;
-      return;
+      return somBipe(true);
     }
-    if (j && j.produto) { msg('msgAdd', ''); escolher(j.produto); return; }
-    if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
+    if (j && j.produto) { msg('msgAdd', ''); escolher(j.produto); return somBipe(true); }
+    if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return somBipe(false); }
     const n = await api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q));
     if (vez !== vezTela) return;
-    if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return; }
+    if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return somBipe(false); }
     msg('msgAdd', 'toque no produto:'); $('nAdd').textContent = n.itens.length + (n.itens.length === 1 ? ' resultado' : ' resultados');
     $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map(opcaoDeProduto('escolher')).join('') + '</div>';
     $('escolha').resultados = n.itens.slice(0, 20);
-  } catch (e) { if (vez === vezTela) msg('msgAdd', '⚠️ ' + e.message, 'erro'); }
+  } catch (e) { if (vez === vezTela) { msg('msgAdd', '⚠️ ' + e.message, 'erro'); somBipe(false); } }
 }
 
 function escolher(p){
@@ -1470,22 +1473,22 @@ function campoQtd(q, p, m, salvar){
     const antes = v.slice(0, etq.index);
     q.value = /^\d{1,6}$/.test(antes) ? antes : '';
     aviso(m, '⚠️ isso é a etiqueta de uma posição — lance a quantidade deste produto antes (Enter) ou Cancelar; depois bipe a posição', 'erro');
-    return;
+    return somBipe(false);
   }
   const codigo = [p.ean, p.sku].map((c) => String(c || '').trim().toUpperCase())
     .find((c) => c && (c.length >= 8 || /\D/.test(c)) && v.length >= c.length && v.slice(-c.length) === c);
   if (codigo) {
     const antes = v.slice(0, v.length - codigo.length);
-    if (!/^\d{0,6}$/.test(antes)) { q.value = ''; aviso(m, '⚠️ não entendi — digite o total', 'erro'); return; }
+    if (!/^\d{0,6}$/.test(antes)) { q.value = ''; aviso(m, '⚠️ não entendi — digite o total', 'erro'); return somBipe(false); }
     q.value = String(Number(antes || 0) + 1);
     /* o cursor vai pro FIM, sem nada selecionado (Codex #1020): com o número selecionado, o próximo bipe o SUBSTITUÍA e a
        contagem voltava pra 1 a cada unidade. Assim o código entra depois do número e o próximo Enter soma */
     if (typeof q.setSelectionRange === 'function') q.setSelectionRange(q.value.length, q.value.length);
     aviso(m, '+1 → ' + q.value + ' (continue bipando, ou Enter de novo pra lançar)', 'ok');
-    return;
+    return somBipe(true);
   }
-  if (/^\d{7,}$/.test(v)) { q.value = ''; aviso(m, '⚠️ esse código de barras não é deste produto — confira o produto, ou digite a quantidade', 'erro'); return; }
-  if (!/^\d{1,6}$/.test(v)) { aviso(m, '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
+  if (/^\d{7,}$/.test(v)) { q.value = ''; aviso(m, '⚠️ esse código de barras não é deste produto — confira o produto, ou digite a quantidade', 'erro'); return somBipe(false); }
+  if (!/^\d{1,6}$/.test(v)) { aviso(m, '⚠️ digite só o número (0 a 999999)', 'erro'); return somBipe(false); }
   if (Number(v) >= 1000 && q.dataset.confirmado !== v) { q.dataset.confirmado = v; aviso(m, v + ' unidades nesta posição? Enter de novo pra confirmar', 'erro'); return; }
   salvar();
 }
@@ -2134,7 +2137,7 @@ async function ondeEsta(q, escolhido){
         return falta;
       });
     } else clearTimeout(vigiaFila);
-    return { ok: true };
+    return { ok: true, achou: !!(b && b.produto) };   /* (06/12: `achou` — o Bling conhece o código; sem: mostra o contado com ele) */
   } catch (e) {
     if (vez !== vezTela) return { ok: false, velha: true };
     /* (03/12) o produto da busca ANTERIOR não fica embaixo do aviso — parecia o resultado desta */

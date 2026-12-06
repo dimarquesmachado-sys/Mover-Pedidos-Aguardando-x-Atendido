@@ -97,6 +97,8 @@ const PAINEL_ATUALIZA = "lib/checkout/painel/painel-atualiza-sozinho.js";
 const PAINEL_SEPARACAO_WMS = "lib/checkout/painel/painel-separacao-wms.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
+// 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
+const SOM_BIPE = "lib/checkout/painel/som-bipe.js";
 
 export default [
   /* 28/08: as pastas de EXTENSÃO de navegador ficam fora — usam as APIs chrome/browser e rodam
@@ -109,14 +111,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, CAMERA_GALPAO],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -143,6 +145,10 @@ export default [
   { // 03/12: botaoCamera vem de camera-galpao.js, posto no lugar do CAMERA_JS antes do <script> da tela (localizacao.js)
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js) */
     languageOptions: { globals: { botaoCamera: "readonly" } }
+  },
+  { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", CAMERA_GALPAO],
+    languageOptions: { globals: { somBipe: "readonly" } }
   },
   { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout
     files: [QZ_PAINEL],

@@ -205,8 +205,8 @@
   {
    "nome": "d2 o bipe novo do produto não invalida o escolhido",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
-   "para": "  if (!posicaoConfere()) return;"
+   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('pergunta').hidden = true;\n  if (!posicaoConfere()) return somBipe(false);",
+   "para": "  if (!posicaoConfere()) return somBipe(false);"
   },
   {
    "nome": "d3 a lista atrasada toma o lugar da aberta depois",
@@ -295,7 +295,7 @@
   {
    "nome": "g4 o produto conta com o campo da posição mudado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;\n  const aqui = daPosicao(posAtual);",
+   "de": "  $('pergunta').hidden = true;\n  if (!posicaoConfere()) return somBipe(false);\n  const aqui = daPosicao(posAtual);",
    "para": "  $('pergunta').hidden = true;\n  const aqui = daPosicao(posAtual);"
   },
   {
@@ -415,8 +415,8 @@
   {
    "nome": "s2 a peça não sai no último bipe",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  escolher(x);\n  mostrarPosicao();\n  tirar();\n}",
-   "para": "  escolher(x);\n  mostrarPosicao();\n}"
+   "de": "  escolher(x);   /* (a peça que fecha o produto: o som é o da separação — o tirar) */\n  mostrarPosicao();\n  tirar();\n}",
+   "para": "  escolher(x);   /* (a peça que fecha o produto: o som é o da separação — o tirar) */\n  mostrarPosicao();\n}"
   },
   {
    "nome": "s3 sem resposta, bipar de novo conta",
@@ -601,13 +601,13 @@
   {
    "nome": "w1 a trava não segura outra posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (a etiqueta",
+   "de": "  { const t = travaDoSemResposta(); if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (a etiqueta",
    "para": "  { }   /* (a etiqueta"
   },
   {
    "nome": "w2 a trava não segura outro produto",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (outro produto",
+   "de": "  { const t = travaDoSemResposta(); if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (outro produto",
    "para": "  { }   /* (outro produto"
   },
   {
@@ -787,8 +787,8 @@
   {
    "nome": "h7 a etiqueta recusada deixa o passo da posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }",
-   "para": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }"
+   "de": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return somBipe(false); }",
+   "para": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return somBipe(false); }"
   },
   {
    "nome": "h8 a posição que acabou deixa o passo dela",

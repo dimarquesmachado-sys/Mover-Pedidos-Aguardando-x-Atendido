@@ -281,6 +281,7 @@
   <div id="quadro" class="concluida" role="dialog" aria-modal="true" hidden></div>
 </div>
 <script>/*{{CAMERA_JS}}*/</script>
+<script>/*{{SOM_JS}}*/</script>
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}';
@@ -682,6 +683,7 @@ async function enviarCaixa(para){
   dizer('msgBipe', 'fechando a caixa…');
   try {
     const r = await api('/separar-caixa', corpo);
+    somBipe(!r.mudou && !r.lista_sem_gravar);   /* (a caixa que não fechou — a posição mudou, a lista não gravou — é o de erro) */
     let aviso = r.mudou ? '⚠️ ' + (r.aviso || 'a posição mudou depois da separação') : r.ja_fechada ? '✓ ' + y.p.endereco + ' já está em caixas fechadas'
       : '✓ Caixa fechada' + (r.sobra ? ': ' + r.sobra + ' em ' + r.para : ' (vazia)') + (r.ajuste ? ' · ' + y.p.endereco + ' ficou com ' + r.fechadas + ' × ' + r.por_caixa : '') + (r.repetido ? ' (já tinha ido)' : '');
     if (r.lista_sem_gravar) aviso += ' — ⚠️ ' + r.aviso;
@@ -694,6 +696,7 @@ async function enviarCaixa(para){
   } catch (e) {
     /* a decisão dele (4xx): este pedido não mudou nada — o próximo é outro. Sem resposta (ou 5xx): não dá pra saber, vai igual */
     const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
+    somBipe(false);
     if (!semSaber && cx) { cx.envio = null; cx.mandado = null; }
     dizer('msgBipe', semSaber ? 'Não deu pra saber se fechou (' + e.message + ') — faça de novo: não muda duas vezes' : 'Não fechou: ' + e.message, 'erro');
     if (para) $('fSolta').select();
@@ -701,7 +704,7 @@ async function enviarCaixa(para){
 }
 function soltaBipada(){
   const lido = String($('fSolta').value || '').trim();
-  if (ocupado) { $('fSolta').value = ''; dizer('msgBipe', 'espere a resposta — depois bipe de novo', 'alerta'); return; }
+  if (ocupado) { $('fSolta').value = ''; dizer('msgBipe', 'espere a resposta — depois bipe de novo', 'alerta'); return somBipe(false); }
   if (!lido) return;
   enviarCaixa(lido);
 }
@@ -767,14 +770,14 @@ function posicaoConfere(){
   return false;
 }
 /* com um pedido no ar, o bipe não vale — e o campo volta pro que vale, pra não mostrar uma posição que não é a de agora */
-function esperarResposta(campo){ $(campo).value = campo === 'fPos' ? (posAtual || '') : ''; dizer('msgBipe', 'espere a resposta — depois bipe de novo', 'alerta'); }
+function esperarResposta(campo){ $(campo).value = campo === 'fPos' ? (posAtual || '') : ''; dizer('msgBipe', 'espere a resposta — depois bipe de novo', 'alerta'); somBipe(false); }
 /* 1) a etiqueta da posição: o servidor diz qual posição é (o cadastro de endereços — a etiqueta tem formatos) */
 async function posicaoBipada(){
   const lido = String($('fPos').value || '').trim();
   if (ocupado) return esperarResposta('fPos');
   if (!lido || !listaAtual) return;
-  { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (a etiqueta, mesmo a da posição dele: o campo volta pra ela) */
-  if (segurarNaCaixa()) return;   /* (06/12: a caixa aberta antes de outra posição) */
+  { const t = travaDoSemResposta(); if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (a etiqueta, mesmo a da posição dele: o campo volta pra ela) */
+  if (segurarNaCaixa()) return somBipe(false);   /* (06/12: a caixa aberta antes de outra posição) */
   /* (Codex #1141) a posição de antes deixa de valer JÁ: com a etiqueta nova recusada, o produto bipado depois iria pra ela */
   const vez = ++vezPos, lista = listaAtual;
   posAtual = null; escolhido = null; envio = null; ocupada = null;
@@ -788,17 +791,18 @@ async function posicaoBipada(){
     const [r, rl] = await Promise.all([api('/localizacao-ver?codigo=' + encodeURIComponent(lido)), api('/separar-lista?id=' + encodeURIComponent(lista.id) + '&leve=1').catch(() => null)]);
     if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta — ou abriu outra lista — enquanto esta era conferida: vale a mais nova) */
     cod = r.endereco ? r.endereco.codigo : null;
-    if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }
+    if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return somBipe(false); }
     agora = rl && rl.lista && rl.lista.id === lista.id ? rl.lista : null;
-  } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); sincronizarHistorico(); } return; }
+  } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); sincronizarHistorico(); somBipe(false); } return; }
   if (agora) {
     listaAtual = agora;   /* (a mesma lista: a posição que vem agora se mostra por ela; o passo do voltar do celular não muda) */
-    if (!agora.aberta || parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return; }   /* (fechou, a sua parte acabou, ou uma caixa aberta segura a tela: a tela inteira de novo) */
+    if (!agora.aberta || parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return somBipe(false); }   /* (fechou, a sua parte acabou, ou uma caixa aberta segura a tela: a tela inteira de novo) */
     $('linhas').innerHTML = htmlDasLinhas(agora);
   }
   posAtual = cod;
   $('fPos').value = cod;
   mostrarPosicao();
+  somBipe(!!posAtual);   /* (06/12: a posição que a lista não manda separar nada é o bipe com erro) */
 }
 /* as próximas posições da lista (na ordem de andar), pra quem terminou uma ou bipou uma que não está nela */
 function proximas(){
@@ -860,35 +864,35 @@ function produtoBipado(){
   if (ocupado) return esperarResposta('fProd');
   $('fProd').value = '';
   if (!lido || !posAtual) return;
-  if (segurarNaCaixa()) return;
+  if (segurarNaCaixa()) return somBipe(false);
   /* (Codex #1141) o bipe novo invalida o produto escolhido antes (e a pergunta dele): o ✓ Separar não manda o de antes */
   escolhido = null; envio = null; ocupada = null;
   $('pergunta').hidden = true;
-  if (!posicaoConfere()) return;
+  if (!posicaoConfere()) return somBipe(false);
   const aqui = daPosicao(posAtual);
   /* (Codex #1150) o mesmo código de barras em DOIS produtos da posição (o catálogo tem EAN repetido — o servidor confere só que o
      código é do produto mandado, aceita os dois): não conta em nenhum — antes o "É este" escolhia; agora a etiqueta do produto
      (o SKU, que é dele só) diz qual. O SKU bipado vale sempre pra quem é dono dele */
   const porSku = aqui.find((y) => chave(y.ln.sku) === chave(lido));
   const achados = porSku ? [porSku] : aqui.filter((y) => codigoDe(y.ln, lido));
-  if (achados.length > 1) { dizer('msgBipe', lido + ' é de mais de um produto desta posição (' + achados.map((y) => y.ln.sku).join(', ') + ') — bipe a etiqueta do produto (o SKU) pra dizer qual (nada foi contado)', 'erro'); return; }
+  if (achados.length > 1) { dizer('msgBipe', lido + ' é de mais de um produto desta posição (' + achados.map((y) => y.ln.sku).join(', ') + ') — bipe a etiqueta do produto (o SKU) pra dizer qual (nada foi contado)', 'erro'); return somBipe(false); }
   const x = achados[0];
-  if (!x) { dizer('msgBipe', lido + ' não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'erro'); return; }
+  if (!x) { dizer('msgBipe', lido + ' não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'erro'); return somBipe(false); }
   const kb = kbDe(x);
   /* o bipe de antes deste produto ficou sem resposta (a peça pode ter saído): ele vai de novo IGUAL, pelo ↻ Enviar de novo */
-  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return; }
-  { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (outro produto: só depois do sem resposta resolvido) */
+  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return somBipe(false); }
+  { const t = travaDoSemResposta(); if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (outro produto: só depois do sem resposta resolvido) */
   const caixa = codigoDe(x.ln, lido) === 'caixa', pc = x.p.por_caixa >= 2 ? x.p.por_caixa : 0, antes = bipados[kb] || 0;
-  if (caixa && !pc) { dizer('msgBipe', 'esse é o código da 📦 caixa, e esta posição não diz quantas peças vêm nela — abra a caixa e bipe as peças', 'erro'); return; }
+  if (caixa && !pc) { dizer('msgBipe', 'esse é o código da 📦 caixa, e esta posição não diz quantas peças vêm nela — abra a caixa e bipe as peças', 'erro'); return somBipe(false); }
   const n = antes + (caixa ? pc : 1);
   if (n > x.p.resta) {
     dizer('msgBipe', antes >= x.p.resta ? 'já foram bipadas as ' + x.p.resta + ' de ' + x.ln.sku + ' — não pegue mais (toque em ✓ Separar os ' + antes + ')'
       : 'a 📦 caixa tem ' + pc + ' e faltam ' + (x.p.resta - antes) + ' — abra a caixa e bipe as peças (a caixa não foi contada)', 'erro');
-    return;
+    return somBipe(false);
   }
   bipados[kb] = n; lidoDe[kb] = lido;
-  if (n < x.p.resta) { mostrarPosicao(); dizer('msgBipe', '✓ ' + x.ln.sku + ': ' + n + ' de ' + x.p.resta + (caixa ? ' (📦 caixa de ' + pc + ')' : ''), 'ok'); return; }
-  escolher(x);
+  if (n < x.p.resta) { mostrarPosicao(); dizer('msgBipe', '✓ ' + x.ln.sku + ': ' + n + ' de ' + x.p.resta + (caixa ? ' (📦 caixa de ' + pc + ')' : ''), 'ok'); return somBipe(true); }
+  escolher(x);   /* (a peça que fecha o produto: o som é o da separação — o tirar) */
   mostrarPosicao();
   tirar();
 }
@@ -921,6 +925,7 @@ async function tirar(tirarPessoa){
   if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;
   try {
     const r = await api('/separar-bipar', corpo);
+    somBipe(true);   /* (separou — mesmo com o aviso do Bling ou da lista: a peça saiu, bipar de novo seria outra) */
     const sku = sel.sku;
     delete semResposta[kb]; delete bipados[kb];   /* (este bipe teve resposta; os outros sem resposta continuam guardados) */
     escolhido = null; envio = null; ocupada = null;
@@ -936,6 +941,7 @@ async function tirar(tirarPessoa){
     dizer('msgBipe', aviso, tipo);
     return true;
   } catch (e) {
+    somBipe(false);
     const j = e.resposta || {};
     /* NÃO DÁ PRA SABER SE A PEÇA SAIU: sem resposta, ou a resposta não é a decisão da separação — o que está na frente do
        servidor (o 502 de um deploy, sem o corpo dele) ou um 5xx no meio do bipe. Aí guarda o código (o mesmo produto na mesma

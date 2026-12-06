@@ -920,7 +920,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   /* 01/12: o mapa e o inventário entram antes, inteiros (os arquivos de produção); o da tela é o que tem o MOD */
-  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length, blocos.filter((b) => b.includes('raiz.EtiquetaEndereco = api')).length, blocos.filter((b) => b.includes('function botaoCamera(campo, opc){')).length], [5, 1, 1, 1, 1]);   /* (03/12: e a câmera do celular — camera-galpao.js) */
+  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length, blocos.filter((b) => b.includes('raiz.EtiquetaEndereco = api')).length, blocos.filter((b) => b.includes('function botaoCamera(campo, opc){')).length, blocos.filter((b) => b.includes('function somBipe(ok){')).length], [6, 1, 1, 1, 1, 1]);   /* (03/12: e a câmera do celular — camera-galpao.js; 06/12: o som do bipe — som-bipe.js) */
   const scripts = blocos.filter((b) => b.includes("const MOD = '"));
   assert.strictEqual(scripts.length, 1);
   const el = () => ({ addEventListener() {}, focus() {}, select() { this.sel = true; }, setSelectionRange(a, b) { this.sel = a === 0 && b > 0 && b === this.value.length; },
@@ -932,7 +932,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     documentElement: { style: { setProperty() {} } } };   /* (04/12: a folga da barra grudada — sem barra aqui) */
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
-  const F = new Function('document', 'fetch', 'window', 'localStorage', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} });
+  const SONS = [];   /* (06/12: o som do bipe que a tela pediu — true o lido, false o com erro; o som mesmo: scripts/teste-galpao-som-bipe.js) */
+  const F = new Function('document', 'fetch', 'window', 'localStorage', 'somBipe', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} }, (v) => SONS.push(v));
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -958,6 +959,12 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   assert.deepStrictEqual([c.q.value, c.m.className, c.salvou()], ['', 'msg erro', 0]);
   c = campo('7LOC-A03-2-1', prod);   /* a etiqueta antiga também é etiqueta */
   assert.deepStrictEqual([c.q.value, /etiqueta de uma posição/.test(c.m.textContent), c.salvou()], ['7', true, 0]);
+  /* (06/12) o som do bipe na quantidade: o bipe que somou, o lido; o código de outro produto, a etiqueta e o que não é número, o com
+     erro; o número digitado que lança (e o "mil ou mais?"), nenhum */
+  { const som = (v) => { SONS.length = 0; campo(v, prod); return SONS.slice(); };
+    assert.deepStrictEqual([som('7891234567895'), som('4' + '7891234567895'), som('abc-1')], [[true], [true], [true]], 'somou: o lido');
+    assert.deepStrictEqual([som('7899999999999'), som('12a'), som('5LOC-A-03-02-01'), som('x7891234567895')], [[false], [false], [false], [false]], 'não somou: o com erro');
+    assert.deepStrictEqual([som('12'), som('1500')], [[], []], 'o número digitado: nenhum'); }
   c = campo('loc-e05-3', prod);
   assert.deepStrictEqual([c.q.value, c.m.className, c.salvou()], ['', 'msg erro', 0]);
   c = campo('4LOC-G030201', prod);   /* 01/12: a etiqueta pequena da bandeja (código curto) também é etiqueta */
@@ -1146,6 +1153,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     doc.activeElement = elems.fIr; elems.fIr.sel = false;
     elems.fIr.value = '7890000000001'; await F.ir(); await espera();
     assert.deepStrictEqual([elems.fIr.value, elems.fIr.dataset.lido, ped[0], elems.fIr.sel], ['7890000000001', '7890000000001', '/buscar-produto?vizinha=1&q=7890000000001', true], 'o EAN fica no campo, selecionado');
+    assert.deepStrictEqual(SONS.slice(-1), [true], '(06/12) o produto que o Bling achou: o som do bipe lido');
     doc.activeElement = null;
     /* o leitor escreveu DEPOIS do que estava (a 1ª letra entrou com o cursor no fim, nada selecionado): lê só o novo (a
        posição abre), e o campo fica com ele */
@@ -1184,6 +1192,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const achado = elems.produto.innerHTML;
     elems.fIr.value = '7908840144843'; await F.ir(); await espera();
     const soCodigo = elems.produto.innerHTML, aviso = elems.msgIr.textContent;
+    assert.deepStrictEqual(SONS.slice(-2), [true, false], '(06/12) o achado, o lido; o código que o Bling não achou, o com erro');
     /* (04/12 — o dono: "esse logo tag da girassol deixa abaixo da imagem, pois tem espaço sobrando, o da Good tb": o selo vai
        EMBAIXO DA FOTO, não mais na linha do SKU — no card da busca e nos da posição) */
     const SELO_FOTO = /<div class="col-foto"><div class="foto vazia"><\/div><span class="selo-emp" data-emp="girassol" title="produto da GIRASSOL">GIRASSOL<\/span><\/div><div class="info">/;
@@ -1216,26 +1225,38 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     rede = false; elems.fIr.value = '7890000000001'; await F.ir(); await espera();
     assert.strictEqual(elems.produto.hidden, true, 'o resultado velho não fica embaixo do aviso');
     assert.deepStrictEqual([elems.msgIr.textContent, elems.msgIr.className, elems.fIr.value], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'msg erro', '7890000000001'], elems.msgIr.textContent);
+    assert.deepStrictEqual(SONS.slice(-1), [false], '(06/12) sem resposta: o com erro');
     /* a rede oscilou SÓ na busca do produto (o resto respondeu): não é "não achei no Bling" — é sem resposta */
     rede = true; cai = /buscar-produto/; elems.fIr.value = 'ABC-9'; await F.ir(); await espera();
     assert.strictEqual(elems.msgIr.textContent, '⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'oscilou na busca');
     cai = null;
     /* o campo da posição aberta: igual (um campo que guarda os ouvintes — os do semTeclado) */
     elems.fAdd = Object.assign(el(), { ouv: {}, attrs: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });
-    rede = true; await F.abrirLocal('A-01-01-01'); await espera();
-    ped.length = 0; elems.fAdd.value = '7890000000001'; elems.fAdd.dataset.lido = ''; await F.buscarProduto(); await espera();
-    assert.deepStrictEqual([elems.fAdd.value, ped], ['7890000000001', ['/buscar-produto?vizinha=1&q=7890000000001', '/localizacao-saldo?sku=X1']], 'o produto achado: o EAN fica no campo');
+    rede = false; assert.strictEqual(await F.abrirLocal('A-01-01-01'), false, '(06/12) a posição sem resposta: false (o bipe com erro)'); await espera();
+    rede = true; assert.strictEqual(await F.abrirLocal('A-01-01-01'), true, '(06/12) a posição que abriu: true (o bipe valeu)'); await espera();
+    SONS.length = 0; ped.length = 0; elems.fAdd.value = '7890000000001'; elems.fAdd.dataset.lido = ''; await F.buscarProduto(); await espera();
+    assert.deepStrictEqual([elems.fAdd.value, ped, SONS], ['7890000000001', ['/buscar-produto?vizinha=1&q=7890000000001', '/localizacao-saldo?sku=X1'], [true]], 'o produto achado: o EAN fica no campo (e o som do bipe lido)');
     /* o leitor escreveu DEPOIS do que estava no campo da posição: busca só o novo */
     letra(elems.fAdd, 13, 13);
     ped.length = 0; elems.fAdd.value = '78900000000017890000000003'; await F.buscarProduto(); await espera();
     assert.deepStrictEqual([elems.fAdd.value, ped[0]], ['7890000000003', '/buscar-produto?vizinha=1&q=7890000000003'], 'nunca dois EAN grudados');
-    rede = false; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
-    assert.deepStrictEqual([elems.msgAdd.textContent, elems.fAdd.value], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', '7890000000002'], 'sem rede não é "nada encontrado"');
+    rede = false; SONS.length = 0; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
+    assert.deepStrictEqual([elems.msgAdd.textContent, elems.fAdd.value, SONS.slice(-1)], ['⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', '7890000000002', [false]], 'sem rede não é "nada encontrado" (o som: o com erro)');
+    assert.strictEqual(SONS.length, 1, '(um som só)');
     rede = true; cai = /buscar-produto\?/; elems.fAdd.value = 'ABC-9'; await F.buscarProduto(); await espera();
     assert.strictEqual(elems.msgAdd.textContent, '⚠️ sem resposta do servidor — confira a internet do celular e tente de novo', 'oscilou só na busca: não é "nada encontrado"');
     cai = null;
-    rede = true; ped.length = 0; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
+    rede = true; ped.length = 0; SONS.length = 0; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
     assert.strictEqual(elems.msgAdd.textContent, '⚠️ nada encontrado p/ "7890000000002"', 'com rede, o não achado é dito como sempre');
+    assert.deepStrictEqual(SONS, [false], '(06/12) o não achado: o com erro');
+    /* (06/12) a posição bipada no campo do produto abre — o som dela; a que não está cadastrada, o com erro */
+    { const _rf = respostaFetch;
+      respostaFetch = async (u, o) => (/\/localizacao-ver\?/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, endereco: null, codigo: 'A-09-09-09' }) } : _rf(u, o));
+      SONS.length = 0; elems.fAdd.value = 'LOC-A-09-09-09'; await F.buscarProduto(); await espera();
+      assert.deepStrictEqual([SONS, elems.msgIr.className], [[false], 'msg erro'], 'não cadastrada');
+      respostaFetch = _rf;
+      SONS.length = 0; elems.fAdd.value = 'LOC-A-01-01-01'; await F.buscarProduto(); await espera();
+      assert.deepStrictEqual(SONS, [true], 'abriu'); }
     /* voltou pro campo com o último bipado nele: seleciona tudo (o próximo bipe entra no lugar) */
     elems.fIr.value = 'LOC-A-01'; elems.fIr.dataset.lido = 'LOC-A-01'; elems.fIr.sel = false; doc.activeElement = elems.fIr;
     elems.fIr.ouv.focus(); await espera();

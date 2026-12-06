@@ -11,7 +11,7 @@ const RAIZ = path.join(__dirname, '..');
 const PASTAS = [
   ['lib', /^galpao-.*\.js$/],
   ['lib/checkout', /^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\.js$/],
-  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco|separar|caixa-pendente|logins-abertos)\.js$/],   /* 05/12: a tela de separar pela posição */
+  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco|separar|caixa-pendente|logins-abertos|camera-galpao|som-bipe)\.js$/],   /* 05/12: a tela de separar pela posição; 06/12: a câmera e o som do bipe, que entram nelas */
 ];
 const LINHA_DA_VERSAO = /^const VERSAO_WMS = \{[^\n]*\};\n/m;
 

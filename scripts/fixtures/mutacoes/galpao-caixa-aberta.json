@@ -273,7 +273,7 @@
   {
    "nome": "t13 a etiqueta de outra posição passa com a caixa aberta",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (segurarNaCaixa()) return;   /* (06/12: a caixa aberta antes de outra posição) */",
+   "de": "  if (segurarNaCaixa()) return somBipe(false);   /* (06/12: a caixa aberta antes de outra posição) */",
    "para": ""
   },
   {

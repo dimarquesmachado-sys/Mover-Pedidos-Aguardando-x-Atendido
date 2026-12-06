@@ -67,7 +67,7 @@ class El {
 const textoDaPergunta = (h) => String(h).replace(/<div class="botoes">[\s\S]*$/, '').replace(/<br>/g, '\n').replace(/<li>/g, '\n• ').replace(/<\/div>/g, '\n').replace(/<[^>]+>/g, '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\n+/g, '\n').trim();
 function montar(o) {
-  const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [];
+  const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [], sons = [], vibrou = [];
   const el = (id) => els[id] || (els[id] = new El(id));
   for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
   let ouvClique = null;
@@ -104,9 +104,15 @@ function montar(o) {
     pushState: (st, b, u) => { pilha.splice(ip + 1); pilha.push({ s: st, u: String(u) }); ip++; irHash(u); },
     go: (n) => { Promise.resolve().then(() => { ip = Math.max(0, Math.min(pilha.length - 1, ip + n)); irHash(pilha[ip].u); if (ouvPop) ouvPop({ state: pilha[ip].s }); }); },
   };
+  /* (06/12) o som do bipe (som-bipe.js, rodando aqui): o arquivo do bipe lido que toca e o "bzzz" do com erro (o serrote) */
+  class Audio { constructor(u) { this.src = u; } play() { sons.push(this.src === 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg' && this.currentTime === 0 ? 'ok' : 'ok?'); return Promise.resolve(); } }
+  const param = () => ({ setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  class AudioContext { constructor() { this.currentTime = 0; this.destination = {}; this.state = 'running'; }
+    createOscillator() { const o = { type: '', frequency: param(), connect() {}, start() { sons.push(o.type === 'sawtooth' ? 'erro' : 'tom'); }, stop() {} }; return o; }
+    createGain() { return { gain: param(), connect() {} }; } }
   const caixa = {
     document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, querySelectorAll: () => [], head: { appendChild() {} }, body: { contains: () => true }, activeElement: null },
-    window: { addEventListener: (tp, f) => { if (tp === 'popstate') ouvPop = f; } }, fetch, location, history,
+    window: { addEventListener: (tp, f) => { if (tp === 'popstate') ouvPop = f; }, AudioContext }, fetch, location, history, Audio, navigator: { vibrate: (p) => vibrou.push(p) },
     localStorage: { removeItem() {} }, console, encodeURIComponent, decodeURIComponent, Date, Math, Number, String, JSON, Array, Object, RegExp, Error,
     setTimeout: (f) => { f(); return 1; }, confirm: (t) => { perguntas.push(t); return opc.confirmar !== false; },
   };
@@ -115,7 +121,7 @@ function montar(o) {
   const clicar = (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
   const enter = (id, valor) => { el(id).value = valor; el(id).ouvintes.keydown({ key: 'Enter', preventDefault() {} }); };
   const pilhaTxt = () => pilha.map((e) => (e.s ? e.s.etapa + ' ' + e.s.id + (e.s.pos ? ' ' + e.s.pos : '') : null));
-  return { caixa, el, pedidos, clicar, enter, recargas, perguntas, rotas, location, pilha: pilhaTxt, ip: () => ip, voltarCelular: () => history.go(-1), avancarCelular: () => history.go(1) };
+  return { caixa, el, pedidos, clicar, enter, recargas, perguntas, rotas, location, sons, vibrou, pilha: pilhaTxt, ip: () => ip, voltarCelular: () => history.go(-1), avancarCelular: () => history.go(1) };
 }
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
@@ -621,6 +627,48 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tw.clicar({ acao: 'conf-sim' }); await folga();
     assert.strictEqual(foi(), 1, qual + ': resolvido, vai (' + tw.el('msgBipe').textContent + ')');
   }
+  /* (06/12) O SOM DO BIPE — o dono: "Faz sair aquele som de bipe lido, e bipe com erro. Igual tinha na extensão do estoque celular":
+     a etiqueta que não é posição, a posição que a lista não manda separar, o produto que não é da posição, a separação recusada e
+     o bipe com a resposta ainda no ar — o com erro (e vibra); a posição da lista, a peça contada e a separação feita — o lido. A
+     peça que fecha o produto toca o da separação (o da resposta do servidor), não um antes */
+  { const verC = (p) => (/c-?01/i.test(p.url) ? { ok: true, endereco: { codigo: 'C-01-01-01' } } : ver(p));
+    const ts = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': verC,
+      '/separar-bipar': () => ({ _st: 400, ok: false, erro: 'quantidade inválida' }) } });
+    await folga();
+    const som = async (f) => { ts.sons.length = 0; f(); await folga(); return ts.sons.slice(); };
+    assert.deepStrictEqual(await som(() => ts.enter('fPos', 'Z-99')), ['erro'], 'a etiqueta que não é posição');
+    assert.deepStrictEqual(await som(() => ts.enter('fPos', 'C-01-01-01')), ['erro'], 'a posição que a lista não manda separar');
+    assert.deepStrictEqual(await som(() => ts.enter('fPos', 'A-01-01-01')), ['ok'], 'a posição da lista');
+    assert.deepStrictEqual(await som(() => ts.enter('fProd', '7899999999999')), ['erro'], 'o produto que não é da posição');
+    assert.deepStrictEqual(await som(() => ts.enter('fProd', '7891111111111')), ['ok'], 'a peça contada (1 de 2)');
+    assert.deepStrictEqual(await som(() => ts.enter('fProd', '7891111111111')), ['erro'], 'a que fecha, recusada: só o com erro');
+    assert.strictEqual(JSON.stringify(ts.vibrou[ts.vibrou.length - 1]), '[200,100,200]', 'e vibra duas vezes, como o do Estoque (celular)');
+    ts.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA()) });
+    assert.deepStrictEqual([await som(() => ts.enter('fProd', 'p1')), await som(() => ts.enter('fProd', 'p1'))], [['ok'], ['ok']], 'a contada; a que fecha, separada: o lido (um só)');
+    ts.rotas['/separar-bipar'] = () => new Promise(() => {});   /* (a resposta que não chega) */
+    assert.deepStrictEqual([await som(() => ts.enter('fProd', 'p2')), await som(() => ts.enter('fProd', 'p2'))], [['ok'], []], 'a 2ª vai pro servidor');
+    assert.deepStrictEqual([await som(() => ts.enter('fPos', 'B-01-01-01')), await som(() => ts.enter('fProd', 'p2'))], [['erro'], ['erro']], 'com a resposta no ar: o com erro'); }
+  /* (06/12) e o com erro do resto: a etiqueta sem resposta, o campo da posição mexido, o código de dois produtos, o da 📦 caixa (sem
+     as peças por caixa; com mais peças que faltam), o bipe sem resposta e a trava dele */
+  { const lista = () => LISTA({ linhas: [
+      Object.assign({}, LISTA().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 2), { por_caixa: 5 }), pos('B-01-01-01', 1)], caixa_codigos: ['17891111111118'] }),
+      Object.assign({}, LISTA().linhas[1], { codigos: ['7895555555555', '7890000000000'], caixa_codigos: ['17895555555555'] }), LISTA().linhas[2]] });
+    const tr = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: lista() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': () => 'sem-rede', '/separar-bipar': () => 'sem-rede' } });
+    await folga();
+    const som = async (f) => { tr.sons.length = 0; f(); await folga(); return tr.sons.slice(); };
+    assert.deepStrictEqual(await som(() => tr.enter('fPos', 'A-01-01-01')), ['erro'], 'a etiqueta sem resposta do servidor');
+    tr.rotas['/localizacao-ver'] = ver;
+    assert.deepStrictEqual(await som(() => tr.enter('fPos', 'A-01-01-01')), ['ok']);
+    tr.el('fPos').value = 'A-01-01-0';
+    assert.deepStrictEqual(await som(() => tr.enter('fProd', 'p1')), ['erro'], 'o campo da posição com outra coisa');
+    tr.el('fPos').value = 'A-01-01-01';
+    assert.deepStrictEqual(await som(() => tr.enter('fProd', '7890000000000')), ['erro'], 'o código de dois produtos da posição');
+    assert.deepStrictEqual(await som(() => tr.enter('fProd', '17895555555555')), ['erro'], 'a 📦 caixa sem as peças por caixa');
+    assert.deepStrictEqual(await som(() => tr.enter('fProd', '17891111111118')), ['erro'], 'a 📦 caixa de 5 com 2 faltando');
+    assert.deepStrictEqual([await som(() => tr.enter('fProd', 'p1')), await som(() => tr.enter('fProd', 'p1'))], [['ok'], ['erro']], 'a que fecha, sem resposta');
+    assert.deepStrictEqual(await som(() => tr.enter('fProd', 'p1')), ['erro'], 'o mesmo produto de novo: o ↻ Enviar de novo antes');
+    assert.deepStrictEqual(await som(() => tr.enter('fProd', 'p2')), ['erro'], 'outro produto: a trava');
+    assert.deepStrictEqual(await som(() => tr.enter('fPos', 'B-01-01-01')), ['erro'], 'outra posição: a trava'); }
   /* (Codex #1141, 2ª) os bipes sem resposta ficam guardados UM POR PRODUTO, e o P1 de novo vai com o código DELE; e o bipe novo
      invalida o produto da pergunta (o ✓ Separar da pergunta não manda o de antes). (06/12) Com a trava, o P2 não vai no meio */
   { const t4 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
@@ -1054,25 +1102,28 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tx.voltarCelular(); await folga();
     assert.deepStrictEqual([tx.el('cartaLista').hidden, tx.ip(), tx.pilha()], [false, 1, [null, 'lista L1']], 'o voltar do celular: a lista fica');
     vm.runInContext('posicaoBipada', tx.caixa)();
-    tx.el('fPos').value = 'B-01-01-01'; vm.runInContext('posicaoBipada()', tx.caixa); await folga();
-    assert.deepStrictEqual([vm.runInContext('posAtual', tx.caixa), tx.pedidos.filter((x) => x.caminho === '/localizacao-ver').length], [null, 0], 'a etiqueta de outra posição: nada');
+    tx.sons.length = 0; tx.el('fPos').value = 'B-01-01-01'; vm.runInContext('posicaoBipada()', tx.caixa); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tx.caixa), tx.pedidos.filter((x) => x.caminho === '/localizacao-ver').length, tx.sons.slice()], [null, 0, ['erro']], 'a etiqueta de outra posição: nada (o som do bipe com erro)');
     /* Sim, tinha 10: leve as 7 pra B-01-01-01 (a sugestão) e bipe a etiqueta */
     tx.clicar({ acao: 'cx-sim' });
     assert.deepStrictEqual([/Leve as <b>7<\/b> que sobraram pra <b class="nw">B-01-01-01<\/b> \(as soltas dele\) e bipe a etiqueta dela\./.test(passo()), tx.el('campoSolta').hidden, tx.el('cxVoltar').hidden, tx.el('bipe').getAttribute('data-vez'), tx.el('fSolta').focos > 0],
       [true, false, false, 'solta', true], 'o passo 2: o campo da posição das soltas (o 📷 dele aceso)');
     /* sem resposta: o mesmo envio de novo (não muda duas vezes); a recusa (4xx): o próximo é outro */
     resposta = 'sem-rede';
-    tx.enter('fSolta', 'B-01-01-01'); await folga();
+    tx.sons.length = 0; tx.enter('fSolta', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual(tx.sons.slice(), ['erro'], '(06/12) sem resposta: o som do bipe com erro');
     const p1 = tx.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo;
     assert.deepStrictEqual([p1.id, p1.endereco, p1.sku, p1.tinha, p1.todas, p1.para, /^cxa-/.test(p1.envio), /Não deu pra saber se fechou/.test(tx.el('msgBipe').textContent)], ['L1', 'A-01-01-01', 'P1', 10, false, 'B-01-01-01', true, true]);
     resposta = 'sem-rede';
     tx.enter('fSolta', 'B-01-01-01'); await folga();
     assert.strictEqual(tx.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo.envio, p1.envio, 'o mesmo envio');
     resposta = { _st: 400, ok: false, erro: 'B-01-01-01 é área de defeito — as que sobraram da caixa vão pra uma posição do estoque bom' };
-    tx.enter('fSolta', 'B-01-01-01'); await folga();
+    tx.sons.length = 0; tx.enter('fSolta', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual(tx.sons.slice(), ['erro'], '(06/12) a recusa: o com erro');
     assert.deepStrictEqual([tx.el('msgBipe').textContent, tx.el('caixa').hidden], ['Não fechou: B-01-01-01 é área de defeito — as que sobraram da caixa vão pra uma posição do estoque bom', false]);
     resposta = { ok: true, fechadas: 2, por_caixa: 10, sobra: 7, para: 'B-01-01-01', ajuste: 0, bling: { ok: true }, lista: comCaixa({ estado: 'concluida', aberta: false, caixas_abertas: 0 }) };
-    tx.enter('fSolta', 'B-01-01-01'); await folga();
+    tx.sons.length = 0; tx.enter('fSolta', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual(tx.sons.slice(), ['ok'], '(06/12) fechou: o lido');
     const p2 = tx.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo;
     assert.deepStrictEqual([p2.para, p2.envio !== p1.envio, tx.el('msgBipe').textContent, tx.el('concluida').hidden, tx.el('bipe').hidden], ['B-01-01-01', true, '✓ Caixa fechada: 7 em B-01-01-01', false, true], 'depois da recusa, o mesmo pedido é outro envio; fechou: a lista concluiu');
     /* Não: quantas tinha, e só esta ou todas — (o número que não serve, e "todas" com caixa de 1) */
@@ -1089,7 +1140,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     ty.clicar({ acao: 'cx-nao' }); ty.el('fCxTinha').value = '12'; ty.clicar({ acao: 'cx-so' });
     assert.ok(/A caixa tinha 12 — só ela\./.test(ty.el('cxPasso').innerHTML));
     resposta = { ok: true, fechadas: 2, por_caixa: 10, sobra: 9, para: 'B-01-01-01', ajuste: 2, bling: { ok: false, erro: 'o Bling caiu' }, lista: comCaixa({ linhas: LISTA().linhas, caixas_abertas: 0, a_pegar: 6 }) };
-    ty.enter('fSolta', 'B-01-01-01'); await folga();
+    ty.sons.length = 0; ty.enter('fSolta', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual(ty.sons.slice(), ['ok'], '(06/12) fechou, só o Bling não subiu: o lido (a caixa fechou)');
     assert.deepStrictEqual([ty.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo.tinha, ty.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo.todas, ty.el('msgBipe').textContent, ty.el('caixa').hidden, ty.el('campoPos').hidden, ty.el('bipe').getAttribute('data-vez')],
       [12, false, '✓ Caixa fechada: 9 em B-01-01-01 · A-01-01-01 ficou com 2 × 10 — ⚠️ a localização no Bling não subiu agora: o Bling caiu', true, false, 'pos'], 'fechou, a lista segue: a etiqueta da posição de novo');
     /* a caixa que tinha só as que saíram: sem sobra, o ✓ Pronto (sem posição) */
@@ -1098,7 +1150,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tz.clicar({ acao: 'cx-nao' }); tz.el('fCxTinha').value = '3'; tz.clicar({ acao: 'cx-so' });
     assert.deepStrictEqual([/Não sobrou nada: a caixa vazia sai/.test(tz.el('cxPasso').innerHTML), /data-acao="cx-pronto"/.test(tz.el('cxPasso').innerHTML), tz.el('campoSolta').hidden], [true, true, true]);
     resposta = { ok: true, mudou: true, aviso: 'A-01-01-01 foi contada ou mexida depois da separação (tem 24) — a caixa não fecha por aqui: quem contou depois manda', lista: comCaixa({ linhas: LISTA().linhas, caixas_abertas: 0, a_pegar: 6 }) };
-    tz.clicar({ acao: 'cx-pronto' }); await folga();
+    tz.sons.length = 0; tz.clicar({ acao: 'cx-pronto' }); await folga();
+    assert.deepStrictEqual(tz.sons.slice(), ['erro'], '(06/12) a posição mudou: a caixa não fechou — o com erro');
     assert.deepStrictEqual([tz.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo.para, tz.el('msgBipe').textContent, tz.el('msgBipe').className],
       [undefined, '⚠️ A-01-01-01 foi contada ou mexida depois da separação (tem 24) — a caixa não fecha por aqui: quem contou depois manda', 'msg alerta']);
     /* a lista que não gravou: o passo continua, com o mesmo envio */
@@ -1106,11 +1159,18 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     await folga();
     tw.clicar({ acao: 'cx-sim' });
     resposta = { ok: true, fechadas: 2, sobra: 7, para: 'B-01-01-01', lista_sem_gravar: true, aviso: 'a caixa fechou na contagem, mas a lista não gravou — faça de novo (não muda duas vezes)', lista: comCaixa() };
-    tw.enter('fSolta', 'B-01-01-01'); await folga();
+    tw.sons.length = 0; tw.enter('fSolta', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual(tw.sons.slice(), ['erro'], '(06/12) a lista não gravou (o passo continua): o com erro');
     const e1 = tw.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo.envio;
     assert.deepStrictEqual([tw.el('caixa').hidden, tw.el('campoSolta').hidden, /a lista não gravou/.test(tw.el('msgBipe').textContent)], [false, false, true]);
     tw.enter('fSolta', 'B-01-01-01'); await folga();
     assert.strictEqual(tw.pedidos.filter((x) => x.caminho === '/separar-caixa').pop().corpo.envio, e1, 'de novo: o mesmo envio');
+    /* (06/12) a posição das soltas bipada com o fechar ainda no ar: não vai, e é o com erro */
+    tw.rotas['/separar-caixa'] = () => new Promise(() => {});
+    tw.enter('fSolta', 'B-01-01-01'); await folga();
+    const nCx = tw.pedidos.filter((x) => x.caminho === '/separar-caixa').length;
+    tw.sons.length = 0; tw.enter('fSolta', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual([tw.sons.slice(), tw.pedidos.filter((x) => x.caminho === '/separar-caixa').length], [['erro'], nCx], 'com a resposta no ar');
     assert.ok(HTML.includes("botaoCamera($('fSolta'))") && HTML.includes("semTeclado($('fSolta'))"), 'a câmera e o campo sem o teclado também na posição das soltas');
     /* o ÚLTIMO bipe da posição abre a caixa: a resposta traz a caixa aberta — a tela vai direto pra ela (não pra próxima posição) */
     const antes = LISTA({ linhas: [{ chave: 'P1', sku: 'P1', descricao: 'Lixa 80', ean: '7891111111111', qtd: 3, pegar: [Object.assign(pos('A-01-01-01', 3), { por_caixa: 10 })], sem_posicao: 0, img: null, loc_bling: '', codigos: [], caixa_codigos: [] }] });

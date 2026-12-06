@@ -159,8 +159,8 @@
   {
    "nome": "l12 digitar o prédio vira busca de produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); }",
-   "para": "  if (false) { abrirPredio(x.codigo); descerProPredio(); }"
+   "de": "  if (x && x.tipo === 'predio') { abrirPredio(x.codigo); descerProPredio(); somBipe(true); }",
+   "para": "  if (false) { abrirPredio(x.codigo); descerProPredio(); somBipe(true); }"
   },
   {
    "nome": "l13 digitar a rua vira busca de produto",
