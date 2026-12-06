@@ -426,13 +426,15 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   const novo = () => { n++; const eH = GE.criar({ arquivo: path.join(dir, 'h' + n + '-estoque.json') }); return { eH, sH: GS.criar({ arquivo: path.join(dir, 'h' + n + '-separacao.json'), estoque: eH, ehDefeito }) }; };
   const contar = (eH, end, q, pc) => ok(eH.definir(Object.assign({ endereco: end, sku: 'CX', qtd: q, quem: 'joao', agora: agora() }, pc ? { master: true, por_caixa: pc } : pc === 0 ? { master: true } : { master: false })));
   const lista = (sH, q) => ok(sH.criarLista({ pedidos: [ped(800 + (++n), [{ sku: 'CX', qtd: q }])], quem: 'ana', agora: agora() })).lista;
-  const ps = (l) => l.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + (p.caixas ? ' 📦' + p.caixas + 'x' + p.por_caixa : '') + (p.abrir ? ' abrir ' + p.abrir + '/' + p.por_caixa : '')).join(' | ');
+  /* (as caixas fechadas e a aberta de uma posição: o que falta ÷ peças por caixa, e o resto — Codex #1147) */
+  const cx = (q, pc) => (pc ? (Math.floor(q / pc) ? ' 📦' + Math.floor(q / pc) + 'x' + pc : '') + (q % pc ? ' abrir ' + (q % pc) + '/' + pc : '') : '');
+  const ps = (l) => l.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + cx(p.qtd, p.por_caixa)).join(' | ');
   /* o caso do dono: 12, com 5 soltas e caixas de 10 → 1 caixa fechada + 2 soltas */
   let { eH, sH } = novo();
   contar(eH, 'H-01-01-01', 5); contar(eH, 'H-01-01-02', 30, 10);
   let L = lista(sH, 12);
   assert.strictEqual(ps(L), 'H-01-01-02:10 📦1x10 | H-01-01-01:2', '1 caixa fechada + 2 soltas');
-  assert.deepStrictEqual(Object.keys(L.linhas[0].pegar[0]).sort(), ['caixas', 'endereco', 'falta', 'pegou', 'por_caixa', 'qtd', 'resta'], 'a posição diz as caixas e as peças por caixa');
+  assert.deepStrictEqual(Object.keys(L.linhas[0].pegar[0]).sort(), ['endereco', 'falta', 'pegou', 'por_caixa', 'qtd', 'resta'], 'a posição da master leva as peças por caixa');
   assert.deepStrictEqual(Object.keys(L.linhas[0].pegar[1]).sort(), ['endereco', 'falta', 'pegou', 'qtd', 'resta'], 'a solta, como sempre');
   /* tirar a caixa inteira: a posição continua 📦 (20 = 2 caixas de 10) */
   ok(sH.bipar({ id: L.id, endereco: 'H-01-01-02', sku: 'CX', qtd: 10, envio: 'bip-cx-00001', quem: 'ana', agora: agora() }));
@@ -450,6 +452,9 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   contar(eH, 'H-01-01-02', 30, 10);
   L = lista(sH, 25);
   assert.strictEqual(ps(L), 'H-01-01-02:25 📦2x10 abrir 5/10');
+  /* (Codex #1147) o bipe parcial: o que falta (15) é o que a tela diz — 1 fechada e 5 de uma aberta, não as 2 + 5 de antes */
+  r = ok(sH.bipar({ id: L.id, endereco: 'H-01-01-02', sku: 'CX', qtd: 10, envio: 'bip-cx-00002', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.linhas[0].pegar[0].resta, r.lista.linhas[0].pegar[0].por_caixa, cx(r.lista.linhas[0].pegar[0].resta, 10)], [15, 10, ' 📦1x10 abrir 5/10']);
   /* duas masters: as inteiras da que tem menos primeiro, depois a outra; o resto abre uma caixa só (a que cobre) */
   ({ eH, sH } = novo());
   contar(eH, 'H-01-01-02', 10, 10); contar(eH, 'H-01-01-03', 30, 10);
@@ -477,6 +482,15 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   L = lista(sH, 12);
   r = ok(sH.naoTem({ id: L.id, endereco: 'H-01-01-01', sku: 'CX', quem: 'ana', agora: agora() }));
   assert.strictEqual(ps(r.lista), 'H-01-01-02:12 📦1x10 abrir 2/10 | H-01-01-01:2', 'a caixa fechada e as 2 de uma aberta (a solta fica com o "não tinha")');
+  /* (Codex #1147) o "não tem aqui" que junta numa posição que já estava na lista: a conta é do total (7 + 6 = 13 → 1 fechada e 3
+     de uma aberta), não a soma de dois "abrir" (13 de uma caixa de 10) */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-01', 6, 6); contar(eH, 'H-01-01-02', 20, 10); contar(eH, 'H-01-01-03', 2);
+  L = lista(sH, 15);
+  assert.strictEqual(ps(L), 'H-01-01-01:6 📦1x6 | H-01-01-03:2 | H-01-01-02:7 abrir 7/10');
+  r = ok(sH.naoTem({ id: L.id, endereco: 'H-01-01-01', sku: 'CX', quem: 'ana', agora: agora() }));
+  assert.strictEqual(ps(r.lista), 'H-01-01-01:6 📦1x6 | H-01-01-03:2 | H-01-01-02:13 📦1x10 abrir 3/10');
+  assert.strictEqual(r.lista.linhas[0].pegar[0].resta, 0, '(a de 6, dada como "não tem aqui")');
   /* o que não couber: sem posição, como sempre */
   ({ eH, sH } = novo());
   contar(eH, 'H-01-01-02', 20, 10);

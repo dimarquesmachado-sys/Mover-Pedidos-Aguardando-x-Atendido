@@ -343,7 +343,7 @@
   {
    "nome": "b3s1 a posição sem o 📦",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!p || !(p.caixas > 0 || p.abrir > 0)) return '';",
+   "de": "  if (!(pc >= 2) || !(r > 0)) return '';",
    "para": "  return '';"
   },
   {
@@ -355,7 +355,7 @@
   {
    "nome": "b3s3 o abrir sozinho como se tivesse caixa fechada",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + p.por_caixa + ' e tirar ')",
+   "de": "(f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + pc + ' e tirar ')",
    "para": "' + abrir 1 e tirar '"
   },
   {
@@ -379,8 +379,26 @@
   {
    "nome": "b3s7 com a aberta, o texto longo (quebra em 320)",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(p.abrir > 0 ? (s ? ' fechadas' : ' fechada') : (s ? ' caixas fechadas' : ' caixa fechada'))",
+   "de": "(a > 0 ? (s ? ' fechadas' : ' fechada') : (s ? ' caixas fechadas' : ' caixa fechada'))",
    "para": "(s ? ' caixas fechadas' : ' caixa fechada')"
+  },
+  {
+   "nome": "b3s8 o 📦 do total, não do que falta (velho depois de um bipe parcial)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const pc = p && p.por_caixa, r = p && p.resta;",
+   "para": "const pc = p && p.por_caixa, r = p && p.qtd;"
+  },
+  {
+   "nome": "b3s9 as fechadas arredondadas pra cima",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const n = Math.floor(r / pc), a = r % pc",
+   "para": "const n = Math.round(r / pc), a = r % pc"
+  },
+  {
+   "nome": "b3s10 a caixa de 1 peça vira 📦",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!(pc >= 2) ||",
+   "para": "if (!(pc >= 1) ||"
   }
  ]
 }

@@ -404,10 +404,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     } }
 
   /* ═══ 05/12 (passo 3b) — a 📦 caixa fechada inteira e a caixa a abrir: na posição (a linha de baixo dela) e no ✓ Tirar ═══ */
-  { const cx = (p) => Object.assign(pos(p.endereco, p.qtd), p);
-    const LC = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { qtd: 12, pegar: [cx({ endereco: 'A-01-01-01', qtd: 10, caixas: 1, por_caixa: 10 }), cx({ endereco: 'B-01-01-01', qtd: 2 })] }),
-      Object.assign({}, LISTA().linhas[1], { qtd: 25, pegar: [cx({ endereco: 'A-01-01-01', qtd: 25, caixas: 2, abrir: 5, por_caixa: 10 })] }),
-      Object.assign({}, LISTA().linhas[2], { qtd: 3, pegar: [cx({ endereco: 'B-01-01-01', qtd: 3, abrir: 3, por_caixa: 12 })], sem_posicao: 0 })] });
+  { const cx = (p) => Object.assign(pos(p.endereco, p.qtd, p.pegou), p);
+    const LC = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { qtd: 12, pegar: [cx({ endereco: 'A-01-01-01', qtd: 10, por_caixa: 10 }), cx({ endereco: 'B-01-01-01', qtd: 2 })] }),
+      Object.assign({}, LISTA().linhas[1], { qtd: 25, pegar: [cx({ endereco: 'A-01-01-01', qtd: 25, por_caixa: 10 })] }),
+      Object.assign({}, LISTA().linhas[2], { qtd: 3, pegar: [cx({ endereco: 'B-01-01-01', qtd: 3, por_caixa: 12 })], sem_posicao: 0 })] });
     const tc = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LC }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
     const h = tc.el('linhas').innerHTML;
@@ -416,7 +416,11 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.ok(h.includes('tirar <b>25</b><span class="cx">📦 2 fechadas de 10 + abrir 1 e tirar 5</span>'), 'as fechadas e a aberta na mesma posição');
     assert.ok(h.includes('tirar <b>3</b><span class="cx">📦 abrir 1 caixa de 12 e tirar 3</span>'), 'só a aberta');
     const t = vm.runInContext('caixaTxt', tc.caixa);
-    assert.deepStrictEqual([t({}), t(null), t({ caixas: 0, abrir: 0, por_caixa: 10 }), t({ caixas: 3, por_caixa: 6 }), t({ caixas: 1, abrir: 2, por_caixa: 6 })], ['', '', '', '📦 3 caixas fechadas de 6', '📦 1 fechada de 6 + abrir 1 e tirar 2']);
+    assert.deepStrictEqual([t({}), t(null), t({ resta: 0, por_caixa: 10 }), t({ resta: 5, por_caixa: 1 }), t({ resta: 5 }), t({ resta: 18, por_caixa: 6 }), t({ resta: 8, por_caixa: 6 }), t({ resta: 6, por_caixa: 6 })],
+      ['', '', '', '', '', '📦 3 caixas fechadas de 6', '📦 1 fechada de 6 + abrir 1 e tirar 2', '📦 1 caixa fechada de 6'], 'do que falta: as fechadas (falta ÷ peças por caixa) e o resto de uma aberta');
+    /* (Codex #1147) o bipe parcial: o que falta — tirou 10 dos 25, faltam 15: 1 fechada e 5 de uma aberta (nunca as 2 + 5 de antes) */
+    assert.strictEqual(t(cx({ endereco: 'A-01-01-01', qtd: 25, pegou: 10, por_caixa: 10 })), '📦 1 fechada de 10 + abrir 1 e tirar 5');
+    assert.strictEqual(t(cx({ endereco: 'A-01-01-01', qtd: 25, pegou: 25, por_caixa: 10 })), '', 'feita: nada');
     /* no ✓ Tirar, logo acima da quantidade */
     tc.enter('fPos', 'A-01-01-01'); await folga();
     tc.enter('fProd', '7891111111111'); await folga();

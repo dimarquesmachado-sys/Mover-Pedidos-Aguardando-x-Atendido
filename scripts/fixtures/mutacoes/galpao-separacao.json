@@ -362,7 +362,7 @@
   {
    "nome": "b3a sem as caixas inteiras (a solta e depois abrir, como antes)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (soltas.reduce((t, c) => t + c.livre, 0) < falta) {\n      for (const c of masters) {\n        if (!c.pc) continue;\n        const n = Math.min(Math.floor(c.livre / c.pc), Math.floor(falta / c.pc));\n        if (n > 0) tirar(c, n * c.pc, 'caixas', n);\n      }\n    }\n",
+   "de": "    if (soltas.reduce((t, c) => t + c.livre, 0) < falta) {\n      for (const c of masters) {\n        if (!c.pc) continue;\n        const n = Math.min(Math.floor(c.livre / c.pc), Math.floor(falta / c.pc));\n        if (n > 0) tirar(c, n * c.pc);\n      }\n    }\n",
    "para": ""
   },
   {
@@ -396,10 +396,10 @@
    "para": "menos(a, b)"
   },
   {
-   "nome": "b3g a caixa aberta sem dizer",
+   "nome": "b3g a posição da master sem as peças por caixa",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "tirar(c, q, c.pc ? 'abrir' : null, q);",
-   "para": "tirar(c, q);"
+   "de": "Object.assign({ endereco: c.endereco, qtd: 0 }, c.pc ? { por_caixa: c.pc } : {})",
+   "para": "{ endereco: c.endereco, qtd: 0 }"
   },
   {
    "nome": "b3h duas entradas pra mesma posição",
@@ -408,22 +408,16 @@
    "para": "      let p = null;"
   },
   {
-   "nome": "b3i sem as peças por caixa na posição",
+   "nome": "b3i a lista e o \"não tem aqui\" sem as peças por caixa",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "p[campo] = (p[campo] || 0) + n; p.por_caixa = c.pc; }",
-   "para": "p[campo] = (p[campo] || 0) + n; }"
+   "de": "const caixasDe = (p) => (p.por_caixa ? { por_caixa: p.por_caixa } : {});",
+   "para": "const caixasDe = () => ({});"
   },
   {
    "nome": "b3j a lista sem as caixas",
    "arquivo": "lib/galpao-separacao.js",
    "de": "      ln.pegar = a.pegar.map((p) => Object.assign({ endereco: p.endereco, qtd: p.qtd }, caixasDe(p), { pegou",
    "para": "      ln.pegar = a.pegar.map((p) => Object.assign({ endereco: p.endereco, qtd: p.qtd }, { pegou"
-  },
-  {
-   "nome": "b3k o não tem aqui sem juntar as caixas",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "        for (const c of ['caixas', 'abrir']) if (x[c]) { ja[c] = (ja[c] || 0) + x[c]; ja.por_caixa = x.por_caixa; }\n",
-   "para": ""
   }
  ]
 }

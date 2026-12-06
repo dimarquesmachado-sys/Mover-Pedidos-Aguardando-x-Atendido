@@ -259,12 +259,16 @@ function guardarExtras(l){ for (const ln of (l && l.linhas) || []) if ('img' in 
 const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
 function fotoHtml(ln){ const i = extraDe(ln).img; return i ? '<div class="foto" style="background-image:url(&quot;' + esc(i) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
 function idsHtml(ln){ return '<div class="ids">SKU ' + esc(ln.sku) + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
-/* 05/12 (passo 3b) — o que a lista diz da 📦 caixa master na posição: as fechadas inteiras e o que sai de uma caixa a abrir */
+/* 05/12 (passo 3b) — o que a lista diz da 📦 caixa master na posição, do que FALTA pegar nela (Codex #1147: depois de um bipe
+   parcial, o que sobra; nunca o de quando a lista foi feita): as fechadas inteiras (falta ÷ peças por caixa) e o resto, de uma
+   caixa a abrir */
 function caixaTxt(p){
-  if (!p || !(p.caixas > 0 || p.abrir > 0)) return '';
+  const pc = p && p.por_caixa, r = p && p.resta;
+  if (!(pc >= 2) || !(r > 0)) return '';
+  const n = Math.floor(r / pc), a = r % pc, s = n > 1;
   /* (curto, pra caber numa linha no celular de 320: "📦 2 fechadas de 10 + abrir 1 e tirar 5") */
-  const s = p.caixas > 1, f = p.caixas > 0 ? '📦 ' + p.caixas + (p.abrir > 0 ? (s ? ' fechadas' : ' fechada') : (s ? ' caixas fechadas' : ' caixa fechada')) + ' de ' + p.por_caixa : '';
-  return f + (p.abrir > 0 ? (f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + p.por_caixa + ' e tirar ') + p.abrir : '');
+  const f = n > 0 ? '📦 ' + n + (a > 0 ? (s ? ' fechadas' : ' fechada') : (s ? ' caixas fechadas' : ' caixa fechada')) + ' de ' + pc : '';
+  return f + (a > 0 ? (f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + pc + ' e tirar ') + a : '');
 }
 /* as linhas, na ordem de andar: cada produto com as posições de onde tirar e o que já foi */
 function htmlDasLinhas(l){
