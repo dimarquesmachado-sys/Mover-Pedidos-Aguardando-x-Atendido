@@ -146,6 +146,15 @@ um só produto na posição vai pro servidor conferir; vários sem bater, "É es
 que a lista manda tirar ali) e ✓ Tirar; a posição com outra pessoa pergunta antes; "não tem aqui"; encerrar e cancelar. A
 câmera do celular é a do Mapeamento. No menu do WMS: no "opções" do celular de toda tela (o dono: "pode colocar no dropdown do
 layout no celular"); na barra da tela larga, só nela mesma (a barra das outras telas fica como estava).
+(b2, 06/12) **cada peça bipada** — o dono: "exigir que o estoquista bipe 5x. Ao invés de deixar ele digitar o número 5 … Na
+preguiça ou pra ser mais rápido às vezes ele só digita a quantidade bipando um item, e acaba errando". Sem a quantidade digitada
+e sem o "É este": cada bipe do produto (o SKU, o EAN do pedido ou um do catálogo) conta uma peça; o da 📦 caixa (o GTIN da
+embalagem: a chave marcada `emb` no índice do catálogo — ⬜ a indexação ainda não marca, é o passo seguinte) conta as peças por
+caixa da posição ("Se ler da caixa, sucesso. Senão, vai ter que
+bipar as 10 vezes o código EAN do produto"); a tela mostra "Tirar N daqui" e "bipados k de N", e no último bipe a peça sai
+sozinha. "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. Os campos de bipar não chamam o teclado do
+celular sozinhos. A lista que termina: "✅ Separação concluída com sucesso" e o OK; a concluída e o produto todo tirado ganham
+a borda verde.
 
 ## Anotado (fora dos passos)
 

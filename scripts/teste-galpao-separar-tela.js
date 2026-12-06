@@ -5,11 +5,12 @@
    A. a montagem (a marca, a área e a versão, os atalhos, a câmera; nada de marcador sobrando) e a rota que serve a página;
    B. as listas: o filtro com os marketplaces de hoje, criar (e o "nada pra separar"), abrir — também pelo #lista= ao
       recarregar;
-   C. o bipe: a etiqueta da posição (o servidor diz qual é), o produto (SKU ou EAN da linha; um só na posição vai pro
-      servidor conferir; vários sem bater: "É este" — só depois de bipar), a quantidade (o que a lista manda tirar ali), ✓
-      Tirar com o código do bipe (sem resposta, o MESMO código de novo), a posição com outra pessoa (pergunta, e manda quem
-      ela mostrou), o produto errado, a posição que acabou (a próxima), a lista concluída;
-   D. "não tem aqui", encerrar, cancelar, a sessão que caiu;
+   C. o bipe: a etiqueta da posição (o servidor diz qual é), o produto UMA VEZ POR PEÇA (06/12 — o SKU, o EAN da linha ou um do
+      catálogo; o que não é de nenhum produto da posição não conta), "Tirar N daqui" e "bipados k de N", a peça saindo sozinha
+      no último bipe com o código do bipe (sem resposta, o MESMO código de novo, pelo ✓ Tirar de novo), a posição com outra
+      pessoa (pergunta, e manda quem ela mostrou), o produto errado, a posição que acabou (a próxima), a lista concluída (o
+      aviso e o OK), os campos sem o teclado do celular;
+   D. "não tem aqui" (com o que já foi bipado saindo antes), encerrar, cancelar, a sessão que caiu;
    E. o painel: o 📍 Pela posição na gaveta da 📋 Lista de Separação, só com o WMS ligado. */
 const assert = require('assert');
 const path = require('path');
@@ -44,16 +45,17 @@ assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /a marca da e
 /* ═══ o documento de mentira ═══ */
 const BLOCOS = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 class El {
-  constructor(id) { this.id = id; this._html = ''; this.textContent = ''; this.className = ''; this.value = ''; this.hidden = false; this.disabled = false; this.dataset = {}; this.ouvintes = {}; this.focos = 0; this.selecoes = 0; this.style = {}; }
+  constructor(id) { this.id = id; this._html = ''; this.textContent = ''; this.className = ''; this.value = ''; this.hidden = false; this.disabled = false; this.dataset = {}; this.ouvintes = {}; this.focos = 0; this.selecoes = 0; this.saidas = 0; this.style = {}; this.attrs = {}; }
   set innerHTML(v) { this._html = String(v); }
   get innerHTML() { return this._html; }
   addEventListener(tp, f) { this.ouvintes[tp] = f; }
-  focus() { this.focos++; } select() { this.selecoes++; }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  focus() { this.focos++; } select() { this.selecoes++; } blur() { this.saidas++; }
 }
 function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [];
   const el = (id) => els[id] || (els[id] = new El(id));
-  for (const id of ['cartaLista', 'aqui', 'campoProd', 'confirma', 'pergunta']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
+  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
   let ouvClique = null;
   const rotas = Object.assign({}, opc.rotas);
   const fetch = async (u, op2) => {
@@ -69,7 +71,7 @@ function montar(o) {
   };
   const location = { hash: opc.hash || '', pathname: marca.PREFIXO + '/separar', reload: () => recargas.push(1) };
   const caixa = {
-    document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, querySelectorAll: () => [], head: { appendChild() {} }, body: { contains: () => true } },
+    document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, querySelectorAll: () => [], head: { appendChild() {} }, body: { contains: () => true }, activeElement: null },
     window: {}, fetch, location, history: { replaceState: (a, b, u) => { location.hash = String(u).replace(/^[^#]*/, ''); } },
     localStorage: { removeItem() {} }, console, encodeURIComponent, decodeURIComponent, Date, Math, Number, String, JSON, Array, Object, RegExp, Error,
     setTimeout: (f) => { f(); return 1; }, confirm: (t) => { perguntas.push(t); return opc.confirmar !== false; },
@@ -87,11 +89,11 @@ const pos = (endereco, qtd, pegou, falta) => ({ endereco, qtd, pegou: pegou || 0
 const LISTA = (o) => Object.assign({ id: 'L1', criada_em: '2026-12-05T13:00:00Z', quem: 'ana', mkt: 'ml', estado: 'aberta', aberta: true, a_pegar: 6,
   pedidos: [{ id: '9001', numero: '501', marketplace: 'ml' }, { id: '9002', numero: '502', marketplace: 'ml' }],
   linhas: [
-    { chave: 'P1', sku: 'P1', descricao: 'Lixa 80', ean: '7891111111111', qtd: 3, pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1)], sem_posicao: 0, img: 'https://img/p1.jpg', loc_bling: '' },
-    { chave: 'P2', sku: 'P2', descricao: 'Disco <b>', ean: '', qtd: 2, pegar: [pos('A-01-01-01', 2)], sem_posicao: 0, img: null, loc_bling: '' },
-    { chave: 'P3', sku: 'P3', descricao: 'Sem contar', ean: '', qtd: 1, pegar: [], sem_posicao: 1, img: null, loc_bling: 'PRATELEIRA 9' },
+    { chave: 'P1', sku: 'P1', descricao: 'Lixa 80', ean: '7891111111111', qtd: 3, pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1)], sem_posicao: 0, img: 'https://img/p1.jpg', loc_bling: '', codigos: ['7890000000000'], caixa_codigos: [] },   /* (o EAN do pedido não vem do catálogo: só a linha o conhece) */
+    { chave: 'P2', sku: 'P2', descricao: 'Disco <b>', ean: '', qtd: 2, pegar: [pos('A-01-01-01', 2)], sem_posicao: 0, img: null, loc_bling: '', codigos: ['7895555555555'], caixa_codigos: [] },
+    { chave: 'P3', sku: 'P3', descricao: 'Sem contar', ean: '', qtd: 1, pegar: [], sem_posicao: 1, img: null, loc_bling: 'PRATELEIRA 9', codigos: [], caixa_codigos: [] },
   ] }, o);
-const semExtras = (l) => Object.assign({}, l, { linhas: l.linhas.map((ln) => { const c = Object.assign({}, ln); delete c.img; delete c.loc_bling; return c; }) });
+const semExtras = (l) => Object.assign({}, l, { linhas: l.linhas.map((ln) => { const c = Object.assign({}, ln); delete c.img; delete c.loc_bling; delete c.codigos; delete c.caixa_codigos; return c; }) });
 const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('codigo'); return /a-?01-?01-?01/i.test(c) ? { ok: true, endereco: { codigo: 'A-01-01-01' } } : /b-?01/i.test(c) ? { ok: true, endereco: { codigo: 'B-01-01-01' } } : { ok: true, endereco: null, codigo: c.toUpperCase() }; };
 
 (async () => {
@@ -112,7 +114,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   /* ═══ B — as listas ═══ */
   let t = montar({ rotas: {
     '/separar-listas': () => ({ ok: true, listas: [{ id: 'L0', criada_em: '2026-12-05T12:00:00Z', quem: 'beto', mkt: null, estado: 'aberta', aberta: true, pedidos: 2, produtos: 3, a_pegar: 4 },
-      { id: 'LX', criada_em: '2026-12-04T12:00:00Z', quem: 'ana', mkt: 'shopee', estado: 'concluida', aberta: false, encerrada: true, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0 }] }),
+      { id: 'LX', criada_em: '2026-12-04T12:00:00Z', quem: 'ana', mkt: 'shopee', estado: 'concluida', aberta: false, encerrada: true, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0 },
+      { id: 'LY', criada_em: '2026-12-04T10:00:00Z', quem: 'ana', mkt: 'ml', estado: 'concluida', aberta: false, fechada_por: 'beto', pedidos: 3, produtos: 2, a_pegar: 0 }] }),
     '/separacao-por-pedido': () => ({ ok: true, counts: { shopee: 1, ml: 2 } }),
   } });
   await folga();
@@ -120,7 +123,9 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   assert.strictEqual(t.el('fMkt').innerHTML, '<option value="">Todos os marketplaces (3)</option><option value="ml">Mercado Livre (2)</option><option value="shopee">Shopee (1)</option>', 'o filtro: os marketplaces de hoje, com quantos pedidos');
   { const h = t.el('listas').innerHTML;
     assert.ok(h.includes('data-acao="abrir" data-id="L0"') && h.includes('Todos os marketplaces') && h.includes('<b>4</b> pra pegar') && h.includes('criada por beto'), 'a aberta, com o botão de abrir');
-    assert.ok(h.includes('Fechadas (as mais novas)') && h.includes('encerrada por ana') && !h.includes('data-id="LX"'), 'a fechada, sem abrir'); }
+    assert.ok(h.includes('Fechadas (as mais novas)') && h.includes('encerrada por ana') && !h.includes('data-id="LX"'), 'a fechada, sem abrir');
+    /* (06/12) a concluída (tudo saiu): a borda verde; a encerrada não */
+    assert.ok(h.includes('<div class="uma fechada ok"><div class="dados"><div class="tit">✅ ') && h.includes('<span class="fim-ok">concluída</span> por beto') && (h.match(/ ok"/g) || []).length === 1, 'a concluída em verde, só ela'); }
   /* criar: nada pra separar */
   t.rotas['/separar-criar'] = () => ({ _st: 409, ok: false, vazio: true, erro: 'os pedidos da fila já estão em outra lista' });
   t.el('fMkt').value = 'ml';
@@ -138,17 +143,33 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 sem posição no WMS · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling'); }
 
   /* ═══ C — o bipe ═══ */
+  /* (06/12) os campos de bipar não chamam o teclado do celular: o foco da tela fica sem ele; o toque da pessoa (não o mouse) pede */
+  for (const id of ['fPos', 'fProd']) {
+    const c = t.el(id);
+    assert.strictEqual(c.getAttribute('inputmode'), 'none', id + ': sem o teclado no foco da tela');
+    c.ouvintes.pointerdown({ pointerType: 'mouse' });
+    assert.strictEqual(c.getAttribute('inputmode'), 'none', id + ': o mouse não pede teclado');
+    t.caixa.document.activeElement = c; const f0 = c.focos;
+    c.ouvintes.pointerdown({ pointerType: 'touch' });
+    assert.deepStrictEqual([c.getAttribute('inputmode'), c.saidas, c.focos - f0], ['text', 1, 1], id + ': o toque pede o teclado (solta e pega o foco de novo)');
+    c.ouvintes.blur();
+    assert.strictEqual(c.getAttribute('inputmode'), 'none', id + ': saiu do campo, o teclado volta a não subir sozinho');
+    t.caixa.document.activeElement = null;
+  }
   t.rotas['/localizacao-ver'] = ver;
   t.enter('fPos', 'Z-99-99-99'); await folga();
   assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('campoProd').hidden], ['Z-99-99-99 não está cadastrado — confira a etiqueta', true]);
   t.enter('fPos', 'loc-a010101'); await folga();
   assert.deepStrictEqual([t.el('fPos').value, t.el('aqui').hidden, t.el('campoProd').hidden, t.el('fProd').focos > 0], ['A-01-01-01', false, false, true], 'a posição que o servidor disse');
-  assert.ok(t.el('aqui').innerHTML.includes('📍 A-01-01-01 — tirar daqui:') && (t.el('aqui').innerHTML.match(/data-acao="nao-tem"/g) || []).length === 2, 'os dois produtos dela, cada um com o "não tem aqui"');
+  { const h = t.el('aqui').innerHTML;
+    assert.ok(h.includes('📍 A-01-01-01 — tirar daqui:') && (h.match(/data-acao="nao-tem"/g) || []).length === 2, 'os dois produtos dela, cada um com o "não tem aqui"');
+    assert.ok(h.includes('<div class="conta"><div class="tq">Tirar <b>2</b> daqui</div><div class="bq">bipados <b>0</b> de 2</div></div>'), 'o que tirar, grande, e quantas já foram bipadas');
+    assert.ok(!h.includes('data-acao="escolher"') && !h.includes('data-acao="tirar"') && !HTML.includes('id="fQtd"') && !HTML.includes('id="confirma"'), 'sem o "É este", sem o ✓ Tirar antes de bipar e sem a quantidade digitada'); }
   /* (Codex #1141) a etiqueta nova recusada: a posição de antes deixa de valer — o produto bipado depois não vai pra ela */
   t.enter('fPos', 'Z-99-99-99'); await folga();
   assert.deepStrictEqual([t.el('campoProd').hidden, t.el('aqui').hidden, vm.runInContext('posAtual', t.caixa)], [true, true, null], 'a de antes não vale mais (nem por trás do campo)');
   t.enter('fProd', '7891111111111'); await folga();
-  assert.deepStrictEqual([t.el('confirma').hidden, t.pedidos.filter((p) => p.caminho === '/separar-bipar').length], [true, 0], 'sem posição valendo, nada');
+  assert.deepStrictEqual([vm.runInContext('JSON.stringify(bipados)', t.caixa), t.pedidos.filter((p) => p.caminho === '/separar-bipar').length], ['{}', 0], 'sem posição valendo, nada conta');
   /* a resposta velha não vale: bipou A, depois B, e a de A chegou por último */
   { let soltarA;
     t.rotas['/localizacao-ver'] = (p) => (/a-?01/i.test(p.url) ? new Promise((ok) => { soltarA = () => ok(ver(p)); }) : ver(p));
@@ -158,82 +179,87 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.strictEqual(t.el('aqui').innerHTML.includes('📍 B-01-01-01'), true, 'vale a última etiqueta bipada');
     t.rotas['/localizacao-ver'] = ver; }
   t.enter('fPos', 'A-01-01-01'); await folga();
-  /* vários produtos e o bipe não bate: "É este" — só depois de bipar */
+  /* o código que não é de nenhum produto da posição: não conta (nada de "É este") */
   t.enter('fProd', '7899999999999'); await folga();
-  assert.ok(/^Não reconheci 7899999999999/.test(t.el('msgBipe').textContent) && t.el('confirma').hidden);
-  t.el('fProd').value = '';
-  t.clicar({ acao: 'escolher', i: '1' });
-  assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('confirma').hidden], ['Bipe o produto (ou digite o SKU) antes de escolher', true]);
-  t.el('fProd').value = '7895555555555';
-  t.clicar({ acao: 'escolher', i: '1' });
-  assert.ok(!t.el('confirma').hidden && t.el('confirma').innerHTML.includes('value="2"') && t.el('confirma').innerHTML.includes('✓ Tirar de A-01-01-01'), 'É este: a quantidade que a lista manda tirar ali');
-  /* o produto errado: o servidor recusa — volta pro bipe do produto */
-  t.rotas['/separar-bipar'] = () => ({ _st: 400, ok: false, lido_errado: true, erro: 'o que foi bipado (7895555555555) não é P2 — confira o produto (nada foi tirado)' });
-  t.el('fQtd').value = '2';
-  t.clicar({ acao: 'tirar' }); await folga();
+  assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('msgBipe').className, vm.runInContext('JSON.stringify(bipados)', t.caixa), t.el('fProd').value],
+    ['7899999999999 não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'msg erro', '{}', ''], 'não conta, e o campo fica pronto pro próximo');
+  /* (a guarda da saída) mais do que a lista manda tirar ali nunca vai — nem que os bipados passem por um caminho que a tela não tem */
+  vm.runInContext('escolher(daPosicao(posAtual)[0]); escolhido.q = 3; tirar();', t.caixa); await folga();
+  assert.deepStrictEqual([t.el('msgBipe').textContent, t.pedidos.filter((p) => p.caminho === '/separar-bipar').length], ['nesta posição a lista manda tirar 2 — não 3', 0]);
+  vm.runInContext('escolhido = null; envio = null;', t.caixa);
+  /* um código do catálogo (a lista inteira traz os do produto): conta uma peça — e a peça não sai antes do último */
+  t.enter('fProd', '7895555555555'); await folga();
+  assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('msgBipe').className, t.pedidos.filter((p) => p.caminho === '/separar-bipar').length, t.el('fProd').value], ['✓ P2: 1 de 2', 'msg ok', 0, ''], 'uma peça; nada sai ainda');
+  assert.ok(t.el('aqui').innerHTML.includes('<div class="bq tem">bipados <b>1</b> de 2</div>'), 'bipados 1 de 2');
+  /* o último bipe (o SKU digitado, sem diferença de caixa): sai sozinho — o produto errado, o servidor recusa: os bipados zeram */
+  t.rotas['/separar-bipar'] = () => ({ _st: 400, ok: false, lido_errado: true, erro: 'o que foi bipado (p2) não é P2 — confira o produto (nada foi tirado)' });
+  t.enter('fProd', 'p2'); await folga();
   { const c = t.pedidos[t.pedidos.length - 1].corpo;
-    assert.deepStrictEqual([c.id, c.endereco, c.sku, c.lido, c.qtd, /^sep-[a-z0-9]+-[a-z0-9]+$/.test(c.envio), 'tirar' in c], ['L1', 'A-01-01-01', 'P2', '7895555555555', 2, true, false]); }
-  assert.deepStrictEqual([/^Não tirou: o que foi bipado/.test(t.el('msgBipe').textContent), t.el('confirma').hidden, t.el('fProd').value], [true, true, '']);
-  /* o EAN da linha: o produto; sem resposta — o MESMO código do bipe de novo */
+    assert.deepStrictEqual([c.id, c.endereco, c.sku, c.lido, c.qtd, /^sep-[a-z0-9]+-[a-z0-9]+$/.test(c.envio), 'tirar' in c], ['L1', 'A-01-01-01', 'P2', 'p2', 2, true, false], 'as 2, com o último código lido'); }
+  assert.deepStrictEqual([/^Não tirou: o que foi bipado .* — bipe as peças de novo$/.test(t.el('msgBipe').textContent), t.el('aqui').innerHTML.includes('bipados <b>0</b> de 2</div></div><div class="acoes"><button type="button" data-acao="nao-tem" data-i="1">')], [true, true], 'não tirou: os bipados zeram');
+  /* o EAN da linha; sem resposta — o MESMO código de novo, pelo ✓ Tirar de novo (bipar de novo não conta: diz) */
   t.enter('fProd', '7891111111111'); await folga();
-  assert.ok(!t.el('confirma').hidden && t.el('confirma').innerHTML.includes('SKU P1'));
   t.rotas['/separar-bipar'] = () => 'sem-rede';
-  t.el('fQtd').value = '5';
-  t.clicar({ acao: 'tirar' }); await folga();
-  assert.deepStrictEqual([t.el('msgBipe').textContent, t.pedidos.filter((p) => p.caminho === '/separar-bipar').length], ['nesta posição a lista manda tirar 2 — não 5', 1], 'acima do que a lista manda: nem pede');
-  t.el('fQtd').value = '2';
-  t.clicar({ acao: 'tirar' }); await folga();
-  const envio1 = t.pedidos[t.pedidos.length - 1].corpo.envio;
-  assert.strictEqual(t.el('msgBipe').textContent, 'sem resposta do servidor (a internet caiu?) — tente de novo (toque em ✓ Tirar de novo: não tira duas vezes)');
-  /* "voltar" e bipar o mesmo produto de novo: o MESMO código (a peça pode ter saído) */
-  t.clicar({ acao: 'desistir' });
   t.enter('fProd', '7891111111111'); await folga();
-  assert.ok(t.el('confirma').innerHTML.includes('o bipe de antes ficou sem resposta'), 'diz que é o mesmo bipe');
+  const envio1 = t.pedidos[t.pedidos.length - 1].corpo.envio;
+  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo.qtd, t.el('msgBipe').textContent], [2, 'sem resposta do servidor (a internet caiu?) — tente de novo (toque em ✓ Tirar de novo: não tira duas vezes)']);
+  assert.ok(t.el('aqui').innerHTML.includes('<button type="button" class="principal" data-acao="tirar" data-i="0">✓ Tirar de novo</button>') && t.el('aqui').innerHTML.includes('bipados <b>2</b> de 2'), 'o ✓ Tirar de novo');
+  { const n = t.pedidos.length;
+    t.enter('fProd', 'P1'); await folga();
+    assert.deepStrictEqual([t.pedidos.length, t.el('msgBipe').textContent], [n, 'o bipe de P1 aqui ficou sem resposta — toque em ✓ Tirar de novo (vai o mesmo, com 2: não tira duas vezes)'], 'bipar de novo não conta nem manda'); }
   /* a posição com outra pessoa: pergunta; "tirar" manda quem ela mostrou, com o MESMO código */
   const OC = [{ codigo: 'A-01-01-01', quem: 'lucas', empresa: 'girassol' }];
-  t.rotas['/separar-bipar'] = (p) => (p.corpo.tirar ? { ok: true, separado: 2, lista: semExtras(LISTA({ a_pegar: 4, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) }
-    : { _st: 409, ok: false, ocupada: OC, erro: 'A-01-01-01 está com lucas' });
-  t.clicar({ acao: 'tirar' }); await folga();
-  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo.envio, t.el('pergunta').hidden, t.el('pergunta').innerHTML.includes('A-01-01-01 está com lucas')], [envio1, false, true], 'o mesmo código; a pergunta');
-  /* (Codex #1141) o ✓ Tirar (ou o Enter da quantidade) com a pergunta aberta NÃO tira a pessoa: só o botão da pergunta */
-  t.clicar({ acao: 'tirar' }); await folga();
+  const DEPOIS_P1 = () => semExtras(LISTA({ a_pegar: 4, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] }));
+  t.rotas['/separar-bipar'] = (p) => (p.corpo.tirar ? { ok: true, separado: 2, lista: DEPOIS_P1() } : { _st: 409, ok: false, ocupada: OC, erro: 'A-01-01-01 está com lucas' });
+  t.clicar({ acao: 'tirar', i: '0' }); await folga();
+  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo.envio, t.pedidos[t.pedidos.length - 1].corpo.qtd, t.el('pergunta').hidden, t.el('pergunta').innerHTML.includes('A-01-01-01 está com lucas')], [envio1, 2, false, true], 'o mesmo código; a pergunta');
+  /* (Codex #1141) o ✓ Tirar (ou o bipe) com a pergunta aberta NÃO tira a pessoa: só o botão da pergunta */
+  t.clicar({ acao: 'tirar', i: '0' }); await folga();
   assert.deepStrictEqual(['tirar' in t.pedidos[t.pedidos.length - 1].corpo, t.el('pergunta').hidden], [false, false], 'sem o botão da pergunta: ninguém é tirado');
-  t.el('fQtd').ouvintes.keydown({ key: 'Enter', preventDefault() {} }); await folga();
-  assert.strictEqual('tirar' in t.pedidos[t.pedidos.length - 1].corpo, false, 'nem pelo Enter da quantidade');
   t.clicar({ acao: 'tirar-pessoa' }); await folga();
   { const c = t.pedidos[t.pedidos.length - 1].corpo;
-    assert.deepStrictEqual([c.envio, c.tirar], [envio1, OC], 'tirou ele, com quem a tela mostrou'); }
-  assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('pergunta').hidden, t.el('confirma').hidden, t.el('aqui').hidden], ['✓ Tirou 2 × P1 de A-01-01-01', 'msg ok', true, true, false], 'tirou; a posição ainda tem o P2');
+    assert.deepStrictEqual([c.envio, c.tirar, c.qtd], [envio1, OC, 2], 'tirou ele, com quem a tela mostrou'); }
+  assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('pergunta').hidden, t.el('aqui').hidden], ['✓ Tirou 2 × P1 de A-01-01-01', 'msg ok', true, false], 'tirou; a posição ainda tem o P2');
   assert.ok(t.el('linhas').innerHTML.includes('url(&quot;https://img/p1.jpg&quot;)') && t.el('linhas').innerHTML.includes('<span class="ok">✓ 2</span>'), 'a foto continua (a resposta do bipe não traz) e o pego aparece');
-  /* (Codex #1141) com a peça sendo tirada, "voltar" (e bipar outra coisa) não muda nada: a resposta chega e vale */
+  assert.ok(!t.el('aqui').innerHTML.includes('SKU P1') && t.el('aqui').innerHTML.includes('SKU P2'), 'na posição, só o que falta');
+  /* (Codex #1141) com a peça saindo, a etiqueta de outra posição, o bipe e o ✓ Tirar não mudam nada: a resposta chega e vale */
   { let soltar;
     t.enter('fProd', 'p2'); await folga();
     const n0 = t.pedidos.length;
-    t.rotas['/separar-bipar'] = () => new Promise((ok) => { soltar = () => ok({ ok: true, separado: 1, lista: semExtras(LISTA({ a_pegar: 3, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 1)] }), LISTA().linhas[2]] })) }); });
-    t.el('fQtd').value = '1';
-    t.clicar({ acao: 'tirar' }); await folga();
-    t.clicar({ acao: 'desistir' }); t.enter('fPos', 'B-01-01-01'); t.enter('fProd', 'P1'); t.clicar({ acao: 'tirar' });
-    assert.deepStrictEqual([t.el('confirma').hidden, vm.runInContext('posAtual', t.caixa), t.pedidos.length - n0], [false, 'A-01-01-01', 1], 'com a peça no ar, o "voltar" e o bipe de outra posição não mexem em nada');
+    t.rotas['/separar-bipar'] = () => new Promise((ok) => { soltar = () => ok({ ok: true, separado: 2, bling: { ok: false, erro: 'o Bling não respondeu' }, lista: semExtras(LISTA({ a_pegar: 1, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[2]] })) }); });
+    t.enter('fProd', '7895555555555'); await folga();
+    t.enter('fPos', 'B-01-01-01'); t.enter('fProd', 'P2'); t.clicar({ acao: 'tirar', i: '0' }); t.clicar({ acao: 'voltar' }); t.clicar({ acao: 'nao-tem', i: '0' }); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', t.caixa), t.el('fPos').value, t.el('fProd').value, t.pedidos.length - n0, t.el('msgBipe').textContent], ['A-01-01-01', 'A-01-01-01', '', 1, 'espere a resposta — depois bipe de novo'], 'com a peça no ar, nada muda');
     soltar(); await folga();
-    assert.deepStrictEqual([t.pedidos.length - n0, t.el('msgBipe').textContent, t.el('confirma').hidden], [1, '✓ Tirou 1 × P2 de A-01-01-01', true], 'um pedido só; a resposta aplicada, sem erro'); }
-  /* a posição acabou: a próxima */
-  t.enter('fProd', 'p2'); await folga();
-  t.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, bling: { ok: false, erro: 'o Bling não respondeu' }, lista: semExtras(LISTA({ a_pegar: 2, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[2]] })) });
-  t.el('fQtd').value = '1';
-  t.clicar({ acao: 'tirar' }); await folga();
-  assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('aqui').hidden, t.el('campoProd').hidden, t.el('fPos').value],
-    ['✓ Tirou 1 × P2 de A-01-01-01 — ⚠️ a localização no Bling não subiu agora: o Bling não respondeu · próxima posição: B-01-01-01', 'msg alerta', true, true, ''], 'a posição acabou: a próxima; o Bling que falhou, dito');
-  /* a última peça: a lista concluída */
+    /* a posição acabou: a próxima */
+    assert.deepStrictEqual([t.pedidos.length - n0, t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('aqui').hidden, t.el('campoProd').hidden, t.el('fPos').value],
+      [1, '✓ Tirou 2 × P2 de A-01-01-01 — ⚠️ a localização no Bling não subiu agora: o Bling não respondeu · próxima posição: B-01-01-01', 'msg alerta', true, true, ''], 'um pedido só; a posição acabou: a próxima; o Bling que falhou, dito'); }
+  /* a última peça (um código do catálogo, num produto só na posição): a lista concluída — o aviso e o OK */
   t.enter('fPos', 'B-01-01-01'); await folga();
-  t.enter('fProd', '7890000000000'); await folga();   /* (um produto só na posição e o código não é o do pedido: vai pro servidor conferir — o EAN pode ser um que só o catálogo conhece) */
-  assert.ok(t.el('confirma').innerHTML.includes('value="1"') && t.el('confirma').innerHTML.includes('SKU P1'), 'na B-01-01-01 a lista manda tirar 1 do P1');
-  t.el('fQtd').value = '1';   /* (o campo de mentira não lê o value do HTML novo: o que a pessoa vê) */
-  t.rotas['/separar-bipar'] = () => ({ ok: true, separado: 1, bling: { ok: false, erro: 'o Bling caiu' }, lista: semExtras(LISTA({ estado: 'concluida', aberta: false, a_pegar: 0 })) });
-  t.clicar({ acao: 'tirar' }); await folga();
-  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo.lido, t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('bipe').hidden],
-    ['7890000000000', '✓ Tirou 1 × P1 de B-01-01-01 — ⚠️ a localização no Bling não subiu agora: o Bling caiu · 🎉 Lista concluída!', 'msg alerta', true]);
+  assert.ok(t.el('aqui').innerHTML.includes('Tirar <b>1</b> daqui') && t.el('aqui').innerHTML.includes('SKU P1'), 'na B-01-01-01 a lista manda tirar 1 do P1');
+  const FIM = LISTA({ estado: 'concluida', aberta: false, a_pegar: 0, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1, 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[2]] });
+  t.rotas['/separar-bipar'] = () => ({ ok: true, separado: 1, bling: { ok: false, erro: 'o Bling caiu' }, lista: semExtras(FIM) });
+  t.enter('fProd', '7890000000000'); await folga();
+  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo.lido, t.pedidos[t.pedidos.length - 1].corpo.qtd, t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('bipe').hidden],
+    ['7890000000000', 1, '✓ Tirou 1 × P1 de B-01-01-01 — ⚠️ a localização no Bling não subiu agora: o Bling caiu', 'msg alerta', true]);
+  { const h = t.el('concluida').innerHTML;
+    assert.ok(!t.el('concluida').hidden && h.includes('<div class="ok-tit">✅ Separação concluída</div>') && h.includes('2 pedido(s) · 5 peça(s) tirada(s) das posições') && h.includes('data-acao="ok-concluida">OK</button>'), h);
+    assert.ok(h.includes('⚠️ Fora do WMS: pegue 1 × P3 no local do Bling <b>PRATELEIRA 9</b>'), 'o que ficou fora do WMS: "concluída" não quer dizer que já está na mão'); }
+  /* (06/12) o produto todo tirado: a borda verde e o "✅ tudo tirado"; o que ficou fora do WMS, não */
+  { const blocos = t.el('linhas').innerHTML.split('<div class="linha');
+    assert.deepStrictEqual(blocos.slice(1).map((b) => [/^ pronta ok"/.test(b), b.includes('✅ tudo tirado'), (/SKU (P\d)/.exec(b) || [])[1]]), [[true, true, 'P1'], [true, true, 'P2'], [false, false, 'P3']]); }
+  t.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
+  t.clicar({ acao: 'ok-concluida' }); await folga();
+  assert.deepStrictEqual([t.el('concluida').hidden, t.el('cartaLista').hidden, t.el('cartaListas').hidden], [true, true, false], 'o OK volta pras listas');
   /* (Codex #1141) a mensagem fica FORA do bipe: com ele escondido (a lista fechou), o resultado e o aviso continuam à vista */
   assert.ok(/<div id="pergunta" class="pergunta" hidden><\/div>\s*<\/div>[\s\S]*?<div id="msgBipe"/.test(HTML) && HTML.indexOf('id="msgBipe"') < HTML.indexOf('<div id="linhas">'), 'o msgBipe depois do fim do bipe');
+  /* a lista que acabou sem nada fora do WMS e sem "não tinha": "com sucesso" */
+  { const tz = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA({ linhas: [LISTA().linhas[1]] }) }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-bipar': () => ({ ok: true, separado: 2, lista: semExtras(LISTA({ estado: 'concluida', aberta: false, a_pegar: 0, linhas: [Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] })] })) }) } });
+    await folga();
+    tz.enter('fPos', 'A-01-01-01'); await folga();
+    tz.enter('fProd', 'P2'); tz.enter('fProd', 'P2'); await folga();
+    assert.ok(tz.el('concluida').innerHTML.includes('<div class="ok-tit">✅ Separação concluída com sucesso</div>') && tz.el('concluida').innerHTML.includes('2 pedido(s) · 2 peça(s) tirada(s) das posições') && !tz.el('concluida').innerHTML.includes('⚠️'), tz.el('concluida').innerHTML); }
 
   /* ═══ D — não tem aqui, encerrar, cancelar, a sessão que caiu ═══ */
   t = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
@@ -242,7 +268,24 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.enter('fPos', 'A-01-01-01'); await folga();
   t.rotas['/separar-nao-tem'] = () => ({ ok: true, lista: semExtras(LISTA()), recontar: 'A-01-01-01', outras: [{ endereco: 'C-01-01-01', qtd: 2 }], sem_posicao: 0 });
   t.clicar({ acao: 'nao-tem', i: '1' }); await folga();
-  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo, t.el('msgBipe').textContent, /^Não tem P2 em A-01-01-01\?/.test(t.perguntas[0])], [{ id: 'L1', endereco: 'A-01-01-01', sku: 'P2' }, 'Ok — pegue em C-01-01-01 (2)', true]);
+  assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo, t.el('msgBipe').textContent, t.perguntas[0]],
+    [{ id: 'L1', endereco: 'A-01-01-01', sku: 'P2' }, 'Ok — pegue em C-01-01-01 (2)', 'Não tem P2 em A-01-01-01?\n\nO que falta (2) vai pra outra posição e esta fica marcada pra recontar.']);
+  /* (06/12) com peças já bipadas: elas saem desta posição (estão na mão) e o resto vai pra outra — nessa ordem */
+  { const n0 = t.pedidos.length;
+    t.enter('fProd', '7891111111111'); await folga();
+    t.rotas['/separar-bipar'] = () => ({ ok: true, separado: 1, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
+    t.clicar({ acao: 'nao-tem', i: '0' }); await folga();
+    const ps = t.pedidos.slice(n0);
+    assert.deepStrictEqual([ps.map((p) => p.caminho), ps[0].corpo.qtd, ps[1].corpo, t.perguntas[1]],
+      [['/separar-bipar', '/separar-nao-tem'], 1, { id: 'L1', endereco: 'A-01-01-01', sku: 'P1' }, 'Não tem mais P1 em A-01-01-01?\n\nOs 1 bipados saem desta posição; o que falta (1) vai pra outra posição e esta fica marcada pra recontar.'], 'o bipado sai, depois o resto vai pra outra');
+    /* o bipado que não saiu: o resto espera (não manda pra outra o que pode estar na mão) */
+    const n1 = t.pedidos.length;
+    t.enter('fProd', '7891111111111'); await folga();
+    t.rotas['/separar-bipar'] = () => 'sem-rede';
+    t.clicar({ acao: 'nao-tem', i: '0' }); await folga();
+    assert.deepStrictEqual(t.pedidos.slice(n1).map((p) => p.caminho), ['/separar-bipar'], 'sem resposta: o "não tem aqui" não vai');
+    t.clicar({ acao: 'nao-tem', i: '0' }); await folga();
+    assert.deepStrictEqual([t.pedidos.slice(n1).length, t.el('msgBipe').textContent], [1, 'o bipe de P1 aqui ficou sem resposta — toque em ✓ Tirar de novo antes (não dá pra saber se ele tirou)'], 'nem depois, enquanto o bipe não tiver resposta'); }
   t.rotas['/separar-cancelar'] = () => ({ _st: 409, ok: false, pegou: true, erro: 'já tem peça separada nesta lista — não dá pra cancelar' });
   t.clicar({ acao: 'cancelar' }); await folga();
   assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('cartaLista').hidden], ['Não cancelou: já tem peça separada nesta lista — não dá pra cancelar', false]);
@@ -256,27 +299,21 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     t2.clicar({ acao: 'encerrar' }); await folga();
     assert.strictEqual(t2.pedidos.length, n, 'não confirmou: nada foi pedido'); }
   /* (Codex #1141, 2ª) os bipes sem resposta ficam guardados UM POR PRODUTO: o P1 sem resposta, o P2 dá certo no meio, e o P1 de
-     novo vai com o código DELE; e o bipe novo do produto invalida o escolhido antes (o ✓ Tirar não manda o de antes) */
+     novo vai com o código DELE; e o bipe novo invalida o produto da pergunta (o ✓ Tirar da pergunta não manda o de antes) */
   { const t4 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
     t4.enter('fPos', 'A-01-01-01'); await folga();
-    t4.enter('fProd', '7891111111111'); await folga();
     t4.rotas['/separar-bipar'] = () => 'sem-rede';
-    t4.el('fQtd').value = '1';
-    t4.clicar({ acao: 'tirar' }); await folga();
+    t4.enter('fProd', '7891111111111'); t4.enter('fProd', '7891111111111'); await folga();
     const e1 = t4.pedidos[t4.pedidos.length - 1].corpo.envio;
-    t4.enter('fProd', '7899999999999'); await folga();   /* (um código que não bate, com o P1 escolhido) */
-    assert.deepStrictEqual([t4.el('confirma').hidden, vm.runInContext('escolhido', t4.caixa)], [true, null], 'o bipe novo invalida o escolhido antes');
-    const n = t4.pedidos.length; t4.clicar({ acao: 'tirar' }); await folga();
-    assert.strictEqual(t4.pedidos.length, n, 'e o ✓ Tirar não manda o de antes');
-    t4.enter('fProd', 'p2'); await folga();
+    t4.enter('fProd', '7899999999999'); await folga();   /* (um código que não bate) */
+    assert.strictEqual(vm.runInContext('escolhido', t4.caixa), null, 'o bipe novo invalida o escolhido antes');
+    const n = t4.pedidos.length; t4.clicar({ acao: 'tirar-pessoa' }); await folga();
+    assert.strictEqual(t4.pedidos.length, n, 'e o botão da pergunta não manda o de antes');
     t4.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA()) });
-    t4.el('fQtd').value = '2';
-    t4.clicar({ acao: 'tirar' }); await folga();
+    t4.enter('fProd', 'p2'); t4.enter('fProd', 'p2'); await folga();
     assert.notStrictEqual(t4.pedidos[t4.pedidos.length - 1].corpo.envio, e1, 'o P2 com o código dele');
-    t4.enter('fProd', '7891111111111'); await folga();
-    t4.el('fQtd').value = '1';
-    t4.clicar({ acao: 'tirar' }); await folga();
+    t4.clicar({ acao: 'tirar', i: '0' }); await folga();
     assert.deepStrictEqual([t4.pedidos[t4.pedidos.length - 1].corpo.sku, t4.pedidos[t4.pedidos.length - 1].corpo.envio], ['P1', e1], 'o P1 de novo: o código dele, mesmo com o P2 no meio'); }
   /* (conferindo a mesma função) a resposta que NÃO é a decisão da separação — o 502 de um deploy, sem o corpo do servidor, ou um
      5xx no meio do bipe: a peça pode ter saído — não diz "não tirou", e o mesmo produto vai com o MESMO código. A decisão dela
@@ -284,93 +321,88 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const t6 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
     t6.enter('fPos', 'A-01-01-01'); await folga();
-    const tirarP1 = async (resposta) => { t6.enter('fProd', '7891111111111'); await folga(); t6.rotas['/separar-bipar'] = () => resposta; t6.el('fQtd').value = '1'; t6.clicar({ acao: 'tirar' }); await folga(); return t6.pedidos[t6.pedidos.length - 1].corpo.envio; };
+    /* (o P1 todo bipado — ou o ✓ Tirar de novo, quando o de antes ficou sem resposta) */
+    const tirarP1 = async (resposta) => { t6.rotas['/separar-bipar'] = () => resposta;
+      if (t6.el('aqui').innerHTML.includes('data-acao="tirar" data-i="0"')) t6.clicar({ acao: 'tirar', i: '0' }); else { t6.enter('fProd', '7891111111111'); t6.enter('fProd', '7891111111111'); }
+      await folga(); return t6.pedidos[t6.pedidos.length - 1].corpo.envio; };
     const e1 = await tirarP1({ _st: 502, _semCorpo: true });
     assert.strictEqual(t6.el('msgBipe').textContent, 'Não deu pra saber se tirou (HTTP 502) — toque em ✓ Tirar de novo: não tira duas vezes', 'o 502 sem o corpo do servidor: não diz "não tirou"');
-    assert.strictEqual(await tirarP1({ _st: 200, _semCorpo: true }), e1, 'bipando de novo: o mesmo código');
+    assert.strictEqual(await tirarP1({ _st: 200, _semCorpo: true }), e1, 'de novo: o mesmo código');
     assert.strictEqual(t6.el('msgBipe').textContent, 'Não deu pra saber se tirou (HTTP 200) — toque em ✓ Tirar de novo: não tira duas vezes', 'a resposta sem o corpo: também não');
     assert.strictEqual(await tirarP1({ _st: 500, ok: false, erro: 'falhou no meio' }), e1, 'o mesmo código');
     assert.strictEqual(t6.el('msgBipe').textContent, 'Não deu pra saber se tirou (falhou no meio) — toque em ✓ Tirar de novo: não tira duas vezes', 'o 5xx: também não');
     assert.strictEqual(await tirarP1({ _st: 400, ok: false, erro: 'quantidade inválida' }), e1, 'ainda o mesmo (o 5xx guardou)');
-    assert.strictEqual(t6.el('msgBipe').textContent, 'Não tirou: quantidade inválida', 'a decisão da separação: não tirou');
+    assert.deepStrictEqual([t6.el('msgBipe').textContent, t6.el('aqui').innerHTML.includes('data-acao="tirar"')], ['Não tirou: quantidade inválida — bipe as peças de novo', false], 'a decisão da separação: não tirou, e os bipados zeram');
     const e2 = await tirarP1({ _st: 401, ok: false, erro: 'precisa estar logado' });
     assert.deepStrictEqual([e2 !== e1, t6.el('msgBipe').textContent], [true, 'Não tirou: a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'], 'depois dela o bipe é outro; a sessão que caiu: não tirou');
     assert.notStrictEqual(await tirarP1({ _st: 400, ok: false, erro: 'x' }), e2, 'e o seguinte também é outro (a sessão não chegou na separação)'); }
-  /* (Codex #1141, 3ª) o bipe sem resposta vai de novo IGUAL: com outra quantidade no campo (ou bipado pelo SKU em vez do EAN), vai
-     a quantidade e o código lido de antes — a repetição diferente o servidor recusa, e a recusa não diz se o de antes tirou */
+  /* (Codex #1141, 3ª) o bipe sem resposta vai de novo IGUAL (a quantidade e o código lido de antes): a repetição diferente o
+     servidor recusa, e a recusa não diz se o de antes tirou */
   { const t7 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
     t7.enter('fPos', 'A-01-01-01'); await folga();
-    t7.enter('fProd', '7891111111111'); await folga();
     t7.rotas['/separar-bipar'] = () => 'sem-rede';
-    t7.el('fQtd').value = '1';
-    t7.clicar({ acao: 'tirar' }); await folga();
+    t7.enter('fProd', 'p1'); t7.enter('fProd', '7891111111111'); await folga();
     const e1 = t7.pedidos[t7.pedidos.length - 1].corpo.envio;
-    assert.deepStrictEqual([t7.el('fQtd').value, t7.el('fQtd').readOnly], ['1', true], 'logo sem a resposta: o campo trava no que vai de novo');
-    t7.enter('fProd', 'p1'); await folga();
-    assert.ok(t7.el('confirma').innerHTML.includes('vai o mesmo, com 1') && /id="fQtd"[^>]* readonly>/.test(t7.el('confirma').innerHTML), 'a quantidade de antes, sem mudar');
     const vistos = {};
     t7.rotas['/separar-bipar'] = (p) => { const c = p.corpo; if (vistos[c.envio] && vistos[c.envio] !== c.qtd) return { _st: 400, ok: false, erro: 'este envio já foi usado em outro bipe — atualize a lista e bipe de novo' }; vistos[c.envio] = c.qtd; return { ok: true, repetido: true, separado: c.qtd, lista: semExtras(LISTA()) }; };
-    vistos[e1] = 1;   /* (o de antes chegou no servidor: tirou 1) */
-    t7.el('fQtd').value = '2';
-    t7.clicar({ acao: 'tirar' }); await folga();
+    vistos[e1] = 2;   /* (o de antes chegou no servidor: tirou 2) */
+    t7.clicar({ acao: 'tirar', i: '0' }); await folga();
     { const c = t7.pedidos[t7.pedidos.length - 1].corpo;
-      assert.deepStrictEqual([c.envio, c.qtd, c.lido, /^✓ Tirou 1 × P1 de A-01-01-01 \(já tinha ido\)/.test(t7.el('msgBipe').textContent)], [e1, 1, '7891111111111', true], 'a repetição IGUAL: o servidor responde o de antes'); }
-    t7.enter('fProd', '7891111111111'); await folga();
-    assert.ok(!t7.el('confirma').innerHTML.includes('readonly'), 'com a resposta, o bipe seguinte é livre');
-    t7.el('fQtd').value = '1';
-    t7.clicar({ acao: 'tirar' }); await folga();
-    assert.notStrictEqual(t7.pedidos[t7.pedidos.length - 1].corpo.envio, e1, 'e vai com outro código'); }
+      assert.deepStrictEqual([c.envio, c.qtd, c.lido, t7.el('msgBipe').textContent], [e1, 2, '7891111111111', '✓ Tirou 2 × P1 de A-01-01-01 (já tinha ido)'], 'a repetição IGUAL: o servidor responde o de antes'); }
+    t7.enter('fProd', '7891111111111'); t7.enter('fProd', '7891111111111'); await folga();
+    assert.notStrictEqual(t7.pedidos[t7.pedidos.length - 1].corpo.envio, e1, 'com a resposta, o bipe seguinte vai com outro código'); }
   /* e a repetição IGUAL vai mesmo que a lista, atualizada no meio, mande tirar menos ali agora (a conta dela já pode incluir o de
-     antes): barrar aqui deixaria o bipe sem resposta pra sempre */
+     antes): barrar aqui deixaria o bipe sem resposta pra sempre. Os bipados que passaram do que a lista manda agora (sem bipe no
+     ar) não valem: bipa de novo */
   { const t8 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
     t8.enter('fPos', 'A-01-01-01'); await folga();
-    t8.enter('fProd', '7891111111111'); await folga();
     t8.rotas['/separar-bipar'] = () => 'sem-rede';
-    t8.el('fQtd').value = '2';
-    t8.clicar({ acao: 'tirar' }); await folga();
+    t8.enter('fProd', '7891111111111'); t8.enter('fProd', '7891111111111'); await folga();
     const e1 = t8.pedidos[t8.pedidos.length - 1].corpo.envio;
-    t8.enter('fProd', 'p2'); await folga();
-    t8.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
-    t8.clicar({ acao: 'tirar' }); await folga();
-    t8.enter('fProd', '7891111111111'); await folga();
+    vm.runInContext('bipados[chaveDoBipe("L1", "A-01-01-01", "P2")] = 2', t8.caixa);   /* (o P2 com 2 bipados — e a lista, atualizada por trás, vai mandar 1) */
+    vm.runInContext('mostrarLista(' + JSON.stringify(semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 0, 1)] }), LISTA().linhas[2]] }))) + ')', t8.caixa);
+    assert.deepStrictEqual([t8.el('msgBipe').textContent, t8.el('aqui').innerHTML.includes('bipados <b>0</b> de 1</div>'), t8.el('aqui').innerHTML.includes('✓ Tirar de novo')],
+      ['a lista mudou e manda tirar menos daqui — bipe de novo as peças', true, true], 'o P2: os bipados zeram; o P1 sem resposta continua com o ✓ Tirar de novo');
     const n = t8.pedidos.length;
-    t8.clicar({ acao: 'tirar' }); await folga();
+    t8.clicar({ acao: 'tirar', i: '0' }); await folga();
     assert.deepStrictEqual([t8.pedidos.length, t8.pedidos[t8.pedidos.length - 1].corpo.envio, t8.pedidos[t8.pedidos.length - 1].corpo.qtd], [n + 1, e1, 2], 'a repetição igual vai, mesmo acima do que a lista diz agora'); }
   /* (Codex #1141, 4ª) a posição que vale é a que o campo mostra: a etiqueta bipada com a peça no ar não vale e o campo volta pra
      posição de agora (o caso do Codex: o campo dizia B e a peça seguinte saía da A); digitada sem Enter, ou o campo apagado, nada se
-     escolhe nem sai até conferir */
+     conta nem sai até conferir */
   { let solta = null;
     const t9 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
-      '/separar-bipar': () => new Promise((ok) => { solta = () => ok({ ok: true, separado: 1, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) }); }),
+      '/separar-bipar': () => new Promise((ok) => { solta = () => ok({ ok: true, separado: 2, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) }); }),
       '/separar-nao-tem': () => ({ ok: true, lista: semExtras(LISTA()), outras: [], sem_posicao: 0 }) } });
     await folga();
     t9.enter('fPos', 'A-01-01-01'); await folga();
-    t9.enter('fProd', '7891111111111'); await folga();
-    t9.el('fQtd').value = '1';
-    t9.clicar({ acao: 'tirar' }); await folga();
+    t9.enter('fProd', '7891111111111'); t9.enter('fProd', '7891111111111'); await folga();
     const nVer = t9.pedidos.filter((p) => p.caminho === '/localizacao-ver').length;
     t9.enter('fPos', 'B-01-01-01'); await folga();
     assert.deepStrictEqual([t9.el('fPos').value, t9.pedidos.filter((p) => p.caminho === '/localizacao-ver').length, t9.el('msgBipe').textContent], ['A-01-01-01', nVer, 'espere a resposta — depois bipe de novo'], 'com a peça no ar: a etiqueta não vale e o campo volta pra A');
     t9.enter('fProd', 'p2'); await folga();
-    assert.strictEqual(t9.el('fProd').value, '', 'o produto bipado com a peça no ar também não fica no campo');
+    assert.deepStrictEqual([t9.el('fProd').value, vm.runInContext('bipados[chaveDoBipe("L1", "A-01-01-01", "P2")] || 0', t9.caixa)], ['', 0], 'o produto bipado com a peça no ar também não fica no campo nem conta');
     solta(); await folga();
     assert.deepStrictEqual([vm.runInContext('posAtual', t9.caixa), t9.el('fPos').value], ['A-01-01-01', 'A-01-01-01'], 'a resposta: a A continua, e o campo diz A');
     const nBip = () => t9.pedidos.filter((p) => p.caminho === '/separar-bipar' || p.caminho === '/separar-nao-tem').length, n0 = nBip();
     t9.el('fPos').value = 'B-01-01-01';   /* (digitada, sem Enter) */
     t9.enter('fProd', 'p2'); await folga();
-    assert.deepStrictEqual([t9.el('confirma').hidden, t9.el('msgBipe').textContent], [true, 'o campo da posição está com "B-01-01-01" — bipe a etiqueta pra conferir (a conferida é A-01-01-01)'], 'o produto não se escolhe');
-    t9.el('fProd').value = 'p2';
-    t9.clicar({ acao: 'escolher', i: '1' });
-    t9.clicar({ acao: 'nao-tem', i: '1' }); await folga();
-    assert.deepStrictEqual([t9.el('confirma').hidden, nBip()], [true, n0], 'nem pelo "É este", nem o "Não tem aqui"');
+    assert.deepStrictEqual([vm.runInContext('bipados[chaveDoBipe("L1", "A-01-01-01", "P2")] || 0', t9.caixa), t9.el('msgBipe').textContent], [0, 'o campo da posição está com "B-01-01-01" — bipe a etiqueta pra conferir (a conferida é A-01-01-01)'], 'o produto não conta');
+    t9.clicar({ acao: 'nao-tem', i: '0' }); await folga();
+    assert.strictEqual(nBip(), n0, 'nem o "Não tem aqui"');
     t9.el('fPos').value = 'A-01-01-01';
-    t9.enter('fProd', 'p2'); await folga();
-    assert.ok(!t9.el('confirma').hidden, 'o campo de volta na A: escolhe');
-    t9.el('fPos').value = '';   /* (o campo apagado, com o produto escolhido) */
-    t9.clicar({ acao: 'tirar' }); await folga();
-    assert.deepStrictEqual([nBip(), /^o campo da posição está com nada/.test(t9.el('msgBipe').textContent)], [n0, true], 'e o ✓ Tirar não manda'); }
+    t9.rotas['/separar-bipar'] = () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'A-01-01-01', quem: 'lucas', empresa: 'girassol' }], erro: 'A-01-01-01 está com lucas' });
+    t9.enter('fProd', 'p2'); t9.enter('fProd', 'p2'); await folga();
+    assert.ok(t9.el('aqui').innerHTML.includes('data-acao="tirar" data-i="0">✓ Tirar os 2</button>') && !t9.el('pergunta').hidden, 'o campo de volta na A: conta, e a peça foi (a pessoa na posição: pergunta; os bipados ficam)');
+    t9.clicar({ acao: 'nao-tirar' });
+    assert.strictEqual(t9.el('msgBipe').textContent, 'Ok — nada foi tirado. Toque em ✓ Tirar quando a posição estiver livre.');
+    const n1 = nBip();
+    t9.el('fPos').value = '';   /* (o campo apagado, com o produto todo bipado) */
+    t9.clicar({ acao: 'tirar', i: '0' }); await folga();
+    assert.deepStrictEqual([nBip(), /^o campo da posição está com nada/.test(t9.el('msgBipe').textContent)], [n1, true], 'e o ✓ Tirar não manda');
+    t9.clicar({ acao: 'tirar-pessoa' }); await folga();
+    assert.strictEqual(nBip(), n1, 'nem o botão da pergunta'); }
   /* (Codex #1141, 2ª) abrir uma lista e logo outra: a resposta atrasada da primeira não vale (nem a da etiqueta conferida antes de trocar) */
   { const seguradas = {};
     const t5 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }),
@@ -403,10 +435,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
       assert.ok(x.includes(js), 'o painel mostra o botão pela constante do WMS');
     } }
 
-  /* ═══ 05/12 (passo 3b) — a 📦 caixa fechada inteira e a caixa a abrir: na posição (a linha de baixo dela) e no ✓ Tirar ═══ */
+  /* ═══ 05/12 (passo 3b) — a 📦 caixa fechada inteira e a caixa a abrir: na posição (a linha de baixo dela) e no produto da posição ═══ */
   { const cx = (p) => Object.assign(pos(p.endereco, p.qtd, p.pegou), p);
-    const LC = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { qtd: 12, pegar: [cx({ endereco: 'A-01-01-01', qtd: 10, por_caixa: 10 }), cx({ endereco: 'B-01-01-01', qtd: 2 })] }),
-      Object.assign({}, LISTA().linhas[1], { qtd: 25, pegar: [cx({ endereco: 'A-01-01-01', qtd: 25, por_caixa: 10 })] }),
+    const LC = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { qtd: 12, pegar: [cx({ endereco: 'A-01-01-01', qtd: 10, por_caixa: 10 }), cx({ endereco: 'B-01-01-01', qtd: 2 })], caixa_codigos: ['17891111111118'] }),
+      Object.assign({}, LISTA().linhas[1], { qtd: 25, pegar: [cx({ endereco: 'A-01-01-01', qtd: 25, por_caixa: 10 })], caixa_codigos: ['17895555555552'] }),
       Object.assign({}, LISTA().linhas[2], { qtd: 3, pegar: [cx({ endereco: 'B-01-01-01', qtd: 3, por_caixa: 12 })], sem_posicao: 0 })] });
     const tc = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LC }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
@@ -421,32 +453,33 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* (Codex #1147) o bipe parcial: o que falta — tirou 10 dos 25, faltam 15: 1 fechada e 5 de uma aberta (nunca as 2 + 5 de antes) */
     assert.strictEqual(t(cx({ endereco: 'A-01-01-01', qtd: 25, pegou: 10, por_caixa: 10 })), '📦 1 fechada de 10 + abrir 1 e tirar 5');
     assert.strictEqual(t(cx({ endereco: 'A-01-01-01', qtd: 25, pegou: 25, por_caixa: 10 })), '', 'feita: nada');
-    /* no ✓ Tirar, logo acima da quantidade */
+    /* (06/12) no produto da posição, embaixo do nome; e o código da 📦 caixa (o GTIN da embalagem) conta a caixa inteira */
     tc.enter('fPos', 'A-01-01-01'); await folga();
-    tc.enter('fProd', '7891111111111'); await folga();
-    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 1 caixa fechada de 10</div><div class="qrow">') && tc.el('confirma').innerHTML.includes('value="10"'), tc.el('confirma').innerHTML.slice(0, 400));
-    tc.clicar({ acao: 'desistir' });
-    tc.enter('fProd', 'P2'); await folga();
-    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 2 fechadas de 10 + abrir 1 e tirar 5</div>'));
-    /* (Codex #1147) mudou a quantidade no campo: o 📦 é o da quantidade que vai — 10 é 1 fechada; 7, de uma aberta */
-    for (const [v, txt] of [['10', '📦 1 caixa fechada de 10'], ['7', '📦 abrir 1 caixa de 10 e tirar 7'], ['', ''], ['25', '📦 2 fechadas de 10 + abrir 1 e tirar 5']]) {
-      tc.el('fQtd').value = v; tc.el('fQtd').ouvintes.input();
-      assert.strictEqual(tc.el('cxq').textContent, txt, 'com ' + v);
-    }
-    /* o bipe de 10 ficou sem resposta: bipou de novo, vai o MESMO (10, sem mudar) — o 📦 é o dos 10, não o dos 25 que faltam */
-    tc.rotas['/separar-bipar'] = () => 'sem-rede';
-    tc.el('fQtd').value = '10'; tc.el('fQtd').ouvintes.input();
-    tc.clicar({ acao: 'tirar' }); await folga();
-    tc.clicar({ acao: 'desistir' });
-    tc.enter('fProd', 'P2'); await folga();
-    assert.ok(tc.el('confirma').innerHTML.includes('o bipe de antes ficou sem resposta') && tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 1 caixa fechada de 10</div>') && tc.el('confirma').innerHTML.includes('value="10" readonly'),
-      tc.el('confirma').innerHTML.slice(0, 500));
-    tc.clicar({ acao: 'desistir' });
+    { const h = tc.el('aqui').innerHTML;
+      assert.ok(h.includes('<div class="ids">SKU P1 · EAN 7891111111111</div><div class="cxq">📦 1 caixa fechada de 10</div></div><div class="conta"><div class="tq">Tirar <b>10</b> daqui</div>'), h.slice(0, 900));
+      assert.ok(h.includes('<div class="cxq">📦 2 fechadas de 10 + abrir 1 e tirar 5</div>'), 'as fechadas e a aberta'); }
+    tc.rotas['/separar-bipar'] = (p) => ({ ok: true, separado: p.corpo.qtd, lista: semExtras(LC) });
+    tc.enter('fProd', '17895555555552'); await folga();
+    assert.deepStrictEqual([tc.el('msgBipe').textContent, tc.pedidos.filter((p) => p.caminho === '/separar-bipar').length], ['✓ P2: 10 de 25 (📦 caixa de 10)', 0], 'a caixa: 10 de uma vez');
+    tc.enter('fProd', '17895555555552'); await folga();
+    tc.enter('fProd', '17895555555552'); await folga();
+    assert.deepStrictEqual([tc.el('msgBipe').textContent, vm.runInContext('bipados[chaveDoBipe("L1", "A-01-01-01", "P2")]', tc.caixa)], ['a 📦 caixa tem 10 e faltam 5 — abra a caixa e bipe as peças (a caixa não foi contada)', 20], 'a 3ª caixa passaria dos 25: não conta');
+    for (let i = 0; i < 5; i++) tc.enter('fProd', '7895555555555');
+    await folga();
+    { const c = tc.pedidos.filter((p) => p.caminho === '/separar-bipar').pop().corpo;
+      assert.deepStrictEqual([c.sku, c.qtd, c.lido], ['P2', 25, '7895555555555'], 'as 2 caixas e as 5 soltas: saem as 25, no último bipe'); }
+    tc.enter('fProd', '17891111111118'); await folga();
+    assert.deepStrictEqual([tc.pedidos.filter((p) => p.caminho === '/separar-bipar').pop().corpo.sku, tc.pedidos.filter((p) => p.caminho === '/separar-bipar').pop().corpo.qtd], ['P1', 10], 'a caixa fechada inteira: um bipe');
+    /* a posição que não diz as peças por caixa: o código da caixa não conta */
     tc.enter('fPos', 'B-01-01-01'); await folga();
-    tc.enter('fProd', '7891111111111'); await folga();
-    assert.ok(!tc.el('confirma').innerHTML.includes('class="cxq"'), 'a solta: sem o 📦');
-    assert.ok(HTML.includes('  .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}') && HTML.includes('  .cxq{font-size:14px;color:var(--girassol);margin:2px 0 4px}'), 'o 📦 na linha de baixo da posição, na cor de destaque'); }
+    const nB = tc.pedidos.length;
+    tc.enter('fProd', '17891111111118'); await folga();
+    assert.deepStrictEqual([tc.el('msgBipe').textContent, tc.pedidos.length], ['esse é o código da 📦 caixa, e esta posição não diz quantas peças vêm nela — abra a caixa e bipe as peças', nB]);
+    assert.ok(!/SKU P1[^]*?<div class="cxq">/.test(tc.el('aqui').innerHTML.split('SKU P3')[0]), 'a solta: sem o 📦');
+    /* o código da caixa nunca conta como peça (mesmo que seja o único do produto que a pessoa achou) */
+    assert.deepStrictEqual([vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], '17895555555552'), vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], '7895555555555'), vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], 'p2'), vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], '789')], ['caixa', 'peca', 'peca', null]);
+    assert.ok(HTML.includes('  .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}') && HTML.includes('  .cxq{font-size:13px;color:var(--girassol);margin-top:2px}'), 'o 📦 na linha de baixo da posição (e do produto), na cor de destaque'); }
 
   _fim = true;
-  console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=), o bipe (a posição pelo servidor, o produto pelo SKU/EAN ou "É este" depois de bipar, a quantidade, o mesmo código sem resposta, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída), não tem aqui, encerrar, cancelar, a sessão que caiu; o botão no painel');
+  console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=, a concluída em verde), o bipe (a posição pelo servidor, cada peça bipada pelo SKU/EAN — a 📦 caixa pelas peças por caixa —, "Tirar N daqui" e "bipados k de N", a peça saindo no último bipe, o mesmo código sem resposta pelo ✓ Tirar de novo, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída com o aviso e o OK, o produto todo tirado em verde, os campos sem o teclado do celular), não tem aqui (com os bipados saindo antes), encerrar, cancelar, a sessão que caiu; o botão no painel');
 })().catch((e) => { console.error(e); process.exit(1); });

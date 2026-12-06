@@ -37,7 +37,7 @@
   {
    "nome": "r6 a lista sem a foto e o local do Bling",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      if (r.ok) for (const ln of r.lista.linhas) { ln.img = fotoDe(ln.sku); ln.loc_bling = locDoBling(ln.sku); }\n",
+   "de": "      if (r.ok) for (const ln of r.lista.linhas) { ln.img = fotoDe(ln.sku); ln.loc_bling = locDoBling(ln.sku); Object.assign(ln, codigosDe(ln.sku)); }\n",
    "para": ""
   },
   {
@@ -171,6 +171,24 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "    if (r.ok && oc.length) Pres.tomar(",
    "para": "    if (oc.length) Pres.tomar("
+  },
+  {
+   "nome": "r6b a lista sem os códigos do produto",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": " Object.assign(ln, codigosDe(ln.sku)); }",
+   "para": " }"
+  },
+  {
+   "nome": "r6c o código da caixa vai como da peça",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    return { codigos: [...todos].filter((e) => !cx.has(e)), caixa_codigos: [...cx] };",
+   "para": "    return { codigos: [...todos], caixa_codigos: [...cx] };"
+  },
+  {
+   "nome": "r6d a marca da embalagem não lida",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (it.emb === true && k.indexOf('sku:') !== 0",
+   "para": "if (false && k.indexOf('sku:') !== 0"
   }
  ]
 }

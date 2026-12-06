@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Separar pela posição · {{AREA}} · {{NOME}}</title>
 <!--
-  SEPARAR PELA POSIÇÃO (05/12/2026 — passos 1+2 do WMS, docs/NORTE-WMS.md) · build s2 (a 📦 caixa fechada inteira)
+  SEPARAR PELA POSIÇÃO (05/12/2026 — passos 1+2 do WMS, docs/NORTE-WMS.md) · build s3 (cada peça bipada)
   O dono: "a listagem de separação tirada no checkout offline, precisa começar a vir com a localização exata de onde tirar o
   produto … ler a posição, e aí sim ler o produto … pegar de onde tem menos primeiro". As rotas são as de
   lib/checkout/rotas-galpao-separacao (as listas e o bipe); a câmera do celular, a do Mapeamento (camera-galpao.js).
@@ -15,9 +15,11 @@
     e o que já foi pego; o que ficou sem posição no WMS, com o local do Bling.
   · (passo 3b) a posição diz as 📦 caixas fechadas INTEIRAS a pegar e o que sai de uma caixa a abrir (a lista manda caixa
     inteira quando a solta não cobre o pedido — lib/galpao-separacao).
-  · O bipe: 1) a etiqueta da posição; 2) o produto (o código de barras dele ou o SKU); 3) quantas — já vem o que a lista
-    manda tirar ali — e ✓ Tirar. "Não tem aqui" manda o que faltava pra outra posição. A posição com outra pessoa
-    (contando no 📍 Mapeamento) pergunta antes de tirar ela.
+  · O bipe: 1) a etiqueta da posição; 2) o produto, UMA VEZ POR PEÇA (06/12 — o código de barras dele ou o SKU; o da 📦 caixa
+    conta a caixa inteira): a tela mostra "Tirar 5 daqui" e "bipados 3 de 5", e no último bipe a peça sai da posição sozinha.
+    "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. A posição com outra pessoa (contando no 📍
+    Mapeamento) pergunta antes de tirar ela. A lista que termina: "✅ Separação concluída com sucesso" e o OK.
+  · (06/12) os campos de bipar não chamam o teclado do celular sozinhos: ele sobe quando a pessoa toca no campo.
 -->
 <style>
   :root{
@@ -55,6 +57,14 @@
   .uma .tit{font-weight:700}
   .uma .sub{font-size:13px;color:var(--calmo)}
   .uma.fechada .tit{color:var(--calmo)}
+  /* (06/12) a lista concluída e o produto todo tirado: a borda verde em volta (o dono: "sinalizar tipo linha verde dela toda em
+     volta pra ficar claro que ali zerou, bipou tudo com sucesso") */
+  .uma.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 12px;margin:6px 0}
+  .uma.ok .tit,.uma.ok .sub .fim-ok{color:var(--confere)}
+  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px;margin:8px 0}
+  .linha.ok+.linha{border-top:0}
+  .linha.pronta.ok .nome{color:var(--texto)}
+  .feito-ok{color:var(--confere);font-weight:700;font-size:14px;margin-top:6px}
   .lista-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
   .lista-topo .dados{flex:1 1 220px;min-width:0}
   .lista-topo .tit{font-weight:700}
@@ -76,10 +86,19 @@
   .qtd{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .prod .acoes{display:flex;flex-direction:column;gap:6px;flex:none}
   .prod .acoes button{min-height:38px;padding:6px 10px;font-size:13px}
-  .confirma{background:var(--carta);border:1px solid var(--girassol);border-radius:10px;padding:10px;margin:8px 0}
-  .confirma .qrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  .confirma input{width:96px;font-size:20px;text-align:center}
-  .confirma .principal{flex:1 1 160px;font-size:17px}
+  /* (06/12) o que tirar e quantas já foram bipadas: grande, do lado do produto (no celular, na linha de baixo dele) */
+  .prod .conta{flex:none;text-align:right;line-height:1.2}
+  .tq{font-size:18px;font-weight:700;color:var(--girassol);white-space:nowrap}
+  .tq b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bq{font-size:15px;color:var(--calmo);white-space:nowrap}
+  .bq b{font-variant-numeric:tabular-nums}
+  .bq.tem{color:var(--confere);font-weight:700}
+  .concluida{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+  .concluida .ok-carta{background:var(--carta);border:2px solid var(--confere);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;text-align:center}
+  .concluida .ok-tit{font-size:22px;font-weight:800;color:var(--confere);line-height:1.25}
+  .concluida .ok-sub{color:var(--calmo);margin-top:6px}
+  .concluida .sem{margin:10px 0 0;text-align:left}
+  .concluida .principal{width:100%;margin-top:16px;font-size:18px}
   .pergunta{background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px;margin:8px 0}
   .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .linha{padding:10px 0;border-top:1px solid var(--linha)}
@@ -91,7 +110,7 @@
   .pos .ok{color:var(--confere);font-weight:700} .pos .nt{color:var(--pedido);font-weight:600}
   .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}   /* (a 📦 caixa master: na linha de baixo da posição) */
   .sem{margin:6px 0 0 58px;font-size:13px;color:var(--pedido)}
-  .cxq{font-size:14px;color:var(--girassol);margin:2px 0 4px}   /* (no ✓ Tirar: o que é caixa fechada e o que é de uma aberta) */
+  .cxq{font-size:13px;color:var(--girassol);margin-top:2px}   /* (no produto da posição: o que é caixa fechada e o que é de uma aberta) */
   .linha.pronta .nome{color:var(--calmo)}
   .fim{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
   .vazio{color:var(--calmo);padding:6px 0}
@@ -106,11 +125,12 @@
     .carta{padding:12px 10px;margin:10px 0}
     .pos,.sem{margin-left:0}
     .foto{width:42px;height:42px}
-    /* os botões do produto da posição numa linha só deles, embaixo (do lado, espremiam o nome numa coluna de uma palavra) */
+    /* o que é do produto da posição numa linha só dele, embaixo (do lado, espremia o nome numa coluna de uma palavra): (06/12)
+       o "Tirar N daqui" debaixo do nome, e os botões (✓ Tirar, "Não tem aqui") na linha seguinte, lado a lado */
     .prod{flex-wrap:wrap}
-    .prod .dados{flex-basis:0}
+    .prod .dados{flex:1 1 calc(100% - 60px)}
+    .prod .conta{flex:1 1 100%;text-align:left;padding-left:52px}
     .prod .acoes{flex:1 1 100%;flex-direction:row}
-    .prod .acoes button{flex:1 1 0}
   }
 </style>
 </head>
@@ -148,7 +168,6 @@
       <div id="aqui" class="aqui" hidden></div>
       <label class="campo" for="fProd" id="campoProd" hidden><span>2 · Bipe o produto</span>
         <div class="linha-campo"><input id="fProd" autocomplete="off" spellcheck="false" placeholder="código de barras ou SKU" enterkeyhint="go"></div></label>
-      <div id="confirma" class="confirma" hidden></div>
       <div id="pergunta" class="pergunta" hidden></div>
     </div>
     <!-- (fora do bipe: o resultado da última peça — e o aviso dela — continua à vista quando a lista fecha e o bipe some) -->
@@ -159,6 +178,8 @@
       <button type="button" class="perigo" data-acao="cancelar">✖ Cancelar lista</button>
     </div>
   </section>
+  <!-- (06/12) a lista que terminou: o aviso e o OK (o dono: "É legal um aviso de total separação concluído com sucesso, e ele bate OK") -->
+  <div id="concluida" class="concluida" role="dialog" aria-modal="true" hidden></div>
 </div>
 <script>/*{{CAMERA_JS}}*/</script>
 <script>
@@ -199,12 +220,18 @@ let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada 
    dar certo no meio. Sai quando ESSE bipe tem resposta → { 'lista|pos|SKU': { q, envio, lido } } */
 const semResposta = {};
 const chaveDoBipe = (lista, pos, sku) => lista + '|' + pos + '|' + chave(sku);
-const extras = {};   /* sku → { img, loc_bling } — a lista inteira traz; a do bipe (só o resumo) não */
+const extras = {};   /* sku → { img, loc_bling, codigos, caixa } — a lista inteira traz; a do bipe (só o resumo) não */
+/* (06/12) as peças bipadas que ainda não saíram, por lista + posição + produto (a mesma chave), e o último código lido de cada:
+   ficam enquanto a tela está aberta (voltou pra posição, continua de onde parou); a tela que fechou recomeça a posição — o que
+   já saiu está no servidor */
+const bipados = {}, lidoDe = {};
 
 function htmlDasListas(listas){
   const abertas = listas.filter((l) => l.aberta), outras = listas.filter((l) => !l.aberta).slice(0, 8);
-  const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + '"><div class="dados"><div class="tit">' + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
-    '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : 'concluída') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
+  /* (a concluída — não a encerrada nem a cancelada: tudo saiu): a borda verde */
+  const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;
+  const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + (ok(l) ? ' ok' : '') + '"><div class="dados"><div class="tit">' + (ok(l) ? '✅ ' : '') + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
+    '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
     ' · criada por ' + esc(l.quem || '—') + '</div></div>' + (l.aberta ? '<button type="button" class="principal" data-acao="abrir" data-id="' + esc(l.id) + '">Abrir</button>' : '') + '</div>';
   if (!listas.length) return '<div class="vazio">Nenhuma lista ainda — crie uma com os pedidos da separação de hoje.</div>';
   return (abertas.length ? abertas.map(uma).join('') : '<div class="vazio">Nenhuma lista aberta.</div>') +
@@ -255,7 +282,11 @@ function voltar(){
 }
 
 /* ═══ A LISTA ABERTA ═══ */
-function guardarExtras(l){ for (const ln of (l && l.linhas) || []) if ('img' in ln || 'loc_bling' in ln) extras[ln.chave || ln.sku] = { img: ln.img || null, loc_bling: ln.loc_bling || '' }; }
+function guardarExtras(l){
+  for (const ln of (l && l.linhas) || []) if ('img' in ln || 'loc_bling' in ln) {
+    extras[ln.chave || ln.sku] = { img: ln.img || null, loc_bling: ln.loc_bling || '', codigos: Array.isArray(ln.codigos) ? ln.codigos.map(String) : [], caixa: Array.isArray(ln.caixa_codigos) ? ln.caixa_codigos.map(String) : [] };
+  }
+}
 const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
 function fotoHtml(ln){ const i = extraDe(ln).img; return i ? '<div class="foto" style="background-image:url(&quot;' + esc(i) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
 function idsHtml(ln){ return '<div class="ids">SKU ' + esc(ln.sku) + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
@@ -279,8 +310,10 @@ function htmlDasLinhas(l){
       (p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '') + '</div>').join('');
     const sem = ln.sem_posicao ? '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') +
       (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' : '';
-    return '<div class="linha' + (falta ? '' : ' pronta') + '"><div class="cab">' + fotoHtml(ln) + '<div class="dados"><div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' + idsHtml(ln) + '</div>' +
-      '<div class="qtd" title="o total do produto na lista">' + ln.qtd + '</div></div>' + pos + sem + '</div>';
+    /* (06/12) tudo tirado das posições (o total do produto, nada fora do WMS): a borda verde */
+    const tudo = !falta && !ln.sem_posicao && ln.pegar.reduce((s, p) => s + (p.pegou || 0), 0) >= ln.qtd;
+    return '<div class="linha' + (falta ? '' : ' pronta') + (tudo ? ' ok' : '') + '"><div class="cab">' + fotoHtml(ln) + '<div class="dados"><div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' + idsHtml(ln) + '</div>' +
+      '<div class="qtd" title="o total do produto na lista">' + ln.qtd + '</div></div>' + pos + sem + (tudo ? '<div class="feito-ok">✅ tudo tirado</div>' : '') + '</div>';
   }).join('') || '<div class="vazio">Lista sem produtos.</div>';
 }
 function mostrarLista(l){
@@ -309,12 +342,11 @@ function limparBipe(){
   posAtual = null; escolhido = null; envio = null; ocupada = null;
   $('aqui').hidden = true; $('aqui').innerHTML = '';
   $('campoProd').hidden = true; $('fProd').value = '';
-  $('confirma').hidden = true; $('confirma').innerHTML = '';
   $('pergunta').hidden = true; $('pergunta').innerHTML = '';
   $('fPos').value = '';
 }
 /* (Codex #1141, 4ª) A POSIÇÃO QUE VALE É A QUE O CAMPO MOSTRA: o campo com outra coisa (a etiqueta digitada sem Enter, o campo
-   apagado) → nada se escolhe nem sai até a etiqueta ser conferida de novo */
+   apagado) → nada se conta nem sai até a etiqueta ser conferida de novo */
 function posicaoConfere(){
   if (!posAtual) return false;
   const v = String($('fPos').value || '').trim();
@@ -333,7 +365,7 @@ async function posicaoBipada(){
   /* (Codex #1141) a posição de antes deixa de valer JÁ: com a etiqueta nova recusada, o produto bipado depois iria pra ela */
   const vez = ++vezPos, lista = listaAtual;
   posAtual = null; escolhido = null; envio = null; ocupada = null;
-  $('aqui').hidden = true; $('campoProd').hidden = true; $('confirma').hidden = true; $('pergunta').hidden = true;
+  $('aqui').hidden = true; $('campoProd').hidden = true; $('pergunta').hidden = true;
   dizer('msgBipe', 'conferindo a posição…');
   let cod;
   try {
@@ -352,6 +384,7 @@ function proximas(){
   for (const ln of (listaAtual && listaAtual.linhas) || []) for (const p of ln.pegar) if (p.resta > 0 && r.indexOf(p.endereco) < 0) r.push(p.endereco);
   return r.slice(0, 4);
 }
+const kbDe = (x) => chaveDoBipe(listaAtual.id, posAtual, x.ln.sku);
 function mostrarPosicao(){
   const aqui = daPosicao(posAtual);
   if (!aqui.length) {
@@ -361,93 +394,124 @@ function mostrarPosicao(){
     posAtual = null; $('fPos').select();
     return;
   }
-  $('aqui').innerHTML = '<div class="aqui-tit">📍 ' + esc(posAtual) + ' — tirar daqui:</div>' + aqui.map((x, i) => '<div class="prod">' + fotoHtml(x.ln) +
-    '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln) + '</div><div class="qtd">' + x.p.resta + '</div>' +
-    '<div class="acoes"><button type="button" data-acao="escolher" data-i="' + i + '">É este</button><button type="button" data-acao="nao-tem" data-i="' + i + '">Não tem aqui</button></div></div>').join('');
+  /* a lista mudou por trás (o "não tem aqui" de outra tela, a lista atualizada) e manda tirar menos do que já foi bipado: os
+     bipados não valem (as peças na mão podem ser mais do que vai) — bipa de novo. O bipe sem resposta não: ele vai igual */
+  let mudou = false;
+  for (const x of aqui) { const kb = kbDe(x); if (!semResposta[kb] && (bipados[kb] || 0) > x.p.resta) { delete bipados[kb]; mudou = true; } }
+  $('aqui').innerHTML = '<div class="aqui-tit">📍 ' + esc(posAtual) + ' — tirar daqui:</div>' + aqui.map((x, i) => {
+    const kb = kbDe(x), sr = semResposta[kb], n = sr ? sr.q : (bipados[kb] || 0), cx = caixaTxt(x.p);
+    /* o ✓ Tirar só aparece pra o que já foi todo bipado e não saiu (sem resposta, a pessoa na posição, o "Esperar") */
+    const pronto = sr || n === x.p.resta;
+    return '<div class="prod">' + fotoHtml(x.ln) + '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln) +
+      (cx ? '<div class="cxq">' + esc(cx) + '</div>' : '') + '</div>' +
+      '<div class="conta"><div class="tq">Tirar <b>' + x.p.resta + '</b> daqui</div><div class="bq' + (n ? ' tem' : '') + '">bipados <b>' + n + '</b> de ' + x.p.resta + '</div></div>' +
+      '<div class="acoes">' + (pronto ? '<button type="button" class="principal" data-acao="tirar" data-i="' + i + '">✓ Tirar ' + (sr ? 'de novo' : 'os ' + n) + '</button>' : '') +
+      '<button type="button" data-acao="nao-tem" data-i="' + i + '">Não tem aqui</button></div></div>';
+  }).join('');
   $('aqui').hidden = false;
   $('campoProd').hidden = false;
-  if (!escolhido) { dizer('msgBipe', ''); $('fProd').value = ''; $('fProd').focus(); }
+  if (mudou) dizer('msgBipe', 'a lista mudou e manda tirar menos daqui — bipe de novo as peças', 'alerta');
+  else if (!escolhido) dizer('msgBipe', '');
+  $('fProd').value = ''; $('fProd').focus();
 }
-/* 2) o produto: o SKU ou o EAN de um dos produtos da posição; um só produto nela — vai pro servidor conferir (o EAN pode ser
-   um que só o catálogo conhece); vários e nenhum bate — a pessoa toca no que pegou ("É este") */
+/* o código bipado é de qual produto da posição: 'peca' (o SKU, o EAN do pedido ou um do catálogo), 'caixa' (o da 📦 caixa) ou nada */
+function codigoDe(ln, lido){
+  const ex = extraDe(ln);
+  if ((ex.caixa || []).indexOf(lido) >= 0) return 'caixa';
+  if (chave(lido) === chave(ln.sku) || (ln.ean && String(ln.ean).trim() === lido) || (ex.codigos || []).indexOf(lido) >= 0) return 'peca';
+  return null;
+}
+/* 2) o produto, UMA VEZ POR PEÇA (06/12 — o dono: "exigir que o estoquista bipe 5x. Ao invés de deixar ele digitar o número 5.
+   Isso faz ele realmente bipar produtos. Na preguiça ou pra der mais rápido às vezes ele só digita a quantidade bipando um item,
+   e acaba errando"): cada bipe conta uma peça do produto dele na posição; o da 📦 caixa (o GTIN da embalagem no Bling) conta as
+   peças por caixa da posição — o dono: "Se ler da caixa, sucesso. Senão, vai ter que bipar as 10 vezes o código EAN do produto".
+   Quando os bipados chegam no que a lista manda tirar ali, a peça sai sozinha. O campo fica pronto pro bipe seguinte */
 function produtoBipado(){
   const lido = String($('fProd').value || '').trim();
   if (ocupado) return esperarResposta('fProd');
+  $('fProd').value = '';
   if (!lido || !posAtual) return;
-  /* (Codex #1141) o bipe novo invalida o produto escolhido antes: o ✓ Tirar não manda o de antes com o código de antes */
+  /* (Codex #1141) o bipe novo invalida o produto escolhido antes (e a pergunta dele): o ✓ Tirar não manda o de antes */
   escolhido = null; envio = null; ocupada = null;
-  $('confirma').hidden = true; $('pergunta').hidden = true;
+  $('pergunta').hidden = true;
   if (!posicaoConfere()) return;
   const aqui = daPosicao(posAtual);
-  const bate = aqui.filter((x) => chave(x.ln.sku) === chave(lido) || (x.ln.ean && String(x.ln.ean).trim() === lido));
-  if (bate.length === 1 || (!bate.length && aqui.length === 1)) return escolher(bate[0] || aqui[0], lido);
-  dizer('msgBipe', 'Não reconheci ' + lido + ' entre os produtos desta posição — toque em "É este" no que você pegou', 'alerta');
-  $('fProd').select();
+  const x = aqui.find((y) => codigoDe(y.ln, lido) === 'peca') || aqui.find((y) => codigoDe(y.ln, lido) === 'caixa');
+  if (!x) { dizer('msgBipe', lido + ' não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'erro'); return; }
+  const kb = kbDe(x);
+  /* o bipe de antes deste produto ficou sem resposta (a peça pode ter saído): ele vai de novo IGUAL, pelo ✓ Tirar de novo */
+  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ✓ Tirar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não tira duas vezes)', 'alerta'); return; }
+  const caixa = codigoDe(x.ln, lido) === 'caixa', pc = x.p.por_caixa >= 2 ? x.p.por_caixa : 0, antes = bipados[kb] || 0;
+  if (caixa && !pc) { dizer('msgBipe', 'esse é o código da 📦 caixa, e esta posição não diz quantas peças vêm nela — abra a caixa e bipe as peças', 'erro'); return; }
+  const n = antes + (caixa ? pc : 1);
+  if (n > x.p.resta) {
+    dizer('msgBipe', antes >= x.p.resta ? 'já foram bipadas as ' + x.p.resta + ' de ' + x.ln.sku + ' — não pegue mais (toque em ✓ Tirar os ' + antes + ')'
+      : 'a 📦 caixa tem ' + pc + ' e faltam ' + (x.p.resta - antes) + ' — abra a caixa e bipe as peças (a caixa não foi contada)', 'erro');
+    return;
+  }
+  bipados[kb] = n; lidoDe[kb] = lido;
+  if (n < x.p.resta) { mostrarPosicao(); dizer('msgBipe', '✓ ' + x.ln.sku + ': ' + n + ' de ' + x.p.resta + (caixa ? ' (📦 caixa de ' + pc + ')' : ''), 'ok'); return; }
+  escolher(x);
+  mostrarPosicao();
+  tirar();
 }
-function escolher(x, lido){
-  escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku, pc: x.p.por_caixa };
-  /* o código deste bipe (a repetição não tira duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo; e aí ele vai
-   IGUAL ao de antes (a quantidade e o código lido não mudam — Codex #1141, 3ª): a repetição com outra quantidade o servidor recusa
-   ("este envio já foi usado"), e essa recusa não diz se o de antes tirou */
-  const sr = semResposta[chaveDoBipe(listaAtual.id, posAtual, escolhido.sku)] || null;
+/* o produto que vai sair: o que foi bipado nele (os bipados, o último código lido) e o código deste envio (a repetição não tira
+   duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo; e aí ele vai IGUAL ao de antes (a quantidade e o código
+   lido não mudam — Codex #1141, 3ª): a repetição com outra quantidade o servidor recusa ("este envio já foi usado"), e essa
+   recusa não diz se o de antes tirou */
+function escolher(x){
+  const kb = kbDe(x), sr = semResposta[kb] || null;
+  escolhido = { sku: x.ln.sku, lido: sr ? sr.lido : (lidoDe[kb] || x.ln.sku), resta: x.p.resta, q: sr ? sr.q : (bipados[kb] || 0) };
   envio = sr ? sr.envio : 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-  const qtd0 = sr ? sr.q : escolhido.resta;
-  ocupada = null;
-  $('pergunta').hidden = true;
-  $('confirma').innerHTML = '<div><b>' + esc(escolhido.nome) + '</b> <span class="ids">SKU ' + esc(escolhido.sku) + '</span></div>' +
-    (sr ? '<div class="ids">⚠️ o bipe de antes ficou sem resposta — vai o mesmo, com ' + sr.q + ' (não tira duas vezes)</div>' : '') +
-    /* (o 📦 da quantidade que vai — Codex #1147: mudou o número, muda o que é caixa fechada e o que é de uma aberta) */
-    (escolhido.pc ? '<div class="cxq" id="cxq">' + esc(caixaTxt({ por_caixa: escolhido.pc, resta: qtd0 })) + '</div>' : '') +
-    '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + Math.max(escolhido.resta, qtd0) + '" value="' + qtd0 + '"' + (sr ? ' readonly' : '') + '>' +
-    '<button type="button" class="principal" data-acao="tirar">✓ Tirar de ' + esc(posAtual) + '</button><button type="button" data-acao="desistir">voltar</button></div>';
-  $('confirma').hidden = false;
-  dizer('msgBipe', '');
-  const q = $('fQtd'); if (q) { q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); tirar(); } }); q.focus(); if (q.select) q.select(); }
-  if (q && escolhido.pc) q.addEventListener('input', () => { const c = $('cxq'); if (c && escolhido) c.textContent = caixaTxt({ por_caixa: escolhido.pc, resta: Number(q.value) || 0 }); });
+  $('pergunta').hidden = true;   /* (quem está na posição só sai pelo botão da pergunta — o tirar(true)) */
 }
-/* 3) ✓ Tirar: a peça sai da posição. Sem resposta, o mesmo bipe (o mesmo envio) pode ir de novo — não tira duas vezes */
+/* 3) a peça sai da posição: sozinha no último bipe, ou pelo ✓ Tirar (o que já foi todo bipado e não saiu). Sem resposta, o mesmo
+   bipe (o mesmo envio) pode ir de novo — não tira duas vezes. → true (tirou) | false */
 /* `tirarPessoa`: só o botão da pergunta ("Tirar ele da posição e separar") manda tirar quem está na posição (Codex #1141 — o ✓
-   Tirar e o Enter da quantidade nunca: a pessoa tem que escolher na pergunta) */
+   Tirar e o bipe nunca: a pessoa tem que escolher na pergunta) */
 async function tirar(tirarPessoa){
-  if (!escolhido || !posAtual || ocupado) return;
-  if (!posicaoConfere()) return;
+  if (!escolhido || !posAtual || ocupado) return false;
+  if (!posicaoConfere()) return false;
   const sel = Object.assign({}, escolhido), pos = posAtual, lista = listaAtual.id, cod = envio;   /* (o que foi mandado: nada muda enquanto espera — Codex #1141) */
   const kb = chaveDoBipe(lista, pos, sel.sku), sr = semResposta[kb] && semResposta[kb].envio === cod ? semResposta[kb] : null;
-  /* a repetição do bipe sem resposta vai IGUAL (a quantidade e o código lido de antes), seja o que for que estiver no campo */
-  const q = sr ? sr.q : Number(($('fQtd') && $('fQtd').value) || 0);
-  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'quantidade inválida', 'erro'); return; }
-  if (!sr && q > sel.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return; }
+  /* a repetição do bipe sem resposta vai IGUAL (a quantidade e o código lido de antes) */
+  const q = sr ? sr.q : sel.q;
+  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'bipe as peças antes de tirar', 'erro'); return false; }
+  if (!sr && q > sel.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return false; }
   ocupado = true;
-  dizer('msgBipe', 'tirando…');
+  dizer('msgBipe', 'tirando ' + q + ' × ' + sel.sku + '…');
   const corpo = { id: lista, endereco: pos, sku: sel.sku, lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod };
   if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;
   try {
     const r = await api('/separar-bipar', corpo);
     const sku = sel.sku;
-    delete semResposta[kb];   /* (este bipe teve resposta; os outros sem resposta continuam guardados) */
+    delete semResposta[kb]; delete bipados[kb];   /* (este bipe teve resposta; os outros sem resposta continuam guardados) */
     escolhido = null; envio = null; ocupada = null;
-    $('confirma').hidden = true; $('pergunta').hidden = true;
+    $('pergunta').hidden = true;
     let aviso = '✓ Tirou ' + q + ' × ' + sku + ' de ' + pos + (r.repetido ? ' (já tinha ido)' : '');
     if (r.lista_sem_gravar) aviso += ' — ⚠️ ' + r.aviso;
     else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     if (r.lista) mostrarLista(r.lista);
     const tipo = r.lista_sem_gravar || (r.bling && r.bling.ok === false) ? 'alerta' : 'ok';
-    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo); return; }   /* (a mensagem fica fora do bipe: à vista) */
+    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista); return true; }   /* (a mensagem fica fora do bipe: à vista) */
     if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); }   /* (a posição acabou: o mostrarLista já a soltou) */
     dizer('msgBipe', aviso, tipo);
+    return true;
   } catch (e) {
     const j = e.resposta || {};
     /* NÃO DÁ PRA SABER SE A PEÇA SAIU: sem resposta, ou a resposta não é a decisão da separação — o que está na frente do
        servidor (o 502 de um deploy, sem o corpo dele) ou um 5xx no meio do bipe. Aí guarda o código (o mesmo produto na mesma
        posição vai com ele de novo, igual) e não diz "não tirou". A decisão dela (o corpo, um 4xx) sobre o bipe IGUAL: este código
-       não tirou nada — se ele fosse a repetição de um que tirou, a resposta seria o de antes. A sessão que caiu (401) não chegou
-       na separação. A pessoa na posição (`ocupada`) não chegou a tentar: fica como estava */
+       não tirou nada — se ele fosse a repetição de um que tirou, a resposta seria o de antes; os bipados não valem mais (bipa de
+       novo). A sessão que caiu (401) não chegou na separação. A pessoa na posição (`ocupada`) não chegou a tentar: fica como estava */
     const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
-    if (semSaber) { semResposta[kb] = { q, envio: cod, lido: corpo.lido }; const f = $('fQtd'); if (f) { f.value = String(q); f.readOnly = true; } }   /* (o campo mostra o que vai de novo) */
-    else if (!(Array.isArray(j.ocupada) && j.ocupada.length)) delete semResposta[kb];
-    if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }
-    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: ' + e.message) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
-    if (j.lido_errado) { $('confirma').hidden = true; escolhido = null; $('fProd').value = ''; $('fProd').focus(); }
+    const naPessoa = Array.isArray(j.ocupada) && j.ocupada.length;
+    if (semSaber) semResposta[kb] = { q, envio: cod, lido: corpo.lido };
+    else if (!naPessoa) { delete semResposta[kb]; delete bipados[kb]; }
+    if (posAtual === pos && listaAtual && listaAtual.id === lista) mostrarPosicao();   /* (o ✓ Tirar de novo, ou os bipados zerados) */
+    if (naPessoa) { perguntarOcupada(j.ocupada); return false; }
+    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ✓ Tirar de novo: não tira duas vezes)' : semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: ' + e.message + (e.status === 401 ? '' : ' — bipe as peças de novo')) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
+    return false;
   } finally { ocupado = false; }
 }
 /* a posição com outra pessoa (contando no 📍 Mapeamento): tirar a peça muda a contagem dela — pergunta antes */
@@ -459,21 +523,41 @@ function perguntarOcupada(oc){
   dizer('msgBipe', '');
   if (typeof $('pergunta').scrollIntoView === 'function') $('pergunta').scrollIntoView({ block: 'nearest' });   /* (no celular ela nasce embaixo do botão tocado) */
 }
-/* "não tem aqui": o que faltava pegar nesta posição vai pra próxima (a mesma regra), e ela fica marcada pra recontar */
+/* "não tem aqui": o que já foi bipado sai desta posição (as peças estão na mão), o que falta pegar nela vai pra próxima (a mesma
+   regra), e ela fica marcada pra recontar */
 async function naoTem(x){
   if (ocupado) return;
-  if (!confirm('Não tem ' + x.ln.sku + ' em ' + posAtual + '?\n\nO que falta (' + x.p.resta + ') vai pra outra posição e esta fica marcada pra recontar.')) return;
+  const kb = kbDe(x), n = bipados[kb] || 0;
+  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ✓ Tirar de novo antes (não dá pra saber se ele tirou)', 'alerta'); return; }
+  if (!confirm('Não tem ' + (n ? 'mais ' : '') + x.ln.sku + ' em ' + posAtual + '?\n\n' + (n ? 'Os ' + n + ' bipados saem desta posição; o' : 'O') + ' que falta (' + (x.p.resta - n) + ') vai pra outra posição e esta fica marcada pra recontar.')) return;
+  if (n) { escolher(x); if (!(await tirar())) return; }   /* (não tirou, ou perguntou da pessoa na posição: o resto espera) */
+  const pos = posAtual;
+  if (!pos) return;   /* (os bipados eram o que faltava: a posição acabou) */
   ocupado = true;
   dizer('msgBipe', 'mandando pra outra posição…');
   try {
-    const r = await api('/separar-nao-tem', { id: listaAtual.id, endereco: posAtual, sku: x.ln.sku });
+    const r = await api('/separar-nao-tem', { id: listaAtual.id, endereco: pos, sku: x.ln.sku });
     const outras = (r.outras || []).map((o) => o.endereco + ' (' + o.qtd + ')');
-    escolhido = null; $('confirma').hidden = true;
+    escolhido = null;
     mostrarLista(r.lista);
     dizer('msgBipe', 'Ok — ' + (outras.length ? 'pegue em ' + outras.join(', ') : '') + (r.sem_posicao ? (outras.length ? '; ' : '') + r.sem_posicao + ' sem outra posição no WMS (pegue pelo local do Bling)' : ''), 'ok');
-    if (r.lista && !r.lista.aberta) { limparBipe(); $('bipe').hidden = true; }
+    if (r.lista && !r.lista.aberta) { limparBipe(); $('bipe').hidden = true; if (r.lista.estado === 'concluida') mostrarConcluida(r.lista); }
   } catch (e) { dizer('msgBipe', 'Não marcou: ' + e.message, 'erro'); }
   finally { ocupado = false; }
+}
+/* 06/12 — a lista que terminou (tudo pego, ou o que não tinha mandado pra outra posição): o aviso e o OK, que volta pras listas
+   (o dono: "É legal um aviso de total separação concluída com sucesso, e ele bate OK"). O que ficou fora do WMS (sem posição: o
+   local do Bling) e o que não tinha na posição vão nele — a lista "concluída" não quer dizer que essas peças já estão na mão */
+function mostrarConcluida(l){
+  const linhas = (l && l.linhas) || [], pecas = linhas.reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.pegou || 0), 0), 0);
+  const fora = linhas.filter((ln) => ln.sem_posicao > 0), naoTinha = linhas.reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.falta || 0), 0), 0);
+  const limpa = !fora.length && !naoTinha;
+  $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Separação concluída' + (limpa ? ' com sucesso' : '') + '</div>' +
+    '<div class="ok-sub">' + (l.pedidos || []).length + ' pedido(s) · ' + pecas + ' peça(s) tirada(s) das posições</div>' +
+    fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
+    (naoTinha ? '<div class="sem">⚠️ ' + naoTinha + ' peça(s) não tinha(m) na posição — as posições ficaram marcadas pra recontar</div>' : '') +
+    '<button type="button" class="principal" data-acao="ok-concluida">OK</button></div>';
+  $('concluida').hidden = false;
 }
 async function fecharLista(como){
   if (!listaAtual || ocupado) return;
@@ -498,27 +582,39 @@ document.addEventListener('click', (ev) => {
   const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
   if (!bt || bt.disabled) return;
   const a = bt.dataset.acao, i = Number(bt.dataset.i);
-  if (ocupado && a !== 'sair') return;   /* (Codex #1141: com a peça sendo tirada, voltar/escolher/bipar outra mudariam o que foi mandado) */
+  if (ocupado && a !== 'sair') return;   /* (Codex #1141: com a peça sendo tirada, voltar/tirar/bipar outra mudariam o que foi mandado) */
   if (a === 'criar') criarLista();
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
-  else if (a === 'escolher') {   /* (o produto tem que ter sido bipado — ou o SKU digitado: o servidor confere que é ele) */
-    if (!posicaoConfere()) return;
-    const x = daPosicao(posAtual)[i], lido = String($('fProd').value || '').trim();
-    if (x && !lido) { dizer('msgBipe', 'Bipe o produto (ou digite o SKU) antes de escolher', 'alerta'); $('fProd').focus(); }
-    else if (x) escolher(x, lido);
-  }
   else if (a === 'nao-tem') { if (!posicaoConfere()) return; const x = daPosicao(posAtual)[i]; if (x) naoTem(x); }
-  else if (a === 'tirar') tirar();
+  /* (06/12) o ✓ Tirar do produto: só aparece pro que já foi todo bipado e não saiu (sem resposta, a pessoa na posição) */
+  else if (a === 'tirar') { if (!posicaoConfere()) return; const x = daPosicao(posAtual)[i]; if (x) { escolher(x); tirar(); } }
   else if (a === 'tirar-pessoa') tirar(true);
-  else if (a === 'desistir') { escolhido = null; envio = null; $('confirma').hidden = true; $('fProd').value = ''; $('fProd').focus(); }
-  else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi tirado. Bipe de novo quando a posição estiver livre.'); }
+  else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi tirado. Toque em ✓ Tirar quando a posição estiver livre.'); }
+  else if (a === 'ok-concluida') { $('concluida').hidden = true; voltar(); }
   else if (a === 'encerrar') fecharLista('encerrar');
   else if (a === 'cancelar') fecharLista('cancelar');
   else if (a === 'sair') sair();
 });
 $('fPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); posicaoBipada(); } });
 $('fProd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); produtoBipado(); } });
+/* 06/12 — o foco que a TELA põe nos campos de bipar NÃO chama o teclado do celular (o dono: "evita de abrir automaticamente a
+   caixa de teclado no celular"): quem escreve ali é o leitor. O teclado sobe quando a PESSOA toca no campo (aí ela quer digitar)
+   e some quando ele perde o foco. A ideia do semTeclado do 📍 Mapeamento (localizacao.html), sem o que é só de lá (a emenda do
+   bipe, o 📷 no fim do campo). No computador não muda nada (o inputmode só fala com o teclado da tela) */
+function semTeclado(c){
+  c.setAttribute('inputmode', 'none');
+  c.addEventListener('pointerdown', (ev) => {
+    if ((ev && ev.pointerType === 'mouse') || c.getAttribute('inputmode') !== 'none') return;
+    /* já estava com o foco (posto pela tela, sem teclado): solta e pega de novo, agora pedindo o teclado — dentro do toque */
+    const focado = document.activeElement === c;
+    if (focado) c.blur();
+    c.setAttribute('inputmode', 'text');
+    if (focado) c.focus();
+  });
+  c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
+}
+semTeclado($('fPos')); semTeclado($('fProd'));
 if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); }   /* a câmera do celular como leitor (só no celular) */
 
 /* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas */
