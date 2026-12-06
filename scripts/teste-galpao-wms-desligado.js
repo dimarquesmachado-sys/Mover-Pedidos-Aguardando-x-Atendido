@@ -35,7 +35,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
 
   /* ═══ B — a peça "desligado" ═══ */
   assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'], 'os começos de caminho do WMS (05/12: a separação pela posição)');
-  assert.deepStrictEqual(D.PAGINAS, D.TELAS.concat(['/localizacao-caixas']), 'as páginas (05/12: a 📦 Caixa master pendente, num caminho /localizacao-…)');
+  assert.deepStrictEqual(D.PAGINAS, D.TELAS.concat(['/localizacao-caixas']), 'as páginas (05/12: a 🗃️ Caixa master pendente, num caminho /localizacao-…)');
   const PREF = '/amb-checkout-offline';
   const json = (res, st, obj) => { res.st = st; res.obj = obj; };
   const sessoes = [];

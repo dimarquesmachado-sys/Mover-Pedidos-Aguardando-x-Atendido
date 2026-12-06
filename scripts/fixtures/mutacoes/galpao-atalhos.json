@@ -87,8 +87,8 @@
   {
    "nome": "u1 a ordem velha (Endereços antes do Mapeamento de Estoque)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['caixas', '📦 Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
-   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['caixas', '📦 Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
+   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
+   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
   },
   {
    "nome": "u2 o Checkout Offline antes dos Endereços",
@@ -123,8 +123,8 @@
   {
    "nome": "u7 o botão nasce aberto",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "'<details class=\"atalhos-cel\" data-barra=\"galpao\"><summary>",
-   "para": "'<details class=\"atalhos-cel\" data-barra=\"galpao\" open><summary>"
+   "de": "'<details class=\"atalhos-cel\" data-barra=\"galpao\" ontoggle=\"",
+   "para": "'<details class=\"atalhos-cel\" data-barra=\"galpao\" open ontoggle=\""
   },
   {
    "nome": "u8 o botão não diz em que tela se está",
@@ -149,6 +149,36 @@
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": "<small>opções</small>",
    "para": "<small>trocar de tela</small>"
+  },
+  {
+   "nome": "f1 o toque dentro do opções também fecha",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "if(!d.contains(e.target))d.open=false;",
+   "para": "d.open=false;"
+  },
+  {
+   "nome": "f2 fechado, o ouvinte do toque fora fica",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "}else if(d._fora){document.removeEventListener('click',d._fora);d._fora=null;}\";",
+   "para": "}\";"
+  },
+  {
+   "nome": "f3 o opções sem o toque fora",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "ontoggle=\"' + FECHA_FORA.replace(/>/g, '&gt;') + '\"><summary>",
+   "para": "><summary>"
+  },
+  {
+   "nome": "f4 o > cru no atributo",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "FECHA_FORA.replace(/>/g, '&gt;')",
+   "para": "FECHA_FORA"
+  },
+  {
+   "nome": "f5 a Caixa master com o mesmo emoji da Separar",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "['caixas', '🗃️ Caixa master pendente',",
+   "para": "['caixas', '📦 Caixa master pendente',"
   }
  ]
 }

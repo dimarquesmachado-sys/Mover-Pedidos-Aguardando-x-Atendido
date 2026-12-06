@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caixa master pendente · {{AREA}} · {{NOME}}</title>
 <!--
-  CAIXA MASTER PENDENTE (05/12/2026 — passo 3b do WMS, docs/NORTE-WMS.md) · build c1 (no celular: a posição e o "Nada aqui é master" numa linha; o nome em 2 linhas)
+  CAIXA MASTER PENDENTE (05/12/2026 — passo 3b do WMS, docs/NORTE-WMS.md) · build c2 (06/12: a posição num cartão com os produtos dela dentro e,
+  com 2 ou mais, o "Nenhum dos N é caixa master" no pé dele; as peças por caixa com o campo numa linha e os botões embaixo)
   O dono: "alguma coisa melhor pros estoquistas, de informar se de repente a posição toda tem caixa master ou não, pra não ter
   que refazer de novo item por item, entrar e ajustar". O que foi contado ANTES da pergunta "📦 Caixa master fechada?" (a
   contagem sem a resposta), por posição, na ordem do endereço — a resposta sem recontar (a quantidade fica a mesma):
-  · "Nada aqui é caixa master": Não pra todos os produtos da posição, num toque;
+  · "Nenhum dos N é caixa master": Não pra todos os produtos da posição, num toque (só na posição com 2 ou mais — com 1, é o Não);
   · por produto: Não, ou Sim com as peças por caixa (já vem a última conhecida do produto; o total fecha em caixas inteiras).
   As rotas são as do 📍 Mapeamento (lib/checkout/rotas-galpao-local: /localizacao-caixa-…), das duas empresas do galpão.
 -->
@@ -43,9 +44,14 @@
   .filtro{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
   .filtro select{flex:1 1 220px;max-width:360px}
   .conta{font-size:14px;color:var(--calmo)}
-  .posicao{border-top:1px solid var(--linha);padding:10px 0}
-  .pos-topo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-  .pos-topo .cod{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:16px}
+  /* (06/12, o dono: "Nada aqui é master tem que tipo deixar um card todos produtos da posição dentro, pra dar ideia de que se
+     refere a todos") a posição é um cartão com os produtos dela dentro; o "Nenhum dos N é caixa master" fica no pé dele */
+  .posicao{border:1px solid var(--linha);border-radius:12px;padding:8px 12px 10px;margin:10px 0;background:#10172a}
+  .pos-topo{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+  .pos-topo .cod{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:16px;white-space:nowrap}
+  .pos-topo .nprod{font-size:13px;color:var(--calmo);white-space:nowrap}
+  .posicao .prod+.prod{border-top:1px dashed var(--linha)}
+  button.nada{width:100%;margin-top:6px;min-height:40px;font-size:14px}
   .prod{display:flex;gap:10px;align-items:center;padding:8px 0}
   .foto{width:48px;height:48px;border-radius:7px;flex:none;background:#fff center/contain no-repeat}
   .foto.vazia{background:var(--carta2)}
@@ -56,8 +62,9 @@
   .qtd{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .acoes{display:flex;gap:6px;flex:none}
   .acoes button{min-height:40px;padding:6px 14px}
-  .sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px 58px;padding:8px 10px;background:var(--carta2);border:1px solid var(--girassol);border-radius:10px}
-  .sim label{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+  /* (06/12, o dono: "esse layout tá esquisito") as peças por caixa: o campo numa linha, o Confirmar e o voltar lado a lado embaixo */
+  .sim{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 0 8px 58px;padding:8px 10px;background:var(--carta2);border:1px solid var(--girassol);border-radius:10px}
+  .sim label{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
   .sim input{width:72px;text-align:center;font-weight:700}
   .vazio{color:var(--calmo);padding:6px 0}
   @media (max-width:600px){
@@ -76,9 +83,8 @@
     .acoes{flex:1 1 100%}
     .acoes button{flex:1 1 0}
     .sim{margin-left:0}
-    /* a posição e o "Nada aqui é master" numa linha só (o "caixa" sai no celular) */
-    .pos-topo{flex-wrap:nowrap;gap:8px} .pos-topo .cod{font-size:15px;white-space:nowrap}
-    .pos-topo button{flex:none;min-height:38px;padding:6px 10px;font-size:13px} .pos-topo button .cx{display:none}
+    .posicao{padding:6px 10px 10px}
+    .pos-topo .cod{font-size:15px}
   }
 </style>
 </head>
@@ -87,7 +93,7 @@
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
-      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📦 Caixa master pendente</h1></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>🗃️ Caixa master pendente</h1></div>
       <span class="empresa">{{NOME}}</span>
     </div>
     {{ATALHOS}}
@@ -134,11 +140,32 @@ let itens = [], aberto = null, ocupado = false, faltou = null;
 const chaveDe = (x) => x.endereco + '|' + (x.empresa || '') + '|' + x.sku;
 const predioDe = (end) => String(end).split('-').slice(0, 2).join('-');
 const dono = (x) => (x.empresa ? { empresa: x.empresa } : {});
+/* O VOLTAR DO CELULAR (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? … ou só desfazer a
+   seleção de um botão ou card"): o Sim aberto (as peças por caixa) é um passo do histórico — o voltar do celular fecha ele, e não
+   sai da tela. O que fecha pela tela (o voltar dele, a resposta, o filtro, a lista nova) tira o passo junto, pra o voltar seguinte
+   sair da tela de uma vez. Com a resposta no ar, o voltar não fecha: o passo volta */
+let pularPop = 0;
+function abrirSim(k){
+  const ja = !!aberto;
+  aberto = k;
+  try { if (!ja) history.pushState({ sim: true }, ''); } catch (e) { /* (sem histórico: o voltar sai da tela, como antes) */ }
+}
+function fecharSim(){
+  if (!aberto) return;
+  aberto = null;
+  try { if (history.state && history.state.sim) { pularPop++; history.back(); } } catch (e) { /* (sem histórico: segue) */ }
+}
+window.addEventListener('popstate', () => {
+  if (pularPop) { pularPop--; return; }
+  if (!aberto) return;
+  if (ocupado) { try { history.pushState({ sim: true }, ''); } catch (e) { /* (sem histórico: segue) */ } return; }
+  aberto = null; desenhar();
+});
 
 async function carregar(){
   try {
     const j = await api('/localizacao-caixa-pendentes');
-    itens = j.itens || []; aberto = null;
+    itens = j.itens || []; fecharSim();
     faltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;
     desenhar();
   } catch (e) { $('lista').className = 'msg erro'; $('lista').textContent = 'Não carregou: ' + e.message; }
@@ -157,9 +184,12 @@ function desenhar(){
   $('aviso').textContent = faltou ? '⚠️ a ' + faltou + ' não respondeu — os produtos dela não estão na lista (atualize a página daqui a pouco)' : '';
   $('lista').className = '';
   if (!itens.length) { $('lista').innerHTML = faltou ? '<div class="vazio">Nada sem a resposta na lista — mas falta a da ' + esc(faltou) + '.</div>' : '<div class="vazio">✅ Nenhum produto sem a resposta — tudo respondido.</div>'; return; }
-  $('lista').innerHTML = posicoes.map((end) => '<div class="posicao"><div class="pos-topo"><span class="cod">📍 ' + esc(end) + '</span>' +
-    '<button type="button" data-acao="nada" data-end="' + esc(end) + '">Nada aqui é <span class="cx">caixa </span>master</button></div>' +
-    vis.filter((x) => x.endereco === end).map(htmlDoProduto).join('') + '</div>').join('');
+  $('lista').innerHTML = posicoes.map((end) => {
+    const daqui = vis.filter((x) => x.endereco === end), n = daqui.length;
+    return '<div class="posicao"><div class="pos-topo"><span class="cod">📍 ' + esc(end) + '</span>' + (n > 1 ? '<span class="nprod">' + n + ' produtos</span>' : '') + '</div>' +
+      daqui.map(htmlDoProduto).join('') +
+      (n > 1 ? '<button type="button" class="nada" data-acao="nada" data-end="' + esc(end) + '">Nenhum dos ' + n + ' é caixa master</button>' : '') + '</div>';
+  }).join('');
   const campo = aberto && document.querySelector('.sim input');
   if (campo) campo.focus();
 }
@@ -186,7 +216,7 @@ async function responder(x, master){
   try {
     /* (a versão que a lista mostrou: contado de novo, mexido ou já respondido depois, o servidor diz que mudou) */
     await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }, master ? { por_caixa: pc } : {}, dono(x)));
-    itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); aberto = null;
+    itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); fecharSim();
     dizer('✅ ' + x.sku + ' em ' + x.endereco + ': ' + (master ? 'caixa master de ' + pc : 'não é caixa master'), 'ok');
     desenhar();
   } catch (e) {
@@ -194,7 +224,7 @@ async function responder(x, master){
     if (e.resposta && e.resposta.mudou) carregar();   /* (a posição mudou depois da lista: a lista nova) */
   } finally { ocupado = false; }
 }
-/* "nada aqui é caixa master": Não pros produtos da posição que a lista mostra — uma vez pra cada empresa que tem produto nela,
+/* "nenhum dos N é caixa master" (o "nada aqui"): Não pros produtos da posição que a lista mostra — uma vez pra cada empresa que tem produto nela,
    com os dela (o que mudou depois que a lista abriu fica como está, e a lista se atualiza) */
 async function nadaAqui(end){
   const daqui = itens.filter((x) => x.endereco === end), donas = [...new Set(daqui.map((x) => x.empresa || ''))];
@@ -207,7 +237,7 @@ async function nadaAqui(end){
       mudaram += Number(r.mudaram) || 0;
       itens = itens.filter((x) => !(x.endereco === end && (x.empresa || '') === d));
     }
-    aberto = null;
+    fecharSim();
     dizer(mudaram ? '⚠️ ' + end + ': ' + mudaram + ' produto(s) mudaram depois que a lista abriu e ficaram sem a resposta — confira na lista nova' : '✅ ' + end + ': nada aqui é caixa master', mudaram ? 'alerta' : 'ok');
   } catch (e) { dizer('⚠️ ' + end + ': ' + e.message, 'erro'); }
   finally { ocupado = false; desenhar(); }
@@ -228,8 +258,8 @@ document.addEventListener('click', (ev) => {
   if (a === 'sair') { sair(); return; }
   if (ocupado) return;
   const x = bt.dataset.k ? itens.find((y) => chaveDe(y) === bt.dataset.k) : null;
-  if (a === 'sim' && x) { aberto = chaveDe(x); desenhar(); }
-  else if (a === 'fechar') { aberto = null; desenhar(); }
+  if (a === 'sim' && x) { abrirSim(chaveDe(x)); desenhar(); }
+  else if (a === 'fechar') { fecharSim(); desenhar(); }
   else if (a === 'nao' && x) responder(x, false);
   else if (a === 'confirmar' && x) responder(x, true);
   else if (a === 'nada') nadaAqui(bt.dataset.end);
@@ -241,7 +271,7 @@ document.addEventListener('keydown', (ev) => {
   const x = itens.find((y) => chaveDe(y) === aberto);
   if (x) responder(x, true);
 });
-$('fPredio').addEventListener('change', () => { aberto = null; desenhar(); });
+$('fPredio').addEventListener('change', () => { fecharSim(); desenhar(); });
 carregar();
 </script>
 </body>

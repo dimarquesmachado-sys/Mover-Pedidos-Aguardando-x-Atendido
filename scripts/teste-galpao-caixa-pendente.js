@@ -240,7 +240,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   V.registrar('good', 'local', { atender: good.h.atender });
   /* a página: com os atalhos do WMS (o ✅ Aprovar só pra admin) */
   r = await gira.pedir('GET', '/localizacao-caixas');
-  assert.deepStrictEqual([r.st, r.h['Content-Type'], r.h['Cache-Control'], r.html.includes('<h1>📦 Caixa master pendente</h1>'), r.html.includes("const MOD = '/girassol';"), r.html.includes('/galpao-aprovar"')], [200, 'text/html; charset=utf-8', 'no-store', true, true, false]);
+  assert.deepStrictEqual([r.st, r.h['Content-Type'], r.h['Cache-Control'], r.html.includes('<h1>🗃️ Caixa master pendente</h1>'), r.html.includes("const MOD = '/girassol';"), r.html.includes('/galpao-aprovar"')], [200, 'text/html; charset=utf-8', 'no-store', true, true, false]);
   r = await gira.pedir('GET', '/localizacao-caixas', undefined, 'chefe');
   assert.ok(r.html.includes('/galpao-aprovar"'), 'o admin vê o ✅ Aprovar');
   { const d = path.join(tmp, 'x'), semNome = R.criar({ prefixo: '/x', json, readBody: async () => ({}), validarSessao: () => ({ nome: 'a' }), marca: { LOGO: 'l', PREFIXO: '/x' }, readJson, CACHE_DIR: d, MANIFEST_FILE: path.join(d, 'm.json'), CONFERIDOS_FILE: path.join(d, 'c.json'), empresaId: 'x' });
@@ -254,17 +254,20 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.ok(HTML.includes('<nav class="atalhos" data-barra="galpao"') && HTML.includes('data-acao="sair"') && !HTML.includes('/galpao-aprovar"') && tela.renderizar(marca, { admin: true }).includes('/galpao-aprovar"'), 'os atalhos do WMS');
   assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /caixa-pendente: a marca da empresa não tem NOME/);
   /* o celular sem linha a mais (o dono, 05/12: "Vc não percebe que fica aumentando linhas a mais???"): o nome comprido em 2
-     linhas com …; a posição e o "Nada aqui é master" numa linha só (o "caixa" sai no celular) */
+     linhas com …. (06/12) A posição num cartão com os produtos dela dentro (o dono: "deixar um card todos produtos da posição
+     dentro, pra dar ideia de que se refere a todos"); as peças por caixa com o campo numa linha e os botões lado a lado embaixo
+     (o dono: "esse layout tá esquisito") */
   { const ini = HTML.indexOf('  @media (max-width:600px){'), fim = HTML.indexOf('\n  }\n', ini), cel = HTML.slice(ini, fim);
     assert.ok(ini > 0 && fim > ini, 'a regra do celular');
     assert.ok(HTML.includes('  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'), 'o nome em 2 linhas');
-    assert.ok(cel.includes('    .pos-topo{flex-wrap:nowrap;gap:8px} .pos-topo .cod{font-size:15px;white-space:nowrap}\n    .pos-topo button{flex:none;min-height:38px;padding:6px 10px;font-size:13px} .pos-topo button .cx{display:none}'), 'a posição e o botão numa linha'); }
+    assert.ok(HTML.includes('  .posicao{border:1px solid var(--linha);border-radius:12px;') && HTML.includes('  .posicao .prod+.prod{border-top:1px dashed var(--linha)}'), 'a posição é um cartão');
+    assert.ok(HTML.includes('  .sim{display:grid;grid-template-columns:1fr 1fr;') && HTML.includes('  .sim label{grid-column:1 / -1;') && cel.includes('    .sim{margin-left:0}'), 'as peças por caixa: o campo numa linha, os botões embaixo'); }
   { const A = require('../lib/checkout/painel/atalhos-galpao');
     const cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
-    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'caixas'), ['caixas', '📦 Caixa master pendente', '/localizacao-caixas', null, 'cel'], 'no "opções" do celular, como a Separar');
-    assert.ok(cel(require('../lib/checkout/painel/localizacao').renderizar(marca)).includes('<a href="' + marca.PREFIXO + '/separar">📦 Separar pela posição</a><a href="' + marca.PREFIXO + '/localizacao-caixas">📦 Caixa master pendente</a>'), 'no Mapeamento, logo depois da Separar');
-    assert.ok(cel(HTML).includes('<span aria-current="page">📦 Caixa master pendente</span>'), 'na própria tela, acesa');
-    assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/localizacao-caixas'], '📦 Caixa master pendente', 'a sessão que caiu abre a tela de entrar'); }
+    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'caixas'), ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'cel'], 'no "opções" do celular, como a Separar');
+    assert.ok(cel(require('../lib/checkout/painel/localizacao').renderizar(marca)).includes('<a href="' + marca.PREFIXO + '/separar">📦 Separar pela posição</a><a href="' + marca.PREFIXO + '/localizacao-caixas">🗃️ Caixa master pendente</a>'), 'no Mapeamento, logo depois da Separar');
+    assert.ok(cel(HTML).includes('<span aria-current="page">🗃️ Caixa master pendente</span>'), 'na própria tela, acesa');
+    assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/localizacao-caixas'], '🗃️ Caixa master pendente', 'a sessão que caiu abre a tela de entrar'); }
 
   const BLOCOS = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   class El {
@@ -276,6 +279,13 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     const els = {}, pedidos = [], recargas = [], ouv = {};
     const el = (id) => els[id] || (els[id] = new El(id));
     const campo = new El('campo-sim');
+    /* (06/12) o histórico de mentira: as entradas, a de agora e o voltar (depois, como no navegador) */
+    const pilha = [null]; let ip = 0, ouvPop = null;
+    const history = {
+      get state() { return pilha[ip]; },
+      pushState: (st) => { pilha.splice(ip + 1); pilha.push(st); ip++; },
+      back: () => { Promise.resolve().then(() => { ip = Math.max(0, ip - 1); if (ouvPop) ouvPop({ state: pilha[ip] }); }); },
+    };
     const fetch = async (u, op) => {
       const url = String(u), caminho = url.slice(marca.PREFIXO.length);
       const p = { caminho, corpo: op && op.body ? JSON.parse(op.body) : null };
@@ -291,12 +301,13 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
       document: { getElementById: el, addEventListener: (tp, f) => { ouv[tp] = f; }, querySelector: (s) => (s === '.sim input' && el('lista').innerHTML.includes('<div class="sim">') ? campo : null) },
       fetch, location: { reload: () => recargas.push(1) }, localStorage: { removeItem() {} }, console, setTimeout: (f) => { f(); return 1; },
       Date, Math, Number, String, JSON, Array, Object, RegExp, Error, Set, Promise,
+      history, window: { addEventListener: (tp, f) => { if (tp === 'popstate') ouvPop = f; } },
     };
     vm.createContext(caixa);
     for (const b of BLOCOS) vm.runInContext(b, caixa);
     const clicar = (dados) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
     const enter = (tag) => ouv.keydown({ key: 'Enter', target: { tagName: tag || 'INPUT', closest: (s) => (s === '.sim' ? {} : null) }, preventDefault() {} });
-    return { el, campo, pedidos, recargas, clicar, enter, rotas };
+    return { el, campo, pedidos, recargas, clicar, enter, rotas, ip: () => ip, voltarCelular: () => history.back() };
   }
   const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok)); };
   const ITENS = () => [
@@ -313,7 +324,9 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.strictEqual(t.el('fPredio').innerHTML, '<option value="">Todos os prédios (4)</option><option value="A-01">A-01 (3)</option><option value="B-02">B-02 (1)</option>');
   assert.strictEqual(t.el('conta').textContent, '4 produtos em 2 posições');
   const L = () => t.el('lista').innerHTML;
-  assert.ok(L().startsWith('<div class="posicao"><div class="pos-topo"><span class="cod">📍 A-01-01-01</span><button type="button" data-acao="nada" data-end="A-01-01-01">Nada aqui é <span class="cx">caixa </span>master</button></div><div class="prod"><div class="foto" style="background-image:url(&quot;https://img/g1.jpg&quot;)"></div><div class="dados"><div class="nome">Lixa &lt;80&gt;</div><div class="ids">SKU G1 · EAN 789</div></div><div class="qtd">30 un.</div><div class="acoes"><button type="button" data-acao="sim" data-k="A-01-01-01||G1">Sim</button><button type="button" data-acao="nao" data-k="A-01-01-01||G1">Não</button></div></div>'), L().slice(0, 700));
+  assert.ok(L().includes('<button type="button" class="nada" data-acao="nada" data-end="A-01-01-01">Nenhum dos 3 é caixa master</button></div><div class="posicao"><div class="pos-topo"><span class="cod">📍 B-02-01-01</span></div><div class="prod">') && !L().includes('data-end="B-02-01-01"'),
+    'o "Nenhum dos 3" no pé do cartão da posição; na de 1 produto não tem (é o Não dele)');
+  assert.ok(L().startsWith('<div class="posicao"><div class="pos-topo"><span class="cod">📍 A-01-01-01</span><span class="nprod">3 produtos</span></div><div class="prod"><div class="foto" style="background-image:url(&quot;https://img/g1.jpg&quot;)"></div><div class="dados"><div class="nome">Lixa &lt;80&gt;</div><div class="ids">SKU G1 · EAN 789</div></div><div class="qtd">30 un.</div><div class="acoes"><button type="button" data-acao="sim" data-k="A-01-01-01||G1">Sim</button><button type="button" data-acao="nao" data-k="A-01-01-01||G1">Não</button></div></div>'), L().slice(0, 700));
   assert.ok(L().includes('<div class="ids"><span class="selo">GOOD</span>SKU G1</div>') && L().includes('data-k="A-01-01-01|good|G1"') && L().includes('<div class="nome">G2</div>') && L().includes('<span class="cod">📍 B-02-01-01</span>'), 'a vizinha com o selo; sem nome, o SKU');
   assert.strictEqual(t.el('msg').textContent, '');
   /* o filtro de prédio */
@@ -326,6 +339,27 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.ok(L().includes('<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="10"> peças por caixa</label><button type="button" class="principal" data-acao="confirmar" data-k="A-01-01-01||G1">Confirmar</button><button type="button" data-acao="fechar">voltar</button></div>') && t.campo.focos === 1, 'o campo aberto, preenchido e com o foco');
   t.clicar({ acao: 'fechar' });
   assert.ok(!L().includes('<div class="sim">'));
+  /* (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? … ou só desfazer a seleção de um botão")
+     o Sim aberto é um passo: o voltar do celular fecha ele (e não sai da tela); o Sim de outro produto troca, sem passo a mais */
+  await folga();
+  assert.strictEqual(t.ip(), 0, 'o voltar da tela (acima) tirou o passo do Sim');
+  t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
+  t.clicar({ acao: 'sim', k: 'B-02-01-01||G3' });
+  assert.deepStrictEqual([t.ip(), L().includes('data-acao="confirmar" data-k="B-02-01-01||G3"')], [1, true], 'um passo só, com o Sim do último');
+  t.voltarCelular(); await folga();
+  assert.deepStrictEqual([t.ip(), L().includes('<div class="sim">'), L().includes('B-02-01-01||G3')], [0, false, true], 'o voltar do celular fecha o Sim (o produto fica)');
+  t.voltarCelular(); await folga();
+  assert.strictEqual(t.ip(), 0, 'sem o Sim aberto, o voltar é o de sair da tela (nada a desfazer aqui)');
+  /* o voltar da tela fecha o Sim e tira o passo junto */
+  t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
+  t.clicar({ acao: 'fechar' }); await folga();
+  assert.deepStrictEqual([t.ip(), L().includes('<div class="sim">')], [0, false], 'o voltar da tela: o passo sai junto');
+  /* o Sim aberto logo depois do voltar da tela (antes de o navegador voltar): o voltar da tela não fecha o novo */
+  t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' }); await folga();
+  t.clicar({ acao: 'fechar' }); t.clicar({ acao: 'sim', k: 'B-02-01-01||G3' }); await folga();
+  assert.ok(L().includes('data-acao="confirmar" data-k="B-02-01-01||G3"'), 'o Sim novo continua aberto');
+  t.clicar({ acao: 'fechar' }); await folga();
+
   t.clicar({ acao: 'sim', k: 'A-01-01-01|good|G1' });
   assert.ok(L().includes('maxlength="4" value=""> peças por caixa</label><button type="button" class="principal" data-acao="confirmar" data-k="A-01-01-01|good|G1">'), 'sem a última conhecida: vazio');
   /* o que a tela já sabe que não vai: diz, e não pede nada */
@@ -343,6 +377,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.deepStrictEqual(t.pedidos[1], { caminho: '/localizacao-caixa-responder', corpo: { codigo: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', master: true, por_caixa: 4, empresa: 'good' } }, 'com a versão que a lista mostrou');
   assert.ok(!L().includes('A-01-01-01|good|G1') && !L().includes('<div class="sim">') && t.el('msg').textContent === '✅ G1 em A-01-01-01: caixa master de 4' && t.el('msg').className === 'msg ok', 'respondido');
   assert.strictEqual(t.el('conta').textContent, '3 produtos em 2 posições');
+  assert.strictEqual(t.ip(), 0, 'respondido: o passo do Sim sai junto');
   /* o Não: um toque, sem a dona quando é daqui */
   t.clicar({ acao: 'nao', k: 'A-01-01-01||G2' }); await folga();
   assert.deepStrictEqual(t.pedidos[2].corpo, { codigo: 'A-01-01-01', sku: 'G2', qtd: 6, contado_em: '2026-12-05T10:00:03.000Z', master: false });
@@ -366,6 +401,8 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   t.clicar({ acao: 'sim', k: 'B-02-01-01||G3' }); t.campo.value = '2';
   t.clicar({ acao: 'nao', k: 'A-01-01-01||G2' }); await folga();
   t.clicar({ acao: 'nao', k: 'A-01-01-01||G2' }); t.clicar({ acao: 'nao', k: 'B-02-01-01||G3' }); t.clicar({ acao: 'nada', end: 'B-02-01-01' }); t.enter(); t.clicar({ acao: 'fechar' }); t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
+  t.voltarCelular(); await folga();
+  assert.strictEqual(t.ip(), 1, 'com a resposta no ar, o voltar do celular não fecha o Sim: o passo volta');
   assert.ok(L().includes('<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value=""> peças por caixa</label><button type="button" class="principal" data-acao="confirmar" data-k="B-02-01-01||G3">'), 'nada muda no meio (nem o Enter no Sim aberto)');
   solta(); await folga();
   assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/localizacao-caixa-pendentes', '/localizacao-caixa-responder'], 'um pedido só');

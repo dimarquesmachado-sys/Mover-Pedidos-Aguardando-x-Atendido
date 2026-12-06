@@ -1,5 +1,5 @@
 {
- "origem": "📦 Caixa master pendente (05/12 — passo 3b do WMS, parte (b2''), docs/NORTE-WMS.md: \"informar se de repente a posição toda tem caixa master ou não, pra não ter que refazer de novo item por item\")",
+ "origem": "🗃️ Caixa master pendente (05/12 — passo 3b do WMS, parte (b2''), docs/NORTE-WMS.md: \"informar se de repente a posição toda tem caixa master ou não, pra não ter que refazer de novo item por item\")",
  "testes": [
   "scripts/teste-galpao-caixa-pendente.js",
   "scripts/teste-galpao-wms-desligado.js"
@@ -216,10 +216,10 @@
    "para": "      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });\n      res.end(tela);\n      return true;\n    }\n\n    if (method === 'GET' && p === prefixo + '/localizacao-ver') {"
   },
   {
-   "nome": "t1 a lista sem o 'nada aqui' da posição",
+   "nome": "t1 a lista sem o 'nenhum é master' da posição",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "'<button type=\"button\" data-acao=\"nada\" data-end=\"' + esc(end) + '\">Nada aqui é <span class=\"cx\">caixa </span>master</button></div>' +",
-   "para": "'</div>' +"
+   "de": "(n > 1 ? '<button type=\"button\" class=\"nada\" data-acao=\"nada\"",
+   "para": "(false ? '<button type=\"button\" class=\"nada\" data-acao=\"nada\""
   },
   {
    "nome": "t2 o nome sem escapar",
@@ -266,8 +266,8 @@
   {
    "nome": "t9 o respondido continua na lista",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "    itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); aberto = null;",
-   "para": "    aberto = null;"
+   "de": "    itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); fecharSim();",
+   "para": "    fecharSim();"
   },
   {
    "nome": "t10 a lista que mudou sem recarregar",
@@ -396,16 +396,16 @@
    "para": "}"
   },
   {
-   "nome": "c2 no celular a posição e o botão em duas linhas",
+   "nome": "c2 a posição sem o cartão",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "    .pos-topo{flex-wrap:nowrap;gap:8px} .pos-topo .cod",
-   "para": "    .pos-topo{gap:8px} .pos-topo .cod"
+   "de": "  .posicao{border:1px solid var(--linha);border-radius:12px;",
+   "para": "  .posicao{border-top:1px solid var(--linha);border-radius:0;"
   },
   {
-   "nome": "c3 no celular o botão com o 'caixa' (não cabe)",
+   "nome": "c3 as peças por caixa em fila (o layout esquisito)",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": " .pos-topo button .cx{display:none}",
-   "para": ""
+   "de": "  .sim{display:grid;grid-template-columns:1fr 1fr;",
+   "para": "  .sim{display:flex;flex-wrap:wrap;"
   },
   {
    "nome": "d1 a AMB (WMS desligado) sem a página do desligado na Caixa master pendente",
@@ -434,8 +434,62 @@
   {
    "nome": "a1 a tela fora do menu do celular",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['caixas', '📦 Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n",
+   "de": "  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n",
    "para": ""
+  },
+  {
+   "nome": "c4 o 'nenhum é master' na posição de 1 produto",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "(n > 1 ? '<button type=\"button\" class=\"nada\"",
+   "para": "(n > 0 ? '<button type=\"button\" class=\"nada\""
+  },
+  {
+   "nome": "c5 o cartão sem quantos produtos",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "(n > 1 ? '<span class=\"nprod\">'",
+   "para": "(false ? '<span class=\"nprod\">'"
+  },
+  {
+   "nome": "c6 o 'nenhum' sem o número",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "'\">Nenhum dos ' + n + ' é caixa master</button>'",
+   "para": "'\">Nenhum é caixa master</button>'"
+  },
+  {
+   "nome": "v1 o Sim sem o passo (o voltar do celular sai da tela)",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  try { if (!ja) history.pushState({ sim: true }, ''); }",
+   "para": "  try { if (false) history.pushState({ sim: true }, ''); }"
+  },
+  {
+   "nome": "v2 o Sim de outro produto empilha mais um passo",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  try { if (!ja) history.pushState(",
+   "para": "  try { if (true) history.pushState("
+  },
+  {
+   "nome": "v3 o voltar do celular não fecha o Sim",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  aberto = null; desenhar();\n});",
+   "para": "  desenhar();\n});"
+  },
+  {
+   "nome": "v4 o fechar da tela deixa o passo",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  try { if (history.state && history.state.sim) { pularPop++; history.back(); } }",
+   "para": "  try { if (false) { pularPop++; history.back(); } }"
+  },
+  {
+   "nome": "v5 o voltar da tela conta como o do celular",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (pularPop) { pularPop--; return; }",
+   "para": "  if (false) { pularPop--; return; }"
+  },
+  {
+   "nome": "v6 com a resposta no ar, o voltar fecha o Sim",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (ocupado) { try { history.pushState({ sim: true }, ''); }",
+   "para": "  if (false) { try { history.pushState({ sim: true }, ''); }"
   }
  ]
 }

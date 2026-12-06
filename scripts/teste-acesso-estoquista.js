@@ -48,7 +48,7 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   '/separar-listas', '/separar-lista',
   /* 05/12: a tela de separar pela posição (b2) — a página, com os atalhos do WMS (o ✅ Aprovar só pra admin) */
   '/separar',
-  /* 05/12: a 📦 Caixa master pendente (passo 3b) — a página e o contado sem a resposta da caixa master (posição, produto, nome,
+  /* 05/12: a 🗃️ Caixa master pendente (passo 3b) — a página e o contado sem a resposta da caixa master (posição, produto, nome,
      EAN, foto, quantidade e as peças por caixa conhecidas); é o estoquista quem responde. Nada de preço, cliente nem da
      referência da aprovação */
   '/localizacao-caixas', '/localizacao-caixa-pendentes']);
@@ -145,7 +145,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
         /* 01/12 — o WMS DESLIGADO (a AMB: "o estoque da ambtotal hoje não fica na good ou girassol. Precisa inutilizar pra lá
            o wms por hora"), no SERVIDOR DE VERDADE: as três telas dizem "desligado" (404, sem atalho nem tela do galpão), as
            rotas delas respondem 404 em JSON — inclusive as que gravam —, e o painel dela não tem os botões */
-        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar', '/localizacao-caixas']) {   /* (05/12: e a 📦 Caixa master pendente) */
+        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar', '/localizacao-caixas']) {   /* (05/12: e a 🗃️ Caixa master pendente) */
           const x = await pedir(porta, 'GET', pref + t, lg.cookie);
           assert.ok(x.st === 404 && /A Gestão de Estoque \(WMS\) está desligada pra AMBTotal/.test(x.corpo) && x.corpo.includes('href="' + pref + '/painel"') && !x.corpo.includes('<nav class="atalhos"') && !/pl-desenho|localizacao-ver|enderecos-gerar/.test(x.corpo), emp + ': ' + t + ' tinha que dizer que o galpão está desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));
         }

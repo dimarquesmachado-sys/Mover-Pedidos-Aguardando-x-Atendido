@@ -61,12 +61,16 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     master fechada? Sim / Não" (já marcada com a resposta de antes da posição); o "não" fica guardado (`master: false`) e a
     contagem sem resposta é a de antes da pergunta (pendente).
   - (b2'') **o que já foi contado sem a resposta** — o dono: "alguma coisa melhor pros estoquistas, de informar se de repente a
-    posição toda tem caixa master ou não, pra não ter que refazer de novo item por item". Uma lista "📦 Caixa master pendente"
+    posição toda tem caixa master ou não, pra não ter que refazer de novo item por item". Uma lista "🗃️ Caixa master pendente"
     por posição: "nada aqui é caixa master" num toque; nas outras, Sim ou Não por produto, sem recontar. É a tela
     `/localizacao-caixas` (no "opções" do celular, logo depois da 📦 Separar), com as duas empresas do galpão; fora a área de
     defeito. O Sim pede as peças por caixa (já com a última conhecida do produto; o total fecha em caixas inteiras). Só a
     resposta muda: a quantidade, quem contou e quando ficam (não é uma contagem). A resposta vale só pro que a lista mostrou: contado
-    de novo, mexido ou já respondido depois que ela abriu, a tela diz e traz a lista nova.
+    de novo, mexido ou já respondido depois que ela abriu, a tela diz e traz a lista nova. (06/12) A posição é um cartão com os
+    produtos dela dentro, e o "Nenhum dos N é caixa master" fica no pé dele, só com 2 ou mais produtos (com 1, é o Não dele — o
+    dono: "Qual a diferença pro botão não, pro nada aqui é master?"); a tela ganhou o 🗃️ (o 📦 é da Separar). Errou a resposta
+    (o "Não" que era Sim, ou as peças por caixa)? Corrige pelo ✏️ Total do 📍 Mapeamento, que traz a resposta de antes. O voltar
+    do celular fecha o Sim aberto (as peças por caixa), em vez de sair da tela; e o "opções" do menu fecha com o toque fora dele.
   - Depois: **o código da caixa** — o dono: "o ideal era ter também um EAN na caixa master que já dissesse o produto e a
     quantidade". É o DUN-14 (GTIN-14) da caixa de embarque: o Bling tem o "GTIN/EAN da embalagem" (o índice de códigos já lê);
     pra caixa sem código, uma etiqueta nossa (produto + quantidade).
