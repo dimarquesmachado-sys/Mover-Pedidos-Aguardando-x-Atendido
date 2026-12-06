@@ -141,14 +141,14 @@
   {
    "nome": "v23 o Mover da posição sem a lista de destinos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade (de ' + esc(x.qtd)",
-   "para": "    '<label class=\"quem\">Quantidade (de ' + esc(x.qtd)"
+   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem qtd-mover\"><span>Quantidade total a ser movida:</span>",
+   "para": "    '<label class=\"quem qtd-mover\"><span>Quantidade total a ser movida:</span>"
   },
   {
    "nome": "v24 o Mover daqui (produto) sem a lista de destinos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade (de ' + l.qtd",
-   "para": "    '<label class=\"quem\">Quantidade (de ' + l.qtd"
+   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\"",
+   "para": "    '<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\""
   },
   {
    "nome": "v25 o Mover daqui deixa a origem na lista",
@@ -159,8 +159,8 @@
   {
    "nome": "v26 a Nova localização do Mover volta a dizer só \"bipar\"",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<b>➡️ Mover</b><label class=\"quem\">Nova localização (bipar ou digitar a posição)<br><input class=\"para\"",
-   "para": "<b>➡️ Mover</b><label class=\"quem\">Nova localização (bipar a posição)<br><input class=\"para\""
+   "de": "<b>➡️ Mover</b><label class=\"quem\">Nova localização (bipar ou digitar)<br><input class=\"para\"",
+   "para": "<b>➡️ Mover</b><label class=\"quem\">Nova localização (bipar)<br><input class=\"para\""
   },
   {
    "nome": "v27 o botão do Mover sem contorno (a linha fina dos cards)",

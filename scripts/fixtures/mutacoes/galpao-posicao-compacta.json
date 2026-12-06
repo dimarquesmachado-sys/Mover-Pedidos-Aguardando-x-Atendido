@@ -93,19 +93,19 @@
   {
    "nome": "p15 o Mover da posição volta a dizer Quantas",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<label class=\"quem\">Quantidade (de ' + esc(x.qtd) + ')<br><input class=\"qm\"",
-   "para": "<label class=\"quem\">Quantas (de ' + esc(x.qtd) + ')<br><input class=\"qm\""
+   "de": "<span>Quantidade total a ser movida:</span><input class=\"qm\"",
+   "para": "<span>Quantas (de ' + esc(x.qtd) + ')</span><input class=\"qm\""
   },
   {
    "nome": "p16 o Mover daqui (produto) volta a dizer Quantas",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<label class=\"quem\">Quantidade (de ' + l.qtd + ')",
-   "para": "<label class=\"quem\">Quantas (de ' + l.qtd + ')"
+   "de": "<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\"",
+   "para": "<label class=\"quem\">Quantas (de ' + l.qtd + ')<br><input class=\"q\""
   },
   {
    "nome": "p17 o Mover daqui (produto) volta a dizer Para",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "s.innerHTML = '<div class=\"painel\"><div class=\"linha\"><label class=\"quem\">Nova localização (bipar ou digitar a posição)<br>",
+   "de": "s.innerHTML = '<div class=\"painel\"><div class=\"linha\"><label class=\"quem\">Nova localização (bipar ou digitar)<br>",
    "para": "s.innerHTML = '<div class=\"painel\"><div class=\"linha\"><label class=\"quem\">Para (bipe ou digite a posição)<br>"
   },
   {

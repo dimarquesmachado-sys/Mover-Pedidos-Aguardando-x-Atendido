@@ -1006,7 +1006,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* 01/12: o Mover de cada produto nasce FECHADO (um botão); o toque monta o formulário — o campo da quantidade é o .qm */
     assert.ok(elems.local.innerHTML.includes('<button class="bt-mover" data-acao="abrirm">➡️ Mover</button>') && elems.local.innerHTML.includes('<div class="forma mv" hidden></div>') && !/class="(para|qm)"/.test(elems.local.innerHTML), 'o Mover fechado');
     F.abrirMover(0);
-    assert.ok(/<input class="para" /.test(partes['.mv'].innerHTML) && partes['.mv'].innerHTML.includes('Quantidade (de 10)<br><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && partes['.mv'].hidden === false && partes['.bt-mover'].hidden === true, 'aberto no toque; o Quantas vazio, dizendo quanto tem lá');
+    assert.ok(/<input class="para" /.test(partes['.mv'].innerHTML) && partes['.mv'].innerHTML.includes('<label class="quem qtd-mover"><span>Quantidade total a ser movida:</span><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>') && partes['.mv'].hidden === false && partes['.bt-mover'].hidden === true, 'aberto no toque; o Quantas vazio (05/12: o rótulo só "Quantidade total a ser movida:")');
     subEl.querySelector('.para').value = 'A-01-01-02'; subEl.querySelector('.qm').value = '2';
     /* 01/12 (9) — o Mover PERGUNTA antes (a caixa por cima da tela): pedir não manda nada; quem manda é o "Sim" */
     F.salvarMover(0);
