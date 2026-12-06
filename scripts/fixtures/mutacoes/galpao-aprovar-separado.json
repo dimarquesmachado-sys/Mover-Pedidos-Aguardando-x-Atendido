@@ -33,7 +33,7 @@
   {
    "nome": "j5 a fila de agora sem o separado",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(ARQ_SEPARACAO, sku, _fila.atendidos)) : 0;",
+   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos)) : 0;",
    "para": "    const separado = 0;"
   },
   {
