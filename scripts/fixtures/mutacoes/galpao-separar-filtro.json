@@ -1,0 +1,141 @@
+{
+ "origem": "Separar pela posição — o filtro em botões e o ⚡ FLEX (06/12 — o dono: \"mais intuitivo, por botoes ao inves de dropdown … destaque pra todos no começo, logo depois FLEX e os demais\" e \"seria legal tb ter o filtro de flex … so pegar ja o q o checkout offline ja reconhece\")",
+ "testes": [
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-separacao-rotas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o FLEX pelo snapshot, não pelo manifesto",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "flex = !!man[id].flex;",
+   "para": "flex = !!snap.flex;"
+  },
+  {
+   "nome": "f2 o total de FLEX não conta",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "      if (flex) totalFlex++;\n",
+   "para": ""
+  },
+  {
+   "nome": "f3 o filtro 'flex' como marketplace",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "if (mktFiltro === 'flex' ? !flex : (mktFiltro && mkt !== mktFiltro)) continue;",
+   "para": "if (mktFiltro && mkt !== mktFiltro) continue;"
+  },
+  {
+   "nome": "f4 o total de FLEX só do filtrado",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "      if (flex) totalFlex++;\n      if (mktFiltro === 'flex' ? !flex : (mktFiltro && mkt !== mktFiltro)) continue;",
+   "para": "      if (mktFiltro === 'flex' ? !flex : (mktFiltro && mkt !== mktFiltro)) continue;\n      if (flex) totalFlex++;"
+  },
+  {
+   "nome": "f5 o pedido sem dizer se é FLEX",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "marketplace: mkt, flex, cliente",
+   "para": "marketplace: mkt, cliente"
+  },
+  {
+   "nome": "f6 sem o total de FLEX",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "counts, total_flex: totalFlex, pedidos",
+   "para": "counts, pedidos"
+  },
+  {
+   "nome": "f7 a ordem dos botões não é a do checkout",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const MKT_ORDEM = ['ml', 'shopee', 'tiktok'",
+   "para": "const MKT_ORDEM = ['shopee', 'ml', 'tiktok'"
+  },
+  {
+   "nome": "f8 o título da lista sem loja: Outro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "outro: 'Bling (sem loja)', flex: '⚡ FLEX' };",
+   "para": "outro: 'Outro', flex: '⚡ FLEX' };"
+  },
+  {
+   "nome": "f9 o botão sem loja: Outro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "outro: ['Bling (sem loja)', '#94a3b8'] };",
+   "para": "outro: ['Outro', '#94a3b8'] };"
+  },
+  {
+   "nome": "f10 o escolhido que sumiu continua escolhido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (mktEscolhido === 'flex' ? !flex : mktEscolhido && !(Number(c[mktEscolhido]) > 0)) mktEscolhido = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "f11 o FLEX que sumiu continua escolhido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "mktEscolhido === 'flex' ? !flex :",
+   "para": "mktEscolhido === 'flex' ? false :"
+  },
+  {
+   "nome": "f12 o FLEX sem nenhum, aceso",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(v === 'flex' && !n ? ' disabled' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "f13 o marketplace de zero aparece",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "Object.keys(c).filter((k) => Number(c[k]) > 0).sort(",
+   "para": "Object.keys(c).sort("
+  },
+  {
+   "nome": "f14 o de fora da ordem vai primeiro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)",
+   "para": "ia - ib"
+  },
+  {
+   "nome": "f15 a leitura que falha apaga os botões",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  catch (e) { /* sem os números: fica a leitura de antes",
+   "para": "  catch (e) { mktHoje = null; /* sem os números: fica a leitura de antes"
+  },
+  {
+   "nome": "f17 o toque não escolhe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "else if (a === 'mkt') { mktEscolhido = bt.dataset.mkt || '';",
+   "para": "else if (a === 'mkt') { mktEscolhido = '';"
+  },
+  {
+   "nome": "f18 o toque não acende",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "mktEscolhido = bt.dataset.mkt || ''; desenharFiltro(); }",
+   "para": "mktEscolhido = bt.dataset.mkt || ''; }"
+  },
+  {
+   "nome": "f19 sem o botão do FLEX",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(mktHoje ? bt('flex', '⚡ FLEX', flex, 'flex') : '')",
+   "para": "''"
+  },
+  {
+   "nome": "f20 o aria-pressed sempre falso",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(v === mktEscolhido) + '\"' + (v === 'flex'",
+   "para": "false + '\"' + (v === 'flex'"
+  },
+  {
+   "nome": "f21 o total de FLEX não lido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "flex: Number(r.total_flex) || 0",
+   "para": "flex: 0"
+  },
+  {
+   "nome": "f22 o Todos conta marketplaces, não pedidos",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const total = Object.keys(c).reduce((s, k) => s + (Number(c[k]) || 0), 0);\n  const bt",
+   "para": "const total = Object.keys(c).length;\n  const bt"
+  },
+  {
+   "nome": "f23 o Todos não começa escolhido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "let mktEscolhido = '', mktHoje = null;",
+   "para": "let mktEscolhido = 'ml', mktHoje = null;"
+  }
+ ]
+}

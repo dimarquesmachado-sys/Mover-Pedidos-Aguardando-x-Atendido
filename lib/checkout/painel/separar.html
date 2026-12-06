@@ -60,6 +60,16 @@
   .nova{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
   .nova label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--calmo);flex:1 1 200px}
   .nova select{width:100%}
+  /* (06/12) o filtro em botões: o Todos, o ⚡ FLEX e os marketplaces de hoje, cada um com quantos pedidos */
+  .filtro{flex:1 1 260px;min-width:0}
+  .filtro .rot{font-size:13px;color:var(--calmo);margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{min-height:40px;padding:7px 12px;border-radius:999px;font-size:14px;color:var(--calmo);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .chips button b{color:var(--texto)}
+  .chips button.on{border-color:var(--girassol);background:#3a2a10;color:var(--texto)}
+  .chips button.todos{font-weight:800}
+  .chips button.flex.on{border-color:var(--pedido)}
+  .chips .cdot{width:9px;height:9px;border-radius:50%;flex:none}
   .uma{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linha)}
   .uma .dados{min-width:0}
   .uma .tit{font-weight:700}
@@ -205,7 +215,7 @@
     <h2>Listas de separação</h2>
     <a class="consulta" href="{{PREFIXO}}/painel#separacao">🔎 Só consultar (por produto / pedido)</a>
     <div class="nova">
-      <label for="fMkt">Pedidos da separação de hoje<select id="fMkt"><option value="">Todos os marketplaces</option></select></label>
+      <div class="filtro"><div class="rot" id="rotMkt">Pedidos da separação de hoje</div><div id="fMkt" class="chips" role="group" aria-labelledby="rotMkt"></div></div>
       <label for="fPartes">Dividir entre<select id="fPartes"><option value="1">1 estoquista (a lista inteira)</option><option value="2">2 estoquistas</option><option value="3">3 estoquistas</option></select></label>
       <button type="button" class="principal" data-acao="criar" id="btCriar">➕ Criar lista</button>
     </div>
@@ -254,8 +264,15 @@
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+/* (06/12) 'outro' é o pedido sem loja de marketplace vinculada (a venda direta do Bling); 'flex', o filtro dos ⚡ FLEX */
 const MKT_NOME = { ml: 'Mercado Livre', shopee: 'Shopee', tiktok: 'TikTok', magalu: 'Magalu', amazon: 'Amazon', shein: 'Shein', madeira: 'Madeira Madeira',
-  leroy: 'Leroy Merlin', carrefour: 'Carrefour', olist: 'Olist', b2w: 'Americanas', mercadoshops: 'MercadoShops', outro: 'Outro' };
+  leroy: 'Leroy Merlin', carrefour: 'Carrefour', olist: 'Olist', b2w: 'Americanas', mercadoshops: 'MercadoShops', outro: 'Bling (sem loja)', flex: '⚡ FLEX' };
+/* os botões do filtro: a ordem, o nome curto e a cor de cada marketplace são os do 🛒 Checkout Offline (painel-galpao › MKT e
+   MKT_ORDEM) — o que não estiver aqui vai no fim, pelo nome */
+const MKT_ORDEM = ['ml', 'shopee', 'tiktok', 'magalu', 'amazon', 'shein', 'leroy', 'carrefour', 'madeira', 'olist', 'b2w', 'mercadoshops', 'outro'];
+const MKT_BOTAO = { ml: ['ML', '#ffe600'], shopee: ['Shopee', '#ee4d2d'], tiktok: ['TikTok', '#69c9d0'], magalu: ['Magalu', '#0086ff'], amazon: ['Amazon', '#b3b9c4'],
+  shein: ['Shein', '#e0e0e0'], leroy: ['Leroy Merlin', '#78be20'], carrefour: ['Carrefour', '#0653a3'], madeira: ['Madeira', '#ff7a18'], olist: ['Olist', '#7b3ff2'],
+  b2w: ['Americanas', '#ed1c24'], mercadoshops: ['MercadoShops', '#2d3277'], outro: ['Bling (sem loja)', '#94a3b8'] };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();
 const mktNome = (m) => (m ? MKT_NOME[m] || m : 'Todos os marketplaces');
@@ -313,15 +330,28 @@ async function carregarListas(){
   try { const r = await api('/separar-listas'); $('listas').className = ''; $('listas').innerHTML = htmlDasListas(r.listas || []); }
   catch (e) { $('listas').className = 'msg erro'; $('listas').textContent = 'Não carregou as listas: ' + e.message; }
 }
-/* o filtro: os marketplaces que a separação de hoje tem (com quantos pedidos) */
+/* o filtro: os marketplaces que a separação de hoje tem (com quantos pedidos). (06/12) Em BOTÕES — o dono: "mais intuitivo, por
+   botoes ao inves de dropdown … destaque pra todos no começo, logo depois FLEX e os demais": o Todos (já escolhido), o ⚡ FLEX
+   (sempre no lugar; sem nenhum hoje, apagado) e só os marketplaces que têm pedido hoje (o de zero criaria lista vazia).
+   `mktEscolhido`: '' = todos, 'flex' ou o marketplace — o que sumiu da separação de hoje volta pro Todos, à vista */
+let mktEscolhido = '', mktHoje = null;   /* mktHoje: { c: counts, flex } da última leitura (sem ela: só o Todos) */
+function desenharFiltro(){
+  const c = mktHoje ? mktHoje.c : {}, flex = mktHoje ? mktHoje.flex : 0;
+  if (mktEscolhido === 'flex' ? !flex : mktEscolhido && !(Number(c[mktEscolhido]) > 0)) mktEscolhido = '';
+  const total = Object.keys(c).reduce((s, k) => s + (Number(c[k]) || 0), 0);
+  const bt = (v, rot, n, cls, cor) => '<button type="button" class="' + cls + (v === mktEscolhido ? ' on' : '') + '" data-acao="mkt" data-mkt="' + esc(v) + '" aria-pressed="' +
+    (v === mktEscolhido) + '"' + (v === 'flex' && !n ? ' disabled' : '') + '>' + (cor ? '<span class="cdot" style="background:' + cor + '"></span>' : '') + esc(rot) + (mktHoje ? ' <b>' + n + '</b>' : '') + '</button>';
+  const outros = Object.keys(c).filter((k) => Number(c[k]) > 0).sort((a, b) => {
+    const ia = MKT_ORDEM.indexOf(a), ib = MKT_ORDEM.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || mktNome(a).localeCompare(mktNome(b), 'pt');
+  });
+  $('fMkt').innerHTML = bt('', 'Todos', total, 'todos') + (mktHoje ? bt('flex', '⚡ FLEX', flex, 'flex') : '') +
+    outros.map((k) => bt(k, MKT_BOTAO[k] ? MKT_BOTAO[k][0] : mktNome(k), Number(c[k]), 'mkt', MKT_BOTAO[k] ? MKT_BOTAO[k][1] : '#94a3b8')).join('');
+}
 async function carregarMkts(){
-  try {
-    const r = await api('/separacao-por-pedido');
-    const c = r.counts || {}, sel = $('fMkt'), era = sel.value;
-    const total = Object.keys(c).reduce((s, k) => s + (Number(c[k]) || 0), 0);
-    sel.innerHTML = '<option value="">Todos os marketplaces (' + total + ')</option>' + Object.keys(c).sort().map((k) => '<option value="' + esc(k) + '">' + esc(mktNome(k)) + ' (' + Number(c[k]) + ')</option>').join('');
-    sel.value = era;
-  } catch (e) { /* sem os números: o filtro fica só com "todos" */ }
+  try { const r = await api('/separacao-por-pedido'); mktHoje = { c: r.counts || {}, flex: Number(r.total_flex) || 0 }; }
+  catch (e) { /* sem os números: fica a leitura de antes (a primeira que falha: só o Todos) */ }
+  desenharFiltro();
 }
 async function criarLista(){
   const bt = $('btCriar'); bt.disabled = true;
@@ -329,7 +359,7 @@ async function criarLista(){
   dizer('msgListas', 'criando a lista…');
   try {
     const partes = Number($('fPartes').value) || 1;
-    const r = await api('/separar-criar', Object.assign({ mkt: $('fMkt').value }, partes > 1 ? { partes } : {}));
+    const r = await api('/separar-criar', Object.assign({ mkt: mktEscolhido }, partes > 1 ? { partes } : {}));
     if (vez !== vezLista) return;   /* (Codex #1158: abriu outra lista enquanto esta era criada — a parte escolhida nela fica) */
     dizer('msgListas', '');
     /* a resposta de criar é o resumo (sem a foto e o local do Bling do que ficou sem posição): a lista inteira vem da rota dela */
@@ -934,6 +964,7 @@ document.addEventListener('click', (ev) => {
   /* (06/12) a caixa aberta: voltar pras listas não vai (encerrar vai) */
   if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;
   if (a === 'criar') criarLista();
+  else if (a === 'mkt') { mktEscolhido = bt.dataset.mkt || ''; desenharFiltro(); }
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
   else if (a === 'nao-tem') { if (!posicaoConfere()) return; const x = daPosicao(posAtual)[i]; if (x) naoTem(x); }
