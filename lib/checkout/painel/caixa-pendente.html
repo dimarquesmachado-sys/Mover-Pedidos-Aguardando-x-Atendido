@@ -272,6 +272,9 @@ document.addEventListener('keydown', (ev) => {
   if (x) responder(x, true);
 });
 $('fPredio').addEventListener('change', () => { fecharSim(); desenhar(); });
+/* (Codex #1154) a página recarregada com o Sim aberto: o navegador guarda o passo dele, e a tela nasce sem o Sim — o passo sai
+   (senão o voltar seguinte gastava um passo que não está na tela) */
+try { if (history.state && history.state.sim) { pularPop++; history.back(); } } catch (e) { /* (sem histórico: segue) */ }
 carregar();
 </script>
 </body>

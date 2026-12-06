@@ -490,6 +490,12 @@
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
    "de": "  if (ocupado) { try { history.pushState({ sim: true }, ''); }",
    "para": "  if (false) { try { history.pushState({ sim: true }, ''); }"
+  },
+  {
+   "nome": "v7 (Codex #1154) recarregada com o Sim aberto: o passo dele fica",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "try { if (history.state && history.state.sim) { pularPop++; history.back(); } } catch (e) { /* (sem histórico: segue) */ }\ncarregar();",
+   "para": "carregar();"
   }
  ]
 }

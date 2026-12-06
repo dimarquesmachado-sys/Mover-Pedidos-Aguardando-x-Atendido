@@ -275,12 +275,12 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     addEventListener(tp, f) { this.ouvintes[tp] = f; }
     focus() { this.focos++; }
   }
-  function montar(rotas) {
+  function montar(rotas, historico) {
     const els = {}, pedidos = [], recargas = [], ouv = {};
     const el = (id) => els[id] || (els[id] = new El(id));
     const campo = new El('campo-sim');
     /* (06/12) o histórico de mentira: as entradas, a de agora e o voltar (depois, como no navegador) */
-    const pilha = [null]; let ip = 0, ouvPop = null;
+    const pilha = historico ? historico.slice() : [null]; let ip = pilha.length - 1, ouvPop = null;   /* (`historico`: a página recarregada) */
     const history = {
       get state() { return pilha[ip]; },
       pushState: (st) => { pilha.splice(ip + 1); pilha.push(st); ip++; },
@@ -368,6 +368,14 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     assert.ok(re.test(t.el('msg').textContent) && t.el('msg').className === 'msg erro', v + ' → ' + t.el('msg').textContent);
   }
   assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/localizacao-caixa-pendentes'], 'nada foi pedido');
+  /* (Codex #1154) a página recarregada com o Sim aberto: o passo dele sai — abrir e fechar o Sim depois não deixa passo a mais */
+  { const tr = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: ITENS() }) }, [null, { sim: true }]);
+    await folga();
+    assert.strictEqual(tr.ip(), 0, 'recarregada: o passo do Sim sai');
+    tr.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
+    assert.strictEqual(tr.ip(), 1);
+    tr.clicar({ acao: 'fechar' }); await folga();
+    assert.strictEqual(tr.ip(), 0, 'abrir e fechar: na entrada da tela (o voltar seguinte sai)'); }
   /* o Sim confirmado (com o Enter no campo): a dona vai junto; o produto sai da lista */
   t.rotas['/localizacao-caixa-responder'] = () => ({ ok: true, item: {} });
   t.campo.value = '4';
