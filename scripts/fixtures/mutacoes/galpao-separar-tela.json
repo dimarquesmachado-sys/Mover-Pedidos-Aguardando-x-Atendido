@@ -781,8 +781,8 @@
   {
    "nome": "h5 a entrada da tela com o #lista (o voltar não vai pras listas)",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (m) try { history.replaceState(null, '', location.pathname); }",
-   "para": "  if (false) try { history.replaceState(null, '', location.pathname); }"
+   "de": "  else if (m) try { history.replaceState(null, '', location.pathname); }",
+   "para": "  else if (false) try { history.replaceState(null, '', location.pathname); }"
   },
   {
    "nome": "h6 a posição nova empilha em vez de trocar",
@@ -805,8 +805,32 @@
   {
    "nome": "h9 o aviso de concluída fica no voltar",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (alvo === 0 && listaAtual) { $('concluida').hidden = true; voltar(); return; }",
-   "para": "  if (alvo === 0 && listaAtual) { voltar(); return; }"
+   "de": "  if (alvo === 0) { $('concluida').hidden = true; if (listaAtual) voltar();",
+   "para": "  if (alvo === 0) { if (listaAtual) voltar();"
+  },
+  {
+   "nome": "h10 (Codex #1153) o voltar com a lista abrindo deixa ela abrir",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "else { vezLista++; dizer('msgListas', ''); } return; }",
+   "para": "else { dizer('msgListas', ''); } return; }"
+  },
+  {
+   "nome": "h11 a lista que não abre deixa o passo dela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "carregarListas(); sincronizarHistorico(); }   /* (o passo da lista",
+   "para": "carregarListas(); }   /* (o passo da lista"
+  },
+  {
+   "nome": "h12 a página recarregada ganha um passo a mais",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (m && st && (st.etapa === 'lista' || st.etapa === 'pos')) profundidade =",
+   "para": "  if (false) profundidade ="
+  },
+  {
+   "nome": "h13 a troca de lista acerta o histórico com a lista de antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  listaAtual = l;   /* (antes do limparBipe: o histórico que ele acerta é o desta lista) */\n  if (outra) limparBipe();",
+   "para": "  if (outra) limparBipe();\n  listaAtual = l;"
   }
  ]
 }

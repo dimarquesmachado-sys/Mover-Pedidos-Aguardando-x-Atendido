@@ -301,7 +301,7 @@ async function abrirLista(id){
   const vez = ++vezLista;
   dizer('msgListas', 'abrindo…');
   try { const r = await api('/separar-lista?id=' + encodeURIComponent(id)); if (vez !== vezLista) return; dizer('msgListas', ''); mostrarLista(r.lista); }
-  catch (e) { if (vez !== vezLista) return; dizer('msgListas', 'Não abriu: ' + e.message, 'erro'); carregarListas(); }
+  catch (e) { if (vez !== vezLista) return; dizer('msgListas', 'Não abriu: ' + e.message, 'erro'); carregarListas(); sincronizarHistorico(); }   /* (o passo da lista que não abriu sai) */
 }
 function voltar(){
   vezLista++;   /* (a lista que ainda estava abrindo não abre mais) */
@@ -333,7 +333,8 @@ window.addEventListener('popstate', (ev) => {
   profundidade = alvo;   /* (onde o navegador está agora) */
   const t = travaDoSemResposta();
   if (ocupado || t) { sincronizarHistorico(); if (ocupado) dizer('msgBipe', 'espere a resposta — depois volte', 'alerta'); else segurarNaTrava(t); return; }
-  if (alvo === 0 && listaAtual) { $('concluida').hidden = true; voltar(); return; }
+  /* (Codex #1153) nas listas: a lista que ainda estava abrindo (o avançar do navegador) não abre mais */
+  if (alvo === 0) { $('concluida').hidden = true; if (listaAtual) voltar(); else { vezLista++; dizer('msgListas', ''); } return; }
   if (alvo === 1 && listaAtual) { limparBipe(); dizer('msgBipe', ''); $('fPos').focus(); return; }   /* (e a etiqueta que estava sendo conferida não vale mais) */
   if (alvo >= 1 && !listaAtual && st.id) { abrirLista(st.id); return; }   /* (o avançar do navegador: a lista de novo) */
   sincronizarHistorico();   /* (o avançar pra uma posição que a tela já não tem: fica onde está) */
@@ -393,8 +394,9 @@ function htmlDasLinhas(l){
 }
 function mostrarLista(l){
   guardarExtras(l);
-  if (!listaAtual || listaAtual.id !== l.id) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
-  listaAtual = l;
+  const outra = !listaAtual || listaAtual.id !== l.id;
+  listaAtual = l;   /* (antes do limparBipe: o histórico que ele acerta é o desta lista) */
+  if (outra) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
   $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—') +
@@ -743,7 +745,11 @@ if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('
    histórico é a das listas (sem o #lista): a lista que abre é o passo seguinte, e o voltar do celular volta pras listas */
 (function iniciar(){
   const m = /[#&]lista=([^&]+)/.exec(location.hash || '');
-  if (m) try { history.replaceState(null, '', location.pathname); } catch (e) { /* (sem histórico: segue) */ }
+  /* (Codex #1153/#1154) a página recarregada no meio: o navegador guarda os passos dela — a entrada de agora é a da lista (1) ou a
+     da posição (2), e a tela segue dali (a posição não volta: o passo dela sai quando a lista abrir) */
+  let st = null; try { st = history.state; } catch (e) { /* (sem histórico: segue) */ }
+  if (m && st && (st.etapa === 'lista' || st.etapa === 'pos')) profundidade = st.etapa === 'pos' ? 2 : 1;
+  else if (m) try { history.replaceState(null, '', location.pathname); } catch (e) { /* (sem histórico: segue) */ }
   carregarMkts();
   if (m) abrirLista(decodeURIComponent(m[1])); else carregarListas();
 })();

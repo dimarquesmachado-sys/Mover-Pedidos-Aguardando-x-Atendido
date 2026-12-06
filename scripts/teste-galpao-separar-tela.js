@@ -71,8 +71,8 @@ function montar(o) {
   };
   const location = { hash: opc.hash || '', pathname: marca.PREFIXO + '/separar', reload: () => recargas.push(1) };
   /* (06/12) o histórico de mentira: as entradas, a de agora e o voltar (o go é depois, como no navegador) */
-  const pilha = [{ s: null, u: location.pathname + location.hash }];
-  let ip = 0, ouvPop = null;
+  const pilha = opc.historico ? opc.historico.map((e) => Object.assign({}, e)) : [{ s: null, u: location.pathname + location.hash }];
+  let ip = pilha.length - 1, ouvPop = null;   /* (o `historico` de antes: a página recarregada com os passos que o navegador guardou) */
   const irHash = (u) => { location.hash = String(u).replace(/^[^#]*/, ''); };
   const history = {
     get state() { return pilha[ip].s; },
@@ -91,7 +91,7 @@ function montar(o) {
   const clicar = (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
   const enter = (id, valor) => { el(id).value = valor; el(id).ouvintes.keydown({ key: 'Enter', preventDefault() {} }); };
   const pilhaTxt = () => pilha.map((e) => (e.s ? e.s.etapa + ' ' + e.s.id + (e.s.pos ? ' ' + e.s.pos : '') : null));
-  return { caixa, el, pedidos, clicar, enter, recargas, perguntas, rotas, location, pilha: pilhaTxt, ip: () => ip, voltarCelular: () => history.go(-1) };
+  return { caixa, el, pedidos, clicar, enter, recargas, perguntas, rotas, location, pilha: pilhaTxt, ip: () => ip, voltarCelular: () => history.go(-1), avancarCelular: () => history.go(1) };
 }
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
@@ -218,7 +218,28 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* a lista concluída: o voltar fecha o aviso e vai pras listas */
     vm.runInContext('mostrarConcluida(' + JSON.stringify(LISTA({ estado: 'concluida', aberta: false })) + '); limparBipe()', tv.caixa); await folga();
     tv.voltarCelular(); await folga();
-    assert.deepStrictEqual([tv.el('concluida').hidden, tv.el('cartaListas').hidden, tv.ip()], [true, false, 0], 'o aviso de concluída: o voltar vai pras listas'); }
+    assert.deepStrictEqual([tv.el('concluida').hidden, tv.el('cartaListas').hidden, tv.ip()], [true, false, 0], 'o aviso de concluída: o voltar vai pras listas');
+    /* (Codex #1153) o avançar do navegador reabrindo a lista, e o voltar antes da resposta: a lista não abre */
+    { let solta; tv.rotas['/separar-lista'] = () => new Promise((ok) => { solta = () => ok({ ok: true, lista: LISTA() }); });
+      tv.avancarCelular(); await folga();
+      tv.voltarCelular(); await folga();
+      solta(); await folga();
+      assert.deepStrictEqual([tv.el('cartaListas').hidden, tv.el('cartaLista').hidden, tv.ip(), tv.el('msgListas').textContent], [false, true, 0, ''], 'o voltar antes da resposta: a lista não abre'); }
+    /* a lista que não abre no avançar: o passo dela sai */
+    tv.rotas['/separar-lista'] = () => ({ _st: 404, ok: false, erro: 'lista não encontrada' });
+    tv.avancarCelular(); await folga();
+    assert.deepStrictEqual([tv.el('cartaListas').hidden, tv.ip(), /^Não abriu: /.test(tv.el('msgListas').textContent)], [false, 0, true], 'não abriu: o passo dela sai'); }
+  /* (Codex #1153/#1154) a página recarregada no meio, com os passos que o navegador guardou: segue deles, sem passo a mais */
+  { const P = marca.PREFIXO + '/separar', rotas = { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-lista': () => ({ ok: true, lista: LISTA() }) };
+    const ini = [{ s: null, u: P }, { s: { etapa: 'lista', id: 'L1' }, u: P + '#lista=L1' }];
+    const t1 = montar({ hash: '#lista=L1', historico: ini, rotas });
+    await folga();
+    assert.deepStrictEqual([t1.el('cartaLista').hidden, t1.pilha(), t1.ip()], [false, [null, 'lista L1'], 1], 'recarregada na lista: o mesmo passo');
+    const t2 = montar({ hash: '#lista=L1', historico: ini.concat([{ s: { etapa: 'pos', id: 'L1', pos: 'A-01-01-01' }, u: P + '#lista=L1' }]), rotas });
+    await folga();
+    assert.deepStrictEqual([t2.el('cartaLista').hidden, t2.ip(), vm.runInContext('posAtual', t2.caixa)], [false, 1, null], 'recarregada na posição: a lista abre, e o passo da posição sai');
+    t2.voltarCelular(); await folga();
+    assert.deepStrictEqual([t2.el('cartaListas').hidden, t2.ip()], [false, 0], 'e o voltar vai pras listas (não pra lista de novo)'); }
 
   /* ═══ C — o bipe ═══ */
   /* (06/12) os campos de bipar não chamam o teclado do celular: o foco da tela fica sem ele; o toque da pessoa (não o mouse) pede */
