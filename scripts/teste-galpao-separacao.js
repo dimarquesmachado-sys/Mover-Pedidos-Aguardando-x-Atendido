@@ -601,6 +601,20 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   /* a cancelada não conta; o arquivo que não lê: 0 (a fila fica inteira — bloqueia, nunca libera no escuro) */
   { const d = JSON.parse(fs.readFileSync(arqJ, 'utf8')); d.listas[LJ.id].estado = 'cancelada'; fs.writeFileSync(arqJ, JSON.stringify(d)); }
   assert.strictEqual(sep(['901', '902']), 0);
+  /* (a corrente) 921 e 922 com 1 A cada; a 1ª pegou 1 e foi encerrada; a seguinte (com o resto, dos dois) pegou o outro: os dois
+     na fila, 2; o 921 conferido (com a peça da 1ª), 1 — a peça da seguinte é do 922 (sem o pego de antes, a seguinte daria 0) */
+  { const eK = GE.criar({ arquivo: path.join(dir, 'j2-estoque.json') }), arqK = path.join(dir, 'j2-separacao.json');
+    const sK = GS.criar({ arquivo: arqK, estoque: eK, ehDefeito });
+    ok(eK.definir({ endereco: 'J-01-01-02', sku: 'A', qtd: 10, quem: 'joao', agora: agora() }));
+    const K0 = ok(sK.criarLista({ pedidos: [pj(921, 1), pj(922, 1)], quem: 'ana', agora: agora() })).lista;
+    ok(sK.bipar({ id: K0.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0011', quem: 'ana', agora: agora() }));
+    ok(sK.encerrar({ id: K0.id, quem: 'ana', agora: agora() }));
+    const K1 = ok(sK.criarLista({ pedidos: [], pendentes: ['921', '922'], quem: 'ana', agora: agora() })).lista;
+    assert.ok(!('pego_antes' in K1.linhas[0]), 'o pego de antes fica no arquivo, não vai pra quem chama');
+    const sepK = (fila) => GS.separadoDaFila(arqK, 'A', fila);
+    assert.deepStrictEqual([sepK(['921', '922']), sepK(['922'])], [1, 0], 'a seguinte sem pegar: a peça da 1ª (do 921, se ele saiu)');
+    ok(sK.bipar({ id: K1.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0012', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sepK(['921', '922']), sepK(['922']), sepK(['921']), sepK([])], [2, 1, 1, 0], 'a seguinte pegou o outro: os dois → 2; um conferido → 1; nenhum → 0'); }
   fs.writeFileSync(arqJ, '{ quebrado');
   assert.deepStrictEqual([sep(['901', '902']), GS.separadoDaFila(path.join(dir, 'nao-existe.json'), 'A', ['901']), GS.separadoDaFila('', 'A', ['901'])], [0, 0, 0]); }
 

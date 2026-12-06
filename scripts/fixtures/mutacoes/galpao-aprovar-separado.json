@@ -9,8 +9,8 @@
   {
    "nome": "j1 o pego não serve primeiro a quem saiu da fila",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        total += Math.min(naQ, Math.max(0, pego - fora));",
-   "para": "        total += Math.min(naQ, pego);"
+   "de": "Math.max(0, pego - Math.max(0, fora - antes)));",
+   "para": "pego);"
   },
   {
    "nome": "j2 a lista antiga conta com pedido fora da fila",
@@ -53,6 +53,30 @@
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
    "de": "' (' + naFila(fila) + ' un.)",
    "para": "' (' + ((Number(fila.atendido) || 0) + (Number(fila.aguardando) || 0)) + ' un.)"
+  },
+  {
+   "nome": "k1 a corrente sem o pego de antes na conta da fila",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        const antes = Math.max(0, Number(ln.pego_antes) || 0);",
+   "para": "        const antes = 0;"
+  },
+  {
+   "nome": "k2 a lista que leva o resto sem o pego de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        antes = Math.min(precisa, Math.max(0, pego + (Number(ln.pego_antes) || 0) - saiu));",
+   "para": "        antes = 0;"
+  },
+  {
+   "nome": "k3 o pego de antes não passa pra lista nova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (x.pego_antes > 0) ln.pego_antes = (ln.pego_antes || 0) + x.pego_antes;",
+   "para": "      if (false) ln.pego_antes = (ln.pego_antes || 0) + x.pego_antes;"
+  },
+  {
+   "nome": "k4 o pego de antes vai pra quem chama",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete ln.por_pedido; delete ln.pego_antes; for",
+   "para": "delete ln.por_pedido; for"
   }
  ]
 }
