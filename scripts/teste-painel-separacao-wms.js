@@ -64,6 +64,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   let t = rodar(true, { ok: true, posicoes: { 'LX-80': [{ endereco: 'A-04-06-02', qtd: 5 }, { endereco: 'B-01-01-01', qtd: 3 }], 'P<2>': [] } });
   assert.deepStrictEqual([t.imprimir.style.display, t.inserido.length, t.inserido[0] && t.inserido[0][0]], ['none', 1, 'afterend'], 'o Imprimir some; o aviso entra depois das visões');
   assert.ok(t.inserido[0][1].includes('👁️ <b style="color:var(--tx)">Só consulta</b>, com as posições do WMS. Pra separar (e o WMS baixar a peça), use <b style="color:var(--tx)">📍 Pela posição</b>: bipa a posição e o produto.'), 'o aviso: só consulta, e onde separar');
+  assert.ok(t.inserido[0][1].startsWith('<style>@media(max-width:720px){#sep .seprow,#sep .sep-ped .sit{flex-wrap:wrap}#sep .seprow .meta,#sep .sep-ped .sit .m{flex:1 1 100%}}</style>'),
+    'no celular, o produto na linha de baixo das posições, nas duas visões (na mesma linha, o EAN saía cortado em 320 e 360)');
   await t.caixa.carregarPosWms(['LX-80', 'P<2>', 'LX-80', '(sem SKU)', '', 'NOVO']);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(t.chamadas)), [[marca.PREFIXO + '/separar-posicoes', { skus: ['LX-80', 'P<2>', 'NOVO'] }]], 'uma consulta, sem repetidos nem o "(sem SKU)"');   /* (o JSON: os objetos vêm do outro contexto) */
   const L = t.caixa.locSepHtml, T = t.caixa.temLocSep;

@@ -106,6 +106,24 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "if (typeof sku !== 'string' || !chaveSku(sku) || sku in posicoes) continue;",
    "para": "if (typeof sku !== 'string' || sku in posicoes) continue;"
+  },
+  {
+   "nome": "w18 no celular, o produto na mesma linha das posições (o EAN cortado)",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "#sep .seprow,#sep .sep-ped .sit{flex-wrap:wrap}",
+   "para": "#sep .seprow,#sep .sep-ped .sit{flex-wrap:nowrap}"
+  },
+  {
+   "nome": "w19 só a visão por produto quebra a linha",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "#sep .seprow .meta,#sep .sep-ped .sit .m{flex:1 1 100%}",
+   "para": "#sep .seprow .meta{flex:1 1 100%}"
+  },
+  {
+   "nome": "w20 a quebra de linha só abaixo de 300 px (320, 360 e 412 de fora)",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "<style>@media(max-width:720px){",
+   "para": "<style>@media(max-width:300px){"
   }
  ]
 }
