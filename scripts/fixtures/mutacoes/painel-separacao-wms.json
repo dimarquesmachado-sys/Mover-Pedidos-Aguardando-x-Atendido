@@ -124,6 +124,36 @@
    "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
    "de": "<style>@media(max-width:720px){",
    "para": "<style>@media(max-width:300px){"
+  },
+  {
+   "nome": "w21 a consulta sem lotes (mais de 2.000 SKUs: a rota recusa tudo)",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "const POS_LOTE = 1000;",
+   "para": "const POS_LOTE = 100000;"
+  },
+  {
+   "nome": "w22 o lote que falha deixa a metade",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "if (!(r && r.ok && r.posicoes)) { sepPosErro = (r && r.erro) || 'sem resposta'; return; }",
+   "para": "if (!(r && r.ok && r.posicoes)) { sepPosErro = (r && r.erro) || 'sem resposta'; continue; }"
+  },
+  {
+   "nome": "w23 a planta mudada que não lê não para a separação",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (ep) { json(res, 409, { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida (' + String(ep)",
+   "para": "      if (false) { json(res, 409, { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida (' + String(ep)"
+  },
+  {
+   "nome": "w24 só a consulta para com a planta que não lê",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes']",
+   "para": "['/separar-posicoes']"
+  },
+  {
+   "nome": "w25 o erro da planta do painel não é lido",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "require('../galpao-planta').ajustesInfo().erro) || null; }",
+   "para": "null) || null; }"
   }
  ]
 }

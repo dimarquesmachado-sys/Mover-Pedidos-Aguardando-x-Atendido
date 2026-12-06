@@ -9,7 +9,8 @@
    cancelar, encerrar; E. cada empresa com a lista e a contagem dela; F. a peça de verdade da Localização
    (rotas-galpao-local › depoisDaSeparacao): a localização no Bling só quando esvazia, a foto da contagem sempre; G. a
    operação (rotas-operacao) monta a peça e passa por ela; H. (06/12) as posições pra 📋 Lista de Separação do painel, só
-   consulta: fora a área de defeito, só leitura, os erros. */
+   consulta: fora a área de defeito, só leitura (a contagem lida uma vez), os erros; e (Codex #1148) a planta mudada que não lê
+   para a separação inteira. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -34,7 +35,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* ═══ A — o contexto e a sessão ═══ */
   const ctxBase = () => ({ prefixo: '/gira', json, readBody: async (req) => { if (req.ruim) throw new Error('json'); return req.corpo; },
     validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
-    CACHE_DIR: path.join(tmp, 'gira'), empresaId: 'girassol', montarSeparacaoPorPedido: () => ({ ok: true, pedidos: [] }), depoisDaSeparacao: async () => null });
+    CACHE_DIR: path.join(tmp, 'gira'), empresaId: 'girassol', montarSeparacaoPorPedido: () => ({ ok: true, pedidos: [] }), depoisDaSeparacao: async () => null,
+    erroDaPlanta: () => null });   /* (a planta lida — o arquivo dela é o de /data: nos testes, nunca) */
   for (const falta of ['prefixo', 'json', 'readBody', 'validarSessao', 'CACHE_DIR', 'empresaId', 'montarSeparacaoPorPedido', 'depoisDaSeparacao']) {
     const c = ctxBase(); delete c[falta];
     assert.throws(() => RS.criar(c), new RegExp('falta ' + falta), 'sem ' + falta);
@@ -249,7 +251,39 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual(x.corpo, { ok: true, posicoes: { NADA: [] } }, 'sem posição, nem precisa da planta');
     fs.writeFileSync(path.join(tmp, 'posi2', 'galpao-estoque.json'), '{quebrado');
     x = await hr.pedir('POST', '/separar-posicoes', { skus: ['Q1'] });
-    assert.deepStrictEqual([x.st, x.corpo], [500, { ok: false, erro: 'não consegui ler a contagem do galpão' }]); }
+    assert.deepStrictEqual([x.st, x.corpo], [500, { ok: false, erro: 'não consegui ler a contagem do galpão' }]);
+    /* (Codex #1148) a planta mudada pelo painel que NÃO LÊ volta à do código — e o ehDefeito dela diz "não é defeito", calado:
+       a posição que o admin marcou de defeito sairia como boa. Com o erro da planta, a consulta, criar a lista, tirar a peça e o
+       "não tem aqui" ficam parados (409, planta), sem mexer em nada; ver as listas continua */
+    const hq = empresa('posi3', { erroDaPlanta: () => 'o arquivo dos ajustes da planta está ilegível' });
+    hq.contar('A-01-01-01', 'Q1', 2);
+    hq.setPedidos([{ id: '7001', numero: '1', marketplace: 'ml', itens: [{ sku: 'Q1', qtd: 1 }] }]);
+    for (const [rota, corpo] of [['/separar-posicoes', { skus: ['Q1'] }], ['/separar-criar', {}], ['/separar-bipar', { id: 'x', endereco: 'A-01-01-01', sku: 'Q1', lido: 'Q1', qtd: 1, envio: 'e1' }], ['/separar-nao-tem', { id: 'x', endereco: 'A-01-01-01', sku: 'Q1' }]]) {
+      x = await hq.pedir('POST', rota, corpo);
+      assert.deepStrictEqual([x.st, x.corpo.planta, x.corpo.erro], [409, true, 'a planta do galpão não pôde ser lida (o arquivo dos ajustes da planta está ilegível) — sem saber o que é área de defeito, a separação fica parada; chame o suporte'], rota);
+    }
+    assert.deepStrictEqual([hq.chamadas.montar.length, fs.existsSync(path.join(tmp, 'posi3', 'galpao-separacao.json')), hq.onde('Q1')], [0, false, 'A-01-01-01:2'], 'nada criado nem tirado');
+    x = await hq.pedir('GET', '/separar-listas');
+    assert.deepStrictEqual([x.st, x.corpo.listas], [200, []], 'ver as listas continua');
+    /* a peça de produção (sem os dublês): o arquivo dos ajustes da planta quebrado — o ehDefeito volta à planta do código e diz
+       "não é", e a consulta para mesmo assim (Codex #1148: o dublê que erra não exercitava isto) */
+    { const PL = require('../lib/galpao-planta'), arq0 = process.env.GALPAO_PLANTA_FILE, ruim = path.join(tmp, 'planta-ruim.json');
+      const hz = empresa('posi4', { ehDefeito: undefined, erroDaPlanta: undefined });
+      hz.contar('A-01-01-01', 'Q1', 2);
+      fs.writeFileSync(ruim, '{ isto não é json');
+      process.env.GALPAO_PLANTA_FILE = ruim; PL.recarregar();
+      try {
+        assert.strictEqual(PL.ehDefeito('A-01-01-01'), false, '(o caso do Codex: a planta do código responde "não é", sem errar)');
+        x = await hz.pedir('POST', '/separar-posicoes', { skus: ['Q1'] });
+        assert.ok(x.st === 409 && x.corpo.planta === true && /^a planta do galpão não pôde ser lida \(a planta mudada pelo painel está ilegível \(.+\)\) — sem saber o que é área de defeito, a separação fica parada; chame o suporte$/.test(x.corpo.erro), JSON.stringify(x.corpo));
+      } finally { if (arq0 === undefined) delete process.env.GALPAO_PLANTA_FILE; else process.env.GALPAO_PLANTA_FILE = arq0; PL.recarregar(); } }
+    /* (Codex #1148) a contagem é lida UMA vez por consulta, por mais SKUs que venham */
+    { let leituras = 0;
+      const lerOrig = fs.readFileSync;
+      fs.readFileSync = function (f) { if (String(f).endsWith(path.join('posi', 'galpao-estoque.json'))) leituras++; return lerOrig.apply(this, arguments); };
+      try { x = await hp.pedir('POST', '/separar-posicoes', { skus: Array.from({ length: 300 }, (_, i) => 'S' + i).concat(['Q1', 'Q2']) }); }
+      finally { fs.readFileSync = lerOrig; }
+      assert.deepStrictEqual([x.st, x.corpo.posicoes.Q1.length, x.corpo.posicoes.S7, leituras], [200, 2, [], 1], 'uma leitura pra 302 SKUs'); } }
 
   _fim = true;
   console.log('ok — separação pela posição, as rotas: criar com os pedidos de hoje (pelo id), as listas, o bipe com a posição e o produto lidos (SKU, EAN do pedido, EAN do índice), a posição com outra pessoa, a foto e a localização no Bling só quando esvazia, a repetição, não tem aqui, cancelar, encerrar, cada empresa com a dela');

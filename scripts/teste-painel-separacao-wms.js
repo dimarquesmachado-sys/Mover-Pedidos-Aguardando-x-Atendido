@@ -53,7 +53,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const sepviews = { insertAdjacentHTML: (onde, html) => inserido.push([onde, html]) };
     const document = { querySelector: (s) => (s === '#sep .sepfoot button[onclick="imprimirSeparacao()"]' ? imprimir : s === '#sep .sepviews' ? sepviews : null) };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const postJson = async (u, o) => { chamadas.push([u, o]); if (resposta === 'sem-rede') throw new Error('Failed to fetch'); return resposta; };
+    const postJson = async (u, o) => { chamadas.push([u, o]); if (resposta === 'sem-rede') throw new Error('Failed to fetch'); return typeof resposta === 'function' ? resposta(o) : resposta; };
     const caixa = { document, esc, postJson, console, Set, Array, Object, String };
     vm.createContext(caixa);
     vm.runInContext('const WMS_LIGADO = ' + lig + ';\n' + comPrefixo + '\nthis.carregarPosWms = carregarPosWms; this.locSepHtml = locSepHtml; this.temLocSep = temLocSep;', caixa);
@@ -83,6 +83,15 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   t = rodar(true, 'sem-rede');
   await t.caixa.carregarPosWms(['LX-80']);
   assert.strictEqual(t.caixa.locSepHtml({ sku: 'LX-80', loc: 'PRATELEIRA 9' }, 'l'), '<div class="l vazia" title="não consegui ler as posições do WMS: Failed to fetch">WMS ?</div>');
+  /* (Codex #1148) em lotes de 1.000 (a rota aceita até 2.000): 2.501 SKUs = 3 consultas, juntas; um lote que falha, nada pela metade */
+  { const muitos = Array.from({ length: 2501 }, (_, i) => 'S' + i);
+    t = rodar(true, (o) => ({ ok: true, posicoes: Object.fromEntries(o.skus.map((k) => [k, [{ endereco: 'A-01-01-01', qtd: 1 }]])) }));
+    await t.caixa.carregarPosWms(muitos);
+    assert.deepStrictEqual([t.chamadas.map((c) => c[1].skus.length), t.caixa.temLocSep({ sku: 'S0' }), t.caixa.temLocSep({ sku: 'S2500' }), t.caixa.temLocSep({ sku: 'X' })], [[1000, 1000, 501], true, true, false]);
+    let n = 0;
+    t = rodar(true, (o) => (++n === 2 ? { ok: false, erro: 'falhou no 2º' } : { ok: true, posicoes: Object.fromEntries(o.skus.map((k) => [k, [{ endereco: 'A-01-01-01', qtd: 1 }]])) }));
+    await t.caixa.carregarPosWms(muitos);
+    assert.deepStrictEqual([t.chamadas.length, t.caixa.temLocSep({ sku: 'S0' }), t.caixa.locSepHtml({ sku: 'S0' }, 'loc')], [2, false, '<div class="loc vazia" title="não consegui ler as posições do WMS: falhou no 2º">WMS ?</div>'], 'o lote que falha: "WMS ?" em tudo, com o porquê'); }
   /* a carga nova esquece a de antes (a gaveta de outro filtro não mostra a posição velha) */
   t = rodar(true, { ok: true, posicoes: { A: [{ endereco: 'A-01-01-01', qtd: 1 }] } });
   await t.caixa.carregarPosWms(['A']);
