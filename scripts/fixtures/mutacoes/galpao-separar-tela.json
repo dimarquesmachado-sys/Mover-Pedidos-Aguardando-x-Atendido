@@ -343,7 +343,7 @@
   {
    "nome": "b3s4 o produto da posição sem o 📦",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "      (cx ? '<div class=\"cxq\">' + esc(cx) + '</div>' : '')",
+   "de": "      (cx ? '<div class=\"cxq\"><span class=\"cxi\">📦</span>' + esc(cx.replace(/^📦 /, '')) + '</div>' : '')",
    "para": "      ''"
   },
   {
@@ -531,6 +531,42 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "max-width:420px;text-align:center;max-height:100%;overflow-y:auto}",
    "para": "max-width:420px;text-align:center}"
+  },
+  {
+   "nome": "v1 sem o ×N do lado do SKU",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "idsHtml(x.ln, x.p.resta)",
+   "para": "idsHtml(x.ln)"
+  },
+  {
+   "nome": "v2 o ×N sem o laranja",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(q > 1 ? ' sqtd-mais' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "v3 o todo bipado sem a borda verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"prod' + (pronto ? ' cheio' : '') + '\">'",
+   "para": "'<div class=\"prod\">'"
+  },
+  {
+   "nome": "v4 o número do completo sem o verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<span' + (pronto ? ' class=\"b\"' : '') + '>'",
+   "para": "<span>'"
+  },
+  {
+   "nome": "v5 o contador sem os bipados",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'>' + n + '</span>/' + x.p.resta",
+   "para": "'>' + x.p.resta + '</span>/' + x.p.resta"
+  },
+  {
+   "nome": "v6 a caixa sem o destaque",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"cxq\"><span class=\"cxi\">📦</span>'",
+   "para": "'<div class=\"cxq\">'"
   }
  ]
 }

@@ -151,8 +151,8 @@ preguiça ou pra ser mais rápido às vezes ele só digita a quantidade bipando 
 e sem o "É este": cada bipe do produto (o SKU, o EAN do pedido ou um do catálogo) conta uma peça; o da 📦 caixa (o GTIN da
 embalagem: a chave marcada `emb` no índice do catálogo — ⬜ a indexação ainda não marca, é o passo seguinte) conta as peças por
 caixa da posição ("Se ler da caixa, sucesso. Senão, vai ter que
-bipar as 10 vezes o código EAN do produto"); a tela mostra "Tirar N daqui" e "bipados k de N", e no último bipe a peça sai
-sozinha. "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. Os campos de bipar não chamam o teclado do
+bipar as 10 vezes o código EAN do produto"); a tela mostra o "k/N" e o ×N do lado do SKU, como a conferência do checkout ("fica
+mais fácil pro estoquista associar"), com a caixa em destaque, e no último bipe a peça sai sozinha. "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. Os campos de bipar não chamam o teclado do
 celular sozinhos. A lista que termina: "✅ Separação concluída com sucesso" e o OK; a concluída e o produto todo tirado ganham
 a borda verde.
 

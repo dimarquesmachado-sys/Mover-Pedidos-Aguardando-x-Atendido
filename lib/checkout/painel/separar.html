@@ -16,7 +16,8 @@
   · (passo 3b) a posição diz as 📦 caixas fechadas INTEIRAS a pegar e o que sai de uma caixa a abrir (a lista manda caixa
     inteira quando a solta não cobre o pedido — lib/galpao-separacao).
   · O bipe: 1) a etiqueta da posição; 2) o produto, UMA VEZ POR PEÇA (06/12 — o código de barras dele ou o SKU; o da 📦 caixa
-    conta a caixa inteira): a tela mostra "Tirar 5 daqui" e "bipados 3 de 5", e no último bipe a peça sai da posição sozinha.
+    conta a caixa inteira): a tela mostra "3/5" e o ×5 do lado do SKU, como a conferência do checkout, e no último bipe a peça
+    sai da posição sozinha.
     "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. A posição com outra pessoa (contando no 📍
     Mapeamento) pergunta antes de tirar ela. A lista que termina: "✅ Separação concluída com sucesso" e o OK.
   · (06/12) os campos de bipar não chamam o teclado do celular sozinhos: ele sobe quando a pessoa toca no campo.
@@ -86,13 +87,15 @@
   .qtd{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .prod .acoes{display:flex;flex-direction:column;gap:6px;flex:none}
   .prod .acoes button{min-height:38px;padding:6px 10px;font-size:13px}
-  /* (06/12) o que tirar e quantas já foram bipadas: grande, do lado do produto (no celular, na linha de baixo dele) */
-  .prod .conta{flex:none;text-align:right;line-height:1.2}
-  .tq{font-size:18px;font-weight:700;color:var(--girassol);white-space:nowrap}
-  .tq b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
-  .bq{font-size:15px;color:var(--calmo);white-space:nowrap}
-  .bq b{font-variant-numeric:tabular-nums}
-  .bq.tem{color:var(--confere);font-weight:700}
+  /* (06/12) como o item da conferência do checkout (o dono: "olha o checkout como é, tem um 0/5 … e um ×5 laranjinha/branco ao
+     lado do SKU … mesmo layout e cores parecido … fica mais fácil pro estoquista associar"): os bipados / o que tirar, grande,
+     do lado da foto (verde quando completou); o ×N do lado do SKU; e o produto todo bipado com a borda verde */
+  .prod .cnt{flex:none;font-size:30px;font-weight:800;min-width:76px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prod .cnt .b{color:var(--confere)}
+  .sqtd{color:#fde68a;font-weight:800;font-size:1.12em;font-family:ui-monospace,monospace;margin-left:2px}
+  .sqtd-mais{background:#b45309;color:#fff;padding:0 6px;border-radius:6px}
+  .prod.cheio{border:2px solid var(--confere);background:#15241a;border-radius:10px;padding:8px;margin:4px 0}
+  .prod.cheio+.prod{border-top:0}
   .concluida{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.8);display:flex;align-items:center;justify-content:center;padding:16px}
   /* (Codex #1150) muita coisa fora do WMS deixa o aviso mais alto que a tela: ele rola dentro dela (o OK sempre alcançável) */
   .concluida .ok-carta{background:var(--carta);border:2px solid var(--confere);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;text-align:center;max-height:100%;overflow-y:auto}
@@ -111,7 +114,10 @@
   .pos .ok{color:var(--confere);font-weight:700} .pos .nt{color:var(--pedido);font-weight:600}
   .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}   /* (a 📦 caixa master: na linha de baixo da posição) */
   .sem{margin:6px 0 0 58px;font-size:13px;color:var(--pedido)}
-  .cxq{font-size:13px;color:var(--girassol);margin-top:2px}   /* (no produto da posição: o que é caixa fechada e o que é de uma aberta) */
+  /* (no produto da posição: o que é caixa fechada e o que é de uma aberta) — 06/12, o dono: "se tiver que pegar caixa master, aí
+     sim, coloca a imagenzinha da caixa com um destaquezinho. Vai ser raro, mas sempre tem 1 ou outro de vez em quando" */
+  .cxq{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 9px 3px 5px;border-radius:8px;background:#3a2a10;border:1px solid var(--girassol);color:#ffe0a3;font-size:13px;font-weight:700;line-height:1.25}
+  .cxq .cxi{font-size:22px;line-height:1}
   .linha.pronta .nome{color:var(--calmo)}
   .fim{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
   .vazio{color:var(--calmo);padding:6px 0}
@@ -126,12 +132,16 @@
     .carta{padding:12px 10px;margin:10px 0}
     .pos,.sem{margin-left:0}
     .foto{width:42px;height:42px}
-    /* o que é do produto da posição numa linha só dele, embaixo (do lado, espremia o nome numa coluna de uma palavra): (06/12)
-       o "Tirar N daqui" debaixo do nome, e os botões (✓ Tirar, "Não tem aqui") na linha seguinte, lado a lado */
-    .prod{flex-wrap:wrap}
-    .prod .dados{flex:1 1 calc(100% - 60px)}
-    .prod .conta{flex:1 1 100%;text-align:left;padding-left:52px}
-    .prod .acoes{flex:1 1 100%;flex-direction:row}
+    /* o produto da posição no celular, como o item do checkout no celular: o nome em cima, a foto, o SKU (com o ×N) e o 0/N grande
+       na linha de baixo; os botões (✓ Tirar, "Não tem aqui") numa linha só deles, embaixo (do lado, espremiam o nome) */
+    .prod{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"n n n" "f i c" "x x x" "a a a";column-gap:10px;row-gap:4px}
+    .prod .foto{grid-area:f;align-self:start}
+    .prod .dados{display:contents}
+    .prod .nome{grid-area:n}
+    .prod .ids{grid-area:i;align-self:center}
+    .prod .cxq{grid-area:x;margin-top:0;justify-self:start}
+    .prod .cnt{grid-area:c;font-size:26px;min-width:62px;align-self:center}
+    .prod .acoes{grid-area:a;flex-direction:row;margin-top:4px}
   }
 </style>
 </head>
@@ -290,7 +300,8 @@ function guardarExtras(l){
 }
 const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
 function fotoHtml(ln){ const i = extraDe(ln).img; return i ? '<div class="foto" style="background-image:url(&quot;' + esc(i) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
-function idsHtml(ln){ return '<div class="ids">SKU ' + esc(ln.sku) + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
+/* `q` (o produto da posição): o ×N do lado do SKU, como no card do checkout */
+function idsHtml(ln, q){ return '<div class="ids">SKU ' + esc(ln.sku) + (q ? ' <span class="sqtd' + (q > 1 ? ' sqtd-mais' : '') + '">×' + q + '</span>' : '') + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
 /* 05/12 (passo 3b) — o que a lista diz da 📦 caixa master na posição, do que FALTA pegar nela (Codex #1147: depois de um bipe
    parcial, o que sobra; nunca o de quando a lista foi feita): as fechadas inteiras (falta ÷ peças por caixa) e o resto, de uma
    caixa a abrir */
@@ -403,9 +414,10 @@ function mostrarPosicao(){
     const kb = kbDe(x), sr = semResposta[kb], n = sr ? sr.q : (bipados[kb] || 0), cx = caixaTxt(x.p);
     /* o ✓ Tirar só aparece pra o que já foi todo bipado e não saiu (sem resposta, a pessoa na posição, o "Esperar") */
     const pronto = sr || n === x.p.resta;
-    return '<div class="prod">' + fotoHtml(x.ln) + '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln) +
-      (cx ? '<div class="cxq">' + esc(cx) + '</div>' : '') + '</div>' +
-      '<div class="conta"><div class="tq">Tirar <b>' + x.p.resta + '</b> daqui</div><div class="bq' + (n ? ' tem' : '') + '">bipados <b>' + n + '</b> de ' + x.p.resta + '</div></div>' +
+    return '<div class="prod' + (pronto ? ' cheio' : '') + '">' + fotoHtml(x.ln) +
+      '<div class="cnt" title="bipados / o que a lista manda tirar daqui"><span' + (pronto ? ' class="b"' : '') + '>' + n + '</span>/' + x.p.resta + '</div>' +
+      '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln, x.p.resta) +
+      (cx ? '<div class="cxq"><span class="cxi">📦</span>' + esc(cx.replace(/^📦 /, '')) + '</div>' : '') + '</div>' +
       '<div class="acoes">' + (pronto ? '<button type="button" class="principal" data-acao="tirar" data-i="' + i + '">✓ Tirar ' + (sr ? 'de novo' : 'os ' + n) + '</button>' : '') +
       '<button type="button" data-acao="nao-tem" data-i="' + i + '">Não tem aqui</button></div></div>';
   }).join('');
