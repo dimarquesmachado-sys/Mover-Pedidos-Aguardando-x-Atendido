@@ -36,6 +36,11 @@ assert.ok(HTML.includes('<nav class="atalhos" data-barra="galpao"') && HTML.incl
 assert.ok(tela.renderizar(marca, { admin: true }).includes('href="' + marca.PREFIXO + '/galpao-aprovar"'), 'o admin vê o ✅ Aprovar');
 assert.ok(HTML.includes('function botaoCamera(') && HTML.includes("botaoCamera($('fPos')); botaoCamera($('fProd'));"), 'a câmera do celular nos dois campos de bipar');
 assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /a marca da empresa não tem NOME/);
+/* (06/12) com o WMS, o 📋 Separar do painel abre direto esta tela: a consulta (por produto / por pedido) é o 🔎 das listas, que
+   volta pro painel com a gaveta aberta (scripts/teste-painel-separacao-wms.js) */
+{ const i = HTML.indexOf('<section class="carta" id="cartaListas">'), f = HTML.indexOf('</section>', i);
+  assert.ok(i > 0 && f > i, 'a carta das listas');
+  assert.strictEqual(HTML.slice(i, f).split('<a class="consulta" href="' + marca.PREFIXO + '/painel#separacao">🔎 Só consultar (por produto / pedido)</a>').length, 2, 'o 🔎 da consulta, nas listas, com o prefixo da empresa'); }
 /* o dono: "O Separar pode colocar no dropdown do layout no celular, q tem em mapeamento": no "opções" do celular de toda tela
    do WMS, logo depois do Mapeamento; na barra da tela larga, só nela mesma (acesa); e a página abre com a tela de entrar
    quando a sessão caiu, como as outras do menu */
@@ -132,6 +137,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   let t = montar({ rotas: {
     '/separar-listas': () => ({ ok: true, listas: [{ id: 'L0', criada_em: '2026-12-05T12:00:00Z', quem: 'beto', mkt: null, estado: 'aberta', aberta: true, pedidos: 2, produtos: 3, a_pegar: 4, sobras: 1, sobra_levada: null },
       { id: 'LX', criada_em: '2026-12-04T12:00:00Z', quem: 'ana', mkt: 'shopee', estado: 'concluida', aberta: false, encerrada: true, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0, sobras: 0, sobra_levada: 'L0' },
+      { id: 'LC', criada_em: '2026-12-04T11:00:00Z', quem: 'ana', mkt: 'tiktok', estado: 'cancelada', aberta: false, fechada_por: 'ana', pedidos: 4, produtos: 4, a_pegar: 0 },
       { id: 'LY', criada_em: '2026-12-04T10:00:00Z', quem: 'ana', mkt: 'ml', estado: 'concluida', aberta: false, fechada_por: 'beto', pedidos: 3, produtos: 2, a_pegar: 0 }] }),
     '/separacao-por-pedido': () => ({ ok: true, counts: { shopee: 1, ml: 2 } }),
   } });
@@ -144,7 +150,20 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* (06/12) o que faltou da encerrada: na nova, de quantas veio; na encerrada, que foi pra outra */
     assert.ok(h.includes('<b>4</b> pra pegar · + o que faltou de 1 lista encerrada · criada por beto') && h.includes('encerrada por ana · o que faltou foi pra outra lista · criada por ana'), h);
     /* (06/12) a concluída (tudo saiu): a borda verde; a encerrada não */
-    assert.ok(h.includes('<div class="uma fechada ok"><div class="dados"><div class="tit">✅ ') && h.includes('<span class="fim-ok">concluída</span> por beto') && (h.match(/ ok"/g) || []).length === 1, 'a concluída em verde, só ela'); }
+    assert.ok(h.includes('<div class="uma fechada ok"><div class="dados"><div class="tit">✅ ') && h.includes('<span class="fim-ok">concluída</span> por beto') && (h.match(/ ok"/g) || []).length === 1, 'a concluída em verde, só ela');
+    /* (06/12) a cancelada não aparece — o dono: "só polui, ja q nao da pra abrir nem ver mais nada dela" */
+    assert.ok(!h.includes('TikTok') && !h.includes('cancelada') && !h.includes('4 pedido(s)') && (h.match(/<div class="uma/g) || []).length === 3, 'a cancelada, fora'); }
+  /* (06/12) e não toma o lugar das fechadas: as 8 mais novas são as 8 que não foram canceladas */
+  { const fech = (i, estado) => ({ id: 'F' + i, criada_em: '2026-12-0' + (i < 9 ? 4 : 3) + 'T' + String(10 + (i % 10)).padStart(2, '0') + ':00:00Z', quem: 'ana', mkt: 'q' + i, estado, aberta: false, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0 });
+    const t2 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => fech(i, 'cancelada')).concat([9, 10, 11, 12, 13, 14, 15, 16, 17].map((i) => fech(i, 'concluida'))) }),
+      '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
+    await folga();
+    const h = t2.el('listas').innerHTML;
+    assert.deepStrictEqual([...h.matchAll(/ · (q\d+)<\/div>/g)].map((m) => m[1]), ['q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15', 'q16'], 'as 8 fechadas, sem as canceladas');
+    assert.ok(h.includes('<div class="vazio">Nenhuma lista aberta.</div>'), h);
+    const t3 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [fech(1, 'cancelada')] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
+    await folga();
+    assert.strictEqual(t3.el('listas').innerHTML, '<div class="vazio">Nenhuma lista aberta.</div>', 'só canceladas: nenhuma aberta, e nada mais'); }
   /* criar: nada pra separar */
   t.rotas['/separar-criar'] = () => ({ _st: 409, ok: false, vazio: true, erro: 'os pedidos da fila já estão em outra lista' });
   t.el('fMkt').value = 'ml';

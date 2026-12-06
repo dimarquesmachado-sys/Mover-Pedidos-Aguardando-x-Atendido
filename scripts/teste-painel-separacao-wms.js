@@ -9,7 +9,9 @@
    B. WMS ligado: as posições do WMS com a quantidade no lugar do local velho do Bling; sem posição ("sem WMS"), sem resposta
       ("WMS ?"); o "sem local" conta pelas do WMS; a consulta vai uma vez, sem repetidos e sem o "(sem SKU)"; o aviso "só
       consulta" com o 📍 Pela posição e o 🖨️ Imprimir escondido;
-   C. WMS desligado (a AMB): a célula de antes, sem consulta, sem aviso, com o Imprimir. */
+   C. WMS desligado (a AMB): a célula de antes, sem consulta, sem aviso, com o Imprimir.
+   (06/12) com o WMS, o 📋 Separar do alto abre direto o 📍 Pela posição; o 🔎 da tela do Separar volta com #separacao e a
+   gaveta (a consulta) abre. Sem o WMS, o 📋 Separar de antes. */
 const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
@@ -31,6 +33,11 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(modelo.indexOf('/*{{PAINEL_SEPARACAO_WMS}}*/') > modelo.indexOf('/*{{PAINEL_ATUALIZA}}*/') && modelo.indexOf('/*{{PAINEL_SEPARACAO_WMS}}*/') < modelo.indexOf('async function carregarLista(){'), 'logo depois do PAINEL_ATUALIZA, antes do carregarLista');
   assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
   assert.ok(h.indexOf('let sepPosWms = null') > h.indexOf('const WMS_LIGADO = true;') && h.indexOf('let sepPosWms = null') > h.indexOf('<aside class="sep" id="sep">'), 'o trecho roda depois da constante do WMS e da gaveta');
+  /* (06/12) o 📋 Separar do alto que o trecho procura: um só, na barra de ferramentas */
+  { const i = h.indexOf('<div class="sbtools">'), f = h.indexOf('</div>', i);
+    assert.ok(i > 0 && f > i && h.split('<div class="sbtools">').length === 2, 'a barra de ferramentas, uma');
+    assert.ok(h.slice(i, f).includes('<button class="btn sec sm" onclick="abrirSeparacao()" title="lista de produtos a separar (somados por SKU)">📋 Separar</button>') && modelo.split('onclick="abrirSeparacao()"').length === 2, 'o 📋 Separar dentro dela, um só');
+    assert.ok(h.indexOf('let sepPosWms = null') > f, 'o trecho roda depois dele'); }
   /* as duas gavetas: as posições antes de desenhar, e a célula do local por ele */
   for (const [trecho, oq] of [
     ["    sepData = d; await carregarPosWms((d.linhas||[]).map(l=>l.sku));", 'por produto: carrega as posições'],
@@ -47,17 +54,22 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(!/l\.loc\?esc\(l\.loc\)|it\.loc\?esc\(it\.loc\)/.test(prod + ped), 'nenhuma célula com o local velho direto'); }
 
   /* o trecho executado: o documento de mentira com a gaveta (o rodapé com o Imprimir e as visões) */
-  function rodar(lig, resposta) {
-    const chamadas = [], inserido = [];
+  /* (06/12) o 📋 Separar do alto (`separar`) e o endereço do painel (`hash`: o #separacao, vindo do 🔎 da tela do Separar) */
+  function rodar(lig, resposta, hash) {
+    const chamadas = [], inserido = [], gaveta = [], trocas = [], depois = [];
     const imprimir = { style: { display: '' } };
+    const separar = { title: 'lista de produtos a separar (somados por SKU)', onclick: 'o de antes' };
     const sepviews = { insertAdjacentHTML: (onde, html) => inserido.push([onde, html]) };
-    const document = { querySelector: (s) => (s === '#sep .sepfoot button[onclick="imprimirSeparacao()"]' ? imprimir : s === '#sep .sepviews' ? sepviews : null) };
+    const document = { querySelector: (s) => (s === '#sep .sepfoot button[onclick="imprimirSeparacao()"]' ? imprimir : s === '#sep .sepviews' ? sepviews
+      : s === '.sbtools button[onclick="abrirSeparacao()"]' ? separar : null) };
+    const location = { href: marca.PREFIXO + '/painel' + (hash || ''), pathname: marca.PREFIXO + '/painel', search: '?x=1', hash: hash || '' };
+    const history = { replaceState: (a, b, u) => trocas.push(u) };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const postJson = async (u, o) => { chamadas.push([u, o]); if (resposta === 'sem-rede') throw new Error('Failed to fetch'); return typeof resposta === 'function' ? resposta(o) : resposta; };
-    const caixa = { document, esc, postJson, console, Set, Array, Object, String };
+    const caixa = { document, esc, postJson, console, Set, Array, Object, String, location, history, setTimeout: (f) => depois.push(f), abrirSeparacao: () => gaveta.push('abriu') };
     vm.createContext(caixa);
     vm.runInContext('const WMS_LIGADO = ' + lig + ';\n' + comPrefixo + '\nthis.carregarPosWms = carregarPosWms; this.locSepHtml = locSepHtml; this.temLocSep = temLocSep;', caixa);
-    return { caixa, chamadas, inserido, imprimir };
+    return { caixa, chamadas, inserido, imprimir, separar, location, gaveta, trocas, depois };
   }
 
   /* ═══ B — WMS ligado ═══ */
@@ -92,6 +104,21 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     t = rodar(true, (o) => (++n === 2 ? { ok: false, erro: 'falhou no 2º' } : { ok: true, posicoes: Object.fromEntries(o.skus.map((k) => [k, [{ endereco: 'A-01-01-01', qtd: 1 }]])) }));
     await t.caixa.carregarPosWms(muitos);
     assert.deepStrictEqual([t.chamadas.length, t.caixa.temLocSep({ sku: 'S0' }), t.caixa.locSepHtml({ sku: 'S0' }, 'loc')], [2, false, '<div class="loc vazia" title="não consegui ler as posições do WMS: falhou no 2º">WMS ?</div>'], 'o lote que falha: "WMS ?" em tudo, com o porquê'); }
+  /* (06/12) o 📋 Separar do alto abre direto o 📍 Pela posição — o dono: "Acho q ja pode abrir direto entao"; sem o #separacao,
+     a gaveta não abre sozinha */
+  t = rodar(true, { ok: true, posicoes: {} });
+  assert.strictEqual(typeof t.separar.onclick, 'function', 'o clique do 📋 Separar é outro');
+  t.separar.onclick();
+  assert.deepStrictEqual([t.location.href, t.separar.title, t.gaveta.length, t.depois.length, t.trocas.length],
+    [marca.PREFIXO + '/separar', 'separar pela posição: a lista diz de qual posição tirar cada peça', 0, 0, 0], 'vai pra tela do Separar; a gaveta, não');
+  /* o 🔎 da tela do Separar (#separacao): a gaveta abre — depois do script inteiro, não na hora —, e o #separacao sai do endereço */
+  t = rodar(true, { ok: true, posicoes: {} }, '#separacao');
+  assert.deepStrictEqual([t.gaveta.length, t.trocas, t.depois.length], [0, [marca.PREFIXO + '/painel?x=1'], 1], 'pra depois, e o endereço sem o #separacao');
+  t.depois[0]();
+  assert.deepStrictEqual(t.gaveta, ['abriu'], 'a gaveta (a consulta) abre');
+  t = rodar(true, { ok: true, posicoes: {} }, '#outra');
+  assert.deepStrictEqual([t.gaveta.length, t.trocas.length, t.depois.length], [0, 0, 0], 'outro # no endereço: nada');
+
   /* a carga nova esquece a de antes (a gaveta de outro filtro não mostra a posição velha) */
   t = rodar(true, { ok: true, posicoes: { A: [{ endereco: 'A-01-01-01', qtd: 1 }] } });
   await t.caixa.carregarPosWms(['A']);
@@ -105,11 +132,14 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   t = rodar(false, { ok: true, posicoes: { A: [{ endereco: 'A-01-01-01', qtd: 1 }] } });
   await t.caixa.carregarPosWms(['A']);
   assert.deepStrictEqual([t.chamadas.length, t.imprimir.style.display, t.inserido.length], [0, '', 0], 'sem consulta, com o Imprimir, sem aviso');
+  /* (06/12) o 📋 Separar abre a gaveta, como sempre (a AMB não tem a tela do Separar); o #separacao não faz nada */
+  t = rodar(false, { ok: true, posicoes: {} }, '#separacao');
+  assert.deepStrictEqual([t.separar.onclick, t.separar.title, t.gaveta.length, t.trocas.length, t.depois.length], ['o de antes', 'lista de produtos a separar (somados por SKU)', 0, 0, 0], 'o 📋 Separar de antes');
   assert.deepStrictEqual([t.caixa.locSepHtml({ sku: 'A', loc: 'PRAT <9>' }, 'loc'), t.caixa.locSepHtml({ sku: 'A', loc: '' }, 'loc'), t.caixa.locSepHtml({ sku: 'A', loc: 'P1' }, 'l'), t.caixa.locSepHtml({ sku: 'A' }, 'l')],
     ['<div class="loc">PRAT &lt;9&gt;</div>', '<div class="loc vazia">—</div>', '<div class="l">P1</div>', '<div class="l vazia">—</div>'], 'a célula de antes, com o local do Bling');
   assert.deepStrictEqual([t.caixa.temLocSep({ loc: 'P1' }), t.caixa.temLocSep({ loc: '' })], [true, false]);
   assert.ok(hAmb.includes('const WMS_LIGADO = false;') && hAmb.includes('<button class="btn" onclick="imprimirSeparacao()">🖨️ Imprimir</button>'), 'a AMB: o WMS desligado e o Imprimir no painel');
 
   _fim = true;
-  console.log('ok — a 📋 Lista de Separação do painel com o WMS: só consulta, com as posições do WMS e a quantidade (sem posição, "sem WMS"; sem resposta, "WMS ?"), o aviso apontando o 📍 Pela posição e sem o Imprimir; a AMB como era');
+  console.log('ok — a 📋 Lista de Separação do painel com o WMS: só consulta, com as posições do WMS e a quantidade (sem posição, "sem WMS"; sem resposta, "WMS ?"), o aviso apontando o 📍 Pela posição e sem o Imprimir; o 📋 Separar direto no 📍 Pela posição e o #separacao abrindo a gaveta; a AMB como era');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -25,6 +25,8 @@
     mostra só ela; a parte que acaba avisa (a lista continua com as outras).
   · (06/12, b3 2ª parte) a 📦 caixa aberta pela lista é fechada na hora: quantas tinha (só ela ou todas da posição) e as que
     sobraram pra posição das soltas, bipada — a tela fica nela até fechar.
+  · (06/12) com o WMS, o 📋 Separar do painel abre direto aqui; a consulta (por produto / por pedido) é o 🔎 das listas, que
+    abre a gaveta do painel. As canceladas não aparecem nas listas (não dá pra abrir nem ver mais nada delas).
 -->
 <style>
   :root{
@@ -46,6 +48,7 @@
   .top .empresa{font-size:14px;color:var(--calmo)}
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
   .carta h2{font-size:16px;margin:0 0 10px}
+  .consulta{display:inline-block;margin:-4px 0 10px;font-size:14px;color:var(--girassol);text-decoration:none}
   button,select,input{font:inherit}
   button{font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
@@ -200,6 +203,7 @@
   <!-- as listas: criar uma com os pedidos de hoje, abrir uma aberta -->
   <section class="carta" id="cartaListas">
     <h2>Listas de separação</h2>
+    <a class="consulta" href="{{PREFIXO}}/painel#separacao">🔎 Só consultar (por produto / pedido)</a>
     <div class="nova">
       <label for="fMkt">Pedidos da separação de hoje<select id="fMkt"><option value="">Todos os marketplaces</option></select></label>
       <label for="fPartes">Dividir entre<select id="fPartes"><option value="1">1 estoquista (a lista inteira)</option><option value="2">2 estoquistas</option><option value="3">3 estoquistas</option></select></label>
@@ -292,7 +296,8 @@ const extras = {};   /* sku → { img, loc_bling, codigos, caixa } — a lista i
 const bipados = {}, lidoDe = {};
 
 function htmlDasListas(listas){
-  const abertas = listas.filter((l) => l.aberta), outras = listas.filter((l) => !l.aberta).slice(0, 8);
+  /* (06/12) a cancelada não aparece: o dono — "só polui, ja q nao da pra abrir nem ver mais nada dela" */
+  const abertas = listas.filter((l) => l.aberta), outras = listas.filter((l) => !l.aberta && l.estado !== 'cancelada').slice(0, 8);
   /* (a concluída — não a encerrada nem a cancelada: tudo saiu): a borda verde */
   const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;
   const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + (ok(l) ? ' ok' : '') + '"><div class="dados"><div class="tit">' + (ok(l) ? '✅ ' : '') + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +

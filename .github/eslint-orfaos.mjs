@@ -152,9 +152,10 @@ export default [
     files: [PAINEL_ATUALIZA],
     languageOptions: { globals: { $: "readonly", pedidoAtual: "readonly", modalAberto: "readonly", PAINEL_VERSAO: "readonly" } }
   },
-  { // 06/12: o trecho da 📋 Lista de Separação com o WMS usa o que o painel declara (a chave do WMS, o post e o escape)
+  { // 06/12: o trecho da 📋 Lista de Separação com o WMS usa o que o painel declara (a chave do WMS, o post e o escape; e o abrir
+    // da gaveta, que o #separacao chama)
     files: [PAINEL_SEPARACAO_WMS],
-    languageOptions: { globals: { WMS_LIGADO: "readonly", postJson: "readonly", esc: "readonly" } }
+    languageOptions: { globals: { WMS_LIGADO: "readonly", postJson: "readonly", esc: "readonly", abrirSeparacao: "readonly" } }
   },
   { // a seleção padrão vem do checkout; no mapeamento o botão sempre passa o próprio produto
     files: [ETIQUETA_PRODUTO],

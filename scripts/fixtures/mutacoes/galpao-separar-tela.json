@@ -837,6 +837,30 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 8px;margin:8px -10px}",
    "para": "  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px;margin:8px 0}"
+  },
+  {
+   "nome": "c1 a cancelada nas listas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "listas.filter((l) => !l.aberta && l.estado !== 'cancelada').slice(0, 8)",
+   "para": "listas.filter((l) => !l.aberta).slice(0, 8)"
+  },
+  {
+   "nome": "c2 a cancelada tira o lugar das fechadas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "listas.filter((l) => !l.aberta && l.estado !== 'cancelada').slice(0, 8)",
+   "para": "listas.filter((l) => !l.aberta).slice(0, 8).filter((l) => l.estado !== 'cancelada')"
+  },
+  {
+   "nome": "c3 a consulta sem abrir a gaveta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<a class=\"consulta\" href=\"{{PREFIXO}}/painel#separacao\">",
+   "para": "<a class=\"consulta\" href=\"{{PREFIXO}}/painel\">"
+  },
+  {
+   "nome": "c4 sem o 🔎 da consulta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    <a class=\"consulta\" href=\"{{PREFIXO}}/painel#separacao\">🔎 Só consultar (por produto / pedido)</a>\n",
+   "para": ""
   }
  ]
 }
