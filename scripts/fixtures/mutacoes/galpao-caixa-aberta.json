@@ -33,7 +33,7 @@
   {
    "nome": "e5 a posição que mudou fecha assim mesmo",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (!it || it.master === true || !(fechadas >= 0) || !Number.isInteger(fechadas)) return",
+   "de": "    if (!it || it.master === true || !sepEm || String(it.contado_em || '') > sepEm || !(fechadas >= 0) || !Number.isInteger(fechadas)) return",
    "para": "    if (!it) return"
   },
   {
@@ -275,6 +275,48 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  if (segurarNaCaixa()) return;   /* (06/12: a caixa aberta antes de outra posição) */",
    "para": ""
+  },
+  {
+   "nome": "c1 (Codex #1156) a posição mexida depois do bipe fecha assim mesmo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || !sepEm || String(it.contado_em || '') > sepEm || !(fechadas",
+   "para": " || !(fechadas"
+  },
+  {
+   "nome": "c2 (Codex #1156) a posição vazia sem a foto do Bling",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        z.push(Object.assign({ endereco }, copia(it.ref), contaDoZero({ defeito: false })));\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 (Codex #1156) as outras listas não contam as caixas novas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (r.ok && !r.ja_fechada && r.por_caixa && r.por_caixa !== p.por_caixa) for (const q of outras) q.por_caixa = r.por_caixa;",
+   "para": ""
+  },
+  {
+   "nome": "c4 (Codex #1156) 'todas' com outra lista já tirando dali",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (o.todas === true && outras.some((q) => q.pegou > 0)) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "c5 (Codex #1156) a outra lista que nem começou recusa o 'todas'",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "outras.some((q) => q.pegou > 0)",
+   "para": "outras.some((q) => q.pegou >= 0)"
+  },
+  {
+   "nome": "c6 (Codex #1156) a lista que não gravou responde a nova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!gravar(d, agora)) return Object.assign(feito, { lista: antes,",
+   "para": "    if (!gravar(d, agora)) return Object.assign(feito, { lista: resumoDaLista(l),"
+  },
+  {
+   "nome": "c7 (Codex #1156) a hora do primeiro bipe, não a do último",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "e && typeof e.em === 'string' && e.em > m ? e.em : m",
+   "para": "e && typeof e.em === 'string' && !m ? e.em : m"
   }
  ]
 }
