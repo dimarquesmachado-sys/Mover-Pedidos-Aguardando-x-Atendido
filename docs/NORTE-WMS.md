@@ -22,7 +22,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ⬜ |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | ⬜ |
-| 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ⬜ |
+| 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
@@ -33,8 +33,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 - **Dividir a lista** (passo 9, 06/12): "E quando tiver 2 estoquistas bipando, dá pra criar lista de separação por estoquista?
   O sistema vê metade pra um, tipo rua A pro Adriano, e metade pra outro pegar na rua B e rua C?"; e, depois: "Dividir a lista
   em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra cada um no começo do dia ir pegando um pouco. Mas isso mais pra
-  frente". Hoje cada um cria a sua (o pedido entra numa lista só; dá pra separar pelo filtro de marketplace); a conferência do
-  checkout junta cada pedido no fim, como já é.
+  frente". ✅ (06/12, o dono escolheu este passo): ao criar, "Dividir entre 1, 2 ou 3 estoquistas". É uma lista só (o pedido
+  continua numa lista só), em partes: cada parte é um trecho do galpão na ordem de andar — as posições por igual, com o corte
+  puxado pra troca de rua quando ela está perto (rua A pra um, B e C pro outro). Ao abrir, cada um pega a sua parte (fica dito
+  quem; não tranca) e a tela mostra só ela: a lista, as próximas, a caixa aberta dela; a etiqueta de outra parte diz de quem é.
+  O que ficou fora do WMS vai com a parte 1. A parte que acaba avisa ("✅ Sua parte terminou"); a lista conclui quando todas
+  acabam. "Ver a lista inteira" mostra tudo, como a não dividida. A conferência do checkout junta cada pedido no fim, como já é.
 - **Tarefas pendentes do estoquista** (passo 8, 05/12): "é bom termos um botão de tarefas pendentes no checkout pro
   estoquista, e q sempre q fique sem pedidos na tela ou no fim do dia, algum racional pra pensarmos, aparecer pro estoquista
   se mexer e agilizar aquela tarefa, acabando com ociosidade dele. Seja pra recontar, seja pra movimentar algo, onde fique

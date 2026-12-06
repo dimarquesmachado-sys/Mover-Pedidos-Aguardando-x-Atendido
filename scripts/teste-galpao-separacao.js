@@ -21,6 +21,8 @@
         pego serve primeiro a quem já saiu), nunca o que ficou sem posição; o marketplace; cancelar a nova solta o resto de novo;
         a encerrada da nova também devolve (a corrente);
      J. (06/12) o que as listas já tiraram pros pedidos que ainda estão na fila (separadoDaFila — a aprovação desconta);
+     P. (06/12, passo 9) a lista DIVIDIDA entre 2 ou 3 estoquistas: os trechos (as paradas por igual, o corte na troca de rua),
+        a parte de cada posição, pegar uma parte, o que falta em cada;
      X. (06/12, b3 2ª parte) a 📦 CAIXA ABERTA pela lista é fechada na hora: quantas tinha (só ela, ou todas da posição), as
         que sobraram pra posição das soltas, a marca de volta na master — e a lista só conclui depois. */
 const assert = require('assert');
@@ -948,5 +950,51 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   r = fechar(sX, L, { tinha: 10, para: 'X-01-01-05' });
   eX.soltar('CXA');
   assert.deepStrictEqual([r.ok, r.travado, r.st, onde(eX)], [false, true, 409, ['X-01-01-02:27']]); }
+
+/* ═══ P — (06/12, passo 9) A LISTA DIVIDIDA. O dono: "quando tiver 2 estoquistas bipando, dá pra criar lista de separação por
+   estoquista? O sistema vê metade pra um, tipo rua A pro Adriano, e metade pra outro pegar na rua B e rua C?"; "Dividir a lista
+   em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra cada um no começo do dia ir pegando um pouco" ═══ */
+{ /* os trechos: as paradas por igual; o corte puxado pra troca de rua quando ela está perto; nunca mais partes que paradas */
+  const cortes = (ps, n) => GS.cortarEmPartes(ps, n).map((x) => x.de);
+  assert.deepStrictEqual(cortes(['A-01-01-01', 'A-01-02-01', 'A-02-01-01', 'B-01-01-01', 'B-01-02-01', 'C-01-01-01'], 2), ['A-01-01-01', 'B-01-01-01'], 'rua A | ruas B e C (o caso do dono)');
+  assert.deepStrictEqual(cortes(['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06', 'B-01', 'B-02'], 2), ['A-01', 'A-05'], 'a troca de rua longe do meio: o meio (as paradas por igual)');
+  assert.deepStrictEqual(cortes(['A-01', 'A-02', 'A-03', 'B-01', 'B-02', 'B-03', 'C-01', 'C-02', 'C-03'], 3), ['A-01', 'B-01', 'C-01']);
+  assert.deepStrictEqual(cortes(['A-01', 'A-02', 'A-03', 'B-01', 'B-02', 'B-03', 'B-04', 'B-05'], 2), ['A-01', 'B-01'], 'o meio (B-02) puxado pra troca de rua do lado (B-01)');
+  assert.deepStrictEqual(cortes(['B-01', 'A-02', 'A-01', 'A-01'], 2), ['A-01', 'A-02'], '(em ordem, sem repetir: 3 paradas)');
+  assert.deepStrictEqual([cortes(['A-01', 'A-02'], 3), cortes(['A-01'], 2), cortes([], 3), cortes(['A-01', 'A-02', 'A-03'], 1)], [['A-01', 'A-02'], [], [], []], 'parte só onde tem parada');
+  assert.deepStrictEqual([GS.parteDe({ partes: [{ de: 'A-01' }, { de: 'B-01' }, { de: 'C-01' }] }, 'A-09'), GS.parteDe({ partes: [{ de: 'A-01' }, { de: 'B-01' }, { de: 'C-01' }] }, 'B-01'), GS.parteDe({ partes: [{ de: 'A-01' }, { de: 'B-01' }, { de: 'C-01' }] }, 'Z-01'), GS.parteDe({}, 'B-01'), GS.parteDe({ partes: [{ de: 'B-01' }, { de: 'C-01' }] }, 'A-01')],
+    [1, 2, 3, 1, 1], 'a parte de cada posição (a de antes do 1º trecho: a 1)');
+  /* a lista dividida em 2: a rua P pra um, a Q pra outro; o que ficou fora do WMS, na parte 1 */
+  const eP = GE.criar({ arquivo: path.join(dir, 'p-estoque.json') }), arqP = path.join(dir, 'p-separacao.json');
+  const sP = GS.criar({ arquivo: arqP, estoque: eP, ehDefeito });
+  for (const [end, sku, q] of [['P-01-01-01', 'PA', 5], ['P-01-01-01', 'PE', 5], ['P-01-02-01', 'PB', 5], ['Q-01-01-01', 'PC', 5], ['Q-02-01-01', 'PD', 5], ['Q-02-02-01', 'PA', 5]]) ok(eP.definir({ endereco: end, sku, qtd: q, quem: 'joao', agora: agora() }));
+  const ruins = ['4', 0, 'x', 1.5].map((n) => sP.criarLista({ pedidos: [ped(1901, [{ sku: 'PA', qtd: 1 }])], partes: n, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(ruins.map((x) => [x.ok, x.erro]), Array(4).fill([false, 'dividir em 1, 2 ou 3 partes']), 'nada foi criado');
+  let r = ok(sP.criarLista({ pedidos: [ped(1901, [{ sku: 'PA', qtd: 7 }, { sku: 'PB', qtd: 2 }, { sku: 'PE', qtd: 1 }]), ped(1902, [{ sku: 'PC', qtd: 1 }, { sku: 'PD', qtd: 3 }, { sku: 'SEMPOS', qtd: 1 }])], partes: 2, quem: 'ana', agora: agora() }));
+  const LP = r.lista;
+  assert.deepStrictEqual(LP.partes, [{ n: 1, de: 'P-01-01-01', ate: 'P-01-02-01', quem: null, em: null, posicoes: 2, a_pegar: 8, caixas_abertas: 0 }, { n: 2, de: 'Q-01-01-01', ate: 'Q-02-02-01', quem: null, em: null, posicoes: 3, a_pegar: 6, caixas_abertas: 0 }],
+    'rua P | rua Q: o trecho, as posições (a de dois produtos conta uma) e o que falta em cada');
+  assert.deepStrictEqual(LP.linhas.map((ln) => ln.sku + ':' + ln.pegar.map((p) => p.endereco + '/' + p.parte).join(',')), ['PA:P-01-01-01/1,Q-02-02-01/2', 'PE:P-01-01-01/1', 'PB:P-01-02-01/1', 'PC:Q-01-01-01/2', 'PD:Q-02-01-01/2', 'SEMPOS:'], 'cada posição com a parte dela (o produto de duas, nas duas)');
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(arqP, 'utf8')).listas[LP.id].partes, [{ de: 'P-01-01-01' }, { de: 'Q-01-01-01' }], 'no arquivo: só o começo de cada trecho');
+  /* em 1 (ou sem dizer): sem partes, como sempre */
+  r = ok(sP.criarLista({ pedidos: [ped(1903, [{ sku: 'PB', qtd: 1 }])], partes: 1, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(['partes' in r.lista, r.lista.linhas[0].pegar[0].parte], [false, undefined]);
+  /* pegar uma parte: fica dito quem (não tranca — outra pessoa pega a mesma); a parte que não existe, a lista fechada */
+  r = ok(sP.pegarParte({ id: LP.id, parte: 2, quem: 'beto', agora: agora() }));
+  assert.deepStrictEqual([r.lista.partes[1].quem, !!r.lista.partes[1].em, r.lista.partes[0].quem], ['beto', true, null]);
+  r = ok(sP.pegarParte({ id: LP.id, parte: '2', quem: 'carla', agora: agora() }));
+  assert.strictEqual(r.lista.partes[1].quem, 'carla', 'a última que pegou');
+  assert.deepStrictEqual([sP.pegarParte({ id: LP.id, parte: 3, quem: 'x' }), sP.pegarParte({ id: LP.id, parte: 0, quem: 'x' }), sP.pegarParte({ id: 'nao-existe', parte: 1, quem: 'x' }), sP.pegarParte({ id: r.lista.id === LP.id ? 'z' : 'z', parte: 1 })].map((x) => [x.ok, x.st]),
+    [[false, 400], [false, 400], [false, 404], [false, 404]]);
+  /* a peça sai: o que falta na parte dela diminui; o "não tem aqui" que manda pra outra posição: a parte é a do trecho dela */
+  r = ok(sP.bipar({ id: LP.id, endereco: 'P-01-01-01', sku: 'PA', qtd: 2, envio: 'bip-part-0001', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(r.lista.partes.map((x) => x.a_pegar), [6, 6]);
+  ok(eP.definir({ endereco: 'Q-03-01-01', sku: 'PB', qtd: 4, quem: 'joao', agora: agora() }));
+  r = ok(sP.naoTem({ id: LP.id, endereco: 'P-01-02-01', sku: 'PB', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.linhas.find((ln) => ln.sku === 'PB').pegar.map((p) => p.endereco + '/' + p.parte), r.lista.partes.map((x) => [x.posicoes, x.a_pegar])],
+    [['P-01-02-01/1', 'Q-03-01-01/2'], [[2, 4], [4, 8]]], 'o que não tinha na parte 1 foi pra uma posição da parte 2');
+  /* pegar a parte de uma lista que acabou: não */
+  for (const [end, sku, q, e] of [['P-01-01-01', 'PE', 1, 'bip-part-0007'], ['P-01-01-01', 'PA', 3, 'bip-part-0002'], ['Q-02-02-01', 'PA', 2, 'bip-part-0003'], ['Q-01-01-01', 'PC', 1, 'bip-part-0004'], ['Q-02-01-01', 'PD', 3, 'bip-part-0005'], ['Q-03-01-01', 'PB', 2, 'bip-part-0006']]) r = ok(sP.bipar({ id: LP.id, endereco: end, sku, qtd: q, envio: e, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.estado, r.lista.partes.map((x) => x.a_pegar), sP.pegarParte({ id: LP.id, parte: 1, quem: 'x' }).st], ['concluida', [0, 0], 409], 'as duas partes acabaram: a lista concluiu'); }
 
 console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente), a 📦 caixa aberta fechada na hora (só ela ou todas da posição, as soltas na posição delas, a lista conclui depois) e o arquivo ilegível');

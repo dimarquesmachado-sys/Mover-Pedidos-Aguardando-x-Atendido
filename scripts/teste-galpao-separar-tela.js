@@ -12,6 +12,9 @@
       aviso e o OK), os campos sem o teclado do celular;
    D. "não tem aqui" (com o que já foi bipado saindo antes), encerrar, cancelar, a sessão que caiu;
    E. o painel: o 📍 Pela posição na gaveta da 📋 Lista de Separação, só com o WMS ligado;
+   P. (06/12, passo 9) a lista dividida: criar em 2 ou 3, a parte a escolher (o trecho, o que falta, com quem), a tela só com a
+      parte pegada (a etiqueta de outra parte diz de quem é), trocar, a lista inteira, a parte que acabou, o #lista=…&parte= e a
+      caixa aberta de outra parte que não segura;
    X. (06/12, b3 2ª parte) a 📦 caixa aberta pela lista: o passo que segura a tela (quantas tinha — só esta ou todas da posição —,
       as que sobraram pra posição das soltas, bipada; sem sobra, o Pronto), o mesmo envio sem resposta, e a trava (outra
       posição, o ← Listas e o voltar do celular não vão; recarregar não solta). */
@@ -58,7 +61,7 @@ class El {
 function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [];
   const el = (id) => els[id] || (els[id] = new El(id));
-  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
+  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
   let ouvClique = null;
   const rotas = Object.assign({}, opc.rotas);
   const fetch = async (u, op2) => {
@@ -671,6 +674,69 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.deepStrictEqual([vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], '17895555555552'), vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], '7895555555555'), vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], 'p2'), vm.runInContext('codigoDe', tc.caixa)(LC.linhas[1], '789')], ['caixa', 'peca', 'peca', null]);
     assert.ok(HTML.includes('  .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}') && HTML.includes('  .cxq{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 9px 3px 5px;border-radius:8px;background:#3a2a10;border:1px solid var(--girassol);') && HTML.includes('  .cxq .cxi{font-size:22px;line-height:1}'),
       'o 📦 na linha de baixo da posição, na cor de destaque; no produto da posição, a caixa grande num destaque (o dono: "a imagenzinha da caixa com um destaquezinho")'); }
+
+  /* ═══ P — (06/12, passo 9) A LISTA DIVIDIDA. O dono: "Dividir a lista em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra
+     cada um no começo do dia ir pegando um pouco" ═══ */
+  { const comPartes = (o, quem2) => { const l = LISTA(o); for (const ln of l.linhas) for (const p of ln.pegar) p.parte = p.endereco === 'B-01-01-01' ? 2 : 1;
+      l.partes = [{ n: 1, de: 'A-01-01-01', ate: 'A-01-01-01', quem: 'ana', em: '2026-12-05T13:01:00Z', posicoes: 1, a_pegar: 4, caixas_abertas: 0 },
+        { n: 2, de: 'B-01-01-01', ate: 'B-01-01-01', quem: quem2 || null, em: null, posicoes: 1, a_pegar: l.linhas[0].pegar[1].resta, caixas_abertas: 0 }];
+      return l; };
+    let partePedida = null, depois = null;
+    const rotas = { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-lista': () => ({ ok: true, lista: comPartes() }), '/localizacao-ver': ver,
+      '/separar-parte': (p) => { partePedida = p.corpo; return { ok: true, lista: semExtras(comPartes({}, 'beto')) }; }, '/separar-bipar': () => depois };
+    const tp = montar({ hash: '#lista=L1', rotas });
+    await folga();
+    const pt = () => tp.el('partes').innerHTML;
+    assert.deepStrictEqual([tp.el('partes').hidden, tp.el('bipe').hidden, tp.el('linhas').hidden, tp.el('listaParte').hidden], [false, true, true, true], 'aberta sem parte: a pergunta (qual é a sua)');
+    assert.ok(pt().includes('Esta lista está dividida em 2 partes — qual é a sua?') && pt().includes('Parte 1 · <span class="nw">A-01-01-01</span>') && /1 posição · <b>4<\/b> pra pegar · \+ o que está fora do WMS · com <b>ana<\/b>/.test(pt()) &&
+      pt().includes('data-acao="parte" data-n="2">Pegar</button>') && pt().includes('data-acao="parte" data-n="0">Ver a lista inteira</button>') && !/Parte 2[^]*com <b>/.test(pt()), pt());
+    tp.clicar({ acao: 'parte', n: '2' }); await folga();
+    assert.deepStrictEqual([partePedida, tp.el('partes').hidden, tp.el('bipe').hidden, tp.el('listaParte').hidden, tp.el('listaParte').innerHTML, tp.location.hash, tp.pilha().slice(-1)[0]],
+      [{ id: 'L1', parte: 2 }, true, false, false, '<b>Parte 2 de 2</b><button type="button" data-acao="trocar-parte">trocar</button><br><span class="nw">B-01-01-01</span>', '#lista=L1&parte=2', 'lista L1'], 'a parte 2: dita ao servidor, no endereço');
+    assert.deepStrictEqual([...tp.el('linhas').innerHTML.matchAll(/<span class="cod">([^<]+)/g)].map((m) => m[1]).concat(tp.el('linhas').innerHTML.includes('fora do WMS') ? ['fora'] : []), ['B-01-01-01'], 'a lista: só a parte 2');
+    /* o voltar do celular (as listas) e o avançar: a lista de novo, na parte que estava */
+    tp.voltarCelular(); await folga();
+    assert.deepStrictEqual([tp.el('cartaListas').hidden, vm.runInContext('parteAtual', tp.caixa)], [false, null]);
+    tp.avancarCelular(); await folga();
+    assert.deepStrictEqual([tp.el('cartaLista').hidden, tp.el('partes').hidden, vm.runInContext('parteAtual', tp.caixa)], [false, true, 2], 'o avançar: a parte 2 de novo, sem perguntar');
+    tp.enter('fPos', 'A-01-01-01'); await folga();
+    assert.deepStrictEqual([tp.el('msgBipe').textContent, tp.el('aqui').hidden], ['A-01-01-01 é da parte 1 (com ana) — a sua parte: as próximas: B-01-01-01', true]);
+    tp.enter('fPos', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual([tp.el('aqui').hidden, /SKU P1/.test(tp.el('aqui').innerHTML), /SKU P2/.test(tp.el('aqui').innerHTML)], [false, true, false]);
+    /* a parte que acaba: o aviso (a lista continua com a outra) e o OK, que volta pras listas */
+    depois = { ok: true, separado: 1, lista: semExtras((() => { const l = comPartes({}, 'beto'); l.linhas[0].pegar[1] = Object.assign(pos('B-01-01-01', 1, 1), { parte: 2 }); l.partes[1].a_pegar = 0; return l; })()) };
+    tp.enter('fProd', 'P1'); await folga();
+    assert.deepStrictEqual([tp.el('concluida').hidden, tp.el('bipe').hidden, /✅ Sua parte terminou/.test(tp.el('concluida').innerHTML), /Parte 2 de 2 · 1 peça\(s\) separada\(s\) dela · a lista continua com a parte 1 \(com ana\)/.test(tp.el('concluida').innerHTML)],
+      [false, true, true, true], tp.el('concluida').innerHTML);
+    tp.clicar({ acao: 'ok-concluida' }); await folga();
+    assert.deepStrictEqual([tp.el('cartaListas').hidden, tp.el('cartaLista').hidden, tp.location.hash], [false, true, ''], 'o OK: as listas');
+    vm.runInContext('abrirLista("L1")', tp.caixa); await folga();
+    assert.strictEqual(tp.el('partes').hidden, false, 'abrir de novo pelas listas: pergunta a parte');
+    /* recarregada na parte (#lista=…&parte=2): direto nela; trocar: a pergunta de novo; a lista inteira: tudo, sem dizer ao servidor */
+    const tq = montar({ hash: '#lista=L1&parte=2', rotas });
+    await folga();
+    assert.deepStrictEqual([tq.el('partes').hidden, /<b>Parte 2 de 2<\/b>/.test(tq.el('listaParte').innerHTML)], [true, true]);
+    tq.clicar({ acao: 'trocar-parte' }); await folga();
+    assert.deepStrictEqual([tq.el('partes').hidden, tq.el('bipe').hidden], [false, true]);
+    partePedida = null;
+    tq.clicar({ acao: 'parte', n: '0' }); await folga();
+    assert.deepStrictEqual([partePedida, tq.el('listaParte').innerHTML, [...tq.el('linhas').innerHTML.matchAll(/<span class="cod">([^<]+)/g)].map((m) => m[1]), tq.el('linhas').innerHTML.includes('fora do WMS'), tq.location.hash],
+      [null, '<b>A lista inteira</b> (2 partes)<button type="button" data-acao="trocar-parte">trocar</button>', ['A-01-01-01', 'A-01-01-01', 'B-01-01-01'], true, '#lista=L1&parte=0']);
+    /* a caixa aberta de OUTRA parte não segura a tela; a da parte pegada, sim */
+    const comCx = () => { const l = comPartes(); l.linhas[1].pegar[0] = Object.assign(pos('A-01-01-01', 2, 2), { parte: 1, por_caixa: 10, caixa_aberta: { tirado: 2, por_caixa: 10, soltas: [] } }); l.partes[0].caixas_abertas = 1; return l; };
+    const tr = montar({ hash: '#lista=L1&parte=2', rotas: Object.assign({}, rotas, { '/separar-lista': () => ({ ok: true, lista: comCx() }) }) });
+    await folga();
+    assert.deepStrictEqual([tr.el('caixa').hidden, tr.el('campoPos').hidden], [true, false], 'a caixa da parte 1 não segura a parte 2');
+    const ts = montar({ hash: '#lista=L1&parte=1', rotas: Object.assign({}, rotas, { '/separar-lista': () => ({ ok: true, lista: comCx() }) }) });
+    await folga();
+    assert.deepStrictEqual([ts.el('caixa').hidden, ts.el('campoPos').hidden], [false, true], 'a da parte 1, sim');
+    ts.clicar({ acao: 'trocar-parte' }); await folga();
+    assert.deepStrictEqual([ts.el('partes').hidden, ts.el('msgBipe').textContent], [true, '⚠️ Antes de seguir: feche a 📦 caixa aberta de A-01-01-01 (ou ⏹ Encerrar a lista)'], 'trocar de parte com a caixa aberta: não');
+    /* criar dividida: o número de partes vai junto (em 1, como antes: sem ele) */
+    const tc2 = montar({ rotas: Object.assign({}, rotas, { '/separar-criar': (p) => { partePedida = p.corpo; return { ok: true, lista: semExtras(comPartes()) }; } }) });
+    await folga();
+    tc2.el('fPartes').value = '3'; tc2.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual([partePedida, tc2.el('partes').hidden], [{ mkt: '', partes: 3 }, false], 'criou dividida: a pergunta da parte'); }
 
   /* ═══ X — (06/12, b3 2ª parte) A 📦 CAIXA ABERTA. O dono: "abrir uma, separar o necessário, dizer pra onde vão as peças que
      sobraram (a posição de unidade solta daquele produto) … Nunca deixar uma caixa master semiaberta"; "pergunta pro estoquista

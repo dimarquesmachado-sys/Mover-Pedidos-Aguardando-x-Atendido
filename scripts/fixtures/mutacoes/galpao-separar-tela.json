@@ -97,8 +97,8 @@
   {
    "nome": "t16 o filtro de marketplace não vai",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "await api('/separar-criar', { mkt: $('fMkt').value });",
-   "para": "await api('/separar-criar', { mkt: '' });"
+   "de": "Object.assign({ mkt: $('fMkt').value }, partes > 1",
+   "para": "Object.assign({ mkt: '' }, partes > 1"
   },
   {
    "nome": "t17 o nada pra separar dito como erro",
@@ -475,8 +475,8 @@
   {
    "nome": "s13 o aviso sem o que ficou fora do WMS",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    fora.map((ln) =>",
-   "para": "    [].map((ln) =>"
+   "de": "    fora.map((ln) => '<div class=\"sem\">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +\n    (naoTinha",
+   "para": "    [].map((ln) => '<div class=\"sem\">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +\n    (naoTinha"
   },
   {
    "nome": "s14 o OK não volta pras listas",
@@ -679,8 +679,8 @@
   {
    "nome": "o1 a lista na ordem dos produtos (não das posições)",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  return r.sort();\n}\nfunction linhaHtml(",
-   "para": "  return r;\n}\nfunction linhaHtml("
+   "de": "  return r.sort();\n}\n/* (06/12, passo 9) A LISTA DIVIDIDA",
+   "para": "  return r;\n}\n/* (06/12, passo 9) A LISTA DIVIDIDA"
   },
   {
    "nome": "o2 as próximas com as posições já feitas",
@@ -691,14 +691,14 @@
   {
    "nome": "o3 o produto de duas posições só na primeira",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e) {",
-   "para": "  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar.slice(0, 1)) if (p.endereco === e) {"
+   "de": "for (const p of ln.pegar) if (p.endereco === e && naParte(l, p)) {",
+   "para": "for (const p of ln.pegar.slice(0, 1)) if (p.endereco === e && naParte(l, p)) {"
   },
   {
    "nome": "o4 o fora do WMS some da lista",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(",
-   "para": "  for (const ln of l.linhas || []) if (false) h.push("
+   "de": "  if (foraNaParte(l)) for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(",
+   "para": "  if (foraNaParte(l)) for (const ln of l.linhas || []) if (false) h.push("
   },
   {
    "nome": "o5 o quadrado sem o quanto",

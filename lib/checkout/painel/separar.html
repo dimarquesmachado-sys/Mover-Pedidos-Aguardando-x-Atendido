@@ -21,6 +21,8 @@
     "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. A posição com outra pessoa (contando no 📍
     Mapeamento) pergunta antes de tirar ela. A lista que termina: "✅ Separação concluída com sucesso" e o OK.
   · (06/12) os campos de bipar não chamam o teclado do celular sozinhos: ele sobe quando a pessoa toca no campo.
+  · (06/12, passo 9) a lista dividida entre 2 ou 3 estoquistas: ao abrir, cada um pega a sua parte (um trecho do galpão) e a tela
+    mostra só ela; a parte que acaba avisa (a lista continua com as outras).
   · (06/12, b3 2ª parte) a 📦 caixa aberta pela lista é fechada na hora: quantas tinha (só ela ou todas da posição) e as que
     sobraram pra posição das soltas, bipada — a tela fica nela até fechar.
 -->
@@ -71,6 +73,11 @@
   .linha.pronta.ok .nome{color:var(--texto)}
   .feito-ok{color:var(--confere);font-weight:700;font-size:14px;margin-top:6px}
   .lista-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  /* (06/12, passo 9) as partes da lista dividida (cada uma como uma lista: o trecho, o que falta, quem pegou) */
+  .partes{margin-bottom:12px}
+  .partes .partes-tit{font-weight:700;margin-bottom:4px}
+  .partes .nw,#listaParte .nw{white-space:nowrap}
+  #listaParte button{min-height:32px;padding:3px 10px;font-size:13px;margin-left:6px}
   .lista-topo .dados{flex:1 1 220px;min-width:0}
   .lista-topo .tit{font-weight:700}
   .lista-topo .sub{font-size:13px;color:var(--calmo);overflow-wrap:anywhere}
@@ -195,6 +202,7 @@
     <h2>Listas de separação</h2>
     <div class="nova">
       <label for="fMkt">Pedidos da separação de hoje<select id="fMkt"><option value="">Todos os marketplaces</option></select></label>
+      <label for="fPartes">Dividir entre<select id="fPartes"><option value="1">1 estoquista (a lista inteira)</option><option value="2">2 estoquistas</option><option value="3">3 estoquistas</option></select></label>
       <button type="button" class="principal" data-acao="criar" id="btCriar">➕ Criar lista</button>
     </div>
     <div id="msgListas" class="msg" role="status"></div>
@@ -205,8 +213,10 @@
   <section class="carta" id="cartaLista" hidden>
     <div class="lista-topo">
       <button type="button" data-acao="voltar">← Listas</button>
-      <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div></div>
+      <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div><div class="sub" id="listaParte" hidden></div></div>
     </div>
+    <!-- (06/12, passo 9) a lista dividida: qual parte é a sua -->
+    <div id="partes" class="partes" hidden></div>
     <div class="bipe" id="bipe" data-vez="pos">
       <!-- (06/12) a 📦 caixa aberta pela lista, até ser fechada -->
       <div id="caixa" class="caixa-ab" hidden>
@@ -268,6 +278,7 @@ function dizer(id, texto, tipo){ const m = $(id); m.textContent = texto || ''; m
    pedido que muda a lista está no ar (tirar, não tem aqui, encerrar/cancelar) — nada muda até ele voltar. `vezPos`/`vezLista`:
    a resposta que chegou depois de outra etiqueta ou de outra lista não vale */
 let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false, vezPos = 0, vezLista = 0;
+let parteAtual = null;   /* (06/12, passo 9) a parte da lista dividida que a pessoa pegou: null = ainda não escolheu, 0 = a lista inteira */
 let cx = null;   /* (06/12) a 📦 caixa aberta: { chave, passo: 'perg' | 'outra' | 'levar', tinha, todas, envio, mandado } — o passo de agora */
 /* os bipes que ficaram SEM RESPOSTA (a peça pode ter saído), um por lista + posição + produto: bipando de novo o mesmo produto
    na mesma posição, vai o MESMO código — a repetição não separa duas vezes, nem depois de "voltar", nem depois de outro produto
@@ -312,7 +323,9 @@ async function criarLista(){
   const vez = ++vezLista;
   dizer('msgListas', 'criando a lista…');
   try {
-    const r = await api('/separar-criar', { mkt: $('fMkt').value });
+    const partes = Number($('fPartes').value) || 1;
+    const r = await api('/separar-criar', Object.assign({ mkt: $('fMkt').value }, partes > 1 ? { partes } : {}));
+    parteAtual = null;   /* (06/12, passo 9: dividida, a tela pergunta qual parte é a sua) */
     dizer('msgListas', '');
     /* a resposta de criar é o resumo (sem a foto e o local do Bling do que ficou sem posição): a lista inteira vem da rota dela */
     let l = r.lista;
@@ -331,7 +344,7 @@ async function abrirLista(id){
 }
 function voltar(){
   vezLista++;   /* (a lista que ainda estava abrindo não abre mais) */
-  listaAtual = null; limparBipe();
+  listaAtual = null; parteAtual = null; limparBipe();
   $('cartaLista').hidden = true; $('cartaListas').hidden = false;
   carregarListas(); carregarMkts();
 }
@@ -343,12 +356,12 @@ function voltar(){
    faz sozinha (o ← Listas, a posição que acabou, a lista que fechou) acerta o histórico junto, pra o voltar seguinte não cair
    numa etapa que já não está na tela. Com o bipe sem resposta (a trava) ou um pedido no ar, o voltar não sai: a etapa volta */
 let profundidade = 0, pularPop = 0;
-function etapaDe(n){ return n === 2 ? { etapa: 'pos', id: listaAtual.id, pos: posAtual } : { etapa: 'lista', id: listaAtual.id }; }
+function etapaDe(n){ return Object.assign(n === 2 ? { etapa: 'pos', id: listaAtual.id, pos: posAtual } : { etapa: 'lista', id: listaAtual.id }, parteAtual != null ? { parte: parteAtual } : {}); }
 function sincronizarHistorico(){
   const quer = !listaAtual ? 0 : posAtual ? 2 : 1;
   try {
     if (quer < profundidade) { pularPop++; history.go(quer - profundidade); profundidade = quer; return; }   /* (o go é depois: o popstate dele não é do celular) */
-    const url = location.pathname + (quer ? '#lista=' + encodeURIComponent(listaAtual.id) : '');
+    const url = location.pathname + (quer ? '#lista=' + encodeURIComponent(listaAtual.id) + (parteAtual != null ? '&parte=' + parteAtual : '') : '');
     while (profundidade < quer) { profundidade++; history.pushState(etapaDe(profundidade), '', url); }
     if (quer) history.replaceState(etapaDe(quer), '', url);   /* (a mesma etapa, com a posição ou a lista de agora) */
   } catch (e) { /* (sem histórico: o voltar do celular sai da tela, como antes) */ }
@@ -363,7 +376,7 @@ window.addEventListener('popstate', (ev) => {
      recarregada) não abre mais, e as listas carregam (a página recarregada na lista nem tinha carregado elas) */
   if (alvo === 0) { $('concluida').hidden = true; dizer('msgListas', ''); voltar(); return; }
   if (alvo === 1 && listaAtual) { limparBipe(); dizer('msgBipe', ''); $('fPos').focus(); return; }   /* (e a etiqueta que estava sendo conferida não vale mais) */
-  if (alvo >= 1 && !listaAtual && st.id) { abrirLista(st.id); return; }   /* (o avançar do navegador: a lista de novo) */
+  if (alvo >= 1 && !listaAtual && st.id) { parteAtual = Number.isInteger(st.parte) ? st.parte : null; abrirLista(st.id); return; }   /* (o avançar do navegador: a lista de novo) */
   sincronizarHistorico();   /* (o avançar pra uma posição que a tela já não tem: fica onde está) */
 });
 
@@ -397,8 +410,61 @@ function caixaTxt(p){
    do checkout); o EAN e, à direita, a posição; embaixo, só quando tem: o separado, o que não tinha, o que falta e a 📦 caixa */
 function ordemDasPosicoes(l, soQueFalta){
   const r = [];
-  for (const ln of (l && l.linhas) || []) for (const p of ln.pegar) if ((!soQueFalta || p.resta > 0) && r.indexOf(p.endereco) < 0) r.push(p.endereco);
+  for (const ln of (l && l.linhas) || []) for (const p of ln.pegar) if ((!soQueFalta || p.resta > 0) && naParte(l, p) && r.indexOf(p.endereco) < 0) r.push(p.endereco);
   return r.sort();
+}
+/* (06/12, passo 9) A LISTA DIVIDIDA (o dono: "Dividir a lista em 1, 2 ou 3 … lá são 3 estoquistas. Daria pra cada um no começo do
+   dia ir pegando um pouco"): cada parte é um trecho do galpão (lib/galpao-separacao › cortarEmPartes); com uma parte pegada, a tela
+   mostra só as posições dela (a lista, as próximas, a etiqueta de outra parte diz de quem é, a caixa aberta dela) — o que ficou
+   fora do WMS vai com a parte 1. A lista inteira (0) mostra tudo, como a não dividida */
+const temPartes = (l) => !!(l && Array.isArray(l.partes) && l.partes.length > 1);
+const naParte = (l, p) => !parteAtual || !temPartes(l) || p.parte === parteAtual;
+const foraNaParte = (l) => !parteAtual || !temPartes(l) || parteAtual === 1;
+function mostrarPartes(l){
+  $('bipe').hidden = true; $('linhas').hidden = true; $('listaParte').hidden = true;
+  const fora = (l.linhas || []).some((ln) => ln.sem_posicao > 0);
+  $('partes').innerHTML = '<div class="partes-tit">Esta lista está dividida em ' + l.partes.length + ' partes — qual é a sua?</div>' + l.partes.map((x) => {
+    const feita = !x.a_pegar && !x.caixas_abertas;
+    return '<div class="uma' + (feita ? ' fechada' : '') + '"><div class="dados"><div class="tit">Parte ' + x.n + ' · <span class="nw">' + esc(x.de) + '</span>' + (x.ate && x.ate !== x.de ? ' → <span class="nw">' + esc(x.ate) + '</span>' : '') + '</div>' +
+      '<div class="sub">' + x.posicoes + (x.posicoes === 1 ? ' posição' : ' posições') + ' · ' + (x.a_pegar ? '<b>' + x.a_pegar + '</b> pra pegar' : x.caixas_abertas ? 'falta fechar a 📦 caixa aberta' : '✅ feita') +
+      (x.n === 1 && fora ? ' · + o que está fora do WMS' : '') + (x.quem ? ' · com <b>' + esc(x.quem) + '</b>' : '') + '</div></div>' +
+      '<button type="button" class="principal" data-acao="parte" data-n="' + x.n + '">Pegar</button></div>';
+  }).join('') + '<div class="botoes" style="margin-top:10px"><button type="button" data-acao="parte" data-n="0">Ver a lista inteira</button></div>';
+  $('partes').hidden = false;
+}
+async function escolherParte(n){
+  if (!listaAtual || ocupado) return;
+  const lista = listaAtual;
+  if (n > 0) {
+    ocupado = true;
+    dizer('msgBipe', 'pegando a parte ' + n + '…');
+    try { const r = await api('/separar-parte', { id: lista.id, parte: n }); dizer('msgBipe', ''); if (listaAtual !== lista) return; parteAtual = n; mostrarLista(r.lista); return; }
+    catch (e) { dizer('msgBipe', 'Não pegou a parte ' + n + ': ' + e.message, 'erro'); return; }
+    finally { ocupado = false; }
+  }
+  parteAtual = 0; dizer('msgBipe', ''); mostrarLista(lista);
+}
+/* a parte pegada acabou (nada pra pegar nela, nenhuma caixa aberta dela) — a lista continua aberta com as outras */
+function parteFeita(l){
+  const x = temPartes(l) && parteAtual > 0 && l.aberta ? l.partes[parteAtual - 1] : null;
+  return !!(x && !x.a_pegar && !x.caixas_abertas);
+}
+function mostrarParteFeita(l){
+  const x = l.partes[parteAtual - 1];
+  const pecas = (l.linhas || []).reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.parte === parteAtual ? p.pegou || 0 : 0), 0), 0);
+  const fora = parteAtual === 1 ? (l.linhas || []).filter((ln) => ln.sem_posicao > 0) : [];
+  const resto = l.partes.filter((y) => y.a_pegar || y.caixas_abertas).map((y) => 'parte ' + y.n + (y.quem ? ' (com ' + esc(y.quem) + ')' : ''));
+  $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Sua parte terminou</div>' +
+    '<div class="ok-sub">Parte ' + x.n + ' de ' + l.partes.length + ' · ' + pecas + ' peça(s) separada(s) dela' + (resto.length ? ' · a lista continua com a ' + resto.join(' e a ') : '') + '</div>' +
+    fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
+    '<button type="button" class="principal" data-acao="ok-concluida">OK</button></div>';
+  $('concluida').hidden = false;
+}
+/* a parte de uma posição que não é a pegada → { n, quem } | null */
+function outraParte(cod){
+  if (!temPartes(listaAtual) || !parteAtual) return null;
+  for (const ln of listaAtual.linhas || []) for (const p of ln.pegar) if (p.endereco === cod && p.resta > 0 && p.parte !== parteAtual) return { n: p.parte, quem: (listaAtual.partes[p.parte - 1] || {}).quem || null };
+  return null;
 }
 function linhaHtml(ln, q, onde, classe, embaixo){
   return '<div class="linha' + classe + '">' + fotoHtml(ln) + '<div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' +
@@ -407,7 +473,7 @@ function linhaHtml(ln, q, onde, classe, embaixo){
 }
 function htmlDasLinhas(l){
   const h = [];
-  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e) {
+  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e && naParte(l, p)) {
     /* (06/12) o produto todo separado desta posição (nada "não tinha"): a borda verde */
     const tudo = !p.resta && !p.falta && p.pegou >= p.qtd && !p.caixa_aberta;
     const st = tudo ? '' : (p.pegou ? ' <span class="ok">✓ ' + p.pegou + '</span>' : '') + (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') +
@@ -416,7 +482,7 @@ function htmlDasLinhas(l){
     h.push(linhaHtml(ln, p.qtd, '<span class="cod">' + esc(e) + '</span>', (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
       (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado</div>' : '')));
   }
-  for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(linhaHtml(ln, ln.sem_posicao, 'fora do WMS', ' fora',
+  if (foraNaParte(l)) for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(linhaHtml(ln, ln.sem_posicao, 'fora do WMS', ' fora',
     '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>'));
   return h.join('') || '<div class="vazio">Lista sem produtos.</div>';
 }
@@ -429,8 +495,18 @@ function mostrarLista(l){
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
   $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—') +
     ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
+  /* (06/12, passo 9) a lista dividida, aberta: a parte da pessoa (a escolher; a que acabou, o aviso) */
+  const dividida = l.aberta && temPartes(l);
+  if (dividida && (parteAtual == null || parteAtual > l.partes.length)) { parteAtual = null; limparBipe(); fecharCaixaTela(); mostrarPartes(l); sincronizarHistorico(); return; }
+  $('partes').hidden = true; $('linhas').hidden = false;
+  const pt = dividida && parteAtual ? l.partes[parteAtual - 1] : null;
+  /* (o trecho na linha de baixo: no celular de 320, com ele do lado, o "trocar" caía sozinho embaixo) */
+  $('listaParte').innerHTML = pt ? '<b>Parte ' + pt.n + ' de ' + l.partes.length + '</b><button type="button" data-acao="trocar-parte">trocar</button><br><span class="nw">' + esc(pt.de) + '</span>' + (pt.ate && pt.ate !== pt.de ? ' → <span class="nw">' + esc(pt.ate) + '</span>' : '')
+    : dividida ? '<b>A lista inteira</b> (' + l.partes.length + ' partes)<button type="button" data-acao="trocar-parte">trocar</button>' : '';
+  $('listaParte').hidden = !dividida;
   $('linhas').innerHTML = htmlDasLinhas(l);
   if (!l.aberta) { $('bipe').hidden = true; fecharCaixaTela(); dizer('msgBipe', ''); sincronizarHistorico(); return; }
+  if (parteFeita(l)) { limparBipe(); $('bipe').hidden = true; fecharCaixaTela(); mostrarParteFeita(l); sincronizarHistorico(); return; }
   $('bipe').hidden = false;
   if (caixaPendente()) mostrarCaixa();   /* (06/12: a caixa aberta segura a tela — a posição e o produto esperam) */
   else { fecharCaixaTela(); if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); } }
@@ -446,7 +522,7 @@ function mostrarLista(l){
    solta do produto) e ele bipa a etiqueta dela — ou, sem sobra, a caixa vazia sai. Recarregar não solta: quem diz é a lista */
 function caixaPendente(){
   if (!listaAtual || !listaAtual.aberta) return null;
-  for (const ln of listaAtual.linhas || []) for (const p of ln.pegar) if (p.caixa_aberta) return { ln, p };
+  for (const ln of listaAtual.linhas || []) for (const p of ln.pegar) if (p.caixa_aberta && naParte(listaAtual, p)) return { ln, p };
   return null;
 }
 function fecharCaixaTela(){
@@ -546,7 +622,7 @@ function soltaBipada(){
 /* o que a lista manda tirar desta posição: [{ ln, p }] (só o que ainda falta) */
 function daPosicao(cod){
   const r = [];
-  for (const ln of (listaAtual && listaAtual.linhas) || []) for (const p of ln.pegar) if (p.endereco === cod && p.resta > 0) r.push({ ln, p });
+  for (const ln of (listaAtual && listaAtual.linhas) || []) for (const p of ln.pegar) if (p.endereco === cod && p.resta > 0 && naParte(listaAtual, p)) r.push({ ln, p });
   return r;
 }
 /* A TRAVA DO SEM RESPOSTA (06/12, o dono: "e se o estoquista não clicar … obrigar o estoquista a tratar e finalizar esse problema
@@ -629,7 +705,8 @@ function mostrarPosicao(){
   if (!aqui.length) {
     const px = proximas();
     $('aqui').hidden = true; campoDoProduto(false);
-    dizer('msgBipe', 'A lista não manda separar nada de ' + posAtual + (px.length ? ' — as próximas: ' + px.join(', ') : ' — já foi tudo'), 'alerta');
+    const op = outraParte(posAtual);   /* (06/12, passo 9: a posição é de outra parte da lista) */
+    dizer('msgBipe', (op ? posAtual + ' é da parte ' + op.n + (op.quem ? ' (com ' + op.quem + ')' : '') + ' — a sua parte' : 'A lista não manda separar nada de ' + posAtual) + (px.length ? (op ? ': as próximas: ' : ' — as próximas: ') + px.join(', ') : op ? ' já foi toda' : ' — já foi tudo'), 'alerta');
     posAtual = null; $('fPos').select();
     sincronizarHistorico();
     return;
@@ -841,12 +918,12 @@ document.addEventListener('click', (ev) => {
   if (ocupado && a !== 'sair') return;   /* (Codex #1141: com a peça sendo tirada, voltar/tirar/bipar outra mudariam o que foi mandado) */
   /* (06/12) a trava do sem resposta: voltar pras listas, encerrar, cancelar, e o ✓ Separar e o "não tem aqui" de OUTRO produto não
      vão — os do produto sem resposta vão (o ↻ Enviar de novo; o "não tem aqui" diz pra enviar antes) */
-  if (['voltar', 'encerrar', 'cancelar', 'tirar', 'nao-tem'].indexOf(a) >= 0) {
+  if (['voltar', 'encerrar', 'cancelar', 'tirar', 'nao-tem', 'trocar-parte'].indexOf(a) >= 0) {
     const t = travaDoSemResposta(), y = posAtual ? daPosicao(posAtual)[i] : null;
     if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos && y && y.ln.sku === t.sku)) { segurarNaTrava(t); return; }
   }
   /* (06/12) a caixa aberta: voltar pras listas não vai (encerrar vai) */
-  if (a === 'voltar' && segurarNaCaixa()) return;
+  if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;
   if (a === 'criar') criarLista();
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
@@ -865,6 +942,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cx-todas') caixaOutra(true);
   else if (a === 'cx-voltar' && cx) { cx.passo = 'perg'; cx.envio = null; cx.mandado = null; $('fSolta').value = ''; dizer('msgBipe', ''); mostrarCaixa(); }
   else if (a === 'cx-pronto') enviarCaixa(null);
+  else if (a === 'parte') escolherParte(Number(bt.dataset.n) || 0);
+  else if (a === 'trocar-parte' && listaAtual) { parteAtual = null; limparBipe(); dizer('msgBipe', ''); mostrarLista(listaAtual); }
 });
 $('fPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); posicaoBipada(); } });
 $('fProd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); produtoBipado(); } });
@@ -892,7 +971,8 @@ if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('
 /* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas. (06/12) A entrada da tela no
    histórico é a das listas (sem o #lista): a lista que abre é o passo seguinte, e o voltar do celular volta pras listas */
 (function iniciar(){
-  const m = /[#&]lista=([^&]+)/.exec(location.hash || '');
+  const m = /[#&]lista=([^&]+)/.exec(location.hash || ''), mp = /[#&]parte=(\d)/.exec(location.hash || '');
+  if (m && mp) parteAtual = Number(mp[1]);   /* (06/12, passo 9: a parte que a pessoa tinha pegado) */
   /* (Codex #1153/#1154) a página recarregada no meio: o navegador guarda os passos dela — a entrada de agora é a da lista (1) ou a
      da posição (2), e a tela segue dali (a posição não volta: o passo dela sai quando a lista abrir) */
   let st = null; try { st = history.state; } catch (e) { /* (sem histórico: segue) */ }

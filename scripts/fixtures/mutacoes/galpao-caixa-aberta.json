@@ -207,8 +207,8 @@
   {
    "nome": "t2 o ← Listas sai com a caixa aberta",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (a === 'voltar' && segurarNaCaixa()) return;",
-   "para": ""
+   "de": "  if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;",
+   "para": "  if (a === 'trocar-parte' && segurarNaCaixa()) return;"
   },
   {
    "nome": "t3 o voltar do celular sai com a caixa aberta",

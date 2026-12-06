@@ -205,8 +205,8 @@
   {
    "nome": "r9 as listas sem o que faltou das encerradas",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    sobras: (l.sobras || []).length, sobra_levada: l.sobra_levada || null });",
-   "para": "    });"
+   "de": "    sobras: (l.sobras || []).length, sobra_levada: l.sobra_levada || null,",
+   "para": "   "
   }
  ]
 }
