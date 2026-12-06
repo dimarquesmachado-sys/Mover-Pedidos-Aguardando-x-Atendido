@@ -48,16 +48,16 @@
    "para": "const MKT_ORDEM = ['shopee', 'ml', 'tiktok'"
   },
   {
-   "nome": "f8 o título da lista sem loja: Outro",
+   "nome": "f8 o título da lista do Outro com outro nome",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "outro: 'Bling (sem loja)', flex: '⚡ FLEX' };",
-   "para": "outro: 'Outro', flex: '⚡ FLEX' };"
+   "de": "outro: 'Outro', flex: '⚡ FLEX' };",
+   "para": "outro: 'Outros', flex: '⚡ FLEX' };"
   },
   {
-   "nome": "f9 o botão sem loja: Outro",
+   "nome": "f9 o botão do Outro com outro nome",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "outro: ['Bling (sem loja)', '#94a3b8'] };",
-   "para": "outro: ['Outro', '#94a3b8'] };"
+   "de": "outro: ['Outro', '#94a3b8'] };",
+   "para": "outro: ['Outros', '#94a3b8'] };"
   },
   {
    "nome": "f10 o escolhido que sumiu continua escolhido",

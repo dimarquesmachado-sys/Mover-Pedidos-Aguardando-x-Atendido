@@ -264,15 +264,18 @@
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
-/* (06/12) 'outro' é o pedido sem loja de marketplace vinculada (a venda direta do Bling); 'flex', o filtro dos ⚡ FLEX */
+/* (06/12) 'outro' é tudo que não é das lojas de marketplace da empresa — a venda direta do Bling (sem loja vinculada) e qualquer
+   loja que não esteja no mapa dela (o dono: "Bling ou Outros, é a mm coisa entao … td q nao for das outras lojas deixa cair nesse
+   grupo"). O nome: "Outro", como no 🛒 Checkout Offline e no app de Expedição — o dono: "Pra ficar tudo igual"; 'flex', o
+   filtro dos ⚡ FLEX */
 const MKT_NOME = { ml: 'Mercado Livre', shopee: 'Shopee', tiktok: 'TikTok', magalu: 'Magalu', amazon: 'Amazon', shein: 'Shein', madeira: 'Madeira Madeira',
-  leroy: 'Leroy Merlin', carrefour: 'Carrefour', olist: 'Olist', b2w: 'Americanas', mercadoshops: 'MercadoShops', outro: 'Bling (sem loja)', flex: '⚡ FLEX' };
+  leroy: 'Leroy Merlin', carrefour: 'Carrefour', olist: 'Olist', b2w: 'Americanas', mercadoshops: 'MercadoShops', outro: 'Outro', flex: '⚡ FLEX' };
 /* os botões do filtro: a ordem, o nome curto e a cor de cada marketplace são os do 🛒 Checkout Offline (painel-galpao › MKT e
    MKT_ORDEM) — o que não estiver aqui vai no fim, pelo nome */
 const MKT_ORDEM = ['ml', 'shopee', 'tiktok', 'magalu', 'amazon', 'shein', 'leroy', 'carrefour', 'madeira', 'olist', 'b2w', 'mercadoshops', 'outro'];
 const MKT_BOTAO = { ml: ['ML', '#ffe600'], shopee: ['Shopee', '#ee4d2d'], tiktok: ['TikTok', '#69c9d0'], magalu: ['Magalu', '#0086ff'], amazon: ['Amazon', '#b3b9c4'],
   shein: ['Shein', '#e0e0e0'], leroy: ['Leroy Merlin', '#78be20'], carrefour: ['Carrefour', '#0653a3'], madeira: ['Madeira', '#ff7a18'], olist: ['Olist', '#7b3ff2'],
-  b2w: ['Americanas', '#ed1c24'], mercadoshops: ['MercadoShops', '#2d3277'], outro: ['Bling (sem loja)', '#94a3b8'] };
+  b2w: ['Americanas', '#ed1c24'], mercadoshops: ['MercadoShops', '#2d3277'], outro: ['Outro', '#94a3b8'] };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();
 const mktNome = (m) => (m ? MKT_NOME[m] || m : 'Todos os marketplaces');

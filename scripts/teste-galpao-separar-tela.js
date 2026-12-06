@@ -173,10 +173,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const r = { ok: true, counts: { zeta: 1, outro: 2, magalu: 0, shopee: 3, ml: 4, madeira: 1, tiktok: 2 }, total_flex: 0 };
     const t2 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => r } });
     await folga();
-    /* a ordem do checkout (o de fora dela no fim); o de zero não aparece; o sem loja é "Bling (sem loja)"; sem FLEX hoje: apagado */
+    /* a ordem do checkout (o de fora dela no fim); o de zero não aparece; o que não é das lojas (a venda direta do Bling e o resto) é "Outro" (como no 🛒 Checkout Offline e no app de Expedição); sem FLEX hoje: apagado */
     assert.strictEqual(t2.el('fMkt').innerHTML, BT('', 'Todos', 13, 'todos', true) + BT('flex', '⚡ FLEX', 0, 'flex', false, null, true) + BT('ml', 'ML', 4, 'mkt', false, '#ffe600') +
       BT('shopee', 'Shopee', 3, 'mkt', false, '#ee4d2d') + BT('tiktok', 'TikTok', 2, 'mkt', false, '#69c9d0') + BT('madeira', 'Madeira', 1, 'mkt', false, '#ff7a18') +
-      BT('outro', 'Bling (sem loja)', 2, 'mkt', false, '#94a3b8') + BT('zeta', 'zeta', 1, 'mkt', false, '#94a3b8'), 'a ordem, o sem loja, o FLEX apagado');
+      BT('outro', 'Outro', 2, 'mkt', false, '#94a3b8') + BT('zeta', 'zeta', 1, 'mkt', false, '#94a3b8'), 'a ordem, o sem loja, o FLEX apagado');
     /* o ⚡ FLEX escolhido vai no criar; o escolhido que sumiu da separação de hoje volta pro Todos, à vista */
     r.total_flex = 2;
     vm.runInContext('carregarMkts()', t2.caixa); await folga();
@@ -203,11 +203,11 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const t3 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => 'sem-rede' } });
     await folga();
     assert.strictEqual(t3.el('fMkt').innerHTML, BT('', 'Todos', null, 'todos', true), 'sem os números: só o Todos');
-    /* o título da lista: o FLEX e o sem loja pelo nome */
+    /* o título da lista: o FLEX e o Outro pelo nome */
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ mkt: 'flex' })) + ')', t3.caixa);
     assert.ok(t3.el('listaTit').textContent.endsWith(' · ⚡ FLEX'), t3.el('listaTit').textContent);
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ mkt: 'outro' })) + ')', t3.caixa);
-    assert.ok(t3.el('listaTit').textContent.endsWith(' · Bling (sem loja)'), t3.el('listaTit').textContent); }
+    assert.ok(t3.el('listaTit').textContent.endsWith(' · Outro'), t3.el('listaTit').textContent); }
   /* criar: nada pra separar */
   t.rotas['/separar-criar'] = () => ({ _st: 409, ok: false, vazio: true, erro: 'os pedidos da fila já estão em outra lista' });
   t.clicar({ acao: 'mkt', mkt: 'ml' });
