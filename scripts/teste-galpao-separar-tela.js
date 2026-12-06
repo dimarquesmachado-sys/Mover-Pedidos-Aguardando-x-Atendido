@@ -303,6 +303,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('abrirLista("L1")', tv.caixa); await folga();
     tv.enter('fPos', 'B-01-01-01'); await folga();
     tv.rotas['/separar-bipar'] = () => ({ ok: true, separado: 1, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1, 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
+    tv.rotas['/separar-lista'] = () => ({ ok: true, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1, 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });   /* (06/12: o servidor, depois do bipe — a etiqueta confere por ela) */
     tv.enter('fProd', 'p1'); await folga();
     assert.deepStrictEqual([vm.runInContext('posAtual', tv.caixa), tv.ip(), tv.el('msgBipe').textContent], [null, 1, '✓ Separou 1 × P1 de B-01-01-01 · próxima posição: A-01-01-01'], 'a posição acabou: o passo dela sai (e o aviso fica)');
     /* da posição, bipar uma que a lista não manda mais: o passo da posição sai */
@@ -704,9 +705,11 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* (06/12) a trava só vale pro que a lista ainda manda tirar dali (o que ela não manda mais não tem o botão pra resolver)… */
     t8.enter('fPos', 'B-01-01-01'); await folga();
     assert.ok(/^⚠️ Antes de seguir: /.test(t8.el('msgBipe').textContent), 'ainda travada');
-    vm.runInContext('mostrarLista(' + JSON.stringify(semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] }))) + ')', t8.caixa);
+    { const l8 = semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] }));
+      vm.runInContext('mostrarLista(' + JSON.stringify(l8) + ')', t8.caixa);
+      t8.rotas['/separar-lista'] = () => ({ ok: true, lista: l8 }); }   /* (06/12: o servidor diz o mesmo — a etiqueta confere por ele) */
     t8.enter('fPos', 'B-01-01-01'); await folga();
-    assert.deepStrictEqual([t8.pedidos[t8.pedidos.length - 1].caminho, vm.runInContext('posAtual', t8.caixa)], ['/localizacao-ver', 'B-01-01-01'], 'a lista não manda mais tirar o P1 de A: a trava solta');
+    assert.deepStrictEqual([t8.pedidos.slice(-2).map((p) => p.caminho), vm.runInContext('posAtual', t8.caixa)], [['/localizacao-ver', '/separar-lista'], 'B-01-01-01'], 'a lista não manda mais tirar o P1 de A: a trava solta');
     /* …e só na lista aberta (a encerrada por outra tela não tem o bipe) */
     vm.runInContext('mostrarLista(' + JSON.stringify(semExtras(LISTA({ estado: 'encerrada', aberta: false, encerrada: true }))) + ')', t8.caixa);
     t8.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
@@ -715,7 +718,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* …e só nesta lista: outra lista com o mesmo produto na mesma posição não fica presa ao sem resposta da de antes */
     vm.runInContext('mostrarLista(' + JSON.stringify(semExtras(LISTA({ id: 'L2' }))) + ')', t8.caixa);
     t8.enter('fPos', 'B-01-01-01'); await folga();
-    assert.deepStrictEqual([t8.pedidos[t8.pedidos.length - 1].caminho, vm.runInContext('posAtual', t8.caixa)], ['/localizacao-ver', 'B-01-01-01'], 'outra lista: sem trava'); }
+    assert.deepStrictEqual([t8.pedidos.slice(-2).map((p) => p.caminho), vm.runInContext('posAtual', t8.caixa), vm.runInContext('listaAtual.id', t8.caixa)], [['/localizacao-ver', '/separar-lista'], 'B-01-01-01', 'L2'], 'outra lista: sem trava (e a lista que veio, de outro id, não vale)'); }
   /* (Codex #1141, 4ª) a posição que vale é a que o campo mostra: a etiqueta bipada com a peça no ar não vale e o campo volta pra
      posição de agora (o caso do Codex: o campo dizia B e a peça seguinte saía da A); digitada sem Enter, ou o campo apagado, nada se
      conta nem sai até conferir */
@@ -948,6 +951,70 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const tg2 = montar({ hash: '#lista=L1&parte=2', rotas }), tg1 = montar({ hash: '#lista=L1&parte=1', rotas }); await folga();
     vm.runInContext('mostrarConcluida(listaAtual)', tg2.caixa); vm.runInContext('mostrarConcluida(listaAtual)', tg1.caixa);
     assert.deepStrictEqual([avisos(tg2), avisos(tg1)], [[], ['P3×1']]); }
+
+  /* ═══ J — (06/12) DUAS PESSOAS NA MESMA LISTA AO MESMO TEMPO. O dono: "Reve essa parte da separação dos estoquistas, to c medo q
+     de erro, bipando ao mesmo tempo" ═══ */
+  { const comA = (pegouP1) => semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, pegouP1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] }));
+    let doServidor = comA(0), bipe = null;
+    const rotas = { '/separar-lista': () => ({ ok: true, lista: doServidor }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver, '/separar-bipar': () => bipe };
+    const tj = montar({ hash: '#lista=L1', rotas });
+    await folga();
+    const produtos = () => [...tj.el('aqui').innerHTML.matchAll(/SKU (P\d)/g)].map((m) => m[1]);
+    /* a etiqueta da posição: a lista de AGORA junto — a outra pessoa separou os 2 P1 da A-01: só o P2 aparece */
+    doServidor = comA(2);
+    tj.enter('fPos', 'A-01-01-01'); await folga();
+    assert.deepStrictEqual([tj.pedidos.slice(-2).map((p) => p.url), produtos()], [[marca.PREFIXO + '/localizacao-ver?codigo=A-01-01-01', marca.PREFIXO + '/separar-lista?id=L1&leve=1'], ['P2']], 'o P1 que o outro separou não aparece');
+    /* sem ela (a rede piscou): segue com a da tela */
+    doServidor = comA(0);
+    vm.runInContext('mostrarLista(' + JSON.stringify(comA(0)) + ')', tj.caixa);
+    tj.rotas['/separar-lista'] = () => 'sem-rede';
+    tj.enter('fPos', 'A-01-01-01'); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tj.caixa), produtos()], ['A-01-01-01', ['P1', 'P2']], 'sem a lista de agora: a da tela');
+    tj.rotas['/separar-lista'] = () => ({ ok: true, lista: doServidor });
+    /* a lista que a outra pessoa concluiu: a tela de concluída, sem a posição */
+    doServidor = Object.assign(comA(2), { estado: 'concluida', aberta: false, fechada_por: 'beto' });
+    tj.enter('fPos', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tj.caixa), tj.el('bipe').hidden], [null, true], 'fechou: sem bipe');
+    /* O BIPE RECUSADO PORQUE O OUTRO PEGOU PRIMEIRO: a tela se atualiza e diz o que fazer com as peças na mão */
+    { const tk = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver, '/separar-bipar': () => bipe } });
+      await folga();
+      tk.enter('fPos', 'A-01-01-01'); await folga();
+      tk.rotas['/separar-lista'] = () => ({ ok: true, lista: comA(1) });
+      bipe = { _st: 400, ok: false, mudou: true, resta: 1, por: ['beto'], lista: comA(1), erro: 'nesta posição a lista manda separar 1 — não 2 (beto já separou daqui)' };
+      tk.enter('fProd', 'P1'); await folga(); tk.enter('fProd', 'P1'); await folga();
+      assert.deepStrictEqual([tk.el('msgBipe').textContent, tk.el('msgBipe').className, vm.runInContext('listaAtual.linhas[0].pegar[0].resta', tk.caixa), /<span>0<\/span>\/1<\/div>/.test(tk.el('aqui').innerHTML)],
+        ['⚠️ Não separou: nesta posição a lista manda separar 1 — não 2 (beto já separou daqui) — bipe de novo só 1 e devolva 1 na posição', 'msg erro', 1, true], 'a tela com o 1 que falta, e o que fazer');
+      /* já foi tudo: devolva as que pegou; a posição sai */
+      bipe = { _st: 400, ok: false, mudou: true, resta: 0, por: ['beto'], lista: comA(2), erro: 'desta posição já foi tudo o que a lista mandava (beto já separou daqui)' };
+      tk.enter('fProd', 'P1'); await folga();
+      assert.deepStrictEqual([tk.el('msgBipe').textContent, [...tk.el('aqui').innerHTML.matchAll(/SKU (P\d)/g)].map((m) => m[1])],
+        ['⚠️ Não separou: desta posição já foi tudo o que a lista mandava (beto já separou daqui) — devolva a peça na posição', ['P2']], 'já foi tudo: devolva; a posição sem o P1');
+      /* com 2 na mão: as 2 peças */
+      tk.rotas['/separar-lista'] = () => ({ ok: true, lista: LISTA() });
+      vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', tk.caixa);
+      tk.enter('fPos', 'A-01-01-01'); await folga();
+      bipe = { _st: 400, ok: false, mudou: true, resta: 0, por: ['beto'], lista: comA(2), erro: 'desta posição já foi tudo o que a lista mandava (beto já separou daqui)' };
+      tk.enter('fProd', 'P1'); await folga(); tk.enter('fProd', 'P1'); await folga();
+      assert.strictEqual(tk.el('msgBipe').textContent, '⚠️ Não separou: desta posição já foi tudo o que a lista mandava (beto já separou daqui) — devolva as 2 peças na posição');
+      /* a recusa que não é da lista que mudou (sem a lista): como antes */
+      bipe = { _st: 400, ok: false, erro: 'o que foi bipado (X) não é P2 — confira o produto (nada foi separado)' };
+      tk.enter('fProd', 'P2'); await folga(); tk.enter('fProd', 'P2'); await folga();
+      assert.ok(/^Não separou: /.test(tk.el('msgBipe').textContent), tk.el('msgBipe').textContent); }
+    /* A PARTE QUE ESTÁ COM OUTRA PESSOA: pergunta; o sim pega (forcar), o não fica */
+    { const comPartes = () => { const l = LISTA(); for (const ln of l.linhas) for (const p of ln.pegar) p.parte = p.endereco === 'B-01-01-01' ? 2 : 1;
+        l.partes = [{ n: 1, de: 'A-01-01-01', ate: 'A-01-01-01', quem: null, posicoes: 1, a_pegar: 4, caixas_abertas: 0 }, { n: 2, de: 'B-01-01-01', ate: 'B-01-01-01', quem: 'beto', posicoes: 1, a_pegar: 1, caixas_abertas: 0 }]; return l; };
+      const pedidosParte = [];
+      const tp = montar({ hash: '#lista=L1', confirmar: 'manual', rotas: { '/separar-lista': () => ({ ok: true, lista: comPartes() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+        '/separar-parte': (p) => { pedidosParte.push(p.corpo); return p.corpo.forcar ? { ok: true, lista: semExtras(comPartes()) } : { _st: 409, ok: false, com: 'beto', erro: 'a parte 2 está com beto' }; } } });
+      await folga();
+      tp.clicar({ acao: 'parte', n: '2' }); await folga();
+      assert.deepStrictEqual([pedidosParte, tp.el('quadro').hidden, textoDaPergunta(tp.el('quadro').innerHTML), vm.runInContext('parteAtual', tp.caixa)],
+        [[{ id: 'L1', parte: 2 }], false, '👤 A parte 2 está com beto\n• se você pegar, vocês dois vão às mesmas posições\n• pegue só se for ajudar ou cobrir beto', null], 'pergunta');
+      tp.clicar({ acao: 'conf-nao' }); await folga();
+      assert.deepStrictEqual([pedidosParte.length, vm.runInContext('parteAtual', tp.caixa), tp.el('partes').hidden], [1, null, false], 'o não: fica na pergunta das partes');
+      tp.clicar({ acao: 'parte', n: '2' }); await folga();
+      tp.clicar({ acao: 'conf-sim' }); await folga();
+      assert.deepStrictEqual([pedidosParte.slice(1), vm.runInContext('parteAtual', tp.caixa), tp.el('partes').hidden], [[{ id: 'L1', parte: 2 }, { id: 'L1', parte: 2, forcar: true }], 2, true], 'o sim: pega'); } }
 
   /* ═══ X — (06/12, b3 2ª parte) A 📦 CAIXA ABERTA. O dono: "abrir uma, separar o necessário, dizer pra onde vão as peças que
      sobraram (a posição de unidade solta daquele produto) … Nunca deixar uma caixa master semiaberta"; "pergunta pro estoquista

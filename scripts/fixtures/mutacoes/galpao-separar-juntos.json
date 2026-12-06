@@ -1,0 +1,142 @@
+{
+ "origem": "Separar com duas ou três pessoas na mesma lista ao mesmo tempo (06/12 — o dono: \"Reve essa parte da separação dos estoquistas, to c medo q de erro, bipando ao mesmo tempo\")",
+ "testes": [
+  "scripts/teste-galpao-separacao.js",
+  "scripts/teste-galpao-separacao-rotas.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 a recusa sem a lista de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return { ok: false, st: 400, mudou: true, resta: restaDe(p), por, lista: resumoDaLista(l),",
+   "para": "return { ok: false, st: 400, mudou: true, resta: restaDe(p), por,"
+  },
+  {
+   "nome": "j2 a recusa sem quem separou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (q > restaDe(p)) {\n      const eu = String(o.quem || '').trim().toLowerCase(), por = Array.from(new Set(p.envios.map((x) => x && x.quem).filter((x) => x && String(x).trim().toLowerCase() !== eu)));",
+   "para": "if (q > restaDe(p)) {\n      const por = [];"
+  },
+  {
+   "nome": "j3 a pessoa se vê no quem separou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "x && String(x).trim().toLowerCase() !== eu)",
+   "para": "x)"
+  },
+  {
+   "nome": "j4 o bipe sem quem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Object.assign({ e: envio, q, em: iso(agora) }, o.quem ? { quem: String(o.quem).slice(0, 60) } : {})",
+   "para": "{ e: envio, q, em: iso(agora) }"
+  },
+  {
+   "nome": "j5 o acerto sem quem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": ", x.quem ? { quem: x.quem } : {})]); confirmar.push(x.e);",
+   "para": ")]); confirmar.push(x.e);"
+  },
+  {
+   "nome": "j6 a lista fechada sem a de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l) }; }\n    if (q > restaDe(p)) {",
+   "para": "return { ok: false, st: f.st, erro: f.erro }; }\n    if (q > restaDe(p)) {"
+  },
+  {
+   "nome": "j7 a parte com outra pessoa pega sem perguntar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "&& o.forcar !== true) {",
+   "para": "&& false) {"
+  },
+  {
+   "nome": "j8 a mesma pessoa (maiúscula) pergunta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "com.trim().toLowerCase() !== quem.trim().toLowerCase()",
+   "para": "com !== quem"
+  },
+  {
+   "nome": "j9 a parte acabada pergunta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (x.a_pegar || x.caixas_abertas) return { ok: false, st: 409, com,",
+   "para": "return { ok: false, st: 409, com,"
+  },
+  {
+   "nome": "j10 a rota não passa o forcar",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "forcar: body.forcar === true, quem",
+   "para": "forcar: false, quem"
+  },
+  {
+   "nome": "j11 o forcar qualquer coisa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "forcar: body.forcar === true, quem",
+   "para": "forcar: !!body.forcar, quem"
+  },
+  {
+   "nome": "j12 o leve com as fotos",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (r.ok && urlObj.searchParams.get('leve') !== '1') for",
+   "para": "if (r.ok) for"
+  },
+  {
+   "nome": "j13 a etiqueta sem a lista de agora",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    agora = rl && rl.lista && rl.lista.id === lista.id ? rl.lista : null;\n",
+   "para": "    agora = null;\n"
+  },
+  {
+   "nome": "j14 a lista de outra lista vale",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "agora = rl && rl.lista && rl.lista.id === lista.id ? rl.lista : null;",
+   "para": "agora = rl && rl.lista ? rl.lista : null;"
+  },
+  {
+   "nome": "j15 a rede que pisca trava a etiqueta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "api('/separar-lista?id=' + encodeURIComponent(lista.id) + '&leve=1').catch(() => null)",
+   "para": "api('/separar-lista?id=' + encodeURIComponent(lista.id) + '&leve=1')"
+  },
+  {
+   "nome": "j16 a lista fechada segue pra posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!agora.aberta || parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return; }",
+   "para": "if (parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return; }"
+  },
+  {
+   "nome": "j17 a recusa não atualiza a tela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (mudou) mostrarLista(j.lista);\n",
+   "para": ""
+  },
+  {
+   "nome": "j18 a recusa sem dizer o que fazer",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (mudou) { dizer('msgBipe', '⚠️ Não separou: '",
+   "para": "    if (false) { dizer('msgBipe', '⚠️ Não separou: '"
+  },
+  {
+   "nome": "j19 devolve tudo mesmo com o que ainda dá",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(j.resta > 0 ? 'bipe de novo só '",
+   "para": "(false ? 'bipe de novo só '"
+  },
+  {
+   "nome": "j20 a parte com outra pessoa: o erro, sem perguntar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "catch (e) { if (e.resposta && e.resposta.com) com = e.resposta.com; else {",
+   "para": "catch (e) { {"
+  },
+  {
+   "nome": "j21 o sim não manda o forcar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "{ id: lista.id, parte: n, forcar: true }",
+   "para": "{ id: lista.id, parte: n }"
+  },
+  {
+   "nome": "j22 o não pega a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (!sim || listaAtual !== lista || ocupado) return;\n    ocupado = true;\n    dizer('msgBipe', 'pegando a parte ' + n + '…');",
+   "para": "    ocupado = true;\n    dizer('msgBipe', 'pegando a parte ' + n + '…');"
+  }
+ ]
+}

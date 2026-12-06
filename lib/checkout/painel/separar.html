@@ -510,7 +510,19 @@ async function escolherParte(n){
   if (n > 0) {
     ocupado = true;
     dizer('msgBipe', 'pegando a parte ' + n + '…');
+    let com = null;
     try { const r = await api('/separar-parte', { id: lista.id, parte: n }); dizer('msgBipe', ''); if (listaAtual !== lista) return; parteAtual = n; mostrarLista(r.lista); return; }
+    catch (e) { if (e.resposta && e.resposta.com) com = e.resposta.com; else { dizer('msgBipe', 'Não pegou a parte ' + n + ': ' + e.message, 'erro'); return; } }
+    finally { ocupado = false; }
+    /* (06/12 — o dono: "to c medo q de erro, bipando ao mesmo tempo") a parte está com outra pessoa e tem o que pegar: pergunta —
+       os dois iriam às mesmas posições. Não tranca: quem cobre o colega pega */
+    dizer('msgBipe', '');
+    const sim = await perguntar({ tit: '👤 A parte ' + n + ' está com ' + com, itens: ['se você pegar, vocês dois vão às mesmas posições', 'pegue só se for ajudar ou cobrir <b>' + esc(com) + '</b>'],
+      sim: 'Pegar mesmo assim', perigo: false });
+    if (!sim || listaAtual !== lista || ocupado) return;
+    ocupado = true;
+    dizer('msgBipe', 'pegando a parte ' + n + '…');
+    try { const r = await api('/separar-parte', { id: lista.id, parte: n, forcar: true }); dizer('msgBipe', ''); if (listaAtual !== lista) return; parteAtual = n; mostrarLista(r.lista); return; }
     catch (e) { dizer('msgBipe', 'Não pegou a parte ' + n + ': ' + e.message, 'erro'); return; }
     finally { ocupado = false; }
   }
@@ -766,13 +778,22 @@ async function posicaoBipada(){
   posAtual = null; escolhido = null; envio = null; ocupada = null;
   $('aqui').hidden = true; campoDoProduto(false); $('pergunta').hidden = true;
   dizer('msgBipe', 'conferindo a posição…');
-  let cod;
+  let cod, agora = null;
   try {
-    const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
+    /* (06/12 — o dono: "to c medo q de erro, bipando ao mesmo tempo") junto, a lista de AGORA: outra pessoa na mesma lista (a mesma
+       parte, a lista inteira) pode ter separado daqui — a tela mostra o que ainda falta antes de a pessoa tirar a peça da prateleira.
+       Sem ela (a rede piscou), segue com a que a tela tem: o servidor confere de novo no bipe */
+    const [r, rl] = await Promise.all([api('/localizacao-ver?codigo=' + encodeURIComponent(lido)), api('/separar-lista?id=' + encodeURIComponent(lista.id) + '&leve=1').catch(() => null)]);
     if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta — ou abriu outra lista — enquanto esta era conferida: vale a mais nova) */
     cod = r.endereco ? r.endereco.codigo : null;
     if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }
+    agora = rl && rl.lista && rl.lista.id === lista.id ? rl.lista : null;
   } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); sincronizarHistorico(); } return; }
+  if (agora) {
+    listaAtual = agora;   /* (a mesma lista: a posição que vem agora se mostra por ela; o passo do voltar do celular não muda) */
+    if (!agora.aberta || parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return; }   /* (fechou, a sua parte acabou, ou uma caixa aberta segura a tela: a tela inteira de novo) */
+    $('linhas').innerHTML = htmlDasLinhas(agora);
+  }
   posAtual = cod;
   $('fPos').value = cod;
   mostrarPosicao();
@@ -923,8 +944,13 @@ async function tirar(tirarPessoa){
     const naPessoa = Array.isArray(j.ocupada) && j.ocupada.length;
     if (semSaber) semResposta[kb] = { q, envio: cod, lido: corpo.lido };
     else if (!naPessoa) { delete semResposta[kb]; delete bipados[kb]; }
+    /* (06/12) A LISTA MUDOU POR TRÁS (outra pessoa separou daqui antes, ou fechou a lista): a recusa trouxe a de agora — a tela se
+       atualiza (com a de antes, ela continuava pedindo o que não dá mais) e diz o que fazer com as peças que estão na mão */
+    const mudou = !semSaber && j.lista && listaAtual && listaAtual.id === lista && j.lista.id === lista;
+    if (mudou) mostrarLista(j.lista);
     if (posAtual === pos && listaAtual && listaAtual.id === lista) mostrarPosicao();   /* (o ↻ Enviar de novo, ou os bipados zerados) */
     if (naPessoa) { perguntarOcupada(j.ocupada); return false; }
+    if (mudou) { dizer('msgBipe', '⚠️ Não separou: ' + e.message + ' — ' + (j.resta > 0 ? 'bipe de novo só ' + j.resta + ' e devolva ' + (q - j.resta) + ' na posição' : 'devolva ' + (q === 1 ? 'a peça' : 'as ' + q + ' peças') + ' na posição'), 'erro'); return false; }
     dizer('msgBipe', (e.semRede ? e.message + ' (toque em ↻ Enviar de novo: não separa duas vezes)' : semSaber ? 'Não deu pra saber se separou (' + e.message + ') — toque em ↻ Enviar de novo: não separa duas vezes' : 'Não separou: ' + e.message + (e.status === 401 ? '' : ' — bipe as peças de novo')) + (j.defeito ? ' — toque no ! (não tem aqui)' : ''), 'erro');
     return false;
   } finally { ocupado = false; }

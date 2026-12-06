@@ -108,6 +108,9 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   r = await gi.pedir('GET', '/separar-lista?id=' + L1.id);
   assert.deepStrictEqual(r.corpo.lista.linhas.map((l) => [l.sku, l.img, l.codigos, l.caixa_codigos]), [['P1', 'https://img/p1.jpg', ['7891111111111'], []]], 'a foto do índice; o EAN dele');
   assert.deepStrictEqual((await gi.pedir('GET', '/separar-lista?id=nao-existe')).st, 404);
+  /* (06/12) `leve=1`: só a lista (a etiqueta da posição bipada confere se alguém já separou dali) — sem a foto, o Bling, os códigos */
+  r = await gi.pedir('GET', '/separar-lista?id=' + L1.id + '&leve=1');
+  assert.deepStrictEqual([r.st, r.corpo.lista.linhas.map((l) => [l.sku, 'img' in l, 'loc_bling' in l, 'codigos' in l, l.pegar[0].resta])], [200, [['P1', false, false, false, 2]]]);
   { const ruim = empresa('ruim', { montarSeparacaoPorPedido: () => null });
     r = await ruim.pedir('POST', '/separar-criar', {});
     assert.deepStrictEqual([r.st, r.corpo.erro], [500, 'não consegui montar os pedidos da separação']); }
@@ -332,6 +335,14 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual([x.st, LP.partes.map((p) => [p.n, p.de, p.ate, p.a_pegar])], [200, [[1, 'A-01-01-01', 'A-01-01-02', 2], [2, 'A-01-02-01', 'A-01-02-02', 2]]]);
     x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 2 }, { quem: 'beto' });
     assert.deepStrictEqual([x.st, x.corpo.lista.partes[1].quem], [200, 'beto'], 'quem pegou: a sessão');
+    /* (06/12) a parte com outra pessoa: 409 com quem está; `forcar` (confirmou) pega — só o `true` */
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 2 }, { quem: 'carla' });
+    assert.deepStrictEqual([x.st, x.corpo.com, x.corpo.erro], [409, 'beto', 'a parte 2 está com beto']);
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 2, forcar: 'sim' }, { quem: 'carla' });
+    assert.strictEqual(x.st, 409, 'o forcar que não é true: não');
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 2, forcar: true }, { quem: 'carla' });
+    assert.deepStrictEqual([x.st, x.corpo.lista.partes[1].quem], [200, 'carla']);
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 2, forcar: true }, { quem: 'beto' });
     x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 5 });
     assert.deepStrictEqual([x.st, x.corpo.erro], [400, 'essa lista não tem a parte 5']);
     x = await hp.pedir('GET', '/separar-listas');

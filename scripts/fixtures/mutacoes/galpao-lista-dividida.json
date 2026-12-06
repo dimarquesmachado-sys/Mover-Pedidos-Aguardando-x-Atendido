@@ -51,7 +51,7 @@
   {
    "nome": "d8 pegar a parte não diz quem",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    Object.assign(l.partes[n - 1], { quem: String((o && o.quem) || '').slice(0, 60) || null, em: iso(agora) });",
+   "de": "    Object.assign(l.partes[n - 1], { quem, em: iso(agora) });",
    "para": "    Object.assign(l.partes[n - 1], { em: iso(agora) });"
   },
   {
@@ -75,8 +75,8 @@
   {
    "nome": "r2 a parte sem quem pegou",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "listas().pegarParte({ id: String(body.id || ''), parte: body.parte, quem, agora: agora() })",
-   "para": "listas().pegarParte({ id: String(body.id || ''), parte: body.parte, agora: agora() })"
+   "de": "listas().pegarParte({ id: String(body.id || ''), parte: body.parte, forcar: body.forcar === true, quem, agora: agora() })",
+   "para": "listas().pegarParte({ id: String(body.id || ''), parte: body.parte, forcar: body.forcar === true, agora: agora() })"
   },
   {
    "nome": "r3 o resumo das listas sem as partes",
