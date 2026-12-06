@@ -94,7 +94,8 @@
   .bq b{font-variant-numeric:tabular-nums}
   .bq.tem{color:var(--confere);font-weight:700}
   .concluida{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.8);display:flex;align-items:center;justify-content:center;padding:16px}
-  .concluida .ok-carta{background:var(--carta);border:2px solid var(--confere);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;text-align:center}
+  /* (Codex #1150) muita coisa fora do WMS deixa o aviso mais alto que a tela: ele rola dentro dela (o OK sempre alcançável) */
+  .concluida .ok-carta{background:var(--carta);border:2px solid var(--confere);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;text-align:center;max-height:100%;overflow-y:auto}
   .concluida .ok-tit{font-size:22px;font-weight:800;color:var(--confere);line-height:1.25}
   .concluida .ok-sub{color:var(--calmo);margin-top:6px}
   .concluida .sem{margin:10px 0 0;text-align:left}
@@ -436,7 +437,13 @@ function produtoBipado(){
   $('pergunta').hidden = true;
   if (!posicaoConfere()) return;
   const aqui = daPosicao(posAtual);
-  const x = aqui.find((y) => codigoDe(y.ln, lido) === 'peca') || aqui.find((y) => codigoDe(y.ln, lido) === 'caixa');
+  /* (Codex #1150) o mesmo código de barras em DOIS produtos da posição (o catálogo tem EAN repetido — o servidor confere só que o
+     código é do produto mandado, aceita os dois): não conta em nenhum — antes o "É este" escolhia; agora a etiqueta do produto
+     (o SKU, que é dele só) diz qual. O SKU bipado vale sempre pra quem é dono dele */
+  const porSku = aqui.find((y) => chave(y.ln.sku) === chave(lido));
+  const achados = porSku ? [porSku] : aqui.filter((y) => codigoDe(y.ln, lido));
+  if (achados.length > 1) { dizer('msgBipe', lido + ' é de mais de um produto desta posição (' + achados.map((y) => y.ln.sku).join(', ') + ') — bipe a etiqueta do produto (o SKU) pra dizer qual (nada foi contado)', 'erro'); return; }
+  const x = achados[0];
   if (!x) { dizer('msgBipe', lido + ' não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'erro'); return; }
   const kb = kbDe(x);
   /* o bipe de antes deste produto ficou sem resposta (a peça pode ter saído): ele vai de novo IGUAL, pelo ✓ Tirar de novo */

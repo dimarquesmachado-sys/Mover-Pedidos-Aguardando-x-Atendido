@@ -25,8 +25,8 @@
   {
    "nome": "t4 o código de nenhum produto da posição conta no primeiro",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "aqui.find((y) => codigoDe(y.ln, lido) === 'caixa');",
-   "para": "aqui.find((y) => codigoDe(y.ln, lido) === 'caixa') || aqui[0];"
+   "de": "  const x = achados[0];",
+   "para": "  const x = achados[0] || aqui[0];"
   },
   {
    "nome": "t5 mais do que a lista manda tirar ali",
@@ -519,6 +519,18 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "    const tudo = !falta && !ln.sem_posicao && ln.pegar",
    "para": "    const tudo = false && ln.pegar"
+  },
+  {
+   "nome": "c8 o código de dois produtos conta no primeiro (Codex #1150)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (achados.length > 1) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "c10 o aviso de concluída não rola (Codex #1150)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "max-width:420px;text-align:center;max-height:100%;overflow-y:auto}",
+   "para": "max-width:420px;text-align:center}"
   }
  ]
 }

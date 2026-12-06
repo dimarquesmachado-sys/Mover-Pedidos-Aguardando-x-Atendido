@@ -403,6 +403,23 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.deepStrictEqual([nBip(), /^o campo da posição está com nada/.test(t9.el('msgBipe').textContent)], [n1, true], 'e o ✓ Tirar não manda');
     t9.clicar({ acao: 'tirar-pessoa' }); await folga();
     assert.strictEqual(nBip(), n1, 'nem o botão da pergunta'); }
+  /* (Codex #1150) o mesmo código de barras em dois produtos da posição (EAN repetido no catálogo): não conta em nenhum — o SKU
+     (a etiqueta do produto) diz qual */
+  { const LA = LISTA({ linhas: [LISTA().linhas[0], Object.assign({}, LISTA().linhas[1], { codigos: ['7895555555555', '7891111111111'] }), LISTA().linhas[2]] });
+    const ta = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LA }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    ta.enter('fPos', 'A-01-01-01'); await folga();
+    ta.enter('fProd', '7891111111111'); await folga();
+    assert.deepStrictEqual([ta.el('msgBipe').textContent, vm.runInContext('JSON.stringify(bipados)', ta.caixa)],
+      ['7891111111111 é de mais de um produto desta posição (P1, P2) — bipe a etiqueta do produto (o SKU) pra dizer qual (nada foi contado)', '{}'], 'o código dos dois: não conta');
+    ta.enter('fProd', 'p2'); await folga();
+    assert.deepStrictEqual([ta.el('msgBipe').textContent, vm.runInContext('bipados[chaveDoBipe("L1", "A-01-01-01", "P2")]', ta.caixa)], ['✓ P2: 1 de 2', 1], 'o SKU diz qual');
+    ta.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LA) });
+    ta.enter('fProd', '7895555555555'); await folga();
+    { const c = ta.pedidos.filter((p) => p.caminho === '/separar-bipar').pop().corpo;
+      assert.deepStrictEqual([c.sku, c.qtd], ['P2', 2], 'o código só dele: conta (e as 2 saem)'); }
+    assert.ok(HTML.includes('.concluida .ok-carta{background:var(--carta);border:2px solid var(--confere);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;text-align:center;max-height:100%;overflow-y:auto}'),
+      '(Codex #1150) o aviso de concluída rola dentro da tela (o OK sempre alcançável)'); }
   /* (Codex #1141, 2ª) abrir uma lista e logo outra: a resposta atrasada da primeira não vale (nem a da etiqueta conferida antes de trocar) */
   { const seguradas = {};
     const t5 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }),
