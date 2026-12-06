@@ -825,12 +825,20 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
        pode estar na PRATELEIRA (a peça tirada pela lista é contagem nova — com o pedido dela na fila, o produto ficava "com
        pedido em aberto" na aprovação); a fila de agora diz o separado à parte, e a tela do Mapeamento continua com a de sempre */
     { const arqS = path.join(dir, 'galpao-separacao.json');
-      grava(arqS, { listas: { L1: { id: 'L1', estado: 'aberta', pedidos: [{ id: '601' }], linhas: [{ chave: 'FOTO-1', sku: 'foto-1', qtd: 2, por_pedido: { 601: 2 }, pegar: [{ endereco: 'B-01-01-01', qtd: 2, pegou: 1, falta: 0 }] }] } }, recontar: {} });
+      grava(arqS, { listas: { L1: { id: 'L1', estado: 'aberta', pedidos: [{ id: '601' }], linhas: [{ chave: 'FOTO-1', sku: 'foto-1', qtd: 2, por_pedido: { 601: 2 }, pegar: [{ endereco: 'B-01-01-01', qtd: 2, pegou: 1, falta: 0, envios: [{ e: 'bip-foto-0001', q: 1, em: new Date(M.relogio.t).toISOString() }] }] }] } }, recontar: {} });
       M.relogio.t += 1000; M.chamadas.length = 0;
       x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
       assert.deepStrictEqual(ref('foto-1', 'A-01-01-01').fila, { atendido: 1, aguardando: 0, incompleto: false }, 'a foto: 2 no pedido, 1 já tirado pela lista');
       x = await M.chama('GET', P + '/localizacao-produto?sku=foto-1');
       assert.deepStrictEqual(x.o.fila, { atendido: 2, aguardando: 0, pedidos: 1, separado: 1 }, 'a fila de agora: o separado à parte');
+      /* (Codex #1155, 2ª) o mesmo bipe, mas na posição recontada DEPOIS dele: a contagem já diz o que está lá — o bipe não
+         desconta mais (a foto leva a fila inteira) */
+      { const d = JSON.parse(fs.readFileSync(arqS, 'utf8')); d.listas.L1.linhas[0].pegar[0].endereco = 'A-01-01-01'; d.listas.L1.linhas[0].pegar[0].envios[0].em = new Date(M.relogio.t).toISOString(); grava(arqS, d); }
+      M.relogio.t += 1000;
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
+      assert.deepStrictEqual(ref('foto-1', 'A-01-01-01').fila, { atendido: 2, aguardando: 0, incompleto: false }, 'a posição do bipe recontada depois dele: a fila inteira');
+      x = await M.chama('GET', P + '/localizacao-produto?sku=foto-1');
+      assert.deepStrictEqual(x.o.fila, { atendido: 2, aguardando: 0, pedidos: 1 }, 'e a de agora, sem o separado');
       fs.unlinkSync(arqS);
       M.relogio.t += 1000;
       x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });

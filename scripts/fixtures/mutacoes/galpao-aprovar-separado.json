@@ -15,14 +15,14 @@
   {
    "nome": "j2 a lista antiga conta com pedido fora da fila",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "l.pedidos.every((p) => p && fila.has(idDe(p)))) total += pego;",
-   "para": "l.pedidos.some((p) => p && fila.has(idDe(p)))) total += pego;"
+   "de": "x.pedidos.every((id) => fila.has(id))) total += pego;",
+   "para": "x.pedidos.some((id) => fila.has(id))) total += pego;"
   },
   {
    "nome": "j3 a cancelada conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!l || l.estado === 'cancelada' || !Array.isArray(l.linhas)) continue;\n    for (const ln of l.linhas) {\n      if (!ln || ln.chave !== k",
-   "para": "    if (!l || !Array.isArray(l.linhas)) continue;\n    for (const ln of l.linhas) {\n      if (!ln || ln.chave !== k"
+   "de": "    if (!l || l.estado === 'cancelada' || !Array.isArray(l.linhas)) continue;\n    for (const ln of l.linhas) {\n      if (!ln || !ln.chave",
+   "para": "    if (!l || !Array.isArray(l.linhas)) continue;\n    for (const ln of l.linhas) {\n      if (!ln || !ln.chave"
   },
   {
    "nome": "j4 a foto leva a fila inteira",
@@ -33,7 +33,7 @@
   {
    "nome": "j5 a fila de agora sem o separado",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos)) : 0;",
+   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos, (k) => estoque().contagensDe(k))) : 0;",
    "para": "    const separado = 0;"
   },
   {
@@ -65,6 +65,84 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "g.precisa[pid] = Math.max(g.precisa[pid] || 0, Number(x.pp[pid]) || 0);",
    "para": "g.precisa[pid] = (g.precisa[pid] || 0) + (Number(x.pp[pid]) || 0);"
+  },
+  {
+   "nome": "r1 (Codex #1155, 2ª) a recontagem da posição não cobre o bipe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (ultima && (!em || String(ultima) > String(em))) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 o bipe sem a hora não usa a da lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        const em = (e && e.em) || x.criada_em;",
+   "para": "        const em = e && e.em;"
+  },
+  {
+   "nome": "r3 a posição sem contagem conta como recontada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (ultima && (!em || String(ultima) > String(em))) continue;",
+   "para": "        if (!em || String(ultima) > String(em)) continue;"
+  },
+  {
+   "nome": "r4 a recontagem de qualquer posição do produto cobre",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      const ultima = ct.contagens[p && p.endereco];",
+   "para": "      const ultima = Object.values(ct.contagens).sort().pop();"
+  },
+  {
+   "nome": "r5 a contagem que não lê vira sem recontagem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!ct || !ct.ok || !ct.contagens) return 0;",
+   "para": "  if (!ct || !ct.ok || !ct.contagens) ct.contagens = {};"
+  },
+  {
+   "nome": "r6 sem a contagem, conta tudo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!k || !arquivo || typeof contagensDe !== 'function') return 0;",
+   "para": "  if (!k || !arquivo) return 0;\n  if (typeof contagensDe !== 'function') contagensDe = () => ({ ok: true, contagens: {} });"
+  },
+  {
+   "nome": "r7 a rota não passa a recontagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(k) => estoque().contagensDe(k))) : 0;",
+   "para": "() => ({ ok: true, contagens: {} }))) : 0;"
+  },
+  {
+   "nome": "e1 o bipe sem a hora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    p.envios = p.envios.concat([{ e: envio, q, em: iso(agora) }]);",
+   "para": "    p.envios = p.envios.concat([{ e: envio, q }]);"
+  },
+  {
+   "nome": "e2 o em andamento sem a hora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "quem: o.quem ? String(o.quem).slice(0, 60) : null, em: iso(agora) }];",
+   "para": "quem: o.quem ? String(o.quem).slice(0, 60) : null }];"
+  },
+  {
+   "nome": "e3 o acerto perde a hora do bipe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.envios = p.envios.concat([Object.assign({ e: x.e, q }, x.em ? { em: x.em } : {})]);",
+   "para": "p.envios = p.envios.concat([{ e: x.e, q }]);"
+  },
+  {
+   "nome": "c1 (Codex #1155, 2ª) o arquivo lido a cada produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (ja && ja.versao === versao) return ja.porSku;\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a gravação não esquece o guardado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      _indiceSep.delete(arquivo);   /* (o que a aprovação guardou desta versão: separadoDaFila) */\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 a contagem perguntada sem ter o que descontar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!conta((x) => x.pegar.reduce((n, p) => envios(p).reduce((m, e) => m + (Number(e && e.q) || 0), n), 0))) return 0;\n",
+   "para": ""
   }
  ]
 }
