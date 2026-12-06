@@ -25,8 +25,8 @@
   {
    "nome": "e4 a indexação completa sem a marca",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "img: foto, ean: e }, _embs.has(e) ? { emb: true } : {});",
-   "para": "img: foto, ean: e });"
+   "de": "              if (_embs.has(e)) novo[e].emb = true;\n",
+   "para": ""
   },
   {
    "nome": "e5 o gtin_embalagem (o outro nome do campo) esquecido",
