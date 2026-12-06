@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa master pendente · {{AREA}} · {{NOME}}</title>
+<!--
+  CAIXA MASTER PENDENTE (05/12/2026 — passo 3b do WMS, docs/NORTE-WMS.md) · build c1 (no celular: a posição e o "Nada aqui é master" numa linha; o nome em 2 linhas)
+  O dono: "alguma coisa melhor pros estoquistas, de informar se de repente a posição toda tem caixa master ou não, pra não ter
+  que refazer de novo item por item, entrar e ajustar". O que foi contado ANTES da pergunta "📦 Caixa master fechada?" (a
+  contagem sem a resposta), por posição, na ordem do endereço — a resposta sem recontar (a quantidade fica a mesma):
+  · "Nada aqui é caixa master": Não pra todos os produtos da posição, num toque;
+  · por produto: Não, ou Sim com as peças por caixa (já vem a última conhecida do produto; o total fecha em caixas inteiras).
+  As rotas são as do 📍 Mapeamento (lib/checkout/rotas-galpao-local: /localizacao-caixa-…), das duas empresas do galpão.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:980px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .intro{font-size:14px;color:var(--calmo);margin:0 0 12px}
+  button,select,input{font:inherit}
+  button{font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button:disabled{opacity:.5;cursor:default}
+  select,input{min-height:44px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px}
+  input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:1px}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  .filtro{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .filtro select{flex:1 1 220px;max-width:360px}
+  .conta{font-size:14px;color:var(--calmo)}
+  .posicao{border-top:1px solid var(--linha);padding:10px 0}
+  .pos-topo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .pos-topo .cod{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:16px}
+  .prod{display:flex;gap:10px;align-items:center;padding:8px 0}
+  .foto{width:48px;height:48px;border-radius:7px;flex:none;background:#fff center/contain no-repeat}
+  .foto.vazia{background:var(--carta2)}
+  .prod .dados{flex:1 1 auto;min-width:0}
+  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* (o nome comprido em 2 linhas, com …) */
+  .ids{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
+  .selo{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;background:#2b3a66;color:#cdd8ff;margin-right:4px}
+  .qtd{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .acoes{display:flex;gap:6px;flex:none}
+  .acoes button{min-height:40px;padding:6px 14px}
+  .sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px 58px;padding:8px 10px;background:var(--carta2);border:1px solid var(--girassol);border-radius:10px}
+  .sim label{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+  .sim input{width:72px;text-align:center;font-weight:700}
+  .vazio{color:var(--calmo);padding:6px 0}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:12px 10px;margin:10px 0}
+    .foto{width:42px;height:42px}
+    /* o Sim e o Não numa linha só deles, embaixo do produto (do lado, espremiam o nome) */
+    .prod{flex-wrap:wrap}
+    .prod .dados{flex-basis:0}
+    .acoes{flex:1 1 100%}
+    .acoes button{flex:1 1 0}
+    .sim{margin-left:0}
+    /* a posição e o "Nada aqui é master" numa linha só (o "caixa" sai no celular) */
+    .pos-topo{flex-wrap:nowrap;gap:8px} .pos-topo .cod{font-size:15px;white-space:nowrap}
+    .pos-topo button{flex:none;min-height:38px;padding:6px 10px;font-size:13px} .pos-topo button .cx{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📦 Caixa master pendente</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <section class="carta">
+    <p class="intro">Contado antes da pergunta "📦 Caixa master?" — responda sem recontar.</p>
+    <div class="filtro">
+      <select id="fPredio" aria-label="Prédio"><option value="">Todos os prédios</option></select>
+      <span class="conta" id="conta"></span>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="aviso" class="msg alerta" hidden></div>
+    <div id="lista" class="msg">carregando…</div>
+  </section>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const MAX_POR_CAIXA = 9999;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* o pedido ao servidor: a resposta (ok) ou um erro com a resposta junto. A sessão cai todo dia à meia-noite: a tela recarrega e
+   abre a de entrar ali mesmo, como o Mapeamento */
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; throw x; }
+  return j;
+}
+function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+
+/* O ESTADO: os produtos sem a resposta (os das duas empresas do galpão), o que está com o Sim aberto (as peças por caixa), o
+   pedido no ar (`ocupado`: um de cada vez — o toque duplo não responde duas vezes) e a empresa do galpão cuja lista NÃO veio
+   (`faltou`: Codex #1146 — o aviso fica na tela enquanto ela faltar, e a lista nunca diz "tudo respondido" sem ela) */
+let itens = [], aberto = null, ocupado = false, faltou = null;
+const chaveDe = (x) => x.endereco + '|' + (x.empresa || '') + '|' + x.sku;
+const predioDe = (end) => String(end).split('-').slice(0, 2).join('-');
+const dono = (x) => (x.empresa ? { empresa: x.empresa } : {});
+
+async function carregar(){
+  try {
+    const j = await api('/localizacao-caixa-pendentes');
+    itens = j.itens || []; aberto = null;
+    faltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;
+    desenhar();
+  } catch (e) { $('lista').className = 'msg erro'; $('lista').textContent = 'Não carregou: ' + e.message; }
+}
+function desenhar(){
+  /* o filtro de prédio: os que têm pendente, com quantos; o escolhido continua (se ainda tem) */
+  const porPredio = {};
+  for (const x of itens) porPredio[predioDe(x.endereco)] = (porPredio[predioDe(x.endereco)] || 0) + 1;
+  const sel = $('fPredio'), era = sel.value;
+  sel.innerHTML = '<option value="">Todos os prédios (' + itens.length + ')</option>' + Object.keys(porPredio).sort().map((p) => '<option value="' + esc(p) + '">' + esc(p) + ' (' + porPredio[p] + ')</option>').join('');
+  sel.value = porPredio[era] ? era : '';
+  const vis = itens.filter((x) => !sel.value || predioDe(x.endereco) === sel.value);
+  const posicoes = [...new Set(vis.map((x) => x.endereco))];
+  $('conta').textContent = vis.length ? vis.length + (vis.length === 1 ? ' produto' : ' produtos') + ' em ' + posicoes.length + (posicoes.length === 1 ? ' posição' : ' posições') : '';
+  $('aviso').hidden = !faltou;
+  $('aviso').textContent = faltou ? '⚠️ a ' + faltou + ' não respondeu — os produtos dela não estão na lista (atualize a página daqui a pouco)' : '';
+  $('lista').className = '';
+  if (!itens.length) { $('lista').innerHTML = faltou ? '<div class="vazio">Nada sem a resposta na lista — mas falta a da ' + esc(faltou) + '.</div>' : '<div class="vazio">✅ Nenhum produto sem a resposta — tudo respondido.</div>'; return; }
+  $('lista').innerHTML = posicoes.map((end) => '<div class="posicao"><div class="pos-topo"><span class="cod">📍 ' + esc(end) + '</span>' +
+    '<button type="button" data-acao="nada" data-end="' + esc(end) + '">Nada aqui é <span class="cx">caixa </span>master</button></div>' +
+    vis.filter((x) => x.endereco === end).map(htmlDoProduto).join('') + '</div>').join('');
+  const campo = aberto && document.querySelector('.sim input');
+  if (campo) campo.focus();
+}
+function htmlDoProduto(x){
+  const k = chaveDe(x), foto = x.img ? '<div class="foto" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
+  return '<div class="prod">' + foto + '<div class="dados"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
+    '<div class="ids">' + (x.empresa_nome ? '<span class="selo">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>' +
+    '<div class="qtd">' + esc(x.qtd) + ' un.</div>' +
+    '<div class="acoes"><button type="button" data-acao="sim" data-k="' + esc(k) + '">Sim</button><button type="button" data-acao="nao" data-k="' + esc(k) + '">Não</button></div></div>' +
+    (aberto === k ? '<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(x.por_caixa || '') + '"> peças por caixa</label>' +
+      '<button type="button" class="principal" data-acao="confirmar" data-k="' + esc(k) + '">Confirmar</button><button type="button" data-acao="fechar">voltar</button></div>' : '');
+}
+
+/* a resposta de um produto: Não, ou Sim com as peças por caixa (o total fecha em caixas inteiras — o servidor confere de novo) */
+async function responder(x, master){
+  let pc = null;
+  if (master) {
+    const v = String((document.querySelector('.sim input') || {}).value || '').trim();
+    if (!/^\d{1,4}$/.test(v) || Number(v) < 2 || Number(v) > MAX_POR_CAIXA) { dizer('⚠️ ' + x.sku + ': quantas peças vêm em cada caixa master? (de 2 a ' + MAX_POR_CAIXA + ')', 'erro'); return; }
+    pc = Number(v);
+    if (x.qtd % pc) { dizer('⚠️ ' + x.sku + ' em ' + x.endereco + ': ' + x.qtd + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(x.qtd / pc) + ' caixa(s) e ' + (x.qtd % pc) + ' a mais) — confira as caixas, ou reconte a posição no 📍 Mapeamento', 'erro'); return; }
+  }
+  ocupado = true;
+  try {
+    /* (a versão que a lista mostrou: contado de novo, mexido ou já respondido depois, o servidor diz que mudou) */
+    await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }, master ? { por_caixa: pc } : {}, dono(x)));
+    itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); aberto = null;
+    dizer('✅ ' + x.sku + ' em ' + x.endereco + ': ' + (master ? 'caixa master de ' + pc : 'não é caixa master'), 'ok');
+    desenhar();
+  } catch (e) {
+    dizer('⚠️ ' + x.sku + ' em ' + x.endereco + ': ' + e.message, 'erro');
+    if (e.resposta && e.resposta.mudou) carregar();   /* (a posição mudou depois da lista: a lista nova) */
+  } finally { ocupado = false; }
+}
+/* "nada aqui é caixa master": Não pros produtos da posição que a lista mostra — uma vez pra cada empresa que tem produto nela,
+   com os dela (o que mudou depois que a lista abriu fica como está, e a lista se atualiza) */
+async function nadaAqui(end){
+  const daqui = itens.filter((x) => x.endereco === end), donas = [...new Set(daqui.map((x) => x.empresa || ''))];
+  let mudaram = 0;
+  ocupado = true;
+  try {
+    for (const d of donas) {
+      const dela = daqui.filter((x) => (x.empresa || '') === d).map((x) => ({ sku: x.sku, qtd: x.qtd, contado_em: x.contado_em }));
+      const r = await api('/localizacao-caixa-nada', Object.assign({ codigo: end, itens: dela }, d ? { empresa: d } : {}));
+      mudaram += Number(r.mudaram) || 0;
+      itens = itens.filter((x) => !(x.endereco === end && (x.empresa || '') === d));
+    }
+    aberto = null;
+    dizer(mudaram ? '⚠️ ' + end + ': ' + mudaram + ' produto(s) mudaram depois que a lista abriu e ficaram sem a resposta — confira na lista nova' : '✅ ' + end + ': nada aqui é caixa master', mudaram ? 'alerta' : 'ok');
+  } catch (e) { dizer('⚠️ ' + end + ': ' + e.message, 'erro'); }
+  finally { ocupado = false; desenhar(); }
+  if (mudaram) carregar();
+}
+
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (!bt || bt.disabled) return;
+  const a = bt.dataset.acao;
+  if (a === 'sair') { sair(); return; }
+  if (ocupado) return;
+  const x = bt.dataset.k ? itens.find((y) => chaveDe(y) === bt.dataset.k) : null;
+  if (a === 'sim' && x) { aberto = chaveDe(x); desenhar(); }
+  else if (a === 'fechar') { aberto = null; desenhar(); }
+  else if (a === 'nao' && x) responder(x, false);
+  else if (a === 'confirmar' && x) responder(x, true);
+  else if (a === 'nada') nadaAqui(bt.dataset.end);
+});
+document.addEventListener('keydown', (ev) => {
+  /* (só no campo das peças por caixa: o Enter no "voltar" é o voltar — Codex #1146) */
+  if (ev.key !== 'Enter' || !ev.target || ev.target.tagName !== 'INPUT' || !ev.target.closest || !ev.target.closest('.sim') || ocupado) return;
+  ev.preventDefault();
+  const x = itens.find((y) => chaveDe(y) === aberto);
+  if (x) responder(x, true);
+});
+$('fPredio').addEventListener('change', () => { aberto = null; desenhar(); });
+carregar();
+</script>
+</body>
+</html>

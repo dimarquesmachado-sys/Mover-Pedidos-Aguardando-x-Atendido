@@ -87,8 +87,8 @@
   {
    "nome": "u1 a ordem velha (Endereços antes do Mapeamento de Estoque)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
-   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
+   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['caixas', '📦 Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
+   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n  ['caixas', '📦 Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
   },
   {
    "nome": "u2 o Checkout Offline antes dos Endereços",

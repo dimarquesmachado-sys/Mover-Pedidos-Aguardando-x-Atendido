@@ -117,8 +117,8 @@
   {
    "nome": "l8 os itens da vizinha na posição sem o nome dela",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "m.itens = m.itens.concat((o.corpo.itens || []).map((x) => carimbar(x, v)));",
-   "para": "m.itens = m.itens.concat(o.corpo.itens || []);"
+   "de": "if (okO && rota === '/localizacao-ver') m.itens = m.itens.concat((o.corpo.itens || []).map((x) => carimbar(x, v)));",
+   "para": "if (okO && rota === '/localizacao-ver') m.itens = m.itens.concat(o.corpo.itens || []);"
   },
   {
    "nome": "l9 o estoque todo só com o que é daqui",
