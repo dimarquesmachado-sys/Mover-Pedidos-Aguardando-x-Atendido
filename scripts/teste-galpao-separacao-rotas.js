@@ -89,13 +89,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.strictEqual(r.st, 200, JSON.stringify(r.corpo));
   const L1 = r.corpo.lista;
   assert.deepStrictEqual([gi.chamadas.montar, L1.pedidos, L1.mkt, L1.quem, L1.linhas.map((l) => l.sku + ' ' + l.pegar.map((p) => p.endereco + ':' + p.qtd).join(','))],
-    [['ml'], [{ id: '9001', numero: '501', marketplace: 'ml' }], 'ml', 'ana', ['P1 A-01-01-01:2,A-01-01-02:1']], 'o filtro vai pra separação de hoje; o pedido pelo id; de onde tem menos');
+    [['ml', null], [{ id: '9001', numero: '501', marketplace: 'ml' }], 'ml', 'ana', ['P1 A-01-01-01:2,A-01-01-02:1']], 'o filtro vai pra separação de hoje (e, sem ele, quem ainda está na fila — 06/12: o que faltou das encerradas); o pedido pelo id; de onde tem menos');
   r = await gi.pedir('POST', '/separar-criar', { mkt: 'ml' });
   assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.vazio], [409, false, true], 'o pedido já está numa lista: nada pra separar');
   r = await gi.pedir('POST', '/separar-criar', { mkt: 'todos' });
   assert.strictEqual(r.st, 200);
   const L2 = r.corpo.lista;
-  assert.deepStrictEqual([gi.chamadas.montar[2], L2.pedidos.map((p) => p.id), L2.linhas.map((l) => l.sku + ':' + l.sem_posicao)], [null, ['9002'], ['P2:0', 'P3:2']], '"todos" = sem filtro; o 9001 já está na outra');
+  assert.deepStrictEqual([gi.chamadas.montar, L2.pedidos.map((p) => p.id), L2.linhas.map((l) => l.sku + ':' + l.sem_posicao)], [['ml', null, 'ml', null, null], ['9002'], ['P2:0', 'P3:2']], '"todos" = sem filtro (uma chamada só); o 9001 já está na outra');
   r = await gi.pedir('GET', '/separar-listas');
   assert.deepStrictEqual(r.corpo.listas.map((l) => [l.id, l.pedidos, l.produtos, l.a_pegar, l.aberta, l.estado, 'linhas' in l]), [[L2.id, 1, 2, 1, true, 'aberta', false], [L1.id, 1, 1, 3, true, 'aberta', false]], 'as listas, sem as linhas: a mais nova primeiro');
   r = await gi.pedir('GET', '/separar-lista?id=' + L2.id);
@@ -187,6 +187,16 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.st, r.corpo.lista.pedidos.map((p) => p.id)], [200, ['9005']], 'cancelada: o pedido volta a poder entrar');
   r = await gi.pedir('POST', '/separar-encerrar', { id: r.corpo.lista.id });
   assert.deepStrictEqual([r.st, r.corpo.lista.encerrada], [200, true]);
+  /* (06/12) o que faltou da encerrada volta na próxima do MESMO marketplace, com o pedido dela que ainda está na fila */
+  { const LE = r.corpo.lista;
+    r = await gi.pedir('POST', '/separar-criar', { mkt: 'magalu' });
+    assert.deepStrictEqual([r.st, r.corpo.lista.pedidos.map((p) => p.id), r.corpo.lista.sobras], [200, ['9006'], undefined], 'outro marketplace: só o dele');
+    r = await gi.pedir('POST', '/separar-criar', { mkt: 'ml' });
+    const LN = r.corpo.lista;
+    assert.deepStrictEqual([r.st, LN.pedidos.map((p) => [p.id, p.de]), LN.linhas.map((l) => l.sku + ':' + l.qtd), LN.sobras.map((x) => x.id)], [200, [['9005', LE.id]], ['P2:1'], [LE.id]], 'o que faltou da encerrada (o 9005 ainda está na fila)');
+    r = await gi.pedir('GET', '/separar-listas');
+    const lv = (id) => r.corpo.listas.find((x) => x.id === id);
+    assert.deepStrictEqual([lv(LE.id).sobra_levada, lv(LN.id).sobras, lv(LN.id).sobra_levada], [LN.id, 1, null], 'a encerrada diz pra onde foi o resto; a nova, de quantas veio'); }
 
   /* ═══ E — cada empresa com as listas e a contagem dela ═══ */
   const go = empresa('good');

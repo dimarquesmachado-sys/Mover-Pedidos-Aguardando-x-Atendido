@@ -247,6 +247,8 @@ function htmlDasListas(listas){
   const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;
   const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + (ok(l) ? ' ok' : '') + '"><div class="dados"><div class="tit">' + (ok(l) ? '✅ ' : '') + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
     '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
+    /* (06/12) o que faltou das encerradas: veio junto nesta; desta, foi pra outra */
+    (l.sobras ? ' · + o que faltou de ' + (l.sobras === 1 ? '1 lista encerrada' : l.sobras + ' listas encerradas') : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '') +
     ' · criada por ' + esc(l.quem || '—') + '</div></div>' + (l.aberta ? '<button type="button" class="principal" data-acao="abrir" data-id="' + esc(l.id) + '">Abrir</button>' : '') + '</div>';
   if (!listas.length) return '<div class="vazio">Nenhuma lista ainda — crie uma com os pedidos da separação de hoje.</div>';
   return (abertas.length ? abertas.map(uma).join('') : '<div class="vazio">Nenhuma lista aberta.</div>') +
@@ -338,7 +340,8 @@ function mostrarLista(l){
   listaAtual = l;
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
-  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—');
+  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—') +
+    ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
   $('linhas').innerHTML = htmlDasLinhas(l);
   try { history.replaceState(null, '', location.pathname + '#lista=' + encodeURIComponent(l.id)); } catch (e) { /* (sem histórico: segue) */ }
   if (!l.aberta) { $('bipe').hidden = true; dizer('msgBipe', ''); return; }
@@ -608,7 +611,7 @@ function mostrarConcluida(l){
 async function fecharLista(como){
   if (!listaAtual || ocupado) return;
   const txt = como === 'cancelar' ? 'Cancelar esta lista?\n\nSó dá se nada foi pego: os pedidos voltam a poder entrar numa lista nova.'
-    : 'Encerrar esta lista?\n\nO que faltou fica "não separado" e deixa de estar reservado; os pedidos continuam nesta lista.';
+    : 'Encerrar esta lista?\n\nO que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos. (O que ficou sem posição no WMS não volta: pegue pelo local do Bling.)';
   if (!confirm(txt)) return;
   ocupado = true;
   try { await api('/separar-' + como, { id: listaAtual.id }); dizer('msgListas', como === 'cancelar' ? 'Lista cancelada.' : 'Lista encerrada.', 'ok'); voltar(); }

@@ -94,10 +94,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   Bling JÁ baixou — o WMS só registra de que posição ela saiu. **A separação não mexe no Bling.**
 - 05/12 — caixa master: "coloca opção caixa master fechada" na contagem — os estoquistas marcam no inventário destas
   semanas (ou alguém passa posição por posição depois).
-- 06/12 — **fechar a lista devolve o que faltou** (a fazer): "a lista pode permanecer se já tiver 1 item bipado … pq já vai ter
+- 06/12 — **fechar a lista devolve o que faltou** (✅ feito): "a lista pode permanecer se já tiver 1 item bipado … pq já vai ter
   dado baixa no WMS. Mas aí, se o funcionário quiser fechar aquela lista, o que não foi bipado tem que sair e ir pro espaço dos
   itens que virão entrar numa nova lista a ser ainda criada". O porquê: "novos itens pode ser que já estejam na mesma posição
-  da lista anterior, assim ele passa só 1 vez no local pra pegar". Hoje o pedido de uma lista encerrada não entra em outra.
+  da lista anterior, assim ele passa só 1 vez no local pra pegar". Antes, o pedido de uma lista encerrada não entrava em
+  outra; agora o que não foi bipado dela vai junto na próxima lista criada (do mesmo marketplace, só dos pedidos que ainda
+  estão na fila), e o que ficou sem posição no WMS não volta (pega pelo local do Bling).
 
 ## Passos 1+2 — o desenho
 
@@ -149,7 +151,7 @@ layout no celular"); na barra da tela larga, só nela mesma (a barra das outras 
 (b2, 06/12) **cada peça bipada** — o dono: "exigir que o estoquista bipe 5x. Ao invés de deixar ele digitar o número 5 … Na
 preguiça ou pra ser mais rápido às vezes ele só digita a quantidade bipando um item, e acaba errando". Sem a quantidade digitada
 e sem o "É este": cada bipe do produto (o SKU, o EAN do pedido ou um do catálogo) conta uma peça; o da 📦 caixa (o GTIN da
-embalagem: a chave marcada `emb` no índice do catálogo — ⬜ a indexação ainda não marca, é o passo seguinte) conta as peças por
+embalagem: a chave marcada `emb` no índice do catálogo — ✅ #1151, vale a partir da próxima indexação completa) conta as peças por
 caixa da posição ("Se ler da caixa, sucesso. Senão, vai ter que
 bipar as 10 vezes o código EAN do produto"); a tela mostra o "k/N" e o ×N do lado do SKU, como a conferência do checkout ("fica
 mais fácil pro estoquista associar"), com a caixa em destaque, e no último bipe a peça sai sozinha. "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. Os campos de bipar não chamam o teclado do

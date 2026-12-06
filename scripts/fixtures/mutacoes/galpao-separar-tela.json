@@ -651,6 +651,30 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  if (posAtual !== t.pos || String($('fPos').value || '').trim() !== t.pos) {",
    "para": "  if (posAtual !== t.pos) {"
+  },
+  {
+   "nome": "s22 o encerrar sem dizer que o que faltou volta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "O que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos.",
+   "para": "O que faltou fica \"não separado\"."
+  },
+  {
+   "nome": "s23 a lista sem o que faltou das encerradas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    (l.sobras ? ' · + o que faltou de '",
+   "para": "    (false ? ' · + o que faltou de '"
+  },
+  {
+   "nome": "s24 a encerrada sem pra onde foi o resto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.sobra_levada ? ' · o que faltou foi pra outra lista' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "s25 a aberta sem de onde veio o resto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    ((l.sobras || []).length ? ' · + o que faltou da lista de '",
+   "para": "    (false ? ' · + o que faltou da lista de '"
   }
  ]
 }
