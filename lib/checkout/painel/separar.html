@@ -64,7 +64,9 @@
      volta pra ficar claro que ali zerou, bipou tudo com sucesso") */
   .uma.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 12px;margin:6px 0}
   .uma.ok .tit,.uma.ok .sub .fim-ok{color:var(--confere)}
-  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px;margin:8px 0}
+  /* (06/12) a borda e o recuo dela ficam pra FORA da linha (a margem negativa do tamanho deles): o que vai dentro tem a largura das
+     outras linhas — no celular de 320, com o recuo pra dentro, o EAN quebrava no meio do número */
+  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 8px;margin:8px -10px}
   .linha.ok+.linha{border-top:0}
   .linha.pronta.ok .nome{color:var(--texto)}
   .feito-ok{color:var(--confere);font-weight:700;font-size:14px;margin-top:6px}
