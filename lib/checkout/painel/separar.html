@@ -307,9 +307,37 @@ function voltar(){
   vezLista++;   /* (a lista que ainda estava abrindo não abre mais) */
   listaAtual = null; limparBipe();
   $('cartaLista').hidden = true; $('cartaListas').hidden = false;
-  try { history.replaceState(null, '', location.pathname); } catch (e) { /* (sem histórico: segue) */ }
   carregarListas(); carregarMkts();
 }
+
+/* O VOLTAR DO CELULAR (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? Aqui ele volta pra
+   tela inicial do WMS, ao invés de voltar de fato pra tela anterior … ou só desfazer a seleção de um botão ou card"): cada etapa
+   da tela é um passo do histórico — as listas (0), a lista aberta (1), a posição conferida (2). O voltar do celular desfaz uma:
+   da posição, volta pra lista (a etiqueta de novo); da lista, pras listas; das listas, sai da tela (como antes). O que a tela
+   faz sozinha (o ← Listas, a posição que acabou, a lista que fechou) acerta o histórico junto, pra o voltar seguinte não cair
+   numa etapa que já não está na tela. Com o bipe sem resposta (a trava) ou um pedido no ar, o voltar não sai: a etapa volta */
+let profundidade = 0, pularPop = 0;
+function etapaDe(n){ return n === 2 ? { etapa: 'pos', id: listaAtual.id, pos: posAtual } : { etapa: 'lista', id: listaAtual.id }; }
+function sincronizarHistorico(){
+  const quer = !listaAtual ? 0 : posAtual ? 2 : 1;
+  try {
+    if (quer < profundidade) { pularPop++; history.go(quer - profundidade); profundidade = quer; return; }   /* (o go é depois: o popstate dele não é do celular) */
+    const url = location.pathname + (quer ? '#lista=' + encodeURIComponent(listaAtual.id) : '');
+    while (profundidade < quer) { profundidade++; history.pushState(etapaDe(profundidade), '', url); }
+    if (quer) history.replaceState(etapaDe(quer), '', url);   /* (a mesma etapa, com a posição ou a lista de agora) */
+  } catch (e) { /* (sem histórico: o voltar do celular sai da tela, como antes) */ }
+}
+window.addEventListener('popstate', (ev) => {
+  if (pularPop) { pularPop--; return; }
+  const st = (ev && ev.state) || {}, alvo = st.etapa === 'pos' ? 2 : st.etapa === 'lista' ? 1 : 0;
+  profundidade = alvo;   /* (onde o navegador está agora) */
+  const t = travaDoSemResposta();
+  if (ocupado || t) { sincronizarHistorico(); if (ocupado) dizer('msgBipe', 'espere a resposta — depois volte', 'alerta'); else segurarNaTrava(t); return; }
+  if (alvo === 0 && listaAtual) { $('concluida').hidden = true; voltar(); return; }
+  if (alvo === 1 && listaAtual) { limparBipe(); dizer('msgBipe', ''); $('fPos').focus(); return; }   /* (e a etiqueta que estava sendo conferida não vale mais) */
+  if (alvo >= 1 && !listaAtual && st.id) { abrirLista(st.id); return; }   /* (o avançar do navegador: a lista de novo) */
+  sincronizarHistorico();   /* (o avançar pra uma posição que a tela já não tem: fica onde está) */
+});
 
 /* ═══ A LISTA ABERTA ═══ */
 function guardarExtras(l){
@@ -372,10 +400,10 @@ function mostrarLista(l){
   $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—') +
     ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
   $('linhas').innerHTML = htmlDasLinhas(l);
-  try { history.replaceState(null, '', location.pathname + '#lista=' + encodeURIComponent(l.id)); } catch (e) { /* (sem histórico: segue) */ }
-  if (!l.aberta) { $('bipe').hidden = true; dizer('msgBipe', ''); return; }
+  if (!l.aberta) { $('bipe').hidden = true; dizer('msgBipe', ''); sincronizarHistorico(); return; }
   $('bipe').hidden = false;
   if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); }
+  sincronizarHistorico();
 }
 
 /* ═══ O BIPE ═══ */
@@ -417,6 +445,7 @@ function limparBipe(){
   campoDoProduto(false); $('fProd').value = '';
   $('pergunta').hidden = true; $('pergunta').innerHTML = '';
   $('fPos').value = '';
+  sincronizarHistorico();
 }
 /* (Codex #1141, 4ª) A POSIÇÃO QUE VALE É A QUE O CAMPO MOSTRA: o campo com outra coisa (a etiqueta digitada sem Enter, o campo
    apagado) → nada se conta nem sai até a etiqueta ser conferida de novo */
@@ -446,8 +475,8 @@ async function posicaoBipada(){
     const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
     if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta — ou abriu outra lista — enquanto esta era conferida: vale a mais nova) */
     cod = r.endereco ? r.endereco.codigo : null;
-    if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }
-  } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); } return; }
+    if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }
+  } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); sincronizarHistorico(); } return; }
   posAtual = cod;
   $('fPos').value = cod;
   mostrarPosicao();
@@ -464,6 +493,7 @@ function mostrarPosicao(){
     $('aqui').hidden = true; campoDoProduto(false);
     dizer('msgBipe', 'A lista não manda separar nada de ' + posAtual + (px.length ? ' — as próximas: ' + px.join(', ') : ' — já foi tudo'), 'alerta');
     posAtual = null; $('fPos').select();
+    sincronizarHistorico();
     return;
   }
   /* a lista mudou por trás (o "não tem aqui" de outra tela, a lista atualizada) e manda tirar menos do que já foi bipado: os
@@ -491,6 +521,7 @@ function mostrarPosicao(){
   if (mudou) dizer('msgBipe', 'a lista mudou e manda separar menos daqui — bipe de novo as peças', 'alerta');
   else if (!escolhido) dizer('msgBipe', '');
   $('fProd').value = ''; $('fProd').focus();
+  sincronizarHistorico();
 }
 /* o código bipado é de qual produto da posição: 'peca' (o SKU, o EAN do pedido ou um do catálogo), 'caixa' (o da 📦 caixa) ou nada */
 function codigoDe(ln, lido){
@@ -708,9 +739,11 @@ function semTeclado(c){
 semTeclado($('fPos')); semTeclado($('fProd'));
 if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); }   /* a câmera do celular como leitor (só no celular) */
 
-/* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas */
+/* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas. (06/12) A entrada da tela no
+   histórico é a das listas (sem o #lista): a lista que abre é o passo seguinte, e o voltar do celular volta pras listas */
 (function iniciar(){
   const m = /[#&]lista=([^&]+)/.exec(location.hash || '');
+  if (m) try { history.replaceState(null, '', location.pathname); } catch (e) { /* (sem histórico: segue) */ }
   carregarMkts();
   if (m) abrirLista(decodeURIComponent(m[1])); else carregarListas();
 })();

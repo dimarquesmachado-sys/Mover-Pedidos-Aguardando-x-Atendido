@@ -70,9 +70,19 @@ function montar(o) {
     return { ok: st >= 200 && st < 300, status: st, json: async () => { if (r && r._semCorpo) throw new SyntaxError('Unexpected token <'); return r; } };   /* (_semCorpo: o que está na frente do servidor respondeu — o 502 de um deploy) */
   };
   const location = { hash: opc.hash || '', pathname: marca.PREFIXO + '/separar', reload: () => recargas.push(1) };
+  /* (06/12) o histórico de mentira: as entradas, a de agora e o voltar (o go é depois, como no navegador) */
+  const pilha = [{ s: null, u: location.pathname + location.hash }];
+  let ip = 0, ouvPop = null;
+  const irHash = (u) => { location.hash = String(u).replace(/^[^#]*/, ''); };
+  const history = {
+    get state() { return pilha[ip].s; },
+    replaceState: (st, b, u) => { pilha[ip] = { s: st, u: String(u) }; irHash(u); },
+    pushState: (st, b, u) => { pilha.splice(ip + 1); pilha.push({ s: st, u: String(u) }); ip++; irHash(u); },
+    go: (n) => { Promise.resolve().then(() => { ip = Math.max(0, Math.min(pilha.length - 1, ip + n)); irHash(pilha[ip].u); if (ouvPop) ouvPop({ state: pilha[ip].s }); }); },
+  };
   const caixa = {
     document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, querySelectorAll: () => [], head: { appendChild() {} }, body: { contains: () => true }, activeElement: null },
-    window: {}, fetch, location, history: { replaceState: (a, b, u) => { location.hash = String(u).replace(/^[^#]*/, ''); } },
+    window: { addEventListener: (tp, f) => { if (tp === 'popstate') ouvPop = f; } }, fetch, location, history,
     localStorage: { removeItem() {} }, console, encodeURIComponent, decodeURIComponent, Date, Math, Number, String, JSON, Array, Object, RegExp, Error,
     setTimeout: (f) => { f(); return 1; }, confirm: (t) => { perguntas.push(t); return opc.confirmar !== false; },
   };
@@ -80,7 +90,8 @@ function montar(o) {
   for (const b of BLOCOS) vm.runInContext(b, caixa);
   const clicar = (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
   const enter = (id, valor) => { el(id).value = valor; el(id).ouvintes.keydown({ key: 'Enter', preventDefault() {} }); };
-  return { caixa, el, pedidos, clicar, enter, recargas, perguntas, rotas, location };
+  const pilhaTxt = () => pilha.map((e) => (e.s ? e.s.etapa + ' ' + e.s.id + (e.s.pos ? ' ' + e.s.pos : '') : null));
+  return { caixa, el, pedidos, clicar, enter, recargas, perguntas, rotas, location, pilha: pilhaTxt, ip: () => ip, voltarCelular: () => history.go(-1) };
 }
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
@@ -160,6 +171,54 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     await folga();
     assert.deepStrictEqual([...to.el('linhas').innerHTML.matchAll(/<div class="sku">SKU (\w+)<\/div>[\s\S]*?<span class="cod">([^<]+)/g)].map((m) => m[1] + ' ' + m[2]), ['Q2 A-05-01-01', 'Q1 B-02-01-01', 'Q2 C-01-01-01']);
     assert.strictEqual(JSON.stringify(vm.runInContext('proximas()', to.caixa)), '["A-05-01-01","B-02-01-01","C-01-01-01"]', 'as próximas, na ordem das posições'); }
+
+  /* (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? … desfazer a seleção de um botão ou
+     card") O VOLTAR DO CELULAR: uma etapa de cada vez — da posição pra lista, da lista pras listas */
+  { const tv = montar({ hash: '#lista=L1', rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/localizacao-ver': ver } });
+    await folga();
+    assert.deepStrictEqual([tv.pilha(), tv.ip(), tv.location.hash], [[null, 'lista L1'], 1, '#lista=L1'], 'aberta pelo #lista=: a entrada da tela é a das listas, e a lista o passo seguinte');
+    tv.enter('fPos', 'A-01-01-01'); await folga();
+    assert.deepStrictEqual([tv.pilha(), tv.ip()], [[null, 'lista L1', 'pos L1 A-01-01-01'], 2], 'a posição: mais um passo');
+    tv.enter('fPos', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual([tv.pilha(), tv.ip()], [[null, 'lista L1', 'pos L1 B-01-01-01'], 2], 'outra posição: no lugar da de antes');
+    tv.enter('fPos', 'Z-99-99-99'); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tv.caixa), tv.ip()], [null, 1], 'a etiqueta que não é de posição: o passo da posição sai');
+    tv.enter('fPos', 'B-01-01-01'); await folga();
+    tv.voltarCelular(); await folga();
+    assert.deepStrictEqual([tv.el('cartaLista').hidden, tv.el('aqui').hidden, vm.runInContext('posAtual', tv.caixa), tv.el('fPos').value, tv.ip()], [false, true, null, '', 1], 'o voltar: só a posição sai (a lista fica)');
+    tv.voltarCelular(); await folga();
+    assert.deepStrictEqual([tv.el('cartaLista').hidden, tv.el('cartaListas').hidden, tv.ip(), tv.location.hash], [true, false, 0, ''], 'o voltar de novo: as listas');
+    /* o ← Listas da tela, com a posição: o histórico volta junto (o voltar seguinte sai da tela, não cai numa etapa que já foi) */
+    vm.runInContext('abrirLista("L1")', tv.caixa); await folga();
+    tv.enter('fPos', 'A-01-01-01'); await folga();
+    tv.clicar({ acao: 'voltar' }); await folga();
+    assert.deepStrictEqual([tv.el('cartaListas').hidden, tv.ip(), tv.el('cartaLista').hidden], [false, 0, true], 'o ← Listas: o histórico na entrada da tela');
+    /* a posição que acabou (tudo separado dela): o passo dela sai */
+    vm.runInContext('abrirLista("L1")', tv.caixa); await folga();
+    tv.enter('fPos', 'B-01-01-01'); await folga();
+    tv.rotas['/separar-bipar'] = () => ({ ok: true, separado: 1, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1, 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
+    tv.enter('fProd', 'p1'); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tv.caixa), tv.ip(), tv.el('msgBipe').textContent], [null, 1, '✓ Separou 1 × P1 de B-01-01-01 · próxima posição: A-01-01-01'], 'a posição acabou: o passo dela sai (e o aviso fica)');
+    /* da posição, bipar uma que a lista não manda mais: o passo da posição sai */
+    tv.enter('fPos', 'A-01-01-01'); await folga();
+    tv.enter('fPos', 'B-01-01-01'); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tv.caixa), tv.ip(), tv.el('msgBipe').textContent], [null, 1, 'A lista não manda separar nada de B-01-01-01 — as próximas: A-01-01-01'], 'a posição sem nada: o passo dela sai');
+    /* a trava (o bipe sem resposta): o voltar não sai da posição dele — a etapa volta */
+    tv.enter('fPos', 'A-01-01-01'); await folga();
+    tv.rotas['/separar-bipar'] = () => 'sem-rede';
+    tv.enter('fProd', 'p2'); tv.enter('fProd', 'p2'); await folga();
+    tv.voltarCelular(); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tv.caixa), tv.ip(), /^⚠️ Antes de seguir: 2 × P2 de A-01-01-01/.test(tv.el('msgBipe').textContent), tv.el('cartaLista').hidden], ['A-01-01-01', 2, true, false], 'a trava: a etapa volta');
+    /* o pedido no ar: também */
+    let solta; tv.rotas['/separar-bipar'] = () => new Promise((ok) => { solta = () => ok({ ok: true, separado: 2, lista: semExtras(LISTA()) }); });
+    tv.clicar({ acao: 'tirar', i: '1' }); await folga();
+    tv.voltarCelular(); await folga();
+    assert.deepStrictEqual([vm.runInContext('posAtual', tv.caixa), tv.ip(), tv.el('msgBipe').textContent], ['A-01-01-01', 2, 'espere a resposta — depois volte'], 'o pedido no ar: a etapa volta');
+    solta(); await folga();
+    /* a lista concluída: o voltar fecha o aviso e vai pras listas */
+    vm.runInContext('mostrarConcluida(' + JSON.stringify(LISTA({ estado: 'concluida', aberta: false })) + '); limparBipe()', tv.caixa); await folga();
+    tv.voltarCelular(); await folga();
+    assert.deepStrictEqual([tv.el('concluida').hidden, tv.el('cartaListas').hidden, tv.ip()], [true, false, 0], 'o aviso de concluída: o voltar vai pras listas'); }
 
   /* ═══ C — o bipe ═══ */
   /* (06/12) os campos de bipar não chamam o teclado do celular: o foco da tela fica sem ele; o toque da pessoa (não o mouse) pede */

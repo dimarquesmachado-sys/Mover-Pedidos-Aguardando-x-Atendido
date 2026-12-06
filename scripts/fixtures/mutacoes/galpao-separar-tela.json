@@ -753,6 +753,60 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "    const st = tudo ? '' : (p.pegou ?",
    "para": "    const st = (p.pegou ?"
+  },
+  {
+   "nome": "h1 o voltar do celular sai da tela (sem os passos)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    while (profundidade < quer) { profundidade++; history.pushState(",
+   "para": "    while (false) { profundidade++; history.pushState("
+  },
+  {
+   "nome": "h2 o voltar da posição vai direto pras listas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (alvo === 1 && listaAtual) { limparBipe(); dizer('msgBipe', '');",
+   "para": "  if (alvo === 1 && listaAtual) { voltar(); dizer('msgBipe', '');"
+  },
+  {
+   "nome": "h3 a trava (e o pedido no ar) não segura o voltar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado || t) { sincronizarHistorico();",
+   "para": "  if (false) { sincronizarHistorico();"
+  },
+  {
+   "nome": "h4 o go da tela conta como o voltar do celular",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (pularPop) { pularPop--; return; }",
+   "para": "  if (false) { pularPop--; return; }"
+  },
+  {
+   "nome": "h5 a entrada da tela com o #lista (o voltar não vai pras listas)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (m) try { history.replaceState(null, '', location.pathname); }",
+   "para": "  if (false) try { history.replaceState(null, '', location.pathname); }"
+  },
+  {
+   "nome": "h6 a posição nova empilha em vez de trocar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (quer) history.replaceState(etapaDe(quer), '', url);",
+   "para": "    if (false) history.replaceState(etapaDe(quer), '', url);"
+  },
+  {
+   "nome": "h7 a etiqueta recusada deixa o passo da posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }",
+   "para": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }"
+  },
+  {
+   "nome": "h8 a posição que acabou deixa o passo dela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    posAtual = null; $('fPos').select();\n    sincronizarHistorico();\n",
+   "para": "    posAtual = null; $('fPos').select();\n"
+  },
+  {
+   "nome": "h9 o aviso de concluída fica no voltar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (alvo === 0 && listaAtual) { $('concluida').hidden = true; voltar(); return; }",
+   "para": "  if (alvo === 0 && listaAtual) { voltar(); return; }"
   }
  ]
 }
