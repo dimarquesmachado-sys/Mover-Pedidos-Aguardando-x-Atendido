@@ -361,8 +361,8 @@
   {
    "nome": "b3s4 o ✓ Tirar sem o 📦",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "caixa: caixaTxt(x.p) };",
-   "para": "caixa: '' };"
+   "de": "(escolhido.pc ? '<div class=\"cxq\" id=\"cxq\">'",
+   "para": "(false ? '<div class=\"cxq\" id=\"cxq\">'"
   },
   {
    "nome": "b3s5 o 📦 fora da linha de baixo",
@@ -399,6 +399,18 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "if (!(pc >= 2) ||",
    "para": "if (!(pc >= 1) ||"
+  },
+  {
+   "nome": "b3s11 o 📦 do ✓ Tirar não muda com a quantidade",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "c.textContent = caixaTxt({ por_caixa: escolhido.pc, resta: Number(q.value) || 0 });",
+   "para": "c.textContent = c.textContent;"
+  },
+  {
+   "nome": "b3s12 o 📦 do ✓ Tirar do que falta, não do que vai",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "esc(caixaTxt({ por_caixa: escolhido.pc, resta: qtd0 }))",
+   "para": "esc(caixaTxt({ por_caixa: escolhido.pc, resta: escolhido.resta }))"
   }
  ]
 }

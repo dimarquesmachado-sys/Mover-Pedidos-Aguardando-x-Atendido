@@ -424,10 +424,24 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* no ✓ Tirar, logo acima da quantidade */
     tc.enter('fPos', 'A-01-01-01'); await folga();
     tc.enter('fProd', '7891111111111'); await folga();
-    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq">📦 1 caixa fechada de 10</div><div class="qrow">') && tc.el('confirma').innerHTML.includes('value="10"'), tc.el('confirma').innerHTML.slice(0, 400));
+    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 1 caixa fechada de 10</div><div class="qrow">') && tc.el('confirma').innerHTML.includes('value="10"'), tc.el('confirma').innerHTML.slice(0, 400));
     tc.clicar({ acao: 'desistir' });
     tc.enter('fProd', 'P2'); await folga();
-    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq">📦 2 fechadas de 10 + abrir 1 e tirar 5</div>'));
+    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 2 fechadas de 10 + abrir 1 e tirar 5</div>'));
+    /* (Codex #1147) mudou a quantidade no campo: o 📦 é o da quantidade que vai — 10 é 1 fechada; 7, de uma aberta */
+    for (const [v, txt] of [['10', '📦 1 caixa fechada de 10'], ['7', '📦 abrir 1 caixa de 10 e tirar 7'], ['', ''], ['25', '📦 2 fechadas de 10 + abrir 1 e tirar 5']]) {
+      tc.el('fQtd').value = v; tc.el('fQtd').ouvintes.input();
+      assert.strictEqual(tc.el('cxq').textContent, txt, 'com ' + v);
+    }
+    /* o bipe de 10 ficou sem resposta: bipou de novo, vai o MESMO (10, sem mudar) — o 📦 é o dos 10, não o dos 25 que faltam */
+    tc.rotas['/separar-bipar'] = () => 'sem-rede';
+    tc.el('fQtd').value = '10'; tc.el('fQtd').ouvintes.input();
+    tc.clicar({ acao: 'tirar' }); await folga();
+    tc.clicar({ acao: 'desistir' });
+    tc.enter('fProd', 'P2'); await folga();
+    assert.ok(tc.el('confirma').innerHTML.includes('o bipe de antes ficou sem resposta') && tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 1 caixa fechada de 10</div>') && tc.el('confirma').innerHTML.includes('value="10" readonly'),
+      tc.el('confirma').innerHTML.slice(0, 500));
+    tc.clicar({ acao: 'desistir' });
     tc.enter('fPos', 'B-01-01-01'); await folga();
     tc.enter('fProd', '7891111111111'); await folga();
     assert.ok(!tc.el('confirma').innerHTML.includes('class="cxq"'), 'a solta: sem o 📦');
