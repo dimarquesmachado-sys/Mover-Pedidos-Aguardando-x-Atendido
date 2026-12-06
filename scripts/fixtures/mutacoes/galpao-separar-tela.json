@@ -85,7 +85,7 @@
   {
    "nome": "t14 encerrar sem confirmar",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!confirm(txt)) return;\n",
+   "de": "  if (!sim || ocupado || listaAtual !== lista0) return;\n",
    "para": ""
   },
   {
@@ -655,8 +655,8 @@
   {
    "nome": "s22 o encerrar sem dizer que o que faltou volta",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "O que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos.",
-   "para": "O que faltou fica \"não separado\"."
+   "de": "'o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos'",
+   "para": "'o que faltou fica \"não separado\"'"
   },
   {
    "nome": "s23 a lista sem o que faltou das encerradas",
@@ -861,6 +861,78 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "    <a class=\"consulta\" href=\"{{PREFIXO}}/painel#separacao\">🔎 Só consultar (por produto / pedido)</a>\n",
    "para": ""
+  },
+  {
+   "nome": "q1 o não tem aqui sem perguntar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!sim) return;\n  /* (a tela mudou com a pergunta aberta",
+   "para": "  /* (a tela mudou com a pergunta aberta"
+  },
+  {
+   "nome": "q2 o sim que vale mesmo com a tela mudada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado || posAtual !== pos0 || listaAtual !== lista0 || (bipados[kb] || 0) !== n || semResposta[kb]) {",
+   "para": "  if (ocupado || listaAtual !== lista0 || semResposta[kb]) {"
+  },
+  {
+   "nome": "q3 o sim com outra peça bipada no meio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " || (bipados[kb] || 0) !== n || semResposta[kb]) {",
+   "para": " || semResposta[kb]) {"
+  },
+  {
+   "nome": "q4 o Não manda",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "pronto(sim === true); };",
+   "para": "pronto(true); };"
+  },
+  {
+   "nome": "q5 a pergunta não fecha",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "perguntaAberta = null; $('quadro').hidden = true;",
+   "para": "perguntaAberta = null;"
+  },
+  {
+   "nome": "q6 o voltar do celular não fecha a pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (perguntaAberta) { perguntaAberta(false); sincronizarHistorico(); return; }   /* (06/12: o voltar do celular fecha a pergunta — é o \"não\") */\n",
+   "para": ""
+  },
+  {
+   "nome": "q7 o voltar do celular é o sim",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (perguntaAberta) { perguntaAberta(false); sincronizarHistorico(); return; }",
+   "para": "  if (perguntaAberta) { perguntaAberta(true); sincronizarHistorico(); return; }"
+  },
+  {
+   "nome": "q8 os botões da pergunta não respondem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (a === 'conf-sim' || a === 'conf-nao') { if (perguntaAberta) perguntaAberta(a === 'conf-sim'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "q9 o produto sem escape",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "sub: '<b>' + esc(x.ln.sku) + '</b><br>posição",
+   "para": "sub: '<b>' + x.ln.sku + '</b><br>posição"
+  },
+  {
+   "nome": "q10 o não tem aqui sem dizer os bipados",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(n ? ['as <b>' + n + '</b> que você já bipou ficam separadas'] : [])",
+   "para": "[]"
+  },
+  {
+   "nome": "q11 o que falta com os bipados juntos",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "falta = x.p.resta - n;",
+   "para": "falta = x.p.resta;"
+  },
+  {
+   "nome": "q12 o cancelar que vale noutra lista",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!sim || ocupado || listaAtual !== lista0) return;",
+   "para": "  if (!sim || ocupado) return;"
   }
  ]
 }

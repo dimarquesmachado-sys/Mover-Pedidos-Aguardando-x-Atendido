@@ -146,6 +146,15 @@
   .concluida .ok-sub{color:var(--calmo);margin-top:6px}
   .concluida .sem{margin:10px 0 0;text-align:left}
   .concluida .principal{width:100%;margin-top:16px;font-size:18px}
+  /* (06/12) as perguntas da tela (o "não tem aqui", encerrar, cancelar): um quadro dela, não a janela do navegador */
+  .concluida .conf-carta{background:var(--carta);border:2px solid var(--pedido);border-radius:14px;padding:20px 18px;width:100%;max-width:420px;max-height:100%;overflow-y:auto}
+  .conf-carta .conf-tit{font-size:21px;font-weight:800;line-height:1.25}
+  .conf-carta .conf-sub{color:var(--calmo);margin-top:6px;overflow-wrap:anywhere}
+  .conf-carta .nw{white-space:nowrap}
+  .conf-carta ul{margin:12px 0 0;padding-left:20px}
+  .conf-carta li{margin:6px 0;line-height:1.35}
+  .conf-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .conf-carta .botoes button{flex:1 1 100%;font-size:17px}   /* (um embaixo do outro, cada um numa linha só: "Sim, não tem mais" não quebra no 360) */
   .pergunta{background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px;margin:8px 0}
   .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   /* a linha da lista (06/12): o nome em cima; o SKU e o quanto separar (o quadrado); o EAN e a posição; o que já foi, embaixo */
@@ -257,6 +266,7 @@
   </section>
   <!-- (06/12) a lista que terminou: o aviso e o OK (o dono: "É legal um aviso de total separação concluído com sucesso, e ele bate OK") -->
   <div id="concluida" class="concluida" role="dialog" aria-modal="true" hidden></div>
+  <div id="quadro" class="concluida" role="dialog" aria-modal="true" hidden></div>
 </div>
 <script>/*{{CAMERA_JS}}*/</script>
 <script>
@@ -409,6 +419,7 @@ window.addEventListener('popstate', (ev) => {
   if (pularPop) { pularPop--; return; }
   const st = (ev && ev.state) || {}, alvo = st.etapa === 'pos' ? 2 : st.etapa === 'lista' ? 1 : 0;
   profundidade = alvo;   /* (onde o navegador está agora) */
+  if (perguntaAberta) { perguntaAberta(false); sincronizarHistorico(); return; }   /* (06/12: o voltar do celular fecha a pergunta — é o "não") */
   const t = travaDoSemResposta(), c = alvo < 1 && caixaPendente();   /* (06/12: a caixa aberta segura a lista) */
   if (ocupado || t || c) { sincronizarHistorico(); if (ocupado) dizer('msgBipe', 'espere a resposta — depois volte', 'alerta'); else if (t) segurarNaTrava(t); else segurarNaCaixa(); return; }
   /* (Codex #1153) nas listas — sempre o voltar inteiro: a lista que ainda estava abrindo (o avançar do navegador, a página
@@ -897,13 +908,35 @@ function perguntarOcupada(oc){
   dizer('msgBipe', '');
   if (typeof $('pergunta').scrollIntoView === 'function') $('pergunta').scrollIntoView({ block: 'nearest' });   /* (no celular ela nasce embaixo do botão tocado) */
 }
+/* 06/12 — AS PERGUNTAS DA TELA, num quadro dela. O dono, do print do "!": "A msg ta um pop up esquisito informação difícil de
+   entender, tem um negócio de moverpedidos diz, q nao faz sentido algum pro estoquista, tem q melhorar isso" — a janela do
+   navegador (confirm) põe o endereço do site em cima ("…onrender.com diz") e não deixa escrever do jeito que a pessoa entende.
+   o = { tit, sub (html), itens (html, um por linha), sim, perigo } → Promise: true (o "sim") | false (o Não, o voltar do celular,
+   outra pergunta por cima). O texto vem pronto (quem chama escapa o que é dado) */
+let perguntaAberta = null;
+function perguntar(o){
+  if (perguntaAberta) perguntaAberta(false);
+  return new Promise((pronto) => {
+    perguntaAberta = (sim) => { perguntaAberta = null; $('quadro').hidden = true; $('quadro').innerHTML = ''; pronto(sim === true); };
+    $('quadro').innerHTML = '<div class="conf-carta"><div class="conf-tit">' + esc(o.tit) + '</div>' + (o.sub ? '<div class="conf-sub">' + o.sub + '</div>' : '') +
+      '<ul>' + o.itens.map((t) => '<li>' + t + '</li>').join('') + '</ul><div class="botoes"><button type="button" class="' + (o.perigo ? 'perigo' : 'principal') +
+      '" data-acao="conf-sim">' + esc(o.sim) + '</button><button type="button" data-acao="conf-nao">Não</button></div></div>';
+    $('quadro').hidden = false;
+  });
+}
 /* "não tem aqui": o que já foi bipado sai desta posição (as peças estão na mão), o que falta pegar nela vai pra próxima (a mesma
    regra), e ela fica marcada pra recontar */
 async function naoTem(x){
   if (ocupado) return;
   const kb = kbDe(x), n = bipados[kb] || 0;
   if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo antes (não dá pra saber se ele separou)', 'alerta'); return; }
-  if (!confirm('Não tem ' + (n ? 'mais ' : '') + x.ln.sku + ' em ' + posAtual + '?\n\n' + (n ? 'Os ' + n + ' bipados saem desta posição; o' : 'O') + ' que falta (' + (x.p.resta - n) + ') vai pra outra posição e esta fica marcada pra recontar.')) return;
+  const pos0 = posAtual, lista0 = listaAtual, falta = x.p.resta - n;
+  const sim = await perguntar({ tit: '⚠️ Não tem ' + (n ? 'mais ' : '') + 'aqui?', sub: '<b>' + esc(x.ln.sku) + '</b><br>posição <b class="nw">' + esc(pos0) + '</b>',
+    itens: (n ? ['as <b>' + n + '</b> que você já bipou ficam separadas'] : []).concat(['as <b>' + falta + '</b> que faltam: o sistema procura em outra posição',
+      '<span class="nw">' + esc(pos0) + '</span> fica marcada pra recontar']), sim: 'Sim, não tem mais', perigo: true });
+  if (!sim) return;
+  /* (a tela mudou com a pergunta aberta — o leitor bipou outra etiqueta ou mais uma peça: o que foi perguntado não vale mais) */
+  if (ocupado || posAtual !== pos0 || listaAtual !== lista0 || (bipados[kb] || 0) !== n || semResposta[kb]) { dizer('msgBipe', 'a tela mudou enquanto a pergunta estava aberta — toque no ! de novo', 'alerta'); return; }
   if (n) { escolher(x); if (!(await tirar())) return; }   /* (não tirou, ou perguntou da pessoa na posição: o resto espera) */
   const pos = posAtual;
   if (!pos) return;   /* (os bipados eram o que faltava: a posição acabou) */
@@ -936,9 +969,11 @@ function mostrarConcluida(l){
 }
 async function fecharLista(como){
   if (!listaAtual || ocupado) return;
-  const txt = como === 'cancelar' ? 'Cancelar esta lista?\n\nSó dá se nada foi pego: os pedidos voltam a poder entrar numa lista nova.'
-    : 'Encerrar esta lista?\n\nO que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos. (O que ficou sem posição no WMS não volta: pegue pelo local do Bling.)';
-  if (!confirm(txt)) return;
+  const lista0 = listaAtual;
+  const sim = await perguntar(como === 'cancelar' ? { tit: '✖ Cancelar esta lista?', itens: ['só dá se nada foi pego', 'os pedidos voltam a poder entrar numa lista nova'], sim: 'Sim, cancelar a lista', perigo: true }
+    : { tit: '⏹ Encerrar esta lista?', itens: ['o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos', 'o que ficou sem posição no WMS não volta: pegue pelo local do Bling'],
+      sim: 'Sim, encerrar a lista', perigo: true });
+  if (!sim || ocupado || listaAtual !== lista0) return;
   ocupado = true;
   try { await api('/separar-' + como, { id: listaAtual.id }); dizer('msgListas', como === 'cancelar' ? 'Lista cancelada.' : 'Lista encerrada.', 'ok'); voltar(); }
   catch (e) { dizer('msgBipe', 'Não ' + (como === 'cancelar' ? 'cancelou' : 'encerrou') + ': ' + e.message, 'erro'); }
@@ -957,6 +992,7 @@ document.addEventListener('click', (ev) => {
   const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
   if (!bt || bt.disabled) return;
   const a = bt.dataset.acao, i = Number(bt.dataset.i);
+  if (a === 'conf-sim' || a === 'conf-nao') { if (perguntaAberta) perguntaAberta(a === 'conf-sim'); return; }   /* (06/12: a pergunta da tela) */
   if (ocupado && a !== 'sair') return;   /* (Codex #1141: com a peça sendo tirada, voltar/tirar/bipar outra mudariam o que foi mandado) */
   /* (06/12) a trava do sem resposta: voltar pras listas, encerrar, cancelar, e o ✓ Separar e o "não tem aqui" de OUTRO produto não
      vão — os do produto sem resposta vão (o ↻ Enviar de novo; o "não tem aqui" diz pra enviar antes) */
