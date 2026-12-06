@@ -333,8 +333,9 @@ window.addEventListener('popstate', (ev) => {
   profundidade = alvo;   /* (onde o navegador está agora) */
   const t = travaDoSemResposta();
   if (ocupado || t) { sincronizarHistorico(); if (ocupado) dizer('msgBipe', 'espere a resposta — depois volte', 'alerta'); else segurarNaTrava(t); return; }
-  /* (Codex #1153) nas listas: a lista que ainda estava abrindo (o avançar do navegador) não abre mais */
-  if (alvo === 0) { $('concluida').hidden = true; if (listaAtual) voltar(); else { vezLista++; dizer('msgListas', ''); } return; }
+  /* (Codex #1153) nas listas — sempre o voltar inteiro: a lista que ainda estava abrindo (o avançar do navegador, a página
+     recarregada) não abre mais, e as listas carregam (a página recarregada na lista nem tinha carregado elas) */
+  if (alvo === 0) { $('concluida').hidden = true; dizer('msgListas', ''); voltar(); return; }
   if (alvo === 1 && listaAtual) { limparBipe(); dizer('msgBipe', ''); $('fPos').focus(); return; }   /* (e a etiqueta que estava sendo conferida não vale mais) */
   if (alvo >= 1 && !listaAtual && st.id) { abrirLista(st.id); return; }   /* (o avançar do navegador: a lista de novo) */
   sincronizarHistorico();   /* (o avançar pra uma posição que a tela já não tem: fica onde está) */

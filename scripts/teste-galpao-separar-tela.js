@@ -239,7 +239,13 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     await folga();
     assert.deepStrictEqual([t2.el('cartaLista').hidden, t2.ip(), vm.runInContext('posAtual', t2.caixa)], [false, 1, null], 'recarregada na posição: a lista abre, e o passo da posição sai');
     t2.voltarCelular(); await folga();
-    assert.deepStrictEqual([t2.el('cartaListas').hidden, t2.ip()], [false, 0], 'e o voltar vai pras listas (não pra lista de novo)'); }
+    assert.deepStrictEqual([t2.el('cartaListas').hidden, t2.ip()], [false, 0], 'e o voltar vai pras listas (não pra lista de novo)');
+    /* (Codex #1153, 2ª) recarregada na lista, e o voltar antes de ela abrir: as listas carregam (a lista não abre depois) */
+    let solta; const t3 = montar({ hash: '#lista=L1', historico: ini, rotas: Object.assign({}, rotas, { '/separar-lista': () => new Promise((ok) => { solta = () => ok({ ok: true, lista: LISTA() }); }) }) });
+    await folga();
+    t3.voltarCelular(); await folga();
+    solta(); await folga();
+    assert.deepStrictEqual([t3.pedidos.some((p) => p.caminho === '/separar-listas'), t3.el('cartaListas').hidden, t3.el('cartaLista').hidden, t3.el('msgListas').textContent, t3.ip()], [true, false, true, '', 0], 'as listas carregam, e a lista não abre'); }
 
   /* ═══ C — o bipe ═══ */
   /* (06/12) os campos de bipar não chamam o teclado do celular: o foco da tela fica sem ele; o toque da pessoa (não o mouse) pede */
