@@ -97,7 +97,7 @@
   {
    "nome": "t16 o filtro de marketplace não vai",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "Object.assign({ mkt: $('fMkt').value }, partes > 1",
+   "de": "Object.assign({ mkt: mktEscolhido }, partes > 1",
    "para": "Object.assign({ mkt: '' }, partes > 1"
   },
   {

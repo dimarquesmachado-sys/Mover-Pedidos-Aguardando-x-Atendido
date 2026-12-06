@@ -139,11 +139,16 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
       { id: 'LX', criada_em: '2026-12-04T12:00:00Z', quem: 'ana', mkt: 'shopee', estado: 'concluida', aberta: false, encerrada: true, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0, sobras: 0, sobra_levada: 'L0' },
       { id: 'LC', criada_em: '2026-12-04T11:00:00Z', quem: 'ana', mkt: 'tiktok', estado: 'cancelada', aberta: false, fechada_por: 'ana', pedidos: 4, produtos: 4, a_pegar: 0 },
       { id: 'LY', criada_em: '2026-12-04T10:00:00Z', quem: 'ana', mkt: 'ml', estado: 'concluida', aberta: false, fechada_por: 'beto', pedidos: 3, produtos: 2, a_pegar: 0 }] }),
-    '/separacao-por-pedido': () => ({ ok: true, counts: { shopee: 1, ml: 2 } }),
+    '/separacao-por-pedido': () => ({ ok: true, counts: { shopee: 1, ml: 2 }, total_flex: 1 }),
   } });
   await folga();
   assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/separacao-por-pedido', '/separar-listas']);
-  assert.strictEqual(t.el('fMkt').innerHTML, '<option value="">Todos os marketplaces (3)</option><option value="ml">Mercado Livre (2)</option><option value="shopee">Shopee (1)</option>', 'o filtro: os marketplaces de hoje, com quantos pedidos');
+  /* (06/12) o filtro em botões — o dono: "mais intuitivo, por botoes ao inves de dropdown … destaque pra todos no começo, logo depois
+     FLEX e os demais" */
+  const BT = (v, rot, n, cls, on, cor, apagado) => '<button type="button" class="' + cls + (on ? ' on' : '') + '" data-acao="mkt" data-mkt="' + v + '" aria-pressed="' + !!on + '"' + (apagado ? ' disabled' : '') + '>' +
+    (cor ? '<span class="cdot" style="background:' + cor + '"></span>' : '') + rot + (n == null ? '' : ' <b>' + n + '</b>') + '</button>';
+  assert.strictEqual(t.el('fMkt').innerHTML, BT('', 'Todos', 3, 'todos', true) + BT('flex', '⚡ FLEX', 1, 'flex') + BT('ml', 'ML', 2, 'mkt', false, '#ffe600') + BT('shopee', 'Shopee', 1, 'mkt', false, '#ee4d2d'),
+    'o filtro: o Todos escolhido, o ⚡ FLEX e os marketplaces de hoje, com quantos pedidos');
   { const h = t.el('listas').innerHTML;
     assert.ok(h.includes('data-acao="abrir" data-id="L0"') && h.includes('Todos os marketplaces') && h.includes('<b>4</b> pra pegar') && h.includes('criada por beto'), 'a aberta, com o botão de abrir');
     assert.ok(h.includes('Fechadas (as mais novas)') && h.includes('encerrada por ana') && !h.includes('data-id="LX"'), 'a fechada, sem abrir');
@@ -164,9 +169,49 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const t3 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [fech(1, 'cancelada')] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
     await folga();
     assert.strictEqual(t3.el('listas').innerHTML, '<div class="vazio">Nenhuma lista aberta.</div>', 'só canceladas: nenhuma aberta, e nada mais'); }
+  /* (06/12) o filtro em botões, por inteiro */
+  { const r = { ok: true, counts: { zeta: 1, outro: 2, magalu: 0, shopee: 3, ml: 4, madeira: 1, tiktok: 2 }, total_flex: 0 };
+    const t2 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => r } });
+    await folga();
+    /* a ordem do checkout (o de fora dela no fim); o de zero não aparece; o que não é das lojas (a venda direta do Bling e o resto) é "Outro" (como no 🛒 Checkout Offline e no app de Expedição); sem FLEX hoje: apagado */
+    assert.strictEqual(t2.el('fMkt').innerHTML, BT('', 'Todos', 13, 'todos', true) + BT('flex', '⚡ FLEX', 0, 'flex', false, null, true) + BT('ml', 'ML', 4, 'mkt', false, '#ffe600') +
+      BT('shopee', 'Shopee', 3, 'mkt', false, '#ee4d2d') + BT('tiktok', 'TikTok', 2, 'mkt', false, '#69c9d0') + BT('madeira', 'Madeira', 1, 'mkt', false, '#ff7a18') +
+      BT('outro', 'Outro', 2, 'mkt', false, '#94a3b8') + BT('zeta', 'zeta', 1, 'mkt', false, '#94a3b8'), 'a ordem, o sem loja, o FLEX apagado');
+    /* o ⚡ FLEX escolhido vai no criar; o escolhido que sumiu da separação de hoje volta pro Todos, à vista */
+    r.total_flex = 2;
+    vm.runInContext('carregarMkts()', t2.caixa); await folga();
+    t2.clicar({ acao: 'mkt', mkt: 'flex' });
+    assert.ok(t2.el('fMkt').innerHTML.startsWith(BT('', 'Todos', 13, 'todos') + BT('flex', '⚡ FLEX', 2, 'flex', true)), 'o FLEX aceso');
+    t2.rotas['/separar-criar'] = () => ({ _st: 409, ok: false, vazio: true, erro: 'nada' });
+    t2.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual(t2.pedidos[t2.pedidos.length - 1].corpo, { mkt: 'flex' }, 'criar com o FLEX');
+    r.total_flex = 0;
+    vm.runInContext('carregarMkts()', t2.caixa); await folga();
+    assert.ok(t2.el('fMkt').innerHTML.startsWith(BT('', 'Todos', 13, 'todos', true) + BT('flex', '⚡ FLEX', 0, 'flex', false, null, true)), 'o FLEX sumiu: o Todos');
+    t2.clicar({ acao: 'mkt', mkt: 'madeira' });
+    r.counts.madeira = 0;
+    vm.runInContext('carregarMkts()', t2.caixa); await folga();
+    assert.ok(t2.el('fMkt').innerHTML.startsWith(BT('', 'Todos', 12, 'todos', true)) && !t2.el('fMkt').innerHTML.includes('data-mkt="madeira"'), 'a Madeira sumiu: o Todos');
+    t2.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual(t2.pedidos[t2.pedidos.length - 1].corpo, { mkt: '' }, 'e o criar vai com todos');
+    /* a leitura que falha: fica a de antes, com o escolhido */
+    t2.clicar({ acao: 'mkt', mkt: 'tiktok' });
+    t2.rotas['/separacao-por-pedido'] = () => 'sem-rede';
+    vm.runInContext('carregarMkts()', t2.caixa); await folga();
+    assert.ok(t2.el('fMkt').innerHTML.includes(BT('tiktok', 'TikTok', 2, 'mkt', true, '#69c9d0')), 'sem rede: os botões de antes, o TikTok aceso');
+    /* a primeira leitura que falha: só o Todos, sem número */
+    const t3 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => 'sem-rede' } });
+    await folga();
+    assert.strictEqual(t3.el('fMkt').innerHTML, BT('', 'Todos', null, 'todos', true), 'sem os números: só o Todos');
+    /* o título da lista: o FLEX e o Outro pelo nome */
+    vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ mkt: 'flex' })) + ')', t3.caixa);
+    assert.ok(t3.el('listaTit').textContent.endsWith(' · ⚡ FLEX'), t3.el('listaTit').textContent);
+    vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ mkt: 'outro' })) + ')', t3.caixa);
+    assert.ok(t3.el('listaTit').textContent.endsWith(' · Outro'), t3.el('listaTit').textContent); }
   /* criar: nada pra separar */
   t.rotas['/separar-criar'] = () => ({ _st: 409, ok: false, vazio: true, erro: 'os pedidos da fila já estão em outra lista' });
-  t.el('fMkt').value = 'ml';
+  t.clicar({ acao: 'mkt', mkt: 'ml' });
+  assert.strictEqual(t.el('fMkt').innerHTML, BT('', 'Todos', 3, 'todos') + BT('flex', '⚡ FLEX', 1, 'flex') + BT('ml', 'ML', 2, 'mkt', true, '#ffe600') + BT('shopee', 'Shopee', 1, 'mkt', false, '#ee4d2d'), 'o ML aceso, o Todos não');
   t.clicar({ acao: 'criar' }); await folga();
   assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo, t.el('msgListas').textContent, t.el('msgListas').className, t.el('cartaLista').hidden], [{ mkt: 'ml' }, 'os pedidos da fila já estão em outra lista', 'msg alerta', true]);
   /* criar: a lista abre — a INTEIRA, da rota dela (a resposta de criar é o resumo, sem a foto e o local do Bling — Codex #1141) */

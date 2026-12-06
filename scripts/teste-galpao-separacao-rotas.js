@@ -236,7 +236,24 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     fs.writeFileSync(path.join(d, '777', 'pedido.json'), JSON.stringify({ numero: 12, marketplace: 'ml', itens: [{ sku: 'P1', qtd: 1 }] }));
     const rj = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } };
     const s2 = S.criarSeparacao({ CACHE_DIR: d, CONFERIDOS_FILE: path.join(d, 'conf.json'), readJson: rj, manifest: () => ({ 777: { tem_etiqueta: true } }), locCache: () => ({}) });
-    assert.deepStrictEqual(s2.montarSeparacaoPorPedido(null).pedidos.map((p) => [p.id, p.numero]), [['777', 12]]); }
+    assert.deepStrictEqual(s2.montarSeparacaoPorPedido(null).pedidos.map((p) => [p.id, p.numero]), [['777', 12]]);
+    /* (06/12) o filtro 'flex' (o dono: "seria legal tb ter o filtro de flex … so pegar ja o q o checkout offline ja reconhece"): pela
+       marca `flex` do manifesto — a do ⚡ FLEX do checkout —, de qualquer marketplace; os de marketplace contam como sempre */
+    const ped = (id, numero, mkt) => { fs.mkdirSync(path.join(d, id), { recursive: true }); fs.writeFileSync(path.join(d, id, 'pedido.json'), JSON.stringify({ numero, marketplace: mkt, itens: [{ sku: 'P' + numero, qtd: 1 }] })); };
+    ped('801', 21, 'shopee'); ped('802', 22, 'ml'); ped('803', 23, 'ml'); ped('804', 24, ''); ped('805', 25, 'ml');
+    fs.writeFileSync(path.join(d, 'conf.json'), JSON.stringify({ 805: true }));
+    const man = { 777: { tem_etiqueta: true }, 801: { tem_etiqueta: true, flex: true }, 802: { tem_etiqueta: true, flex: true }, 803: { tem_etiqueta: true, flex: false },
+      804: { tem_etiqueta: true }, 805: { tem_etiqueta: true, flex: true }, 806: { tem_etiqueta: false, flex: true } };
+    const s3 = S.criarSeparacao({ CACHE_DIR: d, CONFERIDOS_FILE: path.join(d, 'conf.json'), readJson: rj, manifest: () => man, locCache: () => ({}) });
+    let r = s3.montarSeparacaoPorPedido('flex');
+    assert.deepStrictEqual([r.pedidos.map((p) => [p.numero, p.marketplace, p.flex]), r.total_pedidos, r.total_flex, r.counts, r.mkt],
+      [[[21, 'shopee', true], [22, 'ml', true]], 2, 2, { ml: 3, shopee: 1, outro: 1 }, 'flex'], 'só os FLEX (fora o conferido e o sem etiqueta), de qualquer marketplace');
+    r = s3.montarSeparacaoPorPedido(null);
+    assert.deepStrictEqual([r.pedidos.map((p) => [p.numero, p.flex]), r.total_flex], [[[12, false], [21, true], [22, true], [23, false], [24, false]], 2], 'todos, cada um dizendo se é FLEX');
+    r = s3.montarSeparacaoPorPedido('ml');
+    assert.deepStrictEqual([r.pedidos.map((p) => p.numero), r.total_flex], [[12, 22, 23], 2], 'o marketplace, FLEX ou não; o total de FLEX de hoje');
+    r = s3.montarSeparacaoPorPedido('outro');
+    assert.deepStrictEqual(r.pedidos.map((p) => p.numero), [24], 'o sem loja'); }
 
   /* ═══ H — 06/12: a 📋 Lista de Separação do painel, com o WMS, SÓ CONSULTA (o dono: "fica só visual pra facilitar. Pra
      realmente usar no sistema, tem que passar pelos bipes"): as posições de cada produto na contagem desta empresa, fora a área

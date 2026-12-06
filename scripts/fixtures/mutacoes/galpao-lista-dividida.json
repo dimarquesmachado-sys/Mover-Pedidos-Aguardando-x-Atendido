@@ -141,8 +141,8 @@
   {
    "nome": "s10 criar manda as partes mesmo sem dividir",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "Object.assign({ mkt: $('fMkt').value }, partes > 1 ? { partes } : {})",
-   "para": "{ mkt: $('fMkt').value, partes }"
+   "de": "Object.assign({ mkt: mktEscolhido }, partes > 1 ? { partes } : {})",
+   "para": "{ mkt: mktEscolhido, partes }"
   },
   {
    "nome": "s11 pegar a parte não diz ao servidor",
