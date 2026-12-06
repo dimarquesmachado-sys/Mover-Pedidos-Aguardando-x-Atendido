@@ -736,7 +736,39 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const tc2 = montar({ rotas: Object.assign({}, rotas, { '/separar-criar': (p) => { partePedida = p.corpo; return { ok: true, lista: semExtras(comPartes()) }; } }) });
     await folga();
     tc2.el('fPartes').value = '3'; tc2.clicar({ acao: 'criar' }); await folga();
-    assert.deepStrictEqual([partePedida, tc2.el('partes').hidden], [{ mkt: '', partes: 3 }, false], 'criou dividida: a pergunta da parte'); }
+    assert.deepStrictEqual([partePedida, tc2.el('partes').hidden], [{ mkt: '', partes: 3 }, false], 'criou dividida: a pergunta da parte');
+    /* (Codex #1158) a lista criada devagar: nesse meio, abriu uma dividida e pegou a parte 2 — a criação que volta depois não mexe
+       na parte (a etiqueta da parte 1 continua dizendo de quem é) */
+    let soltar = null;
+    const tv = montar({ rotas: Object.assign({}, rotas, { '/separar-criar': () => new Promise((res) => { soltar = () => res({ ok: true, lista: semExtras(LISTA({ id: 'L9' })) }); }) }) });
+    await folga();
+    tv.clicar({ acao: 'criar' }); await folga();
+    vm.runInContext('abrirLista("L1")', tv.caixa); await folga();
+    tv.clicar({ acao: 'parte', n: '2' }); await folga();
+    soltar(); await folga();
+    assert.deepStrictEqual([vm.runInContext('parteAtual', tv.caixa), vm.runInContext('listaAtual.id', tv.caixa)], [2, 'L1'], 'a parte 2 continua');
+    tv.enter('fPos', 'A-01-01-01'); await folga();
+    assert.strictEqual(tv.el('msgBipe').textContent, 'A-01-01-01 é da parte 1 (com ana) — a sua parte: as próximas: B-01-01-01');
+    /* (Codex #1158) o fora do WMS de cada parte (o "não tem aqui" da parte 2 que não achou outra posição é dela): cada parte vê o
+       seu; a lista inteira, tudo; o aviso do fim — da parte e da lista — diz só o da parte (não manda duas pessoas pegar o mesmo) */
+    const comFora = () => { const l = comPartes(); l.linhas[2].fora_por_parte = [1, 0];
+      l.linhas.push({ chave: 'P4', sku: 'P4', descricao: 'Disco 4', ean: '', qtd: 2, pegar: [], sem_posicao: 2, fora_por_parte: [0, 2], img: null, loc_bling: 'PRAT 4', codigos: [], caixa_codigos: [] }); return l; };
+    const rf = Object.assign({}, rotas, { '/separar-lista': () => ({ ok: true, lista: comFora() }) });
+    const foraNa = (t) => [...t.el('linhas').innerHTML.matchAll(/SKU (P\d)<\/div><div class="qq" title="o que separar">(\d+)<\/div><div class="ean"><\/div><div class="onde">fora do WMS/g)].map((m) => m[1] + '×' + m[2]);
+    const tf0 = montar({ hash: '#lista=L1', rotas: rf }); await folga();
+    assert.ok(/Parte 1 ·[^]*\+ o que está fora do WMS[^]*Parte 2 ·[^]*\+ o que está fora do WMS/.test(tf0.el('partes').innerHTML), 'na pergunta: as duas partes com fora do WMS');
+    const tf1 = montar({ hash: '#lista=L1&parte=1', rotas: rf }), tf2 = montar({ hash: '#lista=L1&parte=2', rotas: rf }), tfi = montar({ hash: '#lista=L1&parte=0', rotas: rf });
+    await folga();
+    assert.deepStrictEqual([foraNa(tf1), foraNa(tf2), foraNa(tfi)], [['P3×1'], ['P4×2'], ['P3×1', 'P4×2']], 'cada parte, o seu; a lista inteira, tudo');
+    const avisos = (t) => [...t.el('concluida').innerHTML.matchAll(/Fora do WMS: pegue (\d+) × (P\d)/g)].map((m) => m[2] + '×' + m[1]);
+    vm.runInContext('mostrarConcluida(listaAtual)', tf2.caixa); vm.runInContext('mostrarConcluida(listaAtual)', tf1.caixa); vm.runInContext('mostrarConcluida(listaAtual)', tfi.caixa);
+    assert.deepStrictEqual([avisos(tf2), avisos(tf1), avisos(tfi)], [['P4×2'], ['P3×1'], ['P3×1', 'P4×2']], 'a lista que conclui: o fora do WMS de quem está na parte');
+    vm.runInContext('mostrarParteFeita(listaAtual)', tf2.caixa);
+    assert.deepStrictEqual(avisos(tf2), ['P4×2'], 'a parte 2 que acaba: o dela');
+    /* a lista de antes (sem o fora de cada parte): o fora do WMS é da parte 1 */
+    const tg2 = montar({ hash: '#lista=L1&parte=2', rotas }), tg1 = montar({ hash: '#lista=L1&parte=1', rotas }); await folga();
+    vm.runInContext('mostrarConcluida(listaAtual)', tg2.caixa); vm.runInContext('mostrarConcluida(listaAtual)', tg1.caixa);
+    assert.deepStrictEqual([avisos(tg2), avisos(tg1)], [[], ['P3×1']]); }
 
   /* ═══ X — (06/12, b3 2ª parte) A 📦 CAIXA ABERTA. O dono: "abrir uma, separar o necessário, dizer pra onde vão as peças que
      sobraram (a posição de unidade solta daquele produto) … Nunca deixar uma caixa master semiaberta"; "pergunta pro estoquista

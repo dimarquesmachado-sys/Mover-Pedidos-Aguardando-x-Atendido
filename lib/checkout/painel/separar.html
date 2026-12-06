@@ -325,12 +325,13 @@ async function criarLista(){
   try {
     const partes = Number($('fPartes').value) || 1;
     const r = await api('/separar-criar', Object.assign({ mkt: $('fMkt').value }, partes > 1 ? { partes } : {}));
-    parteAtual = null;   /* (06/12, passo 9: dividida, a tela pergunta qual parte é a sua) */
+    if (vez !== vezLista) return;   /* (Codex #1158: abriu outra lista enquanto esta era criada — a parte escolhida nela fica) */
     dizer('msgListas', '');
     /* a resposta de criar é o resumo (sem a foto e o local do Bling do que ficou sem posição): a lista inteira vem da rota dela */
     let l = r.lista;
     try { l = (await api('/separar-lista?id=' + encodeURIComponent(r.lista.id))).lista; } catch (e) { /* (sem ela: o resumo — a lista já foi criada) */ }
     if (vez !== vezLista) return;   /* (abriu outra lista enquanto esta era criada: vale a outra) */
+    parteAtual = null;   /* (06/12, passo 9: dividida, a tela pergunta qual parte é a sua) */
     mostrarLista(l);
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
@@ -416,18 +417,20 @@ function ordemDasPosicoes(l, soQueFalta){
 /* (06/12, passo 9) A LISTA DIVIDIDA (o dono: "Dividir a lista em 1, 2 ou 3 … lá são 3 estoquistas. Daria pra cada um no começo do
    dia ir pegando um pouco"): cada parte é um trecho do galpão (lib/galpao-separacao › cortarEmPartes); com uma parte pegada, a tela
    mostra só as posições dela (a lista, as próximas, a etiqueta de outra parte diz de quem é, a caixa aberta dela) — o que ficou
-   fora do WMS vai com a parte 1. A lista inteira (0) mostra tudo, como a não dividida */
+   fora do WMS vai com a parte 1. A lista inteira (0) mostra tudo, como a não dividida.
+   (Codex #1158) O "não tem aqui" fica com a parte de quem procurava (lib/galpao-separacao): a parada nova vem com a parte dela
+   (`p.parte`) e o fora do WMS de cada parte, em `fora_por_parte` — cada um vê, e o aviso do fim diz, só o fora do WMS da sua */
 const temPartes = (l) => !!(l && Array.isArray(l.partes) && l.partes.length > 1);
 const naParte = (l, p) => !parteAtual || !temPartes(l) || p.parte === parteAtual;
-const foraNaParte = (l) => !parteAtual || !temPartes(l) || parteAtual === 1;
+/* o fora do WMS da linha na parte `n` (sem parte, ou a lista inteira: todo ele) */
+const foraDe = (l, ln, n) => (!n || !temPartes(l) ? ln.sem_posicao : Array.isArray(ln.fora_por_parte) ? Number(ln.fora_por_parte[n - 1]) || 0 : n === 1 ? ln.sem_posicao : 0);
 function mostrarPartes(l){
   $('bipe').hidden = true; $('linhas').hidden = true; $('listaParte').hidden = true;
-  const fora = (l.linhas || []).some((ln) => ln.sem_posicao > 0);
   $('partes').innerHTML = '<div class="partes-tit">Esta lista está dividida em ' + l.partes.length + ' partes — qual é a sua?</div>' + l.partes.map((x) => {
     const feita = !x.a_pegar && !x.caixas_abertas;
     return '<div class="uma' + (feita ? ' fechada' : '') + '"><div class="dados"><div class="tit">Parte ' + x.n + ' · <span class="nw">' + esc(x.de) + '</span>' + (x.ate && x.ate !== x.de ? ' → <span class="nw">' + esc(x.ate) + '</span>' : '') + '</div>' +
       '<div class="sub">' + x.posicoes + (x.posicoes === 1 ? ' posição' : ' posições') + ' · ' + (x.a_pegar ? '<b>' + x.a_pegar + '</b> pra pegar' : x.caixas_abertas ? 'falta fechar a 📦 caixa aberta' : '✅ feita') +
-      (x.n === 1 && fora ? ' · + o que está fora do WMS' : '') + (x.quem ? ' · com <b>' + esc(x.quem) + '</b>' : '') + '</div></div>' +
+      ((l.linhas || []).some((ln) => foraDe(l, ln, x.n) > 0) ? ' · + o que está fora do WMS' : '') + (x.quem ? ' · com <b>' + esc(x.quem) + '</b>' : '') + '</div></div>' +
       '<button type="button" class="principal" data-acao="parte" data-n="' + x.n + '">Pegar</button></div>';
   }).join('') + '<div class="botoes" style="margin-top:10px"><button type="button" data-acao="parte" data-n="0">Ver a lista inteira</button></div>';
   $('partes').hidden = false;
@@ -452,11 +455,11 @@ function parteFeita(l){
 function mostrarParteFeita(l){
   const x = l.partes[parteAtual - 1];
   const pecas = (l.linhas || []).reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.parte === parteAtual ? p.pegou || 0 : 0), 0), 0);
-  const fora = parteAtual === 1 ? (l.linhas || []).filter((ln) => ln.sem_posicao > 0) : [];
+  const fora = (l.linhas || []).filter((ln) => foraDe(l, ln, parteAtual) > 0);
   const resto = l.partes.filter((y) => y.a_pegar || y.caixas_abertas).map((y) => 'parte ' + y.n + (y.quem ? ' (com ' + esc(y.quem) + ')' : ''));
   $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Sua parte terminou</div>' +
     '<div class="ok-sub">Parte ' + x.n + ' de ' + l.partes.length + ' · ' + pecas + ' peça(s) separada(s) dela' + (resto.length ? ' · a lista continua com a ' + resto.join(' e a ') : '') + '</div>' +
-    fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
+    fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + foraDe(l, ln, parteAtual) + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
     '<button type="button" class="principal" data-acao="ok-concluida">OK</button></div>';
   $('concluida').hidden = false;
 }
@@ -482,8 +485,8 @@ function htmlDasLinhas(l){
     h.push(linhaHtml(ln, p.qtd, '<span class="cod">' + esc(e) + '</span>', (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
       (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado</div>' : '')));
   }
-  if (foraNaParte(l)) for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(linhaHtml(ln, ln.sem_posicao, 'fora do WMS', ' fora',
-    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>'));
+  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) h.push(linhaHtml(ln, q, 'fora do WMS', ' fora',
+    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : q + ' sem posição no WMS') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>')); }
   return h.join('') || '<div class="vazio">Lista sem produtos.</div>';
 }
 function mostrarLista(l){
@@ -883,11 +886,12 @@ async function naoTem(x){
    local do Bling) e o que não tinha na posição vão nele — a lista "concluída" não quer dizer que essas peças já estão na mão */
 function mostrarConcluida(l){
   const linhas = (l && l.linhas) || [], pecas = linhas.reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.pegou || 0), 0), 0);
-  const fora = linhas.filter((ln) => ln.sem_posicao > 0), naoTinha = linhas.reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.falta || 0), 0), 0);
+  /* (Codex #1158) na lista dividida, quem está numa parte: só o fora do WMS dela (o das outras foi dito a quem estava nelas) */
+  const fora = linhas.filter((ln) => foraDe(l, ln, parteAtual) > 0), naoTinha = linhas.reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.falta || 0), 0), 0);
   const limpa = !fora.length && !naoTinha;
   $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Separação concluída' + (limpa ? ' com sucesso' : '') + '</div>' +
     '<div class="ok-sub">' + (l.pedidos || []).length + ' pedido(s) · ' + pecas + ' peça(s) separada(s) das posições</div>' +
-    fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
+    fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + foraDe(l, ln, parteAtual) + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
     (naoTinha ? '<div class="sem">⚠️ ' + naoTinha + ' peça(s) não tinha(m) na posição — as posições ficaram marcadas pra recontar</div>' : '') +
     '<button type="button" class="principal" data-acao="ok-concluida">OK</button></div>';
   $('concluida').hidden = false;

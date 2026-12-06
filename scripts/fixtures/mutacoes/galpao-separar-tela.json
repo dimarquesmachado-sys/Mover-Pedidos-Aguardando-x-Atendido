@@ -475,8 +475,8 @@
   {
    "nome": "s13 o aviso sem o que ficou fora do WMS",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    fora.map((ln) => '<div class=\"sem\">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +\n    (naoTinha",
-   "para": "    [].map((ln) => '<div class=\"sem\">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +\n    (naoTinha"
+   "de": "    fora.map((ln) => '<div class=\"sem\">⚠️ Fora do WMS: pegue ' + foraDe(l, ln, parteAtual) + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +\n    (naoTinha",
+   "para": "    [].map((ln) => '<div class=\"sem\">⚠️ Fora do WMS: pegue ' + foraDe(l, ln, parteAtual) + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +\n    (naoTinha"
   },
   {
    "nome": "s14 o OK não volta pras listas",
@@ -697,8 +697,8 @@
   {
    "nome": "o4 o fora do WMS some da lista",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (foraNaParte(l)) for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(",
-   "para": "  if (foraNaParte(l)) for (const ln of l.linhas || []) if (false) h.push("
+   "de": "  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) h.push(",
+   "para": "  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (false) h.push("
   },
   {
    "nome": "o5 o quadrado sem o quanto",

@@ -37,8 +37,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   continua numa lista só), em partes: cada parte é um trecho do galpão na ordem de andar — as posições por igual, com o corte
   puxado pra troca de rua quando ela está perto (rua A pra um, B e C pro outro). Ao abrir, cada um pega a sua parte (fica dito
   quem; não tranca) e a tela mostra só ela: a lista, as próximas, a caixa aberta dela; a etiqueta de outra parte diz de quem é.
-  O que ficou fora do WMS vai com a parte 1. A parte que acaba avisa ("✅ Sua parte terminou"); a lista conclui quando todas
-  acabam. "Ver a lista inteira" mostra tudo, como a não dividida. A conferência do checkout junta cada pedido no fim, como já é.
+  O que ficou fora do WMS vai com a parte 1. O "não tem aqui" fica com a parte de quem estava procurando (a outra posição e o
+  que ficou sem posição), mesmo no trecho de outra — a outra parte pode já ter acabado e ido embora; a posição que outra parte
+  ainda vai pegar soma ali. A parte que acaba avisa ("✅ Sua parte terminou", com o fora do WMS dela); a lista conclui quando
+  todas acabam. "Ver a lista inteira" mostra tudo, como a não dividida. A conferência do checkout junta cada pedido no fim, como já é.
 - **Tarefas pendentes do estoquista** (passo 8, 05/12): "é bom termos um botão de tarefas pendentes no checkout pro
   estoquista, e q sempre q fique sem pedidos na tela ou no fim do dia, algum racional pra pensarmos, aparecer pro estoquista
   se mexer e agilizar aquela tarefa, acabando com ociosidade dele. Seja pra recontar, seja pra movimentar algo, onde fique

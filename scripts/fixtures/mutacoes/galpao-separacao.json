@@ -482,8 +482,8 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      for",
-   "para": "    for (const ln of r.linhas) {\n      for"
+   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      /*",
+   "para": "    for (const ln of r.linhas) {\n      /*"
   },
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",
