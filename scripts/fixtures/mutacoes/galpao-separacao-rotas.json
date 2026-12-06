@@ -13,7 +13,7 @@
   {
    "nome": "r2 o filtro de marketplace não vai pra separação de hoje",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "const sep = await ctx.montarSeparacaoPorPedido(mkt && mkt !== 'todos' ? mkt : null);",
+   "de": "const sep = await ctx.montarSeparacaoPorPedido(filtro);",
    "para": "const sep = await ctx.montarSeparacaoPorPedido(null);"
   },
   {
@@ -189,6 +189,24 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "if (it.emb === true && k.indexOf('sku:') !== 0",
    "para": "if (false && k.indexOf('sku:') !== 0"
+  },
+  {
+   "nome": "r7 criar sem quem ainda está na fila",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      const pendentes = todos && Array.isArray(todos.pedidos) ? todos.pedidos.map((x) => x.id) : undefined;",
+   "para": "      const pendentes = undefined;"
+  },
+  {
+   "nome": "r8 quem está na fila só do filtro",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      const todos = filtro ? await ctx.montarSeparacaoPorPedido(null) : sep;",
+   "para": "      const todos = sep;"
+  },
+  {
+   "nome": "r9 as listas sem o que faltou das encerradas",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    sobras: (l.sobras || []).length, sobra_levada: l.sobra_levada || null });",
+   "para": "    });"
   }
  ]
 }

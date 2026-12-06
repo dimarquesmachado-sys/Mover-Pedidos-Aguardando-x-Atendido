@@ -11,11 +11,15 @@
         o pedido entra numa lista uma vez só; planta que não lê não faz lista;
      C. o bipe: só a posição da linha, no máximo o que falta ali; a repetição não conta duas vezes; a lista fecha sozinha;
      D. "não tem aqui": vai pra próxima posição e marca a posição pra recontar (até contarem de novo);
-     E. cancelar (nada pego) e encerrar (o que faltou deixa de ser reservado; os pedidos continuam presos);
+     E. cancelar (nada pego) e encerrar (o que faltou deixa de ser reservado; os pedidos continuam presos — e o que faltou volta
+        na próxima lista, ver I);
      F. arquivo que não lê não vira "sem listas";
      G. a 📦 caixa master (passo 3b): a unidade solta antes da master fechada; a caixa aberta pela separação vira solta;
      H. a 📦 caixa fechada INTEIRA (passo 3b — b3): a solta não cobre → as caixas inteiras que cabem, a solta no resto, e só
-        então abrir uma caixa (a posição que cobre o resto de uma vez primeiro). */
+        então abrir uma caixa (a posição que cobre o resto de uma vez primeiro);
+     I. (06/12) o que faltou de uma lista ENCERRADA volta na próxima: dos pedidos dela ainda na fila, o que não foi bipado (o
+        pego serve primeiro a quem já saiu), nunca o que ficou sem posição; o marketplace; cancelar a nova solta o resto de novo;
+        a encerrada da nova também devolve (a corrente). */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -497,6 +501,71 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   L = lista(sH, 23);
   assert.deepStrictEqual([ps(L), L.linhas[0].sem_posicao], ['H-01-01-02:20 📦2x10', 3]); }
 
+/* ═══ I — (06/12) o que faltou de uma lista ENCERRADA volta na próxima ═══ */
+{ let n = 0;
+  const novo = () => { n++; const eI = GE.criar({ arquivo: path.join(dir, 'i' + n + '-estoque.json') }); return { eI, sI: GS.criar({ arquivo: path.join(dir, 'i' + n + '-separacao.json'), estoque: eI, ehDefeito }) }; };
+  const pi = (id, itens, mkt) => ({ id, numero: 'N' + id, marketplace: mkt || 'ml', itens });
+  const linhasDe = (l) => l.linhas.map((ln) => ln.sku + ':' + ln.qtd + (ln.sem_posicao ? ' (sem posição ' + ln.sem_posicao + ')' : '')).sort().join(' | ');
+  let { eI, sI } = novo();
+  ok(eI.definir({ endereco: 'I-01-01-01', sku: 'A', qtd: 10, quem: 'joao', agora: agora() }));
+  ok(eI.definir({ endereco: 'I-01-01-02', sku: 'B', qtd: 10, quem: 'joao', agora: agora() }));
+  /* a lista de ontem: 701 (2 A + 1 B) e 702 (3 A); C não está contado (sem posição) */
+  const L0 = ok(sI.criarLista({ pedidos: [pi(701, [{ sku: 'A', qtd: 2 }, { sku: 'B', qtd: 1 }, { sku: 'C', qtd: 1 }]), pi(702, [{ sku: 'A', qtd: 3 }])], mkt: 'ml', quem: 'ana', agora: agora() })).lista;
+  assert.ok(!('por_pedido' in L0.linhas[0]), 'de quem é cada peça fica no arquivo, não vai pra quem chama');
+  ok(sI.bipar({ id: L0.id, endereco: 'I-01-01-01', sku: 'A', qtd: 2, envio: 'bip-sob-00001', quem: 'ana', agora: agora() }));
+  /* aberta: o que falta dela não vai em outra */
+  assert.strictEqual(sI.criarLista({ pedidos: [], pendentes: ['701', '702'], mkt: 'ml', quem: 'ana', agora: agora() }).vazio, true, 'aberta: nada volta');
+  ok(sI.encerrar({ id: L0.id, quem: 'ana', agora: agora() }));
+  /* sem os pendentes (quem chama não disse quem ainda está na fila): não volta nada — como antes */
+  assert.strictEqual(sI.criarLista({ pedidos: [], quem: 'ana', agora: agora() }).vazio, true, 'sem os pendentes, nada volta');
+  /* outro marketplace: não leva */
+  assert.strictEqual(sI.criarLista({ pedidos: [], pendentes: ['701', '702'], mkt: 'shopee', quem: 'ana', agora: agora() }).vazio, true, 'a encerrada do ML não vai numa da Shopee');
+  /* a próxima: o que não foi bipado (3 A e 1 B), junto com um pedido novo (703: 1 A) — o C (sem posição) não volta */
+  let L1 = ok(sI.criarLista({ pedidos: [pi(701, []), pi(703, [{ sku: 'A', qtd: 1 }])], pendentes: ['701', '702', '703'], mkt: 'ml', quem: 'beto', agora: agora() })).lista;
+  assert.deepStrictEqual([linhasDe(L1), L1.pedidos.map((p) => p.id + (p.de ? '<' + (p.de === L0.id ? 'L0' : p.de) : '')).sort(), L1.sobras.map((x) => x.id === L0.id)],
+    ['A:4 | B:1', ['701<L0', '702<L0', '703'], [true]], 'o que faltou de 701/702 e o novo 703; o 701 é o da lista de ontem (o 701 de novo, como pedido novo, não entra: ele está numa lista)');
+  assert.deepStrictEqual(sI.listas().listas.find((x) => x.id === L0.id).sobra_levada, L1.id, 'a encerrada fica marcada: o resto foi pra esta');
+  assert.strictEqual(sI.criarLista({ pedidos: [], pendentes: ['701', '702'], mkt: 'ml', quem: 'ana', agora: agora() }).vazio, true, 'e não vai pra uma terceira');
+  /* cancelar a nova (nada pego): o resto da encerrada volta a ficar livre; o pedido novo também */
+  ok(sI.cancelar({ id: L1.id, quem: 'beto', agora: agora() }));
+  assert.strictEqual(sI.listas().listas.find((x) => x.id === L0.id).sobra_levada, undefined, 'cancelada a nova, a marca sai');
+  /* o 702 saiu da fila (foi conferido — as peças pegas serviram a ele primeiro: 2 dos 3 A dele): do 701 faltam 2 A − (2 pegos −
+     3 do 702 → 0) = 2, e o B dele */
+  L1 = ok(sI.criarLista({ pedidos: [], pendentes: ['701'], quem: 'beto', agora: agora() })).lista;
+  assert.deepStrictEqual([linhasDe(L1), L1.pedidos.map((p) => p.id), L1.mkt], ['A:2 | B:1', ['701'], null], 'o 702 conferido: só o do 701 (e a de "todos" leva a do ML)');
+  /* a nova também encerrada (pegou 1 A): o que faltou dela vai na seguinte — a corrente, do 701 */
+  ok(sI.bipar({ id: L1.id, endereco: 'I-01-01-01', sku: 'A', qtd: 1, envio: 'bip-sob-00002', quem: 'beto', agora: agora() }));
+  ok(sI.encerrar({ id: L1.id, quem: 'beto', agora: agora() }));
+  let L2 = ok(sI.criarLista({ pedidos: [], pendentes: ['701'], quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual([linhasDe(L2), L2.pedidos.map((p) => p.id), L2.sobras.map((x) => x.id === L1.id)], ['A:1 | B:1', ['701'], [true]], 'a corrente: só a última encerrada, com o que ainda falta');
+  /* a corrente lembra de quem é cada peça: o que veio do 701 (1 A e o B) e um pedido novo (703: 1 A) na mesma lista; pegou 1 A;
+     o 701 saiu — a peça pega serviu a ele, e do 703 ainda falta 1 */
+  ok(sI.cancelar({ id: L2.id, quem: 'ana', agora: agora() }));
+  { const L3 = ok(sI.criarLista({ pedidos: [pi(703, [{ sku: 'A', qtd: 1 }])], pendentes: ['701', '703'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(linhasDe(L3), 'A:2 | B:1');
+    ok(sI.bipar({ id: L3.id, endereco: 'I-01-01-01', sku: 'A', qtd: 1, envio: 'bip-sob-00004', quem: 'ana', agora: agora() }));
+    ok(sI.encerrar({ id: L3.id, quem: 'ana', agora: agora() }));
+    const L4 = ok(sI.criarLista({ pedidos: [], pendentes: ['703'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([linhasDe(L4), L4.pedidos.map((p) => p.id)], ['A:1', ['703']], 'só o do 703 (o B era do 701, que saiu)');
+    L2 = L4; }
+  /* o 701 também saiu: nada mais volta */
+  ok(sI.cancelar({ id: L2.id, quem: 'ana', agora: agora() }));
+  assert.strictEqual(sI.criarLista({ pedidos: [], pendentes: [], quem: 'ana', agora: agora() }).vazio, true, 'ninguém mais na fila: nada volta');
+  /* a lista de antes desta versão (sem de quem é cada peça): o que ficou sem pegar, se algum pedido dela ainda está na fila */
+  ({ eI, sI } = novo());
+  ok(eI.definir({ endereco: 'I-01-01-01', sku: 'A', qtd: 10, quem: 'joao', agora: agora() }));
+  const V = ok(sI.criarLista({ pedidos: [pi(801, [{ sku: 'A', qtd: 4 }]), pi(802, [{ sku: 'A', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+  ok(sI.bipar({ id: V.id, endereco: 'I-01-01-01', sku: 'A', qtd: 1, envio: 'bip-sob-00003', quem: 'ana', agora: agora() }));
+  ok(sI.encerrar({ id: V.id, quem: 'ana', agora: agora() }));
+  { const arq = path.join(dir, 'i' + n + '-separacao.json'), dd = JSON.parse(fs.readFileSync(arq, 'utf8'));
+    for (const ln of dd.listas[V.id].linhas) delete ln.por_pedido;
+    fs.writeFileSync(arq, JSON.stringify(dd)); }
+  assert.strictEqual(sI.criarLista({ pedidos: [], pendentes: ['999'], quem: 'ana', agora: agora() }).vazio, true, 'nenhum pedido dela na fila');
+  const V2 = ok(sI.criarLista({ pedidos: [], pendentes: ['802'], quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual([linhasDe(V2), V2.pedidos.map((p) => p.id)], ['A:4', ['802']], 'o que ficou sem pegar (4), com o pedido dela que ainda está na fila');
+  /* e a reserva: o que voltou é reservado na lista nova, de onde tem menos, como sempre */
+  assert.deepStrictEqual(sI.reservas().reservas, { 'I-01-01-01|A': 4 }); }
+
 /* ═══ F — arquivo que não lê não vira "sem listas" ═══ */
 { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');
   const sr = GS.criar({ arquivo: ruim, estoque: e, ehDefeito });
@@ -504,4 +573,4 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     [false, false, 500, '{ quebrado'], 'nada foi gravado por cima');
   assert.throws(() => GS.criar({ arquivo: ruim, estoque: e }), /falta/); }
 
-console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar e o arquivo ilegível');
+console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente) e o arquivo ilegível');

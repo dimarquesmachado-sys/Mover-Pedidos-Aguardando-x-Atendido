@@ -113,8 +113,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
 
   /* ═══ B — as listas ═══ */
   let t = montar({ rotas: {
-    '/separar-listas': () => ({ ok: true, listas: [{ id: 'L0', criada_em: '2026-12-05T12:00:00Z', quem: 'beto', mkt: null, estado: 'aberta', aberta: true, pedidos: 2, produtos: 3, a_pegar: 4 },
-      { id: 'LX', criada_em: '2026-12-04T12:00:00Z', quem: 'ana', mkt: 'shopee', estado: 'concluida', aberta: false, encerrada: true, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0 },
+    '/separar-listas': () => ({ ok: true, listas: [{ id: 'L0', criada_em: '2026-12-05T12:00:00Z', quem: 'beto', mkt: null, estado: 'aberta', aberta: true, pedidos: 2, produtos: 3, a_pegar: 4, sobras: 1, sobra_levada: null },
+      { id: 'LX', criada_em: '2026-12-04T12:00:00Z', quem: 'ana', mkt: 'shopee', estado: 'concluida', aberta: false, encerrada: true, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0, sobras: 0, sobra_levada: 'L0' },
       { id: 'LY', criada_em: '2026-12-04T10:00:00Z', quem: 'ana', mkt: 'ml', estado: 'concluida', aberta: false, fechada_por: 'beto', pedidos: 3, produtos: 2, a_pegar: 0 }] }),
     '/separacao-por-pedido': () => ({ ok: true, counts: { shopee: 1, ml: 2 } }),
   } });
@@ -124,6 +124,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const h = t.el('listas').innerHTML;
     assert.ok(h.includes('data-acao="abrir" data-id="L0"') && h.includes('Todos os marketplaces') && h.includes('<b>4</b> pra pegar') && h.includes('criada por beto'), 'a aberta, com o botão de abrir');
     assert.ok(h.includes('Fechadas (as mais novas)') && h.includes('encerrada por ana') && !h.includes('data-id="LX"'), 'a fechada, sem abrir');
+    /* (06/12) o que faltou da encerrada: na nova, de quantas veio; na encerrada, que foi pra outra */
+    assert.ok(h.includes('<b>4</b> pra pegar · + o que faltou de 1 lista encerrada · criada por beto') && h.includes('encerrada por ana · o que faltou foi pra outra lista · criada por ana'), h);
     /* (06/12) a concluída (tudo saiu): a borda verde; a encerrada não */
     assert.ok(h.includes('<div class="uma fechada ok"><div class="dados"><div class="tit">✅ ') && h.includes('<span class="fim-ok">concluída</span> por beto') && (h.match(/ ok"/g) || []).length === 1, 'a concluída em verde, só ela'); }
   /* criar: nada pra separar */
@@ -138,6 +140,9 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   assert.strictEqual(t.pedidos[t.pedidos.length - 1].url, marca.PREFIXO + '/separar-lista?id=L1', 'depois de criar, a lista inteira');
   assert.deepStrictEqual([t.el('cartaLista').hidden, t.el('cartaListas').hidden, t.el('bipe').hidden, t.location.hash, t.el('fPos').focos > 0], [false, true, false, '#lista=L1', true], 'a lista aberta, pronta pra bipar a posição');
   assert.strictEqual(t.el('listaSub').textContent, '2 pedido(s): 501, 502 · criada por ana');
+  vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ sobras: [{ id: 'LE', criada_em: '2026-12-04T19:30:00Z', quem: 'beto' }] })) + ')', t.caixa);
+  assert.ok(/^2 pedido\(s\): 501, 502 · criada por ana · \+ o que faltou da lista de \d\d\/12, \d\d:30$/.test(t.el('listaSub').textContent), '(06/12) ' + t.el('listaSub').textContent);
+  vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', t.caixa);
   { const h = t.el('linhas').innerHTML;
     assert.ok(h.includes('<span class="cod">A-01-01-01</span> tirar <b>2</b>') && h.includes('<span class="cod">B-01-01-01</span> tirar <b>1</b>'), 'as posições de cada produto');
     assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 sem posição no WMS · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling'); }
@@ -317,6 +322,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.rotas['/separar-encerrar'] = () => ({ ok: true, lista: LISTA({ estado: 'concluida', aberta: false, encerrada: true }) });
   t.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
   t.clicar({ acao: 'encerrar' }); await folga();
+  assert.strictEqual(t.perguntas[t.perguntas.length - 1], 'Encerrar esta lista?\n\nO que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos. (O que ficou sem posição no WMS não volta: pegue pelo local do Bling.)', '(06/12) o que faltou volta na próxima');
   assert.deepStrictEqual([t.pedidos.some((p) => p.caminho === '/separar-encerrar' && p.corpo.id === 'L1'), t.el('cartaLista').hidden, t.el('cartaListas').hidden, t.el('msgListas').textContent, t.location.hash], [true, true, false, 'Lista encerrada.', '']);
   /* "não" no confirmar: nada é pedido */
   { const t2 = montar({ hash: '#lista=L1', confirmar: false, rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });

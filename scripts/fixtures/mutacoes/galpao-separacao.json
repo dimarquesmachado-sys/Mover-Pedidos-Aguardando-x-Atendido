@@ -418,6 +418,72 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "      ln.pegar = a.pegar.map((p) => Object.assign({ endereco: p.endereco, qtd: p.qtd }, caixasDe(p), { pegou",
    "para": "      ln.pegar = a.pegar.map((p) => Object.assign({ endereco: p.endereco, qtd: p.qtd }, { pegou"
+  },
+  {
+   "nome": "i1 a encerrada não devolve o que faltou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (sb.length) sobras.push({ x, sb });\n",
+   "para": ""
+  },
+  {
+   "nome": "i2 o que faltou vai pra outro marketplace",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "|| (mkt && x.mkt !== mkt)) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "i3 o que faltou vai de novo pra uma terceira",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (x.estado !== 'concluida' || !x.encerrada || x.sobra_levada ||",
+   "para": "if (x.estado !== 'concluida' || !x.encerrada ||"
+  },
+  {
+   "nome": "i5 o pego não serve primeiro a quem saiu da fila",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "q = Math.min(naoPego, Math.max(0, precisa - Math.max(0, pego - saiu)));",
+   "para": "q = Math.min(naoPego, Math.max(0, precisa - pego));"
+  },
+  {
+   "nome": "i7 os pedidos da encerrada não vêm junto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      for (const p of x.pedidos) if (ids.has(idDe(p)) && !doPed.some((q) => q.id === idDe(p))) doPed.push(Object.assign({}, p, { de: x.id }));\n",
+   "para": ""
+  },
+  {
+   "nome": "i8 a encerrada não fica marcada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    for (const { x } of sobras) x.sobra_levada = id;",
+   "para": ""
+  },
+  {
+   "nome": "i9 cancelar a nova não solta o que faltou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (como === 'cancelar') for (const id of Object.keys(d.listas)) if (d.listas[id].sobra_levada === l.id) delete d.listas[id].sobra_levada;",
+   "para": ""
+  },
+  {
+   "nome": "i10 a lista não guarda de quem é cada peça",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (q > 0) doPedido(ln, idDe(p), q);\n",
+   "para": ""
+  },
+  {
+   "nome": "i11 a corrente esquece de quem veio",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      for (const id of Object.keys(x.de)) doPedido(ln, id, x.de[id]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i12 a lista de antes desta versão não devolve",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        q = um ? naoPego : 0;",
+   "para": "        q = 0;"
+  },
+  {
+   "nome": "i13 de quem é cada peça vai pra quem chama",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    for (const ln of r.linhas) { delete ln.por_pedido; for",
+   "para": "    for (const ln of r.linhas) { for"
   }
  ]
 }
