@@ -576,8 +576,26 @@ function canvasFalso(W, H) {
     /* … e "deixa esse menu meio que drop down ou um botão pra selecionar as opções": no celular, UM botão com o nome da tela
        atual que abre a lista das mesmas telas (a atual marcada, sem link); o estilo esconde a barra até 600 px e o botão
        acima disso */
-    assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
-      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-caixas">📦 Caixa master pendente</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
+    assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao" ontoggle="' + A.FECHA_FORA.replace(/>/g, '&gt;') + '"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
+      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
+    /* (06/12, o dono: "o dropdown do menu só volta a ficar pequeno, recolhe, se eu bato o dedo em cima dele de novo … não tem
+       como clicar fora e já sair?") aberto, o toque fora fecha; o de dentro não; fechado, o ouvinte sai */
+    { const codigo = /<details class="atalhos-cel" data-barra="galpao" ontoggle="([^"]*)">/.exec(h)[1].replace(/&gt;/g, '>');
+      assert.ok(!/[<>]/.test(/ontoggle="([^"]*)"/.exec(h)[1]), 'no atributo, sem < nem > (quem procura o fim da etiqueta não se perde)');
+      const ouv = {}, doc = { addEventListener: (tp, f) => { ouv[tp] = f; }, removeEventListener: (tp, f) => { if (ouv[tp] === f) delete ouv[tp]; } };
+      const d = { open: true, contains: (x) => x === 'dentro' };
+      const toggle = () => require('vm').runInNewContext('(function(){' + codigo + '}).call(d)', { d, document: doc, setTimeout: (f) => f() });
+      toggle();
+      ouv.click({ target: 'dentro' });
+      assert.strictEqual(d.open, true, 'o toque dentro não fecha');
+      ouv.click({ target: 'fora' });
+      assert.strictEqual(d.open, false, 'o toque fora fecha');
+      toggle();
+      assert.ok(!ouv.click, 'fechado: o ouvinte sai'); }
+    /* (06/12, o dono: "Separar pela posição e Caixa master tão com o mesmo emoji no dropdown do submenu, arruma isso, tem que ser
+       diferentes") cada tela com o seu */
+    { const em = A.TELAS.map((t) => t[1].split(' ')[0]);
+      assert.strictEqual(new Set(em).size, em.length, 'um emoji por tela: ' + em.join(' ')); }
     /* 05/12 — o dono: "O Separar pode colocar no dropdown do layout no celular, q tem em mapeamento": a 📦 Separar pela posição
        entra na lista do "opções" (logo depois do Mapeamento) — na barra da tela larga, só quando é a tela em que se está */
     { const hs = A.html('/g', 'separar', false);
@@ -614,7 +632,7 @@ function canvasFalso(W, H) {
       /\.atalhos-cel\[data-barra="galpao"\]>div>a,[^{]*\{[^}]*min-height:46px/.test(celular), 'a lista por cima da tela, a atual acesa, toque de 46 px');
     for (const [adm, esperado] of [[false, ['/g/localizacao', '/g/painel']], [true, ['/g/localizacao', '/g/painel', '/g/galpao-aprovar']]]) {
       const x = A.html('/g', 'enderecos', adm);
-      /* (05/12: o botão do celular tem também a 📦 Separar pela posição e a 📦 Caixa master pendente, logo depois do Mapeamento — a barra, só na tela delas) */
+      /* (05/12: o botão do celular tem também a 📦 Separar pela posição e a 🗃️ Caixa master pendente, logo depois do Mapeamento — a barra, só na tela delas) */
       assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [esperado, [esperado[0], '/g/separar', '/g/localizacao-caixas'].concat(esperado.slice(1))], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');
     }
     assert.ok(A.html('/g', 'galpao-aprovar', false).includes('<summary><span>☰ Telas do galpão</span>'), 'tela que não está na lista de quem vê: o botão diz o que é');
@@ -637,7 +655,7 @@ function canvasFalso(W, H) {
         assert.ok(h.includes('.wrap{margin:0 auto}') && !/\.wrap\{[^}]*max-width/.test(h) && !h.includes('padding-left:64px') && /body\{[^}]*padding:0 16px 72px\}/.test(h), pasta + ' ' + nome + ': a tela vai até a borda da janela (16 pontos de cada lado)');
         const i0 = h.indexOf('<div class="top">'), i1 = h.indexOf('\n  </div>\n', i0), topo = h.slice(i0, i1);
         assert.ok(i0 > 0 && i1 > i0 && (h.match(/<nav class="atalhos"/g) || []).length === 1, pasta + ' ' + nome + ': uma barra só');
-        assert.ok(topo.indexOf('class="empresa"') > 0 && topo.indexOf('class="empresa"') < topo.indexOf('<nav class="atalhos" data-barra="galpao"') && topo.includes('<details class="atalhos-cel" data-barra="galpao">'), pasta + ' ' + nome + ': os atalhos na linha do título, depois do nome da empresa');
+        assert.ok(topo.indexOf('class="empresa"') > 0 && topo.indexOf('class="empresa"') < topo.indexOf('<nav class="atalhos" data-barra="galpao"') && topo.includes('<details class="atalhos-cel" data-barra="galpao" ontoggle="'), pasta + ' ' + nome + ': os atalhos na linha do título, depois do nome da empresa');
         /* 02/12 — nos Endereços o 🖨️ saiu da linha do título: fica na ponta da linha das abas, logo embaixo (scripts/teste-galpao-planta-tela.js) */
         if (nome === 'enderecos') assert.ok(!topo.includes('id="btImp"') && h.indexOf('id="btImp"') > h.indexOf('<div class="abas-linha">') && h.indexOf('<div class="abas-linha">') > i1, 'nos Endereços, o 🖨️ na linha das abas');
         /* 01/12 (6) — "e centraliza os menus submenus": o alto são TRÊS colunas — o título (logo, nome da tela e empresa
@@ -694,7 +712,7 @@ function canvasFalso(W, H) {
         assert.ok(css.includes('input::placeholder{color:var(--calmo);opacity:1}') && razao(cor('calmo'), campo) >= 4.5, quem + 'o texto de exemplo do campo apagado');
         assert.ok(razao(cor('texto'), campo) >= 7, quem + 'o texto digitado com pouco contraste');
       }
-      assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel'], [P + '/localizacao', P + '/separar', P + '/localizacao-caixas', P + '/enderecos', P + '/painel'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (no celular, também pra 📦 Separar e pra 📦 Caixa master pendente — 05/12)');
+      assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel'], [P + '/localizacao', P + '/separar', P + '/localizacao-caixas', P + '/enderecos', P + '/painel'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (no celular, também pra 📦 Separar e pra 🗃️ Caixa master pendente — 05/12)');
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */
     const Rl = require('../lib/checkout/rotas-galpao-local');
