@@ -16,12 +16,24 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · 🔄 (b2'') a lista do que foi contado sem a resposta · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · ✅ (b2'') a lista do que foi contado sem a resposta #1146 · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
+| 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ⬜ |
+| 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | ⬜ |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
+- **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
+  carrinho de picking, colocar caixas, etiqueto cada caixa com um código, e vc poderá atribuir cada pedido e seus produtos a
+  uma caixa". Hoje a lista soma por produto (uma "onda", na ordem de andar) e quem junta cada pedido é a conferência do
+  checkout; com o carrinho, a peça já vai pra caixa do pedido dela — um pedido com peça na A1 e no prédio D5 termina na
+  mesma caixa.
+- **Tarefas pendentes do estoquista** (passo 8, 05/12): "é bom termos um botão de tarefas pendentes no checkout pro
+  estoquista, e q sempre q fique sem pedidos na tela ou no fim do dia, algum racional pra pensarmos, aparecer pro estoquista
+  se mexer e agilizar aquela tarefa, acabando com ociosidade dele. Seja pra recontar, seja pra movimentar algo, onde fique
+  dando avisos e tarefas pra ele fazer e não esquecer, cobrando com um confirmado assim q ele procede". O que já gera
+  tarefa hoje, sem esse lugar: a posição do "não tem aqui" (recontar) e a 📦 caixa master pendente.
 - **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
   identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
   medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
