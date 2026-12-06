@@ -285,10 +285,15 @@ function blingFalso() {
     M.fila.VELHO = { atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true };
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
     assert.ok(/^tinha pedido em aberto deste produto \(0 un\.\)/.test(x.o.itens[0].erro), 'aguardando que não carregou também bloqueia');
-    delete M.fila.VELHO;
+    /* (06/12) o que a 📦 separação pela posição já tirou pros pedidos da fila não está mais na prateleira: não conta */
+    M.fila.VELHO = { atendido: 3, aguardando: 0, pedidos: 2, separado: 2 };
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
+    assert.ok(/^tinha pedido em aberto deste produto \(1 un\.\)/.test(x.o.itens[0].erro), 'o 1 que ainda pode estar na prateleira bloqueia: ' + x.o.itens[0].erro);
+    M.fila.VELHO = { atendido: 2, aguardando: 0, pedidos: 1, separado: 2 };   /* (tudo já separado: passa da fila — e chega no saldo) */
     M.B.saldo['107'] = 1;
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
     assert.strictEqual(x.o.itens[0].erro, 'o saldo do Bling mudou (você viu 2, agora é 1) — atualize e confira');
+    delete M.fila.VELHO;
     M.B.saldo['107'] = 2;
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, x.o.itens[0].delta, M.B.saldo['107'], /Bling tinha 2 — aprovado/.test(M.B.lancados.slice(-1)[0].corpo.observacoes)], [true, 2, 4, true]);
@@ -560,6 +565,7 @@ function blingFalso() {
     const lp = F.linha(Object.assign({}, base, { bloqueio: 'pedidos', fila_contagem: { atendido: 1, aguardando: 2 }, fila: {} }), 0);
     assert.ok(lp.includes('conferi os pedidos') && lp.includes('🛒 3 em pedidos na hora da contagem (1 atendido · 2 aguardando)') && !lp.includes('class="sel"'), lp);
     assert.ok(F.linha(Object.assign({}, base, { base: 'agora', bloqueio: 'pedidos', fila: { atendido: 0, aguardando: 0, aguardando_incompleto: true } }), 0).includes('🛒 o aguardando ainda carregava do Bling<'), 'sem a referência: a fila de agora');
+    assert.ok(F.linha(Object.assign({}, base, { base: 'agora', bloqueio: 'pedidos', fila: { atendido: 3, separado: 2, aguardando: 1 } }), 0).includes('🛒 2 em pedidos (1 atendido · 1 aguardando)<'), '(06/12) o atendido sem o que a separação já tirou');
     /* a base: o Bling da hora da contagem, com o de agora ao lado; sem ela, o de agora com o porquê */
     const lb = F.linha(Object.assign({}, base, { bling_contagem: 5, bling: 3, delta: 0, ref_em: '2026-12-01T13:00:00.000Z' }), 0);
     assert.ok(/<td class="n">5<div class="ids">na contagem 01\/12, 10:00 · agora 3<\/div><\/td>/.test(lb) && !lb.includes('sem o Bling da hora'), lb);

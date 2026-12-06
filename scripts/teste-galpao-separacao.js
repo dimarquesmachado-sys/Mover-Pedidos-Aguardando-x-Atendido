@@ -19,7 +19,8 @@
         então abrir uma caixa (a posição que cobre o resto de uma vez primeiro);
      I. (06/12) o que faltou de uma lista ENCERRADA volta na próxima: dos pedidos dela ainda na fila, o que não foi bipado (o
         pego serve primeiro a quem já saiu), nunca o que ficou sem posição; o marketplace; cancelar a nova solta o resto de novo;
-        a encerrada da nova também devolve (a corrente). */
+        a encerrada da nova também devolve (a corrente);
+     J. (06/12) o que as listas já tiraram pros pedidos que ainda estão na fila (separadoDaFila — a aprovação desconta). */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -582,6 +583,26 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   assert.deepStrictEqual([linhasDe(V2), V2.pedidos.map((p) => p.id)], ['A:4', ['802']], 'o que ficou sem pegar (4), com o pedido dela que ainda está na fila');
   /* e a reserva: o que voltou é reservado na lista nova, de onde tem menos, como sempre */
   assert.deepStrictEqual(sI.reservas().reservas, { 'I-01-01-01|A': 4 }); }
+
+/* ═══ J — (06/12) o que as listas já tiraram pros pedidos que ainda estão na fila: a aprovação desconta da fila ═══ */
+{ const eJ = GE.criar({ arquivo: path.join(dir, 'j-estoque.json') }), arqJ = path.join(dir, 'j-separacao.json');
+  const sJ = GS.criar({ arquivo: arqJ, estoque: eJ, ehDefeito });
+  ok(eJ.definir({ endereco: 'J-01-01-01', sku: 'A', qtd: 10, quem: 'joao', agora: agora() }));
+  const pj = (id, q) => ({ id, numero: 'N' + id, marketplace: 'ml', itens: [{ sku: 'A', qtd: q }] });
+  const LJ = ok(sJ.criarLista({ pedidos: [pj(901, 2), pj(902, 3)], quem: 'ana', agora: agora() })).lista;
+  const sep = (fila) => GS.separadoDaFila(arqJ, 'a', fila);
+  assert.deepStrictEqual([sep(['901', '902']), sep(new Set(['901', '902']))], [0, 0], 'nada pego: nada');
+  ok(sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'A', qtd: 3, envio: 'bip-sepj-0001', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([sep(['901', '902']), sep(['902']), sep(['901']), sep([]), GS.separadoDaFila(arqJ, 'B', ['901', '902'])], [3, 1, 0, 0, 0],
+    'pegou 3: os dois na fila → 3; o 901 conferido (2) → do 902, 1; o 902 conferido (3) → o 901 não tem nada pego; outro produto, 0');
+  /* a lista de antes do por_pedido: só se todos os pedidos dela ainda estão na fila */
+  { const d = JSON.parse(fs.readFileSync(arqJ, 'utf8')); for (const ln of d.listas[LJ.id].linhas) delete ln.por_pedido; fs.writeFileSync(arqJ, JSON.stringify(d)); }
+  assert.deepStrictEqual([sep(['901', '902']), sep(['902'])], [3, 0]);
+  /* a cancelada não conta; o arquivo que não lê: 0 (a fila fica inteira — bloqueia, nunca libera no escuro) */
+  { const d = JSON.parse(fs.readFileSync(arqJ, 'utf8')); d.listas[LJ.id].estado = 'cancelada'; fs.writeFileSync(arqJ, JSON.stringify(d)); }
+  assert.strictEqual(sep(['901', '902']), 0);
+  fs.writeFileSync(arqJ, '{ quebrado');
+  assert.deepStrictEqual([sep(['901', '902']), GS.separadoDaFila(path.join(dir, 'nao-existe.json'), 'A', ['901']), GS.separadoDaFila('', 'A', ['901'])], [0, 0, 0]); }
 
 /* ═══ F — arquivo que não lê não vira "sem listas" ═══ */
 { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');

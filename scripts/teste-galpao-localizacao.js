@@ -821,6 +821,20 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
     assert.deepStrictEqual(ref('foto-1', 'A-01-01-01'), { endereco: 'A-01-01-01', em: new Date(M.relogio.t).toISOString(), bling: 7, fila: { atendido: 2, aguardando: 0, incompleto: false } }, 'o saldo do depósito e a fila DAQUELA hora');
     assert.deepStrictEqual(saldos(), ['/estoques/saldos/555?idsProdutos[]=41'], 'com o id guardado: 1 chamada');
+    /* (06/12) o que a 📦 separação pela posição já tirou pro pedido que ainda está na fila: a foto leva só o atendido que ainda
+       pode estar na PRATELEIRA (a peça tirada pela lista é contagem nova — com o pedido dela na fila, o produto ficava "com
+       pedido em aberto" na aprovação); a fila de agora diz o separado à parte, e a tela do Mapeamento continua com a de sempre */
+    { const arqS = path.join(dir, 'galpao-separacao.json');
+      grava(arqS, { listas: { L1: { id: 'L1', estado: 'aberta', pedidos: [{ id: '601' }], linhas: [{ chave: 'FOTO-1', sku: 'foto-1', qtd: 2, por_pedido: { 601: 2 }, pegar: [{ endereco: 'B-01-01-01', qtd: 2, pegou: 1, falta: 0 }] }] } }, recontar: {} });
+      M.relogio.t += 1000; M.chamadas.length = 0;
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
+      assert.deepStrictEqual(ref('foto-1', 'A-01-01-01').fila, { atendido: 1, aguardando: 0, incompleto: false }, 'a foto: 2 no pedido, 1 já tirado pela lista');
+      x = await M.chama('GET', P + '/localizacao-produto?sku=foto-1');
+      assert.deepStrictEqual(x.o.fila, { atendido: 2, aguardando: 0, pedidos: 1, separado: 1 }, 'a fila de agora: o separado à parte');
+      fs.unlinkSync(arqS);
+      M.relogio.t += 1000;
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
+      assert.deepStrictEqual(ref('foto-1', 'A-01-01-01').fila, { atendido: 2, aguardando: 0, incompleto: false }, 'sem lista: a fila inteira, como sempre'); }
     saldo[41] = 5;   /* vendeu depois: a foto da contagem não muda */
     assert.strictEqual(ref('foto-1', 'A-01-01-01').bling, 7);
     /* a fila da foto é a de AGORA, não a guardada há segundos (Codex #1024): pedido que entrou no manifesto logo depois de

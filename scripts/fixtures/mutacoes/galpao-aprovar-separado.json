@@ -1,0 +1,58 @@
+{
+ "origem": "a aprovação desconta da fila o que a 📦 separação pela posição já tirou pros pedidos que ainda estão na fila (06/12 — a peça que a própria lista tirou deixava o produto \"com pedido em aberto\")",
+ "testes": [
+  "scripts/teste-galpao-separacao.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-aprovar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 o pego não serve primeiro a quem saiu da fila",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        total += Math.min(naQ, Math.max(0, pego - fora));",
+   "para": "        total += Math.min(naQ, pego);"
+  },
+  {
+   "nome": "j2 a lista antiga conta com pedido fora da fila",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "l.pedidos.every((p) => p && fila.has(idDe(p)))) total += pego;",
+   "para": "l.pedidos.some((p) => p && fila.has(idDe(p)))) total += pego;"
+  },
+  {
+   "nome": "j3 a cancelada conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!l || l.estado === 'cancelada' || !Array.isArray(l.linhas)) continue;\n    for (const ln of l.linhas) {\n      if (!ln || ln.chave !== k",
+   "para": "    if (!l || !Array.isArray(l.linhas)) continue;\n    for (const ln of l.linhas) {\n      if (!ln || ln.chave !== k"
+  },
+  {
+   "nome": "j4 a foto leva a fila inteira",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "fila: { atendido: Math.max(0, (f.atendido || 0) - (f.separado || 0)), aguardando:",
+   "para": "fila: { atendido: f.atendido, aguardando:"
+  },
+  {
+   "nome": "j5 a fila de agora sem o separado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(ARQ_SEPARACAO, sku, _fila.atendidos)) : 0;",
+   "para": "    const separado = 0;"
+  },
+  {
+   "nome": "j6 a aprovação não desconta o separado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "Math.max(0, (Number(f.atendido) || 0) - (Number(f.separado) || 0))",
+   "para": "(Number(f.atendido) || 0)"
+  },
+  {
+   "nome": "j7 a tela da aprovação mostra a fila inteira",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "  const at = Math.max(0, (f.atendido || 0) - (f.separado || 0));",
+   "para": "  const at = f.atendido || 0;"
+  },
+  {
+   "nome": "j8 o motivo do bloqueio com a fila inteira",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "' (' + naFila(fila) + ' un.)",
+   "para": "' (' + ((Number(fila.atendido) || 0) + (Number(fila.aguardando) || 0)) + ' un.)"
+  }
+ ]
+}
