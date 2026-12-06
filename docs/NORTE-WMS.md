@@ -154,7 +154,11 @@ caixa da posição ("Se ler da caixa, sucesso. Senão, vai ter que
 bipar as 10 vezes o código EAN do produto"); a tela mostra o "k/N" e o ×N do lado do SKU, como a conferência do checkout ("fica
 mais fácil pro estoquista associar"), com a caixa em destaque, e no último bipe a peça sai sozinha. "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. Os campos de bipar não chamam o teclado do
 celular sozinhos. A lista que termina: "✅ Separação concluída com sucesso" e o OK; a concluída e o produto todo tirado ganham
-a borda verde.
+a borda verde. O verde é só o que o servidor confirmou: o produto todo bipado e ainda sem a confirmação fica laranja, e
+o que ficou sem resposta diz no card "toque em ↻ Enviar de novo" (o dono: "o card tá verde, o estoquista vai pensar que tá tudo
+OK"; "não pode ficar verde em erro"). O botão do produto é o "✓ Separar" ("Muda a palavra Tirar pra Separar"). E o sem
+resposta trava a lista até ter resposta: outra posição, outro produto, as listas, encerrar e cancelar esperam o ↻ Enviar de novo
+(o dono: "obrigar o estoquista a tratar e finalizar esse problema antes de deixar seguir pra outra separação").
 
 ## Anotado (fora dos passos)
 
