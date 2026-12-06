@@ -1,5 +1,5 @@
 {
- "nota": "30/10 — as linhas de CÓDIGO do ciclo de antes da GOOD que a peça (vinda da AMB) trocou por equivalentes: unidades Full (casa vazia + a env, igual), série 1 (emissão própria vazia = mesma regra), logs mais completos, o freio da Shopee (mesma lógica, o ok só no sucesso da Shopee), o diagnóstico do parameter da Shopee, a contagem das tentativas da reconciliação, os exports a mais, as 2 entradas do índice (agora com a foto) e o log da NF corrigida. Linha que sumir fora daqui derruba o teste. Codex #774 (P2): o sincronizar só exclui o Full quando o despacho está configurado (na AMB, configurado, nada muda; na GOOD, desligado por padrão, o conferido do Full volta a seguir pro VERIFICADO). | 01/11 (Codex F02): as escritas no `conf` lido no começo da sincronização (e a regravação dele no fim) trocadas pela atualização do pedido sobre a lista atual | 07/11: a última linha do manifesto ganhou a vírgula (vem o pick) | 15/11 (Codex P2-5): a trava do ciclo com dono/geração — `rodando = true/false` e o resumo viram as linhas com geração (lista da peça)",
+ "nota": "30/10 — as linhas de CÓDIGO do ciclo de antes da GOOD que a peça (vinda da AMB) trocou por equivalentes: unidades Full (casa vazia + a env, igual), série 1 (emissão própria vazia = mesma regra), logs mais completos, o freio da Shopee (mesma lógica, o ok só no sucesso da Shopee), o diagnóstico do parameter da Shopee, a contagem das tentativas da reconciliação, os exports a mais, as 2 entradas do índice (agora com a foto) e o log da NF corrigida. Linha que sumir fora daqui derruba o teste. Codex #774 (P2): o sincronizar só exclui o Full quando o despacho está configurado (na AMB, configurado, nada muda; na GOOD, desligado por padrão, o conferido do Full volta a seguir pro VERIFICADO). | 01/11 (Codex F02): as escritas no `conf` lido no começo da sincronização (e a regravação dele no fim) trocadas pela atualização do pedido sobre a lista atual | 07/11: a última linha do manifesto ganhou a vírgula (vem o pick) | 15/11 (Codex P2-5): a trava do ciclo com dono/geração — `rodando = true/false` e o resumo viram as linhas com geração (lista da peça) | 06/12: o import dos produtos ganha o codigosDaEmbalagem (o GTIN da 📦 embalagem marcado no índice).",
  "linhas": [
   "'use strict';",
   "for (const e of eans) { if (!novo[e]) idxStatus.eans++; novo[e] = { kit: ehKit, sku: sku || '', nome: nome || '', id: it.id, ean: e }; }",
@@ -48,6 +48,7 @@
   "let idxStatus = { rodando: false, feitos: 0, eans: 0, em: null, fim: (readJson(EAN_INDEX_STATUS_FILE, {}) || {}).fim || null, erro: null };",
   "idxStatus = { rodando: true, feitos: 0, eans: 0, em: new Date().toISOString(), fim: null, erro: null };",
   "writeJson(EAN_INDEX_STATUS_FILE, { fim: idxStatus.fim });",
-  "if (!idxStatus.abortou) writeJson(EAN_INDEX_FILE, novo);"
+  "if (!idxStatus.abortou) writeJson(EAN_INDEX_FILE, novo);",
+  "const { getPossiveisGtins, primeiroEan, primeiraImagem, localizacaoDeProduto, localizacaoPorSku, salvarNoIndiceEan, eanDoItem, produtoDetalhe, infoProduto, limparProdCache } = require('./produtos');"
  ]
 }
