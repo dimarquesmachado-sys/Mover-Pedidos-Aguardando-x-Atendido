@@ -1,0 +1,115 @@
+'use strict';
+/* scripts/teste-painel-separacao-wms.js — A 📋 LISTA DE SEPARAÇÃO DO PAINEL COM O WMS: SÓ CONSULTA (06/12/2026)
+   O dono (05/12): "Vi que ainda tem na tela de separar, os locais antigos"; escolhendo: "A lista da posição usando o WMS fica só
+   visual pra facilitar. Pra realmente usar no sistema, tem que passar pelos bipes de separação da posição e de produto".
+   Com o painel de produção (lib/checkout/painel/painel-galpao, montado com a marca da Girassol) e o trecho
+   lib/checkout/painel/painel-separacao-wms.js executado de verdade (num contexto com o documento de mentira):
+   A. o trecho entra no painel, uma vez, no lugar do marcador; as duas gavetas (por produto e por pedido) carregam as posições
+      antes de desenhar e desenham a célula do local por ele;
+   B. WMS ligado: as posições do WMS com a quantidade no lugar do local velho do Bling; sem posição ("sem WMS"), sem resposta
+      ("WMS ?"); o "sem local" conta pelas do WMS; a consulta vai uma vez, sem repetidos e sem o "(sem SKU)"; o aviso "só
+      consulta" com o 📍 Pela posição e o 🖨️ Imprimir escondido;
+   C. WMS desligado (a AMB): a célula de antes, sem consulta, sem aviso, com o Imprimir. */
+const assert = require('assert');
+const path = require('path');
+const fs = require('fs');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const P = require('../lib/checkout/painel/painel-galpao');
+const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+let _fim = false;
+process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+
+(async () => {
+  /* ═══ A — o trecho no painel ═══ */
+  const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-separacao-wms.js'), 'utf8');
+  const modelo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
+  const h = P.renderizar(marca), hAmb = P.renderizar(marca, { galpao: false });
+  const comPrefixo = codigo.split('{{PREFIXO}}').join(marca.PREFIXO);
+  assert.ok(h.includes(comPrefixo) && hAmb.includes(comPrefixo) && !h.includes('{{PAINEL_SEPARACAO_WMS}}'), 'o trecho entra no painel (nas duas), com o prefixo da empresa');
+  assert.strictEqual(modelo.split('/*{{PAINEL_SEPARACAO_WMS}}*/').length, 2, 'o marcador, uma vez');
+  assert.ok(modelo.indexOf('/*{{PAINEL_SEPARACAO_WMS}}*/') > modelo.indexOf('/*{{PAINEL_ATUALIZA}}*/') && modelo.indexOf('/*{{PAINEL_SEPARACAO_WMS}}*/') < modelo.indexOf('async function carregarLista(){'), 'logo depois do PAINEL_ATUALIZA, antes do carregarLista');
+  assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
+  assert.ok(h.indexOf('let sepPosWms = null') > h.indexOf('const WMS_LIGADO = true;') && h.indexOf('let sepPosWms = null') > h.indexOf('<aside class="sep" id="sep">'), 'o trecho roda depois da constante do WMS e da gaveta');
+  /* as duas gavetas: as posições antes de desenhar, e a célula do local por ele */
+  for (const [trecho, oq] of [
+    ["    sepData = d; await carregarPosWms((d.linhas||[]).map(l=>l.sku));", 'por produto: carrega as posições'],
+    ["    const semLoc = (d.linhas||[]).filter(l=>!temLocSep(l)).length;", 'por produto: o "sem local"'],
+    ["        locSepHtml(l, 'loc')+", 'por produto: a célula'],
+    ["    sepData = d; await carregarPosWms([].concat(...(d.pedidos||[]).map(p=>p.itens.map(i=>i.sku))));", 'por pedido: carrega as posições'],
+    ["    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!temLocSep(i)).length,0);", 'por pedido: o "sem local"'],
+    ["            locSepHtml(it, 'l')+", 'por pedido: a célula'],
+  ]) assert.strictEqual(h.split(trecho).length, 2, oq);
+  { const i = h.indexOf('async function carregarSeparacao(){'), f = h.indexOf('async function carregarSepPedido(){', i), g = h.indexOf('// edição de localização inline', f);
+    assert.ok(i > 0 && f > i && g > f, 'as duas gavetas');
+    const prod = h.slice(i, f), ped = h.slice(f, g);
+    assert.ok(prod.indexOf('await carregarPosWms(') < prod.indexOf('const semLoc') && ped.indexOf('await carregarPosWms(') < ped.indexOf('const semLoc'), 'carrega antes de contar e desenhar');
+    assert.ok(!/l\.loc\?esc\(l\.loc\)|it\.loc\?esc\(it\.loc\)/.test(prod + ped), 'nenhuma célula com o local velho direto'); }
+
+  /* o trecho executado: o documento de mentira com a gaveta (o rodapé com o Imprimir e as visões) */
+  function rodar(lig, resposta) {
+    const chamadas = [], inserido = [];
+    const imprimir = { style: { display: '' } };
+    const sepviews = { insertAdjacentHTML: (onde, html) => inserido.push([onde, html]) };
+    const document = { querySelector: (s) => (s === '#sep .sepfoot button[onclick="imprimirSeparacao()"]' ? imprimir : s === '#sep .sepviews' ? sepviews : null) };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const postJson = async (u, o) => { chamadas.push([u, o]); if (resposta === 'sem-rede') throw new Error('Failed to fetch'); return typeof resposta === 'function' ? resposta(o) : resposta; };
+    const caixa = { document, esc, postJson, console, Set, Array, Object, String };
+    vm.createContext(caixa);
+    vm.runInContext('const WMS_LIGADO = ' + lig + ';\n' + comPrefixo + '\nthis.carregarPosWms = carregarPosWms; this.locSepHtml = locSepHtml; this.temLocSep = temLocSep;', caixa);
+    return { caixa, chamadas, inserido, imprimir };
+  }
+
+  /* ═══ B — WMS ligado ═══ */
+  let t = rodar(true, { ok: true, posicoes: { 'LX-80': [{ endereco: 'A-04-06-02', qtd: 5 }, { endereco: 'B-01-01-01', qtd: 3 }], 'P<2>': [] } });
+  assert.deepStrictEqual([t.imprimir.style.display, t.inserido.length, t.inserido[0] && t.inserido[0][0]], ['none', 1, 'afterend'], 'o Imprimir some; o aviso entra depois das visões');
+  assert.ok(t.inserido[0][1].includes('👁️ <b style="color:var(--tx)">Só consulta</b>, com as posições do WMS. Pra separar (e o WMS baixar a peça), use <b style="color:var(--tx)">📍 Pela posição</b>: bipa a posição e o produto.'), 'o aviso: só consulta, e onde separar');
+  assert.ok(t.inserido[0][1].startsWith('<style>@media(max-width:720px){#sep .seprow,#sep .sep-ped .sit{flex-wrap:wrap}#sep .seprow .meta,#sep .sep-ped .sit .m{flex:1 1 100%}}</style>'),
+    'no celular, o produto na linha de baixo das posições, nas duas visões (na mesma linha, o EAN saía cortado em 320 e 360)');
+  await t.caixa.carregarPosWms(['LX-80', 'P<2>', 'LX-80', '(sem SKU)', '', 'NOVO']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(t.chamadas)), [[marca.PREFIXO + '/separar-posicoes', { skus: ['LX-80', 'P<2>', 'NOVO'] }]], 'uma consulta, sem repetidos nem o "(sem SKU)"');   /* (o JSON: os objetos vêm do outro contexto) */
+  const L = t.caixa.locSepHtml, T = t.caixa.temLocSep;
+  assert.strictEqual(L({ sku: 'LX-80', loc: 'PRATELEIRA 9' }, 'loc'), '<div class="loc" title="posições do WMS (quantidade contada) — só consulta">A-04-06-02 <span style="opacity:.75">(5)</span><br>B-01-01-01 <span style="opacity:.75">(3)</span></div>', 'as posições do WMS com a quantidade — não o local velho do Bling');
+  assert.strictEqual(L({ sku: 'P<2>', loc: 'X' }, 'l'), '<div class="l vazia" title="sem posição no WMS (ainda não contado no 📍 Mapeamento)">sem WMS</div>', 'sem posição no WMS');
+  assert.strictEqual(L({ sku: 'OUTRO', loc: 'X' }, 'loc'), '<div class="loc vazia" title="não consegui ler as posições do WMS">WMS ?</div>', 'o que não veio na resposta');
+  assert.deepStrictEqual([T({ sku: 'LX-80' }), T({ sku: 'P<2>', loc: 'X' }), T({ sku: 'OUTRO', loc: 'X' })], [true, false, false], 'o "sem local" conta pelas do WMS');
+  /* nada pra consultar: não pede; a resposta de erro e a sem rede: "WMS ?" com o porquê */
+  t = rodar(true, { ok: true, posicoes: {} });
+  await t.caixa.carregarPosWms(['(sem SKU)']);
+  assert.deepStrictEqual([t.chamadas.length, t.caixa.locSepHtml({ sku: 'X', loc: '' }, 'loc')], [0, '<div class="loc vazia" title="não consegui ler as posições do WMS">WMS ?</div>']);
+  t = rodar(true, { ok: false, erro: 'a planta do galpão não pôde ser lida' });
+  await t.caixa.carregarPosWms(['LX-80']);
+  assert.strictEqual(t.caixa.locSepHtml({ sku: 'LX-80', loc: 'PRATELEIRA 9' }, 'loc'), '<div class="loc vazia" title="não consegui ler as posições do WMS: a planta do galpão não pôde ser lida">WMS ?</div>', 'erro do servidor: diz, sem o local velho');
+  t = rodar(true, 'sem-rede');
+  await t.caixa.carregarPosWms(['LX-80']);
+  assert.strictEqual(t.caixa.locSepHtml({ sku: 'LX-80', loc: 'PRATELEIRA 9' }, 'l'), '<div class="l vazia" title="não consegui ler as posições do WMS: Failed to fetch">WMS ?</div>');
+  /* (Codex #1148) em lotes de 1.000 (a rota aceita até 2.000): 2.501 SKUs = 3 consultas, juntas; um lote que falha, nada pela metade */
+  { const muitos = Array.from({ length: 2501 }, (_, i) => 'S' + i);
+    t = rodar(true, (o) => ({ ok: true, posicoes: Object.fromEntries(o.skus.map((k) => [k, [{ endereco: 'A-01-01-01', qtd: 1 }]])) }));
+    await t.caixa.carregarPosWms(muitos);
+    assert.deepStrictEqual([t.chamadas.map((c) => c[1].skus.length), t.caixa.temLocSep({ sku: 'S0' }), t.caixa.temLocSep({ sku: 'S2500' }), t.caixa.temLocSep({ sku: 'X' })], [[1000, 1000, 501], true, true, false]);
+    let n = 0;
+    t = rodar(true, (o) => (++n === 2 ? { ok: false, erro: 'falhou no 2º' } : { ok: true, posicoes: Object.fromEntries(o.skus.map((k) => [k, [{ endereco: 'A-01-01-01', qtd: 1 }]])) }));
+    await t.caixa.carregarPosWms(muitos);
+    assert.deepStrictEqual([t.chamadas.length, t.caixa.temLocSep({ sku: 'S0' }), t.caixa.locSepHtml({ sku: 'S0' }, 'loc')], [2, false, '<div class="loc vazia" title="não consegui ler as posições do WMS: falhou no 2º">WMS ?</div>'], 'o lote que falha: "WMS ?" em tudo, com o porquê'); }
+  /* a carga nova esquece a de antes (a gaveta de outro filtro não mostra a posição velha) */
+  t = rodar(true, { ok: true, posicoes: { A: [{ endereco: 'A-01-01-01', qtd: 1 }] } });
+  await t.caixa.carregarPosWms(['A']);
+  t.chamadas.length = 0;
+  t.caixa.postJson = async () => { throw new Error('caiu'); };
+  vm.runInContext('postJson = this.postJson;', t.caixa);
+  await t.caixa.carregarPosWms(['A']);
+  assert.strictEqual(t.caixa.temLocSep({ sku: 'A' }), false, 'a carga que falhou não fica com a de antes');
+
+  /* ═══ C — WMS desligado (a AMB): como era ═══ */
+  t = rodar(false, { ok: true, posicoes: { A: [{ endereco: 'A-01-01-01', qtd: 1 }] } });
+  await t.caixa.carregarPosWms(['A']);
+  assert.deepStrictEqual([t.chamadas.length, t.imprimir.style.display, t.inserido.length], [0, '', 0], 'sem consulta, com o Imprimir, sem aviso');
+  assert.deepStrictEqual([t.caixa.locSepHtml({ sku: 'A', loc: 'PRAT <9>' }, 'loc'), t.caixa.locSepHtml({ sku: 'A', loc: '' }, 'loc'), t.caixa.locSepHtml({ sku: 'A', loc: 'P1' }, 'l'), t.caixa.locSepHtml({ sku: 'A' }, 'l')],
+    ['<div class="loc">PRAT &lt;9&gt;</div>', '<div class="loc vazia">—</div>', '<div class="l">P1</div>', '<div class="l vazia">—</div>'], 'a célula de antes, com o local do Bling');
+  assert.deepStrictEqual([t.caixa.temLocSep({ loc: 'P1' }), t.caixa.temLocSep({ loc: '' })], [true, false]);
+  assert.ok(hAmb.includes('const WMS_LIGADO = false;') && hAmb.includes('<button class="btn" onclick="imprimirSeparacao()">🖨️ Imprimir</button>'), 'a AMB: o WMS desligado e o Imprimir no painel');
+
+  _fim = true;
+  console.log('ok — a 📋 Lista de Separação do painel com o WMS: só consulta, com as posições do WMS e a quantidade (sem posição, "sem WMS"; sem resposta, "WMS ?"), o aviso apontando o 📍 Pela posição e sem o Imprimir; a AMB como era');
+})().catch((e) => { console.error(e); process.exit(1); });

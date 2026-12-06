@@ -94,6 +94,7 @@ const QZ_PAINEL = "lib/checkout/painel/qz-conexao-painel.js";
 const ETIQUETA_PRODUTO = "lib/checkout/painel/etiqueta-produto.js";
 // 02/12: o trecho do painel que se atualiza sozinho — painel-galpao.js põe no lugar do marcador, dentro do <script> do painel
 const PAINEL_ATUALIZA = "lib/checkout/painel/painel-atualiza-sozinho.js";
+const PAINEL_SEPARACAO_WMS = "lib/checkout/painel/painel-separacao-wms.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 
@@ -108,14 +109,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, CAMERA_GALPAO],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, CAMERA_GALPAO],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -151,6 +152,10 @@ export default [
     files: [PAINEL_ATUALIZA],
     languageOptions: { globals: { $: "readonly", pedidoAtual: "readonly", modalAberto: "readonly", PAINEL_VERSAO: "readonly" } }
   },
+  { // 06/12: o trecho da 📋 Lista de Separação com o WMS usa o que o painel declara (a chave do WMS, o post e o escape)
+    files: [PAINEL_SEPARACAO_WMS],
+    languageOptions: { globals: { WMS_LIGADO: "readonly", postJson: "readonly", esc: "readonly" } }
+  },
   { // a seleção padrão vem do checkout; no mapeamento o botão sempre passa o próprio produto
     files: [ETIQUETA_PRODUTO],
     languageOptions: { globals: { qz: "readonly", conectarQZ: "readonly", toast: "readonly", buscaProd: "readonly" } }
@@ -158,7 +163,7 @@ export default [
   { // js-sha256 0.11.0 do checkout
     files: ["lib/checkout/painel/painel-galpao.html"],   /* 27/10: as três empresas servem a peça única */
     plugins: { html },
-    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador */
+    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem */
   },
   { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
     files: ["lib/checkout/painel/enderecos.html"],
