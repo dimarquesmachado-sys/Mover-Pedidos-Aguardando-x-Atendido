@@ -831,6 +831,12 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  listaAtual = l;   /* (antes do limparBipe: o histórico que ele acerta é o desta lista) */\n  if (outra) limparBipe();",
    "para": "  if (outra) limparBipe();\n  listaAtual = l;"
+  },
+  {
+   "nome": "v1 a linha verde com o recuo pra dentro (o EAN quebra no 320)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 8px;margin:8px -10px}",
+   "para": "  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px;margin:8px 0}"
   }
  ]
 }

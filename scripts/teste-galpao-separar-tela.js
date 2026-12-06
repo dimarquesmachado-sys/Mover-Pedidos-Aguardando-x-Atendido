@@ -377,7 +377,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.ok(h.includes('⚠️ Fora do WMS: pegue 1 × P3 no local do Bling <b>PRATELEIRA 9</b>'), 'o que ficou fora do WMS: "concluída" não quer dizer que já está na mão'); }
   /* (06/12) o produto todo tirado: a borda verde e o "✅ tudo tirado"; o que ficou fora do WMS, não */
   { const blocos = t.el('linhas').innerHTML.split('<div class="linha');
-    assert.deepStrictEqual(blocos.slice(1).map((b) => [/^ pronta ok"/.test(b), b.includes('✅ separado'), (/SKU (P\d)/.exec(b) || [])[1]]), [[true, true, 'P1'], [true, true, 'P2'], [true, true, 'P1'], [false, false, 'P3']]); }
+    assert.deepStrictEqual(blocos.slice(1).map((b) => [/^ pronta ok"/.test(b), b.includes('✅ separado'), (/SKU (P\d)/.exec(b) || [])[1]]), [[true, true, 'P1'], [true, true, 'P2'], [true, true, 'P1'], [false, false, 'P3']]);
+    /* (06/12) a borda e o recuo da linha verde ficam pra fora dela (a margem negativa do tamanho deles: 2 + 8 = 10): o que vai
+       dentro tem a largura das outras — no celular de 320 o EAN quebrava no meio do número (medido num Chromium de verdade) */
+    assert.ok(HTML.includes('  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 8px;margin:8px -10px}'), 'a linha verde com a largura das outras'); }
   t.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
   t.clicar({ acao: 'ok-concluida' }); await folga();
   assert.deepStrictEqual([t.el('concluida').hidden, t.el('cartaLista').hidden, t.el('cartaListas').hidden], [true, true, false], 'o OK volta pras listas');
