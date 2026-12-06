@@ -909,6 +909,7 @@ async function _esperarCicloDepois(pedidoEm, tetoMs){
   return false;
 }
 /*{{PAINEL_ATUALIZA}}*/   /* 02/12: o painel se atualiza sozinho quando sai versão nova — lib/checkout/painel/painel-atualiza-sozinho.js */
+/*{{PAINEL_SEPARACAO_WMS}}*/   /* 06/12: com o WMS, a 📋 Lista de Separação só consulta, com as posições do WMS — lib/checkout/painel/painel-separacao-wms.js */
 
 async function carregarLista(){
   _revelaRelatorio();
@@ -2628,9 +2629,9 @@ async function carregarSeparacao(){
   if(sepView === 'pedido'){ return carregarSepPedido(); }
   try{
     const d = await api('{{PREFIXO}}/separacao' + (sepMkt ? ('?mkt='+sepMkt) : ''));
-    sepData = d;
+    sepData = d; await carregarPosWms((d.linhas||[]).map(l=>l.sku));   /* (06/12: com o WMS, as posições dele — só consulta) */
     renderSepChips(d.counts || {});
-    const semLoc = (d.linhas||[]).filter(l=>!l.loc).length;
+    const semLoc = (d.linhas||[]).filter(l=>!temLocSep(l)).length;
     $('sepInfo').innerHTML = '<b>'+d.total_skus+'</b> SKU(s) &middot; <b>'+d.total_itens+'</b> a separar &middot; '+d.pedidos+' pedido(s)'+
       (semLoc?(' &middot; <span style="color:var(--warn)">'+semLoc+' sem local</span>'):'');
     if(!d.linhas || !d.linhas.length){
@@ -2640,7 +2641,7 @@ async function carregarSeparacao(){
     sepLinhas = d.linhas || [];
     $('sepList').innerHTML = d.linhas.map((l,i) =>
       '<div class="seprow" id="seprow-'+i+'">'+
-        '<div class="loc'+(l.loc?'':' vazia')+'">'+(l.loc?esc(l.loc):'—')+'</div>'+
+        locSepHtml(l, 'loc')+
         (WMS_LIGADO ? '' : '<button class="sepedit" onclick="editarLoc('+i+')" title="editar localização">✏️</button>')+   /* (04/12: com o WMS, sem o ✏️) */
         '<button class="sepedit" onclick="imprimirEtiquetaLinha('+i+')" title="imprimir etiqueta de código de barras">🏷️</button>'+
         '<div class="qtd">'+l.qtd+'</div>'+
@@ -2658,9 +2659,9 @@ async function carregarSeparacao(){
 async function carregarSepPedido(){
   try{
     const d = await api('{{PREFIXO}}/separacao-por-pedido' + (sepMkt ? ('?mkt='+sepMkt) : ''));
-    sepData = d;
+    sepData = d; await carregarPosWms([].concat(...(d.pedidos||[]).map(p=>p.itens.map(i=>i.sku))));   /* (06/12: idem) */
     renderSepChips(d.counts || {});
-    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!i.loc).length,0);
+    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!temLocSep(i)).length,0);
     $('sepInfo').innerHTML = '<b>'+d.total_pedidos+'</b> pedido(s) &middot; <b>'+d.total_itens+'</b> item(ns)'+
       (semLoc?(' &middot; <span style="color:var(--warn)">'+semLoc+' sem local</span>'):'');
     if(!d.pedidos || !d.pedidos.length){
@@ -2680,7 +2681,7 @@ async function carregarSepPedido(){
         '</div>'+
         p.itens.map(it =>
           '<div class="sit">'+
-            '<div class="l'+(it.loc?'':' vazia')+'">'+(it.loc?esc(it.loc):'—')+'</div>'+
+            locSepHtml(it, 'l')+
             '<div class="q">'+it.qtd+'</div>'+
             '<div class="m">'+
               '<div class="sku">'+esc(it.sku)+'</div>'+

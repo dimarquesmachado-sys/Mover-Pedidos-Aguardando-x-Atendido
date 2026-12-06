@@ -8,7 +8,8 @@
    depois da separação (a foto e, só quando a posição esvazia, a localização no Bling), a repetição; D. "não tem aqui",
    cancelar, encerrar; E. cada empresa com a lista e a contagem dela; F. a peça de verdade da Localização
    (rotas-galpao-local › depoisDaSeparacao): a localização no Bling só quando esvazia, a foto da contagem sempre; G. a
-   operação (rotas-operacao) monta a peça e passa por ela. */
+   operação (rotas-operacao) monta a peça e passa por ela; H. (06/12) as posições pra 📋 Lista de Separação do painel, só
+   consulta: fora a área de defeito, só leitura, os erros. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -218,6 +219,37 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const rj = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } };
     const s2 = S.criarSeparacao({ CACHE_DIR: d, CONFERIDOS_FILE: path.join(d, 'conf.json'), readJson: rj, manifest: () => ({ 777: { tem_etiqueta: true } }), locCache: () => ({}) });
     assert.deepStrictEqual(s2.montarSeparacaoPorPedido(null).pedidos.map((p) => [p.id, p.numero]), [['777', 12]]); }
+
+  /* ═══ H — 06/12: a 📋 Lista de Separação do painel, com o WMS, SÓ CONSULTA (o dono: "fica só visual pra facilitar. Pra
+     realmente usar no sistema, tem que passar pelos bipes"): as posições de cada produto na contagem desta empresa, fora a área
+     de defeito; nada reservado nem tirado ═══ */
+  { const hp = empresa('posi'), dirP = path.join(tmp, 'posi');
+    hp.contar('A-01-01-01', 'Q1', 2); hp.contar('A-01-01-02', 'q1', 9); hp.contar('A-01-02-01', 'Q2', 4); hp.contar('A-01-02-02', 'Q3', 6);
+    defeitos.add('A-01-02-02');   /* (o Q3 só na área de defeito) */
+    const antes = fs.readFileSync(path.join(dirP, 'galpao-estoque.json'), 'utf8');
+    let x = await hp.pedir('POST', '/separar-posicoes', { skus: ['Q1', 'q2', 'Q3', 'NADA', 'Q1', '', 5, null] });
+    assert.deepStrictEqual([x.st, x.corpo], [200, { ok: true, posicoes: { Q1: [{ endereco: 'A-01-01-01', qtd: 2 }, { endereco: 'A-01-01-02', qtd: 9 }], q2: [{ endereco: 'A-01-02-01', qtd: 4 }], Q3: [], NADA: [] } }],
+      'cada SKU como veio (sem diferença de caixa na conta), com a quantidade; fora a área de defeito; sem posição: []; o repetido e o que não é SKU, fora');
+    assert.strictEqual(fs.readFileSync(path.join(dirP, 'galpao-estoque.json'), 'utf8'), antes, 'só leitura');
+    assert.ok(!fs.existsSync(path.join(dirP, 'galpao-separacao.json')), 'nada reservado (nenhuma lista)');
+    for (const c of [{}, { skus: 'Q1' }, { skus: Array(2001).fill('Q1') }]) {
+      x = await hp.pedir('POST', '/separar-posicoes', c);
+      assert.deepStrictEqual([x.st, x.corpo], [400, { ok: false, erro: 'skus: a lista dos produtos (até 2000)' }], JSON.stringify(c).slice(0, 40));
+    }
+    x = await hp.pedir('POST', '/separar-posicoes', { skus: ['Q1'] }, { semSessao: true });
+    assert.strictEqual(x.st, 401);
+    x = await hp.pedir('GET', '/separar-posicoes');
+    assert.strictEqual(x.st, 404, 'só POST');
+    /* a planta que não lê: diz (nunca mostra posição de defeito como boa); a contagem que não lê: diz */
+    const hr = empresa('posi2', { ehDefeito: () => { throw new Error('planta ilegível'); } });
+    hr.contar('A-01-01-01', 'Q1', 2);
+    x = await hr.pedir('POST', '/separar-posicoes', { skus: ['Q1'] });
+    assert.deepStrictEqual([x.st, x.corpo.planta, /a planta do galpão não pôde ser lida/.test(x.corpo.erro)], [409, true, true]);
+    x = await hr.pedir('POST', '/separar-posicoes', { skus: ['NADA'] });
+    assert.deepStrictEqual(x.corpo, { ok: true, posicoes: { NADA: [] } }, 'sem posição, nem precisa da planta');
+    fs.writeFileSync(path.join(tmp, 'posi2', 'galpao-estoque.json'), '{quebrado');
+    x = await hr.pedir('POST', '/separar-posicoes', { skus: ['Q1'] });
+    assert.deepStrictEqual([x.st, x.corpo], [500, { ok: false, erro: 'não consegui ler a contagem do galpão' }]); }
 
   _fim = true;
   console.log('ok — separação pela posição, as rotas: criar com os pedidos de hoje (pelo id), as listas, o bipe com a posição e o produto lidos (SKU, EAN do pedido, EAN do índice), a posição com outra pessoa, a foto e a localização no Bling só quando esvazia, a repetição, não tem aqui, cancelar, encerrar, cada empresa com a dela');

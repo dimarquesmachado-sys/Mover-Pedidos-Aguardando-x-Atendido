@@ -1,0 +1,111 @@
+{
+ "origem": "📋 Lista de Separação do painel com o WMS: só consulta, com as posições do WMS (06/12 — o dono: \"A lista da posição usando o WMS fica só visual pra facilitar. Pra realmente usar no sistema, tem que passar pelos bipes\")",
+ "testes": [
+  "scripts/teste-painel-separacao-wms.js",
+  "scripts/teste-galpao-separacao-rotas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "w1 com o WMS, a célula do local velho do Bling",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (!WMS_LIGADO) return '<div class=\"' + cls",
+   "para": "  if (true) return '<div class=\"' + cls"
+  },
+  {
+   "nome": "w2 as posições sem a quantidade",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": " + ' <span style=\"opacity:.75\">(' + p.qtd + ')</span>'",
+   "para": ""
+  },
+  {
+   "nome": "w3 sem posição no WMS mostra o local velho",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "(ainda não contado no 📍 Mapeamento)\">sem WMS</div>'",
+   "para": "(ainda não contado no 📍 Mapeamento)\">' + esc(it.loc || '—') + '</div>'"
+  },
+  {
+   "nome": "w4 a consulta com repetidos",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "Array.from(new Set((skus || []).filter((s) => s && s !== '(sem SKU)')))",
+   "para": "(skus || []).filter((s) => s && s !== '(sem SKU)')"
+  },
+  {
+   "nome": "w5 a consulta com o (sem SKU)",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "filter((s) => s && s !== '(sem SKU)')",
+   "para": "filter((s) => s)"
+  },
+  {
+   "nome": "w6 a carga que falhou fica com a de antes",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  sepPosWms = null; sepPosErro = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "w7 a AMB (sem WMS) consulta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (!WMS_LIGADO) return;\n  const lista",
+   "para": "  const lista"
+  },
+  {
+   "nome": "w8 o Imprimir fica com o WMS",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": " if (pr) pr.style.display = 'none';",
+   "para": ""
+  },
+  {
+   "nome": "w9 sem o aviso de só consulta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (vs) vs.insertAdjacentHTML(",
+   "para": "  if (false) vs.insertAdjacentHTML("
+  },
+  {
+   "nome": "w10 o sem local pelo local velho",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "return WMS_LIGADO ? !!(sepPosWms && sepPosWms[it.sku] && sepPosWms[it.sku].length) : !!it.loc;",
+   "para": "return !!it.loc;"
+  },
+  {
+   "nome": "w11 a gaveta por produto sem carregar as posições",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    sepData = d; await carregarPosWms((d.linhas||[]).map(l=>l.sku));",
+   "para": "    sepData = d;"
+  },
+  {
+   "nome": "w12 a gaveta por pedido com a célula velha",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "            locSepHtml(it, 'l')+",
+   "para": "            '<div class=\"l'+(it.loc?'':' vazia')+'\">'+(it.loc?esc(it.loc):'—')+'</div>'+"
+  },
+  {
+   "nome": "w13 o trecho fora do painel",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": ".replace(/\\/\\*\\{\\{PAINEL_SEPARACAO_WMS\\}\\}\\*\\/[^\\n]*\\n/, () => painelSepWms)",
+   "para": ""
+  },
+  {
+   "nome": "w14 a posição de defeito na consulta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "          if (!def) ps.push({ endereco: l.endereco, qtd: l.qtd });",
+   "para": "          ps.push({ endereco: l.endereco, qtd: l.qtd });"
+  },
+  {
+   "nome": "w15 a planta que não lê vira 'nenhuma é defeito'",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "          if (def !== true && def !== false) { json(res, 409, { ok: false, planta: true,",
+   "para": "          if (false) { json(res, 409, { ok: false, planta: true,"
+  },
+  {
+   "nome": "w16 a consulta sem limite",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!skus || skus.length > MAX_SKUS_POSICOES) {",
+   "para": "if (!skus) {"
+  },
+  {
+   "nome": "w17 o que não é SKU vai pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (typeof sku !== 'string' || !chaveSku(sku) || sku in posicoes) continue;",
+   "para": "if (typeof sku !== 'string' || sku in posicoes) continue;"
+  }
+ ]
+}

@@ -146,14 +146,14 @@
   {
    "nome": "d2 o trecho não entra no painel (fica o marcador)",
    "arquivo": "lib/checkout/painel/painel-galpao.js",
-   "de": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, () => painelAtualiza);",
-   "para": "    _modelo = h;"
+   "de": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, () => painelAtualiza)",
+   "para": "    _modelo = h"
   },
   {
    "nome": "d3 o trecho entra no lugar errado (no fim)",
    "arquivo": "lib/checkout/painel/painel-galpao.js",
-   "de": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, () => painelAtualiza);",
-   "para": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, '').replace('</script>\\n</body>', () => painelAtualiza + '</script>\\n</body>');"
+   "de": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, () => painelAtualiza)",
+   "para": "    _modelo = h.replace(/\\/\\*\\{\\{PAINEL_ATUALIZA\\}\\}\\*\\/[^\\n]*\\n/, '').replace('</script>\\n</body>', () => painelAtualiza + '</script>\\n</body>')"
   }
  ]
 }
