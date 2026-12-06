@@ -283,3 +283,5 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/planta-galpao.html` — a planta do galpão desenhada, com um botão por prédio (gerada por `scripts/gerar-planta-tela.js` — não editar à mão).
 - `lib/checkout/painel/separar.html` — a tela 📦 Separar pela posição (05/12, `docs/NORTE-WMS.md`): as listas, a lista na ordem de andar e o bipe (a posição, o produto, a quantidade), no celular com a câmera.
 - `lib/checkout/painel/separar.js` — monta a tela 📦 Separar pela posição com a marca da empresa e a câmera do Mapeamento.
+- `lib/checkout/painel/caixa-pendente.html` — a tela 📦 Caixa master pendente (05/12, `docs/NORTE-WMS.md`, passo 3b): o que foi contado sem a resposta "Caixa master fechada?", por posição, respondido sem recontar ("nada aqui é caixa master", ou Sim/Não por produto).
+- `lib/checkout/painel/caixa-pendente.js` — monta a tela 📦 Caixa master pendente com a marca da empresa.

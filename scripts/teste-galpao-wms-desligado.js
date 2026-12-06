@@ -35,6 +35,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
 
   /* ═══ B — a peça "desligado" ═══ */
   assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'], 'os começos de caminho do WMS (05/12: a separação pela posição)');
+  assert.deepStrictEqual(D.PAGINAS, D.TELAS.concat(['/localizacao-caixas']), 'as páginas (05/12: a 📦 Caixa master pendente, num caminho /localizacao-…)');
   const PREF = '/amb-checkout-offline';
   const json = (res, st, obj) => { res.st = st; res.obj = obj; };
   const sessoes = [];
@@ -44,7 +45,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     const pegou = await h({ headers: cookie ? { cookie } : {} }, res, new URL('http://x' + caminho), metodo);
     return { pegou, st: res.st, obj: res.obj, corpo: res.corpo, hd: res.hd };
   };
-  for (const t of D.TELAS) {
+  for (const t of D.PAGINAS) {
     const x = await pedir(peca, 'GET', PREF + t, 'ok');
     assert.deepStrictEqual([x.pegou, x.st, x.hd, x.obj], [true, 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, undefined], t + ': a página do "desligado"');
     assert.ok(/<h1>🏭 A Gestão de Estoque \(WMS\) está desligada pra AMBTotal<\/h1>/.test(x.corpo) && /o 📍 Mapeamento de Estoque, os 🏷️ Endereços e o ✅ Aprovar contagem não estão em uso/.test(x.corpo) && x.corpo.includes('<a href="' + PREF + '/painel">'), t + ': a página tem que dizer o que houve e levar de volta pro checkout DELA');
@@ -67,7 +68,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     const caminho = PREF + r + (/-$/.test(r) ? 'qualquer' : '');
     const x = await pedir(peca, metodo, caminho + (metodo === 'GET' ? '?codigo=A-02-01-01' : ''), 'ok');
     assert.ok(x.pegou === true && x.st === 404, metodo + ' ' + caminho + ': rota do WMS que a peça "desligado" não segura (passaria pras outras peças da empresa)');
-    if (!(metodo === 'GET' && D.TELAS.includes(r))) {
+    if (!(metodo === 'GET' && D.PAGINAS.includes(r))) {
       assert.deepStrictEqual(x.obj, { ok: false, desligado: true, erro: 'a Gestão de Estoque (WMS) está desligada pra AMBTotal — o estoque dela não fica neste galpão' }, metodo + ' ' + caminho);
       assert.strictEqual((await pedir(peca, metodo, caminho, undefined)).st, 401, metodo + ' ' + caminho + ': sem sessão é 401');
     }
@@ -127,7 +128,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
         const x = await pedir(ops.amb, metodo, PREF + r, 'ok');
         assert.deepStrictEqual([x.pegou, x.st, x.obj && x.obj.desligado], [true, 404, true], 'AMB ' + metodo + ' ' + r + ': tinha que responder "desligado"');
       }
-      for (const t of D.TELAS) { const x = await pedir(ops.amb, 'GET', PREF + t, 'ok'); assert.ok(x.pegou === true && x.st === 404 && /está desligada pra AMBTotal/.test(x.corpo), 'AMB ' + t + ': a página do "desligado"'); }
+      for (const t of D.PAGINAS) { const x = await pedir(ops.amb, 'GET', PREF + t, 'ok'); assert.ok(x.pegou === true && x.st === 404 && /está desligada pra AMBTotal/.test(x.corpo), 'AMB ' + t + ': a página do "desligado"'); }
       assert.strictEqual((await pedir(ops.amb, 'GET', PREF + '/localizacao', undefined)).st, 401, 'AMB: sem sessão é 401');
       /* RELIGAR é só a ficha: as três peças voltam pra AMB, com o prefixo dela, e a "desligado" não entra */
       montou.length = 0; desligou.length = 0;

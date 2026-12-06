@@ -16,7 +16,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · 🔄 (b2') a pergunta Sim/Não obrigatória na contagem · ⬜ (b2'') a lista do que foi contado sem a resposta · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · 🔄 (b2'') a lista do que foi contado sem a resposta · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
@@ -44,7 +44,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     contagem sem resposta é a de antes da pergunta (pendente).
   - (b2'') **o que já foi contado sem a resposta** — o dono: "alguma coisa melhor pros estoquistas, de informar se de repente a
     posição toda tem caixa master ou não, pra não ter que refazer de novo item por item". Uma lista "📦 Caixa master pendente"
-    por posição: "nada aqui é caixa master" num toque; nas outras, Sim ou Não por produto, sem recontar.
+    por posição: "nada aqui é caixa master" num toque; nas outras, Sim ou Não por produto, sem recontar. É a tela
+    `/localizacao-caixas` (no "opções" do celular, logo depois da 📦 Separar), com as duas empresas do galpão; fora a área de
+    defeito. O Sim pede as peças por caixa (já com a última conhecida do produto; o total fecha em caixas inteiras). Só a
+    resposta muda: a quantidade, quem contou e quando ficam (não é uma contagem).
   - Depois: **o código da caixa** — o dono: "o ideal era ter também um EAN na caixa master que já dissesse o produto e a
     quantidade". É o DUN-14 (GTIN-14) da caixa de embarque: o Bling tem o "GTIN/EAN da embalagem" (o índice de códigos já lê);
     pra caixa sem código, uma etiqueta nossa (produto + quantidade).

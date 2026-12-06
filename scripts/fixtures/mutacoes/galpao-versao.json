@@ -50,8 +50,8 @@
   {
    "nome": "v8 a marca não olha a tela do Mapeamento",
    "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "/^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar)\\.html$|",
-   "para": "/^(enderecos|galpao-aprovar|planta-galpao|separar)\\.html$|"
+   "de": "/^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente)\\.html$|",
+   "para": "/^(enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente)\\.html$|"
   },
   {
    "nome": "v9 a marca não leva o nome do arquivo (trocar conteúdo entre dois passaria)",
@@ -74,8 +74,8 @@
   {
    "nome": "v12 a marca não olha a tela de separar",
    "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "|planta-galpao|separar)\\.html$|",
-   "para": "|planta-galpao)\\.html$|"
+   "de": "|planta-galpao|separar|caixa-pendente)\\.html$|",
+   "para": "|planta-galpao|caixa-pendente)\\.html$|"
   }
  ]
 }

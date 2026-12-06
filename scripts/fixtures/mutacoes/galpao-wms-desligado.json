@@ -111,8 +111,8 @@
   {
    "nome": "d7 POST na tela recebe a página",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "    if (method === 'GET' && p === prefixo + tela) {",
-   "para": "    if (p === prefixo + tela) {"
+   "de": "    if (method === 'GET' && PAGINAS.some((t) => p === prefixo + t)) {",
+   "para": "    if (PAGINAS.some((t) => p === prefixo + t)) {"
   },
   {
    "nome": "d8 a página do \"desligado\" com 200",
