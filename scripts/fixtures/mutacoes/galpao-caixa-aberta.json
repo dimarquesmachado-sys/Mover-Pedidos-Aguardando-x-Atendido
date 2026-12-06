@@ -27,7 +27,7 @@
   {
    "nome": "e4 a posição já em caixas fechadas não é ja_fechada",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (pcIt && tem % pcIt === 0) return { ok: true, ja_fechada: true, locais: locaisDe(d, k) };\n",
+   "de": "    if (pcIt && tem % pcIt === 0) return { ok: true, ja_fechada: true, por_caixa: pcIt, locais: locaisDe(d, k) };\n",
    "para": ""
   },
   {
@@ -291,8 +291,8 @@
   {
    "nome": "c3 (Codex #1156) as outras listas não contam as caixas novas",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (r.ok && !r.ja_fechada && r.por_caixa && r.por_caixa !== p.por_caixa) for (const q of outras) q.por_caixa = r.por_caixa;",
-   "para": ""
+   "de": "    if (pcAgora) { p.por_caixa = pcAgora; for (const q of outras) if (!q.pegou) q.por_caixa = pcAgora; }",
+   "para": "    if (pcAgora) { p.por_caixa = pcAgora; }"
   },
   {
    "nome": "c4 (Codex #1156) 'todas' com outra lista já tirando dali",
@@ -327,14 +327,38 @@
   {
    "nome": "c9 (Codex #1156) a lista não fica com as caixas de agora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (r.ok && !r.ja_fechada && !r.mudou && r.por_caixa) p.por_caixa = r.por_caixa;\n",
-   "para": ""
+   "de": "    if (pcAgora) { p.por_caixa = pcAgora; for (const q of outras)",
+   "para": "    if (pcAgora) { for (const q of outras)"
   },
   {
    "nome": "c10 (Codex #1156) a posição passa do teto com a caixa maior",
    "arquivo": "lib/galpao-estoque.js",
    "de": "    if (total > MAX_QTD) return",
    "para": "    if (false) return"
+  },
+  {
+   "nome": "c11 (Codex #1156, 3ª) a lista feita com a caixa aberta (sem as peças por caixa) não é acertada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (q.endereco === p.endereco && restaDe(q) > 0) outras.push(q);",
+   "para": "if (q.endereco === p.endereco && q.por_caixa && restaDe(q) > 0) outras.push(q);"
+  },
+  {
+   "nome": "c12 (Codex #1156, 3ª) a posição já fechada (ja_fechada) não acerta as outras listas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(r.ja_fechada || r.fechadas > 0) ? r.por_caixa : null;",
+   "para": "(r.fechadas > 0) ? r.por_caixa : null;"
+  },
+  {
+   "nome": "c13 a lista que já começou a tirar dali tem as caixas trocadas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const q of outras) if (!q.pegou) q.por_caixa = pcAgora;",
+   "para": "for (const q of outras) q.por_caixa = pcAgora;"
+  },
+  {
+   "nome": "c14 a posição já fechada não diz as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return { ok: true, ja_fechada: true, por_caixa: pcIt, locais: locaisDe(d, k) };",
+   "para": "return { ok: true, ja_fechada: true, locais: locaisDe(d, k) };"
   }
  ]
 }

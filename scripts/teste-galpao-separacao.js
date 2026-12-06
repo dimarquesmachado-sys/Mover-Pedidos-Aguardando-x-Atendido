@@ -907,6 +907,33 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     ['aberta', 1, 2, ['X-01-01-02:8', 'X-01-01-04:2']], 'abriu outra caixa: espera ser fechada');
   r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
   assert.deepStrictEqual([r.fechadas, r.sobra, r.lista.estado, onde(eX)], [0, 8, 'concluida', ['X-01-01-04:2', 'X-01-01-05:8']]);
+  /* (Codex #1156, 3ª) a lista feita com a caixa aberta (a posição sem a marca: tomada por solta) passa a contar as caixas quando
+     a marca volta — a caixa que ela abrir também espera ser fechada. Também quando a posição já tinha sido contada com a marca
+     (`ja_fechada`) */
+  for (const jaFechada of [false, true]) {
+    ({ eX, sX } = novo());
+    contar(eX, 'X-01-01-02', 30, 10);
+    L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+    const LD = lista(sX, 3);
+    assert.deepStrictEqual(LD.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + '/' + (p.por_caixa || '-')), ['X-01-01-02:3/-'], '(feita com a caixa aberta: sem as peças por caixa)');
+    if (jaFechada) contar(eX, 'X-01-01-02', 20, 10);
+    r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+    assert.deepStrictEqual([!!r.ja_fechada, sX.ver({ id: LD.id }).lista.linhas[0].pegar[0].por_caixa], [jaFechada, 10], 'a outra lista: as caixas de agora');
+    r = bip(sX, LD, 'X-01-01-02', 3);
+    assert.deepStrictEqual([r.lista.estado, r.lista.caixas_abertas, r.lista.linhas[0].pegar[0].caixa_aberta && r.lista.linhas[0].pegar[0].caixa_aberta.tirado], ['aberta', 1, 3], 'a caixa que ela abriu espera ser fechada');
+    r = ok(fechar(sX, LD, { tinha: 10, para: 'X-01-01-05' }));
+    assert.deepStrictEqual([r.lista.estado, onde(eX)], ['concluida', jaFechada ? ['X-01-01-02:10📦10', 'X-01-01-05:7'] : ['X-01-01-02:10📦10', 'X-01-01-05:14']]);
+  }
+  /* a lista que JÁ começou a tirar dali fica com as caixas dela (as que ela pegou eram as de antes) — mesmo com a posição
+     contada de novo com outras caixas */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  const LE = lista(sX, 20);
+  L = lista(sX, 3);
+  bip(sX, LE, 'X-01-01-02', 10); bip(sX, L, 'X-01-01-02', 3);
+  contar(eX, 'X-01-01-02', 12, 12);
+  r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.ja_fechada, r.lista.linhas[0].pegar[0].por_caixa, sX.ver({ id: LE.id }).lista.linhas[0].pegar[0].por_caixa], [true, 12, 10]);
   /* (Codex #1156) a posição não passa do teto com a caixa maior ("todas") */
   ({ eX, sX } = novo());
   contar(eX, 'X-01-01-02', 999990, 10);
