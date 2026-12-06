@@ -143,8 +143,8 @@ const dono = (x) => (x.empresa ? { empresa: x.empresa } : {});
 /* O VOLTAR DO CELULAR (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? … ou só desfazer a
    seleção de um botão ou card"): o Sim aberto (as peças por caixa) é um passo do histórico — o voltar do celular fecha ele, e não
    sai da tela. O que fecha pela tela (o voltar dele, a resposta, o filtro, a lista nova) tira o passo junto, pra o voltar seguinte
-   sair da tela de uma vez. Com a resposta no ar, o voltar não fecha: o passo volta */
-let pularPop = 0;
+   sair da tela de uma vez. Com a resposta no ar, o voltar não fecha: o passo volta. A tela segue o passo em que o navegador
+   está: no passo do Sim sem o Sim na tela (o avançar do navegador, a página recarregada — Codex #1154), sai dele */
 function abrirSim(k){
   const ja = !!aberto;
   aberto = k;
@@ -153,10 +153,12 @@ function abrirSim(k){
 function fecharSim(){
   if (!aberto) return;
   aberto = null;
-  try { if (history.state && history.state.sim) { pularPop++; history.back(); } } catch (e) { /* (sem histórico: segue) */ }
+  try { if (history.state && history.state.sim) history.back(); } catch (e) { /* (sem histórico: segue) */ }
 }
-window.addEventListener('popstate', () => {
-  if (pularPop) { pularPop--; return; }
+window.addEventListener('popstate', (ev) => {
+  /* no passo do Sim: com ele na tela, é o voltar desta tela que ainda não chegou (o Sim aberto de novo antes) — fica; sem ele (o
+     avançar do navegador: a tela não sabe de qual produto), sai do passo */
+  if (ev && ev.state && ev.state.sim) { if (!aberto) history.back(); return; }
   if (!aberto) return;
   if (ocupado) { try { history.pushState({ sim: true }, ''); } catch (e) { /* (sem histórico: segue) */ } return; }
   aberto = null; desenhar();
@@ -274,7 +276,7 @@ document.addEventListener('keydown', (ev) => {
 $('fPredio').addEventListener('change', () => { fecharSim(); desenhar(); });
 /* (Codex #1154) a página recarregada com o Sim aberto: o navegador guarda o passo dele, e a tela nasce sem o Sim — o passo sai
    (senão o voltar seguinte gastava um passo que não está na tela) */
-try { if (history.state && history.state.sim) { pularPop++; history.back(); } } catch (e) { /* (sem histórico: segue) */ }
+try { if (history.state && history.state.sim) history.back(); } catch (e) { /* (sem histórico: segue) */ }
 carregar();
 </script>
 </body>

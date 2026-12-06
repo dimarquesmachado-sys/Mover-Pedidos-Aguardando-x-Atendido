@@ -284,7 +284,8 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     const history = {
       get state() { return pilha[ip]; },
       pushState: (st) => { pilha.splice(ip + 1); pilha.push(st); ip++; },
-      back: () => { Promise.resolve().then(() => { ip = Math.max(0, ip - 1); if (ouvPop) ouvPop({ state: pilha[ip] }); }); },
+      back: () => history.go(-1),
+      go: (n) => { Promise.resolve().then(() => { ip = Math.max(0, Math.min(pilha.length - 1, ip + n)); if (ouvPop) ouvPop({ state: pilha[ip] }); }); },
     };
     const fetch = async (u, op) => {
       const url = String(u), caminho = url.slice(marca.PREFIXO.length);
@@ -307,7 +308,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     for (const b of BLOCOS) vm.runInContext(b, caixa);
     const clicar = (dados) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
     const enter = (tag) => ouv.keydown({ key: 'Enter', target: { tagName: tag || 'INPUT', closest: (s) => (s === '.sim' ? {} : null) }, preventDefault() {} });
-    return { el, campo, pedidos, recargas, clicar, enter, rotas, ip: () => ip, voltarCelular: () => history.back() };
+    return { el, campo, pedidos, recargas, clicar, enter, rotas, ip: () => ip, voltarCelular: () => history.back(), avancarCelular: () => history.go(1) };
   }
   const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok)); };
   const ITENS = () => [
@@ -350,6 +351,9 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.deepStrictEqual([t.ip(), L().includes('<div class="sim">'), L().includes('B-02-01-01||G3')], [0, false, true], 'o voltar do celular fecha o Sim (o produto fica)');
   t.voltarCelular(); await folga();
   assert.strictEqual(t.ip(), 0, 'sem o Sim aberto, o voltar é o de sair da tela (nada a desfazer aqui)');
+  /* (Codex #1154, 2ª) o avançar do navegador de volta pro passo do Sim (a tela não sabe de qual produto): sai dele */
+  t.avancarCelular(); await folga();
+  assert.deepStrictEqual([t.ip(), L().includes('<div class="sim">')], [0, false], 'o avançar pro Sim: o passo sai');
   /* o voltar da tela fecha o Sim e tira o passo junto */
   t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
   t.clicar({ acao: 'fechar' }); await folga();

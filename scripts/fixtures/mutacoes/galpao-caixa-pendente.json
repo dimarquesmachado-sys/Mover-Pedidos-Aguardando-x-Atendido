@@ -476,14 +476,8 @@
   {
    "nome": "v4 o fechar da tela deixa o passo",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "  try { if (history.state && history.state.sim) { pularPop++; history.back(); } }",
-   "para": "  try { if (false) { pularPop++; history.back(); } }"
-  },
-  {
-   "nome": "v5 o voltar da tela conta como o do celular",
-   "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "  if (pularPop) { pularPop--; return; }",
-   "para": "  if (false) { pularPop--; return; }"
+   "de": "  try { if (history.state && history.state.sim) history.back(); } catch (e) { /* (sem histórico: segue) */ }\n}\nwindow.addEventListener('popstate'",
+   "para": "}\nwindow.addEventListener('popstate'"
   },
   {
    "nome": "v6 com a resposta no ar, o voltar fecha o Sim",
@@ -494,8 +488,20 @@
   {
    "nome": "v7 (Codex #1154) recarregada com o Sim aberto: o passo dele fica",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "try { if (history.state && history.state.sim) { pularPop++; history.back(); } } catch (e) { /* (sem histórico: segue) */ }\ncarregar();",
+   "de": "try { if (history.state && history.state.sim) history.back(); } catch (e) { /* (sem histórico: segue) */ }\ncarregar();",
    "para": "carregar();"
+  },
+  {
+   "nome": "v8 (Codex #1154) o avançar pro passo do Sim fica nele",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (ev && ev.state && ev.state.sim) { if (!aberto) history.back(); return; }",
+   "para": "  if (ev && ev.state && ev.state.sim) { return; }"
+  },
+  {
+   "nome": "v9 o Sim aberto de novo antes do voltar da tela chegar: fecha",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (ev && ev.state && ev.state.sim) { if (!aberto) history.back(); return; }",
+   "para": "  if (ev && ev.state && ev.state.sim) { if (!aberto) history.back(); else { aberto = null; desenhar(); } return; }"
   }
  ]
 }
