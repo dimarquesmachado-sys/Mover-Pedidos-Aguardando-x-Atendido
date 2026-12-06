@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Separar pela posição · {{AREA}} · {{NOME}}</title>
 <!--
-  SEPARAR PELA POSIÇÃO (05/12/2026 — passos 1+2 do WMS, docs/NORTE-WMS.md) · build s1
+  SEPARAR PELA POSIÇÃO (05/12/2026 — passos 1+2 do WMS, docs/NORTE-WMS.md) · build s2 (a 📦 caixa fechada inteira)
   O dono: "a listagem de separação tirada no checkout offline, precisa começar a vir com a localização exata de onde tirar o
   produto … ler a posição, e aí sim ler o produto … pegar de onde tem menos primeiro". As rotas são as de
   lib/checkout/rotas-galpao-separacao (as listas e o bipe); a câmera do celular, a do Mapeamento (camera-galpao.js).
@@ -13,6 +13,8 @@
     painel) e abrir uma que está aberta.
   · A lista aberta: o que pegar, na ordem de andar — cada produto com as posições de onde tirar (de onde tem menos primeiro)
     e o que já foi pego; o que ficou sem posição no WMS, com o local do Bling.
+  · (passo 3b) a posição diz as 📦 caixas fechadas INTEIRAS a pegar e o que sai de uma caixa a abrir (a lista manda caixa
+    inteira quando a solta não cobre o pedido — lib/galpao-separacao).
   · O bipe: 1) a etiqueta da posição; 2) o produto (o código de barras dele ou o SKU); 3) quantas — já vem o que a lista
     manda tirar ali — e ✓ Tirar. "Não tem aqui" manda o que faltava pra outra posição. A posição com outra pessoa
     (contando no 📍 Mapeamento) pergunta antes de tirar ela.
@@ -87,7 +89,9 @@
   .pos .cod{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
   .pos.feito{color:var(--calmo)} .pos.feito .cod{text-decoration:line-through}
   .pos .ok{color:var(--confere);font-weight:700} .pos .nt{color:var(--pedido);font-weight:600}
+  .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}   /* (a 📦 caixa master: na linha de baixo da posição) */
   .sem{margin:6px 0 0 58px;font-size:13px;color:var(--pedido)}
+  .cxq{font-size:14px;color:var(--girassol);margin:2px 0 4px}   /* (no ✓ Tirar: o que é caixa fechada e o que é de uma aberta) */
   .linha.pronta .nome{color:var(--calmo)}
   .fim{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
   .vazio{color:var(--calmo);padding:6px 0}
@@ -255,13 +259,24 @@ function guardarExtras(l){ for (const ln of (l && l.linhas) || []) if ('img' in 
 const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
 function fotoHtml(ln){ const i = extraDe(ln).img; return i ? '<div class="foto" style="background-image:url(&quot;' + esc(i) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
 function idsHtml(ln){ return '<div class="ids">SKU ' + esc(ln.sku) + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
+/* 05/12 (passo 3b) — o que a lista diz da 📦 caixa master na posição, do que FALTA pegar nela (Codex #1147: depois de um bipe
+   parcial, o que sobra; nunca o de quando a lista foi feita): as fechadas inteiras (falta ÷ peças por caixa) e o resto, de uma
+   caixa a abrir */
+function caixaTxt(p){
+  const pc = p && p.por_caixa, r = p && p.resta;
+  if (!(pc >= 2) || !(r > 0)) return '';
+  const n = Math.floor(r / pc), a = r % pc, s = n > 1;
+  /* (curto, pra caber numa linha no celular de 320: "📦 2 fechadas de 10 + abrir 1 e tirar 5") */
+  const f = n > 0 ? '📦 ' + n + (a > 0 ? (s ? ' fechadas' : ' fechada') : (s ? ' caixas fechadas' : ' caixa fechada')) + ' de ' + pc : '';
+  return f + (a > 0 ? (f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + pc + ' e tirar ') + a : '');
+}
 /* as linhas, na ordem de andar: cada produto com as posições de onde tirar e o que já foi */
 function htmlDasLinhas(l){
   return (l.linhas || []).map((ln) => {
     const falta = ln.pegar.reduce((s, p) => s + (p.resta || 0), 0);
     const pos = ln.pegar.map((p) => '<div class="pos' + (p.resta ? '' : ' feito') + '"><span class="cod">' + esc(p.endereco) + '</span> tirar <b>' + p.qtd + '</b>' +
       (p.pegou ? ' <span class="ok">✓ ' + p.pegou + '</span>' : '') + (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') +
-      (p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + '</div>').join('');
+      (p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '') + '</div>').join('');
     const sem = ln.sem_posicao ? '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') +
       (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' : '';
     return '<div class="linha' + (falta ? '' : ' pronta') + '"><div class="cab">' + fotoHtml(ln) + '<div class="dados"><div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' + idsHtml(ln) + '</div>' +
@@ -370,7 +385,7 @@ function produtoBipado(){
   $('fProd').select();
 }
 function escolher(x, lido){
-  escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku };
+  escolhido = { sku: x.ln.sku, lido: lido || x.ln.sku, resta: x.p.resta, nome: x.ln.descricao || x.ln.sku, pc: x.p.por_caixa };
   /* o código deste bipe (a repetição não tira duas vezes) — o mesmo do bipe que ficou sem resposta, se é ele de novo; e aí ele vai
    IGUAL ao de antes (a quantidade e o código lido não mudam — Codex #1141, 3ª): a repetição com outra quantidade o servidor recusa
    ("este envio já foi usado"), e essa recusa não diz se o de antes tirou */
@@ -381,11 +396,14 @@ function escolher(x, lido){
   $('pergunta').hidden = true;
   $('confirma').innerHTML = '<div><b>' + esc(escolhido.nome) + '</b> <span class="ids">SKU ' + esc(escolhido.sku) + '</span></div>' +
     (sr ? '<div class="ids">⚠️ o bipe de antes ficou sem resposta — vai o mesmo, com ' + sr.q + ' (não tira duas vezes)</div>' : '') +
+    /* (o 📦 da quantidade que vai — Codex #1147: mudou o número, muda o que é caixa fechada e o que é de uma aberta) */
+    (escolhido.pc ? '<div class="cxq" id="cxq">' + esc(caixaTxt({ por_caixa: escolhido.pc, resta: qtd0 })) + '</div>' : '') +
     '<div class="qrow"><label for="fQtd" class="ids">quantas</label><input id="fQtd" type="number" inputmode="numeric" min="1" max="' + Math.max(escolhido.resta, qtd0) + '" value="' + qtd0 + '"' + (sr ? ' readonly' : '') + '>' +
     '<button type="button" class="principal" data-acao="tirar">✓ Tirar de ' + esc(posAtual) + '</button><button type="button" data-acao="desistir">voltar</button></div>';
   $('confirma').hidden = false;
   dizer('msgBipe', '');
   const q = $('fQtd'); if (q) { q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); tirar(); } }); q.focus(); if (q.select) q.select(); }
+  if (q && escolhido.pc) q.addEventListener('input', () => { const c = $('cxq'); if (c && escolhido) c.textContent = caixaTxt({ por_caixa: escolhido.pc, resta: Number(q.value) || 0 }); });
 }
 /* 3) ✓ Tirar: a peça sai da posição. Sem resposta, o mesmo bipe (o mesmo envio) pode ir de novo — não tira duas vezes */
 /* `tirarPessoa`: só o botão da pergunta ("Tirar ele da posição e separar") manda tirar quem está na posição (Codex #1141 — o ✓

@@ -403,6 +403,50 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
       assert.ok(x.includes(js), 'o painel mostra o botão pela constante do WMS');
     } }
 
+  /* ═══ 05/12 (passo 3b) — a 📦 caixa fechada inteira e a caixa a abrir: na posição (a linha de baixo dela) e no ✓ Tirar ═══ */
+  { const cx = (p) => Object.assign(pos(p.endereco, p.qtd, p.pegou), p);
+    const LC = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { qtd: 12, pegar: [cx({ endereco: 'A-01-01-01', qtd: 10, por_caixa: 10 }), cx({ endereco: 'B-01-01-01', qtd: 2 })] }),
+      Object.assign({}, LISTA().linhas[1], { qtd: 25, pegar: [cx({ endereco: 'A-01-01-01', qtd: 25, por_caixa: 10 })] }),
+      Object.assign({}, LISTA().linhas[2], { qtd: 3, pegar: [cx({ endereco: 'B-01-01-01', qtd: 3, por_caixa: 12 })], sem_posicao: 0 })] });
+    const tc = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LC }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    const h = tc.el('linhas').innerHTML;
+    assert.ok(h.includes('<span class="cod">A-01-01-01</span> tirar <b>10</b><span class="cx">📦 1 caixa fechada de 10</span></div>'), 'a caixa fechada inteira');
+    assert.ok(h.includes('<span class="cod">B-01-01-01</span> tirar <b>2</b></div>'), 'a solta: sem o 📦');
+    assert.ok(h.includes('tirar <b>25</b><span class="cx">📦 2 fechadas de 10 + abrir 1 e tirar 5</span>'), 'as fechadas e a aberta na mesma posição');
+    assert.ok(h.includes('tirar <b>3</b><span class="cx">📦 abrir 1 caixa de 12 e tirar 3</span>'), 'só a aberta');
+    const t = vm.runInContext('caixaTxt', tc.caixa);
+    assert.deepStrictEqual([t({}), t(null), t({ resta: 0, por_caixa: 10 }), t({ resta: 5, por_caixa: 1 }), t({ resta: 5 }), t({ resta: 18, por_caixa: 6 }), t({ resta: 8, por_caixa: 6 }), t({ resta: 6, por_caixa: 6 })],
+      ['', '', '', '', '', '📦 3 caixas fechadas de 6', '📦 1 fechada de 6 + abrir 1 e tirar 2', '📦 1 caixa fechada de 6'], 'do que falta: as fechadas (falta ÷ peças por caixa) e o resto de uma aberta');
+    /* (Codex #1147) o bipe parcial: o que falta — tirou 10 dos 25, faltam 15: 1 fechada e 5 de uma aberta (nunca as 2 + 5 de antes) */
+    assert.strictEqual(t(cx({ endereco: 'A-01-01-01', qtd: 25, pegou: 10, por_caixa: 10 })), '📦 1 fechada de 10 + abrir 1 e tirar 5');
+    assert.strictEqual(t(cx({ endereco: 'A-01-01-01', qtd: 25, pegou: 25, por_caixa: 10 })), '', 'feita: nada');
+    /* no ✓ Tirar, logo acima da quantidade */
+    tc.enter('fPos', 'A-01-01-01'); await folga();
+    tc.enter('fProd', '7891111111111'); await folga();
+    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 1 caixa fechada de 10</div><div class="qrow">') && tc.el('confirma').innerHTML.includes('value="10"'), tc.el('confirma').innerHTML.slice(0, 400));
+    tc.clicar({ acao: 'desistir' });
+    tc.enter('fProd', 'P2'); await folga();
+    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 2 fechadas de 10 + abrir 1 e tirar 5</div>'));
+    /* (Codex #1147) mudou a quantidade no campo: o 📦 é o da quantidade que vai — 10 é 1 fechada; 7, de uma aberta */
+    for (const [v, txt] of [['10', '📦 1 caixa fechada de 10'], ['7', '📦 abrir 1 caixa de 10 e tirar 7'], ['', ''], ['25', '📦 2 fechadas de 10 + abrir 1 e tirar 5']]) {
+      tc.el('fQtd').value = v; tc.el('fQtd').ouvintes.input();
+      assert.strictEqual(tc.el('cxq').textContent, txt, 'com ' + v);
+    }
+    /* o bipe de 10 ficou sem resposta: bipou de novo, vai o MESMO (10, sem mudar) — o 📦 é o dos 10, não o dos 25 que faltam */
+    tc.rotas['/separar-bipar'] = () => 'sem-rede';
+    tc.el('fQtd').value = '10'; tc.el('fQtd').ouvintes.input();
+    tc.clicar({ acao: 'tirar' }); await folga();
+    tc.clicar({ acao: 'desistir' });
+    tc.enter('fProd', 'P2'); await folga();
+    assert.ok(tc.el('confirma').innerHTML.includes('o bipe de antes ficou sem resposta') && tc.el('confirma').innerHTML.includes('<div class="cxq" id="cxq">📦 1 caixa fechada de 10</div>') && tc.el('confirma').innerHTML.includes('value="10" readonly'),
+      tc.el('confirma').innerHTML.slice(0, 500));
+    tc.clicar({ acao: 'desistir' });
+    tc.enter('fPos', 'B-01-01-01'); await folga();
+    tc.enter('fProd', '7891111111111'); await folga();
+    assert.ok(!tc.el('confirma').innerHTML.includes('class="cxq"'), 'a solta: sem o 📦');
+    assert.ok(HTML.includes('  .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}') && HTML.includes('  .cxq{font-size:14px;color:var(--girassol);margin:2px 0 4px}'), 'o 📦 na linha de baixo da posição, na cor de destaque'); }
+
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=), o bipe (a posição pelo servidor, o produto pelo SKU/EAN ou "É este" depois de bipar, a quantidade, o mesmo código sem resposta, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída), não tem aqui, encerrar, cancelar, a sessão que caiu; o botão no painel');
 })().catch((e) => { console.error(e); process.exit(1); });
