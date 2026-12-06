@@ -548,6 +548,23 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     const L4 = ok(sI.criarLista({ pedidos: [], pendentes: ['703'], quem: 'ana', agora: agora() })).lista;
     assert.deepStrictEqual([linhasDe(L4), L4.pedidos.map((p) => p.id)], ['A:1', ['703']], 'só o do 703 (o B era do 701, que saiu)');
     L2 = L4; }
+  /* (Codex #1152) a corrente leva a precisão INTEIRA de cada pedido e o pego que já serve a eles — não o resto repartido pela ordem
+     dos pedidos: 711 e 712 com 1 E cada, 1 pego; a seguinte (com os dois na fila) encerrada sem pegar nada; o 711 conferido com a
+     peça pega — o E do 712 volta (repartido, o resto ia só no 711, e o do 712 se perdia) */
+  { ok(eI.definir({ endereco: 'I-01-01-05', sku: 'E', qtd: 10, quem: 'joao', agora: agora() }));
+    const E0 = ok(sI.criarLista({ pedidos: [pi(711, [{ sku: 'E', qtd: 1 }]), pi(712, [{ sku: 'E', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    ok(sI.bipar({ id: E0.id, endereco: 'I-01-01-05', sku: 'E', qtd: 1, envio: 'bip-sob-00011', quem: 'ana', agora: agora() }));
+    ok(sI.encerrar({ id: E0.id, quem: 'ana', agora: agora() }));
+    const E1 = ok(sI.criarLista({ pedidos: [], pendentes: ['711', '712'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([linhasDe(E1), E1.pedidos.map((p) => p.id).sort()], ['E:1', ['711', '712']], 'a seguinte: 1 E, dos dois pedidos');
+    ok(sI.encerrar({ id: E1.id, quem: 'ana', agora: agora() }));
+    const E2 = ok(sI.criarLista({ pedidos: [], pendentes: ['712'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([linhasDe(E2), E2.pedidos.map((p) => p.id)], ['E:1', ['712']], 'o 711 conferido com a peça pega: o E do 712 volta');
+    /* e os dois na fila de novo, com a seguinte que pegou: nada mais volta (a peça de antes e a de agora servem aos dois) */
+    ok(sI.cancelar({ id: E2.id, quem: 'ana', agora: agora() }));
+    const E3 = ok(sI.criarLista({ pedidos: [], pendentes: ['711', '712'], quem: 'ana', agora: agora() })).lista;
+    ok(sI.bipar({ id: E3.id, endereco: 'I-01-01-05', sku: 'E', qtd: 1, envio: 'bip-sob-00012', quem: 'ana', agora: agora() }));
+    assert.strictEqual(sI.listas().listas.find((x) => x.id === E3.id).estado, 'concluida', 'pegou o que faltava: a seguinte concluída'); }
   /* o 701 também saiu: nada mais volta */
   ok(sI.cancelar({ id: L2.id, quem: 'ana', agora: agora() }));
   assert.strictEqual(sI.criarLista({ pedidos: [], pendentes: [], quem: 'ana', agora: agora() }).vazio, true, 'ninguém mais na fila: nada volta');
