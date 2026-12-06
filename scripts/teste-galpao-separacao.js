@@ -21,6 +21,8 @@
         pego serve primeiro a quem já saiu), nunca o que ficou sem posição; o marketplace; cancelar a nova solta o resto de novo;
         a encerrada da nova também devolve (a corrente);
      J. (06/12) o que as listas já tiraram pros pedidos que ainda estão na fila (separadoDaFila — a aprovação desconta);
+     P. (06/12, passo 9) a lista DIVIDIDA entre 2 ou 3 estoquistas: os trechos (as paradas por igual, o corte na troca de rua),
+        a parte de cada posição, pegar uma parte, o que falta em cada;
      X. (06/12, b3 2ª parte) a 📦 CAIXA ABERTA pela lista é fechada na hora: quantas tinha (só ela, ou todas da posição), as
         que sobraram pra posição das soltas, a marca de volta na master — e a lista só conclui depois. */
 const assert = require('assert');
@@ -948,5 +950,93 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   r = fechar(sX, L, { tinha: 10, para: 'X-01-01-05' });
   eX.soltar('CXA');
   assert.deepStrictEqual([r.ok, r.travado, r.st, onde(eX)], [false, true, 409, ['X-01-01-02:27']]); }
+
+/* ═══ P — (06/12, passo 9) A LISTA DIVIDIDA. O dono: "quando tiver 2 estoquistas bipando, dá pra criar lista de separação por
+   estoquista? O sistema vê metade pra um, tipo rua A pro Adriano, e metade pra outro pegar na rua B e rua C?"; "Dividir a lista
+   em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra cada um no começo do dia ir pegando um pouco" ═══ */
+{ /* os trechos: as paradas por igual; o corte puxado pra troca de rua quando ela está perto; nunca mais partes que paradas */
+  const cortes = (ps, n) => GS.cortarEmPartes(ps, n).map((x) => x.de);
+  assert.deepStrictEqual(cortes(['A-01-01-01', 'A-01-02-01', 'A-02-01-01', 'B-01-01-01', 'B-01-02-01', 'C-01-01-01'], 2), ['A-01-01-01', 'B-01-01-01'], 'rua A | ruas B e C (o caso do dono)');
+  assert.deepStrictEqual(cortes(['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06', 'B-01', 'B-02'], 2), ['A-01', 'A-05'], 'a troca de rua longe do meio: o meio (as paradas por igual)');
+  assert.deepStrictEqual(cortes(['A-01', 'A-02', 'A-03', 'B-01', 'B-02', 'B-03', 'C-01', 'C-02', 'C-03'], 3), ['A-01', 'B-01', 'C-01']);
+  assert.deepStrictEqual(cortes(['A-01', 'A-02', 'A-03', 'B-01', 'B-02', 'B-03', 'B-04', 'B-05'], 2), ['A-01', 'B-01'], 'o meio (B-02) puxado pra troca de rua do lado (B-01)');
+  assert.deepStrictEqual(cortes(['B-01', 'A-02', 'A-01', 'A-01'], 2), ['A-01', 'A-02'], '(em ordem, sem repetir: 3 paradas)');
+  assert.deepStrictEqual([cortes(['A-01', 'A-02'], 3), cortes(['A-01'], 2), cortes([], 3), cortes(['A-01', 'A-02', 'A-03'], 1)], [['A-01', 'A-02'], [], [], []], 'parte só onde tem parada');
+  assert.deepStrictEqual([GS.parteDe({ partes: [{ de: 'A-01' }, { de: 'B-01' }, { de: 'C-01' }] }, 'A-09'), GS.parteDe({ partes: [{ de: 'A-01' }, { de: 'B-01' }, { de: 'C-01' }] }, 'B-01'), GS.parteDe({ partes: [{ de: 'A-01' }, { de: 'B-01' }, { de: 'C-01' }] }, 'Z-01'), GS.parteDe({}, 'B-01'), GS.parteDe({ partes: [{ de: 'B-01' }, { de: 'C-01' }] }, 'A-01')],
+    [1, 2, 3, 1, 1], 'a parte de cada posição (a de antes do 1º trecho: a 1)');
+  /* a lista dividida em 2: a rua P pra um, a Q pra outro; o que ficou fora do WMS, na parte 1 */
+  const eP = GE.criar({ arquivo: path.join(dir, 'p-estoque.json') }), arqP = path.join(dir, 'p-separacao.json');
+  const sP = GS.criar({ arquivo: arqP, estoque: eP, ehDefeito });
+  for (const [end, sku, q] of [['P-01-01-01', 'PA', 5], ['P-01-01-01', 'PE', 5], ['P-01-02-01', 'PB', 5], ['Q-01-01-01', 'PC', 5], ['Q-02-01-01', 'PD', 5], ['Q-02-02-01', 'PA', 5]]) ok(eP.definir({ endereco: end, sku, qtd: q, quem: 'joao', agora: agora() }));
+  const ruins = ['4', 0, 'x', 1.5].map((n) => sP.criarLista({ pedidos: [ped(1901, [{ sku: 'PA', qtd: 1 }])], partes: n, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(ruins.map((x) => [x.ok, x.erro]), Array(4).fill([false, 'dividir em 1, 2 ou 3 partes']), 'nada foi criado');
+  let r = ok(sP.criarLista({ pedidos: [ped(1901, [{ sku: 'PA', qtd: 7 }, { sku: 'PB', qtd: 2 }, { sku: 'PE', qtd: 1 }]), ped(1902, [{ sku: 'PC', qtd: 1 }, { sku: 'PD', qtd: 3 }, { sku: 'SEMPOS', qtd: 1 }])], partes: 2, quem: 'ana', agora: agora() }));
+  const LP = r.lista;
+  assert.deepStrictEqual(LP.partes, [{ n: 1, de: 'P-01-01-01', ate: 'P-01-02-01', quem: null, em: null, posicoes: 2, a_pegar: 8, caixas_abertas: 0 }, { n: 2, de: 'Q-01-01-01', ate: 'Q-02-02-01', quem: null, em: null, posicoes: 3, a_pegar: 6, caixas_abertas: 0 }],
+    'rua P | rua Q: o trecho, as posições (a de dois produtos conta uma) e o que falta em cada');
+  assert.deepStrictEqual(LP.linhas.map((ln) => ln.sku + ':' + ln.pegar.map((p) => p.endereco + '/' + p.parte).join(',')), ['PA:P-01-01-01/1,Q-02-02-01/2', 'PE:P-01-01-01/1', 'PB:P-01-02-01/1', 'PC:Q-01-01-01/2', 'PD:Q-02-01-01/2', 'SEMPOS:'], 'cada posição com a parte dela (o produto de duas, nas duas)');
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(arqP, 'utf8')).listas[LP.id].partes, [{ de: 'P-01-01-01' }, { de: 'Q-01-01-01' }], 'no arquivo: só o começo de cada trecho');
+  /* em 1 (ou sem dizer): sem partes, como sempre */
+  r = ok(sP.criarLista({ pedidos: [ped(1903, [{ sku: 'PB', qtd: 1 }])], partes: 1, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(['partes' in r.lista, r.lista.linhas[0].pegar[0].parte], [false, undefined]);
+  /* pegar uma parte: fica dito quem (não tranca — outra pessoa pega a mesma); a parte que não existe, a lista fechada */
+  r = ok(sP.pegarParte({ id: LP.id, parte: 2, quem: 'beto', agora: agora() }));
+  assert.deepStrictEqual([r.lista.partes[1].quem, !!r.lista.partes[1].em, r.lista.partes[0].quem], ['beto', true, null]);
+  r = ok(sP.pegarParte({ id: LP.id, parte: '2', quem: 'carla', agora: agora() }));
+  assert.strictEqual(r.lista.partes[1].quem, 'carla', 'a última que pegou');
+  assert.deepStrictEqual([sP.pegarParte({ id: LP.id, parte: 3, quem: 'x' }), sP.pegarParte({ id: LP.id, parte: 0, quem: 'x' }), sP.pegarParte({ id: 'nao-existe', parte: 1, quem: 'x' }), sP.pegarParte({ id: r.lista.id === LP.id ? 'z' : 'z', parte: 1 })].map((x) => [x.ok, x.st]),
+    [[false, 400], [false, 400], [false, 404], [false, 404]]);
+  /* a peça sai: o que falta na parte dela diminui; o "não tem aqui" que manda pra outra posição: (Codex #1158) fica com a parte de
+     quem estava procurando, mesmo no trecho da outra */
+  r = ok(sP.bipar({ id: LP.id, endereco: 'P-01-01-01', sku: 'PA', qtd: 2, envio: 'bip-part-0001', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(r.lista.partes.map((x) => x.a_pegar), [6, 6]);
+  ok(eP.definir({ endereco: 'Q-03-01-01', sku: 'PB', qtd: 4, quem: 'joao', agora: agora() }));
+  r = ok(sP.naoTem({ id: LP.id, endereco: 'P-01-02-01', sku: 'PB', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.linhas.find((ln) => ln.sku === 'PB').pegar.map((p) => p.endereco + '/' + p.parte), r.lista.partes.map((x) => [x.posicoes, x.a_pegar])],
+    [['P-01-02-01/1', 'Q-03-01-01/1'], [[3, 6], [3, 6]]], 'o que não tinha na parte 1 foi pra uma posição do trecho da parte 2: continua da parte 1');
+  assert.strictEqual(r.lista.partes[0].ate, 'Q-03-01-01', 'o trecho da parte 1 vai até ela');
+  /* pegar a parte de uma lista que acabou: não */
+  for (const [end, sku, q, e] of [['P-01-01-01', 'PE', 1, 'bip-part-0007'], ['P-01-01-01', 'PA', 3, 'bip-part-0002'], ['Q-02-02-01', 'PA', 2, 'bip-part-0003'], ['Q-01-01-01', 'PC', 1, 'bip-part-0004'], ['Q-02-01-01', 'PD', 3, 'bip-part-0005'], ['Q-03-01-01', 'PB', 2, 'bip-part-0006']]) r = ok(sP.bipar({ id: LP.id, endereco: end, sku, qtd: q, envio: e, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.estado, r.lista.partes.map((x) => x.a_pegar), sP.pegarParte({ id: LP.id, parte: 1, quem: 'x' }).st], ['concluida', [0, 0], 409], 'as duas partes acabaram: a lista concluiu');
+
+  /* (Codex #1158) O "NÃO TEM AQUI" FICA COM A PARTE DE QUEM PROCURAVA: a parte 2 acabou e quem estava nela foi embora — o que não
+     tinha na parte 1 não pode virar parada dela (ninguém ia ver); o fora do WMS que ele deixa é da parte dele (não é dito a duas
+     pessoas). A posição que já ia ser pega (falta pegar lá, na outra parte) soma ali */
+  const eR = GE.criar({ arquivo: path.join(dir, 'r-estoque.json') }), arqR = path.join(dir, 'r-separacao.json');
+  const sR = GS.criar({ arquivo: arqR, estoque: eR, ehDefeito });
+  for (const [end, sku, q] of [['A-01-01-01', 'RX', 2], ['A-02-01-01', 'RY', 5], ['A-02-01-01', 'RU', 1], ['B-01-01-01', 'RZ', 5], ['B-01-01-01', 'RU', 3], ['B-02-01-01', 'RX', 5], ['B-03-01-01', 'RW', 1], ['B-03-01-01', 'RV', 1]])
+    ok(eR.definir({ endereco: end, sku, qtd: q, quem: 'joao', agora: agora() }));
+  r = ok(sR.criarLista({ pedidos: [ped(2901, [{ sku: 'RX', qtd: 4 }, { sku: 'RY', qtd: 1 }, { sku: 'RU', qtd: 2 }]), ped(2902, [{ sku: 'RZ', qtd: 1 }, { sku: 'RW', qtd: 1 }, { sku: 'RV', qtd: 1 }, { sku: 'RSEM', qtd: 1 }])], partes: 2, quem: 'ana', agora: agora() }));
+  const LR = r.lista, pegarR = (l) => l.linhas.map((ln) => ln.sku + ':' + ln.pegar.map((p) => p.endereco + '/' + p.parte + '×' + p.qtd).join(','));
+  assert.deepStrictEqual([pegarR(LR), LR.partes.map((x) => x.de)], [['RX:A-01-01-01/1×2,B-02-01-01/2×2', 'RU:A-02-01-01/1×1,B-01-01-01/2×1', 'RY:A-02-01-01/1×1', 'RZ:B-01-01-01/2×1', 'RV:B-03-01-01/2×1', 'RW:B-03-01-01/2×1', 'RSEM:'],
+    ['A-01-01-01', 'B-01-01-01']], 'a rua A | a rua B');
+  /* a parte 2 não tem o RV: sem outra posição — o fora do WMS é dela, não da 1 */
+  r = ok(sR.naoTem({ id: LR.id, endereco: 'B-03-01-01', sku: 'RV', quem: 'beto', agora: agora() }));
+  const foraR = (l) => l.linhas.filter((ln) => ln.sem_posicao).map((ln) => ln.sku + ':' + ln.sem_posicao + '=' + ln.fora_por_parte.join('+'));
+  assert.deepStrictEqual([r.sem_posicao, foraR(r.lista), r.lista.linhas.some((ln) => 'fora_partes' in ln)], [1, ['RV:1=0+1', 'RSEM:1=1+0'], false], 'o RV fora do WMS na parte 2; o de antes, na 1');
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(arqR, 'utf8')).listas[LR.id].linhas.find((ln) => ln.sku === 'RV').fora_partes, { 2: 1 }, 'no arquivo: quantas de cada parte que não é a 1');
+  /* a parte 1 não tem o RU: a outra posição (do trecho da 2) já ia ser pega pela 2 — soma lá, na parte dela */
+  r = ok(sR.naoTem({ id: LR.id, endereco: 'A-02-01-01', sku: 'RU', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(pegarR(r.lista)[1], 'RU:A-02-01-01/1×1,B-01-01-01/2×2', 'o RU soma na B-01, com a parte 2');
+  /* a parte 2 acaba (e quem estava nela vai embora) */
+  for (const [end, sku, q, e] of [['B-01-01-01', 'RZ', 1, 'bip-reto-0001'], ['B-01-01-01', 'RU', 2, 'bip-reto-0002'], ['B-02-01-01', 'RX', 2, 'bip-reto-0003'], ['B-03-01-01', 'RW', 1, 'bip-reto-0004']])
+    r = ok(sR.bipar({ id: LR.id, endereco: end, sku, qtd: q, envio: e, quem: 'beto', agora: agora() }));
+  assert.deepStrictEqual(r.lista.partes.map((x) => x.a_pegar), [3, 0], 'a parte 2 acabou');
+  /* a parte 1 não tem o RY: a outra posição é do trecho da 2 (nada pra pegar lá desse produto) — a parada é da parte 1 */
+  ok(eR.definir({ endereco: 'B-01-01-01', sku: 'RY', qtd: 3, quem: 'joao', agora: agora() }));
+  r = ok(sR.naoTem({ id: LR.id, endereco: 'A-02-01-01', sku: 'RY', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([pegarR(r.lista)[2], r.lista.partes.map((x) => x.a_pegar)], ['RY:A-02-01-01/1×1,B-01-01-01/1×1', [3, 0]], 'o RY na B-01, da parte 1; a parte 2 continua acabada');
+  /* e lá também não tem: a B-01 é da parte 1 pra esse RY — a próxima também */
+  ok(eR.definir({ endereco: 'B-02-01-01', sku: 'RY', qtd: 2, quem: 'joao', agora: agora() }));
+  r = ok(sR.naoTem({ id: LR.id, endereco: 'B-01-01-01', sku: 'RY', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(pegarR(r.lista)[2], 'RY:A-02-01-01/1×1,B-01-01-01/1×1,B-02-01-01/1×1', 'o RY na B-02, da parte 1');
+  /* a parte 1 não tem o RX: a outra posição é a B-02, que a parte 2 já tinha pegado (nada falta lá) — volta a faltar, na parte 1 */
+  r = ok(sR.naoTem({ id: LR.id, endereco: 'A-01-01-01', sku: 'RX', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([pegarR(r.lista)[0], r.lista.partes.map((x) => [x.posicoes, x.a_pegar])], ['RX:A-01-01-01/1×2,B-02-01-01/1×4', [[4, 3], [2, 0]]], 'o RX na B-02, agora da parte 1');
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(arqR, 'utf8')).listas[LR.id].linhas.map((ln) => ln.pegar.filter((p) => p.parte).map((p) => p.endereco + '/' + p.parte)).filter((x) => x.length),
+    [['B-02-01-01/1'], ['B-01-01-01/1', 'B-02-01-01/1']], 'no arquivo: a parte só nas paradas que não são do trecho');
+  /* e a parte 1 acaba nelas: a lista conclui */
+  for (const [end, sku, q, e] of [['B-02-01-01', 'RY', 1, 'bip-reto-0005'], ['B-02-01-01', 'RX', 2, 'bip-reto-0006']]) r = ok(sR.bipar({ id: LR.id, endereco: end, sku, qtd: q, envio: e, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.estado, r.lista.partes.map((x) => x.a_pegar)], ['concluida', [0, 0]]); }
 
 console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente), a 📦 caixa aberta fechada na hora (só ela ou todas da posição, as soltas na posição delas, a lista conclui depois) e o arquivo ilegível');

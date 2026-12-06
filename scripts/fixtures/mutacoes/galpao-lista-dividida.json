@@ -1,0 +1,262 @@
+{
+ "origem": "(06/12, passo 9) a lista de separação dividida entre 2 ou 3 estoquistas: cada parte um trecho do galpão (o corte na troca de rua), quem pegou cada uma, a tela só com a parte pegada",
+ "testes": [
+  "scripts/teste-galpao-separacao-rotas.js",
+  "scripts/teste-galpao-separacao.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o corte não puxa pra troca de rua",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  const comecos = [0], folga = Math.floor(ps.length / (4 * q));",
+   "para": "  const comecos = [0], folga = 0;"
+  },
+  {
+   "nome": "d2 o corte puxa pra qualquer parada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "j < ps.length && ruaDe(ps[j]) !== ruaDe(ps[j - 1]);",
+   "para": "j < ps.length;"
+  },
+  {
+   "nome": "d3 o começo do trecho fica na parte de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (String(end) >= l.partes[i].de) n = i + 1;",
+   "para": "if (String(end) > l.partes[i].de) n = i + 1;"
+  },
+  {
+   "nome": "d4 a lista não é dividida",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const partes = nPartes > 1 ? cortarEmPartes(",
+   "para": "    const partes = false ? cortarEmPartes("
+  },
+  {
+   "nome": "d5 o número de partes que não serve passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (o && o.partes != null && !(nPartes >= 1 && nPartes <= MAX_PARTES)) return { ok: false, erro: 'dividir em 1, 2 ou 3 partes' };\n",
+   "para": ""
+  },
+  {
+   "nome": "d6 a posição de dois produtos conta duas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          if (!vistas.has(k)) { vistas.add(k); x.posicoes++;",
+   "para": "          if (true) { vistas.add(k); x.posicoes++;"
+  },
+  {
+   "nome": "d7 o que falta vai todo pra parte 1",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          const x = partes[(p.parte = parteDaPosicao(l, p)) - 1];",
+   "para": "          const x = partes[(p.parte = parteDaPosicao(l, p)) - p.parte];"
+  },
+  {
+   "nome": "d8 pegar a parte não diz quem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    Object.assign(l.partes[n - 1], { quem: String((o && o.quem) || '').slice(0, 60) || null, em: iso(agora) });",
+   "para": "    Object.assign(l.partes[n - 1], { em: iso(agora) });"
+  },
+  {
+   "nome": "d9 pegar a parte da lista que acabou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro }; }\n    const n = inteiro(o && o.parte);",
+   "para": "    const n = inteiro(o && o.parte);"
+  },
+  {
+   "nome": "d10 a parte que não existe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!Array.isArray(l.partes) || !(n >= 1 && n <= l.partes.length)) return",
+   "para": "    if (!Array.isArray(l.partes) || !(n >= 0)) return"
+  },
+  {
+   "nome": "r1 criar não passa as partes",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "pendentes, partes: body.partes == null || body.partes === '' ? undefined : body.partes, quem,",
+   "para": "pendentes, quem,"
+  },
+  {
+   "nome": "r2 a parte sem quem pegou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "listas().pegarParte({ id: String(body.id || ''), parte: body.parte, quem, agora: agora() })",
+   "para": "listas().pegarParte({ id: String(body.id || ''), parte: body.parte, agora: agora() })"
+  },
+  {
+   "nome": "r3 o resumo das listas sem as partes",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    partes: Array.isArray(l.partes) ? l.partes.map((x) => ({ n: x.n, quem: x.quem, a_pegar: x.a_pegar })) : null });",
+   "para": "    partes: null });"
+  },
+  {
+   "nome": "s1 a lista dividida não pergunta a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (dividida && (parteAtual == null || parteAtual > l.partes.length)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "s2 a tela mostra todas as partes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const naParte = (l, p) => !parteAtual || !temPartes(l) || p.parte === parteAtual;",
+   "para": "const naParte = (l, p) => true;"
+  },
+  {
+   "nome": "s3 o fora do WMS em todas as partes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const foraDe = (l, ln, n) => (!n || !temPartes(l) ? ln.sem_posicao :",
+   "para": "const foraDe = (l, ln, n) => (true ? ln.sem_posicao :"
+  },
+  {
+   "nome": "s4 a etiqueta de outra parte não diz de quem é",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const op = outraParte(posAtual);",
+   "para": "    const op = null;"
+  },
+  {
+   "nome": "s5 a parte que acabou não avisa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (parteFeita(l)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "s6 a caixa aberta de outra parte segura a tela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (p.caixa_aberta && naParte(listaAtual, p)) return { ln, p };",
+   "para": "if (p.caixa_aberta) return { ln, p };"
+  },
+  {
+   "nome": "s7 o endereço sem a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "+ (parteAtual != null ? '&parte=' + parteAtual : '') : '');",
+   "para": ": '');"
+  },
+  {
+   "nome": "s8 recarregar esquece a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (m && mp) parteAtual = Number(mp[1]);",
+   "para": "  if (false) parteAtual = Number(mp[1]);"
+  },
+  {
+   "nome": "s9 trocar de parte com a caixa aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;",
+   "para": "  if (a === 'voltar' && segurarNaCaixa()) return;"
+  },
+  {
+   "nome": "s10 criar manda as partes mesmo sem dividir",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "Object.assign({ mkt: $('fMkt').value }, partes > 1 ? { partes } : {})",
+   "para": "{ mkt: $('fMkt').value, partes }"
+  },
+  {
+   "nome": "s11 pegar a parte não diz ao servidor",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    try { const r = await api('/separar-parte', { id: lista.id, parte: n });",
+   "para": "    try { const r = { lista };"
+  },
+  {
+   "nome": "s12 voltar pras listas não esquece a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  listaAtual = null; parteAtual = null; limparBipe();",
+   "para": "  listaAtual = null; limparBipe();"
+  },
+  {
+   "nome": "s13 o avançar do navegador esquece a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "{ parteAtual = Number.isInteger(st.parte) ? st.parte : null; abrirLista(st.id); return; }",
+   "para": "{ parteAtual = null; abrirLista(st.id); return; }"
+  },
+  {
+   "nome": "s14 o passo do histórico sem a parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "parteAtual != null ? { parte: parteAtual } : {}); }",
+   "para": "{}); }"
+  },
+  {
+   "nome": "d11 a parada do não tem aqui esquece a parte guardada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const parteDaPosicao = (l, p) => p.parte || parteDe(l, p.endereco);",
+   "para": "const parteDaPosicao = (l, p) => parteDe(l, p.endereco);"
+  },
+  {
+   "nome": "d12 o não tem aqui vai pra parte do trecho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "minha && parteDe(l, x.endereco) !== minha ? { parte: minha } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "d13 a parada pega de outra parte volta a faltar nela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (minha && !restaDe(ja) && parteDaPosicao(l, ja) !== minha) ja.parte = minha;",
+   "para": ""
+  },
+  {
+   "nome": "d14 a parada que outra parte ainda vai pegar passa pra quem procurava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (minha && !restaDe(ja) && parteDaPosicao(l, ja) !== minha)",
+   "para": "if (minha && parteDaPosicao(l, ja) !== minha)"
+  },
+  {
+   "nome": "d15 o fora do WMS do não tem aqui vai pra parte 1",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (minha > 1 && nova.sem_posicao) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "d16 a parte 1 com o fora do WMS das outras também",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        ln.fora_por_parte[0] = Math.max(0, ln.sem_posicao - ln.fora_por_parte.reduce((a, b) => a + b, 0));",
+   "para": "        ln.fora_por_parte[0] = ln.sem_posicao;"
+  },
+  {
+   "nome": "d17 o resumo com o fora_partes do arquivo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      delete ln.fora_partes;\n",
+   "para": ""
+  },
+  {
+   "nome": "d18 a posição de duas partes conta numa só",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          const k = p.parte + '|' + p.endereco;",
+   "para": "          const k = p.endereco;"
+  },
+  {
+   "nome": "d19 quem procurava é o trecho, não a parada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const minha = Array.isArray(l.partes) ? parteDaPosicao(l, p) : 0;",
+   "para": "const minha = Array.isArray(l.partes) ? parteDe(l, p.endereco) : 0;"
+  },
+  {
+   "nome": "s15 o fora do WMS da parte pelo da parte 1",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "Array.isArray(ln.fora_por_parte) ? Number(ln.fora_por_parte[n - 1]) || 0 :",
+   "para": ""
+  },
+  {
+   "nome": "s16 a lista de antes: o fora do WMS em todas as partes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": ": n === 1 ? ln.sem_posicao : 0);",
+   "para": ": ln.sem_posicao);"
+  },
+  {
+   "nome": "s17 a pergunta: o fora do WMS só na parte 1",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "((l.linhas || []).some((ln) => foraDe(l, ln, x.n) > 0) ? ' · + o que está fora do WMS' : '')",
+   "para": "(x.n === 1 && (l.linhas || []).some((ln) => ln.sem_posicao > 0) ? ' · + o que está fora do WMS' : '')"
+  },
+  {
+   "nome": "s18 o aviso da parte com todo o fora do WMS",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  const fora = (l.linhas || []).filter((ln) => foraDe(l, ln, parteAtual) > 0);",
+   "para": "  const fora = (l.linhas || []).filter((ln) => ln.sem_posicao > 0);"
+  },
+  {
+   "nome": "s19 a lista que conclui diz todo o fora do WMS (a quem está numa parte)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  const fora = linhas.filter((ln) => foraDe(l, ln, parteAtual) > 0), naoTinha",
+   "para": "  const fora = linhas.filter((ln) => foraDe(l, ln, 0) > 0), naoTinha"
+  },
+  {
+   "nome": "s20 a criação que voltou depois mexe na parte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (vez !== vezLista) return;   /* (Codex #1158: abriu outra lista enquanto esta era criada — a parte escolhida nela fica) */\n",
+   "para": "    parteAtual = null;\n"
+  }
+ ]
+}

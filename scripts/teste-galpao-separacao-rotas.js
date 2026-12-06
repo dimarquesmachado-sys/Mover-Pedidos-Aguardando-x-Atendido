@@ -11,7 +11,8 @@
    operação (rotas-operacao) monta a peça e passa por ela; H. (06/12) as posições pra 📋 Lista de Separação do painel, só
    consulta: fora a área de defeito, só leitura (a contagem lida uma vez), os erros; e (Codex #1148) a planta mudada que não lê
    para a separação inteira; X. (06/12, b3 2ª parte) fechar a 📦 caixa aberta: as etiquetas conferidas, a posição das soltas no
-   estoque bom, na planta e sem outra pessoa; a localização no Bling quando as posições mudam; a repetição. */
+   estoque bom, na planta e sem outra pessoa; a localização no Bling quando as posições mudam; a repetição; P. (06/12, passo 9) a
+   lista dividida: criar em partes, pegar a parte (quem é a sessão), as partes no resumo das listas. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -299,6 +300,26 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       try { x = await hp.pedir('POST', '/separar-posicoes', { skus: Array.from({ length: 300 }, (_, i) => 'S' + i).concat(['Q1', 'Q2']) }); }
       finally { fs.readFileSync = lerOrig; }
       assert.deepStrictEqual([x.st, x.corpo.posicoes.Q1.length, x.corpo.posicoes.S7, leituras], [200, 2, [], 1], 'uma leitura pra 302 SKUs'); } }
+
+  /* ═══ P — (06/12, passo 9) A LISTA DIVIDIDA ═══ */
+  { const hp = empresa('partes');
+    const def0 = new Set(defeitos); defeitos.clear();   /* (as áreas de defeito dos testes de cima: aqui, nenhuma) */
+    for (const [end, sku] of [['A-01-01-01', 'D1'], ['A-01-01-02', 'D2'], ['A-01-02-01', 'D3'], ['A-01-02-02', 'D4']]) hp.contar(end, sku, 5);
+    hp.setPedidos([{ id: 951, numero: 'N951', marketplace: 'ml', itens: [{ sku: 'D1', qtd: 1 }, { sku: 'D2', qtd: 1 }, { sku: 'D3', qtd: 1 }, { sku: 'D4', qtd: 1 }] }]);
+    let x = await hp.pedir('POST', '/separar-criar', { partes: 4 });
+    assert.deepStrictEqual([x.st, x.corpo.erro], [400, 'dividir em 1, 2 ou 3 partes']);
+    x = await hp.pedir('POST', '/separar-criar', { partes: 2 });
+    const LP = x.corpo.lista;
+    assert.deepStrictEqual([x.st, LP.partes.map((p) => [p.n, p.de, p.ate, p.a_pegar])], [200, [[1, 'A-01-01-01', 'A-01-01-02', 2], [2, 'A-01-02-01', 'A-01-02-02', 2]]]);
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 2 }, { quem: 'beto' });
+    assert.deepStrictEqual([x.st, x.corpo.lista.partes[1].quem], [200, 'beto'], 'quem pegou: a sessão');
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 5 });
+    assert.deepStrictEqual([x.st, x.corpo.erro], [400, 'essa lista não tem a parte 5']);
+    x = await hp.pedir('GET', '/separar-listas');
+    assert.deepStrictEqual(x.corpo.listas[0].partes, [{ n: 1, quem: null, a_pegar: 2 }, { n: 2, quem: 'beto', a_pegar: 2 }], 'no resumo das listas: as partes, quem e o que falta');
+    x = await hp.pedir('POST', '/separar-parte', { id: LP.id, parte: 1 }, { semSessao: true });
+    assert.strictEqual(x.st, 401);
+    for (const d of def0) defeitos.add(d); }
 
   /* ═══ X — (06/12, b3 2ª parte) FECHAR A 📦 CAIXA ABERTA ═══ */
   { Pres._zerar();
