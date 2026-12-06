@@ -1,0 +1,364 @@
+{
+ "origem": "(06/12, b3 2ª parte) a 📦 caixa aberta pela separação é fechada na hora: quantas tinha (só ela ou todas da posição), as que sobraram pra posição das soltas, a marca de volta na master — a lista e a tela só seguem depois",
+ "testes": [
+  "scripts/teste-galpao-separacao-rotas.js",
+  "scripts/teste-galpao-separacao.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a caixa sem a posição das soltas fecha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sobra > 0 && !para) return { ok: false, erro: 'bipe a posição pra onde vão as ' + sobra + ' que sobraram' };\n",
+   "para": ""
+  },
+  {
+   "nome": "e2 as soltas na mesma posição da caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sobra > 0 && para === endereco) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "e3 a caixa com menos do que saiu dela",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (n == null || n < r || n > MAX_POR_CAIXA)",
+   "para": "    if (n == null || n > MAX_POR_CAIXA)"
+  },
+  {
+   "nome": "e4 a posição já em caixas fechadas não é ja_fechada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pcIt && tem % pcIt === 0) return { ok: true, ja_fechada: true, por_caixa: pcIt, locais: locaisDe(d, k) };\n",
+   "para": ""
+  },
+  {
+   "nome": "e5 a posição que mudou fecha assim mesmo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!it || it.master === true || !sepEm || String(it.contado_em || '') > sepEm || !(fechadas >= 0) || !Number.isInteger(fechadas)) return",
+   "para": "    if (!it) return"
+  },
+  {
+   "nome": "e6 o ajuste ignora quantas a caixa tinha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const pcNovo = todas ? n : pc, total = fechadas * pcNovo + sobra, ajuste = total - tem;",
+   "para": "    const pcNovo = todas ? n : pc, total = tem, ajuste = 0;"
+  },
+  {
+   "nome": "e7 'todas' não muda as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const pcNovo = todas ? n : pc, total",
+   "para": "    const pcNovo = pc, total"
+  },
+  {
+   "nome": "e8 a solta entra numa master do produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (destino && destino.master === true) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "e9 a marca não volta na master",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (fechadas > 0) Object.assign(d.itens[endereco][k], { master: true, por_caixa: pcNovo });",
+   "para": "    if (false) Object.assign(d.itens[endereco][k], { master: true, por_caixa: pcNovo });"
+  },
+  {
+   "nome": "e10 a última conhecida não muda com 'todas'",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (todas) d.caixas[k] = { n: pcNovo, em: quando, quem };   /* (a última conhecida do produto: a tela traz preenchida) */\n",
+   "para": ""
+  },
+  {
+   "nome": "e11 a caixa vazia (a última) deixa o produto na posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    } else if (!total) {",
+   "para": "    } else if (false) {"
+  },
+  {
+   "nome": "e15 a última sem sobra não fica \"contado 0\"",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!locaisDe(d, k).length) d.zerados[k] = Object.assign({ sku: it.sku }, dadosDoProduto(d, k, null, it), { contado_em: quando, contado_por: quem, em: endereco }, contaDoZero({ defeito: false }));\n",
+   "para": ""
+  },
+  {
+   "nome": "e12 a repetição move de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const repete = envio ? jaFeito(d, envio, marca) : null;\n    if (repete) return repete;\n    const it = d.itens[endereco] && d.itens[endereco][k], tem = it ? it.qtd : 0;\n    const pcIt",
+   "para": "    const it = d.itens[endereco] && d.itens[endereco][k], tem = it ? it.qtd : 0;\n    const pcIt"
+  },
+  {
+   "nome": "e13 a caixa travada pela aprovação fecha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const marca = marcaDaCaixa(",
+   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    const marca = marcaDaCaixa("
+  },
+  {
+   "nome": "e14 sem o motivo do ajuste no Histórico",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "motivo: 'a caixa master aberta tinha ' + n + (todas ? ' (todas de ' + endereco + ')' : ''),",
+   "para": ""
+  },
+  {
+   "nome": "l1 a caixa aberta não segura a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))",
+   "para": "ln.pegar.every((p) => restaDe(p) === 0)"
+  },
+  {
+   "nome": "l2 a caixa fechada continua aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && restaDe(p) === 0 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa : 0);",
+   "para": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && restaDe(p) === 0 ? p.pegou % p.por_caixa : 0);"
+  },
+  {
+   "nome": "l3 a caixa aberta antes de pegar tudo da posição",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && restaDe(p) === 0 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa : 0);",
+   "para": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa : 0);"
+  },
+  {
+   "nome": "l4 a encerrada mostra a caixa aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        const t = ab ? caixaAbertaDe(p) : 0;",
+   "para": "        const t = caixaAbertaDe(p);"
+  },
+  {
+   "nome": "l5 a sugestão inclui a área de defeito",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      try { return ehDefeito(x.endereco) === false; } catch (e) { return false; }",
+   "para": "      return true;"
+  },
+  {
+   "nome": "l6 a sugestão inclui a posição da caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (x.endereco === menos || x.master === true) return false;",
+   "para": "      if (x.master === true) return false;"
+  },
+  {
+   "nome": "l7 a repetição depois de concluir é recusada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (p.caixa && o.envio && p.caixa.envio === o.envio) return Object.assign({ ok: true, repetido: true }, p.caixa, { lista: resumoDaLista(l) });\n",
+   "para": ""
+  },
+  {
+   "nome": "l8 a mudou não fecha o passo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!r.ok && !r.mudou) return",
+   "para": "    if (!r.ok) return"
+  },
+  {
+   "nome": "l9 a lista não guarda 'todas'",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "{ tinha: r.sobra + tirado, todas: o.todas === true, sobra: r.sobra, para: r.para }",
+   "para": "{ tinha: r.sobra + tirado, sobra: r.sobra, para: r.para }"
+  },
+  {
+   "nome": "r1 a solta na área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (def !== false) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito",
+   "para": "      if (def === null) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito"
+  },
+  {
+   "nome": "r2 a solta fora da planta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (fora) { json(res, 400, { ok: false, fora: true, erro: fora }); return true; }\n    }\n    const pessoa",
+   "para": "    }\n    const pessoa"
+  },
+  {
+   "nome": "r3 a posição com outra pessoa contando",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (oc.length) { json(res, 409, { ok: false, ocupada: oc, erro: oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ') + ' (contando)",
+   "para": "    if (false) { json(res, 409, { ok: false, ocupada: oc, erro: oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ') + ' (contando)"
+  },
+  {
+   "nome": "r4 só a das soltas é conferida (a da caixa não)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "cods = [ps.codigo].concat(para && para !== ps.codigo ? [para] : []);",
+   "para": "cods = para ? [para] : [];"
+  },
+  {
+   "nome": "r5 a localização no Bling não sobe",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (r.sobra > 0 || !r.fechadas) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "r6 a localização sobe sem mudar posição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (r.sobra > 0 || !r.fechadas) {",
+   "para": "    if (true) {"
+  },
+  {
+   "nome": "r7 a planta que não lê não para",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes', '/separar-caixa']",
+   "para": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes']"
+  },
+  {
+   "nome": "r8 a repetição sobe de novo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!r.ok || r.repetido || r.ja_fechada || r.mudou) return responder(res, r);",
+   "para": "    if (!r.ok || r.ja_fechada || r.mudou) return responder(res, r);"
+  },
+  {
+   "nome": "t1 a caixa aberta não segura a tela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (caixaPendente()) mostrarCaixa();   /* (06/12: a caixa aberta segura a tela — a posição e o produto esperam) */\n  else { fecharCaixaTela(); if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); } }",
+   "para": "  { fecharCaixaTela(); if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); } }"
+  },
+  {
+   "nome": "t2 o ← Listas sai com a caixa aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (a === 'voltar' && segurarNaCaixa()) return;",
+   "para": ""
+  },
+  {
+   "nome": "t3 o voltar do celular sai com a caixa aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const t = travaDoSemResposta(), c = alvo < 1 && caixaPendente();",
+   "para": "const t = travaDoSemResposta(), c = null;"
+  },
+  {
+   "nome": "t4 sem resposta, outro envio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!cx.envio || cx.mandado !== ped) {",
+   "para": "  if (true) {"
+  },
+  {
+   "nome": "t5 a recusa repete o envio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (!semSaber && cx) { cx.envio = null; cx.mandado = null; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t6 a lista que não gravou perde o passo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (!r.lista_sem_gravar) cx = null;",
+   "para": "    cx = null;"
+  },
+  {
+   "nome": "t7 a caixa com menos do que saiu dela passa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!(n >= t)) {",
+   "para": "  if (!(n >= 0)) {"
+  },
+  {
+   "nome": "t8 'todas' vai como só esta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (a === 'cx-todas') caixaOutra(true);",
+   "para": "  else if (a === 'cx-todas') caixaOutra(false);"
+  },
+  {
+   "nome": "t9 o último bipe manda pra próxima posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (caixaPendente()) { dizer('msgBipe', aviso + ' · agora feche a 📦 caixa aberta', tipo); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "t10 sem sobra pede a posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('campoSolta').hidden = !(cx.passo === 'levar' && cx.tinha - t > 0);",
+   "para": "  $('campoSolta').hidden = !(cx.passo === 'levar');"
+  },
+  {
+   "nome": "t11 o 📷 das soltas apagado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('bipe').setAttribute('data-vez', $('campoSolta').hidden ? 'cx' : 'solta');",
+   "para": "  $('bipe').setAttribute('data-vez', 'cx');"
+  },
+  {
+   "nome": "t12 na lista, a caixa aberta já é o verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const tudo = !p.resta && !p.falta && p.pegou >= p.qtd && !p.caixa_aberta;",
+   "para": "    const tudo = !p.resta && !p.falta && p.pegou >= p.qtd;"
+  },
+  {
+   "nome": "t13 a etiqueta de outra posição passa com a caixa aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (segurarNaCaixa()) return;   /* (06/12: a caixa aberta antes de outra posição) */",
+   "para": ""
+  },
+  {
+   "nome": "c1 (Codex #1156) a posição mexida depois do bipe fecha assim mesmo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || !sepEm || String(it.contado_em || '') > sepEm || !(fechadas",
+   "para": " || !(fechadas"
+  },
+  {
+   "nome": "c2 (Codex #1156) a posição vazia sem a foto do Bling",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        z.push(Object.assign({ endereco }, copia(it.ref), contaDoZero({ defeito: false })));\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 (Codex #1156) as outras listas não contam as caixas novas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (pcAgora) { p.por_caixa = pcAgora; for (const q of outras) if (!q.pegou) q.por_caixa = pcAgora; }",
+   "para": "    if (pcAgora) { p.por_caixa = pcAgora; }"
+  },
+  {
+   "nome": "c4 (Codex #1156) 'todas' com outra lista já tirando dali",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (o.todas === true && outras.some((q) => q.pegou > 0)) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "c5 (Codex #1156) a outra lista que nem começou recusa o 'todas'",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "outras.some((q) => q.pegou > 0)",
+   "para": "outras.some((q) => q.pegou >= 0)"
+  },
+  {
+   "nome": "c6 (Codex #1156) a lista que não gravou responde a nova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!gravar(d, agora)) return Object.assign(feito, { lista: antes,",
+   "para": "    if (!gravar(d, agora)) return Object.assign(feito, { lista: resumoDaLista(l),"
+  },
+  {
+   "nome": "c7 (Codex #1156) a hora do primeiro bipe, não a do último",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "e && typeof e.em === 'string' && e.em > m ? e.em : m",
+   "para": "e && typeof e.em === 'string' && !m ? e.em : m"
+  },
+  {
+   "nome": "c8 (Codex #1156) a caixa aberta depois de uma fechada não espera",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa",
+   "para": "(p.caixa ? 0 : p.pegou) % p.por_caixa"
+  },
+  {
+   "nome": "c9 (Codex #1156) a lista não fica com as caixas de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (pcAgora) { p.por_caixa = pcAgora; for (const q of outras)",
+   "para": "    if (pcAgora) { for (const q of outras)"
+  },
+  {
+   "nome": "c10 (Codex #1156) a posição passa do teto com a caixa maior",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (total > MAX_QTD) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "c11 (Codex #1156, 3ª) a lista feita com a caixa aberta (sem as peças por caixa) não é acertada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (q.endereco === p.endereco && restaDe(q) > 0) outras.push(q);",
+   "para": "if (q.endereco === p.endereco && q.por_caixa && restaDe(q) > 0) outras.push(q);"
+  },
+  {
+   "nome": "c12 (Codex #1156, 3ª) a posição já fechada (ja_fechada) não acerta as outras listas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(r.ja_fechada || r.fechadas > 0) ? r.por_caixa : null;",
+   "para": "(r.fechadas > 0) ? r.por_caixa : null;"
+  },
+  {
+   "nome": "c13 a lista que já começou a tirar dali tem as caixas trocadas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const q of outras) if (!q.pegou) q.por_caixa = pcAgora;",
+   "para": "for (const q of outras) q.por_caixa = pcAgora;"
+  },
+  {
+   "nome": "c14 a posição já fechada não diz as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return { ok: true, ja_fechada: true, por_caixa: pcIt, locais: locaisDe(d, k) };",
+   "para": "return { ok: true, ja_fechada: true, locais: locaisDe(d, k) };"
+  }
+ ]
+}

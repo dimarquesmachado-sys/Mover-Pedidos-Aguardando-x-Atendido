@@ -14,8 +14,8 @@
   {
    "nome": "s2 a separação repetida tira de novo",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (repete) return repete;\n    const it = d.itens[endereco]",
-   "para": "    const it = d.itens[endereco]"
+   "de": "    if (repete) return repete;\n    const it = d.itens[endereco] && d.itens[endereco][k], tem = it ? it.qtd : 0;\n    if (q > tem)",
+   "para": "    const it = d.itens[endereco] && d.itens[endereco][k], tem = it ? it.qtd : 0;\n    if (q > tem)"
   },
   {
    "nome": "s3 a separação entra como contagem comum",
@@ -110,7 +110,7 @@
   {
    "nome": "g12 a lista nunca conclui",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (l.linhas.every((ln) => ln.pegar.every((p) => restaDe(p) === 0)))",
+   "de": "if (l.linhas.every((ln) => ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
    "para": "if (false)"
   },
   {
@@ -482,8 +482,8 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const ln of r.linhas) { delete ln.por_pedido; for",
-   "para": "    for (const ln of r.linhas) { for"
+   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      for",
+   "para": "    for (const ln of r.linhas) {\n      for"
   },
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",

@@ -371,8 +371,8 @@
   {
    "nome": "e34 o lançamento do mover não vai na resposta",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 03/12 — JUNTAR",
-   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });\n  }\n\n  /* 03/12 — JUNTAR"
+   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 06/12 — A 📦 CAIXA ABERTA PELA SEPARAÇÃO",
+   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });\n  }\n\n  /* 06/12 — A 📦 CAIXA ABERTA PELA SEPARAÇÃO"
   },
   {
    "nome": "e35 a linha do mover com as quantidades do destino na origem",

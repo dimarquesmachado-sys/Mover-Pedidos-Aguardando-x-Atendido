@@ -17,8 +17,8 @@
   {
    "nome": "v2 o envio não é guardado com o movimento",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (envio) guardarEnvio(d, envio, quando, marca, k,",
-   "para": "    if (false) guardarEnvio(d, envio, quando, marca, k,"
+   "de": "    if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento:",
+   "para": "    if (false) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento:"
   },
   {
    "nome": "v3 o mesmo envio pra outro movimento passa",

@@ -20,7 +20,9 @@
      I. (06/12) o que faltou de uma lista ENCERRADA volta na próxima: dos pedidos dela ainda na fila, o que não foi bipado (o
         pego serve primeiro a quem já saiu), nunca o que ficou sem posição; o marketplace; cancelar a nova solta o resto de novo;
         a encerrada da nova também devolve (a corrente);
-     J. (06/12) o que as listas já tiraram pros pedidos que ainda estão na fila (separadoDaFila — a aprovação desconta). */
+     J. (06/12) o que as listas já tiraram pros pedidos que ainda estão na fila (separadoDaFila — a aprovação desconta);
+     X. (06/12, b3 2ª parte) a 📦 CAIXA ABERTA pela lista é fechada na hora: quantas tinha (só ela, ou todas da posição), as
+        que sobraram pra posição das soltas, a marca de volta na master — e a lista só conclui depois. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -729,4 +731,222 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     [false, false, 500, '{ quebrado'], 'nada foi gravado por cima');
   assert.throws(() => GS.criar({ arquivo: ruim, estoque: e }), /falta/); }
 
-console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente) e o arquivo ilegível');
+/* ═══ X — (06/12, b3 2ª parte) A 📦 CAIXA ABERTA É FECHADA NA HORA. O dono: "abrir uma, separar o necessário, dizer pra onde vão
+   as peças que sobraram (a posição de unidade solta daquele produto), e a master vazia sai. Nunca deixar uma caixa master
+   semiaberta"; e a caixa que veio com outra quantidade: "pergunta pro estoquista confirmar se só aquela que mudou ou se todas da
+   posição também mudam" ═══ */
+{ let n = 0;
+  const novo = () => { n++; const eX = GE.criar({ arquivo: path.join(dir, 'x' + n + '-estoque.json') }); return { eX, sX: GS.criar({ arquivo: path.join(dir, 'x' + n + '-separacao.json'), estoque: eX, ehDefeito }), arqX: path.join(dir, 'x' + n + '-separacao.json'), arqEX: path.join(dir, 'x' + n + '-estoque.json') }; };
+  const contar = (eX, end, q, pc) => ok(eX.definir(Object.assign({ endereco: end, sku: 'CXA', qtd: q, quem: 'joao', agora: agora() }, pc ? { master: true, por_caixa: pc } : { master: false })));
+  const lista = (sX, q) => ok(sX.criarLista({ pedidos: [ped(1800 + (++n), [{ sku: 'CXA', qtd: q }])], quem: 'ana', agora: agora() })).lista;
+  const bip = (sX, L, end, q) => ok(sX.bipar({ id: L.id, endereco: end, sku: 'CXA', qtd: q, envio: 'bip-cxa-' + String(++n).padStart(4, '0'), quem: 'ana', agora: agora() }));
+  const fechar = (sX, L, o) => sX.fecharCaixa(Object.assign({ id: L.id, endereco: 'X-01-01-02', sku: 'CXA', quem: 'ana', agora: agora() }, o));
+  const onde = (eX) => eX.ondeEsta('CXA').locais.map((l) => l.endereco + ':' + l.qtd + (l.master ? '📦' + l.por_caixa : ''));
+  /* 7, com 4 soltas e caixas de 10: as 4 soltas e 3 de uma caixa aberta */
+  let { eX, sX, arqX } = novo();
+  contar(eX, 'X-01-01-01', 4); contar(eX, 'X-01-01-02', 30, 10);
+  let L = lista(sX, 7);
+  bip(sX, L, 'X-01-01-01', 4);
+  r = bip(sX, L, 'X-01-01-02', 2);
+  assert.deepStrictEqual([r.lista.caixas_abertas, r.lista.linhas[0].pegar[1].caixa_aberta, r.lista.linhas[0].pegar[1].resta], [0, undefined, 1], 'falta separar dela: a caixa ainda não espera ser fechada');
+  r = bip(sX, L, 'X-01-01-02', 1);
+  assert.deepStrictEqual([r.lista.estado, r.lista.a_pegar, r.lista.caixas_abertas, r.lista.linhas[0].pegar[1].caixa_aberta, onde(eX)],
+    ['aberta', 0, 1, { tirado: 3, por_caixa: 10, soltas: [] }, ['X-01-01-02:27']], 'tudo pego, mas a caixa aberta segura a lista (a posição sem a marca: 27)');
+  /* o que não fecha: sem a posição das soltas, a mesma posição, a caixa com menos do que saiu dela, a posição que não abriu caixa */
+  assert.deepStrictEqual([fechar(sX, L, { tinha: 10 }), fechar(sX, L, { tinha: 10, para: 'X-01-01-02' }), fechar(sX, L, { tinha: 2, para: 'X-01-01-01' }), fechar(sX, L, { endereco: 'X-01-01-01', tinha: 10, para: 'X-01-01-03' })].map((x) => [x.ok, x.erro]),
+    [[false, 'bipe a posição pra onde vão as 7 que sobraram'], [false, 'as que sobraram não ficam em X-01-01-02 (lá fica só caixa fechada) — leve pra posição das soltas'],
+      [false, 'a caixa tinha quantas? (pelo menos as 3 que saíram dela)'], [false, 'a lista não abriu caixa em X-01-01-01']]);
+  assert.deepStrictEqual(onde(eX), ['X-01-01-02:27'], 'nada mudou');
+  /* a caixa tinha 10: as 7 vão pras soltas, a master volta a ser 2 caixas fechadas, e a lista conclui */
+  r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-01', envio: 'cx-fecha-0001' }));
+  assert.deepStrictEqual([r.fechadas, r.por_caixa, r.sobra, r.para, r.ajuste, r.lista.estado, r.lista.caixas_abertas, onde(eX)],
+    [2, 10, 7, 'X-01-01-01', 0, 'concluida', 0, ['X-01-01-01:7', 'X-01-01-02:20📦10']]);
+  { const c = JSON.parse(fs.readFileSync(arqX, 'utf8')).listas[L.id].linhas[0].pegar[1].caixa;
+    assert.deepStrictEqual([c.tinha, c.todas, c.sobra, c.para, c.quem], [10, false, 7, 'X-01-01-01', 'ana'], 'a lista guarda como fechou'); }
+  { const h = eX.historico({}).linhas[0];
+    assert.deepStrictEqual([h.tipo, h.qtd, h.motivo, h.celulas], ['mover', 7, 'sobra da caixa master aberta', [{ endereco: 'X-01-01-02', antes: 27, depois: 20 }, { endereco: 'X-01-01-01', antes: 0, depois: 7 }]], 'o 🕘 Histórico'); }
+  /* a repetição (a resposta se perdeu): o de antes, sem mover de novo; a caixa fechada não fecha de novo */
+  r = eX.fecharCaixa({ endereco: 'X-01-01-02', sku: 'CXA', tirado: 3, por_caixa: 10, tinha: 10, para: 'X-01-01-01', envio: 'cx-fecha-0001', quem: 'ana', agora: agora() });
+  assert.deepStrictEqual([r.ok, r.repetido, r.sobra, onde(eX)], [true, true, 7, ['X-01-01-01:7', 'X-01-01-02:20📦10']]);
+  assert.strictEqual(fechar(sX, L, { tinha: 10, para: 'X-01-01-01' }).erro, 'essa lista já foi concluída', 'a lista concluiu');
+  /* SÓ ESTA caixa tinha 12 (as fechadas continuam 10): a posição ganha as 2 a mais (o ajuste, no 🕘 Histórico) e as 9 vão pras soltas */
+  ({ eX, sX, arqX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  r = ok(fechar(sX, L, { tinha: 12, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.fechadas, r.por_caixa, r.sobra, r.ajuste, onde(eX), eX.caixaDe('CXA').por_caixa], [2, 10, 9, 2, ['X-01-01-02:20📦10', 'X-01-01-05:9'], 10]);
+  { const [mv, aj] = eX.historico({}).linhas;
+    assert.deepStrictEqual([aj.tipo, aj.motivo, aj.celulas, mv.tipo, mv.celulas], ['contagem', 'a caixa master aberta tinha 12', [{ endereco: 'X-01-01-02', antes: 27, depois: 29 }],
+      'mover', [{ endereco: 'X-01-01-02', antes: 29, depois: 20 }, { endereco: 'X-01-01-05', antes: 0, depois: 9 }]]); }
+  /* TODAS as caixas da posição têm 12: as peças por caixa da posição (e a última conhecida do produto) viram 12, o total muda */
+  ({ eX, sX, arqX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  r = ok(fechar(sX, L, { tinha: 12, todas: true, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.fechadas, r.por_caixa, r.sobra, r.ajuste, onde(eX), eX.caixaDe('CXA').por_caixa], [2, 12, 9, 6, ['X-01-01-02:24📦12', 'X-01-01-05:9'], 12]);
+  assert.strictEqual(eX.historico({}).linhas[1].motivo, 'a caixa master aberta tinha 12 (todas de X-01-01-02)');
+  assert.deepStrictEqual([r.lista.linhas[0].pegar[0].por_caixa, r.lista.linhas[0].pegar[0].caixa.pegou], [12, 3], '(Codex #1156) a posição na lista com as caixas de agora, e o que já tinha saído quando fechou');
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(arqX, 'utf8')).listas[L.id].linhas[0].pegar[0].caixa.todas, true);
+  /* a caixa tinha só as que saíram: não sobra nada (sem posição pra levar), a posição perde as que contava a mais */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  r = ok(fechar(sX, L, { tinha: 3 }));
+  assert.deepStrictEqual([r.fechadas, r.sobra, r.para, r.ajuste, r.lista.estado, onde(eX)], [2, 0, null, -7, 'concluida', ['X-01-01-02:20📦10']]);
+  /* a caixa aberta era a ÚLTIMA: a posição fica sem o produto (a master vazia sai) */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 10, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.fechadas, r.sobra, onde(eX)], [0, 7, ['X-01-01-05:7']]);
+  let arqEX;
+  ({ eX, sX, arqEX } = novo());
+  contar(eX, 'X-01-01-02', 10, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  r = ok(fechar(sX, L, { tinha: 3 }));
+  { const cru = JSON.parse(fs.readFileSync(arqEX, 'utf8'));
+    assert.deepStrictEqual([r.fechadas, r.sobra, onde(eX), cru.itens['X-01-01-02'], cru.zerados.CXA && cru.zerados.CXA.em], [0, 0, [], undefined, 'X-01-01-02'], 'a última, sem sobra: a posição fica sem o produto — "contado 0"');
+    /* (Codex #1156) e a foto do Bling dela fica (a do último bipe), como a da separação que esvazia: a aprovação aceita o zero */
+    assert.deepStrictEqual([cru.refZero.CXA.length, cru.refZero.CXA[0].endereco, cru.refZero.CXA[0].defeito, !!cru.refZero.CXA[0].id], [1, 'X-01-01-02', false, true]);
+    const pr = eX.resumo().produtos.find((x) => x.chave === 'CXA' || x.sku === 'CXA');
+    assert.deepStrictEqual([pr.total, pr.refs.length > 0], [0, true], 'no resumo: zero, com a foto'); }
+  /* a posição das soltas que é de 📦 caixa master fechada do produto: não (juntar solta com caixa fechada) */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10); contar(eX, 'X-01-01-06', 20, 10);
+  L = lista(sX, 13);
+  assert.deepStrictEqual(L.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd), ['X-01-01-06:13'], '(1 caixa inteira e 3 de uma aberta, da que tem menos)');
+  bip(sX, L, 'X-01-01-06', 13);
+  r = fechar(sX, L, { endereco: 'X-01-01-06', tinha: 10, para: 'X-01-01-02' });
+  assert.deepStrictEqual([r.ok, r.erro], [false, 'X-01-01-02 é de 📦 caixa master fechada desse produto — leve as soltas pra posição das soltas']);
+  /* a posição CONTADA DE NOVO depois do bipe: com a marca (já em caixas fechadas) → fecha o passo sem mexer; sem fechar a conta
+     (contada, mexida) → `mudou`, fecha o passo com o aviso — quem contou depois manda */
+  contar(eX, 'X-01-01-06', 10, 10);
+  r = ok(fechar(sX, L, { endereco: 'X-01-01-06', tinha: 10, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.ja_fechada, r.lista.estado, onde(eX)], [true, 'concluida', ['X-01-01-02:30📦10', 'X-01-01-06:10📦10']]);
+  ({ eX, sX, arqX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  contar(eX, 'X-01-01-02', 24);
+  r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.mudou, /foi contada ou mexida depois da separação \(tem 24\)/.test(r.aviso), r.lista.estado, onde(eX), JSON.parse(fs.readFileSync(arqX, 'utf8')).listas[L.id].linhas[0].pegar[0].caixa.mudou],
+    [true, true, 'concluida', ['X-01-01-02:24'], true]);
+  /* (Codex #1156) a recontagem (ou o ➡️ Mover) DEPOIS do bipe que ainda fecha a conta de caixas: também `mudou` — 37 soltas
+     contadas não viram 3 caixas e uma aberta */
+  for (const mexer of [(eY) => contar(eY, 'X-01-01-02', 37), (eY) => { contar(eY, 'X-01-01-08', 10); ok(eY.mover({ de: 'X-01-01-08', para: 'X-01-01-02', sku: 'CXA', qtd: 10, quem: 'joao', agora: agora() })); }]) {
+    ({ eX, sX } = novo());
+    contar(eX, 'X-01-01-02', 30, 10);
+    L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+    mexer(eX);
+    const antesDele = onde(eX);
+    r = ok(fechar(sX, L, { tinha: 12, todas: true, para: 'X-01-01-05' }));
+    assert.deepStrictEqual([r.mudou, r.lista.estado, onde(eX), eX.caixaDe('CXA').por_caixa], [true, 'concluida', antesDele, 10], 'mexida depois do bipe: nada muda');
+  }
+  /* (Codex #1156) TODAS as caixas com outra quantidade e outra lista que vai tirar da mesma posição: a que ainda não tirou nada
+     passa a contar as caixas novas (e fecha a caixa que ela abrir); a que já começou a tirar de lá recusa o "todas" */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  const LB = lista(sX, 10);
+  L = lista(sX, 3);
+  assert.deepStrictEqual([LB.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + '/' + p.por_caixa), L.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd)], [['X-01-01-02:10/10'], ['X-01-01-02:3']]);
+  bip(sX, L, 'X-01-01-02', 3);
+  r = ok(fechar(sX, L, { tinha: 12, todas: true, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([onde(eX), sX.ver({ id: LB.id }).lista.linhas[0].pegar[0].por_caixa], [['X-01-01-02:24📦12', 'X-01-01-05:9'], 12], 'a outra lista: as caixas de 12');
+  r = bip(sX, LB, 'X-01-01-02', 10);
+  assert.deepStrictEqual([r.lista.estado, r.lista.linhas[0].pegar[0].caixa_aberta && r.lista.linhas[0].pegar[0].caixa_aberta.tirado], ['aberta', 10], 'ela abriu uma caixa de 12: a caixa dela espera ser fechada');
+  r = ok(fechar(sX, LB, { tinha: 12, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.sobra, r.lista.estado, onde(eX)], [2, 'concluida', ['X-01-01-02:12📦12', 'X-01-01-05:11']]);
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  const LC = lista(sX, 20);
+  L = lista(sX, 3);
+  bip(sX, LC, 'X-01-01-02', 10);
+  bip(sX, L, 'X-01-01-02', 3);
+  r = fechar(sX, L, { tinha: 12, todas: true, para: 'X-01-01-05' });
+  assert.deepStrictEqual([r.ok, r.st, r.erro, onde(eX)], [false, 409, 'outra lista está separando CXA de X-01-01-02 agora — toque em "Só esta era diferente" (as outras caixas ficam como estão)', ['X-01-01-02:17']]);
+  r = ok(fechar(sX, L, { tinha: 12, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.por_caixa, onde(eX), sX.ver({ id: LC.id }).lista.linhas[0].pegar[0].por_caixa], [10, ['X-01-01-02:10📦10', 'X-01-01-05:9'], 10], 'só esta: a outra lista como estava');
+  /* a sugestão: as posições de unidade solta do produto, fora a da caixa e a área de defeito */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10); contar(eX, 'X-01-01-04', 1); contar(eX, 'J-13-01-01', 2);
+  L = lista(sX, 4);
+  bip(sX, L, 'X-01-01-04', 1); r = bip(sX, L, 'X-01-01-02', 3);
+  assert.deepStrictEqual(r.lista.linhas[0].pegar.map((p) => p.caixa_aberta && p.caixa_aberta.soltas), [undefined, []], 'a solta que esvaziou não é sugestão; a de defeito nunca');
+  contar(eX, 'X-01-01-07', 5);
+  assert.deepStrictEqual(sX.ver({ id: L.id }).lista.linhas[0].pegar[1].caixa_aberta.soltas, ['X-01-01-07']);
+  /* ENCERRAR com a caixa aberta: a lista encerrada não tem mais o passo */
+  r = ok(sX.encerrar({ id: L.id, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.caixas_abertas, r.lista.linhas[0].pegar[1].caixa_aberta, fechar(sX, L, { tinha: 10, para: 'X-01-01-07' }).ok], [0, undefined, false]);
+  /* a contagem fechou e a LISTA não gravou: o aviso, e o passo continua; de novo, com o mesmo envio, a lista grava (não move duas vezes) */
+  ({ eX, sX, arqX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  { const real = fs.writeFileSync;
+    let falhar = 0;
+    fs.writeFileSync = function (f, ...resto) { if (falhar && String(f).startsWith(arqX + '.tmp-')) { falhar--; throw new Error('disco cheio'); } return real.call(fs, f, ...resto); };
+    try {
+      falhar = 1;
+      r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05', envio: 'cx-fecha-0002' }));
+      assert.deepStrictEqual([r.lista_sem_gravar, /não gravou/.test(r.aviso), r.lista.caixas_abertas, r.lista.estado, sX.ver({ id: L.id }).lista.caixas_abertas, onde(eX)], [true, true, 1, 'aberta', 1, ['X-01-01-02:20📦10', 'X-01-01-05:7']],
+        '(Codex #1156) a resposta é a lista como ficou no arquivo: o passo continua');
+      r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05', envio: 'cx-fecha-0002' }));
+      assert.deepStrictEqual([r.repetido, r.lista.estado, onde(eX)], [true, 'concluida', ['X-01-01-02:20📦10', 'X-01-01-05:7']]);
+    } finally { fs.writeFileSync = real; } }
+  /* (Codex #1156) o "não tem aqui" de outra posição que manda mais pra posição da caixa JÁ fechada: o que sai depois abre outra
+     caixa, que também espera ser fechada (a conta é do que foi tirado depois da última) */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10); contar(eX, 'X-01-01-04', 2);
+  L = lista(sX, 15);
+  assert.deepStrictEqual(L.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd), ['X-01-01-02:13', 'X-01-01-04:2']);
+  bip(sX, L, 'X-01-01-02', 13);
+  r = ok(fechar(sX, L, { tinha: 3 }));
+  assert.deepStrictEqual([r.sobra, r.lista.estado, onde(eX)], [0, 'aberta', ['X-01-01-02:10📦10', 'X-01-01-04:2']]);
+  r = ok(sX.naoTem({ id: L.id, endereco: 'X-01-01-04', sku: 'CXA', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.linhas[0].pegar[0].qtd, r.lista.linhas[0].pegar[0].resta, r.lista.caixas_abertas], [15, 2, 0], 'os 2 vieram pra posição da caixa');
+  r = bip(sX, L, 'X-01-01-02', 2);
+  assert.deepStrictEqual([r.lista.estado, r.lista.caixas_abertas, r.lista.linhas[0].pegar[0].caixa_aberta && r.lista.linhas[0].pegar[0].caixa_aberta.tirado, onde(eX)],
+    ['aberta', 1, 2, ['X-01-01-02:8', 'X-01-01-04:2']], 'abriu outra caixa: espera ser fechada');
+  r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.fechadas, r.sobra, r.lista.estado, onde(eX)], [0, 8, 'concluida', ['X-01-01-04:2', 'X-01-01-05:8']]);
+  /* (Codex #1156, 3ª) a lista feita com a caixa aberta (a posição sem a marca: tomada por solta) passa a contar as caixas quando
+     a marca volta — a caixa que ela abrir também espera ser fechada. Também quando a posição já tinha sido contada com a marca
+     (`ja_fechada`) */
+  for (const jaFechada of [false, true]) {
+    ({ eX, sX } = novo());
+    contar(eX, 'X-01-01-02', 30, 10);
+    L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+    const LD = lista(sX, 3);
+    assert.deepStrictEqual(LD.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + '/' + (p.por_caixa || '-')), ['X-01-01-02:3/-'], '(feita com a caixa aberta: sem as peças por caixa)');
+    if (jaFechada) contar(eX, 'X-01-01-02', 20, 10);
+    r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+    assert.deepStrictEqual([!!r.ja_fechada, sX.ver({ id: LD.id }).lista.linhas[0].pegar[0].por_caixa], [jaFechada, 10], 'a outra lista: as caixas de agora');
+    r = bip(sX, LD, 'X-01-01-02', 3);
+    assert.deepStrictEqual([r.lista.estado, r.lista.caixas_abertas, r.lista.linhas[0].pegar[0].caixa_aberta && r.lista.linhas[0].pegar[0].caixa_aberta.tirado], ['aberta', 1, 3], 'a caixa que ela abriu espera ser fechada');
+    r = ok(fechar(sX, LD, { tinha: 10, para: 'X-01-01-05' }));
+    assert.deepStrictEqual([r.lista.estado, onde(eX)], ['concluida', jaFechada ? ['X-01-01-02:10📦10', 'X-01-01-05:7'] : ['X-01-01-02:10📦10', 'X-01-01-05:14']]);
+  }
+  /* a lista que JÁ começou a tirar dali fica com as caixas dela (as que ela pegou eram as de antes) — mesmo com a posição
+     contada de novo com outras caixas */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  const LE = lista(sX, 20);
+  L = lista(sX, 3);
+  bip(sX, LE, 'X-01-01-02', 10); bip(sX, L, 'X-01-01-02', 3);
+  contar(eX, 'X-01-01-02', 12, 12);
+  r = ok(fechar(sX, L, { tinha: 10, para: 'X-01-01-05' }));
+  assert.deepStrictEqual([r.ja_fechada, r.lista.linhas[0].pegar[0].por_caixa, sX.ver({ id: LE.id }).lista.linhas[0].pegar[0].por_caixa], [true, 12, 10]);
+  /* (Codex #1156) a posição não passa do teto com a caixa maior ("todas") */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 999990, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  r = fechar(sX, L, { tinha: 12, todas: true, para: 'X-01-01-05' });
+  assert.deepStrictEqual([r.ok, r.erro, onde(eX)], [false, 'a quantidade em X-01-01-02 passaria de 999999 — confira a quantidade da caixa', ['X-01-01-02:999987']]);
+  /* a caixa travada pela aprovação: nada muda */
+  ({ eX, sX } = novo());
+  contar(eX, 'X-01-01-02', 30, 10);
+  L = lista(sX, 3); bip(sX, L, 'X-01-01-02', 3);
+  assert.strictEqual(eX.travar('CXA'), true);
+  r = fechar(sX, L, { tinha: 10, para: 'X-01-01-05' });
+  eX.soltar('CXA');
+  assert.deepStrictEqual([r.ok, r.travado, r.st, onde(eX)], [false, true, 409, ['X-01-01-02:27']]); }
+
+console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente), a 📦 caixa aberta fechada na hora (só ela ou todas da posição, as soltas na posição delas, a lista conclui depois) e o arquivo ilegível');

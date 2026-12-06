@@ -16,7 +16,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · ✅ (b2'') a lista do que foi contado sem a resposta #1146 · ✅ (b3, 1ª parte) a lista manda a caixa fechada inteira #1147 · ⬜ (b3, 2ª parte) pra onde vão as que sobram da caixa aberta e "a caixa veio com outra quantidade" |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · ✅ (b2'') a lista do que foi contado sem a resposta #1146 · ✅ (b3, 1ª parte) a lista manda a caixa fechada inteira #1147 · ✅ (b3, 2ª parte) a caixa aberta é fechada na hora: quantas tinha (só ela ou todas da posição) e as que sobram pra posição das soltas |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
@@ -81,8 +81,14 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     só no que sobrar, uma só, com a tela dizendo pra onde vão as que sobram e o botão "a caixa veio com outra quantidade".
     ✅ Primeira parte (#1147): a lista manda as 📦 caixas fechadas inteiras (a master com as peças por caixa), a solta no resto e só
     então abrir uma caixa (a posição que cobre o resto de uma vez antes); a tela diz em cada posição "📦 1 caixa fechada de 10"
-    ou "📦 2 fechadas de 10 + abrir 1 e tirar 5". ⬜ Segunda: pra onde levar as que sobram da caixa aberta (registrado no WMS) e
-    o botão "a caixa veio com outra quantidade".
+    ou "📦 2 fechadas de 10 + abrir 1 e tirar 5". ✅ Segunda (06/12): a caixa aberta pela lista é fechada na hora. Com a posição
+    toda pega, a tela fica na caixa (outra posição, as listas e o voltar não vão; encerrar vai) e pergunta: a caixa tinha as peças
+    por caixa? Não → quantas tinha, e (o dono, 06/12: "pergunta pro estoquista confirmar se só aquela que mudou ou se todas da
+    posição também mudam") se só ela ou todas as fechadas da posição. Depois, as que sobraram vão pra posição das soltas (a tela
+    sugere uma de unidade solta do produto; ele bipa a etiqueta de onde deixou — estoque bom, na planta, sem outra pessoa
+    contando, nunca a da caixa nem outra master do produto); sem sobra, a caixa vazia sai. Numa gravação: a posição fica com as
+    fechadas que restam e a marca 📦 volta (com as peças por caixa de agora); a diferença que a caixa trouxe é um ajuste da
+    posição, com o motivo no 🕘 Histórico (não é recontagem); as soltas entram como ➡️ Mover. A lista só conclui depois.
 
 ## O que o dono decidiu (com data)
 
