@@ -16,12 +16,30 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
-| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · 🔄 (b2'') a lista do que foi contado sem a resposta · ⬜ (b3) a separação com a caixa fechada inteira, abrir uma só e pra onde vão as que sobram |
+| 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · ✅ (b2'') a lista do que foi contado sem a resposta #1146 · ✅ (b3, 1ª parte) a lista manda a caixa fechada inteira #1147 · ⬜ (b3, 2ª parte) pra onde vão as que sobram da caixa aberta e "a caixa veio com outra quantidade" |
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ⬜ |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
+| 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ⬜ |
+| 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | ⬜ |
+| 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ⬜ |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
+- **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
+  carrinho de picking, colocar caixas, etiqueto cada caixa com um código, e vc poderá atribuir cada pedido e seus produtos a
+  uma caixa". Hoje a lista soma por produto (uma "onda", na ordem de andar) e quem junta cada pedido é a conferência do
+  checkout; com o carrinho, a peça já vai pra caixa do pedido dela — um pedido com peça na A1 e no prédio D5 termina na
+  mesma caixa.
+- **Dividir a lista** (passo 9, 06/12): "E quando tiver 2 estoquistas bipando, dá pra criar lista de separação por estoquista?
+  O sistema vê metade pra um, tipo rua A pro Adriano, e metade pra outro pegar na rua B e rua C?"; e, depois: "Dividir a lista
+  em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra cada um no começo do dia ir pegando um pouco. Mas isso mais pra
+  frente". Hoje cada um cria a sua (o pedido entra numa lista só; dá pra separar pelo filtro de marketplace); a conferência do
+  checkout junta cada pedido no fim, como já é.
+- **Tarefas pendentes do estoquista** (passo 8, 05/12): "é bom termos um botão de tarefas pendentes no checkout pro
+  estoquista, e q sempre q fique sem pedidos na tela ou no fim do dia, algum racional pra pensarmos, aparecer pro estoquista
+  se mexer e agilizar aquela tarefa, acabando com ociosidade dele. Seja pra recontar, seja pra movimentar algo, onde fique
+  dando avisos e tarefas pra ele fazer e não esquecer, cobrando com um confirmado assim q ele procede". O que já gera
+  tarefa hoje, sem esse lugar: a posição do "não tem aqui" (recontar) e a 📦 caixa master pendente.
 - **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
   identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
   medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
@@ -57,7 +75,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     caixa fechada com 10, e no fim deixar 3 na posição das soltas"; "Mas se tivesse 20 soltas, aí pegava das 20 soltas". Ou
     seja: a solta cobre tudo → só a solta; não cobre → as caixas fechadas inteiras que couberem e a solta no resto; abrir caixa
     só no que sobrar, uma só, com a tela dizendo pra onde vão as que sobram e o botão "a caixa veio com outra quantidade".
-    🔄 Primeira parte: a lista manda as 📦 caixas fechadas inteiras (a master com as peças por caixa), a solta no resto e só
+    ✅ Primeira parte (#1147): a lista manda as 📦 caixas fechadas inteiras (a master com as peças por caixa), a solta no resto e só
     então abrir uma caixa (a posição que cobre o resto de uma vez antes); a tela diz em cada posição "📦 1 caixa fechada de 10"
     ou "📦 2 fechadas de 10 + abrir 1 e tirar 5". ⬜ Segunda: pra onde levar as que sobram da caixa aberta (registrado no WMS) e
     o botão "a caixa veio com outra quantidade".
@@ -76,6 +94,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   Bling JÁ baixou — o WMS só registra de que posição ela saiu. **A separação não mexe no Bling.**
 - 05/12 — caixa master: "coloca opção caixa master fechada" na contagem — os estoquistas marcam no inventário destas
   semanas (ou alguém passa posição por posição depois).
+- 06/12 — **fechar a lista devolve o que faltou** (a fazer): "a lista pode permanecer se já tiver 1 item bipado … pq já vai ter
+  dado baixa no WMS. Mas aí, se o funcionário quiser fechar aquela lista, o que não foi bipado tem que sair e ir pro espaço dos
+  itens que virão entrar numa nova lista a ser ainda criada". O porquê: "novos itens pode ser que já estejam na mesma posição
+  da lista anterior, assim ele passa só 1 vez no local pra pegar". Hoje o pedido de uma lista encerrada não entra em outra.
 
 ## Passos 1+2 — o desenho
 
