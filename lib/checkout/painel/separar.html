@@ -87,6 +87,9 @@
   .qtd{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .prod .acoes{display:flex;flex-direction:column;gap:6px;flex:none}
   .prod .acoes button{min-height:38px;padding:6px 10px;font-size:13px;white-space:nowrap}   /* (o nome do botão numa linha só) */
+  #bipe button.bt-cam{border-color:var(--linha)}
+  #bipe[data-vez="pos"] #fPos+button.bt-cam,#bipe[data-vez="prod"] #fProd+button.bt-cam{border-color:var(--confere)}
+  .prod .nt-bt{flex:none;align-self:flex-start;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:1px solid #6b5420;background:transparent;color:var(--girassol);font-size:16px;font-weight:900;line-height:1}
   /* (06/12) como o item da conferência do checkout (o dono: "olha o checkout como é, tem um 0/5 … e um ×5 laranjinha/branco ao
      lado do SKU … mesmo layout e cores parecido … fica mais fácil pro estoquista associar"): os bipados / o que tirar, grande,
      do lado da foto; o ×N do lado do SKU. (06/12, o dono: "o card tá verde, o estoquista vai pensar que tá tudo OK") o produto todo
@@ -108,15 +111,23 @@
   .concluida .principal{width:100%;margin-top:16px;font-size:18px}
   .pergunta{background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px;margin:8px 0}
   .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .linha{padding:10px 0;border-top:1px solid var(--linha)}
-  .linha .cab{display:flex;gap:10px;align-items:center}
-  .linha .cab .dados{flex:1 1 auto;min-width:0}
-  .pos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 0 58px;font-size:14px}
-  .pos .cod{font-family:ui-monospace,Consolas,monospace;font-weight:700;background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
-  .pos.feito{color:var(--calmo)} .pos.feito .cod{text-decoration:line-through}
+  /* a linha da lista (06/12): o nome em cima; o SKU e o quanto separar (o quadrado); o EAN e a posição; o que já foi, embaixo */
+  .linha{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"f n n" "f s q" "f e o" "x x x";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .linha .foto{grid-area:f;align-self:start}
+  .linha .nome{grid-area:n}
+  .linha .sku,.linha .ean{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
+  .linha .sku{grid-area:s} .linha .ean{grid-area:e}
+  .linha .qq{grid-area:q;justify-self:end;min-width:40px;padding:3px 8px;border-radius:8px;background:#b45309;color:#fff;font-size:22px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+  .linha .onde{grid-area:o;justify-self:end;font-size:13px;color:var(--calmo);white-space:nowrap}
+  .linha .onde .cod{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
+  .linha .pos,.linha .sem,.linha .feito-ok{grid-column:2 / -1;margin:2px 0 0}   /* (embaixo do texto, não da foto) */
+  .linha.pronta .qq{background:var(--carta2);color:var(--calmo)} .linha.pronta .onde .cod{text-decoration:line-through;color:var(--calmo)}
+  .linha.ok .qq{background:var(--confere);color:#0b2414}
+  .linha.fora .qq{background:#3a2610;color:var(--pedido)}
+  .pos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 0 58px;font-size:14px}
   .pos .ok{color:var(--confere);font-weight:700} .pos .nt{color:var(--pedido);font-weight:600}
   .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}   /* (a 📦 caixa master: na linha de baixo da posição) */
-  .sem{margin:6px 0 0 58px;font-size:13px;color:var(--pedido)}
+  .sem{margin:2px 0 0 58px;font-size:13px;color:var(--pedido)}
   /* (no produto da posição: o que é caixa fechada e o que é de uma aberta) — 06/12, o dono: "se tiver que pegar caixa master, aí
      sim, coloca a imagenzinha da caixa com um destaquezinho. Vai ser raro, mas sempre tem 1 ou outro de vez em quando" */
   .cxq{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 9px 3px 5px;border-radius:8px;background:#3a2a10;border:1px solid var(--girassol);color:#ffe0a3;font-size:13px;font-weight:700;line-height:1.25}
@@ -136,8 +147,10 @@
     .pos,.sem{margin-left:0}
     .foto{width:42px;height:42px}
     /* o produto da posição no celular, como o item do checkout no celular: o nome em cima, a foto, o SKU (com o ×N) e o 0/N grande
-       na linha de baixo; os botões (✓ Separar, "Não tem aqui") numa linha só deles, embaixo (do lado, espremiam o nome) */
-    .prod{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"n n n" "f i c" "x x x" "w w w" "a a a";column-gap:10px;row-gap:4px}
+       na linha de baixo; o ✓ Separar numa linha só dele, embaixo (do lado, espremia o nome); o ! (não tem aqui) no canto, do lado do
+       nome */
+    .prod{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"n n t" "f i c" "x x x" "w w w" "a a a";column-gap:10px;row-gap:4px}
+    .prod .nt-bt{grid-area:t;justify-self:end}
     .prod .foto{grid-area:f;align-self:start}
     .prod .dados{display:contents}
     .prod .nome{grid-area:n}
@@ -177,7 +190,7 @@
       <button type="button" data-acao="voltar">← Listas</button>
       <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div></div>
     </div>
-    <div class="bipe" id="bipe">
+    <div class="bipe" id="bipe" data-vez="pos">
       <label class="campo" for="fPos"><span>1 · Bipe a etiqueta da posição</span>
         <div class="linha-campo"><input id="fPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div></label>
       <div id="aqui" class="aqui" hidden></div>
@@ -231,7 +244,7 @@ function dizer(id, texto, tipo){ const m = $(id); m.textContent = texto || ''; m
    a resposta que chegou depois de outra etiqueta ou de outra lista não vale */
 let listaAtual = null, posAtual = null, escolhido = null, envio = null, ocupada = null, ocupado = false, vezPos = 0, vezLista = 0;
 /* os bipes que ficaram SEM RESPOSTA (a peça pode ter saído), um por lista + posição + produto: bipando de novo o mesmo produto
-   na mesma posição, vai o MESMO código — a repetição não tira duas vezes, nem depois de "voltar", nem depois de outro produto
+   na mesma posição, vai o MESMO código — a repetição não separa duas vezes, nem depois de "voltar", nem depois de outro produto
    dar certo no meio. Sai quando ESSE bipe tem resposta → { 'lista|pos|SKU': { q, envio, lido } } */
 const semResposta = {};
 const chaveDoBipe = (lista, pos, sku) => lista + '|' + pos + '|' + chave(sku);
@@ -315,24 +328,40 @@ function caixaTxt(p){
   const pc = p && p.por_caixa, r = p && p.resta;
   if (!(pc >= 2) || !(r > 0)) return '';
   const n = Math.floor(r / pc), a = r % pc, s = n > 1;
-  /* (curto, pra caber numa linha no celular de 320: "📦 2 fechadas de 10 + abrir 1 e tirar 5") */
+  /* (curto, pra caber numa linha no celular de 320: "📦 2 fechadas de 10 + abrir 1 e separar 5") */
   const f = n > 0 ? '📦 ' + n + (a > 0 ? (s ? ' fechadas' : ' fechada') : (s ? ' caixas fechadas' : ' caixa fechada')) + ' de ' + pc : '';
-  return f + (a > 0 ? (f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + pc + ' e tirar ') + a : '');
+  return f + (a > 0 ? (f ? ' + abrir 1 e separar ' : '📦 abrir 1 caixa de ' + pc + ' e separar ') + a : '');
 }
-/* as linhas, na ordem de andar: cada produto com as posições de onde tirar e o que já foi */
+/* (06/12, o dono: "Faz ficar separação por ordem de posição. Todos primeiro de uma mesma posição, aí entra a próxima posição, e
+   assim vai") A LISTA POR POSIÇÃO, na ordem de andar (o código da posição, como a lista ordena): uma linha por produto em cada
+   posição (o produto de duas posições aparece nas duas, com o de cada uma); o que ficou fora do WMS (sem posição), no fim.
+   E cada linha (o dono: "tá repetindo o número de quantas pegar e embaixo tirar X. Dá pra dar mais destaque ao número, um
+   quadrado nele, cor … a localização sobe uma linha, na mesma do EAN, mas coloca ela à direita embaixo da quantidade. SKU numa
+   linha, EAN noutra. Assim ganha espaço"): o nome em cima; o SKU e, à direita, o quanto separar num quadrado laranja (a cor do ×N
+   do checkout); o EAN e, à direita, a posição; embaixo, só quando tem: o separado, o que não tinha, o que falta e a 📦 caixa */
+function ordemDasPosicoes(l, soQueFalta){
+  const r = [];
+  for (const ln of (l && l.linhas) || []) for (const p of ln.pegar) if ((!soQueFalta || p.resta > 0) && r.indexOf(p.endereco) < 0) r.push(p.endereco);
+  return r.sort();
+}
+function linhaHtml(ln, q, onde, classe, embaixo){
+  return '<div class="linha' + classe + '">' + fotoHtml(ln) + '<div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' +
+    '<div class="sku">SKU ' + esc(ln.sku) + '</div><div class="qq" title="o que separar">' + q + '</div>' +
+    '<div class="ean">' + (ln.ean ? 'EAN ' + esc(ln.ean) : '') + '</div><div class="onde">' + onde + '</div>' + embaixo + '</div>';
+}
 function htmlDasLinhas(l){
-  return (l.linhas || []).map((ln) => {
-    const falta = ln.pegar.reduce((s, p) => s + (p.resta || 0), 0);
-    const pos = ln.pegar.map((p) => '<div class="pos' + (p.resta ? '' : ' feito') + '"><span class="cod">' + esc(p.endereco) + '</span> tirar <b>' + p.qtd + '</b>' +
-      (p.pegou ? ' <span class="ok">✓ ' + p.pegou + '</span>' : '') + (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') +
-      (p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '') + '</div>').join('');
-    const sem = ln.sem_posicao ? '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') +
-      (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' : '';
-    /* (06/12) tudo tirado das posições (o total do produto, nada fora do WMS): a borda verde */
-    const tudo = !falta && !ln.sem_posicao && ln.pegar.reduce((s, p) => s + (p.pegou || 0), 0) >= ln.qtd;
-    return '<div class="linha' + (falta ? '' : ' pronta') + (tudo ? ' ok' : '') + '"><div class="cab">' + fotoHtml(ln) + '<div class="dados"><div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' + idsHtml(ln) + '</div>' +
-      '<div class="qtd" title="o total do produto na lista">' + ln.qtd + '</div></div>' + pos + sem + (tudo ? '<div class="feito-ok">✅ tudo tirado</div>' : '') + '</div>';
-  }).join('') || '<div class="vazio">Lista sem produtos.</div>';
+  const h = [];
+  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e) {
+    /* (06/12) o produto todo separado desta posição (nada "não tinha"): a borda verde */
+    const tudo = !p.resta && !p.falta && p.pegou >= p.qtd;
+    const st = tudo ? '' : (p.pegou ? ' <span class="ok">✓ ' + p.pegou + '</span>' : '') + (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') +
+      (p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '');
+    h.push(linhaHtml(ln, p.qtd, '<span class="cod">' + esc(e) + '</span>', (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
+      (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado</div>' : '')));
+  }
+  for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(linhaHtml(ln, ln.sem_posicao, 'fora do WMS', ' fora',
+    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : ln.sem_posicao + ' sem posição no WMS') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>'));
+  return h.join('') || '<div class="vazio">Lista sem produtos.</div>';
 }
 function mostrarLista(l){
   guardarExtras(l);
@@ -373,13 +402,19 @@ function travaDoSemResposta(){
 }
 function segurarNaTrava(t){
   if (posAtual !== t.pos || String($('fPos').value || '').trim() !== t.pos) { vezPos++; posAtual = t.pos; $('fPos').value = t.pos; mostrarPosicao(); }
-  dizer('msgBipe', '⚠️ Antes de seguir: ' + t.q + ' × ' + t.sku + ' de ' + t.pos + ' ficou sem resposta do servidor — toque em ↻ Enviar de novo (não tira duas vezes)', 'erro');
+  dizer('msgBipe', '⚠️ Antes de seguir: ' + t.q + ' × ' + t.sku + ' de ' + t.pos + ' ficou sem resposta do servidor — toque em ↻ Enviar de novo (não separa duas vezes)', 'erro');
+}
+/* o campo do produto aparece depois da posição. (06/12, o dono: "as 2 câmeras estão verdes, deixa só a da vez verde") e o 📷 da
+   vez fica verde: o da posição até ela ser conferida, depois o do produto (`data-vez` no bipe — o CSS acende o 📷 do campo) */
+function campoDoProduto(mostrar){
+  $('campoProd').hidden = !mostrar;
+  $('bipe').setAttribute('data-vez', mostrar ? 'prod' : 'pos');
 }
 function limparBipe(){
   vezPos++;   /* (a etiqueta que ainda estava sendo conferida não vale mais) */
   posAtual = null; escolhido = null; envio = null; ocupada = null;
   $('aqui').hidden = true; $('aqui').innerHTML = '';
-  $('campoProd').hidden = true; $('fProd').value = '';
+  campoDoProduto(false); $('fProd').value = '';
   $('pergunta').hidden = true; $('pergunta').innerHTML = '';
   $('fPos').value = '';
 }
@@ -404,7 +439,7 @@ async function posicaoBipada(){
   /* (Codex #1141) a posição de antes deixa de valer JÁ: com a etiqueta nova recusada, o produto bipado depois iria pra ela */
   const vez = ++vezPos, lista = listaAtual;
   posAtual = null; escolhido = null; envio = null; ocupada = null;
-  $('aqui').hidden = true; $('campoProd').hidden = true; $('pergunta').hidden = true;
+  $('aqui').hidden = true; campoDoProduto(false); $('pergunta').hidden = true;
   dizer('msgBipe', 'conferindo a posição…');
   let cod;
   try {
@@ -419,17 +454,15 @@ async function posicaoBipada(){
 }
 /* as próximas posições da lista (na ordem de andar), pra quem terminou uma ou bipou uma que não está nela */
 function proximas(){
-  const r = [];
-  for (const ln of (listaAtual && listaAtual.linhas) || []) for (const p of ln.pegar) if (p.resta > 0 && r.indexOf(p.endereco) < 0) r.push(p.endereco);
-  return r.slice(0, 4);
+  return ordemDasPosicoes(listaAtual, true).slice(0, 4);   /* (06/12: a ordem da lista por posição) */
 }
 const kbDe = (x) => chaveDoBipe(listaAtual.id, posAtual, x.ln.sku);
 function mostrarPosicao(){
   const aqui = daPosicao(posAtual);
   if (!aqui.length) {
     const px = proximas();
-    $('aqui').hidden = true; $('campoProd').hidden = true;
-    dizer('msgBipe', 'A lista não manda tirar nada de ' + posAtual + (px.length ? ' — as próximas: ' + px.join(', ') : ' — já foi tudo'), 'alerta');
+    $('aqui').hidden = true; campoDoProduto(false);
+    dizer('msgBipe', 'A lista não manda separar nada de ' + posAtual + (px.length ? ' — as próximas: ' + px.join(', ') : ' — já foi tudo'), 'alerta');
     posAtual = null; $('fPos').select();
     return;
   }
@@ -437,22 +470,25 @@ function mostrarPosicao(){
      bipados não valem (as peças na mão podem ser mais do que vai) — bipa de novo. O bipe sem resposta não: ele vai igual */
   let mudou = false;
   for (const x of aqui) { const kb = kbDe(x); if (!semResposta[kb] && (bipados[kb] || 0) > x.p.resta) { delete bipados[kb]; mudou = true; } }
-  $('aqui').innerHTML = '<div class="aqui-tit">📍 ' + esc(posAtual) + ' — tirar daqui:</div>' + aqui.map((x, i) => {
+  $('aqui').innerHTML = '<div class="aqui-tit">📍 ' + esc(posAtual) + ' — separar daqui:</div>' + aqui.map((x, i) => {
     const kb = kbDe(x), sr = semResposta[kb], n = sr ? sr.q : (bipados[kb] || 0), cx = caixaTxt(x.p);
     /* o ✓ Separar só aparece pra o que já foi todo bipado e não saiu (a pessoa na posição, o "Esperar"); o que ficou sem resposta
-       tem o ↻ Enviar de novo (manda o mesmo, não tira duas vezes — não é bipar de novo) e o aviso no card */
+       tem o ↻ Enviar de novo (manda o mesmo, não separa duas vezes — não é bipar de novo) e o aviso no card */
     const pronto = sr || n === x.p.resta;
     return '<div class="prod' + (pronto ? ' cheio' : '') + '">' + fotoHtml(x.ln) +
-      '<div class="cnt" title="bipados / o que a lista manda tirar daqui"><span' + (pronto ? ' class="b"' : '') + '>' + n + '</span>/' + x.p.resta + '</div>' +
+      '<div class="cnt" title="bipados / o que a lista manda separar daqui"><span' + (pronto ? ' class="b"' : '') + '>' + n + '</span>/' + x.p.resta + '</div>' +
       '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln, x.p.resta) +
       (cx ? '<div class="cxq"><span class="cxi">📦</span>' + esc(cx.replace(/^📦 /, '')) + '</div>' : '') +
-      (sr ? '<div class="nconf">⚠️ Não confirmou — toque em ↻ Enviar de novo (não tira duas vezes)</div>' : '') + '</div>' +
-      '<div class="acoes">' + (pronto ? '<button type="button" class="principal" data-acao="tirar" data-i="' + i + '">' + (sr ? '↻ Enviar de novo' : '✓ Separar os ' + n) + '</button>' : '') +
-      '<button type="button" data-acao="nao-tem" data-i="' + i + '">Não tem aqui</button></div></div>';
+      (sr ? '<div class="nconf">⚠️ Não confirmou — toque em ↻ Enviar de novo (não separa duas vezes)</div>' : '') + '</div>' +
+      (pronto ? '<div class="acoes"><button type="button" class="principal" data-acao="tirar" data-i="' + i + '">' + (sr ? '↻ Enviar de novo' : '✓ Separar os ' + n) + '</button></div>' : '') +
+      /* (06/12, o dono: "ao invés de não tem aqui, vc pode criar um botão de ! amarelo … salva espaço e não fica tão evidente. Pois
+         não ter aqui é exceção e não deve ficar na cara visível deles") o "não tem aqui" é o ! pequeno no canto (a pergunta dele
+         diz o que vai acontecer) */
+      '<button type="button" class="nt-bt" data-acao="nao-tem" data-i="' + i + '" title="Não tem aqui" aria-label="Não tem aqui">!</button></div>';
   }).join('');
   $('aqui').hidden = false;
-  $('campoProd').hidden = false;
-  if (mudou) dizer('msgBipe', 'a lista mudou e manda tirar menos daqui — bipe de novo as peças', 'alerta');
+  campoDoProduto(true);
+  if (mudou) dizer('msgBipe', 'a lista mudou e manda separar menos daqui — bipe de novo as peças', 'alerta');
   else if (!escolhido) dizer('msgBipe', '');
   $('fProd').value = ''; $('fProd').focus();
 }
@@ -488,7 +524,7 @@ function produtoBipado(){
   if (!x) { dizer('msgBipe', lido + ' não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'erro'); return; }
   const kb = kbDe(x);
   /* o bipe de antes deste produto ficou sem resposta (a peça pode ter saído): ele vai de novo IGUAL, pelo ↻ Enviar de novo */
-  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não tira duas vezes)', 'alerta'); return; }
+  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return; }
   { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (outro produto: só depois do sem resposta resolvido) */
   const caixa = codigoDe(x.ln, lido) === 'caixa', pc = x.p.por_caixa >= 2 ? x.p.por_caixa : 0, antes = bipados[kb] || 0;
   if (caixa && !pc) { dizer('msgBipe', 'esse é o código da 📦 caixa, e esta posição não diz quantas peças vêm nela — abra a caixa e bipe as peças', 'erro'); return; }
@@ -515,7 +551,7 @@ function escolher(x){
   $('pergunta').hidden = true;   /* (quem está na posição só sai pelo botão da pergunta — o tirar(true)) */
 }
 /* 3) a peça sai da posição: sozinha no último bipe, ou pelo ✓ Separar (o que já foi todo bipado e não saiu). Sem resposta, o mesmo
-   bipe (o mesmo envio) pode ir de novo — não tira duas vezes. → true (tirou) | false */
+   bipe (o mesmo envio) pode ir de novo — não separa duas vezes. → true (tirou) | false */
 /* `tirarPessoa`: só o botão da pergunta ("Tirar ele da posição e separar") manda tirar quem está na posição (Codex #1141 — o ✓
    Separar e o bipe nunca: a pessoa tem que escolher na pergunta) */
 async function tirar(tirarPessoa){
@@ -525,10 +561,10 @@ async function tirar(tirarPessoa){
   const kb = chaveDoBipe(lista, pos, sel.sku), sr = semResposta[kb] && semResposta[kb].envio === cod ? semResposta[kb] : null;
   /* a repetição do bipe sem resposta vai IGUAL (a quantidade e o código lido de antes) */
   const q = sr ? sr.q : sel.q;
-  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'bipe as peças antes de tirar', 'erro'); return false; }
-  if (!sr && q > sel.resta) { dizer('msgBipe', 'nesta posição a lista manda tirar ' + sel.resta + ' — não ' + q, 'erro'); return false; }
+  if (!Number.isInteger(q) || q < 1) { dizer('msgBipe', 'bipe as peças antes de separar', 'erro'); return false; }
+  if (!sr && q > sel.resta) { dizer('msgBipe', 'nesta posição a lista manda separar ' + sel.resta + ' — não ' + q, 'erro'); return false; }
   ocupado = true;
-  dizer('msgBipe', 'tirando ' + q + ' × ' + sel.sku + '…');
+  dizer('msgBipe', 'separando ' + q + ' × ' + sel.sku + '…');
   const corpo = { id: lista, endereco: pos, sku: sel.sku, lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod };
   if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;
   try {
@@ -537,7 +573,7 @@ async function tirar(tirarPessoa){
     delete semResposta[kb]; delete bipados[kb];   /* (este bipe teve resposta; os outros sem resposta continuam guardados) */
     escolhido = null; envio = null; ocupada = null;
     $('pergunta').hidden = true;
-    let aviso = '✓ Tirou ' + q + ' × ' + sku + ' de ' + pos + (r.repetido ? ' (já tinha ido)' : '');
+    let aviso = '✓ Separou ' + q + ' × ' + sku + ' de ' + pos + (r.repetido ? ' (já tinha ido)' : '');
     if (r.lista_sem_gravar) aviso += ' — ⚠️ ' + r.aviso;
     else if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     if (r.lista) mostrarLista(r.lista);
@@ -559,14 +595,14 @@ async function tirar(tirarPessoa){
     else if (!naPessoa) { delete semResposta[kb]; delete bipados[kb]; }
     if (posAtual === pos && listaAtual && listaAtual.id === lista) mostrarPosicao();   /* (o ↻ Enviar de novo, ou os bipados zerados) */
     if (naPessoa) { perguntarOcupada(j.ocupada); return false; }
-    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ↻ Enviar de novo: não tira duas vezes)' : semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ↻ Enviar de novo: não tira duas vezes' : 'Não tirou: ' + e.message + (e.status === 401 ? '' : ' — bipe as peças de novo')) + (j.defeito ? ' — toque em "Não tem aqui"' : ''), 'erro');
+    dizer('msgBipe', (e.semRede ? e.message + ' (toque em ↻ Enviar de novo: não separa duas vezes)' : semSaber ? 'Não deu pra saber se separou (' + e.message + ') — toque em ↻ Enviar de novo: não separa duas vezes' : 'Não separou: ' + e.message + (e.status === 401 ? '' : ' — bipe as peças de novo')) + (j.defeito ? ' — toque no ! (não tem aqui)' : ''), 'erro');
     return false;
   } finally { ocupado = false; }
 }
 /* a posição com outra pessoa (contando no 📍 Mapeamento): tirar a peça muda a contagem dela — pergunta antes */
 function perguntarOcupada(oc){
   ocupada = oc;
-  $('pergunta').innerHTML = '👤 <b>' + esc(oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Tirar a peça muda a contagem ' + (oc.length === 1 ? 'dele' : 'deles') + '.' +
+  $('pergunta').innerHTML = '👤 <b>' + esc(oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Separar a peça muda a contagem ' + (oc.length === 1 ? 'dele' : 'deles') + '.' +
     '<div class="botoes"><button type="button" class="principal" data-acao="tirar-pessoa">Tirar ' + (oc.length === 1 ? 'ele' : 'eles') + ' da posição e separar</button><button type="button" data-acao="nao-tirar">Esperar</button></div>';
   $('pergunta').hidden = false;
   dizer('msgBipe', '');
@@ -577,7 +613,7 @@ function perguntarOcupada(oc){
 async function naoTem(x){
   if (ocupado) return;
   const kb = kbDe(x), n = bipados[kb] || 0;
-  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo antes (não dá pra saber se ele tirou)', 'alerta'); return; }
+  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo antes (não dá pra saber se ele separou)', 'alerta'); return; }
   if (!confirm('Não tem ' + (n ? 'mais ' : '') + x.ln.sku + ' em ' + posAtual + '?\n\n' + (n ? 'Os ' + n + ' bipados saem desta posição; o' : 'O') + ' que falta (' + (x.p.resta - n) + ') vai pra outra posição e esta fica marcada pra recontar.')) return;
   if (n) { escolher(x); if (!(await tirar())) return; }   /* (não tirou, ou perguntou da pessoa na posição: o resto espera) */
   const pos = posAtual;
@@ -602,7 +638,7 @@ function mostrarConcluida(l){
   const fora = linhas.filter((ln) => ln.sem_posicao > 0), naoTinha = linhas.reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.falta || 0), 0), 0);
   const limpa = !fora.length && !naoTinha;
   $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Separação concluída' + (limpa ? ' com sucesso' : '') + '</div>' +
-    '<div class="ok-sub">' + (l.pedidos || []).length + ' pedido(s) · ' + pecas + ' peça(s) tirada(s) das posições</div>' +
+    '<div class="ok-sub">' + (l.pedidos || []).length + ' pedido(s) · ' + pecas + ' peça(s) separada(s) das posições</div>' +
     fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + ln.sem_posicao + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
     (naoTinha ? '<div class="sem">⚠️ ' + naoTinha + ' peça(s) não tinha(m) na posição — as posições ficaram marcadas pra recontar</div>' : '') +
     '<button type="button" class="principal" data-acao="ok-concluida">OK</button></div>';
@@ -645,7 +681,7 @@ document.addEventListener('click', (ev) => {
   /* (06/12) o ✓ Separar do produto: só aparece pro que já foi todo bipado e não saiu (sem resposta, a pessoa na posição) */
   else if (a === 'tirar') { if (!posicaoConfere()) return; const x = daPosicao(posAtual)[i]; if (x) { escolher(x); tirar(); } }
   else if (a === 'tirar-pessoa') tirar(true);
-  else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi tirado. Toque em ✓ Separar quando a posição estiver livre.'); }
+  else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi separado. Toque em ✓ Separar quando a posição estiver livre.'); }
   else if (a === 'ok-concluida') { $('concluida').hidden = true; voltar(); }
   else if (a === 'encerrar') fecharLista('encerrar');
   else if (a === 'cancelar') fecharLista('cancelar');
