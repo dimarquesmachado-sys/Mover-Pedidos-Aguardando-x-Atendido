@@ -105,14 +105,14 @@
   {
    "nome": "l2 a caixa fechada continua aberta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && !p.caixa && restaDe(p) === 0 ? p.pegou % p.por_caixa : 0);",
+   "de": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && restaDe(p) === 0 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa : 0);",
    "para": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && restaDe(p) === 0 ? p.pegou % p.por_caixa : 0);"
   },
   {
    "nome": "l3 a caixa aberta antes de pegar tudo da posição",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && !p.caixa && restaDe(p) === 0 ? p.pegou % p.por_caixa : 0);",
-   "para": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && !p.caixa ? p.pegou % p.por_caixa : 0);"
+   "de": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 && restaDe(p) === 0 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa : 0);",
+   "para": "const caixaAbertaDe = (p) => (p.por_caixa >= 2 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa : 0);"
   },
   {
    "nome": "l4 a encerrada mostra a caixa aberta",
@@ -317,6 +317,24 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "e && typeof e.em === 'string' && e.em > m ? e.em : m",
    "para": "e && typeof e.em === 'string' && !m ? e.em : m"
+  },
+  {
+   "nome": "c8 (Codex #1156) a caixa aberta depois de uma fechada não espera",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa",
+   "para": "(p.caixa ? 0 : p.pegou) % p.por_caixa"
+  },
+  {
+   "nome": "c9 (Codex #1156) a lista não fica com as caixas de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (r.ok && !r.ja_fechada && !r.mudou && r.por_caixa) p.por_caixa = r.por_caixa;\n",
+   "para": ""
+  },
+  {
+   "nome": "c10 (Codex #1156) a posição passa do teto com a caixa maior",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (total > MAX_QTD) return",
+   "para": "    if (false) return"
   }
  ]
 }
