@@ -63,11 +63,24 @@ class El {
   setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   focus() { this.focos++; } select() { this.selecoes++; } blur() { this.saidas++; }
 }
+/* o texto da pergunta da tela, como a pessoa lê (sem os botões): o título, o produto e a posição, um item por linha */
+const textoDaPergunta = (h) => String(h).replace(/<div class="botoes">[\s\S]*$/, '').replace(/<br>/g, '\n').replace(/<li>/g, '\n• ').replace(/<\/div>/g, '\n').replace(/<[^>]+>/g, '')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\n+/g, '\n').trim();
 function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [];
   const el = (id) => els[id] || (els[id] = new El(id));
   for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
   let ouvClique = null;
+  /* (06/12) a pergunta da tela (#quadro, no lugar da janela do navegador): o texto dela vai pra `perguntas` e ela é respondida
+     sozinha — o "sim", ou o "não" com `confirmar: false`; com `confirmar: 'manual'` fica aberta pro teste responder */
+  { const c = el('quadro'); let h = true;
+    Object.defineProperty(c, 'hidden', { get: () => h, set: (v) => {
+      h = !!v;
+      if (h || opc.confirmar === 'manual') return;
+      perguntas.push(textoDaPergunta(c.innerHTML));
+      const acao = opc.confirmar === false ? 'conf-nao' : 'conf-sim';
+      Promise.resolve().then(() => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: { acao }, disabled: false } : null) } }));
+    } }); }
   const rotas = Object.assign({}, opc.rotas);
   const fetch = async (u, op2) => {
     const url = String(u), caminho = url.slice(marca.PREFIXO.length).replace(/\?.*/, '');
@@ -469,7 +482,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.rotas['/separar-nao-tem'] = () => ({ ok: true, lista: semExtras(LISTA()), recontar: 'A-01-01-01', outras: [{ endereco: 'C-01-01-01', qtd: 2 }], sem_posicao: 0 });
   t.clicar({ acao: 'nao-tem', i: '1' }); await folga();
   assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo, t.el('msgBipe').textContent, t.perguntas[0]],
-    [{ id: 'L1', endereco: 'A-01-01-01', sku: 'P2' }, 'Ok — pegue em C-01-01-01 (2)', 'Não tem P2 em A-01-01-01?\n\nO que falta (2) vai pra outra posição e esta fica marcada pra recontar.']);
+    [{ id: 'L1', endereco: 'A-01-01-01', sku: 'P2' }, 'Ok — pegue em C-01-01-01 (2)', '⚠️ Não tem aqui?\nP2\nposição A-01-01-01\n• as 2 que faltam: o sistema procura em outra posição\n• A-01-01-01 fica marcada pra recontar']);
   /* (06/12) com peças já bipadas: elas saem desta posição (estão na mão) e o resto vai pra outra — nessa ordem */
   { const n0 = t.pedidos.length;
     t.enter('fProd', '7891111111111'); await folga();
@@ -477,7 +490,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     t.clicar({ acao: 'nao-tem', i: '0' }); await folga();
     const ps = t.pedidos.slice(n0);
     assert.deepStrictEqual([ps.map((p) => p.caminho), ps[0].corpo.qtd, ps[1].corpo, t.perguntas[1]],
-      [['/separar-bipar', '/separar-nao-tem'], 1, { id: 'L1', endereco: 'A-01-01-01', sku: 'P1' }, 'Não tem mais P1 em A-01-01-01?\n\nOs 1 bipados saem desta posição; o que falta (1) vai pra outra posição e esta fica marcada pra recontar.'], 'o bipado sai, depois o resto vai pra outra');
+      [['/separar-bipar', '/separar-nao-tem'], 1, { id: 'L1', endereco: 'A-01-01-01', sku: 'P1' }, '⚠️ Não tem mais aqui?\nP1\nposição A-01-01-01\n• as 1 que você já bipou ficam separadas\n• as 1 que faltam: o sistema procura em outra posição\n• A-01-01-01 fica marcada pra recontar'], 'o bipado sai, depois o resto vai pra outra');
     /* o bipado que não saiu: o resto espera (não manda pra outra o que pode estar na mão) */
     const n1 = t.pedidos.length;
     t.enter('fProd', '7891111111111'); await folga();
@@ -498,13 +511,92 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.rotas['/separar-encerrar'] = () => ({ ok: true, lista: LISTA({ estado: 'concluida', aberta: false, encerrada: true }) });
   t.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
   t.clicar({ acao: 'encerrar' }); await folga();
-  assert.strictEqual(t.perguntas[t.perguntas.length - 1], 'Encerrar esta lista?\n\nO que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos. (O que ficou sem posição no WMS não volta: pegue pelo local do Bling.)', '(06/12) o que faltou volta na próxima');
+  assert.strictEqual(t.perguntas[t.perguntas.length - 1], '⏹ Encerrar esta lista?\n• o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos\n• o que ficou sem posição no WMS não volta: pegue pelo local do Bling', '(06/12) o que faltou volta na próxima');
   assert.deepStrictEqual([t.pedidos.some((p) => p.caminho === '/separar-encerrar' && p.corpo.id === 'L1'), t.el('cartaLista').hidden, t.el('cartaListas').hidden, t.el('msgListas').textContent, t.location.hash], [true, true, false, 'Lista encerrada.', '']);
   /* "não" no confirmar: nada é pedido */
   { const t2 = montar({ hash: '#lista=L1', confirmar: false, rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
     await folga(); const n = t2.pedidos.length;
     t2.clicar({ acao: 'encerrar' }); await folga();
     assert.strictEqual(t2.pedidos.length, n, 'não confirmou: nada foi pedido'); }
+  /* (06/12) A PERGUNTA É UM QUADRO DA TELA, não a janela do navegador — o dono: "A msg ta um pop up esquisito informação difícil
+     de entender, tem um negócio de moverpedidos diz, q nao faz sentido algum pro estoquista" */
+  { assert.ok(!/\bconfirm\(/.test(BLOCOS.join('\n')), 'nenhuma janela do navegador (confirm) na tela');
+    const tq = montar({ hash: '#lista=L1', confirmar: 'manual', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-nao-tem': () => ({ ok: true, lista: semExtras(LISTA()), recontar: 'A-01-01-01', outras: [{ endereco: 'C-01-01-01', qtd: 2 }], sem_posicao: 0 }),
+      '/separar-cancelar': () => ({ ok: true }), '/separar-listas': () => ({ ok: true, listas: [] }) } });
+    await folga();
+    const cf = () => tq.el('quadro'), naoTem = () => tq.pedidos.filter((p) => p.caminho === '/separar-nao-tem').length;
+    tq.enter('fPos', 'A-01-01-01'); await folga();
+    tq.clicar({ acao: 'nao-tem', i: '1' }); await folga();
+    assert.deepStrictEqual([cf().hidden, naoTem(), textoDaPergunta(cf().innerHTML)], [false, 0, '⚠️ Não tem aqui?\nP2\nposição A-01-01-01\n• as 2 que faltam: o sistema procura em outra posição\n• A-01-01-01 fica marcada pra recontar'], 'aberta, nada pedido ainda');
+    assert.ok(cf().innerHTML.includes('<button type="button" class="perigo" data-acao="conf-sim">Sim, não tem mais</button><button type="button" data-acao="conf-nao">Não</button>'), cf().innerHTML);
+    /* o Não: fecha, nada pedido */
+    tq.clicar({ acao: 'conf-nao' }); await folga();
+    assert.deepStrictEqual([cf().hidden, cf().innerHTML, naoTem()], [true, '', 0]);
+    /* o voltar do celular com ela aberta: fecha (é o "não") e a tela fica onde estava */
+    tq.clicar({ acao: 'nao-tem', i: '1' }); await folga();
+    tq.voltarCelular(); await folga();
+    assert.deepStrictEqual([cf().hidden, naoTem(), tq.el('cartaLista').hidden, vm.runInContext('posAtual', tq.caixa)], [true, 0, false, 'A-01-01-01'], 'o voltar fecha a pergunta e fica na posição');
+    /* a tela mudou com ela aberta (o leitor bipou outra etiqueta): o sim não manda o de antes */
+    tq.clicar({ acao: 'nao-tem', i: '1' }); await folga();
+    tq.enter('fPos', 'B-01-01-01'); await folga();
+    tq.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([cf().hidden, naoTem(), tq.el('msgBipe').textContent], [true, 0, 'a tela mudou enquanto a pergunta estava aberta — toque no ! de novo'], 'o sim não vale mais');
+    /* e outra peça bipada com ela aberta (a quantidade perguntada mudou): idem */
+    tq.enter('fPos', 'A-01-01-01'); await folga();
+    tq.clicar({ acao: 'nao-tem', i: '0' }); await folga();
+    tq.enter('fProd', '7891111111111'); await folga();
+    tq.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([naoTem(), tq.el('msgBipe').textContent], [0, 'a tela mudou enquanto a pergunta estava aberta — toque no ! de novo']);
+    /* o sim: vai */
+    tq.clicar({ acao: 'nao-tem', i: '1' }); await folga();
+    tq.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([cf().hidden, naoTem(), tq.pedidos[tq.pedidos.length - 1].corpo, tq.el('msgBipe').textContent], [true, 1, { id: 'L1', endereco: 'A-01-01-01', sku: 'P2' }, 'Ok — pegue em C-01-01-01 (2)']);
+    /* cancelar a lista: o quadro dela; outra pergunta por cima fecha a de antes (é o "não" dela) */
+    tq.clicar({ acao: 'cancelar' }); await folga();
+    assert.ok(textoDaPergunta(cf().innerHTML) === '✖ Cancelar esta lista?\n• só dá se nada foi pego\n• os pedidos voltam a poder entrar numa lista nova' && cf().innerHTML.includes('data-acao="conf-sim">Sim, cancelar a lista</button>'), cf().innerHTML);
+    tq.clicar({ acao: 'encerrar' }); await folga();
+    assert.ok(cf().innerHTML.includes('⏹ Encerrar esta lista?') && cf().innerHTML.includes('Sim, encerrar a lista'), 'a de encerrar no lugar');
+    tq.clicar({ acao: 'conf-nao' }); await folga();
+    assert.deepStrictEqual([cf().hidden, tq.pedidos.some((p) => /separar-(cancelar|encerrar)/.test(p.caminho))], [true, false], 'nenhuma das duas foi');
+    tq.clicar({ acao: 'cancelar' }); await folga();
+    tq.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([tq.pedidos.some((p) => p.caminho === '/separar-cancelar' && p.corpo.id === 'L1'), tq.el('cartaListas').hidden, tq.el('msgListas').textContent], [true, false, 'Lista cancelada.']); }
+  /* (06/12) o produto na pergunta é dado: vai escapado; e a lista que mudou com a pergunta de cancelar aberta: o sim não cancela a outra */
+  { const comMenor = () => LISTA({ linhas: [LISTA().linhas[0], Object.assign({}, LISTA().linhas[1], { chave: 'P<2>', sku: 'P<2>' }), LISTA().linhas[2]] });
+    const te = montar({ hash: '#lista=L1', confirmar: 'manual', rotas: { '/separar-lista': () => ({ ok: true, lista: comMenor() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    te.enter('fPos', 'A-01-01-01'); await folga();
+    te.clicar({ acao: 'nao-tem', i: '1' }); await folga();
+    assert.ok(te.el('quadro').innerHTML.includes('<b>P&lt;2&gt;</b><br>posição') && !te.el('quadro').innerHTML.includes('P<2>'), te.el('quadro').innerHTML);
+    te.clicar({ acao: 'conf-nao' }); await folga();
+    te.clicar({ acao: 'cancelar' }); await folga();
+    vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ id: 'L7' })) + ')', te.caixa);
+    te.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual(te.pedidos.filter((p) => p.caminho === '/separar-cancelar').length, 0, 'abriu outra lista: o cancelar não vai'); }
+  /* (Codex #1161) com a pergunta aberta o leitor segue bipando: o bipe que ficou sem resposta nesse meio segura o sim — encerrar
+     e o "não tem aqui" de OUTRO produto não vão, como no toque; depois do ↻ Enviar de novo, vão */
+  for (const qual of ['encerrar', 'nao-tem']) {
+    const tw = montar({ hash: '#lista=L1', confirmar: 'manual', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-bipar': () => 'sem-rede', '/separar-encerrar': () => ({ ok: true }), '/separar-listas': () => ({ ok: true, listas: [] }),
+      '/separar-nao-tem': () => ({ ok: true, lista: semExtras(LISTA()), recontar: 'A-01-01-01', outras: [], sem_posicao: 2 }) } });
+    await folga();
+    const foi = () => tw.pedidos.filter((p) => p.caminho === '/separar-' + qual).length;
+    tw.enter('fPos', 'A-01-01-01'); await folga();
+    tw.enter('fProd', '7891111111111'); await folga();   /* (1 das 2 do P1) */
+    const abrir = () => tw.clicar(qual === 'encerrar' ? { acao: 'encerrar' } : { acao: 'nao-tem', i: String(vm.runInContext("daPosicao(posAtual).findIndex((x) => x.ln.sku === 'P2')", tw.caixa)) });
+    abrir(); await folga();
+    tw.enter('fProd', '7891111111111'); await folga();   /* (a 2ª, com a pergunta aberta: vai pro servidor e fica sem resposta) */
+    assert.deepStrictEqual([tw.pedidos.filter((p) => p.caminho === '/separar-bipar').length, tw.el('quadro').hidden], [1, false], qual + ': o bipe foi, a pergunta segue aberta');
+    tw.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([foi(), /^⚠️ Antes de seguir: 2 × P1 de A-01-01-01 ficou sem resposta do servidor/.test(tw.el('msgBipe').textContent), tw.el('cartaLista').hidden],
+      [0, true, false], qual + ': o sim não vai — a trava, e a lista fica aberta (' + tw.el('msgBipe').textContent + ')');
+    tw.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, lista: semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[1], LISTA().linhas[2]] })) });
+    tw.clicar({ acao: 'tirar', i: '0' }); await folga();   /* (o ↻ Enviar de novo) */
+    abrir(); await folga();
+    tw.clicar({ acao: 'conf-sim' }); await folga();
+    assert.strictEqual(foi(), 1, qual + ': resolvido, vai (' + tw.el('msgBipe').textContent + ')');
+  }
   /* (Codex #1141, 2ª) os bipes sem resposta ficam guardados UM POR PRODUTO, e o P1 de novo vai com o código DELE; e o bipe novo
      invalida o produto da pergunta (o ✓ Separar da pergunta não manda o de antes). (06/12) Com a trava, o P2 não vai no meio */
   { const t4 = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
