@@ -9,8 +9,8 @@
   {
    "nome": "j1 o pego não serve primeiro a quem saiu da fila",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "Math.max(0, pego - Math.max(0, fora - antes)));",
-   "para": "pego);"
+   "de": "    total += Math.min(naQ, Math.max(0, g.pego - fora));",
+   "para": "    total += Math.min(naQ, g.pego);"
   },
   {
    "nome": "j2 a lista antiga conta com pedido fora da fila",
@@ -55,28 +55,16 @@
    "para": "' (' + ((Number(fila.atendido) || 0) + (Number(fila.aguardando) || 0)) + ' un.)"
   },
   {
-   "nome": "k1 a corrente sem o pego de antes na conta da fila",
+   "nome": "g1 (Codex #1155) cada lista sozinha (sem o grupo da corrente)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        const antes = Math.max(0, Number(ln.pego_antes) || 0);",
-   "para": "        const antes = 0;"
+   "de": "if (pid in deQuem) pai[raiz(i)] = raiz(deQuem[pid]); else deQuem[pid] = i;",
+   "para": "deQuem[pid] = i;"
   },
   {
-   "nome": "k2 a lista que leva o resto sem o pego de antes",
+   "nome": "g2 a precisão do pedido somada entre as listas do grupo",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        antes = Math.min(precisa, Math.max(0, pego + (Number(ln.pego_antes) || 0) - saiu));",
-   "para": "        antes = 0;"
-  },
-  {
-   "nome": "k3 o pego de antes não passa pra lista nova",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (x.pego_antes > 0) ln.pego_antes = (ln.pego_antes || 0) + x.pego_antes;",
-   "para": "      if (false) ln.pego_antes = (ln.pego_antes || 0) + x.pego_antes;"
-  },
-  {
-   "nome": "k4 o pego de antes vai pra quem chama",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "delete ln.por_pedido; delete ln.pego_antes; for",
-   "para": "delete ln.por_pedido; for"
+   "de": "g.precisa[pid] = Math.max(g.precisa[pid] || 0, Number(x.pp[pid]) || 0);",
+   "para": "g.precisa[pid] = (g.precisa[pid] || 0) + (Number(x.pp[pid]) || 0);"
   }
  ]
 }

@@ -482,7 +482,7 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const ln of r.linhas) { delete ln.por_pedido; delete ln.pego_antes; for",
+   "de": "    for (const ln of r.linhas) { delete ln.por_pedido; for",
    "para": "    for (const ln of r.linhas) { for"
   },
   {

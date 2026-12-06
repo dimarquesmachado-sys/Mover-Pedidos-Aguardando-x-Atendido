@@ -610,11 +610,26 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     ok(sK.bipar({ id: K0.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0011', quem: 'ana', agora: agora() }));
     ok(sK.encerrar({ id: K0.id, quem: 'ana', agora: agora() }));
     const K1 = ok(sK.criarLista({ pedidos: [], pendentes: ['921', '922'], quem: 'ana', agora: agora() })).lista;
-    assert.ok(!('pego_antes' in K1.linhas[0]), 'o pego de antes fica no arquivo, não vai pra quem chama');
     const sepK = (fila) => GS.separadoDaFila(arqK, 'A', fila);
     assert.deepStrictEqual([sepK(['921', '922']), sepK(['922'])], [1, 0], 'a seguinte sem pegar: a peça da 1ª (do 921, se ele saiu)');
     ok(sK.bipar({ id: K1.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0012', quem: 'ana', agora: agora() }));
-    assert.deepStrictEqual([sepK(['921', '922']), sepK(['922']), sepK(['921']), sepK([])], [2, 1, 1, 0], 'a seguinte pegou o outro: os dois → 2; um conferido → 1; nenhum → 0'); }
+    assert.deepStrictEqual([sepK(['921', '922']), sepK(['922']), sepK(['921']), sepK([])], [2, 1, 1, 0], 'a seguinte pegou o outro: os dois → 2; um conferido → 1; nenhum → 0');
+    /* (Codex #1155) a seguinte com um pedido NOVO (923, 1 A) junto: pegou 1 dele; o 923 conferido — das 3 peças pegas (2 + 1),
+       uma foi pro 923: pros 921 e 922 ficam 2. Com o 921 também conferido, 1. (Por lista, a peça da 1ª servia ao 923, e a
+       aprovação liberava o produto com peça ainda pra sair) */
+    const KX = ok(sK.criarLista({ pedidos: [pj(931, 1), pj(932, 1)], quem: 'ana', agora: agora() })).lista;
+    ok(sK.bipar({ id: KX.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0013', quem: 'ana', agora: agora() }));
+    ok(sK.encerrar({ id: KX.id, quem: 'ana', agora: agora() }));
+    const KY = ok(sK.criarLista({ pedidos: [pj(933, 1)], pendentes: ['931', '932', '933'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(KY.linhas.map((ln) => ln.sku + ':' + ln.qtd), ['A:2'], 'a seguinte: o 1 que faltou dos 931/932 e o 933');
+    ok(sK.bipar({ id: KY.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0014', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sepK(['931', '932']), sepK(['932']), sepK(['931', '932', '933'])], [1, 0, 2], 'o 933 saiu: das 2 pegas, 1 pros 931/932; com o 931 também, 0; todos na fila, 2');
+    /* listas sem pedido em comum não se misturam: o pedido que saiu de uma não leva a peça da outra */
+    const KA = ok(sK.criarLista({ pedidos: [pj(941, 1)], quem: 'ana', agora: agora() })).lista;
+    const KB = ok(sK.criarLista({ pedidos: [pj(942, 1)], quem: 'ana', agora: agora() })).lista;
+    ok(sK.bipar({ id: KB.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0015', quem: 'ana', agora: agora() }));
+    assert.strictEqual(sepK(['942']), 1, 'o 941 (de outra lista, nada pego) saiu: a peça do 942 continua dele');
+    void KA; }
   fs.writeFileSync(arqJ, '{ quebrado');
   assert.deepStrictEqual([sep(['901', '902']), GS.separadoDaFila(path.join(dir, 'nao-existe.json'), 'A', ['901']), GS.separadoDaFila('', 'A', ['901'])], [0, 0, 0]); }
 
