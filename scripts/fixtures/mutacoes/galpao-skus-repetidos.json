@@ -145,8 +145,8 @@
   {
    "nome": "s25 a gravação da busca não guarda os EANs do produto",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "todos.length > 1 ? { eans: todos } : {});",
-   "para": "{});"
+   "de": "todos.length > 1 ? { eans: todos } : {}, embs.has(e)",
+   "para": "{}, embs.has(e)"
   },
   {
    "nome": "s26 a gravação do índice que falha marca como completo",

@@ -173,7 +173,8 @@ const CAT = require('../lib/checkout/rotas-catalogo');
       const m = {}; if (statusAntes) m.st = JSON.stringify(statusAntes);
       const deps = { blingGet: async (u) => { const pg = Number(/pagina=(\d+)/.exec(u)[1]); return falha === pg ? { ok: false, status: 400 } : { ok: true, data: { data: paginas[pg - 1] || [] } }; },
         produtoDetalhe: async () => null, sleep: async () => {}, ENV: 'T', o: { produtos: {} },
-        getPossiveisGtins: (p) => [].concat(p.gtin || []), primeiraImagem: () => null, localizacaoDeProduto: () => '',
+        getPossiveisGtins: (p) => [].concat(p.gtin || [], p.gtinEmbalagem || []), primeiraImagem: () => null, localizacaoDeProduto: () => '',
+        codigosDaEmbalagem: (p) => require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false }), lerIndiceEan: () => ({}), writeJson: () => {}, EAN_INDEX_FILE: 'x' } }).codigosDaEmbalagem(p),
         readJson: (a, pd) => (a in m ? JSON.parse(m[a]) : pd), writeJson: (a, d) => { if (falhaGravar && a === 'idx') return false; m[a] = JSON.stringify(d); return true; },
         EAN_INDEX_FILE: 'idx', EAN_INDEX_STATUS_FILE: 'st', LOC_LOG_FILE: 'loc', require, console: { warn() {}, log() {} } };
       const nomes = Object.keys(deps);
@@ -205,7 +206,11 @@ const CAT = require('../lib/checkout/rotas-catalogo');
     r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: false });
     assert.deepStrictEqual([r.idx, r.st.todos_os_skus], [null, false], 'abortou: o índice de antes fica, e a marca dele também');
     r = await rodar(pgs, 1, { fim: 'x', todos_os_skus: true });
-    assert.strictEqual(r.st.todos_os_skus, true, 'abortou depois de um completo: continua completo (o índice em disco é aquele)'); }
+    assert.strictEqual(r.st.todos_os_skus, true, 'abortou depois de um completo: continua completo (o índice em disco é aquele)');
+    /* (06/12) o GTIN da 📦 embalagem leva a marca `emb` (na separação pela posição, conta a caixa inteira); o mesmo código também
+       na peça (cadastro trocado) não: na dúvida, é peça */
+    r = await rodar([[{ id: 5, codigo: 'CX', nome: 'Com caixa', gtin: '7890000000066', gtinEmbalagem: '17890000000063' }, { id: 6, codigo: 'IGUAL', nome: 'Igual', gtin: '7890000000073', gtinEmbalagem: '7890000000073' }]]);
+    assert.deepStrictEqual([r.idx['17890000000063'].emb, 'emb' in r.idx['7890000000066'], r.idx['17890000000063'].sku, 'emb' in r.idx['7890000000073']], [true, false, 'CX', false]); }
   /* … e a gravação de um produto achado na busca (lib/checkout/produtos › salvarNoIndiceEan) segue a mesma regra: o EAN
      vai pro produto achado, e o que o tinha (sem outra chave) fica pela do SKU dele */
   { let idx = { '7890000000011': { sku: 'VELHO', nome: 'Velho', id: 1, kit: false, img: '', ean: '7890000000011' }, '7890000000028': { sku: 'COM-DOIS', nome: 'Com dois', id: 3, kit: false, img: '', ean: '7890000000028' },
@@ -220,6 +225,10 @@ const CAT = require('../lib/checkout/rotas-catalogo');
     /* (4ª): o produto com dois códigos de barras leva os dois em cada chave dele (a regra da indexação completa) */
     Pr.salvarNoIndiceEan({ id: 7, codigo: 'MULTI', nome: 'Multi', gtin: '7890000000042', gtinEmbalagem: '7890000000059' });
     assert.deepStrictEqual([idx['7890000000042'].eans, idx['7890000000059'].eans, idx['7890000000059'].ean], [['7890000000042', '7890000000059'], ['7890000000042', '7890000000059'], '7890000000059']);
+    /* (06/12) e o da embalagem com a marca `emb` — o da peça, sem */
+    assert.deepStrictEqual([idx['7890000000059'].emb, 'emb' in idx['7890000000042']], [true, false], 'a 📦 embalagem marcada');
+    assert.deepStrictEqual([...Pr.codigosDaEmbalagem({ gtin: '7890000000042', gtinEmbalagem: '7890000000042' })], [], 'o mesmo código na peça e na embalagem: peça');
+    assert.deepStrictEqual([...Pr.codigosDaEmbalagem({ gtin_embalagem: '1789-0000-00006-3' }), Pr.codigosDaEmbalagem(null).size, Pr.codigosDaEmbalagem({ gtinEmbalagem: '123' }).size], ['17890000000063', 0, 0], 'só os dígitos; curto não é código');
     /* Codex #1093 (2ª): o MESMO produto (mesmo id) com o SKU trocado no Bling — o que o dono vai fazer na GOOD — não deixa o velho */
     idx = { '7890000000097': { sku: 'VELHO-SKU', nome: 'Renomear', id: 9, kit: false, img: '', ean: '7890000000097' } };
     Pr.salvarNoIndiceEan({ id: 9, codigo: 'NOVO-SKU', nome: 'Renomear', gtin: '7890000000097' });

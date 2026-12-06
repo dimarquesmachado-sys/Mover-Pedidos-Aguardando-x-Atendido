@@ -72,7 +72,7 @@ const disco = () => { const m = {}; return { m, readJson: (a, p) => (a in m ? JS
       const deps = { blingGet: async (u) => { const pg = Number(/pagina=(\d+)/.exec(u)[1]); if (o.falhaNaPagina === pg) return { ok: false, status: 400 }; return { ok: true, data: { data: o.paginas[pg - 1] || [] } }; },
         produtoDetalhe: async (id) => { detalhes.push(id); return (o.detalhes || {})[id] || null; }, sleep: async () => {}, ENV: 'T',
         o: { produtos: o.semEsquecer ? {} : { esquecerDetalhe: (id) => { esquecidos.push(id); assert.ok(!detalhes.includes(id), 'esquece ANTES de ler o ' + id); } } },
-        getPossiveisGtins: (p) => [p.gtin].filter(Boolean), primeiraImagem: (p) => p.imagemURL || null,
+        getPossiveisGtins: (p) => [p.gtin].filter(Boolean), codigosDaEmbalagem: (p) => require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false }) } }).codigosDaEmbalagem(p), primeiraImagem: (p) => p.imagemURL || null,
         localizacaoDeProduto: (p) => String((p && p.estoque && p.estoque.localizacao) || '').trim(),
         readJson: d.readJson, writeJson: d.writeJson, EAN_INDEX_FILE: 'idx', EAN_INDEX_STATUS_FILE: 'st', LOC_LOG_FILE: path.join('cache', 'localizacao-log.json'),
         require: (m) => (m === './localizacoes-bling' ? (o.pecaQuebrada ? { criar: () => { throw new Error('peça fora'); }, arquivoAoLadoDe: L.arquivoAoLadoDe } : L) : require(m)), console: { warn() {}, log() {} } };
