@@ -593,16 +593,21 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   ok(eJ.definir({ endereco: 'J-01-01-01', sku: 'A', qtd: 10, quem: 'joao', agora: agora() }));
   const pj = (id, q) => ({ id, numero: 'N' + id, marketplace: 'ml', itens: [{ sku: 'A', qtd: q }] });
   const LJ = ok(sJ.criarLista({ pedidos: [pj(901, 2), pj(902, 3)], quem: 'ana', agora: agora() })).lista;
-  const sep = (fila) => GS.separadoDaFila(arqJ, 'a', fila, (k) => eJ.contagensDe(k));
+  const sep = (fila) => GS.separadoDaFila(arqJ, 'a', fila, (k) => eJ.recontagensDe(k));
   assert.deepStrictEqual([sep(['901', '902']), sep(new Set(['901', '902']))], [0, 0], 'nada pego: nada');
   ok(sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'A', qtd: 3, envio: 'bip-sepj-0001', quem: 'ana', agora: agora() }));
-  assert.deepStrictEqual([sep(['901', '902']), sep(['902']), sep(['901']), sep([]), GS.separadoDaFila(arqJ, 'B', ['901', '902'], (k) => eJ.contagensDe(k))], [3, 1, 0, 0, 0],
+  assert.deepStrictEqual([sep(['901', '902']), sep(['902']), sep(['901']), sep([]), GS.separadoDaFila(arqJ, 'B', ['901', '902'], (k) => eJ.recontagensDe(k))], [3, 1, 0, 0, 0],
     'pegou 3: os dois na fila → 3; o 901 conferido (2) → do 902, 1; o 902 conferido (3) → o 901 não tem nada pego; outro produto, 0');
   /* sem a contagem (ou a que não lê): 0 — não dá pra saber se uma recontagem cobriu o bipe */
-  assert.deepStrictEqual([GS.separadoDaFila(arqJ, 'A', ['901', '902']), GS.separadoDaFila(arqJ, 'A', ['901', '902'], () => ({ ok: false, erro: 'x' }))], [0, 0]);
+  assert.deepStrictEqual([GS.separadoDaFila(arqJ, 'A', ['901', '902']), GS.separadoDaFila(arqJ, 'A', ['901', '902'], () => ({ ok: false, erro: 'x' })),
+    GS.separadoDaFila(arqJ, 'A', ['901', '902'], () => ({ ok: false, recontagens: {}, desde: '2000-01-01T00:00:00.000Z' })),
+    GS.separadoDaFila(arqJ, 'A', ['901', '902'], () => ({ ok: true, recontagens: {}, desde: null }))], [0, 0, 0, 0], 'sem a contagem, a que não lê, a que ainda não lembra');
   /* o bipe de antes desta versão (sem a hora): a da criação da lista — a contagem da posição é de antes dela, então conta */
   { const d = JSON.parse(fs.readFileSync(arqJ, 'utf8')); for (const ln of d.listas[LJ.id].linhas) for (const p of ln.pegar) for (const x of p.envios) delete x.em; fs.writeFileSync(arqJ, JSON.stringify(d)); }
   assert.strictEqual(sep(['901', '902']), 3, 'sem a hora do bipe: a da lista (depois da contagem)');
+  { const d = JSON.parse(fs.readFileSync(arqJ, 'utf8')), era = d.listas[LJ.id].criada_em; delete d.listas[LJ.id].criada_em; fs.writeFileSync(arqJ, JSON.stringify(d));
+    assert.strictEqual(sep(['901', '902']), 0, 'sem hora nenhuma: não conta');
+    d.listas[LJ.id].criada_em = era; fs.writeFileSync(arqJ, JSON.stringify(d)); }
   /* a lista de antes do por_pedido: só se todos os pedidos dela ainda estão na fila */
   { const d = JSON.parse(fs.readFileSync(arqJ, 'utf8')); for (const ln of d.listas[LJ.id].linhas) delete ln.por_pedido; fs.writeFileSync(arqJ, JSON.stringify(d)); }
   assert.deepStrictEqual([sep(['901', '902']), sep(['902'])], [3, 0]);
@@ -618,7 +623,7 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     ok(sK.bipar({ id: K0.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0011', quem: 'ana', agora: agora() }));
     ok(sK.encerrar({ id: K0.id, quem: 'ana', agora: agora() }));
     const K1 = ok(sK.criarLista({ pedidos: [], pendentes: ['921', '922'], quem: 'ana', agora: agora() })).lista;
-    const sepK = (fila) => GS.separadoDaFila(arqK, 'A', fila, (k) => eK.contagensDe(k));
+    const sepK = (fila) => GS.separadoDaFila(arqK, 'A', fila, (k) => eK.recontagensDe(k));
     assert.deepStrictEqual([sepK(['921', '922']), sepK(['922'])], [1, 0], 'a seguinte sem pegar: a peça da 1ª (do 921, se ele saiu)');
     ok(sK.bipar({ id: K1.id, endereco: 'J-01-01-02', sku: 'A', qtd: 1, envio: 'bip-sepj-0012', quem: 'ana', agora: agora() }));
     assert.deepStrictEqual([sepK(['921', '922']), sepK(['922']), sepK(['921']), sepK([])], [2, 1, 1, 0], 'a seguinte pegou o outro: os dois → 2; um conferido → 1; nenhum → 0');
@@ -639,14 +644,14 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     assert.strictEqual(sepK(['942']), 1, 'o 941 (de outra lista, nada pego) saiu: a peça do 942 continua dele');
     void KA; }
   fs.writeFileSync(arqJ, '{ quebrado');
-  assert.deepStrictEqual([sep(['901', '902']), GS.separadoDaFila(path.join(dir, 'nao-existe.json'), 'A', ['901'], (k) => eJ.contagensDe(k)), GS.separadoDaFila('', 'A', ['901'], (k) => eJ.contagensDe(k))], [0, 0, 0]);
+  assert.deepStrictEqual([sep(['901', '902']), GS.separadoDaFila(path.join(dir, 'nao-existe.json'), 'A', ['901'], (k) => eJ.recontagensDe(k)), GS.separadoDaFila('', 'A', ['901'], (k) => eJ.recontagensDe(k))], [0, 0, 0]);
   /* ── (Codex #1155, 2ª) o bipe que uma RECONTAGEM da posição já cobriu não conta: contou 10 A, pedido de 2 A, bipou 1 sem
      tirar (o erro) e recontou a posição: 10. A contagem diz o que está lá — a peça não saiu; descontar deixava a aprovação
      sem o pedido em aberto com a peça ainda na prateleira. O bipe de DEPOIS da recontagem conta de novo ── */
   { const eR = GE.criar({ arquivo: path.join(dir, 'j3-estoque.json') }), arqR = path.join(dir, 'j3-separacao.json');
     const sR = GS.criar({ arquivo: arqR, estoque: eR, ehDefeito });
     let perguntas = 0;
-    const ct = (k) => { perguntas++; return eR.contagensDe(k); }, sepR = (sku, fila) => GS.separadoDaFila(arqR, sku, fila, ct);
+    const ct = (k) => { perguntas++; return eR.recontagensDe(k); }, sepR = (sku, fila) => GS.separadoDaFila(arqR, sku, fila, ct);
     ok(eR.definir({ endereco: 'J-02-01-01', sku: 'A', qtd: 10, quem: 'joao', agora: agora() }));
     ok(eR.definir({ endereco: 'J-02-01-03', sku: 'C', qtd: 1, quem: 'joao', agora: agora() }));
     ok(eR.definir({ endereco: 'J-02-01-04', sku: 'D', qtd: 5, quem: 'joao', agora: agora() }));
@@ -671,6 +676,18 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
     assert.strictEqual(sepR('D', ['953']), 1, 'recontou a outra posição: o bipe continua');
     ok(eR.definir({ endereco: posD, sku: 'D', qtd: 5, quem: 'joao', agora: agora() }));
     assert.strictEqual(sepR('D', ['953']), 0, 'recontou a do bipe: coberto');
+    /* (Codex #1155, 3ª) a recontagem fica lembrada: o ➡️ Mover que leva tudo da posição recontada, ou que traz pra ela uma
+       contagem mais velha, não traz o bipe de volta */
+    ok(eR.mover({ de: posD, para: outraD, sku: 'D', qtd: 5, quem: 'joao', agora: agora() }));
+    assert.deepStrictEqual([eR.ondeEsta('D').locais.map((l) => l.endereco), sepR('D', ['953'])], [[outraD], 0], 'levou tudo da posição recontada: continua coberto');
+    ok(eR.mover({ de: outraD, para: posD, sku: 'D', qtd: 2, quem: 'joao', agora: agora() }));
+    assert.strictEqual(sepR('D', ['953']), 0, 'trouxe de volta (com a contagem mais velha da outra): continua coberto');
+    /* o bipe de antes de a contagem lembrar não conta (não dá pra saber se uma recontagem cobriu) */
+    { const arqE = path.join(dir, 'j3-estoque.json'), d = JSON.parse(fs.readFileSync(arqE, 'utf8')), era = d.recontado_desde;
+      d.recontado_desde = new Date(t + 1).toISOString(); fs.writeFileSync(arqE, JSON.stringify(d));
+      assert.strictEqual(sepR('C', ['952']), 0, 'o bipe de antes do `desde`: não conta');
+      d.recontado_desde = era; fs.writeFileSync(arqE, JSON.stringify(d));
+      assert.strictEqual(sepR('C', ['952']), 1); }
     /* ── (Codex #1155, 2ª) o arquivo é lido uma vez por versão: a aprovação pergunta de cada produto ── */
     const lerOrig = fs.readFileSync, statOrig = fs.statSync;
     let lidos = 0, statFixo = false;
@@ -692,7 +709,18 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
       const R3 = ok(sR.criarLista({ pedidos: [pr(955, 'E', 1)], quem: 'ana', agora: agora() })).lista;
       ok(sR.bipar({ id: R3.id, endereco: 'J-02-01-04', sku: 'E', qtd: 1, envio: 'bip-sepr-0006', quem: 'ana', agora: agora() }));
       assert.strictEqual(sepR('E', ['954', '955']), 2, 'gravou: o bipe novo aparece');
-    } finally { fs.readFileSync = lerOrig; fs.statSync = statOrig; } } }
+    } finally { fs.readFileSync = lerOrig; fs.statSync = statOrig; }
+    /* a recontagem fica lembrada por 30 dias: passou disso, sai — e o `desde` anda junto (o bipe de antes dele não conta) */
+    const longe = t + 31 * 86400000;
+    assert.ok(eR.recontagensDe('D').recontagens[posD], 'a recontagem da D lembrada');
+    ok(eR.definir({ endereco: 'J-02-01-07', sku: 'F', qtd: 1, quem: 'joao', agora: longe }));
+    assert.deepStrictEqual([eR.recontagensDe('D'), eR.recontagensDe('F').recontagens, sepR('E', ['954', '955'])],
+      [{ ok: true, recontagens: {}, desde: new Date(longe - 30 * 86400000).toISOString() }, { 'J-02-01-07': new Date(longe).toISOString() }, 0],
+      'passou de 30 dias: a da D saiu, a da F ficou; os bipes de antes do `desde` não contam');
+    /* o bipe de depois, numa posição cuja contagem saiu da lembrança (não foi recontada desde então): conta */
+    const R4 = ok(sR.criarLista({ pedidos: [pr(956, 'E', 1)], quem: 'ana', agora: longe + 1000 })).lista;
+    ok(sR.bipar({ id: R4.id, endereco: 'J-02-01-04', sku: 'E', qtd: 1, envio: 'bip-sepr-0007', quem: 'ana', agora: longe + 2000 }));
+    assert.deepStrictEqual([eR.recontagensDe('E').recontagens, sepR('E', ['956'])], [{}, 1], 'sem recontagem lembrada da posição: o bipe conta'); } }
 
 /* ═══ F — arquivo que não lê não vira "sem listas" ═══ */
 { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');

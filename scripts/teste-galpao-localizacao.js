@@ -839,6 +839,14 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.deepStrictEqual(ref('foto-1', 'A-01-01-01').fila, { atendido: 2, aguardando: 0, incompleto: false }, 'a posição do bipe recontada depois dele: a fila inteira');
       x = await M.chama('GET', P + '/localizacao-produto?sku=foto-1');
       assert.deepStrictEqual(x.o.fila, { atendido: 2, aguardando: 0, pedidos: 1 }, 'e a de agora, sem o separado');
+      /* (Codex #1155, 3ª) e o ➡️ Mover que leva tudo da posição recontada não traz o bipe de volta (a recontagem fica lembrada) */
+      M.relogio.t += 1000;
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'A-01-01-02', sku: 'foto-1', qtd: 3 });
+      assert.strictEqual(x.st, 200, JSON.stringify(x.o));
+      x = await M.chama('GET', P + '/localizacao-produto?sku=foto-1');
+      assert.deepStrictEqual([x.o.locais.map((l) => l.endereco), x.o.fila], [['A-01-01-02'], { atendido: 2, aguardando: 0, pedidos: 1 }], 'levou tudo da recontada: continua sem o separado');
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-02', para: 'A-01-01-01', sku: 'foto-1', qtd: 3 });
+      assert.strictEqual(x.st, 200, JSON.stringify(x.o));
       fs.unlinkSync(arqS);
       M.relogio.t += 1000;
       x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });

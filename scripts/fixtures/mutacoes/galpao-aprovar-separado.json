@@ -1,9 +1,9 @@
 {
  "origem": "a aprovação desconta da fila o que a 📦 separação pela posição já tirou pros pedidos que ainda estão na fila (06/12 — a peça que a própria lista tirou deixava o produto \"com pedido em aberto\")",
  "testes": [
-  "scripts/teste-galpao-separacao.js",
+  "scripts/teste-galpao-aprovar.js",
   "scripts/teste-galpao-localizacao.js",
-  "scripts/teste-galpao-aprovar.js"
+  "scripts/teste-galpao-separacao.js"
  ],
  "mutacoes": [
   {
@@ -33,7 +33,7 @@
   {
    "nome": "j5 a fila de agora sem o separado",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos, (k) => estoque().contagensDe(k))) : 0;",
+   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos, (k) => estoque().recontagensDe(k))) : 0;",
    "para": "    const separado = 0;"
   },
   {
@@ -67,46 +67,16 @@
    "para": "g.precisa[pid] = (g.precisa[pid] || 0) + (Number(x.pp[pid]) || 0);"
   },
   {
-   "nome": "r1 (Codex #1155, 2ª) a recontagem da posição não cobre o bipe",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "        if (ultima && (!em || String(ultima) > String(em))) continue;\n",
-   "para": ""
-  },
-  {
    "nome": "r2 o bipe sem a hora não usa a da lista",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        const em = (e && e.em) || x.criada_em;",
-   "para": "        const em = e && e.em;"
-  },
-  {
-   "nome": "r3 a posição sem contagem conta como recontada",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "        if (ultima && (!em || String(ultima) > String(em))) continue;",
-   "para": "        if (!em || String(ultima) > String(em)) continue;"
-  },
-  {
-   "nome": "r4 a recontagem de qualquer posição do produto cobre",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "      const ultima = ct.contagens[p && p.endereco];",
-   "para": "      const ultima = Object.values(ct.contagens).sort().pop();"
-  },
-  {
-   "nome": "r5 a contagem que não lê vira sem recontagem",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "  if (!ct || !ct.ok || !ct.contagens) return 0;",
-   "para": "  if (!ct || !ct.ok || !ct.contagens) ct.contagens = {};"
+   "de": "        const em = Date.parse((e && e.em) || x.criada_em);",
+   "para": "        const em = Date.parse(e && e.em);"
   },
   {
    "nome": "r6 sem a contagem, conta tudo",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "  if (!k || !arquivo || typeof contagensDe !== 'function') return 0;",
-   "para": "  if (!k || !arquivo) return 0;\n  if (typeof contagensDe !== 'function') contagensDe = () => ({ ok: true, contagens: {} });"
-  },
-  {
-   "nome": "r7 a rota não passa a recontagem",
-   "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "(k) => estoque().contagensDe(k))) : 0;",
-   "para": "() => ({ ok: true, contagens: {} }))) : 0;"
+   "de": "  if (!k || !arquivo || typeof recontagensDe !== 'function') return 0;",
+   "para": "  if (!k || !arquivo) return 0;\n  if (typeof recontagensDe !== 'function') recontagensDe = () => ({ ok: true, recontagens: {}, desde: '2000-01-01T00:00:00.000Z' });"
   },
   {
    "nome": "e1 o bipe sem a hora",
@@ -143,6 +113,90 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "  if (!conta((x) => x.pegar.reduce((n, p) => envios(p).reduce((m, e) => m + (Number(e && e.q) || 0), n), 0))) return 0;\n",
    "para": ""
+  },
+  {
+   "nome": "r1 (Codex #1155, 2ª) a recontagem da posição não cobre o bipe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (ultima > em) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 o bipe sem hora nenhuma conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (!(em >= 0) || em < desde) continue;",
+   "para": "        if (em < desde) continue;"
+  },
+  {
+   "nome": "r4 a recontagem de qualquer posição do produto cobre",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      const ultima = Date.parse(ct.recontagens[p && p.endereco]);",
+   "para": "      const ultima = Math.max(...Object.values(ct.recontagens).map(Date.parse));"
+  },
+  {
+   "nome": "r5 a contagem que não lê vira sem recontagem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!ct || !ct.ok || !ct.recontagens || !ct.desde) return 0;",
+   "para": "  if (!ct || !ct.recontagens || !ct.desde) return 0;"
+  },
+  {
+   "nome": "r7 a rota não passa a recontagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(k) => estoque().recontagensDe(k))) : 0;",
+   "para": "() => ({ ok: true, recontagens: {}, desde: '2000-01-01T00:00:00.000Z' }))) : 0;"
+  },
+  {
+   "nome": "r8 (Codex #1155, 3ª) a recontagem vem do item (o Mover apaga)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(k) => estoque().recontagensDe(k))) : 0;",
+   "para": "(k) => { const c = estoque().contagensDe(k); return Object.assign({}, c, { recontagens: c.contagens, desde: '2000-01-01T00:00:00.000Z' }); })) : 0;"
+  },
+  {
+   "nome": "r9 a contagem que ainda não lembra (sem `desde`) conta tudo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!ct || !ct.ok || !ct.recontagens || !ct.desde) return 0;",
+   "para": "  if (!ct || !ct.ok || !ct.recontagens) return 0;"
+  },
+  {
+   "nome": "r10 o bipe de antes do `desde` conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (!(em >= 0) || em < desde) continue;",
+   "para": "        if (!(em >= 0)) continue;"
+  },
+  {
+   "nome": "m1 a contagem não lembra a recontagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      (d.recontado[k] || (d.recontado[k] = {}))[endereco] = quando;\n",
+   "para": ""
+  },
+  {
+   "nome": "m2 a separação lembrada como recontagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!o[SEP]) {\n      const lim = new Date(",
+   "para": "    if (true) {\n      const lim = new Date("
+  },
+  {
+   "nome": "m3 a lembrança não começa (sem `desde`)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!d.recontado_desde) d.recontado_desde = quando;\n",
+   "para": ""
+  },
+  {
+   "nome": "m4 a lembrança não sai depois dos 30 dias",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        for (const e of Object.keys(d.recontado[kk])) if (!(d.recontado[kk][e] >= lim)) delete d.recontado[kk][e];\n",
+   "para": ""
+  },
+  {
+   "nome": "m5 o `desde` não anda com a lembrança que saiu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (d.recontado_desde < lim) d.recontado_desde = lim;\n",
+   "para": ""
+  },
+  {
+   "nome": "m6 a recontagem de outro produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    return { ok: true, recontagens: Object.assign({}, d.recontado[k]), desde: d.recontado_desde || null };",
+   "para": "    return { ok: true, recontagens: Object.assign({}, ...Object.values(d.recontado)), desde: d.recontado_desde || null };"
   }
  ]
 }
