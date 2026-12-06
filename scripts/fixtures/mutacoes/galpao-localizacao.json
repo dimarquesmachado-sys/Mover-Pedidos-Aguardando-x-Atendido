@@ -452,7 +452,7 @@
   {
    "nome": "l5 fila da hora não guardada",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      fila: { atendido: f.atendido, aguardando: f.aguardando, incompleto: !!f.aguardando_incompleto } });",
+   "de": "      fila: { atendido: Math.max(0, (f.atendido || 0) - (f.separado || 0)), aguardando: f.aguardando, incompleto: !!f.aguardando_incompleto } });",
    "para": "      fila: null });"
   },
   {

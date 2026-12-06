@@ -181,8 +181,10 @@ function marcavel(x){ return x.estado === 'pendente' && !x.bloqueio && x.delta !
 function baseDe(x){ return x.base === 'contagem' ? x.bling_contagem : x.bling; }
 function textoFila(f, naContagem){
   if (!f) return '';
-  const n = (f.atendido || 0) + (f.aguardando || 0), quando = naContagem ? ' na hora da contagem' : '';
-  return n ? '🛒 ' + n + ' em pedidos' + quando + ' (' + [f.atendido ? f.atendido + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')'
+  /* (06/12) o atendido sem o que a separação pela posição já tirou (a peça não está mais na prateleira) */
+  const at = Math.max(0, (f.atendido || 0) - (f.separado || 0));
+  const n = at + (f.aguardando || 0), quando = naContagem ? ' na hora da contagem' : '';
+  return n ? '🛒 ' + n + ' em pedidos' + quando + ' (' + [at ? at + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')'
     : (f.aguardando_incompleto || f.incompleto) ? '🛒 o aguardando ainda carregava do Bling' + quando : '';
 }
 
