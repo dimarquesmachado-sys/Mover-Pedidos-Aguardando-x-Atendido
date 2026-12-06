@@ -13,20 +13,20 @@
   {
    "nome": "t2 o EAN da linha não reconhece",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": " || (x.ln.ean && String(x.ln.ean).trim() === lido));",
-   "para": ");"
+   "de": " || (ln.ean && String(ln.ean).trim() === lido)",
+   "para": ""
   },
   {
-   "nome": "t3 um produto só na posição não vai pro servidor conferir",
+   "nome": "t3 o código do catálogo não reconhece",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "if (bate.length === 1 || (!bate.length && aqui.length === 1))",
-   "para": "if (bate.length === 1)"
+   "de": " || (ex.codigos || []).indexOf(lido) >= 0",
+   "para": ""
   },
   {
-   "nome": "t4 É este sem bipar o produto",
+   "nome": "t4 o código de nenhum produto da posição conta no primeiro",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (x && !lido) { dizer('msgBipe', 'Bipe o produto (ou digite o SKU) antes de escolher', 'alerta'); $('fProd').focus(); }\n    else if (x) escolher(x, lido);",
-   "para": "    if (x) escolher(x, lido || x.ln.sku);"
+   "de": "  const x = achados[0];",
+   "para": "  const x = achados[0] || aqui[0];"
   },
   {
    "nome": "t5 mais do que a lista manda tirar ali",
@@ -49,20 +49,20 @@
   {
    "nome": "t8 a posição com outra pessoa não pergunta",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (Array.isArray(j.ocupada) && j.ocupada.length) { perguntarOcupada(j.ocupada); return; }\n",
+   "de": "    if (naPessoa) { perguntarOcupada(j.ocupada); return false; }\n",
    "para": ""
   },
   {
-   "nome": "t9 o produto errado não volta pro bipe do produto",
+   "nome": "t9 o produto errado não zera os bipados",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (j.lido_errado) { $('confirma').hidden = true; escolhido = null; $('fProd').value = ''; $('fProd').focus(); }\n",
-   "para": ""
+   "de": "    else if (!naPessoa) { delete semResposta[kb]; delete bipados[kb]; }",
+   "para": "    else if (!naPessoa) { delete semResposta[kb]; }"
   },
   {
    "nome": "t10 a foto some depois do bipe",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "if ('img' in ln || 'loc_bling' in ln) extras[",
-   "para": "if (true) extras["
+   "de": "if ('img' in ln || 'loc_bling' in ln) {",
+   "para": "if (true) {"
   },
   {
    "nome": "t11 a posição acabou sem dizer a próxima",
@@ -73,7 +73,7 @@
   {
    "nome": "t12 a lista concluída sem fechar o bipe",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo); return; }",
+   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista); return true; }",
    "para": "    if (false) {}"
   },
   {
@@ -167,7 +167,7 @@
    "para": "    /* (bipou outra etiqueta"
   },
   {
-   "nome": "c4 o Enter ou o ✓ Tirar tiram a pessoa sem a pergunta",
+   "nome": "c4 o Enter ou o ✓ Separar tiram a pessoa sem a pergunta",
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;",
    "para": "  if (ocupada) corpo.tirar = ocupada;"
@@ -187,8 +187,8 @@
   {
    "nome": "c7 a lista concluída com aviso dita como ok",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', tipo);",
-   "para": "dizer('msgBipe', aviso + ' · 🎉 Lista concluída!', 'ok');"
+   "de": "dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista);",
+   "para": "dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista);"
   },
   {
    "nome": "c8 a etiqueta conferida no meio de um bipe",
@@ -199,13 +199,13 @@
   {
    "nome": "d1 o bipe sem resposta esquecido quando outro dá certo",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    delete semResposta[kb];   /* (este bipe teve resposta",
-   "para": "    for (const k in semResposta) delete semResposta[k];   /* (este bipe teve resposta"
+   "de": "    delete semResposta[kb]; delete bipados[kb];   /* (este bipe teve resposta",
+   "para": "    for (const k in semResposta) delete semResposta[k]; delete bipados[kb];   /* (este bipe teve resposta"
   },
   {
    "nome": "d2 o bipe novo do produto não invalida o escolhido",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('confirma').hidden = true; $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
+   "de": "  escolhido = null; envio = null; ocupada = null;\n  $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
    "para": "  if (!posicaoConfere()) return;"
   },
   {
@@ -253,44 +253,26 @@
   {
    "nome": "e7 a mensagem do 'não dá pra saber' diz 'não tirou'",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '",
-   "para": "semSaber ? 'Não tirou: ' + e.message + ' — toque em ✓ Tirar de novo: não tira duas vezes' : 'Não tirou: '"
+   "de": "semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ↻ Enviar de novo: não tira duas vezes' : 'Não tirou: '",
+   "para": "semSaber ? 'Não tirou: ' + e.message + ' — toque em ↻ Enviar de novo: não tira duas vezes' : 'Não tirou: '"
   },
   {
-   "nome": "f1 a repetição vai com a quantidade do campo",
+   "nome": "f1 a repetição sem resposta vai com outro código",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  const q = sr ? sr.q : Number(($('fQtd')",
-   "para": "  const q = Number(($('fQtd')"
-  },
-  {
-   "nome": "f2 a repetição vai com o código lido novo",
-   "arquivo": "lib/checkout/painel/separar.html",
-   "de": "lido: sr ? sr.lido : sel.lido, qtd: q",
-   "para": "lido: sel.lido, qtd: q"
+   "de": "  envio = sr ? sr.envio : 'sep-'",
+   "para": "  envio = 'sep-'"
   },
   {
    "nome": "f3 a guarda sem o código lido",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "semResposta[kb] = { q, envio: cod, lido: corpo.lido }; const f",
-   "para": "semResposta[kb] = { q, envio: cod }; const f"
-  },
-  {
-   "nome": "f4 o campo da quantidade editável na repetição",
-   "arquivo": "lib/checkout/painel/separar.html",
-   "de": "'\"' + (sr ? ' readonly' : '') + '>'",
-   "para": "'\"' + '>'"
+   "de": "if (semSaber) semResposta[kb] = { q, envio: cod, lido: corpo.lido };",
+   "para": "if (semSaber) semResposta[kb] = { q, envio: cod };"
   },
   {
    "nome": "f5 a repetição passa da conta da lista sem ser igual",
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  if (!sr && q > sel.resta) { dizer(",
    "para": "  if (q > sel.resta) { dizer("
-  },
-  {
-   "nome": "f6 o campo continua editável logo sem a resposta",
-   "arquivo": "lib/checkout/painel/separar.html",
-   "de": "if (f) { f.value = String(q); f.readOnly = true; } }",
-   "para": "if (f) { f.value = String(q); } }"
   },
   {
    "nome": "g1 a etiqueta bipada com a peça no ar fica no campo",
@@ -311,22 +293,22 @@
    "para": "  if (ocupado) return;"
   },
   {
-   "nome": "g4 o produto se escolhe com o campo da posição mudado",
+   "nome": "g4 o produto conta com o campo da posição mudado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  $('confirma').hidden = true; $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;",
-   "para": "  $('confirma').hidden = true; $('pergunta').hidden = true;"
+   "de": "  $('pergunta').hidden = true;\n  if (!posicaoConfere()) return;\n  const aqui = daPosicao(posAtual);",
+   "para": "  $('pergunta').hidden = true;\n  const aqui = daPosicao(posAtual);"
   },
   {
-   "nome": "g5 o ✓ Tirar sai com o campo da posição mudado",
+   "nome": "g5 a peça sai com o campo da posição mudado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!escolhido || !posAtual || ocupado) return;\n  if (!posicaoConfere()) return;",
-   "para": "  if (!escolhido || !posAtual || ocupado) return;"
+   "de": "  if (!escolhido || !posAtual || ocupado) return false;\n  if (!posicaoConfere()) return false;",
+   "para": "  if (!escolhido || !posAtual || ocupado) return false;"
   },
   {
-   "nome": "g6 o É este com o campo da posição mudado",
+   "nome": "g6 o Não tem aqui com o campo da posição mudado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (!posicaoConfere()) return;\n    const x",
-   "para": "    const x"
+   "de": "  else if (a === 'nao-tem') { if (!posicaoConfere()) return; const x",
+   "para": "  else if (a === 'nao-tem') { const x"
   },
   {
    "nome": "g7 o Não tem aqui com o campo da posição mudado",
@@ -359,10 +341,10 @@
    "para": "' + abrir 1 e tirar '"
   },
   {
-   "nome": "b3s4 o ✓ Tirar sem o 📦",
+   "nome": "b3s4 o produto da posição sem o 📦",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(escolhido.pc ? '<div class=\"cxq\" id=\"cxq\">'",
-   "para": "(false ? '<div class=\"cxq\" id=\"cxq\">'"
+   "de": "      (cx ? '<div class=\"cxq\"><span class=\"cxi\">📦</span>' + esc(cx.replace(/^📦 /, '')) + '</div>' : '')",
+   "para": "      ''"
   },
   {
    "nome": "b3s5 o 📦 fora da linha de baixo",
@@ -401,16 +383,274 @@
    "para": "if (!(pc >= 1) ||"
   },
   {
-   "nome": "b3s11 o 📦 do ✓ Tirar não muda com a quantidade",
+   "nome": "b3s11 o código da caixa conta como uma peça",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "c.textContent = caixaTxt({ por_caixa: escolhido.pc, resta: Number(q.value) || 0 });",
-   "para": "c.textContent = c.textContent;"
+   "de": "const n = antes + (caixa ? pc : 1);",
+   "para": "const n = antes + 1;"
   },
   {
-   "nome": "b3s12 o 📦 do ✓ Tirar do que falta, não do que vai",
+   "nome": "b3s12 a caixa conta sem as peças por caixa da posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "esc(caixaTxt({ por_caixa: escolhido.pc, resta: qtd0 }))",
-   "para": "esc(caixaTxt({ por_caixa: escolhido.pc, resta: escolhido.resta }))"
+   "de": "  if (caixa && !pc) { dizer(",
+   "para": "  if (false) { dizer("
+  },
+  {
+   "nome": "b3s13 a caixa passa do que a lista manda",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (n > x.p.resta) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "b3s14 o código da caixa não é reconhecido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if ((ex.caixa || []).indexOf(lido) >= 0) return 'caixa';\n",
+   "para": ""
+  },
+  {
+   "nome": "s1 a peça sai antes do último bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (n < x.p.resta) { mostrarPosicao();",
+   "para": "  if (false) { mostrarPosicao();"
+  },
+  {
+   "nome": "s2 a peça não sai no último bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  escolher(x);\n  mostrarPosicao();\n  tirar();\n}",
+   "para": "  escolher(x);\n  mostrarPosicao();\n}"
+  },
+  {
+   "nome": "s3 sem resposta, bipar de novo conta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo",
+   "para": "  if (false) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo"
+  },
+  {
+   "nome": "s4 o ✓ Separar não aparece pro que não saiu",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const pronto = sr || n === x.p.resta;",
+   "para": "    const pronto = false;"
+  },
+  {
+   "nome": "s5 o ✓ Separar aparece antes de bipar tudo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const pronto = sr || n === x.p.resta;",
+   "para": "    const pronto = sr || n >= 0;"
+  },
+  {
+   "nome": "s6 os bipados não zeram quando a lista manda menos",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!semResposta[kb] && (bipados[kb] || 0) > x.p.resta) { delete bipados[kb]; mudou = true; }",
+   "para": "if (false) { delete bipados[kb]; mudou = true; }"
+  },
+  {
+   "nome": "s8 o não tem aqui não tira os bipados antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (n) { escolher(x); if (!(await tirar())) return; }",
+   "para": ""
+  },
+  {
+   "nome": "s9 o não tem aqui vai mesmo sem o bipado sair",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!(await tirar())) return; }",
+   "para": "await tirar(); }"
+  },
+  {
+   "nome": "s10 o não tem aqui com o bipe sem resposta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo antes",
+   "para": "  if (false) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo antes"
+  },
+  {
+   "nome": "s11 sem o aviso de concluída",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "mostrarConcluida(r.lista); return true; }",
+   "para": "return true; }"
+  },
+  {
+   "nome": "s12 concluída com sucesso mesmo com o que ficou fora",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  const limpa = !fora.length && !naoTinha;",
+   "para": "  const limpa = true;"
+  },
+  {
+   "nome": "s13 o aviso sem o que ficou fora do WMS",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    fora.map((ln) =>",
+   "para": "    [].map((ln) =>"
+  },
+  {
+   "nome": "s14 o OK não volta pras listas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (a === 'ok-concluida') { $('concluida').hidden = true; voltar(); }",
+   "para": "  else if (a === 'ok-concluida') { $('concluida').hidden = true; }"
+  },
+  {
+   "nome": "s15 o teclado sobe no foco da tela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  c.setAttribute('inputmode', 'none');\n  c.addEventListener('pointerdown'",
+   "para": "  c.addEventListener('pointerdown'"
+  },
+  {
+   "nome": "s16 o mouse pede o teclado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if ((ev && ev.pointerType === 'mouse') || c.getAttribute('inputmode') !== 'none') return;",
+   "para": "if (c.getAttribute('inputmode') !== 'none') return;"
+  },
+  {
+   "nome": "s17 o teclado não volta a não subir sozinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));\n",
+   "para": ""
+  },
+  {
+   "nome": "s18 a lista concluída sem a borda verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;",
+   "para": "  const ok = (l) => false;"
+  },
+  {
+   "nome": "s19 a encerrada em verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "&& l.estado === 'concluida' && !l.encerrada;",
+   "para": "&& l.estado === 'concluida';"
+  },
+  {
+   "nome": "s20 o produto todo tirado sem o verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const tudo = !falta && !ln.sem_posicao && ln.pegar",
+   "para": "    const tudo = false && ln.pegar"
+  },
+  {
+   "nome": "c8 o código de dois produtos conta no primeiro (Codex #1150)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (achados.length > 1) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "c10 o aviso de concluída não rola (Codex #1150)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "max-width:420px;text-align:center;max-height:100%;overflow-y:auto}",
+   "para": "max-width:420px;text-align:center}"
+  },
+  {
+   "nome": "v1 sem o ×N do lado do SKU",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "idsHtml(x.ln, x.p.resta)",
+   "para": "idsHtml(x.ln)"
+  },
+  {
+   "nome": "v2 o ×N sem o laranja",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(q > 1 ? ' sqtd-mais' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "v3 o todo bipado sem a borda (a do sem confirmação)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"prod' + (pronto ? ' cheio' : '') + '\">'",
+   "para": "'<div class=\"prod\">'"
+  },
+  {
+   "nome": "v4 o número do todo bipado sem a cor",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<span' + (pronto ? ' class=\"b\"' : '') + '>'",
+   "para": "<span>'"
+  },
+  {
+   "nome": "v5 o contador sem os bipados",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'>' + n + '</span>/' + x.p.resta",
+   "para": "'>' + x.p.resta + '</span>/' + x.p.resta"
+  },
+  {
+   "nome": "v6 a caixa sem o destaque",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"cxq\"><span class=\"cxi\">📦</span>'",
+   "para": "'<div class=\"cxq\">'"
+  },
+  {
+   "nome": "v7 o sem resposta sem o aviso no card",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(sr ? '<div class=\"nconf\">",
+   "para": "(false ? '<div class=\"nconf\">"
+  },
+  {
+   "nome": "v8 o aviso do sem resposta em todo bipado (a pessoa na posição também)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(sr ? '<div class=\"nconf\">",
+   "para": "(pronto ? '<div class=\"nconf\">"
+  },
+  {
+   "nome": "v9 o botão do sem resposta com o nome de antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(sr ? '↻ Enviar de novo' : '✓ Separar os ' + n)",
+   "para": "'✓ Separar ' + (sr ? 'de novo' : 'os ' + n)"
+  },
+  {
+   "nome": "v10 o todo bipado sem confirmação em verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  .prod.cheio{border:2px solid var(--pedido);background:#2a1d0c;",
+   "para": "  .prod.cheio{border:2px solid var(--confere);background:#15241a;"
+  },
+  {
+   "nome": "v11 o número do todo bipado sem confirmação em verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  .prod .cnt .b{color:var(--pedido)}",
+   "para": "  .prod .cnt .b{color:var(--confere)}"
+  },
+  {
+   "nome": "w1 a trava não segura outra posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (a etiqueta",
+   "para": "  { }   /* (a etiqueta"
+  },
+  {
+   "nome": "w2 a trava não segura outro produto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  { const t = travaDoSemResposta(); if (t) return segurarNaTrava(t); }   /* (outro produto",
+   "para": "  { }   /* (outro produto"
+  },
+  {
+   "nome": "w3 a trava não segura os botões (voltar, encerrar, cancelar, os de outro produto)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos",
+   "para": "    if (false && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos"
+  },
+  {
+   "nome": "w4 a trava segura o próprio produto (o ↻ Enviar de novo não vai)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (t && !((a === 'tirar' || a === 'nao-tem') && posAtual === t.pos && y && y.ln.sku === t.sku)) { segurarNaTrava(t); return; }",
+   "para": "    if (t) { segurarNaTrava(t); return; }"
+  },
+  {
+   "nome": "w5 o ✓ Separar de outro produto passa na trava",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "posAtual === t.pos && y && y.ln.sku === t.sku)) { segurarNaTrava(t); return; }",
+   "para": "posAtual === t.pos && y)) { segurarNaTrava(t); return; }"
+  },
+  {
+   "nome": "w6 a trava vale pro que a lista não manda mais tirar dali",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const y = lista === listaAtual.id ? daPosicao(pos).find((z) => chave(z.ln.sku) === sku) : null;",
+   "para": "const y = lista === listaAtual.id ? (daPosicao(pos).find((z) => chave(z.ln.sku) === sku) || { ln: { sku } }) : null;"
+  },
+  {
+   "nome": "w7 a trava na lista que não está aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!listaAtual || !listaAtual.aberta) return null;\n  for (const k of Object.keys(semResposta)) {",
+   "para": "  if (!listaAtual) return null;\n  for (const k of Object.keys(semResposta)) {"
+  },
+  {
+   "nome": "w8 a trava de outra lista",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const y = lista === listaAtual.id ? daPosicao(pos)",
+   "para": "const y = true ? daPosicao(pos)"
+  },
+  {
+   "nome": "w9 o campo fica com a outra etiqueta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (posAtual !== t.pos || String($('fPos').value || '').trim() !== t.pos) {",
+   "para": "  if (posAtual !== t.pos) {"
   }
  ]
 }

@@ -50,7 +50,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       prefixo: '/' + id, CACHE_DIR: dir, empresaId: id, agora, ehDefeito: (c) => defeitos.has(c),
       montarSeparacaoPorPedido: (mkt) => { chamadas.montar.push(mkt); return { ok: true, pedidos: pedidos.filter((p) => !mkt || p.marketplace === mkt) }; },
       depoisDaSeparacao: async (o) => { chamadas.depois.push(o); if (o.sku === 'EXPLODE') throw new Error('o Bling caiu'); return o.esvaziou ? { ok: true, localizacao: 'x' } : null; },
-      lerIndiceEan: () => ({ 7891111111111: { sku: 'P1', img: 'https://img/p1.jpg' }, 'sku:P1': { sku: 'P1', img: 'https://img/p1.jpg' }, 7892222222222: { sku: 'P2', eans: ['7892222222299'] } }),
+      lerIndiceEan: () => ({ 7891111111111: { sku: 'P1', img: 'https://img/p1.jpg' }, 'sku:P1': { sku: 'P1', img: 'https://img/p1.jpg' }, 7892222222222: { sku: 'P2', eans: ['7892222222299'] },
+        17892222222226: { sku: 'P2', ean: '17892222222226', eans: ['7892222222222', '17892222222226'], emb: true } }),   /* (06/12: o GTIN da 📦 embalagem do P2) */
       locCache: () => ({ P3: 'PRATELEIRA 9' }),
     }, extra || {});
     const h = RS.criar(ctx);
@@ -99,8 +100,11 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual(r.corpo.listas.map((l) => [l.id, l.pedidos, l.produtos, l.a_pegar, l.aberta, l.estado, 'linhas' in l]), [[L2.id, 1, 2, 1, true, 'aberta', false], [L1.id, 1, 1, 3, true, 'aberta', false]], 'as listas, sem as linhas: a mais nova primeiro');
   r = await gi.pedir('GET', '/separar-lista?id=' + L2.id);
   assert.deepStrictEqual(r.corpo.lista.linhas.map((l) => [l.sku, l.img, l.loc_bling]), [['P2', null, ''], ['P3', null, 'PRATELEIRA 9']], 'o local do Bling pro que ficou sem posição');
+  /* (06/12) os códigos do produto, pra tela contar cada peça bipada: os da peça e os da 📦 caixa à parte (o da caixa nunca conta
+     como peça) */
+  assert.deepStrictEqual(r.corpo.lista.linhas.map((l) => [l.sku, l.codigos.slice().sort(), l.caixa_codigos]), [['P2', ['7892222222222', '7892222222299'], ['17892222222226']], ['P3', [], []]]);
   r = await gi.pedir('GET', '/separar-lista?id=' + L1.id);
-  assert.deepStrictEqual(r.corpo.lista.linhas.map((l) => [l.sku, l.img]), [['P1', 'https://img/p1.jpg']], 'a foto do índice');
+  assert.deepStrictEqual(r.corpo.lista.linhas.map((l) => [l.sku, l.img, l.codigos, l.caixa_codigos]), [['P1', 'https://img/p1.jpg', ['7891111111111'], []]], 'a foto do índice; o EAN dele');
   assert.deepStrictEqual((await gi.pedir('GET', '/separar-lista?id=nao-existe')).st, 404);
   { const ruim = empresa('ruim', { montarSeparacaoPorPedido: () => null });
     r = await ruim.pedir('POST', '/separar-criar', {});
