@@ -50,8 +50,8 @@
   {
    "nome": "g1 de onde tem MAIS primeiro",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "a.master ? 1 : -1) || a.livre - b.livre ||",
-   "para": "a.master ? 1 : -1) || b.livre - a.livre ||"
+   "de": "    const menos = (a, b) => a.livre - b.livre ||",
+   "para": "    const menos = (a, b) => b.livre - a.livre ||"
   },
   {
    "nome": "g2 a área de defeito entra",
@@ -164,8 +164,8 @@
   {
    "nome": "g20 o bipe que a lista já contou passa de novo pela contagem",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (ja) {\n",
-   "para": "    if (false) {\n"
+   "de": "    if (ja) {\n      if (ja.q !== q)",
+   "para": "    if (false) {\n      if (ja.q !== q)"
   },
   {
    "nome": "g21 o mesmo envio com outra quantidade passa",
@@ -344,20 +344,86 @@
   {
    "nome": "h1 a caixa master fechada sem ir pro fim",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "(a.master === b.master ? 0 : a.master ? 1 : -1) || a.livre",
-   "para": "a.livre"
+   "de": "const soltas = cand.filter((c) => !c.master).sort(menos),",
+   "para": "const soltas = cand.slice().sort(menos),"
   },
   {
    "nome": "h2 a caixa master fechada antes da solta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "(a.master === b.master ? 0 : a.master ? 1 : -1) ||",
-   "para": "(a.master === b.master ? 0 : a.master ? -1 : 1) ||"
+   "de": "const soltas = cand.filter((c) => !c.master).sort(menos), masters = cand.filter((c) => c.master).sort(menos);",
+   "para": "const soltas = cand.filter((c) => c.master).sort(menos), masters = cand.filter((c) => !c.master).sort(menos);"
   },
   {
    "nome": "h3 a marca da caixa master não chega na conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "cand.push({ endereco: l.endereco, livre, master: l.master === true });",
-   "para": "cand.push({ endereco: l.endereco, livre, master: false });"
+   "de": "cand.push({ endereco: l.endereco, livre, master: l.master === true, pc:",
+   "para": "cand.push({ endereco: l.endereco, livre, master: false, pc:"
+  },
+  {
+   "nome": "b3a sem as caixas inteiras (a solta e depois abrir, como antes)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (soltas.reduce((t, c) => t + c.livre, 0) < falta) {\n      for (const c of masters) {\n        if (!c.pc) continue;\n        const n = Math.min(Math.floor(c.livre / c.pc), Math.floor(falta / c.pc));\n        if (n > 0) tirar(c, n * c.pc, 'caixas', n);\n      }\n    }\n",
+   "para": ""
+  },
+  {
+   "nome": "b3b caixa inteira mesmo com a solta cobrindo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (soltas.reduce((t, c) => t + c.livre, 0) < falta) {",
+   "para": "    if (true) {"
+  },
+  {
+   "nome": "b3c mais caixas inteiras do que o pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.floor(falta / c.pc));",
+   "para": "Math.ceil(falta / c.pc));"
+  },
+  {
+   "nome": "b3d caixa inteira além do que está livre",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.min(Math.floor(c.livre / c.pc),",
+   "para": "Math.min(Math.ceil(c.livre / c.pc),"
+  },
+  {
+   "nome": "b3e a master sem as peças por caixa como caixa inteira",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (!c.pc) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "b3f abrir sem preferir a que cobre (abre duas)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(cobre(a) === cobre(b) ? 0 : cobre(a) ? -1 : 1) || menos(a, b)",
+   "para": "menos(a, b)"
+  },
+  {
+   "nome": "b3g a caixa aberta sem dizer",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "tirar(c, q, c.pc ? 'abrir' : null, q);",
+   "para": "tirar(c, q);"
+  },
+  {
+   "nome": "b3h duas entradas pra mesma posição",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      let p = deEnd.get(c.endereco);",
+   "para": "      let p = null;"
+  },
+  {
+   "nome": "b3i sem as peças por caixa na posição",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p[campo] = (p[campo] || 0) + n; p.por_caixa = c.pc; }",
+   "para": "p[campo] = (p[campo] || 0) + n; }"
+  },
+  {
+   "nome": "b3j a lista sem as caixas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      ln.pegar = a.pegar.map((p) => Object.assign({ endereco: p.endereco, qtd: p.qtd }, caixasDe(p), { pegou",
+   "para": "      ln.pegar = a.pegar.map((p) => Object.assign({ endereco: p.endereco, qtd: p.qtd }, { pegou"
+  },
+  {
+   "nome": "b3k o não tem aqui sem juntar as caixas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        for (const c of ['caixas', 'abrir']) if (x[c]) { ja[c] = (ja[c] || 0) + x[c]; ja.por_caixa = x.por_caixa; }\n",
+   "para": ""
   }
  ]
 }

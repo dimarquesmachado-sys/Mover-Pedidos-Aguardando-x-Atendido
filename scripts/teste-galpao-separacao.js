@@ -13,7 +13,9 @@
      D. "não tem aqui": vai pra próxima posição e marca a posição pra recontar (até contarem de novo);
      E. cancelar (nada pego) e encerrar (o que faltou deixa de ser reservado; os pedidos continuam presos);
      F. arquivo que não lê não vira "sem listas";
-     G. a 📦 caixa master (passo 3b): a unidade solta antes da master fechada; a caixa aberta pela separação vira solta. */
+     G. a 📦 caixa master (passo 3b): a unidade solta antes da master fechada; a caixa aberta pela separação vira solta;
+     H. a 📦 caixa fechada INTEIRA (passo 3b — b3): a solta não cobre → as caixas inteiras que cabem, a solta no resto, e só
+        então abrir uma caixa (a posição que cobre o resto de uma vez primeiro). */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -415,6 +417,71 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   assert.deepStrictEqual(eG.ondeEsta('MST').locais.filter((l) => l.master).map((l) => l.endereco), ['M-01-01-04'], 'a M-01-01-01 foi aberta');
   LG = ok(sG.criarLista({ pedidos: [ped(703, [{ sku: 'MST', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
   assert.strictEqual(pegar(LG, 'MST'), 'M-01-01-01:2 M-01-01-04:1', 'a caixa aberta (2) antes da master fechada'); }
+
+/* ═══ H — a 📦 caixa fechada INTEIRA (05/12, passo 3b — b3). O dono: "acho melhor pegar 1 cxa fechada + 2 soltas mesmo … senão
+   ele vai pegar as 5 soltas, vai ter q abrir a caixa fechada com 10, e no fim deixar 3 na posição das soltas"; "Mas se tivesse
+   20 soltas, aí pegava das 20 soltas". A solta cobre → só a solta; não cobre → as caixas fechadas inteiras que cabem, a solta no
+   resto, e só então abrir caixa (a posição que cobre o resto de uma vez primeiro) ═══ */
+{ let n = 0;
+  const novo = () => { n++; const eH = GE.criar({ arquivo: path.join(dir, 'h' + n + '-estoque.json') }); return { eH, sH: GS.criar({ arquivo: path.join(dir, 'h' + n + '-separacao.json'), estoque: eH, ehDefeito }) }; };
+  const contar = (eH, end, q, pc) => ok(eH.definir(Object.assign({ endereco: end, sku: 'CX', qtd: q, quem: 'joao', agora: agora() }, pc ? { master: true, por_caixa: pc } : pc === 0 ? { master: true } : { master: false })));
+  const lista = (sH, q) => ok(sH.criarLista({ pedidos: [ped(800 + (++n), [{ sku: 'CX', qtd: q }])], quem: 'ana', agora: agora() })).lista;
+  const ps = (l) => l.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + (p.caixas ? ' 📦' + p.caixas + 'x' + p.por_caixa : '') + (p.abrir ? ' abrir ' + p.abrir + '/' + p.por_caixa : '')).join(' | ');
+  /* o caso do dono: 12, com 5 soltas e caixas de 10 → 1 caixa fechada + 2 soltas */
+  let { eH, sH } = novo();
+  contar(eH, 'H-01-01-01', 5); contar(eH, 'H-01-01-02', 30, 10);
+  let L = lista(sH, 12);
+  assert.strictEqual(ps(L), 'H-01-01-02:10 📦1x10 | H-01-01-01:2', '1 caixa fechada + 2 soltas');
+  assert.deepStrictEqual(Object.keys(L.linhas[0].pegar[0]).sort(), ['caixas', 'endereco', 'falta', 'pegou', 'por_caixa', 'qtd', 'resta'], 'a posição diz as caixas e as peças por caixa');
+  assert.deepStrictEqual(Object.keys(L.linhas[0].pegar[1]).sort(), ['endereco', 'falta', 'pegou', 'qtd', 'resta'], 'a solta, como sempre');
+  /* tirar a caixa inteira: a posição continua 📦 (20 = 2 caixas de 10) */
+  ok(sH.bipar({ id: L.id, endereco: 'H-01-01-02', sku: 'CX', qtd: 10, envio: 'bip-cx-00001', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(eH.ondeEsta('CX').locais.map((l) => l.endereco + ':' + l.qtd + (l.master ? '📦' + l.por_caixa : '')), ['H-01-01-01:5', 'H-01-01-02:20📦10'], 'a caixa saiu inteira: a master continua fechada');
+  /* com 20 soltas: só as soltas */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-01', 20); contar(eH, 'H-01-01-02', 30, 10);
+  assert.strictEqual(ps(lista(sH, 12)), 'H-01-01-01:12', 'a solta cobre: só a solta');
+  /* 7, com 5 soltas: as 5 soltas e abrir UMA caixa pro resto */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-01', 5); contar(eH, 'H-01-01-02', 30, 10);
+  assert.strictEqual(ps(lista(sH, 7)), 'H-01-01-01:5 | H-01-01-02:2 abrir 2/10', 'nenhuma caixa inteira cabe: a solta e uma caixa aberta');
+  /* 25, sem solta: 2 caixas fechadas e 5 de uma aberta, na mesma posição (uma entrada só) */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-02', 30, 10);
+  L = lista(sH, 25);
+  assert.strictEqual(ps(L), 'H-01-01-02:25 📦2x10 abrir 5/10');
+  /* duas masters: as inteiras da que tem menos primeiro, depois a outra; o resto abre uma caixa só (a que cobre) */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-02', 10, 10); contar(eH, 'H-01-01-03', 30, 10);
+  assert.strictEqual(ps(lista(sH, 35)), 'H-01-01-02:10 📦1x10 | H-01-01-03:25 📦2x10 abrir 5/10');
+  /* a reserva de outra lista conta: só sai caixa inteira do que está livre */
+  assert.strictEqual(ps(lista(sH, 5)), 'H-01-01-03:5 abrir 5/10', 'a caixa que a outra lista já abriu (5 livres)');
+  /* caixa inteira só do que está livre: 20 em caixas de 10, com 5 reservados por outra lista → 1 fechada + 5 da aberta */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-03', 20, 10);
+  assert.strictEqual(ps(lista(sH, 5)), 'H-01-01-03:5 abrir 5/10');
+  L = lista(sH, 25);
+  assert.deepStrictEqual([ps(L), L.linhas[0].sem_posicao], ['H-01-01-03:15 📦1x10 abrir 5/10', 10], 'a segunda caixa já está aberta pela outra lista');
+  /* abrir: a posição que cobre o resto de uma vez vem antes da que tem menos (não abre duas) — também sem as peças por caixa */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-02', 1, 0); contar(eH, 'H-01-01-03', 4, 0);
+  assert.strictEqual(ps(lista(sH, 3)), 'H-01-01-03:3', 'a que cobre (4), não a de 1 + a de 4');
+  assert.strictEqual(ps(lista(sH, 2)), 'H-01-01-02:1 | H-01-01-03:1', 'nenhuma cobre: a que tem menos primeiro, como sempre');
+  /* sem as peças por caixa (a marca de antes do #1143): não sabe o que é caixa inteira — como antes, depois da solta */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-01', 5); contar(eH, 'H-01-01-02', 30, 0);
+  assert.strictEqual(ps(lista(sH, 12)), 'H-01-01-01:5 | H-01-01-02:7');
+  /* "não tem aqui" na solta: o resto abre a caixa da master que já está na lista — junto, na mesma posição */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-01', 5); contar(eH, 'H-01-01-02', 30, 10);
+  L = lista(sH, 12);
+  r = ok(sH.naoTem({ id: L.id, endereco: 'H-01-01-01', sku: 'CX', quem: 'ana', agora: agora() }));
+  assert.strictEqual(ps(r.lista), 'H-01-01-02:12 📦1x10 abrir 2/10 | H-01-01-01:2', 'a caixa fechada e as 2 de uma aberta (a solta fica com o "não tinha")');
+  /* o que não couber: sem posição, como sempre */
+  ({ eH, sH } = novo());
+  contar(eH, 'H-01-01-02', 20, 10);
+  L = lista(sH, 23);
+  assert.deepStrictEqual([ps(L), L.linhas[0].sem_posicao], ['H-01-01-02:20 📦2x10', 3]); }
 
 /* ═══ F — arquivo que não lê não vira "sem listas" ═══ */
 { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');

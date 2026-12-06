@@ -403,6 +403,32 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
       assert.ok(x.includes(js), 'o painel mostra o botão pela constante do WMS');
     } }
 
+  /* ═══ 05/12 (passo 3b) — a 📦 caixa fechada inteira e a caixa a abrir: na posição (a linha de baixo dela) e no ✓ Tirar ═══ */
+  { const cx = (p) => Object.assign(pos(p.endereco, p.qtd), p);
+    const LC = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { qtd: 12, pegar: [cx({ endereco: 'A-01-01-01', qtd: 10, caixas: 1, por_caixa: 10 }), cx({ endereco: 'B-01-01-01', qtd: 2 })] }),
+      Object.assign({}, LISTA().linhas[1], { qtd: 25, pegar: [cx({ endereco: 'A-01-01-01', qtd: 25, caixas: 2, abrir: 5, por_caixa: 10 })] }),
+      Object.assign({}, LISTA().linhas[2], { qtd: 3, pegar: [cx({ endereco: 'B-01-01-01', qtd: 3, abrir: 3, por_caixa: 12 })], sem_posicao: 0 })] });
+    const tc = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LC }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
+    await folga();
+    const h = tc.el('linhas').innerHTML;
+    assert.ok(h.includes('<span class="cod">A-01-01-01</span> tirar <b>10</b><span class="cx">📦 1 caixa fechada de 10</span></div>'), 'a caixa fechada inteira');
+    assert.ok(h.includes('<span class="cod">B-01-01-01</span> tirar <b>2</b></div>'), 'a solta: sem o 📦');
+    assert.ok(h.includes('tirar <b>25</b><span class="cx">📦 2 fechadas de 10 + abrir 1 e tirar 5</span>'), 'as fechadas e a aberta na mesma posição');
+    assert.ok(h.includes('tirar <b>3</b><span class="cx">📦 abrir 1 caixa de 12 e tirar 3</span>'), 'só a aberta');
+    const t = vm.runInContext('caixaTxt', tc.caixa);
+    assert.deepStrictEqual([t({}), t(null), t({ caixas: 0, abrir: 0, por_caixa: 10 }), t({ caixas: 3, por_caixa: 6 }), t({ caixas: 1, abrir: 2, por_caixa: 6 })], ['', '', '', '📦 3 caixas fechadas de 6', '📦 1 fechada de 6 + abrir 1 e tirar 2']);
+    /* no ✓ Tirar, logo acima da quantidade */
+    tc.enter('fPos', 'A-01-01-01'); await folga();
+    tc.enter('fProd', '7891111111111'); await folga();
+    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq">📦 1 caixa fechada de 10</div><div class="qrow">') && tc.el('confirma').innerHTML.includes('value="10"'), tc.el('confirma').innerHTML.slice(0, 400));
+    tc.clicar({ acao: 'desistir' });
+    tc.enter('fProd', 'P2'); await folga();
+    assert.ok(tc.el('confirma').innerHTML.includes('<div class="cxq">📦 2 fechadas de 10 + abrir 1 e tirar 5</div>'));
+    tc.enter('fPos', 'B-01-01-01'); await folga();
+    tc.enter('fProd', '7891111111111'); await folga();
+    assert.ok(!tc.el('confirma').innerHTML.includes('class="cxq"'), 'a solta: sem o 📦');
+    assert.ok(HTML.includes('  .pos .cx{flex-basis:100%;font-size:13px;color:var(--girassol)}') && HTML.includes('  .cxq{font-size:14px;color:var(--girassol);margin:2px 0 4px}'), 'o 📦 na linha de baixo da posição, na cor de destaque'); }
+
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=), o bipe (a posição pelo servidor, o produto pelo SKU/EAN ou "É este" depois de bipar, a quantidade, o mesmo código sem resposta, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída), não tem aqui, encerrar, cancelar, a sessão que caiu; o botão no painel');
 })().catch((e) => { console.error(e); process.exit(1); });

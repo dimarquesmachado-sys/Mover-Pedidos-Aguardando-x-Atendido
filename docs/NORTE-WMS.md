@@ -57,6 +57,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     caixa fechada com 10, e no fim deixar 3 na posição das soltas"; "Mas se tivesse 20 soltas, aí pegava das 20 soltas". Ou
     seja: a solta cobre tudo → só a solta; não cobre → as caixas fechadas inteiras que couberem e a solta no resto; abrir caixa
     só no que sobrar, uma só, com a tela dizendo pra onde vão as que sobram e o botão "a caixa veio com outra quantidade".
+    🔄 Primeira parte: a lista manda as 📦 caixas fechadas inteiras (a master com as peças por caixa), a solta no resto e só
+    então abrir uma caixa (a posição que cobre o resto de uma vez antes); a tela diz em cada posição "📦 1 caixa fechada de 10"
+    ou "📦 2 fechadas de 10 + abrir 1 e tirar 5". ⬜ Segunda: pra onde levar as que sobram da caixa aberta (registrado no WMS) e
+    o botão "a caixa veio com outra quantidade".
 
 ## O que o dono decidiu (com data)
 
