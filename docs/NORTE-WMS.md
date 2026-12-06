@@ -161,6 +161,11 @@ o que ficou sem resposta diz no card "toque em ↻ Enviar de novo" (o dono: "o c
 OK"; "não pode ficar verde em erro"). O botão do produto é o "✓ Separar" ("Muda a palavra Tirar pra Separar"). E o sem
 resposta trava a lista até ter resposta: outra posição, outro produto, as listas, encerrar e cancelar esperam o ↻ Enviar de novo
 (o dono: "obrigar o estoquista a tratar e finalizar esse problema antes de deixar seguir pra outra separação").
+A lista aberta, por posição (06/12, o dono: "Faz ficar separação por ordem de posição. Todos primeiro de uma mesma posição, aí
+entra a próxima"): uma linha por produto em cada posição, na ordem de andar, com o quanto separar num quadrado laranja e a
+posição embaixo dele; o "tirar" virou "separar"; o "não tem aqui" é um ! pequeno no canto do produto ("não ter aqui é exceção e
+não deve ficar na cara"); e só o 📷 do campo da vez fica verde. O voltar do celular desfaz uma etapa (o dono: "não tem como só
+voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das listas, sai da tela.
 
 ## Anotado (fora dos passos)
 

@@ -157,8 +157,8 @@
   {
    "nome": "c2 a etiqueta nova recusada deixa a de antes valendo",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  posAtual = null; escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; $('campoProd').hidden = true;",
-   "para": "  escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; $('campoProd').hidden = true;"
+   "de": "  posAtual = null; escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; campoDoProduto(false);",
+   "para": "  escolhido = null; envio = null; ocupada = null;\n  $('aqui').hidden = true; campoDoProduto(false);"
   },
   {
    "nome": "c3 a resposta velha da etiqueta vale",
@@ -253,8 +253,8 @@
   {
    "nome": "e7 a mensagem do 'não dá pra saber' diz 'não tirou'",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "semSaber ? 'Não deu pra saber se tirou (' + e.message + ') — toque em ↻ Enviar de novo: não tira duas vezes' : 'Não tirou: '",
-   "para": "semSaber ? 'Não tirou: ' + e.message + ' — toque em ↻ Enviar de novo: não tira duas vezes' : 'Não tirou: '"
+   "de": "semSaber ? 'Não deu pra saber se separou (' + e.message + ') — toque em ↻ Enviar de novo: não separa duas vezes' : 'Não separou: '",
+   "para": "semSaber ? 'Não separou: ' + e.message + ' — toque em ↻ Enviar de novo: não separa duas vezes' : 'Não separou: '"
   },
   {
    "nome": "f1 a repetição sem resposta vai com outro código",
@@ -337,8 +337,8 @@
   {
    "nome": "b3s3 o abrir sozinho como se tivesse caixa fechada",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(f ? ' + abrir 1 e tirar ' : '📦 abrir 1 caixa de ' + pc + ' e tirar ')",
-   "para": "' + abrir 1 e tirar '"
+   "de": "(f ? ' + abrir 1 e separar ' : '📦 abrir 1 caixa de ' + pc + ' e separar ')",
+   "para": "' + abrir 1 e separar '"
   },
   {
    "nome": "b3s4 o produto da posição sem o 📦",
@@ -355,8 +355,8 @@
   {
    "nome": "b3s6 a lista sem o 📦 da posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": " + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '') + '</div>').join('');",
-   "para": " + '</div>').join('');"
+   "de": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '');",
+   "para": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '');"
   },
   {
    "nome": "b3s7 com a aberta, o texto longo (quebra em 320)",
@@ -515,10 +515,10 @@
    "para": "&& l.estado === 'concluida';"
   },
   {
-   "nome": "s20 o produto todo tirado sem o verde",
+   "nome": "s20 o produto todo separado da posição sem o verde",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    const tudo = !falta && !ln.sem_posicao && ln.pegar",
-   "para": "    const tudo = false && ln.pegar"
+   "de": "    const tudo = !p.resta && !p.falta && p.pegou >= p.qtd;",
+   "para": "    const tudo = false;"
   },
   {
    "nome": "c8 o código de dois produtos conta no primeiro (Codex #1150)",
@@ -675,6 +675,162 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "    ((l.sobras || []).length ? ' · + o que faltou da lista de '",
    "para": "    (false ? ' · + o que faltou da lista de '"
+  },
+  {
+   "nome": "o1 a lista na ordem dos produtos (não das posições)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  return r.sort();\n}\nfunction linhaHtml(",
+   "para": "  return r;\n}\nfunction linhaHtml("
+  },
+  {
+   "nome": "o2 as próximas com as posições já feitas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  return ordemDasPosicoes(listaAtual, true).slice(0, 4);",
+   "para": "  return ordemDasPosicoes(listaAtual, false).slice(0, 4);"
+  },
+  {
+   "nome": "o3 o produto de duas posições só na primeira",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e) {",
+   "para": "  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar.slice(0, 1)) if (p.endereco === e) {"
+  },
+  {
+   "nome": "o4 o fora do WMS some da lista",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  for (const ln of l.linhas || []) if (ln.sem_posicao) h.push(",
+   "para": "  for (const ln of l.linhas || []) if (false) h.push("
+  },
+  {
+   "nome": "o5 o quadrado sem o quanto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<div class=\"qq\" title=\"o que separar\">' + q + '</div>",
+   "para": "<div class=\"qq\" title=\"o que separar\"></div>"
+  },
+  {
+   "nome": "o6 a posição fora da linha",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<div class=\"onde\">' + onde + '</div>' + embaixo",
+   "para": "<div class=\"onde\"></div>' + embaixo"
+  },
+  {
+   "nome": "o7 o \"tirar N\" embaixo de novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "      (st ? '<div class=\"pos\">' + st + '</div>' : '')",
+   "para": "      '<div class=\"pos\">tirar <b>' + p.qtd + '</b>' + st + '</div>'"
+  },
+  {
+   "nome": "o8 o \"não tem aqui\" grande de novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'\" title=\"Não tem aqui\" aria-label=\"Não tem aqui\">!</button></div>'",
+   "para": "'\">Não tem aqui</button></div>'"
+  },
+  {
+   "nome": "o9 o 📷 da vez não muda",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('bipe').setAttribute('data-vez', mostrar ? 'prod' : 'pos');",
+   "para": "  $('bipe').setAttribute('data-vez', 'pos');"
+  },
+  {
+   "nome": "o10 os dois 📷 verdes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  #bipe[data-vez=\"pos\"] #fPos+button.bt-cam,#bipe[data-vez=\"prod\"] #fProd+button.bt-cam{border-color:var(--confere)}\n",
+   "para": "  #bipe button.bt-cam{border-color:var(--confere)}\n"
+  },
+  {
+   "nome": "o11 o separado sem o aviso",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(tudo ? '<div class=\"feito-ok\">✅ separado</div>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o12 a mensagem do defeito aponta o botão que não existe mais",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(j.defeito ? ' — toque no ! (não tem aqui)' : '')",
+   "para": "(j.defeito ? ' — toque em \"Não tem aqui\"' : '')"
+  },
+  {
+   "nome": "o13 o separado repete o ✓ N",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const st = tudo ? '' : (p.pegou ?",
+   "para": "    const st = (p.pegou ?"
+  },
+  {
+   "nome": "h1 o voltar do celular sai da tela (sem os passos)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    while (profundidade < quer) { profundidade++; history.pushState(",
+   "para": "    while (false) { profundidade++; history.pushState("
+  },
+  {
+   "nome": "h2 o voltar da posição vai direto pras listas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (alvo === 1 && listaAtual) { limparBipe(); dizer('msgBipe', '');",
+   "para": "  if (alvo === 1 && listaAtual) { voltar(); dizer('msgBipe', '');"
+  },
+  {
+   "nome": "h3 a trava (e o pedido no ar) não segura o voltar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ocupado || t) { sincronizarHistorico();",
+   "para": "  if (false) { sincronizarHistorico();"
+  },
+  {
+   "nome": "h4 o go da tela conta como o voltar do celular",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (pularPop) { pularPop--; return; }",
+   "para": "  if (false) { pularPop--; return; }"
+  },
+  {
+   "nome": "h5 a entrada da tela com o #lista (o voltar não vai pras listas)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (m) try { history.replaceState(null, '', location.pathname); }",
+   "para": "  else if (false) try { history.replaceState(null, '', location.pathname); }"
+  },
+  {
+   "nome": "h6 a posição nova empilha em vez de trocar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (quer) history.replaceState(etapaDe(quer), '', url);",
+   "para": "    if (false) history.replaceState(etapaDe(quer), '', url);"
+  },
+  {
+   "nome": "h7 a etiqueta recusada deixa o passo da posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }",
+   "para": "' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); return; }"
+  },
+  {
+   "nome": "h8 a posição que acabou deixa o passo dela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    posAtual = null; $('fPos').select();\n    sincronizarHistorico();\n",
+   "para": "    posAtual = null; $('fPos').select();\n"
+  },
+  {
+   "nome": "h9 o aviso de concluída fica no voltar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (alvo === 0) { $('concluida').hidden = true; dizer('msgListas', '');",
+   "para": "  if (alvo === 0) { dizer('msgListas', '');"
+  },
+  {
+   "nome": "h10 (Codex #1153) o voltar com a lista abrindo deixa ela abrir (e as listas sem carregar)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (alvo === 0) { $('concluida').hidden = true; dizer('msgListas', ''); voltar(); return; }",
+   "para": "  if (alvo === 0) { $('concluida').hidden = true; dizer('msgListas', ''); if (listaAtual) voltar(); return; }"
+  },
+  {
+   "nome": "h11 a lista que não abre deixa o passo dela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "carregarListas(); sincronizarHistorico(); }   /* (o passo da lista",
+   "para": "carregarListas(); }   /* (o passo da lista"
+  },
+  {
+   "nome": "h12 a página recarregada ganha um passo a mais",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (m && st && (st.etapa === 'lista' || st.etapa === 'pos')) profundidade =",
+   "para": "  if (false) profundidade ="
+  },
+  {
+   "nome": "h13 a troca de lista acerta o histórico com a lista de antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  listaAtual = l;   /* (antes do limparBipe: o histórico que ele acerta é o desta lista) */\n  if (outra) limparBipe();",
+   "para": "  if (outra) limparBipe();\n  listaAtual = l;"
   }
  ]
 }

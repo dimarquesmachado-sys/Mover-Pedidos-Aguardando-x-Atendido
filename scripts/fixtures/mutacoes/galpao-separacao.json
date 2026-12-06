@@ -264,7 +264,7 @@
    "para": "    gravar(d); return { ok: true, confirmados: sai.length };"
   },
   {
-   "nome": "g47 o bipe não fica em andamento antes de tirar",
+   "nome": "g47 o bipe não fica em andamento antes de separar",
    "arquivo": "lib/galpao-separacao.js",
    "de": "    p.pendentes = [{ e: envio, q, quem: o.quem ? String(o.quem).slice(0, 60) : null }];\n    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
    "para": ""

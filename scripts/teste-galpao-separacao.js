@@ -6,7 +6,7 @@
    reservando na posição". Com as peças de produção (lib/galpao-estoque e lib/galpao-separacao, arquivos temporários):
      A. o `separar` da contagem: a peça sai da posição como uma CONTAGEM dela (foto nova do Bling, 🕘 Histórico); NÃO entra
         no ↩️ Desfazer (Codex #1137 — a lista continuaria contando a peça que voltou); nunca mais do que tem; a repetição do
-        envio não tira duas vezes;
+        envio não separa duas vezes;
      B. a lista: de onde tem MENOS, fora a área de defeito, menos o reservado por outra lista; o que não couber, sem posição;
         o pedido entra numa lista uma vez só; planta que não lê não faz lista;
      C. o bipe: só a posição da linha, no máximo o que falta ali; a repetição não conta duas vezes; a lista fecha sozinha;
@@ -51,7 +51,7 @@ assert.ok(r.referencia && r.referencia.id && r.item.ref.pendente, 'a foto do Bli
   assert.deepStrictEqual([h.tipo, h.qtd, h.lista, h.quem, h.celulas], ['separacao', 2, 'L1', 'maria', [{ endereco: 'A-01-01-01', antes: 5, depois: 3 }]], 'o 🕘 Histórico'); }
 /* a repetição: o de antes, sem tirar de novo; o mesmo envio pra outra coisa, recusado */
 r = e.separar({ endereco: 'A-01-01-01', sku: 'lixa-80', qtd: 2, quem: 'maria', agora: agora(), lista: 'L1', envio: 'sep-aaaa-0001' });
-assert.deepStrictEqual([r.ok, r.repetido, r.separado, onde('LIXA-80')], [true, true, 2, 'A-01-01-01:3'], 'não tira duas vezes');
+assert.deepStrictEqual([r.ok, r.repetido, r.separado, onde('LIXA-80')], [true, true, 2, 'A-01-01-01:3'], 'não separa duas vezes');
 r = e.separar({ endereco: 'A-01-01-01', sku: 'lixa-80', qtd: 1, quem: 'maria', agora: agora(), lista: 'L1', envio: 'sep-aaaa-0001' });
 assert.deepStrictEqual([r.ok, /já foi usado/.test(r.erro), onde('LIXA-80')], [false, true, 'A-01-01-01:3']);
 /* nunca mais do que tem; posição sem o produto; quantidade torta; envio torto */
@@ -108,11 +108,11 @@ assert.strictEqual(s.listas().listas.length, 2, 'a recusada não gravou nada');
 /* ═══ C — o bipe ═══ */
 const bip = (o) => s.bipar(Object.assign({ id: L1.id, quem: 'maria', agora: agora() }, o));
 r = bip({ endereco: 'C-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-l1-00001' });
-assert.deepStrictEqual([r.ok, r.st, r.fora_da_lista, r.erro], [false, 400, true, 'a lista não manda tirar p1 de C-01-01-01 — as posições dele: B-01-01-02, B-01-01-01'], 'só a posição da linha');
+assert.deepStrictEqual([r.ok, r.st, r.fora_da_lista, r.erro], [false, 400, true, 'a lista não manda separar p1 de C-01-01-01 — as posições dele: B-01-01-02, B-01-01-01'], 'só a posição da linha');
 r = bip({ endereco: 'B-01-01-02', sku: 'NADA', qtd: 1, envio: 'bip-l1-00001' });
 assert.deepStrictEqual([r.ok, r.erro], [false, 'esse produto não está nesta lista']);
 r = bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 3, envio: 'bip-l1-00001' });
-assert.deepStrictEqual([r.ok, r.erro, onde('P1')], [false, 'nesta posição a lista manda tirar 2 — não 3', 'B-01-01-01:5 B-01-01-02:2 C-01-01-01:10 J-13-01-01:1']);
+assert.deepStrictEqual([r.ok, r.erro, onde('P1')], [false, 'nesta posição a lista manda separar 2 — não 3', 'B-01-01-01:5 B-01-01-02:2 C-01-01-01:10 J-13-01-01:1']);
 assert.deepStrictEqual([bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 1 }).erro, bip({ endereco: 'B-01-01-02', sku: 'P1', qtd: 0, envio: 'bip-l1-00001' }).erro], ['envio inválido', 'quantidade inválida (número inteiro, pelo menos 1)'], 'o envio é obrigatório');
 r = ok(bip({ endereco: 'B-01-01-02', sku: 'p1', qtd: 2, envio: 'bip-l1-00001' }));
 assert.deepStrictEqual([r.separado, r.lancamento.lista, onde('P1'), r.lista.a_pegar, r.lista.linhas[0].pegar.map((p) => p.pegou + '/' + p.resta)], [2, L1.id, 'B-01-01-01:5 C-01-01-01:10 J-13-01-01:1', 5, ['2/0', '0/4']]);
@@ -294,7 +294,7 @@ assert.deepStrictEqual(e.confirmarSeparacao(['sep-aaaa-0001']), { ok: true, conf
   let falhar = 0, quebrar = false;
   fs.writeFileSync = function (f, ...resto) { if (falhar && String(f).startsWith(arqS3 + '.tmp-')) { falhar--; throw new Error('disco cheio'); } return real.call(fs, f, ...resto); };
   const separarDeVerdade = (x) => e.separar(x);
-  const comFalha = (x) => { if (quebrar) throw new Error('caiu antes de tirar'); const r0 = e.separar(x); if (r0.ok && !r0.repetido) falhar = 1; return r0; };
+  const comFalha = (x) => { if (quebrar) throw new Error('caiu antes de separar'); const r0 = e.separar(x); if (r0.ok && !r0.repetido) falhar = 1; return r0; };
   const est3 = Object.assign({}, e, { separar: comFalha });
   const s3 = GS.criar({ arquivo: arqS3, estoque: est3, ehDefeito });
   const bip3 = (id, end, sku, q, envio) => s3.bipar({ id, endereco: end, sku, qtd: q, envio, quem: 'ana', agora: agora() });
@@ -332,7 +332,7 @@ assert.deepStrictEqual(e.confirmarSeparacao(['sep-aaaa-0001']), { ok: true, conf
     const LD = ok(s3.criarLista({ pedidos: [ped(805, [{ sku: 'P11', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
     assert.strictEqual(pegar(LD, 'P11'), 'K-04-01-01:2');
     quebrar = true;
-    try { assert.throws(() => bip3(LD.id, 'K-04-01-01', 'P11', 1, 'bip-cdx3-0005'), /caiu antes de tirar/); } finally { quebrar = false; }
+    try { assert.throws(() => bip3(LD.id, 'K-04-01-01', 'P11', 1, 'bip-cdx3-0005'), /caiu antes de separar/); } finally { quebrar = false; }
     assert.deepStrictEqual([doArquivo(LD.id).pendentes.length, e.separacaoJaFeita({ endereco: 'K-04-01-01', sku: 'P11', qtd: 1, lista: LD.id, envio: 'bip-cdx3-0005' })], [1, null], 'em andamento no arquivo; a contagem: não tirou');
     assert.deepStrictEqual([posicao(LD.id).pegou, posicao(LD.id).resta, onde('P11'), 'pendentes' in doArquivo(LD.id)], [0, 2, 'K-04-01-01:2 K-04-01-02:7', false], 'acertado: nada saiu, falta pegar 2');
     est3.separar = separarDeVerdade;
