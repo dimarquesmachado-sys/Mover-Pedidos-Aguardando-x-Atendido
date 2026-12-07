@@ -659,7 +659,7 @@ function aplicarLogado(){
   $('btnSair').style.display='';
   carregarLista();
 }
-function sair(){ localStorage.removeItem('gbkp_logado'); opIn.removeAttribute('readonly'); $('btnSair').style.display='none'; checarLogin(); }
+function sair(){ fetch('{{PREFIXO}}/logout',{method:'POST',credentials:'same-origin'}).then((r)=>{ if(!r.ok && r.status!==401) toast('⚠️ Não soltou este celular no servidor — entre e saia de novo (ou o admin libera em 🔓 Logins abertos)', 6000); }).catch(()=>{}); localStorage.removeItem('gbkp_logado'); opIn.removeAttribute('readonly'); $('btnSair').style.display='none'; checarLogin(); }
 // só admin (env {{TAG}}_ADMIN) pode reabrir/reverter. Lista vazia = todo mundo pode (comportamento antigo).
 /* 11/11: lista de admins vazia = NINGUÉM é admin (antes: todo mundo) — igual ao servidor */
 function souAdmin(){ const a = window.ADMINS || []; return a.includes(opAtual().toLowerCase()); }

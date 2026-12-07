@@ -10,8 +10,8 @@ const crypto = require('crypto');
 const RAIZ = path.join(__dirname, '..');
 const PASTAS = [
   ['lib', /^galpao-.*\.js$/],
-  ['lib/checkout', /^(rotas-galpao-.*|rotas-enderecos|galpao-.*)\.js$/],
-  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco|separar|caixa-pendente)\.js$/],   /* 05/12: a tela de separar pela posição */
+  ['lib/checkout', /^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\.js$/],
+  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco|separar|caixa-pendente|logins-abertos)\.js$/],   /* 05/12: a tela de separar pela posição */
 ];
 const LINHA_DA_VERSAO = /^const VERSAO_WMS = \{[^\n]*\};\n/m;
 

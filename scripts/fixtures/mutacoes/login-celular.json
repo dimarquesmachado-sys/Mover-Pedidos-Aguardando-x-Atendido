@@ -1,0 +1,218 @@
+{
+ "origem": "O login único no celular (06/12 — o dono: \"Outra coisa q nao pode sao 2 logins d mm usuario em celular. Pois cada um tem o seu. Tem como evitar?\"; escolhendo: 1 celular + 1 computador, o 2º celular recusado, admin livre)",
+ "testes": [
+  "scripts/teste-login-celular.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a sessão do celular sem conferir o registro",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  if (pl.k || pl.s) { const e = registro()[String(pl.k)]; if (!e || e.s !== pl.s) return null; }\n",
+   "para": ""
+  },
+  {
+   "nome": "s2 o registro sem conferir a sessão",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "if (!e || e.s !== pl.s) return null; }",
+   "para": "if (!e) return null; }"
+  },
+  {
+   "nome": "s3 o mesmo celular também recusado",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "if (e && e.aparelho !== o.aparelho && sessaoAberta(e.em, t))",
+   "para": "if (e && sessaoAberta(e.em, t))"
+  },
+  {
+   "nome": "s4 a sessão que já caiu tranca",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "if (e && e.aparelho !== o.aparelho && sessaoAberta(e.em, t))",
+   "para": "if (e && e.aparelho !== o.aparelho)"
+  },
+  {
+   "nome": "s5 o que caiu fica no registro",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  for (const x of Object.keys(reg)) if (sessaoAberta(reg[x].em, t)) novo[x] = reg[x];   /* (as que já caíram saem) */",
+   "para": "  for (const x of Object.keys(reg)) novo[x] = reg[x];   /* (as que já caíram saem) */"
+  },
+  {
+   "nome": "s6 o celular que não gravou fica na memória",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  if (!gravarRegistro(novo)) return { ok: false, erro: 'não consegui registrar o celular — tente de novo' };   /* (a sessão de antes dele continua) */",
+   "para": "  if (!gravarRegistro(novo)) { _registro = novo; return { ok: false, erro: 'não consegui registrar o celular — tente de novo' }; }"
+  },
+  {
+   "nome": "s7 a sessão do celular passa da meia-noite",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "t - e <= SESS_TTL && diaEmBrasilia(e) === diaEmBrasilia(t);",
+   "para": "t - e <= SESS_TTL;"
+  },
+  {
+   "nome": "s8 a sessão do celular passa das 14 h",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "isFinite(e) && t - e <= SESS_TTL && diaEmBrasilia",
+   "para": "isFinite(e) && diaEmBrasilia"
+  },
+  {
+   "nome": "s9 o Android não é celular",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i",
+   "para": "/iPhone|iPad|iPod|Windows Phone/i"
+  },
+  {
+   "nome": "s11 o Sair sem conferir a assinatura",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "if (!ck || !validarSessao(cookieHeader, agora)) return { soltou: false };",
+   "para": "if (!ck) return { soltou: false };"
+  },
+  {
+   "nome": "s12 a lista com o que já caiu",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": ".filter((k) => sessaoAberta(reg[k].em, t)).sort(",
+   "para": ".sort("
+  },
+  {
+   "nome": "s13 liberar não solta",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  const novo = Object.assign({}, reg);\n  delete novo[k];\n  return gravarRegistro(novo);",
+   "para": "  const novo = Object.assign({}, reg);\n  return gravarRegistro(novo);"
+  },
+  {
+   "nome": "s14 qualquer coisa é aparelho",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "=([A-Za-z0-9_-]{16,64})(?:;|$)')",
+   "para": "=([^;]+)')"
+  },
+  {
+   "nome": "s15 o registro que não lê tranca",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "if (!r || typeof r !== 'object' || Array.isArray(r)) { console.warn(",
+   "para": "if (!r) throw new Error('x'); if (typeof r !== 'object' || Array.isArray(r)) { console.warn("
+  },
+  {
+   "nome": "r1 o admin também preso a um celular",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (!ehAdmin(nome) && _so.ehCelular(_hdr['user-agent'])) {",
+   "para": "if (_so.ehCelular(_hdr['user-agent'])) {"
+  },
+  {
+   "nome": "r2 o computador conta como celular",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (!ehAdmin(nome) && _so.ehCelular(_hdr['user-agent'])) {",
+   "para": "if (!ehAdmin(nome)) {"
+  },
+  {
+   "nome": "r3 o 2º celular entra",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "          if (!_ab.ok) {\n",
+   "para": "          if (false) {\n"
+  },
+  {
+   "nome": "r4 sem o cookie do aparelho",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": ".concat(_apNovo ? [_so.cookieDoAparelho(_apNovo, PREFIXO, _https)] : []));",
+   "para": ".concat([]));"
+  },
+  {
+   "nome": "r5 o Sair que não gravou diz que saiu (e apaga a sessão)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (_solto.erro) { console.warn('[LOGOUT] ' + (req._op || '?') + ': ' + _solto.erro); json(res, 500, { ok: false, erro: _solto.erro }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r6 a sessão do celular sem a chave",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "assinarSessao(nome, undefined, _cel)",
+   "para": "assinarSessao(nome, undefined, null)"
+  },
+  {
+   "nome": "l1 quem não é admin entra",
+   "arquivo": "lib/checkout/rotas-logins-abertos.js",
+   "de": "if (souAdmin(String(sess)) !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "l2 liberar o que não estava aberto",
+   "arquivo": "lib/checkout/rotas-logins-abertos.js",
+   "de": "if (!SO.celularesAbertos().some((c) => c.chave === chave)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "l3 a lista vazia",
+   "arquivo": "lib/checkout/rotas-logins-abertos.js",
+   "de": "celulares: SO.celularesAbertos() }",
+   "para": "celulares: [] }"
+  },
+  {
+   "nome": "l4 sem sessão entra",
+   "arquivo": "lib/checkout/rotas-logins-abertos.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n    if (souAdmin",
+   "para": "    if (souAdmin"
+  },
+  {
+   "nome": "p1 o nome sem escape na tela",
+   "arquivo": "lib/checkout/painel/logins-abertos.html",
+   "de": "esc(c.nome) + '</div>'",
+   "para": "c.nome + '</div>'"
+  },
+  {
+   "nome": "p2 liberou e a lista não atualiza",
+   "arquivo": "lib/checkout/painel/logins-abertos.html",
+   "de": "  finally { ocupado = false; }\n  carregar();\n",
+   "para": "  finally { ocupado = false; }\n"
+  },
+  {
+   "nome": "a1 o 🔓 Logins abertos pra todos",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "['logins', '🔓 Logins abertos', '/logins-abertos', 'admin', 'cel']",
+   "para": "['logins', '🔓 Logins abertos', '/logins-abertos', null, 'cel']"
+  },
+  {
+   "nome": "pn1 o ⎋ Sair do painel que não soltou não avisa",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ".then((r)=>{ if(!r.ok && r.status!==401) toast('⚠️ Não soltou este celular no servidor — entre e saia de novo (ou o admin libera em 🔓 Logins abertos)', 6000); })",
+   "para": ""
+  },
+  {
+   "nome": "r7 o recusado troca o cookie do aparelho",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "            json(res, 200, { ok: false, outro_celular: !!_ab.desde,",
+   "para": "            if (_apNovo) res.setHeader('Set-Cookie', _so.cookieDoAparelho(_apNovo, PREFIXO, _https));\n            json(res, 200, { ok: false, outro_celular: !!_ab.desde,"
+  },
+  {
+   "nome": "s16 o Sair que não grava diz que soltou",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  if (!gravarRegistro(novo)) return { erro: 'não consegui soltar este celular — tente sair de novo' };\n",
+   "para": "  gravarRegistro(novo);\n"
+  },
+  {
+   "nome": "s17 o Sair que não grava solta na memória",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  if (!gravarRegistro(novo)) return { erro: 'não consegui soltar este celular — tente sair de novo' };\n",
+   "para": "  if (!gravarRegistro(novo)) { _registro = novo; return { erro: 'não consegui soltar este celular — tente sair de novo' }; }\n"
+  },
+  {
+   "nome": "s18 o registro novo vale antes de gravar",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "    fs.renameSync(tmp, _arqRegistro);\n    _registro = novo;\n",
+   "para": "    fs.renameSync(tmp, _arqRegistro);\n"
+  },
+  {
+   "nome": "s19 o liberar que não grava solta na memória",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "  delete novo[k];\n  return gravarRegistro(novo);",
+   "para": "  delete novo[k];\n  if (!gravarRegistro(novo)) { _registro = novo; return false; }\n  return true;"
+  },
+  {
+   "nome": "r8 o Sair que não gravou apaga a sessão",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "json(res, 500, { ok: false, erro: _solto.erro }); return true; }",
+   "para": "res.setHeader('Set-Cookie', SESS_COOKIE + '=; Path=' + PREFIXO + '; Max-Age=0'); json(res, 500, { ok: false, erro: _solto.erro }); return true; }"
+  },
+  {
+   "nome": "pn2 o ⎋ Sair do painel avisa com a sessão que já caiu",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(!r.ok && r.status!==401) toast(",
+   "para": "if(!r.ok) toast("
+  }
+ ]
+}

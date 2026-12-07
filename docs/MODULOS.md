@@ -226,6 +226,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-galpao-desligado.js` — o WMS do galpão desligado pra uma empresa (as telas respondem que está desligado).
 - `lib/checkout/rotas-galpao-local.js` — rotas do Mapeamento de Estoque: o que tem em cada endereço, lançar, mover, desfazer e o histórico.
 - `lib/checkout/rotas-galpao-separacao.js` — rotas da separação pela posição (05/12, `docs/NORTE-WMS.md`): criar a lista com os pedidos da separação de hoje, as listas, o bipe (a posição e o produto lidos, a posição com outra pessoa, a foto do Bling e a localização quando a posição esvazia), "não tem aqui", cancelar e encerrar.
+- `lib/checkout/rotas-logins-abertos.js` — a tela 🔓 Logins abertos (06/12, só admin): os celulares com login aberto (um por pessoa — o 2º é recusado no login) e o Liberar, que solta o que ficou preso (o celular perdido, quebrado ou trocado).
 - `lib/checkout/rotas-lote.js` — rotas de lote: etiquetas em massa (ZIP/ZPL da Shopee).
 - `lib/checkout/rotas-nf-anexar.js` — NF anexada, sessão da Shopee e pesca das tarifas do ML.
 - `lib/checkout/rotas-operacao.js` — liga as rotas da operação do galpão (contagem, separação, backfill, NF, conferido, WMS).
@@ -286,3 +287,5 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/separar.js` — monta a tela 📦 Separar pela posição com a marca da empresa e a câmera do Mapeamento.
 - `lib/checkout/painel/caixa-pendente.html` — a tela 🗃️ Caixa master pendente (05/12, `docs/NORTE-WMS.md`, passo 3b): o que foi contado sem a resposta "Caixa master fechada?", por posição, respondido sem recontar ("nada aqui é caixa master", ou Sim/Não por produto).
 - `lib/checkout/painel/caixa-pendente.js` — monta a tela 🗃️ Caixa master pendente com a marca da empresa.
+- `lib/checkout/painel/logins-abertos.html` — a tela 🔓 Logins abertos (06/12): quem está com login aberto em qual celular, desde quando, e o Liberar.
+- `lib/checkout/painel/logins-abertos.js` — monta a tela 🔓 Logins abertos com a marca da empresa.

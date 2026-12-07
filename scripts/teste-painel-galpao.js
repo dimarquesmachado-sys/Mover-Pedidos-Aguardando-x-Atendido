@@ -291,7 +291,11 @@ const SEP_WMS = [
   ["    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!temLocSep(i)).length,0);\n", "    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!i.loc).length,0);\n"],
   ["            locSepHtml(it, 'l')+\n", "            '<div class=\"l'+(it.loc?'':' vazia')+'\">'+(it.loc?esc(it.loc):'—')+'</div>'+\n"],
 ];
-const desfazSepWms = (x) => { let y = x; for (const [novo, velho] of SEP_WMS) { assert.strictEqual(y.split(novo).length, 2, 'a mudança da lista só consulta não está no painel (uma vez): ' + novo.slice(0, 60)); y = y.replace(novo, velho); } return y; };
+/* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
+   de propósito; pro byte a byte, volta ao texto de antes */
+const SAIR_NOVO = /function sair\(\)\{ fetch\('\/[a-z0-9-]+\/logout',\{method:'POST',credentials:'same-origin'\}\)\.then\(\(r\)=>\{ if\(!r\.ok && r\.status!==401\) toast\('[^']*', 6000\); \}\)\.catch\(\(\)=>\{\}\); /g;
+const desfazSepWms = (x) => { let y = x; for (const [novo, velho] of SEP_WMS) { assert.strictEqual(y.split(novo).length, 2, 'a mudança da lista só consulta não está no painel (uma vez): ' + novo.slice(0, 60)); y = y.replace(novo, velho); }
+  assert.strictEqual((y.match(SAIR_NOVO) || []).length, 1, 'o ⎋ Sair com o /logout (uma vez)'); return y.replace(SAIR_NOVO, 'function sair(){ '); };
 const WMS_CONST = /\/\* 04\/12 — o WMS do galpão está ligado nesta empresa[\s\S]*?\nconst WMS_LIGADO = true;\n/;
 const WMS_GATE_NOVO = "  if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }   /* (04/12: com o WMS, a posição é do Mapeamento) */", WMS_GATE_VELHO = "  if(faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }";
 const WMS_SEP_NOVO = "        (WMS_LIGADO ? '' : '<button class=\"sepedit\" onclick=\"editarLoc('+i+')\" title=\"editar localização\">✏️</button>')+   /* (04/12: com o WMS, sem o ✏️) */", WMS_SEP_VELHO = "        '<button class=\"sepedit\" onclick=\"editarLoc('+i+')\" title=\"editar localização\">✏️</button>'+";
