@@ -51,7 +51,11 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 05/12: a 🗃️ Caixa master pendente (passo 3b) — a página e o contado sem a resposta da caixa master (posição, produto, nome,
      EAN, foto, quantidade e as peças por caixa conhecidas); é o estoquista quem responde. Nada de preço, cliente nem da
      referência da aprovação */
-  '/localizacao-caixas', '/localizacao-caixa-pendentes']);
+  '/localizacao-caixas', '/localizacao-caixa-pendentes',
+  /* 07/12: o 🚚 A guardar (passo 4) — a página e as notas de entrada (o número, a data, o tipo pelo CFOP, os produtos com
+     quantas peças entraram e onde cada um já está no WMS); é o estoquista quem guarda. Nada de preço, valor da nota, fornecedor
+     nem da referência da aprovação */
+  '/guardar', '/guardar-notas']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 

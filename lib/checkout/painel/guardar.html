@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A guardar · {{AREA}} · {{NOME}}</title>
+<!--
+  🚚 A GUARDAR (07/12/2026 — passo 4 do WMS, docs/NORTE-WMS.md: "tudo que entra, entra numa posição")
+  O dono: "As nfs d compra, quase 99% sao de importacao, entao a gte ja lança antes sim" e "Acho q praticamente todas terão q
+  dar entrada e guardar". As notas de ENTRADA do Bling desta empresa, desde o começo do WMS (01/12), a mais nova primeiro: o
+  tipo (pelo CFOP), o número, a data e os produtos — a foto, o nome, o SKU, quantas peças entraram e ONDE o produto já está no
+  WMS (o dono: "Hj ele caça espaco e vai guardando. No geral em paletes dependendo da qtdadde. Se for poucas, estantes ou
+  prateleiras" — quem procura espaço vê onde já tem o mesmo produto). Só mostra: o guardar (bipar a posição e o produto,
+  quantas peças) é o passo seguinte. As rotas: lib/checkout/rotas-galpao-entradas.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:980px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .carta h2{font-size:16px;margin:0 0 4px}
+  button{font:inherit;font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)}
+  .sub{font-size:13px;color:var(--calmo)}
+  .vazio{color:var(--calmo);padding:6px 0}
+  /* uma nota: o número, a data e o tipo em cima; quantos produtos e peças embaixo; o Ver do lado */
+  .nota{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--carta2)}
+  .nota .dados{min-width:0;flex:1 1 auto}
+  .nota .tit{font-weight:700}
+  .nota>button{flex:none;white-space:nowrap}
+  .tipo{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--linha);color:var(--calmo);white-space:nowrap}
+  .tipo.importacao{border-color:var(--girassol);color:var(--girassol)}
+  .tipo.devolucao{border-color:var(--pedido);color:var(--pedido)}
+  .itens{margin:0 0 10px}
+  /* um produto da nota: a foto, o nome, o SKU e o EAN, quantas peças (o quadrado laranja) e onde já está no WMS */
+  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "o o o";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .item:first-child{border-top:0}
+  .foto{grid-area:f;align-self:start;width:56px;height:56px;border-radius:7px;background:#fff center/contain no-repeat}
+  .foto.vazia{background:var(--carta)}
+  .item .nome{grid-area:n;font-weight:600;overflow-wrap:anywhere}
+  .item .sku,.item .ean{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
+  .item .sku{grid-area:s} .item .ean{grid-area:e}
+  .item .qq{grid-area:q;min-width:64px;padding:6px 8px;border-radius:9px;background:#b45309;color:#fff;font-size:22px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+  .item .qq small{display:block;font-size:11px;font-weight:600;opacity:.85}
+  .item .onde{grid-area:o;font-size:13px;color:var(--calmo);margin-top:2px}
+  .item .onde b{color:var(--texto);white-space:nowrap}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:12px 10px;margin:10px 0}
+    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "o o o"}
+    .foto{width:44px;height:44px}
+    .item .qq{font-size:20px;min-width:58px;padding:6px 4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>🚚 A guardar</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <section class="carta">
+    <h2>Notas de entrada</h2>
+    <div class="sub" id="sobre">As notas de entrada do Bling desde 01/12, a mais nova primeiro.</div>
+    <div id="msg" class="msg" role="status"></div>
+    <div id="notas" class="msg">carregando…</div>
+  </section>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const TIPO = { importacao: '🌏 Importação', compra: '🛒 Compra', devolucao: '↩️ Devolução', outra: '📄 Outra entrada' };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const num = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString('pt-BR') : '—');
+/* a data da nota ("2026-12-03 20:26:02" → "03/12"), sem fuso: é a do Bling (o ano não cabia na linha do celular de 320) */
+function dataDe(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] : ''; }
+function horaDe(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+
+/* o pedido ao servidor. A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como as outras do WMS */
+async function api(caminho){
+  let r;
+  try { r = await fetch(MOD + caminho, { credentials: 'same-origin', cache: 'no-store' }); }
+  catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); const x = new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); x.status = 401; throw x; }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.status = r.status; throw x; }
+  return j;
+}
+function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+
+/* as notas abertas (o Ver de cada uma), pelo id */
+const abertas = new Set();
+let ultima = null;
+
+/* onde o produto já está no WMS: as posições (com quantas), "ainda não está" — e, sem a planta, nada (nunca "não está" no escuro) */
+function ondeHtml(it){
+  if (!Array.isArray(it.onde)) return '';
+  if (!it.onde.length) return '<div class="onde">📍 Ainda não está no WMS</div>';
+  return '<div class="onde">📍 Já está em ' + it.onde.map((x) => '<b>' + esc(x.endereco) + '</b> (' + num(x.qtd) + ')').join(', ') + '</div>';
+}
+function itemHtml(it){
+  const foto = it.img ? '<div class="foto" style="background-image:url(&quot;' + esc(it.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
+  return '<div class="item">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
+    '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
+    '<div class="qq" title="peças que entraram">' + num(it.quantidade) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + '</div>';
+}
+function notaHtml(n){
+  const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = abertas.has(n.id);
+  /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
+  const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
+  return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · ' + esc(dataDe(n.data_emissao)) + '</div>' +
+    '<div class="sub">' + tipo + ' · ' + n.itens.length + (n.itens.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div></div>' +
+    '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
+    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map(itemHtml).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' : '');
+}
+function mostrar(r){
+  ultima = r;
+  /* (Codex #1179) a lista que ainda não veio inteira nenhuma vez não é "nenhuma nota"; a última leitura que falhou é dita */
+  const le = r.leitura || null;
+  $('notas').className = '';
+  /* (Codex #1179) as que faltam ler: as que ficaram pra próxima rodada e as que o detalhe não veio (pendentes) — com elas, nunca
+     "nenhuma nota"; a lista inteira mais antiga, com a leitura de agora que não deu certo, é "nenhuma na lista de tal hora" */
+  const faltam = le ? (Number(le.ficaram_pra_proxima) || 0) + (Number(le.a_ler_de_novo) || 0) : 0;
+  $('notas').innerHTML = r.notas.length ? r.notas.map(notaHtml).join('') : '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…'
+    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.'
+    : faltam ? 'Faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' de entrada no Bling — em seguida.'
+    : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';
+  $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
+    (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
+  const avisos = [];
+  if (le && le.problema && !r.atualizando) avisos.push('⚠️ A última leitura do Bling não deu certo (' + le.problema + ')' + (r.atualizado_em ? ' — a lista é a de ' + horaDe(r.atualizado_em) : '') + '. Tenta de novo em 1 min.');
+  /* (as que o Bling não deixou ler: ditas, nunca somem caladas) */
+  const nl = Array.isArray(r.nao_lidas) ? r.nao_lidas : [];
+  if (nl.length) avisos.push('⚠️ ' + (nl.length === 1 ? '1 nota de entrada' : nl.length + ' notas de entrada') + ' não deu pra ler no Bling: ' + nl.slice(0, 5).map((x) => 'NF ' + (x.numero || '?')).join(', ') + (nl.length > 5 ? '…' : '') + ' — confira no Bling.');
+  if (r.planta_erro) avisos.push('⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.');
+  dizer(avisos.join(' '), avisos.length ? 'erro' : '');
+}
+/* a lista; lendo o Bling por trás, pergunta de novo em alguns segundos; com notas pra próxima rodada (ou a última que não deu
+   certo), de novo em pouco mais de 1 min — é quando o servidor deixa a próxima (Codex #1179: parar ali deixava as que faltavam
+   sem ler com a tela aberta). Até PERGUNTAS_MAX vezes seguidas */
+const PERGUNTAS_MAX = 40;
+let vez = 0, perguntas = 0;
+async function carregar(){
+  const v = ++vez;
+  try {
+    const r = await api('/guardar-notas');
+    if (v !== vez) return;
+    mostrar(r);
+    if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(carregar, r.atualizando ? 8000 : 65000); else perguntas = 0;
+  } catch (e) {
+    if (v !== vez) return;
+    $('notas').className = 'msg erro'; $('notas').textContent = 'Não carregou as notas: ' + e.message;
+  }
+}
+
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (!bt || bt.disabled) return;
+  const a = bt.dataset.acao;
+  if (a === 'sair') sair();
+  else if (a === 'ver' && ultima) { const id = bt.dataset.id; if (abertas.has(id)) abertas.delete(id); else abertas.add(id); mostrar(ultima); }
+});
+carregar();
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ const CE = require('../lib/checkout/config-empresa');
 const D = require('../lib/checkout/rotas-galpao-desligado');
 
 const EMPRESAS = [['girassol', 'girassol-backup-offline'], ['amb', 'amb-checkout-offline'], ['good', 'good-checkout-offline']];
-const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-separacao', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos'];   /* 02/12: o SKU/EAN repetido entre as duas empresas; 05/12: a separação pela posição (na ordem em que a operação monta) */
+const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-separacao', 'rotas-galpao-entradas', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos'];   /* 02/12: o SKU/EAN repetido entre as duas empresas; 05/12: a separação pela posição; 07/12: o 🚚 A guardar (na ordem em que a operação monta) */
 let _fim = false;
 process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o teste saiu antes do fim'); process.exitCode = 1; } });
 
@@ -34,7 +34,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     assert.strictEqual(CE.configCheckout('nova', { registro: regNova }).galpao, true, 'a convenção é LIGADO: empresa nova entra no galpão do grupo sem declarar nada'); }
 
   /* ═══ B — a peça "desligado" ═══ */
-  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'], 'os começos de caminho do WMS (05/12: a separação pela posição)');
+  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar'], 'os começos de caminho do WMS (05/12: a separação pela posição; 07/12: o 🚚 A guardar)');
   assert.deepStrictEqual(D.PAGINAS, D.TELAS.concat(['/localizacao-caixas']), 'as páginas (05/12: a 🗃️ Caixa master pendente, num caminho /localizacao-…)');
   const PREF = '/amb-checkout-offline';
   const json = (res, st, obj) => { res.st = st; res.obj = obj; };
@@ -90,7 +90,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
       if (e.isDirectory()) { if (e.name !== 'painel' && e.name !== 'node_modules') olhar(path.join(dir, e.name)); continue; }
       if (!/\.js$/.test(e.name) || donas.has(e.name)) continue;
       const t = fs.readFileSync(path.join(dir, e.name), 'utf8');
-      for (const m of t.matchAll(/['"`]\/(?:enderecos|localizacao|galpao-aprovar|separar)(?:-[a-z-]*)?['"`?]/g)) achou.push(path.relative(raiz, path.join(dir, e.name)) + ' ' + m[0]);
+      for (const m of t.matchAll(/['"`]\/(?:enderecos|localizacao|galpao-aprovar|separar|guardar)(?:-[a-z-]*)?['"`?]/g)) achou.push(path.relative(raiz, path.join(dir, e.name)) + ' ' + m[0]);
     } };
     olhar(path.join(raiz, 'lib', 'checkout'));
     for (const [, pasta] of EMPRESAS) olhar(path.join(raiz, pasta));
