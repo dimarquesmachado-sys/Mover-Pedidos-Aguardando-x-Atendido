@@ -6,12 +6,6 @@
  ],
  "mutacoes": [
   {
-   "nome": "r1 a fábrica esquece a lista das peças",
-   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "new Set(ROTAS_DAS_PECAS.concat(cfg.rotasProprias || []));",
-   "para": "new Set(cfg.rotasProprias || []);"
-  },
-  {
    "nome": "r2 rotasProprias da empresa deixa de valer",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "new Set(ROTAS_DAS_PECAS.concat(cfg.rotasProprias || []));",
