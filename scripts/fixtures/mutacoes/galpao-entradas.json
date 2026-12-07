@@ -85,8 +85,50 @@
   {
    "nome": "e14 a página no limite é a lista inteira",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "        if (pag === PAGINAS_MAX) { inteira = false; resumo.lista_incompleta = 'situação ' + sit + ': mais de ' + (PAGINAS_MAX * 100) + ' notas'; }\n",
+   "de": "        if (pag === PAGINAS_MAX) { inteira = false; resumo.lista_incompleta = resumo.lista_incompleta || 'situação ' + sit + ': mais de ' + (PAGINAS_MAX * 100) + ' notas'; }\n",
    "para": ""
+  },
+  {
+   "nome": "f6 as não lidas somem",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": ".filter((n) => !Array.isArray(n.itens) && n.tentativas >= TENTATIVAS_MAX && n.motivo !== 'nao_e_entrada' && !n.fora_da_lista)",
+   "para": ".filter(() => false)"
+  },
+  {
+   "nome": "f7 a de saída como não lida",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && n.motivo !== 'nao_e_entrada' && !n.fora_da_lista)",
+   "para": " && !n.fora_da_lista)"
+  },
+  {
+   "nome": "f1 os itens cortados",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(Array.isArray(det.itens) ? det.itens : []).map(itemDaNota)",
+   "para": "(Array.isArray(det.itens) ? det.itens : []).slice(0, 300).map(itemDaNota)"
+  },
+  {
+   "nome": "f2 lida às mesmo sem a lista inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (inteira) idx.atualizado_em = new Date(t0).toISOString();",
+   "para": "    idx.atualizado_em = new Date(t0).toISOString();"
+  },
+  {
+   "nome": "f3 sem a última leitura no arquivo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    idx.ultima = Object.assign(",
+   "para": "    idx.ultimaX = Object.assign("
+  },
+  {
+   "nome": "f4 o último problema por cima do primeiro",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "inteira = false; resumo.lista_incompleta = resumo.lista_incompleta || 'situação ' + sit + ', página '",
+   "para": "inteira = false; resumo.lista_incompleta = 'situação ' + sit + ', página '"
+  },
+  {
+   "nome": "f5 o prazo do detalhe não fica no arquivo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": ", parou ? { parou_no_prazo: true } : {});",
+   "para": ");"
   },
   {
    "nome": "e15 a que voltou não volta",
@@ -139,8 +181,32 @@
   {
    "nome": "r3 sem o 1 min com nota pra próxima",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "ultimo && ultimo.ficaram_pra_proxima > 0 ? PROXIMA_MS : ATUALIZAR_MS",
-   "para": "ATUALIZAR_MS"
+   "de": "espera = deNovoLogo(ultimo) ? PROXIMA_MS : ATUALIZAR_MS",
+   "para": "espera = ATUALIZAR_MS"
+  },
+  {
+   "nome": "r9 a leitura sem o problema",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "problema ? { problema: String(problema).slice(0, 200) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "r10 a que falhou espera 10 min",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "!!(u && (problemaDe(u) || u.ficaram_pra_proxima > 0))",
+   "para": "!!(u && u.ficaram_pra_proxima > 0)"
+  },
+  {
+   "nome": "r11 depois de reiniciar, sem a leitura do arquivo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const u = ultimo || l.ultima, problema",
+   "para": "const u = ultimo, problema"
+  },
+  {
+   "nome": "r12 a rodada que não gravou não é dita",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "u.ok === false ? (u.erro || 'a leitura do Bling não deu certo')",
+   "para": "u.ok === false ? null"
   },
   {
    "nome": "r4 duas rodadas ao mesmo tempo",
@@ -211,8 +277,44 @@
   {
    "nome": "p7 pergunta pra sempre",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "tentativas++ < 6",
-   "para": "tentativas++ < 600"
+   "de": "perguntas++ < PERGUNTAS_MAX",
+   "para": "perguntas++ < 4000"
+  },
+  {
+   "nome": "p15 as não lidas, caladas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (nl.length) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "r13 sem as não lidas na resposta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "notas, nao_lidas: l.nao_lidas, atualizado_em",
+   "para": "notas, atualizado_em"
+  },
+  {
+   "nome": "p11 para quando faltam notas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++",
+   "para": "if (r.atualizando && perguntas++"
+  },
+  {
+   "nome": "p12 nenhuma nota sem ter lido",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';",
+   "para": "    : 'Nenhuma nota de entrada desde 01/12.') + '</div>';"
+  },
+  {
+   "nome": "p13 a leitura que não deu certo, calada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (le && le.problema && !r.atualizando) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "p14 sem as que faltam ler",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "le && le.ficaram_pra_proxima > 0 ? ' · faltam ler '",
+   "para": "false ? ' · faltam ler '"
   },
   {
    "nome": "p8 o Ver não fecha",
@@ -223,8 +325,8 @@
   {
    "nome": "p9 a planta sem o aviso",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "dizer(r.planta_erro ? '⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.' : ''",
-   "para": "dizer(''"
+   "de": "  if (r.planta_erro) avisos.push(",
+   "para": "  if (false) avisos.push("
   },
   {
    "nome": "p10 o CFOP sumiu da outra entrada",

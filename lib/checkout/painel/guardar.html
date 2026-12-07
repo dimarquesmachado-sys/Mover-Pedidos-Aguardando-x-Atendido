@@ -142,20 +142,33 @@ function notaHtml(n){
 }
 function mostrar(r){
   ultima = r;
+  /* (Codex #1179) a lista que ainda não veio inteira nenhuma vez não é "nenhuma nota"; a última leitura que falhou é dita */
+  const le = r.leitura || null;
   $('notas').className = '';
-  $('notas').innerHTML = r.notas.length ? r.notas.map(notaHtml).join('') : '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';
-  $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') + (r.atualizando ? ' · lendo o Bling…' : '') + '.';
-  dizer(r.planta_erro ? '⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.' : '', r.planta_erro ? 'erro' : '');
+  $('notas').innerHTML = r.notas.length ? r.notas.map(notaHtml).join('') : '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…'
+    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';
+  $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
+    (r.atualizando ? ' · lendo o Bling…' : le && le.ficaram_pra_proxima > 0 ? ' · faltam ler ' + le.ficaram_pra_proxima + (le.ficaram_pra_proxima === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
+  const avisos = [];
+  if (le && le.problema && !r.atualizando) avisos.push('⚠️ A última leitura do Bling não deu certo (' + le.problema + ')' + (r.atualizado_em ? ' — a lista é a de ' + horaDe(r.atualizado_em) : '') + '. Tenta de novo em 1 min.');
+  /* (as que o Bling não deixou ler: ditas, nunca somem caladas) */
+  const nl = Array.isArray(r.nao_lidas) ? r.nao_lidas : [];
+  if (nl.length) avisos.push('⚠️ ' + (nl.length === 1 ? '1 nota de entrada' : nl.length + ' notas de entrada') + ' não deu pra ler no Bling: ' + nl.slice(0, 5).map((x) => 'NF ' + (x.numero || '?')).join(', ') + (nl.length > 5 ? '…' : '') + ' — confira no Bling.');
+  if (r.planta_erro) avisos.push('⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.');
+  dizer(avisos.join(' '), avisos.length ? 'erro' : '');
 }
-/* a lista; lendo o Bling por trás, pergunta de novo em alguns segundos (umas vezes) */
-let vez = 0, tentativas = 0;
+/* a lista; lendo o Bling por trás, pergunta de novo em alguns segundos; com notas pra próxima rodada (ou a última que não deu
+   certo), de novo em pouco mais de 1 min — é quando o servidor deixa a próxima (Codex #1179: parar ali deixava as que faltavam
+   sem ler com a tela aberta). Até PERGUNTAS_MAX vezes seguidas */
+const PERGUNTAS_MAX = 40;
+let vez = 0, perguntas = 0;
 async function carregar(){
   const v = ++vez;
   try {
     const r = await api('/guardar-notas');
     if (v !== vez) return;
     mostrar(r);
-    if (r.atualizando && tentativas++ < 6) setTimeout(carregar, 8000); else tentativas = 0;
+    if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(carregar, r.atualizando ? 8000 : 65000); else perguntas = 0;
   } catch (e) {
     if (v !== vez) return;
     $('notas').className = 'msg erro'; $('notas').textContent = 'Não carregou as notas: ' + e.message;
