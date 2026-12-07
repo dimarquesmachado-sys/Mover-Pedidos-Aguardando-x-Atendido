@@ -648,6 +648,13 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     ts.rotas['/separar-bipar'] = () => new Promise(() => {});   /* (a resposta que não chega) */
     assert.deepStrictEqual([await som(() => ts.enter('fProd', 'p2')), await som(() => ts.enter('fProd', 'p2'))], [['ok'], []], 'a 2ª vai pro servidor');
     assert.deepStrictEqual([await som(() => ts.enter('fPos', 'B-01-01-01')), await som(() => ts.enter('fProd', 'p2'))], [['erro'], ['erro']], 'com a resposta no ar: o com erro'); }
+  /* (06/12) a etiqueta bipada com a lista fechada por outra pessoa no meio (a lista de agora vem junto com a etiqueta): a tela das
+     listas de novo — o com erro */
+  { const tf = montar({ hash: '#lista=L1', rotas: { '/separar-lista': (p) => ({ ok: true, lista: /leve=1/.test(p.url) ? LISTA({ estado: 'concluida', aberta: false }) : LISTA() }),
+      '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver, '/separar-listas': () => ({ ok: true, listas: [] }) } });
+    await folga();
+    tf.sons.length = 0; tf.enter('fPos', 'A-01-01-01'); await folga();
+    assert.deepStrictEqual([tf.sons.slice(), vm.runInContext('posAtual', tf.caixa)], [['erro'], null], 'a lista que fechou: o com erro'); }
   /* (06/12) e o com erro do resto: a etiqueta sem resposta, o campo da posição mexido, o código de dois produtos, o da 📦 caixa (sem
      as peças por caixa; com mais peças que faltam), o bipe sem resposta e a trava dele */
   { const lista = () => LISTA({ linhas: [
