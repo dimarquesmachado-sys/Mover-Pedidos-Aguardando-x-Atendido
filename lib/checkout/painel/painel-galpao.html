@@ -2974,7 +2974,7 @@ function imprimirSepPedido(){
 // se um diálogo está aberto, se você já está em qualquer campo, ou se está selecionando texto.
 setInterval(()=>{
   if(!pedidoAtual) return;                                          // fora de um pedido (ex: login, lista) → não toca no foco
-  if(modalAberto()) return;                                         // diálogo de confirmação aberto
+  if(modalAberto() || $('sep').classList.contains('on')) return;   // diálogo aberto, ou a gaveta do 📋 Separar (07/12, Codex #1169: o bipe da separação no quadro dela)
   const ae = document.activeElement;
   if(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;    // já está digitando em algum campo → não rouba
   const sel = window.getSelection && window.getSelection().toString();

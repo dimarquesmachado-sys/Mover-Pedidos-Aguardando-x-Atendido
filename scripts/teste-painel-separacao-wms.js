@@ -71,9 +71,9 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const separar = { title: 'lista de produtos a separar (somados por SKU)', onclick: 'o de antes' };
     const sepviews = { insertAdjacentHTML: (onde, html) => inserido.push([onde, html]) };
     const els = { sep: new El('sep'), sepback: new El('sepback'), svPos: new El('svPos'), svProd: new El('svProd', ['on']), svPed: new El('svPed'), sepChips: new El('sepChips'), sepInfo: new El('sepInfo'), sepList: new El('sepList') };
-    const foot = new El('foot'), aviso = new El('aviso');
+    const foot = new El('foot'), aviso = new El('aviso'), sepx = new El('sepx');
     const document = { querySelector: (s) => (s === '#sep .sepfoot button[onclick="imprimirSeparacao()"]' ? imprimir : s === '#sep .sepviews' ? sepviews
-      : s === '.sbtools button[onclick="abrirSeparacao()"]' ? separar : s === '#sep .sepfoot' ? foot : s === '#sep .sepaviso' ? aviso : null),
+      : s === '.sbtools button[onclick="abrirSeparacao()"]' ? separar : s === '#sep .sepfoot' ? foot : s === '#sep .sepaviso' ? aviso : s === '#sep .sepx' ? sepx : null),
       getElementById: (id) => els[id] || null, createElement: (tag) => { const e = new El(null); e.tag = tag; criados.push(e); els.sepPosQuadro = e; return e; } };
     const location = { href: marca.PREFIXO + '/painel' + (hash || ''), pathname: marca.PREFIXO + '/painel', search: '?x=1', hash: hash || '' };
     const history = { replaceState: (a, b, u) => trocas.push(u) };
@@ -82,7 +82,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const caixa = { document, esc, postJson, console, Set, Array, Object, String, location, history, setTimeout: (f) => depois.push(f), abrirSeparacao: () => gaveta.push('abriu') };
     vm.createContext(caixa);
     vm.runInContext('const WMS_LIGADO = ' + lig + ';\n' + comPrefixo + '\nthis.carregarPosWms = carregarPosWms; this.locSepHtml = locSepHtml; this.temLocSep = temLocSep;', caixa);
-    return { caixa, chamadas, inserido, imprimir, separar, location, gaveta, trocas, depois, els, foot, aviso, criados };
+    return { caixa, chamadas, inserido, imprimir, separar, location, gaveta, trocas, depois, els, foot, aviso, criados, sepx };
   }
 
   /* ═══ B — WMS ligado ═══ */
@@ -145,6 +145,17 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   tela.carta.hidden = true;
   t.separar.onclick();
   assert.deepStrictEqual([t.criados.length, tela.listas, tela.mkts], [1, 1, 1]);
+  /* (Codex #1169) a câmera aberta no quadro fecha quando ele sai da frente: a aba da consulta, o ✕ e o fundo da gaveta (esconder o
+     quadro não esconde o documento dele); o 📍 Pela posição não fecha; o quadro ainda carregando (sem a função), nada */
+  { let fechou = 0; q.contentWindow.fecharCamera = () => fechou++;
+    t.els.svPos.ouvintes.click({ preventDefault: () => {} });
+    const antes = fechou;
+    t.els.svPed.ouvintes.click(); t.els.svPos.ouvintes.click({ preventDefault: () => {} });
+    t.sepx.ouvintes.click(); t.els.sepback.ouvintes.click();
+    assert.deepStrictEqual([antes, fechou], [0, 3], 'a câmera do quadro fecha na consulta, no ✕ e no fundo — não no 📍');
+    delete q.contentWindow.fecharCamera; t.sepx.ouvintes.click();
+    q.contentWindow.fecharCamera = () => { throw new Error('ainda carregando'); }; t.els.sepback.ouvintes.click();
+    q.contentWindow.fecharCamera = undefined; }
   /* o 🔎 da tela do Separar (#separacao): a gaveta abre — depois do script inteiro, não na hora —, na consulta, e o #separacao sai
      do endereço */
   t = rodar(true, { ok: true, posicoes: {} }, '#separacao');
@@ -163,6 +174,18 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   vm.runInContext('postJson = this.postJson;', t.caixa);
   await t.caixa.carregarPosWms(['A']);
   assert.strictEqual(t.caixa.temLocSep({ sku: 'A' }), false, 'a carga que falhou não fica com a de antes');
+
+  /* (Codex #1169) o foco do bipe do checkout não é puxado com a gaveta aberta (a separação no quadro dela recebe o bipe): o relógio
+     de 1,5 s do painel, executado */
+  { const i = h.indexOf('// mantém o foco no campo de bipar'), j = h.indexOf('setInterval(', i), f = h.indexOf('}, 1500);', j);
+    assert.ok(i > 0 && j > i && f > j && h.split('// mantém o foco no campo de bipar').length === 2, 'os marcadores do relógio do foco');
+    const amb = { focos: 0, aberta: false, modal: false, ae: null };
+    const cx = { pedidoAtual: { id: 1 }, modalAberto: () => amb.modal, $: (id) => (id === 'sep' ? { classList: { contains: (c) => c === 'on' && amb.aberta } } : id === 'scan' ? { focus: () => amb.focos++ } : null),
+      document: { get activeElement() { return amb.ae; } }, window: { getSelection: () => ({ toString: () => '' }) } };
+    vm.createContext(cx);
+    const relogio = vm.runInContext('(' + h.slice(j + 'setInterval('.length, f + 1) + ')', cx);
+    relogio(); amb.aberta = true; amb.ae = { tagName: 'IFRAME' }; relogio(); amb.ae = { tagName: 'BODY' }; relogio(); amb.aberta = false; relogio(); amb.modal = true; relogio();
+    assert.strictEqual(amb.focos, 2, 'com a gaveta aberta (o quadro ou não), o foco não vai pro bipe do checkout; fechada, vai'); }
 
   /* ═══ C — WMS desligado (a AMB): como era ═══ */
   t = rodar(false, { ok: true, posicoes: { A: [{ endereco: 'A-01-01-01', qtd: 1 }] } });

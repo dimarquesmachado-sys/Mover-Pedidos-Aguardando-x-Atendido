@@ -112,6 +112,36 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "    <a class=\"svbtn\" id=\"svPos\" href=\"{{PREFIXO}}/separar\" style=\"display:none;text-align:center;text-decoration:none\" title=\"A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)\">📍 Pela posição</a>\n    <button class=\"svbtn on\" id=\"svProd\" onclick=\"setSepView('produto')\">📦 Por produto</button>\n    <button class=\"svbtn\" id=\"svPed\" onclick=\"setSepView('pedido')\">🧾 Por pedido</button>\n",
    "para": "    <button class=\"svbtn on\" id=\"svProd\" onclick=\"setSepView('produto')\">📦 Por produto</button>\n    <button class=\"svbtn\" id=\"svPed\" onclick=\"setSepView('pedido')\">🧾 Por pedido</button>\n    <a class=\"svbtn\" id=\"svPos\" href=\"{{PREFIXO}}/separar\" style=\"display:none;text-align:center;text-decoration:none\" title=\"A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)\">📍 Pela posição</a>\n"
+  },
+  {
+   "nome": "g16 a camera do quadro segue ligada na aba da consulta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (q && !sim) fecharCameraDoQuadro();\n",
+   "para": ""
+  },
+  {
+   "nome": "g17 a camera do quadro segue ligada com a gaveta fechada",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  for (const x of [document.getElementById('sepback'), document.querySelector('#sep .sepx')]) if (x) x.addEventListener('click', fecharCameraDoQuadro);",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "g18 o 📍 Pela posicao fecha a camera",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (q && !sim) fecharCameraDoQuadro();",
+   "para": "  if (q) fecharCameraDoQuadro();"
+  },
+  {
+   "nome": "g19 o quadro ainda carregando estoura o fechar da gaveta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  try { const w = q && q.contentWindow; if (w && typeof w.fecharCamera === 'function') w.fecharCamera(); } catch (e) { /* (o quadro ainda carregando) */ }",
+   "para": "  { const w = q && q.contentWindow; if (w && typeof w.fecharCamera === 'function') w.fecharCamera(); }"
+  },
+  {
+   "nome": "g20 o foco do bipe do checkout e puxado com a gaveta aberta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(modalAberto() || $('sep').classList.contains('on')) return;",
+   "para": "  if(modalAberto()) return;"
   }
  ]
 }

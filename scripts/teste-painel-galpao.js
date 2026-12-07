@@ -290,6 +290,10 @@ const SEP_WMS = [
   ["    sepData = d; await carregarPosWms([].concat(...(d.pedidos||[]).map(p=>p.itens.map(i=>i.sku))));   /* (06/12: idem) */\n", "    sepData = d;\n"],
   ["    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!temLocSep(i)).length,0);\n", "    const semLoc = (d.pedidos||[]).reduce((s,p)=>s+p.itens.filter(i=>!i.loc).length,0);\n"],
   ["            locSepHtml(it, 'l')+\n", "            '<div class=\"l'+(it.loc?'':' vazia')+'\">'+(it.loc?esc(it.loc):'—')+'</div>'+\n"],
+  /* 07/12 (Codex #1169) — com a gaveta do 📋 Separar aberta, o relógio do foco não puxa o bipe pro checkout (a separação no quadro
+     dela recebe o bipe) — provado em scripts/teste-painel-separacao-wms.js */
+  ["  if(modalAberto() || $('sep').classList.contains('on')) return;   // diálogo aberto, ou a gaveta do 📋 Separar (07/12, Codex #1169: o bipe da separação no quadro dela)\n",
+   "  if(modalAberto()) return;                                         // diálogo de confirmação aberto\n"],
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
