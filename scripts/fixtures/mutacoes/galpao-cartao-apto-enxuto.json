@@ -39,8 +39,8 @@
   {
    "nome": "c6 a busca nova não limpa o tanto da velha",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " $('escolha').innerHTML = ''; $('nAdd').textContent = '';\n",
-   "para": " $('escolha').innerHTML = '';\n"
+   "de": " $('escolha').innerHTML = ''; $('nAdd').textContent = ''; vezLista++;\n",
+   "para": " $('escolha').innerHTML = ''; vezLista++;\n"
   },
   {
    "nome": "c7 escolher da lista não tira o \"toque no produto\"",

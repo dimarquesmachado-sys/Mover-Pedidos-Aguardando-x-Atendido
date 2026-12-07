@@ -240,10 +240,28 @@
    "para": "if (j && j.produto) p = j.produto;"
   },
   {
-   "nome": "h16 a resposta da lista velha escolhe",
+   "nome": "h16 a resposta velha escolhe por cima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (vez !== vezTela || $('escolha').resultados !== lista) return;\n",
+   "de": "    if (vez !== vezTela || minha !== vezLista) return;\n",
    "para": ""
+  },
+  {
+   "nome": "h19 a busca nova não invalida a resposta de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('nAdd').textContent = ''; vezLista++;",
+   "para": "$('nAdd').textContent = '';"
+  },
+  {
+   "nome": "h20 o toque novo não invalida o de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "lista = $('escolha').resultados, minha = ++vezLista;",
+   "para": "lista = $('escolha').resultados, minha = vezLista;"
+  },
+  {
+   "nome": "h21 o Cancelar não invalida a resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('escolha').innerHTML = ''; vezLista++; $('fAdd').focus(); }",
+   "para": "$('escolha').innerHTML = ''; $('fAdd').focus(); }"
   },
   {
    "nome": "h17 a etiqueta procura o SKU como EAN",

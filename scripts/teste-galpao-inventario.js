@@ -1091,18 +1091,32 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     resp = listaDaqui; t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
     const nd = buscas().length; t.clicar({ acao: 'escolher', r: '0' }); await folga();
     assert.ok(buscas().length === nd && vm.runInContext('escolhido', t.caixa) === daquiIdx, 'sem a casa: escolhe o do índice, como antes');
-    let fimTc = null;
-    const tc = montar({ casa: { id: 'girassol', nome: 'Girassol' }, rotas: { '/localizacao-ver': verCod, '/buscar-produto': (p) => (/empresa=girassol/.test(p.url) ? (fimTc ? fimTc() : { ok: true, produto: KJ }) : listaDaqui) } }); await folga();
+    let fimTc = null, listaTc = listaDaqui;
+    const tc = montar({ casa: { id: 'girassol', nome: 'Girassol' }, rotas: { '/localizacao-ver': verCod, '/buscar-produto': (p) => (/empresa=girassol/.test(p.url) ? (fimTc ? fimTc() : { ok: true, produto: KJ }) : listaTc) } }); await folga();
     tc.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tc.el('detalhe') }); await folga();
     tc.el('fAdd').value = NOVO; await tc.caixa.buscarProduto(); await folga();
     tc.clicar({ acao: 'escolher', r: '0' }); await folga();
     assert.ok(tc.pedidos.some((p) => /\/buscar-produto\?vizinha=1&fresco=1&q=7898680307983&empresa=girassol$/.test(p.url)) && !tc.el('eanErro').hidden &&
       /no Bling da Girassol — lá está <b class="ean-cod">7898680302803<\/b>/.test(tc.el('eanErro').innerHTML), 'com a casa: pergunta a esta empresa — o Bling daqui não tem o código, o erro');
     tc.el('eanErro').querySelector('.ean-ok').ouvintes.click();
-    /* a resposta que chega com OUTRA lista na tela (bipou de novo enquanto esperava): não escolhe nem mostra nada */
-    fimTc = () => { tc.el('escolha').resultados = [daquiIdx]; return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
+    /* bipou OUTRO produto enquanto a resposta não vinha (Codex #1181): a resposta de antes não escolhe por cima da busca nova */
+    let novaBusca = null;
+    fimTc = () => { tc.el('fAdd').value = 'LIXA-80'; novaBusca = tc.caixa.buscarProduto(); return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
+    tc.clicar({ acao: 'escolher', r: '0' }); await folga(); await novaBusca; await folga();
+    assert.ok(tc.el('eanErro').hidden && !tc.el('escolha').innerHTML.includes('lancar-prod') && vm.runInContext('escolhido', tc.caixa) === null, 'bipou de novo: a resposta velha não escolhe');
+    /* tocou noutra opção enquanto a 1ª resposta não vinha: vale o último toque */
+    const certa = Object.assign({}, KJ, { nome: 'Gold da GOOD conferido', ean_bling: NOVO, empresa: 'good', empresa_nome: 'GOOD' });
+    const doisToques = { ok: true, produto: daquiIdx, ambas: [daquiIdx, certa] };
+    listaTc = doisToques; fimTc = null;
+    tc.el('fAdd').value = NOVO; await tc.caixa.buscarProduto(); await folga();
+    fimTc = () => { fimTc = null; tc.clicar({ acao: 'escolher', r: '1' }); return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
     tc.clicar({ acao: 'escolher', r: '0' }); await folga();
-    assert.ok(tc.el('eanErro').hidden && !tc.el('escolha').innerHTML.includes('lancar-prod'), 'a lista mudou: a resposta velha não escolhe');
+    assert.ok(vm.runInContext('escolhido', tc.caixa) === certa && tc.el('escolha').innerHTML.includes('<div class="nome">Gold da GOOD conferido</div>'), 'o último toque vale, não a resposta atrasada do 1º');
+    /* tocou Cancelar enquanto a resposta não vinha: nada escolhido */
+    tc.clicar({ acao: 'cancelar' }); tc.el('fAdd').value = NOVO; await tc.caixa.buscarProduto(); await folga();
+    fimTc = () => { fimTc = null; tc.clicar({ acao: 'cancelar' }); return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
+    tc.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(vm.runInContext('escolhido', tc.caixa) === null && !tc.el('escolha').innerHTML.includes('lancar-prod'), 'cancelou: a resposta não escolhe');
     t.clicar({ acao: 'cancelar' }); }
 
   /* ═══ 01/12 — MAIS RÁPIDO E MAIS LARGO. O dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei,

@@ -1366,7 +1366,7 @@ async function buscarProduto(){
   if (!q) return;
   guardarLido($('fAdd'), q);   /* (03/12) o bipado fica no campo, selecionado */
   if (ehPosicao(q)) { somBipe(await abrirLocal(q, true)); return; }   /* bipou outra posição: abre ela */
-  msg('msgAdd', 'buscando…'); $('escolha').innerHTML = ''; $('nAdd').textContent = '';
+  msg('msgAdd', 'buscando…'); $('escolha').innerHTML = ''; $('nAdd').textContent = ''; vezLista++;
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
     let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
@@ -1405,17 +1405,18 @@ function eanErrado(lido, p, aqui){
   EanBling.mostrar(e, CASA_TELA && CASA_TELA.nome, () => $('fAdd').focus());
   return true;
 }
-/* (v120) a opção da lista que não confere com o Bling — ou que veio só do ÍNDICE, sem o EAN dele (Codex #1181): pergunta à
-   empresa DELA o produto de agora (`fresco=1`), uma vez, e confere com ele (sem resposta, com o que tem) */
+/* (v120) a opção da lista que não confere com o Bling — ou só do ÍNDICE, sem o EAN dele (Codex #1181): pergunta à empresa DELA o
+   de agora (`fresco=1`), uma vez, e confere com ele (sem resposta, com o que tem). A resposta só vale se nada mudou (`vezLista`) */
+let vezLista = 0;   /* (cada busca, toque na lista e Cancelar: a resposta de antes não escolhe por cima — Codex #1181) */
 async function escolherDaLista(r){
-  const lido = $('fAdd').dataset.lido, lista = $('escolha').resultados;
+  const lido = $('fAdd').dataset.lido, lista = $('escolha').resultados, minha = ++vezLista;
   let p = lista && lista[r];
   if (!p) return;
   const emp = p.empresa || (CASA_TELA && CASA_TELA.id);
   if (EanBling.conferir(lido, p) !== null && emp) {
     const vez = vezTela;
     const j = await api('/buscar-produto?vizinha=1&fresco=1&q=' + encodeURIComponent(lido) + '&empresa=' + encodeURIComponent(emp)).catch(() => null);
-    if (vez !== vezTela || $('escolha').resultados !== lista) return;
+    if (vez !== vezTela || minha !== vezLista) return;
     if (j && j.produto && String(j.produto.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(j.produto, p)) p = j.produto;
   }
   if (eanErrado(lido, p)) return somBipe(false);
@@ -2249,7 +2250,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'buscar') buscarProduto();
   else if (a === 'escolher') escolherDaLista(Number(bt.dataset.r));
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
-  else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; $('fAdd').focus(); }
+  else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; vezLista++; $('fAdd').focus(); }
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);
