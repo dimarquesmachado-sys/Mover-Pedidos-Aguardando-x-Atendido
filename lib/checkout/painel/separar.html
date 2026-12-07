@@ -27,6 +27,8 @@
     sobraram pra posição das soltas, bipada — a tela fica nela até fechar.
   · (06/12) com o WMS, o 📋 Separar do painel abre direto aqui; a consulta (por produto / por pedido) é o 🔎 das listas, que
     abre a gaveta do painel. As canceladas não aparecem nas listas (não dá pra abrir nem ver mais nada delas).
+  · (07/12) o que ficou FORA DO WMS (sem posição contada) tem o 📍 Contar e separar: a etiqueta da posição onde ele está, quantas
+    peças dele tem ali (todas — a contagem do Mapeamento) e a lista manda separar dali, bipando. A lista só fecha com ele contado.
 -->
 <style>
   :root{
@@ -162,6 +164,13 @@
   .conf-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .conf-carta .botoes button{flex:1 1 100%;font-size:17px}   /* (um embaixo do outro, cada um numa linha só: "Sim, não tem mais" não quebra no 360) */
   .pergunta{background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px;margin:8px 0}
+  /* (07/12) o 📍 Contar e separar do fora do WMS: o botão na linha e o quadro (a posição, quantas tem ali) */
+  .linha .ct-linha{grid-column:2 / -1;margin:6px 0 0}
+  .linha .ct-linha button{min-height:40px;padding:6px 14px;font-size:15px}
+  .ct-carta .campo{margin:14px 0 0}
+  .ct-carta .ct-pos{margin:14px 0 0;font-weight:700;color:var(--girassol);overflow-wrap:anywhere}
+  .ct-carta .ct-pos .nw{white-space:nowrap}
+  #contar button.bt-cam{border-color:var(--confere)}
   .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   /* a linha da lista (06/12): o nome em cima; o SKU e o quanto separar (o quadrado); o EAN e a posição; o que já foi, embaixo */
   .linha{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"f n n" "f s g" "q e o" "x x x";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
@@ -279,6 +288,23 @@
   <!-- (06/12) a lista que terminou: o aviso e o OK (o dono: "É legal um aviso de total separação concluído com sucesso, e ele bate OK") -->
   <div id="concluida" class="concluida" role="dialog" aria-modal="true" hidden></div>
   <div id="quadro" class="concluida" role="dialog" aria-modal="true" hidden></div>
+  <!-- (07/12) o fora do WMS: contar na posição onde ele está (a etiqueta, quantas tem ali) — e a lista manda separar dali -->
+  <div id="contar" class="concluida" role="dialog" aria-modal="true" hidden>
+    <div class="conf-carta ct-carta">
+      <div class="conf-tit">📍 Contar e separar</div>
+      <div class="conf-sub" id="ctSub"></div>
+      <label class="campo" for="fContPos" id="ctCampoPos"><span>1 · Vá até onde ele está e bipe a etiqueta da posição</span>
+        <div class="linha-campo"><input id="fContPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div></label>
+      <div id="ctPos" class="ct-pos" hidden></div>
+      <label class="campo" for="fContQtd" id="ctCampoQtd" hidden><span>2 · Conte TODAS as peças dele que estão aqui e digite quantas</span>
+        <div class="linha-campo"><input id="fContQtd" inputmode="numeric" autocomplete="off" placeholder="quantas peças" enterkeyhint="go"></div></label>
+      <div id="ctPergunta" class="pergunta" hidden></div>
+      <div id="msgContar" class="msg" role="status" aria-live="polite"></div>
+      <div class="botoes"><button type="button" class="principal" data-acao="ct-ok" id="ctOk" hidden>✓ Contei</button>
+        <button type="button" data-acao="ct-outra" id="ctOutra" hidden>↩ Outra posição</button>
+        <button type="button" data-acao="ct-fechar">Cancelar</button></div>
+    </div>
+  </div>
 </div>
 <script>/*{{CAMERA_JS}}*/</script>
 <script>/*{{SOM_JS}}*/</script>
@@ -341,7 +367,7 @@ const bipados = {}, lidoDe = {};
 /* (06/12) o andamento da lista aberta: as peças pegas das posições do WMS, do total (as pegas e as que faltam pegar) — o servidor
    de antes desta versão não manda as pegas: sem a barra */
 function andamento(l){
-  const pg = l.pegou, tot = pg + l.a_pegar;
+  const pg = l.pegou, tot = pg + l.a_pegar + (Number(l.a_contar) || 0);   /* (07/12: e o fora do WMS que se conta) */
   if (!l.aberta || !Number.isInteger(pg) || !(tot > 0)) return '';
   return '<div class="andamento" title="peças pegas das posições"><div class="barra"><span style="width:' + Math.round(100 * pg / tot) + '%"></span></div>' +
     '<span><b>' + pg + '</b> de ' + tot + ' pega' + (pg === 1 ? '' : 's') + '</span></div>';
@@ -352,7 +378,7 @@ function htmlDasListas(listas){
   /* (a concluída — não a encerrada nem a cancelada: tudo saiu): a borda verde */
   const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;
   const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + (ok(l) ? ' ok' : '') + '"><div class="dados"><div class="tit">' + (ok(l) ? '✅ ' : '') + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
-    '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
+    '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' + (l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '') : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
     /* (06/12) o que faltou das encerradas: veio junto nesta; desta, foi pra outra */
     (l.sobras ? ' · + o que faltou de ' + (l.sobras === 1 ? '1 lista encerrada' : l.sobras + ' listas encerradas') : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '') +
     ' · criada por ' + esc(l.quem || '—') + '</div>' + andamento(l) + '</div>' + (l.aberta ? '<button type="button" class="principal" data-acao="abrir" data-id="' + esc(l.id) + '">Abrir</button>' : '') + '</div>';
@@ -441,6 +467,7 @@ window.addEventListener('popstate', (ev) => {
   const st = (ev && ev.state) || {}, alvo = st.etapa === 'pos' ? 2 : st.etapa === 'lista' ? 1 : 0;
   profundidade = alvo;   /* (onde o navegador está agora) */
   if (perguntaAberta) { perguntaAberta(false); sincronizarHistorico(); return; }   /* (06/12: o voltar do celular fecha a pergunta — é o "não") */
+  if (ct && !ocupado) { fecharContar(); sincronizarHistorico(); return; }   /* (07/12: e o quadro do 📍 Contar) */
   const t = travaDoSemResposta(), c = alvo < 1 && caixaPendente();   /* (06/12: a caixa aberta segura a lista) */
   if (ocupado || t || c) { sincronizarHistorico(); if (ocupado) dizer('msgBipe', 'espere a resposta — depois volte', 'alerta'); else if (t) segurarNaTrava(t); else segurarNaCaixa(); return; }
   /* (Codex #1153) nas listas — sempre o voltar inteiro: a lista que ainda estava abrindo (o avançar do navegador, a página
@@ -497,9 +524,9 @@ const foraDe = (l, ln, n) => (!n || !temPartes(l) ? ln.sem_posicao : Array.isArr
 function mostrarPartes(l){
   $('bipe').hidden = true; $('linhas').hidden = true; $('listaParte').hidden = true;
   $('partes').innerHTML = '<div class="partes-tit">Esta lista está dividida em ' + l.partes.length + ' partes — qual é a sua?</div>' + l.partes.map((x) => {
-    const feita = !x.a_pegar && !x.caixas_abertas;
+    const feita = !x.a_pegar && !x.caixas_abertas && !x.a_contar;
     return '<div class="uma' + (feita ? ' fechada' : '') + '"><div class="dados"><div class="tit">Parte ' + x.n + ' · <span class="nw">' + esc(x.de) + '</span>' + (x.ate && x.ate !== x.de ? ' → <span class="nw">' + esc(x.ate) + '</span>' : '') + '</div>' +
-      '<div class="sub">' + x.posicoes + (x.posicoes === 1 ? ' posição' : ' posições') + ' · ' + (x.a_pegar ? '<b>' + x.a_pegar + '</b> pra pegar' : x.caixas_abertas ? 'falta fechar a 📦 caixa aberta' : '✅ feita') +
+      '<div class="sub">' + x.posicoes + (x.posicoes === 1 ? ' posição' : ' posições') + ' · ' + (x.a_pegar ? '<b>' + x.a_pegar + '</b> pra pegar' : x.caixas_abertas ? 'falta fechar a 📦 caixa aberta' : x.a_contar ? 'falta contar o que está fora do WMS' : '✅ feita') +
       ((l.linhas || []).some((ln) => foraDe(l, ln, x.n) > 0) ? ' · + o que está fora do WMS' : '') + (x.quem ? ' · com <b>' + esc(x.quem) + '</b>' : '') + '</div></div>' +
       '<button type="button" class="principal" data-acao="parte" data-n="' + x.n + '">Pegar</button></div>';
   }).join('') + '<div class="botoes" style="margin-top:10px"><button type="button" data-acao="parte" data-n="0">Ver a lista inteira</button></div>';
@@ -532,13 +559,16 @@ async function escolherParte(n){
 /* a parte pegada acabou (nada pra pegar nela, nenhuma caixa aberta dela) — a lista continua aberta com as outras */
 function parteFeita(l){
   const x = temPartes(l) && parteAtual > 0 && l.aberta ? l.partes[parteAtual - 1] : null;
-  return !!(x && !x.a_pegar && !x.caixas_abertas);
+  return !!(x && !x.a_pegar && !x.caixas_abertas && !x.a_contar);   /* (07/12: e o fora do WMS dela contado) */
 }
+/* (07/12) o fora do WMS que se conta (com SKU e quantidade inteira — o resto pega como hoje), na parte de quem está nela */
+const contavel = (ln) => !!(ln.chave && !ln.fracionada);
+function faltaContar(l){ return temPartes(l) && parteAtual > 0 ? Number((l.partes[parteAtual - 1] || {}).a_contar) || 0 : Number(l && l.a_contar) || 0; }
 function mostrarParteFeita(l, aviso){
   const x = l.partes[parteAtual - 1];
   const pecas = (l.linhas || []).reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.parte === parteAtual ? p.pegou || 0 : 0), 0), 0);
   const fora = (l.linhas || []).filter((ln) => foraDe(l, ln, parteAtual) > 0);
-  const resto = l.partes.filter((y) => y.a_pegar || y.caixas_abertas).map((y) => 'parte ' + y.n + (y.quem ? ' (com ' + esc(y.quem) + ')' : ''));
+  const resto = l.partes.filter((y) => y.a_pegar || y.caixas_abertas || y.a_contar).map((y) => 'parte ' + y.n + (y.quem ? ' (com ' + esc(y.quem) + ')' : ''));
   $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Sua parte terminou</div>' +
     '<div class="ok-sub">Parte ' + x.n + ' de ' + l.partes.length + ' · ' + pecas + ' peça(s) separada(s) dela' + (resto.length ? ' · a lista continua com a ' + resto.join(' e a ') : '') + '</div>' +
     (aviso ? '<div class="sem">⚠️ ' + esc(aviso) + '</div>' : '') +   /* (Codex #1165: a recusa que trouxe a parte acabada — o que fazer com as peças na mão) */
@@ -570,8 +600,10 @@ function htmlDasLinhas(l){
     h.push(linhaHtml(ln, p.qtd, '<span class="cod">' + esc(e) + '</span>', (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
       (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado</div>' : ''), p.pegou || 0));
   }
+  /* (07/12) o fora do WMS com SKU e quantidade inteira: o 📍 Contar e separar (abrirContar) */
   for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) h.push(linhaHtml(ln, q, 'fora do WMS', ' fora',
-    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : q + ' sem posição no WMS') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>')); }
+    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : q + ' sem posição no WMS' + (contavel(ln) ? ' — conte onde ele está e separe' : '')) + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' +
+    (l.aberta && contavel(ln) ? '<div class="ct-linha"><button type="button" class="principal" data-acao="contar" data-k="' + esc(ln.chave) + '">📍 Contar e separar</button></div>' : ''))); }
   return h.join('') || '<div class="vazio">Lista sem produtos.</div>';
 }
 /* `aviso` (Codex #1165): o que dizer no "Sua parte terminou", se a lista de agora o abrir por cima da tela (a recusa de um bipe) */
@@ -815,7 +847,7 @@ function mostrarPosicao(){
     const px = proximas();
     $('aqui').hidden = true; campoDoProduto(false);
     const op = outraParte(posAtual);   /* (06/12, passo 9: a posição é de outra parte da lista) */
-    dizer('msgBipe', (op ? posAtual + ' é da parte ' + op.n + (op.quem ? ' (com ' + op.quem + ')' : '') + ' — a sua parte' : 'A lista não manda separar nada de ' + posAtual) + (px.length ? (op ? ': as próximas: ' : ' — as próximas: ') + px.join(', ') : op ? ' já foi toda' : ' — já foi tudo'), 'alerta');
+    dizer('msgBipe', (op ? posAtual + ' é da parte ' + op.n + (op.quem ? ' (com ' + op.quem + ')' : '') + ' — a sua parte' : 'A lista não manda separar nada de ' + posAtual) + (px.length ? (op ? ': as próximas: ' : ' — as próximas: ') + px.join(', ') : faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)' : op ? ' já foi toda' : ' — já foi tudo'), 'alerta');
     posAtual = null; $('fPos').select();
     sincronizarHistorico();
     return;
@@ -937,7 +969,7 @@ async function tirar(tirarPessoa){
     const tipo = r.lista_sem_gravar || (r.bling && r.bling.ok === false) ? 'alerta' : 'ok';
     if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista); return true; }   /* (a mensagem fica fora do bipe: à vista) */
     if (caixaPendente()) { dizer('msgBipe', aviso + ' · agora feche a 📦 caixa aberta', tipo); return true; }   /* (06/12: a caixa que este bipe abriu) */
-    if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); }   /* (a posição acabou: o mostrarLista já a soltou) */
+    if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); else if (faltaContar(listaAtual)) aviso += ' · falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)'; }   /* (a posição acabou: o mostrarLista já a soltou) */
     dizer('msgBipe', aviso, tipo);
     return true;
   } catch (e) {
@@ -1015,7 +1047,7 @@ async function naoTem(x){
     const outras = (r.outras || []).map((o) => o.endereco + ' (' + o.qtd + ')');
     escolhido = null;
     mostrarLista(r.lista);
-    dizer('msgBipe', 'Ok — ' + (outras.length ? 'pegue em ' + outras.join(', ') : '') + (r.sem_posicao ? (outras.length ? '; ' : '') + r.sem_posicao + ' sem outra posição no WMS (pegue pelo local do Bling)' : ''), 'ok');
+    dizer('msgBipe', 'Ok — ' + (outras.length ? 'pegue em ' + outras.join(', ') : '') + (r.sem_posicao ? (outras.length ? '; ' : '') + r.sem_posicao + ' sem outra posição no WMS — conte onde ele está (📍 Contar e separar, no fim da lista)' : ''), 'ok');
     if (r.lista && !r.lista.aberta) { limparBipe(); $('bipe').hidden = true; if (r.lista.estado === 'concluida') mostrarConcluida(r.lista); }
   } catch (e) { dizer('msgBipe', 'Não marcou: ' + e.message, 'erro'); }
   finally { ocupado = false; }
@@ -1039,13 +1071,118 @@ async function fecharLista(como){
   if (!listaAtual || ocupado) return;
   const lista0 = listaAtual;
   const sim = await perguntar(como === 'cancelar' ? { tit: '✖ Cancelar esta lista?', itens: ['só dá se nada foi pego', 'os pedidos voltam a poder entrar numa lista nova'], sim: 'Sim, cancelar a lista', perigo: true }
-    : { tit: '⏹ Encerrar esta lista?', itens: ['o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos', 'o que ficou sem posição no WMS não volta: pegue pelo local do Bling'],
+    : { tit: '⏹ Encerrar esta lista?', itens: ['o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos', 'o que ficou fora do WMS sem contar também volta nela'],
       sim: 'Sim, encerrar a lista', perigo: true });
   if (!sim || ocupado || listaAtual !== lista0 || barradoPelaTrava(como)) return;   /* (Codex #1161: o bipe sem resposta com ela aberta) */
   ocupado = true;
   try { await api('/separar-' + como, { id: listaAtual.id }); dizer('msgListas', como === 'cancelar' ? 'Lista cancelada.' : 'Lista encerrada.', 'ok'); voltar(); }
   catch (e) { dizer('msgBipe', 'Não ' + (como === 'cancelar' ? 'cancelou' : 'encerrou') + ': ' + e.message, 'erro'); }
   finally { ocupado = false; }
+}
+
+/* ═══ 07/12 — O FORA DO WMS: CONTAR NA POSIÇÃO E SEPARAR DELA. O dono: "Se tiver sem WMS, manda o funcionário informar e só depois
+   libera. Pq afinal ele vai ter q ir à posicao e pegar certo? Então já faca ele ao menos informar o q tem ali"; e "ele vai contar,
+   informar a posição. aí DEPOIS ele vai pegar e bipar a separação WMS … primeiro ele conta tudo, e só depois separa retirando as
+   peças". O 📍 Contar e separar da linha fora do WMS abre o quadro: 1) a etiqueta da posição onde o produto está (o cadastro diz
+   qual é; na área de defeito, não); 2) quantas peças dele tem ali, TODAS — a contagem do 📍 Mapeamento (a posição fica contada) — e
+   a lista manda separar dali (lib/galpao-separacao › realocar): a tela vai pra posição e as peças saem bipando, como o resto. A 📦
+   caixa master não é perguntada aqui: a posição fica na ⏳ Caixa master pendente (quem confere diz depois) ═══ */
+let ct = null;   /* { chave, sku, lista, passo: 'pos' | 'qtd', pos, ja, tirar, envio, mandado } — o que está sendo contado */
+function abrirContar(ln){
+  if (!listaAtual || !listaAtual.aberta || ocupado || !contavel(ln)) return;
+  if (segurarNaCaixa()) return;
+  const q = foraDe(listaAtual, ln, parteAtual);
+  if (!q) return;
+  ct = { chave: ln.chave, sku: ln.sku, lista: listaAtual.id, passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null };
+  const loc = extraDe(ln).loc_bling;
+  $('ctSub').innerHTML = '<b>' + esc(ln.descricao || ln.sku) + '</b><br>SKU <b>' + esc(ln.sku) + '</b> · ' + q + ' pra separar' + (loc ? ' · no Bling: <b>' + esc(loc) + '</b>' : '');
+  $('fContPos').value = ''; $('fContQtd').value = '';
+  dizer('msgContar', '');
+  mostrarContar();
+  $('contar').hidden = false;
+  $('fContPos').focus();
+}
+function mostrarContar(){
+  if (!ct) return;
+  const qtd = ct.passo === 'qtd';
+  $('ctCampoPos').hidden = qtd; $('ctPos').hidden = !qtd; $('ctCampoQtd').hidden = !qtd; $('ctOk').hidden = !qtd; $('ctOutra').hidden = !qtd;
+  $('ctPergunta').hidden = true; $('ctPergunta').innerHTML = '';
+  $('ctPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(ct.pos) + '</span>' + (ct.ja ? ' · o WMS tinha ' + ct.ja + ' aqui' : '') : '';
+  if (qtd) $('fContQtd').focus();
+}
+function fecharContar(){
+  ct = null;
+  $('contar').hidden = true; $('ctPergunta').hidden = true; dizer('msgContar', '');
+  $('fContPos').value = ''; $('fContQtd').value = '';
+  if (listaAtual && listaAtual.aberta && !$('bipe').hidden) $(posAtual ? 'fProd' : 'fPos').focus();
+}
+/* 1) a etiqueta da posição: o servidor diz qual é (e se é área de defeito) */
+async function contarPosBipada(){
+  const lido = String($('fContPos').value || '').trim();
+  if (!ct || !lido) return;
+  if (ocupado) { $('fContPos').value = ''; dizer('msgContar', 'espere a resposta — depois bipe de novo', 'alerta'); somBipe(false); return; }
+  const c0 = ct;
+  ocupado = true;
+  dizer('msgContar', 'conferindo a posição…');
+  try {
+    const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
+    if (ct !== c0) return;
+    const cod = r.endereco ? r.endereco.codigo : null;
+    if (!cod) { dizer('msgContar', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fContPos').select(); return somBipe(false); }
+    if (r.defeito === true) { dizer('msgContar', cod + ' é área de defeito — conte ' + ct.sku + ' onde está o estoque bom', 'erro'); $('fContPos').select(); return somBipe(false); }
+    const it = (r.itens || []).find((x) => !x.empresa && chave(x.sku) === ct.chave);
+    Object.assign(ct, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null });
+    $('fContQtd').value = '';
+    dizer('msgContar', '');
+    mostrarContar();
+    somBipe(true);
+  } catch (e) { if (ct === c0) { dizer('msgContar', e.message, 'erro'); $('fContPos').select(); somBipe(false); } }
+  finally { ocupado = false; }
+}
+/* 2) quantas tem ali: a contagem e a lista (o servidor). `tirarPessoa`: só o botão da pergunta manda tirar quem está contando lá */
+async function contarEnviar(tirarPessoa){
+  if (!ct || ct.passo !== 'qtd' || ocupado) return;
+  const v = String($('fContQtd').value || '').trim();
+  if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('msgContar', 'conte as peças de ' + ct.sku + ' em ' + ct.pos + ' e digite quantas (pelo menos 1 — não está aqui? ↩ Outra posição)', 'erro'); $('fContQtd').select(); return; }
+  const c0 = ct, n = Number(v);
+  /* (Codex #1167) o código deste envio: o mesmo enquanto se manda a MESMA contagem (a posição e quantas) — a repetição da resposta
+     perdida não conta outra vez por cima do que já saiu da posição; outra posição ou outra quantidade é outra contagem */
+  if (!c0.envio || c0.mandado !== c0.pos + '|' + n) { c0.envio = 'cnt-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); c0.mandado = c0.pos + '|' + n; }
+  const corpo = { id: c0.lista, sku: c0.sku, parte: parteAtual || 0, codigo: c0.pos, qtd: n, envio: c0.envio };
+  if (tirarPessoa === true && c0.tirar) corpo.tirar = c0.tirar;
+  ocupado = true;
+  dizer('msgContar', 'contando…');
+  try {
+    const r = await api('/separar-contar', corpo);
+    somBipe(true);
+    const pos = c0.pos;
+    fecharContar();
+    if (!listaAtual || listaAtual.id !== c0.lista) return;
+    mostrarLista(r.lista);
+    let aviso = '✓ Contou ' + n + ' × ' + c0.sku + ' em ' + pos + (r.repetido ? ' (já tinha ido — não contou de novo)' : '');
+    const aqui = r.achou > 0 && listaAtual.aberta && !$('bipe').hidden && !caixaPendente() && !travaDoSemResposta() ? daPosicao(pos).find((y) => y.ln.chave === c0.chave) : null;
+    if (aqui) { vezPos++; posAtual = pos; $('fPos').value = pos; mostrarPosicao(); aviso += ' — agora separe daqui: bipe as peças'; }
+    else if (r.achou > 0) aviso += ' — separe de: ' + (r.pegar || []).map((x) => x.endereco + ' (' + x.qtd + ')').join(', ');
+    else if (!r.repetido) aviso += ' — mas outra lista já reservou essas peças: o que falta continua fora do WMS';
+    if (r.achou > 0 && r.sem_posicao > 0) aviso += ' · ' + r.sem_posicao + ' ainda fora do WMS (conte onde estão)';
+    if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
+    dizer('msgBipe', aviso, r.achou > 0 && !(r.bling && r.bling.ok === false) ? 'ok' : 'alerta');
+  } catch (e) {
+    const j = e.resposta || {};
+    somBipe(false);
+    if (ct !== c0) return;
+    if (Array.isArray(j.ocupada) && j.ocupada.length) {   /* (a posição com outra pessoa contando no Mapeamento: pergunta, como no bipe) */
+      c0.tirar = j.ocupada;
+      $('ctPergunta').innerHTML = '👤 <b>' + esc(j.ocupada.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Contar aqui muda a contagem ' + (j.ocupada.length === 1 ? 'dele' : 'deles') + '.' +
+        '<div class="botoes"><button type="button" class="principal" data-acao="ct-tirar">Tirar ' + (j.ocupada.length === 1 ? 'ele' : 'eles') + ' da posição e contar</button><button type="button" data-acao="ct-esperar">Esperar</button></div>';
+      $('ctPergunta').hidden = false;
+      dizer('msgContar', '');
+      return;
+    }
+    if (j.nada) { fecharContar(); if (j.lista && listaAtual && listaAtual.id === c0.lista) mostrarLista(j.lista); dizer('msgBipe', e.message, 'alerta'); return; }   /* (a lista mudou: o fora do WMS já foi) */
+    const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
+    dizer('msgContar', semSaber && !j.contou ? 'Não deu pra saber se contou (' + e.message + ') — toque em ✓ Contei de novo (se já contou, não conta duas vezes)' : e.message, 'erro');
+  } finally { ocupado = false; }
 }
 
 /* 🚪 Sair (o botão da barra): o servidor apaga a sessão e a página recarrega na tela de entrar — como no Mapeamento */
@@ -1064,7 +1201,7 @@ document.addEventListener('click', (ev) => {
   if (ocupado && a !== 'sair') return;   /* (Codex #1141: com a peça sendo tirada, voltar/tirar/bipar outra mudariam o que foi mandado) */
   /* (06/12) a trava do sem resposta: voltar pras listas, encerrar, cancelar, e o ✓ Separar e o "não tem aqui" de OUTRO produto não
      vão — os do produto sem resposta vão (o ↻ Enviar de novo; o "não tem aqui" diz pra enviar antes) */
-  if (['voltar', 'encerrar', 'cancelar', 'tirar', 'nao-tem', 'trocar-parte'].indexOf(a) >= 0) {
+  if (['voltar', 'encerrar', 'cancelar', 'tirar', 'nao-tem', 'trocar-parte', 'contar'].indexOf(a) >= 0) {
     const y = posAtual ? daPosicao(posAtual)[i] : null;
     if (barradoPelaTrava(a, y ? y.ln.sku : null)) return;
   }
@@ -1091,10 +1228,19 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cx-pronto') enviarCaixa(null);
   else if (a === 'parte') escolherParte(Number(bt.dataset.n) || 0);
   else if (a === 'trocar-parte' && listaAtual) { parteAtual = null; limparBipe(); dizer('msgBipe', ''); mostrarLista(listaAtual); }
+  /* (07/12) o 📍 Contar e separar do fora do WMS */
+  else if (a === 'contar' && listaAtual) { const ln = (listaAtual.linhas || []).find((x) => x.chave && x.chave === bt.dataset.k); if (ln) abrirContar(ln); }
+  else if (a === 'ct-ok') contarEnviar(false);
+  else if (a === 'ct-tirar') contarEnviar(true);
+  else if (a === 'ct-esperar' && ct) { ct.tirar = null; $('ctPergunta').hidden = true; dizer('msgContar', 'Ok — nada foi contado. Toque em ✓ Contei quando a posição estiver livre.'); }
+  else if (a === 'ct-outra' && ct) { Object.assign(ct, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fContPos').value = ''; dizer('msgContar', ''); mostrarContar(); $('fContPos').focus(); }
+  else if (a === 'ct-fechar') fecharContar();
 });
 $('fPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); posicaoBipada(); } });
 $('fProd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); produtoBipado(); } });
 $('fSolta').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); soltaBipada(); } });
+$('fContPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); contarPosBipada(); } });
+$('fContQtd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); contarEnviar(false); } });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'fCxTinha') { ev.preventDefault(); } });   /* (o Enter do número não envia nada: os botões dizem se só esta ou todas) */
 /* 06/12 — o foco que a TELA põe nos campos de bipar NÃO chama o teclado do celular (o dono: "evita de abrir automaticamente a
    caixa de teclado no celular"): quem escreve ali é o leitor. O teclado sobe quando a PESSOA toca no campo (aí ela quer digitar)
@@ -1112,8 +1258,8 @@ function semTeclado(c){
   });
   c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
 }
-semTeclado($('fPos')); semTeclado($('fProd')); semTeclado($('fSolta'));
-if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); botaoCamera($('fSolta')); }   /* a câmera do celular como leitor (só no celular) */
+semTeclado($('fPos')); semTeclado($('fProd')); semTeclado($('fSolta')); semTeclado($('fContPos'));
+if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); botaoCamera($('fSolta')); botaoCamera($('fContPos')); }   /* a câmera do celular como leitor (só no celular) */
 
 /* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas. (06/12) A entrada da tela no
    histórico é a das listas (sem o #lista): a lista que abre é o passo seguinte, e o voltar do celular volta pras listas */

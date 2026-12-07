@@ -189,8 +189,8 @@
   {
    "nome": "r7 a planta que não lê não para",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes', '/separar-caixa']",
-   "para": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes']"
+   "de": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes', '/separar-caixa', '/separar-contar']",
+   "para": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes', '/separar-contar']"
   },
   {
    "nome": "r8 a repetição sobe de novo",

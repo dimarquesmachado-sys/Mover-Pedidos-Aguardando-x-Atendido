@@ -116,6 +116,14 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   da lista anterior, assim ele passa só 1 vez no local pra pegar". Antes, o pedido de uma lista encerrada não entrava em
   outra; agora o que não foi bipado dela vai junto na próxima lista criada (do mesmo marketplace, só dos pedidos que ainda
   estão na fila), e o que ficou sem posição no WMS não volta (pega pelo local do Bling).
+- 07/12 — **o fora do WMS se conta na posição e se separa pela lista**: "Se tiver sem WMS, manda o funcionário informar e só
+  depois libera. Pq afinal ele vai ter q ir à posicao e pegar certo? Então já faca ele ao menos informar o q tem ali"; e "ele vai
+  contar, informar a posição. aí DEPOIS ele vai pegar e bipar a separação WMS … primeiro ele conta tudo, e só depois separa
+  retirando as peças". Na tela de separar, o produto sem posição contada (com SKU e quantidade inteira) tem o 📍 Contar e
+  separar: a etiqueta da posição onde ele está, quantas peças dele tem ali (todas — a contagem do 📍 Mapeamento, a mesma rota) e a
+  lista manda separar dali (`lib/galpao-separacao` › realocar), bipando como o resto. A lista só fecha com ele contado e separado
+  (a quantidade quebrada e o sem SKU continuam como antes), e encerrada, o que dele faltou volta na próxima — muda o "não volta"
+  de 06/12. A 📦 caixa master não é perguntada nessa contagem: a posição cai na ⏳ Caixa master pendente.
 
 ## Passos 1+2 — o desenho
 

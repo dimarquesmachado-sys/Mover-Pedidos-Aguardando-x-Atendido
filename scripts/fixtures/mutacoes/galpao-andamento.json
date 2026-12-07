@@ -44,8 +44,8 @@
   {
    "nome": "c5 o total sem as pegas",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "const pg = l.pegou, tot = pg + l.a_pegar;",
-   "para": "const pg = l.pegou, tot = l.a_pegar;"
+   "de": "const pg = l.pegou, tot = pg + l.a_pegar + (Number(l.a_contar) || 0);",
+   "para": "const pg = l.pegou, tot = l.a_pegar + (Number(l.a_contar) || 0);"
   },
   {
    "nome": "c6 uma pegas",

@@ -73,8 +73,8 @@
   {
    "nome": "r12 a posição com outra pessoa não segura",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      if (!confirmou) { json(res, 409,",
-   "para": "      if (false) { json(res, 409,"
+   "de": "      if (!confirmou) { json(res, 409, { ok: false, ocupada: oc, erro: oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ') + ' — pra separar a peça",
+   "para": "      if (false) { json(res, 409, { ok: false, ocupada: oc, erro: oc.map((x) => x.codigo + ' está com ' + x.quem).join('; ') + ' — pra separar a peça"
   },
   {
    "nome": "r13 a confirmação de outra empresa vale",

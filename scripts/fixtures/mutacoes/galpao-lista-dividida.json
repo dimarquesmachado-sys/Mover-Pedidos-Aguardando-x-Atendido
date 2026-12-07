@@ -81,7 +81,7 @@
   {
    "nome": "r3 o resumo das listas sem as partes",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    partes: Array.isArray(l.partes) ? l.partes.map((x) => ({ n: x.n, quem: x.quem, a_pegar: x.a_pegar })) : null });",
+   "de": "    partes: Array.isArray(l.partes) ? l.partes.map((x) => ({ n: x.n, quem: x.quem, a_pegar: x.a_pegar, a_contar: x.a_contar || 0 })) : null });",
    "para": "    partes: null });"
   },
   {
@@ -201,8 +201,8 @@
   {
    "nome": "d16 a parte 1 com o fora do WMS das outras também",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        ln.fora_por_parte[0] = Math.max(0, ln.sem_posicao - ln.fora_por_parte.reduce((a, b) => a + b, 0));",
-   "para": "        ln.fora_por_parte[0] = ln.sem_posicao;"
+   "de": "  r[0] = Math.max(0, ln.sem_posicao - r.reduce((a, b) => a + b, 0));",
+   "para": "  r[0] = ln.sem_posicao;"
   },
   {
    "nome": "d17 o resumo com o fora_partes do arquivo",

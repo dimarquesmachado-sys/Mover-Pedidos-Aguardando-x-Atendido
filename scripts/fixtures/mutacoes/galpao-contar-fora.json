@@ -1,0 +1,424 @@
+{
+ "origem": "O fora do WMS contado na posição e separado dela (07/12 — o dono: \"Se tiver sem WMS, manda o funcionário informar e só depois libera … ele vai contar, informar a posição. aí DEPOIS ele vai pegar e bipar a separação WMS\")",
+ "testes": [
+  "scripts/teste-galpao-separacao.js",
+  "scripts/teste-galpao-separacao-rotas.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o quebrado se conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);",
+   "para": "const aContar = (ln) => (ln.chave ? ln.sem_posicao : 0);"
+  },
+  {
+   "nome": "k2 o sem SKU se conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);",
+   "para": "const aContar = (ln) => (!ln.fracionada ? ln.sem_posicao : 0);"
+  },
+  {
+   "nome": "k3 a lista fecha sem o fora do WMS contado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (l.linhas.every((ln) => !aContar(ln) && ln.pegar.every(",
+   "para": "if (l.linhas.every((ln) => ln.pegar.every("
+  },
+  {
+   "nome": "k4 a encerrada não devolve o fora do WMS",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const naoPego = ln.pegar.reduce((s, p) => s + restaDe(p), 0) + aContar(ln);",
+   "para": "const naoPego = ln.pegar.reduce((s, p) => s + restaDe(p), 0);"
+  },
+  {
+   "nome": "k5 o resumo sem o que falta contar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      contar += aContar(ln);\n",
+   "para": ""
+  },
+  {
+   "nome": "k6 a parte sem o que falta contar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (aContar(ln)) ln.fora_por_parte.forEach((q, i) => { partes[i].a_contar += q; });\n",
+   "para": ""
+  },
+  {
+   "nome": "k7 conta o quebrado na posição",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (ln.fracionada) return { ok: false, st: 400, erro: ln.sku + ' tem quantidade quebrada — não se conta na posição: separe como hoje' };\n",
+   "para": ""
+  },
+  {
+   "nome": "k8 a parte que não existe passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (dividida && !(n >= 0 && n <= l.partes.length)) return { ok: false, st: 400, erro: 'essa lista não tem a parte ' + o.parte };\n",
+   "para": ""
+  },
+  {
+   "nome": "k9 a parte de quem conta não conta (a lista inteira sempre)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "falta = n ? fpp[n - 1] : ln.sem_posicao;",
+   "para": "falta = ln.sem_posicao;"
+  },
+  {
+   "nome": "k10 conferir muda a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (o.conferir === true) return { ok: true, falta, sku: ln.sku, descricao: ln.descricao || '', ean: ln.ean || '' };\n",
+   "para": ""
+  },
+  {
+   "nome": "k11 a posição nova sem a parte de quem contou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "caixasDe(x), n && parteDe(l, x.endereco) !== n ? { parte: n } : {}, { pegou: 0, falta: 0, envios: [] }));\n    }\n    ln.sem_posicao -= achou;",
+   "para": "caixasDe(x), { pegou: 0, falta: 0, envios: [] }));\n    }\n    ln.sem_posicao -= achou;"
+  },
+  {
+   "nome": "k12 a mesma parada não soma",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        ja.qtd += x.qtd;\n        /* (Codex #1167) as peças por caixa",
+   "para": "        /* (Codex #1167) as peças por caixa"
+  },
+  {
+   "nome": "k13 o fora do WMS não diminui",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    ln.sem_posicao -= achou;\n",
+   "para": ""
+  },
+  {
+   "nome": "k14 o fora de cada parte não muda",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (dividida && ln.fora_partes) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "k15 realocar não grava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n    return { ok: true, achou,",
+   "para": "    return { ok: true, achou,"
+  },
+  {
+   "nome": "r1 conta sem conferir a lista",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!cf.ok) return responder(res, cf);\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 conta na área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (def !== false) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? ps.codigo",
+   "para": "    if (false) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? ps.codigo"
+  },
+  {
+   "nome": "r3 conta fora da planta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (fora) { json(res, 400, { ok: false, fora: true, erro: fora }); return true; }\n    const q =",
+   "para": "    const q ="
+  },
+  {
+   "nome": "r4 conta zero",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!Number.isInteger(q) || q < 1 || q > 999999)",
+   "para": "if (!Number.isInteger(q) || q < 0 || q > 999999)"
+  },
+  {
+   "nome": "r5 a quantidade escrita não vale",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    const q = typeof body.qtd === 'string' && /^\\s*\\d{1,6}\\s*$/.test(body.qtd) ? Number(body.qtd) : body.qtd;",
+   "para": "    const q = body.qtd;"
+  },
+  {
+   "nome": "r6 conta sem perguntar da pessoa na posição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!confirmouTirar(oc, body)) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "r7 não tira a pessoa antes de contar",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      Pres.tomar(oc.map((x) => x.codigo), pessoa);   /* (como no Mapeamento",
+   "para": "      /* (como no Mapeamento"
+  },
+  {
+   "nome": "r8 a contagem sem a posse",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "{ codigos: [ps.codigo], empresa: EU, quem }); }",
+   "para": "null); }"
+  },
+  {
+   "nome": "r9 a contagem que recusa segue",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!r || r.st !== 200 || c.ok === false) {",
+   "para": "    if (!r) {"
+  },
+  {
+   "nome": "r10 contou e a lista não: sem dizer que contou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "Object.assign({}, rl, { contou: true, erro:",
+   "para": "Object.assign({}, rl, { erro:"
+  },
+  {
+   "nome": "r11 a rota não está ligada",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (method === 'POST' && p === prefixo + '/separar-contar') return contar(res, quem, body);\n",
+   "para": ""
+  },
+  {
+   "nome": "r12 a planta que não lê não para a contagem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "'/separar-caixa', '/separar-contar']",
+   "para": "'/separar-caixa']"
+  },
+  {
+   "nome": "r13 o resumo das listas sem o que falta contar",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    a_contar: l.a_contar || 0,   /* (07/12",
+   "para": "    /* (07/12"
+  },
+  {
+   "nome": "r14 a contagem não é obrigatória no contexto",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "'depoisDaSeparacao', 'contarNaPosicao']) {",
+   "para": "'depoisDaSeparacao']) {"
+  },
+  {
+   "nome": "o1 a contagem não é a da Localização",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "contarNaPosicao: (quem, corpo, posse) => _rotasGalpaoLocal.contarNaPosicao(quem, corpo, posse),",
+   "para": "contarNaPosicao: (quem, corpo, posse) => _rotasGalpaoLocal.atender(quem, '/localizacao-mover', 'POST', {}, corpo, posse),"
+  },
+  {
+   "nome": "t1 sem o botão de contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.aberta && contavel(ln) ? '<div class=\"ct-linha\">",
+   "para": "(false ? '<div class=\"ct-linha\">"
+  },
+  {
+   "nome": "t2 o botão no quebrado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const contavel = (ln) => !!(ln.chave && !ln.fracionada);",
+   "para": "const contavel = (ln) => !!ln.chave;"
+  },
+  {
+   "nome": "t3 a parte termina sem contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  return !!(x && !x.a_pegar && !x.caixas_abertas && !x.a_contar);",
+   "para": "  return !!(x && !x.a_pegar && !x.caixas_abertas);"
+  },
+  {
+   "nome": "t4 o card da parte feita sem contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const feita = !x.a_pegar && !x.caixas_abertas && !x.a_contar;",
+   "para": "    const feita = !x.a_pegar && !x.caixas_abertas;"
+  },
+  {
+   "nome": "t5 o card da parte não diz que falta contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "x.a_contar ? 'falta contar o que está fora do WMS' : '✅ feita'",
+   "para": "'✅ feita'"
+  },
+  {
+   "nome": "t6 as listas sem o que falta contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "t7 o andamento sem o que falta contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "tot = pg + l.a_pegar + (Number(l.a_contar) || 0);",
+   "para": "tot = pg + l.a_pegar;"
+  },
+  {
+   "nome": "t8 contar com a caixa aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (segurarNaCaixa()) return;\n  const q = foraDe(listaAtual, ln, parteAtual);",
+   "para": "  const q = foraDe(listaAtual, ln, parteAtual);"
+  },
+  {
+   "nome": "t9 conta na área de defeito",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (r.defeito === true) { dizer('msgContar',",
+   "para": "    if (false) { dizer('msgContar',"
+  },
+  {
+   "nome": "t10 o que a vizinha tem conta como daqui",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(r.itens || []).find((x) => !x.empresa && chave(x.sku) === ct.chave)",
+   "para": "(r.itens || []).find((x) => chave(x.sku) === ct.chave)"
+  },
+  {
+   "nome": "t11 conta zero",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!/^\\d{1,6}$/.test(v) || !(Number(v) > 0)) {",
+   "para": "if (!/^\\d{1,6}$/.test(v)) {"
+  },
+  {
+   "nome": "t12 tirar a pessoa não manda quem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (tirarPessoa === true && c0.tirar) corpo.tirar = c0.tirar;\n",
+   "para": ""
+  },
+  {
+   "nome": "t13 contou e a tela não vai pra posição",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (aqui) { vezPos++; posAtual = pos;",
+   "para": "    if (false) { vezPos++; posAtual = pos;"
+  },
+  {
+   "nome": "t14 a parte não vai",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "parte: parteAtual || 0, codigo: c0.pos",
+   "para": "parte: 0, codigo: c0.pos"
+  },
+  {
+   "nome": "t15 a lista mudou e o quadro fica",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (j.nada) { fecharContar();",
+   "para": "    if (false) { fecharContar();"
+  },
+  {
+   "nome": "t16 a pessoa na posição sem pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (Array.isArray(j.ocupada) && j.ocupada.length) {   /* (a posição com outra pessoa contando",
+   "para": "    if (false) {   /* (a posição com outra pessoa contando"
+  },
+  {
+   "nome": "t17 o voltar do celular não fecha o quadro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (ct && !ocupado) { fecharContar(); sincronizarHistorico(); return; }   /* (07/12: e o quadro do 📍 Contar) */\n",
+   "para": ""
+  },
+  {
+   "nome": "t18 a etiqueta com o teclado do celular",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "semTeclado($('fSolta')); semTeclado($('fContPos'));",
+   "para": "semTeclado($('fSolta'));"
+  },
+  {
+   "nome": "t19 a posição acabou sem dizer que falta contar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": ": faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)' : op",
+   "para": ": op"
+  },
+  {
+   "nome": "t20 a quantidade sem a posição (o passo não muda)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    Object.assign(ct, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null });",
+   "para": "    Object.assign(ct, { pos: cod, ja: it ? it.qtd : null, tirar: null });"
+  },
+  {
+   "nome": "o2 a contagem da Localização é outra rota",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "rotasGalpaoLocal.contarNaPosicao = (quem, corpo, posse) => atender(quem, '/localizacao-definir', 'POST', {}, corpo, posse);",
+   "para": "rotasGalpaoLocal.contarNaPosicao = (quem, corpo, posse) => atender(quem, '/localizacao-ver', 'POST', {}, corpo, posse);"
+  },
+  {
+   "nome": "c1 a rota nao exige o codigo do envio",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (typeof body.envio !== 'string' || !ENVIO_RE.test(body.envio)) { json(res, 400, { ok: false, erro: 'falta o código do envio — atualize a tela' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a rota nao manda o envio pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "qtd: q, envio: body.envio, produto:",
+   "para": "qtd: q, produto:"
+  },
+  {
+   "nome": "c3 a Localizacao nao passa o envio pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));",
+   "para": "{}, contaDaPosicao));"
+  },
+  {
+   "nome": "c4 a contagem nao reconhece a repeticao (conta de novo)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (marcaC) { const rep = jaFeito(d, envioC, marcaC); if (rep) return rep.ok ? rep : { ok: false, erro: 'contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo' }; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c5 a contagem nao guarda o envio",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (marcaC) guardarEnvio(d, envioC, quando, marcaC, k, Object.assign({}, feito, { lancamento: resumoDoLancamento(linha) }));",
+   "para": "    if (marcaC) void 0;"
+  },
+  {
+   "nome": "c6 a contagem aceita envio invalido",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (envioC != null && (typeof envioC !== 'string' || !ENVIO_RE.test(envioC))) return { ok: false, erro: 'envio inválido' };\n",
+   "para": ""
+  },
+  {
+   "nome": "c7 a marca da contagem sem a quantidade (outra contagem passa por repeticao)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const marcaDaContagem = (endereco, k, q) => 'def:' + endereco + '|' + k + '|' + q;",
+   "para": "const marcaDaContagem = (endereco, k) => 'def:' + endereco + '|' + k;"
+  },
+  {
+   "nome": "c8 a marca da contagem sem a posicao",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const marcaDaContagem = (endereco, k, q) => 'def:' + endereco + '|' + k + '|' + q;",
+   "para": "const marcaDaContagem = (endereco, k, q) => 'def:' + k + '|' + q;"
+  },
+  {
+   "nome": "c9 o envio da contagem vale tambem pra separacao (o bipe quebra)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const envioC = !o[SEP] && o.envio != null && o.envio !== '' ? o.envio : null;",
+   "para": "const envioC = o.envio != null && o.envio !== '' ? o.envio : null;"
+  },
+  {
+   "nome": "c10 a parada recontada fica com as pecas por caixa de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (x.por_caixa) ja.por_caixa = x.por_caixa; else delete ja.por_caixa;\n",
+   "para": ""
+  },
+  {
+   "nome": "c11 a parada recontada sem a caixa nao perde as pecas por caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (x.por_caixa) ja.por_caixa = x.por_caixa; else delete ja.por_caixa;",
+   "para": "        if (x.por_caixa) ja.por_caixa = x.por_caixa;"
+  },
+  {
+   "nome": "c12 a tela nao troca o envio quando muda a contagem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!c0.envio || c0.mandado !== c0.pos + '|' + n) {",
+   "para": "  if (!c0.envio) {"
+  },
+  {
+   "nome": "c13 a tela troca o envio a cada envio (a repeticao conta de novo)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!c0.envio || c0.mandado !== c0.pos + '|' + n) {",
+   "para": "  if (true) {"
+  },
+  {
+   "nome": "c14 a tela nao manda o envio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "codigo: c0.pos, qtd: n, envio: c0.envio };",
+   "para": "codigo: c0.pos, qtd: n };"
+  },
+  {
+   "nome": "c15 a tela nao diz que a contagem ja tinha ido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " + (r.repetido ? ' (já tinha ido — não contou de novo)' : '');",
+   "para": ";"
+  },
+  {
+   "nome": "c16 a tela diz outra lista reservou na repeticao",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    else if (!r.repetido) aviso += ' — mas outra lista já reservou",
+   "para": "    else aviso += ' — mas outra lista já reservou"
+  },
+  {
+   "nome": "c17 a rota nao diz que a contagem ja tinha ido",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": ", c.repetido ? { repetido: true } : {}));",
+   "para": "));"
+  },
+  {
+   "nome": "c18 a contagem repetida com outra quantidade sai como erro do servidor (500)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (rep) return rep.ok ? rep : { ok: false, erro: 'contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo' }; }",
+   "para": "if (rep) return rep; }"
+  }
+ ]
+}

@@ -67,8 +67,8 @@
   {
    "nome": "t11 a posição acabou sem dizer a próxima",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "if (px.length) aviso += ' · próxima posição: ' + px.join(', '); }",
-   "para": "}"
+   "de": "if (px.length) aviso += ' · próxima posição: ' + px.join(', '); else if",
+   "para": "if (false) {} else if"
   },
   {
    "nome": "t12 a lista concluída sem fechar o bipe",
