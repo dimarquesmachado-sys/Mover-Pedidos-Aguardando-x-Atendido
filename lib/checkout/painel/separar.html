@@ -29,7 +29,11 @@
     abre a gaveta do painel. As canceladas não aparecem nas listas (não dá pra abrir nem ver mais nada delas).
   · (07/12) o que ficou FORA DO WMS (sem posição contada) tem o 📍 Contar e separar: a etiqueta da posição onde ele está, quantas
     peças dele tem ali (todas — a contagem do Mapeamento) e a lista manda separar dali, bipando. A lista só fecha com ele contado.
+  · (07/12) o 📋 Separar do checkout abre esta tela DENTRO da gaveta dele (painel-separacao-wms.js, num quadro): ela se vê num
+    quadro e some com a barra do WMS e o 🔎 da consulta (a gaveta tem as abas e o ✕).
 -->
+<script>/* (07/12) num quadro — a gaveta do 📋 Separar do checkout: sem a barra de cima (o nome, os atalhos do WMS, o 🚪 Sair) e sem o 🔎 */
+if (window.self !== window.top) document.documentElement.classList.add('embutido');</script>
 <style>
   :root{
     --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
@@ -51,6 +55,7 @@
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
   .carta h2{font-size:16px;margin:0 0 10px}
   .consulta{display:inline-block;margin:-4px 0 10px;font-size:14px;color:var(--girassol);text-decoration:none}
+  html.embutido .top,html.embutido .consulta{display:none}   /* (07/12: na gaveta do 📋 Separar do checkout — o script do <head>) */
   button,select,input{font:inherit}
   button{font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
