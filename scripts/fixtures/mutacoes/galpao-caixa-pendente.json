@@ -390,10 +390,10 @@
    "para": "itens.length + (vis.length === 1 ? ' produto' : ' produtos') + ' em ' + posicoes.length"
   },
   {
-   "nome": "c1 o nome comprido sem o limite de 2 linhas",
+   "nome": "c1 o nome cortado de novo em 2 linhas",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": ";display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}",
-   "para": "}"
+   "de": "  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere}",
+   "para": "  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}"
   },
   {
    "nome": "c2 a posição sem o cartão",
@@ -502,6 +502,18 @@
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
    "de": "  if (ev && ev.state && ev.state.sim) { if (!aberto) history.back(); return; }",
    "para": "  if (ev && ev.state && ev.state.sim) { if (!aberto) history.back(); else { aberto = null; desenhar(); } return; }"
+  },
+  {
+   "nome": "c10 o texto de cima de antes",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "<p class=\"intro\">Vá até a posição e confirme se há alguma caixa master para os seguintes produtos:</p>",
+   "para": "<p class=\"intro\">Contado antes da pergunta \"📦 Caixa master?\" — responda sem recontar.</p>"
+  },
+  {
+   "nome": "c11 a mensagem vazia empurra a lista",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  #msg:empty{min-height:0}",
+   "para": "  #msgx:empty{min-height:0}"
   }
  ]
 }

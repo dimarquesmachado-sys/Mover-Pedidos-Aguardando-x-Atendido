@@ -259,7 +259,12 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
      (o dono: "esse layout tá esquisito") */
   { const ini = HTML.indexOf('  @media (max-width:600px){'), fim = HTML.indexOf('\n  }\n', ini), cel = HTML.slice(ini, fim);
     assert.ok(ini > 0 && fim > ini, 'a regra do celular');
-    assert.ok(HTML.includes('  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'), 'o nome em 2 linhas');
+    /* (06/12, o dono: "da um jeito do nome do produto aparecer inteiro. Hoje corta e mostra 3 pontinhos") o nome inteiro, sem o … */
+    assert.ok(HTML.includes('  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere}') && !/line-clamp|text-overflow:ellipsis/.test(HTML.slice(HTML.indexOf('  .nome{'), HTML.indexOf('\n', HTML.indexOf('  .nome{')))), 'o nome inteiro');
+    /* (06/12) o texto de cima — o dono: "Melhora o texto. Senão o funcionário não entende" — e, sem mensagem, o lugar dela não empurra
+       a lista pra baixo ("o card dos produtos ta meio baixo demais") */
+    assert.ok(HTML.includes('<p class="intro">Vá até a posição e confirme se há alguma caixa master para os seguintes produtos:</p>'), 'o texto de cima');
+    assert.ok(HTML.includes('  #msg:empty{min-height:0}') && HTML.indexOf('  #msg:empty{min-height:0}') > HTML.indexOf('  .msg{font-size:14px;color:var(--calmo);min-height:20px}') && HTML.includes('<div id="msg" class="msg" role="status" aria-live="polite"></div>'), 'a mensagem vazia sem altura');
     assert.ok(HTML.includes('  .posicao{border:1px solid var(--linha);border-radius:12px;') && HTML.includes('  .posicao .prod+.prod{border-top:1px dashed var(--linha)}'), 'a posição é um cartão');
     assert.ok(HTML.includes('  .sim{display:grid;grid-template-columns:1fr 1fr;') && HTML.includes('  .sim label{grid-column:1 / -1;') && cel.includes('    .sim{margin-left:0}'), 'as peças por caixa: o campo numa linha, os botões embaixo'); }
   { const A = require('../lib/checkout/painel/atalhos-galpao');
