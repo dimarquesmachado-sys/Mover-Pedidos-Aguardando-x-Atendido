@@ -92,8 +92,8 @@
   {
    "nome": "g8 o bipe passa do que falta na posição",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (q > restaDe(p)) return",
-   "para": "    if (q > restaDe(p) + 99) return"
+   "de": "    if (q > restaDe(p)) {\n",
+   "para": "    if (q > restaDe(p) + 99) {\n"
   },
   {
    "nome": "g10 o bipe sem envio",
@@ -104,8 +104,8 @@
   {
    "nome": "g11 bipe novo em lista fechada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro }; }\n    if (q > restaDe(p))",
-   "para": "    if (q > restaDe(p))"
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l) }; }\n    if (q > restaDe(p)) {",
+   "para": "    if (q > restaDe(p)) {"
   },
   {
    "nome": "g12 a lista nunca conclui",

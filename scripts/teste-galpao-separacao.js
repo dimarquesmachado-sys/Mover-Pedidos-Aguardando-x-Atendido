@@ -275,7 +275,7 @@ contar('G-01-03-01', 'P7', 5);
     const vista = s2.ver({ id: LP.id }).lista;
     assert.deepStrictEqual([vista.linhas[0].pegar[0].pegou, vista.linhas[0].pegar[0].resta, vista.estado, vista.fechada_por], [2, 0, 'concluida', 'ana'], 'acertado: a contagem tirou — é pego (e fechou a lista, por quem bipou)');
     assert.deepStrictEqual(['pendentes' in JSON.parse(fs.readFileSync(arqS2, 'utf8')).listas[LP.id].linhas[0].pegar[0], JSON.parse(fs.readFileSync(arqS2, 'utf8')).listas[LP.id].linhas[0].pegar[0].envios],
-      [false, [{ e: 'bip-pend-0001', q: 2, em: doBipe }]], 'o acerto gravou: o pego com a hora do BIPE (a recontagem de depois dele cobre — separadoDaFila)');
+      [false, [{ e: 'bip-pend-0001', q: 2, em: doBipe, quem: 'ana' }]], 'o acerto gravou: o pego com a hora do BIPE (a recontagem de depois dele cobre — separadoDaFila) e quem bipou (06/12)');
     assert.deepStrictEqual([s2.cancelar({ id: LP.id, quem: 'ana' }).st, s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 1, envio: 'bip-pend-0002', quem: 'ana', agora: agora() }).erro, onde('P7')],
       [409, 'essa lista já foi concluída', 'G-01-03-01:3'], 'não cancela nem deixa tirar de novo');
     assert.strictEqual(s2.bipar({ id: LP.id, endereco: 'G-01-03-01', sku: 'P7', qtd: 1, envio: 'bip-pend-0001', quem: 'ana', agora: agora() }).erro, 'este envio já foi usado em outro bipe — atualize a lista e bipe de novo');
@@ -982,8 +982,14 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   /* pegar uma parte: fica dito quem (não tranca — outra pessoa pega a mesma); a parte que não existe, a lista fechada */
   r = ok(sP.pegarParte({ id: LP.id, parte: 2, quem: 'beto', agora: agora() }));
   assert.deepStrictEqual([r.lista.partes[1].quem, !!r.lista.partes[1].em, r.lista.partes[0].quem], ['beto', true, null]);
-  r = ok(sP.pegarParte({ id: LP.id, parte: '2', quem: 'carla', agora: agora() }));
-  assert.strictEqual(r.lista.partes[1].quem, 'carla', 'a última que pegou');
+  /* (06/12 — o dono: "to c medo q de erro, bipando ao mesmo tempo") a parte com outra pessoa, com o que pegar: não pega sem confirmar
+     (409, com quem está); confirmando (`forcar`), pega — não tranca. A mesma pessoa de novo (recarregou): pega */
+  assert.deepStrictEqual(sP.pegarParte({ id: LP.id, parte: '2', quem: 'carla', agora: agora() }), { ok: false, st: 409, com: 'beto', erro: 'a parte 2 está com beto' }, 'com outra pessoa: pergunta');
+  assert.strictEqual(JSON.parse(fs.readFileSync(arqP, 'utf8')).listas[LP.id].partes[1].quem, 'beto', 'nada mudou');
+  r = ok(sP.pegarParte({ id: LP.id, parte: '2', quem: 'BETO', agora: agora() }));
+  assert.strictEqual(r.lista.partes[1].quem, 'BETO', 'a mesma pessoa (sem diferença de maiúscula): pega');
+  r = ok(sP.pegarParte({ id: LP.id, parte: '2', quem: 'carla', forcar: true, agora: agora() }));
+  assert.strictEqual(r.lista.partes[1].quem, 'carla', 'confirmou: a última que pegou');
   assert.deepStrictEqual([sP.pegarParte({ id: LP.id, parte: 3, quem: 'x' }), sP.pegarParte({ id: LP.id, parte: 0, quem: 'x' }), sP.pegarParte({ id: 'nao-existe', parte: 1, quem: 'x' }), sP.pegarParte({ id: r.lista.id === LP.id ? 'z' : 'z', parte: 1 })].map((x) => [x.ok, x.st]),
     [[false, 400], [false, 400], [false, 404], [false, 404]]);
   /* a peça sai: o que falta na parte dela diminui; o "não tem aqui" que manda pra outra posição: (Codex #1158) fica com a parte de
@@ -1038,5 +1044,42 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   /* e a parte 1 acaba nelas: a lista conclui */
   for (const [end, sku, q, e] of [['B-02-01-01', 'RY', 1, 'bip-reto-0005'], ['B-02-01-01', 'RX', 2, 'bip-reto-0006']]) r = ok(sR.bipar({ id: LR.id, endereco: end, sku, qtd: q, envio: e, quem: 'ana', agora: agora() }));
   assert.deepStrictEqual([r.lista.estado, r.lista.partes.map((x) => x.a_pegar)], ['concluida', [0, 0]]); }
+
+/* ═══ J — (06/12) DUAS PESSOAS NA MESMA LISTA AO MESMO TEMPO. O dono: "Reve essa parte da separação dos estoquistas, to c medo q de
+   erro, bipando ao mesmo tempo". A posição que a outra pessoa já separou: nada sai de novo, e a recusa leva a lista de AGORA,
+   quem separou e o quanto ainda dá (a tela se atualiza — com a de antes ela continuava pedindo o que não dá mais) ═══ */
+{ const eJ = GE.criar({ arquivo: path.join(dir, 'jj-estoque.json') }), sJ = GS.criar({ arquivo: path.join(dir, 'jj-separacao.json'), estoque: eJ, ehDefeito });
+  ok(eJ.definir({ endereco: 'J-01-01-01', sku: 'JA', qtd: 3, quem: 'joao', agora: agora() }));
+  ok(eJ.definir({ endereco: 'J-02-01-01', sku: 'JB', qtd: 1, quem: 'joao', agora: agora() }));
+  let r = ok(sJ.criarLista({ pedidos: [ped(3901, [{ sku: 'JA', qtd: 3 }, { sku: 'JB', qtd: 1 }])], quem: 'ana', agora: agora() }));
+  const LJ = r.lista;
+  ok(sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'JA', qtd: 2, envio: 'bip-junt-0001', quem: 'ana', agora: agora() }));
+  /* o beto, com a tela de antes (3 pra pegar), pega 2: só falta 1 */
+  r = sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'JA', qtd: 2, envio: 'bip-junt-0002', quem: 'beto', agora: agora() });
+  assert.deepStrictEqual([r.ok, r.st, r.mudou, r.resta, r.por, r.erro, r.lista && r.lista.linhas[0].pegar[0].resta, eJ.ondeEsta('JA').locais[0].qtd],
+    [false, 400, true, 1, ['ana'], 'nesta posição a lista manda separar 1 — não 2 (ana já separou daqui)', 1, 1], 'recusado, nada saiu; a lista de agora, quem separou e o quanto ainda dá');
+  /* o 1 que falta: ele separa */
+  ok(sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'JA', qtd: 1, envio: 'bip-junt-0003', quem: 'beto', agora: agora() }));
+  /* a ana, com a tela de antes, mais 1: já foi tudo — quem separou é o beto (ela não se vê) */
+  r = sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'JA', qtd: 1, envio: 'bip-junt-0004', quem: 'ana', agora: agora() });
+  assert.deepStrictEqual([r.ok, r.resta, r.por, r.erro, r.lista.linhas[0].pegar[0].resta], [false, 0, ['beto'], 'desta posição já foi tudo o que a lista mandava (beto já separou daqui)', 0]);
+  r = sJ.bipar({ id: LJ.id, endereco: 'J-01-01-01', sku: 'JA', qtd: 1, envio: 'bip-junt-0005', quem: 'carla', agora: agora() });
+  assert.deepStrictEqual(r.por, ['ana', 'beto'], 'os dois, uma vez cada');
+  /* no arquivo: quem separou cada bipe */
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'jj-separacao.json'), 'utf8')).listas[LJ.id].linhas[0].pegar[0].envios.map((x) => x.e + ':' + x.quem),
+    ['bip-junt-0001:ana', 'bip-junt-0003:beto']);
+  /* a lista que a outra pessoa concluiu: a recusa também leva a lista de agora */
+  ok(sJ.bipar({ id: LJ.id, endereco: 'J-02-01-01', sku: 'JB', qtd: 1, envio: 'bip-junt-0006', quem: 'beto', agora: agora() }));
+  r = sJ.bipar({ id: LJ.id, endereco: 'J-02-01-01', sku: 'JB', qtd: 1, envio: 'bip-junt-0007', quem: 'ana', agora: agora() });
+  assert.deepStrictEqual([r.ok, r.st, r.erro, r.lista && r.lista.estado], [false, 409, 'essa lista já foi concluída', 'concluida']);
+  /* a parte com outra pessoa que JÁ ACABOU: pega sem perguntar (não tem o que atropelar) */
+  ok(eJ.definir({ endereco: 'J-01-01-01', sku: 'JA', qtd: 2, quem: 'joao', agora: agora() }));
+  ok(eJ.definir({ endereco: 'K-01-01-01', sku: 'JB', qtd: 2, quem: 'joao', agora: agora() }));
+  r = ok(sJ.criarLista({ pedidos: [ped(3902, [{ sku: 'JA', qtd: 1 }, { sku: 'JB', qtd: 1 }])], partes: 2, quem: 'ana', agora: agora() }));
+  const LK = r.lista;
+  ok(sJ.pegarParte({ id: LK.id, parte: 2, quem: 'beto', agora: agora() }));
+  ok(sJ.bipar({ id: LK.id, endereco: 'K-01-01-01', sku: 'JB', qtd: 1, envio: 'bip-junt-0008', quem: 'beto', agora: agora() }));
+  r = ok(sJ.pegarParte({ id: LK.id, parte: 2, quem: 'carla', agora: agora() }));
+  assert.strictEqual(r.lista.partes[1].quem, 'carla', 'a parte acabada: pega'); }
 
 console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente), a 📦 caixa aberta fechada na hora (só ela ou todas da posição, as soltas na posição delas, a lista conclui depois) e o arquivo ilegível');

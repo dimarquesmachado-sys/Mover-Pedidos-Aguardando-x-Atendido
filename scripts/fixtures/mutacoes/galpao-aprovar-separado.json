@@ -81,8 +81,8 @@
   {
    "nome": "e1 o bipe sem a hora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    p.envios = p.envios.concat([{ e: envio, q, em: iso(agora) }]);",
-   "para": "    p.envios = p.envios.concat([{ e: envio, q }]);"
+   "de": "Object.assign({ e: envio, q, em: iso(agora) }, o.quem ?",
+   "para": "Object.assign({ e: envio, q }, o.quem ?"
   },
   {
    "nome": "e2 o em andamento sem a hora",
@@ -93,8 +93,8 @@
   {
    "nome": "e3 o acerto perde a hora do bipe",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "p.envios = p.envios.concat([Object.assign({ e: x.e, q }, x.em ? { em: x.em } : {})]);",
-   "para": "p.envios = p.envios.concat([{ e: x.e, q }]);"
+   "de": "p.envios = p.envios.concat([Object.assign({ e: x.e, q }, x.em ? { em: x.em } : {}, x.quem ?",
+   "para": "p.envios = p.envios.concat([Object.assign({ e: x.e, q }, x.quem ?"
   },
   {
    "nome": "c1 (Codex #1155, 2ª) o arquivo lido a cada produto",

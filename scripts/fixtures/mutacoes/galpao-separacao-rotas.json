@@ -37,7 +37,7 @@
   {
    "nome": "r6 a lista sem a foto e o local do Bling",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      if (r.ok) for (const ln of r.lista.linhas) { ln.img = fotoDe(ln.sku); ln.loc_bling = locDoBling(ln.sku); Object.assign(ln, codigosDe(ln.sku)); }\n",
+   "de": "      if (r.ok && urlObj.searchParams.get('leve') !== '1') for (const ln of r.lista.linhas) { ln.img = fotoDe(ln.sku); ln.loc_bling = locDoBling(ln.sku); Object.assign(ln, codigosDe(ln.sku)); }\n",
    "para": ""
   },
   {

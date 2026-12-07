@@ -510,7 +510,19 @@ async function escolherParte(n){
   if (n > 0) {
     ocupado = true;
     dizer('msgBipe', 'pegando a parte ' + n + '…');
+    let com = null;
     try { const r = await api('/separar-parte', { id: lista.id, parte: n }); dizer('msgBipe', ''); if (listaAtual !== lista) return; parteAtual = n; mostrarLista(r.lista); return; }
+    catch (e) { if (e.resposta && e.resposta.com) com = e.resposta.com; else { dizer('msgBipe', 'Não pegou a parte ' + n + ': ' + e.message, 'erro'); return; } }
+    finally { ocupado = false; }
+    /* (06/12 — o dono: "to c medo q de erro, bipando ao mesmo tempo") a parte está com outra pessoa e tem o que pegar: pergunta —
+       os dois iriam às mesmas posições. Não tranca: quem cobre o colega pega */
+    dizer('msgBipe', '');
+    const sim = await perguntar({ tit: '👤 A parte ' + n + ' está com ' + com, itens: ['se você pegar, vocês dois vão às mesmas posições', 'pegue só se for ajudar ou cobrir <b>' + esc(com) + '</b>'],
+      sim: 'Pegar mesmo assim', perigo: false });
+    if (!sim || listaAtual !== lista || ocupado) return;
+    ocupado = true;
+    dizer('msgBipe', 'pegando a parte ' + n + '…');
+    try { const r = await api('/separar-parte', { id: lista.id, parte: n, forcar: true }); dizer('msgBipe', ''); if (listaAtual !== lista) return; parteAtual = n; mostrarLista(r.lista); return; }
     catch (e) { dizer('msgBipe', 'Não pegou a parte ' + n + ': ' + e.message, 'erro'); return; }
     finally { ocupado = false; }
   }
@@ -521,13 +533,14 @@ function parteFeita(l){
   const x = temPartes(l) && parteAtual > 0 && l.aberta ? l.partes[parteAtual - 1] : null;
   return !!(x && !x.a_pegar && !x.caixas_abertas);
 }
-function mostrarParteFeita(l){
+function mostrarParteFeita(l, aviso){
   const x = l.partes[parteAtual - 1];
   const pecas = (l.linhas || []).reduce((s, ln) => s + ln.pegar.reduce((a, p) => a + (p.parte === parteAtual ? p.pegou || 0 : 0), 0), 0);
   const fora = (l.linhas || []).filter((ln) => foraDe(l, ln, parteAtual) > 0);
   const resto = l.partes.filter((y) => y.a_pegar || y.caixas_abertas).map((y) => 'parte ' + y.n + (y.quem ? ' (com ' + esc(y.quem) + ')' : ''));
   $('concluida').innerHTML = '<div class="ok-carta"><div class="ok-tit">✅ Sua parte terminou</div>' +
     '<div class="ok-sub">Parte ' + x.n + ' de ' + l.partes.length + ' · ' + pecas + ' peça(s) separada(s) dela' + (resto.length ? ' · a lista continua com a ' + resto.join(' e a ') : '') + '</div>' +
+    (aviso ? '<div class="sem">⚠️ ' + esc(aviso) + '</div>' : '') +   /* (Codex #1165: a recusa que trouxe a parte acabada — o que fazer com as peças na mão) */
     fora.map((ln) => '<div class="sem">⚠️ Fora do WMS: pegue ' + foraDe(l, ln, parteAtual) + ' × ' + esc(ln.sku) + (extraDe(ln).loc_bling ? ' no local do Bling <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>').join('') +
     '<button type="button" class="principal" data-acao="ok-concluida">OK</button></div>';
   $('concluida').hidden = false;
@@ -560,7 +573,8 @@ function htmlDasLinhas(l){
     '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : q + ' sem posição no WMS') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>')); }
   return h.join('') || '<div class="vazio">Lista sem produtos.</div>';
 }
-function mostrarLista(l){
+/* `aviso` (Codex #1165): o que dizer no "Sua parte terminou", se a lista de agora o abrir por cima da tela (a recusa de um bipe) */
+function mostrarLista(l, aviso){
   guardarExtras(l);
   const outra = !listaAtual || listaAtual.id !== l.id;
   listaAtual = l;   /* (antes do limparBipe: o histórico que ele acerta é o desta lista) */
@@ -580,7 +594,7 @@ function mostrarLista(l){
   $('listaParte').hidden = !dividida;
   $('linhas').innerHTML = htmlDasLinhas(l);
   if (!l.aberta) { $('bipe').hidden = true; fecharCaixaTela(); dizer('msgBipe', ''); sincronizarHistorico(); return; }
-  if (parteFeita(l)) { limparBipe(); $('bipe').hidden = true; fecharCaixaTela(); mostrarParteFeita(l); sincronizarHistorico(); return; }
+  if (parteFeita(l)) { limparBipe(); $('bipe').hidden = true; fecharCaixaTela(); mostrarParteFeita(l, aviso); sincronizarHistorico(); return; }
   $('bipe').hidden = false;
   if (caixaPendente()) mostrarCaixa();   /* (06/12: a caixa aberta segura a tela — a posição e o produto esperam) */
   else { fecharCaixaTela(); if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); } }
@@ -766,13 +780,22 @@ async function posicaoBipada(){
   posAtual = null; escolhido = null; envio = null; ocupada = null;
   $('aqui').hidden = true; campoDoProduto(false); $('pergunta').hidden = true;
   dizer('msgBipe', 'conferindo a posição…');
-  let cod;
+  let cod, agora = null;
   try {
-    const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
+    /* (06/12 — o dono: "to c medo q de erro, bipando ao mesmo tempo") junto, a lista de AGORA: outra pessoa na mesma lista (a mesma
+       parte, a lista inteira) pode ter separado daqui — a tela mostra o que ainda falta antes de a pessoa tirar a peça da prateleira.
+       Sem ela (a rede piscou), segue com a que a tela tem: o servidor confere de novo no bipe */
+    const [r, rl] = await Promise.all([api('/localizacao-ver?codigo=' + encodeURIComponent(lido)), api('/separar-lista?id=' + encodeURIComponent(lista.id) + '&leve=1').catch(() => null)]);
     if (vez !== vezPos || listaAtual !== lista) return;   /* (bipou outra etiqueta — ou abriu outra lista — enquanto esta era conferida: vale a mais nova) */
     cod = r.endereco ? r.endereco.codigo : null;
     if (!cod) { dizer('msgBipe', (r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro'); $('fPos').select(); sincronizarHistorico(); return; }
+    agora = rl && rl.lista && rl.lista.id === lista.id ? rl.lista : null;
   } catch (e) { if (vez === vezPos && listaAtual === lista) { dizer('msgBipe', e.message, 'erro'); $('fPos').select(); sincronizarHistorico(); } return; }
+  if (agora) {
+    listaAtual = agora;   /* (a mesma lista: a posição que vem agora se mostra por ela; o passo do voltar do celular não muda) */
+    if (!agora.aberta || parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return; }   /* (fechou, a sua parte acabou, ou uma caixa aberta segura a tela: a tela inteira de novo) */
+    $('linhas').innerHTML = htmlDasLinhas(agora);
+  }
   posAtual = cod;
   $('fPos').value = cod;
   mostrarPosicao();
@@ -923,8 +946,16 @@ async function tirar(tirarPessoa){
     const naPessoa = Array.isArray(j.ocupada) && j.ocupada.length;
     if (semSaber) semResposta[kb] = { q, envio: cod, lido: corpo.lido };
     else if (!naPessoa) { delete semResposta[kb]; delete bipados[kb]; }
+    /* (06/12) A LISTA MUDOU POR TRÁS (outra pessoa separou daqui antes, ou fechou a lista): a recusa trouxe a de agora — a tela se
+       atualiza (com a de antes, ela continuava pedindo o que não dá mais) e diz o que fazer com as peças que estão na mão */
+    const mudou = !semSaber && j.lista && listaAtual && listaAtual.id === lista && j.lista.id === lista;
+    const aviso = mudou ? 'Não separou: ' + e.message + ' — ' + (j.resta > 0 ? 'bipe de novo só ' + j.resta + ' e devolva ' + (q - j.resta) + ' na posição' : 'devolva ' + (q === 1 ? 'a peça' : 'as ' + q + ' peças') + ' na posição') : null;
+    /* (Codex #1165) a lista de agora pode fechar a parte da pessoa (outra pessoa pegou o resto dela): o "Sua parte terminou" abre por
+       cima, e o OK dele volta pras listas — o que fazer com as peças na mão vai nele também */
+    if (mudou) mostrarLista(j.lista, aviso);
     if (posAtual === pos && listaAtual && listaAtual.id === lista) mostrarPosicao();   /* (o ↻ Enviar de novo, ou os bipados zerados) */
     if (naPessoa) { perguntarOcupada(j.ocupada); return false; }
+    if (mudou) { dizer('msgBipe', '⚠️ ' + aviso, 'erro'); return false; }
     dizer('msgBipe', (e.semRede ? e.message + ' (toque em ↻ Enviar de novo: não separa duas vezes)' : semSaber ? 'Não deu pra saber se separou (' + e.message + ') — toque em ↻ Enviar de novo: não separa duas vezes' : 'Não separou: ' + e.message + (e.status === 401 ? '' : ' — bipe as peças de novo')) + (j.defeito ? ' — toque no ! (não tem aqui)' : ''), 'erro');
     return false;
   } finally { ocupado = false; }
