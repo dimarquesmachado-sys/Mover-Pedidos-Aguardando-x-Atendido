@@ -3,8 +3,9 @@
    rota <prefixo>/sonda-nf-compra?numero=). Passo 4 do WMS (docs/NORTE-WMS.md): antes do "📥 A guardar", ver o dado.
 
    O que se prova (o código de produção):
-   A. a nota pelo número — com os zeros da frente, como o Bling guarda (o filtro dele é exato), e as outras formas até achar
-      (07/12, a nota 12648 da AMB): só as do número pedido; a de ENTRADA (tipo 0) é a lida; o detalhe diz situação, finalidade,
+   A. a nota pelo número — de ENTRADA (tipo=0 na pergunta), com os zeros da frente como o Bling guarda (o filtro dele é exato) e
+      as outras formas até achar; sem achar, a das recentes com esse número (07/12, a nota 12648 da AMB): só as do número
+      pedido; a de entrada é a lida; o detalhe diz situação, finalidade,
       natureza, datas, os nomes dos campos e os itens (código, unidade, quantidade, id do produto, CFOP) — e quantos sem
       código ou sem o id do produto;
    B. o XML só do host do Bling, sem seguir redirecionamento: finalidade, tipo, CFOPs, importação (<DI>) e, por item, a
@@ -32,10 +33,10 @@ function mundo(op) {
     cx.idas.push(c);
     if (op.estoura && op.estoura.test(c)) throw new Error('rede');
     if (op.falha && op.falha.test(c)) return { ok: false, status: 429, data: null };
-    /* (o filtro do Bling é EXATO no número como ele guarda — com os zeros da frente; `solto`: um que devolve tudo) */
-    const mn = /^\/nfe\?numero=(\d+)&/.exec(c);
+    /* (o filtro do Bling é EXATO no número como ele guarda — com os zeros da frente — e no tipo; `solto`: um que devolve tudo) */
+    const mn = /^\/nfe\?numero=(\d+)&tipo=(\d)&limite=20$/.exec(c);
     if (mn) { const todas = op.procura || [{ id: 500, numero: '001234', tipo: 1, situacao: 6, contato: { nome: 'CLIENTE X' } }, { id: 501, numero: '001234', tipo: 0, situacao: 6, dataEmissao: '2026-12-05' }, { id: 502, numero: '012340', tipo: 0 }];
-      return { ok: true, status: 200, data: { data: op.solto ? todas : todas.filter((n) => String(n.numero) === mn[1]) } }; }
+      return { ok: true, status: 200, data: { data: op.solto ? todas : todas.filter((n) => String(n.numero) === mn[1] && String(n.tipo) === mn[2]) } }; }
     const ms = /^\/nfe\?tipo=0&situacao=(\d)&/.exec(c);
     if (ms) { const x = (op.recentes || {})[ms[1]]; return x === null ? { ok: false, status: 500, data: null } : { ok: true, status: 200, data: { data: x || [] } }; }
     if (c === '/nfe/501') return op.nota === null ? { ok: false, status: 404, data: null } : { ok: true, status: 200, data: { data: op.nota || NOTA() } };
@@ -54,8 +55,8 @@ function mundo(op) {
 (async () => {
   /* ═══ A. a nota pelo número ═══ */
   let m = mundo(), r = await m.rodar();
-  assert.deepStrictEqual(r.procura, { veio: true, notas: [{ id: '500', numero: '001234', serie: null, tipo: 1, situacao: 6, data_emissao: null }, { id: '501', numero: '001234', serie: null, tipo: 0, situacao: 6, data_emissao: '2026-12-05' }],
-    tentativas: [{ forma: '001234', veio: true, notas: 2, com_o_numero: 2 }] }, 'o número com os zeros, como o Bling guarda; sem o contato');
+  assert.deepStrictEqual(r.procura, { veio: true, notas: [{ id: '501', numero: '001234', serie: null, tipo: 0, situacao: 6, data_emissao: '2026-12-05' }],
+    tentativas: [{ forma: '001234', veio: true, notas: 1, com_o_numero: 1 }] }, 'a de entrada, com o número com os zeros como o Bling guarda');
   /* o filtro que devolvesse outras: só as do número pedido (o 12340 não) */
   m = mundo({ solto: true }); r = await m.rodar();
   assert.deepStrictEqual([r.procura.notas.map((n) => n.id), r.procura.tentativas], [['500', '501'], [{ forma: '001234', veio: true, notas: 3, com_o_numero: 2 }]]);
@@ -68,15 +69,15 @@ function mundo(op) {
   assert.deepStrictEqual([r.nota.itens.n, r.nota.itens.sem_codigo, r.nota.itens.sem_produto_id], [3, 1, 2]);
   assert.deepStrictEqual(r.nota.itens.campos, ['cfop', 'codigo', 'descricao', 'gtin', 'produto.id', 'quantidade', 'unidade'], 'os nomes dos campos do item');
   assert.ok(r.nota.campos.includes('itens[].produto.id') && r.nota.campos.includes('naturezaOperacao.descricao') && !r.nota.campos.some((c) => /^contato|^transporte/.test(c)), 'os nomes dos campos da nota, sem o contato: ' + r.nota.campos.join(','));
-  assert.deepStrictEqual(m.idas.slice(0, 2), ['/nfe?numero=001234&limite=20', '/nfe/501']);
+  assert.deepStrictEqual([m.idas[0], m.idas.filter((c) => /^\/nfe\/\d+$/.test(c))[0]], ['/nfe?numero=001234&tipo=0&limite=20', '/nfe/501']);
   /* (07/12) o caso da AMB: ?numero=12648 volta vazio, ?numero=012648 acha — a de 6 dígitos primeiro, uma ida só */
   m = mundo({ procura: [{ id: 501, numero: '012648', tipo: 0 }] }); r = await m.rodar('12648');
-  assert.deepStrictEqual([r.nota.lida, r.nota.id, m.idas.filter((c) => /numero=/.test(c))], [true, '501', ['/nfe?numero=012648&limite=20']]);
+  assert.deepStrictEqual([r.nota.lida, r.nota.id, m.idas.filter((c) => /numero=/.test(c))], [true, '501', ['/nfe?numero=012648&tipo=0&limite=20']]);
   /* guardado de outro jeito (sem zeros, 7 ou 9 dígitos): tenta até achar, e para */
   for (const [guardado, idas] of [['1234', ['001234', '1234']], ['0001234', ['001234', '1234', '0001234']], ['000001234', ['001234', '1234', '0001234', '000001234']], ['1234567', ['1234567']]]) {
     m = mundo({ procura: [{ id: 501, numero: guardado, tipo: 0 }] }); r = await m.rodar(guardado.replace(/^0+/, ''));
     assert.deepStrictEqual([r.nota.lida, r.procura.tentativas.map((x) => x.forma + ':' + x.com_o_numero), m.idas.filter((c) => /numero=/.test(c))],
-      [true, idas.map((f, i) => f + ':' + (i === idas.length - 1 ? 1 : 0)), idas.map((f) => '/nfe?numero=' + f + '&limite=20')], guardado); }
+      [true, idas.map((f, i) => f + ':' + (i === idas.length - 1 ? 1 : 0)), idas.map((f) => '/nfe?numero=' + f + '&tipo=0&limite=20')], guardado); }
   /* nenhuma em nenhuma forma: "nenhuma nota", com o que tentou */
   m = mundo({ procura: [] }); r = await m.rodar();
   assert.deepStrictEqual([r.procura.veio, r.procura.notas, r.procura.tentativas.map((x) => x.forma), r.nota], [true, [], ['001234', '1234', '0001234', '000001234'], { lida: false, motivo: 'nenhuma nota com esse número' }]);
@@ -85,10 +86,22 @@ function mundo(op) {
   assert.deepStrictEqual([r.procura.veio, r.procura.http, r.procura.tentativas.length, r.nota], [false, 429, 4, { lida: false, motivo: 'a procura não veio' }]);
   m = mundo({ procura: [{ id: 501, numero: '1234', tipo: 0 }], falha: /numero=001234&/ }); r = await m.rodar();
   assert.deepStrictEqual([r.procura.veio, r.procura.tentativas, r.nota.id], [true, [{ forma: '001234', veio: false, http: 429 }, { forma: '1234', veio: true, notas: 1, com_o_numero: 1 }], '501']);
-  /* sem nota de entrada com o número: a primeira que achou, e diz que não é de entrada */
-  m = mundo({ procura: [{ id: 500, numero: '001234', tipo: 1 }] }); r = await m.rodar(); assert.deepStrictEqual([r.nota.lida, r.nota.e_de_entrada, r.nota.id], [true, false, '500']);
+  /* só a de saída com esse número: não é a de compra — "nenhuma nota" (e o tipo vai na pergunta) */
+  m = mundo({ procura: [{ id: 500, numero: '001234', tipo: 1 }] }); r = await m.rodar(); assert.deepStrictEqual([r.nota, m.idas.includes('/nfe/500')], [{ lida: false, motivo: 'nenhuma nota com esse número' }, false]);
+  /* o filtro que devolvesse a de saída junto: a de entrada é a lida; só a de saída — ela, e diz que não é de entrada */
+  m = mundo({ solto: true, procura: [{ id: 500, numero: '001234', tipo: 1 }] }); r = await m.rodar(); assert.deepStrictEqual([r.nota.lida, r.nota.e_de_entrada, r.nota.id], [true, false, '500']);
+  /* (07/12, 2ª rodada: a 012648 da AMB não voltou pelo número) o número não acha: a das recentes com esse número é a lida */
+  m = mundo({ procura: [], recentes: { 6: [{ id: 501, numero: '012648', tipo: 0, situacao: 6, dataEmissao: '2026-12-03 20:26:02' }], 7: [{ id: 777, numero: '012649', tipo: 0 }] } }); r = await m.rodar('12648');
+  assert.deepStrictEqual([r.procura.veio, r.procura.notas, r.procura.na_lista_recente, r.nota.lida, r.nota.id, r.xml.lido],
+    [true, [], [{ id: '501', numero: '012648', serie: null, tipo: 0, situacao: 6, data_emissao: '2026-12-03 20:26:02' }], true, '501', true]);
+  /* a procura que não veio e a lista que tem: lê da lista (e a procura continua dizendo que não veio) */
+  m = mundo({ procura: [], falha: /numero=/, recentes: { 6: [{ id: 501, numero: '012648', tipo: 0 }] } }); r = await m.rodar('12648');
+  assert.deepStrictEqual([r.procura.veio, r.procura.na_lista_recente.length, r.nota.id], [false, 1, '501']);
+  /* nem pelo número nem na lista: "nenhuma nota" (sem a lista no que achou) */
+  m = mundo({ procura: [], recentes: { 7: [{ id: 777, numero: '012649', tipo: 0 }] } }); r = await m.rodar('12648');
+  assert.deepStrictEqual([r.nota, 'na_lista_recente' in r.procura], [{ lida: false, motivo: 'nenhuma nota com esse número' }, false]);
   /* número com zeros, letras: só os dígitos, sem os zeros da frente */
-  m = mundo(); r = await m.rodar('NF 0001234'); assert.deepStrictEqual([r.numero, m.idas[0]], ['1234', '/nfe?numero=001234&limite=20']);
+  m = mundo(); r = await m.rodar('NF 0001234'); assert.deepStrictEqual([r.numero, m.idas[0]], ['1234', '/nfe?numero=001234&tipo=0&limite=20']);
   m = mundo(); r = await m.rodar(''); assert.deepStrictEqual([r.erro, m.idas], ['falta o número da nota', []], 'sem número: não pergunta nada');
   /* item com o código só dentro do produto */
   assert.deepStrictEqual(S.itemDaNota({ produto: { id: 5, codigo: 'P5', nome: 'Pê' }, quantidade: '3' }), { codigo: 'P5', descricao: 'Pê', unidade: null, quantidade: '3', produto_id: '5', cfop: null, gtin: null });

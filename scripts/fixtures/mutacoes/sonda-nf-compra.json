@@ -160,6 +160,30 @@
    "arquivo": "lib/checkout/sonda-nf-compra.js",
    "de": "notas: achadas.map(resumoDaNota), tentativas }",
    "para": "notas: achadas.map(resumoDaNota) }"
+  },
+  {
+   "nome": "n27 sem o tipo na pergunta pelo número",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "encodeURIComponent(forma) + '&tipo=0&limite=20'",
+   "para": "encodeURIComponent(forma) + '&limite=20'"
+  },
+  {
+   "nome": "n28 sem a nota da lista das recentes",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "|| achadas[0])) || daLista[0];",
+   "para": "|| achadas[0]));"
+  },
+  {
+   "nome": "n29 a lista sem conferir o número",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "vistas.filter((n) => semZeros(n.numero) === numero)",
+   "para": "vistas.filter((n) => n)"
+  },
+  {
+   "nome": "n30 sem dizer que achou na lista",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "  if (daLista.length) out.procura.na_lista_recente = daLista.map(resumoDaNota);\n",
+   "para": ""
   }
  ]
 }
