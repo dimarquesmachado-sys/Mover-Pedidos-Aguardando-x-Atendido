@@ -224,7 +224,7 @@
    "nome": "d29 sem dar pra conferir o contado, muda mesmo assim",
    "arquivo": "lib/checkout/rotas-enderecos.js",
    "de": "          if (!c.ok) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pr.codigo + ' ('",
-   "para": "          if (false) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pr.codigo + ' (",
+   "para": "          if (false) { json(res, 409, { ok: false, erro: 'não consegui conferir o que está contado no ' + pr.codigo + ' ('",
    "testes": [
     "scripts/teste-galpao-defeito.js"
    ]
