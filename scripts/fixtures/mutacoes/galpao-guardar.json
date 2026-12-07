@@ -1,0 +1,464 @@
+{
+ "origem": "O 📥 Guardar (07/12, v119 — passo 4 do WMS: \"tudo que entra, entra numa posição\"; o dono: “Hj ele caça espaco e vai guardando. No geral em paletes dependendo da qtdadde”)",
+ "testes": [
+  "scripts/teste-galpao-guardar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 a entrada substitui em vez de somar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "total = (it ? it.qtd : 0) + q;",
+   "para": "total = q;"
+  },
+  {
+   "nome": "g2 a entrada é recontagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(o[SEP] || o[ENT]) && itemAntes ? { contagem_em",
+   "para": "o[SEP] && itemAntes ? { contagem_em"
+  },
+  {
+   "nome": "g3 a entrada no desfazer e nas recontagens",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!o[SEP] && !o[ENT]) {",
+   "para": "    if (!o[SEP]) {"
+  },
+  {
+   "nome": "g4 a caixa conhecida muda",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (pc && !o[SEP] && !o[ENT]) d.caixas[k]",
+   "para": "if (pc && !o[SEP]) d.caixas[k]"
+  },
+  {
+   "nome": "g5 o envio da entrada some depois de 500",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (ent) guardarSeparando(d, ent.envio,",
+   "para": "    if (ent) guardarEnvio(d, ent.envio,"
+  },
+  {
+   "nome": "g6 sem o envio, repete",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const repete = jaFeito(d, envio, marca);\n    if (repete) return repete;\n",
+   "para": ""
+  },
+  {
+   "nome": "g7 sem o máximo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (total > MAX_QTD) return { ok: false, erro: 'em ' + endereco + ' ficariam '",
+   "para": "    if (false) return { ok: false, erro: 'em ' + endereco + ' ficariam '"
+  },
+  {
+   "nome": "g8 o sim com peça solta continua sim",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "total % pcIt === 0 : undefined;",
+   "para": "true : undefined;"
+  },
+  {
+   "nome": "g9 o não vira pendente",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const resp = !it ? undefined : it.master === false ? false :",
+   "para": "const resp = !it ? undefined : it.master === false ? undefined :"
+  },
+  {
+   "nome": "g11 o envio opcional",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, erro: 'envio inválido' };\n    const nota = texto(o.nota, 40);",
+   "para": "    const nota = texto(o.nota, 40);"
+  },
+  {
+   "nome": "g12 o histórico sem a nota",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "ent.nota ? { nota: ent.nota } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "g13 a entrada vira contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "tipo = sep ? 'separacao' : ent ? 'entrada' : 'contagem'",
+   "para": "tipo = sep ? 'separacao' : 'contagem'"
+  },
+  {
+   "nome": "g14 o resumo sem a nota",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.nota) r.nota = s.nota;",
+   "para": ""
+  },
+  {
+   "nome": "g15 o resumo sem quantas entraram",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "|| s.tipo === 'entrada') r.qtd",
+   "para": ") r.qtd"
+  },
+  {
+   "nome": "g16 sem o guardado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (ent) feito.guardado = ent.qtd;\n",
+   "para": ""
+  },
+  {
+   "nome": "g17 a entrada some do desfazer dos outros",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep || ent) esquecerDesfazer(d, k);",
+   "para": "    if (sep) esquecerDesfazer(d, k);"
+  },
+  {
+   "nome": "n1 registrar: o envio de outro produto vale",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      if (String(k) !== String(i)) return { ok: false, erro: 'este envio já foi usado em outro produto — feche o quadro e guarde de novo' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n2 jaGuardado: o envio de outro produto vale",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (String(k) !== String(i) || !it) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "n3 registrar: a repetição soma de novo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    for (const k of Object.keys(itens)) if (Array.isArray(itens[k]) && itens[k].some((x) => x && x.envio === envio)) {\n      if (String(k) !== String(i)) return",
+   "para": "    for (const k of []) if (Array.isArray(itens[k]) && itens[k].some((x) => x && x.envio === envio)) {\n      if (String(k) !== String(i)) return"
+  },
+  {
+   "nome": "n4 a lista sem o guardado",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "guardado: soma(l), guardas: l.map(",
+   "para": "guardado: 0, guardas: l.map("
+  },
+  {
+   "nome": "n5 completa sem produto que dá pra guardar",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "gs.length > 0 && gs.every(",
+   "para": "gs.every("
+  },
+  {
+   "nome": "n6 completa conta o frete",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const gs = itens.filter(guardavel)",
+   "para": "const gs = itens"
+  },
+  {
+   "nome": "n7 os guardados ilegíveis viram nada guardado",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "catch (e) { if (e && e.code === 'ENOENT') return { notas: {} }; throw new Error('não consegui ler o que já foi guardado",
+   "para": "catch (e) { return { notas: {} }; throw new Error('não consegui ler o que já foi guardado"
+  },
+  {
+   "nome": "n8 o fora não grava",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    else nota.fora = { quem:",
+   "para": "    else nota.foraX = { quem:"
+  },
+  {
+   "nome": "n9 o voltar não volta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (op.voltar === true) delete nota.fora;",
+   "para": "if (op.voltar === true) { /* */ }"
+  },
+  {
+   "nome": "n10 o fora de nota que não está",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (!idx.notas[id] || !Array.isArray(idx.notas[id].itens)) return { ok: false, erro: 'essa nota não está na lista' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n11 a falta sem o guardado",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    return { ok: true, guardado: soma(l), falta: Math.max(0, it.quantidade - soma(l)) };\n  }\n  /* o `envio` já registrado",
+   "para": "    return { ok: true, guardado: soma(l), falta: it.quantidade };\n  }\n  /* o `envio` já registrado"
+  },
+  {
+   "nome": "n12 o guardado que não grava vira ok",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "try { gravarGuardados(g); } catch (e) { return { ok: false, erro: 'não consegui gravar o que foi guardado' }; }",
+   "para": "try { gravarGuardados(g); } catch (e) { /* */ }"
+  },
+  {
+   "nome": "n13 o produto sem código guarda",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (!guardavel(it)) return { ok: false, erro: 'esse produto não está na nota (ou não tem código no Bling)' };\n",
+   "para": ""
+  },
+  {
+   "nome": "q1 sem a planta, guarda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (ep) return falha(409, { planta: true,",
+   "para": "    if (false) return falha(409, { planta: true,"
+  },
+  {
+   "nome": "q2 a nota que não vem guarda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (n.fora) return falha(409,",
+   "para": "    if (false) return falha(409,"
+  },
+  {
+   "nome": "q3 o item sem código guarda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!it || !it.codigo || !(it.quantidade > 0)) return falha(400",
+   "para": "if (!it) return falha(400"
+  },
+  {
+   "nome": "q4 a repetição soma de novo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (ja) { json(res, 200, { ok: true, repetido: true,",
+   "para": "    if (false) { json(res, 200, { ok: true, repetido: true,"
+  },
+  {
+   "nome": "q5 mais do que falta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (q > falta) return falha(409,",
+   "para": "    if (false) return falha(409,"
+  },
+  {
+   "nome": "q6 a completa aceita mais",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (!falta) return falha(409,",
+   "para": "    if (false) return falha(409,"
+  },
+  {
+   "nome": "q7 fora da planta guarda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    const fp = foraDaPlanta(ps.codigo);\n    if (fp) return falha(409, { erro: fp });\n",
+   "para": ""
+  },
+  {
+   "nome": "q8 a área de defeito recebe",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (def) return falha(409, { defeito: true,",
+   "para": "    if (false) return falha(409, { defeito: true,"
+  },
+  {
+   "nome": "q9 o ehDefeito que estoura vira não",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (def !== true && def !== false) return falha(409, { planta: true,",
+   "para": "    if (false) return falha(409, { planta: true,"
+  },
+  {
+   "nome": "q10 a posição ocupada guarda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (oc.length && !confirmouTirar(oc, body)) return falha(409,",
+   "para": "if (false) return falha(409,"
+  },
+  {
+   "nome": "q11 o tirar de outra empresa vale",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": " && String(c.empresa || '') === x.empresa));",
+   "para": "));"
+  },
+  {
+   "nome": "q12 não tira quem estava",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (oc.length) Pres.tomar(oc.map((x) => x.codigo), pessoa);\n",
+   "para": ""
+  },
+  {
+   "nome": "q13 sem confirmar o envio",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    estoque().confirmarSeparacao([envio]);",
+   "para": "    /* */"
+  },
+  {
+   "nome": "q14 a nota que não gravou vira ok",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (!g.ok) return falha(500, { na_posicao: true,",
+   "para": "    if (false) return falha(500, { na_posicao: true,"
+  },
+  {
+   "nome": "q15 a localização no Bling sempre",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "novaPosicao: !r.de })",
+   "para": "novaPosicao: true })"
+  },
+  {
+   "nome": "q16 o Bling que cai derruba a resposta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    json(res, 200, { ok: true, endereco",
+   "para": "    catch (e) { throw e; }\n    json(res, 200, { ok: true, endereco"
+  },
+  {
+   "nome": "q17 a nota no histórico pelo id",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "nota: n.numero || id,",
+   "para": "nota: id,"
+  },
+  {
+   "nome": "q18 a lista sem o fora",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "completa: n.completa, fora: n.fora,",
+   "para": "completa: n.completa,"
+  },
+  {
+   "nome": "q19 o SEM GTIN vira EAN",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "ean: it.gtin && it.gtin !== 'SEM GTIN' ? it.gtin : null",
+   "para": "ean: it.gtin || null"
+  },
+  {
+   "nome": "q20 a posição não cadastrada guarda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (ps.erro) return falha(ps.st, { erro: ps.erro });\n",
+   "para": ""
+  },
+  {
+   "nome": "q21 sem avisar quem está na posição",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    Pres.lancou([ps.codigo], { empresa: EU, quem, agora: agora() });\n",
+   "para": ""
+  },
+  {
+   "nome": "h1 o guardado com o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const bt = falta && !n.fora ?",
+   "para": "const bt = !n.fora ?"
+  },
+  {
+   "nome": "h2 a que não vem com o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const bt = falta && !n.fora ?",
+   "para": "const bt = falta ?"
+  },
+  {
+   "nome": "h3 sem onde foi guardado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Array.isArray(it.guardas) && it.guardas.length ? '<ul",
+   "para": "false ? '<ul"
+  },
+  {
+   "nome": "h4 as seções misturadas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const aGuardar = r.notas.filter((n) => !n.fora && !n.completa)",
+   "para": "const aGuardar = r.notas"
+  },
+  {
+   "nome": "h5 as seções sempre abertas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(aberta ? notas.map(notaHtml).join('') : '')",
+   "para": "notas.map(notaHtml).join('')"
+  },
+  {
+   "nome": "h6 mais do que falta vai",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (n > g0.falta) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "h7 outro envio na repetição",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!g0.envio || g0.mandado !== g0.pos + '|' + n) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "h8 o mesmo envio pra outra quantidade",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!g0.envio || g0.mandado !== g0.pos + '|' + n) {",
+   "para": "if (!g0.envio) {"
+  },
+  {
+   "nome": "h9 a área de defeito aceita",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (r.defeito === true) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "h10 o já tem conta a outra empresa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(r.itens || []).find((x) => !x.empresa && chave(x.sku) === chave(g0.sku))",
+   "para": "(r.itens || []).find((x) => chave(x.sku) === chave(g0.sku))"
+  },
+  {
+   "nome": "h11 sem perguntar da pessoa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (Array.isArray(j.ocupada) && j.ocupada.length) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "h12 o tirar sem o botão da pergunta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (tirarPessoa === true && g0.tirar) corpo.tirar = g0.tirar;",
+   "para": "if (g0.tirar) corpo.tirar = g0.tirar;"
+  },
+  {
+   "nome": "h13 a nota que não gravou como sem saber",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const semSaber = !j.na_posicao && (",
+   "para": "const semSaber = ("
+  },
+  {
+   "nome": "h14 o que falta do servidor ignorado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (typeof j.falta === 'number') g0.falta = j.falta;",
+   "para": ""
+  },
+  {
+   "nome": "h15 o Bling que caiu, calado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (r.bling && r.bling.ok === false) aviso +=",
+   "para": "    if (false) aviso +="
+  },
+  {
+   "nome": "h16 o não vem sem perguntar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }",
+   "para": "else if (a === 'fora' && ultima) marcarFora(bt.dataset.id, false);"
+  },
+  {
+   "nome": "h17 o voltar não volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "voltar ? { nota: id, voltar: true } : { nota: id }",
+   "para": "{ nota: id }"
+  },
+  {
+   "nome": "h18 a lista não recarrega depois de guardar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    perguntas = 0; carregar();\n  } catch (e) {\n    const j = e.resposta || {};",
+   "para": "    perguntas = 0;\n  } catch (e) {\n    const j = e.resposta || {};"
+  },
+  {
+   "nome": "h19 o sem SKU sem aviso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!guardavel(it)) return '<div class=\"gu\">",
+   "para": "  if (false) return '<div class=\"gu\">"
+  },
+  {
+   "nome": "h20 abre o quadro do todo guardado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;",
+   "para": "if (!n || !it) return;"
+  },
+  {
+   "nome": "h21 nada a guardar, calado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class=\"vazio\">Nada a guardar agora.</div>')",
+   "para": "aGuardar.map(notaHtml).join('')"
+  },
+  {
+   "nome": "h22 a que não vem sem quem",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (n.fora) return '<div class=\"prog\">🚫 Não vem pro galpão · '",
+   "para": "  if (false) return '<div class=\"prog\">🚫 Não vem pro galpão · '"
+  },
+  {
+   "nome": "h23 sem o guardado da nota",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  return g ? '<div class=\"prog\">📥 Guardado <b>' + num(g) + '</b> de ' + num(q) + '</div>' : '';",
+   "para": "  return '';"
+  },
+  {
+   "nome": "h24 o cancelar no meio do pedido",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  else if (a === 'gu-fechar' && !ocupado) fecharGuardar();",
+   "para": "  else if (a === 'gu-fechar') fecharGuardar();"
+  },
+  {
+   "nome": "i1 a entrada sem o título",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ", entrada: '📥 Entrada' };",
+   "para": " };"
+  },
+  {
+   "nome": "i2 sem a NF no histórico",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(l.nota ? ' · NF ' + esc(l.nota) : '')",
+   "para": "''"
+  }
+ ]
+}

@@ -145,11 +145,11 @@ export default [
     languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", qz: "readonly" } }
   },
   { // 03/12: botaoCamera vem de camera-galpao.js, posto no lugar do CAMERA_JS antes do <script> da tela (localizacao.js)
-    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js) */
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/guardar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js); 07/12: e o 📥 Guardar (guardar.js) */
     languageOptions: { globals: { botaoCamera: "readonly" } }
   },
   { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
-    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", CAMERA_GALPAO],
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", CAMERA_GALPAO],
     languageOptions: { globals: { somBipe: "readonly" } }
   },
   { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout

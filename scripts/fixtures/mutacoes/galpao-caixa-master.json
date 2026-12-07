@@ -10,8 +10,8 @@
   {
    "nome": "m1 a contagem não guarda a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": ", resp === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : resp === false ? { master: false } : {},\n      o[SEP] && itemAntes",
-   "para": ",\n      o[SEP] && itemAntes"
+   "de": ", resp === true ? Object.assign({ master: true }, pc ? { por_caixa: pc } : {}) : resp === false ? { master: false } : {},\n      (o[SEP] || o[ENT]) && itemAntes",
+   "para": ",\n      (o[SEP] || o[ENT]) && itemAntes"
   },
   {
    "nome": "m2 qualquer coisa marca",
@@ -154,7 +154,7 @@
   {
    "nome": "p5 a última conhecida não guarda",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (pc && !o[SEP]) d.caixas[k] =",
+   "de": "    if (pc && !o[SEP] && !o[ENT]) d.caixas[k] =",
    "para": "    if (false) d.caixas[k] ="
   },
   {
@@ -292,8 +292,8 @@
   {
    "nome": "n1 o não não fica",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "resp === false ? { master: false } : {},\n      o[SEP]",
-   "para": "{},\n      o[SEP]"
+   "de": "resp === false ? { master: false } : {},\n      (o[SEP] || o[ENT])",
+   "para": "{},\n      (o[SEP] || o[ENT])"
   },
   {
    "nome": "n2 a separação perde o não",

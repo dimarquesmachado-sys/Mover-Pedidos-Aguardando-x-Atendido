@@ -20,8 +20,8 @@
   {
    "nome": "s3 a separação entra como contagem comum",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "tipo = sep ? 'separacao' : 'contagem'",
-   "para": "tipo = 'contagem'"
+   "de": "tipo = sep ? 'separacao' : ent ? 'entrada' : 'contagem'",
+   "para": "tipo = sep ? 'contagem' : ent ? 'entrada' : 'contagem'"
   },
   {
    "nome": "s4 o envio da separação não fica guardado",
@@ -38,8 +38,8 @@
   {
    "nome": "s6 separa zero",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "q < 1) return { ok: false, erro: 'quantidade inválida (número inteiro, pelo menos 1)' }",
-   "para": "q < 0) return { ok: false, erro: 'quantidade inválida (número inteiro, pelo menos 1)' }"
+   "de": "q < 1) return { ok: false, erro: 'quantidade inválida (número inteiro, pelo menos 1)' };\n    const envio = o && o.envio != null",
+   "para": "q < 0) return { ok: false, erro: 'quantidade inválida (número inteiro, pelo menos 1)' };\n    const envio = o && o.envio != null"
   },
   {
    "nome": "s7 o lançamento sem a lista",
@@ -152,14 +152,14 @@
   {
    "nome": "s8 a separação entra no Desfazer",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (sep) esquecerDesfazer(d, k);",
-   "para": "    if (false) esquecerDesfazer(d, k);"
+   "de": "    if (sep || ent) esquecerDesfazer(d, k);",
+   "para": "    if (ent) esquecerDesfazer(d, k);"
   },
   {
    "nome": "s9 a separação não encerra o desfazer guardado do produto",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (sep) esquecerDesfazer(d, k);",
-   "para": "    if (sep) void 0;"
+   "de": "    if (sep || ent) esquecerDesfazer(d, k);",
+   "para": "    if (sep || ent) void 0;"
   },
   {
    "nome": "g20 o bipe que a lista já contou passa de novo pela contagem",
@@ -188,8 +188,8 @@
   {
    "nome": "g24 a separação conta como recontagem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "o[SEP] && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});",
-   "para": "{});"
+   "de": "(o[SEP] || o[ENT]) && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});",
+   "para": "o[ENT] && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});"
   },
   {
    "nome": "g25 a lista olha o contado_em (que o mover muda)",
