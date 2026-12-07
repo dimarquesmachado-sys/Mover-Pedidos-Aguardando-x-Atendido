@@ -92,6 +92,14 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
      volta pra ficar claro que ali zerou, bipou tudo com sucesso") */
   .uma.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 12px;margin:6px 0}
   .uma.ok .tit,.uma.ok .sub .fim-ok{color:var(--confere)}
+  /* (07/12) a aberta e a fechada, cada uma da sua cor (o dono: "dava pra diferenciar por cor tb a fechada da aberta"): a aberta
+     amarela, a encerrada apagada, a concluída verde */
+  #listas .uma{border:2px solid var(--girassol);border-radius:10px;padding:10px 12px;margin:8px 0;background:#221c10}
+  #listas .uma.fechada{border:1px solid var(--linha);background:var(--noite)}
+  #listas .uma.ok{border:2px solid var(--confere);background:#0d1f17}
+  #listas .uma>button{flex:none;white-space:nowrap}   /* (o 👁️ Ver numa linha só no celular de 320) */
+  .fechada-info .fim-ok{color:var(--confere)}
+  .pos .por{color:var(--calmo);font-size:13px}
   /* (06/12) a borda e o recuo dela ficam pra FORA da linha (a margem negativa do tamanho deles): o que vai dentro tem a largura das
      outras linhas — no celular de 320, com o recuo pra dentro, o EAN quebrava no meio do número */
   .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 8px;margin:8px -10px}
@@ -285,7 +293,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   <section class="carta" id="cartaLista" hidden>
     <div class="lista-topo">
       <button type="button" data-acao="voltar">← Listas</button>
-      <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div><div class="sub" id="listaParte" hidden></div></div>
+      <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div><div class="sub fechada-info" id="listaFechada" hidden></div><div class="sub" id="listaParte" hidden></div></div>
     </div>
     <!-- (06/12, passo 9) a lista dividida: qual parte é a sua -->
     <div id="partes" class="partes" hidden></div>
@@ -308,7 +316,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
     <!-- (fora do bipe: o resultado da última peça — e o aviso dela — continua à vista quando a lista fecha e o bipe some) -->
     <div id="msgBipe" class="msg" role="status" aria-live="polite"></div>
     <div id="linhas"></div>
-    <div class="fim">
+    <div class="fim" id="listaBts">
       <button type="button" data-acao="encerrar">⏹ Encerrar lista</button>
       <button type="button" class="perigo" data-acao="cancelar">✖ Cancelar lista</button>
     </div>
@@ -412,7 +420,9 @@ function htmlDasListas(listas){
     '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' + (l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '') : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
     /* (06/12) o que faltou das encerradas: veio junto nesta; desta, foi pra outra */
     (l.sobras ? ' · + o que faltou de ' + (l.sobras === 1 ? '1 lista encerrada' : l.sobras + ' listas encerradas') : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '') +
-    ' · criada por ' + esc(l.quem || '—') + '</div>' + andamento(l) + '</div>' + (l.aberta ? '<button type="button" class="principal" data-acao="abrir" data-id="' + esc(l.id) + '">Abrir</button>' : '') + '</div>';
+    ' · criada por ' + esc(l.quem || '—') + '</div>' + andamento(l) + '</div>' +
+    /* (07/12) a fechada: o 👁️ Ver — abre só pra ver (mostrarLista: sem o bipe, sem o Encerrar e o Cancelar) */
+    '<button type="button"' + (l.aberta ? ' class="principal"' : '') + ' data-acao="abrir" data-id="' + esc(l.id) + '">' + (l.aberta ? 'Abrir' : '👁️ Ver') + '</button></div>';
   if (!listas.length) return '<div class="vazio">Nenhuma lista ainda — crie uma com os pedidos da separação de hoje.</div>';
   return (abertas.length ? abertas.map(uma).join('') : '<div class="vazio">Nenhuma lista aberta.</div>') +
     (outras.length ? '<div class="sub" style="margin-top:10px">Fechadas (as mais novas)</div>' + outras.map(uma).join('') : '');
@@ -614,6 +624,22 @@ function outraParte(cod){
   for (const ln of listaAtual.linhas || []) for (const p of ln.pegar) if (p.endereco === cod && p.resta > 0 && p.parte !== parteAtual) return { n: p.parte, quem: (listaAtual.partes[p.parte - 1] || {}).quem || null };
   return null;
 }
+/* (07/12) A LISTA FECHADA, SÓ PRA VER — o dono: "botaozinho "Ver" pra ver as listas encerradas? Sem possibilidade de editar ou
+   alterar, só ver mesmo o q foi separado nela, q horas, por quem, etc foi encerrada": como fechou, quando e por quem (a concluída:
+   quem deu o último bipe) e quanto saiu das posições; em cada posição, quem separou e o último bipe (o servidor de antes não manda:
+   fica sem) */
+function fimDaLista(l){
+  if (l.aberta) return '';
+  let pg = 0, tot = 0;
+  for (const ln of l.linhas || []) for (const p of ln.pegar || []) { pg += Number(p.pegou) || 0; tot += Number(p.qtd) || 0; }
+  const como = l.estado === 'cancelada' ? '✖ Cancelada' : l.encerrada ? '⏹ Encerrada' : '<span class="fim-ok">✅ Concluída</span>';
+  return '👁️ Só consulta · <b>' + como + '</b>' + (l.fechada_em ? ' em ' + esc(quando(l.fechada_em)) : '') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '') +
+    (tot ? ' · <b>' + pg + '</b> de ' + tot + ' pega' + (pg === 1 ? '' : 's') + ' das posições' : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '');
+}
+function porQuem(p){
+  const q = Array.isArray(p.quem_pegou) ? p.quem_pegou : [];
+  return (q.length ? ' por ' + esc(q.join(' e ')) : '') + (p.pegou_em ? ' · ' + esc(quando(p.pegou_em)) : '');
+}
 function linhaHtml(ln, q, classe, embaixo, pegou){
   /* (06/12) o já separado daquela posição (o fora do WMS não tem: a lista não sabe — a coluna fica vazia, nunca um 0 inventado) — o
      lugar dele na linha é o do CSS (a coluna Bipado) */
@@ -634,10 +660,12 @@ function htmlDasLinhas(l){
     /* (06/12) o produto todo separado desta posição (nada "não tinha"): a borda verde */
     const tudo = !p.resta && !p.falta && p.pegou >= p.qtd && !p.caixa_aberta;
     /* (06/12: o separado foi pro quadrinho da direita — aqui fica o "não tinha" e a 📦 caixa) */
-    const st = tudo ? '' : (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') + (caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '') +
+    /* (07/12) na fechada (o 👁️ Ver): quem separou dali e quando, e o que faltou */
+    const por = l.aberta ? '' : porQuem(p), fim = l.aberta ? '' : (p.resta ? '<span class="nt">faltou ' + p.resta + '</span>' : '') + (por ? '<span class="por">separado' + por + '</span>' : '');
+    const st = tudo ? '' : (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') + fim + (l.aberta && caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '') +
       (p.caixa_aberta ? '<span class="cx">📦 caixa aberta: falta fechar</span>' : '');
     h.push(linhaHtml(ln, p.qtd, (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
-      (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado</div>' : ''), p.pegou || 0));
+      (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado' + por + '</div>' : ''), p.pegou || 0));
     }
   }
   /* (07/12) o fora do WMS (o grupo "Sem posição no WMS", no fim) com SKU e quantidade inteira: o 📍 Cadastrar posição (abrirContar —
@@ -662,6 +690,9 @@ function mostrarLista(l, aviso){
     ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
   /* (07/12) os números, no rodapé: com 60, 100 pedidos, no topo empurravam a lista pra baixo */
   $('listaPedidos').textContent = (l.pedidos || []).length ? 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ') : '';
+  /* (07/12) a fechada é só pra ver: como e quando fechou; o Encerrar e o Cancelar somem */
+  $('listaFechada').innerHTML = fimDaLista(l); $('listaFechada').hidden = !!l.aberta;
+  $('listaBts').hidden = !l.aberta;
   /* (06/12, passo 9) a lista dividida, aberta: a parte da pessoa (a escolher; a que acabou, o aviso) */
   const dividida = l.aberta && temPartes(l);
   if (dividida && (parteAtual == null || parteAtual > l.partes.length)) { parteAtual = null; limparBipe(); fecharCaixaTela(); mostrarPartes(l); sincronizarHistorico(); return; }
