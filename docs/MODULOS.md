@@ -247,6 +247,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/shopee-sessao.js` — a sessão (cookie) do painel da Shopee, que sobrevive a deploy.
 - `lib/checkout/situacoes-cancelamento.js` — as situações de cancelamento do Bling de cada empresa.
 - `lib/checkout/sonda-devolucao-nf.js` — sonda: a API do Bling diz de qual nota uma NF de devolução é?
+- `lib/checkout/sonda-nf-compra.js` — sonda: a nota de compra (entrada, importação) como a API e o XML do Bling a trazem — antes do "📥 A guardar" do WMS
 - `lib/checkout/sondas-marketplace.js` — sondas de marketplace (anúncios, Full, promoções, Ads, saúde da conta) — só leitura.
 - `lib/checkout/trava-pesada.js` — a trava única das rotinas pesadas (uma por vez no servidor).
 - `lib/checkout/troca-periodo-historico.js` — troca segura do período do histórico (rascunho e troca numa transação do banco).
