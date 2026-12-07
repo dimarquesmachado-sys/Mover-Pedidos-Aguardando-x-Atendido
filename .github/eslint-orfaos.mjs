@@ -176,7 +176,7 @@ export default [
   { // js-sha256 0.11.0 do checkout
     files: ["lib/checkout/painel/painel-galpao.html"],   /* 27/10: as três empresas servem a peça única */
     plugins: { html },
-    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js */
+    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js */
   },
   { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
     files: ["lib/checkout/painel/enderecos.html"],

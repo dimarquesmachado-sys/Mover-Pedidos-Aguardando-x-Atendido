@@ -259,7 +259,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
     { const i = modelo.indexOf('async function finalizar(modo){'), f = modelo.indexOf('\n}\n', i), corpo = modelo.slice(i, f);
       const trava = corpo.indexOf("  if(!(await travaSeparacao(pedidoAtual))) return;");
-      assert.ok(i > 0 && trava > 0 && trava < corpo.indexOf('modoFinalizando =') && trava < corpo.indexOf('await imprimir') && trava < corpo.indexOf('window.open(') && corpo.split('travaSeparacao(').length === 2, 'o finalizar pergunta à trava antes de imprimir qualquer coisa'); }
+      assert.ok(i > 0 && trava > 0 && trava < corpo.indexOf('modoFinalizando =') && trava < corpo.indexOf('await imprimir') && trava < corpo.indexOf('abrirAbaImpressao(') && corpo.split('travaSeparacao(').length === 2, 'o finalizar pergunta à trava antes de imprimir qualquer coisa'); }
     function rodar(o) {
       const pedidos = [], toasts = [];
       const els = { modal: { innerHTML: '', onclick: null, classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, has(c) { return this._s.has(c); } } }, travaMotivo: { value: '' }, travaMsg: { textContent: '' } };
@@ -282,6 +282,21 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       const p2 = R2.trava('23'); await folga(); R2.ctx.pedidoAtual = { bling_id: '24' };
       R2.els.travaMotivo.value = 'balcão'; await R2.clicar('liberar');
       assert.deepStrictEqual([await p2, JSON.parse(JSON.stringify(R2.pedidos[1][2]))], [false, { id: '23', motivo: 'balcão' }], 'liberou o 23, mas o aberto é o 24: não segue'); }
+    /* (Codex #1173) a aba da impressão aberta DEPOIS da pergunta: o finalizar não chama o window.open direto (abre pelo
+       abrirAbaImpressao, nos dois lugares); o navegador que bloqueia (null) fica marcado, e o quadro "saíram certas?" diz uma vez
+       — o 🖨 Reimprimir dele abre num clique novo */
+    { const i = modelo.indexOf('async function finalizar(modo){'), corpo = modelo.slice(i, modelo.indexOf('\n}\n', i));
+      assert.deepStrictEqual([corpo.split('window.open(').length, corpo.split('abrirAbaImpressao(').length], [1, 3], 'o finalizar abre a impressão (o A4 e a NF) pelo abrirAbaImpressao');
+      const R = rodar({ resp: { ok: true, pode: true } }), abertas = []; let bloqueia = false;
+      R.ctx.window = { open: (u, alvo) => { abertas.push([u, alvo]); return bloqueia ? null : {}; } };
+      const c0 = modelo.indexOf('function abrirConfirmacao(){'), c1 = modelo.indexOf('\nfunction fecharConfirmacao(', c0);
+      assert.ok(c0 > 0 && c1 > c0, 'o abrirConfirmacao no painel');
+      Object.assign(R.ctx, { pedidoAtual: { bling_id: '31' }, volumesDoPedido: () => 1 }); vm.runInContext(modelo.slice(c0, c1), R.ctx);
+      const quadro = () => { vm.runInContext('abrirConfirmacao()', R.ctx); const h = R.els.modal.innerHTML; return h.includes('⚠️ O navegador bloqueou a aba da impressão</div>') && h.includes('Toque em <b>🖨 Reimprimir</b> pra abrir a impressão e confira antes de finalizar.') ? 'bloqueou' : h.includes('Etiqueta e NF saíram certas?</div>') ? 'certas?' : h; };
+      vm.runInContext("abrirAbaImpressao('https://x/imprimir/31')", R.ctx);
+      assert.deepStrictEqual([quadro(), abertas], ['certas?', [['https://x/imprimir/31', '_blank']]], 'abriu: o quadro de sempre');
+      bloqueia = true; vm.runInContext("abrirAbaImpressao('https://x/imprimir/31')", R.ctx);
+      assert.deepStrictEqual([quadro(), quadro()], ['bloqueou', 'certas?'], 'bloqueou: o quadro diz (e só nessa vez)'); }
     /* WMS desligado: não pergunta */
     { const R = rodar({ wms: false }); assert.deepStrictEqual([await R.trava('1'), R.pedidos], [true, []]); }
     /* pode: segue sem quadro */

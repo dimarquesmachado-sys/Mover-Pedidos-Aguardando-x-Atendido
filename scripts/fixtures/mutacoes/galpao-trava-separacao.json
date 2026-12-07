@@ -281,6 +281,36 @@
    "arquivo": "lib/checkout/rotas-operacao.js",
    "de": "    fullJaDespachado, FULL_VAI_DESPACHADOS,   /* (07/12, Codex #1173",
    "para": "    /* (07/12, Codex #1173"
+  },
+  {
+   "nome": "t47 a aba bloqueada nao fica marcada",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "if (!w) abaImpressaoBloqueada = true; return w; }",
+   "para": "return w; }"
+  },
+  {
+   "nome": "t48 o aviso da aba bloqueada nao zera",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "const b = abaImpressaoBloqueada; abaImpressaoBloqueada = false; return b;",
+   "para": "return abaImpressaoBloqueada;"
+  },
+  {
+   "nome": "t49 o A4 com o window.open direto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    abrirAbaImpressao(location.origin+'{{PREFIXO}}/imprimir/'+id);",
+   "para": "    window.open(location.origin+'{{PREFIXO}}/imprimir/'+id, '_blank');"
+  },
+  {
+   "nome": "t50 o quadro nao diz da aba bloqueada",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "_bloq = avisoAbaBloqueada();",
+   "para": "_bloq = false;"
+  },
+  {
+   "nome": "t51 a NF completa com o window.open direto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(temNf) abrirAbaImpressao(location.origin+'{{PREFIXO}}/danfe/'+id);",
+   "para": "    if(temNf) window.open(location.origin+'{{PREFIXO}}/danfe/'+id, '_blank');"
   }
  ]
 }
