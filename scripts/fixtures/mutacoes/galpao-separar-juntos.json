@@ -105,14 +105,14 @@
   {
    "nome": "j17 a recusa não atualiza a tela",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (mudou) mostrarLista(j.lista);\n",
+   "de": "    if (mudou) mostrarLista(j.lista, aviso);\n",
    "para": ""
   },
   {
    "nome": "j18 a recusa sem dizer o que fazer",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (mudou) { dizer('msgBipe', '⚠️ Não separou: '",
-   "para": "    if (false) { dizer('msgBipe', '⚠️ Não separou: '"
+   "de": "    if (mudou) { dizer('msgBipe', '⚠️ ' + aviso",
+   "para": "    if (false) { dizer('msgBipe', '⚠️ ' + aviso"
   },
   {
    "nome": "j19 devolve tudo mesmo com o que ainda dá",
@@ -137,6 +137,18 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "    if (!sim || listaAtual !== lista || ocupado) return;\n    ocupado = true;\n    dizer('msgBipe', 'pegando a parte ' + n + '…');",
    "para": "    ocupado = true;\n    dizer('msgBipe', 'pegando a parte ' + n + '…');"
+  },
+  {
+   "nome": "j23 a recusa some atrás do \"Sua parte terminou\"",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "mostrarParteFeita(l, aviso); sincronizarHistorico(); return; }",
+   "para": "mostrarParteFeita(l); sincronizarHistorico(); return; }"
+  },
+  {
+   "nome": "j24 o \"Sua parte terminou\" sem a recusa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    (aviso ? '<div class=\"sem\">⚠️ ' + esc(aviso) + '</div>' : '') +   /* (Codex #1165",
+   "para": "    ('') +   /* (Codex #1165"
   }
  ]
 }

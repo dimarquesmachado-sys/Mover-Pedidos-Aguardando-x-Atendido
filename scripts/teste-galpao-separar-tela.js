@@ -952,6 +952,23 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('mostrarConcluida(listaAtual)', tg2.caixa); vm.runInContext('mostrarConcluida(listaAtual)', tg1.caixa);
     assert.deepStrictEqual([avisos(tg2), avisos(tg1)], [[], ['P3×1']]); }
 
+  /* (Codex #1165) a recusa que vem com a lista onde a SUA parte acabou (outra pessoa pegou o resto dela): o "Sua parte terminou" abre por
+     cima — e o que fazer com as peças na mão vai nele (o OK dele volta pras listas: a mensagem de baixo some com a tela) */
+  { const partes = (pegouA) => { const l = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, pegouA), pos('B-01-01-01', 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, pegouA)] }), LISTA().linhas[2]] });
+      for (const ln of l.linhas) for (const p of ln.pegar) p.parte = p.endereco === 'B-01-01-01' ? 2 : 1;
+      l.partes = [{ n: 1, de: 'A-01-01-01', ate: 'A-01-01-01', quem: 'ana', posicoes: 1, a_pegar: pegouA ? 0 : 4, caixas_abertas: 0 }, { n: 2, de: 'B-01-01-01', ate: 'B-01-01-01', quem: null, posicoes: 1, a_pegar: 1, caixas_abertas: 0 }];
+      return l; };
+    const tr = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: partes(0) }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-parte': () => ({ ok: true, lista: partes(0) }),
+      '/separar-bipar': () => ({ _st: 400, ok: false, mudou: true, resta: 0, por: ['beto'], lista: semExtras(partes(2)), erro: 'nesta posição a lista manda separar 0 — não 2 (beto já separou daqui)' }) } });
+    await folga();
+    tr.clicar({ acao: 'parte', n: '1' }); await folga();
+    tr.enter('fPos', 'A-01-01-01'); await folga();
+    tr.enter('fProd', '7891111111111'); tr.enter('fProd', '7891111111111'); await folga();
+    const q = tr.el('concluida');
+    assert.ok(!q.hidden && q.innerHTML.includes('✅ Sua parte terminou') &&
+      q.innerHTML.includes('<div class="sem">⚠️ Não separou: nesta posição a lista manda separar 0 — não 2 (beto já separou daqui) — devolva as 2 peças na posição</div>'), q.innerHTML);
+    assert.strictEqual(tr.el('msgBipe').textContent, '⚠️ Não separou: nesta posição a lista manda separar 0 — não 2 (beto já separou daqui) — devolva as 2 peças na posição', 'e embaixo também'); }
   /* ═══ J — (06/12) DUAS PESSOAS NA MESMA LISTA AO MESMO TEMPO. O dono: "Reve essa parte da separação dos estoquistas, to c medo q
      de erro, bipando ao mesmo tempo" ═══ */
   { const comA = (pegouP1) => semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, pegouP1), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] }));
