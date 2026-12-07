@@ -201,6 +201,7 @@ const trocar = (mapa) => {
     const emb = (mod, fn, tipo, empDe) => { const real = require(mod); return Object.assign({}, real, { [fn]: (...a) => anotar(tipo, empDe(a), real[fn](...a)) }); };
     const montagens = {};
     const realNE = require('../lib/checkout/noturna-empresa');
+    const realFC = require('../lib/checkout/fotos-catalogo');
     const devolve = trocar({
       '../lib/checkout/backfill-empresa': emb('../lib/checkout/backfill-empresa', 'criar', 'backfill', (a) => a[0].empresa),
       '../lib/checkout/canario-empresa': emb('../lib/checkout/canario-empresa', 'criarCanarioDaEmpresa', 'canario', (a) => a[0]),
@@ -209,6 +210,8 @@ const trocar = (mapa) => {
       '../lib/checkout/vendas-dia-empresa': emb('../lib/checkout/vendas-dia-empresa', 'criar', 'vendasDia', (a) => a[0].empresa),
       '../lib/tiktok-financeiro': emb('../lib/tiktok-financeiro', 'criarColetorDaEmpresa', 'tiktokFinanceiro', (a) => a[0]),
       '../lib/tiktok-completar': emb('../lib/tiktok-completar', 'criarCompletadorDaEmpresa', 'tiktokCompletar', (a) => a[0]),
+      /* 07/12: as fotos do catálogo — anota a montagem de cada arquivo (as peças que ele passou) pela pasta da empresa */
+      '../lib/checkout/fotos-catalogo': Object.assign({}, realFC, { criar: (cfg) => anotar('fotosCatalogo', cfg.CACHE_DIR, Object.assign(realFC.criar(cfg), { _cfg: cfg })) }),
       '../lib/checkout/noturna-empresa': Object.assign({}, realNE, { criar: (o) => { const r = realNE.criar(o); (montagens[o.empresa] = montagens[o.empresa] || []).push({ o, r }); return r; } }),
     });
     const _log = console.log, _warn = console.warn, _err = console.error; console.log = () => {}; console.warn = () => {}; console.error = () => {};
@@ -251,6 +254,17 @@ const trocar = (mapa) => {
       assert.strictEqual(mods[emp].crons.noturna, HORA[0], emp + ': a madrugada não é agendada no horário dela');
       assert.strictEqual(JSON.parse(res._b).horario, HORA[1] + ' (America/Sao_Paulo)', emp + ': o status da madrugada não mostra o horário em que ela roda');
       assert.strictEqual(r.contexto.prefixo, '/' + pasta);
+      /* 07/12 — as fotos do catálogo: a peça montada pelo arquivo com o Bling, a foto, o índice e a pasta DESTA empresa; a rota
+         responde no prefixo dela (o andamento, sem ir ao Bling) */
+      { const fc = criados.fotosCatalogo && criados.fotosCatalogo[base.CACHE_DIR], prod = require(path.join(raiz, pasta, 'produtos.js'));
+        assert.ok(fc && P.fotosCatalogo === fc, emp + ': a madrugada não recebe as fotos do catálogo DESTA empresa');
+        const cf = fc._cfg;
+        assert.ok(cf.blingGet === base.blingGet && cf.lerIndice === base.lerIndiceEan && cf.EAN_INDEX_FILE === base.EAN_INDEX_FILE && cf.CACHE_DIR === base.CACHE_DIR && cf.readJson === base.readJson &&
+          cf.writeJson === base.writeJson && typeof cf.primeiraImagem === 'function' && (typeof prod.primeiraImagem !== 'function' || cf.primeiraImagem === prod.primeiraImagem), emp + ': as fotos do catálogo não usam as peças da base dela');
+        const uF = new URL('http://x/' + pasta + '/fotos-catalogo?k=' + encodeURIComponent(process.env.ADMIN_KEY));
+        const rF = { _s: 0, _b: '', writeHead(s) { this._s = s; }, setHeader() {}, end(b) { this._b = String(b || ''); } };
+        await h({ method: 'GET', url: uF.pathname + uF.search, headers: {} }, rF, uF);
+        assert.deepStrictEqual([rF._s, JSON.parse(rF._b).ok, JSON.parse(rF._b).rodando, JSON.parse(rF._b).alterados_em], [200, true, false, null], emp + ': /fotos-catalogo não respondeu: ' + rF._b.slice(0, 200)); }
     }
     /* o histórico: a Girassol e a AMB pela peça; a GOOD troca pelo dela */
     for (const emp of ['girassol', 'amb']) assert.strictEqual(montagens[emp][0].o.historico, undefined, emp + ': troca o histórico da madrugada');

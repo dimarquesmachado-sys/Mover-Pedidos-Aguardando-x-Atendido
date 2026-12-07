@@ -158,7 +158,7 @@
   {
    "nome": "r4 a lista sem a foto do índice",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "Object.assign(x, { img: x.img || fotoDoIndice(x.sku) || null })) });",
+   "de": "Object.assign(x, { img: fotoDoIndice(x.sku) || x.img || null })) });",
    "para": "x) });"
   },
   {

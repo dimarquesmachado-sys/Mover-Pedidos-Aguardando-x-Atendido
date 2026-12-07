@@ -404,6 +404,8 @@ const _noturna = require('../lib/checkout/noturna-empresa').criar({
     get tiktokCompletar() { return completarTarifaTikTok; },
     get canarioCron() { return canarioCron; },
     podarExpedicao: null,
+    /* 07/12: as fotos do catálogo (lib/checkout/fotos-catalogo) — o Bling e o índice desta empresa */
+    fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet, primeiraImagem, lerIndice: lerIndiceEan, EAN_INDEX_FILE, CACHE_DIR, readJson, writeJson }),
     CACHE_DIR, readJson, writeJson, VERSAO, validarSessao, ehAdmin, json,
   },
 });

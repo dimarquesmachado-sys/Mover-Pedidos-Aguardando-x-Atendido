@@ -1,0 +1,226 @@
+{
+ "origem": "PR das fotos de uma fonte só — a madrugada atualiza a foto no índice do catálogo e no dashboard (07/12, caso CM5 da AMB)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-fotos-catalogo.js",
+  "scripts/teste-noturna-montada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 os alterados sempre desde ontem (a noite que falhou some)",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "const desde = diaSP((Date.parse(est.diaria_em) || t) - DIA_MS);",
+   "para": "const desde = diaSP(t - DIA_MS);"
+  },
+  {
+   "nome": "f2 os alterados sem o filtro de data (o catálogo inteiro toda noite)",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "(desde ? '&dataAlteracaoInicial=' + encodeURIComponent(desde + ' 00:00:00') : '')",
+   "para": "''"
+  },
+  {
+   "nome": "f3 a varredura completa nunca roda",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "if ((op && op.completa === true) || !(ultimaCompleta > t - COMPLETA_DIAS * DIA_MS)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "f4 a varredura completa toda noite",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "if ((op && op.completa === true) || !(ultimaCompleta > t - COMPLETA_DIAS * DIA_MS)) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "f5 a completa de 30 em 30 dias",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "const COMPLETA_DIAS = 15;",
+   "para": "const COMPLETA_DIAS = 30;"
+  },
+  {
+   "nome": "f6 a completa pedida na hora nao roda",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "if ((op && op.completa === true) || !(ultimaCompleta",
+   "para": "if ((false) || !(ultimaCompleta"
+  },
+  {
+   "nome": "f7 a completa que nao terminou conta como feita",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "        if (c.inteira) est.completa_em = em;",
+   "para": "        est.completa_em = em;"
+  },
+  {
+   "nome": "f8 a foto que nao veio apaga a do indice",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "        if (f && it.img !== f) { it.img = f; noIndice.add(chave(it.sku)); }",
+   "para": "        if (it.img !== f) { it.img = f; noIndice.add(chave(it.sku)); }"
+  },
+  {
+   "nome": "f9 o mesmo SKU: vale o ultimo cadastro",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "if (k && f && !fotos.has(k)) fotos.set(k, f);",
+   "para": "if (k && f) fotos.set(k, f);"
+  },
+  {
+   "nome": "f10 link que nao e http(s) passa",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "try { f = linkBom(o.primeiraImagem(it)); } catch (e) { f = ''; }\n        if (k && f && !fotos.has(k))",
+   "para": "try { f = String(o.primeiraImagem(it) || ''); } catch (e) { f = ''; }\n        if (k && f && !fotos.has(k))"
+  },
+  {
+   "nome": "f11 o SKU com diferenca de maiuscula nao casa",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "const chave = (sku) => String(sku == null ? '' : sku).trim().toUpperCase();",
+   "para": "const chave = (sku) => String(sku == null ? '' : sku).trim();"
+  },
+  {
+   "nome": "f12 o dashboard sem o carimbo da foto conferida",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "        c.ts_img = t;   /*",
+   "para": "        void t;   /*"
+  },
+  {
+   "nome": "f13 o dashboard nao troca a foto",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "        if (c.img !== f) { c.img = f; noDash.add(chave(sk)); }",
+   "para": "        if (c.img !== f) { noDash.add(chave(sk)); }"
+  },
+  {
+   "nome": "f14 o indice que nao grava passa calado",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "      if (noIndice.size && o.writeJson(o.EAN_INDEX_FILE, idx) === false) throw new Error('não consegui gravar o índice do catálogo (disco?)');",
+   "para": "      if (noIndice.size) o.writeJson(o.EAN_INDEX_FILE, idx);"
+  },
+  {
+   "nome": "f15 a pagina que o Bling nao responde encerra a passada como se tivesse acabado",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "      if (!r || !r.ok) throw new Error('o Bling não respondeu a página ' + pg",
+   "para": "      if (!r || !r.ok) return { fotos, produtos, paginas, inteira: true }; if (0) throw new Error('o Bling não respondeu a página ' + pg"
+  },
+  {
+   "nome": "f16 a completa que falha leva os alterados junto (o andamento so no fim)",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "      est.ultima = r;\n      if (o.writeJson(arqEstado, est) === false) throw new Error('não consegui gravar o andamento das fotos (disco?)');\n      /* a cada 15 dias",
+   "para": "      est.ultima = r;\n      /* a cada 15 dias"
+  },
+  {
+   "nome": "f17 duas rodadas ao mesmo tempo",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "    if (rodando) return 'PULADO: as fotos do catálogo já estão sendo atualizadas';",
+   "para": "    if (0) return 'PULADO: as fotos do catálogo já estão sendo atualizadas';"
+  },
+  {
+   "nome": "f18 sem a pausa entre as paginas",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "      if (lista.length < POR_PAGINA) return { fotos, produtos, paginas, inteira: true };\n      await dorme(pausa);",
+   "para": "      if (lista.length < POR_PAGINA) return { fotos, produtos, paginas, inteira: true };"
+  },
+  {
+   "nome": "f19 o teto de 5 paginas",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "const POR_PAGINA = 100, MAX_PAGINAS = 500;",
+   "para": "const POR_PAGINA = 100, MAX_PAGINAS = 5;"
+  },
+  {
+   "nome": "f20 a consulta dos alterados sem conferir a data",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(desde || ''))) return { ok: false, erro: 'a data é AAAA-MM-DD' };\n",
+   "para": ""
+  },
+  {
+   "nome": "f21 a consulta dos alterados so 1 pagina",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "    for (let pg = 1; pg <= 3; pg++) {",
+   "para": "    for (let pg = 1; pg <= 1; pg++) {"
+  },
+  {
+   "nome": "f22 a linha da madrugada sem a varredura completa",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "  if (r.completa) {\n    const c = r.completa;",
+   "para": "  if (0) {\n    const c = r.completa;"
+  },
+  {
+   "nome": "f23 a madrugada sem a etapa das fotos",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (ctx && ctx.fotosCatalogo) {\n      await etapa('fotos do catálogo',",
+   "para": "    if (0) {\n      await etapa('fotos do catálogo',"
+  },
+  {
+   "nome": "f24 o rodar agora so com os alterados",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        F.rodar({ completa: true }).then(",
+   "para": "        F.rodar({}).then("
+  },
+  {
+   "nome": "f25 a rota das fotos sem admin",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (method === 'GET' && p === PREFIXO + '/fotos-catalogo' && ctx && ctx.fotosCatalogo) {\n      if (!adm) { json(res, 404, { error: 'not found' }); return true; }",
+   "para": "    if (method === 'GET' && p === PREFIXO + '/fotos-catalogo' && ctx && ctx.fotosCatalogo) {"
+  },
+  {
+   "nome": "f26 o rodar agora em cima de outra rodada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        if (F.estado().rodando) { json(res, 409, { ok: false, erro: 'já está rodando', estado: F.estado() }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "f27 a madrugada nao recebe as fotos da empresa",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    fotosCatalogo: { rodar: (op) => P.fotosCatalogo.rodar(op), estado: () => P.fotosCatalogo.estado(), alteradosDesde: (dia) => P.fotosCatalogo.alteradosDesde(dia) },\n",
+   "para": ""
+  },
+  {
+   "nome": "f28 a AMB com o indice de outro lugar",
+   "arquivo": "amb-checkout-offline/index.js",
+   "de": "fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet, primeiraImagem, lerIndice: lerIndiceEan,",
+   "para": "fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet, primeiraImagem, lerIndice: () => ({}),"
+  },
+  {
+   "nome": "f29 a Girassol com o Bling de outro lugar",
+   "arquivo": "girassol-backup-offline/gbo-app.js",
+   "de": "fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet, primeiraImagem,",
+   "para": "fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet: async () => ({ ok: false }), primeiraImagem,"
+  },
+  {
+   "nome": "f30 a GOOD com a pasta de outro lugar",
+   "arquivo": "good-checkout-offline/index.js",
+   "de": "lerIndice: lerIndiceEan, EAN_INDEX_FILE, CACHE_DIR, readJson, writeJson }),",
+   "para": "lerIndice: lerIndiceEan, EAN_INDEX_FILE, CACHE_DIR: '/tmp', readJson, writeJson }),"
+  },
+  {
+   "nome": "f31 a peca sem a pasta derruba so na hora",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "  for (const n of ['blingGet', 'primeiraImagem', 'lerIndice', 'EAN_INDEX_FILE', 'CACHE_DIR', 'readJson', 'writeJson']) {",
+   "para": "  for (const n of ['blingGet', 'primeiraImagem', 'lerIndice', 'EAN_INDEX_FILE', 'readJson', 'writeJson']) {"
+  },
+  {
+   "nome": "f32 a pagina sem a lista e o fim do catalogo",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "r.data.data : null;\n      if (!lista) throw new Error('o Bling respondeu a página '",
+   "para": "r.data.data : [];\n      if (!lista) throw new Error('o Bling respondeu a página '"
+  },
+  {
+   "nome": "f33 o alterados desde sem a lista e so esses",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "r.data.data : null;\n      if (!lista) return { ok: false, erro: 'o Bling respondeu sem a lista de produtos', desde, skus };",
+   "para": "r.data.data : [];\n      if (!lista) return { ok: false, erro: 'o Bling respondeu sem a lista de produtos', desde, skus };"
+  },
+  {
+   "nome": "f34 os alterados no teto avancam a noite",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "      if (d.inteira) est.diaria_em = em;",
+   "para": "      est.diaria_em = em;"
+  },
+  {
+   "nome": "f35 a linha nao avisa o teto dos alterados",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "    (a.inteira === false ? ' ⚠️ parou no teto",
+   "para": "    (false ? ' ⚠️ parou no teto"
+  },
+  {
+   "nome": "f36 os alterados sem o inteira",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "paginas: d.paginas, inteira: d.inteira }",
+   "para": "paginas: d.paginas }"
+  }
+ ]
+}

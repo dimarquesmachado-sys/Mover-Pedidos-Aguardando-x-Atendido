@@ -4,8 +4,9 @@
    também". O índice do catálogo de cada empresa já guarda o link; o Mapeamento passa a usar — sem chamar o Bling.
    A. a peça: SKU → link (maiúscula/minúscula, só http(s), até 500 letras, o 1º que aparecer), o mapa vale 5 minutos,
       índice ruim não derruba nada
-   B. as rotas (/localizacao-tudo e /localizacao-ver): quem tem foto guardada fica com a dele; quem não tem ganha a do
-      índice; sem índice, nada muda; NENHUMA chamada ao Bling por causa da foto; cada empresa o índice dela
+   B. as rotas (/localizacao-tudo e /localizacao-ver): (07/12) a foto do índice vem primeiro — ele é atualizado toda madrugada
+      com a do Bling (lib/checkout/fotos-catalogo) —; a guardada na contagem vale pra quem não está nele; sem índice, nada
+      muda; NENHUMA chamada ao Bling por causa da foto; cada empresa o índice dela
    C. a ligação: rotas-operacao entrega o leitor do índice da empresa pra rota do galpão */
 const assert = require('assert');
 const fs = require('fs');
@@ -68,13 +69,16 @@ const G = require('../lib/galpao-enderecos');
     const INDICE = { 1: { sku: 'COM-FOTO', img: 'https://indice/com.jpg' }, 2: { sku: 'SEM-FOTO', img: 'https://indice/sem.jpg' }, 'sku:PM-1': { sku: 'PM-1', img: 'https://indice/pm1.jpg' } };
     const P = 'girassol-backup-offline'; semear(P);
     const porSku = (lista) => Object.fromEntries(lista.map((x) => [x.sku, x.img === undefined ? '(sem campo)' : x.img]));
-    /* com o índice: a foto guardada na contagem ganha; quem não tem pega a do índice; fora do índice fica sem */
+    /* com o índice: (07/12) a do índice ganha da guardada na contagem (a foto do dia em que contaram); fora do índice, a guardada */
     { let leituras = 0; const M = mundo(P, () => { leituras++; return INDICE; });
       const tudo = await M.chama('/' + P + '/localizacao-tudo'), ver = await M.chama('/' + P + '/localizacao-ver?codigo=A-01-01-01');
       assert.deepStrictEqual([tudo.st, ver.st], [200, 200]);
-      assert.deepStrictEqual(porSku(tudo.o.produtos), { 'COM-FOTO': 'https://guardada/com.jpg', 'SEM-FOTO': 'https://indice/sem.jpg', 'pm-1': 'https://indice/pm1.jpg', 'FORA-DO-INDICE': null });
+      assert.deepStrictEqual(porSku(tudo.o.produtos), { 'COM-FOTO': 'https://indice/com.jpg', 'SEM-FOTO': 'https://indice/sem.jpg', 'pm-1': 'https://indice/pm1.jpg', 'FORA-DO-INDICE': null });
       const v = porSku(ver.o.itens);
-      assert.deepStrictEqual([v['COM-FOTO'], v['SEM-FOTO'], v['pm-1'], v['FORA-DO-INDICE'] || null], ['https://guardada/com.jpg', 'https://indice/sem.jpg', 'https://indice/pm1.jpg', null]);
+      assert.deepStrictEqual([v['COM-FOTO'], v['SEM-FOTO'], v['pm-1'], v['FORA-DO-INDICE'] || null], ['https://indice/com.jpg', 'https://indice/sem.jpg', 'https://indice/pm1.jpg', null]);
+      /* (07/12) e na ⏳ Caixa master pendente (o contado sem a resposta da 📦 — todos aqui) */
+      const pend = await M.chama('/' + P + '/localizacao-caixa-pendentes');
+      assert.deepStrictEqual([pend.st, porSku(pend.o.itens)], [200, { 'COM-FOTO': 'https://indice/com.jpg', 'SEM-FOTO': 'https://indice/sem.jpg', 'pm-1': 'https://indice/pm1.jpg', 'FORA-DO-INDICE': null }]);
       assert.deepStrictEqual([...new Set(tudo.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais'], 'o formato da resposta não muda');
       assert.strictEqual(leituras, 1, 'duas telas, UMA leitura do índice');
       assert.deepStrictEqual(M.chamadas.filter((c) => /produto/.test(c)), [], 'nenhuma chamada ao Bling por causa da foto: ' + JSON.stringify(M.chamadas));
@@ -86,6 +90,8 @@ const G = require('../lib/galpao-enderecos');
       const M = mundo(P, leitor), tudo = await M.chama('/' + P + '/localizacao-tudo'), ver = await M.chama('/' + P + '/localizacao-ver?codigo=A-01-01-01');
       assert.deepStrictEqual([tudo.st, ver.st, porSku(tudo.o.produtos)], [200, 200, { 'COM-FOTO': 'https://guardada/com.jpg', 'SEM-FOTO': null, 'pm-1': null, 'FORA-DO-INDICE': null }], String(leitor));
       assert.ok(!ver.o.itens.find((x) => x.sku === 'SEM-FOTO').img && ver.o.itens.find((x) => x.sku === 'COM-FOTO').img === 'https://guardada/com.jpg');
+      const pend = await M.chama('/' + P + '/localizacao-caixa-pendentes');
+      assert.deepStrictEqual(porSku(pend.o.itens), { 'COM-FOTO': 'https://guardada/com.jpg', 'SEM-FOTO': null, 'pm-1': null, 'FORA-DO-INDICE': null }, 'sem índice: a guardada');
     }
     /* cada empresa o índice DELA (multiloja): a GOOD com outro índice vê outra foto */
     { const Pg = 'good-checkout-offline'; semear(Pg);
