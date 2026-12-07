@@ -1115,6 +1115,17 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   ok(sJ.bipar({ id: LJ.id, endereco: 'J-02-01-01', sku: 'JB', qtd: 1, envio: 'bip-junt-0006', quem: 'beto', agora: agora() }));
   r = sJ.bipar({ id: LJ.id, endereco: 'J-02-01-01', sku: 'JB', qtd: 1, envio: 'bip-junt-0007', quem: 'ana', agora: agora() });
   assert.deepStrictEqual([r.ok, r.st, r.erro, r.lista && r.lista.estado], [false, 409, 'essa lista já foi concluída', 'concluida']);
+  /* (07/12) o 👁️ Ver da lista fechada: quem separou de cada posição (cada um uma vez) e o último bipe — os envios em si não saem;
+     a posição de que nada saiu, sem nada; o bipe de antes desta versão (sem a hora), só quem */
+  { const arqJJ = path.join(dir, 'jj-separacao.json'), cru = fs.readFileSync(arqJJ, 'utf8'), env = JSON.parse(cru).listas[LJ.id].linhas[0].pegar[0].envios;
+    const vista = () => sJ.ver({ id: LJ.id }).lista.linhas.map((ln) => ln.pegar[0]);
+    assert.ok(env[0].em < env[1].em, 'os dois bipes, em horas diferentes');
+    let [pa, pb] = vista();
+    assert.deepStrictEqual([pa.quem_pegou, pa.pegou_em, 'envios' in pa, pb.quem_pegou, pb.pegou_em], [['ana', 'beto'], env[1].em, false, ['beto'], JSON.parse(cru).listas[LJ.id].linhas[1].pegar[0].envios[0].em]);
+    const dd = JSON.parse(cru); dd.listas[LJ.id].linhas[0].pegar[0].envios = [{ e: 'x1', q: 1, quem: 'ana' }, { e: 'x2', q: 1 }, { e: 'x3', q: 1, quem: 'ana' }]; dd.listas[LJ.id].linhas[1].pegar[0].envios = [];
+    fs.writeFileSync(arqJJ, JSON.stringify(dd));
+    try { [pa, pb] = vista(); assert.deepStrictEqual([pa.quem_pegou, 'pegou_em' in pa, 'quem_pegou' in pb, 'pegou_em' in pb], [['ana'], false, false, false]); }
+    finally { fs.writeFileSync(arqJJ, cru); } }
   /* a parte com outra pessoa que JÁ ACABOU: pega sem perguntar (não tem o que atropelar) */
   ok(eJ.definir({ endereco: 'J-01-01-01', sku: 'JA', qtd: 2, quem: 'joao', agora: agora() }));
   ok(eJ.definir({ endereco: 'K-01-01-01', sku: 'JB', qtd: 2, quem: 'joao', agora: agora() }));

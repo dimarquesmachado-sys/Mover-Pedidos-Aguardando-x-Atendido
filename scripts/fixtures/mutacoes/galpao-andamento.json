@@ -20,8 +20,8 @@
   {
    "nome": "c1 as listas sem o andamento",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "'</div>' + andamento(l) + '</div>' + (l.aberta ?",
-   "para": "'</div></div>' + (l.aberta ?"
+   "de": "+ andamento(l) + '</div>' +",
+   "para": "+ '</div>' +"
   },
   {
    "nome": "c2 a fechada com o andamento",
@@ -74,8 +74,8 @@
   {
    "nome": "l3 o separado sempre 0",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "✅ separado</div>' : ''), p.pegou || 0));",
-   "para": "✅ separado</div>' : ''), 0));"
+   "de": "✅ separado' + por + '</div>' : ''), p.pegou || 0));",
+   "para": "✅ separado' + por + '</div>' : ''), 0));"
   },
   {
    "nome": "l4 o fora do WMS com o separado",

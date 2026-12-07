@@ -355,8 +355,8 @@
   {
    "nome": "b3s6 a lista sem o 📦 da posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(p.falta ? ' <span class=\"nt\">não tinha ' + p.falta + '</span>' : '') + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '') +",
-   "para": "(p.falta ? ' <span class=\"nt\">não tinha ' + p.falta + '</span>' : '') +"
+   "de": "+ fim + (l.aberta && caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '') +",
+   "para": "+ fim +"
   },
   {
    "nome": "b3s7 com a aberta, o texto longo (quebra em 320)",
@@ -667,8 +667,8 @@
   {
    "nome": "s24 a encerrada sem pra onde foi o resto",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(l.sobra_levada ? ' · o que faltou foi pra outra lista' : '')",
-   "para": "''"
+   "de": "(l.sobra_levada ? ' · o que faltou foi pra outra lista' : '') +",
+   "para": "'' +"
   },
   {
    "nome": "s25 a aberta sem de onde veio o resto",
@@ -739,7 +739,7 @@
   {
    "nome": "o11 o separado sem o aviso",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(tudo ? '<div class=\"feito-ok\">✅ separado</div>' : '')",
+   "de": "(tudo ? '<div class=\"feito-ok\">✅ separado' + por + '</div>' : '')",
    "para": "''"
   },
   {

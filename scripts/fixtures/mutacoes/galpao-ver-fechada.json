@@ -1,0 +1,195 @@
+{
+ "origem": "O 👁️ Ver da lista fechada (07/12 — o dono: \"Tem como criar um botaozinho “Ver” pra ver as listas encerradas? Sem possibilidade de editar ou alterar, só ver mesmo o q foi separado nela, q horas, por quem, etc foi encerrada... E acho q dava pra diferenciar por cor tb a fechada da aberta\")",
+ "testes": [
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-separacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 sem quem separou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (por.length) p.quem_pegou = por;\n",
+   "para": ""
+  },
+  {
+   "nome": "v2 sem o último bipe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (ult) p.pegou_em = ult;\n",
+   "para": ""
+  },
+  {
+   "nome": "v3 o primeiro bipe, não o último",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(!m || x.em > m)",
+   "para": "(!m || x.em < m)"
+  },
+  {
+   "nome": "v4 a mesma pessoa duas vezes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "por = Array.from(new Set(env.map((x) => x && x.quem).filter(Boolean)));",
+   "para": "por = env.map((x) => x && x.quem).filter(Boolean);"
+  },
+  {
+   "nome": "v5 o bipe sem quem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "env.map((x) => x && x.quem).filter(Boolean))",
+   "para": "env.map((x) => x && x.quem))"
+  },
+  {
+   "nome": "v6 quem vazio",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (por.length) p.quem_pegou = por;",
+   "para": "        p.quem_pegou = por;"
+  },
+  {
+   "nome": "c1 a fechada sem o Ver",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.aberta ? 'Abrir' : '👁️ Ver')",
+   "para": "'Abrir'"
+  },
+  {
+   "nome": "c2 o Ver amarelo como o Abrir",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<button type=\"button\"' + (l.aberta ? ' class=\"principal\"' : '') + ' data-acao=\"abrir\"",
+   "para": "'<button type=\"button\" class=\"principal\" data-acao=\"abrir\""
+  },
+  {
+   "nome": "c3 o Encerrar e o Cancelar na fechada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('listaBts').hidden = !l.aberta;\n",
+   "para": ""
+  },
+  {
+   "nome": "c4 o como fechou escondido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "$('listaFechada').hidden = !!l.aberta;",
+   "para": "$('listaFechada').hidden = true;"
+  },
+  {
+   "nome": "c5 o como fechou na aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "$('listaFechada').hidden = !!l.aberta;",
+   "para": "$('listaFechada').hidden = false;"
+  },
+  {
+   "nome": "c6 o como fechou da de antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "$('listaFechada').innerHTML = fimDaLista(l); ",
+   "para": ""
+  },
+  {
+   "nome": "c7 a aberta com o como fechou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "function fimDaLista(l){\n  if (l.aberta) return '';\n",
+   "para": "function fimDaLista(l){\n"
+  },
+  {
+   "nome": "c8 a encerrada como concluída",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "l.encerrada ? '⏹ Encerrada' : ",
+   "para": ""
+  },
+  {
+   "nome": "c9 a cancelada como encerrada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "l.estado === 'cancelada' ? '✖ Cancelada' : ",
+   "para": ""
+  },
+  {
+   "nome": "c10 o total pelo pego",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "tot += Number(p.qtd) || 0;",
+   "para": "tot += Number(p.pegou) || 0;"
+  },
+  {
+   "nome": "c11 sem por quem fechou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.fechada_por ? ' por ' + esc(l.fechada_por) : '') +\n",
+   "para": "'' +\n"
+  },
+  {
+   "nome": "c12 sem quando fechou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.fechada_em ? ' em ' + esc(quando(l.fechada_em)) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "c13 o 0 de 0",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(tot ? ' · <b>' + pg",
+   "para": "(true ? ' · <b>' + pg"
+  },
+  {
+   "nome": "c14 1 pegas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "' pega' + (pg === 1 ? '' : 's') + ' das posições'",
+   "para": "' pegas das posições'"
+  },
+  {
+   "nome": "c15 sem o que faltou ter ido pra outra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "das posições' : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '');",
+   "para": "das posições' : '');"
+  },
+  {
+   "nome": "c16 quem separou numa vírgula",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "esc(q.join(' e '))",
+   "para": "esc(q.join(', '))"
+  },
+  {
+   "nome": "c17 sem a hora do bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(p.pegou_em ? ' · ' + esc(quando(p.pegou_em)) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "c18 quem separou na aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const por = l.aberta ? '' : porQuem(p)",
+   "para": "const por = porQuem(p)"
+  },
+  {
+   "nome": "c19 o faltou na aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "fim = l.aberta ? '' : (p.resta",
+   "para": "fim = (p.resta"
+  },
+  {
+   "nome": "c20 sem o faltou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(p.resta ? '<span class=\"nt\">faltou ' + p.resta + '</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "c21 a posição sem quem separou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(por ? '<span class=\"por\">separado' + por + '</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "c22 a caixa a abrir na fechada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.aberta && caixaTxt(p) ?",
+   "para": "(caixaTxt(p) ?"
+  },
+  {
+   "nome": "c23 o tudo sem quem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"feito-ok\">✅ separado' + por + '</div>'",
+   "para": "'<div class=\"feito-ok\">✅ separado</div>'"
+  },
+  {
+   "nome": "c24 a fechada da cor da aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  #listas .uma.fechada{border:1px solid var(--linha);background:var(--noite)}\n",
+   "para": ""
+  },
+  {
+   "nome": "c25 a concluída apagada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  #listas .uma.ok{border:2px solid var(--confere);background:#0d1f17}\n",
+   "para": ""
+  }
+ ]
+}
