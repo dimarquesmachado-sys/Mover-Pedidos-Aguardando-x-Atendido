@@ -116,7 +116,7 @@ const { parseNF, acharNFporRange, nfDoPedido, carregarNFs, acharNFnaLista, baixa
 const { baixarEtiqueta, baixarEtiquetaPDF, labelaryPost, zplParaPdf, etiquetaPdf } = require('./etiquetas');
 // ─── Módulos extraídos (Lote 1: comum/produtos/arquivo/separacao/email-docs) ────────
 const { servicoDoPedido, ehFlex, cronDeveriaTerRodado, kitIncompletoNoCache, zplEscape, bannerVolumeZpl } = require('./comum');
-const { getPossiveisGtins, codigosDaEmbalagem, primeiroEan, primeiraImagem, localizacaoDeProduto, localizacaoPorSku, salvarNoIndiceEan, eanDoItem, produtoDetalhe, infoProduto, limparProdCache } = require('./produtos');
+const { getPossiveisGtins, codigosDaEmbalagem, primeiroEan, primeiraImagem, localizacaoDeProduto, localizacaoPorSku, salvarNoIndiceEan, eanDoItem, produtoDetalhe, infoProduto, limparProdCache, esquecerDetalhe } = require('./produtos');
 const { purgar, arquivarFinalizado, purgarArquivo, purgarConferidos } = require('./arquivo');
 let _bf = { rodando: false, feitos: 0, total: 0, ok: 0, falhas: 0, iniciado_em: null };   // status do backfill de valores
 let _bfd = { rodando: false, feitos: 0, total: 0, ok: 0, falhas: 0, iniciado_em: null };   // status do backfill de DETALHES (uf + valor por item)
@@ -515,7 +515,7 @@ const _rotasCatalogo = require('../lib/checkout/rotas-catalogo').criar({
   empresa: 'good', json, blingGet, ehAdmin, skuEanCache, lerIndiceEan, salvarNoIndiceEan,
   getPossiveisGtins, produtoDetalhe, primeiraImagem, locCache, localizacaoDeProduto,
   indexarCatalogoCompleto, getIdxStatus,
-  primeiroEan, codigosDaEmbalagem,   /* (07/12, WMS v120: o EAN que a expedição aceita vai junto do produto achado) */
+  primeiroEan, codigosDaEmbalagem, esquecerDetalhe,   /* (07/12, WMS v120: o EAN que a expedição aceita vai junto do produto achado; o de agora, quando pedido) */
 });
 
 // ─── Rotas HTTP (namespaced) ────────────────────────────────────────────

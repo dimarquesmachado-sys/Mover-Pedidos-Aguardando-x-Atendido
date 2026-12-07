@@ -1369,8 +1369,15 @@ async function buscarProduto(){
   msg('msgAdd', 'buscando…'); $('escolha').innerHTML = ''; $('nAdd').textContent = '';
   const vez = vezTela;   /* a resposta só vale na posição em que foi buscada */
   try {
-    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
+    let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
     if (vez !== vezTela) return;
+    /* (v120, Codex #1181) não conferiu com o Bling: pergunta UMA vez de novo, com o detalhe de AGORA (`fresco=1` — o servidor
+       guarda o produto lido, e o EAN pode ter acabado de ser corrigido no Bling: "corrija e bipe de novo") */
+    if (j && j.produto && !(Array.isArray(j.ambas) && j.ambas.length > 1) && EanBling.naoConfere(q, j.produto, j.mesmo_sku_aqui)) {
+      const j2 = await api('/buscar-produto?vizinha=1&fresco=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
+      if (vez !== vezTela) return;
+      if (j2 && (j2.produto || j2.ambas)) j = j2;
+    }
     /* 05/12 — o código está nas DUAS empresas (o dono: "perguntar se é da good ou girassol é simples e ao mesmo tempo genial
        forma de resolver"): a pessoa toca na de quem é a peça — a tela nunca escolhe pelo login */
     if (j && Array.isArray(j.ambas) && j.ambas.length > 1) {
@@ -1397,6 +1404,22 @@ function eanErrado(lido, p, aqui){
   msg('msgAdd', '⛔ ' + e.lido + ' não é o EAN do ' + e.sku + ' no Bling — nada foi lançado', 'erro');
   EanBling.mostrar(e, CASA_TELA && CASA_TELA.nome, () => $('fAdd').focus());
   return true;
+}
+/* (v120) a opção da lista que não confere com o Bling — ou que veio só do ÍNDICE, sem o EAN dele (Codex #1181): pergunta à
+   empresa DELA o produto de agora (`fresco=1`), uma vez, e confere com ele (sem resposta, com o que tem) */
+async function escolherDaLista(r){
+  const lido = $('fAdd').dataset.lido, lista = $('escolha').resultados;
+  let p = lista && lista[r];
+  if (!p) return;
+  const emp = p.empresa || (CASA_TELA && CASA_TELA.id);
+  if (EanBling.conferir(lido, p) !== null && emp) {
+    const vez = vezTela;
+    const j = await api('/buscar-produto?vizinha=1&fresco=1&q=' + encodeURIComponent(lido) + '&empresa=' + encodeURIComponent(emp)).catch(() => null);
+    if (vez !== vezTela || $('escolha').resultados !== lista) return;
+    if (j && j.produto && String(j.produto.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(j.produto, p)) p = j.produto;
+  }
+  if (eanErrado(lido, p)) return somBipe(false);
+  msg('msgAdd', ''); escolher(p);
 }
 function escolher(p){
   escolhido = p;
@@ -2198,7 +2221,8 @@ async function imprimirDoMapa(bt){
        dona (o mesmo SKU na outra empresa tem outro EAN: Codex #1073). Não confirmou: não imprime */
     if (p.sku) {
       const sku = p.sku.toUpperCase();
-      const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));
+      /* (Codex #1181: só pelo SKU — o SKU que é número não vira busca de EAN —, com o detalhe lido de novo no Bling) */
+      const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));
       if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
       p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {});
     }
@@ -2223,7 +2247,7 @@ document.addEventListener('click', (ev) => {
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
   if (a === 'etiqueta') imprimirDoMapa(bt);
   else if (a === 'buscar') buscarProduto();
-  else if (a === 'escolher') { const p = $('escolha').resultados[Number(bt.dataset.r)]; if (eanErrado($('fAdd').dataset.lido, p)) return somBipe(false); msg('msgAdd', ''); escolher(p); }
+  else if (a === 'escolher') escolherDaLista(Number(bt.dataset.r));
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; $('fAdd').focus(); }
   else if (a === 'salvarq') salvarContei(i);

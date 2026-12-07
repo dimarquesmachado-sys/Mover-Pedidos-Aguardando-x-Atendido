@@ -488,8 +488,10 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(new RegExp("rotas-catalogo'\\)\\.criar\\(\\{\\s*empresa: '" + id + "'").test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ': o catálogo diz de que empresa é');
   }
   const HTML = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
-  /* a busca do WMS pede as duas empresas — nos três lugares que buscam por SKU/EAN e no por nome */
-  assert.strictEqual(HTML.split("api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(").length - 1, 3);
+  /* a busca do WMS pede as duas empresas — em todo lugar que busca por SKU/EAN e no por nome (07/12, v120: a etiqueta só pelo
+     SKU e com o detalhe de agora; a segunda pergunta ao Bling, a do código que não conferiu, também com o de agora) */
+  assert.deepStrictEqual([HTML.split("api('/buscar-produto?").length - 1, HTML.split("api('/buscar-produto?vizinha=1&").length - 1, HTML.split("api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(").length - 1,
+    HTML.split("api('/buscar-produto?vizinha=1&fresco=1&q=' + encodeURIComponent(").length - 1, HTML.split("api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(").length - 1], [5, 5, 2, 2, 1]);
   assert.ok(HTML.includes("api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q))") && !/api\('\/buscar-produto(-nome)?\?q=/.test(HTML), 'nenhuma busca do WMS ficou só com a empresa');
   /* todo pedido de um produto leva a dona dele (dono(x) devolve { empresa } só quando o produto é da vizinha) */
   assert.ok(HTML.includes("const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});") && HTML.includes("const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');"));
@@ -552,7 +554,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(HTML.includes("let p = Object.assign({ sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});") &&
       /* (07/12, v120: sempre confirma no Bling da dona — a contagem não serve mais de atalho: o EAN dela pode ter ficado velho) */
       !HTML.includes('const contado = indice') && HTML.includes("p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {});") &&
-      HTML.includes("const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));") &&
+      HTML.includes("const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));") &&
       HTML.includes("String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');"), 'imprimir: a dona do botão vai até o cadastro, e produto de outra dona é recusado'); }
   /* a vizinha fora do ar aparece na tela (posição, estoque todo e histórico) */
   assert.ok(HTML.includes("avisoVizinha(atual.vizinha) + avisoAguardando(") && HTML.includes("vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;\n    msg('msgIr', '');") && HTML.includes("itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.endereco ? j.defeito === true : atual.defeito }; escolhido = null;") &&
