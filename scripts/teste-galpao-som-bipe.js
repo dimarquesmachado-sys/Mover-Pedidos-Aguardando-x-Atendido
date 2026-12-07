@@ -21,10 +21,16 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
 /* ── um navegador de mentira: o que tocou, na ordem ── */
 function navegador(opc) {
   const o = Object.assign({ audio: true, ctx: true, vibrar: true, play: 'ok', estado: 'running', audioQuebra: false }, opc || {});
-  const ev = [], ctxs = [];
+  const ev = [], ctxs = [], gestos = {}, pendentes = [];
   class Audio {
-    constructor(u) { if (o.audioQuebra) throw new Error('sem áudio'); this.src = u; this.currentTime = 7; this.preload = ''; ev.push(['audio', u]); }
-    play() { ev.push(['play', this.src, this.preload, this.currentTime]); return o.play === 'falha' ? Promise.reject(new Error('NotSupportedError')) : Promise.resolve(); }
+    constructor(u) { if (o.audioQuebra) throw new Error('sem áudio'); this.src = u; this.currentTime = 7; this.preload = ''; this.muted = false; ev.push(['audio', u]); }
+    play() {
+      if (this.muted) ev.push(['toca calado']); else ev.push(['play', this.src, this.preload, this.currentTime]);
+      if (o.play === 'falha') return Promise.reject(new Error('NotSupportedError'));
+      if (o.play === 'segura') return new Promise((ok, nao) => pendentes.push({ ok, nao }));   /* (a resposta do navegador, quando o teste quiser) */
+      return Promise.resolve();
+    }
+    pause() { ev.push(['pausa', this.muted ? 'calado' : 'com som']); }
   }
   const param = (nome) => ({ setValueAtTime: (v, t) => ev.push([nome, 'set', v, t]), linearRampToValueAtTime: (v, t) => ev.push([nome, 'linear', v, t]), exponentialRampToValueAtTime: (v, t) => ev.push([nome, 'exp', v, t]) });
   class AudioContext {
@@ -37,9 +43,10 @@ function navegador(opc) {
   if (o.audio) ctx.Audio = Audio;
   if (o.vibrar) ctx.navigator = { vibrate: (p) => { ev.push(['vibra', p]); return true; } };
   ctx.window = o.ctx ? { AudioContext } : {};
+  if (o.documento) ctx.document = { addEventListener: (t, f, cap) => { (gestos[t] = gestos[t] || []).push({ f, cap }); } };
   vm.createContext(ctx);
   vm.runInContext(SOM, ctx);
-  return { ctx, ev: () => puro(ev), limpar: () => { ev.length = 0; }, ctxs };
+  return { ctx, ev: () => puro(ev), limpar: () => { ev.length = 0; }, ctxs, gestos, pendentes, gesto: (t) => (gestos[t] || []).forEach((x) => x.f({ type: t })) };
 }
 const folga = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); };
 
@@ -75,6 +82,29 @@ const folga = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =>
     assert.deepStrictEqual(N.ev(), []); }
   { const N = navegador({ audio: false }); N.ctx.somBipe(true);
     assert.deepStrictEqual(N.ev().filter((e) => e[0] === 'start'), [['start', 'square', 10]], 'sem o Audio: o apito'); }
+
+  /* ═══ B2 — (Codex #1164) o celular só deixa o som nascer num toque: o 1º toque ou tecla na tela acorda o áudio e destrava o arquivo,
+     tocando-o calado; o bipe da câmera (que não é toque) toca depois. O bipe que vier com o destravar no meio toca com som ═══ */
+  { const N = navegador({ documento: true, estado: 'suspended', play: 'segura' });
+    assert.deepStrictEqual(Object.keys(N.gestos).sort().map((t) => t + ':' + N.gestos[t].map((x) => x.cap).join()), ['keydown:true', 'pointerdown:true'], 'o toque e a tecla, antes da tela (na captura)');
+    N.limpar(); N.gesto('pointerdown');
+    assert.deepStrictEqual([N.ev(), N.ctxs.length], [[['resume'], ['toca calado']], 1], 'o 1º toque: o áudio acordado e o arquivo tocando calado');
+    N.pendentes.shift().ok(); await folga();
+    assert.deepStrictEqual([N.ev().slice(2), N.ctx.somBipeAudio.muted, N.ctx.somBipeAudio.currentTime], [[['pausa', 'calado']], false, 0], 'destravado: parado, do começo e com som de novo');
+    N.limpar(); N.gesto('keydown'); N.gesto('pointerdown');
+    assert.deepStrictEqual(N.ev(), [], 'os toques seguintes: nada (o áudio já acordado, o arquivo já destravado)'); }
+  { const N = navegador({ documento: true, play: 'segura' });
+    N.gesto('keydown');   /* (a 1ª tecla do leitor destrava; o Enter do mesmo bipe toca antes de o destravar acabar) */
+    N.limpar(); N.ctx.somBipe(true);
+    assert.deepStrictEqual([N.ev(), N.ctx.somBipeAudio.muted], [[['play', URL_OK, 'auto', 0]], false], 'o bipe no meio do destravar: com som');
+    N.pendentes.shift().ok(); await folga();
+    assert.deepStrictEqual(N.ev().filter((e) => e[0] === 'pausa'), [], 'e o fim do destravar não cala o bipe'); }
+  { const N = navegador({ documento: true, play: 'segura' });
+    N.gesto('pointerdown'); N.pendentes.shift().nao(new Error('NotAllowedError')); await folga();
+    N.limpar(); N.gesto('pointerdown');
+    assert.deepStrictEqual([N.ev(), N.ctx.somBipeAudio.muted], [[['toca calado']], true], 'o navegador que recusou: o toque seguinte tenta de novo'); }
+  { const N = navegador({ documento: true, audio: false, ctx: false });
+    assert.doesNotThrow(() => N.gesto('pointerdown'), 'sem áudio nenhum: o toque segue'); }
 
   /* ═══ C — as telas de bipar com a peça (uma vez, inteira, num <script> dela) ═══ */
   { const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
@@ -134,6 +164,27 @@ const folga = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =>
     { const { N, campo } = montar(true); N.ctx.__campo = campo;
       vm.runInContext("camAlvo = { campo: __campo, somar: true }; lidoCamera('12');", N.ctx);
       assert.deepStrictEqual([N.ev()[0], campo.value], [['vibra', [200, 100, 200]], ''], 'o número curto que a câmera leu contando: não entra, e é o com erro'); } }
+
+  /* ═══ F — (Codex #1164) o DESTINO do ➡️ Mover no Mapeamento, bipado (pelo leitor ou pela câmera): o som dele — a posição, o lido;
+     outra coisa, o com erro. Os dois campos: o Mover da posição (teclaNaPosicao) e o Mover do produto (abrirMoverProduto) ═══ */
+  { const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+    const js = require('../lib/checkout/painel/localizacao').renderizar(marca);
+    const corte = (de, ate) => { const i = js.indexOf(de), f = js.indexOf(ate, i); assert.ok(i > 0 && f > i, 'os marcadores: ' + de); return js.slice(i, f); };
+    const TECLA = corte('function teclaNaPosicao(ev){', '\n/* ── 01/12 (9) — A CAIXA DE CONFIRMAÇÃO'), MOVER = corte('function abrirMoverProduto(i){', 'async function salvarMoverProduto(i){');
+    const ehPos = (t) => /^(LOC-)?[A-Z]-\d\d-\d\d-\d\d$/i.test(t);
+    const campo = (v, cls) => ({ value: v, focos: 0, ouv: {}, classList: { contains: (c) => c === cls }, focus() { this.focos++; }, select() {}, addEventListener(t, f) { this.ouv[t] = f; } });
+    { const sons = [], qm = campo('', 'qm');
+      const tecla = new Function('atual', 'sub', 'salvarContei', 'salvarMover', 'ehPosicao', 'somBipe', TECLA + '\nreturn teclaNaPosicao;')(
+        { itens: [{ sku: 'X1' }] }, () => ({ querySelector: () => qm }), () => sons.push('contei'), () => sons.push('mover'), ehPos, (v) => sons.push(v));
+      const enter = (v) => { const c = campo(v, 'para'); c.closest = () => ({ dataset: { i: '0' } }); tecla({ key: 'Enter', target: c, preventDefault() {} }); };
+      enter('A-04-01-02'); enter('7891234567895'); enter(' LOC-A-04-01-02 ');
+      assert.deepStrictEqual([sons, qm.focos], [[true, false, true], 3], 'o Mover da posição: a posição, o lido; o código de produto, o com erro (e a quantidade sempre)'); }
+    { const sons = [], para = campo('', 'para'), q = campo('', 'q');
+      const mover = new Function('produtoAtual', 'lugarSub', 'htmlEscolhaDestino', 'ligarEscolhaDestino', 'semTeclado', 'salvarMoverProduto', 'ehPosicao', 'somBipe', MOVER + '\nreturn abrirMoverProduto;')(
+        { locais: [{ endereco: 'A-01-01-01' }] }, () => ({ set innerHTML(v) {}, querySelector: (sel) => (sel === '.para' ? para : q) }), () => '', () => {}, () => {}, () => sons.push('salvar'), ehPos, (v) => sons.push(v));
+      mover(0);
+      for (const v of ['B-02-03-04', 'abc']) { para.value = v; para.ouv.keydown({ key: 'Enter', preventDefault() {} }); }
+      assert.deepStrictEqual([sons, q.focos], [[true, false], 2], 'o Mover do produto: idem'); } }
 
   console.log('ok — o som do bipe: o mesmo do 📱 Estoque (celular) (o arquivo do lido, o "bzzz" e o vibrar do com erro; sem som, calado ou o apito), uma vez em cada tela de bipar (📦 Separar, 📍 Mapeamento, Contagem), a busca da Contagem tocando o certo, e a câmera sem apitar junto');
 })().catch((e) => { console.error(e); process.exit(1); });

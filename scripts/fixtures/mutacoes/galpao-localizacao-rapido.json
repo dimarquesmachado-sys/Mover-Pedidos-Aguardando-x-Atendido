@@ -159,7 +159,7 @@
   {
    "nome": "t10 Enter no \"Para\" já move (sem passar pela quantidade)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ ev.preventDefault(); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }",
+   "de": "{ ev.preventDefault(); somBipe(ehPosicao(String(c.value || '').trim())); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }",
    "para": "{ ev.preventDefault(); salvarMover(i); }"
   },
   {

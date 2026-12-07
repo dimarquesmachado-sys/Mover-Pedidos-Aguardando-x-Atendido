@@ -1747,7 +1747,7 @@ function teclaNaPosicao(ev){
   const i = Number(item.dataset.i);
   if (!atual || !atual.itens[i]) return;   /* só os campos de um produto que está na tela */
   if (c.classList.contains('qc')) { ev.preventDefault(); salvarContei(i); }
-  else if (c.classList.contains('para')) { ev.preventDefault(); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }
+  else if (c.classList.contains('para')) { ev.preventDefault(); somBipe(ehPosicao(String(c.value || '').trim())); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }   /* (Codex #1164: o destino bipado tem o som dele) */
   else if (c.classList.contains('qm')) { ev.preventDefault(); salvarMover(i); }
 }
 /* ── 01/12 (9) — A CAIXA DE CONFIRMAÇÃO (apagar e mover). Uma por vez, por cima da tela. O foco nasce no "Cancelar": um
@@ -2607,7 +2607,7 @@ function abrirMoverProduto(i){
     '<button class="principal" data-acao="salvar-mp" data-l="' + i + '">Mover</button></div><div class="msg" data-m></div></div>';
   const para = s.querySelector('.para'), q = s.querySelector('.q');
   ligarEscolhaDestino(s, para, q, l.endereco);
-  para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); q.focus(); q.select(); } });
+  para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); somBipe(ehPosicao(String(para.value || '').trim())); q.focus(); q.select(); } });   /* (Codex #1164: o som do destino) */
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });
   semTeclado(para);
   para.focus();

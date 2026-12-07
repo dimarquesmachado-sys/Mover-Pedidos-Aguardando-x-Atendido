@@ -94,8 +94,8 @@
   {
    "nome": "p15 um áudio por bipe",
    "arquivo": "lib/checkout/painel/som-bipe.js",
-   "de": "somBipeCtx = somBipeCtx || new A();",
-   "para": "somBipeCtx = new A();"
+   "de": "  somBipeCtx = somBipeCtx || new A();\n  if (somBipeCtx.state",
+   "para": "  somBipeCtx = new A();\n  if (somBipeCtx.state"
   },
   {
    "nome": "p16 o apito em outro tom",
@@ -426,6 +426,72 @@
    "arquivo": "lib/checkout/painel/camera-galpao.js",
    "de": "'erro'); if (typeof somBipe === 'function') somBipe(false); return; }",
    "para": "'erro'); return; }"
+  },
+  {
+   "nome": "p18 sem destravar no 1º toque",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "if (typeof document !== 'undefined' && document.addEventListener) ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, somBipePreparar, true); });\n",
+   "para": ""
+  },
+  {
+   "nome": "p19 o destravar com som",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    somBipeAudio.muted = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "p20 o destravar não para o arquivo",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      if (somBipeDestrava === 1) { try { somBipeAudio.pause(); somBipeAudio.currentTime = 0; } catch (e) { /* segue */ } }\n",
+   "para": ""
+  },
+  {
+   "nome": "p21 o fim do destravar cala o bipe do meio",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      if (somBipeDestrava === 1) { try {",
+   "para": "      if (true) { try {"
+  },
+  {
+   "nome": "p22 o bipe do meio do destravar calado",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      somBipeDestrava = 2; somBipeAudio.muted = false;   /* (o destravar que ainda não acabou não cala este) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p23 destrava a cada toque",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    if (!somBipeAudio || somBipeDestrava) return;",
+   "para": "    if (!somBipeAudio) return;"
+  },
+  {
+   "nome": "p24 o recusado não tenta de novo",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "function () { somBipeAudio.muted = false; if (somBipeDestrava === 1) somBipeDestrava = 0; }",
+   "para": "function () { somBipeAudio.muted = false; }"
+  },
+  {
+   "nome": "p25 o toque não acorda o áudio",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    if (A) { somBipeCtx = somBipeCtx || new A(); if (somBipeCtx.state === 'suspended' && somBipeCtx.resume) somBipeCtx.resume(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "l22 o destino do Mover da posição, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ev.preventDefault(); somBipe(ehPosicao(String(c.value || '').trim())); const q = sub(i)",
+   "para": "ev.preventDefault(); const q = sub(i)"
+  },
+  {
+   "nome": "l23 o destino do Mover do produto, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ev.preventDefault(); somBipe(ehPosicao(String(para.value || '').trim())); q.focus();",
+   "para": "ev.preventDefault(); q.focus();"
+  },
+  {
+   "nome": "l24 o destino sempre o lido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "somBipe(ehPosicao(String(c.value || '').trim()));",
+   "para": "somBipe(true);"
   }
  ]
 }
