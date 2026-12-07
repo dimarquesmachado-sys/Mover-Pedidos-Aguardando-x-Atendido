@@ -1,0 +1,236 @@
+{
+ "origem": "O 🚚 A guardar (07/12 — passo 4 do WMS: \"tudo que entra, entra numa posição\"; o dono: “Acho q praticamente todas terão q dar entrada e guardar”)",
+ "testes": [
+  "scripts/teste-galpao-entradas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a importação vira outra",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "  if (cs.some((c) => c[0] === '3')) return 'importacao';\n",
+   "para": ""
+  },
+  {
+   "nome": "e2 a compra de 2 vira outra",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "/^[12]10[12]$/",
+   "para": "/^[12]10[1]$/"
+  },
+  {
+   "nome": "e3 a devolução 410/411 vira outra",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(20[1-4]|41[01])",
+   "para": "(20[1-4])"
+  },
+  {
+   "nome": "e4 a quantidade que não é número vira 0",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "return Number.isFinite(n) && n >= 0 ? n : null;",
+   "para": "return Number.isFinite(n) && n >= 0 ? n : 0;"
+  },
+  {
+   "nome": "e5 sem a véspera na janela",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const de = dia(Date.parse(comeco + 'T12:00:00Z') - 864e5)",
+   "para": "const de = dia(Date.parse(comeco + 'T12:00:00Z'))"
+  },
+  {
+   "nome": "e6 a de antes do WMS entra",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (id && String(n.dataEmissao || '').slice(0, 10) >= comeco) achadas.set(id, n);",
+   "para": "if (id) achadas.set(id, n);"
+  },
+  {
+   "nome": "e7 sem o teto de leituras",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (parou || gastas >= teto)",
+   "para": "if (parou)"
+  },
+  {
+   "nome": "e8 lê de novo a já lida",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (ant && (Array.isArray(ant.itens) || ant.tentativas >= TENTATIVAS_MAX)) continue;",
+   "para": "if (ant && ant.tentativas >= TENTATIVAS_MAX) continue;"
+  },
+  {
+   "nome": "e9 tenta pra sempre",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (ant && (Array.isArray(ant.itens) || ant.tentativas >= TENTATIVAS_MAX)) continue;",
+   "para": "if (ant && Array.isArray(ant.itens)) continue;"
+  },
+  {
+   "nome": "e10 a de saída entra",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (String(det.tipo) !== '0') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "e11 o detalhe de outra nota vale",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (!det || String(det.id) !== id) {",
+   "para": "if (!det) {"
+  },
+  {
+   "nome": "e12 o prazo do detalhe não para",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      if (d && d.prazo) { parou = true; falhou('detalhe_prazo'); continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "e13 a lista incompleta tira a nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "else if (inteira && String(n.data_emissao || '').slice(0, 10) >= comeco && !n.fora_da_lista)",
+   "para": "else if (String(n.data_emissao || '').slice(0, 10) >= comeco && !n.fora_da_lista)"
+  },
+  {
+   "nome": "e14 a página no limite é a lista inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "        if (pag === PAGINAS_MAX) { inteira = false; resumo.lista_incompleta = 'situação ' + sit + ': mais de ' + (PAGINAS_MAX * 100) + ' notas'; }\n",
+   "para": ""
+  },
+  {
+   "nome": "e15 a que voltou não volta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (achadas.has(id)) { if (n.fora_da_lista) { delete n.fora_da_lista; } }",
+   "para": "if (achadas.has(id)) { /* nada */ }"
+  },
+  {
+   "nome": "e16 a lista mostra a cancelada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": ".filter((n) => Array.isArray(n.itens) && !n.fora_da_lista)",
+   "para": ".filter((n) => Array.isArray(n.itens))"
+  },
+  {
+   "nome": "e17 a mais velha primeiro",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "String(b.data_emissao || '').localeCompare(String(a.data_emissao || ''))",
+   "para": "String(a.data_emissao || '').localeCompare(String(b.data_emissao || ''))"
+  },
+  {
+   "nome": "e18 o arquivo ilegível vira nenhuma nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "catch (e) { if (e && e.code === 'ENOENT') return { notas: {} }; throw new Error(",
+   "para": "catch (e) { return { notas: {} }; throw new Error("
+  },
+  {
+   "nome": "e19 a nota velha fica pra sempre",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    for (const id of Object.keys(idx.notas)) { const n = idx.notas[id]; if (!n || String(n.data_emissao || '').slice(0, 10) < corte) delete idx.notas[id]; }\n",
+   "para": ""
+  },
+  {
+   "nome": "e20 o contato no arquivo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const base = { numero: curto(n.numero, 20),",
+   "para": "const base = { contato: n.contato, numero: curto(n.numero, 20),"
+  },
+  {
+   "nome": "r1 sem sessão também",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 sem esperar os 10 min",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (ultimaEm != null && t - ultimaEm < espera && t >= ultimaEm) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 sem o 1 min com nota pra próxima",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "ultimo && ultimo.ficaram_pra_proxima > 0 ? PROXIMA_MS : ATUALIZAR_MS",
+   "para": "ATUALIZAR_MS"
+  },
+  {
+   "nome": "r4 duas rodadas ao mesmo tempo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (rodando) return rodando;\n",
+   "para": ""
+  },
+  {
+   "nome": "r5 a área de defeito entra",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!def) r.push({ endereco: x.endereco, qtd: x.qtd });",
+   "para": "r.push({ endereco: x.endereco, qtd: x.qtd });"
+  },
+  {
+   "nome": "r6 sem a planta, não está",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (ep || !sku) return null;",
+   "para": "if (!sku) return null;"
+  },
+  {
+   "nome": "r7 o ehDefeito que estoura vira não é defeito",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "          if (def !== true && def !== false) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "r8 sem a foto",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "img: it.codigo ? fotoDe(it.codigo) : null",
+   "para": "img: null"
+  },
+  {
+   "nome": "p1 a data com o ano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return m ? m[3] + '/' + m[2] : '';",
+   "para": "return m ? m[3] + '/' + m[2] + '/' + m[1] : '';"
+  },
+  {
+   "nome": "p2 as peças contadas por produto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0)",
+   "para": "n.itens.reduce((s, it) => s + 1, 0)"
+  },
+  {
+   "nome": "p3 1 peças",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(pecas === 1 ? ' peça' : ' peças')",
+   "para": "' peças'"
+  },
+  {
+   "nome": "p4 o SEM GTIN como EAN",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(it.gtin && it.gtin !== 'SEM GTIN' ?",
+   "para": "(it.gtin ?"
+  },
+  {
+   "nome": "p5 sem a planta, não está",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!Array.isArray(it.onde)) return '';\n",
+   "para": "  if (!Array.isArray(it.onde)) return '<div class=\"onde\">📍 Ainda não está no WMS</div>';\n"
+  },
+  {
+   "nome": "p6 o nome sem escapar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "esc(it.descricao || it.codigo || '(sem descrição)')",
+   "para": "(it.descricao || it.codigo || '(sem descrição)')"
+  },
+  {
+   "nome": "p7 pergunta pra sempre",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "tentativas++ < 6",
+   "para": "tentativas++ < 600"
+  },
+  {
+   "nome": "p8 o Ver não fecha",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (abertas.has(id)) abertas.delete(id); else abertas.add(id);",
+   "para": "abertas.add(id);"
+  },
+  {
+   "nome": "p9 a planta sem o aviso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "dizer(r.planta_erro ? '⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.' : ''",
+   "para": "dizer(''"
+  },
+  {
+   "nome": "p10 o CFOP sumiu da outra entrada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '')",
+   "para": "''"
+  }
+ ]
+}
