@@ -1,0 +1,123 @@
+{
+ "origem": "PR da sonda da nota de compra (07/12 — passo 4 do WMS: \"tudo que entra, entra numa posição\")",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-sonda-nf-compra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 a procura aceita outro numero",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "semZeros(n.numero) === numero) : null;",
+   "para": "String(n.numero).includes(numero)) : null;"
+  },
+  {
+   "nome": "n2 le a primeira em vez da de entrada",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "(achadas.find((n) => String(n.tipo) === '0') || achadas[0])",
+   "para": "(achadas[0])"
+  },
+  {
+   "nome": "n3 o contato sai nos campos",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "const semContato = Object.assign({}, n); delete semContato.contato; delete semContato.transporte;",
+   "para": "const semContato = Object.assign({}, n);"
+  },
+  {
+   "nome": "n4 sem o id do produto",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "produto_id: p.id != null ? String(p.id) : null,",
+   "para": "produto_id: null,"
+  },
+  {
+   "nome": "n5 o codigo do produto nao vale",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "codigo: curto(it.codigo != null ? it.codigo : p.codigo, 60)",
+   "para": "codigo: curto(it.codigo, 60)"
+  },
+  {
+   "nome": "n6 o XML de fora do Bling e baixado",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "if (!host || !/(^|\\.)bling\\.com\\.br$/.test(host)) { out.lido = false; out.motivo = 'link_de_fora'; return out; }",
+   "para": ""
+  },
+  {
+   "nome": "n7 segue o redirecionamento",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "{ timeout: 15000, redirect: 'manual' }",
+   "para": "{ timeout: 15000 }"
+  },
+  {
+   "nome": "n8 pagina de login vira nota",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "if (!out.e_nfe) { out.lido = false; out.motivo = 'nao_e_nfe'; return out; }",
+   "para": ""
+  },
+  {
+   "nome": "n9 sem a quantidade tributavel",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "uTrib: curto(tag('uTrib', d), 10), qTrib: tag('qTrib', d),",
+   "para": "uTrib: null, qTrib: null,"
+  },
+  {
+   "nome": "n10 nao ve a unidade diferente",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "x.uCom.toUpperCase() !== x.uTrib.toUpperCase()",
+   "para": "false"
+  },
+  {
+   "nome": "n11 a importacao sempre nao",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "out.importacao = /<DI[\\s>]/.test(txt);",
+   "para": "out.importacao = false;"
+  },
+  {
+   "nome": "n12 as recentes sem a situacao",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "'/nfe?tipo=0&situacao=' + sit + '&dataEmissaoInicial='",
+   "para": "'/nfe?tipo=0&dataEmissaoInicial='"
+  },
+  {
+   "nome": "n13 a janela sem a vespera",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "dia(t0 - (RECENTES_DIAS + 1) * 864e5)",
+   "para": "dia(t0 - RECENTES_DIAS * 864e5)"
+  },
+  {
+   "nome": "n14 as recentes na ordem da lista",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "vistas.sort((a, b) => String(b.dataEmissao || '').localeCompare(String(a.dataEmissao || '')));",
+   "para": ""
+  },
+  {
+   "nome": "n15 a lista que falhou vira zero notas",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "if (!Array.isArray(r.d)) { out.recentes.por_situacao[sit] = { veio: false, http: r.http || 0 }; continue; }",
+   "para": "if (!Array.isArray(r.d)) { out.recentes.por_situacao[sit] = { veio: true, notas: 0 }; continue; }"
+  },
+  {
+   "nome": "n16 sem numero ainda pergunta",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "if (!numero) { out.erro = 'falta o número da nota'; return out; }",
+   "para": "if (!numero) out.erro = 'falta o número da nota';"
+  },
+  {
+   "nome": "n17 a rota sem a trava do admin",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "if (!((process.env.ADMIN_KEY && kN === process.env.ADMIN_KEY) || (sessN && ehAdmin(sessN)))) { json(res, 404, { error: 'not found' }); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "n18 a rota sem pedir o numero",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "if (!numN) { json(res, 200, { ok: false, erro: 'passe ?numero=NUMERO_DA_NOTA_DE_COMPRA' }); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "n19 o vazio vira texto vazio",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "(v == null || String(v).trim() === '' ? null :",
+   "para": "(v == null ? null :"
+  }
+ ]
+}
