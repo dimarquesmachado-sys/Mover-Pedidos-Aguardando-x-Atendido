@@ -1180,4 +1180,34 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   /* a lista fechada: não */
   assert.deepStrictEqual(err({ sku: 'KB' }).slice(0, 2), [false, 409]); }
 
+/* (Codex #1167) a recontagem SEM a 📦 numa parada que a lista já tinha (o 📍 Contar e separar não pergunta a caixa master): as peças
+   por caixa são as da contagem de agora — com as de antes, a lista via uma caixa aberta depois de pegar tudo e não fechava */
+{ const eM = GE.criar({ arquivo: path.join(dir, 'km-estoque.json') }), sM = GS.criar({ arquivo: path.join(dir, 'km-separacao.json'), estoque: eM, ehDefeito });
+  ok(eM.definir({ endereco: 'K-03-01-01', sku: 'KMX', qtd: 10, master: true, por_caixa: 10, quem: 'joao', agora: agora() }));
+  let r = ok(sM.criarLista({ pedidos: [ped(5903, [{ sku: 'KMX', qtd: 15 }])], quem: 'ana', agora: agora() }));
+  const LM = r.lista, paradas = (l) => l.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + '📦' + (p.por_caixa || '-'));
+  assert.deepStrictEqual([paradas(LM), LM.linhas[0].sem_posicao], [['K-03-01-01:10📦10'], 5], 'a caixa fechada inteira; 5 fora do WMS');
+  ok(eM.definir({ endereco: 'K-03-01-01', sku: 'KMX', qtd: 15, quem: 'ana', agora: agora() }));
+  r = ok(sM.realocar({ id: LM.id, sku: 'KMX', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.achou, paradas(r.lista)], [5, ['K-03-01-01:15📦-']], 'a parada fica com a contagem de agora (sem a 📦)');
+  r = ok(sM.bipar({ id: LM.id, endereco: 'K-03-01-01', sku: 'KMX', qtd: 15, envio: 'bip-kmx-0001', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.lista.estado, r.lista.caixas_abertas], ['concluida', 0], 'tudo pego: a lista fecha (nenhuma caixa aberta pra fechar)'); }
+
+/* (Codex #1167) A CONTAGEM COM ENVIO (a do 📍 Contar e separar): a repetição devolve a de antes e NÃO conta de novo — nem por cima do
+   que saiu da posição depois dela; o mesmo envio com outra contagem é recusado; o envio inválido também. A separação segue com o dela */
+{ const eE = GE.criar({ arquivo: path.join(dir, 'ke-estoque.json') }), conta = (o) => eE.definir(Object.assign({ endereco: 'K-04-01-01', sku: 'KE', qtd: 2, envio: 'cnt-ke-0001', quem: 'ana', agora: agora() }, o));
+  const c1 = ok(conta({}));
+  assert.deepStrictEqual([c1.repetido, eE.ondeEsta('KE').locais.map((l) => l.endereco + ':' + l.qtd)], [undefined, ['K-04-01-01:2']]);
+  ok(eE.separar({ endereco: 'K-04-01-01', sku: 'KE', qtd: 2, envio: 'sep-ke-0001', quem: 'ana', agora: agora() }));
+  const c2 = conta({});
+  assert.deepStrictEqual([c2.ok, c2.repetido, c2.item && c2.item.qtd, eE.ondeEsta('KE').locais.length], [true, true, 2, 0], 'a repetição devolve a de antes — e a posição continua vazia');
+  assert.deepStrictEqual([conta({ qtd: 3 }).erro, conta({ endereco: 'K-04-01-02' }).erro, conta({ envio: 'x' }).erro, eE.ondeEsta('KE').locais.length],
+    ['contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo', 'contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo', 'envio inválido', 0], 'outra contagem com o mesmo envio, e o envio inválido: nada');
+  assert.deepStrictEqual(ok(conta({ envio: 'cnt-ke-0002' })).item.qtd, 2, 'outro envio: outra contagem');
+  /* e o bipe de uma lista continua fora da memória curta (Codex #1137): o envio dele fica só em `separando` — a contagem com envio
+     não o leva pra lá */
+  ok(eE.separar({ endereco: 'K-04-01-01', sku: 'KE', qtd: 1, lista: 'LKE', envio: 'sep-ke-0002', quem: 'ana', agora: agora() }));
+  { const dd = JSON.parse(fs.readFileSync(path.join(dir, 'ke-estoque.json'), 'utf8'));
+    assert.deepStrictEqual([!!(dd.separando || {})['sep-ke-0002'], 'sep-ke-0002' in (dd.envios || {}), 'cnt-ke-0002' in (dd.envios || {})], [true, false, true], 'o bipe da lista em separando; a contagem na memória curta'); } }
+
 console.log('ok — separar pela posição: a peça sai como contagem da posição (foto do Bling, histórico, fora do desfazer, sem tirar duas vezes — nem depois de a contagem esquecer o envio); a lista tira de onde tem menos, fora a área de defeito e o reservado, cada pedido numa lista só; o bipe só na posição da linha; "não tem aqui" vai pra próxima e marca pra recontar; cancelar, encerrar (o que faltou volta na próxima: dos pedidos ainda na fila, o pego servindo primeiro a quem saiu, nunca o sem posição, a corrente), a 📦 caixa aberta fechada na hora (só ela ou todas da posição, as soltas na posição delas, a lista conclui depois) e o arquivo ilegível');

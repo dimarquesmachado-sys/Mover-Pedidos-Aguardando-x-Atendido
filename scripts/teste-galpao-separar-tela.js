@@ -1227,8 +1227,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tk.enter('fContQtd', '4'); await folga();
     assert.deepStrictEqual([tk.el('ctPergunta').hidden, /👤 <b>B-01-01-01 está com lucas<\/b> agora \(contando no Mapeamento\)/.test(tk.el('ctPergunta').innerHTML), tk.el('contar').hidden], [false, true, false]);
     tk.clicar({ acao: 'ct-tirar' }); await folga();
-    const cts = tk.pedidos.filter((p) => p.caminho === '/separar-contar').map((p) => p.corpo);
-    assert.deepStrictEqual(cts, [{ id: 'L1', sku: 'P3', parte: 0, codigo: 'B-01-01-01', qtd: 4 }, { id: 'L1', sku: 'P3', parte: 0, codigo: 'B-01-01-01', qtd: 4, tirar: [{ codigo: 'B-01-01-01', quem: 'lucas', empresa: 'gira' }] }]);
+    const cts = tk.pedidos.filter((p) => p.caminho === '/separar-contar').map((p) => p.corpo), semEnvio = (c) => { const o = Object.assign({}, c); delete o.envio; return o; };
+    /* (Codex #1167) o código do envio: o mesmo enquanto vai a MESMA contagem (a repetição não conta duas vezes) */
+    assert.ok(/^cnt-[a-z0-9]+-[a-z0-9]+$/.test(cts[0].envio) && cts[0].envio.length >= 8 && cts[1].envio === cts[0].envio, 'o envio da contagem: ' + JSON.stringify(cts));
+    assert.deepStrictEqual(cts.map(semEnvio), [{ id: 'L1', sku: 'P3', parte: 0, codigo: 'B-01-01-01', qtd: 4 }, { id: 'L1', sku: 'P3', parte: 0, codigo: 'B-01-01-01', qtd: 4, tirar: [{ codigo: 'B-01-01-01', quem: 'lucas', empresa: 'gira' }] }]);
     /* contou: o quadro fecha, a lista é a de agora e a tela vai pra posição contada — as peças saem bipando */
     assert.deepStrictEqual([tk.el('contar').hidden, vm.runInContext('posAtual', tk.caixa), tk.el('fPos').value, tk.el('msgBipe').textContent, tk.el('msgBipe').className, /SKU P3 <span class="sqtd">×1<\/span>/.test(tk.el('aqui').innerHTML), tk.el('linhas').innerHTML.includes('data-acao="contar"')],
       [true, 'B-01-01-01', 'B-01-01-01', '✓ Contou 4 × P3 em B-01-01-01 — agora separe daqui: bipe as peças', 'msg ok', true, false]);
@@ -1252,22 +1254,32 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tk.enter('fContQtd', '4'); await folga();
     assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgBipe').textContent, tk.el('linhas').innerHTML.includes('data-acao="contar"')], [true, 'nada de P3 está fora do WMS — a lista mudou', false]);
     vm.runInContext('mostrarLista(' + JSON.stringify(LK) + ')', tk.caixa);
-    respContar = ['sem-rede', { _st: 500, ok: false, contou: true, erro: 'a contagem gravou (4 em B-01-01-01), mas a lista não: não consegui gravar — toque em 📍 Contar de novo (só refaz a contagem)' }];
+    respContar = ['sem-rede', { _st: 500, ok: false, contou: true, erro: 'a contagem gravou (4 em B-01-01-01), mas a lista não: não consegui gravar — toque em ✓ Contei de novo (a contagem não se repete)' },
+      { ok: true, repetido: true, contou: { codigo: 'B-01-01-01', qtd: 4 }, achou: 0, sem_posicao: 1, pegar: [], lista: semExtras(LK), bling: { ok: true } }];
     tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
     tk.enter('fContPos', 'B-01-01-01'); await folga();
     tk.enter('fContQtd', '4'); await folga();
-    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgContar').textContent], [false, 'Não deu pra saber se contou (sem resposta do servidor (a internet caiu?) — tente de novo) — toque em ✓ Contei de novo (a contagem só é refeita)']);
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgContar').textContent], [false, 'Não deu pra saber se contou (sem resposta do servidor (a internet caiu?) — tente de novo) — toque em ✓ Contei de novo (se já contou, não conta duas vezes)']);
     tk.clicar({ acao: 'ct-ok' }); await folga();
-    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgContar').textContent], [false, 'a contagem gravou (4 em B-01-01-01), mas a lista não: não consegui gravar — toque em 📍 Contar de novo (só refaz a contagem)']);
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgContar').textContent], [false, 'a contagem gravou (4 em B-01-01-01), mas a lista não: não consegui gravar — toque em ✓ Contei de novo (a contagem não se repete)']);
+    /* de novo: o MESMO envio (o servidor reconhece a contagem que já foi) — e diz que não contou de novo */
+    tk.clicar({ acao: 'ct-ok' }); await folga();
+    { const ult = tk.pedidos.filter((p) => p.caminho === '/separar-contar').slice(-3).map((p) => p.corpo.envio);
+      assert.ok(ult[0] && ult[0] === ult[1] && ult[1] === ult[2] && ult[0] !== cts[0].envio, 'a mesma contagem, o mesmo envio (outra contagem, outro): ' + JSON.stringify(ult)); }
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgBipe').textContent, tk.el('msgBipe').className], [true, '✓ Contou 4 × P3 em B-01-01-01 (já tinha ido — não contou de novo)', 'msg alerta']);
     tk.clicar({ acao: 'ct-fechar' }); await folga();
     /* a lista dividida: vai a parte de quem conta */
-    respContar = [{ _st: 409, ok: false, erro: 'x' }];
+    respContar = [{ _st: 409, ok: false, erro: 'x' }, { _st: 409, ok: false, erro: 'x' }];
     vm.runInContext('parteAtual = 1; mostrarLista(' + JSON.stringify(LISTA({ a_contar: 1, partes: [{ n: 1, de: 'A-01-01-01', ate: 'A-01-01-01', quem: 'ana', posicoes: 1, a_pegar: 4, caixas_abertas: 0, a_contar: 1 }, { n: 2, de: 'B-01-01-01', ate: 'B-01-01-01', quem: null, posicoes: 1, a_pegar: 1, caixas_abertas: 0, a_contar: 0 }],
       linhas: [LISTA().linhas[0], LISTA().linhas[1], Object.assign({}, LISTA().linhas[2], { fora_por_parte: [1, 0] })].map((ln) => Object.assign({}, ln, { pegar: ln.pegar.map((p) => Object.assign({}, p, { parte: p.endereco === 'B-01-01-01' ? 2 : 1 })) })) })) + ')', tk.caixa);
     tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
     tk.enter('fContPos', 'B-01-01-01'); await folga();
     tk.enter('fContQtd', '3'); await folga();
     assert.strictEqual(tk.pedidos.filter((p) => p.caminho === '/separar-contar').slice(-1)[0].corpo.parte, 1, 'a parte 1');
+    /* outra quantidade no mesmo quadro: outra contagem, outro envio */
+    tk.el('fContQtd').value = '2'; tk.clicar({ acao: 'ct-ok' }); await folga();
+    { const ult = tk.pedidos.filter((p) => p.caminho === '/separar-contar').slice(-2).map((p) => p.corpo);
+      assert.ok(ult[1].qtd === 2 && ult[0].envio && ult[1].envio && ult[0].envio !== ult[1].envio, 'outra quantidade, outro envio: ' + JSON.stringify(ult)); }
     tk.clicar({ acao: 'ct-fechar' }); await folga(); }
   /* a 📦 caixa aberta segura o Contar (como segura o resto) */
   { const LC = LISTA({ a_contar: 1, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 2, 2), { por_caixa: 10, caixa_aberta: { tirado: 2, por_caixa: 10, soltas: [] } }), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] });

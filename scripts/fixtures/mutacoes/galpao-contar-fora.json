@@ -75,8 +75,8 @@
   {
    "nome": "k12 a mesma parada não soma",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        ja.qtd += x.qtd;\n      } else ln.pegar.push(Object.assign({ endereco: x.endereco, qtd: x.qtd }, caixasDe(x), n && parteDe(l, x.endereco) !== n ? { parte: n } : {}, { pegou: 0, falta: 0, envios: [] }));\n    }\n    ln.sem_posicao -= achou;",
-   "para": "      } else ln.pegar.push(Object.assign({ endereco: x.endereco, qtd: x.qtd }, caixasDe(x), n && parteDe(l, x.endereco) !== n ? { parte: n } : {}, { pegou: 0, falta: 0, envios: [] }));\n    }\n    ln.sem_posicao -= achou;"
+   "de": "        ja.qtd += x.qtd;\n        /* (Codex #1167) as peças por caixa",
+   "para": "        /* (Codex #1167) as peças por caixa"
   },
   {
    "nome": "k13 o fora do WMS não diminui",
@@ -311,6 +311,114 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "rotasGalpaoLocal.contarNaPosicao = (quem, corpo, posse) => atender(quem, '/localizacao-definir', 'POST', {}, corpo, posse);",
    "para": "rotasGalpaoLocal.contarNaPosicao = (quem, corpo, posse) => atender(quem, '/localizacao-ver', 'POST', {}, corpo, posse);"
+  },
+  {
+   "nome": "c1 a rota nao exige o codigo do envio",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (typeof body.envio !== 'string' || !ENVIO_RE.test(body.envio)) { json(res, 400, { ok: false, erro: 'falta o código do envio — atualize a tela' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a rota nao manda o envio pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "qtd: q, envio: body.envio, produto:",
+   "para": "qtd: q, produto:"
+  },
+  {
+   "nome": "c3 a Localizacao nao passa o envio pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));",
+   "para": "{}, contaDaPosicao));"
+  },
+  {
+   "nome": "c4 a contagem nao reconhece a repeticao (conta de novo)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (marcaC) { const rep = jaFeito(d, envioC, marcaC); if (rep) return rep.ok ? rep : { ok: false, erro: 'contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo' }; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c5 a contagem nao guarda o envio",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (marcaC) guardarEnvio(d, envioC, quando, marcaC, k, Object.assign({}, feito, { lancamento: resumoDoLancamento(linha) }));",
+   "para": "    if (marcaC) void 0;"
+  },
+  {
+   "nome": "c6 a contagem aceita envio invalido",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (envioC != null && (typeof envioC !== 'string' || !ENVIO_RE.test(envioC))) return { ok: false, erro: 'envio inválido' };\n",
+   "para": ""
+  },
+  {
+   "nome": "c7 a marca da contagem sem a quantidade (outra contagem passa por repeticao)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const marcaDaContagem = (endereco, k, q) => 'def:' + endereco + '|' + k + '|' + q;",
+   "para": "const marcaDaContagem = (endereco, k) => 'def:' + endereco + '|' + k;"
+  },
+  {
+   "nome": "c8 a marca da contagem sem a posicao",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const marcaDaContagem = (endereco, k, q) => 'def:' + endereco + '|' + k + '|' + q;",
+   "para": "const marcaDaContagem = (endereco, k, q) => 'def:' + k + '|' + q;"
+  },
+  {
+   "nome": "c9 o envio da contagem vale tambem pra separacao (o bipe quebra)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const envioC = !o[SEP] && o.envio != null && o.envio !== '' ? o.envio : null;",
+   "para": "const envioC = o.envio != null && o.envio !== '' ? o.envio : null;"
+  },
+  {
+   "nome": "c10 a parada recontada fica com as pecas por caixa de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (x.por_caixa) ja.por_caixa = x.por_caixa; else delete ja.por_caixa;\n",
+   "para": ""
+  },
+  {
+   "nome": "c11 a parada recontada sem a caixa nao perde as pecas por caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (x.por_caixa) ja.por_caixa = x.por_caixa; else delete ja.por_caixa;",
+   "para": "        if (x.por_caixa) ja.por_caixa = x.por_caixa;"
+  },
+  {
+   "nome": "c12 a tela nao troca o envio quando muda a contagem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!c0.envio || c0.mandado !== c0.pos + '|' + n) {",
+   "para": "  if (!c0.envio) {"
+  },
+  {
+   "nome": "c13 a tela troca o envio a cada envio (a repeticao conta de novo)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!c0.envio || c0.mandado !== c0.pos + '|' + n) {",
+   "para": "  if (true) {"
+  },
+  {
+   "nome": "c14 a tela nao manda o envio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "codigo: c0.pos, qtd: n, envio: c0.envio };",
+   "para": "codigo: c0.pos, qtd: n };"
+  },
+  {
+   "nome": "c15 a tela nao diz que a contagem ja tinha ido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " + (r.repetido ? ' (já tinha ido — não contou de novo)' : '');",
+   "para": ";"
+  },
+  {
+   "nome": "c16 a tela diz outra lista reservou na repeticao",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    else if (!r.repetido) aviso += ' — mas outra lista já reservou",
+   "para": "    else aviso += ' — mas outra lista já reservou"
+  },
+  {
+   "nome": "c17 a rota nao diz que a contagem ja tinha ido",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": ", c.repetido ? { repetido: true } : {}));",
+   "para": "));"
+  },
+  {
+   "nome": "c18 a contagem repetida com outra quantidade sai como erro do servidor (500)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (rep) return rep.ok ? rep : { ok: false, erro: 'contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo' }; }",
+   "para": "if (rep) return rep; }"
   }
  ]
 }

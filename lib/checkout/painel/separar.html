@@ -1087,13 +1087,13 @@ async function fecharLista(como){
    qual é; na área de defeito, não); 2) quantas peças dele tem ali, TODAS — a contagem do 📍 Mapeamento (a posição fica contada) — e
    a lista manda separar dali (lib/galpao-separacao › realocar): a tela vai pra posição e as peças saem bipando, como o resto. A 📦
    caixa master não é perguntada aqui: a posição fica na ⏳ Caixa master pendente (quem confere diz depois) ═══ */
-let ct = null;   /* { chave, sku, lista, passo: 'pos' | 'qtd', pos, ja, tirar } — o que está sendo contado */
+let ct = null;   /* { chave, sku, lista, passo: 'pos' | 'qtd', pos, ja, tirar, envio, mandado } — o que está sendo contado */
 function abrirContar(ln){
   if (!listaAtual || !listaAtual.aberta || ocupado || !contavel(ln)) return;
   if (segurarNaCaixa()) return;
   const q = foraDe(listaAtual, ln, parteAtual);
   if (!q) return;
-  ct = { chave: ln.chave, sku: ln.sku, lista: listaAtual.id, passo: 'pos', pos: null, ja: null, tirar: null };
+  ct = { chave: ln.chave, sku: ln.sku, lista: listaAtual.id, passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null };
   const loc = extraDe(ln).loc_bling;
   $('ctSub').innerHTML = '<b>' + esc(ln.descricao || ln.sku) + '</b><br>SKU <b>' + esc(ln.sku) + '</b> · ' + q + ' pra separar' + (loc ? ' · no Bling: <b>' + esc(loc) + '</b>' : '');
   $('fContPos').value = ''; $('fContQtd').value = '';
@@ -1145,7 +1145,10 @@ async function contarEnviar(tirarPessoa){
   const v = String($('fContQtd').value || '').trim();
   if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('msgContar', 'conte as peças de ' + ct.sku + ' em ' + ct.pos + ' e digite quantas (pelo menos 1 — não está aqui? ↩ Outra posição)', 'erro'); $('fContQtd').select(); return; }
   const c0 = ct, n = Number(v);
-  const corpo = { id: c0.lista, sku: c0.sku, parte: parteAtual || 0, codigo: c0.pos, qtd: n };
+  /* (Codex #1167) o código deste envio: o mesmo enquanto se manda a MESMA contagem (a posição e quantas) — a repetição da resposta
+     perdida não conta outra vez por cima do que já saiu da posição; outra posição ou outra quantidade é outra contagem */
+  if (!c0.envio || c0.mandado !== c0.pos + '|' + n) { c0.envio = 'cnt-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); c0.mandado = c0.pos + '|' + n; }
+  const corpo = { id: c0.lista, sku: c0.sku, parte: parteAtual || 0, codigo: c0.pos, qtd: n, envio: c0.envio };
   if (tirarPessoa === true && c0.tirar) corpo.tirar = c0.tirar;
   ocupado = true;
   dizer('msgContar', 'contando…');
@@ -1156,11 +1159,11 @@ async function contarEnviar(tirarPessoa){
     fecharContar();
     if (!listaAtual || listaAtual.id !== c0.lista) return;
     mostrarLista(r.lista);
-    let aviso = '✓ Contou ' + n + ' × ' + c0.sku + ' em ' + pos;
+    let aviso = '✓ Contou ' + n + ' × ' + c0.sku + ' em ' + pos + (r.repetido ? ' (já tinha ido — não contou de novo)' : '');
     const aqui = r.achou > 0 && listaAtual.aberta && !$('bipe').hidden && !caixaPendente() && !travaDoSemResposta() ? daPosicao(pos).find((y) => y.ln.chave === c0.chave) : null;
     if (aqui) { vezPos++; posAtual = pos; $('fPos').value = pos; mostrarPosicao(); aviso += ' — agora separe daqui: bipe as peças'; }
     else if (r.achou > 0) aviso += ' — separe de: ' + (r.pegar || []).map((x) => x.endereco + ' (' + x.qtd + ')').join(', ');
-    else aviso += ' — mas outra lista já reservou essas peças: o que falta continua fora do WMS';
+    else if (!r.repetido) aviso += ' — mas outra lista já reservou essas peças: o que falta continua fora do WMS';
     if (r.achou > 0 && r.sem_posicao > 0) aviso += ' · ' + r.sem_posicao + ' ainda fora do WMS (conte onde estão)';
     if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     dizer('msgBipe', aviso, r.achou > 0 && !(r.bling && r.bling.ok === false) ? 'ok' : 'alerta');
@@ -1178,7 +1181,7 @@ async function contarEnviar(tirarPessoa){
     }
     if (j.nada) { fecharContar(); if (j.lista && listaAtual && listaAtual.id === c0.lista) mostrarLista(j.lista); dizer('msgBipe', e.message, 'alerta'); return; }   /* (a lista mudou: o fora do WMS já foi) */
     const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
-    dizer('msgContar', semSaber && !j.contou ? 'Não deu pra saber se contou (' + e.message + ') — toque em ✓ Contei de novo (a contagem só é refeita)' : e.message, 'erro');
+    dizer('msgContar', semSaber && !j.contou ? 'Não deu pra saber se contou (' + e.message + ') — toque em ✓ Contei de novo (se já contou, não conta duas vezes)' : e.message, 'erro');
   } finally { ocupado = false; }
 }
 

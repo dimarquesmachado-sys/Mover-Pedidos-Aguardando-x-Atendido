@@ -424,7 +424,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     let quebrar = null;   /* (a lista que não grava depois da contagem) */
     let foraDaPlanta = null;   /* (a posição que saiu da planta — o A-01-02-02 é área de defeito desde a seção H) */
     const kk = empresa('kk', { posicaoNaPlanta: (c) => (c === foraDaPlanta ? { existe: false, erro: c + ' saiu da planta' } : { existe: true }),
-      contarNaPosicao: async (quem, corpo, posse) => { contou.push({ quem, corpo, posse }); const r = await L.contarNaPosicao(quem, corpo, posse); if (quebrar) quebrar(); return r; } });
+      contarNaPosicao: async (quem, corpo, posse) => { const r = await L.contarNaPosicao(quem, corpo, posse); contou.push({ quem, corpo, posse, r }); if (quebrar) quebrar(); return r; } });
     kk.contar('A-01-01-01', 'KA', 1);
     kk.setPedidos([{ id: 9801, numero: '801', marketplace: 'ml', itens: [{ sku: 'KA', ean: '7898888888888', descricao: 'Disco KA', qtd: 3 }, { sku: 'KM', descricao: 'Metro', qtd: 1.5 }] }]);
     let x = await kk.pedir('POST', '/separar-criar', {});
@@ -432,10 +432,10 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual([x.st, LK.a_pegar, LK.a_contar, LK.linhas.map((l) => l.sku + ':' + l.sem_posicao)], [200, 1, 2, ['KA:2', 'KM:1.5']]);
     x = await kk.pedir('GET', '/separar-listas');
     assert.deepStrictEqual([x.corpo.listas[0].a_pegar, x.corpo.listas[0].a_contar], [1, 2], 'no resumo das listas: o fora do WMS pra contar');
-    const ct = (o, op) => kk.pedir('POST', '/separar-contar', Object.assign({ id: LK.id, sku: 'KA', codigo: 'A-01-01-02', qtd: 5 }, o), op);
+    const ct = (o, op) => kk.pedir('POST', '/separar-contar', Object.assign({ id: LK.id, sku: 'KA', codigo: 'A-01-01-02', qtd: 5, envio: 'cnt-kk-ka-0001' }, o), op);
     /* o que é recusado ANTES de contar: nada é contado */
     const recusas = [];
-    for (const o of [{ codigo: 'Z-99' }, { codigo: 'A-02-01-01' }, { id: 'nao-existe' }, { sku: 'NADA' }, { sku: 'KM' }, { qtd: 0 }, { qtd: 'x' }, { qtd: 1.5 }, { qtd: '' }]) { x = await ct(o); recusas.push(x.st); }
+    for (const o of [{ codigo: 'Z-99' }, { codigo: 'A-02-01-01' }, { id: 'nao-existe' }, { sku: 'NADA' }, { sku: 'KM' }, { qtd: 0 }, { qtd: 'x' }, { qtd: 1.5 }, { qtd: '' }, { envio: '' }, { envio: 'curto' }, { envio: 12345678 }]) { x = await ct(o); recusas.push(x.st); }
     foraDaPlanta = 'A-01-02-01';
     try { x = await ct({ codigo: 'A-01-02-01' }); } finally { foraDaPlanta = null; }
     assert.deepStrictEqual([x.st, x.corpo.fora, x.corpo.erro, contou.length], [400, true, 'A-01-02-01 saiu da planta', 0], 'fora da planta: nada contado');
@@ -443,8 +443,10 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     x = await ct({ codigo: 'A-01-02-01' });
     defeitos.delete('A-01-02-01');
     assert.deepStrictEqual([recusas, x.st, x.corpo.defeito, x.corpo.erro, contou.length, kk.onde('KA')],
-      [[400, 400, 404, 400, 400, 400, 400, 400, 400], 400, true, 'A-01-02-01 é área de defeito — conte KA onde está o estoque bom', 0, 'A-01-01-01:1'],
-      'a etiqueta, a lista, o produto, o quebrado, fora da planta, a quantidade e a área de defeito: nada contado');
+      [[400, 400, 404, 400, 400, 400, 400, 400, 400, 400, 400, 400], 400, true, 'A-01-02-01 é área de defeito — conte KA onde está o estoque bom', 0, 'A-01-01-01:1'],
+      'a etiqueta, a lista, o produto, o quebrado, fora da planta, a quantidade, o envio e a área de defeito: nada contado');
+    x = await ct({ envio: undefined });
+    assert.deepStrictEqual([x.st, x.corpo.erro, contou.length], [400, 'falta o código do envio — atualize a tela', 0], 'sem o código do envio: nada contado');
     x = await ct({ qtd: 0 });
     assert.strictEqual(x.corpo.erro, 'quantas peças de KA tem em A-01-01-02? (número inteiro, pelo menos 1 — não está aí: procure onde ele está)');
     /* a posição com outra pessoa contando no Mapeamento: pergunta (nada contado); confirmando, ela sai e a contagem vai */
@@ -457,7 +459,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual([x.corpo.contou, x.corpo.achou, x.corpo.sem_posicao, x.corpo.pegar, x.corpo.lista.a_pegar, x.corpo.lista.a_contar, kk.onde('KA')],
       [{ codigo: 'A-01-01-02', qtd: 5 }, 2, 0, [{ endereco: 'A-01-01-02', qtd: 2 }], 3, 0, 'A-01-01-01:1 A-01-01-02:5'], 'contou as 5; a lista manda separar 2 dali');
     assert.deepStrictEqual([contou.length, contou[0].quem, contou[0].corpo, contou[0].posse], [1, 'ana',
-      { codigo: 'A-01-01-02', sku: 'KA', qtd: 5, produto: { nome: 'Disco KA', ean: '7898888888888', img: null } }, { codigos: ['A-01-01-02'], empresa: 'kk', quem: 'ana' }], 'a contagem da Localização, com a posse');
+      { codigo: 'A-01-01-02', sku: 'KA', qtd: 5, envio: 'cnt-kk-ka-0001', produto: { nome: 'Disco KA', ean: '7898888888888', img: null } }, { codigos: ['A-01-01-02'], empresa: 'kk', quem: 'ana' }], 'a contagem da Localização, com a posse (e o envio)');
     assert.deepStrictEqual([Pres.estou({ codigo: 'A-01-01-02', quem: 'lucas', empresa: 'kk', agora: relogio }).tirado_por, x.corpo.bling && x.corpo.bling.ok, subiu.map((y) => y[0])], ['ana', true, ['KA']], 'o Lucas saiu; a localização no Bling subiu');
     Pres._zerar();   /* (o `estou` acima pôs o Lucas de volta na posição) */
     { const it = GE.criar({ arquivo: path.join(dirK, 'galpao-estoque.json') }).ondeEsta('KA').locais.find((l) => l.endereco === 'A-01-01-02');
@@ -472,23 +474,41 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     { const kx = empresa('kx', { contarNaPosicao: async () => ({ st: 409, corpo: { ok: false, travado: true, erro: 'a aprovação está lançando esse produto agora' } }) });
       kx.setPedidos([{ id: 9802, numero: '802', marketplace: 'ml', itens: [{ sku: 'KB', qtd: 1 }] }]);
       const LX = (await kx.pedir('POST', '/separar-criar', {})).corpo.lista;
-      x = await kx.pedir('POST', '/separar-contar', { id: LX.id, sku: 'KB', codigo: 'A-01-01-02', qtd: 1 });
+      x = await kx.pedir('POST', '/separar-contar', { id: LX.id, sku: 'KB', codigo: 'A-01-01-02', qtd: 1, envio: 'cnt-kx-kb-0001' });
       assert.deepStrictEqual([x.st, x.corpo.ok, x.corpo.travado, x.corpo.erro, (await kx.pedir('GET', '/separar-lista?id=' + LX.id)).corpo.lista.a_contar], [409, false, true, 'não contou: a aprovação está lançando esse produto agora', 1]);
       /* e a que não responde */
       const ky = empresa('ky', { contarNaPosicao: async () => { throw new Error('caiu'); } });
       ky.setPedidos([{ id: 9803, numero: '803', marketplace: 'ml', itens: [{ sku: 'KB', qtd: 1 }] }]);
       const LY = (await ky.pedir('POST', '/separar-criar', {})).corpo.lista;
-      x = await ky.pedir('POST', '/separar-contar', { id: LY.id, sku: 'KB', codigo: 'A-01-01-02', qtd: 1 });
+      x = await ky.pedir('POST', '/separar-contar', { id: LY.id, sku: 'KB', codigo: 'A-01-01-02', qtd: 1, envio: 'cnt-ky-kb-0001' });
       assert.deepStrictEqual([x.st, x.corpo.erro], [500, 'não contou: a contagem não respondeu: caiu']); }
-    /* contou e a lista não gravou: o erro diz que a contagem foi (contar de novo só refaz ela) */
+    /* contou e a lista não gravou: o erro diz que a contagem foi; de novo (o mesmo envio), a contagem não se repete e a lista grava */
     kk.setPedidos([{ id: 9804, numero: '804', marketplace: 'ml', itens: [{ sku: 'KC', qtd: 2 }] }]);
     const LC = (await kk.pedir('POST', '/separar-criar', {})).corpo.lista, arqSep = path.join(tmp, 'kk', 'galpao-separacao.json'), bom = fs.readFileSync(arqSep, 'utf8');
     quebrar = () => fs.writeFileSync(arqSep, '{ quebrado');
-    try { x = await kk.pedir('POST', '/separar-contar', { id: LC.id, sku: 'KC', codigo: 'A-01-02-01', qtd: 2 }); } finally { quebrar = null; fs.writeFileSync(arqSep, bom); }
-    assert.deepStrictEqual([x.st, x.corpo.contou, /^a contagem gravou \(2 em A-01-02-01\), mas a lista não: não consegui ler as listas de separação/.test(x.corpo.erro), kk.onde('KC')], [500, true, true, 'A-01-02-01:2'], JSON.stringify(x.corpo));
+    const doKC = { id: LC.id, sku: 'KC', codigo: 'A-01-02-01', qtd: 2, envio: 'cnt-kk-kc-0001' };
+    try { x = await kk.pedir('POST', '/separar-contar', doKC); } finally { quebrar = null; fs.writeFileSync(arqSep, bom); }
+    assert.deepStrictEqual([x.st, x.corpo.contou, /^a contagem gravou \(2 em A-01-02-01\), mas a lista não: não consegui ler as listas de separação.* — toque em ✓ Contei de novo \(a contagem não se repete\)$/.test(x.corpo.erro), kk.onde('KC')], [500, true, true, 'A-01-02-01:2'], JSON.stringify(x.corpo));
+    x = await kk.pedir('POST', '/separar-contar', doKC);
+    assert.deepStrictEqual([x.st, x.corpo.achou, x.corpo.repetido, contou[contou.length - 1].r.corpo.repetido, kk.onde('KC')], [200, 2, true, true, 'A-01-02-01:2'], 'de novo: a lista gravou, a contagem não se repetiu: ' + JSON.stringify(x.corpo));
+    /* (Codex #1167) A RESPOSTA PERDIDA, mandada de novo (o mesmo envio), NÃO CONTA OUTRA VEZ. O caso: o pedido precisa de 5, contou 2
+       (o resto continua fora do WMS), alguém separou as 2 — a repetição punha as 2 de volta na posição e a lista mandava pegar de novo */
+    kk.setPedidos([{ id: 9805, numero: '805', marketplace: 'ml', itens: [{ sku: 'KD', qtd: 5 }] }]);
+    const LD = (await kk.pedir('POST', '/separar-criar', {})).corpo.lista, doKD = { id: LD.id, sku: 'KD', codigo: 'A-01-01-01', qtd: 2, envio: 'cnt-kk-kd-0001' };
+    x = await kk.pedir('POST', '/separar-contar', doKD);
+    assert.deepStrictEqual([x.st, x.corpo.achou, x.corpo.sem_posicao, x.corpo.repetido, kk.onde('KD')], [200, 2, 3, undefined, 'A-01-01-01:2'], JSON.stringify(x.corpo));
+    x = await kk.pedir('POST', '/separar-bipar', { id: LD.id, endereco: 'A-01-01-01', sku: 'KD', lido: 'KD', qtd: 2, envio: 'bip-kk-kd-0001' });
+    assert.deepStrictEqual([x.st, kk.onde('KD')], [200, ''], JSON.stringify(x.corpo));
+    const nCont = contou.length;
+    x = await kk.pedir('POST', '/separar-contar', doKD);
+    assert.deepStrictEqual([x.st, x.corpo.repetido, x.corpo.achou, x.corpo.lista.a_contar, x.corpo.lista.a_pegar, kk.onde('KD'), contou.length - nCont, contou[contou.length - 1].r.corpo.repetido],
+      [200, true, 0, 3, 0, '', 1, true], 'a repetição não contou de novo (nada voltou pra posição, a lista não manda pegar de novo): ' + JSON.stringify(x.corpo));
+    /* o mesmo envio com outra quantidade é outra contagem: recusado (a tela manda outro envio) */
+    x = await kk.pedir('POST', '/separar-contar', Object.assign({}, doKD, { qtd: 3 }));
+    assert.deepStrictEqual([x.st, x.corpo.erro, kk.onde('KD')], [400, 'não contou: contagem inválida: este envio já foi usado em outra contagem — feche o quadro e conte de novo', ''], JSON.stringify(x.corpo));
     /* a planta que não lê: parado */
     const kz = empresa('kz', { erroDaPlanta: () => 'ilegível' });
-    x = await kz.pedir('POST', '/separar-contar', { id: 'x', sku: 'KA', codigo: 'A-01-01-02', qtd: 1 });
+    x = await kz.pedir('POST', '/separar-contar', { id: 'x', sku: 'KA', codigo: 'A-01-01-02', qtd: 1, envio: 'cnt-kz-ka-0001' });
     assert.deepStrictEqual([x.st, x.corpo.planta], [409, true]);
     Pres._zerar(); }
 

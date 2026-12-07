@@ -82,8 +82,8 @@
   {
    "nome": "r2 a rota não passa o acima",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, conta, agora: agora(), acima, master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }, contaDaPosicao));",
-   "para": "quem, conta, agora: agora(), master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }, contaDaPosicao));"
+   "de": "quem, conta, agora: agora(), acima, master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }, body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));",
+   "para": "quem, conta, agora: agora(), master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa }, body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));"
   },
   {
    "nome": "l1 o Lançar não pergunta",
