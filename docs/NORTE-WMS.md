@@ -124,6 +124,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   lista manda separar dali (`lib/galpao-separacao` › realocar), bipando como o resto. A lista só fecha com ele contado e separado
   (a quantidade quebrada e o sem SKU continuam como antes), e encerrada, o que dele faltou volta na próxima — muda o "não volta"
   de 06/12. A 📦 caixa master não é perguntada nessa contagem: a posição cai na ⏳ Caixa master pendente.
+- 07/12 — **o 📍 Pela posição dentro do checkout**: "se eu clico na 3a opção PELA POSIÇÃO, meio q abre OUTRA página. deveria
+  ficar tudo visível ali mesmo, sem levar pra outra URL"; "o ideal é q no checkout offline, qdo clicasse lá em SEPARAR, mostrasse
+  Pela Posição de primeira também, q ele fosse tb o 1o dos botões". O 📋 Separar do checkout abre a gaveta na aba 📍 Pela posição
+  (a primeira), com a tela de separar de verdade num quadro (`painel-separacao-wms.js` › verSepPos; a tela se vê num quadro e
+  some com a barra do WMS). O 📦 Por produto e o 🧾 Por pedido continuam a consulta.
 
 ## Passos 1+2 — o desenho
 

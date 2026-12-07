@@ -158,14 +158,14 @@
   {
    "nome": "w26 o 📋 Separar continua abrindo a gaveta",
    "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
-   "de": "  if (bt) { bt.onclick = () => { location.href = '{{PREFIXO}}/separar'; }; bt.title",
+   "de": "  if (bt) { bt.onclick = () => abrirSepPos(); bt.title",
    "para": "  if (bt) { bt.title"
   },
   {
-   "nome": "w27 o 📋 Separar vai pra outra tela",
+   "nome": "w27 o 📋 Separar abre a consulta, não a aba da posição",
    "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
-   "de": "location.href = '{{PREFIXO}}/separar';",
-   "para": "location.href = '{{PREFIXO}}/localizacao';"
+   "de": "bt.onclick = () => abrirSepPos();",
+   "para": "bt.onclick = () => abrirSeparacao();"
   },
   {
    "nome": "w28 procura o botão errado",
@@ -194,8 +194,8 @@
   {
    "nome": "w32 a gaveta abre na hora (antes do script inteiro)",
    "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
-   "de": "setTimeout(() => abrirSeparacao(), 0);",
-   "para": "abrirSeparacao();"
+   "de": "setTimeout(() => { verSepPos(false); abrirSeparacao(); }, 0);",
+   "para": "verSepPos(false); abrirSeparacao();"
   },
   {
    "nome": "w33 o título de antes",

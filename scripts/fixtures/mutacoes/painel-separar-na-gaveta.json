@@ -1,0 +1,147 @@
+{
+ "origem": "O 📍 Pela posição dentro da gaveta do 📋 Separar do checkout, como primeira aba (07/12 — o dono: \"deveria ficar tudo visível ali mesmo, sem levar pra outra URL\"; \"mostrasse Pela Posição de primeira também, q ele fosse tb o 1o dos botões\")",
+ "testes": [
+  "scripts/teste-painel-separacao-wms.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o 📋 Separar vai pra outra página",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "if (bt) { bt.onclick = () => abrirSepPos();",
+   "para": "if (bt) { bt.onclick = () => { location.href = '{{PREFIXO}}/separar'; };"
+  },
+  {
+   "nome": "g2 o quadro sem a câmera",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "    q.setAttribute('allow', 'camera');   /* (a câmera do celular como leitor, como na tela) */\n",
+   "para": ""
+  },
+  {
+   "nome": "g3 o quadro nasce toda vez",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (sim && !q) {",
+   "para": "  if (sim) {"
+  },
+  {
+   "nome": "g4 abrir de novo não recarrega as listas",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  } else if (sim) atualizarListasDoQuadro(q);",
+   "para": "  }"
+  },
+  {
+   "nome": "g5 recarrega as listas com a lista aberta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (!c || c.hidden || typeof w.carregarListas !== 'function') return;",
+   "para": "  if (!c || typeof w.carregarListas !== 'function') return;"
+  },
+  {
+   "nome": "g6 a consulta fica à vista com o quadro",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "if (el) el.style.display = sim ? 'none' : '';",
+   "para": "if (el) el.style.display = '';"
+  },
+  {
+   "nome": "g7 a aba do 📍 não acende",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (p) p.classList.toggle('on', !!sim);\n",
+   "para": ""
+  },
+  {
+   "nome": "g8 as abas da consulta continuam acesas",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (sim) for (const id of ['svProd', 'svPed']) { const b = document.getElementById(id); if (b) b.classList.remove('on'); }\n",
+   "para": ""
+  },
+  {
+   "nome": "g9 o quadro não sai da frente da consulta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (q) q.style.display = sim ? '' : 'none';",
+   "para": "  if (q) q.style.display = '';"
+  },
+  {
+   "nome": "g10 o 📍 vai pra outra página",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "(ev) => { ev.preventDefault(); verSepPos(true); });",
+   "para": "(ev) => { verSepPos(true); });"
+  },
+  {
+   "nome": "g11 as abas da consulta não tiram o quadro",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  for (const id of ['svProd', 'svPed']) { const b = document.getElementById(id); if (b) b.addEventListener('click', () => verSepPos(false)); }\n",
+   "para": ""
+  },
+  {
+   "nome": "g12 o #separacao abre a consulta atrás do quadro",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "setTimeout(() => { verSepPos(false); abrirSeparacao(); }, 0);",
+   "para": "setTimeout(() => { abrirSeparacao(); }, 0);"
+  },
+  {
+   "nome": "g13 o quadro sem o lugar dele na gaveta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "#sep .sepquadro{flex:1;min-height:0;width:100%;border:0;display:block;background:var(--bg)}",
+   "para": ""
+  },
+  {
+   "nome": "g14 o quadro na AMB",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (!WMS_LIGADO || !sep) return;",
+   "para": "  if (!sep) return;"
+  },
+  {
+   "nome": "g15 a gaveta não abre",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "function abrirSepPos(){ document.getElementById('sep').classList.add('on'); document.getElementById('sepback').classList.add('on'); verSepPos(true); }",
+   "para": "function abrirSepPos(){ verSepPos(true); }"
+  },
+  {
+   "nome": "e1 num quadro, com a barra do WMS",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (window.self !== window.top) document.documentElement.classList.add('embutido');",
+   "para": "if (false) document.documentElement.classList.add('embutido');"
+  },
+  {
+   "nome": "e2 embutida, a barra de cima fica",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  html.embutido .top,html.embutido .consulta{display:none}",
+   "para": "  html.embutido .consulta{display:none}"
+  },
+  {
+   "nome": "e3 o 📍 Pela posição por último",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    <a class=\"svbtn\" id=\"svPos\" href=\"{{PREFIXO}}/separar\" style=\"display:none;text-align:center;text-decoration:none\" title=\"A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)\">📍 Pela posição</a>\n    <button class=\"svbtn on\" id=\"svProd\" onclick=\"setSepView('produto')\">📦 Por produto</button>\n    <button class=\"svbtn\" id=\"svPed\" onclick=\"setSepView('pedido')\">🧾 Por pedido</button>\n",
+   "para": "    <button class=\"svbtn on\" id=\"svProd\" onclick=\"setSepView('produto')\">📦 Por produto</button>\n    <button class=\"svbtn\" id=\"svPed\" onclick=\"setSepView('pedido')\">🧾 Por pedido</button>\n    <a class=\"svbtn\" id=\"svPos\" href=\"{{PREFIXO}}/separar\" style=\"display:none;text-align:center;text-decoration:none\" title=\"A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)\">📍 Pela posição</a>\n"
+  },
+  {
+   "nome": "g16 a camera do quadro segue ligada na aba da consulta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (q && !sim) fecharCameraDoQuadro();\n",
+   "para": ""
+  },
+  {
+   "nome": "g17 a camera do quadro segue ligada com a gaveta fechada",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  for (const x of [document.getElementById('sepback'), document.querySelector('#sep .sepx')]) if (x) x.addEventListener('click', fecharCameraDoQuadro);",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "g18 o 📍 Pela posicao fecha a camera",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (q && !sim) fecharCameraDoQuadro();",
+   "para": "  if (q) fecharCameraDoQuadro();"
+  },
+  {
+   "nome": "g19 o quadro ainda carregando estoura o fechar da gaveta",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  try { const w = q && q.contentWindow; if (w && typeof w.fecharCamera === 'function') w.fecharCamera(); } catch (e) { /* (o quadro ainda carregando) */ }",
+   "para": "  { const w = q && q.contentWindow; if (w && typeof w.fecharCamera === 'function') w.fecharCamera(); }"
+  },
+  {
+   "nome": "g20 o foco do bipe do checkout e puxado com a gaveta aberta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(modalAberto() || $('sep').classList.contains('on')) return;",
+   "para": "  if(modalAberto()) return;"
+  }
+ ]
+}

@@ -468,9 +468,9 @@
   </div>
   <div class="sepchips" id="sepChips"></div>
   <div class="sepviews">
+    <a class="svbtn" id="svPos" href="{{PREFIXO}}/separar" style="display:none;text-align:center;text-decoration:none" title="A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)">📍 Pela posição</a>
     <button class="svbtn on" id="svProd" onclick="setSepView('produto')">📦 Por produto</button>
     <button class="svbtn" id="svPed" onclick="setSepView('pedido')">🧾 Por pedido</button>
-    <a class="svbtn" id="svPos" href="{{PREFIXO}}/separar" style="display:none;text-align:center;text-decoration:none" title="A lista diz de qual posição tirar cada peça; bipa a posição e depois o produto (05/12)">📍 Pela posição</a>
   </div>
   <div class="sepinfo" id="sepInfo">carregando…</div>
   <div class="seplist" id="sepList"></div>
@@ -2974,7 +2974,7 @@ function imprimirSepPedido(){
 // se um diálogo está aberto, se você já está em qualquer campo, ou se está selecionando texto.
 setInterval(()=>{
   if(!pedidoAtual) return;                                          // fora de um pedido (ex: login, lista) → não toca no foco
-  if(modalAberto()) return;                                         // diálogo de confirmação aberto
+  if(modalAberto() || $('sep').classList.contains('on')) return;   // diálogo aberto, ou a gaveta do 📋 Separar (07/12, Codex #1169: o bipe da separação no quadro dela)
   const ae = document.activeElement;
   if(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;    // já está digitando em algum campo → não rouba
   const sel = window.getSelection && window.getSelection().toString();

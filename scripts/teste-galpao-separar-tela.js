@@ -55,6 +55,16 @@ assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /a marca da e
   assert.strictEqual(A.TELAS.find((t) => t[0] === 'separar')[2], '/separar');
   assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/separar'], '📦 Separar pela posição', 'a sessão que caiu abre a tela de entrar'); }
 
+/* (07/12) NUM QUADRO — a gaveta do 📋 Separar do checkout (painel-separacao-wms.js): a página se vê num quadro e some com a barra de
+   cima (o nome, os atalhos do WMS, o 🚪 Sair) e o 🔎 da consulta; aberta sozinha, como sempre */
+{ const s0 = HTML.slice(HTML.indexOf('<script>/* (07/12) num quadro'), HTML.indexOf('</script>', HTML.indexOf('<script>/* (07/12) num quadro')));
+  assert.ok(s0.length > 20 && HTML.indexOf('<script>/* (07/12) num quadro') < HTML.indexOf('<style>'), 'no <head>, antes do estilo (a barra não pisca)');
+  for (const [dentro, quer] of [[true, ['embutido']], [false, []]]) {
+    const cls = [], w = {}, ctx = { window: Object.assign(w, { self: w, top: dentro ? {} : w }), document: { documentElement: { classList: { add: (c) => cls.push(c) } } } };
+    vm.runInNewContext(s0.replace('<script>', ''), ctx);
+    assert.deepStrictEqual(cls, quer, dentro ? 'num quadro: embutido' : 'sozinha: nada muda'); }
+  assert.ok(HTML.includes('html.embutido .top,html.embutido .consulta{display:none}'), 'embutida: sem a barra de cima e sem o 🔎'); }
+
 /* ═══ o documento de mentira ═══ */
 const BLOCOS = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 class El {
@@ -859,6 +869,9 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const P = require('../lib/checkout/painel/painel-galpao');
     const h = P.renderizar(marca), hAmb = P.renderizar(marca, { galpao: false });
     assert.ok(h.includes('<a class="svbtn" id="svPos" href="' + marca.PREFIXO + '/separar" style="display:none;') && h.includes('const WMS_LIGADO = true;'), 'o 📍 Pela posição na gaveta da separação');
+    /* (07/12, o dono: "q ele fosse tb o 1o dos botões") a primeira aba */
+    { const i = h.indexOf('<div class="sepviews">'), f = h.indexOf('</div>', i), abas = h.slice(i, f);
+      assert.ok(i > 0 && f > i && abas.indexOf('id="svPos"') >= 0 && abas.indexOf('id="svPos"') < abas.indexOf('id="svProd"') && abas.indexOf('id="svProd"') < abas.indexOf('id="svPed"'), '📍 Pela posição, 📦 Por produto, 🧾 Por pedido'); }
     const js = "if (WMS_LIGADO && document.getElementById('svPos')) document.getElementById('svPos').style.display = '';";
     for (const [x, lig] of [[h, true], [hAmb, false]]) {
       const a = { style: { display: 'none' } };
