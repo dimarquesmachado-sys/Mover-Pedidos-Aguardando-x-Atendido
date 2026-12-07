@@ -1,0 +1,87 @@
+{
+ "origem": "PR das fotos do dashboard — a foto achada é conferida de novo no Bling passados 15 dias (caso CM5 da AMB, 07/12)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-rota-produto-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a foto achada volta a valer pra sempre (nunca vai pra fila de conferir)",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (c && c.img) { fotos[sk] = c.img; if (!(c.ts_img && (Date.now() - c.ts_img) < FOTO_VALE)) velhas.push(sk); }",
+   "para": "if (c && c.img) { fotos[sk] = c.img; }"
+  },
+  {
+   "nome": "v2 so a foto SEM carimbo e conferida (a de carimbo velho nao)",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (c && c.img) { fotos[sk] = c.img; if (!(c.ts_img && (Date.now() - c.ts_img) < FOTO_VALE)) velhas.push(sk); }",
+   "para": "if (c && c.img) { fotos[sk] = c.img; if (!c.ts_img) velhas.push(sk); }"
+  },
+  {
+   "nome": "v3 a foto sem carimbo nunca e conferida (NaN no prazo)",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (c && c.img) { fotos[sk] = c.img; if (!(c.ts_img && (Date.now() - c.ts_img) < FOTO_VALE)) velhas.push(sk); }",
+   "para": "if (c && c.img) { fotos[sk] = c.img; if ((Date.now() - c.ts_img) >= FOTO_VALE) velhas.push(sk); }"
+  },
+  {
+   "nome": "v4 toda foto achada vai ao Bling a cada chamada",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (c && c.img) { fotos[sk] = c.img; if (!(c.ts_img && (Date.now() - c.ts_img) < FOTO_VALE)) velhas.push(sk); }",
+   "para": "if (c && c.img) { fotos[sk] = c.img; velhas.push(sk); }"
+  },
+  {
+   "nome": "v5 o prazo vira 30 dias",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const FOTO_VALE = 15 * 86400000;",
+   "para": "const FOTO_VALE = 30 * 86400000;"
+  },
+  {
+   "nome": "v6 o prazo vira 1 minuto",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const FOTO_VALE = 15 * 86400000;",
+   "para": "const FOTO_VALE = 60 * 1000;"
+  },
+  {
+   "nome": "v7 a fila deixa as velhas de fora",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "for (const sk of faltando.concat(velhas).slice(0, 16)) {",
+   "para": "for (const sk of faltando.slice(0, 16)) {"
+  },
+  {
+   "nome": "v8 as velhas passam na frente de quem nao tem foto",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "for (const sk of faltando.concat(velhas).slice(0, 16)) {",
+   "para": "for (const sk of velhas.concat(faltando).slice(0, 16)) {"
+  },
+  {
+   "nome": "v9 a conferida sem resposta apaga a foto (tela e cache)",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const imgF = img || antes.img || null;",
+   "para": "const imgF = img || null;"
+  },
+  {
+   "nome": "v10 a conferida sem resposta apaga a foto da tela",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "            fotos[sk] = imgF;",
+   "para": "            fotos[sk] = img || null;"
+  },
+  {
+   "nome": "v11 a conferida sem resposta apaga a foto do cache",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "              img: imgF,",
+   "para": "              img: img || null,"
+  },
+  {
+   "nome": "v12 a chamada que estoura apaga a foto da tela",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "} catch (e) { fotos[sk] = (cacheF[sk] && cacheF[sk].img) || null; }",
+   "para": "} catch (e) { fotos[sk] = null; }"
+  },
+  {
+   "nome": "v13 a foto nova nao ganha carimbo (confere de novo a cada chamada)",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "              ts_img: Date.now(),",
+   "para": "              ts_img: 0,"
+  }
+ ]
+}
