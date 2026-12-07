@@ -1,0 +1,232 @@
+{
+ "origem": "PR da trava do WMS no checkout — só finaliza o pedido separado pelas listas (07/12)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-galpao-trava-separacao.js",
+  "scripts/teste-rotas-operacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a lista cancelada conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const validas = Object.values(d.listas).filter((l) => l && l.estado !== 'cancelada' && Array.isArray(l.linhas));",
+   "para": "const validas = Object.values(d.listas).filter((l) => l && Array.isArray(l.linhas));"
+  },
+  {
+   "nome": "t2 sem lista passa como separado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!dele.size) return { ok: true, separado: false, sem_lista: true, falta: [] };\n  /* as linhas",
+   "para": "  if (!dele.size) return { ok: true, separado: true, falta: [] };\n  /* as linhas"
+  },
+  {
+   "nome": "t3 a quantidade quebrada trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!ln || !ln.chave || ln.fracionada || !Array.isArray(ln.pegar)) continue;\n      const a = porK",
+   "para": "      if (!ln || !ln.chave || !Array.isArray(ln.pegar)) continue;\n      const a = porK"
+  },
+  {
+   "nome": "t4 os finalizados nao levam as pecas deles",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    for (const pid of Object.keys(precisa)) if (pid !== alvo && sairam.has(pid)) levaram += precisa[pid];",
+   "para": "    void levaram;"
+  },
+  {
+   "nome": "t5 o grupo nao passa pela outra lista (o resto da encerrada nao soma)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        for (const pid of Object.keys(x.pp)) pids.add(pid);\n      }",
+   "para": "      }"
+  },
+  {
+   "nome": "t6 a peca pega nao conta (so o que a lista mandou)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  const pegoDe = (ln) => ln.pegar.reduce((s, p) => s + (Number(p.pegou) || 0), 0);",
+   "para": "  const pegoDe = (ln) => ln.pegar.reduce((s, p) => s + (Number(p.qtd) || 0), 0);"
+  },
+  {
+   "nome": "t7 a linha de antes do por_pedido nao trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (resta > 0) falta.push({ sku: x.ln.sku,",
+   "para": "      if (0) falta.push({ sku: x.ln.sku,"
+  },
+  {
+   "nome": "t8 o fora do WMS sem contar nao trava na linha de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      const resta = x.ln.pegar.reduce((s, p) => s + restaDe(p), 0) + aContar(x.ln);",
+   "para": "      const resta = x.ln.pegar.reduce((s, p) => s + restaDe(p), 0);"
+  },
+  {
+   "nome": "t9 o arquivo ilegivel libera",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas",
+   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas"
+  },
+  {
+   "nome": "t10 o liberado nao passa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (t.liberados[id]) return { ok: true, pode: true, liberado: t.liberados[id], falta: [] };\n",
+   "para": ""
+  },
+  {
+   "nome": "t11 o Full trava",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (o.full_ml) return { ok: true, pode: true, full: true, falta: [] };\n",
+   "para": ""
+  },
+  {
+   "nome": "t12 o pedido de antes da trava trava",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (visto > 0 && visto < Date.parse(t.desde)) return { ok: true, pode: true, antes_da_trava: true, falta: [] };\n",
+   "para": ""
+  },
+  {
+   "nome": "t13 sem a hora em que entrou na fila passa como de antes",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (visto > 0 && visto < Date.parse(t.desde))",
+   "para": "    if (!(visto > 0) || visto < Date.parse(t.desde))"
+  },
+  {
+   "nome": "t14 o arquivo da trava ilegivel e recriado (perde a hora e os liberados)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    catch (e) { if (fs.existsSync(ARQ_TRAVA)) return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
+   "para": "    catch (e) { t = null; }"
+  },
+  {
+   "nome": "t15 a trava sem a hora e recriada",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (t !== null) return { erro: 'a trava da separação está ilegível (' + path.basename(ARQ_TRAVA) + ')' };\n",
+   "para": ""
+  },
+  {
+   "nome": "t16 quem nao e admin libera",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(quem) === true)) { json(res, 403,",
+   "para": "      if (false) { json(res, 403,"
+  },
+  {
+   "nome": "t17 libera sem motivo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (motivo.length < 3) { json(res, 400,",
+   "para": "      if (false) { json(res, 400,"
+  },
+  {
+   "nome": "t18 a liberacao nao fica gravada",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      try { fs.writeFileSync(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "t19 a trava da finalizacao que nao le libera",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!r.ok) return { st: 503, ok: false, trava_wms: true, erro: r.erro + ' — o pedido não foi finalizado' };",
+   "para": "    if (!r.ok) return null;"
+  },
+  {
+   "nome": "t20 a trava da finalizacao nunca recusa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (r.pode) return null;\n    return { st: 409,",
+   "para": "    return null;\n    return { st: 409,"
+  },
+  {
+   "nome": "t21 o painel nao sabe dos finalizados",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    const conf = ctx.CONFERIDOS_FILE ? lerJson(ctx.CONFERIDOS_FILE, {}) : {};",
+   "para": "    const conf = {};"
+  },
+  {
+   "nome": "t22 a finalizacao nao pergunta a trava",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "      if (travaDaFinalizacao) {\n        let tv;",
+   "para": "      if (false) {\n        let tv;"
+  },
+  {
+   "nome": "t23 a trava que estoura finaliza",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "        catch (e) { tv = { st: 503, ok: false, trava_wms: true, erro: 'a trava do WMS não respondeu (' + String((e && e.message) || e).slice(0, 120) + ') — o pedido não foi finalizado' }; }",
+   "para": "        catch (e) { tv = null; }"
+  },
+  {
+   "nome": "t24 o Full ja despachado trava",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "full_ml: !!(snapC && snapC.full_ml) || (FULL_VAI_DESPACHADOS && fullJaDespachado(id)),",
+   "para": "full_ml: !!(snapC && snapC.full_ml),"
+  },
+  {
+   "nome": "t25 a trava nao sabe dos finalizados",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "finalizados: Object.keys(conf) }); }",
+   "para": "finalizados: [] }); }"
+  },
+  {
+   "nome": "t26 a finalizacao travada grava assim mesmo",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "        if (tv) { const corpo = Object.assign({}, tv); delete corpo.st; json(res, tv.st || 409, corpo); return true; }",
+   "para": "        if (tv) { void 0; }"
+  },
+  {
+   "nome": "t27 a empresa nao liga a trava",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    travaDaFinalizacao: _galpaoDesligado ? null : (o) => _rotasGalpaoSeparacao.travaDaFinalizacao(o),\n",
+   "para": ""
+  },
+  {
+   "nome": "t28 o painel nao pergunta antes de imprimir",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!(await travaSeparacao(pedidoAtual.bling_id))) return;   /* 07/12",
+   "para": "  if(false) return;   /* 07/12"
+  },
+  {
+   "nome": "t29 o painel pergunta com o WMS desligado",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "  if (!WMS_LIGADO) return true;\n  let r = null;",
+   "para": "  let r = null;"
+  },
+  {
+   "nome": "t30 o painel segue sem resposta",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "  if (r && r.ok && r.pode) return true;",
+   "para": "  if (!r || !r.ok || r.pode) return true;"
+  },
+  {
+   "nome": "t31 quem nao e admin ve o liberar",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "        (r.ok && souAdmin() ? '<button class=\"btn warn\" data-trava=\"liberar\">",
+   "para": "        (r.ok ? '<button class=\"btn warn\" data-trava=\"liberar\">"
+  },
+  {
+   "nome": "t32 o painel libera sem motivo",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "    if (mot.length < 3) { $('travaMsg').textContent = 'escreva o motivo de liberar sem a separação pelo WMS'; return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t33 o painel segue com a liberacao recusada",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "    if (x && x.ok) { toast(",
+   "para": "    if (x) { toast("
+  },
+  {
+   "nome": "t34 o trecho nao entra no painel",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "fs.readFileSync(path.join(__dirname, 'painel-separacao-wms.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'painel-trava-separacao.js'), 'utf8');",
+   "para": "fs.readFileSync(path.join(__dirname, 'painel-separacao-wms.js'), 'utf8');"
+  },
+  {
+   "nome": "t35 a trava nunca chega no conferido",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "travaDaFinalizacao: _galpaoDesligado ? null : (o) => _rotasGalpaoSeparacao.travaDaFinalizacao(o),",
+   "para": "travaDaFinalizacao: null,"
+  },
+  {
+   "nome": "t36 a trava chega com o galpao desligado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "travaDaFinalizacao: _galpaoDesligado ? null : (o) => _rotasGalpaoSeparacao.travaDaFinalizacao(o),",
+   "para": "travaDaFinalizacao: (o) => _rotasGalpaoSeparacao.travaDaFinalizacao(o),"
+  },
+  {
+   "nome": "t37 o caminho da trava na montagem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "  let ARQ_TRAVA = null;   /* (o caminho",
+   "para": "  let ARQ_TRAVA = path.join(CACHE_DIR, 'galpao-trava-separacao.json');   /* (o caminho"
+  }
+ ]
+}

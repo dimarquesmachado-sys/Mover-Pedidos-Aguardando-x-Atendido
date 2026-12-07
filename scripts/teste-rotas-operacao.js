@@ -50,6 +50,12 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     { const sep = agora.recebe['rotas-separacao'];
       assert.strictEqual(sep && sep.wmsLigado, require('../lib/checkout/config-empresa').configCheckout(E.id).galpao !== false, emp + ': a separação recebe o WMS ligado/desligado da ficha');
       if (sep) delete sep.wmsLigado; }
+    /* 07/12 — ACRÉSCIMO de propósito: a TRAVA DO WMS — com o galpão ligado na ficha da empresa, o conferido recebe a pergunta da
+       separação antes de finalizar (desligado, null: finaliza como antes). Fora ela, o mesmo de antes */
+    { const conf = agora.recebe['rotas-conferido'];
+      const galpao = !!require('../lib/checkout/config-empresa').configCheckout(E.id).galpao;
+      assert.strictEqual(conf && conf.travaDaFinalizacao, galpao ? '«função sem nome»' : null, emp + ': o conferido recebe a trava do WMS só com o galpão ligado na ficha');
+      if (conf) delete conf.travaDaFinalizacao; }
     for (const n of L.PECAS) {
       assert.ok(agora.recebe[n], emp + ': a ligação de hoje não cria a peça ' + n);
       assert.deepStrictEqual(agora.recebe[n], antes.recebe[n], emp + ': a peça ' + n + ' NÃO recebe o que recebia do bloco escrito à mão');

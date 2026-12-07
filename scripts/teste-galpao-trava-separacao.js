@@ -1,0 +1,275 @@
+'use strict';
+/* A TRAVA DO WMS NO CHECKOUT (07/12/2026). O dono: "Não se libera pedido sem q o produto do pedido tenha sido separado seguindo o
+   wms separação. A não ser q não tenha WMS. Se tiver sem WMS, manda o funcionário informar e só depois libera". A saída (escolhida
+   por mim, dita a ele): só o admin libera, com o motivo.
+   A. a peça (lib/galpao-separacao › separacaoDoPedido), sobre listas de verdade: sem lista; o que falta; as peças iguais servem a
+      quem precisa, e as dos finalizados saíram com eles; a quantidade quebrada e o sem SKU não travam; a lista cancelada não
+      conta; o resto da encerrada que veio noutra lista soma (o grupo); o fora do WMS que não foi contado trava; a linha de antes
+      do por_pedido; o arquivo que não lê não libera
+   B. as rotas (lib/checkout/rotas-galpao-separacao): /separar-do-pedido (o painel pergunta) — a hora da trava gravada na 1ª
+      pergunta; o pedido de antes dela, o Full do ML e o liberado passam —; /separar-liberar (só admin, com o motivo, registrado);
+      a trava da finalização (409 com o que falta; o arquivo ilegível: 503 e não é recriado)
+   C. a finalização (lib/checkout/rotas-conferido): com a trava que recusa, nada é gravado nem movido; a que estoura não finaliza;
+      o Full que o ciclo já despachou passa como Full; sem a trava (a AMB), como antes
+   D. o painel (lib/checkout/painel/painel-trava-separacao.js, executado): o finalizar() pergunta antes de imprimir; o quadro diz o
+      que falta e manda pro 📍 Pela posição; o admin libera com o motivo; quem não é admin só fecha; o WMS desligado não pergunta
+   E. a ligação: a finalização recebe a trava da separação desta empresa — e a empresa com o galpão desligado, nenhuma */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const GE = require('../lib/galpao-estoque');
+const GS = require('../lib/galpao-separacao');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-trava-'));
+process.on('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* segue */ } });
+let t = Date.UTC(2026, 11, 7, 12, 0, 0);
+const agora = () => (t += 1000);
+const ok = (r, msg) => { assert.ok(r && r.ok, (msg || '') + ' ' + JSON.stringify(r).slice(0, 300)); return r; };
+const ped = (id, itens) => ({ id, numero: String(id), marketplace: 'ml', itens });
+let _fim = false;
+process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+
+(async () => {
+  /* ═══ A — a peça ═══ */
+  const arqE = path.join(dir, 'galpao-estoque.json'), arqS = path.join(dir, 'galpao-separacao.json');
+  const e = GE.criar({ arquivo: arqE }), s = GS.criar({ arquivo: arqS, estoque: e, ehDefeito: () => false });
+  const sep = (id, fin) => GS.separacaoDoPedido(arqS, id, fin);
+  assert.deepStrictEqual(sep('101', []), { ok: true, separado: false, sem_lista: true, falta: [] }, 'sem arquivo: nenhuma lista');
+  ok(e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 5, quem: 'joao', agora: agora() }));
+  ok(e.definir({ endereco: 'A-01-01-02', sku: 'P2', qtd: 2, quem: 'joao', agora: agora() }));
+  const L1 = ok(s.criarLista({ pedidos: [ped(101, [{ sku: 'P1', qtd: 2, descricao: 'Peça 1' }, { sku: 'P2', qtd: 1 }]), ped(102, [{ sku: 'P1', qtd: 1 }]),
+    ped(103, [{ sku: 'M', qtd: 1.5, descricao: 'Metro' }, { sku: '', descricao: 'sem SKU', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual(sep('999', []), { ok: true, separado: false, sem_lista: true, falta: [] }, 'o pedido que não está em lista nenhuma');
+  assert.deepStrictEqual(sep('101', []), { ok: true, separado: false, falta: [{ sku: 'P1', descricao: 'Peça 1', precisa: 2, pego: 0 }, { sku: 'P2', descricao: '', precisa: 1, pego: 0 }] }, 'nada pego');
+  assert.deepStrictEqual(sep('103', []), { ok: true, separado: true, falta: [] }, 'a quantidade quebrada e o sem SKU não travam (pegam como hoje)');
+  const bip = (L, end, sku, q, env) => ok(s.bipar({ id: L.id, endereco: end, sku, qtd: q, envio: env, quem: 'ana', agora: agora() }));
+  bip(L1, 'A-01-01-01', 'P1', 2, 'bip-trava-0001');
+  assert.deepStrictEqual(sep('101', []).falta, [{ sku: 'P2', descricao: '', precisa: 1, pego: 0 }], 'o P1 pego; falta o P2');
+  /* as peças são iguais: as 2 pegas servem ao 101 ou ao 102 — o finalizado leva as dele */
+  assert.deepStrictEqual([sep('102', []).separado, sep('102', ['101']).falta], [true, [{ sku: 'P1', descricao: 'Peça 1', precisa: 1, pego: 0 }]], 'o 101 finalizado levou as 2 do P1');
+  bip(L1, 'A-01-01-02', 'P2', 1, 'bip-trava-0002');
+  assert.deepStrictEqual(sep('101', []), { ok: true, separado: true, falta: [] }, 'tudo pego');
+  bip(L1, 'A-01-01-01', 'P1', 1, 'bip-trava-0003');
+  assert.deepStrictEqual([sep('101', []).separado, sep('102', ['101']).separado], [true, true], 'as 3 do P1: dá pros dois');
+  /* a lista cancelada não conta */
+  const L2 = ok(s.criarLista({ pedidos: [ped(104, [{ sku: 'P1', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+  ok(s.cancelar({ id: L2.id, quem: 'ana', agora: agora() }));
+  assert.strictEqual(sep('104', []).sem_lista, true, 'a cancelada não conta');
+  /* o resto da encerrada que veio noutra lista: o grupo soma */
+  ok(e.definir({ endereco: 'A-01-02-01', sku: 'P3', qtd: 9, quem: 'joao', agora: agora() }));
+  const L3 = ok(s.criarLista({ pedidos: [ped(105, [{ sku: 'P3', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
+  bip(L3, 'A-01-02-01', 'P3', 1, 'bip-trava-0004');
+  ok(s.encerrar({ id: L3.id, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(sep('105', []).falta, [{ sku: 'P3', descricao: '', precisa: 3, pego: 1 }], 'encerrada com 1 de 3');
+  const L4 = ok(s.criarLista({ pedidos: [], pendentes: ['105'], quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual(L4.linhas.map((ln) => ln.sku + ':' + ln.qtd), ['P3:2'], 'o resto veio na próxima');
+  bip(L4, 'A-01-02-01', 'P3', 2, 'bip-trava-0005');
+  assert.deepStrictEqual(sep('105', []), { ok: true, separado: true, falta: [] }, 'as duas listas somam');
+  /* o fora do WMS que não foi contado trava (07/12: ele se conta na posição e se separa pela lista) */
+  ok(s.criarLista({ pedidos: [ped(106, [{ sku: 'NAOCONTADO', qtd: 1 }])], quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(sep('106', []).falta, [{ sku: 'NAOCONTADO', descricao: '', precisa: 1, pego: 0 }]);
+  /* o mesmo produto inteiro num pedido e quebrado noutro: a linha é quebrada (pega como hoje) — não trava o pedido do inteiro */
+  ok(s.criarLista({ pedidos: [ped(121, [{ sku: 'MX', qtd: 2 }]), ped(122, [{ sku: 'MX', qtd: 1.5 }])], quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([sep('121', []).separado, sep('122', []).separado], [true, true], 'a linha quebrada não trava nenhum dos dois');
+  /* o grupo passa pela lista que não tem o pedido: o 201 e o 202 numa lista encerrada sem nada pego; o resto do 202 (só ele na fila
+     quando a próxima nasceu) foi pego noutra — a peça é igual, serve ao 201 (quem finalizar primeiro leva) */
+  ok(e.definir({ endereco: 'A-01-03-01', sku: 'P6', qtd: 5, quem: 'joao', agora: agora() }));
+  const L5 = ok(s.criarLista({ pedidos: [ped(201, [{ sku: 'P6', qtd: 1 }]), ped(202, [{ sku: 'P6', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+  ok(s.encerrar({ id: L5.id, quem: 'ana', agora: agora() }));
+  const L6 = ok(s.criarLista({ pedidos: [], pendentes: ['202'], quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual(L6.linhas.map((ln) => ln.sku + ':' + ln.qtd), ['P6:1']);
+  assert.deepStrictEqual(sep('201', []).falta, [{ sku: 'P6', descricao: '', precisa: 1, pego: 0 }]);
+  bip(L6, 'A-01-03-01', 'P6', 1, 'bip-trava-0006');
+  assert.deepStrictEqual([sep('201', []).separado, sep('201', ['202']).separado], [true, false], 'a peça do grupo serve ao 201 — até o 202 sair com ela');
+  /* os finalizados levam as deles: 1 peça pra dois pedidos */
+  ok(e.definir({ endereco: 'A-01-03-02', sku: 'P5', qtd: 1, quem: 'joao', agora: agora() }));
+  const L7 = ok(s.criarLista({ pedidos: [ped(301, [{ sku: 'P5', qtd: 1 }]), ped(302, [{ sku: 'P5', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+  bip(L7, 'A-01-03-02', 'P5', 1, 'bip-trava-0007');
+  /* a linha de antes do por_pedido (a lista de 05/12): tudo pego e nada pra contar */
+  { const d = JSON.parse(fs.readFileSync(arqS, 'utf8'));
+    d.listas.velha = { id: 'velha', estado: 'aberta', pedidos: [{ id: '107' }], linhas: [{ chave: 'P9', sku: 'P9', descricao: 'Nove', sem_posicao: 0, pegar: [{ endereco: 'A-01-01-01', qtd: 2, pegou: 1, falta: 0 }] }] };
+    const arqV = path.join(dir, 'velha.json'); fs.writeFileSync(arqV, JSON.stringify(d));
+    assert.deepStrictEqual(GS.separacaoDoPedido(arqV, '107', []).falta, [{ sku: 'P9', descricao: 'Nove', precisa: 2, pego: 1 }]);
+    d.listas.velha.linhas[0].pegar[0].pegou = 2; fs.writeFileSync(arqV, JSON.stringify(d));
+    assert.strictEqual(GS.separacaoDoPedido(arqV, '107', []).separado, true);
+    d.listas.velha.linhas[0].sem_posicao = 1; fs.writeFileSync(arqV, JSON.stringify(d));
+    assert.deepStrictEqual(GS.separacaoDoPedido(arqV, '107', []).falta, [{ sku: 'P9', descricao: 'Nove', precisa: 3, pego: 2 }], 'o fora do WMS sem contar trava (também na linha de antes)'); }
+  /* o arquivo que não lê não libera no escuro; sem o pedido, erro */
+  { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');
+    assert.deepStrictEqual([GS.separacaoDoPedido(ruim, '101', []), GS.separacaoDoPedido(arqS, '', [])], [{ ok: false, erro: 'não consegui ler as listas de separação' }, { ok: false, erro: 'falta o pedido' }]); }
+
+  /* ═══ B — as rotas ═══ */
+  const RS = require('../lib/checkout/rotas-galpao-separacao');
+  const dirB = path.join(dir, 'b'); fs.mkdirSync(dirB);
+  fs.copyFileSync(arqS, path.join(dirB, 'galpao-separacao.json')); fs.copyFileSync(arqE, path.join(dirB, 'galpao-estoque.json'));
+  const CONF = path.join(dirB, 'conferidos.json');
+  fs.writeFileSync(CONF, JSON.stringify({}));
+  const snap = (id, o) => { fs.mkdirSync(path.join(dirB, String(id)), { recursive: true }); fs.writeFileSync(path.join(dirB, String(id), 'pedido.json'), JSON.stringify(Object.assign({ id }, o))); };
+  const admins = new Set(['diego']);
+  let sessao = 'ana';
+  const h = RS.criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (q) => q.corpo, validarSessao: () => (sessao ? { nome: sessao } : null),
+    CACHE_DIR: dirB, empresaId: 'girassol', montarSeparacaoPorPedido: async () => ({ pedidos: [] }), depoisDaSeparacao: async () => ({}), contarNaPosicao: async () => ({ st: 500 }),
+    CONFERIDOS_FILE: CONF, souAdmin: (q) => admins.has(q), agora: () => t, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }) });
+  const pedir = async (metodo, u, corpo) => { const res = {}; await h({ headers: {}, corpo }, res, new URL('http://h/x' + u), metodo); return { st: res.st, o: res.o }; };
+  const ARQ_T = path.join(dirB, 'galpao-trava-separacao.json');
+  assert.ok(!fs.existsSync(ARQ_T), 'montar a rota não mexe em disco');
+  const antes = new Date(t - 3600000).toISOString(), depois = () => new Date(t + 60000).toISOString();
+  snap(101, { visto_em: depois() }); snap(102, { visto_em: depois() }); snap(108, { visto_em: antes }); snap(109, { visto_em: depois(), full_ml: true }); snap(110, { visto_em: depois() });
+  let x = await pedir('GET', '/separar-do-pedido?id=102');
+  const T = JSON.parse(fs.readFileSync(ARQ_T, 'utf8'));
+  assert.deepStrictEqual([x.st, x.o.pode, x.o.separado, Object.keys(T).sort(), T.liberados], [200, true, true, ['desde', 'liberados'], {}], 'a 1ª pergunta grava a hora da trava');
+  fs.writeFileSync(CONF, JSON.stringify({ 101: { user: 'ana' } }));
+  x = await pedir('GET', '/separar-do-pedido?id=102');
+  assert.deepStrictEqual([x.o.pode, x.o.falta], [true, []], 'com o 101 finalizado, as 3 do P1 ainda dão pro 102 (2 + 1)');
+  /* os finalizados (o arquivo da finalização): 1 peça do P5 pro 301 e o 302 — o 301 finalizado levou ela */
+  snap(302, { visto_em: depois() });
+  fs.writeFileSync(CONF, JSON.stringify({}));
+  x = await pedir('GET', '/separar-do-pedido?id=302');
+  assert.deepStrictEqual([x.o.pode, x.o.falta], [true, []]);
+  fs.writeFileSync(CONF, JSON.stringify({ 301: { user: 'ana' } }));
+  x = await pedir('GET', '/separar-do-pedido?id=302');
+  assert.deepStrictEqual([x.o.pode, x.o.falta], [false, [{ sku: 'P5', descricao: '', precisa: 1, pego: 0 }]], 'o 301 finalizado levou a peça');
+  fs.writeFileSync(CONF, JSON.stringify({}));
+  x = await pedir('GET', '/separar-do-pedido?id=110');
+  assert.deepStrictEqual([x.st, x.o.pode, x.o.sem_lista], [200, false, true], 'o pedido depois da trava, sem lista: não pode');
+  x = await pedir('GET', '/separar-do-pedido?id=108');
+  assert.deepStrictEqual([x.o.pode, x.o.antes_da_trava], [true, true], 'o que já estava na fila antes da trava: pode');
+  x = await pedir('GET', '/separar-do-pedido?id=109');
+  assert.deepStrictEqual([x.o.pode, x.o.full], [true, true], 'o Full do ML: pode');
+  x = await pedir('GET', '/separar-do-pedido?id=abc');
+  assert.deepStrictEqual([x.st, x.o.erro], [400, 'pedido inválido']);
+  /* liberar: só admin, com o motivo, registrado */
+  x = await pedir('POST', '/separar-liberar', { id: '110', motivo: 'urgente' });
+  assert.deepStrictEqual([x.st, x.o.erro], [403, 'só admin libera pedido sem a separação pelo WMS']);
+  sessao = 'diego';
+  for (const [corpo, st, erro] of [[{ id: 'x', motivo: 'urgente' }, 400, 'pedido inválido'], [{ id: '110', motivo: ' a ' }, 400, 'escreva o motivo de liberar sem a separação pelo WMS'], [{ id: '110' }, 400, 'escreva o motivo de liberar sem a separação pelo WMS']]) {
+    x = await pedir('POST', '/separar-liberar', corpo); assert.deepStrictEqual([x.st, x.o.erro], [st, erro]);
+  }
+  x = await pedir('POST', '/separar-liberar', { id: '110', motivo: '  cliente buscou no balcão  ' });
+  assert.deepStrictEqual([x.st, x.o.liberado], [200, { por: 'diego', em: new Date(t).toISOString(), motivo: 'cliente buscou no balcão' }]);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(ARQ_T, 'utf8')).liberados, { 110: x.o.liberado }, 'fica no arquivo da empresa');
+  x = await pedir('GET', '/separar-do-pedido?id=110');
+  assert.deepStrictEqual([x.o.pode, x.o.liberado.por], [true, 'diego']);
+  sessao = null;
+  x = await pedir('GET', '/separar-do-pedido?id=110');
+  assert.strictEqual(x.st, 401, 'sem sessão'); sessao = 'ana';
+  /* a trava da finalização */
+  const tv = (o) => h.travaDaFinalizacao(Object.assign({ visto_em: depois(), full_ml: false, finalizados: [] }, o));
+  assert.deepStrictEqual([tv({ id: '102' }), tv({ id: '110' }), tv({ id: '108', visto_em: antes }), tv({ id: '111', full_ml: true })], [null, null, null, null], 'separado, liberado, de antes da trava, Full');
+  assert.deepStrictEqual(tv({ id: '111' }), { st: 409, ok: false, trava_wms: true, sem_lista: true, falta: [],
+    erro: 'este pedido não foi separado pelo WMS (não está em nenhuma lista de separação) — separe pelo 📍 Pela posição' });
+  assert.deepStrictEqual(tv({ id: '102', finalizados: ['101'] }), null, '3 pegas: o 101 levou 2, sobra 1 pro 102');
+  assert.deepStrictEqual(tv({ id: '106' }), { st: 409, ok: false, trava_wms: true, sem_lista: false, falta: [{ sku: 'NAOCONTADO', descricao: '', precisa: 1, pego: 0 }],
+    erro: 'falta separar pelo WMS: NAOCONTADO (0 de 1)' });
+  assert.deepStrictEqual(tv({ id: '106', visto_em: null }).st, 409, 'sem a hora em que entrou na fila: trava (não libera no escuro)');
+  /* o arquivo da trava ilegível: não libera e não é recriado (a hora e os liberados se perderiam) */
+  fs.writeFileSync(ARQ_T, '{ quebrado');
+  assert.deepStrictEqual(tv({ id: '102' }), { st: 503, ok: false, trava_wms: true, erro: 'não consegui ler a trava da separação (galpao-trava-separacao.json) — o pedido não foi finalizado' });
+  x = await pedir('GET', '/separar-do-pedido?id=102');
+  assert.deepStrictEqual([x.st, fs.readFileSync(ARQ_T, 'utf8')], [500, '{ quebrado']);
+  sessao = 'diego'; x = await pedir('POST', '/separar-liberar', { id: '102', motivo: 'teste' }); sessao = 'ana';
+  assert.deepStrictEqual([x.st, fs.readFileSync(ARQ_T, 'utf8')], [500, '{ quebrado']);
+  fs.writeFileSync(ARQ_T, JSON.stringify({ outra: 1 }));
+  assert.deepStrictEqual(tv({ id: '102' }).st, 503, 'sem a hora: ilegível');
+  fs.writeFileSync(ARQ_T, JSON.stringify(T));
+
+  /* ═══ C — a finalização ═══ */
+  { const RC = require('../lib/checkout/rotas-conferido');
+    const disco = {}, readJson = (f, d) => (f in disco ? JSON.parse(JSON.stringify(disco[f])) : d), writeJson = (f, v) => { disco[f] = JSON.parse(JSON.stringify(v)); };
+    const movidos = [], respostas = [];
+    let resposta = null, estoura = false, visto = [];
+    const montar = (comTrava) => RC.criar(Object.assign({ prefixo: '/x', tag: 'T', json: (res, st, o) => respostas.push({ st, o }), readBody: async (q) => q._body, readJson, writeJson,
+      lerReservas: () => ({}), moverSituacao: async (id) => { movidos.push(String(id)); return { ok: true }; }, arquivarFinalizado: () => {}, sincronizarConferidos: async () => ({}), rodarCiclo: () => {},
+      CONFERIDOS_FILE: '/c/conf.json', RESERVAS_FILE: '/c/rsv.json', CACHE_DIR: '/c', SIT_VERIFICADO: 24, SYNC_ON: true, VERSAO: 'x', FULL_VAI_DESPACHADOS: true, fullJaDespachado: (id) => id === '777' },
+    comTrava ? { travaDaFinalizacao: (o) => { visto.push(o); if (estoura) throw new Error('caiu'); return resposta; } } : {}));
+    const fin = async (hh, id) => { respostas.length = 0; await hh({ method: 'POST', headers: {}, _body: { id, user: 'ana' } }, {}, new URL('http://x/x/conferido'), 'POST', () => 'ana'); return respostas[0]; };
+    disco['/c/conf.json'] = { 500: { user: 'beto' } };
+    disco[path.join('/c', '201', 'pedido.json')] = { numero: '201', visto_em: '2026-12-07T13:00:00.000Z', full_ml: false };
+    const hT = montar(true);
+    resposta = { st: 409, ok: false, trava_wms: true, sem_lista: true, falta: [], erro: 'este pedido não foi separado pelo WMS' };
+    let r = await fin(hT, '201');
+    assert.deepStrictEqual([r.st, r.o, Object.keys(disco['/c/conf.json']), movidos], [409, { ok: false, trava_wms: true, sem_lista: true, falta: [], erro: 'este pedido não foi separado pelo WMS' }, ['500'], []],
+      'travado: nada gravado, nada movido no Bling');
+    assert.deepStrictEqual(visto[0], { id: '201', visto_em: '2026-12-07T13:00:00.000Z', full_ml: false, finalizados: ['500'] }, 'a trava recebe a hora em que o pedido entrou, o Full e os finalizados');
+    estoura = true; r = await fin(hT, '201'); estoura = false;
+    assert.deepStrictEqual([r.st, r.o.trava_wms, /^a trava do WMS não respondeu \(caiu\) — o pedido não foi finalizado$/.test(r.o.erro), Object.keys(disco['/c/conf.json'])], [503, true, true, ['500']]);
+    /* o Full que o ciclo já despachou (o cache dele já se foi): passa como Full */
+    visto = []; resposta = null; r = await fin(hT, '777');
+    assert.deepStrictEqual([visto[0].full_ml, visto[0].visto_em, r.st, r.o.ok], [true, null, 200, true]);
+    /* pode: finaliza como antes */
+    r = await fin(hT, '201');
+    assert.deepStrictEqual([r.st, r.o.ok, Object.keys(disco['/c/conf.json']).sort(), movidos], [200, true, ['201', '500', '777'], ['201']]);
+    /* já finalizado: responde como antes, sem perguntar à trava */
+    visto = []; r = await fin(hT, '201');
+    assert.deepStrictEqual([r.o.ja_finalizado, visto.length], [true, 0]);
+    /* sem a trava (a AMB): como antes */
+    disco[path.join('/c', '202', 'pedido.json')] = { numero: '202' };
+    r = await fin(montar(false), '202');
+    assert.deepStrictEqual([r.st, r.o.ok], [200, true]); }
+
+  /* ═══ D — o painel ═══ */
+  { const PG = require('../lib/checkout/painel/painel-galpao');
+    const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+    const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-trava-separacao.js'), 'utf8').split('{{PREFIXO}}').join(marca.PREFIXO);
+    const html = PG.renderizar(marca), modelo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
+    assert.ok(html.includes(codigo) && PG.renderizar(marca, { galpao: false }).includes(codigo), 'o trecho entra no painel (nas duas), com o prefixo da empresa');
+    assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
+    { const i = modelo.indexOf('async function finalizar(modo){'), f = modelo.indexOf('\n}\n', i), corpo = modelo.slice(i, f);
+      const trava = corpo.indexOf("  if(!(await travaSeparacao(pedidoAtual.bling_id))) return;");
+      assert.ok(i > 0 && trava > 0 && trava < corpo.indexOf('modoFinalizando =') && trava < corpo.indexOf('await imprimir') && trava < corpo.indexOf('window.open(') && corpo.split('travaSeparacao(').length === 2, 'o finalizar pergunta à trava antes de imprimir qualquer coisa'); }
+    function rodar(o) {
+      const pedidos = [], toasts = [];
+      const els = { modal: { innerHTML: '', onclick: null, classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, has(c) { return this._s.has(c); } } }, travaMotivo: { value: '' }, travaMsg: { textContent: '' } };
+      const ctx = { WMS_LIGADO: o.wms !== false, $: (id) => (id === 'travaMotivo' || id === 'travaMsg' ? (els.modal.innerHTML.includes('id="' + id + '"') ? els[id] : null) : els[id]),
+        esc: (s) => String(s).replace(/</g, '&lt;'), souAdmin: () => !!o.admin, toast: (m) => toasts.push(m),
+        api: async (u) => { pedidos.push(['GET', u]); if (o.semRede) throw new Error('caiu'); return o.resp; },
+        postJson: async (u, b) => { pedidos.push(['POST', u, b]); return o.liberar || { ok: true }; } };
+      vm.createContext(ctx); vm.runInContext(codigo, ctx);
+      const clicar = (acao) => els.modal.onclick({ target: { closest: () => ({ dataset: { trava: acao }, disabled: false }) } });
+      return { ctx, els, pedidos, toasts, clicar, trava: (id) => vm.runInContext('travaSeparacao(' + JSON.stringify(id) + ')', ctx) };
+    }
+    const folga = () => new Promise((r2) => setImmediate(r2));
+    /* WMS desligado: não pergunta */
+    { const R = rodar({ wms: false }); assert.deepStrictEqual([await R.trava('1'), R.pedidos], [true, []]); }
+    /* pode: segue sem quadro */
+    { const R = rodar({ resp: { ok: true, pode: true } }); assert.deepStrictEqual([await R.trava('12'), R.pedidos, R.els.modal.innerHTML], [true, [['GET', marca.PREFIXO + '/separar-do-pedido?id=12']], '']); }
+    /* falta: o quadro diz o que falta e manda pro 📍 Pela posição; quem não é admin só fecha */
+    { const R = rodar({ resp: { ok: true, pode: false, falta: [{ sku: 'P1', descricao: 'Peça <1>', precisa: 2, pego: 1 }] } });
+      const p = R.trava('12'); await folga();
+      const m = R.els.modal.innerHTML;
+      assert.ok(R.els.modal.classList.has('show') && m.includes('🔒 Separe pelo WMS antes de finalizar') && m.includes('<li><b>P1</b> — <b>1 de 2</b> separada(s)<br>Peça &lt;1></li>') && m.includes('📍 Pela posição') && !m.includes('travaMotivo') && !m.includes('data-trava="liberar"'), m);
+      R.clicar('fechar');
+      assert.deepStrictEqual([await p, R.els.modal.classList.has('show'), R.els.modal.innerHTML], [false, false, '']); }
+    /* sem lista: diz; o admin libera com o motivo (sem motivo, não) */
+    { const R = rodar({ admin: true, resp: { ok: true, pode: false, sem_lista: true, falta: [] } });
+      const p = R.trava('13'); await folga();
+      assert.ok(R.els.modal.innerHTML.includes('<b>não foi separado pelo WMS</b>') && R.els.modal.innerHTML.includes('data-trava="liberar"') && R.els.modal.innerHTML.includes('id="travaMotivo"'));
+      await R.clicar('liberar');
+      assert.deepStrictEqual([R.els.travaMsg.textContent, R.pedidos.length], ['escreva o motivo de liberar sem a separação pelo WMS', 1]);
+      R.els.travaMotivo.value = '  balcão  '; await R.clicar('liberar');
+      assert.deepStrictEqual([await p, JSON.parse(JSON.stringify(R.pedidos[1])), R.toasts], [true, ['POST', marca.PREFIXO + '/separar-liberar', { id: '13', motivo: 'balcão' }], ['🔓 liberado sem a separação pelo WMS — fica registrado']]); }
+    /* a liberação recusada: diz, e o quadro fica */
+    { const R = rodar({ admin: true, resp: { ok: true, pode: false, sem_lista: true }, liberar: { ok: false, erro: 'só admin libera pedido sem a separação pelo WMS' } });
+      R.trava('14'); await folga(); R.els.travaMotivo.value = 'motivo'; await R.clicar('liberar');
+      assert.deepStrictEqual([R.els.travaMsg.textContent, R.els.modal.classList.has('show')], ['só admin libera pedido sem a separação pelo WMS', true]); }
+    /* sem resposta / erro do servidor: não segue, e diz (nem o admin libera no escuro) */
+    for (const o of [{ semRede: true }, { resp: { ok: false, erro: 'não consegui ler a trava da separação' } }]) {
+      const R = rodar(Object.assign({ admin: true }, o)); const p = R.trava('15'); await folga();
+      assert.ok(/⚠️ Não deu pra conferir a separação pelo WMS: /.test(R.els.modal.innerHTML) && !R.els.modal.innerHTML.includes('data-trava="liberar"'), R.els.modal.innerHTML);
+      R.clicar('fechar'); assert.strictEqual(await p, false);
+    } }
+
+  /* ═══ E — a ligação ═══ */
+  { const op = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8');
+    const i = op.indexOf("const _rotasConferido = require('./rotas-conferido').criar({"), f = op.indexOf('});', i);
+    assert.ok(i > 0 && f > i, 'a montagem da finalização');
+    assert.ok(op.slice(i, f).includes('    travaDaFinalizacao: _galpaoDesligado ? null : (o) => _rotasGalpaoSeparacao.travaDaFinalizacao(o),\n'), 'a finalização recebe a trava da separação desta empresa (o galpão desligado: nenhuma)');
+    const j = op.indexOf("require('./rotas-galpao-separacao').criar({"), g = op.indexOf('});', j);
+    assert.ok(j > 0 && g > j && op.slice(j, g).includes('    CONFERIDOS_FILE,'), 'a separação sabe dos finalizados'); }
+
+  _fim = true;
+  console.log('ok — a trava do WMS no checkout: só finaliza o pedido separado pelas listas (as peças iguais servem a quem precisa; os finalizados levaram as deles; o resto da encerrada soma; o fora do WMS sem contar trava); o de antes da trava, o Full e o liberado pelo admin (com o motivo) passam; nada é gravado no travado; o painel pergunta antes de imprimir');
+})().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });

@@ -302,6 +302,9 @@ const SEP_WMS = [
    "  .thumb.noimg{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:16px}\n"],
   ["  .bcard .bimg{flex:0 0 auto;width:56px;height:56px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);cursor:zoom-in}\n  .bcard .bimg.vazio{display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card)}\n",
    "  .bcard .bimg{flex:0 0 auto;width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--card);border:1px solid var(--line);cursor:zoom-in}\n  .bcard .bimg.vazio{display:flex;align-items:center;justify-content:center;font-size:24px}\n"],
+  /* 07/12 — a trava do WMS: o finalizar pergunta antes de imprimir (lib/checkout/painel/painel-trava-separacao.js, que entra com o
+     trecho da separação) — provado em scripts/teste-galpao-trava-separacao.js */
+  ["  if(!(await travaSeparacao(pedidoAtual.bling_id))) return;   /* 07/12 — com o WMS, só o separado pelas listas (painel-trava-separacao.js) */\n", ""],
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */

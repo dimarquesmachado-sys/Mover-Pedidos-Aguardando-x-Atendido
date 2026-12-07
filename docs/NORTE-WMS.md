@@ -129,6 +129,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   Pela Posição de primeira também, q ele fosse tb o 1o dos botões". O 📋 Separar do checkout abre a gaveta na aba 📍 Pela posição
   (a primeira), com a tela de separar de verdade num quadro (`painel-separacao-wms.js` › verSepPos; a tela se vê num quadro e
   some com a barra do WMS). O 📦 Por produto e o 🧾 Por pedido continuam a consulta.
+- 07/12 — **a trava do checkout: só finaliza o pedido separado pelo WMS**: "o ideal é vincular uma coisa a outra. Não se libera
+  pedido sem q o produto do pedido tenha sido separado seguindo o wms separação". Com o WMS ligado, o finalizar do checkout
+  pergunta antes de imprimir a etiqueta e a finalização confere de novo no servidor (`lib/galpao-separacao` ›
+  separacaoDoPedido): cada produto do pedido pego pelas listas — as peças iguais servem a quem precisa, e as dos finalizados
+  saíram com eles; a quantidade quebrada e o sem SKU, não. Fora da trava: o pedido que já estava na fila quando ela chegou, o
+  Full do ML e o liberado pelo admin, com o motivo (a saída escolhida: só admin). Travado: o quadro diz o que falta e manda pro
+  📍 Pela posição.
 
 ## Passos 1+2 — o desenho
 
