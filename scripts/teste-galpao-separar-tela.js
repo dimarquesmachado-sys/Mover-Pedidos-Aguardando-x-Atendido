@@ -81,7 +81,7 @@ const textoDaPergunta = (h) => String(h).replace(/<div class="botoes">[\s\S]*$/,
 function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [], sons = [], vibrou = [];
   const el = (id) => els[id] || (els[id] = new El(id));
-  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte', 'contar', 'ctPos', 'ctCampoQtd', 'ctOk', 'ctOutra', 'ctPergunta']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
+  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte', 'listaFechada', 'contar', 'ctPos', 'ctCampoQtd', 'ctOk', 'ctOutra', 'ctPergunta']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
   let ouvClique = null;
   /* (06/12) a pergunta da tela (#quadro, no lugar da janela do navegador): o texto dela vai pra `perguntas` e ela é respondida
      sozinha — o "sim", ou o "não" com `confirmar: false`; com `confirmar: 'manual'` fica aberta pro teste responder */
@@ -188,13 +188,51 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     'o filtro: o Todos escolhido, o ⚡ FLEX e os marketplaces de hoje, com quantos pedidos');
   { const h = t.el('listas').innerHTML;
     assert.ok(h.includes('data-acao="abrir" data-id="L0"') && h.includes('Todos os marketplaces') && h.includes('<b>4</b> pra pegar') && h.includes('criada por beto'), 'a aberta, com o botão de abrir');
-    assert.ok(h.includes('Fechadas (as mais novas)') && h.includes('encerrada por ana') && !h.includes('data-id="LX"'), 'a fechada, sem abrir');
+    /* (07/12) a fechada: o 👁️ Ver (o dono: "botaozinho "Ver" pra ver as listas encerradas?"); a aberta, o Abrir de sempre */
+    assert.ok(h.includes('Fechadas (as mais novas)') && h.includes('encerrada por ana') && h.includes('<button type="button" data-acao="abrir" data-id="LX">👁️ Ver</button>') &&
+      h.includes('<button type="button" data-acao="abrir" data-id="LY">👁️ Ver</button>') && h.includes('<button type="button" class="principal" data-acao="abrir" data-id="L0">Abrir</button>'), 'a fechada, com o Ver');
     /* (06/12) o que faltou da encerrada: na nova, de quantas veio; na encerrada, que foi pra outra */
     assert.ok(h.includes('<b>4</b> pra pegar · + o que faltou de 1 lista encerrada · criada por beto') && h.includes('encerrada por ana · o que faltou foi pra outra lista · criada por ana'), h);
     /* (06/12) a concluída (tudo saiu): a borda verde; a encerrada não */
     assert.ok(h.includes('<div class="uma fechada ok"><div class="dados"><div class="tit">✅ ') && h.includes('<span class="fim-ok">concluída</span> por beto') && (h.match(/ ok"/g) || []).length === 1, 'a concluída em verde, só ela');
     /* (06/12) a cancelada não aparece — o dono: "só polui, ja q nao da pra abrir nem ver mais nada dela" */
     assert.ok(!h.includes('TikTok') && !h.includes('cancelada') && !h.includes('4 pedido(s)') && (h.match(/<div class="uma/g) || []).length === 3, 'a cancelada, fora'); }
+  /* (07/12) O 👁️ VER DA LISTA FECHADA — o dono: "Sem possibilidade de editar ou alterar, só ver mesmo o q foi separado nela, q horas,
+     por quem, etc foi encerrada... E acho q dava pra diferenciar por cor tb a fechada da aberta" */
+  { const L0 = LISTA().linhas, comPor = (p, quem, em) => Object.assign(p, { quem_pegou: quem, pegou_em: em });
+    const FECH = LISTA({ id: 'LX', estado: 'concluida', aberta: false, encerrada: true, a_pegar: 0, fechada_em: '2026-12-05T18:40:00Z', fechada_por: 'beto', sobra_levada: 'L9',
+      linhas: [Object.assign({}, L0[0], { pegar: [comPor(pos('A-01-01-01', 2, 2), ['ana', 'beto'], '2026-12-05T17:05:00Z'), Object.assign(comPor(pos('B-01-01-01', 3, 1, 1), ['ana'], '2026-12-05T16:20:00Z'), { por_caixa: 10 })] }),
+        Object.assign({}, L0[1], { pegar: [pos('A-01-01-01', 2)] }), L0[2]] });
+    const tv = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-lista': () => ({ ok: true, lista: FECH }) } });
+    await folga();
+    tv.clicar({ acao: 'abrir', id: 'LX' }); await folga();
+    assert.deepStrictEqual([tv.pedidos[tv.pedidos.length - 1].url, tv.el('cartaLista').hidden, tv.el('bipe').hidden, tv.el('listaBts').hidden, tv.el('listaFechada').hidden, tv.location.hash],
+      [marca.PREFIXO + '/separar-lista?id=LX', false, true, true, false, '#lista=LX'], 'abre só pra ver: sem o bipe, sem o Encerrar e o Cancelar');
+    assert.ok(/^👁️ Só consulta · <b>⏹ Encerrada<\/b> em 05\/12, \d\d:40 por beto · <b>3<\/b> de 7 pegas das posições · o que faltou foi pra outra lista$/.test(tv.el('listaFechada').innerHTML), tv.el('listaFechada').innerHTML);
+    const h = tv.el('linhas').innerHTML, dela = (sku, e) => h.slice(h.indexOf('<span class="cod">' + e + '</span>')).split('<div class="linha').find((x) => x.includes('SKU ' + sku + '<')) || '';
+    assert.ok(/<div class="feito-ok">✅ separado por ana e beto · 05\/12, \d\d:05<\/div>/.test(dela('P1', 'A-01-01-01')) && !dela('P1', 'A-01-01-01').includes('<div class="pos">'), 'tudo separado dali: por quem e quando');
+    assert.ok(/<div class="pos"> <span class="nt">não tinha 1<\/span><span class="nt">faltou 1<\/span><span class="por">separado por ana · 05\/12, \d\d:20<\/span><\/div>/.test(dela('P1', 'B-01-01-01')), dela('P1', 'B-01-01-01'));
+    assert.ok(dela('P2', 'A-01-01-01').includes('<div class="pos"><span class="nt">faltou 2</span></div>') && !dela('P2', 'A-01-01-01').includes('separado'), 'nada saiu dali: o que faltou, sem quem');
+    assert.ok(!h.includes('📦') && !h.includes('data-acao="contar"'), 'nada pra fazer: sem a caixa a abrir, sem o Cadastrar posição');
+    /* o servidor de antes (sem quem nem quando): só o separado */
+    vm.runInContext('mostrarLista(' + JSON.stringify(Object.assign({}, FECH, { linhas: [Object.assign({}, L0[0], { pegar: [pos('A-01-01-01', 2, 2)] })] })) + ')', tv.caixa);
+    assert.ok(tv.el('linhas').innerHTML.includes('<div class="feito-ok">✅ separado</div>'));
+    /* como fechou: a concluída (quem deu o último bipe) e a cancelada */
+    const fim = (o) => vm.runInContext('fimDaLista(' + JSON.stringify(Object.assign({}, FECH, o)) + ')', tv.caixa).replace(/\d\d:40/, 'hh:40');
+    assert.deepStrictEqual([fim({ encerrada: false, sobra_levada: null }), fim({ estado: 'cancelada', encerrada: false, fechada_por: null, sobra_levada: null, linhas: [] }), fim({ aberta: true })],
+      ['👁️ Só consulta · <b><span class="fim-ok">✅ Concluída</span></b> em 05/12, hh:40 por beto · <b>3</b> de 7 pegas das posições', '👁️ Só consulta · <b>✖ Cancelada</b> em 05/12, hh:40', '']);
+    assert.strictEqual(fim({ sobra_levada: null, linhas: [Object.assign({}, L0[0], { pegar: [pos('A-01-01-01', 2, 1)] })] }), '👁️ Só consulta · <b>⏹ Encerrada</b> em 05/12, hh:40 por beto · <b>1</b> de 2 pega das posições');
+    /* volta e abre uma aberta: o Encerrar e o Cancelar de volta; quem separou, só na fechada */
+    tv.rotas['/separar-lista'] = () => ({ ok: true, lista: LISTA({ linhas: [Object.assign({}, L0[0], { pegar: [comPor(pos('A-01-01-01', 2, 2), ['ana'], '2026-12-05T17:05:00Z'), comPor(pos('B-01-01-01', 3, 1), ['ana'], '2026-12-05T17:06:00Z')] })] }) });
+    tv.clicar({ acao: 'voltar' }); await folga();
+    tv.clicar({ acao: 'abrir', id: 'L1' }); await folga();
+    assert.deepStrictEqual([tv.el('bipe').hidden, tv.el('listaBts').hidden, tv.el('listaFechada').hidden, tv.el('listaFechada').innerHTML, tv.el('linhas').innerHTML.includes('separado por')],
+      [false, false, true, '', false], 'a aberta: como sempre');
+    assert.ok(tv.el('linhas').innerHTML.includes('<div class="feito-ok">✅ separado</div>') && !tv.el('linhas').innerHTML.includes('faltou'), 'sem o "faltou" (ainda dá pra pegar)');
+    /* a cor de cada uma: a aberta amarela, a encerrada apagada, a concluída verde (a concluída depois da encerrada: ela é as duas) */
+    assert.ok(HTML.includes('  #listas .uma{border:2px solid var(--girassol);border-radius:10px;padding:10px 12px;margin:8px 0;background:#221c10}\n') &&
+      HTML.indexOf('  #listas .uma.fechada{border:1px solid var(--linha);background:var(--noite)}\n') > 0 &&
+      HTML.indexOf('  #listas .uma.ok{border:2px solid var(--confere);background:#0d1f17}\n') > HTML.indexOf('  #listas .uma.fechada{'), 'as cores'); }
   /* (06/12) O ANDAMENTO DA LISTA ABERTA — o dono: "mostrar o andamento, tipo o quanto ja pegou. Assim quem ta d fora acompanhando
      consegue ter noção se falta mto ou pouco do total": a barra e as pegas do total (as pegas + as que faltam pegar); a fechada e o
      servidor de antes (sem as pegas) não têm; a lista sem nada das posições (tudo fora do WMS) também não */
