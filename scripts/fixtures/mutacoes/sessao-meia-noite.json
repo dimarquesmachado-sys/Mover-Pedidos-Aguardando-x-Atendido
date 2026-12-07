@@ -32,8 +32,8 @@
   {
    "nome": "m8 o login com o cookie de 14 h",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "Max-Age=' + require('./sessao-operador').validadeDoCookie());",
-   "para": "Max-Age=' + Math.floor(SESS_TTL/1000));"
+   "de": "'; Max-Age=' + _so.validadeDoCookie()]",
+   "para": "'; Max-Age=' + Math.floor(SESS_TTL/1000)]"
   },
   {
    "nome": "m9 a página sem a tela de entrar",

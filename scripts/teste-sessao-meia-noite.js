@@ -47,7 +47,7 @@ const H = 3600 * 1000;
 
   /* ═══ B ═══ */
   const comuns = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-comuns.js'), 'utf8');
-  assert.ok(comuns.includes("'; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=' + require('./sessao-operador').validadeDoCookie());") && !comuns.includes('Max-Age=\' + Math.floor(SESS_TTL/1000)'), 'o login: o cookie até a meia-noite');
+  assert.ok(comuns.includes("'; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=' + _so.validadeDoCookie()]") && comuns.includes("const _so = require('./sessao-operador')") && !comuns.includes('Max-Age=\' + Math.floor(SESS_TTL/1000)'), 'o login: o cookie até a meia-noite');
 
   /* ═══ C ═══ */
   const PS = require('../lib/checkout/portao-sessao');
@@ -58,7 +58,7 @@ const H = 3600 * 1000;
     const barrou = port({ method: metodo, headers: {} }, res, caminho, new URL('http://x' + caminho));
     return Object.assign(res, { barrou });
   };
-  assert.deepStrictEqual(PS.PAGINAS_COM_ENTRAR, { '/localizacao': '📍 Mapeamento de Estoque', '/separar': '📦 Separar pela posição', '/localizacao-caixas': '🗃️ Caixa master pendente', '/enderecos': '🏷️ Endereços', '/galpao-aprovar': '✅ Aprovar contagem' }, 'as telas do menu do galpão, menos o Checkout (05/12: e a 📦 Separar pela posição, e a 🗃️ Caixa master pendente)');
+  assert.deepStrictEqual(PS.PAGINAS_COM_ENTRAR, { '/localizacao': '📍 Mapeamento de Estoque', '/separar': '📦 Separar pela posição', '/localizacao-caixas': '🗃️ Caixa master pendente', '/enderecos': '🏷️ Endereços', '/galpao-aprovar': '✅ Aprovar contagem', '/logins-abertos': '🔓 Logins abertos' }, 'as telas do menu do galpão, menos o Checkout (05/12: e a 📦 Separar pela posição, e a 🗃️ Caixa master pendente)');
   for (const [tela, nome] of [['/localizacao', '📍 Mapeamento de Estoque'], ['/separar', '📦 Separar pela posição'], ['/localizacao-caixas', '🗃️ Caixa master pendente'], ['/enderecos', '🏷️ Endereços'], ['/galpao-aprovar', '✅ Aprovar contagem']]) {
     const r = rodar('girassol', 'GET', '/girassol-backup-offline' + tela);
     assert.deepStrictEqual([r.barrou, r.st, r.h['Content-Type'], r.h['Cache-Control'], r.json], [true, 401, 'text/html; charset=utf-8', 'no-store', undefined], tela);
