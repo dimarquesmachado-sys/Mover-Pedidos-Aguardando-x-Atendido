@@ -27,7 +27,7 @@
     sobraram pra posição das soltas, bipada — a tela fica nela até fechar.
   · (06/12) com o WMS, o 📋 Separar do painel abre direto aqui; a consulta (por produto / por pedido) é o 🔎 das listas, que
     abre a gaveta do painel. As canceladas não aparecem nas listas (não dá pra abrir nem ver mais nada delas).
-  · (07/12) o que ficou FORA DO WMS (sem posição contada) tem o 📍 Contar e separar: a etiqueta da posição onde ele está, quantas
+  · (07/12) o que ficou FORA DO WMS (sem posição contada) tem o 📍 Cadastrar posição (era o "Contar e separar"): a etiqueta da posição onde ele está, quantas
     peças dele tem ali (todas — a contagem do Mapeamento) e a lista manda separar dali, bipando. A lista só fecha com ele contado.
   · (07/12) o 📋 Separar do checkout abre esta tela DENTRO da gaveta dele (painel-separacao-wms.js, num quadro): ela se vê num
     quadro e some com a barra do WMS e o 🔎 da consulta (a gaveta tem as abas e o ✕).
@@ -107,6 +107,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   .lista-topo .dados{flex:1 1 220px;min-width:0}
   .lista-topo .tit{font-weight:700}
   .lista-topo .sub{font-size:13px;color:var(--calmo);overflow-wrap:anywhere}
+  .pedidos-lista{margin-top:12px;font-size:13px;color:var(--calmo);overflow-wrap:anywhere}
   .bipe{background:var(--carta2);border:1px solid var(--linha);border-radius:11px;padding:12px;margin-bottom:12px}
   .campo{display:block;margin-bottom:10px}
   .campo>span{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
@@ -169,7 +170,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   .conf-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .conf-carta .botoes button{flex:1 1 100%;font-size:17px}   /* (um embaixo do outro, cada um numa linha só: "Sim, não tem mais" não quebra no 360) */
   .pergunta{background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px;margin:8px 0}
-  /* (07/12) o 📍 Contar e separar do fora do WMS: o botão na linha e o quadro (a posição, quantas tem ali) */
+  /* (07/12) o 📍 Cadastrar posição do fora do WMS: o botão na linha e o quadro (a posição, quantas tem ali) */
   .linha .ct-linha{grid-column:2 / -1;margin:6px 0 0}
   .linha .ct-linha button{min-height:40px;padding:6px 14px;font-size:15px}
   .ct-carta .campo{margin:14px 0 0}
@@ -177,23 +178,31 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   .ct-carta .ct-pos .nw{white-space:nowrap}
   #contar button.bt-cam{border-color:var(--confere)}
   .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  /* a linha da lista (06/12): o nome em cima; o SKU e o quanto separar (o quadrado); o EAN e a posição; o que já foi, embaixo */
-  .linha{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"f n n" "f s g" "q e o" "x x x";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
-  .linha .foto{grid-area:f;align-self:start}
+  /* a linha da lista (07/12, o dono — com o desenho dele: "fica mais inteligente, visualmente mais fácil de entender, uma vez que
+     então agora há uma coluna de Separar e outra de Bipado"): as colunas Produto · Separar · Bipado; a posição é o título do grupo
+     dos produtos dela (o fora do WMS, "Sem posição no WMS", no fim); na linha, a foto, o nome, o SKU e o EAN, e à direita o quanto
+     separar (o quadrado laranja) e o já bipado; o que já foi, embaixo do texto. No celular, o nome em cima, na largura toda */
+  .linha,.colunas{display:grid;grid-template-columns:56px minmax(0,1fr) 72px 72px;column-gap:12px}
+  .linha{grid-template-areas:"f n q g" "f s q g" "f e q g";row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .colunas{padding:2px 0 8px;font-size:13px;font-weight:700;color:var(--calmo)}
+  .colunas span:first-child{grid-column:1 / 3} .colunas span+span{text-align:center;white-space:nowrap}
+  .grupo{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:6px 10px;border-radius:8px;background:var(--carta2);font-weight:700}
+  .grupo .cod{font-family:ui-monospace,Consolas,monospace;font-size:15px}
+  .grupo.feito .cod{color:var(--calmo);text-decoration:line-through}
+  .grupo+.linha{border-top:0}
+  .linha .foto{grid-area:f;align-self:start;width:56px;height:56px}
   .linha .nome{grid-area:n}
   .linha .sku,.linha .ean{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
   .linha .sku{grid-area:s} .linha .ean{grid-area:e}
-  .linha .qq{grid-area:q;justify-self:center;min-width:40px;padding:3px 8px;border-radius:8px;background:#b45309;color:#fff;font-size:22px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
-  .linha .onde{grid-area:o;justify-self:end;font-size:13px;color:var(--calmo);white-space:nowrap}
-  .linha .onde .cod{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
+  .linha .qq{grid-area:q;justify-self:stretch;padding:6px 4px;border-radius:9px;background:#b45309;color:#fff;font-size:24px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
   .linha .pos,.linha .sem,.linha .feito-ok{grid-column:2 / -1;margin:2px 0 0}   /* (embaixo do texto, não da foto) */
-  .linha.pronta .qq{background:var(--carta2);color:var(--calmo)} .linha.pronta .onde .cod{text-decoration:line-through;color:var(--calmo)}
+  .linha.pronta .qq{background:var(--carta2);color:var(--calmo)}
   .linha.ok .qq{background:var(--confere);color:#0b2414}
   .linha.fora .qq{background:#3a2610;color:var(--pedido)}
   /* (06/12) o que já foi separado daquela posição, à direita (o total, laranja, embaixo da foto — o dono: "Se uma separação ficar
      pela metade, é legal q nesta primeira tela ja mostre o qto ja tem separado … o 5 da qtdade total pra separar laranja embaixo
      da imagem … e à direita outro quadrinho com o quanto ja separou") */
-  .linha .pg{grid-area:g;justify-self:end;min-width:40px;padding:1px 8px;border-radius:8px;border:2px solid var(--linha);color:var(--calmo);font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+  .linha .pg{grid-area:g;justify-self:stretch;padding:4px;border-radius:9px;border:2px solid var(--linha);color:var(--calmo);font-size:24px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
   .linha .pg.tem{border-color:var(--confere);color:var(--confere)}
   .linha.ok .pg{background:var(--confere);border-color:var(--confere);color:#0b2414}
   .pos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 0 58px;font-size:14px}
@@ -218,6 +227,12 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
     .carta{padding:12px 10px;margin:10px 0}
     .pos,.sem{margin-left:0}
     .foto{width:42px;height:42px}
+    .linha,.colunas{grid-template-columns:44px minmax(0,1fr) 48px 48px;column-gap:7px}
+    .linha{grid-template-areas:"n n n n" "f s q g" "f e q g"}
+    .linha .foto{width:44px;height:44px}
+    .linha .qq,.linha .pg{font-size:20px;padding:6px 2px}
+    .colunas{font-size:12px}
+    .linha .pos,.linha .sem,.linha .feito-ok,.linha .ct-linha{grid-column:1 / -1}
     /* o produto da posição no celular, como o item do checkout no celular: o nome em cima, a foto, o SKU (com o ×N) e o 0/N grande
        na linha de baixo; o ✓ Separar numa linha só dele, embaixo (do lado, espremia o nome); o ! (não tem aqui) no canto, do lado do
        nome */
@@ -231,6 +246,14 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
     .prod .nconf{grid-area:w;margin-top:0}
     .prod .cnt{grid-area:c;font-size:26px;min-width:62px;align-self:center}
     .prod .acoes{grid-area:a;flex-direction:row;flex-wrap:wrap;margin-top:4px}
+  }
+  /* (07/12) no celular de 320, as colunas mais justas: o SKU e o EAN numa linha só */
+  @media (max-width:340px){
+    .linha,.colunas{grid-template-columns:38px minmax(0,1fr) 44px 44px;column-gap:6px}
+    .linha .foto{width:38px;height:38px}
+    .linha .sku,.linha .ean{font-size:11px}
+    .linha .qq,.linha .pg{font-size:18px}
+    .colunas{font-size:11px}
   }
 </style>
 </head>
@@ -289,6 +312,9 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
       <button type="button" data-acao="encerrar">⏹ Encerrar lista</button>
       <button type="button" class="perigo" data-acao="cancelar">✖ Cancelar lista</button>
     </div>
+    <!-- (07/12) os números dos pedidos, no rodapé (o dono: "e se eu tiver 60 pedidos no dia, 100 pedidos? … deixa esses informes de
+         toda relação de pedidos, no rodapé da lista, em último lá embaixão") -->
+    <div class="pedidos-lista" id="listaPedidos"></div>
   </section>
   <!-- (06/12) a lista que terminou: o aviso e o OK (o dono: "É legal um aviso de total separação concluído com sucesso, e ele bate OK") -->
   <div id="concluida" class="concluida" role="dialog" aria-modal="true" hidden></div>
@@ -296,7 +322,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   <!-- (07/12) o fora do WMS: contar na posição onde ele está (a etiqueta, quantas tem ali) — e a lista manda separar dali -->
   <div id="contar" class="concluida" role="dialog" aria-modal="true" hidden>
     <div class="conf-carta ct-carta">
-      <div class="conf-tit">📍 Contar e separar</div>
+      <div class="conf-tit">📍 Cadastrar posição</div>
       <div class="conf-sub" id="ctSub"></div>
       <label class="campo" for="fContPos" id="ctCampoPos"><span>1 · Vá até onde ele está e bipe a etiqueta da posição</span>
         <div class="linha-campo"><input id="fContPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div></label>
@@ -588,29 +614,41 @@ function outraParte(cod){
   for (const ln of listaAtual.linhas || []) for (const p of ln.pegar) if (p.endereco === cod && p.resta > 0 && p.parte !== parteAtual) return { n: p.parte, quem: (listaAtual.partes[p.parte - 1] || {}).quem || null };
   return null;
 }
-function linhaHtml(ln, q, onde, classe, embaixo, pegou){
-  /* (06/12) o já separado daquela posição (o fora do WMS não tem: a lista não sabe) — o lugar dele na linha é o do CSS (à direita) */
-  return '<div class="linha' + classe + '">' + fotoHtml(ln) + (pegou == null ? '' : '<div class="pg' + (pegou ? ' tem' : '') + '" title="já separado">✓ ' + pegou + '</div>') +
+function linhaHtml(ln, q, classe, embaixo, pegou){
+  /* (06/12) o já separado daquela posição (o fora do WMS não tem: a lista não sabe — a coluna fica vazia, nunca um 0 inventado) — o
+     lugar dele na linha é o do CSS (a coluna Bipado) */
+  return '<div class="linha' + classe + '">' + fotoHtml(ln) + (pegou == null ? '' : '<div class="pg' + (pegou ? ' tem' : '') + '" title="já bipado">' + pegou + '</div>') +
     '<div class="nome">' + esc(ln.descricao || ln.sku) + '</div>' +
     '<div class="sku">SKU ' + esc(ln.sku) + '</div><div class="qq" title="o que separar">' + q + '</div>' +
-    '<div class="ean">' + (ln.ean ? 'EAN ' + esc(ln.ean) : '') + '</div><div class="onde">' + onde + '</div>' + embaixo + '</div>';
+    '<div class="ean">' + (ln.ean ? 'EAN ' + esc(ln.ean) : '') + '</div>' + embaixo + '</div>';
 }
 function htmlDasLinhas(l){
   const h = [];
-  for (const e of ordemDasPosicoes(l)) for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e && naParte(l, p)) {
+  for (const e of ordemDasPosicoes(l)) {
+    /* (07/12) a posição é o título do grupo (riscada quando tudo dela, nesta parte, saiu) */
+    const dela = [];
+    for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e && naParte(l, p)) dela.push([ln, p]);
+    if (!dela.length) continue;
+    h.push('<div class="grupo' + (dela.every(([, p]) => !p.resta) ? ' feito' : '') + '">📍 <span class="cod">' + esc(e) + '</span></div>');
+    for (const [ln, p] of dela) {
     /* (06/12) o produto todo separado desta posição (nada "não tinha"): a borda verde */
     const tudo = !p.resta && !p.falta && p.pegou >= p.qtd && !p.caixa_aberta;
     /* (06/12: o separado foi pro quadrinho da direita — aqui fica o "não tinha" e a 📦 caixa) */
     const st = tudo ? '' : (p.falta ? ' <span class="nt">não tinha ' + p.falta + '</span>' : '') + (caixaTxt(p) ? '<span class="cx">' + esc(caixaTxt(p)) + '</span>' : '') +
       (p.caixa_aberta ? '<span class="cx">📦 caixa aberta: falta fechar</span>' : '');
-    h.push(linhaHtml(ln, p.qtd, '<span class="cod">' + esc(e) + '</span>', (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
+    h.push(linhaHtml(ln, p.qtd, (p.resta ? '' : ' pronta') + (tudo ? ' ok' : ''),
       (st ? '<div class="pos">' + st + '</div>' : '') + (tudo ? '<div class="feito-ok">✅ separado</div>' : ''), p.pegou || 0));
+    }
   }
-  /* (07/12) o fora do WMS com SKU e quantidade inteira: o 📍 Contar e separar (abrirContar) */
-  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) h.push(linhaHtml(ln, q, 'fora do WMS', ' fora',
-    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : q + ' sem posição no WMS' + (contavel(ln) ? ' — conte onde ele está e separe' : '')) + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' +
-    (l.aberta && contavel(ln) ? '<div class="ct-linha"><button type="button" class="principal" data-acao="contar" data-k="' + esc(ln.chave) + '">📍 Contar e separar</button></div>' : ''))); }
-  return h.join('') || '<div class="vazio">Lista sem produtos.</div>';
+  /* (07/12) o fora do WMS (o grupo "Sem posição no WMS", no fim) com SKU e quantidade inteira: o 📍 Cadastrar posição (abrirContar —
+     o dono: "O botão amarelo é pra erro ou produto sem Posição no wms. melhor assim entao: Sem Posição: cadastrar"; era o "Contar e
+     separar": a etiqueta da posição onde ele está, quantas tem ali, e a tela já abre a posição pra bipar a separação) */
+  const fora = [];
+  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) fora.push(linhaHtml(ln, q, ' fora',
+    '<div class="sem">⚠️ ' + (ln.fracionada ? 'quantidade quebrada — separe como hoje' : q + (q === 1 ? ' unidade' : ' unidades') + ' sem posição') + (extraDe(ln).loc_bling ? ' · no Bling: <b>' + esc(extraDe(ln).loc_bling) + '</b>' : '') + '</div>' +
+    (l.aberta && contavel(ln) ? '<div class="ct-linha"><button type="button" class="principal" data-acao="contar" data-k="' + esc(ln.chave) + '">📍 Cadastrar posição</button></div>' : ''))); }
+  if (fora.length) h.push('<div class="grupo fora-tit">Sem posição no WMS</div>' + fora.join(''));
+  return h.length ? '<div class="colunas"><span>Produto</span><span>Separar</span><span>Bipado</span></div>' + h.join('') : '<div class="vazio">Lista sem produtos.</div>';
 }
 /* `aviso` (Codex #1165): o que dizer no "Sua parte terminou", se a lista de agora o abrir por cima da tela (a recusa de um bipe) */
 function mostrarLista(l, aviso){
@@ -620,8 +658,10 @@ function mostrarLista(l, aviso){
   if (outra) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
-  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por ' + (l.quem || '—') +
+  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s) · criada por ' + (l.quem || '—') +
     ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
+  /* (07/12) os números, no rodapé: com 60, 100 pedidos, no topo empurravam a lista pra baixo */
+  $('listaPedidos').textContent = (l.pedidos || []).length ? 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ') : '';
   /* (06/12, passo 9) a lista dividida, aberta: a parte da pessoa (a escolher; a que acabou, o aviso) */
   const dividida = l.aberta && temPartes(l);
   if (dividida && (parteAtual == null || parteAtual > l.partes.length)) { parteAtual = null; limparBipe(); fecharCaixaTela(); mostrarPartes(l); sincronizarHistorico(); return; }
@@ -853,7 +893,7 @@ function mostrarPosicao(){
     const px = proximas();
     $('aqui').hidden = true; campoDoProduto(false);
     const op = outraParte(posAtual);   /* (06/12, passo 9: a posição é de outra parte da lista) */
-    dizer('msgBipe', (op ? posAtual + ' é da parte ' + op.n + (op.quem ? ' (com ' + op.quem + ')' : '') + ' — a sua parte' : 'A lista não manda separar nada de ' + posAtual) + (px.length ? (op ? ': as próximas: ' : ' — as próximas: ') + px.join(', ') : faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)' : op ? ' já foi toda' : ' — já foi tudo'), 'alerta');
+    dizer('msgBipe', (op ? posAtual + ' é da parte ' + op.n + (op.quem ? ' (com ' + op.quem + ')' : '') + ' — a sua parte' : 'A lista não manda separar nada de ' + posAtual) + (px.length ? (op ? ': as próximas: ' : ' — as próximas: ') + px.join(', ') : faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Cadastrar posição, no fim da lista)' : op ? ' já foi toda' : ' — já foi tudo'), 'alerta');
     posAtual = null; $('fPos').select();
     sincronizarHistorico();
     return;
@@ -975,7 +1015,7 @@ async function tirar(tirarPessoa){
     const tipo = r.lista_sem_gravar || (r.bling && r.bling.ok === false) ? 'alerta' : 'ok';
     if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, tipo); mostrarConcluida(r.lista); return true; }   /* (a mensagem fica fora do bipe: à vista) */
     if (caixaPendente()) { dizer('msgBipe', aviso + ' · agora feche a 📦 caixa aberta', tipo); return true; }   /* (06/12: a caixa que este bipe abriu) */
-    if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); else if (faltaContar(listaAtual)) aviso += ' · falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)'; }   /* (a posição acabou: o mostrarLista já a soltou) */
+    if (!posAtual) { const px = proximas(); limparBipe(); $('fPos').focus(); if (px.length) aviso += ' · próxima posição: ' + px.join(', '); else if (faltaContar(listaAtual)) aviso += ' · falta contar o que está fora do WMS (📍 Cadastrar posição, no fim da lista)'; }   /* (a posição acabou: o mostrarLista já a soltou) */
     dizer('msgBipe', aviso, tipo);
     return true;
   } catch (e) {
@@ -1053,7 +1093,7 @@ async function naoTem(x){
     const outras = (r.outras || []).map((o) => o.endereco + ' (' + o.qtd + ')');
     escolhido = null;
     mostrarLista(r.lista);
-    dizer('msgBipe', 'Ok — ' + (outras.length ? 'pegue em ' + outras.join(', ') : '') + (r.sem_posicao ? (outras.length ? '; ' : '') + r.sem_posicao + ' sem outra posição no WMS — conte onde ele está (📍 Contar e separar, no fim da lista)' : ''), 'ok');
+    dizer('msgBipe', 'Ok — ' + (outras.length ? 'pegue em ' + outras.join(', ') : '') + (r.sem_posicao ? (outras.length ? '; ' : '') + r.sem_posicao + ' sem outra posição no WMS — conte onde ele está (📍 Cadastrar posição, no fim da lista)' : ''), 'ok');
     if (r.lista && !r.lista.aberta) { limparBipe(); $('bipe').hidden = true; if (r.lista.estado === 'concluida') mostrarConcluida(r.lista); }
   } catch (e) { dizer('msgBipe', 'Não marcou: ' + e.message, 'erro'); }
   finally { ocupado = false; }
@@ -1076,8 +1116,12 @@ function mostrarConcluida(l){
 async function fecharLista(como){
   if (!listaAtual || ocupado) return;
   const lista0 = listaAtual;
-  const sim = await perguntar(como === 'cancelar' ? { tit: '✖ Cancelar esta lista?', itens: ['só dá se nada foi pego', 'os pedidos voltam a poder entrar numa lista nova'], sim: 'Sim, cancelar a lista', perigo: true }
-    : { tit: '⏹ Encerrar esta lista?', itens: ['o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos', 'o que ficou fora do WMS sem contar também volta nela'],
+  /* (07/12 — o dono: "qual a diferença de encerrar lista e cancelar lista? … é melhor deixar mais claro o texto, pq eu li e não
+     entendi no app": quando usar cada um, em cima, e o que acontece) */
+  const sim = await perguntar(como === 'cancelar' ? { tit: '✖ Cancelar esta lista?', sub: 'Use quando a lista foi criada errada e <b>ninguém bipou nada</b> dela.',
+    itens: ['a lista é apagada', 'os pedidos ficam livres pra entrar numa lista nova', 'já tem peça bipada? Não dá pra cancelar: use o <b>⏹ Encerrar</b>'], sim: 'Sim, cancelar a lista', perigo: true }
+    : { tit: '⏹ Encerrar esta lista?', sub: 'Use quando já começaram a separar e <b>não vão terminar</b> esta lista.',
+      itens: ['o que já foi bipado fica separado', 'o que faltou bipar entra sozinho na próxima lista criada, junto com os pedidos novos', 'o que ficou sem posição no WMS também'],
       sim: 'Sim, encerrar a lista', perigo: true });
   if (!sim || ocupado || listaAtual !== lista0 || barradoPelaTrava(como)) return;   /* (Codex #1161: o bipe sem resposta com ela aberta) */
   ocupado = true;
@@ -1089,7 +1133,7 @@ async function fecharLista(como){
 /* ═══ 07/12 — O FORA DO WMS: CONTAR NA POSIÇÃO E SEPARAR DELA. O dono: "Se tiver sem WMS, manda o funcionário informar e só depois
    libera. Pq afinal ele vai ter q ir à posicao e pegar certo? Então já faca ele ao menos informar o q tem ali"; e "ele vai contar,
    informar a posição. aí DEPOIS ele vai pegar e bipar a separação WMS … primeiro ele conta tudo, e só depois separa retirando as
-   peças". O 📍 Contar e separar da linha fora do WMS abre o quadro: 1) a etiqueta da posição onde o produto está (o cadastro diz
+   peças". O 📍 Cadastrar posição (07/12, era o "Contar e separar") da linha fora do WMS abre o quadro: 1) a etiqueta da posição onde o produto está (o cadastro diz
    qual é; na área de defeito, não); 2) quantas peças dele tem ali, TODAS — a contagem do 📍 Mapeamento (a posição fica contada) — e
    a lista manda separar dali (lib/galpao-separacao › realocar): a tela vai pra posição e as peças saem bipando, como o resto. A 📦
    caixa master não é perguntada aqui: a posição fica na ⏳ Caixa master pendente (quem confere diz depois) ═══ */
@@ -1234,7 +1278,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cx-pronto') enviarCaixa(null);
   else if (a === 'parte') escolherParte(Number(bt.dataset.n) || 0);
   else if (a === 'trocar-parte' && listaAtual) { parteAtual = null; limparBipe(); dizer('msgBipe', ''); mostrarLista(listaAtual); }
-  /* (07/12) o 📍 Contar e separar do fora do WMS */
+  /* (07/12) o 📍 Cadastrar posição do fora do WMS */
   else if (a === 'contar' && listaAtual) { const ln = (listaAtual.linhas || []).find((x) => x.chave && x.chave === bt.dataset.k); if (ln) abrirContar(ln); }
   else if (a === 'ct-ok') contarEnviar(false);
   else if (a === 'ct-tirar') contarEnviar(true);

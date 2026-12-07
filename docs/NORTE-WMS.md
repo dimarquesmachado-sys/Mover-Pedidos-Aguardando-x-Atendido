@@ -136,6 +136,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   saíram com eles; a quantidade quebrada e o sem SKU, não. Fora da trava: o pedido que já estava na fila quando ela chegou, o
   Full do ML e o liberado pelo admin, com o motivo (a saída escolhida: só admin). Travado: o quadro diz o que falta e manda pro
   📍 Pela posição.
+- 07/12 — **a lista aberta em colunas**: o dono, com um desenho: "fica mais inteligente, visualmente mais fácil de entender, uma
+  vez que então agora há uma coluna de Separar e outra de Bipado". As colunas Produto · Separar · Bipado; a posição é o título do
+  grupo dos produtos dela (riscada quando tudo dela saiu) e o fora do WMS fica no grupo "Sem posição no WMS", no fim, com o
+  **📍 Cadastrar posição** (era o "Contar e separar" — "O botão amarelo é pra erro ou produto sem Posição no wms … Sem Posição:
+  cadastrar"). Os números dos pedidos vão pro rodapé ("e se eu tiver 60 pedidos no dia, 100 pedidos? … no rodapé da lista").
 
 ## Passos 1+2 — o desenho
 
