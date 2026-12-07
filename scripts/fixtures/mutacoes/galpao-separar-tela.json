@@ -355,8 +355,8 @@
   {
    "nome": "b3s6 a lista sem o 📦 da posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '') +",
-   "para": "(p.resta && (p.pegou || p.falta) ? ' · falta ' + p.resta : '') +"
+   "de": "(p.falta ? ' <span class=\"nt\">não tinha ' + p.falta + '</span>' : '') + (caixaTxt(p) ? '<span class=\"cx\">' + esc(caixaTxt(p)) + '</span>' : '') +",
+   "para": "(p.falta ? ' <span class=\"nt\">não tinha ' + p.falta + '</span>' : '') +"
   },
   {
    "nome": "b3s7 com a aberta, o texto longo (quebra em 320)",
@@ -747,12 +747,6 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "(j.defeito ? ' — toque no ! (não tem aqui)' : '')",
    "para": "(j.defeito ? ' — toque em \"Não tem aqui\"' : '')"
-  },
-  {
-   "nome": "o13 o separado repete o ✓ N",
-   "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    const st = tudo ? '' : (p.pegou ?",
-   "para": "    const st = (p.pegou ?"
   },
   {
    "nome": "h1 o voltar do celular sai da tela (sem os passos)",

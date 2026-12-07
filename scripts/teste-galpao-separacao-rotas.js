@@ -130,6 +130,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   r = await bip({ endereco: 'a-01-01-01', lido: '7891111111111', envio: 'bip-rota-0001' });
   assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.separado, gi.onde('P1'), 'referencia' in r.corpo, r.corpo.bling, r.corpo.lista.a_pegar], [200, true, 1, 'A-01-01-01:1 A-01-01-02:9', false, null, 2], 'tirou 1 (o EAN do pedido)');
   assert.deepStrictEqual(gi.chamadas.depois.map((o) => [o.sku, o.quem, o.esvaziou, !!(o.referencia && o.referencia.id)]), [['P1', 'ana', false, true]], 'a foto da contagem; a posição não esvaziou: sem a localização');
+  { const ls = (await gi.pedir('GET', '/separar-listas')).corpo.listas;
+    assert.deepStrictEqual(ls.map((l) => [l.id, l.pegou, l.a_pegar]), [[L2.id, 0, 1], [L1.id, 1, 2]], '(06/12) o andamento: as peças pegas de cada lista (e as que faltam)'); }
   /* a repetição: o de antes, sem tirar de novo nem chamar o depois */
   r = await bip({ endereco: 'A-01-01-01', lido: '7891111111111', envio: 'bip-rota-0001' });
   assert.deepStrictEqual([r.st, r.corpo.repetido, gi.onde('P1'), gi.chamadas.depois.length], [200, true, 'A-01-01-01:1 A-01-01-02:9', 1]);

@@ -1,0 +1,105 @@
+{
+ "origem": "O andamento da separação (06/12 — o dono: \"Se uma separação ficar pela metade, é legal q nesta primeira tela ja mostre o qto ja tem separado. por exemplo o 0/5\"; \"nessa tela q mostra a lista aberta, mostrar o andamento, tipo o quanto ja pegou\")",
+ "testes": [
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-separacao-rotas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 as listas sem as pegas",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    pegou: (l.linhas || []).reduce((s, ln) => s + (ln.pegar || []).reduce((a, p) => a + (Number(p.pegou) || 0), 0), 0),",
+   "para": "    pegou: 0,"
+  },
+  {
+   "nome": "a2 as pegas contam o total da posição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "a + (Number(p.pegou) || 0), 0), 0),",
+   "para": "a + (Number(p.qtd) || 0), 0), 0),"
+  },
+  {
+   "nome": "c1 as listas sem o andamento",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'</div>' + andamento(l) + '</div>' + (l.aberta ?",
+   "para": "'</div></div>' + (l.aberta ?"
+  },
+  {
+   "nome": "c2 a fechada com o andamento",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!l.aberta || !Number.isInteger(pg) || !(tot > 0)) return '';",
+   "para": "  if (!Number.isInteger(pg) || !(tot > 0)) return '';"
+  },
+  {
+   "nome": "c3 a lista sem nada das posições com a barra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!l.aberta || !Number.isInteger(pg) || !(tot > 0)) return '';",
+   "para": "  if (!l.aberta || !Number.isInteger(pg)) return '';"
+  },
+  {
+   "nome": "c4 a barra pelo que falta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "Math.round(100 * pg / tot)",
+   "para": "Math.round(100 * pg / l.a_pegar)"
+  },
+  {
+   "nome": "c5 o total sem as pegas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const pg = l.pegou, tot = pg + l.a_pegar;",
+   "para": "const pg = l.pegou, tot = l.a_pegar;"
+  },
+  {
+   "nome": "c6 uma pegas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "' pega' + (pg === 1 ? '' : 's') + '</span>",
+   "para": "' pegas</span>"
+  },
+  {
+   "nome": "c7 a barra estreita",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  .uma .dados{min-width:0;flex:1 1 auto}",
+   "para": "  .uma .dados{min-width:0}"
+  },
+  {
+   "nome": "l1 sem o quadrinho do separado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "fotoHtml(ln) + (pegou == null ? '' : '<div class=\"pg' + (pegou ? ' tem' : '') + '\" title=\"já separado\">✓ ' + pegou + '</div>') +",
+   "para": "fotoHtml(ln) +"
+  },
+  {
+   "nome": "l2 o separado sem o verde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"pg' + (pegou ? ' tem' : '') + '\"",
+   "para": "'<div class=\"pg\""
+  },
+  {
+   "nome": "l3 o separado sempre 0",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "✅ separado</div>' : ''), p.pegou || 0));",
+   "para": "✅ separado</div>' : ''), 0));"
+  },
+  {
+   "nome": "l4 o fora do WMS com o separado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(pegou == null ? '' : '<div class=\"pg'",
+   "para": "(pegou == null ? '<div class=\"pg\" title=\"já separado\">✓ 0</div>' : '<div class=\"pg'"
+  },
+  {
+   "nome": "l5 o ✓ N de antes embaixo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    const st = tudo ? '' : (p.falta ?",
+   "para": "    const st = tudo ? '' : (p.pegou ? ' <span class=\"ok\">✓ ' + p.pegou + '</span>' : '') + (p.falta ?"
+  },
+  {
+   "nome": "l6 o total à direita, o separado embaixo da foto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "grid-template-areas:\"f n n\" \"f s g\" \"q e o\" \"x x x\";",
+   "para": "grid-template-areas:\"f n n\" \"f s q\" \"g e o\" \"x x x\";"
+  },
+  {
+   "nome": "l7 a posição toda pega sem o cheio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  .linha.ok .pg{background:var(--confere);border-color:var(--confere);color:#0b2414}\n",
+   "para": ""
+  }
+ ]
+}

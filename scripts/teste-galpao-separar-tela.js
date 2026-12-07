@@ -171,6 +171,16 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.ok(h.includes('<div class="uma fechada ok"><div class="dados"><div class="tit">✅ ') && h.includes('<span class="fim-ok">concluída</span> por beto') && (h.match(/ ok"/g) || []).length === 1, 'a concluída em verde, só ela');
     /* (06/12) a cancelada não aparece — o dono: "só polui, ja q nao da pra abrir nem ver mais nada dela" */
     assert.ok(!h.includes('TikTok') && !h.includes('cancelada') && !h.includes('4 pedido(s)') && (h.match(/<div class="uma/g) || []).length === 3, 'a cancelada, fora'); }
+  /* (06/12) O ANDAMENTO DA LISTA ABERTA — o dono: "mostrar o andamento, tipo o quanto ja pegou. Assim quem ta d fora acompanhando
+     consegue ter noção se falta mto ou pouco do total": a barra e as pegas do total (as pegas + as que faltam pegar); a fechada e o
+     servidor de antes (sem as pegas) não têm; a lista sem nada das posições (tudo fora do WMS) também não */
+  { const and = (l) => vm.runInContext('htmlDasListas(' + JSON.stringify([Object.assign({ id: 'A1', criada_em: '2026-12-06T22:07:00Z', quem: 'ana', mkt: 'ml', estado: 'aberta', aberta: true, pedidos: 6, produtos: 12 }, l)]) + ')', t.caixa);
+    const barra = (h) => { const m = /<div class="andamento" title="peças pegas das posições"><div class="barra"><span style="width:(\d+)%"><\/span><\/div><span>(.*?)<\/span><\/div>/.exec(h); return m ? m[1] + '% ' + m[2] : null; };
+    assert.strictEqual(barra(and({ a_pegar: 33, pegou: 12 })), '27% <b>12</b> de 45 pegas', '12 de 45');
+    assert.ok(and({ a_pegar: 33, pegou: 12 }).includes(' · criada por ana</div><div class="andamento"'), 'embaixo do texto da lista, ao lado do Abrir');
+    assert.deepStrictEqual([barra(and({ a_pegar: 9, pegou: 0 })), barra(and({ a_pegar: 2, pegou: 1 })), barra(and({ a_pegar: 0, pegou: 7 }))], ['0% <b>0</b> de 9 pegas', '33% <b>1</b> de 3 pega', '100% <b>7</b> de 7 pegas'], 'nenhuma, uma, todas');
+    assert.deepStrictEqual([and({ a_pegar: 5 }), and({ a_pegar: 0, pegou: 0 }), and({ a_pegar: 0, pegou: 9, aberta: false, estado: 'concluida' })].map((h) => h.includes('andamento')), [false, false, false], 'sem as pegas, sem nada das posições, a fechada: sem a barra');
+    assert.ok(HTML.includes('  .uma .dados{min-width:0;flex:1 1 auto}\n') && HTML.includes('  .uma .barra>span{display:block;height:100%;background:var(--confere)}\n'), 'a barra: a largura do texto da lista, o verde do separado'); }
   /* (06/12) e não toma o lugar das fechadas: as 8 mais novas são as 8 que não foram canceladas */
   { const fech = (i, estado) => ({ id: 'F' + i, criada_em: '2026-12-0' + (i < 9 ? 4 : 3) + 'T' + String(10 + (i % 10)).padStart(2, '0') + ':00:00Z', quem: 'ana', mkt: 'q' + i, estado, aberta: false, fechada_por: 'ana', pedidos: 1, produtos: 1, a_pegar: 0 });
     const t2 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => fech(i, 'cancelada')).concat([9, 10, 11, 12, 13, 14, 15, 16, 17].map((i) => fech(i, 'concluida'))) }),
@@ -246,6 +256,19 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
        EAN noutra") o nome; o SKU e o quadrado; o EAN e a posição — sem o "tirar N" embaixo */
     assert.ok(h.includes('<div class="nome">Lixa 80</div><div class="sku">SKU P1</div><div class="qq" title="o que separar">2</div><div class="ean">EAN 7891111111111</div><div class="onde"><span class="cod">A-01-01-01</span></div></div>') && !/tirar <b>/.test(h), 'a linha: o nome, o SKU e o quanto, o EAN e a posição');
     assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 sem posição no WMS · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling'); }
+  /* (06/12) O JÁ SEPARADO DE CADA POSIÇÃO — o dono: "Se uma separação ficar pela metade, é legal q nesta primeira tela ja mostre o qto
+     ja tem separado. por exemplo o 0/5 … o 5 da qtdade total pra separar laranja embaixo da imagem … e à direita outro quadrinho com
+     o quanto ja separou": o quadrinho ✓ N (verde quando tem; o da posição toda pega, cheio), o total embaixo da foto; o fora do WMS
+     sem ele (a lista não sabe); o texto de baixo sem o ✓ N e o "falta N" de antes (o quadrinho diz) */
+  { vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 3, 2, 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) + ')', t.caixa);
+    const linhas = t.el('linhas').innerHTML.split('<div class="linha').slice(1);
+    const pg = (b) => { const m = /<div class="pg( tem)?" title="já separado">✓ (\d+)<\/div>/.exec(b); return m ? m[2] + (m[1] ? ' tem' : '') : null; };
+    assert.deepStrictEqual(linhas.map((b) => (/SKU (P\d)/.exec(b) || [])[1] + ' ' + pg(b) + ' ' + (/<span class="cod">([^<]+)/.exec(b) || [, 'fora'])[1]), ['P1 1 tem A-01-01-01', 'P2 0 A-01-01-01', 'P1 2 tem B-01-01-01', 'P3 null fora'], 'o separado de cada posição; o fora do WMS sem');
+    assert.ok(!/<div class="pos">[^]*?✓/.test(t.el('linhas').innerHTML) && !t.el('linhas').innerHTML.includes('falta') && linhas[2].includes('<div class="pos"> <span class="nt">não tinha 1</span></div>'), 'embaixo, só o "não tinha" (e a 📦 caixa): ' + linhas[2]);
+    assert.ok(linhas[0].startsWith('"><div class="foto" style="background-image:url(&quot;https://img/p1.jpg&quot;)"></div><div class="pg tem" title="já separado">✓ 1</div><div class="nome">'), linhas[0].slice(0, 200));
+    assert.ok(HTML.includes('grid-template-areas:"f n n" "f s g" "q e o" "x x x";') && HTML.includes('  .linha .qq{grid-area:q;justify-self:center;') && HTML.includes('  .linha .pg{grid-area:g;justify-self:end;') &&
+      HTML.includes('  .linha .pg.tem{border-color:var(--confere);color:var(--confere)}\n  .linha.ok .pg{background:var(--confere);border-color:var(--confere);color:#0b2414}\n'), 'o total embaixo da foto, o separado à direita (verde quando tem; cheio na posição toda pega)');
+    vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', t.caixa); }
 
   /* (06/12) a ordem por posição, mesmo com os produtos fora dela (a lista ordena o produto pela 1ª posição dele): a A-05 do Q2, a
      B-02 do Q1, a C-01 do Q2 — e as próximas posições, na mesma ordem */
