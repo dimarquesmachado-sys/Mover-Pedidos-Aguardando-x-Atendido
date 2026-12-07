@@ -290,7 +290,7 @@
   /* ══════════════ CELULAR ══════════════ */
   /* 11/08 (pedido do Diego): foto do TOP Produtos DOBRADA no desktop — 76px. No celular
      ela volta pra 38px, senão a linha estica e a tabela vira rolagem infinita. */
-  img.fotoTop{width:76px;height:76px;object-fit:cover;border-radius:8px;background:#0b1220;display:block}
+  img.fotoTop{width:76px;height:76px;object-fit:contain;border-radius:8px;background:#fff;display:block}   /* 07/12: a foto INTEIRA no quadrado (o dono: "tá comendo área da foto original") — como no WMS */
   .fotoTop.semFoto{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:8px;background:#0b1220;font-size:28px}
   @media(max-width:720px){
     body{padding:0 8px 30px}
