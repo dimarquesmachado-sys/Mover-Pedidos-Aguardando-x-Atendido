@@ -45,8 +45,8 @@
   {
    "nome": "c7 escolher da lista não tira o \"toque no produto\"",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'escolher') { msg('msgAdd', ''); escolher(",
-   "para": "  else if (a === 'escolher') { escolher("
+   "de": "return somBipe(false); msg('msgAdd', ''); escolher(p); }",
+   "para": "return somBipe(false); escolher(p); }"
   },
   {
    "nome": "c8 a quantidade e os botões descem pra fora da linha do produto",

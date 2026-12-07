@@ -495,8 +495,8 @@
   {
    "nome": "t4 a etiqueta do histórico confirma o cadastro sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));",
-   "para": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));"
+   "de": "      const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "      const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));"
   },
   {
    "nome": "t37 a etiqueta aceita o produto de outra dona",
@@ -509,12 +509,6 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});",
    "para": "bt.dataset.ean }, {});"
-  },
-  {
-   "nome": "t39 a etiqueta pega o contado da outra empresa",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "indice.produtos.find(x => INV.chaveDona(x) === chave);",
-   "para": "indice.produtos.find(x => x.sku.toUpperCase() === sku);"
   },
   {
    "nome": "t40 o histórico pega a foto/EAN sem olhar a dona",

@@ -328,7 +328,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 (async () => {
   /* 02/12 — o clique usa o produto da linha, a impressora de produto e as cópias pedidas. */
   {
-    const x = montar({ guardado: { gbkp_printer_etq: 'Pequena', gbkp_printer: 'Postagem' } });
+    /* 07/12 (WMS v120) — o EAN da etiqueta é o do Bling NA HORA (o do botão pode ter ficado velho); sem confirmar, não imprime */
+    let blingEtq = (p) => { const sku = decodeURIComponent((/[?&]q=([^&]+)/.exec(p.url) || [])[1] || ''); return { ok: true, produto: { sku, nome: 'Produto', ean: 'X', ean_bling: sku === 'ABC-2' ? '7891234567895' : '' } }; };
+    const x = montar({ guardado: { gbkp_printer_etq: 'Pequena', gbkp_printer: 'Postagem' }, rotas: { '/buscar-produto': (p) => blingEtq(p) } });
     await folga();
     const envios = [], qz = {
       api: { setPromiseType() {}, setSha256Type() {} }, websocket: { isActive: () => true },
@@ -339,7 +341,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     x.clicar({ acao: 'etiqueta', sku: 'ABC-2', ean: '0789123456789', nome: 'Produto 2' }); await folga();
     assert.strictEqual(envios.length, 1);
     assert.strictEqual(envios[0].nome, 'Pequena');
-    assert.ok(envios[0].zpl.includes('^FD0789123456789^FS') && envios[0].zpl.includes('^PQ2,'));
+    assert.ok(envios[0].zpl.includes('^FD7891234567895^FS') && !envios[0].zpl.includes('0789123456789') && envios[0].zpl.includes('^PQ2,'), 'o EAN do Bling, não o do botão');
+    assert.ok(x.pedidos.some((p) => p.caminho === '/buscar-produto' && /q=ABC-2/.test(p.url)), 'conferiu no Bling');
+    for (const ruim of [() => ({ ok: true, produto: { sku: 'OUTRO', ean_bling: '7891234567895' } }), () => ({ ok: false, erro: 'nada encontrado' })]) {
+      blingEtq = ruim; x.clicar({ acao: 'etiqueta', sku: 'ABC-2', ean: '0789123456789', nome: 'Produto 2' }); await folga();
+      assert.strictEqual(envios.length, 1, 'sem o Bling confirmar: não imprime (nem o EAN velho)');
+    }
+    blingEtq = (p) => { const sku = decodeURIComponent((/[?&]q=([^&]+)/.exec(p.url) || [])[1] || ''); return { ok: true, produto: { sku, nome: 'Produto', ean: 'X', ean_bling: '' } }; };
     x.caixa.prompt = () => null;
     x.clicar({ acao: 'etiqueta', sku: 'ABC-3', ean: '', nome: 'Produto 3' }); await folga();
     assert.strictEqual(envios.length, 1, 'cancelou: nenhuma etiqueta extra');
@@ -989,6 +997,57 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const sb = t.el('produto').querySelector('.lugar[data-l="0"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '1'; }
     await t.caixa.salvarMoverProduto(0); await t.sim(); await folga(); await folga();
     assert.deepStrictEqual([n('/localizacao-mover'), n('/buscar-produto') - busca0, urlsProd()], [1, 0, ['/localizacao-produto?sku=422', '/localizacao-produto?sku=422']], 'recarregou a escolhida'); }
+
+  /* ═══ 07/12 (WMS v120) — O CÓDIGO BIPADO TEM QUE SER O QUE A EXPEDIÇÃO ACEITA (o dono: "Tinha q ter uma tela de erro. O EAN
+     tem q conversar la com o Bling"): o caso do KJDD-E-076-GOLD da GOOD — o código novo achou o produto, o Bling dele ainda
+     tinha o velho. A tela de erro (o bipado, o do Bling) e nada escolhido; o OK volta pro campo; o EAN do Bling no bipe da
+     quantidade; o código que só está na vizinha com o mesmo SKU aqui; o `ambas` com a errada (scripts/teste-wms-ean-bling.js:
+     a busca e a conferência) ═══ */
+  { const NOVO = '7898680307983', VELHO = '7898680302803';
+    const KJ = { sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean: '7890000000059', ean_bling: VELHO, caixa: ['17898680302800'] };   /* (o `ean` de sempre é o 1º código do Bling, que pode não ser o que a expedição lê) */
+    let resp = { ok: true, produto: KJ };
+    const t = montar({ rotas: { '/localizacao-ver': verCod, '/buscar-produto': () => resp, '/contagem-saldo': () => ({ ok: true, saldo: 1 }) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    const focos0 = t.el('fAdd').focos || 0, borroes0 = t.el('fAdd').borroes || 0;
+    t.caixa.document.activeElement = t.el('fAdd');
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok((t.el('fAdd').borroes || 0) > borroes0, 'o próximo bipe não vai pro campo por trás da tela');
+    t.caixa.document.activeElement = null;
+    const q = t.el('eanErro');
+    assert.deepStrictEqual([q.hidden, /Você bipou <b class="ean-cod">7898680307983<\/b>, mas esse não é o EAN do <b>KJDD-E-076-GOLD<\/b> no Bling — lá está <b class="ean-cod">7898680302803<\/b>\./.test(q.innerHTML),
+      t.el('msgAdd').textContent, t.el('escolha').innerHTML.includes('lancar-prod')], [false, true, '⛔ 7898680307983 não é o EAN do KJDD-E-076-GOLD no Bling — nada foi lançado', false], q.innerHTML.slice(0, 300));
+    q.querySelector('.ean-ok').ouvintes.click();
+    assert.deepStrictEqual([q.hidden, (t.el('fAdd').focos || 0) > focos0], [true, true], 'o OK fecha e volta pro campo');
+    /* o EAN do Bling: escolhe; no campo da quantidade, o bipe dele soma — o código novo (que o Bling não tem) não */
+    t.el('fAdd').value = VELHO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && t.el('eanErro').hidden, 'o EAN do Bling: o produto');
+    t.el('fQtd').value = VELHO; t.clicar({ acao: 'lancar' }); await folga();
+    assert.deepStrictEqual([t.el('fQtd').value, /^\+1 → 1/.test(t.el('msgQtd').textContent)], ['1', true], t.el('msgQtd').textContent);
+    t.el('fQtd').value = '1' + NOVO; t.clicar({ acao: 'lancar' }); await folga();
+    assert.ok(/esse código de barras não é deste produto/.test(t.el('msgQtd').textContent), t.el('msgQtd').textContent);
+    /* (o SKU e o código da caixa também acham — o que a separação aceita) */
+    for (const cod of ['kjdd-e-076-gold', '17898680302800']) {
+      t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = cod; await t.caixa.buscarProduto(); await folga();
+      assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && t.el('eanErro').hidden, cod);
+    }
+    /* o produto sem o EAN do Bling na resposta (o de antes): segue como sempre */
+    t.clicar({ acao: 'cancelar' }); resp = { ok: true, produto: { sku: 'OUTRO', nome: 'Outro', ean: NOVO } };
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Outro</div>') && t.el('eanErro').hidden, 'sem como conferir: o de antes');
+    /* só na vizinha, com o MESMO SKU aqui (outro EAN no Bling daqui): a tela de erro com as duas */
+    t.clicar({ acao: 'cancelar' });
+    resp = { ok: true, produto: Object.assign({}, KJ, { ean: NOVO, ean_bling: NOVO, caixa: [], empresa: 'girassol', empresa_nome: 'Girassol' }), mesmo_sku_aqui: KJ };
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(!q.hidden && q.innerHTML.includes('<p>Esse código é do KJDD-E-076-GOLD na <b>Girassol</b>.</p>') && q.innerHTML.includes('lá está <b class="ean-cod">7898680302803</b>') && !t.el('escolha').innerHTML.includes('lancar-prod'), q.innerHTML.slice(0, 400));
+    q.querySelector('.ean-ok').ouvintes.click();
+    /* o código nas DUAS (`ambas`): tocada a que o código não é o EAN do Bling, o erro; a outra, escolhe */
+    resp = { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }), ambas: [Object.assign({}, KJ, { ean_bling: NOVO }), Object.assign({}, KJ, { nome: 'Gold da GOOD', empresa: 'good', empresa_nome: 'GOOD' })] };
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    t.clicar({ acao: 'escolher', r: '1' }); await folga();
+    assert.ok(!q.hidden && /mas esse não é o EAN do <b>KJDD-E-076-GOLD<\/b> no Bling da GOOD/.test(q.innerHTML) && !t.el('escolha').innerHTML.includes('lancar-prod'), 'a da GOOD: o erro');
+    q.querySelector('.ean-ok').ouvintes.click();
+    t.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && q.hidden, 'a outra: escolhe'); }
 
   /* ═══ 01/12 — MAIS RÁPIDO E MAIS LARGO. O dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei,
      já virem aberto […] quando eu bipo uma localização ou seleciono uma localização no mapa, faz a telinha descer já pro

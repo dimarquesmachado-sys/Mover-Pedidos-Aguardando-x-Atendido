@@ -81,7 +81,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       const t = empresa('girassol', Object.assign({ marca: { LOGO: 'data:,', PREFIXO: '/girassol', NOME: 'Magazine Girassol' }, empresaNome: 'Girassol' }, extra));
       const res = { writeHead(st) { this.st = st; }, end(c) { this.c = c; } };
       await t.h({ headers: { cookie: 'u=joao' } }, res, new URL('http://x/girassol/localizacao'), 'GET');
-      const m = /\nINV\.casa\((.*)\);   \/\* 04\/12/.exec(res.c || '');
+      const m = /\nconst CASA_TELA = INV\.casa\((.*)\);   \/\* 04\/12/.exec(res.c || '');   /* (07/12, v120: a tela guarda a casa — o nome dela vai na tela de erro do EAN) */
       return [res.st, m ? m[1] : 'sem INV.casa'];
     };
     assert.deepStrictEqual(await tela(), [200, '{"id":"girassol","nome":"Girassol"}'], 'com a vizinha: a casa na tela');
@@ -550,7 +550,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(hh().includes('· EAN 111') && /data-ean="111" data-nome="x" aria-label/.test(hh()), 'a linha da Girassol: os da Girassol');
     assert.ok(HTML.includes("for (const p of ((indice && indice.produtos) || [])) doSku[INV.chaveDona(p)] = p;") && HTML.includes("produto: (sku, l) => doSku[INV.chaveDona({ sku, empresa: l && l.empresa })] || null });"), 'a tela procura por dona + SKU');
     assert.ok(HTML.includes("let p = Object.assign({ sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});") &&
-      HTML.includes("const contado = indice && indice.produtos.find(x => INV.chaveDona(x) === chave);") &&
+      /* (07/12, v120: sempre confirma no Bling da dona — a contagem não serve mais de atalho: o EAN dela pode ter ficado velho) */
+      !HTML.includes('const contado = indice') && HTML.includes("p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {});") &&
       HTML.includes("const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));") &&
       HTML.includes("String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');"), 'imprimir: a dona do botão vai até o cadastro, e produto de outra dona é recusado'); }
   /* a vizinha fora do ar aparece na tela (posição, estoque todo e histórico) */
