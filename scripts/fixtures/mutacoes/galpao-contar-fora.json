@@ -9,13 +9,13 @@
   {
    "nome": "k1 o quebrado se conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);",
-   "para": "const aContar = (ln) => (ln.chave ? ln.sem_posicao : 0);"
+   "de": "const aContar = (ln) => (temSku(ln) && !ln.fracionada ? ln.sem_posicao : 0);",
+   "para": "const aContar = (ln) => (temSku(ln) ? ln.sem_posicao : 0);"
   },
   {
    "nome": "k2 o sem SKU se conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);",
+   "de": "const aContar = (ln) => (temSku(ln) && !ln.fracionada ? ln.sem_posicao : 0);",
    "para": "const aContar = (ln) => (!ln.fracionada ? ln.sem_posicao : 0);"
   },
   {

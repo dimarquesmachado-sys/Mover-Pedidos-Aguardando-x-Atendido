@@ -21,8 +21,8 @@
   {
    "nome": "t3 a quantidade quebrada trava",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (!ln || !ln.chave || ln.fracionada || !Array.isArray(ln.pegar)) continue;\n      const a = porK",
-   "para": "      if (!ln || !ln.chave || !Array.isArray(ln.pegar)) continue;\n      const a = porK"
+   "de": "      if (!ln || !temSku(ln) || ln.fracionada || !Array.isArray(ln.pegar)) continue;\n      const a = porK",
+   "para": "      if (!ln || !temSku(ln) || !Array.isArray(ln.pegar)) continue;\n      const a = porK"
   },
   {
    "nome": "t4 os finalizados nao levam as pecas deles",
@@ -171,20 +171,20 @@
   {
    "nome": "t28 o painel nao pergunta antes de imprimir",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  if(!(await travaSeparacao(pedidoAtual.bling_id))) return;   /* 07/12",
+   "de": "  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12",
    "para": "  if(false) return;   /* 07/12"
   },
   {
    "nome": "t29 o painel pergunta com o WMS desligado",
    "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
-   "de": "  if (!WMS_LIGADO) return true;\n  let r = null;",
-   "para": "  let r = null;"
+   "de": "  if (!WMS_LIGADO) return true;\n  const id = ped && ped.bling_id;",
+   "para": "  const id = ped && ped.bling_id;"
   },
   {
    "nome": "t30 o painel segue sem resposta",
    "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
-   "de": "  if (r && r.ok && r.pode) return true;",
-   "para": "  if (!r || !r.ok || r.pode) return true;"
+   "de": "  const pode = r && r.ok && r.pode ? true :",
+   "para": "  const pode = !r || !r.ok || r.pode ? true :"
   },
   {
    "nome": "t31 quem nao e admin ve o liberar",
@@ -227,6 +227,60 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "  let ARQ_TRAVA = null;   /* (o caminho",
    "para": "  let ARQ_TRAVA = path.join(CACHE_DIR, 'galpao-trava-separacao.json');   /* (o caminho"
+  },
+  {
+   "nome": "t38 a lista guarda o (sem SKU) como produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "sku = chaveSku(sku0) === SEM_SKU ? '' : sku0,",
+   "para": "sku = sku0,"
+  },
+  {
+   "nome": "t39 a chave (SEM SKU) de antes vale como produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const temSku = (ln) => !!(ln && ln.chave) && ln.chave !== SEM_SKU;",
+   "para": "const temSku = (ln) => !!(ln && ln.chave);"
+  },
+  {
+   "nome": "t40 o (SEM SKU) de antes segura a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const aContar = (ln) => (temSku(ln) && !ln.fracionada ? ln.sem_posicao : 0);",
+   "para": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);"
+  },
+  {
+   "nome": "t41 o (SEM SKU) de antes se conta na posicao",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln = l.linhas.find((x) => temSku(x) && x.chave === k);\n    if (!ln) return { ok: false, st: 400, erro: 'esse produto não está nesta lista' };\n    if (ln.fracionada) return { ok: false, st: 400, erro: ln.sku + ' tem quantidade quebrada",
+   "para": "ln = l.linhas.find((x) => x.chave && x.chave === k);\n    if (!ln) return { ok: false, st: 400, erro: 'esse produto não está nesta lista' };\n    if (ln.fracionada) return { ok: false, st: 400, erro: ln.sku + ' tem quantidade quebrada"
+  },
+  {
+   "nome": "t42 o (SEM SKU) de antes trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!ln || !temSku(ln) || ln.fracionada || !Array.isArray(ln.pegar)) continue;\n      const a = porK.get",
+   "para": "      if (!ln || !ln.chave || ln.fracionada || !Array.isArray(ln.pegar)) continue;\n      const a = porK.get"
+  },
+  {
+   "nome": "t43 o painel nao ve o Full despachado",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "full_ml: !!(snap && snap.full_ml) || fullDespachado,",
+   "para": "full_ml: !!(snap && snap.full_ml),"
+  },
+  {
+   "nome": "t44 o Full despachado sem a opcao da empresa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "!!(ctx.FULL_VAI_DESPACHADOS && typeof ctx.fullJaDespachado",
+   "para": "!!(true && typeof ctx.fullJaDespachado"
+  },
+  {
+   "nome": "t45 o finalizar segue com outro pedido aberto",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "  return pode && pedidoAtual === ped;",
+   "para": "  return pode;"
+  },
+  {
+   "nome": "t46 a separacao nao sabe do Full despachado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    fullJaDespachado, FULL_VAI_DESPACHADOS,   /* (07/12, Codex #1173",
+   "para": "    /* (07/12, Codex #1173"
   }
  ]
 }

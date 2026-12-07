@@ -2020,7 +2020,7 @@ async function finalizar(modo){
   // 📍 BLOQUEIO: itens sem localização precisam ser cadastrados antes de imprimir
   // (cadastro incremental — a próxima separação já vem com o local)
   if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }   /* (04/12: com o WMS, a posição é do Mapeamento) */
-  if(!(await travaSeparacao(pedidoAtual.bling_id))) return;   /* 07/12 — com o WMS, só o separado pelas listas (painel-trava-separacao.js) */
+  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12 — com o WMS, só o separado pelas listas; o pedido trocado enquanto ela respondia, não (painel-trava-separacao.js) */
   modoFinalizando = (modo==='a4') ? 'a4' : 'simp';
   const id = pedidoAtual.bling_id;
   const temNf = !!pedidoAtual.nf;

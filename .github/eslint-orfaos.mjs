@@ -167,7 +167,7 @@ export default [
   },
   { // 07/12: a trava do WMS no finalizar usa o que o painel declara (a chave do WMS, as chamadas, o escape, o admin e o aviso)
     files: [PAINEL_TRAVA_SEPARACAO],
-    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", $: "readonly", esc: "readonly", souAdmin: "readonly", postJson: "readonly", toast: "readonly" } }
+    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", $: "readonly", esc: "readonly", souAdmin: "readonly", postJson: "readonly", toast: "readonly", pedidoAtual: "readonly" } }
   },
   { // a seleção padrão vem do checkout; no mapeamento o botão sempre passa o próprio produto
     files: [ETIQUETA_PRODUTO],
