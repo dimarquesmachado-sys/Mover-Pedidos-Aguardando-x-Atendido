@@ -110,7 +110,7 @@
   {
    "nome": "g12 a lista nunca conclui",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (l.linhas.every((ln) => ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
+   "de": "if (l.linhas.every((ln) => !aContar(ln) && ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
    "para": "if (false)"
   },
   {
@@ -482,8 +482,8 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      /*",
-   "para": "    for (const ln of r.linhas) {\n      /*"
+   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      contar",
+   "para": "    for (const ln of r.linhas) {\n      contar"
   },
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",

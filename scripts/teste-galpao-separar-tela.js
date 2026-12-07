@@ -17,7 +17,9 @@
       caixa aberta de outra parte que não segura;
    X. (06/12, b3 2ª parte) a 📦 caixa aberta pela lista: o passo que segura a tela (quantas tinha — só esta ou todas da posição —,
       as que sobraram pra posição das soltas, bipada; sem sobra, o Pronto), o mesmo envio sem resposta, e a trava (outra
-      posição, o ← Listas e o voltar do celular não vão; recarregar não solta). */
+      posição, o ← Listas e o voltar do celular não vão; recarregar não solta);
+   K. (07/12) o fora do WMS: o 📍 Contar e separar (a etiqueta da posição, quantas tem ali, a posição com outra pessoa, a lista
+      mudou, sem resposta) e a tela indo pra posição contada; o que falta contar nas listas, nas partes e no fim da posição. */
 const assert = require('assert');
 const path = require('path');
 const vm = require('vm');
@@ -69,7 +71,7 @@ const textoDaPergunta = (h) => String(h).replace(/<div class="botoes">[\s\S]*$/,
 function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], recargas = [], perguntas = [], sons = [], vibrou = [];
   const el = (id) => els[id] || (els[id] = new El(id));
-  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
+  for (const id of ['cartaLista', 'aqui', 'campoProd', 'pergunta', 'concluida', 'caixa', 'campoSolta', 'cxVoltar', 'partes', 'listaParte', 'contar', 'ctPos', 'ctCampoQtd', 'ctOk', 'ctOutra', 'ctPergunta']) el(id).hidden = true;   /* (como na página: nascem escondidos) */
   let ouvClique = null;
   /* (06/12) a pergunta da tela (#quadro, no lugar da janela do navegador): o texto dela vai pra `perguntas` e ela é respondida
      sozinha — o "sim", ou o "não" com `confirmar: false`; com `confirmar: 'manual'` fica aberta pro teste responder */
@@ -141,7 +143,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   /* ═══ A (2) — a rota serve a página ═══ */
   { const RS = require('../lib/checkout/rotas-galpao-separacao');
     const base = { prefixo: marca.PREFIXO, json: (res, st, c) => { res.st = st; res.corpo = c; }, readBody: async () => ({}), validarSessao: (c) => (c ? { nome: c } : null), CACHE_DIR: '/tmp/nao-usado', empresaId: 'girassol',
-      montarSeparacaoPorPedido: () => ({ pedidos: [] }), depoisDaSeparacao: async () => null };
+      montarSeparacaoPorPedido: () => ({ pedidos: [] }), depoisDaSeparacao: async () => null, contarNaPosicao: async () => ({ st: 500, corpo: { ok: false } }) };
     const pedir = async (ctx, quem) => { const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(c) { this.c = c; } }; await RS.criar(ctx)({ headers: { cookie: quem } }, res, new URL('http://x' + marca.PREFIXO + '/separar'), 'GET'); return res; };
     let r = await pedir(Object.assign({}, base, { marca, souAdmin: (n) => n === 'chefe' }), 'ana');
     assert.deepStrictEqual([r.st, r.h['Content-Type'], r.h['Cache-Control'], r.c.includes('<h1>📦 Separar pela posição</h1>'), r.c.includes('/galpao-aprovar"')], [200, 'text/html; charset=utf-8', 'no-store', true, false]);
@@ -261,7 +263,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* (06/12, o dono: "tá repetindo o número … e embaixo tirar X … a localização … à direita embaixo da quantidade. SKU numa linha,
        EAN noutra") o nome; o SKU e o quadrado; o EAN e a posição — sem o "tirar N" embaixo */
     assert.ok(h.includes('<div class="nome">Lixa 80</div><div class="sku">SKU P1</div><div class="qq" title="o que separar">2</div><div class="ean">EAN 7891111111111</div><div class="onde"><span class="cod">A-01-01-01</span></div></div>') && !/tirar <b>/.test(h), 'a linha: o nome, o SKU e o quanto, o EAN e a posição');
-    assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 sem posição no WMS · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling'); }
+    assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 sem posição no WMS — conte onde ele está e separe · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling'); }
   /* (06/12) O JÁ SEPARADO DE CADA POSIÇÃO — o dono: "Se uma separação ficar pela metade, é legal q nesta primeira tela ja mostre o qto
      ja tem separado. por exemplo o 0/5 … o 5 da qtdade total pra separar laranja embaixo da imagem … e à direita outro quadrinho com
      o quanto ja separou": o quadrinho ✓ N (verde quando tem; o da posição toda pega, cheio), o total embaixo da foto; o fora do WMS
@@ -541,7 +543,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.rotas['/separar-encerrar'] = () => ({ ok: true, lista: LISTA({ estado: 'concluida', aberta: false, encerrada: true }) });
   t.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
   t.clicar({ acao: 'encerrar' }); await folga();
-  assert.strictEqual(t.perguntas[t.perguntas.length - 1], '⏹ Encerrar esta lista?\n• o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos\n• o que ficou sem posição no WMS não volta: pegue pelo local do Bling', '(06/12) o que faltou volta na próxima');
+  assert.strictEqual(t.perguntas[t.perguntas.length - 1], '⏹ Encerrar esta lista?\n• o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos\n• o que ficou fora do WMS sem contar também volta nela', '(06/12) o que faltou volta na próxima');
   assert.deepStrictEqual([t.pedidos.some((p) => p.caminho === '/separar-encerrar' && p.corpo.id === 'L1'), t.el('cartaLista').hidden, t.el('cartaListas').hidden, t.el('msgListas').textContent, t.location.hash], [true, true, false, 'Lista encerrada.', '']);
   /* "não" no confirmar: nada é pedido */
   { const t2 = montar({ hash: '#lista=L1', confirmar: false, rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
@@ -1187,6 +1189,107 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     for (let i = 0; i < 3; i++) { tb.enter('fProd', 'P1'); await folga(); }
     assert.deepStrictEqual([tb.el('msgBipe').textContent, tb.el('caixa').hidden, tb.el('campoPos').hidden, tb.el('aqui').hidden, tb.el('campoProd').hidden, vm.runInContext('posAtual', tb.caixa), tb.el('bipe').getAttribute('data-vez'), tb.ip()],
       ['✓ Separou 3 × P1 de A-01-01-01 · agora feche a 📦 caixa aberta', false, true, true, true, null, 'cx', 1]); }
+
+  /* ═══ K — (07/12) O FORA DO WMS: CONTAR NA POSIÇÃO E SEPARAR DELA. O dono: "Se tiver sem WMS, manda o funcionário informar e só
+     depois libera … ele vai contar, informar a posição. aí DEPOIS ele vai pegar e bipar a separação WMS" ═══ */
+  { const LK = LISTA({ a_contar: 1 });
+    const verK = (p) => { const c = new URL('http://x' + p.url).searchParams.get('codigo').toUpperCase();
+      return c === 'B-01-01-01' ? { ok: true, endereco: { codigo: 'B-01-01-01' }, itens: [{ sku: 'P3', qtd: 9, empresa: 'good' }, { sku: 'p3', qtd: 2 }] }
+        : c === 'D-01-01-01' ? { ok: true, endereco: { codigo: 'D-01-01-01' }, defeito: true, itens: [] } : { ok: true, endereco: null, codigo: c }; };
+    const depois = LISTA({ a_contar: 0, linhas: [LK.linhas[0], LK.linhas[1], Object.assign({}, LK.linhas[2], { pegar: [pos('B-01-01-01', 1)], sem_posicao: 0 })] });
+    let respContar = [{ _st: 409, ok: false, ocupada: [{ codigo: 'B-01-01-01', quem: 'lucas', empresa: 'gira' }], erro: 'B-01-01-01 está com lucas — pra contar, tire ele da posição (nada foi contado)' },
+      { ok: true, contou: { codigo: 'B-01-01-01', qtd: 4 }, achou: 1, sem_posicao: 0, pegar: [{ endereco: 'B-01-01-01', qtd: 1 }], lista: semExtras(depois), bling: { ok: true } }];
+    const tk = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LK }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': verK,
+      '/separar-contar': () => respContar.shift() } });
+    await folga();
+    /* a linha fora do WMS: o que fazer e o botão */
+    assert.ok(tk.el('linhas').innerHTML.includes('⚠️ 1 sem posição no WMS — conte onde ele está e separe · no Bling: <b>PRATELEIRA 9</b></div><div class="ct-linha"><button type="button" class="principal" data-acao="contar" data-k="P3">📍 Contar e separar</button></div>'));
+    assert.deepStrictEqual([tk.el('fContPos').getAttribute('inputmode'), HTML.includes("botaoCamera($('fContPos'));")], ['none', true], 'a etiqueta pelo leitor (sem o teclado) e a câmera do celular');
+    /* a quantidade quebrada e o sem SKU: como hoje, sem o botão */
+    { const h = vm.runInContext('htmlDasLinhas(' + JSON.stringify(LISTA({ linhas: [LISTA().linhas[0], { chave: 'M', sku: 'M', descricao: 'Metro', ean: '', qtd: 1.5, pegar: [], sem_posicao: 1.5, fracionada: true }, { chave: '', sku: '(sem SKU)', descricao: 'x', ean: '', qtd: 1, pegar: [], sem_posicao: 1 }] })) + ')', tk.caixa);
+      assert.ok(h.includes('quantidade quebrada — separe como hoje') && h.includes('⚠️ 1 sem posição no WMS</div>') && !h.includes('data-acao="contar"'), h); }
+    tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('ctSub').innerHTML, tk.el('ctCampoPos').hidden, tk.el('ctCampoQtd').hidden, tk.el('ctOk').hidden, tk.el('fContPos').focos > 0],
+      [false, '<b>Sem contar</b><br>SKU <b>P3</b> · 1 pra separar · no Bling: <b>PRATELEIRA 9</b>', false, true, true, true], 'o quadro: o produto e a etiqueta da posição');
+    /* a etiqueta que não está cadastrada, a área de defeito: não segue */
+    tk.enter('fContPos', 'zz-1'); await folga();
+    assert.deepStrictEqual([tk.el('msgContar').textContent, tk.el('ctCampoQtd').hidden, tk.sons.slice(-1)], ['ZZ-1 não está cadastrado — confira a etiqueta', true, ['erro']]);
+    tk.enter('fContPos', 'd-01-01-01'); await folga();
+    assert.deepStrictEqual([tk.el('msgContar').textContent, tk.el('ctCampoQtd').hidden], ['D-01-01-01 é área de defeito — conte P3 onde está o estoque bom', true]);
+    /* a posição: o que o WMS tinha dela ali (o da vizinha, não) e quantas tem */
+    tk.enter('fContPos', 'b-01-01-01'); await folga();
+    assert.deepStrictEqual([tk.el('ctPos').innerHTML, tk.el('ctCampoPos').hidden, tk.el('ctCampoQtd').hidden, tk.el('ctOk').hidden, tk.el('ctOutra').hidden, tk.el('msgContar').textContent, tk.sons.slice(-1)],
+      ['📍 <span class="nw">B-01-01-01</span> · o WMS tinha 2 aqui', true, false, false, false, '', ['ok']]);
+    for (const v of ['', '0', 'x', '1.5']) { tk.el('fContQtd').value = v; tk.clicar({ acao: 'ct-ok' }); await folga(); }
+    assert.deepStrictEqual([tk.el('msgContar').textContent, tk.pedidos.filter((p) => p.caminho === '/separar-contar').length],
+      ['conte as peças de P3 em B-01-01-01 e digite quantas (pelo menos 1 — não está aqui? ↩ Outra posição)', 0], 'quantas: um número, pelo menos 1');
+    /* a posição com outra pessoa contando: pergunta (nada contado); tirar ela manda quem a tela mostrou */
+    tk.enter('fContQtd', '4'); await folga();
+    assert.deepStrictEqual([tk.el('ctPergunta').hidden, /👤 <b>B-01-01-01 está com lucas<\/b> agora \(contando no Mapeamento\)/.test(tk.el('ctPergunta').innerHTML), tk.el('contar').hidden], [false, true, false]);
+    tk.clicar({ acao: 'ct-tirar' }); await folga();
+    const cts = tk.pedidos.filter((p) => p.caminho === '/separar-contar').map((p) => p.corpo);
+    assert.deepStrictEqual(cts, [{ id: 'L1', sku: 'P3', parte: 0, codigo: 'B-01-01-01', qtd: 4 }, { id: 'L1', sku: 'P3', parte: 0, codigo: 'B-01-01-01', qtd: 4, tirar: [{ codigo: 'B-01-01-01', quem: 'lucas', empresa: 'gira' }] }]);
+    /* contou: o quadro fecha, a lista é a de agora e a tela vai pra posição contada — as peças saem bipando */
+    assert.deepStrictEqual([tk.el('contar').hidden, vm.runInContext('posAtual', tk.caixa), tk.el('fPos').value, tk.el('msgBipe').textContent, tk.el('msgBipe').className, /SKU P3 <span class="sqtd">×1<\/span>/.test(tk.el('aqui').innerHTML), tk.el('linhas').innerHTML.includes('data-acao="contar"')],
+      [true, 'B-01-01-01', 'B-01-01-01', '✓ Contou 4 × P3 em B-01-01-01 — agora separe daqui: bipe as peças', 'msg ok', true, false]);
+    /* o voltar do celular e o Cancelar fecham o quadro; o ↩ Outra posição volta pra etiqueta */
+    tk.el('linhas').innerHTML = '';
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK) + ')', tk.caixa);
+    tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    tk.enter('fContPos', 'B-01-01-01'); await folga();
+    tk.clicar({ acao: 'ct-outra' }); await folga();
+    assert.deepStrictEqual([tk.el('ctCampoPos').hidden, tk.el('ctCampoQtd').hidden, tk.el('fContPos').value], [false, true, '']);
+    tk.voltarCelular(); await folga();
+    assert.strictEqual(tk.el('contar').hidden, true, 'o voltar do celular fecha o quadro');
+    tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    tk.clicar({ acao: 'ct-fechar' }); await folga();
+    assert.strictEqual(tk.el('contar').hidden, true, 'o Cancelar fecha');
+    /* a lista mudou (outra pessoa contou antes): o quadro fecha e a lista é a de agora; sem resposta: diz e deixa tentar de novo;
+       contou e a lista não gravou: o motivo, no quadro */
+    respContar = [{ _st: 409, ok: false, nada: true, lista: semExtras(depois), erro: 'nada de P3 está fora do WMS — a lista mudou' }];
+    tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    tk.enter('fContPos', 'B-01-01-01'); await folga();
+    tk.enter('fContQtd', '4'); await folga();
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgBipe').textContent, tk.el('linhas').innerHTML.includes('data-acao="contar"')], [true, 'nada de P3 está fora do WMS — a lista mudou', false]);
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK) + ')', tk.caixa);
+    respContar = ['sem-rede', { _st: 500, ok: false, contou: true, erro: 'a contagem gravou (4 em B-01-01-01), mas a lista não: não consegui gravar — toque em 📍 Contar de novo (só refaz a contagem)' }];
+    tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    tk.enter('fContPos', 'B-01-01-01'); await folga();
+    tk.enter('fContQtd', '4'); await folga();
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgContar').textContent], [false, 'Não deu pra saber se contou (sem resposta do servidor (a internet caiu?) — tente de novo) — toque em ✓ Contei de novo (a contagem só é refeita)']);
+    tk.clicar({ acao: 'ct-ok' }); await folga();
+    assert.deepStrictEqual([tk.el('contar').hidden, tk.el('msgContar').textContent], [false, 'a contagem gravou (4 em B-01-01-01), mas a lista não: não consegui gravar — toque em 📍 Contar de novo (só refaz a contagem)']);
+    tk.clicar({ acao: 'ct-fechar' }); await folga();
+    /* a lista dividida: vai a parte de quem conta */
+    respContar = [{ _st: 409, ok: false, erro: 'x' }];
+    vm.runInContext('parteAtual = 1; mostrarLista(' + JSON.stringify(LISTA({ a_contar: 1, partes: [{ n: 1, de: 'A-01-01-01', ate: 'A-01-01-01', quem: 'ana', posicoes: 1, a_pegar: 4, caixas_abertas: 0, a_contar: 1 }, { n: 2, de: 'B-01-01-01', ate: 'B-01-01-01', quem: null, posicoes: 1, a_pegar: 1, caixas_abertas: 0, a_contar: 0 }],
+      linhas: [LISTA().linhas[0], LISTA().linhas[1], Object.assign({}, LISTA().linhas[2], { fora_por_parte: [1, 0] })].map((ln) => Object.assign({}, ln, { pegar: ln.pegar.map((p) => Object.assign({}, p, { parte: p.endereco === 'B-01-01-01' ? 2 : 1 })) })) })) + ')', tk.caixa);
+    tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    tk.enter('fContPos', 'B-01-01-01'); await folga();
+    tk.enter('fContQtd', '3'); await folga();
+    assert.strictEqual(tk.pedidos.filter((p) => p.caminho === '/separar-contar').slice(-1)[0].corpo.parte, 1, 'a parte 1');
+    tk.clicar({ acao: 'ct-fechar' }); await folga(); }
+  /* a 📦 caixa aberta segura o Contar (como segura o resto) */
+  { const LC = LISTA({ a_contar: 1, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 2, 2), { por_caixa: 10, caixa_aberta: { tirado: 2, por_caixa: 10, soltas: [] } }), pos('B-01-01-01', 1)] }), LISTA().linhas[1], LISTA().linhas[2]] });
+    const tc = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LC }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
+    await folga();
+    tc.clicar({ acao: 'contar', k: 'P3' }); await folga();
+    assert.deepStrictEqual([tc.el('contar').hidden, /^⚠️ Antes de seguir: feche a 📦 caixa aberta de A-01-01-01/.test(tc.el('msgBipe').textContent)], [true, true]); }
+  /* o que falta contar: nas listas (o andamento conta ele), nas partes, e no fim das posições */
+  { const tl = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
+    await folga();
+    const h = vm.runInContext('htmlDasListas(' + JSON.stringify([{ id: 'L1', criada_em: '2026-12-07T03:00:00Z', quem: 'ana', mkt: 'ml', estado: 'aberta', aberta: true, pedidos: 2, produtos: 3, a_pegar: 0, a_contar: 2, pegou: 6 }]) + ')', tl.caixa);
+    assert.ok(h.includes('<b>0</b> pra pegar · <b>2</b> pra contar') && h.includes('<span style="width:75%"></span>') && h.includes('<b>6</b> de 8 pegas'), h);
+    vm.runInContext('listaAtual = ' + JSON.stringify(LISTA({ partes: [{ n: 1, de: 'A-01-01-01', ate: 'A-01-01-01', quem: null, posicoes: 1, a_pegar: 0, caixas_abertas: 0, a_contar: 1 }, { n: 2, de: 'B-01-01-01', ate: 'B-01-01-01', quem: null, posicoes: 1, a_pegar: 0, caixas_abertas: 0, a_contar: 0 }] })) + '; mostrarPartes(listaAtual)', tl.caixa);
+    const ps = tl.el('partes').innerHTML.split('<div class="uma').slice(1);
+    assert.deepStrictEqual([/falta contar o que está fora do WMS/.test(ps[0]), /fechada/.test(ps[0].slice(0, 12)), /✅ feita/.test(ps[1])], [true, false, true], 'a parte com o fora do WMS não está feita');
+    vm.runInContext('parteAtual = 1', tl.caixa);
+    assert.strictEqual(vm.runInContext('parteFeita(listaAtual)', tl.caixa), false, 'nem "Sua parte terminou"');
+    /* a posição que já foi toda: o que falta é contar */
+    vm.runInContext('parteAtual = null; mostrarLista(' + JSON.stringify(LISTA({ a_pegar: 0, a_contar: 1, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1, 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[2]] })) + ')', tl.caixa);
+    tl.rotas['/localizacao-ver'] = ver; tl.rotas['/separar-lista'] = () => null;
+    tl.enter('fPos', 'A-01-01-01'); await folga();
+    assert.strictEqual(tl.el('msgBipe').textContent, 'A lista não manda separar nada de A-01-01-01 — falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)'); }
 
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=, a concluída em verde), o bipe (a posição pelo servidor, cada peça bipada pelo SKU/EAN — a 📦 caixa pelas peças por caixa —, o "k/N" e o ×N como no checkout (todo bipado e sem a confirmação em laranja, com o ↻ Enviar de novo; o verde só no confirmado), a peça saindo no último bipe, o mesmo código sem resposta pelo ↻ Enviar de novo, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída com o aviso e o OK, o produto todo tirado em verde, os campos sem o teclado do celular), não tem aqui (com os bipados saindo antes), encerrar, cancelar, a sessão que caiu; o botão no painel; a 📦 caixa aberta (quantas tinha — só esta ou todas —, as soltas bipadas, o Pronto sem sobra, o mesmo envio sem resposta, a trava)');
