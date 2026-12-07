@@ -159,6 +159,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/fabrica-rotas-painel.js` — fábrica de rotas do painel de vendas, com a empresa como parâmetro.
 - `lib/checkout/fase-direta.js` — fase direta do marketplace: a venda entra pelo marketplace antes de o Bling enxergar.
 - `lib/checkout/fonte-financeira.js` — de onde veio a comissão e o frete de cada linha do histórico (real, estimado, ausente).
+- `lib/checkout/fotos-catalogo.js` — as fotos dos produtos de uma fonte só: toda madrugada a foto nova dos produtos alterados no Bling (e de 15 em 15 dias de todos) vai pro índice do catálogo e pro cache do dashboard.
 - `lib/checkout/fotos-diarias.js` — guarda uma foto por dia dos leitores que só sabem o "agora" (pra responder "mudou?").
 - `lib/checkout/freio-etiqueta-shopee.js` — freio da busca direta da etiqueta Shopee (pedido que não resolve não é repetido pra sempre).
 - `lib/checkout/fusao-etiqueta.js` — junta a etiqueta do marketplace com o DANFE em ZPL.

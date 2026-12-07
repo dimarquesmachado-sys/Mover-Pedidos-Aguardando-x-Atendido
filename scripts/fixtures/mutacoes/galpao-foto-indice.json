@@ -92,26 +92,26 @@
   {
    "nome": "i15 o inventário (localizacao-tudo) sem a foto do índice",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "img: x.img || fotoDoIndice(x.sku) || null, total",
+   "de": "img: fotoDoIndice(x.sku) || x.img || null, total",
    "para": "img: x.img || null, total"
   },
   {
    "nome": "i16 a posição (localizacao-ver) sem a foto do índice",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "{ img: it.img || fotoDoIndice(it.sku) || it.img, fila:",
+   "de": "{ img: fotoDoIndice(it.sku) || it.img, fila:",
    "para": "{ fila:"
   },
   {
-   "nome": "i17 no inventário a foto do índice passa por cima da guardada",
+   "nome": "i17 no inventário a foto guardada passa por cima da do índice (07/12: o índice vem primeiro)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "img: x.img || fotoDoIndice(x.sku) || null, total",
-   "para": "img: fotoDoIndice(x.sku) || x.img || null, total"
+   "de": "img: fotoDoIndice(x.sku) || x.img || null, total",
+   "para": "img: x.img || fotoDoIndice(x.sku) || null, total"
   },
   {
-   "nome": "i18 na posição a foto do índice passa por cima da guardada",
+   "nome": "i18 na posição a foto guardada passa por cima da do índice (07/12: o índice vem primeiro)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "{ img: it.img || fotoDoIndice(it.sku) || it.img, fila:",
-   "para": "{ img: fotoDoIndice(it.sku) || it.img, fila:"
+   "de": "{ img: fotoDoIndice(it.sku) || it.img, fila:",
+   "para": "{ img: it.img || fotoDoIndice(it.sku), fila:"
   },
   {
    "nome": "i19 sem o leitor do índice a rota quebra",
@@ -124,6 +124,18 @@
    "arquivo": "lib/checkout/rotas-operacao.js",
    "de": "    lerIndiceEan,\n    souAdmin: _souAdminGalpao,\n  });",
    "para": "    souAdmin: _souAdminGalpao,\n  });"
+  },
+  {
+   "nome": "i19 na caixa master pendente a foto guardada passa por cima da do índice",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign(x, { img: fotoDoIndice(x.sku) || x.img || null })",
+   "para": "Object.assign(x, { img: x.img || fotoDoIndice(x.sku) || null })"
+  },
+  {
+   "nome": "i20 a caixa master pendente sem a foto do índice",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign(x, { img: fotoDoIndice(x.sku) || x.img || null })",
+   "para": "Object.assign(x, { img: x.img || null })"
   }
  ]
 }

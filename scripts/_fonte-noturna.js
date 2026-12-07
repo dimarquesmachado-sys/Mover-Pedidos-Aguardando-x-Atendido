@@ -32,6 +32,7 @@ function pecasFalsas(troca) {
     backfill: { backfillVendas: nada, resgatarHistorico: nada }, canario: { conferir: nada, consertar: nada }, cancelados: { varrerCancelados: nada },
     mlBilling: { mlBillingSync: nada }, vendasDia: { mlSyncFees: nada }, shopee: { pedirAoSync: nada, coletarDevolucoes: nada, coletarCarteira: nada },
     tiktokFinanceiro: nada, tiktokCompletar: nada, canarioCron: nada, podarExpedicao: null,
+    fotosCatalogo: { rodar: async () => 'PULADO: fotos de mentira', estado: () => ({ rodando: false }), alteradosDesde: nada },
     CACHE_DIR: null, readJson: (f, p) => p, writeJson: () => {}, VERSAO: 'v-teste', validarSessao: () => null, ehAdmin: () => false, json: (res, c, b) => { res.c = c; res.b = b; },
   }, troca || {});
 }
