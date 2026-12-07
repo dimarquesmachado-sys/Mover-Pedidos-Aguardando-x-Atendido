@@ -10,8 +10,11 @@
   dar entrada e guardar". As notas de ENTRADA do Bling desta empresa, desde o começo do WMS (01/12), a mais nova primeiro: o
   tipo (pelo CFOP), o número, a data e os produtos — a foto, o nome, o SKU, quantas peças entraram e ONDE o produto já está no
   WMS (o dono: "Hj ele caça espaco e vai guardando. No geral em paletes dependendo da qtdadde. Se for poucas, estantes ou
-  prateleiras" — quem procura espaço vê onde já tem o mesmo produto). Só mostra: o guardar (bipar a posição e o produto,
-  quantas peças) é o passo seguinte. As rotas: lib/checkout/rotas-galpao-entradas.
+  prateleiras" — quem procura espaço vê onde já tem o mesmo produto). As rotas: lib/checkout/rotas-galpao-entradas.
+  (v119) O 📥 GUARDAR de cada produto: 1) a etiqueta da posição onde ele pôs (o cadastro diz qual é; na área de defeito, não);
+  2) quantas peças dele pôs ali — a posição soma (uma contagem dela) e a nota conta: "guardado 1.500 de 3.072". O que faltou
+  continua com o 📥 Guardar (outra posição, outra hora). A nota com tudo guardado vai pra ✅ Guardadas; a que "não vem pro
+  galpão" (o botão dela), pra 🚫 Não vêm pro galpão — e volta de lá com o ↩ Voltar pra lista.
 -->
 <style>
   :root{
@@ -34,7 +37,10 @@
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
   .carta h2{font-size:16px;margin:0 0 4px}
   button{font:inherit;font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
-  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  input{font:inherit;min-height:44px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  #msgAcao:empty{display:none}   /* (o que o 📥 Guardar e o "não vem" disseram: só quando há o que dizer) */
   .sub{font-size:13px;color:var(--calmo)}
   .vazio{color:var(--calmo);padding:6px 0}
   /* uma nota: o número, a data e o tipo em cima; quantos produtos e peças embaixo; o Ver do lado */
@@ -47,7 +53,7 @@
   .tipo.devolucao{border-color:var(--pedido);color:var(--pedido)}
   .itens{margin:0 0 10px}
   /* um produto da nota: a foto, o nome, o SKU e o EAN, quantas peças (o quadrado laranja) e onde já está no WMS */
-  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "o o o";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "o o o" "g g g";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
   .item:first-child{border-top:0}
   .foto{grid-area:f;align-self:start;width:56px;height:56px;border-radius:7px;background:#fff center/contain no-repeat}
   .foto.vazia{background:var(--carta)}
@@ -58,6 +64,32 @@
   .item .qq small{display:block;font-size:11px;font-weight:600;opacity:.85}
   .item .onde{grid-area:o;font-size:13px;color:var(--calmo);margin-top:2px}
   .item .onde b{color:var(--texto);white-space:nowrap}
+  /* (v119) o guardado: quanto já foi (e onde), o 📥 Guardar do que falta */
+  .prog{font-size:13px;color:var(--calmo)} .prog b{color:var(--texto)} .prog.ok{color:var(--confere)}
+  .item .gu{grid-area:g;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+  .item .gu .prog{flex:1 1 150px}
+  .item .gu>button{flex:none}
+  .guardas{flex:1 1 100%;margin:0;padding:0;list-style:none;font-size:12px;color:var(--calmo)}
+  .guardas b{color:var(--texto);white-space:nowrap}
+  .nota-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .pergunta{flex:1 1 100%;background:#3a2610;border:1px solid var(--pedido);border-radius:10px;padding:10px}
+  .pergunta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .secao{display:block;width:100%;text-align:left;margin:14px 0 0}
+  /* o quadro do 📥 Guardar: a posição, depois quantas */
+  .quadro{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+  .quadro .q-carta{background:var(--carta);border:2px solid var(--girassol);border-radius:14px;padding:20px 18px;width:100%;max-width:420px;max-height:100%;overflow-y:auto}
+  .q-carta .q-tit{font-size:21px;font-weight:800;line-height:1.25}
+  .q-carta .q-sub{color:var(--calmo);margin-top:6px;overflow-wrap:anywhere}
+  .q-carta .campo{display:block;margin:14px 0 0}
+  .q-carta .campo>span{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
+  .q-carta .linha-campo{display:flex;align-items:center}
+  .q-carta .linha-campo input{flex:1 1 auto;min-width:0;width:100%;font-size:17px}
+  .q-carta .q-pos{margin:14px 0 0;font-weight:700;color:var(--girassol);overflow-wrap:anywhere}
+  .q-carta .nw{white-space:nowrap}
+  .q-carta .pergunta{margin:10px 0 0}
+  .q-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .q-carta>.botoes button{flex:1 1 100%;font-size:17px}
+  #guardar button.bt-cam{border-color:var(--confere)}
   @media (max-width:600px){
     body{padding:0 10px 72px}
     .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
@@ -67,7 +99,7 @@
     .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .top .wms,.top .empresa{display:none}
     .carta{padding:12px 10px;margin:10px 0}
-    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "o o o"}
+    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "o o o" "g g g"}
     .foto{width:44px;height:44px}
     .item .qq{font-size:20px;min-width:58px;padding:6px 4px}
   }
@@ -88,9 +120,29 @@
     <h2>Notas de entrada</h2>
     <div class="sub" id="sobre">As notas de entrada do Bling desde 01/12, a mais nova primeiro.</div>
     <div id="msg" class="msg" role="status"></div>
+    <div id="msgAcao" class="msg" role="status" aria-live="polite"></div>
     <div id="notas" class="msg">carregando…</div>
   </section>
+  <!-- (v119) o 📥 Guardar de um produto da nota: a etiqueta da posição, quantas peças dele foram pra lá -->
+  <div id="guardar" class="quadro" role="dialog" aria-modal="true" hidden>
+    <div class="q-carta">
+      <div class="q-tit">📥 Guardar</div>
+      <div class="q-sub" id="guSub"></div>
+      <label class="campo" for="fGuPos" id="guCampoPos"><span>1 · Bipe a etiqueta da posição onde você guardou</span>
+        <div class="linha-campo"><input id="fGuPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div></label>
+      <div id="guPos" class="q-pos" hidden></div>
+      <label class="campo" for="fGuQtd" id="guCampoQtd" hidden><span>2 · Quantas peças dele você pôs aqui?</span>
+        <div class="linha-campo"><input id="fGuQtd" inputmode="numeric" autocomplete="off" placeholder="quantas peças" enterkeyhint="go"></div></label>
+      <div id="guPergunta" class="pergunta" hidden></div>
+      <div id="msgGuardar" class="msg" role="status" aria-live="polite"></div>
+      <div class="botoes"><button type="button" class="principal" data-acao="gu-ok" id="guOk" hidden>✓ Guardei</button>
+        <button type="button" data-acao="gu-outra" id="guOutra" hidden>↩ Outra posição</button>
+        <button type="button" data-acao="gu-fechar">Cancelar</button></div>
+    </div>
+  </div>
 </div>
+<script>/*{{CAMERA_JS}}*/</script>
+<script>/*{{SOM_JS}}*/</script>
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}';
@@ -104,20 +156,25 @@ function dataDe(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); 
 function horaDe(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 
 /* o pedido ao servidor. A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como as outras do WMS */
-async function api(caminho){
+async function api(caminho, corpo){
   let r;
-  try { r = await fetch(MOD + caminho, { credentials: 'same-origin', cache: 'no-store' }); }
-  catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
   if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); const x = new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); x.status = 401; throw x; }
-  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.status = r.status; throw x; }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }
   return j;
 }
-function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function dizer(texto, tipo, id){ const m = $(id || 'msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();
+/* o som do bipe (som-bipe.js): o lido e o com erro */
+const som = (ok) => { if (typeof somBipe === 'function') somBipe(ok); };
 
-/* as notas abertas (o Ver de cada uma), pelo id */
-const abertas = new Set();
-let ultima = null;
+/* as notas abertas (o Ver de cada uma), pelo id; as seções abertas (✅ Guardadas, 🚫 Não vêm); a nota perguntando o "não vem" */
+const abertas = new Set(), secoes = new Set();
+let ultima = null, perguntaFora = null;
 
 /* onde o produto já está no WMS: as posições (com quantas), "ainda não está" — e, sem a planta, nada (nunca "não está" no escuro) */
 function ondeHtml(it){
@@ -125,20 +182,53 @@ function ondeHtml(it){
   if (!it.onde.length) return '<div class="onde">📍 Ainda não está no WMS</div>';
   return '<div class="onde">📍 Já está em ' + it.onde.map((x) => '<b>' + esc(x.endereco) + '</b> (' + num(x.qtd) + ')').join(', ') + '</div>';
 }
-function itemHtml(it){
+/* (v119) o produto que dá pra guardar: com o SKU e a quantidade */
+const guardavel = (it) => !!(it && it.codigo && Number(it.quantidade) > 0);
+const faltaDe = (it) => Math.max(0, (Number(it.quantidade) || 0) - (Number(it.guardado) || 0));
+/* (v119) o guardado do produto: quanto, onde (quem, quando) e o 📥 Guardar do que falta (não na nota que não vem pro galpão) */
+function guHtml(n, it, i){
+  if (!guardavel(it)) return '<div class="gu"><div class="prog">Sem o SKU no Bling — não dá pra guardar por aqui</div></div>';
+  const g = Number(it.guardado) || 0, falta = faltaDe(it);
+  const prog = !falta ? '<div class="prog ok">✅ Tudo guardado</div>' : g ? '<div class="prog">📥 Guardado <b>' + num(g) + '</b> de ' + num(it.quantidade) + ' · faltam <b>' + num(falta) + '</b></div>' : '<div class="prog">📥 Nada guardado ainda</div>';
+  const bt = falta && !n.fora ? '<button type="button" class="principal" data-acao="guardar" data-id="' + esc(n.id) + '" data-i="' + i + '">📥 Guardar</button>' : '';
+  const gs = Array.isArray(it.guardas) && it.guardas.length ? '<ul class="guardas">' + it.guardas.map((x) => '<li>' + num(x.qtd) + ' em <b>' + esc(x.endereco) + '</b> · ' + esc(x.quem || '—') + ' · ' + esc(horaDe(x.em)) + '</li>').join('') + '</ul>' : '';
+  return '<div class="gu">' + prog + bt + gs + '</div>';
+}
+function itemHtml(n, it, i){
   const foto = it.img ? '<div class="foto" style="background-image:url(&quot;' + esc(it.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
   return '<div class="item">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
-    '<div class="qq" title="peças que entraram">' + num(it.quantidade) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + '</div>';
+    '<div class="qq" title="peças que entraram">' + num(it.quantidade) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + guHtml(n, it, i) + '</div>';
+}
+/* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
+function progNota(n){
+  if (n.fora) return '<div class="prog">🚫 Não vem pro galpão · ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) + '</div>';
+  if (n.completa) return '<div class="prog ok">✅ Tudo guardado</div>';
+  const gs = n.itens.filter(guardavel), q = gs.reduce((s, it) => s + Number(it.quantidade), 0), g = gs.reduce((s, it) => s + (Number(it.guardado) || 0), 0);
+  return g ? '<div class="prog">📥 Guardado <b>' + num(g) + '</b> de ' + num(q) + '</div>' : '';
+}
+/* (v119) embaixo dos produtos: o "não vem pro galpão" (com a pergunta antes) — ou, na que não vem, o voltar */
+function acoesNota(n){
+  if (n.fora) return '<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="' + esc(n.id) + '">↩ Voltar pra lista</button></div>';
+  if (n.completa) return '';
+  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">A NF ' + esc(n.numero || '—') + ' sai da lista do A guardar (dá pra voltar depois, em 🚫 Não vêm pro galpão).' +
+    '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">Sim, não vem pro galpão</button><button type="button" data-acao="fora-nao">Cancelar</button></div></div></div>';
+  return '<div class="nota-acoes"><button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Não vem pro galpão</button></div>';
 }
 function notaHtml(n){
   const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = abertas.has(n.id);
   /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
   const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
   return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · ' + esc(dataDe(n.data_emissao)) + '</div>' +
-    '<div class="sub">' + tipo + ' · ' + n.itens.length + (n.itens.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div></div>' +
+    '<div class="sub">' + tipo + ' · ' + n.itens.length + (n.itens.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + '</div>' +
     '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
-    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map(itemHtml).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' : '');
+    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => itemHtml(n, it, i)).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) : '');
+}
+/* (v119) uma seção que abre e fecha (as ✅ Guardadas, as 🚫 Não vêm pro galpão) */
+function secaoHtml(s, titulo, notas){
+  if (!notas.length) return '';
+  const aberta = secoes.has(s);
+  return '<button type="button" class="secao" data-acao="secao" data-s="' + s + '" aria-expanded="' + aberta + '">' + titulo + ' (' + notas.length + ') ' + (aberta ? '▴' : '▾') + '</button>' + (aberta ? notas.map(notaHtml).join('') : '');
 }
 function mostrar(r){
   ultima = r;
@@ -148,10 +238,13 @@ function mostrar(r){
   /* (Codex #1179) as que faltam ler: as que ficaram pra próxima rodada e as que o detalhe não veio (pendentes) — com elas, nunca
      "nenhuma nota"; a lista inteira mais antiga, com a leitura de agora que não deu certo, é "nenhuma na lista de tal hora" */
   const faltam = le ? (Number(le.ficaram_pra_proxima) || 0) + (Number(le.a_ler_de_novo) || 0) : 0;
-  $('notas').innerHTML = r.notas.length ? r.notas.map(notaHtml).join('') : '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…'
+  /* (v119) as que faltam guardar em cima; as guardadas e as que não vêm, cada uma na seção dela */
+  const aGuardar = r.notas.filter((n) => !n.fora && !n.completa), guardadas = r.notas.filter((n) => !n.fora && n.completa), foras = r.notas.filter((n) => n.fora);
+  $('notas').innerHTML = !r.notas.length ? '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…'
     : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.'
     : faltam ? 'Faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' de entrada no Bling — em seguida.'
-    : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';
+    : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>'
+    : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Não vêm pro galpão', foras);
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
     (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
   const avisos = [];
@@ -180,11 +273,120 @@ async function carregar(){
   }
 }
 
+/* ═══ (v119) 📥 GUARDAR um produto da nota: 1) a etiqueta da posição (o servidor diz qual é — na área de defeito, não); 2) quantas
+   peças dele foram pra lá. A posição soma e a nota conta (lib/checkout/rotas-galpao-entradas › /guardar-posicao) ═══ */
+let gu = null;   /* { nota, i, sku, falta, passo: 'pos' | 'qtd', pos, ja, tirar, envio, mandado } — o que está sendo guardado */
+let ocupado = false;   /* um pedido que muda alguma coisa está no ar — nada muda até ele voltar */
+function abrirGuardar(id, i){
+  if (ocupado || gu) return;
+  const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
+  if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null };
+  $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
+  $('fGuPos').value = ''; $('fGuQtd').value = '';
+  dizer('', '', 'msgGuardar');
+  mostrarGuardar();
+  $('guardar').hidden = false;
+  $('fGuPos').focus();
+}
+function mostrarGuardar(){
+  if (!gu) return;
+  const qtd = gu.passo === 'qtd';
+  $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd;
+  $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
+  $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') : '';
+  $('fGuQtd').placeholder = 'até ' + gu.falta;
+  if (qtd) $('fGuQtd').focus();
+}
+function fecharGuardar(){
+  gu = null;
+  $('guardar').hidden = true; $('guPergunta').hidden = true; dizer('', '', 'msgGuardar');
+  $('fGuPos').value = ''; $('fGuQtd').value = '';
+}
+/* 1) a etiqueta da posição: o servidor diz qual é (e se é área de defeito) e quantas dele já tem ali */
+async function guPosBipada(){
+  const lido = String($('fGuPos').value || '').trim();
+  if (!gu || !lido) return;
+  if (ocupado) { $('fGuPos').value = ''; dizer('espere a resposta — depois bipe de novo', 'alerta', 'msgGuardar'); som(false); return; }
+  const g0 = gu;
+  ocupado = true;
+  dizer('conferindo a posição…', '', 'msgGuardar');
+  try {
+    const r = await api('/localizacao-ver?codigo=' + encodeURIComponent(lido));
+    if (gu !== g0) return;
+    const cod = r.endereco ? r.endereco.codigo : null;
+    if (!cod) { dizer((r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); return; }
+    if (r.defeito === true) { dizer(cod + ' é área de defeito — o que entra pela nota vai pro estoque bom', 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); return; }
+    const it = (r.itens || []).find((x) => !x.empresa && chave(x.sku) === chave(g0.sku));
+    Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null });
+    $('fGuQtd').value = '';
+    dizer('', '', 'msgGuardar');
+    mostrarGuardar();
+    som(true);
+  } catch (e) { if (gu === g0) { dizer(e.message, 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); } }
+  finally { ocupado = false; }
+}
+/* 2) quantas peças foram pra lá. `tirarPessoa`: só o botão da pergunta manda tirar quem está contando na posição */
+async function guEnviar(tirarPessoa){
+  if (!gu || gu.passo !== 'qtd' || ocupado) return;
+  const v = String($('fGuQtd').value || '').trim();
+  if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('digite quantas peças de ' + gu.sku + ' você pôs em ' + gu.pos + ' (pelo menos 1)', 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
+  const g0 = gu, n = Number(v);
+  if (n > g0.falta) { dizer('desta nota faltam guardar ' + num(g0.falta) + ' de ' + g0.sku + ' — não ' + num(n), 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
+  /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
+     soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
+  if (!g0.envio || g0.mandado !== g0.pos + '|' + n) { g0.envio = 'gua-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); g0.mandado = g0.pos + '|' + n; }
+  const corpo = { nota: g0.nota, item: g0.i, codigo: g0.pos, qtd: n, envio: g0.envio };
+  if (tirarPessoa === true && g0.tirar) corpo.tirar = g0.tirar;
+  ocupado = true;
+  dizer('guardando…', '', 'msgGuardar');
+  try {
+    const r = await api('/guardar-posicao', corpo);
+    som(true);
+    fecharGuardar();
+    let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
+      (r.falta > 0 ? ' — desta nota faltam ' + num(r.falta) : ' — ' + g0.sku + ' desta nota está todo guardado');
+    if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
+    dizer(aviso, r.bling && r.bling.ok === false ? 'alerta' : 'ok', 'msgAcao');
+    perguntas = 0; carregar();
+  } catch (e) {
+    const j = e.resposta || {};
+    som(false);
+    if (gu !== g0) return;
+    if (Array.isArray(j.ocupada) && j.ocupada.length) {   /* (a posição com outra pessoa contando no Mapeamento: pergunta, como na separação) */
+      g0.tirar = j.ocupada;
+      $('guPergunta').innerHTML = '👤 <b>' + esc(j.ocupada.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Guardar aqui muda a contagem ' + (j.ocupada.length === 1 ? 'dele' : 'deles') + '.' +
+        '<div class="botoes"><button type="button" class="principal" data-acao="gu-tirar">Tirar ' + (j.ocupada.length === 1 ? 'ele' : 'eles') + ' da posição e guardar</button><button type="button" data-acao="gu-esperar">Esperar</button></div>';
+      $('guPergunta').hidden = false;
+      dizer('', '', 'msgGuardar');
+      return;
+    }
+    if (typeof j.falta === 'number') g0.falta = j.falta;   /* (outra pessoa guardou desta nota nesse meio) */
+    /* sem resposta (ou o servidor que caiu no meio): não dá pra saber se somou — o mesmo envio de novo não soma duas vezes. A nota
+       que não gravou (`na_posicao`) já diz isso */
+    const semSaber = !j.na_posicao && (e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500)));
+    dizer(semSaber ? 'Não deu pra saber se guardou (' + e.message + ') — toque em ✓ Guardei de novo (se já guardou, não soma duas vezes)' : e.message, 'erro', 'msgGuardar');
+  } finally { ocupado = false; }
+}
+/* (v119) a nota que não vem pro galpão (ou que volta pra lista) */
+async function marcarFora(id, voltar){
+  if (ocupado) return;
+  const n = ultima && ultima.notas.find((x) => x.id === id), nf = 'NF ' + ((n && n.numero) || '—');
+  ocupado = true;
+  try {
+    await api('/guardar-fora', voltar ? { nota: id, voltar: true } : { nota: id });
+    perguntaFora = null;
+    dizer(voltar ? '↩ A ' + nf + ' voltou pra lista' : '🚫 A ' + nf + ' saiu da lista (não vem pro galpão)', 'ok', 'msgAcao');
+    perguntas = 0; carregar();
+  } catch (e) { dizer('⚠️ ' + e.message, 'erro', 'msgAcao'); }
+  finally { ocupado = false; }
+}
+
 async function sair(){
   let r = null;
   try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
   if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
-  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro', 'msgAcao');
 }
 document.addEventListener('click', (ev) => {
   const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
@@ -192,7 +394,34 @@ document.addEventListener('click', (ev) => {
   const a = bt.dataset.acao;
   if (a === 'sair') sair();
   else if (a === 'ver' && ultima) { const id = bt.dataset.id; if (abertas.has(id)) abertas.delete(id); else abertas.add(id); mostrar(ultima); }
+  else if (a === 'secao' && ultima) { const s = bt.dataset.s; if (secoes.has(s)) secoes.delete(s); else secoes.add(s); mostrar(ultima); }
+  else if (a === 'guardar') abrirGuardar(bt.dataset.id, Number(bt.dataset.i));
+  else if (a === 'gu-ok') guEnviar(false);
+  else if (a === 'gu-tirar') guEnviar(true);
+  else if (a === 'gu-esperar' && gu) { gu.tirar = null; $('guPergunta').hidden = true; dizer('Ok — nada foi guardado. Toque em ✓ Guardei quando a posição estiver livre.', '', 'msgGuardar'); }
+  else if (a === 'gu-outra' && gu && !ocupado) { Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
+  else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
+  else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }
+  else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
+  else if (a === 'fora-sim') marcarFora(bt.dataset.id, false);
+  else if (a === 'voltar') marcarFora(bt.dataset.id, true);
 });
+$('fGuPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guPosBipada(); } });
+$('fGuQtd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guEnviar(false); } });
+/* o foco que a TELA põe no campo da etiqueta NÃO chama o teclado do celular (quem escreve ali é o leitor) — o da separação */
+function semTeclado(c){
+  c.setAttribute('inputmode', 'none');
+  c.addEventListener('pointerdown', (ev) => {
+    if ((ev && ev.pointerType === 'mouse') || c.getAttribute('inputmode') !== 'none') return;
+    const focado = document.activeElement === c;
+    if (focado) c.blur();
+    c.setAttribute('inputmode', 'text');
+    if (focado) c.focus();
+  });
+  c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
+}
+semTeclado($('fGuPos'));
+if (typeof botaoCamera === 'function') botaoCamera($('fGuPos'));   /* a câmera do celular como leitor (só no celular) */
 carregar();
 </script>
 </body>

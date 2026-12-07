@@ -187,8 +187,8 @@
   {
    "nome": "e18 o arquivo ilegível vira nenhuma nota",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "catch (e) { if (e && e.code === 'ENOENT') return { notas: {} }; throw new Error(",
-   "para": "catch (e) { return { notas: {} }; throw new Error("
+   "de": "catch (e) { if (e && e.code === 'ENOENT') return { notas: {} }; throw new Error('não consegui ler as notas de entrada",
+   "para": "catch (e) { return { notas: {} }; throw new Error('não consegui ler as notas de entrada"
   },
   {
    "nome": "e19 a nota velha fica pra sempre",
@@ -271,8 +271,8 @@
   {
    "nome": "r8 sem a foto",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "img: it.codigo ? fotoDe(it.codigo) : null",
-   "para": "img: null"
+   "de": "img: it.codigo ? fotoDe(it.codigo) : null, onde:",
+   "para": "img: null, onde:"
   },
   {
    "nome": "p1 a data com o ano",

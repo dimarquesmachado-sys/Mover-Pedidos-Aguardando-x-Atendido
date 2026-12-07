@@ -171,7 +171,7 @@
   {
    "nome": "m2 a separação lembrada como recontagem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (!o[SEP]) {\n      const lim = new Date(",
+   "de": "    if (!o[SEP] && !o[ENT]) {\n      const lim = new Date(",
    "para": "    if (true) {\n      const lim = new Date("
   },
   {

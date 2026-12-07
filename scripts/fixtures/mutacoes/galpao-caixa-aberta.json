@@ -333,8 +333,8 @@
   {
    "nome": "c10 (Codex #1156) a posição passa do teto com a caixa maior",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (total > MAX_QTD) return",
-   "para": "    if (false) return"
+   "de": "    if (total > MAX_QTD) return { ok: false, erro: 'a quantidade em '",
+   "para": "    if (false) return { ok: false, erro: 'a quantidade em '"
   },
   {
    "nome": "c11 (Codex #1156, 3ª) a lista feita com a caixa aberta (sem as peças por caixa) não é acertada",

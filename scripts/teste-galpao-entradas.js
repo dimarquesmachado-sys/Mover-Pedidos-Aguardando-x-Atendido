@@ -48,6 +48,8 @@ function bling(op) {
 }
 const lista = (id, data, extra) => Object.assign({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: data || '2026-12-03 20:26:02', contato: { nome: 'ALGUÉM' } }, extra || {});
 const idasDe = (b, re) => b.idas.filter((c) => re.test(c));
+/* (v119) o que a rota pede pro 📥 Guardar — aqui sem uso (o guardar: scripts/teste-galpao-guardar.js) */
+const MIN = { readBody: async () => ({}), empresaId: 'girassol', depoisDaEntrada: async () => null };
 const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) => setImmediate(s)); };
 
 (async () => {
@@ -75,8 +77,9 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   assert.deepStrictEqual(l.notas.map((n) => [n.id, n.numero, n.tipo, n.data_emissao]), [['14', '014', 'importacao', '2026-12-06 09:00:00'], ['11', '011', 'devolucao', '2026-12-05 08:00:00'], ['12', '012', 'importacao', '2026-12-03 20:26:02']],
     'a mais nova primeiro; a de saída (13) não entra');
   assert.deepStrictEqual(l.notas[2], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', situacao: 6, tipo: 'importacao', cfops: ['3101'], lida_em: '2026-12-07T13:00:00.000Z',
-    itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101' },
-      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101' }] }, 'a nota: o código com o acento (o da API), quantas peças, sem o valor');
+    itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [] },
+      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [] }], completa: false, fora: null },
+    'a nota: o código com o acento (o da API), quantas peças, sem o valor (v119: nada guardado — scripts/teste-galpao-guardar.js)');
   { const cru = fs.readFileSync(arqA, 'utf8');
     for (const x of ['FORNECEDOR', '11222333000144', 'ALGUÉM', '99999', 'valor']) assert.ok(!cru.includes(x), 'saiu no arquivo: ' + x); }
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(arqA, 'utf8')).notas['13'], { numero: '013', serie: '1', data_emissao: '2026-12-04 10:00:00', situacao: 6, tentativas: GE.TENTATIVAS_MAX, motivo: 'nao_e_entrada' },
@@ -180,8 +183,8 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
 
   /* ═══ B — as rotas ═══ */
   const marcas = { girassol: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), good: require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')) };
-  for (const falta of ['prefixo', 'json', 'validarSessao', 'CACHE_DIR', 'blingGet']) {
-    const ctx = { prefixo: '/p', json: () => {}, validarSessao: () => null, CACHE_DIR: dir, blingGet: async () => ({}) }; delete ctx[falta];
+  for (const falta of ['prefixo', 'json', 'readBody', 'validarSessao', 'CACHE_DIR', 'blingGet', 'empresaId', 'depoisDaEntrada']) {
+    const ctx = Object.assign({}, MIN, { prefixo: '/p', json: () => {}, validarSessao: () => null, CACHE_DIR: dir, blingGet: async () => ({}) }); delete ctx[falta];
     assert.throws(() => RE.criar(ctx), new RegExp('falta ' + falta));
   }
   for (const [emp, marca] of Object.entries(marcas)) {
@@ -198,7 +201,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
       const md = /^\/nfe\/(\d+)$/.exec(c); if (md && det[md[1]]) return { ok: true, status: 200, data: { data: det[md[1]] } }; return { ok: true, status: 200, data: { data: [] } }; };
     const respostas = [];
     const json = (res, st, o) => { res.st = st; res.o = o; };
-    const rota = RE.criar({ prefixo: marca.PREFIXO, json, validarSessao: (c) => (c === 's=1' ? { nome: 'Lucas' } : null), CACHE_DIR: cache, blingGet, marca, agora: () => tr,
+    const rota = RE.criar({ ...MIN, prefixo: marca.PREFIXO, json, validarSessao: (c) => (c === 's=1' ? { nome: 'Lucas' } : null), CACHE_DIR: cache, blingGet, marca, agora: () => tr,
       souAdmin: (n) => n === 'Chefe', lerIndiceEan: () => ({ '7898978766010': { sku: '3933398010054', img: 'https://img/lum.jpg' } }),
       ehDefeito: (e) => { if (defeitoQuebra) throw new Error('planta'); return /^K-/.test(e); }, erroDaPlanta: () => plantaErro });
     const pedir = async (metodo, caminho, cookie) => { const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(b) { this.corpo = b; } };
@@ -218,9 +221,9 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     x = await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
     assert.deepStrictEqual([x.o.atualizando, x.o.atualizado_em, x.o.notas.length, x.o.nao_lidas, x.o.leitura], [false, '2026-12-07T13:00:00.000Z', 1, [], { em: '2026-12-07T13:00:00.000Z', inteira: true, ficaram_pra_proxima: 0, mais: false }],
       emp + ': dentro dos 10 min, não lê de novo; a leitura deu certo');
-    assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'],
-      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }] },
-        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', img: null, onde: [] }] },
+    assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null,
+      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }] },
+        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], img: null, onde: [] }] },
       emp + ': os produtos, com a foto e onde já estão (fora a área de defeito); o que não está, []');
     const nIdas = idas.length;
     tr += RE.ATUALIZAR_MS - 1; await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
@@ -254,7 +257,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   /* o Bling que não responde: o prazo (a rodada para) — e o pedido é cancelado de verdade (Codex #1179: o `signal` do blingGet) */
   { const cache = fs.mkdtempSync(path.join(dir, 'prazo-'));
     const pedidos = [];
-    const rota = RE.criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => AGORA, prazoMs: 5,
+    const rota = RE.criar({ ...MIN, prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => AGORA, prazoMs: 5,
       blingGet: (c, tentativas, signal) => { pedidos.push({ c, tentativas, signal }); return new Promise(() => {}); }, ehDefeito: () => false, erroDaPlanta: () => null });
     await rota({ method: 'GET', headers: {} }, {}, new URL('http://x/p/guardar-notas'), 'GET');
     const r2 = await rota.rodada();
@@ -268,7 +271,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   { const cache = fs.mkdtempSync(path.join(dir, 'falha-'));
     let tr = AGORA, falhar = true;
     const blingGet = async (c) => (falhar ? { ok: false, status: 429, data: null } : /situacao=6&/.test(c) ? { ok: true, status: 200, data: { data: [lista(81)] } } : /^\/nfe\/81$/.test(c) ? { ok: true, status: 200, data: { data: NOTA(81) } } : { ok: true, status: 200, data: { data: [] } });
-    const nova = () => RE.criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr, blingGet, ehDefeito: () => false, erroDaPlanta: () => null });
+    const nova = () => RE.criar({ ...MIN, prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr, blingGet, ehDefeito: () => false, erroDaPlanta: () => null });
     let rota = nova();
     const pedir = async () => { const res = {}; await rota({ method: 'GET', headers: {} }, res, new URL('http://x/p/guardar-notas'), 'GET'); return res.o; };
     await pedir(); await rota.rodada();
@@ -293,7 +296,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   /* (Codex #1179) a lista veio, o DETALHE não (503): nunca "nenhuma nota" calado — dito, e de novo em 1 min, até vir */
   { const cache = fs.mkdtempSync(path.join(dir, 'det-'));
     let tr = AGORA, st = 503;
-    const rota = RE.criar({ prefixo: '/p', json: (res, st2, o) => { res.st = st2; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr, ehDefeito: () => false, erroDaPlanta: () => null,
+    const rota = RE.criar({ ...MIN, prefixo: '/p', json: (res, st2, o) => { res.st = st2; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr, ehDefeito: () => false, erroDaPlanta: () => null,
       blingGet: async (c) => (/situacao=6&/.test(c) ? { ok: true, status: 200, data: { data: [lista(91)] } } : /^\/nfe\/91$/.test(c) ? (st === 200 ? { ok: true, status: 200, data: { data: NOTA(91) } } : { ok: false, status: st, data: null }) : { ok: true, status: 200, data: { data: [] } }) });
     const pedir = async () => { const res = {}; await rota({ method: 'GET', headers: {} }, res, new URL('http://x/p/guardar-notas'), 'GET'); return res.o; };
     await pedir(); await rota.rodada();
@@ -309,7 +312,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   { const cache = fs.mkdtempSync(path.join(dir, 'prox-'));
     let tr = AGORA; const idas = [];
     const muitas = Array.from({ length: RE.LEITURAS + 5 }, (_, i) => lista(500 + i));
-    const rota = RE.criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr,
+    const rota = RE.criar({ ...MIN, prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr,
       blingGet: async (c) => { idas.push(c); if (/situacao=6&/.test(c)) return { ok: true, status: 200, data: { data: muitas } }; const md = /^\/nfe\/(\d+)$/.exec(c); return md ? { ok: true, status: 200, data: { data: NOTA(Number(md[1])) } } : { ok: true, status: 200, data: { data: [] } }; },
       ehDefeito: () => false, erroDaPlanta: () => null });
     const pedir = () => rota({ method: 'GET', headers: {} }, {}, new URL('http://x/p/guardar-notas'), 'GET');
@@ -339,7 +342,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
   function montar(rotas) {
     const els = {}, timers = [], recargas = [];
-    const el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '' });
+    const el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', value: '', hidden: false, addEventListener() {}, setAttribute() {}, getAttribute() { return null; }, focus() {}, select() {} });   /* (v119: os campos do 📥 Guardar — scripts/teste-galpao-guardar.js) */
     let ouvClique = null;
     const fetch = async (u) => { const c = String(u).slice(marca.PREFIXO.length); const f = rotas[c]; if (!f) throw new Error('Failed to fetch'); const r = f(); const st = r._st || 200;
       return { ok: st < 300, status: st, json: async () => r }; };
@@ -366,10 +369,10 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   assert.ok(/^As notas de entrada do Bling desde 01\/12, a mais nova primeiro · lidas às \d\d\/12, \d\d:00\.$/.test(p.el('sobre').textContent), p.el('sobre').textContent);
   p.clicar({ acao: 'ver', id: '12' });
   h = p.el('notas').innerHTML;
-  assert.ok(notaDe(h, '12').includes('aria-expanded="true">▴ Fechar</button></div><div class="itens"><div class="item"><div class="foto" style="background-image:url(&quot;https://img/lum.jpg&quot;)"></div><div class="nome">Luminária &lt;Preta&gt;</div><div class="sku">SKU 3933398010054</div><div class="ean">EAN 7898978766010</div><div class="qq" title="peças que entraram">3.072<small>PC</small></div><div class="onde">📍 Já está em <b>A-01-01-01</b> (6), <b>B-02-01-01</b> (1.200)</div></div>'),
+  assert.ok(notaDe(h, '12').includes('aria-expanded="true">▴ Fechar</button></div><div class="itens"><div class="item"><div class="foto" style="background-image:url(&quot;https://img/lum.jpg&quot;)"></div><div class="nome">Luminária &lt;Preta&gt;</div><div class="sku">SKU 3933398010054</div><div class="ean">EAN 7898978766010</div><div class="qq" title="peças que entraram">3.072<small>PC</small></div><div class="onde">📍 Já está em <b>A-01-01-01</b> (6), <b>B-02-01-01</b> (1.200)</div><div class="gu">'),
     'o Ver: a foto, o nome (escapado), o SKU, o EAN, quantas peças e onde já está');
-  assert.ok(h.includes('<div class="foto vazia"></div><div class="nome">Cúpula</div><div class="sku">SKU CÚPULA-MAIOR</div><div class="ean"></div><div class="qq" title="peças que entraram">1</div><div class="onde">📍 Ainda não está no WMS</div></div>') &&
-    h.includes('<div class="nome">Sem planta</div><div class="sku">SKU X</div><div class="ean"></div><div class="qq" title="peças que entraram">2</div></div>'), 'sem foto, sem EAN ("SEM GTIN"), ainda não está; sem a planta, nada');
+  assert.ok(h.includes('<div class="foto vazia"></div><div class="nome">Cúpula</div><div class="sku">SKU CÚPULA-MAIOR</div><div class="ean"></div><div class="qq" title="peças que entraram">1</div><div class="onde">📍 Ainda não está no WMS</div><div class="gu">') &&
+    h.includes('<div class="nome">Sem planta</div><div class="sku">SKU X</div><div class="ean"></div><div class="qq" title="peças que entraram">2</div><div class="gu">'), 'sem foto, sem EAN ("SEM GTIN"), ainda não está; sem a planta, nada');
   p.clicar({ acao: 'ver', id: '14' });
   assert.ok(notaDe(p.el('notas').innerHTML, '14').includes('<div class="vazio">A nota veio sem produtos.</div>') && notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'duas abertas');
   p.clicar({ acao: 'ver', id: '12' });
