@@ -1,0 +1,63 @@
+{
+ "origem": "PR da foto inteira no quadrado (07/12 — o dono: \"tá comendo área da foto original\")",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-fotos-inteiras.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 o dashboard volta a cortar a foto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "img.fotoTop{width:76px;height:76px;object-fit:contain;",
+   "para": "img.fotoTop{width:76px;height:76px;object-fit:cover;"
+  },
+  {
+   "nome": "i2 o dashboard sem o fundo branco",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "object-fit:contain;border-radius:8px;background:#fff;display:block}",
+   "para": "object-fit:contain;border-radius:8px;background:#0b1220;display:block}"
+  },
+  {
+   "nome": "i3 o item do pedido volta a cortar a foto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  .thumb{width:46px;height:46px;border-radius:7px;object-fit:contain;",
+   "para": "  .thumb{width:46px;height:46px;border-radius:7px;object-fit:cover;"
+  },
+  {
+   "nome": "i4 o item do pedido sem o fundo branco",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "object-fit:contain;background:#fff;border:1px solid var(--line);flex:0 0 46px}",
+   "para": "object-fit:contain;background:#0b0d12;border:1px solid var(--line);flex:0 0 46px}"
+  },
+  {
+   "nome": "i5 o item sem foto fica branco",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "color:var(--mut);font-size:16px;background:#0b0d12}",
+   "para": "color:var(--mut);font-size:16px}"
+  },
+  {
+   "nome": "i6 a busca volta a cortar a foto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);cursor:zoom-in}",
+   "para": "border-radius:10px;object-fit:cover;background:#fff;border:1px solid var(--line);cursor:zoom-in}"
+  },
+  {
+   "nome": "i7 a busca sem foto fica branca",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "justify-content:center;font-size:24px;background:var(--card)}",
+   "para": "justify-content:center;font-size:24px}"
+  },
+  {
+   "nome": "i8 o Plano de Compra volta a cortar a foto",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "style=\"width:38px;height:38px;object-fit:contain;",
+   "para": "style=\"width:38px;height:38px;object-fit:cover;"
+  },
+  {
+   "nome": "i9 o Plano de Compra sem o fundo branco",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "object-fit:contain;border-radius:6px;background:#fff;display:block\"",
+   "para": "object-fit:contain;border-radius:6px;display:block\""
+  }
+ ]
+}
