@@ -423,12 +423,16 @@ async function procurar(){
       d = await r.json().catch(()=>null);
     } catch(e){ d = null; }
     if(meuPed !== _seqBusca) return;   // outro código foi bipado enquanto este vinha
-    if(d && d.ok && d.produto){ mostrarProduto(d.produto); return; }
+    if(d && d.ok && d.produto){ mostrarProduto(d.produto); somDoBipe(true); return; }
     /* não achou como código: tenta pelo nome antes de desistir — SKU com letras
        também casa com a busca de nome, e o funcionário não tem que saber disso */
   }
-  await buscarPorNome(q, pareceCodigo);
+  /* 06/12 — o código bipado que não é de produto nenhum (nem pelo nome): o som do bipe com erro */
+  if((await buscarPorNome(q, pareceCodigo)) === 0 && pareceCodigo) somDoBipe(false);
 }
+/* 06/12 — o som do bipe lido / com erro, o do 📱 Estoque (celular) (lib/checkout/painel/som-bipe.js, no SOM_JS: a tela servida
+   do arquivo da pasta da empresa não tem — fica calada) */
+function somDoBipe(ok){ if(typeof somBipe === 'function') somBipe(ok); }
 
 async function buscarPorNome(q, veioDeCodigo, aposNome, aposSku, acumulado, totalConhecido){
   /* com a busca saindo a cada pausa, duas respostas podem chegar fora de ordem e a lista de
@@ -479,7 +483,7 @@ async function buscarPorNome(q, veioDeCodigo, aposNome, aposSku, acumulado, tota
       : (!d.indice_completo
         ? '<div class="aviso">Não encontrei <b>'+esc(q)+'</b>'+(veioDeCodigo?' (nem como código, nem no nome)':'')+', mas o catálogo ainda não foi indexado por inteiro — pode ser que o produto exista e ainda não apareça aqui. Tente o SKU ou o código de barras, ou avise o responsável pra indexar o catálogo.</div>'
         : '<div class="aviso">Nada encontrado para <b>'+esc(q)+'</b>'+(veioDeCodigo?' (nem como código, nem no nome)':'')+'.</div>');
-    return;
+    return 0;
   }
   /* 23/09 — três mudanças pedidas pelo dono depois de usar:
      · FOTO já aqui, não só depois de clicar — num resultado de lixas com nome quase igual, a
@@ -1459,5 +1463,6 @@ carregarHoje();
   });
 })();
 </script>
+<script>/*{{SOM_JS}}*/</script>
 </body>
 </html>

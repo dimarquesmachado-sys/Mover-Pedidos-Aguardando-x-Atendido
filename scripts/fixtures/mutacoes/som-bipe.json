@@ -1,0 +1,503 @@
+{
+ "origem": "O som do bipe lido / com erro nas telas de bipar (06/12 — o dono: \"Faz sair aquele som de bipe lido, e bipe com erro. Igual tinha na extensao do estoque celular\"; \"Todas as de bipar\")",
+ "testes": [
+  "scripts/teste-galpao-som-bipe.js",
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-barra-gruda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 outro arquivo no bipe lido",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "var SOM_BIPE_OK = 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg';",
+   "para": "var SOM_BIPE_OK = 'https://actions.google.com/sounds/v1/alarms/beep_long.ogg';"
+  },
+  {
+   "nome": "p2 o arquivo sem carregar antes",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "somBipeAudio.preload = 'auto';",
+   "para": ""
+  },
+  {
+   "nome": "p3 o bipe seguido espera o de antes acabar",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      somBipeAudio.currentTime = 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "p4 o lido e o com erro trocados",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    if (ok && somBipeAudio) {",
+   "para": "    if (!ok && somBipeAudio) {"
+  },
+  {
+   "nome": "p5 o lido também vibra",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "if (!ok && typeof navigator !== 'undefined'",
+   "para": "if (typeof navigator !== 'undefined'"
+  },
+  {
+   "nome": "p6 vibra uma vez só",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "navigator.vibrate([200, 100, 200])",
+   "para": "navigator.vibrate(200)"
+  },
+  {
+   "nome": "p7 qualquer coisa toca",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "  if (ok !== true && ok !== false) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "p8 o arquivo que não toca fica calado",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "p.catch(function () { try { somBipeTom(true); } catch (e) { /* sem som */ } });",
+   "para": "p.catch(function () {});"
+  },
+  {
+   "nome": "p9 o com erro sem o serrote",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "  o.type = 'sawtooth';",
+   "para": "  o.type = 'square';"
+  },
+  {
+   "nome": "p10 o com erro em outro tom",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "o.frequency.setValueAtTime(260, t);",
+   "para": "o.frequency.setValueAtTime(300, t);"
+  },
+  {
+   "nome": "p11 o com erro desce mais devagar",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "o.frequency.linearRampToValueAtTime(120, t + 0.35);",
+   "para": "o.frequency.linearRampToValueAtTime(120, t + 0.5);"
+  },
+  {
+   "nome": "p12 o com erro mais comprido",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.38);",
+   "para": "o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1);"
+  },
+  {
+   "nome": "p13 o com erro mais alto",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "g.gain.linearRampToValueAtTime(0.5, t + 0.03);",
+   "para": "g.gain.linearRampToValueAtTime(0.9, t + 0.03);"
+  },
+  {
+   "nome": "p14 o áudio dormindo não acorda",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "  if (somBipeCtx.state === 'suspended' && somBipeCtx.resume) somBipeCtx.resume();\n",
+   "para": ""
+  },
+  {
+   "nome": "p15 um áudio por bipe",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "  somBipeCtx = somBipeCtx || new A();\n  if (somBipeCtx.state",
+   "para": "  somBipeCtx = new A();\n  if (somBipeCtx.state"
+  },
+  {
+   "nome": "p16 o apito em outro tom",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "o.type = 'square'; o.frequency.setValueAtTime(900, t);",
+   "para": "o.type = 'square'; o.frequency.setValueAtTime(400, t);"
+  },
+  {
+   "nome": "p17 o navegador sem áudio derruba a tela",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "} catch (e) { somBipeAudio = null; }",
+   "para": "} catch (e) { throw e; }"
+  },
+  {
+   "nome": "s1 com a resposta no ar, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'espere a resposta — depois bipe de novo', 'alerta'); somBipe(false); }",
+   "para": "'espere a resposta — depois bipe de novo', 'alerta'); }"
+  },
+  {
+   "nome": "s2 a posição das soltas com a resposta no ar, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'espere a resposta — depois bipe de novo', 'alerta'); return somBipe(false); }",
+   "para": "'espere a resposta — depois bipe de novo', 'alerta'); return; }"
+  },
+  {
+   "nome": "s3 a etiqueta na trava, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (a etiqueta",
+   "para": "if (t) return segurarNaTrava(t); }   /* (a etiqueta"
+  },
+  {
+   "nome": "s4 a etiqueta com a caixa aberta, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (segurarNaCaixa()) return somBipe(false);   /* (06/12: a caixa aberta antes de outra posição) */",
+   "para": "  if (segurarNaCaixa()) return;   /* (06/12: a caixa aberta antes de outra posição) */"
+  },
+  {
+   "nome": "s5 a etiqueta não cadastrada, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "sincronizarHistorico(); return somBipe(false); }",
+   "para": "sincronizarHistorico(); return; }"
+  },
+  {
+   "nome": "s6 a etiqueta sem resposta, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "sincronizarHistorico(); somBipe(false); } return; }",
+   "para": "sincronizarHistorico(); } return; }"
+  },
+  {
+   "nome": "s7 a posição fora da lista é o lido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  somBipe(!!posAtual);",
+   "para": "  somBipe(true);"
+  },
+  {
+   "nome": "s9 o campo da posição mexido, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!posicaoConfere()) return somBipe(false);\n  const aqui",
+   "para": "  if (!posicaoConfere()) return;\n  const aqui"
+  },
+  {
+   "nome": "s10 o código de dois produtos, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "pra dizer qual (nada foi contado)', 'erro'); return somBipe(false); }",
+   "para": "pra dizer qual (nada foi contado)', 'erro'); return; }"
+  },
+  {
+   "nome": "s11 o produto que não é da posição, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "confira o produto (nada foi contado)', 'erro'); return somBipe(false); }",
+   "para": "confira o produto (nada foi contado)', 'erro'); return; }"
+  },
+  {
+   "nome": "s12 o bipe sem resposta de novo, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "não separa duas vezes)', 'alerta'); return somBipe(false); }",
+   "para": "não separa duas vezes)', 'alerta'); return; }"
+  },
+  {
+   "nome": "s13 outro produto na trava, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (outro produto",
+   "para": "if (t) return segurarNaTrava(t); }   /* (outro produto"
+  },
+  {
+   "nome": "s14 a caixa sem as peças por caixa, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "abra a caixa e bipe as peças', 'erro'); return somBipe(false); }",
+   "para": "abra a caixa e bipe as peças', 'erro'); return; }"
+  },
+  {
+   "nome": "s15 a caixa com mais peças, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    return somBipe(false);\n  }\n  bipados[kb] = n;",
+   "para": "    return;\n  }\n  bipados[kb] = n;"
+  },
+  {
+   "nome": "s16 a peça contada, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(caixa ? ' (📦 caixa de ' + pc + ')' : ''), 'ok'); return somBipe(true); }",
+   "para": "(caixa ? ' (📦 caixa de ' + pc + ')' : ''), 'ok'); return; }"
+  },
+  {
+   "nome": "s17 a peça que fecha toca antes da resposta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  escolher(x);   /* (a peça que fecha o produto",
+   "para": "  somBipe(true); escolher(x);   /* (a peça que fecha o produto"
+  },
+  {
+   "nome": "s18 separou, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    somBipe(true);   /* (separou",
+   "para": "    /* (separou"
+  },
+  {
+   "nome": "s19 a separação recusada, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    somBipe(false);\n    const j = e.resposta || {};",
+   "para": "    const j = e.resposta || {};"
+  },
+  {
+   "nome": "s20 a caixa que não fechou é o lido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "somBipe(!r.mudou && !r.lista_sem_gravar);",
+   "para": "somBipe(true);"
+  },
+  {
+   "nome": "s21 a lista que não gravou é o lido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "somBipe(!r.mudou && !r.lista_sem_gravar);",
+   "para": "somBipe(!r.mudou);"
+  },
+  {
+   "nome": "s22 o fechar sem resposta, calado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    somBipe(false);\n    if (!semSaber && cx)",
+   "para": "    if (!semSaber && cx)"
+  },
+  {
+   "nome": "s23 a tela de separar sem a peça",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<script>/*{{SOM_JS}}*/</script>\n",
+   "para": ""
+  },
+  {
+   "nome": "s24 a peça não entra na tela de separar",
+   "arquivo": "lib/checkout/painel/separar.js",
+   "de": ".join(_camera).split('/*{{SOM_JS}}*/').join(_som);",
+   "para": ".join(_camera);"
+  },
+  {
+   "nome": "l1 a posição do campo de cima, calada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (ehPosicao(t)) { somBipe(await abrirLocal(t, true)); return; }",
+   "para": "if (ehPosicao(t)) { abrirLocal(t, true); return; }"
+  },
+  {
+   "nome": "l2 o prédio, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "abrirPredio(x.codigo); descerProPredio(); somBipe(true); }",
+   "para": "abrirPredio(x.codigo); descerProPredio(); }"
+  },
+  {
+   "nome": "l3 a rua, calada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.rua + ':todos'); descerProPredio(); somBipe(true); }",
+   "para": "x.rua + ':todos'); descerProPredio(); }"
+  },
+  {
+   "nome": "l4 a resposta velha toca",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "somBipe(r.velha ? null : r.escolher === true || r.achou === true);",
+   "para": "somBipe(r.escolher === true || r.achou === true);"
+  },
+  {
+   "nome": "l5 a pergunta de quem é, o com erro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "somBipe(r.velha ? null : r.escolher === true || r.achou === true);",
+   "para": "somBipe(r.velha ? null : r.achou === true);"
+  },
+  {
+   "nome": "l6 o que o Bling não achou é o lido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "somBipe(r.velha ? null : r.escolher === true || r.achou === true);",
+   "para": "somBipe(r.velha ? null : r.escolher === true || r.ok === true);"
+  },
+  {
+   "nome": "l7 a posição não cadastrada não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return false; }",
+   "para": "imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return; }"
+  },
+  {
+   "nome": "l8 a posição que abriu não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    return true;   /* (06/12: abriu — o bipe valeu; false: não abriu; nada: a tela já é outra) */\n",
+   "para": ""
+  },
+  {
+   "nome": "l9 a posição sem resposta não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "msg('msgIr', '⚠️ ' + e.message, 'erro'); return false; } }",
+   "para": "msg('msgIr', '⚠️ ' + e.message, 'erro'); } }"
+  },
+  {
+   "nome": "l10 a posição do campo do produto, calada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (ehPosicao(q)) { somBipe(await abrirLocal(q, true)); return; }",
+   "para": "if (ehPosicao(q)) { abrirLocal(q, true); return; }"
+  },
+  {
+   "nome": "l11 o produto achado, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "escolher(j.produto); return somBipe(true); }",
+   "para": "escolher(j.produto); return; }"
+  },
+  {
+   "nome": "l12 nada encontrado, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ \"' + q + '\"', 'erro'); return somBipe(false); }",
+   "para": "if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ \"' + q + '\"', 'erro'); return; }"
+  },
+  {
+   "nome": "l13 a busca sem resposta, calada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "msg('msgAdd', '⚠️ ' + e.message, 'erro'); somBipe(false); } }",
+   "para": "msg('msgAdd', '⚠️ ' + e.message, 'erro'); } }"
+  },
+  {
+   "nome": "l14 todo produto achado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return { ok: true, achou: !!(b && b.produto) };",
+   "para": "return { ok: true, achou: true };"
+  },
+  {
+   "nome": "l15 a etiqueta na quantidade, calada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "depois bipe a posição', 'erro');\n    return somBipe(false);",
+   "para": "depois bipe a posição', 'erro');\n    return;"
+  },
+  {
+   "nome": "l16 o não entendi, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aviso(m, '⚠️ não entendi — digite o total', 'erro'); return somBipe(false); }",
+   "para": "aviso(m, '⚠️ não entendi — digite o total', 'erro'); return; }"
+  },
+  {
+   "nome": "l17 o +1, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(continue bipando, ou Enter de novo pra lançar)', 'ok');\n    return somBipe(true);",
+   "para": "(continue bipando, ou Enter de novo pra lançar)', 'ok');\n    return;"
+  },
+  {
+   "nome": "l18 o código de outro produto, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "confira o produto, ou digite a quantidade', 'erro'); return somBipe(false); }",
+   "para": "confira o produto, ou digite a quantidade', 'erro'); return; }"
+  },
+  {
+   "nome": "l19 o que não é número, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "aviso(m, '⚠️ digite só o número (0 a 999999)', 'erro'); return somBipe(false); }",
+   "para": "aviso(m, '⚠️ digite só o número (0 a 999999)', 'erro'); return; }"
+  },
+  {
+   "nome": "l20 o Mapeamento sem a peça",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "<script>/*{{SOM_JS}}*/</script>\n",
+   "para": ""
+  },
+  {
+   "nome": "l21 a peça não entra no Mapeamento",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": ".split('/*{{CAMERA_JS}}*/').join(_camera).split('/*{{SOM_JS}}*/').join(_som);",
+   "para": ".split('/*{{CAMERA_JS}}*/').join(_camera);"
+  },
+  {
+   "nome": "c1 o código achado, calado",
+   "arquivo": "lib/checkout/painel/contagem.html",
+   "de": "mostrarProduto(d.produto); somDoBipe(true); return; }",
+   "para": "mostrarProduto(d.produto); return; }"
+  },
+  {
+   "nome": "c2 o código de nada, calado",
+   "arquivo": "lib/checkout/painel/contagem.html",
+   "de": "  if((await buscarPorNome(q, pareceCodigo)) === 0 && pareceCodigo) somDoBipe(false);",
+   "para": "  await buscarPorNome(q, pareceCodigo);"
+  },
+  {
+   "nome": "c3 o nome digitado toca",
+   "arquivo": "lib/checkout/painel/contagem.html",
+   "de": "=== 0 && pareceCodigo) somDoBipe(false);",
+   "para": "=== 0) somDoBipe(false);"
+  },
+  {
+   "nome": "c4 o nada encontrado não diz",
+   "arquivo": "lib/checkout/painel/contagem.html",
+   "de": "    return 0;\n  }\n  /* 23/09",
+   "para": "    return;\n  }\n  /* 23/09"
+  },
+  {
+   "nome": "c5 sem a peça, derruba",
+   "arquivo": "lib/checkout/painel/contagem.html",
+   "de": "function somDoBipe(ok){ if(typeof somBipe === 'function') somBipe(ok); }",
+   "para": "function somDoBipe(ok){ somBipe(ok); }"
+  },
+  {
+   "nome": "c6 a Contagem sem a peça",
+   "arquivo": "lib/checkout/painel/contagem.html",
+   "de": "\n<script>/*{{SOM_JS}}*/</script>",
+   "para": ""
+  },
+  {
+   "nome": "c7 a peça não entra na Contagem",
+   "arquivo": "lib/checkout/painel/contagem.js",
+   "de": "  html = html.split('/*{{SOM_JS}}*/').join(_som);\n",
+   "para": ""
+  },
+  {
+   "nome": "k1 a câmera apita junto",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "  if (typeof somBipe === 'function') return;   /* (06/12: a tela com o som do bipe toca o dela — lido ou com erro — no Enter que vem a seguir) */\n",
+   "para": ""
+  },
+  {
+   "nome": "k2 o número curto da câmera, calado",
+   "arquivo": "lib/checkout/painel/camera-galpao.js",
+   "de": "'erro'); if (typeof somBipe === 'function') somBipe(false); return; }",
+   "para": "'erro'); return; }"
+  },
+  {
+   "nome": "p18 sem destravar no 1º toque",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "if (typeof document !== 'undefined' && document.addEventListener) ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, somBipePreparar, true); });\n",
+   "para": ""
+  },
+  {
+   "nome": "p19 o destravar com som",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    somBipeAudio.muted = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "p20 o destravar não para o arquivo",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      if (somBipeDestrava === 1) { try { somBipeAudio.pause(); somBipeAudio.currentTime = 0; } catch (e) { /* segue */ } }\n",
+   "para": ""
+  },
+  {
+   "nome": "p21 o fim do destravar cala o bipe do meio",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      if (somBipeDestrava === 1) { try {",
+   "para": "      if (true) { try {"
+  },
+  {
+   "nome": "p22 o bipe do meio do destravar calado",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "      somBipeDestrava = 2; somBipeAudio.muted = false;   /* (o destravar que ainda não acabou não cala este) */\n",
+   "para": ""
+  },
+  {
+   "nome": "p23 destrava a cada toque",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    if (!somBipeAudio || somBipeDestrava) return;",
+   "para": "    if (!somBipeAudio) return;"
+  },
+  {
+   "nome": "p24 o recusado não tenta de novo",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "function () { somBipeAudio.muted = false; if (somBipeDestrava === 1) somBipeDestrava = 0; }",
+   "para": "function () { somBipeAudio.muted = false; }"
+  },
+  {
+   "nome": "p25 o toque não acorda o áudio",
+   "arquivo": "lib/checkout/painel/som-bipe.js",
+   "de": "    if (A) { somBipeCtx = somBipeCtx || new A(); if (somBipeCtx.state === 'suspended' && somBipeCtx.resume) somBipeCtx.resume(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "l22 o destino do Mover da posição, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ev.preventDefault(); somBipe(ehPosicao(String(c.value || '').trim())); const q = sub(i)",
+   "para": "ev.preventDefault(); const q = sub(i)"
+  },
+  {
+   "nome": "l23 o destino do Mover do produto, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ev.preventDefault(); somBipe(ehPosicao(String(para.value || '').trim())); q.focus();",
+   "para": "ev.preventDefault(); q.focus();"
+  },
+  {
+   "nome": "l24 o destino sempre o lido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "somBipe(ehPosicao(String(c.value || '').trim()));",
+   "para": "somBipe(true);"
+  },
+  {
+   "nome": "s25 a etiqueta com a lista que fechou, calada",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "caixaPendente()) { mostrarLista(agora); return somBipe(false); }",
+   "para": "caixaPendente()) { mostrarLista(agora); return; }"
+  }
+ ]
+}

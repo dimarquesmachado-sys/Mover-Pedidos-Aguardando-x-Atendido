@@ -40,13 +40,15 @@ assert.strictEqual(css.split(GRUDA).length, 2, 'a barra gruda no alto, com o fun
 
 /* ── B ── o ir() */
 const IR = fn(/\nasync function ir\(\)\{\n[\s\S]*?\n\}\n/, 'o ir()');
-function rodarIr(texto, oque) {
+let sons = [];   /* (06/12: o som do bipe — true o lido, false o com erro, outra coisa nenhum) */
+function rodarIr(texto, oque, abriu) {
   const chamadas = [];
-  const f = new Function('lerCampo', '$', 'guardarLido', 'detalheEm', 'ehPosicao', 'abrirLocal', 'plantaPronta', 'INV', 'planta', 'abrirPredio', 'descerProPredio', 'abrirGrupo', 'M', 'ondeEsta', 'descerProProduto', 'vezTela', 'carregarTudo',
+  sons = [];
+  const f = new Function('lerCampo', '$', 'guardarLido', 'detalheEm', 'ehPosicao', 'abrirLocal', 'plantaPronta', 'INV', 'planta', 'abrirPredio', 'descerProPredio', 'abrirGrupo', 'M', 'ondeEsta', 'descerProProduto', 'vezTela', 'carregarTudo', 'somBipe',
     IR + 'return ir();');
-  return f(() => texto, () => ({}), () => {}, () => {}, (t) => /^LOC-/.test(t), (t) => chamadas.push('local ' + t), Promise.resolve(), { interpretar: (t) => (t === 'A-02' ? { tipo: 'predio', codigo: 'A-02' } : t === 'A' ? { tipo: 'rua', rua: 'A' } : null) }, [],
+  return f(() => texto, () => ({}), () => {}, () => {}, (t) => /^LOC-/.test(t), async (t) => { chamadas.push('local ' + t); return abriu; }, Promise.resolve(), { interpretar: (t) => (t === 'A-02' ? { tipo: 'predio', codigo: 'A-02' } : t === 'A' ? { tipo: 'rua', rua: 'A' } : null) }, [],
     (c) => chamadas.push('predio ' + c), () => chamadas.push('desce predio'), () => chamadas.push('rua'), { grupo: () => [] },
-    async (t) => { chamadas.push('produto ' + t); return oque; }, () => chamadas.push('desce produto'), 0, (m) => chamadas.push('estoque contado ' + m)).then(() => chamadas);
+    async (t) => { chamadas.push('produto ' + t); return oque; }, () => chamadas.push('desce produto'), 0, (m) => chamadas.push('estoque contado ' + m), (v) => sons.push(v)).then(() => chamadas);
 }
 (async () => {
   /* (04/12: a busca do produto pede também o estoque contado de agora — as cores da planta) */
@@ -56,6 +58,13 @@ function rodarIr(texto, oque) {
   assert.deepStrictEqual(await rodarIr('LOC-A-02-01-01', { ok: true }), ['local LOC-A-02-01-01'], 'a posição segue o caminho dela');
   assert.deepStrictEqual(await rodarIr('A-02', { ok: true }), ['predio A-02', 'desce predio'], 'o prédio também');
   assert.deepStrictEqual(await rodarIr('A', { ok: true }), ['rua', 'desce predio'], 'e a rua');
+  /* (06/12) o som do bipe: o achado no Bling, a pergunta de quem é, o prédio, a rua e a posição que abriu — o lido; o código que o
+     Bling não conhece, a busca que caiu e a posição que não abriu — o com erro; a resposta velha — nenhum */
+  { const som = async (t, oque, abriu) => { await rodarIr(t, oque, abriu); return sons; };
+    assert.deepStrictEqual([await som('P-1', { ok: true, achou: true }), await som('P-1', { ok: false, escolher: true }), await som('A-02', {}), await som('A', {}), await som('LOC-A-02-01-01', {}, true)],
+      [[true], [true], [true], [true], [true]], 'o lido');
+    assert.deepStrictEqual([await som('P-1', { ok: true, achou: false }), await som('P-1', { ok: false, erro: 'caiu' }), await som('LOC-A-02-01-01', {}, false)], [[false], [false], [false]], 'o com erro');
+    assert.deepStrictEqual([await som('P-1', { ok: false, velha: true }), await som('LOC-A-02-01-01', {}, undefined)], [[null], [undefined]], 'a velha: nenhum (o somBipe só toca com true ou false)'); }
 
   /* ── C ── o descer */
   const DESCE = fn(/\nfunction descerProProduto\(\)\{\n[\s\S]*?\n\}\n/, 'o descerProProduto()');

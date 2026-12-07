@@ -159,7 +159,7 @@
   {
    "nome": "t10 Enter no \"Para\" já move (sem passar pela quantidade)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ ev.preventDefault(); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }",
+   "de": "{ ev.preventDefault(); somBipe(ehPosicao(String(c.value || '').trim())); const q = sub(i).querySelector('.qm'); q.focus(); q.select(); }",
    "para": "{ ev.preventDefault(); salvarMover(i); }"
   },
   {
@@ -225,8 +225,8 @@
   {
    "nome": "t21 bipou a posição e a tela não desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (ehPosicao(t)) { abrirLocal(t, true); return; }",
-   "para": "  if (ehPosicao(t)) { abrirLocal(t); return; }"
+   "de": "  if (ehPosicao(t)) { somBipe(await abrirLocal(t, true)); return; }",
+   "para": "  if (ehPosicao(t)) { somBipe(await abrirLocal(t)); return; }"
   },
   {
    "nome": "t22 o foco puxa a tela pro campo do produto",
@@ -261,14 +261,14 @@
   {
    "nome": "t27 o prédio digitado não desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ abrirPredio(x.codigo); descerProPredio(); }",
-   "para": "{ abrirPredio(x.codigo); }"
+   "de": "{ abrirPredio(x.codigo); descerProPredio(); somBipe(true); }",
+   "para": "{ abrirPredio(x.codigo); somBipe(true); }"
   },
   {
    "nome": "t28 a rua digitada não desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "x.rua + ':todos'); descerProPredio(); }",
-   "para": "x.rua + ':todos'); }"
+   "de": "x.rua + ':todos'); descerProPredio(); somBipe(true); }",
+   "para": "x.rua + ':todos'); somBipe(true); }"
   },
   {
    "nome": "t29 a planta tocada não desce",
@@ -309,8 +309,8 @@
   {
    "nome": "t35 bipou outra posição no campo do produto e não desce",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "abrirLocal(q, true); return; }   /* bipou outra posição: abre ela */",
-   "para": "abrirLocal(q); return; }   /* bipou outra posição: abre ela */"
+   "de": "abrirLocal(q, true)); return; }   /* bipou outra posição: abre ela */",
+   "para": "abrirLocal(q)); return; }   /* bipou outra posição: abre ela */"
   },
   {
    "nome": "t36 o prédio aberto de fora do card não desce",

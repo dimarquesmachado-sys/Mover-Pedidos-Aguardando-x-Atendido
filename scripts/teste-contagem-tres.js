@@ -16,7 +16,16 @@ const C = require('../lib/checkout/painel/contagem');
 const SHA_GIRASSOL_ANTES = '4c72e604d97671e9a86168cc5559285394e7d184b7bedde46679c795ac8a1e15';   /* girassol-backup-offline/contagem.html em 27/10 */
 (async () => {
   const mg = require('../girassol-backup-offline/painel-marca');
-  assert.strictEqual(crypto.createHash('sha256').update(C.renderizar(mg), 'utf8').digest('hex'), SHA_GIRASSOL_ANTES, 'a tela da contagem da Girassol pela peça NÃO é a de antes (byte a byte)');
+  /* 06/12 — o som do bipe entrou na tela (lib/checkout/painel/som-bipe.js; o dono: "Faz sair aquele som de bipe lido, e bipe com
+     erro"): tirando EXATAMENTE o que ele acrescentou, o resto continua byte a byte o de antes */
+  const SOM = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'som-bipe.js'), 'utf8');
+  const semOSom = (h) => [['\n<script>' + SOM + '</script>', ''], ['mostrarProduto(d.produto); somDoBipe(true); return; }', 'mostrarProduto(d.produto); return; }'],
+    ['  /* 06/12 — o código bipado que não é de produto nenhum (nem pelo nome): o som do bipe com erro */\n  if((await buscarPorNome(q, pareceCodigo)) === 0 && pareceCodigo) somDoBipe(false);\n}\n' +
+      '/* 06/12 — o som do bipe lido / com erro, o do 📱 Estoque (celular) (lib/checkout/painel/som-bipe.js, no SOM_JS: a tela servida\n   do arquivo da pasta da empresa não tem — fica calada) */\n' +
+      "function somDoBipe(ok){ if(typeof somBipe === 'function') somBipe(ok); }\n", '  await buscarPorNome(q, pareceCodigo);\n}\n'],
+    ['    return 0;\n  }\n  /* 23/09', '    return;\n  }\n  /* 23/09']]
+    .reduce((t, [de, para]) => { assert.strictEqual(t.split(de).length, 2, 'o trecho do som, uma vez: ' + de.slice(0, 70)); return t.replace(de, () => para); }, h);
+  assert.strictEqual(crypto.createHash('sha256').update(semOSom(C.renderizar(mg)), 'utf8').digest('hex'), SHA_GIRASSOL_ANTES, 'a tela da contagem da Girassol pela peça NÃO é a de antes (byte a byte)');
   for (const [pasta, nome] of [['amb-checkout-offline', 'AMBTotal'], ['good-checkout-offline', 'GOOD Import']]) {
     const mk = require('../' + pasta + '/painel-marca');
     const h = C.renderizar(mk);
