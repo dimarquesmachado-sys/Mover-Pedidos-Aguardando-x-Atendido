@@ -129,6 +129,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   Pela Posição de primeira também, q ele fosse tb o 1o dos botões". O 📋 Separar do checkout abre a gaveta na aba 📍 Pela posição
   (a primeira), com a tela de separar de verdade num quadro (`painel-separacao-wms.js` › verSepPos; a tela se vê num quadro e
   some com a barra do WMS). O 📦 Por produto e o 🧾 Por pedido continuam a consulta.
+- 07/12 — **a lista aberta em colunas**: o dono, com um desenho: "fica mais inteligente, visualmente mais fácil de entender, uma
+  vez que então agora há uma coluna de Separar e outra de Bipado". As colunas Produto · Separar · Bipado; a posição é o título do
+  grupo dos produtos dela (riscada quando tudo dela saiu) e o fora do WMS fica no grupo "Sem posição no WMS", no fim, com o
+  **📍 Cadastrar posição** (era o "Contar e separar" — "O botão amarelo é pra erro ou produto sem Posição no wms … Sem Posição:
+  cadastrar"). Os números dos pedidos vão pro rodapé ("e se eu tiver 60 pedidos no dia, 100 pedidos? … no rodapé da lista").
 
 ## Passos 1+2 — o desenho
 

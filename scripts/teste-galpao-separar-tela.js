@@ -138,6 +138,12 @@ function montar(o) {
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
 /* uma lista com dois produtos na A-01-01-01 e um na B-01-01-01 (e um sem posição) */
+/* (07/12) a lista em grupos (a posição é o título do grupo; o fora do WMS, "Sem posição no WMS"): cada linha com a posição do grupo
+   dela ('fora'), o SKU, o quanto separar e o bloco dela (depois de '<div class="linha') */
+const porGrupo = (h) => h.split('<div class="grupo').slice(1).flatMap((g) => {
+  const e = (/^(?: feito)?">📍 <span class="cod">([^<]+)<\/span><\/div>/.exec(g) || [, /^ fora-tit">Sem posição no WMS<\/div>/.test(g) ? 'fora' : '?'])[1];
+  return g.split('<div class="linha').slice(1).map((b) => ({ e, b, sku: (/<div class="sku">SKU ([^<]+)<\/div>/.exec(b) || [])[1], q: (/<div class="qq" title="o que separar">([\d.]+)<\/div>/.exec(b) || [])[1] }));
+});
 const pos = (endereco, qtd, pegou, falta) => ({ endereco, qtd, pegou: pegou || 0, falta: falta || 0, resta: qtd - (pegou || 0) - (falta || 0) });
 const LISTA = (o) => Object.assign({ id: 'L1', criada_em: '2026-12-05T13:00:00Z', quem: 'ana', mkt: 'ml', estado: 'aberta', aberta: true, a_pegar: 6,
   pedidos: [{ id: '9001', numero: '501', marketplace: 'ml' }, { id: '9002', numero: '502', marketplace: 'ml' }],
@@ -261,31 +267,44 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.clicar({ acao: 'criar' }); await folga();
   assert.strictEqual(t.pedidos[t.pedidos.length - 1].url, marca.PREFIXO + '/separar-lista?id=L1', 'depois de criar, a lista inteira');
   assert.deepStrictEqual([t.el('cartaLista').hidden, t.el('cartaListas').hidden, t.el('bipe').hidden, t.location.hash, t.el('fPos').focos > 0], [false, true, false, '#lista=L1', true], 'a lista aberta, pronta pra bipar a posição');
-  assert.strictEqual(t.el('listaSub').textContent, '2 pedido(s): 501, 502 · criada por ana');
+  /* (07/12) os números dos pedidos no rodapé — o dono: "e se eu tiver 60 pedidos no dia, 100 pedidos? vai bugar tumultuar tudo ali a
+     parte de cima … deixa esses informes de toda relação de pedidos, no rodapé da lista, em último lá embaixão" */
+  assert.deepStrictEqual([t.el('listaSub').textContent, t.el('listaPedidos').textContent], ['2 pedido(s) · criada por ana', 'Pedidos desta lista (2): 501, 502']);
+  assert.ok(HTML.indexOf('id="listaPedidos"') > HTML.indexOf('data-acao="cancelar">✖ Cancelar lista</button>') && HTML.indexOf('id="listaPedidos"') < HTML.indexOf('<!-- (06/12) a lista que terminou'), 'no rodapé: depois do Encerrar e do Cancelar');
   vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ sobras: [{ id: 'LE', criada_em: '2026-12-04T19:30:00Z', quem: 'beto' }] })) + ')', t.caixa);
-  assert.ok(/^2 pedido\(s\): 501, 502 · criada por ana · \+ o que faltou da lista de \d\d\/12, \d\d:30$/.test(t.el('listaSub').textContent), '(06/12) ' + t.el('listaSub').textContent);
+  assert.ok(/^2 pedido\(s\) · criada por ana · \+ o que faltou da lista de \d\d\/12, \d\d:30$/.test(t.el('listaSub').textContent), '(06/12) ' + t.el('listaSub').textContent);
+  vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ pedidos: [] })) + ')', t.caixa);
+  assert.strictEqual(t.el('listaPedidos').textContent, '', 'sem pedido: nada no rodapé');
   vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', t.caixa);
   { const h = t.el('linhas').innerHTML;
     /* (06/12, o dono: "Faz ficar separação por ordem de posição. Todos primeiro de uma mesma posição, aí entra a próxima") por posição,
        na ordem de andar: a A-01 com o P1 e o P2, depois a B-01 com o P1; o que ficou fora do WMS no fim */
-    const linhas = [...h.matchAll(/<div class="sku">SKU (\w+)<\/div><div class="qq" title="o que separar">(\d+)<\/div><div class="ean">[^<]*<\/div><div class="onde">(?:<span class="cod">)?([^<]+)/g)].map((m) => m.slice(1).join(' '));
-    assert.deepStrictEqual(linhas, ['P1 2 A-01-01-01', 'P2 2 A-01-01-01', 'P1 1 B-01-01-01', 'P3 1 fora do WMS'], 'por posição, e o fora do WMS no fim');
+    const linhas = porGrupo(h).map((x) => x.sku + ' ' + x.q + ' ' + x.e);
+    assert.deepStrictEqual(linhas, ['P1 2 A-01-01-01', 'P2 2 A-01-01-01', 'P1 1 B-01-01-01', 'P3 1 fora'], 'por posição, e o fora do WMS no fim');
+    /* (07/12, o dono, com o desenho dele: "agora há uma coluna de Separar e outra de Bipado") as colunas em cima; a posição, o título
+       do grupo dos produtos dela (uma vez só); o fora do WMS, o grupo "Sem posição no WMS" */
+    assert.ok(h.startsWith('<div class="colunas"><span>Produto</span><span>Separar</span><span>Bipado</span></div><div class="grupo">📍 <span class="cod">A-01-01-01</span></div><div class="linha'), h.slice(0, 200));
+    assert.deepStrictEqual([(h.match(/<div class="grupo/g) || []).length, (h.match(/A-01-01-01/g) || []).length, (h.match(/<div class="colunas">/g) || []).length], [3, 1, 1], 'um grupo por posição e o do fora do WMS; a posição uma vez; as colunas uma vez');
     /* (06/12, o dono: "tá repetindo o número … e embaixo tirar X … a localização … à direita embaixo da quantidade. SKU numa linha,
        EAN noutra") o nome; o SKU e o quadrado; o EAN e a posição — sem o "tirar N" embaixo */
-    assert.ok(h.includes('<div class="nome">Lixa 80</div><div class="sku">SKU P1</div><div class="qq" title="o que separar">2</div><div class="ean">EAN 7891111111111</div><div class="onde"><span class="cod">A-01-01-01</span></div></div>') && !/tirar <b>/.test(h), 'a linha: o nome, o SKU e o quanto, o EAN e a posição');
-    assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 sem posição no WMS — conte onde ele está e separe · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling'); }
+    assert.ok(h.includes('<div class="nome">Lixa 80</div><div class="sku">SKU P1</div><div class="qq" title="o que separar">2</div><div class="ean">EAN 7891111111111</div></div>') && !/tirar <b>/.test(h), 'a linha: o nome, o SKU e o quanto, o EAN (a posição está no grupo)');
+    assert.ok(h.includes('url(&quot;https://img/p1.jpg&quot;)') && h.includes('Disco &lt;b&gt;') && h.includes('⚠️ 1 unidade sem posição · no Bling: <b>PRATELEIRA 9</b>'), 'a foto, o nome escapado e o que ficou sem posição com o local do Bling');
+    assert.strictEqual(vm.runInContext('htmlDasLinhas(' + JSON.stringify(LISTA({ linhas: [] })) + ')', t.caixa), '<div class="vazio">Lista sem produtos.</div>', 'sem produtos: sem as colunas'); }
   /* (06/12) O JÁ SEPARADO DE CADA POSIÇÃO — o dono: "Se uma separação ficar pela metade, é legal q nesta primeira tela ja mostre o qto
      ja tem separado. por exemplo o 0/5 … o 5 da qtdade total pra separar laranja embaixo da imagem … e à direita outro quadrinho com
      o quanto ja separou": o quadrinho ✓ N (verde quando tem; o da posição toda pega, cheio), o total embaixo da foto; o fora do WMS
      sem ele (a lista não sabe); o texto de baixo sem o ✓ N e o "falta N" de antes (o quadrinho diz) */
   { vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 1), pos('B-01-01-01', 3, 2, 1)] }), LISTA().linhas[1], LISTA().linhas[2]] })) + ')', t.caixa);
-    const linhas = t.el('linhas').innerHTML.split('<div class="linha').slice(1);
-    const pg = (b) => { const m = /<div class="pg( tem)?" title="já separado">✓ (\d+)<\/div>/.exec(b); return m ? m[2] + (m[1] ? ' tem' : '') : null; };
-    assert.deepStrictEqual(linhas.map((b) => (/SKU (P\d)/.exec(b) || [])[1] + ' ' + pg(b) + ' ' + (/<span class="cod">([^<]+)/.exec(b) || [, 'fora'])[1]), ['P1 1 tem A-01-01-01', 'P2 0 A-01-01-01', 'P1 2 tem B-01-01-01', 'P3 null fora'], 'o separado de cada posição; o fora do WMS sem');
+    const gr = porGrupo(t.el('linhas').innerHTML), linhas = gr.map((x) => x.b);
+    const pg = (b) => { const m = /<div class="pg( tem)?" title="já bipado">(\d+)<\/div>/.exec(b); return m ? m[2] + (m[1] ? ' tem' : '') : null; };
+    assert.deepStrictEqual(gr.map((x) => x.sku + ' ' + pg(x.b) + ' ' + x.e), ['P1 1 tem A-01-01-01', 'P2 0 A-01-01-01', 'P1 2 tem B-01-01-01', 'P3 null fora'], 'o bipado de cada posição; o fora do WMS sem (a coluna vazia, nunca um 0 inventado)');
     assert.ok(!/<div class="pos">[^]*?✓/.test(t.el('linhas').innerHTML) && !t.el('linhas').innerHTML.includes('falta') && linhas[2].includes('<div class="pos"> <span class="nt">não tinha 1</span></div>'), 'embaixo, só o "não tinha" (e a 📦 caixa): ' + linhas[2]);
-    assert.ok(linhas[0].startsWith('"><div class="foto" style="background-image:url(&quot;https://img/p1.jpg&quot;)"></div><div class="pg tem" title="já separado">✓ 1</div><div class="nome">'), linhas[0].slice(0, 200));
-    assert.ok(HTML.includes('grid-template-areas:"f n n" "f s g" "q e o" "x x x";') && HTML.includes('  .linha .qq{grid-area:q;justify-self:center;') && HTML.includes('  .linha .pg{grid-area:g;justify-self:end;') &&
-      HTML.includes('  .linha .pg.tem{border-color:var(--confere);color:var(--confere)}\n  .linha.ok .pg{background:var(--confere);border-color:var(--confere);color:#0b2414}\n'), 'o total embaixo da foto, o separado à direita (verde quando tem; cheio na posição toda pega)');
+    assert.ok(linhas[0].startsWith('"><div class="foto" style="background-image:url(&quot;https://img/p1.jpg&quot;)"></div><div class="pg tem" title="já bipado">1</div><div class="nome">'), linhas[0].slice(0, 200));
+    /* (07/12) as colunas: o Separar e o Bipado com a largura das colunas do título; no celular, o nome em cima, na largura toda */
+    assert.ok(HTML.includes('  .linha,.colunas{display:grid;grid-template-columns:56px minmax(0,1fr) 72px 72px;column-gap:12px}\n  .linha{grid-template-areas:"f n q g" "f s q g" "f e q g";') &&
+      HTML.includes('    .linha,.colunas{grid-template-columns:44px minmax(0,1fr) 48px 48px;column-gap:7px}\n    .linha{grid-template-areas:"n n n n" "f s q g" "f e q g"}\n') &&
+      HTML.includes('  .linha .qq{grid-area:q;justify-self:stretch;') && HTML.includes('  .linha .pg{grid-area:g;justify-self:stretch;') &&
+      HTML.includes('  .linha .pg.tem{border-color:var(--confere);color:var(--confere)}\n  .linha.ok .pg{background:var(--confere);border-color:var(--confere);color:#0b2414}\n'), 'o Separar e o Bipado nas colunas (verde quando tem; cheio na posição toda pega)');
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', t.caixa); }
 
   /* (06/12) a ordem por posição, mesmo com os produtos fora dela (a lista ordena o produto pela 1ª posição dele): a A-05 do Q2, a
@@ -293,7 +312,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const LO = LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { chave: 'Q1', sku: 'Q1', qtd: 1, pegar: [pos('B-02-01-01', 1)] }), Object.assign({}, LISTA().linhas[1], { chave: 'Q2', sku: 'Q2', qtd: 3, pegar: [pos('C-01-01-01', 2), pos('A-05-01-01', 1)] })] });
     const to = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LO }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
     await folga();
-    assert.deepStrictEqual([...to.el('linhas').innerHTML.matchAll(/<div class="sku">SKU (\w+)<\/div>[\s\S]*?<span class="cod">([^<]+)/g)].map((m) => m[1] + ' ' + m[2]), ['Q2 A-05-01-01', 'Q1 B-02-01-01', 'Q2 C-01-01-01']);
+    assert.deepStrictEqual(porGrupo(to.el('linhas').innerHTML).map((x) => x.sku + ' ' + x.e), ['Q2 A-05-01-01', 'Q1 B-02-01-01', 'Q2 C-01-01-01']);
     assert.strictEqual(JSON.stringify(vm.runInContext('proximas()', to.caixa)), '["A-05-01-01","B-02-01-01","C-01-01-01"]', 'as próximas, na ordem das posições'); }
 
   /* (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? … desfazer a seleção de um botão ou
@@ -472,7 +491,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const c = t.pedidos[t.pedidos.length - 1].corpo;
     assert.deepStrictEqual([c.envio, c.tirar, c.qtd], [envio1, OC, 2], 'tirou ele, com quem a tela mostrou'); }
   assert.deepStrictEqual([t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('pergunta').hidden, t.el('aqui').hidden], ['✓ Separou 2 × P1 de A-01-01-01', 'msg ok', true, false], 'tirou; a posição ainda tem o P2');
-  assert.ok(t.el('linhas').innerHTML.includes('url(&quot;https://img/p1.jpg&quot;)') && /<div class="sku">SKU P1<\/div><div class="qq" title="o que separar">2<\/div><div class="ean">EAN 7891111111111<\/div><div class="onde"><span class="cod">A-01-01-01<\/span><\/div><div class="feito-ok">✅ separado<\/div>/.test(t.el('linhas').innerHTML), 'a foto continua (a resposta do bipe não traz) e o separado aparece (só o ✅, sem repetir o ✓ 2)');
+  assert.ok(t.el('linhas').innerHTML.includes('url(&quot;https://img/p1.jpg&quot;)') && porGrupo(t.el('linhas').innerHTML).some((x) => x.e === 'A-01-01-01' && x.b.includes('<div class="sku">SKU P1</div><div class="qq" title="o que separar">2</div><div class="ean">EAN 7891111111111</div><div class="feito-ok">✅ separado</div>')), 'a foto continua (a resposta do bipe não traz) e o separado aparece (só o ✅, sem repetir o bipado)');
   assert.ok(!t.el('aqui').innerHTML.includes('SKU P1') && t.el('aqui').innerHTML.includes('SKU P2'), 'na posição, só o que falta');
   /* (Codex #1141) com a peça saindo, a etiqueta de outra posição, o bipe e o ✓ Separar não mudam nada: a resposta chega e vale */
   { let soltar;
@@ -500,6 +519,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   /* (06/12) o produto todo tirado: a borda verde e o "✅ tudo tirado"; o que ficou fora do WMS, não */
   { const blocos = t.el('linhas').innerHTML.split('<div class="linha');
     assert.deepStrictEqual(blocos.slice(1).map((b) => [/^ pronta ok"/.test(b), b.includes('✅ separado'), (/SKU (P\d)/.exec(b) || [])[1]]), [[true, true, 'P1'], [true, true, 'P2'], [true, true, 'P1'], [false, false, 'P3']]);
+    /* (07/12) a posição toda tirada: o título do grupo riscado; o do fora do WMS, não */
+    assert.deepStrictEqual(t.el('linhas').innerHTML.match(/<div class="grupo[^"]*">/g), ['<div class="grupo feito">', '<div class="grupo feito">', '<div class="grupo fora-tit">']);
     /* (06/12) a borda e o recuo da linha verde ficam pra fora dela (a margem negativa do tamanho deles: 2 + 8 = 10): o que vai
        dentro tem a largura das outras — no celular de 320 o EAN quebrava no meio do número (medido num Chromium de verdade) */
     assert.ok(HTML.includes('  .linha.ok{border:2px solid var(--confere);border-radius:10px;padding:10px 8px;margin:8px -10px}'), 'a linha verde com a largura das outras'); }
@@ -553,7 +574,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   t.rotas['/separar-encerrar'] = () => ({ ok: true, lista: LISTA({ estado: 'concluida', aberta: false, encerrada: true }) });
   t.rotas['/separar-listas'] = () => ({ ok: true, listas: [] });
   t.clicar({ acao: 'encerrar' }); await folga();
-  assert.strictEqual(t.perguntas[t.perguntas.length - 1], '⏹ Encerrar esta lista?\n• o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos\n• o que ficou fora do WMS sem contar também volta nela', '(06/12) o que faltou volta na próxima');
+  /* (07/12, o dono: "é melhor deixar mais claro o texto, pq eu li e não entendi no app") quando usar, e o que acontece */
+  assert.strictEqual(t.perguntas[t.perguntas.length - 1], '⏹ Encerrar esta lista?\nUse quando já começaram a separar e não vão terminar esta lista.\n• o que já foi bipado fica separado\n• o que faltou bipar entra sozinho na próxima lista criada, junto com os pedidos novos\n• o que ficou sem posição no WMS também', '(06/12) o que faltou volta na próxima');
   assert.deepStrictEqual([t.pedidos.some((p) => p.caminho === '/separar-encerrar' && p.corpo.id === 'L1'), t.el('cartaLista').hidden, t.el('cartaListas').hidden, t.el('msgListas').textContent, t.location.hash], [true, true, false, 'Lista encerrada.', '']);
   /* "não" no confirmar: nada é pedido */
   { const t2 = montar({ hash: '#lista=L1', confirmar: false, rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }) } });
@@ -596,7 +618,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.deepStrictEqual([cf().hidden, naoTem(), tq.pedidos[tq.pedidos.length - 1].corpo, tq.el('msgBipe').textContent], [true, 1, { id: 'L1', endereco: 'A-01-01-01', sku: 'P2' }, 'Ok — pegue em C-01-01-01 (2)']);
     /* cancelar a lista: o quadro dela; outra pergunta por cima fecha a de antes (é o "não" dela) */
     tq.clicar({ acao: 'cancelar' }); await folga();
-    assert.ok(textoDaPergunta(cf().innerHTML) === '✖ Cancelar esta lista?\n• só dá se nada foi pego\n• os pedidos voltam a poder entrar numa lista nova' && cf().innerHTML.includes('data-acao="conf-sim">Sim, cancelar a lista</button>'), cf().innerHTML);
+    assert.ok(textoDaPergunta(cf().innerHTML) === '✖ Cancelar esta lista?\nUse quando a lista foi criada errada e ninguém bipou nada dela.\n• a lista é apagada\n• os pedidos ficam livres pra entrar numa lista nova\n• já tem peça bipada? Não dá pra cancelar: use o ⏹ Encerrar' && cf().innerHTML.includes('data-acao="conf-sim">Sim, cancelar a lista</button>'), cf().innerHTML);
     tq.clicar({ acao: 'encerrar' }); await folga();
     assert.ok(cf().innerHTML.includes('⏹ Encerrar esta lista?') && cf().innerHTML.includes('Sim, encerrar a lista'), 'a de encerrar no lugar');
     tq.clicar({ acao: 'conf-nao' }); await folga();
@@ -888,11 +910,12 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const tc = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LC }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver } });
     await folga();
     const h = tc.el('linhas').innerHTML;
-    const daLinha = (sku, q, e) => '<div class="sku">SKU ' + sku + '</div><div class="qq" title="o que separar">' + q + '</div><div class="ean">' + (sku === 'P1' ? 'EAN 7891111111111' : '') + '</div><div class="onde"><span class="cod">' + e + '</span></div>';
-    assert.ok(h.includes(daLinha('P1', 10, 'A-01-01-01') + '<div class="pos"><span class="cx">📦 1 caixa fechada de 10</span></div>'), 'a caixa fechada inteira');
-    assert.ok(h.includes(daLinha('P1', 2, 'B-01-01-01') + '</div>'), 'a solta: sem o 📦');
-    assert.ok(h.includes(daLinha('P2', 25, 'A-01-01-01') + '<div class="pos"><span class="cx">📦 2 fechadas de 10 + abrir 1 e separar 5</span></div>'), 'as fechadas e a aberta na mesma posição');
-    assert.ok(h.includes(daLinha('P3', 3, 'B-01-01-01') + '<div class="pos"><span class="cx">📦 abrir 1 caixa de 12 e separar 3</span></div>'), 'só a aberta');
+    const daLinha = (sku, q) => '<div class="sku">SKU ' + sku + '</div><div class="qq" title="o que separar">' + q + '</div><div class="ean">' + (sku === 'P1' ? 'EAN 7891111111111' : '') + '</div>';
+    const naPos = (e, sku, q, resto) => porGrupo(h).some((x) => x.e === e && x.sku === sku && x.b.includes(daLinha(sku, q) + resto));
+    assert.ok(naPos('A-01-01-01', 'P1', 10, '<div class="pos"><span class="cx">📦 1 caixa fechada de 10</span></div>'), 'a caixa fechada inteira');
+    assert.ok(naPos('B-01-01-01', 'P1', 2, '</div>'), 'a solta: sem o 📦');
+    assert.ok(naPos('A-01-01-01', 'P2', 25, '<div class="pos"><span class="cx">📦 2 fechadas de 10 + abrir 1 e separar 5</span></div>'), 'as fechadas e a aberta na mesma posição');
+    assert.ok(naPos('B-01-01-01', 'P3', 3, '<div class="pos"><span class="cx">📦 abrir 1 caixa de 12 e separar 3</span></div>'), 'só a aberta');
     const t = vm.runInContext('caixaTxt', tc.caixa);
     assert.deepStrictEqual([t({}), t(null), t({ resta: 0, por_caixa: 10 }), t({ resta: 5, por_caixa: 1 }), t({ resta: 5 }), t({ resta: 18, por_caixa: 6 }), t({ resta: 8, por_caixa: 6 }), t({ resta: 6, por_caixa: 6 })],
       ['', '', '', '', '', '📦 3 caixas fechadas de 6', '📦 1 fechada de 6 + abrir 1 e separar 2', '📦 1 caixa fechada de 6'], 'do que falta: as fechadas (falta ÷ peças por caixa) e o resto de uma aberta');
@@ -945,7 +968,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tp.clicar({ acao: 'parte', n: '2' }); await folga();
     assert.deepStrictEqual([partePedida, tp.el('partes').hidden, tp.el('bipe').hidden, tp.el('listaParte').hidden, tp.el('listaParte').innerHTML, tp.location.hash, tp.pilha().slice(-1)[0]],
       [{ id: 'L1', parte: 2 }, true, false, false, '<b>Parte 2 de 2</b><button type="button" data-acao="trocar-parte">trocar</button><br><span class="nw">B-01-01-01</span>', '#lista=L1&parte=2', 'lista L1'], 'a parte 2: dita ao servidor, no endereço');
-    assert.deepStrictEqual([...tp.el('linhas').innerHTML.matchAll(/<span class="cod">([^<]+)/g)].map((m) => m[1]).concat(tp.el('linhas').innerHTML.includes('fora do WMS') ? ['fora'] : []), ['B-01-01-01'], 'a lista: só a parte 2');
+    assert.deepStrictEqual(porGrupo(tp.el('linhas').innerHTML).map((x) => x.e), ['B-01-01-01'], 'a lista: só a parte 2');
     /* o voltar do celular (as listas) e o avançar: a lista de novo, na parte que estava */
     tp.voltarCelular(); await folga();
     assert.deepStrictEqual([tp.el('cartaListas').hidden, vm.runInContext('parteAtual', tp.caixa)], [false, null]);
@@ -972,8 +995,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.deepStrictEqual([tq.el('partes').hidden, tq.el('bipe').hidden], [false, true]);
     partePedida = null;
     tq.clicar({ acao: 'parte', n: '0' }); await folga();
-    assert.deepStrictEqual([partePedida, tq.el('listaParte').innerHTML, [...tq.el('linhas').innerHTML.matchAll(/<span class="cod">([^<]+)/g)].map((m) => m[1]), tq.el('linhas').innerHTML.includes('fora do WMS'), tq.location.hash],
-      [null, '<b>A lista inteira</b> (2 partes)<button type="button" data-acao="trocar-parte">trocar</button>', ['A-01-01-01', 'A-01-01-01', 'B-01-01-01'], true, '#lista=L1&parte=0']);
+    assert.deepStrictEqual([partePedida, tq.el('listaParte').innerHTML, porGrupo(tq.el('linhas').innerHTML).map((x) => x.e), tq.location.hash],
+      [null, '<b>A lista inteira</b> (2 partes)<button type="button" data-acao="trocar-parte">trocar</button>', ['A-01-01-01', 'A-01-01-01', 'B-01-01-01', 'fora'], '#lista=L1&parte=0']);
     /* a caixa aberta de OUTRA parte não segura a tela; a da parte pegada, sim */
     const comCx = () => { const l = comPartes(); l.linhas[1].pegar[0] = Object.assign(pos('A-01-01-01', 2, 2), { parte: 1, por_caixa: 10, caixa_aberta: { tirado: 2, por_caixa: 10, soltas: [] } }); l.partes[0].caixas_abertas = 1; return l; };
     const tr = montar({ hash: '#lista=L1&parte=2', rotas: Object.assign({}, rotas, { '/separar-lista': () => ({ ok: true, lista: comCx() }) }) });
@@ -1006,7 +1029,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const comFora = () => { const l = comPartes(); l.linhas[2].fora_por_parte = [1, 0];
       l.linhas.push({ chave: 'P4', sku: 'P4', descricao: 'Disco 4', ean: '', qtd: 2, pegar: [], sem_posicao: 2, fora_por_parte: [0, 2], img: null, loc_bling: 'PRAT 4', codigos: [], caixa_codigos: [] }); return l; };
     const rf = Object.assign({}, rotas, { '/separar-lista': () => ({ ok: true, lista: comFora() }) });
-    const foraNa = (t) => [...t.el('linhas').innerHTML.matchAll(/SKU (P\d)<\/div><div class="qq" title="o que separar">(\d+)<\/div><div class="ean"><\/div><div class="onde">fora do WMS/g)].map((m) => m[1] + '×' + m[2]);
+    const foraNa = (t) => porGrupo(t.el('linhas').innerHTML).filter((x) => x.e === 'fora').map((x) => x.sku + '×' + x.q);
     const tf0 = montar({ hash: '#lista=L1', rotas: rf }); await folga();
     assert.ok(/Parte 1 ·[^]*\+ o que está fora do WMS[^]*Parte 2 ·[^]*\+ o que está fora do WMS/.test(tf0.el('partes').innerHTML), 'na pergunta: as duas partes com fora do WMS');
     const tf1 = montar({ hash: '#lista=L1&parte=1', rotas: rf }), tf2 = montar({ hash: '#lista=L1&parte=2', rotas: rf }), tfi = montar({ hash: '#lista=L1&parte=0', rotas: rf });
@@ -1216,11 +1239,12 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
       '/separar-contar': () => respContar.shift() } });
     await folga();
     /* a linha fora do WMS: o que fazer e o botão */
-    assert.ok(tk.el('linhas').innerHTML.includes('⚠️ 1 sem posição no WMS — conte onde ele está e separe · no Bling: <b>PRATELEIRA 9</b></div><div class="ct-linha"><button type="button" class="principal" data-acao="contar" data-k="P3">📍 Contar e separar</button></div>'));
+    assert.ok(tk.el('linhas').innerHTML.includes('⚠️ 1 unidade sem posição · no Bling: <b>PRATELEIRA 9</b></div><div class="ct-linha"><button type="button" class="principal" data-acao="contar" data-k="P3">📍 Cadastrar posição</button></div>'));
     assert.deepStrictEqual([tk.el('fContPos').getAttribute('inputmode'), HTML.includes("botaoCamera($('fContPos'));")], ['none', true], 'a etiqueta pelo leitor (sem o teclado) e a câmera do celular');
     /* a quantidade quebrada e o sem SKU: como hoje, sem o botão */
     { const h = vm.runInContext('htmlDasLinhas(' + JSON.stringify(LISTA({ linhas: [LISTA().linhas[0], { chave: 'M', sku: 'M', descricao: 'Metro', ean: '', qtd: 1.5, pegar: [], sem_posicao: 1.5, fracionada: true }, { chave: '', sku: '(sem SKU)', descricao: 'x', ean: '', qtd: 1, pegar: [], sem_posicao: 1 }] })) + ')', tk.caixa);
-      assert.ok(h.includes('quantidade quebrada — separe como hoje') && h.includes('⚠️ 1 sem posição no WMS</div>') && !h.includes('data-acao="contar"'), h); }
+      assert.ok(h.includes('quantidade quebrada — separe como hoje') && h.includes('⚠️ 1 unidade sem posição</div>') && !h.includes('data-acao="contar"'), h);
+      assert.ok(vm.runInContext('htmlDasLinhas(' + JSON.stringify(LISTA({ linhas: [{ chave: 'K', sku: 'K', descricao: 'k', ean: '', qtd: 5, pegar: [], sem_posicao: 5 }] })) + ')', tk.caixa).includes('⚠️ 5 unidades sem posição'), 'o plural'); }
     tk.clicar({ acao: 'contar', k: 'P3' }); await folga();
     assert.deepStrictEqual([tk.el('contar').hidden, tk.el('ctSub').innerHTML, tk.el('ctCampoPos').hidden, tk.el('ctCampoQtd').hidden, tk.el('ctOk').hidden, tk.el('fContPos').focos > 0],
       [false, '<b>Sem contar</b><br>SKU <b>P3</b> · 1 pra separar · no Bling: <b>PRATELEIRA 9</b>', false, true, true, true], 'o quadro: o produto e a etiqueta da posição');
@@ -1314,7 +1338,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('parteAtual = null; mostrarLista(' + JSON.stringify(LISTA({ a_pegar: 0, a_contar: 1, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1, 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[2]] })) + ')', tl.caixa);
     tl.rotas['/localizacao-ver'] = ver; tl.rotas['/separar-lista'] = () => null;
     tl.enter('fPos', 'A-01-01-01'); await folga();
-    assert.strictEqual(tl.el('msgBipe').textContent, 'A lista não manda separar nada de A-01-01-01 — falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)'); }
+    assert.strictEqual(tl.el('msgBipe').textContent, 'A lista não manda separar nada de A-01-01-01 — falta contar o que está fora do WMS (📍 Cadastrar posição, no fim da lista)'); }
 
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=, a concluída em verde), o bipe (a posição pelo servidor, cada peça bipada pelo SKU/EAN — a 📦 caixa pelas peças por caixa —, o "k/N" e o ×N como no checkout (todo bipado e sem a confirmação em laranja, com o ↻ Enviar de novo; o verde só no confirmado), a peça saindo no último bipe, o mesmo código sem resposta pelo ↻ Enviar de novo, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída com o aviso e o OK, o produto todo tirado em verde, os campos sem o teclado do celular), não tem aqui (com os bipados saindo antes), encerrar, cancelar, a sessão que caiu; o botão no painel; a 📦 caixa aberta (quantas tinha — só esta ou todas —, as soltas bipadas, o Pronto sem sobra, o mesmo envio sem resposta, a trava)');

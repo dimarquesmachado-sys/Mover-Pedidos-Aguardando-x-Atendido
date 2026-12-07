@@ -297,7 +297,7 @@
   {
    "nome": "t19 a posição acabou sem dizer que falta contar",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": ": faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)' : op",
+   "de": ": faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Cadastrar posição, no fim da lista)' : op",
    "para": ": op"
   },
   {

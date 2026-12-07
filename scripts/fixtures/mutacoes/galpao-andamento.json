@@ -60,9 +60,9 @@
    "para": "  .uma .dados{min-width:0}"
   },
   {
-   "nome": "l1 sem o quadrinho do separado",
+   "nome": "l1 sem o quadrinho do bipado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "fotoHtml(ln) + (pegou == null ? '' : '<div class=\"pg' + (pegou ? ' tem' : '') + '\" title=\"já separado\">✓ ' + pegou + '</div>') +",
+   "de": "fotoHtml(ln) + (pegou == null ? '' : '<div class=\"pg' + (pegou ? ' tem' : '') + '\" title=\"já bipado\">' + pegou + '</div>') +",
    "para": "fotoHtml(ln) +"
   },
   {
@@ -81,7 +81,7 @@
    "nome": "l4 o fora do WMS com o separado",
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "(pegou == null ? '' : '<div class=\"pg'",
-   "para": "(pegou == null ? '<div class=\"pg\" title=\"já separado\">✓ 0</div>' : '<div class=\"pg'"
+   "para": "(pegou == null ? '<div class=\"pg\" title=\"já bipado\">0</div>' : '<div class=\"pg'"
   },
   {
    "nome": "l5 o ✓ N de antes embaixo",
@@ -90,10 +90,10 @@
    "para": "    const st = tudo ? '' : (p.pegou ? ' <span class=\"ok\">✓ ' + p.pegou + '</span>' : '') + (p.falta ?"
   },
   {
-   "nome": "l6 o total à direita, o separado embaixo da foto",
+   "nome": "l6 o Bipado na coluna do Separar e vice-versa",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "grid-template-areas:\"f n n\" \"f s g\" \"q e o\" \"x x x\";",
-   "para": "grid-template-areas:\"f n n\" \"f s q\" \"g e o\" \"x x x\";"
+   "de": "  .linha{grid-template-areas:\"f n q g\" \"f s q g\" \"f e q g\";",
+   "para": "  .linha{grid-template-areas:\"f n g q\" \"f s g q\" \"f e g q\";"
   },
   {
    "nome": "l7 a posição toda pega sem o cheio",
