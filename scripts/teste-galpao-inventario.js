@@ -2721,6 +2721,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga(); const n3 = avisos(t).length;
     t.ouvJan.pagehide(); await folga();
     assert.deepStrictEqual(avisos(t).slice(n3), [{ sair: true }], 'fechou a página: avisa que saiu');
+    /* a posição que sai da tela por outro caminho (abrir a lista de todos os produtos fecha a posição — fecharPosicao): o
+       relógio da presença avisa que saiu */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }); await folga(); const n4 = avisos(t).length;
+    t.caixa.fecharPosicao(); await relogioPres(t).f(); await folga();
+    assert.deepStrictEqual(avisos(t).slice(n4), [{ sair: true }], 'a posição saiu da tela por outro caminho: o relógio avisa que saiu');
   }
   /* a resposta que chega DEPOIS de a pessoa sair da posição não pinta nada; sem rede ou com a sessão caída: a linha fica como
      estava e nada recarrega a página */
