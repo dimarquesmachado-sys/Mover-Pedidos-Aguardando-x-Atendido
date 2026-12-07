@@ -72,10 +72,10 @@
    "para": "mktEscolhido === 'flex' ? false :"
   },
   {
-   "nome": "f12 o FLEX sem nenhum, aceso",
+   "nome": "f12 o FLEX sem nenhum aparece",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(v === 'flex' && !n ? ' disabled' : '')",
-   "para": "''"
+   "de": "(mktHoje && flex > 0 ? bt('flex'",
+   "para": "(mktHoje ? bt('flex'"
   },
   {
    "nome": "f13 o marketplace de zero aparece",
@@ -110,14 +110,14 @@
   {
    "nome": "f19 sem o botão do FLEX",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(mktHoje ? bt('flex', '⚡ FLEX', flex, 'flex') : '')",
+   "de": "(mktHoje && flex > 0 ? bt('flex', '⚡ FLEX', flex, 'flex') : '')",
    "para": "''"
   },
   {
    "nome": "f20 o aria-pressed sempre falso",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(v === mktEscolhido) + '\"' + (v === 'flex'",
-   "para": "false + '\"' + (v === 'flex'"
+   "de": "(v === mktEscolhido) + '\"' + '>'",
+   "para": "false + '\"' + '>'"
   },
   {
    "nome": "f21 o total de FLEX não lido",
