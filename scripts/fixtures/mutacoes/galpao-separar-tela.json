@@ -655,7 +655,7 @@
   {
    "nome": "s22 o encerrar sem dizer que o que faltou volta",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "'o que não foi bipado volta na próxima lista que for criada, junto com os pedidos novos'",
+   "de": "'o que faltou bipar entra sozinho na próxima lista criada, junto com os pedidos novos'",
    "para": "'o que faltou fica \"não separado\"'"
   },
   {
@@ -691,14 +691,14 @@
   {
    "nome": "o3 o produto de duas posições só na primeira",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "for (const p of ln.pegar) if (p.endereco === e && naParte(l, p)) {",
-   "para": "for (const p of ln.pegar.slice(0, 1)) if (p.endereco === e && naParte(l, p)) {"
+   "de": "for (const ln of l.linhas || []) for (const p of ln.pegar) if (p.endereco === e && naParte(l, p)) dela.push([ln, p]);",
+   "para": "for (const ln of l.linhas || []) for (const p of ln.pegar.slice(0, 1)) if (p.endereco === e && naParte(l, p)) dela.push([ln, p]);"
   },
   {
    "nome": "o4 o fora do WMS some da lista",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) h.push(",
-   "para": "  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (false) h.push("
+   "de": "  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (q) fora.push(",
+   "para": "  for (const ln of l.linhas || []) { const q = foraDe(l, ln, parteAtual); if (false) fora.push("
   },
   {
    "nome": "o5 o quadrado sem o quanto",
@@ -707,10 +707,10 @@
    "para": "<div class=\"qq\" title=\"o que separar\"></div>"
   },
   {
-   "nome": "o6 a posição fora da linha",
+   "nome": "o6 sem o titulo da posicao",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "<div class=\"onde\">' + onde + '</div>' + embaixo",
-   "para": "<div class=\"onde\"></div>' + embaixo"
+   "de": "    h.push('<div class=\"grupo' + (dela.every(([, p]) => !p.resta) ? ' feito' : '') + '\">📍 <span class=\"cod\">' + esc(e) + '</span></div>');\n",
+   "para": ""
   },
   {
    "nome": "o7 o \"tirar N\" embaixo de novo",
@@ -945,6 +945,72 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "if (barradoPelaTrava(a, y ? y.ln.sku : null)) return;",
    "para": "if (barradoPelaTrava(a, null)) return;"
+  },
+  {
+   "nome": "col1 os pedidos nao vao pro rodape",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('listaPedidos').textContent = (l.pedidos || []).length ? 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ') : '';",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "col2 os numeros continuam no topo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s) · criada por '",
+   "para": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por '"
+  },
+  {
+   "nome": "col3 a posicao feita nao risca",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(dela.every(([, p]) => !p.resta) ? ' feito' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "col4 sem as colunas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "return h.length ? '<div class=\"colunas\"><span>Produto</span><span>Separar</span><span>Bipado</span></div>' + h.join('')",
+   "para": "return h.length ? h.join('')"
+  },
+  {
+   "nome": "col5 sem o plural",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "q + (q === 1 ? ' unidade' : ' unidades') + ' sem posição'",
+   "para": "q + ' unidade sem posição'"
+  },
+  {
+   "nome": "col6 o fora do WMS sem o titulo do grupo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (fora.length) h.push('<div class=\"grupo fora-tit\">Sem posição no WMS</div>' + fora.join(''));",
+   "para": "if (fora.length) h.push(fora.join(''));"
+  },
+  {
+   "nome": "col7 o botao com o nome de antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "data-k=\"' + esc(ln.chave) + '\">📍 Cadastrar posição</button></div>'",
+   "para": "data-k=\"' + esc(ln.chave) + '\">📍 Contar e separar</button></div>'"
+  },
+  {
+   "nome": "col8 as colunas do celular",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    .linha{grid-template-areas:\"n n n n\" \"f s q g\" \"f e q g\"}",
+   "para": "    .linha{grid-template-areas:\"f n q g\" \"f s q g\" \"f e q g\"}"
+  },
+  {
+   "nome": "col9 a lista vazia com as colunas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "+ h.join('') : '<div class=\"vazio\">Lista sem produtos.</div>';\n}",
+   "para": "+ h.join('') : '<div class=\"colunas\"><span>Produto</span><span>Separar</span><span>Bipado</span></div><div class=\"vazio\">Lista sem produtos.</div>';\n}"
+  },
+  {
+   "nome": "col10 o cancelar sem dizer quando usar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "sub: 'Use quando a lista foi criada errada e <b>ninguém bipou nada</b> dela.',",
+   "para": ""
+  },
+  {
+   "nome": "col11 o encerrar sem dizer quando usar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "sub: 'Use quando já começaram a separar e <b>não vão terminar</b> esta lista.',",
+   "para": ""
   }
  ]
 }

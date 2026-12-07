@@ -2020,6 +2020,7 @@ async function finalizar(modo){
   // 📍 BLOQUEIO: itens sem localização precisam ser cadastrados antes de imprimir
   // (cadastro incremental — a próxima separação já vem com o local)
   if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }   /* (04/12: com o WMS, a posição é do Mapeamento) */
+  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12 — com o WMS, só o separado pelas listas; o pedido trocado enquanto ela respondia, não (painel-trava-separacao.js) */
   modoFinalizando = (modo==='a4') ? 'a4' : 'simp';
   const id = pedidoAtual.bling_id;
   const temNf = !!pedidoAtual.nf;
@@ -2033,7 +2034,7 @@ async function finalizar(modo){
   }
   if(modoEtiqueta()==='a4' || ehPedidoMadeira(id)){
     // Madeira (PDF) ou modo A4: UMA aba só com etiqueta(s) + NF fundidas — Madeira multi-volume vem intercalado e carimbado
-    window.open(location.origin+'{{PREFIXO}}/imprimir/'+id, '_blank');
+    abrirAbaImpressao(location.origin+'{{PREFIXO}}/imprimir/'+id);   /* (07/12, Codex #1173: depois da trava, o navegador pode bloquear a aba — o quadro diz) */
     abrirConfirmacao();
     return;
   }
@@ -2051,7 +2052,7 @@ async function finalizar(modo){
     // etiqueta na Zebra + NF completa em A4 no navegador
     try{ await imprimirEtiqueta(id, zplAtual); }   /* 28/11: pelo imprimirEtiqueta — etiqueta só em PDF (Amazon) vai pelo caminho do PDF */
     catch(e){ toast('Falha na etiqueta: '+e.message); return; }
-    if(temNf) window.open(location.origin+'{{PREFIXO}}/danfe/'+id, '_blank');
+    if(temNf) abrirAbaImpressao(location.origin+'{{PREFIXO}}/danfe/'+id);   /* (07/12, Codex #1173: idem) */
   }
   abrirConfirmacao();   // abre JÁ — não espera o DANFE terminar de imprimir
 }
@@ -2146,12 +2147,12 @@ async function salvarLocForce(modo){
 function abrirConfirmacao(){
   const md=$('modal');
   const _id = pedidoAtual ? pedidoAtual.bling_id : '';
-  const _vol = volumesDoPedido(_id);
+  const _vol = volumesDoPedido(_id), _bloq = avisoAbaBloqueada();   /* (07/12, Codex #1173: a aba da impressão bloqueada — painel-trava-separacao.js) */
   md.innerHTML =
     '<div class="mbox">'+
       (_vol>1 ? '<div class="mvol">📦 ATENÇÃO: '+_vol+' VOLUMES<span>Monte '+_vol+' caixas e cole 1 etiqueta em cada. Cada caixa leva sua via da NF carimbada (VOLUME 1/'+_vol+', 2/'+_vol+'…).</span></div>' : '')+
-      '<div class="mtit">Etiqueta e NF saíram certas?</div>'+
-      '<div class="msub">Confira a impressora/abas. Só finalize se saiu OK — assim, se der problema, o pedido <b>continua na tela</b> e você reimprime sem perder.</div>'+
+      '<div class="mtit">'+(_bloq?'⚠️ O navegador bloqueou a aba da impressão':'Etiqueta e NF saíram certas?')+'</div>'+
+      '<div class="msub">'+(_bloq?'Toque em <b>🖨 Reimprimir</b> pra abrir a impressão e confira antes de finalizar.':'Confira a impressora/abas. Só finalize se saiu OK — assim, se der problema, o pedido <b>continua na tela</b> e você reimprime sem perder.')+'</div>'+
       '<div class="mbtns">'+
         '<button class="btn warn" onclick="reimprimirModal()">🖨 Reimprimir</button>'+
         '<button class="btn sec" onclick="fecharConfirmacao()">✗ Ainda não</button>'+

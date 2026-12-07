@@ -9,13 +9,13 @@
   {
    "nome": "k1 o quebrado se conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);",
-   "para": "const aContar = (ln) => (ln.chave ? ln.sem_posicao : 0);"
+   "de": "const aContar = (ln) => (temSku(ln) && !ln.fracionada ? ln.sem_posicao : 0);",
+   "para": "const aContar = (ln) => (temSku(ln) ? ln.sem_posicao : 0);"
   },
   {
    "nome": "k2 o sem SKU se conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const aContar = (ln) => (ln.chave && !ln.fracionada ? ln.sem_posicao : 0);",
+   "de": "const aContar = (ln) => (temSku(ln) && !ln.fracionada ? ln.sem_posicao : 0);",
    "para": "const aContar = (ln) => (!ln.fracionada ? ln.sem_posicao : 0);"
   },
   {
@@ -297,7 +297,7 @@
   {
    "nome": "t19 a posição acabou sem dizer que falta contar",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": ": faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Contar e separar, no fim da lista)' : op",
+   "de": ": faltaContar(listaAtual) ? (op ? ': ' : ' — ') + 'falta contar o que está fora do WMS (📍 Cadastrar posição, no fim da lista)' : op",
    "para": ": op"
   },
   {
