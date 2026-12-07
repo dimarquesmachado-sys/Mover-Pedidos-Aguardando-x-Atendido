@@ -459,6 +459,78 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "(l.nota ? ' · NF ' + esc(l.nota) : '')",
    "para": "''"
+  },
+  {
+   "nome": "q22 sem reconciliar no pedido",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    const rec = reconciliar();\n    if (!rec.ok) return falha(500, { erro: rec.erro });\n",
+   "para": "    const rec = { ok: true, ficou: [] };\n"
+  },
+  {
+   "nome": "q23 sem reconciliar na lista",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      reconciliar();   /* (Codex #1180",
+   "para": "      /* (Codex #1180"
+  },
+  {
+   "nome": "q24 a pendente não conta pro que falta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": " - pend.reduce((s, x) => s + x.qtd, 0)",
+   "para": ""
+  },
+  {
+   "nome": "q25 o mesmo envio pendente vai de novo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (meu) return falha(500,",
+   "para": "    if (false) return falha(500,"
+  },
+  {
+   "nome": "q26 reconciliar sem a contagem esquecer",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (foram.length) estoque().confirmarSeparacao(foram);",
+   "para": ""
+  },
+  {
+   "nome": "q27 reconciliar sem o Bling",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      if (!g.repetido) Promise.resolve().then(() => ctx.depoisDaEntrada(",
+   "para": "      if (false) Promise.resolve().then(() => ctx.depoisDaEntrada("
+  },
+  {
+   "nome": "q28 a pendente que não registrou some",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      if (!g.ok) { ficou.push(x); continue; }",
+   "para": "      if (!g.ok) continue;"
+  },
+  {
+   "nome": "q29 a contagem que não lê é ignorada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (!rec.ok) return falha(500, { erro: rec.erro });\n",
+   "para": ""
+  },
+  {
+   "nome": "g18 a origem não fica",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "ent.origem ? { entrada:",
+   "para": "false ? { entrada:"
+  },
+  {
+   "nome": "g19 a origem torta vale",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " && Number.isInteger(o.origem.item) && o.origem.item >= 0",
+   "para": ""
+  },
+  {
+   "nome": "g20 a pendente sem a posição nova",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "nova: !r.de",
+   "para": "nova: false"
+  },
+  {
+   "nome": "g21 as pendentes ao contrário",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    return { ok: true, pendentes };",
+   "para": "    return { ok: true, pendentes: pendentes.reverse() };"
   }
  ]
 }

@@ -67,6 +67,16 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.deepStrictEqual(e.guardar({ endereco: 'J-04-02-01', sku: 'LUM-P', qtd: 1, envio: 'gua-0000002', nota: 'N1', quem: 'lucas', agora: agora() }).erro, 'este envio já foi usado em outro movimento — atualize a tela e mova de novo', 'o mesmo envio pra outra coisa: recusado');
   /* a nota confirmou: a contagem esquece o envio (sai do que fica guardado sem prazo) */
   assert.deepStrictEqual([!!cru().separando['gua-0000001'], ok(e.confirmarSeparacao(['gua-0000001', 'gua-0000002'])).confirmados, 'separando' in cru()], [true, 2, false]);
+  /* (Codex #1180) a entrada com a ORIGEM (a nota e o produto dela) fica PENDENTE até a nota confirmar — quem guarda registra
+     antes de tudo; sem a origem (ou torta), não é pendente de nota nenhuma */
+  r = ok(e.guardar({ endereco: 'J-04-02-02', sku: 'LUM-P', qtd: 3, envio: 'gua-0000010', nota: '012648', origem: { nota: '27605888439', item: 1 }, quem: 'lucas', agora: agora() }));
+  ok(e.guardar({ endereco: 'A-01-01-01', sku: 'LUM-P', qtd: 1, envio: 'gua-0000011', nota: '012648', origem: { nota: '27605888439', item: 0 }, quem: 'ana', agora: agora() }));
+  for (const [i, og] of [[12, { nota: 'x', item: 0 }], [13, { nota: '1', item: -1 }], [14, { nota: '1', item: 1.5 }], [15, null]]) ok(e.guardar({ endereco: 'A-01-01-01', sku: 'LUM-P', qtd: 1, envio: 'gua-00000' + i, origem: og, quem: 'x', agora: agora() }));
+  { const p = ok(e.entradasPendentes()).pendentes;
+    assert.deepStrictEqual(p.map((x) => [x.envio, x.nota, x.item, x.endereco, x.qtd, x.quem, x.sku, x.nova, !!(x.referencia && x.referencia.id), typeof x.em]),
+      [['gua-0000010', '27605888439', 1, 'J-04-02-02', 3, 'lucas', 'LUM-P', true, true, 'string'], ['gua-0000011', '27605888439', 0, 'A-01-01-01', 1, 'ana', 'LUM-P', false, true, 'string']], 'as pendentes, a mais velha primeiro'); }
+  ok(e.confirmarSeparacao(['gua-0000010', 'gua-0000011', 'gua-0000012', 'gua-0000013', 'gua-0000014', 'gua-0000015']));
+  assert.deepStrictEqual([ok(e.entradasPendentes()).pendentes, 'separando' in cru()], [[], false], 'confirmadas: nada pendente');
   /* a 📦: o "sim" com as peças por caixa continua com caixa inteira; com peça solta vira "não"; a pendente continua pendente */
   ok(e.definir({ endereco: 'B-01-01-01', sku: 'CX', qtd: 24, quem: 'joao', agora: agora(), master: true, por_caixa: 12 }));
   r = ok(e.guardar({ endereco: 'B-01-01-01', sku: 'CX', qtd: 36, envio: 'gua-0000003', nota: 'N2', quem: 'lucas', agora: agora() }));
@@ -212,6 +222,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   const e1 = novoEnvio();
   x = await guardar(gi, { qtd: 500, envio: e1, tirar: x.o.ocupada });
   assert.deepStrictEqual([x.st, x.o], [200, { ok: true, endereco: 'A-01-01-01', guardado: 500, falta: 2572, na_posicao: 506, bling: null }], JSON.stringify(x.o));
+  assert.ok(!('separando' in JSON.parse(fs.readFileSync(path.join(gi.cache, 'galpao-estoque.json'), 'utf8'))), 'a nota gravou: a contagem esqueceu o envio na hora (nada pendente)');
   { const j = Pres.estou({ codigo: 'A-01-01-01', empresa: 'gira', quem: 'joao', agora: relogio });
     assert.deepStrictEqual([gi.onde('LUM-P'), j.tirado_por, j.mudou_por], ['A-01-01-01:506', 'lucas', 'lucas'], 'somou; o joão sabe quem tirou ele e que o número mudou'); }
   Pres.sai({ empresa: 'gira', quem: 'joao' });
@@ -222,7 +233,6 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     assert.ok(h.includes('<div class="hi-linha t-entrada"><div class="hi-cab"><span class="hi-tipo">📥 Entrada 500 un. · NF 012</span>') && h.includes('<b class="cod">A-01-01-01</b> tinha <b>6</b> → ficou <b>506</b>'), h); }
   let n = await gi.nota(12);
   assert.deepStrictEqual([n.itens[0].guardado, n.itens[0].guardas.map((g) => [g.endereco, g.qtd, g.quem]), n.completa, n.fora], [500, [['A-01-01-01', 500, 'lucas']], false, null]);
-  assert.ok(!('separando' in JSON.parse(fs.readFileSync(path.join(gi.cache, 'galpao-estoque.json'), 'utf8'))), 'a nota gravou: a contagem esqueceu o envio');
   /* A REPETIÇÃO (a resposta que se perdeu): o de antes, sem somar nem ir ao Bling */
   x = await guardar(gi, { qtd: 500, envio: e1 });
   assert.deepStrictEqual([x.st, x.o, gi.onde('LUM-P'), gi.depois.length], [200, { ok: true, repetido: true, guardado: 500, falta: 2572, bling: null }, 'A-01-01-01:506', 1], 'repetido');
@@ -243,11 +253,35 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   x = await guardar(gi, { codigo: 'A-01-02-02', qtd: 64, envio: e2 });
   assert.ok(x.st === 500 && x.o.na_posicao === true && /^64 entraram em A-01-02-02, mas a nota não gravou \(.+\) — toque em ✓ Guardei de novo \(não soma duas vezes\)$/.test(x.o.erro), JSON.stringify(x.o));
   assert.deepStrictEqual([gi.onde('LUM-P'), (await gi.nota(12)).itens[0].guardado, gi.depois.length], ['A-01-01-01:506 A-01-02-01:1536 A-01-02-02:100', 2072, 3], 'somou uma vez; a nota não sabe; o Bling nem foi');
+  x = await guardar(gi, { codigo: 'A-01-02-02', qtd: 64, envio: e2 });
+  assert.ok(x.st === 500 && x.o.na_posicao === true && x.o.erro === '64 já estão em A-01-02-02, mas a nota ainda não gravou — toque em ✓ Guardei de novo daqui a pouco (não soma duas vezes)' && gi.onde('LUM-P') === 'A-01-01-01:506 A-01-02-01:1536 A-01-02-02:100',
+    '(Codex #1180) a nota ainda sem gravar: de novo, a posição não soma — ' + JSON.stringify(x.o));
   fs.rmdirSync(tmpG);
-  x = await guardar(gi, { codigo: 'A-01-02-02', qtd: 64, envio: e2 });
-  assert.deepStrictEqual([x.st, x.o.ok, x.o.repetido, x.o.guardado, x.o.falta, gi.onde('LUM-P'), gi.depois.length], [200, true, undefined, 64, 936, 'A-01-01-01:506 A-01-02-01:1536 A-01-02-02:100', 4], 'de novo: não somou, a nota gravou, o Bling foi');
-  x = await guardar(gi, { codigo: 'A-01-02-02', qtd: 64, envio: e2 });
-  assert.deepStrictEqual([x.o.repetido, gi.onde('LUM-P'), gi.depois.length], [true, 'A-01-01-01:506 A-01-02-01:1536 A-01-02-02:100', 4], 'e agora a repetição é da nota');
+  x = await guardar(gi, { codigo: 'A-01-02-02', qtd: 64, envio: e2 }); await folga();
+  assert.deepStrictEqual([x.st, x.o.ok, x.o.repetido, x.o.guardado, x.o.falta, gi.onde('LUM-P'), gi.depois.length, [gi.depois[3].sku, gi.depois[3].quem, gi.depois[3].novaPosicao]],
+    [200, true, true, 2136, 936, 'A-01-01-01:506 A-01-02-01:1536 A-01-02-02:100', 4, ['LUM-P', 'lucas', false]], 'de novo: a pendente entrou na nota (antes de tudo), não somou, e o Bling foi');
+  assert.ok(!('separando' in JSON.parse(fs.readFileSync(path.join(gi.cache, 'galpao-estoque.json'), 'utf8'))), 'a contagem esqueceu o envio');
+  /* (Codex #1180) A PENDENTE CONTA PRO QUE FALTA, de quem for o pedido: nota 13, 10 cúpulas — o Lucas guarda 6, a nota não grava;
+     a Ana não guarda 5 (faltam 4, não 10); a nota volta a gravar e o 1º pedido de qualquer um (a lista) registra os 6 */
+  fs.mkdirSync(tmpG);
+  const e3 = novoEnvio();
+  x = await guardar(gi, { nota: '13', item: 0, codigo: 'A-01-02-01', qtd: 6, envio: e3 });
+  assert.deepStrictEqual([x.st, x.o.na_posicao, gi.onde('CUP')], [500, true, 'A-01-02-01:6']);
+  x = await recusa({ nota: '13', item: 0, codigo: 'A-01-02-02', qtd: 5 }, 409, /^desta nota faltam guardar 4 de CUP — não 5$/, 'a pendente conta (a nota ainda sem gravar)');
+  assert.deepStrictEqual([x.o.falta, gi.onde('CUP'), (await gi.nota(13)).itens[0].guardado], [4, 'A-01-02-01:6', 0]);
+  fs.rmdirSync(tmpG);
+  assert.deepStrictEqual((await gi.nota(13)).itens[0].guardas.map((g) => [g.endereco, g.qtd, g.quem]), [['A-01-02-01', 6, 'lucas']], 'a lista (qualquer pedido) registrou a pendente');
+  await recusa({ nota: '13', item: 0, codigo: 'A-01-02-02', qtd: 5 }, 409, /^desta nota faltam guardar 4 de CUP — não 5$/);
+  x = await guardar(gi, { nota: '13', item: 0, codigo: 'A-01-02-01', qtd: 6, envio: e3 });
+  assert.deepStrictEqual([x.st, x.o.repetido, x.o.guardado, x.o.falta, gi.onde('CUP')], [200, true, 6, 4, 'A-01-02-01:6'], 'o ✓ Guardei de novo de quem guardou: o de antes');
+  await folga();
+  assert.deepStrictEqual(gi.depois.slice(-1).map((o) => [o.sku, o.novaPosicao]), [['CUP', true]], 'a localização no Bling da posição nova foi com a pendente');
+  x = await guardar(gi, { nota: '13', item: 0, codigo: 'A-01-02-02', qtd: 4 });
+  assert.deepStrictEqual([x.st, x.o.falta, (await gi.nota(13)).completa], [200, 0, true]);
+  /* a contagem que não lê: nada (nem a nota) */
+  { const arqE = path.join(gi.cache, 'galpao-estoque.json'), bom = fs.readFileSync(arqE, 'utf8');
+    fs.writeFileSync(arqE, '{ quebrado');
+    try { await recusa({ qtd: 1 }, 500, /^não consegui ler a contagem do galpão — nada foi gravado$/, 'a contagem que não lê'); } finally { fs.writeFileSync(arqE, bom); } }
   /* a trava da aprovação (o admin lançando o produto no Bling): espera, nada muda */
   assert.ok(gi.est.travar('LUM-P'));
   try { x = await guardar(gi, { qtd: 2 }); assert.deepStrictEqual([x.st, x.o.travado, gi.onde('LUM-P'), (await gi.nota(12)).itens[0].guardado], [409, true, 'A-01-01-01:506 A-01-02-01:1536 A-01-02-02:100', 2136]); }
