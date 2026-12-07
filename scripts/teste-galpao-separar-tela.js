@@ -176,7 +176,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/separacao-por-pedido', '/separar-listas']);
   /* (06/12) o filtro em botões — o dono: "mais intuitivo, por botoes ao inves de dropdown … destaque pra todos no começo, logo depois
      FLEX e os demais" */
-  const BT = (v, rot, n, cls, on, cor, apagado) => '<button type="button" class="' + cls + (on ? ' on' : '') + '" data-acao="mkt" data-mkt="' + v + '" aria-pressed="' + !!on + '"' + (apagado ? ' disabled' : '') + '>' +
+  const BT = (v, rot, n, cls, on, cor) => '<button type="button" class="' + cls + (on ? ' on' : '') + '" data-acao="mkt" data-mkt="' + v + '" aria-pressed="' + !!on + '"' + '>' +
     (cor ? '<span class="cdot" style="background:' + cor + '"></span>' : '') + rot + (n == null ? '' : ' <b>' + n + '</b>') + '</button>';
   assert.strictEqual(t.el('fMkt').innerHTML, BT('', 'Todos', 3, 'todos', true) + BT('flex', '⚡ FLEX', 1, 'flex') + BT('ml', 'ML', 2, 'mkt', false, '#ffe600') + BT('shopee', 'Shopee', 1, 'mkt', false, '#ee4d2d'),
     'o filtro: o Todos escolhido, o ⚡ FLEX e os marketplaces de hoje, com quantos pedidos');
@@ -214,10 +214,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const r = { ok: true, counts: { zeta: 1, outro: 2, magalu: 0, shopee: 3, ml: 4, madeira: 1, tiktok: 2 }, total_flex: 0 };
     const t2 = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => r } });
     await folga();
-    /* a ordem do checkout (o de fora dela no fim); o de zero não aparece; o que não é das lojas (a venda direta do Bling e o resto) é "Outro" (como no 🛒 Checkout Offline e no app de Expedição); sem FLEX hoje: apagado */
-    assert.strictEqual(t2.el('fMkt').innerHTML, BT('', 'Todos', 13, 'todos', true) + BT('flex', '⚡ FLEX', 0, 'flex', false, null, true) + BT('ml', 'ML', 4, 'mkt', false, '#ffe600') +
+    /* a ordem do checkout (o de fora dela no fim); o de zero não aparece; o que não é das lojas (a venda direta do Bling e o resto) é "Outro" (como no 🛒 Checkout Offline e no app de Expedição); sem FLEX hoje, (07/12) nem o botão dele — o dono: "se FLEX tá zerado, pq aparece o botão dele. Não deveria estar oculto?" */
+    assert.strictEqual(t2.el('fMkt').innerHTML, BT('', 'Todos', 13, 'todos', true) + BT('ml', 'ML', 4, 'mkt', false, '#ffe600') +
       BT('shopee', 'Shopee', 3, 'mkt', false, '#ee4d2d') + BT('tiktok', 'TikTok', 2, 'mkt', false, '#69c9d0') + BT('madeira', 'Madeira', 1, 'mkt', false, '#ff7a18') +
-      BT('outro', 'Outro', 2, 'mkt', false, '#94a3b8') + BT('zeta', 'zeta', 1, 'mkt', false, '#94a3b8'), 'a ordem, o sem loja, o FLEX apagado');
+      BT('outro', 'Outro', 2, 'mkt', false, '#94a3b8') + BT('zeta', 'zeta', 1, 'mkt', false, '#94a3b8'), 'a ordem, o sem loja, sem o FLEX de zero');
     /* o ⚡ FLEX escolhido vai no criar; o escolhido que sumiu da separação de hoje volta pro Todos, à vista */
     r.total_flex = 2;
     vm.runInContext('carregarMkts()', t2.caixa); await folga();
@@ -228,7 +228,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.deepStrictEqual(t2.pedidos[t2.pedidos.length - 1].corpo, { mkt: 'flex' }, 'criar com o FLEX');
     r.total_flex = 0;
     vm.runInContext('carregarMkts()', t2.caixa); await folga();
-    assert.ok(t2.el('fMkt').innerHTML.startsWith(BT('', 'Todos', 13, 'todos', true) + BT('flex', '⚡ FLEX', 0, 'flex', false, null, true)), 'o FLEX sumiu: o Todos');
+    assert.ok(t2.el('fMkt').innerHTML.startsWith(BT('', 'Todos', 13, 'todos', true) + BT('ml', 'ML', 4, 'mkt', false, '#ffe600')) && !t2.el('fMkt').innerHTML.includes('data-mkt="flex"'), 'o FLEX sumiu: o Todos, e o botão dele some');
     t2.clicar({ acao: 'mkt', mkt: 'madeira' });
     r.counts.madeira = 0;
     vm.runInContext('carregarMkts()', t2.caixa); await folga();

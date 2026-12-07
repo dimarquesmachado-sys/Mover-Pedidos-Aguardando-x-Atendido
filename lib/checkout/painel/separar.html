@@ -397,7 +397,8 @@ async function carregarListas(){
 }
 /* o filtro: os marketplaces que a separação de hoje tem (com quantos pedidos). (06/12) Em BOTÕES — o dono: "mais intuitivo, por
    botoes ao inves de dropdown … destaque pra todos no começo, logo depois FLEX e os demais": o Todos (já escolhido), o ⚡ FLEX
-   (sempre no lugar; sem nenhum hoje, apagado) e só os marketplaces que têm pedido hoje (o de zero criaria lista vazia).
+   e só os marketplaces que têm pedido hoje (o de zero criaria lista vazia). (07/12) O ⚡ FLEX também só com pedido hoje — o dono:
+   "se FLEX tá zerado, pq aparece o botão dele. Não deveria estar oculto? Aparecendo só TODOS e o botão MLivre?"
    `mktEscolhido`: '' = todos, 'flex' ou o marketplace — o que sumiu da separação de hoje volta pro Todos, à vista */
 let mktEscolhido = '', mktHoje = null;   /* mktHoje: { c: counts, flex } da última leitura (sem ela: só o Todos) */
 function desenharFiltro(){
@@ -405,12 +406,12 @@ function desenharFiltro(){
   if (mktEscolhido === 'flex' ? !flex : mktEscolhido && !(Number(c[mktEscolhido]) > 0)) mktEscolhido = '';
   const total = Object.keys(c).reduce((s, k) => s + (Number(c[k]) || 0), 0);
   const bt = (v, rot, n, cls, cor) => '<button type="button" class="' + cls + (v === mktEscolhido ? ' on' : '') + '" data-acao="mkt" data-mkt="' + esc(v) + '" aria-pressed="' +
-    (v === mktEscolhido) + '"' + (v === 'flex' && !n ? ' disabled' : '') + '>' + (cor ? '<span class="cdot" style="background:' + cor + '"></span>' : '') + esc(rot) + (mktHoje ? ' <b>' + n + '</b>' : '') + '</button>';
+    (v === mktEscolhido) + '"' + '>' + (cor ? '<span class="cdot" style="background:' + cor + '"></span>' : '') + esc(rot) + (mktHoje ? ' <b>' + n + '</b>' : '') + '</button>';
   const outros = Object.keys(c).filter((k) => Number(c[k]) > 0).sort((a, b) => {
     const ia = MKT_ORDEM.indexOf(a), ib = MKT_ORDEM.indexOf(b);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || mktNome(a).localeCompare(mktNome(b), 'pt');
   });
-  $('fMkt').innerHTML = bt('', 'Todos', total, 'todos') + (mktHoje ? bt('flex', '⚡ FLEX', flex, 'flex') : '') +
+  $('fMkt').innerHTML = bt('', 'Todos', total, 'todos') + (mktHoje && flex > 0 ? bt('flex', '⚡ FLEX', flex, 'flex') : '') +
     outros.map((k) => bt(k, MKT_BOTAO[k] ? MKT_BOTAO[k][0] : mktNome(k), Number(c[k]), 'mkt', MKT_BOTAO[k] ? MKT_BOTAO[k][1] : '#94a3b8')).join('');
 }
 async function carregarMkts(){
