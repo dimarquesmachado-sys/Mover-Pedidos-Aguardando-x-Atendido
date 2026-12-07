@@ -73,8 +73,44 @@
   {
    "nome": "e12 o prazo do detalhe não para",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "      if (d && d.prazo) { parou = true; falhou('detalhe_prazo'); continue; }\n",
+   "de": "      if (d && d.prazo) { parou = true; falhou('detalhe_prazo', false, 'passou do prazo'); continue; }\n",
    "para": ""
+  },
+  {
+   "nome": "e21 o que passa conta tentativa",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "passa = !det && (!st || st === 429 || st >= 500)",
+   "para": "passa = false"
+  },
+  {
+   "nome": "e22 o 5xx conta tentativa",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "st === 429 || st >= 500)",
+   "para": "st === 429)"
+  },
+  {
+   "nome": "e23 o 429 conta tentativa",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(!st || st === 429 || st >= 500)",
+   "para": "(!st || st >= 500)"
+  },
+  {
+   "nome": "e24 o prazo do detalhe conta tentativa",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "falhou('detalhe_prazo', false,",
+   "para": "falhou('detalhe_prazo', true,"
+  },
+  {
+   "nome": "e25 as pendentes não ficam no arquivo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": ",\n      resumo.a_ler_de_novo ? { a_ler_de_novo: resumo.a_ler_de_novo, detalhe_incompleto: resumo.detalhe_incompleto } : {});",
+   "para": ");"
+  },
+  {
+   "nome": "e26 a deixada de lado conta pendente",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (tentativas < TENTATIVAS_MAX) { resumo.a_ler_de_novo++;",
+   "para": "if (true) { resumo.a_ler_de_novo++;"
   },
   {
    "nome": "e13 a lista incompleta tira a nota",
@@ -127,8 +163,8 @@
   {
    "nome": "f5 o prazo do detalhe não fica no arquivo",
    "arquivo": "lib/galpao-entradas.js",
-   "de": ", parou ? { parou_no_prazo: true } : {});",
-   "para": ");"
+   "de": ", parou ? { parou_no_prazo: true } : {},",
+   "para": ","
   },
   {
    "nome": "e15 a que voltou não volta",
@@ -287,6 +323,30 @@
    "para": "  if (false) avisos.push("
   },
   {
+   "nome": "r14 o detalhe que não veio não é problema",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    u.detalhe_incompleto || (u.inteira",
+   "para": "    (u.inteira"
+  },
+  {
+   "nome": "r15 o pedido que passou do prazo fica pendurado",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "{ ac.abort(); res(",
+   "para": "{ res("
+  },
+  {
+   "nome": "r16 sem o signal",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "ctx.blingGet(caminho, undefined, ac.signal)",
+   "para": "ctx.blingGet(caminho)"
+  },
+  {
+   "nome": "r17 a leitura sem as pendentes",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "u.a_ler_de_novo > 0 ? { a_ler_de_novo: Number(u.a_ler_de_novo) } : {}, ",
+   "para": ""
+  },
+  {
    "nome": "r13 sem as não lidas na resposta",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
    "de": "notas, nao_lidas: l.nao_lidas, atualizado_em",
@@ -301,8 +361,26 @@
   {
    "nome": "p12 nenhuma nota sem ter lido",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';",
-   "para": "    : 'Nenhuma nota de entrada desde 01/12.') + '</div>';"
+   "de": "    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.'\n",
+   "para": ""
+  },
+  {
+   "nome": "p16 as pendentes não contam",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " + (Number(le.a_ler_de_novo) || 0)",
+   "para": ""
+  },
+  {
+   "nome": "p17 faltando ler vira nenhuma",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    : faltam ? 'Faltam ler '",
+   "para": "    : false ? 'Faltam ler '"
+  },
+  {
+   "nome": "p18 a lista velha vira desde 01/12",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    : le && le.problema ? 'Nenhuma nota de entrada na lista de '",
+   "para": "    : false ? 'Nenhuma nota de entrada na lista de '"
   },
   {
    "nome": "p13 a leitura que não deu certo, calada",
@@ -313,7 +391,7 @@
   {
    "nome": "p14 sem as que faltam ler",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "le && le.ficaram_pra_proxima > 0 ? ' · faltam ler '",
+   "de": "faltam > 0 ? ' · faltam ler '",
    "para": "false ? ' · faltam ler '"
   },
   {

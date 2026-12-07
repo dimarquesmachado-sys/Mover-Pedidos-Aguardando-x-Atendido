@@ -102,21 +102,38 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     await e.atualizar({ ler: bling({ listas: { 6: [[lista(71), lista(72)]] }, prazo: /^\/nfe\/72$/ }).ler });
     assert.deepStrictEqual([e.lista().atualizado_em, e.lista().ultima.parou_no_prazo, e.lista().ultima.inteira, e.lista().ultima.sem_ler], ['2026-12-07T14:00:00.000Z', true, true, 1],
       'o detalhe que passou do prazo: a lista veio inteira (lida agora), e a rodada diz que parou (a nota fica pra próxima)');
+    assert.deepStrictEqual([e.lista().ultima.a_ler_de_novo, e.lista().ultima.detalhe_incompleto, JSON.parse(fs.readFileSync(path.join(dir, 'h-entradas.json'), 'utf8')).notas['72'].tentativas],
+      [1, 'o detalhe da NF 072 não veio (passou do prazo)', 0], '(Codex #1179) pendente, dito por quê — e o prazo não conta tentativa');
     t = AGORA; }
   /* o detalhe que não veio: tenta de novo na rodada seguinte, até o limite; depois, deixado de lado */
   { const e = GE.criar({ arquivo: path.join(dir, 'b-entradas.json'), agora: () => AGORA });
     const bb = bling({ listas: { 6: [[lista(21)]] }, detalhes: {} });
-    for (let i = 1; i <= GE.TENTATIVAS_MAX + 1; i++) await e.atualizar({ ler: bb.ler });
+    const rs = [];
+    for (let i = 1; i <= GE.TENTATIVAS_MAX + 1; i++) rs.push(await e.atualizar({ ler: bb.ler }));
     assert.deepStrictEqual([idasDe(bb, /^\/nfe\/21$/).length, JSON.parse(fs.readFileSync(path.join(dir, 'b-entradas.json'), 'utf8')).notas['21'].motivo, e.lista().notas], [GE.TENTATIVAS_MAX, 'detalhe_http_404', []]);
     assert.deepStrictEqual(e.lista().nao_lidas, [{ id: '21', numero: '021', data_emissao: '2026-12-03 20:26:02', motivo: 'detalhe_http_404' }], 'deixada de lado: dita (nunca some calada)');
     assert.deepStrictEqual(ea.lista().nao_lidas, [], 'a de saída (13, deixada de lado) não é "não lida"');
-    /* a que estourou (rede) também */
+    assert.deepStrictEqual(rs.map((x) => [x.sem_ler, x.a_ler_de_novo, x.detalhe_incompleto || null]), [...Array(GE.TENTATIVAS_MAX - 1).fill([1, 1, 'o detalhe da NF 021 não veio (HTTP 404)']), [1, 0, null], [0, 0, null]],
+      'o 404 conta: pendente (dito) até a última, que a deixa de lado');
+    assert.ok(!('a_ler_de_novo' in e.lista().ultima), 'deixada de lado: não é mais pendente');
+    /* (Codex #1179) O QUE PASSA não conta tentativa — a rede que caiu (o estouro, o 429 do blingGet), o 5xx, sem resposta: fica
+       pendente (a tela pergunta de novo em 1 min: com 5 tentativas, 5 min de Bling fora deixariam a nota de lado pra sempre) */
     const e2 = GE.criar({ arquivo: path.join(dir, 'b2-entradas.json'), agora: () => AGORA });
-    r = await e2.atualizar({ ler: bling({ listas: { 6: [[lista(22)]] }, estoura: /^\/nfe\/22$/ }).ler });
-    assert.deepStrictEqual([r.sem_ler, e2.lista().notas], [1, []]);
-    /* o detalhe de OUTRA nota (o id não bate): não vale */
-    r = await e2.atualizar({ ler: bling({ listas: { 6: [[lista(22)]] }, detalhes: { 22: NOTA(99) } }).ler });
-    assert.deepStrictEqual([r.sem_ler, e2.lista().notas], [1, []]); }
+    const passa = [bling({ listas: { 6: [[lista(22)]] }, estoura: /^\/nfe\/22$/ }), bling({ listas: { 6: [[lista(22)]] }, falha: /^\/nfe\/22$/ }),
+      bling({ listas: { 6: [[lista(22)]] }, detalhes: {} }), bling({ listas: { 6: [[lista(22)]] }, detalhes: {} })];
+    passa[2].ler = async (c) => (/^\/nfe\/22$/.test(c) ? { ok: false, status: 503, data: null } : bling({ listas: { 6: [[lista(22)]] } }).ler(c));
+    passa[3].ler = async (c) => (/^\/nfe\/22$/.test(c) ? { ok: false, status: 0, data: null } : bling({ listas: { 6: [[lista(22)]] } }).ler(c));
+    const motivos = [];
+    for (let i = 0; i < GE.TENTATIVAS_MAX * 2; i++) { r = await e2.atualizar({ ler: passa[i % 4].ler }); motivos.push(r.detalhe_incompleto); }
+    assert.deepStrictEqual([r.sem_ler, r.a_ler_de_novo, JSON.parse(fs.readFileSync(path.join(dir, 'b2-entradas.json'), 'utf8')).notas['22'].tentativas, e2.lista().nao_lidas, e2.lista().notas], [1, 1, 0, [], []]);
+    assert.deepStrictEqual(motivos.slice(0, 4), ['o detalhe da NF 022 não veio (sem resposta)', 'o detalhe da NF 022 não veio (HTTP 429)', 'o detalhe da NF 022 não veio (HTTP 503)', 'o detalhe da NF 022 não veio (sem resposta)']);
+    r = await e2.atualizar({ ler: bling({ listas: { 6: [[lista(22)]] }, detalhes: { 22: NOTA(22) } }).ler });
+    assert.deepStrictEqual([r.lidas, r.a_ler_de_novo, e2.lista().notas.length], [1, 0, 1], 'o Bling voltou: lida');
+    /* o detalhe de OUTRA nota (o id não bate): não vale — e conta (o Bling respondeu) */
+    const e3 = GE.criar({ arquivo: path.join(dir, 'b3-entradas.json'), agora: () => AGORA });
+    r = await e3.atualizar({ ler: bling({ listas: { 6: [[lista(23)]] }, detalhes: { 23: NOTA(99) } }).ler });
+    assert.deepStrictEqual([r.sem_ler, r.detalhe_incompleto, e3.lista().notas, JSON.parse(fs.readFileSync(path.join(dir, 'b3-entradas.json'), 'utf8')).notas['23'].tentativas],
+      [1, 'o detalhe da NF 023 não veio (veio o de outra nota)', [], 1]); }
   /* o prazo: a rodada para ali (as listas que faltam e os detalhes ficam pra próxima) */
   { const e = GE.criar({ arquivo: path.join(dir, 'c-entradas.json'), agora: () => AGORA });
     const bb = bling({ listas: { 5: [[lista(31)]], 6: [[lista(32)]], 7: [[lista(33)]] }, prazo: /situacao=6/, detalhes: { 31: NOTA(31) } });
@@ -234,13 +251,15 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.deepStrictEqual([x.st, /não consegui ler as notas de entrada/.test(x.o.erro)], [500, true], emp + ': o arquivo das notas que não lê');
     await rota.rodada();
   }
-  /* o Bling que não responde: o prazo (a rodada para) */
+  /* o Bling que não responde: o prazo (a rodada para) — e o pedido é cancelado de verdade (Codex #1179: o `signal` do blingGet) */
   { const cache = fs.mkdtempSync(path.join(dir, 'prazo-'));
-    const rota = RE.criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, blingGet: () => new Promise(() => {}), agora: () => AGORA, prazoMs: 5,
-      ehDefeito: () => false, erroDaPlanta: () => null });
+    const pedidos = [];
+    const rota = RE.criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => AGORA, prazoMs: 5,
+      blingGet: (c, tentativas, signal) => { pedidos.push({ c, tentativas, signal }); return new Promise(() => {}); }, ehDefeito: () => false, erroDaPlanta: () => null });
     await rota({ method: 'GET', headers: {} }, {}, new URL('http://x/p/guardar-notas'), 'GET');
     const r2 = await rota.rodada();
     assert.deepStrictEqual([r2.parou_no_prazo, r2.lista_incompleta], [true, 'situação 5, página 1 (passou do prazo)']);
+    assert.deepStrictEqual(pedidos.map((x) => [x.tentativas, x.signal instanceof AbortSignal, x.signal.aborted]), [[undefined, true, true]], 'o pedido que passou do prazo: cancelado (as tentativas, as de sempre)');
     const res = {}; await rota({ method: 'GET', headers: {} }, res, new URL('http://x/p/guardar-notas'), 'GET');
     assert.deepStrictEqual([res.o.notas, res.o.atualizado_em, res.o.leitura], [[], null, { em: '2026-12-07T13:00:00.000Z', inteira: false, ficaram_pra_proxima: 0, mais: true, problema: 'situação 5, página 1 (passou do prazo)' }],
       '(Codex #1179) a lista que não veio: dito, e vem outra (nunca "nenhuma nota")'); }
@@ -271,6 +290,21 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     try { tr += RE.PROXIMA_MS; falhar = false; await pedir(); await rota.rodada(); o = await pedir(); }
     finally { fs.writeFileSync = real; }
     assert.deepStrictEqual([o.leitura.inteira, o.leitura.problema, o.leitura.mais], [false, 'não consegui gravar as notas de entrada', true]); }
+  /* (Codex #1179) a lista veio, o DETALHE não (503): nunca "nenhuma nota" calado — dito, e de novo em 1 min, até vir */
+  { const cache = fs.mkdtempSync(path.join(dir, 'det-'));
+    let tr = AGORA, st = 503;
+    const rota = RE.criar({ prefixo: '/p', json: (res, st2, o) => { res.st = st2; res.o = o; }, validarSessao: () => ({ nome: 'x' }), CACHE_DIR: cache, agora: () => tr, ehDefeito: () => false, erroDaPlanta: () => null,
+      blingGet: async (c) => (/situacao=6&/.test(c) ? { ok: true, status: 200, data: { data: [lista(91)] } } : /^\/nfe\/91$/.test(c) ? (st === 200 ? { ok: true, status: 200, data: { data: NOTA(91) } } : { ok: false, status: st, data: null }) : { ok: true, status: 200, data: { data: [] } }) });
+    const pedir = async () => { const res = {}; await rota({ method: 'GET', headers: {} }, res, new URL('http://x/p/guardar-notas'), 'GET'); return res.o; };
+    await pedir(); await rota.rodada();
+    let o = await pedir();
+    assert.deepStrictEqual([o.notas, o.nao_lidas, o.atualizado_em, o.leitura], [[], [], '2026-12-07T13:00:00.000Z', { em: '2026-12-07T13:00:00.000Z', inteira: false, ficaram_pra_proxima: 0, mais: true, a_ler_de_novo: 1, problema: 'o detalhe da NF 091 não veio (HTTP 503)' }]);
+    for (let i = 0; i < GE.TENTATIVAS_MAX + 2; i++) { tr += RE.PROXIMA_MS; await pedir(); assert.ok(rota.rodada(), 'de novo em 1 min (' + i + ')'); await rota.rodada(); }
+    o = await pedir();
+    assert.deepStrictEqual([o.notas, o.nao_lidas, o.leitura.a_ler_de_novo, o.leitura.mais], [[], [], 1, true], 'o 503 não deixa a nota de lado');
+    st = 200; tr += RE.PROXIMA_MS; await pedir(); await rota.rodada();
+    o = await pedir();
+    assert.deepStrictEqual([o.notas.map((n) => n.id), o.leitura], [['91'], { em: o.leitura.em, inteira: true, ficaram_pra_proxima: 0, mais: false }], 'veio: na lista, e volta aos 10 min'); }
   /* ficou nota pra próxima: a próxima rodada já em 1 min */
   { const cache = fs.mkdtempSync(path.join(dir, 'prox-'));
     let tr = AGORA; const idas = [];
@@ -349,7 +383,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   assert.deepStrictEqual([p.el('notas').innerHTML, p.el('sobre').textContent, p.timers.map((x) => x[1])], ['<div class="vazio">Lendo as notas de entrada no Bling…</div>', 'As notas de entrada do Bling desde 01/12, a mais nova primeiro · lendo o Bling….', [8000]]);
   { const [f] = p.timers.shift(); f(); await folga(); }
   assert.deepStrictEqual([p.el('notas').innerHTML, /^As notas de entrada do Bling desde 01\/12, a mais nova primeiro · lidas às \d\d\/12, \d\d:00 · faltam ler 5 notas \(em seguida\)\.$/.test(p.el('sobre').textContent), p.timers.map((x) => x[1])],
-    ['<div class="vazio">Nenhuma nota de entrada desde 01/12.</div>', true, [65000]], 'faltam notas: pergunta de novo em 65 s');
+    ['<div class="vazio">Faltam ler 5 notas de entrada no Bling — em seguida.</div>', true, [65000]], 'faltam notas: nunca "nenhuma" (Codex #1179); pergunta de novo em 65 s');
   for (let i = 0; i < 100 && p.timers.length; i++) { const [f] = p.timers.shift(); f(); await folga(); }
   assert.strictEqual(n, 41, 'até 40 vezes seguidas e para');
   /* a leitura que não deu certo: dito (com a lista de quando), e pergunta de novo; a 1ª que nunca veio não é "nenhuma nota" */
@@ -357,6 +391,14 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   await folga();
   assert.deepStrictEqual([p.el('notas').innerHTML, p.el('msg').className, p.el('msg').textContent, p.timers.map((x) => x[1])],
     ['<div class="vazio">As notas de entrada ainda não foram lidas no Bling.</div>', 'msg erro', '⚠️ A última leitura do Bling não deu certo (situação 5, página 1 (429)). Tenta de novo em 1 min.', [65000]]);
+  /* (Codex #1179) o detalhe que não veio: as que faltam ler contam (nunca "nenhuma nota"), dito por quê, e pergunta de novo */
+  p = montar({ '/guardar-notas': () => ({ ok: true, notas: [], nao_lidas: [], atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false, leitura: { em: 'x', inteira: false, ficaram_pra_proxima: 0, mais: true, a_ler_de_novo: 1, problema: 'o detalhe da NF 012648 não veio (HTTP 503)' } }) });
+  await folga();
+  assert.deepStrictEqual([p.el('notas').innerHTML, / · faltam ler 1 nota \(em seguida\)\.$/.test(p.el('sobre').textContent), p.el('msg').textContent, p.timers.map((x) => x[1])],
+    ['<div class="vazio">Faltam ler 1 nota de entrada no Bling — em seguida.</div>', true, '⚠️ A última leitura do Bling não deu certo (o detalhe da NF 012648 não veio (HTTP 503)) — a lista é a de ' + p.caixa.horaDe('2026-12-07T13:00:00.000Z') + '. Tenta de novo em 1 min.', [65000]]);
+  p = montar({ '/guardar-notas': () => ({ ok: true, notas: [], nao_lidas: [], atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false, leitura: { em: 'x', inteira: false, ficaram_pra_proxima: 0, mais: true, problema: 'situação 7, página 1 (429)' } }) });
+  await folga();
+  assert.ok(/^<div class="vazio">Nenhuma nota de entrada na lista de \d\d\/12, \d\d:00\.<\/div>$/.test(p.el('notas').innerHTML), 'a lista inteira mais antiga, com a de agora que falhou: "nenhuma na lista de tal hora"');
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS, atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false, leitura: { em: 'x', inteira: false, ficaram_pra_proxima: 0, mais: true, problema: 'o Bling passou do prazo' } }) });
   await folga();
   assert.ok(/^⚠️ A última leitura do Bling não deu certo \(o Bling passou do prazo\) — a lista é a de \d\d\/12, \d\d:00\. Tenta de novo em 1 min\.$/.test(p.el('msg').textContent), p.el('msg').textContent);

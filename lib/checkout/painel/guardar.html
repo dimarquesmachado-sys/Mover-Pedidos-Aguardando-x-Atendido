@@ -145,10 +145,15 @@ function mostrar(r){
   /* (Codex #1179) a lista que ainda não veio inteira nenhuma vez não é "nenhuma nota"; a última leitura que falhou é dita */
   const le = r.leitura || null;
   $('notas').className = '';
+  /* (Codex #1179) as que faltam ler: as que ficaram pra próxima rodada e as que o detalhe não veio (pendentes) — com elas, nunca
+     "nenhuma nota"; a lista inteira mais antiga, com a leitura de agora que não deu certo, é "nenhuma na lista de tal hora" */
+  const faltam = le ? (Number(le.ficaram_pra_proxima) || 0) + (Number(le.a_ler_de_novo) || 0) : 0;
   $('notas').innerHTML = r.notas.length ? r.notas.map(notaHtml).join('') : '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…'
-    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';
+    : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.'
+    : faltam ? 'Faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' de entrada no Bling — em seguida.'
+    : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>';
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
-    (r.atualizando ? ' · lendo o Bling…' : le && le.ficaram_pra_proxima > 0 ? ' · faltam ler ' + le.ficaram_pra_proxima + (le.ficaram_pra_proxima === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
+    (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
   const avisos = [];
   if (le && le.problema && !r.atualizando) avisos.push('⚠️ A última leitura do Bling não deu certo (' + le.problema + ')' + (r.atualizado_em ? ' — a lista é a de ' + horaDe(r.atualizado_em) : '') + '. Tenta de novo em 1 min.');
   /* (as que o Bling não deixou ler: ditas, nunca somem caladas) */
