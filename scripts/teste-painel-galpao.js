@@ -294,6 +294,14 @@ const SEP_WMS = [
      dela recebe o bipe) — provado em scripts/teste-painel-separacao-wms.js */
   ["  if(modalAberto() || $('sep').classList.contains('on')) return;   // diálogo aberto, ou a gaveta do 📋 Separar (07/12, Codex #1169: o bipe da separação no quadro dela)\n",
    "  if(modalAberto()) return;                                         // diálogo de confirmação aberto\n"],
+  /* 07/12 — a foto do produto inteira no quadrado, com fundo branco (o dono: "tá comendo área da foto original") — provado em
+     scripts/teste-fotos-inteiras.js */
+  ["  .thumb{width:46px;height:46px;border-radius:7px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:0 0 46px}   /* 07/12: a foto inteira no quadrado (o dono: \"tá comendo área da foto original\") */\n",
+   "  .thumb{width:46px;height:46px;border-radius:7px;object-fit:cover;background:#0b0d12;border:1px solid var(--line);flex:0 0 46px}\n"],
+  ["  .thumb.noimg{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:16px;background:#0b0d12}\n",
+   "  .thumb.noimg{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:16px}\n"],
+  ["  .bcard .bimg{flex:0 0 auto;width:56px;height:56px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);cursor:zoom-in}\n  .bcard .bimg.vazio{display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card)}\n",
+   "  .bcard .bimg{flex:0 0 auto;width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--card);border:1px solid var(--line);cursor:zoom-in}\n  .bcard .bimg.vazio{display:flex;align-items:center;justify-content:center;font-size:24px}\n"],
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
