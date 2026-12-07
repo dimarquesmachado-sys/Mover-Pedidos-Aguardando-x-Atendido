@@ -8,8 +8,8 @@
   {
    "nome": "n1 a procura aceita outro numero",
    "arquivo": "lib/checkout/sonda-nf-compra.js",
-   "de": "semZeros(n.numero) === numero) : null;",
-   "para": "String(n.numero).includes(numero)) : null;"
+   "de": "achadas = p.d.filter((n) => n && semZeros(n.numero) === numero);",
+   "para": "achadas = p.d.filter((n) => n && String(n.numero).includes(numero));"
   },
   {
    "nome": "n2 le a primeira em vez da de entrada",
@@ -118,6 +118,48 @@
    "arquivo": "lib/checkout/sonda-nf-compra.js",
    "de": "(v == null || String(v).trim() === '' ? null :",
    "para": "(v == null ? null :"
+  },
+  {
+   "nome": "n20 só o número cru",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "[...new Set([numero.padStart(6, '0'), numero, numero.padStart(7, '0'), numero.padStart(9, '0')])]",
+   "para": "[numero]"
+  },
+  {
+   "nome": "n21 o cru antes do de 6 dígitos",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "[...new Set([numero.padStart(6, '0'), numero, numero.padStart(7, '0'), numero.padStart(9, '0')])]",
+   "para": "[...new Set([numero, numero.padStart(6, '0'), numero.padStart(7, '0'), numero.padStart(9, '0')])]"
+  },
+  {
+   "nome": "n22 sem o de 9 dígitos",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": ", numero.padStart(7, '0'), numero.padStart(9, '0')])]",
+   "para": ", numero.padStart(7, '0')])]"
+  },
+  {
+   "nome": "n23 não para quando acha",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "    if (achadas.length) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "n24 a que não veio vira nenhuma nota",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "  if (!achadas.length && falhou) achadas = null;\n",
+   "para": ""
+  },
+  {
+   "nome": "n25 para na que não veio",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "if (!falhou) falhou = p; continue; }",
+   "para": "if (!falhou) falhou = p; break; }"
+  },
+  {
+   "nome": "n26 sem o que tentou",
+   "arquivo": "lib/checkout/sonda-nf-compra.js",
+   "de": "notas: achadas.map(resumoDaNota), tentativas }",
+   "para": "notas: achadas.map(resumoDaNota) }"
   }
  ]
 }
