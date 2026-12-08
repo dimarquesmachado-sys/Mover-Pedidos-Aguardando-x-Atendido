@@ -271,6 +271,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/painel-atualiza-sozinho.js` — trecho do painel do galpão: percebe pela /lista que saiu versão nova e recarrega a página sozinho quando a tela está livre.
 - `lib/checkout/painel/painel-separacao-wms.js` — trecho do painel do galpão: com o WMS ligado, a 📋 Lista de Separação só consulta, com as posições do WMS de cada produto (sem o Imprimir; separar é pelo 📍 Pela posição).
 - `lib/checkout/painel/painel-trava-separacao.js` — a trava do WMS no checkout: antes de imprimir a etiqueta, o painel pergunta se o pedido foi separado pelas listas; o quadro diz o que falta, e o admin libera com o motivo.
+- `lib/checkout/painel/painel-ean-bling.js` — trecho do painel do galpão (07/12): o código de barras que não confere com nenhuma peça do pedido pergunta ao Bling o EAN de AGORA de cada produto que falta (só pelo SKU, uma vez por produto no pedido) — o EAN trocado no Bling depois que o pedido foi baixado; entra junto do trecho da separação (painel-galpao.js).
 - `lib/checkout/painel/enderecos.html` — modelo da tela de Endereços e etiquetas do galpão.
 - `lib/checkout/painel/enderecos.js` — monta a tela de Endereços com a marca da empresa e as peças injetadas (etiqueta, mapa, PDF).
 - `lib/checkout/painel/etiqueta-endereco.js` — desenha a etiqueta de endereço do galpão (roda no navegador e nos testes).
