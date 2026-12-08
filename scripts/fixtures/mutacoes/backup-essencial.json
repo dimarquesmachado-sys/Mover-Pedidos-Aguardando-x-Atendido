@@ -1,0 +1,44 @@
+{
+ "origem": "2ª revisão do GPT, 08/12/2026 — o backup essencial não recuperava o WMS (excluía o cache-offline inteiro)",
+ "testes": [
+  "scripts/teste-backup-recupera-wms.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 cache-offline inteiro fora de novo",
+   "arquivo": "backup-github/index.js",
+   "de": "const EXCLUIR_ESSENCIAL = ['arquivo-girassol',",
+   "para": "const EXCLUIR_ESSENCIAL = ['cache-offline', 'arquivo-girassol',"
+  },
+  {
+   "nome": "e2 a lista nao chega no tar",
+   "arquivo": "backup-github/index.js",
+   "de": "  if (fora.length) args.push('--exclude-from=-');\n",
+   "para": ""
+  },
+  {
+   "nome": "e3 pastas de pedido entram",
+   "arquivo": "backup-github/index.js",
+   "de": "EXCLUIR_ESSENCIAL.concat(cacheDosPedidos()).map(",
+   "para": "EXCLUIR_ESSENCIAL.map("
+  },
+  {
+   "nome": "e4 qualquer pasta comecando com digito sai",
+   "arquivo": "backup-github/index.js",
+   "de": "/^\\d+$/.test(it.name)",
+   "para": "/^\\d/.test(it.name)"
+  },
+  {
+   "nome": "e5 lista volta pra linha de comando",
+   "arquivo": "backup-github/index.js",
+   "de": "  if (fora.length) args.push('--exclude-from=-');\n",
+   "para": "  for (const e of fora) args.push('--exclude=' + e);\n"
+  },
+  {
+   "nome": "e6 o manifesto fica sem as pastas (Codex #1187)",
+   "arquivo": "backup-github/index.js",
+   "de": "    r.push(CACHE_PEDIDOS + '/' + emp.name + '/manifest.json');\n",
+   "para": ""
+  }
+ ]
+}
