@@ -599,6 +599,48 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       B2.clicar({ acao: 'gu-ok' }); await folga();
       assert.deepStrictEqual([B2.posts()[nB].corpo.envio, B2.posts()[nB].corpo.qtd, salvo('12|0')], [envF, 8, null], 'o ✓ de novo: o código da A');
     }
+    /* (Codex #1185) o que o armazenamento diz vale: a A fica sem resposta; a B manda de novo e ela sai de lá — a A, fechando e abrindo
+       de novo, NÃO ressuscita a tentativa (a memória dela é só pra quando o armazenamento falha) */
+    { const A3 = montar(rotas3, armazem), B3 = montar(rotas3, armazem); await folga();
+      perder = true;
+      A3.clicar({ acao: 'guardar', id: '12', i: '0' }); A3.el('fGuPos').value = 'B-02-01-01'; A3.enter('fGuPos'); await folga();
+      A3.el('fGuQtd').value = '4'; A3.clicar({ acao: 'gu-ok' }); await folga();
+      perder = false;
+      B3.clicar({ acao: 'guardar', id: '12', i: '0' }); B3.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([/já tinha ido/.test(B3.el('msgAcao').textContent), salvo('12|0')], [true, null], 'a B resolveu');
+      A3.clicar({ acao: 'gu-fechar' }); A3.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.deepStrictEqual([A3.el('guCampoPos').hidden, A3.el('fGuQtd').value, A3.el('fGuQtd').readOnly], [false, '', false], 'a A: o próximo é outro guardado'); }
+    /* (Codex #1185) a tentativa que chega com o quadro da B AINDA NA ETIQUETA: bipada a posição, o quadro passa a ser a tentativa da A
+       (a quantidade dela, travada, e o aviso) — e o ✓ manda o código da A */
+    { const A4 = montar(rotas3, armazem), B4 = montar(rotas3, armazem); await folga();
+      B4.clicar({ acao: 'guardar', id: '12', i: '0' });
+      perder = true;
+      A4.clicar({ acao: 'guardar', id: '12', i: '0' }); A4.el('fGuPos').value = 'B-02-01-01'; A4.enter('fGuPos'); await folga();
+      A4.el('fGuQtd').value = '7'; A4.clicar({ acao: 'gu-ok' }); await folga();
+      const envG = A4.posts()[0].corpo.envio;
+      B4.el('fGuPos').value = 'B-02-01-01'; B4.enter('fGuPos'); await folga();
+      assert.deepStrictEqual([B4.el('guCampoQtd').hidden, B4.el('fGuQtd').value, B4.el('fGuQtd').readOnly, B4.el('guOutra').hidden, /^⚠️ 7 em B-02-01-01 ficou sem resposta/.test(B4.el('msgGuardar').textContent)],
+        [false, '7', true, true, true], 'a B, depois da etiqueta: o quadro é a tentativa da A');
+      perder = false;
+      B4.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([B4.posts()[0].corpo.envio, B4.posts()[0].corpo.qtd, salvo('12|0')], [envG, 7, null], 'o ✓: o código da A'); }
+    /* a resposta ATRASADA de um envio não apaga a tentativa que outra aba começou depois (só a dela mesma) */
+    { const A5 = montar(rotas3, armazem), B5 = montar(rotas3, armazem); await folga();
+      let soltarA = null;
+      decide = (c) => new Promise((ok2) => { soltarA = () => ok2({ ok: true, endereco: c.codigo, guardado: c.qtd, falta: 2000, na_posicao: c.qtd, bling: null }); });
+      A5.clicar({ acao: 'guardar', id: '12', i: '0' }); A5.el('fGuPos').value = 'B-02-01-01'; A5.enter('fGuPos'); await folga();
+      A5.el('fGuQtd').value = '2'; A5.clicar({ acao: 'gu-ok' }); await folga();   /* (no ar) */
+      const envH = A5.posts()[0].corpo.envio;
+      decide = null; perder = false;
+      B5.clicar({ acao: 'guardar', id: '12', i: '0' }); B5.clicar({ acao: 'gu-ok' }); await folga();   /* (a B manda a da A: ela sai) */
+      assert.deepStrictEqual([B5.posts()[0].corpo.envio, salvo('12|0')], [envH, null]);
+      perder = true;
+      B5.clicar({ acao: 'guardar', id: '12', i: '0' }); B5.el('fGuPos').value = 'B-02-01-01'; B5.enter('fGuPos'); await folga();
+      B5.el('fGuQtd').value = '3'; B5.clicar({ acao: 'gu-ok' }); await folga();   /* (outra, sem resposta) */
+      const envI = B5.posts()[B5.posts().length - 1].corpo.envio;
+      soltarA(); await folga();
+      assert.deepStrictEqual([/^✓ Guardou 2/.test(A5.el('msgAcao').textContent), salvo('12|0')], [true, { envio: envI, pos: 'B-02-01-01', qtd: 3 }], 'a resposta atrasada da A não apagou a da B');
+      perder = false; B5.clicar({ acao: 'gu-ok' }); await folga(); }
     /* (Codex #1185) sem resposta e depois a PESSOA NA POSIÇÃO (409 ocupada — decidiu: nada foi): o quadro destrava junto com a pergunta */
     t = montar(rotas, armazem); await folga();
     t.clicar({ acao: 'guardar', id: '12', i: '0' });

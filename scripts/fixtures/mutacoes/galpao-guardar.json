@@ -535,8 +535,8 @@
   {
    "nome": "t1 abrir de novo nasce outro guardado",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (pd) Object.assign(gu, { passo: 'qtd', pos: pd.pos, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });\n",
-   "para": ""
+   "de": "  if (pd && (gu.envio !== pd.envio || gu.pos !== pd.pos || gu.passo !== 'qtd')) {",
+   "para": "  if (false) {"
   },
   {
    "nome": "t2 a tentativa não fica guardada antes de ir",
@@ -547,7 +547,7 @@
   {
    "nome": "t3 a resposta não solta a tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    gravarPend(kp, null);\n    som(true);",
+   "de": "    gravarPend(kp, null, g0.envio);\n    som(true);",
    "para": "    som(true);"
   },
   {
@@ -589,14 +589,14 @@
   {
    "nome": "t10 outra quantidade vai com a tentativa sem resposta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (pd && (pd.envio !== g0.envio || pd.pos !== g0.pos || pd.qtd !== n)) {",
-   "para": "  if (false) {"
+   "de": "  if (pd && (pd.envio !== gu.envio || pd.pos !== gu.pos || String(pd.qtd) !== v)) { gu.envio = null; mostrarGuardar(); return; }\n",
+   "para": ""
   },
   {
    "nome": "t29 a outra aba manda outro código",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (pd && (pd.envio !== g0.envio || pd.pos !== g0.pos",
-   "para": "  if (pd && (pd.pos !== g0.pos"
+   "de": "  if (pd && (pd.envio !== gu.envio || pd.pos !== gu.pos || String(pd.qtd) !== v)) {",
+   "para": "  if (pd && (pd.pos !== gu.pos || String(pd.qtd) !== v)) {"
   },
   {
    "nome": "t30 a pessoa na posição deixa o quadro travado",
@@ -607,7 +607,25 @@
   {
    "nome": "t31 a tentativa de outra aba não muda o quadro",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    Object.assign(g0, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });\n",
+   "de": "    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });\n",
+   "para": ""
+  },
+  {
+   "nome": "t32 a memória vale com o armazenamento (a outra aba resolveu)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (semArmazem) x = pendMem[k] || null;\n",
+   "para": "  if (semArmazem || v == null) x = pendMem[k] || null;\n"
+  },
+  {
+   "nome": "t34 outra quantidade não volta pra da tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "{ gu.envio = null; mostrarGuardar(); return; }",
+   "para": "{ mostrarGuardar(); return; }"
+  },
+  {
+   "nome": "t35 a resposta atrasada apaga a tentativa de outra",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!x && soEste) { const at = lerPend(k); if (at && at.envio !== soEste) return; }\n",
    "para": ""
   },
   {
@@ -615,12 +633,6 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "  if (!pd && n > g0.falta) {",
    "para": "  if (n > g0.falta) {"
-  },
-  {
-   "nome": "t12 outra posição com a tentativa sem resposta",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  else if (a === 'gu-outra' && gu && !ocupado && lerPend(kPend(gu.nota, gu.i))) dizer(",
-   "para": "  else if (false) dizer("
   },
   {
    "nome": "t13 a quantidade da tentativa editável",
@@ -637,8 +649,8 @@
   {
    "nome": "t15 recarregar esquece a tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "x = v == null ? pendMem[k] : JSON.parse(v);",
-   "para": "x = pendMem[k];"
+   "de": "  else if (v != null) { try { x = JSON.parse(v); } catch (e) { x = null; } }",
+   "para": "  else if (false) { void 0; }"
   },
   {
    "nome": "t16 o navegador não guarda a tentativa",
@@ -673,26 +685,20 @@
   {
    "nome": "t21 abrir de novo sem dizer da tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  dizer(pd ? avisoPend(pd) : '', pd ? 'alerta' : '', 'msgGuardar');",
-   "para": "  dizer('', '', 'msgGuardar');"
+   "de": "$('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar');",
+   "para": "$('fGuQtd').value = String(pd.qtd);"
   },
   {
    "nome": "t22 abrir de novo sem a quantidade",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "$('fGuQtd').value = pd ? String(pd.qtd) : '';",
-   "para": "$('fGuQtd').value = '';"
+   "de": "    $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd)",
+   "para": "    dizer(avisoPend(pd)"
   },
   {
    "nome": "t23 o quadro não trava depois do sem resposta",
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "    mostrarGuardar();\n    dizer(semSaber",
    "para": "    dizer(semSaber"
-  },
-  {
-   "nome": "t24 a outra quantidade não volta pra da tentativa",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    mostrarGuardar(); $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd)",
-   "para": "    mostrarGuardar(); dizer(avisoPend(pd)"
   },
   {
    "nome": "t25 a nota que não vem sem o sinal",
