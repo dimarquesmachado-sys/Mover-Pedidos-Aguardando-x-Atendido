@@ -9,7 +9,7 @@
   {
    "nome": "j1 a recusa sem a lista de agora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "return { ok: false, st: 400, mudou: true, resta: restaDe(p), por, lista: resumoDaLista(l),",
+   "de": "return { ok: false, st: 400, mudou: true, resta: restaDe(p), por, lista: resumoDaLista(l, d),",
    "para": "return { ok: false, st: 400, mudou: true, resta: restaDe(p), por,"
   },
   {
@@ -39,7 +39,7 @@
   {
    "nome": "j6 a lista fechada sem a de agora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l) }; }\n    if (q > restaDe(p)) {",
+   "de": "return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l, d) }; }\n    if (q > restaDe(p)) {",
    "para": "return { ok: false, st: f.st, erro: f.erro }; }\n    if (q > restaDe(p)) {"
   },
   {
