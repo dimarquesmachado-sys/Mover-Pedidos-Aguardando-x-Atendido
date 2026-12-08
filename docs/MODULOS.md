@@ -217,7 +217,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rota-plano-foto.js` — serve a foto de um produto do Plano de Compra pelo próprio servidor.
 - `lib/checkout/rotas-backfill.js` — rotas que completam o detalhe, a NF e os valores do histórico.
 - `lib/checkout/rotas-cancelados-mkt.js` — sonda do cancelado no marketplace antes da postagem.
-- `lib/checkout/rotas-catalogo.js` — busca de produto e índice de EAN.
+- `lib/checkout/rotas-catalogo.js` — busca de produto e índice de EAN (07/12, WMS v120: o produto achado leva o EAN que a expedição aceita — `ean_bling` — e os da 📦 caixa; o código que só está na vizinha com o mesmo SKU aqui leva o daqui — `mesmo_sku_aqui`).
 - `lib/checkout/rotas-comuns.js` — as rotas comuns do checkout das três empresas.
 - `lib/checkout/rotas-conferido.js` — rotas de conferência (o estoquista termina o pedido) e disparo manual do ciclo.
 - `lib/checkout/rotas-contagem.js` — rotas da contagem de estoque (registro interno, não grava no Bling).
@@ -292,6 +292,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/separar.js` — monta a tela 📦 Separar pela posição com a marca da empresa e a câmera do Mapeamento.
 - `lib/checkout/painel/guardar.html` — a tela 🚚 A guardar (07/12, passo 4 do WMS): as notas de entrada do Bling, a mais nova primeiro (o número, a data, o tipo pelo CFOP, quantos produtos e peças) e, no ▾ Ver, cada produto com a foto, quantas peças entraram e onde já está no WMS; (v119) o 📥 Guardar de cada produto (a etiqueta da posição, quantas peças), o guardado (por produto e da nota), as ✅ Guardadas e as 🚫 Não vêm pro galpão.
 - `lib/checkout/painel/guardar.js` — monta a tela 🚚 A guardar com a marca da empresa (e a câmera e o som do bipe da separação).
+- `lib/checkout/painel/ean-bling-galpao.js` — o código bipado no 📍 Mapeamento tem que ser o que a expedição aceita (07/12, WMS v120): o EAN do produto no Bling, o da 📦 caixa ou o SKU — senão a tela de erro (o que foi bipado, o que está no Bling) e nada é lançado; entra inteiro na tela (localizacao.js).
 - `lib/checkout/painel/som-bipe.js` — o som do bipe (06/12): o lido e o com erro (e o vibrar), os mesmos do 📱 Estoque (celular); entra inteiro nas telas de bipar (📦 Separar, 📍 Mapeamento, Contagem de estoque).
 - `lib/checkout/painel/caixa-pendente.html` — a tela 🗃️ Caixa master pendente (05/12, `docs/NORTE-WMS.md`, passo 3b): o que foi contado sem a resposta "Caixa master fechada?", por posição, respondido sem recontar ("nada aqui é caixa master", ou Sim/Não por produto).
 - `lib/checkout/painel/caixa-pendente.js` — monta a tela 🗃️ Caixa master pendente com a marca da empresa.

@@ -39,14 +39,14 @@
   {
    "nome": "c6 a busca nova não limpa o tanto da velha",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " $('escolha').innerHTML = ''; $('nAdd').textContent = '';\n",
-   "para": " $('escolha').innerHTML = '';\n"
+   "de": " $('escolha').innerHTML = ''; $('nAdd').textContent = ''; vezLista++;\n",
+   "para": " $('escolha').innerHTML = ''; vezLista++;\n"
   },
   {
    "nome": "c7 escolher da lista não tira o \"toque no produto\"",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  else if (a === 'escolher') { msg('msgAdd', ''); escolher(",
-   "para": "  else if (a === 'escolher') { escolher("
+   "de": "  msg('msgAdd', ''); escolher(p);\n}\nfunction escolher(p){",
+   "para": "  escolher(p);\n}\nfunction escolher(p){"
   },
   {
    "nome": "c8 a quantidade e os botões descem pra fora da linha do produto",

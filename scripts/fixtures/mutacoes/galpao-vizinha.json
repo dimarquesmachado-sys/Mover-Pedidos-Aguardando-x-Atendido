@@ -327,19 +327,19 @@
   {
    "nome": "c5 a vizinha antes da própria empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        prod = await acharProduto(q, 'barato');\n        let pv = prod || soDaqui ? null : await dela('barato');",
-   "para": "        let pv = soDaqui ? null : await dela('barato');\n        prod = pv ? null : await acharProduto(q, 'barato');"
+   "de": "        prod = await acharProduto(q, 'barato', op);\n        let pv = prod || soDaqui ? null : await dela('barato');",
+   "para": "        let pv = soDaqui ? null : await dela('barato');\n        prod = pv ? null : await acharProduto(q, 'barato', op);"
   },
   {
    "nome": "c6 varre o Bling daqui antes de perguntar à vizinha",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        prod = await acharProduto(q, 'barato');\n        let pv",
-   "para": "        prod = await acharProduto(q, 'tudo');\n        let pv"
+   "de": "        prod = await acharProduto(q, 'barato', op);\n        let pv",
+   "para": "        prod = await acharProduto(q, 'tudo', op);\n        let pv"
   },
   {
    "nome": "c7 não usa o caminho caro desta empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod && !pv) prod = await acharProduto(q, 'caro');\n",
+   "de": "        if (!prod && !pv) prod = await acharProduto(q, 'caro', op);\n",
    "para": ""
   },
   {
@@ -351,20 +351,20 @@
   {
    "nome": "c9 a vizinha estourando derruba a busca",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "const dela = async (modo) => { try { return await viz.catalogo.buscar(q, modo); } catch (e) { return null; } };",
-   "para": "const dela = async (modo) => viz.catalogo.buscar(q, modo);"
+   "de": "const dela = async (modo) => { try { return await viz.catalogo.buscar(q, modo, op); } catch (e) { return null; } };",
+   "para": "const dela = async (modo) => viz.catalogo.buscar(q, modo, op);"
   },
   {
    "nome": "c10 sem a vizinha a busca vira só índice",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      } else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo');",
-   "para": "      } else prod = await acharProduto(q, 'barato');"
+   "de": "      } else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo', op);",
+   "para": "      } else prod = await acharProduto(q, 'barato', op);"
   },
   {
    "nome": "c11 so_indice varre o Bling",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      } else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo');",
-   "para": "      } else prod = await acharProduto(q, 'tudo');"
+   "de": "      } else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo', op);",
+   "para": "      } else prod = await acharProduto(q, 'tudo', op);"
   },
   {
    "nome": "c12 o modo barato faz os filtros de EAN",
@@ -477,8 +477,8 @@
   {
    "nome": "t1 a busca do bipe só nesta empresa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;",
-   "para": "    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;"
+   "de": "    let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;",
+   "para": "    let j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;"
   },
   {
    "nome": "t2 a busca por nome só nesta empresa",
@@ -495,8 +495,8 @@
   {
    "nome": "t4 a etiqueta do histórico confirma o cadastro sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));",
-   "para": "        const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(p.sku));"
+   "de": "      const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));",
+   "para": "      const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku));"
   },
   {
    "nome": "t37 a etiqueta aceita o produto de outra dona",
@@ -509,12 +509,6 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});",
    "para": "bt.dataset.ean }, {});"
-  },
-  {
-   "nome": "t39 a etiqueta pega o contado da outra empresa",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "indice.produtos.find(x => INV.chaveDona(x) === chave);",
-   "para": "indice.produtos.find(x => x.sku.toUpperCase() === sku);"
   },
   {
    "nome": "t40 o histórico pega a foto/EAN sem olhar a dona",

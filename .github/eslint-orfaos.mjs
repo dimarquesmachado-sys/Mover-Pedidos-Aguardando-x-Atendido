@@ -148,6 +148,10 @@ export default [
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/guardar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js); 07/12: e o 📥 Guardar (guardar.js) */
     languageOptions: { globals: { botaoCamera: "readonly" } }
   },
+  { // 07/12 (WMS v120): EanBling vem de ean-bling-galpao.js, posto no lugar do EAN_BLING_JS (localizacao.js)
+    files: ["lib/checkout/painel/localizacao.html"],
+    languageOptions: { globals: { EanBling: "readonly" } }
+  },
   { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", CAMERA_GALPAO],
     languageOptions: { globals: { somBipe: "readonly" } }

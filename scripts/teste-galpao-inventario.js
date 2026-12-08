@@ -299,7 +299,9 @@ function montar(o) {
   vm.createContext(caixa);
   for (const b of BLOCOS.filter((x) => !x.includes("const MOD = '"))) vm.runInContext(b, caixa);
   janela.MapaGalpao = caixa.MapaGalpao || janela.MapaGalpao; janela.InventarioGalpao = caixa.InventarioGalpao || INV;
-  vm.runInContext(BLOCOS.find((x) => x.includes("const MOD = '")), caixa);
+  let principal = BLOCOS.find((x) => x.includes("const MOD = '"));
+  if (opc.casa) { const sem = 'const CASA_TELA = INV.casa(null);'; assert.ok(principal.includes(sem), 'a casa da tela'); principal = principal.replace(sem, 'const CASA_TELA = INV.casa(' + JSON.stringify(opc.casa) + ');'); }   /* (07/12: a tela do galpão dividido) */
+  vm.runInContext(principal, caixa);
   /* um clique no documento (os botões montados em HTML: data-acao / data-modo) */
   /* 01/12 (9) — apagar e mover PERGUNTAM antes (a caixa por cima da tela). Nos roteiros que são sobre o que acontece DEPOIS
      de mandar, quem está usando a tela toca no "Sim": `sim()` faz isso (e devolve a promessa do envio). opc.perguntas =
@@ -328,7 +330,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
 (async () => {
   /* 02/12 — o clique usa o produto da linha, a impressora de produto e as cópias pedidas. */
   {
-    const x = montar({ guardado: { gbkp_printer_etq: 'Pequena', gbkp_printer: 'Postagem' } });
+    /* 07/12 (WMS v120) — o EAN da etiqueta é o do Bling NA HORA (o do botão pode ter ficado velho); sem confirmar, não imprime */
+    let blingEtq = (p) => { const sku = decodeURIComponent((/[?&]q=([^&]+)/.exec(p.url) || [])[1] || ''); return { ok: true, produto: { sku, nome: 'Produto', ean: 'X', ean_bling: sku === 'ABC-2' ? '7891234567895' : '' } }; };
+    const x = montar({ guardado: { gbkp_printer_etq: 'Pequena', gbkp_printer: 'Postagem' }, rotas: { '/buscar-produto': (p) => blingEtq(p) } });
     await folga();
     const envios = [], qz = {
       api: { setPromiseType() {}, setSha256Type() {} }, websocket: { isActive: () => true },
@@ -339,7 +343,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     x.clicar({ acao: 'etiqueta', sku: 'ABC-2', ean: '0789123456789', nome: 'Produto 2' }); await folga();
     assert.strictEqual(envios.length, 1);
     assert.strictEqual(envios[0].nome, 'Pequena');
-    assert.ok(envios[0].zpl.includes('^FD0789123456789^FS') && envios[0].zpl.includes('^PQ2,'));
+    assert.ok(envios[0].zpl.includes('^FD7891234567895^FS') && !envios[0].zpl.includes('0789123456789') && envios[0].zpl.includes('^PQ2,'), 'o EAN do Bling, não o do botão');
+    assert.ok(x.pedidos.some((p) => p.caminho === '/buscar-produto' && /[?&]sku=1&fresco=1&q=ABC-2$/.test(p.url)), 'conferiu no Bling: só pelo SKU, com o detalhe de agora (Codex #1181)');
+    for (const ruim of [() => ({ ok: true, produto: { sku: 'OUTRO', ean_bling: '7891234567895' } }), () => ({ ok: false, erro: 'nada encontrado' })]) {
+      blingEtq = ruim; x.clicar({ acao: 'etiqueta', sku: 'ABC-2', ean: '0789123456789', nome: 'Produto 2' }); await folga();
+      assert.strictEqual(envios.length, 1, 'sem o Bling confirmar: não imprime (nem o EAN velho)');
+    }
+    blingEtq = (p) => { const sku = decodeURIComponent((/[?&]q=([^&]+)/.exec(p.url) || [])[1] || ''); return { ok: true, produto: { sku, nome: 'Produto', ean: 'X', ean_bling: '' } }; };
     x.caixa.prompt = () => null;
     x.clicar({ acao: 'etiqueta', sku: 'ABC-3', ean: '', nome: 'Produto 3' }); await folga();
     assert.strictEqual(envios.length, 1, 'cancelou: nenhuma etiqueta extra');
@@ -989,6 +999,125 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     { const sb = t.el('produto').querySelector('.lugar[data-l="0"] .sub'); sb.querySelector('.para').value = 'G-03-04-01'; sb.querySelector('.q').value = '1'; }
     await t.caixa.salvarMoverProduto(0); await t.sim(); await folga(); await folga();
     assert.deepStrictEqual([n('/localizacao-mover'), n('/buscar-produto') - busca0, urlsProd()], [1, 0, ['/localizacao-produto?sku=422', '/localizacao-produto?sku=422']], 'recarregou a escolhida'); }
+
+  /* ═══ 07/12 (WMS v120) — O CÓDIGO BIPADO TEM QUE SER O QUE A EXPEDIÇÃO ACEITA (o dono: "Tinha q ter uma tela de erro. O EAN
+     tem q conversar la com o Bling"): o caso do KJDD-E-076-GOLD da GOOD — o código novo achou o produto, o Bling dele ainda
+     tinha o velho. A tela de erro (o bipado, o do Bling) e nada escolhido; o OK volta pro campo; o EAN do Bling no bipe da
+     quantidade; o código que só está na vizinha com o mesmo SKU aqui; o `ambas` com a errada (scripts/teste-wms-ean-bling.js:
+     a busca e a conferência) ═══ */
+  { const NOVO = '7898680307983', VELHO = '7898680302803';
+    const KJ = { sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean: '7890000000059', ean_bling: VELHO, caixa: ['17898680302800'] };   /* (o `ean` de sempre é o 1º código do Bling, que pode não ser o que a expedição lê) */
+    let resp = { ok: true, produto: KJ };
+    const t = montar({ rotas: { '/localizacao-ver': verCod, '/buscar-produto': (p) => (typeof resp === 'function' ? resp(p) : resp), '/contagem-saldo': () => ({ ok: true, saldo: 1 }) } }); await folga();
+    const buscas = () => t.pedidos.filter((p) => p.caminho === '/buscar-produto').map((p) => p.url.replace(/^[^?]*\?/, ''));
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    const focos0 = t.el('fAdd').focos || 0, borroes0 = t.el('fAdd').borroes || 0;
+    t.caixa.document.activeElement = t.el('fAdd');
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok((t.el('fAdd').borroes || 0) > borroes0, 'o próximo bipe não vai pro campo por trás da tela');
+    t.caixa.document.activeElement = null;
+    const q = t.el('eanErro');
+    assert.deepStrictEqual([q.hidden, /Você bipou <b class="ean-cod">7898680307983<\/b>, mas esse não é o EAN do <b>KJDD-E-076-GOLD<\/b> no Bling — lá está <b class="ean-cod">7898680302803<\/b>\./.test(q.innerHTML),
+      t.el('msgAdd').textContent, t.el('escolha').innerHTML.includes('lancar-prod')], [false, true, '⛔ 7898680307983 não é o EAN do KJDD-E-076-GOLD no Bling — nada foi lançado', false], q.innerHTML.slice(0, 300));
+    assert.deepStrictEqual(buscas().slice(-2), ['vizinha=1&q=' + NOVO, 'vizinha=1&fresco=1&q=' + NOVO], 'antes do erro, perguntou de novo com o detalhe de agora (Codex #1181)');
+    q.querySelector('.ean-ok').ouvintes.click();
+    assert.deepStrictEqual([q.hidden, (t.el('fAdd').focos || 0) > focos0], [true, true], 'o OK fecha e volta pro campo');
+    /* corrigiu no Bling e bipou de novo: o servidor ainda tinha o detalhe de antes, o de agora confere — escolhe */
+    resp = (p) => ({ ok: true, produto: /fresco=1/.test(p.url) ? Object.assign({}, KJ, { ean_bling: NOVO }) : KJ });
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && q.hidden && vm.runInContext('escolhido', t.caixa).ean_bling === NOVO, 'corrigido no Bling: o de agora, escolhido');
+    t.clicar({ acao: 'cancelar' }); resp = { ok: true, produto: KJ };
+    /* o que confere de primeira: uma pergunta só */
+    const nb = buscas().length; t.el('fAdd').value = VELHO; await t.caixa.buscarProduto(); await folga(); t.clicar({ acao: 'cancelar' });
+    assert.deepStrictEqual(buscas().slice(nb), ['vizinha=1&q=' + VELHO], 'conferiu: sem a segunda pergunta');
+    /* o EAN do Bling: escolhe; no campo da quantidade, o bipe dele soma — o código novo (que o Bling não tem) não */
+    t.el('fAdd').value = VELHO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && t.el('eanErro').hidden, 'o EAN do Bling: o produto');
+    t.el('fQtd').value = VELHO; t.clicar({ acao: 'lancar' }); await folga();
+    assert.deepStrictEqual([t.el('fQtd').value, /^\+1 → 1/.test(t.el('msgQtd').textContent)], ['1', true], t.el('msgQtd').textContent);
+    t.el('fQtd').value = '1' + NOVO; t.clicar({ acao: 'lancar' }); await folga();
+    assert.ok(/esse código de barras não é deste produto/.test(t.el('msgQtd').textContent), t.el('msgQtd').textContent);
+    /* (o SKU e o código da caixa também acham — o que a separação aceita) */
+    for (const cod of ['kjdd-e-076-gold', '17898680302800']) {
+      t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = cod; await t.caixa.buscarProduto(); await folga();
+      assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && t.el('eanErro').hidden, cod);
+    }
+    /* o produto sem o EAN do Bling na resposta (o de antes): segue como sempre */
+    t.clicar({ acao: 'cancelar' }); resp = { ok: true, produto: { sku: 'OUTRO', nome: 'Outro', ean: NOVO } };
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Outro</div>') && t.el('eanErro').hidden, 'sem como conferir: o de antes');
+    /* só na vizinha, com o MESMO SKU aqui (outro EAN no Bling daqui): a tela de erro com as duas */
+    t.clicar({ acao: 'cancelar' });
+    resp = { ok: true, produto: Object.assign({}, KJ, { ean: NOVO, ean_bling: NOVO, caixa: [], empresa: 'girassol', empresa_nome: 'Girassol' }), mesmo_sku_aqui: KJ };
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    assert.ok(!q.hidden && q.innerHTML.includes('<p>Esse código é do KJDD-E-076-GOLD na <b>Girassol</b>.</p>') && q.innerHTML.includes('lá está <b class="ean-cod">7898680302803</b>') && !t.el('escolha').innerHTML.includes('lancar-prod'), q.innerHTML.slice(0, 400));
+    q.querySelector('.ean-ok').ouvintes.click();
+    /* o código nas DUAS (`ambas`): tocada a que o código não é o EAN do Bling, o erro; a outra, escolhe */
+    resp = { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }), ambas: [Object.assign({}, KJ, { ean_bling: NOVO }), Object.assign({}, KJ, { nome: 'Gold da GOOD', empresa: 'good', empresa_nome: 'GOOD' })] };
+    t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    t.clicar({ acao: 'escolher', r: '1' }); await folga();
+    assert.ok(!q.hidden && /mas esse não é o EAN do <b>KJDD-E-076-GOLD<\/b> no Bling da GOOD/.test(q.innerHTML) && !t.el('escolha').innerHTML.includes('lancar-prod'), 'a da GOOD: o erro');
+    q.querySelector('.ean-ok').ouvintes.click();
+    assert.deepStrictEqual(buscas().slice(-1), ['vizinha=1&fresco=1&q=' + NOVO + '&empresa=good'], 'antes do erro, perguntou à GOOD o de agora');
+    t.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Luminária Gold</div>') && q.hidden, 'a outra: escolhe');
+    /* a opção que veio só do ÍNDICE (sem o EAN do Bling — Codex #1181): pergunta à empresa dela e confere com o de agora */
+    const doIndice = { id: 7, sku: 'KJDD-E-076-GOLD', nome: 'Gold da GOOD', ean: NOVO, estoque: null, localizacao: '', img: '', empresa: 'good', empresa_nome: 'GOOD' };
+    const listaAmbas = { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }), ambas: [Object.assign({}, KJ, { ean_bling: NOVO }), doIndice] };
+    resp = (p) => (/empresa=good/.test(p.url) ? { ok: true, produto: Object.assign({}, KJ, { nome: 'Gold da GOOD (Bling)', empresa: 'good', empresa_nome: 'GOOD' }) } : listaAmbas);
+    t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    t.clicar({ acao: 'escolher', r: '1' }); await folga();
+    assert.ok(!q.hidden && /mas esse não é o EAN do <b>KJDD-E-076-GOLD<\/b> no Bling da GOOD — lá está <b class="ean-cod">7898680302803<\/b>/.test(q.innerHTML) && !t.el('escolha').innerHTML.includes('lancar-prod'), 'a do índice: o Bling dela não tem o código — o erro');
+    q.querySelector('.ean-ok').ouvintes.click();
+    resp = (p) => (/empresa=good/.test(p.url) ? { ok: true, produto: Object.assign({}, KJ, { nome: 'Gold da GOOD (Bling)', ean_bling: NOVO, empresa: 'good', empresa_nome: 'GOOD' }) } : listaAmbas);
+    t.clicar({ acao: 'escolher', r: '1' }); await folga();
+    assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Gold da GOOD (Bling)</div>') && q.hidden && vm.runInContext('escolhido', t.caixa).empresa === 'good', 'a do índice, conferida no Bling dela: o produto de agora');
+    /* a resposta que é de OUTRO produto (outro SKU ou outra dona) não vale: confere com a da lista */
+    for (const outro of [{ sku: 'OUTRO', empresa: 'good', ean_bling: NOVO, caixa: [] }, Object.assign({}, KJ, { ean_bling: NOVO })]) {
+      resp = (p) => (/empresa=good/.test(p.url) ? { ok: true, produto: outro } : listaAmbas);
+      t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+      t.clicar({ acao: 'escolher', r: '1' }); await folga();
+      assert.ok(t.el('escolha').innerHTML.includes('<div class="nome">Gold da GOOD</div>') && vm.runInContext('escolhido', t.caixa) === doIndice, 'outro produto na resposta: fica o da lista (' + outro.sku + ')');
+    }
+    /* sem resposta: confere com o que tem (o do índice, sem como saber: escolhe, como antes) */
+    resp = (p) => (/empresa=good/.test(p.url) ? null : listaAmbas);
+    t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    t.clicar({ acao: 'escolher', r: '1' }); await folga();
+    assert.ok(vm.runInContext('escolhido', t.caixa) === doIndice && q.hidden, 'sem resposta: o da lista');
+    /* a DAQUI que veio só do índice: pergunta a esta empresa — a tela do galpão dividido sabe quem ela é; sem a casa, não há
+       a quem perguntar (escolhe, como antes) */
+    const daquiIdx = { id: 8, sku: 'KJDD-E-076-GOLD', nome: 'Gold daqui (índice)', ean: NOVO, estoque: null, localizacao: '', img: '' };
+    const listaDaqui = { ok: true, produto: daquiIdx, ambas: [daquiIdx, Object.assign({}, KJ, { ean_bling: NOVO, empresa: 'good', empresa_nome: 'GOOD' })] };
+    resp = listaDaqui; t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
+    const nd = buscas().length; t.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(buscas().length === nd && vm.runInContext('escolhido', t.caixa) === daquiIdx, 'sem a casa: escolhe o do índice, como antes');
+    let fimTc = null, listaTc = listaDaqui;
+    const tc = montar({ casa: { id: 'girassol', nome: 'Girassol' }, rotas: { '/localizacao-ver': verCod, '/buscar-produto': (p) => (/empresa=girassol/.test(p.url) ? (fimTc ? fimTc() : { ok: true, produto: KJ }) : listaTc) } }); await folga();
+    tc.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: tc.el('detalhe') }); await folga();
+    tc.el('fAdd').value = NOVO; await tc.caixa.buscarProduto(); await folga();
+    tc.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(tc.pedidos.some((p) => /\/buscar-produto\?vizinha=1&fresco=1&q=7898680307983&empresa=girassol$/.test(p.url)) && !tc.el('eanErro').hidden &&
+      /no Bling da Girassol — lá está <b class="ean-cod">7898680302803<\/b>/.test(tc.el('eanErro').innerHTML), 'com a casa: pergunta a esta empresa — o Bling daqui não tem o código, o erro');
+    tc.el('eanErro').querySelector('.ean-ok').ouvintes.click();
+    /* bipou OUTRO produto enquanto a resposta não vinha (Codex #1181): a resposta de antes não escolhe por cima da busca nova */
+    let novaBusca = null;
+    fimTc = () => { tc.el('fAdd').value = 'LIXA-80'; novaBusca = tc.caixa.buscarProduto(); return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
+    tc.clicar({ acao: 'escolher', r: '0' }); await folga(); await novaBusca; await folga();
+    assert.ok(tc.el('eanErro').hidden && !tc.el('escolha').innerHTML.includes('lancar-prod') && vm.runInContext('escolhido', tc.caixa) === null, 'bipou de novo: a resposta velha não escolhe');
+    /* tocou noutra opção enquanto a 1ª resposta não vinha: vale o último toque */
+    const certa = Object.assign({}, KJ, { nome: 'Gold da GOOD conferido', ean_bling: NOVO, empresa: 'good', empresa_nome: 'GOOD' });
+    const doisToques = { ok: true, produto: daquiIdx, ambas: [daquiIdx, certa] };
+    listaTc = doisToques; fimTc = null;
+    tc.el('fAdd').value = NOVO; await tc.caixa.buscarProduto(); await folga();
+    fimTc = () => { fimTc = null; tc.clicar({ acao: 'escolher', r: '1' }); return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
+    tc.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(vm.runInContext('escolhido', tc.caixa) === certa && tc.el('escolha').innerHTML.includes('<div class="nome">Gold da GOOD conferido</div>'), 'o último toque vale, não a resposta atrasada do 1º');
+    /* tocou Cancelar enquanto a resposta não vinha: nada escolhido */
+    tc.clicar({ acao: 'cancelar' }); tc.el('fAdd').value = NOVO; await tc.caixa.buscarProduto(); await folga();
+    fimTc = () => { fimTc = null; tc.clicar({ acao: 'cancelar' }); return { ok: true, produto: Object.assign({}, KJ, { ean_bling: NOVO }) }; };
+    tc.clicar({ acao: 'escolher', r: '0' }); await folga();
+    assert.ok(vm.runInContext('escolhido', tc.caixa) === null && !tc.el('escolha').innerHTML.includes('lancar-prod'), 'cancelou: a resposta não escolhe');
+    t.clicar({ acao: 'cancelar' }); }
 
   /* ═══ 01/12 — MAIS RÁPIDO E MAIS LARGO. O dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei,
      já virem aberto […] quando eu bipo uma localização ou seleciono uma localização no mapa, faz a telinha descer já pro

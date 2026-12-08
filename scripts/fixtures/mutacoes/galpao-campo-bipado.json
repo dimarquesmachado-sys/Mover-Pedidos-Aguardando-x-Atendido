@@ -56,8 +56,8 @@
   {
    "nome": "b9 sem rede na posição vira nada encontrado",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
-   "para": "const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);"
+   "de": "let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });",
+   "para": "let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch(() => null);"
   },
   {
    "nome": "b10 o código passa da borda (a letra não diminui)",

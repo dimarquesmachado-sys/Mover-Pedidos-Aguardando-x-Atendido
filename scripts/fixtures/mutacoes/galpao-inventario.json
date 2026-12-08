@@ -447,8 +447,8 @@
   {
    "nome": "p9 a busca velha vira lançamento na posição nova",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;\n",
-   "para": "    const j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n"
+   "de": "    let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n    if (vez !== vezTela) return;\n",
+   "para": "    let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });\n"
   },
   {
    "nome": "p10 saiu no meio do recarregar do produto: apaga a tela nova",

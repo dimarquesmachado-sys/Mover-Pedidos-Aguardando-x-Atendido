@@ -1,0 +1,375 @@
+{
+ "origem": "O código bipado no WMS tem que ser o que a expedição aceita (07/12, v120 — o dono: “O ideal é o ean do SKU valer… Tinha q ter uma tela de erro. O EAN tem q conversar la com o Bling”)",
+ "testes": [
+  "scripts/teste-wms-ean-bling.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 sem o EAN do Bling na resposta",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "...(primeiroEan && codigosDaEmbalagem ? { ean_bling:",
+   "para": "...(false ? { ean_bling:"
+  },
+  {
+   "nome": "c2 o texto no campo do EAN vale",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "ean_bling: /^\\d{8,14}$/.test(String(primeiroEan(prod) || '')) ? String(primeiroEan(prod)) : ''",
+   "para": "ean_bling: String(primeiroEan(prod) || '')"
+  },
+  {
+   "nome": "c3 sem a caixa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "caixa: [...codigosDaEmbalagem(prod)]",
+   "para": "caixa: []"
+  },
+  {
+   "nome": "c4 sem o mesmo SKU daqui",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "else json(res, 200, { ok: true, produto: delaComNome(pv), mesmo_sku_aqui: daqui });",
+   "para": "else json(res, 200, { ok: true, produto: delaComNome(pv) });"
+  },
+  {
+   "nome": "c5 sem as peças, a conferência quebra",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "          if (primeiroEan && codigosDaEmbalagem && pv.sku) {",
+   "para": "          if (pv.sku) {"
+  },
+  {
+   "nome": "c6 o renomeado no Bling daqui vale como o mesmo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "            if (aqui && String(aqui.codigo || '').trim().toUpperCase() === S) {",
+   "para": "            if (aqui) {"
+  },
+  {
+   "nome": "c7 o índice achou outro SKU (pelo EAN) e vai ao detalhe",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (it && it.id && String(it.sku || '').trim().toUpperCase() === S) {",
+   "para": "if (it && it.id) {"
+  },
+  {
+   "nome": "c8 sem o índice daqui",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "try { it = noIndice(lerIndiceEan(), S); } catch (e) { it = null; }",
+   "para": "it = null;"
+  },
+  {
+   "nome": "c9 o Bling daqui já com o código vira erro",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (daqui.ean_bling === q || daqui.caixa.some((c) => String(c).replace(/\\D/g, '') === q)) json(",
+   "para": "if (false) json("
+  },
+  {
+   "nome": "c10 o EAN de agora daqui não conta",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (daqui.ean_bling === q || daqui.caixa.some(",
+   "para": "if (daqui.caixa.some("
+  },
+  {
+   "nome": "c11 a caixa de agora daqui não conta",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (daqui.ean_bling === q || daqui.caixa.some((c) => String(c).replace(/\\D/g, '') === q)) json(",
+   "para": "if (daqui.ean_bling === q) json("
+  },
+  {
+   "nome": "c12 nas duas sem a vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "ambas: [daqui, delaComNome(pv)] });",
+   "para": "ambas: [daqui] });"
+  },
+  {
+   "nome": "f1 o SKU que é número não confere",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "    if (l.toUpperCase() === String(p.sku == null ? '' : p.sku).trim().toUpperCase()) return null;   /* (o SKU) */\n",
+   "para": ""
+  },
+  {
+   "nome": "f2 o nome digitado vira código errado",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "    if (!/^\\d{8,14}$/.test(l)) return null;   /* (não é código de barras) */\n",
+   "para": ""
+  },
+  {
+   "nome": "f3 sem o EAN do Bling vira erro",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "    if (typeof p.ean_bling !== 'string' || !Array.isArray(p.caixa)) return undefined;\n",
+   "para": "    if (typeof p.ean_bling !== 'string') return undefined;\n"
+  },
+  {
+   "nome": "f4 o da caixa não confere",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "if (p.ean_bling === l || p.caixa.some(function (c) { return dig(c) === l; })) return null;",
+   "para": "if (p.ean_bling === l) return null;"
+  },
+  {
+   "nome": "f5 o EAN do Bling não confere",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "if (p.ean_bling === l || p.caixa.some(",
+   "para": "if (p.caixa.some("
+  },
+  {
+   "nome": "f6 o nome sem escapar",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "'<p class=\"ean-nome\">' + esc(e.nome) + '</p>'",
+   "para": "'<p class=\"ean-nome\">' + e.nome + '</p>'"
+  },
+  {
+   "nome": "f7 sem EAN dito como EAN",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "var noBling = e.bling ? 'lá está <b class=\"ean-cod\">' + esc(e.bling) + '</b>' : 'lá ele está <b>sem EAN</b>';",
+   "para": "var noBling = 'lá está <b class=\"ean-cod\">' + esc(e.bling) + '</b>';"
+  },
+  {
+   "nome": "f8 sem a outra empresa",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "(e.dela ? '<p>Esse código é do ' + esc(e.sku) + ' na <b>' + esc(e.dela) + '</b>.</p>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "f9 a tela não reabre",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "    q.hidden = false;\n",
+   "para": ""
+  },
+  {
+   "nome": "f10 o OK não fecha",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "function () { q.hidden = true; if (typeof aoFechar === 'function') aoFechar(); }",
+   "para": "function () { if (typeof aoFechar === 'function') aoFechar(); }"
+  },
+  {
+   "nome": "f11 o OK não volta pro campo",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "function () { q.hidden = true; if (typeof aoFechar === 'function') aoFechar(); }",
+   "para": "function () { q.hidden = true; }"
+  },
+  {
+   "nome": "f12 o bipe seguinte cai no campo por trás",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "    if (doc.activeElement && typeof doc.activeElement.blur === 'function') doc.activeElement.blur();",
+   "para": ""
+  },
+  {
+   "nome": "f13 a empresa do produto some do erro",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "empresa: p.empresa_nome || null };",
+   "para": "empresa: null };"
+  },
+  {
+   "nome": "h1 a busca sem a conferência",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (j && j.produto) { if (eanErrado(q, j.produto, j.mesmo_sku_aqui)) return somBipe(false);",
+   "para": "if (j && j.produto) {"
+  },
+  {
+   "nome": "h2 o ambas sem a conferência",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (eanErrado(lido, p)) return somBipe(false);\n  msg('msgAdd', ''); escolher(p);",
+   "para": "  msg('msgAdd', ''); escolher(p);"
+  },
+  {
+   "nome": "h3 o mesmo SKU daqui ignorado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (eanErrado(q, j.produto, j.mesmo_sku_aqui))",
+   "para": "if (eanErrado(q, j.produto))"
+  },
+  {
+   "nome": "h4 a quantidade pelo EAN de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "[typeof p.ean_bling === 'string' ? p.ean_bling : p.ean, p.sku]",
+   "para": "[p.ean, p.sku]"
+  },
+  {
+   "nome": "h5 a etiqueta sem conferir no Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (p.sku) {\n      const sku = p.sku.toUpperCase();\n",
+   "para": "    if (!p.ean && p.sku) {\n      const sku = p.sku.toUpperCase();\n"
+  },
+  {
+   "nome": "h6 a etiqueta com o EAN de sempre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "h7 a etiqueta de outro SKU",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');\n      p = Object.assign(",
+   "para": "if (!j.produto) throw new Error('O SKU não confere com o cadastro.');\n      p = Object.assign("
+  },
+  {
+   "nome": "h9 sem a segunda pergunta ao Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (j && j.produto && !(Array.isArray(j.ambas) && j.ambas.length > 1) && EanBling.naoConfere(q, j.produto, j.mesmo_sku_aqui)) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "h10 a segunda pergunta sem o de agora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const j2 = await api('/buscar-produto?vizinha=1&fresco=1&q='",
+   "para": "const j2 = await api('/buscar-produto?vizinha=1&q='"
+  },
+  {
+   "nome": "h11 a segunda resposta ignorada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      if (j2 && (j2.produto || j2.ambas)) j = j2;\n",
+   "para": ""
+  },
+  {
+   "nome": "h12 a lista sem a segunda pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (EanBling.conferir(lido, p) !== null && emp) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "h13 a lista pergunta só à casa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const emp = p.empresa || (CASA_TELA && CASA_TELA.id);",
+   "para": "const emp = CASA_TELA && CASA_TELA.id;"
+  },
+  {
+   "nome": "h14 a daqui da lista sem a quem perguntar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const emp = p.empresa || (CASA_TELA && CASA_TELA.id);",
+   "para": "const emp = p.empresa;"
+  },
+  {
+   "nome": "h15 a resposta de outro produto vale",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (j && j.produto && String(j.produto.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(j.produto, p)) p = j.produto;",
+   "para": "if (j && j.produto) p = j.produto;"
+  },
+  {
+   "nome": "h16 a resposta velha escolhe por cima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (vez !== vezTela || minha !== vezLista) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "h19 a busca nova não invalida a resposta de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('nAdd').textContent = ''; vezLista++;",
+   "para": "$('nAdd').textContent = '';"
+  },
+  {
+   "nome": "h20 o toque novo não invalida o de antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "lista = $('escolha').resultados, minha = ++vezLista;",
+   "para": "lista = $('escolha').resultados, minha = vezLista;"
+  },
+  {
+   "nome": "h21 o Cancelar não invalida a resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('escolha').innerHTML = ''; vezLista++; $('fAdd').focus(); }",
+   "para": "$('escolha').innerHTML = ''; $('fAdd').focus(); }"
+  },
+  {
+   "nome": "h17 a etiqueta procura o SKU como EAN",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku)",
+   "para": "api('/buscar-produto?vizinha=1&fresco=1&q=' + encodeURIComponent(p.sku)"
+  },
+  {
+   "nome": "h18 a etiqueta com o detalhe guardado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku)",
+   "para": "api('/buscar-produto?vizinha=1&sku=1&q=' + encodeURIComponent(p.sku)"
+  },
+  {
+   "nome": "f14 o mesmo SKU daqui não conta pra perguntar de novo",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "function naoConfere(lido, p, aqui) { return !!(aqui ? divergente(lido, aqui, p) : conferir(lido, p)); }",
+   "para": "function naoConfere(lido, p, aqui) { return !!conferir(lido, p); }"
+  },
+  {
+   "nome": "c13 o fresco não lê de novo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const lerDetalhe = (id, op) => { if (op && op.fresco && esquecerDetalhe) esquecerDetalhe(id); return produtoDetalhe(id); };",
+   "para": "const lerDetalhe = (id, op) => produtoDetalhe(id);"
+  },
+  {
+   "nome": "c14 pelo SKU sem o fresco",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (it && it.id) return await lerDetalhe(it.id, op);",
+   "para": "if (it && it.id) return await lerDetalhe(it.id);"
+  },
+  {
+   "nome": "c15 pelo índice sem o fresco",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (hit && hit.id) prod = await lerDetalhe(hit.id, op);",
+   "para": "if (hit && hit.id) prod = await lerDetalhe(hit.id);"
+  },
+  {
+   "nome": "c16 pelo filtro de EAN sem o fresco",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const det = await lerDetalhe(it.id, op);",
+   "para": "const det = await lerDetalhe(it.id);"
+  },
+  {
+   "nome": "c17 o mesmo SKU daqui sem o fresco",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "{ try { aqui = await lerDetalhe(it.id, op); }",
+   "para": "{ try { aqui = await lerDetalhe(it.id); }"
+  },
+  {
+   "nome": "c18 a vizinha sem o pedido",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "viz.catalogo.buscar(q, modo, op)",
+   "para": "viz.catalogo.buscar(q, modo)"
+  },
+  {
+   "nome": "c19 a vizinha recebe e não usa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const prod = await acharProduto(q, modo, op); return prod ? produtoDaResposta(prod) : null; },",
+   "para": "const prod = await acharProduto(q, modo); return prod ? produtoDaResposta(prod) : null; },"
+  },
+  {
+   "nome": "c20 o sku=1 procura como EAN",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    if (op && op.sku) return barato ? await porSku(q) : null;\n",
+   "para": ""
+  },
+  {
+   "nome": "c21 o sku=1 repete no caro",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "return barato ? await porSku(q) : null;",
+   "para": "return await porSku(q);"
+  },
+  {
+   "nome": "c22 a rota ignora o fresco",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "fresco: String(urlObj.searchParams.get('fresco') || '') === '1'",
+   "para": "fresco: false"
+  },
+  {
+   "nome": "c23 a rota ignora o sku",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "sku: String(urlObj.searchParams.get('sku') || '') === '1'",
+   "para": "sku: false"
+  },
+  {
+   "nome": "c24 o barato daqui sem o pedido",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "prod = await acharProduto(q, 'barato', op);",
+   "para": "prod = await acharProduto(q, 'barato');"
+  },
+  {
+   "nome": "c25 o caro daqui sem o pedido",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!prod && !pv) prod = await acharProduto(q, 'caro', op);",
+   "para": "if (!prod && !pv) prod = await acharProduto(q, 'caro');"
+  },
+  {
+   "nome": "c26 sem vizinha, sem o pedido",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "} else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo', op);",
+   "para": "} else prod = await acharProduto(q, soIndice ? 'barato' : 'tudo');"
+  },
+  {
+   "nome": "h8 o erro sem a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  msg('msgAdd', '⛔ ' + e.lido + ' não é o EAN do ' + e.sku + ' no Bling — nada foi lançado', 'erro');\n",
+   "para": ""
+  }
+ ]
+}

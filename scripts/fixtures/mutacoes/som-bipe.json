@@ -370,8 +370,8 @@
   {
    "nome": "l21 a peça não entra no Mapeamento",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": ".split('/*{{CAMERA_JS}}*/').join(_camera).split('/*{{SOM_JS}}*/').join(_som);",
-   "para": ".split('/*{{CAMERA_JS}}*/').join(_camera);"
+   "de": ".split('/*{{CAMERA_JS}}*/').join(_camera).split('/*{{SOM_JS}}*/').join(_som).split('/*{{EAN_BLING_JS}}*/')",
+   "para": ".split('/*{{CAMERA_JS}}*/').join(_camera).split('/*{{EAN_BLING_JS}}*/')"
   },
   {
    "nome": "c1 o código achado, calado",
