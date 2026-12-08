@@ -315,6 +315,11 @@ const SEP_WMS = [
    "  const _vol = volumesDoPedido(_id);\n"],
   ["      '<div class=\"mtit\">'+(_bloq?'⚠️ O navegador bloqueou a aba da impressão':'Etiqueta e NF saíram certas?')+'</div>'+\n      '<div class=\"msub\">'+(_bloq?'Toque em <b>🖨 Reimprimir</b> pra abrir a impressão e confira antes de finalizar.':'Confira a impressora/abas. Só finalize se saiu OK — assim, se der problema, o pedido <b>continua na tela</b> e você reimprime sem perder.')+'</div>'+\n",
    "      '<div class=\"mtit\">Etiqueta e NF saíram certas?</div>'+\n      '<div class=\"msub\">Confira a impressora/abas. Só finalize se saiu OK — assim, se der problema, o pedido <b>continua na tela</b> e você reimprime sem perder.</div>'+\n"],
+  /* 07/12 — o EAN trocado no Bling depois que o pedido foi baixado: o código que não confere pergunta o de agora (lib/checkout/
+     painel/painel-ean-bling.js, que entra com o trecho da separação) — provado em scripts/teste-painel-ean-bling.js */
+  ["function onScan(code, jaNoBling){   /* (07/12: `jaNoBling` — o código já foi conferido com o EAN de agora no Bling: painel-ean-bling.js) */\n", "function onScan(code){\n"],
+  ["  } else if(!jaNoBling && eanTalvezTrocado(code)){ /* (o EAN trocado no Bling depois que o pedido foi baixado: pergunta o de agora) */ } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }\n",
+   "  } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }\n"],
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
