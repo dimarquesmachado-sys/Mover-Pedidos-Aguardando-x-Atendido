@@ -20,6 +20,20 @@ let comoGir = desesc(peca.slice(i + "  const PREFIXO = o.prefixo, EMPRESA = o.em
   .split("empresa=eq.' + EMPRESA + '&").join('empresa=eq.girassol&').split('supaCfg(EMPRESA)').join("supaCfg('girassol')")
   .split('o.mlTokenManager()').join("require('../girassol/mlTokenManager')").split("require('../http/").join("require('../lib/http/")
   .split('const base = o.base;').join("const base = require('./base');")
+  /* 08/12 (2ª revisão do GPT): o POST /restaurar só chama de restaurado o que gravou (vale pras três — provado no
+     scripts/teste-restaurar-relata.js) — pra comparar com a Girassol de antes, volta o bloco ao de antes */
+  .replace(/^[ \t]*const restaurados = \[\], falharam = \[\];\n[\s\S]*?^[ \t]*json\(res, 200, r\);\n/m, () => [
+    'const restaurados = [];',
+    "if (body.conferidos && typeof body.conferidos === 'object') { writeJson(CONFERIDOS_FILE, body.conferidos); restaurados.push('fila finalizados (' + Object.keys(body.conferidos).length + ')'); }",
+    "if (body.resgates_parados && typeof body.resgates_parados === 'object') { writeJson(RESGATES_FILE, body.resgates_parados); restaurados.push('resgates parados (' + Object.keys(body.resgates_parados).length + ')'); }",
+    "if (body.localizacoes && typeof body.localizacoes === 'object') { writeJson(LOC_FILE, body.localizacoes); restaurados.push('localizações (' + Object.keys(body.localizacoes).length + ')'); }",
+    "if (body.indice_ean && typeof body.indice_ean === 'object') { writeJson(EAN_INDEX_FILE, body.indice_ean); restaurados.push('índice EAN (' + Object.keys(body.indice_ean).length + ')'); }",
+    "if (Array.isArray(body.localizacoes_log)) { writeJson(LOC_LOG_FILE, body.localizacoes_log); restaurados.push('log (' + body.localizacoes_log.length + ')'); }",
+    'if (body.contagem_estoque && Array.isArray(body.contagem_estoque.lancamentos)) {',
+    'writeJson(CONTAGEM_FILE, body.contagem_estoque);',
+    "restaurados.push('contagem de estoque (' + body.contagem_estoque.lancamentos.length + ')');",
+    '}',
+    'json(res, 200, { ok: restaurados.length > 0, restaurados });', ''].join('\n'))
   /* 31/10 (diag 3): a peça ganhou da AMB/GOOD os resgates parados no backup e na restauração (vale pras três) — pra
      comparar com a Girassol de antes, tira essas duas linhas e o nome no base */
   .split(' , RESGATES_FILE } = base;').join(' } = base;')
