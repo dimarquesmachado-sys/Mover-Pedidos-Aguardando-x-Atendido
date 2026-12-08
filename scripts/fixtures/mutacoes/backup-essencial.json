@@ -19,7 +19,7 @@
   {
    "nome": "e3 pastas de pedido entram",
    "arquivo": "backup-github/index.js",
-   "de": "EXCLUIR_ESSENCIAL.concat(pastasDePedido()).map(",
+   "de": "EXCLUIR_ESSENCIAL.concat(cacheDosPedidos()).map(",
    "para": "EXCLUIR_ESSENCIAL.map("
   },
   {
@@ -33,6 +33,12 @@
    "arquivo": "backup-github/index.js",
    "de": "  if (fora.length) args.push('--exclude-from=-');\n",
    "para": "  for (const e of fora) args.push('--exclude=' + e);\n"
+  },
+  {
+   "nome": "e6 o manifesto fica sem as pastas (Codex #1187)",
+   "arquivo": "backup-github/index.js",
+   "de": "    r.push(CACHE_PEDIDOS + '/' + emp.name + '/manifest.json');\n",
+   "para": ""
   }
  ]
 }

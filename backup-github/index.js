@@ -14,7 +14,8 @@
 //   • ESSENCIAL → só o que NÃO se regenera sozinho (tokens, conferidos, histórico,
 //                 mapas, natureza, respostas, O WMS do galpão). Uns poucos MB. Exclui o
 //                 cache de cada pedido (a pasta do pedido no cache-offline: etiqueta,
-//                 DANFE, o pedido.json — que o ciclo rebaixa do Bling/ML sozinho) e o
+//                 DANFE, o pedido.json — e o manifest.json, o índice delas: o ciclo
+//                 rebaixa tudo do Bling/ML sozinho) e o
 //                 arquivo dos finalizados. (Revisão de 08/12: antes excluía o cache-offline
 //                 INTEIRO, e lá também moram os conferidos e o WMS — contagem, listas de
 //                 separação, notas a guardar, a trava: o essencial restaurado vinha sem eles.)
@@ -61,16 +62,21 @@ const PREFIXO       = APELIDO + '-backup-';
 // cache que se REGENERA sozinho (etiquetas ZPL/PDF, DANFEs, docs de finalizados).
 // No modo ESSENCIAL isso fica de fora — é o que pesa e não precisa de backup.
 const EXCLUIR_ESSENCIAL = ['arquivo-girassol', 'arquivo-good', 'arquivo-ambtotal'];
-/* (revisão de 08/12) no cache-offline de cada empresa, só as PASTAS DE PEDIDO (o nome é o id do pedido, só dígitos) ficam de
-   fora do essencial — o resto (conferidos, reservas, resgates, o WMS: galpao-estoque, galpao-separacao, galpao-entradas,
-   galpao-guardados, galpao-trava-separacao, galpao-aprovacoes…) é estado que não volta sozinho. Lidas na hora do backup, uma a
-   uma (o `--exclude` de cada uma, sem curinga: nada que não seja pasta de pedido sai por engano) → ['cache-offline/<emp>/<id>'] */
+/* (revisão de 08/12) no cache-offline de cada empresa, só o CACHE DOS PEDIDOS fica de fora do essencial: a pasta de cada pedido
+   (o nome é o id do pedido, só dígitos) e o manifest.json, o índice delas — o resto (conferidos, reservas, resgates, o WMS:
+   galpao-estoque, galpao-separacao, galpao-entradas, galpao-guardados, galpao-trava-separacao, galpao-aprovacoes…) é estado
+   que não volta sozinho. As pastas são lidas na hora do backup, uma a uma (o `--exclude` de cada uma, sem curinga: nada que
+   não seja pasta de pedido sai por engano).
+   O manifesto vai junto com as pastas (Codex #1187): o ciclo pula o pedido que o manifesto diz pronto (tem_etiqueta + schema)
+   sem olhar se a pasta existe — restaurado sem elas, nenhum pedido seria refeito e o /pedido/<id> daria 404. Sem o manifesto,
+   o ciclo refaz todos, como numa instalação nova. → ['cache-offline/<emp>/manifest.json', 'cache-offline/<emp>/<id>'…] */
 const CACHE_PEDIDOS = 'cache-offline';
-function pastasDePedido() {
+function cacheDosPedidos() {
   const raiz = path.join(DATA_DIR, CACHE_PEDIDOS), r = [];
   let emps = [];
   try { emps = fs.readdirSync(raiz, { withFileTypes: true }).filter((d) => d.isDirectory()); } catch (e) { return r; }
   for (const emp of emps) {
+    r.push(CACHE_PEDIDOS + '/' + emp.name + '/manifest.json');
     let itens = [];
     try { itens = fs.readdirSync(path.join(raiz, emp.name), { withFileTypes: true }); } catch (e) { continue; }
     for (const it of itens) if (it.isDirectory() && /^\d+$/.test(it.name)) r.push(CACHE_PEDIDOS + '/' + emp.name + '/' + it.name);
@@ -119,7 +125,7 @@ function gerarTar(tipo) {
   const args = ['--exclude=*.tmp', '--exclude=*.log', '--exclude=lost+found'];
   /* (08/12) a lista do essencial vai pela entrada do tar (`--exclude-from=-`), não pela linha de comando: uma pasta por pedido,
      e com ~45 mil a linha de comando estoura (E2BIG) e o backup não sai */
-  const fora = tipo === 'essencial' ? EXCLUIR_ESSENCIAL.concat(pastasDePedido()).map((e) => base + '/' + e) : [];
+  const fora = tipo === 'essencial' ? EXCLUIR_ESSENCIAL.concat(cacheDosPedidos()).map((e) => base + '/' + e) : [];
   if (fora.length) args.push('--exclude-from=-');
   for (const e of EXCLUIR_EXTRA) args.push('--exclude=' + e);
   args.push('-czf', destino, '-C', pai, base);
@@ -267,7 +273,7 @@ function routes(readBody) {
         repo: REPO, branch: BRANCH, apelido: APELIDO,
         data_dir: DATA_DIR, retencao_dias: RETENCAO_DIAS,
         agenda: CRON_EXPR + ' (America/Sao_Paulo) · tipo do cron: ' + TIPO_CRON,
-        exclui_no_essencial: EXCLUIR_ESSENCIAL.concat([CACHE_PEDIDOS + '/<empresa>/<pasta de cada pedido>']),
+        exclui_no_essencial: EXCLUIR_ESSENCIAL.concat([CACHE_PEDIDOS + '/<empresa>/<pasta de cada pedido>', CACHE_PEDIDOS + '/<empresa>/manifest.json']),
         token_presente: !!token(),
         /* 15/11 (Codex P2-8): o que protege o conteúdo — cifra configurada? destino conferido como privado? */
         cifra: chaveCifra() ? 'BACKUP_CHAVE definida (AES-256-GCM)' : (semCifraAutorizado() ? '⚠ EM CLARO por BACKUP_SEM_CIFRA=1' : '✗ sem BACKUP_CHAVE — o backup NÃO sobe até definir'),

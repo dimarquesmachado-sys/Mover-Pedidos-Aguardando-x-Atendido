@@ -8,8 +8,9 @@
    estado que mora no cache-offline; e a pasta de um pedido (o cache que o ciclo rebaixa). Cada tipo de backup é decifrado e
    aberto numa pasta VAZIA, e o que voltou é comparado byte a byte com o original:
      · COMPLETO — tudo;
-     · ESSENCIAL — todo o estado (o WMS, os conferidos, custos, config fiscal… das duas), sem a pasta de cada pedido nem o arquivo
-       dos finalizados.
+     · ESSENCIAL — todo o estado (o WMS, os conferidos, custos, config fiscal… das duas), sem o cache dos pedidos (a pasta de
+       cada um e o manifesto, o índice delas — Codex #1187: o manifesto sem as pastas faria o ciclo pular os pedidos) nem o
+       arquivo dos finalizados.
    E com dezenas de milhares de pastas de pedido o essencial ainda sai (a lista do que fica de fora não cabe na linha de comando). */
 const assert = require('assert');
 const fs = require('fs');
@@ -28,11 +29,13 @@ for (const emp of ['girassol', 'good']) {
   ESTADO.push(grava(c + 'galpao-separacao.json', { listas: { L1: { id: 'L1', estado: 'aberta', pedidos: [{ id: '9001' }], linhas: [{ chave: 'P-' + emp, pegar: [{ endereco: 'A-01-01-01', qtd: 3, pegou: 1 }] }] } } }));
   ESTADO.push(grava(c + 'conferidos.json', { 9000: { user: 'ana', conferido_em: '2026-12-08T10:00:00Z' } }));
   for (const f of ['galpao-entradas.json', 'galpao-trava-separacao.json', 'galpao-aprovacoes.json', 'reservas.json', 'resgates-parados.json',
-    'sku-localizacao.json', '_custos.json', '_config-fiscal.json', 'manifest.json', 'ean-indice.json'])
+    'sku-localizacao.json', '_custos.json', '_config-fiscal.json', 'ean-indice.json'])
     ESTADO.push(grava(c + f, { de: emp, arquivo: f }));
-  /* a pasta de um pedido (o cache que o ciclo rebaixa do Bling/ML) */
+  /* o cache dos pedidos (o que o ciclo rebaixa do Bling/ML): a pasta de um pedido E o manifesto, o índice delas — o ciclo pula
+     o pedido que o manifesto diz pronto sem olhar a pasta (Codex #1187): os dois vão juntos, nos dois tipos */
   PEDIDOS.push(grava(c + '9001/pedido.json', { id: '9001', itens: [{ sku: 'P-' + emp, qtd: 3 }] }));
   PEDIDOS.push(grava(c + '9001/etiqueta.zpl', '^XA^FDetiqueta^FS^XZ'));
+  PEDIDOS.push(grava(c + 'manifest.json', { 9001: { numero: '9001', tem_etiqueta: true, schema: 9 } }));
 }
 /* o que não é pasta de pedido — mesmo começando com dígito, ou dentro do cache-offline — fica */
 ESTADO.push(grava('cache-offline/good/2026-12-recontagem/folha.json', { nao: 'é pasta de pedido' }));
@@ -98,7 +101,7 @@ const igual = (dir, rel) => fs.existsSync(path.join(dir, rel)) && fs.readFileSyn
     assert.deepStrictEqual(ESTADO.filter((rel) => !igual(essencial, rel)), [],
       'o ESSENCIAL volta com o estado: a contagem, a lista aberta, os conferidos e o resto do cache-offline das duas empresas');
     assert.deepStrictEqual(PEDIDOS.concat(ARQUIVO).filter((rel) => fs.existsSync(path.join(essencial, rel))), [],
-      'o ESSENCIAL não leva a pasta de cada pedido nem o arquivo dos finalizados (o ciclo rebaixa)');
+      'o ESSENCIAL não leva o cache dos pedidos (a pasta de cada um e o manifesto) nem o arquivo dos finalizados (o ciclo rebaixa)');
 
     /* dezenas de milhares de pastas de pedido: o essencial ainda sai, e sem elas (pastas vazias bastam — é o nome que conta) */
     const base = path.join(DATA, 'cache-offline', 'girassol');
@@ -112,5 +115,5 @@ const igual = (dir, rel) => fs.existsSync(path.join(dir, rel)) && fs.readFileSyn
   clearTimeout(vigia);
   for (const d of lixo.concat([DATA])) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* segue */ } }
   if (falhou) { console.error('FALHOU:', falhou.message); process.exit(1); }
-  console.log('ok — o backup recupera a rodada de separação: o completo com tudo; o essencial com o estado do cache-offline (WMS, conferidos, custos…) das duas empresas, sem a pasta de cada pedido nem o arquivo dos finalizados — e ainda sai com 50 mil pastas de pedido');
+  console.log('ok — o backup recupera a rodada de separação: o completo com tudo; o essencial com o estado do cache-offline (WMS, conferidos, custos…) das duas empresas, sem o cache dos pedidos (as pastas e o manifesto) nem o arquivo dos finalizados — e ainda sai com 50 mil pastas de pedido');
 })();
