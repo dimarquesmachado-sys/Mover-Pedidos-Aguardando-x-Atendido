@@ -337,7 +337,7 @@
   {
    "nome": "h6 mais do que falta vai",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (n > g0.falta) {",
+   "de": "  if (!pd && n > g0.falta) {",
    "para": "  if (false) {"
   },
   {
@@ -531,6 +531,162 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "    return { ok: true, pendentes };",
    "para": "    return { ok: true, pendentes: pendentes.reverse() };"
+  },
+  {
+   "nome": "t1 abrir de novo nasce outro guardado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (pd) Object.assign(gu, { passo: 'qtd', pos: pd.pos, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });\n",
+   "para": ""
+  },
+  {
+   "nome": "t2 a tentativa não fica guardada antes de ir",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  gravarPend(kp, { envio: g0.envio, pos: g0.pos, qtd: n });\n",
+   "para": ""
+  },
+  {
+   "nome": "t3 a resposta não solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    gravarPend(kp, null);\n    som(true);",
+   "para": "    som(true);"
+  },
+  {
+   "nome": "t4 o sem resposta solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 404",
+   "para": "if (e.status !== 401 && e.status !== 404"
+  },
+  {
+   "nome": "t5 a sessão que caiu solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && e.status !== 401 && e.status !== 404 && !j.planta",
+   "para": " && e.status !== 404 && !j.planta"
+  },
+  {
+   "nome": "t6 a nota fora da lista solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && e.status !== 404 && !j.planta",
+   "para": " && !j.planta"
+  },
+  {
+   "nome": "t7 a planta que não lê solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && !j.planta && !j.fora) gravarPend",
+   "para": " && !j.fora) gravarPend"
+  },
+  {
+   "nome": "t8 a nota que não vem solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && !j.planta && !j.fora) gravarPend",
+   "para": " && !j.planta) gravarPend"
+  },
+  {
+   "nome": "t9 a recusa não solta a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (e.status >= 400 && e.status < 500 && e.status !== 401",
+   "para": "if (false && e.status >= 400 && e.status < 500 && e.status !== 401"
+  },
+  {
+   "nome": "t10 outra quantidade vai com a tentativa sem resposta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (pd && (pd.pos !== g0.pos || pd.qtd !== n)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "t11 a conta da tela barra a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!pd && n > g0.falta) {",
+   "para": "  if (n > g0.falta) {"
+  },
+  {
+   "nome": "t12 outra posição com a tentativa sem resposta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  else if (a === 'gu-outra' && gu && !ocupado && pendentes[kPend(gu.nota, gu.i)]) dizer(",
+   "para": "  else if (false) dizer("
+  },
+  {
+   "nome": "t13 a quantidade da tentativa editável",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  $('fGuQtd').readOnly = !!pd;",
+   "para": "  $('fGuQtd').readOnly = false;"
+  },
+  {
+   "nome": "t14 o outra posição aparece com a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('guOutra').hidden = !qtd || !!pd;",
+   "para": "$('guOutra').hidden = !qtd;"
+  },
+  {
+   "nome": "t15 recarregar esquece a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "x.qtd > 0) pendentes[k] = { envio: x.envio, pos: x.pos, qtd: x.qtd }; }",
+   "para": "x.qtd > 0) void 0; }"
+  },
+  {
+   "nome": "t16 o navegador não guarda a tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  try { localStorage.setItem(PEND_K, JSON.stringify(pendentes)); } catch (e) {",
+   "para": "  try { void 0; } catch (e) {"
+  },
+  {
+   "nome": "t17 o código fora do formato volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && ",
+   "para": "if (x && "
+  },
+  {
+   "nome": "t18 a posição vazia volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && typeof x.pos === 'string' && x.pos && ",
+   "para": " && typeof x.pos === 'string' && "
+  },
+  {
+   "nome": "t19 a quantidade quebrada volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && Number.isInteger(x.qtd) && x.qtd > 0)",
+   "para": " && x.qtd !== 0)"
+  },
+  {
+   "nome": "t20 a quantidade zero volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " && Number.isInteger(x.qtd) && x.qtd > 0)",
+   "para": " && Number.isInteger(x.qtd))"
+  },
+  {
+   "nome": "t21 abrir de novo sem dizer da tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  dizer(pd ? avisoPend(pd) : '', pd ? 'alerta' : '', 'msgGuardar');",
+   "para": "  dizer('', '', 'msgGuardar');"
+  },
+  {
+   "nome": "t22 abrir de novo sem a quantidade",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('fGuQtd').value = pd ? String(pd.qtd) : '';",
+   "para": "$('fGuQtd').value = '';"
+  },
+  {
+   "nome": "t23 o quadro não trava depois do sem resposta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    mostrarGuardar();\n    dizer(semSaber",
+   "para": "    dizer(semSaber"
+  },
+  {
+   "nome": "t24 a outra quantidade não volta pra da tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "{ $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd)",
+   "para": "{ dizer(avisoPend(pd)"
+  },
+  {
+   "nome": "t25 a nota que não vem sem o sinal",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "falha(409, { fora: true, erro: 'essa nota está como",
+   "para": "falha(409, { erro: 'essa nota está como"
+  },
+  {
+   "nome": "t26 outra empresa, a mesma tentativa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const PEND_K = 'gbkp_guardar_pendentes' + MOD;",
+   "para": "const PEND_K = 'gbkp_guardar_pendentes';"
   }
  ]
 }

@@ -277,22 +277,46 @@ async function carregar(){
    peças dele foram pra lá. A posição soma e a nota conta (lib/checkout/rotas-galpao-entradas › /guardar-posicao) ═══ */
 let gu = null;   /* { nota, i, sku, falta, passo: 'pos' | 'qtd', pos, ja, tirar, envio, mandado } — o que está sendo guardado */
 let ocupado = false;   /* um pedido que muda alguma coisa está no ar — nada muda até ele voltar */
+/* (v122) O GUARDADO QUE NÃO TEVE RESPOSTA NÃO VIRA OUTRO (revisão de 08/12: guardar 10, o servidor registrar, a resposta se perder,
+   fechar, abrir de novo e mandar os mesmos 10 somava 20 — o quadro novo nascia com outro código de envio). Cada envio fica
+   guardado aqui, por produto da nota, ANTES de ir, e só sai com a decisão do servidor: guardou, ou recusou DEPOIS de conferir a
+   repetição (a quantidade, a posição, a área de defeito, a pessoa na posição, a trava). Sem ela, abrir de novo volta nele: a
+   mesma posição, a mesma quantidade e o MESMO código — o servidor responde "já tinha ido" se ele foi. Não é decisão: sem rede, o
+   5xx, a nota que não gravou, a sessão que caiu e o que a rota recusa ANTES de conferir a repetição (a planta que não lê, a nota
+   que saiu da lista — 404 —, a nota "não vem pro galpão"). Outra posição ou outra quantidade, só depois — como o ↻ Enviar de
+   novo da separação. No navegador (localStorage), pra valer também depois de recarregar; sem ele, na memória */
+const PEND_K = 'gbkp_guardar_pendentes' + MOD;
+let pendentes = {};
+try {
+  const lidos = JSON.parse(localStorage.getItem(PEND_K) || '{}');
+  for (const k of Object.keys(lidos || {})) { const x = lidos[k]; if (x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string' && x.pos && Number.isInteger(x.qtd) && x.qtd > 0) pendentes[k] = { envio: x.envio, pos: x.pos, qtd: x.qtd }; }
+} catch (e) { pendentes = {}; }
+const kPend = (nota, i) => nota + '|' + i;
+function gravarPend(k, x){
+  if (x) pendentes[k] = x; else delete pendentes[k];
+  try { localStorage.setItem(PEND_K, JSON.stringify(pendentes)); } catch (e) { /* (sem o armazenamento: fica na memória) */ }
+}
+const avisoPend = (x) => '⚠️ ' + num(x.qtd) + ' em ' + x.pos + ' ficou sem resposta do servidor — toque em ✓ Guardei pra mandar de novo (se já tinha ido, não soma duas vezes)';
 function abrirGuardar(id, i){
   if (ocupado || gu) return;
   const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
+  const pd = pendentes[kPend(id, i)];
   gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null };
+  if (pd) Object.assign(gu, { passo: 'qtd', pos: pd.pos, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });
   $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
-  $('fGuPos').value = ''; $('fGuQtd').value = '';
-  dizer('', '', 'msgGuardar');
+  $('fGuPos').value = ''; $('fGuQtd').value = pd ? String(pd.qtd) : '';
+  dizer(pd ? avisoPend(pd) : '', pd ? 'alerta' : '', 'msgGuardar');
   mostrarGuardar();
   $('guardar').hidden = false;
-  $('fGuPos').focus();
+  if (!pd) $('fGuPos').focus();
 }
 function mostrarGuardar(){
   if (!gu) return;
   const qtd = gu.passo === 'qtd';
-  $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd;
+  const pd = pendentes[kPend(gu.nota, gu.i)];
+  $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd || !!pd;
+  $('fGuQtd').readOnly = !!pd;
   $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
   $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') : '';
   $('fGuQtd').placeholder = 'até ' + gu.falta;
@@ -331,17 +355,20 @@ async function guEnviar(tirarPessoa){
   if (!gu || gu.passo !== 'qtd' || ocupado) return;
   const v = String($('fGuQtd').value || '').trim();
   if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('digite quantas peças de ' + gu.sku + ' você pôs em ' + gu.pos + ' (pelo menos 1)', 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
-  const g0 = gu, n = Number(v);
-  if (n > g0.falta) { dizer('desta nota faltam guardar ' + num(g0.falta) + ' de ' + g0.sku + ' — não ' + num(n), 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
+  const g0 = gu, n = Number(v), kp = kPend(g0.nota, g0.i), pd = pendentes[kp];
+  if (pd && (pd.pos !== g0.pos || pd.qtd !== n)) { $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar'); return; }
+  if (!pd && n > g0.falta) { dizer('desta nota faltam guardar ' + num(g0.falta) + ' de ' + g0.sku + ' — não ' + num(n), 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
   /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
      soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
   if (!g0.envio || g0.mandado !== g0.pos + '|' + n) { g0.envio = 'gua-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); g0.mandado = g0.pos + '|' + n; }
+  gravarPend(kp, { envio: g0.envio, pos: g0.pos, qtd: n });
   const corpo = { nota: g0.nota, item: g0.i, codigo: g0.pos, qtd: n, envio: g0.envio };
   if (tirarPessoa === true && g0.tirar) corpo.tirar = g0.tirar;
   ocupado = true;
   dizer('guardando…', '', 'msgGuardar');
   try {
     const r = await api('/guardar-posicao', corpo);
+    gravarPend(kp, null);
     som(true);
     fecharGuardar();
     let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
@@ -351,6 +378,7 @@ async function guEnviar(tirarPessoa){
     perguntas = 0; carregar();
   } catch (e) {
     const j = e.resposta || {};
+    if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 404 && !j.planta && !j.fora) gravarPend(kp, null);   /* (o servidor decidiu: este envio não guardou) */
     som(false);
     if (gu !== g0) return;
     if (Array.isArray(j.ocupada) && j.ocupada.length) {   /* (a posição com outra pessoa contando no Mapeamento: pergunta, como na separação) */
@@ -365,6 +393,7 @@ async function guEnviar(tirarPessoa){
     /* sem resposta (ou o servidor que caiu no meio): não dá pra saber se somou — o mesmo envio de novo não soma duas vezes. A nota
        que não gravou (`na_posicao`) já diz isso */
     const semSaber = !j.na_posicao && (e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500)));
+    mostrarGuardar();
     dizer(semSaber ? 'Não deu pra saber se guardou (' + e.message + ') — toque em ✓ Guardei de novo (se já guardou, não soma duas vezes)' : e.message, 'erro', 'msgGuardar');
   } finally { ocupado = false; }
 }
@@ -399,6 +428,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'gu-ok') guEnviar(false);
   else if (a === 'gu-tirar') guEnviar(true);
   else if (a === 'gu-esperar' && gu) { gu.tirar = null; $('guPergunta').hidden = true; dizer('Ok — nada foi guardado. Toque em ✓ Guardei quando a posição estiver livre.', '', 'msgGuardar'); }
+  else if (a === 'gu-outra' && gu && !ocupado && pendentes[kPend(gu.nota, gu.i)]) dizer(avisoPend(pendentes[kPend(gu.nota, gu.i)]), 'alerta', 'msgGuardar');
   else if (a === 'gu-outra' && gu && !ocupado) { Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
   else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }

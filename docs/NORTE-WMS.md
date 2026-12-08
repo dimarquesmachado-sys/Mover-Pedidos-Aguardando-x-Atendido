@@ -17,7 +17,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 |---|---|---|
 | 1+2 | **Separar pela posição**: a lista de separação diz de onde tirar cada peça; quem separa bipa a posição e depois o produto; a peça sai da posição | ✅ (a) as peças #1137 · ✅ (b1) as rotas #1140 · ✅ (b2) as telas #1141 |
 | 3 | **Caixa master × unidade solta**: (a) agora — marcar, na contagem, "📦 caixa master fechada"; (b) depois — a separação sabe disso (ver abaixo) | ✅ (a) #1138 (a separação tira a marca: a caixa foi aberta) · ✅ (b1) a lista tira da unidade solta antes da master #1142 · ✅ (b2) quantas peças em cada caixa, na contagem #1143 · ✅ (b2') a pergunta Sim/Não obrigatória na contagem #1144 · ✅ (b2'') a lista do que foi contado sem a resposta #1146 · ✅ (b3, 1ª parte) a lista manda a caixa fechada inteira #1147 · ✅ (b3, 2ª parte) a caixa aberta é fechada na hora: quantas tinha (só ela ou todas da posição) e as que sobram pra posição das soltas |
-| 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | 🔄 (a) o 🚚 A guardar: as notas de entrada do Bling e onde cada produto já está (v118) · ✅ (b) o 📥 Guardar: a etiqueta da posição e quantas peças do produto da nota foram pra lá — a posição soma, a nota conta ("guardado 1.500 de 3.072"); a nota que não vem pro galpão sai da lista (v119) |
+| 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ✅ (a) o 🚚 A guardar: as notas de entrada do Bling e onde cada produto já está (v118) · ✅ (b) o 📥 Guardar: a etiqueta da posição e quantas peças do produto da nota foram pra lá — a posição soma, a nota conta ("guardado 1.500 de 3.072"); a nota que não vem pro galpão sai da lista (v119) · ✅ (v122) o guardado que ficou sem resposta não vira outro: fechar, abrir de novo ou recarregar volta nele, com o mesmo envio |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ⬜ |
@@ -212,4 +212,10 @@ voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das lis
 
 - O crachá da sessão (o cookie) não leva a empresa: quem limita é o caminho do cookie no navegador (#1136).
 - A foto da conferência (referência da contagem) não guarda de qual depósito do Bling ela é — só pega se o depósito da
-  empresa mudar na configuração (revisão do GPT, 05/12).
+  empresa mudar na configuração (revisão do GPT, 05/12). A revisão de 08/12 repete: importa se o depósito ou a conta mudar na
+  incorporação das empresas — as referências antigas teriam que ser invalidadas ou migradas de propósito.
+- **Revisão de 08/12 (o dono trouxe; antes de passo novo, estabilizar o que já está em uso)**, um PR por ponto, nesta ordem:
+  ✅ (v122) o 📥 Guardar sem resposta, fechado e aberto de novo, somava outra vez (o quadro novo nascia com outro envio) ·
+  ⬜ duas listas diferentes tirando da mesma 📦 caixa master antes de resolver a caixa aberta · ⬜ a trava da finalização
+  olhando a composição do pedido da hora da lista (o pedido que mudou depois) · ⬜ a busca pelo nome escondendo o produto da
+  vizinha quando o mesmo SKU existe nas duas. Depois deles, o carrinho de picking (passo 7).
