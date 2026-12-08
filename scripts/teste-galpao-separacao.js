@@ -895,6 +895,79 @@ ok(e.separar({ endereco: 'K-01-01-01', sku: 'P9', qtd: 1, quem: 'joao', lista: '
   /* ENCERRAR com a caixa aberta: a lista encerrada não tem mais o passo */
   r = ok(sX.encerrar({ id: L.id, quem: 'ana', agora: agora() }));
   assert.deepStrictEqual([r.lista.caixas_abertas, r.lista.linhas[0].pegar[1].caixa_aberta, fechar(sX, L, { tinha: 10, para: 'X-01-01-07' }).ok], [0, undefined, false]);
+  /* (v123 — revisão de 08/12) DUAS LISTAS, A MESMA 📦 CAIXA: "duas listas reservando e retirando da mesma posição master antes de
+     resolverem a caixa aberta … a sobra ficou sem o tratamento esperado". A caixa aberta é de uma lista só: a outra não tira o
+     mesmo produto dali (nem caixa inteira) até ela fechar — e aí a conta de cada uma fecha certo */
+  { let eA, sA;
+    ({ eX: eA, sX: sA } = novo());
+    contar(eA, 'X-01-01-02', 30, 10);
+    const L1 = lista(sA, 4), L2 = lista(sA, 3), L3 = lista(sA, 10);
+    assert.deepStrictEqual([L1, L2, L3].map((x) => x.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd + '/' + p.por_caixa).join()), ['X-01-01-02:4/10', 'X-01-01-02:3/10', 'X-01-01-02:10/10']);
+    const bipA = (L, q, quem) => sA.bipar({ id: L.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: q, envio: 'bip-cxd-' + String(++n).padStart(4, '0'), quem: quem || (L === L1 ? 'adriano' : 'lucas'), agora: agora() });
+    r = bipA(L1, 2);
+    assert.ok(r.ok && !r.lista.linhas[0].pegar[0].caixa_de_outra, 'a L1 abriu a caixa (2 de 4)');
+    /* no meio (a L1 ainda vai tirar mais 2): a caixa já está aberta — a outra lista não tira, nem caixa inteira */
+    for (const [L, q] of [[L2, 3], [L3, 10]]) {
+      r = bipA(L, q);
+      assert.deepStrictEqual([r.ok, r.st, r.caixa_de_outra, r.erro, r.lista.linhas[0].pegar[0].caixa_de_outra, r.lista.linhas[0].pegar[0].resta, onde(eA)],
+        [false, 409, { quem: 'adriano' }, 'a 📦 caixa aberta de CXA em X-01-01-02 é de outra lista (com adriano) — ela fecha a caixa antes; separe as outras posições e volte aqui (nada foi separado)', { quem: 'adriano' }, q, ['X-01-01-02:28']],
+        'a caixa aberta pela L1: a ' + (L === L2 ? 'L2' : 'L3') + ' espera, nada sai');
+    }
+    assert.deepStrictEqual([sA.ver({ id: L2.id }).lista.linhas[0].pegar[0].caixa_de_outra, sA.ver({ id: L1.id }).lista.linhas[0].pegar[0].caixa_de_outra], [{ quem: 'adriano' }, undefined], 'a lista mostra (na da L1, não)');
+    r = bipA(L1, 2, 'beto');
+    assert.deepStrictEqual([r.ok, r.lista.caixas_abertas], [true, 1], 'a dona da caixa continua (outra pessoa na mesma lista)');
+    assert.deepStrictEqual([bipA(L2, 3).st, bipA(L2, 3).caixa_de_outra], [409, { quem: 'beto' }], 'tudo pego, a caixa esperando fechar: ainda é dela (com quem bipou ali por último)');
+    /* a L1 fecha a caixa: as 6 que sobraram vão pras soltas, a posição volta a 2 caixas fechadas */
+    r = ok(sA.fecharCaixa({ id: L1.id, endereco: 'X-01-01-02', sku: 'CXA', tinha: 10, para: 'X-01-01-05', quem: 'adriano', agora: agora() }));
+    assert.deepStrictEqual([r.sobra, r.lista.estado, onde(eA), sA.ver({ id: L2.id }).lista.linhas[0].pegar[0].caixa_de_outra], [6, 'concluida', ['X-01-01-02:20📦10', 'X-01-01-05:6'], undefined], 'fechou: a conta da L1 certa, e a trava sai');
+    /* agora a L2 abre a caixa DELA (e a L3, com a caixa da L2 aberta, espera de novo) */
+    r = bipA(L2, 3);
+    assert.deepStrictEqual([r.ok, r.lista.linhas[0].pegar[0].caixa_aberta && r.lista.linhas[0].pegar[0].caixa_aberta.tirado], [true, 3]);
+    assert.deepStrictEqual([bipA(L3, 10).caixa_de_outra, onde(eA)], [{ quem: 'lucas' }, ['X-01-01-02:17', 'X-01-01-05:6']]);
+    r = ok(sA.fecharCaixa({ id: L2.id, endereco: 'X-01-01-02', sku: 'CXA', tinha: 10, para: 'X-01-01-05', quem: 'lucas', agora: agora() }));
+    assert.deepStrictEqual([r.sobra, r.mudou, onde(eA)], [7, undefined, ['X-01-01-02:10📦10', 'X-01-01-05:13']], 'a conta da L2 também certa (não "mexida depois")');
+    r = bipA(L3, 10);
+    assert.deepStrictEqual([r.ok, r.lista.estado, onde(eA)], [true, 'concluida', ['X-01-01-05:13']], 'a caixa inteira da L3: sem caixa aberta, conclui');
+    /* a lista ENCERRADA com a caixa aberta solta a trava (a encerrada deixou como estava) */
+    ({ eX: eA, sX: sA } = novo());
+    contar(eA, 'X-01-01-02', 30, 10);
+    const M1 = lista(sA, 4), M2 = lista(sA, 3);
+    ok(sA.bipar({ id: M1.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 4, envio: 'bip-cxe-0001', quem: 'adriano', agora: agora() }));
+    assert.strictEqual(sA.bipar({ id: M2.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 3, envio: 'bip-cxe-0002', quem: 'lucas', agora: agora() }).st, 409);
+    ok(sA.encerrar({ id: M1.id, quem: 'adriano', agora: agora() }));
+    assert.ok(ok(sA.bipar({ id: M2.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 3, envio: 'bip-cxe-0002', quem: 'lucas', agora: agora() })).ok, 'encerrada: a outra separa');
+    /* a mesma lista DIVIDIDA (as partes) não trava ela mesma: a posição é uma linha só, de uma parte */
+    ({ eX: eA, sX: sA } = novo());
+    contar(eA, 'X-01-01-02', 30, 10); contar(eA, 'X-01-01-09', 30, 10);
+    const D = ok(sA.criarLista({ pedidos: [ped(1990, [{ sku: 'CXA', qtd: 4 }])], partes: 2, quem: 'ana', agora: agora() })).lista;
+    ok(sA.bipar({ id: D.id, endereco: D.linhas[0].pegar[0].endereco, sku: 'CXA', qtd: 2, envio: 'bip-cxe-0003', quem: 'ana', agora: agora() }));
+    assert.ok(ok(sA.bipar({ id: D.id, endereco: D.linhas[0].pegar[0].endereco, sku: 'CXA', qtd: 2, envio: 'bip-cxe-0004', quem: 'joao', agora: agora() })).ok, 'a própria lista (outra pessoa nela) continua');
+    /* o OUTRO produto da mesma posição não trava */
+    ({ eX: eA, sX: sA } = novo());
+    contar(eA, 'X-01-01-02', 30, 10); ok(eA.definir({ endereco: 'X-01-01-02', sku: 'OUTRO', qtd: 5, quem: 'joao', agora: agora(), master: false }));
+    const N1 = lista(sA, 4), N2 = ok(sA.criarLista({ pedidos: [ped(1991, [{ sku: 'OUTRO', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    ok(sA.bipar({ id: N1.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 4, envio: 'bip-cxe-0005', quem: 'adriano', agora: agora() }));
+    assert.ok(ok(sA.bipar({ id: N2.id, endereco: 'X-01-01-02', sku: 'OUTRO', qtd: 1, envio: 'bip-cxe-0006', quem: 'lucas', agora: agora() })).ok, 'o outro produto da posição: separa');
+    /* a lista que já pegou tudo dali (a caixa inteira) e continua aberta por outra posição: o aviso não aparece nela */
+    ({ eX: eA, sX: sA } = novo());
+    contar(eA, 'X-01-01-02', 30, 10); contar(eA, 'X-01-01-04', 5);
+    const Q = lista(sA, 13), R2 = lista(sA, 1);
+    assert.deepStrictEqual(Q.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd).join(), 'X-01-01-02:10,X-01-01-04:3');
+    ok(sA.bipar({ id: Q.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 10, envio: 'bip-cxe-0007', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(R2.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd).join(), 'X-01-01-04:1');
+    const R3 = lista(sA, 3);
+    assert.deepStrictEqual(R3.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd).join(), 'X-01-01-04:1,X-01-01-02:2', '(a solta que sobrou e 2 de uma caixa aberta)');
+    ok(sA.bipar({ id: R3.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 2, envio: 'bip-cxe-0008', quem: 'lucas', agora: agora() }));
+    assert.deepStrictEqual([sA.ver({ id: Q.id }).lista.aberta, sA.ver({ id: Q.id }).lista.linhas[0].pegar[0].caixa_de_outra], [true, undefined], 'nada pra pegar ali: sem aviso');
+    /* a lista que FECHOU a caixa e continua aberta (falta outra posição): a trava sai — o que ela tirou antes da caixa fechar não conta */
+    ({ eX: eA, sX: sA } = novo());
+    contar(eA, 'X-01-01-02', 30, 10); contar(eA, 'X-01-01-04', 1);
+    const F1 = lista(sA, 4), F2 = lista(sA, 2);
+    assert.deepStrictEqual(F1.linhas[0].pegar.map((p) => p.endereco + ':' + p.qtd).join(), 'X-01-01-04:1,X-01-01-02:3');
+    ok(sA.bipar({ id: F1.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 3, envio: 'bip-cxe-0009', quem: 'adriano', agora: agora() }));
+    ok(sA.fecharCaixa({ id: F1.id, endereco: 'X-01-01-02', sku: 'CXA', tinha: 10, para: 'X-01-01-05', quem: 'adriano', agora: agora() }));
+    assert.deepStrictEqual([sA.ver({ id: F1.id }).lista.aberta, ok(sA.bipar({ id: F2.id, endereco: 'X-01-01-02', sku: 'CXA', qtd: 2, envio: 'bip-cxe-0010', quem: 'lucas', agora: agora() })).ok], [true, true], 'fechou a caixa, ainda aberta: a outra separa');
+  }
   /* a contagem fechou e a LISTA não gravou: o aviso, e o passo continua; de novo, com o mesmo envio, a lista grava (não move duas vezes) */
   ({ eX, sX, arqX } = novo());
   contar(eX, 'X-01-01-02', 30, 10);

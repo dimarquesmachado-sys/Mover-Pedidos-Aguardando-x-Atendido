@@ -104,7 +104,7 @@
   {
    "nome": "g11 bipe novo em lista fechada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l) }; }\n    if (q > restaDe(p)) {",
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l, d) }; }\n    if (q > restaDe(p)) {",
    "para": "    if (q > restaDe(p)) {"
   },
   {

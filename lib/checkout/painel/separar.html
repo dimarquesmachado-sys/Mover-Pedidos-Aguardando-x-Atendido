@@ -937,17 +937,19 @@ function mostrarPosicao(){
     const kb = kbDe(x), sr = semResposta[kb], n = sr ? sr.q : (bipados[kb] || 0), cx = caixaTxt(x.p);
     /* o ✓ Separar só aparece pra o que já foi todo bipado e não saiu (a pessoa na posição, o "Esperar"); o que ficou sem resposta
        tem o ↻ Enviar de novo (manda o mesmo, não separa duas vezes — não é bipar de novo) e o aviso no card */
-    const pronto = sr || n === x.p.resta;
+    /* (v123) a 📦 caixa aberta aqui é de OUTRA lista: o produto fica parado — sem ✓ Separar e sem o ! (ele está aqui) */
+    const co = x.p.caixa_de_outra, pronto = sr || (!co && n === x.p.resta);   /* (o sem resposta continua: o ↻ Enviar de novo é o mesmo bipe) */
     return '<div class="prod' + (pronto ? ' cheio' : '') + '">' + fotoHtml(x.ln) +
       '<div class="cnt" title="bipados / o que a lista manda separar daqui"><span' + (pronto ? ' class="b"' : '') + '>' + n + '</span>/' + x.p.resta + '</div>' +
       '<div class="dados"><div class="nome">' + esc(x.ln.descricao || x.ln.sku) + '</div>' + idsHtml(x.ln, x.p.resta) +
       (cx ? '<div class="cxq"><span class="cxi">📦</span>' + esc(cx.replace(/^📦 /, '')) + '</div>' : '') +
-      (sr ? '<div class="nconf">⚠️ Não confirmou — toque em ↻ Enviar de novo (não separa duas vezes)</div>' : '') + '</div>' +
+      (sr ? '<div class="nconf">⚠️ Não confirmou — toque em ↻ Enviar de novo (não separa duas vezes)</div>' : '') +
+      (co ? '<div class="nconf">🔒 A 📦 caixa aberta aqui é de outra lista' + (co.quem ? ' (com ' + esc(co.quem) + ')' : '') + ' — ela fecha antes. Separe as outras posições e volte aqui</div>' : '') + '</div>' +
       (pronto ? '<div class="acoes"><button type="button" class="principal" data-acao="tirar" data-i="' + i + '">' + (sr ? '↻ Enviar de novo' : '✓ Separar os ' + n) + '</button></div>' : '') +
       /* (06/12, o dono: "ao invés de não tem aqui, vc pode criar um botão de ! amarelo … salva espaço e não fica tão evidente. Pois
          não ter aqui é exceção e não deve ficar na cara visível deles") o "não tem aqui" é o ! pequeno no canto (a pergunta dele
          diz o que vai acontecer) */
-      '<button type="button" class="nt-bt" data-acao="nao-tem" data-i="' + i + '" title="Não tem aqui" aria-label="Não tem aqui">!</button></div>';
+      (co ? '' : '<button type="button" class="nt-bt" data-acao="nao-tem" data-i="' + i + '" title="Não tem aqui" aria-label="Não tem aqui">!</button>') + '</div>';
   }).join('');
   $('aqui').hidden = false;
   campoDoProduto(true);
@@ -991,6 +993,7 @@ function produtoBipado(){
   /* o bipe de antes deste produto ficou sem resposta (a peça pode ter saído): ele vai de novo IGUAL, pelo ↻ Enviar de novo */
   if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return somBipe(false); }
   { const t = travaDoSemResposta(); if (t) { somBipe(false); return segurarNaTrava(t); } }   /* (outro produto: só depois do sem resposta resolvido) */
+  if (x.p.caixa_de_outra) { dizer('msgBipe', '🔒 a 📦 caixa aberta de ' + x.ln.sku + ' aqui é de outra lista' + (x.p.caixa_de_outra.quem ? ' (com ' + x.p.caixa_de_outra.quem + ')' : '') + ' — ela fecha antes: não pegue daqui agora (nada foi contado)', 'erro'); return somBipe(false); }
   const caixa = codigoDe(x.ln, lido) === 'caixa', pc = x.p.por_caixa >= 2 ? x.p.por_caixa : 0, antes = bipados[kb] || 0;
   if (caixa && !pc) { dizer('msgBipe', 'esse é o código da 📦 caixa, e esta posição não diz quantas peças vêm nela — abra a caixa e bipe as peças', 'erro'); return somBipe(false); }
   const n = antes + (caixa ? pc : 1);
