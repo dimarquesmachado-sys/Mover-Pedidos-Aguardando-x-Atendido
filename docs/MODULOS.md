@@ -217,7 +217,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rota-plano-foto.js` — serve a foto de um produto do Plano de Compra pelo próprio servidor.
 - `lib/checkout/rotas-backfill.js` — rotas que completam o detalhe, a NF e os valores do histórico.
 - `lib/checkout/rotas-cancelados-mkt.js` — sonda do cancelado no marketplace antes da postagem.
-- `lib/checkout/rotas-catalogo.js` — busca de produto e índice de EAN (07/12, WMS v120: o produto achado leva o EAN que a expedição aceita — `ean_bling` — e os da 📦 caixa; o código que só está na vizinha com o mesmo SKU aqui leva o daqui — `mesmo_sku_aqui`).
+- `lib/checkout/rotas-catalogo.js` — busca de produto e índice de EAN (07/12, WMS v120: o produto achado leva o EAN que a expedição aceita — `ean_bling` — e os da 📦 caixa; o código que só está na vizinha com o mesmo SKU aqui leva o daqui — `mesmo_sku_aqui`). (v125) A busca por nome com a vizinha (`vizinha=1`) traz os dois candidatos quando o mesmo SKU existe nas duas empresas, cada um com a sua dona (o cursor desempata pela dona: `apos_empresa`).
 - `lib/checkout/rotas-comuns.js` — as rotas comuns do checkout das três empresas.
 - `lib/checkout/rotas-conferido.js` — rotas de conferência (o estoquista termina o pedido) e disparo manual do ciclo.
 - `lib/checkout/rotas-contagem.js` — rotas da contagem de estoque (registro interno, não grava no Bling).

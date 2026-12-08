@@ -229,5 +229,6 @@ voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das lis
   dela mostra o 🔒 no produto e não conta o bipe · ✅ (v124) a trava da finalização olhando a composição do pedido da hora
   da lista (o pedido que mudou depois) — a trava confere a composição de AGORA (o cache do pedido, o kit nos componentes, só
   produto e quantidade): a mais, ou o produto que a lista não tem, trava com "o pedido mudou"; a próxima lista criada leva a
-  diferença, e o que já foi separado vale; a menos, continua o da lista (anotado abaixo) · ⬜ a busca pelo nome escondendo o produto da
-  vizinha quando o mesmo SKU existe nas duas. Depois deles, o carrinho de picking (passo 7).
+  diferença, e o que já foi separado vale; a menos, continua o da lista (anotado abaixo) · ✅ (v125) a busca pelo nome escondendo
+  o produto da vizinha quando o mesmo SKU existe nas duas — agora os dois candidatos, cada um com a sua dona (como o `ambas` do
+  bipe), em qualquer texto buscado. Depois deles, o carrinho de picking (passo 7).

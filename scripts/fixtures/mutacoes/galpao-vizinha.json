@@ -381,20 +381,20 @@
   {
    "nome": "c14 o nome nunca junta a vizinha",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      const viz = comVizinha(urlObj);\n      if (viz) {\n        let dela = [];",
-   "para": "      const viz = null;\n      if (viz) {\n        let dela = [];"
+   "de": "      const viz = comVizinha(urlObj);\n      if (viz) {\n        let dela = [], idxDela = null;",
+   "para": "      const viz = null;\n      if (viz) {\n        let dela = [], idxDela = null;"
   },
   {
    "nome": "c15 o nome da vizinha sem o carimbo",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": ".map((it) => Object.assign({}, it, { empresa: viz.id, empresa_nome: viz.nome })));",
-   "para": ".map((it) => Object.assign({}, it)));"
+   "de": "const daVizinha = (it) => Object.assign({}, it, { empresa: viz.id, empresa_nome: viz.nome });",
+   "para": "const daVizinha = (it) => Object.assign({}, it);"
   },
   {
-   "nome": "c16 o mesmo SKU nas duas aparece dobrado",
+   "nome": "c16 o SKU que casou só lá não traz o daqui",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "it && it.sku && !meus.has(String(it.sku).toUpperCase())",
-   "para": "it && it.sku"
+   "de": "        for (const it of deLa) if (!aqui.has(up(it.sku))) {\n          const m = (meusPorSku || (meusPorSku = porSkuDe(idx))).get(up(it.sku));\n          if (m) { extra.push(Object.assign({}, m, { contraparte: true })); aqui.add(up(it.sku)); }\n        }\n",
+   "para": ""
   },
   {
    "nome": "c17 a lista junta sem ordenar",
@@ -433,10 +433,10 @@
    "para": ""
   },
   {
-   "nome": "c24 o desta empresa só vale quando o nome casa com a busca",
+   "nome": "c24 o SKU que casou só aqui não traz o dela",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "const meus = new Set(Object.keys(idx).map((k) => String((idx[k] && idx[k].sku) || '').toUpperCase()));",
-   "para": "const meus = new Set(itens.map((it) => String(it.sku).toUpperCase()));"
+   "de": "        if (idxDela) for (const it of itens) if (!la.has(up(it.sku))) {\n          const d2 = (delaPorSku || (delaPorSku = porSkuDe(idxDela))).get(up(it.sku));\n          if (d2) { extra.push(Object.assign(daVizinha(d2), { contraparte: true })); la.add(up(it.sku)); }\n        }\n",
+   "para": ""
   },
   {
    "nome": "c25 a dona pedida é ignorada (volta o desta empresa)",
@@ -851,6 +851,36 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "CASA = c && c.id && c.nome ? {",
    "para": "CASA = c && c.id ? {"
+  },
+  {
+   "nome": "c40 a dona desempata ao contrário",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    return s !== 0 ? s : String(a.empresa || '').localeCompare(String(b.empresa || ''), 'pt-BR');",
+   "para": "    return s !== 0 ? s : String(b.empresa || '').localeCompare(String(a.empresa || ''), 'pt-BR');"
+  },
+  {
+   "nome": "c41 o cursor sem a dona",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "          return s > 0 || (s === 0 && aposEmpresa !== null && String(it.empresa || '').localeCompare(aposEmpresa, 'pt-BR') > 0);",
+   "para": "          return s > 0;"
+  },
+  {
+   "nome": "c42 a tela de antes (sem o cursor da dona) repete",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(s === 0 && aposEmpresa !== null && String(it.empresa || '').localeCompare(aposEmpresa, 'pt-BR') > 0)",
+   "para": "(s === 0 && String(it.empresa || '').localeCompare(aposEmpresa || '', 'pt-BR') > 0)"
+  },
+  {
+   "nome": "c43 o próximo sem a dona",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        proximo_apos_empresa: ultimo ? (ultimo.empresa || '') : '',",
+   "para": "        proximo_apos_empresa: '',"
+  },
+  {
+   "nome": "c44 o kit da outra entra",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (!it || !it.sku || it.kit === true) continue;",
+   "para": "      if (!it || !it.sku) continue;"
   }
  ]
 }
