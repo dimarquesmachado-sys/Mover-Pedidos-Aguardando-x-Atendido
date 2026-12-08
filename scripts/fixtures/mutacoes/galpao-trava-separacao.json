@@ -333,8 +333,8 @@
   {
    "nome": "m4 sem o mudou",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "meu > daLista ? { mudou: true } : {}",
-   "para": "{}"
+   "de": "precisa: meu, pego: Math.min(livre, daLista), mudou: true }",
+   "para": "precisa: meu, pego: Math.min(livre, daLista) }"
   },
   {
    "nome": "m5 o produto novo não trava",
@@ -449,6 +449,30 @@
    "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
    "de": "(falta.some((x) => x.mudou) ? 'O pedido mudou depois da lista de separação:",
    "para": "(false ? 'O pedido mudou depois da lista de separação:"
+  },
+  {
+   "nome": "m24 a peça a mais sai das do grupo (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (meu > daLista) falta.push({ sku: ln0.sku,",
+   "para": "    if (meu > daLista && meu > livre) falta.push({ sku: ln0.sku,"
+  },
+  {
+   "nome": "m25 o pego do que mudou conta as do grupo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pego: Math.min(livre, daLista), mudou: true }",
+   "para": "pego: livre, mudou: true }"
+  },
+  {
+   "nome": "m26 a diferença sem o EAN do pedido (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!ln.descricao && x.descricao) ln.descricao = String(x.descricao).slice(0, 200);\n      if (!ln.ean && x.ean) ln.ean = x.ean;\n",
+   "para": "      if (!ln.descricao && x.descricao) ln.descricao = String(x.descricao).slice(0, 200);\n"
+  },
+  {
+   "nome": "m27 a composição sem o EAN",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!x.ean && it.ean) x.ean = String(it.ean).slice(0, 20);\n",
+   "para": ""
   }
  ]
 }

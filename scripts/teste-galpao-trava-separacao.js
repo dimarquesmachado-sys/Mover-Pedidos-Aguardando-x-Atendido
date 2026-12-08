@@ -181,6 +181,25 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     dv.listas.velha = { id: 'velha', estado: 'aberta', criada_em: new Date(agora()).toISOString(), pedidos: [{ id: '801' }], linhas: [{ chave: 'Q6', sku: 'Q6', descricao: '', sem_posicao: 0, pegar: [{ endereco: 'B-01-01-01', qtd: 1, pegou: 1, falta: 0 }] }] };
     fs.writeFileSync(aS, JSON.stringify(dv));
     assert.deepStrictEqual([sm.criarLista({ pedidos: [ped(801, [{ sku: 'Q6', qtd: 3 }])], quem: 'ana', agora: agora() }).vazio, sp('801', [{ sku: 'Q6', qtd: 3 }]).separado], [true, true], 'a linha de antes do por_pedido: não compara'); }
+  /* (Codex #1188) A PEÇA A MAIS NÃO SAI DAS DO GRUPO: A×1 e B×3 do mesmo produto, as 4 pegas; o A vira ×3. Com as do B ele não
+     finaliza (o B, com as dele, sim); só a lista da diferença libera o A — e aí são 6 peças pegas pras 6 que saem. A linha da
+     diferença leva o EAN do pedido (o código que não está no índice do catálogo só se bipa pelo EAN da linha) */
+  { const aE = path.join(dir, 'g-estoque.json'), aS = path.join(dir, 'g-separacao.json');
+    const em = GE.criar({ arquivo: aE }), sm = GS.criar({ arquivo: aS, estoque: em, ehDefeito: () => false });
+    ok(em.definir({ endereco: 'C-01-01-01', sku: 'G1', qtd: 10, quem: 'joao', agora: agora() }));
+    const sp = (id, atual, fin) => GS.separacaoDoPedido(aS, id, fin || [], atual);
+    const L1 = ok(sm.criarLista({ pedidos: [ped(901, [{ sku: 'G1', qtd: 1, descricao: 'Gancho' }]), ped(902, [{ sku: 'G1', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
+    ok(sm.bipar({ id: L1.id, endereco: 'C-01-01-01', sku: 'G1', qtd: 4, envio: 'bip-grupo-0001', quem: 'ana', agora: agora() }));
+    const A3 = [{ sku: 'G1', qtd: 3, ean: '7890000000901' }];
+    assert.deepStrictEqual(sp('901', A3), { ok: true, separado: false, falta: [{ sku: 'G1', descricao: 'Gancho', precisa: 3, pego: 1, mudou: true }] }, 'o A ×3 não finaliza com as peças do B');
+    assert.strictEqual(sp('902', [{ sku: 'G1', qtd: 3 }]).separado, true, 'o B, com as 3 dele, finaliza');
+    assert.deepStrictEqual(sp('901', A3, ['902']).falta, [{ sku: 'G1', descricao: 'Gancho', precisa: 3, pego: 1, mudou: true }], 'com o B finalizado, o A continua travado');
+    const L2 = ok(sm.criarLista({ pedidos: [ped(901, A3)], quem: 'ana', agora: agora() })).lista;
+    const lnD = JSON.parse(fs.readFileSync(aS, 'utf8')).listas[L2.id].linhas[0];
+    assert.deepStrictEqual([lnD.qtd, lnD.por_pedido, lnD.ean], [2, { 901: 3 }, '7890000000901'], 'a diferença (2), com o EAN do pedido');
+    ok(sm.bipar({ id: L2.id, endereco: 'C-01-01-01', sku: 'G1', qtd: 2, envio: 'bip-grupo-0002', quem: 'ana', agora: agora() }));
+    assert.strictEqual(sp('901', A3, ['902']).separado, true, 'separada a diferença, o A finaliza (6 pegas, 6 saem)');
+    assert.strictEqual(sp('902', [{ sku: 'G1', qtd: 3 }], ['901']).separado, true, 'e o B, depois do A, também (o A desconta as 3 de agora)'); }
   /* o arquivo que não lê não libera no escuro; sem o pedido, erro */
   { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');
     assert.deepStrictEqual([GS.separacaoDoPedido(ruim, '101', []), GS.separacaoDoPedido(arqS, '', [])], [{ ok: false, erro: 'não consegui ler as listas de separação' }, { ok: false, erro: 'falta o pedido' }]); }
