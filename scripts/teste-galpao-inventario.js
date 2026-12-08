@@ -1179,6 +1179,16 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.strictEqual(perguntas().length, n2 + 1, 'enquanto pergunta, o Enter de novo não pergunta outra vez');
     solta(); await folga();
     assert.ok(/^\+1 → 1/.test(mc()), mc());
+    /* (Codex #1184) o campo que mudou enquanto o Bling respondia (digitaram a quantidade): a resposta não soma, não lança e não
+       apaga o que foi digitado — só o "conferindo" sai */
+    for (const resposta of [{ ok: true, produto: { sku: 'KJDD-E-076-GOLD', ean_bling: NOVO, caixa: [] } }, null]) {
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
+      bling = () => new Promise((ok) => { solta = () => ok(resposta); });
+      const nd = corpos().length;
+      qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      subDe(t, 0).querySelector('.qmasterN').checked = true; qc().value = '5'; solta(); await folga();
+      assert.deepStrictEqual([qc().value, corpos().length, mc()], ['5', nd, ''], 'o 5 digitado fica (resposta ' + (resposta ? 'boa' : 'ruim') + ')');
+    }
     /* a resposta que chega com a tela já em outra posição: não escreve */
     t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
     const sub0 = subDe(t, 0);

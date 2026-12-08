@@ -1518,8 +1518,8 @@ function campoQtd(q, p, m, salvar){
     return somBipe(true);
   }
   if (/^\d{7,}$/.test(v) && typeof p.ean_bling !== 'string' && p.sku) {   /* (v121) o EAN da posição é o de quando contaram: o "Contei" aceita o do Bling de agora */
-    const vez = vezTela; aviso(m, 'conferindo o código no Bling…');
-    return EanBling.deAgoraUmaVez(p, api, (ok) => { if (vez !== vezTela) return; if (ok) return campoQtd(q, p, m, salvar);
+    const vez = vezTela, v0 = q.value; aviso(m, 'conferindo o código no Bling…');   /* (Codex #1184: o campo que mudou enquanto o Bling respondia não é tocado) */
+    return EanBling.deAgoraUmaVez(p, api, (ok) => { if (vez !== vezTela) return; if (q.value !== v0 || q.isConnected === false) return aviso(m, ''); if (ok) return campoQtd(q, p, m, salvar);
       q.value = ''; aviso(m, '⚠️ esse código de barras não é o deste produto aqui, e não deu pra conferir no Bling agora — confira o produto, ou digite a quantidade', 'erro'); somBipe(false); });
   }
   if (/^\d{7,}$/.test(v)) { q.value = ''; aviso(m, '⚠️ esse código de barras não é deste produto — confira o produto, ou digite a quantidade', 'erro'); return somBipe(false); }

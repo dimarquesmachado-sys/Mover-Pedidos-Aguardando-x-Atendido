@@ -56,8 +56,38 @@
   {
    "nome": "s3 a resposta velha escreve em outra posição",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(ok) => { if (vez !== vezTela) return; if (ok)",
-   "para": "(ok) => { if (ok)"
+   "de": "(ok) => { if (vez !== vezTela) return; if (q.value",
+   "para": "(ok) => { if (q.value"
+  },
+  {
+   "nome": "s8 o campo que mudou é tocado pela resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (q.value !== v0 || q.isConnected === false) return aviso(m, ''); ",
+   "para": ""
+  },
+  {
+   "nome": "e9 desfazer volta o EAN de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (s.ean) for (const c of s.celulas) {",
+   "para": "    if (false) for (const c of s.celulas) {"
+  },
+  {
+   "nome": "e10 o contado zero volta com o EAN de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "Object.assign(copia(s.zerado), s.ean ? { ean: s.ean } : {})",
+   "para": "copia(s.zerado)"
+  },
+  {
+   "nome": "e11 o desfazer não lembra o EAN espalhado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", daSep, eanNovo ? { ean: eanNovo } : {}));",
+   "para": ", daSep));"
+  },
+  {
+   "nome": "e12 o lançamento sem o EAN do Bling também fica com o novo no desfazer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "eanNovo ? { ean: eanNovo } : {}));",
+   "para": "{ ean: dados.ean }));"
   },
   {
    "nome": "s4 sem resposta do Bling, calado",

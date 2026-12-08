@@ -160,8 +160,8 @@
   {
    "nome": "p6 o desfazer sem a caixa de antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "refZero: refZeroAntes, caixa: caixaAntes }, daSep));",
-   "para": "refZero: refZeroAntes }, daSep));"
+   "de": "refZero: refZeroAntes, caixa: caixaAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));",
+   "para": "refZero: refZeroAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));"
   },
   {
    "nome": "p7 o desfazer não devolve a caixa",

@@ -179,13 +179,13 @@
   {
    "nome": "e5 guarda pra desfazer a posição de DEPOIS",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "celulas: [{ endereco, antes: itemAntes, depois: q }], zerado: zeradoAntes, refZero: refZeroAntes, caixa: caixaAntes }, daSep));",
-   "para": "celulas: [{ endereco, antes: copia(lugar[k]), depois: q }], zerado: zeradoAntes, refZero: refZeroAntes, caixa: caixaAntes }, daSep));"
+   "de": "celulas: [{ endereco, antes: itemAntes, depois: q }], zerado: zeradoAntes, refZero: refZeroAntes, caixa: caixaAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));",
+   "para": "celulas: [{ endereco, antes: copia(lugar[k]), depois: q }], zerado: zeradoAntes, refZero: refZeroAntes, caixa: caixaAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));"
   },
   {
    "nome": "e6 desfazer não devolve o \"contado zero\"",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      if (s.zerado) d.zerados[k] = copia(s.zerado); else delete d.zerados[k];\n",
+   "de": "      if (s.zerado) d.zerados[k] = Object.assign(copia(s.zerado), s.ean ? { ean: s.ean } : {}); else delete d.zerados[k];\n",
    "para": ""
   },
   {
@@ -281,8 +281,8 @@
   {
    "nome": "e22 a posição vazia fica no arquivo depois de desfazer",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      if (d.itens[c.endereco] && !Object.keys(d.itens[c.endereco]).length) delete d.itens[c.endereco];\n    }\n    if (s.tipo === 'contagem') {",
-   "para": "    }\n    if (s.tipo === 'contagem') {"
+   "de": "      if (d.itens[c.endereco] && !Object.keys(d.itens[c.endereco]).length) delete d.itens[c.endereco];\n    }\n    /* (v121, Codex #1184)",
+   "para": "    }\n    /* (v121, Codex #1184)"
   },
   {
    "nome": "e23 a foto do Bling que chega depois não entra no que está guardado",

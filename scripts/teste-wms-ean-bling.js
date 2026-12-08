@@ -269,7 +269,35 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const zero = () => JSON.parse(fs.readFileSync(path.join(tmp, 'est.json'), 'utf8')).zerados['ZERO-1'];
     assert.strictEqual(zero().ean, VELHO);
     ok(e.definir({ endereco: 'Z-02-01-01', sku: 'ZERO-1', qtd: 0, produto: { ean_bling: NOVO }, quem: 'ana', agora: T + 10 }));
-    assert.strictEqual(zero().ean, NOVO, 'o contado zero com o EAN de agora'); }
+    assert.strictEqual(zero().ean, NOVO, 'o contado zero com o EAN de agora');
+    /* (Codex #1184) DESFAZER o lançamento que espalhou o EAN volta a quantidade, não o EAN de antes: o produto segue com o de agora em
+       todas as posições (a que voltou também, e o contado zero) */
+    const N2 = '7890000000073', N3 = '7890000000080';
+    ok(e.definir({ endereco: 'D-01-01-01', sku: 'DES-1', qtd: 4, produto: { ean: VELHO }, quem: 'bia', agora: T + 20 }));
+    ok(e.definir({ endereco: 'D-02-01-01', sku: 'DES-1', qtd: 2, produto: { ean: VELHO }, quem: 'bia', agora: T + 21 }));
+    let r = ok(e.definir({ endereco: 'D-01-01-01', sku: 'DES-1', qtd: 7, produto: { ean_bling: N2 }, quem: 'bia', agora: T + 22 }));
+    assert.deepStrictEqual([dele('D-01-01-01', 'DES-1'), dele('D-02-01-01', 'DES-1')], [N2, N2]);
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 23 }));
+    assert.deepStrictEqual([e.ondeEsta('DES-1').locais.map((l) => [l.endereco, l.qtd]), dele('D-01-01-01', 'DES-1'), dele('D-02-01-01', 'DES-1')], [[['D-01-01-01', 4], ['D-02-01-01', 2]], N2, N2], 'a quantidade de antes, o EAN de agora');
+    /* o que tirou a última peça e virou "contado zero": desfeito, a posição volta com o de agora */
+    ok(e.definir({ endereco: 'Z-05-01-01', sku: 'ZD-1', qtd: 3, produto: { ean: VELHO }, quem: 'bia', agora: T + 24 }));
+    r = ok(e.definir({ endereco: 'Z-05-01-01', sku: 'ZD-1', qtd: 0, produto: { ean_bling: N3 }, quem: 'bia', agora: T + 25 }));
+    const zd = () => JSON.parse(fs.readFileSync(path.join(tmp, 'est.json'), 'utf8')).zerados['ZD-1'];
+    assert.strictEqual(zd().ean, N3);
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 26 }));
+    assert.deepStrictEqual([e.ondeEsta('ZD-1').total, dele('Z-05-01-01', 'ZD-1'), zd()], [3, N3, undefined], 'voltou a peça, com o de agora; sem o contado zero');
+    /* o contado zero de ANTES (outro lançamento o criou) volta com o de agora */
+    ok(e.definir({ endereco: 'Z-06-01-01', sku: 'ZD-2', qtd: 1, produto: { ean: VELHO }, quem: 'bia', agora: T + 27 }));
+    ok(e.definir({ endereco: 'Z-06-01-01', sku: 'ZD-2', qtd: 0, quem: 'bia', agora: T + 28 }));
+    r = ok(e.definir({ endereco: 'Z-07-01-01', sku: 'ZD-2', qtd: 0, produto: { ean_bling: N3 }, quem: 'bia', agora: T + 29 }));
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 30 }));
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'est.json'), 'utf8')).zerados['ZD-2'].ean, N3, 'o contado zero que voltou, com o de agora');
+    /* o lançamento SEM o EAN do Bling: desfazer volta tudo como estava (como antes) */
+    ok(e.definir({ endereco: 'D-03-01-01', sku: 'DES-2', qtd: 1, produto: { ean: VELHO }, quem: 'bia', agora: T + 31 }));
+    r = ok(e.definir({ endereco: 'D-03-01-01', sku: 'DES-2', qtd: 5, produto: { ean: N2 }, quem: 'bia', agora: T + 32 }));
+    assert.strictEqual(dele('D-03-01-01', 'DES-2'), N2);
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 33 }));
+    assert.strictEqual(dele('D-03-01-01', 'DES-2'), VELHO, 'sem o EAN do Bling: o de antes'); }
 
   _fim = true;
   console.log('ok — WMS v120/v121, o EAN que a expedição aceita: a busca leva o EAN do Bling e o da caixa (sem EAN: vazio), o código achado pelo cache de antes ou num campo que a expedição não lê não confere, o código só na vizinha com o mesmo SKU aqui leva o daqui, sem as peças nada muda, as três empresas passam; a conferência (o SKU, o EAN, a caixa, o nome, o erro, o não sei) e o texto da tela; o EAN do Bling de agora (só pelo SKU, uma pergunta por vez) e em todas as posições do produto');
