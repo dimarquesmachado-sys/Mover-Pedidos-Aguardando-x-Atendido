@@ -17,7 +17,8 @@
    C. a tela (lib/checkout/painel/guardar.html, com um documento de mentira): o guardado de cada produto e da nota, as seções
       (✅ Guardadas, 🚫 Não vêm pro galpão), o quadro do 📥 Guardar (a etiqueta, a área de defeito, quantas — no máximo o que
       falta —, a pessoa na posição, a resposta que não veio e o MESMO envio de novo, a nota que não gravou, o Bling que caiu), o
-      "não vem pro galpão" com a pergunta antes e o voltar. */
+      "não vem pro galpão" com a pergunta antes e o voltar. (v122) O guardado sem resposta não vira outro: fechar e abrir de novo
+      (e recarregar a tela) volta nele com o MESMO envio — a mesma posição e quantidade; outra só depois da decisão do servidor. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -302,7 +303,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   x = await fora({ nota: '13' }, { quem: 'chefe' });
   assert.deepStrictEqual([x.st, x.o.ok, x.o.fora.quem], [200, true, 'chefe']);
   assert.deepStrictEqual((await gi.nota(13)).fora.quem, 'chefe', 'a lista mostra quem tirou');
-  await recusa({ nota: '13' }, 409, /^essa nota está como "não vem pro galpão"/);
+  assert.strictEqual((await recusa({ nota: '13' }, 409, /^essa nota está como "não vem pro galpão"/)).o.fora, true, '(v122) a tela sabe que a repetição não foi conferida');
   x = await fora({ nota: '13', voltar: true });
   assert.deepStrictEqual([x.st, x.o.fora, (await gi.nota(13)).fora], [200, null, null], 'voltou pra lista');
   /* a OUTRA empresa: a mesma nota (o id é do Bling dela), a contagem e a nota dela — nada do que a Girassol guardou */
@@ -318,7 +319,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   const HTML = require('../lib/checkout/painel/guardar').renderizar(marca);
   assert.ok(HTML.includes('function botaoCamera(') && HTML.includes('function somBipe(') && !HTML.includes('{{'), 'a câmera e o som do bipe da separação');
   const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
-  function montar(rotas) {
+  function montar(rotas, armazem) {
     const els = {}, timers = [], pedidos = [];
     const el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', value: '', hidden: false, placeholder: '', ouv: {}, focos: 0,
       addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute() {}, getAttribute() { return null; }, focus() { this.focos++; }, select() {} });
@@ -331,7 +332,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       const r = await f(corpo, c); const st = r._st || 200;
       return { ok: st < 300, status: st, json: async () => r };
     };
-    const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, activeElement: null }, fetch, location: { reload() {} }, localStorage: { removeItem() {} },
+    const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, activeElement: null }, fetch, location: { reload() {} }, localStorage: armazem || { removeItem() {} },
       setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, console };
     vm.createContext(caixa);
     vm.runInContext(bloco, caixa);
@@ -449,6 +450,211 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   resp.fora = () => ({ ok: true, fora: null });
   p.clicar({ acao: 'voltar', id: '14' }); await folga();
   assert.deepStrictEqual([p.posts()[nPosts + 2].corpo, p.el('msgAcao').textContent], [{ nota: '14', voltar: true }, '↩ A NF 001213 voltou pra lista']);
+  /* ═══ (v122) O GUARDADO SEM RESPOSTA NÃO VIRA OUTRO — a revisão de 08/12: 10 guardados, o servidor registra, a resposta se perde,
+     fecha, abre de novo e manda os mesmos 10: somava 20 (o quadro novo nascia com outro envio). O servidor de mentira registra
+     por envio, como o de verdade (o mesmo envio: "já tinha ido") ═══ */
+  { const guardado = {};
+    const armazem = { getItem: (k) => (Object.prototype.hasOwnProperty.call(guardado, k) ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); }, removeItem: (k) => { delete guardado[k]; } };
+    const reg = []; let perder = true, decide = null;
+    const rotas = { '/guardar-notas': LISTA, '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'B-02-01-01' }, itens: [] }),
+      '/guardar-posicao': (c) => {
+        if (decide) return decide(c);
+        const ja = reg.find((x) => x.envio === c.envio); if (!ja) reg.push(c);
+        if (perder) throw new Error('Failed to fetch');
+        return ja ? { ok: true, repetido: true, guardado: c.qtd, falta: 2562 } : { ok: true, endereco: c.codigo, guardado: c.qtd, falta: 2562, na_posicao: c.qtd, bling: null }; } };
+    const somaReg = () => reg.reduce((t, x) => t + x.qtd, 0);
+    const PK = 'gbkp_guardar_pendente' + marca.PREFIXO + '|', salvo = (k) => (guardado[PK + k] == null ? null : JSON.parse(guardado[PK + k]));   /* (a chave tem a empresa e o produto da nota) */
+    let t = montar(rotas, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    t.el('fGuQtd').value = '10'; t.clicar({ acao: 'gu-ok' }); await folga();
+    const envA = t.posts()[0].corpo.envio;
+    assert.deepStrictEqual([somaReg(), /^Não deu pra saber se guardou/.test(t.el('msgGuardar').textContent), t.el('guOutra').hidden, t.el('fGuQtd').readOnly], [10, true, true, true],
+      'sem resposta: o servidor registrou; a quantidade não muda e não há outra posição');
+    t.clicar({ acao: 'gu-fechar' });
+    assert.strictEqual(t.el('guardar').hidden, true, 'fecha');
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([t.el('guardar').hidden, t.el('guCampoPos').hidden, t.el('guCampoQtd').hidden, t.el('guOk').hidden, t.el('guOutra').hidden, t.el('fGuQtd').value, t.el('fGuQtd').readOnly, t.el('guPos').innerHTML, t.el('msgGuardar').textContent, t.el('msgGuardar').className],
+      [false, true, false, false, true, '10', true, '📍 <span class="nw">B-02-01-01</span>', '⚠️ 10 em B-02-01-01 ficou sem resposta do servidor — toque em ✓ Guardei pra mandar de novo (se já tinha ido, não soma duas vezes)', 'msg alerta'],
+      'abrir de novo volta na tentativa sem resposta: a mesma posição e quantidade');
+    t.clicar({ acao: 'gu-outra' });
+    assert.deepStrictEqual([t.el('guCampoPos').hidden, t.el('guCampoQtd').hidden, /^⚠️ 10 em B-02-01-01 ficou sem resposta/.test(t.el('msgGuardar').textContent)], [true, false, true], 'outra posição: só depois');
+    const nPost = t.posts().length;
+    t.el('fGuQtd').value = '7'; t.enter('fGuQtd'); await folga();
+    assert.deepStrictEqual([t.posts().length, t.el('fGuQtd').value, /^⚠️ 10 em B-02-01-01 ficou sem resposta/.test(t.el('msgGuardar').textContent)], [nPost, '10', true], 'outra quantidade: nada vai, volta a de antes');
+    perder = false;
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.posts()[nPost].corpo, somaReg(), t.el('guardar').hidden, t.el('msgAcao').textContent],
+      [{ nota: '12', item: 0, codigo: 'B-02-01-01', qtd: 10, envio: envA }, 10, true, '✓ Guardou 10 × LUM-P em B-02-01-01 (já tinha ido — não somou de novo) — desta nota faltam 2.562'],
+      'o MESMO envio: o servidor diz que já tinha ido — continua 10, não 20');
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([t.el('guCampoPos').hidden, t.el('guCampoQtd').hidden, t.el('fGuQtd').value, t.el('fGuQtd').readOnly, t.el('msgGuardar').textContent, salvo('12|0')],
+      [false, true, '', false, '', null], 'com a resposta: o próximo é outro guardado (e o navegador esqueceu a tentativa)');
+    /* recarregar a tela no meio: a tentativa sem resposta volta (o navegador guardou) */
+    perder = true;
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    t.el('fGuQtd').value = '5'; t.clicar({ acao: 'gu-ok' }); await folga();
+    const envB = t.posts()[t.posts().length - 1].corpo.envio;
+    assert.ok(envB !== envA && somaReg() === 15, 'outro guardado: outro envio, registrado');
+    t = montar(rotas, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([t.el('guCampoQtd').hidden, t.el('fGuQtd').value, t.el('guPos').innerHTML], [false, '5', '📍 <span class="nw">B-02-01-01</span>'], 'recarregou: volta na tentativa');
+    perder = false;
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.posts()[0].corpo.envio, somaReg(), /\(já tinha ido — não somou de novo\)/.test(t.el('msgAcao').textContent)], [envB, 15, true], 'recarregou: o mesmo envio, soma uma vez só');
+    /* a decisão do servidor (o 409, o 400) solta a tentativa; o 5xx, a nota que não gravou e a sessão que caiu, não */
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    t.el('fGuQtd').value = '3';
+    const naoDecide = [
+      ['a nota que não gravou', { _st: 500, ok: false, na_posicao: true, erro: '3 entraram em B-02-01-01, mas a nota não gravou (x) — toque em ✓ Guardei de novo (não soma duas vezes)' }],
+      ['o 5xx', { _st: 503, ok: false, erro: 'fora do ar' }],
+      ['a sessão que caiu', { _st: 401, ok: false, erro: 'sem sessão' }],
+      /* o que a rota recusa ANTES de conferir a repetição também não é decisão sobre o envio */
+      ['a planta que não lê', { _st: 409, ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida (x)' }],
+      ['a nota fora da lista', { _st: 404, ok: false, erro: 'essa nota não está na lista (saiu do Bling?) — atualize a tela' }],
+      ['a nota que não vem', { _st: 409, ok: false, fora: true, erro: 'essa nota está como "não vem pro galpão" — volte ela pra lista antes de guardar' }]];
+    let envC = null;
+    for (const [oque, r] of naoDecide) {
+      decide = () => r;
+      t.clicar({ acao: 'gu-ok' }); await folga();
+      const ult = t.posts()[t.posts().length - 1].corpo;
+      envC = envC || ult.envio;
+      assert.deepStrictEqual([ult.envio, ult.qtd, t.el('guOutra').hidden, t.el('fGuQtd').readOnly, salvo('12|0')], [envC, 3, true, true, { envio: envC, pos: 'B-02-01-01', qtd: 3 }], oque + ': a tentativa continua (o mesmo envio)');
+    }
+    decide = () => ({ _st: 409, ok: false, falta: 2, erro: 'desta nota faltam guardar 2 de LUM-P — não 3' });
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.el('guOutra').hidden, t.el('fGuQtd').readOnly, salvo('12|0'), t.el('msgGuardar').textContent],
+      [false, false, null, 'desta nota faltam guardar 2 de LUM-P — não 3'], 'o servidor recusou: a tentativa sai, dá pra mudar');
+    /* o que o navegador guardou e não é uma tentativa (o código, a posição ou a quantidade fora do formato): não volta */
+    for (const ruim of [{ envio: 'x', pos: 'B-02-01-01', qtd: 3 }, { envio: 'gua-aaaaaaaa', pos: '', qtd: 3 }, { envio: 'gua-aaaaaaaa', pos: 'B-02-01-01', qtd: 1.5 }, { envio: 'gua-aaaaaaaa', pos: 'B-02-01-01', qtd: 0 }, null, '{quebrado']) {
+      guardado[PK + '12|0'] = ruim === '{quebrado' ? ruim : JSON.stringify(ruim);
+      t = montar(rotas, armazem); await folga();
+      t.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.deepStrictEqual([t.el('guCampoPos').hidden, t.el('fGuQtd').value], [false, ''], 'não volta: ' + JSON.stringify(ruim));
+    }
+    guardado[PK + '12|0'] = JSON.stringify({ envio: 'gua-aaaaaaaa', pos: 'B-02-01-01', qtd: 3, outro: 1 });
+    t = montar(rotas, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([t.el('guCampoPos').hidden, t.el('fGuQtd').value], [true, '3'], 'a tentativa no formato: volta');
+    delete guardado[PK + '12|0'];
+    /* o navegador sem o armazenamento (o que joga erro): na memória, fechar e abrir de novo continua voltando nela */
+    decide = null; perder = true;
+    t = montar(rotas, { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); }, removeItem() {} }); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    t.el('fGuQtd').value = '4'; t.clicar({ acao: 'gu-ok' }); await folga();
+    t.clicar({ acao: 'gu-fechar' }); t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([t.el('guCampoQtd').hidden, t.el('fGuQtd').value], [false, '4'], 'sem o armazenamento: na memória');
+    perder = false;
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.ok(/já tinha ido/.test(t.el('msgAcao').textContent), 'repetido');
+    /* a tentativa que a lista já conta (faltam menos do que ela): o mesmo envio vai mesmo assim — quem diz é o servidor, não a conta da tela */
+    perder = true;
+    t = montar(rotas, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    t.el('fGuQtd').value = '2000'; t.clicar({ acao: 'gu-ok' }); await folga();
+    const envD = t.posts()[t.posts().length - 1].corpo.envio;
+    const LISTA2 = () => { const l = LISTA(); l.notas[0].itens[0].guardado = 3000; return l; };
+    t = montar(Object.assign({}, rotas, { '/guardar-notas': LISTA2 }), armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    perder = false;
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.posts().length, t.posts()[0] && t.posts()[0].corpo.envio, /já tinha ido/.test(t.el('msgAcao').textContent)], [1, envD, true], 'faltam 72 na lista e a tentativa era de 2.000: vai igual');
+    /* (Codex #1185) DUAS ABAS: a A fica sem resposta num produto; a B, aberta ANTES disso, guarda outro produto — a gravação da B
+       não apaga a tentativa da A (antes, um mapa só no navegador, regravado inteiro pela foto que cada aba tinha ao abrir) */
+    const LISTA3 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[1], { guardado: 0, guardas: [] }); return l; };
+    const rotas3 = Object.assign({}, rotas, { '/guardar-notas': LISTA3 });
+    const abaA = montar(rotas3, armazem), abaB = montar(rotas3, armazem); await folga();
+    perder = true;
+    abaA.clicar({ acao: 'guardar', id: '12', i: '0' });
+    abaA.el('fGuPos').value = 'B-02-01-01'; abaA.enter('fGuPos'); await folga();
+    abaA.el('fGuQtd').value = '6'; abaA.clicar({ acao: 'gu-ok' }); await folga();
+    const envE = abaA.posts()[0].corpo.envio;
+    perder = false;
+    abaB.clicar({ acao: 'guardar', id: '12', i: '1' });
+    abaB.el('fGuPos').value = 'B-02-01-01'; abaB.enter('fGuPos'); await folga();
+    abaB.el('fGuQtd').value = '5'; abaB.clicar({ acao: 'gu-ok' }); await folga();
+    assert.ok(/^✓ Guardou 5 × CUP/.test(abaB.el('msgAcao').textContent), 'a B guardou o outro produto');
+    t = montar(rotas3, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([t.el('guCampoQtd').hidden, t.el('fGuQtd').value, salvo('12|0')], [false, '6', { envio: envE, pos: 'B-02-01-01', qtd: 6 }], 'a tentativa da A continua (a B não apagou)');
+    /* e a B, abrindo o produto da A, vê a tentativa dela (lida na hora, não a foto de quando a aba abriu) */
+    abaB.clicar({ acao: 'guardar', id: '12', i: '0' });
+    abaB.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([abaB.posts()[abaB.posts().length - 1].corpo.envio, salvo('12|0')], [envE, null], 'a B manda a mesma tentativa (o mesmo envio) e ela sai');
+    /* (Codex #1185) a B com o quadro do MESMO produto aberto ANTES da A mandar: o ✓ dela não manda outro código — o quadro passa a ser
+       a tentativa da A (e espera o ✓ de novo); a mesma coisa com outra quantidade */
+    for (const qtdB of ['8', '8x']) {
+      const A2 = montar(rotas3, armazem), B2 = montar(rotas3, armazem); await folga();
+      for (const aba of [A2, B2]) { aba.clicar({ acao: 'guardar', id: '12', i: '0' }); aba.el('fGuPos').value = 'B-02-01-01'; aba.enter('fGuPos'); await folga(); }
+      perder = true;
+      A2.el('fGuQtd').value = '8'; A2.clicar({ acao: 'gu-ok' }); await folga();
+      const envF = A2.posts()[0].corpo.envio, nB = B2.posts().length;
+      B2.el('fGuQtd').value = qtdB === '8x' ? '9' : '8'; B2.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([B2.posts().length, B2.el('fGuQtd').value, B2.el('fGuQtd').readOnly, B2.el('guOutra').hidden, /^⚠️ 8 em B-02-01-01 ficou sem resposta/.test(B2.el('msgGuardar').textContent), salvo('12|0').envio],
+        [nB, '8', true, true, true, envF], 'a B: nada foi, o quadro dela é a tentativa da A (' + qtdB + ')');
+      perder = false;
+      B2.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([B2.posts()[nB].corpo.envio, B2.posts()[nB].corpo.qtd, salvo('12|0')], [envF, 8, null], 'o ✓ de novo: o código da A');
+    }
+    /* (Codex #1185) o que o armazenamento diz vale: a A fica sem resposta; a B manda de novo e ela sai de lá — a A, fechando e abrindo
+       de novo, NÃO ressuscita a tentativa (a memória dela é só pra quando o armazenamento falha) */
+    { const A3 = montar(rotas3, armazem), B3 = montar(rotas3, armazem); await folga();
+      perder = true;
+      A3.clicar({ acao: 'guardar', id: '12', i: '0' }); A3.el('fGuPos').value = 'B-02-01-01'; A3.enter('fGuPos'); await folga();
+      A3.el('fGuQtd').value = '4'; A3.clicar({ acao: 'gu-ok' }); await folga();
+      perder = false;
+      B3.clicar({ acao: 'guardar', id: '12', i: '0' }); B3.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([/já tinha ido/.test(B3.el('msgAcao').textContent), salvo('12|0')], [true, null], 'a B resolveu');
+      A3.clicar({ acao: 'gu-fechar' }); A3.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.deepStrictEqual([A3.el('guCampoPos').hidden, A3.el('fGuQtd').value, A3.el('fGuQtd').readOnly], [false, '', false], 'a A: o próximo é outro guardado'); }
+    /* (Codex #1185) a tentativa que chega com o quadro da B AINDA NA ETIQUETA: bipada a posição, o quadro passa a ser a tentativa da A
+       (a quantidade dela, travada, e o aviso) — e o ✓ manda o código da A */
+    { const A4 = montar(rotas3, armazem), B4 = montar(rotas3, armazem); await folga();
+      B4.clicar({ acao: 'guardar', id: '12', i: '0' });
+      perder = true;
+      A4.clicar({ acao: 'guardar', id: '12', i: '0' }); A4.el('fGuPos').value = 'B-02-01-01'; A4.enter('fGuPos'); await folga();
+      A4.el('fGuQtd').value = '7'; A4.clicar({ acao: 'gu-ok' }); await folga();
+      const envG = A4.posts()[0].corpo.envio;
+      B4.el('fGuPos').value = 'B-02-01-01'; B4.enter('fGuPos'); await folga();
+      assert.deepStrictEqual([B4.el('guCampoQtd').hidden, B4.el('fGuQtd').value, B4.el('fGuQtd').readOnly, B4.el('guOutra').hidden, /^⚠️ 7 em B-02-01-01 ficou sem resposta/.test(B4.el('msgGuardar').textContent)],
+        [false, '7', true, true, true], 'a B, depois da etiqueta: o quadro é a tentativa da A');
+      perder = false;
+      B4.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([B4.posts()[0].corpo.envio, B4.posts()[0].corpo.qtd, salvo('12|0')], [envG, 7, null], 'o ✓: o código da A'); }
+    /* a resposta ATRASADA de um envio não apaga a tentativa que outra aba começou depois (só a dela mesma) */
+    { const A5 = montar(rotas3, armazem), B5 = montar(rotas3, armazem); await folga();
+      let soltarA = null;
+      decide = (c) => new Promise((ok2) => { soltarA = () => ok2({ ok: true, endereco: c.codigo, guardado: c.qtd, falta: 2000, na_posicao: c.qtd, bling: null }); });
+      A5.clicar({ acao: 'guardar', id: '12', i: '0' }); A5.el('fGuPos').value = 'B-02-01-01'; A5.enter('fGuPos'); await folga();
+      A5.el('fGuQtd').value = '2'; A5.clicar({ acao: 'gu-ok' }); await folga();   /* (no ar) */
+      const envH = A5.posts()[0].corpo.envio;
+      decide = null; perder = false;
+      B5.clicar({ acao: 'guardar', id: '12', i: '0' }); B5.clicar({ acao: 'gu-ok' }); await folga();   /* (a B manda a da A: ela sai) */
+      assert.deepStrictEqual([B5.posts()[0].corpo.envio, salvo('12|0')], [envH, null]);
+      perder = true;
+      B5.clicar({ acao: 'guardar', id: '12', i: '0' }); B5.el('fGuPos').value = 'B-02-01-01'; B5.enter('fGuPos'); await folga();
+      B5.el('fGuQtd').value = '3'; B5.clicar({ acao: 'gu-ok' }); await folga();   /* (outra, sem resposta) */
+      const envI = B5.posts()[B5.posts().length - 1].corpo.envio;
+      soltarA(); await folga();
+      assert.deepStrictEqual([/^✓ Guardou 2/.test(A5.el('msgAcao').textContent), salvo('12|0')], [true, { envio: envI, pos: 'B-02-01-01', qtd: 3 }], 'a resposta atrasada da A não apagou a da B');
+      perder = false; B5.clicar({ acao: 'gu-ok' }); await folga(); }
+    /* (Codex #1185) sem resposta e depois a PESSOA NA POSIÇÃO (409 ocupada — decidiu: nada foi): o quadro destrava junto com a pergunta */
+    t = montar(rotas, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    decide = () => { throw new Error('Failed to fetch'); };
+    t.el('fGuQtd').value = '2'; t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.el('fGuQtd').readOnly, t.el('guOutra').hidden], [true, true], 'sem resposta: travado');
+    decide = () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'B-02-01-01', quem: 'joao', empresa: 'gira' }], erro: 'B-02-01-01 está com joao — …' });
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.el('guPergunta').hidden, t.el('fGuQtd').readOnly, t.el('guOutra').hidden, salvo('12|0')], [false, false, false, null], 'a pessoa na posição: a pergunta, e o quadro destravado');
+    t.clicar({ acao: 'gu-esperar' });
+    assert.deepStrictEqual([t.el('fGuQtd').readOnly, t.el('guOutra').hidden], [false, false], 'o Esperar: continua destravado (dá pra escolher outra posição)');
+    decide = null;
+  }
   /* tudo guardado ou fora: "nada a guardar"; as seções continuam */
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS().slice(1), atualizado_em: EM, atualizando: false, leitura: null }) });
   await folga();
