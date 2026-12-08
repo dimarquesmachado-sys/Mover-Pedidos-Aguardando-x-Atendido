@@ -285,39 +285,49 @@ let ocupado = false;   /* um pedido que muda alguma coisa está no ar — nada m
    5xx, a nota que não gravou, a sessão que caiu e o que a rota recusa ANTES de conferir a repetição (a planta que não lê, a nota
    que saiu da lista — 404 —, a nota "não vem pro galpão"). Outra posição ou outra quantidade, só depois — como o ↻ Enviar de
    novo da separação. No navegador (localStorage), pra valer também depois de recarregar; sem ele, na memória. (Codex #1185) UMA
-   CHAVE POR PRODUTO DA NOTA, lida na hora: com duas abas abertas, a gravação de uma não apaga a tentativa da outra */
+   CHAVE POR PRODUTO DA NOTA, lida na hora: com duas abas abertas, a gravação de uma não apaga a tentativa da outra; e o que o
+   armazenamento diz vale (a tentativa que a outra aba resolveu sumiu de lá: sumiu daqui) — a memória só quando ele falha */
 const PEND_K = 'gbkp_guardar_pendente' + MOD + '|';
 const chaveP = (k) => PEND_K + k;
 const pendMem = {};
+let semArmazem = false;   /* o armazenamento do navegador falhou (bloqueado, cheio): daí em diante, a memória desta aba */
 const kPend = (nota, i) => nota + '|' + i;
 function lerPend(k){
-  let x;
-  try { const v = localStorage.getItem(chaveP(k)); x = v == null ? pendMem[k] : JSON.parse(v); } catch (e) { x = pendMem[k]; }
+  let x = null, v = null;
+  if (!semArmazem) { try { v = localStorage.getItem(chaveP(k)); } catch (e) { semArmazem = true; } }
+  if (semArmazem) x = pendMem[k] || null;
+  else if (v != null) { try { x = JSON.parse(v); } catch (e) { x = null; } }
   return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string' && x.pos && Number.isInteger(x.qtd) && x.qtd > 0 ? { envio: x.envio, pos: x.pos, qtd: x.qtd } : null;
 }
-function gravarPend(k, x){
+function gravarPend(k, x, soEste){
+  /* (a resposta de UM envio só apaga a tentativa se ela ainda for a dele: outra aba pode ter começado outra nesse meio) */
+  if (!x && soEste) { const at = lerPend(k); if (at && at.envio !== soEste) return; }
   if (x) pendMem[k] = x; else delete pendMem[k];
-  try { if (x) localStorage.setItem(chaveP(k), JSON.stringify(x)); else localStorage.removeItem(chaveP(k)); } catch (e) { /* (sem o armazenamento: fica na memória) */ }
+  if (!semArmazem) { try { if (x) localStorage.setItem(chaveP(k), JSON.stringify(x)); else localStorage.removeItem(chaveP(k)); } catch (e) { semArmazem = true; } }
 }
 const avisoPend = (x) => '⚠️ ' + num(x.qtd) + ' em ' + x.pos + ' ficou sem resposta do servidor — toque em ✓ Guardei pra mandar de novo (se já tinha ido, não soma duas vezes)';
 function abrirGuardar(id, i){
   if (ocupado || gu) return;
   const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
-  const pd = lerPend(kPend(id, i));
   gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null };
-  if (pd) Object.assign(gu, { passo: 'qtd', pos: pd.pos, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });
   $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
-  $('fGuPos').value = ''; $('fGuQtd').value = pd ? String(pd.qtd) : '';
-  dizer(pd ? avisoPend(pd) : '', pd ? 'alerta' : '', 'msgGuardar');
-  mostrarGuardar();
+  $('fGuPos').value = ''; $('fGuQtd').value = '';
+  dizer('', '', 'msgGuardar');
+  mostrarGuardar();   /* (a tentativa sem resposta dele: o quadro abre nela) */
   $('guardar').hidden = false;
-  if (!pd) $('fGuPos').focus();
+  if (gu.passo === 'pos') $('fGuPos').focus();
 }
 function mostrarGuardar(){
   if (!gu) return;
-  const qtd = gu.passo === 'qtd';
   const pd = lerPend(kPend(gu.nota, gu.i));
+  /* (Codex #1185) A TENTATIVA SEM RESPOSTA deste produto que não é a do quadro (a de quando ele abre, a de outra aba, a que chegou
+     com o quadro já aberto): o quadro passa a ser ela — a posição, a quantidade e o código — antes de travar a quantidade */
+  if (pd && (gu.envio !== pd.envio || gu.pos !== pd.pos || gu.passo !== 'qtd')) {
+    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });
+    $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar');
+  }
+  const qtd = gu.passo === 'qtd';
   $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd || !!pd;
   $('fGuQtd').readOnly = !!pd;
   $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
@@ -356,15 +366,12 @@ async function guPosBipada(){
 /* 2) quantas peças foram pra lá. `tirarPessoa`: só o botão da pergunta manda tirar quem está contando na posição */
 async function guEnviar(tirarPessoa){
   if (!gu || gu.passo !== 'qtd' || ocupado) return;
-  const v = String($('fGuQtd').value || '').trim();
+  const v = String($('fGuQtd').value || '').trim(), kp = kPend(gu.nota, gu.i), pd = lerPend(kp);
+  /* (Codex #1185) a tentativa sem resposta deste produto que não é a do quadro, ou outra quantidade: o quadro passa a ser ela
+     (mostrarGuardar) e espera o ✓ de novo — nada vai agora */
+  if (pd && (pd.envio !== gu.envio || pd.pos !== gu.pos || String(pd.qtd) !== v)) { gu.envio = null; mostrarGuardar(); return; }
   if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('digite quantas peças de ' + gu.sku + ' você pôs em ' + gu.pos + ' (pelo menos 1)', 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
-  const g0 = gu, n = Number(v), kp = kPend(g0.nota, g0.i), pd = lerPend(kp);
-  /* (Codex #1185) a tentativa sem resposta deste produto que NÃO é a deste quadro (outra aba, ou o quadro aberto antes dela) — ou
-     outra posição/quantidade: o quadro passa a ser ela (a posição, a quantidade, o código) e espera o ✓ de novo; nada vai agora */
-  if (pd && (pd.envio !== g0.envio || pd.pos !== g0.pos || pd.qtd !== n)) {
-    Object.assign(g0, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });
-    mostrarGuardar(); $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar'); return;
-  }
+  const g0 = gu, n = Number(v);
   if (!pd && n > g0.falta) { dizer('desta nota faltam guardar ' + num(g0.falta) + ' de ' + g0.sku + ' — não ' + num(n), 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
   /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
      soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
@@ -376,7 +383,7 @@ async function guEnviar(tirarPessoa){
   dizer('guardando…', '', 'msgGuardar');
   try {
     const r = await api('/guardar-posicao', corpo);
-    gravarPend(kp, null);
+    gravarPend(kp, null, g0.envio);
     som(true);
     fecharGuardar();
     let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
@@ -386,7 +393,7 @@ async function guEnviar(tirarPessoa){
     perguntas = 0; carregar();
   } catch (e) {
     const j = e.resposta || {};
-    if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 404 && !j.planta && !j.fora) gravarPend(kp, null);   /* (o servidor decidiu: este envio não guardou) */
+    if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 404 && !j.planta && !j.fora) gravarPend(kp, null, corpo.envio);   /* (o servidor decidiu: este envio não guardou) */
     som(false);
     if (gu !== g0) return;
     if (Array.isArray(j.ocupada) && j.ocupada.length) {   /* (a posição com outra pessoa contando no Mapeamento: pergunta, como na separação) */
@@ -437,8 +444,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'gu-ok') guEnviar(false);
   else if (a === 'gu-tirar') guEnviar(true);
   else if (a === 'gu-esperar' && gu) { gu.tirar = null; $('guPergunta').hidden = true; dizer('Ok — nada foi guardado. Toque em ✓ Guardei quando a posição estiver livre.', '', 'msgGuardar'); }
-  else if (a === 'gu-outra' && gu && !ocupado && lerPend(kPend(gu.nota, gu.i))) dizer(avisoPend(lerPend(kPend(gu.nota, gu.i))), 'alerta', 'msgGuardar');
-  else if (a === 'gu-outra' && gu && !ocupado) { Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
+  else if (a === 'gu-outra' && gu && !ocupado) {   /* (com a tentativa sem resposta, o mostrarGuardar volta nela) */ Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
   else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
