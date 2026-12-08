@@ -203,6 +203,34 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     ok(sm.bipar({ id: L2.id, endereco: 'C-01-01-01', sku: 'G1', qtd: 2, envio: 'bip-grupo-0002', quem: 'ana', agora: agora() }));
     assert.strictEqual(sp('901', A3, ['902']).separado, true, 'separada a diferença, o A finaliza (6 pegas, 6 saem)');
     assert.strictEqual(sp('902', [{ sku: 'G1', qtd: 3 }], ['901']).separado, true, 'e o B, depois do A, também (o A desconta as 3 de agora)'); }
+  /* (Codex #1188, 4ª rodada) O QUE CRESCEU ESPERA A DIFERENÇA SER SEPARADA: A×1 e B×3, 4 pegas; o A vira ×3 e ganha a lista da
+     diferença (2), ainda sem separar. Com as peças do B ele não finaliza — senão a diferença cancelada (ou encerrada sem separar)
+     deixaria o B sair com peça não separada (6 saindo com 4 pegas), ou sem lista pra repor as dele */
+  { const aE = path.join(dir, 'k-estoque.json'), aS = path.join(dir, 'k-separacao.json');
+    const em = GE.criar({ arquivo: aE }), sm = GS.criar({ arquivo: aS, estoque: em, ehDefeito: () => false });
+    ok(em.definir({ endereco: 'G-01-01-01', sku: 'K1', qtd: 20, quem: 'joao', agora: agora() }));
+    const sp = (id, atual, fin) => GS.separacaoDoPedido(aS, id, fin || [], atual);
+    const A3 = [{ sku: 'K1', qtd: 3 }], B3 = [{ sku: 'K1', qtd: 3 }];
+    const montar = () => {
+      const L = ok(sm.criarLista({ pedidos: [ped(1001, [{ sku: 'K1', qtd: 1 }]), ped(1002, B3)], quem: 'ana', agora: agora() })).lista;
+      ok(sm.bipar({ id: L.id, endereco: 'G-01-01-01', sku: 'K1', qtd: 4, envio: 'bip-cresceu-' + L.id.slice(-6), quem: 'ana', agora: agora() }));
+      return ok(sm.criarLista({ pedidos: [ped(1001, A3)], quem: 'ana', agora: agora() })).lista;
+    };
+    /* a diferença cancelada */
+    let D = montar();
+    assert.deepStrictEqual(sp('1001', A3).falta, [{ sku: 'K1', descricao: '', precisa: 3, pego: 1 }], 'o A com a diferença ainda sem separar: as do B não servem (sobra 1 pra ele)');
+    assert.strictEqual(sp('1002', B3).separado, true, 'o B, com as 3 dele, finaliza');
+    ok(sm.cancelar({ id: D.id, quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(sp('1001', A3, ['1002']).falta, [{ sku: 'K1', descricao: '', precisa: 3, pego: 1, mudou: true }], 'cancelada a diferença: o A volta pro "mudou" (nada sai a mais)');
+    /* a diferença encerrada sem separar: o resto vai pro A, que ainda está na fila */
+    fs.unlinkSync(aS);
+    D = montar();
+    ok(sm.encerrar({ id: D.id, quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sp('1002', B3).separado, sp('1001', A3, ['1002']).falta], [true, [{ sku: 'K1', descricao: '', precisa: 3, pego: 1 }]], 'o B finaliza; o A espera');
+    const R = ok(sm.criarLista({ pedidos: [], pendentes: ['1001'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(R.linhas.map((ln) => ln.qtd), [2], 'a próxima lista leva as 2 do A');
+    ok(sm.bipar({ id: R.id, endereco: 'G-01-01-01', sku: 'K1', qtd: 2, envio: 'bip-cresceu-resto', quem: 'ana', agora: agora() }));
+    assert.strictEqual(sp('1001', A3, ['1002']).separado, true, 'separadas: o A finaliza (6 pegas, 6 saem)'); }
   /* (Codex #1188, 2ª rodada) DUAS ENCERRADAS DO MESMO PEDIDO (a dele e a da diferença) no mesmo produto não somam a precisão dele:
      vale a maior — e o aumento de depois ainda vira diferença */
   { const aE = path.join(dir, 'h-estoque.json'), aS = path.join(dir, 'h-separacao.json');

@@ -473,6 +473,18 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "Math.max(daLista, hoje ? hoje.qtd : 0);   /* (a menos: o da lista) */",
    "para": "(hoje ? hoje.qtd : 0);   /* (a menos: o da lista) */"
+  },
+  {
+   "nome": "m30 o que cresceu usa as peças dos outros (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (cresceu) for (const pid of Object.keys(precisa)) if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];\n",
+   "para": ""
+  },
+  {
+   "nome": "m31 o finalizado conta como ainda precisando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];",
+   "para": "if (pid !== alvo) deles += precisa[pid];"
   }
  ]
 }

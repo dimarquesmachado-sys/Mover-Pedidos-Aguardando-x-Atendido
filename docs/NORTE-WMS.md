@@ -137,7 +137,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   Full do ML e o liberado pelo admin, com o motivo (a saída escolhida: só admin). Travado: o quadro diz o que falta e manda pro
   📍 Pela posição. (v124, revisão de 08/12) O que o pedido precisa é o de AGORA (o cache dele): o pedido que mudou depois da
   lista trava com "o pedido mudou", e a próxima lista leva a diferença (com o EAN do pedido). A peça a mais não sai das que foram
-  separadas pros outros pedidos do mesmo produto, nem sobrando: só a lista da diferença libera (Codex #1188). Duas encerradas
+  separadas pros outros pedidos do mesmo produto, nem sobrando: só a lista da diferença libera (Codex #1188) — e, com ela criada, o
+  pedido que cresceu espera a diferença ser separada (não usa as peças que os outros pedidos do grupo ainda precisam). Duas encerradas
   do mesmo pedido (a dele e a da diferença) não somam a precisão dele: vale a maior.
   📝 Anotado (Codex #1188, 08/12): o pedido que **diminuiu** depois da lista continua precisando do que a lista guardou, como
   antes da v124. Deixar ele finalizar com menos pede saber o que cada finalizado levou de fato — a conta do grupo, a sobra das
