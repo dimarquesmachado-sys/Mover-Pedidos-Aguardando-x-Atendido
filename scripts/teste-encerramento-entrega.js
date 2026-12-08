@@ -65,7 +65,12 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
     /* d) segundo sinal durante a espera: sai na hora, marcado como forçado */
     { const f = fundoFake([{ servico: 'x.lenta', desde: new Date().toISOString(), segundos: 1 }]); const { enc, saidas } = montar(f, { prazoMs: 5000 });
       const p = enc.encerrar('SIGTERM'); await esperaMs(30); assert.deepStrictEqual(saidas, [], 'ainda esperando');
-      const ini = Date.now(); await enc.encerrar('SIGINT'); assert.ok(Date.now() - ini < 50 && saidas.length === 1, 'o 2º sinal tinha que sair na hora');
+      /* 08/12: "na hora" = sem esperar o prazo (5 s) nem a rotina (que não termina). Era `< 50 ms`, e no CI do GitHub, carregado,
+         passou disso uma vez (o #1187 ficou vermelho sem ter mexido aqui): a folga de 1 s ainda separa sair na hora de esperar o
+         prazo, e a falha diz quanto levou */
+      const ini = Date.now(); await enc.encerrar('SIGINT'); const levou = Date.now() - ini;
+      assert.deepStrictEqual(saidas, [0], 'o 2º sinal tinha que sair (uma vez)');
+      assert.ok(levou < 1000, 'o 2º sinal tinha que sair na hora, sem esperar o prazo de 5 s — levou ' + levou + ' ms');
       const forc = JSON.parse(fs.readFileSync(ARQ, 'utf8')); assert.strictEqual(forc.saiu_forcado, true);
       /* Codex #901: o registro do 2º sinal vem FECHADO — a rotina que ainda rodava consta como cortada, com `fim` */
       assert.deepStrictEqual(forc.cortadas.map((c) => c.servico), ['x.lenta'], 'forçado: cortadas tem que listar o que ainda rodava: ' + JSON.stringify(forc));

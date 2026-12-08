@@ -1,0 +1,20 @@
+{
+ "origem": "08/12/2026 — o 2º sinal do encerramento: a folga do teste (era < 50 ms e o CI carregado passou disso)",
+ "testes": [
+  "scripts/teste-encerramento-entrega.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o 2º sinal espera o prazo",
+   "arquivo": "lib/encerramento.js",
+   "de": "      reg.saiu_forcado = true; gravar(reg); sair(0); return reg;",
+   "para": "      reg.saiu_forcado = true; gravar(reg); await esperar(o.prazoMs || PRAZO_MS); sair(0); return reg;"
+  },
+  {
+   "nome": "s2 o 2º sinal não sai",
+   "arquivo": "lib/encerramento.js",
+   "de": "      reg.saiu_forcado = true; gravar(reg); sair(0); return reg;",
+   "para": "      reg.saiu_forcado = true; gravar(reg); return reg;"
+  }
+ ]
+}
