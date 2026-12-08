@@ -135,7 +135,7 @@
   {
    "nome": "l7 a repetição depois de concluir é recusada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (p.caixa && o.envio && p.caixa.envio === o.envio) return Object.assign({ ok: true, repetido: true }, p.caixa, { lista: resumoDaLista(l) });\n",
+   "de": "    if (p.caixa && o.envio && p.caixa.envio === o.envio) return Object.assign({ ok: true, repetido: true }, p.caixa, { lista: resumoDaLista(l, d) });\n",
    "para": ""
   },
   {
@@ -321,8 +321,8 @@
   {
    "nome": "c8 (Codex #1156) a caixa aberta depois de uma fechada não espera",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "(p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa",
-   "para": "(p.caixa ? 0 : p.pegou) % p.por_caixa"
+   "de": "restaDe(p) === 0 ? (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa",
+   "para": "restaDe(p) === 0 ? (p.caixa ? 0 : p.pegou) % p.por_caixa"
   },
   {
    "nome": "c9 (Codex #1156) a lista não fica com as caixas de agora",
@@ -359,6 +359,102 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "return { ok: true, ja_fechada: true, por_caixa: pcIt, locais: locaisDe(d, k) };",
    "para": "return { ok: true, ja_fechada: true, locais: locaisDe(d, k) };"
+  },
+  {
+   "nome": "w1 a caixa aberta de outra lista não trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const abriuCaixa = (p) => p.por_caixa >= 2 && (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa !== 0;",
+   "para": "const abriuCaixa = (p) => false;"
+  },
+  {
+   "nome": "w2 só trava depois de pegar tudo dali",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const abriuCaixa = (p) => p.por_caixa >= 2 && (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa !== 0;",
+   "para": "const abriuCaixa = (p) => caixaAbertaDe(p) > 0;"
+  },
+  {
+   "nome": "w3 a caixa fechada continua travando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const abriuCaixa = (p) => p.por_caixa >= 2 && (p.pegou - ((p.caixa && p.caixa.pegou) || 0)) % p.por_caixa !== 0;",
+   "para": "const abriuCaixa = (p) => p.por_caixa >= 2 && p.pegou % p.por_caixa !== 0;"
+  },
+  {
+   "nome": "w4 a lista encerrada continua travando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!aberta(l)) continue;\n      for (const ln of l.linhas) for (const p of ln.pegar) if (ln.chave && abriuCaixa(p)) {",
+   "para": "      for (const ln of l.linhas) for (const p of ln.pegar) if (ln.chave && abriuCaixa(p)) {"
+  },
+  {
+   "nome": "w5 a lista trava ela mesma",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return x && x.lista !== l.id ? x : null; };",
+   "para": "return x || null; };"
+  },
+  {
+   "nome": "w6 o bipe sem a trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (co) return { ok: false, st: 409, caixa_de_outra:",
+   "para": "    if (false) return { ok: false, st: 409, caixa_de_outra:"
+  },
+  {
+   "nome": "w7 a lista não mostra a trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (co) p.caixa_de_outra = { quem: co.quem };\n",
+   "para": ""
+  },
+  {
+   "nome": "w8 a trava mostrada onde não tem o que pegar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const co = cx && p.resta ? caixaDeOutra(",
+   "para": "const co = cx ? caixaDeOutra("
+  },
+  {
+   "nome": "w9 a recusa sem quem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "' é de outra lista' + (co.quem ? ' (com ' + co.quem + ')' : '') + ' — ela fecha",
+   "para": "' é de outra lista' + ' — ela fecha"
+  },
+  {
+   "nome": "w10 a recusa sem a lista de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "caixa_de_outra: { quem: co.quem }, lista: resumoDaLista(l, d),",
+   "para": "caixa_de_outra: { quem: co.quem },"
+  },
+  {
+   "nome": "w11 o quem da caixa é o primeiro bipe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ult = env.length ? env[env.length - 1] : null;",
+   "para": "ult = env.length ? env[0] : null;"
+  },
+  {
+   "nome": "y1 o card sem o aviso da caixa de outra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "      (co ? '<div class=\"nconf\">🔒 A 📦 caixa aberta aqui é de outra lista'",
+   "para": "      (false ? '<div class=\"nconf\">🔒 A 📦 caixa aberta aqui é de outra lista'"
+  },
+  {
+   "nome": "y2 o ✓ Separar com a caixa de outra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "pronto = sr || (!co && n === x.p.resta);",
+   "para": "pronto = sr || (n === x.p.resta);"
+  },
+  {
+   "nome": "y5 o sem resposta perde o ↻ com a caixa de outra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "pronto = sr || (!co && n === x.p.resta);",
+   "para": "pronto = !co && (sr || n === x.p.resta);"
+  },
+  {
+   "nome": "y3 o ! com a caixa de outra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "      (co ? '' : '<button type=\"button\" class=\"nt-bt\"",
+   "para": "      (false ? '' : '<button type=\"button\" class=\"nt-bt\""
+  },
+  {
+   "nome": "y4 o bipe conta com a caixa de outra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (x.p.caixa_de_outra) { dizer('msgBipe', '🔒",
+   "para": "  if (false) { dizer('msgBipe', '🔒"
   }
  ]
 }

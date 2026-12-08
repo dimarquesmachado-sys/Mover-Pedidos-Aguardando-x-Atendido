@@ -1164,6 +1164,41 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
       tp.clicar({ acao: 'conf-sim' }); await folga();
       assert.deepStrictEqual([pedidosParte.slice(1), vm.runInContext('parteAtual', tp.caixa), tp.el('partes').hidden], [[{ id: 'L1', parte: 2 }, { id: 'L1', parte: 2, forcar: true }], 2, true], 'o sim: pega'); } }
 
+  /* ═══ (v123 — revisão de 08/12) A 📦 CAIXA ABERTA DE OUTRA LISTA: o produto fica parado na posição — o aviso no card, sem o ✓ e
+     sem o !, e o bipe dele não conta (nada vai pro servidor); o outro produto da posição segue ═══ */
+  { const comTrava = () => { const l = LISTA(); l.linhas[0].pegar[0] = Object.assign(pos('A-01-01-01', 2, 0), { caixa_de_outra: { quem: 'adriano' } }); return l; };
+    const posts = [];
+    const tt = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: comTrava() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-bipar': (p) => { posts.push(p.corpo); return { ok: true, separado: p.corpo.qtd, lista: comTrava() }; } } });
+    await folga();
+    tt.enter('fPos', 'A-01-01-01'); await folga();
+    const h = tt.el('aqui').innerHTML;
+    assert.deepStrictEqual([h.split('<div class="nconf">🔒 A 📦 caixa aberta aqui é de outra lista (com adriano) — ela fecha antes. Separe as outras posições e volte aqui</div>').length, (h.match(/data-acao="nao-tem"/g) || []).length, h.includes('data-acao="nao-tem" data-i="0"')],
+      [2, 1, false], 'o aviso no card do P1, sem o ! dele (o P2 continua com o dele)');
+    tt.enter('fProd', 'P1'); await folga(); tt.enter('fProd', 'P1'); await folga();
+    assert.deepStrictEqual([tt.el('msgBipe').textContent, tt.el('msgBipe').className, posts.length, /<span>0<\/span>\/2<\/div>/.test(tt.el('aqui').innerHTML), tt.el('aqui').innerHTML.includes('data-acao="tirar" data-i="0"')],
+      ['🔒 a 📦 caixa aberta de P1 aqui é de outra lista (com adriano) — ela fecha antes: não pegue daqui agora (nada foi contado)', 'msg erro', 0, true, false], 'o bipe do P1: não conta, nada vai');
+    tt.enter('fProd', 'P2'); await folga(); tt.enter('fProd', 'P2'); await folga();
+    assert.deepStrictEqual(posts.map((x) => [x.sku, x.qtd]), [['P2', 2]], 'o P2 da mesma posição segue');
+    /* o todo bipado que esperava (a pessoa na posição — "Esperar"): com a caixa de outra lista, o ✓ Separar some */
+    const tu = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver,
+      '/separar-bipar': () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'A-01-01-01', quem: 'lucas', empresa: 'girassol' }], erro: 'A-01-01-01 está com lucas' }) } });
+    await folga();
+    tu.enter('fPos', 'A-01-01-01'); await folga();
+    tu.enter('fProd', 'P1'); await folga(); tu.enter('fProd', 'P1'); await folga();
+    assert.ok(tu.el('aqui').innerHTML.includes('data-acao="tirar" data-i="0">✓ Separar os 2</button>'), 'a pessoa na posição: o ✓ Separar espera');
+    tu.rotas['/separar-lista'] = () => ({ ok: true, lista: comTrava() });
+    tu.enter('fPos', 'A-01-01-01'); await folga();
+    assert.deepStrictEqual([tu.el('aqui').innerHTML.includes('data-acao="tirar" data-i="0"'), tu.el('aqui').innerHTML.includes('🔒 A 📦 caixa aberta aqui é de outra lista')], [false, true], 'a caixa de outra lista: sem o ✓ Separar');
+    /* o bipe SEM RESPOSTA continua: o ↻ Enviar de novo é o mesmo bipe (se ele tirou, o servidor diz o de antes) */
+    const tv = montar({ hash: '#lista=L1', rotas: { '/separar-lista': () => ({ ok: true, lista: LISTA() }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/localizacao-ver': ver, '/separar-bipar': () => 'sem-rede' } });
+    await folga();
+    tv.enter('fPos', 'A-01-01-01'); await folga();
+    tv.enter('fProd', 'P1'); await folga(); tv.enter('fProd', 'P1'); await folga();
+    vm.runInContext('listaAtual = ' + JSON.stringify(comTrava()) + '; mostrarPosicao();', tv.caixa);   /* (a lista de agora com a caixa de outra — a trava do sem resposta segura a etiqueta) */
+    assert.deepStrictEqual([tv.el('aqui').innerHTML.includes('data-acao="tirar" data-i="0">↻ Enviar de novo</button>'), tv.el('aqui').innerHTML.includes('🔒 A 📦 caixa aberta aqui é de outra lista')], [true, true], 'sem resposta: o ↻ Enviar de novo continua');
+    tv.enter('fProd', 'P1'); await folga();
+    assert.ok(/^o bipe de P1 aqui ficou sem resposta/.test(tv.el('msgBipe').textContent), 'o bipe dele: o aviso do sem resposta vem antes'); }
   /* ═══ X — (06/12, b3 2ª parte) A 📦 CAIXA ABERTA. O dono: "abrir uma, separar o necessário, dizer pra onde vão as peças que
      sobraram (a posição de unidade solta daquele produto) … Nunca deixar uma caixa master semiaberta"; "pergunta pro estoquista
      confirmar se só aquela que mudou ou se todas da posição também mudam" ═══ */

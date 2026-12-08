@@ -427,14 +427,14 @@
   {
    "nome": "s4 o ✓ Separar não aparece pro que não saiu",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    const pronto = sr || n === x.p.resta;",
-   "para": "    const pronto = false;"
+   "de": "pronto = sr || (!co && n === x.p.resta);",
+   "para": "pronto = false;"
   },
   {
    "nome": "s5 o ✓ Separar aparece antes de bipar tudo",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    const pronto = sr || n === x.p.resta;",
-   "para": "    const pronto = sr || n >= 0;"
+   "de": "pronto = sr || (!co && n === x.p.resta);",
+   "para": "pronto = sr || (!co && n >= 0);"
   },
   {
    "nome": "s6 os bipados não zeram quando a lista manda menos",
@@ -721,8 +721,8 @@
   {
    "nome": "o8 o \"não tem aqui\" grande de novo",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "'\" title=\"Não tem aqui\" aria-label=\"Não tem aqui\">!</button></div>'",
-   "para": "'\">Não tem aqui</button></div>'"
+   "de": "'\" title=\"Não tem aqui\" aria-label=\"Não tem aqui\">!</button>')",
+   "para": "'\">Não tem aqui</button>')"
   },
   {
    "nome": "o9 o 📷 da vez não muda",
