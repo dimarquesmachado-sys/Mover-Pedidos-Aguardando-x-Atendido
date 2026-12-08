@@ -393,7 +393,7 @@
   {
    "nome": "c16 o SKU que casou só lá não traz o daqui",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        for (const it of deLa) if (!aqui.has(up(it.sku))) { const m = itemDoSku(idx, it.sku); if (m) { extra.push(m); aqui.add(up(it.sku)); } }\n",
+   "de": "        for (const it of deLa) if (!aqui.has(up(it.sku))) {\n          const m = (meusPorSku || (meusPorSku = porSkuDe(idx))).get(up(it.sku));\n          if (m) { extra.push(Object.assign({}, m, { contraparte: true })); aqui.add(up(it.sku)); }\n        }\n",
    "para": ""
   },
   {
@@ -435,7 +435,7 @@
   {
    "nome": "c24 o SKU que casou só aqui não traz o dela",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (idxDela) for (const it of itens) if (!la.has(up(it.sku))) { const d2 = itemDoSku(idxDela, it.sku); if (d2) { extra.push(daVizinha(d2)); la.add(up(it.sku)); } }\n",
+   "de": "        if (idxDela) for (const it of itens) if (!la.has(up(it.sku))) {\n          const d2 = (delaPorSku || (delaPorSku = porSkuDe(idxDela))).get(up(it.sku));\n          if (d2) { extra.push(Object.assign(daVizinha(d2), { contraparte: true })); la.add(up(it.sku)); }\n        }\n",
    "para": ""
   },
   {
@@ -879,8 +879,8 @@
   {
    "nome": "c44 o kit da outra entra",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      if (it && it.sku && it.kit !== true && String(it.sku).toUpperCase() === k) return linhaDoIndice(chave, it);",
-   "para": "      if (it && it.sku && String(it.sku).toUpperCase() === k) return linhaDoIndice(chave, it);"
+   "de": "      if (!it || !it.sku || it.kit === true) continue;",
+   "para": "      if (!it || !it.sku) continue;"
   }
  ]
 }
