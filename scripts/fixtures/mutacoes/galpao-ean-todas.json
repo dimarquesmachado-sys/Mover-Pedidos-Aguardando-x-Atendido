@@ -1,0 +1,147 @@
+{
+ "origem": "O EAN do Bling de agora em todas as posições e no Contei (07/12, v121 — o dono: “Só tem q checar atualizar pra nao conflitar depois na venda no checkout”; o “Contei” aceita o código que o Bling disser)",
+ "testes": [
+  "scripts/teste-wms-ean-bling.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 as outras posições ficam com o EAN de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      for (const end of Object.keys(d.itens)) { const it = d.itens[end][k]; if (it) it.ean = eanNovo; }\n",
+   "para": ""
+  },
+  {
+   "nome": "e2 o contado zero fica com o de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (d.zerados[k]) d.zerados[k].ean = eanNovo;\n",
+   "para": ""
+  },
+  {
+   "nome": "e3 o ean de sempre muda todas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "String(o.produto.ean_bling == null ? '' : o.produto.ean_bling).trim()) ? String(o.produto.ean_bling).trim()",
+   "para": "String(o.produto.ean == null ? '' : o.produto.ean).trim()) ? String(o.produto.ean).trim()"
+  },
+  {
+   "nome": "e4 a nota de entrada muda todas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o.produto && !o[ENT] && /^",
+   "para": "o.produto && /^"
+  },
+  {
+   "nome": "e6 qualquer texto vira EAN",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "/^\\d{8,14}$/.test(String(o.produto.ean_bling",
+   "para": "/./.test(String(o.produto.ean_bling"
+  },
+  {
+   "nome": "e7 o EAN com espaço",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "? String(o.produto.ean_bling).trim() : null;",
+   "para": "? String(o.produto.ean_bling) : null;"
+  },
+  {
+   "nome": "e8 os outros produtos da posição também",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const it = d.itens[end][k]; if (it) it.ean = eanNovo; }",
+   "para": "for (const kk of Object.keys(d.itens[end])) d.itens[end][kk].ean = eanNovo; }"
+  },
+  {
+   "nome": "s1 o Contei não pergunta ao Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (/^\\d{7,}$/.test(v) && typeof p.ean_bling !== 'string' && p.sku) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "s3 a resposta velha escreve em outra posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ok) => { if (vez !== vezTela) return; if (ok)",
+   "para": "(ok) => { if (ok)"
+  },
+  {
+   "nome": "s4 sem resposta do Bling, calado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      q.value = ''; aviso(m, '⚠️ esse código de barras não é o deste produto aqui, e não deu pra conferir no Bling agora",
+   "para": "      return; q.value = ''; aviso(m, '⚠️ esse código de barras não é o deste produto aqui, e não deu pra conferir no Bling agora"
+  },
+  {
+   "nome": "s5 o Contei sem o EAN do Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign(x.ean_bling ? { produto: { ean_bling: x.ean_bling } } : {}, { codigo: cod, sku: x.sku, qtd }",
+   "para": "Object.assign({ codigo: cod, sku: x.sku, qtd }"
+  },
+  {
+   "nome": "s6 o lançar sem o EAN do Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "produto.ean_bling ? { ean_bling: produto.ean_bling } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "s7 o Contei manda o EAN sem saber",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.ean_bling ? { produto: { ean_bling: x.ean_bling } } : {}",
+   "para": "{ produto: { ean_bling: x.ean_bling } }"
+  },
+  {
+   "nome": "m1 o EAN de agora com o detalhe guardado",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "'/buscar-produto?vizinha=1&sku=1&fresco=1&q='",
+   "para": "'/buscar-produto?vizinha=1&sku=1&q='"
+  },
+  {
+   "nome": "m2 o EAN de agora procura o SKU como EAN",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "'/buscar-produto?vizinha=1&sku=1&fresco=1&q='",
+   "para": "'/buscar-produto?vizinha=1&fresco=1&q='"
+  },
+  {
+   "nome": "m3 o EAN de agora sem a dona",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "(p.empresa ? '&empresa=' + encodeURIComponent(p.empresa) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m4 outro SKU vale",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && ",
+   "para": ""
+  },
+  {
+   "nome": "m5 outra dona vale",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "String(x.empresa || '') === String(p.empresa || '') &&",
+   "para": ""
+  },
+  {
+   "nome": "m6 sem o EAN na resposta vira sem EAN",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "typeof x.ean_bling === 'string' ? x.ean_bling : null;",
+   "para": "x.ean_bling || '';"
+  },
+  {
+   "nome": "m7 a rota fora vira sem EAN",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "}, function () { return null; });",
+   "para": "}, function () { return ''; });"
+  },
+  {
+   "nome": "m8 pergunta duas vezes",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "    if (p.conferindo) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "m9 a pergunta fica presa",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "p.conferindo = false; if (e != null)",
+   "para": "if (e != null)"
+  },
+  {
+   "nome": "m10 o não sei fica guardado",
+   "arquivo": "lib/checkout/painel/ean-bling-galpao.js",
+   "de": "if (e != null) p.ean_bling = e; depois(e != null);",
+   "para": "p.ean_bling = e; depois(e != null);"
+  }
+ ]
+}

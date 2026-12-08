@@ -944,7 +944,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   assert.deepStrictEqual([c.q.value, c.salvou()], ['1', 0], 'bipe do SKU com letra');
   c = campo('12', prod);
   assert.deepStrictEqual([c.q.value, c.salvou()], ['12', 1], 'número digitado lança');
-  c = campo('7899999999999', prod);
+  /* (07/12, v121: o produto sem o EAN do Bling — o da posição — pergunta ao Bling o de agora antes: scripts/teste-galpao-inventario.js;
+     com o EAN do Bling já sabido, o código de outro produto dá o erro na hora) */
+  c = campo('7899999999999', Object.assign({ ean_bling: prod.ean }, prod));
   assert.deepStrictEqual([c.q.value, c.m.className, c.salvou()], ['', 'msg erro', 0], 'código de outro produto não vira quantidade');
   c = campo('12a', prod);
   assert.deepStrictEqual([c.m.className, c.salvou()], ['msg erro', 0]);
@@ -961,7 +963,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   assert.deepStrictEqual([c.q.value, /etiqueta de uma posição/.test(c.m.textContent), c.salvou()], ['7', true, 0]);
   /* (06/12) o som do bipe na quantidade: o bipe que somou, o lido; o código de outro produto, a etiqueta e o que não é número, o com
      erro; o número digitado que lança (e o "mil ou mais?"), nenhum */
-  { const som = (v) => { SONS.length = 0; campo(v, prod); return SONS.slice(); };
+  { const som = (v) => { SONS.length = 0; campo(v, Object.assign({ ean_bling: prod.ean }, prod)); return SONS.slice(); };   /* (v121: com o EAN do Bling já sabido — sem, pergunta ao Bling antes) */
     assert.deepStrictEqual([som('7891234567895'), som('4' + '7891234567895'), som('abc-1')], [[true], [true], [true]], 'somou: o lido');
     assert.deepStrictEqual([som('7899999999999'), som('12a'), som('5LOC-A-03-02-01'), som('x7891234567895')], [[false], [false], [false], [false]], 'não somou: o com erro');
     assert.deepStrictEqual([som('12'), som('1500')], [[], []], 'o número digitado: nenhum'); }
