@@ -1251,6 +1251,19 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     rede = true; ped.length = 0; SONS.length = 0; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
     assert.strictEqual(elems.msgAdd.textContent, '⚠️ nada encontrado p/ "7890000000002"', 'com rede, o não achado é dito como sempre');
     assert.deepStrictEqual(SONS, [false], '(06/12) o não achado: o com erro');
+    /* (v125, Codex #1193) A BUSCA PELO NOME COM O PAR DA OUTRA EMPRESA: o par (`contraparte` — o mesmo SKU lá, com outro nome) não
+       tira o lugar de quem casou. 25 "Parafuso" daqui e o par de cada um na GOOD ("Arruela", que vem antes na ordem): a tela mostra
+       os 20 primeiros que casaram e o par de cada um — antes, os 20 primeiros da lista eram só as Arruelas */
+    { const _rf = respostaFetch, nn = (i) => String(i).padStart(2, '0');
+      const casou = Array.from({ length: 25 }, (_, i) => ({ sku: 'P-' + nn(i + 1), nome: 'Parafuso ' + nn(i + 1) }));
+      const par = casou.map((x) => ({ sku: x.sku, nome: 'Arruela ' + x.sku.slice(2), empresa: 'good', empresa_nome: 'GOOD', contraparte: true }));
+      respostaFetch = async (u, o) => (/\/buscar-produto-nome\?/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, itens: par.concat(casou) }) } : _rf(u, o));
+      elems.fAdd.value = 'parafuso'; await F.buscarProduto(); await espera();
+      const vis = elems.escolha.resultados || [];
+      assert.deepStrictEqual([vis.filter((x) => !x.contraparte).map((x) => x.sku), vis.filter((x) => x.contraparte).map((x) => x.sku), elems.nAdd.textContent],
+        [casou.slice(0, 20).map((x) => x.sku), casou.slice(0, 20).map((x) => x.sku), '50 resultados'], 'os 20 que casaram e o par de cada um');
+      assert.deepStrictEqual(vis.slice(0, 4).map((x) => x.nome), ['Parafuso 01', 'Arruela 01', 'Parafuso 02', 'Arruela 02'], 'quem casou primeiro, o par logo embaixo');
+      respostaFetch = _rf; }
     /* (06/12) a posição bipada no campo do produto abre — o som dela; a que não está cadastrada, o com erro */
     { const _rf = respostaFetch;
       respostaFetch = async (u, o) => (/\/localizacao-ver\?/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, endereco: null, codigo: 'A-09-09-09' }) } : _rf(u, o));

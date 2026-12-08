@@ -464,6 +464,22 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=(girassol)'); assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.id, x.ean]), doisIguais, 'o nome só da Girassol: os dois');
   r = await cd.pedir('/buscar-produto-nome?vizinha=1&q=(girassol)');
   assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.empresa_nome]), [['IGUAL', 'Produto igual (Girassol)', 'girassol', 'Girassol'], ['IGUAL', 'Produto igual (GOOD)', undefined, undefined]], 'da GOOD: o da Girassol com o nome dela');
+  /* (Codex #1193) o par que veio só pelo SKU vem marcado (`contraparte`): a tela mostra junto de quem casou, sem tirar o lugar dele */
+  { const marca = async (q) => (await cg.pedir('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q))).itens.map((x) => [x.nome, x.contraparte === true]);
+    assert.deepStrictEqual(await marca('produto igual'), [['Produto igual (Girassol)', false], ['Produto igual (GOOD)', false]], 'os dois casaram: nenhum é par');
+    assert.deepStrictEqual(await marca('(good)'), [['Produto igual (Girassol)', true], ['Produto igual (GOOD)', false]], 'o daqui veio pelo SKU');
+    assert.deepStrictEqual(await marca('(girassol)'), [['Produto igual (Girassol)', false], ['Produto igual (GOOD)', true]], 'o da vizinha veio pelo SKU'); }
+  /* (Codex #1193) o par se acha por um mapa por SKU, uma vez por busca — não varrendo o índice inteiro a cada resultado (com 5 mil
+     produtos em cada empresa e um nome comum, a busca levava ~11 s e segurava o servidor) */
+  { const ig = V.de('girassol').catalogo.indice(), id2 = V.de('good').catalogo.indice(), N = 5000, k = (i) => 'sku:PERF-' + i;
+    for (let i = 0; i < N; i++) { ig[k(i)] = { id: 10000 + i, sku: 'PERF-' + i, nome: 'Perfil comum ' + i }; id2[k(i)] = { id: 20000 + i, sku: 'PERF-' + i, nome: 'Outro nome ' + i }; }
+    try {
+      for (const q of ['perfil comum', 'outro nome']) {   /* (os dois sentidos: o que casou numa e o par na outra, e o contrário) */
+        const t0 = Date.now(); r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q) + '&limite=20'); const levou = Date.now() - t0;
+        assert.deepStrictEqual([r.total, r.itens.length], [2 * N, 20], q + ': os 5 mil que casaram e o par de cada um');
+        assert.ok(levou < 2000, q + ': a busca com 5 mil de cada lado tem que ser rápida — levou ' + levou + ' ms');
+      }
+    } finally { for (let i = 0; i < N; i++) { delete ig[k(i)]; delete id2[k(i)]; } } }
   /* o mesmo NOME e SKU nas duas (as duas cadastraram igual), em partes: a dona desempata (a desta empresa antes) — o cursor da dona
      não pula nem repete o segundo; e o kit da outra com o mesmo SKU não entra (como na busca por nome) */
   { const idxGira = V.de('good').catalogo.indice(), idxGood = V.de('girassol').catalogo.indice();
