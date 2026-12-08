@@ -1,0 +1,20 @@
+{
+ "origem": "2ª revisão do GPT, 08/12/2026 — uuid < 11.1.1 (GHSA-w5hq-g745-h8pq) via googleapis e node-cron",
+ "testes": [
+  "scripts/teste-deps-uuid.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o lock volta pro uuid 9",
+   "arquivo": "package-lock.json",
+   "de": "\"version\": \"11.1.1\",\n      \"resolved\": \"https://registry.npmjs.org/uuid/-/uuid-11.1.1.tgz\"",
+   "para": "\"version\": \"9.0.1\",\n      \"resolved\": \"https://registry.npmjs.org/uuid/-/uuid-9.0.1.tgz\""
+  },
+  {
+   "nome": "d2 sem o overrides",
+   "arquivo": "package.json",
+   "de": ",\n  \"overrides\": {\n    \"uuid\": \"^11.1.1\"\n  }",
+   "para": ""
+  }
+ ]
+}
