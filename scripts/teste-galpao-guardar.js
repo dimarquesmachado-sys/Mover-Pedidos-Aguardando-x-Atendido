@@ -584,6 +584,34 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     abaB.clicar({ acao: 'guardar', id: '12', i: '0' });
     abaB.clicar({ acao: 'gu-ok' }); await folga();
     assert.deepStrictEqual([abaB.posts()[abaB.posts().length - 1].corpo.envio, salvo('12|0')], [envE, null], 'a B manda a mesma tentativa (o mesmo envio) e ela sai');
+    /* (Codex #1185) a B com o quadro do MESMO produto aberto ANTES da A mandar: o ✓ dela não manda outro código — o quadro passa a ser
+       a tentativa da A (e espera o ✓ de novo); a mesma coisa com outra quantidade */
+    for (const qtdB of ['8', '8x']) {
+      const A2 = montar(rotas3, armazem), B2 = montar(rotas3, armazem); await folga();
+      for (const aba of [A2, B2]) { aba.clicar({ acao: 'guardar', id: '12', i: '0' }); aba.el('fGuPos').value = 'B-02-01-01'; aba.enter('fGuPos'); await folga(); }
+      perder = true;
+      A2.el('fGuQtd').value = '8'; A2.clicar({ acao: 'gu-ok' }); await folga();
+      const envF = A2.posts()[0].corpo.envio, nB = B2.posts().length;
+      B2.el('fGuQtd').value = qtdB === '8x' ? '9' : '8'; B2.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([B2.posts().length, B2.el('fGuQtd').value, B2.el('fGuQtd').readOnly, B2.el('guOutra').hidden, /^⚠️ 8 em B-02-01-01 ficou sem resposta/.test(B2.el('msgGuardar').textContent), salvo('12|0').envio],
+        [nB, '8', true, true, true, envF], 'a B: nada foi, o quadro dela é a tentativa da A (' + qtdB + ')');
+      perder = false;
+      B2.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([B2.posts()[nB].corpo.envio, B2.posts()[nB].corpo.qtd, salvo('12|0')], [envF, 8, null], 'o ✓ de novo: o código da A');
+    }
+    /* (Codex #1185) sem resposta e depois a PESSOA NA POSIÇÃO (409 ocupada — decidiu: nada foi): o quadro destrava junto com a pergunta */
+    t = montar(rotas, armazem); await folga();
+    t.clicar({ acao: 'guardar', id: '12', i: '0' });
+    t.el('fGuPos').value = 'B-02-01-01'; t.enter('fGuPos'); await folga();
+    decide = () => { throw new Error('Failed to fetch'); };
+    t.el('fGuQtd').value = '2'; t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.el('fGuQtd').readOnly, t.el('guOutra').hidden], [true, true], 'sem resposta: travado');
+    decide = () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'B-02-01-01', quem: 'joao', empresa: 'gira' }], erro: 'B-02-01-01 está com joao — …' });
+    t.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([t.el('guPergunta').hidden, t.el('fGuQtd').readOnly, t.el('guOutra').hidden, salvo('12|0')], [false, false, false, null], 'a pessoa na posição: a pergunta, e o quadro destravado');
+    t.clicar({ acao: 'gu-esperar' });
+    assert.deepStrictEqual([t.el('fGuQtd').readOnly, t.el('guOutra').hidden], [false, false], 'o Esperar: continua destravado (dá pra escolher outra posição)');
+    decide = null;
   }
   /* tudo guardado ou fora: "nada a guardar"; as seções continuam */
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS().slice(1), atualizado_em: EM, atualizando: false, leitura: null }) });

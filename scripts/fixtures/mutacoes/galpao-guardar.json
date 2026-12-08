@@ -589,8 +589,26 @@
   {
    "nome": "t10 outra quantidade vai com a tentativa sem resposta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (pd && (pd.pos !== g0.pos || pd.qtd !== n)) {",
+   "de": "  if (pd && (pd.envio !== g0.envio || pd.pos !== g0.pos || pd.qtd !== n)) {",
    "para": "  if (false) {"
+  },
+  {
+   "nome": "t29 a outra aba manda outro código",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (pd && (pd.envio !== g0.envio || pd.pos !== g0.pos",
+   "para": "  if (pd && (pd.pos !== g0.pos"
+  },
+  {
+   "nome": "t30 a pessoa na posição deixa o quadro travado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      mostrarGuardar();   /* (Codex #1185: a recusa decidiu",
+   "para": "      void 0;   /* (Codex #1185: a recusa decidiu"
+  },
+  {
+   "nome": "t31 a tentativa de outra aba não muda o quadro",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    Object.assign(g0, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });\n",
+   "para": ""
   },
   {
    "nome": "t11 a conta da tela barra a tentativa",
@@ -673,8 +691,8 @@
   {
    "nome": "t24 a outra quantidade não volta pra da tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "{ $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd)",
-   "para": "{ dizer(avisoPend(pd)"
+   "de": "    mostrarGuardar(); $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd)",
+   "para": "    mostrarGuardar(); dizer(avisoPend(pd)"
   },
   {
    "nome": "t25 a nota que não vem sem o sinal",

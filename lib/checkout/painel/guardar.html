@@ -359,7 +359,12 @@ async function guEnviar(tirarPessoa){
   const v = String($('fGuQtd').value || '').trim();
   if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('digite quantas peças de ' + gu.sku + ' você pôs em ' + gu.pos + ' (pelo menos 1)', 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
   const g0 = gu, n = Number(v), kp = kPend(g0.nota, g0.i), pd = lerPend(kp);
-  if (pd && (pd.pos !== g0.pos || pd.qtd !== n)) { $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar'); return; }
+  /* (Codex #1185) a tentativa sem resposta deste produto que NÃO é a deste quadro (outra aba, ou o quadro aberto antes dela) — ou
+     outra posição/quantidade: o quadro passa a ser ela (a posição, a quantidade, o código) e espera o ✓ de novo; nada vai agora */
+  if (pd && (pd.envio !== g0.envio || pd.pos !== g0.pos || pd.qtd !== n)) {
+    Object.assign(g0, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });
+    mostrarGuardar(); $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar'); return;
+  }
   if (!pd && n > g0.falta) { dizer('desta nota faltam guardar ' + num(g0.falta) + ' de ' + g0.sku + ' — não ' + num(n), 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
   /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
      soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
@@ -386,6 +391,7 @@ async function guEnviar(tirarPessoa){
     if (gu !== g0) return;
     if (Array.isArray(j.ocupada) && j.ocupada.length) {   /* (a posição com outra pessoa contando no Mapeamento: pergunta, como na separação) */
       g0.tirar = j.ocupada;
+      mostrarGuardar();   /* (Codex #1185: a recusa decidiu — a tentativa saiu, o quadro destrava) */
       $('guPergunta').innerHTML = '👤 <b>' + esc(j.ocupada.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + '</b> agora (contando no Mapeamento). Guardar aqui muda a contagem ' + (j.ocupada.length === 1 ? 'dele' : 'deles') + '.' +
         '<div class="botoes"><button type="button" class="principal" data-acao="gu-tirar">Tirar ' + (j.ocupada.length === 1 ? 'ele' : 'eles') + ' da posição e guardar</button><button type="button" data-acao="gu-esperar">Esperar</button></div>';
       $('guPergunta').hidden = false;
