@@ -7,8 +7,44 @@
   {
    "nome": "k1 o código que não confere não pergunta ao Bling",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "} else if(!jaNoBling && eanTalvezTrocado(code)){",
+   "de": "} else if(!doBling && eanTalvezTrocado(code, q)){",
    "para": "} else if(false){"
+  },
+  {
+   "nome": "k20 o bipe que volta do Bling com a Qtd de agora",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "let q = doBling ? doBling.q : parseInt(",
+   "para": "let q = parseInt("
+  },
+  {
+   "nome": "k21 o campo que mudou volta pra 1",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(qi && (!doBling || qi.value===doBling.campo)) qi.value='1';",
+   "para": "if(qi) qi.value='1';"
+  },
+  {
+   "nome": "k22 o campo que não mudou fica",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(qi && (!doBling || qi.value===doBling.campo)) qi.value='1';",
+   "para": "if(qi && !doBling) qi.value='1';"
+  },
+  {
+   "nome": "k23 a peça não mostra o EAN de agora",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "        renderItens();   /* (Codex #1183",
+   "para": "        /* (Codex #1183"
+  },
+  {
+   "nome": "k24 o SKU perguntado em maiúscula",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "skus.set(normSku(x.sku), String(x.sku).trim());",
+   "para": "skus.set(normSku(x.sku), normSku(x.sku));"
+  },
+  {
+   "nome": "k25 a quantidade do bipe perdida",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "    onScan(code, { q, campo });",
+   "para": "    onScan(code, { q: 0, campo });"
   },
   {
    "nome": "k3 qualquer texto pergunta",
@@ -71,6 +107,12 @@
    "para": "for(const x of [ped.unidades.find(y=> normSku(y.sku)===s)]) if(x){"
   },
   {
+   "nome": "k26 o mesmo SKU pergunta duas vezes",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "if(!skus.has(normSku(x.sku))) skus.set(",
+   "para": "skus.set("
+  },
+  {
    "nome": "k13 pergunta o resto depois de achar",
    "arquivo": "lib/checkout/painel/painel-ean-bling.js",
    "de": "        if(p.ean_bling===code) break;\n",
@@ -85,7 +127,7 @@
   {
    "nome": "k15 não confere de novo depois de perguntar",
    "arquivo": "lib/checkout/painel/painel-ean-bling.js",
-   "de": "    onScan(code, true);   /* (o pedido é o mesmo",
+   "de": "    onScan(code, { q, campo });   /* (o pedido é o mesmo",
    "para": "    /* (o pedido é o mesmo"
   },
   {

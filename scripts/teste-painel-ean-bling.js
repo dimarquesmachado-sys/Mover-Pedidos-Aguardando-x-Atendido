@@ -31,15 +31,15 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
   assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
   /* o onScan e as peças de que ele precisa, do painel montado (dois marcadores cada) */
   const corta = (ini, fim) => { const i = h.indexOf(ini), f = h.indexOf(fim, i); assert.ok(i >= 0 && f > i, 'marcadores: ' + ini); return h.slice(i, f); };
-  const onScan = corta('function onScan(code, jaNoBling){', '\nasync function imprimirAtual(');
+  const onScan = corta('function onScan(code, doBling){', '\nasync function imprimirAtual(');
   const linha = (ini) => corta(ini, '\n');
   const trecho = corta('let conferindoEanPedido = null;', '\n  return true;\n}\n') + '\n  return true;\n}\n';
 
   /* ═══ B — o bipe ═══ */
-  const sons = [], avisos = [], pedidos = [];
-  let responde = () => null;
-  const cx = { beep: (b) => sons.push(b), toast: (t) => avisos.push(t), renderItens() {}, modalAberto: () => false, setTimeout: () => 0,
-    $: () => null, api: async (u) => { pedidos.push(u); const r = await responde(u); if (r instanceof Error) throw r; return r; } };
+  const sons = [], avisos = [], pedidos = [], campos = { qtdConf: { value: '1' } };
+  let responde = () => null, desenhos = 0;
+  const cx = { beep: (b) => sons.push(b), toast: (t) => avisos.push(t), renderItens() { desenhos++; }, modalAberto: () => false, setTimeout: () => 0,
+    $: (id) => campos[id] || null, api: async (u) => { pedidos.push(u); const r = await responde(u); if (r instanceof Error) throw r; return r; } };
   vm.createContext(cx);
   vm.runInContext('var pedidoAtual = null;\n' + linha('const normSku = s =>') + '\n' + linha('const norm = c =>') + '\n' + onScan + '\n' + trecho, cx);
   const un = (sku, ean, qtd) => ({ sku, ean, qtd: qtd || 1, bipado: 0 });
@@ -109,6 +109,22 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
   assert.deepStrictEqual([pedidos.length, sons, avisos.slice(-1)[0]], [1, [false], '⏳ conferindo um código no Bling — bipe de novo em seguida']);
   solta(); await folga();
   assert.deepStrictEqual([p.unidades[0].bipado, sons], [1, [false, true]]);
+  /* (Codex #1183) a QUANTIDADE é a do bipe: a Qtd que mudar enquanto o Bling responde é do próximo bipe (e fica no campo) */
+  p = pedido(un('KJDD-E-076-GOLD', VELHO, 20)); responde = () => new Promise((ok) => { solta = () => ok(prod('KJDD-E-076-GOLD', NOVO)); });
+  campos.qtdConf.value = '3'; cx.onScan(NOVO); await folga();
+  campos.qtdConf.value = '10'; solta(); await folga();
+  assert.deepStrictEqual([p.unidades[0].bipado, campos.qtdConf.value], [3, '10'], 'os 3 do bipe; o 10 fica pro próximo');
+  p = pedido(un('KJDD-E-076-GOLD', VELHO, 20)); campos.qtdConf.value = '3'; cx.onScan(NOVO); await folga(); solta(); await folga();
+  assert.deepStrictEqual([p.unidades[0].bipado, campos.qtdConf.value], [3, '1'], 'o campo que não mudou volta pra 1, como sempre');
+  campos.qtdConf.value = '1';
+  /* (Codex #1183) a peça mostra o EAN de agora — também quando o bipe não confere */
+  p = pedido(un('KJDD-E-076-GOLD', VELHO)); responde = () => prod('KJDD-E-076-GOLD', '7890000000035'); desenhos = 0;
+  await bipa(NOVO);
+  assert.deepStrictEqual([p.unidades[0].ean, p.unidades[0].bipado, desenhos > 0], ['7890000000035', 0, true], 'redesenhou com o de agora');
+  /* (Codex #1183) o SKU perguntado com a grafia do pedido (o `?codigo=` do Bling diferencia maiúscula) */
+  p = pedido(un('10-AE-8F-125mm-g60', VELHO)); responde = () => prod('10-AE-8F-125mm-g60', NOVO);
+  await bipa(NOVO);
+  assert.deepStrictEqual([pedidos, p.unidades[0].bipado], [[marca.PREFIXO + '/buscar-produto?sku=1&fresco=1&q=10-AE-8F-125mm-g60'], 1]);
   /* o pedido que mudou no meio: a resposta não mexe no novo, nem bipa */
   p = pedido(un('KJDD-E-076-GOLD', VELHO)); responde = () => new Promise((ok) => { solta = () => ok(prod('KJDD-E-076-GOLD', NOVO)); });
   cx.onScan(NOVO); await folga();
