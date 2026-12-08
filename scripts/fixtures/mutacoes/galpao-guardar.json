@@ -601,7 +601,7 @@
   {
    "nome": "t12 outra posição com a tentativa sem resposta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  else if (a === 'gu-outra' && gu && !ocupado && pendentes[kPend(gu.nota, gu.i)]) dizer(",
+   "de": "  else if (a === 'gu-outra' && gu && !ocupado && lerPend(kPend(gu.nota, gu.i))) dizer(",
    "para": "  else if (false) dizer("
   },
   {
@@ -619,20 +619,20 @@
   {
    "nome": "t15 recarregar esquece a tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "x.qtd > 0) pendentes[k] = { envio: x.envio, pos: x.pos, qtd: x.qtd }; }",
-   "para": "x.qtd > 0) void 0; }"
+   "de": "x = v == null ? pendMem[k] : JSON.parse(v);",
+   "para": "x = pendMem[k];"
   },
   {
    "nome": "t16 o navegador não guarda a tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  try { localStorage.setItem(PEND_K, JSON.stringify(pendentes)); } catch (e) {",
-   "para": "  try { void 0; } catch (e) {"
+   "de": "if (x) localStorage.setItem(chaveP(k), JSON.stringify(x)); else",
+   "para": "if (x) void 0; else"
   },
   {
    "nome": "t17 o código fora do formato volta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && ",
-   "para": "if (x && "
+   "de": "return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && ",
+   "para": "return x && "
   },
   {
    "nome": "t18 a posição vazia volta",
@@ -643,14 +643,14 @@
   {
    "nome": "t19 a quantidade quebrada volta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": " && Number.isInteger(x.qtd) && x.qtd > 0)",
-   "para": " && x.qtd !== 0)"
+   "de": " && Number.isInteger(x.qtd) && x.qtd > 0 ? ",
+   "para": " && x.qtd !== 0 ? "
   },
   {
    "nome": "t20 a quantidade zero volta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": " && Number.isInteger(x.qtd) && x.qtd > 0)",
-   "para": " && Number.isInteger(x.qtd))"
+   "de": " && Number.isInteger(x.qtd) && x.qtd > 0 ? ",
+   "para": " && Number.isInteger(x.qtd) ? "
   },
   {
    "nome": "t21 abrir de novo sem dizer da tentativa",
@@ -685,8 +685,20 @@
   {
    "nome": "t26 outra empresa, a mesma tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "const PEND_K = 'gbkp_guardar_pendentes' + MOD;",
-   "para": "const PEND_K = 'gbkp_guardar_pendentes';"
+   "de": "const PEND_K = 'gbkp_guardar_pendente' + MOD + '|';",
+   "para": "const PEND_K = 'gbkp_guardar_pendente|';"
+  },
+  {
+   "nome": "t27 uma chave só pra todas as tentativas (a outra aba apaga)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const chaveP = (k) => PEND_K + k;",
+   "para": "const chaveP = (k) => PEND_K;"
+  },
+  {
+   "nome": "t28 a resposta não apaga do navegador",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "else localStorage.removeItem(chaveP(k));",
+   "para": "else void 0;"
   }
  ]
 }
