@@ -135,7 +135,15 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   separacaoDoPedido): cada produto do pedido pego pelas listas — as peças iguais servem a quem precisa, e as dos finalizados
   saíram com eles; a quantidade quebrada e o sem SKU, não. Fora da trava: o pedido que já estava na fila quando ela chegou, o
   Full do ML e o liberado pelo admin, com o motivo (a saída escolhida: só admin). Travado: o quadro diz o que falta e manda pro
-  📍 Pela posição.
+  📍 Pela posição. (v124, revisão de 08/12) O que o pedido precisa é o de AGORA (o cache dele): o pedido que mudou depois da
+  lista trava com "o pedido mudou", e a próxima lista leva a diferença (com o EAN do pedido). A peça a mais não sai das que foram
+  separadas pros outros pedidos do mesmo produto, nem sobrando: só a lista da diferença libera (Codex #1188) — e, com ela criada, o
+  pedido que cresceu espera a diferença ser separada (não usa as peças que os outros pedidos do grupo ainda precisam). Duas encerradas
+  do mesmo pedido (a dele e a da diferença) não somam a precisão dele: vale a maior.
+  📝 Anotado (Codex #1188, 08/12): o pedido que **diminuiu** depois da lista continua precisando do que a lista guardou, como
+  antes da v124. Deixar ele finalizar com menos pede saber o que cada finalizado levou de fato — a conta do grupo, a sobra das
+  encerradas, a aprovação do estoque e o reabrir teriam que usar isso juntos (três rodadas do Codex mostraram os furos de fazer
+  pela metade). Fica pra quando aparecer o caso.
 - 07/12 — **a lista aberta em colunas**: o dono, com um desenho: "fica mais inteligente, visualmente mais fácil de entender, uma
   vez que então agora há uma coluna de Separar e outra de Bipado". As colunas Produto · Separar · Bipado; a posição é o título do
   grupo dos produtos dela (riscada quando tudo dela saiu) e o fora do WMS fica no grupo "Sem posição no WMS", no fim, com o
@@ -218,6 +226,8 @@ voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das lis
   ✅ (v122) o 📥 Guardar sem resposta, fechado e aberto de novo, somava outra vez (o quadro novo nascia com outro envio) ·
   ✅ (v123) duas listas diferentes tirando da mesma 📦 caixa master antes de resolver a caixa aberta — a caixa aberta é de uma
   lista só: a outra não tira o mesmo produto dali (nem caixa inteira) até ela fechar ou a lista dela ser encerrada; a tela
-  dela mostra o 🔒 no produto e não conta o bipe · ⬜ a trava da finalização
-  olhando a composição do pedido da hora da lista (o pedido que mudou depois) · ⬜ a busca pelo nome escondendo o produto da
+  dela mostra o 🔒 no produto e não conta o bipe · ✅ (v124) a trava da finalização olhando a composição do pedido da hora
+  da lista (o pedido que mudou depois) — a trava confere a composição de AGORA (o cache do pedido, o kit nos componentes, só
+  produto e quantidade): a mais, ou o produto que a lista não tem, trava com "o pedido mudou"; a próxima lista criada leva a
+  diferença, e o que já foi separado vale; a menos, continua o da lista (anotado abaixo) · ⬜ a busca pelo nome escondendo o produto da
   vizinha quando o mesmo SKU existe nas duas. Depois deles, o carrinho de picking (passo 7).

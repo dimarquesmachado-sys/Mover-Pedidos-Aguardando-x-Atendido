@@ -311,6 +311,180 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "    if(temNf) abrirAbaImpressao(location.origin+'{{PREFIXO}}/danfe/'+id);",
    "para": "    if(temNf) window.open(location.origin+'{{PREFIXO}}/danfe/'+id, '_blank');"
+  },
+  {
+   "nome": "m1 a trava com o que a lista guardou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const meu = !agora || (hoje && hoje.quebrada) ? daLista : Math.max(daLista, hoje ? hoje.qtd : 0);",
+   "para": "    const meu = daLista;"
+  },
+  {
+   "nome": "m2 o produto quebrado de agora conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const meu = !agora || (hoje && hoje.quebrada) ? daLista",
+   "para": "    const meu = !agora ? daLista"
+  },
+  {
+   "nome": "m4 sem o mudou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "precisa: meu, pego: Math.min(livre, daLista), mudou: true }",
+   "para": "precisa: meu, pego: Math.min(livre, daLista) }"
+  },
+  {
+   "nome": "m5 o produto novo não trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (agora) for (const [k, x] of agora) if (!x.quebrada && x.qtd > 0 && !nasListas.has(k)) falta.push(",
+   "para": "  if (false) for (const [k, x] of agora) if (!x.quebrada && x.qtd > 0 && !nasListas.has(k)) falta.push("
+  },
+  {
+   "nome": "m6 o produto novo quebrado trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!x.quebrada && x.qtd > 0 && !nasListas.has(k)) falta.push(",
+   "para": "if (x.qtd > 0 && !nasListas.has(k)) falta.push("
+  },
+  {
+   "nome": "m7 o sem SKU de agora vira produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!k || k === SEM_SKU) continue;\n    const bruto = Number(it.qtd), q = inteiro(it.qtd);",
+   "para": "    if (!k) continue;\n    const bruto = Number(it.qtd), q = inteiro(it.qtd);"
+  },
+  {
+   "nome": "m9 os produtos das listas não contam",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (pp ? Number(pp[alvo]) > 0 : dele.has(l)) nasListas.add(ln.chave);",
+   "para": "    if (pp ? false : dele.has(l)) nasListas.add(ln.chave);"
+  },
+  {
+   "nome": "m10 a linha quebrada não é da lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  for (const l of validas) for (const ln of l.linhas) {\n    if (!ln || !ln.chave) continue;",
+   "para": "  for (const l of validas) for (const ln of l.linhas) {\n    if (!ln || !ln.chave || ln.fracionada) continue;"
+  },
+  {
+   "nome": "m11 a diferença não entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (dif.length) mudaram.push({ p, pid, dif });",
+   "para": ""
+  },
+  {
+   "nome": "m12 o que veio de encerrada entra pela diferença",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!pid || !ocupados.has(pid) || deSobra.has(pid)) continue;",
+   "para": "      if (!pid || !ocupados.has(pid)) continue;"
+  },
+  {
+   "nome": "m13 a linha quebrada compara",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          if (ln.fracionada && (pp ? Number(pp[pid]) > 0 : temP)) { naoCompara.add(ln.chave); continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "m14 a linha de antes compara",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " else if (temP) naoCompara.add(ln.chave);",
+   "para": ""
+  },
+  {
+   "nome": "m15 o maior vira soma",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "guardado.set(ln.chave, Math.max(guardado.get(ln.chave) || 0, Number(pp[pid])));",
+   "para": "guardado.set(ln.chave, (guardado.get(ln.chave) || 0) + Number(pp[pid]));"
+  },
+  {
+   "nome": "m16 a diferença sem a precisão de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      precisaoInteira(ln, pid, x.qtd);",
+   "para": "      precisaoInteira(ln, pid, a);"
+  },
+  {
+   "nome": "m17 o pedido que mudou fora da lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    for (const { p, pid } of mudaram) if (!doPed.some((q) => q.id === pid)) doPed.push(",
+   "para": "    for (const { p, pid } of []) if (!doPed.some((q) => q.id === pid)) doPed.push("
+  },
+  {
+   "nome": "m18 só a diferença dá vazio",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!sobras.length && !mudaram.length) return { ok: false, vazio: true",
+   "para": "!sobras.length) return { ok: false, vazio: true"
+  },
+  {
+   "nome": "m19 a trava sem a composição do cache",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "snap ? itensDoPedido(snap) : null);",
+   "para": "null);"
+  },
+  {
+   "nome": "m20 a finalização sem o aviso do mudou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(r.falta.some((x) => x.mudou) ? ' — o pedido mudou depois da lista: crie uma lista nova no 📍 Pela posição (a diferença entra nela)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m21 o kit sem os componentes",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "    if (it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) {\n      for (const c of it.componentes) add(c.sku, c.ean, c.descricao, c.qtd);\n    } else { add(it.sku, it.ean, it.descricao, it.qtd); }\n  }\n  return r;",
+   "para": "    add(it.sku, it.ean, it.descricao, it.qtd);\n  }\n  return r;"
+  },
+  {
+   "nome": "m22 o quadro sem o mudou",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "(x.mudou ? ' <b>· o pedido mudou</b>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m23 o quadro sem o aviso de criar lista",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "(falta.some((x) => x.mudou) ? 'O pedido mudou depois da lista de separação:",
+   "para": "(false ? 'O pedido mudou depois da lista de separação:"
+  },
+  {
+   "nome": "m24 a peça a mais sai das do grupo (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (meu > daLista) falta.push({ sku: ln0.sku,",
+   "para": "    if (meu > daLista && meu > livre) falta.push({ sku: ln0.sku,"
+  },
+  {
+   "nome": "m25 o pego do que mudou conta as do grupo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pego: Math.min(livre, daLista), mudou: true }",
+   "para": "pego: livre, mudou: true }"
+  },
+  {
+   "nome": "m26 a diferença sem o EAN do pedido (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!ln.descricao && x.descricao) ln.descricao = String(x.descricao).slice(0, 200);\n      if (!ln.ean && x.ean) ln.ean = x.ean;\n",
+   "para": "      if (!ln.descricao && x.descricao) ln.descricao = String(x.descricao).slice(0, 200);\n"
+  },
+  {
+   "nome": "m27 a composição sem o EAN",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!x.ean && it.ean) x.ean = String(it.ean).slice(0, 20);\n",
+   "para": ""
+  },
+  {
+   "nome": "m28 duas encerradas somam a precisão (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.por_pedido[id] = Math.max(ln.por_pedido[id] || 0, q); };",
+   "para": "ln.por_pedido[id] = (ln.por_pedido[id] || 0) + q; };"
+  },
+  {
+   "nome": "m29 a menos libera com o de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.max(daLista, hoje ? hoje.qtd : 0);   /* (a menos: o da lista) */",
+   "para": "(hoje ? hoje.qtd : 0);   /* (a menos: o da lista) */"
+  },
+  {
+   "nome": "m30 o que cresceu usa as peças dos outros (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (cresceu) for (const pid of Object.keys(precisa)) if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];\n",
+   "para": ""
+  },
+  {
+   "nome": "m31 o finalizado conta como ainda precisando",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];",
+   "para": "if (pid !== alvo) deles += precisa[pid];"
   }
  ]
 }
