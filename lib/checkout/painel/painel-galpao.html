@@ -1948,18 +1948,18 @@ function manualUnit(id){ if(!souAdmin()) return; const u=pedidoAtual.unidades.fi
 
 function modalAberto(){ const md=$('modal'); return md && md.classList.contains('show'); }
 
-function onScan(code){
+function onScan(code, doBling){   /* (07/12: `doBling` = { q, campo } — o bipe conferido com o EAN de agora no Bling, com a quantidade DELE: painel-ean-bling.js) */
   if(modalAberto()) return;            // ignora bipada com o modal aberto
   code = norm(code);
   if(!code || !pedidoAtual) return;
-  let q = parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;
+  let q = doBling ? doBling.q : parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;
   let u = pedidoAtual.unidades.find(x=> x.ean && norm(x.ean)===code && x.bipado<x.qtd);
   if(!u) u = pedidoAtual.unidades.find(x=> x.sku && norm(x.sku).toUpperCase()===code.toUpperCase() && x.bipado<x.qtd);
   if(u){
     const add = Math.min(q, u.qtd - u.bipado);
     u.bipado += add; beep(true); renderItens();
-    const qi=$('qtdConf'); if(qi) qi.value='1';
-  } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }
+    const qi=$('qtdConf'); if(qi && (!doBling || qi.value===doBling.campo)) qi.value='1';   /* (07/12: o campo que mudou enquanto o Bling respondia é do próximo bipe) */
+  } else if(!doBling && eanTalvezTrocado(code, q)){ /* (o EAN trocado no Bling depois que o pedido foi baixado: pergunta o de agora) */ } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }
 }
 
 async function imprimirAtual(){ try{ await imprimirEtiqueta(pedidoAtual.bling_id, zplAtual); toast(modoEtiqueta()==='a4'?'📄 etiqueta aberta — imprima pelo navegador':'🖨 etiqueta enviada'); }catch(e){ toast('Falha: '+e.message); } }

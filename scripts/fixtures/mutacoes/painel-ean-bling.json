@@ -1,0 +1,146 @@
+{
+ "origem": "A expedição com o EAN trocado no Bling depois que o pedido foi baixado (07/12 — o dono: “O EAN tem q conversar la com o Bling. Senao pode acabar dando erro depois no checkout offline pra expedir pedido”)",
+ "testes": [
+  "scripts/teste-painel-ean-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o código que não confere não pergunta ao Bling",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "} else if(!doBling && eanTalvezTrocado(code, q)){",
+   "para": "} else if(false){"
+  },
+  {
+   "nome": "k20 o bipe que volta do Bling com a Qtd de agora",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "let q = doBling ? doBling.q : parseInt(",
+   "para": "let q = parseInt("
+  },
+  {
+   "nome": "k21 o campo que mudou volta pra 1",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(qi && (!doBling || qi.value===doBling.campo)) qi.value='1';",
+   "para": "if(qi) qi.value='1';"
+  },
+  {
+   "nome": "k22 o campo que não mudou fica",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(qi && (!doBling || qi.value===doBling.campo)) qi.value='1';",
+   "para": "if(qi && !doBling) qi.value='1';"
+  },
+  {
+   "nome": "k23 a peça não mostra o EAN de agora",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "        renderItens();   /* (Codex #1183",
+   "para": "        /* (Codex #1183"
+  },
+  {
+   "nome": "k24 o SKU perguntado em maiúscula",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "skus.set(normSku(x.sku), String(x.sku).trim());",
+   "para": "skus.set(normSku(x.sku), normSku(x.sku));"
+  },
+  {
+   "nome": "k25 a quantidade do bipe perdida",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "    onScan(code, { q, campo });",
+   "para": "    onScan(code, { q: 0, campo });"
+  },
+  {
+   "nome": "k3 qualquer texto pergunta",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "if(!ped || !/^\\d{8,14}$/.test(code)) return false;",
+   "para": "if(!ped) return false;"
+  },
+  {
+   "nome": "k4 o produto já conferido pergunta de novo",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "x.bipado<x.qtd && !x.eanDeAgora",
+   "para": "x.bipado<x.qtd"
+  },
+  {
+   "nome": "k5 o já bipado pergunta",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "x.sku && x.bipado<x.qtd && !x.eanDeAgora",
+   "para": "x.sku && !x.eanDeAgora"
+  },
+  {
+   "nome": "k6 o bipe no meio pergunta de novo",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "if(conferindoEanPedido){ beep(false);",
+   "para": "if(false){ beep(false);"
+  },
+  {
+   "nome": "k7 sem o detalhe de agora",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "'{{PREFIXO}}/buscar-produto?sku=1&fresco=1&q='",
+   "para": "'{{PREFIXO}}/buscar-produto?sku=1&q='"
+  },
+  {
+   "nome": "k8 o SKU procurado como EAN",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "'{{PREFIXO}}/buscar-produto?sku=1&fresco=1&q='",
+   "para": "'{{PREFIXO}}/buscar-produto?fresco=1&q='"
+  },
+  {
+   "nome": "k9 a resposta mexe no pedido de antes",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "        if(pedidoAtual!==ped) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "k10 outro SKU na resposta vale",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "if(!p || normSku(p.sku)!==s || typeof p.ean_bling!=='string') continue;",
+   "para": "if(!p || typeof p.ean_bling!=='string') continue;"
+  },
+  {
+   "nome": "k11 a resposta sem o EAN vira sem EAN",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": " || typeof p.ean_bling!=='string') continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "k12 só a 1ª peça do SKU",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "for(const x of ped.unidades) if(normSku(x.sku)===s){",
+   "para": "for(const x of [ped.unidades.find(y=> normSku(y.sku)===s)]) if(x){"
+  },
+  {
+   "nome": "k26 o mesmo SKU pergunta duas vezes",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "if(!skus.has(normSku(x.sku))) skus.set(",
+   "para": "skus.set("
+  },
+  {
+   "nome": "k13 pergunta o resto depois de achar",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "        if(p.ean_bling===code) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "k14 a pergunta fica presa",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "    } finally { conferindoEanPedido = null; }",
+   "para": "    } finally { }"
+  },
+  {
+   "nome": "k15 não confere de novo depois de perguntar",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "    onScan(code, { q, campo });   /* (o pedido é o mesmo",
+   "para": "    /* (o pedido é o mesmo"
+  },
+  {
+   "nome": "k17 sem EAN no Bling vira texto vazio",
+   "arquivo": "lib/checkout/painel/painel-ean-bling.js",
+   "de": "x.ean = p.ean_bling || null;",
+   "para": "x.ean = p.ean_bling;"
+  },
+  {
+   "nome": "k19 o trecho fora do painel",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": " +\n  fs.readFileSync(path.join(__dirname, 'painel-ean-bling.js'), 'utf8');",
+   "para": ";"
+  }
+ ]
+}

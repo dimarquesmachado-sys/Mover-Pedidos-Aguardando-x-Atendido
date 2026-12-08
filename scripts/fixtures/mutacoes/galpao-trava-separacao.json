@@ -207,8 +207,8 @@
   {
    "nome": "t34 o trecho nao entra no painel",
    "arquivo": "lib/checkout/painel/painel-galpao.js",
-   "de": "fs.readFileSync(path.join(__dirname, 'painel-separacao-wms.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'painel-trava-separacao.js'), 'utf8');",
-   "para": "fs.readFileSync(path.join(__dirname, 'painel-separacao-wms.js'), 'utf8');"
+   "de": "fs.readFileSync(path.join(__dirname, 'painel-separacao-wms.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'painel-trava-separacao.js'), 'utf8') +\n",
+   "para": "fs.readFileSync(path.join(__dirname, 'painel-separacao-wms.js'), 'utf8') +\n"
   },
   {
    "nome": "t35 a trava nunca chega no conferido",

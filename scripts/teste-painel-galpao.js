@@ -315,6 +315,17 @@ const SEP_WMS = [
    "  const _vol = volumesDoPedido(_id);\n"],
   ["      '<div class=\"mtit\">'+(_bloq?'⚠️ O navegador bloqueou a aba da impressão':'Etiqueta e NF saíram certas?')+'</div>'+\n      '<div class=\"msub\">'+(_bloq?'Toque em <b>🖨 Reimprimir</b> pra abrir a impressão e confira antes de finalizar.':'Confira a impressora/abas. Só finalize se saiu OK — assim, se der problema, o pedido <b>continua na tela</b> e você reimprime sem perder.')+'</div>'+\n",
    "      '<div class=\"mtit\">Etiqueta e NF saíram certas?</div>'+\n      '<div class=\"msub\">Confira a impressora/abas. Só finalize se saiu OK — assim, se der problema, o pedido <b>continua na tela</b> e você reimprime sem perder.</div>'+\n"],
+  /* 07/12 — o EAN trocado no Bling depois que o pedido foi baixado: o código que não confere pergunta o de agora, e o bipe volta com
+     a quantidade DELE (lib/checkout/painel/painel-ean-bling.js, que entra com o trecho da separação) — provado em
+     scripts/teste-painel-ean-bling.js */
+  ["function onScan(code, doBling){   /* (07/12: `doBling` = { q, campo } — o bipe conferido com o EAN de agora no Bling, com a quantidade DELE: painel-ean-bling.js) */\n",
+   "function onScan(code){\n"],
+  ["  let q = doBling ? doBling.q : parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;\n",
+   "  let q = parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;\n"],
+  ["    const qi=$('qtdConf'); if(qi && (!doBling || qi.value===doBling.campo)) qi.value='1';   /* (07/12: o campo que mudou enquanto o Bling respondia é do próximo bipe) */\n",
+   "    const qi=$('qtdConf'); if(qi) qi.value='1';\n"],
+  ["  } else if(!doBling && eanTalvezTrocado(code, q)){ /* (o EAN trocado no Bling depois que o pedido foi baixado: pergunta o de agora) */ } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }\n",
+   "  } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }\n"],
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
