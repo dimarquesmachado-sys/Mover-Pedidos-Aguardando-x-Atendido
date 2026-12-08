@@ -27,7 +27,7 @@
   {
    "nome": "t4 os finalizados nao levam as pecas deles",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const pid of Object.keys(precisa)) if (pid !== alvo && sairam.has(pid)) levaram += precisa[pid];",
+   "de": "    for (const pid of Object.keys(precisa)) if (pid !== alvo && sairam.has(pid)) levaram += levouDo(levou, pid, k, precisa[pid]);",
    "para": "    void levaram;"
   },
   {
@@ -123,8 +123,8 @@
   {
    "nome": "t20 a trava da finalizacao nunca recusa",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    if (r.pode) return null;\n    return { st: 409,",
-   "para": "    return null;\n    return { st: 409,"
+   "de": "      return null;\n    }\n    return { st: 409,",
+   "para": "      return null;\n    }\n    return null;\n    return { st: 409,"
   },
   {
    "nome": "t21 o painel nao sabe dos finalizados",
@@ -405,8 +405,8 @@
   {
    "nome": "m16 a diferença sem a precisão de agora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      doPedido(ln, pid, x.qtd);",
-   "para": "      doPedido(ln, pid, a);"
+   "de": "      precisaoInteira(ln, pid, x.qtd);",
+   "para": "      precisaoInteira(ln, pid, a);"
   },
   {
    "nome": "m17 o pedido que mudou fora da lista",
@@ -473,6 +473,66 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "    if (!x.ean && it.ean) x.ean = String(it.ean).slice(0, 20);\n",
    "para": ""
+  },
+  {
+   "nome": "m28 a finalização não registra o que levou (Codex #1188)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (r.levaria) {\n",
+   "para": "      if (false) {\n"
+  },
+  {
+   "nome": "m29 o finalizado desconta o que a lista guardou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "levaram += levouDo(levou, pid, k, precisa[pid]);",
+   "para": "levaram += precisa[pid];"
+  },
+  {
+   "nome": "m30 a sobra do pendente sem a composição de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const v = !c || (x && x.quebrada) ? v0 : Math.min(v0, x ? x.qtd : 0);",
+   "para": "const v = v0;"
+  },
+  {
+   "nome": "m31 a sobra desconta do finalizado o que a lista guardou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "} else saiu += levouDo(levou, id, ln.chave, v0);",
+   "para": "} else saiu += v0;"
+  },
+  {
+   "nome": "m32 duas encerradas somam a precisão (Codex #1188)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.por_pedido[id] = Math.max(ln.por_pedido[id] || 0, q); };",
+   "para": "ln.por_pedido[id] = (ln.por_pedido[id] || 0) + q; };"
+  },
+  {
+   "nome": "m33 o registro aceita qualquer coisa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " || !Object.keys(k).every((c) => Number.isInteger(k[c]) && k[c] >= 0)) return { ok: false, erro: 'registro inválido' };",
+   "para": ") return { ok: false, erro: 'registro inválido' };"
+  },
+  {
+   "nome": "m34 o registro não poda",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (v && Date.parse(v.em) >= lim) lev[x] = v;",
+   "para": "if (v) lev[x] = v;"
+  },
+  {
+   "nome": "m35 a passagem sem o levaria",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "falta.length ? {} : { levaria }",
+   "para": "{}"
+  },
+  {
+   "nome": "m36 a tela recebe o registro",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      delete r.levaria;   /* (o que a finalização registra — não é da tela) */\n",
+   "para": ""
+  },
+  {
+   "nome": "m37 o registro com o que a lista guardou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    levaria[k] = meu;\n",
+   "para": "    levaria[k] = daLista;\n"
   }
  ]
 }
