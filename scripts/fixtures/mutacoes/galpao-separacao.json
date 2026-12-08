@@ -488,8 +488,8 @@
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "            precisa += v; if (v > 0) de[id] = v;",
-   "para": "            precisa += v; if (v > 0 && !Object.keys(de).length) de[id] = v;"
+   "de": "if (pendentes.has(id)) { precisa += v; if (v > 0) de[id] = v; }",
+   "para": "if (pendentes.has(id)) { precisa += v; if (v > 0 && !Object.keys(de).length) de[id] = v; }"
   }
  ]
 }

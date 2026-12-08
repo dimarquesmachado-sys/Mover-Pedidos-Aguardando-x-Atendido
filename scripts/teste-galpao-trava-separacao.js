@@ -47,7 +47,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     ped(103, [{ sku: 'M', qtd: 1.5, descricao: 'Metro' }, { sku: '', descricao: 'sem SKU', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual(sep('999', []), { ok: true, separado: false, sem_lista: true, falta: [] }, 'o pedido que não está em lista nenhuma');
   assert.deepStrictEqual(sep('101', []), { ok: true, separado: false, falta: [{ sku: 'P1', descricao: 'Peça 1', precisa: 2, pego: 0 }, { sku: 'P2', descricao: '', precisa: 1, pego: 0 }] }, 'nada pego');
-  assert.deepStrictEqual(sep('103', []), { ok: true, separado: true, falta: [], levaria: {} }, 'a quantidade quebrada e o sem SKU não travam (pegam como hoje)');
+  assert.deepStrictEqual(sep('103', []), { ok: true, separado: true, falta: [] }, 'a quantidade quebrada e o sem SKU não travam (pegam como hoje)');
   const bip = (L, end, sku, q, env) => ok(s.bipar({ id: L.id, endereco: end, sku, qtd: q, envio: env, quem: 'ana', agora: agora() }));
   /* (Codex #1173) o sem SKU como a separação de PRODUÇÃO manda (lib/checkout/separacao: '(sem SKU)'): é o sem SKU, não um produto
      com esse código — a lista o guarda sem chave, sem nada pra contar, e ele não trava; e a lista criada antes disso, com a chave
@@ -64,14 +64,14 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual([sem && sem.chave, sem && sem.sem_posicao, L9.a_contar], ['', 2, 0], 'na lista: sem chave, fora da posição, nada pra contar');
     assert.deepStrictEqual(s.realocar({ id: L9.id, sku: '(sem SKU)', conferir: true, quem: 'ana', agora: agora() }).erro, 'esse produto não está nesta lista', 'não se conta na posição');
     const b9 = bip(L9, 'A-01-01-01', 'P1', 1, 'bip-trava-sem1');
-    assert.deepStrictEqual([sep('131', []), b9.lista.estado], [{ ok: true, separado: true, falta: [], levaria: { P1: 1 } }, 'concluida'], 'o P1 pego: a lista fecha (o sem SKU não segura) e ele não trava');
+    assert.deepStrictEqual([sep('131', []), b9.lista.estado], [{ ok: true, separado: true, falta: [] }, 'concluida'], 'o P1 pego: a lista fecha (o sem SKU não segura) e ele não trava');
     /* a lista criada antes do conserto (a chave '(SEM SKU)' no arquivo): igual */
     const d = JSON.parse(fs.readFileSync(arqS, 'utf8'));
     d.listas.LV = { id: 'LV', criada_em: new Date(agora()).toISOString(), quem: 'ana', estado: 'aberta', pedidos: [{ id: '132', numero: '132' }],
       linhas: [{ chave: '(SEM SKU)', sku: '(sem SKU)', descricao: '', ean: '', qtd: 1, pegar: [], sem_posicao: 1, por_pedido: { 132: 1 } }] };
     fs.writeFileSync(arqS, JSON.stringify(d));
     assert.deepStrictEqual([sep('132', []), s.ver({ id: 'LV' }).lista.a_contar, s.realocar({ id: 'LV', sku: '(sem SKU)', conferir: true, quem: 'ana', agora: agora() }).erro],
-      [{ ok: true, separado: true, falta: [], levaria: {} }, 0, 'esse produto não está nesta lista'], 'a de antes: não trava, nada pra contar, não se conta');
+      [{ ok: true, separado: true, falta: [] }, 0, 'esse produto não está nesta lista'], 'a de antes: não trava, nada pra contar, não se conta');
     ok(s.encerrar({ id: 'LV', quem: 'ana', agora: agora() }));
     const L10 = ok(s.criarLista({ pedidos: [ped(133, [{ sku: 'P2', qtd: 1 }])], pendentes: ['132', '133'], quem: 'ana', agora: agora() })).lista;
     assert.ok(!L10.linhas.some((ln) => ln.chave === '(SEM SKU)' || ln.sku === '(sem SKU)'), 'e não volta na próxima como produto: ' + JSON.stringify(L10.linhas.map((x) => x.sku)));
@@ -81,7 +81,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   /* as peças são iguais: as 2 pegas servem ao 101 ou ao 102 — o finalizado leva as dele */
   assert.deepStrictEqual([sep('102', []).separado, sep('102', ['101']).falta], [true, [{ sku: 'P1', descricao: 'Peça 1', precisa: 1, pego: 0 }]], 'o 101 finalizado levou as 2 do P1');
   bip(L1, 'A-01-01-02', 'P2', 1, 'bip-trava-0002');
-  assert.deepStrictEqual(sep('101', []), { ok: true, separado: true, falta: [], levaria: { P1: 2, P2: 1 } }, 'tudo pego (e o que ele leva de cada um: o que a finalização registra)');
+  assert.deepStrictEqual(sep('101', []), { ok: true, separado: true, falta: [] }, 'tudo pego');
   bip(L1, 'A-01-01-01', 'P1', 1, 'bip-trava-0003');
   assert.deepStrictEqual([sep('101', []).separado, sep('102', ['101']).separado], [true, true], 'as 3 do P1: dá pros dois');
   /* a lista cancelada não conta */
@@ -97,7 +97,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   const L4 = ok(s.criarLista({ pedidos: [], pendentes: ['105'], quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual(L4.linhas.map((ln) => ln.sku + ':' + ln.qtd), ['P3:2'], 'o resto veio na próxima');
   bip(L4, 'A-01-02-01', 'P3', 2, 'bip-trava-0005');
-  assert.deepStrictEqual(sep('105', []), { ok: true, separado: true, falta: [], levaria: { P3: 3 } }, 'as duas listas somam');
+  assert.deepStrictEqual(sep('105', []), { ok: true, separado: true, falta: [] }, 'as duas listas somam');
   /* o fora do WMS que não foi contado trava (07/12: ele se conta na posição e se separa pela lista) */
   ok(s.criarLista({ pedidos: [ped(106, [{ sku: 'NAOCONTADO', qtd: 1 }])], quem: 'ana', agora: agora() }));
   assert.deepStrictEqual(sep('106', []).falta, [{ sku: 'NAOCONTADO', descricao: '', precisa: 1, pego: 0 }]);
@@ -144,11 +144,14 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     /* o 501 passou de 1 pra 3 (com o 502 e o 503 finalizados: o 501 fica com o que sobra deles) */
     assert.deepStrictEqual(sp('501', [{ sku: 'q1', qtd: 3, ean: '789' }], ['502', '503']), { ok: true, separado: false, falta: [{ sku: 'Q1', descricao: 'Quadro', precisa: 3, pego: 1, mudou: true }] }, 'a mais: trava, com o mudou');
     assert.deepStrictEqual(sp('501', [{ sku: 'Q1', qtd: 1, ean: 'outro', descricao: 'outra foto' }], ['502', '503']).separado, true, 'o mesmo produto e quantidade (EAN, nome mudados): não trava');
-    assert.deepStrictEqual(sp('502', [{ sku: 'Q1', qtd: 1 }], ['501', '503']).separado, true, 'a menos (sem o Q2 e 1 do Q1): basta o de agora');
+    assert.deepStrictEqual(sp('502', [{ sku: 'Q1', qtd: 1 }], ['501', '503']).separado, true, 'a menos, com o da lista todo pego: passa');
     ok(em.definir({ endereco: 'B-01-02-01', sku: 'Q8', qtd: 3, quem: 'joao', agora: agora() })); ok(em.definir({ endereco: 'B-01-02-02', sku: 'Q9', qtd: 3, quem: 'joao', agora: agora() }));
     const M6 = ok(sm.criarLista({ pedidos: [ped(511, [{ sku: 'Q8', qtd: 1 }, { sku: 'Q9', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
     ok(sm.bipar({ id: M6.id, endereco: 'B-01-02-01', sku: 'Q8', qtd: 1, envio: 'bip-mudou-0011', quem: 'ana', agora: agora() }));
-    assert.deepStrictEqual([sp('511', [{ sku: 'Q8', qtd: 1 }]).separado, sp('511', null).falta.map((x) => x.sku)], [true, ['Q9']], 'o produto que saiu do pedido (e não foi separado): não precisa mais');
+    /* (Codex #1188) a menos continua o da lista, como antes desta versão: finalizar com menos deixaria a conta do grupo, a sobra das
+       encerradas e a aprovação do estoque descontando o que o pedido não levou (anotado no NORTE-WMS) */
+    assert.deepStrictEqual([sp('511', [{ sku: 'Q8', qtd: 1 }]).falta, sp('511', null).falta], [[{ sku: 'Q9', descricao: '', precisa: 1, pego: 0 }], [{ sku: 'Q9', descricao: '', precisa: 1, pego: 0 }]],
+      'o produto que saiu do pedido (e não foi separado): ainda o da lista, sem o mudou');
     assert.deepStrictEqual(sp('503', [{ sku: 'Q1', qtd: 1 }, { sku: 'Q3', qtd: 2, descricao: 'Novo' }], []).falta, [{ sku: 'Q3', descricao: 'Novo', precisa: 2, pego: 0, mudou: true }], 'o produto que a lista não tem: trava');
     assert.deepStrictEqual(sp('503', [{ sku: 'Q1', qtd: 1 }, { sku: 'Q3', qtd: 1.5 }, { sku: '', qtd: 1 }, { sku: '(sem SKU)', qtd: 1 }], []).separado, true, 'o quebrado e o sem SKU de agora: não travam');
     assert.deepStrictEqual(sp('503', [{ sku: 'Q1', qtd: 1 }, { sku: 'Q7', qtd: 2 }, { sku: 'Q7', qtd: 0.5 }], []).separado, true, 'o produto novo quebrado em algum item: não trava');
@@ -200,59 +203,26 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     ok(sm.bipar({ id: L2.id, endereco: 'C-01-01-01', sku: 'G1', qtd: 2, envio: 'bip-grupo-0002', quem: 'ana', agora: agora() }));
     assert.strictEqual(sp('901', A3, ['902']).separado, true, 'separada a diferença, o A finaliza (6 pegas, 6 saem)');
     assert.strictEqual(sp('902', [{ sku: 'G1', qtd: 3 }], ['901']).separado, true, 'e o B, depois do A, também (o A desconta as 3 de agora)'); }
-  /* (Codex #1188, 2ª rodada) O QUE ENCOLHEU E AS DIFERENÇAS ENCERRADAS. (1) A×3 e B×1, 2 pegas; o A vira ×1 e finaliza com 1: a
-     finalização registra o que ele levou (registrarLevou) e o B desconta 1, não 3 — a outra peça é dele. Sem o registro (o de
-     antes, o liberado), o que a lista guardou: trava a mais, nunca libera a menos. (2) A sobra de uma encerrada: o pendente que
-     encolheu pede só o de agora, e o finalizado desconta o que levou. (3) Duas encerradas do mesmo pedido (a dele e a da
-     diferença) no mesmo produto não somam a precisão: vale a maior — e o aumento de depois ainda vira diferença */
+  /* (Codex #1188, 2ª rodada) DUAS ENCERRADAS DO MESMO PEDIDO (a dele e a da diferença) no mesmo produto não somam a precisão dele:
+     vale a maior — e o aumento de depois ainda vira diferença */
   { const aE = path.join(dir, 'h-estoque.json'), aS = path.join(dir, 'h-separacao.json');
     const em = GE.criar({ arquivo: aE }), sm = GS.criar({ arquivo: aS, estoque: em, ehDefeito: () => false });
-    ok(em.definir({ endereco: 'E-01-01-01', sku: 'H1', qtd: 20, quem: 'joao', agora: agora() }));
-    ok(em.definir({ endereco: 'E-01-01-02', sku: 'H2', qtd: 20, quem: 'joao', agora: agora() }));
     ok(em.definir({ endereco: 'E-01-01-03', sku: 'H3', qtd: 20, quem: 'joao', agora: agora() }));
     const sp = (id, atual, fin) => GS.separacaoDoPedido(aS, id, fin || [], atual);
     const arq = () => JSON.parse(fs.readFileSync(aS, 'utf8'));
-    /* (1) */
-    const La = ok(sm.criarLista({ pedidos: [ped(951, [{ sku: 'H1', qtd: 3 }]), ped(952, [{ sku: 'H1', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
-    ok(sm.bipar({ id: La.id, endereco: 'E-01-01-01', sku: 'H1', qtd: 2, envio: 'bip-encolheu-001', quem: 'ana', agora: agora() }));
-    const A1 = sp('951', [{ sku: 'H1', qtd: 1 }]);
-    assert.deepStrictEqual([A1.separado, A1.levaria], [true, { H1: 1 }], 'o A que virou ×1 passa, e leva 1');
-    assert.deepStrictEqual(sp('952', [{ sku: 'H1', qtd: 1 }], ['951']).falta, [{ sku: 'H1', descricao: '', precisa: 1, pego: 0 }], 'sem o registro: o A finalizado desconta o que a lista guardou (3)');
-    assert.deepStrictEqual(sm.registrarLevou({ id: '951', levaria: A1.levaria, agora: agora() }), { ok: true });
-    assert.deepStrictEqual(sp('952', [{ sku: 'H1', qtd: 1 }], ['951']).separado, true, 'com o registro: o A levou 1, a outra peça é do B');
-    assert.deepStrictEqual(sp('952', [{ sku: 'H1', qtd: 1 }], []).separado, true, 'o registro só conta do finalizado');
-    for (const ruim of [{ id: '', levaria: {} }, { id: '9', levaria: null }, { id: '9', levaria: [] }, { id: '9', levaria: { H1: -1 } }, { id: '9', levaria: { H1: 1.5 } }])
-      assert.deepStrictEqual(sm.registrarLevou(Object.assign({ agora: agora() }, ruim)), { ok: false, erro: 'registro inválido' }, 'registro inválido: ' + JSON.stringify(ruim));
-    const d0 = arq(); d0.levou.velho = { em: new Date(agora() - 31 * 86400000).toISOString(), k: { H1: 1 } }; fs.writeFileSync(aS, JSON.stringify(d0));
-    ok(sm.registrarLevou({ id: '953', levaria: { H1: 0 }, agora: agora() }));
-    assert.deepStrictEqual(Object.keys(arq().levou).sort(), ['951', '953'], 'o de mais de 30 dias sai do registro');
-    /* (2) o pendente que encolheu: a sobra pede só o de agora; o finalizado desconta o que levou */
-    const Lb = ok(sm.criarLista({ pedidos: [ped(961, [{ sku: 'H2', qtd: 3 }]), ped(962, [{ sku: 'H2', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
-    ok(sm.bipar({ id: Lb.id, endereco: 'E-01-01-02', sku: 'H2', qtd: 2, envio: 'bip-encolheu-002', quem: 'ana', agora: agora() }));
-    ok(sm.encerrar({ id: Lb.id, quem: 'ana', agora: agora() }));
-    const fila2 = [ped(961, [{ sku: 'H2', qtd: 1 }]), ped(962, [{ sku: 'H2', qtd: 1 }])];
-    ok(sm.registrarLevou({ id: '961', levaria: { H2: 1 }, agora: agora() }));
-    const Lc = sm.criarLista({ pedidos: fila2.slice(1), pendentes: ['962'], quem: 'ana', agora: agora() });
-    assert.deepStrictEqual(Lc.vazio, true, '2 pegas; o 961 saiu levando 1 (a lista guardou 3), a outra é do 962: nada pra pegar de novo (descontando 3, pegaria 1 a mais)');
-    const Lb2 = ok(sm.criarLista({ pedidos: [ped(963, [{ sku: 'H2', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
-    ok(sm.encerrar({ id: Lb2.id, quem: 'ana', agora: agora() }));
-    assert.deepStrictEqual(sm.criarLista({ pedidos: [ped(963, [{ sku: 'H2', qtd: 1 }])], pendentes: ['963'], quem: 'ana', agora: agora() }).lista.linhas.map((ln) => ln.qtd), [1],
-      'o 963 encolheu de 3 pra 1 com nada pego: a sobra pede 1, não 3');
-    /* (3) duas encerradas do mesmo pedido: a precisão é a maior, não a soma */
     const L1 = ok(sm.criarLista({ pedidos: [ped(971, [{ sku: 'H3', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
-    ok(sm.bipar({ id: L1.id, endereco: 'E-01-01-03', sku: 'H3', qtd: 1, envio: 'bip-encolheu-003', quem: 'ana', agora: agora() }));
+    ok(sm.bipar({ id: L1.id, endereco: 'E-01-01-03', sku: 'H3', qtd: 1, envio: 'bip-somadas-001', quem: 'ana', agora: agora() }));
     const L3 = ok(sm.criarLista({ pedidos: [ped(971, [{ sku: 'H3', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
     const L5 = ok(sm.criarLista({ pedidos: [ped(971, [{ sku: 'H3', qtd: 5 }])], quem: 'ana', agora: agora() })).lista;
     ok(sm.encerrar({ id: L3.id, quem: 'ana', agora: agora() })); ok(sm.encerrar({ id: L5.id, quem: 'ana', agora: agora() }));
     const L6 = ok(sm.criarLista({ pedidos: [ped(971, [{ sku: 'H3', qtd: 5 }])], pendentes: ['971'], quem: 'ana', agora: agora() })).lista;
     const ln6 = arq().listas[L6.id].linhas[0];
     assert.deepStrictEqual([ln6.qtd, ln6.por_pedido], [4, { 971: 5 }], 'as 4 que faltam, e a precisão é 5 (a maior), não 8 (3 + 5)');
-    ok(sm.bipar({ id: L6.id, endereco: 'E-01-01-03', sku: 'H3', qtd: 4, envio: 'bip-encolheu-004', quem: 'ana', agora: agora() }));
+    ok(sm.bipar({ id: L6.id, endereco: 'E-01-01-03', sku: 'H3', qtd: 4, envio: 'bip-somadas-002', quem: 'ana', agora: agora() }));
     assert.deepStrictEqual(sp('971', [{ sku: 'H3', qtd: 5 }]).separado, true, 'as 5 pegas: passa');
     assert.deepStrictEqual(sp('971', [{ sku: 'H3', qtd: 6 }]).falta, [{ sku: 'H3', descricao: '', precisa: 6, pego: 5, mudou: true }], 'o 6 de depois: mudou');
     const L7 = ok(sm.criarLista({ pedidos: [ped(971, [{ sku: 'H3', qtd: 6 }])], quem: 'ana', agora: agora() })).lista;   /* (a lista criada antes de ler o arquivo) */
-    assert.deepStrictEqual(arq().listas[L7.id].linhas.map((ln) => ln.qtd + ':' + JSON.stringify(ln.por_pedido)),
-      ['1:{"971":6}'], 'e vira a diferença de 1 (com a soma, a lista nova vinha vazia)'); }
+    assert.deepStrictEqual(arq().listas[L7.id].linhas.map((ln) => ln.qtd + ':' + JSON.stringify(ln.por_pedido)), ['1:{"971":6}'], 'e vira a diferença de 1 (com a soma, a lista nova vinha vazia)'); }
   /* o arquivo que não lê não libera no escuro; sem o pedido, erro */
   { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');
     assert.deepStrictEqual([GS.separacaoDoPedido(ruim, '101', []), GS.separacaoDoPedido(arqS, '', [])], [{ ok: false, erro: 'não consegui ler as listas de separação' }, { ok: false, erro: 'falta o pedido' }]); }
@@ -340,21 +310,6 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.deepStrictEqual([x.o.pode, x.o.falta], [false, [{ sku: 'P3', descricao: '', precisa: 4, pego: 3, mudou: true }]], 'o pedido que passou pra 4: trava');
   assert.deepStrictEqual(tv({ id: '105' }), { st: 409, ok: false, trava_wms: true, sem_lista: false, falta: [{ sku: 'P3', descricao: '', precisa: 4, pego: 3, mudou: true }],
     erro: 'falta separar pelo WMS: P3 (3 de 4) — o pedido mudou depois da lista: crie uma lista nova no 📍 Pela posição (a diferença entra nela)' }, 'a finalização também');
-  /* (Codex #1188) a finalização que passa REGISTRA o que o pedido leva (a composição de agora): o A×3 que virou ×1 sai com 1, e o B
-     do mesmo produto conta com a outra peça. A tela não recebe o registro */
-  { const smB = GS.criar({ arquivo: path.join(dirB, 'galpao-separacao.json'), estoque: GE.criar({ arquivo: path.join(dirB, 'galpao-estoque.json') }), ehDefeito: () => false });
-    ok(GE.criar({ arquivo: path.join(dirB, 'galpao-estoque.json') }).definir({ endereco: 'F-01-01-01', sku: 'R1', qtd: 9, quem: 'joao', agora: agora() }));
-    const Lr = ok(smB.criarLista({ pedidos: [ped(181, [{ sku: 'R1', qtd: 3 }]), ped(182, [{ sku: 'R1', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
-    ok(smB.bipar({ id: Lr.id, endereco: 'F-01-01-01', sku: 'R1', qtd: 2, envio: 'bip-rota-encolheu', quem: 'ana', agora: agora() }));
-    snap(181, { visto_em: depois(), itens: [{ sku: 'R1', qtd: 1 }] }); snap(182, { visto_em: depois(), itens: [{ sku: 'R1', qtd: 1 }] });
-    x = await pedir('GET', '/separar-do-pedido?id=181');
-    assert.deepStrictEqual([x.o.pode, 'levaria' in x.o, '181' in (JSON.parse(fs.readFileSync(path.join(dirB, 'galpao-separacao.json'), 'utf8')).levou || {})], [true, false, false], 'a tela: pode, sem o registro, e perguntar não registra');
-    assert.strictEqual(tv({ id: '181' }), null, 'o A (agora ×1) finaliza');
-    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dirB, 'galpao-separacao.json'), 'utf8')).levou['181'], { em: new Date(t).toISOString(), k: { R1: 1 } }, 'a finalização registrou: levou 1');
-    fs.writeFileSync(CONF, JSON.stringify({ 181: { user: 'ana' } }));
-    x = await pedir('GET', '/separar-do-pedido?id=182');
-    assert.deepStrictEqual([x.o.pode, tv({ id: '182', finalizados: ['181'] })], [true, null], 'o B conta com a outra peça');
-    fs.writeFileSync(CONF, JSON.stringify({})); }
   /* o arquivo da trava ilegível: não libera e não é recriado (a hora e os liberados se perderiam) */
   fs.writeFileSync(ARQ_T, '{ quebrado');
   assert.deepStrictEqual(tv({ id: '102' }), { st: 503, ok: false, trava_wms: true, erro: 'não consegui ler a trava da separação (galpao-trava-separacao.json) — o pedido não foi finalizado' });

@@ -137,10 +137,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   Full do ML e o liberado pelo admin, com o motivo (a saída escolhida: só admin). Travado: o quadro diz o que falta e manda pro
   📍 Pela posição. (v124, revisão de 08/12) O que o pedido precisa é o de AGORA (o cache dele): o pedido que mudou depois da
   lista trava com "o pedido mudou", e a próxima lista leva a diferença (com o EAN do pedido). A peça a mais não sai das que foram
-  separadas pros outros pedidos do mesmo produto, nem sobrando: só a lista da diferença libera (Codex #1188). O pedido que
-  encolheu finaliza com o de agora, e a finalização registra o que ele levou: os outros do mesmo produto descontam isso dele (não
-  o que a lista guardou), e a sobra de uma encerrada pede só o que os pendentes precisam agora. Duas encerradas do mesmo pedido
-  (a dele e a da diferença) não somam a precisão dele: vale a maior.
+  separadas pros outros pedidos do mesmo produto, nem sobrando: só a lista da diferença libera (Codex #1188). Duas encerradas
+  do mesmo pedido (a dele e a da diferença) não somam a precisão dele: vale a maior.
+  📝 Anotado (Codex #1188, 08/12): o pedido que **diminuiu** depois da lista continua precisando do que a lista guardou, como
+  antes da v124. Deixar ele finalizar com menos pede saber o que cada finalizado levou de fato — a conta do grupo, a sobra das
+  encerradas, a aprovação do estoque e o reabrir teriam que usar isso juntos (três rodadas do Codex mostraram os furos de fazer
+  pela metade). Fica pra quando aparecer o caso.
 - 07/12 — **a lista aberta em colunas**: o dono, com um desenho: "fica mais inteligente, visualmente mais fácil de entender, uma
   vez que então agora há uma coluna de Separar e outra de Bipado". As colunas Produto · Separar · Bipado; a posição é o título do
   grupo dos produtos dela (riscada quando tudo dela saiu) e o fora do WMS fica no grupo "Sem posição no WMS", no fim, com o
@@ -226,5 +228,5 @@ voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das lis
   dela mostra o 🔒 no produto e não conta o bipe · ✅ (v124) a trava da finalização olhando a composição do pedido da hora
   da lista (o pedido que mudou depois) — a trava confere a composição de AGORA (o cache do pedido, o kit nos componentes, só
   produto e quantidade): a mais, ou o produto que a lista não tem, trava com "o pedido mudou"; a próxima lista criada leva a
-  diferença, e o que já foi separado vale; a menos, basta o de agora · ⬜ a busca pelo nome escondendo o produto da
+  diferença, e o que já foi separado vale; a menos, continua o da lista (anotado abaixo) · ⬜ a busca pelo nome escondendo o produto da
   vizinha quando o mesmo SKU existe nas duas. Depois deles, o carrinho de picking (passo 7).
