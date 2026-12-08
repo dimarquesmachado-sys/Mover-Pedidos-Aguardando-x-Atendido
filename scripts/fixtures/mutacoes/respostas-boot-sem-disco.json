@@ -1,0 +1,20 @@
+{
+ "origem": "2ª revisão do GPT, 08/12/2026 — o bootstrap das respostas rápidas derrubava o processo sem a pasta de dados",
+ "testes": [
+  "scripts/teste-respostas-boot-sem-disco.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 garantirDir sem try no timer",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "    try { garantirDir(); } catch (e) { console.error('[respostas-rapidas] ⚠️  sem a pasta ' + DATA_DIR + ' (' + e.message + ') — o painel não grava até o disco voltar'); return; }",
+   "para": "    garantirDir();"
+  },
+  {
+   "nome": "q2 engole sem avisar",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "catch (e) { console.error('[respostas-rapidas] ⚠️  sem a pasta ' + DATA_DIR + ' (' + e.message + ') — o painel não grava até o disco voltar'); return; }",
+   "para": "catch (e) { return; }"
+  }
+ ]
+}
