@@ -410,7 +410,10 @@ function routes(readBody) {
 
 function bootstrap() {
   setTimeout(() => {
-    garantirDir();
+    /* (2ª revisão do GPT, 08/12) sem a pasta (disco não montado, sem permissão) o garantirDir lançava DENTRO do timer — exceção
+       não capturada derruba o processo, e com ele os três checkouts. Aqui só loga: as rotas já tratam o disco a cada pedido
+       (lerRespostas devolve vazio; salvar responde o erro). */
+    try { garantirDir(); } catch (e) { console.error('[respostas-rapidas] ⚠️  sem a pasta ' + DATA_DIR + ' (' + e.message + ') — o painel não grava até o disco voltar'); return; }
     const total = lerRespostas().respostas.length;
     console.log(`[respostas-rapidas] Pronto. ${total} respostas carregadas. ${auth.totalUsuarios} usuário(s).`);
     if (!API_KEY) console.warn('[respostas-rapidas] ⚠️  RESPOSTAS_API_KEY não configurada — extensão não funcionará');
