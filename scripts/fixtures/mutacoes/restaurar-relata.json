@@ -1,0 +1,38 @@
+{
+ "origem": "2ª revisão do GPT, 08/12/2026 — o /restaurar dizia restaurado sem olhar se gravou",
+ "testes": [
+  "scripts/teste-restaurar-relata.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 nao olha o retorno do writeJson",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "(writeJson(arquivo, valor) ? restaurados : falharam).push(rotulo)",
+   "para": "(writeJson(arquivo, valor), restaurados).push(rotulo)"
+  },
+  {
+   "nome": "r2 ok com parte falhando",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "ok: restaurados.length > 0 && !falharam.length,",
+   "para": "ok: restaurados.length > 0,"
+  },
+  {
+   "nome": "r3 falha sem dizer o que",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "if (falharam.length) r.erro = 'NÃO gravou: '",
+   "para": "if (false) r.erro = 'NÃO gravou: '"
+  },
+  {
+   "nome": "r4 erro sem o que gravou",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "(restaurados.length ? ' (gravou: ' + restaurados.join(', ') + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "r5 corpo vazio sem motivo",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "        else if (!restaurados.length) r.erro = 'o JSON não tem nenhuma parte do backup';\n",
+   "para": ""
+  }
+ ]
+}
