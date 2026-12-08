@@ -1,0 +1,51 @@
+{
+ "origem": "Codex #1193 (08/12/2026) — a busca pelo nome com o par da outra empresa: o mapa por SKU e a tela que não esconde quem casou",
+ "testes": [
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o par daqui sem a marca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "extra.push(Object.assign({}, m, { contraparte: true }))",
+   "para": "extra.push(Object.assign({}, m))"
+  },
+  {
+   "nome": "p2 o par da vizinha sem a marca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "extra.push(Object.assign(daVizinha(d2), { contraparte: true }))",
+   "para": "extra.push(daVizinha(d2))"
+  },
+  {
+   "nome": "p3 o mapa da vizinha refeito a cada resultado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(delaPorSku || (delaPorSku = porSkuDe(idxDela))).get(up(it.sku))",
+   "para": "porSkuDe(idxDela).get(up(it.sku))"
+  },
+  {
+   "nome": "p3b o mapa daqui refeito a cada resultado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(meusPorSku || (meusPorSku = porSkuDe(idx))).get(up(it.sku))",
+   "para": "porSkuDe(idx).get(up(it.sku))"
+  },
+  {
+   "nome": "p4 a tela corta os 20 primeiros de tudo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const base = n.itens.filter((x) => !x.contraparte).slice(0, 20)",
+   "para": "const base = n.itens.slice(0, 20)"
+  },
+  {
+   "nome": "p5 a tela põe o par de outro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(x) => x.contraparte && String(x.sku).toUpperCase() === String(b.sku).toUpperCase()",
+   "para": "(x) => x.contraparte"
+  },
+  {
+   "nome": "p6 a tela sem o par",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "vis = base.flatMap((b) => [b].concat(n.itens.filter(",
+   "para": "vis = base.flatMap((b) => [b].concat([].filter("
+  }
+ ]
+}

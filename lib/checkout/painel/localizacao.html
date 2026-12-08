@@ -1391,8 +1391,8 @@ async function buscarProduto(){
     if (vez !== vezTela) return;
     if (!n.itens || !n.itens.length) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return somBipe(false); }
     msg('msgAdd', 'toque no produto:'); $('nAdd').textContent = n.itens.length + (n.itens.length === 1 ? ' resultado' : ' resultados');
-    $('escolha').innerHTML = '<div class="resultados">' + n.itens.slice(0, 20).map(opcaoDeProduto('escolher')).join('') + '</div>';
-    $('escolha').resultados = n.itens.slice(0, 20);
+    const base = n.itens.filter((x) => !x.contraparte).slice(0, 20), vis = base.flatMap((b) => [b].concat(n.itens.filter((x) => x.contraparte && String(x.sku).toUpperCase() === String(b.sku).toUpperCase())));   /* (v125, Codex #1193) os 20 primeiros que casaram, cada um com o par dele na outra empresa logo embaixo: o par não tira o lugar de quem casou */
+    $('escolha').innerHTML = '<div class="resultados">' + vis.map(opcaoDeProduto('escolher')).join('') + '</div>'; $('escolha').resultados = vis;
   } catch (e) { if (vez === vezTela) { msg('msgAdd', '⚠️ ' + e.message, 'erro'); somBipe(false); } }
 }
 

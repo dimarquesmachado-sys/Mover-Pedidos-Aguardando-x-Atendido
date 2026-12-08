@@ -450,15 +450,49 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.ok, /\(so indice\)/.test(r.erro), cd.log.length, cg.log.length], [false, true, 0, 0]);
   zera(); r = await cg.pedir('/buscar-produto?vizinha=sim&q=GOOD-9'); assert.strictEqual(r.ok, false, 'só vizinha=1 liga');
 
-  /* POR NOME: as duas, em ordem, o da vizinha com o nome dela; kit fora; o mesmo SKU nas duas = o desta empresa */
+  /* POR NOME: as duas, em ordem, o da vizinha com o nome dela; kit fora; (v125) o mesmo SKU nas duas = OS DOIS CANDIDATOS, cada
+     um com a sua dona (como o `ambas` do bipe: a pessoa toca na de quem é a peça) */
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=parafuso');
   assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.empresa_nome]), [['PARAF-D', 'Parafuso phillips', 'good', 'GOOD'], ['PARAF-G', 'Parafuso sextavado', undefined, undefined]]);
   assert.deepStrictEqual([r.total, r.tem_mais], [2, false]);
+  const doisIguais = [['IGUAL', 'Produto igual (Girassol)', undefined, 2, '7890000000035'], ['IGUAL', 'Produto igual (GOOD)', 'good', 92, '7890000000042']];
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=produto igual');
-  assert.deepStrictEqual(r.itens.map((x) => [x.nome, x.empresa]), [['Produto igual (Girassol)', undefined]]);
-  /* …e isso NÃO depende do texto buscado (Codex #1073): o texto que só casa com o nome da GOOD não traz o SKU que a Girassol tem */
-  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=(good)'); assert.deepStrictEqual(r.itens, [], 'o SKU IGUAL é da Girassol aqui, em qualquer busca');
-  r = await cd.pedir('/buscar-produto-nome?vizinha=1&q=(girassol)'); assert.deepStrictEqual(r.itens, []);
+  assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.id, x.ean]), doisIguais, 'o SKU nas duas: os dois');
+  /* …e isso NÃO depende do texto buscado (Codex #1073 — a mesma peça não vira de uma dona numa busca e de outra noutra): o nome que
+     só casa com o da GOOD traz os dois (antes, nada — a revisão de 08/12: "inclusive ao procurar um nome exclusivo dela") */
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=(good)'); assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.id, x.ean]), doisIguais, 'o nome só da GOOD: os dois');
+  r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=(girassol)'); assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.id, x.ean]), doisIguais, 'o nome só da Girassol: os dois');
+  r = await cd.pedir('/buscar-produto-nome?vizinha=1&q=(girassol)');
+  assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.nome, x.empresa, x.empresa_nome]), [['IGUAL', 'Produto igual (Girassol)', 'girassol', 'Girassol'], ['IGUAL', 'Produto igual (GOOD)', undefined, undefined]], 'da GOOD: o da Girassol com o nome dela');
+  /* (Codex #1193) o par que veio só pelo SKU vem marcado (`contraparte`): a tela mostra junto de quem casou, sem tirar o lugar dele */
+  { const marca = async (q) => (await cg.pedir('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q))).itens.map((x) => [x.nome, x.contraparte === true]);
+    assert.deepStrictEqual(await marca('produto igual'), [['Produto igual (Girassol)', false], ['Produto igual (GOOD)', false]], 'os dois casaram: nenhum é par');
+    assert.deepStrictEqual(await marca('(good)'), [['Produto igual (Girassol)', true], ['Produto igual (GOOD)', false]], 'o daqui veio pelo SKU');
+    assert.deepStrictEqual(await marca('(girassol)'), [['Produto igual (Girassol)', false], ['Produto igual (GOOD)', true]], 'o da vizinha veio pelo SKU'); }
+  /* (Codex #1193) o par se acha por um mapa por SKU, uma vez por busca — não varrendo o índice inteiro a cada resultado (com 5 mil
+     produtos em cada empresa e um nome comum, a busca levava ~11 s e segurava o servidor) */
+  { const ig = V.de('girassol').catalogo.indice(), id2 = V.de('good').catalogo.indice(), N = 5000, k = (i) => 'sku:PERF-' + i;
+    for (let i = 0; i < N; i++) { ig[k(i)] = { id: 10000 + i, sku: 'PERF-' + i, nome: 'Perfil comum ' + i }; id2[k(i)] = { id: 20000 + i, sku: 'PERF-' + i, nome: 'Outro nome ' + i }; }
+    try {
+      for (const q of ['perfil comum', 'outro nome']) {   /* (os dois sentidos: o que casou numa e o par na outra, e o contrário) */
+        const t0 = Date.now(); r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q) + '&limite=20'); const levou = Date.now() - t0;
+        assert.deepStrictEqual([r.total, r.itens.length], [2 * N, 20], q + ': os 5 mil que casaram e o par de cada um');
+        assert.ok(levou < 2000, q + ': a busca com 5 mil de cada lado tem que ser rápida — levou ' + levou + ' ms');
+      }
+    } finally { for (let i = 0; i < N; i++) { delete ig[k(i)]; delete id2[k(i)]; } } }
+  /* o mesmo NOME e SKU nas duas (as duas cadastraram igual), em partes: a dona desempata (a desta empresa antes) — o cursor da dona
+     não pula nem repete o segundo; e o kit da outra com o mesmo SKU não entra (como na busca por nome) */
+  { const idxGira = V.de('good').catalogo.indice(), idxGood = V.de('girassol').catalogo.indice();
+    idxGira['sku:MESMO'] = { id: 7, sku: 'MESMO', nome: 'Peça mesma' }; idxGood['sku:MESMO'] = { id: 97, sku: 'MESMO', nome: 'Peça mesma' };
+    try {
+      r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=peca mesma&limite=1');
+      assert.deepStrictEqual([r.itens.map((x) => [x.id, x.empresa]), r.tem_mais, r.proximo_apos_empresa], [[[7, undefined]], true, '']);
+      r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=peca mesma&limite=1&apos_nome=' + encodeURIComponent(r.proximo_apos_nome) + '&apos_sku=' + encodeURIComponent(r.proximo_apos_sku) + '&apos_empresa=' + encodeURIComponent(r.proximo_apos_empresa));
+      assert.deepStrictEqual([r.itens.map((x) => [x.id, x.empresa]), r.tem_mais, r.proximo_apos_empresa], [[[97, 'good']], false, 'good']);
+      idxGira['sku:KIT-D'] = { id: 8, sku: 'KIT-D', nome: 'Kit de parafuso (avulso na Girassol)' };
+      r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=avulso na girassol');
+      assert.deepStrictEqual(r.itens.map((x) => [x.id, x.empresa]), [[8, undefined]], 'o mesmo SKU que é kit na GOOD: só o daqui');
+    } finally { delete idxGira['sku:MESMO']; delete idxGood['sku:MESMO']; delete idxGira['sku:KIT-D']; } }
   r = await cg.pedir('/buscar-produto-nome?vizinha=1&q=disco');
   assert.deepStrictEqual(r.itens, [{ sku: 'GOOD-9', nome: 'Disco da GOOD', id: 91, ean: '7890000000028', img: 'https://d/9.png', empresa: 'good', empresa_nome: 'GOOD' }]);
   /* em partes (o cursor) continua valendo na lista junta */
