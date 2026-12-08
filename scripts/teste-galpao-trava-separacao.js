@@ -127,6 +127,60 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.strictEqual(GS.separacaoDoPedido(arqV, '107', []).separado, true);
     d.listas.velha.linhas[0].sem_posicao = 1; fs.writeFileSync(arqV, JSON.stringify(d));
     assert.deepStrictEqual(GS.separacaoDoPedido(arqV, '107', []).falta, [{ sku: 'P9', descricao: 'Nove', precisa: 3, pego: 2 }], 'o fora do WMS sem contar trava (também na linha de antes)'); }
+  /* (v124 — revisão de 08/12) A COMPOSIÇÃO DE AGORA: "a lista foi criada para uma unidade e essa unidade foi separada. Depois,
+     atualizei o pedido em cache para três unidades. A finalização aceitou". O que o pedido precisa é o de agora: a mais (ou o
+     produto que a lista não tem) trava com `mudou`; a próxima lista leva a diferença, e o que já foi separado vale */
+  { const aE = path.join(dir, 'm-estoque.json'), aS = path.join(dir, 'm-separacao.json');
+    const em = GE.criar({ arquivo: aE }), sm = GS.criar({ arquivo: aS, estoque: em, ehDefeito: () => false });
+    ok(em.definir({ endereco: 'B-01-01-01', sku: 'Q1', qtd: 10, quem: 'joao', agora: agora() }));
+    ok(em.definir({ endereco: 'B-01-01-02', sku: 'Q2', qtd: 10, quem: 'joao', agora: agora() }));
+    const sp = (id, atual, fin) => GS.separacaoDoPedido(aS, id, fin || [], atual);
+    const M1 = ok(sm.criarLista({ pedidos: [ped(501, [{ sku: 'Q1', qtd: 1, descricao: 'Quadro' }]), ped(502, [{ sku: 'Q1', qtd: 2 }, { sku: 'Q2', qtd: 1 }]), ped(503, [{ sku: 'Q1', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    ok(sm.bipar({ id: M1.id, endereco: 'B-01-01-01', sku: 'Q1', qtd: 4, envio: 'bip-mudou-0001', quem: 'ana', agora: agora() }));
+    ok(sm.bipar({ id: M1.id, endereco: 'B-01-01-02', sku: 'Q2', qtd: 1, envio: 'bip-mudou-0002', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sp('501', null).separado, sp('501', []).separado], [true, true], 'sem a composição de agora (ou sem itens): o que a lista guardou');
+    ok(sm.criarLista({ pedidos: [ped(509, [{ sku: 'Q1', qtd: 1 }])], quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sp('509', []).falta, sp('509', null).falta], [[{ sku: 'Q1', descricao: '', precisa: 1, pego: 0 }], [{ sku: 'Q1', descricao: '', precisa: 1, pego: 0 }]], 'sem itens não é "o pedido não precisa de nada"');
+    /* o 501 passou de 1 pra 3 (com o 502 e o 503 finalizados: o 501 fica com o que sobra deles) */
+    assert.deepStrictEqual(sp('501', [{ sku: 'q1', qtd: 3, ean: '789' }], ['502', '503']), { ok: true, separado: false, falta: [{ sku: 'Q1', descricao: 'Quadro', precisa: 3, pego: 1, mudou: true }] }, 'a mais: trava, com o mudou');
+    assert.deepStrictEqual(sp('501', [{ sku: 'Q1', qtd: 1, ean: 'outro', descricao: 'outra foto' }], ['502', '503']).separado, true, 'o mesmo produto e quantidade (EAN, nome mudados): não trava');
+    assert.deepStrictEqual(sp('502', [{ sku: 'Q1', qtd: 1 }], ['501', '503']).separado, true, 'a menos (sem o Q2 e 1 do Q1): basta o de agora');
+    ok(em.definir({ endereco: 'B-01-02-01', sku: 'Q8', qtd: 3, quem: 'joao', agora: agora() })); ok(em.definir({ endereco: 'B-01-02-02', sku: 'Q9', qtd: 3, quem: 'joao', agora: agora() }));
+    const M6 = ok(sm.criarLista({ pedidos: [ped(511, [{ sku: 'Q8', qtd: 1 }, { sku: 'Q9', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    ok(sm.bipar({ id: M6.id, endereco: 'B-01-02-01', sku: 'Q8', qtd: 1, envio: 'bip-mudou-0011', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sp('511', [{ sku: 'Q8', qtd: 1 }]).separado, sp('511', null).falta.map((x) => x.sku)], [true, ['Q9']], 'o produto que saiu do pedido (e não foi separado): não precisa mais');
+    assert.deepStrictEqual(sp('503', [{ sku: 'Q1', qtd: 1 }, { sku: 'Q3', qtd: 2, descricao: 'Novo' }], []).falta, [{ sku: 'Q3', descricao: 'Novo', precisa: 2, pego: 0, mudou: true }], 'o produto que a lista não tem: trava');
+    assert.deepStrictEqual(sp('503', [{ sku: 'Q1', qtd: 1 }, { sku: 'Q3', qtd: 1.5 }, { sku: '', qtd: 1 }, { sku: '(sem SKU)', qtd: 1 }], []).separado, true, 'o quebrado e o sem SKU de agora: não travam');
+    assert.deepStrictEqual(sp('503', [{ sku: 'Q1', qtd: 1 }, { sku: 'Q7', qtd: 2 }, { sku: 'Q7', qtd: 0.5 }], []).separado, true, 'o produto novo quebrado em algum item: não trava');
+    assert.deepStrictEqual(sp('501', [{ sku: 'Q1', qtd: 2 }, { sku: 'Q1', qtd: 0.5 }], ['502', '503']).separado, true, 'o produto quebrado em algum item: o que a lista guardou');
+    /* a PRÓXIMA LISTA leva a diferença (o que já foi separado vale): o 501 com 3 do Q1 e o 503 com o Q3 novo; o 502, igual, não volta */
+    const fila = [ped(501, [{ sku: 'Q1', qtd: 3, descricao: 'Quadro' }]), ped(502, [{ sku: 'Q1', qtd: 2 }, { sku: 'Q2', qtd: 1 }]), ped(503, [{ sku: 'Q1', qtd: 1 }, { sku: 'Q3', qtd: 2 }])];
+    ok(em.definir({ endereco: 'B-01-01-03', sku: 'Q3', qtd: 5, quem: 'joao', agora: agora() }));
+    const M2 = ok(sm.criarLista({ pedidos: fila, quem: 'ana', agora: agora() })).lista;
+    const doArq = (L) => JSON.parse(fs.readFileSync(aS, 'utf8')).listas[L.id].linhas.map((ln) => ln.sku + ':' + ln.qtd + ':' + JSON.stringify(ln.por_pedido));   /* (o por_pedido fica no arquivo) */
+    assert.deepStrictEqual([doArq(M2), M2.pedidos.map((x) => x.id + (x.mudou ? '*' : ''))],
+      [['Q1:2:{"501":3}', 'Q3:2:{"503":2}'], ['501*', '503*']], 'só a diferença, com a precisão de agora; os pedidos que mudaram');
+    assert.deepStrictEqual(sm.criarLista({ pedidos: fila, quem: 'ana', agora: agora() }).vazio, true, 'a diferença já está numa lista: não entra de novo');
+    ok(sm.bipar({ id: M2.id, endereco: 'B-01-01-01', sku: 'Q1', qtd: 2, envio: 'bip-mudou-0003', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([sp('501', fila[0].itens, ['502', '503']), sp('503', fila[2].itens, [])].map((x) => [x.separado, x.falta]), [[true, []], [false, [{ sku: 'Q3', descricao: '', precisa: 2, pego: 0 }]]],
+      'o 501 com as 3 (1 da primeira, 2 da nova); o Q3 do 503 ainda falta separar (sem o mudou: a lista já tem)');
+    /* o que veio junto de uma encerrada não entra pela diferença (o resto vem por ela) — a diferença, na próxima */
+    ok(em.definir({ endereco: 'B-01-01-04', sku: 'Q4', qtd: 9, quem: 'joao', agora: agora() }));
+    const M3 = ok(sm.criarLista({ pedidos: [ped(601, [{ sku: 'Q4', qtd: 2 }])], quem: 'ana', agora: agora() })).lista;
+    ok(sm.bipar({ id: M3.id, endereco: 'B-01-01-04', sku: 'Q4', qtd: 1, envio: 'bip-mudou-0004', quem: 'ana', agora: agora() }));
+    ok(sm.encerrar({ id: M3.id, quem: 'ana', agora: agora() }));
+    const M4 = ok(sm.criarLista({ pedidos: [ped(601, [{ sku: 'Q4', qtd: 5 }])], pendentes: ['601'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(doArq(M4), ['Q4:1:{"601":2}'], 'o resto da encerrada (1), não a diferença');
+    const M5 = ok(sm.criarLista({ pedidos: [ped(601, [{ sku: 'Q4', qtd: 5 }])], pendentes: ['601'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(doArq(M5), ['Q4:3:{"601":5}'], 'na próxima, a diferença (de 2 pra 5)');
+    /* a linha quebrada (outro pedido com metro) e a linha de antes do por_pedido não se comparam */
+    ok(sm.criarLista({ pedidos: [ped(701, [{ sku: 'Q5', qtd: 1 }]), ped(702, [{ sku: 'Q5', qtd: 1.5 }])], quem: 'ana', agora: agora() }));
+    assert.strictEqual(sm.criarLista({ pedidos: [ped(701, [{ sku: 'Q5', qtd: 4 }])], quem: 'ana', agora: agora() }).vazio, true, 'a linha quebrada: não compara');
+    assert.strictEqual(sp('701', [{ sku: 'Q5', qtd: 4 }]).separado, true, 'na trava também (a linha quebrada pega como hoje)');
+    const dv = JSON.parse(fs.readFileSync(aS, 'utf8'));
+    dv.listas.velha = { id: 'velha', estado: 'aberta', criada_em: new Date(agora()).toISOString(), pedidos: [{ id: '801' }], linhas: [{ chave: 'Q6', sku: 'Q6', descricao: '', sem_posicao: 0, pegar: [{ endereco: 'B-01-01-01', qtd: 1, pegou: 1, falta: 0 }] }] };
+    fs.writeFileSync(aS, JSON.stringify(dv));
+    assert.deepStrictEqual([sm.criarLista({ pedidos: [ped(801, [{ sku: 'Q6', qtd: 3 }])], quem: 'ana', agora: agora() }).vazio, sp('801', [{ sku: 'Q6', qtd: 3 }]).separado], [true, true], 'a linha de antes do por_pedido: não compara'); }
   /* o arquivo que não lê não libera no escuro; sem o pedido, erro */
   { const ruim = path.join(dir, 'ruim.json'); fs.writeFileSync(ruim, '{ quebrado');
     assert.deepStrictEqual([GS.separacaoDoPedido(ruim, '101', []), GS.separacaoDoPedido(arqS, '', [])], [{ ok: false, erro: 'não consegui ler as listas de separação' }, { ok: false, erro: 'falta o pedido' }]); }
@@ -205,6 +259,15 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.deepStrictEqual(tv({ id: '106' }), { st: 409, ok: false, trava_wms: true, sem_lista: false, falta: [{ sku: 'NAOCONTADO', descricao: '', precisa: 1, pego: 0 }],
     erro: 'falta separar pelo WMS: NAOCONTADO (0 de 1)' });
   assert.deepStrictEqual(tv({ id: '106', visto_em: null }).st, 409, 'sem a hora em que entrou na fila: trava (não libera no escuro)');
+  /* (v124) a composição de AGORA vem do cache do pedido (o kit nos componentes, como na lista): o 105 (3 do P3, todas pegas) */
+  snap(105, { visto_em: depois(), itens: [{ tipo: 'kit', sku: 'KIT-P3', qtd: 1, componentes: [{ sku: 'P3', qtd: 3 }] }] });
+  x = await pedir('GET', '/separar-do-pedido?id=105');
+  assert.deepStrictEqual([x.o.pode, tv({ id: '105' })], [true, null], 'o kit com as 3 de sempre: separado');
+  snap(105, { visto_em: depois(), itens: [{ sku: 'P3', qtd: 4, ean: '7890000000000' }] });
+  x = await pedir('GET', '/separar-do-pedido?id=105');
+  assert.deepStrictEqual([x.o.pode, x.o.falta], [false, [{ sku: 'P3', descricao: '', precisa: 4, pego: 3, mudou: true }]], 'o pedido que passou pra 4: trava');
+  assert.deepStrictEqual(tv({ id: '105' }), { st: 409, ok: false, trava_wms: true, sem_lista: false, falta: [{ sku: 'P3', descricao: '', precisa: 4, pego: 3, mudou: true }],
+    erro: 'falta separar pelo WMS: P3 (3 de 4) — o pedido mudou depois da lista: crie uma lista nova no 📍 Pela posição (a diferença entra nela)' }, 'a finalização também');
   /* o arquivo da trava ilegível: não libera e não é recriado (a hora e os liberados se perderiam) */
   fs.writeFileSync(ARQ_T, '{ quebrado');
   assert.deepStrictEqual(tv({ id: '102' }), { st: 503, ok: false, trava_wms: true, erro: 'não consegui ler a trava da separação (galpao-trava-separacao.json) — o pedido não foi finalizado' });
@@ -308,6 +371,14 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       assert.ok(R.els.modal.classList.has('show') && m.includes('🔒 Separe pelo WMS antes de finalizar') && m.includes('<li><b>P1</b> — <b>1 de 2</b> separada(s)<br>Peça &lt;1></li>') && m.includes('📍 Pela posição') && !m.includes('travaMotivo') && !m.includes('data-trava="liberar"'), m);
       R.clicar('fechar');
       assert.deepStrictEqual([await p, R.els.modal.classList.has('show'), R.els.modal.innerHTML], [false, false, '']); }
+    /* (v124) o pedido que mudou depois da lista: o quadro diz, e manda criar uma lista nova */
+    { const R = rodar({ resp: { ok: true, pode: false, falta: [{ sku: 'P1', descricao: '', precisa: 3, pego: 1, mudou: true }, { sku: 'P2', descricao: '', precisa: 1, pego: 0 }] } });
+      R.trava('16'); await folga();
+      const m = R.els.modal.innerHTML;
+      assert.ok(m.includes('<li><b>P1</b> — <b>1 de 3</b> separada(s) <b>· o pedido mudou</b></li><li><b>P2</b> — <b>0 de 1</b> separada(s)</li></ul>O pedido mudou depois da lista de separação: <b>crie uma lista nova</b> — a diferença entra nela (o que já foi separado vale).'), m);
+      const R2 = rodar({ resp: { ok: true, pode: false, falta: [{ sku: 'P2', descricao: '', precisa: 1, pego: 0 }] } });
+      R2.trava('17'); await folga();
+      assert.ok(!R2.els.modal.innerHTML.includes('mudou'), 'sem o mudou: sem o aviso'); }
     /* sem lista: diz; o admin libera com o motivo (sem motivo, não) */
     { const R = rodar({ admin: true, resp: { ok: true, pode: false, sem_lista: true, falta: [] } });
       const p = R.trava('13'); await folga();
