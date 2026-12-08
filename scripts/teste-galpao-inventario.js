@@ -1129,6 +1129,95 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   const tecla = (t, classe, i, key) => { let parou = 0; t.el('local').ouvintes.keydown({ key: key || 'Enter', preventDefault() { parou++; },
     target: { classList: { contains: (k) => k === classe }, closest: (sel) => (sel === '.item[data-i]' && i != null ? { dataset: { i: String(i) } } : null) } }); if (classe === 'qm') t.sim(); return parou; };
   const subDe = (t, i) => t.el('local').querySelector('.item[data-i="' + i + '"] .sub');
+  /* ═══ 07/12 (WMS v121) — O EAN DO BLING DE AGORA: o lançamento leva o EAN do Bling (`produto.ean_bling` — vale em todas as
+     posições: scripts/teste-wms-ean-bling.js, parte C); e o "Contei" de um produto que a posição guarda com o EAN de antes
+     aceita o que o Bling diz agora (o dono: o "Contei" aceita o código que o Bling disser) ═══ */
+  { const NOVO = '7898680307983', VELHO = '7898680302803';
+    const verKJ = (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 },
+      itens: [{ sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean: VELHO, qtd: 4, fila: {} }, { sku: 'GOOD-9', nome: 'Da GOOD', ean: '7890000000028', qtd: 1, fila: {}, empresa: 'good', empresa_nome: 'GOOD' }] });
+    let bling = (p) => ({ ok: true, produto: { sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean: NOVO, ean_bling: NOVO, caixa: [] } });
+    const t = montar({ rotas: { '/localizacao-ver': verKJ, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }), '/buscar-produto': (p) => bling(p) } }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    const perguntas = () => t.pedidos.filter((p) => p.caminho === '/buscar-produto').map((p) => p.url.replace(/^[^?]*\?/, ''));
+    const corpos = () => t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo);
+    const qc = () => subDe(t, 0).querySelector('.qc'), mc = () => subDe(t, 0).querySelector('[data-mc]').textContent;
+    t.clicar({ acao: 'abrirc' }, itemDe(0));
+    /* o código novo (o Bling já tem, a posição guarda o velho): pergunta ao Bling, só pelo SKU, com o de agora — e soma */
+    qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.deepStrictEqual([perguntas(), qc().value, /^\+1 → 1/.test(mc())], [['vizinha=1&sku=1&fresco=1&q=KJDD-E-076-GOLD'], '1', true], mc());
+    /* o próximo bipe já sabe: não pergunta de novo */
+    qc().value = '1' + NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.deepStrictEqual([perguntas().length, qc().value], [1, '2'], 'uma pergunta por produto');
+    /* o velho (que o Bling não tem mais) agora não confere */
+    qc().value = '2' + VELHO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.ok(/esse código de barras não é deste produto/.test(mc()) && perguntas().length === 1, mc());
+    /* lançou: vai o EAN do Bling de agora (vale em todas as posições do produto) */
+    subDe(t, 0).querySelector('.qmasterN').checked = true; qc().value = '5'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.deepStrictEqual(Object.assign({}, corpos().slice(-1)[0], { codigo: undefined }), { codigo: undefined, sku: 'KJDD-E-076-GOLD', qtd: 5, master: false, produto: { ean_bling: NOVO } }, 'o Contei leva o EAN de agora');
+    /* o Bling diz OUTRO EAN: não confere (e não pergunta de novo) */
+    t.clicar({ acao: 'abrirc' }, itemDe(0));
+    bling = () => ({ ok: true, produto: { sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean_bling: '7890000000035', caixa: [] } });
+    qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.ok(/esse código de barras não é deste produto — confira/.test(mc()) && qc().value === '' && perguntas().length === 2, mc());
+    /* sem resposta do Bling (ou a resposta de OUTRO produto, ou de outra dona): não dá pra saber — não soma, diz, e o próximo bipe pergunta de novo */
+    for (const ruim of [() => { throw new Error('fora'); }, () => ({ ok: true, produto: { sku: 'OUTRO', ean_bling: NOVO } }), () => ({ ok: true, produto: { sku: 'KJDD-E-076-GOLD', ean_bling: NOVO, empresa: 'good' } }), () => ({ ok: true, produto: { sku: 'KJDD-E-076-GOLD' } })]) {
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
+      bling = ruim; const n = perguntas().length;
+      qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      assert.ok(/não deu pra conferir no Bling agora/.test(mc()) && qc().value === '' && perguntas().length === n + 1, mc());
+      bling = () => ({ ok: true, produto: { sku: 'KJDD-E-076-GOLD', ean_bling: NOVO, caixa: [] } });
+      qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      assert.ok(/^\+1 → 1/.test(mc()) && perguntas().length === n + 2, 'o próximo bipe pergunta de novo: ' + mc());
+    }
+    /* o bipe que chega enquanto a pergunta não voltou: não pergunta outra vez */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
+    let solta = null; bling = () => new Promise((ok) => { solta = () => ok({ ok: true, produto: { sku: 'KJDD-E-076-GOLD', ean_bling: NOVO, caixa: [] } }); });
+    const n2 = perguntas().length;
+    qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.strictEqual(mc(), 'conferindo o código no Bling…');
+    t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.strictEqual(perguntas().length, n2 + 1, 'enquanto pergunta, o Enter de novo não pergunta outra vez');
+    solta(); await folga();
+    assert.ok(/^\+1 → 1/.test(mc()), mc());
+    /* (Codex #1184) o campo que mudou enquanto o Bling respondia (digitaram a quantidade): a resposta não soma, não lança e não
+       apaga o que foi digitado — só o "conferindo" sai */
+    for (const resposta of [{ ok: true, produto: { sku: 'KJDD-E-076-GOLD', ean_bling: NOVO, caixa: [] } }, null]) {
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
+      bling = () => new Promise((ok) => { solta = () => ok(resposta); });
+      const nd = corpos().length;
+      qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+      subDe(t, 0).querySelector('.qmasterN').checked = true; qc().value = '5'; solta(); await folga();
+      assert.deepStrictEqual([qc().value, corpos().length, mc()], ['5', nd, ''], 'o 5 digitado fica (resposta ' + (resposta ? 'boa' : 'ruim') + ')');
+    }
+    /* a resposta que chega com a tela já em outra posição: não escreve */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
+    const sub0 = subDe(t, 0);
+    qc().value = NOVO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
+    solta(); await folga();
+    assert.strictEqual(sub0.querySelector('[data-mc]').textContent, 'conferindo o código no Bling…', 'outra posição: a resposta velha não soma');
+    /* o produto da OUTRA empresa: pergunta à dona dele */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(1));
+    bling = () => ({ ok: true, produto: { sku: 'GOOD-9', ean_bling: '7890000000042', caixa: [], empresa: 'good', empresa_nome: 'GOOD' } });
+    subDe(t, 1).querySelector('.qc').value = '7890000000042'; t.clicar({ acao: 'salvarq' }, itemDe(1)); await folga();
+    assert.deepStrictEqual([perguntas().slice(-1)[0], /^\+1 → 1/.test(subDe(t, 1).querySelector('[data-mc]').textContent)], ['vizinha=1&sku=1&fresco=1&q=GOOD-9&empresa=good', true]);
+    /* o código que a posição já guarda: soma sem perguntar (como sempre) */
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); t.clicar({ acao: 'abrirc' }, itemDe(0));
+    const n3 = perguntas().length;
+    qc().value = VELHO; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.deepStrictEqual([perguntas().length, /^\+1 → 1/.test(mc())], [n3, true]);
+    subDe(t, 0).querySelector('.qmasterN').checked = true; qc().value = '3'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.ok(!('produto' in corpos().slice(-1)[0]), 'sem saber o EAN do Bling, o Contei não leva produto (como antes)');
+    /* o LANÇAR (o produto da busca): leva o EAN do Bling; o produto sem ele (o de antes), não */
+    for (const [prod, esperado] of [[{ sku: 'LIXA-80', nome: 'Lixa', ean: '7890000000059', ean_bling: '7890000000066', caixa: [] }, { nome: 'Lixa', ean: '7890000000059', ean_bling: '7890000000066' }],
+      [{ sku: 'LIXA-80', nome: 'Lixa', ean: '7890000000059' }, { nome: 'Lixa', ean: '7890000000059' }], [{ sku: 'LIXA-80', nome: 'Lixa', ean: '', ean_bling: '', caixa: [] }, { nome: 'Lixa', ean: '' }]]) {
+      bling = () => ({ ok: true, produto: prod });
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+      t.el('fAdd').value = 'LIXA-80'; await t.caixa.buscarProduto(); await folga();
+      t.el('fMasterN').checked = true; t.el('fQtd').value = '2'; t.clicar({ acao: 'lancar' }); await folga();
+      const c = corpos().slice(-1)[0];
+      assert.deepStrictEqual([c.sku, JSON.parse(JSON.stringify(c.produto))], ['LIXA-80', esperado], JSON.stringify(c));
+    } }
   /* 05/12 — 📦 CAIXA MASTER FECHADA (o dono: "coloca opção caixa master fechada"): a marcação no lançamento — na ✏️ Contagem
      Total e no card de lançar, já marcada quando o que está contado ali é master —, vai no pedido só marcada e com peça; o
      selo na posição e no produto */

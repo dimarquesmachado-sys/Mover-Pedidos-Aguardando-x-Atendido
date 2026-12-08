@@ -1371,8 +1371,7 @@ async function buscarProduto(){
   try {
     let j = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
     if (vez !== vezTela) return;
-    /* (v120, Codex #1181) não conferiu com o Bling: pergunta UMA vez de novo, com o detalhe de AGORA (`fresco=1` — o servidor
-       guarda o produto lido, e o EAN pode ter acabado de ser corrigido no Bling: "corrija e bipe de novo") */
+    /* (v120, Codex #1181) não conferiu: pergunta UMA vez de novo, com o detalhe de AGORA (o EAN pode ter acabado de ser corrigido) */
     if (j && j.produto && !(Array.isArray(j.ambas) && j.ambas.length > 1) && EanBling.naoConfere(q, j.produto, j.mesmo_sku_aqui)) {
       const j2 = await api('/buscar-produto?vizinha=1&fresco=1&q=' + encodeURIComponent(q)).catch((e) => { if (e.semRede) throw e; return null; });
       if (vez !== vezTela) return;
@@ -1397,17 +1396,15 @@ async function buscarProduto(){
   } catch (e) { if (vez === vezTela) { msg('msgAdd', '⚠️ ' + e.message, 'erro'); somBipe(false); } }
 }
 
-/* 07/12 (v120) — o código bipado não é o que a expedição aceita (ean-bling-galpao.js): a tela de erro, nada escolhido → true */
-function eanErrado(lido, p, aqui){
+function eanErrado(lido, p, aqui){   /* 07/12 (v120) — o código bipado não é o que a expedição aceita: a tela de erro, nada escolhido → true */
   const e = aqui ? EanBling.divergente(lido, aqui, p) : EanBling.conferir(lido, p);
   if (!e) return false;
   msg('msgAdd', '⛔ ' + e.lido + ' não é o EAN do ' + e.sku + ' no Bling — nada foi lançado', 'erro');
   EanBling.mostrar(e, CASA_TELA && CASA_TELA.nome, () => $('fAdd').focus());
   return true;
 }
-/* (v120) a opção da lista que não confere com o Bling — ou só do ÍNDICE, sem o EAN dele (Codex #1181): pergunta à empresa DELA o
-   de agora (`fresco=1`), uma vez, e confere com ele (sem resposta, com o que tem). A resposta só vale se nada mudou (`vezLista`) */
-let vezLista = 0;   /* (cada busca, toque na lista e Cancelar: a resposta de antes não escolhe por cima — Codex #1181) */
+let vezLista = 0;   /* (v120, Codex #1181) cada busca, toque na lista e Cancelar avançam: a resposta de antes não escolhe por cima */
+/* a opção da lista que não confere, ou só do ÍNDICE: pergunta à empresa DELA o de agora, uma vez (sem resposta, com o que tem) */
 async function escolherDaLista(r){
   const lido = $('fAdd').dataset.lido, lista = $('escolha').resultados, minha = ++vezLista;
   let p = lista && lista[r];
@@ -1520,6 +1517,11 @@ function campoQtd(q, p, m, salvar){
     aviso(m, '+1 → ' + q.value + ' (continue bipando, ou Enter de novo pra lançar)', 'ok');
     return somBipe(true);
   }
+  if (/^\d{7,}$/.test(v) && typeof p.ean_bling !== 'string' && p.sku) {   /* (v121) o EAN da posição é o de quando contaram: o "Contei" aceita o do Bling de agora */
+    const vez = vezTela, v0 = q.value; aviso(m, 'conferindo o código no Bling…');   /* (Codex #1184: o campo que mudou enquanto o Bling respondia não é tocado) */
+    return EanBling.deAgoraUmaVez(p, api, (ok) => { if (vez !== vezTela) return; if (q.value !== v0 || q.isConnected === false) return aviso(m, ''); if (ok) return campoQtd(q, p, m, salvar);
+      q.value = ''; aviso(m, '⚠️ esse código de barras não é o deste produto aqui, e não deu pra conferir no Bling agora — confira o produto, ou digite a quantidade', 'erro'); somBipe(false); });
+  }
   if (/^\d{7,}$/.test(v)) { q.value = ''; aviso(m, '⚠️ esse código de barras não é deste produto — confira o produto, ou digite a quantidade', 'erro'); return somBipe(false); }
   if (!/^\d{1,6}$/.test(v)) { aviso(m, '⚠️ digite só o número (0 a 999999)', 'erro'); return somBipe(false); }
   if (Number(v) >= 1000 && q.dataset.confirmado !== v) { q.dataset.confirmado = v; aviso(m, v + ' unidades nesta posição? Enter de novo pra confirmar', 'erro'); return; }
@@ -1561,7 +1563,7 @@ async function definir(sku, qtd, produto, onde, acima, master, porCaixa){
   const vez = vezTela, cod = atual.endereco.codigo;   /* a posição DA gravação — o estoquista pode sair enquanto o servidor responde */
   try {
     const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku, qtd,
-      produto: produto ? { nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id } : undefined },
+      produto: produto ? Object.assign({ nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id }, produto.ean_bling ? { ean_bling: produto.ean_bling } : {}) : undefined },   /* (v121: o EAN do Bling vale em todas as posições — lib/galpao-estoque) */
       acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));
     mostrarBling(sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
@@ -1738,7 +1740,7 @@ async function gravarContei(i){
   /* (03/12) a ✏️ Contagem Total também pergunta quando passa do Bling (acimaDoBling) */
   const gravar = async (acima) => {
     try {
-      const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x)));
+      const j = await apiComPosse('/localizacao-definir', Object.assign(x.ean_bling ? { produto: { ean_bling: x.ean_bling } } : {}, { codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x)));   /* (v121: o EAN do Bling de agora, do Contei, vale em todas as posições) */
       mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
       await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);
     } catch (e) { falhouLonge(vez, m, cod, e); }
@@ -2217,12 +2219,10 @@ async function imprimirDoMapa(bt){
   bt.disabled = true;
   try {
     let p = Object.assign({ sku: bt.dataset.sku, nome: bt.dataset.nome, ean: bt.dataset.ean }, bt.dataset.empresa ? { empresa: bt.dataset.empresa } : {});
-    /* 07/12 (v120) — o EAN da etiqueta é o do Bling NA HORA, o que a expedição aceita (o da contagem pode ter ficado velho — o
-       dono: "o ean do SKU vale… evita erro de etiquetagem"): confirma o cadastro antes de imprimir, sempre o produto da MESMA
-       dona (o mesmo SKU na outra empresa tem outro EAN: Codex #1073). Não confirmou: não imprime */
+    /* 07/12 (v120) — o EAN da etiqueta é o do Bling NA HORA (o dono: "o ean do SKU vale… evita erro de etiquetagem"): só pelo SKU,
+       com o detalhe lido de novo, da MESMA dona (o mesmo SKU na outra empresa tem outro EAN: Codex #1073). Sem confirmar, não imprime */
     if (p.sku) {
       const sku = p.sku.toUpperCase();
-      /* (Codex #1181: só pelo SKU — o SKU que é número não vira busca de EAN —, com o detalhe lido de novo no Bling) */
       const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));
       if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
       p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {});

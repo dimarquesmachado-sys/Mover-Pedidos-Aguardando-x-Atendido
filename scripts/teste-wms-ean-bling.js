@@ -13,7 +13,9 @@
       procura SÓ pelo SKU (o SKU que é um número não vira busca de EAN).
    B. a conferência (lib/checkout/painel/ean-bling-galpao): o SKU, o nome, o EAN do Bling, o da caixa → confere; outro código
       de barras → o erro (o bipado, o do Bling, a empresa); sem o EAN do Bling na resposta → não dá pra saber; o texto da
-      tela (escapado). */
+      tela (escapado). (v121) O EAN do Bling de agora de um produto (só pelo SKU, na mesma dona; uma pergunta por vez).
+   C. (v121, lib/galpao-estoque) o EAN do Bling que vem com o lançamento do Mapeamento vale em TODAS as posições do produto
+      (e no "contado zero"); o `ean` de sempre, o da nota de entrada e o da separação, não. */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -215,7 +217,88 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual(EB.divergente(NOVO, { sku: 'S1' }, {}).bling, '', 'o daqui sem EAN no Bling');
   /* não confere → a tela pergunta de novo (Codex #1181); confere ou não dá pra saber → não */
   assert.deepStrictEqual([EB.naoConfere(NOVO, P), EB.naoConfere(VELHO, P), EB.naoConfere(NOVO, { sku: 'X' }), EB.naoConfere(VELHO, P, { sku: 'S1', ean_bling: VELHO })], [true, false, false, true]);
+  /* (v121) o EAN do Bling de AGORA de um produto: só pelo SKU, com o detalhe lido de novo, na mesma dona */
+  { const urls = [], pede = (resp) => (u) => { urls.push(u); if (resp instanceof Error) throw resp; return resp; };
+    const r1 = await EB.eanDeAgora({ sku: 'KJ D/1' }, pede({ ok: true, produto: { sku: 'kj d/1', ean_bling: NOVO } }));
+    const r2 = await EB.eanDeAgora({ sku: 'G-9', empresa: 'good' }, pede({ ok: true, produto: { sku: 'G-9', ean_bling: '', empresa: 'good' } }));
+    assert.deepStrictEqual([r1, r2, urls], [NOVO, '', ['/buscar-produto?vizinha=1&sku=1&fresco=1&q=KJ%20D%2F1', '/buscar-produto?vizinha=1&sku=1&fresco=1&q=G-9&empresa=good']], 'o EAN (sem diferença de caixa no SKU); sem EAN no Bling: vazio');
+    const ruins = [pede(new Error('fora')), pede(null), pede({ ok: false }), pede({ ok: true, produto: { sku: 'OUTRO', ean_bling: NOVO } }), pede({ ok: true, produto: { sku: 'KJ', ean_bling: NOVO, empresa: 'good' } }),
+      pede({ ok: true, produto: { sku: 'KJ' } }), () => Promise.reject(new Error('caiu'))];
+    for (const f of ruins) assert.strictEqual(await EB.eanDeAgora({ sku: 'KJ' }, f), null, 'não dá pra saber');
+    assert.strictEqual(await EB.eanDeAgora({ sku: 'KJ', empresa: 'good' }, pede({ ok: true, produto: { sku: 'KJ', ean_bling: NOVO } })), null, 'o daqui não serve pro da vizinha');
+    /* uma pergunta por vez: o 2º pedido enquanto a 1ª não volta não pergunta; a resposta fica no produto */
+    let solta; const p = { sku: 'KJ' }, fim = [];
+    const devagar = () => new Promise((ok) => { solta = () => ok({ ok: true, produto: { sku: 'KJ', ean_bling: NOVO } }); });
+    let n = 0; const contar = (u) => { n++; return devagar(u); };
+    EB.deAgoraUmaVez(p, contar, (ok) => fim.push(ok)); EB.deAgoraUmaVez(p, contar, (ok) => fim.push('2º ' + ok));
+    await new Promise((r) => setImmediate(r)); solta(); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    assert.deepStrictEqual([n, fim, p.ean_bling, p.conferindo], [1, [true], NOVO, false]);
+    const q = { sku: 'KJ' }; EB.deAgoraUmaVez(q, pede(null), (ok) => fim.push('q ' + ok)); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    assert.deepStrictEqual([fim.slice(-1)[0], 'ean_bling' in q, q.conferindo], ['q false', false, false], 'sem resposta: não guarda, e a próxima pergunta de novo'); }
+
+  /* ═══ C — (v121) O EAN DO BLING EM TODAS AS POSIÇÕES (lib/galpao-estoque) ═══ */
+  { const os = require('os'), GE = require('../lib/galpao-estoque');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ean-todas-'));
+    process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } });
+    const e = GE.criar({ arquivo: path.join(tmp, 'est.json') }), T = Date.parse('2026-12-07T10:00:00Z');
+    const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r)); return r; };
+    const eans = (sku) => e.ondeEsta(sku).locais.map((l) => l.endereco);
+    const dele = (end, sku) => ((e.doEndereco(end).itens || []).find((x) => x.sku.toUpperCase() === sku.toUpperCase()) || {}).ean;
+    ok(e.definir({ endereco: 'A-01-01-01', sku: 'KJ-1', qtd: 5, produto: { nome: 'Luminária', ean: VELHO }, quem: 'ana', agora: T }));
+    ok(e.definir({ endereco: 'A-02-01-01', sku: 'KJ-1', qtd: 3, produto: { nome: 'Luminária', ean: VELHO }, quem: 'ana', agora: T + 1 }));
+    ok(e.definir({ endereco: 'A-02-01-01', sku: 'OUTRO', qtd: 2, produto: { nome: 'Outro', ean: '7890000000011' }, quem: 'ana', agora: T + 2 }));
+    assert.deepStrictEqual([eans('KJ-1'), dele('A-01-01-01', 'KJ-1'), dele('A-02-01-01', 'KJ-1')], [['A-01-01-01', 'A-02-01-01'], VELHO, VELHO]);
+    /* o `ean` sem o do Bling (o de sempre): só esta posição, como antes */
+    ok(e.definir({ endereco: 'A-03-01-01', sku: 'KJ-1', qtd: 1, produto: { ean: '7890000000028' }, quem: 'ana', agora: T + 3 }));
+    assert.deepStrictEqual([dele('A-01-01-01', 'KJ-1'), dele('A-02-01-01', 'KJ-1'), dele('A-03-01-01', 'KJ-1')], [VELHO, VELHO, '7890000000028'], 'sem o EAN do Bling, as outras ficam');
+    /* o EAN do Bling (o lançamento ou o Contei do Mapeamento): todas as posições do produto — as outras do produto, só elas */
+    ok(e.definir({ endereco: 'A-03-01-01', sku: 'kj-1', qtd: 2, produto: { ean_bling: ' ' + NOVO + ' ' }, quem: 'ana', agora: T + 4 }));
+    assert.deepStrictEqual([dele('A-01-01-01', 'KJ-1'), dele('A-02-01-01', 'KJ-1'), dele('A-03-01-01', 'KJ-1'), dele('A-02-01-01', 'OUTRO'), e.ondeEsta('KJ-1').total], [NOVO, NOVO, NOVO, '7890000000011', 10], 'todas as do produto, nada mais');
+    /* o que não é código de barras de verdade não muda nada */
+    for (const ruim of ['', 'SEM GTIN', '1234567', '123456789012345', null, { x: 1 }]) {
+      ok(e.definir({ endereco: 'A-01-01-01', sku: 'KJ-1', qtd: 5, produto: { ean_bling: ruim }, quem: 'ana', agora: T + 5 }));
+      assert.deepStrictEqual([dele('A-01-01-01', 'KJ-1'), dele('A-02-01-01', 'KJ-1')], [NOVO, NOVO], String(ruim));
+    }
+    /* a nota de entrada (o EAN do fornecedor) e a separação não mudam as outras posições, nem com o campo */
+    ok(e.guardar({ endereco: 'A-01-01-01', sku: 'KJ-1', qtd: 1, envio: 'gua-0000001', nota: 'N1', quem: 'ana', agora: T + 6, produto: { ean: '7890000000042', ean_bling: '7890000000042' } }));
+    ok(e.separar({ endereco: 'A-02-01-01', sku: 'KJ-1', qtd: 1, envio: 'sep-0000001', quem: 'ana', agora: T + 7, produto: { ean_bling: '7890000000059' } }));
+    assert.deepStrictEqual([dele('A-02-01-01', 'KJ-1'), dele('A-03-01-01', 'KJ-1')], [NOVO, NOVO], 'a entrada e a separação não mudam as outras');
+    /* o "contado zero" também */
+    ok(e.definir({ endereco: 'Z-01-01-01', sku: 'ZERO-1', qtd: 2, produto: { ean: VELHO }, quem: 'ana', agora: T + 8 }));
+    ok(e.definir({ endereco: 'Z-01-01-01', sku: 'ZERO-1', qtd: 0, quem: 'ana', agora: T + 9 }));
+    const zero = () => JSON.parse(fs.readFileSync(path.join(tmp, 'est.json'), 'utf8')).zerados['ZERO-1'];
+    assert.strictEqual(zero().ean, VELHO);
+    ok(e.definir({ endereco: 'Z-02-01-01', sku: 'ZERO-1', qtd: 0, produto: { ean_bling: NOVO }, quem: 'ana', agora: T + 10 }));
+    assert.strictEqual(zero().ean, NOVO, 'o contado zero com o EAN de agora');
+    /* (Codex #1184) DESFAZER o lançamento que espalhou o EAN volta a quantidade, não o EAN de antes: o produto segue com o de agora em
+       todas as posições (a que voltou também, e o contado zero) */
+    const N2 = '7890000000073', N3 = '7890000000080';
+    ok(e.definir({ endereco: 'D-01-01-01', sku: 'DES-1', qtd: 4, produto: { ean: VELHO }, quem: 'bia', agora: T + 20 }));
+    ok(e.definir({ endereco: 'D-02-01-01', sku: 'DES-1', qtd: 2, produto: { ean: VELHO }, quem: 'bia', agora: T + 21 }));
+    let r = ok(e.definir({ endereco: 'D-01-01-01', sku: 'DES-1', qtd: 7, produto: { ean_bling: N2 }, quem: 'bia', agora: T + 22 }));
+    assert.deepStrictEqual([dele('D-01-01-01', 'DES-1'), dele('D-02-01-01', 'DES-1')], [N2, N2]);
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 23 }));
+    assert.deepStrictEqual([e.ondeEsta('DES-1').locais.map((l) => [l.endereco, l.qtd]), dele('D-01-01-01', 'DES-1'), dele('D-02-01-01', 'DES-1')], [[['D-01-01-01', 4], ['D-02-01-01', 2]], N2, N2], 'a quantidade de antes, o EAN de agora');
+    /* o que tirou a última peça e virou "contado zero": desfeito, a posição volta com o de agora */
+    ok(e.definir({ endereco: 'Z-05-01-01', sku: 'ZD-1', qtd: 3, produto: { ean: VELHO }, quem: 'bia', agora: T + 24 }));
+    r = ok(e.definir({ endereco: 'Z-05-01-01', sku: 'ZD-1', qtd: 0, produto: { ean_bling: N3 }, quem: 'bia', agora: T + 25 }));
+    const zd = () => JSON.parse(fs.readFileSync(path.join(tmp, 'est.json'), 'utf8')).zerados['ZD-1'];
+    assert.strictEqual(zd().ean, N3);
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 26 }));
+    assert.deepStrictEqual([e.ondeEsta('ZD-1').total, dele('Z-05-01-01', 'ZD-1'), zd()], [3, N3, undefined], 'voltou a peça, com o de agora; sem o contado zero');
+    /* o contado zero de ANTES (outro lançamento o criou) volta com o de agora */
+    ok(e.definir({ endereco: 'Z-06-01-01', sku: 'ZD-2', qtd: 1, produto: { ean: VELHO }, quem: 'bia', agora: T + 27 }));
+    ok(e.definir({ endereco: 'Z-06-01-01', sku: 'ZD-2', qtd: 0, quem: 'bia', agora: T + 28 }));
+    r = ok(e.definir({ endereco: 'Z-07-01-01', sku: 'ZD-2', qtd: 0, produto: { ean_bling: N3 }, quem: 'bia', agora: T + 29 }));
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 30 }));
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'est.json'), 'utf8')).zerados['ZD-2'].ean, N3, 'o contado zero que voltou, com o de agora');
+    /* o lançamento SEM o EAN do Bling: desfazer volta tudo como estava (como antes) */
+    ok(e.definir({ endereco: 'D-03-01-01', sku: 'DES-2', qtd: 1, produto: { ean: VELHO }, quem: 'bia', agora: T + 31 }));
+    r = ok(e.definir({ endereco: 'D-03-01-01', sku: 'DES-2', qtd: 5, produto: { ean: N2 }, quem: 'bia', agora: T + 32 }));
+    assert.strictEqual(dele('D-03-01-01', 'DES-2'), N2);
+    ok(e.desfazer({ quem: 'bia', id: r.lancamento.id, agora: T + 33 }));
+    assert.strictEqual(dele('D-03-01-01', 'DES-2'), VELHO, 'sem o EAN do Bling: o de antes'); }
 
   _fim = true;
-  console.log('ok — WMS v120, o EAN que a expedição aceita: a busca leva o EAN do Bling e o da caixa (sem EAN: vazio), o código achado pelo cache de antes ou num campo que a expedição não lê não confere, o código só na vizinha com o mesmo SKU aqui leva o daqui, sem as peças nada muda, as três empresas passam; a conferência (o SKU, o EAN, a caixa, o nome, o erro, o não sei) e o texto da tela');
+  console.log('ok — WMS v120/v121, o EAN que a expedição aceita: a busca leva o EAN do Bling e o da caixa (sem EAN: vazio), o código achado pelo cache de antes ou num campo que a expedição não lê não confere, o código só na vizinha com o mesmo SKU aqui leva o daqui, sem as peças nada muda, as três empresas passam; a conferência (o SKU, o EAN, a caixa, o nome, o erro, o não sei) e o texto da tela; o EAN do Bling de agora (só pelo SKU, uma pergunta por vez) e em todas as posições do produto');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
