@@ -104,6 +104,12 @@
    "para": "ln.leva[id] = Math.max(ln.leva[id] || 0, q); };"
   },
   {
+   "nome": "c33 o que volta passa da soma das partes: a peça que nenhuma caixa recebe (Codex #1199, 4ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "q = Math.min(naoPego, Math.max(0, precisa - Math.max(0, pego - saiu)), partes);",
+   "para": "q = Math.min(naoPego, Math.max(0, precisa - Math.max(0, pego - saiu)));"
+  },
+  {
    "nome": "c21 a caixa bipada recebe o que ela quiser, não o que a tela mostrou (Codex #1199)",
    "arquivo": "lib/galpao-separacao.js",
    "de": "x = vai.find((y) => y.pedido === pid), q = x ? x.q : 0;",

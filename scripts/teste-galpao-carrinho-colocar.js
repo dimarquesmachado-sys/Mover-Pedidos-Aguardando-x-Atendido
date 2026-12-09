@@ -165,6 +165,20 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
     ok(s.bipar({ id: L3.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0421', quem: 'ana', agora: agora() }));
     r = ok(s.colocar({ id: L3.id, sku: 'P1', caixa: 'CAR-6-01', envio: env(), quem: 'ana', agora: agora() }));
     assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [2, 'concluida'], 'as duas na caixa dele'); }
+  /* (Codex #1199, 4ª — o acerto) A PEÇA QUE FOI PRA CAIXA É DAQUELE PEDIDO: 851 e 852 levam 1 P2 cada; a peça pega vai pra caixa do
+     851 e a lista é encerrada com a do 852 sem pegar. O 852 sai da fila (cancelado): o 851 já tem a dele — nada volta (antes,
+     voltava 1 peça que nenhuma caixa recebia). Com o 852 na fila, volta a dele */
+  { const L1 = ok(s.criarLista({ pedidos: [ped('851', [{ sku: 'P2', qtd: 1 }]), ped('852', [{ sku: 'P2', qtd: 1 }])], carrinho: { numero: 4, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    ok(s.bipar({ id: L1.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0431', quem: 'ana', agora: agora() }));
+    assert.strictEqual(ok(s.colocar({ id: L1.id, sku: 'P2', caixa: 'CAR-4-01', envio: env(), quem: 'ana', agora: agora() })).colocou.pedido, '851');
+    ok(s.encerrar({ id: L1.id, quem: 'ana', agora: agora() }));
+    r = s.criarLista({ pedidos: [], pendentes: ['851'], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([r.ok, r.vazio], [false, true], 'só o 851 na fila: ele já tem a dele — nada volta ' + JSON.stringify(r).slice(0, 200));
+    const L2 = ok(s.criarLista({ pedidos: [], pendentes: ['851', '852'], carrinho: { numero: 5, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([linha(L2, 'P2').qtd, linha(L2, 'P2').caixas.map((c) => [c.numero, c.falta])], [1, [['N851', 0], ['N852', 1]]], 'o 852 na fila: volta a dele');
+    ok(s.bipar({ id: L2.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0432', quem: 'ana', agora: agora() }));
+    r = ok(s.colocar({ id: L2.id, sku: 'P2', caixa: L2.pedidos.find((p) => p.id === '852').caixa, envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.pedido, r.lista.estado], ['852', 'concluida']); }
   /* a lista de ANTES do 7c (sem o `leva`: a diferença guardava só a precisão inteira): vai pra caixa o que falta no todo (3, e 1 já
      foi pra caixa da de antes), e a resposta do pôr na caixa já conta a que acabou de ir (Codex #1199, 2ª: a conta é refeita ao gravar) */
   { const L1 = ok(s.criarLista({ pedidos: [ped('831', [{ sku: 'P2', qtd: 1 }])], carrinho: { numero: 4, caixas: 1 }, quem: 'ana', agora: agora() })).lista;

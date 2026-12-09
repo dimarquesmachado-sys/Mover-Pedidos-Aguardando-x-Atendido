@@ -440,8 +440,8 @@
   {
    "nome": "i5 o pego não serve primeiro a quem saiu da fila",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "q = Math.min(naoPego, Math.max(0, precisa - Math.max(0, pego - saiu)));",
-   "para": "q = Math.min(naoPego, Math.max(0, precisa - pego));"
+   "de": "q = Math.min(naoPego, Math.max(0, precisa - Math.max(0, pego - saiu)), partes);",
+   "para": "q = Math.min(naoPego, Math.max(0, precisa - pego), partes);"
   },
   {
    "nome": "i7 os pedidos da encerrada não vêm junto",
