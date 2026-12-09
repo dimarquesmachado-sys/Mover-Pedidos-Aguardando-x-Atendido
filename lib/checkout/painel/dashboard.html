@@ -152,6 +152,11 @@
      onde ninguém vê (medido no navegador: o <th> parava em 0 e o topo do dashboard vai até ~90). Ela rola com a página,
      então gruda logo abaixo do topo do dashboard, como as outras. */
   #pvTab thead th{top:var(--hdrH,104px)}
+  /* a62 (09/12, o dono: "qdo eu pesquiso 1 item no 1o card, fica um submenu atravessado"): o 🔍 Buscar Pedido e Lucro vive numa
+     área que rola de lado (o overflow-x do Codex #222), e dentro dela a regra de cima grudava o cabeçalho ~100 px ABAIXO do topo
+     da área — por cima das linhas do resultado. Ali o cabeçalho fica no lugar; ao rolar a página, a barra flutuante o repete
+     (data-cabflut, como no Plano de Compra) */
+  #buscaRes .tw th{top:0}
 
   td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   tbody tr{transition:background .12s}
@@ -470,7 +475,7 @@ const MOD = '/amb-checkout-offline';
     return _f(u, o);
   };
 })();
-const DASH_BUILD = 'a61';   /* a61 (26/11): Plano de Compra — lançar o Pedido de Compra no Bling com os itens marcados · a60 (26/11): Previsão de vendas — o cabeçalho gruda ao rolar e as colunas ordenam no clique · a59 (26/11): clicar no nome da coluna ordena (Plano de Compra, Por Canal, Vendas por Estado), também pelo cabeçalho que acompanha a rolagem · a58: o cabeçalho acompanha a rolagem; curva em coluna própria */
+const DASH_BUILD = 'a62';   /* a62 (09/12): 🔍 Buscar Pedido e Lucro — o cabeçalho da tabela no lugar (estava atravessado no meio do resultado) e a barra flutuante ao rolar · a61 (26/11): Plano de Compra — lançar o Pedido de Compra no Bling com os itens marcados · a60 (26/11): Previsão de vendas — o cabeçalho gruda ao rolar e as colunas ordenam no clique · a59 (26/11): clicar no nome da coluna ordena (Plano de Compra, Por Canal, Vendas por Estado), também pelo cabeçalho que acompanha a rolagem · a58: o cabeçalho acompanha a rolagem; curva em coluna própria */
 let DADOS = [];
 let VENDAS = [];   // sincronizador do Bling: TODAS as vendas por data, qualquer situação
 let SINT = [];     // as ainda NÃO bipadas viram linhas sintéticas na Análise
@@ -3268,7 +3273,7 @@ function _bqRender(q, hits, hh, erroH){
      warn + ⚠ e título explicando que é soma parcial. */
   const cel=(v,cls)=>'<td class="num'+(cls?' '+cls:'')+'">'+(v!=null?BRL(v):'<span class="dim">—</span>')+'</td>';
   const nz=v=>(v==null||v===''||!isFinite(Number(v)))?null:Number(v);
-  res.innerHTML = '<div class="tw" style="overflow-x:auto;max-width:100%"><table>'+
+  res.innerHTML = '<div class="tw" data-cabflut="1" style="overflow-x:auto;max-width:100%"><table>'+   /* (a62: o cabeçalho volta na barra flutuante ao rolar a página) */
     '<tr><th title="quando a venda aconteceu — hora REAL do canal quando ele informa; senão a hora da nota ou da conferência · no histórico só o dia">Data/hora</th><th title="número do pedido no Bling · ✓ verde = já bipado · ✓ laranja = aguardando bipagem · ✕ = cancelado · 📚 = veio do histórico (Supabase)">Pedido</th><th title="número da venda no marketplace — clique pra copiar">Venda (mkt)</th><th title="onde a venda aconteceu">Canal</th><th title="SKU(s) do pedido">Produto</th><th class="num" title="total de unidades do pedido">Un.</th>'+
     '<th class="num" title="total da NOTA FISCAL (com frete embutido, quando o canal lança)">Venda NF</th><th class="num" title="só os produtos: preço × quantidade">R$ Produtos</th><th class="num" title="quanto a mercadoria custou: custo unitário × quantidade, do banco de custos do Bling">Custo (−)</th><th class="num" title="Simples Nacional — alíquota do MÊS da venda aplicada sobre o valor da nota">Imposto (−)</th>'+
     '<th class="num" title="comissão do marketplace — REAL quando o canal informa; senão a % que você configurou · no histórico é o valor gravado na época, sem selo">Tarifa (−)</th><th class="num" title="frete que sai do SEU bolso: real do ML, motoboy do Flex ou estimativa do Bling">Frete vend. (−)</th><th class="num" title="crédito devolvido pelo marketplace (ex.: tarifa estornada) — SOMA na margem">Estorno (+)</th><th class="num" title="margem de contribuição: venda − imposto − comissão − frete − custo · clique no valor pra ver a conta aberta">💎 M.C.</th><th class="num" title="a margem em % sobre o valor dos produtos">MC %</th></tr>'+
