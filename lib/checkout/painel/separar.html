@@ -761,7 +761,9 @@ function mostrarLista(l, aviso){
    A lista com carrinho diz, em cada produto, o que foi pego e espera caixa (`a_colocar`) e pra qual caixa vai (`vai`: a caixa, o
    número, quantas — Codex #1199: é o que o bipe da caixa põe, na ordem que for bipada). Com peça na mão, a tela fica nisso: pra qual caixa vai e quantas — a
    posição e o produto esperam (a 📦 caixa master aberta vem antes: ela é na posição). A quantidade é a lista que diz: a pessoa só
-   bipa a caixa. Sem resposta, o bipe da mesma caixa vai IGUAL de novo (o mesmo envio: não põe duas vezes) */
+   bipa a caixa. Sem resposta, o bipe da mesma caixa vai IGUAL de novo (o mesmo envio: não põe duas vezes) — enquanto a lista não
+   mostrar que ele foi (Codex #1199, 3ª: a lista aberta de novo traz o que foi posto, `postos`; o lote seguinte, na mesma caixa, é
+   outro envio — o de antes responderia "já tinha ido" e a peça nova ficaria na mão) */
 let col = null;   /* { envio, mandado } — o bipe da caixa que está indo */
 function colocarPendente(){
   if (!listaAtual || !listaAtual.aberta || !listaAtual.carrinho) return null;
@@ -803,7 +805,8 @@ async function caixaBipada(){
   $('fCaixa').value = '';
   const ln = colocarPendente();
   if (!lido || !ln) return;
-  const lista = listaAtual.id, ped = lista + '|' + ln.sku + '|' + lido.toUpperCase();
+  const postos = Object.keys(ln.postos || {}).reduce((s, k) => s + (Number(ln.postos[k]) || 0), 0);
+  const lista = listaAtual.id, ped = lista + '|' + ln.sku + '|' + lido.toUpperCase() + '|' + postos;
   if (!col || col.mandado !== ped) col = { envio: 'col-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), mandado: ped };
   ocupado = true;
   dizer('msgBipe', 'pondo na caixa…');

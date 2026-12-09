@@ -80,6 +80,30 @@
    "para": "if (l.carrinho && ln.chave) {"
   },
   {
+   "nome": "c29 o que volta de uma encerrada leva a precisão inteira, não a parte dela (Codex #1199, 3ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "levar(ln, id, Number(x.leva[id]) || 0);",
+   "para": "levar(ln, id, x.de[id]);"
+  },
+  {
+   "nome": "c30 o que a encerrada pôs não sai da parte dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "leva[id] = Math.max(0, (lv ? Number(lv[id]) || 0 : v) - ((ln.postos && Number(ln.postos[id])) || 0));",
+   "para": "leva[id] = Math.max(0, (lv ? Number(lv[id]) || 0 : v));"
+  },
+  {
+   "nome": "c31 a parte da encerrada é a precisão dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "leva[id] = Math.max(0, (lv ? Number(lv[id]) || 0 : v) - (",
+   "para": "leva[id] = Math.max(0, (v) - ("
+  },
+  {
+   "nome": "c32 duas encerradas do mesmo pedido não somam a parte de cada uma",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.leva[id] = (ln.leva[id] || 0) + q; };",
+   "para": "ln.leva[id] = Math.max(ln.leva[id] || 0, q); };"
+  },
+  {
    "nome": "c21 a caixa bipada recebe o que ela quiser, não o que a tela mostrou (Codex #1199)",
    "arquivo": "lib/galpao-separacao.js",
    "de": "x = vai.find((y) => y.pedido === pid), q = x ? x.q : 0;",
@@ -216,6 +240,12 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "'<div class=\"cx-q\">Nenhuma caixa espera essas peças",
    "para": "'<div class=\"cx-q\">Sem caixa"
+  },
+  {
+   "nome": "h16 o lote novo na mesma caixa reusa o envio do que já foi (Codex #1199, 3ª)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "lido.toUpperCase() + '|' + postos;",
+   "para": "lido.toUpperCase();"
   },
   {
    "nome": "h7 sem resposta, outro envio",

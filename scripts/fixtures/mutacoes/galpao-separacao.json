@@ -470,8 +470,8 @@
   {
    "nome": "i11 a corrente esquece de quem veio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      for (const id of Object.keys(x.de)) { precisaoInteira(ln, id, x.de[id]); levar(ln, id, x.de[id], true); }\n",
-   "para": "      for (const id of Object.keys(x.de)) { levar(ln, id, x.de[id], true); }\n"
+   "de": "      for (const id of Object.keys(x.de)) { precisaoInteira(ln, id, x.de[id]); levar(ln, id, Number(x.leva[id]) || 0); }\n",
+   "para": "      for (const id of Object.keys(x.de)) { levar(ln, id, Number(x.leva[id]) || 0); }\n"
   },
   {
    "nome": "i12 a lista de antes desta versão não devolve",
@@ -488,8 +488,8 @@
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (pendentes.has(id)) { precisa += v; if (v > 0) de[id] = v; }",
-   "para": "if (pendentes.has(id)) { precisa += v; if (v > 0 && !Object.keys(de).length) de[id] = v; }"
+   "de": "          if (v > 0) { de[id] = v; leva[id] =",
+   "para": "          if (v > 0 && !Object.keys(de).length) { de[id] = v; leva[id] ="
   }
  ]
 }

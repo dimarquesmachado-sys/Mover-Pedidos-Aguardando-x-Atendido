@@ -1514,6 +1514,17 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.strictEqual(k.pedidos[k.pedidos.length - 1].corpo.envio, e1, 'a mesma caixa: o mesmo envio');
     k.enter('fCaixa', 'CAR-1-01'); await folga();
     assert.notStrictEqual(k.pedidos[k.pedidos.length - 1].corpo.envio, e1, 'outra caixa: outro envio');
+    /* (Codex #1199, 3ª) a lista aberta de novo: sem mostrar que o de antes foi, o mesmo envio; mostrando (`postos`), o lote que está na
+       mão agora é outro envio — o de antes responderia "já tinha ido" e a peça nova ficaria na mão */
+    const ultimo = () => k.pedidos[k.pedidos.length - 1].corpo.envio;
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    const e2 = ultimo();
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P2: 2 })) + ')', k.caixa);
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    assert.strictEqual(ultimo(), e2, 'a lista de novo, sem nada posto: o mesmo envio');
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P2: 2 }, { linhas: LK({ P2: 2 }).linhas.map((ln) => (ln.chave === 'P2' ? Object.assign({}, ln, { postos: { 9002: 2 } }) : ln)) })) + ')', k.caixa);
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    assert.notStrictEqual(ultimo(), e2, 'o de antes foi (postos): o lote novo é outro envio');
     /* pôs: a tela volta pro bipe (a posição continua — o resto dela) */
     colocar = () => { atual = LK({}, { linhas: atual.linhas.map((ln) => Object.assign({}, ln, { a_colocar: 0 })), a_colocar: 0 }); return { ok: true, colocou: { caixa: 'CAR-1-02', pedido: '9002', numero: '502', qtd: 2 }, lista: atual }; };
     k.enter('fCaixa', 'CAR-1-02'); await folga();

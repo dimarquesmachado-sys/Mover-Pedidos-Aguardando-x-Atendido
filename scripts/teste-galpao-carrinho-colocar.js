@@ -134,6 +134,50 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
     assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').a_colocar], [2, 0]);
     assert.ok(!('leva' in linha(r.lista, 'P2')), 'o `leva` é de dentro');
     ok(s.encerrar({ id: L3.id, quem: 'ana', agora: agora() })); }
+  /* (Codex #1199, 3ª) A DIFERENÇA ENCERRADA VOLTA COM A PARTE DELA, não com a precisão inteira: 821 e 822 levam 1 P1 cada (a lista de
+     antes, aberta) e crescem pra 2 (a diferença, numa lista nova); a diferença pega 1, põe no 821 e é encerrada — a que vem depois
+     traz só o que ela ainda trazia (o do 822), e a de antes ainda fecha com a peça de cada um */
+  { const L1 = ok(s.criarLista({ pedidos: [ped('821', [{ sku: 'P1', qtd: 1 }]), ped('822', [{ sku: 'P1', qtd: 1 }])], carrinho: { numero: 4, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    const L2 = ok(s.criarLista({ pedidos: [ped('821', [{ sku: 'P1', qtd: 2 }]), ped('822', [{ sku: 'P1', qtd: 2 }])], carrinho: { numero: 5, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    assert.strictEqual(linha(L2, 'P1').qtd, 2, 'a diferença: 1 de cada');
+    ok(s.bipar({ id: L2.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0401', quem: 'ana', agora: agora() }));
+    assert.strictEqual(ok(s.colocar({ id: L2.id, sku: 'P1', caixa: 'CAR-5-01', envio: env(), quem: 'ana', agora: agora() })).colocou.pedido, '821');
+    ok(s.encerrar({ id: L2.id, quem: 'ana', agora: agora() }));
+    const L3 = ok(s.criarLista({ pedidos: [], pendentes: ['821', '822'], carrinho: { numero: 6, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    const cx3 = (id) => L3.pedidos.find((p) => p.id === id).caixa;
+    assert.deepStrictEqual([linha(L3, 'P1').qtd, linha(L3, 'P1').caixas.map((c) => [c.numero, c.falta])], [1, [['N821', 0], ['N822', 1]]], 'o 821 já recebeu a parte dele da diferença');
+    r = ok(s.bipar({ id: L3.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0402', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(linha(r.lista, 'P1').vai, [{ caixa: cx3('822'), numero: 'N822', q: 1 }], 'a peça é do 822');
+    r = ok(s.colocar({ id: L3.id, sku: 'P1', caixa: cx3('822'), envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.pedido, r.lista.estado], ['822', 'concluida']);
+    r = ok(s.bipar({ id: L1.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0403', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(linha(r.lista, 'P1').vai, [{ caixa: 'CAR-4-01', numero: 'N821', q: 1 }, { caixa: 'CAR-4-02', numero: 'N822', q: 1 }], 'a de antes: uma pra cada');
+    assert.strictEqual(ok(s.colocar({ id: L1.id, sku: 'P1', caixa: 'CAR-4-01', envio: env(), quem: 'ana', agora: agora() })).colocou.qtd, 1);
+    assert.strictEqual(ok(s.colocar({ id: L1.id, sku: 'P1', caixa: 'CAR-4-02', envio: env(), quem: 'ana', agora: agora() })).lista.estado, 'concluida', 'a de antes fecha'); }
+  /* e DUAS ENCERRADAS DO MESMO PEDIDO (a dele e a da diferença, nada pego) voltam juntas: cada uma traz a parte dela — as duas peças
+     vão pra caixa dele */
+  { const L1 = ok(s.criarLista({ pedidos: [ped('841', [{ sku: 'P1', qtd: 1 }])], carrinho: { numero: 4, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    ok(s.encerrar({ id: L1.id, quem: 'ana', agora: agora() }));
+    const L2 = ok(s.criarLista({ pedidos: [ped('841', [{ sku: 'P1', qtd: 2 }])], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    ok(s.encerrar({ id: L2.id, quem: 'ana', agora: agora() }));
+    const L3 = ok(s.criarLista({ pedidos: [], pendentes: ['841'], carrinho: { numero: 6, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([linha(L3, 'P1').qtd, linha(L3, 'P1').caixas], [2, [{ caixa: 'CAR-6-01', numero: 'N841', falta: 2 }]]);
+    ok(s.bipar({ id: L3.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0421', quem: 'ana', agora: agora() }));
+    r = ok(s.colocar({ id: L3.id, sku: 'P1', caixa: 'CAR-6-01', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [2, 'concluida'], 'as duas na caixa dele'); }
+  /* a lista de ANTES do 7c (sem o `leva`: a diferença guardava só a precisão inteira): vai pra caixa o que falta no todo (3, e 1 já
+     foi pra caixa da de antes), e a resposta do pôr na caixa já conta a que acabou de ir (Codex #1199, 2ª: a conta é refeita ao gravar) */
+  { const L1 = ok(s.criarLista({ pedidos: [ped('831', [{ sku: 'P2', qtd: 1 }])], carrinho: { numero: 4, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    ok(s.bipar({ id: L1.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0411', quem: 'ana', agora: agora() }));
+    assert.strictEqual(ok(s.colocar({ id: L1.id, sku: 'P2', caixa: 'CAR-4-01', envio: env(), quem: 'ana', agora: agora() })).lista.estado, 'concluida');
+    const L2 = ok(s.criarLista({ pedidos: [ped('831', [{ sku: 'P2', qtd: 3 }])], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    { const dj = JSON.parse(fs.readFileSync(arqS, 'utf8')); for (const ln of dj.listas[L2.id].linhas) delete ln.leva; fs.writeFileSync(arqS, JSON.stringify(dj)); }
+    assert.deepStrictEqual(linha(s.ver({ id: L2.id }).lista, 'P2').caixas, [{ caixa: 'CAR-5-01', numero: 'N831', falta: 2 }], 'falta 2 no todo (a lista diria 3)');
+    ok(s.bipar({ id: L2.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0412', quem: 'ana', agora: agora() }));
+    r = ok(s.colocar({ id: L2.id, sku: 'P2', caixa: 'CAR-5-01', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').caixas, r.lista.estado], [1, [{ caixa: 'CAR-5-01', numero: 'N831', falta: 1 }], 'aberta'], 'a resposta já conta a que foi');
+    ok(s.bipar({ id: L2.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0413', quem: 'ana', agora: agora() }));
+    assert.strictEqual(ok(s.colocar({ id: L2.id, sku: 'P2', caixa: 'CAR-5-01', envio: env(), quem: 'ana', agora: agora() })).lista.estado, 'concluida'); }
   /* a lista SEM carrinho: não tem caixa (e fecha como antes, sem pôr nada) */
   const LS = ok(s.criarLista({ pedidos: [ped('301', [{ sku: 'P2', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual(['caixas' in linha(LS, 'P2'), 'a_colocar' in LS], [false, false]);
