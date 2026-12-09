@@ -634,7 +634,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(/<div class="top">\s*<div class="top-esq">\s*<div class="logo"><\/div>\s*<div class="tit"><div class="tit-wms"><span class="wms">🏭 Gestão de Estoque \(WMS\)<\/span><span class="wms-versao"[^>]*>v\d+ · \d\d\/\d\d\/\d{4} \d\d:\d\d<\/span><h1>Endereços e etiquetas<\/h1><\/div><span class="empresa">[^<]* · <span id="versaoTela"[^>]*>e\d+<\/span><\/span><\/div>\s*<\/div>\s*<style>[^<]*<\/style><nav class="atalhos" data-barra="galpao"[^>]*>(?:(?!<\/nav>)[\s\S])*<\/nav><details class="atalhos-cel" data-barra="galpao"[^>]*>(?:(?!<\/details>)[\s\S])*<\/details>\s*<\/div>\s*<!--(?:(?!-->)[\s\S])*-->\s*<div class="abas-linha">/.test(HTML), 'o alto, numa linha: a marca, o título com a empresa e os atalhos — e logo a linha das abas');
     /* 02/12 — o 🖨️ saiu da linha do título e fica na ponta direita da linha das ABAS (sozinho numa linha ele deixava um
        buraco: o dono, vendo a prévia, "tem um baita buraco, onde no final tem 1 impressora") */
-    assert.ok(/<div class="abas-linha">\s*<div class="modos" role="tablist"[^>]*>(?:\s*<button type="button" role="tab" data-aba="(?:mapa|faixa|um|lista|prim)" aria-selected="(?:true|false)" onclick="verAba\('(?:mapa|faixa|um|lista|prim)'\)">(?:(?!<\/button>)[\s\S])*<\/button>){5}\s*<\/div>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>/.test(HTML) && HTML.includes('.abas-linha .bt-imp{margin-left:auto}'), 'as cinco abas e, na mesma linha, o 🖨️ na ponta');
+    assert.ok(/<div class="abas-linha">\s*<div class="modos" role="tablist"[^>]*>(?:\s*<button type="button" role="tab" data-aba="(?:mapa|faixa|um|lista|prim|car)" aria-selected="(?:true|false)" onclick="verAba\('(?:mapa|faixa|um|lista|prim|car)'\)">(?:(?!<\/button>)[\s\S])*<\/button>){6}\s*<\/div>\s*<button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado"[^>]*onclick="verImpressoras\(\)">🖨️<span id="btImpTxt">Impressoras<\/span><i aria-hidden="true"><\/i><\/button>\s*<\/div>/.test(HTML) && HTML.includes('.abas-linha .bt-imp{margin-left:auto}'), 'as seis abas (08/12: a 🛒 Carrinhos) e, na mesma linha, o 🖨️ na ponta');
     /* 01/12 — o dono: "os botões ali localização endereço, não dá pra colocar já lá em cima, depois do Girassol?": o 🖨️
        continua na ponta direita (margin-left:auto) e o título não estica mais (senão empurrava os atalhos pra longe do nome) */
     /* 01/12 (6) — "e centraliza os menus submenus": o alto vira três colunas — o título (.top-esq), a barra NO MEIO e o
@@ -650,7 +650,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.bt-imp span{display:none} }') && HTML.includes('.top .tit{flex-direction:column;align-items:flex-start}'), 'no celular o botão é só o ícone e a empresa vai pra baixo do título');
     /* cada aba abre o quadro DELA, e os estilos que fazem a linha caber: o zoom preso no canto do mapa, a seleção enxuta, o
        pé da página sem sobra no notebook, e no celular as abas numa linha só, com o nome curto, e a lista da rua dentro da tela */
-    assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(?:true|false)" onclick="verAba\('([a-z]+)'\)"/g)].map((m) => m[1] === m[2]), [true, true, true, true, true]);
+    assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(?:true|false)" onclick="verAba\('([a-z]+)'\)"/g)].map((m) => m[1] === m[2]), [true, true, true, true, true, true]);
     for (const css of ['#casaPlanta{position:relative}', '.pl-zoom{position:absolute;right:10px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:4px}', '.acoes.sel select{max-width:100%;padding:7px 9px;font-size:13px}',
       '@media (min-width:901px){ body{padding-bottom:24px} }', '.acoes label{min-width:0;max-width:100%} .acoes select{max-width:100%}', '.abas-linha{flex-wrap:nowrap;gap:4px}', '.modos .so-cel{display:none}', '.modos i{font-size:16px;line-height:1.15} .modos .so-cel{display:inline}']) assert.ok(HTML.includes(css), 'falta no estilo: ' + css);
     /* 02/12 — as instruções do mapa e o "Onde colar" foram pro quadro das 📖 Instruções, que abre pelo botão da BARRA DE CIMA
@@ -680,8 +680,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.caixa.verImpressoras(); assert.deepStrictEqual(estado(), ['true', false], 'e abre de novo');
     /* 02/12 — AS ABAS: um quadro de cada vez; a que estava aberta fica guardada; nome desconhecido (ou nada guardado) = o mapa;
        voltando pro mapa, a planta é medida de novo (escondida ela não tem largura) */
-    { const paineis = ['prim', 'mapa', 'faixa', 'um', 'lista'].map((n) => ({ dataset: { painel: n }, hidden: n !== 'mapa' }));
-      const botoes = ['mapa', 'faixa', 'um', 'lista', 'prim'].map((n) => ({ dataset: { aba: n }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }));
+    { const paineis = ['prim', 'mapa', 'faixa', 'um', 'lista', 'car'].map((n) => ({ dataset: { painel: n }, hidden: n !== 'mapa' }));
+      const botoes = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car'].map((n) => ({ dataset: { aba: n }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }));
       const instr = [{ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }, { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }];
       const a = montar({ guardado: { enderecos_vista: 'planta' } }); await folga();
       const de = a.caixa.document.querySelectorAll;
@@ -690,6 +690,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.deepStrictEqual(a.caixa.ABAS, undefined, '(const do script: não vaza pra janela)');
       a.caixa.verAba('faixa'); assert.deepStrictEqual(visto(), [['faixa'], ['faixa'], 'faixa']);
       a.caixa.verAba('prim'); assert.deepStrictEqual(visto(), [['prim'], ['prim'], 'prim']);
+      a.caixa.verAba('car'); assert.deepStrictEqual(visto(), [['car'], ['car'], 'car'], '08/12: a 🛒 Carrinhos');
       for (const ruim of ['nada', '', null, undefined, 'MAPA']) { a.caixa.verAba('um'); a.caixa.verAba(ruim); assert.deepStrictEqual(visto(), [['mapa'], ['mapa'], 'mapa'], 'aba ' + ruim); }
       a.caixa.verAba('lista'); a.desenho.style.transform = 'velho'; a.caixa.verAba('mapa');
       assert.ok(/^scale\(/.test(a.desenho.style.transform), 'voltou pro mapa: a planta é medida de novo');
@@ -699,8 +700,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.strictEqual(montar({ guardado: { enderecos_aba: 'um' } }).guardado.enderecos_aba, 'um');
       assert.strictEqual(montar({ guardado: { enderecos_aba: 'xx' } }).guardado.enderecos_aba, 'mapa');
       assert.strictEqual(montar({}).guardado.enderecos_aba, 'mapa');
-      assert.deepStrictEqual([...HTML.matchAll(/<div class="carta"(?: id="cartaPrim")? data-painel="([a-z]+)"( hidden)?>/g)].map((m) => m[1] + (m[2] || '')), ['prim hidden', 'mapa', 'faixa hidden', 'um hidden', 'lista hidden']);
-      assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(true|false)"/g)].map((m) => m[1] + ':' + m[2]), ['mapa:true', 'faixa:false', 'um:false', 'lista:false', 'prim:false']);
+      assert.deepStrictEqual([...HTML.matchAll(/<div class="carta"(?: id="cartaPrim")? data-painel="([a-z]+)"( hidden)?>/g)].map((m) => m[1] + (m[2] || '')), ['prim hidden', 'mapa', 'faixa hidden', 'um hidden', 'lista hidden', 'car hidden']);
+      assert.deepStrictEqual([...HTML.matchAll(/role="tab" data-aba="([a-z]+)" aria-selected="(true|false)"/g)].map((m) => m[1] + ':' + m[2]), ['mapa:true', 'faixa:false', 'um:false', 'lista:false', 'prim:false', 'car:false']);
       /* as 📖 Instruções: o botão da barra abre e fecha o quadro (e fecha o "opções" do celular); o Esc fecha; os botões dizem o estado */
       const quadro = a.el('instrucoes'); quadro.open = false;
       const toque = (menu) => a.ouvintesJanela.click({ target: { closest: (sel) => (sel === '[data-acao="instrucoes"]' ? { closest: (s2) => (s2 === 'details.atalhos-cel' ? menu || null : null) } : null) } });
@@ -833,7 +834,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const botoes = (vis.match(/<button[^>]*role="tab"[^>]*>[\s\S]*?<\/button>|<button[^>]*id="v(?:Planta|Lista)"[^>]*>[\s\S]*?<\/button>/g) || []).map((b) => b.replace(/<[^>]+>/g, ''));
       assert.deepStrictEqual([botoes.filter((b) => /🗺️/.test(b)).length, botoes.filter((b) => /Planta/i.test(b)).length, botoes.filter((b) => /Mapa/.test(b)).length], [1, 1, 1], 'sem repetir: ' + botoes.join(' | ')); }
     const { el: e2, caixa: w2 } = adm;
-    assert.deepStrictEqual([...adm.html.matchAll(/role="tab" data-aba="([a-z]+)"/g)].map((m) => m[1]), ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar']);
+    assert.deepStrictEqual([...adm.html.matchAll(/role="tab" data-aba="([a-z]+)"/g)].map((m) => m[1]), ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'editar']);
     const ab = (re) => adm.chamadas.filter((c) => !c.feita && re.test(c.url));
     const resp = (c, st, obj) => { c.feita = true; c.res(adm.resposta(st, obj)); };
     let ruasAgora = P.ruas();

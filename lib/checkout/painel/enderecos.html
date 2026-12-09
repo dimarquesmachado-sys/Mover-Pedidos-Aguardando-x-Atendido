@@ -166,6 +166,10 @@
   .dica b{color:var(--texto)}
   .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .lista button{padding:5px 9px;font-size:13px;font-weight:500}
+  /* 08/12 — 🛒 cada carrinho numa linha: o nome e as caixas à esquerda, o Ver e o Imprimir à direita (no celular, descem) */
+  #carLista{flex-direction:column;flex-wrap:nowrap}
+  .carrinho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 10px;border:1px solid var(--linha);border-radius:10px}
+  .carrinho .acoes{margin:0}
   /* o mapa do galpão (01/12): cada rua como na vista de cima — ímpares em cima, o corredor, pares embaixo */
   .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
   .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
@@ -268,6 +272,7 @@
       <button type="button" role="tab" data-aba="um" aria-selected="false" onclick="verAba('um')"><i aria-hidden="true">🔁</i> <span class="so-largo">Um endereço</span><span class="so-cel">Um só</span></button>
       <button type="button" role="tab" data-aba="lista" aria-selected="false" onclick="verAba('lista')"><i aria-hidden="true">📍</i> <span class="so-largo">Cadastrados</span><span class="so-cel">Lista</span></button>
       <button type="button" role="tab" data-aba="prim" aria-selected="false" onclick="verAba('prim')"><i aria-hidden="true">🚀</i> <span class="so-largo">1ª impressão</span><span class="so-cel">1ª vez</span></button>
+      <button type="button" role="tab" data-aba="car" aria-selected="false" onclick="verAba('car')"><i aria-hidden="true">🛒</i> <span class="so-largo">Carrinhos</span><span class="so-cel">Carrinho</span></button>
       {{ABA_PLANTA}}
     </div>
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
@@ -446,6 +451,19 @@
     </div>
     <div id="lista" class="lista"></div>
   </div>
+
+  <!-- 08/12 — 🛒 OS CARRINHOS DE PICKING (passo 7a do WMS): a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07). O admin
+       cadastra os carrinhos (o quadro de baixo só vem na página dele) -->
+  <div class="carta" data-painel="car" hidden>
+    <h2>🛒 Carrinhos de picking — a etiqueta de cada caixa</h2>
+    <div class="msg">Cada caixa do carrinho leva a etiqueta dela: <b>CAR-1-07</b> = carrinho 1, caixa 07. Na separação, o pedido
+      vai pra uma caixa: o estoquista bipa o produto e depois a etiqueta da caixa.</div>
+    <div class="acoes"><label>Etiqueta <select id="fCarTam" onchange="carVer(carVisto)"><option value="10x5" selected>10×5 cm</option><option value="10x15">10×15 cm</option><option value="4x2.5">4×2,5 cm (impressora da etiqueta de produto)</option></select></label></div>
+    <div id="carLista" class="lista"></div>
+    <div id="msgCar" class="msg"></div>
+    <div id="previaCar" class="previas"></div>
+    {{CARTA_CARRINHOS}}
+  </div>
 </div>
 
 <script>
@@ -538,7 +556,7 @@ function canvasDe(item, tamanho){
   const T = E.TAMANHOS[tamanho];
   const c = document.createElement('canvas'); c.width = T.W; c.height = T.H;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  if (tamanho === 'placa') E.desenharPlaca(ctx, item); else E.desenhar(ctx, item, tamanho);
+  if (item.carrinho) E.desenharCaixa(ctx, item, tamanho); else if (tamanho === 'placa') E.desenharPlaca(ctx, item); else E.desenhar(ctx, item, tamanho);   /* (08/12: a caixa do carrinho) */
   return c;
 }
 function itensParaImprimir(enderecos, tamanho){
@@ -838,7 +856,7 @@ function abrirFechar(botao, painel){
   $(botao).setAttribute('aria-expanded', String(abre)); $(painel).hidden = !abre;
 }
 /* 02/12 — as ABAS: um quadro de cada vez (o que estava aberto fica guardado neste navegador; sem escolha, o mapa) */
-const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar'];
+const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'editar'];
 const comEditor = () => !!document.querySelector('#cartaEditar');   /* a aba ✏️ Planta só vem na página do admin */
 function verAba(qual){
   const a = ABAS.indexOf(qual) >= 0 && (qual !== 'editar' || comEditor()) ? qual : 'mapa';   /* a ✏️ Planta só existe pro admin */
@@ -1366,8 +1384,59 @@ async function imprimirZPL(zpl, tamanho, fixa){
 faixaMudou('planta');
 mostrarImpressoras();
 setupQZ();
+/* ── 08/12 — 🛒 OS CARRINHOS DE PICKING (passo 7a): a lista, a prévia e a impressão das etiquetas das caixas; o admin cadastra ── */
+let carrinhos = [], carVisto = null;
+async function carregarCarrinhos(){
+  try { const j = await api('/enderecos-carrinhos'); carrinhos = j.carrinhos || []; msg('msgCar', ''); }
+  catch (e) { carrinhos = []; msg('msgCar', '⚠️ ' + e.message, 'erro'); }
+  $('carLista').innerHTML = carrinhos.length ? carrinhos.map((c) => '<div class="carrinho"><span><b>🛒 Carrinho ' + c.numero + '</b>' + (c.nome ? ' · ' + esc(c.nome) : '') +
+    ' · ' + c.caixas + (c.caixas === 1 ? ' caixa' : ' caixas') + '</span><span class="acoes"><button onclick="carVer(' + c.numero + ')">👁️ Ver</button>' +
+    '<button class="principal" onclick="carImprimir(' + c.numero + ', this)">🖨️ Imprimir ' + (c.caixas === 1 ? 'a etiqueta' : 'as ' + c.caixas) + '</button></span></div>').join('')
+    : '<div class="msg">Nenhum carrinho cadastrado ainda' + ($('cNum') ? ' — cadastre aqui embaixo.' : ' — quem cadastra é o admin.') + '</div>';
+  if (carVisto && !carrinhos.some((c) => c.numero === carVisto)) { carVisto = null; $('previaCar').innerHTML = ''; }
+  else if (carVisto) carVer(carVisto);
+}
+const caixasDe = (n) => { const c = carrinhos.find((x) => x.numero === n); return c ? c.codigos.map((codigo, i) => ({ carrinho: n, caixa: i + 1, codigo })) : []; };
+function carVer(n){
+  if (!n) return;
+  carVisto = n;
+  const it = caixasDe(n);
+  mostrarPrevias('previaCar', it, $('fCarTam').value, 12);
+  msg('msgCar', 'Carrinho ' + n + ': ' + it.length + (it.length === 1 ? ' etiqueta' : ' etiquetas') + (it.length > 12 ? ' (prévia das 12 primeiras)' : ''));
+}
+async function carImprimir(n, bt){
+  const it = caixasDe(n);
+  if (!it.length) return;
+  if (bt) bt.disabled = true;
+  try { const k = await imprimirLista(it, $('fCarTam').value, 'msgCar'); msg('msgCar', '✅ ' + k + ' enviada(s) pra Zebra — carrinho ' + n, 'ok'); }
+  catch (e) { msg('msgCar', '⚠️ ' + e.message, 'erro'); }
+  finally { if (bt) bt.disabled = false; }
+}
+async function carSalvar(){
+  try {
+    const j = await api('/enderecos-carrinhos-salvar', { numero: Number($('cNum').value), caixas: Number($('cCaixas').value), nome: $('cNome').value });
+    msg('msgCarAdmin', '✅ carrinho ' + j.carrinho.numero + (j.novo ? ' cadastrado' : ' mudado') + ' — ' + j.carrinho.caixas + ' caixas', 'ok');
+    carVisto = j.carrinho.numero; await carregarCarrinhos();
+  } catch (e) { msg('msgCarAdmin', '⚠️ ' + e.message, 'erro'); }
+}
+async function carTirar(){
+  const n = Number($('cNum').value);
+  if (!confirmarTirar(n)) return;
+  try { await api('/enderecos-carrinhos-tirar', { numero: n }); msg('msgCarAdmin', '✅ carrinho ' + n + ' tirado do cadastro', 'ok'); await carregarCarrinhos(); }
+  catch (e) { msg('msgCarAdmin', '⚠️ ' + e.message, 'erro'); }
+}
+/* o tirar pede o toque de novo (sem janela do navegador): o primeiro toque arma, o segundo, em até 5 s, tira */
+let carArmado = null;
+function confirmarTirar(n){
+  if (carArmado && carArmado.n === n && Date.now() - carArmado.em < 5000) { carArmado = null; return true; }
+  carArmado = { n, em: Date.now() };
+  msg('msgCarAdmin', '⚠️ toque em 🗑️ Tirar de novo pra tirar o carrinho ' + n + ' do cadastro', 'erro');
+  return false;
+}
+
 carregarMapa();
 carregarLista();
+carregarCarrinhos();
 </script>
 </body>
 </html>

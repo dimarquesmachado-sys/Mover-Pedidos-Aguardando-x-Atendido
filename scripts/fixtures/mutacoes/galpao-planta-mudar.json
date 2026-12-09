@@ -101,14 +101,14 @@
   {
    "nome": "r1 qualquer logado muda",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) {",
-   "para": "      if (false) {"
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin muda a planta",
+   "para": "      if (false) { json(res, 403, { ok: false, erro: 'só o admin muda a planta"
   },
   {
    "nome": "r2 regra que não diz true vale",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) {",
-   "para": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome))) {"
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin muda a planta",
+   "para": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome))) { json(res, 403, { ok: false, erro: 'só o admin muda a planta"
   },
   {
    "nome": "r3 a tela não leva a última mudança",
