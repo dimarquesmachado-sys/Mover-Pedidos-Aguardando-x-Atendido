@@ -1,0 +1,129 @@
+{
+ "origem": "A caixa do 🛒 carrinho no checkout (08/12 — passo 7d do WMS): ao abrir o pedido, o checkout mostra a caixa e o carrinho em que ele foi separado",
+ "_nota": "as caixas do pedido nas listas (a mais nova primeiro, as postas, a que ainda separa; a cancelada e a sem carrinho não; o arquivo que não lê), a rota, o painel (o WMS, o pedido aberto, sem caixa, sem resposta, escapado) e a ligação",
+ "testes": [
+  "scripts/teste-galpao-carrinho-checkout.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 a lista cancelada conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!l || l.estado === 'cancelada' || !l.carrinho || !Array.isArray(l.pedidos)) continue;",
+   "para": "    if (!l || !l.carrinho || !Array.isArray(l.pedidos)) continue;"
+  },
+  {
+   "nome": "d2 a mais velha primeiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "r.sort((a, b) => (String(a.criada_em) < String(b.criada_em) ? 1 : -1));",
+   "para": "r.sort((a, b) => (String(a.criada_em) < String(b.criada_em) ? -1 : 1));"
+  },
+  {
+   "nome": "d3 as postas não contam",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(ln && ln.postos && Number(ln.postos[pid])) || 0), 0);\n    r.push",
+   "para": "0), 0);\n    r.push"
+  },
+  {
+   "nome": "d4 a lista que separa não é dita",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "aberta: l.estado === 'aberta', postos });",
+   "para": "aberta: false, postos });"
+  },
+  {
+   "nome": "d5 o arquivo que não lê vira nenhuma caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || typeof d.listas",
+   "para": "  } catch (e) { return { ok: true, caixas: [] }; }\n  if (!d || typeof d.listas"
+  },
+  {
+   "nome": "d6 o id com espaço não acha",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const pid = String(id == null ? '' : id).trim(), r = [];",
+   "para": "const pid = String(id == null ? '' : id), r = [];"
+  },
+  {
+   "nome": "d7 a lista de array passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!d || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid",
+   "para": "if (!d || typeof d.listas !== 'object') return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid"
+  },
+  {
+   "nome": "r1 a rota não existe",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (method === 'GET' && p === prefixo + '/separar-caixas-do-pedido') {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "r2 o erro vira 200",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      const r = caixasDoPedido(path.join(CACHE_DIR, 'galpao-separacao.json'), urlObj.searchParams.get('id') || '');\n      json(res, r.ok ? 200 : 500, r);",
+   "para": "      const r = caixasDoPedido(path.join(CACHE_DIR, 'galpao-separacao.json'), urlObj.searchParams.get('id') || '');\n      json(res, 200, r);"
+  },
+  {
+   "nome": "p1 pergunta sem o WMS",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (!WMS_LIGADO || !ped || ped.bling_id == null) return;",
+   "para": "  if (!ped || ped.bling_id == null) return;"
+  },
+  {
+   "nome": "p2 o pedido trocado recebe a caixa do outro",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (pedidoAtual === ped) { const el",
+   "para": "  if (true) { const el"
+  },
+  {
+   "nome": "p3 a resposta de erro vira caixa",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (!r || !r.ok || !Array.isArray(r.caixas) || !r.caixas.length) return;",
+   "para": "  if (!r || !Array.isArray(r.caixas) || !r.caixas.length) return;"
+  },
+  {
+   "nome": "p4 o selo não fica no pedido",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  ped._caixas = r.caixas;\n",
+   "para": ""
+  },
+  {
+   "nome": "p5 o carrinho entra sem escapar",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "'\">🛒 caixa ' + esc(String(c.caixa).slice(-2)) + ' · carrinho ' + esc(c.carrinho)",
+   "para": "'\">🛒 caixa ' + esc(String(c.caixa).slice(-2)) + ' · carrinho ' + c.carrinho"
+  },
+  {
+   "nome": "p6 a lista que separa não é dita",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(c.aberta ? ' ⏳' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "p7 o código inteiro no lugar do número",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "esc(String(c.caixa).slice(-2))",
+   "para": "esc(String(c.caixa))"
+  },
+  {
+   "nome": "p8 sem resposta, o erro estoura",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  catch (e) { return; }   /* (sem resposta: sem a caixa",
+   "para": "  catch (e) { throw e; }   /* (sem resposta: sem a caixa"
+  },
+  {
+   "nome": "h1 o selecionar não pergunta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "carregarEstoque(id); caixaDoCarrinho(ped);",
+   "para": "carregarEstoque(id);"
+  },
+  {
+   "nome": "h2 o redesenho perde o selo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "<span id=\"cxCarrinho\">'+htmlCaixaDoCarrinho(p)+'</span></div>'+",
+   "para": "<span id=\"cxCarrinho\"></span></div>'+"
+  },
+  {
+   "nome": "g1 o trecho não entra no painel",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  fs.readFileSync(path.join(__dirname, 'painel-carrinho-caixa.js'), 'utf8');",
+   "para": "  '';"
+  }
+ ]
+}

@@ -326,6 +326,12 @@ const SEP_WMS = [
    "    const qi=$('qtdConf'); if(qi) qi.value='1';\n"],
   ["  } else if(!doBling && eanTalvezTrocado(code, q)){ /* (o EAN trocado no Bling depois que o pedido foi baixado: pergunta o de agora) */ } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }\n",
    "  } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }\n"],
+  /* 08/12 (passo 7d) — a caixa do 🛒 carrinho no alto do pedido: o selecionar pergunta e o renderDetail redesenha o selo
+     (lib/checkout/painel/painel-carrinho-caixa.js, que entra com o trecho da separação) — provado em scripts/teste-galpao-carrinho-checkout.js */
+  ["    carregarEstoque(id); caixaDoCarrinho(ped);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura); 🛒 a caixa do carrinho (08/12, painel-carrinho-caixa.js)\n",
+   "    carregarEstoque(id);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura)\n"],
+  ["    '<div class=\"cli\">'+esc(p.cliente||'')+'<span id=\"cxCarrinho\">'+htmlCaixaDoCarrinho(p)+'</span></div>'+\n",
+   "    '<div class=\"cli\">'+esc(p.cliente||'')+'</div>'+\n"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */

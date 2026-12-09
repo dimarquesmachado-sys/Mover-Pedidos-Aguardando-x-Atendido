@@ -1781,7 +1781,7 @@ async function selecionar(id){
     alertaFragil(ped);   // \u26a0\ufe0f produto fr\u00e1gil
     renderLista(); // atualiza highlight
     iniciarHeartbeat(id);
-    carregarEstoque(id);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura)
+    carregarEstoque(id); caixaDoCarrinho(ped);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura); 🛒 a caixa do carrinho (08/12, painel-carrinho-caixa.js)
   }catch(e){ toast('Erro: '+e.message); }
 }
 
@@ -1828,7 +1828,7 @@ function renderDetail(){
       '<span class="num big">'+esc(p.numero)+'</span>'+
       '<span class="prog" id="bProg">0/0</span>'+
     '</div>'+
-    '<div class="cli">'+esc(p.cliente||'')+'</div>'+
+    '<div class="cli">'+esc(p.cliente||'')+'<span id="cxCarrinho">'+htmlCaixaDoCarrinho(p)+'</span></div>'+
     nfBar+
     (volumesDoPedido(p.bling_id)>1 ? '<div class="dvol">📦 <b>'+volumesDoPedido(p.bling_id)+' VOLUMES</b> — este pedido sai em '+volumesDoPedido(p.bling_id)+' caixas. Vão imprimir '+volumesDoPedido(p.bling_id)+' etiquetas (1 por caixa) + a NF marcada VOLUME 1/'+volumesDoPedido(p.bling_id)+', 2/'+volumesDoPedido(p.bling_id)+'…</div>' : '')+
     '<div class="scanrow">'+

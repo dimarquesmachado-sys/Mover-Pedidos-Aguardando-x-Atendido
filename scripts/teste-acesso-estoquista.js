@@ -49,6 +49,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 08/12 (passo 7b): os 🛒 carrinhos pra escolher ao criar a lista — o número, as caixas, o nome e se está numa lista aberta
      (de quem, quando); nada de produto, preço nem cliente */
   '/separar-carrinhos',
+  /* 08/12 (passo 7d): as caixas do 🛒 carrinho de um pedido — o checkout mostra ao abrir o pedido (a caixa, o carrinho, a lista, as
+     peças postas); nada de produto, preço nem cliente */
+  '/separar-caixas-do-pedido',
   /* 05/12: a tela de separar pela posição (b2) — a página, com os atalhos do WMS (o ✅ Aprovar só pra admin) */
   '/separar',
   /* 05/12: a 🗃️ Caixa master pendente (passo 3b) — a página e o contado sem a resposta da caixa master (posição, produto, nome,
@@ -164,7 +167,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
           ['POST', '/enderecos-gerar', { predios: ['A-02'], registrar: true }], ['POST', '/localizacao-definir', { codigo: 'A-02-01-01', sku: 'X', qtd: 1 }], ['POST', '/localizacao-mover', { de: 'A-02-01-01', para: 'A-02-01-02', sku: 'X' }], ['POST', '/galpao-aprovar-aplicar', { skus: ['X'] }],
           ['GET', '/localizacao-caixa-pendentes'], ['POST', '/localizacao-caixa-responder', { codigo: 'A-02-01-01', sku: 'X', master: false }], ['POST', '/localizacao-caixa-nada', { codigo: 'A-02-01-01' }],
           ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }],
-          ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }]]) {   /* (08/12: os 🛒 carrinhos) */
+          ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }], ['GET', '/separar-caixas-do-pedido?id=1']]) {   /* (08/12: os 🛒 carrinhos) */
           const x = await pedir(porta, met, pref + r, lg.cookie, corpo);
           let j = null; try { j = JSON.parse(x.corpo); } catch (e) { j = null; }
           assert.ok(x.st === 404 && j && j.ok === false && j.desligado === true && /Gestão de Estoque \(WMS\) está desligada pra AMBTotal/.test(j.erro), emp + ': ' + met + ' ' + r + ' respondeu com o galpão desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));
