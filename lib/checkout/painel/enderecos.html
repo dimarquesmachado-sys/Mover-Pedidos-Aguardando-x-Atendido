@@ -1400,10 +1400,10 @@ faixaMudou('planta');
 mostrarImpressoras();
 setupQZ();
 /* ── 08/12 — 🛒 OS CARRINHOS DE PICKING (passo 7a): a lista, a prévia e a impressão das etiquetas das caixas; o admin cadastra ── */
-let carrinhos = [], carVisto = null;
+let carrinhos = [], carVisto = null, carCarregou = false;   /* carCarregou (09/12): o cadastro só salva por cima do que a tela leu */
 async function carregarCarrinhos(){
-  try { const j = await api('/enderecos-carrinhos'); carrinhos = j.carrinhos || []; msg('msgCar', ''); }
-  catch (e) { carrinhos = []; msg('msgCar', '⚠️ ' + e.message, 'erro'); }
+  try { const j = await api('/enderecos-carrinhos'); carrinhos = j.carrinhos || []; carCarregou = true; msg('msgCar', ''); }
+  catch (e) { carrinhos = []; carCarregou = false; msg('msgCar', '⚠️ ' + e.message, 'erro'); }
   $('carLista').innerHTML = carrinhos.length ? carrinhos.map((c) => '<div class="carrinho"><div class="car-dados"><span><b>🛒 Carrinho ' + c.numero + '</b>' + (c.nome ? ' · ' + esc(c.nome) : '') +
     ' · ' + c.caixas + (c.caixas === 1 ? '&nbsp;caixa' : '&nbsp;caixas') + '</span><small class="car-info">' + carInfo(c) + '</small></div><span class="acoes"><button onclick="carVer(' + c.numero + ')">👁️ Ver</button>' +
     '<button class="principal" onclick="carImprimir(' + c.numero + ', this)">🖨️ Imprimir ' + (c.caixas === 1 ? 'a etiqueta' : 'as ' + c.caixas) + '</button></span></div>').join('')
@@ -1421,22 +1421,27 @@ function carInfo(c){   /* a linha miúda de cada carrinho na lista */
   return (med === 0 ? 'sem medida' : med === c.caixas ? 'medidas: todos os lugares' : 'medidas: ' + med + ' de ' + c.caixas + ' lugares') +
     ' · ' + (Array.isArray(c.ruas) ? (c.ruas.length === 1 ? 'só a rua ' : 'ruas ') + c.ruas.join(', ') : 'todas as ruas') + (c.volumosos ? ' · só volumosos' : '');
 }
-let carMed = [], carRuasSel = null;   /* carMed[i] = { l, a, p } como digitado; carRuasSel = as ruas marcadas | null (todas) */
+let carMed = [], carRuasSel = null;   /* carMed[i] = { l, a, p } como digitado (o rascunho: passa do número de caixas enquanto ele é
+                                          digitado — de 12 pra 15 passa pelo 1, e as medidas do 02 ao 12 não somem); carRuasSel = as ruas
+                                          marcadas | null (todas) */
+const carN = () => Math.max(0, Math.min(60, Math.floor(Number($('cCaixas').value) || 0)));   /* os lugares: o número de caixas digitado */
 const doisDig = (n) => String(n).padStart(2, '0');
 const numBr = (v) => String(v).replace('.', ',');
 const ruasDaPlanta = () => (planta || []).map((r) => r.rua);
-function carLugares(){   /* um campo de medida por lugar (o número de caixas); o que já foi digitado fica */
+function carLugares(){   /* um campo de medida por lugar (o número de caixas); o que já foi digitado fica — também o que passa do número */
   const box = $('cMedidas'); if (!box) return;
-  const n = Math.max(0, Math.min(60, Math.floor(Number($('cCaixas').value) || 0)));
+  const n = carN();
   while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });
-  carMed.length = n;
   const campo = (i, k, nome) => '<input inputmode="decimal" aria-label="lugar ' + doisDig(i + 1) + ', ' + nome + '" value="' + esc(carMed[i][k]) + '" oninput="carMedida(' + i + ', \'' + k + '\', this.value)">';
-  box.innerHTML = carMed.map((m, i) => '<div class="car-lugar"><span>' + doisDig(i + 1) + '</span>' + campo(i, 'l', 'largura') + '×' + campo(i, 'a', 'altura') + '×' + campo(i, 'p', 'profundidade') + '</div>').join('');
+  box.innerHTML = carMed.slice(0, n).map((m, i) => '<div class="car-lugar"><span>' + doisDig(i + 1) + '</span>' + campo(i, 'l', 'largura') + '×' + campo(i, 'a', 'altura') + '×' + campo(i, 'p', 'profundidade') + '</div>').join('');
 }
 function carMedida(i, k, v){ if (carMed[i]) carMed[i][k] = String(v); }
-function carMedidasTodos(){
-  const t = { l: $('cTodosL').value, a: $('cTodosA').value, p: $('cTodosP').value };
-  carMed = carMed.map(() => Object.assign({}, t));
+function carMedidasTodos(){   /* os lugares do carrinho (o número de caixas) ficam com a medida do "Todos" — as três, senão nada muda */
+  const t = { l: $('cTodosL').value.trim(), a: $('cTodosA').value.trim(), p: $('cTodosP').value.trim() };
+  if (!t.l || !t.a || !t.p) { msg('msgCarAdmin', '⚠️ preencha as três medidas do "Todos" antes de aplicar', 'erro'); return; }
+  msg('msgCarAdmin', '');
+  carLugares();
+  for (let i = 0; i < carN(); i++) carMed[i] = Object.assign({}, t);
   carLugares();
 }
 function carRuas(){
@@ -1476,9 +1481,10 @@ async function carImprimir(n, bt){
   finally { if (bt) bt.disabled = false; }
 }
 async function carSalvar(){
+  if (!carCarregou) { msg('msgCarAdmin', '⚠️ a lista dos carrinhos não carregou — recarregue a página antes de salvar (pra não gravar por cima do que já está cadastrado)', 'erro'); return; }
   carLugares();   /* (o número de caixas digitado sem o oninput: os lugares acompanham) */
   const medidas = [];
-  for (let i = 0; i < carMed.length; i++) {
+  for (let i = 0; i < carN(); i++) {   /* (só os lugares do carrinho: o rascunho que passa do número não vai) */
     const m = carMed[i], cheio = ['l', 'a', 'p'].filter((k) => String(m[k]).trim()).length;
     if (cheio === 0) { medidas.push(null); continue; }
     if (cheio < 3) { msg('msgCarAdmin', '⚠️ lugar ' + doisDig(i + 1) + ': preencha as três medidas (ou deixe as três em branco)', 'erro'); return; }

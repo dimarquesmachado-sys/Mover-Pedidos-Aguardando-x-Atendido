@@ -473,6 +473,14 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
       [[{ l: 50, a: 35, p: 30 }, { l: 50, a: 35, p: 30 }, { l: 60.5, a: 35, p: 30 }], ['A', 'B', 'C'], false], 'gravado');
     t.el('cVolumosos').checked = true; await t.caixa.carSalvar(); await folga();
     assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/enderecos-carrinhos-salvar').pop().corpo.volumosos, true, 'o volumosos marcado vai');
+    /* (Codex #1205) trocou o número de caixas digitando (3 → apagou → 1 → 3): as medidas dos lugares 02 e 03 não somem */
+    for (const v of ['', '1']) { t.el('cCaixas').value = v; t.caixa.carLugares(); }
+    assert.deepStrictEqual(med(), ['50', '35', '30'], 'com 1 caixa, um lugar na tela');
+    t.el('cCaixas').value = '3'; t.caixa.carLugares();
+    assert.deepStrictEqual(med(), ['50', '35', '30', '50', '35', '30', '60,5', '35', '30'], 'de volta a 3: o que estava digitado volta');
+    /* o "Todos" pela metade: nada muda */
+    t.el('cTodosP').value = ' '; t.caixa.carMedidasTodos();
+    assert.deepStrictEqual([med().slice(-3), t.el('msgCarAdmin').textContent], [['60,5', '35', '30'], '⚠️ preencha as três medidas do "Todos" antes de aplicar']);
     /* todas as ruas marcadas = todas (a rua nova da planta entra sozinha) */
     for (const r of P.ruas().map((x) => x.rua)) t.caixa.carRua(r, true);
     assert.strictEqual(vm.runInContext('carRuasSel', t.caixa), null);
@@ -492,10 +500,26 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     t.caixa.carMedida(3, 'p', '20');
     await t.caixa.carSalvar(); await folga();
     assert.strictEqual(t.el('msgCarAdmin').textContent, '⚠️ escolha ao menos uma rua em que o carrinho entra');
+    /* menos caixas: só os lugares do carrinho vão (o rascunho que passa do número, não) */
+    for (const r of P.ruas().map((x) => x.rua)) t.caixa.carRua(r, true);
+    t.el('cCaixas').value = '2'; t.caixa.carLugares(); await t.caixa.carSalvar(); await folga();
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/enderecos-carrinhos-salvar').pop().corpo.medidas, [{ l: '50', a: '35', p: '30' }, { l: '50', a: '35', p: '30' }], 'duas caixas, duas medidas');
+    assert.deepStrictEqual(CAR.listar().carrinhos.find((c) => c.numero === 7).medidas, [{ l: 50, a: 35, p: 30 }, { l: 50, a: 35, p: 30 }]);
     /* um carrinho que não está no cadastro: em branco, todas as ruas */
     t.el('cNum').value = '8'; t.caixa.carPreencher();
     assert.deepStrictEqual([t.el('cCaixas').value, t.el('cNome').value, t.el('cVolumosos').checked, t.el('cMedidas').innerHTML, vm.runInContext('carRuasSel', t.caixa)], ['', '', false, '', null]);
-    assert.ok(CAR.tirar({ numero: 7 }).ok); }
+    assert.ok(CAR.tirar({ numero: 7 }).ok);
+    /* a lista dos carrinhos não carregou: o cadastro em branco não salva por cima do que já está cadastrado */
+    const t2 = montar({ admin: true, rotas: { '/enderecos-carrinhos': () => [500, { ok: false, erro: 'não consegui ler o cadastro dos carrinhos' }] } }); await folga();
+    t2.el('cCaixas').value = '12'; t2.caixa.carLugares();
+    const n2 = t2.pedidos.length; await t2.caixa.carSalvar(); await folga();
+    assert.deepStrictEqual([t2.pedidos.length - n2, t2.el('msgCarAdmin').textContent], [0, '⚠️ a lista dos carrinhos não carregou — recarregue a página antes de salvar (pra não gravar por cima do que já está cadastrado)']);
+    /* carregou e depois não (a releitura falhou): também não salva */
+    let leu = 0;
+    const t3 = montar({ admin: true, rotas: { '/enderecos-carrinhos': () => (leu++ ? [500, { ok: false, erro: 'falhou' }] : [200, CAR.listar()]) } }); await folga();
+    await t3.caixa.carregarCarrinhos();
+    const n3 = t3.pedidos.length; await t3.caixa.carSalvar(); await folga();
+    assert.deepStrictEqual([leu, t3.pedidos.length - n3], [2, 0], 'a releitura que falhou: nada vai'); }
   /* o carrinho de mais de 12 caixas: a prévia mostra 12 e diz que é só o começo; o imprimir manda todas */
   { assert.ok(CAR.salvar({ numero: 4, caixas: 20, quem: 'diego' }).ok);
     const t = montar(); await folga();

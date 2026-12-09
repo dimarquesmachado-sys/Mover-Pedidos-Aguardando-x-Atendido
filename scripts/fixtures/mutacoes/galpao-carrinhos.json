@@ -320,8 +320,8 @@
   {
    "nome": "h13 o erro de carregar some",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  catch (e) { carrinhos = []; msg('msgCar', '⚠️ ' + e.message, 'erro'); }",
-   "para": "  catch (e) { carrinhos = []; }"
+   "de": "  catch (e) { carrinhos = []; carCarregou = false; msg('msgCar', '⚠️ ' + e.message, 'erro'); }",
+   "para": "  catch (e) { carrinhos = []; carCarregou = false; }"
   },
   {
    "nome": "h14 a tela não carrega os carrinhos",
@@ -542,13 +542,13 @@
   {
    "nome": "t5 mais caixas apagam o digitado",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });\n  carMed.length = n;",
-   "para": "  carMed = Array.from({ length: n }, () => ({ l: '', a: '', p: '' }));"
+   "de": "  while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });\n  const campo",
+   "para": "  carMed = Array.from({ length: n }, () => ({ l: '', a: '', p: '' }));\n  const campo"
   },
   {
    "nome": "t6 o aplicar a todos não aplica",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  carMed = carMed.map(() => Object.assign({}, t));\n",
+   "de": "  for (let i = 0; i < carN(); i++) carMed[i] = Object.assign({}, t);\n",
    "para": ""
   },
   {
@@ -574,6 +574,42 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "  carLugares();   /* (o número de caixas digitado sem o oninput",
    "para": "  void 0;   /* (o número de caixas digitado sem o oninput"
+  },
+  {
+   "nome": "t11 o número de caixas digitado corta o rascunho (Codex #1205)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });\n  const campo",
+   "para": "  while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });\n  carMed.length = n;\n  const campo"
+  },
+  {
+   "nome": "t12 o salvar manda o rascunho que passa do número",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  for (let i = 0; i < carN(); i++) {   /* (só os lugares",
+   "para": "  for (let i = 0; i < carMed.length; i++) {   /* (só os lugares"
+  },
+  {
+   "nome": "t13 salva sem a lista ter carregado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!carCarregou) { msg('msgCarAdmin',",
+   "para": "  if (false) { msg('msgCarAdmin',"
+  },
+  {
+   "nome": "t14 a releitura que falhou continua valendo como carregada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  catch (e) { carrinhos = []; carCarregou = false; msg('msgCar',",
+   "para": "  catch (e) { carrinhos = []; msg('msgCar',"
+  },
+  {
+   "nome": "t15 o Todos pela metade apaga as medidas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!t.l || !t.a || !t.p) { msg('msgCarAdmin', '⚠️ preencha as três medidas do \"Todos\" antes de aplicar', 'erro'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "t16 nunca marca como carregada",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "carrinhos = j.carrinhos || []; carCarregou = true;",
+   "para": "carrinhos = j.carrinhos || [];"
   },
   {
    "nome": "j1 sem o campo das medidas",
