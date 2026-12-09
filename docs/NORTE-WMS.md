@@ -20,7 +20,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 4 | **Tudo que entra, entra numa posição**: compra, devolução, peça recuperada — sem isso o mapa fica atrás do físico | ✅ (a) o 🚚 A guardar: as notas de entrada do Bling e onde cada produto já está (v118) · ✅ (b) o 📥 Guardar: a etiqueta da posição e quantas peças do produto da nota foram pra lá — a posição soma, a nota conta ("guardado 1.500 de 3.072"); a nota que não vem pro galpão sai da lista (v119) · ✅ (v122) o guardado que ficou sem resposta não vira outro: fechar, abrir de novo ou recarregar volta nele, com o mesmo envio |
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ⬜ |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
-| 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ⬜ |
+| 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ⬜ (7b) a lista com o carrinho: um pedido por caixa, e não passa do carrinho · ⬜ (7c) a separação: bipa o produto e depois a caixa (a errada é recusada) · ⬜ (7d) o checkout mostra a caixa do pedido |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | ⬜ |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
 
@@ -29,7 +29,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   carrinho de picking, colocar caixas, etiqueto cada caixa com um código, e vc poderá atribuir cada pedido e seus produtos a
   uma caixa". Hoje a lista soma por produto (uma "onda", na ordem de andar) e quem junta cada pedido é a conferência do
   checkout; com o carrinho, a peça já vai pra caixa do pedido dela — um pedido com peça na A1 e no prédio D5 termina na
-  mesma caixa.
+  mesma caixa. As escolhas (08/12): cada carrinho cadastrado com o número de caixas dele; o estoquista bipa a caixa depois do
+  produto (caixa errada é recusada); a lista não passa do carrinho (um pedido por caixa); as etiquetas o sistema imprime, na
+  Zebra. O código da caixa começa com CAR- (como o LOC- da posição): o leitor nunca confunde com EAN, SKU ou posição.
 - **Dividir a lista** (passo 9, 06/12): "E quando tiver 2 estoquistas bipando, dá pra criar lista de separação por estoquista?
   O sistema vê metade pra um, tipo rua A pro Adriano, e metade pra outro pegar na rua B e rua C?"; e, depois: "Dividir a lista
   em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra cada um no começo do dia ir pegando um pouco. Mas isso mais pra

@@ -1,0 +1,399 @@
+{
+ "origem": "Os 🛒 carrinhos de picking (08/12 — passo 7a do WMS; o dono, 06/12: \"vou arrumar um carrinho de picking, colocar caixas, etiqueto cada caixa com um código, e vc poderá atribuir cada pedido e seus produtos a uma caixa\")",
+ "_nota": "o código CAR-1-07, o cadastro (limites, quem criou/mudou, arquivo ilegível não apaga, falha de gravar), a etiqueta da caixa (lida pelo zxing nos 3 tamanhos, na área útil da pequena, número no bloco preto), as rotas (só o admin cadastra) e a tela (lista, prévia, imprimir, cadastrar, tirar com 2 toques)",
+ "testes": [
+  "scripts/teste-galpao-carrinhos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 aceita a caixa 00",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (caixa < 1 || caixa > MAX_CAIXAS) return null;",
+   "para": "  if (caixa > MAX_CAIXAS) return null;"
+  },
+  {
+   "nome": "c2 não limpa espaço nem maiúscula do bipado",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "const m = RE.exec(String(txt == null ? '' : txt).trim().toUpperCase());",
+   "para": "const m = RE.exec(String(txt == null ? '' : txt));"
+  },
+  {
+   "nome": "c3 o código sem âncora no começo",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "const RE = /^CAR-([1-9])-(\\d{1,2})$/;",
+   "para": "const RE = /CAR-([1-9])-(\\d{1,2})$/;"
+  },
+  {
+   "nome": "c4 o código sem âncora no fim",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "const RE = /^CAR-([1-9])-(\\d{1,2})$/;",
+   "para": "const RE = /^CAR-([1-9])-(\\d{1,2})/;"
+  },
+  {
+   "nome": "c5 arquivo ilegível vira cadastro vazio",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  } catch (e) { return null; }",
+   "para": "  } catch (e) { return { carrinhos: {} }; }"
+  },
+  {
+   "nome": "c6 lista no lugar do objeto passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "typeof d.carrinhos === 'object' && !Array.isArray(d.carrinhos) ? d : null;",
+   "para": "typeof d.carrinhos === 'object' ? d : null;"
+  },
+  {
+   "nome": "c7 grava direto no arquivo (sem a troca inteira)",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    const tmp = f + '.tmp-' + process.pid;",
+   "para": "    const tmp = f;"
+  },
+  {
+   "nome": "c8 a falha de gravar vira sucesso",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  } catch (e) { return false; }",
+   "para": "  } catch (e) { return true; }"
+  },
+  {
+   "nome": "c9 o carrinho 10 passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "if (!(numero >= 1 && numero <= MAX_CARRINHOS)) return { ok: false, erro: 'o número do carrinho é de 1 a ' + MAX_CARRINHOS };\n  if (!(caixas",
+   "para": "if (!(numero >= 1)) return { ok: false, erro: 'o número do carrinho é de 1 a ' + MAX_CARRINHOS };\n  if (!(caixas"
+  },
+  {
+   "nome": "c10 61 caixas passam",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (!(caixas >= 1 && caixas <= MAX_CAIXAS))",
+   "para": "  if (!(caixas >= 1))"
+  },
+  {
+   "nome": "c11 número quebrado passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "const inteiro = (v) => { const n = Number(v); return Number.isInteger(n) ? n : NaN; };",
+   "para": "const inteiro = (v) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };"
+  },
+  {
+   "nome": "c12 mudar apaga quem criou",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "{ numero, criado_em: agora, criado_por: quem }, antes || {},",
+   "para": "{ numero, criado_em: agora, criado_por: quem }, {},"
+  },
+  {
+   "nome": "c13 o novo já sai como mudado",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    novo ? {} : { mudado_em: agora, mudado_por: quem });",
+   "para": "    { mudado_em: agora, mudado_por: quem });"
+  },
+  {
+   "nome": "c14 o nome sem limite",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "String((o && o.nome) == null ? '' : o.nome).trim().slice(0, 30);",
+   "para": "String((o && o.nome) == null ? '' : o.nome).trim();"
+  },
+  {
+   "nome": "c15 o nome sem limpar os espaços",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "String((o && o.nome) == null ? '' : o.nome).trim().slice(0, 30);",
+   "para": "String((o && o.nome) == null ? '' : o.nome).slice(0, 30);"
+  },
+  {
+   "nome": "c16 o tirar do que não existe vira 400",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "return { ok: false, st: 404, erro: 'o carrinho ' + numero + ' não está cadastrado' };",
+   "para": "return { ok: false, erro: 'o carrinho ' + numero + ' não está cadastrado' };"
+  },
+  {
+   "nome": "c17 a caixa além das que o carrinho tem passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (c.caixa > x.caixas) return",
+   "para": "  if (c.caixa > x.caixas + 1) return"
+  },
+  {
+   "nome": "c18 os códigos começam na caixa 00",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "Array.from({ length: c.caixas }, (_, i) => codigo(c.numero, i + 1))",
+   "para": "Array.from({ length: c.caixas }, (_, i) => codigo(c.numero, i))"
+  },
+  {
+   "nome": "c19 a caixa sem o zero na frente",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "const dois = (n) => String(n).padStart(2, '0');",
+   "para": "const dois = (n) => String(n);"
+  },
+  {
+   "nome": "c20 o tirar não tira",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  delete d.carrinhos[numero];\n",
+   "para": ""
+  },
+  {
+   "nome": "c21 o carrinho não cadastrado aceita a caixa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (!x) return { ok: true, caixa: null, erro: 'o carrinho ' + c.carrinho + ' não está cadastrado' };",
+   "para": "  if (!x) return { ok: true, caixa: c };"
+  },
+  {
+   "nome": "r1 o estoquista cadastra",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin cadastra os carrinhos' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 sem a peça souAdmin, todo mundo cadastra",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin cadastra",
+   "para": "typeof ctx.souAdmin !== 'function' || ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin cadastra"
+  },
+  {
+   "nome": "r3 arquivo ilegível vira 400",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
+   "para": "json(res, r.ok ? 200 : r.st || 400, Object.assign({}, r, { st: undefined }));"
+  },
+  {
+   "nome": "r4 o 404 vira 400",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
+   "para": "json(res, r.ok ? 200 : (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));"
+  },
+  {
+   "nome": "r5 o st interno vaza na resposta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "Object.assign({}, r, { st: undefined }));",
+   "para": "r);"
+  },
+  {
+   "nome": "r6 não guarda quem cadastrou",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "nome: body && body.nome, quem: nome, agora: agora() })",
+   "para": "nome: body && body.nome, quem: null, agora: agora() })"
+  },
+  {
+   "nome": "r7 o ver com o arquivo ilegível diz 200",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      const r = CAR.listar();\n      json(res, r.ok ? 200 : 500, r);",
+   "para": "      const r = CAR.listar();\n      json(res, 200, r);"
+  },
+  {
+   "nome": "r8 o cadastrar aceita GET",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (method === 'POST' && (p === prefixo + '/enderecos-carrinhos-salvar'",
+   "para": "    if ((p === prefixo + '/enderecos-carrinhos-salvar'"
+  },
+  {
+   "nome": "r9 o ver exige admin",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "    if (method === 'GET' && p === prefixo + '/enderecos-carrinhos') {\n",
+   "para": "    if (method === 'GET' && p === prefixo + '/enderecos-carrinhos' && ctx.souAdmin(String(sess.nome || sess || '')) === true) {\n"
+  },
+  {
+   "nome": "d1 a barra da pequena com 3 pontos",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      var bw0 = mods.length * 2, bx0 = x + Math.floor((l - bw0) / 2);\n      for (i = 0; i < mods.length; i++) if (mods[i] === '1') ctx.fillRect(bx0 + i * 2, 100, 2, 74);",
+   "para": "      var bw0 = mods.length * 3, bx0 = x + Math.floor((l - bw0) / 2);\n      for (i = 0; i < mods.length; i++) if (mods[i] === '1') ctx.fillRect(bx0 + i * 3, 100, 3, 74);"
+  },
+  {
+   "nome": "d2 o número da pequena em preto no bloco preto",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';\n      var pq = 72;",
+   "para": "      ctx.fillStyle = '#000'; ctx.textAlign = 'center';\n      var pq = 72;"
+  },
+  {
+   "nome": "d3 o número da pequena não encolhe",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "while (ctx.measureText(dois(c.caixa)).width > 86 && pq > 20);",
+   "para": "while (ctx.measureText(dois(c.caixa)).width > 200 && pq > 20);"
+  },
+  {
+   "nome": "d4 a placa desenha no tamanho dela",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var T = TAMANHOS[tamanho] && tamanho !== 'placa' ? TAMANHOS[tamanho] : TAMANHOS['10x5'];",
+   "para": "    var T = TAMANHOS[tamanho] || TAMANHOS['10x5'];"
+  },
+  {
+   "nome": "d5 a barra grande não cabe",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var mod = Math.max(2, Math.floor(larg / (mods.length + 20)));\n    var bw = mods.length * mod, bx = x0 + Math.floor((larg - bw) / 2), by = Math.round(H * 0.36)",
+   "para": "    var mod = Math.max(2, Math.floor(larg / (mods.length + 20)) * 2);\n    var bw = mods.length * mod, bx = x0 + Math.floor((larg - bw) / 2), by = Math.round(H * 0.36)"
+  },
+  {
+   "nome": "d6 o carrinho escrito com o número da caixa",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    var txt = 'CARRINHO ' + c.carrinho, pc = Math.round(90 * k);",
+   "para": "    var txt = 'CARRINHO ' + c.caixa, pc = Math.round(90 * k);"
+  },
+  {
+   "nome": "d7 o CARRINHO não encolhe",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "while (ctx.measureText(txt).width > larg && pc > 16);",
+   "para": "while (false && pc > 16);"
+  },
+  {
+   "nome": "d8 o código escrito some da grande",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    ctx.fillText(c.codigo, x0 + larg / 2, H - m);\n",
+   "para": ""
+  },
+  {
+   "nome": "d9 o número da grande não encolhe",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "while (ctx.measureText(dois(c.caixa)).width > largN && pn > 20);",
+   "para": "while (false && pn > 20);"
+  },
+  {
+   "nome": "d10 o número da grande em preto",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "    ctx.fillRect(m, m, col - m, H - 2 * m);\n    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';",
+   "para": "    ctx.fillRect(m, m, col - m, H - 2 * m);\n    ctx.fillStyle = '#000'; ctx.textAlign = 'center';"
+  },
+  {
+   "nome": "h1 a prévia desenha a caixa como endereço",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (item.carrinho) E.desenharCaixa(ctx, item, tamanho); else if",
+   "para": "if (false) E.desenharCaixa(ctx, item, tamanho); else if"
+  },
+  {
+   "nome": "h2 o imprimir não trava o botão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (bt) bt.disabled = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "h3 o botão não volta depois de imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  finally { if (bt) bt.disabled = false; }\n",
+   "para": "\n"
+  },
+  {
+   "nome": "h4 o segundo toque vale depois de 50 s",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "Date.now() - carArmado.em < 5000",
+   "para": "Date.now() - carArmado.em < 50000"
+  },
+  {
+   "nome": "h5 o segundo toque vale em outro carrinho",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (carArmado && carArmado.n === n && Date.now()",
+   "para": "if (carArmado && Date.now()"
+  },
+  {
+   "nome": "h6 o armado não é gasto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "< 5000) { carArmado = null; return true; }",
+   "para": "< 5000) { return true; }"
+  },
+  {
+   "nome": "h7 o tirar sem o segundo toque",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!confirmarTirar(n)) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "h8 a prévia do carrinho tirado fica",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (carVisto && !carrinhos.some((c) => c.numero === carVisto)) { carVisto = null; $('previaCar').innerHTML = ''; }",
+   "para": "  if (false) { carVisto = null; $('previaCar').innerHTML = ''; }"
+  },
+  {
+   "nome": "h9 o cadastrar não mostra o que cadastrou",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    carVisto = j.carrinho.numero; await carregarCarrinhos();",
+   "para": "    await carregarCarrinhos();"
+  },
+  {
+   "nome": "h10 o número do carrinho vai como texto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ numero: Number($('cNum').value), caixas:",
+   "para": "{ numero: $('cNum').value, caixas:"
+  },
+  {
+   "nome": "h11 o nome entra como HTML",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(c.nome ? ' · ' + esc(c.nome) : '')",
+   "para": "(c.nome ? ' · ' + c.nome : '')"
+  },
+  {
+   "nome": "h12 o estoquista é mandado cadastrar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "($('cNum') ? ' — cadastre aqui embaixo.' : ' — quem cadastra é o admin.')",
+   "para": "(true ? ' — cadastre aqui embaixo.' : ' — quem cadastra é o admin.')"
+  },
+  {
+   "nome": "h13 o erro de carregar some",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  catch (e) { carrinhos = []; msg('msgCar', '⚠️ ' + e.message, 'erro'); }",
+   "para": "  catch (e) { carrinhos = []; }"
+  },
+  {
+   "nome": "h14 a tela não carrega os carrinhos",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "carregarLista();\ncarregarCarrinhos();\n",
+   "para": "carregarLista();\n"
+  },
+  {
+   "nome": "h15 a prévia ignora o tamanho escolhido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  mostrarPrevias('previaCar', it, $('fCarTam').value, 12);",
+   "para": "  mostrarPrevias('previaCar', it, '10x5', 12);"
+  },
+  {
+   "nome": "h16 o imprimir ignora o tamanho escolhido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const k = await imprimirLista(it, $('fCarTam').value, 'msgCar');",
+   "para": "const k = await imprimirLista(it, '10x5', 'msgCar');"
+  },
+  {
+   "nome": "h17 a aba dos carrinhos não abre",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'editar'];",
+   "para": "const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar'];"
+  },
+  {
+   "nome": "h18 a prévia mostra todas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(it.length > 12 ? ' (prévia das 12 primeiras)' : '')",
+   "para": "(it.length > 99 ? ' (prévia das 12 primeiras)' : '')"
+  },
+  {
+   "nome": "h19 o mudar não redesenha a prévia",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  else if (carVisto) carVer(carVisto);\n",
+   "para": ""
+  },
+  {
+   "nome": "h20 o erro da impressora some",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  catch (e) { msg('msgCar', '⚠️ ' + e.message, 'erro'); }\n  finally",
+   "para": "  catch (e) { }\n  finally"
+  },
+  {
+   "nome": "h21 o número e a palavra caixas se separam na quebra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(c.caixas === 1 ? '&nbsp;caixa' : '&nbsp;caixas')",
+   "para": "(c.caixas === 1 ? ' caixa' : ' caixas')"
+  },
+  {
+   "nome": "h22 a prévia vaza do quadro no 320",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " .previas canvas{max-width:calc(100vw - 74px)} }",
+   "para": " }"
+  },
+  {
+   "nome": "h23 o nome curto da aba não cabe",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<span class=\"so-cel\">Carro</span>",
+   "para": "<span class=\"so-cel\">Carrinho</span>"
+  },
+  {
+   "nome": "n1 o estoquista recebe o quadro de cadastrar",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "html.split('{{CARTA_CARRINHOS}}').join(admin ? CARTA_CARRINHOS : '')",
+   "para": "html.split('{{CARTA_CARRINHOS}}').join(CARTA_CARRINHOS)"
+  },
+  {
+   "nome": "n2 o quadro de cadastrar sem o número",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "<label>Carrinho nº<select id=\"cNum\">",
+   "para": "<label>Carrinho nº<select id=\"cNumero\">"
+  }
+ ]
+}
