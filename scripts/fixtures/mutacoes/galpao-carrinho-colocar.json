@@ -1,0 +1,281 @@
+{
+ "origem": "Pôr na caixa do 🛒 carrinho (08/12 — passo 7c do WMS; o dono escolheu: o estoquista bipa a caixa depois do produto, e a caixa errada é recusada)",
+ "_nota": "as caixas de cada produto e o que espera caixa, a quantidade que vai (o que o pedido ainda leva, até o da mão), a caixa errada recusada, a repetição, a lista que só fecha com tudo posto, o que voltou de uma encerrada; a rota e a tela",
+ "testes": [
+  "scripts/teste-galpao-carrinho-colocar.js",
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-carrinho-lista.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a lista fecha com peça fora da caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!aContar(ln) && !aColocar(l, ln) && ln.pegar",
+   "para": "!aContar(ln) && ln.pegar"
+  },
+  {
+   "nome": "c2 a lista sem carrinho espera caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(l && l.carrinho && ln.chave ?",
+   "para": "(l && ln.chave ?"
+  },
+  {
+   "nome": "c3 o posto não sai da mão",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " - postoDe(ln)) : 0);",
+   "para": ") : 0);"
+  },
+  {
+   "nome": "c4 o que foi pra caixa de uma lista fechada não conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    for (const id of Object.keys(d.listas)) {\n      const x = d.listas[id];\n      if (!x || x.estado === 'cancelada') continue;",
+   "para": "    for (const id of Object.keys(d.listas)) {\n      const x = d.listas[id];\n      if (!x || x.estado !== 'aberta') continue;"
+  },
+  {
+   "nome": "c5 o posto não desconta o que o pedido leva",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "posto += (y.postos && Number(y.postos[pid])) || 0;",
+   "para": "posto += 0;"
+  },
+  {
+   "nome": "c7 a caixa de outro carrinho passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (c.carrinho !== l.carrinho.numero) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c9 vai mais do que o pedido leva",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const q = Math.min(faltaPor(d, ln, idDe(p)), resto);",
+   "para": "const q = resto;"
+  },
+  {
+   "nome": "c10 a caixa recebe o que o pedido leva no todo, não o desta lista (Codex #1199)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return Math.max(0, Math.min(t.prec - t.posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
+   "para": "return Math.max(0, t.prec - t.posto);"
+  },
+  {
+   "nome": "c10b o que foi posto nas outras listas não conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return Math.max(0, Math.min(t.prec - t.posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
+   "para": "return Math.max(0, leva - ((ln.postos && Number(ln.postos[pid])) || 0));"
+  },
+  {
+   "nome": "c26 a conta do todo não é refeita ao gravar: a resposta mostra a de antes (Codex #1199, 2ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      _totais.delete(d);",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "c27 cada conta varre todas as listas guardadas (Codex #1199, 2ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (m) return m;\n",
+   "para": ""
+  },
+  {
+   "nome": "c28 a lista fechada também mostra as caixas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (l.carrinho && ln.chave && ab) {",
+   "para": "if (l.carrinho && ln.chave) {"
+  },
+  {
+   "nome": "c29 o que volta de uma encerrada leva a precisão inteira, não a parte dela (Codex #1199, 3ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "levar(ln, id, Number(x.leva[id]) || 0);",
+   "para": "levar(ln, id, x.de[id]);"
+  },
+  {
+   "nome": "c30 o que a encerrada pôs não sai da parte dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "leva[id] = Math.max(0, (lv ? Number(lv[id]) || 0 : v) - ((ln.postos && Number(ln.postos[id])) || 0));",
+   "para": "leva[id] = Math.max(0, (lv ? Number(lv[id]) || 0 : v));"
+  },
+  {
+   "nome": "c31 a parte da encerrada é a precisão dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "leva[id] = Math.max(0, (lv ? Number(lv[id]) || 0 : v) - (",
+   "para": "leva[id] = Math.max(0, (v) - ("
+  },
+  {
+   "nome": "c32 duas encerradas do mesmo pedido não somam a parte de cada uma",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.leva[id] = (ln.leva[id] || 0) + q; };",
+   "para": "ln.leva[id] = Math.max(ln.leva[id] || 0, q); };"
+  },
+  {
+   "nome": "c21 a caixa bipada recebe o que ela quiser, não o que a tela mostrou (Codex #1199)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "x = vai.find((y) => y.pedido === pid), q = x ? x.q : 0;",
+   "para": "x = vai.find((y) => y.pedido === pid), q = Math.min(faltaPor(d, ln, pid), resto);"
+  },
+  {
+   "nome": "c23 a tela sem o pra onde vai",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.vai = destinosDe(dd, r, ln).map(",
+   "para": "ln.vai = [].map("
+  },
+  {
+   "nome": "c25 a caixa que espera a próxima peça vira errada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!q && faltaPor(d, ln, pid) > 0) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c11 a caixa do pedido que não leva passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!q) return { ok: false, st: 400, errada: true,",
+   "para": "if (false) return { ok: false, st: 400, errada: true,"
+  },
+  {
+   "nome": "c12 a repetição põe de novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (ja) { const pj =",
+   "para": "    if (false) { const pj ="
+  },
+  {
+   "nome": "c13 sem peça na mão, a errada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!resto) return { ok: false, st: 409, erro: 'nada de '",
+   "para": "if (false) return { ok: false, st: 409, erro: 'nada de '"
+  },
+  {
+   "nome": "c14 a lista fechada recebe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l, d) }; }\n    const c = CAR.ler",
+   "para": "    const c = CAR.ler"
+  },
+  {
+   "nome": "c15 o posto não fica guardado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    ln.postos[pid] = (Number(ln.postos[pid]) || 0) + q;\n",
+   "para": ""
+  },
+  {
+   "nome": "c16 o envio não fica guardado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.colocados = (ln.colocados || []).concat([",
+   "para": "void (["
+  },
+  {
+   "nome": "c17 a lista não fecha depois da última caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    talvezConcluir(l, o.quem, agora);\n    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n    return { ok: true, colocou:",
+   "para": "    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n    return { ok: true, colocou:"
+  },
+  {
+   "nome": "c18 as caixas de todo pedido em todo produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.por_pedido && Number(ln.por_pedido[idDe(p)]) > 0)",
+   "para": "ln.por_pedido)"
+  },
+  {
+   "nome": "c19 os envios saem no resumo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete ln.colocados; delete ln.leva;",
+   "para": "delete ln.leva;"
+  },
+  {
+   "nome": "c24 o leva sai no resumo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete ln.colocados; delete ln.leva;",
+   "para": "delete ln.colocados;"
+  },
+  {
+   "nome": "c20 a lista sem o que espera caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "l.carrinho ? { a_colocar: colocar } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "r1 a rota de pôr na caixa não existe",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (method === 'POST' && p === prefixo + '/separar-colocar') return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "r2 a caixa lida não chega",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "sku: body.sku, caixa: body.caixa, envio: body.envio,",
+   "para": "sku: body.sku, caixa: body.sku, envio: body.envio,"
+  },
+  {
+   "nome": "h1 a posição não espera a caixa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (segurarNoCarrinho()) return somBipe(false);   /* (08/12, 7c: a peça na mão vai pra caixa antes) */\n",
+   "para": ""
+  },
+  {
+   "nome": "h2 o produto não espera a caixa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (segurarNoCarrinho()) return somBipe(false);   /* (08/12, 7c) */\n",
+   "para": ""
+  },
+  {
+   "nome": "h3 a lista sem carrinho pede caixa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!listaAtual || !listaAtual.aberta || !listaAtual.carrinho) return null;",
+   "para": "if (!listaAtual || !listaAtual.aberta) return null;"
+  },
+  {
+   "nome": "h4 as caixas não aparecem",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (colocarPendente()) { fecharCaixaTela(); mostrarColocar(); }",
+   "para": ""
+  },
+  {
+   "nome": "h5 o separou não manda pras caixas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (colocarPendente()) { dizer('msgBipe', aviso + ' · agora ponha nas caixas do 🛒 carrinho', tipo); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "h6 a tela refaz a conta em vez do que o servidor diz",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const vai = Array.isArray(ln.vai) ? ln.vai : [];",
+   "para": "const vai = (ln.caixas || []).map((c) => ({ caixa: c.caixa, numero: c.numero, q: c.falta }));"
+  },
+  {
+   "nome": "h15 nenhuma caixa espera, sem dizer o que fazer",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"cx-q\">Nenhuma caixa espera essas peças",
+   "para": "'<div class=\"cx-q\">Sem caixa"
+  },
+  {
+   "nome": "h16 o lote novo na mesma caixa reusa o envio do que já foi (Codex #1199, 3ª)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "lido.toUpperCase() + '|' + postos;",
+   "para": "lido.toUpperCase();"
+  },
+  {
+   "nome": "h7 sem resposta, outro envio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!col || col.mandado !== ped) col =",
+   "para": "col ="
+  },
+  {
+   "nome": "h9 a última caixa não diz concluída",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista); return; }\n    dizer('msgBipe', aviso, 'ok');",
+   "para": "    dizer('msgBipe', aviso, 'ok');"
+  },
+  {
+   "nome": "h10 a caixa lida não vai",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "{ id: lista, sku: ln.sku, caixa: lido, envio: col.envio }",
+   "para": "{ id: lista, sku: ln.sku, caixa: lido.slice(0, 3), envio: col.envio }"
+  },
+  {
+   "nome": "h11 o Enter da caixa não ouve",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "$('fCaixa').addEventListener('keydown',",
+   "para": "$('fCaixa').addEventListener('keyup',"
+  },
+  {
+   "nome": "h14 o título diz o que o produto leva, não o da mão",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "': <b>' + ln.a_colocar + '</b> × '",
+   "para": "': <b>' + ln.qtd + '</b> × '"
+  }
+ ]
+}

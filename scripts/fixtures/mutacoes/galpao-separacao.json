@@ -98,8 +98,8 @@
   {
    "nome": "g10 o bipe sem envio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, st: 400, erro: 'envio inválido' };\n",
-   "para": ""
+   "de": "const agora = o && o.agora != null ? o.agora : agoraPadrao(), envio = o && o.envio, q = inteiro(o && o.qtd);\n    if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, st: 400, erro: 'envio inválido' };\n",
+   "para": "const agora = o && o.agora != null ? o.agora : agoraPadrao(), envio = o && o.envio, q = inteiro(o && o.qtd);\n"
   },
   {
    "nome": "g11 bipe novo em lista fechada",
@@ -110,7 +110,7 @@
   {
    "nome": "g12 a lista nunca conclui",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (l.linhas.every((ln) => !aContar(ln) && ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
+   "de": "if (l.linhas.every((ln) => !aContar(ln) && !aColocar(l, ln) && ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
    "para": "if (false)"
   },
   {
@@ -464,14 +464,14 @@
   {
    "nome": "i10 a lista não guarda de quem é cada peça",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (q > 0) doPedido(ln, idDe(p), q);\n",
-   "para": ""
+   "de": "      if (q > 0) { doPedido(ln, idDe(p), q); levar(ln, idDe(p), q); }\n",
+   "para": "      if (q > 0) { levar(ln, idDe(p), q); }\n"
   },
   {
    "nome": "i11 a corrente esquece de quem veio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      for (const id of Object.keys(x.de)) precisaoInteira(ln, id, x.de[id]);\n",
-   "para": ""
+   "de": "      for (const id of Object.keys(x.de)) { precisaoInteira(ln, id, x.de[id]); levar(ln, id, Number(x.leva[id]) || 0); }\n",
+   "para": "      for (const id of Object.keys(x.de)) { levar(ln, id, Number(x.leva[id]) || 0); }\n"
   },
   {
    "nome": "i12 a lista de antes desta versão não devolve",
@@ -482,14 +482,14 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      contar",
-   "para": "    for (const ln of r.linhas) {\n      contar"
+   "de": "      delete ln.colocados; delete ln.leva;\n      delete ln.por_pedido;\n",
+   "para": "      delete ln.colocados; delete ln.leva;\n"
   },
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (pendentes.has(id)) { precisa += v; if (v > 0) de[id] = v; }",
-   "para": "if (pendentes.has(id)) { precisa += v; if (v > 0 && !Object.keys(de).length) de[id] = v; }"
+   "de": "          if (v > 0) { de[id] = v; leva[id] =",
+   "para": "          if (v > 0 && !Object.keys(de).length) { de[id] = v; leva[id] ="
   }
  ]
 }

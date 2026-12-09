@@ -99,8 +99,8 @@
   {
    "nome": "j16 a lista fechada segue pra posição",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "if (!agora.aberta || parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return somBipe(false); }",
-   "para": "if (parteFeita(agora) || caixaPendente()) { mostrarLista(agora); return somBipe(false); }"
+   "de": "if (!agora.aberta || parteFeita(agora) || caixaPendente() || colocarPendente()) { mostrarLista(agora); return somBipe(false); }",
+   "para": "if (parteFeita(agora) || caixaPendente() || colocarPendente()) { mostrarLista(agora); return somBipe(false); }"
   },
   {
    "nome": "j17 a recusa não atualiza a tela",
