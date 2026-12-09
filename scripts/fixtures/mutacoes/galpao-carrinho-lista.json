@@ -141,7 +141,7 @@
   {
    "nome": "r9 o carrinho não chega na lista",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "carrinho: carrinho ? { numero: carrinho.numero, caixas: carrinho.caixas, medidas: carrinho.medidas } : undefined",
+   "de": "carrinho: carrinho ? { numero: carrinho.numero, caixas: carrinho.caixas, medidas: carrinho.medidas, ruas: carrinho.ruas } : undefined",
    "para": "carrinho: undefined"
   },
   {

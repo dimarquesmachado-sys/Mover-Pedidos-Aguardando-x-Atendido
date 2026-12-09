@@ -92,8 +92,8 @@
   {
    "nome": "o15 o da fila entra sem caber",
    "arquivo": "lib/galpao-onda.js",
-   "de": "    if (colocar(conj.concat([x]), lugares)) { conj.push(x); entram.push(x.id); } else nao.push(x.id);",
-   "para": "    conj.push(x); entram.push(x.id);"
+   "de": "    if (colocar(conj.concat([x]), lugares)) { conj.push(x); entram.push(x.id); if (usar) usar(x.id); } else nao.push(x.id);",
+   "para": "    conj.push(x); entram.push(x.id); if (usar) usar(x.id);"
   },
   {
    "nome": "o16 o volume do pedido em cm quebrado (Codex #1208)",
@@ -146,14 +146,14 @@
   {
    "nome": "g6 o que não coube entra na lista",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        for (let i = escolhidos.length - 1; i >= 0; i--) if (!entra.has(idDe(escolhidos[i]))) escolhidos.splice(i, 1);",
-   "para": ""
+   "de": "        for (let i = escolhidos.length - 1; i >= 0; i--) if (!entra.has(idDe(escolhidos[i]))) escolhidos.splice(i, 1);\n        foraDasRuas.push(...dist.fora);",
+   "para": "        foraDasRuas.push(...dist.fora);"
   },
   {
    "nome": "r1 a rota não manda a medida dos lugares",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "caixas: carrinho.caixas, medidas: carrinho.medidas }",
-   "para": "caixas: carrinho.caixas }"
+   "de": "caixas: carrinho.caixas, medidas: carrinho.medidas, ruas: carrinho.ruas }",
+   "para": "caixas: carrinho.caixas, ruas: carrinho.ruas }"
   },
   {
    "nome": "s1 o item simples sem a medida",
