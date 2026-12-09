@@ -55,6 +55,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   de 10 m de altura livre (porta-palete de 6 níveis, piso de 4 t/m²). Entra junto com as medidas: o peso de cada produto (o
   cadastro do Bling), quanto cada nível do porta-palete e cada bandeja da estante aguentam, e o piso; o "onde guardar" não
   propõe posição que passe do peso e põe o pesado embaixo.
+  E o LIMITE DA FILEIRA (08/12): "limitar uma fileira do porta paletes ate um maximo de x quilos, toneladas, caso a gte mude um
+  dia de galpao" — cada fileira de porta-palete com o peso máximo dela (o que o piso e a estrutura aguentam); o WMS soma o que
+  está guardado na fileira e não deixa guardar além (o "onde guardar" nem propõe, e o 📥 Guardar avisa).
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
