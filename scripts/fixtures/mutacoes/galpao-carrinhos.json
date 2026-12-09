@@ -164,8 +164,8 @@
   {
    "nome": "r6 não guarda quem cadastrou",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "nome: body && body.nome, quem: nome, agora: agora() })",
-   "para": "nome: body && body.nome, quem: null, agora: agora() })"
+   "de": "nome: body && body.nome, quem: nome, agora: agora(),\n",
+   "para": "nome: body && body.nome, quem: null, agora: agora(),\n"
   },
   {
    "nome": "r7 o ver com o arquivo ilegível diz 200",
@@ -392,14 +392,194 @@
   {
    "nome": "n2 o quadro de cadastrar sem o número",
    "arquivo": "lib/checkout/painel/enderecos.js",
-   "de": "<label>Carrinho nº<select id=\"cNum\">",
-   "para": "<label>Carrinho nº<select id=\"cNumero\">"
+   "de": "<label>Carrinho nº<select id=\"cNum\" onchange=\"carPreencher()\">",
+   "para": "<label>Carrinho nº<select id=\"cNumero\" onchange=\"carPreencher()\">"
   },
   {
    "nome": "h24 a etiqueta da caixa nasce na 10×5 (09/12: o padrão é a 10×15)",
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "<option value=\"10x15\" selected>10×15 cm (o padrão)</option><option value=\"10x5\">10×5 cm (só com rolo 10×5 cm)</option>",
    "para": "<option value=\"10x15\">10×15 cm (o padrão)</option><option value=\"10x5\" selected>10×5 cm (só com rolo 10×5 cm)</option>"
+  },
+  {
+   "nome": "w1 a medida zero passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    if (!(r[k] > 0 && r[k] <= MAX_MEDIDA)) return { ok: false };",
+   "para": "    if (!(r[k] >= 0 && r[k] <= MAX_MEDIDA)) return { ok: false };"
+  },
+  {
+   "nome": "w2 a medida sem teto",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    if (!(r[k] > 0 && r[k] <= MAX_MEDIDA)) return { ok: false };",
+   "para": "    if (!(r[k] > 0)) return { ok: false };"
+  },
+  {
+   "nome": "w3 a vírgula não vale",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "Number(m[k].replace(',', '.'))",
+   "para": "Number(m[k])"
+  },
+  {
+   "nome": "w4 sem arredondar",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    r[k] = Math.round(v * 10) / 10;   /* (arredonda antes de conferir: 0,04 vira 0 e não vale) */",
+   "para": "    r[k] = v;"
+  },
+  {
+   "nome": "w6 sem mandar, as medidas somem",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  const med = medidasNovas || (antes && Array.isArray(antes.medidas) ? antes.medidas : []);",
+   "para": "  const med = medidasNovas || [];"
+  },
+  {
+   "nome": "w7 sem mandar, as ruas viram todas",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    ruas: ruasNovas !== undefined ? ruasNovas : (antes && Array.isArray(antes.ruas) ? antes.ruas : null),",
+   "para": "    ruas: ruasNovas !== undefined ? ruasNovas : null,"
+  },
+  {
+   "nome": "w8 sem mandar, o volumosos cai",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    volumosos: o.volumosos !== undefined ? o.volumosos : !!(antes && antes.volumosos) },",
+   "para": "    volumosos: o.volumosos !== undefined ? o.volumosos : false },"
+  },
+  {
+   "nome": "w9 nenhuma rua passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (!l.length) return { ok: false, erro: 'escolha ao menos uma rua em que o carrinho entra' };\n",
+   "para": ""
+  },
+  {
+   "nome": "w10 a rua fora da planta passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (Array.isArray(validas)) { const fora",
+   "para": "  if (false) { const fora"
+  },
+  {
+   "nome": "w11 as ruas fora de ordem",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "[...new Set(ruas.map((r) => String(r == null ? '' : r).trim().toUpperCase()))].sort();",
+   "para": "[...new Set(ruas.map((r) => String(r == null ? '' : r).trim().toUpperCase()))];"
+  },
+  {
+   "nome": "w12 a rua torta passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  const torta = l.find((r) => !/^[A-Z]{1,2}$/.test(r));",
+   "para": "  const torta = undefined;"
+  },
+  {
+   "nome": "w13 mais medidas que caixas",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    if (!Array.isArray(o.medidas) || o.medidas.length > caixas) return",
+   "para": "    if (!Array.isArray(o.medidas)) return"
+  },
+  {
+   "nome": "w14 o volumosos que não é sim/não passa",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  if (o.volumosos !== undefined && typeof o.volumosos !== 'boolean') return { ok: false, erro: 'volumosos: sim ou não (true ou false)' };\n",
+   "para": ""
+  },
+  {
+   "nome": "w15 o cadastro de antes sai sem os campos",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "  medidas: Array.from({ length: c.caixas }, (_, i) => (Array.isArray(c.medidas) && c.medidas[i]) || null),\n  ruas: Array.isArray(c.ruas) ? c.ruas : null, volumosos: c.volumosos === true,\n",
+   "para": ""
+  },
+  {
+   "nome": "w16 a medida recusada vira sem medida",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "      if (!r.ok) return { ok: false, erro: 'a medida do lugar '",
+   "para": "      if (false) return { ok: false, erro: 'a medida do lugar '"
+  },
+  {
+   "nome": "w17 qualquer tipo vira número (true = 1 cm)",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    const v = typeof m[k] === 'number' ? m[k] : typeof m[k] === 'string' && m[k].trim() ? Number(m[k].replace(',', '.')) : NaN;",
+   "para": "    const v = typeof m[k] === 'string' && m[k].trim() ? Number(m[k].replace(',', '.')) : Number(m[k]);"
+  },
+  {
+   "nome": "w18 confere antes de arredondar (0,04 vira 0)",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "    r[k] = Math.round(v * 10) / 10;   /* (arredonda antes de conferir: 0,04 vira 0 e não vale) */\n    if (!(r[k] > 0 && r[k] <= MAX_MEDIDA)) return { ok: false };",
+   "para": "    if (!(v > 0 && v <= MAX_MEDIDA)) return { ok: false };\n    r[k] = Math.round(v * 10) / 10;"
+  },
+  {
+   "nome": "y1 a rota não passa as medidas",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          medidas: body && body.medidas, ruas: body && body.ruas, volumosos: body && body.volumosos,",
+   "para": "          ruas: body && body.ruas, volumosos: body && body.volumosos,"
+  },
+  {
+   "nome": "y2 a rota não confere a planta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "          ruasValidas: Array.isArray(body && body.ruas) ? P.ruas().map((r) => r.rua) : undefined })",
+   "para": "          ruasValidas: undefined })"
+  },
+  {
+   "nome": "t1 escolher o carrinho não traz o cadastro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  carPreencher();   /* (09/12: o cadastro do admin",
+   "para": "  void 0;   /* (09/12: o cadastro do admin"
+  },
+  {
+   "nome": "t2 a medida pela metade vai",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (cheio < 3) { msg('msgCarAdmin',",
+   "para": "    if (false) { msg('msgCarAdmin',"
+  },
+  {
+   "nome": "t3 o volumosos não vai",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      medidas, ruas: carRuasSel ? [...carRuasSel] : null, volumosos: !!$('cVolumosos').checked });",
+   "para": "      medidas, ruas: carRuasSel ? [...carRuasSel] : null, volumosos: false });"
+  },
+  {
+   "nome": "t4 todas marcadas viram uma lista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (rs.length && rs.every((x) => carRuasSel.has(x))) carRuasSel = null;",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "t5 mais caixas apagam o digitado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });\n  carMed.length = n;",
+   "para": "  carMed = Array.from({ length: n }, () => ({ l: '', a: '', p: '' }));"
+  },
+  {
+   "nome": "t6 o aplicar a todos não aplica",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  carMed = carMed.map(() => Object.assign({}, t));\n",
+   "para": ""
+  },
+  {
+   "nome": "t7 a lista não diz as ruas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "' · ' + (Array.isArray(c.ruas) ? (c.ruas.length === 1 ? 'só a rua ' : 'ruas ') + c.ruas.join(', ') : 'todas as ruas')",
+   "para": "''"
+  },
+  {
+   "nome": "t8 a medida sem a vírgula na tela",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const numBr = (v) => String(v).replace('.', ',');",
+   "para": "const numBr = (v) => String(v);"
+  },
+  {
+   "nome": "t9 as ruas não marcam as dele",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(!carRuasSel || carRuasSel.has(r) ? ' checked' : '')",
+   "para": "' checked'"
+  },
+  {
+   "nome": "t10 o salvar sem os lugares do número digitado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  carLugares();   /* (o número de caixas digitado sem o oninput",
+   "para": "  void 0;   /* (o número de caixas digitado sem o oninput"
+  },
+  {
+   "nome": "j1 sem o campo das medidas",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "      <div id=\"cMedidas\"></div></div>',",
+   "para": "      </div>',"
   }
  ]
 }

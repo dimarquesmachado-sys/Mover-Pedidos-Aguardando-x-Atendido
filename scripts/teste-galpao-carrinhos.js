@@ -14,7 +14,11 @@
         ilegível; o quadro de cadastrar só vem na página do admin
      D  a tela (o script de verdade, DOM de mentira): a lista dos carrinhos, a prévia (12 no máximo), o imprimir manda uma
         etiqueta por caixa na ordem e trava o botão enquanto imprime; o cadastrar manda o que foi digitado e atualiza a lista;
-        o tirar pede o segundo toque; o erro do servidor aparece */
+        o tirar pede o segundo toque; o erro do servidor aparece
+     (09/12, o 1º passo das ONDAS) a medida de cada lugar (cm, a vírgula vale; uma casa decimal; os limites), as ruas em que o
+        carrinho entra (as da planta; todas = nenhuma lista), o de volumosos; quem não manda mantém; o cadastro de antes sai sem
+        medida, em todas as ruas; na tela: a linha de cada carrinho diz isso, o escolhido vem como está, o aplicar a todos, a
+        medida pela metade não vai, o erro do servidor aparece */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -181,15 +185,42 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
   assert.deepStrictEqual(CAR.buscar('torto'), { ok: false, erro: 'caixa inválida (ex.: CAR-1-07)' });
   const T0 = Date.parse('2026-12-08T10:00:00Z'), T1 = Date.parse('2026-12-08T11:00:00Z');
   let r = CAR.salvar({ numero: 2, caixas: 3, nome: '  carrinho azul  ', quem: 'diego', agora: T0 });
-  assert.deepStrictEqual(r, { ok: true, novo: true, carrinho: { numero: 2, criado_em: '2026-12-08T10:00:00.000Z', criado_por: 'diego', caixas: 3, nome: 'carrinho azul', codigos: ['CAR-2-01', 'CAR-2-02', 'CAR-2-03'] } });
+  assert.deepStrictEqual(r, { ok: true, novo: true, carrinho: { numero: 2, criado_em: '2026-12-08T10:00:00.000Z', criado_por: 'diego', caixas: 3, nome: 'carrinho azul', medidas: [null, null, null], ruas: null, volumosos: false, codigos: ['CAR-2-01', 'CAR-2-02', 'CAR-2-03'] } });
   r = CAR.salvar({ numero: '1', caixas: '12', quem: 'diego', agora: T0 });
   assert.deepStrictEqual([r.ok, r.novo, r.carrinho.numero, r.carrinho.caixas, r.carrinho.nome, r.carrinho.codigos.length, r.carrinho.codigos[11]], [true, true, 1, 12, null, 12, 'CAR-1-12'], 'o número que chega como texto do formulário');
   assert.deepStrictEqual(CAR.listar().carrinhos.map((c) => c.numero), [1, 2], 'em ordem de número, não de cadastro');
   /* mudar: o número de caixas e o nome trocam; quem criou fica; quem mudou entra */
   r = CAR.salvar({ numero: 2, caixas: 5, nome: '', quem: 'maria', agora: T1 });
-  assert.deepStrictEqual(r.carrinho, { numero: 2, criado_em: '2026-12-08T10:00:00.000Z', criado_por: 'diego', caixas: 5, nome: null, mudado_em: '2026-12-08T11:00:00.000Z', mudado_por: 'maria', codigos: ['CAR-2-01', 'CAR-2-02', 'CAR-2-03', 'CAR-2-04', 'CAR-2-05'] });
+  assert.deepStrictEqual(r.carrinho, { numero: 2, criado_em: '2026-12-08T10:00:00.000Z', criado_por: 'diego', caixas: 5, nome: null, medidas: [null, null, null, null, null], ruas: null, volumosos: false, mudado_em: '2026-12-08T11:00:00.000Z', mudado_por: 'maria', codigos: ['CAR-2-01', 'CAR-2-02', 'CAR-2-03', 'CAR-2-04', 'CAR-2-05'] });
   assert.strictEqual(r.novo, false);
   assert.strictEqual(CAR.salvar({ numero: 3, caixas: 1, nome: 'x'.repeat(50), quem: 'diego', agora: T0 }).carrinho.nome, 'x'.repeat(30), 'o nome cabe em 30');
+  /* (09/12, o 1º passo das ONDAS) a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos */
+  { const C5 = (o) => CAR.salvar(Object.assign({ numero: 5, caixas: 3, quem: 'diego', agora: T0 }, o));
+    r = C5({ medidas: [{ l: 40, a: '30,5', p: 25 }, null], ruas: ['b', 'a', 'A'], volumosos: true, ruasValidas: ['A', 'B', 'C'] });
+    assert.deepStrictEqual([r.ok, r.carrinho.medidas, r.carrinho.ruas, r.carrinho.volumosos], [true, [{ l: 40, a: 30.5, p: 25 }, null, null], ['A', 'B'], true], 'a medida em cm (a vírgula vale), as ruas em ordem e sem repetir');
+    r = C5({ caixas: 4, nome: 'grande' });
+    assert.deepStrictEqual([r.carrinho.medidas, r.carrinho.ruas, r.carrinho.volumosos], [[{ l: 40, a: 30.5, p: 25 }, null, null, null], ['A', 'B'], true], 'quem não manda: ficam (as medidas acompanham as caixas)');
+    assert.deepStrictEqual(C5({ caixas: 1 }).carrinho.medidas, [{ l: 40, a: 30.5, p: 25 }], 'a caixa que sai leva a medida dela');
+    assert.deepStrictEqual(C5({ medidas: [{ l: 12.34, a: '7', p: '0,5' }] }).carrinho.medidas, [{ l: 12.3, a: 7, p: 0.5 }, null, null], 'uma casa decimal; texto do formulário');
+    r = C5({ medidas: [{ l: ' 7 ', a: 0.05, p: 500.04 }] });
+    assert.deepStrictEqual([r.ok, r.carrinho && r.carrinho.medidas[0]], [true, { l: 7, a: 0.1, p: 500 }], 'os limites contam depois de arredondar: ' + r.erro);
+    r = C5({ caixas: 2, ruas: null, volumosos: false, medidas: [] });
+    assert.deepStrictEqual([r.carrinho.medidas, r.carrinho.ruas, r.carrinho.volumosos], [[null, null], null, false], 'de novo todas as ruas, sem medida, não volumosos');
+    const antesC = fs.readFileSync(ARQ, 'utf8'), lugar = (n) => 'a medida do lugar ' + n + ': largura, altura e profundidade em cm (de 0,1 a 500)';
+    for (const [o, erro] of [[{ medidas: [{ l: 0, a: 1, p: 1 }] }, lugar('01')], [{ medidas: [null, { l: 10, a: 10 }] }, lugar('02')], [{ medidas: [{ l: 501, a: 1, p: 1 }] }, lugar('01')],
+      [{ medidas: [{ l: 'x', a: 1, p: 1 }] }, lugar('01')], [{ medidas: [[1, 2, 3]] }, lugar('01')], [{ medidas: [{ l: -1, a: 1, p: 1 }] }, lugar('01')],
+      [{ medidas: [{ l: 0.04, a: 1, p: 1 }] }, lugar('01')], [{ medidas: [{ l: '0,04', a: 1, p: 1 }] }, lugar('01')], [{ medidas: [{ l: true, a: 1, p: 1 }] }, lugar('01')],
+      [{ medidas: [{ l: [5], a: 1, p: 1 }] }, lugar('01')], [{ medidas: [{ l: '  ', a: 1, p: 1 }] }, lugar('01')],
+      [{ caixas: 2, medidas: [null, null, null] }, 'as medidas: uma por lugar (o carrinho tem 2)'], [{ medidas: 'x' }, 'as medidas: uma por lugar (o carrinho tem 3)'], [{ medidas: null }, 'as medidas: uma por lugar (o carrinho tem 3)'],
+      [{ ruas: [] }, 'escolha ao menos uma rua em que o carrinho entra'], [{ ruas: 'A' }, 'as ruas: uma lista (ou nenhuma, pra todas)'], [{ ruas: ['A1'] }, 'rua inválida: A1'], [{ ruas: [''] }, 'rua inválida: (vazia)'],
+      [{ ruas: ['Z'], ruasValidas: ['A', 'B'] }, 'a rua Z não existe na planta do galpão'], [{ volumosos: 'sim' }, 'volumosos: sim ou não (true ou false)'], [{ volumosos: 1 }, 'volumosos: sim ou não (true ou false)']])
+      assert.deepStrictEqual(C5(o), { ok: false, erro }, JSON.stringify(o));
+    assert.strictEqual(fs.readFileSync(ARQ, 'utf8'), antesC, 'recusado não grava');
+    /* o cadastro de antes do 09/12 (sem os campos novos): sem medida, todas as ruas, não volumosos — e mudar o número de caixas não estraga */
+    const dj = JSON.parse(antesC); dj.carrinhos['6'] = { numero: 6, caixas: 2, nome: null, criado_em: '2026-12-08T09:00:00.000Z', criado_por: 'diego' }; fs.writeFileSync(ARQ, JSON.stringify(dj));
+    assert.deepStrictEqual(['medidas', 'ruas', 'volumosos'].map((k) => CAR.listar().carrinhos.find((c) => c.numero === 6)[k]), [[null, null], null, false]);
+    assert.deepStrictEqual(['medidas', 'ruas', 'volumosos'].map((k) => C5({ numero: 6, caixas: 3 }).carrinho[k]), [[null, null, null], null, false]);
+    assert.ok(CAR.tirar({ numero: 6 }).ok && CAR.tirar({ numero: 5 }).ok); }
   /* os limites: nada muda */
   const antes = fs.readFileSync(ARQ, 'utf8');
   for (const [o, erro] of [[{ numero: 0, caixas: 5 }, 'o número do carrinho é de 1 a 9'], [{ numero: 10, caixas: 5 }, 'o número do carrinho é de 1 a 9'], [{ numero: 1.5, caixas: 5 }, 'o número do carrinho é de 1 a 9'],
@@ -296,6 +327,13 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.deepStrictEqual([x.st, x.o.ok, x.o.novo, x.o.carrinho.criado_por, x.o.carrinho.criado_em, x.o.carrinho.codigos[7], 'st' in x.o], [200, true, true, 'diego', '2026-12-08T12:00:00.000Z', 'CAR-5-08', false], q + 'o admin cadastra');
     x = await chama(comAdmin, 'POST', '/enderecos-carrinhos-salvar', 'diego', { numero: 5, caixas: 10 });
     assert.deepStrictEqual([x.st, x.o.novo, x.o.carrinho.caixas, x.o.carrinho.mudado_por], [200, false, 10, 'diego'], q + 'e muda');
+    /* (09/12) as medidas, as ruas e o volumosos passam; a rua que não está na planta: 400 */
+    x = await chama(comAdmin, 'POST', '/enderecos-carrinhos-salvar', 'diego', { numero: 5, caixas: 2, medidas: [{ l: 40, a: 30, p: 25 }, null], ruas: ['B', 'A'], volumosos: true });
+    assert.deepStrictEqual([x.st, x.o.carrinho.medidas, x.o.carrinho.ruas, x.o.carrinho.volumosos], [200, [{ l: 40, a: 30, p: 25 }, null], ['A', 'B'], true], q + 'medidas, ruas e volumosos');
+    x = await chama(comAdmin, 'POST', '/enderecos-carrinhos-salvar', 'diego', { numero: 5, caixas: 2, ruas: ['I'] });
+    assert.deepStrictEqual([x.st, x.o], [400, { ok: false, erro: 'a rua I não existe na planta do galpão' }], q + 'a rua fora da planta (não há rua I)');
+    x = await chama(comAdmin, 'POST', '/enderecos-carrinhos-salvar', 'diego', { numero: 5, caixas: 10 });
+    assert.deepStrictEqual([x.o.carrinho.ruas, x.o.carrinho.volumosos], [['A', 'B'], true], q + 'sem mandar: ficam');
     x = await chama(comAdmin, 'POST', '/enderecos-carrinhos-salvar', 'diego', { numero: 10, caixas: 10 });
     assert.deepStrictEqual([x.st, x.o], [400, { ok: false, erro: 'o número do carrinho é de 1 a 9' }], q + 'número torto');
     x = await chama(comAdmin, 'POST', '/enderecos-carrinhos-salvar', 'diego', 'torto');
@@ -382,7 +420,7 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     t.el('cNum').value = '3'; t.el('cCaixas').value = '4'; t.el('cNome').value = 'vermelho';
     await t.caixa.carSalvar(); await folga();
     const ped = t.pedidos.filter((p) => p.caminho === '/enderecos-carrinhos-salvar');
-    assert.deepStrictEqual(ped.map((p) => p.corpo), [{ numero: 3, caixas: 4, nome: 'vermelho' }], 'manda o que foi digitado, em número');
+    assert.deepStrictEqual(ped.map((p) => p.corpo), [{ numero: 3, caixas: 4, nome: 'vermelho', medidas: [null, null, null, null], ruas: null, volumosos: false }], 'manda o que foi digitado, em número (09/12: sem medida, todas as ruas, não volumosos)');
     assert.deepStrictEqual([t.el('msgCarAdmin').textContent, linhas(t)], ['✅ carrinho 3 cadastrado — 4 caixas', ['🛒 Carrinho 1 · 12 caixas', '🛒 Carrinho 2 · 5 caixas', '🛒 Carrinho 3 · vermelho · 4 caixas']], 'a lista volta atualizada');
     assert.deepStrictEqual(t.legendas(), ['CAR-3-01', 'CAR-3-02', 'CAR-3-03', 'CAR-3-04'], 'e já mostra as etiquetas do que acabou de cadastrar');
     t.el('cCaixas').value = '1'; await t.caixa.carSalvar(); await folga();
@@ -412,6 +450,52 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     await t.caixa.carTirar();
     assert.deepStrictEqual(tirou(), [3]);
   }
+  /* (09/12, o 1º passo das ONDAS) o cadastro com a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos */
+  { assert.ok(CAR.salvar({ numero: 7, caixas: 3, nome: 'grande', medidas: [{ l: 40, a: 30.5, p: 25 }, null, null], ruas: ['A', 'B'], volumosos: true, quem: 'diego' }).ok);
+    const t = montar({ admin: true }); await folga();
+    const lista = t.el('carLista').innerHTML;
+    assert.ok(lista.includes('<small class="car-info">medidas: 1 de 3 lugares · ruas A, B · só volumosos</small>') && lista.includes('<small class="car-info">sem medida · todas as ruas</small>'), 'a lista diz as medidas, as ruas e o volumosos: ' + lista);
+    assert.deepStrictEqual(linhas(t).slice(-1), ['🛒 Carrinho 7 · grande · 3 caixas']);
+    assert.deepStrictEqual([t.el('cCaixas').value, vm.runInContext('carMed.length', t.caixa)], ['12', 12], 'a página abre com o cadastro do carrinho escolhido (o 1)');
+    /* escolheu o carrinho 7: o cadastro vem como está */
+    t.el('cNum').value = '7'; t.caixa.carPreencher();
+    const med = () => [...t.el('cMedidas').innerHTML.matchAll(/value="([^"]*)"/g)].map((m) => m[1]);
+    assert.deepStrictEqual([t.el('cCaixas').value, t.el('cNome').value, t.el('cVolumosos').checked, med()], ['3', 'grande', true, ['40', '30,5', '25', '', '', '', '', '', '']], 'o carrinho escolhido, como está (a vírgula na tela)');
+    const ruasTela = t.el('cRuas').innerHTML;
+    assert.ok(/<input type="checkbox" checked onchange="carRua\('A', this\.checked\)"> A<\/label>/.test(ruasTela) && /<input type="checkbox" onchange="carRua\('C', this\.checked\)"> C<\/label>/.test(ruasTela) && !ruasTela.includes("carRua('I'"), 'as ruas da planta, as dele marcadas: ' + ruasTela.slice(0, 300));
+    /* digitou: a medida de um lugar, todos iguais, mais uma rua; volumosos não */
+    t.el('cTodosL').value = '50'; t.el('cTodosA').value = '35'; t.el('cTodosP').value = '30'; t.caixa.carMedidasTodos();
+    t.caixa.carMedida(2, 'l', '60,5'); t.caixa.carRua('C', true); t.el('cVolumosos').checked = false;
+    await t.caixa.carSalvar(); await folga();
+    const corpo = t.pedidos.filter((p) => p.caminho === '/enderecos-carrinhos-salvar').pop().corpo;
+    assert.deepStrictEqual(corpo, { numero: 7, caixas: 3, nome: 'grande', medidas: [{ l: '50', a: '35', p: '30' }, { l: '50', a: '35', p: '30' }, { l: '60,5', a: '35', p: '30' }], ruas: ['A', 'B', 'C'], volumosos: false }, 'manda o que está na tela');
+    assert.deepStrictEqual(['medidas', 'ruas', 'volumosos'].map((k) => CAR.listar().carrinhos.find((c) => c.numero === 7)[k]),
+      [[{ l: 50, a: 35, p: 30 }, { l: 50, a: 35, p: 30 }, { l: 60.5, a: 35, p: 30 }], ['A', 'B', 'C'], false], 'gravado');
+    t.el('cVolumosos').checked = true; await t.caixa.carSalvar(); await folga();
+    assert.strictEqual(t.pedidos.filter((p) => p.caminho === '/enderecos-carrinhos-salvar').pop().corpo.volumosos, true, 'o volumosos marcado vai');
+    /* todas as ruas marcadas = todas (a rua nova da planta entra sozinha) */
+    for (const r of P.ruas().map((x) => x.rua)) t.caixa.carRua(r, true);
+    assert.strictEqual(vm.runInContext('carRuasSel', t.caixa), null);
+    /* mais caixas: os lugares novos nascem vazios, o que já foi digitado fica; a medida pela metade não vai */
+    t.el('cCaixas').value = '4'; t.caixa.carLugares();
+    assert.deepStrictEqual(med().slice(-6), ['60,5', '35', '30', '', '', '']);
+    t.caixa.carMedida(3, 'l', '20');
+    const n = t.pedidos.length;
+    await t.caixa.carSalvar(); await folga();
+    assert.deepStrictEqual([t.pedidos.length - n, t.el('msgCarAdmin').textContent], [0, '⚠️ lugar 04: preencha as três medidas (ou deixe as três em branco)'], 'a medida pela metade: nada vai');
+    /* a medida que o servidor recusa: o erro dele */
+    t.caixa.carMedida(3, 'a', '20'); t.caixa.carMedida(3, 'p', 'abc');
+    await t.caixa.carSalvar(); await folga();
+    assert.strictEqual(t.el('msgCarAdmin').textContent, '⚠️ a medida do lugar 04: largura, altura e profundidade em cm (de 0,1 a 500)');
+    /* nenhuma rua marcada: o servidor recusa */
+    for (const r of P.ruas().map((x) => x.rua)) t.caixa.carRua(r, false);
+    t.caixa.carMedida(3, 'p', '20');
+    await t.caixa.carSalvar(); await folga();
+    assert.strictEqual(t.el('msgCarAdmin').textContent, '⚠️ escolha ao menos uma rua em que o carrinho entra');
+    /* um carrinho que não está no cadastro: em branco, todas as ruas */
+    t.el('cNum').value = '8'; t.caixa.carPreencher();
+    assert.deepStrictEqual([t.el('cCaixas').value, t.el('cNome').value, t.el('cVolumosos').checked, t.el('cMedidas').innerHTML, vm.runInContext('carRuasSel', t.caixa)], ['', '', false, '', null]);
+    assert.ok(CAR.tirar({ numero: 7 }).ok); }
   /* o carrinho de mais de 12 caixas: a prévia mostra 12 e diz que é só o começo; o imprimir manda todas */
   { assert.ok(CAR.salvar({ numero: 4, caixas: 20, quem: 'diego' }).ok);
     const t = montar(); await folga();
