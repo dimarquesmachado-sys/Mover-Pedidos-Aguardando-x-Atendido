@@ -57,8 +57,8 @@
   {
    "nome": "f10 a vizinha sem o catálogo",
    "arquivo": "lib/checkout/galpao-vizinha.js",
-   "de": "catalogo: p.catalogo || null };",
-   "para": "catalogo: null };"
+   "de": "catalogo: p.catalogo || null, separacao: p.separacao || null };",
+   "para": "catalogo: null, separacao: p.separacao || null };"
   },
   {
    "nome": "f11 a vizinha com o nome trocado pelo id",

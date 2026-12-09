@@ -18,6 +18,7 @@
    X. (06/12, b3 2ª parte) a 📦 caixa aberta pela lista: o passo que segura a tela (quantas tinha — só esta ou todas da posição —,
       as que sobraram pra posição das soltas, bipada; sem sobra, o Pronto), o mesmo envio sem resposta, e a trava (outra
       posição, o ← Listas e o voltar do celular não vão; recarregar não solta);
+   Q. (08/12, passo 7b) o 🛒 carrinho ao criar a lista (o em uso não se escolhe, com ele não se divide, o rodapé com as caixas);
    K. (07/12) o fora do WMS: o 📍 Contar e separar (a etiqueta da posição, quantas tem ali, a posição com outra pessoa, a lista
       mudou, sem resposta) e a tela indo pra posição contada; o que falta contar nas listas, nas partes e no fim da posição. */
 const assert = require('assert');
@@ -179,7 +180,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     '/separacao-por-pedido': () => ({ ok: true, counts: { shopee: 1, ml: 2 }, total_flex: 1 }),
   } });
   await folga();
-  assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/separacao-por-pedido', '/separar-listas']);
+  assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/separacao-por-pedido', '/separar-carrinhos', '/separar-listas'], '(08/12: e os 🛒 carrinhos, pra escolha ao criar)');
   /* (06/12) o filtro em botões — o dono: "mais intuitivo, por botoes ao inves de dropdown … destaque pra todos no começo, logo depois
      FLEX e os demais" */
   const BT = (v, rot, n, cls, on, cor) => '<button type="button" class="' + cls + (on ? ' on' : '') + '" data-acao="mkt" data-mkt="' + v + '" aria-pressed="' + !!on + '"' + '>' +
@@ -1412,6 +1413,59 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tl.rotas['/localizacao-ver'] = ver; tl.rotas['/separar-lista'] = () => null;
     tl.enter('fPos', 'A-01-01-01'); await folga();
     assert.strictEqual(tl.el('msgBipe').textContent, 'A lista não manda separar nada de A-01-01-01 — falta contar o que está fora do WMS (📍 Cadastrar posição, no fim da lista)'); }
+
+  /* ═══ Q — (08/12, passo 7b) o 🛒 CARRINHO ao criar a lista: o do cadastro, o em uso (aqui e na vizinha) não se escolhe, com ele a
+     lista não se divide; a lista diz o carrinho e o rodapé, a caixa de cada pedido ═══ */
+  { const carr = [{ numero: 1, caixas: 3, nome: 'azul', em_uso: null }, { numero: 2, caixas: 12, nome: null, em_uso: { lista: 'LG', quem: 'lucas', criada_em: '2026-12-08T11:00:00Z', empresa: 'GOOD' } },
+      { numero: 3, caixas: 1, nome: '<b>', em_uso: { lista: 'LX', quem: 'ana', criada_em: '2026-12-08T10:00:00Z' } }];
+    const comCar = LISTA({ id: 'LQ', carrinho: { numero: 1, caixas: 3 }, pedidos: [{ id: '9001', numero: '501', marketplace: 'ml', caixa: 'CAR-1-01' }, { id: '9002', numero: '502', marketplace: 'ml', caixa: 'CAR-1-02' }] });
+    let resp = () => ({ ok: true, carrinhos: carr }), criar = () => ({ ok: true, lista: comCar });
+    const q = montar({ rotas: {
+      '/separar-listas': () => ({ ok: true, listas: [{ id: 'LQ', criada_em: '2026-12-08T12:00:00Z', quem: 'ana', mkt: null, estado: 'aberta', aberta: true, pedidos: 2, produtos: 3, a_pegar: 6, carrinho: 1 },
+        { id: 'LS', criada_em: '2026-12-08T11:00:00Z', quem: 'ana', mkt: null, estado: 'aberta', aberta: true, pedidos: 4, produtos: 3, a_pegar: 6, carrinho: null }] }),
+      '/separacao-por-pedido': () => ({ ok: true, counts: { ml: 2 }, total_flex: 0 }),
+      '/separar-carrinhos': () => resp(), '/separar-criar': (p) => criar(p), '/separar-lista': () => ({ ok: true, lista: comCar }) } });
+    await folga();
+    assert.strictEqual(q.el('fCarrinho').innerHTML, '<option value="">sem carrinho</option><option value="1">🛒 1 · azul · 3 caixas</option>' +
+      '<option value="2" disabled>🛒 2 · 12 caixas — em uso na GOOD (lucas)</option><option value="3" disabled>🛒 3 · &lt;b&gt; · 1 caixa — em uso (ana)</option>', 'os carrinhos: o em uso não se escolhe (e diz onde)');
+    assert.deepStrictEqual([q.el('rotCarrinho').hidden, q.el('carAviso').hidden, q.el('fPartes').disabled], [false, true, false]);
+    const sub = q.el('listas').innerHTML;
+    assert.ok(sub.includes('2 pedido(s) no 🛒 carrinho&nbsp;1 · 3 produto(s)') && sub.includes('4 pedido(s) · 3 produto(s)'), 'nas listas, o carrinho de cada uma');
+    /* escolheu o carrinho: a lista não se divide */
+    assert.strictEqual(typeof q.el('fCarrinho').ouvintes.change, 'function', 'a escolha do carrinho tem quem ouve');
+    q.el('fPartes').value = '3'; q.el('fCarrinho').value = '1'; q.el('fCarrinho').ouvintes.change();
+    assert.deepStrictEqual([q.el('fPartes').value, q.el('fPartes').disabled], ['1', true]);
+    q.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual(q.pedidos.filter((p) => p.caminho === '/separar-criar').map((p) => p.corpo), [{ mkt: '', carrinho: 1 }], 'manda o carrinho (e não as partes)');
+    assert.ok(q.el('listaSub').textContent.startsWith('2 pedido(s) no 🛒 carrinho\u00a01 · criada por ana'), q.el('listaSub').textContent);
+    assert.strictEqual(q.el('listaPedidos').textContent, 'Caixas do 🛒 carrinho\u00a01 (2 pedidos): 01\u00a0→\u00a0501\u00a0· 02\u00a0→\u00a0502', 'o rodapé: a caixa de cada pedido (o par não se parte na quebra de linha)');
+    /* tirou o carrinho: divide de novo */
+    q.el('fCarrinho').value = ''; q.el('fCarrinho').ouvintes.change();
+    assert.strictEqual(q.el('fPartes').disabled, false);
+    /* alguém pegou o carrinho antes: o erro, e a escolha se atualiza (ele sai) */
+    carr[0].em_uso = { lista: 'LZ', quem: 'beto', criada_em: '2026-12-08T12:30:00Z' };
+    criar = () => ({ _st: 409, ok: false, em_uso: carr[0].em_uso, erro: 'o carrinho 1 está numa lista aberta (de beto) — feche ela ou escolha outro carrinho' });
+    vm.runInContext('voltar()', q.caixa); await folga();
+    carr[0].em_uso = null; vm.runInContext('carregarCarrinhos()', q.caixa); await folga();
+    q.el('fCarrinho').value = '1'; q.el('fCarrinho').ouvintes.change();
+    carr[0].em_uso = { lista: 'LZ', quem: 'beto', criada_em: '2026-12-08T12:30:00Z' };
+    const antes = q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length;
+    q.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual([q.el('msgListas').textContent, q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length - antes, q.el('fCarrinho').value, q.el('fPartes').disabled],
+      ['Não criou: o carrinho 1 está numa lista aberta (de beto) — feche ela ou escolha outro carrinho', 1, '', false], 'o carrinho em uso sai da escolha');
+    /* o aviso do servidor (a vizinha não respondeu), a rota que falha, e nenhum carrinho cadastrado (a escolha some) */
+    resp = () => ({ ok: true, carrinhos: carr, aviso: 'não deu pra conferir os carrinhos da GOOD (o WMS da GOOD não está no ar) — ao criar a lista, o sistema confere de novo' });
+    vm.runInContext('carregarCarrinhos()', q.caixa); await folga();
+    assert.deepStrictEqual([q.el('carAviso').hidden, q.el('carAviso').textContent], [false, 'não deu pra conferir os carrinhos da GOOD (o WMS da GOOD não está no ar) — ao criar a lista, o sistema confere de novo']);
+    resp = () => ({ _st: 500, ok: false, erro: 'não consegui ler o cadastro dos carrinhos' });
+    vm.runInContext('carregarCarrinhos()', q.caixa); await folga();
+    assert.deepStrictEqual([q.el('carAviso').textContent, q.el('rotCarrinho').hidden, q.el('fCarrinho').innerHTML], ['Não carregou os carrinhos: não consegui ler o cadastro dos carrinhos', true, '<option value="">sem carrinho</option>']);
+    resp = () => ({ ok: true, carrinhos: [] });
+    vm.runInContext('carregarCarrinhos()', q.caixa); await folga();
+    assert.deepStrictEqual([q.el('carAviso').hidden, q.el('rotCarrinho').hidden], [true, true], 'sem carrinho cadastrado: a escolha nem aparece');
+    /* a lista sem carrinho: o rodapé de sempre */
+    vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', q.caixa);
+    assert.strictEqual(q.el('listaPedidos').textContent, 'Pedidos desta lista (2): 501, 502'); }
 
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=, a concluída em verde), o bipe (a posição pelo servidor, cada peça bipada pelo SKU/EAN — a 📦 caixa pelas peças por caixa —, o "k/N" e o ×N como no checkout (todo bipado e sem a confirmação em laranja, com o ↻ Enviar de novo; o verde só no confirmado), a peça saindo no último bipe, o mesmo código sem resposta pelo ↻ Enviar de novo, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída com o aviso e o OK, o produto todo tirado em verde, os campos sem o teclado do celular), não tem aqui (com os bipados saindo antes), encerrar, cancelar, a sessão que caiu; o botão no painel; a 📦 caixa aberta (quantas tinha — só esta ou todas —, as soltas bipadas, o Pronto sem sobra, o mesmo envio sem resposta, a trava)');

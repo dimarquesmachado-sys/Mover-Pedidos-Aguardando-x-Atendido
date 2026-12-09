@@ -31,6 +31,9 @@
     peças dele tem ali (todas — a contagem do Mapeamento) e a lista manda separar dali, bipando. A lista só fecha com ele contado.
   · (07/12) o 📋 Separar do checkout abre esta tela DENTRO da gaveta dele (painel-separacao-wms.js, num quadro): ela se vê num
     quadro e some com a barra do WMS e o 🔎 da consulta (a gaveta tem as abas e o ✕).
+  · (08/12, passo 7b) o 🛒 carrinho de picking ao criar a lista (opcional; só com carrinho cadastrado): um pedido por caixa, até
+    encher; o que está numa lista aberta (desta empresa ou da vizinha) não se escolhe, e com ele a lista não se divide. A lista
+    diz o carrinho, e o rodapé, a caixa de cada pedido (03 → 1234).
 -->
 <script>/* (07/12) num quadro — a gaveta do 📋 Separar do checkout: sem a barra de cima (o nome, os atalhos do WMS, o 🚪 Sair) e sem o 🔎 */
 if (window.self !== window.top) document.documentElement.classList.add('embutido');</script>
@@ -282,9 +285,11 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
     <a class="consulta" href="{{PREFIXO}}/painel#separacao">🔎 Só consultar (por produto / pedido)</a>
     <div class="nova">
       <div class="filtro"><div class="rot" id="rotMkt">Pedidos da separação de hoje</div><div id="fMkt" class="chips" role="group" aria-labelledby="rotMkt"></div></div>
+      <label for="fCarrinho" id="rotCarrinho" hidden>🛒 Carrinho (um pedido por caixa)<select id="fCarrinho"><option value="">sem carrinho</option></select></label>
       <label for="fPartes">Dividir entre<select id="fPartes"><option value="1">1 estoquista (a lista inteira)</option><option value="2">2 estoquistas</option><option value="3">3 estoquistas</option></select></label>
       <button type="button" class="principal" data-acao="criar" id="btCriar">➕ Criar lista</button>
     </div>
+    <div id="carAviso" class="msg alerta" hidden></div>
     <div id="msgListas" class="msg" role="status"></div>
     <div id="listas" class="msg">carregando…</div>
   </section>
@@ -417,7 +422,7 @@ function htmlDasListas(listas){
   /* (a concluída — não a encerrada nem a cancelada: tudo saiu): a borda verde */
   const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;
   const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + (ok(l) ? ' ok' : '') + '"><div class="dados"><div class="tit">' + (ok(l) ? '✅ ' : '') + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
-    '<div class="sub">' + l.pedidos + ' pedido(s) · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' + (l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '') : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
+    '<div class="sub">' + l.pedidos + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho&nbsp;' + l.carrinho : '') + ' · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' + (l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '') : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
     /* (06/12) o que faltou das encerradas: veio junto nesta; desta, foi pra outra */
     (l.sobras ? ' · + o que faltou de ' + (l.sobras === 1 ? '1 lista encerrada' : l.sobras + ' listas encerradas') : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '') +
     ' · criada por ' + esc(l.quem || '—') + '</div>' + andamento(l) + '</div>' +
@@ -428,6 +433,7 @@ function htmlDasListas(listas){
     (outras.length ? '<div class="sub" style="margin-top:10px">Fechadas (as mais novas)</div>' + outras.map(uma).join('') : '');
 }
 async function carregarListas(){
+  carregarCarrinhos();   /* (08/12, passo 7b: o carrinho que a lista fechada soltou volta pra escolha) */
   try { const r = await api('/separar-listas'); $('listas').className = ''; $('listas').innerHTML = htmlDasListas(r.listas || []); }
   catch (e) { $('listas').className = 'msg erro'; $('listas').textContent = 'Não carregou as listas: ' + e.message; }
 }
@@ -455,13 +461,37 @@ async function carregarMkts(){
   catch (e) { /* sem os números: fica a leitura de antes (a primeira que falha: só o Todos) */ }
   desenharFiltro();
 }
+/* (08/12, passo 7b) O 🛒 CARRINHO DE PICKING na lista: um pedido por caixa (CAR-1-03 = a caixa 03 do carrinho 1), até encher — o
+   resto fica pra próxima. O que está numa lista aberta (desta empresa ou da vizinha do galpão) não se escolhe; com carrinho a lista
+   não se divide (o carrinho é um só). Sem carrinho cadastrado, a escolha nem aparece */
+let carrinhosHoje = [];
+async function carregarCarrinhos(){
+  let r = null, erro = '';
+  try { r = await api('/separar-carrinhos'); } catch (e) { erro = e.message; }
+  const sel = $('fCarrinho'), antes = sel.value;
+  carrinhosHoje = r && Array.isArray(r.carrinhos) ? r.carrinhos : [];
+  sel.innerHTML = '<option value="">sem carrinho</option>' + carrinhosHoje.map((c) => '<option value="' + c.numero + '"' + (c.em_uso ? ' disabled' : '') + '>🛒 ' + c.numero +
+    (c.nome ? ' · ' + esc(c.nome) : '') + ' · ' + c.caixas + (c.caixas === 1 ? ' caixa' : ' caixas') +
+    (c.em_uso ? ' — em uso' + (c.em_uso.empresa ? ' na ' + esc(c.em_uso.empresa) : '') + (c.em_uso.quem ? ' (' + esc(c.em_uso.quem) + ')' : '') : '') + '</option>').join('');
+  sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso) ? antes : '';
+  $('rotCarrinho').hidden = !carrinhosHoje.length;
+  const aviso = erro ? 'Não carregou os carrinhos: ' + erro : (r && r.aviso) || '';
+  $('carAviso').textContent = aviso; $('carAviso').hidden = !aviso;
+  carrinhoMudou();
+}
+function carrinhoMudou(){
+  const com = !!$('fCarrinho').value;
+  if (com) $('fPartes').value = '1';
+  $('fPartes').disabled = com;
+  $('fPartes').title = com ? 'a lista com carrinho não se divide — o carrinho é um só' : '';
+}
 async function criarLista(){
   const bt = $('btCriar'); bt.disabled = true;
   const vez = ++vezLista;
   dizer('msgListas', 'criando a lista…');
   try {
-    const partes = Number($('fPartes').value) || 1;
-    const r = await api('/separar-criar', Object.assign({ mkt: mktEscolhido }, partes > 1 ? { partes } : {}));
+    const car = $('fCarrinho').value, partes = car ? 1 : Number($('fPartes').value) || 1;
+    const r = await api('/separar-criar', Object.assign({ mkt: mktEscolhido }, partes > 1 ? { partes } : {}, car ? { carrinho: Number(car) } : {}));
     if (vez !== vezLista) return;   /* (Codex #1158: abriu outra lista enquanto esta era criada — a parte escolhida nela fica) */
     dizer('msgListas', '');
     /* a resposta de criar é o resumo (sem a foto e o local do Bling do que ficou sem posição): a lista inteira vem da rota dela */
@@ -472,6 +502,7 @@ async function criarLista(){
     mostrarLista(l);
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
+    if (e.resposta && e.resposta.em_uso) carregarCarrinhos();   /* (08/12: o carrinho que alguém pegou antes sai da escolha) */
   } finally { bt.disabled = false; }
 }
 async function abrirLista(id){
@@ -686,10 +717,12 @@ function mostrarLista(l, aviso){
   if (outra) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
-  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s) · criada por ' + (l.quem || '—') +
+  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\u00a0' + l.carrinho.numero : '') + ' · criada por ' + (l.quem || '—') +
     ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
   /* (07/12) os números, no rodapé: com 60, 100 pedidos, no topo empurravam a lista pra baixo */
-  $('listaPedidos').textContent = (l.pedidos || []).length ? 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ') : '';
+  $('listaPedidos').textContent = !(l.pedidos || []).length ? '' : l.carrinho
+    ? 'Caixas do 🛒 carrinho\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\u00a0→\u00a0' + p.numero).join('\u00a0· ')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha) */
+    : 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ');
   /* (07/12) a fechada é só pra ver: como e quando fechou; o Encerrar e o Cancelar somem */
   $('listaFechada').innerHTML = fimDaLista(l); $('listaFechada').hidden = !!l.aberta;
   $('listaBts').hidden = !l.aberta;
@@ -1342,6 +1375,7 @@ function semTeclado(c){
   });
   c.addEventListener('blur', () => c.setAttribute('inputmode', 'none'));
 }
+$('fCarrinho').addEventListener('change', carrinhoMudou);   /* (08/12, passo 7b) */
 semTeclado($('fPos')); semTeclado($('fProd')); semTeclado($('fSolta')); semTeclado($('fContPos'));
 if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); botaoCamera($('fSolta')); botaoCamera($('fContPos')); }   /* a câmera do celular como leitor (só no celular) */
 
