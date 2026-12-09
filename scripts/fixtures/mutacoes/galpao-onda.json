@@ -1,0 +1,231 @@
+{
+ "origem": "A onda, 1ª parte (09/12 — o 3º passo das ONDAS): cada pedido num lugar do 🛒 carrinho em que cabe, pela medida; o dono: \"pegar as medidas de cada posição, cada caixa e informar isso dentro do sistema … Senão pode me orientar para eu colocar um produto muito grande num local que não vai caber\"",
+ "_nota": "a regra (a medida em cm, o tamanho do pedido, cabe virado e pelo volume, o lugar sem medida, distribuir: do maior pro menor no menor lugar em que cabe, a fila na ordem, o que não coube, o carrinho cheio, os que voltam, o sem medida por último no maior que sobrou), a lista (sem medida como antes; com medida: a caixa do lugar, nao_couberam, sem_medida, o 409 dos que voltam), a rota (a medida dos lugares do cadastro), a medida dos itens da separação de hoje e a tela",
+ "testes": [
+  "scripts/teste-galpao-onda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 outra unidade vira cm",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  if (!dim || typeof dim !== 'object' || dim.u !== 1) return null;",
+   "para": "  if (!dim || typeof dim !== 'object') return null;"
+  },
+  {
+   "nome": "o2 a medida que arredonda pra 0 vale",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    if (!(v > 0)) return null;\n    r[k] = v;",
+   "para": "    if (!(v >= 0)) return null;\n    r[k] = v;"
+  },
+  {
+   "nome": "o3 a peça não vira (os lados fora de ordem)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    const s = [mm(m.l), mm(m.a), mm(m.p)].sort(desc);\n    for",
+   "para": "    const s = [mm(m.l), mm(m.a), mm(m.p)];\n    for"
+  },
+  {
+   "nome": "o4 o volume sem a quantidade",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    volume += s[0] * s[1] * s[2] * q;",
+   "para": "    volume += s[0] * s[1] * s[2];"
+  },
+  {
+   "nome": "o5 a quantidade quebrada vira medida",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    if (!m || !Number.isInteger(q)) return { sem_medida: true };",
+   "para": "    if (!m) return { sem_medida: true };"
+  },
+  {
+   "nome": "o6 o pedido sem item vira um de tamanho zero",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  return alguma ? { lados, volume } : { sem_medida: true };",
+   "para": "  return { lados, volume };"
+  },
+  {
+   "nome": "o7 cabe sem olhar o volume",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  return t.volume <= lugar.volume;",
+   "para": "  return true;"
+  },
+  {
+   "nome": "o8 o lugar sem medida recusa",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  if (!lugar) return true;                       /* o lugar sem medida aceita qualquer um */",
+   "para": "  if (!lugar) return false;"
+  },
+  {
+   "nome": "o9 o primeiro lugar em que cabe (não o menor)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "      if (x.t.sem_medida ? (a > b) : (a < b)) melhor = i;",
+   "para": "      if (x.t.sem_medida ? (a > b) : false) melhor = i;"
+  },
+  {
+   "nome": "o10 o sem medida no menor lugar",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "      if (x.t.sem_medida ? (a > b) : (a < b)) melhor = i;",
+   "para": "      if (x.t.sem_medida ? (a < b) : (a < b)) melhor = i;"
+  },
+  {
+   "nome": "o11 o sem medida primeiro (tira o lugar do grande)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  const volP = (t) => (t.sem_medida ? -1 : t.volume);",
+   "para": "  const volP = (t) => (t.sem_medida ? Infinity : t.volume);"
+  },
+  {
+   "nome": "o12 na ordem da fila (não do maior pro menor)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  const ord = conj.slice().sort((x, y) => (volP(y.t) - volP(x.t)) || (x.ordem - y.ordem));",
+   "para": "  const ord = conj.slice().sort((x, y) => x.ordem - y.ordem);"
+  },
+  {
+   "nome": "o13 o carrinho cheio vira não coube",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    if (conj.length >= lugares.length) break;",
+   "para": "    if (false) break;"
+  },
+  {
+   "nome": "o14 os que voltam sem conferir se cabem",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  if (conj.length > lugares.length || (conj.length && !colocar(conj, lugares))) return { ok: false, voltam: true };",
+   "para": "  if (conj.length > lugares.length) return { ok: false, voltam: true };"
+  },
+  {
+   "nome": "o15 o da fila entra sem caber",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    if (colocar(conj.concat([x]), lugares)) { conj.push(x); entram.push(x.id); } else nao.push(x.id);",
+   "para": "    conj.push(x); entram.push(x.id);"
+  },
+  {
+   "nome": "o16 o volume do pedido em cm quebrado (Codex #1208)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    volume += s[0] * s[1] * s[2] * q;",
+   "para": "    volume += m.l * m.a * m.p * q * 1000;"
+  },
+  {
+   "nome": "o17 o volume do lugar em cm quebrado",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  return s[2] > 0 ? { lados: s, volume: s[0] * s[1] * s[2] } : null;",
+   "para": "  return s[2] > 0 ? { lados: s, volume: m.l * m.a * m.p * 1000 } : null;"
+  },
+  {
+   "nome": "o18 o lugar que arredonda pra 0 mm vale",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  return s[2] > 0 ? { lados: s,",
+   "para": "  return true ? { lados: s,"
+  },
+  {
+   "nome": "g1 a lista ignora a medida",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (med.some(Boolean)) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "g2 a lista com medida numa caixa por ordem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      doPed.forEach((p) => { p.caixa = CAR.codigo(car.numero, dist.lugar.get(p.id) + 1); if (semMedida.has(p.id)) p.sem_medida = true; });",
+   "para": "      doPed.forEach((p, i) => { p.caixa = CAR.codigo(car.numero, i + 1); if (semMedida.has(p.id)) p.sem_medida = true; });"
+  },
+  {
+   "nome": "g3 o sem medida sem a marca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " if (semMedida.has(p.id)) p.sem_medida = true; });",
+   "para": " });"
+  },
+  {
+   "nome": "g4 a lista não diz quantos não couberam",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      dist && dist.nao_couberam.length ? { nao_couberam: dist.nao_couberam.length } : {},",
+   "para": ""
+  },
+  {
+   "nome": "g5 os que voltam que não cabem: cria mesmo assim",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (!dist.ok) return { ok: false, st: 409,",
+   "para": "        if (!dist.ok) dist = { ok: true, lugar: new Map(), entram: [], nao_couberam: [], sem_medida: [] }; if (false) return { ok: false, st: 409,"
+  },
+  {
+   "nome": "g6 o que não coube entra na lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        for (let i = escolhidos.length - 1; i >= 0; i--) if (!entra.has(idDe(escolhidos[i]))) escolhidos.splice(i, 1);",
+   "para": ""
+  },
+  {
+   "nome": "r1 a rota não manda a medida dos lugares",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "caixas: carrinho.caixas, medidas: carrinho.medidas }",
+   "para": "caixas: carrinho.caixas }"
+  },
+  {
+   "nome": "s1 o item simples sem a medida",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "    } else { add(it.sku, it.ean, it.descricao, it.qtd, it.dim); }",
+   "para": "    } else { add(it.sku, it.ean, it.descricao, it.qtd); }"
+  },
+  {
+   "nome": "s2 o componente sem a medida",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "      for (const c of it.componentes) add(c.sku, c.ean, c.descricao, c.qtd, c.dim);\n    } else { add(it.sku, it.ean, it.descricao, it.qtd, it.dim); }",
+   "para": "      for (const c of it.componentes) add(c.sku, c.ean, c.descricao, c.qtd);\n    } else { add(it.sku, it.ean, it.descricao, it.qtd, it.dim); }"
+  },
+  {
+   "nome": "s3 a separação de hoje sem a medida",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "qtd: x.qtd, dim: x.dim }));",
+   "para": "qtd: x.qtd }));"
+  },
+  {
+   "nome": "h1 a tela não diz quantos não couberam",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    (l.nao_couberam > 0 ? ' · ' +",
+   "para": "    (false ? ' · ' +"
+  },
+  {
+   "nome": "h2 a tela não marca o sem medida",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " + (p.sem_medida ? '\\u00a0(sem\\u00a0medida: confira se cabe)' : '')",
+   "para": ""
+  },
+  {
+   "nome": "h3 o rodapé na ordem da lista (não das caixas)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "l.pedidos.slice().sort((a, b) => String(a.caixa || '').localeCompare(String(b.caixa || ''))).map(",
+   "para": "l.pedidos.map("
+  },
+  {
+   "nome": "g8 nenhum coube vira 'já estão em outra lista'",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!escolhidos.length && !sobras.length && !mudaram.length && dist && dist.nao_couberam.length) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "g9 o que volta medido pelo pedido inteiro (Codex #1208, 2º)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "voltam: [...voltam].map((id) => (levaVolta.has(id) ? { id, itens: itensQueVoltam(id) } : { id, tamanho: ONDA.NADA })),",
+   "para": "voltam: [...voltam].map((id) => ({ id, itens: (porId.get(id) || {}).itens })),"
+  },
+  {
+   "nome": "g10 a sobra medida pelo que faltava (não pelo que ela ainda leva)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const pid of Object.keys(y.leva || {})) somar(pid, y.chave, Number(y.leva[pid]) || 0);",
+   "para": "for (const pid of Object.keys(y.de || {})) somar(pid, y.chave, Number(y.de[pid]) || 0);"
+  },
+  {
+   "nome": "g11 o que mudou medido pelo pedido inteiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const { pid, dif } of mudaram) for (const x of dif) somar(pid, x.k, x.a);",
+   "para": "for (const { pid, dif } of mudaram) for (const x of dif) somar(pid, x.k, x.x.qtd);"
+  },
+  {
+   "nome": "g12 o que volta sem a medida do produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return { sku: k, qtd: q, dim: it ? it.dim : null };",
+   "para": "return { sku: k, qtd: q, dim: null };"
+  },
+  {
+   "nome": "o19 quem não leva nada vira sem medida",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "t: p.tamanho || tamanhoDoPedido(p.itens),",
+   "para": "t: tamanhoDoPedido(p.itens),"
+  }
+ ]
+}
