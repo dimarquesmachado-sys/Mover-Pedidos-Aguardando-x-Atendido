@@ -269,6 +269,18 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "Pedidos'+seta(sortUF,'ped')+'</th>",
    "para": "Pedidos</th>"
+  },
+  {
+   "nome": "b1 o cabeçalho da busca atravessado (grudado abaixo do topo do dashboard, dentro da área)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  #buscaRes .tw th{top:0}\n",
+   "para": ""
+  },
+  {
+   "nome": "b2 a busca sem a barra flutuante",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "<div class=\"tw\" data-cabflut=\"1\" style=\"overflow-x:auto;max-width:100%\"><table>",
+   "para": "<div class=\"tw\" style=\"overflow-x:auto;max-width:100%\"><table>"
   }
  ]
 }
