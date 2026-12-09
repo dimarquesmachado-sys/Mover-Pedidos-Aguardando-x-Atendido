@@ -110,7 +110,7 @@ function montar(o) {
   const opc = o || {}, els = {}, pedidos = [], impressos = [], destinos = [];
   const html = tela.renderizar(MARCA, { admin: !!opc.admin });
   const el = (id) => els[id] || (els[id] = new El(id));
-  for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos'], ['fCarTam', '10x5']]) el(id).value = v;
+  for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos'], ['fCarTam', '10x15']]) el(id).value = v;   /* (09/12: a etiqueta da caixa nasce na 10×15, como na página) */
   if (opc.admin) for (const [id, v] of [['cNum', '1'], ['cCaixas', ''], ['cNome', '']]) el(id).value = v;
   const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => '' });
   const rotas = Object.assign({
@@ -319,6 +319,9 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     const doJoao = await pagina('joao'), doDiego = await pagina('diego');
     for (const [p, admin] of [[doJoao, false], [doDiego, true]]) {
       assert.ok(p.includes('data-aba="car"') && p.includes('data-painel="car"') && p.includes('id="carLista"') && p.includes('id="fCarTam"'), q + 'a aba dos carrinhos');
+      /* (09/12) o dono: "Deixa 10x15cm etiqueta padrão … ta 10x5cm no carrinho/caixa" — a etiqueta da caixa nasce na 10×15 */
+      assert.deepStrictEqual([...p.slice(p.indexOf('<select id="fCarTam"'), p.indexOf('</select>', p.indexOf('<select id="fCarTam"'))).matchAll(/<option value="([^"]+)"( selected)?>/g)].map((m) => m[1] + (m[2] ? '*' : '')),
+        ['10x15*', '10x5', '4x2.5'], q + 'a etiqueta da caixa: a 10×15 primeiro e escolhida (o padrão)');
       assert.strictEqual(p.includes('id="cNum"') && p.includes('onclick="carSalvar()"') && p.includes('onclick="carTirar()"'), admin, q + (admin ? 'o admin sem o quadro de cadastrar' : 'o estoquista com o quadro de cadastrar'));
       assert.ok(!/\{\{[A-Z_]+\}\}/.test(p), q + 'marcador sobrando');
     }
@@ -334,7 +337,7 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     /* ver: a prévia das 12 primeiras, na ordem das caixas */
     t.caixa.carVer(1);
     assert.deepStrictEqual(t.legendas(), Array.from({ length: 12 }, (_, i) => CAR.codigo(1, i + 1)));
-    assert.deepStrictEqual(t.el('previaCar').filhos[0].filhos[0].ctx.rotulo, 'caixa:10x5:CAR-1-01/1/1', 'a prévia desenha a caixa no tamanho escolhido');
+    assert.deepStrictEqual(t.el('previaCar').filhos[0].filhos[0].ctx.rotulo, 'caixa:10x15:CAR-1-01/1/1', 'a prévia desenha a caixa no tamanho escolhido (a 10×15, o padrão)');
     assert.strictEqual(t.el('msgCar').textContent, 'Carrinho 1: 12 etiquetas');
     /* trocou o tamanho: a prévia é redesenhada (o onchange chama carVer(carVisto)) */
     t.el('fCarTam').value = '4x2.5'; t.caixa.carVer(vm.runInContext('carVisto', t.caixa));   /* (o let da página não é propriedade do global) */

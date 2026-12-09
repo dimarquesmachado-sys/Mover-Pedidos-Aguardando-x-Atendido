@@ -394,6 +394,12 @@
    "arquivo": "lib/checkout/painel/enderecos.js",
    "de": "<label>Carrinho nº<select id=\"cNum\">",
    "para": "<label>Carrinho nº<select id=\"cNumero\">"
+  },
+  {
+   "nome": "h24 a etiqueta da caixa nasce na 10×5 (09/12: o padrão é a 10×15)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<option value=\"10x15\" selected>10×15 cm (o padrão)</option><option value=\"10x5\">10×5 cm (só com rolo 10×5 cm)</option>",
+   "para": "<option value=\"10x15\">10×15 cm (o padrão)</option><option value=\"10x5\" selected>10×5 cm (só com rolo 10×5 cm)</option>"
   }
  ]
 }
