@@ -75,8 +75,8 @@
   {
    "nome": "d1 a aprovação fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/separar', '/guardar'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/separar', '/guardar', '/galpao-configuracoes'];"
   },
   {
    "nome": "d2 responde sem conferir a sessão",
@@ -261,8 +261,8 @@
   {
    "nome": "d10 a separação fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/guardar'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/guardar', '/galpao-configuracoes'];"
   },
   {
    "nome": "o8 a separação montada mesmo desligado",
@@ -273,8 +273,8 @@
   {
    "nome": "d20 o guardar fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/galpao-configuracoes'];"
   },
   {
    "nome": "o9 o guardar montado mesmo desligado",

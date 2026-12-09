@@ -1,0 +1,220 @@
+{
+ "origem": "As ⚙️ Configurações do WMS por empresa (09/12): o dono, \"Deixa uma opção área de configurações. Pra ativar ou desativar o carrinho e caixas de picking\"",
+ "_nota": "o arquivo (padrão, o que não lê, o que não é configuração, a gravação que falha), as rotas (só admin), a separação que usa a chave (desligado: sem escolha e sem lista com carrinho; a de antes termina), a tela rodando, a ligação nas três e o menu",
+ "testes": [
+  "scripts/teste-galpao-configuracoes.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 sem arquivo, desligado",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "const PADRAO = Object.freeze({ carrinho: true });",
+   "para": "const PADRAO = Object.freeze({ carrinho: false });"
+  },
+  {
+   "nome": "g2 o arquivo que não lê vira o padrão",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "    return { ok: false, erro: 'não consegui ler as ⚙️ Configurações (' + ((e && e.message) || e) + ')' };",
+   "para": "    return { ok: true, config: Object.assign({}, PADRAO), mudou_em: null, mudou_por: null };"
+  },
+  {
+   "nome": "g3 o JSON torto vira o padrão",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "  try { d = JSON.parse(txt); } catch (e) { return { ok: false, erro: 'o arquivo das ⚙️ Configurações está estragado (' + e.message + ')' }; }",
+   "para": "  try { d = JSON.parse(txt); } catch (e) { d = { config: {} }; }"
+  },
+  {
+   "nome": "g4 sem as configurações vira o padrão",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "  if (!d || typeof d !== 'object' || !d.config || typeof d.config !== 'object' || Array.isArray(d.config)) {",
+   "para": "  if (!d || typeof d !== 'object') {"
+  },
+  {
+   "nome": "g5 o valor que não é ligado/desligado vale",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "    if (typeof d.config[k] !== 'boolean') return { ok: false, erro: 'o arquivo das ⚙️ Configurações está estragado (' + k + ')' };\n",
+   "para": ""
+  },
+  {
+   "nome": "g12 a chave que falta não vale o padrão",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "    if (!(k in d.config)) { config[k] = PADRAO[k]; continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "g6 a configuração desconhecida passa",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "    if (CHAVES.indexOf(k) < 0) return { ok: false, status: 400, erro: 'configuração desconhecida: ' + String(k).slice(0, 40) };\n",
+   "para": ""
+  },
+  {
+   "nome": "g7 o texto vira ligado",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "    if (typeof m[k] !== 'boolean') return { ok: false, status: 400, erro: k + ': só ligado ou desligado (true ou false)' };\n",
+   "para": ""
+  },
+  {
+   "nome": "g8 salvar grava por cima do que não lê",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "  if (!atual.ok) return { ok: false, status: 500, erro: atual.erro + ' — nada foi mudado' };\n  const config = Object.assign({}, atual.config);",
+   "para": "  const config = Object.assign({}, atual.ok ? atual.config : PADRAO);"
+  },
+  {
+   "nome": "g9 a falha de gravar vira sucesso",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "    return { ok: false, status: 500, erro: 'não gravou as ⚙️ Configurações (' + ((e && e.message) || e) + ') — nada foi mudado' };",
+   "para": "    return { ok: true, config, mudou_em: dados.mudou_em, mudou_por: dados.mudou_por };"
+  },
+  {
+   "nome": "g10 quem mudou não fica",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "mudou_por: String(quem || '') };",
+   "para": "mudou_por: '' };"
+  },
+  {
+   "nome": "g11 o vazio passa",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "  if (!chaves.length) return { ok: false, status: 400, erro: 'nada pra mudar' };\n",
+   "para": ""
+  },
+  {
+   "nome": "r1 o estoquista muda",
+   "arquivo": "lib/checkout/rotas-galpao-configuracoes.js",
+   "de": "    if (souAdmin(quem) !== true) { json(res, 403, { ok: false, erro: 'só admin' }); return true; }",
+   "para": "    if (false) { json(res, 403, { ok: false, erro: 'só admin' }); return true; }"
+  },
+  {
+   "nome": "r2 sem sessão passa",
+   "arquivo": "lib/checkout/rotas-galpao-configuracoes.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }",
+   "para": "    if (false) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }"
+  },
+  {
+   "nome": "r3 o arquivo que não lê vira 200",
+   "arquivo": "lib/checkout/rotas-galpao-configuracoes.js",
+   "de": "      json(res, r.ok ? 200 : 500, r);",
+   "para": "      json(res, 200, r);"
+  },
+  {
+   "nome": "r4 o erro de salvar vira 200",
+   "arquivo": "lib/checkout/rotas-galpao-configuracoes.js",
+   "de": "      if (!r.ok) { json(res, r.status || 500, { ok: false, erro: r.erro }); return true; }",
+   "para": "      if (!r.ok) { json(res, 200, { ok: false, erro: r.erro }); return true; }"
+  },
+  {
+   "nome": "r5 quem mudou é o nome errado",
+   "arquivo": "lib/checkout/rotas-galpao-configuracoes.js",
+   "de": "      const r = GC.salvar(arq(), body, quem, agora());",
+   "para": "      const r = GC.salvar(arq(), body, 'admin', agora());"
+  },
+  {
+   "nome": "r6 a rota de outra empresa",
+   "arquivo": "lib/checkout/rotas-galpao-configuracoes.js",
+   "de": "  const arq = () => GC.arquivo(CACHE_DIR);",
+   "para": "  const arq = () => GC.arquivo(require('os').tmpdir());"
+  },
+  {
+   "nome": "s1 desligado, os carrinhos aparecem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!cf.config.carrinho) { json(res, 200, { ok: true, desligado: true, carrinhos: [] }); return true; }   /* (a escolha nem aparece) */\n",
+   "para": ""
+  },
+  {
+   "nome": "s2 desligado, a lista sai com o carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (!cf.config.carrinho) { json(res, 409, { ok: false, desligado: true, erro: 'o 🛒 carrinho de picking está desligado nas ⚙️ Configurações do WMS — crie a lista sem carrinho' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "s3 o arquivo que não lê vira ligado (carrinhos)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!cf.ok) { json(res, 500, { ok: false, erro: cf.erro }); return true; }\n      if (!cf.config.carrinho)",
+   "para": "      if (!cf.ok) { /* segue */ } else\n      if (!cf.config.carrinho)"
+  },
+  {
+   "nome": "s4 o arquivo que não lê vira ligado (criar)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (!cf.ok) { json(res, 500, { ok: false, erro: cf.erro + ' — nada foi criado' }); return true; }\n",
+   "para": "        if (!cf.ok) cf.config = { carrinho: true };\n"
+  },
+  {
+   "nome": "s5 a chave trava a lista sem carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (method === 'POST' && p === prefixo + '/separar-criar') {\n",
+   "para": "    if (method === 'POST' && p === prefixo + '/separar-criar') {\n      { const cf0 = configuracoes(); if (!cf0.ok || !cf0.config.carrinho) { json(res, 409, { ok: false, erro: 'desligado' }); return true; } }\n"
+  },
+  {
+   "nome": "t1 a tela não deixa mudar",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  sw.disabled = !config || ocupado;",
+   "para": "  sw.disabled = true;"
+  },
+  {
+   "nome": "t2 a tela muda sem ter lido",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  if (!config || ocupado) return;\n  const novo",
+   "para": "  if (ocupado) return;\n  config = config || {};\n  const novo"
+  },
+  {
+   "nome": "t3 o erro mostra a chave trocada",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  catch (e) { ocupado = false; desenhar(); dizer('Não mudou: ' + e.message, 'erro'); }",
+   "para": "  catch (e) { ocupado = false; config[chave] = novo; desenhar(); dizer('Não mudou: ' + e.message, 'erro'); }"
+  },
+  {
+   "nome": "t4 manda o de agora em vez do novo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  const novo = !config[chave];",
+   "para": "  const novo = !!config[chave];"
+  },
+  {
+   "nome": "t5 o nome escondido",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  sw.querySelector('.txt').textContent = config ? (lig ? 'Ligado' : 'Desligado') : '…';",
+   "para": "  sw.querySelector('.txt').textContent = '';"
+  },
+  {
+   "nome": "t6 quem mudou não aparece",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  if (r) { config = r.config; $('quem').textContent = r.mudou_por ? 'Mudou por ' + r.mudou_por + (quando(r.mudou_em) ? ' em ' + quando(r.mudou_em) : '') : ''; }",
+   "para": "  if (r) { config = r.config; }"
+  },
+  {
+   "nome": "a1 o estoquista vê as configurações",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin', 'icone'],",
+   "para": "  ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', null, 'icone'],"
+  },
+  {
+   "nome": "a2 a barra com o nome inteiro",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "      : barra === true && onde === 'icone'",
+   "para": "      : false"
+  },
+  {
+   "nome": "o1 a operação não liga as rotas",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasGalpaoConfiguracoes(req, res, urlObj, method)) return true;   /* (09/12) */\n",
+   "para": ""
+  },
+  {
+   "nome": "o2 a pasta errada",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "souAdmin: _souAdminGalpao, CACHE_DIR });",
+   "para": "souAdmin: _souAdminGalpao, CACHE_DIR: require('os').tmpdir() });"
+  },
+  {
+   "nome": "d1 a AMB desligada abre as configurações",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar'];"
+  },
+  {
+   "nome": "h1 a escolha não se atualiza no desligado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (e.resposta && (e.resposta.em_uso || e.resposta.desligado)) carregarCarrinhos();",
+   "para": "    if (e.resposta && e.resposta.em_uso) carregarCarrinhos();"
+  }
+ ]
+}

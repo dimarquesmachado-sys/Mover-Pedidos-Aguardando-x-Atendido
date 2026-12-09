@@ -514,7 +514,7 @@ async function criarLista(){
     mostrarLista(l);
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
-    if (e.resposta && e.resposta.em_uso) carregarCarrinhos();   /* (08/12: o carrinho que alguém pegou antes sai da escolha) */
+    if (e.resposta && (e.resposta.em_uso || e.resposta.desligado)) carregarCarrinhos();   /* (08/12: o carrinho que alguém pegou antes sai da escolha; 09/12: o carrinho desligado nas ⚙️ Configurações, a escolha sai) */
   } finally { bt.disabled = false; }
 }
 async function abrirLista(id){

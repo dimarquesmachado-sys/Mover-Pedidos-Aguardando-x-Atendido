@@ -201,8 +201,8 @@
   {
    "nome": "h4 o carrinho em uso não sai da escolha",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (e.resposta && e.resposta.em_uso) carregarCarrinhos();",
-   "para": ""
+   "de": "    if (e.resposta && (e.resposta.em_uso || e.resposta.desligado)) carregarCarrinhos();",
+   "para": "    if (e.resposta && e.resposta.desligado) carregarCarrinhos();"
   },
   {
    "nome": "h5 o rodapé com o código inteiro",

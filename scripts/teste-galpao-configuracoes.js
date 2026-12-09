@@ -1,0 +1,231 @@
+'use strict';
+/* 09/12 — AS ⚙️ CONFIGURAÇÕES DO WMS, POR EMPRESA. O dono: "Deixa uma opção área de configurações. Pra ativar ou desativar o
+   carrinho e caixas de picking". Prova, com as peças de produção (arquivos temporários):
+     A  o arquivo (lib/galpao-configuracoes): sem arquivo, o padrão (o carrinho ligado — nada muda pra ninguém); ligar e desligar
+        (quem e quando); o que não é configuração, o que não é ligado/desligado; o arquivo que não lê (nunca o padrão calado,
+        e salvar não grava por cima); a gravação que falha (nada muda)
+     B  as rotas (lib/checkout/rotas-galpao-configuracoes): só admin (sem sessão 401, estoquista 403), a tela, ler e salvar
+     C  quem usa a chave — a separação (lib/checkout/rotas-galpao-separacao): desligado, a escolha do carrinho nem aparece e a
+        lista não sai com ele (409, nada criado); sem carrinho, como sempre; a lista que já está com carrinho termina; o arquivo
+        que não lê (500); religado, volta
+     D  a tela rodando: a chave mostra o de agora, liga e desliga (e o erro não muda a chave)
+     E  a ligação de verdade (lib/checkout/rotas-operacao): cada empresa com as dela (a Girassol desligada não desliga a GOOD);
+        a AMB (WMS desligado) responde "desligado"; o menu do WMS: só pro admin */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-config-'));
+process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json');
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'enderecos.json');
+const GC = require('../lib/galpao-configuracoes');
+const GE = require('../lib/galpao-estoque');
+const CAR = require('../lib/galpao-carrinhos');
+const RC = require('../lib/checkout/rotas-galpao-configuracoes');
+const RS = require('../lib/checkout/rotas-galpao-separacao');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+let t = Date.UTC(2026, 11, 9, 12, 0, 0);
+const agora = () => (t += 1000);
+const ok = (r, msg) => { assert.ok(r && r.ok, (msg || '') + ' ' + JSON.stringify(r).slice(0, 300)); return r; };
+const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
+const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
+
+(async () => {
+  /* ═══ A — o arquivo ═══ */
+  const dirA = path.join(tmp, 'a'), arqA = GC.arquivo(dirA);
+  assert.strictEqual(arqA, path.join(dirA, 'galpao-configuracoes.json'), 'o arquivo é o da pasta de cache da empresa');
+  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null }, 'sem arquivo: o padrão — o carrinho ligado (como era)');
+  assert.deepStrictEqual(GC.PADRAO, { carrinho: true });
+  let r = GC.salvar(arqA, { carrinho: false }, 'diego', Date.UTC(2026, 11, 9, 13, 0, 0));
+  assert.deepStrictEqual(r, { ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:00:00.000Z', mudou_por: 'diego' });
+  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:00:00.000Z', mudou_por: 'diego' }, 'gravado');
+  assert.deepStrictEqual(ok(GC.salvar(arqA, { carrinho: true }, 'ana', Date.UTC(2026, 11, 9, 14, 0, 0))).config, { carrinho: true }, 'religado');
+  /* o que não é configuração, o que não é ligado/desligado, o vazio: 400, nada muda */
+  for (const [m, erro] of [[{}, 'nada pra mudar'], [null, 'nada pra mudar'], [[true], 'nada pra mudar'], [{ trava: true }, 'configuração desconhecida: trava'],
+    [{ carrinho: 'false' }, 'carrinho: só ligado ou desligado (true ou false)'], [{ carrinho: 0 }, 'carrinho: só ligado ou desligado (true ou false)'], [{ carrinho: false, trava: false }, 'configuração desconhecida: trava']]) {
+    assert.deepStrictEqual(GC.salvar(arqA, m, 'x'), { ok: false, status: 400, erro }, JSON.stringify(m));
+  }
+  assert.deepStrictEqual(GC.ler(arqA).config, { carrinho: true }, 'nada mudou');
+  /* o que falta no arquivo vale o padrão; o arquivo que não lê NUNCA vira o padrão — e salvar não grava por cima */
+  fs.writeFileSync(arqA, JSON.stringify({ config: {}, mudou_em: 5 }));
+  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null }, 'a chave que falta: o padrão');
+  for (const txt of ['{x', 'null', '[]', '{"config":[]}', '{"config":"x"}', '{}', '{"config":{"carrinho":0}}', '{"config":{"carrinho":"false"}}']) {
+    fs.writeFileSync(arqA, txt);
+    const l = GC.ler(arqA);
+    assert.ok(!l.ok && /^o arquivo das ⚙️ Configurações está estragado/.test(l.erro), txt + ': ' + JSON.stringify(l));
+    const s = GC.salvar(arqA, { carrinho: false }, 'x');
+    assert.deepStrictEqual([s.ok, s.status, / — nada foi mudado$/.test(s.erro), fs.readFileSync(arqA, 'utf8')], [false, 500, true, txt], txt + ': salvar não grava por cima');
+  }
+  { const d = path.join(tmp, 'a-dir'), arqD = GC.arquivo(d); fs.mkdirSync(arqD, { recursive: true });   /* o "arquivo" é uma pasta: não lê */
+    const l = GC.ler(arqD);
+    assert.ok(!l.ok && /^não consegui ler as ⚙️ Configurações/.test(l.erro), JSON.stringify(l)); }
+  /* a gravação que falha: nada muda (o temporário no caminho é uma pasta) */
+  fs.writeFileSync(arqA, JSON.stringify({ config: { carrinho: true } }));
+  fs.mkdirSync(arqA + '.tmp-' + process.pid);
+  r = GC.salvar(arqA, { carrinho: false }, 'x');
+  assert.deepStrictEqual([r.ok, r.status, /^não gravou as ⚙️ Configurações .* — nada foi mudado$/.test(r.erro), GC.ler(arqA).config], [false, 500, true, { carrinho: true }], JSON.stringify(r));
+  fs.rmdirSync(arqA + '.tmp-' + process.pid);
+
+  /* ═══ B — as rotas ═══ */
+  assert.throws(() => RC.criar({ prefixo: '/g' }), /rotas-galpao-configuracoes: falta json/);
+  const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };
+  const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+  const dirB = path.join(tmp, 'b');
+  const hc = RC.criar({ prefixo: '/g', json, readBody: async (req) => { if (req.corpo === 'torto') throw new Error('json'); return req.corpo; }, validarSessao: (c) => c || null, marca, souAdmin: (n) => n === 'chefe', CACHE_DIR: dirB, agora });
+  const chamar = async (method, rota, quem, corpo) => {
+    const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(b) { this.html = b; } };
+    const atendeu = await hc({ headers: { cookie: quem }, corpo }, res, new URL('http://x/g' + rota), method);
+    return Object.assign(res, { atendeu });
+  };
+  assert.strictEqual((await chamar('GET', '/galpao-configuracoes-x', 'chefe')).atendeu, false, 'outra rota: não é com ela');
+  assert.strictEqual((await chamar('GET', '/separar', 'chefe')).atendeu, false);
+  for (const rota of ['/galpao-configuracoes', '/galpao-configuracoes-ler', '/galpao-configuracoes-salvar']) {
+    assert.deepStrictEqual([(await chamar('GET', rota, '')).st, (await chamar('GET', rota, 'lucas')).st, (await chamar('POST', rota, 'lucas', { carrinho: false })).corpo], [401, 403, { ok: false, erro: 'só admin' }], rota + ': sem sessão 401, quem não é admin 403');
+  }
+  assert.ok(!fs.existsSync(GC.arquivo(dirB)), 'o estoquista não mudou nada');
+  let x = await chamar('GET', '/galpao-configuracoes-ler', 'chefe');
+  assert.deepStrictEqual([x.st, x.corpo], [200, { ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null }]);
+  x = await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: false });
+  assert.deepStrictEqual([x.st, x.corpo.config, x.corpo.mudou_por], [200, { carrinho: false }, 'chefe']);
+  assert.deepStrictEqual(GC.ler(GC.arquivo(dirB)).config, { carrinho: false }, 'no arquivo da empresa');
+  x = await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: 'nao' });
+  assert.deepStrictEqual([x.st, x.corpo], [400, { ok: false, erro: 'carrinho: só ligado ou desligado (true ou false)' }]);
+  assert.deepStrictEqual([(await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', 'torto')).st, (await chamar('GET', '/galpao-configuracoes-salvar', 'chefe')).st, (await chamar('POST', '/galpao-configuracoes-ler', 'chefe')).st], [400, 405, 405]);
+  /* o arquivo que não lê: ler 500 (a tela diz), salvar 500 (nada gravado) */
+  { const salvo = fs.readFileSync(GC.arquivo(dirB), 'utf8'); fs.writeFileSync(GC.arquivo(dirB), '{x');
+    x = await chamar('GET', '/galpao-configuracoes-ler', 'chefe');
+    assert.deepStrictEqual([x.st, x.corpo.ok, /estragado/.test(x.corpo.erro)], [500, false, true]);
+    x = await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: true });
+    assert.deepStrictEqual([x.st, x.corpo.ok, fs.readFileSync(GC.arquivo(dirB), 'utf8')], [500, false, '{x']);
+    fs.writeFileSync(GC.arquivo(dirB), salvo); }
+  /* a tela: a marca, o título, o menu do WMS com ela acesa */
+  x = await chamar('GET', '/galpao-configuracoes', 'chefe');
+  assert.ok(x.st === 200 && x.h['Cache-Control'] === 'no-store' && x.html.includes('<h1>⚙️ Configurações</h1>') && x.html.includes("const MOD = '" + marca.PREFIXO + "';") && !/\{\{[A-Z_]+\}\}/.test(x.html) &&
+    x.html.includes('<span aria-current="page">⚙️ Configurações</span>') && x.html.includes('data-acao="sair"') && x.html.includes('Valem só pra ' + marca.NOME + '.') && x.html.includes('id="swCarrinho"'), 'a tela');
+  const telaHtml = x.html;
+
+  /* ═══ C — quem usa a chave: a separação ═══ */
+  ok(CAR.salvar({ numero: 1, caixas: 2, nome: 'azul', quem: 'diego' }));
+  const dirC = path.join(tmp, 'c');
+  let pedidosHoje = [ped('301', [{ sku: 'P1', qtd: 1 }]), ped('302', [{ sku: 'P1', qtd: 1 }])];
+  const hs = RS.criar({ prefixo: '/g', json, readBody: async (req) => req.corpo, validarSessao: (c) => (c ? { nome: c } : null), CACHE_DIR: dirC, empresaId: 'girassol',
+    montarSeparacaoPorPedido: () => ({ ok: true, pedidos: pedidosHoje }), depoisDaSeparacao: async () => null, contarNaPosicao: async () => ({ st: 500, corpo: {} }),
+    erroDaPlanta: () => null, ehDefeito: () => false, agora, vizinha: () => null });
+  const pedir = async (method, rota, corpo) => { const res = {}; await hs({ headers: { cookie: 'ana' }, corpo }, res, new URL('http://x/g' + rota), method); return res; };
+  ok(GE.criar({ arquivo: path.join(dirC, 'galpao-estoque.json') }).definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 20, quem: 'conta', agora: agora() }));
+  /* sem arquivo: ligado, como era */
+  x = await pedir('GET', '/separar-carrinhos');
+  assert.deepStrictEqual([x.st, x.corpo], [200, { ok: true, carrinhos: [{ numero: 1, caixas: 2, nome: 'azul', em_uso: null }] }], 'sem as configurações: o carrinho, como era');
+  /* uma lista com o carrinho, aberta — e aí o admin desliga */
+  x = await pedir('POST', '/separar-criar', { carrinho: 1 });
+  assert.deepStrictEqual([x.st, x.corpo.lista.carrinho], [200, { numero: 1, caixas: 2 }]);
+  const LC = x.corpo.lista;
+  ok(GC.salvar(GC.arquivo(dirC), { carrinho: false }, 'diego'));
+  x = await pedir('GET', '/separar-carrinhos');
+  assert.deepStrictEqual([x.st, x.corpo], [200, { ok: true, desligado: true, carrinhos: [] }], 'desligado: a escolha nem aparece');
+  pedidosHoje = [ped('303', [{ sku: 'P1', qtd: 1 }])];
+  const antes = fs.readFileSync(path.join(dirC, 'galpao-separacao.json'), 'utf8');
+  x = await pedir('POST', '/separar-criar', { carrinho: 1 });
+  assert.deepStrictEqual([x.st, x.corpo, fs.readFileSync(path.join(dirC, 'galpao-separacao.json'), 'utf8') === antes],
+    [409, { ok: false, desligado: true, erro: 'o 🛒 carrinho de picking está desligado nas ⚙️ Configurações do WMS — crie a lista sem carrinho' }, true], 'a lista não sai com ele (nada criado)');
+  x = await pedir('POST', '/separar-criar', {});
+  assert.deepStrictEqual([x.st, x.corpo.lista.carrinho || null, x.corpo.lista.pedidos.map((p) => p.id + (p.caixa ? ':' + p.caixa : ''))], [200, null, ['303']], 'sem carrinho: como sempre');
+  /* a lista que já está com o carrinho termina como está: pega, põe na caixa, fecha */
+  { const est = GE.criar({ arquivo: path.join(dirC, 'galpao-estoque.json') });   /* (o bipe pela peça: o endereço não é o desta prova) */
+    ok(require('../lib/galpao-separacao').criar({ arquivo: path.join(dirC, 'galpao-separacao.json'), estoque: est, ehDefeito: () => false })
+      .bipar({ id: LC.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-cfg-0001', quem: 'ana', agora: agora() })); }
+  for (const [cx, env] of [['CAR-1-01', 'col-cfg-0001'], ['CAR-1-02', 'col-cfg-0002']]) {
+    x = await pedir('POST', '/separar-colocar', { id: LC.id, sku: 'P1', caixa: cx, envio: env });
+    assert.strictEqual(x.st, 200, JSON.stringify(x.corpo));
+  }
+  assert.strictEqual(x.corpo.lista.estado, 'concluida', 'a lista com carrinho de antes do desligar fechou');
+  /* o arquivo que não lê: os carrinhos 500 (nunca "desligado" nem "ligado" no escuro); criar com ele 500; sem ele, segue */
+  fs.writeFileSync(GC.arquivo(dirC), '{x');
+  x = await pedir('GET', '/separar-carrinhos');
+  assert.deepStrictEqual([x.st, x.corpo.ok, /estragado/.test(x.corpo.erro)], [500, false, true]);
+  pedidosHoje = [ped('304', [{ sku: 'P1', qtd: 1 }])];
+  x = await pedir('POST', '/separar-criar', { carrinho: 1 });
+  assert.deepStrictEqual([x.st, / — nada foi criado$/.test(x.corpo.erro)], [500, true], JSON.stringify(x.corpo));
+  x = await pedir('POST', '/separar-criar', {});
+  assert.deepStrictEqual([x.st, x.corpo.lista.pedidos.map((p) => p.id)], [200, ['304']], 'sem carrinho, a lista sai mesmo com o arquivo estragado');
+  /* religado: volta */
+  fs.unlinkSync(GC.arquivo(dirC)); ok(GC.salvar(GC.arquivo(dirC), { carrinho: true }, 'diego'));
+  x = await pedir('GET', '/separar-carrinhos');
+  assert.deepStrictEqual([x.st, x.corpo.carrinhos.map((c) => c.numero)], [200, [1]], 'religado');
+
+  /* ═══ D — a tela rodando ═══ */
+  { const script = telaHtml.slice(telaHtml.lastIndexOf('<script>') + 8, telaHtml.lastIndexOf('</script>'));
+    const els = {}, pedidos = [];
+    const sw = { id: 'swCarrinho', atr: {}, disabled: true, dataset: { chave: 'carrinho' }, txt: { textContent: '' },
+      setAttribute(k, v) { this.atr[k] = String(v); }, querySelector(s) { assert.strictEqual(s, '.txt'); return this.txt; } };
+    els.swCarrinho = sw;
+    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '' });
+    let ouvClique = null, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
+    const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error,
+      fetch: async (u, op) => { pedidos.push([u, op && op.body ? JSON.parse(op.body) : null]); const c = resposta(u, op); return { ok: c.ok !== false, status: c._st || 200, json: async () => c }; } };
+    vm.createContext(caixa); vm.runInContext(script, caixa);
+    await folga();
+    assert.deepStrictEqual([pedidos.map((p) => p[0]), sw.atr['aria-checked'], sw.txt.textContent, sw.disabled, /^Ligado: na 📦 Separar pela posição/.test(el('efeitoCarrinho').textContent), el('quem').textContent],
+      [[marca.PREFIXO + '/galpao-configuracoes-ler'], 'true', 'Ligado', false, true, ''], 'carregou: ligado');
+    const clicar = () => ouvClique({ target: { closest: () => sw } });
+    resposta = (u, op) => ({ ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:05:00.000Z', mudou_por: 'Diego' });
+    clicar(); await folga();
+    assert.deepStrictEqual([pedidos[1], sw.atr['aria-checked'], sw.txt.textContent, el('msg').textContent, el('quem').textContent, /^Desligado: a lista sai sem carrinho/.test(el('efeitoCarrinho').textContent)],
+      [[marca.PREFIXO + '/galpao-configuracoes-salvar', { carrinho: false }], 'false', 'Desligado', '✓ Desligado', 'Mudou por Diego em 09/12, 10:05', true], 'desligou');
+    /* o erro: a chave fica como estava */
+    resposta = () => ({ _st: 500, ok: false, erro: 'não gravou as ⚙️ Configurações (disco) — nada foi mudado' });
+    clicar(); await folga();
+    assert.deepStrictEqual([pedidos[2][1], sw.atr['aria-checked'], sw.txt.textContent, el('msg').textContent, el('msg').className, sw.disabled],
+      [{ carrinho: true }, 'false', 'Desligado', 'Não mudou: não gravou as ⚙️ Configurações (disco) — nada foi mudado', 'msg erro', false], 'não mudou');
+    /* a tela que não carregou: a chave parada (não liga nem desliga no escuro) */
+    resposta = () => ({ _st: 500, ok: false, erro: 'o arquivo das ⚙️ Configurações está estragado (x)' });
+    vm.runInContext('carregar()', caixa); await folga();
+    const n = pedidos.length;
+    clicar(); await folga();
+    assert.deepStrictEqual([sw.disabled, sw.txt.textContent, el('msg').textContent, pedidos.length - n], [true, '…', 'Não carregou: o arquivo das ⚙️ Configurações está estragado (x)', 0], 'sem ler, a chave fica parada');
+    vm.runInContext("trocar('carrinho')", caixa); await folga();
+    assert.strictEqual(pedidos.length - n, 0, 'nem chamada direto: sem ler, não manda nada'); }
+
+  /* ═══ E — a ligação de verdade ═══ */
+  { const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');
+    const V = require('../lib/checkout/galpao-vizinha'); V._limpar();
+    const P = (id, pasta) => {
+      const Pc = {}; for (const n of PECAS) Pc[n] = () => {};
+      return Object.assign(Pc, { tag: id.toUpperCase(), marca: require(path.join(raiz, pasta, 'painel-marca.js')),
+        PAUSA_MS: 0, CACHE_DIR: path.join(tmp, 'op-' + id), locCache: {}, MANIFEST_FILE: '/x', CONFERIDOS_FILE: path.join(tmp, 'op-' + id, 'conf.json'),
+        statusValores: {}, statusDetalhes: {}, statusMlSync: {}, ehAdmin: (n) => n === 'chefe', lerAdmins: () => ['chefe'],
+        validarSessao: (c) => c || null, readBody: async (req) => req.corpo, json: (res, st, o) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(o)); },
+        readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (er) { return d; } },
+        montarSeparacaoPorPedido: () => ({ ok: true, pedidos: [] }) });
+    };
+    const ops = { girassol: criarOp('girassol', P('girassol', 'girassol-backup-offline')), good: criarOp('good', P('good', 'good-checkout-offline')), amb: criarOp('ambtotal', P('amb', 'amb-checkout-offline')) };
+    const pref = { girassol: '/girassol-backup-offline', good: '/good-checkout-offline', amb: '/amb-checkout-offline' };
+    const op = async (emp, method, rota, quem, corpo) => { const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(b) { this.html = b; } }; await ops[emp]({ headers: { cookie: quem }, corpo }, res, new URL('http://x' + pref[emp] + rota), method); return res; };
+    x = await op('girassol', 'POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: false });
+    assert.deepStrictEqual([x.st, x.corpo.config], [200, { carrinho: false }], 'a Girassol desliga');
+    assert.deepStrictEqual(GC.ler(GC.arquivo(path.join(tmp, 'op-girassol'))).config, { carrinho: false }, 'no arquivo da pasta dela');
+    assert.deepStrictEqual([(await op('girassol', 'GET', '/separar-carrinhos', 'ana')).corpo.desligado, (await op('good', 'GET', '/separar-carrinhos', 'ana')).corpo.desligado], [true, undefined], 'a GOOD continua com o dela (ligado)');
+    assert.deepStrictEqual([(await op('good', 'GET', '/galpao-configuracoes-ler', 'ana')).st, (await op('good', 'GET', '/galpao-configuracoes-ler', 'chefe')).corpo.config], [403, { carrinho: true }]);
+    x = await op('good', 'GET', '/galpao-configuracoes', 'chefe');
+    assert.ok(x.st === 200 && x.html.includes("const MOD = '/good-checkout-offline';") && x.html.includes('<span aria-current="page">⚙️ Configurações</span>'), 'a tela da GOOD, com a marca dela');
+    /* a AMB (o WMS desligado na ficha): os caminhos respondem "desligado" */
+    x = await op('amb', 'GET', '/galpao-configuracoes', 'chefe');
+    assert.ok(x.st === 404 && /está desligada pra/.test(x.html || ''), 'a AMB: a página de desligado — HTTP ' + x.st);
+    x = await op('amb', 'POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: false });
+    assert.deepStrictEqual([x.st, x.corpo.desligado], [404, true]);
+    assert.ok(!fs.existsSync(GC.arquivo(path.join(tmp, 'op-amb'))), 'nada gravado na AMB');
+    /* o menu do WMS: as ⚙️ Configurações só pro admin (na barra larga, só a engrenagem); a sessão que caiu abre a tela de entrar */
+    const A = require('../lib/checkout/painel/atalhos-galpao');
+    assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'configuracoes'), ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin', 'icone']);
+    const adm = A.html('/g', 'localizacao', true), est = A.html('/g', 'localizacao', false);
+    assert.ok(adm.slice(0, adm.indexOf('</nav>')).includes('<a href="/g/galpao-configuracoes" aria-label="Configurações" title="⚙️ Configurações">⚙️</a>') &&
+      adm.slice(adm.indexOf('<details')).includes('<a href="/g/galpao-configuracoes">⚙️ Configurações</a>') && !est.includes('galpao-configuracoes'), 'o admin vê (a engrenagem na barra, o nome no celular); o estoquista não');
+    assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-configuracoes'], '⚙️ Configurações');
+    V._limpar(); }
+
+  _fim = true;
+  console.log('ok — as ⚙️ Configurações do WMS por empresa: sem arquivo, o carrinho ligado (como era); ligar e desligar (quem e quando); o arquivo que não lê nunca vira padrão; só admin; desligado, a separação não oferece nem cria lista com o 🛒 carrinho (a que já tem termina); a tela; cada empresa com as dela, a AMB desligada; o menu só pro admin');
+})().catch((er) => { console.error(er); process.exit(1); });
