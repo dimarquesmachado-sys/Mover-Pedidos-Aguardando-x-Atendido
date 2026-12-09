@@ -11,7 +11,7 @@ const RAIZ = path.join(__dirname, '..');
 const PASTAS = [
   ['lib', /^galpao-.*\.js$/],
   ['lib/checkout', /^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\.js$/],
-  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos|guardar)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco|separar|caixa-pendente|logins-abertos|camera-galpao|som-bipe|guardar|ean-bling-galpao)\.js$/],   /* 05/12: a tela de separar pela posição; 06/12: a câmera e o som do bipe, que entram nelas; 07/12: o 🚚 A guardar e (v120) o EAN que a expedição aceita */
+  ['lib/checkout/painel', /^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos|guardar|configuracoes-galpao)\.html$|^(localizacao|enderecos|galpao-aprovar|atalhos-galpao|inventario-galpao|mapa-galpao|etiqueta-endereco|separar|caixa-pendente|logins-abertos|camera-galpao|som-bipe|guardar|ean-bling-galpao|configuracoes-galpao)\.js$/],   /* 05/12: a tela de separar pela posição; 06/12: a câmera e o som do bipe, que entram nelas; 07/12: o 🚚 A guardar e (v120) o EAN que a expedição aceita; 09/12: as ⚙️ Configurações */
 ];
 const LINHA_DA_VERSAO = /^const VERSAO_WMS = \{[^\n]*\};\n/m;
 

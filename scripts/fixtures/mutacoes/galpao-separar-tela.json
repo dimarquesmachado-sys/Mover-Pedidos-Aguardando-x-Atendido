@@ -139,8 +139,8 @@
   {
    "nome": "m2 o Separar na barra de toda tela",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "itensDe(telas.filter((t) => t[4] !== 'cel' || t[0] === atual))",
-   "para": "itensDe(telas)"
+   "de": "itensDe(telas.filter((t) => t[4] !== 'cel' || t[0] === atual), true)",
+   "para": "itensDe(telas, true)"
   },
   {
    "nome": "m3 o Separar nunca na barra, nem na tela dele",

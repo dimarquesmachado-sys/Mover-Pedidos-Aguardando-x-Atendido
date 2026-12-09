@@ -1455,6 +1455,14 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     q.clicar({ acao: 'criar' }); await folga();
     assert.deepStrictEqual([q.el('msgListas').textContent, q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length - antes, q.el('fCarrinho').value, q.el('fPartes').disabled],
       ['Não criou: o carrinho 1 está numa lista aberta (de beto) — feche ela ou escolha outro carrinho', 1, '', false], 'o carrinho em uso sai da escolha');
+    /* (09/12) o carrinho DESLIGADO nas ⚙️ Configurações com a tela aberta: o erro, e a escolha some */
+    carr[0].em_uso = null; vm.runInContext('carregarCarrinhos()', q.caixa); await folga();
+    q.el('fCarrinho').value = '1'; q.el('fCarrinho').ouvintes.change();
+    resp = () => ({ ok: true, desligado: true, carrinhos: [] });
+    criar = () => ({ _st: 409, ok: false, desligado: true, erro: 'o 🛒 carrinho de picking está desligado nas ⚙️ Configurações do WMS — crie a lista sem carrinho' });
+    q.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual([q.el('msgListas').textContent, q.el('rotCarrinho').hidden, q.el('fCarrinho').value, q.el('fPartes').disabled],
+      ['Não criou: o 🛒 carrinho de picking está desligado nas ⚙️ Configurações do WMS — crie a lista sem carrinho', true, '', false], 'o carrinho desligado: a escolha some');
     /* o aviso do servidor (a vizinha não respondeu), a rota que falha, e nenhum carrinho cadastrado (a escolha some) */
     resp = () => ({ ok: true, carrinhos: carr, aviso: 'não deu pra conferir os carrinhos da GOOD (o WMS da GOOD não está no ar) — ao criar a lista, o sistema confere de novo' });
     vm.runInContext('carregarCarrinhos()', q.caixa); await folga();

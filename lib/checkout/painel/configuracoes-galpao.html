@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurações · {{AREA}} · {{NOME}}</title>
+<!--
+  ⚙️ CONFIGURAÇÕES DO WMS (09/12/2026) — só admin. O dono: "Deixa uma opção área de configurações. Pra ativar ou desativar o
+  carrinho e caixas de picking". As da empresa da tela (cada uma tem as dela). As rotas: lib/checkout/rotas-galpao-configuracoes;
+  o arquivo: lib/galpao-configuracoes.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:980px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .intro{font-size:14px;color:var(--calmo);margin:0 0 4px}
+  button{font:inherit;font-weight:600;cursor:pointer}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  .opcao{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linha)}
+  .opcao .dados{min-width:0}
+  .opcao .nome{font-weight:700;font-size:16px}
+  .opcao .sub{font-size:13px;color:var(--calmo)}
+  .opcao .quem{font-size:12px;color:var(--calmo);margin-top:3px}
+  .opcao a{color:var(--girassol)}
+  /* a chave: o pino desliza; o nome (Ligado/Desligado) vai escrito ao lado — a cor sozinha não diz */
+  .chave{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:999px;
+         border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
+  .chave .trilho{position:relative;width:44px;height:26px;border-radius:13px;background:#3a4560;transition:background .15s}
+  .chave .trilho::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+  .chave[aria-checked="true"] .trilho{background:var(--confere)}
+  .chave[aria-checked="true"] .trilho::after{left:21px}
+  .chave .txt{min-width:72px;text-align:left}
+  .chave:disabled{opacity:.55;cursor:default}
+  .chave:focus-visible{outline:2px solid var(--girassol);outline-offset:2px}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:12px 10px;margin:10px 0}
+    .opcao{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>⚙️ Configurações</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <section class="carta">
+    <p class="intro">Valem só pra {{NOME}}. Mudou, já vale na próxima lista.</p>
+    <div class="opcao">
+      <div class="dados">
+        <div class="nome">🛒 Carrinho de picking</div>
+        <div class="sub" id="efeitoCarrinho">carregando…</div>
+        <div class="sub">O cadastro dos carrinhos e as etiquetas das caixas ficam em <a href="{{PREFIXO}}/enderecos">🏷️ Endereços</a> › 🛒 Carrinhos.</div>
+        <div class="quem" id="quem"></div>
+      </div>
+      <button type="button" class="chave" role="switch" id="swCarrinho" data-chave="carrinho" aria-checked="false" aria-label="Carrinho de picking" disabled>
+        <span class="trilho" aria-hidden="true"></span><span class="txt">…</span>
+      </button>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { throw new Error(SEM_REDE); }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function quando(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+/* config: a de agora (null = ainda não leu — a chave fica parada) */
+let config = null, ocupado = false;
+function desenhar(r){
+  const sw = $('swCarrinho');
+  if (r) { config = r.config; $('quem').textContent = r.mudou_por ? 'Mudou por ' + r.mudou_por + (quando(r.mudou_em) ? ' em ' + quando(r.mudou_em) : '') : ''; }
+  const lig = !!(config && config.carrinho);
+  sw.setAttribute('aria-checked', String(lig));
+  sw.querySelector('.txt').textContent = config ? (lig ? 'Ligado' : 'Desligado') : '…';
+  sw.disabled = !config || ocupado;
+  $('efeitoCarrinho').textContent = !config ? '' : lig
+    ? 'Ligado: na 📦 Separar pela posição, a lista pode sair num carrinho — um pedido por caixa, e a caixa é bipada depois do produto.'
+    : 'Desligado: a lista sai sem carrinho, como antes. As que já estão com carrinho terminam como estão.';
+}
+async function carregar(){
+  try { desenhar(await api('/galpao-configuracoes-ler')); }
+  catch (e) { config = null; desenhar(); $('efeitoCarrinho').textContent = ''; dizer('Não carregou: ' + e.message, 'erro'); }
+}
+async function trocar(chave){
+  if (!config || ocupado) return;
+  const novo = !config[chave];
+  ocupado = true; desenhar();
+  dizer(novo ? 'ligando…' : 'desligando…');
+  try { const r = await api('/galpao-configuracoes-salvar', { [chave]: novo }); ocupado = false; desenhar(r); dizer('✓ ' + (novo ? 'Ligado' : 'Desligado'), 'ok'); }
+  catch (e) { ocupado = false; desenhar(); dizer('Não mudou: ' + e.message, 'erro'); }
+}
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+  if (!bt || bt.disabled) return;
+  if (bt.dataset.acao === 'sair') { sair(); return; }
+  if (bt.dataset.chave) trocar(bt.dataset.chave);
+});
+carregar();
+</script>
+</body>
+</html>
