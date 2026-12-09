@@ -75,6 +75,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     que mais têm itens nessas ruas; e cada pedido vai pro lugar onde cabe (o maior no maior).
   A ordem: (1) o cadastro (as medidas de cada lugar, as ruas do carrinho, o de volumosos); (2) as medidas dos produtos do
   Bling, guardadas (lidas fora do horário do galpão); (3) a onda.
+  - (2, 09/12) **a medida vem junto do que o ciclo já lê**: o ciclo do checkout lê o detalhe de cada produto de pedido novo (o
+    EAN, a foto, os componentes do kit) — a medida (`dimensoes`) vem nele e fica no pedido guardado (`dim` no item, em cada
+    componente do kit e no kit guardado — lib/checkout/medida-produto), sem nenhuma chamada a mais ao Bling. O kit guardado
+    antes (sem a medida dos componentes) relê os componentes só fora do horário do galpão; no galpão, segue o guardado e o
+    componente fica sem medida. Guarda-se o que o Bling mandou (com a unidade): a unidade 1 é centímetro (a que a casa já usa);
+    outra unidade se decide quando aparecer num produto de verdade. O pedido guardado antes da medida fica sem ela.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
