@@ -139,8 +139,8 @@
   {
    "nome": "k19 o trecho fora do painel",
    "arquivo": "lib/checkout/painel/painel-galpao.js",
-   "de": " +\n  fs.readFileSync(path.join(__dirname, 'painel-ean-bling.js'), 'utf8');",
-   "para": ";"
+   "de": " +\n  fs.readFileSync(path.join(__dirname, 'painel-ean-bling.js'), 'utf8') +\n",
+   "para": " +\n"
   }
  ]
 }
