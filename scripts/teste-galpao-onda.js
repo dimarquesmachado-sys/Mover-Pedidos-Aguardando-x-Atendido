@@ -85,6 +85,9 @@ const M = (l, a, p) => ({ l, a, p });
   assert.deepStrictEqual([...r.lugar].map(([id, i]) => id + ':' + (i + 1)).sort(), ['a:1', 's:2'], 'o lugar sem medida é o do sem medida');
   r = O.distribuir({ voltam: [], fila: [P('a', 70, 70, 70)], medidas: [M(10, 10, 10), null] });
   assert.deepStrictEqual([...r.lugar].map(([id, i]) => id + ':' + (i + 1)), ['a:2'], 'o lugar sem medida aceita o que não cabe nos medidos');
+  /* quem volta sem levar nada nesta lista (o tamanho NADA) não ocupa espaço — e não é "sem medida" */
+  r = O.distribuir({ voltam: [{ id: 'v', tamanho: O.NADA }], fila: [P('a', 20, 20, 20)], medidas: [M(20, 20, 20), M(1, 1, 1)] });
+  assert.deepStrictEqual([r.lugar.get('v'), r.lugar.get('a'), r.sem_medida], [1, 0, []]);
   /* empate: o lugar de número menor */
   r = O.distribuir({ voltam: [], fila: [P('a', 5, 5, 5)], medidas: [M(30, 30, 30), M(20, 20, 20), M(20, 20, 20)] });
   assert.deepStrictEqual(r.lugar.get('a'), 1);
@@ -126,6 +129,25 @@ const M = (l, a, p) => ({ l, a, p });
   /* com lugar pra eles: os que voltam ficam com os lugares deles, e o da fila (o 3) entra se couber */
   L = ok(s.criarLista({ pedidos: fila, pendentes: fila.map((p) => p.id), carrinho: { numero: 3, caixas: 5, medidas: [M(60, 40, 40), M(60, 40, 40), M(20, 20, 20), M(20, 20, 20), M(20, 20, 20)] }, quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual([caixas(L).sort(), L.nao_couberam], [['1:CAR-3-04', '2:CAR-3-01', '3:CAR-3-02', '4:CAR-3-03', '5:CAR-3-05?'], undefined], 'os grandes nos grandes (o que volta, o 2, antes do 3 da fila)');
+
+  /* (Codex #1208, 2º) o que VOLTA se mede pelo que ESTA lista leva dele, não pelo pedido inteiro */
+  { const arq2 = path.join(tmp, 'v', 'galpao-separacao.json');
+    const e2 = GE.criar({ arquivo: path.join(tmp, 'v', 'galpao-estoque.json') }), s2 = GS.criar({ arquivo: arq2, estoque: e2, ehDefeito: () => false });
+    ok(e2.definir({ endereco: 'A-02-01-01', sku: 'U', qtd: 50, quem: 'conta', agora: agora() }));
+    const UM = dim(10, 10, 10), LUG10 = [M(10, 10, 10)];
+    /* o pedido que MUDOU: a lista levou 8, ele passou a 9 — a próxima leva 1 (cabe no lugar de 10 × 10 × 10) */
+    const p8 = ped('m1', [it('U', 8, UM)]), p9 = ped('m1', [it('U', 9, UM)]);
+    ok(s2.criarLista({ pedidos: [p8], carrinho: { numero: 1, caixas: 1, medidas: [M(30, 30, 30)] }, quem: 'ana', agora: agora() }));
+    let L3 = ok(s2.criarLista({ pedidos: [p9], carrinho: { numero: 2, caixas: 1, medidas: LUG10 }, quem: 'ana', agora: agora() }), 'a diferença (1) cabe').lista;
+    assert.deepStrictEqual([caixas(L3), L3.linhas.map((ln) => ln.sku + '×' + ln.qtd)], [['m1:CAR-2-01'], ['U×1']]);
+    /* o que FALTOU de uma encerrada: 3 no pedido, 2 já na caixa — a próxima leva 1 */
+    const p3 = ped('s1', [it('U', 3, UM)]);
+    const L4 = ok(s2.criarLista({ pedidos: [p3], carrinho: { numero: 3, caixas: 1, medidas: [M(30, 30, 30)] }, quem: 'ana', agora: agora() })).lista;
+    ok(s2.bipar({ id: L4.id, endereco: 'A-02-01-01', sku: 'U', qtd: 2, envio: 'bip-onda-0001', quem: 'ana', agora: agora() }));
+    ok(s2.colocar({ id: L4.id, sku: 'U', caixa: 'CAR-3-01', envio: 'col-onda-0001', quem: 'ana', agora: agora() }));
+    ok(s2.encerrar({ id: L4.id, quem: 'ana', agora: agora() }));
+    L3 = ok(s2.criarLista({ pedidos: [p3], pendentes: ['s1'], carrinho: { numero: 4, caixas: 1, medidas: LUG10 }, quem: 'ana', agora: agora() }), 'o que faltou (1) cabe').lista;
+    assert.deepStrictEqual([caixas(L3), L3.linhas.map((ln) => ln.sku + '×' + ln.qtd)], [['s1:CAR-4-01'], ['U×1']]); }
 
   /* ═══ C — a rota ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 2, medidas: [M(20, 20, 20), M(60, 40, 40)], quem: 'diego' }));

@@ -150,12 +150,6 @@
    "para": ""
   },
   {
-   "nome": "g7 os que voltam sem os itens deles",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "voltam: [...voltam].map((id) => ({ id, itens: (porId.get(id) || {}).itens }))",
-   "para": "voltam: [...voltam].map((id) => ({ id, itens: [] }))"
-  },
-  {
    "nome": "r1 a rota não manda a medida dos lugares",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "caixas: carrinho.caixas, medidas: carrinho.medidas }",
@@ -202,6 +196,36 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "    if (!escolhidos.length && !sobras.length && !mudaram.length && dist && dist.nao_couberam.length) return",
    "para": "    if (false) return"
+  },
+  {
+   "nome": "g9 o que volta medido pelo pedido inteiro (Codex #1208, 2º)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "voltam: [...voltam].map((id) => (levaVolta.has(id) ? { id, itens: itensQueVoltam(id) } : { id, tamanho: ONDA.NADA })),",
+   "para": "voltam: [...voltam].map((id) => ({ id, itens: (porId.get(id) || {}).itens })),"
+  },
+  {
+   "nome": "g10 a sobra medida pelo que faltava (não pelo que ela ainda leva)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const pid of Object.keys(y.leva || {})) somar(pid, y.chave, Number(y.leva[pid]) || 0);",
+   "para": "for (const pid of Object.keys(y.de || {})) somar(pid, y.chave, Number(y.de[pid]) || 0);"
+  },
+  {
+   "nome": "g11 o que mudou medido pelo pedido inteiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const { pid, dif } of mudaram) for (const x of dif) somar(pid, x.k, x.a);",
+   "para": "for (const { pid, dif } of mudaram) for (const x of dif) somar(pid, x.k, x.x.qtd);"
+  },
+  {
+   "nome": "g12 o que volta sem a medida do produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return { sku: k, qtd: q, dim: it ? it.dim : null };",
+   "para": "return { sku: k, qtd: q, dim: null };"
+  },
+  {
+   "nome": "o19 quem não leva nada vira sem medida",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "t: p.tamanho || tamanhoDoPedido(p.itens),",
+   "para": "t: tamanhoDoPedido(p.itens),"
   }
  ]
 }
