@@ -20,14 +20,14 @@
   {
    "nome": "o3 a peça não vira (os lados fora de ordem)",
    "arquivo": "lib/galpao-onda.js",
-   "de": "    const s = [m.l, m.a, m.p].sort(desc);",
-   "para": "    const s = [m.l, m.a, m.p];"
+   "de": "    const s = [mm(m.l), mm(m.a), mm(m.p)].sort(desc);\n    for",
+   "para": "    const s = [mm(m.l), mm(m.a), mm(m.p)];\n    for"
   },
   {
    "nome": "o4 o volume sem a quantidade",
    "arquivo": "lib/galpao-onda.js",
-   "de": "    volume += m.l * m.a * m.p * q;",
-   "para": "    volume += m.l * m.a * m.p;"
+   "de": "    volume += s[0] * s[1] * s[2] * q;",
+   "para": "    volume += s[0] * s[1] * s[2];"
   },
   {
    "nome": "o5 a quantidade quebrada vira medida",
@@ -94,6 +94,24 @@
    "arquivo": "lib/galpao-onda.js",
    "de": "    if (colocar(conj.concat([x]), lugares)) { conj.push(x); entram.push(x.id); } else nao.push(x.id);",
    "para": "    conj.push(x); entram.push(x.id);"
+  },
+  {
+   "nome": "o16 o volume do pedido em cm quebrado (Codex #1208)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    volume += s[0] * s[1] * s[2] * q;",
+   "para": "    volume += m.l * m.a * m.p * q * 1000;"
+  },
+  {
+   "nome": "o17 o volume do lugar em cm quebrado",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  return s[2] > 0 ? { lados: s, volume: s[0] * s[1] * s[2] } : null;",
+   "para": "  return s[2] > 0 ? { lados: s, volume: m.l * m.a * m.p * 1000 } : null;"
+  },
+  {
+   "nome": "o18 o lugar que arredonda pra 0 mm vale",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "  return s[2] > 0 ? { lados: s,",
+   "para": "  return true ? { lados: s,"
   },
   {
    "nome": "g1 a lista ignora a medida",

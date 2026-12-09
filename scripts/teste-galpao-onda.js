@@ -39,12 +39,12 @@ const M = (l, a, p) => ({ l, a, p });
   assert.deepStrictEqual(O.emCm(dim(10.04, 5, 2)), { l: 10, a: 5, p: 2 }, 'uma casa decimal');
   for (const d of [dim(10, 5, 2, 0), dim(10, 5, 2, 2), dim(10, 5, 2, null), dim(0.04, 5, 2), dim('10', 5, 2), null, {}]) assert.strictEqual(O.emCm(d), null, JSON.stringify(d));
   /* o tamanho: o maior de cada lado entre as peças (cada peça com os lados do maior pro menor), o volume somado */
-  assert.deepStrictEqual(O.tamanhoDoPedido([it('A', 2, dim(10, 30, 5)), it('B', 1, dim(20, 4, 25))]), { lados: [30, 20, 5], volume: 2 * 1500 + 2000 });
+  assert.deepStrictEqual(O.tamanhoDoPedido([it('A', 2, dim(10, 30, 5)), it('B', 1, dim(20, 4, 25))]), { lados: [300, 200, 50], volume: (2 * 1500 + 2000) * 1000 }, 'em mm e mm³');
   for (const its of [[it('A', 1, dim(10, 10, 10)), it('B', 1, null)], [it('A', 1.5, dim(10, 10, 10))], [it('A', 1, dim(10, 10, 10, 0))], [], [it('A', 0, dim(1, 1, 1))]])
     assert.deepStrictEqual(O.tamanhoDoPedido(its), { sem_medida: true }, JSON.stringify(its));
-  assert.deepStrictEqual(O.tamanhoDoPedido([it('A', 0, null), it('B', 1, dim(1, 2, 3))]), { lados: [3, 2, 1], volume: 6 }, 'a linha sem quantidade não conta');
+  assert.deepStrictEqual(O.tamanhoDoPedido([it('A', 0, null), it('B', 1, dim(1, 2, 3))]), { lados: [30, 20, 10], volume: 6000 }, 'a linha sem quantidade não conta');
   const lug = O.tamanhoDoLugar(M(40, 30, 20));
-  assert.deepStrictEqual([lug, O.tamanhoDoLugar(null), O.tamanhoDoLugar(M(40, 0, 20))], [{ lados: [40, 30, 20], volume: 24000 }, null, null]);
+  assert.deepStrictEqual([lug, O.tamanhoDoLugar(null), O.tamanhoDoLugar(M(40, 0, 20)), O.tamanhoDoLugar(M(40, 0.04, 20))], [{ lados: [400, 300, 200], volume: 24000000 }, null, null, null]);
   /* cabe: virado (35 × 15 × 25 entra em 40 × 30 × 20), pelo volume, e o lugar sem medida aceita tudo */
   const T = (its) => O.tamanhoDoPedido(its);
   assert.strictEqual(O.cabe(T([it('A', 1, dim(15, 35, 25))]), lug), true, 'virado, cabe');
@@ -54,6 +54,11 @@ const M = (l, a, p) => ({ l, a, p });
   assert.strictEqual(O.cabe(T([it('A', 25, dim(10, 10, 10))]), lug), false, 'cada peça cabe, mas o volume não');
   assert.strictEqual(O.cabe(T([it('A', 24, dim(10, 10, 10))]), lug), true, 'o volume no limite');
   assert.strictEqual(O.cabe(T([it('A', 1, dim(400, 400, 400))]), null), true, 'o lugar sem medida');
+  /* (Codex #1208) o que cabe certinho, virado, com casa decimal: a conta em mm inteiros não erra no último dígito */
+  assert.strictEqual(O.cabe(T([it('A', 1, dim(25.2, 35.3, 15.1))]), O.tamanhoDoLugar(M(15.1, 25.2, 35.3))), true, 'certinho, virado');
+  assert.deepStrictEqual(O.distribuir({ voltam: [], fila: [{ id: 'x', itens: [it('A', 1, dim(25.2, 35.3, 15.1))] }], medidas: [M(15.1, 25.2, 35.3)] }).entram, ['x']);
+  assert.strictEqual(O.cabe(T([it('A', 1, dim(7.4, 3.5, 11))]), O.tamanhoDoLugar(M(11, 7.4, 3.5))), true, 'certinho (o volume em cm quebrado passaria do lugar no último dígito)');
+  assert.strictEqual(O.cabe(T([it('A', 1, dim(25.3, 35.3, 15.1))]), O.tamanhoDoLugar(M(15.1, 25.2, 35.3))), false, '1 mm a mais não cabe');
   /* distribuir: o maior no maior; a fila na ordem; o que não coube fica; o carrinho cheio pára (sem "não coube") */
   const P = (id, l, a, p, q) => ({ id, itens: [it('X' + id, q || 1, dim(l, a, p))] });
   const LUG = [M(20, 20, 20), M(60, 40, 40), M(30, 30, 30)];   /* lugar 01 pequeno, 02 grande, 03 médio */
