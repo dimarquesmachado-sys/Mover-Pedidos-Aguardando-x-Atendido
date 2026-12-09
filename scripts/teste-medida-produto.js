@@ -7,7 +7,9 @@
      3) o CICLO (lib/checkout/ciclo-empresa › cachearPedido — o trecho dos itens, recortado entre dois marcadores e rodado com o
         Bling de mentira) guarda `dim` no item simples, no componente do kit e no kit guardado; o kit guardado antes (sem medida
         no componente) relê os componentes só FORA do horário do galpão — no galpão, segue o guardado (nenhuma chamada a mais)
-        e o componente fica sem medida; o kit com o componente sem medida no Bling também relê, à noite. */
+        e o componente fica sem medida; o kit com o componente sem medida no Bling também relê, à noite, uma vez por dia por kit
+        (a rodada seguinte do ciclo segue o guardado); (Codex #1206) a releitura que falha segue o kit guardado (nunca o pela
+        metade). */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -38,7 +40,7 @@ assert.strictEqual(dimDoBling({}), null);
   assert.ok(ini >= 0 && fim > ini, 'os marcadores do trecho dos itens existem e estão na ordem esperada');
   const trecho = SRC.slice(ini, fim);
   const rodar = new Function('ped', 'produtoDetalhe', 'sleep', 'PAUSA_MS', 'primeiroEan', 'eanDoItem', 'cacheEan', 'locC', 'localizacaoDeProduto', 'primeiraImagem',
-    'kitCache', 'infoProduto', 'dimDoBling', 'require', 'return (async () => {\n' + trecho + '\nreturn { itens, temKit };\n})();');
+    'kitCache', 'infoProduto', 'dimDoBling', 'require', '_kitMedidaRelida', 'return (async () => {\n' + trecho + '\nreturn { itens, temKit };\n})();');
   const MED = { 1: { largura: 40, altura: 30, profundidade: 20, unidadeMedida: 1 }, 11: { largura: 10, altura: 5, profundidade: 2, unidadeMedida: 1 }, 12: { largura: 8, altura: 8, profundidade: 8, unidadeMedida: 1 } };
   const PROD = {
     1: { id: 1, codigo: 'SIMPLES', nome: 'simples', dimensoes: MED[1] },
@@ -46,13 +48,16 @@ assert.strictEqual(dimDoBling({}), null);
     3: { id: 3, codigo: 'SEMMEDIDA', nome: 'sem', dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } },
     11: { id: 11, codigo: 'C11', nome: 'c11', dimensoes: MED[11] },
     12: { id: 12, codigo: 'C12', nome: 'c12', dimensoes: MED[12] },
+    4: { id: 4, codigo: 'KIT2', nome: 'kit 2', estrutura: { componentes: [{ produto: { id: 13 }, quantidade: 1 }] } },
+    13: { id: 13, codigo: 'C13', nome: 'c13 sem medida no Bling' },
   };
   const montar = (o) => {
-    const lidos = [];
+    const lidos = [], relidos = (o.relidos || new Map());
     const det = async (id) => { lidos.push(id); return PROD[id] || null; };
-    const Pk = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async (u) => { const id = Number(u.split('/').pop()); lidos.push(id); return { ok: true, data: { data: PROD[id] } }; } } });
+    const Pk = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async (u) => { const id = Number(u.split('/').pop()); lidos.push(id);
+      return (o.falha || []).includes(id) ? { ok: false, status: 429 } : { ok: true, data: { data: PROD[id] } }; } } });
     const req = (m) => (m === './contexto-fundo' ? { janelaRotinaPesada: () => ({ ok: !o.galpao }) } : require(m));
-    return { lidos, ir: (ped, kitCache) => rodar(ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', kitCache, Pk.infoProduto, dimDoBling, req) };
+    return { lidos, relidos, ir: (ped, kitCache) => rodar(ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', kitCache, Pk.infoProduto, dimDoBling, req, relidos) };
   };
   const ped = { itens: [{ produto: { id: 1 }, codigo: 'SIMPLES', quantidade: 1 }, { produto: { id: 2 }, codigo: 'KIT', quantidade: 3 }, { produto: { id: 3 }, codigo: 'SEMMEDIDA', quantidade: 1 }] };
   const M = (id) => ({ l: MED[id].largura, a: MED[id].altura, p: MED[id].profundidade, u: 1 });
@@ -84,6 +89,18 @@ assert.strictEqual(dimDoBling({}), null);
   assert.deepStrictEqual(t.lidos.filter((id) => id >= 11), [], 'no galpão, não relê');
   t = montar({ galpao: false }); kc = semMed(); r = await t.ir(ped, kc);
   assert.deepStrictEqual([t.lidos.filter((id) => id >= 11), kc[2][0].dim], [[11, 12], M(11)], 'à noite, relê o kit com o componente sem medida');
+
+  /* (Codex #1206) a releitura que FALHA (um componente sem resposta do Bling) não troca o kit bom pelo pela metade: segue o guardado
+     (os componentes de sempre, sem medida), e o kit guardado não muda */
+  t = montar({ galpao: false, falha: [12] }); kc = antigo(); r = await t.ir(ped, kc);
+  assert.deepStrictEqual([r.itens[1].componentes.map((c) => [c.sku, c.qtd, c.dim]), kc[2].map((c) => c.sku + ':' + ('dim' in c))], [[['C11', 6, null], ['C12', 3, null]], ['C11:false', 'C12:false']], 'a releitura falhou: o kit guardado');
+  /* uma vez por dia por kit: o 2º pedido da noite com o mesmo kit (componente sem medida no Bling) não relê */
+  { const rel = new Map(), ped2 = { itens: [{ produto: { id: 4 }, codigo: 'KIT2', quantidade: 1 }] };
+    kc = { 4: [{ sku: 'C13', qtd: 1, dim: null }] };
+    const t1 = montar({ galpao: false, relidos: rel }); await t1.ir(ped2, kc);
+    const t2 = montar({ galpao: false, relidos: rel }); r = await t2.ir(ped2, kc);   /* (outra rodada do ciclo: o cache de produto zerado) */
+    assert.deepStrictEqual([t1.lidos.filter((id) => id >= 11), t2.lidos.filter((id) => id >= 11), [...rel.keys()], r.itens[0].componentes.map((c) => [c.sku, c.dim])], [[13], [], [4], [['C13', null]]],
+      'o componente sem medida no Bling: relê uma vez só na noite (a rodada seguinte segue o guardado)'); }
 
   console.log('ok — a medida do produto: dimDoBling (o que o Bling manda, sem medida = null), infoProduto, e o ciclo guarda `dim` no item, no componente e no kit (o kit guardado antes relê só fora do galpão)');
 })().catch((e) => { console.error(e); process.exit(1); });
