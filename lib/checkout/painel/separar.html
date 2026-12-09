@@ -36,6 +36,9 @@
     diz o carrinho, e o rodapé, a caixa de cada pedido (03 → 1234).
   · (08/12, passo 7c) com o carrinho, depois do produto o estoquista bipa a CAIXA: a tela diz pra qual caixa vai cada peça na mão
     (e quantas); a errada é recusada; até pôr tudo, a posição e o produto esperam. A lista só fecha com tudo nas caixas.
+  · (09/12, o 3º passo das ONDAS) com a medida dos lugares do carrinho no cadastro, cada pedido vai num lugar em que cabe
+    (lib/galpao-onda): o cabeçalho diz quantos da fila não couberam (ficam pra próxima) e o rodapé marca o pedido com produto
+    sem medida ("sem medida: confira se cabe").
 -->
 <script>/* (07/12) num quadro — a gaveta do 📋 Separar do checkout: sem a barra de cima (o nome, os atalhos do WMS, o 🚪 Sair) e sem o 🔎 */
 if (window.self !== window.top) document.documentElement.classList.add('embutido');</script>
@@ -730,10 +733,11 @@ function mostrarLista(l, aviso){
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
   $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\u00a0' + l.carrinho.numero : '') + ' · criada por ' + (l.quem || '—') +
-    ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '');   /* (06/12) */
+    ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '') +   /* (06/12) */
+    (l.nao_couberam > 0 ? ' · ' + l.nao_couberam + (l.nao_couberam === 1 ? ' pedido não coube' : ' pedidos não couberam') + ' nos lugares do carrinho (fica' + (l.nao_couberam === 1 ? '' : 'm') + ' pra próxima lista)' : '');   /* (09/12, o 3º passo das ONDAS: pela medida) */
   /* (07/12) os números, no rodapé: com 60, 100 pedidos, no topo empurravam a lista pra baixo */
   $('listaPedidos').textContent = !(l.pedidos || []).length ? '' : l.carrinho
-    ? 'Caixas do 🛒 carrinho\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\u00a0→\u00a0' + p.numero).join('\u00a0· ')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha) */
+    ? 'Caixas do 🛒 carrinho\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.slice().sort((a, b) => String(a.caixa || '').localeCompare(String(b.caixa || ''))).map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\u00a0→\u00a0' + p.numero + (p.sem_medida ? '\u00a0(sem\u00a0medida: confira se cabe)' : '')).join('\u00a0· ')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha; 09/12: na ordem das caixas — pela medida, o pedido vai no lugar em que cabe, não na ordem da fila; o pedido com produto sem medida foi pro maior lugar) */
     : 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ');
   /* (07/12) a fechada é só pra ver: como e quando fechou; o Encerrar e o Cancelar somem */
   $('listaFechada').innerHTML = fimDaLista(l); $('listaFechada').hidden = !!l.aberta;

@@ -9,14 +9,14 @@
   {
    "nome": "l1 a lista passa do carrinho",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      escolhidos.splice(cx - voltam.size);\n",
-   "para": ""
+   "de": "      } else escolhidos.splice(cx - voltam.size);\n",
+   "para": "      }\n"
   },
   {
    "nome": "l2 os que voltam não contam no carrinho",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      escolhidos.splice(cx - voltam.size);",
-   "para": "      escolhidos.splice(cx);"
+   "de": "      } else escolhidos.splice(cx - voltam.size);",
+   "para": "      } else escolhidos.splice(cx);"
   },
   {
    "nome": "l3 os que voltam e não cabem: cria assim mesmo",
@@ -141,7 +141,7 @@
   {
    "nome": "r9 o carrinho não chega na lista",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "carrinho: carrinho ? { numero: carrinho.numero, caixas: carrinho.caixas } : undefined",
+   "de": "carrinho: carrinho ? { numero: carrinho.numero, caixas: carrinho.caixas, medidas: carrinho.medidas } : undefined",
    "para": "carrinho: undefined"
   },
   {
@@ -273,8 +273,8 @@
   {
    "nome": "h17 o par caixa → pedido se parte na quebra",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "'\\u00a0→\\u00a0' + p.numero).join('\\u00a0· ')",
-   "para": "' → ' + p.numero).join(' · ')"
+   "de": "'\\u00a0→\\u00a0' + p.numero + (p.sem_medida",
+   "para": "' → ' + p.numero + (p.sem_medida"
   },
   {
    "nome": "h18 o carrinho se parte do número nas listas",

@@ -423,8 +423,8 @@
   {
    "nome": "m21 o kit sem os componentes",
    "arquivo": "lib/checkout/separacao.js",
-   "de": "    if (it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) {\n      for (const c of it.componentes) add(c.sku, c.ean, c.descricao, c.qtd);\n    } else { add(it.sku, it.ean, it.descricao, it.qtd); }\n  }\n  return r;",
-   "para": "    add(it.sku, it.ean, it.descricao, it.qtd);\n  }\n  return r;"
+   "de": "    if (it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) {\n      for (const c of it.componentes) add(c.sku, c.ean, c.descricao, c.qtd, c.dim);\n    } else { add(it.sku, it.ean, it.descricao, it.qtd, it.dim); }\n  }\n  return r;",
+   "para": "    add(it.sku, it.ean, it.descricao, it.qtd, it.dim);\n  }\n  return r;"
   },
   {
    "nome": "m22 o quadro sem o mudou",

@@ -949,8 +949,8 @@
   {
    "nome": "col1 os pedidos nao vao pro rodape",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  $('listaPedidos').textContent = !(l.pedidos || []).length ? '' : l.carrinho\n    ? 'Caixas do 🛒 carrinho\\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\\u00a0→\\u00a0' + p.numero).join('\\u00a0· ')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha) */\n    : 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ');",
-   "para": "  void 0;"
+   "de": "  $('listaPedidos').textContent = !(l.pedidos || []).length ? '' : l.carrinho\n",
+   "para": "  void 0; const _x = !(l.pedidos || []).length ? '' : l.carrinho\n"
   },
   {
    "nome": "col2 os numeros continuam no topo",
