@@ -164,7 +164,7 @@ function montar(o) {
 }
 const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 /* as linhas da lista de carrinhos, como o estoquista lê: "🛒 Carrinho 1 · azul · 12 caixas" */
-const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<\/b>([^<]*)<\/span>/g)].map((m) => m[1] + m[2]);
+const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<\/b>([^<]*)<\/span>/g)].map((m) => m[1] + m[2].replace(/&nbsp;/g, ' '));
 
 (async () => {
   /* ═══ A ═══ o código */
@@ -357,6 +357,9 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     const t3 = montar({ falhaQZ: true }); await folga();
     const bt3 = { disabled: false }; await t3.caixa.carImprimir(1, bt3);
     assert.deepStrictEqual([bt3.disabled, t3.el('msgCar').textContent, t3.el('msgCar').className], [false, '⚠️ a impressora não respondeu', 'msg erro']);
+    /* no celular estreito (o print de 320/360/412 do PR): as abas com menos folga, e a etiqueta da prévia (280) dentro do quadro */
+    assert.ok(t.html.includes('@media (max-width:380px){ .modos{gap:2px} .modos button{padding-left:1px;padding-right:1px} .previas canvas{max-width:calc(100vw - 74px)} }') &&
+      t.html.includes('<span class="so-cel">Carro</span>'), 'o celular estreito: as seis abas (sete pro admin) e a prévia cabem');
     /* o estoquista: sem o quadro de cadastrar, a lista vazia diz quem cadastra */
     assert.ok(!t.html.includes('id="cNum"'));
   }
@@ -384,7 +387,8 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.ok(t.el('carLista').innerHTML.includes('🖨️ Imprimir a etiqueta</button>'));
     /* o nome com HTML vira texto */
     t.el('cNome').value = '<b>x</b>'; await t.caixa.carSalvar(); await folga();
-    assert.ok(t.el('carLista').innerHTML.includes('Carrinho 3</b> · &lt;b&gt;x&lt;/b&gt; · 1 caixa'), t.el('carLista').innerHTML);
+    assert.ok(t.el('carLista').innerHTML.includes('Carrinho 3</b> · &lt;b&gt;x&lt;/b&gt; · 1&nbsp;caixa'), t.el('carLista').innerHTML);
+    assert.ok(!/\d caixas?</.test(t.el('carLista').innerHTML), 'o número e a palavra "caixas" não se separam na quebra de linha');
     /* recusado pelo servidor: o erro dele aparece */
     t.el('cCaixas').value = '99'; await t.caixa.carSalvar(); await folga();
     assert.deepStrictEqual([t.el('msgCarAdmin').textContent, t.el('msgCarAdmin').className], ['⚠️ o carrinho tem de 1 a 60 caixas', 'msg erro']);

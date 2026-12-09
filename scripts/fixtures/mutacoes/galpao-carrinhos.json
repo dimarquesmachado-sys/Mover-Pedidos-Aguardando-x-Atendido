@@ -366,6 +366,24 @@
    "para": "  catch (e) { }\n  finally"
   },
   {
+   "nome": "h21 o número e a palavra caixas se separam na quebra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(c.caixas === 1 ? '&nbsp;caixa' : '&nbsp;caixas')",
+   "para": "(c.caixas === 1 ? ' caixa' : ' caixas')"
+  },
+  {
+   "nome": "h22 a prévia vaza do quadro no 320",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " .previas canvas{max-width:calc(100vw - 74px)} }",
+   "para": " }"
+  },
+  {
+   "nome": "h23 o nome curto da aba não cabe",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<span class=\"so-cel\">Carro</span>",
+   "para": "<span class=\"so-cel\">Carrinho</span>"
+  },
+  {
    "nome": "n1 o estoquista recebe o quadro de cadastrar",
    "arquivo": "lib/checkout/painel/enderecos.js",
    "de": "html.split('{{CARTA_CARRINHOS}}').join(admin ? CARTA_CARRINHOS : '')",
