@@ -58,6 +58,23 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   E o LIMITE DA FILEIRA (08/12): "limitar uma fileira do porta paletes ate um maximo de x quilos, toneladas, caso a gte mude um
   dia de galpao" — cada fileira de porta-palete com o peso máximo dela (o que o piso e a estrutura aguentam); o WMS soma o que
   está guardado na fileira e não deixa guardar além (o "onde guardar" nem propõe, e o 📥 Guardar avisa).
+- **Ondas com os carrinhos, pelas medidas e pelas ruas** (passos 5 e 7, 09/12). O dono: "o ideal é depois eu criar o carrinho,
+  pegar as medidas de cada posição, cada caixa e informar isso dentro do sistema … Senão pode me orientar para eu colocar um
+  produto muito grande num local que não vai caber"; "Tem q considerar medidas pro carrinho sim, senão não cabe, e definir o
+  melhor lugar pros pedidos produtos, baseado nisso"; num dia de 100 pedidos, "tem q ser inteligente, tentar acertar pedidos
+  d uma mesma rua num único carrinho … pra fazer o funcionário andar o menos possível" e "já definir quais carrinhos
+  disponíveis pra cada onda … não precisa perguntar pro estoquista. Se tem carrinho cadastrado no sistema e tá disponível,
+  pode usar". Hoje (v131), uma lista = um carrinho escolhido pelo estoquista, os pedidos na ordem da fila, um por lugar, sem
+  olhar tamanho nem rua. O que fica decidido:
+  - cada lugar do carrinho com a medida dele (largura × altura × profundidade, em cm);
+  - cada carrinho com as ruas em que ele entra (um carrinho grande pode não passar numa rua);
+  - um carrinho só pra volumosos; não havendo carrinho em que caiba, o pedido vai fora do carrinho (último caso), com aviso;
+  - as medidas dos produtos vêm do Bling (o dono: "não existe produto sem medida no Bling");
+  - a ONDA: ao criar, o WMS usa sozinho os carrinhos cadastrados e livres e monta uma lista por carrinho (um estoquista por
+    carrinho); junta no mesmo carrinho os pedidos das mesmas ruas — o pedido com item na rua A e na J espera pra ir com os
+    que mais têm itens nessas ruas; e cada pedido vai pro lugar onde cabe (o maior no maior).
+  A ordem: (1) o cadastro (as medidas de cada lugar, as ruas do carrinho, o de volumosos); (2) as medidas dos produtos do
+  Bling, guardadas (lidas fora do horário do galpão); (3) a onda.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
