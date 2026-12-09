@@ -152,7 +152,7 @@
   {
    "nome": "g7 os que voltam sem os itens deles",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "voltam: [...voltam].map((id) => ({ id, itens: (porId.get(id) || {}).itens }))",
+   "de": "voltam: [...voltam].map((id) => ({ id, itens: itensQueVoltam(id) }))",
    "para": "voltam: [...voltam].map((id) => ({ id, itens: [] }))"
   },
   {
@@ -202,6 +202,12 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "    if (!escolhidos.length && !sobras.length && !mudaram.length && dist && dist.nao_couberam.length) return",
    "para": "    if (false) return"
+  },
+  {
+   "nome": "o99 o que volta mede o pedido inteiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "itens: itensQueVoltam(id) }))",
+   "para": "itens: (porId.get(id) || {}).itens }))"
   }
  ]
 }

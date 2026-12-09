@@ -127,6 +127,13 @@ const M = (l, a, p) => ({ l, a, p });
   L = ok(s.criarLista({ pedidos: fila, pendentes: fila.map((p) => p.id), carrinho: { numero: 3, caixas: 5, medidas: [M(60, 40, 40), M(60, 40, 40), M(20, 20, 20), M(20, 20, 20), M(20, 20, 20)] }, quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual([caixas(L).sort(), L.nao_couberam], [['1:CAR-3-04', '2:CAR-3-01', '3:CAR-3-02', '4:CAR-3-03', '5:CAR-3-05?'], undefined], 'os grandes nos grandes (o que volta, o 2, antes do 3 da fila)');
 
+  /* (Codex #1208) o pedido que VOLTA mede só o que a lista leva dele: 8 cubos de 10 cm numa lista; o pedido sobe pra 9 → a diferença
+     (1 cubo) cabe no lugar de 10 cm, e a lista sai (não o pedido inteiro, que não caberia) */
+  ok(s.cancelar({ id: L.id, quem: 'ana', agora: agora() }));
+  ok(s.criarLista({ pedidos: [ped('90', [it('P', 8, PEQ)])], quem: 'ana', agora: agora() }));
+  const Lm = ok(s.criarLista({ pedidos: [ped('90', [it('P', 9, PEQ)])], pendentes: ['90'], carrinho: { numero: 4, caixas: 1, medidas: [M(10, 10, 10)] }, quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual([caixas(Lm), Lm.linhas.map((ln) => ln.sku + '×' + ln.qtd)], [['90:CAR-4-01'], ['P×1']], 'só a diferença mede');
+
   /* ═══ C — a rota ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 2, medidas: [M(20, 20, 20), M(60, 40, 40)], quem: 'diego' }));
   const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };
