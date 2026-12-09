@@ -173,6 +173,17 @@
   #carLista{flex-direction:column;flex-wrap:nowrap}
   .carrinho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 10px;border:1px solid var(--linha);border-radius:10px}
   .carrinho .acoes{margin:0}
+  /* 09/12 — as medidas, as ruas e o de volumosos: embaixo do nome, miúdo; no cadastro, um lugar por linha (01  40 × 30 × 25) */
+  .car-dados{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .car-info{font-size:12.5px;color:var(--calmo)}
+  .car-bloco{margin-top:12px}
+  .car-tit{font-size:13px;color:var(--calmo);margin-bottom:4px}
+  .marcas.car-ruas{flex-direction:row;flex-wrap:wrap;gap:4px 16px;margin-top:0}   /* (as ruas lado a lado, não uma por linha) */
+  .car-lugar{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px;color:var(--calmo)}
+  .car-lugar>span{min-width:44px;font-weight:600;color:var(--texto)}
+  .car-lugar input{width:64px;min-width:0;padding:6px 8px;text-align:center}
+  .car-aplicar{margin:2px 0 12px 50px}   /* (o botão embaixo dos três campos do "Todos", alinhado com eles) */
+  .car-aplicar button{padding:6px 10px;font-size:13px}
   /* o mapa do galpão (01/12): cada rua como na vista de cima — ímpares em cima, o corredor, pares embaixo */
   .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
   .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
@@ -646,6 +657,7 @@ async function carregarMapa(){
   try {
     const j = await api('/enderecos-planta');
     planta = j.ruas;
+    carRuas();   /* (09/12: as ruas do cadastro do carrinho são as da planta) */
     /* a lista das ruas do "Gerar por faixa" é a da planta (a escolha que já estava fica) */
     { const antes = $('fRua').value; $('fRua').innerHTML = M.opcoesRuas(planta); $('fRua').value = antes; faixaMudou('planta'); }
     const porCodigo = {};
@@ -1388,16 +1400,69 @@ faixaMudou('planta');
 mostrarImpressoras();
 setupQZ();
 /* ── 08/12 — 🛒 OS CARRINHOS DE PICKING (passo 7a): a lista, a prévia e a impressão das etiquetas das caixas; o admin cadastra ── */
-let carrinhos = [], carVisto = null;
+let carrinhos = [], carVisto = null, carCarregou = false;   /* carCarregou (09/12): o cadastro só salva por cima do que a tela leu */
 async function carregarCarrinhos(){
-  try { const j = await api('/enderecos-carrinhos'); carrinhos = j.carrinhos || []; msg('msgCar', ''); }
-  catch (e) { carrinhos = []; msg('msgCar', '⚠️ ' + e.message, 'erro'); }
-  $('carLista').innerHTML = carrinhos.length ? carrinhos.map((c) => '<div class="carrinho"><span><b>🛒 Carrinho ' + c.numero + '</b>' + (c.nome ? ' · ' + esc(c.nome) : '') +
-    ' · ' + c.caixas + (c.caixas === 1 ? '&nbsp;caixa' : '&nbsp;caixas') + '</span><span class="acoes"><button onclick="carVer(' + c.numero + ')">👁️ Ver</button>' +
+  try { const j = await api('/enderecos-carrinhos'); carrinhos = j.carrinhos || []; carCarregou = true; msg('msgCar', ''); }
+  catch (e) { carrinhos = []; carCarregou = false; msg('msgCar', '⚠️ ' + e.message, 'erro'); }
+  $('carLista').innerHTML = carrinhos.length ? carrinhos.map((c) => '<div class="carrinho"><div class="car-dados"><span><b>🛒 Carrinho ' + c.numero + '</b>' + (c.nome ? ' · ' + esc(c.nome) : '') +
+    ' · ' + c.caixas + (c.caixas === 1 ? '&nbsp;caixa' : '&nbsp;caixas') + '</span><small class="car-info">' + carInfo(c) + '</small></div><span class="acoes"><button onclick="carVer(' + c.numero + ')">👁️ Ver</button>' +
     '<button class="principal" onclick="carImprimir(' + c.numero + ', this)">🖨️ Imprimir ' + (c.caixas === 1 ? 'a etiqueta' : 'as ' + c.caixas) + '</button></span></div>').join('')
     : '<div class="msg">Nenhum carrinho cadastrado ainda' + ($('cNum') ? ' — cadastre aqui embaixo.' : ' — quem cadastra é o admin.') + '</div>';
   if (carVisto && !carrinhos.some((c) => c.numero === carVisto)) { carVisto = null; $('previaCar').innerHTML = ''; }
   else if (carVisto) carVer(carVisto);
+  carPreencher();   /* (09/12: o cadastro do admin mostra o carrinho escolhido como está) */
+}
+/* 09/12 — o 1º passo das ONDAS (docs/NORTE-WMS.md): a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos.
+   O dono: "cada lugar vai ter sua medida"; "cadastrar tb carrinho pra ruas, pois vai q um carrinho é mto grande e não entre
+   numa rua"; "a gte cria um carrinho só pra itens volumosos". O que está no cadastro da tela vive aqui (cada campo escreve
+   nele) e o 💾 Salvar manda daqui; quem decide se a medida vale é o servidor */
+function carInfo(c){   /* a linha miúda de cada carrinho na lista */
+  const med = (c.medidas || []).filter(Boolean).length;
+  return (med === 0 ? 'sem medida' : med === c.caixas ? 'medidas: todos os lugares' : 'medidas: ' + med + ' de ' + c.caixas + ' lugares') +
+    ' · ' + (Array.isArray(c.ruas) ? (c.ruas.length === 1 ? 'só a rua ' : 'ruas ') + c.ruas.join(', ') : 'todas as ruas') + (c.volumosos ? ' · só volumosos' : '');
+}
+let carMed = [], carRuasSel = null;   /* carMed[i] = { l, a, p } como digitado (o rascunho: passa do número de caixas enquanto ele é
+                                          digitado — de 12 pra 15 passa pelo 1, e as medidas do 02 ao 12 não somem); carRuasSel = as ruas
+                                          marcadas | null (todas) */
+const carN = () => Math.max(0, Math.min(60, Math.floor(Number($('cCaixas').value) || 0)));   /* os lugares: o número de caixas digitado */
+const doisDig = (n) => String(n).padStart(2, '0');
+const numBr = (v) => String(v).replace('.', ',');
+const ruasDaPlanta = () => (planta || []).map((r) => r.rua);
+function carLugares(){   /* um campo de medida por lugar (o número de caixas); o que já foi digitado fica — também o que passa do número */
+  const box = $('cMedidas'); if (!box) return;
+  const n = carN();
+  while (carMed.length < n) carMed.push({ l: '', a: '', p: '' });
+  const campo = (i, k, nome) => '<input inputmode="decimal" aria-label="lugar ' + doisDig(i + 1) + ', ' + nome + '" value="' + esc(carMed[i][k]) + '" oninput="carMedida(' + i + ', \'' + k + '\', this.value)">';
+  box.innerHTML = carMed.slice(0, n).map((m, i) => '<div class="car-lugar"><span>' + doisDig(i + 1) + '</span>' + campo(i, 'l', 'largura') + '×' + campo(i, 'a', 'altura') + '×' + campo(i, 'p', 'profundidade') + '</div>').join('');
+}
+function carMedida(i, k, v){ if (carMed[i]) carMed[i][k] = String(v); }
+function carMedidasTodos(){   /* os lugares do carrinho (o número de caixas) ficam com a medida do "Todos" — as três, senão nada muda */
+  const t = { l: $('cTodosL').value.trim(), a: $('cTodosA').value.trim(), p: $('cTodosP').value.trim() };
+  if (!t.l || !t.a || !t.p) { msg('msgCarAdmin', '⚠️ preencha as três medidas do "Todos" antes de aplicar', 'erro'); return; }
+  msg('msgCarAdmin', '');
+  carLugares();
+  for (let i = 0; i < carN(); i++) carMed[i] = Object.assign({}, t);
+  carLugares();
+}
+function carRuas(){
+  const box = $('cRuas'); if (!box) return;
+  const rs = ruasDaPlanta();
+  box.innerHTML = rs.length ? rs.map((r) => '<label><input type="checkbox"' + (!carRuasSel || carRuasSel.has(r) ? ' checked' : '') + ' onchange="carRua(\'' + r + '\', this.checked)"> ' + r + '</label>').join('')
+    : '<span class="msg">carregando as ruas…</span>';
+}
+function carRua(r, sim){
+  const rs = ruasDaPlanta();
+  if (!carRuasSel) carRuasSel = new Set(rs);
+  if (sim) carRuasSel.add(r); else carRuasSel.delete(r);
+  if (rs.length && rs.every((x) => carRuasSel.has(x))) carRuasSel = null;   /* todas marcadas: todas (a rua nova da planta entra sozinha) */
+}
+function carPreencher(){   /* o carrinho escolhido, como está no cadastro (o que não existe: em branco, todas as ruas) */
+  if (!$('cNum')) return;
+  const c = carrinhos.find((x) => x.numero === Number($('cNum').value));
+  $('cCaixas').value = c ? String(c.caixas) : ''; $('cNome').value = c && c.nome ? c.nome : ''; $('cVolumosos').checked = !!(c && c.volumosos);
+  carMed = c ? (c.medidas || []).map((m) => (m ? { l: numBr(m.l), a: numBr(m.a), p: numBr(m.p) } : { l: '', a: '', p: '' })) : [];
+  carRuasSel = c && Array.isArray(c.ruas) ? new Set(c.ruas) : null;
+  carLugares(); carRuas();
 }
 const caixasDe = (n) => { const c = carrinhos.find((x) => x.numero === n); return c ? c.codigos.map((codigo, i) => ({ carrinho: n, caixa: i + 1, codigo })) : []; };
 function carVer(n){
@@ -1416,8 +1481,18 @@ async function carImprimir(n, bt){
   finally { if (bt) bt.disabled = false; }
 }
 async function carSalvar(){
+  if (!carCarregou) { msg('msgCarAdmin', '⚠️ a lista dos carrinhos não carregou — recarregue a página antes de salvar (pra não gravar por cima do que já está cadastrado)', 'erro'); return; }
+  carLugares();   /* (o número de caixas digitado sem o oninput: os lugares acompanham) */
+  const medidas = [];
+  for (let i = 0; i < carN(); i++) {   /* (só os lugares do carrinho: o rascunho que passa do número não vai) */
+    const m = carMed[i], cheio = ['l', 'a', 'p'].filter((k) => String(m[k]).trim()).length;
+    if (cheio === 0) { medidas.push(null); continue; }
+    if (cheio < 3) { msg('msgCarAdmin', '⚠️ lugar ' + doisDig(i + 1) + ': preencha as três medidas (ou deixe as três em branco)', 'erro'); return; }
+    medidas.push({ l: String(m.l).trim(), a: String(m.a).trim(), p: String(m.p).trim() });   /* (o servidor converte e recusa o que não é medida) */
+  }
   try {
-    const j = await api('/enderecos-carrinhos-salvar', { numero: Number($('cNum').value), caixas: Number($('cCaixas').value), nome: $('cNome').value });
+    const j = await api('/enderecos-carrinhos-salvar', { numero: Number($('cNum').value), caixas: Number($('cCaixas').value), nome: $('cNome').value,
+      medidas, ruas: carRuasSel ? [...carRuasSel] : null, volumosos: !!$('cVolumosos').checked });
     msg('msgCarAdmin', '✅ carrinho ' + j.carrinho.numero + (j.novo ? ' cadastrado' : ' mudado') + ' — ' + j.carrinho.caixas + ' caixas', 'ok');
     carVisto = j.carrinho.numero; await carregarCarrinhos();
   } catch (e) { msg('msgCarAdmin', '⚠️ ' + e.message, 'erro'); }
