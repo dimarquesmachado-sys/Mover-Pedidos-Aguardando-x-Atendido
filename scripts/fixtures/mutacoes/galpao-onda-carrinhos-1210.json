@@ -1,0 +1,26 @@
+{
+ "origem": "Codex #1210 (09/12): a rua nova conta por rua, o pedido que mudou entra na onda, a rua do carrinho decide pela quantidade",
+ "testes": [
+  "scripts/teste-galpao-onda-carrinhos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 a rua nova conta por produto, não por rua",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "{ n++; t.add(s[0]); }",
+   "para": "{ n++; }"
+  },
+  {
+   "nome": "i2 o pedido que mudou não entra na onda",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": ".concat(jaEmLista), mkt:",
+   "para": ", mkt:"
+  },
+  {
+   "nome": "i3 a rua do carrinho decide pela presença, não pela quantidade",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (Math.min(q, x.dentro + x.fora) > x.dentro) return false;   /* (a mesma conta de criarLista › nasRuas) */",
+   "para": "if (!x.dentro) return false;"
+  }
+ ]
+}

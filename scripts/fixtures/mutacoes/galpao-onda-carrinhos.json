@@ -38,8 +38,8 @@
   {
    "nome": "o6 o produto em duas ruas só vale pela primeira",
    "arquivo": "lib/galpao-onda.js",
-   "de": "for (const s of p.ruas) if (!s.some((x) => naRota.has(x))) n++;",
-   "para": "for (const s of p.ruas) if (!naRota.has(s[0])) n++;"
+   "de": "for (const s of p.ruas) if (!s.some((x) => t.has(x))) { n++; t.add(s[0]); }",
+   "para": "for (const s of p.ruas) if (!t.has(s[0])) { n++; t.add(s[0]); }"
   },
   {
    "nome": "o7 a rua nova é a última",
