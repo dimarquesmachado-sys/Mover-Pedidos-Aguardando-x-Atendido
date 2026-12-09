@@ -125,4 +125,15 @@ const area = (o) => { const tr = { children: o.ths }; const tb = { querySelector
   assert.ok(/function setSortCanal\(c\)\{ sortCanal = proximaOrdem\(sortCanal, c, c==='nome'\); render\(\); \}\nfunction setSortUF\(c\)\{ sortUF = proximaOrdem\(sortUF, c, c==='uf'\); render\(\); \}/.test(html), 'o clique troca a ordem e redesenha');
   assert.ok(/let sortCanal = \{ col: 'ped', dir: -1 \}, sortUF = \{ col: 'ped', dir: -1 \};/.test(html), 'os dois nascem como sempre foram: mais pedidos em cima');
 }
+/* a62 (09/12, o dono: "qdo eu pesquiso 1 item no 1o card, fica um submenu atravessado") — o 🔍 Buscar Pedido e Lucro vive numa área
+   que rola de lado: o cabeçalho grudado abaixo do topo do dashboard (`.tw th{top:var(--hdrH)}`) parava ~hdrH px DENTRO da área, por
+   cima das linhas (medido no navegador, a 1366 px: o <th> 163 px abaixo do topo da tabela). Ali ele fica no lugar, e a área é
+   marcada pra a barra flutuante repetir o cabeçalho ao rolar a página (como o Plano de Compra) */
+{
+  const ini = html.indexOf('  #pvTab thead th{top:var(--hdrH,104px)}'), fim = html.indexOf('</style>', ini);
+  assert.ok(ini > 0 && fim > ini, 'os marcadores do CSS existem e estão na ordem esperada');
+  assert.ok(/\n  #buscaRes \.tw th\{top:0\}\n/.test(html.slice(ini, fim)), 'o cabeçalho do resultado da busca fica no lugar (top 0 na área dele)');
+  const novo = 'res.innerHTML = \'<div class="tw" data-cabflut="1" style="overflow-x:auto;max-width:100%"><table>\'', velho = 'res.innerHTML = \'<div class="tw" style="overflow-x:auto;max-width:100%"><table>\'';
+  assert.deepStrictEqual([html.split(novo).length - 1, html.split(velho).length - 1], [1, 0], 'a área da busca é marcada pra barra flutuante');
+}
 console.log('ok — o cabeçalho flutuante: na tela grande só as áreas com rolagem própria (data-cabflut — o Plano de Compra) ganham a barra, no celular todas; aparece quando a tabela passa do topo e some quando ela sai; copia títulos, larguras e alinhamento; acompanha a rolagem lateral; recopia quando a tabela é redesenhada');
