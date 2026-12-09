@@ -949,14 +949,14 @@
   {
    "nome": "col1 os pedidos nao vao pro rodape",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  $('listaPedidos').textContent = (l.pedidos || []).length ? 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ') : '';",
+   "de": "  $('listaPedidos').textContent = !(l.pedidos || []).length ? '' : l.carrinho\n    ? 'Caixas do 🛒 carrinho\\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\\u00a0→\\u00a0' + p.numero).join('\\u00a0· ')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha) */\n    : 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ');",
    "para": "  void 0;"
   },
   {
    "nome": "col2 os numeros continuam no topo",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s) · criada por '",
-   "para": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + ' · criada por '"
+   "de": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '') + ' · criada por '",
+   "para": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + (l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '') + ' · criada por '"
   },
   {
    "nome": "col3 a posicao feita nao risca",

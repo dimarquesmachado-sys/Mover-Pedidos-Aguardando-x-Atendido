@@ -46,6 +46,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 05/12: a separação pela posição — as listas (os pedidos, os produtos, de qual posição tirar e quanto); é o estoquista
      quem separa. Nada de preço, cliente nem da referência da aprovação */
   '/separar-listas', '/separar-lista',
+  /* 08/12 (passo 7b): os 🛒 carrinhos pra escolher ao criar a lista — o número, as caixas, o nome e se está numa lista aberta
+     (de quem, quando); nada de produto, preço nem cliente */
+  '/separar-carrinhos',
   /* 05/12: a tela de separar pela posição (b2) — a página, com os atalhos do WMS (o ✅ Aprovar só pra admin) */
   '/separar',
   /* 05/12: a 🗃️ Caixa master pendente (passo 3b) — a página e o contado sem a resposta da caixa master (posição, produto, nome,
@@ -160,7 +163,8 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
         for (const [met, r, corpo] of [['GET', '/enderecos-planta'], ['GET', '/enderecos-lista'], ['GET', '/localizacao-tudo'], ['GET', '/localizacao-ver?codigo=A-02-01-01'], ['GET', '/galpao-aprovar-lista'],
           ['POST', '/enderecos-gerar', { predios: ['A-02'], registrar: true }], ['POST', '/localizacao-definir', { codigo: 'A-02-01-01', sku: 'X', qtd: 1 }], ['POST', '/localizacao-mover', { de: 'A-02-01-01', para: 'A-02-01-02', sku: 'X' }], ['POST', '/galpao-aprovar-aplicar', { skus: ['X'] }],
           ['GET', '/localizacao-caixa-pendentes'], ['POST', '/localizacao-caixa-responder', { codigo: 'A-02-01-01', sku: 'X', master: false }], ['POST', '/localizacao-caixa-nada', { codigo: 'A-02-01-01' }],
-          ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }]]) {   /* (08/12: os 🛒 carrinhos) */
+          ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }],
+          ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }]]) {   /* (08/12: os 🛒 carrinhos) */
           const x = await pedir(porta, met, pref + r, lg.cookie, corpo);
           let j = null; try { j = JSON.parse(x.corpo); } catch (e) { j = null; }
           assert.ok(x.st === 404 && j && j.ok === false && j.desligado === true && /Gestão de Estoque \(WMS\) está desligada pra AMBTotal/.test(j.erro), emp + ': ' + met + ' ' + r + ' respondeu com o galpão desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));

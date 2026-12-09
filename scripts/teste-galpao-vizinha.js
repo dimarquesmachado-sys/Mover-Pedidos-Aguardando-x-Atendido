@@ -42,10 +42,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     try { assert.strictEqual(V.fichaDe('good'), null, 'ninguém é vizinha de si mesma'); } finally { CE.HISTORICO.good.galpaoVizinha = viz; } }
   /* as peças se apresentam; `de` entrega a vizinha com o que ela já montou */
   V._limpar();
-  assert.deepStrictEqual(V.de('girassol'), { id: 'good', nome: 'GOOD', local: null, catalogo: null });
+  assert.deepStrictEqual(V.de('girassol'), { id: 'good', nome: 'GOOD', local: null, catalogo: null, separacao: null });
   V.registrar('good', 'local', { atender: 1 }); V.registrar('good', 'catalogo', { buscar: 2 }); V.registrar('good', 'outra', { x: 1 }); V.registrar('', 'local', { x: 1 }); V.registrar('good', 'local', null);
-  assert.deepStrictEqual(V.de('girassol'), { id: 'good', nome: 'GOOD', local: { atender: 1 }, catalogo: { buscar: 2 } });
-  assert.deepStrictEqual([V.de('good'), V.de('ambtotal')], [{ id: 'girassol', nome: 'Girassol', local: null, catalogo: null }, null]);
+  assert.deepStrictEqual(V.de('girassol'), { id: 'good', nome: 'GOOD', local: { atender: 1 }, catalogo: { buscar: 2 }, separacao: null });
+  assert.deepStrictEqual([V.de('good'), V.de('ambtotal')], [{ id: 'girassol', nome: 'Girassol', local: null, catalogo: null, separacao: null }, null]);
+  /* (08/12, passo 7b) a separação dela: os 🛒 carrinhos nas listas abertas (os carrinhos são do galpão) */
+  V.registrar('good', 'separacao', { carrinhosEmUso: 3 });
+  assert.deepStrictEqual(V.de('girassol').separacao, { carrinhosEmUso: 3 });
   V._limpar();
 
   /* ═══ B — a localização, duas empresas ═══ */

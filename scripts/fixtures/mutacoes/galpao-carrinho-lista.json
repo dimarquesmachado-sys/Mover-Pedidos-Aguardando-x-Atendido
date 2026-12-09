@@ -1,0 +1,292 @@
+{
+ "origem": "A lista de separação com o 🛒 carrinho de picking (08/12 — passo 7b do WMS; o dono: um pedido por caixa e a lista não passa do carrinho)",
+ "_nota": "um pedido por caixa até encher, a caixa de cada pedido, o carrinho em uso (aqui e na vizinha do galpão) não entra em outra, a lista que fecha solta, os que voltam primeiro, sem dividir; as rotas, a ligação Girassol × GOOD e a tela",
+ "testes": [
+  "scripts/teste-galpao-carrinho-lista.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 a lista passa do carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      escolhidos.splice(cx - voltam.size);\n",
+   "para": ""
+  },
+  {
+   "nome": "l2 os que voltam não contam no carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      escolhidos.splice(cx - voltam.size);",
+   "para": "      escolhidos.splice(cx);"
+  },
+  {
+   "nome": "l3 os que voltam e não cabem: cria assim mesmo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (voltam.size > cx) return",
+   "para": "      if (false) return"
+  },
+  {
+   "nome": "l4 o carrinho em uso entra em outra lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (usa) return { ok: false, st: 409, em_uso: usa,",
+   "para": "      if (false) return { ok: false, st: 409, em_uso: usa,"
+  },
+  {
+   "nome": "l5 a lista fechada segura o carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (aberta(l) && l.carrinho) r[l.carrinho.numero]",
+   "para": "if (l.carrinho) r[l.carrinho.numero]"
+  },
+  {
+   "nome": "l6 a lista com carrinho se divide",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (o.partes != null && inteiro(o.partes) > 1) return { ok: false, erro: 'a lista com carrinho",
+   "para": "      if (false) return { ok: false, erro: 'a lista com carrinho"
+  },
+  {
+   "nome": "l7 o carrinho 10 passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!(n >= 1 && n <= CAR.MAX_CARRINHOS) || ",
+   "para": "if (!(n >= 1) || "
+  },
+  {
+   "nome": "l8 o carrinho de 61 caixas passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!(cx >= 1 && cx <= CAR.MAX_CAIXAS)) return { ok: false, erro: 'carrinho inválido' };",
+   "para": "!(cx >= 1)) return { ok: false, erro: 'carrinho inválido' };"
+  },
+  {
+   "nome": "l9 a caixa da lista de antes vem junto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete q.caixa; doPed.push(q); }",
+   "para": "doPed.push(q); }"
+  },
+  {
+   "nome": "l10 as caixas começam na 00",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.caixa = CAR.codigo(car.numero, i + 1);",
+   "para": "p.caixa = CAR.codigo(car.numero, i);"
+  },
+  {
+   "nome": "l11 a lista não guarda o carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "car ? { carrinho: car } : {},",
+   "para": "{},"
+  },
+  {
+   "nome": "l12 o que faltou da encerrada não conta como quem volta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      const voltam = new Set(deSobra);",
+   "para": "      const voltam = new Set();"
+  },
+  {
+   "nome": "l13 a diferença de quem mudou não conta como quem volta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const { pid } of mudaram) voltam.add(pid);",
+   "para": ""
+  },
+  {
+   "nome": "l14 carrinhosEmUso responde vazio",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return { ok: true, em_uso: carrinhosDe(lr.d) };",
+   "para": "return { ok: true, em_uso: {} };"
+  },
+  {
+   "nome": "r1 o carrinho em uso na vizinha entra",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (u) { json(res, 409,",
+   "para": "        if (false) { json(res, 409,"
+  },
+  {
+   "nome": "r2 a vizinha que não respondeu vira livre",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (!v.ok) { json(res, 409, { ok: false, erro: 'não deu pra conferir se o carrinho '",
+   "para": "        if (false) { json(res, 409, { ok: false, erro: 'não deu pra conferir se o carrinho '"
+  },
+  {
+   "nome": "r3 a vizinha sem a separação, sem dizer por quê",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!v.separacao || typeof v.separacao.carrinhosEmUso !== 'function') return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "r4 a ficha da vizinha que estoura vira sem vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "catch (e) { return { nome: 'empresa vizinha' }; } };",
+   "para": "catch (e) { return null; } };"
+  },
+  {
+   "nome": "r5 o carrinho fora do cadastro vira sem carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (!carrinho) { json(res, 400,",
+   "para": "        if (false) { json(res, 400,"
+  },
+  {
+   "nome": "r6 a tela não vê o em uso da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(v.ok && v.em_uso[x.numero] ? Object.assign({}, v.em_uso[x.numero], { empresa: v.nome }) : null)",
+   "para": "null"
+  },
+  {
+   "nome": "r7 a tela não avisa da vizinha que não respondeu",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      v.ok ? {} : { aviso:",
+   "para": "      true ? {} : { aviso:"
+  },
+  {
+   "nome": "r8 a tela não vê o em uso daqui",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        em_uso: meus.em_uso[x.numero] || ",
+   "para": "        em_uso: "
+  },
+  {
+   "nome": "r9 o carrinho não chega na lista",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "carrinho: carrinho ? { numero: carrinho.numero, caixas: carrinho.caixas } : undefined",
+   "para": "carrinho: undefined"
+  },
+  {
+   "nome": "r10 o resumo das listas sem o carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    carrinho: l.carrinho ? l.carrinho.numero : null,",
+   "para": "    carrinho: null,"
+  },
+  {
+   "nome": "r11 a separação responde vazio à vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "rotasGalpaoSeparacao.carrinhosEmUso = () => listas().carrinhosEmUso();",
+   "para": "rotasGalpaoSeparacao.carrinhosEmUso = () => ({ ok: true, em_uso: {} });"
+  },
+  {
+   "nome": "r12 o cadastro que não lê vira sem carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (!c.ok) { json(res, 500, { ok: false, erro: c.erro }); return true; }\n        carrinho =",
+   "para": "        carrinho ="
+  },
+  {
+   "nome": "o1 a separação não se apresenta à vizinha",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "  if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'separacao',",
+   "para": "  if (false) require('./galpao-vizinha').registrar(cfg.id, 'separacao',"
+  },
+  {
+   "nome": "o2 a separação não recebe a vizinha",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    vizinha: () => require('./galpao-vizinha').de(cfg.id, opts),   /* (08/12, passo 7b",
+   "para": "    vizinha: () => null,   /* (08/12, passo 7b"
+  },
+  {
+   "nome": "v1 a vizinha sem a separação",
+   "arquivo": "lib/checkout/galpao-vizinha.js",
+   "de": "separacao: p.separacao || null };",
+   "para": "separacao: null };"
+  },
+  {
+   "nome": "h1 o carrinho em uso se escolhe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(c.em_uso ? ' disabled' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h2 com carrinho a lista se divide",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('fPartes').disabled = com;",
+   "para": "  $('fPartes').disabled = false;"
+  },
+  {
+   "nome": "h3 o carrinho não vai no criar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "car ? { carrinho: Number(car) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "h4 o carrinho em uso não sai da escolha",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    if (e.resposta && e.resposta.em_uso) carregarCarrinhos();",
+   "para": ""
+  },
+  {
+   "nome": "h5 o rodapé com o código inteiro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(p.caixa ? p.caixa.slice(-2) : '—')",
+   "para": "(p.caixa || '—')"
+  },
+  {
+   "nome": "h6 as listas sem o carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.carrinho ? ' no 🛒 carrinho&nbsp;' + l.carrinho : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h7 a lista aberta sem o carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h8 a escolha aparece sem carrinho cadastrado",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('rotCarrinho').hidden = !carrinhosHoje.length;",
+   "para": "  $('rotCarrinho').hidden = false;"
+  },
+  {
+   "nome": "h9 o aviso da vizinha some",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(r && r.aviso) || ''",
+   "para": "''"
+  },
+  {
+   "nome": "h10 o nome do carrinho entra como HTML",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(c.nome ? ' · ' + esc(c.nome) : '')",
+   "para": "(c.nome ? ' · ' + c.nome : '')"
+  },
+  {
+   "nome": "h11 as listas não recarregam os carrinhos",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  carregarCarrinhos();   /* (08/12, passo 7b: o carrinho que a lista fechada soltou volta pra escolha) */\n",
+   "para": ""
+  },
+  {
+   "nome": "h12 a escolha sem ouvinte",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "$('fCarrinho').addEventListener('change', carrinhoMudou);",
+   "para": ""
+  },
+  {
+   "nome": "h13 o em uso sem dizer onde",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(c.em_uso.empresa ? ' na ' + esc(c.em_uso.empresa) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h14 a escolha fica no carrinho que saiu",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso) ? antes : '';",
+   "para": "sel.value = antes;"
+  },
+  {
+   "nome": "h15 a rota que falha sem dizer",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "const aviso = erro ? 'Não carregou os carrinhos: ' + erro : ",
+   "para": "const aviso = "
+  },
+  {
+   "nome": "h17 o par caixa → pedido se parte na quebra",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'\\u00a0→\\u00a0' + p.numero).join('\\u00a0· ')",
+   "para": "' → ' + p.numero).join(' · ')"
+  },
+  {
+   "nome": "h18 o carrinho se parte do número nas listas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "' no 🛒 carrinho&nbsp;' + l.carrinho : ''",
+   "para": "' no 🛒 carrinho ' + l.carrinho : ''"
+  },
+  {
+   "nome": "h16 o rodapé com carrinho como o de sempre",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "!(l.pedidos || []).length ? '' : l.carrinho\n",
+   "para": "!(l.pedidos || []).length ? '' : false\n"
+  }
+ ]
+}

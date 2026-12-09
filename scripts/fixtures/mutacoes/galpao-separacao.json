@@ -446,7 +446,7 @@
   {
    "nome": "i7 os pedidos da encerrada não vêm junto",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      for (const p of x.pedidos) if (ids.has(idDe(p)) && !doPed.some((q) => q.id === idDe(p))) doPed.push(Object.assign({}, p, { de: x.id }));\n",
+   "de": "      for (const p of x.pedidos) if (ids.has(idDe(p)) && !doPed.some((q) => q.id === idDe(p))) { const q = Object.assign({}, p, { de: x.id }); delete q.caixa; doPed.push(q); }   /* (a caixa é da lista de antes) */\n",
    "para": ""
   },
   {
