@@ -52,14 +52,32 @@
   {
    "nome": "c10 a caixa recebe o que o pedido leva no todo, não o desta lista (Codex #1199)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "return Math.max(0, Math.min(prec - posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
-   "para": "return Math.max(0, prec - posto);"
+   "de": "return Math.max(0, Math.min(t.prec - t.posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
+   "para": "return Math.max(0, t.prec - t.posto);"
   },
   {
    "nome": "c10b o que foi posto nas outras listas não conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "return Math.max(0, Math.min(prec - posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
+   "de": "return Math.max(0, Math.min(t.prec - t.posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
    "para": "return Math.max(0, leva - ((ln.postos && Number(ln.postos[pid])) || 0));"
+  },
+  {
+   "nome": "c26 a conta do todo não é refeita ao gravar: a resposta mostra a de antes (Codex #1199, 2ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      _totais.delete(d);",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "c27 cada conta varre todas as listas guardadas (Codex #1199, 2ª)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (m) return m;\n",
+   "para": ""
+  },
+  {
+   "nome": "c28 a lista fechada também mostra as caixas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (l.carrinho && ln.chave && ab) {",
+   "para": "if (l.carrinho && ln.chave) {"
   },
   {
    "nome": "c21 a caixa bipada recebe o que ela quiser, não o que a tela mostrou (Codex #1199)",

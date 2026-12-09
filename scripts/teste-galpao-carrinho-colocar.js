@@ -79,6 +79,7 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
   /* a última: a lista fecha (tudo pego e posto) e solta o carrinho */
   r = ok(pos({ sku: 'P2', caixa: 'CAR-1-03' }));
   assert.deepStrictEqual([r.lista.estado, r.lista.a_colocar, s.carrinhosEmUso().em_uso], ['concluida', 0, {}]);
+  assert.deepStrictEqual(['caixas' in linha(r.lista, 'P2'), 'vai' in linha(r.lista, 'P2'), linha(r.lista, 'P2').a_colocar], [false, false, 0], 'a fechada não põe mais nada: sem as caixas (Codex #1199, 2ª)');
   r = pos({ sku: 'P2', caixa: 'CAR-1-03' });
   assert.deepStrictEqual([r.st, r.erro], [409, 'essa lista já foi concluída']);
   /* o QUE VOLTOU de uma encerrada: o que já foi pra caixa de lá conta (o 201 leva 3; 1 já foi pra caixa da lista de antes) */
@@ -88,9 +89,13 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
   ok(s.encerrar({ id: LA.id, quem: 'ana', agora: agora() }));
   const LB = ok(s.criarLista({ pedidos: [], pendentes: ['201'], carrinho: { numero: 2, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual([linha(LB, 'P1').qtd, linha(LB, 'P1').caixas], [2, [{ caixa: 'CAR-2-01', numero: 'N201', falta: 2 }]], 'falta 2 (3 menos o 1 que foi pra caixa de lá)');
-  ok(s.bipar({ id: LB.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0005', quem: 'ana', agora: agora() }));
+  /* (Codex #1199, 2ª) uma de cada vez: a resposta do pôr na caixa já conta a que acabou de ir (a conta do todo é refeita ao gravar) */
+  ok(s.bipar({ id: LB.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0005', quem: 'ana', agora: agora() }));
   r = ok(s.colocar({ id: LB.id, sku: 'P1', caixa: 'CAR-2-01', envio: env(), quem: 'ana', agora: agora() }));
-  assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [2, 'concluida']);
+  assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P1').caixas, r.lista.estado], [1, [{ caixa: 'CAR-2-01', numero: 'N201', falta: 1 }], 'aberta'], 'falta 1 (3 menos a de lá e a de agora)');
+  ok(s.bipar({ id: LB.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0008', quem: 'ana', agora: agora() }));
+  r = ok(s.colocar({ id: LB.id, sku: 'P1', caixa: 'CAR-2-01', envio: env(), quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [1, 'concluida']);
   /* (Codex #1199) O PEDIDO QUE CRESCEU com a lista de antes aberta: a diferença posta primeiro (na lista dela) não trava a de antes —
      e a caixa do pedido, em cada lista, recebe só o que AQUELA lista traz pra ele (o B não fica sem a peça dele) */
   { const L1 = ok(s.criarLista({ pedidos: [ped('601', [{ sku: 'P1', qtd: 1 }]), ped('602', [{ sku: 'P1', qtd: 1 }])], carrinho: { numero: 4, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
@@ -146,6 +151,32 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
     assert.deepStrictEqual([r.st, r.erro], [500, 'não consegui gravar a lista de separação']);
     fs.rmdirSync(tmpDoArq);
     assert.strictEqual(linha(s.ver({ id: LC.id }).lista, 'P2').a_colocar, 1, 'não gravou: continua na mão'); }
+  /* (Codex #1199, 2ª) A CONTA DAS CAIXAS NÃO VARRE O HISTÓRICO A CADA PEDIDO: com 600 listas de carrinho fechadas guardadas (20
+     produtos × 5 pedidos cada) e 3 abertas, a tela das listas e o pôr na caixa têm que ser rápidos — antes, cada conta varria todas
+     as listas guardadas (a reprodução do Codex: 200 listas, 1,7 s só pra `listas()`) */
+  { const dirP = path.join(tmp, 'perf'), arqP = path.join(dirP, 'galpao-separacao.json');
+    const ep = GE.criar({ arquivo: path.join(dirP, 'galpao-estoque.json') }), sp = GS.criar({ arquivo: arqP, estoque: ep, ehDefeito: () => false });
+    const N = 600, P = 20, Q = 5, skus = Array.from({ length: P }, (_, i) => 'Q' + i);
+    skus.forEach((k, i) => ok(ep.definir({ endereco: 'B-01-01-' + String(i + 1).padStart(2, '0'), sku: k, qtd: 5000, quem: 'conta', agora: agora() })));
+    const peds = (b) => Array.from({ length: Q }, (_, j) => ped(String(b + j), skus.map((k) => ({ sku: k, qtd: 1 }))));
+    const abertas = [7, 8, 9].map((c) => ok(sp.criarLista({ pedidos: peds(c * 1000), carrinho: { numero: c, caixas: Q }, quem: 'ana', agora: agora() })).lista);
+    /* as fechadas: cópias da 1ª, cada uma com os pedidos dela, tudo pego e posto */
+    const dj = JSON.parse(fs.readFileSync(arqP, 'utf8')), modelo = dj.listas[abertas[0].id];
+    const troca = (o, m) => Object.fromEntries(Object.keys(o || {}).map((k) => [m[k], o[k]]));
+    for (let i = 0; i < N; i++) {
+      const c = JSON.parse(JSON.stringify(modelo)), m = {};
+      c.pedidos.forEach((p, j) => { m[p.id] = String(100000 + i * Q + j); Object.assign(p, { id: m[p.id], numero: 'N' + m[p.id] }); });
+      for (const ln of c.linhas) { ln.por_pedido = troca(ln.por_pedido, m); ln.leva = troca(ln.leva, m); ln.postos = Object.assign({}, ln.por_pedido); for (const p of ln.pegar) p.pegou = p.qtd; }
+      dj.listas['perf-' + i] = Object.assign(c, { id: 'perf-' + i, estado: 'concluida', fechada_em: c.criada_em });
+    }
+    fs.writeFileSync(arqP, JSON.stringify(dj));
+    let t0 = Date.now(); r = ok(sp.listas()); let levou = Date.now() - t0;
+    assert.deepStrictEqual([r.listas.length, r.listas.filter((l) => l.aberta).map((l) => l.linhas[0].caixas.length)], [N + 3, [Q, Q, Q]], 'as listas e as caixas das abertas');
+    assert.ok(levou < 2000, 'a tela das listas com ' + N + ' listas de carrinho guardadas tem que ser rápida — levou ' + levou + ' ms');
+    ok(sp.bipar({ id: abertas[1].id, endereco: 'B-01-01-01', sku: 'Q0', qtd: Q, envio: 'bip-col-0901', quem: 'ana', agora: agora() }));
+    t0 = Date.now(); r = ok(sp.colocar({ id: abertas[1].id, sku: 'Q0', caixa: 'CAR-8-03', envio: env(), quem: 'ana', agora: agora() })); levou = Date.now() - t0;
+    assert.deepStrictEqual([r.colocou, linha(r.lista, 'Q0').a_colocar], [{ caixa: 'CAR-8-03', pedido: '8002', numero: 'N8002', qtd: 1 }, Q - 1]);
+    assert.ok(levou < 2000, 'o pôr na caixa com ' + N + ' listas guardadas tem que ser rápido — levou ' + levou + ' ms'); }
 
   /* ═══ B — a rota ═══ */
   const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };
