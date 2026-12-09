@@ -193,14 +193,14 @@
   {
    "nome": "r7 criar sem quem ainda está na fila",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      const pendentes = todos && Array.isArray(todos.pedidos) ? todos.pedidos.map((x) => x.id) : undefined;",
-   "para": "      const pendentes = undefined;"
+   "de": "    const pendentes = todos && Array.isArray(todos.pedidos) ? todos.pedidos.map((x) => x.id) : undefined;",
+   "para": "    const pendentes = undefined;"
   },
   {
    "nome": "r8 quem está na fila só do filtro",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      const todos = filtro ? await ctx.montarSeparacaoPorPedido(null) : sep;",
-   "para": "      const todos = sep;"
+   "de": "    const todos = filtro ? await ctx.montarSeparacaoPorPedido(null) : sep;",
+   "para": "    const todos = sep;"
   },
   {
    "nome": "r9 as listas sem o que faltou das encerradas",

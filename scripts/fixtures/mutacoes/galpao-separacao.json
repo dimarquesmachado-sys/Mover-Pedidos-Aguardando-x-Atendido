@@ -62,8 +62,8 @@
   {
    "nome": "g3 planta ilegível vira nenhuma é defeito",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (def !== true && def !== false) return { ok: false, planta: true,",
-   "para": "if (false) return { ok: false, planta: true,"
+   "de": "if (def !== true && def !== false) return { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a lista não sai",
+   "para": "if (false) return { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a lista não sai"
   },
   {
    "nome": "g4 a reserva não conta",

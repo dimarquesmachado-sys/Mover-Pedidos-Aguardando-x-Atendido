@@ -1,0 +1,273 @@
+{
+ "origem": "A onda (09/12 — o 3º passo das ONDAS, 3ª parte, v137); o dono: \"já definir quais carrinhos disponíveis pra cada onda … Se tem carrinho cadastrado no sistema e tá disponível, pode usar\"; \"tentar acertar pedidos d uma mesma rua num único carrinho … pra fazer o funcionário andar o menos possível\"",
+ "_nota": "a fila na ordem de andar menos (o mais antigo, as ruas novas, o empate, o produto em duas ruas, as ruas do carrinho, o limite); uma lista por carrinho livre (o em uso aqui e na vizinha fora); o volumoso, o fora do carrinho; o quebrado; o que volta no primeiro que aceita (o retorno); as mensagens; a contagem e a planta que não leem; a rota; a tela",
+ "testes": [
+  "scripts/teste-galpao-onda-carrinhos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 o primeiro não é o mais antigo",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    if (r.length) {\n      let mv = Infinity;",
+   "para": "    if (true) {\n      let mv = Infinity;"
+  },
+  {
+   "nome": "o2 o empate não segue a fila",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "const v = novas(resto[i]); if (v < mv) {",
+   "para": "const v = novas(resto[i]); if (v <= mv) {"
+  },
+  {
+   "nome": "o3 as ruas do carrinho não filtram",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "(p.ruas || []).map((s) => [...s].filter(dentro).sort())",
+   "para": "(p.ruas || []).map((s) => [...s].sort())"
+  },
+  {
+   "nome": "o4 o que só está fora das ruas do carrinho não sai",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    .filter((p) => p.ruas.every((s) => s.length));",
+   "para": ";"
+  },
+  {
+   "nome": "o5 sem limite",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "const max = limite > 0 ? limite : resto.length;",
+   "para": "const max = resto.length;"
+  },
+  {
+   "nome": "o6 o produto em duas ruas só vale pela primeira",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "for (const s of p.ruas) if (!s.some((x) => naRota.has(x))) n++;",
+   "para": "for (const s of p.ruas) if (!naRota.has(s[0])) n++;"
+  },
+  {
+   "nome": "o7 a rua nova é a última",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "naRota.add(s[0]);",
+   "para": "naRota.add(s[s.length - 1]);"
+  },
+  {
+   "nome": "o8 cabe só se couber em todos os lugares",
+   "arquivo": "lib/galpao-onda.js",
+   "de": ".some((m) => cabe(t, tamanhoDoLugar(m)));",
+   "para": ".every((m) => cabe(t, tamanhoDoLugar(m)));"
+  },
+  {
+   "nome": "s1 o carrinho em uso aqui entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const livres = cad.filter((c) => !emUso[c.numero] && !emUsoFora.has(String(c.numero)));",
+   "para": "const livres = cad.filter((c) => !emUsoFora.has(String(c.numero)));"
+  },
+  {
+   "nome": "s2 o carrinho em uso na vizinha entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const livres = cad.filter((c) => !emUso[c.numero] && !emUsoFora.has(String(c.numero)));",
+   "para": "const livres = cad.filter((c) => !emUso[c.numero]);"
+  },
+  {
+   "nome": "s3 o volumoso vai pro comum",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "classe.set(idDe(p), serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora');",
+   "para": "classe.set(idDe(p), serve(comuns) || serve(vols) ? 'comum' : 'fora');"
+  },
+  {
+   "nome": "s4 o que não cabe em nenhum vai pro de volumosos",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "classe.set(idDe(p), serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora');",
+   "para": "classe.set(idDe(p), serve(comuns) ? 'comum' : 'volumoso');"
+  },
+  {
+   "nome": "s5 o produto quebrado decide a rua",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      return [...inteiros].filter((k) => !quebra.has(k)).map((k) => ruasDoSku.get(k));",
+   "para": "      return [...inteiros].map((k) => ruasDoSku.get(k));"
+  },
+  {
+   "nome": "s6 a planta que não lê não pára",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (def !== true && def !== false) return { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a onda não sai; chame o suporte' };\n",
+   "para": ""
+  },
+  {
+   "nome": "s7 a contagem que não lê não pára",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!oe.ok) return { ok: false, erro: oe.erro || 'não consegui ler a contagem do galpão' };\n    const ruasDoSku",
+   "para": "    const ruasDoSku"
+  },
+  {
+   "nome": "s8 a fila na ordem dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const ids = ONDA.ordenarPorRuas(cand, Array.isArray(c.ruas) ? c.ruas : null, Math.max(20, c.caixas * 4));",
+   "para": "const ids = cand.map((x) => x.id);"
+  },
+  {
+   "nome": "s9 a ordem sem as ruas do carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ONDA.ordenarPorRuas(cand, Array.isArray(c.ruas) ? c.ruas : null,",
+   "para": "ONDA.ordenarPorRuas(cand, null,"
+  },
+  {
+   "nome": "s10 ordena só o primeiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.max(20, c.caixas * 4));",
+   "para": "1);"
+  },
+  {
+   "nome": "s11 o que recusou o que volta não tenta de novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (voltam) { voltam = false; vez.splice(i + 1, 0, ...deNovo.splice(0)); }",
+   "para": "        if (voltam) voltam = false;"
+  },
+  {
+   "nome": "s12 o que volta recusado pára a onda",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (r.st === 409 && voltam && !r.em_uso) { if (!recusou) recusou = r; deNovo.push(c); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "s13 nenhum aceita o que volta: outra mensagem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (recusou) return recusou;\n",
+   "para": ""
+  },
+  {
+   "nome": "s14 os de volumosos antes dos comuns",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const vez = livres.filter((c) => c.volumosos !== true).concat(livres.filter((c) => c.volumosos === true)), deNovo = [];",
+   "para": "const vez = livres.slice(), deNovo = [];"
+  },
+  {
+   "nome": "s15 a resposta não diz os de volumosos",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "listas.push(r.lista); if (c.volumosos === true) volumosos.push(c.numero);",
+   "para": "listas.push(r.lista);"
+  },
+  {
+   "nome": "s16 o fora do carrinho não é marcado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      !car && o && o.foraDoCarrinho === true ? { fora_do_carrinho: true } : {},",
+   "para": "      {},"
+  },
+  {
+   "nome": "s17 sem a lista fora do carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (foraPed.length) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "s18 sem carrinho livre: a mensagem genérica",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!livres.length) return { ok: false, vazio: true, esperam,",
+   "para": "    if (false) return { ok: false, vazio: true, esperam,"
+  },
+  {
+   "nome": "s19 o pedido duas vezes passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const rep = repetido(pedidos); if (rep) return rep;\n    const cad",
+   "para": "    const cad"
+  },
+  {
+   "nome": "s20 sem carrinho cadastrado: segue",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!cad.length) return { ok: false, erro: 'nenhum 🛒 carrinho cadastrado — crie a lista sem carrinho' };\n",
+   "para": ""
+  },
+  {
+   "nome": "s21 quem já está em lista volta pra fila",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const fila = pedidos.filter((p) => p && p.id != null && idDe(p) && !ocupados.has(idDe(p)));\n    /* as ruas em que",
+   "para": "    const fila = pedidos.filter((p) => p && p.id != null && idDe(p));\n    /* as ruas em que"
+  },
+  {
+   "nome": "s22 a classe sem as ruas (o grande de outra rua espera pra sempre)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "cs.some((c) => ONDA.cabeNoCarrinho(t, medidasDe(c)) && nasRuas(c));",
+   "para": "cs.some((c) => ONDA.cabeNoCarrinho(t, medidasDe(c)));"
+  },
+  {
+   "nome": "r1 a planta que não lê não pára a rota",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "['/separar-criar', '/separar-onda', '/separar-bipar',",
+   "para": "['/separar-criar', '/separar-bipar',"
+  },
+  {
+   "nome": "r2 desligado: cria mesmo assim",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!cf.config.carrinho) { json(res, 409, { ok: false, desligado: true, erro: 'o 🛒 carrinho de picking está desligado nas ⚙️ Configurações do WMS — crie a lista sem carrinho' }); return true; }\n      const c = CAR.listar();\n      if (!c.ok) { json(res, 500, { ok: false, erro: c.erro }); return true; }\n      const fh",
+   "para": "      const c = CAR.listar();\n      if (!c.ok) { json(res, 500, { ok: false, erro: c.erro }); return true; }\n      const fh"
+  },
+  {
+   "nome": "r3 a vizinha que não responde: cria mesmo assim",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (!v.ok) { json(res, 409, { ok: false, erro: 'não deu pra conferir os carrinhos em uso na '",
+   "para": "      if (false) { json(res, 409, { ok: false, erro: 'não deu pra conferir os carrinhos em uso na '"
+  },
+  {
+   "nome": "r4 os carrinhos da vizinha não vão",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "emUsoFora: Object.keys(v.em_uso || {}) });",
+   "para": "emUsoFora: [] });"
+  },
+  {
+   "nome": "r5 as listas inteiras na resposta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (r.ok) { r.listas = r.listas.map(leve); if (r.fora) r.fora = leve(r.fora); }",
+   "para": ""
+  },
+  {
+   "nome": "r6 a lista leve sem o fora do carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    fora_do_carrinho: l.fora_do_carrinho === true,",
+   "para": ""
+  },
+  {
+   "nome": "h1 o botão não aparece",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('btOnda').hidden = !carrinhosHoje.length;",
+   "para": ""
+  },
+  {
+   "nome": "h2 o toque não cria a onda",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  else if (a === 'onda') criarOnda();\n",
+   "para": ""
+  },
+  {
+   "nome": "h3 a tela não diz o de volumosos",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(vol.has(String(l.carrinho)) ? ' (volumosos)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h4 a tela não diz o fora do carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    (r.fora ? ' · ' +",
+   "para": "    (false ? ' · ' +"
+  },
+  {
+   "nome": "h5 a tela não diz quantos esperam",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "    (r.esperam > 0 ? ' · ' +",
+   "para": "    (false ? ' · ' +"
+  },
+  {
+   "nome": "h6 a tela esconde o erro do meio",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " + (r.erro ? ' Parou no meio: ' + r.erro : '');",
+   "para": ";"
+  },
+  {
+   "nome": "h7 o cabeçalho não diz fora do carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum carrinho)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h8 o cartão não diz fora do carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum)' : '')",
+   "para": "''"
+  }
+ ]
+}

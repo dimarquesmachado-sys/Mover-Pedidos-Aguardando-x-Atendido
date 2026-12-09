@@ -146,7 +146,7 @@
   {
    "nome": "w24 só a consulta para com a planta que não lê",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "['/separar-criar', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes', '/separar-caixa', '/separar-contar']",
+   "de": "['/separar-criar', '/separar-onda', '/separar-bipar', '/separar-nao-tem', '/separar-posicoes', '/separar-caixa', '/separar-contar']",
    "para": "['/separar-posicoes']"
   },
   {
