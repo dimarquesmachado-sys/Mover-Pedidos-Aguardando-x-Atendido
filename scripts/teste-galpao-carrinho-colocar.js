@@ -70,12 +70,12 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
   assert.deepStrictEqual([r.st, r.errada, r.erro], [400, true, 'a caixa 01 é do pedido N101, que não leva mais P1 — confira a caixa (nada foi posto)']);
   r = ok(pos({ sku: 'P1', caixa: 'CAR-1-02' }));
   assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P1').a_colocar, r.lista.estado], [1, 0, 'aberta'], 'o P2 ainda falta pegar');
-  /* só o que está na mão: pegou 1 de P2, a caixa 03 (que leva 2) recebe 1 */
-  ok(s.bipar({ id: L.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0002', quem: 'ana', agora: agora() }));
-  r = ok(pos({ sku: 'P2', caixa: 'CAR-1-03' }));
-  assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').caixas.map((c) => c.falta), linha(r.lista, 'P2').a_colocar], [1, [1, 1], 0]);
+  /* só o que está na mão: pegou 1 de P2 — vai pra 1ª caixa que leva (02, do 102); a 03 (que leva 2) espera a próxima peça */
+  r = ok(s.bipar({ id: L.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0002', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(linha(r.lista, 'P2').vai, [{ caixa: 'CAR-1-02', numero: 'N102', q: 1 }]);
+  r = ok(pos({ sku: 'P2', caixa: 'CAR-1-02' }));
+  assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').caixas.map((c) => c.falta), linha(r.lista, 'P2').a_colocar], [1, [0, 2], 0]);
   ok(s.bipar({ id: L.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 2, envio: 'bip-col-0003', quem: 'ana', agora: agora() }));
-  ok(pos({ sku: 'P2', caixa: 'CAR-1-02' }));
   /* a última: a lista fecha (tudo pego e posto) e solta o carrinho */
   r = ok(pos({ sku: 'P2', caixa: 'CAR-1-03' }));
   assert.deepStrictEqual([r.lista.estado, r.lista.a_colocar, s.carrinhosEmUso().em_uso], ['concluida', 0, {}]);
@@ -91,6 +91,44 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
   ok(s.bipar({ id: LB.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0005', quem: 'ana', agora: agora() }));
   r = ok(s.colocar({ id: LB.id, sku: 'P1', caixa: 'CAR-2-01', envio: env(), quem: 'ana', agora: agora() }));
   assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [2, 'concluida']);
+  /* (Codex #1199) O PEDIDO QUE CRESCEU com a lista de antes aberta: a diferença posta primeiro (na lista dela) não trava a de antes —
+     e a caixa do pedido, em cada lista, recebe só o que AQUELA lista traz pra ele (o B não fica sem a peça dele) */
+  { const L1 = ok(s.criarLista({ pedidos: [ped('601', [{ sku: 'P1', qtd: 1 }]), ped('602', [{ sku: 'P1', qtd: 1 }])], carrinho: { numero: 4, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    const L2 = ok(s.criarLista({ pedidos: [ped('601', [{ sku: 'P1', qtd: 2 }])], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(L2.pedidos.map((p) => [p.id, p.caixa, !!p.mudou]), [['601', 'CAR-5-01', true]], 'a diferença numa lista nova');
+    /* a de antes primeiro: 1 pra cada (o 601 leva 2 no todo, mas esta lista só traz 1 pra ele — a outra é da do 602) */
+    r = ok(s.bipar({ id: L1.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0202', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(linha(r.lista, 'P1').vai, [{ caixa: 'CAR-4-01', numero: 'N601', q: 1 }, { caixa: 'CAR-4-02', numero: 'N602', q: 1 }], 'a de antes: 1 pra cada (o 601 não leva a do 602)');
+    r = ok(s.colocar({ id: L1.id, sku: 'P1', caixa: 'CAR-4-01', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P1').a_colocar], [1, 1], 'o 601 recebe só a dele');
+    r = ok(s.colocar({ id: L1.id, sku: 'P1', caixa: 'CAR-4-02', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [1, 'concluida']);
+    ok(s.bipar({ id: L2.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0201', quem: 'ana', agora: agora() }));
+    r = ok(s.colocar({ id: L2.id, sku: 'P1', caixa: 'CAR-5-01', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [1, 'concluida'], 'a diferença na caixa dela'); }
+  /* (Codex #1199) e a DIFERENÇA POSTA PRIMEIRO (na lista dela) não trava a de antes: a peça dela ainda vai pra caixa do pedido */
+  { const L1 = ok(s.criarLista({ pedidos: [ped('611', [{ sku: 'P1', qtd: 1 }])], carrinho: { numero: 4, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    const L2 = ok(s.criarLista({ pedidos: [ped('611', [{ sku: 'P1', qtd: 2 }])], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    ok(s.bipar({ id: L2.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0211', quem: 'ana', agora: agora() }));
+    assert.strictEqual(ok(s.colocar({ id: L2.id, sku: 'P1', caixa: 'CAR-5-01', envio: env(), quem: 'ana', agora: agora() })).lista.estado, 'concluida');
+    ok(s.bipar({ id: L1.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0212', quem: 'ana', agora: agora() }));
+    r = ok(s.colocar({ id: L1.id, sku: 'P1', caixa: 'CAR-4-01', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [1, 'concluida'], 'a de antes recebe a dela (não fica "não leva mais")'); }
+  /* (Codex #1199) A CAIXA RECEBE O QUE A TELA MOSTROU, na ordem que for bipada: dois pedidos de 2, 3 na mão → 01 ← 2 e 02 ← 1; bipar a
+     02 primeiro põe 1 (não 2). E a caixa que a tela não mostrou agora (as da mão vão pras de antes): recusada */
+  { const L3 = ok(s.criarLista({ pedidos: [ped('701', [{ sku: 'P2', qtd: 2 }]), ped('702', [{ sku: 'P2', qtd: 2 }])], carrinho: { numero: 6, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    r = ok(s.bipar({ id: L3.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 2, envio: 'bip-col-0301', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(linha(r.lista, 'P2').vai, [{ caixa: 'CAR-6-01', numero: 'N701', q: 2 }]);
+    r = s.colocar({ id: L3.id, sku: 'P2', caixa: 'CAR-6-02', envio: env(), quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([r.st, r.erro], [400, 'a caixa 02 não recebe nada agora — as peças na mão vão pra caixa 01 (nada foi posto)']);
+    r = ok(s.bipar({ id: L3.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0302', quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(linha(r.lista, 'P2').vai, [{ caixa: 'CAR-6-01', numero: 'N701', q: 2 }, { caixa: 'CAR-6-02', numero: 'N702', q: 1 }]);
+    r = ok(s.colocar({ id: L3.id, sku: 'P2', caixa: 'CAR-6-02', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').vai], [1, [{ caixa: 'CAR-6-01', numero: 'N701', q: 2 }]], 'a 02 primeiro: o que a tela mostrou pra ela (1)');
+    r = ok(s.colocar({ id: L3.id, sku: 'P2', caixa: 'CAR-6-01', envio: env(), quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').a_colocar], [2, 0]);
+    assert.ok(!('leva' in linha(r.lista, 'P2')), 'o `leva` é de dentro');
+    ok(s.encerrar({ id: L3.id, quem: 'ana', agora: agora() })); }
   /* a lista SEM carrinho: não tem caixa (e fecha como antes, sem pôr nada) */
   const LS = ok(s.criarLista({ pedidos: [ped('301', [{ sku: 'P2', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual(['caixas' in linha(LS, 'P2'), 'a_colocar' in LS], [false, false]);

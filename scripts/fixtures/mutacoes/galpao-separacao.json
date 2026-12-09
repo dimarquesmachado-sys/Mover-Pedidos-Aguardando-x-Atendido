@@ -464,14 +464,14 @@
   {
    "nome": "i10 a lista não guarda de quem é cada peça",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (q > 0) doPedido(ln, idDe(p), q);\n",
-   "para": ""
+   "de": "      if (q > 0) { doPedido(ln, idDe(p), q); levar(ln, idDe(p), q); }\n",
+   "para": "      if (q > 0) { levar(ln, idDe(p), q); }\n"
   },
   {
    "nome": "i11 a corrente esquece de quem veio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      for (const id of Object.keys(x.de)) precisaoInteira(ln, id, x.de[id]);\n",
-   "para": ""
+   "de": "      for (const id of Object.keys(x.de)) { precisaoInteira(ln, id, x.de[id]); levar(ln, id, x.de[id], true); }\n",
+   "para": "      for (const id of Object.keys(x.de)) { levar(ln, id, x.de[id], true); }\n"
   },
   {
    "nome": "i12 a lista de antes desta versão não devolve",
@@ -482,8 +482,8 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      delete ln.colocados;\n      delete ln.por_pedido;\n",
-   "para": "      delete ln.colocados;\n"
+   "de": "      delete ln.colocados; delete ln.leva;\n      delete ln.por_pedido;\n",
+   "para": "      delete ln.colocados; delete ln.leva;\n"
   },
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",

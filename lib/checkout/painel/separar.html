@@ -758,8 +758,8 @@ function mostrarLista(l, aviso){
 }
 
 /* ═══ O 🛒 CARRINHO (08/12, passo 7c — o dono escolheu: o estoquista bipa a caixa DEPOIS do produto; a caixa errada é recusada) ═══
-   A lista com carrinho diz, em cada produto, o que foi pego e espera caixa (`a_colocar`) e as caixas dos pedidos que o levam
-   (`caixas`: a caixa, o número, quanto ainda vai pra ela). Com peça na mão, a tela fica nisso: pra qual caixa vai e quantas — a
+   A lista com carrinho diz, em cada produto, o que foi pego e espera caixa (`a_colocar`) e pra qual caixa vai (`vai`: a caixa, o
+   número, quantas — Codex #1199: é o que o bipe da caixa põe, na ordem que for bipada). Com peça na mão, a tela fica nisso: pra qual caixa vai e quantas — a
    posição e o produto esperam (a 📦 caixa master aberta vem antes: ela é na posição). A quantidade é a lista que diz: a pessoa só
    bipa a caixa. Sem resposta, o bipe da mesma caixa vai IGUAL de novo (o mesmo envio: não põe duas vezes) */
 let col = null;   /* { envio, mandado } — o bipe da caixa que está indo */
@@ -771,13 +771,6 @@ function fecharColocarTela(){
   $('colocar').hidden = true; $('fCaixa').value = '';
   $('campoPos').hidden = false;
 }
-/* pra qual caixa vai o que está na mão: as caixas na ordem, cada uma com o que o pedido dela ainda leva (até acabar o da mão) */
-function destinosDe(ln){
-  let resto = ln.a_colocar;
-  const r = [];
-  for (const c of ln.caixas || []) { if (resto <= 0) break; const q = Math.min(Number(c.falta) || 0, resto); if (q > 0) { r.push({ caixa: c.caixa, numero: c.numero, q }); resto -= q; } }
-  return r;
-}
 function mostrarColocar(){
   const ln = colocarPendente();
   if (!ln) { fecharColocarTela(); return false; }
@@ -785,8 +778,11 @@ function mostrarColocar(){
   $('aqui').hidden = true; campoDoProduto(false); $('pergunta').hidden = true; $('campoPos').hidden = true;
   $('colTit').innerHTML = '🛒 Ponha nas caixas do carrinho ' + listaAtual.carrinho.numero + ': <b>' + ln.a_colocar + '</b> × ' + esc(ln.sku) +
     '<div class="cx-sku">' + esc(ln.descricao || '') + '</div>';
-  $('colCaixas').innerHTML = destinosDe(ln).map((x) => '<div class="col-cx"><b>📦 ' + esc(String(x.caixa).slice(-2)) + '</b><span>← ' + x.q + (x.q === 1 ? ' peça' : ' peças') +
-    ' · <span class="nw">pedido ' + esc(x.numero) + '</span></span></div>').join('');
+  /* (Codex #1199) pra qual caixa vai o que está na mão: o que o servidor diz (`vai`) — e o bipe da caixa põe exatamente isso */
+  const vai = Array.isArray(ln.vai) ? ln.vai : [];
+  $('colCaixas').innerHTML = vai.length ? vai.map((x) => '<div class="col-cx"><b>📦 ' + esc(String(x.caixa).slice(-2)) + '</b><span>← ' + x.q + (x.q === 1 ? ' peça' : ' peças') +
+    ' · <span class="nw">pedido ' + esc(x.numero) + '</span></span></div>').join('')
+    : '<div class="cx-q">Nenhuma caixa espera essas peças — devolva na posição e ⏹ Encerre a lista (o que faltar volta na próxima).</div>';
   $('bipe').setAttribute('data-vez', 'carrinho');
   $('colocar').hidden = false;
   $('fCaixa').focus();

@@ -1474,7 +1474,10 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const cxs = { P1: [{ caixa: 'CAR-1-01', numero: '501', falta: 2 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }], P2: [{ caixa: 'CAR-1-02', numero: '502', falta: 2 }] };
     const LK = (mao, o) => { const b = LISTA({ id: 'LK', carrinho: { numero: 1, caixas: 2 },
       pedidos: [{ id: '9001', numero: '501', marketplace: 'ml', caixa: 'CAR-1-01' }, { id: '9002', numero: '502', marketplace: 'ml', caixa: 'CAR-1-02' }] });
-      b.linhas = b.linhas.map((ln) => Object.assign({}, ln, ln.chave === 'P3' ? {} : { caixas: (mao[ln.chave + '_cx'] || cxs[ln.chave]), a_colocar: mao[ln.chave] || 0 }));
+      /* (o `vai` do servidor: as caixas na ordem, cada uma com o que o pedido ainda leva, até acabar o da mão) */
+      const vaiDe = (cx, n) => { let r = n; return cx.map((c) => { const q = Math.min(c.falta, r); r -= q; return { caixa: c.caixa, numero: c.numero, q }; }).filter((x) => x.q > 0); };
+      b.linhas = b.linhas.map((ln) => Object.assign({}, ln, ln.chave === 'P3' ? {} : { caixas: (mao[ln.chave + '_cx'] || cxs[ln.chave]), a_colocar: mao[ln.chave] || 0,
+        vai: mao[ln.chave + '_vai'] || vaiDe(mao[ln.chave + '_cx'] || cxs[ln.chave], mao[ln.chave] || 0) }));
       b.a_colocar = (mao.P1 || 0) + (mao.P2 || 0);
       return Object.assign(semExtras(b), o || {}); };
     let atual = LK({}), colocar = null;
@@ -1521,6 +1524,12 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 01</b><span>← 2 peças · <span class="nw">pedido 501</span></span></div><div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>');
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 1, P1_cx: [{ caixa: 'CAR-1-01', numero: '501', falta: 0 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }] })) + ')', k.caixa);
     assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>', 'a caixa que já tem tudo não aparece');
+    /* (Codex #1199) a tela mostra o `vai` do servidor (não refaz a conta); nenhuma caixa espera: o que fazer */
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 2, P1_vai: [{ caixa: 'CAR-1-02', numero: '502', q: 2 }] })) + ')', k.caixa);
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 2 peças · <span class="nw">pedido 502</span></span></div>');
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 2, P1_vai: [] })) + ')', k.caixa);
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="cx-q">Nenhuma caixa espera essas peças — devolva na posição e ⏹ Encerre a lista (o que faltar volta na próxima).</div>');
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 1, P1_cx: [{ caixa: 'CAR-1-01', numero: '501', falta: 0 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }] })) + ')', k.caixa);
     assert.strictEqual(k.el('colTit').innerHTML.slice(0, 50), '🛒 Ponha nas caixas do carrinho 1: <b>1</b> × P1<d');
     k.enter('fPos', 'A-01-01-01'); await folga();
     assert.strictEqual(k.el('msgBipe').textContent, '⚠️ Antes de seguir: ponha nas caixas a peça de P1 que está na mão');

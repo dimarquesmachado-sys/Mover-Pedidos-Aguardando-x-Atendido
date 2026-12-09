@@ -34,7 +34,7 @@
   {
    "nome": "c5 o posto não desconta o que o pedido leva",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "posto += Number(y.postos[pid]) || 0;",
+   "de": "posto += (y.postos && Number(y.postos[pid])) || 0;",
    "para": "posto += 0;"
   },
   {
@@ -46,14 +46,38 @@
   {
    "nome": "c9 vai mais do que o pedido leva",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "q = Math.min(faltaPor(d, ln, pid), resto);",
-   "para": "q = resto;"
+   "de": "const q = Math.min(faltaPor(d, ln, idDe(p)), resto);",
+   "para": "const q = resto;"
   },
   {
-   "nome": "c10 vai mais do que está na mão",
+   "nome": "c10 a caixa recebe o que o pedido leva no todo, não o desta lista (Codex #1199)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "q = Math.min(faltaPor(d, ln, pid), resto);",
-   "para": "q = faltaPor(d, ln, pid);"
+   "de": "return Math.max(0, Math.min(prec - posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
+   "para": "return Math.max(0, prec - posto);"
+  },
+  {
+   "nome": "c10b o que foi posto nas outras listas não conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return Math.max(0, Math.min(prec - posto, leva - ((ln.postos && Number(ln.postos[pid])) || 0)));",
+   "para": "return Math.max(0, leva - ((ln.postos && Number(ln.postos[pid])) || 0));"
+  },
+  {
+   "nome": "c21 a caixa bipada recebe o que ela quiser, não o que a tela mostrou (Codex #1199)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "x = vai.find((y) => y.pedido === pid), q = x ? x.q : 0;",
+   "para": "x = vai.find((y) => y.pedido === pid), q = Math.min(faltaPor(d, ln, pid), resto);"
+  },
+  {
+   "nome": "c23 a tela sem o pra onde vai",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ln.vai = destinosDe(dd, r, ln).map(",
+   "para": "ln.vai = [].map("
+  },
+  {
+   "nome": "c25 a caixa que espera a próxima peça vira errada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!q && faltaPor(d, ln, pid) > 0) return",
+   "para": "if (false) return"
   },
   {
    "nome": "c11 a caixa do pedido que não leva passa",
@@ -106,8 +130,14 @@
   {
    "nome": "c19 os envios saem no resumo",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      delete ln.colocados;\n",
-   "para": ""
+   "de": "delete ln.colocados; delete ln.leva;",
+   "para": "delete ln.leva;"
+  },
+  {
+   "nome": "c24 o leva sai no resumo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete ln.colocados; delete ln.leva;",
+   "para": "delete ln.colocados;"
   },
   {
    "nome": "c20 a lista sem o que espera caixa",
@@ -158,10 +188,16 @@
    "para": ""
   },
   {
-   "nome": "h6 a caixa recebe tudo da mão",
+   "nome": "h6 a tela refaz a conta em vez do que o servidor diz",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "const q = Math.min(Number(c.falta) || 0, resto);",
-   "para": "const q = resto;"
+   "de": "const vai = Array.isArray(ln.vai) ? ln.vai : [];",
+   "para": "const vai = (ln.caixas || []).map((c) => ({ caixa: c.caixa, numero: c.numero, q: c.falta }));"
+  },
+  {
+   "nome": "h15 nenhuma caixa espera, sem dizer o que fazer",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"cx-q\">Nenhuma caixa espera essas peças",
+   "para": "'<div class=\"cx-q\">Sem caixa"
   },
   {
    "nome": "h7 sem resposta, outro envio",
