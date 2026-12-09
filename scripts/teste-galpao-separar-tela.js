@@ -18,6 +18,8 @@
    X. (06/12, b3 2ª parte) a 📦 caixa aberta pela lista: o passo que segura a tela (quantas tinha — só esta ou todas da posição —,
       as que sobraram pra posição das soltas, bipada; sem sobra, o Pronto), o mesmo envio sem resposta, e a trava (outra
       posição, o ← Listas e o voltar do celular não vão; recarregar não solta);
+   R. (08/12, passo 7c) pôr na caixa do carrinho: as caixas de cada peça na mão, a posição e o produto esperando, a caixa errada, o
+      mesmo bipe sem resposta, a lista que fecha;
    Q. (08/12, passo 7b) o 🛒 carrinho ao criar a lista (o em uso não se escolhe, com ele não se divide, o rodapé com as caixas);
    K. (07/12) o fora do WMS: o 📍 Contar e separar (a etiqueta da posição, quantas tem ali, a posição com outra pessoa, a lista
       mudou, sem resposta) e a tela indo pra posição contada; o que falta contar nas listas, nas partes e no fim da posição. */
@@ -1466,6 +1468,69 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* a lista sem carrinho: o rodapé de sempre */
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', q.caixa);
     assert.strictEqual(q.el('listaPedidos').textContent, 'Pedidos desta lista (2): 501, 502'); }
+
+  /* ═══ R — (08/12, passo 7c) PÔR NA CAIXA DO 🛒 CARRINHO: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o
+     estoquista bipa a caixa; até pôr tudo, a posição e o produto esperam; a errada é recusada; sem resposta, o mesmo bipe vai igual ═══ */
+  { const cxs = { P1: [{ caixa: 'CAR-1-01', numero: '501', falta: 2 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }], P2: [{ caixa: 'CAR-1-02', numero: '502', falta: 2 }] };
+    const LK = (mao, o) => { const b = LISTA({ id: 'LK', carrinho: { numero: 1, caixas: 2 },
+      pedidos: [{ id: '9001', numero: '501', marketplace: 'ml', caixa: 'CAR-1-01' }, { id: '9002', numero: '502', marketplace: 'ml', caixa: 'CAR-1-02' }] });
+      b.linhas = b.linhas.map((ln) => Object.assign({}, ln, ln.chave === 'P3' ? {} : { caixas: (mao[ln.chave + '_cx'] || cxs[ln.chave]), a_colocar: mao[ln.chave] || 0 }));
+      b.a_colocar = (mao.P1 || 0) + (mao.P2 || 0);
+      return Object.assign(semExtras(b), o || {}); };
+    let atual = LK({}), colocar = null;
+    const k = montar({ hash: '#lista=LK', rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-carrinhos': () => ({ ok: true, carrinhos: [] }),
+      '/separar-lista': () => ({ ok: true, lista: atual }), '/localizacao-ver': ver, '/separar-colocar': (p) => colocar(p),
+      '/separar-bipar': () => { atual = LK({ P2: 2 }, { linhas: LK({ P2: 2 }).linhas.map((ln) => (ln.chave === 'P2' ? Object.assign({}, ln, { pegar: [pos('A-01-01-01', 2, 2)] }) : ln)) }); return { ok: true, separado: 2, lista: atual }; } } });
+    await folga();
+    assert.deepStrictEqual([k.el('colocar').hidden, k.el('campoPos').hidden], [true, false], 'nada na mão: o bipe de sempre');
+    /* o produto todo bipado sai da posição: a tela vai pras caixas */
+    k.enter('fPos', 'A-01-01-01'); await folga();
+    k.enter('fProd', 'P2'); k.enter('fProd', 'P2'); await folga();
+    assert.strictEqual(k.el('msgBipe').textContent, '✓ Separou 2 × P2 de A-01-01-01 · agora ponha nas caixas do 🛒 carrinho');
+    assert.deepStrictEqual([k.el('colocar').hidden, k.el('campoPos').hidden, k.el('aqui').hidden, k.el('campoProd').hidden], [false, true, true, true], 'as caixas no lugar da posição e do produto');
+    assert.strictEqual(k.el('colTit').innerHTML, '🛒 Ponha nas caixas do carrinho 1: <b>2</b> × P2<div class="cx-sku">Disco &lt;b&gt;</div>');
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 2 peças · <span class="nw">pedido 502</span></span></div>');
+    /* com peça na mão, a posição e o produto esperam */
+    const n0 = k.pedidos.length;
+    k.enter('fPos', 'B-01-01-01'); await folga();
+    k.enter('fProd', 'P1'); await folga();
+    assert.deepStrictEqual([k.pedidos.length - n0, k.el('msgBipe').textContent], [0, '⚠️ Antes de seguir: ponha nas caixas as 2 peças de P2 que estão na mão'], 'nada foi pro servidor');
+    assert.strictEqual(typeof k.el('fCaixa').ouvintes.keydown, 'function', 'o campo da caixa tem quem ouve o Enter');
+    /* a caixa errada: o servidor recusa, nada posto, a tela continua nas caixas */
+    colocar = () => ({ _st: 400, ok: false, errada: true, erro: 'a caixa 01 é do pedido 501, que não leva P2 — confira a caixa (nada foi posto)' });
+    k.enter('fCaixa', 'CAR-1-01'); await folga();
+    const c1 = k.pedidos[k.pedidos.length - 1];
+    assert.deepStrictEqual([c1.caminho, c1.corpo.id, c1.corpo.sku, c1.corpo.caixa, /^col-[a-z0-9]+-[a-z0-9]+$/.test(c1.corpo.envio)], ['/separar-colocar', 'LK', 'P2', 'CAR-1-01', true]);
+    assert.deepStrictEqual([k.el('msgBipe').textContent, k.el('colocar').hidden], ['⚠️ a caixa 01 é do pedido 501, que não leva P2 — confira a caixa (nada foi posto)', false]);
+    /* sem resposta: o mesmo bipe vai IGUAL (o mesmo envio); outra caixa é outro */
+    colocar = () => 'sem-rede';
+    k.enter('fCaixa', 'car-1-02'); await folga();
+    const e1 = k.pedidos[k.pedidos.length - 1].corpo.envio;
+    assert.ok(e1 !== c1.corpo.envio && /Não deu pra saber se pôs na caixa \(.*\) — bipe a mesma caixa de novo: não põe duas vezes/.test(k.el('msgBipe').textContent), k.el('msgBipe').textContent);
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    assert.strictEqual(k.pedidos[k.pedidos.length - 1].corpo.envio, e1, 'a mesma caixa: o mesmo envio');
+    k.enter('fCaixa', 'CAR-1-01'); await folga();
+    assert.notStrictEqual(k.pedidos[k.pedidos.length - 1].corpo.envio, e1, 'outra caixa: outro envio');
+    /* pôs: a tela volta pro bipe (a posição continua — o resto dela) */
+    colocar = () => { atual = LK({}, { linhas: atual.linhas.map((ln) => Object.assign({}, ln, { a_colocar: 0 })), a_colocar: 0 }); return { ok: true, colocou: { caixa: 'CAR-1-02', pedido: '9002', numero: '502', qtd: 2 }, lista: atual }; };
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    assert.deepStrictEqual([k.el('msgBipe').textContent, k.el('colocar').hidden, k.el('campoPos').hidden, vm.runInContext('posAtual', k.caixa)],
+      ['✓ 2 × P2 na caixa 02 (pedido 502)', true, false, 'A-01-01-01'], 'pôs: o bipe volta, na mesma posição');
+    /* duas caixas pro que está na mão (01 leva 2, 02 leva 1), e a que leva menos que o da mão */
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 3 })) + ')', k.caixa);
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 01</b><span>← 2 peças · <span class="nw">pedido 501</span></span></div><div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>');
+    vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 1, P1_cx: [{ caixa: 'CAR-1-01', numero: '501', falta: 0 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }] })) + ')', k.caixa);
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>', 'a caixa que já tem tudo não aparece');
+    assert.strictEqual(k.el('colTit').innerHTML.slice(0, 50), '🛒 Ponha nas caixas do carrinho 1: <b>1</b> × P1<d');
+    k.enter('fPos', 'A-01-01-01'); await folga();
+    assert.strictEqual(k.el('msgBipe').textContent, '⚠️ Antes de seguir: ponha nas caixas a peça de P1 que está na mão');
+    /* a última peça: a lista fecha (o aviso de concluída) */
+    colocar = () => ({ ok: true, colocou: { caixa: 'CAR-1-02', pedido: '9002', numero: '502', qtd: 1 }, lista: LK({}, { estado: 'concluida', aberta: false, a_pegar: 0 }) });
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    assert.deepStrictEqual([k.el('concluida').hidden, k.el('msgBipe').textContent, k.el('colocar').hidden], [false, '✓ 1 × P1 na caixa 02 (pedido 502)', true], 'a lista concluída');
+    /* a lista sem carrinho não tem nada disso (mesmo com a_colocar vindo) */
+    vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ linhas: LISTA().linhas.map((ln) => Object.assign({}, ln, { a_colocar: 2 })) })) + ')', k.caixa);
+    assert.strictEqual(k.el('colocar').hidden, true); }
 
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=, a concluída em verde), o bipe (a posição pelo servidor, cada peça bipada pelo SKU/EAN — a 📦 caixa pelas peças por caixa —, o "k/N" e o ×N como no checkout (todo bipado e sem a confirmação em laranja, com o ↻ Enviar de novo; o verde só no confirmado), a peça saindo no último bipe, o mesmo código sem resposta pelo ↻ Enviar de novo, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída com o aviso e o OK, o produto todo tirado em verde, os campos sem o teclado do celular), não tem aqui (com os bipados saindo antes), encerrar, cancelar, a sessão que caiu; o botão no painel; a 📦 caixa aberta (quantas tinha — só esta ou todas —, as soltas bipadas, o Pronto sem sobra, o mesmo envio sem resposta, a trava)');

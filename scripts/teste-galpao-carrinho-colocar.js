@@ -1,0 +1,135 @@
+'use strict';
+/* 08/12 — PÔR NA CAIXA DO 🛒 CARRINHO (passo 7c do WMS — docs/NORTE-WMS.md). O dono escolheu (08/12): o estoquista bipa a caixa
+   DEPOIS do produto, e a caixa errada é recusada. Prova, com as peças de produção (arquivos temporários):
+     A  a peça (lib/galpao-separacao › colocar): as caixas de cada produto na lista (a caixa, o número, quanto ainda vai pra ela) e
+        o que foi pego e espera caixa; a quantidade que vai é a que o pedido ainda leva (até o que está na mão); a caixa errada —
+        que não é de caixa, de outro carrinho, sem pedido, do pedido que não leva (mais) o produto — é recusada e nada é posto;
+        o bipe lido sem o zero; a repetição; a lista com carrinho só fecha com tudo posto; o que voltou de uma encerrada já foi,
+        em parte, pra caixa de lá (conta); a lista sem carrinho; o arquivo que não lê e o que não grava
+     B  a rota (lib/checkout/rotas-galpao-separacao › /separar-colocar) */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-car-colocar-'));
+process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json');
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'enderecos.json');
+const GE = require('../lib/galpao-estoque');
+const GS = require('../lib/galpao-separacao');
+const RS = require('../lib/checkout/rotas-galpao-separacao');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+let t = Date.UTC(2026, 11, 8, 14, 0, 0);
+const agora = () => (t += 1000);
+const ok = (r, msg) => { assert.ok(r && r.ok, (msg || '') + ' ' + JSON.stringify(r).slice(0, 300)); return r; };
+const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
+let n = 0;
+const env = () => 'col-teste-' + String(++n).padStart(4, '0');
+
+(async () => {
+  /* ═══ A — a peça ═══ */
+  const arqS = path.join(tmp, 'a', 'galpao-separacao.json');
+  const e = GE.criar({ arquivo: path.join(tmp, 'a', 'galpao-estoque.json') }), s = GS.criar({ arquivo: arqS, estoque: e, ehDefeito: () => false });
+  ok(e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 20, quem: 'conta', agora: agora() }));
+  ok(e.definir({ endereco: 'A-01-01-02', sku: 'P2', qtd: 20, quem: 'conta', agora: agora() }));
+  const L = ok(s.criarLista({ pedidos: [ped('101', [{ sku: 'P1', qtd: 2 }]), ped('102', [{ sku: 'P1', qtd: 1 }, { sku: 'P2', qtd: 1 }]), ped('103', [{ sku: 'P2', qtd: 2 }])],
+    carrinho: { numero: 1, caixas: 3 }, quem: 'ana', agora: agora() })).lista;
+  const linha = (l, sku) => l.linhas.find((x) => x.sku === sku);
+  const pos = (o) => s.colocar(Object.assign({ id: L.id, envio: env(), quem: 'ana', agora: agora() }, o));
+  assert.deepStrictEqual([linha(L, 'P1').caixas, linha(L, 'P1').a_colocar, linha(L, 'P2').caixas, L.a_colocar],
+    [[{ caixa: 'CAR-1-01', numero: 'N101', falta: 2 }, { caixa: 'CAR-1-02', numero: 'N102', falta: 1 }], 0, [{ caixa: 'CAR-1-02', numero: 'N102', falta: 1 }, { caixa: 'CAR-1-03', numero: 'N103', falta: 2 }], 0],
+    'cada produto com as caixas dos pedidos que o levam');
+  assert.ok(!('por_pedido' in linha(L, 'P1')) && !('colocados' in linha(L, 'P1')), 'o resumo não leva o que é de dentro');
+  assert.deepStrictEqual(pos({ sku: 'P1', caixa: 'CAR-1-01' }), { ok: false, st: 409, erro: 'nada de P1 separado esperando caixa', lista: s.ver({ id: L.id }).lista }, 'nada pego: nada a pôr');
+  /* pegou 3 de P1: espera caixa (a lista não fecha) */
+  let r = ok(s.bipar({ id: L.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 3, envio: 'bip-col-0001', quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([linha(r.lista, 'P1').a_colocar, r.lista.a_colocar, r.lista.estado], [3, 3, 'aberta']);
+  /* o que é recusado — e nada é posto */
+  const antes = fs.readFileSync(arqS, 'utf8');
+  for (const [o, st, erro] of [
+    [{ envio: 'x' }, 400, 'envio inválido'], [{ id: 'nao-existe' }, 404, 'essa lista de separação não existe (ou já saiu do arquivo)'],
+    [{ sku: 'P9', caixa: 'CAR-1-01' }, 400, 'esse produto não está nesta lista'],
+    [{ sku: 'P1', caixa: 'A-01-01-01' }, 400, 'isso não é a etiqueta de uma caixa do carrinho (ex.: CAR-1-01) — nada foi posto'],
+    [{ sku: 'P1', caixa: '7891234567895' }, 400, 'isso não é a etiqueta de uma caixa do carrinho (ex.: CAR-1-01) — nada foi posto'],
+    [{ sku: 'P1', caixa: 'CAR-2-01' }, 400, 'a caixa CAR-2-01 é do carrinho 2 — esta lista é do carrinho 1 (nada foi posto)'],
+    [{ sku: 'P1', caixa: 'CAR-1-05' }, 400, 'a caixa 05 não tem pedido nesta lista (nada foi posto)'],
+    [{ sku: 'P1', caixa: 'CAR-1-03' }, 400, 'a caixa 03 é do pedido N103, que não leva P1 — confira a caixa (nada foi posto)']]) {
+    const x = pos(o);
+    assert.deepStrictEqual([x.ok, x.st, x.erro], [false, st, erro], JSON.stringify(o));
+  }
+  assert.strictEqual(fs.readFileSync(arqS, 'utf8'), antes, 'nada gravado');
+  /* a certa: vai o que o pedido leva (2), lida sem o zero e em minúscula; a repetição responde o de antes */
+  const e1 = env();
+  r = ok(pos({ sku: 'P1', caixa: ' car-1-1 ', envio: e1 }));
+  assert.deepStrictEqual([r.colocou, linha(r.lista, 'P1').a_colocar, linha(r.lista, 'P1').caixas.map((c) => c.falta), 'repetido' in r], [{ caixa: 'CAR-1-01', pedido: '101', numero: 'N101', qtd: 2 }, 1, [0, 1], false]);
+  assert.ok(!('colocados' in linha(r.lista, 'P1')), 'os envios do pôr na caixa não saem no resumo');
+  r = ok(pos({ sku: 'P1', caixa: 'CAR-1-01', envio: e1 }));
+  assert.deepStrictEqual([r.repetido, r.colocou, linha(r.lista, 'P1').a_colocar], [true, { caixa: 'CAR-1-01', pedido: '101', numero: 'N101', qtd: 2 }, 1], 'a repetição não põe de novo');
+  /* a caixa do pedido que já tem tudo */
+  r = pos({ sku: 'P1', caixa: 'CAR-1-01' });
+  assert.deepStrictEqual([r.st, r.errada, r.erro], [400, true, 'a caixa 01 é do pedido N101, que não leva mais P1 — confira a caixa (nada foi posto)']);
+  r = ok(pos({ sku: 'P1', caixa: 'CAR-1-02' }));
+  assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P1').a_colocar, r.lista.estado], [1, 0, 'aberta'], 'o P2 ainda falta pegar');
+  /* só o que está na mão: pegou 1 de P2, a caixa 03 (que leva 2) recebe 1 */
+  ok(s.bipar({ id: L.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0002', quem: 'ana', agora: agora() }));
+  r = ok(pos({ sku: 'P2', caixa: 'CAR-1-03' }));
+  assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P2').caixas.map((c) => c.falta), linha(r.lista, 'P2').a_colocar], [1, [1, 1], 0]);
+  ok(s.bipar({ id: L.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 2, envio: 'bip-col-0003', quem: 'ana', agora: agora() }));
+  ok(pos({ sku: 'P2', caixa: 'CAR-1-02' }));
+  /* a última: a lista fecha (tudo pego e posto) e solta o carrinho */
+  r = ok(pos({ sku: 'P2', caixa: 'CAR-1-03' }));
+  assert.deepStrictEqual([r.lista.estado, r.lista.a_colocar, s.carrinhosEmUso().em_uso], ['concluida', 0, {}]);
+  r = pos({ sku: 'P2', caixa: 'CAR-1-03' });
+  assert.deepStrictEqual([r.st, r.erro], [409, 'essa lista já foi concluída']);
+  /* o QUE VOLTOU de uma encerrada: o que já foi pra caixa de lá conta (o 201 leva 3; 1 já foi pra caixa da lista de antes) */
+  const LA = ok(s.criarLista({ pedidos: [ped('201', [{ sku: 'P1', qtd: 3 }])], carrinho: { numero: 1, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+  ok(s.bipar({ id: LA.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0004', quem: 'ana', agora: agora() }));
+  ok(s.colocar({ id: LA.id, sku: 'P1', caixa: 'CAR-1-01', envio: env(), quem: 'ana', agora: agora() }));
+  ok(s.encerrar({ id: LA.id, quem: 'ana', agora: agora() }));
+  const LB = ok(s.criarLista({ pedidos: [], pendentes: ['201'], carrinho: { numero: 2, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual([linha(LB, 'P1').qtd, linha(LB, 'P1').caixas], [2, [{ caixa: 'CAR-2-01', numero: 'N201', falta: 2 }]], 'falta 2 (3 menos o 1 que foi pra caixa de lá)');
+  ok(s.bipar({ id: LB.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: 'bip-col-0005', quem: 'ana', agora: agora() }));
+  r = ok(s.colocar({ id: LB.id, sku: 'P1', caixa: 'CAR-2-01', envio: env(), quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [2, 'concluida']);
+  /* a lista SEM carrinho: não tem caixa (e fecha como antes, sem pôr nada) */
+  const LS = ok(s.criarLista({ pedidos: [ped('301', [{ sku: 'P2', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+  assert.deepStrictEqual(['caixas' in linha(LS, 'P2'), 'a_colocar' in LS], [false, false]);
+  assert.deepStrictEqual(s.colocar({ id: LS.id, sku: 'P2', caixa: 'CAR-1-01', envio: env(), quem: 'ana', agora: agora() }), { ok: false, st: 400, erro: 'esta lista não tem carrinho' });
+  assert.strictEqual(ok(s.bipar({ id: LS.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0006', quem: 'ana', agora: agora() })).lista.estado, 'concluida');
+  /* o arquivo que não lê, e o que não grava: nada posto */
+  const LC = ok(s.criarLista({ pedidos: [ped('401', [{ sku: 'P2', qtd: 1 }])], carrinho: { numero: 3, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+  ok(s.bipar({ id: LC.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0007', quem: 'ana', agora: agora() }));
+  { const salvo = fs.readFileSync(arqS, 'utf8'); fs.writeFileSync(arqS, '{torto');
+    r = s.colocar({ id: LC.id, sku: 'P2', caixa: 'CAR-3-01', envio: env(), quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([r.st, r.erro], [500, 'não consegui ler as listas de separação — nada foi mudado']);
+    fs.writeFileSync(arqS, salvo);
+    const tmpDoArq = arqS + '.tmp-' + process.pid; fs.mkdirSync(tmpDoArq);
+    r = s.colocar({ id: LC.id, sku: 'P2', caixa: 'CAR-3-01', envio: env(), quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([r.st, r.erro], [500, 'não consegui gravar a lista de separação']);
+    fs.rmdirSync(tmpDoArq);
+    assert.strictEqual(linha(s.ver({ id: LC.id }).lista, 'P2').a_colocar, 1, 'não gravou: continua na mão'); }
+
+  /* ═══ B — a rota ═══ */
+  const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };
+  const dir = path.join(tmp, 'b');
+  const h = RS.criar({ prefixo: '/g', json, readBody: async (req) => req.corpo, validarSessao: (c) => (c ? { nome: c } : null), CACHE_DIR: dir, empresaId: 'girassol',
+    montarSeparacaoPorPedido: () => ({ ok: true, pedidos: [ped('501', [{ sku: 'P1', qtd: 1 }])] }), depoisDaSeparacao: async () => null, contarNaPosicao: async () => ({ st: 500, corpo: {} }),
+    erroDaPlanta: () => null, ehDefeito: () => false, agora });
+  const pedir = async (method, rota, corpo) => { const res = {}; await h({ headers: { cookie: 'beto' }, corpo }, res, new URL('http://x/g' + rota), method); return res; };
+  ok(GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }).definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 5, quem: 'conta', agora: agora() }));
+  require('../lib/galpao-carrinhos').salvar({ numero: 1, caixas: 2, quem: 'diego' });
+  const lr = await pedir('POST', '/separar-criar', { carrinho: 1 });
+  assert.strictEqual(lr.st, 200, JSON.stringify(lr.corpo));
+  const sb = GS.criar({ arquivo: path.join(dir, 'galpao-separacao.json'), estoque: GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }), ehDefeito: () => false });
+  ok(sb.bipar({ id: lr.corpo.lista.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-col-0101', quem: 'beto', agora: agora() }));
+  r = await pedir('POST', '/separar-colocar', { id: lr.corpo.lista.id, sku: 'P1', caixa: 'CAR-1-02', envio: 'col-rota-0001' });
+  assert.deepStrictEqual([r.st, r.corpo.erro], [400, 'a caixa 02 não tem pedido nesta lista (nada foi posto)']);
+  r = await pedir('POST', '/separar-colocar', { id: lr.corpo.lista.id, sku: 'P1', caixa: 'CAR-1-01' });
+  assert.deepStrictEqual([r.st, r.corpo.erro], [400, 'envio inválido']);
+  r = await pedir('POST', '/separar-colocar', { id: lr.corpo.lista.id, sku: 'P1', caixa: 'CAR-1-01', envio: 'col-rota-0002' });
+  assert.deepStrictEqual([r.st, r.corpo.colocou, r.corpo.lista.estado, 'st' in r.corpo], [200, { caixa: 'CAR-1-01', pedido: '501', numero: 'N501', qtd: 1 }, 'concluida', false]);
+  assert.strictEqual(s.ver({ id: L.id }).lista.linhas.find((x) => x.sku === 'P1').postos['101'], 2, '(o que foi posto fica na linha: postos)');
+
+  _fim = true;
+  console.log('ok — pôr na caixa do 🛒 carrinho: as caixas de cada produto e o que espera caixa; vai o que o pedido ainda leva, até o que está na mão; a caixa errada é recusada (nada posto); a repetição; a lista só fecha com tudo posto; o que voltou de uma encerrada conta o que já foi pra caixa de lá; a rota');
+})().catch((er) => { console.error(er); process.exit(1); });

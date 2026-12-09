@@ -21,8 +21,8 @@
   {
    "nome": "k3 a lista fecha sem o fora do WMS contado",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (l.linhas.every((ln) => !aContar(ln) && ln.pegar.every(",
-   "para": "if (l.linhas.every((ln) => ln.pegar.every("
+   "de": "if (l.linhas.every((ln) => !aContar(ln) && !aColocar(l, ln) && ln.pegar.every(",
+   "para": "if (l.linhas.every((ln) => !aColocar(l, ln) && ln.pegar.every("
   },
   {
    "nome": "k4 a encerrada não devolve o fora do WMS",
@@ -291,8 +291,8 @@
   {
    "nome": "t18 a etiqueta com o teclado do celular",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "semTeclado($('fSolta')); semTeclado($('fContPos'));",
-   "para": "semTeclado($('fSolta'));"
+   "de": "semTeclado($('fCaixa')); semTeclado($('fContPos'));",
+   "para": "semTeclado($('fCaixa'));"
   },
   {
    "nome": "t19 a posição acabou sem dizer que falta contar",

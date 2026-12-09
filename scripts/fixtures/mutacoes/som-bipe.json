@@ -496,8 +496,8 @@
   {
    "nome": "s25 a etiqueta com a lista que fechou, calada",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "caixaPendente()) { mostrarLista(agora); return somBipe(false); }",
-   "para": "caixaPendente()) { mostrarLista(agora); return; }"
+   "de": "colocarPendente()) { mostrarLista(agora); return somBipe(false); }",
+   "para": "colocarPendente()) { mostrarLista(agora); return; }"
   }
  ]
 }

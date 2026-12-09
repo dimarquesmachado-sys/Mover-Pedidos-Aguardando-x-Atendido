@@ -98,8 +98,8 @@
   {
    "nome": "g10 o bipe sem envio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, st: 400, erro: 'envio inválido' };\n",
-   "para": ""
+   "de": "const agora = o && o.agora != null ? o.agora : agoraPadrao(), envio = o && o.envio, q = inteiro(o && o.qtd);\n    if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, st: 400, erro: 'envio inválido' };\n",
+   "para": "const agora = o && o.agora != null ? o.agora : agoraPadrao(), envio = o && o.envio, q = inteiro(o && o.qtd);\n"
   },
   {
    "nome": "g11 bipe novo em lista fechada",
@@ -110,7 +110,7 @@
   {
    "nome": "g12 a lista nunca conclui",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (l.linhas.every((ln) => !aContar(ln) && ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
+   "de": "if (l.linhas.every((ln) => !aContar(ln) && !aColocar(l, ln) && ln.pegar.every((p) => restaDe(p) === 0 && !caixaAbertaDe(p))))",
    "para": "if (false)"
   },
   {
@@ -482,8 +482,8 @@
   {
    "nome": "i13 de quem é cada peça vai pra quem chama",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const ln of r.linhas) {\n      delete ln.por_pedido;\n      contar",
-   "para": "    for (const ln of r.linhas) {\n      contar"
+   "de": "      delete ln.colocados;\n      delete ln.por_pedido;\n",
+   "para": "      delete ln.colocados;\n"
   },
   {
    "nome": "i12 a corrente leva só um pedido da linha (o resto repartido pela ordem — Codex #1152)",

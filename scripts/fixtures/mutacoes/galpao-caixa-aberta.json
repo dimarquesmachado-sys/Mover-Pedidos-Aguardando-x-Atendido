@@ -201,8 +201,8 @@
   {
    "nome": "t1 a caixa aberta não segura a tela",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (caixaPendente()) mostrarCaixa();   /* (06/12: a caixa aberta segura a tela — a posição e o produto esperam) */\n  else { fecharCaixaTela(); if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); } }",
-   "para": "  { fecharCaixaTela(); if (posAtual) mostrarPosicao(); else { limparBipe(); $('fPos').focus(); } }"
+   "de": "  if (caixaPendente()) { fecharColocarTela(); mostrarCaixa(); }   /* (06/12: a caixa aberta segura a tela — a posição e o produto esperam) */\n",
+   "para": "  if (false) { fecharColocarTela(); mostrarCaixa(); }\n"
   },
   {
    "nome": "t2 o ← Listas sai com a caixa aberta",
