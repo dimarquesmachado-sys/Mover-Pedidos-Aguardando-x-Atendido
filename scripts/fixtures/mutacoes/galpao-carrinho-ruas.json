@@ -1,6 +1,6 @@
 {
  "origem": "As ruas do 🛒 carrinho na lista (09/12 — o 3º passo das ONDAS, 2ª parte); o dono: \"acho legal poder cadastrar tb carrinho pra ruas, pois vai q um carrinho é mto grande e nao entre numa rua\"",
- "_nota": "a lista com o carrinho de ruas só manda pegar nelas (criar, o 'não tem aqui', o contado na hora), o pedido com produto só fora delas fica (somando o que a lista já leva, inclusive o que volta; o sem posição não decide), o que volta fora delas não sai, ruas inválidas, as mensagens, a rota e a tela",
+ "_nota": "a lista com o carrinho de ruas só manda pegar nelas (criar, o 'não tem aqui', o contado na hora), o pedido com produto só fora delas fica (somando o que a lista já leva, inclusive o que volta; o sem posição não decide), o que volta fora delas não sai, ruas inválidas, as mensagens, a rota e a tela; o produto que fica quebrado (fracionado) não decide; a contagem se lê só quando o pedido chega a vez, uma vez por produto, e a leitura que falha não deixa a lista sair",
  "testes": [
   "scripts/teste-galpao-carrinho-ruas.js"
  ],
@@ -38,8 +38,8 @@
   {
    "nome": "r6 sem somar o que os de antes já levam",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const x = disp.get(k), u = (usado.get(k) || 0) + q;",
-   "para": "const x = disp.get(k), u = q;"
+   "de": "const u = ((ja && ja.get(k)) || 0) + q;",
+   "para": "const u = q;"
   },
   {
    "nome": "r7 o produto sem posição decide",
@@ -50,8 +50,8 @@
   {
    "nome": "r8 o que volta fora das ruas: cria mesmo assim",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        if (!nasRuas(daVolta)) return { ok: false, st: 409,",
-   "para": "        if (false) return { ok: false, st: 409,"
+   "de": "          return cabe ? null : { ok: false, st: 409,",
+   "para": "          return true ? null : { ok: false, st: 409,"
   },
   {
    "nome": "r9 o que volta não conta no que a lista leva",
@@ -111,6 +111,66 @@
    "nome": "r18 a lista com medida não diz quantos ficaram fora das ruas",
    "arquivo": "lib/galpao-separacao.js",
    "de": "        foraDasRuas.push(...dist.fora);\n",
+   "para": ""
+  },
+  {
+   "nome": "r19 o mesmo pedido com o produto inteiro e quebrado: as ruas decidem pelo inteiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          for (const k of quebra) precisa.delete(k);\n",
+   "para": ""
+  },
+  {
+   "nome": "r20 o que entrou quebrado não tira as posições pros de depois",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "for (const k of quebraDe.get(id) || []) quebrados.add(k); };",
+   "para": "};"
+  },
+  {
+   "nome": "r21 as ruas decidem pelo produto que ficou quebrado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "            if (quebrados.has(k)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "r22 a quantidade zero quebra o produto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!k || k === SEM_SKU || !(bruto > 0)) continue;",
+   "para": "if (!k || k === SEM_SKU) continue;"
+  },
+  {
+   "nome": "r23 o que volta conferido antes da fila (sem saber o que fica quebrado)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        usar(daVolta);\n        conferirVolta = () => {",
+   "para": "        if (!nasRuas(daVolta, null)) return { ok: false, st: 409, erro: \"x\" };\n        usar(daVolta);\n        conferirVolta = () => {"
+  },
+  {
+   "nome": "r24 lê a fila inteira antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        usar(daVolta);\n        conferirVolta = () => {",
+   "para": "        for (const mm of precisaDe.values()) for (const k of mm.keys()) dispDe(k);\n        usar(daVolta);\n        conferirVolta = () => {"
+  },
+  {
+   "nome": "r25 relê o produto a cada pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          if (!disp.has(k)) {",
+   "para": "          if (true) {"
+  },
+  {
+   "nome": "r26 a leitura que falhou: a lista sai mesmo assim",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          if (erroLer) return erroLer;\n",
+   "para": ""
+  },
+  {
+   "nome": "r27 depois da leitura que falhou, segue lendo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "            if (erroLer) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "r28 o que volta nunca é conferido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (conferirVolta) { const e = conferirVolta(); if (e) return e; }",
    "para": ""
   }
  ]

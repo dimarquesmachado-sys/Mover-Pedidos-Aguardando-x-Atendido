@@ -93,6 +93,44 @@ const montar = (nome) => {
     const Ly = ok(m3.s.criarLista({ pedidos: [ped('g', [{ sku: 'Y', qtd: 1, dim: dim(90, 90, 90) }]), ped('h', [{ sku: 'Y', qtd: 1, dim: dim(5, 5, 5) }])],
       carrinho: { numero: 7, caixas: 2, ruas: ['A'], medidas: [{ l: 10, a: 10, p: 10 }, { l: 10, a: 10, p: 10 }] }, quem: 'ana', agora: agora() })).lista;
     assert.deepStrictEqual([ids(Ly), Ly.nao_couberam, Ly.fora_das_ruas, posicoes(Ly, 'Y')], [['h'], 1, undefined, ['A-01-01-01:1']]); }
+  /* (Codex #1209, 1º) o produto que fica com a linha FRACIONADA (quantidade quebrada) sai sem posição: as ruas não decidem por ele.
+     X, Z e W só estão na B */
+  { const m4 = montar('a4');
+    m4.pos('B-01-01-01', 'X', 5); m4.pos('A-01-01-01', 'SO-A', 5); m4.pos('B-02-01-01', 'Z', 5); m4.pos('B-03-01-01', 'W', 5);
+    const linha = (l, sku) => { const ln = l.linhas.find((x) => x.sku === sku); return [!!ln.fracionada, ln.sem_posicao, ln.pegar.length]; };
+    /* o mesmo pedido pede o X inteiro e quebrado: entra, e a linha do X fica sem posição */
+    let Lq = ok(m4.s.criarLista({ pedidos: [ped('q1', [it('X', 1), it('X', 0.5)])], carrinho: { numero: 1, caixas: 2, ruas: ['A'] }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([ids(Lq), Lq.fora_das_ruas, linha(Lq, 'X')], [['q1'], undefined, [true, 1.5, 0]]);   /* (nada com posição: já nasce concluída) */
+    /* o que entrou com o Z quebrado tira as posições do Z: o de depois, com o Z inteiro, entra; o W com quantidade zero não quebra nada */
+    Lq = ok(m4.s.criarLista({ pedidos: [ped('z1', [it('Z', 0.5)]), ped('z2', [it('Z', 2)]), ped('w1', [it('SO-A', 1), it('W', 0)]), ped('w2', [it('W', 1)])],
+      carrinho: { numero: 1, caixas: 4, ruas: ['A'] }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([ids(Lq), Lq.fora_das_ruas, linha(Lq, 'Z')], [['z1', 'z2', 'w1'], 1, [true, 2.5, 0]]);
+    ok(m4.s.cancelar({ id: Lq.id, quem: 'ana', agora: agora() }));
+    /* o que VOLTA com o X (só na B) e um da fila que entra com o X quebrado: a linha do X fica sem posição — a lista sai */
+    const Lv = ok(m4.s.criarLista({ pedidos: [ped('v', [it('X', 1)])], quem: 'ana', agora: agora() })).lista;
+    ok(m4.s.encerrar({ id: Lv.id, quem: 'ana', agora: agora() }));
+    Lq = ok(m4.s.criarLista({ pedidos: [ped('q2', [it('X', 0.5)])], pendentes: ['v', 'q2'], carrinho: { numero: 2, caixas: 3, ruas: ['A'] }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([ids(Lq).sort(), linha(Lq, 'X')], [['q2', 'v'], [true, 1.5, 0]]); }
+  /* (Codex #1209, 2º) a contagem de cada produto se lê quando um pedido que o pede chega a vez, uma vez só — não a fila inteira antes.
+     30 pedidos do SO-B (só na B) e 30 de produtos da A, num carrinho de 1 caixa: lê o SO-B, o P1 e, pra lista, o P1 de novo */
+  { const dir5 = path.join(tmp, 'a5'), e5 = GE.criar({ arquivo: path.join(dir5, 'galpao-estoque.json') });
+    let lidas = 0, quebrar = null;
+    const s5 = GS.criar({ arquivo: path.join(dir5, 'galpao-separacao.json'), ehDefeito: () => false,
+      estoque: Object.assign({}, e5, { ondeEsta: (k) => { lidas++; return k === quebrar ? { ok: false, erro: 'não consegui ler a contagem do galpão' } : e5.ondeEsta(k); } }) });
+    ok(e5.definir({ endereco: 'B-01-01-01', sku: 'SO-B', qtd: 50, quem: 'conta', agora: agora() }));
+    const fila5 = [];
+    for (let i = 1; i <= 30; i++) fila5.push(ped('b' + i, [it('SO-B', 1)]));
+    for (let i = 1; i <= 30; i++) { ok(e5.definir({ endereco: 'A-' + String(i).padStart(2, '0') + '-01-01', sku: 'P' + i, qtd: 5, quem: 'conta', agora: agora() })); fila5.push(ped('p' + i, [it('P' + i, 1)])); }
+    lidas = 0;
+    const L5 = ok(s5.criarLista({ pedidos: fila5, carrinho: { numero: 1, caixas: 1, ruas: ['A'] }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([ids(L5), L5.fora_das_ruas, lidas], [['p1'], 30, 3]);
+    ok(s5.cancelar({ id: L5.id, quem: 'ana', agora: agora() }));
+    /* a leitura que falha: a lista não sai (nada gravado), e não se lê mais nada depois dela */
+    const antes5 = fs.readFileSync(path.join(dir5, 'galpao-separacao.json'), 'utf8');
+    quebrar = 'SO-B'; lidas = 0;
+    assert.deepStrictEqual([s5.criarLista({ pedidos: fila5, carrinho: { numero: 1, caixas: 5, ruas: ['A'] }, quem: 'ana', agora: agora() }), lidas],
+      [{ ok: false, erro: 'não consegui ler a contagem do galpão' }, 1]);
+    assert.strictEqual(fs.readFileSync(path.join(dir5, 'galpao-separacao.json'), 'utf8'), antes5, 'nada gravado'); }
   /* com a rua dele, o que volta vai */
   L = ok(m.s.criarLista({ pedidos: [fila[0]], pendentes: ['1', '2'], carrinho: { numero: 3, caixas: 3, ruas: ['A', 'B'] }, quem: 'ana', agora: agora() })).lista;
   assert.deepStrictEqual(ids(L).sort(), ['1', '2']);

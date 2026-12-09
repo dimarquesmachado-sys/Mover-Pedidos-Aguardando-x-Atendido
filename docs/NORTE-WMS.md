@@ -89,7 +89,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   - (3, 2ª parte, v136) **as ruas do carrinho**: a lista com o carrinho que tem ruas no cadastro só manda pegar nelas — na
     criação, no "não tem aqui" e no contado na hora (a posição de outra rua fica de fora, mesmo com menos peça). O pedido da fila
     que precisa de produto que só está fora delas (somando o que os de antes na lista já levam) fica pra próxima lista, e a tela
-    diz quantos; o produto sem posição no WMS não decide (sai sem posição, como sem carrinho). O que volta de uma encerrada com
+    diz quantos; o produto sem posição no WMS não decide (sai sem posição, como sem carrinho), nem o de quantidade quebrada (a
+    linha dele já sai sem posição). A contagem de cada produto se lê só quando um pedido que o pede chega a vez. O que volta de uma encerrada com
     produto só fora das ruas: a lista não sai (409). Falta (3ª parte): a onda inteira — o WMS escolhe sozinho os carrinhos livres
     (um estoquista por carrinho), junta os pedidos das mesmas ruas e manda pro de volumosos o que não cabe nos outros.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
