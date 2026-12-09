@@ -177,6 +177,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/magalu-caca.js` — caça de vendas da Magalu: grava no histórico só o que falta (Magalu Full).
 - `lib/checkout/magalu-frete-pacote.js` — frete previsto do pacote da Magalu enquanto o real não vem.
 - `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
+- `lib/checkout/medida-produto.js` — a medida do produto do Bling (`dimensoes`, como veio) que o ciclo guarda no item, no componente do kit e no kit guardado (o 2º passo das ondas do WMS).
 - `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa.
 - `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque.
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.

@@ -1,0 +1,93 @@
+{
+ "origem": "A medida do produto no pedido guardado (09/12 — o 2º passo das ONDAS; o dono: \"não existe produto sem medida no Bling\"; \"tem q considerar medidas pro carrinho sim, senão não cabe\")",
+ "_nota": "dimDoBling (o que o Bling manda; sem medida = null), o infoProduto com a medida do componente e o trecho dos itens do cachearPedido (o item simples, o componente e o kit guardado com `dim`; o kit guardado antes relê só fora do horário do galpão; o componente sem medida no Bling relê à noite)",
+ "testes": [
+  "scripts/teste-medida-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o item simples sem a medida",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "tipo, dim: dimDoBling(prod) });",
+   "para": "tipo });"
+  },
+  {
+   "nome": "a2 o componente do pedido sem a medida",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "qtd: c.qtd * (itemQty || 1), dim: c.dim || null }));",
+   "para": "qtd: c.qtd * (itemQty || 1) }));"
+  },
+  {
+   "nome": "a3 o kit guardado sem a medida",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "qtd: Number(c.quantidade || 1), dim: info.dim || null });",
+   "para": "qtd: Number(c.quantidade || 1) });"
+  },
+  {
+   "nome": "a4 o kit guardado antes nunca relê",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        else if (base && base.some(c => !c.dim) && require('./contexto-fundo').janelaRotinaPesada().ok) base = null;",
+   "para": ""
+  },
+  {
+   "nome": "a5 o kit guardado antes relê no galpão também",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        else if (base && base.some(c => !c.dim) && require('./contexto-fundo').janelaRotinaPesada().ok) base = null;",
+   "para": "        else if (base && base.some(c => !c.dim)) base = null;"
+  },
+  {
+   "nome": "a6 o kit com medida relê sempre à noite",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        else if (base && base.some(c => !c.dim) && require('./contexto-fundo').janelaRotinaPesada().ok) base = null;",
+   "para": "        else if (base && require('./contexto-fundo').janelaRotinaPesada().ok) base = null;"
+  },
+  {
+   "nome": "a7 o componente sem medida no Bling não relê à noite",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "base.some(c => !c.dim) && require",
+   "para": "base.some(c => !('dim' in c)) && require"
+  },
+  {
+   "nome": "p1 o infoProduto sem a medida",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "localizacaoDeProduto(prod), dim: dimDoBling(prod) };",
+   "para": "localizacaoDeProduto(prod) };"
+  },
+  {
+   "nome": "m1 a medida zero vale",
+   "arquivo": "lib/checkout/medida-produto.js",
+   "de": "  if (!(l > 0 && a > 0 && p > 0)) return null;",
+   "para": "  if (!(l >= 0 && a >= 0 && p >= 0)) return null;"
+  },
+  {
+   "nome": "m2 a vírgula não vale",
+   "arquivo": "lib/checkout/medida-produto.js",
+   "de": "Number(v.trim().replace(',', '.'))",
+   "para": "Number(v.trim())"
+  },
+  {
+   "nome": "m3 qualquer tipo vira número",
+   "arquivo": "lib/checkout/medida-produto.js",
+   "de": "const num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v.trim().replace(',', '.')) : NaN);",
+   "para": "const num = (v) => (typeof v === 'string' ? Number(v.trim().replace(',', '.')) : Number(v));"
+  },
+  {
+   "nome": "m4 a unidade inventada (sem unidade vira cm)",
+   "arquivo": "lib/checkout/medida-produto.js",
+   "de": "u: Number.isFinite(u) ? u : null };",
+   "para": "u: Number.isFinite(u) ? u : 1 };"
+  },
+  {
+   "nome": "m5 a unidade como texto não vira número",
+   "arquivo": "lib/checkout/medida-produto.js",
+   "de": "  const u = num(d.unidadeMedida);",
+   "para": "  const u = d.unidadeMedida;"
+  },
+  {
+   "nome": "m6 sem as dimensões quebra",
+   "arquivo": "lib/checkout/medida-produto.js",
+   "de": "  if (!d || typeof d !== 'object') return null;",
+   "para": ""
+  }
+ ]
+}
