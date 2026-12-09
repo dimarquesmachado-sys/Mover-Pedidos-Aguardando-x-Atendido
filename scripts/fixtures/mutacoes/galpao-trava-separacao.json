@@ -315,14 +315,14 @@
   {
    "nome": "m1 a trava com o que a lista guardou",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    const meu = !agora || (hoje && hoje.quebrada) ? daLista : Math.max(daLista, hoje ? hoje.qtd : 0);",
+   "de": "    const meu = !agora || (hoje && hoje.quebrada) || fracionadaEm.has(k) ? daLista : Math.max(daLista, hoje ? hoje.qtd : 0);",
    "para": "    const meu = daLista;"
   },
   {
    "nome": "m2 o produto quebrado de agora conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    const meu = !agora || (hoje && hoje.quebrada) ? daLista",
-   "para": "    const meu = !agora ? daLista"
+   "de": "    const meu = !agora || (hoje && hoje.quebrada) || fracionadaEm.has(k) ? daLista",
+   "para": "    const meu = !agora || fracionadaEm.has(k) ? daLista"
   },
   {
    "nome": "m4 sem o mudou",
@@ -351,8 +351,8 @@
   {
    "nome": "m9 os produtos das listas não contam",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (pp ? Number(pp[alvo]) > 0 : dele.has(l)) nasListas.add(ln.chave);",
-   "para": "    if (pp ? false : dele.has(l)) nasListas.add(ln.chave);"
+   "de": "    const meuNaLinha = pp ? Number(pp[alvo]) > 0 : dele.has(l);",
+   "para": "    const meuNaLinha = pp ? false : dele.has(l);"
   },
   {
    "nome": "m10 a linha quebrada não é da lista",
@@ -477,7 +477,7 @@
   {
    "nome": "m30 o que cresceu usa as peças dos outros (Codex #1188)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (cresceu) for (const pid of Object.keys(precisa)) if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];\n",
+   "de": "    if (cresceuEm.has(k)) for (const pid of Object.keys(precisa)) if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];\n",
    "para": ""
   },
   {
@@ -485,6 +485,30 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];",
    "para": "if (pid !== alvo) deles += precisa[pid];"
+  },
+  {
+   "nome": "m32 a reserva do que cresceu em todos os produtos (v126)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (meuNaLinha && pp && comMudou.has(l) && !ln.fracionada) cresceuEm.add(ln.chave);",
+   "para": "if (meuNaLinha) cresceuEm.add(ln.chave);"
+  },
+  {
+   "nome": "m33 a linha quebrada se compara na trava (v126)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(hoje && hoje.quebrada) || fracionadaEm.has(k) ? daLista",
+   "para": "(hoje && hoje.quebrada) ? daLista"
+  },
+  {
+   "nome": "m34 cancela a lista de antes do que cresceu (v126)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (cresceram.length) return { ok: false, st: 409,",
+   "para": "      if (false) return { ok: false, st: 409,"
+  },
+  {
+   "nome": "m35 não cancela nem a lista da diferença",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "l.pedidos.filter((p) => p && !p.mudou && ",
+   "para": "l.pedidos.filter((p) => p && "
   }
  ]
 }

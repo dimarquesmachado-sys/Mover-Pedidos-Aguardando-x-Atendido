@@ -231,6 +231,44 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual(R.linhas.map((ln) => ln.qtd), [2], 'a próxima lista leva as 2 do A');
     ok(sm.bipar({ id: R.id, endereco: 'G-01-01-01', sku: 'K1', qtd: 2, envio: 'bip-cresceu-resto', quem: 'ana', agora: agora() }));
     assert.strictEqual(sp('1001', A3, ['1002']).separado, true, 'separadas: o A finaliza (6 pegas, 6 saem)'); }
+  /* (v126, Codex #1188 5ª rodada) TRÊS CASOS QUE TRAVAVAM A MAIS (sem saída a não ser o admin liberar):
+     (a) a reserva do pedido que cresceu vale só no produto que cresceu — o que ganhou o Y não espera os outros pedidos no X;
+     (b) a diferença numa linha quebrada (outro pedido com metro: sem posição, pega como hoje) não se compara, como na lista nova;
+     (c) a lista de um pedido que tem a lista da diferença não se cancela (tiraria a parte de antes da conta dele e nenhuma lista
+         pediria de novo): encerra, e o que não foi bipado volta na próxima */
+  { const aE = path.join(dir, 'n-estoque.json'), aS = path.join(dir, 'n-separacao.json');
+    const em = GE.criar({ arquivo: aE }), sm = GS.criar({ arquivo: aS, estoque: em, ehDefeito: () => false });
+    for (const [end, sku] of [['H-01-01-01', 'NX'], ['H-01-01-02', 'NY'], ['H-01-01-03', 'NZ'], ['H-01-01-04', 'NW']]) ok(em.definir({ endereco: end, sku, qtd: 20, quem: 'joao', agora: agora() }));
+    const sp = (id, atual, fin) => GS.separacaoDoPedido(aS, id, fin || [], atual);
+    const bip = (L, end, sku, q, env) => ok(sm.bipar({ id: L.id, endereco: end, sku, qtd: q, envio: env, quem: 'ana', agora: agora() }));
+    /* (a) */
+    const La = ok(sm.criarLista({ pedidos: [ped(1101, [{ sku: 'NX', qtd: 1 }]), ped(1102, [{ sku: 'NX', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
+    bip(La, 'H-01-01-01', 'NX', 1, 'bip-acerto-a1');
+    assert.strictEqual(sp('1101', [{ sku: 'NX', qtd: 1 }]).separado, true, 'o A com o X dele pego passa');
+    const Da = ok(sm.criarLista({ pedidos: [ped(1101, [{ sku: 'NX', qtd: 1 }, { sku: 'NY', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    bip(Da, 'H-01-01-02', 'NY', 1, 'bip-acerto-a2');
+    assert.deepStrictEqual(sp('1101', [{ sku: 'NX', qtd: 1 }, { sku: 'NY', qtd: 1 }]), { ok: true, separado: true, falta: [] }, 'ganhou o Y (separado): o X dele não espera as 3 do B');
+    /* (b) */
+    const Lb = ok(sm.criarLista({ pedidos: [ped(1111, [{ sku: 'NZ', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    bip(Lb, 'H-01-01-03', 'NZ', 1, 'bip-acerto-b1');
+    const Db = ok(sm.criarLista({ pedidos: [ped(1111, [{ sku: 'NZ', qtd: 3 }]), ped(1112, [{ sku: 'NZ', qtd: 1.5 }])], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual([Db.linhas.length, Db.linhas[0].fracionada === true || Db.linhas[0].sem_posicao > 0], [1, true], 'a diferença do A e o metro do B na mesma linha, quebrada (sem posição)');
+    assert.strictEqual(sp('1111', [{ sku: 'NZ', qtd: 3 }]).separado, true, 'a linha quebrada não se compara: pega como hoje, e o A não trava');
+    /* (c) */
+    const Lc = ok(sm.criarLista({ pedidos: [ped(1121, [{ sku: 'NW', qtd: 1 }])], quem: 'ana', agora: agora() })).lista;
+    const Dc = ok(sm.criarLista({ pedidos: [ped(1121, [{ sku: 'NW', qtd: 3 }])], quem: 'ana', agora: agora() })).lista;
+    const D2c = ok(sm.criarLista({ pedidos: [ped(1121, [{ sku: 'NW', qtd: 5 }])], quem: 'ana', agora: agora() })).lista;
+    assert.strictEqual(sm.cancelar({ id: D2c.id, quem: 'ana', agora: agora() }).ok, true, 'a outra lista da diferença (que ninguém começou) cancela: o pedido volta pro "mudou" do 5');
+    const can = sm.cancelar({ id: Lc.id, quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([can.ok, can.st, can.diferenca], [false, 409, ['1121']], 'a lista de antes do pedido que tem a diferença não se cancela');
+    assert.ok(/encerre/.test(can.erro), 'e diz pra encerrar: ' + can.erro);
+    bip(Dc, 'H-01-01-04', 'NW', 2, 'bip-acerto-c1');
+    ok(sm.encerrar({ id: Lc.id, quem: 'ana', agora: agora() }));
+    const Rc = ok(sm.criarLista({ pedidos: [], pendentes: ['1121'], quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(Rc.linhas.map((ln) => ln.qtd), [1], 'encerrada: a próxima lista pede a de antes (1)');
+    bip(Rc, 'H-01-01-04', 'NW', 1, 'bip-acerto-c2');
+    assert.strictEqual(sp('1121', [{ sku: 'NW', qtd: 3 }]).separado, true, 'as 3 separadas: passa');
+    assert.strictEqual(sm.cancelar({ id: ok(sm.criarLista({ pedidos: [ped(1122, [{ sku: 'NW', qtd: 1 }])], quem: 'ana', agora: agora() })).lista.id, quem: 'ana', agora: agora() }).ok, true, 'a lista sem pedido que cresceu cancela como sempre'); }
   /* (Codex #1188, 2ª rodada) DUAS ENCERRADAS DO MESMO PEDIDO (a dele e a da diferença) no mesmo produto não somam a precisão dele:
      vale a maior — e o aumento de depois ainda vira diferença */
   { const aE = path.join(dir, 'h-estoque.json'), aS = path.join(dir, 'h-separacao.json');
