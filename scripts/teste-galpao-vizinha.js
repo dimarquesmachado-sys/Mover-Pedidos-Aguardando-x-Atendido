@@ -374,7 +374,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   const cd = catalogo('good',
     [{ id: 91, codigo: 'GOOD-9', nome: 'Disco da GOOD', gtin: '7890000000028', estoque: { saldoVirtualTotal: 7 }, loc: 'B-02', img: 'https://d/9.png' }, { id: 92, codigo: 'IGUAL', nome: 'Produto igual (GOOD)', gtin: '7890000000042' },
      { id: 93, codigo: 'SO-FILTRO-D', nome: 'Só pelo filtro da GOOD', gtin: '7890000000080', soNoFiltro: true }, { id: 96, codigo: 'SO-IDX', nome: 'Só no Bling da GOOD' },
-     { id: 97, codigo: 'PAI-D', nome: 'Luminária da GOOD', formato: 'V', variacoes: [{ id: 98, codigo: '' }] }, { id: 98, codigo: 'PAI-DA', nome: 'Luminária da GOOD Cor: Âmbar', gtin: '7890000000127' }],   /* (10/12, v139: um pai de grade e o filho) */
+     { id: 97, codigo: 'PAI-D', nome: 'Luminária da GOOD', formato: 'V', variacoes: [{ id: 98, codigo: '' }] }, { id: 98, codigo: 'PAI-DA', nome: 'Luminária da GOOD Cor: Âmbar', gtin: '7890000000127' },   /* (10/12, v139: um pai de grade e o filho) */
+     { id: 99, codigo: 'KIT-D', nome: 'Kit da GOOD', formato: 'E', estrutura: { componentes: [{ produto: { id: 98 }, quantidade: 3 }] } }],   /* (v141: um kit) */
     { '7890000000028': { id: 91, sku: 'GOOD-9', nome: 'Disco da GOOD', img: 'https://d/9.png' }, '7890000000042': { id: 92, sku: 'IGUAL', nome: 'Produto igual (GOOD)' }, 'sku:PARAF-D': { id: 94, sku: 'PARAF-D', nome: 'Parafuso phillips' }, '7898964351701': { id: 95, sku: '801-B', nome: 'Base de Parede Gimpo', ean: '7898964351701' }, 'sku:KIT-D': { id: 95, sku: 'KIT-D', nome: 'Kit de parafuso', kit: true } });
   const zera = () => { cg.log.length = 0; cd.log.length = 0; };
   assert.ok(V.de('girassol').catalogo && V.de('good').catalogo, 'os dois catálogos se apresentaram');
@@ -416,6 +417,9 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
      carimba a dona do pai em cada filho — lib/checkout/painel/inventario-galpao › gradeDoPai) */
   zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=PAI-D');
   assert.deepStrictEqual([r.produto.sku, r.produto.pai, r.produto.empresa, r.produto.grade.map((g) => [g.sku, g.ean])], ['PAI-D', true, 'good', [['PAI-DA', '7890000000127']]], 'o pai da vizinha com a grade dela: ' + JSON.stringify(r.produto));
+  /* (v141) o KIT da vizinha: marcado, com os produtos dele lidos no Bling DELA e quantos vão no kit */
+  zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=KIT-D');
+  assert.deepStrictEqual([r.produto.sku, r.produto.kit, r.produto.empresa, r.produto.grade.map((g) => [g.sku, g.qtd_no_kit])], ['KIT-D', true, 'good', [['PAI-DA', 3]]], 'o kit da vizinha com os produtos dela: ' + JSON.stringify(r.produto));
   /* EAN da vizinha (bipado): acha pelo índice DELA antes dos filtros de EAN do Bling desta empresa (lentos, na cota dela) */
   zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=7890000000028');
   assert.deepStrictEqual([r.produto.sku, r.produto.empresa, cg.log, cd.log], ['GOOD-9', 'good', [], []], 'nenhuma chamada ao Bling de nenhuma das duas');

@@ -226,8 +226,8 @@
   {
    "nome": "p17 o card de lançar manda sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return;\n  await umEnvio",
-   "para": "  if (false) return;\n  await umEnvio"
+   "de": "  if (master && !(pc && md)) return;\n  const vai = () => umEnvio",
+   "para": "  if (false) return;\n  const vai = () => umEnvio"
   },
   {
    "nome": "p18 a Contagem Total manda sem as peças por caixa",

@@ -119,6 +119,14 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   os filhos (lib/checkout/rotas-catalogo); no 📍 Mapeamento, bipou/digitou o pai → o aviso e os filhos pra tocar (cada um com a
   etiqueta dele); no 🔎 Onde está, o aviso com os SKUs dos filhos; a etiqueta do pai não tem botão e não imprime (nem pelo 🔎 do
   painel). A recusa do servidor no lançamento continua como a última trava.
+- **O kit também não se lança nem tem etiqueta no WMS** (10/12, v141). O dono: "checa se KIT no WMS dá barrada, tipo q fizemos
+  ontem com produto PAI … Mas nunca 1 kit no WMS"; "mostra do q é composto o kit, e seu SKU e EAN, imagem tal … os produtos
+  aberto embaixo … pro funcionário selecionar qual ele quer dar entrada, quantidade, e qdo for confirmar, mostrar um bannerzinho
+  do sistema dizendo q o item a ser cadastrado é o X, SKU tal, EAN tal. e nao o KIT. Pra ele confirmar no OK". A busca marca o
+  kit (composição no Bling, ou `formato` E) e traz os produtos dele com quantos vão no kit; no 📍 Mapeamento, bipou/digitou o kit
+  → o aviso ("No kit: 10× …"), o kit em cima (foto, SKU, EAN) e os produtos pra tocar; o Lançar do produto tocado pede o OK
+  ("📦 Confere o produto … Não o kit X"); no 🔎 Onde está, o aviso; sem a etiqueta do kit no WMS (no painel do checkout ela
+  continua — o pacote montado pode precisar). A recusa do servidor no lançamento continua como a última trava.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

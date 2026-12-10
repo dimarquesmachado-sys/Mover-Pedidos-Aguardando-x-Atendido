@@ -259,3 +259,45 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   assert.strictEqual(respostas[respostas.length - 1].status, 200, 'a marca da porta continua valendo');
   console.log('ok  debug-produto-cru: os valores do DUN/volumes/itens por caixa, o código da lista e o detalhe inteiro com ?tudo=1 (só admin)');
 })().catch((e) => { console.error('FALHA debug-produto-cru:', e && e.stack ? e.stack : e); process.exit(1); });
+
+/* 10/12 (WMS v141) — O KIT vem marcado, com os PRODUTOS DELE e quantos de cada vão no kit (o dono: "checa se KIT no WMS dá
+   barrada … mostre os produtos unitários individuais q compõem esse KIT … Mas nunca 1 kit no WMS"). O Bling de mentira faz o
+   que o de verdade faz: a composição em `estrutura.componentes` ({ produto: { id }, quantidade }); o detalhe de cada produto é lido */
+(async () => {
+  const DET = {
+    40: { id: 40, codigo: 'KIT-100', nome: 'Kit 100 lixas', formato: 'E', estrutura: { componentes: [{ produto: { id: 41 }, quantidade: 10 }, { produto: { id: 42 }, quantidade: 1 }, { produto: { id: 43 }, quantidade: 2 }, { produto: {} }, { produto: { id: 44 }, quantidade: 1 }] } },
+    41: { id: 41, codigo: '10-G40', nome: '10 lixas grão 40', formato: 'S', gtin: '7890000000118', estrutura: { componentes: [] } },
+    42: { id: 42, codigo: 'LAMP', nome: 'Lâmpada', formato: 'S', gtin: '7890000000125' },
+    43: { id: 43, codigo: 'KIT-10', nome: 'Kit dentro do kit', formato: 'S', estrutura: { componentes: [{ produto: { id: 41 }, quantidade: 1 }] } },
+    45: { id: 45, codigo: 'KIT-E', nome: 'Kit só pelo formato', formato: 'E' },
+    46: { id: 46, codigo: 'COMUM-2', nome: 'Comum', formato: 'S', estrutura: { componentes: [] } },
+  };
+  const lidos = [];
+  const respostas = [];
+  const h = criar(Object.assign({}, deps, {
+    json: (res, status, corpo) => { respostas.push(JSON.parse(JSON.stringify(corpo))); },
+    blingGet: async (u) => {
+      const m = /^\/produtos\?codigo=([^&]+)/.exec(u);
+      const it = m && Object.values(DET).find((x) => x.codigo === decodeURIComponent(m[1]));
+      return { ok: true, data: { data: it ? [{ id: it.id, codigo: it.codigo }] : [] } };
+    },
+    skuEanCache: () => ({}), lerIndiceEan: () => ({}), locCache: () => ({}),
+    getPossiveisGtins: (p) => (p && p.gtin ? [p.gtin] : []),
+    produtoDetalhe: async (id) => { lidos.push(id); return DET[id] || null; },
+  }));
+  const buscar = async (qs) => { await h({ headers: {} }, {}, { pathname: '/x/buscar-produto', searchParams: new URLSearchParams(qs) }, 'GET'); return respostas[respostas.length - 1]; };
+  let r = await buscar('q=KIT-100');
+  assert.deepStrictEqual([r.produto.sku, r.produto.kit, 'pai' in r.produto, r.produto.grade_total], ['KIT-100', true, false, 5], 'o kit vem marcado: ' + JSON.stringify(r.produto));
+  assert.deepStrictEqual(r.produto.grade.map((g) => [g.sku, g.qtd_no_kit, g.ean, 'kit' in g]), [['10-G40', 10, '7890000000118', false], ['LAMP', 1, '7890000000125', false]],
+    'os produtos do kit com quantos vão nele (o que também é kit, o sem id e o que o Bling não devolveu ficam de fora)');
+  assert.deepStrictEqual(lidos, [40, 41, 42, 43, 44], 'o detalhe de cada produto do kit, pelo produto.id');
+  lidos.length = 0; r = await buscar('sku=1&fresco=1&q=KIT-100');
+  assert.deepStrictEqual([r.produto.kit, r.produto.grade, lidos], [true, undefined, [40]], 'a etiqueta confere só o produto (o kit, marcado)');
+  r = await buscar('q=KIT-E');
+  assert.deepStrictEqual([r.produto.kit, r.produto.grade, r.produto.grade_total], [true, [], 0], 'kit pelo formato, sem a composição: marcado, sem produtos');
+  r = await buscar('q=COMUM-2');
+  assert.deepStrictEqual(['kit' in r.produto, 'pai' in r.produto], [false, false], 'composição vazia: produto comum');
+  r = await buscar('q=10-G40');
+  assert.deepStrictEqual(['kit' in r.produto, 'grade' in r.produto], [false, false], 'o produto do kit é comum');
+  console.log('ok  o kit: vem marcado com os produtos dele e quantos de cada (o detalhe de cada um); a etiqueta só confere; composição vazia e o produto do kit, sem marca');
+})().catch((e) => { console.error('FALHA kit:', e && e.stack ? e.stack : e); process.exit(1); });

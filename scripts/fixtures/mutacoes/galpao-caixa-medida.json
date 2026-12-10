@@ -161,8 +161,8 @@
   {
    "nome": "h3 o lançar não pede a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return;\n  await umEnvio",
-   "para": "  if (master && !pc) return;\n  await umEnvio"
+   "de": "  if (master && !(pc && md)) return;\n  const vai = () => umEnvio",
+   "para": "  if (master && !pc) return;\n  const vai = () => umEnvio"
   },
   {
    "nome": "h4 o Total não pede a medida",
