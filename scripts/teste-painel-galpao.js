@@ -331,7 +331,10 @@ const SEP_WMS = [
   ["    carregarEstoque(id); caixaDoCarrinho(ped);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura); 🛒 a caixa do carrinho (08/12, painel-carrinho-caixa.js)\n",
    "    carregarEstoque(id);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura)\n"],
   ["    '<div class=\"cli\">'+esc(p.cliente||'')+'<span id=\"cxCarrinho\">'+htmlCaixaDoCarrinho(p)+'</span></div>'+\n",
-   "    '<div class=\"cli\">'+esc(p.cliente||'')+'</div>'+\n"]
+   "    '<div class=\"cli\">'+esc(p.cliente||'')+'</div>'+\n"],
+  /* 10/12 (WMS v139) — a etiqueta do PRODUTO PAI (grade) não imprime (lib/checkout/painel/etiqueta-produto.js, que entra no painel) —
+     provado em scripts/teste-galpao-inventario.js */
+  ["  if(p.pai){ toast('⛔ '+p.sku+' é PRODUTO PAI (grade) — a etiqueta é a da variação'); return; }   // 10/12 (WMS v139): o pai não tem etiqueta\n", ""]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */

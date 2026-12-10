@@ -320,8 +320,8 @@
   {
    "nome": "c19 a vizinha recebe e não usa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "const prod = await acharProduto(q, modo, op); return prod ? produtoDaResposta(prod) : null; },",
-   "para": "const prod = await acharProduto(q, modo); return prod ? produtoDaResposta(prod) : null; },"
+   "de": "const prod = await acharProduto(q, modo, op); return prod ? await respostaDe(prod, op) : null; },",
+   "para": "const prod = await acharProduto(q, modo); return prod ? await respostaDe(prod, op) : null; },"
   },
   {
    "nome": "c20 o sku=1 procura como EAN",

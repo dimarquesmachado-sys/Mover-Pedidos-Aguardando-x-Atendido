@@ -310,7 +310,7 @@
   {
    "nome": "l11 o produto achado, calado",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "escolher(j.produto); return somBipe(true); }",
+   "de": "return somBipe(escolher(j.produto) !== false); }",
    "para": "escolher(j.produto); return; }"
   },
   {
