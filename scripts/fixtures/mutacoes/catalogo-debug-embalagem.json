@@ -1,0 +1,69 @@
+{
+ "origem": "O DUN da 📦 caixa (10/12 — o dono: \"coloco um número qqer num DUN de um item e vc tenta alcançá-lo pra descobrir a rota\")",
+ "_nota": "rotas-catalogo › /debug-produto-cru: os VALORES de gtin, gtinEmbalagem, duns, volumes e itensPorCaixa do detalhe do Bling, o código da lista e o detalhe inteiro com ?tudo=1 (só admin)",
+ "testes": [
+  "scripts/teste-rotas-catalogo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 sem a embalagem (só os nomes, como antes)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "embalagem: raw ? { gtin: raw.gtin, gtinEmbalagem: raw.gtinEmbalagem, duns: raw.duns, volumes: raw.volumes, itensPorCaixa: raw.itensPorCaixa } : null,",
+   "para": ""
+  },
+  {
+   "nome": "d2 sem o DUN",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "duns: raw.duns, volumes",
+   "para": "volumes"
+  },
+  {
+   "nome": "d3 sem os volumes",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "volumes: raw.volumes, itensPorCaixa",
+   "para": "itensPorCaixa"
+  },
+  {
+   "nome": "d4 sem os itens por caixa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "itensPorCaixa: raw.itensPorCaixa } : null,",
+   "para": "} : null,"
+  },
+  {
+   "nome": "d5 sem o GTIN da embalagem",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "gtinEmbalagem: raw.gtinEmbalagem, duns",
+   "para": "duns"
+  },
+  {
+   "nome": "d6 valor inventado quando o Bling não manda",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "duns: raw.duns, volumes: raw.volumes,",
+   "para": "duns: raw.duns || [], volumes: raw.volumes || 1,"
+  },
+  {
+   "nome": "d7 o detalhe inteiro sempre",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "detalhe: tudo ? raw : undefined,",
+   "para": "detalhe: raw,"
+  },
+  {
+   "nome": "d8 o detalhe inteiro nunca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "detalhe: tudo ? raw : undefined,",
+   "para": "detalhe: undefined,"
+  },
+  {
+   "nome": "d9 tudo=1 ignorado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const tudo = String(urlObj.searchParams.get('tudo') || '') === '1';",
+   "para": "const tudo = false;"
+  },
+  {
+   "nome": "d10 sem o código da lista",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "da_lista: item ? { id: item.id, codigo: item.codigo, nome",
+   "para": "da_lista: item ? { id: item.id, nome"
+  }
+ ]
+}
