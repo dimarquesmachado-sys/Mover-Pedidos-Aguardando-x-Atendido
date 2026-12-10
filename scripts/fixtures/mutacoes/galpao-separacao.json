@@ -74,13 +74,13 @@
   {
    "nome": "g5 a posição marcada pra recontar entra",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (marca && !(String(ct.contagens[l.endereco] || '') > String(marca.em))) continue;",
+   "de": "      if (marca && !(String(contagens[l.endereco] || '') > String(marca.em))) continue;",
    "para": "      void marca;"
   },
   {
    "nome": "g6 recontar não solta a marca",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (marca && !(String(ct.contagens[l.endereco] || '') > String(marca.em))) continue;",
+   "de": "if (marca && !(String(contagens[l.endereco] || '') > String(marca.em))) continue;",
    "para": "if (marca) continue;"
   },
   {
@@ -194,7 +194,7 @@
   {
    "nome": "g25 a lista olha o contado_em (que o mover muda)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "String(ct.contagens[l.endereco] || '')",
+   "de": "String(contagens[l.endereco] || '')",
    "para": "String(l.contado_em || '')"
   },
   {

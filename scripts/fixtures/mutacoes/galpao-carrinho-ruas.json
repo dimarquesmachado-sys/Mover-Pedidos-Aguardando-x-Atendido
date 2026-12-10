@@ -116,8 +116,8 @@
   {
    "nome": "r19 o mesmo pedido com o produto inteiro e quebrado: as ruas decidem pelo inteiro",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "          for (const k of quebra) precisa.delete(k);\n",
-   "para": ""
+   "de": "    for (const k of quebra) precisa.delete(k);\n    return { precisa, quebra };",
+   "para": "    return { precisa, quebra };"
   },
   {
    "nome": "r20 o que entrou quebrado não tira as posições pros de depois",

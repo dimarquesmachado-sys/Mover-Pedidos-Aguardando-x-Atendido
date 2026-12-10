@@ -14,8 +14,8 @@
   {
    "nome": "o2 o empate não segue a fila",
    "arquivo": "lib/galpao-onda.js",
-   "de": "const v = novas(resto[i]); if (v < mv) {",
-   "para": "const v = novas(resto[i]); if (v <= mv) {"
+   "de": "const v = novas(resto[i]).length; if (v < mv) {",
+   "para": "const v = novas(resto[i]).length; if (v <= mv) {"
   },
   {
    "nome": "o3 as ruas do carrinho não filtram",
@@ -38,14 +38,14 @@
   {
    "nome": "o6 o produto em duas ruas só vale pela primeira",
    "arquivo": "lib/galpao-onda.js",
-   "de": "for (const s of p.ruas) if (!s.some((x) => naRota.has(x))) n++;",
-   "para": "for (const s of p.ruas) if (!naRota.has(s[0])) n++;"
+   "de": "const falta = p.ruas.filter((s) => !s.some((x) => naRota.has(x))), n = [];",
+   "para": "const falta = p.ruas.filter((s) => !naRota.has(s[0])), n = [];"
   },
   {
    "nome": "o7 a rua nova é a última",
    "arquivo": "lib/galpao-onda.js",
-   "de": "naRota.add(s[0]);",
-   "para": "naRota.add(s[s.length - 1]);"
+   "de": "(q === conta.get(rua) && x < rua)",
+   "para": "(q === conta.get(rua) && x > rua)"
   },
   {
    "nome": "o8 cabe só se couber em todos os lugares",
@@ -80,20 +80,20 @@
   {
    "nome": "s5 o produto quebrado decide a rua",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      return [...inteiros].filter((k) => !quebra.has(k)).map((k) => ruasDoSku.get(k));",
-   "para": "      return [...inteiros].map((k) => ruasDoSku.get(k));"
+   "de": "    for (const k of quebra) precisa.delete(k);\n    return { precisa, quebra };",
+   "para": "    return { precisa, quebra };"
   },
   {
    "nome": "s6 a planta que não lê não pára",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "        if (def !== true && def !== false) return { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a onda não sai; chame o suporte' };\n",
-   "para": ""
+   "de": "      if (!t.ok) return t.planta ? { ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a onda não sai; chame o suporte' } : t;",
+   "para": "      if (!t.ok && !t.planta) return t;\n      if (!t.ok) continue;"
   },
   {
    "nome": "s7 a contagem que não lê não pára",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!oe.ok) return { ok: false, erro: oe.erro || 'não consegui ler a contagem do galpão' };\n    const ruasDoSku",
-   "para": "    const ruasDoSku"
+   "de": "    if (!oe.ok) return { ok: false, erro: oe.erro || 'não consegui ler a contagem do galpão' };\n    const ct = typeof estoque.contagensDeVarios",
+   "para": "    const ct = typeof estoque.contagensDeVarios"
   },
   {
    "nome": "s8 a fila na ordem dela",
@@ -134,8 +134,8 @@
   {
    "nome": "s14 os de volumosos antes dos comuns",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const vez = livres.filter((c) => c.volumosos !== true).concat(livres.filter((c) => c.volumosos === true)), deNovo = [];",
-   "para": "const vez = livres.slice(), deNovo = [];"
+   "de": "rodar(livres.filter((c) => c.volumosos !== true).concat(livres.filter((c) => c.volumosos === true)))",
+   "para": "rodar(livres.filter((c) => c.volumosos === true).concat(livres.filter((c) => c.volumosos !== true)))"
   },
   {
    "nome": "s15 a resposta não diz os de volumosos",
@@ -176,8 +176,8 @@
   {
    "nome": "s21 quem já está em lista volta pra fila",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    const fila = pedidos.filter((p) => p && p.id != null && idDe(p) && !ocupados.has(idDe(p)));\n    /* as ruas em que",
-   "para": "    const fila = pedidos.filter((p) => p && p.id != null && idDe(p));\n    /* as ruas em que"
+   "de": "    const fila = pedidos.filter((p) => p && p.id != null && idDe(p) && !ocupados.has(idDe(p)));\n    /* (Codex #1210, 1º e 2º)",
+   "para": "    const fila = pedidos.filter((p) => p && p.id != null && idDe(p));\n    /* (Codex #1210, 1º e 2º)"
   },
   {
    "nome": "s22 a classe sem as ruas (o grande de outra rua espera pra sempre)",
@@ -268,6 +268,72 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "(l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum)' : '')",
    "para": "''"
+  },
+  {
+   "nome": "o9 as ruas novas contam por produto",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "if (falta[i].indexOf(rua) >= 0) falta.splice(i, 1);",
+   "para": "if (falta[i].indexOf(rua) >= 0) { falta.splice(i, 1); break; }"
+  },
+  {
+   "nome": "o10 a rua nova não é a que serve mais produtos",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "if (rua === null || q > conta.get(rua) ||",
+   "para": "if (rua === null || q < conta.get(rua) ||"
+  },
+  {
+   "nome": "o11 só a primeira rua nova do escolhido entra na rota",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "for (const x of novas(p)) naRota.add(x);",
+   "para": "naRota.add(novas(p)[0]);"
+  },
+  {
+   "nome": "s23 quem já está numa lista não vai (a diferença não sai, o que volta sem medida)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const comVolta = (ps) => (voltam ? ps.concat(jaEmLista) : ps);",
+   "para": "const comVolta = (ps) => ps;"
+  },
+  {
+   "nome": "s24 quem já está numa lista vai sempre (o carrinho seguinte recusa e a onda pára)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const comVolta = (ps) => (voltam ? ps.concat(jaEmLista) : ps);",
+   "para": "const comVolta = (ps) => ps.concat(jaEmLista);"
+  },
+  {
+   "nome": "s25 a lista fora do carrinho sem os que já estão numa lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pedidos: comVolta(foraPed),",
+   "para": "pedidos: foraPed,"
+  },
+  {
+   "nome": "s26 a classe pela presença (não pela quantidade livre)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        return Math.min(q, tudo) <= dentro;",
+   "para": "        return dentro > 0;"
+  },
+  {
+   "nome": "s27 a classe conta o reservado por outra lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "livresDe(lr.d, k, res0, null,",
+   "para": "livresDe(lr.d, k, new Map(), null,"
+  },
+  {
+   "nome": "s28 a contagem sem as datas não pára a onda",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!ct.ok) return { ok: false, erro: ct.erro || 'não consegui ler quando as posições foram contadas' };\n    const res0",
+   "para": "    if (!ct.ok) ct.contagens = {};\n    const res0"
+  },
+  {
+   "nome": "s29 a onda não vê a recontagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (r[k] && it) r[k][end] = ultimaContagem(it);",
+   "para": "if (r[k] && it) r[k][end] = '';"
+  },
+  {
+   "nome": "s30 o que volta foi fora do carrinho, e a fila espera por ele",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (levou) { voltam = false; const p2 = rodar(deNovo.splice(0)); if (p2) return p2; }",
+   "para": "if (levou) voltam = false;"
   }
  ]
 }

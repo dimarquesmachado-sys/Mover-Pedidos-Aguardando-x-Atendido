@@ -95,12 +95,14 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   - (3, 3ª parte, v137) **a onda** (📦 Separar pela posição › 🌊 Criar a onda): uma lista por carrinho LIVRE do cadastro (o que está
     numa lista aberta desta empresa ou da vizinha fica de fora), sem perguntar qual — um estoquista por carrinho, cada um abre a
     do carrinho dele. Pra cada carrinho, a fila na ordem de andar menos: o pedido mais antigo que serve pras ruas dele primeiro
-    (ninguém espera pra sempre), depois, a cada vez, o que pede menos ruas novas (pelas ruas em que os produtos estão — o pedido
-    de A e J espera os de A e J); a lista do carrinho segue a medida e as ruas (1ª e 2ª partes). O pedido que não serve pra
-    nenhum carrinho comum do cadastro (não cabe sozinho em lugar nenhum dele, ou tem produto só fora das ruas dele) vai pro
+    (ninguém espera pra sempre), depois, a cada vez, o que pede menos ruas novas (contadas por rua, não por produto — pelas ruas
+    em que os produtos têm o que pegar; o pedido de A e J espera os de A e J); a lista do carrinho segue a medida e as ruas (1ª
+    e 2ª partes). O pedido que não serve pra nenhum carrinho comum do cadastro (não cabe sozinho em lugar nenhum dele, ou não
+    tem nas ruas dele o que precisa — a conta da lista: o livre, fora o reservado e o "não tem aqui" sem recontagem) vai pro
     carrinho de VOLUMOSOS (o de volumosos só leva esses); o que não serve pra carrinho nenhum vai numa lista FORA DO CARRINHO,
-    marcada (último caso). O que volta (o que faltou das encerradas, a diferença
-    de quem mudou) vai no primeiro carrinho que o aceita, os comuns primeiro. O resto espera a próxima onda, e a tela diz quantos.
+    marcada (último caso). O que volta (o que faltou das encerradas, a diferença de quem mudou depois da lista — medidos pela
+    medida de hoje) vai no primeiro carrinho que o aceita, os comuns primeiro; nenhum livre o levou, vai na lista fora do
+    carrinho. O resto espera a próxima onda, e a tela diz quantos.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

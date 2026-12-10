@@ -56,6 +56,14 @@ const resumo = (r) => r.listas.map((l) => l.carrinho.numero + ':' + ids(l).join(
   assert.deepStrictEqual(ONDA.ordenarPorRuas([{ id: 'x', ruas: [S('B', 'A')] }, { id: 'y', ruas: [S('B')] }, { id: 'z', ruas: [S('A')] }], null), ['x', 'z', 'y'],
     'a rua nova do produto em duas é a primeira delas, em ordem');
   assert.deepStrictEqual(ONDA.ordenarPorRuas([{ id: 's', ruas: [] }, { id: 'b', ruas: [S('B')] }], ['A']), ['s'], 'o pedido sem rua nenhuma (o produto sem posição) não fica de fora');
+  /* (Codex #1210, 4º) as ruas novas contam por RUA: cinco produtos na B são uma rua nova (o de C e D, duas); a rua que serve mais
+     produtos do pedido entra primeiro (A e C + C: só a C); as ruas novas do escolhido entram todas na rota */
+  assert.deepStrictEqual(ONDA.ordenarPorRuas([{ id: 'z', ruas: [S('Z')] }, { id: 'cd', ruas: [S('C'), S('D')] }, { id: 'b5', ruas: [S('B'), S('B'), S('B'), S('B'), S('B')] }], null),
+    ['z', 'b5', 'cd'], 'cinco produtos na B: uma rua nova');
+  assert.deepStrictEqual(ONDA.ordenarPorRuas([{ id: 'z', ruas: [S('Z')] }, { id: 'bd', ruas: [S('B'), S('D')] }, { id: 'ac', ruas: [S('A', 'C'), S('C')] }], null),
+    ['z', 'ac', 'bd'], 'o de A ou C e de C: só a C nova (a que serve os dois)');
+  assert.deepStrictEqual(ONDA.ordenarPorRuas([{ id: 'bd', ruas: [S('B'), S('D')] }, { id: 'e', ruas: [S('E')] }, { id: 'd', ruas: [S('D')] }], null),
+    ['bd', 'd', 'e'], 'as duas ruas novas do primeiro entram na rota: o da D já não pede rua nova');
   assert.deepStrictEqual([ONDA.cabeNoCarrinho(ONDA.tamanhoDoPedido([it('X', 1, dim(20, 5, 5))]), [{ l: 10, a: 10, p: 10 }, { l: 30, a: 10, p: 10 }]),
     ONDA.cabeNoCarrinho(ONDA.tamanhoDoPedido([it('X', 1, dim(40, 5, 5))]), [{ l: 10, a: 10, p: 10 }, { l: 30, a: 10, p: 10 }]),
     ONDA.cabeNoCarrinho(ONDA.tamanhoDoPedido([it('X', 1, dim(40, 5, 5))]), [{ l: 10, a: 10, p: 10 }, null])], [true, false, true], 'cabe sozinho em algum lugar (o lugar sem medida aceita)');
@@ -159,6 +167,70 @@ const resumo = (r) => r.listas.map((l) => l.carrinho.numero + ':' + ids(l).join(
   ok(m.s.criarLista({ pedidos: [ped('z', [it('J1', 1)])], carrinho: { numero: 2, caixas: 1 }, quem: 'bia', agora: agora() }));
   assert.deepStrictEqual(onda(m, [ped('a', [it('X', 1)])], [car(1, 3, { ruas: ['J'] }), car(2, 3)]),
     { ok: false, vazio: true, esperam: 1, erro: 'o pedido da fila não serve pros carrinhos livres agora (pelas ruas, pela medida ou por ser volumoso) — espera o carrinho que serve, ou crie a lista sem carrinho' });
+  /* nenhum aceita o que volta, mas há a lista fora do carrinho: ela leva o que volta, e os carrinhos que o recusaram fazem a lista
+     deles com a fila (não esperam por ele) */
+  m = montar('b6b');
+  m.pos('A-01-01-01', 'X', 20); m.pos('J-01-01-01', 'J1', 20); m.pos('C-01-01-01', 'C1', 20);
+  const Lz = ok(m.s.criarLista({ pedidos: [ped('v', [it('X', 1)])], quem: 'ana', agora: agora() })).lista;
+  ok(m.s.encerrar({ id: Lz.id, quem: 'ana', agora: agora() }));
+  r = ok(onda(m, [ped('j', [it('J1', 1)]), ped('c', [it('C1', 1)])], [car(1, 3, { ruas: ['J'] }), car(2, 3, { ruas: ['J'] })], { pendentes: ['v', 'j', 'c'] }));
+  assert.deepStrictEqual([resumo(r), ids(r.fora), r.esperam, r.erro], [['1:j'], ['c', 'v'], 0, undefined]);
+
+  /* (Codex #1210, 1º) o pedido que MUDOU depois da lista (1 → 2): a onda leva a diferença (antes: "já estão em outra lista"); a
+     próxima onda não leva de novo */
+  m = montar('b9');
+  m.pos('A-01-01-01', 'A1', 20);
+  ok(m.s.criarLista({ pedidos: [ped('m', [it('A1', 1)])], quem: 'bia', agora: agora() }));
+  r = ok(onda(m, [ped('m', [it('A1', 2)])], [car(1, 2)]));
+  assert.deepStrictEqual([resumo(r), r.listas[0].pedidos[0].mudou, r.listas[0].linhas.map((ln) => [ln.sku, ln.qtd])], [['1:m'], true, [['A1', 1]]]);
+  assert.deepStrictEqual(onda(m, [ped('m', [it('A1', 2)])], [car(2, 2)]), { ok: false, vazio: true, erro: 'os pedidos da fila já estão em outra lista' });
+  /* (nenhum carrinho livre levou o que volta: vai na lista fora do carrinho, como o que faltou das encerradas) */
+  ok(m.s.criarLista({ pedidos: [ped('k', [it('A1', 1)])], carrinho: { numero: 3, caixas: 1 }, quem: 'bia', agora: agora() }));
+  r = ok(onda(m, [ped('m', [it('A1', 3)]), ped('h', [it('A1', 1, dim(200, 50, 50))])], [car(3, 2, { medidas: [{ l: 10, a: 10, p: 10 }, { l: 10, a: 10, p: 10 }] })]));
+  assert.deepStrictEqual([resumo(r), ids(r.fora), r.fora.linhas.map((ln) => [ln.sku, ln.qtd])], [[], ['h', 'm'], [['A1', 2]]]);
+  /* (os que já estão numa lista vão só enquanto o que volta não foi levado) o V volta de uma encerrada E cresceu: o 1 leva o que
+     volta; a diferença do V espera a próxima onda — não vai pro 2 (só J), que recusaria e pararia a onda no meio */
+  m = montar('b9b');
+  m.pos('A-01-01-01', 'X', 20); m.pos('J-01-01-01', 'J1', 20);
+  const Lx = ok(m.s.criarLista({ pedidos: [ped('v', [it('X', 1)])], quem: 'ana', agora: agora() })).lista;
+  ok(m.s.encerrar({ id: Lx.id, quem: 'ana', agora: agora() }));
+  r = ok(onda(m, [ped('v', [it('X', 2)]), ped('j', [it('J1', 1)])], [car(1, 3, { ruas: ['A'] }), car(2, 3, { ruas: ['J'] })]));
+  assert.deepStrictEqual([resumo(r), r.erro], [['1:v', '2:j'], undefined]);
+  r = ok(onda(m, [ped('v', [it('X', 2)]), ped('j', [it('J1', 1)])], [car(3, 3, { ruas: ['A'] })]));
+  assert.deepStrictEqual([resumo(r), r.listas[0].linhas.map((ln) => [ln.sku, ln.qtd])], [['3:v'], [['X', 1]]], 'a próxima onda leva a diferença');
+  /* (Codex #1210, 2º) o que VOLTA se mede com a medida de hoje do produto: o de 50 cm não vai pro lugar de 10 — o 1 recusa, o 2 leva */
+  m = montar('b9c');
+  m.pos('A-01-01-01', 'G', 20);
+  const Lg = ok(m.s.criarLista({ pedidos: [ped('g', [it('G', 1, dim(50, 50, 50))])], quem: 'ana', agora: agora() })).lista;
+  ok(m.s.encerrar({ id: Lg.id, quem: 'ana', agora: agora() }));
+  r = ok(onda(m, [ped('g', [it('G', 1, dim(50, 50, 50))])], [car(1, 1, { medidas: [{ l: 10, a: 10, p: 10 }] }), car(2, 1, { medidas: [{ l: 100, a: 100, p: 100 }] })]));
+  assert.deepStrictEqual([resumo(r), r.listas[0].pedidos[0].sem_medida], [['2:g'], undefined]);
+  /* (Codex #1210, 3º) a classe pela QUANTIDADE livre, com a regra da lista: o pedido de 2 com 1 na A e 10 na J não serve pro carrinho
+     só da A — vai pro de volumosos (antes: comum, e esperava pra sempre) */
+  m = montar('b10');
+  m.pos('A-01-01-01', 'Y', 1); m.pos('J-01-01-01', 'Y', 10);
+  r = ok(onda(m, [ped('y', [it('Y', 2)])], [car(1, 3, { ruas: ['A'] }), car(5, 3, { volumosos: true })]));
+  assert.deepStrictEqual([resumo(r), r.volumosos], [['5:y'], [5]]);
+  /* o reservado por outra lista não conta: com 2 na A e 1 dela reservado, o pedido de 2 não serve pro carrinho só da A */
+  m = montar('b10b');
+  m.pos('A-01-01-01', 'Y', 2); m.pos('J-01-01-01', 'Y', 10);
+  ok(m.s.criarLista({ pedidos: [ped('x', [it('Y', 1)])], quem: 'bia', agora: agora() }));
+  r = ok(onda(m, [ped('y', [it('Y', 2)])], [car(1, 3, { ruas: ['A'] }), car(5, 3, { volumosos: true })]));
+  assert.deepStrictEqual(resumo(r), ['5:y']);
+  /* o "não tem aqui" que ninguém recontou não conta; recontada, a posição volta a contar */
+  m = montar('b10c');
+  m.pos('A-01-01-01', 'Y', 1); m.pos('J-01-01-01', 'Y', 10);
+  const Ly = ok(m.s.criarLista({ pedidos: [ped('x', [it('Y', 1)])], quem: 'bia', agora: agora() })).lista;
+  ok(m.s.naoTem({ id: Ly.id, sku: 'Y', endereco: 'A-01-01-01', quem: 'bia', agora: agora() }));
+  r = ok(onda(m, [ped('y', [it('Y', 1)])], [car(1, 3, { ruas: ['A'] }), car(5, 3, { volumosos: true })]));
+  assert.deepStrictEqual(resumo(r), ['5:y'], 'a A marcada: não serve pro carrinho só da A');
+  m.pos('A-01-01-01', 'Y', 1);
+  r = ok(onda(m, [ped('w', [it('Y', 1)])], [car(1, 3, { ruas: ['A'] }), car(6, 3, { volumosos: true })]));
+  assert.deepStrictEqual(resumo(r), ['1:w'], 'a A recontada: serve');
+  /* a contagem que não diz quando cada posição foi contada: a onda não sai */
+  m = montar('b10d', { estoque: (e) => Object.assign({}, e, { contagensDeVarios: () => ({ ok: false, erro: 'não consegui ler a contagem do galpão' }) }) });
+  m.pos('A-01-01-01', 'A1', 20);
+  assert.deepStrictEqual([onda(m, [ped('a', [it('A1', 1)])], [car(1, 3)]), fs.existsSync(m.arq)], [{ ok: false, erro: 'não consegui ler a contagem do galpão' }, false]);
 
   /* a contagem que não lê e a planta que não lê: a onda não sai, nada gravado */
   m = montar('b7', { estoque: (e) => Object.assign({}, e, { ondeEstao: () => ({ ok: false, erro: 'não consegui ler a contagem do galpão' }) }) });
