@@ -12,8 +12,8 @@
      B  a etiqueta (o desenho de produção num canvas de mentira) → ZPL → imagem → o zxing lê o CXM- nas duas (a 10×15 girada
         pro rolo); na 4×2,5 tudo dentro da área útil (x 20…304); o número, "CAIXA MASTER" e o código escritos
      C  as rotas, nas três empresas (a numeração é UMA do galpão): sem sessão = 401; ver e imprimir de novo, quem está logado;
-        gerar, SÓ o admin (403 pro estoquista e sem a peça souAdmin); 400 no torto; 404 no lote que não existe; 500 no arquivo
-        ilegível; o quadro de gerar só vem na página do admin
+        gerar, quem está logado (v147 — o estoquista também; quem gerou fica no lote); 400 no torto; 404 no lote que não existe;
+        500 no arquivo ilegível; o quadro de gerar vem na página de todos
      D  a tela (o script de verdade, DOM de mentira): a lista dos lotes; o 👁️ Ver (12 no máximo); o imprimir de novo manda os
         códigos do lote em ordem, na impressora do tamanho escolhido (a pequena na 4×2,5); o gerar manda quantas, mostra o lote
         e imprime; a Zebra que falha não perde o lote (diz pra imprimir de novo); o erro do servidor aparece */
@@ -249,11 +249,15 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.deepStrictEqual([x.tratou, x.st], [true, 401], q + 'sem sessão');
     x = await chama(comAdmin, 'GET', '/enderecos-lpn', 'joao');
     assert.deepStrictEqual([x.st, x.o.ok, x.o.ultimo], [200, true, esperado], q + 'o estoquista vê os lotes');
-    for (const [h, quem, porque] of [[comAdmin, 'joao', 'o estoquista'], [semPeca, 'diego', 'sem a peça souAdmin, ninguém']]) {
-      x = await chama(h, 'POST', '/enderecos-lpn-gerar', quem, { quantas: 5 });
-      assert.deepStrictEqual([x.st, x.o], [403, { ok: false, erro: 'só o admin gera códigos de caixa master' }], q + porque);
-    }
-    assert.strictEqual(LPN.listar().ultimo, esperado, q + 'o 403 não gerou nada');
+    x = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', null, { quantas: 5 });
+    assert.deepStrictEqual([x.st, LPN.listar().ultimo], [401, esperado], q + 'sem sessão: nada gerado');
+    /* (v147 — o dono: "é bom ele conseguir imprimir essas etiquetas de cx master, pq ele q tá na operação, ele q vai medir") quem
+       está logado gera — o estoquista, e sem a peça souAdmin também; quem gerou fica no lote */
+    x = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', 'joao', { quantas: 1 });
+    assert.deepStrictEqual([x.st, x.o.codigos, x.o.lote.por], [200, [LPN.codigo(esperado + 1)], 'joao'], q + 'o estoquista gera');
+    x = await chama(semPeca, 'POST', '/enderecos-lpn-gerar', 'ana', { quantas: 1 });
+    assert.deepStrictEqual([x.st, x.o.codigos, x.o.lote.por], [200, [LPN.codigo(esperado + 2)], 'ana'], q + 'sem a peça souAdmin, também');
+    esperado += 2;
     x = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', 'diego', { quantas: 2 });
     assert.deepStrictEqual([x.st, x.o.ok, x.o.codigos, x.o.lote.por, x.o.lote.em, 'st' in x.o], [200, true, [LPN.codigo(esperado + 1), LPN.codigo(esperado + 2)], 'diego', '2026-12-10T12:00:00.000Z', false], q + 'o admin gera — continuando a numeração do galpão');
     esperado += 2;
@@ -273,7 +277,7 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     /* o quadro de gerar só na página do admin */
     const adm = tela.renderizar(marca, { admin: true }), est = tela.renderizar(marca, { admin: false });
     assert.deepStrictEqual([adm.includes('id="cxmQuantas"'), adm.includes('onclick="cxmGerar(this)"'), est.includes('id="cxmQuantas"'), est.includes('cxmGerar(this)'), est.includes('data-painel="cxm"'), est.includes('data-aba="cxm"')],
-      [true, true, false, false, true, true], q + 'a aba é de todos; gerar, só na do admin');
+      [true, true, true, true, true, true], q + 'a aba e o gerar: de todos (v147)');
   }
 
   /* ═══ D ═══ a tela */
@@ -292,8 +296,8 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
       [14, ['Zebra ZD220', 'lpn:10x15:CXM-000001/1'], ['Zebra ZD220', 'lpn:10x15:CXM-000014/14'], false, '✅ 14 enviada(s) pra Zebra — lote 1'], 'o imprimir de novo: os 14, em ordem, na Zebra das grandes');
     t.el('fCxmTam').value = '4x2.5'; await t.caixa.cxmImprimir(2, null);
     assert.deepStrictEqual(t.saiu()[14], ['Pequena', 'lpn:4x2.5:CXM-000015/15'], 'a 4×2,5 sai na impressora da etiqueta pequena');
-    assert.strictEqual(t.caixa.document.getElementById('cxmQuantas'), null, 'o estoquista não tem o gerar'); }
-  { const t = montar({ admin: true }); await folga();
+    assert.ok(t.html.includes('id="cxmQuantas"') && t.html.includes('onclick="cxmGerar(this)"'), '(v147) o estoquista tem o gerar'); }
+  { const t = montar(); await folga();   /* (v147: a página do estoquista gera) */
     t.el('cxmQuantas').value = '3'; const bt = { disabled: false };
     await t.caixa.cxmGerar(bt);
     assert.deepStrictEqual([t.pedidos.find((p) => p.caminho === '/enderecos-lpn-gerar').corpo, t.el('msgCxmAdmin').textContent, linhas(t)[0], t.legendas(), t.saiu().map((s) => s[1]), t.el('msgCxm').textContent, bt.disabled],

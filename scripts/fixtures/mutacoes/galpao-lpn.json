@@ -61,16 +61,16 @@
    "para": "  if (false) return { ok: true, caixa: null"
   },
   {
-   "nome": "o estoquista gera códigos",
+   "nome": "(v147) o gerar só pro admin de novo",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "      if (gerar && !(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true))",
-   "para": "      if (false)"
+   "de": "      const nome = String(sess.nome || sess || ''), gerar = p === prefixo + '/enderecos-lpn-gerar';\n",
+   "para": "      const nome = String(sess.nome || sess || ''), gerar = p === prefixo + '/enderecos-lpn-gerar';\n      if (gerar && !(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin' }); return true; }\n"
   },
   {
    "nome": "o imprimir de novo só pro admin",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "      if (gerar && !(typeof ctx.souAdmin",
-   "para": "      if (!(typeof ctx.souAdmin"
+   "de": "      const nome = String(sess.nome || sess || ''), gerar = p === prefixo + '/enderecos-lpn-gerar';\n",
+   "para": "      const nome = String(sess.nome || sess || ''), gerar = p === prefixo + '/enderecos-lpn-gerar';\n      if (!gerar && !(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin' }); return true; }\n"
   },
   {
    "nome": "a etiqueta da caixa com o código longo (a 4×2,5 não cabe)",
@@ -91,10 +91,10 @@
    "para": ""
   },
   {
-   "nome": "o quadro de gerar vai pro estoquista",
+   "nome": "(v147) o quadro de gerar só na página do admin",
    "arquivo": "lib/checkout/painel/enderecos.js",
-   "de": ".split('{{CARTA_LPN}}').join(admin ? CARTA_LPN : '')",
-   "para": ".split('{{CARTA_LPN}}').join(CARTA_LPN)"
+   "de": ".split('{{CARTA_LPN}}').join(CARTA_LPN)",
+   "para": ".split('{{CARTA_LPN}}').join(admin ? CARTA_LPN : '')"
   },
   {
    "nome": "a falha da Zebra parece que perdeu o lote",
