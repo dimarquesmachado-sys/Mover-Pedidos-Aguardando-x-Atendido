@@ -174,7 +174,7 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     for (const b of BLOCOS) vm.runInContext(b, caixa);
     const clicar = (dados) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
     const abrir = () => { el('semMedida').open = true; el('semMedida').ouvintes.toggle(); };
-    return { el, pedidos, clicar, abrir, lista: () => el('listaMed').innerHTML, msg: () => el('msgMed').textContent };
+    return { el, pedidos, clicar, abrir, ouv, lista: () => el('listaMed').innerHTML, msg: () => el('msgMed').textContent };
   }
   const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok)); };
   const ITENS = () => [
@@ -212,6 +212,32 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     lista = [];
     t.clicar({ acao: 'med-fechar' }); t.abrir(); await folga();
     assert.ok(t.lista().includes('✅ Nenhuma caixa master sem medida.') && t.el('nSemMedida').textContent === '', 'nada a medir'); }
+  /* (Codex #1221) o Enter no 📏 Medir, com o Sim de um produto pendente aberto lá em cima: salva a medida, não responde o pendente */
+  { const t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: [{ endereco: 'B-01-01-01', sku: 'P9', qtd: 4, contado_em: '2026-12-10T10:00:09.000Z', nome: 'Outro' }] }),
+      '/localizacao-caixa-semmedida': () => ({ ok: true, itens: ITENS() }), '/localizacao-caixa-medir': () => ({ ok: true, item: {} }), '/localizacao-caixa-responder': () => ({ ok: true }) });
+    await folga();
+    t.clicar({ acao: 'sim', k: 'B-01-01-01||P9' });
+    t.abrir(); await folga();
+    t.clicar({ acao: 'medir', k: 'A-01-01-01||G1' });
+    const enter = (dentro) => t.ouv.keydown({ key: 'Enter', preventDefault() {}, target: { tagName: 'INPUT', closest: (s) => (s === '.sim' || s === dentro ? {} : null) } });
+    enter('#listaMed'); await folga();
+    assert.deepStrictEqual(t.pedidos.filter((p) => /medir|responder/.test(p.caminho)).map((p) => p.caminho + ':' + p.corpo.sku), ['/localizacao-caixa-medir:G1'], 'o Enter do 📏 Medir salva a medida dele'); }
+  /* (Codex #1221) a empresa do galpão que não respondeu: o aviso fica ao abrir o 📏 Medir e depois de medir a última */
+  { const t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: [] }), '/localizacao-caixa-semmedida': () => ({ ok: true, itens: [ITENS()[0]], vizinha: { nome: 'GOOD', erro: 'não respondeu' } }),
+      '/localizacao-caixa-medir': () => ({ ok: true, item: {} }) });
+    await folga(); t.abrir(); await folga();
+    const avisa = () => t.lista().includes('a GOOD não respondeu');
+    assert.ok(avisa(), 'o aviso');
+    t.clicar({ acao: 'medir', k: 'A-01-01-01||G1' });
+    assert.ok(avisa(), 'o aviso com o 📏 Medir aberto');
+    t.clicar({ acao: 'med-salvar', k: 'A-01-01-01||G1' }); await folga();
+    assert.ok(avisa() && !t.lista().includes('Nenhuma caixa master sem medida'), 'medida a última daqui: a lista não está inteira ' + t.lista()); }
+  /* a carga de antes chegando depois não escreve por cima da de agora */
+  { let soltar; const listas = [() => new Promise((ok) => { soltar = () => ok({ ok: true, itens: ITENS() }); }), () => ({ ok: true, itens: [] })];
+    const t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: [] }), '/localizacao-caixa-semmedida': () => listas.shift()() });
+    await folga(); t.abrir(); await folga(); t.abrir(); await folga();
+    soltar(); await folga();
+    assert.ok(t.lista().includes('Nenhuma caixa master sem medida') && !t.lista().includes('Banqueta'), 'a de agora fica'); }
   { const t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: [] }), '/localizacao-caixa-semmedida': () => ({ _st: 500, ok: false, erro: 'não consegui ler a contagem do galpão' }) });
     await folga(); t.abrir(); await folga();
     assert.ok(/Não carregou: não consegui ler/.test(t.el('listaMed').textContent) && /erro/.test(t.el('listaMed').className), 'o erro, dito (nunca "nada a medir")'); }

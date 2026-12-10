@@ -284,8 +284,8 @@
   {
    "nome": "t12 o Enter no meio de um pedido pede de novo",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "!ev.target.closest('.sim') || ocupado) return;",
-   "para": "!ev.target.closest('.sim')) return;"
+   "de": "  if (ocupado) return;\n  ev.preventDefault();\n  const x = itens.find",
+   "para": "  ev.preventDefault();\n  const x = itens.find"
   },
   {
    "nome": "t13 o nada aqui uma vez só (sem a vizinha)",
