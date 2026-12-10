@@ -145,7 +145,7 @@ const pecasTxt = (n) => n + (Number(n) === 1 ? ' peça' : ' peças');
    ✏️ corrigir aberto, a última posição em que se guardou (`ultimaPos`: a próxima caixa vai pra mesma num toque), a pergunta aberta
    (`pergunta`: o "sim" dela manda de novo) e o pedido no ar (`ocupado`: o toque duplo não guarda duas vezes). `vez`: cada caixa
    aberta avança — a resposta de uma caixa de antes não escreve na de agora */
-let cx = null, prod = null, corrigindo = false, ultimaPos = '', pergunta = null, ocupado = false, vez = 0;
+let cx = null, prod = null, corrigindo = false, ultimaPos = '', pergunta = null, ocupado = false, vez = 0, vezProd = 0;   /* (Codex #1220: `vezProd` — cada busca de produto avança: a resposta de uma busca de antes não escolhe por cima da de agora) */
 
 async function abrir(txt){
   const c = limpo(txt);
@@ -222,11 +222,12 @@ function desenhar(){
 async function buscarProduto(txt){
   const t = String(txt == null ? '' : txt).trim();
   if (!t) return;
-  const minha = vez;
+  if (ocupado) { dizer('⏳ guardando a caixa — bipe o produto de novo depois', 'alerta'); return; }   /* (o que vai ser guardado não muda no meio) */
+  const minha = vez, mp = ++vezProd;
   dizer('procurando ' + t + '…');
   try {
     const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(t));
-    if (minha !== vez || !cx) return;
+    if (minha !== vez || mp !== vezProd || !cx || ocupado) return;
     if (Array.isArray(b.ambas) && b.ambas.length > 1) {
       $('prodEsc').innerHTML = '<div class="msg alerta">"' + esc(t) + '" está nas DUAS empresas — toque na de quem é a peça:</div><div class="escolha">' +
         b.ambas.map((p, i) => '<button type="button" data-acao="dona" data-i="' + i + '">' + esc(p.empresa_nome || 'esta empresa') + ' · ' + esc(p.sku) + ' · ' + esc(p.nome || '') + '</button>').join('') + '</div>';
@@ -235,7 +236,7 @@ async function buscarProduto(txt){
     }
     if (!b.produto) { dizer('⚠️ não achei "' + t + '" no Bling — confira o código', 'erro'); som(false); return; }
     escolherProduto(b.produto, t);
-  } catch (e) { if (minha === vez) { dizer('⚠️ ' + e.message, 'erro'); som(false); } }
+  } catch (e) { if (minha === vez && mp === vezProd) { dizer('⚠️ ' + e.message, 'erro'); som(false); } }
 }
 function escolherProduto(p, lido){
   const e = EanBling.conferir(lido, p);
@@ -306,9 +307,9 @@ async function guardar(pos, extra){
         return;
       }
     }
-    const corpo = Object.assign({ c: cx.codigo, codigo: p, de: cx.endereco || '' }, donoDe(cx.em_branco ? prod : cx),
+    const corpo = Object.assign({ c: cx.codigo, codigo: p, de: cx.endereco || '' }, donoDe(base),
       conteudo ? { conteudo: { sku: base.sku, pecas: conteudo.pecas, medida: conteudo.medida } } : {},
-      cx.em_branco ? { produto: { nome: prod.nome || null, ean: prod.ean || null, img: prod.img || null, id: prod.id || null, ean_bling: typeof prod.ean_bling === 'string' ? prod.ean_bling : null } } : {},
+      cx.em_branco ? { produto: { nome: base.nome || null, ean: base.ean || null, img: base.img || null, id: base.id || null, ean_bling: typeof base.ean_bling === 'string' ? base.ean_bling : null } } : {},   /* (o produto de quando o guardar começou — Codex #1220) */
       extra && extra.substituir ? { substituir: true } : {}, extra && extra.tirar ? { tirar: extra.tirar } : {}, acima ? { acima: { bling: acima.bling, total: acima.total } } : {});
     dizer('guardando ' + cx.codigo + ' em ' + p + '…');
     const r = await api('/localizacao-caixa-guardar', corpo);

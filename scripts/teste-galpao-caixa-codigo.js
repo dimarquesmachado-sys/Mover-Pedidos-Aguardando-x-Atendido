@@ -173,6 +173,14 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
       const ev = GE.criar({ arquivo: arqV });
       assert.deepStrictEqual(ev.verCaixa('CXM-000009'), { ok: true, caixa: { codigo: 'CXM-000009', em_branco: true, endereco: null } });
       ok(ev.guardarCaixa({ caixa: 'CXM-000009', endereco: 'B-01-01-01', conteudo: { sku: 'X1', pecas: 5, medida: M1 }, quem: 'ana', agora: agora() })); }
+    /* (Codex #1220) a caixa que troca de produto: o ↩️ Desfazer guardado do produto de antes não vale mais (poria a caixa de volta
+       numa posição dele, com o conteúdo do outro produto) */
+    { ok(gc({ caixa: 'CXM-000005', endereco: 'G-01-01-01', de: '', conteudo: { sku: 'P8', pecas: 4, medida: M1 } }));
+      const tira = ok(e.tirarCaixa({ caixa: 'CXM-000005', de: 'G-01-01-01', quem: 'ana', agora: agora() }));
+      assert.ok(e.desfaziveisDe('ana').lista.some((x) => x.id === tira.lancamento.id), 'o tirar dá pra desfazer');
+      ok(gc({ caixa: 'CXM-000005', endereco: 'G-01-01-02', de: '', conteudo: { sku: 'P9', pecas: 4, medida: M1 } }));
+      const r2 = e.desfazer({ quem: 'ana', id: tira.lancamento.id, agora: agora() });
+      assert.deepStrictEqual([r2.ok, item('G-01-01-01', 'P8'), e.verCaixa('CXM-000005').caixa.endereco], [false, null, 'G-01-01-02'], 'o desfazer do P8 não volta a caixa (agora do P9): ' + JSON.stringify(r2)); }
     /* o Histórico mostra a caixa */
     const h = INV.historicoHtml([{ id: '1', tipo: 'mover', quando: '2026-12-10T14:00:00Z', quem: 'ana', sku: 'P1', nome: 'Banqueta', qtd: 20, cxm: 'CXM-000002', celulas: [{ endereco: 'A-01-01-01', antes: 32, depois: 12 }, { endereco: 'C-01-01-01', antes: 0, depois: 20 }] }], {});
     assert.ok(h.includes('20 un. · 📦 CXM-000002'), 'o Histórico com a caixa: ' + h.slice(0, 300));
@@ -271,6 +279,7 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
   r = await g1({ c: 'CXM-000010', codigo: 'A-01-02-01', de: 'A-01-01-01', empresa: 'girassol' }, 'bia', good);
   assert.deepStrictEqual([r.st, r.corpo.movida, r.corpo.para, r.corpo.empresa], [200, true, { endereco: 'A-01-02-01', qtd: 10 }, 'girassol'], JSON.stringify(r.corpo));
   assert.strictEqual(est(good), antesGood, 'nada na contagem da GOOD');
+  assert.deepStrictEqual([gira.est.desfaziveisDe({ empresa: 'good', nome: 'bia' }).lista.map((x) => x.cxm), gira.est.desfaziveisDe('bia').lista.length], [['CXM-000010'], 0], 'o ↩️ Desfazer é da pessoa da GOOD (empresa + nome), não de uma "bia" da Girassol');
   /* a caixa em branco guardada pela GOOD, com produto da GOOD: fica da GOOD; a Girassol não a toma depois */
   r = await g1({ c: 'CXM-000011', codigo: 'A-01-01-02', de: '', conteudo: { sku: 'D1', pecas: 6, medida: M2 } }, 'bia', good);
   assert.deepStrictEqual([r.st, LPN.buscar('CXM-000011').caixa.dono], [200, 'good']);
@@ -283,6 +292,27 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
   assert.deepStrictEqual([r.st, r.corpo.ocupada && r.corpo.ocupada.map((x) => x.codigo + ':' + x.quem)], [409, ['A-01-02-01:lu']], JSON.stringify(r.corpo));
   r = await g1({ c: 'CXM-000010', codigo: 'A-01-01-01', de: 'A-01-02-01', tirar: [{ codigo: 'A-01-02-01', quem: 'lu', empresa: 'girassol' }] });
   assert.deepStrictEqual([r.st, r.corpo.movida], [200, true], JSON.stringify(r.corpo));
+  /* (Codex #1220) a caixa fica da empresa ANTES de gravar: o cadastro que não grava → nada gravado na contagem (e ela continua livre) */
+  { const tmpLpn = process.env.GALPAO_LPN_FILE + '.tmp-' + process.pid, antesG = est(gira);
+    fs.mkdirSync(tmpLpn);   /* (o arquivo temporário do cadastro vira uma pasta: gravar falha) */
+    r = await g1({ c: 'CXM-000012', codigo: 'A-01-02-02', de: '', conteudo: { sku: 'G7', pecas: 4, medida: M1 } });
+    fs.rmdirSync(tmpLpn);
+    assert.deepStrictEqual([r.st, /não consegui gravar o cadastro/.test(r.corpo.erro), est(gira) === antesG, LPN.buscar('CXM-000012').caixa.dono], [500, true, true, null], JSON.stringify(r.corpo));
+    /* recusada pela contagem (o sem código, sem confirmar): reivindicada e solta de novo */
+    gira.est.definir({ endereco: 'A-01-02-02', sku: 'G7', qtd: 3, master: false, quem: 'ana', agora: relogio += 1000 });
+    r = await g1({ c: 'CXM-000012', codigo: 'A-01-02-02', de: '', conteudo: { sku: 'G7', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, !!r.corpo.sem_codigo, LPN.buscar('CXM-000012').caixa.dono], [400, true, null], 'recusada: volta a ser de ninguém');
+    r = await g1({ c: 'CXM-000012', codigo: 'A-01-02-02', de: '', substituir: true, conteudo: { sku: 'G7', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, LPN.buscar('CXM-000012').caixa.dono], [200, 'girassol']);
+    assert.deepStrictEqual([LPN.soltar({ txt: 'CXM-000012', empresa: 'good' }).ok, LPN.buscar('CXM-000012').caixa.dono], [true, 'girassol'], 'só a dona solta');
+    /* a posição que saiu da planta: corrigir a caixa lá, não (é uma contagem nova); tirar e mudar de lá, sim */
+    fora.add('A-01-02-02');
+    const antesF = est(gira);
+    r = await g1({ c: 'CXM-000012', codigo: 'A-01-02-02', de: 'A-01-02-02', conteudo: { sku: 'G7', pecas: 8, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.fora, est(gira) === antesF], [400, true, true], 'corrigir na posição que saiu da planta: ' + JSON.stringify(r.corpo));
+    r = await g1({ c: 'CXM-000012', codigo: 'A-01-01-02', de: 'A-01-02-02' });
+    assert.deepStrictEqual([r.st, r.corpo.movida], [200, true], 'mudar de lá pra outra, sim');
+    fora.clear(); }
   /* a área de defeito: a caixa não muda entre ela e o estoque bom; guardar nela (a caixa fora de posição) vale — sem o "acima do Bling" */
   r = await g1({ c: 'CXM-000010', codigo: 'Z-09-01-01', de: 'A-01-01-01' });
   assert.deepStrictEqual([r.st, r.corpo.defeito], [400, true], JSON.stringify(r.corpo));
@@ -532,6 +562,25 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     assert.ok(t.card().includes('<span class="cod">CXM-000001</span>') && !ultimo(t, '/localizacao-caixa-guardar'), 'outra caixa no campo da posição: abre ela');
     const t2 = montar(base(), '?c=cxm-000002'); await folga();
     assert.ok(t2.card().includes('<span class="cod">CXM-000002</span>'), 'aberta pelo Mapeamento'); }
+  /* (Codex #1220) duas buscas de produto na mesma caixa: a de antes, chegando depois, não escolhe por cima; e bipar produto enquanto a
+     caixa é guardada não muda o que vai (o guardar leva o produto de quando começou) */
+  { let soltarA, soltarSaldo;
+    const PA = Object.assign({}, PROD, { sku: 'GA', nome: 'Produto A', ean: '111', ean_bling: '111' }), PB = Object.assign({}, PROD, { sku: 'GB', nome: 'Produto B', ean: '222', ean_bling: '222', empresa: 'good', empresa_nome: 'GOOD' });
+    const t = montar(base({ '/buscar-produto': (p) => (/q=111/.test(p.caminho) ? new Promise((ok) => { soltarA = () => ok({ ok: true, produto: PA }); }) : { ok: true, produto: PB }),
+      '/localizacao-saldo': () => new Promise((ok) => { soltarSaldo = () => ok({ ok: true, geral: null }); }) }));
+    t.el('fCaixa').value = 'CXM-000001'; t.enviar('formCaixa'); await folga();
+    t.el('fProd').value = '111'; t.enviar('formProd'); await folga();
+    t.el('fProd').value = '222'; t.enviar('formProd'); await folga();
+    soltarA(); await folga();
+    assert.ok(t.card().includes('Produto B') && !t.card().includes('Produto A'), 'a busca de antes chegou depois: fica a de agora');
+    t.el('fPecas').value = '6'; medir(t, ['40', '30', '20']);
+    t.el('fPos').value = 'B-01-01-01'; t.enviar('formPos'); await folga();   /* (o guardar espera o Bling) */
+    const nBusca = t.pedidos.filter((p) => p.rota === '/buscar-produto').length;
+    t.caixa.buscarProduto('111'); await folga();
+    assert.ok(/guardando a caixa/.test(t.msg()) && t.pedidos.filter((p) => p.rota === '/buscar-produto').length === nBusca, 'bipar produto no meio do guardar: espera');
+    soltarSaldo(); await folga();
+    const g = ultimo(t, '/localizacao-caixa-guardar').corpo;
+    assert.deepStrictEqual([g.conteudo.sku, g.produto.nome, g.produto.ean, g.empresa], ['GB', 'Produto B', '222', 'good'], 'o guardar com o produto de quando começou: ' + JSON.stringify(g)); }
   /* a resposta velha (a pessoa já bipou outra caixa) não escreve por cima */
   { let soltar;
     const t = montar(base({ '/localizacao-caixa': (p) => (/000001/.test(p.caminho) ? new Promise((ok) => { soltar = () => ok({ ok: true, caixa: { codigo: 'CXM-000001', em_branco: true, endereco: null } }); }) : base()['/localizacao-caixa'](p)) }));

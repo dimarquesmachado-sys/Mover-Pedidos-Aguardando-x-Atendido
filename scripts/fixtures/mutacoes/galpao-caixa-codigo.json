@@ -209,12 +209,6 @@
    "para": "if (false) {"
   },
   {
-   "nome": "r3 a caixa não fica da empresa que guardou",
-   "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (guardar && !bx2.caixa.dono) { const dn = LPN.reivindicar",
-   "para": "if (false) { const dn = LPN.reivindicar"
-  },
-  {
    "nome": "r4 o SKU comprido vai pro Bling",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "const eSku = conteudo ? erroDoSku(conteudo.sku) : null;",
@@ -241,8 +235,8 @@
   {
    "nome": "r8 a posição que saiu da planta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const fora = foraDaPlanta(para);   /* (guardar PRA",
-   "para": "const fora = null;   /* (guardar PRA"
+   "de": "      if (naPara) {\n        const fora = foraDaPlanta(para);",
+   "para": "      if (naPara) {\n        const fora = null;"
   },
   {
    "nome": "r8b a chapa ligada no meio da pergunta ao Bling",
@@ -349,7 +343,7 @@
   {
    "nome": "p11 a caixa vai sem a dona",
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
-   "de": "{ c: cx.codigo, codigo: p, de: cx.endereco || '' }, donoDe(cx.em_branco ? prod : cx),",
+   "de": "{ c: cx.codigo, codigo: p, de: cx.endereco || '' }, donoDe(base),",
    "para": "{ c: cx.codigo, codigo: p, de: cx.endereco || '' },"
   },
   {
@@ -414,6 +408,72 @@
    "testes": [
     "scripts/teste-acesso-estoquista.js"
    ]
+  },
+  {
+   "nome": "x1 a caixa que troca de produto sem esquecer o desfazer do produto de antes (definir)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (cx && cx.esquecer) esquecerDesfazer(d, cx.esquecer);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "x2 guardarCaixa sem passar o produto de antes pra esquecer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "reg && reg.chave !== k ? reg.chave : null);",
+   "para": "null);"
+  },
+  {
+   "nome": "x3 contarPelasCaixas sem levar o esquecer pra definir",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "c[LPN] = Object.assign({ lpn, registro, cxm }, esquecer ? { esquecer } : {});",
+   "para": "c[LPN] = { lpn, registro, cxm };"
+  },
+  {
+   "nome": "x4 a caixa fica da empresa só depois de gravar (não antes)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const dn = guardar ? LPN.reivindicar({ txt: cxm, empresa: EU }) : { ok: true };",
+   "para": "const dn = { ok: true };"
+  },
+  {
+   "nome": "x5 o cadastro que não grava segue gravando a contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!dn.ok) { json(res, dn.dono ? 409 : 500,",
+   "para": "if (!dn.ok && dn.dono) { json(res, dn.dono ? 409 : 500,"
+  },
+  {
+   "nome": "x6 a recusada não volta a ser de ninguém",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "LPN.soltar({ txt: cxm, empresa: EU }); }   /* (era de ninguém",
+   "para": "null; }   /* (era de ninguém"
+  },
+  {
+   "nome": "x7 corrigir a caixa numa posição que saiu da planta passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const naPara = guardar && (para !== de || !!conteudo);",
+   "para": "const naPara = guardar && para !== de;"
+  },
+  {
+   "nome": "x8 a mudança da caixa da vizinha sem a conta (o desfazer de uma pessoa da outra empresa)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const o = { caixa: cxm, de, quem, conta, agora: agora() };",
+   "para": "const o = { caixa: cxm, de, quem, agora: agora() };"
+  },
+  {
+   "nome": "x9 soltar sem conferir a dona",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!d.donos || d.donos[c.numero] !== emp) return { ok: true };",
+   "para": "if (!d.donos || !d.donos[c.numero]) return { ok: true };"
+  },
+  {
+   "nome": "x10 a busca de produto de antes escolhe por cima da de agora",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (minha !== vez || mp !== vezProd || !cx || ocupado) return;",
+   "para": "if (minha !== vez || !cx || ocupado) return;"
+  },
+  {
+   "nome": "x11 bipar produto no meio do guardar busca de novo",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "  if (ocupado) { dizer('⏳ guardando a caixa",
+   "para": "  if (false) { dizer('⏳ guardando a caixa"
   }
  ]
 }
