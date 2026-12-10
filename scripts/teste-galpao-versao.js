@@ -26,6 +26,27 @@ assert.ok(Number.isInteger(V.numero) && V.numero >= 23, 'o número da versão é
   assert.ok(dt.getUTCDate() === d && dt.getUTCMonth() === mes - 1 && hh < 24 && mm < 60 && ano >= 2026, 'uma data que existe: ' + V.quando); }
 assert.strictEqual(A.VERSAO_TEXTO, 'v' + V.numero + ' · ' + V.quando);
 
+/* ── B0 (10/12) — O QUE AS TELAS DO WMS LEEM PRA MONTAR A PÁGINA ESTÁ NA CONTA. A v138 trouxe a 📏 caixa-medida-galpao.js, que
+   entra no Mapeamento e no Caixa pendente — e ficou fora da marca, junto com o PDF das etiquetas (Endereços) e a impressão do
+   produto (etiqueta-produto.js e o QZ, que o Mapeamento recebe do painel do checkout): mexer só num deles não pedia versão nova,
+   e o celular seguia com a tela velha. Cada tela da marca: o arquivo que ela lê e a peça do painel que ela pede (fora o
+   painel-galpao.js, que é do checkout: dele, o que a impressão põe na tela) ── */
+{ const lista = M.arquivos(), P = 'lib/checkout/painel/';
+  const telas = lista.filter((a) => a.startsWith(P) && /\.js$/.test(a) && /function renderizar\(/.test(fs.readFileSync(path.join(raiz, a), 'utf8')));
+  assert.ok(['localizacao', 'enderecos', 'galpao-aprovar', 'separar', 'caixa-pendente', 'guardar'].every((n) => telas.includes(P + n + '.js')), 'as telas do WMS: ' + telas.join(' '));
+  const lidos = (fonte) => [...fonte.matchAll(/readFileSync\(path\.join\(__dirname, '([^']+)'\)/g)].map((m) => m[1])
+    .concat([...fonte.matchAll(/require\('\.\/([^']+)'\)/g)].map((m) => (/\.[a-z]+$/.test(m[1]) ? m[1] : m[1] + '.js')));
+  const pg = fs.readFileSync(path.join(raiz, P, 'painel-galpao.js'), 'utf8'), imp = /function incluirImpressao\(html\) \{([\s\S]*?)\n\}/.exec(pg);
+  assert.ok(imp, 'a impressão do painel (incluirImpressao) sumiu');
+  const daImpressao = [...imp[1].matchAll(/=> (\w+)\)/g)].map((m) => (new RegExp('const ' + m[1] + " = fs\\.readFileSync\\(path\\.join\\(__dirname, '([^']+)'\\)").exec(pg) || [])[1]);
+  assert.deepStrictEqual(daImpressao, ['qz-conexao-painel.js', 'etiqueta-produto.js'], 'o que a impressão põe na tela');
+  const fora = [];
+  for (const t of telas) for (const f of lidos(fs.readFileSync(path.join(raiz, t), 'utf8'))) {
+    const nomes = f === 'painel-galpao.js' ? daImpressao : [f];
+    for (const n of nomes) if (!lista.includes(P + n)) fora.push(t.slice(P.length) + ' lê ' + n);
+  }
+  assert.deepStrictEqual(fora, [], '\n\n  ⚠ UMA TELA DO WMS LÊ ARQUIVO QUE NÃO ENTRA NA MARCA (mexer nele não pediria versão nova).\n  Ponha em scripts/galpao-versao-marca.js › PASTAS: ' + fora.join(' · ') + '\n'); }
+
 /* ── B ── */
 assert.strictEqual(V.marca, M.marca(), '\n\n  ⚠ ARQUIVO DO WMS MUDOU E A VERSÃO NÃO SUBIU.\n  Em lib/checkout/painel/atalhos-galpao.js › VERSAO_WMS: numero + 1, o dia e a hora de agora (Brasília) e marca: \'' + M.marca() + '\'\n');
 
