@@ -147,7 +147,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   - (1ª parte, v143) **gerar e imprimir**: no 🏷️ Endereços, a aba 📦 Caixas master — o admin diz quantas (até 300), os números
     seguem o último (CXM-000001, CXM-000002…; nenhum volta: a etiqueta colada não vale pra outra caixa) e já saem na Zebra
     (10×15 ou 4×2,5, na pequena); os lotes ficam na lista pra ver e imprimir de novo (quem está logado). UMA numeração pro
-    galpão (lib/galpao-lpn, como os carrinhos). A caixa nasce em branco.
+    galpão (lib/galpao-lpn, como os carrinhos). A caixa nasce em branco. (v147) Quem está logado gera — o estoquista também (o
+    dono: "é bom ele conseguir imprimir essas etiquetas de cx master, pq ele q tá na operação, ele q vai medir"); quem gerou fica
+    no lote.
   - (2ª parte, v144) **a caixa entra no estoque**: a tela 🔖 Caixas com código (no "opções" do celular; e bipar CXM- no campo de
     cima do 📍 Mapeamento abre ela). Bipou a caixa: na 1ª vez (em branco), o produto (o EAN tem que ser o do Bling), quantas peças
     tem dentro e a medida; depois a posição — guardou (é a CONTAGEM da posição, com a foto do Bling, o "mais do que o Bling" e o

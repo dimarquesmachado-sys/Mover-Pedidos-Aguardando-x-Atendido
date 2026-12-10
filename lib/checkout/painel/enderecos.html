@@ -487,7 +487,7 @@
     <h2>📦 Caixas master — o código de cada caixa</h2>
     <div class="msg">Só pra caixa master de tamanho <b>diferente</b> das outras do mesmo produto — as iguais seguem como hoje, sem
       etiqueta. Ela leva um código só dela: <b style="white-space:nowrap">CXM-000123</b>. Cole na caixa; o produto, as peças e a medida
-      dela entram no 📍 Mapeamento, bipando a caixa (na próxima versão).</div>
+      dela entram na 🔖 Caixas com código, bipando a caixa.</div>
     <div class="acoes"><label>Etiqueta <select id="fCxmTam" onchange="cxmVer(cxmVisto)"><option value="10x15" selected>10×15 cm</option><option value="4x2.5">4×2,5 cm (a impressora pequena)</option></select></label></div>
     {{CARTA_LPN}}
     <div id="cxmLista" class="lista"></div>
@@ -1489,7 +1489,7 @@ function carVer(n){
   msg('msgCar', 'Carrinho ' + n + ': ' + it.length + (it.length === 1 ? ' etiqueta' : ' etiquetas') + (it.length > 12 ? ' (prévia das 12 primeiras)' : ''));
 }
 /* 10/12 (WMS v143) — OS CÓDIGOS DAS CAIXAS MASTER (LPN — lib/galpao-lpn): os lotes já gerados (ver e imprimir de novo — a
-   etiqueta que rasgou) e, pro admin, gerar um lote novo, que já sai na Zebra. Os números nunca voltam: o lote novo continua do
+   etiqueta que rasgou) e gerar um lote novo, que já sai na Zebra (v147: quem está logado — antes, só o admin). Os números nunca voltam: o lote novo continua do
    último, e imprimir de novo é sempre o mesmo código */
 let lotesCxm = [], cxmVisto = null;
 async function carregarLotes(){
@@ -1498,7 +1498,7 @@ async function carregarLotes(){
   $('cxmLista').innerHTML = lotesCxm.length ? lotesCxm.map((l) => '<div class="carrinho"><div class="car-dados"><span><b>📦 Lote ' + l.numero + '</b> · <span style="white-space:nowrap">' + esc(l.de) + '</span>' + (l.quantas > 1 ? ' a <span style="white-space:nowrap">' + esc(l.ate) + '</span>' : '') +
     ' · ' + l.quantas + (l.quantas === 1 ? '&nbsp;etiqueta' : '&nbsp;etiquetas') + '</span><small class="car-info">' + esc((l.em ? new Date(l.em).toLocaleString('pt-BR') : '') + (l.por ? ' · por ' + l.por : '')) + '</small></div>' +
     '<span class="acoes"><button onclick="cxmVer(' + l.numero + ')">👁️ Ver</button><button class="principal" onclick="cxmImprimir(' + l.numero + ', this)">🖨️ Imprimir de novo</button></span></div>').join('')
-    : '<div class="msg">Nenhum código gerado ainda' + ($('cxmQuantas') ? ' — gere aqui em cima.' : ' — quem gera é o admin.') + '</div>';
+    : '<div class="msg">Nenhum código gerado ainda — gere aqui em cima.</div>';
 }
 const itensCxm = (codigos) => (codigos || []).map((codigo) => ({ lpn: true, numero: Number(String(codigo).slice(4)), codigo }));
 async function cxmVer(n){
