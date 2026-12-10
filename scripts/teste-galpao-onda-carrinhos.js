@@ -241,6 +241,14 @@ const resumo = (r) => r.listas.map((l) => l.carrinho.numero + ':' + ids(l).join(
   assert.deepStrictEqual([onda(m, [ped('a', [it('A1', 1)])], [car(1, 3)]), fs.existsSync(m.arq)],
     [{ ok: false, planta: true, erro: 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a onda não sai; chame o suporte' }, false]);
 
+  /* (Codex #1210, 1º) o pedido que MUDOU depois da lista (1 → 2 peças) entra na onda pela diferença; (2º) o que volta se mede
+     pelas dimensões de hoje: a peça de 50 cm não vai pro lugar de 10 cm */
+  m = montar('b-muda');
+  m.pos('A-01-01-01', 'A1', 20);
+  ok(m.s.criarLista({ pedidos: [ped('1', [it('A1', 1)])], quem: 'bia', agora: agora() }));
+  r = ok(onda(m, [ped('1', [it('A1', 2, dim(50, 5, 5))])], [car(1, 1, { medidas: [{ l: 10, a: 10, p: 10 }] }), car(2, 1, { medidas: [{ l: 100, a: 100, p: 100 }] })]));
+  assert.deepStrictEqual(resumo(r), ['2:1'], 'o pedido que mudou entra (a diferença) e a medida de hoje recusa o lugar de 10 cm');
+
   /* ═══ C — a rota ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 2, quem: 'diego' }));
   ok(CAR.salvar({ numero: 2, caixas: 2, ruas: ['J'], ruasValidas: ['A', 'J'], quem: 'diego' }));
