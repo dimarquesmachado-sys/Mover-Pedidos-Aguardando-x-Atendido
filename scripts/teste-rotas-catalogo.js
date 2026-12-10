@@ -219,8 +219,14 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
       return { ok: false, status: 404, data: {} };
     },
   }));
-  const adm = { headers: {}, _admKey: true };
-  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams() }, 'GET');
+  /* 10/12 — o pedido como ele chega de verdade: `/debug-…` passa pela porta da empresa SEM marca de admin (a trava central da raiz
+     é que exigiu a chave — conferido abaixo, na porta de produção); a chave vem na URL (ou no header) e a rota confere ela mesma */
+  const KEY = process.env.ADMIN_KEY = process.env.ADMIN_KEY || 'chave-teste-debug';
+  { const portao = require('../lib/checkout/portao-sessao').criar('good', { validarSessao: () => null, lerChaveAdmin: require('../lib/http/chave-admin').lerChaveAdmin, json: () => {} });
+    const req = { method: 'GET', headers: {} }, u = new URL('http://x/good-checkout-offline/debug-produto-cru/X?k=' + KEY);
+    assert.deepStrictEqual([portao(req, {}, u.pathname, u), req._admKey, req._op], [false, undefined, undefined], 'a porta deixa o /debug- passar sem marcar admin (é a premissa do conserto)'); }
+  const adm = { headers: {} };
+  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('k=' + KEY) }, 'GET');
   let r = respostas[respostas.length - 1];
   assert.deepStrictEqual(chamadas, ['/produtos?codigo=KJDD-L-013-PRETO&limite=1', '/produtos/55'], 'a lista pelo SKU e o detalhe do id achado');
   assert.strictEqual(r.status, 200);
@@ -229,18 +235,27 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   assert.strictEqual(r.corpo.da_lista.codigo, 'KJDD-L-013-PRETO', 'o código que a lista trouxe (pra ver se é mesmo o produto pedido)');
   assert.ok(r.corpo.campos_detalhe.includes('duns'), 'os nomes dos campos continuam');
   assert.ok(!('detalhe' in r.corpo), 'sem ?tudo=1 o detalhe inteiro não vai');
-  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('tudo=1') }, 'GET');
+  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('tudo=1&k=' + KEY) }, 'GET');
   r = respostas[respostas.length - 1];
   assert.deepStrictEqual(r.corpo.detalhe, DET, 'com ?tudo=1 o detalhe inteiro (caso o DUN venha com outro nome)');
   /* o campo que o Bling não mandou some (os nomes que vieram estão em campos_detalhe) — nunca um valor inventado */
   delete DET.duns; delete DET.volumes;
-  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams() }, 'GET');
+  await h({ headers: { 'x-admin-key': KEY } }, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams() }, 'GET');   /* (a chave no header vale igual) */
   r = respostas[respostas.length - 1];
   assert.deepStrictEqual(r.corpo.embalagem, { gtin: '7898680309154', gtinEmbalagem: '7898680309161', itensPorCaixa: 12 }, 'sem o campo no Bling, sem o campo aqui');
-  /* sem admin: 403, e o Bling nem é chamado */
+  /* sem admin (sem chave, chave errada, a chave com o servidor sem ADMIN_KEY): 403, e o Bling nem é chamado; a marca da porta
+     (`_admKey`, nas rotas que passam por ela) continua valendo */
   const antes = chamadas.length;
-  await h({ headers: {} }, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('tudo=1') }, 'GET');
-  r = respostas[respostas.length - 1];
-  assert.deepStrictEqual([r.status, chamadas.length], [403, antes], 'sem admin: 403 sem ir ao Bling');
+  for (const qs of ['tudo=1', 'tudo=1&k=errada', 'tudo=1&k=']) {
+    await h({ headers: {} }, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams(qs) }, 'GET');
+    r = respostas[respostas.length - 1];
+    assert.deepStrictEqual([r.status, chamadas.length], [403, antes], 'sem admin (' + qs + '): 403 sem ir ao Bling');
+  }
+  delete process.env.ADMIN_KEY;
+  await h({ headers: {} }, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('k=') }, 'GET');
+  assert.deepStrictEqual([respostas[respostas.length - 1].status, chamadas.length], [403, antes], 'servidor sem ADMIN_KEY: a chave vazia não vale');
+  process.env.ADMIN_KEY = KEY;
+  await h({ headers: {}, _admKey: true }, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams() }, 'GET');
+  assert.strictEqual(respostas[respostas.length - 1].status, 200, 'a marca da porta continua valendo');
   console.log('ok  debug-produto-cru: os valores do DUN/volumes/itens por caixa, o código da lista e o detalhe inteiro com ?tudo=1 (só admin)');
 })().catch((e) => { console.error('FALHA debug-produto-cru:', e && e.stack ? e.stack : e); process.exit(1); });
