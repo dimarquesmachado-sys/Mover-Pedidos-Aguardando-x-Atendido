@@ -284,7 +284,7 @@
   #avisoVersao[hidden]{display:none}
   #avisoVersao button{padding:6px 12px;font-size:13px}
   #avisoEtiqueta{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;max-width:90vw;width:max-content;background:var(--carta);color:var(--texto);border:1px solid var(--girassol);border-radius:8px;padding:8px 12px}
-  #folhaEtiqueta{display:none}
+  #folhaEtiqueta{display:none} #btImpEtq{display:none} @media (min-width:901px){ #btImpEtq{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;font-size:13px} #btImpEtq i{width:9px;height:9px;border-radius:50%;background:var(--difere)} #btImpEtq.on i{background:var(--confere)} }   /* (10/12, v142: o 🖨️ da etiqueta de produto, ao lado do título, só na tela larga — o celular imprime pelo aparelho; como o do Endereços, a bolinha verde = escolhida, e o nome dela ao passar o mouse) */
   @media print{
     @page etiquetaProduto{size:40mm 25mm;margin:0}
     body.imprimindo{margin:0;padding:0;background:white}
@@ -804,7 +804,7 @@
     <div class="top-esq">
       <div class="logo"></div>
       <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📍 Mapeamento de Estoque</h1></div>
-      <span class="empresa">{{NOME}}</span>
+      <span class="empresa">{{NOME}}</span><button type="button" id="btImpEtq" data-acao="impressora">🖨️ Impressora<i aria-hidden="true"></i></button>   <!-- 10/12 (WMS v142) — a impressora da etiqueta de produto DESTE computador (o dono: "Tinha q ver de conseguir escolher a impressora pro WMS") -->
     </div>
     {{ATALHOS}}
   </div>
@@ -2194,7 +2194,7 @@ function toast(texto){
   const el = $('avisoEtiqueta'); el.textContent = texto; el.hidden = false;
   clearTimeout(avisoTimer); avisoTimer = setTimeout(() => { el.hidden = true; }, 6500);
 }
-function qzUI(on, texto){ if (!on && texto) toast(texto); }
+function qzUI(on, texto){ if (!on && texto) toast(texto); } function nomeImpEtq(){ let n = ''; try { n = localStorage.getItem('gbkp_printer_etq') || ''; } catch (e) { /* sem armazenamento: nenhuma escolhida */ } const b = $('btImpEtq'); b.classList.toggle('on', !!n); b.title = n ? 'A etiqueta de produto (4×2,5 cm) sai em ' + n + ' — toque pra trocar' : 'Nenhuma impressora escolhida pra etiqueta de produto (4×2,5 cm) neste computador — toque pra escolher'; return n; }   /* 10/12 (WMS v142) — a impressora PEQUENA escolhida NESTE computador (gbkp_printer_etq, a mesma do 🖨️ do Endereços), no 🖨️ do alto */
 async function conectarQZ(){
   if (!window.qz) throw new Error('QZ Tray indisponível. Confira a conexão e abra o QZ no computador.');
   if (!qzPreparado) qzPreparado = setupQZ();
@@ -2229,7 +2229,7 @@ async function imprimirDoMapa(bt){
       p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}); if (p.pai || p.kit) throw new Error(p.sku + (p.kit ? ' é KIT — a etiqueta é a dos produtos dele' : ' é PRODUTO PAI (grade) — a etiqueta é a da variação'));   /* (10/12, v139) */
     }
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) imprimirPeloCelular(p);
-    else await imprimirEtiquetaProduto(p);
+    else { if (!nomeImpEtq()) { await conectarQZ(); await escolherImpressoraEtiqueta(); if (!nomeImpEtq()) throw new Error('a impressora da etiqueta pequena (4×2,5 cm) não foi escolhida neste computador — é no 🖨️ lá em cima'); } await imprimirEtiquetaProduto(p); }   /* (10/12, v142: sem a PEQUENA escolhida aqui, pergunta antes — nada de cair na Zebra das grandes) */
   } catch (e) { toast('Falha ao imprimir: ' + e.message); }
   finally { bt.disabled = false; }
 }
@@ -2247,7 +2247,7 @@ document.addEventListener('click', (ev) => {
   const bt = ev.target.closest('button[data-acao]');
   if (!bt) return;
   const a = bt.dataset.acao, item = bt.closest('.item[data-i]'), i = item ? Number(item.dataset.i) : -1;
-  if (a === 'etiqueta') imprimirDoMapa(bt);
+  if (a === 'etiqueta') imprimirDoMapa(bt); else if (a === 'impressora') escolherImpressoraEtiqueta().then(nomeImpEtq);
   else if (a === 'buscar') buscarProduto();
   else if (a === 'escolher') escolherDaLista(Number(bt.dataset.r));
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
@@ -2986,7 +2986,7 @@ async function sair(bt){
   if (menu) menu.open = false;   /* no celular: fecha a lista de opções */
   toast('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status + ' — toque em Sair de novo' : SEM_REDE));
 }
-$('instrucoes').addEventListener('toggle', marcarInstrucoes);
+$('instrucoes').addEventListener('toggle', marcarInstrucoes); nomeImpEtq();   /* (10/12, v142: o 🖨️ do título diz se há impressora escolhida) */
 $('painelDesfazer').addEventListener('toggle', marcarPainelDesfazer);
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape' || caixaAberta) return;

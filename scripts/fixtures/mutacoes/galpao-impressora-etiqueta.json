@@ -1,0 +1,87 @@
+{
+ "origem": "10/12 (WMS v142) — o 🖨️ da etiqueta de produto no Mapeamento (sem a pequena escolhida, pergunta antes de imprimir) e o número do EAN maior e mais largo embaixo das barras",
+ "_nota": "localizacao.html › o 🖨️ do alto (nomeImpEtq, o clique, a abertura) e imprimirDoMapa; etiqueta-produto.js › montarZplEtiqueta (as barras e o número)",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem a pequena escolhida, imprime direto (cai na Zebra das grandes)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "else { if (!nomeImpEtq()) { await conectarQZ();",
+   "para": "else { if (false) { await conectarQZ();"
+  },
+  {
+   "nome": "cancelou a escolha e ainda imprime",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!nomeImpEtq()) throw new Error('a impressora da etiqueta pequena",
+   "para": "if (false) throw new Error('a impressora da etiqueta pequena"
+  },
+  {
+   "nome": "o 🖨️ não abre a escolha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "else if (a === 'impressora') escolherImpressoraEtiqueta().then(nomeImpEtq);",
+   "para": "else if (a === 'impressora') nomeImpEtq();"
+  },
+  {
+   "nome": "o 🖨️ escolhe mas não diz a nova",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "else if (a === 'impressora') escolherImpressoraEtiqueta().then(nomeImpEtq);",
+   "para": "else if (a === 'impressora') escolherImpressoraEtiqueta();"
+  },
+  {
+   "nome": "a tela abre sem dizer a impressora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "marcarInstrucoes); nomeImpEtq();",
+   "para": "marcarInstrucoes);"
+  },
+  {
+   "nome": "o 🖨️ sem o nome da impressora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "b.title = n ? 'A etiqueta de produto (4×2,5 cm) sai em ' + n +",
+   "para": "b.title = n ? 'A etiqueta de produto (4×2,5 cm) sai em ' + '' +"
+  },
+  {
+   "nome": "a bolinha não acende com a impressora escolhida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "b.classList.toggle('on', !!n);",
+   "para": "b.classList.toggle('on', false);"
+  },
+  {
+   "nome": "o 🖨️ aparece no celular",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "#folhaEtiqueta{display:none} #btImpEtq{display:none}",
+   "para": "#folhaEtiqueta{display:none}"
+  },
+  {
+   "nome": "o 🖨️ some da tela larga",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "@media (min-width:901px){ #btImpEtq{display:inline-flex;",
+   "para": "@media (min-width:901px){ #btImpEtq{display:none;"
+  },
+  {
+   "nome": "o número do EAN volta ao tamanho de antes",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "(digitos?'20,24':'17,17')",
+   "para": "'17,17'"
+  },
+  {
+   "nome": "o SKU (sem EAN) também cresce",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "(digitos?'20,24':'17,17')",
+   "para": "'20,24'"
+  },
+  {
+   "nome": "as barras encostam no número",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "^BCN,52,N,N,N,A",
+   "para": "^BCN,56,N,N,N,A"
+  },
+  {
+   "nome": "o número desce além do fim da etiqueta",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "'^FO20,168^A0N,'",
+   "para": "'^FO20,172^A0N,'"
+  }
+ ]
+}

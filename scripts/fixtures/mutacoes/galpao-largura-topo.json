@@ -47,8 +47,8 @@
   {
    "nome": "w7 Localização: os atalhos voltam pra baixo da linha do título",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      <span class=\"empresa\">{{NOME}}</span>\n    </div>\n    {{ATALHOS}}\n  </div>\n",
-   "para": "      <span class=\"empresa\">{{NOME}}</span>\n    </div>\n  </div>\n  {{ATALHOS}}\n"
+   "de": "\n    </div>\n    {{ATALHOS}}\n  </div>\n",
+   "para": "\n    </div>\n  </div>\n  {{ATALHOS}}\n"
   },
   {
    "nome": "w8 Aprovar: os atalhos voltam pra baixo da linha do título",

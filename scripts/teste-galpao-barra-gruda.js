@@ -27,7 +27,7 @@ const fn = (re, nome) => { const m = re.exec(fonte); assert.ok(m, 'não achei ' 
 /* ── A ── o estilo */
 const GRUDA = '    .busca-abas{position:sticky;top:0;z-index:40;margin:0;padding:6px 0;background:var(--noite);box-shadow:0 8px 10px -10px rgba(0,0,0,.8)}\n';
 assert.strictEqual(css.split(GRUDA).length, 2, 'a barra gruda no alto, com o fundo da página');
-{ const largo = css.indexOf('@media (min-width:901px){'), fim = css.indexOf('\n  }\n', largo);
+{ const largo = css.indexOf('\n  @media (min-width:901px){\n'), fim = css.indexOf('\n  }\n', largo);   /* (o bloco da tela larga, a linha dele — 10/12, v142: o 🖨️ da etiqueta tem um @media de uma linha só, antes) */
   const k = css.indexOf(GRUDA);
   assert.ok(largo > 0 && k > largo && k < fim, 'só na tela larga (dentro do @media (min-width:901px))');
   assert.ok(css.indexOf('position:sticky;top:0;z-index:40') === k + '    .busca-abas{'.length, 'e só a barra');

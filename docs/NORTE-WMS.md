@@ -127,6 +127,14 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   → o aviso ("No kit: 10× …"), o kit em cima (foto, SKU, EAN) e os produtos pra tocar; o Lançar do produto tocado pede o OK
   ("📦 Confere o produto … Não o kit X"); no 🔎 Onde está, o aviso; sem a etiqueta do kit no WMS (no painel do checkout ela
   continua — o pacote montado pode precisar). A recusa do servidor no lançamento continua como a última trava.
+- **A impressora da etiqueta de produto no 📍 Mapeamento** (10/12, v142). Num notebook com duas Zebras a de 4×2,5 "não saiu":
+  a etiqueta foi pra uma ZD220 numa porta USB velha (a certa era a ZD230, escolhida depois no 🖨️ do Endereços), e o Mapeamento
+  não tinha onde escolher — sem nenhuma escolhida, o produto caía na Zebra das etiquetas grandes. O dono: "Tinha q ver de conseguir escolher a impressora pro WMS". O 🖨️ no alto (só na tela larga: o
+  celular imprime pelo aparelho) diz em qual sai e troca — é a mesma escolha (`gbkp_printer_etq`) do 🖨️ do Endereços e do
+  painel; sem nenhuma escolhida naquele computador, o 🏷️ pergunta antes de imprimir, e cancelar não imprime. No painel do
+  checkout nada mudou (sem a pequena, continua na Zebra das grandes). E o número embaixo das barras "um pouco maior … e
+  levemente mais espaçado": o EAN em 20×24 pontos (era 17×17), com as barras 4 pontos mais baixas pra caber — a mesma
+  etiqueta no Mapeamento e no painel.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
