@@ -27,14 +27,14 @@
   {
    "nome": "j4 o bipe sem quem",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "Object.assign({ e: envio, q, em: iso(agora) }, o.quem ? { quem: String(o.quem).slice(0, 60) } : {})",
-   "para": "{ e: envio, q, em: iso(agora) }"
+   "de": "Object.assign({ e: envio, q, em: iso(agora) }, o.quem ? { quem: String(o.quem).slice(0, 60) } : {}, cxb ? { caixa: cxb } : {})",
+   "para": "Object.assign({ e: envio, q, em: iso(agora) }, cxb ? { caixa: cxb } : {})"
   },
   {
    "nome": "j5 o acerto sem quem",
    "arquivo": "lib/galpao-separacao.js",
-   "de": ", x.quem ? { quem: x.quem } : {})]); confirmar.push(x.e);",
-   "para": ")]); confirmar.push(x.e);"
+   "de": ", x.quem ? { quem: x.quem } : {}, x.caixa ? { caixa: x.caixa } : {})]); confirmar.push(x.e);",
+   "para": ", x.caixa ? { caixa: x.caixa } : {})]); confirmar.push(x.e);"
   },
   {
    "nome": "j6 a lista fechada sem a de agora",

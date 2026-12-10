@@ -67,7 +67,7 @@
   {
    "nome": "c11 a caixa que muda de lugar fica na origem também",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "cxm ? { lpn: origem.lpn.filter((c) => c !== cxm) } : {});",
+   "de": "cxm && !solta ? { lpn: origem.lpn.filter((c) => c !== cxm) } : {});",
    "para": "{});"
   },
   {
@@ -157,8 +157,8 @@
   {
    "nome": "c30 onde está o produto sem as caixas",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "comCodigo(it) ? { lpn: it.lpn.slice() } : {});   /* (v144",
-   "para": "{});   /* (v144"
+   "de": "comCodigo(it) ? { lpn: it.lpn.slice(),\n    caixas:",
+   "para": "false ? { lpn: it.lpn.slice(),\n    caixas:"
   },
   {
    "nome": "c31 o lançamento sem a caixa",

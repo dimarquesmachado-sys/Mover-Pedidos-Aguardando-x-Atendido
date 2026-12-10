@@ -187,7 +187,7 @@ function desenhar(){
   const digitado = chaveTela === desenhado && $('fPecas') ? { pecas: $('fPecas').value, med: Array.from(q.querySelectorAll('.med-caixa input')).map((x) => x.value) } : null;
   desenhado = chaveTela;
   let h = '<div class="cx-topo"><span class="cod">' + esc(cx.codigo) + '</span>' +
-    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
+    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.saiu ? '<span class="onde nenhum">saiu na separação</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
   if (cx.em_branco) {
     /* a caixa nova: 1) o produto, 2) as peças e a medida, 3) a posição */
     h += '<div class="passo"><label for="fProd">1. O produto que está na caixa</label>' +
@@ -196,18 +196,20 @@ function desenhar(){
     if (prod) h += '<div class="passo"><label>2. Peças dentro e medida (cm)</label>' + camposConteudo('') + '</div>';
   } else {
     h += prodHtml(cx) + '<div class="conteudo"><span>📦 ' + esc(pecasTxt(cx.pecas)) + '</span><span>📏 ' + esc(MedidaCaixa.texto(cx.medida)) + '</span></div>' +
+      /* (v146) a caixa que saiu na separação (inteira, ou aberta): a etiqueta não vale mais — nada a guardar nem corrigir */
+      (cx.saiu ? '<div class="junto">🚫 Saiu na separação' + (cx.saiu.aberta ? ' (aberta: ' + esc(pecasTxt(cx.saiu.aberta.tirou)) + ' separadas, ' + esc(pecasTxt(cx.saiu.aberta.sobra)) + ' pra ' + esc(cx.saiu.aberta.para) + ')' : ' (inteira)') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
       (cx.junto && cx.junto.length ? '<div class="junto">Na mesma posição: ' + cx.junto.map((c) => '<span class="nw">' + esc(c) + '</span>').join(', ') + ' — ' + esc(pecasTxt(cx.na_posicao)) + ' no total</div>' : '');
     if (corrigindo) h += '<div class="passo"><label>✏️ Corrigir: as peças dentro e a medida (cm)</label>' + camposConteudo(cx.pecas) +
       (cx.endereco ? '<div class="acoes"><button type="button" class="principal" data-acao="salvar">💾 Salvar em ' + esc(cx.endereco) + '</button><button type="button" data-acao="nao-corrigir">Cancelar</button></div>' : '') + '</div>';
   }
-  const pronta = !cx.em_branco || prod;
+  const pronta = !cx.saiu && (!cx.em_branco || prod);
   if (pronta) {
     const n = cx.em_branco ? '3. ' : '';
     h += '<div class="passo"><label for="fPos">' + n + (cx.endereco ? 'Bipe a posição nova (mudar de lugar)' : 'Bipe a posição onde ela vai ficar') + '</label>' +
       '<form id="formPos" class="campo" autocomplete="off"><input id="fPos" placeholder="Bipe a posição" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">Guardar</button></form>' +
       (ultimaPos && ultimaPos !== cx.endereco ? '<div class="acoes"><button type="button" data-acao="mesma">📍 Em <span class="nw">' + esc(ultimaPos) + '</span> (a de antes)</button></div>' : '') + '</div>';
   }
-  if (!cx.em_branco && !corrigindo) h += '<div class="acoes"><button type="button" data-acao="corrigir">✏️ Corrigir peças / medida</button>' +
+  if (!cx.em_branco && !cx.saiu && !corrigindo) h += '<div class="acoes"><button type="button" data-acao="corrigir">✏️ Corrigir peças / medida</button>' +
     (cx.endereco ? '<button type="button" data-acao="tirar">🗑️ Não está mais lá</button>' : '') + '</div>';
   if (pergunta) h += '<div class="confirma"><p>' + pergunta.html + '</p><div class="acoes"><button type="button" class="principal" data-acao="sim">' + esc(pergunta.sim) + '</button><button type="button" data-acao="nao">Cancelar</button></div></div>';
   q.innerHTML = h; q.hidden = false;

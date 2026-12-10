@@ -605,6 +605,8 @@ function idsHtml(ln, q){ return '<div class="ids">SKU ' + esc(ln.sku) + (q ? ' <
    caixa a abrir */
 function caixaTxt(p){
   const pc = p && p.por_caixa, r = p && p.resta;
+  /* (v146) a posição das 📦 caixas com código: as que a lista escolheu (bipe a etiqueta CXM de cada uma) */
+  if (p && Array.isArray(p.caixas) && p.caixas.length && r > 0) return '📦 ' + p.caixas.map((c) => (c.abrir ? 'abrir ' + c.codigo + ' e separar ' + c.abrir : c.codigo + ' inteira')).join(' + ');
   if (!(pc >= 2) || !(r > 0)) return '';
   const n = Math.floor(r / pc), a = r % pc, s = n > 1;
   /* (curto, pra caber numa linha no celular de 320: "📦 2 fechadas de 10 + abrir 1 e separar 5") */
@@ -1128,6 +1130,7 @@ function produtoBipado(){
   escolhido = null; envio = null; ocupada = null;
   $('pergunta').hidden = true;
   if (!posicaoConfere()) return somBipe(false);
+  if (/^CXM-\d{6}$/i.test(lido)) return caixaCodigoBipada(lido.toUpperCase());   /* (v146: a 📦 caixa com código) */
   const aqui = daPosicao(posAtual);
   /* (Codex #1150) o mesmo código de barras em DOIS produtos da posição (o catálogo tem EAN repetido — o servidor confere só que o
      código é do produto mandado, aceita os dois): não conta em nenhum — antes o "É este" escolhia; agora a etiqueta do produto
@@ -1137,6 +1140,7 @@ function produtoBipado(){
   if (achados.length > 1) { dizer('msgBipe', lido + ' é de mais de um produto desta posição (' + achados.map((y) => y.ln.sku).join(', ') + ') — bipe a etiqueta do produto (o SKU) pra dizer qual (nada foi contado)', 'erro'); return somBipe(false); }
   const x = achados[0];
   if (!x) { dizer('msgBipe', lido + ' não é de nenhum produto desta posição — confira o produto (nada foi contado)', 'erro'); return somBipe(false); }
+  if (Array.isArray(x.p.caixas) && x.p.caixas.length) { dizer('msgBipe', 'aqui as peças de ' + x.ln.sku + ' estão nas 📦 caixas com código — bipe a etiqueta da caixa (CXM), não a peça (nada foi contado)', 'erro'); return somBipe(false); }   /* (v146) */
   const kb = kbDe(x);
   /* o bipe de antes deste produto ficou sem resposta (a peça pode ter saído): ele vai de novo IGUAL, pelo ↻ Enviar de novo */
   if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo, com ' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return somBipe(false); }
@@ -1154,6 +1158,57 @@ function produtoBipado(){
   if (n < x.p.resta) { mostrarPosicao(); dizer('msgBipe', '✓ ' + x.ln.sku + ': ' + n + ' de ' + x.p.resta + (caixa ? ' (📦 caixa de ' + pc + ')' : ''), 'ok'); return somBipe(true); }
   escolher(x);   /* (a peça que fecha o produto: o som é o da separação — o tirar) */
   mostrarPosicao();
+  tirar();
+}
+/* (v146) A 📦 CAIXA COM CÓDIGO bipada no campo do produto (a etiqueta CXM): quem diz o que ela tem e onde está é o servidor. Cabe
+   no que falta do produto dela aqui → sai INTEIRA (sem bipar peça); tem mais → ABRIR: separar o que falta e levar o resto pra
+   posição das soltas (bipada no quadro). Nada sai sem o ✓ do servidor */
+let cxAbrir = null;   /* { kb, x, cxm, pecas, q, sobra } — a caixa a abrir, esperando a posição das soltas */
+async function caixaCodigoBipada(cxm){
+  const pos = posAtual, vez = vezPos;
+  cxAbrir = null;
+  ocupado = true; dizer('msgBipe', 'conferindo a caixa ' + cxm + '…');
+  let c = null;
+  try { c = (await api('/localizacao-caixa?c=' + encodeURIComponent(cxm))).caixa; }
+  catch (e) { if (pos === posAtual && vez === vezPos) { dizer('msgBipe', e.message + ' (nada foi separado)', 'erro'); somBipe(false); } return; }
+  finally { ocupado = false; }
+  if (pos !== posAtual || vez !== vezPos) return;   /* (bipou outra posição no meio) */
+  const nao = (t) => { dizer('msgBipe', t + ' (nada foi separado)', 'erro'); somBipe(false); };
+  if (!c || c.em_branco) return nao(cxm + ' está em branco — ela não entrou no estoque');
+  if (c.saiu) return nao(cxm + ' já saiu na separação — esta etiqueta não vale mais');
+  if (c.endereco !== pos) return nao(cxm + (c.endereco ? ' está em ' + c.endereco : ' não está em posição nenhuma') + ' — não em ' + pos);
+  const x = daPosicao(pos).find((y) => chave(y.ln.sku) === chave(c.sku));
+  if (!x) return nao(cxm + ' é de ' + c.sku + ' — a lista não manda separar ele daqui');
+  const kb = kbDe(x);
+  if (semResposta[kb]) { dizer('msgBipe', 'o bipe de ' + x.ln.sku + ' aqui ficou sem resposta — toque em ↻ Enviar de novo (vai o mesmo: não separa duas vezes)', 'alerta'); return somBipe(false); }
+  { const t = travaDoSemResposta(); if (t) { somBipe(false); return segurarNaTrava(t); } }
+  if (x.p.caixa_de_outra) return nao('🔒 a 📦 caixa aberta de ' + x.ln.sku + ' aqui é de outra lista — ela fecha antes');
+  const pecas = Number(c.pecas), resta = x.p.resta;
+  if (!(pecas > 0)) return nao('não sei quantas peças ' + cxm + ' tem — chame o suporte');
+  if (pecas <= resta) {   /* inteira */
+    escolhido = { sku: x.ln.sku, lido: cxm, resta, q: pecas, caixa: cxm, para: null };
+    envio = 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    return tirar();
+  }
+  cxAbrir = { kb, x, cxm, pecas, q: resta, sobra: pecas - resta };
+  $('pergunta').innerHTML = '📦 <b>Abra a caixa ' + esc(cxm) + '</b> (tem ' + pecas + '): separe <b>' + resta + '</b>. As <b>' + (pecas - resta) + '</b> que sobram vão pra posição das soltas de ' + esc(x.ln.sku) + ' — bipe a etiqueta dela:' +
+    '<div class="linha-campo" style="margin-top:8px"><input id="fParaCx" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div>' +
+    '<div class="botoes"><button type="button" class="principal" data-acao="cx-abrir">✓ Separar ' + resta + ' e levar ' + (pecas - resta) + '</button><button type="button" data-acao="cx-abrir-nao">Não abrir</button></div>';
+  $('pergunta').hidden = false;
+  dizer('msgBipe', '');
+  somBipe(true);
+  if (typeof $('pergunta').scrollIntoView === 'function') $('pergunta').scrollIntoView({ block: 'nearest' });
+  $('fParaCx').focus();
+}
+function caixaAbrirEnviar(){
+  const a = cxAbrir, para = String(($('fParaCx') || {}).value || '').trim();
+  if (!a || ocupado) return;
+  if (!para) { dizer('msgBipe', 'bipe a posição pra onde vão as ' + a.sobra + ' que sobram', 'erro'); return; }
+  if (!posicaoConfere() || !daPosicao(posAtual).some((y) => kbDe(y) === a.kb)) { cxAbrir = null; $('pergunta').hidden = true; return; }
+  cxAbrir = null;
+  escolhido = { sku: a.x.ln.sku, lido: a.cxm, resta: a.q, q: a.q, caixa: a.cxm, para };
+  envio = 'sep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  $('pergunta').hidden = true;
   tirar();
 }
 /* o produto que vai sair: o que foi bipado nele (os bipados, o último código lido) e o código deste envio (a repetição não tira
@@ -1181,7 +1236,8 @@ async function tirar(tirarPessoa){
   if (!sr && q > sel.resta) { dizer('msgBipe', 'nesta posição a lista manda separar ' + sel.resta + ' — não ' + q, 'erro'); return false; }
   ocupado = true;
   dizer('msgBipe', 'separando ' + q + ' × ' + sel.sku + '…');
-  const corpo = { id: lista, endereco: pos, sku: sel.sku, lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod };
+  const cxS = sr ? sr : sel;   /* (v146: a 📦 caixa com código — a repetição vai com a mesma caixa e a mesma posição das soltas) */
+  const corpo = Object.assign({ id: lista, endereco: pos, sku: sel.sku, lido: sr ? sr.lido : sel.lido, qtd: q, envio: cod }, cxS.caixa ? { caixa: cxS.caixa, para: cxS.para || null } : {});
   if (tirarPessoa === true && ocupada) corpo.tirar = ocupada;
   try {
     const r = await api('/separar-bipar', corpo);
@@ -1211,7 +1267,7 @@ async function tirar(tirarPessoa){
        novo). A sessão que caiu (401) não chegou na separação. A pessoa na posição (`ocupada`) não chegou a tentar: fica como estava */
     const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
     const naPessoa = Array.isArray(j.ocupada) && j.ocupada.length;
-    if (semSaber) semResposta[kb] = { q, envio: cod, lido: corpo.lido };
+    if (semSaber) semResposta[kb] = Object.assign({ q, envio: cod, lido: corpo.lido }, corpo.caixa ? { caixa: corpo.caixa, para: corpo.para } : {});
     else if (!naPessoa) { delete semResposta[kb]; delete bipados[kb]; }
     /* (06/12) A LISTA MUDOU POR TRÁS (outra pessoa separou daqui antes, ou fechou a lista): a recusa trouxe a de agora — a tela se
        atualiza (com a de antes, ela continuava pedindo o que não dá mais) e diz o que fazer com as peças que estão na mão */
@@ -1449,6 +1505,8 @@ document.addEventListener('click', (ev) => {
   /* (06/12) o ✓ Separar do produto: só aparece pro que já foi todo bipado e não saiu (sem resposta, a pessoa na posição) */
   else if (a === 'tirar') { if (!posicaoConfere()) return; const x = daPosicao(posAtual)[i]; if (x) { escolher(x); tirar(); } }
   else if (a === 'tirar-pessoa') tirar(true);
+  else if (a === 'cx-abrir') caixaAbrirEnviar();   /* (v146: a 📦 caixa com código aberta) */
+  else if (a === 'cx-abrir-nao') { cxAbrir = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi separado.'); }
   else if (a === 'nao-tirar') { ocupada = null; $('pergunta').hidden = true; dizer('msgBipe', 'Ok — nada foi separado. Toque em ✓ Separar quando a posição estiver livre.'); }
   else if (a === 'ok-concluida') { $('concluida').hidden = true; voltar(); }
   else if (a === 'encerrar') fecharLista('encerrar');
@@ -1476,7 +1534,8 @@ $('fSolta').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.p
 $('fCaixa').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); caixaBipada(); } });   /* (08/12, passo 7c) */
 $('fContPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); contarPosBipada(); } });
 $('fContQtd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); contarEnviar(false); } });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'fCxTinha') { ev.preventDefault(); } });   /* (o Enter do número não envia nada: os botões dizem se só esta ou todas) */
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'fCxTinha') { ev.preventDefault(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'fParaCx') { ev.preventDefault(); caixaAbrirEnviar(); } });   /* (v146: a posição das soltas bipada) */   /* (o Enter do número não envia nada: os botões dizem se só esta ou todas) */
 /* 06/12 — o foco que a TELA põe nos campos de bipar NÃO chama o teclado do celular (o dono: "evita de abrir automaticamente a
    caixa de teclado no celular"): quem escreve ali é o leitor. O teclado sobe quando a PESSOA toca no campo (aí ela quer digitar)
    e some quando ele perde o foco. A ideia do semTeclado do 📍 Mapeamento (localizacao.html), sem o que é só de lá (a emenda do

@@ -1560,6 +1560,53 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA({ linhas: LISTA().linhas.map((ln) => Object.assign({}, ln, { a_colocar: 2 })) })) + ')', k.caixa);
     assert.strictEqual(k.el('colocar').hidden, true); }
 
+  /* (v146) a 📦 CAIXA COM CÓDIGO: a etiqueta dela bipada no campo do produto — o servidor diz o que ela tem e onde está; cabe no que
+     falta → sai inteira (o bipe com a caixa); tem mais → o quadro de abrir (a posição das soltas); a peça na posição das caixas não
+     conta; a repetição sem resposta vai igual (a mesma caixa, a mesma posição das soltas) */
+  { const LC = () => semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 6), { caixas: [{ codigo: 'CXM-000001', pecas: 4 }, { codigo: 'CXM-000002', pecas: 5, abrir: 2 }] })] }), LISTA().linhas[2]] }));
+    const caixas = { 'CXM-000001': { codigo: 'CXM-000001', sku: 'P1', chave: 'P1', pecas: 4, endereco: 'A-01-01-01' }, 'CXM-000002': { codigo: 'CXM-000002', sku: 'P1', chave: 'P1', pecas: 5, endereco: 'A-01-01-01' },
+      'CXM-000003': { codigo: 'CXM-000003', sku: 'P1', chave: 'P1', pecas: 4, endereco: 'B-01-01-01' }, 'CXM-000004': { codigo: 'CXM-000004', sku: 'P1', chave: 'P1', pecas: 3, endereco: 'A-01-01-01', saiu: { em: 'x' } } };
+    const tc = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-lista': () => ({ ok: true, lista: LC() }), '/localizacao-ver': ver,
+      '/localizacao-caixa': (p) => ({ ok: true, caixa: caixas[new URL('http://x' + p.url).searchParams.get('c')] || { codigo: 'CXM-000009', em_branco: true } }) } });
+    await folga();
+    vm.runInContext('abrirLista("L1")', tc.caixa); await folga();
+    tc.enter('fPos', 'A-01-01-01'); await folga();
+    assert.ok(tc.el('aqui').innerHTML.includes('<span class="cxi">📦</span>CXM-000001 inteira + abrir CXM-000002 e separar 2</div>'), 'as caixas que a lista escolheu');
+    /* a peça, não */
+    tc.enter('fProd', 'p1'); await folga();
+    assert.deepStrictEqual([tc.el('msgBipe').textContent, tc.pedidos.some((p) => p.caminho === '/separar-bipar')], ['aqui as peças de P1 estão nas 📦 caixas com código — bipe a etiqueta da caixa (CXM), não a peça (nada foi contado)', false]);
+    /* a de outra posição, a que saiu, a em branco: nada */
+    for (const [c, m] of [['CXM-000003', 'CXM-000003 está em B-01-01-01 — não em A-01-01-01 (nada foi separado)'], ['cxm-000004', 'CXM-000004 já saiu na separação — esta etiqueta não vale mais (nada foi separado)'], ['CXM-000009', 'CXM-000009 está em branco — ela não entrou no estoque (nada foi separado)']]) {
+      tc.enter('fProd', c); await folga();
+      assert.strictEqual(tc.el('msgBipe').textContent, m);
+    }
+    assert.strictEqual(tc.pedidos.some((p) => p.caminho === '/separar-bipar'), false);
+    /* inteira: a sem resposta guarda a caixa — o ↻ Enviar de novo vai igual */
+    tc.rotas['/separar-bipar'] = () => 'sem-rede';
+    tc.enter('fProd', 'CXM-000001'); await folga();
+    const b1 = tc.pedidos.filter((p) => p.caminho === '/separar-bipar').map((p) => p.corpo);
+    assert.deepStrictEqual([b1.length, b1[0].caixa, b1[0].qtd, b1[0].para, b1[0].lido], [1, 'CXM-000001', 4, null, 'CXM-000001']);
+    tc.rotas['/separar-bipar'] = () => ({ ok: true, separado: 4, caixa: 'CXM-000001', sobra: 0, lista: semExtras(LISTA({ linhas: [Object.assign({}, LC().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 6, 4), { caixas: [{ codigo: 'CXM-000002', pecas: 5, abrir: 2 }] })] }), LISTA().linhas[2]] })) });
+    tc.clicar({ acao: 'tirar', i: '0' }); await folga();
+    const b2 = tc.pedidos.filter((p) => p.caminho === '/separar-bipar').map((p) => p.corpo);
+    assert.deepStrictEqual([b2.length, b2[1].envio === b2[0].envio, b2[1].caixa, b2[1].qtd], [2, true, 'CXM-000001', 4], 'o ↻ Enviar de novo: o mesmo bipe, com a caixa');
+    /* tem mais do que falta (5 > 2): o quadro de abrir; sem a posição das soltas, nada; com ela, o bipe com a caixa e o para */
+    tc.enter('fProd', 'CXM-000002'); await folga();
+    assert.ok(!tc.el('pergunta').hidden && tc.el('pergunta').innerHTML.includes('Abra a caixa CXM-000002</b> (tem 5): separe <b>2</b>. As <b>3</b> que sobram'), tc.el('pergunta').innerHTML);
+    tc.clicar({ acao: 'cx-abrir' }); await folga();
+    assert.deepStrictEqual([tc.el('msgBipe').textContent, tc.pedidos.filter((p) => p.caminho === '/separar-bipar').length], ['bipe a posição pra onde vão as 3 que sobram', 2]);
+    tc.rotas['/separar-bipar'] = () => ({ ok: true, separado: 2, caixa: 'CXM-000002', sobra: 3, para: 'S-01-01-01', lista: semExtras(LISTA({ linhas: [Object.assign({}, LC().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 6, 6), { caixas: [] })] }), LISTA().linhas[2]] })) });
+    tc.el('fParaCx').value = 's-01-01-01'; tc.clicar({ acao: 'cx-abrir' }); await folga();
+    const b3 = tc.pedidos.filter((p) => p.caminho === '/separar-bipar').map((p) => p.corpo).slice(-1)[0];
+    assert.deepStrictEqual([b3.caixa, b3.qtd, b3.para, tc.el('pergunta').hidden], ['CXM-000002', 2, 's-01-01-01', true], 'aberta: a caixa, o que falta e a posição das soltas');
+    /* o "Não abrir": nada sai */
+    tc.rotas['/separar-lista'] = () => ({ ok: true, lista: semExtras(LISTA({ linhas: [Object.assign({}, LC().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 6, 4), { caixas: [{ codigo: 'CXM-000002', pecas: 5, abrir: 2 }] })] }), LISTA().linhas[2]] })) });
+    tc.enter('fPos', 'A-01-01-01'); await folga();
+    const nb = tc.pedidos.filter((p) => p.caminho === '/separar-bipar').length;
+    tc.enter('fProd', 'CXM-000002'); await folga();
+    tc.clicar({ acao: 'cx-abrir-nao' }); await folga();
+    assert.deepStrictEqual([tc.el('pergunta').hidden, tc.el('msgBipe').textContent, tc.pedidos.filter((p) => p.caminho === '/separar-bipar').length], [true, 'Ok — nada foi separado.', nb]); }
+
   _fim = true;
   console.log('ok — a tela de separar pela posição: a montagem e a rota, as listas (o filtro de hoje, criar, abrir, o #lista=, a concluída em verde), o bipe (a posição pelo servidor, cada peça bipada pelo SKU/EAN — a 📦 caixa pelas peças por caixa —, o "k/N" e o ×N como no checkout (todo bipado e sem a confirmação em laranja, com o ↻ Enviar de novo; o verde só no confirmado), a peça saindo no último bipe, o mesmo código sem resposta pelo ↻ Enviar de novo, a posição com outra pessoa, o produto errado, a próxima posição, a lista concluída com o aviso e o OK, o produto todo tirado em verde, os campos sem o teclado do celular), não tem aqui (com os bipados saindo antes), encerrar, cancelar, a sessão que caiu; o botão no painel; a 📦 caixa aberta (quantas tinha — só esta ou todas —, as soltas bipadas, o Pronto sem sobra, o mesmo envio sem resposta, a trava)');
 })().catch((e) => { console.error(e); process.exit(1); });

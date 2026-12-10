@@ -153,8 +153,8 @@
   {
    "nome": "r1 a solta na área de defeito",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      if (def !== false) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito",
-   "para": "      if (def === null) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito"
+   "de": "      if (def !== false) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito — as que sobraram",
+   "para": "      if (def === null) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito — as que sobraram"
   },
   {
    "nome": "r2 a solta fora da planta",

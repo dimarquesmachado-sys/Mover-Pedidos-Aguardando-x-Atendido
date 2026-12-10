@@ -6,7 +6,7 @@
    A. lib/galpao-estoque: a caixa nasce com o produto, as peças e a medida e entra na posição (a contagem dela, pelas caixas); a
       posição com caixa com código fica só com as caixas com código daquele produto (contar com peças, mover parte, guardar a
       entrada e juntar com o sem código: recusado, com o porquê); a caixa muda de posição (o ➡️ dela), é corrigida, sai; o ↩️
-      Desfazer volta a posição E o conteúdo da caixa; a separação esquece onde as caixas estão (o que ficou volta a pendente);
+      Desfazer volta a posição E o conteúdo da caixa; a separação sai pela caixa (v146: sem ela, recusada);
    B. lib/galpao-lpn: a caixa é da 1ª empresa que guarda (reivindicar);
    C. a rota (rotas-galpao-local), com as duas empresas do galpão: a leitura vai pra dona; o em branco, o kit, a medida, a posse
       (alguém na posição), a área de defeito, a posição fora da planta, a outra empresa; a foto do Bling e a localização;
@@ -149,14 +149,16 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     /* contar 0 na posição das caixas (não tem mais nada dele ali): vale — as caixas ficam fora de posição */
     ok(e.definir({ endereco: 'D-01-01-01', sku: 'P2', qtd: 0, quem: 'ana', agora: agora() }));
     assert.deepStrictEqual([item('D-01-01-01', 'P2'), e.verCaixa('CXM-000001').caixa.endereco, e.verCaixa('CXM-000001').caixa.pecas], [null, null, 4]);
-    /* a SEPARAÇÃO tira de uma posição de caixas: não sabe qual caixa abriu — esquece onde elas estão; o que ficou volta a pendente */
+    /* (v146) a SEPARAÇÃO numa posição de caixas sai PELA CAIXA (a peça não diz de qual caixa saiu — a separação de antes esquecia
+       onde elas estavam): sem a caixa, recusada; com ela, inteira — a etiqueta não vale mais (teste-galpao-separar-caixa) */
     ok(gc({ caixa: 'CXM-000003', endereco: 'A-01-01-01', de: '', conteudo: { sku: 'P1', pecas: 6, medida: M1 } }));
-    r = ok(e.separar({ endereco: 'A-01-01-01', sku: 'P1', qtd: 2, quem: 'lu', agora: agora(), lista: 'L1' }));
-    assert.deepStrictEqual([r.item.qtd, 'lpn' in r.item, 'master' in r.item, e.verCaixa('CXM-000002').caixa.endereco, e.verCaixa('CXM-000003').caixa.pecas], [24, false, false, null, 6], 'a separação: o número certo, as caixas fora de posição, a resposta pendente');
+    assert.strictEqual(nada(() => e.separar({ endereco: 'A-01-01-01', sku: 'P1', qtd: 2, quem: 'lu', agora: agora(), lista: 'L1' }), 'sem a caixa').com_codigo, true);
+    r = ok(e.separar({ endereco: 'A-01-01-01', sku: 'P1', qtd: 6, caixa: 'CXM-000003', quem: 'lu', agora: agora(), lista: 'L1' }));
+    assert.deepStrictEqual([r.item.qtd, r.item.lpn, r.separado, e.verCaixa('CXM-000003').caixa.endereco, !!e.verCaixa('CXM-000003').caixa.saiu], [20, ['CXM-000002'], 6, null, true], 'a separação da caixa inteira');
     /* o produto travado pela aprovação; a contagem ilegível */
-    ok(gc({ caixa: 'CXM-000002', endereco: 'F-01-01-01', de: '' }));
+    ok(gc({ caixa: 'CXM-000002', endereco: 'F-01-01-01', de: 'A-01-01-01' }));
     assert.ok(e.travar('P1'));
-    assert.strictEqual(nada(() => gc({ caixa: 'CXM-000003', endereco: 'E-01-01-01', de: '' }), 'travado').travado, true, 'guardar a caixa do produto travado');
+    assert.strictEqual(nada(() => gc({ caixa: 'CXM-000006', endereco: 'E-01-01-01', de: '', conteudo: { sku: 'P1', pecas: 6, medida: M1 } }), 'travado').travado, true, 'guardar a caixa do produto travado');
     assert.strictEqual(nada(() => gc({ caixa: 'CXM-000002', endereco: 'E-01-01-01', de: 'F-01-01-01' }), 'travado').travado, true, 'mudar de lugar a caixa do produto travado');
     assert.strictEqual(nada(() => e.tirarCaixa({ caixa: 'CXM-000002', de: 'F-01-01-01', quem: 'ana', agora: agora() }), 'travado').travado, true, 'tirar a caixa do produto travado');
     ok(gc({ caixa: 'CXM-000004', endereco: 'E-01-01-01', de: '', conteudo: { sku: 'P5', pecas: 3, medida: M1 } }));   /* (outro produto: segue) */
@@ -581,6 +583,10 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     soltarSaldo(); await folga();
     const g = ultimo(t, '/localizacao-caixa-guardar').corpo;
     assert.deepStrictEqual([g.conteudo.sku, g.produto.nome, g.produto.ean, g.empresa], ['GB', 'Produto B', '222', 'good'], 'o guardar com o produto de quando começou: ' + JSON.stringify(g)); }
+  /* (v146) a caixa que saiu na separação: a etiqueta não vale mais — o card diz, sem guardar nem corrigir */
+  { const t = montar(base({ '/localizacao-caixa': () => ({ ok: true, caixa: { codigo: 'CXM-000004', sku: 'G1', chave: 'G1', pecas: 2, medida: M1, nome: 'Lixa 80', endereco: null, saiu: { em: 'x', lista: 'L1', aberta: { tirou: 2, sobra: 4, para: 'S-01-01-01' } } } }) }));
+    t.el('fCaixa').value = 'CXM-000004'; t.enviar('formCaixa'); await folga();
+    assert.ok(t.card().includes('saiu na separação</span>') && t.card().includes('🚫 Saiu na separação (aberta: 2 peças separadas, 4 peças pra S-01-01-01) — esta etiqueta não vale mais') && !t.card().includes('id="formPos"') && !t.card().includes('data-acao="corrigir"'), t.card()); }
   /* a resposta velha (a pessoa já bipou outra caixa) não escreve por cima */
   { let soltar;
     const t = montar(base({ '/localizacao-caixa': (p) => (/000001/.test(p.caminho) ? new Promise((ok) => { soltar = () => ok({ ok: true, caixa: { codigo: 'CXM-000001', em_branco: true, endereco: null } }); }) : base()['/localizacao-caixa'](p)) }));

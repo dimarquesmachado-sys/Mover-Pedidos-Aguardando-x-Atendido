@@ -68,8 +68,8 @@
   {
    "nome": "g4 a reserva não conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const livre = l.qtd - (res.get(l.endereco + '|' + k) || 0);",
-   "para": "const livre = l.qtd;"
+   "de": "let livre = l.qtd - (res.get(l.endereco + '|' + k) || 0);",
+   "para": "let livre = l.qtd;"
   },
   {
    "nome": "g5 a posição marcada pra recontar entra",
@@ -254,8 +254,8 @@
   {
    "nome": "g45 a pergunta com a lista errada",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "chaveSku(o.sku), qtdValida(o.qtd), texto(o.lista, 40)));",
-   "para": "chaveSku(o.sku), qtdValida(o.qtd), ''));"
+   "de": "chaveSku(o.sku), qtdValida(o.qtd), texto(o.lista, 40), o.caixa ?",
+   "para": "chaveSku(o.sku), qtdValida(o.qtd), '', o.caixa ?"
   },
   {
    "nome": "g46 a confirmação que não gravou diz que esqueceu",
@@ -266,7 +266,7 @@
   {
    "nome": "g47 o bipe não fica em andamento antes de separar",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    p.pendentes = [{ e: envio, q, quem: o.quem ? String(o.quem).slice(0, 60) : null, em: iso(agora) }];\n    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
+   "de": "    p.pendentes = [Object.assign({ e: envio, q, quem: o.quem ? String(o.quem).slice(0, 60) : null, em: iso(agora) }, cxb ? { caixa: cxb, para: parab } : {})];\n    if (!gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
    "para": ""
   },
   {
@@ -350,14 +350,14 @@
   {
    "nome": "h2 a caixa master fechada antes da solta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const soltas = cand.filter((c) => !c.master).sort(menos), masters = cand.filter((c) => c.master).sort(menos);",
-   "para": "const soltas = cand.filter((c) => c.master).sort(menos), masters = cand.filter((c) => !c.master).sort(menos);"
+   "de": "const soltas = cand.filter((c) => !c.master).sort(menos), masters = cand.filter((c) => c.master && !c.cx).sort(menos),",
+   "para": "const soltas = cand.filter((c) => c.master).sort(menos), masters = cand.filter((c) => !c.master && !c.cx).sort(menos),"
   },
   {
    "nome": "h3 a marca da caixa master não chega na conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "cand.push({ endereco: l.endereco, livre, master: l.master === true, pc:",
-   "para": "cand.push({ endereco: l.endereco, livre, master: false, pc:"
+   "de": "cand.push(Object.assign({ endereco: l.endereco, livre, master: l.master === true, pc:",
+   "para": "cand.push(Object.assign({ endereco: l.endereco, livre, master: false, pc:"
   },
   {
    "nome": "b3a sem as caixas inteiras (a solta e depois abrir, como antes)",
@@ -410,8 +410,8 @@
   {
    "nome": "b3i a lista e o \"não tem aqui\" sem as peças por caixa",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const caixasDe = (p) => (p.por_caixa ? { por_caixa: p.por_caixa } : {});",
-   "para": "const caixasDe = () => ({});"
+   "de": "const caixasDe = (p) => (p.por_caixa ? { por_caixa: p.por_caixa } : Array.isArray(p.caixas)",
+   "para": "const caixasDe = (p) => (false ? { por_caixa: p.por_caixa } : Array.isArray(p.caixas)"
   },
   {
    "nome": "b3j a lista sem as caixas",
