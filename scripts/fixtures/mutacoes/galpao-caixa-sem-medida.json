@@ -127,8 +127,38 @@
   {
    "nome": "p7 o erro vira nada a medir",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "  } catch (e) { $('listaMed').className = 'msg erro'; $('listaMed').textContent = 'Não carregou: ' + e.message; }",
+   "de": "  } catch (e) { if (v === vezMed) { $('listaMed').className = 'msg erro'; $('listaMed').textContent = 'Não carregou: ' + e.message; } }",
    "para": "  } catch (e) { medItens = []; desenharMed(); }"
+  },
+  {
+   "nome": "m1 o Enter do Medir responde o Sim aberto",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (ev.target.closest('#listaMed')) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "m2 a vizinha que não respondeu não fica guardada",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "medFaltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;",
+   "para": "medFaltou = null;"
+  },
+  {
+   "nome": "m3 o redesenho sem o aviso da vizinha",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "const q = $('listaMed'), faltouMed = medFaltou;",
+   "para": "const q = $('listaMed'), faltouMed = null;"
+  },
+  {
+   "nome": "m4 a carga de antes escreve por cima",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (v !== vezMed) return;\n    medItens",
+   "para": "    medItens"
+  },
+  {
+   "nome": "m5 o Enter do Medir não salva",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (m) salvarMed(m);\n    return;",
+   "para": "    return;"
   }
  ]
 }

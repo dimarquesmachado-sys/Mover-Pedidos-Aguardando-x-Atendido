@@ -273,19 +273,23 @@ async function sair(){
 
 /* ── 10/12 (WMS v145) — 📏 A CAIXA MASTER SEM MEDIDA, pro dia sem tarefa: a lista vem quando a seção abre; cada produto se completa
    sem recontar — as peças por caixa (o total fecha em caixas inteiras) e a medida (lib/galpao-estoque › medirCaixa) ── */
-let medItens = [], medAberto = null, medOcupado = false;
+/* (Codex #1221) `medFaltou`: a empresa do galpão que não respondeu — o aviso fica em todo redesenho (a lista sem ela não é a lista
+   inteira); `vezMed`: cada carga avança — a resposta de uma carga de antes não escreve por cima da de agora */
+let medItens = [], medAberto = null, medOcupado = false, medFaltou = null, vezMed = 0;
 function dizerMed(texto, tipo){ const m = $('msgMed'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 async function carregarMed(){
+  const v = ++vezMed;
   $('listaMed').className = 'msg'; $('listaMed').textContent = 'carregando…';
   try {
     const j = await api('/localizacao-caixa-semmedida');
-    medItens = j.itens || []; medAberto = null;
-    desenharMed(j.vizinha && j.vizinha.erro ? j.vizinha.nome : null);
-  } catch (e) { $('listaMed').className = 'msg erro'; $('listaMed').textContent = 'Não carregou: ' + e.message; }
+    if (v !== vezMed) return;
+    medItens = j.itens || []; medAberto = null; medFaltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;
+    desenharMed();
+  } catch (e) { if (v === vezMed) { $('listaMed').className = 'msg erro'; $('listaMed').textContent = 'Não carregou: ' + e.message; } }
 }
 const faltaTxt = (f) => (f.indexOf('medida') >= 0 && f.indexOf('por_caixa') >= 0 ? 'falta a medida e as peças por caixa' : f.indexOf('medida') >= 0 ? 'falta a medida' : 'falta as peças por caixa');
-function desenharMed(faltouMed){
-  const q = $('listaMed');
+function desenharMed(){
+  const q = $('listaMed'), faltouMed = medFaltou;
   $('nSemMedida').textContent = medItens.length ? '(' + medItens.length + ')' : '';
   q.className = '';
   if (!medItens.length) { q.innerHTML = '<div class="vazio">' + (faltouMed ? '⚠️ a ' + esc(faltouMed) + ' não respondeu — as caixas dela não estão aqui' : '✅ Nenhuma caixa master sem medida.') + '</div>'; return; }
@@ -345,7 +349,16 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   /* (só no campo das peças por caixa: o Enter no "voltar" é o voltar — Codex #1146) */
-  if (ev.key !== 'Enter' || !ev.target || ev.target.tagName !== 'INPUT' || !ev.target.closest || !ev.target.closest('.sim') || ocupado) return;
+  if (ev.key !== 'Enter' || !ev.target || ev.target.tagName !== 'INPUT' || !ev.target.closest || !ev.target.closest('.sim')) return;
+  /* (v145, Codex #1221) o Enter no 📏 Medir (a seção de baixo) salva a medida dele — nunca a resposta do Sim aberto lá em cima */
+  if (ev.target.closest('#listaMed')) {
+    ev.preventDefault();
+    if (ocupado || medOcupado) return;
+    const m = medItens.find((y) => chaveDe(y) === medAberto);
+    if (m) salvarMed(m);
+    return;
+  }
+  if (ocupado) return;
   ev.preventDefault();
   const x = itens.find((y) => chaveDe(y) === aberto);
   if (x) responder(x, true);
