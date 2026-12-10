@@ -2,7 +2,8 @@
  "origem": "o GTIN da 📦 embalagem marcado no índice do catálogo (06/12 — o dono: \"deixa o sistema pré-configurado pra quando tiver. Se ler da caixa, sucesso. Senão, vai ter que bipar as 10 vezes o código EAN do produto\")",
  "testes": [
   "scripts/teste-galpao-skus-repetidos.js",
-  "scripts/teste-wms-ean-bling.js"
+  "scripts/teste-wms-ean-bling.js",
+  "scripts/teste-contagem-estoque.js"
  ],
  "mutacoes": [
   {
@@ -22,6 +23,18 @@
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "              if (_embs.has(e)) novo[e].emb = true;\n",
    "para": ""
+  },
+  {
+   "nome": "t3 a marca de caixa velha (do GTIN tributário) continua valendo no índice (Codex #1216, P1)",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "      if (idx[chave] && idx[chave].emb !== undefined) { delete idx[chave].emb; sujo = true; }",
+   "para": "      if (false) { delete idx[chave].emb; sujo = true; }"
+  },
+  {
+   "nome": "t4 a marca sai na leitura mas não do arquivo",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "      if (idx[chave] && idx[chave].emb !== undefined) { delete idx[chave].emb; sujo = true; }",
+   "para": "      if (idx[chave] && idx[chave].emb !== undefined) { delete idx[chave].emb; }"
   }
  ],
  "_nota": "10/12: o gtinEmbalagem da API é o GTIN/EAN TRIBUTÁRIO do Bling (código da peça) — nenhum código é da caixa até a fonte do DUN estar provada; a marca `emb` da indexação completa (e4) segue provada com uma fonte de teste. A marca da gravação da busca (produtos › salvarNoIndiceEan) fica sem mutação: sem fonte, não há o que marcar"

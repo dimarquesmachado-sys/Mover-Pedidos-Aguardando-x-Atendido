@@ -646,6 +646,7 @@ for (const [emp, arq] of Object.entries({
     '79088401':      { sku: 'X8', nome: 'EAN-8 real', id: 3, ean: '79088401' },   // EAN-8 legítimo
     '7908840107701': { sku: 'L', nome: 'Lixa', id: 2 },                           // EAN-13
     'sku:SEMEAN':    { sku: 'SEMEAN', nome: 'Sem código', id: 4 },
+    '7908840107718': { sku: 'L', nome: 'Lixa', id: 2, ean: '7908840107718', emb: true },   // (10/12) a marca de caixa que veio do GTIN tributário
   }));
   const ler = new Function('readJson', 'writeJson', 'EAN_INDEX_FILE', bloco[0] + '; return lerIndiceEan;')(
     (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } },
@@ -660,6 +661,14 @@ for (const [emp, arq] of Object.entries({
     'a limpeza mexeu em chave que não devia (EAN-13 ou chave sintética)');
   assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(arq, 'utf8'))), chaves,
     'a limpeza não foi gravada — voltaria a sujar na próxima leitura');
+  /* 10/12 (Codex #1216, P1) — a marca `emb` gravada antes (do GTIN tributário, que é da peça) sai na leitura e do arquivo: sem fonte
+     provada do código da caixa, a separação não conta a caixa inteira por ela; a chave fica (é código da peça) */
+  assert.deepStrictEqual([chaves.includes('7908840107718'), 'emb' in ler()['7908840107718'], 'emb' in JSON.parse(fs.readFileSync(arq, 'utf8'))['7908840107718']], [true, false, false],
+    'a marca de caixa velha continua valendo');
+  /* … e o arquivo é regravado só por ela (sem NCM nenhum pra limpar junto) */
+  fs.writeFileSync(arq, JSON.stringify({ '7908840107718': { sku: 'L', nome: 'Lixa', id: 2, ean: '7908840107718', emb: true } }));
+  ler();
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(arq, 'utf8')), { '7908840107718': { sku: 'L', nome: 'Lixa', id: 2, ean: '7908840107718' } }, 'a marca velha saiu da leitura mas ficou no arquivo');
 }
 
 /* P2: a foto sobrevive a abrir o produto pela busca */
