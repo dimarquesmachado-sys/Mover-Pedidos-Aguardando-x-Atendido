@@ -38,8 +38,8 @@
   {
    "nome": "e6 a resposta com o produto travado pela aprovação",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco]",
-   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco]"
+   "de": "if (o.master === true && o.medida != null && !med) return { ok: false, erro: 'medida da caixa master inválida (largura × altura × profundidade, em cm, de 0,1 a ' + MAX_MEDIDA_CM + ')' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
+   "para": "if (o.master === true && o.medida != null && !med) return { ok: false, erro: 'medida da caixa master inválida (largura × altura × profundidade, em cm, de 0,1 a ' + MAX_MEDIDA_CM + ')' };\n"
   },
   {
    "nome": "e7 o produto que saiu da posição sem o 'mudou'",
@@ -62,8 +62,8 @@
   {
    "nome": "e11 a resposta sem dizer o item",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "return { ok: true, item: Object.assign({ endereco }, it) };",
-   "para": "return { ok: true };"
+   "de": "g.caixa = copia(d.caixas[k]);\n    }\n    if (!gravar(d)) return ERRO_GRAVAR;\n    return { ok: true, item: Object.assign({ endereco }, it) };",
+   "para": "g.caixa = copia(d.caixas[k]);\n    }\n    if (!gravar(d)) return ERRO_GRAVAR;\n    return { ok: true };"
   },
   {
    "nome": "e12 o nada aqui com o travado",
@@ -104,8 +104,8 @@
   {
    "nome": "e19 a lista sem a versão",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "qtd: it.qtd, contado_em: it.contado_em || null, nome:",
-   "para": "qtd: it.qtd, nome:"
+   "de": "qtd: it.qtd, contado_em: it.contado_em || null, nome: it.nome || null, ean: it.ean || null, img: it.img || null, id: it.id || null, por_caixa: (d.caixas[k]",
+   "para": "qtd: it.qtd, nome: it.nome || null, ean: it.ean || null, img: it.img || null, id: it.id || null, por_caixa: (d.caixas[k]"
   },
   {
    "nome": "e20 o desfazer de antes apaga as peças por caixa respondidas depois",
@@ -134,20 +134,20 @@
   {
    "nome": "e16 as funções fora da peça",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, resumo",
-   "para": "caixaDe, resumo"
+   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, medirCaixa, resumo",
+   "para": "caixaDe, caixasSemMedida, medirCaixa, resumo"
   },
   {
    "nome": "r1 a lista só desta empresa (sem juntar a vizinha)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (okO && rota === '/localizacao-caixa-pendentes') m.itens = m.itens.concat((o.corpo.itens || []).map((x) => carimbar(x, v)));",
-   "para": ""
+   "de": "if (okO && (rota === '/localizacao-caixa-pendentes' || ",
+   "para": "if (okO && ("
   },
   {
    "nome": "r2 a lista fora das leituras que juntam as duas",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-desfazer', '/localizacao-caixa-pendentes'].indexOf(rota) < 0",
-   "para": "'/localizacao-desfazer'].indexOf(rota) < 0"
+   "de": "'/localizacao-desfazer', '/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida'].indexOf(rota) < 0",
+   "para": "'/localizacao-desfazer', '/localizacao-caixa-semmedida'].indexOf(rota) < 0"
   },
   {
    "nome": "r3 a lista com a área de defeito",
@@ -224,20 +224,20 @@
   {
    "nome": "t2 o nome sem escapar",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "<div class=\"nome\">' + esc(x.nome || x.sku) + '</div>'",
-   "para": "<div class=\"nome\">' + (x.nome || x.sku) + '</div>'"
+   "de": "esc(x.nome || x.sku) + '</div>' +\n    '<div class=\"ids\">' + (x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'",
+   "para": "(x.nome || x.sku) + '</div>' +\n    '<div class=\"ids\">' + (x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'"
   },
   {
    "nome": "t3 sem o selo da vizinha",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "(x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU '",
-   "para": "'SKU '"
+   "de": "(x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'",
+   "para": "'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'"
   },
   {
    "nome": "t4 o Sim sem a última conhecida",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "maxlength=\"4\" value=\"' + esc(x.por_caixa || '') + '\"> peças por caixa</label>'",
-   "para": "maxlength=\"4\" value=\"\"> peças por caixa</label>'"
+   "de": "<label>📦 <input inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"4\" value=\"' + esc(x.por_caixa || '') + '\">",
+   "para": "<label>📦 <input inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"4\" value=\"\">"
   },
   {
    "nome": "t5 o campo do Sim sem o foco",
@@ -248,8 +248,8 @@
   {
    "nome": "t6 a caixa de 1 peça passa",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "Number(v) < 2 || Number(v) > MAX_POR_CAIXA",
-   "para": "Number(v) < 1 || Number(v) > MAX_POR_CAIXA"
+   "de": "Number(v) < 2 || Number(v) > MAX_POR_CAIXA) { dizer(",
+   "para": "Number(v) < 1 || Number(v) > MAX_POR_CAIXA) { dizer("
   },
   {
    "nome": "t7 o total que não fecha vai pro servidor",
@@ -284,8 +284,8 @@
   {
    "nome": "t12 o Enter no meio de um pedido pede de novo",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "!ev.target.closest('.sim') || ocupado) return;",
-   "para": "!ev.target.closest('.sim')) return;"
+   "de": "  if (ocupado) return;\n  ev.preventDefault();\n  const x = itens.find",
+   "para": "  ev.preventDefault();\n  const x = itens.find"
   },
   {
    "nome": "t13 o nada aqui uma vez só (sem a vizinha)",
@@ -488,8 +488,8 @@
   {
    "nome": "v7 (Codex #1154) recarregada com o Sim aberto: o passo dele fica",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "try { if (history.state && history.state.sim) history.back(); } catch (e) { /* (sem histórico: segue) */ }\ncarregar();",
-   "para": "carregar();"
+   "de": "try { if (history.state && history.state.sim) history.back(); } catch (e) { /* (sem histórico: segue) */ }\n$('semMedida')",
+   "para": "$('semMedida')"
   },
   {
    "nome": "v8 (Codex #1154) o avançar pro passo do Sim fica nele",

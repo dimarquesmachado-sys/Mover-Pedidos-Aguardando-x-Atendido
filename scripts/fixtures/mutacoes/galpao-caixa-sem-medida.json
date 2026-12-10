@@ -1,0 +1,164 @@
+{
+ "origem": "10/12 (WMS v145) — 📏 a caixa master sem medida, pro dia sem tarefa: a lista e o completar sem recontar (lib/galpao-estoque › caixasSemMedida/medirCaixa; a rota; a seção da 🗃️ Caixa master pendente)",
+ "testes": [
+  "scripts/teste-galpao-caixa-sem-medida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a com código entra na lista",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "it.master === true && !comCodigo(it) && (!medidaValida(it.medida)",
+   "para": "it.master === true && (!medidaValida(it.medida)"
+  },
+  {
+   "nome": "s2 a sem as peças por caixa fica fora",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || !porCaixaValida(it.por_caixa)));",
+   "para": "));"
+  },
+  {
+   "nome": "s3 o falta sem as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "porCaixaValida(it.por_caixa) ? [] : ['por_caixa']);",
+   "para": "[]);"
+  },
+  {
+   "nome": "s4 sem a última conhecida do produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "por_caixa: porCaixaValida(it.por_caixa) || (d.caixas[k] && d.caixas[k].n) || null, falta }",
+   "para": "por_caixa: porCaixaValida(it.por_caixa) || null, falta }"
+  },
+  {
+   "nome": "s5 a versão que a lista mostrou não confere",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (it.qtd !== Number(o.qtd) || String(it.contado_em || '') !== String(o.contado_em || '')) return { ok: false, mudou: true",
+   "para": "if (false) return { ok: false, mudou: true"
+  },
+  {
+   "nome": "s6 já medida mede de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!semMedida(it)) return { ok: false, mudou: true",
+   "para": "if (!it) return { ok: false, mudou: true"
+  },
+  {
+   "nome": "s7 caixas que não fecham",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (it.qtd % pc) return { ok: false, erro: it.qtd + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(it.qtd / pc) + ' caixa(s) e ' + (it.qtd % pc) + ' a mais) — confira as caixas, ou reconte a posição' };\n    it.por_caixa = pc;",
+   "para": "    it.por_caixa = pc;"
+  },
+  {
+   "nome": "s8 medir o travado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "MAX_MEDIDA_CM + ')' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco] && d.itens[endereco][k];\n    if (!semMedida(it))",
+   "para": "MAX_MEDIDA_CM + ')' };\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco] && d.itens[endereco][k];\n    if (!semMedida(it))"
+  },
+  {
+   "nome": "s9 não vira a última conhecida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "d.caixas[k] = Object.assign({}, d.caixas[k], { n: pc, medida: med, em:",
+   "para": "d.caixas[k] = Object.assign({}, d.caixas[k], { em:"
+  },
+  {
+   "nome": "s10 o desfazer guardado devolve a de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "\n    for (const u of Object.keys(d.desfaz)) for (const g of pilha(d, u)) if (g.chave === k && 'caixa' in g) g.caixa = copia(d.caixas[k]);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "r1 a lista da sem medida vira a pendente",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const r = p === prefixo + '/localizacao-caixa-semmedida' ? estoque().caixasSemMedida() : estoque().pendentesCaixa();",
+   "para": "const r = estoque().pendentesCaixa();"
+  },
+  {
+   "nome": "r2 a lista sem a vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida'].indexOf(rota) < 0)",
+   "para": "'/localizacao-caixa-pendentes'].indexOf(rota) < 0)"
+  },
+  {
+   "nome": "r3 a vizinha some da lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(rota === '/localizacao-caixa-pendentes' || rota === '/localizacao-caixa-semmedida')",
+   "para": "rota === '/localizacao-caixa-pendentes'"
+  },
+  {
+   "nome": "r4 o mudou vira 400",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "medida: body.medida, quem, agora: agora() });\n      if (!r.ok) { json(res, r.travado || r.mudou ? 409 : /não consegui/",
+   "para": "medida: body.medida, quem, agora: agora() });\n      if (!r.ok) { json(res, r.travado ? 409 : /não consegui/"
+  },
+  {
+   "nome": "p1 a seção pede a lista sem abrir",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "$('semMedida').addEventListener('toggle', () => { if ($('semMedida').open) carregarMed(); });",
+   "para": "carregarMed();"
+  },
+  {
+   "nome": "p2 o medir sem a dona",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "por_caixa: pc, medida: md }, dono(x)));",
+   "para": "por_caixa: pc, medida: md }));"
+  },
+  {
+   "nome": "p3 caixas que não fecham vão",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (x.qtd % pc) { dizerMed(",
+   "para": "  if (false) { dizerMed("
+  },
+  {
+   "nome": "p4 o mudou não traz a lista de novo",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (e.resposta && e.resposta.mudou) carregarMed();",
+   "para": "    "
+  },
+  {
+   "nome": "p5 o medido fica na lista",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "medItens = medItens.filter((y) => chaveDe(y) !== chaveDe(x)); medAberto = null;",
+   "para": "medAberto = null;"
+  },
+  {
+   "nome": "p6 o falta das peças por caixa some",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "f.indexOf('medida') >= 0 && f.indexOf('por_caixa') >= 0 ? 'falta a medida e as peças por caixa' :",
+   "para": ""
+  },
+  {
+   "nome": "p7 o erro vira nada a medir",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  } catch (e) { if (v === vezMed) { $('listaMed').className = 'msg erro'; $('listaMed').textContent = 'Não carregou: ' + e.message; } }",
+   "para": "  } catch (e) { medItens = []; desenharMed(); }"
+  },
+  {
+   "nome": "m1 o Enter do Medir responde o Sim aberto",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (ev.target.closest('#listaMed')) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "m2 a vizinha que não respondeu não fica guardada",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "medFaltou = j.vizinha && j.vizinha.erro ? j.vizinha.nome : null;",
+   "para": "medFaltou = null;"
+  },
+  {
+   "nome": "m3 o redesenho sem o aviso da vizinha",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "const q = $('listaMed'), faltouMed = medFaltou;",
+   "para": "const q = $('listaMed'), faltouMed = null;"
+  },
+  {
+   "nome": "m4 a carga de antes escreve por cima",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (v !== vezMed) return;\n    medItens",
+   "para": "    medItens"
+  },
+  {
+   "nome": "m5 o Enter do Medir não salva",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (m) salvarMed(m);\n    return;",
+   "para": "    return;"
+  }
+ ]
+}
