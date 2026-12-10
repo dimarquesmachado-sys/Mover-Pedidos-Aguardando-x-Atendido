@@ -1167,11 +1167,11 @@ function caberNoCampo(c){
   let t = parseFloat(getComputedStyle(c).fontSize) || 0;
   while (c.scrollWidth > c.clientWidth && t > 11) { t -= 1; c.style.fontSize = t + 'px'; }
 }
-
 /* ── o campo de cima: posição (LOC-…) ou produto ── */
 async function ir(){
   const t = lerCampo($('fIr'));
   if (!t) return;
+  if (/^CXM-\d{6}$/i.test(t)) { location.href = MOD + '/localizacao-caixa-codigo?c=' + encodeURIComponent(t.toUpperCase()); return; }   /* 10/12 (v144): a etiqueta da 📦 caixa com código abre a tela dela */
   guardarLido($('fIr'), t);
   detalheEm(null);   /* bipado/digitado: o card no lugar de sempre, embaixo do campo (não dentro do mapa) */
   if (ehPosicao(t)) { somBipe(await abrirLocal(t, true)); return; }   /* (06/12: o som do bipe — lido, ou com erro; a resposta velha, nenhum) */
@@ -1464,7 +1464,7 @@ function respostaMaster(sim, nao, m){
   return null;
 }
 const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + 'R"' : '') + ' title="quantas peças vêm em cada caixa master" hidden><input class="qpc"' + (id ? ' id="' + id + '"' : '') + ' inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>';
-const deCaixa = (x) => (x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');
+const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');   /* (v144: as caixas com código da posição) */
 function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m, med, medConhecida){
   if (!caixa || !rotulo || !campo) return;
   campo.value = conhecida ? String(conhecida) : ''; MedidaCaixa.preencher(med, medConhecida);   /* (09/12, v138: a 📏 da caixa desta posição; sem ela, a última conhecida do produto, abaixo) */

@@ -15,8 +15,8 @@
   {
    "nome": "p2 a contagem ignora a conta ao guardar o mover",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "guardarDesfazer(d, contaDe(o, quem), { id, tipo: 'mover'",
-   "para": "guardarDesfazer(d, quem, { id, tipo: 'mover'"
+   "de": "guardarDesfazer(d, contaDe(o, quem), { id, tipo: 'mover', quando, quem, chave: k, sku: codigo, nome, qtd: q,\n",
+   "para": "guardarDesfazer(d, quem, { id, tipo: 'mover', quando, quem, chave: k, sku: codigo, nome, qtd: q,\n"
   },
   {
    "nome": "p3 o desfazer procura pela pessoa sem a conta",

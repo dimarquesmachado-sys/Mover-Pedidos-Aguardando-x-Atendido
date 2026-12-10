@@ -28,8 +28,8 @@
   {
    "nome": "m4 o Mover não leva a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "acima ? { acima } : {}, master ? Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {}) : nao ? { master: false } : {},",
-   "para": "acima ? { acima } : {}, nao ? { master: false } : {},"
+   "de": "lpnDest ? { master: true, lpn: lpnDest } : master ? Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {}) : nao ? { master: false } : {},",
+   "para": "lpnDest ? { master: true, lpn: lpnDest } : nao ? { master: false } : {},"
   },
   {
    "nome": "m5 o Mover junta master com peça solta",
@@ -160,8 +160,8 @@
   {
    "nome": "p6 o desfazer sem a caixa de antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "refZero: refZeroAntes, caixa: caixaAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));",
-   "para": "refZero: refZeroAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));"
+   "de": "refZero: refZeroAntes, caixa: caixaAntes }, daSep,",
+   "para": "refZero: refZeroAntes }, daSep,"
   },
   {
    "nome": "p7 o desfazer não devolve a caixa",
@@ -268,7 +268,7 @@
   {
    "nome": "p24 o selo sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "const deCaixa = (x) => (x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');",
+   "de": "const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');",
    "para": "const deCaixa = (x) => '';"
   },
   {
@@ -310,8 +310,8 @@
   {
    "nome": "n4 o mover perde o não",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "acima ? { acima } : {}, master ? Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {}) : nao ? { master: false } : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica) */",
-   "para": "acima ? { acima } : {}, master ? Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {}) : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica) */"
+   "de": "master ? Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {}) : nao ? { master: false } : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica; v144",
+   "para": "master ? Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {}) : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica; v144"
   },
   {
    "nome": "n5 o mover junta pendente como não",

@@ -410,8 +410,8 @@
   {
    "nome": "d1 a AMB (WMS desligado) sem a página do desligado na Caixa master pendente",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const PAGINAS = TELAS.concat(['/localizacao-caixas']);",
-   "para": "const PAGINAS = TELAS.concat([]);"
+   "de": "const PAGINAS = TELAS.concat(['/localizacao-caixas', ",
+   "para": "const PAGINAS = TELAS.concat(["
   },
   {
    "nome": "d2 a AMB responde JSON no lugar da página",

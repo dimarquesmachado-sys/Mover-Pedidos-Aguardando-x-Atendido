@@ -57,8 +57,8 @@
   {
    "nome": "a caixa ainda não gerada passa como existente",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "  if (c.numero > d.ultimo) return",
-   "para": "  if (false) return"
+   "de": "  if (c.numero > d.ultimo) return { ok: true, caixa: null",
+   "para": "  if (false) return { ok: true, caixa: null"
   },
   {
    "nome": "o estoquista gera códigos",

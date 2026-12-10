@@ -167,8 +167,8 @@
   {
    "nome": "e3 a linha da contagem sem o que tinha antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "nome, celulas: [{ endereco, antes, depois: q }] }, daSep);",
-   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] }, daSep);"
+   "de": "nome, celulas: [{ endereco, antes, depois: q }] }, daSep, cx",
+   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] }, daSep, cx"
   },
   {
    "nome": "e4 o id do lançamento não é o que ficou guardado",
@@ -179,8 +179,8 @@
   {
    "nome": "e5 guarda pra desfazer a posição de DEPOIS",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "celulas: [{ endereco, antes: itemAntes, depois: q }], zerado: zeradoAntes, refZero: refZeroAntes, caixa: caixaAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));",
-   "para": "celulas: [{ endereco, antes: copia(lugar[k]), depois: q }], zerado: zeradoAntes, refZero: refZeroAntes, caixa: caixaAntes }, daSep, eanNovo ? { ean: eanNovo } : {}));"
+   "de": "celulas: [{ endereco, antes: itemAntes, depois: q }], zerado:",
+   "para": "celulas: [{ endereco, antes: copia(lugar[k]), depois: q }], zerado:"
   },
   {
    "nome": "e6 desfazer não devolve o \"contado zero\"",
