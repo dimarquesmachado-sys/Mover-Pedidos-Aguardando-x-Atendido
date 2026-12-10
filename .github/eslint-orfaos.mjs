@@ -158,6 +158,10 @@ export default [
     files: ["lib/checkout/painel/localizacao.html"],
     languageOptions: { globals: { EanBling: "readonly" } }
   },
+  { // 09/12 (WMS v138): MedidaCaixa vem de caixa-medida-galpao.js, posto no lugar do CAIXA_MEDIDA_JS (localizacao.js, caixa-pendente.js)
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/caixa-pendente.html"],
+    languageOptions: { globals: { MedidaCaixa: "readonly" } }
+  },
   { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", CAMERA_GALPAO],
     languageOptions: { globals: { somBipe: "readonly" } }

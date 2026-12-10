@@ -57,13 +57,13 @@
   {
    "nome": "e9 a marca não volta na master",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (fechadas > 0) Object.assign(d.itens[endereco][k], { master: true, por_caixa: pcNovo });",
-   "para": "    if (false) Object.assign(d.itens[endereco][k], { master: true, por_caixa: pcNovo });"
+   "de": "    if (fechadas > 0) Object.assign(d.itens[endereco][k], { master: true, por_caixa: pcNovo }, d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});",
+   "para": "    if (false) Object.assign(d.itens[endereco][k], { master: true, por_caixa: pcNovo }, d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});"
   },
   {
    "nome": "e10 a última conhecida não muda com 'todas'",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (todas) d.caixas[k] = { n: pcNovo, em: quando, quem };   /* (a última conhecida do produto: a tela traz preenchida) */\n",
+   "de": "    if (todas) d.caixas[k] = Object.assign({}, d.caixas[k] && d.caixas[k].medida ? { medida: d.caixas[k].medida } : {}, { n: pcNovo, em: quando, quem });   /* (a última conhecida do produto: a tela traz preenchida) */\n",
    "para": ""
   },
   {

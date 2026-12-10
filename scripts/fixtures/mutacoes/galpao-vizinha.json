@@ -525,8 +525,8 @@
   {
    "nome": "t6 a contagem total sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc } : resp === false ? { master: false } : {}, {})"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, {})"
   },
   {
    "nome": "t7 o deletar sem a dona",
@@ -537,8 +537,8 @@
   {
    "nome": "t8 o lançar do produto novo sem a dona",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));",
-   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}) : master === false && qtd > 0 ? { master: false } : {}, {}));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));",
+   "para": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, {}));"
   },
   {
    "nome": "t9 o mover da posição sem a dona",

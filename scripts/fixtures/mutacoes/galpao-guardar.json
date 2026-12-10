@@ -25,8 +25,8 @@
   {
    "nome": "g4 a caixa conhecida muda",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (pc && !o[SEP] && !o[ENT]) d.caixas[k]",
-   "para": "if (pc && !o[SEP]) d.caixas[k]"
+   "de": "if ((pc || med) && !o[SEP] && !o[ENT]) d.caixas[k]",
+   "para": "if ((pc || med) && !o[SEP]) d.caixas[k]"
   },
   {
    "nome": "g5 o envio da entrada some depois de 500",

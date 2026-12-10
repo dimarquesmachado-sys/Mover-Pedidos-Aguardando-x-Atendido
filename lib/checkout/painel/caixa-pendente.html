@@ -67,6 +67,8 @@
   .sim{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 0 8px 58px;padding:8px 10px;background:var(--carta2);border:1px solid var(--girassol);border-radius:10px}
   .sim label{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
   .sim input{width:72px;text-align:center;font-weight:700}
+  /* (09/12, v138) 📏 a medida da caixa, na linha dela, embaixo das peças por caixa */
+  .sim .med-caixa{grid-column:1 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:14px} .sim .med-caixa .cx-tres{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .sim .med-caixa input{width:52px;padding-left:2px;padding-right:2px}
   .vazio{color:var(--calmo);padding:6px 0}
   @media (max-width:600px){
     body{padding:0 10px 72px}
@@ -111,6 +113,7 @@
     <div id="lista" class="msg">carregando…</div>
   </section>
 </div>
+<script>/*{{CAIXA_MEDIDA_JS}}*/</script>
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}';
@@ -194,7 +197,7 @@ function desenhar(){
       (n > 1 ? '<button type="button" class="nada" data-acao="nada" data-end="' + esc(end) + '">Nenhum dos ' + n + ' é caixa master</button>' : '') + '</div>';
   }).join('');
   const campo = aberto && document.querySelector('.sim input');
-  if (campo) campo.focus();
+  if (campo) { const x = itens.find((y) => chaveDe(y) === aberto); MedidaCaixa.preencher(document.querySelector('.sim .med-caixa'), x && x.medida); campo.focus(); }
 }
 function htmlDoProduto(x){
   const k = chaveDe(x), foto = x.img ? '<div class="foto" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
@@ -202,25 +205,27 @@ function htmlDoProduto(x){
     '<div class="ids">' + (x.empresa_nome ? '<span class="selo">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>' +
     '<div class="qtd">' + esc(x.qtd) + ' un.</div>' +
     '<div class="acoes"><button type="button" data-acao="sim" data-k="' + esc(k) + '">Sim</button><button type="button" data-acao="nao" data-k="' + esc(k) + '">Não</button></div></div>' +
-    (aberto === k ? '<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(x.por_caixa || '') + '"> peças por caixa</label>' +
+    (aberto === k ? '<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(x.por_caixa || '') + '"> peças por caixa</label>' + MedidaCaixa.html().replace(' hidden>', '>') +   /* (09/12, v138: e a 📏 da caixa — a última conhecida, preenchida abaixo) */
       '<button type="button" class="principal" data-acao="confirmar" data-k="' + esc(k) + '">Confirmar</button><button type="button" data-acao="fechar">voltar</button></div>' : '');
 }
 
 /* a resposta de um produto: Não, ou Sim com as peças por caixa (o total fecha em caixas inteiras — o servidor confere de novo) */
 async function responder(x, master){
-  let pc = null;
+  let pc = null, md = null;
   if (master) {
     const v = String((document.querySelector('.sim input') || {}).value || '').trim();
     if (!/^\d{1,4}$/.test(v) || Number(v) < 2 || Number(v) > MAX_POR_CAIXA) { dizer('⚠️ ' + x.sku + ': quantas peças vêm em cada caixa master? (de 2 a ' + MAX_POR_CAIXA + ')', 'erro'); return; }
     pc = Number(v);
     if (x.qtd % pc) { dizer('⚠️ ' + x.sku + ' em ' + x.endereco + ': ' + x.qtd + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(x.qtd / pc) + ' caixa(s) e ' + (x.qtd % pc) + ' a mais) — confira as caixas, ou reconte a posição no 📍 Mapeamento', 'erro'); return; }
+    md = MedidaCaixa.pedir(document.querySelector('.sim .med-caixa'), (t) => dizer('⚠️ ' + x.sku + ': ' + t.replace(/^⚠️ /, ''), 'erro'));   /* (09/12, v138: a 📏 da caixa, obrigatória com o Sim) */
+    if (!md) return;
   }
   ocupado = true;
   try {
     /* (a versão que a lista mostrou: contado de novo, mexido ou já respondido depois, o servidor diz que mudou) */
-    await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }, master ? { por_caixa: pc } : {}, dono(x)));
+    await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }, master ? { por_caixa: pc, medida: md } : {}, dono(x)));
     itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); fecharSim();
-    dizer('✅ ' + x.sku + ' em ' + x.endereco + ': ' + (master ? 'caixa master de ' + pc : 'não é caixa master'), 'ok');
+    dizer('✅ ' + x.sku + ' em ' + x.endereco + ': ' + (master ? 'caixa master de ' + pc + ' · ' + MedidaCaixa.texto(md) : 'não é caixa master'), 'ok');
     desenhar();
   } catch (e) {
     dizer('⚠️ ' + x.sku + ' em ' + x.endereco + ': ' + e.message, 'erro');

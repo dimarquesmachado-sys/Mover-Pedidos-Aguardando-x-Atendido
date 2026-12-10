@@ -20,8 +20,8 @@
   {
    "nome": "e3 a lista sem a última conhecida",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "id: it.id || null, por_caixa: d.caixas[k] ? d.caixas[k].n : null });",
-   "para": "id: it.id || null, por_caixa: null });"
+   "de": "id: it.id || null, por_caixa: (d.caixas[k] && d.caixas[k].n) || null }",
+   "para": "id: it.id || null, por_caixa: null }"
   },
   {
    "nome": "e4 o que não é Sim nem Não vira resposta",
@@ -32,8 +32,8 @@
   {
    "nome": "e5 o Sim sem as peças por caixa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (o.master === true && !pc) return { ok: false, erro: 'peças por caixa inválida (número inteiro de 2 a ' + MAX_POR_CAIXA + ')' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco]",
-   "para": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco]"
+   "de": "    if (o.master === true && !pc) return { ok: false, erro: 'peças por caixa inválida (número inteiro de 2 a ' + MAX_POR_CAIXA + ')' };\n",
+   "para": ""
   },
   {
    "nome": "e6 a resposta com o produto travado pela aprovação",
@@ -56,7 +56,7 @@
   {
    "nome": "e9 o Sim sem virar a última conhecida",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      d.caixas[k] = { n: pc, em: new Date(o.agora == null ? agoraPadrao() : o.agora).toISOString(), quem: texto(o.quem, 60) };\n",
+   "de": "      d.caixas[k] = Object.assign({}, d.caixas[k], { n: pc }, med ? { medida: med } : {}, { em: new Date(o.agora == null ? agoraPadrao() : o.agora).toISOString(), quem: texto(o.quem, 60) });\n",
    "para": ""
   },
   {
@@ -200,8 +200,8 @@
   {
    "nome": "r9 a posição não cadastrada responde",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const e = enderecoCadastrado((body && body.codigo) || '');\n      if (e.erro) { json(res, e.st || 400, { ok: false, erro: e.erro }); return true; }\n      const r = p === prefixo + '/localizacao-caixa-nada'",
-   "para": "      const e = { endereco: { codigo: String((body && body.codigo) || '').toUpperCase() } };\n      const r = p === prefixo + '/localizacao-caixa-nada'"
+   "de": "      const e = enderecoCadastrado((body && body.codigo) || '');\n      if (e.erro) { json(res, e.st || 400, { ok: false, erro: e.erro }); return true; }\n      if (p === prefixo + '/localizacao-caixa-responder' && body.master === true && !medidaValida(body.medida)) { json(res, 400, faltaMedida()); return true; }   /* (09/12: o Sim leva a 📏) */\n      const r = p === prefixo + '/localizacao-caixa-nada'",
+   "para": "      const e = { endereco: { codigo: String((body && body.codigo) || '').toUpperCase() } };\n      if (p === prefixo + '/localizacao-caixa-responder' && body.master === true && !medidaValida(body.medida)) { json(res, 400, faltaMedida()); return true; }   /* (09/12: o Sim leva a 📏) */\n      const r = p === prefixo + '/localizacao-caixa-nada'"
   },
   {
    "nome": "r10 a página com o ✅ Aprovar pra todos",
@@ -242,8 +242,8 @@
   {
    "nome": "t5 o campo do Sim sem o foco",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "  const campo = aberto && document.querySelector('.sim input');\n  if (campo) campo.focus();\n",
-   "para": ""
+   "de": "MedidaCaixa.preencher(document.querySelector('.sim .med-caixa'), x && x.medida); campo.focus(); }",
+   "para": "MedidaCaixa.preencher(document.querySelector('.sim .med-caixa'), x && x.medida); }"
   },
   {
    "nome": "t6 a caixa de 1 peça passa",
@@ -260,8 +260,8 @@
   {
    "nome": "t8 a resposta sem a dona",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "master ? { por_caixa: pc } : {}, dono(x)));",
-   "para": "master ? { por_caixa: pc } : {}));"
+   "de": "master ? { por_caixa: pc, medida: md } : {}, dono(x)));",
+   "para": "master ? { por_caixa: pc, medida: md } : {}));"
   },
   {
    "nome": "t9 o respondido continua na lista",
