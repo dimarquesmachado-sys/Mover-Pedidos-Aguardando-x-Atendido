@@ -85,7 +85,7 @@
   {
    "nome": "e14 o onde está sem as peças de cada caixa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "pecas: d && d.lpn[c] && Number.isInteger(d.lpn[c].pecas) ? d.lpn[c].pecas : null",
+   "de": "pecas: d.lpn[c] && Number.isInteger(d.lpn[c].pecas) ? d.lpn[c].pecas : null",
    "para": "pecas: null"
   },
   {
@@ -387,6 +387,24 @@
    "testes": [
     "scripts/teste-galpao-caixa-codigo.js"
    ]
+  },
+  {
+   "nome": "n1 a caixa da outra lista sai por esta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const dona = cxb ? listaDaCaixa(d, cxb, l.id) : null;",
+   "para": "const dona = null;"
+  },
+  {
+   "nome": "n2 a caixa desta lista vista como da outra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!aberta(l) || l.id === menos) continue;",
+   "para": "if (!aberta(l)) continue;"
+  },
+  {
+   "nome": "n3 o onde estão de vários sem as peças das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "r[k].push(localDe(end, it, d)); }",
+   "para": "r[k].push(localDe(end, it, {lpn: {}})); }"
   }
  ]
 }

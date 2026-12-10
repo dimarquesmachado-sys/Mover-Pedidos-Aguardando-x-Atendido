@@ -134,6 +134,19 @@ assert.deepStrictEqual([r.sobra, e2.ondeEsta('P1').locais.find((x) => x.endereco
   const v = ok(s.ver({ id: L2.id }));
   assert.deepStrictEqual([v.lista.linhas[0].pegar[0].resta, v.lista.estado], [0, 'concluida'], 'o em andamento com a caixa virou pego'); }
 
+/* (Codex #1222) duas listas com caixas diferentes da mesma posição: a caixa da outra lista não sai por esta */
+{ const e4 = GE.criar({ arquivo: path.join(dir, 'd-estoque.json') });
+  const s4 = GS.criar({ arquivo: path.join(dir, 'd-separacao.json'), estoque: e4, ehDefeito: () => false });
+  for (const cx of ['CXM-000001', 'CXM-000002']) ok(e4.guardarCaixa({ caixa: cx, endereco: 'C-01-01-01', de: '', conteudo: { sku: 'P1', pecas: 5, medida: M }, quem: 'ana', agora: agora() }));
+  const La = ok(s4.criarLista({ pedidos: [ped(11, 5)], quem: 'lu', agora: agora() })).lista, Lb = ok(s4.criarLista({ pedidos: [ped(12, 5)], quem: 'bia', agora: agora() })).lista;
+  assert.deepStrictEqual([pegar(La), pegar(Lb)], [[['C-01-01-01', 5, ['CXM-000001']]], [['C-01-01-01', 5, ['CXM-000002']]]]);
+  r = nao(s4.bipar({ id: La.id, endereco: 'C-01-01-01', sku: 'P1', qtd: 5, caixa: 'CXM-000002', quem: 'lu', envio: 'bip-cx-000020', agora: agora() }));
+  assert.deepStrictEqual([r.st, r.caixa_de_outra_lista, /CXM-000002 está separada pra outra lista \(de bia\)/.test(r.erro), e4.ondeEsta('P1').locais[0].lpn], [409, { quem: 'bia' }, true, ['CXM-000001', 'CXM-000002']], 'nada saiu');
+  ok(s4.bipar({ id: Lb.id, endereco: 'C-01-01-01', sku: 'P1', qtd: 5, caixa: 'CXM-000002', quem: 'bia', envio: 'bip-cx-000021', agora: agora() }));
+  ok(s4.bipar({ id: La.id, endereco: 'C-01-01-01', sku: 'P1', qtd: 5, caixa: 'CXM-000001', quem: 'lu', envio: 'bip-cx-000022', agora: agora() }));
+  /* (Codex #1222) o "onde estão" de vários produtos (o da onda) também leva as peças de cada caixa */
+  ok(e4.guardarCaixa({ caixa: 'CXM-000003', endereco: 'J-01-01-01', de: '', conteudo: { sku: 'P2', pecas: 7, medida: M }, quem: 'ana', agora: agora() }));
+  assert.deepStrictEqual(e4.ondeEstao(['P2']).locais.P2[0].caixas, [{ codigo: 'CXM-000003', pecas: 7 }]); }
 /* o "não tem aqui" na solta: o resto vai pra caixa com código que sobrou na posição que a lista já tinha (junta as caixas) */
 { const e3 = GE.criar({ arquivo: path.join(dir, 'c-estoque.json') });
   const s3 = GS.criar({ arquivo: path.join(dir, 'c-separacao.json'), estoque: e3, ehDefeito: () => false });

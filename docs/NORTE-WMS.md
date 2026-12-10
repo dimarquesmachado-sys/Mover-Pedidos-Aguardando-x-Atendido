@@ -171,7 +171,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     1º a unidade solta (a posição com menos), 2º a caixa master sem etiqueta, 3º a caixa com etiqueta — a que sozinha cobre o
     pedido sai inteira, sem abrir; aberta, o que sobra vai pra posição das soltas e a etiqueta deixa de valer. ✅ (v146) A lista
     escolhe as caixas com código só depois da solta e da master sem etiqueta: inteiras as que cabem (a maior primeiro) e o resto
-    de UMA aberta (a menor que cobre); a caixa escolhida por uma lista, a outra não escolhe. Na 📦 Separar, a posição mostra as
+    de UMA aberta (a menor que cobre); a caixa escolhida por uma lista, a outra não escolhe nem tira (Codex #1222). Na 📦 Separar, a posição mostra as
     caixas ("📦 CXM-000003 inteira + abrir CXM-000007 e separar 2"); bipar a peça ali não conta — bipa a etiqueta da caixa: cabe
     no que falta, sai inteira; tem mais, o quadro manda abrir, separar o que falta e bipar a posição das soltas pro resto (no
     estoque bom, na planta, sem ninguém contando). A etiqueta que saiu não vale mais (a 🔖 Caixas com código diz; guardar de
