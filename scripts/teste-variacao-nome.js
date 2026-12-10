@@ -81,6 +81,8 @@ for (const arq of ['amb-checkout-offline/index.js', 'good-checkout-offline/index
 }
 assert.ok(/variacao: \(raw && raw\.variacao\)/.test(cat),
   'a depuração não mostra o campo `variacao` — que é exatamente o que precisa ser conferido');
-assert.ok(/if \(!souAdmin\(req, ehAdmin\)\) \{ json\(res, 403/.test(cat), 'a depuração não exige admin');
+/* 10/12 — a ADMIN_KEY conferida na própria rota (a porta da empresa deixa o /debug- passar sem marcar admin) ou a marca da porta;
+   o comportamento (com chave passa, sem chave 403 sem ir ao Bling) está em scripts/teste-rotas-catalogo.js */
+assert.ok(/if \(!comChave && !souAdmin\(req, ehAdmin\)\) \{ json\(res, 403/.test(cat), 'a depuração não exige admin');
 
 console.log('OK: nome da variacao composto com o do pai — procurar "lixa" acha a variacao que se conta');

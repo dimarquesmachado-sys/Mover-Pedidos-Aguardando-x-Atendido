@@ -1,0 +1,34 @@
+{
+ "origem": "A rota de depuração do produto cru respondia \"só admin\" a todo mundo (10/12 — o dono, com a ADMIN_KEY na URL e numa janela anônima: {\"ok\":false,\"erro\":\"só admin\"})",
+ "_nota": "rotas-catalogo › /debug-produto-cru: a porta da empresa deixa o /debug- passar sem marcar admin (a trava central da raiz é que exige a chave) — a rota confere a ADMIN_KEY ela mesma",
+ "testes": [
+  "scripts/teste-rotas-catalogo.js",
+  "scripts/teste-admin-nao-se-declara.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 a rota sem conferir a chave (o 'só admin' pra todo mundo)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!comChave && !souAdmin(req, ehAdmin)) { json(res, 403,",
+   "para": "if (!souAdmin(req, ehAdmin)) { json(res, 403,"
+  },
+  {
+   "nome": "k2 a chave vazia vale com o servidor sem ADMIN_KEY",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const comChave = !!process.env.ADMIN_KEY && lerChaveAdmin(req, urlObj) === process.env.ADMIN_KEY;",
+   "para": "const comChave = lerChaveAdmin(req, urlObj) === process.env.ADMIN_KEY || lerChaveAdmin(req, urlObj) === '';"
+  },
+  {
+   "nome": "k3 qualquer chave vale",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const comChave = !!process.env.ADMIN_KEY && lerChaveAdmin(req, urlObj) === process.env.ADMIN_KEY;",
+   "para": "const comChave = !!process.env.ADMIN_KEY && !!lerChaveAdmin(req, urlObj);"
+  },
+  {
+   "nome": "k4 a marca da porta deixa de valer",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!comChave && !souAdmin(req, ehAdmin)) { json(res, 403,",
+   "para": "if (!comChave) { json(res, 403,"
+  }
+ ]
+}
