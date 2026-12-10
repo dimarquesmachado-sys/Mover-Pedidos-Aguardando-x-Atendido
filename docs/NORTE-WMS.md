@@ -150,6 +150,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   - Depois: **o código da caixa** — o dono: "o ideal era ter também um EAN na caixa master que já dissesse o produto e a
     quantidade". É o DUN-14 (GTIN-14) da caixa de embarque: o Bling tem o "GTIN/EAN da embalagem" (o índice de códigos já lê);
     pra caixa sem código, uma etiqueta nossa (produto + quantidade).
+    **10/12 — medido com produtos de verdade (a rota `/debug-produto-cru/<SKU>?tudo=1`):** o `gtinEmbalagem` da API NÃO é a caixa,
+    é o "GTIN/EAN tributário" da tela (o dono trocou só ele e a API devolveu o novo nele) — o código da unidade pro imposto, que
+    vai na NF-e; o dono: "a gente sempre cadastrou o GTIN/EAN e o GTIN/EAN tributário iguais". O WMS parou de ler ele como caixa
+    (lib/checkout/produtos › codigosDaEmbalagem: nenhum código é da caixa, a marca e a conferência ficam prontas sem fonte). E a
+    API **não devolveu o DUN** cadastrado na tela (`duns: []`), nem na variação (KJDD-L-013-PRETO, nem dentro do pai) nem em
+    produto simples (KJBD-013-BRANCO) — nem com um DUN-14 válido (17898680303456, o dígito verificador certo), salvo na tela
+    às 10:37. Sem o DUN pela API, a caixa sai da etiqueta nossa (produto + quantidade); um chamado no Bling pode destravar o DUN.
   - (b3) **a separação com a caixa fechada** — o dono (05/12): "a maioria dos nossos pedidos são picados pq são pra consumidor
     final. Nesse caso, acho melhor pegar 1 cxa fechada + 2 soltas mesmo … senão ele vai pegar as 5 soltas, vai ter q abrir a
     caixa fechada com 10, e no fim deixar 3 na posição das soltas"; "Mas se tivesse 20 soltas, aí pegava das 20 soltas". Ou
@@ -271,8 +278,9 @@ câmera do celular é a do Mapeamento. No menu do WMS: no "opções" do celular 
 layout no celular"); na barra da tela larga, só nela mesma (a barra das outras telas fica como estava).
 (b2, 06/12) **cada peça bipada** — o dono: "exigir que o estoquista bipe 5x. Ao invés de deixar ele digitar o número 5 … Na
 preguiça ou pra ser mais rápido às vezes ele só digita a quantidade bipando um item, e acaba errando". Sem a quantidade digitada
-e sem o "É este": cada bipe do produto (o SKU, o EAN do pedido ou um do catálogo) conta uma peça; o da 📦 caixa (o GTIN da
-embalagem: a chave marcada `emb` no índice do catálogo — ✅ #1151, vale a partir da próxima indexação completa) conta as peças por
+e sem o "É este": cada bipe do produto (o SKU, o EAN do pedido ou um do catálogo) conta uma peça; o da 📦 caixa (a chave marcada
+`emb` no índice do catálogo — ✅ #1151; 10/12: o "GTIN da embalagem" da API era o GTIN tributário, que é da peça — sem fonte do
+código da caixa até o DUN, veja acima) conta as peças por
 caixa da posição ("Se ler da caixa, sucesso. Senão, vai ter que
 bipar as 10 vezes o código EAN do produto"); a tela mostra o "k/N" e o ×N do lado do SKU, como a conferência do checkout ("fica
 mais fácil pro estoquista associar"), com a caixa em destaque, e no último bipe a peça sai sozinha. "Não tem aqui" tira o que já foi bipado e manda o resto pra outra posição. Os campos de bipar não chamam o teclado do

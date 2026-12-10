@@ -1,38 +1,28 @@
 {
  "origem": "o GTIN da 📦 embalagem marcado no índice do catálogo (06/12 — o dono: \"deixa o sistema pré-configurado pra quando tiver. Se ler da caixa, sucesso. Senão, vai ter que bipar as 10 vezes o código EAN do produto\")",
  "testes": [
-  "scripts/teste-galpao-skus-repetidos.js"
+  "scripts/teste-galpao-skus-repetidos.js",
+  "scripts/teste-wms-ean-bling.js"
  ],
  "mutacoes": [
   {
-   "nome": "e1 o código da peça também marcado de embalagem",
+   "nome": "t1 o GTIN tributário (gtinEmbalagem) volta a ser a caixa",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "  return new Set(emb.filter((e) => !daPeca.has(e)));",
-   "para": "  return new Set(emb);"
+   "de": "function codigosDaEmbalagem() { return new Set(); }",
+   "para": "function codigosDaEmbalagem(obj) { return new Set([String((obj && (obj.gtinEmbalagem || obj.gtin_embalagem)) || '').replace(/\\D/g, '')].filter((e) => e.length >= 8)); }"
   },
   {
-   "nome": "e2 código curto vale como embalagem",
+   "nome": "t2 o DUN lido antes da fonte provada (a API devolve duns: [])",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "const emb = [obj.gtinEmbalagem, obj.gtin_embalagem].map(dig).filter((e) => e.length >= 8);",
-   "para": "const emb = [obj.gtinEmbalagem, obj.gtin_embalagem].map(dig).filter((e) => e.length >= 1);"
-  },
-  {
-   "nome": "e3 o achado na busca sem a marca",
-   "arquivo": "lib/checkout/produtos.js",
-   "de": "todos.length > 1 ? { eans: todos } : {}, embs.has(e) ? { emb: true } : {});",
-   "para": "todos.length > 1 ? { eans: todos } : {});"
+   "de": "function codigosDaEmbalagem() { return new Set(); }",
+   "para": "function codigosDaEmbalagem(obj) { return new Set(((obj && obj.duns) || []).map((x) => String(x.codigo))); }"
   },
   {
    "nome": "e4 a indexação completa sem a marca",
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "              if (_embs.has(e)) novo[e].emb = true;\n",
    "para": ""
-  },
-  {
-   "nome": "e5 o gtin_embalagem (o outro nome do campo) esquecido",
-   "arquivo": "lib/checkout/produtos.js",
-   "de": "const emb = [obj.gtinEmbalagem, obj.gtin_embalagem]",
-   "para": "const emb = [obj.gtinEmbalagem]"
   }
- ]
+ ],
+ "_nota": "10/12: o gtinEmbalagem da API é o GTIN/EAN TRIBUTÁRIO do Bling (código da peça) — nenhum código é da caixa até a fonte do DUN estar provada; a marca `emb` da indexação completa (e4) segue provada com uma fonte de teste. A marca da gravação da busca (produtos › salvarNoIndiceEan) fica sem mutação: sem fonte, não há o que marcar"
 }

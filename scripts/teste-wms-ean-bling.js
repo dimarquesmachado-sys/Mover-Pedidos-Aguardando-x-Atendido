@@ -71,7 +71,15 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     { [NOVO]: { id: 11, sku: 'KJDD-E-076-GOLD' }, '7890000000042': { id: 12, sku: 'SO-GIRA' }, '7890000000073': { id: 13, sku: '7890000000097' }, '7890000000059': { id: 14, sku: 'SO-NO-BLING' },
       '7890000000134': { id: 15, sku: 'SO-GIRA2' } }, {});
   let r = await good.pedir('/buscar-produto?vizinha=1&q=CX-1');
-  assert.deepStrictEqual([r.produto.sku, r.produto.ean_bling, r.produto.caixa], ['CX-1', '7890000000011', ['17890000000018']], 'o EAN da peça e o da caixa');
+  /* 10/12 — o `gtinEmbalagem` da API é o "GTIN/EAN tributário" do Bling (o dono trocou só ele num produto e a API devolveu o novo
+     nele): código da peça pro imposto, não da caixa — a caixa sai vazia (lib/checkout/produtos › codigosDaEmbalagem) */
+  assert.deepStrictEqual([r.produto.sku, r.produto.ean_bling, r.produto.caixa], ['CX-1', '7890000000011', []], 'o EAN da peça; o tributário não é a caixa');
+  /* o mecanismo da caixa (a resposta e a conferência) continua pronto pra fonte do código da caixa (o DUN, quando a API entregar):
+     com uma fonte que diga o código, ele vai em `caixa` */
+  { const comFonte = catalogo('good', [{ id: 2, codigo: 'CX-1', nome: 'Com caixa', gtin: '7890000000011', duns: [{ codigo: '17890000000018', quantidade: 10 }] }], { '7890000000011': { id: 2, sku: 'CX-1' } }, {},
+      { codigosDaEmbalagem: (p) => new Set(((p && p.duns) || []).map((d) => String(d.codigo))) });
+    const rc = await comFonte.pedir('/buscar-produto?vizinha=1&q=CX-1');
+    assert.deepStrictEqual([rc.produto.ean_bling, rc.produto.caixa], ['7890000000011', ['17890000000018']], 'com a fonte: o da caixa vai junto'); }
   r = await good.pedir('/buscar-produto?vizinha=1&q=SEM-EAN');
   assert.deepStrictEqual([r.produto.sku, r.produto.ean_bling, r.produto.caixa], ['SEM-EAN', '', []], 'sem EAN no Bling: vazio');
   r = await good.pedir('/buscar-produto?vizinha=1&q=LIXO');
@@ -98,10 +106,15 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   r = await good3.pedir('/buscar-produto?vizinha=1&q=' + NOVO);
   assert.deepStrictEqual([r.produto.sku, r.produto.empresa, r.produto.ean_bling, (r.ambas || []).map((x) => [x.sku, x.empresa || 'daqui', x.ean_bling]), 'mesmo_sku_aqui' in r],
     ['KJDD-E-076-GOLD', undefined, NOVO, [['KJDD-E-076-GOLD', 'daqui', NOVO], ['KJDD-E-076-GOLD', 'girassol', NOVO]], false], 'o Bling daqui já tem o código: nas duas, sem erro');
-  /* pelo GTIN da embalagem daqui também */
-  const good4 = catalogo('good', [{ id: 1, codigo: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', gtin: VELHO, gtinEmbalagem: NOVO }], { [VELHO]: { id: 1, sku: 'KJDD-E-076-GOLD' } }, {});
+  /* pelo código da 📦 caixa daqui também (o mecanismo, com uma fonte que diga o código da caixa — o DUN, quando a API entregar) */
+  const good4 = catalogo('good', [{ id: 1, codigo: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', gtin: VELHO, duns: [{ codigo: NOVO, quantidade: 10 }] }], { [VELHO]: { id: 1, sku: 'KJDD-E-076-GOLD' } }, {},
+    { codigosDaEmbalagem: (p) => new Set(((p && p.duns) || []).map((d) => String(d.codigo))) });
   r = await good4.pedir('/buscar-produto?vizinha=1&q=' + NOVO);
   assert.deepStrictEqual([(r.ambas || []).length, 'mesmo_sku_aqui' in r], [2, false], 'a caixa daqui é o código bipado: nas duas');
+  /* 10/12 — o código só no GTIN TRIBUTÁRIO daqui (`gtinEmbalagem` na API) não é o que a expedição aceita: o erro com as duas */
+  const good5 = catalogo('good', [{ id: 1, codigo: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', gtin: VELHO, gtinEmbalagem: NOVO }], { [VELHO]: { id: 1, sku: 'KJDD-E-076-GOLD' } }, {});
+  r = await good5.pedir('/buscar-produto?vizinha=1&q=' + NOVO);
+  assert.deepStrictEqual([r.ambas, r.mesmo_sku_aqui && r.mesmo_sku_aqui.ean_bling, r.mesmo_sku_aqui && r.mesmo_sku_aqui.caixa], [undefined, VELHO, []], 'o tributário daqui não é a caixa: o erro');
   /* o índice daqui com o SKU, mas o Bling daqui o renomeou: não é o mesmo */
   r = await good2.pedir('/buscar-produto?vizinha=1&q=7890000000134');
   assert.deepStrictEqual([r.produto.sku, r.produto.empresa, 'mesmo_sku_aqui' in r], ['SO-GIRA2', 'girassol', false], 'renomeado no Bling daqui');
