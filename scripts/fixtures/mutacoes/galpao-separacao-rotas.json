@@ -91,7 +91,7 @@
   {
    "nome": "r15 quem está na posição não fica sabendo do número novo",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    Pres.lancou([ps.codigo], { empresa: EU, quem, agora: agora() });",
+   "de": "    Pres.lancou([ps.codigo].concat(r.para ? [r.para] : []), { empresa: EU, quem, agora: agora() });",
    "para": ""
   },
   {
@@ -103,14 +103,14 @@
   {
    "nome": "r17 o depois sem saber que esvaziou",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "esvaziou: !r.item })",
+   "de": "esvaziou: !r.item || r.sobra > 0 })",
    "para": "esvaziou: false })"
   },
   {
    "nome": "r18 o depois que estoura derruba o bipe",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    try { bling = await ctx.depoisDaSeparacao({ sku: ln.sku, quem, referencia: r.referencia, esvaziou: !r.item }); }\n    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }",
-   "para": "    try { bling = await ctx.depoisDaSeparacao({ sku: ln.sku, quem, referencia: r.referencia, esvaziou: !r.item }); }\n    catch (e) { throw e; }"
+   "de": "/* (v146: a sobra da caixa numa posição nova — a localização no Bling) */\n    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }",
+   "para": "/* (v146: a sobra da caixa numa posição nova — a localização no Bling) */\n    catch (e) { throw e; }"
   },
   {
    "nome": "r19 a referência vaza na resposta",

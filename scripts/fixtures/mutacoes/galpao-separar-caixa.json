@@ -1,0 +1,410 @@
+{
+ "origem": "10/12 (WMS v146) — 📦 a separação pela caixa com código (a 3ª parte do LPN): sai pela caixa, inteira ou aberta (a sobra pra posição das soltas), a etiqueta que saiu não vale mais; a lista: a solta, a master sem etiqueta e só então a com etiqueta; a rota, a tela da separação e a 🔖 Caixas com código",
+ "testes": [
+  "scripts/teste-galpao-separar-caixa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a posição das caixas com código separa pela peça",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (comCodigo(it) && !cxm) return { ok: false, com_codigo: true,",
+   "para": "if (false) return { ok: false, com_codigo: true,"
+  },
+  {
+   "nome": "e2 a caixa de outra posição separa daqui",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (it.lpn.indexOf(cxm) < 0) { const at = ondeACaixa",
+   "para": "if (false) { const at = ondeACaixa"
+  },
+  {
+   "nome": "e3 mais do que a caixa tem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (q > pecas) return { ok: false, erro: cxm + ' tem '",
+   "para": "if (false) return { ok: false, erro: cxm + ' tem '"
+  },
+  {
+   "nome": "e4 abrir sem a posição das soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!para) return { ok: false, falta_para: true,",
+   "para": "if (false) return { ok: false, falta_para: true,"
+  },
+  {
+   "nome": "e5 as soltas na própria posição das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (para === endereco) return { ok: false, erro: 'as que sobram não ficam em '",
+   "para": "if (false) return { ok: false, erro: 'as que sobram não ficam em '"
+  },
+  {
+   "nome": "e6 as soltas numa posição de master fechada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (dest && dest.master === true && !comCodigo(dest)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e7 a caixa aberta continua com as peças de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      d.lpn[cxm] = Object.assign({}, reg, { pecas: q });\n",
+   "para": ""
+  },
+  {
+   "nome": "e8 a sobra chega com o código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const levaCod = !solta && (!!cxm || comCod);",
+   "para": "const levaCod = !!cxm || comCod;"
+  },
+  {
+   "nome": "e9 a sobra chega como master fechada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const master = !solta && origem.master === true",
+   "para": "const master = origem.master === true"
+  },
+  {
+   "nome": "e10 a marca do envio sem a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(cxm ? '|' + cxm + '|' + (para || '') : '')",
+   "para": "''"
+  },
+  {
+   "nome": "e11 o acerto pergunta sem a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o.caixa ? cxmDe(o.caixa) : null, o.para ? String(o.para) : null));",
+   "para": "null, null));"
+  },
+  {
+   "nome": "e12 a etiqueta que saiu guarda de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (reg && reg.saiu) return { ok: false, saiu: true,",
+   "para": "if (false) return { ok: false, saiu: true,"
+  },
+  {
+   "nome": "e13 o que se sabe da caixa sem o saiu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      c.saiu ? { saiu: copia(c.saiu) } : {},",
+   "para": "      {},"
+  },
+  {
+   "nome": "e14 o onde está sem as peças de cada caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "pecas: d.lpn[c] && Number.isInteger(d.lpn[c].pecas) ? d.lpn[c].pecas : null",
+   "para": "pecas: null"
+  },
+  {
+   "nome": "e15 o saiu sem a lista e a caixa aberta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const saiu = Object.assign({ em: quando }, lista ? { lista } : {}, sobra ? { aberta: { tirou: q, sobra, para } } : {});",
+   "para": "const saiu = { em: quando };"
+  },
+  {
+   "nome": "e16 a caixa que saiu sem o saiu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "registro: { [cxm]: Object.assign({}, d.lpn[cxm], { saiu }) }",
+   "para": "registro: null"
+  },
+  {
+   "nome": "e17 a resposta sem a caixa e a sobra",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return Object.assign(r, { caixa: cxm, sobra }, sobra ? { para } : {}, mov ? { mover: mov } : {});",
+   "para": "return r;"
+  },
+  {
+   "nome": "e18 a caixa bipada vai pela separação de sempre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (cxm) return separarDaCaixa(d, o, { endereco, k, q, lista, envio, marca, cxm, para: paraCx, it });\n",
+   "para": ""
+  },
+  {
+   "nome": "s1 a caixa escolhida por outra lista não é reservada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (restaDe(p) && Array.isArray(p.caixas)) for (const c of p.caixas) s.add(c.codigo);",
+   "para": "if (false) for (const c of p.caixas) s.add(c.codigo);"
+  },
+  {
+   "nome": "s2 a com código entra com a master sem etiqueta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "masters = cand.filter((c) => c.master && !c.cx).sort(menos)",
+   "para": "masters = cand.filter((c) => c.master).sort(menos)"
+  },
+  {
+   "nome": "s3 as inteiras fora de ordem (não a maior primeiro)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "todas.sort((a, b) => b.b.pecas - a.b.pecas || ordem(a, b));",
+   "para": "todas.sort(ordem);"
+  },
+  {
+   "nome": "s4 abre a maior",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": ".sort((a, b) => a.b.pecas - b.b.pecas || ordem(a, b))[0];",
+   "para": ".sort((a, b) => b.b.pecas - a.b.pecas || ordem(a, b))[0];"
+  },
+  {
+   "nome": "s5 a inteira maior do que falta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (falta > 0 && x.b.pecas <= falta && x.b.pecas <= x.c.livre)",
+   "para": "if (falta > 0 && x.b.pecas <= x.c.livre)"
+  },
+  {
+   "nome": "s6 a aberta sem o quanto tirar dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "q < b.pecas ? { abrir: q } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "s7 a lista sem as caixas escolhidas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Array.isArray(p.caixas) && p.caixas.length ? { caixas: p.caixas.map((c) => Object.assign({}, c)) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "s8 o não tem aqui sem juntar as caixas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        if (x.caixas) ja.caixas = (ja.caixas || []).concat(x.caixas);   /* (v146: as 📦 caixas com código escolhidas agora) */\n",
+   "para": ""
+  },
+  {
+   "nome": "s9 o acerto sem a caixa do em andamento",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "x.caixa ? { caixa: x.caixa, para: x.para || null } : {})) : null;",
+   "para": "{})) : null;"
+  },
+  {
+   "nome": "s10 o bipe não manda a caixa pra contagem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "defeito: false }, cxb ? { caixa: cxb, para: parab } : {}));",
+   "para": "defeito: false }, {}));"
+  },
+  {
+   "nome": "s11 o pego sem a caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "cxb ? { caixa: cxb } : {})]);",
+   "para": "{})]);"
+  },
+  {
+   "nome": "s12 a lista mostra a caixa que já saiu",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.caixas = p.caixas.filter((c) => !foi.has(c.codigo));",
+   "para": "p.caixas = p.caixas;"
+  },
+  {
+   "nome": "s13 a caixa que mudou de lugar não é 409",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "st: r.travado || r.falta || r.mudou ? 409",
+   "para": "st: r.travado || r.falta ? 409"
+  },
+  {
+   "nome": "r1 as soltas da caixa na área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (def !== false) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito — as que sobram da caixa",
+   "para": "      if (def === null) { json(res, def === true ? 400 : 409, { ok: false, defeito: def === true, erro: def === true ? para + ' é área de defeito — as que sobram da caixa",
+   "testes": [
+    "scripts/teste-galpao-separacao-rotas.js"
+   ]
+  },
+  {
+   "nome": "r2 as soltas da caixa fora da planta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (fora) { json(res, 400, { ok: false, fora: true, erro: fora }); return true; }\n      const ocP",
+   "para": "      const ocP",
+   "testes": [
+    "scripts/teste-galpao-separacao-rotas.js"
+   ]
+  },
+  {
+   "nome": "r3 as soltas da caixa com outra pessoa contando",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const ocP = para !== ps.codigo ? Pres.ocupadas([para], { empresa: EU, quem, agora: agora() }) : [];",
+   "para": "const ocP = [];",
+   "testes": [
+    "scripts/teste-galpao-separacao-rotas.js"
+   ]
+  },
+  {
+   "nome": "r4 a caixa bipada confere como peça",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const eLido = caixa ? null : conferirLido(body.lido, ln);",
+   "para": "const eLido = conferirLido(body.lido, ln);",
+   "testes": [
+    "scripts/teste-galpao-separacao-rotas.js"
+   ]
+  },
+  {
+   "nome": "r5 a rota não passa a caixa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "caixa ? { caixa, para } : {}));",
+   "para": "{}));",
+   "testes": [
+    "scripts/teste-galpao-separacao-rotas.js"
+   ]
+  },
+  {
+   "nome": "r6 a sobra na posição nova sem a localização no Bling",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "esvaziou: !r.item || r.sobra > 0 })",
+   "para": "esvaziou: !r.item })",
+   "testes": [
+    "scripts/teste-galpao-separacao-rotas.js"
+   ]
+  },
+  {
+   "nome": "t1 a etiqueta da caixa conta como produto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (/^CXM-\\d{6}$/i.test(lido)) return caixaCodigoBipada(lido.toUpperCase());",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t2 a peça na posição das caixas conta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (Array.isArray(x.p.caixas) && x.p.caixas.length) { dizer(",
+   "para": "  if (false) { dizer(",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t3 a caixa que cabe pede pra abrir",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (pecas <= resta) {   /* inteira */",
+   "para": "  if (false) {",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t4 a inteira com o que falta, não com as peças dela",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "escolhido = { sku: x.ln.sku, lido: cxm, resta, q: pecas, caixa: cxm, para: null };",
+   "para": "escolhido = { sku: x.ln.sku, lido: cxm, resta, q: resta, caixa: cxm, para: null };",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t5 o sem resposta esquece a caixa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "corpo.caixa ? { caixa: corpo.caixa, para: corpo.para } : {});",
+   "para": "{});",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t6 abrir sem a posição das soltas manda",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!para) { dizer('msgBipe', 'bipe a posição pra onde vão as '",
+   "para": "  if (false) { dizer('msgBipe', 'bipe a posição pra onde vão as '",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t7 a aberta sem a posição das soltas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "escolhido = { sku: a.x.ln.sku, lido: a.cxm, resta: a.q, q: a.q, caixa: a.cxm, para };",
+   "para": "escolhido = { sku: a.x.ln.sku, lido: a.cxm, resta: a.q, q: a.q, caixa: a.cxm, para: null };",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t8 o não abrir deixa o quadro",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "else if (a === 'cx-abrir-nao') { cxAbrir = null; $('pergunta').hidden = true;",
+   "para": "else if (a === 'cx-abrir-nao') { cxAbrir = null;",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t9 a caixa de outra posição separa daqui (tela)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (c.endereco !== pos) return nao(",
+   "para": "  if (false) return nao(",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t10 a etiqueta que saiu separa (tela)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (c.saiu) return nao(",
+   "para": "  if (false) return nao(",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t11 a posição sem as caixas escolhidas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (p && Array.isArray(p.caixas) && p.caixas.length && r > 0) return",
+   "para": "if (false) return",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "t12 o tirar não manda a caixa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "}, cxS.caixa ? { caixa: cxS.caixa, para: cxS.para || null } : {});",
+   "para": "}, {});",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  },
+  {
+   "nome": "k1 a caixa que saiu se guarda pela tela",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const pronta = !cx.saiu && (!cx.em_branco || prod);",
+   "para": "const pronta = (!cx.em_branco || prod);",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "k2 a caixa que saiu sem o aviso",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "(cx.saiu ? '<div class=\"junto\">🚫 Saiu",
+   "para": "(false ? '<div class=\"junto\">🚫 Saiu",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "k3 a caixa que saiu se corrige",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (!cx.em_branco && !cx.saiu && !corrigindo)",
+   "para": "if (!cx.em_branco && !corrigindo)",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "k4 a caixa que saiu sem dizer no topo",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "cx.saiu ? '<span class=\"onde nenhum\">saiu na separação</span>' :",
+   "para": "false ? '<span class=\"onde nenhum\">saiu na separação</span>' :",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "n1 a caixa da outra lista sai por esta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const dona = cxb ? listaDaCaixa(d, cxb, l.id) : null;",
+   "para": "const dona = null;"
+  },
+  {
+   "nome": "n2 a caixa desta lista vista como da outra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!aberta(l) || l.id === menos) continue;",
+   "para": "if (!aberta(l)) continue;"
+  },
+  {
+   "nome": "n3 o onde estão de vários sem as peças das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "r[k].push(localDe(end, it, d)); }",
+   "para": "r[k].push(localDe(end, it, {lpn: {}})); }"
+  }
+ ]
+}

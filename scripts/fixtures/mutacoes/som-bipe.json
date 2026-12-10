@@ -154,8 +154,8 @@
   {
    "nome": "s9 o campo da posição mexido, calado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  if (!posicaoConfere()) return somBipe(false);\n  const aqui",
-   "para": "  if (!posicaoConfere()) return;\n  const aqui"
+   "de": "  if (!posicaoConfere()) return somBipe(false);\n  if (/^CXM-",
+   "para": "  if (!posicaoConfere()) return;\n  if (/^CXM-"
   },
   {
    "nome": "s10 o código de dois produtos, calado",
@@ -172,8 +172,8 @@
   {
    "nome": "s12 o bipe sem resposta de novo, calado",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "não separa duas vezes)', 'alerta'); return somBipe(false); }",
-   "para": "não separa duas vezes)', 'alerta'); return; }"
+   "de": "' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return somBipe(false); }",
+   "para": "' + semResposta[kb].q + ': não separa duas vezes)', 'alerta'); return; }"
   },
   {
    "nome": "s13 outro produto na trava, calado",

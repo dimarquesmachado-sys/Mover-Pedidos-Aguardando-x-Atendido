@@ -87,8 +87,8 @@
   {
    "nome": "e2 o em andamento sem a hora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "quem: o.quem ? String(o.quem).slice(0, 60) : null, em: iso(agora) }];",
-   "para": "quem: o.quem ? String(o.quem).slice(0, 60) : null }];"
+   "de": "quem: o.quem ? String(o.quem).slice(0, 60) : null, em: iso(agora) }, cxb ?",
+   "para": "quem: o.quem ? String(o.quem).slice(0, 60) : null }, cxb ?"
   },
   {
    "nome": "e3 o acerto perde a hora do bipe",

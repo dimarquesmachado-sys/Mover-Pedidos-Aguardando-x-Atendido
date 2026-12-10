@@ -166,10 +166,17 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     05/12) — a com código não entra (tem a dela). O 📏 Medir completa sem recontar (as peças por caixa fechando em caixas inteiras
     e a medida, da versão que a lista mostrou). A de tamanho diferente das outras do produto ganha a etiqueta CXM na 🔖 Caixas com
     código.
-  - (3ª parte) **separar, abrir e mover pela caixa**: bipou a caixa, sai exatamente ela (com as peças e a medida dela). A ordem
+  - (3ª parte, v146) **separar pela caixa**: bipou a caixa, sai exatamente ela (com as peças e a medida dela). A ordem
     combinada com o dono ("o melhor então é começar pela caixa sem etiqueta … e deixa as c etiqueta em estoque pra sair depois"):
     1º a unidade solta (a posição com menos), 2º a caixa master sem etiqueta, 3º a caixa com etiqueta — a que sozinha cobre o
-    pedido sai inteira, sem abrir; aberta, o que sobra vai pra posição das soltas e a etiqueta deixa de valer.
+    pedido sai inteira, sem abrir; aberta, o que sobra vai pra posição das soltas e a etiqueta deixa de valer. ✅ (v146) A lista
+    escolhe as caixas com código só depois da solta e da master sem etiqueta: inteiras as que cabem (a maior primeiro) e o resto
+    de UMA aberta (a menor que cobre); a caixa escolhida por uma lista, a outra não escolhe nem tira (Codex #1222). Na 📦 Separar, a posição mostra as
+    caixas ("📦 CXM-000003 inteira + abrir CXM-000007 e separar 2"); bipar a peça ali não conta — bipa a etiqueta da caixa: cabe
+    no que falta, sai inteira; tem mais, o quadro manda abrir, separar o que falta e bipar a posição das soltas pro resto (no
+    estoque bom, na planta, sem ninguém contando). A etiqueta que saiu não vale mais (a 🔖 Caixas com código diz; guardar de
+    novo, não — cola uma nova). (lib/galpao-estoque › separarDaCaixa; lib/galpao-separacao › alocar; rota /separar-bipar com
+    `caixa` e `para`.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

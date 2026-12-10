@@ -14,7 +14,8 @@
    estoque bom, na planta e sem outra pessoa; a localização no Bling quando as posições mudam; a repetição; P. (06/12, passo 9) a
    lista dividida: criar em partes, pegar a parte (quem é a sessão), as partes no resumo das listas; K. (07/12) o fora do WMS
    contado na posição: a contagem de verdade da Localização (com a posse), a lista manda separar dali, o que é recusado antes de
-   contar, a contagem que recusa e a lista que não grava depois de contar. */
+   contar, a contagem que recusa e a lista que não grava depois de contar; Y. (v146) a 📦 caixa com código no bipe: a etiqueta dela
+   no lugar da peça, inteira ou aberta (a posição das soltas conferida), a localização no Bling. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -510,6 +511,43 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const kz = empresa('kz', { erroDaPlanta: () => 'ilegível' });
     x = await kz.pedir('POST', '/separar-contar', { id: 'x', sku: 'KA', codigo: 'A-01-01-02', qtd: 1, envio: 'cnt-kz-ka-0001' });
     assert.deepStrictEqual([x.st, x.corpo.planta], [409, true]);
+    Pres._zerar(); }
+
+  /* ═══ Y — (v146) a 📦 CAIXA COM CÓDIGO no bipe: a etiqueta da caixa no lugar da peça (o `lido` não conta); aberta, a posição das
+     soltas conferida como no fechar da caixa aberta — no estoque bom, na planta, sem ninguém contando; a localização no Bling ═══ */
+  { Pres._zerar();
+    const fora = new Set();
+    const hy = empresa('lpn', { posicaoNaPlanta: (c) => (fora.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }) });
+    const est = GE.criar({ arquivo: path.join(tmp, 'lpn', 'galpao-estoque.json') });
+    const M = { l: 40, a: 30, p: 20 };
+    for (const [cx, n] of [['CXM-000001', 5], ['CXM-000002', 4]]) assert.ok(est.guardarCaixa({ caixa: cx, endereco: 'A-01-01-02', de: '', conteudo: { sku: 'LP1', pecas: n, medida: M }, quem: 'conta', agora: agora() }).ok);
+    hy.setPedidos([{ id: 951, numero: 'N951', marketplace: 'ml', itens: [{ sku: 'LP1', qtd: 6 }] }]);
+    let y = await hy.pedir('POST', '/separar-criar', {});
+    const L = y.corpo.lista;
+    assert.deepStrictEqual(L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.caixas]), [['A-01-01-02', 6, [{ codigo: 'CXM-000001', pecas: 5 }, { codigo: 'CXM-000002', pecas: 4, abrir: 1 }]]], 'a maior inteira, a outra aberta');
+    const bp = (corpo, o) => hy.pedir('POST', '/separar-bipar', Object.assign({ id: L.id, endereco: 'A-01-01-02', sku: 'LP1' }, corpo), o);
+    y = await bp({ caixa: 'XYZ', qtd: 5, envio: 'bip-lp1-0001' });
+    assert.deepStrictEqual([y.st, y.corpo.erro], [400, 'código de caixa inválido (é CXM- e 6 números)']);
+    y = await bp({ lido: '7890000000000', qtd: 5, envio: 'bip-lp1-0002' });
+    assert.deepStrictEqual([y.st, y.corpo.lido_errado], [400, true], 'sem a caixa, o lido confere como sempre');
+    /* aberta: a posição das soltas — não cadastrada, de defeito, fora da planta, com outra pessoa: nada sai */
+    const ab = (para, o) => bp({ caixa: 'CXM-000002', qtd: 1, para, envio: 'bip-lp1-0004' }, o);
+    y = await ab('B-09-09-09');
+    assert.deepStrictEqual([y.st, y.corpo.erro], [400, 'B-09-09-09 não está cadastrado']);
+    defeitos.add('A-01-02-01'); y = await ab('A-01-02-01'); defeitos.delete('A-01-02-01');
+    assert.deepStrictEqual([y.st, y.corpo.defeito], [400, true]);
+    fora.add('A-01-02-01'); y = await ab('A-01-02-01'); fora.delete('A-01-02-01');
+    assert.deepStrictEqual([y.st, y.corpo.fora], [400, true]);
+    Pres.estou({ codigo: 'A-01-02-01', quem: 'beto', empresa: 'lpn', agora: relogio });
+    y = await ab('A-01-02-01');
+    assert.deepStrictEqual([y.st, y.corpo.erro], [409, 'A-01-02-01 está com beto (contando) — leve as que sobram pra outra posição das soltas, ou espere (nada foi separado)']);
+    Pres._zerar();
+    y = await ab(null);
+    assert.deepStrictEqual([y.st, y.corpo.falta_para, hy.onde('LP1')], [400, true, 'A-01-01-02:9'], 'sem a posição das soltas: nada sai');
+    y = await ab('A-01-02-01');
+    assert.deepStrictEqual([y.st, y.corpo.sobra, y.corpo.para, hy.onde('LP1'), y.corpo.lista.estado, hy.chamadas.depois.slice(-1)[0].esvaziou], [200, 3, 'A-01-02-01', 'A-01-01-02:5 A-01-02-01:3', 'aberta', true], 'aberta: a sobra nas soltas — a posição nova vai pra localização no Bling (a da caixa não esvaziou)');
+    y = await bp({ caixa: 'CXM-000001', lido: 'CXM-000001', qtd: 5, envio: 'bip-lp1-0003' });
+    assert.deepStrictEqual([y.st, y.corpo.caixa, y.corpo.sobra, hy.onde('LP1'), y.corpo.lista.estado], [200, 'CXM-000001', 0, 'A-01-02-01:3', 'concluida'], 'inteira (o lido da caixa não confere como peça)');
     Pres._zerar(); }
 
   _fim = true;
