@@ -159,7 +159,17 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     A caixa é da 1ª empresa do galpão que guarda (bipada na outra, lê da dona). Até a 3ª parte, a separação que tira de uma
     posição de caixas esquece onde elas estão (não sabe qual abriu): o que ficou volta a "pendente" (lib/galpao-estoque ›
     guardarCaixa; rotas /localizacao-caixa…).
-  - (3ª parte) **separar, abrir e mover pela caixa**: bipou a caixa, sai exatamente ela (com as peças e a medida dela).
+  - (v145) **📏 a caixa master sem medida, pro dia sem tarefa** (o dono: "as q já contaram deixa pra lá. Vc pode deixar uma
+    atividade por fazer disso, pra um dia q o estoquista não tenha mais tarefa por fazer. Aí pega o palete, as cxs master e
+    etiqueta e mede elas, as q não tiverem tal informação"): na 🗃️ Caixa master pendente, a seção "📏 Pra quando sobrar tempo"
+    (fechada até tocar) lista a caixa master contada sem a medida (antes de 09/12, v138) ou sem as peças por caixa (antes de
+    05/12) — a com código não entra (tem a dela). O 📏 Medir completa sem recontar (as peças por caixa fechando em caixas inteiras
+    e a medida, da versão que a lista mostrou). A de tamanho diferente das outras do produto ganha a etiqueta CXM na 🔖 Caixas com
+    código.
+  - (3ª parte) **separar, abrir e mover pela caixa**: bipou a caixa, sai exatamente ela (com as peças e a medida dela). A ordem
+    combinada com o dono ("o melhor então é começar pela caixa sem etiqueta … e deixa as c etiqueta em estoque pra sair depois"):
+    1º a unidade solta (a posição com menos), 2º a caixa master sem etiqueta, 3º a caixa com etiqueta — a que sozinha cobre o
+    pedido sai inteira, sem abrir; aberta, o que sobra vai pra posição das soltas e a etiqueta deixa de valer.
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

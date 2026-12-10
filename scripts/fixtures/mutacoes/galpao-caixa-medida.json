@@ -137,8 +137,8 @@
   {
    "nome": "r4 a medida não chega na resposta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "por_caixa: body.por_caixa, medida: body.medida, quem, agora: agora() });",
-   "para": "por_caixa: body.por_caixa, quem, agora: agora() });"
+   "de": "master: body.master, por_caixa: body.por_caixa, medida: body.medida, quem, agora: agora() });",
+   "para": "master: body.master, por_caixa: body.por_caixa, quem, agora: agora() });"
   },
   {
    "nome": "r5 o produto sem a última medida",

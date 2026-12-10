@@ -61,6 +61,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 10/12 (WMS v144): a 🔖 Caixas com código — a página e o que uma caixa tem (o produto, as peças, a medida e em que posição
      está); é o estoquista quem bipa e guarda. Nada de preço, pedido, cliente nem da referência da aprovação */
   '/localizacao-caixa-codigo', '/localizacao-caixa',
+  /* 10/12 (WMS v145): a 📏 caixa master sem medida, pro dia sem tarefa (posição, produto, nome, EAN, foto, quantidade, as peças por
+     caixa e a medida conhecidas); é o estoquista quem mede. Nada de preço, pedido, cliente nem da referência da aprovação */
+  '/localizacao-caixa-semmedida',
   /* 07/12: o 🚚 A guardar (passo 4) — a página e as notas de entrada (o número, a data, o tipo pelo CFOP, os produtos com
      quantas peças entraram e onde cada um já está no WMS); é o estoquista quem guarda. Nada de preço, valor da nota, fornecedor
      nem da referência da aprovação */
@@ -175,6 +178,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
           ['GET', '/localizacao-caixa-pendentes'], ['POST', '/localizacao-caixa-responder', { codigo: 'A-02-01-01', sku: 'X', master: false }], ['POST', '/localizacao-caixa-nada', { codigo: 'A-02-01-01' }],
           ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }],
           ['GET', '/enderecos-lpn'], ['POST', '/enderecos-lpn-gerar', { quantas: 1 }], ['POST', '/enderecos-lpn-lote', { numero: 1 }],   /* (10/12, v143: as 📦 caixas master) */
+          ['GET', '/localizacao-caixa-semmedida'], ['POST', '/localizacao-caixa-medir', { codigo: 'A-02-01-01', sku: 'X', por_caixa: 2 }],   /* (v145: a caixa master sem medida) */
           ['GET', '/localizacao-caixa?c=CXM-000001'], ['POST', '/localizacao-caixa-guardar', { c: 'CXM-000001', codigo: 'A-02-01-01' }], ['POST', '/localizacao-caixa-tirar', { c: 'CXM-000001', de: 'A-02-01-01' }],   /* (v144: a caixa com código) */
           ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }], ['GET', '/separar-caixas-do-pedido?id=1']]) {   /* (08/12: os 🛒 carrinhos) */
           const x = await pedir(porta, met, pref + r, lg.cookie, corpo);
