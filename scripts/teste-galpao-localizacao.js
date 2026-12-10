@@ -1267,6 +1267,17 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.ok(!ped.some((u) => /localizacao-definir/.test(u)), 'o pai não é lançado: ' + ped.join(' '));
       F.escolherDaLista(0); await espera();
       assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && /SKU JZDW-5A/.test(elems.escolha.innerHTML) && elems.msgAdd.textContent === '', 'tocou no filho: o lançamento de sempre');
+      /* Codex #1213 — o pai de SKU numérico (ou achado pelo EAN): o filho tocado abre o lançamento — o código lido era o do PAI, não
+         se confere com o EAN do filho (antes: a tela de "código diferente do Bling" e o lançamento nunca abria) */
+      { const NUM = { sku: '12345678', nome: 'Pai numérico', pai: true, grade_total: 1, grade: [{ sku: '12345678-A', nome: 'Filho A', ean: '7891234567895', ean_bling: '7891234567895', caixa: [] }] };
+        respostaFetch = async (u, o) => (/\/buscar-produto\?vizinha=1(&fresco=1)?&q=12345678(&|$)/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: NUM }) } : _rf(u, o));
+        elems.fAdd.value = '12345678'; await F.buscarProduto(); await espera();
+        assert.deepStrictEqual((elems.escolha.resultados || []).map((x) => [x.sku, x.grade_de]), [['12345678-A', '12345678']], 'a grade do pai numérico');
+        ped.length = 0; F.escolherDaLista(0); await espera();
+        assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && /SKU 12345678-A/.test(elems.escolha.innerHTML) && elems.msgAdd.textContent === '' && !ped.some((u) => /buscar-produto/.test(u)),
+          'o filho do pai numérico abre o lançamento, sem conferir com o código do pai: ' + elems.msgAdd.textContent + ' ' + ped.join(' '));
+        respostaFetch = async (u, o) => (/\/buscar-produto\?vizinha=1&q=JZDW-5$/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: PAI }) } : _rf(u, o));
+        elems.fAdd.value = 'JZDW-5'; }
       /* o pai sem filho legível: o aviso manda digitar o SKU da variação, sem lista */
       PAI.grade = []; await F.buscarProduto(); await espera();
       assert.deepStrictEqual([elems.msgAdd.textContent, elems.escolha.innerHTML, elems.escolha.resultados], ['⛔ JZDW-5 É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Digite o SKU da variação.', '', []]);

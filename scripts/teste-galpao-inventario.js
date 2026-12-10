@@ -367,7 +367,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([envios.length, x.el('avisoEtiqueta').textContent], [1, '⛔ JZDW-5 é PRODUTO PAI (grade) — a etiqueta é a da variação'], 'a peça da etiqueta também recusa o pai (o 🔎 do painel)');
     assert.deepStrictEqual(INV.gradeDoPai({ sku: 'X' }), null, 'não é pai');
     assert.deepStrictEqual(INV.gradeDoPai({ sku: 'P', pai: true, empresa: 'good', empresa_nome: 'GOOD', grade_total: 40, grade: [{ sku: 'P-A' }, null, { nome: 'sem sku' }, { sku: 'P-B', pai: true }] }),
-      { aviso: '⛔ P É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Toque na variação (1 de 40):', grade: [{ sku: 'P-A', empresa: 'good', empresa_nome: 'GOOD' }], skus: 'P-A' },
+      { aviso: '⛔ P É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Toque na variação (1 de 40):', grade: [{ sku: 'P-A', empresa: 'good', empresa_nome: 'GOOD', grade_de: 'P' }], skus: 'P-A' },
       'os filhos com a dona do pai (o que não tem SKU, ou também é pai, não é opção) e a conta quando veio uma parte');
     blingEtq = blingSemPai;
     x.caixa.navigator.userAgent = 'Android'; x.janela.EtiquetaEndereco = x.caixa.EtiquetaEndereco;

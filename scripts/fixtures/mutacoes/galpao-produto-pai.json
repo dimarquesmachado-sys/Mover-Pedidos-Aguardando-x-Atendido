@@ -77,8 +77,8 @@
   {
    "nome": "i2 o filho sem a dona do pai",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "return Object.assign({}, x, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {});",
-   "para": "return Object.assign({}, x);"
+   "de": "return Object.assign({}, x, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {}, { grade_de: String(p.sku || '') });",
+   "para": "return Object.assign({}, x, { grade_de: String(p.sku || '') });"
   },
   {
    "nome": "i3 qualquer coisa vira opção",
@@ -145,6 +145,18 @@
    "arquivo": "lib/checkout/painel/etiqueta-produto.js",
    "de": "  if(p.pai){ toast('⛔ '+p.sku+' é PRODUTO PAI (grade) — a etiqueta é a da variação'); return; }",
    "para": "  if(false){ return; }"
+  },
+  {
+   "nome": "l7 o filho da grade conferido com o código do pai (Codex #1213)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!p) return; if (p.grade_de) { msg('msgAdd', ''); return escolher(p); }",
+   "para": "if (!p) return;"
+  },
+  {
+   "nome": "i7 o filho sem o grade_de (Codex #1213)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ", { grade_de: String(p.sku || '') });",
+   "para": ");"
   }
  ]
 }

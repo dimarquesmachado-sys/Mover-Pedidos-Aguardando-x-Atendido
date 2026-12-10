@@ -1409,7 +1409,7 @@ let vezLista = 0;   /* (v120, Codex #1181) cada busca, toque na lista e Cancelar
 async function escolherDaLista(r){
   const lido = $('fAdd').dataset.lido, lista = $('escolha').resultados, minha = ++vezLista;
   let p = lista && lista[r];
-  if (!p) return;
+  if (!p) return; if (p.grade_de) { msg('msgAdd', ''); return escolher(p); }   /* (10/12, v139, Codex #1213: o filho tocado na grade do pai — o código lido era o do PAI; não se confere com o filho) */
   const emp = p.empresa || (CASA_TELA && CASA_TELA.id);
   if (EanBling.conferir(lido, p) !== null && emp) {
     const vez = vezTela;
