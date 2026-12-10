@@ -334,7 +334,11 @@ const SEP_WMS = [
    "    '<div class=\"cli\">'+esc(p.cliente||'')+'</div>'+\n"],
   /* 10/12 (WMS v139) — a etiqueta do PRODUTO PAI (grade) não imprime (lib/checkout/painel/etiqueta-produto.js, que entra no painel) —
      provado em scripts/teste-galpao-inventario.js */
-  ["  if(p.pai){ toast('⛔ '+p.sku+' é PRODUTO PAI (grade) — a etiqueta é a da variação'); return; }   // 10/12 (WMS v139): o pai não tem etiqueta\n", ""]
+  ["  if(p.pai){ toast('⛔ '+p.sku+' é PRODUTO PAI (grade) — a etiqueta é a da variação'); return; }   // 10/12 (WMS v139): o pai não tem etiqueta\n", ""],
+  /* 10/12 (WMS v142) — o número do EAN embaixo das barras maior e mais largo (a mesma etiqueta no painel e no Mapeamento) —
+     provado em scripts/teste-galpao-inventario.js */
+  ["    '^FO'+xBar+',112^BY2,2^BCN,52,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,168^A0N,'+(digitos?'20,24':'17,17')+'^FB284,1,0,C^FD'+dados+'^FS'];   // número embaixo, centralizado — 10/12 (WMS v142), o dono: \"o número debaixo um pouco maior… e levemente mais espaçado horizontalmente\": o EAN 20×24 (era 17×17), as barras 4 pontos mais baixas pra ele caber; o SKU (sem EAN) segue no tamanho de antes\n",
+   "    '^FO'+xBar+',112^BY2,2^BCN,56,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,172^A0N,17,17^FB284,1,0,C^FD'+dados+'^FS'];      // número embaixo, centralizado\n"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */

@@ -117,7 +117,7 @@
   {
    "nome": "f19 o quadro das instruções não avisa os botões quando fecha pelo título",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "$('instrucoes').addEventListener('toggle', marcarInstrucoes);\n",
+   "de": "$('instrucoes').addEventListener('toggle', marcarInstrucoes);",
    "para": ""
   },
   {

@@ -397,6 +397,44 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(corpo.classes.has('imprimindo'));
     x.ouvJan.afterprint(); assert.ok(!corpo.classes.has('imprimindo'));
   }
+  /* 10/12 (WMS v142) — a impressora da etiqueta de produto DESTE computador (o dono: "Tinha q ver de conseguir escolher a impressora
+     pro WMS"; a de 4×2,5 "não saiu" — sem a pequena escolhida, o produto caía na Zebra das grandes). O 🖨️ do alto diz qual é e troca;
+     sem ela escolhida, imprimir PERGUNTA antes, e cancelar não imprime em nenhuma */
+  {
+    const x = montar({ guardado: { gbkp_printer: 'Postagem' }, rotas: { '/buscar-produto': () => ({ ok: true, produto: { sku: 'ABC-2', nome: 'Produto 2', ean_bling: '7891234567895' } }) } });
+    await folga();
+    const imp = () => [x.el('btImpEtq').classes.has('on'), x.el('btImpEtq').title];
+    assert.deepStrictEqual(imp(), [false, 'Nenhuma impressora escolhida pra etiqueta de produto (4×2,5 cm) neste computador — toque pra escolher'], 'nenhuma escolhida: o 🖨️ diz (a bolinha vermelha)');
+    const envios = [], perguntas = [], qz = {
+      api: { setPromiseType() {}, setSha256Type() {} }, websocket: { isActive: () => true }, printers: { find: async () => ['Postagem', 'ZDesigner ZD230', 'PDF'] },
+      configs: { create: nome => nome }, print: async (nome, itens) => envios.push({ nome, zpl: itens[0].data }),
+    };
+    let respostas = [null];   /* cancela a escolha */
+    Object.assign(x.caixa, { qz, navigator: { userAgent: 'Desktop' }, prompt: (t) => { perguntas.push(t); return respostas.shift(); }, clearTimeout() {}, setTimeout() {} });
+    x.janela.qz = qz;
+    const etiqueta = async () => { x.clicar({ acao: 'etiqueta', sku: 'ABC-2', ean: '', nome: 'Produto 2' }); await folga(); };
+    await etiqueta();
+    assert.deepStrictEqual([envios.length, perguntas.length, /ETIQUETA de produto/.test(perguntas[0]), x.guardado.gbkp_printer_etq, x.el('avisoEtiqueta').textContent],
+      [0, 1, true, undefined, 'Falha ao imprimir: a impressora da etiqueta pequena (4×2,5 cm) não foi escolhida neste computador — é no 🖨️ lá em cima'], 'sem a pequena: pergunta; cancelou: não imprime (nem na Zebra das grandes)');
+    respostas = ['2', '1'];   /* a ZD230; 1 cópia */
+    await etiqueta();
+    assert.deepStrictEqual([envios.map((e) => e.nome), x.guardado.gbkp_printer_etq, imp(), x.el('avisoEtiqueta').textContent],
+      [['ZDesigner ZD230'], 'ZDesigner ZD230', [true, 'A etiqueta de produto (4×2,5 cm) sai em ZDesigner ZD230 — toque pra trocar'], '🏷️ 1x enviada(s) → ZDesigner ZD230'], 'escolheu: guarda, o 🖨️ diz qual, e imprime nela');
+    respostas = ['1'];
+    await etiqueta();
+    assert.deepStrictEqual([envios.map((e) => e.nome), perguntas.length], [['ZDesigner ZD230', 'ZDesigner ZD230'], 4], 'já escolhida: só as cópias (não pergunta a impressora de novo)');
+    respostas = ['3'];
+    x.clicar({ acao: 'impressora' }); await folga();
+    assert.deepStrictEqual([x.guardado.gbkp_printer_etq, imp()], ['PDF', [true, 'A etiqueta de produto (4×2,5 cm) sai em PDF — toque pra trocar']], 'o 🖨️ troca a impressora e diz qual');
+    /* o NÚMERO embaixo das barras (o dono: "um pouco maior… e levemente mais espaçado horizontalmente"): o EAN 20 de altura × 24 de
+       largura (era 17×17); as barras não encostam nele (4 pontos de folga, como antes) e ele não desce além de onde ia (o fim da
+       etiqueta: 200 pontos); o SKU (produto sem EAN) fica no tamanho de antes */
+    const zpl = envios[0].zpl, barras = /\^FO\d+,(\d+)\^BY2,2\^BCN,(\d+),/.exec(zpl), num = /\^FO20,(\d+)\^A0N,(\d+),(\d+)\^FB284,1,0,C\^FD7891234567895\^FS/.exec(zpl);
+    assert.ok(barras && num, 'as barras e o número do EAN na etiqueta');
+    assert.deepStrictEqual([+num[2], +num[3]], [20, 24], 'o EAN maior e mais largo');
+    assert.ok(+barras[1] + +barras[2] + 4 <= +num[1] && +num[1] + +num[2] <= 189, 'as barras não encostam no número, e ele cabe na etiqueta (' + barras[1] + '+' + barras[2] + ' → ' + num[1] + '+' + num[2] + ')');
+    assert.ok(x.caixa.montarZplEtiqueta({ nome: 'P', sku: 'ABC-3' }, 1).includes('^A0N,17,17^FB284,1,0,C^FDABC-3^FS'), 'sem EAN: o SKU embaixo, como era');
+  }
   const t1 = montar();
   const { caixa: w, el, plBotoes, paineis, modos, clicar } = t1;
   await folga();
@@ -2442,6 +2480,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* a marcação: o campo e as abas dentro do .busca-abas (no celular nada muda: o campo em cima, as abas embaixo) */
     assert.ok(/<div class="busca-abas">\s*<!--[^]*?-->\s*<div class="carta" id="cartaBusca">[^]*?<\/div>\s*<\/div>\s*<!--[^]*?-->\s*<div class="modos" role="tablist"[^]*?<\/div>\s*<\/div>\s*<div class="carta" data-painel="planta" hidden>/.test(HTML), 'o .busca-abas embrulha o campo e as abas');
     assert.ok(!/busca-abas/.test(HTML.slice(b1, HTML.indexOf('</style>', b1))), 'no celular o .busca-abas não tem regra');
+    /* 10/12 (v142) — o 🖨️ da etiqueta ao lado do título, só na tela larga (o celular imprime pelo aparelho) */
+    assert.ok(/<span class="empresa">[^<]*<\/span><button type="button" id="btImpEtq" data-acao="impressora">🖨️ Impressora<i aria-hidden="true"><\/i><\/button>/.test(HTML) && /\n  #folhaEtiqueta\{display:none\} #btImpEtq\{display:none\} @media \(min-width:901px\)\{ #btImpEtq\{display:inline-flex;/.test(HTML), 'o 🖨️ da etiqueta: no título, escondido no celular, à vista na tela larga');
     /* 02/12 (6) — "tenta dispor esses 3 botões mais alinhados centrais, ao invés de embaixo": com o QUADRO da posição largo (900 px
        ou mais — container query no #local), os três botões ficam no meio da altura do produto, antes da quantidade; o 🗑️
        continua embaixo da quantidade; quadro estreito fica como estava (o roteiro no navegador mede os dois) */

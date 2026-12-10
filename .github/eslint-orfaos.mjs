@@ -148,7 +148,7 @@ export default [
      Se a biblioteca sair do HTML, TIRE o bloco — senão o nome fica desprotegido calado. */
   { // Funções que incluirImpressao injeta nos dois modelos, antes de servir o HTML
     files: ["lib/checkout/painel/painel-galpao.html", "lib/checkout/painel/localizacao.html"],
-    languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", qz: "readonly" } }
+    languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", escolherImpressoraEtiqueta: "readonly", qz: "readonly" } }   /* (10/12, v142: o 🖨️ do Mapeamento usa a escolha da impressora da peça) */
   },
   { // 03/12: botaoCamera vem de camera-galpao.js, posto no lugar do CAMERA_JS antes do <script> da tela (localizacao.js)
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/guardar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js); 07/12: e o 📥 Guardar (guardar.js) */
