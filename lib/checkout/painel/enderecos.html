@@ -105,6 +105,7 @@
     .modos{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:4px}
     .modos button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px;white-space:nowrap;overflow:hidden}
     .modos i{font-size:16px;line-height:1.15} .modos .so-cel{display:inline}
+    .modos [data-aba="cxm"]{display:none}   /* (10/12, v143: a 📦 Caixas master — gerar e imprimir na Zebra — é do notebook; no celular a linha de abas não tem lugar pra mais uma) */
   }
   /* 08/12 — no celular estreito, com a aba 🛒 (seis abas; sete pro admin): menos folga entre as abas pro nome curto caber, e
      a etiqueta da prévia (280 de largura) cabe dentro do quadro no de 320 */
@@ -287,6 +288,7 @@
       <button type="button" role="tab" data-aba="lista" aria-selected="false" onclick="verAba('lista')"><i aria-hidden="true">📍</i> <span class="so-largo">Cadastrados</span><span class="so-cel">Lista</span></button>
       <button type="button" role="tab" data-aba="prim" aria-selected="false" onclick="verAba('prim')"><i aria-hidden="true">🚀</i> <span class="so-largo">1ª impressão</span><span class="so-cel">1ª vez</span></button>
       <button type="button" role="tab" data-aba="car" aria-selected="false" onclick="verAba('car')"><i aria-hidden="true">🛒</i> <span class="so-largo">Carrinhos</span><span class="so-cel">Carro</span></button>
+      <button type="button" role="tab" data-aba="cxm" aria-selected="false" onclick="verAba('cxm')"><i aria-hidden="true">📦</i> <span class="so-largo">Caixas master</span><span class="so-cel">Caixa</span></button>
       {{ABA_PLANTA}}
     </div>
     <button type="button" id="btImp" class="bt-imp off" aria-expanded="false" aria-controls="painelImp" aria-label="Impressoras — QZ desconectado" title="As impressoras deste computador" onclick="verImpressoras()">🖨️<span id="btImpTxt">Impressoras</span><i aria-hidden="true"></i></button>
@@ -478,6 +480,20 @@
     <div id="previaCar" class="previas"></div>
     {{CARTA_CARRINHOS}}
   </div>
+  <!-- 10/12 (WMS v143) — O CÓDIGO DE CADA CAIXA MASTER (LPN — lib/galpao-lpn). O dono, com um SKU em 4 caixas master de tamanhos
+       diferentes: "deixa eu cadastrar um cód interno nosso de caixa master. assim cadastro, imprimo no padrão 4x2,5cm e o
+       funcionário cola na caixa. ou 10x15cm tb … as duas pra escolher"; "LPN então": um código por caixa, que nunca se repete -->
+  <div class="carta" data-painel="cxm" hidden>
+    <h2>📦 Caixas master — o código de cada caixa</h2>
+    <div class="msg">Só pra caixa master de tamanho <b>diferente</b> das outras do mesmo produto — as iguais seguem como hoje, sem
+      etiqueta. Ela leva um código só dela: <b style="white-space:nowrap">CXM-000123</b>. Cole na caixa; o produto, as peças e a medida
+      dela entram no 📍 Mapeamento, bipando a caixa (na próxima versão).</div>
+    <div class="acoes"><label>Etiqueta <select id="fCxmTam" onchange="cxmVer(cxmVisto)"><option value="10x15" selected>10×15 cm</option><option value="4x2.5">4×2,5 cm (a impressora pequena)</option></select></label></div>
+    {{CARTA_LPN}}
+    <div id="cxmLista" class="lista"></div>
+    <div id="msgCxm" class="msg"></div>
+    <div id="previaCxm" class="previas"></div>
+  </div>
 </div>
 
 <script>
@@ -570,7 +586,7 @@ function canvasDe(item, tamanho){
   const T = E.TAMANHOS[tamanho];
   const c = document.createElement('canvas'); c.width = T.W; c.height = T.H;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  if (item.carrinho) E.desenharCaixa(ctx, item, tamanho); else if (tamanho === 'placa') E.desenharPlaca(ctx, item); else E.desenhar(ctx, item, tamanho);   /* (08/12: a caixa do carrinho) */
+  if (item.lpn) E.desenharLpn(ctx, item, tamanho); else if (item.carrinho) E.desenharCaixa(ctx, item, tamanho); else if (tamanho === 'placa') E.desenharPlaca(ctx, item); else E.desenhar(ctx, item, tamanho);   /* (08/12: a caixa do carrinho) */
   return c;
 }
 function itensParaImprimir(enderecos, tamanho){
@@ -871,7 +887,7 @@ function abrirFechar(botao, painel){
   $(botao).setAttribute('aria-expanded', String(abre)); $(painel).hidden = !abre;
 }
 /* 02/12 — as ABAS: um quadro de cada vez (o que estava aberto fica guardado neste navegador; sem escolha, o mapa) */
-const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'editar'];
+const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'cxm', 'editar'];
 const comEditor = () => !!document.querySelector('#cartaEditar');   /* a aba ✏️ Planta só vem na página do admin */
 function verAba(qual){
   const a = ABAS.indexOf(qual) >= 0 && (qual !== 'editar' || comEditor()) ? qual : 'mapa';   /* a ✏️ Planta só existe pro admin */
@@ -1472,6 +1488,51 @@ function carVer(n){
   mostrarPrevias('previaCar', it, $('fCarTam').value, 12);
   msg('msgCar', 'Carrinho ' + n + ': ' + it.length + (it.length === 1 ? ' etiqueta' : ' etiquetas') + (it.length > 12 ? ' (prévia das 12 primeiras)' : ''));
 }
+/* 10/12 (WMS v143) — OS CÓDIGOS DAS CAIXAS MASTER (LPN — lib/galpao-lpn): os lotes já gerados (ver e imprimir de novo — a
+   etiqueta que rasgou) e, pro admin, gerar um lote novo, que já sai na Zebra. Os números nunca voltam: o lote novo continua do
+   último, e imprimir de novo é sempre o mesmo código */
+let lotesCxm = [], cxmVisto = null;
+async function carregarLotes(){
+  try { const j = await api('/enderecos-lpn'); lotesCxm = j.lotes || []; msg('msgCxm', ''); }
+  catch (e) { lotesCxm = []; msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
+  $('cxmLista').innerHTML = lotesCxm.length ? lotesCxm.map((l) => '<div class="carrinho"><div class="car-dados"><span><b>📦 Lote ' + l.numero + '</b> · <span style="white-space:nowrap">' + esc(l.de) + '</span>' + (l.quantas > 1 ? ' a <span style="white-space:nowrap">' + esc(l.ate) + '</span>' : '') +
+    ' · ' + l.quantas + (l.quantas === 1 ? '&nbsp;etiqueta' : '&nbsp;etiquetas') + '</span><small class="car-info">' + esc((l.em ? new Date(l.em).toLocaleString('pt-BR') : '') + (l.por ? ' · por ' + l.por : '')) + '</small></div>' +
+    '<span class="acoes"><button onclick="cxmVer(' + l.numero + ')">👁️ Ver</button><button class="principal" onclick="cxmImprimir(' + l.numero + ', this)">🖨️ Imprimir de novo</button></span></div>').join('')
+    : '<div class="msg">Nenhum código gerado ainda' + ($('cxmQuantas') ? ' — gere aqui em cima.' : ' — quem gera é o admin.') + '</div>';
+}
+const itensCxm = (codigos) => (codigos || []).map((codigo) => ({ lpn: true, numero: Number(String(codigo).slice(4)), codigo }));
+async function cxmVer(n){
+  if (!n) return;
+  cxmVisto = n;
+  try {
+    const it = itensCxm((await api('/enderecos-lpn-lote', { numero: n })).codigos);
+    if (cxmVisto !== n) return;
+    mostrarPrevias('previaCxm', it, $('fCxmTam').value, 12);
+    msg('msgCxm', 'Lote ' + n + ': ' + it.length + (it.length === 1 ? ' etiqueta' : ' etiquetas') + (it.length > 12 ? ' (prévia das 12 primeiras)' : ''));
+  } catch (e) { msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
+}
+async function cxmImprimir(n, bt){
+  if (bt) bt.disabled = true;
+  try {
+    const it = itensCxm((await api('/enderecos-lpn-lote', { numero: n })).codigos);
+    const k = await imprimirLista(it, $('fCxmTam').value, 'msgCxm'); msg('msgCxm', '✅ ' + k + ' enviada(s) pra Zebra — lote ' + n, 'ok');
+  } catch (e) { msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
+  finally { if (bt) bt.disabled = false; }
+}
+async function cxmGerar(bt){
+  const quantas = Number($('cxmQuantas').value);
+  bt.disabled = true;
+  let j = null;
+  try { j = await api('/enderecos-lpn-gerar', { quantas }); }
+  catch (e) { msg('msgCxmAdmin', '⚠️ ' + e.message, 'erro'); bt.disabled = false; return; }
+  const n = j.lote.numero, faixa = j.lote.de + (j.lote.quantas > 1 ? ' a ' + j.lote.ate : '');
+  cxmVisto = n; msg('msgCxmAdmin', '✅ lote ' + n + ' gerado: ' + faixa, 'ok');
+  await carregarLotes(); mostrarPrevias('previaCxm', itensCxm(j.codigos), $('fCxmTam').value, 12);
+  /* gerado e gravado: se a Zebra falhar, os códigos estão no lote — "Imprimir de novo" manda os mesmos */
+  try { const k = await imprimirLista(itensCxm(j.codigos), $('fCxmTam').value, 'msgCxm'); msg('msgCxm', '✅ ' + k + ' enviada(s) pra Zebra — lote ' + n + ' (' + faixa + ')', 'ok'); }
+  catch (e) { msg('msgCxm', '⚠️ o lote ' + n + ' foi gerado, mas não imprimiu: ' + e.message + ' — use "Imprimir de novo" no lote', 'erro'); }
+  finally { bt.disabled = false; }
+}
 async function carImprimir(n, bt){
   const it = caixasDe(n);
   if (!it.length) return;
@@ -1515,6 +1576,7 @@ function confirmarTirar(n){
 carregarMapa();
 carregarLista();
 carregarCarrinhos();
+carregarLotes();
 </script>
 </body>
 </html>

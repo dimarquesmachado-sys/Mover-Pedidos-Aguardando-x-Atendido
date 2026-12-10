@@ -1,0 +1,136 @@
+{
+ "origem": "10/12 (WMS v143) — o código de cada caixa master (LPN): gerar em lotes, imprimir (4×2,5 ou 10×15) e imprimir de novo, no 🏷️ Endereços",
+ "_nota": "lib/galpao-lpn (o código e o cadastro); rotas-enderecos (quem pode); etiqueta-endereco › desenharLpn (a etiqueta lida de volta); enderecos.html (a aba)",
+ "testes": [
+  "scripts/teste-galpao-lpn.js",
+  "scripts/teste-galpao-planta-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o código aceita sem o prefixo (confunde com SKU)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const RE = /^CXM-(\\d{6})$/;",
+   "para": "const RE = /^(?:CXM-)?(\\d{6})$/;"
+  },
+  {
+   "nome": "o CXM-000000 vale",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (numero < 1) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "o lote novo recomeça do 1 (repete etiqueta colada)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const de = d.ultimo + 1, ate = d.ultimo + quantas;",
+   "para": "const de = 1, ate = quantas;"
+  },
+  {
+   "nome": "o último número não anda",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "d.ultimo = ate; d.lotes.push(lote);",
+   "para": "d.lotes.push(lote);"
+  },
+  {
+   "nome": "arquivo ilegível vira cadastro vazio",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  } catch (e) { return null; }   /* arquivo ilegível: NÃO é \"vazio\"",
+   "para": "  } catch (e) { return { ultimo: 0, lotes: [] }; }   /* arquivo ilegível: NÃO é \"vazio\""
+  },
+  {
+   "nome": "sem teto por lote",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!(quantas >= 1 && quantas <= MAX_LOTE))",
+   "para": "if (!(quantas >= 1))"
+  },
+  {
+   "nome": "a numeração passa do fim",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (ate > MAX_NUMERO)",
+   "para": "if (ate > MAX_NUMERO + 1)"
+  },
+  {
+   "nome": "a lista com os mais velhos primeiro",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "lotes: d.lotes.slice(-MAX_LOTES_LISTA).reverse().map(doLote)",
+   "para": "lotes: d.lotes.slice(-MAX_LOTES_LISTA).map(doLote)"
+  },
+  {
+   "nome": "a caixa ainda não gerada passa como existente",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (c.numero > d.ultimo) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "o estoquista gera códigos",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (gerar && !(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true))",
+   "para": "      if (false)"
+  },
+  {
+   "nome": "o imprimir de novo só pro admin",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (gerar && !(typeof ctx.souAdmin",
+   "para": "      if (!(typeof ctx.souAdmin"
+  },
+  {
+   "nome": "a etiqueta da caixa com o código longo (a 4×2,5 não cabe)",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "mods = code128(c.codigo, true), i;",
+   "para": "mods = code128(c.codigo), i;"
+  },
+  {
+   "nome": "a etiqueta com outro código nas barras",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "mods = code128(c.codigo, true), i;",
+   "para": "mods = code128('CXM-' + num, true), i;"
+  },
+  {
+   "nome": "a tela desenha a caixa master como endereço",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (item.lpn) E.desenharLpn(ctx, item, tamanho); else ",
+   "para": ""
+  },
+  {
+   "nome": "o quadro de gerar vai pro estoquista",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": ".split('{{CARTA_LPN}}').join(admin ? CARTA_LPN : '')",
+   "para": ".split('{{CARTA_LPN}}').join(CARTA_LPN)"
+  },
+  {
+   "nome": "a falha da Zebra parece que perdeu o lote",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "msg('msgCxm', '⚠️ o lote ' + n + ' foi gerado, mas não imprimiu: ' + e.message + ' — use \"Imprimir de novo\" no lote', 'erro');",
+   "para": "msg('msgCxm', '⚠️ ' + e.message, 'erro');"
+  },
+  {
+   "nome": "a lista dos lotes não carrega ao abrir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "\ncarregarLotes();\n",
+   "para": "\n"
+  },
+  {
+   "nome": "o imprimir de novo sai sempre na 10×15",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const k = await imprimirLista(it, $('fCxmTam').value, 'msgCxm'); msg('msgCxm', '✅ ' + k + ' enviada(s) pra Zebra — lote ' + n, 'ok');",
+   "para": "const k = await imprimirLista(it, '10x15', 'msgCxm'); msg('msgCxm', '✅ ' + k + ' enviada(s) pra Zebra — lote ' + n, 'ok');"
+  },
+  {
+   "nome": "a aba some da lista de abas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'car', 'cxm', 'editar'];",
+   "para": "'car', 'editar'];"
+  },
+  {
+   "nome": "a aba 📦 aparece no celular (aperta a linha de abas)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    .modos [data-aba=\"cxm\"]{display:none}",
+   "para": "    .modos [data-aba=\"cxm\"]{}"
+  },
+  {
+   "nome": "o código do lote quebra no meio",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'</b> · <span style=\"white-space:nowrap\">' + esc(l.de) + '</span>'",
+   "para": "'</b> · <span>' + esc(l.de) + '</span>'"
+  }
+ ]
+}
