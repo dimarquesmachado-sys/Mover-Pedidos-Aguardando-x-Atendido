@@ -154,3 +154,46 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   assert.deepStrictEqual([r.ok, b.chamadas[0]], [false, '/produtos?gtins[]=7900000000099&limite=5'], 'EAN que não existe: nada encontrado');
   console.log('ok  EAN de produto novo: o filtro gtins[] do Bling acha (fora do índice), e o detalhe sem o EAN não é aceito');
 })().catch((e) => { console.error('FALHA gtins:', e && e.stack ? e.stack : e); process.exit(1); });
+
+/* 10/12 (WMS passo 5 — o DUN da 📦 caixa; o dono: "coloco um número qqer num DUN de um item e vc tenta alcançá-lo pra descobrir
+   a rota"). A rota de depuração do produto cru devolve os VALORES dos campos de caixa/volume do detalhe do Bling (antes só os
+   nomes), o código que a lista trouxe (o filtro `codigo=` pode trazer outro produto) e, com `?tudo=1`, o detalhe inteiro. */
+(async () => {
+  const DET = { id: 55, codigo: 'KJDD-L-013-PRETO', nome: 'Kit teste', formato: 'S', gtin: '7898680309154', gtinEmbalagem: '7898680309161',
+    duns: [{ codigo: '17898680309151', quantidade: 12 }], volumes: 2, itensPorCaixa: 12, precoCusto: 9.9 };
+  const chamadas = [];
+  const respostas = [];
+  const h = criar(Object.assign({}, deps, {
+    json: (res, status, corpo) => { respostas.push({ status, corpo: JSON.parse(JSON.stringify(corpo)) }); },
+    blingGet: async (u) => {
+      chamadas.push(u);
+      if (u.startsWith('/produtos?codigo=')) return { ok: true, status: 200, data: { data: [{ id: 55, codigo: 'KJDD-L-013-PRETO', nome: 'Kit teste', formato: 'S' }] } };
+      if (u === '/produtos/55') return { ok: true, status: 200, data: { data: DET } };
+      return { ok: false, status: 404, data: {} };
+    },
+  }));
+  const adm = { headers: {}, _admKey: true };
+  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams() }, 'GET');
+  let r = respostas[respostas.length - 1];
+  assert.deepStrictEqual(chamadas, ['/produtos?codigo=KJDD-L-013-PRETO&limite=1', '/produtos/55'], 'a lista pelo SKU e o detalhe do id achado');
+  assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual(r.corpo.embalagem, { gtin: '7898680309154', gtinEmbalagem: '7898680309161', duns: [{ codigo: '17898680309151', quantidade: 12 }], volumes: 2, itensPorCaixa: 12 },
+    'os valores do DUN, do GTIN da embalagem, dos volumes e dos itens por caixa, como o Bling mandou: ' + JSON.stringify(r.corpo.embalagem));
+  assert.strictEqual(r.corpo.da_lista.codigo, 'KJDD-L-013-PRETO', 'o código que a lista trouxe (pra ver se é mesmo o produto pedido)');
+  assert.ok(r.corpo.campos_detalhe.includes('duns'), 'os nomes dos campos continuam');
+  assert.ok(!('detalhe' in r.corpo), 'sem ?tudo=1 o detalhe inteiro não vai');
+  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('tudo=1') }, 'GET');
+  r = respostas[respostas.length - 1];
+  assert.deepStrictEqual(r.corpo.detalhe, DET, 'com ?tudo=1 o detalhe inteiro (caso o DUN venha com outro nome)');
+  /* o campo que o Bling não mandou some (os nomes que vieram estão em campos_detalhe) — nunca um valor inventado */
+  delete DET.duns; delete DET.volumes;
+  await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams() }, 'GET');
+  r = respostas[respostas.length - 1];
+  assert.deepStrictEqual(r.corpo.embalagem, { gtin: '7898680309154', gtinEmbalagem: '7898680309161', itensPorCaixa: 12 }, 'sem o campo no Bling, sem o campo aqui');
+  /* sem admin: 403, e o Bling nem é chamado */
+  const antes = chamadas.length;
+  await h({ headers: {} }, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('tudo=1') }, 'GET');
+  r = respostas[respostas.length - 1];
+  assert.deepStrictEqual([r.status, chamadas.length], [403, antes], 'sem admin: 403 sem ir ao Bling');
+  console.log('ok  debug-produto-cru: os valores do DUN/volumes/itens por caixa, o código da lista e o detalhe inteiro com ?tudo=1 (só admin)');
+})().catch((e) => { console.error('FALHA debug-produto-cru:', e && e.stack ? e.stack : e); process.exit(1); });
