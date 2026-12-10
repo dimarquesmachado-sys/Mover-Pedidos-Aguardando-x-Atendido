@@ -1,0 +1,138 @@
+{
+ "origem": "O KIT no WMS (10/12 — o dono: \"checa se KIT no WMS dá barrada, tipo q fizemos ontem com produto PAI … ou q então mostre os produtos unitários individuais q compõem esse KIT … Mas nunca 1 kit no WMS\")",
+ "_nota": "rotas-catalogo › ehKit, componentesDe e respostaDe (o kit marcado, com os produtos dele e qtd_no_kit); inventario-galpao › gradeDoPai (o aviso do kit) e botaoEtiqueta; localizacao.html › imprimirDoMapa · o kit em cima (htmlProdutoCaixa com o EAN) e o OK do produto do kit na hora de lançar (inventario-galpao › confirmaDoKit; localizacao.html › lancar)",
+ "testes": [
+  "scripts/teste-rotas-catalogo.js",
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o kit sem a marca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      ...(ehPai(prod) ? { pai: true } : ehKit(prod) ? { kit: true } : {})\n",
+   "para": "      ...(ehPai(prod) ? { pai: true } : {})\n"
+  },
+  {
+   "nome": "k2 o kit só pela composição (o formato E esquecido)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "function ehKit(prod) { return componentesDe(prod).length > 0 || String((prod && prod.formato) || '').toUpperCase() === 'E'; }",
+   "para": "function ehKit(prod) { return componentesDe(prod).length > 0; }"
+  },
+  {
+   "nome": "k3 o kit só pelo formato (a composição esquecida)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "function ehKit(prod) { return componentesDe(prod).length > 0 || String((prod && prod.formato) || '').toUpperCase() === 'E'; }",
+   "para": "function ehKit(prod) { return String((prod && prod.formato) || '').toUpperCase() === 'E'; }"
+  },
+  {
+   "nome": "k4 a composição vazia vira kit",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "function ehKit(prod) { return componentesDe(prod).length > 0 ||",
+   "para": "function ehKit(prod) { return !!(prod && prod.estrutura) ||"
+  },
+  {
+   "nome": "k5 o kit sem os produtos",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!(r.pai || r.kit) || (op && op.sku)) return r;",
+   "para": "if (!r.pai || (op && op.sku)) return r;"
+  },
+  {
+   "nome": "k6 o produto do kit pelo id do componente (não pelo do produto)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "r.pai ? v.id : ((v.produto && v.produto.id) || v.idProduto || v.id);",
+   "para": "r.pai ? v.id : (v.idProduto || v.id);"
+  },
+  {
+   "nome": "k7 sem quantos vão no kit",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "Object.assign(produtoDaResposta(det), { qtd_no_kit: Number(v.quantidade || v.qtd) || 1 })",
+   "para": "produtoDaResposta(det)"
+  },
+  {
+   "nome": "k8 kit dentro do kit vira opção",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (det && det.codigo && !ehPai(det) && !ehKit(det)) grade.push",
+   "para": "if (det && det.codigo && !ehPai(det)) grade.push"
+  },
+  {
+   "nome": "k9 o kit com o botão da etiqueta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!p || p.pai || p.kit || (!p.sku && !p.ean)) return '';",
+   "para": "if (!p || p.pai || (!p.sku && !p.ean)) return '';"
+  },
+  {
+   "nome": "k10 o kit não é barrado na tela",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!p || !(p.pai || p.kit)) return null;",
+   "para": "if (!p || !p.pai) return null;"
+  },
+  {
+   "nome": "k11 o aviso do kit sem as quantidades",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return (Number(x.qtd_no_kit) || 1) + '× ' + x.sku; }).join(', ');",
+   "para": "return x.sku; }).join(', ');"
+  },
+  {
+   "nome": "k12 o kit dentro do kit na tela",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return x && x.sku && !x.pai && !x.kit; }).map(",
+   "para": "return x && x.sku && !x.pai; }).map("
+  },
+  {
+   "nome": "k13 o botão velho imprime o kit",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (p.pai || p.kit) throw new Error(p.sku + (p.kit ?",
+   "para": "if (p.pai) throw new Error(p.sku + (p.kit ?"
+  },
+  {
+   "nome": "k14 o aviso do kit com o texto do pai",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (p.pai) return { aviso: '⛔ ' + (p.sku || '') + ' É PRODUTO PAI",
+   "para": "    if (p.pai || p.kit) return { aviso: '⛔ ' + (p.sku || '') + ' É PRODUTO PAI"
+  },
+  {
+   "nome": "k15 o kit sem ele em cima (a foto, o SKU e o EAN)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('escolha').innerHTML = (p.kit ? htmlProdutoCaixa(p, true) : '') + (gp.grade.length ?",
+   "para": "$('escolha').innerHTML = '' + (gp.grade.length ?"
+  },
+  {
+   "nome": "k16 sem o EAN no quadro do produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(comEan && (p.ean_bling || p.ean) ? ' · EAN ' + esc(p.ean_bling || p.ean) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k17 o produto do kit lança sem o OK",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const ck = qtd > 0 ? INV.confirmaDoKit(p) : null;",
+   "para": "const ck = null;"
+  },
+  {
+   "nome": "k18 o OK pedido mas o lançamento vai antes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "feito: () => (vez === vezTela ? vai() : naoFoi(p.sku, cod)) })); return; } await vai();",
+   "para": "feito: () => (vez === vezTela ? vai() : naoFoi(p.sku, cod)) })); } await vai();"
+  },
+  {
+   "nome": "k19 o filho do pai também pede o OK do kit",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!p || p.grade_tipo !== 'kit' || !p.grade_de) return null;",
+   "para": "if (!p || !p.grade_de) return null;"
+  },
+  {
+   "nome": "k20 o OK sem o \"não o kit\"",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'. <b>Não o kit ' + esc(p.grade_de) + '.</b></p>' };",
+   "para": "'.</p>' };"
+  },
+  {
+   "nome": "k21 todo filho marcado como de kit",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "grade_tipo: p.pai ? 'pai' : 'kit' });",
+   "para": "grade_tipo: 'kit' });"
+  }
+ ]
+}

@@ -367,8 +367,26 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([envios.length, x.el('avisoEtiqueta').textContent], [1, '⛔ JZDW-5 é PRODUTO PAI (grade) — a etiqueta é a da variação'], 'a peça da etiqueta também recusa o pai (o 🔎 do painel)');
     assert.deepStrictEqual(INV.gradeDoPai({ sku: 'X' }), null, 'não é pai');
     assert.deepStrictEqual(INV.gradeDoPai({ sku: 'P', pai: true, empresa: 'good', empresa_nome: 'GOOD', grade_total: 40, grade: [{ sku: 'P-A' }, null, { nome: 'sem sku' }, { sku: 'P-B', pai: true }] }),
-      { aviso: '⛔ P É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Toque na variação (1 de 40):', grade: [{ sku: 'P-A', empresa: 'good', empresa_nome: 'GOOD', grade_de: 'P' }], skus: 'P-A' },
+      { aviso: '⛔ P É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Toque na variação (1 de 40):', grade: [{ sku: 'P-A', empresa: 'good', empresa_nome: 'GOOD', grade_de: 'P', grade_tipo: 'pai' }], skus: 'P-A',
+        ondeEsta: '⛔ P É PRODUTO PAI (grade) — o estoque e a etiqueta são das variações: P-A' },
       'os filhos com a dona do pai (o que não tem SKU, ou também é pai, não é opção) e a conta quando veio uma parte');
+    /* 10/12 (WMS v141) — o KIT, do mesmo jeito (o dono: "Mas nunca 1 kit no WMS"): sem o botão, o botão velho não imprime, e o aviso
+       diz quantos de cada produto vão no kit. (A peça da etiqueta do painel continua imprimindo kit: o pacote montado pode precisar) */
+    assert.strictEqual(INV.botaoEtiqueta({ sku: 'KIT-100', nome: 'Kit', kit: true }), '', 'o kit: sem o botão da etiqueta');
+    blingEtq = (p) => ({ ok: true, produto: { sku: decodeURIComponent((/[?&]q=([^&]+)/.exec(p.url) || [])[1] || ''), nome: 'Kit', ean_bling: '7890000000101', kit: true } });
+    { const antes = envios.length;
+      x.clicar({ acao: 'etiqueta', sku: 'KIT-100', ean: '', nome: 'Kit' }); await folga();
+      assert.deepStrictEqual([envios.length - antes, x.el('avisoEtiqueta').textContent], [0, 'Falha ao imprimir: KIT-100 é KIT — a etiqueta é a dos produtos dele'], 'o kit: não imprime, e diz por quê'); }
+    assert.deepStrictEqual(INV.gradeDoPai({ sku: 'KIT-100', kit: true, grade_total: 2, grade: [{ sku: '10-G40', qtd_no_kit: 10 }, { sku: 'LAMP', qtd_no_kit: 1 }, { sku: 'K2', kit: true }] }),
+      { aviso: '⛔ KIT-100 É KIT — NÃO PODE TER LANÇAMENTO nem etiqueta. No kit: 10× 10-G40, 1× LAMP. Toque no produto:', grade: [{ sku: '10-G40', qtd_no_kit: 10, grade_de: 'KIT-100', grade_tipo: 'kit' }, { sku: 'LAMP', qtd_no_kit: 1, grade_de: 'KIT-100', grade_tipo: 'kit' }],
+        skus: '10-G40, LAMP', ondeEsta: '⛔ KIT-100 É KIT — o estoque e a etiqueta são dos produtos dele: 10× 10-G40, 1× LAMP' }, 'o kit: os produtos dele com quantos vão no kit (o que também é kit, não)');
+    /* o OK do produto do kit, na hora de lançar (o dono: "o item a ser cadastrado é o X, SKU tal, EAN tal. e nao o KIT") — só o que
+       veio de um kit; o filho de um pai e o produto comum lançam como sempre */
+    assert.deepStrictEqual(INV.confirmaDoKit({ sku: '10-G40', nome: '10 lixas <40>', ean: '111', ean_bling: '7890000000118', grade_de: 'KIT-100', grade_tipo: 'kit' }),
+      { tipo: 'atencao', titulo: '📦 Confere o produto', sim: '✅ OK, é este', html: '<p>O item a ser cadastrado é <b>10 lixas &lt;40&gt;</b> — SKU <b>10-G40</b>, EAN <b>7890000000118</b>. <b>Não o kit KIT-100.</b></p>' }, 'o OK do produto do kit (o EAN do Bling)');
+    assert.ok(/SKU <b>L<\/b>\. <b>Não o kit K\.<\/b>/.test(INV.confirmaDoKit({ sku: 'L', grade_de: 'K', grade_tipo: 'kit' }).html), 'sem EAN: sem o EAN');
+    assert.deepStrictEqual([INV.confirmaDoKit({ sku: 'P-A', grade_de: 'P', grade_tipo: 'pai' }), INV.confirmaDoKit({ sku: 'X' }), INV.confirmaDoKit(null)], [null, null, null], 'o filho do pai e o comum: sem o OK');
+    assert.deepStrictEqual(INV.gradeDoPai({ sku: 'KIT-E', kit: true, grade: [] }).aviso, '⛔ KIT-E É KIT — NÃO PODE TER LANÇAMENTO nem etiqueta. Digite o SKU de um produto do kit.', 'o kit sem produto legível');
     blingEtq = blingSemPai;
     x.caixa.navigator.userAgent = 'Android'; x.janela.EtiquetaEndereco = x.caixa.EtiquetaEndereco;
     const corpo = new El('body'); x.caixa.document.body = corpo;

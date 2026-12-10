@@ -1420,7 +1420,7 @@ async function escolherDaLista(r){
   if (eanErrado(lido, p)) return somBipe(false);
   msg('msgAdd', ''); escolher(p);
 }
-function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro'); $('escolha').innerHTML = gp.grade.length ? '<div class="resultados">' + gp.grade.map(opcaoDeProduto('escolher')).join('') + '</div>' : ''; $('escolha').resultados = gp.grade; return false; }   /* (10/12, v139: o PRODUTO PAI não se lança — o aviso e os filhos da grade pra tocar → false) */
+function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro'); $('escolha').innerHTML = (p.kit ? htmlProdutoCaixa(p, true) : '') + (gp.grade.length ? '<div class="resultados">' + gp.grade.map(opcaoDeProduto('escolher')).join('') + '</div>' : ''); $('escolha').resultados = gp.grade; return false; }   /* (10/12, v139: o PRODUTO PAI não se lança — o aviso e os filhos da grade pra tocar → false; v141: nem o KIT — ele em cima, com a foto, o SKU e o EAN, e os produtos dele) */
   escolhido = p;
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
   /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITOS em vermelho) e a 🏷️
@@ -1548,16 +1548,16 @@ async function lancar(){
   const v = $('fQtd').value.trim();
   if (!/^\d{1,6}$/.test(v)) { msg('msgQtd', '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
   const p = escolhido, qtd = Number(v), cod = atual.endereco.codigo, vez = vezTela;
-  const master = qtd > 0 ? respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd')) : undefined;   /* 05/12 (passo 3b): obrigatória com peça */
-  if (master === null) return;
+  const master = qtd > 0 ? respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd')) : undefined; if (master === null) return;   /* 05/12 (passo 3b): obrigatória com peça */
   const pc = master ? porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
   if (master && !(pc && md)) return;
-  await umEnvio(async () => {
+  const vai = () => umEnvio(async () => {
     const a = await acimaDoBling(p, qtd, cod);
     if (vez !== vezTela) { naoFoi(p.sku, cod); return; }
     if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md); return; }
     perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master, pc, md)) : naoFoi(p.sku, cod)));
   });
+  const ck = qtd > 0 ? INV.confirmaDoKit(p) : null; if (ck) { perguntar(Object.assign(ck, { html: htmlProdutoCaixa(p, true) + ck.html, feito: () => (vez === vezTela ? vai() : naoFoi(p.sku, cod)) })); return; } await vai();   /* (10/12, v141: o produto do KIT — o OK no "é este, e não o kit") */
 }
 
 async function definir(sku, qtd, produto, onde, acima, master, porCaixa, medida){
@@ -1813,8 +1813,8 @@ $('caixa').addEventListener('keydown', (ev) => {
   else if (ev.key === 'Tab') { ev.preventDefault(); (document.activeElement === $('caixaSim') ? $('caixaNao') : $('caixaSim')).focus(); }
 });
 /* o produto dentro da caixa: a foto, o nome e o SKU */
-function htmlProdutoCaixa(p){
-  return '<div class="caixa-prod">' + foto(p.img) + '<span>' + esc(p.nome || p.sku) + '<span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';
+function htmlProdutoCaixa(p, comEan){   /* (10/12, v141: `comEan` — o kit e o produto dele mostram o EAN) */
+  return '<div class="caixa-prod">' + foto(p.img) + '<span>' + esc(p.nome || p.sku) + '<span class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (comEan && (p.ean_bling || p.ean) ? ' · EAN ' + esc(p.ean_bling || p.ean) : '') + '</span></span></div>';
 }
 /* 01/12 (9) — o 🗑️. O dono: "quando clicar em deletar, dá um aviso diferente de alerta mais claro, algum vermelho diferente
    na tela, dizendo que vai apagar toda quantidade do produto naquela posição" (era o mesmo botão pedindo "toque de novo").
@@ -2136,7 +2136,7 @@ async function ondeEsta(q, escolhido){
     const p = b && b.produto ? b.produto : { sku: q };
     const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
     if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
-    msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro'); if (p.pai) msg('msgIr', '⛔ ' + p.sku + ' É PRODUTO PAI (grade) — o estoque e a etiqueta são das variações' + (INV.gradeDoPai(p).skus ? ': ' + INV.gradeDoPai(p).skus : ''), 'erro');   /* (v139) */
+    msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro'); if (INV.gradeDoPai(p)) msg('msgIr', INV.gradeDoPai(p).ondeEsta, 'erro');   /* (v139) */
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + fotoComSelo(p.img, b && b.produto ? p : null) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
       /* 04/12 — o selo da dona só no produto que o Bling achou (embaixo da foto: fotoComSelo). O que não achou é só o CÓDIGO (o
@@ -2226,7 +2226,7 @@ async function imprimirDoMapa(bt){
       const sku = p.sku.toUpperCase();
       const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));
       if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
-      p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}); if (p.pai) throw new Error(p.sku + ' é PRODUTO PAI (grade) — a etiqueta é a da variação');   /* (10/12, v139) */
+      p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}); if (p.pai || p.kit) throw new Error(p.sku + (p.kit ? ' é KIT — a etiqueta é a dos produtos dele' : ' é PRODUTO PAI (grade) — a etiqueta é a da variação'));   /* (10/12, v139) */
     }
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) imprimirPeloCelular(p);
     else await imprimirEtiquetaProduto(p);

@@ -1286,6 +1286,34 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       elems.fIr.value = 'JZDW-5'; await F.ir(); await espera();
       assert.deepStrictEqual([elems.msgIr.textContent, elems.msgIr.className], ['⛔ JZDW-5 É PRODUTO PAI (grade) — o estoque e a etiqueta são das variações: JZDW-5A, JZDW-5B', 'msg erro'], 'Onde está: o aviso com os filhos');
       assert.ok(!/data-acao="etiqueta"/.test(elems.produto.innerHTML), 'Onde está: sem a etiqueta do pai');
+      /* 10/12 (WMS v141) — O KIT, do mesmo jeito (o dono: "Mas nunca 1 kit no WMS"): bipou/digitou o kit → o aviso com quantos de
+         cada produto vão nele e os produtos pra tocar; o Lançar não manda nada; tocou no produto → o lançamento de sempre. No 🔎 Onde
+         está, o aviso com os produtos e sem a 🏷️ do kit */
+      const KIT = { sku: 'KIT-100', nome: 'Kit 100 lixas', ean_bling: '7890000000101', kit: true, grade_total: 2, grade: [{ sku: '10-G40', nome: '10 lixas grão 40', ean: '7890000000118', ean_bling: '7890000000118', caixa: [], qtd_no_kit: 10 },
+        { sku: 'LAMP', nome: 'Lâmpada', ean: '7890000000125', ean_bling: '7890000000125', caixa: [], qtd_no_kit: 1 }] };
+      respostaFetch = async (u, o) => (/\/buscar-produto\?vizinha=1&q=KIT-100$/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: KIT }) } : _rf(u, o));
+      assert.strictEqual(await F.abrirLocal('A-01-01-01'), true, '(a posição aberta de novo: o 🔎 Onde está fechou a de antes)'); await espera();
+      SONS.length = 0; ped.length = 0; elems.fAdd.value = 'KIT-100'; await F.buscarProduto(); await espera();
+      assert.deepStrictEqual([elems.msgAdd.textContent, elems.msgAdd.className, (elems.escolha.resultados || []).map((x) => [x.sku, x.grade_de]), SONS],
+        ['⛔ KIT-100 É KIT — NÃO PODE TER LANÇAMENTO nem etiqueta. No kit: 10× 10-G40, 1× LAMP. Toque no produto:', 'msg erro', [['10-G40', 'KIT-100'], ['LAMP', 'KIT-100']], [false]], 'o kit: o aviso, os produtos pra tocar e o som do com erro');
+      assert.ok(!/data-acao="lancar"/.test(elems.escolha.innerHTML) && /data-sku="10-G40"/.test(elems.escolha.innerHTML) && !/data-sku="KIT-100"/.test(elems.escolha.innerHTML), 'os produtos pra tocar, sem o Lançar e sem a etiqueta do kit');
+      assert.ok(/^<div class="caixa-prod">.*SKU KIT-100 · EAN 7890000000101/.test(elems.escolha.innerHTML), 'o kit em cima, com a foto, o SKU e o EAN (o dono: "mostra do q é composto o kit, e seu SKU e EAN, imagem")');
+      elems.fQtd = Object.assign(el(), { value: '1' }); await F.lancar(); await espera();
+      assert.ok(!ped.some((u) => /localizacao-definir/.test(u)), 'o kit não é lançado: ' + ped.join(' '));
+      F.escolherDaLista(0); await espera();
+      assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && /SKU 10-G40/.test(elems.escolha.innerHTML) && elems.msgAdd.textContent === '', 'tocou no produto do kit: o lançamento de sempre');
+      /* o Lançar do produto do kit pede o OK: "o item a ser cadastrado é o X, SKU tal, EAN tal. e nao o KIT" — o Cancelar não manda nada */
+      elems.fMasterN.checked = true; elems.fQtd.value = '5'; ped.length = 0; await F.lancar(); await espera();
+      assert.deepStrictEqual([elems.caixa.hidden, elems.caixaTit.textContent, ped.some((u) => /localizacao-definir/.test(u))], [false, '📦 Confere o produto', false], 'o OK antes de lançar');
+      assert.ok(elems.caixaTxt.innerHTML.includes('SKU 10-G40 · EAN 7890000000118') &&
+        elems.caixaTxt.innerHTML.includes('<p>O item a ser cadastrado é <b>10 lixas grão 40</b> — SKU <b>10-G40</b>, EAN <b>7890000000118</b>. <b>Não o kit KIT-100.</b></p>'), elems.caixaTxt.innerHTML);
+      F.fecharCaixa(false); await espera();
+      assert.ok(!ped.some((u) => /localizacao-definir/.test(u)), 'Cancelar: nada lançado');
+      await F.lancar(); await espera(); await F.fecharCaixa(true); await espera();
+      assert.ok(ped.some((u) => /localizacao-definir/.test(u)), 'OK: lança o produto do kit');
+      elems.fIr.value = 'KIT-100'; await F.ir(); await espera();
+      assert.deepStrictEqual([elems.msgIr.textContent, elems.msgIr.className], ['⛔ KIT-100 É KIT — o estoque e a etiqueta são dos produtos dele: 10× 10-G40, 1× LAMP', 'msg erro'], 'Onde está: o aviso do kit');
+      assert.ok(!/data-acao="etiqueta"/.test(elems.produto.innerHTML), 'Onde está: sem a etiqueta do kit');
       respostaFetch = _rf; }
     /* (v125, Codex #1193) A BUSCA PELO NOME COM O PAR DA OUTRA EMPRESA: o par (`contraparte` — o mesmo SKU lá, com outro nome) não
        tira o lugar de quem casou. 25 "Parafuso" daqui e o par de cada um na GOOD ("Arruela", que vem antes na ordem): a tela mostra

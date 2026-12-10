@@ -261,8 +261,8 @@
   {
    "nome": "c18 o nome do produto sem escapar na caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<span>' + esc(p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';",
-   "para": "'<span>' + (p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';"
+   "de": "'<span>' + esc(p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + (comEan",
+   "para": "'<span>' + (p.nome || p.sku) + '<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + (comEan"
   },
   {
    "nome": "d1 o 🗑️ apaga direto, sem perguntar",

@@ -609,8 +609,8 @@
   {
    "nome": "t20 a caixa que pergunta sem o selo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + '</span></span></div>';",
-   "para": "'<span class=\"ids\">' + 'SKU ' + esc(p.sku) + '</span></span></div>';"
+   "de": "'<span class=\"ids\">' + selo(p) + 'SKU ' + esc(p.sku) + (comEan",
+   "para": "'<span class=\"ids\">' + 'SKU ' + esc(p.sku) + (comEan"
   },
   {
    "nome": "t21 a faixa do Bling não diz de qual Bling",
