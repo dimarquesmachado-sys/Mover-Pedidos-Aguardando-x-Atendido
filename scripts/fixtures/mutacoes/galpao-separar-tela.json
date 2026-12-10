@@ -103,8 +103,8 @@
   {
    "nome": "t17 o nada pra separar dito como erro",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "e.resposta && e.resposta.vazio ? 'alerta' : 'erro');",
-   "para": "'erro');"
+   "de": "e.resposta && e.resposta.vazio ? 'alerta' : 'erro');\n    if (e.resposta && (e.resposta.em_uso",
+   "para": "'erro');\n    if (e.resposta && (e.resposta.em_uso"
   },
   {
    "nome": "t18 o Bling que falhou não é dito",
@@ -955,8 +955,8 @@
   {
    "nome": "col2 os numeros continuam no topo",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '') + ' · criada por '",
-   "para": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + (l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '') + ' · criada por '"
+   "de": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '') + (l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum carrinho)' : '') + ' · criada por '",
+   "para": "$('listaSub').textContent = (l.pedidos || []).length + ' pedido(s): ' + (l.pedidos || []).map((p) => p.numero).join(', ') + (l.carrinho ? ' no 🛒 carrinho\\u00a0' + l.carrinho.numero : '') + (l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum carrinho)' : '') + ' · criada por '"
   },
   {
    "nome": "col3 a posicao feita nao risca",

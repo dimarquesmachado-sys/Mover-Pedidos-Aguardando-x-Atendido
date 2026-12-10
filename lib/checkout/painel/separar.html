@@ -297,6 +297,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
       <label for="fCarrinho" id="rotCarrinho" hidden>🛒 Carrinho (um pedido por caixa)<select id="fCarrinho"><option value="">sem carrinho</option></select></label>
       <label for="fPartes">Dividir entre<select id="fPartes"><option value="1">1 estoquista (a lista inteira)</option><option value="2">2 estoquistas</option><option value="3">3 estoquistas</option></select></label>
       <button type="button" class="principal" data-acao="criar" id="btCriar">➕ Criar lista</button>
+      <button type="button" data-acao="onda" id="btOnda" hidden>🌊 Criar a onda (os carrinhos livres)</button>
     </div>
     <div id="carAviso" class="msg alerta" hidden></div>
     <div id="msgListas" class="msg" role="status"></div>
@@ -438,7 +439,7 @@ function htmlDasListas(listas){
   /* (a concluída — não a encerrada nem a cancelada: tudo saiu): a borda verde */
   const ok = (l) => !l.aberta && l.estado === 'concluida' && !l.encerrada;
   const uma = (l) => '<div class="uma' + (l.aberta ? '' : ' fechada') + (ok(l) ? ' ok' : '') + '"><div class="dados"><div class="tit">' + (ok(l) ? '✅ ' : '') + esc(quando(l.criada_em)) + ' · ' + esc(mktNome(l.mkt)) + '</div>' +
-    '<div class="sub">' + l.pedidos + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho&nbsp;' + l.carrinho : '') + ' · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' + (l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '') : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
+    '<div class="sub">' + l.pedidos + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho&nbsp;' + l.carrinho : '') + (l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum)' : '') + ' · ' + l.produtos + ' produto(s) · ' + (l.aberta ? '<b>' + l.a_pegar + '</b> pra pegar' + (l.a_contar ? ' · <b>' + l.a_contar + '</b> pra contar' : '') : (l.estado === 'cancelada' ? 'cancelada' : l.encerrada ? 'encerrada' : '<span class="fim-ok">concluída</span>') + (l.fechada_por ? ' por ' + esc(l.fechada_por) : '')) +
     /* (06/12) o que faltou das encerradas: veio junto nesta; desta, foi pra outra */
     (l.sobras ? ' · + o que faltou de ' + (l.sobras === 1 ? '1 lista encerrada' : l.sobras + ' listas encerradas') : '') + (l.sobra_levada ? ' · o que faltou foi pra outra lista' : '') +
     ' · criada por ' + esc(l.quem || '—') + '</div>' + andamento(l) + '</div>' +
@@ -491,6 +492,7 @@ async function carregarCarrinhos(){
     (c.em_uso ? ' — em uso' + (c.em_uso.empresa ? ' na ' + esc(c.em_uso.empresa) : '') + (c.em_uso.quem ? ' (' + esc(c.em_uso.quem) + ')' : '') : '') + '</option>').join('');
   sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso) ? antes : '';
   $('rotCarrinho').hidden = !carrinhosHoje.length;
+  $('btOnda').hidden = !carrinhosHoje.length;   /* (09/12, a onda: só com carrinho cadastrado e ligado) */
   const aviso = erro ? 'Não carregou os carrinhos: ' + erro : (r && r.aviso) || '';
   $('carAviso').textContent = aviso; $('carAviso').hidden = !aviso;
   carrinhoMudou();
@@ -520,6 +522,27 @@ async function criarLista(){
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
     if (e.resposta && (e.resposta.em_uso || e.resposta.desligado)) carregarCarrinhos();   /* (08/12: o carrinho que alguém pegou antes sai da escolha; 09/12: o carrinho desligado nas ⚙️ Configurações, a escolha sai) */
   } finally { bt.disabled = false; }
+}
+/* (09/12, o 3º passo das ONDAS, 3ª parte) A ONDA: uma lista por 🛒 carrinho livre, sem escolher (o dono: "Se tem carrinho cadastrado no
+   sistema e tá disponível, pode usar") — os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos, o que não cabe em
+   nenhum numa lista fora do carrinho. Cada estoquista abre a do carrinho dele (as listas aparecem embaixo) */
+const textoDaOnda = (r) => {
+  const n = (k, um, varios) => k + ' ' + (k === 1 ? um : varios);
+  const vol = new Set((r.volumosos || []).map(String));
+  return '🌊 Onda criada: ' + ((r.listas || []).map((l) => '🛒\u00a0' + l.carrinho + (vol.has(String(l.carrinho)) ? ' (volumosos)' : '') + ' com ' + n(l.pedidos, 'pedido', 'pedidos')).join(' · ') || 'nenhum carrinho') +
+    (r.fora ? ' · ' + n(r.fora.pedidos, 'pedido não cabe', 'pedidos não cabem') + ' em carrinho nenhum (pela medida ou pelas ruas): lista fora do carrinho' : '') +
+    (r.esperam > 0 ? ' · ' + n(r.esperam, 'pedido espera', 'pedidos esperam') + ' a próxima onda' : '') +
+    '. Cada estoquista abre a lista do carrinho dele.' + (r.erro ? ' Parou no meio: ' + r.erro : '');
+};
+async function criarOnda(){
+  const bt = $('btOnda'); bt.disabled = true;
+  dizer('msgListas', 'criando a onda…');
+  try {
+    const r = await api('/separar-onda', { mkt: mktEscolhido });
+    dizer('msgListas', textoDaOnda(r), r.erro ? 'alerta' : '');
+  } catch (e) {
+    dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
+  } finally { bt.disabled = false; carregarListas(); }
 }
 async function abrirLista(id){
   const vez = ++vezLista;
@@ -733,7 +756,7 @@ function mostrarLista(l, aviso){
   if (outra) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
   $('cartaListas').hidden = true; $('cartaLista').hidden = false;
   $('listaTit').textContent = 'Lista de ' + quando(l.criada_em) + ' · ' + mktNome(l.mkt);
-  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\u00a0' + l.carrinho.numero : '') + ' · criada por ' + (l.quem || '—') +
+  $('listaSub').textContent = (l.pedidos || []).length + ' pedido(s)' + (l.carrinho ? ' no 🛒 carrinho\u00a0' + l.carrinho.numero : '') + (l.fora_do_carrinho ? ' fora do carrinho (não cabem em nenhum carrinho)' : '') + ' · criada por ' + (l.quem || '—') +
     ((l.sobras || []).length ? ' · + o que faltou da lista de ' + l.sobras.map((x) => quando(x.criada_em)).join(', ') : '') +   /* (06/12) */
     (l.nao_couberam > 0 ? ' · ' + l.nao_couberam + (l.nao_couberam === 1 ? ' pedido não coube' : ' pedidos não couberam') + ' nos lugares do carrinho (fica' + (l.nao_couberam === 1 ? '' : 'm') + ' pra próxima lista)' : '') +   /* (09/12, o 3º passo das ONDAS: pela medida) */
     (l.fora_das_ruas > 0 ? ' · ' + l.fora_das_ruas + (l.fora_das_ruas === 1 ? ' pedido tem produto só fora das ruas do carrinho (fica' : ' pedidos têm produto só fora das ruas do carrinho (ficam') + ' pra próxima lista)' : '');   /* (09/12: as ruas em que o carrinho entra) */
@@ -1418,6 +1441,7 @@ document.addEventListener('click', (ev) => {
   /* (06/12) a caixa aberta: voltar pras listas não vai (encerrar vai) */
   if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;
   if (a === 'criar') criarLista();
+  else if (a === 'onda') criarOnda();
   else if (a === 'mkt') { mktEscolhido = bt.dataset.mkt || ''; desenharFiltro(); }
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
