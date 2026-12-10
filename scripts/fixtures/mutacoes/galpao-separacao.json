@@ -182,14 +182,14 @@
   {
    "nome": "g23 o mover conta como recontagem (a origem)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "contado_em: quando, contado_por: quem, contagem_em: cOrig });",
-   "para": "contado_em: quando, contado_por: quem });"
+   "de": "contado_em: quando, contado_por: quem, contagem_em: cOrig }, cxm",
+   "para": "contado_em: quando, contado_por: quem }, cxm"
   },
   {
    "nome": "g24 a separação conta como recontagem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "(o[SEP] || o[ENT]) && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});",
-   "para": "o[ENT] && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {});"
+   "de": "(o[SEP] || o[ENT]) && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {}, cx",
+   "para": "o[ENT] && itemAntes ? { contagem_em: ultimaContagem(itemAntes) } : {}, cx"
   },
   {
    "nome": "g25 a lista olha o contado_em (que o mover muda)",

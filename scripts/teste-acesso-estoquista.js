@@ -58,6 +58,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
      EAN, foto, quantidade e as peças por caixa conhecidas); é o estoquista quem responde. Nada de preço, cliente nem da
      referência da aprovação */
   '/localizacao-caixas', '/localizacao-caixa-pendentes',
+  /* 10/12 (WMS v144): a 🔖 Caixas com código — a página e o que uma caixa tem (o produto, as peças, a medida e em que posição
+     está); é o estoquista quem bipa e guarda. Nada de preço, pedido, cliente nem da referência da aprovação */
+  '/localizacao-caixa-codigo', '/localizacao-caixa',
   /* 07/12: o 🚚 A guardar (passo 4) — a página e as notas de entrada (o número, a data, o tipo pelo CFOP, os produtos com
      quantas peças entraram e onde cada um já está no WMS); é o estoquista quem guarda. Nada de preço, valor da nota, fornecedor
      nem da referência da aprovação */
@@ -163,7 +166,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
         /* 01/12 — o WMS DESLIGADO (a AMB: "o estoque da ambtotal hoje não fica na good ou girassol. Precisa inutilizar pra lá
            o wms por hora"), no SERVIDOR DE VERDADE: as três telas dizem "desligado" (404, sem atalho nem tela do galpão), as
            rotas delas respondem 404 em JSON — inclusive as que gravam —, e o painel dela não tem os botões */
-        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar', '/localizacao-caixas']) {   /* (05/12: e a 🗃️ Caixa master pendente) */
+        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar', '/localizacao-caixas', '/localizacao-caixa-codigo']) {   /* (05/12: e a 🗃️ Caixa master pendente; 10/12: a 🔖 Caixas com código) */
           const x = await pedir(porta, 'GET', pref + t, lg.cookie);
           assert.ok(x.st === 404 && /A Gestão de Estoque \(WMS\) está desligada pra AMBTotal/.test(x.corpo) && x.corpo.includes('href="' + pref + '/painel"') && !x.corpo.includes('<nav class="atalhos"') && !/pl-desenho|localizacao-ver|enderecos-gerar/.test(x.corpo), emp + ': ' + t + ' tinha que dizer que o galpão está desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));
         }
@@ -172,6 +175,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
           ['GET', '/localizacao-caixa-pendentes'], ['POST', '/localizacao-caixa-responder', { codigo: 'A-02-01-01', sku: 'X', master: false }], ['POST', '/localizacao-caixa-nada', { codigo: 'A-02-01-01' }],
           ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }],
           ['GET', '/enderecos-lpn'], ['POST', '/enderecos-lpn-gerar', { quantas: 1 }], ['POST', '/enderecos-lpn-lote', { numero: 1 }],   /* (10/12, v143: as 📦 caixas master) */
+          ['GET', '/localizacao-caixa?c=CXM-000001'], ['POST', '/localizacao-caixa-guardar', { c: 'CXM-000001', codigo: 'A-02-01-01' }], ['POST', '/localizacao-caixa-tirar', { c: 'CXM-000001', de: 'A-02-01-01' }],   /* (v144: a caixa com código) */
           ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }], ['GET', '/separar-caixas-do-pedido?id=1']]) {   /* (08/12: os 🛒 carrinhos) */
           const x = await pedir(porta, met, pref + r, lg.cookie, corpo);
           let j = null; try { j = JSON.parse(x.corpo); } catch (e) { j = null; }

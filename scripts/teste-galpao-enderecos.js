@@ -580,7 +580,7 @@ function canvasFalso(W, H) {
        atual que abre a lista das mesmas telas (a atual marcada, sem link); o estilo esconde a barra até 600 px e o botão
        acima disso */
     assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao" ontoggle="' + A.FECHA_FORA.replace(/>/g, '&gt;') + '"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
-      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/guardar">🚚 A guardar</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/logins-abertos">🔓 Logins abertos</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
+      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/localizacao-caixa-codigo">🔖 Caixas com código</a><a href="/g/guardar">🚚 A guardar</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/logins-abertos">🔓 Logins abertos</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
     /* (06/12, o dono: "o dropdown do menu só volta a ficar pequeno, recolhe, se eu bato o dedo em cima dele de novo … não tem
        como clicar fora e já sair?") aberto, o toque fora fecha; o de dentro não; fechado, o ouvinte sai */
     { const codigo = /<details class="atalhos-cel" data-barra="galpao" ontoggle="([^"]*)">/.exec(h)[1].replace(/&gt;/g, '>');
@@ -603,7 +603,7 @@ function canvasFalso(W, H) {
        entra na lista do "opções" (logo depois do Mapeamento) — na barra da tela larga, só quando é a tela em que se está */
     { const hs = A.html('/g', 'separar', false);
       assert.deepStrictEqual([barra(h).includes('/g/separar'), barra(hs).includes('<span aria-current="page">📦 Separar pela posição</span>'), hrefs(hs), hrefsCel(hs)],
-        [false, true, ['/g/localizacao', '/g/enderecos', '/g/painel'], ['/g/localizacao', '/g/localizacao-caixas', '/g/guardar', '/g/enderecos', '/g/painel']], 'na barra só na tela dela; no celular, em todas (07/12: e o 🚚 A guardar)');
+        [false, true, ['/g/localizacao', '/g/enderecos', '/g/painel'], ['/g/localizacao', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar', '/g/enderecos', '/g/painel']], 'na barra só na tela dela; no celular, em todas (07/12: e o 🚚 A guardar; 10/12: e a 🔖 Caixas com código)');
       assert.ok(cel(hs).includes('<summary><span>📦 Separar pela posição</span>') && cel(A.html('/g', 'localizacao', false)).includes('<a href="/g/separar">📦 Separar pela posição</a>')); }
     assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
     /* 02/12 — o 📖 Instruções na barra, POR ÚLTIMO (o dono: "esse botão, joga lá pra cima, por último ali… depois de Checkout
@@ -637,7 +637,7 @@ function canvasFalso(W, H) {
       const x = A.html('/g', 'enderecos', adm);
       /* (05/12: o botão do celular tem também a 📦 Separar pela posição e a 🗃️ Caixa master pendente, logo depois do Mapeamento — a barra, só na tela delas) */
       /* (06/12: e, pro admin, o 🔓 Logins abertos no fim — só no celular) */
-      assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [esperado, [esperado[0], '/g/separar', '/g/localizacao-caixas', '/g/guardar'].concat(esperado.slice(1, 2), adm ? ['/g/galpao-aprovar', '/g/logins-abertos', '/g/galpao-configuracoes'] : [])], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');   /* (07/12: e o 🚚 A guardar; 09/12: as ⚙️ Configurações, depois do 🔓 Logins abertos) */
+      assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [esperado, [esperado[0], '/g/separar', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar'].concat(esperado.slice(1, 2), adm ? ['/g/galpao-aprovar', '/g/logins-abertos', '/g/galpao-configuracoes'] : [])], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');   /* (07/12: e o 🚚 A guardar; 09/12: as ⚙️ Configurações, depois do 🔓 Logins abertos; 10/12: a 🔖 Caixas com código) */
     }
     assert.ok(A.html('/g', 'galpao-aprovar', false).includes('<summary><span>☰ Telas do galpão</span>'), 'tela que não está na lista de quem vê: o botão diz o que é');
     /* nas três telas, com a marca de cada empresa */
@@ -716,7 +716,7 @@ function canvasFalso(W, H) {
         assert.ok(css.includes('input::placeholder{color:var(--calmo);opacity:1}') && razao(cor('calmo'), campo) >= 4.5, quem + 'o texto de exemplo do campo apagado');
         assert.ok(razao(cor('texto'), campo) >= 7, quem + 'o texto digitado com pouco contraste');
       }
-      assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel', P + '/galpao-configuracoes'], [P + '/localizacao', P + '/separar', P + '/localizacao-caixas', P + '/guardar', P + '/enderecos', P + '/painel', P + '/logins-abertos', P + '/galpao-configuracoes'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (no celular, também pra 📦 Separar e pra 🗃️ Caixa master pendente — 05/12; e pro 🔓 Logins abertos — 06/12)');
+      assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/enderecos', P + '/painel', P + '/galpao-configuracoes'], [P + '/localizacao', P + '/separar', P + '/localizacao-caixas', P + '/localizacao-caixa-codigo', P + '/guardar', P + '/enderecos', P + '/painel', P + '/logins-abertos', P + '/galpao-configuracoes'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (no celular, também pra 📦 Separar e pra 🗃️ Caixa master pendente — 05/12; e pro 🔓 Logins abertos — 06/12)');
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */
     const Rl = require('../lib/checkout/rotas-galpao-local');

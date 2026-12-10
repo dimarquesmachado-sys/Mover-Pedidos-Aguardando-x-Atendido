@@ -336,7 +336,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'guardar'), ['guardar', '🚚 A guardar', '/guardar', null, 'cel'], 'no "opções" do celular; na barra larga, só nela mesma');
     const mapa = require('../lib/checkout/painel/localizacao').renderizar(marca);
     const cel = mapa.slice(mapa.indexOf('<details class="atalhos-cel"'), mapa.indexOf('</details>'));
-    assert.ok(cel.includes('<a href="' + marca.PREFIXO + '/localizacao-caixas">🗃️ Caixa master pendente</a><a href="' + marca.PREFIXO + '/guardar">🚚 A guardar</a><a href="' + marca.PREFIXO + '/enderecos">'), 'no celular, depois do Separar e da Caixa master, antes dos Endereços');
+    assert.ok(cel.includes('<a href="' + marca.PREFIXO + '/localizacao-caixas">🗃️ Caixa master pendente</a><a href="' + marca.PREFIXO + '/localizacao-caixa-codigo">🔖 Caixas com código</a><a href="' + marca.PREFIXO + '/guardar">🚚 A guardar</a><a href="' + marca.PREFIXO + '/enderecos">'), 'no celular, depois do Separar e das Caixas (a pendente e as com código — v144), antes dos Endereços');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/guardar'], '🚚 A guardar', 'a sessão que caiu abre a tela de entrar'); }
   /* a página rodando com um documento de mentira */
   const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));

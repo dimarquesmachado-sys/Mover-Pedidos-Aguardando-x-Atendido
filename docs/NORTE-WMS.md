@@ -148,8 +148,17 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     seguem o último (CXM-000001, CXM-000002…; nenhum volta: a etiqueta colada não vale pra outra caixa) e já saem na Zebra
     (10×15 ou 4×2,5, na pequena); os lotes ficam na lista pra ver e imprimir de novo (quem está logado). UMA numeração pro
     galpão (lib/galpao-lpn, como os carrinhos). A caixa nasce em branco.
-  - (2ª parte) **a caixa entra no estoque**: no 📍 Mapeamento, bipou a caixa — na 1ª vez, o SKU, as peças e a medida dela; depois
-    a posição. Cada caixa sabe o que tem e onde está.
+  - (2ª parte, v144) **a caixa entra no estoque**: a tela 🔖 Caixas com código (no "opções" do celular; e bipar CXM- no campo de
+    cima do 📍 Mapeamento abre ela). Bipou a caixa: na 1ª vez (em branco), o produto (o EAN tem que ser o do Bling), quantas peças
+    tem dentro e a medida; depois a posição — guardou (é a CONTAGEM da posição, com a foto do Bling, o "mais do que o Bling" e o
+    ↩️ Desfazer). Caixa conhecida: mostra o que tem e onde está; bipar outra posição muda ela de lugar (o ➡️ dela); ✏️ corrige as
+    peças ou a medida; 🗑️ tira (não está mais lá — o que ela tem continua sabido). **A posição com caixa com código de um produto
+    fica SÓ com as caixas com código dele** (o número da posição é a soma delas): as iguais sem código e as peças soltas desse
+    produto ficam em outra posição; contar com peças, mover parte, guardar a entrada ou juntar com o sem código ali é recusado,
+    dizendo o porquê; a posição que já tinha o produto contado sem código pergunta antes ("as N peças sem código saem daqui").
+    A caixa é da 1ª empresa do galpão que guarda (bipada na outra, lê da dona). Até a 3ª parte, a separação que tira de uma
+    posição de caixas esquece onde elas estão (não sabe qual abriu): o que ficou volta a "pendente" (lib/galpao-estoque ›
+    guardarCaixa; rotas /localizacao-caixa…).
   - (3ª parte) **separar, abrir e mover pela caixa**: bipou a caixa, sai exatamente ela (com as peças e a medida dela).
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem

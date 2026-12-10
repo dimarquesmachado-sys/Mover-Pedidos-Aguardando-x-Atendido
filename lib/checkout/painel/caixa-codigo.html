@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixas com código · {{AREA}} · {{NOME}}</title>
+<!--
+  🔖 CAIXAS COM CÓDIGO (10/12/2026 — WMS v144, a 2ª parte do LPN; docs/NORTE-WMS.md, "O código de cada caixa master")
+  O dono, com um SKU em 4 caixas master de tamanhos diferentes: "deixa eu cadastrar um cód interno nosso de caixa master … aí
+  atribui a caixa master a 1 tipo de SKU, várias caixas master, e ele vai lançando as medidas, o código da caixa master e a
+  qtdade no sistema"; e "esse LPN tem q funcionar só pra qdo tiver caixas master diferente" — as iguais seguem como sempre.
+  O estoquista bipa a etiqueta CXM- colada na caixa (os códigos saem na aba 📦 Caixas master do 🏷️ Endereços):
+  · caixa EM BRANCO (1ª vez): bipa o produto, diz quantas peças tem dentro e a medida dela; depois bipa a posição — guardou;
+  · caixa conhecida: mostra o que ela tem e onde está; bipar outra posição muda ela de lugar; ✏️ corrige as peças ou a medida;
+    🗑️ tira ela da posição (não está mais lá).
+  A posição com caixa com código de um produto fica SÓ com as caixas com código dele (o número da posição é a soma delas): as
+  iguais sem código e as peças soltas desse produto ficam em outra posição. As rotas: lib/checkout/rotas-galpao-local
+  (/localizacao-caixa…); o dado: lib/galpao-estoque › guardarCaixa.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:980px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .intro{font-size:14px;color:var(--calmo);margin:0 0 10px}
+  button,input{font:inherit}
+  button{font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button:disabled{opacity:.5;cursor:default}
+  input{min-height:44px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px;min-width:0}
+  input:focus{outline:2px solid var(--girassol);outline-offset:1px}
+  .campo{display:flex;gap:8px;align-items:center}
+  .campo input{flex:1 1 auto}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px;margin-top:8px;overflow-wrap:anywhere} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  #msg:empty{min-height:0;margin:0}
+  .caixa{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-top:10px;background:#10172a}
+  .cx-topo{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+  .cx-topo .cod{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:17px;white-space:nowrap}
+  .onde{font-size:14px;font-weight:700;white-space:nowrap} .onde.nenhum{color:var(--calmo);font-weight:600}
+  .prod{display:flex;gap:10px;align-items:center;padding:8px 0}
+  .foto{width:48px;height:48px;border-radius:7px;flex:none;background:#fff center/contain no-repeat}
+  .foto.vazia{background:var(--carta2)}
+  .prod .dados{flex:1 1 auto;min-width:0}
+  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+  .ids{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
+  .selo{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;background:#2b3a66;color:#cdd8ff;margin-right:4px}
+  .conteudo{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;font-weight:700} .conteudo span,.nw{white-space:nowrap}
+  .junto{font-size:13px;color:var(--calmo);margin-top:2px;overflow-wrap:anywhere}
+  .passo{border-top:1px dashed var(--linha);margin-top:10px;padding-top:10px}
+  .passo>label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .linha .pecas{width:76px;text-align:center;font-weight:700}
+  .med-caixa{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:14px;margin-top:8px} .med-caixa .cx-tres{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .med-caixa input{width:56px;padding-left:2px;padding-right:2px;text-align:center}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .acoes button{flex:1 1 auto}
+  .confirma{border:1px solid var(--pedido);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--carta2)}
+  .confirma p{margin:0 0 8px;font-size:14px;overflow-wrap:anywhere}
+  .ultima{font-size:13px;color:var(--calmo);margin-top:10px;overflow-wrap:anywhere}
+  .escolha button{display:block;width:100%;text-align:left;margin-top:6px}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:12px 10px;margin:10px 0}
+    .caixa{padding:8px 10px}
+    .foto{width:42px;height:42px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>🔖 Caixas com código</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <section class="carta">
+    <p class="intro">Só pra <b>caixa master de tamanho diferente</b> — as iguais seguem como sempre, sem etiqueta.</p>
+    <form id="formCaixa" class="campo" autocomplete="off">
+      <input id="fCaixa" placeholder="Bipe a caixa (CXM-…)" aria-label="Código da caixa" enterkeyhint="go" autocapitalize="characters" spellcheck="false">
+      <button type="submit" class="principal">Abrir</button>
+    </form>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="caixa" class="caixa" hidden></div>
+    <div id="ultima" class="ultima" hidden></div>
+  </section>
+</div>
+<script>/*{{CAIXA_MEDIDA_JS}}*/</script>
+<script>/*{{EAN_BLING_JS}}*/</script>
+<script>/*{{CAMERA_JS}}*/</script>
+<script>/*{{SOM_JS}}*/</script>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const MAX_POR_CAIXA = 9999;
+const RE_CXM = /^CXM-\d{6}$/;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const som = (ok) => { if (typeof somBipe === 'function') somBipe(ok); };
+
+/* o pedido ao servidor: a resposta (ok) ou um erro com a resposta junto. A sessão cai todo dia à meia-noite: a tela recarrega e
+   abre a de entrar ali mesmo, como as outras do WMS */
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }
+  return j;
+}
+function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+/* o código lido: maiúsculo, e a etiqueta da posição bipada vai como veio (o servidor conhece a curta e a longa) */
+const limpo = (v) => String(v == null ? '' : v).trim().toUpperCase();
+const donoDe = (x) => (x && x.empresa ? { empresa: x.empresa } : {});
+const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');
+const pecasTxt = (n) => n + (Number(n) === 1 ? ' peça' : ' peças');
+
+/* O ESTADO: a caixa aberta (`cx` — o que o servidor disse dela, com a dona), o produto escolhido pra caixa em branco (`prod`), o
+   ✏️ corrigir aberto, a última posição em que se guardou (`ultimaPos`: a próxima caixa vai pra mesma num toque), a pergunta aberta
+   (`pergunta`: o "sim" dela manda de novo) e o pedido no ar (`ocupado`: o toque duplo não guarda duas vezes). `vez`: cada caixa
+   aberta avança — a resposta de uma caixa de antes não escreve na de agora */
+let cx = null, prod = null, corrigindo = false, ultimaPos = '', pergunta = null, ocupado = false, vez = 0, vezProd = 0;   /* (Codex #1220: `vezProd` — cada busca de produto avança: a resposta de uma busca de antes não escolhe por cima da de agora) */
+
+async function abrir(txt){
+  const c = limpo(txt);
+  $('fCaixa').value = '';
+  if (!RE_CXM.test(c)) { dizer('⚠️ "' + String(txt || '').trim() + '" não é uma etiqueta de caixa (é CXM- e 6 números)', 'erro'); som(false); return; }
+  const minha = ++vez;
+  cx = null; prod = null; corrigindo = false; pergunta = null;
+  dizer('abrindo ' + c + '…');
+  try {
+    const j = await api('/localizacao-caixa?c=' + encodeURIComponent(c));
+    if (minha !== vez) return;
+    cx = Object.assign({}, j.caixa, j.empresa ? { empresa: j.empresa, empresa_nome: j.empresa_nome } : {});
+    dizer(cx.em_branco ? '📦 ' + c + ' é nova (em branco): bipe o produto que está nela' : '');
+    som(true);
+  } catch (e) {
+    if (minha !== vez) return;
+    dizer('⚠️ ' + c + ': ' + e.message, 'erro'); som(false);
+  }
+  desenhar();
+}
+
+function fotoHtml(img){ return img ? '<div class="foto" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
+function prodHtml(p){
+  return '<div class="prod">' + fotoHtml(p.img) + '<div class="dados"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
+    '<div class="ids">' + (p.empresa_nome ? '<span class="selo">' + esc(p.empresa_nome) + '</span>' : '') + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div></div></div>';
+}
+/* as peças e a medida (pra caixa em branco, e o ✏️ corrigir) — já com o que se sabe */
+function camposConteudo(pecas){
+  return '<div class="linha"><span>📦</span><input id="fPecas" class="pecas" inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(pecas || '') + '" aria-label="Peças dentro da caixa"><span>peças dentro da caixa</span></div>' +
+    MedidaCaixa.html('fMed').replace(' hidden>', '>');
+}
+/* o que a pessoa já digitou (as peças e a medida) não some quando o card é desenhado de novo (uma pergunta, a dona escolhida) — da
+   MESMA caixa, produto e modo */
+let desenhado = '';
+function desenhar(){
+  const q = $('caixa');
+  if (!cx) { q.hidden = true; q.innerHTML = ''; desenhado = ''; return; }
+  const chaveTela = cx.codigo + '|' + (prod ? prod.sku + '|' + (prod.empresa || '') : '') + '|' + corrigindo;
+  const digitado = chaveTela === desenhado && $('fPecas') ? { pecas: $('fPecas').value, med: Array.from(q.querySelectorAll('.med-caixa input')).map((x) => x.value) } : null;
+  desenhado = chaveTela;
+  let h = '<div class="cx-topo"><span class="cod">' + esc(cx.codigo) + '</span>' +
+    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
+  if (cx.em_branco) {
+    /* a caixa nova: 1) o produto, 2) as peças e a medida, 3) a posição */
+    h += '<div class="passo"><label for="fProd">1. O produto que está na caixa</label>' +
+      '<form id="formProd" class="campo" autocomplete="off"><input id="fProd" placeholder="Bipe o EAN" enterkeyhint="go" spellcheck="false"><button type="submit">Buscar</button></form>' +
+      '<div id="prodEsc">' + (prod ? prodHtml(prod) : '') + '</div></div>';
+    if (prod) h += '<div class="passo"><label>2. Peças dentro e medida (cm)</label>' + camposConteudo('') + '</div>';
+  } else {
+    h += prodHtml(cx) + '<div class="conteudo"><span>📦 ' + esc(pecasTxt(cx.pecas)) + '</span><span>📏 ' + esc(MedidaCaixa.texto(cx.medida)) + '</span></div>' +
+      (cx.junto && cx.junto.length ? '<div class="junto">Na mesma posição: ' + cx.junto.map((c) => '<span class="nw">' + esc(c) + '</span>').join(', ') + ' — ' + esc(pecasTxt(cx.na_posicao)) + ' no total</div>' : '');
+    if (corrigindo) h += '<div class="passo"><label>✏️ Corrigir: as peças dentro e a medida (cm)</label>' + camposConteudo(cx.pecas) +
+      (cx.endereco ? '<div class="acoes"><button type="button" class="principal" data-acao="salvar">💾 Salvar em ' + esc(cx.endereco) + '</button><button type="button" data-acao="nao-corrigir">Cancelar</button></div>' : '') + '</div>';
+  }
+  const pronta = !cx.em_branco || prod;
+  if (pronta) {
+    const n = cx.em_branco ? '3. ' : '';
+    h += '<div class="passo"><label for="fPos">' + n + (cx.endereco ? 'Bipe a posição nova (mudar de lugar)' : 'Bipe a posição onde ela vai ficar') + '</label>' +
+      '<form id="formPos" class="campo" autocomplete="off"><input id="fPos" placeholder="Bipe a posição" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">Guardar</button></form>' +
+      (ultimaPos && ultimaPos !== cx.endereco ? '<div class="acoes"><button type="button" data-acao="mesma">📍 Em <span class="nw">' + esc(ultimaPos) + '</span> (a de antes)</button></div>' : '') + '</div>';
+  }
+  if (!cx.em_branco && !corrigindo) h += '<div class="acoes"><button type="button" data-acao="corrigir">✏️ Corrigir peças / medida</button>' +
+    (cx.endereco ? '<button type="button" data-acao="tirar">🗑️ Não está mais lá</button>' : '') + '</div>';
+  if (pergunta) h += '<div class="confirma"><p>' + pergunta.html + '</p><div class="acoes"><button type="button" class="principal" data-acao="sim">' + esc(pergunta.sim) + '</button><button type="button" data-acao="nao">Cancelar</button></div></div>';
+  q.innerHTML = h; q.hidden = false;
+  if (digitado && $('fPecas')) { $('fPecas').value = digitado.pecas; q.querySelectorAll('.med-caixa input').forEach((x, i) => { if (digitado.med[i] != null) x.value = digitado.med[i]; }); }
+  if (typeof botaoCamera === 'function') { botaoCamera($('fProd')); botaoCamera($('fPos')); }
+  if (corrigindo) MedidaCaixa.preencher($('fMed'), cx.medida);
+  const foco = pergunta ? null : cx.em_branco && !prod ? $('fProd') : (cx.em_branco || corrigindo) && $('fPecas') && !$('fPecas').value ? $('fPecas') : $('fPos');
+  if (foco) foco.focus();
+}
+
+/* o produto da caixa em branco: o código bipado tem que ser o EAN dele no Bling (o que a expedição aceita — ean-bling-galpao.js) */
+async function buscarProduto(txt){
+  const t = String(txt == null ? '' : txt).trim();
+  if (!t) return;
+  if (ocupado) { dizer('⏳ guardando a caixa — bipe o produto de novo depois', 'alerta'); return; }   /* (o que vai ser guardado não muda no meio) */
+  const minha = vez, mp = ++vezProd;
+  dizer('procurando ' + t + '…');
+  try {
+    const b = await api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(t));
+    if (minha !== vez || mp !== vezProd || !cx || ocupado) return;
+    if (Array.isArray(b.ambas) && b.ambas.length > 1) {
+      $('prodEsc').innerHTML = '<div class="msg alerta">"' + esc(t) + '" está nas DUAS empresas — toque na de quem é a peça:</div><div class="escolha">' +
+        b.ambas.map((p, i) => '<button type="button" data-acao="dona" data-i="' + i + '">' + esc(p.empresa_nome || 'esta empresa') + ' · ' + esc(p.sku) + ' · ' + esc(p.nome || '') + '</button>').join('') + '</div>';
+      $('prodEsc').ambas = b.ambas; $('prodEsc').lido = t;
+      dizer(''); som(true); return;
+    }
+    if (!b.produto) { dizer('⚠️ não achei "' + t + '" no Bling — confira o código', 'erro'); som(false); return; }
+    escolherProduto(b.produto, t);
+  } catch (e) { if (minha === vez && mp === vezProd) { dizer('⚠️ ' + e.message, 'erro'); som(false); } }
+}
+function escolherProduto(p, lido){
+  const e = EanBling.conferir(lido, p);
+  if (e) { dizer('⛔ ' + e.lido + ' não é o EAN do ' + e.sku + ' no Bling — nada foi lançado', 'erro'); EanBling.mostrar(e, null, () => { const f = $('fProd'); if (f) f.focus(); }); som(false); return; }
+  prod = p; dizer(''); som(true); desenhar();
+}
+
+/* as peças e a medida que a pessoa digitou → { pecas, medida } | null (com o aviso) */
+function lerConteudo(){
+  const v = String(($('fPecas') || {}).value || '').trim();
+  if (!/^\d{1,4}$/.test(v) || Number(v) < 2 || Number(v) > MAX_POR_CAIXA) { dizer('⚠️ quantas peças tem dentro da caixa? (de 2 a ' + MAX_POR_CAIXA + ')', 'erro'); if ($('fPecas')) $('fPecas').focus(); return null; }
+  const medida = MedidaCaixa.pedir($('fMed'), (t) => dizer(t, 'erro'));
+  return medida ? { pecas: Number(v), medida } : null;
+}
+
+/* ANTES DE A CAIXA ENTRAR NUMA POSIÇÃO (a contagem dela) — a tela confere, com o que o WMS e o Bling dizem agora:
+   · (o dono: "Se a caixa mãe já tiver sido contada vc diz neh?!") o produto já contado SEM código em outra posição (`outras`):
+     se esta caixa estava contada numa delas, as peças dela contariam duas vezes — a pessoa confirma que é uma caixa nova. Quando o
+     destino já tem o produto sem código (a caixa sendo etiquetada onde foi contada), quem pergunta é o servidor (`sem_codigo`) e
+     esta pergunta não vem; as outras caixas com código também não entram (são outras caixas);
+   · ⚠️ MAIS DO QUE TEM NO BLING (a regra do ✏️ lançar do Mapeamento: o total do produto no WMS contra o Bling GERAL; na área de
+     defeito não pergunta): a posição fica com as caixas com código que já estão lá + esta (o sem código sai — a pessoa confirmou).
+   → { outras: [{ endereco, qtd }], acima: { bling, total } | null } — sem resposta (fora do ar), {}: guarda como sempre (nunca
+   um número chutado) */
+async function conferirAntes(p, pos, pecas){
+  try {
+    const [s, ver, onde] = await Promise.all([api('/localizacao-saldo?sku=' + encodeURIComponent(p.sku) + donoUrl(p)), api('/localizacao-ver?codigo=' + encodeURIComponent(pos)),
+      api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))]);
+    if (!ver.endereco) return {};
+    const comCodigo = (x) => Array.isArray(x && x.lpn) && x.lpn.length > 0;
+    const locais = (onde.locais || []).filter((l) => l.endereco !== ver.codigo);
+    const it = (ver.itens || []).find((x) => String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && String(x.empresa || '') === String(p.empresa || ''));
+    const aquiSemCodigo = !!it && !comCodigo(it) && Number(it.qtd) > 0;
+    const outras = aquiSemCodigo ? [] : locais.filter((l) => !comCodigo(l) && Number(l.qtd) > 0).map((l) => ({ endereco: l.endereco, qtd: Number(l.qtd) }));
+    const naPos = comCodigo(it) ? (Number(it.qtd) || 0) - (it.lpn.indexOf(cx.codigo) >= 0 ? Number(cx.pecas) || 0 : 0) + pecas : pecas;
+    const b = s.geral && s.geral.saldo != null && s.geral.saldo !== '' && isFinite(Number(s.geral.saldo)) ? Number(s.geral.saldo) : null;
+    const resto = locais.filter((l) => !l.defeito).reduce((t, l) => t + (Number(l.qtd) || 0), 0);
+    return { outras, acima: ver.defeito !== true && b != null && resto + naPos > b ? { bling: b, total: resto + naPos } : null };
+  } catch (e) { return {}; }
+}
+
+/* GUARDAR na posição `pos`. `extra`: o que a pergunta confirmou (substituir, tirar quem está na posição, o acima do Bling) */
+async function guardar(pos, extra){
+  const p = limpo(pos);
+  if (!p || !cx || ocupado) return;
+  const conteudo = cx.em_branco || corrigindo ? lerConteudo() : null;
+  if ((cx.em_branco || corrigindo) && !conteudo) return;
+  const minha = vez, base = cx.em_branco ? prod : cx;
+  /* é contagem (a caixa entra na posição, ou muda o que tem nela)? → confere o Bling antes; mudar de lugar não é contagem */
+  const conta = !cx.endereco || corrigindo || conteudo;
+  ocupado = true;
+  try {
+    let acima = extra && extra.acima;
+    if (conta && !acima && !(extra && extra.conferido)) {
+      const c = await conferirAntes(base, p, conteudo ? conteudo.pecas : Number(cx.pecas));
+      if (minha !== vez) return;
+      /* a caixa ENTRA no estoque (a nova, ou a que estava fora de posição) — a correção na posição dela, não */
+      if ((cx.em_branco || !cx.endereco) && c.outras && c.outras.length && !(extra && extra.outrasOk)) {
+        const lista = c.outras.slice(0, 5).map((l) => '<b>' + esc(l.endereco) + '</b> (' + esc(l.qtd) + ')').join(', ') + (c.outras.length > 5 ? ' e mais ' + (c.outras.length - 5) : '');
+        perguntar('⚠️ Este produto já está contado <b>sem código</b> em: ' + lista + '. Se esta caixa já estava contada numa delas, conte aquela posição de novo no 📍 Mapeamento (sem as peças desta caixa) — senão as peças contam duas vezes.',
+          '✅ É uma caixa nova (não estava contada) — guardar', () => guardar(p, Object.assign({}, extra, { outrasOk: true })));
+        return;
+      }
+      if (c.acima) {
+        const a = c.acima;
+        perguntar('O <b>Bling GERAL</b> tem <b>' + a.bling + ' un.</b>; com esta caixa o WMS fica com <b>' + a.total + '</b> — <b>' + (a.total - a.bling) + ' a mais</b>. Você confirma? (o produto aparece destacado pro admin na aprovação)',
+          '✅ Sim, confirmo', () => guardar(p, Object.assign({}, extra, { outrasOk: true, acima: a })));
+        return;
+      }
+    }
+    const corpo = Object.assign({ c: cx.codigo, codigo: p, de: cx.endereco || '' }, donoDe(base),
+      conteudo ? { conteudo: { sku: base.sku, pecas: conteudo.pecas, medida: conteudo.medida } } : {},
+      cx.em_branco ? { produto: { nome: base.nome || null, ean: base.ean || null, img: base.img || null, id: base.id || null, ean_bling: typeof base.ean_bling === 'string' ? base.ean_bling : null } } : {},   /* (o produto de quando o guardar começou — Codex #1220) */
+      extra && extra.substituir ? { substituir: true } : {}, extra && extra.tirar ? { tirar: extra.tirar } : {}, acima ? { acima: { bling: acima.bling, total: acima.total } } : {});
+    dizer('guardando ' + cx.codigo + ' em ' + p + '…');
+    const r = await api('/localizacao-caixa-guardar', corpo);
+    if (minha !== vez) return;
+    const c = r.caixa || {}, onde = c.endereco || p;
+    const total = c.na_posicao != null ? c.na_posicao : r.item ? r.item.qtd : null, n = (c.junto ? c.junto.length : 0) + 1;
+    dizer(r.ja_estava ? '✓ ' + cx.codigo + ' já estava em ' + onde + ' — nada mudou'
+      : r.movida ? '✓ ' + cx.codigo + ' mudou de ' + r.de.endereco + ' pra ' + onde + (total != null ? ' — lá agora: ' + n + ' caixa(s) com código, ' + pecasTxt(total) : '')
+      : '✓ ' + cx.codigo + (corrigindo ? ' corrigida em ' : ' guardada em ') + onde + (total != null ? ' — lá agora: ' + n + ' caixa(s) com código, ' + pecasTxt(total) : ''), 'ok');
+    som(true);
+    const ult = $('ultima'); ult.hidden = false; ult.textContent = 'Última: ' + cx.codigo + ' → ' + onde + (c.pecas ? ' (' + pecasTxt(c.pecas) + ')' : '');
+    ultimaPos = onde; cx = null; prod = null; corrigindo = false; pergunta = null; vez++;
+    desenhar(); $('fCaixa').focus();
+  } catch (e) {
+    if (minha !== vez) return;
+    tratarErro(e, (x) => guardar(p, Object.assign({}, extra, x)));
+  } finally { ocupado = false; }
+}
+/* 🗑️ a caixa não está mais na posição: as peças dela saem de lá (o que ela tem continua sabido) */
+async function tirar(extra){
+  if (!cx || !cx.endereco || ocupado) return;
+  const minha = vez, de = cx.endereco;
+  ocupado = true;
+  try {
+    const r = await api('/localizacao-caixa-tirar', Object.assign({ c: cx.codigo, de }, donoDe(cx), extra && extra.tirar ? { tirar: extra.tirar } : {}));
+    if (minha !== vez) return;
+    const fica = r.item ? r.item.qtd : 0;
+    dizer('✓ ' + cx.codigo + ' saiu de ' + de + ' — lá ficou ' + (fica ? pecasTxt(fica) + ' deste produto' : 'nada deste produto') + '. Bipe a posição onde ela está, se achar', 'ok');
+    som(true);
+    cx = Object.assign({}, cx, { endereco: null, junto: [], na_posicao: null }); pergunta = null;
+    desenhar();
+  } catch (e) {
+    if (minha !== vez) return;
+    tratarErro(e, (x) => tirar(Object.assign({}, extra, x)));
+  } finally { ocupado = false; }
+}
+/* os "não foi" que pedem uma resposta da pessoa (a posição com o produto sem código, a posição com outra pessoa) e os que mudam a
+   caixa (alguém mexeu nela: abre de novo) */
+function tratarErro(e, deNovo){
+  const j = e.resposta || {};
+  som(false);
+  if (j.sem_codigo) {
+    dizer('');
+    perguntar('<b>' + esc(j.sem_codigo.endereco || '') + '</b> já tem <b>' + esc(pecasTxt(j.sem_codigo.qtd)) + '</b> deste produto contadas <b>sem código</b>. Confirmando, elas saem de lá e a posição fica só com as caixas com código — as sem código e as soltas vão pra outra posição.',
+      '✅ Sim, só as com código', () => deNovo({ substituir: true }));
+    return;
+  }
+  if (Array.isArray(j.ocupada) && j.ocupada.length) {
+    dizer('');
+    perguntar(esc(j.ocupada.map((x) => x.codigo + ' está com ' + x.quem).join('; ')) + ' agora. Tirar e lançar?', '✅ Sim, tirar e lançar', () => deNovo({ tirar: j.ocupada }));
+    return;
+  }
+  dizer('⚠️ ' + e.message, 'erro');
+  if (j.mudou && cx) { const c = cx.codigo; setTimeout(() => abrir(c), 1200); }
+}
+function perguntar(html, sim, feito){ pergunta = { html, sim, feito }; desenhar(); }
+
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+
+document.addEventListener('submit', (ev) => {
+  const f = ev.target;
+  if (!f || !f.id) return;
+  ev.preventDefault();
+  if (f.id === 'formCaixa') abrir($('fCaixa').value);
+  else if (f.id === 'formProd') { const v = $('fProd').value; $('fProd').value = ''; buscarProduto(v); }
+  else if (f.id === 'formPos') { const v = $('fPos').value; $('fPos').value = ''; if (RE_CXM.test(limpo(v))) abrir(v); else guardar(v); }   /* (bipou outra caixa no lugar da posição: abre ela) */
+});
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (!bt || bt.disabled) return;
+  const a = bt.dataset.acao;
+  if (a === 'sair') { sair(); return; }
+  if (ocupado) return;
+  if (a === 'mesma') guardar(ultimaPos);
+  else if (a === 'corrigir') { corrigindo = true; pergunta = null; desenhar(); }
+  else if (a === 'nao-corrigir') { corrigindo = false; desenhar(); }
+  else if (a === 'salvar' && cx && cx.endereco) guardar(cx.endereco);
+  else if (a === 'tirar' && cx) perguntar('<b>' + esc(cx.codigo) + '</b> não está mais em <b>' + esc(cx.endereco) + '</b>? As ' + esc(pecasTxt(cx.pecas)) + ' dela saem de lá.', '🗑️ Sim, não está mais lá', () => tirar());
+  else if (a === 'sim' && pergunta) { const f = pergunta.feito; pergunta = null; desenhar(); f(); }
+  else if (a === 'nao') { pergunta = null; desenhar(); }
+  else if (a === 'dona') { const l = $('prodEsc').ambas, p = l && l[Number(bt.dataset.i)]; if (p) escolherProduto(p, $('prodEsc').lido); }
+});
+if (typeof botaoCamera === 'function') botaoCamera($('fCaixa'));   /* a câmera do celular como leitor (só no celular) */
+/* aberta pelo 📍 Mapeamento (bipou a etiqueta da caixa lá): já abre ela */
+{ const c = new URLSearchParams(location.search).get('c'); if (c) abrir(c); else $('fCaixa').focus(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+{
+ "origem": "10/12 (WMS v144) — 📦 a caixa com código (a 2ª parte do LPN): guardar, mudar de lugar, corrigir e tirar; a posição das caixas não mistura com o sem código; a caixa é da 1ª empresa que guarda; a tela e o bipe no Mapeamento",
+ "testes": [
+  "scripts/teste-galpao-caixa-codigo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 contar com peças a posição das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (comCodigo(jaTem) && !cx && !o[SEP] && q > 0) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c2 o 0 na posição das caixas também recusado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "!o[SEP] && q > 0) return { ok: false, com_codigo",
+   "para": "!o[SEP]) return { ok: false, com_codigo"
+  },
+  {
+   "nome": "c3 o item sem as caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "cx ? { master: true, lpn: cx.lpn.slice().sort() } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "c4 o conteúdo da caixa não grava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ lpnAntes[c] = copia(d.lpn[c]); d.lpn[c] = copia(cx.registro[c]); }",
+   "para": "{ lpnAntes[c] = copia(d.lpn[c]); }"
+  },
+  {
+   "nome": "c5 o desfazer sem o conteúdo de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "cx && cx.cxm ? { cxm: cx.cxm } : {}, Object.keys(lpnAntes).length ? { lpn: lpnAntes } : {}));",
+   "para": "cx && cx.cxm ? { cxm: cx.cxm } : {}));"
+  },
+  {
+   "nome": "c6 desfazer não volta o conteúdo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (s.lpn && typeof s.lpn === 'object') for",
+   "para": "if (false) for"
+  },
+  {
+   "nome": "c7 a entrada mistura com as caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (comCodigo(it)) return { ok: false, com_codigo: true",
+   "para": "    if (false) return { ok: false, com_codigo: true"
+  },
+  {
+   "nome": "c8 mover parte da posição das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!cxm && comCod && q !== origem.qtd) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c9 juntar caixas com o sem código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (d.itens[para] && d.itens[para][k] && levaCod !== destCod) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c10 mover tudo perde as caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const lpnDest = levaCod ? ",
+   "para": "const lpnDest = false ? "
+  },
+  {
+   "nome": "c11 a caixa que muda de lugar fica na origem também",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "cxm ? { lpn: origem.lpn.filter((c) => c !== cxm) } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "c13 guardar não confere onde a tela viu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.de !== undefined && String(o.de == null ? '' : o.de) !== onde) return { ok: false, mudou: true, erro: cxm + (onde ? ' está em ' + onde : ' não está em posição nenhuma') + ' — atualize a tela (alguém mexeu nela)' };\n    if (!reg && !novo)",
+   "para": "    if (false) return { ok: false, mudou: true, erro: cxm + (onde ? ' está em ' + onde : ' não está em posição nenhuma') + ' — atualize a tela (alguém mexeu nela)' };\n    if (!reg && !novo)"
+  },
+  {
+   "nome": "c14 tirar não confere onde a tela viu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.de !== undefined && String(o.de == null ? '' : o.de) !== onde) return { ok: false, mudou: true, erro: cxm + (onde ? ' está em ' + onde : ' não está em posição nenhuma') + ' — atualize a tela (alguém mexeu nela)' };\n    if (!atual) return { ok: true, ja_fora",
+   "para": "    if (false) return { ok: false, mudou: true, erro: cxm + (onde ? ' está em ' + onde : ' não está em posição nenhuma') + ' — atualize a tela (alguém mexeu nela)' };\n    if (!atual) return { ok: true, ja_fora"
+  },
+  {
+   "nome": "c15 a caixa em branco sem conteúdo passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!reg && !novo) return { ok: false, em_branco: true,",
+   "para": "if (false) return { ok: false, em_branco: true,"
+  },
+  {
+   "nome": "c16 troca o produto da caixa que está numa posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (reg && novo && novo.chave !== reg.chave && atual) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c17 a caixa do produto travado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const k = novo ? novo.chave : reg.chave;\n    if (_travas.has(travaDe(k))) return TRAVADO;",
+   "para": "const k = novo ? novo.chave : reg.chave;"
+  },
+  {
+   "nome": "c18 o mesmo conteúdo vira contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const muda = !!novo && (!reg || reg.chave !== novo.chave || reg.pecas !== novo.pecas || !mesmaMedida(reg.medida, novo.medida));",
+   "para": "const muda = !!novo;"
+  },
+  {
+   "nome": "c19 só a medida não muda a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || !mesmaMedida(reg.medida, novo.medida));",
+   "para": ");"
+  },
+  {
+   "nome": "c20 já estava vira contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (atual && onde === endereco && !muda) return { ok: true, ja_estava: true",
+   "para": "if (false) return { ok: true, ja_estava: true"
+  },
+  {
+   "nome": "c21 corrigir e mudar de lugar junto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (muda) return { ok: false, erro: 'corrija a caixa em '",
+   "para": "if (false) return { ok: false, erro: 'corrija a caixa em '"
+  },
+  {
+   "nome": "c22 o sem código sai sem confirmar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (dest && !comCodigo(dest) && o.substituir !== true) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c23 a caixa corrigida conta duas vezes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const lpn = comCodigo(dest) ? dest.lpn.filter((c) => c !== cxm).concat(cxm) : [cxm];",
+   "para": "const lpn = comCodigo(dest) ? dest.lpn.concat(cxm) : [cxm];"
+  },
+  {
+   "nome": "c26 tirar deixa a caixa na posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "atual.item.lpn.filter((c) => c !== cxm), null, cxm);",
+   "para": "atual.item.lpn, null, cxm);"
+  },
+  {
+   "nome": "c27 o desfazer do mover da caixa de outra pessoa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "guardarDesfazer(d, contaDe(o, quem), { id, tipo: 'mover', quando, quem, chave: k, sku: codigo, nome, qtd: q, cxm,",
+   "para": "guardarDesfazer(d, 'outra', { id, tipo: 'mover', quando, quem, chave: k, sku: codigo, nome, qtd: q, cxm,"
+  },
+  {
+   "nome": "c28 onde está a caixa: a 1ª posição com código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (comCodigo(it) && it.lpn.indexOf(cxm) >= 0) return { endereco: end",
+   "para": "if (comCodigo(it)) return { endereco: end"
+  },
+  {
+   "nome": "c30 onde está o produto sem as caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "comCodigo(it) ? { lpn: it.lpn.slice() } : {});   /* (v144",
+   "para": "{});   /* (v144"
+  },
+  {
+   "nome": "c31 o lançamento sem a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.cxm) r.cxm = s.cxm;",
+   "para": ""
+  },
+  {
+   "nome": "c32 a linha da contagem sem a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "}, daSep, cx && cx.cxm ? { cxm: cx.cxm } : {});",
+   "para": "}, daSep);"
+  },
+  {
+   "nome": "c33 o arquivo de antes sem o lpn",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!d.lpn || typeof d.lpn !== 'object' || Array.isArray(d.lpn)) d.lpn = {};",
+   "para": ""
+  },
+  {
+   "nome": "l1 a caixa da outra empresa é tomada",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (ja) return ja === emp ? { ok: true, dono: ja } :",
+   "para": "if (ja) return true ? { ok: true, dono: ja } :"
+  },
+  {
+   "nome": "l2 a busca sem o dono",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "return { ok: true, caixa: Object.assign(c, { dono: (d.donos && d.donos[c.numero]) || null }) };",
+   "para": "return { ok: true, caixa: c };"
+  },
+  {
+   "nome": "l3 o dono não grava",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  (d.donos || (d.donos = {}))[c.numero] = emp;",
+   "para": ""
+  },
+  {
+   "nome": "r1 a caixa da outra empresa grava aqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (dono && dono !== EU) {\n        /* de outra empresa",
+   "para": "if (false) {\n        /* de outra empresa"
+  },
+  {
+   "nome": "r2 a leitura não vai pra dona",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (method === 'GET' && v && dono === v.id && deEmpresa !== v.id) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r4 o SKU comprido vai pro Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const eSku = conteudo ? erroDoSku(conteudo.sku) : null;",
+   "para": "const eSku = null;"
+  },
+  {
+   "nome": "r5 a caixa nova de um kit",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const pk = conteudo ? await perguntaDeKit(",
+   "para": "const pk = false ? await perguntaDeKit("
+  },
+  {
+   "nome": "r6 a medida que falta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (conteudo && !medidaValida(conteudo.medida)) { json(res, 400, Object.assign(faltaMedida(),",
+   "para": "if (false) { json(res, 400, Object.assign(faltaMedida(),"
+  },
+  {
+   "nome": "r7 a caixa entre o defeito e o estoque bom",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!ep && de && para !== de && (ehDefeito(de) === true) !== defPara) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r8 a posição que saiu da planta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (naPara) {\n        const fora = foraDaPlanta(para);",
+   "para": "      if (naPara) {\n        const fora = null;"
+  },
+  {
+   "nome": "r8b a chapa ligada no meio da pergunta ao Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const foraDepois = foraDaPlanta(para);   /* (Codex #1106: enquanto o Bling respondia, a chapa pode ter sido ligada) */",
+   "para": "const foraDepois = null;   /* (Codex #1106: enquanto o Bling respondia, a chapa pode ter sido ligada) */"
+  },
+  {
+   "nome": "r9 guardar a caixa sem a posse",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "'/localizacao-desfazer', '/localizacao-caixa-guardar', '/localizacao-caixa-tirar'];",
+   "para": "'/localizacao-desfazer', '/localizacao-caixa-tirar'];"
+  },
+  {
+   "nome": "r10 a posse só do destino",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return [corpo.de, corpo.codigo].filter(Boolean);",
+   "para": "return [corpo.codigo].filter(Boolean);"
+  },
+  {
+   "nome": "r11 o acima na área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "acima: defPara ? undefined : b.acima",
+   "para": "acima: b.acima"
+  },
+  {
+   "nome": "r12 tirar sem dizer de onde",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!guardar && !de) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r13 o zero sem a conta da posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (defPara !== undefined) o.defeito = defPara;",
+   "para": ""
+  },
+  {
+   "nome": "r14 a localização não sobe pro Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const [bling] = await Promise.all([blingDaResposta(sku, quem), r.referencia ?",
+   "para": "const [bling] = await Promise.all([null, r.referencia ?"
+  },
+  {
+   "nome": "p1 o EAN errado passa",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const e = EanBling.conferir(lido, p);\n  if (e) {",
+   "para": "const e = null;\n  if (e) {"
+  },
+  {
+   "nome": "p2 o acima pergunta na área de defeito",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "acima: ver.defeito !== true && b != null && resto + naPos > b ?",
+   "para": "acima: b != null && resto + naPos > b ?"
+  },
+  {
+   "nome": "p3 o acima soma a área de defeito",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const resto = locais.filter((l) => !l.defeito).reduce(",
+   "para": "const resto = locais.reduce("
+  },
+  {
+   "nome": "p4 o acima sem as caixas que já estão lá",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const naPos = comCodigo(it) ? (Number(it.qtd) || 0) - (it.lpn.indexOf(cx.codigo) >= 0 ? Number(cx.pecas) || 0 : 0) + pecas : pecas;",
+   "para": "const naPos = pecas;"
+  },
+  {
+   "nome": "p5 mudar de lugar confere o Bling",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const conta = !cx.endereco || corrigindo || conteudo;",
+   "para": "const conta = true;"
+  },
+  {
+   "nome": "p6 o sim do sem código não vai",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "extra && extra.substituir ? { substituir: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "p7 o digitado some",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (digitado && $('fPecas')) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p8 a resposta velha escreve",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "    if (minha !== vez) return;\n    cx = Object.assign",
+   "para": "\n    cx = Object.assign"
+  },
+  {
+   "nome": "p9 a posição com outra pessoa não pergunta",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (Array.isArray(j.ocupada) && j.ocupada.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p10 outra caixa no campo da posição vira posição",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (RE_CXM.test(limpo(v))) abrir(v); else guardar(v);",
+   "para": "guardar(v);"
+  },
+  {
+   "nome": "p11 a caixa vai sem a dona",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "{ c: cx.codigo, codigo: p, de: cx.endereco || '' }, donoDe(base),",
+   "para": "{ c: cx.codigo, codigo: p, de: cx.endereco || '' },"
+  },
+  {
+   "nome": "p12 mudou e não abre de novo",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (j.mudou && cx) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p13 o já contado sem código não pergunta",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if ((cx.em_branco || !cx.endereco) && c.outras && c.outras.length && !(extra && extra.outrasOk)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p14 o já contado lista as caixas com código",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "locais.filter((l) => !comCodigo(l) && Number(l.qtd) > 0)",
+   "para": "locais.filter((l) => Number(l.qtd) > 0)"
+  },
+  {
+   "nome": "p15 a etiquetada onde foi contada pergunta duas vezes",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const outras = aquiSemCodigo ? [] :",
+   "para": "const outras = false ? [] :"
+  },
+  {
+   "nome": "p16 o já contado lista o próprio destino",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const locais = (onde.locais || []).filter((l) => l.endereco !== ver.codigo);",
+   "para": "const locais = (onde.locais || []);"
+  },
+  {
+   "nome": "m1 o CXM no Mapeamento vira produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (/^CXM-\\d{6}$/i.test(t)) { location.href",
+   "para": "if (false) { location.href"
+  },
+  {
+   "nome": "m2 o selo sem as caixas com código",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' :",
+   "para": "false ? '' :"
+  },
+  {
+   "nome": "i1 o Histórico sem a caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (l.cxm) titulo += ' · 📦 ' + esc(l.cxm);",
+   "para": ""
+  },
+  {
+   "nome": "a1 o menu sem a tela das caixas",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'cel'],",
+   "para": ""
+  },
+  {
+   "nome": "d1 a AMB (WMS desligado) sem a página do desligado nas Caixas com código",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "'/localizacao-caixas', '/localizacao-caixa-codigo']",
+   "para": "'/localizacao-caixas']",
+   "testes": [
+    "scripts/teste-acesso-estoquista.js"
+   ]
+  },
+  {
+   "nome": "x1 a caixa que troca de produto sem esquecer o desfazer do produto de antes (definir)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (cx && cx.esquecer) esquecerDesfazer(d, cx.esquecer);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "x2 guardarCaixa sem passar o produto de antes pra esquecer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "reg && reg.chave !== k ? reg.chave : null);",
+   "para": "null);"
+  },
+  {
+   "nome": "x3 contarPelasCaixas sem levar o esquecer pra definir",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "c[LPN] = Object.assign({ lpn, registro, cxm }, esquecer ? { esquecer } : {});",
+   "para": "c[LPN] = { lpn, registro, cxm };"
+  },
+  {
+   "nome": "x4 a caixa fica da empresa só depois de gravar (não antes)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const dn = guardar ? LPN.reivindicar({ txt: cxm, empresa: EU }) : { ok: true };",
+   "para": "const dn = { ok: true };"
+  },
+  {
+   "nome": "x5 o cadastro que não grava segue gravando a contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!dn.ok) { json(res, dn.dono ? 409 : 500,",
+   "para": "if (!dn.ok && dn.dono) { json(res, dn.dono ? 409 : 500,"
+  },
+  {
+   "nome": "x6 a recusada não volta a ser de ninguém",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "LPN.soltar({ txt: cxm, empresa: EU }); }   /* (era de ninguém",
+   "para": "null; }   /* (era de ninguém"
+  },
+  {
+   "nome": "x7 corrigir a caixa numa posição que saiu da planta passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const naPara = guardar && (para !== de || !!conteudo);",
+   "para": "const naPara = guardar && para !== de;"
+  },
+  {
+   "nome": "x8 a mudança da caixa da vizinha sem a conta (o desfazer de uma pessoa da outra empresa)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const o = { caixa: cxm, de, quem, conta, agora: agora() };",
+   "para": "const o = { caixa: cxm, de, quem, agora: agora() };"
+  },
+  {
+   "nome": "x9 soltar sem conferir a dona",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!d.donos || d.donos[c.numero] !== emp) return { ok: true };",
+   "para": "if (!d.donos || !d.donos[c.numero]) return { ok: true };"
+  },
+  {
+   "nome": "x10 a busca de produto de antes escolhe por cima da de agora",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (minha !== vez || mp !== vezProd || !cx || ocupado) return;",
+   "para": "if (minha !== vez || !cx || ocupado) return;"
+  },
+  {
+   "nome": "x11 bipar produto no meio do guardar busca de novo",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "  if (ocupado) { dizer('⏳ guardando a caixa",
+   "para": "  if (false) { dizer('⏳ guardando a caixa"
+  }
+ ]
+}

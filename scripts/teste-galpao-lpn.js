@@ -181,7 +181,7 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
   assert.deepStrictEqual(LPN.lote({ numero: 1 }), { ok: true, lote: LPN.listar().lotes[1], codigos: ['CXM-000001', 'CXM-000002', 'CXM-000003'] }, 'imprimir de novo: os mesmos códigos');
   assert.deepStrictEqual([LPN.lote({ numero: 9 }), LPN.lote({ numero: 0 }).ok, LPN.lote({}).ok], [{ ok: false, st: 404, erro: 'o lote 9 não existe' }, false, false]);
   assert.deepStrictEqual([LPN.buscar('cxm-000005'), LPN.buscar('CXM-000006'), LPN.buscar('ABC-1').ok],
-    [{ ok: true, caixa: { numero: 5, codigo: 'CXM-000005' } }, { ok: true, caixa: null, erro: 'CXM-000006 ainda não foi gerada' }, false], 'a caixa bipada: gerada ou não');
+    [{ ok: true, caixa: { numero: 5, codigo: 'CXM-000005', dono: null } }, { ok: true, caixa: null, erro: 'CXM-000006 ainda não foi gerada' }, false], 'a caixa bipada: gerada ou não (v144: e de qual empresa — nenhuma, em branco)');
   /* os limites: nada muda */
   const antes = fs.readFileSync(ARQ, 'utf8');
   for (const q of [0, -1, 301, 2.5, 'abc', '', null, undefined, {}]) assert.deepStrictEqual(LPN.gerar({ quantas: q, quem: 'diego' }), { ok: false, erro: 'quantas etiquetas: de 1 a 300 de uma vez' }, 'quantas ' + q);

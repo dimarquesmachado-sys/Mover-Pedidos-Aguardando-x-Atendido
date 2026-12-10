@@ -44,8 +44,8 @@
   {
    "nome": "l7 a linha do histórico sem o que tinha antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "nome, celulas: [{ endereco, antes, depois: q }] }, daSep);",
-   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] }, daSep);"
+   "de": "nome, celulas: [{ endereco, antes, depois: q }] }, daSep, cx",
+   "para": "nome, celulas: [{ endereco, antes: 0, depois: q }] }, daSep, cx"
   },
   {
    "nome": "l8 SKU diferencia caixa",
@@ -68,14 +68,14 @@
   {
    "nome": "r3 kit passa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "            if (k && k.kit) {",
-   "para": "            if (false) {"
+   "de": "    if (k && k.kit) {\n      const comps",
+   "para": "    if (false) {\n      const comps"
   },
   {
    "nome": "r4 trava de kit pergunta todo bipe",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (ja.ok && ja.total === 0) {",
-   "para": "if (ja.ok) {"
+   "de": "if (!(ja.ok && ja.total === 0)) return {};",
+   "para": "if (!ja.ok) return {};"
   },
   {
    "nome": "r5 conferido segue na fila",

@@ -47,8 +47,8 @@
   {
    "nome": "p8 o desfazer não confere",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover', '/localizacao-desfazer'];",
-   "para": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover'];"
+   "de": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover', '/localizacao-desfazer', '/localizacao-caixa-guardar'",
+   "para": "  const POSSE_ROTAS = ['/localizacao-definir', '/localizacao-mover', '/localizacao-caixa-guardar'"
   },
   {
    "nome": "p9 o mover só confere a origem",

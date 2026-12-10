@@ -80,14 +80,14 @@
   {
    "nome": "e11 o desfazer não lembra o EAN espalhado",
    "arquivo": "lib/galpao-estoque.js",
-   "de": ", daSep, eanNovo ? { ean: eanNovo } : {}));",
-   "para": ", daSep));"
+   "de": "daSep, eanNovo ? { ean: eanNovo } : {},",
+   "para": "daSep,"
   },
   {
    "nome": "e12 o lançamento sem o EAN do Bling também fica com o novo no desfazer",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "eanNovo ? { ean: eanNovo } : {}));",
-   "para": "{ ean: dados.ean }));"
+   "de": "daSep, eanNovo ? { ean: eanNovo } : {},",
+   "para": "daSep, { ean: dados.ean },"
   },
   {
    "nome": "s4 sem resposta do Bling, calado",

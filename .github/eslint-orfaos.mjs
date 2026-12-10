@@ -151,19 +151,19 @@ export default [
     languageOptions: { globals: { setupQZ: "readonly", imprimirEtiquetaProduto: "readonly", escolherImpressoraEtiqueta: "readonly", qz: "readonly" } }   /* (10/12, v142: o 🖨️ do Mapeamento usa a escolha da impressora da peça) */
   },
   { // 03/12: botaoCamera vem de camera-galpao.js, posto no lugar do CAMERA_JS antes do <script> da tela (localizacao.js)
-    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/guardar.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js); 07/12: e o 📥 Guardar (guardar.js) */
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/guardar.html", "lib/checkout/painel/caixa-codigo.html"],   /* 05/12: a separação pela posição usa a mesma câmera (separar.js); 07/12: e o 📥 Guardar (guardar.js); 10/12: a 🔖 Caixas com código (caixa-codigo.js) */
     languageOptions: { globals: { botaoCamera: "readonly" } }
   },
   { // 07/12 (WMS v120): EanBling vem de ean-bling-galpao.js, posto no lugar do EAN_BLING_JS (localizacao.js)
-    files: ["lib/checkout/painel/localizacao.html"],
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/caixa-codigo.html"],   /* (10/12, v144: e a 🔖 Caixas com código) */
     languageOptions: { globals: { EanBling: "readonly" } }
   },
   { // 09/12 (WMS v138): MedidaCaixa vem de caixa-medida-galpao.js, posto no lugar do CAIXA_MEDIDA_JS (localizacao.js, caixa-pendente.js)
-    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/caixa-pendente.html"],
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/caixa-pendente.html", "lib/checkout/painel/caixa-codigo.html"],   /* (10/12, v144: e a 🔖 Caixas com código) */
     languageOptions: { globals: { MedidaCaixa: "readonly" } }
   },
   { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
-    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", CAMERA_GALPAO],
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", "lib/checkout/painel/caixa-codigo.html", CAMERA_GALPAO],   /* (10/12, v144: e a 🔖 Caixas com código) */
     languageOptions: { globals: { somBipe: "readonly" } }
   },
   { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout
