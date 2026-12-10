@@ -1,0 +1,33 @@
+{
+ "origem": "O que as telas do WMS leem pra montar a página fica fora da marca da versão (10/12 — achado ao fazer a v139: a 📏 caixa-medida-galpao.js da v138, o PDF das etiquetas e a impressão do produto não entravam na conta)",
+ "_nota": "scripts/galpao-versao-marca.js › PASTAS; o teste lê cada tela da marca (readFileSync e require) e a impressão do painel",
+ "testes": [
+  "scripts/teste-galpao-versao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a 📏 da caixa fora da conta",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "|configuracoes-galpao|caixa-medida-galpao|pdf-etiquetas|",
+   "para": "|configuracoes-galpao|pdf-etiquetas|"
+  },
+  {
+   "nome": "v2 o PDF das etiquetas fora da conta",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "|caixa-medida-galpao|pdf-etiquetas|etiqueta-produto|",
+   "para": "|caixa-medida-galpao|etiqueta-produto|"
+  },
+  {
+   "nome": "v3 a etiqueta do produto fora da conta",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "|pdf-etiquetas|etiqueta-produto|qz-conexao-painel)",
+   "para": "|pdf-etiquetas|qz-conexao-painel)"
+  },
+  {
+   "nome": "v4 o QZ fora da conta",
+   "arquivo": "scripts/galpao-versao-marca.js",
+   "de": "|etiqueta-produto|qz-conexao-painel)\\.js$/]",
+   "para": "|etiqueta-produto)\\.js$/]"
+  }
+ ]
+}
