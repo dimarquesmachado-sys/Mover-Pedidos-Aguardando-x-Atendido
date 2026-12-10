@@ -146,20 +146,20 @@
   {
    "nome": "r3 arquivo ilegível vira 400",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
-   "para": "json(res, r.ok ? 200 : r.st || 400, Object.assign({}, r, { st: undefined }));"
+   "de": "        : CAR.tirar({ numero: body && body.numero });\n      json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
+   "para": "        : CAR.tirar({ numero: body && body.numero });\n      json(res, r.ok ? 200 : r.st || 400, Object.assign({}, r, { st: undefined }));"
   },
   {
    "nome": "r4 o 404 vira 400",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
-   "para": "json(res, r.ok ? 200 : (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));"
+   "de": "        : CAR.tirar({ numero: body && body.numero });\n      json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
+   "para": "        : CAR.tirar({ numero: body && body.numero });\n      json(res, r.ok ? 200 : (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));"
   },
   {
    "nome": "r5 o st interno vaza na resposta",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "Object.assign({}, r, { st: undefined }));",
-   "para": "r);"
+   "de": "        : CAR.tirar({ numero: body && body.numero });\n      json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), Object.assign({}, r, { st: undefined }));",
+   "para": "        : CAR.tirar({ numero: body && body.numero });\n      json(res, r.ok ? 200 : r.st || (/não consegui/.test(r.erro || '') ? 500 : 400), r);"
   },
   {
    "nome": "r6 não guarda quem cadastrou",
@@ -188,8 +188,8 @@
   {
    "nome": "d1 a barra da pequena com 3 pontos",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "      var bw0 = mods.length * 2, bx0 = x + Math.floor((l - bw0) / 2);\n      for (i = 0; i < mods.length; i++) if (mods[i] === '1') ctx.fillRect(bx0 + i * 2, 100, 2, 74);",
-   "para": "      var bw0 = mods.length * 3, bx0 = x + Math.floor((l - bw0) / 2);\n      for (i = 0; i < mods.length; i++) if (mods[i] === '1') ctx.fillRect(bx0 + i * 3, 100, 3, 74);"
+   "de": "      ctx.font = 'bold 26px ' + FONTE; ctx.fillText('CARRINHO ' + c.carrinho, x + 108, 76);\n      var bw0 = mods.length * 2, bx0 = x + Math.floor((l - bw0) / 2);\n      for (i = 0; i < mods.length; i++) if (mods[i] === '1') ctx.fillRect(bx0 + i * 2, 100, 2, 74);",
+   "para": "      ctx.font = 'bold 26px ' + FONTE; ctx.fillText('CARRINHO ' + c.carrinho, x + 108, 76);\n      var bw0 = mods.length * 3, bx0 = x + Math.floor((l - bw0) / 2);\n      for (i = 0; i < mods.length; i++) if (mods[i] === '1') ctx.fillRect(bx0 + i * 3, 100, 3, 74);"
   },
   {
    "nome": "d2 o número da pequena em preto no bloco preto",
@@ -230,8 +230,8 @@
   {
    "nome": "d8 o código escrito some da grande",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "    ctx.fillText(c.codigo, x0 + larg / 2, H - m);\n",
-   "para": ""
+   "de": "    ctx.fillText(c.codigo, x0 + larg / 2, H - m);\n    ctx.restore();\n  }\n\n  /* 10/12 (WMS v143) — A ETIQUETA DA CAIXA MASTER",
+   "para": "    ctx.restore();\n  }\n\n  /* 10/12 (WMS v143) — A ETIQUETA DA CAIXA MASTER"
   },
   {
    "nome": "d9 o número da grande não encolhe",
@@ -242,8 +242,8 @@
   {
    "nome": "d10 o número da grande em preto",
    "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
-   "de": "    ctx.fillRect(m, m, col - m, H - 2 * m);\n    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';",
-   "para": "    ctx.fillRect(m, m, col - m, H - 2 * m);\n    ctx.fillStyle = '#000'; ctx.textAlign = 'center';"
+   "de": "    var col = Math.round(W * 0.36);\n    ctx.fillRect(m, m, col - m, H - 2 * m);\n    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';",
+   "para": "    var col = Math.round(W * 0.36);\n    ctx.fillRect(m, m, col - m, H - 2 * m);\n    ctx.fillStyle = '#000'; ctx.textAlign = 'center';"
   },
   {
    "nome": "h1 a prévia desenha a caixa como endereço",
@@ -254,14 +254,14 @@
   {
    "nome": "h2 o imprimir não trava o botão",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (bt) bt.disabled = true;\n",
-   "para": ""
+   "de": "  if (!it.length) return;\n  if (bt) bt.disabled = true;\n",
+   "para": "  if (!it.length) return;\n"
   },
   {
    "nome": "h3 o botão não volta depois de imprimir",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  finally { if (bt) bt.disabled = false; }\n",
-   "para": "\n"
+   "de": "  catch (e) { msg('msgCar', '⚠️ ' + e.message, 'erro'); }\n  finally { if (bt) bt.disabled = false; }\n",
+   "para": "  catch (e) { msg('msgCar', '⚠️ ' + e.message, 'erro'); }\n\n"
   },
   {
    "nome": "h4 o segundo toque vale depois de 50 s",
@@ -344,14 +344,14 @@
   {
    "nome": "h17 a aba dos carrinhos não abre",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'editar'];",
-   "para": "const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'editar'];"
+   "de": "const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'cxm', 'editar'];",
+   "para": "const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'cxm', 'editar'];"
   },
   {
    "nome": "h18 a prévia mostra todas",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "(it.length > 12 ? ' (prévia das 12 primeiras)' : '')",
-   "para": "(it.length > 99 ? ' (prévia das 12 primeiras)' : '')"
+   "de": "'Carrinho ' + n + ': ' + it.length + (it.length === 1 ? ' etiqueta' : ' etiquetas') + (it.length > 12 ? ' (prévia das 12 primeiras)' : '')",
+   "para": "'Carrinho ' + n + ': ' + it.length + (it.length === 1 ? ' etiqueta' : ' etiquetas') + (it.length > 99 ? ' (prévia das 12 primeiras)' : '')"
   },
   {
    "nome": "h19 o mudar não redesenha a prévia",

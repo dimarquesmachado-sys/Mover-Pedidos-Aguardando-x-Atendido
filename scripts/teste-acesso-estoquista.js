@@ -65,7 +65,11 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 08/12: os 🛒 carrinhos de picking (passo 7a) — o número de cada carrinho, quantas caixas e o nome dele, pra imprimir a
      etiqueta de cada caixa; é o estoquista quem imprime. Nada de produto, preço, pedido nem cliente (cadastrar e tirar, só o
      admin: 403) */
-  '/enderecos-carrinhos']);
+  '/enderecos-carrinhos',
+  /* 10/12 (WMS v143): os códigos das 📦 caixas master (LPN) — os lotes gerados (o número, o primeiro e o último código, quando e
+     quem gerou), pra imprimir de novo a etiqueta que rasgou; é o estoquista quem cola. Nada de produto, preço, pedido nem cliente
+     (gerar, só o admin: 403) */
+  '/enderecos-lpn']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 
@@ -167,6 +171,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
           ['POST', '/enderecos-gerar', { predios: ['A-02'], registrar: true }], ['POST', '/localizacao-definir', { codigo: 'A-02-01-01', sku: 'X', qtd: 1 }], ['POST', '/localizacao-mover', { de: 'A-02-01-01', para: 'A-02-01-02', sku: 'X' }], ['POST', '/galpao-aprovar-aplicar', { skus: ['X'] }],
           ['GET', '/localizacao-caixa-pendentes'], ['POST', '/localizacao-caixa-responder', { codigo: 'A-02-01-01', sku: 'X', master: false }], ['POST', '/localizacao-caixa-nada', { codigo: 'A-02-01-01' }],
           ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }],
+          ['GET', '/enderecos-lpn'], ['POST', '/enderecos-lpn-gerar', { quantas: 1 }], ['POST', '/enderecos-lpn-lote', { numero: 1 }],   /* (10/12, v143: as 📦 caixas master) */
           ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }], ['GET', '/separar-caixas-do-pedido?id=1']]) {   /* (08/12: os 🛒 carrinhos) */
           const x = await pedir(porta, met, pref + r, lg.cookie, corpo);
           let j = null; try { j = JSON.parse(x.corpo); } catch (e) { j = null; }

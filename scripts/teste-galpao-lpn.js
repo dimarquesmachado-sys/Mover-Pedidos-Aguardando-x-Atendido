@@ -1,0 +1,310 @@
+'use strict';
+/* 10/12 — O CÓDIGO DE CADA CAIXA MASTER (LPN, WMS v143 — docs/NORTE-WMS.md). O dono, com um SKU em 4 caixas master de tamanhos
+   diferentes: "deixa eu cadastrar um cód interno nosso de caixa master. assim cadastro, imprimo no padrão 4x2,5cm e o
+   funcionário cola na caixa. ou 10x15cm tb … as duas pra escolher"; "LPN então" (um código por caixa).
+   Prova, com as peças de produção:
+     A  o código (CXM-000123): lê o bipado (minúscula, espaços), recusa o torto, o zero e o que não começa com CXM- (pode ser
+        SKU, EAN, posição ou carrinho); o cadastro: vazio no começo; gerar um lote dá os números seguintes (nunca voltam) e
+        guarda quem e quando; a lista, os mais novos primeiro; os códigos de um lote (imprimir de novo, os mesmos); a caixa
+        bipada já foi gerada ou não; os limites (1 a 300 por vez; a numeração que acaba); arquivo ilegível NÃO vira vazio
+        (recusa e não apaga — senão os números recomeçariam e repetiriam etiqueta colada); não conseguiu gravar → diz, e nada
+        foi gerado
+     B  a etiqueta (o desenho de produção num canvas de mentira) → ZPL → imagem → o zxing lê o CXM- nas duas (a 10×15 girada
+        pro rolo); na 4×2,5 tudo dentro da área útil (x 20…304); o número, "CAIXA MASTER" e o código escritos
+     C  as rotas, nas três empresas (a numeração é UMA do galpão): sem sessão = 401; ver e imprimir de novo, quem está logado;
+        gerar, SÓ o admin (403 pro estoquista e sem a peça souAdmin); 400 no torto; 404 no lote que não existe; 500 no arquivo
+        ilegível; o quadro de gerar só vem na página do admin
+     D  a tela (o script de verdade, DOM de mentira): a lista dos lotes; o 👁️ Ver (12 no máximo); o imprimir de novo manda os
+        códigos do lote em ordem, na impressora do tamanho escolhido (a pequena na 4×2,5); o gerar manda quantas, mostra o lote
+        e imprime; a Zebra que falha não perde o lote (diz pra imprimir de novo); o erro do servidor aparece */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-lpn-'));
+process.env.GALPAO_LPN_FILE = path.join(tmp, 'lpn.json');
+process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json');
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'enderecos.json');
+const LPN = require('../lib/galpao-lpn');
+const E = require('../lib/checkout/painel/etiqueta-endereco');
+const P = require('../lib/galpao-planta');
+const tela = require('../lib/checkout/painel/enderecos');
+const R = require('../lib/checkout/rotas-enderecos');
+const ARQ = process.env.GALPAO_LPN_FILE;
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+
+/* (o zxing, o decodificador do ^GFA e o canvas de mentira: os mesmos de scripts/teste-galpao-carrinhos.js) */
+/* zxing, carregado como o repo carrega (lib/checkout/decodificar-zpl-shopee) */
+function leitor() {
+  const { prepareZXingModule, readBarcodes } = require('zxing-wasm/reader');
+  const base = path.dirname(require.resolve('zxing-wasm/reader'));
+  const wasm = [path.join(base, 'zxing_reader.wasm'), path.join(base, '..', '..', 'reader', 'zxing_reader.wasm'), path.join(base, '..', 'reader', 'zxing_reader.wasm')].find((c) => fs.existsSync(c));
+  const wb = fs.readFileSync(wasm);
+  prepareZXingModule({ overrides: { wasmBinary: wb.buffer.slice(wb.byteOffset, wb.byteOffset + wb.byteLength) }, fireImmediately: true });
+  return async (bits, W, H) => {
+    const rgba = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i++) { const v = bits[i] ? 0 : 255; rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = v; rgba[i * 4 + 3] = 255; }
+    const r = await readBarcodes({ data: rgba, width: W, height: H, colorSpace: 'srgb' }, { formats: ['Code128'], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 16 });
+    return r.map((x) => x.text).sort();
+  };
+}
+/* o ^GFA de volta em pontos (o mesmo decodificador independente do teste dos endereços, pelo manual do ZPL II) */
+function decodificarGFA(zpl) {
+  const m = /\^PW(\d+)\^LL(\d+).*\^GFA,(\d+),(\d+),(\d+),([^^]*)\^FS/.exec(zpl);
+  assert.ok(m, 'ZPL sem ^PW/^LL/^GFA: ' + zpl.slice(0, 80));
+  const W = Number(m[1]), H = Number(m[2]), porLinha = Number(m[5]), dados = m[6], hexLinha = porLinha * 2, linhas = [];
+  let atual = '', cont = 0;
+  const fecha = () => { assert.strictEqual(atual.length, hexLinha); linhas.push(atual); atual = ''; };
+  for (const c of dados) {
+    if (c >= 'G' && c <= 'Y') { cont += c.charCodeAt(0) - 70; continue; }
+    if (c >= 'g' && c <= 'z') { cont += (c.charCodeAt(0) - 102) * 20; continue; }
+    if (c === ',') { atual += '0'.repeat(hexLinha - atual.length); fecha(); continue; }
+    if (c === '!') { atual += 'F'.repeat(hexLinha - atual.length); fecha(); continue; }
+    if (c === ':') { linhas.push(linhas[linhas.length - 1]); continue; }
+    atual += c.repeat(cont || 1); cont = 0;
+    if (atual.length === hexLinha) fecha();
+  }
+  assert.strictEqual(linhas.length, H, 'número de linhas');
+  const bits = new Uint8Array(W * H);
+  linhas.forEach((l, y) => { for (let x = 0; x < W; x++) bits[y * W + x] = (parseInt(l[x >> 2], 16) >> (3 - (x & 3))) & 1; });
+  return { W, H, bits };
+}
+/* canvas de mentira: pinta os retângulos (as barras, o bloco do número) e anota cada texto com a caixa que ele ocupa */
+function canvasFalso(W, H) {
+  const px = new Uint8Array(W * H).fill(255), textos = [];
+  let fonte = 10;
+  const c = {
+    fillStyle: '#000', textAlign: 'left', textBaseline: 'alphabetic', textos,
+    set font(f) { const m = /(\d+)px/.exec(f); fonte = m ? Number(m[1]) : 10; }, get font() { return fonte + 'px x'; },
+    save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {},
+    measureText(t) { return { width: String(t).length * fonte * 0.62 }; },
+    fillText(t, x, y) { const w = this.measureText(t).width, x0 = this.textAlign === 'center' ? x - w / 2 : (this.textAlign === 'right' ? x - w : x);
+      textos.push({ t: String(t), x0: Math.round(x0), x1: Math.round(x0 + w), y: Math.round(y), px: fonte, cor: this.fillStyle }); },
+    fillRect(x, y, w, h) {
+      const v = /^#(fff|ffffff)$/i.test(this.fillStyle) ? 255 : 0;
+      for (let yy = Math.max(0, Math.floor(y)); yy < Math.min(H, Math.floor(y + h)); yy++)
+        for (let xx = Math.max(0, Math.floor(x)); xx < Math.min(W, Math.floor(x + w)); xx++) px[yy * W + xx] = v;
+    },
+    getImageData(x, y, w, h) { const d = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = px[i]; d[i * 4 + 3] = 255; } return { data: d }; },
+    px,
+  };
+  return c;
+}
+
+class El {
+  constructor(id) { this.id = id; this.textContent = ''; this._html = ''; this.filhos = []; this.className = ''; this.value = ''; this.disabled = false; this.checked = false; this.hidden = false;
+    this.attrs = {}; this.ouvintes = {}; this.dataset = {}; this.style = {}; this.firstChild = { nodeValue: '' }; }
+  set innerHTML(v) { this._html = String(v); this.filhos = []; }
+  get innerHTML() { return this._html; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return this.attrs[k]; }
+  addEventListener(t, fn) { this.ouvintes[t] = fn; }
+  appendChild(c) { this.filhos.push(c); return c; }
+  scrollIntoView() {}
+  getContext() { return this.ctx || (this.ctx = {}); }
+  click() {}
+  remove() {}
+}
+const MARCA = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+function montar(o) {
+  const opc = o || {}, els = {}, pedidos = [], impressos = [], destinos = [];
+  const html = tela.renderizar(MARCA, { admin: !!opc.admin });
+  const el = (id) => els[id] || (els[id] = new El(id));
+  for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos'], ['fCarTam', '10x15'], ['fCxmTam', '10x15']]) el(id).value = v;
+  if (opc.admin) el('cxmQuantas').value = '10';
+  const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => '' });
+  const rotas = Object.assign({
+    '/enderecos-planta': () => [200, { ok: true, ruas: P.ruas(), totais: P.totais() }],
+    '/enderecos-lista': () => [200, { ok: true, enderecos: [] }],
+    '/qz-cert': () => [200, ''],
+    '/enderecos-carrinhos': () => [200, { ok: true, carrinhos: [] }],
+    '/enderecos-lpn': () => [200, LPN.listar()],
+    '/enderecos-lpn-gerar': (p) => { const r = LPN.gerar(Object.assign({}, p.corpo, { quem: 'diego', agora: Date.parse('2026-12-10T15:00:00Z') })); return [r.ok ? 200 : 400, r]; },
+    '/enderecos-lpn-lote': (p) => { const r = LPN.lote(p.corpo); return [r.ok ? 200 : r.st || 400, r]; },
+  }, opc.rotas);
+  const fetch = async (url, op) => {
+    const caminho = String(url).replace(/^\/[a-z-]+/, '').replace(/\?.*/, '');
+    const pedido = { caminho, corpo: op && op.body ? JSON.parse(op.body) : null };
+    pedidos.push(pedido);
+    const r = (rotas[caminho] || (() => [404, { ok: false, erro: 'sem rota ' + caminho }]))(pedido);
+    return resposta(r[0], r[1]);
+  };
+  /* o desenho deixa no "canvas" qual etiqueta foi; o ZPL carrega isso — dá pra ler, na impressão, o que saiu e em que ordem */
+  const Ef = Object.assign({}, E, {
+    TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
+    desenhar: (ctx, it, tam) => { ctx.rotulo = 'endereco:' + tam + ':' + it.codigo; }, desenharCaixa: (ctx, it, tam) => { ctx.rotulo = 'caixa:' + tam + ':' + it.codigo; },
+    desenharLpn: (ctx, it, tam) => { ctx.rotulo = 'lpn:' + tam + ':' + it.codigo + '/' + it.numero; },
+    zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + '^XZ',
+  });
+  const qz = {
+    api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
+    websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => ['Zebra ZD220', 'Pequena'] },
+    configs: { create: (p) => ({ p }) },
+    print: async (cfg, d) => { if (opc.falhaQZ) throw new Error('a impressora não respondeu'); impressos.push(d[0].data); destinos.push(cfg.p); },
+  };
+  const guardado = Object.assign({ gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Pequena' }, opc.guardado);
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const document = { getElementById: (id) => (ids.has(id) ? el(id) : null), createElement: (t) => new El(t), querySelector: () => null, querySelectorAll: () => [], body: new El('body') };
+  const caixa = { document, fetch, EtiquetaEndereco: Ef, qz, console, innerWidth: 1280,
+    localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, addEventListener() {},
+    prompt: () => null, alert() {}, Blob: global.Blob, Response: global.Response, CompressionStream: global.CompressionStream,
+    URL: { createObjectURL: () => 'blob:1', revokeObjectURL() {} }, Date,
+    setTimeout: (f, ms) => { if (!ms) setImmediate(f); return 0; } };
+  caixa.window = caixa;
+  vm.createContext(caixa);
+  const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  vm.runInContext(blocos.find((b) => b.includes('raiz.MapaGalpao = api')), caixa);
+  vm.runInContext(blocos.find((b) => b.includes('raiz.PdfEtiquetas = api')), caixa);
+  vm.runInContext(blocos.find((b) => b.includes("const MOD = '")), caixa);
+  const saiu = () => impressos.flatMap((z, i) => z.split('\n').map((x) => [destinos[i], x.replace(/^\^XA|\^XZ$/g, '')]));
+  const legendas = () => el('previaCxm').filhos.map((f) => f.filhos[1].textContent);
+  return { caixa, el, pedidos, saiu, legendas, html, guardado };
+}
+const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+/* as linhas da lista de lotes, como se lê: "📦 Lote 2 · CXM-000004 a CXM-000005 · 2 etiquetas" */
+const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<\/b>((?:(?!<\/span><small)[\s\S])*)<\/span><small/g)].map((m) => m[1] + m[2].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '));
+
+(async () => {
+  /* ═══ A ═══ o código e o cadastro */
+  assert.deepStrictEqual([LPN.ler('CXM-000123'), LPN.ler(' cxm-000123 '), LPN.ler('CXM-999999')], [{ numero: 123, codigo: 'CXM-000123' }, { numero: 123, codigo: 'CXM-000123' }, { numero: 999999, codigo: 'CXM-999999' }]);
+  for (const ruim of ['000123', '123456', 'CXM-123', 'CXM-0000123', 'CXM-000000', 'CXM000123', 'CXM-00012A', 'CAR-1-07', 'LOC-A-01-01-01', '7891234567895', 'CXM-', '', null, undefined])
+    assert.strictEqual(LPN.ler(ruim), null, 'não é caixa master: ' + ruim);
+  assert.deepStrictEqual(LPN.listar(), { ok: true, ultimo: 0, lotes: [] }, 'sem arquivo: nenhum lote (não é erro)');
+  let g = LPN.gerar({ quantas: 3, quem: 'diego', agora: Date.parse('2026-12-10T12:00:00Z') });
+  assert.deepStrictEqual(g, { ok: true, lote: { numero: 1, de: 'CXM-000001', ate: 'CXM-000003', quantas: 3, em: '2026-12-10T12:00:00.000Z', por: 'diego' }, codigos: ['CXM-000001', 'CXM-000002', 'CXM-000003'] });
+  g = LPN.gerar({ quantas: '2', quem: 'diego', agora: Date.parse('2026-12-10T13:00:00Z') });
+  assert.deepStrictEqual([g.lote.numero, g.codigos], [2, ['CXM-000004', 'CXM-000005']], 'o lote novo continua do último');
+  assert.deepStrictEqual(LPN.listar().lotes.map((l) => [l.numero, l.de, l.ate, l.quantas]), [[2, 'CXM-000004', 'CXM-000005', 2], [1, 'CXM-000001', 'CXM-000003', 3]], 'os mais novos primeiro');
+  assert.deepStrictEqual(LPN.lote({ numero: 1 }), { ok: true, lote: LPN.listar().lotes[1], codigos: ['CXM-000001', 'CXM-000002', 'CXM-000003'] }, 'imprimir de novo: os mesmos códigos');
+  assert.deepStrictEqual([LPN.lote({ numero: 9 }), LPN.lote({ numero: 0 }).ok, LPN.lote({}).ok], [{ ok: false, st: 404, erro: 'o lote 9 não existe' }, false, false]);
+  assert.deepStrictEqual([LPN.buscar('cxm-000005'), LPN.buscar('CXM-000006'), LPN.buscar('ABC-1').ok],
+    [{ ok: true, caixa: { numero: 5, codigo: 'CXM-000005' } }, { ok: true, caixa: null, erro: 'CXM-000006 ainda não foi gerada' }, false], 'a caixa bipada: gerada ou não');
+  /* os limites: nada muda */
+  const antes = fs.readFileSync(ARQ, 'utf8');
+  for (const q of [0, -1, 301, 2.5, 'abc', '', null, undefined, {}]) assert.deepStrictEqual(LPN.gerar({ quantas: q, quem: 'diego' }), { ok: false, erro: 'quantas etiquetas: de 1 a 300 de uma vez' }, 'quantas ' + q);
+  assert.strictEqual(fs.readFileSync(ARQ, 'utf8'), antes, 'o recusado não mudou o cadastro');
+  assert.strictEqual(LPN.gerar({ quantas: 300, quem: 'diego' }).codigos.length, 300, '300 de uma vez');
+  /* a numeração que acaba (999999): não passa, e o que cabe sai */
+  { const d = JSON.parse(fs.readFileSync(ARQ, 'utf8')); d.ultimo = 999998; fs.writeFileSync(ARQ, JSON.stringify(d));
+    assert.deepStrictEqual(LPN.gerar({ quantas: 2 }), { ok: false, erro: 'a numeração das caixas master acabou (CXM-999999)' });
+    assert.deepStrictEqual(LPN.gerar({ quantas: 1 }).codigos, ['CXM-999999']);
+    fs.writeFileSync(ARQ, antes); }
+  /* arquivo ilegível NÃO é cadastro vazio: senão a numeração recomeçava e repetia etiqueta colada */
+  for (const torto of ['{ quebrado', '{"lotes":[]}', '{"ultimo":-1,"lotes":[]}', '{"ultimo":3}', 'null']) {
+    fs.writeFileSync(ARQ, torto);
+    assert.deepStrictEqual([LPN.listar(), LPN.gerar({ quantas: 1 }), LPN.lote({ numero: 1 }).erro, LPN.buscar('CXM-000001').erro],
+      [{ ok: false, erro: 'não consegui ler o cadastro das caixas master' }, { ok: false, erro: 'não consegui ler o cadastro das caixas master — nenhum código foi gerado' },
+        'não consegui ler o cadastro das caixas master', 'não consegui ler o cadastro das caixas master'], 'ilegível: ' + torto);
+    assert.strictEqual(fs.readFileSync(ARQ, 'utf8'), torto, 'e não apagou: ' + torto);
+  }
+  fs.writeFileSync(ARQ, antes);
+  /* não conseguiu gravar (a pasta virou arquivo): diz, e nada foi gerado */
+  { const certo = process.env.GALPAO_LPN_FILE, bloqueio = path.join(tmp, 'bloqueio');
+    fs.writeFileSync(bloqueio, 'x'); process.env.GALPAO_LPN_FILE = path.join(bloqueio, 'lpn.json');
+    assert.deepStrictEqual(LPN.gerar({ quantas: 1 }), { ok: false, erro: 'não consegui gravar o cadastro das caixas master — nenhum código foi gerado' });
+    process.env.GALPAO_LPN_FILE = certo; }
+  assert.strictEqual(fs.readFileSync(ARQ, 'utf8'), antes);
+
+  /* ═══ B ═══ a etiqueta, impressa e lida de volta */
+  const ler = leitor();
+  for (const tam of ['10x15', '4x2.5']) {
+    const T = E.TAMANHOS[tam], ctx = canvasFalso(T.W, T.H), quem = tam + ': ';
+    E.desenharLpn(ctx, { numero: 123, codigo: 'CXM-000123' }, tam);
+    const z = E.zplDoCanvas(ctx, tam), d = decodificarGFA(z);
+    assert.deepStrictEqual(await ler(d.bits, d.W, d.H), ['CXM-000123'], quem + 'o leitor lê o código');
+    const tx = ctx.textos.map((t) => t.t);
+    assert.ok(['123', 'CAIXA', 'MASTER', 'CXM-000123'].every((t) => tx.includes(t)), quem + 'o número, "CAIXA MASTER" e o código escritos: ' + JSON.stringify(tx));
+    for (const t of ctx.textos) assert.ok(t.x0 >= 0 && t.x1 <= T.W && t.y > 0 && t.y <= T.H, quem + 'texto fora da etiqueta: ' + JSON.stringify(t));
+    if (tam === '4x2.5') {
+      let minX = T.W, maxX = -1;
+      for (let y = 0; y < T.H; y++) for (let x = 0; x < T.W; x++) if (d.bits[y * T.W + x]) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+      assert.ok(minX >= 20 && maxX < 304, quem + 'pintou fora da área útil: ' + minX + '…' + maxX);
+      for (const t of ctx.textos) assert.ok(t.x0 >= 20 && t.x1 <= 304, quem + 'texto fora da área útil: ' + JSON.stringify(t));
+    }
+  }
+  /* o número grande (6 dígitos) cabe no bloco */
+  { const ctx = canvasFalso(320, 200); E.desenharLpn(ctx, { numero: 999999, codigo: 'CXM-999999' }, '4x2.5');
+    const d = decodificarGFA(E.zplDoCanvas(ctx, '4x2.5')), n = ctx.textos.find((t) => t.t === '999999');
+    assert.ok(n && n.x0 >= 20 && n.x1 <= 150, 'o número de 6 dígitos dentro do bloco: ' + JSON.stringify(n));
+    assert.deepStrictEqual(await ler(d.bits, d.W, d.H), ['CXM-999999']); }
+
+  /* ═══ C ═══ as rotas, nas três empresas — a numeração é UMA do galpão */
+  let esperado = LPN.listar().ultimo;
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    const marca = require(path.join(raiz, pasta, 'painel-marca.js'));
+    const prefixo = '/' + pasta;
+    const criar = (extra) => R.criar(Object.assign({ prefixo, marca, readBody: async (req) => { if (req.corpo === 'torto') throw new Error('json'); return req.corpo; }, validarSessao: (c) => (c ? { nome: c } : null),
+      json: (res, st, o) => { res.st = st; res.o = JSON.parse(JSON.stringify(o)); }, agora: () => Date.parse('2026-12-10T12:00:00Z') }, extra));
+    const comAdmin = criar({ souAdmin: (n) => n === 'diego' }), semPeca = criar({});
+    const chama = async (h, method, caminho, cookie, corpo) => {
+      const res = { writeHead(st, hd) { this.st = st; this.h = hd; }, end(b) { this.corpo = b; } };
+      const tratou = await h({ headers: { cookie }, corpo }, res, new URL('http://x' + prefixo + caminho), method);
+      return Object.assign(res, { tratou });
+    };
+    const q = pasta + ': ';
+    let x = await chama(comAdmin, 'GET', '/enderecos-lpn', null);
+    assert.deepStrictEqual([x.tratou, x.st], [true, 401], q + 'sem sessão');
+    x = await chama(comAdmin, 'GET', '/enderecos-lpn', 'joao');
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.ultimo], [200, true, esperado], q + 'o estoquista vê os lotes');
+    for (const [h, quem, porque] of [[comAdmin, 'joao', 'o estoquista'], [semPeca, 'diego', 'sem a peça souAdmin, ninguém']]) {
+      x = await chama(h, 'POST', '/enderecos-lpn-gerar', quem, { quantas: 5 });
+      assert.deepStrictEqual([x.st, x.o], [403, { ok: false, erro: 'só o admin gera códigos de caixa master' }], q + porque);
+    }
+    assert.strictEqual(LPN.listar().ultimo, esperado, q + 'o 403 não gerou nada');
+    x = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', 'diego', { quantas: 2 });
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.codigos, x.o.lote.por, x.o.lote.em, 'st' in x.o], [200, true, [LPN.codigo(esperado + 1), LPN.codigo(esperado + 2)], 'diego', '2026-12-10T12:00:00.000Z', false], q + 'o admin gera — continuando a numeração do galpão');
+    esperado += 2;
+    const n = x.o.lote.numero;
+    x = await chama(semPeca, 'POST', '/enderecos-lpn-lote', 'joao', { numero: n });
+    assert.deepStrictEqual([x.st, x.o.codigos], [200, [LPN.codigo(esperado - 1), LPN.codigo(esperado)]], q + 'imprimir de novo: quem está logado');
+    x = await chama(comAdmin, 'POST', '/enderecos-lpn-lote', 'joao', { numero: 99999 });
+    assert.deepStrictEqual([x.st, x.o], [404, { ok: false, erro: 'o lote 99999 não existe' }], q + 'lote que não existe');
+    x = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', 'diego', { quantas: 0 });
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'quantas etiquetas: de 1 a 300 de uma vez'], q + 'quantas torto');
+    x = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', 'diego', 'torto');
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'corpo inválido'], q + 'corpo torto');
+    const bom = fs.readFileSync(ARQ, 'utf8'); fs.writeFileSync(ARQ, '{ quebrado');
+    x = await chama(comAdmin, 'GET', '/enderecos-lpn', 'joao'); const y = await chama(comAdmin, 'POST', '/enderecos-lpn-gerar', 'diego', { quantas: 1 });
+    assert.deepStrictEqual([x.st, y.st, fs.readFileSync(ARQ, 'utf8')], [500, 500, '{ quebrado'], q + 'ilegível: 500, e não apaga');
+    fs.writeFileSync(ARQ, bom);
+    /* o quadro de gerar só na página do admin */
+    const adm = tela.renderizar(marca, { admin: true }), est = tela.renderizar(marca, { admin: false });
+    assert.deepStrictEqual([adm.includes('id="cxmQuantas"'), adm.includes('onclick="cxmGerar(this)"'), est.includes('id="cxmQuantas"'), est.includes('cxmGerar(this)'), est.includes('data-painel="cxm"'), est.includes('data-aba="cxm"')],
+      [true, true, false, false, true, true], q + 'a aba é de todos; gerar, só na do admin');
+  }
+
+  /* ═══ D ═══ a tela */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  LPN.gerar({ quantas: 14, quem: 'diego', agora: Date.parse('2026-12-10T12:00:00Z') }); LPN.gerar({ quantas: 1, quem: 'ana', agora: Date.parse('2026-12-10T13:00:00Z') });
+  { const t = montar(); await folga();
+    assert.deepStrictEqual(linhas(t), ['📦 Lote 2 · CXM-000015 · 1 etiqueta', '📦 Lote 1 · CXM-000001 a CXM-000014 · 14 etiquetas'], 'a lista dos lotes, o mais novo em cima');
+    assert.ok(t.el('cxmLista').innerHTML.includes(' · por ana</small>') && t.el('cxmLista').innerHTML.includes('quem gera é o admin') === false, 'quem gerou');
+    assert.ok(t.el('cxmLista').innerHTML.includes('<span style="white-space:nowrap">CXM-000001</span> a <span style="white-space:nowrap">CXM-000014</span>'), 'o código não quebra no meio da linha (no celular)');
+    assert.ok(/\n  @media \(max-width:600px\)\{\n(?:    [^\n]*\n)*    \.modos \[data-aba="cxm"\]\{display:none\}/.test(t.html), 'a aba 📦 é do notebook: no celular a linha de abas não tem lugar pra mais uma');
+    await t.caixa.cxmVer(1);
+    assert.deepStrictEqual([t.legendas().length, t.legendas()[0], t.legendas()[11], t.el('msgCxm').textContent], [12, 'CXM-000001', 'CXM-000012', 'Lote 1: 14 etiquetas (prévia das 12 primeiras)'], 'o 👁️ Ver: 12 no máximo');
+    const bt = { disabled: false }, vai = t.caixa.cxmImprimir(1, bt);
+    assert.strictEqual(bt.disabled, true, 'trava o botão enquanto imprime'); await vai;
+    assert.deepStrictEqual([t.saiu().length, t.saiu()[0], t.saiu()[13], bt.disabled, t.el('msgCxm').textContent],
+      [14, ['Zebra ZD220', 'lpn:10x15:CXM-000001/1'], ['Zebra ZD220', 'lpn:10x15:CXM-000014/14'], false, '✅ 14 enviada(s) pra Zebra — lote 1'], 'o imprimir de novo: os 14, em ordem, na Zebra das grandes');
+    t.el('fCxmTam').value = '4x2.5'; await t.caixa.cxmImprimir(2, null);
+    assert.deepStrictEqual(t.saiu()[14], ['Pequena', 'lpn:4x2.5:CXM-000015/15'], 'a 4×2,5 sai na impressora da etiqueta pequena');
+    assert.strictEqual(t.caixa.document.getElementById('cxmQuantas'), null, 'o estoquista não tem o gerar'); }
+  { const t = montar({ admin: true }); await folga();
+    t.el('cxmQuantas').value = '3'; const bt = { disabled: false };
+    await t.caixa.cxmGerar(bt);
+    assert.deepStrictEqual([t.pedidos.find((p) => p.caminho === '/enderecos-lpn-gerar').corpo, t.el('msgCxmAdmin').textContent, linhas(t)[0], t.legendas(), t.saiu().map((s) => s[1]), t.el('msgCxm').textContent, bt.disabled],
+      [{ quantas: 3 }, '✅ lote 3 gerado: CXM-000016 a CXM-000018', '📦 Lote 3 · CXM-000016 a CXM-000018 · 3 etiquetas', ['CXM-000016', 'CXM-000017', 'CXM-000018'],
+        ['lpn:10x15:CXM-000016/16', 'lpn:10x15:CXM-000017/17', 'lpn:10x15:CXM-000018/18'], '✅ 3 enviada(s) pra Zebra — lote 3 (CXM-000016 a CXM-000018)', false], 'o gerar: manda quantas, mostra o lote e imprime');
+    t.el('cxmQuantas').value = '0'; await t.caixa.cxmGerar(bt);
+    assert.deepStrictEqual([t.el('msgCxmAdmin').textContent, LPN.listar().ultimo, bt.disabled], ['⚠️ quantas etiquetas: de 1 a 300 de uma vez', 18, false], 'o erro do servidor aparece (e nada gerado)'); }
+  { const t = montar({ admin: true, falhaQZ: true }); await folga();
+    t.el('cxmQuantas').value = '1'; await t.caixa.cxmGerar({ disabled: false });
+    assert.deepStrictEqual([LPN.listar().ultimo, t.el('msgCxm').textContent], [19, '⚠️ o lote 4 foi gerado, mas não imprimiu: a impressora não respondeu — use "Imprimir de novo" no lote'], 'a Zebra falhou: o lote fica, e a tela diz pra imprimir de novo'); }
+
+  _fim = true;
+  console.log('ok — o código de cada caixa master (LPN): o cadastro, a etiqueta lida de volta, as rotas nas três empresas e a tela');
+})().catch((e) => { console.error(e); process.exit(1); });

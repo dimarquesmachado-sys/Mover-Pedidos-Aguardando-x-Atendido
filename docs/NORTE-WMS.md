@@ -135,6 +135,22 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   checkout nada mudou (sem a pequena, continua na Zebra das grandes). E o número embaixo das barras "um pouco maior … e
   levemente mais espaçado": o EAN em 20×24 pontos (era 17×17), com as barras 4 pontos mais baixas pra caber — a mesma
   etiqueta no Mapeamento e no painel.
+- **O código de cada caixa master (LPN)** (10/12, v143 — a 1ª parte). Um SKU com 4 caixas master de tamanhos diferentes: na
+  mesma posição, a posição guarda UMA medida e um "peças por caixa", e na hora de tirar uma o sistema não sabe qual saiu. O dono:
+  "não vai saber qual pegou … se tivesse um cód nelas, blz"; "deixa eu cadastrar um cód interno nosso de caixa master. assim
+  cadastro, imprimo no padrão 4x2,5cm e o funcionário cola na caixa. ou 10x15cm tb … as duas pra escolher. aí atribui a caixa
+  master a 1 tipo de SKU, várias caixas master, e ele vai lançando as medidas, o código da caixa master e a qtdade no sistema";
+  e, entre um código por caixa e um por tipo de caixa: "LPN então" (um por caixa). E: "e se eu tiver 10 caixas mãe com mesma
+  medida igual? Esse LPN tem q funcionar só pra qdo tiver caixas master diferente" — **o código é a EXCEÇÃO**: as caixas iguais
+  seguem como hoje (o Sim, as peças por caixa e a medida, uma vez na posição, sem etiqueta); só a caixa de tamanho diferente
+  ganha o código. Enquanto não chega, a regra do galpão: cada tamanho de caixa numa posição.
+  - (1ª parte, v143) **gerar e imprimir**: no 🏷️ Endereços, a aba 📦 Caixas master — o admin diz quantas (até 300), os números
+    seguem o último (CXM-000001, CXM-000002…; nenhum volta: a etiqueta colada não vale pra outra caixa) e já saem na Zebra
+    (10×15 ou 4×2,5, na pequena); os lotes ficam na lista pra ver e imprimir de novo (quem está logado). UMA numeração pro
+    galpão (lib/galpao-lpn, como os carrinhos). A caixa nasce em branco.
+  - (2ª parte) **a caixa entra no estoque**: no 📍 Mapeamento, bipou a caixa — na 1ª vez, o SKU, as peças e a medida dela; depois
+    a posição. Cada caixa sabe o que tem e onde está.
+  - (3ª parte) **separar, abrir e mover pela caixa**: bipou a caixa, sai exatamente ela (com as peças e a medida dela).
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
