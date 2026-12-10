@@ -1,0 +1,264 @@
+{
+ "origem": "A medida da caixa master (09/12 — o passo 5 do WMS, v138); o dono: \"1x por produto, questao da cxa master. Qdo responde sim. Nao deixar pra depois\"; \"pode ter caixa master em tamanhos diferentes. Será q é bom mostrar as medidas?\"",
+ "_nota": "a medida que vale (a mesma na tela e no servidor); o Sim guarda a da posição e a última conhecida; a separação, a entrada, o Mover e a caixa aberta; o Desfazer e o pendente; a rota pede a medida no Sim (a daqui e a da vizinha); as telas: o Mapeamento (card e Total) e o Caixa master pendente",
+ "testes": [
+  "scripts/teste-galpao-caixa-medida.js",
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-caixa-pendente.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a medida aceita duas casas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!/^\\d{1,3}(\\.\\d)?$/.test(s)) return null;",
+   "para": "    if (!/^\\d{1,3}(\\.\\d{1,2})?$/.test(s)) return null;"
+  },
+  {
+   "nome": "m2 a medida zero vale",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    return n > 0 && n <= MAX_MEDIDA_CM ? n : null;",
+   "para": "    return n >= 0 && n <= MAX_MEDIDA_CM ? n : null;"
+  },
+  {
+   "nome": "m3 falta uma das três e vale",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  return l != null && a != null && p != null ? { l, a, p } : null;",
+   "para": "  return l != null && a != null ? { l, a, p } : null;"
+  },
+  {
+   "nome": "m4 a medida torta passa calada na contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (resp === true && o.medida != null && !med) return { ok: false, erro: 'medida da caixa master inválida",
+   "para": "    if (false) return { ok: false, erro: 'medida da caixa master inválida"
+  },
+  {
+   "nome": "m5 a posição sem a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", med ? { medida: med } : {}) : resp === false ? { master: false } : {},",
+   "para": ") : resp === false ? { master: false } : {},"
+  },
+  {
+   "nome": "m6 a última conhecida sem a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "pc ? { n: pc } : {}, med ? { medida: med } : {}, { em: quando",
+   "para": "pc ? { n: pc } : {}, { em: quando"
+  },
+  {
+   "nome": "m7 a separação perde a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "qtd: sobra, acima: undefined, produto: undefined, master: resp, por_caixa: resp === true ? pcIt : undefined, medida: resp === true ? it.medida : undefined",
+   "para": "qtd: sobra, acima: undefined, produto: undefined, master: resp, por_caixa: resp === true ? pcIt : undefined"
+  },
+  {
+   "nome": "m8 a entrada perde a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "qtd: total, acima: undefined, envio: undefined, master: resp, por_caixa: resp === true ? pcIt : undefined, medida: resp === true ? it.medida : undefined",
+   "para": "qtd: total, acima: undefined, envio: undefined, master: resp, por_caixa: resp === true ? pcIt : undefined"
+  },
+  {
+   "nome": "m9 o Mover troca a medida do que tinha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {})",
+   "para": "marcaMaster(origem)"
+  },
+  {
+   "nome": "m10 o Mover e o onde está sem a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", it.medida ? { medida: copia(it.medida) } : {}) : {});",
+   "para": ") : {});"
+  },
+  {
+   "nome": "m11 a origem com caixa aberta fica com a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "delete d.itens[de][k].por_caixa; delete d.itens[de][k].medida; }",
+   "para": "delete d.itens[de][k].por_caixa; }"
+  },
+  {
+   "nome": "m12 a caixa fechada na hora volta sem a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ master: true, por_caixa: pcNovo }, d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});",
+   "para": "{ master: true, por_caixa: pcNovo });"
+  },
+  {
+   "nome": "m13 o todas apaga a medida conhecida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "d.caixas[k] = Object.assign({}, d.caixas[k] && d.caixas[k].medida ? { medida: d.caixas[k].medida } : {}, { n: pcNovo, em: quando, quem });",
+   "para": "d.caixas[k] = { n: pcNovo, em: quando, quem };"
+  },
+  {
+   "nome": "m14 a última conhecida não sai",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return Object.assign({ ok: true, sku: k, por_caixa: (d.caixas[k] && d.caixas[k].n) || null }, d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});",
+   "para": "return Object.assign({ ok: true, sku: k, por_caixa: (d.caixas[k] && d.caixas[k].n) || null });"
+  },
+  {
+   "nome": "m15 o pendente sem a última conhecida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "id: it.id || null, por_caixa: (d.caixas[k] && d.caixas[k].n) || null }, d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {}));",
+   "para": "id: it.id || null, por_caixa: (d.caixas[k] && d.caixas[k].n) || null }));"
+  },
+  {
+   "nome": "m16 a resposta torta passa calada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.master === true && o.medida != null && !med) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "m17 a resposta não guarda na posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (med) it.medida = med;\n",
+   "para": ""
+  },
+  {
+   "nome": "m18 a resposta não guarda na última conhecida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "d.caixas[k] = Object.assign({}, d.caixas[k], { n: pc }, med ? { medida: med } : {}, {",
+   "para": "d.caixas[k] = Object.assign({}, d.caixas[k], { n: pc }, {"
+  },
+  {
+   "nome": "r1 o Sim sem a medida passa na contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (body.master === true && Number(body.qtd) > 0 && !medidaValida(body.medida)) { json(res, 400, faltaMedida()); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "r2 o Sim sem a medida passa no pendente",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (p === prefixo + '/localizacao-caixa-responder' && body.master === true && !medidaValida(body.medida)) { json(res, 400, faltaMedida()); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "r3 a medida não chega na contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "por_caixa: body.por_caixa, medida: body.medida }",
+   "para": "por_caixa: body.por_caixa }"
+  },
+  {
+   "nome": "r4 a medida não chega na resposta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "por_caixa: body.por_caixa, medida: body.medida, quem, agora: agora() });",
+   "para": "por_caixa: body.por_caixa, quem, agora: agora() });"
+  },
+  {
+   "nome": "r5 o produto sem a última medida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", cx.ok && cx.medida ? { medida_caixa: cx.medida } : {}));",
+   "para": "));"
+  },
+  {
+   "nome": "h1 o card sem a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') + '</div>'",
+   "para": "porCaixaHtml('fPorCaixa') + '</div>'"
+  },
+  {
+   "nome": "h2 o Total sem a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaHtml() + MedidaCaixa.html() +",
+   "para": "porCaixaHtml() +"
+  },
+  {
+   "nome": "h3 o lançar não pede a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (master && !(pc && md)) return;\n  await umEnvio",
+   "para": "  if (master && !pc) return;\n  await umEnvio"
+  },
+  {
+   "nome": "h4 o Total não pede a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (master && !(pc && md)) return;\n  /* (03/12)",
+   "para": "  if (master && !pc) return;\n  /* (03/12)"
+  },
+  {
+   "nome": "h5 a medida não vai no lançar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {})",
+   "para": "porCaixa ? { por_caixa: porCaixa } : {})"
+  },
+  {
+   "nome": "h6 a medida não vai no Total",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ master: true, por_caixa: pc, medida: md }",
+   "para": "{ master: true, por_caixa: pc }"
+  },
+  {
+   "nome": "h7 não vem a da posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "campo.value = conhecida ? String(conhecida) : ''; MedidaCaixa.preencher(med, medConhecida);",
+   "para": "campo.value = conhecida ? String(conhecida) : '';"
+  },
+  {
+   "nome": "h8 não vem a última conhecida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "MedidaCaixa.preencher(med, j.medida_caixa); if (j.por_caixa",
+   "para": "if (j.por_caixa"
+  },
+  {
+   "nome": "h9 a medida não aparece com o Sim",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (med) med.hidden = !caixa.checked;",
+   "para": ""
+  },
+  {
+   "nome": "h10 o selo sem a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "+ (x.medida ? '<span class=\"tag-master\" title=\"a medida da caixa master\">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '')",
+   "para": ""
+  },
+  {
+   "nome": "p1 o Sim do pendente sem os campos",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "+ MedidaCaixa.html().replace(' hidden>', '>') +",
+   "para": "+"
+  },
+  {
+   "nome": "p2 o pendente não pede a medida",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (!md) return;\n  }",
+   "para": "  }"
+  },
+  {
+   "nome": "p3 a medida não vai no pendente",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "master ? { por_caixa: pc, medida: md } : {}",
+   "para": "master ? { por_caixa: pc } : {}"
+  },
+  {
+   "nome": "p4 o pendente não traz a última conhecida",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "MedidaCaixa.preencher(document.querySelector('.sim .med-caixa'), x && x.medida); ",
+   "para": ""
+  },
+  {
+   "nome": "c1 a tela aceita duas casas",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "var n = /^\\d{1,3}(\\.\\d)?$/.test(s) ? Number(s) : NaN;",
+   "para": "var n = /^\\d{1,3}(\\.\\d{1,2})?$/.test(s) ? Number(s) : NaN;"
+  },
+  {
+   "nome": "c2 preencher apaga o digitado",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "if (x && !String(x.value || '').trim() && m[c[0]] != null)",
+   "para": "if (x && m[c[0]] != null)"
+  },
+  {
+   "nome": "c3 o ponto na tela",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "function num(v) { return String(v).replace('.', ','); }",
+   "para": "function num(v) { return String(v); }"
+  },
+  {
+   "nome": "c4 pedir sem o foco",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "    if (r.campo && typeof r.campo.focus === 'function') r.campo.focus();\n",
+   "para": ""
+  },
+  {
+   "nome": "c5 os campos à vista sem o Sim",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "' title=\"a medida da caixa master, em cm\" hidden>📏 caixa em cm <span class=\"cx-tres\">'",
+   "para": "' title=\"a medida da caixa master, em cm\">📏 caixa em cm <span class=\"cx-tres\">'"
+  }
+ ]
+}

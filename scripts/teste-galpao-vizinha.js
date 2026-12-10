@@ -637,24 +637,34 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
 
   /* 05/12 — 📦 CAIXA MASTER FECHADA pela rota: `master: true` (só true) chega na contagem — a daqui e a da vizinha */
   { const item = (emp, end, sku) => (readJson(path.join(emp.dir, 'galpao-estoque.json'), { itens: {} }).itens[end] || {})[sku];
-    let r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: true });
-    assert.deepStrictEqual([r.st, r.corpo.item.master, item(gira, 'A-01-01-02', 'MST-1').master], [200, true, true], 'a daqui');
+    /* 09/12 (passo 5, v138) — 📏 o Sim leva a medida da caixa: sem ela (ou torta), 400 e nada muda — a daqui e a da vizinha */
+    const M = { l: '40', a: '30,5', p: 20 };
+    const antesM = [readJson(path.join(gira.dir, 'galpao-estoque.json'), {}), readJson(path.join(good.dir, 'galpao-estoque.json'), {})];
+    for (const [corpo, quem] of [[{ codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: true }, 'sem a medida'], [{ codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: true, medida: { l: 40, a: 0, p: 20 } }, 'a medida torta'],
+      [{ codigo: 'A-01-01-02', sku: 'MST-G', qtd: 4, master: true, empresa: 'good' }, 'a da vizinha sem a medida']]) {
+      const x = await gira.pedir('POST', '/localizacao-definir', corpo);
+      assert.deepStrictEqual([x.st, x.corpo.falta_medida, x.corpo.erro], [400, true, 'falta a medida da 📦 caixa master: largura × altura × profundidade, em cm'], quem);
+    }
+    assert.deepStrictEqual([readJson(path.join(gira.dir, 'galpao-estoque.json'), {}), readJson(path.join(good.dir, 'galpao-estoque.json'), {})], antesM, 'nada gravado');
+    let r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: true, medida: M });
+    assert.deepStrictEqual([r.st, r.corpo.item.master, item(gira, 'A-01-01-02', 'MST-1').master, item(gira, 'A-01-01-02', 'MST-1').medida], [200, true, true, { l: 40, a: 30.5, p: 20 }], 'a daqui (com a 📏)');
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: 'sim' });
     assert.deepStrictEqual([r.st, 'master' in item(gira, 'A-01-01-02', 'MST-1')], [200, false], 'só true marca; contar de novo sem a marca tira');
     r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 2, master: false });
     assert.deepStrictEqual([r.st, item(gira, 'A-01-01-02', 'MST-1').master], [200, false], '(passo 3b) o não respondido chega e fica');
-    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 4, master: true, empresa: 'good' });
-    assert.deepStrictEqual([r.st, r.corpo.empresa, item(good, 'A-01-01-02', 'MST-G').master], [200, 'good', true], 'a da vizinha, na contagem dela');
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 4, master: true, medida: { l: 60, a: 40, p: 40 }, empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.empresa, item(good, 'A-01-01-02', 'MST-G').master, item(good, 'A-01-01-02', 'MST-G').medida], [200, 'good', true, { l: 60, a: 40, p: 40 }], 'a da vizinha, na contagem dela');
     /* 05/12 (passo 3b) — quantas peças em cada caixa: chega na contagem (a daqui e a da vizinha), o que não fecha em caixas é 400, e
        o produto diz a última conhecida */
-    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 6, master: true, por_caixa: 3 });
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 6, master: true, por_caixa: 3, medida: M });
     assert.deepStrictEqual([r.st, item(gira, 'A-01-01-02', 'MST-1').por_caixa], [200, 3], 'a daqui');
-    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 7, master: true, por_caixa: 3 });
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-1', qtd: 7, master: true, por_caixa: 3, medida: M });
     assert.deepStrictEqual([r.st, /não fecham caixas de 3/.test(r.corpo.erro), item(gira, 'A-01-01-02', 'MST-1').qtd], [400, true, 6], 'não fecha: 400, nada muda');
-    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 8, master: true, por_caixa: '4', empresa: 'good' });
+    r = await gira.pedir('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'MST-G', qtd: 8, master: true, por_caixa: '4', medida: { l: 60, a: 40, p: 40 }, empresa: 'good' });
     assert.deepStrictEqual([r.st, item(good, 'A-01-01-02', 'MST-G').por_caixa], [200, 4], 'a da vizinha');
     const [pg, pv, pn] = await Promise.all([gira.pedir('GET', '/localizacao-produto?sku=MST-1'), gira.pedir('GET', '/localizacao-produto?sku=MST-G&empresa=good'), gira.pedir('GET', '/localizacao-produto?sku=NUNCA-CX')]);
-    assert.deepStrictEqual([pg.corpo.por_caixa, pv.corpo.por_caixa, 'por_caixa' in pn.corpo], [3, 4, false], 'a última conhecida, cada uma na sua contagem; sem ela, nada'); }
+    assert.deepStrictEqual([pg.corpo.por_caixa, pv.corpo.por_caixa, 'por_caixa' in pn.corpo], [3, 4, false], 'a última conhecida, cada uma na sua contagem; sem ela, nada');
+    assert.deepStrictEqual([pg.corpo.medida_caixa, pv.corpo.medida_caixa, 'medida_caixa' in pn.corpo, pg.corpo.locais[0].medida], [{ l: 40, a: 30.5, p: 20 }, { l: 60, a: 40, p: 40 }, false, { l: 40, a: 30.5, p: 20 }], '(09/12) a 📏 da caixa: a última conhecida e a da posição'); }
 
   _fim = true;
   console.log('✓ teste-galpao-vizinha: Girassol ↔ GOOD no mesmo WMS — a busca acha nas duas (SKU, EAN, nome), o produto da vizinha é gravado na contagem DELA com as peças dela, a posição/estoque/histórico/desfazer juntam as duas, vizinha fora do ar é dita, empresa desconhecida é recusada, sem o parâmetro nada muda');

@@ -192,8 +192,8 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.deepStrictEqual([r.st, r.corpo], [401, { ok: false, erro: 'precisa estar logado' }]);
 
   /* a resposta vai pra contagem da DONA: o G1 da GOOD não é o G1 daqui */
-  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'a-01-01-01', sku: 'G1', master: true, por_caixa: 4, empresa: 'good' }, vers['A-01-01-01|good|G1']));
-  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.item.master, r.corpo.item.por_caixa, r.corpo.item.empresa], [200, true, true, 4, 'good'], JSON.stringify(r.corpo));
+  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'a-01-01-01', sku: 'G1', master: true, por_caixa: 4, medida: { l: 30, a: 20, p: 10 }, empresa: 'good' }, vers['A-01-01-01|good|G1']));
+  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.item.master, r.corpo.item.por_caixa, r.corpo.item.medida, r.corpo.item.empresa], [200, true, true, 4, { l: 30, a: 20, p: 10 }, 'good'], JSON.stringify(r.corpo));
   assert.deepStrictEqual([good.est.doEndereco('A-01-01-01').itens.find((x) => x.sku === 'G1').master, 'master' in gira.est.doEndereco('A-01-01-01').itens.find((x) => x.sku === 'G1')], [true, false], 'gravou na GOOD; a daqui continua pendente');
   r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G1', master: false }, vers['A-01-01-01||G1']));
   assert.deepStrictEqual([r.st, gira.est.doEndereco('A-01-01-01').itens.find((x) => x.sku === 'G1').master], [200, false], 'sem a dona: a daqui');
@@ -201,8 +201,10 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   const antesG = fs.readFileSync(path.join(gira.dir, 'galpao-estoque.json'), 'utf8');
   const st = async (corpo, esperado, re) => { const x = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G2' }, vers['A-01-01-01||G2'], corpo)); assert.ok(x.st === esperado && re.test(x.corpo.erro), JSON.stringify(corpo) + ' → ' + x.st + ' ' + JSON.stringify(x.corpo)); };
   await st({ master: 'sim' }, 400, /^falta a resposta/);
-  await st({ master: true, por_caixa: 1 }, 400, /^peças por caixa inválida/);
-  await st({ master: true, por_caixa: 4 }, 400, /^6 peças não fecham caixas de 4/);
+  await st({ master: true, por_caixa: 4 }, 400, /^falta a medida da 📦 caixa master: largura × altura × profundidade, em cm$/);   /* (09/12: o Sim leva a 📏) */
+  await st({ master: true, por_caixa: 4, medida: { l: 30, a: 20 } }, 400, /^falta a medida/);
+  await st({ master: true, por_caixa: 1, medida: { l: 30, a: 20, p: 10 } }, 400, /^peças por caixa inválida/);
+  await st({ master: true, por_caixa: 4, medida: { l: 30, a: 20, p: 10 } }, 400, /^6 peças não fecham caixas de 4/);
   await st({ sku: 'NAO-TEM', master: false }, 409, /não está mais contado em A-01-01-01/);
   await st({ sku: 'G6', master: false }, 409, /já foi respondido em A-01-01-01/);
   await st({ master: false, qtd: 5 }, 409, /contado ou mexido em A-01-01-01 depois que a lista abriu/);
@@ -214,8 +216,8 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   await st({ master: false }, 409, /o admin está lançando/);
   gira.est.soltar('G2');
   assert.strictEqual(fs.readFileSync(path.join(gira.dir, 'galpao-estoque.json'), 'utf8'), antesG, 'nada gravado');
-  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G2', master: true, por_caixa: '3' }, vers['A-01-01-01||G2']));
-  assert.deepStrictEqual([r.st, r.corpo.item.por_caixa], [200, 3], 'com a versão certa vai');
+  r = await gira.pedir('POST', '/localizacao-caixa-responder', Object.assign({ codigo: 'A-01-01-01', sku: 'G2', master: true, por_caixa: '3', medida: { l: '25,5', a: '12', p: '8' } }, vers['A-01-01-01||G2']));
+  assert.deepStrictEqual([r.st, r.corpo.item.por_caixa, r.corpo.item.medida], [200, 3, { l: 25.5, a: 12, p: 8 }], 'com a versão certa vai (com a 📏)');
   /* "nada aqui é caixa master": a posição da dona, com os produtos que a lista mostrou */
   def(gira, 'A-01-01-02', 'G4', 3);
   r = await gira.pedir('GET', '/localizacao-caixa-pendentes');
@@ -284,6 +286,14 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     const els = {}, pedidos = [], recargas = [], ouv = {};
     const el = (id) => els[id] || (els[id] = new El(id));
     const campo = new El('campo-sim');
+    /* (09/12, v138) a 📏 da caixa: os três campos do Sim aberto — a lista desenhada de novo é um bloco novo (como no navegador) */
+    let medHtml = null, medBloco = null;
+    const med = () => {
+      const h = el('lista').innerHTML;
+      if (!h.includes('<div class="sim">')) return null;
+      if (h !== medHtml) { const cs = { '.cx-l': new El('cx-l'), '.cx-a': new El('cx-a'), '.cx-p': new El('cx-p') }; medHtml = h; medBloco = { querySelector: (q) => cs[q] || null }; }
+      return medBloco;
+    };
     /* (06/12) o histórico de mentira: as entradas, a de agora e o voltar (depois, como no navegador) */
     const pilha = historico ? historico.slice() : [null]; let ip = pilha.length - 1, ouvPop = null;   /* (`historico`: a página recarregada) */
     const history = {
@@ -304,7 +314,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
       return { ok: st >= 200 && st < 300, status: st, json: async () => resp };
     };
     const caixa = {
-      document: { getElementById: el, addEventListener: (tp, f) => { ouv[tp] = f; }, querySelector: (s) => (s === '.sim input' && el('lista').innerHTML.includes('<div class="sim">') ? campo : null) },
+      document: { getElementById: el, addEventListener: (tp, f) => { ouv[tp] = f; }, querySelector: (s) => (s === '.sim input' && el('lista').innerHTML.includes('<div class="sim">') ? campo : s === '.sim .med-caixa' ? med() : null) },
       fetch, location: { reload: () => recargas.push(1) }, localStorage: { removeItem() {} }, console, setTimeout: (f) => { f(); return 1; },
       Date, Math, Number, String, JSON, Array, Object, RegExp, Error, Set, Promise,
       history, window: { addEventListener: (tp, f) => { if (tp === 'popstate') ouvPop = f; } },
@@ -313,11 +323,11 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     for (const b of BLOCOS) vm.runInContext(b, caixa);
     const clicar = (dados) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
     const enter = (tag) => ouv.keydown({ key: 'Enter', target: { tagName: tag || 'INPUT', closest: (s) => (s === '.sim' ? {} : null) }, preventDefault() {} });
-    return { el, campo, pedidos, recargas, clicar, enter, rotas, ip: () => ip, voltarCelular: () => history.back(), avancarCelular: () => history.go(1) };
+    return { el, campo, med, pedidos, recargas, clicar, enter, rotas, ip: () => ip, voltarCelular: () => history.back(), avancarCelular: () => history.go(1) };
   }
   const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok)); };
   const ITENS = () => [
-    { endereco: 'A-01-01-01', sku: 'G1', qtd: 30, contado_em: '2026-12-05T10:00:01.000Z', nome: 'Lixa <80>', ean: '789', img: 'https://img/g1.jpg', id: 1, por_caixa: 10 },
+    { endereco: 'A-01-01-01', sku: 'G1', qtd: 30, contado_em: '2026-12-05T10:00:01.000Z', nome: 'Lixa <80>', ean: '789', img: 'https://img/g1.jpg', id: 1, por_caixa: 10, medida: { l: 40, a: 30.5, p: 20 } },
     { endereco: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', nome: 'Outro G1', ean: null, img: null, id: 2, por_caixa: null, empresa: 'good', empresa_nome: 'GOOD' },
     { endereco: 'A-01-01-01', sku: 'G2', qtd: 6, contado_em: '2026-12-05T10:00:03.000Z', nome: null, ean: null, img: null, id: 3, por_caixa: null },
     { endereco: 'B-02-01-01', sku: 'G3', qtd: 4, contado_em: '2026-12-05T10:00:04.000Z', nome: 'Disco', ean: null, img: null, id: 4, por_caixa: null },
@@ -330,6 +340,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.strictEqual(t.el('fPredio').innerHTML, '<option value="">Todos os prédios (4)</option><option value="A-01">A-01 (3)</option><option value="B-02">B-02 (1)</option>');
   assert.strictEqual(t.el('conta').textContent, '4 produtos em 2 posições');
   const L = () => t.el('lista').innerHTML;
+  const MED = '<div class="med-caixa" title="a medida da caixa master, em cm">📏 caixa em cm <span class="cx-tres"><input class="cx-l" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="larg." aria-label="largura (cm)"> × <input class="cx-a" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="alt." aria-label="altura (cm)"> × <input class="cx-p" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="prof." aria-label="profundidade (cm)"></span></div>';   /* (09/12, v138: a 📏 da caixa, à vista com o Sim) */
   assert.ok(L().includes('<button type="button" class="nada" data-acao="nada" data-end="A-01-01-01">Nenhum dos 3 é caixa master</button></div><div class="posicao"><div class="pos-topo"><span class="cod">📍 B-02-01-01</span></div><div class="prod">') && !L().includes('data-end="B-02-01-01"'),
     'o "Nenhum dos 3" no pé do cartão da posição; na de 1 produto não tem (é o Não dele)');
   assert.ok(L().startsWith('<div class="posicao"><div class="pos-topo"><span class="cod">📍 A-01-01-01</span><span class="nprod">3 produtos</span></div><div class="prod"><div class="foto" style="background-image:url(&quot;https://img/g1.jpg&quot;)"></div><div class="dados"><div class="nome">Lixa &lt;80&gt;</div><div class="ids">SKU G1 · EAN 789</div></div><div class="qtd">30 un.</div><div class="acoes"><button type="button" data-acao="sim" data-k="A-01-01-01||G1">Sim</button><button type="button" data-acao="nao" data-k="A-01-01-01||G1">Não</button></div></div>'), L().slice(0, 700));
@@ -342,7 +353,8 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
 
   /* o Sim: abre as peças por caixa, já com a última conhecida do produto; o voltar fecha */
   t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
-  assert.ok(L().includes('<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="10"> peças por caixa</label><button type="button" class="principal" data-acao="confirmar" data-k="A-01-01-01||G1">Confirmar</button><button type="button" data-acao="fechar">voltar</button></div>') && t.campo.focos === 1, 'o campo aberto, preenchido e com o foco');
+  assert.ok(L().includes('<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="10"> peças por caixa</label>' + MED + '<button type="button" class="principal" data-acao="confirmar" data-k="A-01-01-01||G1">Confirmar</button><button type="button" data-acao="fechar">voltar</button></div>') && t.campo.focos === 1, 'o campo aberto, preenchido e com o foco');
+  assert.deepStrictEqual(['.cx-l', '.cx-a', '.cx-p'].map((q) => t.med().querySelector(q).value), ['40', '30,5', '20'], '(09/12) e a 📏 da caixa, a última conhecida do produto (com vírgula)');
   t.clicar({ acao: 'fechar' });
   assert.ok(!L().includes('<div class="sim">'));
   /* (06/12, o dono: "quando eu bato no voltar do Android … não tem como só voltar 1 etapa? … ou só desfazer a seleção de um botão")
@@ -370,7 +382,8 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   t.clicar({ acao: 'fechar' }); await folga();
 
   t.clicar({ acao: 'sim', k: 'A-01-01-01|good|G1' });
-  assert.ok(L().includes('maxlength="4" value=""> peças por caixa</label><button type="button" class="principal" data-acao="confirmar" data-k="A-01-01-01|good|G1">'), 'sem a última conhecida: vazio');
+  assert.ok(L().includes('maxlength="4" value=""> peças por caixa</label>' + MED + '<button type="button" class="principal" data-acao="confirmar" data-k="A-01-01-01|good|G1">'), 'sem a última conhecida: vazio');
+  assert.deepStrictEqual(['.cx-l', '.cx-a', '.cx-p'].map((q) => t.med().querySelector(q).value), ['', '', ''], '(09/12) a 📏 também');
   /* o que a tela já sabe que não vai: diz, e não pede nada */
   for (const [v, re] of [['', /^⚠️ G1: quantas peças vêm em cada caixa master\? \(de 2 a 9999\)$/], ['1', /de 2 a 9999/], ['2,5', /de 2 a 9999/], ['10000', /de 2 a 9999/], ['3', /^⚠️ G1 em A-01-01-01: 8 peças não fecham caixas de 3 \(2 caixa\(s\) e 2 a mais\) — confira as caixas, ou reconte a posição no 📍 Mapeamento$/]]) {
     t.campo.value = v; t.clicar({ acao: 'confirmar', k: 'A-01-01-01|good|G1' }); await folga();
@@ -388,11 +401,18 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   /* o Sim confirmado (com o Enter no campo): a dona vai junto; o produto sai da lista */
   t.rotas['/localizacao-caixa-responder'] = () => ({ ok: true, item: {} });
   t.campo.value = '4';
-  t.enter('BUTTON'); await folga();   /* (Codex #1146: o Enter no "voltar" é o voltar, não o Confirmar) */
+  /* (09/12, v138) sem a 📏 da caixa (ou torta): diz, foca o campo, e não pede nada */
+  t.med().querySelector('.cx-l').value = '30'; t.med().querySelector('.cx-a').value = '20';
+  t.enter(); await folga();
+  assert.deepStrictEqual([t.pedidos.length, t.el('msg').textContent, t.med().querySelector('.cx-p').focos], [1, '⚠️ G1: a medida da 📦 caixa master: profundidade em cm (largura × altura × profundidade, de 0,1 a 500)', 1], 'sem a 📏: não vai');
+  t.med().querySelector('.cx-p').value = '10,25'; t.enter(); await folga();
+  assert.deepStrictEqual([t.pedidos.length, /profundidade em cm/.test(t.el('msg').textContent)], [1, true], 'duas casas: não vale');
+  t.med().querySelector('.cx-p').value = '10';
+  t.enter('BUTTON'); await folga();   /* (Codex #1146: o Enter no "voltar" é o voltar, não o Confirmar — com tudo preenchido) */
   assert.strictEqual(t.pedidos.length, 1, 'o Enter fora do campo não responde');
   t.enter(); await folga();
-  assert.deepStrictEqual(t.pedidos[1], { caminho: '/localizacao-caixa-responder', corpo: { codigo: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', master: true, por_caixa: 4, empresa: 'good' } }, 'com a versão que a lista mostrou');
-  assert.ok(!L().includes('A-01-01-01|good|G1') && !L().includes('<div class="sim">') && t.el('msg').textContent === '✅ G1 em A-01-01-01: caixa master de 4' && t.el('msg').className === 'msg ok', 'respondido');
+  assert.deepStrictEqual(t.pedidos[1], { caminho: '/localizacao-caixa-responder', corpo: { codigo: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', master: true, por_caixa: 4, medida: { l: 30, a: 20, p: 10 }, empresa: 'good' } }, 'com a versão que a lista mostrou (e a 📏)');
+  assert.ok(!L().includes('A-01-01-01|good|G1') && !L().includes('<div class="sim">') && t.el('msg').textContent === '✅ G1 em A-01-01-01: caixa master de 4 · 30 × 20 × 10 cm' && t.el('msg').className === 'msg ok', 'respondido');
   assert.strictEqual(t.el('conta').textContent, '3 produtos em 2 posições');
   assert.strictEqual(t.ip(), 0, 'respondido: o passo do Sim sai junto');
   /* o Não: um toque, sem a dona quando é daqui */
@@ -415,12 +435,12 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   await folga();
   let solta; const esperar = new Promise((ok) => { solta = ok; });
   t.rotas['/localizacao-caixa-responder'] = () => ({ ok: true, item: {}, _esperar: esperar });
-  t.clicar({ acao: 'sim', k: 'B-02-01-01||G3' }); t.campo.value = '2';
+  t.clicar({ acao: 'sim', k: 'B-02-01-01||G3' }); t.campo.value = '2'; for (const q of ['.cx-l', '.cx-a', '.cx-p']) t.med().querySelector(q).value = '10';   /* (09/12: tudo preenchido — o Enter no meio só não vai porque espera) */
   t.clicar({ acao: 'nao', k: 'A-01-01-01||G2' }); await folga();
   t.clicar({ acao: 'nao', k: 'A-01-01-01||G2' }); t.clicar({ acao: 'nao', k: 'B-02-01-01||G3' }); t.clicar({ acao: 'nada', end: 'B-02-01-01' }); t.enter(); t.clicar({ acao: 'fechar' }); t.clicar({ acao: 'sim', k: 'A-01-01-01||G1' });
   t.voltarCelular(); await folga();
   assert.strictEqual(t.ip(), 1, 'com a resposta no ar, o voltar do celular não fecha o Sim: o passo volta');
-  assert.ok(L().includes('<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value=""> peças por caixa</label><button type="button" class="principal" data-acao="confirmar" data-k="B-02-01-01||G3">'), 'nada muda no meio (nem o Enter no Sim aberto)');
+  assert.ok(L().includes('<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value=""> peças por caixa</label>' + MED + '<button type="button" class="principal" data-acao="confirmar" data-k="B-02-01-01||G3">'), 'nada muda no meio (nem o Enter no Sim aberto)');
   solta(); await folga();
   assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/localizacao-caixa-pendentes', '/localizacao-caixa-responder'], 'um pedido só');
   t.clicar({ acao: 'nao', k: 'B-02-01-01||G3' }); await folga();
