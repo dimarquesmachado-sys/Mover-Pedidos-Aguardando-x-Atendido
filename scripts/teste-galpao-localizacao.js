@@ -933,7 +933,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
   const SONS = [];   /* (06/12: o som do bipe que a tela pediu — true o lido, false o com erro; o som mesmo: scripts/teste-galpao-som-bipe.js) */
-  const F = new Function('document', 'fetch', 'window', 'localStorage', 'somBipe', 'EanBling', 'MedidaCaixa', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} }, (v) => SONS.push(v), require('../lib/checkout/painel/ean-bling-galpao'), require('../lib/checkout/painel/caixa-medida-galpao'));   /* (07/12, v120: o EAN que a expedição aceita — a peça de produção; 09/12, v138: a 📏 da caixa master) */
+  const F = new Function('document', 'fetch', 'window', 'localStorage', 'somBipe', 'EanBling', 'MedidaCaixa', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo, escolherDaLista };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} }, (v) => SONS.push(v), require('../lib/checkout/painel/ean-bling-galpao'), require('../lib/checkout/painel/caixa-medida-galpao'));   /* (07/12, v120: o EAN que a expedição aceita — a peça de produção; 09/12, v138: a 📏 da caixa master) */
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -1251,6 +1251,42 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     rede = true; ped.length = 0; SONS.length = 0; elems.fAdd.value = '7890000000002'; await F.buscarProduto(); await espera();
     assert.strictEqual(elems.msgAdd.textContent, '⚠️ nada encontrado p/ "7890000000002"', 'com rede, o não achado é dito como sempre');
     assert.deepStrictEqual(SONS, [false], '(06/12) o não achado: o com erro');
+    /* 10/12 (WMS v139) — O PRODUTO PAI (o dono: "Já avisa antes ESTE É PRODUTO PAI, NÃO PODE TER LANÇAMENTO … De repente se digitar o
+       produto pai, dar as opções da grade pro funcionário escolher"): bipou/digitou o pai → o aviso e os filhos pra tocar, nada
+       escolhido (o Lançar não manda nada), o som do com erro; tocou no filho → o lançamento de sempre. No 🔎 Onde está, o aviso com
+       os SKUs dos filhos e sem a 🏷️ etiqueta do pai */
+    { const _rf = respostaFetch;
+      const PAI = { sku: 'JZDW-5', nome: 'Luminária', pai: true, grade_total: 1, grade: [{ sku: 'JZDW-5A', nome: 'Luminária Cor: Âmbar', ean: '7898680300908', ean_bling: '7898680300908', caixa: [] }] };
+      respostaFetch = async (u, o) => (/\/buscar-produto\?vizinha=1&q=JZDW-5$/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: PAI }) } : _rf(u, o));
+      SONS.length = 0; ped.length = 0; elems.fAdd.value = 'JZDW-5'; await F.buscarProduto(); await espera();
+      assert.deepStrictEqual([elems.msgAdd.textContent, elems.msgAdd.className, (elems.escolha.resultados || []).map((x) => x.sku), SONS],
+        ['⛔ JZDW-5 É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Toque na variação:', 'msg erro', ['JZDW-5A'], [false]], 'o pai: o aviso, os filhos pra tocar e o som do com erro');
+      assert.ok(!/data-acao="lancar"/.test(elems.escolha.innerHTML) && /data-acao="escolher" data-r="0"/.test(elems.escolha.innerHTML) && /data-sku="JZDW-5A"/.test(elems.escolha.innerHTML) && !/data-sku="JZDW-5"/.test(elems.escolha.innerHTML),
+        'os filhos pra tocar (cada um com a etiqueta dele), sem o Lançar e sem a etiqueta do pai: ' + elems.escolha.innerHTML);
+      elems.fQtd = Object.assign(el(), { value: '3' }); await F.lancar(); await espera();
+      assert.ok(!ped.some((u) => /localizacao-definir/.test(u)), 'o pai não é lançado: ' + ped.join(' '));
+      F.escolherDaLista(0); await espera();
+      assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && /SKU JZDW-5A/.test(elems.escolha.innerHTML) && elems.msgAdd.textContent === '', 'tocou no filho: o lançamento de sempre');
+      /* Codex #1213 — o pai de SKU numérico (ou achado pelo EAN): o filho tocado abre o lançamento — o código lido era o do PAI, não
+         se confere com o EAN do filho (antes: a tela de "código diferente do Bling" e o lançamento nunca abria) */
+      { const NUM = { sku: '12345678', nome: 'Pai numérico', pai: true, grade_total: 1, grade: [{ sku: '12345678-A', nome: 'Filho A', ean: '7891234567895', ean_bling: '7891234567895', caixa: [] }] };
+        respostaFetch = async (u, o) => (/\/buscar-produto\?vizinha=1(&fresco=1)?&q=12345678(&|$)/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: NUM }) } : _rf(u, o));
+        elems.fAdd.value = '12345678'; await F.buscarProduto(); await espera();
+        assert.deepStrictEqual((elems.escolha.resultados || []).map((x) => [x.sku, x.grade_de]), [['12345678-A', '12345678']], 'a grade do pai numérico');
+        ped.length = 0; F.escolherDaLista(0); await espera();
+        assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && /SKU 12345678-A/.test(elems.escolha.innerHTML) && elems.msgAdd.textContent === '' && !ped.some((u) => /buscar-produto/.test(u)),
+          'o filho do pai numérico abre o lançamento, sem conferir com o código do pai: ' + elems.msgAdd.textContent + ' ' + ped.join(' '));
+        respostaFetch = async (u, o) => (/\/buscar-produto\?vizinha=1&q=JZDW-5$/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: PAI }) } : _rf(u, o));
+        elems.fAdd.value = 'JZDW-5'; }
+      /* o pai sem filho legível: o aviso manda digitar o SKU da variação, sem lista */
+      PAI.grade = []; await F.buscarProduto(); await espera();
+      assert.deepStrictEqual([elems.msgAdd.textContent, elems.escolha.innerHTML, elems.escolha.resultados], ['⛔ JZDW-5 É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Digite o SKU da variação.', '', []]);
+      /* 🔎 Onde está */
+      PAI.grade = [{ sku: 'JZDW-5A', nome: 'Âmbar' }, { sku: 'JZDW-5B', nome: 'Preta' }];
+      elems.fIr.value = 'JZDW-5'; await F.ir(); await espera();
+      assert.deepStrictEqual([elems.msgIr.textContent, elems.msgIr.className], ['⛔ JZDW-5 É PRODUTO PAI (grade) — o estoque e a etiqueta são das variações: JZDW-5A, JZDW-5B', 'msg erro'], 'Onde está: o aviso com os filhos');
+      assert.ok(!/data-acao="etiqueta"/.test(elems.produto.innerHTML), 'Onde está: sem a etiqueta do pai');
+      respostaFetch = _rf; }
     /* (v125, Codex #1193) A BUSCA PELO NOME COM O PAR DA OUTRA EMPRESA: o par (`contraparte` — o mesmo SKU lá, com outro nome) não
        tira o lugar de quem casou. 25 "Parafuso" daqui e o par de cada um na GOOD ("Arruela", que vem antes na ordem): a tela mostra
        os 20 primeiros que casaram e o par de cada um — antes, os 20 primeiros da lista eram só as Arruelas */

@@ -355,6 +355,21 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.strictEqual(envios.length, 1, 'cancelou: nenhuma etiqueta extra');
     const n = INV.botaoEtiqueta({ nome: 'A " e <', sku: 'ABC-3' });
     assert.ok(n.includes('data-nome="A &quot; e &lt;"') && !INV.botaoEtiqueta({}));
+    /* 10/12 (WMS v139) — o PRODUTO PAI não tem etiqueta (o dono: "precisa bloquear a impressão de etiqueta de produto PAI"): sem o
+       botão; e o botão de uma linha velha (o Bling diz AGORA que é pai) não imprime — nem pela Zebra, nem pela peça da etiqueta */
+    assert.strictEqual(INV.botaoEtiqueta({ sku: 'JZDW-5', nome: 'Pai', pai: true }), '', 'o pai: sem o botão da etiqueta');
+    const blingSemPai = blingEtq;
+    blingEtq = (p) => ({ ok: true, produto: { sku: decodeURIComponent((/[?&]q=([^&]+)/.exec(p.url) || [])[1] || ''), nome: 'Pai', ean_bling: '', pai: true } });
+    x.caixa.prompt = () => '1';
+    x.clicar({ acao: 'etiqueta', sku: 'JZDW-5', ean: '', nome: 'Pai' }); await folga();
+    assert.deepStrictEqual([envios.length, x.el('avisoEtiqueta').textContent], [1, 'Falha ao imprimir: JZDW-5 é PRODUTO PAI (grade) — a etiqueta é a da variação'], 'o pai: não imprime, e diz por quê');
+    await x.caixa.imprimirEtiquetaProduto({ sku: 'JZDW-5', nome: 'Pai', pai: true }, 1);
+    assert.deepStrictEqual([envios.length, x.el('avisoEtiqueta').textContent], [1, '⛔ JZDW-5 é PRODUTO PAI (grade) — a etiqueta é a da variação'], 'a peça da etiqueta também recusa o pai (o 🔎 do painel)');
+    assert.deepStrictEqual(INV.gradeDoPai({ sku: 'X' }), null, 'não é pai');
+    assert.deepStrictEqual(INV.gradeDoPai({ sku: 'P', pai: true, empresa: 'good', empresa_nome: 'GOOD', grade_total: 40, grade: [{ sku: 'P-A' }, null, { nome: 'sem sku' }, { sku: 'P-B', pai: true }] }),
+      { aviso: '⛔ P É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. Toque na variação (1 de 40):', grade: [{ sku: 'P-A', empresa: 'good', empresa_nome: 'GOOD', grade_de: 'P' }], skus: 'P-A' },
+      'os filhos com a dona do pai (o que não tem SKU, ou também é pai, não é opção) e a conta quando veio uma parte');
+    blingEtq = blingSemPai;
     x.caixa.navigator.userAgent = 'Android'; x.janela.EtiquetaEndereco = x.caixa.EtiquetaEndereco;
     const corpo = new El('body'); x.caixa.document.body = corpo;
     let impresso = 0; x.janela.print = () => { impresso++; };

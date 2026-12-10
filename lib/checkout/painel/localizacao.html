@@ -1386,7 +1386,7 @@ async function buscarProduto(){
       $('escolha').resultados = j.ambas;
       return somBipe(true);
     }
-    if (j && j.produto) { if (eanErrado(q, j.produto, j.mesmo_sku_aqui)) return somBipe(false); msg('msgAdd', ''); escolher(j.produto); return somBipe(true); }
+    if (j && j.produto) { if (eanErrado(q, j.produto, j.mesmo_sku_aqui)) return somBipe(false); msg('msgAdd', ''); return somBipe(escolher(j.produto) !== false); }   /* (v139: o pai — a grade — é o com erro) */
     if (q.length < 3) { msg('msgAdd', '⚠️ nada encontrado p/ "' + q + '"', 'erro'); return somBipe(false); }
     const n = await api('/buscar-produto-nome?vizinha=1&q=' + encodeURIComponent(q));
     if (vez !== vezTela) return;
@@ -1409,7 +1409,7 @@ let vezLista = 0;   /* (v120, Codex #1181) cada busca, toque na lista e Cancelar
 async function escolherDaLista(r){
   const lido = $('fAdd').dataset.lido, lista = $('escolha').resultados, minha = ++vezLista;
   let p = lista && lista[r];
-  if (!p) return;
+  if (!p) return; if (p.grade_de) { msg('msgAdd', ''); return escolher(p); }   /* (10/12, v139, Codex #1213: o filho tocado na grade do pai — o código lido era o do PAI; não se confere com o filho) */
   const emp = p.empresa || (CASA_TELA && CASA_TELA.id);
   if (EanBling.conferir(lido, p) !== null && emp) {
     const vez = vezTela;
@@ -1420,7 +1420,7 @@ async function escolherDaLista(r){
   if (eanErrado(lido, p)) return somBipe(false);
   msg('msgAdd', ''); escolher(p);
 }
-function escolher(p){
+function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro'); $('escolha').innerHTML = gp.grade.length ? '<div class="resultados">' + gp.grade.map(opcaoDeProduto('escolher')).join('') + '</div>' : ''; $('escolha').resultados = gp.grade; return false; }   /* (10/12, v139: o PRODUTO PAI não se lança — o aviso e os filhos da grade pra tocar → false) */
   escolhido = p;
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
   /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITOS em vermelho) e a 🏷️
@@ -2136,7 +2136,7 @@ async function ondeEsta(q, escolhido){
     const p = b && b.produto ? b.produto : { sku: q };
     const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
     if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
-    msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro');
+    msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro'); if (p.pai) msg('msgIr', '⛔ ' + p.sku + ' É PRODUTO PAI (grade) — o estoque e a etiqueta são das variações' + (INV.gradeDoPai(p).skus ? ': ' + INV.gradeDoPai(p).skus : ''), 'erro');   /* (v139) */
     const f = textoFila(j.fila);
     let h = '<div class="item" style="border:0;padding:0">' + fotoComSelo(p.img, b && b.produto ? p : null) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
       /* 04/12 — o selo da dona só no produto que o Bling achou (embaixo da foto: fotoComSelo). O que não achou é só o CÓDIGO (o
@@ -2226,7 +2226,7 @@ async function imprimirDoMapa(bt){
       const sku = p.sku.toUpperCase();
       const j = await api('/buscar-produto?vizinha=1&sku=1&fresco=1&q=' + encodeURIComponent(p.sku) + donoUrl(p));
       if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
-      p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {});
+      p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}); if (p.pai) throw new Error(p.sku + ' é PRODUTO PAI (grade) — a etiqueta é a da variação');   /* (10/12, v139) */
     }
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) imprimirPeloCelular(p);
     else await imprimirEtiquetaProduto(p);

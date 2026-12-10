@@ -1,0 +1,162 @@
+{
+ "origem": "O PRODUTO PAI (grade) no WMS (10/12 — o dono: \"pq não bloqueia logo o produto pai? Já avisa antes ESTE É PRODUTO PAI, NÃO PODE TER LANÇAMENTO. E também precisa bloquear a impressão de etiqueta de produto PAI … De repente se digitar o produto pai, dar as opções da grade pro funcionário escolher\")",
+ "_nota": "rotas-catalogo › respostaDe (o pai marcado, com os filhos); inventario-galpao › gradeDoPai e botaoEtiqueta; localizacao.html › escolher, buscarProduto, ondeEsta e imprimirDoMapa; etiqueta-produto › imprimirEtiquetaProduto",
+ "testes": [
+  "scripts/teste-rotas-catalogo.js",
+  "scripts/teste-galpao-vizinha.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o pai sem a marca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      ...(ehPai(prod) ? { pai: true } : {})\n",
+   "para": "      ...({})\n"
+  },
+  {
+   "nome": "p2 o pai pelo formato errado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "return String((prod && prod.formato) || '').toUpperCase() === 'V'; }",
+   "para": "return String((prod && prod.formato) || '').toUpperCase() === 'E'; }"
+  },
+  {
+   "nome": "p3 a etiqueta lê a grade toda",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!r.pai || (op && op.sku)) return r;",
+   "para": "if (!r.pai) return r;"
+  },
+  {
+   "nome": "p4 o filho pela lista do pai (código vazio)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "try { det = await lerDetalhe(v.id, op); } catch (e) { det = null; }",
+   "para": "det = v;"
+  },
+  {
+   "nome": "p5 filho que é pai vira opção",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (det && det.codigo && !ehPai(det)) grade.push",
+   "para": "if (det && det.codigo) grade.push"
+  },
+  {
+   "nome": "p6 sem o teto da grade",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "for (const v of vs.slice(0, MAX_GRADE)) {",
+   "para": "for (const v of vs) {"
+  },
+  {
+   "nome": "p7 a conta é só a dos lidos",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "return Object.assign(r, { grade, grade_total: vs.length });",
+   "para": "return Object.assign(r, { grade, grade_total: grade.length });"
+  },
+  {
+   "nome": "p8 a vizinha sem a grade",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "return prod ? await respostaDe(prod, op) : null; },   /* (v139",
+   "para": "return prod ? produtoDaResposta(prod) : null; },   /* (v139"
+  },
+  {
+   "nome": "p9 a busca sem a grade",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "json(res, 200, { ok: true, produto: await respostaDe(prod, op) });",
+   "para": "json(res, 200, { ok: true, produto: produtoDaResposta(prod) });"
+  },
+  {
+   "nome": "p10 o filho sem id é lido",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (!v || !v.id) continue;\n      let det = null;",
+   "para": "      if (!v) continue;\n      let det = null;"
+  },
+  {
+   "nome": "i1 o pai com o botão da etiqueta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!p || p.pai || (!p.sku && !p.ean)) return '';",
+   "para": "if (!p || (!p.sku && !p.ean)) return '';"
+  },
+  {
+   "nome": "i2 o filho sem a dona do pai",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return Object.assign({}, x, p.empresa ? { empresa: p.empresa, empresa_nome: p.empresa_nome } : {}, { grade_de: String(p.sku || '') });",
+   "para": "return Object.assign({}, x, { grade_de: String(p.sku || '') });"
+  },
+  {
+   "nome": "i3 qualquer coisa vira opção",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return x && x.sku && !x.pai; }).map(",
+   "para": "return x; }).map("
+  },
+  {
+   "nome": "i4 sem a conta da grade cortada",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var mais = Number(p.grade_total) > g.length ?",
+   "para": "var mais = false ?"
+  },
+  {
+   "nome": "i5 o aviso sem o NÃO PODE",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' É PRODUTO PAI — NÃO PODE TER LANÇAMENTO nem etiqueta. '",
+   "para": "' é produto pai. '"
+  },
+  {
+   "nome": "i6 sem os SKUs dos filhos",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "skus: g.map(function (x) { return x.sku; }).join(', ') };",
+   "para": "skus: '' };"
+  },
+  {
+   "nome": "l1 o pai escolhido pra lançar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const gp = INV.gradeDoPai(p); if (gp) {",
+   "para": "const gp = null; if (gp) {"
+  },
+  {
+   "nome": "l2 o pai com o som do lido",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return somBipe(escolher(j.produto) !== false); }",
+   "para": "escolher(j.produto); return somBipe(true); }"
+  },
+  {
+   "nome": "l3 o escolhido de antes fica",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro');",
+   "para": "if (gp) { msg('msgAdd', gp.aviso, 'erro');"
+  },
+  {
+   "nome": "l4 a grade sem as opções",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('escolha').resultados = gp.grade; return false; }",
+   "para": "return false; }"
+  },
+  {
+   "nome": "l5 o Onde está sem o aviso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (p.pai) msg('msgIr', '⛔ ' + p.sku + ' É PRODUTO PAI (grade)",
+   "para": "if (false) msg('msgIr', '⛔ ' + p.sku + ' É PRODUTO PAI (grade)"
+  },
+  {
+   "nome": "l6 o botão velho imprime o pai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (p.pai) throw new Error(p.sku + ' é PRODUTO PAI (grade) — a etiqueta é a da variação');",
+   "para": "if (false) throw new Error('');"
+  },
+  {
+   "nome": "e1 a peça da etiqueta imprime o pai",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "  if(p.pai){ toast('⛔ '+p.sku+' é PRODUTO PAI (grade) — a etiqueta é a da variação'); return; }",
+   "para": "  if(false){ return; }"
+  },
+  {
+   "nome": "l7 o filho da grade conferido com o código do pai (Codex #1213)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!p) return; if (p.grade_de) { msg('msgAdd', ''); return escolher(p); }",
+   "para": "if (!p) return;"
+  },
+  {
+   "nome": "i7 o filho sem o grade_de (Codex #1213)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ", { grade_de: String(p.sku || '') });",
+   "para": ");"
+  }
+ ]
+}

@@ -155,6 +155,53 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   console.log('ok  EAN de produto novo: o filtro gtins[] do Bling acha (fora do índice), e o detalhe sem o EAN não é aceito');
 })().catch((e) => { console.error('FALHA gtins:', e && e.stack ? e.stack : e); process.exit(1); });
 
+/* 10/12 (WMS v139) — O PRODUTO PAI (grade) vem marcado, com os FILHOS (o dono: "se digitar o produto pai, dar as opções da grade
+   pro funcionário escolher"). O Bling de mentira faz o que o de verdade faz: o pai tem `formato` V e a lista `variacoes`, onde o
+   código do filho pode vir vazio — o detalhe de cada filho é lido. O filho que não volta fica de fora; produto comum, nada muda */
+(async () => {
+  const DET = {
+    10: { id: 10, codigo: 'JZDW-5', nome: 'Luminária JZDW-5', formato: 'V', variacoes: [{ id: 11, codigo: '' }, { id: 12, codigo: 'JZDW-5B' }, { id: 13, codigo: 'SUMIU' }, { id: 0 }] },
+    11: { id: 11, codigo: 'JZDW-5A', nome: 'Luminária JZDW-5 Cor: Âmbar', formato: 'S', gtin: '7898680300908' },
+    12: { id: 12, codigo: 'JZDW-5B', nome: 'Luminária JZDW-5 Cor: Preta', formato: 'S', gtin: '7898680300915' },
+    20: { id: 20, codigo: 'COMUM-1', nome: 'Produto comum', formato: 'S', gtin: '7890000000101' },
+  };
+  const lidos = [];
+  const respostas = [];
+  const h = criar(Object.assign({}, deps, {
+    json: (res, status, corpo) => { respostas.push(JSON.parse(JSON.stringify(corpo))); },
+    blingGet: async (u) => {
+      const m = /^\/produtos\?codigo=([^&]+)/.exec(u);
+      const it = m && Object.values(DET).find((x) => x.codigo === decodeURIComponent(m[1]));
+      return { ok: true, data: { data: it ? [{ id: it.id, codigo: it.codigo }] : [] } };
+    },
+    skuEanCache: () => ({}), lerIndiceEan: () => ({}), locCache: () => ({}),
+    getPossiveisGtins: (p) => (p && p.gtin ? [p.gtin] : []),
+    produtoDetalhe: async (id) => { lidos.push(id); return DET[id] || null; },
+  }));
+  const buscar = async (qs) => { await h({ headers: {} }, {}, { pathname: '/x/buscar-produto', searchParams: new URLSearchParams(qs) }, 'GET'); return respostas[respostas.length - 1]; };
+  let r = await buscar('q=JZDW-5');
+  assert.deepStrictEqual([r.ok, r.produto.sku, r.produto.pai, r.produto.grade_total], [true, 'JZDW-5', true, 4], 'o pai achado pelo SKU vem marcado: ' + JSON.stringify(r.produto));
+  assert.deepStrictEqual(r.produto.grade.map((g) => [g.sku, g.nome, g.ean, g.pai]), [['JZDW-5A', 'Luminária JZDW-5 Cor: Âmbar', '7898680300908', undefined], ['JZDW-5B', 'Luminária JZDW-5 Cor: Preta', '7898680300915', undefined]],
+    'os filhos da grade, como a tela recebe um produto (o código vazio na lista do pai: o do detalhe; o que o Bling não devolveu fica de fora)');
+  assert.deepStrictEqual(lidos, [10, 11, 12, 13], 'o detalhe de cada filho (o sem id, não)');
+  /* a etiqueta (`sku=1`): só o produto, marcado — sem ler a grade */
+  lidos.length = 0; r = await buscar('sku=1&fresco=1&q=JZDW-5');
+  assert.deepStrictEqual([r.produto.pai, r.produto.grade, lidos], [true, undefined, [10]], 'a etiqueta confere só o produto (o pai, marcado)');
+  /* o filho e o produto comum: sem a marca */
+  r = await buscar('q=JZDW-5A');
+  assert.deepStrictEqual([r.produto.sku, 'pai' in r.produto, 'grade' in r.produto], ['JZDW-5A', false, false], 'o filho é um produto comum');
+  r = await buscar('q=COMUM-1');
+  assert.deepStrictEqual([r.produto.sku, 'pai' in r.produto], ['COMUM-1', false]);
+  /* um filho que também é pai (grade dentro de grade) não entra como opção */
+  DET[11].formato = 'V'; r = await buscar('q=JZDW-5');
+  assert.deepStrictEqual(r.produto.grade.map((g) => g.sku), ['JZDW-5B'], 'filho que é pai não é opção');
+  DET[11].formato = 'S';
+  /* a grade grande: os primeiros 30 (a conta de todos vai junto) */
+  DET[10].variacoes = Array.from({ length: 35 }, (_, i) => ({ id: 12 }));
+  lidos.length = 0; r = await buscar('q=JZDW-5');
+  assert.deepStrictEqual([r.produto.grade.length, r.produto.grade_total, lidos.length], [30, 35, 31], 'até 30 filhos lidos, a conta de todos');
+  console.log('ok  o produto pai (grade): vem marcado com os filhos (o detalhe de cada um); a etiqueta só confere; filho e comum, sem marca');
+})().catch((e) => { console.error('FALHA pai:', e && e.stack ? e.stack : e); process.exit(1); });
 /* 10/12 (WMS passo 5 — o DUN da 📦 caixa; o dono: "coloco um número qqer num DUN de um item e vc tenta alcançá-lo pra descobrir
    a rota"). A rota de depuração do produto cru devolve os VALORES dos campos de caixa/volume do detalhe do Bling (antes só os
    nomes), o código que a lista trouxe (o filtro `codigo=` pode trazer outro produto) e, com `?tudo=1`, o detalhe inteiro. */
