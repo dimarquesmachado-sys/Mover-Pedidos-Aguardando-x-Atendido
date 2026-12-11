@@ -508,7 +508,7 @@
   .rk-pos-cab b{font-size:17px;letter-spacing:.3px}
   .rk-pos-cab button{margin-left:auto;padding:7px 12px;font-size:14px}
   .rk-pos-lista .rk-item{margin-top:8px;padding-top:8px;border-top:1px solid var(--linha)}
-  .rk-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0 0}
+  .rk-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0 0}   #resumoTudo{white-space:pre-line}   /* (11/12: o resumo por empresa do admin, uma linha cada) */
   .rk-nome{flex:1;min-width:0;word-break:break-word} .rk-nome .ids{display:block}
   .rk-qtd{font-size:20px;font-weight:800;min-width:48px;text-align:right}
   .lugar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linha)}
@@ -1051,7 +1051,7 @@ const selo = (x) => INV.selo(x);
 /* 04/12 — a foto com o selo da dona EMBAIXO dela (os cards de produto com foto: os da posição e o da busca). Sem selo (sem a
    vizinha, ou o código que o Bling não achou), a foto sozinha, como antes */
 function fotoComSelo(img, x){ const s = selo(x); return s ? '<div class="col-foto">' + foto(img) + s.trim() + '</div>' : foto(img); }
-const CASA_TELA = INV.casa(/*{{CASA}}*/null);   /* 04/12: de quem é esta tela (com o galpão dividido: o produto daqui também leva o selo) — a rota põe */
+const CASA_TELA = INV.casa(/*{{CASA}}*/null);   /* 04/12: de quem é esta tela (com o galpão dividido: o produto daqui também leva o selo) — a rota põe */ const ADMIN_TELA = /*{{ADMIN}}*/false;   /* (11/12: o resumo por empresa do 📊 Todo o estoque — só o admin) */
 /* a vizinha não respondeu: o que é dela não está na tela — diz (calado, a posição pareceria ter menos do que tem) */
 const avisoVizinha = (v) => (v && v.erro ? '<div class="msg erro">⚠️ não consegui ler os produtos da ' + esc(v.nome || 'outra empresa') + ' (' + esc(v.erro) + ') — pode ter mais coisa contada aqui</div>' : '');
 function foto(url, cls){ return INV.foto(url, cls); }   /* a peça é a do inventário (02/12: a lista do prédio também mostra a foto) */
@@ -2677,7 +2677,7 @@ function desenharTudo(){
   }
   const r = INV.tudoHtml(indice, $('fTudo').value, 300);
   $('tudo').innerHTML = r.html;
-  $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '');
+  $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '') + (ADMIN_TELA ? '\n📊 Contado (fora a área de defeito):\n' + INV.resumoEmpresas(indice, CASA_TELA, vizinhaTudo, '\n') : '');   /* (11/12: só o admin) */
 }
 
 /* a planta é UMA só: mora no painel 🗺️ Planta e, na busca de um produto (fora do modo planta), desce pra dentro do

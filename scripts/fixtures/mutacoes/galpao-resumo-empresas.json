@@ -1,0 +1,70 @@
+{
+ "origem": "11/12 — 📊 o resumo por empresa (SKUs e peças contados, fora a área de defeito) no Todo o estoque, só pro admin",
+ "_nota": "inventario-galpao › resumoEmpresas; localizacao.html › desenharTudo e ADMIN_TELA; localizacao.js › {{ADMIN}}",
+ "testes": [
+  "scripts/teste-galpao-resumo-empresas.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a área de defeito entra",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "l && l.qtd > 0 && !l.defeito ? l.qtd : 0",
+   "para": "l && l.qtd > 0 ? l.qtd : 0"
+  },
+  {
+   "nome": "o SKU sem peça conta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (!(un > 0)) return;\n      var r = p.empresa",
+   "para": "      var r = p.empresa"
+  },
+  {
+   "nome": "a vizinha que não carregou some calada",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      (viz && viz.erro ? (sep || ' — ') + (viz.nome || 'a outra empresa') + ': não carregou' : '');",
+   "para": "      '';"
+  },
+  {
+   "nome": "a vizinha zerada some",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (viz && !viz.erro) de(viz.id, viz.nome || viz.id);\n",
+   "para": ""
+  },
+  {
+   "nome": "a vizinha que não carregou vira zero",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (viz && !viz.erro) de(viz.id, viz.nome || viz.id);",
+   "para": "    if (viz) de(viz.id, viz.nome || viz.id);"
+  },
+  {
+   "nome": "sem o ponto do milhar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return Number(x).toLocaleString('pt-BR');",
+   "para": "return String(x);"
+  },
+  {
+   "nome": "1 SKUs",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(r.skus === 1 ? ' SKU' : ' SKUs')",
+   "para": "' SKUs'"
+  },
+  {
+   "nome": "quem não é admin vê",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(ADMIN_TELA ? '\\n📊 Contado",
+   "para": "(true ? '\\n📊 Contado"
+  },
+  {
+   "nome": "a página nunca é do admin",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "join(opcoes && opcoes.admin ? 'true' : 'false');",
+   "para": "join('false');"
+  },
+  {
+   "nome": "a tela sem a quebra de linha",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "}).join(sep || ' — ') +",
+   "para": "}).join(' — ') +"
+  }
+ ]
+}
