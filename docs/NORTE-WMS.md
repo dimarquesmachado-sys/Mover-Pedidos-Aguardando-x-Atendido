@@ -195,7 +195,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     caixa que já nasceu, nunca uma segunda. Guardada — só então — a etiqueta cai na fila **🖨️ A imprimir** do 🏷️ Endereços › 📦
     Caixas master (com o produto, as peças, a medida e a posição): "Imprimir todas" num toque, ou "Imprimir sozinho" (com a aba
     aberta no notebook, confere a cada 15 s; a Zebra que falha espera 1 minuto). Quem imprime PEGA as etiquetas antes (5 minutos
-    só dela): duas abas não imprimem a mesma. O "acima do Bling" é pela conta da posição DA CAIXA. (lib/galpao-lpn › doPedido,
+    só dela): duas abas não imprimem a mesma. A que já foi pra Zebra não volta pra Zebra: a fila grande vai em pedaços, e a
+    Zebra parando no meio, sai da fila a que saiu e só as outras voltam; a baixa falhando, a tela a dá antes de pegar de novo.
+    O "acima do Bling" é pela conta da posição DA CAIXA. (lib/galpao-lpn › doPedido,
     porNaFila, fila, pegarDaFila, soltarDaFila, tirarDaFila; rota /localizacao-caixa-nova; rotas /enderecos-lpn-fila, -pegar,
     -soltar e -impressas.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o

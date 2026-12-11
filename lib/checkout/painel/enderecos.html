@@ -654,10 +654,11 @@ async function previa(){
   } catch (e) { if (vale()) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); } }   /* ex.: prédio já colado como outro tipo */
 }
 
-/* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho */
-async function imprimirLista(itens, tamanho, onde){
+/* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho. aoEnviar(feitas) (Codex #1225): quantas das primeiras
+   já foram pra Zebra — se um pedaço depois falha, quem chamou sabe quais saíram */
+async function imprimirLista(itens, tamanho, onde, aoEnviar){
   let lote = [], bytes = 0, feitas = 0;
-  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamanho); feitas += lote.length; lote = []; bytes = 0; msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
+  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamanho); feitas += lote.length; lote = []; bytes = 0; if (aoEnviar) aoEnviar(feitas); msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
   for (const it of itens) {
     const c = canvasDe(it, tamanho);
     const z = E.zplDoCanvas(c.getContext('2d', { willReadFrequently: true }), tamanho);
@@ -1534,8 +1535,10 @@ async function cxmImprimir(n, bt){
    confere a fila a cada 15 s e imprime as que chegaram — o estoquista cadastra no celular e a etiqueta sai aqui. A Zebra que falha:
    elas continuam na fila, e o sozinho espera 1 minuto antes de tentar de novo (não fica mandando sem parar). Antes de imprimir, a tela
    PEGA as etiquetas no servidor (Codex #1225: duas abas com o sozinho mandavam a mesma duas vezes) — a pega por outra aba fica de fora
-   (⏳) por uns minutos; não imprimiu, solta */
-let filaCxm = [], imprimindoFila = false, filaFalhouEm = 0;
+   (⏳) por uns minutos; não imprimiu, solta. A que JÁ FOI pra Zebra nunca volta pra Zebra (Codex #1225: a fila grande vai em pedaços;
+   o 2º falhando, as do 1º já tinham saído): a Zebra parou no meio → a baixa das que saíram e solta só as outras; a baixa falhou →
+   esta tela guarda quais (filaSemBaixa) e dá a baixa ANTES de pegar de novo */
+let filaCxm = [], imprimindoFila = false, filaFalhouEm = 0, filaSemBaixa = [];
 const FILA_AUTO = 'cxm_fila_auto', FILA_ESPERA_MS = 60000, ABA = 'aba-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const pegaPorOutra = (x) => !!(x.pego && x.pego.aba !== ABA && Date.parse(x.pego.ate) > Date.now());
 function filaAutoMudou(){ try { localStorage.setItem(FILA_AUTO, $('fFilaAuto').checked ? '1' : ''); } catch (e) { /* (sem o armazenamento: vale só agora) */ } if ($('fFilaAuto').checked) { filaFalhouEm = 0; carregarFila(); } }
@@ -1555,18 +1558,27 @@ async function carregarFila(){
 async function filaImprimir(bt){
   if (imprimindoFila || !filaCxm.length) return;
   imprimindoFila = true; $('btFilaImp').disabled = true;
-  let vao = [], impressas = false;
+  let vao = [], foram = 0, baixa = [];
   try {
+    if (filaSemBaixa.length) { baixa = filaSemBaixa; await api('/enderecos-lpn-impressas', { codigos: baixa }); filaSemBaixa = []; }   /* (já saíram pra Zebra: a baixa primeiro) */
     vao = ((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []).map((x) => x.codigo);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
     if (vao.length) {
-      const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila'); impressas = true;
+      const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila', (n) => { foram = n; });
       await api('/enderecos-lpn-impressas', { codigos: vao });
       msg('msgFila', '✅ ' + k + ' enviada(s) pra Zebra: ' + vao.join(', '), 'ok');
-    } else { filaFalhouEm = Date.now(); msg('msgFila', '⏳ as etiquetas da fila estão sendo impressas em outra tela'); }   /* (o sozinho espera, como depois de uma falha: não fica pedindo sem parar) */
+    } else if (baixa.length) msg('msgFila', '✅ saíram da fila as que já tinham ido pra Zebra: ' + baixa.join(', '), 'ok');
+    else { filaFalhouEm = Date.now(); msg('msgFila', '⏳ as etiquetas da fila estão sendo impressas em outra tela'); }   /* (o sozinho espera, como depois de uma falha: não fica pedindo sem parar) */
   } catch (e) {
     filaFalhouEm = Date.now();
-    if (vao.length && !impressas) api('/enderecos-lpn-soltar', { codigos: vao, aba: ABA }).catch(() => {});   /* (não imprimiu: voltam pra quem pegar) */
-    msg('msgFila', impressas ? '⚠️ impressas, mas não saíram da fila (' + e.message + ') — confira antes de imprimir de novo' : '⚠️ não imprimiu: ' + e.message + ' — elas continuam na fila', 'erro');
+    const sairam = vao.slice(0, foram), ficam = vao.slice(foram);
+    filaSemBaixa = filaSemBaixa.concat(sairam);   /* (foram pra Zebra: só a baixa, nunca de novo) */
+    if (ficam.length) {   /* (a Zebra parou: a baixa das que saíram, agora; as outras voltam pra quem pegar) */
+      if (sairam.length) { try { await api('/enderecos-lpn-impressas', { codigos: filaSemBaixa }); filaSemBaixa = []; } catch (e2) { /* (fica pra antes da próxima) */ } }
+      api('/enderecos-lpn-soltar', { codigos: ficam, aba: ABA }).catch(() => {});
+    }
+    msg('msgFila', ficam.length && sairam.length ? '⚠️ ' + sairam.length + ' de ' + vao.length + ' enviada(s) pra Zebra (' + sairam.join(', ') + '); as outras não: ' + e.message + ' — continuam na fila'
+      : filaSemBaixa.length ? '⚠️ ' + filaSemBaixa.length + ' enviada(s) pra Zebra, mas não saíram da fila (' + e.message + ') — esta tela tira na próxima, sem mandar de novo'
+      : '⚠️ não imprimiu: ' + e.message + ' — elas continuam na fila', 'erro');
   } finally { imprimindoFila = false; }
   await carregarFila();   /* (a lista de agora — ela só escreve no aviso quando falha) */
 }

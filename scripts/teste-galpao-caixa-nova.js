@@ -256,7 +256,7 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
     };
     const Ef = Object.assign({}, E, {
       TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
-      desenharLpn: (ctx, it, tam) => { ctx.rotulo = 'lpn:' + tam + ':' + it.codigo; }, zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + '^XZ',
+      desenharLpn: (ctx, it, tam) => { ctx.rotulo = 'lpn:' + tam + ':' + it.codigo; }, zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + (opc.zplGrande ? '^FX' + 'x'.repeat(opc.zplGrande) : '') + '^XZ',
     });
     const qz = {
       api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
@@ -348,6 +348,32 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
     assert.deepStrictEqual([pegas(), t3.saiu().length, t3.el('msgFila').textContent], [1, 0, '⏳ as etiquetas da fila estão sendo impressas em outra tela'], 'pegou nada: diz, e não pede de novo');
     const v4 = t3.caixa.relogios.filter((x) => x.ms === 15000).slice(-1)[0]; await v4.f(); await folga();
     assert.strictEqual(pegas(), 1, 'no próximo tique (menos de 1 minuto): ainda espera'); }
+
+  /* (Codex #1225) a fila grande vai pra Zebra em PEDAÇOS: o 2º falhando, a do 1º já saiu — a baixa dela, solta só as outras; nenhuma sai duas vezes */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  { const cods = [1, 2, 3].map((i) => nasce({ quem: 'lucas', sku: 'G' + i, pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' }));
+    let n = 0; const t = montar({ zplGrande: 1300000, falhaQZ: () => ++n === 2 }); await folga();
+    const so = () => t.saiu().map((s) => s[1].split('^FX')[0]), baixas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo);
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([so(), baixas(), LPN.fila().itens.map((x) => [x.codigo, !!x.pego]), t.el('msgFila').textContent],
+      [['lpn:10x15:' + cods[0]], [{ codigos: [cods[0]] }], [[cods[1], false], [cods[2], false]], '⚠️ 1 de 3 enviada(s) pra Zebra (' + cods[0] + '); as outras não: a impressora não respondeu — continuam na fila'],
+      'a Zebra parou no 2º pedaço: a baixa da que saiu; as outras, soltas');
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([so(), LPN.fila().itens], [cods.map((c) => 'lpn:10x15:' + c), []], 'de novo: só as que faltavam — cada uma saiu UMA vez'); }
+  /* a baixa falhou depois de imprimir: esta tela não manda de novo pra Zebra — dá a baixa antes de pegar */
+  { const c = nasce({ quem: 'lucas', sku: 'G4', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    let falhaBaixa = 2;
+    const t = montar({ rotas: { '/enderecos-lpn-impressas': (p) => { if (falhaBaixa-- > 0) return [500, { ok: false, erro: 'o servidor não gravou' }]; const r = LPN.tirarDaFila(p.corpo); return [r.ok ? 200 : 400, r]; } } }); await folga();
+    const baixas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo), pegas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-pegar').length;
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t.saiu().map((s) => s[1]), LPN.fila().itens.map((x) => x.codigo), t.el('msgFila').textContent], [['lpn:10x15:' + c], [c], '⚠️ 1 enviada(s) pra Zebra, mas não saíram da fila (o servidor não gravou) — esta tela tira na próxima, sem mandar de novo'],
+      'a baixa falhou: diz, e a etiqueta fica na fila');
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens.length, pegas(), t.el('msgFila').textContent], [1, 1, 1, '⚠️ 1 enviada(s) pra Zebra, mas não saíram da fila (o servidor não gravou) — esta tela tira na próxima, sem mandar de novo'],
+      'a baixa falhou de novo: nem pega, nem imprime');
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens, baixas(), t.el('msgFila').textContent], [1, [], [{ codigos: [c] }, { codigos: [c] }, { codigos: [c] }], '✅ saíram da fila as que já tinham ido pra Zebra: ' + c],
+      'o servidor voltou: a baixa, sem imprimir de novo'); }
 
   _fim = true;
   console.log('ok — 🔖 a caixa nasce no 📍 Mapeamento (v149): o código e a fila 🖨️; recusada, o número volta; as duas empresas; a fila no notebook: imprimir todas, a falha, o imprimir sozinho');

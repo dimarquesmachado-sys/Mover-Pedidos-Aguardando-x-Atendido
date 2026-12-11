@@ -1,5 +1,5 @@
 {
- "origem": "10/12 (WMS v149) — a caixa de tamanho diferente cadastrada no 📍 Mapeamento (o código nasce no servidor) e a fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master); (Codex #1225) a fila só depois de guardar, o envio idempotente, pegar antes de imprimir, a conta da posição da caixa",
+ "origem": "10/12 (WMS v149) — a caixa de tamanho diferente cadastrada no 📍 Mapeamento (o código nasce no servidor) e a fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master); (Codex #1225) a fila só depois de guardar, o envio idempotente, pegar antes de imprimir, a que já foi pra Zebra não volta, a conta da posição da caixa",
  "_nota": "lib/galpao-lpn (gerar com fila, fila, tirarDaFila); rotas-galpao-local (/localizacao-caixa-nova, que guarda pelo /localizacao-caixa-guardar); rotas-enderecos (a fila); enderecos.html (imprimir todas, o sozinho); localizacao.html (o 🔖 no card de lançar)",
  "testes": [
   "scripts/teste-galpao-caixa-nova.js"
@@ -86,8 +86,8 @@
   {
    "nome": "a fila imprime no tamanho errado",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "itensCxm(vao), $('fCxmTam').value, 'msgFila')",
-   "para": "itensCxm(vao), '10x15', 'msgFila')"
+   "de": "itensCxm(vao), $('fCxmTam').value, 'msgFila', (n)",
+   "para": "itensCxm(vao), '10x15', 'msgFila', (n)"
   },
   {
    "nome": "ligar o sozinho não confere a fila na hora",
@@ -269,8 +269,8 @@
   {
    "nome": "a falha não solta as pegas",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    if (vao.length && !impressas) api('/enderecos-lpn-soltar'",
-   "para": "    if (false) api('/enderecos-lpn-soltar'"
+   "de": "      api('/enderecos-lpn-soltar', { codigos: ficam, aba: ABA }).catch(() => {});\n",
+   "para": ""
   },
   {
    "nome": "a pega por outra tela não aparece",
@@ -341,8 +341,44 @@
   {
    "nome": "pegou nada e o sozinho pede sem parar",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    } else { filaFalhouEm = Date.now(); msg('msgFila', '⏳",
-   "para": "    } else { msg('msgFila', '⏳"
+   "de": "    else { filaFalhouEm = Date.now(); msg('msgFila', '⏳",
+   "para": "    else { msg('msgFila', '⏳"
+  },
+  {
+   "nome": "(Codex #1225) a lista não diz quais pedaços saíram",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (aoEnviar) aoEnviar(feitas); ",
+   "para": ""
+  },
+  {
+   "nome": "a Zebra parou no meio e a baixa das que saíram não vem na hora",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      if (sairam.length) { try { await api('/enderecos-lpn-impressas', { codigos: filaSemBaixa }); filaSemBaixa = []; } catch (e2) { /* (fica pra antes da próxima) */ } }\n",
+   "para": ""
+  },
+  {
+   "nome": "a que foi pra Zebra não fica guardada sem baixa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    filaSemBaixa = filaSemBaixa.concat(sairam);",
+   "para": ""
+  },
+  {
+   "nome": "a baixa guardada não vem antes de pegar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (filaSemBaixa.length) { baixa = filaSemBaixa; await api('/enderecos-lpn-impressas', { codigos: baixa }); filaSemBaixa = []; }",
+   "para": ""
+  },
+  {
+   "nome": "a baixa dada diz que outra tela imprime",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    } else if (baixa.length) msg(",
+   "para": "    } else if (false) msg("
+  },
+  {
+   "nome": "a Zebra parou no meio e diz que nada saiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "ficam.length && sairam.length ? '⚠️ '",
+   "para": "false ? '⚠️ '"
   }
  ]
 }
