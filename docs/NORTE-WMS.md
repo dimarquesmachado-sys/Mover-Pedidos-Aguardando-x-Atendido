@@ -387,6 +387,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   grupo dos produtos dela (riscada quando tudo dela saiu) e o fora do WMS fica no grupo "Sem posição no WMS", no fim, com o
   **📍 Cadastrar posição** (era o "Contar e separar" — "O botão amarelo é pra erro ou produto sem Posição no wms … Sem Posição:
   cadastrar"). Os números dos pedidos vão pro rodapé ("e se eu tiver 60 pedidos no dia, 100 pedidos? … no rodapé da lista").
+- 11/12 — **o que já foi contado, por empresa, só pro admin** — o dono, "Dá pra saber qtos sku foram contados, unidades até
+  agora, só da GOOD. E da outra empresa tb só Girassol?" e "Deixa esse número de sku, quantos itens já contados, pra admin só ver". No
+  📊 Todo o estoque do 📍 Mapeamento, a página do admin mostra embaixo do "N produtos contados" o "📊 Contado (fora a área de
+  defeito):" e uma linha por empresa ("GOOD: X SKUs · Y un."); a vizinha que não carregou é dita ("não carregou"), nunca um número a
+  menos calado. Quem
+  não é admin não vê (a rota diz, como no ✅ Aprovar dos atalhos). (inventario-galpao › resumoEmpresas.)
 
 ## Passos 1+2 — o desenho
 
