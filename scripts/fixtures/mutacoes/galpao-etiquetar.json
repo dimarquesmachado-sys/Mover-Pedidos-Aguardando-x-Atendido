@@ -90,8 +90,8 @@
   {
    "nome": "(v153) ainda gravando vira nada foi",
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
-   "de": "(andando ? '' : ' (nada foi etiquetado)')",
-   "para": "' (nada foi etiquetado)'"
+   "de": "(!andando ? ' (nada foi etiquetado)' : gravando ? '' : ",
+   "para": "(' (nada foi etiquetado)') || ("
   },
   {
    "nome": "(v153) a tela mudou: o aviso no quadro",

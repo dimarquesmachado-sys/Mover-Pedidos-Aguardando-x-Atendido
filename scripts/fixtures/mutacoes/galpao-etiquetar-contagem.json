@@ -63,8 +63,8 @@
   {
    "nome": "(v154) ainda gravando vira não",
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
-   "de": "e.resposta.ok === false && !e.resposta.em_andamento);",
-   "para": "e.resposta.ok === false);"
+   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
+   "para": "var sabe = !!(e.resposta && e.resposta.ok === false);"
   },
   {
    "nome": "(v154) sem resposta vira não",

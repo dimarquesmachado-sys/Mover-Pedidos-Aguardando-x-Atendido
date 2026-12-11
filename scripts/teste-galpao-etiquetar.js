@@ -126,7 +126,12 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
   { const t = montar({ atual: POS([G7]), api: () => { t.ctx.vezTela = 2; return new Error('sem rede'); } }); t.card(1);
     await t.E.acao('etq-abrir', 0); poeMedida(t, ['46,5', '39', '29,5']);
     await t.E.acao('etq-ok');
-    assert.deepStrictEqual([t.obs.msgs.slice(-1), t.el('etqMsg').textContent], [[['msgIr', '⚠️ as caixas de G7 em A-01-02-01 NÃO foram etiquetadas: sem rede', 'erro']], 'etiquetando…']); }
+    /* (Codex, revisão de 11/12) sem resposta NÃO é "não foram etiquetadas": pode ter gravado */
+    assert.deepStrictEqual([t.obs.msgs.slice(-1), t.el('etqMsg').textContent], [[['msgIr', '⚠️ as caixas de G7 em A-01-02-01 ficaram sem resposta (podem ter sido etiquetadas — confira a posição): sem rede', 'erro']], 'etiquetando…']); }
+  { const t = montar({ atual: POS([G7]), api: () => { t.ctx.vezTela = 2; return Object.assign(new Error('a conta não fecha'), { resposta: { ok: false, erro: 'a conta não fecha' } }); } }); t.card(1);
+    await t.E.acao('etq-abrir', 0); poeMedida(t, ['46,5', '39', '29,5']);
+    await t.E.acao('etq-ok');
+    assert.deepStrictEqual(t.obs.msgs.slice(-1), [['msgIr', '⚠️ as caixas de G7 em A-01-02-01 NÃO foram etiquetadas: a conta não fecha', 'erro']], 'o servidor disse não: aí sim, não foram'); }
   /* a da vizinha: vai pra dona */
   { const t = montar({ atual: POS([Object.assign({}, G7, { empresa: 'good', empresa_nome: 'GOOD' })]), api: () => ({ ok: true, nova: 'CXM-000030', novas: ['CXM-000030'] }) }); t.card(1);
     await t.E.acao('etq-abrir', 0); await t.E.acao('etq-ok');

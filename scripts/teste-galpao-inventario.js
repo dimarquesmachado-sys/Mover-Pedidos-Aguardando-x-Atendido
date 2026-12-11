@@ -1488,6 +1488,29 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const dois = novas().slice(-2);
     assert.ok(dois[0].pedido === dois[1].pedido && dois[0].pedido !== pid, 'as tentativas do mesmo quadro: o mesmo envio; o quadro novo: outro');
     assert.strictEqual(t.el('msgAdd').textContent, '✅ CXM-000052 já estava cadastrada (o envio de antes chegou) em A-02-01-02: 12 peças de LIXA-80 — a etiqueta foi pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)', 'a de antes: diz');
+    /* (Codex, revisão de 11/12, item 1) a resposta que NÃO chegou: não é "nada foi cadastrado"; FECHAR e abrir o quadro de novo usa o
+       MESMO envio (era outro — e outra caixa: 12 viravam 24), e a tela pergunta ao servidor antes (cadastro-pendente-galpao.js) */
+    { const abreQuadro = async () => { await escolhe(LIXA); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga(); t.clicar({ acao: 'cxnova' }); await folga();
+        t.el('fNovaPecas').value = '12'; pora(t.el('fNovaMed'), ['10', '39', '29,5']); t.el('fNovaPos').value = 'A-02-01-02'; };
+      await abreQuadro();
+      respNova = () => { throw new Error('a rede caiu'); };
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const perdido = novas().slice(-1)[0].pedido, txt = t.el('msgNova').textContent;
+      assert.ok(!/nada foi cadastrado/.test(txt) && /pode ter sido gravada: NÃO cadastre outra/.test(txt), 'sem resposta: não diz que nada foi cadastrado — ' + txt);
+      const consultas = () => t.pedidos.filter((p) => p.caminho === '/localizacao-caixa-pedido').map((p) => p.url);
+      await abreQuadro();   /* (fechou — o card novo — e abriu de novo) */
+      assert.ok(consultas().some((u) => u.endsWith('?pedido=' + perdido)) && /ficou sem resposta e não deu pra conferir/.test(t.el('msgNova').textContent), 'abriu de novo: pergunta ao servidor antes — ' + t.el('msgNova').textContent);
+      respNova = (p) => ({ ok: true, nova: 'CXM-000053', repetido: true, caixa: { codigo: 'CXM-000053', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.strictEqual(novas().slice(-1)[0].pedido, perdido, 'o quadro aberto de novo manda o MESMO envio (o servidor devolve a caixa que já nasceu)');
+      await abreQuadro();
+      respNova = (p) => ({ ok: true, nova: 'CXM-000054', caixa: { codigo: 'CXM-000054', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.ok(novas().slice(-1)[0].pedido !== perdido, 'confirmado o de antes: o próximo quadro é outra caixa (de propósito)'); }
+    /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
+    { const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'A-02-01-02|LIXA-80|', rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() }]);
+      const t2 = montar({ guardado: { cxm_pendentes: pend }, rotas: { '/localizacao-caixa-pedido': () => ({ ok: true, estado: 'feito', nova: 'CXM-000055', novas: ['CXM-000055'] }) } }); await folga(); await folga();
+      assert.ok(/o cadastro que tinha ficado sem resposta foi gravado: CXM-000055 — LIXA-80 em A-02-01-02/.test(t2.el('msgIr').textContent), 'a tela abriu: ' + t2.el('msgIr').textContent); }
     respNova = null;
     /* (v151) o produto aqui em CAIXA MASTER sem código (DISCO-115: 6, de 3 em 3): elas ganham código junto — o quadro confere quantas,
        as peças e a medida (já preenchido), e a caixa fica AQUI (o dono: "se to com a posição aberta é pq a caixa tá la") */

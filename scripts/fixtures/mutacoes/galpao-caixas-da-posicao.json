@@ -180,8 +180,8 @@
   {
    "nome": "(v151) só a primeira etiqueta vai pra fila",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "for (let i = 0; i < novas.length; i++) {\n        const conv",
-   "para": "for (let i = 0; i < 1; i++) {\n        const conv"
+   "de": "for (let i = 0; i < novas.length; i++) {\n          const conv",
+   "para": "for (let i = 0; i < 1; i++) {\n          const conv"
   },
   {
    "nome": "(v151) a resposta sem a lista",

@@ -1,0 +1,201 @@
+'use strict';
+/* scripts/teste-galpao-cxm-retomada.js — 11/12/2026, Codex (revisão de 11/12), itens 1 e 2: "uma caixa física de 12 peças pode virar 24"
+   e "recuperar um cadastro interrompido entre a gravação do estoque e a fila da impressora". Prova, com as peças de produção:
+   A. o recibo do cadastro dura RECIBO_DIAS (era só os últimos 200): depois de 205 outros cadastros, o mesmo envio de novo é a MESMA caixa
+      — 12 continuam 12; o de mais de RECIBO_DIAS sai;
+   B. o servidor caiu DEPOIS de reservar os códigos e ANTES de guardar (2 caixas num cadastro): o mesmo envio de novo GUARDA com os
+      mesmos códigos (o estoque uma vez só, as 2 etiquetas na fila); de novo: nada muda; o envio com outra quantidade de caixas: recusa;
+   C. o servidor caiu DEPOIS de guardar e ANTES da fila: o mesmo envio (e a consulta) completa a fila — só as que nunca entraram (a
+      impressa não sai de novo); o recibo de antes desta versão (sem estágio) não mexe na fila;
+   D. o mesmo envio em curso: 409 "ainda gravando" e a consulta diz `andamento`; a consulta de quem não chegou: `nenhum`;
+   E. a situação da etiqueta de cada código: na fila, impressa (a baixa do notebook, pela rota), e o apagado volta sem história;
+   F. o celular (cadastro-pendente-galpao.js): o envio fica guardado ANTES de ir; abrir o quadro do mesmo produto na mesma posição usa o
+      MESMO envio e confere antes de oferecer um novo (feito → um novo, pra outra caixa igual de propósito; pendente → o mesmo, com o
+      quadro como estava; sem resposta → o mesmo); a resposta que não chegou é incerta (não é "nada foi cadastrado"); a tela que abre
+      confere os guardados; guardado vence em DIAS dias. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-cxm-retomada-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+process.env.GALPAO_LPN_FILE = path.join(tmp, 'lpn.json');
+process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json');
+const GE = require('../lib/galpao-estoque');
+const G = require('../lib/galpao-enderecos');
+const LPN = require('../lib/galpao-lpn');
+const V = require('../lib/checkout/galpao-vizinha');
+const R = require('../lib/checkout/rotas-galpao-local');
+const RE = require('../lib/checkout/rotas-enderecos');
+const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+const ARQ = process.env.GALPAO_LPN_FILE;
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const M1 = { l: 10, a: 39, p: 29.5 };
+
+(async () => {
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
+  let relogio = Date.parse('2026-12-11T15:00:00Z');
+  const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
+  const dir = path.join(tmp, 'girassol');
+  const h = R.criar({
+    prefixo: '/girassol', json, readBody: async (req) => req.corpo,
+    validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+    marca: Object.assign({}, marca, { NOME: 'GIRASSOL', PREFIXO: '/girassol' }), readJson, CACHE_DIR: dir, MANIFEST_FILE: path.join(dir, 'man.json'), CONFERIDOS_FILE: path.join(dir, 'conf.json'),
+    ehKitNoBling: async () => ({ kit: false, sabido: true }), salvarLocalizacao: async (sku, loc) => ({ ok: true, sku, localizacao: loc }),
+    blingGet: async () => ({ ok: false, status: 404 }), blingEsperaMs: 300, refEsperaMs: 300,
+    agora: () => (relogio += 1000), empresaId: 'girassol', empresaNome: 'GIRASSOL', vizinha: () => null,
+    ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), souAdmin: (n) => n === 'chefe',
+  });
+  V._limpar();
+  const pedir = async (method, rota, corpo) => { const res = { writeHead(st) { this.st = st; }, end() {} }; await h({ headers: { cookie: 'u=lucas' }, corpo }, res, new URL('http://x/girassol' + rota), method); return res; };
+  const est = GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
+  const nova = (corpo) => pedir('POST', '/localizacao-caixa-nova', corpo);
+  const consulta = (pid) => pedir('GET', '/localizacao-caixa-pedido?pedido=' + encodeURIComponent(pid));
+  const qtd = (end, sku) => { const x = (est.doEndereco(end).itens || []).find((i) => i.sku === sku); return x ? x.qtd : 0; };
+  const naFila = () => LPN.fila().itens.map((x) => x.codigo);
+  const ultimo = () => LPN.listar().ultimo;
+
+  /* ═══ A — o recibo dura (era só os últimos 200) ═══ */
+  let r = await nova({ codigo: 'A-01-01-01', pedido: 'p-orig-01', conteudo: { sku: 'G1', pecas: 12, medida: M1 } });
+  assert.deepStrictEqual([r.st, qtd('A-01-01-01', 'G1')], [200, 12], JSON.stringify(r.corpo).slice(0, 200));
+  const orig = r.corpo.nova;
+  for (let i = 0; i < 205; i++) LPN.gerar({ quantas: 1, quem: 'outro', pedido: 'p-outro-' + String(i).padStart(3, '0'), agora: relogio });
+  const ult = ultimo();
+  r = await nova({ codigo: 'A-01-01-01', pedido: 'p-orig-01', conteudo: { sku: 'G1', pecas: 12, medida: M1 } });
+  assert.deepStrictEqual([r.st, r.corpo.repetido, r.corpo.nova, ultimo(), qtd('A-01-01-01', 'G1')], [200, true, orig, ult, 12], 'depois de 205 outros cadastros, o mesmo envio: a MESMA caixa — 12 continuam 12');
+  { const t0 = Date.parse('2026-11-01T12:00:00Z');
+    LPN.gerar({ quantas: 1, pedido: 'p-velho-01', agora: t0 }); LPN.gerar({ quantas: 1, pedido: 'p-meio-01', agora: t0 + 2 * 864e5 });
+    LPN.gerar({ quantas: 1, pedido: 'p-hoje-01', agora: t0 + (LPN.RECIBO_DIAS + 1) * 864e5 });
+    assert.deepStrictEqual([LPN.doPedido('p-velho-01').codigo, !!LPN.doPedido('p-meio-01').codigo, !!LPN.doPedido('p-hoje-01').codigo], [null, true, true], 'o recibo de mais de RECIBO_DIAS sai; o de menos fica');
+    assert.ok(LPN.RECIBO_DIAS >= 30 && LPN.MAX_PEDIDOS >= 5000, 'o recibo dura mais do que o celular guarda o envio'); }
+
+  /* ═══ B — caiu depois de reservar e antes de guardar ═══ */
+  { const g = LPN.gerar({ quantas: 2, quem: 'lucas', pedido: 'p-queda-a', agora: relogio });
+    assert.deepStrictEqual([LPN.doPedido('p-queda-a').estagio, qtd('A-01-01-02', 'G2'), naFila().filter((c) => g.codigos.includes(c))], ['reservado', 0, []], 'a queda: os códigos reservados, nada guardado');
+    let c = await consulta('p-queda-a');
+    assert.deepStrictEqual([c.st, c.corpo.estado, c.corpo.novas], [200, 'pendente', g.codigos], 'a consulta: pela metade');
+    const u0 = ultimo();
+    r = await nova({ codigo: 'A-01-01-02', pedido: 'p-queda-a', conteudo: { sku: 'G2', pecas: 12, medida: M1 }, quantas: 2 });
+    assert.deepStrictEqual([r.st, r.corpo.novas, ultimo(), qtd('A-01-01-02', 'G2'), g.codigos.every((x) => naFila().includes(x)), LPN.doPedido('p-queda-a').estagio],
+      [200, g.codigos, u0, 24, true, 'pronto'], 'o mesmo envio de novo: guarda com os MESMOS códigos (2 caixas de 12 = 24, uma vez) e as 2 na fila: ' + JSON.stringify(r.corpo).slice(0, 200));
+    const filaAntes = naFila().length;
+    r = await nova({ codigo: 'A-01-01-02', pedido: 'p-queda-a', conteudo: { sku: 'G2', pecas: 12, medida: M1 }, quantas: 2 });
+    assert.deepStrictEqual([r.st, r.corpo.repetido, r.corpo.novas, qtd('A-01-01-02', 'G2'), naFila().length], [200, true, g.codigos, 24, filaAntes], 'de novo: nada muda');
+    c = await consulta('p-queda-a');
+    assert.deepStrictEqual([c.corpo.estado, c.corpo.novas], ['feito', g.codigos]);
+    /* o mesmo envio com OUTRA quantidade de caixas: recusa (os códigos reservados eram pra 1) — nada guardado */
+    LPN.gerar({ quantas: 1, quem: 'lucas', pedido: 'p-queda-a2', agora: relogio });
+    r = await nova({ codigo: 'A-01-02-01', pedido: 'p-queda-a2', conteudo: { sku: 'G3', pecas: 6, medida: M1 }, quantas: 2 });
+    assert.deepStrictEqual([r.st, r.corpo.mudou, qtd('A-01-02-01', 'G3')], [409, true, 0], 'outra quantidade de caixas: recusa, nada guardado'); }
+
+  /* ═══ C — caiu depois de guardar e antes da fila ═══ */
+  { r = await nova({ codigo: 'A-01-02-02', pedido: 'p-queda-b', conteudo: { sku: 'G4', pecas: 10, medida: M1 }, quantas: 3 });
+    assert.strictEqual(r.st, 200, JSON.stringify(r.corpo).slice(0, 200));
+    const cods = r.corpo.novas;
+    /* o disco como estaria se o servidor caísse logo depois de guardar: o recibo `reservado`, nada na fila; a 1ª já tinha saído
+       impressa por outro caminho (a história dela fica) */
+    const d = readJson(ARQ); const n = (cd) => Number(cd.slice(4));
+    d.fila = d.fila.filter((x) => !cods.map(n).includes(x.numero)); d.pedidos.find((x) => x.id === 'p-queda-b').estagio = 'reservado';
+    for (const cd of cods.slice(1)) delete d.impressao[n(cd)];
+    d.impressao[n(cods[0])] = { estado: 'impressa', em: '2026-12-11T15:00:00.000Z' };
+    fs.writeFileSync(ARQ, JSON.stringify(d));
+    const q = qtd('A-01-02-02', 'G4');
+    r = await nova({ codigo: 'A-01-02-02', pedido: 'p-queda-b', conteudo: { sku: 'G4', pecas: 10, medida: M1 }, quantas: 3 });
+    assert.deepStrictEqual([r.st, r.corpo.repetido, qtd('A-01-02-02', 'G4'), cods.map((cd) => naFila().includes(cd)), LPN.doPedido('p-queda-b').estagio],
+      [200, true, q, [false, true, true], 'pronto'], 'o mesmo envio: completa a fila — só as que nunca entraram (a impressa não sai de novo); o estoque não muda');
+    const it = LPN.fila().itens.find((x) => x.codigo === cods[1]);
+    assert.deepStrictEqual([it.sku, it.pecas, it.medida, it.endereco, it.empresa], ['G4', 10, M1, 'A-01-02-02', 'girassol'], 'com o que a caixa tem');
+    /* pela CONSULTA também (o celular que abre a tela) */
+    const d2 = readJson(ARQ); d2.fila = d2.fila.filter((x) => x.numero !== n(cods[2])); delete d2.impressao[n(cods[2])]; d2.pedidos.find((x) => x.id === 'p-queda-b').estagio = 'reservado'; fs.writeFileSync(ARQ, JSON.stringify(d2));
+    const c = await consulta('p-queda-b');
+    assert.deepStrictEqual([c.corpo.estado, naFila().includes(cods[2]), LPN.doPedido('p-queda-b').estagio], ['feito', true, 'pronto'], 'a consulta completa a fila');
+    /* o recibo de ANTES desta versão (sem estágio): a fila fica como está (a etiqueta dele pode já ter saído) */
+    const d3 = readJson(ARQ); d3.fila = d3.fila.filter((x) => x.numero !== n(cods[2])); delete d3.impressao[n(cods[2])]; delete d3.pedidos.find((x) => x.id === 'p-queda-b').estagio; fs.writeFileSync(ARQ, JSON.stringify(d3));
+    r = await nova({ codigo: 'A-01-02-02', pedido: 'p-queda-b', conteudo: { sku: 'G4', pecas: 10, medida: M1 }, quantas: 3 });
+    assert.deepStrictEqual([r.st, r.corpo.repetido, naFila().includes(cods[2])], [200, true, false], 'o recibo antigo: a mesma caixa, sem mexer na fila'); }
+
+  /* ═══ D — em curso; e quem não chegou ═══ */
+  { assert.strictEqual(LPN.comecarPedido('p-curso-1'), true);
+    assert.strictEqual(LPN.comecarPedido('p-curso-1'), false, 'o mesmo envio, um por vez');
+    const u0 = ultimo();
+    r = await nova({ codigo: 'A-01-01-01', pedido: 'p-curso-1', conteudo: { sku: 'G9', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.em_andamento, ultimo(), qtd('A-01-01-01', 'G9')], [409, true, u0, 0], 'em curso: ainda gravando, nada novo');
+    assert.strictEqual((await consulta('p-curso-1')).corpo.estado, 'andamento');
+    LPN.terminarPedido('p-curso-1');
+    assert.deepStrictEqual([(await consulta('p-curso-1')).corpo.estado, (await consulta('p-nunca-chegou')).corpo.estado, (await consulta('')).corpo.estado], ['nenhum', 'nenhum', 'nenhum'], 'o que não chegou: nenhum');
+    /* o envio que o servidor recusou: os números voltam e a consulta diz nenhum (pode cadastrar de novo) */
+    r = await nova({ codigo: 'Q-99-99-99', pedido: 'p-recusado', conteudo: { sku: 'G9', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, (await consulta('p-recusado')).corpo.estado], [400, 'nenhum']);
+    r = await nova({ codigo: 'A-01-01-01', pedido: 'p-recusado-2', conteudo: { sku: 'G9', pecas: 1, medida: M1 } });
+    assert.deepStrictEqual([r.st, (await consulta('p-recusado-2')).corpo.estado, LPN.pedidoEmCurso('p-recusado-2')], [400, 'nenhum', false], 'recusado pelo guardar: nenhum, e não fica em curso'); }
+
+  /* ═══ E — a situação da etiqueta ═══ */
+  { const g = LPN.gerar({ quantas: 2, quem: 'lucas' }).codigos;
+    assert.deepStrictEqual([LPN.etiqueta(g[0]).estado, LPN.etiqueta('x').ok], [null, false], 'sem situação: nunca entrou na fila');
+    LPN.porNaFila({ codigo: g[0], sku: 'E1', agora: Date.parse('2026-12-11T16:00:00Z') }); LPN.porNaFila({ codigo: g[1], sku: 'E2' });
+    assert.deepStrictEqual(LPN.etiqueta(g[0]), { ok: true, estado: 'fila', em: '2026-12-11T16:00:00.000Z' });
+    LPN.tirarDaFila({ codigos: [g[1]] });
+    assert.strictEqual(LPN.etiqueta(g[1]).estado, 'fila', 'tirada sem ser impressa (a caixa apagada): não vira impressa');
+    const criar = RE.criar({ prefixo: '/girassol', marca, readBody: async (req) => req.corpo, validarSessao: (c) => (c ? { nome: c } : null), json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => Date.parse('2026-12-11T16:05:00Z') });
+    const res = { writeHead() {}, end() {} };
+    await criar({ headers: { cookie: 'joao' }, corpo: { codigos: [g[0]] } }, res, new URL('http://x/girassol/enderecos-lpn-impressas'), 'POST');
+    assert.deepStrictEqual([res.st, LPN.etiqueta(g[0])], [200, { ok: true, estado: 'impressa', em: '2026-12-11T16:05:00.000Z' }], 'a baixa do notebook: impressa');
+    assert.deepStrictEqual([LPN.apagar({ codigo: g[1] }).ok, LPN.etiqueta(g[1]).estado], [true, null], 'apagada: o número volta sem a história'); }
+
+  /* ═══ F — o celular: cadastro-pendente-galpao.js ═══ */
+  { const loja = {}; let respostas = {}; const chamadas = [];
+    global.localStorage = { getItem: (k) => (k in loja ? loja[k] : null), setItem: (k, v) => { loja[k] = String(v); } };
+    global.api = async (u) => { chamadas.push(u); const pid = /pedido=([^&]+)/.exec(u)[1]; const x = respostas[pid]; if (x instanceof Error) throw x; return x; };
+    delete require.cache[require.resolve('../lib/checkout/painel/cadastro-pendente-galpao')];
+    const P = require('../lib/checkout/painel/cadastro-pendente-galpao');
+    const esperar = () => new Promise((ok) => setImmediate(ok));
+    const ch = P.chave('a-01-01-01', 'g1', 'good');
+    assert.strictEqual(ch, 'A-01-01-01|G1|good');
+    const p0 = P.abrir(ch, () => { throw new Error('sem guardado: não consulta'); });
+    assert.ok(/^cx[a-z0-9]{8,}$/.test(p0) && chamadas.length === 0, 'sem envio guardado: um novo, sem consultar');
+    /* ANTES de ir, fica guardado — fechar e abrir de novo usa o MESMO */
+    P.antes({ pedido: p0, chave: ch, rotulo: 'G1 em A-01-01-01', empresa: 'good', campos: { pecas: 12, quantas: 1, pos: 'A-01-01-01', medida: M1 } });
+    assert.deepStrictEqual(P.lista().map((x) => [x.pedido, x.chave, x.empresa]), [[p0, ch, 'good']]);
+    let visto = null;
+    respostas[p0] = { ok: true, estado: 'andamento' };
+    assert.strictEqual(P.abrir(ch, (o) => { visto = o; }), p0, 'abriu de novo o mesmo produto na mesma posição: o MESMO envio');
+    await esperar(); await esperar();
+    assert.ok(chamadas[0] === '/localizacao-caixa-pedido?pedido=' + p0 + '&empresa=good' && visto.pedido === p0 && /ainda está sendo gravado/.test(visto.texto), 'consultou (na dona) e segue com o mesmo: ' + JSON.stringify(visto));
+    respostas[p0] = new Error('sem rede');
+    P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
+    assert.ok(visto.pedido === p0 && /não deu pra conferir/.test(visto.texto) && P.lista().length === 1, 'sem resposta na consulta: o mesmo, guardado');
+    respostas[p0] = { ok: true, estado: 'pendente', nova: 'CXM-000009', novas: ['CXM-000009'] };
+    P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
+    assert.deepStrictEqual([visto.pedido, visto.campos, /pela metade/.test(visto.texto), P.lista().length], [p0, { pecas: 12, quantas: 1, pos: 'A-01-01-01', medida: M1 }, true, 1], 'pela metade: o mesmo, com o quadro como estava');
+    respostas[p0] = { ok: true, estado: 'feito', nova: 'CXM-000009', novas: ['CXM-000009'] };
+    P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
+    assert.ok(visto.pedido !== p0 && /^cx/.test(visto.pedido) && /foi gravado: CXM-000009/.test(visto.texto) && /OUTRA caixa igual/.test(visto.texto) && P.lista().length === 0, 'feito: diz qual, e libera um envio NOVO (outra caixa igual de propósito)');
+    /* nenhum: libera um novo */
+    P.antes({ pedido: 'cxnenhum0001', chave: ch, rotulo: 'G1 em A-01-01-01' }); respostas.cxnenhum0001 = { ok: true, estado: 'nenhum' };
+    P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
+    assert.ok(visto.pedido !== 'cxnenhum0001' && /NÃO foi gravado/.test(visto.texto) && P.lista().length === 0, 'nenhum: um novo');
+    /* a resposta que não chegou é incerta; o servidor que disse não, não */
+    assert.deepStrictEqual([P.incerto({ semRede: true }), P.incerto(new Error('x')), P.incerto({ resposta: { ok: false, em_andamento: true } }), P.incerto({ resposta: { ok: false, erro: 'kit' } }), P.incerto({ resposta: null })],
+      [true, true, true, false, true]);
+    /* a tela abriu: confere os guardados — o feito sai (avisa), o nenhum sai (avisa), o pela metade fica (avisa), o em andamento fica calado */
+    const outra = P.chave('B-01-01-01', 'G2', '');
+    for (const [pid, chv, est] of [['cxfeito0001', ch, 'feito'], ['cxnada00001', outra, 'nenhum'], ['cxmeio00001', P.chave('C', 'X', ''), 'pendente'], ['cxandando01', P.chave('D', 'Y', ''), 'andamento']]) {
+      P.antes({ pedido: pid, chave: chv, rotulo: pid }); respostas[pid] = { ok: true, estado: est, nova: 'CXM-000010' };
+    }
+    const avisos = []; await P.conferirTodos((t, tipo) => avisos.push([tipo, t.slice(0, 40)]));
+    assert.deepStrictEqual([avisos.map((a) => a[0]), P.lista().map((x) => x.pedido).sort()], [['ok', 'erro', 'erro'], ['cxandando01', 'cxmeio00001']], 'avisos: ' + JSON.stringify(avisos));
+    /* guardado vence em DIAS dias; a mesma chave fica só com o envio mais novo */
+    const l = JSON.parse(loja.cxm_pendentes); l.find((x) => x.pedido === 'cxandando01').em = Date.now() - (P.DIAS + 1) * 864e5; loja.cxm_pendentes = JSON.stringify(l);
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxmeio00001'], 'o de mais de DIAS dias sai');
+    P.antes({ pedido: 'cxnovo00001', chave: P.chave('C', 'X', ''), rotulo: 'x' });
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxnovo00001'], 'a mesma chave: só o envio mais novo');
+    P.fim('cxnovo00001'); assert.deepStrictEqual(P.lista(), []);
+    delete global.localStorage; delete global.api; }
+
+  _fim = true;
+  console.log('ok — o cadastro de caixa master não duplica nem fica pela metade: o recibo dura (depois de 205 cadastros, 12 continuam 12); a queda antes de guardar retoma com os mesmos códigos, a queda depois completa a fila sem reimprimir; o mesmo envio um por vez; a situação de cada etiqueta; e o celular guarda o envio e confere antes de oferecer outro');
+})().catch((e) => { console.error('FALHOU:', e.stack || e.message); process.exit(1); });

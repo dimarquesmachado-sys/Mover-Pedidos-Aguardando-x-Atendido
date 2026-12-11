@@ -1,0 +1,172 @@
+{
+ "origem": "11/12/2026 — Codex (revisão de 11/12), itens 1 e 2: o cadastro de caixa master não duplica (o recibo dura, o celular guarda o envio e confere antes) nem fica pela metade (a queda antes de guardar retoma, a queda depois completa a fila sem reimprimir)",
+ "testes": [
+  "scripts/teste-galpao-cxm-retomada.js",
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-etiquetar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o recibo volta a durar só 200",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const MAX_PEDIDOS = 5000;",
+   "para": "const MAX_PEDIDOS = 200;"
+  },
+  {
+   "nome": "m2 o recibo velho não sai",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "(!x.em || !(Date.parse(x.em) < lim))",
+   "para": "(true)"
+  },
+  {
+   "nome": "m3 o mesmo envio em paralelo",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (emCurso.has(pid)) return false;",
+   "para": "if (false) return false;"
+  },
+  {
+   "nome": "m4 a fila sem a situação da etiqueta",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  (d.impressao || (d.impressao = {}))[c.numero] = { estado: 'fila', em };",
+   "para": "  void em;"
+  },
+  {
+   "nome": "m5 a baixa do notebook não marca impressa",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (o.impressas === true) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m6 o número apagado volta com a história",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (d.impressao) for (const n of sai) delete d.impressao[n];",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "r1 a queda antes de guardar não retoma",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          novas = ja.codigos;\n",
+   "para": "          json(res, 409, { ok: false, em_andamento: true, nova: ja.codigo, erro: 'ainda está sendo gravada' }); return true;\n"
+  },
+  {
+   "nome": "r2 o envio com outra quantidade retoma",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (ja.codigos.length !== quantas + nConv) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r3 a fila completada reimprime a impressa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (et.estado) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "r4 o recibo antigo mexe na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const fe = ja.estagio === 'reservado' ? filaQueFaltou(LPN, ja.codigos, b.pedido, quem) : [];",
+   "para": "const fe = filaQueFaltou(LPN, ja.codigos, b.pedido, quem);"
+  },
+  {
+   "nome": "r5 a consulta não diz pela metade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (vc.caixa.em_branco) { json(res, 200, { ok: true, estado: 'pendente'",
+   "para": "if (vc.caixa.em_branco) { json(res, 200, { ok: true, estado: 'nenhum'"
+  },
+  {
+   "nome": "r6 o recibo não fecha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!filaErros.length) LPN.marcarPedido({ pedido: b.pedido, estagio: 'pronto' });",
+   "para": "        void filaErros;"
+  },
+  {
+   "nome": "r7 o envio recusado fica em curso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      } finally { LPN.terminarPedido(b.pedido); }",
+   "para": "      } finally { void 0; }"
+  },
+  {
+   "nome": "r8 a rota do notebook não diz impressa",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "LPN.tirarDaFila({ codigos: b.codigos, impressas: true, agora: agora() })",
+   "para": "LPN.tirarDaFila({ codigos: b.codigos })"
+  },
+  {
+   "nome": "r9 a consulta não completa a fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const fe = ja.estagio === 'reservado' ? filaQueFaltou(LPN, ja.codigos, pid, quem) : [];",
+   "para": "const fe = [];"
+  },
+  {
+   "nome": "c1 o celular não guarda o envio",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    gravar(l);\n  }\n  /* a resposta certa chegou",
+   "para": "    void l;\n  }\n  /* a resposta certa chegou"
+  },
+  {
+   "nome": "c2 abrir o quadro sempre dá um envio novo",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    if (!x) return novoPedido();",
+   "para": "    if (true) return novoPedido();"
+  },
+  {
+   "nome": "c3 sem resposta vira certeza",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return !!(e && (e.semRede || !e.resposta || e.resposta.ok !== false || e.resposta.em_andamento));",
+   "para": "return !!(e && e.resposta && e.resposta.em_andamento);"
+  },
+  {
+   "nome": "c4 o feito segue com o mesmo envio",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (j.estado === 'feito') { fim(x.pedido); ao({ pedido: novoPedido(),",
+   "para": "if (j.estado === 'feito') { fim(x.pedido); ao({ pedido: x.pedido,"
+  },
+  {
+   "nome": "c5 o guardado nunca vence",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "&& Number(x.em) >= lim;",
+   "para": "&& true;"
+  },
+  {
+   "nome": "c6 a tela que abre não avisa o feito",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (j.estado === 'feito') { fim(x.pedido); avisar(",
+   "para": "if (j.estado === 'feito') { fim(x.pedido); void ("
+  },
+  {
+   "nome": "h1 a tela não guarda antes de mandar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      Pendente.antes({ pedido: pid, chave: chv,",
+   "para": "      void ({ pedido: pid, chave: chv,"
+  },
+  {
+   "nome": "h2 sem resposta volta a dizer nada foi cadastrado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const andando = Pendente.incerto(e); if (!andando) Pendente.fim(pid);",
+   "para": "const andando = !!(e.resposta && e.resposta.em_andamento); if (!andando) Pendente.fim(pid);"
+  },
+  {
+   "nome": "h3 o confirmado não sai do aparelho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "      Pendente.fim(pid); if (j.bling) mostrarBling(p.sku, j.bling, j);",
+   "para": "      if (j.bling) mostrarBling(p.sku, j.bling, j);"
+  },
+  {
+   "nome": "h4 a tela que abre não confere",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "carregarTudo(); Pendente.conferirTodos((t, tipo) => msg('msgIr', t, tipo));",
+   "para": "carregarTudo();"
+  },
+  {
+   "nome": "h5 abrir o quadro com um envio novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "pedidoNova = Pendente.abrir(chA,",
+   "para": "pedidoNova = 'cx' + Date.now().toString(36) + 'zzzzzzzz' || Pendente.abrir(chA,"
+  },
+  {
+   "nome": "e1 o Etiquetar sem resposta volta a dizer nada",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var andando = !(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
+   "para": "var andando = !!(e.resposta && e.resposta.em_andamento);"
+  }
+ ]
+}
