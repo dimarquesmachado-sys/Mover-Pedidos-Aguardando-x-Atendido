@@ -261,10 +261,10 @@
    "para": "    primBotoes(); $('btPrimVer').disabled = !primRuas().length;\n    carregarLista();\n  }\n}\n\n/* o tamanho do \"um endereço só\""
   },
   {
-   "nome": "s22 a versão na tela diferente da do arquivo",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e31</span>",
-   "para": "<span id=\"versaoTela\" title=\"A versão desta tela: se não for a que você espera, aperte Ctrl + Shift + R\">e20</span>"
+   "nome": "s22 a versão do WMS some do alto dos Endereços",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "  html = require('./atalhos-galpao').porArea(html);",
+   "para": "  html = require('./atalhos-galpao').porArea(html).replace(/<span class=\"wms-versao\"[^>]*>[^<]*<\\/span>/, '');"
   },
   {
    "nome": "n1 o PDF do mapa não cadastra",

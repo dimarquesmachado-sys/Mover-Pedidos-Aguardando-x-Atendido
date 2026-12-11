@@ -384,7 +384,7 @@ function canvasFalso(W, H) {
       assert.deepStrictEqual([c5.map((c) => c[4]), b5.length], [[36, 36, 36, 36, 36], 5], 'espaço apertado: a letra de antes');
       assert.ok(c5.every((c, k) => b5[k][0] - c[3] === 10), 'e as barras 10 pontos abaixo do código escrito: ' + JSON.stringify([c5, b5]));
       const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'enderecos.html'), 'utf8');
-      assert.ok(tela.includes('· build e31 (') && tela.includes('aperte Ctrl + Shift + R">e31</span>'), 'a versão da tela dos Endereços subiu'); }
+      assert.ok(tela.includes('<span class="empresa">{{NOME}}</span>') && !tela.includes('versaoTela') && !/>e\d+<\/span>/.test(tela), 'a versão escrita à mão voltou pra tela dos Endereços (11/12/2026: é a do WMS, automática, no alto)'); }
     /* 01/12 — UM DESENHO SÓ, e a continuação sem o cabeçalho. O dono: "não colocar tipo prédio D-06 em todas as placas de
        prédio, só em uma, pois o estoquista pode cortar a sobra, e o resto vem colando embaixo. vai parecer que é tudo uma
        só coisa, apesar de ter impresso em 2 ou mais etiquetas" */

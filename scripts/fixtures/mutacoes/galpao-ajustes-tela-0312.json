@@ -178,12 +178,6 @@
    "para": "<i aria-hidden=\"true\">✏️</i> Planta</button>"
   },
   {
-   "nome": "e3 a versão da tela dos Endereços não subiu",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "aperte Ctrl + Shift + R\">e31</span>",
-   "para": "aperte Ctrl + Shift + R\">e29</span>"
-  },
-  {
    "nome": "p1 a seta da rua C volta comprida",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
    "de": "left: 363px; top: 648px; width: 574px;",
