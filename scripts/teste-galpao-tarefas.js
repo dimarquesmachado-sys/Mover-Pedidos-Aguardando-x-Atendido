@@ -1,7 +1,8 @@
 'use strict';
 /* 11/12 (passo 8 do WMS) — 📋 AS TAREFAS DO ESTOQUISTA: a fila única (lib/galpao-tarefas), o "não tem aqui" que ninguém recontou
    (lib/galpao-separacao › recontarAbertos) e as rotas (lib/checkout/rotas-galpao-tarefas), com os arquivos de verdade. Prova:
-   A. o admin cria (o texto, a prioridade 🔴 🟡 🟢, a posição, o produto, pra quem — com nome já é dele) e o que é recusado;
+   A. o admin cria (o texto, a prioridade 🔴 🟡 🟢, a posição, o produto, pra quem — com nome já é dele) e o que é recusado; o
+      recibo da ação de criar (Codex, revisão de 11/12: a resposta perdida e o Criar de novo — a mesma tarefa, nunca duas);
    B. a fila: 🔴 → 🟡 → 🟢; dentro, as minhas, as livres, as dos outros; a mais velha primeiro; o SINAL (as novas depois do visto);
       as do sistema entram (só 🟡 e 🟢: a malformada fica fora, nunca inventada);
    C. pegar (a com outro: 409), soltar (só quem pegou ou o admin; volta pra todos), feito (a do sistema não; a com posição pede o
@@ -47,6 +48,28 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([a2.posicao, a2.sku, a2.para, a2.pegou], ['A-01-01-01', 'P1', 'Lucas', { quem: 'Lucas', em: '2026-12-11T12:00:02.000Z' }], 'com nome: já é dele');
   tick(); const a3 = T.criarTarefa({ quem: 'chefe', titulo: 'varrer', prioridade: 'amarela' }).tarefa;
   tick(); const a4 = T.criarTarefa({ quem: 'chefe', titulo: 'conferir A-02', prioridade: 'amarela', posicao: 'A-01-02-01' }).tarefa;
+  /* (Codex, revisão de 11/12 — item 7) O RECIBO DA AÇÃO DE CRIAR: a 🔴 pra Ana gravou, a resposta se perdeu e o admin tocou Criar de
+     novo — o mesmo envio devolve a que já existe (uma tarefa só); outro envio (outra ação) com o mesmo texto cria outra; o recibo sai
+     com a tarefa */
+  { let r3 = Date.parse('2026-12-11T12:00:00Z');
+    const A3 = path.join(tmp, 't3.json'), T3 = GT.criar({ arquivo: A3, agora: () => r3 });
+    const nova = (x) => T3.criarTarefa(Object.assign({ quem: 'chefe', titulo: 'descer a caixa da A-08', prioridade: 'vermelha', para: 'Ana' }, x));
+    for (const e of ['curto', 'tem espaço aqui', 'x'.repeat(65), 12345678, { a: 1 }]) assert.deepStrictEqual([nova({ envio: e }).st, nova({ envio: e }).erro], [400, 'envio inválido'], JSON.stringify(e));
+    assert.ok(!fs.existsSync(A3), 'envio inválido: nada gravado');
+    const t1 = nova({ envio: 'tf-ana-0001' });
+    r3 += 1000; const t1b = nova({ envio: 'tf-ana-0001' });
+    r3 += 1000; const t1c = nova({ envio: 'tf-ana-0001', titulo: 'outro texto', prioridade: 'verde' });
+    assert.deepStrictEqual([t1.ok, 'repetido' in t1, t1b.repetido, t1b.tarefa, t1c.repetido, t1c.tarefa], [true, false, true, t1.tarefa, true, t1.tarefa], 'o mesmo envio: a que já existe');
+    const lerA3 = () => JSON.parse(fs.readFileSync(A3, 'utf8'));
+    assert.deepStrictEqual([Object.keys(lerA3().tarefas), T3.listar({ quem: 'Ana' }).tarefas.map((t) => t.id)], [[t1.tarefa.id], [t1.tarefa.id]], 'uma tarefa só (aberta, pra Ana)');
+    r3 += 1000; const t2 = nova({ envio: 'tf-ana-0002' });
+    r3 += 1000; const t3 = nova({});
+    assert.deepStrictEqual([t2.ok, 'repetido' in t2, t2.tarefa.id !== t1.tarefa.id, t3.ok, Object.keys(lerA3().tarefas).length], [true, false, true, true, 3], 'outra ação (outro envio, ou sem envio): outra tarefa com o mesmo texto');
+    assert.deepStrictEqual(lerA3().recibos, { 'tf-ana-0001': { id: t1.tarefa.id, em: t1.tarefa.criada_em }, 'tf-ana-0002': { id: t2.tarefa.id, em: t2.tarefa.criada_em } }, 'o recibo de cada envio');
+    r3 += 1000; assert.strictEqual(T3.cancelar({ id: t1.tarefa.id, quem: 'chefe' }).ok, true);
+    assert.deepStrictEqual([nova({ envio: 'tf-ana-0001' }).repetido, Object.keys(lerA3().tarefas).length], [true, 3], 'cancelada: o mesmo envio continua sendo ela (não cria outra)');
+    r3 += 31 * 86400000; nova({ titulo: 'um mês depois' });
+    assert.deepStrictEqual([Object.keys(lerA3().recibos), lerA3().tarefas[t1.tarefa.id]], [['tf-ana-0002'], undefined], 'a tarefa velha saiu: o recibo dela também'); }
 
   /* ═══ B — a fila ═══ */
   const SIS = [
@@ -148,9 +171,11 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   T.criarTarefa({ quem: 'chefe', titulo: 'depois de um mês', prioridade: 'verde' });
   assert.deepStrictEqual([T.feitas({ dias: 30 }).tarefas.length, Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).tarefas).length], [0, 1], 'as feitas velhas saíram');
   { const T2 = GT.criar({ arquivo: path.join(tmp, 't2.json'), agora });
-    for (let i = 0; i < GT.MAX_ABERTAS; i++) assert.strictEqual(T2.criarTarefa({ quem: 'chefe', titulo: 't' + i, prioridade: 'verde' }).ok, true);
+    for (let i = 0; i < GT.MAX_ABERTAS; i++) assert.strictEqual(T2.criarTarefa(Object.assign({ quem: 'chefe', titulo: 't' + i, prioridade: 'verde' }, i === 0 ? { envio: 'tf-teto-0001' } : {})).ok, true);
     r = T2.criarTarefa({ quem: 'chefe', titulo: 'uma a mais', prioridade: 'verde' });
-    assert.deepStrictEqual([r.st, /já tem 300 tarefas abertas/.test(r.erro)], [409, true], 'o teto das abertas'); }
+    assert.deepStrictEqual([r.st, /já tem 300 tarefas abertas/.test(r.erro)], [409, true], 'o teto das abertas');
+    r = T2.criarTarefa({ quem: 'chefe', titulo: 't0', prioridade: 'verde', envio: 'tf-teto-0001' });
+    assert.deepStrictEqual([r.ok, r.repetido, r.tarefa.titulo], [true, true, 't0'], 'no teto, o Criar de novo de uma que já foi: ela (não o 409)'); }
 
   /* ═══ D — o arquivo ═══ */
   { const bom = fs.readFileSync(ARQ, 'utf8');
@@ -290,6 +315,12 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* cancelar: só admin */
   const nova = (await pedir('POST', '/emp/galpao-tarefas-criar', { titulo: 'cancela', prioridade: 'verde' }, 'chefe')).c.tarefa.id;
   assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-cancelar', { id: nova }, 'ana')).st, (await pedir('POST', '/emp/galpao-tarefas-cancelar', { id: nova }, 'chefe')).st], [403, 200]);
+  /* (Codex, revisão de 11/12 — item 7) a rota passa o recibo: o mesmo envio, a mesma tarefa */
+  { const c = { titulo: 'recontar a A-01-02-02', prioridade: 'vermelha', para: 'ana', envio: 'tf-rota-0001' };
+    const y1 = await pedir('POST', '/emp/galpao-tarefas-criar', c, 'chefe'), y2 = await pedir('POST', '/emp/galpao-tarefas-criar', c, 'chefe');
+    assert.deepStrictEqual([y1.st, 'repetido' in y1.c, y2.st, y2.c.repetido, y2.c.tarefa.id], [200, false, 200, true, y1.c.tarefa.id], 'o mesmo envio pela rota: a mesma tarefa');
+    const y3 = await pedir('POST', '/emp/galpao-tarefas-criar', Object.assign({}, c, { envio: 'x' }), 'chefe');
+    assert.deepStrictEqual([y3.st, y3.c.erro], [400, 'envio inválido']); }
 
   _fim = true;
   console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso');
