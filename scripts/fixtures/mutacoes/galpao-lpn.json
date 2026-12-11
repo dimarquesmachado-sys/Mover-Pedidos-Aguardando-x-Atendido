@@ -21,14 +21,14 @@
   {
    "nome": "o lote novo recomeça do 1 (repete etiqueta colada)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "const de = d.ultimo + 1, ate = d.ultimo + quantas;",
-   "para": "const de = 1, ate = quantas;"
+   "de": "const de = d.ultimo + 1, ate = d.ultimo + novos;",
+   "para": "const de = 1, ate = novos;"
   },
   {
    "nome": "o último número não anda",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "d.ultimo = ate; d.lotes.push(lote);",
-   "para": "d.lotes.push(lote);"
+   "de": "  if (novos) d.ultimo = ate;\n",
+   "para": ""
   },
   {
    "nome": "arquivo ilegível vira cadastro vazio",
@@ -51,8 +51,8 @@
   {
    "nome": "a lista com os mais velhos primeiro",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "lotes: d.lotes.slice(-MAX_LOTES_LISTA).reverse().map(doLote)",
-   "para": "lotes: d.lotes.slice(-MAX_LOTES_LISTA).map(doLote)"
+   "de": ".slice(-MAX_LOTES_LISTA).reverse().map(doLote)",
+   "para": ".slice(-MAX_LOTES_LISTA).map(doLote)"
   },
   {
    "nome": "a caixa ainda não gerada passa como existente",
@@ -131,6 +131,90 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "'</b> · <span style=\"white-space:nowrap\">' + esc(l.de) + '</span>'",
    "para": "'</b> · <span>' + esc(l.de) + '</span>'"
+  },
+  {
+   "nome": "apagar leva a usada junto",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const sai = alvo.filter((n) => !dono(n)), fica = alvo.filter((n) => dono(n));",
+   "para": "const sai = alvo, fica = [];"
+  },
+  {
+   "nome": "o apagado não volta (o gerar não usa os livres)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "volta = livres.slice(0, quantas), novos = quantas - volta.length;",
+   "para": "volta = [], novos = quantas;"
+  },
+  {
+   "nome": "o reaproveitado continua livre (sai duas vezes)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  d.livres = livres.slice(volta.length); d.lotes.push(lote);",
+   "para": "  d.lotes.push(lote);"
+  },
+  {
+   "nome": "a numeração não desce com os apagados do fim",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    while (lv.length && lv[lv.length - 1] === d.ultimo) { lv.pop(); d.ultimo--; }   /* (os do fim: a numeração volta) */\n",
+   "para": ""
+  },
+  {
+   "nome": "o apagado continua no lote (reimprime)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const resto = n.filter((x) => sai.indexOf(x) < 0); l.nums = resto;",
+   "para": "const resto = n; l.nums = resto;"
+  },
+  {
+   "nome": "o lote apagado inteiro continua na lista",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "lotes: d.lotes.filter((l) => numsDe(l).length).slice(",
+   "para": "lotes: d.lotes.slice("
+  },
+  {
+   "nome": "o lote não seguido perde os números (vira a faixa)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "seguida ? {} : { nums });",
+   "para": "{});"
+  },
+  {
+   "nome": "o apagar que não grava diz que apagou",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (!gravarCadastro(d)) return { ok: false, erro: 'não consegui gravar o cadastro das caixas master — nada foi apagado' };",
+   "para": "    gravarCadastro(d);"
+  },
+  {
+   "nome": "o apagado do meio não volta (ignora os livres de antes)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "let lv = livres.concat(sai)",
+   "para": "let lv = [].concat(sai)"
+  },
+  {
+   "nome": "o estoquista apaga lote",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "      if (!(typeof ctx.souAdmin === 'function' && ctx.souAdmin(nome) === true)) { json(res, 403, { ok: false, erro: 'só o admin apaga etiquetas' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "o 🗑️ do lote pro estoquista",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(comEditor() ? '<button onclick=\"cxmApagar(",
+   "para": "(true ? '<button onclick=\"cxmApagar("
+  },
+  {
+   "nome": "o lote apaga no primeiro toque",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!(cxmArmado && cxmArmado.n === n && Date.now() - cxmArmado.em < 5000)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "o toque armado num lote apaga outro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "cxmArmado && cxmArmado.n === n && Date.now()",
+   "para": "cxmArmado && Date.now()"
+  },
+  {
+   "nome": "a mensagem do apagar some (a lista recarrega depois)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    await carregarLotes();   /* (ela limpa a mensagem: o resultado vem depois) */\n",
+   "para": ""
   }
  ]
 }

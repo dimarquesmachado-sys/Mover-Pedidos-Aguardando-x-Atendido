@@ -247,8 +247,8 @@
   {
    "nome": "r9 guardar a caixa sem a posse",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-desfazer', '/localizacao-caixa-guardar', '/localizacao-caixa-tirar'];",
-   "para": "'/localizacao-desfazer', '/localizacao-caixa-tirar'];"
+   "de": "'/localizacao-desfazer', '/localizacao-caixa-guardar', '/localizacao-caixa-tirar', '/localizacao-caixa-apagar'];",
+   "para": "'/localizacao-desfazer', '/localizacao-caixa-tirar', '/localizacao-caixa-apagar'];"
   },
   {
    "nome": "r10 a posse só do destino",

@@ -1,0 +1,171 @@
+{
+ "origem": "10/12 (WMS v148) — o admin apaga a caixa com código: a etiqueta que ninguém usou volta pra numeração; a usada sai da contagem e não vale mais",
+ "_nota": "lib/galpao-lpn › apagar (e o gerar que reaproveita); galpao-estoque › apagarCaixa; rotas-galpao-local e rotas-enderecos (só o admin); caixa-codigo.html e enderecos.html (o 🗑️)",
+ "testes": [
+  "scripts/teste-galpao-apagar-caixa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a apagada vale no buscar",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (livresDe(d).indexOf(c.numero) >= 0) return { ok: true, caixa: null, apagada: true, erro: c.codigo + ' foi apagada — esta etiqueta não vale' };   /* (v148) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-lpn.js",
+    "scripts/teste-galpao-apagar-caixa.js"
+   ]
+  },
+  {
+   "nome": "a apagada se reivindica",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (livresDe(d).indexOf(c.numero) >= 0) return { ok: false, erro: c.codigo + ' foi apagada — esta etiqueta não vale' };   /* (v148) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-lpn.js",
+    "scripts/teste-galpao-apagar-caixa.js"
+   ]
+  },
+  {
+   "nome": "a usada se apaga como código (o número volta com a etiqueta colada)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (dono(c.numero)) return { ok: false, em_uso: true,",
+   "para": "    if (false) return { ok: false, em_uso: true,",
+   "testes": [
+    "scripts/teste-galpao-lpn.js",
+    "scripts/teste-galpao-apagar-caixa.js"
+   ]
+  },
+  {
+   "nome": "a apagada se guarda de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (reg && reg.apagada) return { ok: false, apagada: true,",
+   "para": "    if (false) return { ok: false, apagada: true,"
+  },
+  {
+   "nome": "apagar na posição não tira as peças dela",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "atual.item.lpn.filter((c) => c !== cxm), { [cxm]: marcada }, cxm);   /* (o produto travado",
+   "para": "atual.item.lpn, { [cxm]: marcada }, cxm);   /* (o produto travado"
+  },
+  {
+   "nome": "apagar na posição não marca a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "atual.item.lpn.filter((c) => c !== cxm), { [cxm]: marcada }, cxm);   /* (o produto travado",
+   "para": "atual.item.lpn.filter((c) => c !== cxm), null, cxm);   /* (o produto travado"
+  },
+  {
+   "nome": "fora de posição não marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      d.lpn[cxm] = marcada;\n",
+   "para": ""
+  },
+  {
+   "nome": "apagar sem conferir onde a tela viu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (o.de !== undefined && String(o.de == null ? '' : o.de) !== onde) return { ok: false, mudou: true, erro: cxm + (onde ? ' está em ' + onde : ' não está em posição nenhuma') + ' — atualize a tela (alguém mexeu nela)' };\n    if (!reg) return { ok: true, em_branco: true",
+   "para": "\n    if (!reg) return { ok: true, em_branco: true"
+  },
+  {
+   "nome": "a apagada some da leitura",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      c.apagada ? { apagada: copia(c.apagada) } : {},",
+   "para": "      {},"
+  },
+  {
+   "nome": "apagar de novo marca de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (reg.apagada) return { ok: true, ja_apagada: true, caixa: caixaComo(d, cxm) };\n",
+   "para": ""
+  },
+  {
+   "nome": "o estoquista apaga caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (method === 'POST' && rota === '/localizacao-caixa-apagar' && !(typeof ctx.souAdmin === 'function' && ctx.souAdmin(quem) === true)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a caixa usada vai pra numeração",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!dono) return livrar();",
+   "para": "        return livrar();"
+  },
+  {
+   "nome": "apagar sem a posse da posição",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "'/localizacao-caixa-tirar', '/localizacao-caixa-apagar'];",
+   "para": "'/localizacao-caixa-tirar'];"
+  },
+  {
+   "nome": "apagar sem as posições da posse",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "rota === '/localizacao-caixa-tirar' || rota === '/localizacao-caixa-apagar'",
+   "para": "rota === '/localizacao-caixa-tirar'"
+  },
+  {
+   "nome": "a reivindicada sem conteúdo fica presa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (r.em_branco) { LPN.soltar({ txt: cxm, empresa: EU }); return livrar(); }",
+   "para": "if (r.em_branco) { json(res, 200, r); return true; }"
+  },
+  {
+   "nome": "o \"não está aqui\" do apagar fora da conta do defeito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (de && !erroDaPlanta()) oa.defeito = ehDefeito(de) === true;",
+   "para": "        if (false) oa.defeito = ehDefeito(de) === true;"
+  },
+  {
+   "nome": "a tela não sabe que a caixa foi apagada (404 de não gerada)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "bx.apagada ? { apagada: true } : { nao_gerada: true }",
+   "para": "{ nao_gerada: true }"
+  },
+  {
+   "nome": "o 🗑️ da caixa pro estoquista",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "  if (ADMIN && !cx.apagada && !corrigindo) h +=",
+   "para": "  if (!cx.apagada && !corrigindo) h +="
+  },
+  {
+   "nome": "o clique do apagar sem ser admin",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "else if (a === 'apagar' && cx && ADMIN && !cx.apagada) perguntar(",
+   "para": "else if (a === 'apagar' && cx) perguntar("
+  },
+  {
+   "nome": "a apagada se guarda pela tela",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "const pronta = !cx.saiu && !cx.apagada && (!cx.em_branco || prod);",
+   "para": "const pronta = !cx.saiu && (!cx.em_branco || prod);"
+  },
+  {
+   "nome": "a apagada se corrige pela tela",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "if (!cx.em_branco && !cx.saiu && !cx.apagada && !corrigindo)",
+   "para": "if (!cx.em_branco && !cx.saiu && !corrigindo)"
+  },
+  {
+   "nome": "o apagar sem a dona",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "Object.assign({ c, de }, donoDe(cx), extra",
+   "para": "Object.assign({ c, de }, extra"
+  },
+  {
+   "nome": "o apagar não repassa o tirar da posse",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "donoDe(cx), extra && extra.tirar ? { tirar: extra.tirar } : {}));\n    if (minha !== vez) return;\n    if (r.livre)",
+   "para": "donoDe(cx)));\n    if (minha !== vez) return;\n    if (r.livre)"
+  },
+  {
+   "nome": "a página do admin sem o ADMIN",
+   "arquivo": "lib/checkout/painel/caixa-codigo.js",
+   "de": "opcoes && opcoes.admin ? 'true' : 'false'",
+   "para": "'false'"
+  },
+  {
+   "nome": "(Codex #1224) apagar fora de posição deixa o desfazer de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      esquecerDesfazer(d, reg.chave);\n      if (!gravar(d)) return ERRO_GRAVAR;",
+   "para": "      if (!gravar(d)) return ERRO_GRAVAR;"
+  }
+ ]
+}

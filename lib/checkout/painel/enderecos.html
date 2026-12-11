@@ -1490,14 +1490,16 @@ function carVer(n){
 }
 /* 10/12 (WMS v143) — OS CÓDIGOS DAS CAIXAS MASTER (LPN — lib/galpao-lpn): os lotes já gerados (ver e imprimir de novo — a
    etiqueta que rasgou) e gerar um lote novo, que já sai na Zebra (v147: quem está logado — antes, só o admin). Os números nunca voltam: o lote novo continua do
-   último, e imprimir de novo é sempre o mesmo código */
+   último, e imprimir de novo é sempre o mesmo código. (v148) O admin APAGA um lote (🗑️, com o toque de novo — sem janela do navegador): as etiquetas que
+   nenhuma empresa usou voltam pra numeração (o próximo lote começa por elas); as usadas ficam no lote (quem apaga é a caixa, na 🔖 Caixas com código) */
 let lotesCxm = [], cxmVisto = null;
 async function carregarLotes(){
   try { const j = await api('/enderecos-lpn'); lotesCxm = j.lotes || []; msg('msgCxm', ''); }
   catch (e) { lotesCxm = []; msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
   $('cxmLista').innerHTML = lotesCxm.length ? lotesCxm.map((l) => '<div class="carrinho"><div class="car-dados"><span><b>📦 Lote ' + l.numero + '</b> · <span style="white-space:nowrap">' + esc(l.de) + '</span>' + (l.quantas > 1 ? ' a <span style="white-space:nowrap">' + esc(l.ate) + '</span>' : '') +
     ' · ' + l.quantas + (l.quantas === 1 ? '&nbsp;etiqueta' : '&nbsp;etiquetas') + '</span><small class="car-info">' + esc((l.em ? new Date(l.em).toLocaleString('pt-BR') : '') + (l.por ? ' · por ' + l.por : '')) + '</small></div>' +
-    '<span class="acoes"><button onclick="cxmVer(' + l.numero + ')">👁️ Ver</button><button class="principal" onclick="cxmImprimir(' + l.numero + ', this)">🖨️ Imprimir de novo</button></span></div>').join('')
+    '<span class="acoes"><button onclick="cxmVer(' + l.numero + ')">👁️ Ver</button><button class="principal" onclick="cxmImprimir(' + l.numero + ', this)">🖨️ Imprimir de novo</button>' +
+    (comEditor() ? '<button onclick="cxmApagar(' + l.numero + ')">🗑️ Apagar</button>' : '') + '</span></div>').join('')
     : '<div class="msg">Nenhum código gerado ainda — gere aqui em cima.</div>';
 }
 const itensCxm = (codigos) => (codigos || []).map((codigo) => ({ lpn: true, numero: Number(String(codigo).slice(4)), codigo }));
@@ -1518,6 +1520,24 @@ async function cxmImprimir(n, bt){
     const k = await imprimirLista(it, $('fCxmTam').value, 'msgCxm'); msg('msgCxm', '✅ ' + k + ' enviada(s) pra Zebra — lote ' + n, 'ok');
   } catch (e) { msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
   finally { if (bt) bt.disabled = false; }
+}
+/* (v148) 🗑️ o admin apaga o lote: o primeiro toque arma, o segundo (em até 5 s) apaga */
+let cxmArmado = null;
+async function cxmApagar(n){
+  if (!(cxmArmado && cxmArmado.n === n && Date.now() - cxmArmado.em < 5000)) {
+    cxmArmado = { n, em: Date.now() };
+    msg('msgCxm', '⚠️ toque em 🗑️ Apagar de novo pra apagar o lote ' + n + ' (as etiquetas que ninguém usou deixam de valer)', 'erro');
+    return;
+  }
+  cxmArmado = null;
+  try {
+    const j = await api('/enderecos-lpn-apagar', { numero: n });
+    const a = j.apagadas.length, u = j.em_uso || [];
+    if (cxmVisto === n) { cxmVisto = null; $('previaCxm').innerHTML = ''; }
+    await carregarLotes();   /* (ela limpa a mensagem: o resultado vem depois) */
+    msg('msgCxm', (a ? '✅ lote ' + n + ': ' + a + (a === 1 ? ' etiqueta apagada' : ' etiquetas apagadas') + ' — o número volta pro próximo lote' : 'nada apagado no lote ' + n) +
+      (u.length ? ' · ' + u.length + ' em uso ' + (u.length === 1 ? 'ficou' : 'ficaram') + ' (' + u.slice(0, 5).join(', ') + (u.length > 5 ? '…' : '') + ') — essas se apagam na 🔖 Caixas com código' : ''), a ? 'ok' : 'erro');
+  } catch (e) { msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
 }
 async function cxmGerar(bt){
   const quantas = Number($('cxmQuantas').value);

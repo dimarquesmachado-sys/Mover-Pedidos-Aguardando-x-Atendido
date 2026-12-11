@@ -355,8 +355,8 @@
   {
    "nome": "k1 a caixa que saiu se guarda pela tela",
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
-   "de": "const pronta = !cx.saiu && (!cx.em_branco || prod);",
-   "para": "const pronta = (!cx.em_branco || prod);",
+   "de": "const pronta = !cx.saiu && !cx.apagada && (!cx.em_branco || prod);",
+   "para": "const pronta = !cx.apagada && (!cx.em_branco || prod);",
    "testes": [
     "scripts/teste-galpao-caixa-codigo.js"
    ]
@@ -373,8 +373,8 @@
   {
    "nome": "k3 a caixa que saiu se corrige",
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
-   "de": "if (!cx.em_branco && !cx.saiu && !corrigindo)",
-   "para": "if (!cx.em_branco && !corrigindo)",
+   "de": "if (!cx.em_branco && !cx.saiu && !cx.apagada && !corrigindo)",
+   "para": "if (!cx.em_branco && !cx.apagada && !corrigindo)",
    "testes": [
     "scripts/teste-galpao-caixa-codigo.js"
    ]
