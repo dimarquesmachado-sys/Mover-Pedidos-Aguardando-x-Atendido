@@ -334,6 +334,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // e) 2.1.27 - o checkout pede pra CANCELAR a NF-e no Bling (o servidor dele ja conferiu que pode)
+  if (msg && msg.tipo === 'BLING_NF_CANCELAR') {
+    cancelarNF(msg.payload).then(sendResponse, (e) => sendResponse({ ok: false, codigo: 'TALVEZ', erro: String((e && e.message) || e).slice(0, 200) }));
+    return true;
+  }
+
   // a) pedido do painel
   if (!msg || msg.tipo !== 'BLING_DEVOLUCAO_CRIAR') {
     return false; // nao e nossa mensagem
@@ -1169,4 +1175,94 @@ async function adicionarOcorrencia(payload) {
   if (!r) return { ok: false, codigo: 'FALHA', erro: 'a aba do Bling nao devolveu resposta' };
   if (r.erro && !r.status) return { ok: false, codigo: 'FALHA', erro: 'o Bling nao respondeu (' + r.erro + ')' };
   return ocorrLerResposta(r.status, r.texto, { texto, situacaoId: sit.id });
+}
+
+// ============================================================
+// 2.1.27 (11/12) - CANCELAR A NF-e NO BLING (o botao "🚫 Cancelar NF (Toolbox)" dos avisos de venda cancelada do checkout)
+// Pedido do dono: "Pq vc nao faz um botao atalho q caça a nf ... e depois cancelar no bling?". A API oficial nao cancela
+// nota; a tela cancela por DUAS chamadas xajax (capturadas pelo dono em 11/12, NF 006780 da AMB):
+//   1. POST /services/notas.fiscais.server.php?f=getEnvelopeCancelamento
+//      xajax=getEnvelopeCancelamento  xajaxr=<ms>  xajaxargs[]=<id da nota>  xajaxargs[]=<justificativa>
+//      resposta: <xjx><cmd n="js"><![CDATA[callbackJaAssinadoCancelamento(<id>, '<evento ...>…</evento>', '', false)]]></cmd></xjx>
+//      (o evento de cancelamento, ja ASSINADO pelo certificado guardado no Bling)
+//   2. POST /services/notas.fiscais.server.php?f=cancelarNFe
+//      xajax=cancelarNFe  xajaxr=<ms>  xajaxargs[]=<id da nota>  xajaxargs[]=<o evento em base64>  xajaxargs[]=false
+//      resposta: { "sucesso": true, "erros": [], "xml": "<retEvento>…<cStat>135</cStat>…<nProt>…</nProt>…", "data": "…" }
+// Cancelou = sucesso true e cStat 135 (ou 155: homologado fora do prazo). O envelope so segue se for o de CANCELAMENTO
+// (110111) DESTA nota com ESTA justificativa. Roda DENTRO de uma aba do www.bling.com.br (a sessao do dono), sem ativar a
+// aba. Quem decide se pode cancelar (a venda cancelada, a nota dela, sem envio, menos de 24 h) e o servidor do checkout,
+// antes; quem confirma que cancelou e o servidor, depois (le a nota no Bling pela API). O envelope e o certificado nunca
+// saem da aba: a resposta daqui so diz o que aconteceu.
+// ============================================================
+const CANC_ENVELOPE_URL = '/services/notas.fiscais.server.php?f=getEnvelopeCancelamento';
+const CANC_URL = '/services/notas.fiscais.server.php?f=cancelarNFe';
+const CANC_PRAZO_MS = 40000;
+/* a justificativa como a SEFAZ aceita: sem acento, so letras, numeros e pontuacao simples, de 15 a 255 → texto | null */
+function cancJustificativa(t) {
+  const s = String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .,;:()/-]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.length >= 15 && s.length <= 255 ? s : null;
+}
+/* RODA NA ABA DO BLING (auto-contida): o envelope, e so ele certo, o cancelamento → o que aconteceu, sem o envelope */
+async function cancelarNaPagina(p) {
+  const corpo = (f, args) => 'xajax=' + f + '&xajaxr=' + Date.now() + args.map((a) => '&xajaxargs[]=' + encodeURIComponent(a)).join('');
+  const post = async (url, body) => {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const tm = ctl ? setTimeout(() => ctl.abort(), p.prazoMs) : null;
+    try {
+      const r = await fetch(url, { method: 'POST', credentials: 'include', signal: ctl ? ctl.signal : undefined,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body });
+      return { status: r.status, texto: String(await r.text()) };
+    } catch (e) { return { status: 0, texto: '', erro: String((e && e.message) || e).slice(0, 160) }; }
+    finally { if (tm) clearTimeout(tm); }
+  };
+  const login = (t) => /login|senha|entrar/i.test(String(t).slice(0, 3000));
+  const env = await post(p.urlEnvelope, corpo('getEnvelopeCancelamento', [p.idNota, p.justificativa]));
+  if (env.status !== 200) return { etapa: 'envelope', status: env.status, erro: env.erro || null };
+  const m = /callbackJaAssinadoCancelamento\(\s*(\d+)\s*,\s*'(<evento[\s\S]*?<\/evento>)'/.exec(env.texto);
+  if (!m) return { etapa: 'envelope', status: 200, login: login(env.texto), amostra: env.texto.replace(/<(X509Certificate|SignatureValue|DigestValue)>[\s\S]*?<\/\1>/g, '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, ' $1 ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) };
+  const ev = m[2];
+  const just = (/<xJust>([\s\S]*?)<\/xJust>/.exec(ev) || [])[1], tp = (/<tpEvento>(\d+)<\/tpEvento>/.exec(ev) || [])[1], ch = (/<chNFe>(\d{44})<\/chNFe>/.exec(ev) || [])[1];
+  if (m[1] !== String(p.idNota) || tp !== '110111' || !ch || String(just == null ? '' : just).trim() !== p.justificativa || ev.indexOf('\\') >= 0) return { etapa: 'envelope', status: 200, estranho: true };
+  const b64 = btoa(unescape(encodeURIComponent(ev)));
+  const c = await post(p.urlCancelar, corpo('cancelarNFe', [p.idNota, b64, 'false']));
+  return { etapa: 'cancelar', status: c.status, erro: c.erro || null, texto: c.texto.slice(0, 20000), chave: ch };
+}
+/* o que a aba contou → { ok, codigo?, erro?, cstat?, protocolo?, nada_enviado? }. "nada_enviado": parou ANTES de pedir o
+   cancelamento (a nota segue como estava). Depois do pedido sem resposta clara: TALVEZ (o servidor do checkout confere). */
+function cancLerResultado(r) {
+  if (!r) return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao devolveu resposta (pode ter pedido o cancelamento)' };   /* (Codex #1229: sem o resultado, nao da pra saber se o pedido saiu) */
+  if (r.etapa === 'envelope') {
+    const base = { ok: false, codigo: 'FALHA', nada_enviado: true };
+    if (r.status === 0) return Object.assign(base, { erro: 'o Bling nao respondeu (' + (r.erro || 'sem rede') + ')' });
+    if (r.status !== 200) return Object.assign(base, { erro: 'o Bling respondeu ' + r.status + ' ao preparar o cancelamento' });
+    if (r.estranho) return Object.assign(base, { erro: 'o Bling devolveu um envelope de cancelamento diferente do pedido — nada foi enviado' });
+    if (r.login) return Object.assign(base, { codigo: 'NAO_LOGADO', erro: 'o Bling desta aba nao esta logado' });
+    return Object.assign(base, { erro: 'o Bling nao preparou o cancelamento' + (r.amostra ? ': ' + r.amostra : '') });
+  }
+  if (r.status !== 200) return { ok: false, codigo: 'TALVEZ', erro: 'o pedido de cancelamento saiu e o Bling ' + (r.status ? 'respondeu ' + r.status : 'nao respondeu' + (r.erro ? ' (' + r.erro + ')' : '')) };
+  let d = null; try { d = JSON.parse(r.texto); } catch (e) { d = null; }
+  if (!d || typeof d !== 'object') return { ok: false, codigo: 'TALVEZ', erro: 'o pedido de cancelamento saiu e a resposta do Bling nao veio legivel' };
+  const xml = String(d.xml == null ? '' : d.xml), cstat = (/<cStat>(\d+)<\/cStat>/.exec(xml) || [])[1] || null, motivo = (/<xMotivo>([^<]*)<\/xMotivo>/.exec(xml) || [])[1] || '';
+  const protocolo = (/<nProt>(\d+)<\/nProt>/.exec(xml) || [])[1] || null;
+  if (d.sucesso === true && (cstat === '135' || cstat === '155')) return { ok: true, cstat, protocolo };
+  const erros = Array.isArray(d.erros) ? d.erros.map((e) => (e && typeof e === 'object' ? (e.mensagem || e.message || e.msg || JSON.stringify(e)) : String(e))).filter(Boolean) : [];
+  return { ok: false, codigo: 'RECUSADA', cstat, erro: 'o cancelamento foi recusado' + (cstat ? ' (' + cstat + (motivo ? ' — ' + motivo : '') + ')' : '') + (erros.length ? ': ' + erros.join('; ').slice(0, 200) : '') };
+}
+async function cancelarNF(payload) {
+  const p = payload || {};
+  const idNota = String(p.idNota == null ? '' : p.idNota).trim();
+  if (!/^\d{6,20}$/.test(idNota)) return { ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'nota do Bling invalida' };
+  const justificativa = cancJustificativa(p.justificativa);
+  if (!justificativa) return { ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'a justificativa precisa de 15 a 255 letras' };
+  const tab = await ocorrAcharAba();
+  if (!tab) return { ok: false, codigo: 'SEM_ABA', nada_enviado: true, erro: 'nenhuma aba do www.bling.com.br aberta (e acordada) neste navegador' };
+  let res = null;
+  try {
+    res = await Promise.race([
+      chrome.scripting.executeScript({ target: { tabId: tab.id }, func: cancelarNaPagina, args: [{ urlEnvelope: CANC_ENVELOPE_URL, urlCancelar: CANC_URL, idNota, justificativa, prazoMs: CANC_PRAZO_MS }] }),
+      new Promise((ok) => setTimeout(() => ok('PRAZO'), 2 * CANC_PRAZO_MS + 5000)),
+    ]);
+  } catch (e) { return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao devolveu o resultado (' + String((e && e.message) || e).slice(0, 120) + ') — pode ter pedido o cancelamento' }; }   /* (Codex #1229: a aba fechada ou recarregada DEPOIS do pedido tambem cai aqui: o checkout confere no Bling) */
+  if (res === 'PRAZO') return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao respondeu a tempo' };
+  return cancLerResultado(Array.isArray(res) && res[0] ? res[0].result : null);
 }

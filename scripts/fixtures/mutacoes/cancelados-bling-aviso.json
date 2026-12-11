@@ -38,8 +38,8 @@
   {
    "nome": "u6 cancelar ganha o botão de devolução",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "até 24 h ainda cancela) e depois tocar aqui'; bts = bCancelei; }",
-   "para": "até 24 h ainda cancela) e depois tocar aqui'; bts = bGerar + ' ' + bCancelei; }"
+   "de": "(painel-cancelar-nf.js)') + ' ' + bCancelei; }",
+   "para": "(painel-cancelar-nf.js)') + ' ' + bGerar + ' ' + bCancelei; }"
   },
   {
    "nome": "u7 devolução sem o botão de gerar",

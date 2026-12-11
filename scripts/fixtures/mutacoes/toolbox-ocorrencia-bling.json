@@ -74,8 +74,8 @@
   {
    "nome": "t13 ativa a aba",
    "arquivo": "toolbox-extensao/bg-devolucoes.js",
-   "de": "  const tab = await ocorrAcharAba();\n  if (!tab) return { ok: false, codigo: 'SEM_ABA'",
-   "para": "  const tab = await ocorrAcharAba(); if (tab) await chrome.tabs.update(tab.id, { active: true });\n  if (!tab) return { ok: false, codigo: 'SEM_ABA'"
+   "de": "  const tab = await ocorrAcharAba();\n  if (!tab) return { ok: false, codigo: 'SEM_ABA', erro:",
+   "para": "  const tab = await ocorrAcharAba(); if (tab) await chrome.tabs.update(tab.id, { active: true });\n  if (!tab) return { ok: false, codigo: 'SEM_ABA', erro:"
   },
   {
    "nome": "t14 aba dormindo serve",
@@ -128,14 +128,14 @@
   {
    "nome": "c2 a ponte inventa sucesso",
    "arquivo": "toolbox-extensao/ct-devolucoes.js",
-   "de": "ok: !!(r && r.ok === true), codigo:",
-   "para": "ok: true, codigo:"
+   "de": "ok: !!(r && r.ok === true), codigo: (r && r.codigo) || null, erro: (r && r.erro) || null }, '*');",
+   "para": "ok: true, codigo: (r && r.codigo) || null, erro: (r && r.erro) || null }, '*');"
   },
   {
    "nome": "c3 o PONG não diz que sabe",
    "arquivo": "toolbox-extensao/ct-devolucoes.js",
-   "de": "    ocorrencia: true,\n  }, '*');",
-   "para": "  }, '*');"
+   "de": "    ocorrencia: true,\n",
+   "para": ""
   }
  ]
 }

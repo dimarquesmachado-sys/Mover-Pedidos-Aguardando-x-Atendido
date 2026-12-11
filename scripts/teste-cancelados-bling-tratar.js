@@ -129,6 +129,15 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
     c = cena(); r = await c.pedir('?preparar=603&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, /CANCELAR/.test(r.erro)], [false, 'ainda_cancela', true]);
     c = cena(); c.nfe[7603] = NF(603, { dataEmissao: '2026-11-26 20:00:01' }); r = await c.pedir('?preparar=603&conferi=sim'); assert.strictEqual(r.etapa, 'ainda_cancela', '23h59m59s');
     c = cena(); c.nfe[7603] = NF(603, { dataEmissao: '2026-11-26 20:00:00' }); r = await c.pedir('?preparar=603&conferi=sim'); assert.strictEqual(r.ok, true, '24 h cravadas: devolução');
+    /* 11/12 — `para=cancelar` (o 🚫 Cancelar NF pela Toolbox): a mesma conferência, e só ANTES das 24 h; diz a nota */
+    c = cena(); r = await c.pedir('?preparar=603&conferi=sim&para=cancelar');
+    assert.deepStrictEqual([r.ok, r.pedido_id, r.nfe_id, r.numero, r.confirmacao, 'id_loja' in r, 'ids_fiscais' in r], [true, '603', '7603', '0131603', 'admin', false, false], 'até 24 h: pode cancelar — a nota do pedido');
+    c = cena(); c.nfe[7603] = NF(603, { dataEmissao: '2026-11-26 20:00:00' }); r = await c.pedir('?preparar=603&conferi=sim&para=cancelar'); assert.deepStrictEqual([r.ok, r.etapa, /DEVOLUÇÃO/.test(r.erro)], [false, 'passou_24h', true], '24 h cravadas: não cancela');
+    c = cena(); c.nfe[7603] = NF(603, { dataEmissao: '2026-11-26 20:00:01' }); r = await c.pedir('?preparar=603&conferi=sim&para=cancelar'); assert.strictEqual(r.ok, true, '23h59m59s: ainda cancela');
+    c = cena(); c.nfe[7602] = NF(602, { dataEmissao: null }); r = await c.pedir('?preparar=602&para=cancelar'); assert.strictEqual(r.etapa, 'sem_data', 'sem data: nem cancela');
+    c = cena(); c.nfe[7603] = NF(603, { situacao: 2 }); r = await c.pedir('?preparar=603&conferi=sim&para=cancelar'); assert.strictEqual(r.etapa, 'cancelada', 'já cancelada: não pede de novo');
+    c = cena(); r = await c.pedir('?preparar=603&para=cancelar'); assert.strictEqual(r.etapa, 'confirme_no_marketplace', 'sem leitor: o admin confirma o "sem envio" antes de cancelar também');
+    c = cena(); r = await c.pedir('?preparar=603&conferi=sim&para=devolver'); assert.strictEqual(r.etapa, 'ainda_cancela', 'outro `para`: o preparar de sempre (a devolução)');
     c = cena(); c.nfe[7602] = NF(602, { dataEmissao: null }); r = await c.pedir('?preparar=602'); assert.strictEqual(r.etapa, 'sem_data');
     c = cena(); c.nfe[7602] = NF(602, { dataEmissao: null, dataOperacao: '2026-11-20 10:00:00' }); r = await c.pedir('?preparar=602'); assert.strictEqual(r.ok, true);
     /* a data que vale é a do BLING, não a do registro */

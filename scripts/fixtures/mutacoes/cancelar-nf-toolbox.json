@@ -1,0 +1,224 @@
+{
+ "origem": "11/12 (Toolbox 2.1.27) — o 🚫 Cancelar NF pela Toolbox nos avisos de venda cancelada do checkout: as duas chamadas da tela do Bling (o envelope assinado e o cancelarNFe), o servidor conferindo antes (preparar&para=cancelar) e depois (a nota CANCELADA no Bling)",
+ "_nota": "toolbox-extensao/bg-devolucoes.js (cancelarNaPagina, cancLerResultado, cancelarNF), ct-devolucoes.js (GOOD_BRIDGE_CANCELAR_NF); lib/checkout/painel/painel-cancelar-nf.js; painel-galpao.html (os dois botões); rota-cancelados-bling e rota-cancelados-tratar (para=cancelar)",
+ "testes": [
+  "scripts/teste-toolbox-cancelar-nf.js",
+  "scripts/teste-painel-cancelar-nf.js",
+  "scripts/teste-cancelados-bling-aviso.js",
+  "scripts/teste-cancelados-aviso.js",
+  "scripts/teste-cancelados-bling-tratar.js",
+  "scripts/teste-cancelados-tratar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o envelope de outra nota segue",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (m[1] !== String(p.idNota) || tp !== '110111'",
+   "para": "if (tp !== '110111'"
+  },
+  {
+   "nome": "outro evento segue",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "tp !== '110111' || !ch",
+   "para": "!ch"
+  },
+  {
+   "nome": "outra justificativa segue",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": " || String(just == null ? '' : just).trim() !== p.justificativa",
+   "para": ""
+  },
+  {
+   "nome": "o evento com barra invertida segue",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": " || ev.indexOf('\\\\') >= 0) return { etapa: 'envelope', status: 200, estranho: true };",
+   "para": ") return { etapa: 'envelope', status: 200, estranho: true };"
+  },
+  {
+   "nome": "o 155 não vale",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "(cstat === '135' || cstat === '155')",
+   "para": "cstat === '135'"
+  },
+  {
+   "nome": "o sucesso false vale",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (d.sucesso === true && (cstat",
+   "para": "if ((cstat"
+  },
+  {
+   "nome": "a rede no cancelamento vira nada enviado",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (r.status !== 200) return { ok: false, codigo: 'TALVEZ'",
+   "para": "if (r.status !== 200) return { ok: false, nada_enviado: true, codigo: 'TALVEZ'"
+  },
+  {
+   "nome": "a aba muda vira nada enviado",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (res === 'PRAZO') return { ok: false, codigo: 'TALVEZ'",
+   "para": "if (res === 'PRAZO') return { ok: false, nada_enviado: true, codigo: 'TALVEZ'"
+  },
+  {
+   "nome": "a amostra leva o certificado",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": ".replace(/<(X509Certificate|SignatureValue|DigestValue)>[\\s\\S]*?<\\/\\1>/g, '').replace(/<!\\[CDATA",
+   "para": ".replace(/<!\\[CDATA"
+  },
+  {
+   "nome": "a justificativa com acento",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')",
+   "para": ""
+  },
+  {
+   "nome": "o login na aba não é dito",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (r.login) return Object.assign(base, { codigo: 'NAO_LOGADO',",
+   "para": "if (false) return Object.assign(base, { codigo: 'NAO_LOGADO',"
+  },
+  {
+   "nome": "o fundo não atende o cancelar",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "if (msg && msg.tipo === 'BLING_NF_CANCELAR') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a aba é ativada",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "chrome.scripting.executeScript({ target: { tabId: tab.id }, func: cancelarNaPagina,",
+   "para": "chrome.tabs.update(tab.id, { active: true }) && chrome.scripting.executeScript({ target: { tabId: tab.id }, func: cancelarNaPagina,"
+  },
+  {
+   "nome": "o PONG não diz cancelar_nf",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "    cancelar_nf: true,",
+   "para": ""
+  },
+  {
+   "nome": "a ponte não traz o nada_enviado",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "nada_enviado: !!(r && r.nada_enviado === true),",
+   "para": "nada_enviado: false,"
+  },
+  {
+   "nome": "a Toolbox recarregada pede mesmo assim",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "if (!chrome.runtime || !chrome.runtime.id) { responder({ ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'a Toolbox foi atualizada: recarregue esta pagina (Ctrl+Shift+R)' }); return; }\n  try {\n    const r = await Promise.race([chrome.runtime.sendMessage({ tipo: 'BLING_NF_CANCELAR'",
+   "para": "try {\n    const r = await Promise.race([chrome.runtime.sendMessage({ tipo: 'BLING_NF_CANCELAR'"
+  },
+  {
+   "nome": "a versão fica na 2.1.26",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.27\"",
+   "para": "\"version\": \"2.1.26\""
+  },
+  {
+   "nome": "a Toolbox antiga cancela",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "if(ev.data.cancelar_nf === true){",
+   "para": "if(true){"
+  },
+  {
+   "nome": "o nada enviado confere mesmo assim",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "if(tb.ok !== true && tb.nada_enviado === true){",
+   "para": "if(false){"
+  },
+  {
+   "nome": "o Bling não confere: vale o que a Toolbox disse",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "const fim = (await o.resolver()) || {};",
+   "para": "const fim = { ok: tb.ok === true };"
+  },
+  {
+   "nome": "o preparar do de baixo sem o para=cancelar",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "'&para=cancelar' + cf",
+   "para": "cf"
+  },
+  {
+   "nome": "o preparar do de cima sem o para=cancelar",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "'&para=cancelar', {credentials",
+   "para": "'', {credentials"
+  },
+  {
+   "nome": "a trava não segura",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "if(!souAdmin() || _cmFazendo[o.trava]) return;",
+   "para": "if(!souAdmin()) return;"
+  },
+  {
+   "nome": "a trava não solta",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "} finally { delete _cmFazendo[o.trava]; o.depois(); }",
+   "para": "} finally { o.depois(); }"
+  },
+  {
+   "nome": "a Toolbox cancela o id do pedido",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "idNota: String(prep.nfe_id)",
+   "para": "idNota: String(prep.pedido_id)"
+  },
+  {
+   "nome": "só o admin não vale",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "if(!souAdmin() || _cmFazendo[o.trava]) return;",
+   "para": "if(_cmFazendo[o.trava]) return;"
+  },
+  {
+   "nome": "o de cima não recarrega a fila",
+   "arquivo": "lib/checkout/painel/painel-cancelar-nf.js",
+   "de": "if(rr.ok) carregarLista(); return rr;",
+   "para": "return rr;"
+  },
+  {
+   "nome": "o botão some do de baixo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "bts = _cmBotao('cancelarNFCancBling', pid, num, nf, '🚫 Cancelar NF (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: cancela a nota no Bling e tira o pedido deste aviso (painel-cancelar-nf.js)') + ' ' + bCancelei;",
+   "para": "bts = bCancelei;"
+  },
+  {
+   "nome": "o botão some do de cima",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "botoes = _cmBotao('cancelarNFCancMkt', id, num, nf, '🚫 Cancelar NF (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: cancela a nota no Bling e move o pedido pra Cancelado (painel-cancelar-nf.js)') + ' ' + jaCancelei;",
+   "para": "botoes = jaCancelei;"
+  },
+  {
+   "nome": "o de baixo cancela depois das 24 h",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (horas >= C.HORAS_PRA_CANCELAR) { json(res, 200, Object.assign(nao('passou_24h'",
+   "para": "if (horas > 9999) { json(res, 200, Object.assign(nao('passou_24h'"
+  },
+  {
+   "nome": "o de baixo: o cancelar vira a devolução",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (q('para') === 'cancelar') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o de cima cancela depois das 24 h",
+   "arquivo": "lib/checkout/rota-cancelados-tratar.js",
+   "de": "if (horas >= C.HORAS_PRA_CANCELAR) { json(res, 200, Object.assign({ ok: false, etapa: 'passou_24h'",
+   "para": "if (horas > 9999) { json(res, 200, Object.assign({ ok: false, etapa: 'passou_24h'"
+  },
+  {
+   "nome": "o de cima: o cancelar vira a devolução",
+   "arquivo": "lib/checkout/rota-cancelados-tratar.js",
+   "de": "if (q('para') === 'cancelar') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(Codex #1229) a aba que não devolveu o resultado vira 'nada foi enviado'",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "} catch (e) { return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao devolveu o resultado (",
+   "para": "} catch (e) { return { ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'a aba do Bling nao devolveu o resultado ("
+  },
+  {
+   "nome": "(Codex #1229) sem o resultado da aba vira 'nada foi enviado'",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (!r) return { ok: false, codigo: 'TALVEZ', erro:",
+   "para": "  if (!r) return { ok: false, codigo: 'FALHA', nada_enviado: true, erro:"
+  }
+ ]
+}
