@@ -1,0 +1,432 @@
+{
+ "origem": "11/12 (WMS v152, passo 8a) — 📋 as tarefas do estoquista: a fila única (o admin cria 🔴🟡🟢; o sistema gera 🟡🟢 — recontar o \"não tem aqui\", a caixa master sem resposta, a sem medida), pegar/soltar/feito (a com posição pelo bipe), o sinal das novas, a 🔴 na hora, as tarefas na fila vazia, o ?pos= do Mapeamento",
+ "_nota": "lib/galpao-tarefas; lib/galpao-separacao › recontarAbertos; lib/checkout/rotas-galpao-tarefas; rotas-galpao-desligado (TELAS); painel-tarefas.js + painel-galpao.html; localizacao.html (?pos=)",
+ "testes": [
+  "scripts/teste-galpao-tarefas.js",
+  "scripts/teste-painel-tarefas.js",
+  "scripts/teste-galpao-wms-desligado.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "(8a) o sistema manda 🔴",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (s.prioridade !== 'amarela' && s.prioridade !== 'verde') return null;",
+   "para": "if (!s.prioridade) return null;"
+  },
+  {
+   "nome": "(8a) a do sistema sem título entra",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    if (!titulo) return null;\n    return Object.assign({ id: s.id, origem: 'sistema'",
+   "para": "    return Object.assign({ id: s.id, origem: 'sistema'"
+  },
+  {
+   "nome": "(8a) a do sistema com id de admin entra",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "s.id.indexOf('sis:') !== 0 || !ID_RE.test(s.id)) return null;",
+   "para": "!ID_RE.test(s.id)) return null;"
+  },
+  {
+   "nome": "(8a) a fila sem a prioridade",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "rank(a) - rank(b) || rankEstado(a)",
+   "para": "rankEstado(a)"
+  },
+  {
+   "nome": "(8a) as dos outros antes das livres",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "(t.estado === 'minha' ? 0 : t.estado === 'livre' ? 1 : 2)",
+   "para": "(t.estado === 'minha' ? 0 : t.estado === 'livre' ? 2 : 1)"
+  },
+  {
+   "nome": "(8a) a mais nova primeiro",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "String(a.criada_em || '').localeCompare(String(b.criada_em || ''))",
+   "para": "String(b.criada_em || '').localeCompare(String(a.criada_em || ''))"
+  },
+  {
+   "nome": "(8a) a com outro conta como nova",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "fila.filter((t) => t.estado !== 'de_outro' && t.criada_em",
+   "para": "fila.filter((t) => t.criada_em"
+  },
+  {
+   "nome": "(8a) o visto não apaga o sinal",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "(!visto || t.criada_em > visto)",
+   "para": "(true)"
+  },
+  {
+   "nome": "(8a) o nome com maiúscula é outro",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "nomeDe(a).toLowerCase() === nomeDe(b).toLowerCase()",
+   "para": "nomeDe(a) === nomeDe(b)"
+  },
+  {
+   "nome": "(8a) a feita continua na fila",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "      if (t.feita || t.cancelada) continue;\n      fila.push",
+   "para": "      if (t.cancelada) continue;\n      fila.push"
+  },
+  {
+   "nome": "(8a) o texto comprido passa",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (titulo.length > MAX_TITULO) return",
+   "para": "if (titulo.length > MAX_TITULO + 100) return"
+  },
+  {
+   "nome": "(8a) prioridade qualquer",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (PRIORIDADES.indexOf(o.prioridade) < 0) return",
+   "para": "if (!o.prioridade && false) return"
+  },
+  {
+   "nome": "(8a) sem teto de abertas",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (Object.values(d.tarefas).filter((t) => !t.feita && !t.cancelada).length >= MAX_ABERTAS) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(8a) o para não é dele",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "para ? { para, pegou: { quem: para, em } } : {}",
+   "para": "para ? { para } : {}"
+  },
+  {
+   "nome": "(8a) pega a que está com outro",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (atual && !igual(atual.quem, quem)) return { ok: false, st: 409",
+   "para": "if (false) return { ok: false, st: 409"
+  },
+  {
+   "nome": "(8a) a pega velha do sistema fica",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "for (const k of Object.keys(d.pegas)) if (!vivas.has(k)) delete d.pegas[k];",
+   "para": ""
+  },
+  {
+   "nome": "(8a) a do sistema que sumiu pega",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "return t ? { t, sis: true } : { erro:",
+   "para": "return t || true ? { t: t || { id }, sis: true } : { erro:"
+  },
+  {
+   "nome": "(8a) qualquer um solta",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (!igual(atual.quem, quem) && o.admin !== true) return { ok: false, st: 403",
+   "para": "if (false) return { ok: false, st: 403"
+  },
+  {
+   "nome": "(8a) o admin não solta",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (!igual(atual.quem, quem) && o.admin !== true) return { ok: false, st: 403",
+   "para": "if (!igual(atual.quem, quem)) return { ok: false, st: 403"
+  },
+  {
+   "nome": "(8a) soltar deixa o para",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "else { delete a.t.pegou; delete a.t.para; }",
+   "para": "else { delete a.t.pegou; }"
+  },
+  {
+   "nome": "(8a) o feito da do sistema",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (typeof (o && o.id) === 'string' && o.id.indexOf('sis:') === 0) return { ok: false, st: 400, erro: 'essa tarefa some sozinha",
+   "para": "if (false) return { ok: false, st: 400, erro: 'essa tarefa some sozinha"
+  },
+  {
+   "nome": "(8a) o feito da de outro",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (t.pegou && !igual(t.pegou.quem, quem) && o.admin !== true) return { ok: false, st: 409",
+   "para": "if (false) return { ok: false, st: 409"
+  },
+  {
+   "nome": "(8a) o feito sem o bipe",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (!o.posicao) return { ok: false, st: 400, erro: 'bipe a etiqueta",
+   "para": "if (false) return { ok: false, st: 400, erro: 'bipe a etiqueta"
+  },
+  {
+   "nome": "(8a) o bipe de outra posição marca",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (String(o.posicao) !== t.posicao) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "(8a) a feita de novo",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (t.feita) return { erro: { ok: false, st: 409, erro: 'essa tarefa já foi feita por '",
+   "para": "if (false) return { erro: { ok: false, st: 409, erro: 'essa tarefa já foi feita por '"
+  },
+  {
+   "nome": "(8a) a cancelada ainda vale",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (t.cancelada) return { erro: { ok: false, st: 409, erro: 'essa tarefa foi cancelada' } };",
+   "para": ""
+  },
+  {
+   "nome": "(8a) a feita velha fica",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "fechadas.forEach((t, i) => { if (i >= MAX_FEITAS || !(fim(t) >= lim)) delete d.tarefas[t.id]; });",
+   "para": "fechadas.forEach((t, i) => { if (i >= MAX_FEITAS) delete d.tarefas[t.id]; });"
+  },
+  {
+   "nome": "(8a) o arquivo torto vira vazio",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    try { d = JSON.parse(txt); } catch (e) { return null; }",
+   "para": "    try { d = JSON.parse(txt); } catch (e) { return { tarefas: {}, pegas: {}, vistos: {} }; }"
+  },
+  {
+   "nome": "(8a) o visto sem nome vale",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    if (!quem) return { ok: false, st: 401, erro: 'precisa estar logado' };\n    const d = ler(); if (!d) return ERRO_LER;\n    const em = iso();\n    d.vistos",
+   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    const em = iso();\n    d.vistos"
+  },
+  {
+   "nome": "(8a) não gravou: diz que sim",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    if (!gravar(d)) return ERRO_GRAVAR;\n    return { ok: true, tarefa: Object.assign({}, t) };\n  }\n\n  /* a tarefa aberta",
+   "para": "    gravar(d);\n    return { ok: true, tarefa: Object.assign({}, t) };\n  }\n\n  /* a tarefa aberta"
+  },
+  {
+   "nome": "(8a) o recontado depois continua tarefa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (c == null || String(c) > String(x.m.em)) continue;",
+   "para": "if (c == null) continue;"
+  },
+  {
+   "nome": "(8a) a posição sem o produto vira tarefa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (c == null || String(c) > String(x.m.em)) continue;",
+   "para": "if (c != null && String(c) > String(x.m.em)) continue;"
+  },
+  {
+   "nome": "(8a) a contagem ilegível vira nenhuma",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!ct || !ct.ok) return { ok: false, erro: (ct && ct.erro) || 'não consegui ler quando as posições foram contadas' };",
+   "para": "if (!ct || !ct.ok) return { ok: true, itens: [] };"
+  },
+  {
+   "nome": "(8a) a marca torta entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (i > 0 && i < c.length - 1 && m && typeof m.em === 'string')",
+   "para": "if (m)"
+  },
+  {
+   "nome": "(8a) a área de defeito no recontar",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "    else for (const x of rc.itens) {\n      if (defeito(x.endereco)) continue;",
+   "para": "    else for (const x of rc.itens) {"
+  },
+  {
+   "nome": "(8a) a área de defeito na caixa master",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (!x || !x.endereco || defeito(x.endereco)) continue;",
+   "para": "if (!x || !x.endereco) continue;"
+  },
+  {
+   "nome": "(8a) o recontar vira 🟢",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "tipo: 'recontar', prioridade: 'amarela',",
+   "para": "tipo: 'recontar', prioridade: 'verde',"
+  },
+  {
+   "nome": "(8a) uma tarefa por produto, não por posição",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "        a.n++;\n",
+   "para": "        a.n = 1;\n"
+  },
+  {
+   "nome": "(8a) a fonte ilegível some calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (!rc || !rc.ok) avisos.push(",
+   "para": "if (!rc || !rc.ok) void ("
+  },
+  {
+   "nome": "(8a) a caixa master ilegível some calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (!r || !r.ok) { avisos.push(rotulo + ' não carregou: ' + ((r && r.erro) || 'erro desconhecido')); return; }",
+   "para": "if (!r || !r.ok) return;"
+  },
+  {
+   "nome": "(8a) qualquer um cria",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (!admin) { json(res, 403, { ok: false, erro: 'só admin cria ou cancela tarefa' }); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "(8a) a posição torta passa",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (e.erro) { json(res, e.st, { ok: false, erro: e.erro }); return true; }\n        pos = e.codigo;",
+   "para": "pos = e.codigo || String(body.posicao);"
+  },
+  {
+   "nome": "(8a) o bipe da etiqueta não vira o código",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (e.erro) { json(res, e.st, { ok: false, erro: e.erro + ' — nada foi marcado' }); return true; }\n        pos = e.codigo;",
+   "para": "pos = String(body.bipe);"
+  },
+  {
+   "nome": "(8a) as feitas pra qualquer um",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (admin && /[?&]feitas=1(&|$)/.test(",
+   "para": "if (/[?&]feitas=1(&|$)/.test("
+  },
+  {
+   "nome": "(8a) a do sistema sem a lista na pega",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "sistema: String(body.id || '').indexOf('sis:') === 0 ? sistema().itens : null }));\n    if (p === ROTAS[3])",
+   "para": "sistema: null }));\n    if (p === ROTAS[3])"
+  },
+  {
+   "nome": "(8a) o admin não solta pela rota",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "tarefas().soltar({ id: body.id, quem, admin, sistema",
+   "para": "tarefas().soltar({ id: body.id, quem, admin: false, sistema"
+  },
+  {
+   "nome": "(8a) as tarefas fora do desligado",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "'/galpao-configuracoes', '/galpao-tarefas'];",
+   "para": "'/galpao-configuracoes'];"
+  },
+  {
+   "nome": "(8a) a de outro conta no botão",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "return t.estado !== 'de_outro';",
+   "para": "return true;"
+  },
+  {
+   "nome": "(8a) sem o sinal das novas",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "(novas ? '<span class=\"tf-sinal\" title=\"' + novas + ' nova(s)\"></span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(8a) a 🔴 de outro na faixa",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "const urg = _tfPraMim().filter(",
+   "para": "const urg = ((_tfDados && _tfDados.tarefas) || []).filter("
+  },
+  {
+   "nome": "(8a) a faixa não sai",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(!urg.length){ if(f) f.remove(); return; }",
+   "para": "if(!urg.length){ return; }"
+  },
+  {
+   "nome": "(8a) a faixa sem escapar",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "': ' + esc(urg[0].titulo) + '</span>",
+   "para": "': ' + urg[0].titulo + '</span>"
+  },
+  {
+   "nome": "(8a) consulta com o WMS desligado",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(typeof WMS_LIGADO === 'undefined' || !WMS_LIGADO || !opAtual()) return;",
+   "para": "if(!opAtual()) return;"
+  },
+  {
+   "nome": "(8a) consulta sem operador",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(typeof WMS_LIGADO === 'undefined' || !WMS_LIGADO || !opAtual()) return;",
+   "para": "if(typeof WMS_LIGADO === 'undefined' || !WMS_LIGADO) return;"
+  },
+  {
+   "nome": "(8a) a fila vazia mostra todas",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "l.slice(0, 5).map(",
+   "para": "l.map("
+  },
+  {
+   "nome": "(8a) abrir não apaga o sinal",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(v && v.ok && _tfDados) _tfDados.novas = 0;",
+   "para": ""
+  },
+  {
+   "nome": "(8a) o visto que falha apaga o sinal",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(v && v.ok && _tfDados) _tfDados.novas = 0;",
+   "para": "if(_tfDados) _tfDados.novas = 0;"
+  },
+  {
+   "nome": "(8a) a do sistema com ✅",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(t.origem !== 'sistema' && (t.estado !== 'de_outro' || admin)){",
+   "para": "if(t.estado !== 'de_outro' || admin){"
+  },
+  {
+   "nome": "(8a) a com posição sem o bipe",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "bts.push('<button class=\"btn sm\" onclick=\"' + (t.posicao ? '_tfBipar(",
+   "para": "bts.push('<button class=\"btn sm\" onclick=\"' + (false ? '_tfBipar("
+  },
+  {
+   "nome": "(8a) o bipe vazio manda",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(_tfBipando === id && !bipe){ _tfMsg('⚠️ bipe a etiqueta da posição'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "(8a) o bipe errado fica no campo",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(i){ i.value = ''; i.focus(); }",
+   "para": "if(i){ i.focus(); }"
+  },
+  {
+   "nome": "(8a) o clique duplo manda duas vezes",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "async function _tfAcao(acao, id){\n  if(_tfFazendo) return;",
+   "para": "async function _tfAcao(acao, id){"
+  },
+  {
+   "nome": "(8a) cancelar sem perguntar",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(acao === 'cancelar' && !confirm('Cancelar esta tarefa?')) return;",
+   "para": ""
+  },
+  {
+   "nome": "(8a) o estoquista cria",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "(admin ? '<button class=\"btn sm\" onclick=\"_tfNova()\">+ Nova tarefa</button>' : '')",
+   "para": "'<button class=\"btn sm\" onclick=\"_tfNova()\">+ Nova tarefa</button>'"
+  },
+  {
+   "nome": "(8a) os nomes a cada clique",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(!_tfOperadores){ try {",
+   "para": "if(true){ try {"
+  },
+  {
+   "nome": "(8a) criar sem o texto manda",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(!corpo.titulo){ _tfMsg('⚠️ escreva o que é pra fazer'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "(8a) com a página escondida consulta",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "_tfTimer = setInterval(function(){ if(!document.hidden) _tfCarregar(); }, 60000);",
+   "para": "_tfTimer = setInterval(function(){ _tfCarregar(); }, 60000);"
+  },
+  {
+   "nome": "(8a) a fila vazia sem as tarefas",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "nenhum pedido pronto no cache</div>'+tarefasNoVazio(); return; }",
+   "para": "nenhum pedido pronto no cache</div>'; return; }"
+  },
+  {
+   "nome": "(8a) o ?pos= não abre",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (c) Promise.resolve(plantaPronta).catch(() => null).then(() => abrirLocal(c, true)); }",
+   "para": "}"
+  },
+  {
+   "nome": "(8a) o ?pos= torto quebra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "let c = ''; try { c = decodeURIComponent(pos).trim(); } catch (e) { c = ''; }",
+   "para": "let c = decodeURIComponent(pos).trim();"
+  }
+ ]
+}

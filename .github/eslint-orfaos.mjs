@@ -105,6 +105,7 @@ const PAINEL_EAN_BLING = "lib/checkout/painel/painel-ean-bling.js";
 const PAINEL_CARRINHO_CAIXA = "lib/checkout/painel/painel-carrinho-caixa.js";
 // 11/12: o 🚫 Cancelar NF pela Toolbox (os avisos de venda cancelada) — painel-galpao.js põe junto do trecho da separação, idem
 const PAINEL_CANCELAR_NF = "lib/checkout/painel/painel-cancelar-nf.js";
+const PAINEL_TAREFAS = "lib/checkout/painel/painel-tarefas.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -121,14 +122,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -193,6 +194,10 @@ export default [
     files: [PAINEL_CARRINHO_CAIXA],
     languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly" } }
   },
+  { // 11/12 (passo 8 do WMS): as 📋 tarefas do estoquista usam o que o painel declara (o WMS ligado, o operador, as chamadas, o aviso)
+    files: [PAINEL_TAREFAS],
+    languageOptions: { globals: { WMS_LIGADO: "readonly", opAtual: "readonly", api: "readonly", postJson: "readonly", esc: "readonly", toast: "readonly" } }
+  },
   { // 11/12: o 🚫 Cancelar NF usa o que o painel declara (o admin, o aviso, as travas e as chamadas dos dois avisos de cancelados)
     files: [PAINEL_CANCELAR_NF],
     languageOptions: { globals: { souAdmin: "readonly", toast: "readonly", _cmFazendo: "readonly", _cbConferi: "readonly", _cbPedir: "readonly", _cbNotaML: "readonly", _cbOcorrenciaBling: "readonly", _cmResolver: "readonly", carregarLista: "readonly", checarCancBling: "readonly", checarCancMkt: "readonly" } }
@@ -204,7 +209,7 @@ export default [
   { // js-sha256 0.11.0 do checkout
     files: ["lib/checkout/painel/painel-galpao.html"],   /* 27/10: as três empresas servem a peça única */
     plugins: { html },
-    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly", eanTalvezTrocado: "readonly", caixaDoCarrinho: "readonly", htmlCaixaDoCarrinho: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js; 08/12: caixaDoCarrinho e htmlCaixaDoCarrinho, de painel-carrinho-caixa.js */
+    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", tarefasNoVazio: "readonly", abrirTarefas: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly", eanTalvezTrocado: "readonly", caixaDoCarrinho: "readonly", htmlCaixaDoCarrinho: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js; 08/12: caixaDoCarrinho e htmlCaixaDoCarrinho, de painel-carrinho-caixa.js */
   },
   { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
     files: ["lib/checkout/painel/enderecos.html"],

@@ -75,8 +75,8 @@
   {
    "nome": "d1 a aprovação fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/separar', '/guardar', '/galpao-configuracoes'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'];"
   },
   {
    "nome": "d2 responde sem conferir a sessão",
@@ -207,8 +207,8 @@
   {
    "nome": "h1 o botão da Gestão de Estoque fora do trecho que desliga",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">🏭 Gestão de Estoque (WMS)</button>\n      <!--GALPAO-FIM-->\n",
-   "para": "      <!--GALPAO-FIM-->\n      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">🏭 Gestão de Estoque (WMS)</button>\n"
+   "de": "      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">🏭 Gestão de Estoque (WMS)</button><button class=\"btn sec sm\" id=\"btTarefas\" onclick=\"abrirTarefas()\" style=\"display:none\">📋 Tarefas</button><!-- 11/12: as tarefas do estoquista (painel-tarefas.js) -->\n      <!--GALPAO-FIM-->\n",
+   "para": "      <!--GALPAO-FIM-->\n      <button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">🏭 Gestão de Estoque (WMS)</button><button class=\"btn sec sm\" id=\"btTarefas\" onclick=\"abrirTarefas()\" style=\"display:none\">📋 Tarefas</button><!-- 11/12: as tarefas do estoquista (painel-tarefas.js) -->\n"
   },
   {
    "nome": "h2 o trecho que desliga engole o botão da Zebra",
@@ -261,8 +261,8 @@
   {
    "nome": "d10 a separação fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/guardar', '/galpao-configuracoes'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'];"
   },
   {
    "nome": "o8 a separação montada mesmo desligado",
@@ -273,8 +273,8 @@
   {
    "nome": "d20 o guardar fora dos caminhos do WMS",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/galpao-configuracoes'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/galpao-configuracoes', '/galpao-tarefas'];"
   },
   {
    "nome": "o9 o guardar montado mesmo desligado",

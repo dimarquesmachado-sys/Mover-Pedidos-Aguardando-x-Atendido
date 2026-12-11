@@ -21,7 +21,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 5 | **Medidas** das posições (estante, porta-palete — o dono vai medir) e das caixas dos produtos (o cadastro do Bling) | ✅ (5a, v138) a medida da 📦 caixa master, na contagem: com o Sim, obrigatória, uma vez por produto (depois vem preenchida: a pessoa confere, ou muda se a caixa é de outro tamanho); cada posição guarda a caixa dela · ⬜ as das posições |
 | 6 | **Onde guardar** (putaway): sugerir a posição pela medida e pelo giro; os mais vendidos perto da separação (as vendas por SKU do dashboard) | ⬜ |
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ✅ (7b, v128) a lista com o carrinho (opcional, ao criar): um pedido por caixa até encher — os que voltam (o que faltou de uma encerrada, a diferença de quem mudou) primeiro, depois a fila; o resto fica pra próxima; o carrinho numa lista aberta (desta empresa ou da vizinha do galpão) não entra em outra, e a lista que fecha o solta; com carrinho a lista não se divide; a tela diz a caixa de cada pedido · ✅ (7c, v129) a separação com o carrinho: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o estoquista bipa a caixa — vai o que o pedido ainda leva (até o que está na mão); a caixa errada é recusada; até pôr tudo, a posição e o produto esperam; a lista só fecha com tudo nas caixas · ✅ (7d, v131) o checkout mostra a caixa do pedido: ao abrir o pedido, "🛒 caixa 03 · carrinho 1" no alto (a lista que ainda separa, com ⏳; o pedido em duas caixas, as duas) · ✅ (v132) a chave nas ⚙️ Configurações do WMS (só admin, por empresa): desligado, a lista sai sem carrinho · ✅ (v134) o cadastro das ondas: a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos (a onda que usa vem depois) · ✅ (v135) a lista com o carrinho põe cada pedido num lugar em que cabe, pela medida (o que não coube fica pra próxima; o sem medida, marcado) · ✅ (v136) as ruas do carrinho: a lista só manda pegar nelas, e o pedido com produto só fora delas fica pra próxima; ✅ (v137) a onda: uma lista por carrinho livre, sem escolher, com os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos e o que não cabe em nenhum fora do carrinho |
-| 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | ⬜ |
+| 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | 🔄 ✅ (8a, v152) a fila única no checkout: o 📋 com o sinal das novas, 🔴 🟡 🟢, as do admin e as do sistema (recontar, caixa master sem resposta, sem medida), pegar/soltar/feito (o bipe da posição) · ⬜ (8b) a inteligência: contagem cíclica, reposição, juntar posições |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
@@ -48,6 +48,21 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   se mexer e agilizar aquela tarefa, acabando com ociosidade dele. Seja pra recontar, seja pra movimentar algo, onde fique
   dando avisos e tarefas pra ele fazer e não esquecer, cobrando com um confirmado assim q ele procede". O que já gera
   tarefa hoje, sem esse lugar: a posição do "não tem aqui" (recontar) e a 📦 caixa master pendente.
+- **As tarefas — o desenho e o que vem** (passo 8, 11/12): o dono aprovou a fila única com 🔴 🟡 🟢 ("As do sistema sempre verde
+  e amarelo"; "sistema sozinho … qualquer hora do dia e ir entrando na fila única. E qual estoquista então tb"). O 8b é a
+  inteligência — "se ver q tem produtos em posições diversas, entender se dá pra juntar tudo. Ou se precisa pegar reposição da
+  caixa master e levar pra posições mais embaixo … Pra ser inteligente e o menos redundante possível": a contagem cíclica (a
+  posição sem contagem há X dias; a curva A mais vezes), a reposição (as posições de baixo que não cobrem os pedidos do dia, com
+  caixa em cima) e juntar posições (de verdade com as medidas das posições); uma tarefa nunca repete outra da mesma posição.
+- **Toda caixa master com código** (11/12, o dono: "Não seria melhor já começar a etiquetar todas cxa master? Sempre q tiver cxa
+  master etiquetar. De tamanho igual ou não. E as q tão contadas já … entra pra fila de tarefas do estoquista pra depois q eles
+  acabarem o inventário"): o Sim da contagem cadastra com código (acaba a regra da "caixa padrão"); as já contadas sem código
+  viram 🟢 "Etiquetar as caixas master de X" (o "🏷️ Etiquetar as caixas daqui", sem caixa nova); a etiqueta passa a levar o
+  SKU, as peças e a posição (pra colar em lote, por prédio, sem trocar caixa). O estoquista ESCOLHE imprimir as da posição ou
+  as do prédio todo (o dono: "o prédio todo vai exigir descer todos paletes na empilhadeira. então deixa o funcinário escolher");
+  e onde ele mexer o sistema avisa (o dono: "se o WMS identificar que o estoquista vai adicionar algum iten numa posição, ele
+  precisa saber se tem ou não caixa master ali, se levou ou não etiqueta … e daí, já aparecer na tela pro estoquista poder
+  imprimir"): ao contar/guardar numa posição com caixa master sem etiqueta, a tela oferece imprimir na hora (no notebook).
 - **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
   identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
   medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
@@ -218,6 +233,18 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     total não precisa fechar em caixas inteiras (a diferente de 10 + a padrão de 12 = 22). O ↩️ Desfazer volta tudo (as caixas voltam em branco). (galpao-estoque › guardarCaixa
     `juntas`; galpao-lpn › gerar/doPedido `codigos`; rota /localizacao-caixa-nova `quantas`/`converter`; caixa-medida-galpao ›
     mesma; localizacao.html › abrirCaixaNova.)
+  - (v152) **📋 as tarefas do estoquista** (passo 8a; o dono: "um botão de tarefas pendentes no checkout … cobrando com um
+    confirmado"; "Se eu coloquei tarefa, deixa o botão com sinal"; prioridades 🔴 🟡 🟢). UMA fila: as que o admin cria (o texto, a
+    prioridade, e se quiser a posição, o produto e pra quem — com nome, já é dele) e as que o SISTEMA gera a qualquer hora, só 🟡 e
+    🟢: 🟡 recontar a posição que deu "não tem aqui" na separação (até alguém contar, a separação não tira de lá); 🟢 responder a
+    caixa master sem resposta; 🟢 medir a caixa master sem medida — uma por posição, fora a área de defeito. No checkout: o botão
+    📋 Tarefas (com o WMS ligado) com quantas são pra mim e o SINAL das novas (apaga quando abro a lista); a 🔴 numa faixa no alto,
+    na hora, mesmo com pedido na fila; com a fila de pedidos vazia, as tarefas no lugar do "nenhum pedido". Quem PEGA fica com ela
+    (os outros veem com quem está); o FEITO da com posição é o bipe da etiqueta dela (a prova de que foi lá), sem posição é o ✅
+    com nome e hora; a do sistema some sozinha quando o sistema vê que foi feita (o ↗ abre a posição no 📍 Mapeamento —
+    `?pos=` — ou a 🗃️ Caixa master pendente). O admin cria, cancela e vê as feitas (quem, quando, quanto levou). A fonte que não
+    lê vira aviso na lista — nunca "nenhuma tarefa" calado. (lib/galpao-tarefas; rotas-galpao-tarefas; painel-tarefas.js;
+    galpao-separacao › recontarAbertos.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

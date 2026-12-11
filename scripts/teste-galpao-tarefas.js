@@ -1,0 +1,254 @@
+'use strict';
+/* 11/12 (passo 8 do WMS) — 📋 AS TAREFAS DO ESTOQUISTA: a fila única (lib/galpao-tarefas), o "não tem aqui" que ninguém recontou
+   (lib/galpao-separacao › recontarAbertos) e as rotas (lib/checkout/rotas-galpao-tarefas), com os arquivos de verdade. Prova:
+   A. o admin cria (o texto, a prioridade 🔴 🟡 🟢, a posição, o produto, pra quem — com nome já é dele) e o que é recusado;
+   B. a fila: 🔴 → 🟡 → 🟢; dentro, as minhas, as livres, as dos outros; a mais velha primeiro; o SINAL (as novas depois do visto);
+      as do sistema entram (só 🟡 e 🟢: a malformada fica fora, nunca inventada);
+   C. pegar (a com outro: 409), soltar (só quem pegou ou o admin; volta pra todos), feito (a do sistema não; a com posição pede o
+      bipe DELA — a outra não marca), cancelar; as feitas (quem e quando) e a limpeza das velhas;
+   D. o arquivo que não lê: o erro, e nada gravado por cima; não gravou: diz;
+   E. o recontar: só a posição com o produto que ninguém contou DEPOIS do "não tem aqui";
+   F. as rotas: a sessão, só admin cria/cancela, a posição pelo cadastro (a etiqueta), as do sistema montadas da contagem e das
+      listas (recontar 🟡, caixa master sem resposta 🟢 e sem medida 🟢 — uma por posição, fora a área de defeito), a fonte que não
+      lê vira aviso (nunca "nenhuma tarefa" calado), o bipe errado não marca. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-tarefas-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+const G = require('../lib/galpao-enderecos');
+const GT = require('../lib/galpao-tarefas');
+const { criar: criarEstoque } = require('../lib/galpao-estoque');
+const { criar: criarListas } = require('../lib/galpao-separacao');
+const R = require('../lib/checkout/rotas-galpao-tarefas');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+
+(async () => {
+  /* ═══ A — criar ═══ */
+  let relogio = Date.parse('2026-12-11T12:00:00Z');
+  const agora = () => relogio;
+  const tick = () => { relogio += 1000; };   /* (o relógio anda quando o teste manda: a ordem pela hora é a do teste) */
+  const ARQ = path.join(tmp, 'tarefas.json');
+  const T = GT.criar({ arquivo: ARQ, agora });
+  for (const [o, st, re] of [
+    [{ titulo: 'x', prioridade: 'verde' }, 401, /precisa estar logado/],
+    [{ quem: 'chefe', titulo: '   ', prioridade: 'verde' }, 400, /escreva o que é pra fazer/],
+    [{ quem: 'chefe', titulo: 'x'.repeat(201), prioridade: 'verde' }, 400, /passou de 200 letras/],
+    [{ quem: 'chefe', titulo: 'x', prioridade: 'roxa' }, 400, /escolha a prioridade/],
+    [{ quem: 'chefe', titulo: 'x' }, 400, /escolha a prioridade/],
+  ]) { const r = T.criarTarefa(o); assert.ok(r.ok === false && r.st === st && re.test(r.erro), JSON.stringify([o, r])); }
+  assert.ok(!fs.existsSync(ARQ), 'recusada: nada gravado');
+  tick(); const a1 = T.criarTarefa({ quem: 'chefe', titulo: '  juntar   o 10-PLY  ', prioridade: 'verde' }).tarefa;
+  assert.deepStrictEqual([a1.titulo, a1.prioridade, a1.origem, a1.criada_por, a1.criada_em, 'pegou' in a1, /^T[a-z0-9]{6,}$/.test(a1.id)],
+    ['juntar o 10-PLY', 'verde', 'admin', 'chefe', '2026-12-11T12:00:01.000Z', false, true], 'criada: o texto limpo, quem e quando');
+  tick(); const a2 = T.criarTarefa({ quem: 'chefe', titulo: 'descer a caixa', prioridade: 'vermelha', posicao: 'A-01-01-01', sku: ' p1 ', para: ' Lucas ' }).tarefa;
+  assert.deepStrictEqual([a2.posicao, a2.sku, a2.para, a2.pegou], ['A-01-01-01', 'P1', 'Lucas', { quem: 'Lucas', em: '2026-12-11T12:00:02.000Z' }], 'com nome: já é dele');
+  tick(); const a3 = T.criarTarefa({ quem: 'chefe', titulo: 'varrer', prioridade: 'amarela' }).tarefa;
+  tick(); const a4 = T.criarTarefa({ quem: 'chefe', titulo: 'conferir A-02', prioridade: 'amarela', posicao: 'A-01-02-01' }).tarefa;
+
+  /* ═══ B — a fila ═══ */
+  const SIS = [
+    { id: 'sis:rc:A-01-01-02|P2', tipo: 'recontar', prioridade: 'amarela', titulo: 'Recontar P2 em A-01-01-02', posicao: 'A-01-01-02', sku: 'P2', criada_em: '2026-12-11T11:00:00.000Z', link: '/x/localizacao?pos=A-01-01-02' },
+    { id: 'sis:mp:A-01-02-02', tipo: 'master', prioridade: 'verde', titulo: 'Responder em A-01-02-02', criada_em: '2026-12-01T10:00:00.000Z' },
+    { id: 'sis:rc:X', prioridade: 'vermelha', titulo: 'o sistema não manda 🔴' },
+    { id: 'sis:mp:Y', prioridade: 'verde', titulo: '  ' },
+    { id: 'T1234567', prioridade: 'verde', titulo: 'não é do sistema' },
+    { id: 'sis:zz zz', prioridade: 'verde', titulo: 'id torto' },
+    null,
+  ];
+  let L = T.listar({ quem: 'ana', sistema: SIS });
+  assert.deepStrictEqual(L.tarefas.map((t) => [t.id, t.estado]), [[a2.id, 'de_outro'], ['sis:rc:A-01-01-02|P2', 'livre'], [a3.id, 'livre'], [a4.id, 'livre'], ['sis:mp:A-01-02-02', 'livre'], [a1.id, 'livre']],
+    'a fila: 🔴, 🟡 (a do sistema é a mais velha), 🟢 (a do sistema de 01/12 antes); a malformada fica fora');
+  assert.deepStrictEqual([L.tarefas[1].origem, L.tarefas[1].link, L.tarefas[0].pegou, L.novas, L.visto_em], ['sistema', '/x/localizacao?pos=A-01-01-02', { quem: 'Lucas', em: '2026-12-11T12:00:02.000Z' }, 5, null], 'as novas: as que não estão com outro');
+  L = T.listar({ quem: 'LUCAS', sistema: SIS });
+  assert.deepStrictEqual([L.tarefas[0].estado, L.novas], ['minha', 6], 'o nome sem diferença de maiúscula');
+  /* dentro da mesma cor: a minha, a livre, a de outro — mesmo a de outro sendo a mais velha */
+  { let r2 = relogio; const T2 = GT.criar({ arquivo: path.join(tmp, 'ordem.json'), agora: () => r2 });   /* (com o relógio dela: o de cima não anda) */
+    const o1 = T2.criarTarefa({ quem: 'chefe', titulo: 'a do Lucas', prioridade: 'amarela', para: 'Lucas' }).tarefa;
+    r2 += 1000; const o2 = T2.criarTarefa({ quem: 'chefe', titulo: 'a livre', prioridade: 'amarela' }).tarefa;
+    r2 += 1000; const o3 = T2.criarTarefa({ quem: 'chefe', titulo: 'a da Ana', prioridade: 'amarela', para: 'ana' }).tarefa;
+    assert.deepStrictEqual(T2.listar({ quem: 'ana' }).tarefas.map((t) => [t.id, t.estado]), [[o3.id, 'minha'], [o2.id, 'livre'], [o1.id, 'de_outro']], 'na mesma cor: minha, livre, de outro'); }
+  tick(); const v = T.visto({ quem: 'Ana' });
+  assert.deepStrictEqual([v.ok, v.visto_em, T.listar({ quem: 'ana', sistema: SIS }).novas], [true, '2026-12-11T12:00:05.000Z', 0], 'abriu a lista: o sinal apaga');
+  tick(); const a5 = T.criarTarefa({ quem: 'chefe', titulo: 'nova depois', prioridade: 'verde' }).tarefa;
+  assert.strictEqual(T.listar({ quem: 'ana', sistema: SIS }).novas, 1, 'a que chegou depois do visto acende o sinal');
+  assert.deepStrictEqual([T.visto({}).st, T.listar({ sistema: [] }).novas], [401, 4], 'sem nome: o visto não vale, e tudo é novo (menos a que está com o Lucas)');
+
+  /* ═══ C — pegar, soltar, feito, cancelar ═══ */
+  let r = T.pegar({ id: a3.id, quem: 'ana' });
+  assert.deepStrictEqual([r.ok, r.tarefa.estado, r.tarefa.pegou.quem], [true, 'minha', 'ana']);
+  assert.deepStrictEqual([T.pegar({ id: a3.id, quem: 'bia' }).st, T.pegar({ id: a3.id, quem: 'bia' }).erro], [409, 'essa tarefa está com ana'], 'com outro: não');
+  assert.strictEqual(T.pegar({ id: a3.id, quem: 'ANA' }).ok, true, 'a mesma pessoa: nada muda');
+  assert.deepStrictEqual([T.pegar({ id: 'T0000000x', quem: 'ana' }).st, T.pegar({ id: 'lixo', quem: 'ana' }).st, T.pegar({ id: a3.id }).st], [404, 400, 401]);
+  /* as do sistema: a que está na lista de agora; a que sumiu (feita) não */
+  r = T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'bia', sistema: SIS });
+  assert.deepStrictEqual([r.ok, r.tarefa.estado, T.listar({ quem: 'ana', sistema: SIS }).tarefas.find((t) => t.id === 'sis:rc:A-01-01-02|P2').estado], [true, 'minha', 'de_outro']);
+  assert.deepStrictEqual([T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: SIS }).st, T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: [] }).st], [409, 404]);
+  /* a pega da do sistema que sumiu sai junto com a próxima pega */
+  T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1) });
+  assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).pegas), ['sis:mp:A-01-02-02'], 'a pega da que sumiu (feita) foi limpa');
+  /* soltar */
+  assert.deepStrictEqual([T.soltar({ id: a2.id, quem: 'ana' }).st, T.soltar({ id: a2.id, quem: 'ana' }).erro], [403, 'essa tarefa está com Lucas — só ele (ou o admin) solta']);
+  r = T.soltar({ id: a2.id, quem: 'chefe', admin: true });
+  assert.deepStrictEqual([r.ok, r.tarefa.estado, 'para' in JSON.parse(fs.readFileSync(ARQ, 'utf8')).tarefas[a2.id]], [true, 'livre', false], 'o admin solta: volta pra todos');
+  assert.deepStrictEqual([T.soltar({ id: a1.id, quem: 'ana' }).ok, T.soltar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS }).ok], [true, true], 'a livre: ok; a do sistema: solta');
+  assert.strictEqual(T.listar({ quem: 'ana', sistema: SIS }).tarefas.find((t) => t.id === 'sis:mp:A-01-02-02').estado, 'livre');
+  /* feito */
+  assert.deepStrictEqual([T.feito({ id: 'sis:rc:A-01-01-02|P2', quem: 'bia' }).st, T.feito({ id: a3.id, quem: 'bia' }).st, T.feito({ id: a3.id }).st], [400, 409, 401]);
+  r = T.feito({ id: a4.id, quem: 'bia' });
+  assert.deepStrictEqual([r.st, r.erro], [400, 'bipe a etiqueta da posição A-01-02-01 pra confirmar'], 'com posição: o bipe');
+  r = T.feito({ id: a4.id, quem: 'bia', posicao: 'A-01-01-01' });
+  assert.deepStrictEqual([r.st, /não é a da tarefa \(A-01-02-01\) — nada foi marcado/.test(r.erro), 'feita' in JSON.parse(fs.readFileSync(ARQ, 'utf8')).tarefas[a4.id]], [400, true, false], 'a posição errada: não marca');
+  tick(); r = T.feito({ id: a4.id, quem: 'bia', posicao: 'A-01-02-01' });
+  assert.deepStrictEqual([r.ok, r.tarefa.feita.quem, r.tarefa.feita.bipe], [true, 'bia', 'A-01-02-01'], 'o bipe certo: feita, com quem e quando');
+  assert.deepStrictEqual([T.feito({ id: a4.id, quem: 'bia', posicao: 'A-01-02-01' }).erro, T.listar({ quem: 'bia', sistema: [] }).tarefas.some((t) => t.id === a4.id)], ['essa tarefa já foi feita por bia', false], 'feita: sai da fila');
+  tick(); const f3 = T.feito({ id: a3.id, quem: 'ANA' }).ok; tick(); const f1 = T.feito({ id: a1.id, quem: 'bia' }).ok;
+  assert.deepStrictEqual([f3, f1], [true, true], 'sem posição: o ✅ (a livre, quem fizer)');
+  tick(); r = T.feito({ id: a2.id, quem: 'chefe', admin: true, posicao: 'A-01-01-01' }); assert.strictEqual(r.ok, true, 'o admin marca a de qualquer um');
+  /* cancelar */
+  assert.strictEqual(T.cancelar({ id: 'sis:mp:A-01-02-02', quem: 'chefe' }).st, 400);
+  tick(); r = T.cancelar({ id: a5.id, quem: 'chefe' });
+  assert.deepStrictEqual([r.ok, r.tarefa.cancelada.quem, T.cancelar({ id: a5.id, quem: 'chefe' }).erro, T.pegar({ id: a5.id, quem: 'ana' }).st], [true, 'chefe', 'essa tarefa foi cancelada', 409]);
+  const F = T.feitas({ dias: 7 });
+  assert.deepStrictEqual(F.tarefas.map((t) => [t.id, t.feita ? t.feita.quem : 'cancelada']), [[a5.id, 'cancelada'], [a2.id, 'chefe'], [a1.id, 'bia'], [a3.id, 'ANA'], [a4.id, 'bia']], 'as feitas: a mais nova primeiro');
+  /* a de mais de 30 dias sai na próxima gravação; MAX_ABERTAS */
+  relogio += 31 * 86400000;
+  T.criarTarefa({ quem: 'chefe', titulo: 'depois de um mês', prioridade: 'verde' });
+  assert.deepStrictEqual([T.feitas({ dias: 30 }).tarefas.length, Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).tarefas).length], [0, 1], 'as feitas velhas saíram');
+  { const T2 = GT.criar({ arquivo: path.join(tmp, 't2.json'), agora });
+    for (let i = 0; i < GT.MAX_ABERTAS; i++) assert.strictEqual(T2.criarTarefa({ quem: 'chefe', titulo: 't' + i, prioridade: 'verde' }).ok, true);
+    r = T2.criarTarefa({ quem: 'chefe', titulo: 'uma a mais', prioridade: 'verde' });
+    assert.deepStrictEqual([r.st, /já tem 300 tarefas abertas/.test(r.erro)], [409, true], 'o teto das abertas'); }
+
+  /* ═══ D — o arquivo ═══ */
+  { const bom = fs.readFileSync(ARQ, 'utf8');
+    for (const lixo of ['{ quebrado', '[]', '{"tarefas":[]}']) {
+      fs.writeFileSync(ARQ, lixo);
+      assert.deepStrictEqual([T.listar({ quem: 'ana' }).ok, T.criarTarefa({ quem: 'chefe', titulo: 'x', prioridade: 'verde' }).st, T.visto({ quem: 'ana' }).st, fs.readFileSync(ARQ, 'utf8')], [false, 500, 500, lixo], lixo + ': erro, e nada por cima');
+    }
+    fs.writeFileSync(ARQ, bom);
+    const trava = ARQ + '.tmp-' + process.pid; fs.mkdirSync(trava);
+    r = T.criarTarefa({ quem: 'chefe', titulo: 'x', prioridade: 'verde' }); fs.rmdirSync(trava);
+    assert.deepStrictEqual([r.st, r.erro, fs.readFileSync(ARQ, 'utf8')], [500, 'não consegui gravar as tarefas do galpão — nada foi mudado', bom], 'não gravou: diz');
+    assert.throws(() => GT.criar({}), /falta o arquivo/); }
+
+  /* ═══ E — o recontar ═══ */
+  const dirE = path.join(tmp, 'emp-e'); fs.mkdirSync(dirE);
+  const E = criarEstoque({ arquivo: path.join(dirE, 'galpao-estoque.json') });
+  const conta = (endereco, sku, qtd, em) => { const x = E.definir({ endereco, sku, qtd, master: false, quem: 'ana', agora: Date.parse(em) }); assert.ok(x.ok, JSON.stringify(x)); };
+  conta('A-01-01-01', 'P1', 5, '2026-12-11T08:00:00Z');   /* contada ANTES do "não tem aqui" */
+  conta('A-01-01-02', 'P2', 5, '2026-12-11T08:00:00Z');   /* recontada DEPOIS (abaixo) */
+  conta('A-01-02-01', 'P3', 5, '2026-12-11T08:00:00Z');   /* o produto saiu da posição */
+  const SEPF = path.join(dirE, 'galpao-separacao.json');
+  fs.writeFileSync(SEPF, JSON.stringify({ listas: {}, recontar: {
+    'A-01-01-01|P1': { em: '2026-12-11T09:00:00.000Z', quem: 'bia', lista: 'L1' },
+    'A-01-01-02|P2': { em: '2026-12-11T09:00:00.000Z', quem: 'bia', lista: 'L1' },
+    'A-01-02-01|P3': { em: '2026-12-11T09:00:00.000Z', quem: 'bia', lista: 'L1' },
+    'B-09-09-09|P9': { em: '2026-12-11T09:00:00.000Z' },
+    'torto': { em: 'x' }, '|P1': { em: 'x' }, 'A-01|': { em: 'x' }, 'A-01-01-01|P5': null, 'A-01-01-01|P6': { quem: 'sem data' },
+  } }));
+  conta('A-01-01-01', 'P6', 5, '2026-12-11T08:00:00Z');   /* (a marca sem data, numa posição que tem o produto: fica fora) */
+  conta('A-01-01-02', 'P2', 4, '2026-12-11T10:00:00Z');
+  E.definir({ endereco: 'A-01-02-01', sku: 'P3', qtd: 0, quem: 'ana', agora: Date.parse('2026-12-11T08:30:00Z') });
+  const LS = criarListas({ arquivo: SEPF, estoque: E, ehDefeito: () => false });
+  assert.deepStrictEqual(LS.recontarAbertos(), { ok: true, itens: [{ endereco: 'A-01-01-01', sku: 'P1', em: '2026-12-11T09:00:00.000Z', quem: 'bia', lista: 'L1' }] },
+    'só a que ninguém recontou depois e ainda tem o produto');
+  { const bom = fs.readFileSync(SEPF, 'utf8'); fs.writeFileSync(SEPF, '{ quebrado');
+    assert.strictEqual(LS.recontarAbertos().ok, false, 'as listas ilegíveis: o erro'); fs.writeFileSync(SEPF, bom);
+    const ruim = criarListas({ arquivo: SEPF, estoque: Object.assign({}, E, { contagensDeVarios: () => ({ ok: false, erro: 'contagem ilegível' }) }), ehDefeito: () => false });
+    assert.deepStrictEqual(ruim.recontarAbertos(), { ok: false, erro: 'contagem ilegível' }, 'a contagem ilegível: o erro');
+    const semFn = criarListas({ arquivo: SEPF, estoque: Object.assign({}, E, { contagensDeVarios: undefined }), ehDefeito: () => false });
+    assert.strictEqual(semFn.recontarAbertos().ok, false);
+    fs.writeFileSync(path.join(tmp, 'vazio.json'), JSON.stringify({ listas: {} }));
+    assert.deepStrictEqual(criarListas({ arquivo: path.join(tmp, 'vazio.json'), estoque: semFn && Object.assign({}, E, { contagensDeVarios: undefined }), ehDefeito: () => false }).recontarAbertos(), { ok: true, itens: [] }, 'sem marca: nada (nem lê a contagem)'); }
+
+  /* ═══ F — as rotas ═══ */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
+  const LOC = G.buscar('A-01-02-02').endereco;
+  const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
+  let defeitos = new Set(['A-01-02-02']);
+  const h = R.criar({ prefixo: '/emp', json, readBody: async (req) => { if (req.corpo === 'ESTOURA') throw new Error('x'); return req.corpo; },
+    validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+    souAdmin: (n) => n === 'chefe', CACHE_DIR: dirE, agora, ehDefeito: (e) => { if (e === 'QUEBRA') throw new Error('x'); return defeitos.has(e); } });
+  const pedir = async (method, rota, corpo, quem) => {
+    const res = {};
+    const u = new URL('http://x' + rota);
+    const pegou = await h({ headers: quem ? { cookie: 'u=' + quem } : {}, corpo }, res, u, method);
+    return { pegou, st: res.st, c: res.corpo };
+  };
+  assert.throws(() => R.criar({ prefixo: '/emp' }), /falta json/);
+  assert.deepStrictEqual((await pedir('GET', '/emp/outra')).pegou, false, 'outro caminho: não é com ela');
+  for (const rota of ['/emp/galpao-tarefas', '/emp/galpao-tarefas-criar', '/emp/galpao-tarefas-visto']) assert.deepStrictEqual([(await pedir('POST', rota, {})).st], [401], rota + ': sem sessão');
+  /* a contagem da empresa: P4 sem resposta em A-01-01-01 e em A-01-02-01; P5 caixa master sem medida em A-01-02-01; P6 sem resposta na área de defeito */
+  for (const [e, s, q] of [['A-01-01-01', 'P4', 3], ['A-01-02-01', 'P4', 2], ['A-01-02-01', 'P7', 2], ['A-01-02-02', 'P6', 1]]) assert.ok(E.definir({ endereco: e, sku: s, qtd: q, quem: 'ana', agora: Date.parse('2026-12-02T08:00:00Z') }).ok);
+  assert.ok(E.definir({ endereco: 'A-01-02-01', sku: 'P5', qtd: 6, master: true, por_caixa: 3, quem: 'ana', agora: Date.parse('2026-12-03T08:00:00Z') }).ok);
+  let x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
+  assert.deepStrictEqual([x.st, x.c.ok, x.c.eu, x.c.admin, x.c.avisos, 'feitas' in x.c], [200, true, 'ana', false, [], false]);
+  const sis = x.c.tarefas.filter((t) => t.origem === 'sistema');
+  assert.deepStrictEqual(sis.map((t) => [t.id, t.prioridade, t.titulo, t.posicao || null, t.link]), [
+    ['sis:rc:A-01-01-01|P1', 'amarela', 'Recontar P1 em A-01-01-01', 'A-01-01-01', '/emp/localizacao?pos=A-01-01-01'],
+    ['sis:mp:A-01-01-01', 'verde', 'Responder "Caixa master fechada?" em A-01-01-01 (1 produto)', 'A-01-01-01', '/emp/localizacao-caixas'],
+    ['sis:mp:A-01-02-01', 'verde', 'Responder "Caixa master fechada?" em A-01-02-01 (2 produtos)', 'A-01-02-01', '/emp/localizacao-caixas'],
+    ['sis:sm:A-01-02-01', 'verde', 'Medir as caixas master de A-01-02-01 (1 produto)', 'A-01-02-01', '/emp/localizacao-caixas#semMedida'],
+  ], 'as do sistema: recontar 🟡, a caixa sem resposta e sem medida 🟢 (uma por posição; a área de defeito fica fora)');
+  assert.deepStrictEqual([sis[0].detalhe, sis[1].criada_em], ['a separação não achou o produto aqui (bia) — até alguém contar, ela não tira daqui', '2026-12-02T08:00:00.000Z']);
+  /* a área de defeito e o recontar dela */
+  defeitos = new Set(['A-01-01-01', 'A-01-02-02']);
+  x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
+  assert.deepStrictEqual(x.c.tarefas.filter((t) => t.origem === 'sistema').map((t) => t.id), ['sis:mp:A-01-02-01', 'sis:sm:A-01-02-01'], 'a área de defeito fica fora');
+  defeitos = new Set(['A-01-02-02']);
+  /* a fonte que não lê: o aviso (e as outras continuam) */
+  { const bom = fs.readFileSync(SEPF, 'utf8'); fs.writeFileSync(SEPF, '{ quebrado');
+    x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual([x.st, x.c.avisos, x.c.tarefas.filter((t) => t.origem === 'sistema').length], [200, ['as posições pra recontar não carregaram: não consegui ler as listas de separação — nada foi mudado'], 3], 'as listas ilegíveis: o aviso');
+    fs.writeFileSync(SEPF, bom);
+    const EF = path.join(dirE, 'galpao-estoque.json'), bomE = fs.readFileSync(EF, 'utf8'); fs.writeFileSync(EF, '{ quebrado');
+    x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual(x.c.avisos.map((a) => a.replace(/: .*/, '')), ['as posições pra recontar não carregaram', 'a 🗃️ Caixa master pendente não carregou', 'a 📏 caixa master sem medida não carregou'], 'a contagem ilegível: os três avisos, nunca "nenhuma" calado');
+    fs.writeFileSync(EF, bomE);
+    const TF = GT.arquivo(dirE); fs.writeFileSync(TF, '{ quebrado');
+    x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual([x.st, x.c.ok], [500, false], 'as tarefas ilegíveis: 500'); fs.unlinkSync(TF); }
+  /* criar: só admin; a posição pelo cadastro (a etiqueta vale); a errada recusa */
+  x = await pedir('POST', '/emp/galpao-tarefas-criar', { titulo: 'x', prioridade: 'verde' }, 'ana');
+  assert.deepStrictEqual([x.st, x.c.erro], [403, 'só admin cria ou cancela tarefa']);
+  x = await pedir('POST', '/emp/galpao-tarefas-criar', { titulo: 'subir', prioridade: 'vermelha', posicao: LOC.etiqueta || LOC.codigo, sku: 'p4', para: 'ana' }, 'chefe');
+  assert.deepStrictEqual([x.st, x.c.tarefa.posicao, x.c.tarefa.sku, x.c.tarefa.para], [200, 'A-01-02-02', 'P4', 'ana'], 'a posição pela etiqueta: o código do cadastro');
+  const idU = x.c.tarefa.id;
+  for (const [pos, st, re] of [['Z-99-99-99', 400, /não está cadastrado/], ['???', 400, /./]]) {
+    const y = await pedir('POST', '/emp/galpao-tarefas-criar', { titulo: 'x', prioridade: 'verde', posicao: pos }, 'chefe');
+    assert.ok(y.st === st && re.test(y.c.erro), JSON.stringify([pos, y]));
+  }
+  assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-criar', 'ESTOURA', 'chefe')).st, (await pedir('GET', '/emp/galpao-tarefas-criar', null, 'chefe')).st, (await pedir('POST', '/emp/galpao-tarefas', {}, 'ana')).st], [400, 405, 405]);
+  x = await pedir('POST', '/emp/galpao-tarefas-criar', { titulo: 'sem prioridade' }, 'chefe');
+  assert.deepStrictEqual([x.st, /prioridade/.test(x.c.erro)], [400, true]);
+  /* pegar / soltar / feito pela rota */
+  assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-pegar', { id: idU }, 'bia')).st, (await pedir('POST', '/emp/galpao-tarefas-soltar', { id: idU }, 'bia')).st], [409, 403], 'a de outro');
+  x = await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:A-01-02-01' }, 'bia');
+  assert.deepStrictEqual([x.st, x.c.tarefa.estado], [200, 'minha'], 'a do sistema: a rota monta a lista de agora');
+  assert.strictEqual((await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:B-99' }, 'bia')).st, 404, 'a do sistema que não existe mais');
+  assert.strictEqual((await pedir('POST', '/emp/galpao-tarefas-soltar', { id: 'sis:mp:A-01-02-01' }, 'bia')).st, 200);
+  /* o admin solta a de outro pela rota (e ela volta pra quem era) */
+  x = await pedir('POST', '/emp/galpao-tarefas-soltar', { id: idU }, 'chefe');
+  assert.deepStrictEqual([x.st, x.c.tarefa.estado, (await pedir('POST', '/emp/galpao-tarefas-pegar', { id: idU }, 'ana')).st], [200, 'livre', 200], 'o admin solta a da Ana');
+  x = await pedir('POST', '/emp/galpao-tarefas-feito', { id: idU, bipe: 'A-01-01-01' }, 'ana');
+  assert.deepStrictEqual([x.st, /não é a da tarefa/.test(x.c.erro)], [400, true], 'o bipe de outra posição: não marca');
+  x = await pedir('POST', '/emp/galpao-tarefas-feito', { id: idU, bipe: 'Z-99-99-99' }, 'ana');
+  assert.deepStrictEqual([x.st, /não está cadastrado — nada foi marcado/.test(x.c.erro)], [400, true], 'a etiqueta que não existe');
+  x = await pedir('POST', '/emp/galpao-tarefas-feito', { id: idU, bipe: LOC.etiqueta || 'A-01-02-02' }, 'ana');
+  assert.deepStrictEqual([x.st, x.c.tarefa.feita.quem, x.c.tarefa.feita.bipe], [200, 'ana', 'A-01-02-02'], 'a etiqueta da posição: feita');
+  /* visto e as feitas (só admin, com ?feitas=1) */
+  x = await pedir('POST', '/emp/galpao-tarefas-visto', {}, 'ana');
+  assert.deepStrictEqual([x.st, typeof x.c.visto_em], [200, 'string']);
+  assert.strictEqual((await pedir('GET', '/emp/galpao-tarefas?feitas=1', null, 'ana')).c.feitas, undefined, 'as feitas: só o admin');
+  x = await pedir('GET', '/emp/galpao-tarefas?feitas=1', null, 'chefe');
+  assert.deepStrictEqual([x.c.admin, x.c.feitas.map((t) => t.id)], [true, [idU]]);
+  /* cancelar: só admin */
+  const nova = (await pedir('POST', '/emp/galpao-tarefas-criar', { titulo: 'cancela', prioridade: 'verde' }, 'chefe')).c.tarefa.id;
+  assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-cancelar', { id: nova }, 'ana')).st, (await pedir('POST', '/emp/galpao-tarefas-cancelar', { id: nova }, 'chefe')).st], [403, 200]);
+
+  _fim = true;
+  console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso');
+})().catch((e) => { console.error(e); process.exit(1); });
