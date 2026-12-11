@@ -301,6 +301,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
     </div>
     <div id="carAviso" class="msg alerta" hidden></div>
     <div id="carPresas" class="msg" hidden></div>
+    <div id="carTravados" class="msg" hidden></div>
     <div id="msgListas" class="msg" role="status"></div>
     <div id="listas" class="msg">carregando…</div>
   </section>
@@ -514,6 +515,11 @@ function mostrarPresas(){
   const c = carrinhosHoje.find((x) => String(x.numero) === $('fCarrinho').value), el = $('carPresas');
   el.hidden = !(c && presasDe(c).length);
   el.innerHTML = el.hidden ? '' : '🔒 ' + textoPresas(c) + ' — bloqueadas. <button type="button" class="lnk" data-acao="liberar-presas">🔓 já esvaziei, liberar</button>';
+  /* (Codex, revisão de 11/12) o carrinho com TODAS as caixas travadas sai da escolha (não dá pra separar nele), mas a liberação
+     continua: quem esvaziou as caixas libera daqui, sem depender de escolher o carrinho */
+  const tr = carrinhosHoje.filter((x) => !x.em_uso && semLivre(x)), el2 = $('carTravados');
+  el2.hidden = !tr.length;
+  el2.innerHTML = tr.map((x) => '🔒 ' + textoPresas(x) + ' — todas bloqueadas, o carrinho não sai. <button type="button" class="lnk" data-acao="liberar-presas" data-numero="' + esc(String(x.numero)) + '">🔓 já esvaziei, liberar</button>').join('<br>');
 }
 async function carrinhoMudou(){
   const c = carrinhosHoje.find((x) => String(x.numero) === $('fCarrinho').value);
@@ -559,8 +565,8 @@ const textoDaOnda = (r) => {
     (r.esperam > 0 ? ' · ' + n(r.esperam, 'pedido espera', 'pedidos esperam') + ' a próxima onda' : '') +
     '. Cada estoquista abre a lista do carrinho dele.' + (r.erro ? ' Parou no meio: ' + r.erro : '');
 };
-async function liberarPresas(){
-  const c = carrinhosHoje.find((x) => String(x.numero) === $('fCarrinho').value);
+async function liberarPresas(numero){
+  const c = carrinhosHoje.find((x) => String(x.numero) === (numero ? String(numero) : $('fCarrinho').value));
   if (!c || !presasDe(c).length) return;
   const sim = await perguntar({ tit: '🔓 Liberar as caixas do carrinho ' + c.numero + '?', sub: presasDe(c).map((x) => 'caixa <b>' + esc(String(x.caixa).slice(-2)) + '</b> → pedido <b>' + esc(x.numero) + '</b>' + (x.empresa ? ' (' + esc(x.empresa) + ')' : '')).join('<br>'),
     itens: ['só se as peças <b>já saíram</b> dessas caixas (foram pra embalagem, ou o pedido foi cancelado)', 'o checkout continua achando o pedido pela caixa'], sim: 'Sim, liberar', perigo: true });
@@ -1537,7 +1543,7 @@ document.addEventListener('click', (ev) => {
   if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;
   if (a === 'criar') criarLista();
   else if (a === 'onda') criarOnda();
-  else if (a === 'liberar-presas') liberarPresas();   /* (Codex, revisão de 11/12 — item 4) */
+  else if (a === 'liberar-presas') liberarPresas(bt.dataset.numero);   /* (Codex, revisão de 11/12 — item 4) */
   else if (a === 'mkt') { mktEscolhido = bt.dataset.mkt || ''; desenharFiltro(); }
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();

@@ -1492,6 +1492,11 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     await folga();
     assert.strictEqual(q.el('fCarrinho').innerHTML, '<option value="">sem carrinho</option><option value="1">🛒 1 · 12 caixas — 3 esperando o checkout</option>' +
       '<option value="2" disabled>🛒 2 · 1 caixa — 1 esperando o checkout</option><option value="3">🛒 3 · 2 caixas</option>', 'o carrinho com caixa travada se escolhe (o com todas, não)');
+    /* (Codex, revisão de 11/12) o carrinho 2, todo travado, não se escolhe mas se libera: o 🔓 dele aparece sem escolha */
+    assert.ok(!q.el('carTravados').hidden && q.el('carTravados').innerHTML.includes('O carrinho 2 tem') && q.el('carTravados').innerHTML.includes('data-acao="liberar-presas" data-numero="2">🔓'), q.el('carTravados').innerHTML);
+    q.clicar({ acao: 'liberar-presas', numero: '2' }); await folga();
+    assert.ok(q.el('quadro').innerHTML.includes('🔓 Liberar as caixas do carrinho 2?'), q.el('quadro').innerHTML);
+    q.clicar({ acao: 'conf-nao' }); await folga();
     /* escolheu o 1: a pergunta (o texto do dono); Não tira a escolha */
     q.el('fCarrinho').value = '1'; q.el('fCarrinho').ouvintes.change(); await folga();
     const quadro = q.el('quadro').innerHTML;
