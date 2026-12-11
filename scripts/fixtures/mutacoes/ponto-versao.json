@@ -1,0 +1,56 @@
+{
+ "origem": "Ponto: a versão automática (11/12/2026) — o back (ponto/*.js) e o front (public/ponto/*.html, posto pelo servidor no lugar de {{VERSAO_FRONT}}) pela lib/versao-automatica",
+ "testes": [
+  "scripts/teste-ponto-versao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a tela sai sem a versao",
+   "arquivo": "ponto/index.js",
+   "de": "  if (ext === '.html') { res.end(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT)); return; }",
+   "para": "  if (false) { return; }"
+  },
+  {
+   "nome": "t2 a versao da tela troca so a primeira vez",
+   "arquivo": "ponto/index.js",
+   "de": ".split('{{VERSAO_FRONT}}').join(VERSAO_FRONT)",
+   "para": ".replace('{{VERSAO_FRONT}}', VERSAO_FRONT)"
+  },
+  {
+   "nome": "t3 o back volta a ser escrito a mao",
+   "arquivo": "ponto/index.js",
+   "de": "const VERSAO_BACK    = 'back ' + VA.criar(",
+   "para": "const VERSAO_BACK    = 'back v01/12 b7' || VA.criar("
+  },
+  {
+   "nome": "t4 o back com a hora errada",
+   "arquivo": "ponto/index.js",
+   "de": "pastas: [['ponto', /\\.js$/]] }).texto;",
+   "para": "pastas: [['ponto', /\\.js$/]] }).texto.replace(/\\d\\d:\\d\\d$/, '00:00');"
+  },
+  {
+   "nome": "t5 o front escrito a mao",
+   "arquivo": "ponto/index.js",
+   "de": "const VERSAO_FRONT   = 'front ' + VA.criar(",
+   "para": "const VERSAO_FRONT   = 'front v15/11-seg1' || VA.criar("
+  },
+  {
+   "nome": "t6 a tela do admin com o numero antigo",
+   "arquivo": "public/ponto/admin.html",
+   "de": "if(el) el.textContent='Painel de Ponto {{VERSAO_FRONT}} · '+(j.versao||'back ?');",
+   "para": "if(el) el.textContent='Painel de Ponto front v15/11-seg1 · '+(j.versao||'back ?');"
+  },
+  {
+   "nome": "t7 a tela do funcionario sem a versao no comeco",
+   "arquivo": "public/ponto/index.html",
+   "de": "<div class=\"versao\" id=\"versaoBox\">Ponto {{VERSAO_FRONT}} · back …</div>",
+   "para": "<div class=\"versao\" id=\"versaoBox\">Ponto · back …</div>"
+  },
+  {
+   "nome": "t8 o favicon passa pela troca",
+   "arquivo": "ponto/index.js",
+   "de": "  if (ext === '.html') { res.end(",
+   "para": "  if (ext !== '.css') { res.end("
+  }
+ ]
+}
