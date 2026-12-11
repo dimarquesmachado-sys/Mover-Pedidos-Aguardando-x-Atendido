@@ -64,10 +64,15 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     assert.deepStrictEqual([r.item, item('A-01-01-01', 'P1'), r.caixa.apagada.quem], [null, null, 'diego'], 'a última sai: a posição fica sem o produto');
     /* fora de posição: só a marca (não é contagem) */
     ok(gc({ caixa: 'CXM-000003', endereco: 'C-01-01-01', de: '', conteudo: { sku: 'P2', pecas: 6, medida: M1 } }));
-    ok(e.tirarCaixa({ caixa: 'CXM-000003', de: 'C-01-01-01', quem: 'ana', agora: agora() }));
+    const tirou = ok(e.tirarCaixa({ caixa: 'CXM-000003', de: 'C-01-01-01', quem: 'ana', agora: agora() }));
+    assert.ok(e.desfaziveisDe('ana').lista.some((x) => x.id === tirou.lancamento.id), 'o tirar dá pra desfazer');
     const nDesf = e.desfaziveisDe('diego').lista.length;
     r = ok(ap({ caixa: 'CXM-000003', de: '' }));
     assert.deepStrictEqual([r.apagada, r.caixa.apagada.quem, r.caixa.endereco, 'lancamento' in r, e.desfaziveisDe('diego').lista.length], [true, 'diego', null, false, nDesf], 'fora de posição: só a marca');
+    /* (Codex #1224) o desfazer do tirar de antes não volta a caixa apagada pra posição */
+    const r2 = e.desfazer({ quem: 'ana', id: tirou.lancamento.id, agora: agora() });
+    assert.deepStrictEqual([r2.ok, item('C-01-01-01', 'P2'), e.verCaixa('CXM-000003').caixa.endereco, e.desfaziveisDe('ana').lista.some((x) => x.id === tirou.lancamento.id)], [false, null, null, false],
+      'o desfazer de antes não vale mais: ' + JSON.stringify(r2));
     /* a que saiu na separação: também */
     ok(gc({ caixa: 'CXM-000004', endereco: 'D-01-01-01', de: '', conteudo: { sku: 'P4', pecas: 5, medida: M1 } }));
     ok(e.separar({ endereco: 'D-01-01-01', sku: 'P4', qtd: 5, caixa: 'CXM-000004', quem: 'lu', agora: agora(), lista: 'L1' }));
