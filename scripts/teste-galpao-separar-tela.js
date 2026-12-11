@@ -1511,7 +1511,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     colocar = () => ({ _st: 400, ok: false, errada: true, erro: 'a caixa 01 é do pedido 501, que não leva P2 — confira a caixa (nada foi posto)' });
     k.enter('fCaixa', 'CAR-1-01'); await folga();
     const c1 = k.pedidos[k.pedidos.length - 1];
-    assert.deepStrictEqual([c1.caminho, c1.corpo.id, c1.corpo.sku, c1.corpo.caixa, /^col-[a-z0-9]+-[a-z0-9]+$/.test(c1.corpo.envio)], ['/separar-colocar', 'LK', 'P2', 'CAR-1-01', true]);
+    assert.deepStrictEqual([c1.caminho, c1.corpo.id, c1.corpo.sku, c1.corpo.caixa, /^col-[a-z0-9]+-[a-z0-9]+$/.test(c1.corpo.envio), c1.corpo.mostrou], ['/separar-colocar', 'LK', 'P2', 'CAR-1-01', true, { 'CAR-1-02': 2 }],
+      '(Codex, revisão de 11/12) junto, o que a tela mostrava pra cada caixa');
     assert.deepStrictEqual([k.el('msgBipe').textContent, k.el('colocar').hidden], ['⚠️ a caixa 01 é do pedido 501, que não leva P2 — confira a caixa (nada foi posto)', false]);
     /* sem resposta: o mesmo bipe vai IGUAL (o mesmo envio); outra caixa é outro */
     colocar = () => 'sem-rede';
@@ -1533,11 +1534,19 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P2: 2 }, { linhas: LK({ P2: 2 }).linhas.map((ln) => (ln.chave === 'P2' ? Object.assign({}, ln, { postos: { 9002: 2 } }) : ln)) })) + ')', k.caixa);
     k.enter('fCaixa', 'CAR-1-02'); await folga();
     assert.notStrictEqual(ultimo(), e2, 'o de antes foi (postos): o lote novo é outro envio');
+    /* (Codex, revisão de 11/12 — item 3) a quantidade mudou desde que a tela carregou: nada posto, a lista de agora na tela, e o
+       próximo bipe é outro envio, com o que a tela mostra agora */
+    colocar = () => ({ _st: 409, ok: false, mudou: true, erro: 'a tela mostrava 2 pra caixa 02, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)', lista: LK({ P2: 1 }) });
+    k.enter('fCaixa', 'CAR-1-02'); await folga();
+    const e3 = ultimo();
+    assert.deepStrictEqual([k.el('msgBipe').textContent, k.el('colCaixas').innerHTML, k.el('colocar').hidden],
+      ['⚠️ a tela mostrava 2 pra caixa 02, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)', '<div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>', false]);
     /* pôs: a tela volta pro bipe (a posição continua — o resto dela) */
     colocar = () => { atual = LK({}, { linhas: atual.linhas.map((ln) => Object.assign({}, ln, { a_colocar: 0 })), a_colocar: 0 }); return { ok: true, colocou: { caixa: 'CAR-1-02', pedido: '9002', numero: '502', qtd: 2 }, lista: atual }; };
     k.enter('fCaixa', 'CAR-1-02'); await folga();
     assert.deepStrictEqual([k.el('msgBipe').textContent, k.el('colocar').hidden, k.el('campoPos').hidden, vm.runInContext('posAtual', k.caixa)],
       ['✓ 2 × P2 na caixa 02 (pedido 502)', true, false, 'A-01-01-01'], 'pôs: o bipe volta, na mesma posição');
+    assert.deepStrictEqual([k.pedidos[k.pedidos.length - 1].corpo.envio !== e3, k.pedidos[k.pedidos.length - 1].corpo.mostrou], [true, { 'CAR-1-02': 1 }], 'depois do "mudou": outro envio, com a tela de agora');
     /* duas caixas pro que está na mão (01 leva 2, 02 leva 1), e a que leva menos que o da mão */
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 3 })) + ')', k.caixa);
     assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 01</b><span>← 2 peças · <span class="nw">pedido 501</span></span></div><div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>');

@@ -6,6 +6,8 @@
         que não é de caixa, de outro carrinho, sem pedido, do pedido que não leva (mais) o produto — é recusada e nada é posto;
         o bipe lido sem o zero; a repetição; a lista com carrinho só fecha com tudo posto; o que voltou de uma encerrada já foi,
         em parte, pra caixa de lá (conta); a lista sem carrinho; o arquivo que não lê e o que não grava
+        (Codex, revisão de 11/12 — item 3) vai até o que a tela mostrou pra caixa bipada (`mostrou`): outra pessoa pegou mais da
+        mesma linha depois — o resto fica esperando caixa; a tela mostrava mais ou nada — nada é posto
      B  a rota (lib/checkout/rotas-galpao-separacao › /separar-colocar) */
 const assert = require('assert');
 const fs = require('fs');
@@ -197,6 +199,39 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
   assert.deepStrictEqual(['caixas' in linha(LS, 'P2'), 'a_colocar' in LS], [false, false]);
   assert.deepStrictEqual(s.colocar({ id: LS.id, sku: 'P2', caixa: 'CAR-1-01', envio: env(), quem: 'ana', agora: agora() }), { ok: false, st: 400, erro: 'esta lista não tem carrinho' });
   assert.strictEqual(ok(s.bipar({ id: LS.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0006', quem: 'ana', agora: agora() })).lista.estado, 'concluida');
+  /* (Codex, revisão de 11/12 — item 3) A TELA DE ANA MOSTRAVA 1 PEÇA PRA CAIXA 01; antes do bipe dela, o Beto tirou mais uma da mesma
+     linha noutra tela: o bipe dela põe só a que a tela mostrou, e a do Beto fica esperando caixa. A tela que mostrava mais (ou nada)
+     pra caixa bipada: nada é posto, a lista volta (a de agora) e ela confere */
+  { ok(e.definir({ endereco: 'A-01-01-06', sku: 'P6', qtd: 20, quem: 'conta', agora: agora() }));
+    const LT = ok(s.criarLista({ pedidos: [ped('951', [{ sku: 'P6', qtd: 2 }]), ped('952', [{ sku: 'P6', qtd: 1 }])], carrinho: { numero: 8, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    const pt = (quem, caixa, mostrou) => s.colocar(Object.assign({ id: LT.id, sku: 'P6', caixa, envio: env(), quem, agora: agora() }, mostrou === undefined ? {} : { mostrou }));
+    const tela = (l) => Object.fromEntries(linha(l, 'P6').vai.map((x) => [x.caixa, x.q]));
+    const telaAna = tela(ok(s.bipar({ id: LT.id, endereco: 'A-01-01-06', sku: 'P6', qtd: 1, envio: 'bip-tela-0001', quem: 'ana', agora: agora() })).lista);
+    const telaBeto = tela(ok(s.bipar({ id: LT.id, endereco: 'A-01-01-06', sku: 'P6', qtd: 1, envio: 'bip-tela-0002', quem: 'beto', agora: agora() })).lista);
+    assert.deepStrictEqual([telaAna, telaBeto], [{ 'CAR-8-01': 1 }, { 'CAR-8-01': 2 }], 'a tela de cada um: a de Ana carregou antes do bipe do Beto');
+    r = pt('ana', 'CAR-8-01', { 'CAR-8-01': 3 });
+    assert.deepStrictEqual([r.st, r.erro], [409, 'a tela mostrava 3 pra caixa 01, agora vão 2 — confira as peças na mão e bipe a caixa de novo (nada foi posto)'], 'a tela que mostrava mais');
+    r = ok(pt('ana', 'CAR-8-01', telaAna));
+    assert.deepStrictEqual([r.colocou, linha(r.lista, 'P6').a_colocar, linha(r.lista, 'P6').vai], [{ caixa: 'CAR-8-01', pedido: '951', numero: 'N951', qtd: 1 }, 1, [{ caixa: 'CAR-8-01', numero: 'N951', q: 1 }]],
+      'pôs 1 (o que a tela de Ana mostrou) — a peça do Beto continua esperando caixa');
+    /* a tela do Beto ainda diz 2: nada é posto (agora vai 1), e a lista de agora volta */
+    let antes = fs.readFileSync(arqS, 'utf8');
+    r = pt('beto', 'CAR-8-01', telaBeto);
+    assert.deepStrictEqual([r.ok, r.st, r.mudou, r.erro, linha(r.lista, 'P6').vai], [false, 409, true, 'a tela mostrava 2 pra caixa 01, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)', [{ caixa: 'CAR-8-01', numero: 'N951', q: 1 }]]);
+    assert.strictEqual(fs.readFileSync(arqS, 'utf8'), antes, 'a tela que mostrava mais: nada gravado');
+    r = ok(pt('beto', 'CAR-8-1', tela(r.lista)));
+    assert.deepStrictEqual([r.colocou.qtd, linha(r.lista, 'P6').a_colocar, s.ver({ id: LT.id }).lista.linhas.find((x) => x.sku === 'P6').postos], [1, 0, { 951: 2 }], 'conferiu: pôs a dele (a etiqueta lida sem o zero: a mesma caixa da tela)');
+    /* a peça seguinte vai pra caixa 02; a tela que não mostrava nada pra ela (a de antes, ou o que não é número de peças): nada é posto */
+    ok(s.bipar({ id: LT.id, endereco: 'A-01-01-06', sku: 'P6', qtd: 1, envio: 'bip-tela-0003', quem: 'ana', agora: agora() }));
+    antes = fs.readFileSync(arqS, 'utf8');
+    for (const m of [{}, { 'CAR-8-01': 1 }, { 'CAR-8-02': 0 }, { 'CAR-8-02': -1 }, { 'CAR-8-02': 1.5 }, { 'CAR-8-02': 'x' }]) {
+      r = pt('ana', 'CAR-8-02', m);
+      assert.deepStrictEqual([r.ok, r.st, r.mudou, r.erro], [false, 409, true, 'a tela não mostrava P6 pra caixa 02, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)'], JSON.stringify(m));
+    }
+    assert.strictEqual(fs.readFileSync(arqS, 'utf8'), antes, 'a tela que não mostrava a caixa: nada gravado');
+    /* o que não é o `mostrou` de uma tela (a tela de antes desta versão não manda nada): como era — vai o que o pedido leva */
+    r = ok(pt('ana', 'CAR-8-02', [1]));
+    assert.deepStrictEqual([r.colocou.qtd, r.lista.estado], [1, 'concluida']); }
   /* o arquivo que não lê, e o que não grava: nada posto */
   const LC = ok(s.criarLista({ pedidos: [ped('401', [{ sku: 'P2', qtd: 1 }])], carrinho: { numero: 3, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
   ok(s.bipar({ id: LC.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: 'bip-col-0007', quem: 'ana', agora: agora() }));
@@ -253,10 +288,12 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
   assert.deepStrictEqual([r.st, r.corpo.erro], [400, 'a caixa 02 não tem pedido nesta lista (nada foi posto)']);
   r = await pedir('POST', '/separar-colocar', { id: lr.corpo.lista.id, sku: 'P1', caixa: 'CAR-1-01' });
   assert.deepStrictEqual([r.st, r.corpo.erro], [400, 'envio inválido']);
+  r = await pedir('POST', '/separar-colocar', { id: lr.corpo.lista.id, sku: 'P1', caixa: 'CAR-1-01', envio: 'col-rota-0003', mostrou: { 'CAR-1-01': 2 } });
+  assert.deepStrictEqual([r.st, r.corpo.mudou, r.corpo.erro], [409, true, 'a tela mostrava 2 pra caixa 01, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)'], 'a rota passa o que a tela mostrou');
   r = await pedir('POST', '/separar-colocar', { id: lr.corpo.lista.id, sku: 'P1', caixa: 'CAR-1-01', envio: 'col-rota-0002' });
   assert.deepStrictEqual([r.st, r.corpo.colocou, r.corpo.lista.estado, 'st' in r.corpo], [200, { caixa: 'CAR-1-01', pedido: '501', numero: 'N501', qtd: 1 }, 'concluida', false]);
   assert.strictEqual(s.ver({ id: L.id }).lista.linhas.find((x) => x.sku === 'P1').postos['101'], 2, '(o que foi posto fica na linha: postos)');
 
   _fim = true;
-  console.log('ok — pôr na caixa do 🛒 carrinho: as caixas de cada produto e o que espera caixa; vai o que o pedido ainda leva, até o que está na mão; a caixa errada é recusada (nada posto); a repetição; a lista só fecha com tudo posto; o que voltou de uma encerrada conta o que já foi pra caixa de lá; a rota');
+  console.log('ok — pôr na caixa do 🛒 carrinho: as caixas de cada produto e o que espera caixa; vai o que o pedido ainda leva, até o que está na mão; a caixa errada é recusada (nada posto); a repetição; a lista só fecha com tudo posto; o que voltou de uma encerrada conta o que já foi pra caixa de lá; vai até o que a tela mostrou; a rota');
 })().catch((er) => { console.error(er); process.exit(1); });
