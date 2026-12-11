@@ -1466,7 +1466,7 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
 function abrirCaixaNova(){
   if (!escolhido || !atual) return;
   const p = escolhido, cod = atual.endereco.codigo;
-  const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
+  const ja = atual.itens.find((x) => mesmoDono(x, p) && x.sku.toUpperCase() === String(p.sku || '').toUpperCase());   /* (o deste produto, desta dona, aqui) */
   const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;
   $('cxNova').innerHTML = '<div class="cx-nova"><div class="cx-nova-tit">🔖 Caixa de tamanho diferente — ganha um código (CXM-…) e a etiqueta sai no notebook</div>' +
     (semCodAqui ? '<div class="msg alerta">Aqui já tem <b>' + esc(ja.qtd) + '</b> deste produto sem código, e a caixa com código fica numa posição só das com código: bipe abaixo onde ela vai ficar. Se as ' + esc(ja.qtd) + ' daqui contavam esta caixa, lance aqui de novo sem as peças dela.</div>' : '') +
@@ -1481,15 +1481,6 @@ function abrirCaixaNova(){
 }
 function verDif(){ if ($('cxDifR')) $('cxDifR').hidden = !($('fMaster') && $('fMaster').checked) || !!$('cxNova').innerHTML; }
 function fecharCaixaNova(){ if (!$('cxNova')) return; $('cxNova').innerHTML = ''; verDif(); }
-/* a caixa entra no WMS: o total do produto (fora da área de defeito) + as peças dela contra o Bling GERAL → null | { bling, total, outros } */
-async function acimaDaCaixa(p, pecas){
-  try {
-    const [bling, onde] = await Promise.all([saldoGeralDe(p), api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))]);
-    if (bling == null) return null;
-    const outros = (onde.locais || []).filter((l) => !l.defeito).reduce((s, l) => s + (Number(l.qtd) || 0), 0);
-    return outros + pecas > bling ? { bling, total: outros + pecas, outros } : null;
-  } catch (e) { return null; }
-}
 async function cadastrarCaixaNova(){
   if (!escolhido || !atual || !$('fNovaPecas')) return;
   const p = escolhido, vez = vezTela, aqui = atual.endereco.codigo;
@@ -1516,7 +1507,7 @@ async function cadastrarCaixaNova(){
       else msg('msgIr', '⚠️ a caixa nova de ' + p.sku + ' NÃO foi cadastrada: ' + t, 'erro');
     }
   });
-  const a = await acimaDaCaixa(p, pecas);
+  const a = await acimaDoBling(p, pecas, '');   /* (a caixa entra no WMS: todas as posições do produto, fora a área de defeito, + as peças dela) */
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
   if (!a) { await vai(null); return; }
   perguntarAcima(p, pecas, a, pos, () => (vez === vezTela ? vai(a) : naoFoi(p.sku, pos)));

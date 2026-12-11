@@ -149,8 +149,8 @@
   {
    "nome": "h1 o card sem a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') + '</div>'",
-   "para": "porCaixaHtml('fPorCaixa') + '</div>'"
+   "de": "porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') +   /* (09/12, v138",
+   "para": "porCaixaHtml('fPorCaixa') +   /* (09/12, v138"
   },
   {
    "nome": "h2 o Total sem a medida",

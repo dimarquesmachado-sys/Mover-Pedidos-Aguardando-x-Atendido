@@ -92,8 +92,8 @@
   {
    "nome": "apagar sem a posse da posição",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-caixa-tirar', '/localizacao-caixa-apagar'];",
-   "para": "'/localizacao-caixa-tirar'];"
+   "de": "'/localizacao-caixa-tirar', '/localizacao-caixa-apagar', '/localizacao-caixa-nova'];",
+   "para": "'/localizacao-caixa-tirar', '/localizacao-caixa-nova'];"
   },
   {
    "nome": "apagar sem as posições da posse",

@@ -286,7 +286,7 @@
   {
    "nome": "p27 o card de lançar sem o campo ligado",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'), $('fMedCaixa'), ja && ja.master ? ja.medida : null);",
+   "de": "  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'), $('fMedCaixa'), ja && ja.master ? ja.medida : null, verDif);",
    "para": "  /* */"
   },
   {
