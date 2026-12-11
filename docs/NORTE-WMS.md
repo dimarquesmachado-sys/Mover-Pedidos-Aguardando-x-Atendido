@@ -186,6 +186,20 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     colado numa caixa). No 🏷️ Endereços › 📦 Caixas master, o 🗑️ de cada lote (só o admin; o toque de novo confirma): as que
     ninguém usou saem, as usadas ficam no lote. (lib/galpao-lpn › apagar; lib/galpao-estoque › apagarCaixa; rotas
     /localizacao-caixa-apagar e /enderecos-lpn-apagar, 403 pra quem não é admin.)
+  - (v149) **a caixa nasce no 📍 Mapeamento e a etiqueta sai no notebook** (o dono: "tem q dar um jeito de ser nessa tela aí pra
+    cadastrar a nova caixa e já conseguir imprimir"; "do celular, ele dar um comando, q imprima ali na zebra conectada ao notebook
+    dele? … pq ele estará quase sempre na rua contando"): no card de lançar, com o Sim, o 🔖 "Caixa de tamanho diferente?" abre o
+    quadro dela — as peças, a 📏 e a posição (esta; se aqui tem o produto SEM código, avisa e pede outra: as duas não se misturam).
+    O servidor dá o código (o que voltou primeiro, ou o próximo) e guarda a caixa pelo guardar de sempre; não guardou, o número
+    volta. O envio leva um identificador (o mesmo nas tentativas do quadro): a resposta perdida na rede e o envio de novo acham a
+    caixa que já nasceu, nunca uma segunda. Guardada — só então — a etiqueta cai na fila **🖨️ A imprimir** do 🏷️ Endereços › 📦
+    Caixas master (com o produto, as peças, a medida e a posição): "Imprimir todas" num toque, ou "Imprimir sozinho" (com a aba
+    aberta no notebook, confere a cada 15 s; a Zebra que falha espera 1 minuto). Quem imprime PEGA as etiquetas antes (5 minutos
+    só dela): duas abas não imprimem a mesma. A que já foi pra Zebra não volta pra Zebra: a fila grande vai em pedaços, e a
+    Zebra parando no meio, sai da fila a que saiu e só as outras voltam; a baixa falhando, a tela a dá antes de pegar de novo.
+    O "acima do Bling" é pela conta da posição DA CAIXA. (lib/galpao-lpn › doPedido,
+    porNaFila, fila, pegarDaFila, soltarDaFila, tirarDaFila; rota /localizacao-caixa-nova; rotas /enderecos-lpn-fila, -pegar,
+    -soltar e -impressas.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

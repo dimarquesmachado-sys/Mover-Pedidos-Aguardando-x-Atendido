@@ -75,7 +75,10 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 10/12 (WMS v143): os códigos das 📦 caixas master (LPN) — os lotes gerados (o número, o primeiro e o último código, quando e
      quem gerou), pra imprimir de novo a etiqueta que rasgou; é o estoquista quem cola. Nada de produto, preço, pedido nem cliente
      (gerar, só o admin: 403) */
-  '/enderecos-lpn']);
+  '/enderecos-lpn',
+  /* 10/12 (WMS v149): a fila 🖨️ A imprimir — as etiquetas das caixas cadastradas no 📍 Mapeamento (o código, o SKU, as peças, a medida,
+     a posição, quem e quando), pra imprimir no notebook; é o estoquista quem cadastra e imprime. Nada de preço, pedido nem cliente */
+  '/enderecos-lpn-fila']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 
@@ -178,6 +181,8 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
           ['GET', '/localizacao-caixa-pendentes'], ['POST', '/localizacao-caixa-responder', { codigo: 'A-02-01-01', sku: 'X', master: false }], ['POST', '/localizacao-caixa-nada', { codigo: 'A-02-01-01' }],
           ['GET', '/enderecos-carrinhos'], ['POST', '/enderecos-carrinhos-salvar', { numero: 1, caixas: 5 }], ['POST', '/enderecos-carrinhos-tirar', { numero: 1 }],
           ['GET', '/enderecos-lpn'], ['POST', '/enderecos-lpn-gerar', { quantas: 1 }], ['POST', '/enderecos-lpn-lote', { numero: 1 }],   /* (10/12, v143: as 📦 caixas master) */
+          ['POST', '/enderecos-lpn-apagar', { numero: 1 }], ['POST', '/localizacao-caixa-apagar', { c: 'CXM-000001' }],   /* (v148: o admin apaga) */
+          ['GET', '/enderecos-lpn-fila'], ['POST', '/enderecos-lpn-impressas', { codigos: ['CXM-000001'] }], ['POST', '/enderecos-lpn-pegar', { aba: 'aba-teste-1' }], ['POST', '/enderecos-lpn-soltar', { codigos: ['CXM-000001'], aba: 'aba-teste-1' }], ['POST', '/localizacao-caixa-nova', { codigo: 'A-02-01-01', conteudo: { sku: 'X', pecas: 2 } }],   /* (v149: a caixa nova do Mapeamento e a fila) */
           ['GET', '/localizacao-caixa-semmedida'], ['POST', '/localizacao-caixa-medir', { codigo: 'A-02-01-01', sku: 'X', por_caixa: 2 }],   /* (v145: a caixa master sem medida) */
           ['GET', '/localizacao-caixa?c=CXM-000001'], ['POST', '/localizacao-caixa-guardar', { c: 'CXM-000001', codigo: 'A-02-01-01' }], ['POST', '/localizacao-caixa-tirar', { c: 'CXM-000001', de: 'A-02-01-01' }],   /* (v144: a caixa com código) */
           ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }], ['GET', '/separar-caixas-do-pedido?id=1']]) {   /* (08/12: os 🛒 carrinhos) */

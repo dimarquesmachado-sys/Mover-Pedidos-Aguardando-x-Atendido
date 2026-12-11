@@ -1,0 +1,380 @@
+'use strict';
+/* scripts/teste-galpao-caixa-nova.js — 🔖 A CAIXA NASCE NO 📍 MAPEAMENTO E A ETIQUETA SAI NO NOTEBOOK (10/12/2026 — WMS v149). O dono: "tem
+   q dar um jeito de ser nessa tela aí pra cadastrar a nova caixa e já conseguir imprimir"; "do celular, ele dar um comando, q imprima ali
+   na zebra conectada ao notebook dele? ou q fique fácil dele achar num clique só … pq ele estará quase sempre na rua contando". Prova,
+   com as peças de produção:
+   A. lib/galpao-lpn: porNaFila põe a etiqueta na fila 🖨️ (com o produto, as peças, a medida, a posição e a empresa; a mesma não entra
+      duas vezes); o lote de sempre não entra; a fila em ordem; impressas saem (tirarDaFila — os tortos, a que não estava); apagada,
+      sai; PEGAR (Codex #1225): a aba pega as livres por uns minutos, outra aba não pega as mesmas, o prazo vencido libera, soltar
+      devolve; o `pedido` do gerar (doPedido) e a apagada que o esquece;
+   B. a rota /localizacao-caixa-nova, nas duas empresas do galpão: o código nasce e a caixa é guardada (a contagem pelas caixas, a dona)
+      e SÓ ENTÃO a etiqueta vai pra fila (Codex #1225: nem durante a pergunta de kit ao Bling); recusada pelo guardar (o sem código, o
+      kit, a medida, a posição com outra pessoa) → o número volta (o próximo sai com ele); o mesmo `pedido` de novo (a resposta que se
+      perdeu): a caixa que já nasceu, nunca uma segunda (Codex #1225); a posição que não existe nem gera; a vizinha; o admin apaga e
+      ela sai da fila;
+   C. as rotas do 🏷️ Endereços: a fila (401 sem sessão), pegar, soltar e as impressas;
+   D. a tela (enderecos.html, o script de verdade): a lista da fila; "Imprimir todas" pega, manda pra Zebra na ordem, no tamanho
+      escolhido, e tira da fila; a Zebra que falha solta e deixa na fila; o "Imprimir sozinho" (lembrado no navegador) imprime o que
+      chega e, depois de uma falha, espera antes de tentar de novo; DUAS ABAS com o sozinho não imprimem a mesma (Codex #1225). */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-caixa-nova-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+process.env.GALPAO_LPN_FILE = path.join(tmp, 'lpn.json');
+process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json');
+const GE = require('../lib/galpao-estoque');
+const G = require('../lib/galpao-enderecos');
+const LPN = require('../lib/galpao-lpn');
+const V = require('../lib/checkout/galpao-vizinha');
+const R = require('../lib/checkout/rotas-galpao-local');
+const RE = require('../lib/checkout/rotas-enderecos');
+const P = require('../lib/galpao-planta');
+const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+const ARQ = process.env.GALPAO_LPN_FILE;
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+const M1 = { l: 10, a: 39, p: 29.5 };
+const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) => setImmediate(ok)); };
+
+(async () => {
+  /* ═══ A — a fila no cadastro dos códigos ═══ */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  assert.deepStrictEqual(LPN.fila(), { ok: true, itens: [] }, 'vazia');
+  LPN.gerar({ quantas: 3, quem: 'diego' });
+  assert.deepStrictEqual(LPN.fila().itens, [], 'o lote de sempre não entra na fila');
+  let g = LPN.gerar({ quantas: 1, quem: 'lucas', pedido: 'cx-envio-1' });
+  assert.deepStrictEqual([g.codigos, LPN.fila().itens, LPN.doPedido('cx-envio-1'), LPN.doPedido('cx-outro-9'), LPN.doPedido('x').codigo, LPN.doPedido(null).codigo],
+    [['CXM-000004'], [], { ok: true, codigo: 'CXM-000004' }, { ok: true, codigo: null }, null, null], 'o gerar guarda o envio (doPedido), e a etiqueta ainda não entra na fila');
+  assert.deepStrictEqual(LPN.porNaFila({ codigo: 'CXM-000004', sku: 'PT-E2-PRETO', pecas: 12, medida: M1, endereco: 'D-09-02-02', empresa: 'good', quem: 'lucas', agora: Date.parse('2026-12-10T22:40:00Z') }), { ok: true });
+  assert.deepStrictEqual([LPN.porNaFila({ codigo: 'CXM-000004', sku: 'OUTRO' }), LPN.fila().itens.length, LPN.porNaFila({ codigo: 'X' }).ok], [{ ok: true }, 1, false], 'a mesma não entra duas vezes');
+  LPN.gerar({ quantas: 1, quem: 'ana' });
+  LPN.porNaFila({ codigo: 'CXM-000005', sku: 'LX80', pecas: 6, medida: { l: 20, a: 20, p: 20 }, endereco: 'A-01-01-01', empresa: 'girassol', quem: 'ana', agora: Date.parse('2026-12-10T22:41:00Z') });
+  assert.deepStrictEqual(LPN.fila().itens, [
+    { codigo: 'CXM-000004', numero: 4, em: '2026-12-10T22:40:00.000Z', por: 'lucas', sku: 'PT-E2-PRETO', pecas: 12, medida: M1, endereco: 'D-09-02-02', empresa: 'good' },
+    { codigo: 'CXM-000005', numero: 5, em: '2026-12-10T22:41:00.000Z', por: 'ana', sku: 'LX80', pecas: 6, medida: { l: 20, a: 20, p: 20 }, endereco: 'A-01-01-01', empresa: 'girassol' }], 'a fila, a mais velha primeiro, com o que a etiqueta é');
+  for (const [o, e] of [[{}, 'quais etiquetas? (os códigos CXM-…)'], [{ codigos: ['X', ''] }, 'quais etiquetas? (os códigos CXM-…)'], [{ codigos: 'CXM-000004' }, 'quais etiquetas? (os códigos CXM-…)']])
+    assert.deepStrictEqual(LPN.tirarDaFila(o), { ok: false, erro: e }, JSON.stringify(o));
+  assert.deepStrictEqual(LPN.tirarDaFila({ codigos: ['CXM-000001'] }), { ok: true, tiradas: 0 }, 'a que não estava: nada');
+  assert.deepStrictEqual([LPN.tirarDaFila({ codigos: ['cxm-000004'] }), LPN.fila().itens.map((x) => x.codigo)], [{ ok: true, tiradas: 1 }, ['CXM-000005']], 'impressa: sai');
+  assert.deepStrictEqual([LPN.apagar({ codigo: 'CXM-000005' }).ok, LPN.fila().itens], [true, []], 'apagada: sai da fila');
+  g = LPN.gerar({ quantas: 1, quem: 'lucas', pedido: 'cx-envio-2' });
+  LPN.porNaFila({ codigo: g.codigos[0], sku: 'P9', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+  assert.deepStrictEqual([g.codigos, LPN.fila().itens.map((x) => [x.codigo, x.sku])], [['CXM-000005'], [['CXM-000005', 'P9']]], 'o número que voltou entra na fila de novo');
+  /* (Codex #1225) PEGAR pra imprimir: a aba pega as livres; outra aba não pega as mesmas; o prazo vencido libera; soltar devolve */
+  { LPN.gerar({ quantas: 1, quem: 'lucas' }); LPN.porNaFila({ codigo: 'CXM-000006', sku: 'P8' });
+    const t0 = Date.parse('2026-12-10T23:00:00Z');
+    assert.deepStrictEqual([LPN.pegarDaFila({ aba: 'x' }).ok, LPN.pegarDaFila({}).erro], [false, 'qual aba? (o identificador da tela)']);
+    const a = LPN.pegarDaFila({ aba: 'aba-um-1', quem: 'ana', agora: t0 });
+    assert.deepStrictEqual([a.itens.map((x) => x.codigo), a.itens[0].pego], [['CXM-000005', 'CXM-000006'], { aba: 'aba-um-1', quem: 'ana', ate: new Date(t0 + LPN.PEGA_MS).toISOString() }], 'a 1ª aba pega as duas');
+    assert.deepStrictEqual(LPN.pegarDaFila({ aba: 'aba-dois-2', quem: 'bia', agora: t0 + 1000 }).itens, [], 'a 2ª aba não pega as mesmas');
+    assert.deepStrictEqual(LPN.pegarDaFila({ aba: 'aba-um-1', quem: 'ana', agora: t0 + 2000 }).itens.length, 2, 'a mesma aba pega de novo (renova o prazo)');
+    assert.deepStrictEqual([LPN.soltarDaFila({ codigos: ['CXM-000005'], aba: 'aba-dois-2' }).ok, LPN.pegarDaFila({ aba: 'aba-dois-2', agora: t0 + 3000 }).itens], [true, []], 'soltar as de outra aba: nada');
+    assert.deepStrictEqual(LPN.soltarDaFila({ codigos: ['cxm-000005'], aba: 'aba-um-1' }), { ok: true });
+    assert.deepStrictEqual(LPN.pegarDaFila({ aba: 'aba-dois-2', quem: 'bia', agora: t0 + 4000 }).itens.map((x) => x.codigo), ['CXM-000005'], 'soltou: a outra aba pega');
+    assert.deepStrictEqual(LPN.pegarDaFila({ aba: 'aba-tres-3', agora: t0 + 2000 + LPN.PEGA_MS + 1 }).itens.map((x) => x.codigo), ['CXM-000006'], 'o prazo vencido libera');
+    assert.deepStrictEqual([LPN.soltarDaFila({ codigos: [], aba: 'aba-um-1' }).ok, LPN.soltarDaFila({ codigos: ['CXM-000006'] }).ok], [false, false], 'soltar torto');
+    LPN.tirarDaFila({ codigos: ['CXM-000006'] }); }
+  /* a apagada esquece o envio que a pediu */
+  assert.deepStrictEqual([LPN.apagar({ codigo: 'CXM-000004' }).ok, LPN.doPedido('cx-envio-1').codigo], [true, null], 'apagada: o envio não acha mais ela');
+  { const bom = fs.readFileSync(ARQ, 'utf8'); fs.writeFileSync(ARQ, '{ quebrado');
+    assert.deepStrictEqual([LPN.fila().ok, LPN.tirarDaFila({ codigos: ['CXM-000005'] }).ok, fs.readFileSync(ARQ, 'utf8')], [false, false, '{ quebrado'], 'ilegível: erro, e não apaga');
+    fs.writeFileSync(ARQ, bom);
+    const tmpTroca = ARQ + '.tmp-' + process.pid; fs.mkdirSync(tmpTroca);
+    const r = LPN.tirarDaFila({ codigos: ['CXM-000005'] }); fs.rmdirSync(tmpTroca);
+    assert.deepStrictEqual([r, fs.readFileSync(ARQ, 'utf8')], [{ ok: false, erro: 'não consegui gravar o cadastro das caixas master' }, bom], 'não gravou: diz, e a etiqueta continua na fila'); }
+
+  /* ═══ B — a rota /localizacao-caixa-nova, as duas empresas do galpão ═══ */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
+  let relogio = Date.parse('2026-12-10T22:00:00Z');
+  const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
+  const kits = new Set(['KIT1']), seguraKit = {};   /* (seguraKit[sku]: a pergunta de kit ao Bling fica no ar até soltar) */
+  const empresa = (id) => {
+    const dir = path.join(tmp, id);
+    const h = R.criar({
+      prefixo: '/' + id, json, readBody: async (req) => req.corpo,
+      validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+      marca: Object.assign({}, marca, { NOME: id.toUpperCase(), PREFIXO: '/' + id }), readJson, CACHE_DIR: dir, MANIFEST_FILE: path.join(dir, 'man.json'), CONFERIDOS_FILE: path.join(dir, 'conf.json'),
+      ehKitNoBling: async (sku) => { if (seguraKit[sku]) await seguraKit[sku].p; return kits.has(String(sku).toUpperCase()) ? { kit: true, componentes: [{ sku: 'C1' }, { sku: 'C2' }] } : { kit: false, sabido: true }; },
+      salvarLocalizacao: async (sku, loc) => ({ ok: true, sku, localizacao: loc }),
+      blingGet: async () => ({ ok: false, status: 404 }), blingEsperaMs: 300, refEsperaMs: 300,
+      agora: () => (relogio += 1000), empresaId: id, empresaNome: id.toUpperCase(), vizinha: () => V.de(id),
+      ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }),
+      souAdmin: (n) => n === 'chefe',
+    });
+    const pedir = async (method, rota, corpo, quem) => {
+      const res = { writeHead(st, hd) { this.st = st; this.h = hd; }, end(c) { this.html = c; } };
+      await h({ headers: quem === '' ? {} : { cookie: 'u=' + (quem || 'lucas') }, corpo }, res, new URL('http://x/' + id + rota), method);
+      return res;
+    };
+    return { h, pedir, est: GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }), dir };
+  };
+  V._limpar();
+  const gira = empresa('girassol'), good = empresa('good');
+  V.registrar('girassol', 'local', { atender: gira.h.atender }); V.registrar('good', 'local', { atender: good.h.atender });
+  const nova = (emp, corpo, quem) => emp.pedir('POST', '/localizacao-caixa-nova', corpo, quem);
+  const item = (emp, end, sku) => (emp.est.doEndereco(end).itens || []).find((x) => x.sku === sku) || null;
+  const ultimo = () => LPN.listar().ultimo;
+
+  /* o estoquista cadastra: o código nasce, a caixa entra na posição (a contagem pelas caixas), a etiqueta vai pra fila */
+  let r = await nova(gira, { codigo: 'a-01-01-01', conteudo: { sku: 'G1', pecas: '12', medida: { l: '10', a: 39, p: '29,5' } }, produto: { nome: 'Luminária', ean: '789' } });
+  assert.deepStrictEqual([r.st, r.corpo.nova, r.corpo.item.qtd, r.corpo.item.lpn, r.corpo.caixa.endereco, r.corpo.caixa.pecas, r.corpo.caixa.medida, r.corpo.lancamento.cxm], [200, 'CXM-000001', 12, ['CXM-000001'], 'A-01-01-01', 12, M1, 'CXM-000001'], JSON.stringify(r.corpo));
+  assert.deepStrictEqual([LPN.buscar('CXM-000001').caixa.dono, LPN.fila().itens.map((x) => [x.codigo, x.sku, x.pecas, x.medida, x.endereco, x.empresa, x.por])],
+    ['girassol', [['CXM-000001', 'G1', 12, M1, 'A-01-01-01', 'girassol', 'lucas']]], 'da Girassol, e na fila');
+  /* recusada pelo guardar: o número volta, e sai da fila */
+  gira.est.definir({ endereco: 'A-01-01-02', sku: 'G2', qtd: 360, master: true, por_caixa: 12, medida: { l: 46.5, a: 39, p: 29.5 }, quem: 'ana', agora: relogio += 1000 });
+  for (const [corpo, st, re, nome] of [
+    [{ codigo: 'A-01-01-02', conteudo: { sku: 'G2', pecas: 12, medida: M1 } }, 400, /sem código/, 'a posição com o produto SEM código'],
+    [{ codigo: 'A-01-01-02', conteudo: { sku: 'G2', pecas: 12, medida: M1 }, substituir: true }, 400, /sem código/, 'nem pedindo substituir (o Mapeamento não tira as sem código)'],
+    [{ codigo: 'A-01-02-01', conteudo: { sku: 'KIT1', pecas: 12, medida: M1 } }, 400, /^KIT1 é kit/, 'o kit'],
+    [{ codigo: 'A-01-02-01', conteudo: { sku: 'G3', pecas: 12 } }, 400, /^falta a medida da caixa/, 'sem a medida'],
+    [{ codigo: 'A-01-02-01', conteudo: { sku: 'G3', pecas: 1, medida: M1 } }, 400, /^peças na caixa inválida/, 'caixa de 1'],
+  ]) {
+    const antes = ultimo();
+    r = await nova(gira, corpo);
+    assert.ok(r.st === st && re.test(r.corpo.erro), nome + ' → ' + r.st + ' ' + JSON.stringify(r.corpo));
+    assert.deepStrictEqual([ultimo(), LPN.fila().itens.length, item(gira, 'A-01-01-02', 'G2').qtd], [antes, 1, 360], nome + ': o número voltou, a fila e a contagem não mudaram');
+  }
+  assert.strictEqual(!!(await nova(gira, { codigo: 'A-01-01-02', conteudo: { sku: 'G2', pecas: 12, medida: M1 } })).corpo.sem_codigo, true, 'o sem código vem dito (a tela pede outra posição)');
+  /* a posição que não existe: nem gera */
+  r = await nova(gira, { codigo: 'Q-99-99-99', conteudo: { sku: 'G3', pecas: 12, medida: M1 } });
+  assert.deepStrictEqual([r.st, ultimo()], [400, 1], 'posição que não existe: ' + JSON.stringify(r.corpo));
+  /* a posição com outra pessoa: 409, o número volta; confirmando, vai — e sai com o mesmo número */
+  assert.strictEqual((await gira.pedir('POST', '/localizacao-presenca', { codigo: 'A-01-02-01' }, 'adriano')).st, 200);
+  r = await nova(gira, { codigo: 'A-01-02-01', conteudo: { sku: 'G3', pecas: 6, medida: M1 } });
+  assert.deepStrictEqual([r.st, r.corpo.ocupada.map((x) => x.codigo + ':' + x.quem), ultimo()], [409, ['A-01-02-01:adriano'], 1]);
+  r = await nova(gira, { codigo: 'A-01-02-01', conteudo: { sku: 'G3', pecas: 6, medida: M1 }, tirar: [{ codigo: 'A-01-02-01', quem: 'adriano', empresa: 'girassol' }] });
+  assert.deepStrictEqual([r.st, r.corpo.nova, item(gira, 'A-01-02-01', 'G3').qtd], [200, 'CXM-000002', 6], JSON.stringify(r.corpo));
+  /* o acima do Bling vai junto */
+  r = await nova(gira, { codigo: 'A-01-02-02', conteudo: { sku: 'G4', pecas: 10, medida: M1 }, acima: { bling: 4, total: 10 } });
+  assert.deepStrictEqual([r.st, r.corpo.item.acima && [r.corpo.item.acima.bling, r.corpo.item.acima.total]], [200, [4, 10]]);
+  /* o produto da vizinha: vai pra ela (a caixa é da GOOD, a fila diz) */
+  { const antesG = fs.existsSync(path.join(gira.dir, 'galpao-estoque.json')) ? fs.readFileSync(path.join(gira.dir, 'galpao-estoque.json'), 'utf8') : null;
+    r = await nova(gira, { codigo: 'A-01-01-01', conteudo: { sku: 'D1', pecas: 8, medida: M1 }, empresa: 'good' });
+    assert.deepStrictEqual([r.st, r.corpo.nova, r.corpo.empresa, item(good, 'A-01-01-01', 'D1').lpn, LPN.buscar(r.corpo.nova).caixa.dono, LPN.fila().itens.slice(-1)[0].empresa], [200, 'CXM-000004', 'good', ['CXM-000004'], 'good', 'good'], JSON.stringify(r.corpo));
+    assert.strictEqual(fs.readFileSync(path.join(gira.dir, 'galpao-estoque.json'), 'utf8'), antesG, 'nada na contagem da Girassol'); }
+  /* (Codex #1225) a etiqueta só entra na fila depois de a caixa guardada: nem enquanto o Bling responde se é kit; e o mesmo envio
+     (`pedido`) de novo acha a caixa que já nasceu — no meio (ainda gravando: 409) e depois (a mesma, sem outra) */
+  { const segura = (sku) => { const h = {}; h.p = new Promise((ok) => { h.soltar = ok; }); seguraKit[sku] = h; return h; };
+    let h = segura('KIT1'); const antesFila = LPN.fila().itens.length, antes = ultimo();
+    let vai = nova(gira, { codigo: 'A-01-02-02', pedido: 'cx-envio-kit', conteudo: { sku: 'KIT1', pecas: 4, medida: M1 } });
+    await folga();
+    assert.deepStrictEqual([ultimo(), LPN.fila().itens.length], [antes + 1, antesFila], 'o código já nasceu, mas a etiqueta NÃO está na fila enquanto o Bling responde');
+    r = await nova(gira, { codigo: 'A-01-02-02', pedido: 'cx-envio-kit', conteudo: { sku: 'KIT1', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.em_andamento, r.corpo.nova], [409, true, 'CXM-' + String(antes + 1).padStart(6, '0')], 'o mesmo envio no meio: ainda gravando');
+    h.soltar(); r = await vai; delete seguraKit.KIT1;
+    assert.deepStrictEqual([r.st, ultimo(), LPN.fila().itens.length, LPN.doPedido('cx-envio-kit').codigo], [400, antes, antesFila, null], 'o kit recusado: a etiqueta nunca entrou na fila, e o número e o envio voltaram');
+    h = segura('G6'); vai = nova(gira, { codigo: 'A-01-02-02', pedido: 'cx-envio-g6', conteudo: { sku: 'G6', pecas: 4, medida: M1 } });
+    await folga();
+    assert.strictEqual(LPN.fila().itens.length, antesFila, 'a boa também: nada na fila enquanto o Bling responde');
+    h.soltar(); r = await vai; delete seguraKit.G6;
+    const cod = r.corpo.nova;
+    assert.deepStrictEqual([r.st, LPN.fila().itens.length, LPN.fila().itens.slice(-1)[0].codigo], [200, antesFila + 1, cod], 'guardou: agora sim, na fila');
+    /* a resposta se perdeu na rede e o celular manda de novo: a mesma caixa, sem outra (nem as peças contadas duas vezes) */
+    const qtd = item(gira, 'A-01-02-02', 'G6').qtd, ult = ultimo();
+    r = await nova(gira, { codigo: 'A-01-02-02', pedido: 'cx-envio-g6', conteudo: { sku: 'G6', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.repetido, r.corpo.nova, r.corpo.caixa.endereco, r.corpo.caixa.pecas, ultimo(), item(gira, 'A-01-02-02', 'G6').qtd, LPN.fila().itens.length],
+      [200, true, cod, 'A-01-02-02', 4, ult, qtd, antesFila + 1], 'o mesmo envio de novo: a mesma caixa');
+    /* outro envio (outro quadro): outra caixa */
+    r = await nova(gira, { codigo: 'A-01-02-02', pedido: 'cx-envio-g6b', conteudo: { sku: 'G6', pecas: 4, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.nova !== cod, item(gira, 'A-01-02-02', 'G6').qtd], [200, true, qtd + 4], 'outro envio: outra caixa'); }
+  /* sem sessão: nada */
+  { const antes = ultimo(); r = await nova(gira, { codigo: 'A-01-02-02', conteudo: { sku: 'G5', pecas: 4, medida: M1 } }, '');
+    assert.deepStrictEqual([r.st, ultimo()], [401, antes]); }
+  /* o admin apaga a caixa que ainda esperava a etiqueta: sai da fila */
+  assert.ok(LPN.fila().itens.some((x) => x.codigo === 'CXM-000002'));
+  r = await gira.pedir('POST', '/localizacao-caixa-apagar', { c: 'CXM-000002', de: 'A-01-02-01' }, 'chefe');
+  assert.deepStrictEqual([r.st, LPN.fila().itens.some((x) => x.codigo === 'CXM-000002')], [200, false], 'apagada: sai da fila');
+
+  /* ═══ C — as rotas do 🏷️ Endereços ═══ */
+  { const criar = R2 => RE.criar(Object.assign({ prefixo: '/girassol-backup-offline', marca, readBody: async (req) => { if (req.corpo === 'torto') throw new Error('json'); return req.corpo; },
+      validarSessao: (c) => (c ? { nome: c } : null), json: (res, st, o) => { res.st = st; res.o = JSON.parse(JSON.stringify(o)); }, agora: () => Date.parse('2026-12-10T22:00:00Z') }, R2));
+    const h = criar({});
+    const chama = async (method, caminho, cookie, corpo) => { const res = { writeHead() {}, end() {} }; await h({ headers: { cookie }, corpo }, res, new URL('http://x/girassol-backup-offline' + caminho), method); return res; };
+    let x = await chama('GET', '/enderecos-lpn-fila', null);
+    assert.strictEqual(x.st, 401, 'sem sessão');
+    x = await chama('GET', '/enderecos-lpn-fila', 'joao');
+    assert.deepStrictEqual([x.st, x.o.itens.map((i) => i.codigo)], [200, LPN.fila().itens.map((i) => i.codigo)], 'a fila, pra quem está logado');
+    x = await chama('POST', '/enderecos-lpn-impressas', null, { codigos: ['CXM-000001'] });
+    assert.strictEqual(x.st, 401);
+    x = await chama('POST', '/enderecos-lpn-impressas', 'joao', 'torto');
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'corpo inválido']);
+    x = await chama('POST', '/enderecos-lpn-impressas', 'joao', { codigos: [] });
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'quais etiquetas? (os códigos CXM-…)']);
+    x = await chama('POST', '/enderecos-lpn-impressas', 'joao', { codigos: ['CXM-000001'] });
+    assert.deepStrictEqual([x.st, x.o, LPN.fila().itens.some((i) => i.codigo === 'CXM-000001')], [200, { ok: true, tiradas: 1 }, false], 'impressa: sai');
+    const bom = fs.readFileSync(ARQ, 'utf8'); fs.writeFileSync(ARQ, '{ quebrado');
+    x = await chama('GET', '/enderecos-lpn-fila', 'joao'); const y = await chama('POST', '/enderecos-lpn-impressas', 'joao', { codigos: ['CXM-000003'] });
+    assert.deepStrictEqual([x.st, y.st, fs.readFileSync(ARQ, 'utf8')], [500, 500, '{ quebrado'], 'ilegível: 500');
+    fs.writeFileSync(ARQ, bom); }
+
+  /* ═══ D — a tela (o script de verdade, DOM de mentira) ═══ */
+  const tela = require('../lib/checkout/painel/enderecos');
+  const E = require('../lib/checkout/painel/etiqueta-endereco');
+  class El {
+    constructor(id) { this.id = id; this.textContent = ''; this._html = ''; this.filhos = []; this.className = ''; this.value = ''; this.disabled = false; this.checked = false; this.hidden = false;
+      this.attrs = {}; this.ouvintes = {}; this.dataset = {}; this.style = {}; this.firstChild = { nodeValue: '' }; }
+    set innerHTML(v) { this._html = String(v); this.filhos = []; }
+    get innerHTML() { return this._html; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    getAttribute(k) { return this.attrs[k]; }
+    addEventListener(t, fn) { this.ouvintes[t] = fn; }
+    appendChild(c) { this.filhos.push(c); return c; }
+    scrollIntoView() {}
+    getContext() { return this.ctx || (this.ctx = {}); }
+    click() {}
+    remove() {}
+  }
+  function montar(o) {
+    const opc = o || {}, els = {}, pedidos = [], impressos = [], destinos = [];
+    const html = tela.renderizar(marca, { admin: false });
+    const el = (id) => els[id] || (els[id] = new El(id));
+    for (const [id, v] of [['mTam', '10x15'], ['fTam', '10x15'], ['fUmTam', '10x15'], ['fTipo', 'palete'], ['fLado', 'todos'], ['fCarTam', '10x15'], ['fCxmTam', opc.tam || '10x15']]) el(id).value = v;
+    const resposta = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj, text: async () => '' });
+    const rotas = Object.assign({
+      '/enderecos-planta': () => [200, { ok: true, ruas: P.ruas(), totais: P.totais() }],
+      '/enderecos-lista': () => [200, { ok: true, enderecos: [] }],
+      '/enderecos-carrinhos': () => [200, { ok: true, carrinhos: [] }],
+      '/enderecos-lpn': () => [200, LPN.listar()],
+      '/enderecos-lpn-fila': () => [200, LPN.fila()],
+      '/enderecos-lpn-impressas': (p) => { const r = LPN.tirarDaFila(p.corpo); return [r.ok ? 200 : 400, r]; },
+      '/enderecos-lpn-pegar': (p) => { const r = LPN.pegarDaFila(Object.assign({}, p.corpo, { quem: 'notebook' })); return [r.ok ? 200 : 400, r]; },
+      '/enderecos-lpn-soltar': (p) => { const r = LPN.soltarDaFila(p.corpo); return [r.ok ? 200 : 400, r]; },
+    }, opc.rotas);
+    const fetch = async (url, op) => {
+      const caminho = String(url).replace(/^\/[a-z-]+/, '').replace(/\?.*/, '');
+      const pedido = { caminho, corpo: op && op.body ? JSON.parse(op.body) : null };
+      pedidos.push(pedido);
+      const r = (rotas[caminho] || (() => [404, { ok: false, erro: 'sem rota ' + caminho }]))(pedido);
+      if (r === 'trava') return new Promise(() => {});   /* (a tela pedindo sem parar: a 6ª fica no ar, e o teste conta) */
+      return resposta(r[0], r[1]);
+    };
+    const Ef = Object.assign({}, E, {
+      TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
+      desenharLpn: (ctx, it, tam) => { ctx.rotulo = 'lpn:' + tam + ':' + it.codigo; }, zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + (opc.zplGrande ? '^FX' + 'x'.repeat(opc.zplGrande) : '') + '^XZ',
+    });
+    const qz = {
+      api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
+      websocket: { isActive: () => true, connect: async () => {} }, printers: { find: async () => ['Zebra ZD220', 'Pequena'] }, configs: { create: (p) => ({ p }) },
+      print: async (cfg, d) => { const f = opc.falhaQZ && opc.falhaQZ(); if (f === 'trava') return new Promise(() => {}); if (f) throw new Error('a impressora não respondeu'); impressos.push(d[0].data); destinos.push(cfg.p); },
+    };
+    const guardado = Object.assign({ gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Pequena' }, opc.guardado);
+    const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    const document = { getElementById: (id) => (ids.has(id) ? el(id) : null), createElement: (t) => new El(t), querySelector: () => null, querySelectorAll: () => [], body: new El('body') };
+    const caixa = { document, fetch, EtiquetaEndereco: Ef, qz, console, innerWidth: 1280,
+      localStorage: opc.semArmazenamento ? { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } } : { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } },
+      addEventListener() {}, prompt: () => null, alert() {}, Blob: global.Blob, Response: global.Response, CompressionStream: global.CompressionStream,
+      URL: { createObjectURL: () => 'blob:1', revokeObjectURL() {} }, Date: opc.Date || Date, relogios: [],
+      setTimeout: (f, ms) => { if (!ms) setImmediate(f); else caixa.relogios.push({ f, ms }); return 0; } };
+    caixa.window = caixa;
+    vm.createContext(caixa);
+    const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    vm.runInContext(blocos.find((b) => b.includes('raiz.MapaGalpao = api')), caixa);
+    vm.runInContext(blocos.find((b) => b.includes('raiz.PdfEtiquetas = api')), caixa);
+    vm.runInContext(blocos.find((b) => b.includes("const MOD = '")), caixa);
+    const saiu = () => impressos.flatMap((z, i) => z.split('\n').map((x) => [destinos[i], x.replace(/^\^XA|\^XZ$/g, '')]));
+    return { caixa, el, pedidos, saiu, html, guardado };
+  }
+  const linhasFila = (t) => [...t.el('cxmFila').innerHTML.matchAll(/<span><b>([^<]*)<\/b>((?:(?!<\/span><small)[\s\S])*)<\/span><small class="car-info">([^<]*)</g)].map((m) => m[1] + m[2].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ') + ' | ' + m[3]);
+  /* uma caixa que nasceu no Mapeamento: o código e a etiqueta na fila (como a rota faz depois de guardar) */
+  const nasce = (o) => { const c = LPN.gerar({ quantas: 1, quem: o.quem, agora: o.agora }).codigos[0]; LPN.porNaFila(Object.assign({ codigo: c }, o)); return c; };
+  /* a fila com três etiquetas */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  nasce({ quem: 'lucas', agora: Date.parse('2026-12-10T22:40:00Z'), sku: 'PT-E2-PRETO', pecas: 12, medida: M1, endereco: 'D-09-02-02', empresa: 'good' });
+  nasce({ quem: 'ana', agora: Date.parse('2026-12-10T22:41:00Z'), sku: 'LX80', pecas: 6, medida: { l: 20, a: 20, p: 20 }, endereco: 'A-01-01-01', empresa: 'girassol' });
+  { const t = montar(); await folga();
+    assert.ok(t.html.includes('<h3>🖨️ A imprimir <span id="cxmFilaN"></span></h3>') && t.html.includes('id="fFilaAuto" onchange="filaAutoMudou()"> Imprimir sozinho as que chegarem (com esta aba aberta)'), 'a fila na aba 📦 Caixas master');
+    const l = linhasFila(t);
+    assert.deepStrictEqual([t.el('cxmFilaN').textContent, l.length, l[0].startsWith('🔖 CXM-000001 · PT-E2-PRETO · 12 peças · 10 × 39 × 29,5 cm | 📍 D-09-02-02 · por lucas · '), l[1].startsWith('🔖 CXM-000002 · LX80 · 6 peças · 20 × 20 × 20 cm | 📍 A-01-01-01 · por ana'), t.el('btFilaImp').disabled],
+      ['(2)', 2, true, true, false], 'a lista: o código, o produto, as peças, a medida, a posição e quem: ' + JSON.stringify(l));
+    t.el('fCxmTam').value = '4x2.5';
+    const bt = t.el('btFilaImp'); await t.caixa.filaImprimir(bt); await folga();
+    assert.deepStrictEqual([t.saiu(), t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo), LPN.fila().itens, t.el('msgFila').textContent, t.el('cxmFilaN').textContent, bt.disabled],
+      [[['Pequena', 'lpn:4x2.5:CXM-000001'], ['Pequena', 'lpn:4x2.5:CXM-000002']], [{ codigos: ['CXM-000001', 'CXM-000002'] }], [], '✅ 2 enviada(s) pra Zebra: CXM-000001, CXM-000002', '', true],
+      'imprimir todas: na ordem, no tamanho escolhido (a 4×2,5 na pequena), e saem da fila');
+    assert.ok(t.el('cxmFila').innerHTML.includes('Nenhuma etiqueta esperando'), 'a fila vazia diz'); }
+  /* a Zebra que falha: ficam na fila */
+  nasce({ quem: 'lucas', sku: 'P9', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+  { const t = montar({ falhaQZ: () => true }); await folga();
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([LPN.fila().itens.map((x) => x.codigo), t.el('msgFila').textContent, t.pedidos.some((p) => p.caminho === '/enderecos-lpn-impressas'), t.el('btFilaImp').disabled],
+      [['CXM-000003'], '⚠️ não imprimiu: a impressora não respondeu — elas continuam na fila', false, false], 'falhou: continuam na fila'); }
+  /* o "Imprimir sozinho": lembrado no navegador; a aba confere a fila a cada 15 s e imprime o que chegou; depois de uma falha, espera 1 minuto */
+  { let falha = true, agora = Date.parse('2026-12-10T23:00:00Z'), tentou = 0;
+    class D extends Date { constructor(...a) { if (a.length) super(...a); else super(agora); } static now() { return agora; } }
+    const t = montar({ guardado: { cxm_fila_auto: '1' }, falhaQZ: () => (++tentou > 5 ? 'trava' : falha), Date: D }); await folga();   /* (mandando sem parar, a 6ª trava: o teste diz quantas foram) */
+    assert.deepStrictEqual([t.el('fFilaAuto').checked, t.el('msgFila').textContent, LPN.fila().itens.length, tentou], [true, '⚠️ não imprimiu: a impressora não respondeu — elas continuam na fila', 1, 1], 'ligado (lembrado): já tentou ao abrir, UMA vez, e a falha diz');
+    const vigia = t.caixa.relogios.find((x) => x.ms === 15000);
+    assert.ok(vigia, 'a aba confere a fila a cada 15 s');
+    falha = false; agora += 30000; t.caixa.relogios.length = 0; await vigia.f(); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens.length], [0, 1], 'menos de 1 minuto depois da falha: não tenta de novo');
+    agora += 31000; const v2 = t.caixa.relogios.find((x) => x.ms === 15000); t.caixa.relogios.length = 0; await v2.f(); await folga();
+    assert.deepStrictEqual([t.saiu(), LPN.fila().itens], [[['Zebra ZD220', 'lpn:10x15:CXM-000003']], []], 'passou 1 minuto: imprimiu e saiu da fila');
+    nasce({ quem: 'lucas', sku: 'P7', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    const v3 = t.caixa.relogios.find((x) => x.ms === 15000); t.caixa.relogios.length = 0; await v3.f(); await folga();
+    assert.deepStrictEqual([t.saiu().map((s) => s[1]), LPN.fila().itens], [['lpn:10x15:CXM-000003', 'lpn:10x15:CXM-000004'], []], 'a que chegou do celular sai sozinha');
+    t.el('fFilaAuto').checked = false; t.caixa.filaAutoMudou();
+    assert.strictEqual(t.guardado.cxm_fila_auto, '', 'desligar fica lembrado');
+    nasce({ quem: 'lucas', sku: 'P6', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    const v4 = t.caixa.relogios.find((x) => x.ms === 15000); await v4.f(); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens.length, t.el('cxmFilaN').textContent], [2, 1, '(1)'], 'desligado: só mostra'); }
+  { const t = montar({ semArmazenamento: true }); await folga();
+    assert.strictEqual(t.el('fFilaAuto').checked, false, 'sem o armazenamento do navegador: desligado, e a tela abre');
+    t.el('fFilaAuto').checked = true; t.caixa.filaAutoMudou(); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens.length], [1, 0], 'ligar sem o armazenamento: vale agora (imprime o que esperava)'); }
+
+  /* (Codex #1225) DUAS ABAS com o "Imprimir sozinho": a mesma etiqueta sai UMA vez; a pega por outra tela aparece com ⏳ */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  { const t1 = montar({ guardado: { cxm_fila_auto: '1' } }), t2 = montar({ guardado: { cxm_fila_auto: '1' } }); await folga();
+    nasce({ quem: 'lucas', sku: 'P5', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    const v1 = t1.caixa.relogios.find((x) => x.ms === 15000), v2 = t2.caixa.relogios.find((x) => x.ms === 15000);
+    await Promise.all([v1.f(), v2.f()]); await folga();
+    assert.deepStrictEqual([t1.saiu().length + t2.saiu().length, LPN.fila().itens], [1, []], 'as duas conferiram juntas: saiu uma vez só');
+    nasce({ quem: 'lucas', sku: 'P4', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    LPN.pegarDaFila({ aba: 'aba-do-outro-notebook', quem: 'diego' });
+    const v3 = t2.caixa.relogios.filter((x) => x.ms === 15000).slice(-1)[0]; await v3.f(); await folga();
+    assert.ok(linhasFila(t2)[0].includes('⏳ imprimindo em outra tela (diego)') && t2.el('btFilaImp').disabled && t1.saiu().length + t2.saiu().length === 1, 'a pega por outra tela: ⏳, e esta não manda: ' + JSON.stringify(linhasFila(t2)));
+    /* o relógio desta tela adiantado (ela acha que o prazo da outra venceu; o servidor, não): pede UMA vez e espera — não fica pedindo */
+    let agora2 = Date.now() + LPN.PEGA_MS + 60000;
+    class D2 extends Date { constructor(...x) { if (x.length) super(...x); else super(agora2); } static now() { return agora2; } }
+    let nPega = 0;
+    const t3 = montar({ guardado: { cxm_fila_auto: '1' }, Date: D2, rotas: { '/enderecos-lpn-pegar': (q) => { if (++nPega > 5) return 'trava'; const r = LPN.pegarDaFila(Object.assign({}, q.corpo, { quem: 'notebook' })); return [r.ok ? 200 : 400, r]; } } }); await folga();
+    const pegas = () => t3.pedidos.filter((q) => q.caminho === '/enderecos-lpn-pegar').length;
+    assert.deepStrictEqual([pegas(), t3.saiu().length, t3.el('msgFila').textContent], [1, 0, '⏳ as etiquetas da fila estão sendo impressas em outra tela'], 'pegou nada: diz, e não pede de novo');
+    const v4 = t3.caixa.relogios.filter((x) => x.ms === 15000).slice(-1)[0]; await v4.f(); await folga();
+    assert.strictEqual(pegas(), 1, 'no próximo tique (menos de 1 minuto): ainda espera'); }
+
+  /* (Codex #1225) a fila grande vai pra Zebra em PEDAÇOS: o 2º falhando, a do 1º já saiu — a baixa dela, solta só as outras; nenhuma sai duas vezes */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  { const cods = [1, 2, 3].map((i) => nasce({ quem: 'lucas', sku: 'G' + i, pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' }));
+    let n = 0; const t = montar({ zplGrande: 1300000, falhaQZ: () => ++n === 2 }); await folga();
+    const so = () => t.saiu().map((s) => s[1].split('^FX')[0]), baixas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo);
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([so(), baixas(), LPN.fila().itens.map((x) => [x.codigo, !!x.pego]), t.el('msgFila').textContent],
+      [['lpn:10x15:' + cods[0]], [{ codigos: [cods[0]] }], [[cods[1], false], [cods[2], false]], '⚠️ 1 de 3 enviada(s) pra Zebra (' + cods[0] + '); as outras não: a impressora não respondeu — continuam na fila'],
+      'a Zebra parou no 2º pedaço: a baixa da que saiu; as outras, soltas');
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([so(), LPN.fila().itens], [cods.map((c) => 'lpn:10x15:' + c), []], 'de novo: só as que faltavam — cada uma saiu UMA vez'); }
+  /* a baixa falhou depois de imprimir: esta tela não manda de novo pra Zebra — dá a baixa antes de pegar */
+  { const c = nasce({ quem: 'lucas', sku: 'G4', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    let falhaBaixa = 2;
+    const t = montar({ rotas: { '/enderecos-lpn-impressas': (p) => { if (falhaBaixa-- > 0) return [500, { ok: false, erro: 'o servidor não gravou' }]; const r = LPN.tirarDaFila(p.corpo); return [r.ok ? 200 : 400, r]; } } }); await folga();
+    const baixas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo), pegas = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-pegar').length;
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t.saiu().map((s) => s[1]), LPN.fila().itens.map((x) => x.codigo), t.el('msgFila').textContent], [['lpn:10x15:' + c], [c], '⚠️ 1 enviada(s) pra Zebra, mas não saíram da fila (o servidor não gravou) — esta tela tira na próxima, sem mandar de novo'],
+      'a baixa falhou: diz, e a etiqueta fica na fila');
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens.length, pegas(), t.el('msgFila').textContent], [1, 1, 1, '⚠️ 1 enviada(s) pra Zebra, mas não saíram da fila (o servidor não gravou) — esta tela tira na próxima, sem mandar de novo'],
+      'a baixa falhou de novo: nem pega, nem imprime');
+    await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens, baixas(), t.el('msgFila').textContent], [1, [], [{ codigos: [c] }, { codigos: [c] }, { codigos: [c] }], '✅ saíram da fila as que já tinham ido pra Zebra: ' + c],
+      'o servidor voltou: a baixa, sem imprimir de novo'); }
+
+  _fim = true;
+  console.log('ok — 🔖 a caixa nasce no 📍 Mapeamento (v149): o código e a fila 🖨️; recusada, o número volta; as duas empresas; a fila no notebook: imprimir todas, a falha, o imprimir sozinho');
+})().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

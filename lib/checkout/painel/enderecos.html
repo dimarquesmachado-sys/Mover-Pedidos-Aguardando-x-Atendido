@@ -177,6 +177,7 @@
   /* 09/12 — as medidas, as ruas e o de volumosos: embaixo do nome, miúdo; no cadastro, um lugar por linha (01  40 × 30 × 25) */
   .car-dados{display:flex;flex-direction:column;gap:2px;min-width:0}
   .car-info{font-size:12.5px;color:var(--calmo)}
+  .fila-auto{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--calmo)} .fila-auto input{width:auto;min-height:0}
   .car-bloco{margin-top:12px}
   .car-tit{font-size:13px;color:var(--calmo);margin-bottom:4px}
   .marcas.car-ruas{flex-direction:row;flex-wrap:wrap;gap:4px 16px;margin-top:0}   /* (as ruas lado a lado, não uma por linha) */
@@ -487,8 +488,15 @@
     <h2>📦 Caixas master — o código de cada caixa</h2>
     <div class="msg">Só pra caixa master de tamanho <b>diferente</b> das outras do mesmo produto — as iguais seguem como hoje, sem
       etiqueta. Ela leva um código só dela: <b style="white-space:nowrap">CXM-000123</b>. Cole na caixa; o produto, as peças e a medida
-      dela entram na 🔖 Caixas com código, bipando a caixa.</div>
+      dela entram na 🔖 Caixas com código, bipando a caixa — ou ela nasce no 📍 Mapeamento, e a etiqueta espera aqui em 🖨️ A imprimir.</div>
     <div class="acoes"><label>Etiqueta <select id="fCxmTam" onchange="cxmVer(cxmVisto)"><option value="10x15" selected>10×15 cm</option><option value="4x2.5">4×2,5 cm (a impressora pequena)</option></select></label></div>
+    <!-- 10/12 (v149) — 🖨️ A FILA DO NOTEBOOK: as etiquetas das caixas cadastradas no 📍 Mapeamento (o dono: "do celular, ele dar um
+         comando, q imprima ali na zebra conectada ao notebook dele? ou q fique fácil dele achar num clique só") -->
+    <h3>🖨️ A imprimir <span id="cxmFilaN"></span></h3>
+    <div id="cxmFila" class="lista"></div>
+    <div class="acoes"><button class="principal" id="btFilaImp" onclick="filaImprimir(this)" disabled>🖨️ Imprimir todas</button>
+      <label class="fila-auto"><input type="checkbox" id="fFilaAuto" onchange="filaAutoMudou()"> Imprimir sozinho as que chegarem (com esta aba aberta)</label></div>
+    <div id="msgFila" class="msg"></div>
     {{CARTA_LPN}}
     <div id="cxmLista" class="lista"></div>
     <div id="msgCxm" class="msg"></div>
@@ -646,10 +654,11 @@ async function previa(){
   } catch (e) { if (vale()) { faixaAtual = null; $('previas').innerHTML = ''; msg('msgFaixa', '⚠️ ' + e.message, 'erro'); } }   /* ex.: prédio já colado como outro tipo */
 }
 
-/* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho */
-async function imprimirLista(itens, tamanho, onde){
+/* imprime em pedaços: cada chamada ao QZ vai assinada e tem teto de tamanho. aoEnviar(feitas) (Codex #1225): quantas das primeiras
+   já foram pra Zebra — se um pedaço depois falha, quem chamou sabe quais saíram */
+async function imprimirLista(itens, tamanho, onde, aoEnviar){
   let lote = [], bytes = 0, feitas = 0;
-  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamanho); feitas += lote.length; lote = []; bytes = 0; msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
+  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamanho); feitas += lote.length; lote = []; bytes = 0; if (aoEnviar) aoEnviar(feitas); msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
   for (const it of itens) {
     const c = canvasDe(it, tamanho);
     const z = E.zplDoCanvas(c.getContext('2d', { willReadFrequently: true }), tamanho);
@@ -1521,6 +1530,59 @@ async function cxmImprimir(n, bt){
   } catch (e) { msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
   finally { if (bt) bt.disabled = false; }
 }
+/* 10/12 (v149) — 🖨️ A FILA DO NOTEBOOK: as etiquetas das caixas que nasceram no 📍 Mapeamento esperam aqui. "Imprimir todas" manda
+   pra Zebra (o tamanho escolhido acima) e tira da fila; com "Imprimir sozinho" ligado (fica lembrado neste navegador), a aba aberta
+   confere a fila a cada 15 s e imprime as que chegaram — o estoquista cadastra no celular e a etiqueta sai aqui. A Zebra que falha:
+   elas continuam na fila, e o sozinho espera 1 minuto antes de tentar de novo (não fica mandando sem parar). Antes de imprimir, a tela
+   PEGA as etiquetas no servidor (Codex #1225: duas abas com o sozinho mandavam a mesma duas vezes) — a pega por outra aba fica de fora
+   (⏳) por uns minutos; não imprimiu, solta. A que JÁ FOI pra Zebra nunca volta pra Zebra (Codex #1225: a fila grande vai em pedaços;
+   o 2º falhando, as do 1º já tinham saído): a Zebra parou no meio → a baixa das que saíram e solta só as outras; a baixa falhou →
+   esta tela guarda quais (filaSemBaixa) e dá a baixa ANTES de pegar de novo */
+let filaCxm = [], imprimindoFila = false, filaFalhouEm = 0, filaSemBaixa = [];
+const FILA_AUTO = 'cxm_fila_auto', FILA_ESPERA_MS = 60000, ABA = 'aba-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pegaPorOutra = (x) => !!(x.pego && x.pego.aba !== ABA && Date.parse(x.pego.ate) > Date.now());
+function filaAutoMudou(){ try { localStorage.setItem(FILA_AUTO, $('fFilaAuto').checked ? '1' : ''); } catch (e) { /* (sem o armazenamento: vale só agora) */ } if ($('fFilaAuto').checked) { filaFalhouEm = 0; carregarFila(); } }
+const textoMedida = (m) => (m && m.l ? [m.l, m.a, m.p].map((x) => String(x).replace('.', ',')).join(' × ') + ' cm' : '');
+async function carregarFila(){
+  try { const j = await api('/enderecos-lpn-fila'); filaCxm = j.itens || []; }
+  catch (e) { msg('msgFila', '⚠️ ' + e.message, 'erro'); return; }
+  $('cxmFilaN').textContent = filaCxm.length ? '(' + filaCxm.length + ')' : '';
+  $('cxmFila').innerHTML = filaCxm.length ? filaCxm.map((x) => '<div class="carrinho"><div class="car-dados"><span><b>🔖 ' + esc(x.codigo) + '</b> · ' + esc(x.sku || '?') +
+    (x.pecas ? ' · ' + x.pecas + '&nbsp;peças' : '') + (x.medida ? ' · <span style="white-space:nowrap">' + esc(textoMedida(x.medida)) + '</span>' : '') + '</span><small class="car-info">' +
+    esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR') : '') + (pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela' + (x.pego.quem ? ' (' + x.pego.quem + ')' : '') : '')) + '</small></div></div>').join('')
+    : '<div class="msg">Nenhuma etiqueta esperando — as caixas cadastradas no 📍 Mapeamento aparecem aqui.</div>';
+  const livres = filaCxm.filter((x) => !pegaPorOutra(x)).length;
+  $('btFilaImp').disabled = !livres || imprimindoFila;
+  if (livres && $('fFilaAuto').checked && !imprimindoFila && Date.now() - filaFalhouEm >= FILA_ESPERA_MS) await filaImprimir(null);
+}
+async function filaImprimir(bt){
+  if (imprimindoFila || !filaCxm.length) return;
+  imprimindoFila = true; $('btFilaImp').disabled = true;
+  let vao = [], foram = 0, baixa = [];
+  try {
+    if (filaSemBaixa.length) { baixa = filaSemBaixa; await api('/enderecos-lpn-impressas', { codigos: baixa }); filaSemBaixa = []; }   /* (já saíram pra Zebra: a baixa primeiro) */
+    vao = ((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []).map((x) => x.codigo);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
+    if (vao.length) {
+      const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila', (n) => { foram = n; });
+      await api('/enderecos-lpn-impressas', { codigos: vao });
+      msg('msgFila', '✅ ' + k + ' enviada(s) pra Zebra: ' + vao.join(', '), 'ok');
+    } else if (baixa.length) msg('msgFila', '✅ saíram da fila as que já tinham ido pra Zebra: ' + baixa.join(', '), 'ok');
+    else { filaFalhouEm = Date.now(); msg('msgFila', '⏳ as etiquetas da fila estão sendo impressas em outra tela'); }   /* (o sozinho espera, como depois de uma falha: não fica pedindo sem parar) */
+  } catch (e) {
+    filaFalhouEm = Date.now();
+    const sairam = vao.slice(0, foram), ficam = vao.slice(foram);
+    filaSemBaixa = filaSemBaixa.concat(sairam);   /* (foram pra Zebra: só a baixa, nunca de novo) */
+    if (ficam.length) {   /* (a Zebra parou: a baixa das que saíram, agora; as outras voltam pra quem pegar) */
+      if (sairam.length) { try { await api('/enderecos-lpn-impressas', { codigos: filaSemBaixa }); filaSemBaixa = []; } catch (e2) { /* (fica pra antes da próxima) */ } }
+      api('/enderecos-lpn-soltar', { codigos: ficam, aba: ABA }).catch(() => {});
+    }
+    msg('msgFila', ficam.length && sairam.length ? '⚠️ ' + sairam.length + ' de ' + vao.length + ' enviada(s) pra Zebra (' + sairam.join(', ') + '); as outras não: ' + e.message + ' — continuam na fila'
+      : filaSemBaixa.length ? '⚠️ ' + filaSemBaixa.length + ' enviada(s) pra Zebra, mas não saíram da fila (' + e.message + ') — esta tela tira na próxima, sem mandar de novo'
+      : '⚠️ não imprimiu: ' + e.message + ' — elas continuam na fila', 'erro');
+  } finally { imprimindoFila = false; }
+  await carregarFila();   /* (a lista de agora — ela só escreve no aviso quando falha) */
+}
+function vigiarFila(){ setTimeout(() => { carregarFila().finally(vigiarFila); }, 15000); }
 /* (v148) 🗑️ o admin apaga o lote: o primeiro toque arma, o segundo (em até 5 s) apaga */
 let cxmArmado = null;
 async function cxmApagar(n){
@@ -1597,6 +1659,8 @@ carregarMapa();
 carregarLista();
 carregarCarrinhos();
 carregarLotes();
+try { $('fFilaAuto').checked = localStorage.getItem(FILA_AUTO) === '1'; } catch (e) { /* (sem o armazenamento: desligado) */ }
+carregarFila(); vigiarFila();
 </script>
 </body>
 </html>

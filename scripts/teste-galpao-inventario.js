@@ -1354,7 +1354,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 8, master: true, por_caixa: 4, medida: { l: 25.5, a: 12, p: 8 } }, { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }], 'o Sim vai com as peças por caixa e a 📏; o Não vai como resposta; o 0 (não tem nada) nunca leva');
     /* o card de lançar: já marcada quando o que está contado aqui é master; marcada vai, desmarcada não */
     t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
-    assert.ok(t.el('escolha').innerHTML.includes(PERG('fMasterR', true, ['fMaster', 'fMasterN']) + '<label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>' + MED('fMedCaixa') + '</div>'), t.el('escolha').innerHTML.slice(-900));
+    assert.ok(t.el('escolha').innerHTML.includes(PERG('fMasterR', true, ['fMaster', 'fMasterN']) + '<label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>' + MED('fMedCaixa') + '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>'), t.el('escolha').innerHTML.slice(-900));
     assert.deepStrictEqual([t.el('fPorCaixa').value, medDe(t.el('fMedCaixa'))], ['3', ['40', '30', '20']], 'a desta posição já vem preenchida (e a 📏 dela)');
     t.el('fMaster').checked = true; t.el('fQtd').value = '4'; await t.caixa.lancar(); await folga();
     assert.deepStrictEqual([corpos().length, t.el('msgQtd').textContent], [4, '⚠️ 4 peças não fecham caixas de 3 (1 caixa(s) e 1 a mais) — confira, ou conte sem a marca'], 'não fecha em caixas: não vai');
@@ -1388,6 +1388,110 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.clicar({ modo: 'bipar' }); t.el('fIr').value = 'DISCO-115'; await t.caixa.ir(); await folga();
     const hp = t.el('produto').innerHTML;
     assert.ok(hp.includes('<span class="cod">A-02-01-02<span class="tag-master" title="caixa master fechada">📦 master de 3</span></span>') && hp.includes('<span class="cod">B-01-01-01</span>'), hp.slice(0, 900)); }
+
+  /* 10/12 (WMS v149) — 🔖 A CAIXA DE TAMANHO DIFERENTE, CADASTRADA NO CARD DE LANÇAR (o dono: "tem q dar um jeito de ser nessa tela aí pra
+     cadastrar a nova caixa e já conseguir imprimir"): com o Sim, o 🔖 aparece; o quadro pede as peças, a 📏 e a posição (esta — a não ser
+     que aqui tenha o produto SEM código: aí avisa e pede outra); o código nasce no servidor e a etiqueta vai pra fila do notebook */
+  { let defeitoDe = () => false;   /* (a área de defeito, por posição: a aberta e a da caixa podem ser diferentes) */
+    const verV = (p) => { const c = decodeURIComponent((/codigo=([^&]+)/.exec(p.url) || [])[1] || 'A-02-01-02').toUpperCase();
+      return c === 'A-02-01-02' ? { ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, defeito: defeitoDe(c), itens: [{ sku: 'DISCO-115', qtd: 6, fila: {}, master: true, por_caixa: 3 }] }
+        : { ok: true, endereco: { codigo: c, tipo: 'palete', nivel: 1, apto: 1 }, defeito: defeitoDe(c), itens: [] }; };
+    let saldo = 100, respNova = null;
+    const t = montar({ rotas: { '/localizacao-ver': verV, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
+      '/localizacao-caixa-nova': (p) => (respNova ? respNova(p) : { ok: true, nova: 'CXM-000051', item: { qtd: 12 }, caixa: { codigo: 'CXM-000051', endereco: p.corpo.codigo }, bling: { ok: true, localizacao: 'x' } }),
+      '/localizacao-saldo': () => ({ ok: true, geral: { saldo } }),
+      '/localizacao-produto': () => ({ ok: true, locais: [{ endereco: 'A-02-01-02', qtd: 6 }, { endereco: 'Z-01-01-01', qtd: 50, defeito: true }] }) }, perguntas: 'manual' }); await folga();
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    const novas = () => t.pedidos.filter((p) => p.caminho === '/localizacao-caixa-nova').map((p) => p.corpo);
+    const escolhe = async (prod) => { t.el('cxNova').innerHTML = ''; t.caixa.escolher(prod); await folga(); };   /* (o card novo: o quadro dela nasce vazio, como no navegador) */
+    const LIXA = { sku: 'LIXA-80', nome: 'Lixa 80', ean: '789001', img: null, id: 5 };
+    const pora = (bloco, v) => ['l', 'a', 'p'].forEach((c, i) => { bloco.querySelector('.cx-' + c).value = v[i]; });
+    await escolhe(LIXA);
+    assert.strictEqual(t.el('cxDifR').hidden, true, 'sem o Sim, sem o 🔖');
+    t.el('fMasterN').checked = false; t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    assert.strictEqual(t.el('cxDifR').hidden, false, 'com o Sim, o 🔖 aparece');
+    t.el('fMaster').checked = false; t.el('fMasterN').checked = true; t.el('fMasterN').ouvintes.change(); await folga();
+    assert.strictEqual(t.el('cxDifR').hidden, true, 'o Não esconde');
+    t.el('fMasterN').checked = false; t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga();
+    const q = t.el('cxNova').innerHTML;
+    assert.ok(q.includes('🔖 Caixa de tamanho diferente — ganha um código (CXM-…) e a etiqueta sai no notebook') && !q.includes('sem código') && q.includes('id="fNovaPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="bipe a posição" value="A-02-01-02"') &&
+      q.includes('data-acao="cxnova-ok">🔖 Cadastrar e mandar imprimir</button>') && q.includes('<div class="med-caixa" id="fNovaMed" title="a medida da caixa master, em cm">') && t.el('cxDifR').hidden && t.el('fNovaPecas').focos >= 1, 'o quadro, com esta posição: ' + q);
+    t.el('fNovaPos').value = 'A-02-01-02';   /* (o value="…" do HTML, como no navegador) */
+    for (const [pc, med, msgEsp] of [['', ['10', '39', '29,5'], '⚠️ quantas peças tem dentro da caixa? (de 2 a 9999)'], ['1', ['10', '39', '29,5'], '⚠️ quantas peças tem dentro da caixa? (de 2 a 9999)'],
+      ['12', ['10', '', '29,5'], '⚠️ a medida da 📦 caixa master: altura em cm (largura × altura × profundidade, de 0,1 a 500)']]) {
+      t.el('fNovaPecas').value = pc; pora(t.el('fNovaMed'), med);
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.deepStrictEqual([novas().length, t.el('msgNova').textContent], [0, msgEsp], 'não vai: ' + msgEsp);
+    }
+    pora(t.el('fNovaMed'), ['10', '39', '29,5']); t.el('fNovaPos').value = '';
+    t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.deepStrictEqual([novas().length, t.el('msgNova').textContent], [0, '⚠️ bipe a posição onde a caixa vai ficar'], 'sem a posição');
+    t.el('fNovaPos').value = 'a-02-01-02';
+    t.el('fNovaPos').ouvintes.keydown({ key: 'Enter', preventDefault() {} }); await folga();   /* (o leitor manda o Enter) */
+    const pid = novas()[0] && novas()[0].pedido;
+    assert.ok(/^cx[a-z0-9]{8,}$/.test(pid || ''), '(Codex #1225) o envio leva o identificador do quadro: ' + pid);
+    assert.deepStrictEqual(novas(), [{ codigo: 'A-02-01-02', pedido: pid, conteudo: { sku: 'LIXA-80', pecas: 12, medida: { l: 10, a: 39, p: 29.5 } }, produto: { nome: 'Lixa 80', ean: '789001', img: null, id: 5 } }], 'cadastrou: o produto do card, as peças, a 📏 e a posição');
+    assert.strictEqual(t.el('msgAdd').textContent, '✅ CXM-000051 cadastrada em A-02-01-02: 12 peças de LIXA-80 — a etiqueta foi pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)', 'a resposta diz o código e onde a etiqueta está');
+    /* (Codex #1225) a resposta que se perdeu: o mesmo quadro manda o MESMO envio; o servidor devolve a caixa que já nasceu */
+    respNova = (p) => ({ ok: true, nova: 'CXM-000051', repetido: true, caixa: { codigo: 'CXM-000051', endereco: p.corpo.codigo, pecas: 12 } });
+    await escolhe(LIXA); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga();
+    t.el('fNovaPecas').value = '12'; pora(t.el('fNovaMed'), ['10', '39', '29,5']); t.el('fNovaPos').value = 'A-02-01-02';
+    respNova = () => ({ ok: false, em_andamento: true, nova: 'CXM-000052', erro: 'CXM-000052 (deste cadastro) ainda está sendo gravada — confira em instantes' });
+    t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.strictEqual(t.el('msgNova').textContent, '⚠️ CXM-000052 (deste cadastro) ainda está sendo gravada — confira em instantes', 'ainda gravando: não diz "nada foi cadastrado"');
+    respNova = (p) => ({ ok: true, nova: 'CXM-000052', repetido: true, caixa: { codigo: 'CXM-000052', endereco: p.corpo.codigo, pecas: 12 } });
+    t.clicar({ acao: 'cxnova-ok' }); await folga();
+    const dois = novas().slice(-2);
+    assert.ok(dois[0].pedido === dois[1].pedido && dois[0].pedido !== pid, 'as tentativas do mesmo quadro: o mesmo envio; o quadro novo: outro');
+    assert.strictEqual(t.el('msgAdd').textContent, '✅ CXM-000052 já estava cadastrada (o envio de antes chegou) em A-02-01-02: 12 peças de LIXA-80 — a etiqueta foi pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)', 'a de antes: diz');
+    respNova = null;
+    /* o produto SEM código aqui: avisa e pede outra posição (as duas não se misturam) */
+    await escolhe({ sku: 'DISCO-115', nome: 'Disco', ean: '789' });
+    t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga();
+    assert.ok(t.el('cxNova').innerHTML.includes('Aqui já tem <b>6</b> deste produto sem código, e a caixa com código fica numa posição só das com código: bipe abaixo onde ela vai ficar.') &&
+      t.el('cxNova').innerHTML.includes('placeholder="bipe a posição" value=""'), 'o aviso, e a posição vazia: ' + t.el('cxNova').innerHTML);
+    /* o servidor recusou pelo sem código: a mensagem diz o que fazer, e a posição volta vazia */
+    respNova = () => ({ ok: false, sem_codigo: { qtd: 6, endereco: 'A-02-01-02' }, erro: 'A-02-01-02 tem 6 peça(s) deste produto contadas sem código — confirme que ali ficam só as caixas com código' });
+    t.el('fNovaPecas').value = '4'; pora(t.el('fNovaMed'), ['20', '20', '20']); t.el('fNovaPos').value = 'A-02-01-02';
+    t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.deepStrictEqual([t.el('msgNova').textContent, t.el('fNovaPos').value], ['⚠️ A-02-01-02 tem 6 deste produto sem código — a caixa com código fica em outra posição: bipe onde ela vai ficar (nada foi cadastrado)', ''], 'recusado: diz, e pede a posição de novo');
+    respNova = () => ({ ok: false, erro: 'KIT1 é kit — o estoque é dos componentes: conte C1, C2' });
+    t.el('fNovaPos').value = 'B-01-01-01'; t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.strictEqual(t.el('msgNova').textContent, '⚠️ KIT1 é kit — o estoque é dos componentes: conte C1, C2 (nada foi cadastrado)', 'outro erro do servidor: como veio');
+    respNova = null;
+    /* mais do que o Bling GERAL: pergunta antes; o Sim manda o acima (o total do produto fora da área de defeito + as peças da caixa) */
+    saldo = 8; const n0 = novas().length;   /* (outro produto: o saldo lido do Bling vale 2 minutos por produto) */
+    await escolhe({ sku: 'ARRUELA', nome: 'Arruela' }); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga();
+    t.el('fNovaPecas').value = '4'; pora(t.el('fNovaMed'), ['20', '20', '20']); t.el('fNovaPos').value = 'B-01-01-01';
+    t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.ok(t.caixaAberta() && t.el('caixaTxt').innerHTML.includes('Você está lançando <b>4</b> em <b>B-01-01-01</b> e o WMS já tem <b>6</b> em outras posições: fica com <b>10</b> — <b>2 a mais</b> que o Bling.') && novas().length === n0, 'pergunta antes: ' + t.el('caixaTxt').innerHTML);
+    await t.sim(); await folga();
+    assert.deepStrictEqual(novas().slice(-1)[0].acima, { bling: 8, total: 10 }, 'confirmou: o acima vai junto');
+    /* (Codex #1225) a conta é a da posição DA CAIXA: no destino da área de defeito não pergunta (mesmo com a aberta no estoque bom) */
+    defeitoDe = (c) => c === 'Z-01-01-01';
+    await escolhe({ sku: 'PREGO', nome: 'Prego' }); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga();
+    t.el('fNovaPecas').value = '4'; pora(t.el('fNovaMed'), ['20', '20', '20']); t.el('fNovaPos').value = 'Z-01-01-01';
+    const n1 = novas().length; t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.ok(!t.caixaAberta() && novas().length === n1 + 1 && !('acima' in novas().slice(-1)[0]), 'destino na área de defeito: não pergunta');
+    /* a aberta na área de defeito e o destino no estoque bom: pergunta (antes, a da aberta decidia e não perguntava) */
+    defeitoDe = (c) => c === 'A-02-01-02';
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    await escolhe({ sku: 'PORCA', nome: 'Porca' }); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga();
+    t.el('fNovaPecas').value = '4'; pora(t.el('fNovaMed'), ['20', '20', '20']); t.el('fNovaPos').value = 'B-01-01-01';
+    const n2 = novas().length; t.clicar({ acao: 'cxnova-ok' }); await folga();
+    assert.ok(t.caixaAberta() && t.el('caixaTxt').innerHTML.includes('Mais do que') === false && t.el('caixaTxt').innerHTML.includes('Você está lançando <b>4</b> em <b>B-01-01-01</b>') && novas().length === n2, 'destino no estoque bom: pergunta, mesmo com a aberta na área de defeito');
+    await t.sim(); await folga();
+    defeitoDe = () => false;
+    /* o Cancelar fecha o quadro e o 🔖 volta */
+    await escolhe(LIXA); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+    t.clicar({ acao: 'cxnova' }); await folga(); t.clicar({ acao: 'cxnova-nao' }); await folga();
+    assert.deepStrictEqual([t.el('cxNova').innerHTML, t.el('cxDifR').hidden], ['', false], 'cancelou: o quadro some, o 🔖 volta'); }
 
   { /* a posição aberta: o título, o nível com 2 dígitos, o apartamento por extenso com o lado, e o Contei e o Mover JÁ na tela */
     const t = montar({ rotas: { '/localizacao-ver': verCod, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
@@ -2275,7 +2379,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       for (const r of ['.lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}', '.lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}',
         '.lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}', '.lancar-acao input::placeholder{font-size:14px;font-weight:500}',
         '.lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}']) assert.ok(HTML.includes(r), 'o card de lançar, falta: ' + r);
-      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?<label><input type="radio" name="fMasterR" id="fMaster"> Sim</label><label><input type="radio" name="fMasterR" id="fMasterN"> Não</label></div><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label><div class="med-caixa" id="fMedCaixa" title="a medida da caixa master, em cm" hidden>📏 caixa em cm <span class="cx-tres"><input class="cx-l" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="larg." aria-label="largura (cm)"> × <input class="cx-a" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="alt." aria-label="altura (cm)"> × <input class="cx-p" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="prof." aria-label="profundidade (cm)"></span></div></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — e a 📏 da caixa — 09/12 — antes dela)');
+      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?<label><input type="radio" name="fMasterR" id="fMaster"> Sim</label><label><input type="radio" name="fMasterR" id="fMasterN"> Não</label></div><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label><div class="med-caixa" id="fMedCaixa" title="a medida da caixa master, em cm" hidden>📏 caixa em cm <span class="cx-tres"><input class="cx-l" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="larg." aria-label="largura (cm)"> × <input class="cx-a" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="alt." aria-label="altura (cm)"> × <input class="cx-p" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="prof." aria-label="profundidade (cm)"></span></div><div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — e a 📏 da caixa — 09/12 — e o 🔖 da caixa de tamanho diferente — v149 — antes dela)');
       assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden, tv.el('saldoDefeito').textContent], ['/localizacao-saldo?sku=DISCO-115&empresa=good', '31', false, '2'], 'o da GOOD, no Bling dela, com o DEFEITO');
       tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' }); await folga();
       assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && !/Bling agora|Bling da |saldoEscolhido/.test(tv.el('escolha').innerHTML));
