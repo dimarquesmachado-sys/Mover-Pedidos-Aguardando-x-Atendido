@@ -282,7 +282,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     "nada foi cadastrado" — o envio fica guardado no celular ANTES de ir, e fechar e abrir o quadro usa o MESMO envio (era outro: 12
     peças viravam 24), conferindo no servidor antes de oferecer outro; o recibo do servidor dura 30 dias (era só os últimos 200); o
     mesmo envio, um por vez; o servidor que caiu entre reservar os códigos e guardar retoma com os mesmos códigos, e o que caiu depois
-    de guardar completa a fila 🖨️ só com as que nunca entraram (a situação de cada etiqueta: na fila / impressa). (galpao-lpn ›
+    de guardar completa a fila 🖨️ só com as que nunca entraram (a situação de cada etiqueta: na fila / impressa); (Codex #1244) a
+    caixa cadastrada e depois desfeita (↩️) nunca volta pelo mesmo envio, a consulta que chega antes do envio não troca o envio, e a
+    etiqueta que não entrou na fila fica guardada no celular até entrar. (galpao-lpn ›
     doPedido, marcarPedido, comecarPedido, etiqueta; rotas-galpao-local › /localizacao-caixa-nova e /localizacao-caixa-pedido;
     cadastro-pendente-galpao.js.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o

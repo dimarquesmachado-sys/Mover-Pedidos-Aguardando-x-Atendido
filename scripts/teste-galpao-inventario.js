@@ -1506,7 +1506,21 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       await abreQuadro();
       respNova = (p) => ({ ok: true, nova: 'CXM-000054', caixa: { codigo: 'CXM-000054', endereco: p.corpo.codigo, pecas: 12 } });
       t.clicar({ acao: 'cxnova-ok' }); await folga();
-      assert.ok(novas().slice(-1)[0].pedido !== perdido, 'confirmado o de antes: o próximo quadro é outra caixa (de propósito)'); }
+      assert.ok(novas().slice(-1)[0].pedido !== perdido, 'confirmado o de antes: o próximo quadro é outra caixa (de propósito)');
+      /* (Codex #1244) gravou, mas a etiqueta NÃO entrou na fila: diz, e o envio fica guardado — abrir o quadro de novo confere o MESMO (e o
+         servidor tenta a fila de novo); Cadastrar manda o mesmo */
+      await abreQuadro();
+      respNova = (p) => ({ ok: true, nova: 'CXM-000056', fila_erro: 'CXM-000056: disco cheio', caixa: { codigo: 'CXM-000056', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const semFila = novas().slice(-1)[0].pedido;
+      assert.ok(/NÃO entrou na fila do notebook \(CXM-000056: disco cheio\): avise o admin \(abrir o 🔖 de novo tenta outra vez\)/.test(t.el('msgAdd').textContent), t.el('msgAdd').textContent);
+      await abreQuadro();
+      assert.ok(consultas().some((u) => u.endsWith('?pedido=' + semFila)), 'a fila que deu erro: abrir de novo confere o MESMO envio');
+      respNova = (p) => ({ ok: true, nova: 'CXM-000056', repetido: true, caixa: { codigo: 'CXM-000056', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.strictEqual(novas().slice(-1)[0].pedido, semFila, 'Cadastrar: o mesmo envio (não vira outra caixa)');
+      const nC = consultas().length; await abreQuadro();
+      assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)'); }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
     { const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'A-02-01-02|LIXA-80|', rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() }]);
       const t2 = montar({ guardado: { cxm_pendentes: pend }, rotas: { '/localizacao-caixa-pedido': () => ({ ok: true, estado: 'feito', nova: 'CXM-000055', novas: ['CXM-000055'] }) } }); await folga(); await folga();

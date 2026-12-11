@@ -1528,11 +1528,11 @@ async function cadastrarCaixaNova(){
         produto: Object.assign({ nome: p.nome, ean: p.ean, img: p.img, id: p.id }, p.ean_bling ? { ean_bling: p.ean_bling } : {}) },
         quantas > 1 ? { quantas } : {}, converter ? { converter } : {},
         acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(p)));
-      Pendente.fim(pid); if (j.bling) mostrarBling(p.sku, j.bling, j);
+      if (!j.fila_erro) Pendente.fim(pid); if (j.bling) mostrarBling(p.sku, j.bling, j);   /* (Codex #1244: a etiqueta que não entrou na fila — o envio fica guardado: abrir o 🔖 de novo tenta a fila outra vez) */
       const c = j.caixa || {}, todas = Array.isArray(j.novas) && j.novas.length > 1 ? j.novas : null;
       await recarregar('✅ ' + (todas ? todas.length + ' caixas (' + todas[0] + ' a ' + todas[todas.length - 1] + ')' : j.nova) + (j.repetido ? ' já estava' + (todas ? 'm' : '') + ' cadastrada' + (todas ? 's' : '') + ' (o envio de antes chegou) em ' : ' cadastrada' + (todas ? 's' : '') + ' em ') + (c.endereco || pos) + ': ' +
         (todas ? 'a posição agora é contada pelas caixas' : (c.pecas || pecas) + ' peças de ' + p.sku) +
-        (j.fila_erro ? ' — ⚠️ etiqueta que NÃO entrou na fila do notebook (' + j.fila_erro + '): avise o admin' : ' — ' + (todas ? 'as etiquetas foram' : 'a etiqueta foi') + ' pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)') +
+        (j.fila_erro ? ' — ⚠️ etiqueta que NÃO entrou na fila do notebook (' + j.fila_erro + '): avise o admin (abrir o 🔖 de novo tenta outra vez)' : ' — ' + (todas ? 'as etiquetas foram' : 'a etiqueta foi') + ' pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)') +
         (acima && !j.repetido ? ' (acima do Bling — confirmado)' : ''), vez, aqui);
     } catch (e) {
       const sc = e.resposta && e.resposta.sem_codigo;

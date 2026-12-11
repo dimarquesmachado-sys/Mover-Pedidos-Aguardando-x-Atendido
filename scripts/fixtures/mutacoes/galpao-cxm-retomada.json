@@ -2,8 +2,8 @@
  "origem": "11/12/2026 — Codex (revisão de 11/12), itens 1 e 2: o cadastro de caixa master não duplica (o recibo dura, o celular guarda o envio e confere antes) nem fica pela metade (a queda antes de guardar retoma, a queda depois completa a fila sem reimprimir)",
  "testes": [
   "scripts/teste-galpao-cxm-retomada.js",
-  "scripts/teste-galpao-inventario.js",
-  "scripts/teste-galpao-etiquetar.js"
+  "scripts/teste-galpao-etiquetar.js",
+  "scripts/teste-galpao-inventario.js"
  ],
  "mutacoes": [
   {
@@ -63,14 +63,14 @@
   {
    "nome": "r4 o recibo antigo mexe na fila",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const fe = ja.estagio === 'reservado' ? filaQueFaltou(LPN, ja.codigos, b.pedido, quem) : [];",
+   "de": "const fe = ja.estagio === 'reservado' || ja.estagio === 'guardado' ? filaQueFaltou(LPN, ja.codigos, b.pedido, quem) : [];",
    "para": "const fe = filaQueFaltou(LPN, ja.codigos, b.pedido, quem);"
   },
   {
    "nome": "r5 a consulta não diz pela metade",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (vc.caixa.em_branco) { json(res, 200, { ok: true, estado: 'pendente'",
-   "para": "if (vc.caixa.em_branco) { json(res, 200, { ok: true, estado: 'nenhum'"
+   "de": "estado: ja.estagio === 'reservado' ? 'pendente' : 'desfeita',",
+   "para": "estado: ja.estagio === 'reservado' ? 'nenhum' : 'desfeita',"
   },
   {
    "nome": "r6 o recibo não fecha",
@@ -93,7 +93,7 @@
   {
    "nome": "r9 a consulta não completa a fila",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const fe = ja.estagio === 'reservado' ? filaQueFaltou(LPN, ja.codigos, pid, quem) : [];",
+   "de": "const fe = ja.estagio === 'reservado' || ja.estagio === 'guardado' ? filaQueFaltou(LPN, ja.codigos, pid, quem) : [];",
    "para": "const fe = [];"
   },
   {
@@ -147,7 +147,7 @@
   {
    "nome": "h3 o confirmado não sai do aparelho",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      Pendente.fim(pid); if (j.bling) mostrarBling(p.sku, j.bling, j);",
+   "de": "      if (!j.fila_erro) Pendente.fim(pid); if (j.bling) mostrarBling(p.sku, j.bling, j);",
    "para": "      if (j.bling) mostrarBling(p.sku, j.bling, j);"
   },
   {
@@ -167,6 +167,84 @@
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
    "de": "var andando = !(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
    "para": "var andando = !!(e.resposta && e.resposta.em_andamento);"
+  },
+  {
+   "nome": "r10 (#1244) a caixa desfeita é refeita pelo mesmo envio",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (ja.estagio !== 'reservado') { json(res, 409, { ok: false, desfeita: true,",
+   "para": "if (false) { json(res, 409, { ok: false, desfeita: true,"
+  },
+  {
+   "nome": "r11 (#1244) a consulta diz pela metade pra caixa desfeita",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "estado: ja.estagio === 'reservado' ? 'pendente' : 'desfeita',",
+   "para": "estado: 'pendente',"
+  },
+  {
+   "nome": "r12 (#1244) o recibo não marca que guardou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        LPN.marcarPedido({ pedido: b.pedido, estagio: 'guardado' });",
+   "para": "        void 0;"
+  },
+  {
+   "nome": "r13 (#1244) o guardado sem fila não completa pelo envio",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const fe = ja.estagio === 'reservado' || ja.estagio === 'guardado' ? filaQueFaltou(LPN, ja.codigos, b.pedido, quem) : [];",
+   "para": "const fe = ja.estagio === 'reservado' ? filaQueFaltou(LPN, ja.codigos, b.pedido, quem) : [];"
+  },
+  {
+   "nome": "r14 (#1244) o guardado sem fila não completa pela consulta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const fe = ja.estagio === 'reservado' || ja.estagio === 'guardado' ? filaQueFaltou(LPN, ja.codigos, pid, quem) : [];",
+   "para": "const fe = ja.estagio === 'reservado' ? filaQueFaltou(LPN, ja.codigos, pid, quem) : [];"
+  },
+  {
+   "nome": "c7 (#1244) o nenhum ganha um envio novo",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "else if (j.estado === 'nenhum') ao({ pedido: x.pedido,",
+   "para": "else if (j.estado === 'nenhum') ao({ pedido: novoPedido(),"
+  },
+  {
+   "nome": "c8 (#1244) o nenhum sem o quadro como estava",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "else if (j.estado === 'nenhum') ao({ pedido: x.pedido, tipo: 'erro', campos: x.campos,",
+   "para": "else if (j.estado === 'nenhum') ao({ pedido: x.pedido, tipo: 'erro', campos: null,"
+  },
+  {
+   "nome": "c9 (#1244) o feito sem a fila vira feito",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (j.estado === 'feito' && j.fila_erro) ao(",
+   "para": "if (false) ao("
+  },
+  {
+   "nome": "c10 (#1244) a tela que abre não diz o feito sem a fila",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (j.estado === 'feito' && j.fila_erro) avisar(",
+   "para": "if (false) avisar("
+  },
+  {
+   "nome": "c11 (#1244) a tela que abre larga o nenhum",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "else if (j.estado === 'nenhum') avisar(",
+   "para": "else if (j.estado === 'nenhum') fim(x.pedido), avisar("
+  },
+  {
+   "nome": "c12 (#1244) o desfeito fica com o mesmo envio",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "else if (j.estado === 'desfeita' || j.estado === 'apagada') { fim(x.pedido); ao(",
+   "para": "else if (j.estado === 'apagada') { fim(x.pedido); ao("
+  },
+  {
+   "nome": "c13 (#1244) a tela que abre não diz o desfeito",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "else if (j.estado === 'desfeita' || j.estado === 'apagada') { fim(x.pedido); avisar(",
+   "para": "else if (j.estado === 'apagada') { fim(x.pedido); avisar("
+  },
+  {
+   "nome": "h6 (#1244) a etiqueta fora da fila não diz como tentar de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ": avise o admin (abrir o 🔖 de novo tenta outra vez)' :",
+   "para": ": avise o admin' :"
   }
  ]
 }

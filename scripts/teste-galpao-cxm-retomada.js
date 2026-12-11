@@ -6,13 +6,15 @@
    B. o servidor caiu DEPOIS de reservar os códigos e ANTES de guardar (2 caixas num cadastro): o mesmo envio de novo GUARDA com os
       mesmos códigos (o estoque uma vez só, as 2 etiquetas na fila); de novo: nada muda; o envio com outra quantidade de caixas: recusa;
    C. o servidor caiu DEPOIS de guardar e ANTES da fila: o mesmo envio (e a consulta) completa a fila — só as que nunca entraram (a
-      impressa não sai de novo); o recibo de antes desta versão (sem estágio) não mexe na fila;
+      impressa não sai de novo); o recibo de antes desta versão (sem estágio) não mexe na fila; (Codex #1244) cadastrou e DESFEZ (↩️):
+      o mesmo envio de novo NÃO refaz (o estoque que ele tirou não volta) e a consulta diz `desfeita` — o recibo sem estágio também;
    D. o mesmo envio em curso: 409 "ainda gravando" e a consulta diz `andamento`; a consulta de quem não chegou: `nenhum`;
    E. a situação da etiqueta de cada código: na fila, impressa (a baixa do notebook, pela rota), e o apagado volta sem história;
    F. o celular (cadastro-pendente-galpao.js): o envio fica guardado ANTES de ir; abrir o quadro do mesmo produto na mesma posição usa o
-      MESMO envio e confere antes de oferecer um novo (feito → um novo, pra outra caixa igual de propósito; pendente → o mesmo, com o
-      quadro como estava; sem resposta → o mesmo); a resposta que não chegou é incerta (não é "nada foi cadastrado"); a tela que abre
-      confere os guardados; guardado vence em DIAS dias. */
+      MESMO envio e confere antes de oferecer um novo (feito → um novo, pra outra caixa igual de propósito — a não ser que a fila tenha
+      dado erro: o mesmo, e diz; pendente e nenhum (Codex #1244: a consulta pode passar na frente do envio) → o mesmo, com o quadro como
+      estava; desfeita → um novo; sem resposta → o mesmo); a resposta que não chegou é incerta (não é "nada foi cadastrado"); a tela que
+      abre confere os guardados; guardado vence em DIAS dias. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -96,10 +98,10 @@ const M1 = { l: 10, a: 39, p: 29.5 };
   { r = await nova({ codigo: 'A-01-02-02', pedido: 'p-queda-b', conteudo: { sku: 'G4', pecas: 10, medida: M1 }, quantas: 3 });
     assert.strictEqual(r.st, 200, JSON.stringify(r.corpo).slice(0, 200));
     const cods = r.corpo.novas;
-    /* o disco como estaria se o servidor caísse logo depois de guardar: o recibo `reservado`, nada na fila; a 1ª já tinha saído
-       impressa por outro caminho (a história dela fica) */
+    /* o disco como estaria se o servidor caísse logo depois de guardar: o recibo `guardado`, nada na fila; a 1ª já tinha saído
+       impressa por outro caminho (a história dela fica). (Na consulta, abaixo, o `reservado` com a caixa guardada: completa igual) */
     const d = readJson(ARQ); const n = (cd) => Number(cd.slice(4));
-    d.fila = d.fila.filter((x) => !cods.map(n).includes(x.numero)); d.pedidos.find((x) => x.id === 'p-queda-b').estagio = 'reservado';
+    d.fila = d.fila.filter((x) => !cods.map(n).includes(x.numero)); d.pedidos.find((x) => x.id === 'p-queda-b').estagio = 'guardado';
     for (const cd of cods.slice(1)) delete d.impressao[n(cd)];
     d.impressao[n(cods[0])] = { estado: 'impressa', em: '2026-12-11T15:00:00.000Z' };
     fs.writeFileSync(ARQ, JSON.stringify(d));
@@ -117,6 +119,28 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     const d3 = readJson(ARQ); d3.fila = d3.fila.filter((x) => x.numero !== n(cods[2])); delete d3.impressao[n(cods[2])]; delete d3.pedidos.find((x) => x.id === 'p-queda-b').estagio; fs.writeFileSync(ARQ, JSON.stringify(d3));
     r = await nova({ codigo: 'A-01-02-02', pedido: 'p-queda-b', conteudo: { sku: 'G4', pecas: 10, medida: M1 }, quantas: 3 });
     assert.deepStrictEqual([r.st, r.corpo.repetido, naFila().includes(cods[2])], [200, true, false], 'o recibo antigo: a mesma caixa, sem mexer na fila'); }
+  /* (Codex #1244) a fila que não deu ao cadastrar: o recibo fica `guardado` (não `reservado`) — a consulta completa a fila */
+  { const pnf = LPN.porNaFila; LPN.porNaFila = () => ({ ok: false, erro: 'disco cheio' });
+    try { r = await nova({ codigo: 'A-01-01-02', pedido: 'p-sem-fila', conteudo: { sku: 'G6', pecas: 3, medida: M1 } }); } finally { LPN.porNaFila = pnf; }
+    assert.deepStrictEqual([r.st, /disco cheio/.test(r.corpo.fila_erro), LPN.doPedido('p-sem-fila').estagio, naFila().includes(r.corpo.nova)], [200, true, 'guardado', false], 'guardou, a fila não: guardado');
+    const c = await consulta('p-sem-fila');
+    assert.deepStrictEqual([c.corpo.estado, c.corpo.fila_erro, naFila().includes(r.corpo.nova), LPN.doPedido('p-sem-fila').estagio], ['feito', undefined, true, 'pronto'], 'a consulta completa a fila'); }
+  /* (Codex #1244) CADASTROU 12, DESFEZ (↩️ — a caixa volta a ser só o número) e o mesmo envio chegou de novo: NÃO refaz — antes, voltavam
+     12 peças que o estoquista tinha tirado de propósito. A consulta diz `desfeita` (o celular libera um envio novo) */
+  { r = await nova({ codigo: 'A-01-01-01', pedido: 'p-desfaz', conteudo: { sku: 'G7', pecas: 12, medida: M1 } });
+    assert.deepStrictEqual([r.st, qtd('A-01-01-01', 'G7'), LPN.doPedido('p-desfaz').estagio], [200, 12, 'pronto'], JSON.stringify(r.corpo).slice(0, 200));
+    const cod = r.corpo.nova, lanc = await pedir('GET', '/localizacao-desfazer');
+    const dz = await pedir('POST', '/localizacao-desfazer', { id: lanc.corpo.ultimo.id });
+    assert.deepStrictEqual([dz.st, qtd('A-01-01-01', 'G7'), est.verCaixa(cod).caixa.em_branco], [200, 0, true], 'desfeito: 0, e a caixa em branco ' + JSON.stringify(dz.corpo).slice(0, 200));
+    const u0 = ultimo();
+    r = await nova({ codigo: 'A-01-01-01', pedido: 'p-desfaz', conteudo: { sku: 'G7', pecas: 12, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.desfeita, r.corpo.em_andamento, qtd('A-01-01-01', 'G7'), ultimo()], [409, true, undefined, 0, u0], 'o mesmo envio de novo: NÃO refaz (12 não voltam)');
+    assert.deepStrictEqual([(await consulta('p-desfaz')).corpo.estado, qtd('A-01-01-01', 'G7')], ['desfeita', 0], 'a consulta: desfeita');
+    /* o recibo de antes desta versão (sem estágio) com a caixa em branco: também não refaz (não dá pra saber se foi desfeita) */
+    const g = LPN.gerar({ quantas: 1, quem: 'lucas', pedido: 'p-legado', agora: relogio });
+    const dl = readJson(ARQ); delete dl.pedidos.find((x) => x.id === 'p-legado').estagio; fs.writeFileSync(ARQ, JSON.stringify(dl));
+    r = await nova({ codigo: 'A-01-01-01', pedido: 'p-legado', conteudo: { sku: 'G8', pecas: 5, medida: M1 } });
+    assert.deepStrictEqual([r.st, r.corpo.desfeita, qtd('A-01-01-01', 'G8'), (await consulta('p-legado')).corpo.estado, est.verCaixa(g.codigos[0]).caixa.em_branco], [409, true, 0, 'desfeita', true], 'sem estágio: não refaz'); }
 
   /* ═══ D — em curso; e quem não chegou ═══ */
   { assert.strictEqual(LPN.comecarPedido('p-curso-1'), true);
@@ -174,26 +198,41 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     respostas[p0] = { ok: true, estado: 'feito', nova: 'CXM-000009', novas: ['CXM-000009'] };
     P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
     assert.ok(visto.pedido !== p0 && /^cx/.test(visto.pedido) && /foi gravado: CXM-000009/.test(visto.texto) && /OUTRA caixa igual/.test(visto.texto) && P.lista().length === 0, 'feito: diz qual, e libera um envio NOVO (outra caixa igual de propósito)');
-    /* nenhum: libera um novo */
-    P.antes({ pedido: 'cxnenhum0001', chave: ch, rotulo: 'G1 em A-01-01-01' }); respostas.cxnenhum0001 = { ok: true, estado: 'nenhum' };
+    /* (Codex #1244) nenhum: o MESMO — a consulta pode chegar antes do envio (ele ainda subindo); um envio que nunca chegou, mandado de
+       novo, cria uma caixa só */
+    P.antes({ pedido: 'cxnenhum0001', chave: ch, rotulo: 'G1 em A-01-01-01', campos: { pecas: 6 } }); respostas.cxnenhum0001 = { ok: true, estado: 'nenhum' };
+    assert.strictEqual(P.abrir(ch, (o) => { visto = o; }), 'cxnenhum0001'); await esperar(); await esperar();
+    assert.deepStrictEqual([visto.pedido, visto.campos, /não chegou ao servidor \(ou ainda está chegando\)/.test(visto.texto), P.lista().map((x) => x.pedido)], ['cxnenhum0001', { pecas: 6 }, true, ['cxnenhum0001']], 'nenhum: o mesmo, com o quadro como estava');
+    /* (Codex #1244) feito, mas a etiqueta não entrou na fila: diz, e fica o MESMO (Cadastrar tenta a fila de novo) */
+    respostas.cxnenhum0001 = { ok: true, estado: 'feito', nova: 'CXM-000011', novas: ['CXM-000011'], fila_erro: 'CXM-000011: disco cheio' };
     P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
-    assert.ok(visto.pedido !== 'cxnenhum0001' && /NÃO foi gravado/.test(visto.texto) && P.lista().length === 0, 'nenhum: um novo');
+    assert.deepStrictEqual([visto.pedido, /foi gravado \(CXM-000011\), mas a etiqueta NÃO entrou na fila do notebook \(CXM-000011: disco cheio\) — avise o admin/.test(visto.texto), visto.tipo, P.lista().length], ['cxnenhum0001', true, 'erro', 1], 'feito sem a fila: o mesmo, e diz ' + visto.texto);
+    /* (Codex #1244) desfeita: um novo */
+    respostas.cxnenhum0001 = { ok: true, estado: 'desfeita', nova: 'CXM-000011', novas: ['CXM-000011'] };
+    P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
+    assert.ok(visto.pedido !== 'cxnenhum0001' && /foi gravado e depois desfeito — se a caixa está aqui, cadastre/.test(visto.texto) && P.lista().length === 0, 'desfeita: um novo');
     /* a resposta que não chegou é incerta; o servidor que disse não, não */
     assert.deepStrictEqual([P.incerto({ semRede: true }), P.incerto(new Error('x')), P.incerto({ resposta: { ok: false, em_andamento: true } }), P.incerto({ resposta: { ok: false, erro: 'kit' } }), P.incerto({ resposta: null })],
       [true, true, true, false, true]);
-    /* a tela abriu: confere os guardados — o feito sai (avisa), o nenhum sai (avisa), o pela metade fica (avisa), o em andamento fica calado */
+    /* a tela abriu: confere os guardados — o feito sai (avisa), o pela metade e o que não chegou ficam (avisam — Codex #1244: o nenhum
+       é o mesmo envio), o feito sem a fila fica (avisa), o desfeito sai (avisa), o em andamento fica calado */
     const outra = P.chave('B-01-01-01', 'G2', '');
-    for (const [pid, chv, est] of [['cxfeito0001', ch, 'feito'], ['cxnada00001', outra, 'nenhum'], ['cxmeio00001', P.chave('C', 'X', ''), 'pendente'], ['cxandando01', P.chave('D', 'Y', ''), 'andamento']]) {
-      P.antes({ pedido: pid, chave: chv, rotulo: pid }); respostas[pid] = { ok: true, estado: est, nova: 'CXM-000010' };
+    for (const [pid, chv, est, x] of [['cxfeito0001', ch, 'feito'], ['cxnada00001', outra, 'nenhum'], ['cxmeio00001', P.chave('C', 'X', ''), 'pendente'], ['cxandando01', P.chave('D', 'Y', ''), 'andamento'],
+      ['cxsemfila01', P.chave('E', 'Z', ''), 'feito', { fila_erro: 'x' }], ['cxdesfez001', P.chave('F', 'W', ''), 'desfeita']]) {
+      P.antes({ pedido: pid, chave: chv, rotulo: pid }); respostas[pid] = Object.assign({ ok: true, estado: est, nova: 'CXM-000010' }, x || {});
     }
-    const avisos = []; await P.conferirTodos((t, tipo) => avisos.push([tipo, t.slice(0, 40)]));
-    assert.deepStrictEqual([avisos.map((a) => a[0]), P.lista().map((x) => x.pedido).sort()], [['ok', 'erro', 'erro'], ['cxandando01', 'cxmeio00001']], 'avisos: ' + JSON.stringify(avisos));
+    const avisos = []; await P.conferirTodos((t, tipo) => avisos.push([tipo, t]));
+    assert.deepStrictEqual([avisos.map((a) => a[0]), P.lista().map((x) => x.pedido).sort()], [['ok', 'erro', 'erro', 'erro', 'erro'], ['cxandando01', 'cxmeio00001', 'cxnada00001', 'cxsemfila01']], 'avisos: ' + JSON.stringify(avisos));
+    assert.deepStrictEqual([/^✅ .*cxfeito0001/, /^⚠️ o cadastro de cxnada00001 ficou sem resposta e não chegou ao servidor — .*vale o mesmo envio/, /^⚠️ o cadastro de cxmeio00001 ficou pela metade/,
+      /^⚠️ o cadastro de cxsemfila01 foi gravado \(CXM-000010\), mas a etiqueta NÃO entrou na fila do notebook \(x\) — avise o admin; abrir a posição e tocar 🔖 tenta a fila de novo$/,
+      /^⚠️ o cadastro de cxdesfez001 que tinha ficado sem resposta foi gravado e depois desfeito/].map((re, i) => re.test(avisos[i][1])), [true, true, true, true, true], JSON.stringify(avisos));
     /* guardado vence em DIAS dias; a mesma chave fica só com o envio mais novo */
     const l = JSON.parse(loja.cxm_pendentes); l.find((x) => x.pedido === 'cxandando01').em = Date.now() - (P.DIAS + 1) * 864e5; loja.cxm_pendentes = JSON.stringify(l);
-    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxmeio00001'], 'o de mais de DIAS dias sai');
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxmeio00001', 'cxnada00001', 'cxsemfila01'], 'o de mais de DIAS dias sai');
     P.antes({ pedido: 'cxnovo00001', chave: P.chave('C', 'X', ''), rotulo: 'x' });
-    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxnovo00001'], 'a mesma chave: só o envio mais novo');
-    P.fim('cxnovo00001'); assert.deepStrictEqual(P.lista(), []);
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxnada00001', 'cxnovo00001', 'cxsemfila01'], 'a mesma chave: só o envio mais novo');
+    for (const pid of ['cxnovo00001', 'cxnada00001', 'cxsemfila01']) P.fim(pid);
+    assert.deepStrictEqual(P.lista(), []);
     delete global.localStorage; delete global.api; }
 
   _fim = true;
