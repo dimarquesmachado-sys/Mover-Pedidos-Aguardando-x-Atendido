@@ -255,7 +255,7 @@
   {
    "nome": "c15 (#1244) a mesma chave de outra tela apaga o envio",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "!(x.chave === o.chave && (x.mod || '') === m)",
+   "de": "!(x.chave === o.chave && (x.mod || '') === m && !x.legado)",
    "para": "x.chave !== o.chave"
   },
   {
@@ -359,6 +359,12 @@
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
    "de": "return x.rotulo + (cv ? ', com as ' + cv.caixas + ' caixas sem código de lá' : '');",
    "para": "return x.rotulo;"
+  },
+  {
+   "nome": "k8 (#1247) mandar um envio antigo descarta o outro do mesmo produto",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "(x.mod || '') === m && !x.legado); });",
+   "para": "(x.mod || '') === m); });"
   }
  ]
 }

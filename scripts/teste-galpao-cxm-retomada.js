@@ -271,6 +271,16 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     P.antes({ pedido: 'cxantigo001', chave: P.chave('G1', 'good'), rotulo: 'G1 em A-01-01-01', empresa: 'good', campos: { pecas: 4, pos: 'A-01-01-01' } });
     assert.deepStrictEqual([JSON.parse(loja.cxm_pendentes).map((x) => [x.pedido, x.chave]), P.abrir(P.chave('G1', 'good'), () => {})], [[['cxantigo001', 'G1|good']], 'cxantigo001'], 'mandado de novo: um só, na chave nova — e achado de novo');
     P.fim('cxantigo001');
+    /* (Codex #1247) dois envios antigos do MESMO produto em posições diferentes: continuam dois — mandar o mais novo não descarta o mais velho */
+    loja.cxm_pendentes = JSON.stringify([
+      { pedido: 'cxvelho0001', chave: 'A-01-01-01|G2|good', mod: '', rotulo: 'G2 em A', empresa: 'good', campos: { pos: 'A-01-01-01' }, em: Date.now() - 1000 },
+      { pedido: 'cxnovo00001', chave: 'B-01-01-01|G2|good', mod: '', rotulo: 'G2 em B', empresa: 'good', campos: { pos: 'B-01-01-01' }, em: Date.now() }]);
+    respostas.cxnovo00001 = { ok: true, estado: 'andamento' };
+    P.antes({ pedido: 'cxnovo00001', chave: P.chave('G2', 'good'), rotulo: 'G2 em B', empresa: 'good', campos: { pos: 'B-01-01-01' } });
+    assert.deepStrictEqual([P.lista().map((x) => x.pedido), P.abrir(P.chave('G2', 'good'), () => {})], [['cxvelho0001', 'cxnovo00001'], 'cxnovo00001'], 'dois envios antigos do mesmo produto: o mais velho segue guardado');
+    P.fim('cxnovo00001');
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxvelho0001'], 'resolvido o novo, o velho continua achável');
+    P.fim('cxvelho0001');
     /* (Codex #1247) o envio com as caixas sem código de lá (converter): vai como ERA — o quadro volta como estava em toda resposta que segue
        com o mesmo envio, o rótulo diz as de lá (o quadro aberto em outra posição não mostra elas) e o converter guardado vale pro MESMO destino */
     const CV = { caixas: 2, pecas: 3, medida: M1 };
