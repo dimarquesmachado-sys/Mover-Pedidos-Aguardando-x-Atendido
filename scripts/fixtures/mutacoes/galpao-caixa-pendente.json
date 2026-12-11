@@ -44,8 +44,8 @@
   {
    "nome": "e7 o produto que saiu da posição sem o 'mudou'",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (!it || !(it.qtd > 0)) return { ok: false, mudou: true,",
-   "para": "if (!it || !(it.qtd > 0)) return { ok: false,"
+   "de": "    if (!it || !(it.qtd > 0)) return { ok: false, mudou: true, erro: 'esse produto não está mais contado em ' + endereco + ' — atualize a lista' };",
+   "para": "    if (!it || !(it.qtd > 0)) return { ok: false, erro: 'esse produto não está mais contado em ' + endereco + ' — atualize a lista' };"
   },
   {
    "nome": "e8 o total que não fecha em caixas inteiras",
@@ -134,8 +134,8 @@
   {
    "nome": "e16 as funções fora da peça",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, caixasSemCodigo, medirCaixa, resumo",
-   "para": "caixaDe, caixasSemMedida, caixasSemCodigo, medirCaixa, resumo"
+   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, caixasSemCodigo, semEtiquetaEan, etiquetouEan, medirCaixa, resumo",
+   "para": "caixaDe, caixasSemMedida, caixasSemCodigo, semEtiquetaEan, etiquetouEan, medirCaixa, resumo"
   },
   {
    "nome": "r1 a lista só desta empresa (sem juntar a vizinha)",

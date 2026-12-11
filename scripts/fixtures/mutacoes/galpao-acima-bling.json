@@ -82,20 +82,20 @@
   {
    "nome": "r2 a rota não passa o acima",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, conta, agora: agora(), acima, master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida }, body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));",
-   "para": "quem, conta, agora: agora(), master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida }, body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));"
+   "de": "quem, conta, agora: agora(), acima, master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }, body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));",
+   "para": "quem, conta, agora: agora(), master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }, body.envio != null && body.envio !== '' ? { envio: body.envio } : {}, contaDaPosicao));"
   },
   {
    "nome": "l1 o Lançar não pergunta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master, pc, md)) : naoFoi(p.sku, cod)));",
-   "para": "    await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md);"
+   "de": "    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md, se); return; }\n    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master, pc, md, se)) : naoFoi(p.sku, cod)));",
+   "para": "    await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md, se);"
   },
   {
    "nome": "l2 o sim não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));",
-   "para": "      master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));"
+   "de": "      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, semEan || {}, dono(produto)));",
+   "para": "      master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, semEan || {}, dono(produto)));"
   },
   {
    "nome": "l3 a Contagem Total não pergunta",
@@ -106,8 +106,8 @@
   {
    "nome": "l4 o sim da Contagem Total não leva o acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, dono(x))",
-   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, dono(x))"
+   "de": "{ codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, se, dono(x))",
+   "para": "{ codigo: cod, sku: x.sku, qtd }, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, se, dono(x))"
   },
   {
    "nome": "l5 igual ao Bling pergunta",

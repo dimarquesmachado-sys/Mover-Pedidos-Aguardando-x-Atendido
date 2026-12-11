@@ -40,20 +40,20 @@
   {
    "nome": "m6 a rota não passa a marca",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida }",
-   "para": "master: undefined, por_caixa: body.por_caixa, medida: body.medida }"
+   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }",
+   "para": "master: undefined, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }"
   },
   {
    "nome": "m7 a rota aceita qualquer coisa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida }",
-   "para": "master: body.master === false ? false : !!body.master, por_caixa: body.por_caixa, medida: body.medida }"
+   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }",
+   "para": "master: body.master === false ? false : !!body.master, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }"
   },
   {
    "nome": "m8 o card de lançar não manda a marca",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)",
-   "para": "master === false && qtd > 0 ? { master: false } : {}, dono(produto)"
+   "de": "master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, semEan || {}, dono(produto)",
+   "para": "master === false && qtd > 0 ? { master: false } : {}, semEan || {}, dono(produto)"
   },
   {
    "nome": "m9 o card de lançar manda a marca no 0",
@@ -214,8 +214,8 @@
   {
    "nome": "p15 a rota não passa as peças por caixa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida }",
-   "para": "master: body.master === true ? true : body.master === false ? false : undefined, medida: body.medida }"
+   "de": "master: body.master === true ? true : body.master === false ? false : undefined, por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }",
+   "para": "master: body.master === true ? true : body.master === false ? false : undefined, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }"
   },
   {
    "nome": "p16 o produto sem a última conhecida",
@@ -226,14 +226,14 @@
   {
    "nome": "p17 o card de lançar manda sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return;\n  const vai = () => umEnvio",
-   "para": "  if (false) return;\n  const vai = () => umEnvio"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio",
+   "para": "  if (false) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio"
   },
   {
    "nome": "p18 a Contagem Total manda sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return;\n  /* (03/12)",
-   "para": "  if (false) return;\n  /* (03/12)"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  /* (03/12)",
+   "para": "  if (false) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  /* (03/12)"
   },
   {
    "nome": "p19 a desta posição não vem",
@@ -280,8 +280,8 @@
   {
    "nome": "p26 a Contagem Total sem as peças por caixa no pedido",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, dono(x)));",
-   "para": "master ? { master: true, medida: md } : resp === false ? { master: false } : {}, dono(x)));"
+   "de": "master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, se, dono(x)));",
+   "para": "master ? { master: true, medida: md } : resp === false ? { master: false } : {}, se, dono(x)));"
   },
   {
    "nome": "p27 o card de lançar sem o campo ligado",
@@ -352,14 +352,14 @@
   {
    "nome": "n11 o card de lançar não manda o não",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ": master === false && qtd > 0 ? { master: false } : {}, dono(produto)));",
-   "para": ": {}, dono(produto)));"
+   "de": ": master === false && qtd > 0 ? { master: false } : {}, semEan || {}, dono(produto)));",
+   "para": ": {}, semEan || {}, dono(produto)));"
   },
   {
    "nome": "n12 a Contagem Total não manda o não",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ": resp === false ? { master: false } : {}, dono(x)));",
-   "para": ": {}, dono(x)));"
+   "de": ": resp === false ? { master: false } : {}, se, dono(x)));",
+   "para": ": {}, se, dono(x)));"
   },
   {
    "nome": "n13 o Não não esconde o campo",

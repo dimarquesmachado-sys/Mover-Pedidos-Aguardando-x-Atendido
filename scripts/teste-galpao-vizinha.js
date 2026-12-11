@@ -543,7 +543,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.ok(HTML.includes("const dono = (x) => (x && x.empresa ? { empresa: x.empresa } : {});") && HTML.includes("const donoUrl = (x) => (x && x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');"));
   /* (04/12 (2): os lançamentos passam pelo apiComPosse — a posição que está com outra pessoa pergunta se tira) */
   /* (07/12, v121: o Contei leva o EAN do Bling de agora na frente — `x.ean_bling ? { produto: … } : {}`) */
-  assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-definir', Object\.assign\((?:x\.ean_bling \? \{ produto: \{ ean_bling: x\.ean_bling \} \} : \{\}, )?\{[^;]*\}, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');
+  assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-definir', Object\.assign\((?:x\.ean_bling \? \{ produto: \{ ean_bling: x\.ean_bling \} \} : \{\}, )?\{[^;]*\}(?:, se)?, dono\((?:produto|x)\)\)\)/g) || []).length, 3, 'lançar, contar e deletar');   /* (v155: a Contagem Total leva o 🏷️ sem etiqueta EAN antes da dona) */
   assert.strictEqual((HTML.match(/apiComPosse\('\/localizacao-mover', Object\.assign\(\{[^;]*\}, dono\((?:x|dele)\)\)\)/g) || []).length, 2, 'os dois Mover');
   assert.ok(HTML.includes("apiComPosse('/localizacao-desfazer', Object.assign({ id: l.id }, dono(l)))") && HTML.includes("api('/localizacao-bling', Object.assign({ sku }, dono(de)))") &&
     HTML.includes("api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))"), 'desfazer, tentar o Bling de novo e onde está');
