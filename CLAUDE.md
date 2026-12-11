@@ -55,6 +55,8 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - Nunca direto na `main`. Branch → PR com o título **"PR #NNN — …"** (o número do PR no título) → o Codex revisa a cada
   push → **o dono mergeia**. Nunca mergear sozinho.
 - **`node scripts/verifica.js` antes de TODO push** (sintaxe, o JS dentro dos HTML, a bateria inteira, boot real).
+  A bateria roda dois testes de cada vez (`scripts/verifica-bateria.js` — de ~25 pra ~6 min); um teste que só falha junto de
+  outro se caça com `VERIFICA_PARALELO=1` (um por vez, como antes).
 - `git add` arquivo por arquivo, pelo nome — **nunca `git add -A`**. `git status --short` antes de cada commit.
 - Pedido novo com PR aberto = PR novo. Resolveu o que motivou o PR, parou: melhoria vista no caminho vira anotação, não
   commit no mesmo PR.
