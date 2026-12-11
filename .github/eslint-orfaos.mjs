@@ -108,6 +108,8 @@ const PAINEL_CANCELAR_NF = "lib/checkout/painel/painel-cancelar-nf.js";
 const PAINEL_TAREFAS = "lib/checkout/painel/painel-tarefas.js";
 // 11/12 (WMS v153): o 🏷️ Etiquetar as caixas master — localizacao.js põe no lugar do ETIQUETAR_JS, num <script> da tela (e os testes, no Node)
 const ETIQUETAR_GALPAO = "lib/checkout/painel/etiquetar-caixas-galpao.js";
+// 11/12 (WMS v155): o 🏷️ sem etiqueta EAN — localizacao.js põe no lugar do SEM_EAN_JS, num <script> da tela (e os testes, no Node)
+const SEM_EAN_GALPAO = "lib/checkout/painel/sem-etiqueta-ean-galpao.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -124,14 +126,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -202,9 +204,15 @@ export default [
     languageOptions: { globals: { atual: "readonly", vezTela: "readonly", esc: "readonly", msg: "readonly", api: "readonly", apiComPosse: "readonly", recarregar: "readonly",
       umEnvio: "readonly", carregarTudo: "readonly", INV: "readonly", MedidaCaixa: "readonly", mostrarUltimo: "readonly", module: "readonly" } }
   },
-  { // e a tela que injeta ele chama o Etiquetar (a linha do produto e o clique "etq-…")
+  { // 11/12 (WMS v155): o 🏷️ sem etiqueta EAN usa o que o 📍 Mapeamento declara (a posição aberta, a vez da tela, as chamadas, o
+    // recarregar, o um envio por vez, a data); `module` só no Node (os testes)
+    files: [SEM_EAN_GALPAO],
+    languageOptions: { globals: { atual: "readonly", vezTela: "readonly", esc: "readonly", msg: "readonly", api: "readonly", recarregar: "readonly",
+      umEnvio: "readonly", quando: "readonly", module: "readonly" } }
+  },
+  { // e a tela que injeta eles chama o Etiquetar (a linha do produto e o clique "etq-…") e, v155, o SemEan (o check, a linha e o "ean-…")
     files: ["lib/checkout/painel/localizacao.html"],
-    languageOptions: { globals: { Etiquetar: "readonly" } }
+    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly" } }
   },
   { // 11/12 (passo 8 do WMS): as 📋 tarefas do estoquista usam o que o painel declara (o WMS ligado, o operador, as chamadas, o aviso)
     files: [PAINEL_TAREFAS],

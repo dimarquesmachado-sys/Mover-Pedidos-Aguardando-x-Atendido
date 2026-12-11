@@ -14,8 +14,8 @@
   {
    "nome": "v2 o PDF das etiquetas fora da conta",
    "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "|etiquetar-caixas-galpao|pdf-etiquetas|etiqueta-produto|",
-   "para": "|etiquetar-caixas-galpao|etiqueta-produto|"
+   "de": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|etiqueta-produto|",
+   "para": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|etiqueta-produto|"
   },
   {
    "nome": "v3 a etiqueta do produto fora da conta",
@@ -32,8 +32,8 @@
   {
    "nome": "v5 o 🏷️ Etiquetar fora da conta (11/12, v153: o Mapeamento lê o etiquetar-caixas-galpao.js)",
    "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "|caixa-medida-galpao|etiquetar-caixas-galpao|pdf-etiquetas|",
-   "para": "|caixa-medida-galpao|pdf-etiquetas|"
+   "de": "|caixa-medida-galpao|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|",
+   "para": "|caixa-medida-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|"
   }
  ]
 }

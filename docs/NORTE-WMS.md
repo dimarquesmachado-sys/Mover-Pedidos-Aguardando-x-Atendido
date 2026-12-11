@@ -64,6 +64,16 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   e onde ele mexer o sistema avisa (o dono: "se o WMS identificar que o estoquista vai adicionar algum iten numa posição, ele
   precisa saber se tem ou não caixa master ali, se levou ou não etiqueta … e daí, já aparecer na tela pro estoquista poder
   imprimir"): ao contar/guardar numa posição com caixa master sem etiqueta, a tela oferece imprimir na hora (no notebook).
+- **🏷️ As peças sem etiqueta EAN** (11/12, v155). O dono: "Percebi q os estoquistas tão passando produto sem etiqueta pra não atrasar
+  a contagem. Tem como então criar um botão check dizendo se o produto tem ou não etiqueta EAN? Se não tiver, fica pra depois nas
+  tarefas pendentes … A gente pega essa informação a partir de agora". E escolheu: o check **só quando falta** (não atrasa — quem
+  não marca, as peças têm etiqueta) e a tarefa sai no **✅ Etiquetei** ou quando a posição é contada de novo sem marcar. Na ✏️
+  Contagem Total e no card de lançar do 📍 Mapeamento, o check "🏷️ Sem etiqueta EAN" (fora a área de defeito) vai com a contagem
+  (`sem_ean`: true marca — com quando e quem —, false tira). Quem não pergunta (a separação, a entrada, as caixas com código) deixa a
+  marca de antes; o "0" leva junto; o ➡️ Mover leva a marca pro destino; o ↩️ Desfazer volta como estava. O produto marcado ganha
+  no card a linha "🏷️ Sem etiqueta EAN desde …" com o ✅ Etiquetei (tira a marca sem recontar; a da vizinha, na dona); e a tarefa
+  🟢 "Etiquetar o EAN em X (N produtos)" — uma por posição, desde a marca mais velha. (sem-etiqueta-ean-galpao.js; galpao-estoque ›
+  definir, levar, semEtiquetaEan, etiquetouEan; rota /localizacao-ean-ok; rotas-galpao-tarefas › `ea`.)
 - **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
   identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
   medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.

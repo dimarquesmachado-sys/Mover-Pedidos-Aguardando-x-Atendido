@@ -216,8 +216,8 @@
   {
    "nome": "(v153) a tarefa de etiquetar abre a caixa pendente",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "(end) => prefixo + '/localizacao?pos=' + encodeURIComponent(end), 'no 📍",
-   "para": "() => prefixo + '/localizacao-caixas', 'no 📍"
+   "de": "      (end) => prefixo + '/localizacao?pos=' + encodeURIComponent(end), 'no 📍 Mapeamento: 🏷️ Etiquetar — as etiquetas saem no notebook (🏷️ Endereços › 📦 Caixas master)');",
+   "para": "      () => prefixo + '/localizacao-caixas', 'no 📍 Mapeamento: 🏷️ Etiquetar — as etiquetas saem no notebook (🏷️ Endereços › 📦 Caixas master)');"
   },
   {
    "nome": "(v153) a tarefa é a da sem medida",

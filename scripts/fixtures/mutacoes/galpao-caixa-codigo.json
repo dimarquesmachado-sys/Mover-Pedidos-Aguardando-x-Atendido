@@ -19,8 +19,8 @@
   {
    "nome": "c3 o item sem as caixas",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "cx ? { master: true, lpn: cx.lpn.slice().sort() } : {});",
-   "para": "{});"
+   "de": "cx ? { master: true, lpn: cx.lpn.slice().sort() } : {}, semEan ? { sem_ean: semEan } : {});",
+   "para": "{}, semEan ? { sem_ean: semEan } : {});"
   },
   {
    "nome": "c4 o conteúdo da caixa não grava",

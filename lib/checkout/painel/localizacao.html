@@ -955,7 +955,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -1333,7 +1333,7 @@ function desenharLocal(){
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') +
         (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
-      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) +   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
+      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) +   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
@@ -1441,7 +1441,7 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') +
     /* 05/12 — 📦 o dono: "coloca opção caixa master fechada"; e (passo 3b) "poderia fazer obrigatório … dizer se é caixa master
        ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
-    perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN') + porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') +   /* (09/12, v138: e a 📏 da caixa) */
+    perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN') + porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138: e a 📏 da caixa) */
     '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>' +   /* (10/12, v149: o quadro dela na largura do card) */
     '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
@@ -1667,22 +1667,22 @@ async function lancar(){
      de 12 = 22): não precisa fechar em caixas inteiras — o servidor recusa e o 🔖 abre com as caixas novas (ver definir) */
   const comCod = atual.itens.some((x) => mesmoDono(x, p) && String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && Array.isArray(x.lpn) && x.lpn.length > 0);
   const pc = master ? porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
-  if (master && !(pc && md)) return;
+  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
   const vai = () => umEnvio(async () => {
     const a = await acimaDoBling(p, qtd, cod);
     if (vez !== vezTela) { naoFoi(p.sku, cod); return; }
-    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md); return; }
-    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master, pc, md)) : naoFoi(p.sku, cod)));
+    if (!a) { await definir(p.sku, qtd, p, 'msgQtd', undefined, master, pc, md, se); return; }
+    perguntarAcima(p, qtd, a, cod, () => (vez === vezTela ? umEnvio(() => definir(p.sku, qtd, p, 'msgQtd', a, master, pc, md, se)) : naoFoi(p.sku, cod)));
   });
   const ck = qtd > 0 ? INV.confirmaDoKit(p) : null; if (ck) { perguntar(Object.assign(ck, { html: htmlProdutoCaixa(p, true) + ck.html, feito: () => (vez === vezTela ? vai() : naoFoi(p.sku, cod)) })); return; } await vai();   /* (10/12, v141: o produto do KIT — o OK no "é este, e não o kit") */
 }
 
-async function definir(sku, qtd, produto, onde, acima, master, porCaixa, medida){
+async function definir(sku, qtd, produto, onde, acima, master, porCaixa, medida, semEan){
   const vez = vezTela, cod = atual.endereco.codigo;   /* a posição DA gravação — o estoquista pode sair enquanto o servidor responde */
   try {
     const j = await apiComPosse('/localizacao-definir', Object.assign({ codigo: cod, sku, qtd,
       produto: produto ? Object.assign({ nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id }, produto.ean_bling ? { ean_bling: produto.ean_bling } : {}) : undefined },   /* (v121: o EAN do Bling vale em todas as posições — lib/galpao-estoque) */
-      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));
+      acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, semEan || {}, dono(produto)));
     mostrarBling(sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
     await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j) + (master && qtd > 0 ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(produto)), vez) : ''), vez, cod);   /* 11/12 (v154): o Sim já etiqueta as caixas (depois do lancou: o ↩️ Desfazer fica o da etiquetagem) */
   } catch (e) {
@@ -1810,7 +1810,7 @@ function abrirContar(i){
   const x = atual.itens[i], s = sub(i), f = s.querySelector('.ct');
   fecharForma(s, 'mv', 'bt-mover');   /* um de cada vez */
   f.innerHTML = '<b>✏️ Contagem Total</b><label class="quem">ESTOQUE TOTAL NESTA POSIÇÃO<br><input class="qc" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite"></label>' +
-    perguntaMaster('qmr' + i, x.master) + porCaixaHtml() + MedidaCaixa.html() +   /* 05/12 (passo 3b: obrigatória); 09/12 (v138): e a 📏 da caixa */
+    perguntaMaster('qmr' + i, x.master) + porCaixaHtml() + MedidaCaixa.html() + SemEan.check(null, atual.defeito) +   /* 05/12 (passo 3b: obrigatória); 09/12 (v138): e a 📏 da caixa */
     '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>';
   f.hidden = false; s.querySelector('.bt-contar').hidden = true;
   const qc = s.querySelector('.qc');
@@ -1865,11 +1865,11 @@ async function gravarContei(i){
   const resp = qtd > 0 ? respostaMaster(s.querySelector('.qmaster'), s.querySelector('.qmasterN'), m) : undefined;   /* 05/12 (passo 3b): obrigatória com peça */
   if (resp === null) return;
   const master = resp === true, pc = master ? porCaixaDoCampo(s.querySelector('.qpc'), qtd, m) : null, md = master && pc ? MedidaCaixa.pedir(s.querySelector('.med-caixa'), (t) => aviso(m, t, 'erro')) : null;   /* (09/12, v138: e a 📏) */
-  if (master && !(pc && md)) return;
+  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
   /* (03/12) a ✏️ Contagem Total também pergunta quando passa do Bling (acimaDoBling) */
   const gravar = async (acima) => {
     try {
-      const j = await apiComPosse('/localizacao-definir', Object.assign(x.ean_bling ? { produto: { ean_bling: x.ean_bling } } : {}, { codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, dono(x)));   /* (v121: o EAN do Bling de agora, do Contei, vale em todas as posições) */
+      const j = await apiComPosse('/localizacao-definir', Object.assign(x.ean_bling ? { produto: { ean_bling: x.ean_bling } } : {}, { codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, se, dono(x)));   /* (v121: o EAN do Bling de agora, do Contei, vale em todas as posições) */
       mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
       await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j) + (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : ''), vez, cod);   /* 11/12 (v154): o Sim já etiqueta as caixas */
     } catch (e) { falhouLonge(vez, m, cod, e); }
@@ -2383,7 +2383,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
-  else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */
+  else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */ else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);   /* (v155: ✅ Etiquetei o EAN) */
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);

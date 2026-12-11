@@ -131,8 +131,8 @@
   {
    "nome": "r3 a medida não chega na contagem",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "por_caixa: body.por_caixa, medida: body.medida }",
-   "para": "por_caixa: body.por_caixa }"
+   "de": "por_caixa: body.por_caixa, medida: body.medida,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }",
+   "para": "por_caixa: body.por_caixa,\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }"
   },
   {
    "nome": "r4 a medida não chega na resposta",
@@ -149,8 +149,8 @@
   {
    "nome": "h1 o card sem a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') +   /* (09/12, v138",
-   "para": "porCaixaHtml('fPorCaixa') +   /* (09/12, v138"
+   "de": "porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138",
+   "para": "porCaixaHtml('fPorCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138"
   },
   {
    "nome": "h2 o Total sem a medida",
@@ -161,14 +161,14 @@
   {
    "nome": "h3 o lançar não pede a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return;\n  const vai = () => umEnvio",
-   "para": "  if (master && !pc) return;\n  const vai = () => umEnvio"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio",
+   "para": "  if (master && !pc) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio"
   },
   {
    "nome": "h4 o Total não pede a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return;\n  /* (03/12)",
-   "para": "  if (master && !pc) return;\n  /* (03/12)"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  /* (03/12)",
+   "para": "  if (master && !pc) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  /* (03/12)"
   },
   {
    "nome": "h5 a medida não vai no lançar",

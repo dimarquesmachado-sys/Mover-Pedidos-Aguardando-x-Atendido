@@ -1361,7 +1361,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       { codigo: 'A-02-01-02', sku: 'LIXA-80', qtd: 8, master: true, por_caixa: 4, medida: { l: 25.5, a: 12, p: 8 } }, { codigo: 'A-02-01-02', sku: 'DISCO-115', qtd: 0 }], 'o Sim vai com as peças por caixa e a 📏; o Não vai como resposta; o 0 (não tem nada) nunca leva');
     /* o card de lançar: já marcada quando o que está contado aqui é master; marcada vai, desmarcada não */
     t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
-    assert.ok(t.el('escolha').innerHTML.includes(PERG('fMasterR', true, ['fMaster', 'fMasterN']) + '<label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>' + MED('fMedCaixa') + '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>'), t.el('escolha').innerHTML.slice(-900));
+    assert.ok(t.el('escolha').innerHTML.includes(PERG('fMasterR', true, ['fMaster', 'fMasterN']) + '<label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>' + MED('fMedCaixa') + '<div class="master-marca sem-ean" title="as peças deste produto, aqui, estão SEM a etiqueta do código de barras (EAN) — fica uma tarefa pra etiquetar depois"><label><input type="checkbox" id="fSemEan"> 🏷️ Sem etiqueta EAN</label></div>' + '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>'), t.el('escolha').innerHTML.slice(-900));
     assert.deepStrictEqual([t.el('fPorCaixa').value, medDe(t.el('fMedCaixa'))], ['3', ['40', '30', '20']], 'a desta posição já vem preenchida (e a 📏 dela)');
     t.el('fMaster').checked = true; t.el('fQtd').value = '4'; await t.caixa.lancar(); await folga();
     assert.deepStrictEqual([corpos().length, t.el('msgQtd').textContent], [4, '⚠️ 4 peças não fecham caixas de 3 (1 caixa(s) e 1 a mais) — confira, ou conte sem a marca'], 'não fecha em caixas: não vai');
@@ -1743,6 +1743,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         '<label class="por-caixa" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>' +   /* (05/12, passo 3b) */
         '<div class="med-caixa" title="a medida da caixa master, em cm" hidden>📏 caixa em cm <span class="cx-tres"><input class="cx-l" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="larg." aria-label="largura (cm)"> × ' +   /* (09/12, v138: a 📏 da caixa) */
         '<input class="cx-a" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="alt." aria-label="altura (cm)"> × <input class="cx-p" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="prof." aria-label="profundidade (cm)"></span></div>' +
+        '<div class="master-marca sem-ean" title="as peças deste produto, aqui, estão SEM a etiqueta do código de barras (EAN) — fica uma tarefa pra etiquetar depois"><label><input type="checkbox" class="qsemean"> 🏷️ Sem etiqueta EAN</label></div>' +   /* (11/12, v155) */
         '<button class="principal" data-acao="salvarq">Salvar</button><button data-acao="fecharc">Fechar</button><div class="msg" data-mc></div>');
       assert.deepStrictEqual([sc.querySelector('.ct').hidden, sc.querySelector('.bt-contar').hidden, sc.querySelector('.qc').focos, sc.querySelector('.bt-mover').hidden], [false, true, 1, false], 'aberta: o quadro no lugar do botão, o foco no campo; o Mover continua botão');
       /* um de cada vez por produto: abrir o Mover fecha a Contagem Total, e o contrário */
@@ -2591,7 +2592,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       for (const r of ['.lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}', '.lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}',
         '.lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}', '.lancar-acao input::placeholder{font-size:14px;font-weight:500}',
         '.lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}']) assert.ok(HTML.includes(r), 'o card de lançar, falta: ' + r);
-      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?<label><input type="radio" name="fMasterR" id="fMaster"> Sim</label><label><input type="radio" name="fMasterR" id="fMasterN"> Não</label></div><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label><div class="med-caixa" id="fMedCaixa" title="a medida da caixa master, em cm" hidden>📏 caixa em cm <span class="cx-tres"><input class="cx-l" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="larg." aria-label="largura (cm)"> × <input class="cx-a" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="alt." aria-label="altura (cm)"> × <input class="cx-p" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="prof." aria-label="profundidade (cm)"></span></div><div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — e a 📏 da caixa — 09/12 — e o 🔖 da caixa de tamanho diferente — v149 — antes dela)');
+      assert.ok(tv.el('escolha').innerHTML.includes('o número que você lançar SUBSTITUI</div><div class="master-marca" role="radiogroup" title="TUDO o que está aqui deste produto está em caixa master fechada?">📦 Caixa master fechada?<label><input type="radio" name="fMasterR" id="fMaster"> Sim</label><label><input type="radio" name="fMasterR" id="fMasterN"> Não</label></div><label class="por-caixa" id="fPorCaixaR" title="quantas peças vêm em cada caixa master" hidden><input class="qpc" id="fPorCaixa" inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label><div class="med-caixa" id="fMedCaixa" title="a medida da caixa master, em cm" hidden>📏 caixa em cm <span class="cx-tres"><input class="cx-l" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="larg." aria-label="largura (cm)"> × <input class="cx-a" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="alt." aria-label="altura (cm)"> × <input class="cx-p" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="prof." aria-label="profundidade (cm)"></span></div><div class="master-marca sem-ean" title="as peças deste produto, aqui, estão SEM a etiqueta do código de barras (EAN) — fica uma tarefa pra etiquetar depois"><label><input type="checkbox" id="fSemEan"> 🏷️ Sem etiqueta EAN</label></div><div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div><div class="lancar-acao">'), 'a quantidade é da MESMA caixa do produto (fecha só o nome, os códigos e a 📦 marcação — 05/12 — e a 📏 da caixa — 09/12 — e o 🔖 da caixa de tamanho diferente — v149 — antes dela)');
       assert.deepStrictEqual([ultSaldo(), tv.el('saldoGeral').textContent, tv.el('linhaDefeito').hidden, tv.el('saldoDefeito').textContent], ['/localizacao-saldo?sku=DISCO-115&empresa=good', '31', false, '2'], 'o da GOOD, no Bling dela, com o DEFEITO');
       tv.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco' }); await folga();
       assert.ok(/já contado AQUI: <b>7<\/b>/.test(tv.el('escolha').innerHTML) && !/Bling agora|Bling da |saldoEscolhido/.test(tv.el('escolha').innerHTML));
@@ -3454,6 +3455,30 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([pediu401 > 0, t.recargas.length], [true, 0], 'a sessão caída: pediu a posição, e não recarrega a página');
     t.caixa.fetch = fetchBom;
     t.caixa.fetch = fetchBom; }
+
+  /* 11/12 (WMS v155) — 🏷️ SEM ETIQUETA EAN NA CONTAGEM (lib/checkout/painel/sem-etiqueta-ean-galpao.js, na página de verdade): o check nos
+     dois quadros leva `sem_ean` (marcado: true; desmarcado: false); a marca aparece no produto e o ✅ Etiquetei manda o pedido */
+  { const Q = '2026-12-11T15:00:00.000Z';
+    const t = montar({ rotas: {
+      '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 },
+        itens: [{ sku: 'LIXA-80', nome: 'Lixa', qtd: 3, fila: {}, master: false, contado_em: Q, contado_por: 'Adriano', sem_ean: { em: Q, por: 'Adriano' } }] }),
+      '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
+      '/localizacao-ean-ok': () => ({ ok: true, item: {} }),
+      '/localizacao-produto': () => ({ ok: true, sku: 'LIXA-80', total: 3, locais: [{ endereco: 'A-02-01-02', qtd: 3 }], fila: {} }) } }); await folga();
+    const semEan = () => t.pedidos.filter((p) => p.caminho === '/localizacao-definir').map((p) => p.corpo.sem_ean);
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    const h = t.el('local').innerHTML;
+    assert.ok(h.includes('<div class="ean-aviso" role="status"><span>🏷️ <b>Sem etiqueta EAN</b> desde ') && h.includes('data-acao="ean-ok">✅ Etiquetei</button>'), 'a marca no produto');
+    for (const marcado of [true, false]) {
+      t.clicar({ acao: 'abrirc' }, itemDe(0));
+      subDe(t, 0).querySelector('.qmasterN').checked = true; subDe(t, 0).querySelector('.qsemean').checked = marcado; subDe(t, 0).querySelector('.qc').value = '3';
+      t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    }
+    t.caixa.escolher({ sku: 'LIXA-80', nome: 'Lixa' }); await folga();
+    t.el('fMasterN').checked = true; t.el('fSemEan').checked = true; t.el('fQtd').value = '3'; await t.caixa.lancar(); await folga();
+    assert.deepStrictEqual(semEan(), [true, false, true], 'o check vai na contagem — marcado, desmarcado — nos dois quadros');
+    t.clicar({ acao: 'ean-ok' }, itemDe(0)); await folga();
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ean-ok').map((p) => p.corpo), [{ codigo: 'A-02-01-02', sku: 'LIXA-80', desde: Q }], '✅ Etiquetei'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

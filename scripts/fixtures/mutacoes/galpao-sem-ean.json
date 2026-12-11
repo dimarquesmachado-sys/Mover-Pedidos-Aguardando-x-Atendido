@@ -1,0 +1,173 @@
+{
+ "origem": "11/12 (WMS v155) — 🏷️ as peças sem etiqueta EAN: o check da contagem, a marca no item (contar, mover, desfazer, separar), o ✅ Etiquetei, a tarefa 🟢 e a tela",
+ "_nota": "galpao-estoque › definir, levar, semEtiquetaEan, etiquetouEan; rotas-galpao-local › definir e /localizacao-ean-ok; rotas-galpao-tarefas › ea; sem-etiqueta-ean-galpao.js; localizacao.html › lancar, definir, gravarContei, o card e o clique",
+ "testes": [
+  "scripts/teste-galpao-sem-ean.js",
+  "scripts/teste-galpao-tarefas.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "(v155) o desmarcado não tira",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const semEan = o.sem_ean === false ? null :",
+   "para": "const semEan ="
+  },
+  {
+   "nome": "(v155) quem não pergunta apaga",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ": itemAntes && itemAntes.sem_ean ? copia(itemAntes.sem_ean) : o.sem_ean === true ?",
+   "para": ": o.sem_ean === true ?"
+  },
+  {
+   "nome": "(v155) qualquer valor marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ": o.sem_ean === true ? { em: quando, por: texto(o.quem, 60) } : null;",
+   "para": ": o.sem_ean ? { em: quando, por: texto(o.quem, 60) } : null;"
+  },
+  {
+   "nome": "(v155) a marca não fica no item",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", semEan ? { sem_ean: semEan } : {});",
+   "para": ", {});"
+  },
+  {
+   "nome": "(v155) o mover não leva a marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(destino[k] && destino[k].sem_ean) || origem.sem_ean ? { sem_ean:",
+   "para": "(destino[k] && destino[k].sem_ean) ? { sem_ean:"
+  },
+  {
+   "nome": "(v155) o mover perde a do destino",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(destino[k] && destino[k].sem_ean) || origem.sem_ean ? { sem_ean: copia((destino[k] && destino[k].sem_ean) || origem.sem_ean) } : {}",
+   "para": "origem.sem_ean ? { sem_ean: copia(origem.sem_ean) } : {}"
+  },
+  {
+   "nome": "(v155) a lista leva as sem marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (it && it.qtd > 0 && it.sem_ean) itens.push(",
+   "para": "if (it && it.qtd > 0) itens.push("
+  },
+  {
+   "nome": "(v155) o etiquetei não confere a marca da tela",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (o.desde != null && String(o.desde) !== String(it.sem_ean.em || '')) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "(v155) o etiquetei não tira",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    delete it.sem_ean;\n    if (!gravar(d)) return ERRO_GRAVAR;",
+   "para": "    if (!gravar(d)) return ERRO_GRAVAR;"
+  },
+  {
+   "nome": "(v155) o etiquetei sem trava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco] && d.itens[endereco][k];\n    if (!it || !(it.qtd > 0)) return { ok: false, mudou: true, erro: 'esse produto não está mais contado em ' + endereco + ' — atualize a tela' };",
+   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco] && d.itens[endereco][k];\n    if (!it || !(it.qtd > 0)) return { ok: false, mudou: true, erro: 'esse produto não está mais contado em ' + endereco + ' — atualize a tela' };"
+  },
+  {
+   "nome": "(v155) o etiquetei sem o já estava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (!it.sem_ean) return { ok: true, ja_estava: true, item: Object.assign({ endereco }, it) };\n",
+   "para": ""
+  },
+  {
+   "nome": "(v155) a rota não leva a marca da tela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "estoque().etiquetouEan({ endereco: e.endereco.codigo, sku: body.sku, desde: body.desde });",
+   "para": "estoque().etiquetouEan({ endereco: e.endereco.codigo, sku: body.sku });"
+  },
+  {
+   "nome": "(v155) a rota da contagem não leva o check",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "\n          sem_ean: body.sem_ean === true ? true : body.sem_ean === false ? false : undefined }",
+   "para": " }"
+  },
+  {
+   "nome": "(v155) a tarefa sem o tipo",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "tipo === 'ea' ? 'ean' : 'etiquetar'",
+   "para": "'etiquetar'"
+  },
+  {
+   "nome": "(v155) a tarefa desde a contagem",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "const t = x.desde || x.contado_em;",
+   "para": "const t = x.contado_em;"
+  },
+  {
+   "nome": "(v155) o check na área de defeito",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "    if (defeito) return '';\n    css();\n    return '<div class=\"master-marca sem-ean\"",
+   "para": "    css();\n    return '<div class=\"master-marca sem-ean\""
+  },
+  {
+   "nome": "(v155) sem o check também leva",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "return c && typeof c.checked === 'boolean' ? { sem_ean: c.checked } : {};",
+   "para": "return c ? { sem_ean: c.checked } : {};"
+  },
+  {
+   "nome": "(v155) a linha sem a marca",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "if (defeito || !x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';",
+   "para": "if (defeito || !x || !(Number(x.qtd) > 0)) return '';"
+  },
+  {
+   "nome": "(v155) a linha na área de defeito",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "if (defeito || !x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';",
+   "para": "if (!x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';"
+  },
+  {
+   "nome": "(v155) o etiquetei da vizinha aqui",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "desde: x.sem_ean.em || null }, x.empresa ? { empresa: x.empresa } : {})",
+   "para": "desde: x.sem_ean.em || null }, {})"
+  },
+  {
+   "nome": "(v155) o etiquetei sem a marca da tela",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "desde: x.sem_ean.em || null }",
+   "para": "desde: null }"
+  },
+  {
+   "nome": "(v155) a falha na tela que mudou",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "        if (vez === vezTela) msg('msgAdd'",
+   "para": "        if (true) msg('msgAdd'"
+  },
+  {
+   "nome": "(v155) o card sem a linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + SemEan.linha(x, i, atual.defeito) +",
+   "para": " +"
+  },
+  {
+   "nome": "(v155) o lançar sem o check",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};",
+   "para": "const se = {};"
+  },
+  {
+   "nome": "(v155) a Contagem Total sem o check",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};",
+   "para": "const se = {};"
+  },
+  {
+   "nome": "(v155) o definir não manda",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "semEan || {}, dono(produto)));",
+   "para": "dono(produto)));"
+  },
+  {
+   "nome": "(v155) o clique do etiquetei",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);",
+   "para": ""
+  }
+ ]
+}
