@@ -178,6 +178,15 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
       fin = new Set(['402']); ok(sc.carrinhosEmUso({ pendentes: ['401'] }));
       assert.strictEqual('liberada' in GS.caixasDoPedido(arqC, '402').caixas.find((c) => c.lista === L6.id), false, 'a caixa sem peça posta não é marcada');
       fin = new Set(); }
+    /* (Codex #1249) o único pedido do carrinho finalizado, o 🔓 roda ANTES de qualquer leitura da lista dos carrinhos: não sobra caixa
+       a liberar, mas a soltura do checkout tem que ser gravada — o pedido reaberto não prende a caixa de novo */
+    { const L7 = ok(sc.criarLista({ pedidos: [ped('501', [{ sku: 'P1', qtd: 1 }])], pendentes: ['501'], carrinho: { numero: 6, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+      ok(sc.bipar({ id: L7.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: env('bip-c'), quem: 'ana', agora: agora() }));
+      ok(sc.colocar({ id: L7.id, sku: 'P1', caixa: 'CAR-6-01', envio: env('col-c'), quem: 'ana', agora: agora() }));
+      fin = new Set(['501']);
+      assert.deepStrictEqual(ok(sc.liberarCaixas({ numero: 6, pendentes: [], quem: 'ana', agora: agora() })).liberou, [], 'já livre: nada a liberar');
+      fin = new Set();
+      assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['501'] })).presas[6]), [], 'o 🔓 sem nada a liberar gravou a soltura: reaberto, não trava de novo'); }
     /* 40 dias depois, uma gravação qualquer: a lista com a 02 ocupada (o 302 nunca passou pelo checkout) fica — e a 02 segue travada */
     t += 40 * 86400000;
     ok(sc.criarLista({ pedidos: [ped('303', [{ sku: 'P1', qtd: 1 }])], pendentes: ['301', '302', '303'], quem: 'ana', agora: agora() }));

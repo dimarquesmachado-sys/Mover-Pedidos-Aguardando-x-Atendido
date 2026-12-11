@@ -247,6 +247,12 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": " || !fin.has(idDe(p)) || !(postosDoPedido(l, idDe(p)) > 0)) continue;",
    "para": " || !fin.has(idDe(p))) continue;"
+  },
+  {
+   "nome": "v7 (acerto #1249) o 🔓 sem nada a liberar não grava a soltura do checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (marcou && !gravar(d, agora))",
+   "para": "if (false && !gravar(d, agora))"
   }
  ]
 }
