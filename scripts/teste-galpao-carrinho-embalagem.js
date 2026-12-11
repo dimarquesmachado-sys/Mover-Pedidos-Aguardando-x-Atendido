@@ -130,8 +130,7 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
     const semFila = pend.filter((x) => x !== '106');
     assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), ['CAR-3-01>106'], 'sumiu sem checkout: segue travada');
     assert.deepStrictEqual(trav(ok(s.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'sem a lista dos finalizados: só a fila (como antes)');
-    fin = new Set(['106']);
-    assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'finalizado: solta');
+    /* (o finalizado solta — e de vez: o bloco do acerto, abaixo, com o pedido reaberto) */
     fin = null;
     assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'a lista dos finalizados que não leu: só a fila');
     fin = new Set();
@@ -142,6 +141,52 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
     assert.deepStrictEqual([r.liberou, trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3])], [[], ['CAR-3-01>106']], 'outro pedido na caixa: não solta');
     r = ok(s2.liberarCaixas({ numero: 3, confirmadas: [{ caixa: 'CAR-3-01', pedido: '106' }, { caixa: 'CAR-3-02', pedido: '102' }], pendentes: semFila, quem: 'bia', agora: agora() }));
     assert.deepStrictEqual([r.liberou.map((x) => x.caixa), trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3])], [['CAR-3-01'], []], 'o confirmado solta'); }
+
+  /* (Codex #1248, acerto) A CAIXA QUE O CHECKOUT ESVAZIOU FICA LIBERADA DE VEZ: a soltura fica gravada na lista — o pedido REABERTO no
+     checkout (sai dos finalizados, volta pra fila) não prende de novo a caixa. E a lista fechada com caixa OCUPADA não sai do arquivo
+     com o tempo (a de mais de 30 dias sem caixa ocupada, sai) */
+  { const arqC = path.join(tmp, 'c', 'galpao-separacao.json');
+    let fin = new Set();
+    const sc = GS.criar({ arquivo: arqC, estoque: e, ehDefeito: () => false, finalizados: () => fin });
+    const LC = ok(sc.criarLista({ pedidos: [ped('301', [{ sku: 'P1', qtd: 1 }]), ped('302', [{ sku: 'P2', qtd: 1 }])], pendentes: ['301', '302'], carrinho: { numero: 4, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(caixas(LC), ['301:CAR-4-01', '302:CAR-4-02']);
+    ok(sc.bipar({ id: LC.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: env('bip-c'), quem: 'ana', agora: agora() }));
+    ok(sc.colocar({ id: LC.id, sku: 'P1', caixa: 'CAR-4-01', envio: env('col-c'), quem: 'ana', agora: agora() }));
+    ok(sc.bipar({ id: LC.id, endereco: 'A-01-01-02', sku: 'P2', qtd: 1, envio: env('bip-c'), quem: 'ana', agora: agora() }));
+    assert.strictEqual(ok(sc.colocar({ id: LC.id, sku: 'P2', caixa: 'CAR-4-02', envio: env('col-c'), quem: 'ana', agora: agora() })).lista.estado, 'concluida', 'tudo posto: concluída');
+    assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['301', '302'] })).presas[4]), ['CAR-4-01>301', 'CAR-4-02>302']);
+    /* o 301 finalizado no checkout: a 01 solta — e fica gravado que foi o checkout */
+    fin = new Set(['301']);
+    assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['302'] })).presas[4]), ['CAR-4-02>302'], 'finalizado: a 01 solta');
+    const marca = (JSON.parse(fs.readFileSync(arqC, 'utf8')).listas[LC.id].liberadas || {})['CAR-4-01'] || {};
+    assert.deepStrictEqual([marca.checkout, marca.quem, typeof marca.em], [true, null, 'string'], 'a soltura pelo checkout fica gravada');
+    /* REABERTO no checkout (volta pra fila, sai dos finalizados): a 01 não volta a travar */
+    fin = new Set();
+    assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['301', '302'] })).presas[4]), ['CAR-4-02>302'], 'reaberto: a 01 não trava de novo');
+    /* a caixa que o checkout esvaziou e uma lista NOVA já usou (sem ninguém abrir a tela dos carrinhos no meio): o pedido de antes,
+       reaberto, não prende a caixa que agora é do outro */
+    { const L5 = ok(sc.criarLista({ pedidos: [ped('401', [{ sku: 'P1', qtd: 1 }])], pendentes: ['401'], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+      ok(sc.bipar({ id: L5.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: env('bip-c'), quem: 'ana', agora: agora() }));
+      ok(sc.colocar({ id: L5.id, sku: 'P1', caixa: 'CAR-5-01', envio: env('col-c'), quem: 'ana', agora: agora() }));
+      fin = new Set(['401']);
+      const L6 = ok(sc.criarLista({ pedidos: [ped('402', [{ sku: 'P1', qtd: 1 }])], pendentes: ['402'], carrinho: { numero: 5, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+      assert.deepStrictEqual(caixas(L6), ['402:CAR-5-01'], 'o 401 finalizado: a 01 vai pro 402');
+      fin = new Set();
+      ok(sc.encerrar({ id: L6.id, quem: 'ana', agora: agora() }));
+      assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['401', '402'] })).presas[5]), [], 'o 401 reaberto não prende a 01 de novo');
+      /* o 402 (nada posto na caixa) finalizado: não ganha a marca — o checkout não diz "já tirada da caixa" de uma caixa vazia */
+      fin = new Set(['402']); ok(sc.carrinhosEmUso({ pendentes: ['401'] }));
+      assert.strictEqual('liberada' in GS.caixasDoPedido(arqC, '402').caixas.find((c) => c.lista === L6.id), false, 'a caixa sem peça posta não é marcada');
+      fin = new Set(); }
+    /* 40 dias depois, uma gravação qualquer: a lista com a 02 ocupada (o 302 nunca passou pelo checkout) fica — e a 02 segue travada */
+    t += 40 * 86400000;
+    ok(sc.criarLista({ pedidos: [ped('303', [{ sku: 'P1', qtd: 1 }])], pendentes: ['301', '302', '303'], quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([LC.id in JSON.parse(fs.readFileSync(arqC, 'utf8')).listas, trav(ok(sc.carrinhosEmUso({ pendentes: ['301', '302', '303'] })).presas[4])], [true, ['CAR-4-02>302']],
+      'a de mais de 30 dias com caixa ocupada fica no arquivo (e trava)');
+    /* 🔓 a 02: nada mais ocupado — a próxima gravação tira a lista velha */
+    ok(sc.liberarCaixas({ numero: 4, confirmadas: [{ caixa: 'CAR-4-02', pedido: '302' }], pendentes: ['301', '302', '303'], quem: 'bia', agora: agora() }));
+    ok(sc.criarLista({ pedidos: [ped('304', [{ sku: 'P1', qtd: 1 }])], pendentes: ['301', '302', '303', '304'], quem: 'ana', agora: agora() }));
+    assert.strictEqual(LC.id in JSON.parse(fs.readFileSync(arqC, 'utf8')).listas, false, 'sem caixa ocupada: a de mais de 30 dias sai'); }
 
   /* ═══ B — as rotas ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 3, quem: 'diego' })); ok(CAR.salvar({ numero: 2, caixas: 2, quem: 'diego' }));
