@@ -1591,6 +1591,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const n = novas().length; t.el('fNovaPos').value = 'A-02-01-02'; t.clicar({ acao: 'cxnova-ok' }); await folga();
       assert.deepStrictEqual([novas().length, t.el('msgNova').textContent], [n, '⚠️ quantas caixas assim? (de 1 a 50)'], qtd + ': sem dizer quantas, não vai');
     }
+    /* (Codex #1231) o caso do dono: a diferente (10, com código) + a padrão (12) = 22, que não fecha em caixas de 12 — vai pro servidor
+       (não para no "não fecham caixas") e o 🔖 abre com 1 caixa nova; onde o produto NÃO é contado pelas caixas, as caixas inteiras valem */
+    itensK = [{ sku: 'DISCO-115', qtd: 10, fila: {}, lpn: ['CXM-000070'] }]; t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    def = () => ({ ok: false, com_codigo: true, na_posicao: 10, erro: 'x' });
+    { const nD = t.pedidos.filter((q) => q.caminho === '/localizacao-definir').length; await lanca(DISCO, true, '22'); await folga();
+      assert.deepStrictEqual([t.pedidos.filter((q) => q.caminho === '/localizacao-definir').length - nD, t.el('fNovaQtd').value, t.el('cxNova').innerHTML.includes('Você lançou <b>22</b> no total: faltam <b>1</b> caixa(s) de 12')],
+        [1, '1', true], '10 + 12 = 22: o 🔖 abre com 1 caixa nova — ' + t.el('msgQtd').textContent); }
+    itensK = [{ sku: 'DISCO-115', qtd: 24, fila: {} }]; t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    { const nD = t.pedidos.filter((q) => q.caminho === '/localizacao-definir').length; await lanca(DISCO, true, '22'); await folga();
+      assert.deepStrictEqual([t.pedidos.filter((q) => q.caminho === '/localizacao-definir').length - nD, t.el('cxNova').innerHTML, t.el('msgQtd').textContent.startsWith('⚠️ 22 peças não fecham caixas de 12')], [0, '', true], 'sem as caixas com código: as caixas inteiras valem'); }
+    itensK = [{ sku: 'DISCO-115', qtd: 12, fila: {}, lpn: ['CXM-000070'] }]; t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
     def = () => ({ ok: false, com_codigo: true, na_posicao: 12, erro: 'A-02-01-02 tem 1 caixa(s) com código deste produto (CXM-000070) — conte pelas caixas, no 🔖 Caixas com código (ou 0, se não tem mais nada dele aqui)' });
     await lanca(DISCO, true, '36'); await folga();
     /* cadastrar: igual à padrão, mas aqui é contado pelas caixas com código — vai (não é recusada como "a caixa padrão") */

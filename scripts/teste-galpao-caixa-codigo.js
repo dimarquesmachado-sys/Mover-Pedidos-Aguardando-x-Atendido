@@ -78,6 +78,9 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     r = nada(() => e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 40, quem: 'ana', agora: agora() }), 'contar com peças');
     assert.deepStrictEqual(r, { ok: false, com_codigo: true, na_posicao: 32, erro: 'A-01-01-01 tem 2 caixa(s) com código deste produto (CXM-000001, CXM-000002) — conte pelas caixas, no 🔖 Caixas com código (ou 0, se não tem mais nada dele aqui)' });
     assert.strictEqual(nada(() => e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 32, master: true, por_caixa: 16, medida: M1, quem: 'ana', agora: agora() }), 'nem com o Sim').com_codigo, true);
+    /* (Codex #1231) o total que junta caixas de tamanhos diferentes (32 nas com código + uma de 12 = 44, que não fecha em caixas de 12): a recusa
+       é a das caixas com código (a que leva ao 🔖 com as peças que já têm código), não a das caixas inteiras */
+    assert.deepStrictEqual((({ com_codigo, na_posicao }) => [com_codigo, na_posicao])(nada(() => e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 44, master: true, por_caixa: 12, medida: M1, quem: 'ana', agora: agora() }), '44 em caixas de 12')), [true, 32]);
     assert.deepStrictEqual(nada(() => e.mover({ de: 'A-01-01-01', para: 'B-01-01-01', sku: 'P1', qtd: 12, quem: 'ana', agora: agora() }), 'mover parte'),
       { ok: false, erro: 'em A-01-01-01 estão as caixas com código deste produto (CXM-000001, CXM-000002) — mude cada uma de lugar no 🔖 Caixas com código, ou mova todas de uma vez' });
     assert.deepStrictEqual(nada(() => e.guardar({ endereco: 'A-01-01-01', sku: 'P1', qtd: 5, envio: 'entrada-001', nota: '77', quem: 'ana', agora: agora() }), 'a entrada'),

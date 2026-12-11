@@ -1662,7 +1662,10 @@ async function lancar(){
   if (!/^\d{1,6}$/.test(v)) { msg('msgQtd', '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
   const p = escolhido, qtd = Number(v), cod = atual.endereco.codigo, vez = vezTela;
   const master = qtd > 0 ? respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd')) : undefined; if (master === null) return;   /* 05/12 (passo 3b): obrigatória com peça */
-  const pc = master ? porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
+  /* (Codex #1231) onde o produto é contado pelas caixas com código, o total junta caixas de tamanhos diferentes (a diferente de 10 + a padrão
+     de 12 = 22): não precisa fechar em caixas inteiras — o servidor recusa e o 🔖 abre com as caixas novas (ver definir) */
+  const comCod = atual.itens.some((x) => mesmoDono(x, p) && String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && Array.isArray(x.lpn) && x.lpn.length > 0);
+  const pc = master ? porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
   if (master && !(pc && md)) return;
   const vai = () => umEnvio(async () => {
     const a = await acimaDoBling(p, qtd, cod);

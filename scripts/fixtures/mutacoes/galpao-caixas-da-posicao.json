@@ -5,7 +5,8 @@
   "scripts/teste-galpao-caixa-nova.js",
   "scripts/teste-galpao-inventario.js",
   "scripts/teste-galpao-caixa-medida.js",
-  "scripts/teste-galpao-caixa-codigo.js"
+  "scripts/teste-galpao-caixa-codigo.js",
+  "scripts/teste-galpao-caixa-master.js"
  ],
  "mutacoes": [
   {
@@ -433,6 +434,30 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "com_codigo: true, na_posicao: jaTem.qtd, erro: endereco + ' tem '",
    "para": "com_codigo: true, erro: endereco + ' tem '"
+  },
+  {
+   "nome": "(Codex #1231) onde é contado pelas caixas, o total ainda tem que fechar em caixas inteiras",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd, $('msgQtd'))",
+   "para": "porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd'))"
+  },
+  {
+   "nome": "(Codex #1231) o produto sem caixa com código também pula as caixas inteiras",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && Array.isArray(x.lpn) && x.lpn.length > 0);",
+   "para": "String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase());"
+  },
+  {
+   "nome": "(Codex #1231) as caixas inteiras antes das com código (a recusa que leva ao 🔖 não chega)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const cx = o[LPN] || null, jaTem = d.itens[endereco] && d.itens[endereco][k];",
+   "para": "    if (pc && q % pc) return { ok: false, erro: q + ' peças não fecham caixas de ' + pc };\n    const cx = o[LPN] || null, jaTem = d.itens[endereco] && d.itens[endereco][k];"
+  },
+  {
+   "nome": "(Codex #1231) as caixas inteiras somem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc && q % pc) return { ok: false, erro: q + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(q / pc) + ' caixa(s) e ' + (q % pc) + ' a mais) — quantidade inválida pra 📦 caixa master fechada: confira, ou conte sem a marca' };\n",
+   "para": ""
   }
  ]
 }
