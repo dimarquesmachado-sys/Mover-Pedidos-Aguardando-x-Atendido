@@ -678,7 +678,7 @@ function canvasFalso(W, H) {
           assert.strictEqual(AREA, '🏭 Gestão de Estoque (WMS)');
           assert.ok(!h.includes('{{AREA}}') && h.includes('<title>' + TIT[0] + ' · ' + AREA + ' · ' + mk.NOME + '</title>'), pasta + ' ' + nome + ': o <title> com o nome da tela e o da área: ' + (/<title>[^<]*<\/title>/.exec(h) || [''])[0]);
           /* 02/12 — a versão do WMS entra entre o nome da área e o da tela (scripts/teste-galpao-versao.js cobra o resto) */
-          assert.ok(topo.split('<span class="wms">' + AREA + '</span><span class="wms-versao" title="Versão do WMS que está no ar: número · dia e hora em que foi feita">' + A.VERSAO_TEXTO + '</span>' + TIT[1]).length === 2 && (h.match(/class="wms"/g) || []).length === 1, pasta + ' ' + nome + ': o nome da área em cima do nome da tela, uma vez');
+          assert.ok(topo.split('<span class="wms">' + AREA + '</span><span class="wms-versao" title="Versão do WMS que está no ar: o dia e a hora em que ela subiu">' + A.VERSAO_TEXTO + '</span>' + TIT[1]).length === 2 && (h.match(/class="wms"/g) || []).length === 1, pasta + ' ' + nome + ': o nome da área em cima do nome da tela, uma vez');
           assert.ok(h.includes('.top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}'), pasta + ' ' + nome + ': o nome da área sem o estilo dele');
           assert.ok(!/<h1>[^<]*Localização/.test(h) && !/<title>[^<]*Localização/.test(h), pasta + ' ' + nome + ': o nome antigo da tela no título'); }
         /* 01/12 (11) — CELULAR: O TÍTULO NUMA LINHA SÓ. O dono, com o print do celular: "esse gestão de estoque wms

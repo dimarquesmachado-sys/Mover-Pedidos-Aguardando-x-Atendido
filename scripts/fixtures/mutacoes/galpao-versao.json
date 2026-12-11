@@ -2,7 +2,8 @@
  "origem": "02/12/2026 — o dono: \"começa a colocar número de versão no WMS, aí não tem mais susto, e dá pra acompanhar data, hora e número da última versão\".",
  "_nota": "atalhos-galpao.js (VERSAO_WMS, porArea, o selo) e scripts/galpao-versao-marca.js (a impressão digital dos arquivos do WMS). Mutação em arquivo do WMS muda a marca — o teste pega também por aí",
  "testes": [
-  "scripts/teste-galpao-versao.js"
+  "scripts/teste-galpao-versao.js",
+  "scripts/teste-versao-automatica.js"
  ],
  "mutacoes": [
   {
@@ -14,8 +15,8 @@
   {
    "nome": "v2 o texto da versão sem a data",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "const VERSAO_TEXTO = 'v' + VERSAO_WMS.numero + ' · ' + VERSAO_WMS.quando;",
-   "para": "const VERSAO_TEXTO = 'v' + VERSAO_WMS.numero;"
+   "de": "const VERSAO_TEXTO = 'versão ' + VERSAO_WMS.texto;",
+   "para": "const VERSAO_TEXTO = 'versão';"
   },
   {
    "nome": "v3 no celular a lista do opções sem a versão",
@@ -24,56 +25,56 @@
    "para": "'</div></details>'"
   },
   {
-   "nome": "v4 a marca conta a linha da própria versão (nunca fecharia)",
-   "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "    if (a === 'lib/checkout/painel/atalhos-galpao.js') t = t.replace(LINHA_DA_VERSAO, '');\n",
-   "para": ""
+   "nome": "v4 a versão guardada no código (subida à mão — 11/12: a automática)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "const VERSAO_WMS = require('../../galpao-versao').versao();",
+   "para": "const VERSAO_WMS = { marca: 'ffffffffffff', id: 'ffffffffffff', quando: '2026-12-11T00:00:00.000Z', texto: '11/12 00:00', arquivos: [] };"
   },
   {
    "nome": "v5 a marca muda com fim de linha do Windows",
-   "arquivo": "scripts/galpao-versao-marca.js",
-   "de": ".replace(/\\r\\n/g, '\\n');",
-   "para": ";"
+   "arquivo": "lib/versao-automatica.js",
+   "de": "fs.readFileSync(p, 'utf8').replace(/\\r\\n/g, '\\n')",
+   "para": "fs.readFileSync(p, 'utf8')"
   },
   {
    "nome": "v6 a marca não olha as rotas do WMS",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "/^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\\.js$/",
    "para": "/^(galpao-.*)\\.js$/"
   },
   {
    "nome": "v7 a marca não olha o que guarda a contagem (lib/galpao-*)",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "  ['lib', /^galpao-.*\\.js$/],\n",
    "para": ""
   },
   {
    "nome": "v8 a marca não olha a tela do Mapeamento",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "/^(localizacao|enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos|guardar|configuracoes-galpao)\\.html$|",
    "para": "/^(enderecos|galpao-aprovar|planta-galpao|separar|caixa-pendente|logins-abertos|guardar|configuracoes-galpao)\\.html$|"
   },
   {
    "nome": "v9 a marca não leva o nome do arquivo (trocar conteúdo entre dois passaria)",
-   "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "h.update(a + '\\n' + t + '\\n');",
-   "para": "h.update(t + '\\n');"
+   "arquivo": "lib/versao-automatica.js",
+   "de": "h.update(a + '\\n' + fs.readFileSync",
+   "para": "h.update(fs.readFileSync"
   },
   {
    "nome": "v10 a marca olha arquivo de fora do WMS",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "/^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\\.js$/",
    "para": "/\\.js$/"
   },
   {
    "nome": "v11 a ordem dos arquivos depende do disco",
-   "arquivo": "scripts/galpao-versao-marca.js",
-   "de": "path.join(raiz || RAIZ, pasta)).sort())",
-   "para": "path.join(raiz || RAIZ, pasta)).reverse())"
+   "arquivo": "lib/versao-automatica.js",
+   "de": ".sort()) if (regra.test(f))",
+   "para": ".reverse()) if (regra.test(f))"
   },
   {
    "nome": "v12 a marca não olha a tela de separar",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "|planta-galpao|separar|caixa-pendente|logins-abertos|guardar|configuracoes-galpao)\\.html$|",
    "para": "|planta-galpao|caixa-pendente|logins-abertos|guardar|configuracoes-galpao)\\.html$|"
   }

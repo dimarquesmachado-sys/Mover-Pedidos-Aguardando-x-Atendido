@@ -19,10 +19,10 @@
    "para": "      json(res, 200, { ok: true });"
   },
   {
-   "nome": "v3 a identidade sem a marca dos arquivos",
+   "nome": "v3 a identidade sem a marca dos arquivos (a hora: reiniciar recarregaria todo mundo)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "function versaoId() { return VERSAO_WMS.numero + '-' + VERSAO_WMS.marca; }",
-   "para": "function versaoId() { return String(VERSAO_WMS.numero); }"
+   "de": "function versaoId() { return VERSAO_WMS.id; }",
+   "para": "function versaoId() { return VERSAO_WMS.texto; }"
   },
   {
    "nome": "v4 recarrega com a tela ocupada",

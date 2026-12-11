@@ -1,0 +1,62 @@
+{
+ "origem": "11/12/2026 — a versão automática (lib/versao-automatica.js): o padrão de versão das telas do repositório",
+ "testes": [
+  "scripts/teste-versao-automatica.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a hora não é a do arquivo mais novo",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "    if (m > mais) mais = m;\n",
+   "para": ""
+  },
+  {
+   "nome": "não guarda (recalcula a cada pedido)",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "if (!(o && o.recalcular === true) && guardadas.has(chave)) return guardadas.get(chave);",
+   "para": "if (false) return guardadas.get(chave);"
+  },
+  {
+   "nome": "o recalcular não recalcula",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "if (!(o && o.recalcular === true) && guardadas.has(chave))",
+   "para": "if (guardadas.has(chave))"
+  },
+  {
+   "nome": "versão de nada passa",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "  if (!lista.length) throw new Error('versao-automatica: nenhum arquivo na conta');\n",
+   "para": ""
+  },
+  {
+   "nome": "os avulsos repetem",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "  for (const a of o.arquivos || []) if (r.indexOf(a) < 0) r.push(a);",
+   "para": "  for (const a of o.arquivos || []) r.push(a);"
+  },
+  {
+   "nome": "a hora fora de Brasília",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "timeZone: 'America/Sao_Paulo', ",
+   "para": "timeZone: 'UTC', "
+  },
+  {
+   "nome": "a hora em 12 h",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "hourCycle: 'h23' ",
+   "para": "hourCycle: 'h12' "
+  },
+  {
+   "nome": "o nome casa pelo caminho (não pelo nome)",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "if (regra.test(f)) r.push(pasta + '/' + f);",
+   "para": "if (regra.test(pasta + '/' + f)) r.push(pasta + '/' + f);"
+  },
+  {
+   "nome": "a data do disco zerada vira a hora",
+   "arquivo": "lib/versao-automatica.js",
+   "de": "const ms = mais >= DESDE ? mais : Date.now();",
+   "para": "const ms = mais;"
+  }
+ ]
+}
