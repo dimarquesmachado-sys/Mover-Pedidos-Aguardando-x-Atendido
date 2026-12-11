@@ -105,6 +105,8 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   `lib/checkout/versao-checkout.js` — o `VERSAO` do servidor e o `UI_BUILD` do painel; arquivo novo que o painel lê entra em
   `PAINEL` (o `scripts/teste-versao-checkout.js` acusa). O `painel-marca.js` das empresas não tem mais versão.
 - PRs do WMS podem ficar abertos juntos: não brigam mais pela linha da versão.
+- O ponto (`ponto/index.js`): o back é a hora dos `ponto/*.js`; o front, a das telas (`public/ponto/*.html`) — o servidor põe
+  no lugar de `{{VERSAO_FRONT}}` ao servir a tela (o `scripts/teste-ponto-versao.js` acusa número escrito à mão).
 
 **Medidas do galpão pra etiqueta (o dono — 02/12/2026)**
 - "a bandeja, a altura das estantes, elas tem 3cm de altura" → a etiqueta da bandeja tem no máximo **3 cm de altura**
