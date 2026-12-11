@@ -177,8 +177,8 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     delete require.cache[require.resolve('../lib/checkout/painel/cadastro-pendente-galpao')];
     const P = require('../lib/checkout/painel/cadastro-pendente-galpao');
     const esperar = () => new Promise((ok) => setImmediate(ok));
-    const ch = P.chave('a-01-01-01', 'g1', 'good');
-    assert.strictEqual(ch, 'A-01-01-01|G1|good');
+    const ch = P.chave('g1', 'good');
+    assert.strictEqual(ch, 'G1|good', '(Codex #1244) a chave é o produto e a dona — não a posição aberta (o destino pode ser outro)');
     const p0 = P.abrir(ch, () => { throw new Error('sem guardado: não consulta'); });
     assert.ok(/^cx[a-z0-9]{8,}$/.test(p0) && chamadas.length === 0, 'sem envio guardado: um novo, sem consultar');
     /* ANTES de ir, fica guardado — fechar e abrir de novo usa o MESMO */
@@ -217,9 +217,9 @@ const M1 = { l: 10, a: 39, p: 29.5 };
       [true, true, true, false, true, false, false, true, true], '(Codex #1244) o 5xx não sabe se o de antes gravou: incerto');
     /* a tela abriu: confere os guardados — o feito sai (avisa), o pela metade e o que não chegou ficam (avisam — Codex #1244: o nenhum
        é o mesmo envio), o feito sem a fila fica (avisa), o desfeito sai (avisa), o em andamento fica calado */
-    const outra = P.chave('B-01-01-01', 'G2', '');
-    for (const [pid, chv, est, x] of [['cxfeito0001', ch, 'feito'], ['cxnada00001', outra, 'nenhum'], ['cxmeio00001', P.chave('C', 'X', ''), 'pendente'], ['cxandando01', P.chave('D', 'Y', ''), 'andamento'],
-      ['cxsemfila01', P.chave('E', 'Z', ''), 'feito', { fila_erro: 'x' }], ['cxdesfez001', P.chave('F', 'W', ''), 'desfeita']]) {
+    const outra = P.chave('G2', '');
+    for (const [pid, chv, est, x] of [['cxfeito0001', ch, 'feito'], ['cxnada00001', outra, 'nenhum'], ['cxmeio00001', P.chave('X', ''), 'pendente'], ['cxandando01', P.chave('Y', ''), 'andamento'],
+      ['cxsemfila01', P.chave('Z', ''), 'feito', { fila_erro: 'x' }], ['cxdesfez001', P.chave('W', ''), 'desfeita']]) {
       P.antes({ pedido: pid, chave: chv, rotulo: pid }); respostas[pid] = Object.assign({ ok: true, estado: est, nova: 'CXM-000010' }, x || {});
     }
     const avisos = []; await P.conferirTodos((t, tipo) => avisos.push([tipo, t]));
@@ -230,7 +230,7 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     /* guardado vence em DIAS dias; a mesma chave fica só com o envio mais novo */
     const l = JSON.parse(loja.cxm_pendentes); l.find((x) => x.pedido === 'cxandando01').em = Date.now() - (P.DIAS + 1) * 864e5; loja.cxm_pendentes = JSON.stringify(l);
     assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxmeio00001', 'cxnada00001', 'cxsemfila01'], 'o de mais de DIAS dias sai');
-    P.antes({ pedido: 'cxnovo00001', chave: P.chave('C', 'X', ''), rotulo: 'x' });
+    P.antes({ pedido: 'cxnovo00001', chave: P.chave('X', ''), rotulo: 'x' });
     assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxnada00001', 'cxnovo00001', 'cxsemfila01'], 'a mesma chave: só o envio mais novo');
     for (const pid of ['cxnovo00001', 'cxnada00001', 'cxsemfila01']) P.fim(pid);
     assert.deepStrictEqual(P.lista(), []);
@@ -238,29 +238,67 @@ const M1 = { l: 10, a: 39, p: 29.5 };
        armazenamento — a outra tela não pergunta por ele (perguntaria à empresa errada, ouviria "desfeita" e largaria um envio gravado)
        nem mexe nele */
     global.MOD = '/girassol-backup-offline';
-    P.antes({ pedido: 'cxgira00001', chave: P.chave('A-01-01-01', 'G1', ''), rotulo: 'G1 em A-01-01-01', campos: { pecas: 2 } });
+    P.antes({ pedido: 'cxgira00001', chave: P.chave('G1', ''), rotulo: 'G1 em A-01-01-01', campos: { pecas: 2 } });
     respostas.cxgira00001 = { ok: true, estado: 'desfeita', nova: 'CXM-000012' };
     global.MOD = '/good-checkout-offline';
     const nAntes = chamadas.length; let avGood = []; await P.conferirTodos((t) => avGood.push(t));
-    const pGood = P.abrir(P.chave('A-01-01-01', 'G1', ''), () => { throw new Error('a GOOD não pergunta pelo envio da Girassol'); });
-    P.antes({ pedido: 'cxgood00001', chave: P.chave('A-01-01-01', 'G1', ''), rotulo: 'G1 (GOOD)' });
+    const pGood = P.abrir(P.chave('G1', ''), () => { throw new Error('a GOOD não pergunta pelo envio da Girassol'); });
+    P.antes({ pedido: 'cxgood00001', chave: P.chave('G1', ''), rotulo: 'G1 (GOOD)' });
     assert.deepStrictEqual([chamadas.length - nAntes, avGood, pGood !== 'cxgira00001', P.lista().map((x) => x.pedido)], [0, [], true, ['cxgood00001']], 'a tela da GOOD: nem pergunta nem larga o da Girassol');
     global.MOD = '/girassol-backup-offline';
     assert.deepStrictEqual(P.lista().map((x) => [x.pedido, x.mod]), [['cxgira00001', '/girassol-backup-offline']], 'a da Girassol continua com o dela (a mesma chave da GOOD não apagou)');
     respostas.cxgira00001 = { ok: true, estado: 'pendente', nova: 'CXM-000012' };
-    assert.strictEqual(P.abrir(P.chave('A-01-01-01', 'G1', ''), () => {}), 'cxgira00001', 'de volta na Girassol: o mesmo envio');
+    assert.strictEqual(P.abrir(P.chave('G1', ''), () => {}), 'cxgira00001', 'de volta na Girassol: o mesmo envio');
     P.fim('cxgira00001'); global.MOD = '/good-checkout-offline'; P.fim('cxgood00001'); delete global.MOD;
     /* (Codex #1244) o armazenamento que NÃO grava (cheio) e tinha uma lista de antes: vale a memória da tela, nunca a de antes */
     loja.cxm_pendentes = '[]'; global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
-    P.antes({ pedido: 'cxcheio0001', chave: P.chave('B', 'Z', ''), rotulo: 'Z em B' });
+    P.antes({ pedido: 'cxcheio0001', chave: P.chave('Z', ''), rotulo: 'Z em B' });
     respostas.cxcheio0001 = { ok: true, estado: 'andamento' };
-    assert.deepStrictEqual([P.lista().map((x) => x.pedido), P.abrir(P.chave('B', 'Z', ''), () => {})], [['cxcheio0001'], 'cxcheio0001'], 'o armazenamento cheio: o envio da memória, o mesmo ao abrir de novo');
+    assert.deepStrictEqual([P.lista().map((x) => x.pedido), P.abrir(P.chave('Z', ''), () => {})], [['cxcheio0001'], 'cxcheio0001'], 'o armazenamento cheio: o envio da memória, o mesmo ao abrir de novo');
     global.localStorage.setItem = (k, v) => { loja[k] = String(v); };
     P.fim('cxcheio0001');
     assert.deepStrictEqual([P.lista(), JSON.parse(loja.cxm_pendentes)], [[], []], 'gravou de novo');
     loja.cxm_pendentes = JSON.stringify([{ pedido: 'cxoutraaba1', chave: 'X|Y|', mod: '', rotulo: 'x', em: Date.now() }]);   /* (outra aba gravou) */
     assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxoutraaba1'], 'gravou de novo: o armazenamento volta a valer (o que outra aba gravou aparece)');
     P.fim('cxoutraaba1');
+    /* (Codex #1247) o envio guardado com a chave ANTIGA (a posição aberta|produto|dona, sem `v`): vira a nova — abrir o produto acha ele (e
+       pergunta antes); mandado de novo, fica um só, na chave nova (a nova não vira outra coisa ao ler de novo) */
+    loja.cxm_pendentes = JSON.stringify([{ pedido: 'cxantigo001', chave: 'C-01-01-01|G1|good', mod: '', rotulo: 'G1 em A-01-01-01', empresa: 'good', campos: { pecas: 4, pos: 'A-01-01-01' }, em: Date.now() }]);
+    respostas.cxantigo001 = { ok: true, estado: 'nenhum' };
+    assert.deepStrictEqual([P.lista().map((x) => x.chave), P.abrir(P.chave('G1', 'good'), (o) => { visto = o; })], [['G1|good'], 'cxantigo001'], 'a chave antiga: o MESMO envio');
+    await esperar(); await esperar();
+    assert.deepStrictEqual([visto.pedido, visto.campos], ['cxantigo001', { pecas: 4, pos: 'A-01-01-01' }], 'a chave antiga: consultou, o quadro como era');
+    P.antes({ pedido: 'cxantigo001', chave: P.chave('G1', 'good'), rotulo: 'G1 em A-01-01-01', empresa: 'good', campos: { pecas: 4, pos: 'A-01-01-01' } });
+    assert.deepStrictEqual([JSON.parse(loja.cxm_pendentes).map((x) => [x.pedido, x.chave]), P.abrir(P.chave('G1', 'good'), () => {})], [[['cxantigo001', 'G1|good']], 'cxantigo001'], 'mandado de novo: um só, na chave nova — e achado de novo');
+    P.fim('cxantigo001');
+    /* (Codex #1247) dois envios antigos do MESMO produto em posições diferentes: continuam dois — mandar o mais novo não descarta o mais velho */
+    loja.cxm_pendentes = JSON.stringify([
+      { pedido: 'cxvelho0001', chave: 'A-01-01-01|G2|good', mod: '', rotulo: 'G2 em A', empresa: 'good', campos: { pos: 'A-01-01-01' }, em: Date.now() - 1000 },
+      { pedido: 'cxnovo00001', chave: 'B-01-01-01|G2|good', mod: '', rotulo: 'G2 em B', empresa: 'good', campos: { pos: 'B-01-01-01' }, em: Date.now() }]);
+    respostas.cxnovo00001 = { ok: true, estado: 'andamento' };
+    P.antes({ pedido: 'cxnovo00001', chave: P.chave('G2', 'good'), rotulo: 'G2 em B', empresa: 'good', campos: { pos: 'B-01-01-01' } });
+    assert.deepStrictEqual([P.lista().map((x) => x.pedido), P.abrir(P.chave('G2', 'good'), () => {})], [['cxvelho0001', 'cxnovo00001'], 'cxnovo00001'], 'dois envios antigos do mesmo produto: o mais velho segue guardado');
+    P.fim('cxnovo00001');
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxvelho0001'], 'resolvido o novo, o velho continua achável');
+    P.fim('cxvelho0001');
+    /* (Codex #1247) o envio com as caixas sem código de lá (converter): vai como ERA — o quadro volta como estava em toda resposta que segue
+       com o mesmo envio, o rótulo diz as de lá (o quadro aberto em outra posição não mostra elas) e o converter guardado vale pro MESMO destino */
+    const CV = { caixas: 2, pecas: 3, medida: M1 };
+    P.antes({ pedido: 'cxconv00001', chave: P.chave('G3', ''), rotulo: 'G3 em A-02-01-02', campos: { pecas: 4, quantas: 1, pos: 'A-02-01-02', converter: CV } });
+    assert.deepStrictEqual([P.conversao('cxconv00001', 'a-02-01-02'), P.conversao('cxconv00001', 'B-01-01-01'), P.conversao('cxoutro0001', 'A-02-01-02')], [CV, null, null], 'o converter guardado: só pro mesmo destino');
+    for (const [est, x] of [['pendente'], ['nenhum'], ['andamento'], ['sem resposta', new Error('sem rede')]]) {
+      respostas.cxconv00001 = x || { ok: true, estado: est };
+      visto = null; P.abrir(P.chave('G3', ''), (o) => { visto = o; }); await esperar(); await esperar();
+      assert.deepStrictEqual([visto.pedido, visto.campos && visto.campos.converter, /\(G3 em A-02-01-02, com as 2 caixas sem código de lá\)/.test(visto.texto)], ['cxconv00001', CV, true], est + ': o quadro como era — ' + visto.texto);
+    }
+    P.fim('cxconv00001');
+    { const els = {}, v = (id) => (els[id] ? els[id].value : undefined);
+      global.document = { getElementById: (id) => (els[id] = els[id] || { value: '' }) }; global.MedidaCaixa = { preencher() {} };
+      P.preencher({ pecas: 4, pos: 'A-02-01-02', converter: CV }, 'C-01-01-01');
+      const r1 = [v('fNovaPos'), v('fNovaPecas'), v('fConvN')];
+      P.preencher({ pecas: 4, pos: 'A-02-01-02', converter: CV }, 'a-02-01-02');
+      assert.deepStrictEqual([r1, [v('fConvN'), v('fConvP')]], [['A-02-01-02', '4', undefined], ['2', '3']], 'as de lá vão pros campos das daqui só no quadro aberto LÁ (em outra posição, são de outras caixas)');
+      delete global.document; delete global.MedidaCaixa; }
     delete global.localStorage; delete global.api; }
 
   _fim = true;
