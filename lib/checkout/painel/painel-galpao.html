@@ -1235,7 +1235,7 @@ async function checarCancMkt(){
       const jaDevolvi = _cmBotao('resolverCancMkt', id, num, 'devolvida', '✓ já gerei a devolução', true, 'só se a NF de devolução já foi emitida no Bling: move o pedido pra Cancelado');
       let oque, botoes;
       if(t.acao === 'sem_nf'){ oque = 'sem nota fiscal — é só <b>cancelar o pedido</b> no Bling'; botoes = ''; }
-      else if(t.acao === 'cancelar'){ oque = '<b>CANCELAR a nota</b> no Bling (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — até 24 h ainda cancela) e depois tocar aqui'; botoes = jaCancelei; }
+      else if(t.acao === 'cancelar'){ oque = '<b>CANCELAR a nota</b> no Bling (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — até 24 h ainda cancela) e depois tocar aqui'; botoes = _cmBotao('cancelarNFCancMkt', id, num, nf, '🚫 Cancelar NF (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: cancela a nota no Bling e move o pedido pra Cancelado (painel-cancelar-nf.js)') + ' ' + jaCancelei; }
       else if(t.acao === 'devolucao'){ oque = 'gerar a <b>NF de DEVOLUÇÃO</b> (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — passou das 24 h do cancelamento)';
         botoes = _cmBotao('gerarDevolucaoCancMkt', id, num, nf, '🧾 Gerar devolução (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: gera e emite a devolução, e move o pedido pra Cancelado') + ' ' + jaDevolvi + ' ' + jaCancelei; }
       else { oque = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; botoes = jaCancelei + ' ' + jaDevolvi; }
@@ -1346,7 +1346,7 @@ async function checarCancBling(){
       const bDevolvi = _cmBotao('resolverCancBling', pid, num, 'devolvida', '✓ já gerei a devolução', true, 'só se a NF de devolução já foi emitida no Bling: tira o pedido deste aviso');
       const bGerar = _cmBotao('gerarDevolucaoCancBling', pid, num, nf, '🧾 Gerar devolução (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: gera e emite a devolução');
       let fazer, bts;
-      if(t.acao === 'cancelar'){ fazer = '<b>CANCELAR a nota</b> no Bling (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — até 24 h ainda cancela) e depois tocar aqui'; bts = bCancelei; }
+      if(t.acao === 'cancelar'){ fazer = '<b>CANCELAR a nota</b> no Bling (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — até 24 h ainda cancela) e depois tocar aqui'; bts = _cmBotao('cancelarNFCancBling', pid, num, nf, '🚫 Cancelar NF (Toolbox)', false, 'no computador, com a Toolbox e o Bling aberto: cancela a nota no Bling e tira o pedido deste aviso (painel-cancelar-nf.js)') + ' ' + bCancelei; }
       else if(t.acao === 'devolucao'){ fazer = 'gerar a <b>NF de DEVOLUÇÃO</b> (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — passou das 24 h do cancelamento)'; bts = bGerar + ' ' + bDevolvi + ' ' + bCancelei; }
       else { fazer = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; bts = bCancelei + ' ' + bDevolvi; }
       const quemConfere = _cbDe[pid].confere === 'admin' ? ' <span style="opacity:.85">— antes de devolver, confira no ' + loja + ' que a venda foi cancelada <b>sem envio</b></span>' : '';

@@ -103,6 +103,8 @@ const PAINEL_TRAVA_SEPARACAO = "lib/checkout/painel/painel-trava-separacao.js";
 const PAINEL_EAN_BLING = "lib/checkout/painel/painel-ean-bling.js";
 // 08/12: a caixa do 🛒 carrinho do pedido (passo 7d do WMS) — painel-galpao.js põe junto do trecho da separação, idem
 const PAINEL_CARRINHO_CAIXA = "lib/checkout/painel/painel-carrinho-caixa.js";
+// 11/12: o 🚫 Cancelar NF pela Toolbox (os avisos de venda cancelada) — painel-galpao.js põe junto do trecho da separação, idem
+const PAINEL_CANCELAR_NF = "lib/checkout/painel/painel-cancelar-nf.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -119,14 +121,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -190,6 +192,10 @@ export default [
   { // 08/12: a caixa do 🛒 carrinho usa o que o painel declara (a chave do WMS, a chamada, o pedido aberto e o escape)
     files: [PAINEL_CARRINHO_CAIXA],
     languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly" } }
+  },
+  { // 11/12: o 🚫 Cancelar NF usa o que o painel declara (o admin, o aviso, as travas e as chamadas dos dois avisos de cancelados)
+    files: [PAINEL_CANCELAR_NF],
+    languageOptions: { globals: { souAdmin: "readonly", toast: "readonly", _cmFazendo: "readonly", _cbConferi: "readonly", _cbPedir: "readonly", _cbNotaML: "readonly", _cbOcorrenciaBling: "readonly", _cmResolver: "readonly", carregarLista: "readonly", checarCancBling: "readonly", checarCancMkt: "readonly" } }
   },
   { // a seleção padrão vem do checkout; no mapeamento o botão sempre passa o próprio produto
     files: [ETIQUETA_PRODUTO],

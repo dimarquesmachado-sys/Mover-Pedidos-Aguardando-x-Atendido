@@ -83,7 +83,9 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
     const dia = new Date(Date.now() - (18.9 + 24) * 3600e3).toISOString().slice(0, 10);
     assert.ok(n2.el.innerHTML.includes('href="https://www.bling.com.br/vendas.php?tb_busca=125573#list"') && n2.el.innerHTML.includes('href="https://www.bling.com.br/notas.fiscais.php?tb_busca=131189&tb_desde=' + dia + '#list"'), n2.el.innerHTML); }
   assert.ok(linhas[0].includes('Mercado Livre <a href="https://vendedores.mercadolivre.com.br/vendas/2000019794674158/detalhe"') && linhas[0].includes('<b>CANCELAR a nota</b> no Bling (emitida há 18,9 h'));
-  assert.deepStrictEqual((linhas[0].match(/onclick="[^"]+"/g) || []), ['onclick="resolverCancBling(\'27521125832\',\'125573\',\'cancelada\')"']);
+  /* 11/12: e o 🚫 Cancelar NF pela Toolbox (painel-cancelar-nf.js) antes do "já cancelei" */
+  assert.deepStrictEqual((linhas[0].match(/onclick="[^"]+"/g) || []), ['onclick="cancelarNFCancBling(\'27521125832\',\'125573\',\'131189\')"', 'onclick="resolverCancBling(\'27521125832\',\'125573\',\'cancelada\')"']);
+  assert.ok(linhas[0].includes('>🚫 Cancelar NF (Toolbox)</button>') && !linhas[1].includes('cancelarNF') && !linhas[2].includes('cancelarNF') && !linhas[3].includes('cancelarNF'), 'o 🚫 só no de cancelar (até 24 h)');
   /* devolução (passou das 24 h): gerar, já gerei, já cancelei */
   assert.ok(linhas[1].includes('<b>NF de DEVOLUÇÃO</b> (emitida há 2 dias') && linhas[1].includes('confira no Mercado Livre que a venda foi cancelada <b>sem envio</b>'));
   assert.deepStrictEqual((linhas[1].match(/onclick="[^"]+"/g) || []), ['onclick="gerarDevolucaoCancBling(\'22\',\'2002\',\'131099\')"', 'onclick="resolverCancBling(\'22\',\'2002\',\'devolvida\')"', 'onclick="resolverCancBling(\'22\',\'2002\',\'cancelada\')"']);

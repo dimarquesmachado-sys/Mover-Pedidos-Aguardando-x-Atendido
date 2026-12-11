@@ -47,6 +47,7 @@ window.addEventListener('message', (event) => {
     /* 2.1.24: a versao da TOOLBOX (a do manifesto) - o checkout so pede a ocorrencia no Bling a quem sabe faze-la */
     toolbox: (function () { try { return chrome.runtime.getManifest().version; } catch (e) { return null; } })(),
     ocorrencia: true,
+    cancelar_nf: true,   /* 2.1.27: o checkout so pede o cancelamento da NF a quem sabe faze-lo */
   }, '*');
 });
 
@@ -116,6 +117,20 @@ window.addEventListener('message', async (event) => {
     const r = await Promise.race([chrome.runtime.sendMessage({ tipo: 'BLING_OCORRENCIA_ADICIONAR', payload: event.data.payload }), new Promise((ok) => setTimeout(() => ok(null), 40000))]);
     responder(r || { ok: false, codigo: 'TIMEOUT', erro: 'a Toolbox nao respondeu em 40 s' });
   } catch (err) { responder({ ok: false, codigo: 'FALHA', erro: 'Toolbox indisponivel: ' + String((err && err.message) || err).slice(0, 120) }); }
+});
+
+// 2.1.27 - o checkout pede pra CANCELAR a NF-e no Bling (o botao 🚫 Cancelar NF dos avisos de venda cancelada)
+window.addEventListener('message', async (event) => {
+  if (event.source !== window) return;
+  if (!event.data || event.data.tipo !== 'GOOD_BRIDGE_CANCELAR_NF') return;
+  const requisicaoId = event.data.requisicaoId;
+  const responder = (r) => window.postMessage({ tipo: 'GOOD_BRIDGE_RESPOSTA', requisicaoId, ok: !!(r && r.ok === true), codigo: (r && r.codigo) || null, erro: (r && r.erro) || null,
+    nada_enviado: !!(r && r.nada_enviado === true), cstat: (r && r.cstat) || null, protocolo: (r && r.protocolo) || null }, '*');
+  if (!chrome.runtime || !chrome.runtime.id) { responder({ ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'a Toolbox foi atualizada: recarregue esta pagina (Ctrl+Shift+R)' }); return; }
+  try {
+    const r = await Promise.race([chrome.runtime.sendMessage({ tipo: 'BLING_NF_CANCELAR', payload: event.data.payload }), new Promise((ok) => setTimeout(() => ok(null), 95000))]);
+    responder(r || { ok: false, codigo: 'TALVEZ', erro: 'a Toolbox nao respondeu em 95 s' });
+  } catch (err) { responder({ ok: false, codigo: 'TALVEZ', erro: 'Toolbox indisponivel: ' + String((err && err.message) || err).slice(0, 120) }); }
 });
 
 console.log('[GOOD Devolucoes Bridge] content.js v' + BRIDGE_VERSAO + ' carregado');
