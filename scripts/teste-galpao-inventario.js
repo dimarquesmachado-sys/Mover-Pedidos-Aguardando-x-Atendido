@@ -3478,7 +3478,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('fMasterN').checked = true; t.el('fSemEan').checked = true; t.el('fQtd').value = '3'; await t.caixa.lancar(); await folga();
     assert.deepStrictEqual(semEan(), [true, false, true], 'o check vai na contagem — marcado, desmarcado — nos dois quadros');
     t.clicar({ acao: 'ean-ok' }, itemDe(0)); await folga();
-    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ean-ok').map((p) => p.corpo), [{ codigo: 'A-02-01-02', sku: 'LIXA-80', desde: Q }], '✅ Etiquetei'); }
+    assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ean-ok').map((p) => p.corpo), [{ codigo: 'A-02-01-02', sku: 'LIXA-80', desde: Q, contado_em: Q }], '✅ Etiquetei (com a marca e o item que a tela viu)'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

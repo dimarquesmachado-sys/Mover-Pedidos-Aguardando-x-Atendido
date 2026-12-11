@@ -58,8 +58,8 @@
   {
    "nome": "(v155) o etiquetei não tira",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    delete it.sem_ean;\n    if (!gravar(d)) return ERRO_GRAVAR;",
-   "para": "    if (!gravar(d)) return ERRO_GRAVAR;"
+   "de": "    delete it.sem_ean;\n",
+   "para": ""
   },
   {
    "nome": "(v155) o etiquetei sem trava",
@@ -76,8 +76,8 @@
   {
    "nome": "(v155) a rota não leva a marca da tela",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "estoque().etiquetouEan({ endereco: e.endereco.codigo, sku: body.sku, desde: body.desde });",
-   "para": "estoque().etiquetouEan({ endereco: e.endereco.codigo, sku: body.sku });"
+   "de": "sku: body.sku, desde: body.desde, contado_em: body.contado_em });",
+   "para": "sku: body.sku, contado_em: body.contado_em });"
   },
   {
    "nome": "(v155) a rota da contagem não leva o check",
@@ -124,14 +124,14 @@
   {
    "nome": "(v155) o etiquetei da vizinha aqui",
    "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
-   "de": "desde: x.sem_ean.em || null }, x.empresa ? { empresa: x.empresa } : {})",
-   "para": "desde: x.sem_ean.em || null }, {})"
+   "de": "contado_em: x.contado_em || null }, x.empresa ? { empresa: x.empresa } : {})",
+   "para": "contado_em: x.contado_em || null }, {})"
   },
   {
    "nome": "(v155) o etiquetei sem a marca da tela",
    "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
-   "de": "desde: x.sem_ean.em || null }",
-   "para": "desde: null }"
+   "de": "desde: x.sem_ean.em || null, contado_em",
+   "para": "desde: null, contado_em"
   },
   {
    "nome": "(v155) a falha na tela que mudou",
@@ -167,6 +167,42 @@
    "nome": "(v155) o clique do etiquetei",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": " else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);",
+   "para": ""
+  },
+  {
+   "nome": "(Codex #1235) o etiquetei não confere o item da tela",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.contado_em != null && String(o.contado_em) !== String(it.contado_em || '')) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "(Codex #1235) o desfazer volta a marca do etiquetado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (c && c.endereco === endereco && c.antes && c.antes.sem_ean) delete c.antes.sem_ean;",
+   "para": ";"
+  },
+  {
+   "nome": "(Codex #1235) o desfazer de outra posição perde a marca",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (c && c.endereco === endereco && c.antes && c.antes.sem_ean) delete c.antes.sem_ean;",
+   "para": "if (c && c.antes && c.antes.sem_ean) delete c.antes.sem_ean;"
+  },
+  {
+   "nome": "(Codex #1235) a rota não leva o item da tela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "desde: body.desde, contado_em: body.contado_em });",
+   "para": "desde: body.desde });"
+  },
+  {
+   "nome": "(Codex #1235) a tela não manda o item que viu",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "desde: x.sem_ean.em || null, contado_em: x.contado_em || null }",
+   "para": "desde: x.sem_ean.em || null }"
+  },
+  {
+   "nome": "(Codex #1235) o mudou não mostra a posição de agora",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "        if (vez === vezTela && e.resposta && e.resposta.mudou) await recarregar('', vez, cod);\n",
    "para": ""
   }
  ]

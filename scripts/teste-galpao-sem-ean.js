@@ -86,6 +86,26 @@ const T = (h) => Date.parse('2026-12-11T' + h + ':00Z'), ISO = (h) => new Date(T
     assert.deepStrictEqual([ok({ sku: 'P4' }).travado, marcaDe('A-01-01-01', 'P4') !== null], [true, true], 'a aprovação lançando: espera');
     E.soltar('P4');
     assert.deepStrictEqual([ok({ sku: 'P4' }).ok, E.semEtiquetaEan().itens.map((x) => x.endereco + ' ' + x.sku)], [true, ['A-01-02-02 P3']], 'sem a data da tela: tira; a lista sem ela');
+    /* (Codex #1235) a contagem nova depois que a tela abriu (15 sem etiqueta onde ela viu 10): o ✅ Etiquetei da tela velha não vale */
+    conta('A-02-01-01', 'P6', 10, { sem_ean: true }, '11:00');
+    const viu = it('A-02-01-01', 'P6').contado_em;
+    conta('A-02-01-01', 'P6', 15, { sem_ean: true, quem: 'bia' }, '11:05');
+    const r6 = E.etiquetouEan({ endereco: 'A-02-01-01', sku: 'P6', desde: ISO('11:00'), contado_em: viu });
+    assert.deepStrictEqual([r6.ok, r6.mudou, /depois que a tela abriu \(agora 15\)/.test(r6.erro), marcaDe('A-02-01-01', 'P6') !== null], [false, true, true, true], 'a marca fica: ' + r6.erro);
+    assert.ok(E.etiquetouEan({ endereco: 'A-02-01-01', sku: 'P6', desde: ISO('11:00'), contado_em: it('A-02-01-01', 'P6').contado_em }).ok, 'a tela de agora: vale');
+    /* (Codex #1235) o ✅ Etiquetei depois de uma recontagem marcada: desfazer a recontagem volta a quantidade, NÃO a marca (as peças
+       continuam etiquetadas) */
+    conta('A-02-01-02', 'P7', 4, { sem_ean: true }, '11:10');
+    const c7 = conta('A-02-01-02', 'P7', 5, { sem_ean: true }, '11:11');
+    assert.ok(E.etiquetouEan({ endereco: 'A-02-01-02', sku: 'P7' }).ok);
+    assert.ok(E.desfazer({ quem: 'ana', id: c7.lancamento.id, agora: T('11:12') }).ok);
+    assert.deepStrictEqual([it('A-02-01-02', 'P7').qtd, marcaDe('A-02-01-02', 'P7')], [4, null], 'desfez: a quantidade de antes, sem a marca');
+    /* … só NESTA posição: desfazer um ➡️ Mover volta a outra posição com a marca dela */
+    conta('A-02-02-01', 'P8', 6, { sem_ean: true }, '11:20'); conta('A-02-02-02', 'P8', 2, { sem_ean: true }, '11:21');
+    const mv = E.mover({ de: 'A-02-02-01', para: 'A-02-02-02', sku: 'P8', qtd: 1, quem: 'ana', agora: T('11:22') });
+    assert.ok(mv.ok && E.etiquetouEan({ endereco: 'A-02-02-01', sku: 'P8' }).ok);
+    assert.ok(E.desfazer({ quem: 'ana', id: mv.lancamento.id, agora: T('11:23') }).ok);
+    assert.deepStrictEqual([it('A-02-02-01', 'P8').qtd, marcaDe('A-02-02-01', 'P8'), it('A-02-02-02', 'P8').qtd, marcaDe('A-02-02-02', 'P8')], [6, null, 2, { em: ISO('11:21'), por: 'ana' }], 'a etiquetada sem a marca; a outra posição com a dela');
     const bom = fs.readFileSync(path.join(tmp, 'a.json'), 'utf8'); fs.writeFileSync(path.join(tmp, 'a.json'), '{ quebrado');
     assert.deepStrictEqual([E.semEtiquetaEan().ok, ok({ sku: 'P3', endereco: 'A-01-02-02' }).ok, fs.readFileSync(path.join(tmp, 'a.json'), 'utf8')], [false, false, '{ quebrado'], 'ilegível: erro, e não apaga');
     fs.writeFileSync(path.join(tmp, 'a.json'), bom); }
@@ -130,6 +150,12 @@ const T = (h) => Date.parse('2026-12-11T' + h + ':00Z'), ISO = (h) => new Date(T
   assert.deepStrictEqual([r.st, r.corpo.mudou, marcaNa(good, 'A-01-01-02', 'D1') !== null], [409, true, true], 'a marca que mudou: 409, e fica');
   r = await gira.pedir('POST', '/localizacao-ean-ok', { codigo: 'A-01-01-02', sku: 'D1', desde, empresa: 'good' });
   assert.deepStrictEqual([r.st, r.corpo.ok, marcaNa(good, 'A-01-01-02', 'D1')], [200, true, null], '✅ Etiquetei na dona');
+  { const x = gira.est.doEndereco('A-01-01-01').itens[0];
+    r = await gira.pedir('POST', '/localizacao-ean-ok', { codigo: 'A-01-01-01', sku: 'G1', contado_em: '2026-01-01T00:00:00.000Z' });
+    assert.deepStrictEqual([r.st, r.corpo.mudou, marcaNa(gira, 'A-01-01-01', 'G1') !== null], [409, true, true], 'o item mexido depois que a tela abriu: 409');
+    r = await gira.pedir('POST', '/localizacao-ean-ok', { codigo: 'A-01-01-01', sku: 'G1', contado_em: x.contado_em, desde: x.sem_ean.em });
+    assert.deepStrictEqual([r.st, marcaNa(gira, 'A-01-01-01', 'G1')], [200, null], 'o que a tela viu: vale');
+    gira.est.definir({ endereco: 'A-01-01-01', sku: 'G1', qtd: 4, master: false, sem_ean: true, quem: 'lucas' }); }
   r = await gira.pedir('POST', '/localizacao-ean-ok', { codigo: 'a-01-01-01', sku: 'G1' });
   assert.deepStrictEqual([r.st, marcaNa(gira, 'A-01-01-01', 'G1')], [200, null], 'a daqui (a etiqueta da posição em minúscula vale)');
   for (const [corpo, st] of [[{ codigo: 'A-09-09-09', sku: 'G1' }, 400], [{ codigo: '', sku: 'G1' }, 400], [{ codigo: 'A-01-01-01', sku: '' }, 400], [{ codigo: 'A-01-02-01', sku: 'G1' }, 409]]) {
@@ -159,18 +185,20 @@ const T = (h) => Date.parse('2026-12-11T' + h + ':00Z'), ISO = (h) => new Date(T
     const X = { sku: 'G1', qtd: 4, sem_ean: { em: '2026-12-11T10:00:00.000Z', por: 'Lu<b>' } };
     assert.strictEqual(t.S.linha(X, 0, false), '<div class="ean-aviso" role="status"><span>🏷️ <b>Sem etiqueta EAN</b> desde Q(2026-12-11T10:00:00.000Z) (Lu&lt;b&gt;)</span><button type="button" data-acao="ean-ok">✅ Etiquetei</button></div>');
     assert.deepStrictEqual([t.S.linha(X, 0, true), t.S.linha(Object.assign({}, X, { sem_ean: null }), 0), t.S.linha(Object.assign({}, X, { qtd: 0 }), 0), t.S.linha(null, 0)], ['', '', '', ''], 'na área de defeito, sem a marca, zerado: nada'); }
-  { const X = { sku: 'G1', qtd: 4, sem_ean: { em: 'E1', por: 'ana' } }, Y = { sku: 'D1', qtd: 2, sem_ean: { em: 'E2' }, empresa: 'good' };
+  { const X = { sku: 'G1', qtd: 4, contado_em: 'C1', sem_ean: { em: 'E1', por: 'ana' } }, Y = { sku: 'D1', qtd: 2, sem_ean: { em: 'E2' }, empresa: 'good' };
     let resp = { ok: true };
     const t = montar({ atual: { endereco: { codigo: 'A-01-01-01' }, itens: [X, Y, { sku: 'Z', qtd: 1 }] }, api: () => resp });
     await t.S.acao('ean-ok', 0);
     await t.S.acao('ean-ok', 1);
     await t.S.acao('ean-ok', 2); await t.S.acao('outra', 0);
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(t.obs.api)), [['/localizacao-ean-ok', { codigo: 'A-01-01-01', sku: 'G1', desde: 'E1' }], ['/localizacao-ean-ok', { codigo: 'A-01-01-01', sku: 'D1', desde: 'E2', empresa: 'good' }]], 'a daqui e a da vizinha (na dona); sem a marca, nada');
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(t.obs.api)), [['/localizacao-ean-ok', { codigo: 'A-01-01-01', sku: 'G1', desde: 'E1', contado_em: 'C1' }], ['/localizacao-ean-ok', { codigo: 'A-01-01-01', sku: 'D1', desde: 'E2', contado_em: null, empresa: 'good' }]], 'a daqui e a da vizinha (na dona) — com a marca e o item que a tela viu; sem a marca, nada');
     assert.deepStrictEqual(t.obs.recarregou[0], ['✅ G1 em A-01-01-01: etiqueta EAN feita — a tarefa saiu', 1, 'A-01-01-01']);
     resp = { ok: true, ja_estava: true }; await t.S.acao('ean-ok', 0);
     assert.strictEqual(t.obs.recarregou[2][0], '✅ G1 em A-01-01-01: a etiqueta EAN já estava marcada como feita');
     resp = Object.assign(new Error('esse produto foi marcado sem etiqueta de novo'), { resposta: { ok: false, mudou: true } }); await t.S.acao('ean-ok', 0);
-    assert.deepStrictEqual([t.obs.recarregou.length, t.obs.msgs.pop()], [3, ['msgAdd', '⚠️ G1: esse produto foi marcado sem etiqueta de novo', 'erro']], 'a falha: dita, nada recarrega');
+    assert.deepStrictEqual([t.obs.recarregou.length, t.obs.recarregou[3], t.obs.msgs.pop()], [4, ['', 1, 'A-01-01-01'], ['msgAdd', '⚠️ G1: esse produto foi marcado sem etiqueta de novo', 'erro']], '(Codex #1235) mudou: a posição de novo, e o aviso');
+    resp = Object.assign(new Error('a contagem não pôde ser lida'), { resposta: { ok: false } }); await t.S.acao('ean-ok', 0);
+    assert.deepStrictEqual([t.obs.recarregou.length, t.obs.msgs.pop()], [4, ['msgAdd', '⚠️ G1: a contagem não pôde ser lida', 'erro']], 'outra falha: dita, nada recarrega');
     t.ctx.api = async () => { t.ctx.vezTela = 2; throw new Error('sem resposta do servidor'); };
     await t.S.acao('ean-ok', 0);
     assert.deepStrictEqual(t.obs.msgs.pop(), ['msgIr', '⚠️ a etiqueta EAN de G1 em A-01-01-01 NÃO foi marcada como feita: sem resposta do servidor', 'erro'], 'a tela mudou na espera: o aviso vai pro alto'); }
