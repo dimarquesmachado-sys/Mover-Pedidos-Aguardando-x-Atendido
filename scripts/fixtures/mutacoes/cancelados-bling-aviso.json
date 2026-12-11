@@ -194,8 +194,8 @@
   {
    "nome": "u34 só mostra 8",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "lista.pendentes.slice(0,10)",
-   "para": "lista.pendentes.slice(0,8)"
+   "de": "for(const t of lista.pendentes.slice(0,10)){",
+   "para": "for(const t of lista.pendentes.slice(0,8)){"
   },
   {
    "nome": "u35 texto do servidor entra cru (loja)",
@@ -250,6 +250,18 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "  const href = _cbUrlVenda(t, nl);",
    "para": "  const href = '';"
+  },
+  {
+   "nome": "(11/12) só cancelar e o texto da devolução aparece sem o botão",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(lista.pendentes.slice(0,10).some((t) => t.acao !== 'cancelar')) /* 11/12:",
+   "para": "    if(true) /* 11/12:"
+  },
+  {
+   "nome": "(11/12) o texto da devolução some de onde o botão está",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ".some((t) => t.acao !== 'cancelar')) /* 11/12:",
+   "para": ".some((t) => t.acao === 'nenhuma')) /* 11/12:"
   }
  ]
 }

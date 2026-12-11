@@ -1355,7 +1355,7 @@ async function checarCancBling(){
           + ' · ' + loja + _cbLinkVenda(t) + ' · ' + notaLink + ': ' + fazer + quemConfere + semProva + '<br>' + bts + '</div>';
     }
     if(qtd > 10) out += '<div style="margin-top:6px;opacity:.85">… e mais ' + (qtd - 10) + '.</div>';
-    out += '<div style="margin-top:6px;opacity:.75">Se a devolução dessa nota já foi feita por fora, toque em "já gerei a devolução" (o Bling não me mostra devolução já emitida).</div>';
+    if(lista.pendentes.slice(0,10).some((t) => t.acao !== 'cancelar')) /* 11/12: só com algum "já gerei a devolução" na tela — até 24 h é só "já cancelei" (o dono viu o texto sem o botão) */ out +='<div style="margin-top:6px;opacity:.75">Se a devolução dessa nota já foi feita por fora, toque em "já gerei a devolução" (o Bling não me mostra devolução já emitida).</div>';
     caixa.innerHTML = out; caixa.style.display = '';
   }catch(e){ /* a consulta falhou: o que já está na tela fica */ }
 }
