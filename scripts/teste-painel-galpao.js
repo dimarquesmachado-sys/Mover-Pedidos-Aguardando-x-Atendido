@@ -98,6 +98,8 @@ const NFA_DIV = "<div id=\"nfAntigas\" style=\"display:none;margin:8px 12px;padd
 /* 30/11: 📍 Localização e 🏷️ Endereços no painel — o estoquista chega nas telas da contagem de 01/12 (a barra de cima é só do admin) */
 /* 01/12 (8): os dois viraram UM — 🏭 Gestão de Estoque (WMS) —, que cai no inventário já na 🗺️ Planta (o dono: "faz tudo um só botão" … "tem que cair a URL nessa página") */
 const galpaoBot = (p) => "      <!-- 30/11: a contagem do galpão (01/12) — o estoquista chega nela pelo painel (a barra de cima é só do admin). 01/12 (8): UM botão só, com o nome da área (o dono: \"faz tudo um só botão\" … \"Gestão de Estoque (WMS)\"); cai no inventário (o 📍 Mapeamento de Estoque, na 🗺️ Planta) e de lá a barrinha de atalhos leva pros 🏷️ Endereços -->\n      <button class=\"btn sec sm\" onclick=\"window.open('" + p + "/localizacao?aba=planta','_blank')\" title=\"o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço\">" + require('../lib/checkout/painel/atalhos-galpao').AREA + "</button>\n";
+/* 11/12: o 📋 Tarefas do estoquista vem logo depois do botão do WMS, na mesma linha (o painel no teto de ~3.000 linhas) */
+const galpaoBotTarefas = (p) => galpaoBot(p).slice(0, -1) + '<button class="btn sec sm" id="btTarefas" onclick="abrirTarefas()"';
 /* 26/11 (pedido do dono): o aviso das vendas canceladas no marketplace ANTES da postagem — a caixa, a chamada ao saber quem é
    admin e o bloco de funções (entre os marcadores CANCMKT; o comportamento dele é provado em scripts/teste-cancelados-aviso.js) */
 const CM_DIV = "<div id=\"cancMkt\" style=\"display:none;margin:8px 12px;padding:10px 14px;border-radius:8px;background:#7f1d1d;color:#fee2e2;font-size:13px;line-height:1.5\"></div>\n<div id=\"cancBling\" style=\"display:none;margin:8px 12px;padding:10px 14px;border-radius:8px;background:#7f1d1d;color:#fee2e2;font-size:13px;line-height:1.5\"></div>\n";   /* 27/11: + a caixa dos cancelados no Bling com a nota valendo */
@@ -270,7 +272,7 @@ assert.ok(!html.includes('/qz-sign?request='), 'o painel ainda chama o GET /qz-s
 assert.strictEqual(html.split(NFC_LINHA).length, 2, 'a linha do botão Consertar não está no modelo (uma vez)'); assert.strictEqual(html.split(NFA_DIV).length, 2, 'a caixa das notas antigas não está no modelo (uma vez)'); assert.strictEqual(html.split(NFC_LINHA2).length, 2, 'o redesenho do aviso ao saber quem é admin não está no modelo (uma vez)'); assert.strictEqual(semDica(html).replace(cmBloco(html), '').replace(CM_LINHA, '').split(nfcBloco(marca.PREFIXO, marca.EMPRESA)).length, 2, 'o bloco do botão Consertar não está no modelo (uma vez; o aviso dos cancelados, de 26/11, entra no meio dele)');
 assert.strictEqual(html.split(CM_DIV).length, 2, 'a caixa do aviso dos cancelados não está no modelo (uma vez)'); assert.strictEqual(html.split(CM_LINHA).length, 2, 'a chamada do aviso dos cancelados não está no modelo (uma vez)'); assert.strictEqual(html.split(CM_INI).length, 2, 'o bloco do aviso dos cancelados não começa uma vez'); assert.strictEqual(html.split(CM_FIM).length, 2, 'o bloco do aviso dos cancelados não termina uma vez'); assert.ok(html.indexOf('setInterval(checarNFAntigas, 5*60000);\n' + CM_INI) > 0, 'o bloco dos cancelados vem logo depois do das notas antigas');
 assert.strictEqual(html.split(AVISO_ABRIR).length, 2, 'a checagem do aviso de NF travada ao abrir não está no modelo (uma vez)');
-assert.strictEqual(html.split(galpaoBot(marca.PREFIXO)).length, 2, 'o botão 🏭 Gestão de Estoque (WMS) não está no painel (uma vez)');
+assert.strictEqual(html.split(galpaoBotTarefas(marca.PREFIXO)).length, 2, 'o botão 🏭 Gestão de Estoque (WMS) não está no painel (uma vez)');
 /* 04/12 — o painel com o WMS ligado não pede nem edita a localização (o dono: "tem q ajustar tb o checkout offline, pq lá dentro na
    separação, tinha como o funcionário editar localizações dos produtos a separar"): a constante WMS_LIGADO, a obrigatória antes de
    imprimir, o ✏️ da separação e o editar da busca. Mudanças de propósito (scripts/teste-estoque-celular-descontinuado.js) */
@@ -339,6 +341,11 @@ const SEP_WMS = [
      provado em scripts/teste-galpao-inventario.js */
   ["    '^FO'+xBar+',112^BY2,2^BCN,52,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,168^A0N,'+(digitos?'20,24':'17,17')+'^FB284,1,0,C^FD'+dados+'^FS'];   // número embaixo, centralizado — 10/12 (WMS v142), o dono: \"o número debaixo um pouco maior… e levemente mais espaçado horizontalmente\": o EAN 20×24 (era 17×17), as barras 4 pontos mais baixas pra ele caber; o SKU (sem EAN) segue no tamanho de antes\n",
    "    '^FO'+xBar+',112^BY2,2^BCN,56,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,172^A0N,17,17^FB284,1,0,C^FD'+dados+'^FS'];      // número embaixo, centralizado\n"],
+  /* 11/12 (passo 8 do WMS) — 📋 as tarefas do estoquista: o botão (o painel-tarefas.js, que entra com o trecho da separação, mostra
+     com o WMS ligado) e as tarefas no lugar do "nenhum pedido" — provado em scripts/teste-painel-tarefas.js */
+  ["<button class=\"btn sec sm\" id=\"btTarefas\" onclick=\"abrirTarefas()\" style=\"display:none\">📋 Tarefas</button><!-- 11/12: as tarefas do estoquista (painel-tarefas.js) -->\n", "\n"],
+  ["  if(!listaCache.length){ box.innerHTML='<div class=\"empty\">nenhum pedido pronto no cache</div>'+tarefasNoVazio(); return; }   /* (11/12: as 📋 tarefas do galpão — painel-tarefas.js) */\n",
+   "  if(!listaCache.length){ box.innerHTML='<div class=\"empty\">nenhum pedido pronto no cache</div>'; return; }\n"],
   /* 11/12 — "Expresso Aéreo" entra nos serviços Shopee conhecidos (o ⚠️ serviço? no 7863 da AMB era postagem SPX) */
   ["const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];   /* 11/12: \"Expresso Aéreo\" (AMB 7863, rastreio SPX) é postagem, não FLEX */\n", "const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador'];\n"]
 ];
@@ -402,7 +409,7 @@ for (const [pasta, emp] of [['amb-checkout-offline', 'amb'], ['good-checkout-off
                              ['agrupar por produto (maior grupo primeiro)', /GRUPOS MAIORES PRIMEIRO/], ['Shein', /shein:\{n:'Shein'/], ['📈 Dashboard', /id="btnDashboard"/]]) {
     assert.ok(rx.test(h), pasta + ': não ganhou ' + ganho);
   }
-  assert.strictEqual(h.split(galpaoBot(mk.PREFIXO)).length, 2, pasta + ': o botão 🏭 Gestão de Estoque (WMS) não leva pra tela DELA (uma vez)');
+  assert.strictEqual(h.split(galpaoBotTarefas(mk.PREFIXO)).length, 2, pasta + ': o botão 🏭 Gestão de Estoque (WMS) não leva pra tela DELA (uma vez)');
   assert.ok(h.includes("fetch('/" + pasta + "/canario-estado'") && h.includes('/magalu/ir/' + emp + '?n=') && h.includes('/fragil/api/skus?empresa=' + emp), pasta + ': rota de outra empresa no painel');
   for (const outra of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'].filter((x) => x !== pasta)) assert.ok(!h.includes('/' + outra + '/'), pasta + ': o painel tem rota da ' + outra);
   assert.ok(h.includes("const UI_BUILD = '" + mk.UI_BUILD + "';") && h.includes('<title>' + mk.TITULO + '</title>'), pasta + ': versão ou título não são os da marca');

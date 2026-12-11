@@ -981,6 +981,13 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   /* 01/12 (8) — quem chega pelo botão "🏭 Gestão de Estoque (WMS)" cai na 🗺️ Planta (o dono, com o print dela: "tem que cair
      a URL nessa página"): o link traz ?aba=planta, que passa na frente da aba guardada e do padrão do celular; aba que não
      existe não muda nada */
+  /* 11/12 (passo 8) — a 📋 tarefa do checkout abre a posição dela: ?pos= (a etiqueta ou o código, depois da planta); torto, nada */
+  { const vers = (x) => x.pedidos.filter((q) => q.caminho === '/localizacao-ver').map((q) => decodeURIComponent((/codigo=([^&]+)/.exec(q.url) || [])[1] || ''));
+    let x = montar({ busca: '?aba=planta&pos=A-02-01-02' }); await folga();
+    assert.deepStrictEqual(vers(x), ['A-02-01-02'], '?pos=: abre a posição');
+    x = montar({ busca: '?pos=' + encodeURIComponent('LOC-77') + '&x=1' }); await folga();
+    assert.deepStrictEqual(vers(x), ['LOC-77'], 'a etiqueta (antes de outro parâmetro)');
+    for (const b of ['?pos=', '?pos=%E0%A4%A', '?pos=%20%20', '?xpos=A-02-01-02', '']) { x = montar({ busca: b }); await folga(); assert.deepStrictEqual(vers(x), [], 'torto ou ausente: nada (' + b + ')'); } }
   { const aba = async (opc) => { const x = montar(opc); await folga(); return [x.modos.find((b) => b.attrs['aria-selected'] === 'true').dataset.modo, x.paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel).join()]; };
     assert.deepStrictEqual(await aba({ busca: '?aba=mapa', guardado: { localizacao_modo: 'planta' } }), ['mapa', 'mapa'], '?aba= diz a aba');
     assert.deepStrictEqual(await aba({ busca: '?aba=planta', janela: 390, largura: 358 }), ['planta', 'planta'], '?aba=planta no celular');

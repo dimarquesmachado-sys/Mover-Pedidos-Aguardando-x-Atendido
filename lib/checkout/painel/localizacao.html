@@ -2856,6 +2856,11 @@ folgaDaBarra();
 })();
 plantaPronta = carregarPlanta();
 carregarTudo();
+/* 11/12 (passo 8) — a 📋 tarefa do checkout abre a posição dela: ?pos=A-08-05-01 (a mesma busca do campo: a etiqueta ou o código) */
+(function(){
+  const pos = (/[?&]pos=([^&#]+)/.exec(String(window.location.search || '')) || [])[1];
+  if (pos) { let c = ''; try { c = decodeURIComponent(pos).trim(); } catch (e) { c = ''; } if (c) Promise.resolve(plantaPronta).catch(() => null).then(() => abrirLocal(c, true)); }   /* (depois da planta: o prédio de frente dela) */
+})();
 carregarUltimo();
 $('btHist').addEventListener('click', () => carregarHistorico('filtrar'));
 $('fHist').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') carregarHistorico('filtrar'); });

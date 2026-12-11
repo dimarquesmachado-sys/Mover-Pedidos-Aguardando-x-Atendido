@@ -78,7 +78,11 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   '/enderecos-lpn',
   /* 10/12 (WMS v149): a fila 🖨️ A imprimir — as etiquetas das caixas cadastradas no 📍 Mapeamento (o código, o SKU, as peças, a medida,
      a posição, quem e quando), pra imprimir no notebook; é o estoquista quem cadastra e imprime. Nada de preço, pedido nem cliente */
-  '/enderecos-lpn-fila']);
+  '/enderecos-lpn-fila',
+  /* 11/12 (WMS v152, passo 8a): as 📋 Tarefas do estoquista — a fila (o que fazer, a cor, a posição, o produto, com quem está, quem
+     criou e quando; as do sistema com o link da tela); é o estoquista quem pega e faz. Nada de preço, pedido nem cliente (criar,
+     cancelar e ver as feitas, só o admin: 403) */
+  '/galpao-tarefas']);
 const SO_ADMIN = ['/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 

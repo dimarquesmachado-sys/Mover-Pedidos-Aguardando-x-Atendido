@@ -420,7 +420,7 @@
       <button class="btn sec sm" onclick="abrirBusca()" title="buscar produto por SKU/EAN, ver estoque e editar localização">🔎 Produto</button>
       <!--GALPAO-INI-->
       <!-- 30/11: a contagem do galpão (01/12) — o estoquista chega nela pelo painel (a barra de cima é só do admin). 01/12 (8): UM botão só, com o nome da área (o dono: "faz tudo um só botão" … "Gestão de Estoque (WMS)"); cai no inventário (o 📍 Mapeamento de Estoque, na 🗺️ Planta) e de lá a barrinha de atalhos leva pros 🏷️ Endereços -->
-      <button class="btn sec sm" onclick="window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')" title="o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço">🏭 Gestão de Estoque (WMS)</button>
+      <button class="btn sec sm" onclick="window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')" title="o estoque do galpão por posição: contar, ver onde cada produto está, mover — e as etiquetas de endereço">🏭 Gestão de Estoque (WMS)</button><button class="btn sec sm" id="btTarefas" onclick="abrirTarefas()" style="display:none">📋 Tarefas</button><!-- 11/12: as tarefas do estoquista (painel-tarefas.js) -->
       <!--GALPAO-FIM-->
       <button class="btn sec sm" onclick="escolherImpressora()">🖨 Zebra</button>
       <button class="btn sec sm" id="modoBtn" onclick="trocarModo()" title="alterna entre etiqueta na Zebra (ZPL) ou abrir PDF p/ imprimir no navegador">🖨️ Etiq: Zebra</button>
@@ -1607,7 +1607,7 @@ function renderLista(){
     }).join('');
     return;
   }
-  if(!listaCache.length){ box.innerHTML='<div class="empty">nenhum pedido pronto no cache</div>'; return; }
+  if(!listaCache.length){ box.innerHTML='<div class="empty">nenhum pedido pronto no cache</div>'+tarefasNoVazio(); return; }   /* (11/12: as 📋 tarefas do galpão — painel-tarefas.js) */
   let lista = filtrar(listaCache);
   if(ordenacao==='produto'){
     // agrupa por SKU (kit explodido nos componentes) e coloca os GRUPOS MAIORES PRIMEIRO:

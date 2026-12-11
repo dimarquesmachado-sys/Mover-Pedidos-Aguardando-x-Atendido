@@ -22,7 +22,7 @@ const CE = require('../lib/checkout/config-empresa');
 const D = require('../lib/checkout/rotas-galpao-desligado');
 
 const EMPRESAS = [['girassol', 'girassol-backup-offline'], ['amb', 'amb-checkout-offline'], ['good', 'good-checkout-offline']];
-const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-separacao', 'rotas-galpao-entradas', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos'];   /* 02/12: o SKU/EAN repetido entre as duas empresas; 05/12: a separação pela posição; 07/12: o 🚚 A guardar (na ordem em que a operação monta) */
+const PECAS_WMS = ['rotas-enderecos', 'rotas-galpao-local', 'rotas-galpao-separacao', 'rotas-galpao-entradas', 'rotas-galpao-aprovar', 'rotas-galpao-skus-repetidos', 'rotas-galpao-tarefas'];   /* 02/12: o SKU/EAN repetido entre as duas empresas; 05/12: a separação pela posição; 07/12: o 🚚 A guardar (na ordem em que a operação monta) */
 let _fim = false;
 process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o teste saiu antes do fim'); process.exitCode = 1; } });
 
@@ -34,8 +34,8 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     assert.strictEqual(CE.configCheckout('nova', { registro: regNova }).galpao, true, 'a convenção é LIGADO: empresa nova entra no galpão do grupo sem declarar nada'); }
 
   /* ═══ B — a peça "desligado" ═══ */
-  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'], 'os começos de caminho do WMS (05/12: a separação pela posição; 07/12: o 🚚 A guardar; 09/12: as ⚙️ Configurações)');
-  assert.deepStrictEqual(D.PAGINAS, D.TELAS.concat(['/localizacao-caixas', '/localizacao-caixa-codigo']), 'as páginas (05/12: a 🗃️ Caixa master pendente; 10/12: a 🔖 Caixas com código — num caminho /localizacao-…)');
+  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'], 'os começos de caminho do WMS (05/12: a separação pela posição; 07/12: o 🚚 A guardar; 09/12: as ⚙️ Configurações)');
+  assert.deepStrictEqual(D.PAGINAS, D.TELAS.filter((t) => t !== '/galpao-tarefas').concat(['/localizacao-caixas', '/localizacao-caixa-codigo']), 'as páginas (05/12: a 🗃️ Caixa master pendente; 10/12: a 🔖 Caixas com código — num caminho /localizacao-…)');
   const PREF = '/amb-checkout-offline';
   const json = (res, st, obj) => { res.st = st; res.obj = obj; };
   const sessoes = [];
@@ -160,6 +160,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
       /* desligado = o painel de sempre MENOS aquele trecho, e mais nada */
       const ini = com.lastIndexOf('\n', com.indexOf('<!-- 30/11: a contagem do galpão (01/12)')) + 1, fim = com.indexOf('\n', com.indexOf(botoes[0])) + 1;
       assert.ok(ini > 0 && fim > ini, emp + ': não achei o trecho do galpão no painel');
+      assert.deepStrictEqual([com.split('id="btTarefas"').length - 1, sem.split('id="btTarefas"').length - 1], [1, 0], emp + ': o 📋 Tarefas é do galpão — ligado aparece, desligado some');
       /* 02/12: fora o trecho, só a impressão digital do painel muda (é o painel que a página compara pra se atualizar sozinha
          — lib/checkout/painel/painel-galpao.js); ela tem que ser outra, e o resto igual */
       /* 04/12: e o WMS_LIGADO — ligado, a localização é do 📍 Mapeamento (o painel não pede nem edita); desligado, como era */

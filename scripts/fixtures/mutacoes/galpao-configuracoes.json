@@ -207,8 +207,8 @@
   {
    "nome": "d1 a AMB desligada abre as configurações",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes'];",
-   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar'];"
+   "de": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas'];",
+   "para": "const TELAS = ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-tarefas'];"
   },
   {
    "nome": "h1 a escolha não se atualiza no desligado",

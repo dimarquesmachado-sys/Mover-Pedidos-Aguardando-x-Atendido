@@ -212,8 +212,8 @@
   {
    "nome": "r11 a página sem o no-store",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });\n      res.end(tela);\n      return true;\n    }\n\n    if (method === 'GET' && p === prefixo + '/localizacao-ver') {",
-   "para": "      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });\n      res.end(tela);\n      return true;\n    }\n\n    if (method === 'GET' && p === prefixo + '/localizacao-ver') {"
+   "de": "catch (e) { json(res, 500, { ok: false, erro: 'tela da caixa master: ' + e.message }); return true; }\n      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });",
+   "para": "catch (e) { json(res, 500, { ok: false, erro: 'tela da caixa master: ' + e.message }); return true; }\n      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });"
   },
   {
    "nome": "t1 a lista sem o 'nenhum é master' da posição",
@@ -410,8 +410,8 @@
   {
    "nome": "d1 a AMB (WMS desligado) sem a página do desligado na Caixa master pendente",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "const PAGINAS = TELAS.concat(['/localizacao-caixas', ",
-   "para": "const PAGINAS = TELAS.concat(["
+   "de": "const PAGINAS = TELAS.filter((t) => t !== '/galpao-tarefas').concat(['/localizacao-caixas', ",
+   "para": "const PAGINAS = TELAS.filter((t) => t !== '/galpao-tarefas').concat(["
   },
   {
    "nome": "d2 a AMB responde JSON no lugar da página",
