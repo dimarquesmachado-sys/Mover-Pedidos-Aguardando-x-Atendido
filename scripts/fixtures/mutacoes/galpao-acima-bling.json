@@ -118,8 +118,8 @@
   {
    "nome": "l6 a área de defeito pergunta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (!(qtd > 0) || !atual || atual.defeito) return null;",
-   "para": "if (!(qtd > 0) || !atual) return null;"
+   "de": "  if (!(qtd > 0) || !atual || (defeitoDestino === undefined ? atual.defeito : defeitoDestino)) return null;",
+   "para": "  if (!(qtd > 0) || !atual) return null;"
   },
   {
    "nome": "l7 conta a área de defeito no total",

@@ -1463,8 +1463,10 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
    escolhido; a pessoa diz as peças dentro dela, a medida e a posição (esta, se aqui não tem o produto SEM código — as duas não se
    misturam numa posição: aí ela bipa onde a caixa fica). O servidor dá o código (CXM-…) e a etiqueta vai pra fila 🖨️ do notebook
    (🏷️ Endereços › 📦 Caixas master). Mais do que o Bling: pergunta antes, como o lançar */
+let pedidoNova = '';   /* (Codex #1225) o envio deste quadro: o mesmo nas tentativas — a resposta que se perdeu na rede não vira outra caixa */
 function abrirCaixaNova(){
   if (!escolhido || !atual) return;
+  pedidoNova = 'cx' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const p = escolhido, cod = atual.endereco.codigo;
   const ja = atual.itens.find((x) => mesmoDono(x, p) && x.sku.toUpperCase() === String(p.sku || '').toUpperCase());   /* (o deste produto, desta dona, aqui) */
   const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;
@@ -1494,20 +1496,27 @@ async function cadastrarCaixaNova(){
   const vai = (acima) => umEnvio(async () => {
     try {
       msg('msgNova', 'cadastrando…');
-      const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, conteudo: { sku: p.sku, pecas, medida },
+      const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, pedido: pedidoNova, conteudo: { sku: p.sku, pecas, medida },
         produto: Object.assign({ nome: p.nome, ean: p.ean, img: p.img, id: p.id }, p.ean_bling ? { ean_bling: p.ean_bling } : {}) },
         acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(p)));
-      mostrarBling(p.sku, j.bling, j);
-      await recarregar('✅ ' + j.nova + ' cadastrada em ' + ((j.caixa && j.caixa.endereco) || pos) + ': ' + pecas + ' peças de ' + p.sku + ' — a etiqueta foi pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)' +
-        (acima ? ' (acima do Bling — confirmado)' : ''), vez, aqui);
+      if (j.bling) mostrarBling(p.sku, j.bling, j);
+      const c = j.caixa || {};
+      await recarregar('✅ ' + j.nova + (j.repetido ? ' já estava cadastrada (o envio de antes chegou) em ' : ' cadastrada em ') + (c.endereco || pos) + ': ' + (c.pecas || pecas) + ' peças de ' + p.sku +
+        (j.fila_erro ? ' — ⚠️ a etiqueta NÃO entrou na fila do notebook (' + j.fila_erro + '): avise o admin' : ' — a etiqueta foi pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)') +
+        (acima && !j.repetido ? ' (acima do Bling — confirmado)' : ''), vez, aqui);
     } catch (e) {
       const sc = e.resposta && e.resposta.sem_codigo;
       const t = sc ? (sc.endereco || pos) + ' tem ' + sc.qtd + ' deste produto sem código — a caixa com código fica em outra posição: bipe onde ela vai ficar' : e.message;
-      if (vez === vezTela && $('msgNova')) { msg('msgNova', '⚠️ ' + t + ' (nada foi cadastrado)', 'erro'); if (sc) { $('fNovaPos').value = ''; $('fNovaPos').focus(); } }
+      const andando = !!(e.resposta && e.resposta.em_andamento);   /* (o mesmo envio ainda gravando: não é "nada foi cadastrado") */
+      if (vez === vezTela && $('msgNova')) { msg('msgNova', '⚠️ ' + t + (andando ? '' : ' (nada foi cadastrado)'), 'erro'); if (sc) { $('fNovaPos').value = ''; $('fNovaPos').focus(); } }
       else msg('msgIr', '⚠️ a caixa nova de ' + p.sku + ' NÃO foi cadastrada: ' + t, 'erro');
     }
   });
-  const a = await acimaDoBling(p, pecas, '');   /* (a caixa entra no WMS: todas as posições do produto, fora a área de defeito, + as peças dela) */
+  /* a caixa entra no WMS: todas as posições do produto, fora a área de defeito, + as peças dela — e a conta é a da posição DELA (Codex #1225:
+     a aberta pode ser da área de defeito e a da caixa, não). Sem resposta: guarda como sempre (o servidor confere a posição) */
+  const ver = await api('/localizacao-ver?codigo=' + encodeURIComponent(pos)).catch(() => null);
+  if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
+  const a = ver && ver.endereco ? await acimaDoBling(p, pecas, '', ver.defeito === true) : null;
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
   if (!a) { await vai(null); return; }
   perguntarAcima(p, pecas, a, pos, () => (vez === vezTela ? vai(a) : naoFoi(p.sku, pos)));
@@ -1654,8 +1663,8 @@ async function saldoGeralDe(p){
   return n;
 }
 /* → null (não passa do Bling, ou não dá pra saber) | { bling, total, outros } */
-async function acimaDoBling(p, qtd, cod){
-  if (!(qtd > 0) || !atual || atual.defeito) return null;
+async function acimaDoBling(p, qtd, cod, defeitoDestino){   /* (v149: `defeitoDestino` — a caixa nova vai pra uma posição que pode não ser a aberta) */
+  if (!(qtd > 0) || !atual || (defeitoDestino === undefined ? atual.defeito : defeitoDestino)) return null;
   try {
     const [bling, onde] = await Promise.all([saldoGeralDe(p), api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))]);
     if (bling == null) return null;

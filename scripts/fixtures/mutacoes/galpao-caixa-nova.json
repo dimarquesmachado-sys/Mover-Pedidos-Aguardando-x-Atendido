@@ -1,22 +1,10 @@
 {
- "origem": "10/12 (WMS v149) — a caixa de tamanho diferente cadastrada no 📍 Mapeamento (o código nasce no servidor) e a fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)",
+ "origem": "10/12 (WMS v149) — a caixa de tamanho diferente cadastrada no 📍 Mapeamento (o código nasce no servidor) e a fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master); (Codex #1225) a fila só depois de guardar, o envio idempotente, pegar antes de imprimir, a conta da posição da caixa",
  "_nota": "lib/galpao-lpn (gerar com fila, fila, tirarDaFila); rotas-galpao-local (/localizacao-caixa-nova, que guarda pelo /localizacao-caixa-guardar); rotas-enderecos (a fila); enderecos.html (imprimir todas, o sozinho); localizacao.html (o 🔖 no card de lançar)",
  "testes": [
   "scripts/teste-galpao-caixa-nova.js"
  ],
  "mutacoes": [
-  {
-   "nome": "o gerar com fila não põe na fila",
-   "arquivo": "lib/galpao-lpn.js",
-   "de": "  if (o.fila && typeof o.fila === 'object') {",
-   "para": "  if (false) {"
-  },
-  {
-   "nome": "a fila sem o produto",
-   "arquivo": "lib/galpao-lpn.js",
-   "de": "sku: txt(f.sku, 120)",
-   "para": "sku: null"
-  },
   {
    "nome": "a impressa não sai da fila",
    "arquivo": "lib/galpao-lpn.js",
@@ -34,12 +22,6 @@
    "arquivo": "lib/galpao-lpn.js",
    "de": "    if (Array.isArray(d.fila)) d.fila = d.fila.filter((x) => sai.indexOf(x && x.numero) < 0);",
    "para": ""
-  },
-  {
-   "nome": "a fila de trás pra frente",
-   "arquivo": "lib/galpao-lpn.js",
-   "de": ".map((x) => Object.assign({ codigo: codigo(x.numero) }, x)) };",
-   "para": ".map((x) => Object.assign({ codigo: codigo(x.numero) }, x)).reverse() };"
   },
   {
    "nome": "a recusada não volta pra numeração nem sai da fila",
@@ -72,12 +54,6 @@
    "para": ""
   },
   {
-   "nome": "a fila sem a empresa",
-   "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "endereco: e.endereco.codigo, empresa: EU } });",
-   "para": "endereco: e.endereco.codigo, empresa: null } });"
-  },
-  {
    "nome": "a apagada pelo admin fica na fila",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "        LPN.tirarDaFila({ codigos: [cxm] });",
@@ -94,12 +70,6 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "Date.now() - filaFalhouEm >= FILA_ESPERA_MS",
    "para": "true"
-  },
-  {
-   "nome": "o imprimir sozinho não imprime",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (filaCxm.length && $('fFilaAuto').checked && !imprimindoFila",
-   "para": "  if (false && filaCxm.length && $('fFilaAuto').checked && !imprimindoFila"
   },
   {
    "nome": "o imprimir sozinho não fica lembrado",
@@ -223,6 +193,156 @@
    "testes": [
     "scripts/teste-galpao-inventario.js"
    ]
+  },
+  {
+   "nome": "a fila sem o produto",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "sku: txt(o.sku, 120)",
+   "para": "sku: null"
+  },
+  {
+   "nome": "a mesma etiqueta entra duas vezes na fila",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (f.some((x) => x && x.numero === c.numero)) return { ok: true };\n",
+   "para": ""
+  },
+  {
+   "nome": "o gerar esquece o envio",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (pid) d.pedidos = ",
+   "para": "  if (false) d.pedidos = "
+  },
+  {
+   "nome": "o envio acha a apagada",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (Array.isArray(d.pedidos)) d.pedidos = d.pedidos.filter((x) => sai.indexOf(x && x.numero) < 0);",
+   "para": ""
+  },
+  {
+   "nome": "(Codex #1225) pegar pega as da outra aba",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "(!pegaVale(x, agora) || x.pego.aba === aba)",
+   "para": "true"
+  },
+  {
+   "nome": "o prazo da pega nunca vence",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "Date.parse(x.pego.ate) > agora",
+   "para": "true"
+  },
+  {
+   "nome": "soltar solta as de outra aba",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "x.pego.aba === aba && nums.indexOf(x.numero) >= 0",
+   "para": "nums.indexOf(x.numero) >= 0"
+  },
+  {
+   "nome": "(Codex #1225) a etiqueta entra na fila antes de guardar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const g = LPN.gerar({ quantas: 1, quem, agora: agora(), pedido: b.pedido });",
+   "para": "      const g = LPN.gerar({ quantas: 1, quem, agora: agora(), pedido: b.pedido }); if (g.ok) LPN.porNaFila({ codigo: g.codigos[0] });"
+  },
+  {
+   "nome": "(Codex #1225) o mesmo envio cria outra caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (ja.codigo) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "o envio no meio vira repetido",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (vc.caixa.em_branco || vc.caixa.apagada) {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "a fila sem a empresa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "endereco: cx.endereco || e.endereco.codigo, empresa: EU, quem",
+   "para": "endereco: cx.endereco || e.endereco.codigo, empresa: null, quem"
+  },
+  {
+   "nome": "(Codex #1225) imprimir sem pegar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    vao = ((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []).map((x) => x.codigo);",
+   "para": "    vao = filaCxm.map((x) => x.codigo);"
+  },
+  {
+   "nome": "a falha não solta as pegas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (vao.length && !impressas) api('/enderecos-lpn-soltar'",
+   "para": "    if (false) api('/enderecos-lpn-soltar'"
+  },
+  {
+   "nome": "a pega por outra tela não aparece",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela'",
+   "para": "(false ? ' · ⏳ imprimindo em outra tela'"
+  },
+  {
+   "nome": "o botão conta as pegas por outra",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  const livres = filaCxm.filter((x) => !pegaPorOutra(x)).length;",
+   "para": "  const livres = filaCxm.length;"
+  },
+  {
+   "nome": "(Codex #1225) o envio sem o identificador",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ codigo: pos, pedido: pedidoNova, conteudo:",
+   "para": "{ codigo: pos, conteudo:",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "cada tentativa um envio novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "{ codigo: pos, pedido: pedidoNova, conteudo:",
+   "para": "{ codigo: pos, pedido: 'cx' + Math.random().toString(36).slice(2, 12), conteudo:",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "(Codex #1225) a área de defeito da aberta decide pela caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "await acimaDoBling(p, pecas, '', ver.defeito === true)",
+   "para": "await acimaDoBling(p, pecas, '')",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o destino na área de defeito pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "await acimaDoBling(p, pecas, '', ver.defeito === true)",
+   "para": "await acimaDoBling(p, pecas, '', false)",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "ainda gravando diz que nada foi",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(andando ? '' : ' (nada foi cadastrado)')",
+   "para": "' (nada foi cadastrado)'",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "a de antes não diz que já estava",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(j.repetido ? ' já estava cadastrada (o envio de antes chegou) em ' : ' cadastrada em ')",
+   "para": "' cadastrada em '",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "pegou nada e o sozinho pede sem parar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    } else { filaFalhouEm = Date.now(); msg('msgFila', '⏳",
+   "para": "    } else { msg('msgFila', '⏳"
   }
  ]
 }

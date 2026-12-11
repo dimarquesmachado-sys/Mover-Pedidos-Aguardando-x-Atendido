@@ -1532,9 +1532,12 @@ async function cxmImprimir(n, bt){
 /* 10/12 (v149) — 🖨️ A FILA DO NOTEBOOK: as etiquetas das caixas que nasceram no 📍 Mapeamento esperam aqui. "Imprimir todas" manda
    pra Zebra (o tamanho escolhido acima) e tira da fila; com "Imprimir sozinho" ligado (fica lembrado neste navegador), a aba aberta
    confere a fila a cada 15 s e imprime as que chegaram — o estoquista cadastra no celular e a etiqueta sai aqui. A Zebra que falha:
-   elas continuam na fila, e o sozinho espera 1 minuto antes de tentar de novo (não fica mandando sem parar) */
+   elas continuam na fila, e o sozinho espera 1 minuto antes de tentar de novo (não fica mandando sem parar). Antes de imprimir, a tela
+   PEGA as etiquetas no servidor (Codex #1225: duas abas com o sozinho mandavam a mesma duas vezes) — a pega por outra aba fica de fora
+   (⏳) por uns minutos; não imprimiu, solta */
 let filaCxm = [], imprimindoFila = false, filaFalhouEm = 0;
-const FILA_AUTO = 'cxm_fila_auto', FILA_ESPERA_MS = 60000;
+const FILA_AUTO = 'cxm_fila_auto', FILA_ESPERA_MS = 60000, ABA = 'aba-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pegaPorOutra = (x) => !!(x.pego && x.pego.aba !== ABA && Date.parse(x.pego.ate) > Date.now());
 function filaAutoMudou(){ try { localStorage.setItem(FILA_AUTO, $('fFilaAuto').checked ? '1' : ''); } catch (e) { /* (sem o armazenamento: vale só agora) */ } if ($('fFilaAuto').checked) { filaFalhouEm = 0; carregarFila(); } }
 const textoMedida = (m) => (m && m.l ? [m.l, m.a, m.p].map((x) => String(x).replace('.', ',')).join(' × ') + ' cm' : '');
 async function carregarFila(){
@@ -1543,22 +1546,26 @@ async function carregarFila(){
   $('cxmFilaN').textContent = filaCxm.length ? '(' + filaCxm.length + ')' : '';
   $('cxmFila').innerHTML = filaCxm.length ? filaCxm.map((x) => '<div class="carrinho"><div class="car-dados"><span><b>🔖 ' + esc(x.codigo) + '</b> · ' + esc(x.sku || '?') +
     (x.pecas ? ' · ' + x.pecas + '&nbsp;peças' : '') + (x.medida ? ' · <span style="white-space:nowrap">' + esc(textoMedida(x.medida)) + '</span>' : '') + '</span><small class="car-info">' +
-    esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR') : '')) + '</small></div></div>').join('')
+    esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR') : '') + (pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela' + (x.pego.quem ? ' (' + x.pego.quem + ')' : '') : '')) + '</small></div></div>').join('')
     : '<div class="msg">Nenhuma etiqueta esperando — as caixas cadastradas no 📍 Mapeamento aparecem aqui.</div>';
-  $('btFilaImp').disabled = !filaCxm.length || imprimindoFila;
-  if (filaCxm.length && $('fFilaAuto').checked && !imprimindoFila && Date.now() - filaFalhouEm >= FILA_ESPERA_MS) await filaImprimir(null);
+  const livres = filaCxm.filter((x) => !pegaPorOutra(x)).length;
+  $('btFilaImp').disabled = !livres || imprimindoFila;
+  if (livres && $('fFilaAuto').checked && !imprimindoFila && Date.now() - filaFalhouEm >= FILA_ESPERA_MS) await filaImprimir(null);
 }
 async function filaImprimir(bt){
   if (imprimindoFila || !filaCxm.length) return;
   imprimindoFila = true; $('btFilaImp').disabled = true;
-  const vao = filaCxm.map((x) => x.codigo);
-  let impressas = false;
+  let vao = [], impressas = false;
   try {
-    const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila'); impressas = true;
-    await api('/enderecos-lpn-impressas', { codigos: vao });
-    msg('msgFila', '✅ ' + k + ' enviada(s) pra Zebra: ' + vao.join(', '), 'ok');
+    vao = ((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []).map((x) => x.codigo);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
+    if (vao.length) {
+      const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila'); impressas = true;
+      await api('/enderecos-lpn-impressas', { codigos: vao });
+      msg('msgFila', '✅ ' + k + ' enviada(s) pra Zebra: ' + vao.join(', '), 'ok');
+    } else { filaFalhouEm = Date.now(); msg('msgFila', '⏳ as etiquetas da fila estão sendo impressas em outra tela'); }   /* (o sozinho espera, como depois de uma falha: não fica pedindo sem parar) */
   } catch (e) {
     filaFalhouEm = Date.now();
+    if (vao.length && !impressas) api('/enderecos-lpn-soltar', { codigos: vao, aba: ABA }).catch(() => {});   /* (não imprimiu: voltam pra quem pegar) */
     msg('msgFila', impressas ? '⚠️ impressas, mas não saíram da fila (' + e.message + ') — confira antes de imprimir de novo' : '⚠️ não imprimiu: ' + e.message + ' — elas continuam na fila', 'erro');
   } finally { imprimindoFila = false; }
   await carregarFila();   /* (a lista de agora — ela só escreve no aviso quando falha) */
