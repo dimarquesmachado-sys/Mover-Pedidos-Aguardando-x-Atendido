@@ -338,7 +338,9 @@ const SEP_WMS = [
   /* 10/12 (WMS v142) — o número do EAN embaixo das barras maior e mais largo (a mesma etiqueta no painel e no Mapeamento) —
      provado em scripts/teste-galpao-inventario.js */
   ["    '^FO'+xBar+',112^BY2,2^BCN,52,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,168^A0N,'+(digitos?'20,24':'17,17')+'^FB284,1,0,C^FD'+dados+'^FS'];   // número embaixo, centralizado — 10/12 (WMS v142), o dono: \"o número debaixo um pouco maior… e levemente mais espaçado horizontalmente\": o EAN 20×24 (era 17×17), as barras 4 pontos mais baixas pra ele caber; o SKU (sem EAN) segue no tamanho de antes\n",
-   "    '^FO'+xBar+',112^BY2,2^BCN,56,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,172^A0N,17,17^FB284,1,0,C^FD'+dados+'^FS'];      // número embaixo, centralizado\n"]
+   "    '^FO'+xBar+',112^BY2,2^BCN,56,N,N,N,A^FD'+dados+'^FS',  // código de barras (modo A, centralizado)\n    '^FO20,172^A0N,17,17^FB284,1,0,C^FD'+dados+'^FS'];      // número embaixo, centralizado\n"],
+  /* 11/12 — "Expresso Aéreo" entra nos serviços Shopee conhecidos (o ⚠️ serviço? no 7863 da AMB era postagem SPX) */
+  ["const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];   /* 11/12: \"Expresso Aéreo\" (AMB 7863, rastreio SPX) é postagem, não FLEX */\n", "const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador'];\n"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
