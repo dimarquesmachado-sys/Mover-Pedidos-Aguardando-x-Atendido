@@ -1498,7 +1498,7 @@ async function sincronizar(){
 
 function onBusca(v){ filtroBusca = (v||'').trim().toLowerCase(); renderLista(); }
 // ── serviço Shopee não reconhecido (rótulo novo do Bling) → conferir se é FLEX ou ponto de coleta ──
-const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador'];
+const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];   /* 11/12: "Expresso Aéreo" (AMB 7863, rastreio SPX) é postagem, não FLEX */
 function servicoDesconhecido(p){
   if(!p || String(p.marketplace||'').toLowerCase()!=='shopee') return false;
   const s = String(p.servico||'').toLowerCase().trim();
