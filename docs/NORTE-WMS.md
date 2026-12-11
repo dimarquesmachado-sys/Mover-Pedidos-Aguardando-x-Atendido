@@ -179,6 +179,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     estoque bom, na planta, sem ninguém contando). A etiqueta que saiu não vale mais (a 🔖 Caixas com código diz; guardar de
     novo, não — cola uma nova). (lib/galpao-estoque › separarDaCaixa; lib/galpao-separacao › alocar; rota /separar-bipar com
     `caixa` e `para`.)
+  - (v148) **o admin apaga** (o dono: "deixa o admin apagar caixas e o que quiser. deixa reaproveitar sim se não tiver em uso"):
+    na 🔖 Caixas com código, o 🗑️ Apagar (só o admin) — a etiqueta em branco (nenhuma empresa usou) deixa de valer e o número
+    volta pra numeração (o próximo gerar começa pelos apagados; os do fim descem o último); a caixa usada sai da posição (as
+    peças dela saem de lá, com o ↩️ Desfazer) e fica marcada apagada — a etiqueta não vale mais e o número NÃO volta (está
+    colado numa caixa). No 🏷️ Endereços › 📦 Caixas master, o 🗑️ de cada lote (só o admin; o toque de novo confirma): as que
+    ninguém usou saem, as usadas ficam no lote. (lib/galpao-lpn › apagar; lib/galpao-estoque › apagarCaixa; rotas
+    /localizacao-caixa-apagar e /enderecos-lpn-apagar, 403 pra quem não é admin.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

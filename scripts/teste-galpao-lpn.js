@@ -16,7 +16,13 @@
         500 no arquivo ilegível; o quadro de gerar vem na página de todos
      D  a tela (o script de verdade, DOM de mentira): a lista dos lotes; o 👁️ Ver (12 no máximo); o imprimir de novo manda os
         códigos do lote em ordem, na impressora do tamanho escolhido (a pequena na 4×2,5); o gerar manda quantas, mostra o lote
-        e imprime; a Zebra que falha não perde o lote (diz pra imprimir de novo); o erro do servidor aparece */
+        e imprime; a Zebra que falha não perde o lote (diz pra imprimir de novo); o erro do servidor aparece
+     E  (v148 — o dono: "deixa o admin apagar caixas e o que quiser. deixa reaproveitar sim se não tiver em uso") APAGAR: o lote
+        inteiro (as que ninguém usou saem; a usada — com dono — fica, e a resposta diz); um código só (a usada é recusada: quem apaga
+        é a caixa); a apagada não vale (buscar, reivindicar); o número volta: o próximo gerar começa pelos apagados (o lote guarda os
+        números quando não são seguidos), e os do fim descem a numeração; o lote apagado some da lista e não reimprime; os tortos;
+        ilegível e não gravou não mudam nada; a rota só do admin nas três empresas (401, 403 do estoquista e sem a peça); a tela: o
+        🗑️ só na página do admin, o primeiro toque arma, o segundo apaga e a lista volta sem o lote */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -124,6 +130,7 @@ function montar(o) {
     '/enderecos-lpn': () => [200, LPN.listar()],
     '/enderecos-lpn-gerar': (p) => { const r = LPN.gerar(Object.assign({}, p.corpo, { quem: 'diego', agora: Date.parse('2026-12-10T15:00:00Z') })); return [r.ok ? 200 : 400, r]; },
     '/enderecos-lpn-lote': (p) => { const r = LPN.lote(p.corpo); return [r.ok ? 200 : r.st || 400, r]; },
+    '/enderecos-lpn-apagar': (p) => { const r = LPN.apagar({ lote: p.corpo.numero }); return [r.ok ? 200 : r.st || 400, r]; },
   }, opc.rotas);
   const fetch = async (url, op) => {
     const caminho = String(url).replace(/^\/[a-z-]+/, '').replace(/\?.*/, '');
@@ -147,7 +154,7 @@ function montar(o) {
   };
   const guardado = Object.assign({ gbkp_printer: 'Zebra ZD220', gbkp_printer_etq: 'Pequena' }, opc.guardado);
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-  const document = { getElementById: (id) => (ids.has(id) ? el(id) : null), createElement: (t) => new El(t), querySelector: () => null, querySelectorAll: () => [], body: new El('body') };
+  const document = { getElementById: (id) => (ids.has(id) ? el(id) : null), createElement: (t) => new El(t), querySelector: (sel) => (sel === '#cartaEditar' && ids.has('cartaEditar') ? el('cartaEditar') : null), querySelectorAll: () => [], body: new El('body') };
   const caixa = { document, fetch, EtiquetaEndereco: Ef, qz, console, innerWidth: 1280,
     localStorage: { getItem: (k) => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); } }, addEventListener() {},
     prompt: () => null, alert() {}, Blob: global.Blob, Response: global.Response, CompressionStream: global.CompressionStream,
@@ -309,6 +316,95 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     t.el('cxmQuantas').value = '1'; await t.caixa.cxmGerar({ disabled: false });
     assert.deepStrictEqual([LPN.listar().ultimo, t.el('msgCxm').textContent], [19, '⚠️ o lote 4 foi gerado, mas não imprimiu: a impressora não respondeu — use "Imprimir de novo" no lote'], 'a Zebra falhou: o lote fica, e a tela diz pra imprimir de novo'); }
 
+  /* ═══ E ═══ (v148) o admin apaga — e o número que ninguém usou volta */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  LPN.gerar({ quantas: 5, quem: 'diego' }); LPN.gerar({ quantas: 3, quem: 'diego' });
+  assert.deepStrictEqual(LPN.reivindicar({ txt: 'CXM-000002', empresa: 'girassol' }), { ok: true, dono: 'girassol' });
+  assert.deepStrictEqual(LPN.apagar({ lote: 1 }), { ok: true, apagadas: ['CXM-000001', 'CXM-000003', 'CXM-000004', 'CXM-000005'], em_uso: ['CXM-000002'] }, 'o lote: a usada fica, as outras saem');
+  assert.deepStrictEqual(LPN.listar().lotes.map((l) => [l.numero, l.de, l.ate, l.quantas]), [[2, 'CXM-000006', 'CXM-000008', 3], [1, 'CXM-000002', 'CXM-000002', 1]], 'o lote 1 fica só com a usada');
+  assert.deepStrictEqual(LPN.lote({ numero: 1 }).codigos, ['CXM-000002'], 'reimprimir o lote: só a que ficou');
+  assert.deepStrictEqual([LPN.buscar('CXM-000003'), LPN.reivindicar({ txt: 'CXM-000003', empresa: 'good' })],
+    [{ ok: true, caixa: null, apagada: true, erro: 'CXM-000003 foi apagada — esta etiqueta não vale' }, { ok: false, erro: 'CXM-000003 foi apagada — esta etiqueta não vale' }], 'a apagada não vale (nem pra guardar)');
+  g = LPN.gerar({ quantas: 2, quem: 'ana', agora: Date.parse('2026-12-10T21:00:00Z') });
+  assert.deepStrictEqual([g.codigos, g.lote.de, g.lote.ate, g.lote.quantas, LPN.listar().ultimo], [['CXM-000001', 'CXM-000003'], 'CXM-000001', 'CXM-000003', 2, 8], 'o número volta: o próximo gerar começa pelos apagados (do menor)');
+  assert.deepStrictEqual([LPN.lote({ numero: 3 }).codigos, LPN.buscar('CXM-000003').caixa], [['CXM-000001', 'CXM-000003'], { numero: 3, codigo: 'CXM-000003', dono: null }], 'o lote não seguido guarda os números; a reaproveitada vale de novo');
+  g = LPN.gerar({ quantas: 3, quem: 'ana' });
+  assert.deepStrictEqual([g.codigos, LPN.listar().ultimo], [['CXM-000004', 'CXM-000005', 'CXM-000009'], 9], 'os apagados e, acabando eles, os novos');
+  assert.deepStrictEqual(LPN.apagar({ codigo: 'cxm-000009' }), { ok: true, apagadas: ['CXM-000009'], em_uso: [] }, 'um código só');
+  assert.deepStrictEqual([LPN.listar().ultimo, LPN.buscar('CXM-000009').erro, LPN.listar().lotes[0].quantas], [8, 'CXM-000009 ainda não foi gerada', 2], 'o do fim: a numeração desce');
+  assert.deepStrictEqual(LPN.gerar({ quantas: 1 }).codigos, ['CXM-000009'], 'e o próximo sai com ele');
+  const ant = fs.readFileSync(ARQ, 'utf8');
+  for (const [o, r] of [[{ codigo: 'CXM-000002' }, { ok: false, em_uso: true, erro: 'CXM-000002 já foi usada (está na contagem) — quem a apaga é a caixa, na 🔖 Caixas com código' }],
+    [{ codigo: 'CXM-000099' }, { ok: false, st: 404, erro: 'CXM-000099 ainda não foi gerada' }], [{ codigo: 'X' }, { ok: false, erro: 'caixa master inválida (ex.: CXM-000123)' }],
+    [{ lote: 0 }, { ok: false, erro: 'qual lote? (o número dele)' }], [{ lote: 'abc' }, { ok: false, erro: 'qual lote? (o número dele)' }], [{ lote: 99 }, { ok: false, st: 404, erro: 'o lote 99 não existe' }], [{}, { ok: false, erro: 'caixa master inválida (ex.: CXM-000123)' }]])
+    assert.deepStrictEqual(LPN.apagar(o), r, 'recusado: ' + JSON.stringify(o));
+  assert.strictEqual(fs.readFileSync(ARQ, 'utf8'), ant, 'o recusado não mudou o cadastro');
+  assert.deepStrictEqual(LPN.apagar({ lote: 2 }).apagadas, ['CXM-000006', 'CXM-000007', 'CXM-000008']);
+  assert.deepStrictEqual([LPN.apagar({ lote: 2 }), LPN.lote({ numero: 2 }), LPN.listar().lotes.some((l) => l.numero === 2), LPN.apagar({ codigo: 'CXM-000007' }).erro],
+    [{ ok: false, st: 404, erro: 'o lote 2 já foi apagado' }, { ok: false, st: 404, erro: 'o lote 2 foi apagado' }, false, 'CXM-000007 já foi apagada'], 'o lote apagado inteiro: some da lista, não reimprime');
+  /* tudo apagado do fim: a numeração volta inteira, e o lote novo é seguido */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  LPN.gerar({ quantas: 10, quem: 'diego' });
+  assert.deepStrictEqual(LPN.apagar({ lote: 1 }).apagadas.length, 10);
+  assert.deepStrictEqual([LPN.listar(), JSON.parse(fs.readFileSync(ARQ, 'utf8')).livres], [{ ok: true, ultimo: 0, lotes: [] }, []], 'os testes apagados: a numeração recomeça');
+  g = LPN.gerar({ quantas: 3, quem: 'diego' });
+  assert.deepStrictEqual([g.codigos, g.lote.numero, 'nums' in JSON.parse(fs.readFileSync(ARQ, 'utf8')).lotes[1]], [['CXM-000001', 'CXM-000002', 'CXM-000003'], 2, false], 'do CXM-000001 de novo, numa sequência');
+  /* ilegível e não gravou: nada muda */
+  { const bom = fs.readFileSync(ARQ, 'utf8'); fs.writeFileSync(ARQ, '{ quebrado');
+    assert.deepStrictEqual([LPN.apagar({ lote: 2 }), fs.readFileSync(ARQ, 'utf8')], [{ ok: false, erro: 'não consegui ler o cadastro das caixas master — nada foi apagado' }, '{ quebrado']);
+    fs.writeFileSync(ARQ, bom);
+    /* não gravou (o arquivo temporário da troca não pode ser criado: no lugar dele há uma pasta) */
+    const tmpTroca = ARQ + '.tmp-' + process.pid; fs.mkdirSync(tmpTroca);
+    const r = LPN.apagar({ lote: 2 });
+    fs.rmdirSync(tmpTroca);
+    assert.deepStrictEqual([r, fs.readFileSync(ARQ, 'utf8')], [{ ok: false, erro: 'não consegui gravar o cadastro das caixas master — nada foi apagado' }, bom], 'não gravou: diz, e nada mudou'); }
+  /* a rota: só o admin, nas três empresas */
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    const marca = require(path.join(raiz, pasta, 'painel-marca.js')), prefixo = '/' + pasta, q = pasta + ': ';
+    const criar = (extra) => R.criar(Object.assign({ prefixo, marca, readBody: async (req) => { if (req.corpo === 'torto') throw new Error('json'); return req.corpo; }, validarSessao: (c) => (c ? { nome: c } : null),
+      json: (res, st, o) => { res.st = st; res.o = JSON.parse(JSON.stringify(o)); }, agora: () => Date.parse('2026-12-10T12:00:00Z') }, extra));
+    const comAdmin = criar({ souAdmin: (n) => n === 'diego' }), semPeca = criar({});
+    const chama = async (h, caminho, cookie, corpo) => { const res = { writeHead() {}, end() {} }; await h({ headers: { cookie }, corpo }, res, new URL('http://x' + prefixo + caminho), 'POST'); return res; };
+    const n = LPN.gerar({ quantas: 2, quem: 'diego' }).lote.numero, antes = fs.readFileSync(ARQ, 'utf8');
+    let x = await chama(comAdmin, '/enderecos-lpn-apagar', null, { numero: n });
+    assert.deepStrictEqual([x.st, fs.readFileSync(ARQ, 'utf8') === antes], [401, true], q + 'sem sessão');
+    x = await chama(comAdmin, '/enderecos-lpn-apagar', 'joao', { numero: n });
+    assert.deepStrictEqual([x.st, x.o, fs.readFileSync(ARQ, 'utf8') === antes], [403, { ok: false, erro: 'só o admin apaga etiquetas' }, true], q + 'o estoquista não apaga');
+    x = await chama(semPeca, '/enderecos-lpn-apagar', 'diego', { numero: n });
+    assert.deepStrictEqual([x.st, fs.readFileSync(ARQ, 'utf8') === antes], [403, true], q + 'sem a peça souAdmin, ninguém');
+    x = await chama(comAdmin, '/enderecos-lpn-apagar', 'diego', 'torto');
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'corpo inválido'], q + 'corpo torto');
+    x = await chama(comAdmin, '/enderecos-lpn-apagar', 'diego', {});
+    assert.deepStrictEqual([x.st, x.o.erro], [400, 'qual lote? (o número dele)'], q + 'sem o número');
+    x = await chama(comAdmin, '/enderecos-lpn-apagar', 'diego', { numero: 9999 });
+    assert.deepStrictEqual([x.st, x.o], [404, { ok: false, erro: 'o lote 9999 não existe' }], q + 'lote que não existe');
+    x = await chama(comAdmin, '/enderecos-lpn-apagar', 'diego', { numero: n });
+    assert.deepStrictEqual([x.st, x.o.ok, x.o.apagadas.length, x.o.em_uso, 'st' in x.o], [200, true, 2, [], false], q + 'o admin apaga');
+    fs.writeFileSync(ARQ, '{ quebrado'); x = await chama(comAdmin, '/enderecos-lpn-apagar', 'diego', { numero: n });
+    assert.deepStrictEqual([x.st, fs.readFileSync(ARQ, 'utf8')], [500, '{ quebrado'], q + 'ilegível: 500, e não apaga');
+    fs.writeFileSync(ARQ, antes); LPN.apagar({ lote: n });
+  }
+  /* a tela: o 🗑️ só na página do admin; o primeiro toque arma, o segundo apaga */
+  fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
+  LPN.gerar({ quantas: 3, quem: 'diego' }); LPN.gerar({ quantas: 2, quem: 'diego' }); LPN.reivindicar({ txt: 'CXM-000002', empresa: 'good' });
+  { const t = montar(); await folga();
+    assert.strictEqual(t.el('cxmLista').innerHTML.includes('cxmApagar('), false, 'o estoquista não tem o 🗑️'); }
+  { const t = montar({ admin: true }); await folga();
+    assert.deepStrictEqual([t.el('cxmLista').innerHTML.includes('onclick="cxmApagar(2)">🗑️ Apagar</button>'), t.el('cxmLista').innerHTML.includes('onclick="cxmApagar(1)">🗑️ Apagar</button>')], [true, true], 'o admin tem o 🗑️ em cada lote');
+    await t.caixa.cxmApagar(1);
+    assert.deepStrictEqual([t.pedidos.some((p) => p.caminho === '/enderecos-lpn-apagar'), t.el('msgCxm').textContent, LPN.listar().lotes.length],
+      [false, '⚠️ toque em 🗑️ Apagar de novo pra apagar o lote 1 (as etiquetas que ninguém usou deixam de valer)', 2], 'o primeiro toque só arma');
+    await t.caixa.cxmApagar(2); await t.caixa.cxmApagar(1);
+    assert.strictEqual(t.pedidos.some((p) => p.caminho === '/enderecos-lpn-apagar'), false, 'tocar em outro lote não apaga o armado (arma o outro)');
+    await t.caixa.cxmApagar(1);
+    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-apagar').map((p) => p.corpo), t.el('msgCxm').textContent, linhas(t)],
+      [[{ numero: 1 }], '✅ lote 1: 2 etiquetas apagadas — o número volta pro próximo lote · 1 em uso ficou (CXM-000002) — essas se apagam na 🔖 Caixas com código',
+        ['📦 Lote 2 · CXM-000004 a CXM-000005 · 2 etiquetas', '📦 Lote 1 · CXM-000002 · 1 etiqueta']], 'o segundo toque apaga: a lista volta, a mensagem diz o que ficou');
+    await t.caixa.cxmApagar(2); await t.caixa.cxmApagar(2);
+    assert.deepStrictEqual([t.el('msgCxm').textContent, linhas(t), LPN.listar().ultimo], ['✅ lote 2: 2 etiquetas apagadas — o número volta pro próximo lote', ['📦 Lote 1 · CXM-000002 · 1 etiqueta'], 2], 'o lote inteiro some (e a numeração desce até a usada: o 3 apagado antes também volta)');
+    await t.caixa.cxmApagar(1); await t.caixa.cxmApagar(1);
+    assert.deepStrictEqual(t.el('msgCxm').textContent, 'nada apagado no lote 1 · 1 em uso ficou (CXM-000002) — essas se apagam na 🔖 Caixas com código', 'só a usada: nada apagado'); }
+
   _fim = true;
-  console.log('ok — o código de cada caixa master (LPN): o cadastro, a etiqueta lida de volta, as rotas nas três empresas e a tela');
+  console.log('ok — o código de cada caixa master (LPN): o cadastro, a etiqueta lida de volta, as rotas nas três empresas e a tela; (v148) o admin apaga e o número que ninguém usou volta');
 })().catch((e) => { console.error(e); process.exit(1); });

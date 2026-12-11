@@ -13,6 +13,9 @@
   · caixa EM BRANCO (1ª vez): bipa o produto, diz quantas peças tem dentro e a medida dela; depois bipa a posição — guardou;
   · caixa conhecida: mostra o que ela tem e onde está; bipar outra posição muda ela de lugar; ✏️ corrige as peças ou a medida;
     🗑️ tira ela da posição (não está mais lá).
+  · (v148) o ADMIN apaga a caixa (o dono: "deixa o admin apagar caixas e o que quiser. deixa reaproveitar sim se não tiver em uso"):
+    a em branco (ninguém usou) deixa de valer e o número volta pra numeração; a usada sai da posição (as peças dela saem de lá, com o
+    ↩️ Desfazer) e fica marcada apagada — a etiqueta não vale mais.
   A posição com caixa com código de um produto fica SÓ com as caixas com código dele (o número da posição é a soma delas): as
   iguais sem código e as peças soltas desse produto ficam em outra posição. As rotas: lib/checkout/rotas-galpao-local
   (/localizacao-caixa…); o dado: lib/galpao-estoque › guardarCaixa.
@@ -67,6 +70,7 @@
   .med-caixa{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:14px;margin-top:8px} .med-caixa .cx-tres{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .med-caixa input{width:56px;padding-left:2px;padding-right:2px;text-align:center}
   .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .acoes button{flex:1 1 auto}
+  button.perigo{border-color:var(--difere);color:var(--difere)}
   .confirma{border:1px solid var(--pedido);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--carta2)}
   .confirma p{margin:0 0 8px;font-size:14px;overflow-wrap:anywhere}
   .ultima{font-size:13px;color:var(--calmo);margin-top:10px;overflow-wrap:anywhere}
@@ -118,6 +122,7 @@ const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
 const MAX_POR_CAIXA = 9999;
 const RE_CXM = /^CXM-\d{6}$/;
+const ADMIN = /*{{ADMIN}}*/false;   /* (v148) quem abriu a tela é admin: o 🗑️ apagar caixa (a rota confere de novo) */
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const som = (ok) => { if (typeof somBipe === 'function') somBipe(ok); };
 
@@ -187,7 +192,7 @@ function desenhar(){
   const digitado = chaveTela === desenhado && $('fPecas') ? { pecas: $('fPecas').value, med: Array.from(q.querySelectorAll('.med-caixa input')).map((x) => x.value) } : null;
   desenhado = chaveTela;
   let h = '<div class="cx-topo"><span class="cod">' + esc(cx.codigo) + '</span>' +
-    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.saiu ? '<span class="onde nenhum">saiu na separação</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
+    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.apagada ? '<span class="onde nenhum">apagada</span>' : cx.saiu ? '<span class="onde nenhum">saiu na separação</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
   if (cx.em_branco) {
     /* a caixa nova: 1) o produto, 2) as peças e a medida, 3) a posição */
     h += '<div class="passo"><label for="fProd">1. O produto que está na caixa</label>' +
@@ -197,20 +202,22 @@ function desenhar(){
   } else {
     h += prodHtml(cx) + '<div class="conteudo"><span>📦 ' + esc(pecasTxt(cx.pecas)) + '</span><span>📏 ' + esc(MedidaCaixa.texto(cx.medida)) + '</span></div>' +
       /* (v146) a caixa que saiu na separação (inteira, ou aberta): a etiqueta não vale mais — nada a guardar nem corrigir */
+      (cx.apagada ? '<div class="junto">🗑️ Apagada pelo admin' + (cx.apagada.quem ? ' (' + esc(cx.apagada.quem) + ')' : '') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +   /* (v148) */
       (cx.saiu ? '<div class="junto">🚫 Saiu na separação' + (cx.saiu.aberta ? ' (aberta: ' + esc(pecasTxt(cx.saiu.aberta.tirou)) + ' separadas, ' + esc(pecasTxt(cx.saiu.aberta.sobra)) + ' pra ' + esc(cx.saiu.aberta.para) + ')' : ' (inteira)') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
       (cx.junto && cx.junto.length ? '<div class="junto">Na mesma posição: ' + cx.junto.map((c) => '<span class="nw">' + esc(c) + '</span>').join(', ') + ' — ' + esc(pecasTxt(cx.na_posicao)) + ' no total</div>' : '');
     if (corrigindo) h += '<div class="passo"><label>✏️ Corrigir: as peças dentro e a medida (cm)</label>' + camposConteudo(cx.pecas) +
       (cx.endereco ? '<div class="acoes"><button type="button" class="principal" data-acao="salvar">💾 Salvar em ' + esc(cx.endereco) + '</button><button type="button" data-acao="nao-corrigir">Cancelar</button></div>' : '') + '</div>';
   }
-  const pronta = !cx.saiu && (!cx.em_branco || prod);
+  const pronta = !cx.saiu && !cx.apagada && (!cx.em_branco || prod);
   if (pronta) {
     const n = cx.em_branco ? '3. ' : '';
     h += '<div class="passo"><label for="fPos">' + n + (cx.endereco ? 'Bipe a posição nova (mudar de lugar)' : 'Bipe a posição onde ela vai ficar') + '</label>' +
       '<form id="formPos" class="campo" autocomplete="off"><input id="fPos" placeholder="Bipe a posição" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">Guardar</button></form>' +
       (ultimaPos && ultimaPos !== cx.endereco ? '<div class="acoes"><button type="button" data-acao="mesma">📍 Em <span class="nw">' + esc(ultimaPos) + '</span> (a de antes)</button></div>' : '') + '</div>';
   }
-  if (!cx.em_branco && !cx.saiu && !corrigindo) h += '<div class="acoes"><button type="button" data-acao="corrigir">✏️ Corrigir peças / medida</button>' +
+  if (!cx.em_branco && !cx.saiu && !cx.apagada && !corrigindo) h += '<div class="acoes"><button type="button" data-acao="corrigir">✏️ Corrigir peças / medida</button>' +
     (cx.endereco ? '<button type="button" data-acao="tirar">🗑️ Não está mais lá</button>' : '') + '</div>';
+  if (ADMIN && !cx.apagada && !corrigindo) h += '<div class="acoes"><button type="button" class="perigo" data-acao="apagar">🗑️ Apagar ' + (cx.em_branco ? 'etiqueta' : 'caixa') + ' (admin)</button></div>';   /* (v148) */
   if (pergunta) h += '<div class="confirma"><p>' + pergunta.html + '</p><div class="acoes"><button type="button" class="principal" data-acao="sim">' + esc(pergunta.sim) + '</button><button type="button" data-acao="nao">Cancelar</button></div></div>';
   q.innerHTML = h; q.hidden = false;
   if (digitado && $('fPecas')) { $('fPecas').value = digitado.pecas; q.querySelectorAll('.med-caixa input').forEach((x, i) => { if (digitado.med[i] != null) x.value = digitado.med[i]; }); }
@@ -348,6 +355,26 @@ async function tirar(extra){
     tratarErro(e, (x) => tirar(Object.assign({}, extra, x)));
   } finally { ocupado = false; }
 }
+/* (v148) 🗑️ O ADMIN APAGA a caixa: a em branco deixa de valer e o número volta pra numeração; a usada sai da posição (as peças dela
+   saem de lá) e fica marcada apagada */
+async function apagar(extra){
+  if (!cx || ocupado) return;
+  const minha = vez, c = cx.codigo, de = cx.endereco || '';
+  ocupado = true;
+  try {
+    const r = await api('/localizacao-caixa-apagar', Object.assign({ c, de }, donoDe(cx), extra && extra.tirar ? { tirar: extra.tirar } : {}));
+    if (minha !== vez) return;
+    if (r.livre) { dizer('✓ ' + c + ' apagada — a etiqueta não vale mais, e o número volta pra próxima que for gerada', 'ok'); cx = null; prod = null; pergunta = null; vez++; som(true); desenhar(); $('fCaixa').focus(); return; }
+    const fica = r.item ? r.item.qtd : 0;
+    dizer('✓ ' + c + ' apagada' + (de && !r.ja_apagada ? ' — saiu de ' + de + ' (lá ficou ' + (fica ? pecasTxt(fica) + ' deste produto' : 'nada deste produto') + ')' : '') + '. A etiqueta não vale mais', 'ok');
+    som(true);
+    cx = Object.assign({}, cx, r.caixa || {}, { endereco: null, junto: [], na_posicao: null }); corrigindo = false; pergunta = null;
+    desenhar();
+  } catch (e) {
+    if (minha !== vez) return;
+    tratarErro(e, (x) => apagar(Object.assign({}, extra, x)));
+  } finally { ocupado = false; }
+}
 /* os "não foi" que pedem uma resposta da pessoa (a posição com o produto sem código, a posição com outra pessoa) e os que mudam a
    caixa (alguém mexeu nela: abre de novo) */
 function tratarErro(e, deNovo){
@@ -394,6 +421,9 @@ document.addEventListener('click', (ev) => {
   else if (a === 'corrigir') { corrigindo = true; pergunta = null; desenhar(); }
   else if (a === 'nao-corrigir') { corrigindo = false; desenhar(); }
   else if (a === 'salvar' && cx && cx.endereco) guardar(cx.endereco);
+  else if (a === 'apagar' && cx && ADMIN && !cx.apagada) perguntar('<b class="nw">' + esc(cx.codigo) + '</b>' + (cx.em_branco ? ' nunca foi usada. Apagando, a etiqueta deixa de valer e o número volta pra próxima que for gerada.'
+    : cx.endereco ? ' está em <b class="nw">' + esc(cx.endereco) + '</b> com ' + esc(pecasTxt(cx.pecas)) + '. Apagando, as peças dela saem de lá e a etiqueta deixa de valer.' : ': apagando, a etiqueta deixa de valer.'),
+    '🗑️ Sim, apagar', () => apagar());   /* (v148) */
   else if (a === 'tirar' && cx) perguntar('<b>' + esc(cx.codigo) + '</b> não está mais em <b>' + esc(cx.endereco) + '</b>? As ' + esc(pecasTxt(cx.pecas)) + ' dela saem de lá.', '🗑️ Sim, não está mais lá', () => tirar());
   else if (a === 'sim' && pergunta) { const f = pergunta.feito; pergunta = null; desenhar(); f(); }
   else if (a === 'nao') { pergunta = null; desenhar(); }
