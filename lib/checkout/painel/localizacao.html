@@ -955,6 +955,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -1332,7 +1333,7 @@ function desenharLocal(){
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') +
         (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
-      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' +
+      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) +   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
@@ -2382,6 +2383,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
+  else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);

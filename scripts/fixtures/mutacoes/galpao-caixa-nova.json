@@ -86,8 +86,8 @@
   {
    "nome": "a fila imprime no tamanho errado",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "itensCxm(vao), $('fCxmTam').value, 'msgFila', (n)",
-   "para": "itensCxm(vao), '10x15', 'msgFila', (n)"
+   "de": "imprimirLista(pegas, $('fCxmTam').value, 'msgFila', (n)",
+   "para": "imprimirLista(pegas, '10x15', 'msgFila', (n)"
   },
   {
    "nome": "ligar o sozinho não confere a fila na hora",
@@ -263,8 +263,8 @@
   {
    "nome": "(Codex #1225) imprimir sem pegar",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "    vao = ((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []).map((x) => x.codigo);",
-   "para": "    vao = filaCxm.map((x) => x.codigo);"
+   "de": "    const pegas = itensDaFila((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []);",
+   "para": "    const pegas = itensDaFila(filaCxm);"
   },
   {
    "nome": "a falha não solta as pegas",

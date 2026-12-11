@@ -233,6 +233,20 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
       for (const t of ctx.textos) assert.ok(t.x0 >= 20 && t.x1 <= 304, quem + 'texto fora da área útil: ' + JSON.stringify(t));
     }
   }
+  /* 11/12 (v153) — a da caixa com conteúdo (a fila 🖨️): o SKU, as peças e a posição no lugar do "CAIXA MASTER" — dentro da etiqueta
+     (a 4×2,5 na área útil), o SKU comprido diminui e, não cabendo, corta com "…"; o código continua lido */
+  for (const tam of ['10x15', '4x2.5']) {
+    for (const sku of ['LX80', 'FL-1011-BRANCO-2LAMPS-EXTRA-LONGO-DEMAIS']) {
+      const T = E.TAMANHOS[tam], ctx = canvasFalso(T.W, T.H), quem = tam + ' ' + sku + ': ';
+      E.desenharLpn(ctx, { numero: 123, codigo: 'CXM-000123', sku, pecas: 12, endereco: 'A-08-05-01' }, tam);
+      const d = decodificarGFA(E.zplDoCanvas(ctx, tam)), tx = ctx.textos.map((t) => t.t);
+      assert.deepStrictEqual(await ler(d.bits, d.W, d.H), ['CXM-000123'], quem + 'o leitor lê o código');
+      const tSku = tx.find((t) => t.startsWith(sku.slice(0, 4)));
+      assert.ok(tSku && (tSku === sku || (sku.length > 10 && tSku.endsWith('…') && sku.startsWith(tSku.slice(0, -1)))), quem + 'o SKU: ' + JSON.stringify(tx));
+      assert.ok(!tx.includes('MASTER') && tx.includes('123') && tx.includes('CXM-000123') && (tam === '4x2.5' ? tx.includes('12 peças') && tx.includes('A-08-05-01') : tx.includes('12 peças · A-08-05-01')), quem + JSON.stringify(tx));
+      for (const t of ctx.textos) assert.ok(t.x0 >= (tam === '4x2.5' ? 20 : 0) && t.x1 <= (tam === '4x2.5' ? 304 : T.W) && t.y > 0 && t.y <= T.H, quem + 'texto fora da etiqueta: ' + JSON.stringify(t));
+    }
+  }
   /* o número grande (6 dígitos) cabe no bloco */
   { const ctx = canvasFalso(320, 200); E.desenharLpn(ctx, { numero: 999999, codigo: 'CXM-999999' }, '4x2.5');
     const d = decodificarGFA(E.zplDoCanvas(ctx, '4x2.5')), n = ctx.textos.find((t) => t.t === '999999');

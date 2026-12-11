@@ -237,6 +237,46 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
       assert.ok(r.st === st && re.test(r.corpo.erro), nome + ' → ' + r.st + ' ' + JSON.stringify(r.corpo));
       assert.deepStrictEqual([ultimo(), LPN.fila().itens.length, item(gira, 'A-01-02-01', 'G7').qtd, !!item(gira, 'A-01-02-01', 'G7').lpn], [antesU, antesF, 60, false], nome + ': nada mudou, os números voltaram');
     }
+    /* ═══ (v153) 🏷️ ETIQUETAR — `quantas: 0` com o `converter`: nenhuma caixa chega, as 5 de 12 daqui ganham código (o dono: "Sempre q
+       tiver cxa master etiquetar. De tamanho igual ou não") ═══ */
+    { const conv = (n, extra) => Object.assign({ codigo: 'A-01-02-01', conteudo: { sku: 'G7', pecas: 12, medida: M2 }, quantas: 0, converter: { caixas: n, pecas: 12, medida: M2 } }, extra);
+      /* a lista do 🏢 prédio todo: toda caixa master SEM código (medida ou não); a com código e a sem caixa master, não */
+      const semCod = async () => { const g = await gira.pedir('GET', '/localizacao-caixa-semcodigo', null, 'lucas'); assert.strictEqual(g.st, 200, JSON.stringify(g.corpo)); return g.corpo.itens; };
+      let sc = await semCod();
+      assert.deepStrictEqual(sc.filter((x) => x.sku === 'G7').map((x) => [x.endereco, x.qtd, x.por_caixa, x.medida, x.falta]), [['A-01-02-01', 60, 12, M2, []]], 'a G7 medida e sem código está na lista');
+      assert.ok(!sc.some((x) => x.sku === 'G2' && x.endereco === 'A-01-01-02' && x.qtd === 380) && !sc.some((x) => x.sku === 'G3'), 'a com código fica fora: ' + JSON.stringify(sc.map((x) => [x.endereco, x.sku])));
+      /* a conta não fecha (4 de 12 = 48, aqui tem 60): nada muda, os números voltam */
+      let antesU = ultimo(), antesF = LPN.fila().itens.length;
+      r = await nova(gira, conv(4));
+      assert.ok(r.st === 400 && /tem 60 peça\(s\) deste produto contadas sem código, e as caixas de lá somam 48/.test(r.corpo.erro), JSON.stringify(r.corpo));
+      assert.deepStrictEqual([ultimo(), LPN.fila().itens.length, item(gira, 'A-01-02-01', 'G7').qtd, !!item(gira, 'A-01-02-01', 'G7').lpn], [antesU, antesF, 60, false], 'não fechou: nada mudou');
+      /* (o "sem_codigo" só entra pela rota da caixa nova — o corpo de fora não liga ele: o guardar de sempre pede a confirmação) */
+      { const g0 = LPN.gerar({ quantas: 1, quem: 'lucas' }).codigos[0];
+        r = await gira.pedir('POST', '/localizacao-caixa-guardar', { c: g0, codigo: 'A-01-02-01', de: '', conteudo: { sku: 'G7', pecas: 12, medida: M2 }, sem_codigo: true }, 'lucas');
+        assert.ok(r.st === 400 && r.corpo.sem_codigo && /confirme que ali ficam só as caixas com código/.test(r.corpo.erro), 'o sem_codigo de fora não vale: ' + JSON.stringify(r.corpo));
+        LPN.apagar({ codigo: g0 }); }
+      antesU = ultimo(); antesF = LPN.fila().itens.length;
+      r = await nova(gira, conv(5, { pedido: 'cx-v153-etq', acima: { bling: 1, total: 99 } }));
+      const et = r.corpo.novas || [];
+      assert.deepStrictEqual([r.st, et.length, r.corpo.nova, ultimo(), r.corpo.item.qtd, r.corpo.item.lpn.length, item(gira, 'A-01-02-01', 'G7').qtd], [200, 5, et[0], antesU + 5, 60, 5, 60], 'as 5 daqui ganham código; a contagem fica 60: ' + JSON.stringify(r.corpo).slice(0, 300));
+      assert.ok(et.every((c) => gira.est.verCaixa(c).caixa.pecas === 12 && JSON.stringify(gira.est.verCaixa(c).caixa.medida) === JSON.stringify(M2) && gira.est.verCaixa(c).caixa.endereco === 'A-01-02-01'), 'cada uma: 12 peças, a medida delas, aqui');
+      const filaE = LPN.fila().itens.slice(antesF);
+      assert.deepStrictEqual(filaE.map((x) => [x.codigo, x.sku, x.pecas, x.endereco]), et.map((c) => [c, 'G7', 12, 'A-01-02-01']), 'as 5 etiquetas na fila do notebook, com o SKU, as peças e a posição');
+      assert.ok(!item(gira, 'A-01-02-01', 'G7').acima, 'sem "acima do Bling" (o total não mudou)');
+      assert.ok(!(await semCod()).some((x) => x.sku === 'G7'), 'etiquetada: sai da lista');
+      /* o mesmo envio de novo: as mesmas */
+      r = await nova(gira, conv(5, { pedido: 'cx-v153-etq' }));
+      assert.deepStrictEqual([r.st, r.corpo.repetido, r.corpo.novas, ultimo()], [200, true, et, antesU + 5], 'repetido: as mesmas');
+      /* já com código: não tem mais o que etiquetar */
+      r = await nova(gira, conv(5));
+      assert.ok(r.st === 409 && /não tem mais este produto contado sem código/.test(r.corpo.erro), JSON.stringify(r.corpo));
+      /* a da vizinha: a lista das duas (com a dona), e o 🏷️ Etiquetar dela grava na GOOD */
+      assert.ok(good.est.definir({ endereco: 'A-01-01-01', sku: 'D9', qtd: 8, master: true, por_caixa: 4, medida: M2, quem: 'ana', agora: relogio += 1000 }).ok);
+      sc = await semCod();
+      assert.deepStrictEqual(sc.filter((x) => x.sku === 'D9').map((x) => [x.endereco, x.qtd, x.empresa]), [['A-01-01-01', 8, 'good']], 'a da GOOD na lista da Girassol, com a dona');
+      r = await nova(gira, { codigo: 'A-01-01-01', conteudo: { sku: 'D9', pecas: 4, medida: M2 }, quantas: 0, converter: { caixas: 2, pecas: 4, medida: M2 }, empresa: 'good' });
+      assert.deepStrictEqual([r.st, (r.corpo.novas || []).length, item(good, 'A-01-01-01', 'D9').lpn.length, item(good, 'A-01-01-01', 'D9').qtd, LPN.buscar(r.corpo.nova).caixa.dono], [200, 2, 2, 8, 'good'], 'etiquetada na dona: ' + JSON.stringify(r.corpo).slice(0, 200));
+    }
     /* "quantas caixas assim" numa posição livre: cada uma com o seu código, e a contagem é a soma */
     const antesF = LPN.fila().itens.length;
     r = await nova(gira, { codigo: 'A-01-02-02', conteudo: { sku: 'G8', pecas: 6, medida: M1 }, quantas: 3 });
@@ -354,7 +394,7 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
     };
     const Ef = Object.assign({}, E, {
       TAMANHOS: { '10x15': { W: 4, H: 4 }, '10x5': { W: 4, H: 4 }, placa: { W: 4, H: 4 }, '4x2.5': { W: 4, H: 4 } },
-      desenharLpn: (ctx, it, tam) => { ctx.rotulo = 'lpn:' + tam + ':' + it.codigo; }, zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + (opc.zplGrande ? '^FX' + 'x'.repeat(opc.zplGrande) : '') + '^XZ',
+      desenharLpn: (ctx, it, tam) => { ctx.rotulo = 'lpn:' + tam + ':' + it.codigo; DESENHOS.push([it.codigo, it.sku || null, it.pecas || null, it.endereco || null]); }, zplDoCanvas: (ctx) => '^XA' + ctx.rotulo + (opc.zplGrande ? '^FX' + 'x'.repeat(opc.zplGrande) : '') + '^XZ',
     });
     const qz = {
       api: { setPromiseType() {}, setSha256Type() {} }, security: { setCertificatePromise() {}, setSignatureAlgorithm() {}, setSignaturePromise() {} },
@@ -380,6 +420,7 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
   }
   const linhasFila = (t) => [...t.el('cxmFila').innerHTML.matchAll(/<span><b>([^<]*)<\/b>((?:(?!<\/span><small)[\s\S])*)<\/span><small class="car-info">([^<]*)</g)].map((m) => m[1] + m[2].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ') + ' | ' + m[3]);
   /* uma caixa que nasceu no Mapeamento: o código e a etiqueta na fila (como a rota faz depois de guardar) */
+  const DESENHOS = [];   /* (v153: o que cada etiqueta da fila leva — o SKU, as peças e a posição) */
   const nasce = (o) => { const c = LPN.gerar({ quantas: 1, quem: o.quem, agora: o.agora }).codigos[0]; LPN.porNaFila(Object.assign({ codigo: c }, o)); return c; };
   /* a fila com três etiquetas */
   fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
@@ -391,10 +432,12 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
     assert.deepStrictEqual([t.el('cxmFilaN').textContent, l.length, l[0].startsWith('🔖 CXM-000001 · PT-E2-PRETO · 12 peças · 10 × 39 × 29,5 cm | 📍 D-09-02-02 · por lucas · '), l[1].startsWith('🔖 CXM-000002 · LX80 · 6 peças · 20 × 20 × 20 cm | 📍 A-01-01-01 · por ana'), t.el('btFilaImp').disabled],
       ['(2)', 2, true, true, false], 'a lista: o código, o produto, as peças, a medida, a posição e quem: ' + JSON.stringify(l));
     t.el('fCxmTam').value = '4x2.5';
-    const bt = t.el('btFilaImp'); await t.caixa.filaImprimir(bt); await folga();
-    assert.deepStrictEqual([t.saiu(), t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo), LPN.fila().itens, t.el('msgFila').textContent, t.el('cxmFilaN').textContent, bt.disabled],
-      [[['Pequena', 'lpn:4x2.5:CXM-000001'], ['Pequena', 'lpn:4x2.5:CXM-000002']], [{ codigos: ['CXM-000001', 'CXM-000002'] }], [], '✅ 2 enviada(s) pra Zebra: CXM-000001, CXM-000002', '', true],
-      'imprimir todas: na ordem, no tamanho escolhido (a 4×2,5 na pequena), e saem da fila');
+    const bt = t.el('btFilaImp'); DESENHOS.length = 0; await t.caixa.filaImprimir(bt); await folga();
+    /* (v153) na ordem das POSIÇÕES (a A-01 antes da D-09 — o prédio todo etiquetado sai na ordem de colar), com o SKU, as peças e a posição */
+    assert.deepStrictEqual([t.saiu(), t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-impressas').map((p) => p.corpo), LPN.fila().itens, t.el('msgFila').textContent, t.el('cxmFilaN').textContent, bt.disabled, DESENHOS],
+      [[['Pequena', 'lpn:4x2.5:CXM-000002'], ['Pequena', 'lpn:4x2.5:CXM-000001']], [{ codigos: ['CXM-000002', 'CXM-000001'] }], [], '✅ 2 enviada(s) pra Zebra: CXM-000002, CXM-000001', '', true,
+        [['CXM-000002', 'LX80', 6, 'A-01-01-01'], ['CXM-000001', 'PT-E2-PRETO', 12, 'D-09-02-02']]],
+      'imprimir todas: na ordem das posições, com o conteúdo, no tamanho escolhido (a 4×2,5 na pequena), e saem da fila');
     assert.ok(t.el('cxmFila').innerHTML.includes('Nenhuma etiqueta esperando'), 'a fila vazia diz'); }
   /* a Zebra que falha: ficam na fila */
   nasce({ quem: 'lucas', sku: 'P9', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });

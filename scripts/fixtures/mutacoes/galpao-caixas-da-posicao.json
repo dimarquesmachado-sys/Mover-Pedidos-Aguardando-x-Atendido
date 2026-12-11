@@ -114,8 +114,8 @@
   {
    "nome": "(v151) quantas acima de 50 passa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quantas >= 1 && quantas <= 50)",
-   "para": "quantas >= 1)"
+   "de": "quantas >= (cv ? 0 : 1) && quantas <= 50)",
+   "para": "quantas >= (cv ? 0 : 1))"
   },
   {
    "nome": "(v151) sem quantas, cadastra 2",
@@ -210,8 +210,8 @@
   {
    "nome": "(v151) o guardar não passa as juntas",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "juntas.length ? { juntas } : {}))",
-   "para": "{}))"
+   "de": "juntas.length ? { juntas } : {}, b[CONVERTE]",
+   "para": "{}, b[CONVERTE]"
   },
   {
    "nome": "(v151) a folga padrão é 3 cm",

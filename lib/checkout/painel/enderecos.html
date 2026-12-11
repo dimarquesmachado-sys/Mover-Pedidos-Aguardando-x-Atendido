@@ -1521,6 +1521,9 @@ async function carregarLotes(){
     : '<div class="msg">Nenhum código gerado ainda — gere aqui em cima.</div>';
 }
 const itensCxm = (codigos) => (codigos || []).map((codigo) => ({ lpn: true, numero: Number(String(codigo).slice(4)), codigo }));
+/* 11/12 (v153) — a da fila 🖨️ leva o SKU, as peças e a posição (a caixa já tem conteúdo), e sai na ordem das posições */
+const itensDaFila = (xs) => xs.slice().sort((a, b) => String(a.endereco || '').localeCompare(String(b.endereco || '')) || String(a.codigo).localeCompare(String(b.codigo)))
+  .map((x) => ({ lpn: true, numero: Number(String(x.codigo).slice(4)), codigo: x.codigo, sku: x.sku || null, pecas: x.pecas || null, endereco: x.endereco || null }));
 async function cxmVer(n){
   if (!n) return;
   cxmVisto = n;
@@ -1570,9 +1573,10 @@ async function filaImprimir(bt){
   let vao = [], foram = 0, baixa = [];
   try {
     if (filaSemBaixa.length) { baixa = filaSemBaixa; await api('/enderecos-lpn-impressas', { codigos: baixa }); filaSemBaixa = []; }   /* (já saíram pra Zebra: a baixa primeiro) */
-    vao = ((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []).map((x) => x.codigo);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
+    const pegas = itensDaFila((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
+    vao = pegas.map((x) => x.codigo);   /* (na ordem em que vão pra Zebra: a Zebra parando no meio, as primeiras `foram` saíram) */
     if (vao.length) {
-      const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila', (n) => { foram = n; });
+      const k = await imprimirLista(pegas, $('fCxmTam').value, 'msgFila', (n) => { foram = n; });
       await api('/enderecos-lpn-impressas', { codigos: vao });
       msg('msgFila', '✅ ' + k + ' enviada(s) pra Zebra: ' + vao.join(', '), 'ok');
     } else if (baixa.length) msg('msgFila', '✅ saíram da fila as que já tinham ido pra Zebra: ' + baixa.join(', '), 'ok');

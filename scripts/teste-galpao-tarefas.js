@@ -85,16 +85,16 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* as do sistema: a que está na lista de agora; a que sumiu (feita) não */
   r = T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'bia', sistema: SIS });
   assert.deepStrictEqual([r.ok, r.tarefa.estado, T.listar({ quem: 'ana', sistema: SIS }).tarefas.find((t) => t.id === 'sis:rc:A-01-01-02|P2').estado], [true, 'minha', 'de_outro']);
-  const FONTES = ['rc', 'mp', 'sm'], pegas = () => Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).pegas).sort();
+  const FONTES = ['rc', 'mp', 'et'], pegas = () => Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).pegas).sort();
   assert.deepStrictEqual([T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: SIS }).st, T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: [], fontes: FONTES }).st], [409, 404]);
   /* (Codex #1232) a que não está na lista porque a fonte dela NÃO carregou: não sei — nunca "já foi feita" */
-  for (const f of [['mp', 'sm'], undefined]) {
+  for (const f of [['mp', 'et'], undefined]) {
     r = T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: [], fontes: f });
     assert.deepStrictEqual([r.st, r.erro], [503, 'não consegui ler agora as tarefas do sistema — nada foi mudado, tente de novo'], JSON.stringify(f));
   }
   /* a pega da do sistema que sumiu sai junto com a próxima pega — só se a fonte dela carregou (a fonte que não leu não diz que a
      tarefa foi feita: a pega fica) */
-  T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1), fontes: ['mp', 'sm'] });
+  T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1), fontes: ['mp', 'et'] });
   assert.deepStrictEqual(pegas(), ['sis:mp:A-01-02-02', 'sis:rc:A-01-01-02|P2'], 'o recontar não carregou: a pega dele fica');
   T.soltar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS, fontes: FONTES });
   T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1), fontes: FONTES });
@@ -214,6 +214,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* a contagem da empresa: P4 sem resposta em A-01-01-01 e em A-01-02-01; P5 caixa master sem medida em A-01-02-01; P6 sem resposta na área de defeito */
   for (const [e, s, q] of [['A-01-01-01', 'P4', 3], ['A-01-02-01', 'P4', 2], ['A-01-02-01', 'P7', 2], ['A-01-02-02', 'P6', 1]]) assert.ok(E.definir({ endereco: e, sku: s, qtd: q, quem: 'ana', agora: Date.parse('2026-12-02T08:00:00Z') }).ok);
   assert.ok(E.definir({ endereco: 'A-01-02-01', sku: 'P5', qtd: 6, master: true, por_caixa: 3, quem: 'ana', agora: Date.parse('2026-12-03T08:00:00Z') }).ok);
+  /* (v153) a caixa master medida mas SEM código também vira tarefa (etiquetar — o "medir" sumiu: o etiquetar pede a 📏 que faltar) */
+  assert.ok(E.definir({ endereco: 'A-01-01-02', sku: 'P8', qtd: 8, master: true, por_caixa: 4, medida: { l: 40, a: 30, p: 20 }, quem: 'ana', agora: Date.parse('2026-12-04T08:00:00Z') }).ok);
   let x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
   assert.deepStrictEqual([x.st, x.c.ok, x.c.eu, x.c.admin, x.c.avisos, 'feitas' in x.c], [200, true, 'ana', false, [], false]);
   const sis = x.c.tarefas.filter((t) => t.origem === 'sistema');
@@ -221,26 +223,28 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     ['sis:rc:A-01-01-01|P1', 'amarela', 'Recontar P1 em A-01-01-01', 'A-01-01-01', '/emp/localizacao?pos=A-01-01-01'],
     ['sis:mp:A-01-01-01', 'verde', 'Responder "Caixa master fechada?" em A-01-01-01 (1 produto)', 'A-01-01-01', '/emp/localizacao-caixas'],
     ['sis:mp:A-01-02-01', 'verde', 'Responder "Caixa master fechada?" em A-01-02-01 (2 produtos)', 'A-01-02-01', '/emp/localizacao-caixas'],
-    ['sis:sm:A-01-02-01', 'verde', 'Medir as caixas master de A-01-02-01 (1 produto)', 'A-01-02-01', '/emp/localizacao-caixas#semMedida'],
-  ], 'as do sistema: recontar 🟡, a caixa sem resposta e sem medida 🟢 (uma por posição; a área de defeito fica fora)');
-  assert.deepStrictEqual([sis[0].detalhe, sis[1].criada_em], ['a separação não achou o produto aqui (bia) — até alguém contar, ela não tira daqui', '2026-12-02T08:00:00.000Z']);
+    ['sis:et:A-01-02-01', 'verde', 'Etiquetar as caixas master de A-01-02-01 (1 produto)', 'A-01-02-01', '/emp/localizacao?pos=A-01-02-01'],
+    ['sis:et:A-01-01-02', 'verde', 'Etiquetar as caixas master de A-01-01-02 (1 produto)', 'A-01-01-02', '/emp/localizacao?pos=A-01-01-02'],
+  ], 'as do sistema: recontar 🟡, a caixa sem resposta e a sem etiqueta (medida ou não) 🟢 (uma por posição; a área de defeito fica fora)');
+  assert.deepStrictEqual([sis[0].detalhe, sis[1].criada_em, sis[1].detalhe, sis[3].detalhe], ['a separação não achou o produto aqui (bia) — até alguém contar, ela não tira daqui', '2026-12-02T08:00:00.000Z', undefined,
+    'no 📍 Mapeamento: 🏷️ Etiquetar — as etiquetas saem no notebook (🏷️ Endereços › 📦 Caixas master)']);
   /* a área de defeito e o recontar dela */
   defeitos = new Set(['A-01-01-01', 'A-01-02-02']);
   x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
-  assert.deepStrictEqual(x.c.tarefas.filter((t) => t.origem === 'sistema').map((t) => t.id), ['sis:mp:A-01-02-01', 'sis:sm:A-01-02-01'], 'a área de defeito fica fora');
+  assert.deepStrictEqual(x.c.tarefas.filter((t) => t.origem === 'sistema').map((t) => t.id), ['sis:mp:A-01-02-01', 'sis:et:A-01-02-01', 'sis:et:A-01-01-02'], 'a área de defeito fica fora');
   defeitos = new Set(['A-01-02-02']);
   /* a fonte que não lê: o aviso (e as outras continuam) */
   { assert.strictEqual((await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rc:A-01-01-01|P1' }, 'ana')).st, 200);
     const bom = fs.readFileSync(SEPF, 'utf8'); fs.writeFileSync(SEPF, '{ quebrado');
     x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
-    assert.deepStrictEqual([x.st, x.c.avisos, x.c.tarefas.filter((t) => t.origem === 'sistema').length], [200, ['as posições pra recontar não carregaram: não consegui ler as listas de separação — nada foi mudado'], 3], 'as listas ilegíveis: o aviso');
+    assert.deepStrictEqual([x.st, x.c.avisos, x.c.tarefas.filter((t) => t.origem === 'sistema').length], [200, ['as posições pra recontar não carregaram: não consegui ler as listas de separação — nada foi mudado'], 4], 'as listas ilegíveis: o aviso');
     /* (Codex #1232) pegar outra com o recontar sem ler: a pega da Ana no recontar fica; e o recontar responde "não sei" (503) */
     assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:A-01-02-01' }, 'bia')).st, (await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rc:A-01-01-01|P1' }, 'bia')).st,
       Object.keys(JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8')).pegas).sort()], [200, 503, ['sis:mp:A-01-02-01', 'sis:rc:A-01-01-01|P1']], 'a fonte que não leu não apaga a pega');
     fs.writeFileSync(SEPF, bom);
     const EF = path.join(dirE, 'galpao-estoque.json'), bomE = fs.readFileSync(EF, 'utf8'); fs.writeFileSync(EF, '{ quebrado');
     x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
-    assert.deepStrictEqual(x.c.avisos.map((a) => a.replace(/: .*/, '')), ['as posições pra recontar não carregaram', 'a 🗃️ Caixa master pendente não carregou', 'a 📏 caixa master sem medida não carregou'], 'a contagem ilegível: os três avisos, nunca "nenhuma" calado');
+    assert.deepStrictEqual(x.c.avisos.map((a) => a.replace(/: .*/, '')), ['as posições pra recontar não carregaram', 'a 🗃️ Caixa master pendente não carregou', 'a 🏷️ caixa master sem etiqueta não carregou'], 'a contagem ilegível: os três avisos, nunca "nenhuma" calado');
     fs.writeFileSync(EF, bomE);
     const TF = GT.arquivo(dirE); fs.writeFileSync(TF, '{ quebrado');
     x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
