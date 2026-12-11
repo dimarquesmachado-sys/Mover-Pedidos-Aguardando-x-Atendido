@@ -4,7 +4,8 @@
  "testes": [
   "scripts/teste-galpao-caixa-nova.js",
   "scripts/teste-galpao-inventario.js",
-  "scripts/teste-galpao-caixa-medida.js"
+  "scripts/teste-galpao-caixa-medida.js",
+  "scripts/teste-galpao-caixa-codigo.js"
  ],
  "mutacoes": [
   {
@@ -310,8 +311,8 @@
   {
    "nome": "(v151) onde tem caixa com código a padrão é recusada",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(comCodNova || (jaAqui && Array.isArray(jaAqui.lpn) && jaAqui.lpn.length))",
-   "para": "(comCodNova)"
+   "de": "|| (la && Array.isArray(la.lpn) && la.lpn.length)) && (igual(",
+   "para": "|| false) && (igual("
   },
   {
    "nome": "(v151) a recusa do lançar não marca o quadro",
@@ -334,14 +335,14 @@
   {
    "nome": "(v151) a recusa abre o quadro de outro produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "escolhido && escolhido.sku === sku) { abrirCaixaNova(",
-   "para": "escolhido) { abrirCaixaNova("
+   "de": "escolhido && escolhido.sku === sku && mesmoDono(escolhido, produto)) {",
+   "para": "escolhido && mesmoDono(escolhido, produto)) {"
   },
   {
-   "nome": "(v151) o quadro da recusa sem quantas",
+   "nome": "(Codex #1230) o total lançado vira caixas a mais",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "quantas: qtd / porCaixa })",
-   "para": "quantas: 1 })"
+   "de": "const ja = Number(e.resposta.na_posicao), falta = Number.isInteger(ja) && ja >= 0 ? qtd - ja : null;",
+   "para": "const ja = Number(e.resposta.na_posicao), falta = Number.isInteger(ja) && ja >= 0 ? qtd : null;"
   },
   {
    "nome": "(v151) o quadro da recusa vazio",
@@ -372,6 +373,66 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "converter = { caixas: Number(n), pecas: Number(pc), medida: mc };",
    "para": "converter = null;"
+  },
+  {
+   "nome": "(Codex #1230) o mesmo SKU da outra empresa abre o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "escolhido.sku === sku && mesmoDono(escolhido, produto)) {",
+   "para": "escolhido.sku === sku) {"
+  },
+  {
+   "nome": "(Codex #1230) o total que não fecha vira caixas arredondadas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "quantas: falta > 0 && falta % porCaixa === 0 ? falta / porCaixa : '' });",
+   "para": "quantas: falta > 0 ? Math.ceil(falta / porCaixa) : '' });"
+  },
+  {
+   "nome": "(Codex #1230) o total que não passa das que têm código vira 0 caixas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "quantas: falta > 0 && falta % porCaixa === 0 ?",
+   "para": "quantas: falta % porCaixa === 0 ?"
+  },
+  {
+   "nome": "(Codex #1230) sem o número do servidor, já tem NaN",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ja: falta == null ? null : ja,",
+   "para": "ja: ja,"
+  },
+  {
+   "nome": "(Codex #1230) o quadro não diz quantas já têm código",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(pre.ja != null ? ' (já tem <b>' + esc(pre.ja) + '</b> nelas)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(Codex #1230) sem quantas, o foco não vai pro campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!pre.quantas) $('fNovaQtd').focus(); }",
+   "para": "}"
+  },
+  {
+   "nome": "(Codex #1230) quantas em branco vira 1",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "vq = $('fNovaQtd') ? $('fNovaQtd').value : null, qv = String(vq == null ? '1' : vq).trim();",
+   "para": "vq = $('fNovaQtd') ? $('fNovaQtd').value : null, qv = String(vq || '1').trim();"
+  },
+  {
+   "nome": "(Codex #1230) a padrão: a conta é a da aberta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const lugar = ver && Array.isArray(ver.itens) ? ver.itens : pos === aqui ? atual.itens : [];",
+   "para": "const lugar = atual.itens;"
+  },
+  {
+   "nome": "(Codex #1230) a recusa marca o quadro pra qualquer posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!((comCodNova && pos === aqui) ||",
+   "para": "if (!((comCodNova) ||"
+  },
+  {
+   "nome": "(Codex #1230) a recusa sem as peças que já têm código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "com_codigo: true, na_posicao: jaTem.qtd, erro: endereco + ' tem '",
+   "para": "com_codigo: true, erro: endereco + ' tem '"
   }
  ]
 }

@@ -1477,7 +1477,8 @@ function abrirCaixaNova(pre){   /* (v151: `pre` — o lançar recusado porque aq
      preenchido com o que a posição e o produto dizem. Peças soltas (não é caixa master) não viram caixa: aí, outra posição */
   const conv = semCodAqui && ja.master === true, pcAqui = Number(ja && ja.por_caixa) || Number($('fPorCaixa') && $('fPorCaixa').value) || 0;
   $('cxNova').innerHTML = '<div class="cx-nova"><div class="cx-nova-tit">🔖 ' + (pre ? 'Caixas com código — cada uma ganha um código (CXM-…)' : 'Caixa de tamanho diferente — ganha um código (CXM-…)') + ' e a etiqueta sai no notebook</div>' +
-    (pre ? '<div class="msg alerta">Aqui este produto é contado pelas <b>caixas com código</b>: estas também ganham código, uma etiqueta pra cada — confira e cadastre.</div>' : '') +
+    (pre ? '<div class="msg alerta">Aqui este produto é contado pelas <b>caixas com código</b>' + (pre.ja != null ? ' (já tem <b>' + esc(pre.ja) + '</b> nelas)' : '') + ': estas também ganham código, uma etiqueta pra cada. ' +
+      (pre.quantas ? 'Você lançou <b>' + esc(pre.total) + '</b> no total: faltam <b>' + esc(pre.quantas) + '</b> caixa(s) de ' + esc(pre.pecas) + ' — confira e cadastre.' : 'Você lançou <b>' + esc(pre.total) + '</b> no total: diga quantas caixas <b>novas</b> chegaram.') + '</div>' : '') +
     (conv ? '<div class="msg alerta">Aqui já tem <b>' + esc(ja.qtd) + '</b> deste produto em caixa master <b>sem código</b>. Pra esta caixa ficar aqui, elas ganham código também (uma etiqueta pra cada): confira.</div>' +
       '<div class="linha conv"><input id="fConvN" class="pecas" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Quantas caixas já estão aqui" value="' + (pcAqui && Number(ja.qtd) % pcAqui === 0 ? Number(ja.qtd) / pcAqui : '') + '"><span>caixas</span><span class="junto">de<input id="fConvP" class="pecas" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Peças em cada uma delas" value="' + (pcAqui || '') + '"><span>peças</span></span></div>' +
       MedidaCaixa.html('fConvMed').replace(' hidden>', '>') + '<div class="cx-nova-tit">E a caixa nova:</div>'
@@ -1492,7 +1493,7 @@ function abrirCaixaNova(pre){   /* (v151: `pre` — o lançar recusado porque aq
   if (conv) MedidaCaixa.preencher($('fConvMed'), ja.medida || MedidaCaixa.ler($('fMedCaixa')).medida);   /* (a medida conhecida delas: a da posição, ou a do card) */
   $('fNovaPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); cadastrarCaixaNova(); } });   /* (bipou a posição: o leitor manda o Enter) */
   if (typeof botaoCamera === 'function') botaoCamera($('fNovaPos'));
-  if (pre) { $('fNovaPecas').value = String(pre.pecas); MedidaCaixa.preencher($('fNovaMed'), pre.medida); $('fNovaQtd').value = String(pre.quantas); }
+  if (pre) { $('fNovaPecas').value = String(pre.pecas); MedidaCaixa.preencher($('fNovaMed'), pre.medida); $('fNovaQtd').value = String(pre.quantas); if (!pre.quantas) $('fNovaQtd').focus(); }
   $('fNovaPecas').focus();
 }
 function verDif(){ if ($('cxDifR')) $('cxDifR').hidden = !($('fMaster') && $('fMaster').checked) || !!$('cxNova').innerHTML; }
@@ -1506,12 +1507,11 @@ async function cadastrarCaixaNova(){
   if (!medida) return;
   const pos = String($('fNovaPos').value || '').trim().toUpperCase();
   if (!pos) { msg('msgNova', '⚠️ bipe a posição onde a caixa vai ficar', 'erro'); $('fNovaPos').focus(); return; }
-  const pecas = Number(v), qv = String(($('fNovaQtd') && $('fNovaQtd').value) || '1').trim();
+  const pecas = Number(v), vq = $('fNovaQtd') ? $('fNovaQtd').value : null, qv = String(vq == null ? '1' : vq).trim();   /* (Codex #1230: em branco é "não disse", não 1) */
   if (!/^\d{1,2}$/.test(qv) || Number(qv) < 1 || Number(qv) > 50) { msg('msgNova', '⚠️ quantas caixas assim? (de 1 a 50)', 'erro'); $('fNovaQtd').focus(); return; }
   const quantas = Number(qv);
   /* (v151) as caixas master sem código daqui ganham código junto (só aqui: em outra posição, elas ficam como estão) */
   let converter = null;
-  const jaAqui = atual.itens.find((x) => mesmoDono(x, p) && x.sku.toUpperCase() === String(p.sku || '').toUpperCase());
   if (convNova && pos === aqui) {
     const n = String($('fConvN').value || '').trim(), pc = String($('fConvP').value || '').trim();
     if (!/^\d{1,2}$/.test(n) || Number(n) < 1 || !/^\d{1,4}$/.test(pc) || Number(pc) < 2) { msg('msgNova', '⚠️ as caixas que já estão aqui: quantas, e quantas peças em cada', 'erro'); $('fConvN').focus(); return; }
@@ -1519,13 +1519,6 @@ async function cadastrarCaixaNova(){
     const mc = MedidaCaixa.pedir($('fConvMed'), (t) => msg('msgNova', t.replace('da 📦 caixa master', 'das caixas que já estão aqui'), 'erro'));
     if (!mc) return;
     converter = { caixas: Number(n), pecas: Number(pc), medida: mc };
-  }
-  /* (v151) a caixa padrão do produto não precisa de código (o dono: mesmas peças e a medida em qualquer ordem, até 2 cm): lança no Sim.
-     Só onde o produto não é contado pelas caixas com código (aí, até a padrão entra com código) */
-  const padrao = { pecas: Number($('fPorCaixa') && $('fPorCaixa').value), medida: MedidaCaixa.ler($('fMedCaixa')).medida };
-  const igual = (pc, m) => (pecas === pc && MedidaCaixa.mesma(medida, m));
-  if (!((comCodNova || (jaAqui && Array.isArray(jaAqui.lpn) && jaAqui.lpn.length)) && pos === aqui) && (igual(padrao.pecas, padrao.medida) || (converter && igual(converter.pecas, converter.medida)))) {
-    msg('msgNova', '⚠️ essa é a caixa padrão do produto (' + pecas + ' peças, ' + MedidaCaixa.texto(medida) + ') — não precisa de código: lance no "Caixa master fechada? Sim", junto com as outras', 'erro'); return;
   }
   const vai = (acima) => umEnvio(async () => {
     try {
@@ -1552,6 +1545,16 @@ async function cadastrarCaixaNova(){
      a aberta pode ser da área de defeito e a da caixa, não). Sem resposta: guarda como sempre (o servidor confere a posição) */
   const ver = await api('/localizacao-ver?codigo=' + encodeURIComponent(pos)).catch(() => null);
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
+  /* (v151) a caixa padrão do produto não precisa de código (o dono: mesmas peças e a medida em qualquer ordem, até 2 cm): lança no Sim.
+     Só onde o produto não é contado pelas caixas com código (aí, até a padrão entra com código) — na posição DA CAIXA (Codex #1230: a bipada
+     pode ser outra), como o servidor a vê agora; sem resposta, a desta tela (aqui) */
+  const lugar = ver && Array.isArray(ver.itens) ? ver.itens : pos === aqui ? atual.itens : [];
+  const la = lugar.find((x) => mesmoDono(x, p) && String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase());
+  const padrao = { pecas: Number($('fPorCaixa') && $('fPorCaixa').value), medida: MedidaCaixa.ler($('fMedCaixa')).medida };
+  const igual = (pc, m) => (pecas === pc && MedidaCaixa.mesma(medida, m));
+  if (!((comCodNova && pos === aqui) || (la && Array.isArray(la.lpn) && la.lpn.length)) && (igual(padrao.pecas, padrao.medida) || (converter && igual(converter.pecas, converter.medida)))) {
+    msg('msgNova', '⚠️ essa é a caixa padrão do produto (' + pecas + ' peças, ' + MedidaCaixa.texto(medida) + ') — não precisa de código: lance no "Caixa master fechada? Sim", junto com as outras', 'erro'); return;
+  }
   const a = ver && ver.endereco ? await acimaDoBling(p, pecas * quantas, '', ver.defeito === true) : null;   /* (v151: as iguais somam; as daqui já estavam contadas) */
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
   if (!a) { await vai(null); return; }
@@ -1681,7 +1684,13 @@ async function definir(sku, qtd, produto, onde, acima, master, porCaixa, medida)
   } catch (e) {
     /* 11/12 (v151) — a caixa padrão numa posição contada pelas caixas com código (o dono cadastrou a diferente primeiro): o lançar
        é recusado (`com_codigo`) e o quadro do 🔖 abre aqui mesmo, com as peças, a medida e quantas caixas — pra estas ganharem código também */
-    if (e.resposta && e.resposta.com_codigo && porCaixa && medida && vez === vezTela && escolhido && escolhido.sku === sku) { abrirCaixaNova({ pecas: porCaixa, medida, quantas: qtd / porCaixa }); return; }
+    if (e.resposta && e.resposta.com_codigo && porCaixa && medida && vez === vezTela && escolhido && escolhido.sku === sku && mesmoDono(escolhido, produto)) {   /* (Codex #1230: e da mesma empresa) */
+      /* (Codex #1230) o lançado é o TOTAL da posição (o card diz: "SUBSTITUI"): as caixas novas são o que passa das que já têm código —
+         fechando em caixas inteiras; senão, o quadro pede quantas chegaram (nunca o total inteiro virando caixas a mais) */
+      const ja = Number(e.resposta.na_posicao), falta = Number.isInteger(ja) && ja >= 0 ? qtd - ja : null;
+      abrirCaixaNova({ pecas: porCaixa, medida, total: qtd, ja: falta == null ? null : ja, quantas: falta > 0 && falta % porCaixa === 0 ? falta / porCaixa : '' });
+      return;
+    }
     falhouLonge(vez, onde, cod, e);
   }
 }

@@ -213,8 +213,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     outra posição). A conta das de lá tem que fechar com o contado; não fechando, nada muda. **A caixa padrão não precisa de
     código** — "mm peças e medidas, em qqer ordem até 2cm cada lado diferença, é a mm caixa master": o quadro recusa e manda
     lançar no "Caixa master fechada? Sim" (menos onde a posição já é contada pelas caixas com código). E na ordem inversa
-    (cadastrou a diferente primeiro): o lançar recusado ali abre o mesmo quadro, já com as peças, a 📏 e quantas caixas, pra
-    as iguais ganharem código também. O ↩️ Desfazer volta tudo (as caixas voltam em branco). (galpao-estoque › guardarCaixa
+    (cadastrou a diferente primeiro): o lançar recusado ali abre o mesmo quadro, já com as peças, a 📏 e quantas caixas NOVAS —
+    o lançado é o total da posição, então as novas são o que passa das que já têm código (não fechando, o quadro pergunta). O ↩️ Desfazer volta tudo (as caixas voltam em branco). (galpao-estoque › guardarCaixa
     `juntas`; galpao-lpn › gerar/doPedido `codigos`; rota /localizacao-caixa-nova `quantas`/`converter`; caixa-medida-galpao ›
     mesma; localizacao.html › abrirCaixaNova.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o

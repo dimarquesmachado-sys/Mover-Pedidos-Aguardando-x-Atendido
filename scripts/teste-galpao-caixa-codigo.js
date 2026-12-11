@@ -76,7 +76,7 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
 
     /* misturar, não: contar com peças, mover parte, juntar com o sem código, a entrada */
     r = nada(() => e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 40, quem: 'ana', agora: agora() }), 'contar com peças');
-    assert.deepStrictEqual(r, { ok: false, com_codigo: true, erro: 'A-01-01-01 tem 2 caixa(s) com código deste produto (CXM-000001, CXM-000002) — conte pelas caixas, no 🔖 Caixas com código (ou 0, se não tem mais nada dele aqui)' });
+    assert.deepStrictEqual(r, { ok: false, com_codigo: true, na_posicao: 32, erro: 'A-01-01-01 tem 2 caixa(s) com código deste produto (CXM-000001, CXM-000002) — conte pelas caixas, no 🔖 Caixas com código (ou 0, se não tem mais nada dele aqui)' });
     assert.strictEqual(nada(() => e.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 32, master: true, por_caixa: 16, medida: M1, quem: 'ana', agora: agora() }), 'nem com o Sim').com_codigo, true);
     assert.deepStrictEqual(nada(() => e.mover({ de: 'A-01-01-01', para: 'B-01-01-01', sku: 'P1', qtd: 12, quem: 'ana', agora: agora() }), 'mover parte'),
       { ok: false, erro: 'em A-01-01-01 estão as caixas com código deste produto (CXM-000001, CXM-000002) — mude cada uma de lugar no 🔖 Caixas com código, ou mova todas de uma vez' });
