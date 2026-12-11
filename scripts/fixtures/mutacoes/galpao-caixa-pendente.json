@@ -134,8 +134,8 @@
   {
    "nome": "e16 as funções fora da peça",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, medirCaixa, resumo",
-   "para": "caixaDe, caixasSemMedida, medirCaixa, resumo"
+   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, caixasSemCodigo, medirCaixa, resumo",
+   "para": "caixaDe, caixasSemMedida, caixasSemCodigo, medirCaixa, resumo"
   },
   {
    "nome": "r1 a lista só desta empresa (sem juntar a vizinha)",
@@ -146,8 +146,8 @@
   {
    "nome": "r2 a lista fora das leituras que juntam as duas",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-desfazer', '/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida'].indexOf(rota) < 0",
-   "para": "'/localizacao-desfazer', '/localizacao-caixa-semmedida'].indexOf(rota) < 0"
+   "de": "'/localizacao-desfazer', '/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0",
+   "para": "'/localizacao-desfazer', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0"
   },
   {
    "nome": "r3 a lista com a área de defeito",

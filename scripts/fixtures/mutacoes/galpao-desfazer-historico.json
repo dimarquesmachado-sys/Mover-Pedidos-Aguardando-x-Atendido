@@ -575,8 +575,8 @@
   {
    "nome": "i19 o desfazer de mover dito como contagem",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(l.desfez.tipo === 'mover' ? 'um mover' : c[0]",
-   "para": "(false ? 'um mover' : c[0]"
+   "de": "(l.desfez.tipo === 'mover' ? 'um mover' : l.desfez.tipo === 'etiquetar'",
+   "para": "(false ? 'um mover' : l.desfez.tipo === 'etiquetar'"
   },
   {
    "nome": "t1 a Contagem Total não leva o lançamento pra barra",
@@ -911,8 +911,8 @@
   {
    "nome": "v25o mover chamado de contagem no botão",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "t === 'mover' ? 'Movimentação' : 'Contagem Total');",
-   "para": "'Contagem Total');"
+   "de": "t === 'mover' ? 'Movimentação' : t === 'etiquetar' ? 'Etiquetagem' : 'Contagem Total');",
+   "para": "t === 'etiquetar' ? 'Etiquetagem' : 'Contagem Total');"
   },
   {
    "nome": "v25p o botão sem a quebra de linha",

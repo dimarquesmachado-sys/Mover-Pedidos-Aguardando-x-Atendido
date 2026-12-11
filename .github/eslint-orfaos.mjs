@@ -106,6 +106,8 @@ const PAINEL_CARRINHO_CAIXA = "lib/checkout/painel/painel-carrinho-caixa.js";
 // 11/12: o 🚫 Cancelar NF pela Toolbox (os avisos de venda cancelada) — painel-galpao.js põe junto do trecho da separação, idem
 const PAINEL_CANCELAR_NF = "lib/checkout/painel/painel-cancelar-nf.js";
 const PAINEL_TAREFAS = "lib/checkout/painel/painel-tarefas.js";
+// 11/12 (WMS v153): o 🏷️ Etiquetar as caixas master — localizacao.js põe no lugar do ETIQUETAR_JS, num <script> da tela (e os testes, no Node)
+const ETIQUETAR_GALPAO = "lib/checkout/painel/etiquetar-caixas-galpao.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -122,14 +124,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -193,6 +195,16 @@ export default [
   { // 08/12: a caixa do 🛒 carrinho usa o que o painel declara (a chave do WMS, a chamada, o pedido aberto e o escape)
     files: [PAINEL_CARRINHO_CAIXA],
     languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly" } }
+  },
+  { // 11/12 (WMS v153): o 🏷️ Etiquetar usa o que o 📍 Mapeamento declara (a posição aberta, a vez da tela, as chamadas, o recarregar,
+    // o um envio por vez, a dona, o inventário e a 📏); `module` só no Node (os testes)
+    files: [ETIQUETAR_GALPAO],
+    languageOptions: { globals: { atual: "readonly", vezTela: "readonly", esc: "readonly", msg: "readonly", api: "readonly", apiComPosse: "readonly", recarregar: "readonly",
+      umEnvio: "readonly", carregarTudo: "readonly", INV: "readonly", MedidaCaixa: "readonly", module: "readonly" } }
+  },
+  { // e a tela que injeta ele chama o Etiquetar (a linha do produto e o clique "etq-…")
+    files: ["lib/checkout/painel/localizacao.html"],
+    languageOptions: { globals: { Etiquetar: "readonly" } }
   },
   { // 11/12 (passo 8 do WMS): as 📋 tarefas do estoquista usam o que o painel declara (o WMS ligado, o operador, as chamadas, o aviso)
     files: [PAINEL_TAREFAS],

@@ -277,8 +277,8 @@
   {
    "nome": "r14 a localização não sobe pro Bling",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const [bling] = await Promise.all([blingDaResposta(sku, quem), r.referencia ?",
-   "para": "const [bling] = await Promise.all([null, r.referencia ?"
+   "de": "const [bling] = r.etiquetadas ? [null] : await Promise.all([blingDaResposta(sku, quem), r.referencia ?",
+   "para": "const [bling] = r.etiquetadas ? [null] : await Promise.all([null, r.referencia ?"
   },
   {
    "nome": "p1 o EAN errado passa",

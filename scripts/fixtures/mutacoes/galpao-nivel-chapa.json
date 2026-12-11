@@ -334,8 +334,8 @@
   {
    "nome": "k56 a peça desta empresa não se apresenta com o juntar",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": ", juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes });",
-   "para": " });"
+   "de": ", juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes, caixasAgora: _rotasGalpaoLocal.caixasAgora });",
+   "para": ", caixasAgora: _rotasGalpaoLocal.caixasAgora });"
   },
   {
    "nome": "k57 a tela: o nível em chapa com os lugares de sempre",

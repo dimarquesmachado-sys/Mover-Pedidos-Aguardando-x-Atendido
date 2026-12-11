@@ -54,7 +54,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   caixa master e levar pra posições mais embaixo … Pra ser inteligente e o menos redundante possível": a contagem cíclica (a
   posição sem contagem há X dias; a curva A mais vezes), a reposição (as posições de baixo que não cobrem os pedidos do dia, com
   caixa em cima) e juntar posições (de verdade com as medidas das posições); uma tarefa nunca repete outra da mesma posição.
-- **Toda caixa master com código** (11/12, o dono: "Não seria melhor já começar a etiquetar todas cxa master? Sempre q tiver cxa
+- **Toda caixa master com código** — ✅ (v153) o 🏷️ Etiquetar, a etiqueta com o conteúdo e a tarefa; ⬜ (v154) o Sim já com código.
+  (11/12, o dono: "Não seria melhor já começar a etiquetar todas cxa master? Sempre q tiver cxa
   master etiquetar. De tamanho igual ou não. E as q tão contadas já … entra pra fila de tarefas do estoquista pra depois q eles
   acabarem o inventário"): o Sim da contagem cadastra com código (acaba a regra da "caixa padrão"); as já contadas sem código
   viram 🟢 "Etiquetar as caixas master de X" (o "🏷️ Etiquetar as caixas daqui", sem caixa nova); a etiqueta passa a levar o
@@ -245,6 +246,21 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     `?pos=` — ou a 🗃️ Caixa master pendente). O admin cria, cancela e vê as feitas (quem, quando, quanto levou). A fonte que não
     lê vira aviso na lista — nunca "nenhuma tarefa" calado. (lib/galpao-tarefas; rotas-galpao-tarefas; painel-tarefas.js;
     galpao-separacao › recontarAbertos.)
+  - (v153) **🏷️ toda caixa master com etiqueta** (o dono: "Sempre q tiver cxa master etiquetar. De tamanho igual ou não"; "deixa o
+    funcionário escolher se ele quer fazer da posição toda ou se do prédio todo"; "onde o estoquista mexer, o sistema saber se precisa
+    de caixa master, e já avisar ele"). No card da posição do 📍 Mapeamento, o produto em caixa master SEM código ganha a linha
+    "🏷️ N caixas master sem etiqueta" (fora a área de defeito) e o **🏷️ Etiquetar**: o quadro confere quantas caixas, as peças de
+    cada uma e a 📏 (já preenchido; a conta fecha com o contado) — **esta posição**, ou **🏢 o prédio todo** (a lista das do
+    prédio, as das duas empresas: as prontas — as peças e a 📏 da própria posição, caixas inteiras — uma posição por vez; a com
+    outra pessoa fica pra depois 👤; a que falta medir abre a posição). Nenhuma caixa chega: as que estavam ali ganham código
+    (o /localizacao-caixa-nova com `quantas: 0` e o `converter`; o servidor confere a conta de novo; o ↩️ Desfazer volta). Etiquetar
+    NÃO é contar (Codex #1233): a hora e quem contou, a foto do Bling da aprovação e a recontagem ficam as de antes, e nada vai pro
+    Bling — no 🕘 Histórico é "🏷️ Etiquetou N caixas master". A
+    etiqueta da fila 🖨️ passa a levar o **SKU, as peças e a posição** (no lugar do "CAIXA MASTER") e a fila sai **na ordem das
+    posições** — dá pra colar com o palete no chão. A etiqueta sai com o que a caixa tem **na hora de imprimir** (a caixa corrigida ou
+    mudada de lugar depois de entrar na fila — pela empresa dona); a que não deu pra conferir, ou ficou em branco, sai só com o código. A tarefa 🟢 **"Etiquetar as caixas master de X"** (abre a posição) entra no
+    lugar da "Medir" (o etiquetar pede a 📏 que faltar). (etiquetar-caixas-galpao.js; galpao-estoque › caixasSemCodigo e
+    guardarCaixa `sem_codigo`; rota /localizacao-caixa-semcodigo; etiqueta-endereco › desenharLpn; enderecos.html › itensDaFila.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

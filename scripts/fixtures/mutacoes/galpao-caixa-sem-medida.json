@@ -67,20 +67,20 @@
   {
    "nome": "r1 a lista da sem medida vira a pendente",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const r = p === prefixo + '/localizacao-caixa-semmedida' ? estoque().caixasSemMedida() : estoque().pendentesCaixa();",
-   "para": "const r = estoque().pendentesCaixa();"
+   "de": "const r = p === prefixo + '/localizacao-caixa-semmedida' ? estoque().caixasSemMedida() : p === prefixo + '/localizacao-caixa-semcodigo' ? estoque().caixasSemCodigo() : estoque().pendentesCaixa();",
+   "para": "const r = p === prefixo + '/localizacao-caixa-semcodigo' ? estoque().caixasSemCodigo() : estoque().pendentesCaixa();"
   },
   {
    "nome": "r2 a lista sem a vizinha",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida'].indexOf(rota) < 0)",
-   "para": "'/localizacao-caixa-pendentes'].indexOf(rota) < 0)"
+   "de": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0)",
+   "para": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0)"
   },
   {
    "nome": "r3 a vizinha some da lista",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "(rota === '/localizacao-caixa-pendentes' || rota === '/localizacao-caixa-semmedida')",
-   "para": "rota === '/localizacao-caixa-pendentes'"
+   "de": "(rota === '/localizacao-caixa-pendentes' || rota === '/localizacao-caixa-semmedida' || rota === '/localizacao-caixa-semcodigo')",
+   "para": "(rota === '/localizacao-caixa-pendentes' || rota === '/localizacao-caixa-semcodigo')"
   },
   {
    "nome": "r4 o mudou vira 400",

@@ -1,0 +1,337 @@
+{
+ "origem": "11/12 (WMS v153) — 🏷️ toda caixa master com etiqueta: o Etiquetar no 📍 Mapeamento (esta posição e o 🏢 prédio todo), a conversão pura (quantas 0 + converter), a lista sem código (com a vizinha), a tarefa 🟢 etiquetar, a etiqueta com o SKU, as peças e a posição e a fila na ordem das posições",
+ "_nota": "etiquetar-caixas-galpao.js; galpao-estoque › caixasSemCodigo, guardarCaixa sem_codigo; rotas-galpao-local › caixa-nova quantas 0, CONVERTE, /localizacao-caixa-semcodigo; rotas-galpao-tarefas › et; etiqueta-endereco › desenharLpn; enderecos.html › itensDaFila",
+ "testes": [
+  "scripts/teste-galpao-caixa-nova.js",
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-galpao-etiquetar.js",
+  "scripts/teste-galpao-lpn.js",
+  "scripts/teste-galpao-tarefas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "(v153) a com código ganha a linha",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "!(Array.isArray(x.lpn) && x.lpn.length) && Number(x.qtd) > 0",
+   "para": "true && Number(x.qtd) > 0"
+  },
+  {
+   "nome": "(v153) a zerada ganha a linha",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "!(Array.isArray(x.lpn) && x.lpn.length) && Number(x.qtd) > 0",
+   "para": "!(Array.isArray(x.lpn) && x.lpn.length) && Number(x.qtd) >= 0"
+  },
+  {
+   "nome": "(v153) a área de defeito ganha a linha",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (defeito || !semEtiqueta(x)) return '';",
+   "para": "if (!semEtiqueta(x)) return '';"
+  },
+  {
+   "nome": "(v153) a conta que não fecha vira caixas",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "q % p === 0 ? q / p : null",
+   "para": "true ? Math.floor(q / p) : null"
+  },
+  {
+   "nome": "(v153) o prédio leva a que falta medir (a da posição)",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "n <= 99 && medidaOk(x.medida) && !(Array.isArray(x.falta) && x.falta.length));",
+   "para": "n <= 99 && medidaOk(x.medida));"
+  },
+  {
+   "nome": "(v153) o prédio leva mais de 99 caixas",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "return !!(n && n <= 99 && medidaOk",
+   "para": "return !!(n && medidaOk"
+  },
+  {
+   "nome": "(v153) o prédio leva a sem medida",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "n <= 99 && medidaOk(x.medida) && !(",
+   "para": "n <= 99 && !("
+  },
+  {
+   "nome": "(v153) uma caixa chega",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "pedido: pedido, quantas: 0,",
+   "para": "pedido: pedido, quantas: 1,"
+  },
+  {
+   "nome": "(v153) a da vizinha grava aqui",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "      x.empresa ? { empresa: x.empresa } : {});",
+   "para": "      {});"
+  },
+  {
+   "nome": "(v153) dois quadros abertos",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "    fechar();\n    var q = el('etqQ' + i); if (!q) return;",
+   "para": "    var q = el('etqQ' + i); if (!q) return;"
+  },
+  {
+   "nome": "(v153) a conta não confere antes",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (n * p !== Number(x.qtd)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(v153) outro envio a cada tentativa",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "pedido = pedidos[k] || (pedidos[k] = novoPedido());\n    return umEnvio",
+   "para": "pedido = novoPedido();\n    return umEnvio"
+  },
+  {
+   "nome": "(v153) o mesmo envio depois de dar certo",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "        delete pedidos[k];\n        aberto = null;",
+   "para": "        aberto = null;"
+  },
+  {
+   "nome": "(v153) ainda gravando vira nada foi",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "(andando ? '' : ' (nada foi etiquetado)')",
+   "para": "' (nada foi etiquetado)'"
+  },
+  {
+   "nome": "(v153) a tela mudou: o aviso no quadro",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (vez === vezTela && el('etqMsg')) aviso(",
+   "para": "if (el('etqMsg')) aviso("
+  },
+  {
+   "nome": "(v153) o prédio de outro prédio",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "return x && INV.predioDe(x.endereco) === pr;",
+   "para": "return x && true;"
+  },
+  {
+   "nome": "(v153) o prédio fora de ordem",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "      .sort(function (a, b) { return String(a.endereco).localeCompare(String(b.endereco)) || String(a.sku).localeCompare(String(b.sku)); });",
+   "para": "      ;"
+  },
+  {
+   "nome": "(v153) sem rede segue",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (e.semRede) { parou = e.message; break; }",
+   "para": "if (e.semRede) { parou = e.message; }"
+  },
+  {
+   "nome": "(v153) a com outra pessoa vira erro",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (s) s.textContent = oc ? '👤 com ' + oc.quem + ' — ficou pra depois' : '❌ ' + e.message;",
+   "para": "if (s) s.textContent = '❌ ' + e.message;"
+  },
+  {
+   "nome": "(v153) o botão do prédio manda de novo",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "      if (predio === st) predio = null;",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "(v153) recarrega a posição que não estava na lista",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "st.lista.some(function (x) { return x.endereco === atual.endereco.codigo; })",
+   "para": "true"
+  },
+  {
+   "nome": "(v153) o prédio pede a posse uma por uma",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var j = await api('/localizacao-caixa-nova', corpoDe(x.endereco,",
+   "para": "var j = await apiComPosse('/localizacao-caixa-nova', corpoDe(x.endereco,"
+  },
+  {
+   "nome": "(v153) a vizinha que não carregou calada",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "(j.vizinha && j.vizinha.erro ? '<div class=\"msg erro\">",
+   "para": "(false ? '<div class=\"msg erro\">"
+  },
+  {
+   "nome": "(v153) o cancelar não fecha",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "    if (a === 'etq-nao') return fechar();\n",
+   "para": ""
+  },
+  {
+   "nome": "(v153) a principal não conta como sem código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (principalSemCodigo) semCodJuntas += novo.pecas;\n",
+   "para": ""
+  },
+  {
+   "nome": "(v153) a lista sem código é a sem medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "vale = qual === 'sem_codigo' ? semCodigo : semMedida;",
+   "para": "vale = semMedida;"
+  },
+  {
+   "nome": "(v153) a com código na lista sem código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const semCodigo = (it) => !!(it && it.qtd > 0 && it.master === true && !comCodigo(it));",
+   "para": "const semCodigo = (it) => !!(it && it.qtd > 0 && it.master === true);"
+  },
+  {
+   "nome": "(v153) quantas 0 sem o converter",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "quantas >= (cv ? 0 : 1) && quantas <= 50",
+   "para": "quantas >= 0 && quantas <= 50"
+  },
+  {
+   "nome": "(v153) quantas 0 recusado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "quantas >= (cv ? 0 : 1) && quantas <= 50",
+   "para": "quantas >= 1 && quantas <= 50"
+  },
+  {
+   "nome": "(v153) a principal não é das daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        corpo[CONVERTE] = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "(v153) o converte não chega no guardar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "b[CONVERTE] === true ? { sem_codigo: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "(v153) o sem_codigo de fora vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "b[CONVERTE] === true ? { sem_codigo: true } : {}",
+   "para": "b[CONVERTE] === true || b.sem_codigo === true ? { sem_codigo: true } : {}"
+  },
+  {
+   "nome": "(v153) a rota sem código lista a sem medida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "p === prefixo + '/localizacao-caixa-semcodigo' ? estoque().caixasSemCodigo() :",
+   "para": "p === prefixo + '/localizacao-caixa-semcodigo' ? estoque().caixasSemMedida() :"
+  },
+  {
+   "nome": "(v153) a vizinha fora da lista sem código",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "|| rota === '/localizacao-caixa-semcodigo')) m.itens",
+   "para": "|| false)) m.itens"
+  },
+  {
+   "nome": "(v153) a tarefa de etiquetar abre a caixa pendente",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "(end) => prefixo + '/localizacao?pos=' + encodeURIComponent(end), 'no 📍",
+   "para": "() => prefixo + '/localizacao-caixas', 'no 📍"
+  },
+  {
+   "nome": "(v153) a tarefa é a da sem medida",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "try { et = estoque().caixasSemCodigo(); }",
+   "para": "try { et = estoque().caixasSemMedida(); }"
+  },
+  {
+   "nome": "(v153) a etiqueta sem o conteúdo",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "var com = !!(c && c.sku), info",
+   "para": "var com = false, info"
+  },
+  {
+   "nome": "(v153) o SKU comprido vaza",
+   "arquivo": "lib/checkout/painel/etiqueta-endereco.js",
+   "de": "      while (ctx.measureText(t).width > larg && t.length > 2) t = t.slice(0, -2) + '…';\n",
+   "para": ""
+  },
+  {
+   "nome": "(v153) a fila fora da ordem das posições",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const itensDaFila = (xs) => xs.slice().sort((a, b) => String(a.endereco || '').localeCompare(String(b.endereco || '')) || String(a.codigo).localeCompare(String(b.codigo)))\n  .map(",
+   "para": "const itensDaFila = (xs) => xs.slice()\n  .map("
+  },
+  {
+   "nome": "(v153) a fila sem o conteúdo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const k = await imprimirLista(pegas, $('fCxmTam').value, 'msgFila'",
+   "para": "const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila'"
+  },
+  {
+   "nome": "(#1233) etiquetar vira contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (principalSemCodigo && juntas.every((j) => j && j.sem_codigo === true)) return etiquetarSemContar(",
+   "para": "    if (false) return etiquetarSemContar("
+  },
+  {
+   "nome": "(#1233) a posição por caixas com as peças e a 📏 da sem código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    delete lugar[k].por_caixa; delete lugar[k].medida;",
+   "para": ""
+  },
+  {
+   "nome": "(#1233) o etiquetar sem o desfazer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    guardarDesfazer(d, contaDe(o, quem), { id, tipo: 'etiquetar',",
+   "para": "    void ({ id, tipo: 'etiquetar',"
+  },
+  {
+   "nome": "(#1233) o etiquetar gasta o Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const [bling] = r.etiquetadas ? [null] : await Promise.all(",
+   "para": "const [bling] = await Promise.all("
+  },
+  {
+   "nome": "(#1233) a caixa em branco sai com o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "const c = agora[x.codigo], vale = !!(c && c.sku && !c.em_branco",
+   "para": "const c = agora[x.codigo] || x, vale = !!(c && c.sku && !c.em_branco"
+  },
+  {
+   "nome": "(#1233) a da vizinha conferida aqui",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  const daVizinha = (x) => !!(v && x.empresa && x.empresa === v.id && x.empresa !== String(ctx.empresaId || ''));",
+   "para": "  const daVizinha = () => false;"
+  },
+  {
+   "nome": "(#1233) a que não deu pra conferir sai com o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "try { const r = f(cods); return r && r.ok === true && r.caixas && typeof r.caixas === 'object' ? r.caixas : {}; } catch (e) { return {}; }",
+   "para": "try { const r = f(cods); return r && r.ok === true && r.caixas && typeof r.caixas === 'object' ? r.caixas : {}; } catch (e) { return Object.fromEntries(cods.map((c) => [c, { sku: 'VELHO' }])); }"
+  },
+  {
+   "nome": "(#1233) a lista com o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, r.ok ? 200 : 500, r.ok ? Object.assign({}, r, { itens: comoEstaoAgora(ctx, r.itens) }) : r);",
+   "para": "json(res, r.ok ? 200 : 500, r);"
+  },
+  {
+   "nome": "(#1233) imprime o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "r.ok && Array.isArray(r.itens) ? Object.assign({}, r, { itens: comoEstaoAgora(ctx, r.itens) }) : r);",
+   "para": "r);"
+  },
+  {
+   "nome": "(#1233) os Endereços sem as caixas de agora",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    caixasAgora: (c) => _rotasGalpaoLocal.caixasAgora(c), empresaId: cfg.id,",
+   "para": "    empresaId: cfg.id,"
+  },
+  {
+   "nome": "(#1233) o resumo esquece a que ficou fora da fila",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "        (semFila.length ? ' · ⚠️ etiqueta que NÃO entrou na fila do notebook — '",
+   "para": "        (false ? ' · ⚠️ etiqueta que NÃO entrou na fila do notebook — '"
+  },
+  {
+   "nome": "(#1233) a fora da fila conta como na fila",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "(Array.isArray(j.novas) && j.novas.length ? j.novas.length : 1) - fora;",
+   "para": "(Array.isArray(j.novas) && j.novas.length ? j.novas.length : 1);"
+  },
+  {
+   "nome": "(#1233) o etiquetou sem o título",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "etiquetar: '🏷️ Etiquetou' };",
+   "para": "etiquetar: undefined };"
+  },
+  {
+   "nome": "(#1233) o desfazer do etiquetar dito contagem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "t === 'etiquetar' ? 'Etiquetagem' : 'Contagem Total');",
+   "para": "'Contagem Total');"
+  }
+ ]
+}
