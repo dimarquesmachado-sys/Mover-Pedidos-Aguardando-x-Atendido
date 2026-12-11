@@ -187,6 +187,17 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
       assert.deepStrictEqual(ok(sc.liberarCaixas({ numero: 6, pendentes: [], quem: 'ana', agora: agora() })).liberou, [], 'já livre: nada a liberar');
       fin = new Set();
       assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['501'] })).presas[6]), [], 'o 🔓 sem nada a liberar gravou a soltura: reaberto, não trava de novo'); }
+    /* (Codex #1249) a lista nova que NÃO sai (todas travadas, 409) também grava a soltura que o checkout marcou: o 702 finalizado, a
+       lista com o carrinho de 1 caixa (a 01 do 701) recusada — o 702 reaberto não prende a 02 */
+    { const L8 = ok(sc.criarLista({ pedidos: [ped('701', [{ sku: 'P1', qtd: 1 }]), ped('702', [{ sku: 'P1', qtd: 1 }])], pendentes: ['701', '702'], carrinho: { numero: 7, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
+      ok(sc.bipar({ id: L8.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 2, envio: env('bip-c'), quem: 'ana', agora: agora() }));
+      ok(sc.colocar({ id: L8.id, sku: 'P1', caixa: 'CAR-7-01', envio: env('col-c'), quem: 'ana', agora: agora() }));
+      ok(sc.colocar({ id: L8.id, sku: 'P1', caixa: 'CAR-7-02', envio: env('col-c'), quem: 'ana', agora: agora() }));
+      fin = new Set(['702']);
+      const r9 = sc.criarLista({ pedidos: [ped('703', [{ sku: 'P1', qtd: 1 }])], pendentes: ['701', '703'], carrinho: { numero: 7, caixas: 1 }, quem: 'ana', agora: agora() });
+      assert.deepStrictEqual([r9.ok, r9.st], [false, 409], 'o carrinho com 1 caixa (a 01 do 701): todas travadas');
+      fin = new Set();
+      assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['701', '702'] })).presas[7]), ['CAR-7-01>701'], 'a lista que não saiu gravou a marca: o 702 reaberto não prende a 02'); }
     /* 40 dias depois, uma gravação qualquer: a lista com a 02 ocupada (o 302 nunca passou pelo checkout) fica — e a 02 segue travada */
     t += 40 * 86400000;
     ok(sc.criarLista({ pedidos: [ped('303', [{ sku: 'P1', qtd: 1 }])], pendentes: ['301', '302', '303'], quem: 'ana', agora: agora() }));
