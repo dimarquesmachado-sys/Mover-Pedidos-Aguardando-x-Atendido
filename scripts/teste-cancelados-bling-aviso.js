@@ -104,6 +104,8 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.ok(!/pedido antigo/.test(linhas[0]) && /Se a devolução dessa nota já foi feita por fora/.test(h));
   /* um só: singular */
   n = nav({ lista: { ok: true, pendentes: [P()] } }); await n.f.checarCancBling(); assert.ok(/^<b>🚫 1 pedido que o Bling já CANCELOU com a nota de venda ainda VALENDO<\/b> — não está mais na fila/.test(n.el.innerHTML));
+  /* 11/12 (o dono, com o pedido 7851 da AMB: o texto falava de "já gerei a devolução" e o botão não estava lá) — até 24 h só "já cancelei": sem o texto */
+  assert.ok(!/feita por fora|já gerei a devolução/.test(n.el.innerHTML), 'só cancelar: nem o botão nem o texto da devolução: ' + n.el.innerHTML.slice(-300));
   /* mais de 10: mostra 10 e diz quantos faltam */
   n = nav({ lista: { ok: true, pendentes: Array.from({ length: 13 }, (_, i) => P({ pedido_id: String(100 + i), numero: 100 + i })) } }); await n.f.checarCancBling();
   assert.deepStrictEqual([n.el.innerHTML.split('<b>Pedido ').length - 1, /… e mais 3\./.test(n.el.innerHTML)], [10, true]);
