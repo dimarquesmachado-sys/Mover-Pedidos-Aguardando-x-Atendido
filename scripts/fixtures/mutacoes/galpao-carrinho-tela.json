@@ -1,0 +1,76 @@
+{
+ "origem": "11/12 — Codex (revisão de 11/12), item 3: o bipe da caixa do 🛒 carrinho vai até o que a tela mostrou (outra pessoa pegou mais da mesma linha depois — o resto fica esperando caixa; a tela mostrava mais ou nada: nada é posto)",
+ "_nota": "lib/galpao-separacao › colocar (`mostrou`); rotas-galpao-separacao › /separar-colocar; separar.html › caixaBipada",
+ "testes": [
+  "scripts/teste-galpao-carrinho-colocar.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 o servidor não olha o que a tela mostrou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const tela = o && o.mostrou;",
+   "para": "const tela = null;"
+  },
+  {
+   "nome": "t2 a rota não passa o que a tela mostrou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "envio: body.envio, mostrou: body.mostrou, quem",
+   "para": "envio: body.envio, quem"
+  },
+  {
+   "nome": "t3 a tela não manda o que mostrou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "mostrou: Array.isArray(ln.vai) ? Object.fromEntries(ln.vai.map((x) => [x.caixa, x.q])) : undefined",
+   "para": "mostrou: undefined"
+  },
+  {
+   "nome": "t4 a tela manda o que o pedido leva, não o que ela mostrou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "Object.fromEntries(ln.vai.map((x) => [x.caixa, x.q]))",
+   "para": "Object.fromEntries(ln.vai.map((x) => [x.caixa, x.q + 1]))"
+  },
+  {
+   "nome": "t5 a tela que mostrava mais põe assim mesmo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!viu || viu > q) return",
+   "para": "if (!viu) return"
+  },
+  {
+   "nome": "t6 a tela que não mostrava a caixa põe assim mesmo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!viu || viu > q) return",
+   "para": "if (viu > q) return"
+  },
+  {
+   "nome": "t7 vai o que a lista diz, não o que a tela mostrou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      q = viu;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "t8 o que não é número de peças vale",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Number.isInteger(m) && m > 0 ? m : 0",
+   "para": "m ? m : 0"
+  },
+  {
+   "nome": "t9 a etiqueta lida sem o zero não acha a caixa da tela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Number(tela[c.codigo])",
+   "para": "Number(tela[o.caixa])"
+  },
+  {
+   "nome": "t10 a tela de antes (sem o `mostrou` de uma tela) é recusada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (tela && typeof tela === 'object' && !Array.isArray(tela)) {",
+   "para": "if (tela && typeof tela === 'object') {"
+  },
+  {
+   "nome": "t11 o 'mudou' não traz a lista de agora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "bipe a caixa de novo (nada foi posto)', lista: resumoDaLista(l, d) };",
+   "para": "bipe a caixa de novo (nada foi posto)' };"
+  }
+ ]
+}

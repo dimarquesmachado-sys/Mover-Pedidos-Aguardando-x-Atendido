@@ -842,7 +842,7 @@ async function caixaBipada(){
   ocupado = true;
   dizer('msgBipe', 'pondo na caixa…');
   try {
-    const r = await api('/separar-colocar', { id: lista, sku: ln.sku, caixa: lido, envio: col.envio });
+    const r = await api('/separar-colocar', { id: lista, sku: ln.sku, caixa: lido, envio: col.envio, mostrou: Array.isArray(ln.vai) ? Object.fromEntries(ln.vai.map((x) => [x.caixa, x.q])) : undefined });   /* (Codex, revisão de 11/12: vai até o que a tela mostrou) */
     somBipe(true); col = null;
     const c = r.colocou, aviso = '✓ ' + c.qtd + ' × ' + ln.sku + ' na caixa ' + String(c.caixa).slice(-2) + ' (pedido ' + c.numero + ')' + (r.repetido ? ' (já tinha ido)' : '');
     if (r.lista && listaAtual && listaAtual.id === lista) mostrarLista(r.lista);

@@ -112,8 +112,8 @@
   {
    "nome": "c21 a caixa bipada recebe o que ela quiser, não o que a tela mostrou (Codex #1199)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "x = vai.find((y) => y.pedido === pid), q = x ? x.q : 0;",
-   "para": "x = vai.find((y) => y.pedido === pid), q = Math.min(faltaPor(d, ln, pid), resto);"
+   "de": "let q = x ? x.q : 0;",
+   "para": "let q = Math.min(faltaPor(d, ln, pid), resto);"
   },
   {
    "nome": "c23 a tela sem o pra onde vai",
@@ -268,8 +268,8 @@
   {
    "nome": "h10 a caixa lida não vai",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "{ id: lista, sku: ln.sku, caixa: lido, envio: col.envio }",
-   "para": "{ id: lista, sku: ln.sku, caixa: lido.slice(0, 3), envio: col.envio }"
+   "de": "{ id: lista, sku: ln.sku, caixa: lido, envio: col.envio, mostrou:",
+   "para": "{ id: lista, sku: ln.sku, caixa: lido.slice(0, 3), envio: col.envio, mostrou:"
   },
   {
    "nome": "h11 o Enter da caixa não ouve",
