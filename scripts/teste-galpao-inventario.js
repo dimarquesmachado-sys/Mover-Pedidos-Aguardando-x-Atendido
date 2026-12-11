@@ -300,6 +300,7 @@ function montar(o) {
   for (const b of BLOCOS.filter((x) => !x.includes("const MOD = '"))) vm.runInContext(b, caixa);
   janela.MapaGalpao = caixa.MapaGalpao || janela.MapaGalpao; janela.InventarioGalpao = caixa.InventarioGalpao || INV;
   let principal = BLOCOS.find((x) => x.includes("const MOD = '"));
+  if (opc.admin) { const nao = 'const ADMIN_TELA = false;'; assert.ok(principal.includes(nao), 'o admin da tela'); principal = principal.replace(nao, 'const ADMIN_TELA = true;'); }   /* (11/12: a página do admin) */
   if (opc.casa) { const sem = 'const CASA_TELA = INV.casa(null);'; assert.ok(principal.includes(sem), 'a casa da tela'); principal = principal.replace(sem, 'const CASA_TELA = INV.casa(' + JSON.stringify(opc.casa) + ');'); }   /* (07/12: a tela do galpão dividido) */
   vm.runInContext(principal, caixa);
   /* um clique no documento (os botões montados em HTML: data-acao / data-modo) */
@@ -3479,6 +3480,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual(semEan(), [true, false, true], 'o check vai na contagem — marcado, desmarcado — nos dois quadros');
     t.clicar({ acao: 'ean-ok' }, itemDe(0)); await folga();
     assert.deepStrictEqual(t.pedidos.filter((p) => p.caminho === '/localizacao-ean-ok').map((p) => p.corpo), [{ codigo: 'A-02-01-02', sku: 'LIXA-80', desde: Q, contado_em: Q }], '✅ Etiquetei (com a marca e o item que a tela viu)'); }
+  /* 11/12 — O RESUMO POR EMPRESA no 📊 Todo o estoque, SÓ PRO ADMIN (o dono: "Deixa esse número de sku, quantos itens já
+     contados, pra admin só ver"): os SKUs e as peças de cada empresa, fora a área de defeito; quem não é admin não vê */
+  { const prods = { ok: true, vizinha: { id: 'good', nome: 'GOOD' }, produtos: [
+      { sku: 'G1', nome: 'A', total: 30, locais: [{ endereco: 'A-02-01-01', qtd: 20 }, { endereco: 'Z-01-01-01', qtd: 10, defeito: true }] },
+      { sku: 'G2', nome: 'B', total: 4, locais: [{ endereco: 'Z-01-01-02', qtd: 4, defeito: true }] },
+      { sku: 'D1', nome: 'C', total: 1500, empresa: 'good', empresa_nome: 'GOOD', locais: [{ endereco: 'A-02-01-02', qtd: 1500 }] }] };
+    for (const [admin, fim] of [[true, '\n📊 Contado (fora a área de defeito):\nGirassol: 1 SKU · 20 un.\nGOOD: 1 SKU · 1.500 un.'], [false, '']]) {
+      const t = montar({ admin, casa: { id: 'girassol', nome: 'Girassol' }, rotas: { '/localizacao-tudo': () => prods } }); await folga();
+      t.clicar({ modo: 'tudo' }); await folga();
+      assert.strictEqual(t.el('resumoTudo').textContent, '3 produtos contados' + fim, admin ? 'o admin vê' : 'quem não é admin, não');
+    }
+    assert.ok(HTML.includes('#resumoTudo{white-space:pre-line}') && HTML.includes('const ADMIN_TELA = false;') && require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), { admin: true }).includes('const ADMIN_TELA = true;'), 'a rota diz quem é admin'); }
 
   terminou = true;
   console.log('ok — inventário na Localização: índice e prédio de frente (NÍVEL por extenso, de cima pra baixo, o endereço inteiro e o apartamento com o lado), listas e leitura; a tela: submenu, planta marcada, tocar no prédio/nível/rua, digitar prédio/rua, o produto aceso com a planta no resultado, De → Para escolhendo ou bipando, escolher, todo o estoque, lembrar o modo, resposta atrasada');

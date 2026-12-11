@@ -87,11 +87,11 @@ const { fundirEtiquetaComDanfe } = require('./fusao-etiqueta');
 const QZ_CERT    = (process.env.GIRABKP_QZ_CERT    || '').replace(/\\n/g, '\n').replace(/\r/g, '');
 const QZ_PRIVKEY = (process.env.GIRABKP_QZ_PRIVKEY || '').replace(/\\n/g, '\n').replace(/\r/g, '');
 
-const VERSAO     = 'girassol-backup-offline v25/08 b153';
+const VERSAO     = require('../lib/checkout/versao-checkout').servidor('girassol-backup-offline');   /* 11/12/2026: automática — a hora do deploy (lib/checkout/versao-checkout); ninguém sobe número */
 /* 15/11 (norte C, rotas-cópia): ícone e manifesto do app pela peça — pra aba, favorito e atalho do celular. 17/11 (montarCheckout,
    passo 16): montado pelo contrato — o nome, a descrição e o ícone de 128px moram no painel da empresa
    (lib/checkout/painel/empresas, PWA_EMPRESA); empresa sem app no painel recebe null e a fila pula o passo. */
-const _rotasPwa = require('../lib/checkout/rotas-pwa').daEmpresa('girassol', { VERSAO });
+const _rotasPwa = require('../lib/checkout/rotas-pwa').daEmpresa('girassol');
 
 // ── SESSÃO DE OPERADOR (cookie assinado HMAC) — protege rotas de dados/ação ──
 // 15/11 (norte C): as 21 linhas iguais nas três empresas viraram a peça lib/checkout/sessao-operador (mesmo segredo,
@@ -492,7 +492,7 @@ function routes(readBody) {
      do /descobrir-ids) vem de lib/checkout/config-empresa; aqui só as peças DESTE arquivo. */
   const _cabeca = require('../lib/checkout/cabeca-routes').criar('girassol', {
     json, lerChaveAdmin, blingGet, validarSessao, ehAdmin, manifest, lerConferidos: () => readJson(CONFERIDOS_FILE, {}),
-    uiBuild: require('./painel-marca').UI_BUILD,   /* 27/10: a versão do painel vem da marca (o painel é a peça única) */
+    uiBuild: require('../lib/checkout/versao-checkout').painel(),   /* 27/10: a versão do painel (a peça única); 11/12: automática — a marca das telas dele */
     rotasCatalogo: _rotasCatalogo, rotasOperacao: _rotasOperacao,
   });
   /* 17/11 (montarCheckout, passo 21): o /backfill-status é a peça única (lib/checkout/rota-backfill-status) — a trava (chave

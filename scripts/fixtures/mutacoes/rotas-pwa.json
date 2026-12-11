@@ -9,7 +9,7 @@
   {
    "nome": "p1 icone sem versao no manifesto",
    "arquivo": "lib/checkout/rotas-pwa.js",
-   "de": "  const src = 'icone.png?v=' + encodeURIComponent(c.VERSAO);",
+   "de": "  const src = 'icone.png?v=' + crypto.createHash('sha256').update(png).digest('hex').slice(0, 10);",
    "para": "  const src = 'icone.png';"
   },
   {
@@ -63,8 +63,8 @@
   {
    "nome": "g1 Girassol monta o app com a empresa da AMB",
    "arquivo": "girassol-backup-offline/gbo-app.js",
-   "de": "daEmpresa('girassol', { VERSAO })",
-   "para": "daEmpresa('amb', { VERSAO })"
+   "de": "daEmpresa('girassol')",
+   "para": "daEmpresa('amb')"
   },
   {
    "nome": "g2 Girassol nao chama a peca",

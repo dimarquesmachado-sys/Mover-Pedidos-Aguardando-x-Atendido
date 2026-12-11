@@ -1,0 +1,81 @@
+{
+ "origem": "Checkout offline: a versão automática (11/12/2026) — lib/checkout/versao-checkout: o VERSAO do servidor (a hora do deploy: o lib/checkout e a pasta da empresa) e o UI_BUILD do painel (a marca das telas dele), nas três; o ícone do app passa a se versionar pelo próprio PNG",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas). Os do ícone estão em rotas-pwa.json (p1) e pwa-contrato.json (c5).",
+ "testes": [
+  "scripts/teste-versao-checkout.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o painel sem a pagina dele na conta",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "^painel-.*\\.(js|html)$",
+   "para": "^painel-.*\\.(js)$"
+  },
+  {
+   "nome": "k2 a configuracao da impressao fora da conta",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "^(qz-conexao-painel|etiqueta-produto)\\.js$",
+   "para": "^(etiqueta-produto)\\.js$"
+  },
+  {
+   "nome": "k3 o painel conta o checkout inteiro",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "const PAINEL = [['lib/checkout/painel', ",
+   "para": "const PAINEL = [['lib/checkout', /\\.js$/], ['lib/checkout/painel', "
+  },
+  {
+   "nome": "k4 a hora sem a pasta da empresa",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "pastas: SERVIDOR.concat([[pasta, /\\.js$/]]) }",
+   "para": "pastas: SERVIDOR }"
+  },
+  {
+   "nome": "k5 a hora com as pastas de todas",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "pastas: SERVIDOR.concat([[pasta, /\\.js$/]]) }",
+   "para": "pastas: SERVIDOR.concat([[pasta, /\\.js$/], ['amb-checkout-offline', /\\.js$/]]) }"
+  },
+  {
+   "nome": "k6 pasta invalida passa",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "if (!/^[a-z0-9-]+$/.test(String(pasta || ''))) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "k7 a versao do painel com 12 letras",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": ".marca.slice(0, 6); }",
+   "para": ".marca; }"
+  },
+  {
+   "nome": "k8 o painel montado com numero fixo",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "UI_BUILD: () => require('../versao-checkout').painel() };",
+   "para": "UI_BUILD: () => 'b186' };"
+  },
+  {
+   "nome": "k9 o rodape so com a hora",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "String(d.versao).replace(/^\\S+\\s+/, '')",
+   "para": "String(d.versao).split(' ').pop()"
+  },
+  {
+   "nome": "k10 a GOOD com a hora da Girassol",
+   "arquivo": "good-checkout-offline/index.js",
+   "de": "servidor('good-checkout-offline')",
+   "para": "servidor('girassol-backup-offline')"
+  },
+  {
+   "nome": "k11 a rota da AMB com a versao de antes",
+   "arquivo": "amb-checkout-offline/index.js",
+   "de": "    uiBuild: require('../lib/checkout/versao-checkout').painel(),",
+   "para": "    uiBuild: 'b177',"
+  },
+  {
+   "nome": "k12 a Girassol com a versao escrita a mao",
+   "arquivo": "girassol-backup-offline/gbo-app.js",
+   "de": "const VERSAO     = require('../lib/checkout/versao-checkout').servidor('girassol-backup-offline');",
+   "para": "const VERSAO     = 'girassol-backup-offline v25/08 b153';"
+  }
+ ]
+}

@@ -245,7 +245,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-operacao.js` — liga as rotas da operação do galpão (contagem, separação, backfill, NF, conferido, WMS).
 - `lib/checkout/rotas-painel-ml.js` — rotas do Mercado Livre no painel de vendas.
 - `lib/checkout/rotas-painel-produto-fotos.js` — a rota das fotos dos produtos do painel.
-- `lib/checkout/rotas-pwa.js` — ícone e manifesto do app (atalho no celular).
+- `lib/checkout/rotas-pwa.js` — ícone e manifesto do app (atalho no celular). A URL do ícone se versiona pelo próprio PNG (11/12/2026).
+- `lib/checkout/versao-checkout.js` — a versão do checkout offline, AUTOMÁTICA (11/12/2026, pela `lib/versao-automatica.js`): `servidor(pasta)` → o `VERSAO` ("good-checkout-offline versão 11/12 14:05": a hora do deploy, do `lib/checkout` e da pasta da empresa) e `painel()` → o `UI_BUILD` (a marca das telas do painel; arquivo novo que o painel lê entra em `PAINEL`).
 - `lib/checkout/rotas-separacao.js` — separação, localização do produto (gravar no Bling, log e a planilha da relação das localizações — só admin) e reservar/liberar pedido.
 - `lib/checkout/rotas-shopee-sessao.js` — as rotas da sessão da Shopee (semear o cookie, devolução).
 - `lib/checkout/rotinas-custo-empresa.js` — monta as rotinas de custo de uma empresa.

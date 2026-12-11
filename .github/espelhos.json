@@ -59,7 +59,7 @@
       "BCN,52,N,N,N,A",
       "toggleHistExpand",
       "servicoDesconhecido",
-      "UI_BUILD = 'b"
+      "const UI_BUILD = '"
     ],
     "base.js": [
       "base-funcoes').criar(",
