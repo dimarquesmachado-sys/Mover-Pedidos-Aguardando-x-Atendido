@@ -137,6 +137,26 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     marcada (último caso). O que volta (o que faltou das encerradas, a diferença de quem mudou depois da lista — medidos pela
     medida de hoje) vai no primeiro carrinho que o aceita, os comuns primeiro; nenhum livre o levou, vai na lista fora do
     carrinho. O resto espera a próxima onda, e a tela diz quantos.
+  - (11/12, Codex — revisão de 11/12, item 4) **a caixa do carrinho só volta depois do checkout**. O dono: "só liberar qdo terminar
+    tudo"; "se o funcionario quiser ir pegar mais uns 5 pedidos, mesmo q tenha coisa no carrinho, ele desbloqueia, e o wms trava
+    aquelas posições de endereco no carrinho, designando outras pra outros pedidos"; "checkout é qdo livra o endereco" (o
+    estoquista fica com o carrinho do lado no checkout). As caixas são fixas no carrinho (caixa-endereço: CAR-1-03). Antes, a lista
+    que fechava soltava o carrinho e a lista nova punha o 102 na mesma caixa do 101 ainda não embalado. Agora: a caixa com peça
+    posta pra um pedido que ainda está na fila do checkout fica TRAVADA (das duas empresas — as caixas são do galpão); o carrinho
+    sai de novo com as outras — escolher ele pergunta "Deseja desbloquear o carrinho? … esses endereços ficam bloqueados; para
+    separar os pedidos novos, usaremos os outros" (a onda pergunta igual) e a lista e a onda só usam as livres, pela medida; o
+    carrinho com todas travadas não entra. O 🔓 libera a caixa que já foi esvaziada (o pedido cancelado, por exemplo); o checkout
+    continua achando o pedido pela caixa ("🔓 já tirada da caixa"). Encerrar a lista com peça na mão que uma caixa espera: recusado.
+    (galpao-separacao › caixasPresas, liberarCaixas, fechar; rotas-galpao-separacao › /separar-caixas-liberar; separar.html.)
+  - ⬜ (próximo, Codex item 4 parte B) **o bipe da caixa no checkout**: o pedido que veio do carrinho pede o bipe da caixa antes dos
+    produtos (a errada, recusada); bipar a caixa abre o pedido dela. A caixa continua sendo liberada pelo checkout concluído.
+  - ⬜ **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz
+    que não coube, o pedido vai pra outra caixa livre maior, e o WMS aprende (o produto fica "maior" que o cadastro naquela conta;
+    o que coube também confirma); cada "não coube" vira a tarefa 🟡 "📏 Medir o produto" — a medida medida passa a valer no WMS
+    (o dono: "Será que então a medida dele no Bling está desatualizado?"); gravar no Bling também, só com o OK dele.
+  - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
+    vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar.
+  - (futuro, o dono: "Luz é mais pra frente") a luz em cada caixa do carrinho.
 - **A medida da caixa master** (passo 5a, 09/12, v138). O dono: "Não era ideal já pedir a medida da caixa mãe?"; "1x por
   produto, questao da cxa master. Qdo responde sim. Nao deixar pra depois"; "pode ter caixa master em tamanhos diferentes. Será
   q é bom mostrar as medidas?". Com o Sim — na contagem do 📍 Mapeamento (o card e o ✏️ Total) e no 🗃️ Caixa master pendente —,

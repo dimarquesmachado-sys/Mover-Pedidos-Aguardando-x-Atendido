@@ -74,8 +74,8 @@
   {
    "nome": "r12 a lista não guarda as ruas do carrinho",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      car = Object.assign({ numero: n, caixas: cx }, ruas ? { ruas } : {});",
-   "para": "      car = { numero: n, caixas: cx };"
+   "de": "      car = Object.assign({ numero: n, caixas: cx }, ruas ? { ruas } : {}, presas.length",
+   "para": "      car = Object.assign({ numero: n, caixas: cx }, presas.length"
   },
   {
    "nome": "r13 nenhum serve pelas ruas vira 'já estão em outra lista'",

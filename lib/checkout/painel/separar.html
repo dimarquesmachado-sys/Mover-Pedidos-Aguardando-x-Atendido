@@ -300,6 +300,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
       <button type="button" data-acao="onda" id="btOnda" hidden>🌊 Criar a onda (os carrinhos livres)</button>
     </div>
     <div id="carAviso" class="msg alerta" hidden></div>
+    <div id="carPresas" class="msg" hidden></div>
     <div id="msgListas" class="msg" role="status"></div>
     <div id="listas" class="msg">carregando…</div>
   </section>
@@ -487,17 +488,41 @@ async function carregarCarrinhos(){
   try { r = await api('/separar-carrinhos'); } catch (e) { erro = e.message; }
   const sel = $('fCarrinho'), antes = sel.value;
   carrinhosHoje = r && Array.isArray(r.carrinhos) ? r.carrinhos : [];
-  sel.innerHTML = '<option value="">sem carrinho</option>' + carrinhosHoje.map((c) => '<option value="' + c.numero + '"' + (c.em_uso ? ' disabled' : '') + '>🛒 ' + c.numero +
+  sel.innerHTML = '<option value="">sem carrinho</option>' + carrinhosHoje.map((c) => '<option value="' + c.numero + '"' + (c.em_uso || semLivre(c) ? ' disabled' : '') + '>🛒 ' + c.numero +
     (c.nome ? ' · ' + esc(c.nome) : '') + ' · ' + c.caixas + (c.caixas === 1 ? ' caixa' : ' caixas') +
-    (c.em_uso ? ' — em uso' + (c.em_uso.empresa ? ' na ' + esc(c.em_uso.empresa) : '') + (c.em_uso.quem ? ' (' + esc(c.em_uso.quem) + ')' : '') : '') + '</option>').join('');
-  sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso) ? antes : '';
+    (c.em_uso ? ' — em uso' + (c.em_uso.empresa ? ' na ' + esc(c.em_uso.empresa) : '') + (c.em_uso.quem ? ' (' + esc(c.em_uso.quem) + ')' : '')
+      : presasDe(c).length ? ' — ' + presasDe(c).length + ' esperando o checkout' : '') + '</option>').join('');   /* (Codex, revisão de 11/12 — item 4: as caixas-endereço travadas) */
+  sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso && !semLivre(c)) ? antes : '';
   $('rotCarrinho').hidden = !carrinhosHoje.length;
   $('btOnda').hidden = !carrinhosHoje.length;   /* (09/12, a onda: só com carrinho cadastrado e ligado) */
   const aviso = erro ? 'Não carregou os carrinhos: ' + erro : (r && r.aviso) || '';
   $('carAviso').textContent = aviso; $('carAviso').hidden = !aviso;
   carrinhoMudou();
 }
-function carrinhoMudou(){
+/* (Codex, revisão de 11/12 — item 4; o dono: "se o funcionario quiser ir pegar mais uns 5 pedidos, mesmo q tenha coisa no carrinho, ele
+   desbloqueia, e o wms trava aquelas posições de endereco no carrinho, designando outras pra outros pedidos") AS CAIXAS-ENDEREÇO
+   TRAVADAS: a caixa com o pedido que ainda não passou pelo checkout fica bloqueada — o carrinho sai de novo com as outras (a lista e a
+   onda só usam as livres). Escolher o carrinho com caixa travada pergunta (o "desbloquear"); o 🔓 libera a que já foi esvaziada */
+const presasDe = (c) => (c && Array.isArray(c.presas) ? c.presas : []);
+const semLivre = (c) => presasDe(c).length >= c.caixas;
+const juntarE = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l.join(''));
+const textoPresas = (c) => 'O carrinho ' + c.numero + ' tem <b>' + presasDe(c).length + (presasDe(c).length === 1 ? ' caixa-endereço' : ' caixas-endereço') + '</b> esperando o checkout ' +
+  (presasDe(c).length === 1 ? 'do pedido ' : 'dos pedidos ') + '<b>' + esc(juntarE(presasDe(c).map((x) => x.numero + (x.empresa ? ' (' + x.empresa + ')' : '')))) + '</b> (' + (presasDe(c).length === 1 ? 'caixa ' : 'caixas ') +
+  esc(juntarE(presasDe(c).map((x) => String(x.caixa).slice(-2)))) + ')';
+let carDesbloqueado = '';   /* (o carrinho que a pessoa já disse "Sim, desbloquear" — o criar não pergunta de novo) */
+function mostrarPresas(){
+  const c = carrinhosHoje.find((x) => String(x.numero) === $('fCarrinho').value), el = $('carPresas');
+  el.hidden = !(c && presasDe(c).length);
+  el.innerHTML = el.hidden ? '' : '🔒 ' + textoPresas(c) + ' — bloqueadas. <button type="button" class="lnk" data-acao="liberar-presas">🔓 já esvaziei, liberar</button>';
+}
+async function carrinhoMudou(){
+  const c = carrinhosHoje.find((x) => String(x.numero) === $('fCarrinho').value);
+  if (c && presasDe(c).length && carDesbloqueado !== String(c.numero)) {
+    const sim = await perguntar({ tit: 'Deseja desbloquear o carrinho ' + c.numero + '?', sub: textoPresas(c) + '.',
+      itens: ['esses endereços ficam <b>bloqueados</b>', 'para separar os pedidos novos, usaremos os outros <b>' + (c.caixas - presasDe(c).length) + '</b> endereços do carrinho'], sim: 'Sim, desbloquear' });
+    if (!sim) $('fCarrinho').value = ''; else carDesbloqueado = String(c.numero);
+  }
+  mostrarPresas();
   const com = !!$('fCarrinho').value;
   if (com) $('fPartes').value = '1';
   $('fPartes').disabled = com;
@@ -534,7 +559,21 @@ const textoDaOnda = (r) => {
     (r.esperam > 0 ? ' · ' + n(r.esperam, 'pedido espera', 'pedidos esperam') + ' a próxima onda' : '') +
     '. Cada estoquista abre a lista do carrinho dele.' + (r.erro ? ' Parou no meio: ' + r.erro : '');
 };
+async function liberarPresas(){
+  const c = carrinhosHoje.find((x) => String(x.numero) === $('fCarrinho').value);
+  if (!c || !presasDe(c).length) return;
+  const sim = await perguntar({ tit: '🔓 Liberar as caixas do carrinho ' + c.numero + '?', sub: presasDe(c).map((x) => 'caixa <b>' + esc(String(x.caixa).slice(-2)) + '</b> → pedido <b>' + esc(x.numero) + '</b>' + (x.empresa ? ' (' + esc(x.empresa) + ')' : '')).join('<br>'),
+    itens: ['só se as peças <b>já saíram</b> dessas caixas (foram pra embalagem, ou o pedido foi cancelado)', 'o checkout continua achando o pedido pela caixa'], sim: 'Sim, liberar', perigo: true });
+  if (!sim) return;
+  try { const r = await api('/separar-caixas-liberar', { numero: c.numero }); dizer('msgListas', '🔓 ' + (r.liberou.length === 1 ? 'a caixa ' : 'as caixas ') + juntarE(r.liberou.map((x) => String(x.caixa).slice(-2))) + ' do carrinho ' + c.numero + (r.liberou.length === 1 ? ' está livre' : ' estão livres'), 'ok'); }
+  catch (e) { dizer('msgListas', 'Não liberou: ' + e.message, 'erro'); }
+  carDesbloqueado = ''; carregarCarrinhos();
+}
 async function criarOnda(){
+  /* (item 4) os carrinhos livres com caixa-endereço travada: a onda usa as outras — pergunta antes (o "desbloquear") */
+  const comPresas = carrinhosHoje.filter((c) => !c.em_uso && !semLivre(c) && presasDe(c).length);
+  if (comPresas.length && !(await perguntar({ tit: comPresas.length === 1 ? 'Deseja desbloquear o carrinho ' + comPresas[0].numero + '?' : 'Deseja desbloquear os carrinhos ' + juntarE(comPresas.map((c) => String(c.numero))) + '?',
+    sub: comPresas.map(textoPresas).join('.<br>') + '.', itens: ['esses endereços ficam <b>bloqueados</b>', 'a onda usa os outros endereços de cada carrinho'], sim: 'Sim, desbloquear e criar a onda' }))) return;
   const bt = $('btOnda'); bt.disabled = true;
   dizer('msgListas', 'criando a onda…');
   try {
@@ -764,7 +803,7 @@ function mostrarLista(l, aviso){
     (l.fora_das_ruas > 0 ? ' · ' + l.fora_das_ruas + (l.fora_das_ruas === 1 ? ' pedido tem produto só fora das ruas do carrinho (fica' : ' pedidos têm produto só fora das ruas do carrinho (ficam') + ' pra próxima lista)' : '');   /* (09/12: as ruas em que o carrinho entra) */
   /* (07/12) os números, no rodapé: com 60, 100 pedidos, no topo empurravam a lista pra baixo */
   $('listaPedidos').textContent = !(l.pedidos || []).length ? '' : l.carrinho
-    ? 'Caixas do 🛒 carrinho\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.slice().sort((a, b) => String(a.caixa || '').localeCompare(String(b.caixa || ''))).map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\u00a0→\u00a0' + p.numero + (p.sem_medida ? '\u00a0(sem\u00a0medida: confira se cabe)' : '')).join('\u00a0· ')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha; 09/12: na ordem das caixas — pela medida, o pedido vai no lugar em que cabe, não na ordem da fila; o pedido com produto sem medida foi pro maior lugar) */
+    ? 'Caixas do 🛒 carrinho\u00a0' + l.carrinho.numero + ' (' + l.pedidos.length + ' pedido' + (l.pedidos.length === 1 ? '' : 's') + '): ' + l.pedidos.slice().sort((a, b) => String(a.caixa || '').localeCompare(String(b.caixa || ''))).map((p) => (p.caixa ? p.caixa.slice(-2) : '—') + '\u00a0→\u00a0' + p.numero + (p.sem_medida ? '\u00a0(sem\u00a0medida: confira se cabe)' : '')).join('\u00a0· ') + (l.carrinho.presas && l.carrinho.presas.length ? ' · 🔒 bloqueadas (esperando o checkout): ' + l.carrinho.presas.map((c) => String(c).slice(-2)).join(', ') : '')   /* (08/12, 7b: a caixa de cada pedido — o par não se parte na quebra de linha; 09/12: na ordem das caixas — pela medida, o pedido vai no lugar em que cabe, não na ordem da fila; o pedido com produto sem medida foi pro maior lugar) */
     : 'Pedidos desta lista (' + l.pedidos.length + '): ' + l.pedidos.map((p) => p.numero).join(', ');
   /* (07/12) a fechada é só pra ver: como e quando fechou; o Encerrar e o Cancelar somem */
   $('listaFechada').innerHTML = fimDaLista(l); $('listaFechada').hidden = !!l.aberta;
@@ -1498,6 +1537,7 @@ document.addEventListener('click', (ev) => {
   if ((a === 'voltar' || a === 'trocar-parte') && segurarNaCaixa()) return;
   if (a === 'criar') criarLista();
   else if (a === 'onda') criarOnda();
+  else if (a === 'liberar-presas') liberarPresas();   /* (Codex, revisão de 11/12 — item 4) */
   else if (a === 'mkt') { mktEscolhido = bt.dataset.mkt || ''; desenharFiltro(); }
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();

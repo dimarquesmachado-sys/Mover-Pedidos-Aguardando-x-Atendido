@@ -1,0 +1,180 @@
+{
+ "origem": "11/12 — Codex (revisão de 11/12), item 4: a caixa do carrinho só volta depois do checkout (as caixas-endereço travadas, a lista e a onda nas livres, o 🔓 liberar, o encerrar com peça na mão)",
+ "_nota": "lib/galpao-separacao › caixasPresas, naEmbalagem, criarLista, criarOnda, liberarCaixas, fechar, caixasDoPedido; rotas-galpao-separacao › /separar-carrinhos, /separar-criar, /separar-caixas-liberar, a vizinha; rotas-operacao; separar.html; painel-carrinho-caixa.js",
+ "testes": [
+  "scripts/teste-galpao-carrinho-embalagem.js",
+  "scripts/teste-galpao-carrinho-lista.js",
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-carrinho-checkout.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 encerrar com peça na mão passa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (como === 'encerrar' && l.carrinho) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "e2 a caixa do pedido finalizado continua travada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!lib[p.caixa] && pendentes.has(idDe(p)) && postosDoPedido(l, idDe(p)) > 0)",
+   "para": "!lib[p.caixa] && postosDoPedido(l, idDe(p)) > 0)"
+  },
+  {
+   "nome": "e3 a caixa sem peça posta trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!lib[p.caixa] && pendentes.has(idDe(p)) && postosDoPedido(l, idDe(p)) > 0)",
+   "para": "!lib[p.caixa] && pendentes.has(idDe(p)))"
+  },
+  {
+   "nome": "e4 a liberada continua travada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.caixa && !lib[p.caixa] && pendentes",
+   "para": "p.caixa && pendentes"
+  },
+  {
+   "nome": "e5 a lista nova usa a caixa travada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const livresCx = Array.from({ length: cx }, (_, i) => i + 1).filter((k) => !presasCod.has(CAR.codigo(n, k)));",
+   "para": "const livresCx = Array.from({ length: cx }, (_, i) => i + 1);"
+  },
+  {
+   "nome": "e6 a medida de outra caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "livresCx.map((k) => (Array.isArray(o.carrinho.medidas) && o.carrinho.medidas[k - 1]) || null)",
+   "para": "livresCx.map((k) => (Array.isArray(o.carrinho.medidas) && o.carrinho.medidas[k]) || null)"
+  },
+  {
+   "nome": "e7 a travada da vizinha entra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const presas = minhas.concat(fora), presasCod",
+   "para": "const presas = minhas, presasCod"
+  },
+  {
+   "nome": "e8 a travada de caixa que o carrinho não tem conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return !!x && x.carrinho === n && x.caixa <= cx;",
+   "para": "return !!x && x.carrinho === n;"
+  },
+  {
+   "nome": "e9 a onda usa o carrinho todo travado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!emUsoFora.has(String(c.numero)) && temLivre(c));",
+   "para": "!emUsoFora.has(String(c.numero)));"
+  },
+  {
+   "nome": "e10 a onda sem as travadas da vizinha",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "presasFora: presasFora[c.numero],",
+   "para": ""
+  },
+  {
+   "nome": "e11 o liberar solta as que não foram dadas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": ".filter((x) => !so || so.indexOf(x.caixa) >= 0)",
+   "para": ""
+  },
+  {
+   "nome": "e12 o liberar sem a fila diz que liberou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!pend) return { ok: false, st: 503,",
+   "para": "if (false) return { ok: false, st: 503,"
+  },
+  {
+   "nome": "e13 a lista livre sem o carrinho em uso",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (o && 'pendentes' in o && !pend) return { ok: false, erro: 'não consegui ler a fila do checkout — não dá pra saber que caixa do carrinho ainda espera a embalagem' };\n",
+   "para": ""
+  },
+  {
+   "nome": "e14 a caixa liberada não diz no checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "lib ? { liberada: { em: lib.em || null, quem: lib.quem || null } } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "r1 a tela dos carrinhos sem as travadas",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const meus = listas().carrinhosEmUso({ pendentes: pendentesAgora() });",
+   "para": "const meus = listas().carrinhosEmUso();"
+  },
+  {
+   "nome": "r2 o liberar não chega na vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (v && v.separacao && typeof v.separacao.liberarCaixas === 'function') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r3 criar sem as travadas da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "presasFora = ((v.presas || {})[carrinho.numero] || []).map((x) => x.caixa);",
+   "para": "presasFora = [];"
+  },
+  {
+   "nome": "r4 a vizinha não diz as travadas",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "presas: r.presas && typeof r.presas === 'object' ? r.presas : {} }",
+   "para": "presas: {} }"
+  },
+  {
+   "nome": "r5 a vizinha se apresenta sem a fila dela",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "rotasGalpaoSeparacao.carrinhosEmUso = () => listas().carrinhosEmUso({ pendentes: pendentesAgora() });",
+   "para": "rotasGalpaoSeparacao.carrinhosEmUso = () => listas().carrinhosEmUso();"
+  },
+  {
+   "nome": "r6 a fila que não leu vira tudo livre",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "return r && typeof r.then !== 'function' && Array.isArray(r.pedidos) ? r.pedidos.map((x) => x.id) : null;",
+   "para": "return r && typeof r.then !== 'function' && Array.isArray(r.pedidos) ? r.pedidos.map((x) => x.id) : [];"
+  },
+  {
+   "nome": "o1 a operação não apresenta o liberar",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": ", liberarCaixas: _rotasGalpaoSeparacao.liberarCaixas });",
+   "para": " });"
+  },
+  {
+   "nome": "s1 escolher o carrinho com travada não pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (c && presasDe(c).length && carDesbloqueado !== String(c.numero)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s2 o Não fica com o carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (!sim) $('fCarrinho').value = ''; else",
+   "para": "if (!sim) void 0; else"
+  },
+  {
+   "nome": "s3 a onda não pergunta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (comPresas.length && !(await perguntar(",
+   "para": "if (false && !(await perguntar("
+  },
+  {
+   "nome": "s4 o carrinho todo travado se escolhe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(c.em_uso || semLivre(c) ? ' disabled' : '')",
+   "para": "(c.em_uso ? ' disabled' : '')"
+  },
+  {
+   "nome": "s5 o rodapé sem as bloqueadas",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(l.carrinho.presas && l.carrinho.presas.length ? ' · 🔒 bloqueadas",
+   "para": "(false ? ' · 🔒 bloqueadas"
+  },
+  {
+   "nome": "s6 o Não do liberar libera",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (!sim) return;\n  try { const r = await api('/separar-caixas-liberar'",
+   "para": "  try { const r = await api('/separar-caixas-liberar'"
+  },
+  {
+   "nome": "c1 o selo não diz a caixa liberada",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(c.liberada ? ' · 🔓 já tirada da caixa' : '')",
+   "para": "''"
+  }
+ ]
+}

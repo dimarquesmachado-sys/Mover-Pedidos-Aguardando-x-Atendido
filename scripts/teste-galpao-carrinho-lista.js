@@ -49,7 +49,7 @@ const caixas = (l) => l.pedidos.map((p) => p.id + (p.caixa ? ':' + p.caixa : '')
   const L1 = ok(criar({ carrinho: { numero: 1, caixas: 3 }, partes: 1 })).lista;
   assert.deepStrictEqual([caixas(L1), L1.carrinho], [['101:CAR-1-01', '102:CAR-1-02', '103:CAR-1-03'], { numero: 1, caixas: 3 }]);
   assert.deepStrictEqual(L1.linhas.map((ln) => ln.sku + '×' + ln.qtd), ['P1×3', 'P2×1'], 'só os produtos dos pedidos que couberam');
-  assert.deepStrictEqual(s.carrinhosEmUso(), { ok: true, em_uso: { 1: { lista: L1.id, quem: 'ana', criada_em: L1.criada_em } } });
+  assert.deepStrictEqual(s.carrinhosEmUso(), { ok: true, em_uso: { 1: { lista: L1.id, quem: 'ana', criada_em: L1.criada_em } }, presas: {} });   /* (item 4: sem a fila, nenhuma caixa travada) */
   /* o carrinho numa lista aberta não entra em outra (nada criado; os pedidos de fora continuam livres) */
   const r1 = criar({ carrinho: { numero: 1, caixas: 3 } });
   assert.deepStrictEqual(r1, { ok: false, st: 409, em_uso: { lista: L1.id, quem: 'ana', criada_em: L1.criada_em }, erro: 'o carrinho 1 está numa lista aberta (de ana) — feche ela ou escolha outro carrinho' });
@@ -61,7 +61,8 @@ const caixas = (l) => l.pedidos.map((p) => p.id + (p.caixa ? ':' + p.caixa : '')
   assert.deepStrictEqual([caixas(L3), 'carrinho' in L3], [['106'], false]);
   assert.deepStrictEqual(Object.keys(s.carrinhosEmUso().em_uso), ['1', '2']);
   /* a lista ENCERRADA solta o carrinho; o que faltou dela volta — os pedidos dela entram PRIMEIRO na próxima, e, se não cabem, nada é criado */
-  ok(s.bipar({ id: L1.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: 'bip-car-0001', quem: 'ana', agora: agora() }));
+  /* (Codex, revisão de 11/12 — item 4: encerrar com peça na mão que uma caixa espera é recusado — teste-galpao-carrinho-embalagem.js; aqui,
+     encerrada sem peça na mão) */
   ok(s.encerrar({ id: L1.id, quem: 'ana', agora: agora() }));
   assert.deepStrictEqual(Object.keys(s.carrinhosEmUso().em_uso), ['2'], 'encerrada: o carrinho 1 está livre');
   const pend = ['101', '102', '103', '107', '108'], novos = [ped('107', [{ sku: 'P2', qtd: 1 }]), ped('108', [{ sku: 'P1', qtd: 1 }])];
@@ -178,15 +179,23 @@ const caixas = (l) => l.pedidos.map((p) => p.id + (p.caixa ? ':' + p.caixa : '')
     /* uma lista aberta da GOOD com o carrinho 2 */
     fs.mkdirSync(path.join(tmp, 'op-good'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'op-good', 'galpao-separacao.json'), JSON.stringify({ recontar: {}, listas: { LG: { id: 'LG', criada_em: '2026-12-08T11:00:00.000Z', quem: 'lucas', estado: 'aberta',
-      carrinho: { numero: 2, caixas: 3 }, pedidos: [{ id: '900', numero: '900', caixa: 'CAR-2-01' }], linhas: [] } } }));
+      carrinho: { numero: 2, caixas: 3 }, pedidos: [{ id: '900', numero: '900', caixa: 'CAR-2-01' }], linhas: [] },
+      /* (Codex, revisão de 11/12 — item 4) e uma FECHADA com o carrinho 3: a caixa 02 tem peça do 301, que ainda está na fila da GOOD — travada */
+      LH: { id: 'LH', criada_em: '2026-12-08T10:00:00.000Z', quem: 'lucas', estado: 'concluida', carrinho: { numero: 3, caixas: 2 }, pedidos: [{ id: '301', numero: '301', caixa: 'CAR-3-02' }],
+        linhas: [{ chave: 'P1', sku: 'P1', pegar: [], postos: { 301: 1 } }] } } }));
     const vs = V.de('girassol').separacao;
     assert.ok(vs && typeof vs.carrinhosEmUso === 'function', 'a separação da GOOD se apresenta à vizinha: ' + JSON.stringify(vs));
-    assert.deepStrictEqual(vs.carrinhosEmUso(), { ok: true, em_uso: { 2: { lista: 'LG', quem: 'lucas', criada_em: '2026-12-08T11:00:00.000Z' } } }, 'a separação da GOOD se apresenta à vizinha');
+    assert.deepStrictEqual(vs.carrinhosEmUso(), { ok: true, em_uso: { 2: { lista: 'LG', quem: 'lucas', criada_em: '2026-12-08T11:00:00.000Z' } },
+      presas: { 3: [{ caixa: 'CAR-3-02', numero: '301', pedido: '301', lista: 'LH' }] } }, 'a separação da GOOD se apresenta à vizinha (item 4: e as caixas travadas dela, pela fila dela)');
     const pedirOp = async (method, rota, corpo) => { const res = {}; await opGira({ headers: { cookie: 'ana' }, corpo }, res, new URL('http://x/girassol-backup-offline' + rota), method); return res; };
     let x = await pedirOp('GET', '/separar-carrinhos');
     assert.deepStrictEqual([x.st, x.corpo.carrinhos.map((c) => [c.numero, c.em_uso && c.em_uso.empresa])], [200, [[1, null], [2, 'GOOD']]], 'a Girassol vê o carrinho 2 em uso na GOOD');
     x = await pedirOp('POST', '/separar-criar', { carrinho: 2 });
     assert.deepStrictEqual([x.st, x.corpo.em_uso && x.corpo.em_uso.empresa], [409, 'GOOD'], 'e não cria lista com ele');
+    /* (item 4) o 🔓 da Girassol libera a caixa travada da GOOD (pela peça que a GOOD apresenta) */
+    assert.strictEqual(typeof vs.liberarCaixas, 'function', 'a GOOD apresenta o liberar à vizinha');
+    x = await pedirOp('POST', '/separar-caixas-liberar', { numero: 3 });
+    assert.deepStrictEqual([x.st, x.corpo.liberou, vs.carrinhosEmUso().presas], [200, [{ caixa: 'CAR-3-02', numero: '301', pedido: '301', empresa: 'GOOD' }], {}], JSON.stringify(x.corpo));
     V._limpar(); }
 
   _fim = true;
