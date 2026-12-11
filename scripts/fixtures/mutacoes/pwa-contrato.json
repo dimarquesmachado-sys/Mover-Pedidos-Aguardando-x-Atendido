@@ -30,10 +30,10 @@
    "para": "plano de compra da AMB', icone:"
   },
   {
-   "nome": "c5 a versao do arquivo nao chega",
+   "nome": "c5 a versao do icone nao e a do icone",
    "arquivo": "lib/checkout/rotas-pwa.js",
-   "de": " VERSAO: (o || {}).VERSAO });",
-   "para": " VERSAO: 'fixa' });"
+   "de": ".update(png).digest('hex')",
+   "para": ".update(String(c.prefixo)).digest('hex')"
   },
   {
    "nome": "c6 o app da AMB some do painel",
@@ -56,14 +56,14 @@
   {
    "nome": "f2 a AMB monta como Girassol",
    "arquivo": "amb-checkout-offline/index.js",
-   "de": "daEmpresa('amb', { VERSAO })",
-   "para": "daEmpresa('girassol', { VERSAO })"
+   "de": "daEmpresa('amb')",
+   "para": "daEmpresa('girassol')"
   },
   {
    "nome": "f3 a GOOD monta como Girassol",
    "arquivo": "good-checkout-offline/index.js",
-   "de": "daEmpresa('good', { VERSAO })",
-   "para": "daEmpresa('girassol', { VERSAO })"
+   "de": "daEmpresa('good')",
+   "para": "daEmpresa('girassol')"
   }
  ]
 }

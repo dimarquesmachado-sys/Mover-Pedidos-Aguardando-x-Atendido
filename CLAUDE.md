@@ -99,7 +99,9 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   (`versão 11/12 14:05`, Brasília — o que o dono olha pra saber se a atualização pegou).
 - **NÃO suba número de versão em PR nenhum.** App novo que mostra versão usa a peça (`criar({ raiz, pastas })`), com a lista
   dos arquivos dele. O WMS: `lib/galpao-versao.js` › `PASTAS` — tela nova do WMS, ou arquivo que uma tela passa a ler, entra
-  ali (o `scripts/teste-galpao-versao.js` acusa a tela que lê arquivo fora da conta).
+  ali (o `scripts/teste-galpao-versao.js` acusa a tela que lê arquivo fora da conta). O checkout offline (as três):
+  `lib/checkout/versao-checkout.js` — o `VERSAO` do servidor e o `UI_BUILD` do painel; arquivo novo que o painel lê entra em
+  `PAINEL` (o `scripts/teste-versao-checkout.js` acusa). O `painel-marca.js` das empresas não tem mais versão.
 - PRs do WMS podem ficar abertos juntos: não brigam mais pela linha da versão.
 
 **Medidas do galpão pra etiqueta (o dono — 02/12/2026)**

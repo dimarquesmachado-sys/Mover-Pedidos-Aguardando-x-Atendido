@@ -240,7 +240,7 @@ const trocar = (mapa) => {
       else assert.strictEqual(P.podarExpedicao, null, emp + ': poda o bucket');
       const base = require(path.join(raiz, pasta, 'base.js'));
       assert.ok(P.CACHE_DIR === base.CACHE_DIR && P.readJson === base.readJson && P.writeJson === base.writeJson && P.ehAdmin === base.ehAdmin && P.json === base.json && P.validarSessao === sessao.validarSessao, emp + ': o básico da madrugada não é o da base dela');
-      const ver = /const VERSAO\s+= '([^']+)';/.exec(fs.readFileSync(path.join(raiz, pasta, entrada)).toString('utf8'))[1];
+      const ver = require('../lib/checkout/versao-checkout').servidor(pasta);   /* (11/12/2026: a versão é automática — a da pasta dela) */
       assert.strictEqual(P.VERSAO, ver, emp + ': a versão da madrugada não é a do arquivo');
       /* a rota de status da madrugada responde no prefixo da empresa, com a versão dela (pelo roteador de produção) */
       const h = mods[emp].routes(async () => ({}));

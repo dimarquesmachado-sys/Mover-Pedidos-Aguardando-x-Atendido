@@ -101,12 +101,11 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
 
   /* ═══ E. o painel de cada empresa ═══ */
   const Pn = require('../lib/checkout/painel/painel-galpao');
-  const VERSOES = { 'girassol-backup-offline': 'b185', 'amb-checkout-offline': 'b177', 'good-checkout-offline': 'b115' };
-  for (const pasta of Object.keys(VERSOES)) {
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
     const pg = Pn.renderizar(mk);
     assert.ok(pg.includes("function urlEtiquetaPdf(id){ return location.origin+'" + mk.PREFIXO + "/etiqueta-pdf/'+id; }") && pg.includes('if(!ehZPL(zplAtual)){') && pg.includes("if(!ehZPL(zpl)) throw new Error('a etiqueta não veio em ZPL"), pasta + ': o painel leva o conserto, com o prefixo dela');
-    assert.strictEqual(mk.UI_BUILD, VERSOES[pasta], pasta + ': a versão do painel sobe (o navegador busca a tela nova)');
+    assert.ok(!('UI_BUILD' in mk) && pg.includes("const UI_BUILD = '" + require('../lib/checkout/versao-checkout').painel() + "';"), pasta + ': a versão do painel é a automática (11/12/2026: a marca das telas dele — ninguém sobe número)');
   }
   assert.ok(html.split('\n').length < 3000, 'o painel passou do teto de ~3.000 linhas');
   _chegou = true;
