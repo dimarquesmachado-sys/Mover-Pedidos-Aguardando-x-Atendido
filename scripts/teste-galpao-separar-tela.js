@@ -1514,7 +1514,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     q.clicar({ acao: 'liberar-presas', numero: '2' }); await folga();
     assert.ok(q.el('quadro').innerHTML.includes('🔓 Liberar as caixas do carrinho 2?') && q.el('quadro').innerHTML.includes('caixa <b>01</b> → pedido <b>201</b>'), q.el('quadro').innerHTML);
     q.clicar({ acao: 'conf-sim' }); await folga(); await folga();
-    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.el('fCarrinho').value, q.el('quadro').hidden], [{ numero: 2 }, '🔓 a caixa 01 do carrinho 2 está livre', '1', true], 'liberou o 2; o 1 segue escolhido, sem perguntar de novo');
+    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.el('fCarrinho').value, q.el('quadro').hidden], [{ numero: 2, confirmadas: [{ caixa: 'CAR-2-01', pedido: '9201' }] }, '🔓 a caixa 01 do carrinho 2 está livre', '1', true], 'liberou o 2; o 1 segue escolhido, sem perguntar de novo');
     liberou = null;
     q.clicar({ acao: 'criar' }); await folga();
     assert.deepStrictEqual([q.el('quadro').hidden, q.pedidos.filter((p) => p.caminho === '/separar-criar').map((p) => p.corpo)], [true, [{ mkt: '', carrinho: 1 }]], 'o criar não pergunta de novo');
@@ -1530,7 +1530,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     q.clicar({ acao: 'liberar-presas' }); await folga();
     const nC = q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length;
     q.clicar({ acao: 'conf-sim' }); await folga();
-    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length - nC], [{ numero: 1 }, '🔓 as caixas 01, 03 e 07 do carrinho 1 estão livres', 1]);
+    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length - nC], [{ numero: 1, confirmadas: [{ caixa: 'CAR-1-01', pedido: '9101' }, { caixa: 'CAR-1-03', pedido: '9103' }, { caixa: 'CAR-1-07', pedido: '7' }] }, '🔓 as caixas 01, 03 e 07 do carrinho 1 estão livres', 1]);
     /* a onda: o carrinho livre com caixa travada (o 1) pergunta; Não: nada criado; Sim: cria */
     q.clicar({ acao: 'onda' }); await folga();
     assert.ok(q.el('quadro').innerHTML.includes('Deseja desbloquear o carrinho 1?') && q.el('quadro').innerHTML.includes('a onda usa os outros endereços de cada carrinho') && !q.el('quadro').innerHTML.includes('carrinho 2 tem'), q.el('quadro').innerHTML);

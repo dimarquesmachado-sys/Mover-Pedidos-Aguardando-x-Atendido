@@ -571,7 +571,7 @@ async function liberarPresas(numero){
   const sim = await perguntar({ tit: '🔓 Liberar as caixas do carrinho ' + c.numero + '?', sub: presasDe(c).map((x) => 'caixa <b>' + esc(String(x.caixa).slice(-2)) + '</b> → pedido <b>' + esc(x.numero) + '</b>' + (x.empresa ? ' (' + esc(x.empresa) + ')' : '')).join('<br>'),
     itens: ['só se as peças <b>já saíram</b> dessas caixas (foram pra embalagem, ou o pedido foi cancelado)', 'o checkout continua achando o pedido pela caixa'], sim: 'Sim, liberar', perigo: true });
   if (!sim) return;
-  try { const r = await api('/separar-caixas-liberar', { numero: c.numero }); dizer('msgListas', '🔓 ' + (r.liberou.length === 1 ? 'a caixa ' : 'as caixas ') + juntarE(r.liberou.map((x) => String(x.caixa).slice(-2))) + ' do carrinho ' + c.numero + (r.liberou.length === 1 ? ' está livre' : ' estão livres'), 'ok'); }
+  try { const r = await api('/separar-caixas-liberar', { numero: c.numero, confirmadas: presasDe(c).map((x) => ({ caixa: x.caixa, pedido: x.pedido })) }); dizer('msgListas', '🔓 ' + (r.liberou.length === 1 ? 'a caixa ' : 'as caixas ') + juntarE(r.liberou.map((x) => String(x.caixa).slice(-2))) + ' do carrinho ' + c.numero + (r.liberou.length === 1 ? ' está livre' : ' estão livres'), 'ok'); }
   catch (e) { dizer('msgListas', 'Não liberou: ' + e.message, 'erro'); }
   if (carDesbloqueado === String(c.numero)) carDesbloqueado = '';   /* (o 🔓 de OUTRO carrinho — o todo travado: o escolhido, já desbloqueado, não pergunta de novo) */
   carregarCarrinhos();

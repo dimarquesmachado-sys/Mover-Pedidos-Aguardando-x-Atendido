@@ -17,20 +17,32 @@
   {
    "nome": "e2 a caixa do pedido finalizado continua travada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "!lib[p.caixa] && pendentes.has(idDe(p)) && postosDoPedido(l, idDe(p)) > 0)",
+   "de": "!lib[p.caixa] && (pendentes.has(idDe(p)) || (finalizados && !finalizados.has(idDe(p)))) && postosDoPedido(l, idDe(p)) > 0)",
    "para": "!lib[p.caixa] && postosDoPedido(l, idDe(p)) > 0)"
   },
   {
    "nome": "e3 a caixa sem peça posta trava",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "!lib[p.caixa] && pendentes.has(idDe(p)) && postosDoPedido(l, idDe(p)) > 0)",
-   "para": "!lib[p.caixa] && pendentes.has(idDe(p)))"
+   "de": "!lib[p.caixa] && (pendentes.has(idDe(p)) || (finalizados && !finalizados.has(idDe(p)))) && postosDoPedido(l, idDe(p)) > 0)",
+   "para": "!lib[p.caixa] && (pendentes.has(idDe(p)) || (finalizados && !finalizados.has(idDe(p)))))"
+  },
+  {
+   "nome": "e3b o pedido que sumiu sem checkout libera a caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "|| (finalizados && !finalizados.has(idDe(p)))) && postosDoPedido",
+   "para": ") && postosDoPedido"
+  },
+  {
+   "nome": "e3c o 🔓 solta também o que a pessoa não viu",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "&& (!conf || conf.indexOf(x.caixa + '|' + x.pedido) >= 0));",
+   "para": ");"
   },
   {
    "nome": "e4 a liberada continua travada",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "p.caixa && !lib[p.caixa] && pendentes",
-   "para": "p.caixa && pendentes"
+   "de": "p.caixa && !lib[p.caixa] && (pendentes",
+   "para": "p.caixa && (pendentes"
   },
   {
    "nome": "e5 a lista nova usa a caixa travada",
@@ -71,8 +83,8 @@
   {
    "nome": "e11 o liberar solta as que não foram dadas",
    "arquivo": "lib/galpao-separacao.js",
-   "de": ".filter((x) => !so || so.indexOf(x.caixa) >= 0)",
-   "para": ""
+   "de": "(!so || so.indexOf(x.caixa) >= 0) && (!conf",
+   "para": "(true) && (!conf"
   },
   {
    "nome": "e12 o liberar sem a fila diz que liberou",

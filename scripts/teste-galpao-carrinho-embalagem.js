@@ -125,6 +125,24 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
     fs.rmdirSync(trava);
     assert.deepStrictEqual([r.st, trav(ok(s.carrinhosEmUso({ pendentes: pend })).presas[3])], [500, ['CAR-3-01>106']], 'não gravou: continua travada'); }
 
+  /* (Codex #1248, 2º acerto) o pedido que SUMIU da fila sem checkout (cancelado/apagado no Bling) segue travado até o 🔓; o finalizado solta */
+  { let fin = new Set(); const s2 = GS.criar({ arquivo: arqS, estoque: e, ehDefeito: () => false, finalizados: () => fin });
+    const semFila = pend.filter((x) => x !== '106');
+    assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), ['CAR-3-01>106'], 'sumiu sem checkout: segue travada');
+    assert.deepStrictEqual(trav(ok(s.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'sem a lista dos finalizados: só a fila (como antes)');
+    fin = new Set(['106']);
+    assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'finalizado: solta');
+    fin = null;
+    assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'a lista dos finalizados que não leu: só a fila');
+    fin = new Set();
+    /* (3º acerto) o 🔓 solta só o que a pessoa viu: o pedido trocado na caixa depois da confirmação continua travado */
+    r = s2.liberarCaixas({ numero: 3, confirmadas: [], pendentes: semFila, quem: 'bia', agora: agora() });
+    assert.deepStrictEqual([r.ok, r.st], [false, 400]);
+    r = ok(s2.liberarCaixas({ numero: 3, confirmadas: [{ caixa: 'CAR-3-01', pedido: '999' }], pendentes: semFila, quem: 'bia', agora: agora() }));
+    assert.deepStrictEqual([r.liberou, trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3])], [[], ['CAR-3-01>106']], 'outro pedido na caixa: não solta');
+    r = ok(s2.liberarCaixas({ numero: 3, confirmadas: [{ caixa: 'CAR-3-01', pedido: '106' }, { caixa: 'CAR-3-02', pedido: '102' }], pendentes: semFila, quem: 'bia', agora: agora() }));
+    assert.deepStrictEqual([r.liberou.map((x) => x.caixa), trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3])], [['CAR-3-01'], []], 'o confirmado solta'); }
+
   /* ═══ B — as rotas ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 3, quem: 'diego' })); ok(CAR.salvar({ numero: 2, caixas: 2, quem: 'diego' }));
   const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };
