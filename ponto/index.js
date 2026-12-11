@@ -52,7 +52,12 @@ async function sbFetch(url, opts = {}, tentativas = 3){
   throw ultimoErro;
 }
 
-const VERSAO_BACK    = 'back v01/12 b7';  // ↑ suba a cada deploy do ponto/index.js
+/* 11/12/2026 — a versão é AUTOMÁTICA (lib/versao-automatica, o padrão do repositório — ninguém sobe número): o back é a hora do
+   deploy dos arquivos do servidor do ponto; o front, a das telas (public/ponto), que entra no lugar de {{VERSAO_FRONT}} quando a
+   tela é servida. A tela velha em cache mostra a hora dela — diferente da do back. */
+const VA = require('../lib/versao-automatica');
+const VERSAO_BACK    = 'back ' + VA.criar({ raiz: path.join(__dirname, '..'), pastas: [['ponto', /\.js$/]] }).texto;
+const VERSAO_FRONT   = 'front ' + VA.criar({ raiz: path.join(__dirname, '..'), pastas: [['public/ponto', /\.html$/]] }).texto;
 
 /* 01/12 (varredura de segurança): sem PONTO_ADMIN_TOKEN o painel admin abria com a senha padrão que estava escrita AQUI
    — e este código é público no GitHub. Agora, sem a env, o admin fica FECHADO (adminOk e o login recusam tudo, inclusive
@@ -129,6 +134,7 @@ function servir(res, relPath){
   if (!full.startsWith(PUBLIC_DIR)) return notFound(res);
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return notFound(res);
   res.writeHead(200, { 'Content-Type': mime });
+  if (ext === '.html') { res.end(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT)); return; }   /* (11/12/2026: a versão da tela) */
   fs.createReadStream(full).pipe(res);
 }
 
