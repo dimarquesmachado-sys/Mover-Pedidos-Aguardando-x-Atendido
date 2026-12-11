@@ -127,14 +127,14 @@
   {
    "nome": "c22 o sem código sai sem confirmar",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (dest && !comCodigo(dest) && o.substituir !== true) return",
+   "de": "if (dest && !comCodigo(dest) && o.substituir !== true && !semCodJuntas) return",
    "para": "if (false) return"
   },
   {
    "nome": "c23 a caixa corrigida conta duas vezes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const lpn = comCodigo(dest) ? dest.lpn.filter((c) => c !== cxm).concat(cxm) : [cxm];",
-   "para": "const lpn = comCodigo(dest) ? dest.lpn.concat(cxm) : [cxm];"
+   "de": "dest.lpn.filter((c) => c !== cxm && !regJuntas[c])",
+   "para": "dest.lpn.filter((c) => !regJuntas[c])"
   },
   {
    "nome": "c26 tirar deixa a caixa na posição",

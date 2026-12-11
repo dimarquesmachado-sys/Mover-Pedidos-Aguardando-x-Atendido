@@ -151,5 +151,18 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   assert.deepStrictEqual([avisos.length, MC.pedir(null, (t) => avisos.push(t)), avisos.length], [1, null, 2], 'sem os campos: não vai');
   assert.deepStrictEqual([MC.texto({ l: 40, a: 30.5, p: 20 }), MC.texto(null), MC.texto({})], ['40 × 30,5 × 20 cm', '', ''], 'o texto, com vírgula'); }
 
+/* 11/12 (v151) — é a MESMA caixa? O dono: "mm peças e medidas, em qqer ordem até 2cm cada lado diferença, é a mm caixa master" */
+{ const MC = require('../lib/checkout/painel/caixa-medida-galpao');
+  const C = (l, a, p) => ({ l, a, p });
+  for (const [x, y, esp, nome] of [
+    [C(7, 10, 5), C(5, 10, 7), true, 'em outra ordem'], [C(7, 10, 5), C(7, 10, 5), true, 'igual'], [C(46.5, 39, 29.5), C(39, 31.5, 44.5), true, '2 cm em cada lado'],
+    [C(7, 10, 5), C(9.1, 10, 5), false, '2,1 cm numa'], [C(7, 10, 5), C(7, 10, 2.9), false, '2,1 cm na menor'], [C(10, 10, 10), C(12, 8, 10), true, 'até 2 pra cima e pra baixo'],
+    [C(10, 39, 29.5), C(46.5, 39, 29.5), false, 'outra caixa'], [null, C(1, 1, 1), false, 'sem a medida'], [C(1, 1, 1), undefined, false, 'sem a outra'],
+    [C(0, 10, 10), C(0, 10, 10), false, 'medida zero não é caixa'], [C('7', '10', '5'), C(5, 10, 7), true, 'número em texto (o campo)'], [C('x', 10, 5), C('x', 10, 5), false, 'texto que não é número']]) {
+    assert.strictEqual(MC.mesma(x, y), esp, nome);
+    assert.strictEqual(MC.mesma(y, x), esp, nome + ' (dos dois lados)');
+  }
+  assert.strictEqual(MC.mesma(C(7, 10, 5), C(8, 10, 5), 0.5), false, 'a folga pode ser outra'); }
+
 _fim = true;
 console.log('ok — 📏 a medida da caixa master: a que vale; o Sim guarda a da posição e a última conhecida (outra posição, outra caixa); a separação, a entrada, o Mover e a caixa aberta; o Desfazer e o Caixa master pendente');

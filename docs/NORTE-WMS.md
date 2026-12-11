@@ -205,6 +205,18 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     quadro no meio da tela, com o fundo escurecido — o que vai acontecer, Cancelar (com o foco) e o botão vermelho. Cancelar, Esc
     ou um toque fora não apagam. Aberto, o quadro fica por cima de tudo (até do 📖 Instruções), a tela de trás não recebe
     toque nem foco, o Tab gira só entre os dois botões e, fechado, o foco volta no 🗑️. (enderecos.html › confirmarWms.)
+  - (v151) **as caixas da posição** (o dono: "toda caixa master na verdade tinha q ter uma etiqueta"; "se to com a posição aberta
+    é pq a caixa tá la"). A posição de um produto é contada pelas caixas com código OU pelo número — nunca as duas. No quadro do 🔖:
+    **"quantas caixas assim"** (as iguais, cada uma com o seu código e a sua etiqueta, numa contagem só); chegando uma caixa de
+    tamanho diferente onde o produto está em **caixa master sem código**, o quadro pede pra conferir as de lá (quantas, as peças e
+    a 📏, já preenchido) e **todas ganham código junto** — a caixa fica nesta posição (peças soltas sem código continuam pedindo
+    outra posição). A conta das de lá tem que fechar com o contado; não fechando, nada muda. **A caixa padrão não precisa de
+    código** — "mm peças e medidas, em qqer ordem até 2cm cada lado diferença, é a mm caixa master": o quadro recusa e manda
+    lançar no "Caixa master fechada? Sim" (menos onde a posição já é contada pelas caixas com código). E na ordem inversa
+    (cadastrou a diferente primeiro): o lançar recusado ali abre o mesmo quadro, já com as peças, a 📏 e quantas caixas, pra
+    as iguais ganharem código também. O ↩️ Desfazer volta tudo (as caixas voltam em branco). (galpao-estoque › guardarCaixa
+    `juntas`; galpao-lpn › gerar/doPedido `codigos`; rota /localizacao-caixa-nova `quantas`/`converter`; caixa-medida-galpao ›
+    mesma; localizacao.html › abrirCaixaNova.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira
