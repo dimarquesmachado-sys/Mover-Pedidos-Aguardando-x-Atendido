@@ -38,8 +38,8 @@
   {
    "nome": "s6 menos de 24 h oferece a devolução",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "(emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — até 24 h ainda cancela) e depois tocar aqui'; botoes = jaCancelei; }",
-   "para": "(emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — até 24 h ainda cancela) e depois tocar aqui'; botoes = jaCancelei + ' ' + jaDevolvi; }"
+   "de": "(painel-cancelar-nf.js)') + ' ' + jaCancelei; }",
+   "para": "(painel-cancelar-nf.js)') + ' ' + jaCancelei + ' ' + jaDevolvi; }"
   },
   {
    "nome": "s7 sem nota ganha botão",

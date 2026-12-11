@@ -86,7 +86,7 @@
   {
    "nome": "v1 a Toolbox fica na 2.1.25",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.26\"",
+   "de": "\"version\": \"2.1.27\"",
    "para": "\"version\": \"2.1.25\""
   }
  ]

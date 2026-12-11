@@ -205,6 +205,13 @@ const NFE = () => ({
       b3.nfe['/nfe/9011'] = Object.assign({}, NFE()['/nfe/9011'], { dataEmissao: '2026-11-26 13:00:00' }); assert.strictEqual((await b3.pedir('?preparar=11')).etapa, 'ainda_cancela');
       b3.nfe['/nfe/9011'] = Object.assign({}, NFE()['/nfe/9011'], { dataEmissao: null, dataOperacao: '2026-11-24 13:00:00', loja: { id: 'x' } });
       assert.deepStrictEqual([(await b3.pedir('?preparar=11')).ok, (await b3.pedir('?preparar=11')).id_loja], [true, null]);
+      /* 11/12 — `para=cancelar` (o 🚫 Cancelar NF pela Toolbox): a mesma conferência, só ANTES das 24 h; diz a nota */
+      { const b5 = cena(); const rc = await b5.pedir('?preparar=10&para=cancelar');
+        assert.deepStrictEqual([rc.ok, rc.pedido_id, rc.nfe_id, rc.numero, 'id_loja' in rc, 'ids_fiscais' in rc], [true, '10', '9010', '131074', false, false], emp + ': até 24 h: pode cancelar — a nota do pedido');
+        assert.deepStrictEqual([(await b5.pedir('?preparar=11&para=cancelar')).etapa, (await b5.pedir('?preparar=13&para=cancelar')).etapa, (await b5.pedir('?preparar=12&para=cancelar')).etapa], ['passou_24h', 'sem_data', 'sem_nf'], emp + ': passou das 24 h, sem data, sem nota: não cancela');
+        b5.nfe['/nfe/9010'] = Object.assign({}, NFE()['/nfe/9010'], { situacao: 2 }); assert.strictEqual((await b5.pedir('?preparar=10&para=cancelar')).etapa, 'cancelada', emp + ': já cancelada');
+        b5.nfe['/nfe/9010'] = NFE()['/nfe/9010']; b5.tk.T10 = CANC('T10', { line_items: [{ display_status: 'IN_TRANSIT' }] });
+        assert.strictEqual((await b5.pedir('?preparar=10&para=cancelar')).etapa, 'postado', emp + ': coletado: é do Devoluções, nem cancela'); }
       const b4 = cena({ semSnap: ['11'] }); assert.deepStrictEqual([(await b4.pedir('?preparar=11')).etapa, b4.o.lidas.length], ['sem_nf', 0], emp + ': sem o id da nota não vou ao Bling');
 
       /* ═══ C. resolver: move o pedido pra Cancelado ═══ */
