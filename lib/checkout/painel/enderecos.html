@@ -149,6 +149,13 @@
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   button:disabled{opacity:.5;cursor:default}
   .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  /* 11/12 (v150) — a confirmação do 🗑️ apagar (o dono: "um pop up no mesmo layout e cor do WMS, pra confirmar o apagar"):
+     um quadro no meio da tela, com o fundo escurecido; o botão de apagar em vermelho, o Cancelar com o foco */
+  .conf-fundo{position:fixed;inset:0;z-index:90;background:rgba(5,8,18,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  .conf-caixa{width:100%;max-width:440px;background:var(--carta);border:1px solid var(--linha);border-radius:14px;padding:18px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .conf-caixa h3{margin:0 0 8px;font-size:18px} .conf-caixa p{margin:0 0 16px;font-size:15px;color:var(--calmo);overflow-wrap:anywhere}
+  .conf-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px} .conf-bts > button{flex:1 1 auto;white-space:nowrap}   /* (o texto do botão não quebra: não cabendo os dois, um desce — cada um na largura toda) */
+  button.apaga{background:var(--difere);border-color:var(--difere);color:#1c0606}
   .previas{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
   /* 01/12 — o quadro branco é SÓ a etiqueta (o canvas, com a moldura dele); a legenda fica fora, na cor da tela, do
      tamanho do quadro. Era tudo num quadro branco só, e o dono leu a legenda como rodapé impresso: "ali no rodapé da
@@ -270,7 +277,9 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="confFundo" class="conf-fundo" hidden><div class="conf-caixa" role="dialog" aria-modal="true" aria-labelledby="confTit" tabindex="-1"><h3 id="confTit"></h3><p id="confTxt"></p>
+  <div class="conf-bts"><button type="button" id="confNao">Cancelar</button><button type="button" id="confSim" class="apaga"></button></div></div></div>
+<div class="wrap" id="wmsPagina">
   <div class="top">
     <div class="top-esq">
       <div class="logo"></div>
@@ -1583,15 +1592,9 @@ async function filaImprimir(bt){
   await carregarFila();   /* (a lista de agora — ela só escreve no aviso quando falha) */
 }
 function vigiarFila(){ setTimeout(() => { carregarFila().finally(vigiarFila); }, 15000); }
-/* (v148) 🗑️ o admin apaga o lote: o primeiro toque arma, o segundo (em até 5 s) apaga */
-let cxmArmado = null;
+/* (v148) 🗑️ o admin apaga o lote — (v150) confirmado no quadro do WMS (era o toque de novo, com o aviso só embaixo) */
 async function cxmApagar(n){
-  if (!(cxmArmado && cxmArmado.n === n && Date.now() - cxmArmado.em < 5000)) {
-    cxmArmado = { n, em: Date.now() };
-    msg('msgCxm', '⚠️ toque em 🗑️ Apagar de novo pra apagar o lote ' + n + ' (as etiquetas que ninguém usou deixam de valer)', 'erro');
-    return;
-  }
-  cxmArmado = null;
+  if (!(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n + '?', texto: 'As etiquetas que ninguém usou deixam de valer e os números voltam pro próximo lote. As que já estão em caixas ficam.', sim: '🗑️ Apagar o lote ' + n }))) return;
   try {
     const j = await api('/enderecos-lpn-apagar', { numero: n });
     const a = j.apagadas.length, u = j.em_uso || [];
@@ -1642,18 +1645,35 @@ async function carSalvar(){
 }
 async function carTirar(){
   const n = Number($('cNum').value);
-  if (!confirmarTirar(n)) return;
+  if (!(await confirmarWms({ titulo: '🗑️ Tirar o carrinho ' + n + '?', texto: 'O carrinho ' + n + ' sai do cadastro (as etiquetas dele deixam de valer).', sim: '🗑️ Tirar o carrinho ' + n }))) return;
   try { await api('/enderecos-carrinhos-tirar', { numero: n }); msg('msgCarAdmin', '✅ carrinho ' + n + ' tirado do cadastro', 'ok'); await carregarCarrinhos(); }
   catch (e) { msg('msgCarAdmin', '⚠️ ' + e.message, 'erro'); }
 }
-/* o tirar pede o toque de novo (sem janela do navegador): o primeiro toque arma, o segundo, em até 5 s, tira */
-let carArmado = null;
-function confirmarTirar(n){
-  if (carArmado && carArmado.n === n && Date.now() - carArmado.em < 5000) { carArmado = null; return true; }
-  carArmado = { n, em: Date.now() };
-  msg('msgCarAdmin', '⚠️ toque em 🗑️ Tirar de novo pra tirar o carrinho ' + n + ' do cadastro', 'erro');
-  return false;
+/* (v150) a confirmação do 🗑️ (sem a janela do navegador): o quadro no meio da tela, no jeito do WMS. → true só no botão
+   de apagar; Cancelar, Esc ou um toque fora → false. Um quadro por vez: outro pedido enquanto um está aberto responde false */
+let confAberto = null;
+function confirmarWms(o){
+  if (confAberto) return Promise.resolve(false);
+  return new Promise((ok) => {
+    $('confTit').textContent = o.titulo; $('confTxt').textContent = o.texto; $('confSim').textContent = o.sim;
+    const volta = document.activeElement;   /* (o 🗑️ que abriu: o foco volta nele) */
+    const fechar = (v) => { if (confAberto !== fechar) return; confAberto = null; $('confFundo').hidden = true; $('wmsPagina').inert = false; if (volta && volta.focus) volta.focus(); ok(v); };
+    confAberto = fechar;
+    $('wmsPagina').inert = true;   /* (Codex: a tela de trás não recebe foco nem toque enquanto o quadro está aberto) */
+    $('confFundo').hidden = false; $('confNao').focus();
+  });
 }
+$('confSim').addEventListener('click', () => { if (confAberto) confAberto(true); });
+$('confNao').addEventListener('click', () => { if (confAberto) confAberto(false); });
+$('confFundo').addEventListener('click', (ev) => { if (ev.target === $('confFundo') && confAberto) confAberto(false); });
+$('confFundo').addEventListener('keydown', (ev) => {   /* (o foco está no quadro — o toque no texto foca o quadro, tabindex -1: o Esc chega nele) */
+  if (!confAberto) return;
+  if (ev.key === 'Escape') { ev.stopPropagation(); confAberto(false); return; }   /* (só o quadro: o 📖 Instruções atrás fica como está) */
+  if (ev.key !== 'Tab') return;
+  ev.preventDefault();   /* (o Tab gira entre Cancelar e Apagar: o foco não sai do quadro) */
+  const bts = [$('confNao'), $('confSim')], i = bts.indexOf(ev.target);
+  bts[i < 0 ? (ev.shiftKey ? 1 : 0) : 1 - i].focus();
+});
 
 carregarMapa();
 carregarLista();

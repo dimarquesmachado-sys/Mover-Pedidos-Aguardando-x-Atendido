@@ -199,22 +199,130 @@
    "para": "(true ? '<button onclick=\"cxmApagar("
   },
   {
-   "nome": "o lote apaga no primeiro toque",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (!(cxmArmado && cxmArmado.n === n && Date.now() - cxmArmado.em < 5000)) {",
-   "para": "  if (false) {"
-  },
-  {
-   "nome": "o toque armado num lote apaga outro",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "cxmArmado && cxmArmado.n === n && Date.now()",
-   "para": "cxmArmado && Date.now()"
-  },
-  {
    "nome": "a mensagem do apagar some (a lista recarrega depois)",
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "    await carregarLotes();   /* (ela limpa a mensagem: o resultado vem depois) */\n",
    "para": ""
+  },
+  {
+   "nome": "(v150) o 🗑️ do lote apaga sem perguntar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n",
+   "para": "  if (false && !(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n"
+  },
+  {
+   "nome": "(v150) o Cancelar apaga",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confNao').addEventListener('click', () => { if (confAberto) confAberto(false); });",
+   "para": "$('confNao').addEventListener('click', () => { if (confAberto) confAberto(true); });"
+  },
+  {
+   "nome": "(v150) o toque dentro do quadro fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.target === $('confFundo') && confAberto) confAberto(false);",
+   "para": "if (confAberto) confAberto(false);"
+  },
+  {
+   "nome": "(v150) o toque fora não fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confFundo').addEventListener('click', (ev) => { if (ev.target === $('confFundo') && confAberto) confAberto(false); });\n",
+   "para": ""
+  },
+  {
+   "nome": "(v150) o Esc não fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.key === 'Escape') { ev.stopPropagation(); confAberto(false); return; }",
+   "para": "if (ev.key === 'Escape') { ev.stopPropagation(); return; }"
+  },
+  {
+   "nome": "(v150) dois quadros ao mesmo tempo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (confAberto) return Promise.resolve(false);\n",
+   "para": ""
+  },
+  {
+   "nome": "(v150) o foco não vai pro Cancelar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confFundo').hidden = false; $('confNao').focus();",
+   "para": "$('confFundo').hidden = false;"
+  },
+  {
+   "nome": "(v150) fechar não esconde o quadro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "confAberto = null; $('confFundo').hidden = true; $('wmsPagina').inert = false;",
+   "para": "confAberto = null; $('wmsPagina').inert = false;"
+  },
+  {
+   "nome": "(v150) o quadro diz o lote errado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "titulo: '🗑️ Apagar o lote ' + n + '?'",
+   "para": "titulo: '🗑️ Apagar o lote?'"
+  },
+  {
+   "nome": "(v150) qualquer tecla fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (ev.key !== 'Tab') return;\n",
+   "para": "  if (ev.key !== 'Tab') { confAberto(false); return; }\n"
+  },
+  {
+   "nome": "(v150, Codex) o quadro fica embaixo do 📖 Instruções aberto",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": ".conf-fundo{position:fixed;inset:0;z-index:90;",
+   "para": ".conf-fundo{position:fixed;inset:0;z-index:70;"
+  },
+  {
+   "nome": "(v150, Codex) o toque no texto tira o foco do quadro (sem tabindex)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "aria-labelledby=\"confTit\" tabindex=\"-1\">",
+   "para": "aria-labelledby=\"confTit\">"
+  },
+  {
+   "nome": "(v150, Codex) a tela de trás não fica inerte",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    $('wmsPagina').inert = true;   /*",
+   "para": "    $('wmsPagina').inert = false;   /*"
+  },
+  {
+   "nome": "(v150, Codex) fechou e a tela de trás continua inerte",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confFundo').hidden = true; $('wmsPagina').inert = false;",
+   "para": "$('confFundo').hidden = true;"
+  },
+  {
+   "nome": "(v150, Codex) o foco não volta em quem abriu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (volta && volta.focus) volta.focus(); ok(v);",
+   "para": "ok(v);"
+  },
+  {
+   "nome": "(v150, Codex) o Esc do quadro fecha também o 📖 Instruções",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.key === 'Escape') { ev.stopPropagation(); confAberto(false); return; }",
+   "para": "if (ev.key === 'Escape') { confAberto(false); return; }"
+  },
+  {
+   "nome": "(v150, Codex) o Tab sai do quadro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  ev.preventDefault();   /* (o Tab gira",
+   "para": "  0;   /* (o Tab gira"
+  },
+  {
+   "nome": "(v150, Codex) o Tab fica parado no mesmo botão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "bts[i < 0 ? (ev.shiftKey ? 1 : 0) : 1 - i].focus();",
+   "para": "bts[i < 0 ? (ev.shiftKey ? 1 : 0) : i].focus();"
+  },
+  {
+   "nome": "(v150, Codex) o Shift+Tab do texto vai pro Cancelar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "bts[i < 0 ? (ev.shiftKey ? 1 : 0) : 1 - i].focus();",
+   "para": "bts[i < 0 ? 0 : 1 - i].focus();"
+  },
+  {
+   "nome": "(v150, Codex) com o quadro fechado, o Tab é preso",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!confAberto) return;\n  if (ev.key === 'Escape')",
+   "para": "  if (ev.key === 'Escape')"
   }
  ]
 }
