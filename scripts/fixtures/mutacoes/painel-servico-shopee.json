@@ -1,0 +1,27 @@
+{
+ "origem": "11/12 — o ⚠️ serviço? do checkout: \"Expresso Aéreo\" (AMB 7863, postagem SPX) é serviço Shopee conhecido",
+ "_nota": "lib/checkout/painel/painel-galpao.html, SHOPEE_SERVICOS_OK / servicoDesconhecido",
+ "testes": [
+  "scripts/teste-painel-servico-shopee.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o Expresso Aéreo com acento segue avisando",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];",
+   "para": "'retirada pelo comprador', 'expresso aereo'];"
+  },
+  {
+   "nome": "o Expresso Aereo sem acento segue avisando",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];",
+   "para": "'retirada pelo comprador', 'expresso aéreo'];"
+  },
+  {
+   "nome": "o serviço vazio deixa de avisar",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!s) return true;\n  return !SHOPEE_SERVICOS_OK",
+   "para": "  if(!s) return false;\n  return !SHOPEE_SERVICOS_OK"
+  }
+ ]
+}
