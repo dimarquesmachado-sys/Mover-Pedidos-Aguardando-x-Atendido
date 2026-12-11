@@ -221,7 +221,7 @@
   {
    "nome": "v2 (acerto #1248) a tela dos carrinhos marca e não grava",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (marcarEmbaladas(lr.d)) gravar(lr.d);",
+   "de": "if (marcarEmbaladas(lr.d) && !gravar(lr.d)) return Object.assign({ st: 500 }, ERRO_GRAVAR);",
    "para": "marcarEmbaladas(lr.d);"
   },
   {
@@ -259,6 +259,12 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "      if (marcarEmbaladas(d, agora) && !gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
    "para": "      marcarEmbaladas(d, agora);\n"
+  },
+  {
+   "nome": "v9 (#1249) o carrinhosEmUso devolve sucesso com a soltura do checkout que não gravou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (marcarEmbaladas(lr.d) && !gravar(lr.d)) return Object.assign({ st: 500 }, ERRO_GRAVAR);",
+   "para": "if (marcarEmbaladas(lr.d)) gravar(lr.d);"
   }
  ]
 }

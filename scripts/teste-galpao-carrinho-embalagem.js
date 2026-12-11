@@ -187,6 +187,18 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
       assert.deepStrictEqual(ok(sc.liberarCaixas({ numero: 6, pendentes: [], quem: 'ana', agora: agora() })).liberou, [], 'já livre: nada a liberar');
       fin = new Set();
       assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['501'] })).presas[6]), [], 'o 🔓 sem nada a liberar gravou a soltura: reaberto, não trava de novo'); }
+    /* (Codex #1249) a soltura do checkout que NÃO gravou não vira sucesso no carrinhosEmUso (a vizinha usaria a caixa como livre e o
+       pedido reaberto a prenderia de novo): erro de gravar; passada a falha, a próxima chamada marca e grava */
+    { const L9 = ok(sc.criarLista({ pedidos: [ped('801', [{ sku: 'P1', qtd: 1 }])], pendentes: ['801'], carrinho: { numero: 8, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+      ok(sc.bipar({ id: L9.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: env('bip-c'), quem: 'ana', agora: agora() }));
+      ok(sc.colocar({ id: L9.id, sku: 'P1', caixa: 'CAR-8-01', envio: env('col-c'), quem: 'ana', agora: agora() }));
+      fin = new Set(['801']);
+      const ren = fs.renameSync; fs.renameSync = () => { throw new Error('disco cheio'); };
+      let rf; try { rf = sc.carrinhosEmUso({ pendentes: ['801'] }); } finally { fs.renameSync = ren; }
+      assert.deepStrictEqual([rf.ok, rf.erro], [false, 'não consegui gravar a lista de separação'], 'a soltura que não gravou: erro, não "livre"');
+      assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['801'] })).presas[8]), [], 'passada a falha, marca e grava');
+      fin = new Set();
+      assert.deepStrictEqual(trav(ok(sc.carrinhosEmUso({ pendentes: ['801'] })).presas[8]), [], 'a soltura ficou gravada: o 801 reaberto não prende a caixa'); }
     /* (Codex #1249) a lista nova que NÃO sai (todas travadas, 409) também grava a soltura que o checkout marcou: o 702 finalizado, a
        lista com o carrinho de 1 caixa (a 01 do 701) recusada — o 702 reaberto não prende a 02 */
     { const L8 = ok(sc.criarLista({ pedidos: [ped('701', [{ sku: 'P1', qtd: 1 }]), ped('702', [{ sku: 'P1', qtd: 1 }])], pendentes: ['701', '702'], carrinho: { numero: 7, caixas: 2 }, quem: 'ana', agora: agora() })).lista;
