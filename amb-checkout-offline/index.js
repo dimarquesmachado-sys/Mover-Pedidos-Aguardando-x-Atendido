@@ -81,11 +81,11 @@ const { fundirEtiquetaComDanfe } = require('./fusao-etiqueta');
 const QZ_CERT    = (process.env.AMBBKP_QZ_CERT    || '').replace(/\\n/g, '\n').replace(/\r/g, '');
 const QZ_PRIVKEY = (process.env.AMBBKP_QZ_PRIVKEY || '').replace(/\\n/g, '\n').replace(/\r/g, '');
 
-const VERSAO     = 'amb-checkout-offline v26/08 b92';
+const VERSAO     = require('../lib/checkout/versao-checkout').servidor('amb-checkout-offline');   /* 11/12/2026: automática — a hora do deploy (lib/checkout/versao-checkout); ninguém sobe número */
 /* 15/11 (norte C, rotas-cópia): ícone e manifesto do app pela peça — pra aba, favorito e atalho do celular. 17/11 (montarCheckout,
    passo 16): montado pelo contrato — o nome, a descrição e o ícone de 128px moram no painel da empresa
    (lib/checkout/painel/empresas, PWA_EMPRESA); empresa sem app no painel recebe null e a fila pula o passo. */
-const _rotasPwa = require('../lib/checkout/rotas-pwa').daEmpresa('amb', { VERSAO });
+const _rotasPwa = require('../lib/checkout/rotas-pwa').daEmpresa('amb');
 
 // ── SESSÃO DE OPERADOR (cookie assinado HMAC) — protege rotas de dados/ação ──
 // 15/11 (norte C): as 21 linhas iguais nas três empresas viraram a peça lib/checkout/sessao-operador (mesmo segredo,
@@ -484,7 +484,7 @@ function routes(readBody) {
      do /descobrir-ids) vem de lib/checkout/config-empresa; aqui só as peças DESTE arquivo. */
   const _cabeca = require('../lib/checkout/cabeca-routes').criar('amb', {
     json, lerChaveAdmin, blingGet, validarSessao, ehAdmin, manifest, lerConferidos: () => readJson(CONFERIDOS_FILE, {}),
-    uiBuild: require('./painel-marca').UI_BUILD,   /* 27/10: a versão do painel vem da marca (o painel é a peça única) */
+    uiBuild: require('../lib/checkout/versao-checkout').painel(),   /* 27/10: a versão do painel (a peça única); 11/12: automática — a marca das telas dele */
     rotasCatalogo: _rotasCatalogo, rotasOperacao: _rotasOperacao,
   });
   const FOTO_V = 6;   // v6: procura foto em TODOS os cadastros do mesmo SKU (multiloja)   // v5: sem o fallback de SKU-base (mostrava foto de 1 lâmpada no kit de 9)   // v3: busca livre quando o código não acha + foto do componente do kit

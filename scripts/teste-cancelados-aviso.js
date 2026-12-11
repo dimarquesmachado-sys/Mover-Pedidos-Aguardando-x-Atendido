@@ -191,11 +191,10 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
 
   /* ═══ D. o painel de cada empresa ═══ */
   const Pn = require('../lib/checkout/painel/painel-galpao');
-  const VERSOES = { 'girassol-backup-offline': 'b185', 'amb-checkout-offline': 'b177', 'good-checkout-offline': 'b115' };
-  for (const pasta of Object.keys(VERSOES)) {
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
-    assert.strictEqual(mk.UI_BUILD, VERSOES[pasta], pasta + ': a versão do painel sobe quando o painel muda (navegador com o painel velho em cache)');
     const pg = Pn.renderizar(mk);
+    assert.ok(!('UI_BUILD' in mk) && pg.includes("const UI_BUILD = '" + require('../lib/checkout/versao-checkout').painel() + "';"), pasta + ': a versão do painel é a automática (11/12/2026: muda sozinha quando o painel muda)');
     assert.ok(pg.includes("fetch('" + mk.PREFIXO + "/cancelados-tratar', {credentials:'same-origin'})") && pg.includes("fetch('" + mk.PREFIXO + "/cancelados-tratar?preparar='") && pg.includes("fetch('" + mk.PREFIXO + "/cancelados-tratar?resolver='"), pasta + ': o aviso chama a rota DESTA empresa');
     assert.ok(pg.includes("empresa: '" + mk.EMPRESA + "', emitir: true, idsFiscais: prep.ids_fiscais || null });\n    const res = (tb && tb.resultado) || {};") && pg.includes('<div id="cancMkt" style="display:none') && pg.includes('  checarCancMkt();   /* 26/11'), pasta + ': a caixa, a chamada ao saber quem é admin e a empresa certa na ponte');
   }

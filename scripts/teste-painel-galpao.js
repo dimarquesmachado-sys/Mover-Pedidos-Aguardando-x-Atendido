@@ -347,7 +347,11 @@ const SEP_WMS = [
   ["  if(!listaCache.length){ box.innerHTML='<div class=\"empty\">nenhum pedido pronto no cache</div>'+tarefasNoVazio(); return; }   /* (11/12: as 📋 tarefas do galpão — painel-tarefas.js) */\n",
    "  if(!listaCache.length){ box.innerHTML='<div class=\"empty\">nenhum pedido pronto no cache</div>'; return; }\n"],
   /* 11/12 — "Expresso Aéreo" entra nos serviços Shopee conhecidos (o ⚠️ serviço? no 7863 da AMB era postagem SPX) */
-  ["const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];   /* 11/12: \"Expresso Aéreo\" (AMB 7863, rastreio SPX) é postagem, não FLEX */\n", "const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador'];\n"]
+  ["const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador', 'expresso aéreo', 'expresso aereo'];   /* 11/12: \"Expresso Aéreo\" (AMB 7863, rastreio SPX) é postagem, não FLEX */\n", "const SHOPEE_SERVICOS_OK = ['shopee xpress', 'shopee entrega direta', 'entrega direta', 'logistica shopee', 'retirada pelo comprador'];\n"],
+  /* 11/12/2026 — a versão do checkout é automática (lib/checkout/versao-checkout): "good-checkout-offline versão 11/12 14:05"; o
+     rodapé mostra "versão 11/12 14:05" (sem o nome da pasta) — era o último pedaço ("b29") */
+  ["      const _vs  = d.versao ? String(d.versao).replace(/^\\S+\\s+/, '') : 'v?';   // (11/12/2026: \"versão 11/12 14:05\" — a versão automática, sem o nome da pasta)\n",
+   "      const _vs  = d.versao ? String(d.versao).split(' ').pop() : 'v?';\n"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
@@ -368,7 +372,7 @@ const gbo = fs.readFileSync(path.join(raiz, 'girassol-backup-offline', 'gbo-app.
 /* 31/10: a rota do painel foi pra peça das rotas comuns, que entrega o painel com a marca DA EMPRESA (painelMarca) */
 const _rcP = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-comuns.js'), 'utf8');
 assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });") && gbo.includes("painelMarca: () => require('./painel-marca'),"), 'a rota do painel da Girassol não entrega a peça');
-assert.ok(gbo.includes("uiBuild: require('./painel-marca').UI_BUILD,"), 'a versão do painel da Girassol não vem da marca');
+assert.ok(gbo.includes("uiBuild: require('../lib/checkout/versao-checkout').painel(),"), 'a versão do painel da Girassol não é a automática (11/12/2026: a marca das telas do painel)');
 assert.ok(!fs.existsSync(path.join(raiz, 'girassol-backup-offline', 'painel.html')), 'sobrou a cópia do painel na pasta da Girassol');
 assert.strictEqual(require('../lib/checkout/contexto-api').montar ? 'ok' : 'x', 'ok');
 /* passo 2 (27/10) — a AMB e a GOOD servem a mesma peça, NIVELANDO POR CIMA: tudo o que o painel delas tinha (funções,
@@ -412,13 +416,13 @@ for (const [pasta, emp] of [['amb-checkout-offline', 'amb'], ['good-checkout-off
   assert.strictEqual(h.split(galpaoBotTarefas(mk.PREFIXO)).length, 2, pasta + ': o botão 🏭 Gestão de Estoque (WMS) não leva pra tela DELA (uma vez)');
   assert.ok(h.includes("fetch('/" + pasta + "/canario-estado'") && h.includes('/magalu/ir/' + emp + '?n=') && h.includes('/fragil/api/skus?empresa=' + emp), pasta + ': rota de outra empresa no painel');
   for (const outra of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'].filter((x) => x !== pasta)) assert.ok(!h.includes('/' + outra + '/'), pasta + ': o painel tem rota da ' + outra);
-  assert.ok(h.includes("const UI_BUILD = '" + mk.UI_BUILD + "';") && h.includes('<title>' + mk.TITULO + '</title>'), pasta + ': versão ou título não são os da marca');
+  assert.ok(h.includes("const UI_BUILD = '" + require('../lib/checkout/versao-checkout').painel() + "';") && h.includes('<title>' + mk.TITULO + '</title>'), pasta + ': a versão não é a automática ou o título não é o da marca');
   /* 30/10: as rotas de lote viraram peça (lib/checkout/rotas-lote) e as TRÊS servem — o botão existe nas três, e cada um
      aponta pra rota da PRÓPRIA empresa (a regra de antes era: botão só onde o servidor tem a rota; continua valendo) */
   assert.ok(/id="btnEtqMassa"/.test(h) && h.includes("window.open('/" + pasta + "/etiquetas-massa'"), pasta + ': o botão de etiquetas em massa tem que existir e apontar pra rota DELA');
   const ix = fs.readFileSync(path.join(raiz, pasta, 'index.js'), 'utf8');
   /* 31/10: a rota do painel foi pra peça das rotas comuns, que entrega o painel com a marca DA EMPRESA (painelMarca) */
-  assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });") && ix.includes("painelMarca: () => require('./painel-marca'),") && ix.includes("uiBuild: require('./painel-marca').UI_BUILD,"), pasta + ': a rota não entrega a peça (ou a versão não vem da marca)');
+  assert.ok(_rcP.includes("const htmlContent = require('./painel/painel-galpao').painelDaEmpresa(painelMarca(), { galpao: _cfg.galpao });") && ix.includes("painelMarca: () => require('./painel-marca'),") && ix.includes("uiBuild: require('../lib/checkout/versao-checkout').painel(),"), pasta + ': a rota não entrega a peça (ou a versão não é a automática)');
   assert.ok(!fs.existsSync(path.join(raiz, pasta, 'painel.html')), pasta + ': sobrou a cópia do painel');
 }
 console.log('ok — painel do galpão em peça única nas três: a Girassol byte a byte (fora o liga/desliga inerte); AMB e GOOD com tudo o que tinham e mais o que faltava');
