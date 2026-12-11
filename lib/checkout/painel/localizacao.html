@@ -955,7 +955,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -1139,7 +1139,7 @@ async function api(caminho, corpo){
   /* 03/12 — a sessão cai todo dia à meia-noite (lib/checkout/sessao-operador): a tela recarrega e abre a de ENTRAR, ali mesmo
      (lib/checkout/painel/entrar-galpao) — não precisa mais passar pelo checkout */
   if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
-  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; throw x; }   /* (04/12 (2): a resposta junto — a posição com outra pessoa, apiComPosse) */
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }   /* (04/12 (2): a resposta junto — a posição com outra pessoa, apiComPosse; Codex #1244: e o status — o 5xx não diz se o de antes gravou) */
   return j;
 }
 
@@ -1464,12 +1464,12 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
    escolhido; a pessoa diz as peças dentro dela, a medida e a posição (esta, se aqui não tem o produto SEM código — as duas não se
    misturam numa posição: aí ela bipa onde a caixa fica). O servidor dá o código (CXM-…) e a etiqueta vai pra fila 🖨️ do notebook
    (🏷️ Endereços › 📦 Caixas master). Mais do que o Bling: pergunta antes, como o lançar */
-let pedidoNova = '';   /* (Codex #1225) o envio deste quadro: o mesmo nas tentativas — a resposta que se perdeu na rede não vira outra caixa */
+let pedidoNova = '', chaveNova = '';   /* (Codex #1225) o envio deste quadro: o mesmo nas tentativas — a resposta que se perdeu na rede não vira outra caixa; (Codex, revisão de 11/12) e guardado no aparelho: fechar e abrir o quadro não vira outro (cadastro-pendente-galpao.js) */
 let convNova = null;   /* (v151) o quadro abriu com as caixas master sem código daqui: { qtd } (as peças delas, como a tela viu) */
 let comCodNova = false;   /* (v151) o quadro abriu pelo lançar recusado: o servidor disse que aqui é contado pelas caixas com código */
 function abrirCaixaNova(pre){   /* (v151: `pre` — o lançar recusado porque aqui é contado pelas caixas com código: { pecas, medida, quantas }) */
   if (!escolhido || !atual) return;
-  pedidoNova = 'cx' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const chA = chaveNova = Pendente.chave(atual.endereco.codigo, escolhido.sku, dono(escolhido).empresa); pedidoNova = Pendente.abrir(chA, (r) => { if (chaveNova !== chA || !$('msgNova')) return; pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos) Pendente.preencher(r.campos); });   /* (Codex, revisão de 11/12: o envio sem resposta desta caixa — o mesmo, e conferido antes) */
   const p = escolhido, cod = atual.endereco.codigo;
   const ja = atual.itens.find((x) => mesmoDono(x, p) && x.sku.toUpperCase() === String(p.sku || '').toUpperCase());   /* (o deste produto, desta dona, aqui) */
   const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;
@@ -1521,25 +1521,25 @@ async function cadastrarCaixaNova(){
     if (!mc) return;
     converter = { caixas: Number(n), pecas: Number(pc), medida: mc };
   }
-  const vai = (acima) => umEnvio(async () => {
+  const vai = (acima) => umEnvio(async () => { const pid = pedidoNova, chv = chaveNova;   /* (Codex, revisão de 11/12: o envio desta tentativa) */
     try {
-      msg('msgNova', 'cadastrando…');
-      const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, pedido: pedidoNova, conteudo: { sku: p.sku, pecas, medida },
+      Pendente.antes({ pedido: pid, chave: chv, rotulo: p.sku + ' em ' + pos, empresa: dono(p).empresa, campos: { pecas, medida, quantas, pos, converter } }); msg('msgNova', 'cadastrando…');   /* (guardado ANTES de ir) */
+      const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, pedido: pid, conteudo: { sku: p.sku, pecas, medida },
         produto: Object.assign({ nome: p.nome, ean: p.ean, img: p.img, id: p.id }, p.ean_bling ? { ean_bling: p.ean_bling } : {}) },
         quantas > 1 ? { quantas } : {}, converter ? { converter } : {},
         acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(p)));
-      if (j.bling) mostrarBling(p.sku, j.bling, j);
+      if (!j.fila_erro) Pendente.fim(pid); if (j.bling) mostrarBling(p.sku, j.bling, j);   /* (Codex #1244: a etiqueta que não entrou na fila — o envio fica guardado: abrir o 🔖 de novo tenta a fila outra vez) */
       const c = j.caixa || {}, todas = Array.isArray(j.novas) && j.novas.length > 1 ? j.novas : null;
       await recarregar('✅ ' + (todas ? todas.length + ' caixas (' + todas[0] + ' a ' + todas[todas.length - 1] + ')' : j.nova) + (j.repetido ? ' já estava' + (todas ? 'm' : '') + ' cadastrada' + (todas ? 's' : '') + ' (o envio de antes chegou) em ' : ' cadastrada' + (todas ? 's' : '') + ' em ') + (c.endereco || pos) + ': ' +
         (todas ? 'a posição agora é contada pelas caixas' : (c.pecas || pecas) + ' peças de ' + p.sku) +
-        (j.fila_erro ? ' — ⚠️ etiqueta que NÃO entrou na fila do notebook (' + j.fila_erro + '): avise o admin' : ' — ' + (todas ? 'as etiquetas foram' : 'a etiqueta foi') + ' pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)') +
+        (j.fila_erro ? ' — ⚠️ etiqueta que NÃO entrou na fila do notebook (' + j.fila_erro + '): avise o admin (abrir o 🔖 de novo tenta outra vez)' : ' — ' + (todas ? 'as etiquetas foram' : 'a etiqueta foi') + ' pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)') +
         (acima && !j.repetido ? ' (acima do Bling — confirmado)' : ''), vez, aqui);
     } catch (e) {
       const sc = e.resposta && e.resposta.sem_codigo;
       const t = sc && !converter ? (sc.endereco || pos) + ' tem ' + sc.qtd + ' deste produto sem código — a caixa com código fica em outra posição: bipe onde ela vai ficar' : e.message;
-      const andando = !!(e.resposta && e.resposta.em_andamento);   /* (o mesmo envio ainda gravando: não é "nada foi cadastrado") */
-      if (vez === vezTela && $('msgNova')) { msg('msgNova', '⚠️ ' + t + (andando ? '' : ' (nada foi cadastrado)'), 'erro'); if (sc && !converter) { $('fNovaPos').value = ''; $('fNovaPos').focus(); } }
-      else msg('msgIr', '⚠️ a caixa nova de ' + p.sku + ' NÃO foi cadastrada: ' + t, 'erro');
+      const andando = Pendente.incerto(e); if (!andando) Pendente.fim(pid);   /* (Codex, revisão de 11/12: sem resposta, ou ainda gravando — NÃO é "nada foi cadastrado": o envio fica guardado) */
+      if (vez === vezTela && $('msgNova')) { msg('msgNova', '⚠️ ' + t + (!andando ? ' (nada foi cadastrado)' : e.resposta && e.resposta.em_andamento ? '' : ' — pode ter sido gravada: NÃO cadastre outra; toque Cadastrar de novo pra conferir (vale o mesmo envio, não vira outra caixa)'), 'erro'); if (sc && !converter) { $('fNovaPos').value = ''; $('fNovaPos').focus(); } }
+      else msg('msgIr', '⚠️ a caixa nova de ' + p.sku + (andando ? ' ficou sem resposta (pode ter sido cadastrada — abra o 🔖 de novo pra conferir): ' : ' NÃO foi cadastrada: ') + t, 'erro');
     }
   });
   /* a caixa entra no WMS: todas as posições do produto, fora a área de defeito, + as peças dela — e a conta é a da posição DELA (Codex #1225:
@@ -2857,7 +2857,7 @@ folgaDaBarra();
   verModo(MODOS.indexOf(pedido) >= 0 ? pedido : 'planta');
 })();
 plantaPronta = carregarPlanta();
-carregarTudo();
+carregarTudo(); Pendente.conferirTodos((t, tipo) => msg('msgIr', t, tipo));   /* (Codex, revisão de 11/12: os cadastros de caixa que ficaram sem resposta neste aparelho) */
 /* 11/12 (passo 8) — a 📋 tarefa do checkout abre a posição dela: ?pos=A-08-05-01 (a mesma busca do campo: a etiqueta ou o código) */
 (function(){
   const pos = (/[?&]pos=([^&#]+)/.exec(String(window.location.search || '')) || [])[1];

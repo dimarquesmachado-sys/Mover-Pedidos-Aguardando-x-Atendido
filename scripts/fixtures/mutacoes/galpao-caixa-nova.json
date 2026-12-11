@@ -251,8 +251,8 @@
   {
    "nome": "o envio no meio vira repetido",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (vc.caixa.em_branco || vc.caixa.apagada) {",
-   "para": "        if (false) {"
+   "de": "      if (!LPN.comecarPedido(b.pedido)) {\n",
+   "para": "      if (false) {\n"
   },
   {
    "nome": "a fila sem a empresa",
@@ -287,7 +287,7 @@
   {
    "nome": "(Codex #1225) o envio sem o identificador",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: pos, pedido: pedidoNova, conteudo:",
+   "de": "{ codigo: pos, pedido: pid, conteudo:",
    "para": "{ codigo: pos, conteudo:",
    "testes": [
     "scripts/teste-galpao-inventario.js"
@@ -296,7 +296,7 @@
   {
    "nome": "cada tentativa um envio novo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{ codigo: pos, pedido: pedidoNova, conteudo:",
+   "de": "{ codigo: pos, pedido: pid, conteudo:",
    "para": "{ codigo: pos, pedido: 'cx' + Math.random().toString(36).slice(2, 12), conteudo:",
    "testes": [
     "scripts/teste-galpao-inventario.js"
@@ -323,8 +323,8 @@
   {
    "nome": "ainda gravando diz que nada foi",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(andando ? '' : ' (nada foi cadastrado)')",
-   "para": "' (nada foi cadastrado)'",
+   "de": "(!andando ? ' (nada foi cadastrado)' : e.resposta && e.resposta.em_andamento ? '' : ",
+   "para": "(' (nada foi cadastrado)') || (",
    "testes": [
     "scripts/teste-galpao-inventario.js"
    ]

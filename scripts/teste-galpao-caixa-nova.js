@@ -49,7 +49,7 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
   assert.deepStrictEqual(LPN.fila().itens, [], 'o lote de sempre não entra na fila');
   let g = LPN.gerar({ quantas: 1, quem: 'lucas', pedido: 'cx-envio-1' });
   assert.deepStrictEqual([g.codigos, LPN.fila().itens, LPN.doPedido('cx-envio-1'), LPN.doPedido('cx-outro-9'), LPN.doPedido('x').codigo, LPN.doPedido(null)],
-    [['CXM-000004'], [], { ok: true, codigo: 'CXM-000004', codigos: ['CXM-000004'] }, { ok: true, codigo: null, codigos: [] }, null, { ok: true, codigo: null, codigos: [] }], 'o gerar guarda o envio (doPedido), e a etiqueta ainda não entra na fila');
+    [['CXM-000004'], [], { ok: true, codigo: 'CXM-000004', codigos: ['CXM-000004'], estagio: 'reservado' }, { ok: true, codigo: null, codigos: [] }, null, { ok: true, codigo: null, codigos: [] }], 'o gerar guarda o envio (doPedido), e a etiqueta ainda não entra na fila');
   assert.deepStrictEqual(LPN.porNaFila({ codigo: 'CXM-000004', sku: 'PT-E2-PRETO', pecas: 12, medida: M1, endereco: 'D-09-02-02', empresa: 'good', quem: 'lucas', agora: Date.parse('2026-12-10T22:40:00Z') }), { ok: true });
   assert.deepStrictEqual([LPN.porNaFila({ codigo: 'CXM-000004', sku: 'OUTRO' }), LPN.fila().itens.length, LPN.porNaFila({ codigo: 'X' }).ok], [{ ok: true }, 1, false], 'a mesma não entra duas vezes');
   LPN.gerar({ quantas: 1, quem: 'ana' });

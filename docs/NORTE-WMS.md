@@ -282,6 +282,17 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     da posição (quem contou está nela); o que não deu fica com a linha 🏷️ do card e a tarefa 🟢 — o servidor que disse não: "NÃO
     ganharam etiqueta"; sem resposta: "se o produto ainda disser sem etiqueta" (o 🏷️ Etiquetar manda o mesmo envio: nunca outro
     código). (etiquetar-caixas-galpao › aposContar; localizacao.html › definir e gravarContei.)
+  - (11/12, Codex — revisão de 11/12, itens 1 e 2) **o cadastro não duplica nem fica pela metade**: a resposta que se perdeu não é mais
+    "nada foi cadastrado" — o envio fica guardado no celular ANTES de ir, e fechar e abrir o quadro usa o MESMO envio (era outro: 12
+    peças viravam 24), conferindo no servidor antes de oferecer outro; o recibo do servidor dura 30 dias (era só os últimos 200); o
+    mesmo envio, um por vez; o servidor que caiu entre reservar os códigos e guardar retoma com os mesmos códigos, e o que caiu depois
+    de guardar completa a fila 🖨️ só com as que nunca entraram (a situação de cada etiqueta: na fila / impressa); (Codex #1244) a
+    caixa cadastrada e depois desfeita (↩️) nunca volta pelo mesmo envio, a consulta que chega antes do envio não troca o envio, e a
+    etiqueta que não entrou na fila fica guardada no celular até entrar; o envio guardado é da tela que o mandou (o Mapeamento da
+    Girassol e o da GOOD dividem o armazenamento do navegador) e o armazenamento cheio não volta pro de antes; o erro do servidor
+    (5xx — não leu o recibo) também não é "nada foi cadastrado": o envio fica. (galpao-lpn ›
+    doPedido, marcarPedido, comecarPedido, etiqueta; rotas-galpao-local › /localizacao-caixa-nova e /localizacao-caixa-pedido;
+    cadastro-pendente-galpao.js.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

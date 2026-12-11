@@ -14,8 +14,8 @@
   {
    "nome": "v2 o PDF das etiquetas fora da conta",
    "arquivo": "lib/galpao-versao.js",
-   "de": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|etiqueta-produto|",
-   "para": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|etiqueta-produto|"
+   "de": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|cadastro-pendente-galpao|pdf-etiquetas|etiqueta-produto|",
+   "para": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|cadastro-pendente-galpao|etiqueta-produto|"
   },
   {
    "nome": "v3 a etiqueta do produto fora da conta",
@@ -32,8 +32,14 @@
   {
    "nome": "v5 o 🏷️ Etiquetar fora da conta (11/12, v153: o Mapeamento lê o etiquetar-caixas-galpao.js)",
    "arquivo": "lib/galpao-versao.js",
-   "de": "|caixa-medida-galpao|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|",
-   "para": "|caixa-medida-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|"
+   "de": "|caixa-medida-galpao|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|cadastro-pendente-galpao|",
+   "para": "|caixa-medida-galpao|sem-etiqueta-ean-galpao|cadastro-pendente-galpao|"
+  },
+  {
+   "nome": "v6 o 🔖 cadastro pendente fora da conta (11/12, Codex: o Mapeamento lê o cadastro-pendente-galpao.js)",
+   "arquivo": "lib/galpao-versao.js",
+   "de": "|sem-etiqueta-ean-galpao|cadastro-pendente-galpao|pdf-etiquetas",
+   "para": "|sem-etiqueta-ean-galpao|pdf-etiquetas"
   }
  ]
 }

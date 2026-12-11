@@ -68,6 +68,10 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
      produto, nome, EAN, foto, quantidade, as peças por caixa e a medida); é o estoquista quem etiqueta. Nada de preço, pedido,
      cliente nem da referência da aprovação */
   '/localizacao-caixa-semcodigo',
+  /* 11/12 (Codex, revisão de 11/12): o que foi feito de um cadastro de caixa que ficou sem resposta no celular dele (o estado e os
+     códigos CXM, a caixa como está: produto, peças, medida, posição); é o estoquista quem cadastrou. Nada de preço, pedido, cliente
+     nem da referência da aprovação */
+  '/localizacao-caixa-pedido',
   /* 07/12: o 🚚 A guardar (passo 4) — a página e as notas de entrada (o número, a data, o tipo pelo CFOP, os produtos com
      quantas peças entraram e onde cada um já está no WMS); é o estoquista quem guarda. Nada de preço, valor da nota, fornecedor
      nem da referência da aprovação */
