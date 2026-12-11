@@ -189,6 +189,7 @@ try {
    verde com todos verdes. Os que precisam de INTERNET ficam de fora desta varredura
    (o do contrato remoto já tem tratamento próprio logo acima). */
 console.log('\n═ 7. Bateria de testes ═');
+let bateria = [];
 {
   /* ⚠️ 04/10 — A PASTA `test/` NUNCA RODAVA. O comentário acima promete "agora todos rodam
      aqui", mas a varredura só olhava `scripts/` e o padrão `teste-*.js`. Os 12 arquivos
@@ -219,24 +220,15 @@ console.log('\n═ 7. Bateria de testes ═');
     }
   }
 
-  for (const item of testes) {
-    const t = item.nome;
-    try {
-      require('child_process').execFileSync(process.execPath, [path.join(item.dir, path.basename(t))], { stdio: 'pipe', timeout: 120000 });
-      console.log('  ✓ ' + t);
-    } catch (e) {
-      const saida = String((e.stdout || '') + (e.stderr || ''));
-      /* Codex #377 (P1): em checkout limpo do CI não há node_modules e o teste morre com
-         MODULE_NOT_FOUND de PACOTE (não de arquivo nosso) — isso é ambiente, não código,
-         e vira "teste vermelho" enigmático. A falha agora NOMEIA a dependência e diz o
-         que fazer; o passo de npm install vai no workflow. */
-      const m = saida.match(/Cannot find module '([^'.][^']*)'/);
-      if (m) falha('teste ' + t + ' não rodou: falta a dependência "' + m[1] + '" — o CI precisa de `npm install` antes do verifica');
-      else falha('teste VERMELHO: ' + t + ' — ' + saida.slice(-300));
-    }
-  }
   if (!testes.length) falha('nenhum teste encontrado em scripts/ — a varredura da bateria está cega');
+  bateria = testes;
 }
+
+/* 11/12/2026 — DOIS TESTES DE CADA VEZ (scripts/verifica-bateria.js): a bateria rodava um teste por vez (~25 min) numa máquina de
+   2 núcleos. Cada teste continua num processo só dele, com o prazo de 2 min; o resultado sai na ordem de sempre.
+   VERIFICA_PARALELO=1: um por vez, como antes (pra caçar um teste que só falha junto de outro) */
+(async () => {
+await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });
 
 /* ── 04/10: OS TESTES PROVAM O QUE PROMETEM? ────────────────────────────────────────────
    Verde de teste só diz que a verificação não encontrou violação — não diz que ela
@@ -265,3 +257,4 @@ console.log('\n' + (erros ? '✗✗✗ ' + erros + ' PROBLEMA(S) — NÃO deixe 
   : inconclusivas.length ? '✓ sem falhas, mas ' + inconclusivas.length + ' verificação(ões) INCONCLUSIVA(S) — não conferida(s): ' + inconclusivas.join(' | ')
   : '✓✓✓ TUDO CERTO — deploy consistente.'));
 process.exit(erros ? 1 : 0);
+})().catch((e) => { console.error('verifica: ' + (e && e.stack || e)); process.exit(1); });
