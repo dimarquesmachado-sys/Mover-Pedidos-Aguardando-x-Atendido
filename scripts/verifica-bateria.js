@@ -4,7 +4,11 @@
    máquina de 2 núcleos. Cada teste continua num processo SÓ DELE, com o mesmo prazo de 2 min (passou: parado, e é falha); o que
    muda é que até `n` rodam juntos (padrão: os núcleos, no máximo 2; VERIFICA_PARALELO escolhe — 1 é o um por vez de antes, pra
    caçar um teste que só falha junto de outro). O resultado sai na ORDEM DE SEMPRE (a da lista), cada um com o veredito dele.
+   Codex #1237: processo separado não basta — dois testes juntos usavam a MESMA pasta temporária (o os.tmpdir()), e o backup
+   (backup-github: o .tar.gz com nome fixo, apelido + data) de um apagava o do outro. Cada teste roda com a pasta temporária SÓ
+   DELE (TMPDIR/TMP/TEMP), apagada quando ele termina.
    rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram */
+const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const cp = require('child_process');
@@ -14,13 +18,17 @@ const quantos = (n) => Math.max(1, Math.min(8, Number(n) || Number(process.env.V
 
 function rodarUm(item, prazoMs) {
   return new Promise((pronto) => {
-    const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bateria-'));
+    const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp });
+    const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env });
     let saida = '', estourou = false;
     const junta = (b) => { saida += b; if (saida.length > 200000) saida = saida.slice(-100000); };   /* (só o fim interessa: a falha mostra os últimos 300) */
     filho.stdout.on('data', junta); filho.stderr.on('data', junta);
     const prazo = setTimeout(() => { estourou = true; filho.kill('SIGKILL'); }, prazoMs);
-    filho.on('error', (e) => { clearTimeout(prazo); pronto({ ok: false, saida: saida + '\n' + e.message }); });
-    filho.on('close', (codigo) => { clearTimeout(prazo); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') }); });
+    /* a pasta do teste sai com ele; se não sair, o aviso vai junto da saída (o veredito do teste não muda) */
+    const limpa = () => { try { fs.rmSync(tmp, { recursive: true, force: true }); return ''; } catch (e) { return '\n(não consegui apagar a pasta temporária ' + tmp + ': ' + e.message + ')'; } };
+    filho.on('error', (e) => { clearTimeout(prazo); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
+    filho.on('close', (codigo) => { clearTimeout(prazo); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
   });
 }
 

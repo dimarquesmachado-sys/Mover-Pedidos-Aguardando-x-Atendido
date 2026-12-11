@@ -2,7 +2,9 @@
 /* 11/12/2026 — A BATERIA DO VERIFICA, DOIS TESTES DE CADA VEZ (scripts/verifica-bateria.js). O dono: "Tem como resolver isso pra nunca
    ficar perdendo tempo, esse tempo todo parado?". Prova, com testes de mentira numa pasta temporária: cada um no processo dele; até
    `n` juntos (nunca mais), e com n=1 um por vez; o resultado na ORDEM DA LISTA (não na de quem termina primeiro); o vermelho com o fim
-   da saída; a dependência que falta nomeada; o que passa do prazo é parado e é falha; o padrão (VERIFICA_PARALELO) e o teto. */
+   da saída; a dependência que falta nomeada; o que passa do prazo é parado e é falha; o padrão (VERIFICA_PARALELO) e o teto.
+   Codex #1237: cada teste com a pasta temporária SÓ DELE — dois testes juntos que escrevem o MESMO nome no os.tmpdir() (o backup:
+   apelido + data) não se atropelam, e a pasta sai quando o teste termina. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -46,6 +48,18 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.strictEqual(B.quantos(3), 3);
   } finally { if (antes === undefined) delete process.env.VERIFICA_PARALELO; else process.env.VERIFICA_PARALELO = antes; }
   assert.strictEqual(B.PRAZO_MS, 120000, 'o prazo de cada teste é o de antes (2 min)');
+  /* Codex #1237: os dois juntos escrevem o mesmo nome no os.tmpdir(), esperam, conferem que é o deles e apagam (como o backup) */
+  { const PASTAS = path.join(tmp, 'pastas.log');
+    const mesmoNome = (eu) => "const fs=require('fs'),os=require('os'),path=require('path');const f=path.join(os.tmpdir(),'backup-teste.tar.gz');"
+      + "fs.appendFileSync(" + JSON.stringify(PASTAS) + ",os.tmpdir()+'\\n');fs.writeFileSync(f,'" + eu + "');"
+      + "setTimeout(()=>{const v=fs.readFileSync(f,'utf8');fs.unlinkSync(f);if(v!=='" + eu + "'){console.error('pisaram: '+v);process.exit(1);}},300);";
+    fs.writeFileSync(path.join(tmp, 'teste-t1.js'), mesmoNome('um')); fs.writeFileSync(path.join(tmp, 'teste-t2.js'), mesmoNome('dois'));
+    const falhas = [];
+    await B.rodarBateria([{ dir: tmp, nome: 'teste-t1.js' }, { dir: tmp, nome: 'teste-t2.js' }], { n: 2, prazoMs: 5000, log: () => {}, falha: (m) => falhas.push(m) });
+    assert.deepStrictEqual(falhas, [], 'dois testes juntos com o mesmo nome no os.tmpdir() se atropelaram');
+    const pastas = fs.readFileSync(PASTAS, 'utf8').split('\n').filter(Boolean);
+    assert.ok(pastas.length === 2 && pastas[0] !== pastas[1] && pastas.every((p) => p !== os.tmpdir() && path.basename(p).startsWith('bateria-')), 'cada teste com a pasta dele: ' + pastas.join(', '));
+    assert.ok(pastas.every((p) => !fs.existsSync(p)), 'a pasta do teste fica pra trás depois dele'); }
   /* o verifica usa a peça */
   const v = fs.readFileSync(path.join(__dirname, 'verifica.js'), 'utf8');
   assert.ok(v.includes("await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });") && !/execFileSync\(process\.execPath, \[path\.join\(item\.dir/.test(v), 'o verifica roda a bateria pela peça');

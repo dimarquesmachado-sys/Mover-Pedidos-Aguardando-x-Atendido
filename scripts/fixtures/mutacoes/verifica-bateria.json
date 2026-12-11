@@ -57,6 +57,18 @@
    "arquivo": "scripts/verifica.js",
    "de": "await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });",
    "para": ""
+  },
+  {
+   "nome": "todos na mesma pasta temporária",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "{ stdio: ['ignore', 'pipe', 'pipe'], env }",
+   "para": "{ stdio: ['ignore', 'pipe', 'pipe'] }"
+  },
+  {
+   "nome": "a pasta do teste fica pra trás",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "fs.rmSync(tmp, { recursive: true, force: true }); return '';",
+   "para": "return '';"
   }
  ]
 }
