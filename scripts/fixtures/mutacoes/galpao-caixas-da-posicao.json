@@ -1,0 +1,463 @@
+{
+ "origem": "11/12 (WMS v151) — as caixas da posição: \"quantas caixas assim\" (cada uma com o seu código), as caixas master sem código da posição ganham código junto, a caixa padrão (mesmas peças e medida em qualquer ordem, até 2 cm) não precisa de código, e o lançar recusado onde é contado pelas caixas abre o 🔖",
+ "_nota": "lib/galpao-estoque › guardarCaixa (juntas); lib/galpao-lpn (gerar/apagar/doPedido com os vários números); rotas-galpao-local (caixa-nova: quantas/converter; guardar: juntas só por dentro); caixa-medida-galpao › mesma; localizacao.html (o quadro)",
+ "testes": [
+  "scripts/teste-galpao-caixa-nova.js",
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-caixa-medida.js",
+  "scripts/teste-galpao-caixa-codigo.js",
+  "scripts/teste-galpao-caixa-master.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "(v151) as juntas entram com uma caixa que já existe",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (reg || atual || !novo) return { ok: false, erro: 'as caixas juntas entram só com uma caixa nova' };",
+   "para": "      if (false) return { ok: false, erro: 'as caixas juntas entram só com uma caixa nova' };"
+  },
+  {
+   "nome": "(v151) juntas sem limite",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (juntas.length > MAX_JUNTAS) return",
+   "para": "if (juntas.length > MAX_JUNTAS + 50) return"
+  },
+  {
+   "nome": "(v151) a junta repetida (ou a própria caixa) passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!cj || cj === cxm || regJuntas[cj]) return",
+   "para": "if (!cj) return"
+  },
+  {
+   "nome": "(v151) a junta já cadastrada passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (d.lpn[cj]) return { ok: false, erro: cj + ' já foi cadastrada",
+   "para": "if (false) return { ok: false, erro: cj + ' já foi cadastrada"
+  },
+  {
+   "nome": "(v151) a junta de outro produto passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (chaveSku(cc.sku) !== k) return { ok: false, erro: 'as caixas cadastradas juntas",
+   "para": "if (false) return { ok: false, erro: 'as caixas cadastradas juntas"
+  },
+  {
+   "nome": "(v151) a junta com as peças inválidas passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const pj = porCaixaValida(cc.pecas);",
+   "para": "const pj = Number(cc.pecas) || 1;"
+  },
+  {
+   "nome": "(v151) a junta sem a medida passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const mj = medidaValida(cc.medida);\n        if (!mj) return",
+   "para": "const mj = medidaValida(cc.medida);\n        if (false) return"
+  },
+  {
+   "nome": "(v151) a junta leva as peças da caixa nova",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "regJuntas[cj] = Object.assign({}, cont, { pecas: pj, medida: mj });",
+   "para": "regJuntas[cj] = Object.assign({}, cont);"
+  },
+  {
+   "nome": "(v151) as sem código não somam",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (j.sem_codigo === true) semCodJuntas += pj;",
+   "para": "if (j.sem_codigo === true) semCodJuntas += 0;"
+  },
+  {
+   "nome": "(v151) a posição já sem o sem código: converte do mesmo jeito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (semCodJuntas && (!dest || comCodigo(dest))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "(v151) a conta das sem código não fecha e passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (semCodJuntas && semCodJuntas !== dest.qtd) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "(v151) as juntas ficam fora da lista da posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ".concat(Object.keys(regJuntas), cxm);",
+   "para": ".concat(cxm);"
+  },
+  {
+   "nome": "(v151) as juntas sem o registro delas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "juntas.length ? Object.assign({}, registro, regJuntas) : registro",
+   "para": "registro"
+  },
+  {
+   "nome": "(v151) o cadastro guarda só o primeiro número",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "nums.length > 1 ? { nums: nums.slice() } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "(v151) apagar uma do meio não esquece o cadastro",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "[x.numero].concat(Array.isArray(x.nums) ? x.nums : []).some(",
+   "para": "[x.numero].some("
+  },
+  {
+   "nome": "(v151) o pedido repetido devolve só a primeira",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "x.nums.every(Number.isInteger) ? x.nums : [x.numero];",
+   "para": "x.nums.every(Number.isInteger) ? [x.numero] : [x.numero];"
+  },
+  {
+   "nome": "(v151) sem pedido, sem a lista",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!pid) return { ok: true, codigo: null, codigos: [] };",
+   "para": "if (!pid) return { ok: true, codigo: null };"
+  },
+  {
+   "nome": "(v151) quantas acima de 50 passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "quantas >= 1 && quantas <= 50)",
+   "para": "quantas >= 1)"
+  },
+  {
+   "nome": "(v151) sem quantas, cadastra 2",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const quantas = b.quantas == null ? 1 : b.quantas;",
+   "para": "const quantas = b.quantas == null ? 2 : b.quantas;"
+  },
+  {
+   "nome": "(v151) as daqui sem o limite",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (cv && !(Number.isInteger(nConv) && nConv >= 1 && nConv <= 99)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(v151) cadastro grande demais passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (quantas + nConv > MAX_CAIXAS_CADASTRO) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(v151) gera só as iguais (as daqui sem número)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "LPN.gerar({ quantas: quantas + nConv,",
+   "para": "LPN.gerar({ quantas: quantas,"
+  },
+  {
+   "nome": "(v151) não guardou: só o primeiro número volta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "for (const x of novas) { LPN.soltar(",
+   "para": "for (const x of novas.slice(0, 1)) { LPN.soltar("
+  },
+  {
+   "nome": "(v151) a outra empresa pegou uma: segue",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!rv.ok) { devolver();",
+   "para": "if (false) { devolver();"
+  },
+  {
+   "nome": "(v151) as daqui entram como iguais",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "juntas.push(i < quantas ? {",
+   "para": "juntas.push(i <= quantas ? {"
+  },
+  {
+   "nome": "(v151) as daqui sem a marca de sem código",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "sem_codigo: true });",
+   "para": "sem_codigo: false });"
+  },
+  {
+   "nome": "(v151) as juntas não vão pro guardar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (juntas.length) corpo[JUNTAS] = juntas;\n",
+   "para": ""
+  },
+  {
+   "nome": "(v151) a fila das daqui com as peças da nova",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const conv = i >= quantas;",
+   "para": "const conv = false;"
+  },
+  {
+   "nome": "(v151) só a primeira etiqueta vai pra fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "for (let i = 0; i < novas.length; i++) {\n        const conv",
+   "para": "for (let i = 0; i < 1; i++) {\n        const conv"
+  },
+  {
+   "nome": "(v151) a resposta sem a lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ nova, novas }, filaErros.length",
+   "para": "{ nova }, filaErros.length"
+  },
+  {
+   "nome": "(v151) o repetido sem a lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "nova: ja.codigo, novas: ja.codigos, repetido: true",
+   "para": "nova: ja.codigo, repetido: true"
+  },
+  {
+   "nome": "(v151) a junta de outra empresa entra",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!bj.ok || !bj.caixa || bj.caixa.dono !== EU) {",
+   "para": "if (!bj.ok) {"
+  },
+  {
+   "nome": "(v151) juntas vindas de fora (JSON) entram",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const juntas = guardar && Array.isArray(b[JUNTAS]) ? b[JUNTAS] : [];",
+   "para": "const juntas = guardar && Array.isArray(b[JUNTAS] || b.juntas) ? (b[JUNTAS] || b.juntas) : [];"
+  },
+  {
+   "nome": "(v151) o guardar não passa as juntas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "juntas.length ? { juntas } : {}))",
+   "para": "{}))"
+  },
+  {
+   "nome": "(v151) a folga padrão é 3 cm",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "var f = folga == null ? 2 : folga,",
+   "para": "var f = folga == null ? 3 : folga,"
+  },
+  {
+   "nome": "(v151) a medida em outra ordem não é a mesma",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "xa.sort(function (x, y) { return x - y; }); xb.sort(function (x, y) { return x - y; });",
+   "para": "xa.sort(function (x, y) { return x - y; });"
+  },
+  {
+   "nome": "(v151) a medida zero conta",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "if (xa.concat(xb).some(function (n) { return !(n > 0); })) return false;",
+   "para": "if (xa.concat(xb).some(function (n) { return n < 0; })) return false;"
+  },
+  {
+   "nome": "(v151) exatamente 2 cm não é a mesma",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "return Math.abs(n - xb[i]) <= f + 1e-9;",
+   "para": "return Math.abs(n - xb[i]) < f;"
+  },
+  {
+   "nome": "(v151) sem a medida, quebra",
+   "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
+   "de": "if (!a || !b) return false;\n    var f",
+   "para": "var f"
+  },
+  {
+   "nome": "(v151) peças soltas viram caixa junto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const conv = semCodAqui && ja.master === true,",
+   "para": "const conv = semCodAqui,"
+  },
+  {
+   "nome": "(v151) as daqui sem o número de caixas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "value=\"' + (pcAqui && Number(ja.qtd) % pcAqui === 0 ? Number(ja.qtd) / pcAqui : '') + '\"",
+   "para": "value=\"' + '' + '\""
+  },
+  {
+   "nome": "(v151) a conversão pede outra posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(semCodAqui && !conv ? '' : esc(cod))",
+   "para": "(semCodAqui ? '' : esc(cod))"
+  },
+  {
+   "nome": "(v151) o quadro esquece as daqui",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "convNova = conv ? { qtd: Number(ja.qtd) } : null;",
+   "para": "convNova = null;"
+  },
+  {
+   "nome": "(v151) a medida das daqui não vem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (conv) MedidaCaixa.preencher($('fConvMed'),",
+   "para": "  if (false) MedidaCaixa.preencher($('fConvMed'),"
+  },
+  {
+   "nome": "(v151) 51 caixas assim passam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Number(qv) < 1 || Number(qv) > 50)",
+   "para": "Number(qv) < 1 || Number(qv) > 60)"
+  },
+  {
+   "nome": "(v151) em outra posição as daqui convertem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (convNova && pos === aqui) {",
+   "para": "if (convNova) {"
+  },
+  {
+   "nome": "(v151) a conta das daqui não fecha e vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (Number(n) * Number(pc) !== convNova.qtd) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(v151) a caixa padrão ganha código",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(igual(padrao.pecas, padrao.medida) || (converter",
+   "para": "(false || (converter"
+  },
+  {
+   "nome": "(v151) a igual às daqui ganha código",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(converter && igual(converter.pecas, converter.medida))",
+   "para": "(false)"
+  },
+  {
+   "nome": "(v151) a padrão sem a folga",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "MedidaCaixa.mesma(medida, m)",
+   "para": "MedidaCaixa.mesma(medida, m, 0)"
+  },
+  {
+   "nome": "(v151) onde tem caixa com código a padrão é recusada",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "|| (la && Array.isArray(la.lpn) && la.lpn.length)) && (igual(",
+   "para": "|| false) && (igual("
+  },
+  {
+   "nome": "(v151) a recusa do lançar não marca o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "comCodNova = !!pre;",
+   "para": "comCodNova = false;"
+  },
+  {
+   "nome": "(v151) a recusa do lançar não abre o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (e.resposta && e.resposta.com_codigo && porCaixa",
+   "para": "if (false && e.resposta && e.resposta.com_codigo && porCaixa"
+  },
+  {
+   "nome": "(v151) a recusa abre o quadro em outra tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "&& medida && vez === vezTela && escolhido",
+   "para": "&& medida && escolhido"
+  },
+  {
+   "nome": "(v151) a recusa abre o quadro de outro produto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "escolhido && escolhido.sku === sku && mesmoDono(escolhido, produto)) {",
+   "para": "escolhido && mesmoDono(escolhido, produto)) {"
+  },
+  {
+   "nome": "(Codex #1230) o total lançado vira caixas a mais",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const ja = Number(e.resposta.na_posicao), falta = Number.isInteger(ja) && ja >= 0 ? qtd - ja : null;",
+   "para": "const ja = Number(e.resposta.na_posicao), falta = Number.isInteger(ja) && ja >= 0 ? qtd : null;"
+  },
+  {
+   "nome": "(v151) o quadro da recusa vazio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (pre) { $('fNovaPecas').value = String(pre.pecas);",
+   "para": "  if (false) { $('fNovaPecas').value = String(pre.pecas);"
+  },
+  {
+   "nome": "(v151) o quadro da recusa sem a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "MedidaCaixa.preencher($('fNovaMed'), pre.medida); ",
+   "para": ""
+  },
+  {
+   "nome": "(v151) o quadro da recusa sem dizer por quê",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(pre ? '<div class=\"msg alerta\">Aqui este produto",
+   "para": "(false ? '<div class=\"msg alerta\">Aqui este produto"
+  },
+  {
+   "nome": "(v151) o acima conta uma caixa só",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "await acimaDoBling(p, pecas * quantas, '', ver.defeito === true)",
+   "para": "await acimaDoBling(p, pecas, '', ver.defeito === true)"
+  },
+  {
+   "nome": "(v151) o converter não vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "converter = { caixas: Number(n), pecas: Number(pc), medida: mc };",
+   "para": "converter = null;"
+  },
+  {
+   "nome": "(Codex #1230) o mesmo SKU da outra empresa abre o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "escolhido.sku === sku && mesmoDono(escolhido, produto)) {",
+   "para": "escolhido.sku === sku) {"
+  },
+  {
+   "nome": "(Codex #1230) o total que não fecha vira caixas arredondadas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "quantas: falta > 0 && falta % porCaixa === 0 ? falta / porCaixa : '' });",
+   "para": "quantas: falta > 0 ? Math.ceil(falta / porCaixa) : '' });"
+  },
+  {
+   "nome": "(Codex #1230) o total que não passa das que têm código vira 0 caixas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "quantas: falta > 0 && falta % porCaixa === 0 ?",
+   "para": "quantas: falta % porCaixa === 0 ?"
+  },
+  {
+   "nome": "(Codex #1230) sem o número do servidor, já tem NaN",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ja: falta == null ? null : ja,",
+   "para": "ja: ja,"
+  },
+  {
+   "nome": "(Codex #1230) o quadro não diz quantas já têm código",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(pre.ja != null ? ' (já tem <b>' + esc(pre.ja) + '</b> nelas)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(Codex #1230) sem quantas, o foco não vai pro campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!pre.quantas) $('fNovaQtd').focus(); }",
+   "para": "}"
+  },
+  {
+   "nome": "(Codex #1230) quantas em branco vira 1",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "vq = $('fNovaQtd') ? $('fNovaQtd').value : null, qv = String(vq == null ? '1' : vq).trim();",
+   "para": "vq = $('fNovaQtd') ? $('fNovaQtd').value : null, qv = String(vq || '1').trim();"
+  },
+  {
+   "nome": "(Codex #1230) a padrão: a conta é a da aberta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const lugar = ver && Array.isArray(ver.itens) ? ver.itens : pos === aqui ? atual.itens : [];",
+   "para": "const lugar = atual.itens;"
+  },
+  {
+   "nome": "(Codex #1230) a recusa marca o quadro pra qualquer posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!((comCodNova && pos === aqui) ||",
+   "para": "if (!((comCodNova) ||"
+  },
+  {
+   "nome": "(Codex #1230) a recusa sem as peças que já têm código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "com_codigo: true, na_posicao: jaTem.qtd, erro: endereco + ' tem '",
+   "para": "com_codigo: true, erro: endereco + ' tem '"
+  },
+  {
+   "nome": "(Codex #1231) onde é contado pelas caixas, o total ainda tem que fechar em caixas inteiras",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd, $('msgQtd'))",
+   "para": "porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd'))"
+  },
+  {
+   "nome": "(Codex #1231) o produto sem caixa com código também pula as caixas inteiras",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase() && Array.isArray(x.lpn) && x.lpn.length > 0);",
+   "para": "String(x.sku || '').toUpperCase() === String(p.sku || '').toUpperCase());"
+  },
+  {
+   "nome": "(Codex #1231) as caixas inteiras antes das com código (a recusa que leva ao 🔖 não chega)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const cx = o[LPN] || null, jaTem = d.itens[endereco] && d.itens[endereco][k];",
+   "para": "    if (pc && q % pc) return { ok: false, erro: q + ' peças não fecham caixas de ' + pc };\n    const cx = o[LPN] || null, jaTem = d.itens[endereco] && d.itens[endereco][k];"
+  },
+  {
+   "nome": "(Codex #1231) as caixas inteiras somem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc && q % pc) return { ok: false, erro: q + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(q / pc) + ' caixa(s) e ' + (q % pc) + ' a mais) — quantidade inválida pra 📦 caixa master fechada: confira, ou conte sem a marca' };\n",
+   "para": ""
+  }
+ ]
+}

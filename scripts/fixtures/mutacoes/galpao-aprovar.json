@@ -254,8 +254,8 @@
   {
    "nome": "t1 lançar ignora a trava",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "ou conte sem a marca' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
-   "para": "ou conte sem a marca' };\n"
+   "de": "!ENVIO_RE.test(envioC))) return { ok: false, erro: 'envio inválido' };\n    if (_travas.has(travaDe(k))) return TRAVADO;\n",
+   "para": "!ENVIO_RE.test(envioC))) return { ok: false, erro: 'envio inválido' };\n"
   },
   {
    "nome": "t2 mover ignora a trava",
