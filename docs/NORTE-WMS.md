@@ -294,7 +294,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     caixa cadastrada e depois desfeita (↩️) nunca volta pelo mesmo envio, a consulta que chega antes do envio não troca o envio, e a
     etiqueta que não entrou na fila fica guardada no celular até entrar; o envio guardado é da tela que o mandou (o Mapeamento da
     Girassol e o da GOOD dividem o armazenamento do navegador) e o armazenamento cheio não volta pro de antes; o erro do servidor
-    (5xx — não leu o recibo) também não é "nada foi cadastrado": o envio fica. (galpao-lpn ›
+    (5xx — não leu o recibo) também não é "nada foi cadastrado": o envio fica; e o envio guardado é do PRODUTO (não da posição
+    aberta — o quadro aberto na A manda a caixa pra B quando a A tem peça solta, e abrir o produto na B acha o mesmo envio). (galpao-lpn ›
     doPedido, marcarPedido, comecarPedido, etiqueta; rotas-galpao-local › /localizacao-caixa-nova e /localizacao-caixa-pedido;
     cadastro-pendente-galpao.js.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o

@@ -1532,12 +1532,26 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       t.clicar({ acao: 'cxnova-ok' }); await folga();
       assert.strictEqual(novas().slice(-1)[0].pedido, semFila, 'Cadastrar: o mesmo envio (não vira outra caixa)');
       const nC = consultas().length; await abreQuadro();
-      assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)'); }
+      assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)');
+      /* (Codex #1244) o quadro aberto na C-01-01-01 manda a caixa pra A-02-01-02 (o destino bipado) e a resposta se perde: abrir o produto
+         na A-02-01-02 (o destino) acha o envio — o MESMO, perguntando antes (a chave é o produto, não a posição aberta) */
+      t.clicar({ acao: 'abrir', end: 'C-01-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
+      await abreQuadro();
+      respNova = () => { throw new Error('a rede caiu'); };
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const pB = novas().slice(-1)[0];
+      assert.deepStrictEqual([pB.codigo, vm.runInContext('atual && atual.endereco.codigo', t.caixa)], ['A-02-01-02', 'C-01-01-01'], 'aberto na C, a caixa vai pra A-02-01-02');
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+      await abreQuadro();
+      assert.ok(consultas().some((u) => u.endsWith('?pedido=' + pB.pedido)), 'aberto no destino: pergunta pelo envio de antes');
+      respNova = (p) => ({ ok: true, nova: 'CXM-000058', repetido: true, caixa: { codigo: 'CXM-000058', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.strictEqual(novas().slice(-1)[0].pedido, pB.pedido, 'o MESMO envio — não vira outra caixa'); }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
     { const modTela = /const MOD = '([^']*)'/.exec(BLOCOS.find((x) => x.includes("const MOD = '")))[1];
       /* (Codex #1244) o desta tela (o `mod` dela) é conferido; o da outra tela do mesmo endereço, não (nem consultado) */
-      const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'A-02-01-02|LIXA-80|', mod: modTela, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() },
-        { pedido: 'cxoutra0001', chave: 'A-02-01-02|LIXA-80|', mod: '/outra-empresa', rotulo: 'LIXA-80 (outra tela)', em: Date.now() }]);
+      const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'LIXA-80|', mod: modTela, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() },
+        { pedido: 'cxoutra0001', chave: 'LIXA-80|', mod: '/outra-empresa', rotulo: 'LIXA-80 (outra tela)', em: Date.now() }]);
       const pedidos2 = [];
       const t2 = montar({ guardado: { cxm_pendentes: pend }, rotas: { '/localizacao-caixa-pedido': (pq) => { pedidos2.push(pq.url); return { ok: true, estado: 'feito', nova: 'CXM-000055', novas: ['CXM-000055'] }; } } }); await folga(); await folga();
       assert.ok(/o cadastro que tinha ficado sem resposta foi gravado: CXM-000055 — LIXA-80 em A-02-01-02/.test(t2.el('msgIr').textContent), 'a tela abriu: ' + t2.el('msgIr').textContent);

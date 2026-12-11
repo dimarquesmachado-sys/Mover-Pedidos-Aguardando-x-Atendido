@@ -299,6 +299,12 @@
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
    "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento && !(Number(e.status) >= 500));",
    "para": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);"
+  },
+  {
+   "nome": "h8 (#1244, 5ª) a chave volta a ser a posição aberta (o destino bipado é outro)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Pendente.chave(escolhido.sku, dono(escolhido).empresa)",
+   "para": "Pendente.chave(atual.endereco.codigo + '|' + escolhido.sku, dono(escolhido).empresa)"
   }
  ]
 }

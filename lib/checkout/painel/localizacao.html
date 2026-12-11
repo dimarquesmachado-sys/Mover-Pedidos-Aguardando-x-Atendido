@@ -1469,7 +1469,7 @@ let convNova = null;   /* (v151) o quadro abriu com as caixas master sem código
 let comCodNova = false;   /* (v151) o quadro abriu pelo lançar recusado: o servidor disse que aqui é contado pelas caixas com código */
 function abrirCaixaNova(pre){   /* (v151: `pre` — o lançar recusado porque aqui é contado pelas caixas com código: { pecas, medida, quantas }) */
   if (!escolhido || !atual) return;
-  const chA = chaveNova = Pendente.chave(atual.endereco.codigo, escolhido.sku, dono(escolhido).empresa); pedidoNova = Pendente.abrir(chA, (r) => { if (chaveNova !== chA || !$('msgNova')) return; pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos) Pendente.preencher(r.campos); });   /* (Codex, revisão de 11/12: o envio sem resposta desta caixa — o mesmo, e conferido antes) */
+  const chA = chaveNova = Pendente.chave(escolhido.sku, dono(escolhido).empresa); pedidoNova = Pendente.abrir(chA, (r) => { if (chaveNova !== chA || !$('msgNova')) return; pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos) Pendente.preencher(r.campos); });   /* (Codex, revisão de 11/12: o envio sem resposta desta caixa — o mesmo, e conferido antes) */
   const p = escolhido, cod = atual.endereco.codigo;
   const ja = atual.itens.find((x) => mesmoDono(x, p) && x.sku.toUpperCase() === String(p.sku || '').toUpperCase());   /* (o deste produto, desta dona, aqui) */
   const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;
