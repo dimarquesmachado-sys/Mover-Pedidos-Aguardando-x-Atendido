@@ -261,6 +261,34 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     loja.cxm_pendentes = JSON.stringify([{ pedido: 'cxoutraaba1', chave: 'X|Y|', mod: '', rotulo: 'x', em: Date.now() }]);   /* (outra aba gravou) */
     assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxoutraaba1'], 'gravou de novo: o armazenamento volta a valer (o que outra aba gravou aparece)');
     P.fim('cxoutraaba1');
+    /* (Codex #1247) o envio guardado com a chave ANTIGA (a posição aberta|produto|dona, sem `v`): vira a nova — abrir o produto acha ele (e
+       pergunta antes); mandado de novo, fica um só, na chave nova (a nova não vira outra coisa ao ler de novo) */
+    loja.cxm_pendentes = JSON.stringify([{ pedido: 'cxantigo001', chave: 'C-01-01-01|G1|good', mod: '', rotulo: 'G1 em A-01-01-01', empresa: 'good', campos: { pecas: 4, pos: 'A-01-01-01' }, em: Date.now() }]);
+    respostas.cxantigo001 = { ok: true, estado: 'nenhum' };
+    assert.deepStrictEqual([P.lista().map((x) => x.chave), P.abrir(P.chave('G1', 'good'), (o) => { visto = o; })], [['G1|good'], 'cxantigo001'], 'a chave antiga: o MESMO envio');
+    await esperar(); await esperar();
+    assert.deepStrictEqual([visto.pedido, visto.campos], ['cxantigo001', { pecas: 4, pos: 'A-01-01-01' }], 'a chave antiga: consultou, o quadro como era');
+    P.antes({ pedido: 'cxantigo001', chave: P.chave('G1', 'good'), rotulo: 'G1 em A-01-01-01', empresa: 'good', campos: { pecas: 4, pos: 'A-01-01-01' } });
+    assert.deepStrictEqual([JSON.parse(loja.cxm_pendentes).map((x) => [x.pedido, x.chave]), P.abrir(P.chave('G1', 'good'), () => {})], [[['cxantigo001', 'G1|good']], 'cxantigo001'], 'mandado de novo: um só, na chave nova — e achado de novo');
+    P.fim('cxantigo001');
+    /* (Codex #1247) o envio com as caixas sem código de lá (converter): vai como ERA — o quadro volta como estava em toda resposta que segue
+       com o mesmo envio, o rótulo diz as de lá (o quadro aberto em outra posição não mostra elas) e o converter guardado vale pro MESMO destino */
+    const CV = { caixas: 2, pecas: 3, medida: M1 };
+    P.antes({ pedido: 'cxconv00001', chave: P.chave('G3', ''), rotulo: 'G3 em A-02-01-02', campos: { pecas: 4, quantas: 1, pos: 'A-02-01-02', converter: CV } });
+    assert.deepStrictEqual([P.conversao('cxconv00001', 'a-02-01-02'), P.conversao('cxconv00001', 'B-01-01-01'), P.conversao('cxoutro0001', 'A-02-01-02')], [CV, null, null], 'o converter guardado: só pro mesmo destino');
+    for (const [est, x] of [['pendente'], ['nenhum'], ['andamento'], ['sem resposta', new Error('sem rede')]]) {
+      respostas.cxconv00001 = x || { ok: true, estado: est };
+      visto = null; P.abrir(P.chave('G3', ''), (o) => { visto = o; }); await esperar(); await esperar();
+      assert.deepStrictEqual([visto.pedido, visto.campos && visto.campos.converter, /\(G3 em A-02-01-02, com as 2 caixas sem código de lá\)/.test(visto.texto)], ['cxconv00001', CV, true], est + ': o quadro como era — ' + visto.texto);
+    }
+    P.fim('cxconv00001');
+    { const els = {}, v = (id) => (els[id] ? els[id].value : undefined);
+      global.document = { getElementById: (id) => (els[id] = els[id] || { value: '' }) }; global.MedidaCaixa = { preencher() {} };
+      P.preencher({ pecas: 4, pos: 'A-02-01-02', converter: CV }, 'C-01-01-01');
+      const r1 = [v('fNovaPos'), v('fNovaPecas'), v('fConvN')];
+      P.preencher({ pecas: 4, pos: 'A-02-01-02', converter: CV }, 'a-02-01-02');
+      assert.deepStrictEqual([r1, [v('fConvN'), v('fConvP')]], [['A-02-01-02', '4', undefined], ['2', '3']], 'as de lá vão pros campos das daqui só no quadro aberto LÁ (em outra posição, são de outras caixas)');
+      delete global.document; delete global.MedidaCaixa; }
     delete global.localStorage; delete global.api; }
 
   _fim = true;

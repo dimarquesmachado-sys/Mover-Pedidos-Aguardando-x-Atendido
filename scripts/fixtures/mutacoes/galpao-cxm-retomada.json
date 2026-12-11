@@ -305,6 +305,60 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "Pendente.chave(escolhido.sku, dono(escolhido).empresa)",
    "para": "Pendente.chave(atual.endereco.codigo + '|' + escolhido.sku, dono(escolhido).empresa)"
+  },
+  {
+   "nome": "h9 (#1247) o envio retomado em outra posição vai sem as de lá",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "let converter = pos === aqui ? null : Pendente.conversao(pedidoNova, pos);",
+   "para": "let converter = null;"
+  },
+  {
+   "nome": "h10 (#1247) o quadro aberto em outra posição põe as de lá nos campos das daqui",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Pendente.preencher(r.campos, cod)",
+   "para": "Pendente.preencher(r.campos)"
+  },
+  {
+   "nome": "k1 (#1247) a chave antiga não vira a nova",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "Number(x.em) >= lim; }).map(migrar);",
+   "para": "Number(x.em) >= lim; });"
+  },
+  {
+   "nome": "k2 (#1247) a chave nova vira outra ao ler de novo (sem a marca)",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "chave: o.chave, v: 2, mod: m,",
+   "para": "chave: o.chave, mod: m,"
+  },
+  {
+   "nome": "k3 (#1247) o converter guardado vale pra qualquer destino",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return c && c.converter && String(c.pos || '').toUpperCase() === String(pos || '').toUpperCase() ? c.converter : null;",
+   "para": "return c && c.converter ? c.converter : null;"
+  },
+  {
+   "nome": "k4 (#1247) as de lá vão pros campos das daqui",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (c.converter && (!aqui || String(c.pos || '').toUpperCase() === String(aqui).toUpperCase())) {",
+   "para": "if (c.converter) {"
+  },
+  {
+   "nome": "k5 (#1247) ainda gravando: o quadro não volta como era",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "else ao({ pedido: x.pedido, tipo: 'erro', campos: x.campos, texto: '⏳",
+   "para": "else ao({ pedido: x.pedido, tipo: 'erro', texto: '⏳"
+  },
+  {
+   "nome": "k6 (#1247) não deu pra conferir: o quadro não volta como era",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "ao({ pedido: x.pedido, tipo: 'erro', campos: x.campos, texto: '⚠️ o cadastro de antes (' + rot(x) + ') ficou sem resposta e não deu",
+   "para": "ao({ pedido: x.pedido, tipo: 'erro', texto: '⚠️ o cadastro de antes (' + rot(x) + ') ficou sem resposta e não deu"
+  },
+  {
+   "nome": "k7 (#1247) o rótulo não diz as de lá",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return x.rotulo + (cv ? ', com as ' + cv.caixas + ' caixas sem código de lá' : '');",
+   "para": "return x.rotulo;"
   }
  ]
 }
