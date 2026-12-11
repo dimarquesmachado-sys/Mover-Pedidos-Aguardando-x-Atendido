@@ -23,7 +23,7 @@ const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) =
 
 function montar(o) {
   o = o || {};
-  const els = new Map(), obs = { posse: [], api: [], recarregou: [], msgs: [], tudo: 0, focos: [] };
+  const els = new Map(), obs = { posse: [], api: [], recarregou: [], msgs: [], tudo: 0, focos: [], ultimos: [] };
   class El {
     constructor(id) { this.id = id; this.value = ''; this.hidden = false; this.textContent = ''; this.className = ''; this._h = ''; this.filhos = {}; }
     set innerHTML(h) {
@@ -49,6 +49,7 @@ function montar(o) {
     recarregar: async (t, vez, cod) => { obs.recarregou.push([t, vez, cod]); },
     umEnvio: async (fn) => fn(),
     carregarTudo: () => { obs.tudo++; },
+    mostrarUltimo: (l) => obs.ultimos.push(l),
   };
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx);
@@ -188,6 +189,46 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
     const h = INV.historicoHtml([l, { tipo: 'desfazer', sku: 'G7', quando: '2026-12-11T12:01:00.000Z', quem: 'lucas', celulas: [{ endereco: 'A-01-02-01', antes: 60, depois: 60 }], desfez: { id: 'x', tipo: 'etiquetar', quando: '2026-12-11T12:00:00.000Z' } }], { semProduto: true });
     assert.ok(h.includes('<span class="hi-tipo">🏷️ Etiquetou 5 caixas master · 📦 CXM-000010</span>') && h.includes('↩️ Desfez um etiquetar'), h);
     assert.deepStrictEqual([INV.fraseLancamento(l), INV.rotuloDesfazer(l)], ['🏷️ Etiquetou 5 caixa(s) master de G7 em A-01-02-01', '↩️ Desfazer\nEtiquetagem']); }
+
+  /* ═══ F — (v154) o "Sim" da contagem já etiqueta: aposContar, de dentro do envio da contagem, com o item que o servidor devolveu ═══ */
+  { let resp = null;
+    const t = montar({ atual: POS([G7]), api: () => resp });
+    const vai = (x, cod, vez) => t.E.aposContar(cod || 'A-01-02-01', x, vez == null ? 1 : vez);
+    for (const [x, nome] of [[Object.assign({}, G7, { lpn: ['CXM-000001'] }), 'já com código'], [Object.assign({}, G7, { master: false }), 'não é caixa master'], [Object.assign({}, G7, { qtd: 61 }), 'não fecha em caixas'],
+      [Object.assign({}, G7, { medida: null }), 'sem a 📏'], [Object.assign({}, G7, { qtd: 200, por_caixa: 2 }), 'mais de 99 caixas'], [{}, 'sem o item']]) assert.strictEqual(await vai(x), '', nome);
+    assert.deepStrictEqual([await vai(G7, 'A-01-02-01', 2), await vai(G7, 'A-09-09-09')], ['', ''], 'a tela mudou; outra posição');
+    t.ctx.atual = Object.assign(POS([G7]), { defeito: true }); assert.strictEqual(await vai(G7), '', 'área de defeito');
+    t.ctx.atual = null; assert.strictEqual(await vai(G7), '', 'sem a posição aberta');
+    assert.deepStrictEqual([t.obs.api, t.obs.posse], [[], []], 'nada a etiquetar: nada pedido');
+    t.ctx.atual = POS([G7]);
+    resp = Object.assign(new Error('A-01-02-01 está com Lucas'), { resposta: { ok: false, ocupada: [{ codigo: 'A-01-02-01', quem: 'Lucas' }] } });
+    assert.strictEqual(await vai(G7), ' · ⚠️ as caixas master NÃO ganharam etiqueta (A-01-02-01 está com Lucas) — toque em 🏷️ Etiquetar', 'o servidor disse não');
+    assert.deepStrictEqual([t.obs.api.length, t.obs.posse.length], [1, 0], 'pela api — sem a pergunta de tirar alguém da posição');
+    const [u, b] = t.obs.api[0];
+    assert.deepStrictEqual([u, b.codigo, b.quantas, b.conteudo, b.converter, b.produto, 'empresa' in b, /^et[a-z0-9]{8,}$/.test(b.pedido), t.obs.posse.length],
+      ['/localizacao-caixa-nova', 'A-01-02-01', 0, { sku: 'G7', pecas: 12, medida: M2 }, { caixas: 5, pecas: 12, medida: M2 }, { nome: 'Carrinho <3>', ean: '789', img: 'f.jpg', id: 9 }, false, true, 0],
+      'o pedido do 🏷️ Etiquetar — sem a pergunta de tirar alguém da posição');
+    resp = Object.assign(new Error('sem resposta do servidor'), { semRede: true });
+    assert.strictEqual(await vai(G7), ' · ⚠️ as etiquetas das caixas master: sem resposta do servidor — se o produto ainda disser "sem etiqueta", toque em 🏷️ Etiquetar', 'sem resposta: não dá pra saber');
+    resp = Object.assign(new Error('CXM-000010 (deste cadastro) ainda está sendo gravada'), { resposta: { ok: false, em_andamento: true } });
+    assert.strictEqual(await vai(G7), ' · ⚠️ as etiquetas das caixas master: CXM-000010 (deste cadastro) ainda está sendo gravada — se o produto ainda disser "sem etiqueta", toque em 🏷️ Etiquetar', 'ainda gravando: não dá pra saber');
+    assert.deepStrictEqual([t.obs.api.map((a) => a[1].pedido), t.obs.ultimos], [[b.pedido, b.pedido, b.pedido], []], 'o mesmo envio nas tentativas; o ↩️ Desfazer não muda');
+    /* o 🏷️ Etiquetar do card manda o MESMO envio: o que já tinha chegado não ganha outro código */
+    t.card(1); await t.E.acao('etq-abrir', 0); resp = { ok: true, nova: 'CXM-000010', novas: ['CXM-000010'], repetido: true };
+    await t.E.acao('etq-ok');
+    assert.strictEqual(t.obs.posse[0][1].pedido, b.pedido);
+    const L = { id: 'e1', tipo: 'etiquetar', sku: 'G7', qtd: 5 };
+    resp = { ok: true, nova: 'CXM-000040', novas: ['CXM-000040', 'CXM-000041', 'CXM-000042', 'CXM-000043', 'CXM-000044'], lancamento: L };
+    assert.strictEqual(await vai(G7), ' · 🏷️ 5 etiquetas (CXM-000040 a CXM-000044) na fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)');
+    const p1 = t.obs.api[t.obs.api.length - 1][1].pedido;
+    assert.deepStrictEqual([p1 !== b.pedido, t.obs.ultimos], [true, [L]], 'um envio novo; o ↩️ Desfazer fica o da etiquetagem (o da contagem o servidor esqueceu)');
+    resp = { ok: true, nova: 'CXM-000050', novas: ['CXM-000050'], fila_erro: 'CXM-000050: disco' };
+    const um = Object.assign({}, G7, { qtd: 12 });
+    assert.strictEqual(await vai(um), ' · 🏷️ 1 etiqueta (CXM-000050) — ⚠️ etiqueta que NÃO entrou na fila do notebook (CXM-000050: disco): avise o admin');
+    assert.deepStrictEqual([t.obs.api[t.obs.api.length - 1][1].pedido !== p1, t.obs.ultimos.length], [true, 1], 'depois de dar certo, outro envio; sem o lançamento na resposta, o ↩️ fica');
+    resp = { ok: true, nova: 'CXM-000060', novas: ['CXM-000060'] };
+    await vai(Object.assign({}, um, { empresa: 'good', empresa_nome: 'GOOD' }));
+    assert.strictEqual(t.obs.api[t.obs.api.length - 1][1].empresa, 'good', 'a da vizinha: na dona'); }
 
   /* ═══ E — a tela ═══ */
   { const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));

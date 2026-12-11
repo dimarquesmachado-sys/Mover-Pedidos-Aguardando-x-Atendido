@@ -200,7 +200,7 @@ export default [
     // o um envio por vez, a dona, o inventário e a 📏); `module` só no Node (os testes)
     files: [ETIQUETAR_GALPAO],
     languageOptions: { globals: { atual: "readonly", vezTela: "readonly", esc: "readonly", msg: "readonly", api: "readonly", apiComPosse: "readonly", recarregar: "readonly",
-      umEnvio: "readonly", carregarTudo: "readonly", INV: "readonly", MedidaCaixa: "readonly", module: "readonly" } }
+      umEnvio: "readonly", carregarTudo: "readonly", INV: "readonly", MedidaCaixa: "readonly", mostrarUltimo: "readonly", module: "readonly" } }
   },
   { // e a tela que injeta ele chama o Etiquetar (a linha do produto e o clique "etq-…")
     files: ["lib/checkout/painel/localizacao.html"],

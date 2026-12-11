@@ -1,0 +1,106 @@
+{
+ "origem": "11/12 (WMS v154) — o \"Sim\" da contagem já etiqueta as caixas master: Etiquetar.aposContar, chamado do ✏️ lançar e da ✏️ Contagem Total do 📍 Mapeamento",
+ "_nota": "etiquetar-caixas-galpao.js › aposContar; localizacao.html › definir e gravarContei",
+ "testes": [
+  "scripts/teste-galpao-etiquetar.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "(v154) a com código também",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (!semEtiqueta(x) || !pronta(x) || vez",
+   "para": "if (!pronta(x) || vez"
+  },
+  {
+   "nome": "(v154) a que não está pronta também",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (!semEtiqueta(x) || !pronta(x) || vez",
+   "para": "if (!semEtiqueta(x) || vez"
+  },
+  {
+   "nome": "(v154) a tela que mudou também",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "!pronta(x) || vez !== vezTela || !atual",
+   "para": "!pronta(x) || !atual"
+  },
+  {
+   "nome": "(v154) a área de defeito também",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "|| !atual || atual.defeito || atual.endereco.codigo !== cod) return '';",
+   "para": "|| !atual || atual.endereco.codigo !== cod) return '';"
+  },
+  {
+   "nome": "(v154) outra posição também",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "|| atual.defeito || atual.endereco.codigo !== cod) return '';",
+   "para": "|| atual.defeito) return '';"
+  },
+  {
+   "nome": "(v154) pergunta de tirar alguém",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var j = await api('/localizacao-caixa-nova', corpoDe(cod, x, n, p, x.medida, pedido));",
+   "para": "var j = await apiComPosse('/localizacao-caixa-nova', corpoDe(cod, x, n, p, x.medida, pedido));"
+  },
+  {
+   "nome": "(v154) outro envio a cada tentativa",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "p = Number(x.por_caixa), k = chave(cod, x), pedido = pedidos[k] || (pedidos[k] = novoPedido());",
+   "para": "p = Number(x.por_caixa), k = chave(cod, x), pedido = novoPedido();"
+  },
+  {
+   "nome": "(v154) o mesmo envio depois de dar certo",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "\n      delete pedidos[k];\n      if (j.lancamento)",
+   "para": "\n      if (j.lancamento)"
+  },
+  {
+   "nome": "(v154) o desfazer fica o da contagem",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (j.lancamento) mostrarUltimo(j.lancamento);",
+   "para": ""
+  },
+  {
+   "nome": "(v154) ainda gravando vira não",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "e.resposta.ok === false && !e.resposta.em_andamento);",
+   "para": "e.resposta.ok === false);"
+  },
+  {
+   "nome": "(v154) sem resposta vira não",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
+   "para": "var sabe = true;"
+  },
+  {
+   "nome": "(v154) a fora da fila some",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "return ' · 🏷️ ' + faixa(j) + (j.fila_erro ?",
+   "para": "return ' · 🏷️ ' + faixa(j) + (false ?"
+  },
+  {
+   "nome": "(v154) o lançar não etiqueta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(master && qtd > 0 ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(produto)), vez) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(v154) a Contagem Total não etiqueta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(v154) etiqueta antes do lancou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "+ lancou(j) + (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : ''), vez, cod);",
+   "para": "+ (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '') + lancou(j), vez, cod);"
+  },
+  {
+   "nome": "(v154) só se não estiver pronta",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "if (!semEtiqueta(x) || !pronta(x) || vez",
+   "para": "if (!semEtiqueta(x) || pronta(x) || vez"
+  }
+ ]
+}
