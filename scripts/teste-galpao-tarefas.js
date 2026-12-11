@@ -85,16 +85,46 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* as do sistema: a que está na lista de agora; a que sumiu (feita) não */
   r = T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'bia', sistema: SIS });
   assert.deepStrictEqual([r.ok, r.tarefa.estado, T.listar({ quem: 'ana', sistema: SIS }).tarefas.find((t) => t.id === 'sis:rc:A-01-01-02|P2').estado], [true, 'minha', 'de_outro']);
-  assert.deepStrictEqual([T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: SIS }).st, T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: [] }).st], [409, 404]);
-  /* a pega da do sistema que sumiu sai junto com a próxima pega */
-  T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1) });
-  assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).pegas), ['sis:mp:A-01-02-02'], 'a pega da que sumiu (feita) foi limpa');
+  const FONTES = ['rc', 'mp', 'sm'], pegas = () => Object.keys(JSON.parse(fs.readFileSync(ARQ, 'utf8')).pegas).sort();
+  assert.deepStrictEqual([T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: SIS }).st, T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: [], fontes: FONTES }).st], [409, 404]);
+  /* (Codex #1232) a que não está na lista porque a fonte dela NÃO carregou: não sei — nunca "já foi feita" */
+  for (const f of [['mp', 'sm'], undefined]) {
+    r = T.pegar({ id: 'sis:rc:A-01-01-02|P2', quem: 'ana', sistema: [], fontes: f });
+    assert.deepStrictEqual([r.st, r.erro], [503, 'não consegui ler agora as tarefas do sistema — nada foi mudado, tente de novo'], JSON.stringify(f));
+  }
+  /* a pega da do sistema que sumiu sai junto com a próxima pega — só se a fonte dela carregou (a fonte que não leu não diz que a
+     tarefa foi feita: a pega fica) */
+  T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1), fontes: ['mp', 'sm'] });
+  assert.deepStrictEqual(pegas(), ['sis:mp:A-01-02-02', 'sis:rc:A-01-01-02|P2'], 'o recontar não carregou: a pega dele fica');
+  T.soltar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS, fontes: FONTES });
+  T.pegar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS.slice(1), fontes: FONTES });
+  assert.deepStrictEqual(pegas(), ['sis:mp:A-01-02-02'], 'a pega da que sumiu (feita) foi limpa');
   /* soltar */
   assert.deepStrictEqual([T.soltar({ id: a2.id, quem: 'ana' }).st, T.soltar({ id: a2.id, quem: 'ana' }).erro], [403, 'essa tarefa está com Lucas — só ele (ou o admin) solta']);
   r = T.soltar({ id: a2.id, quem: 'chefe', admin: true });
   assert.deepStrictEqual([r.ok, r.tarefa.estado, 'para' in JSON.parse(fs.readFileSync(ARQ, 'utf8')).tarefas[a2.id]], [true, 'livre', false], 'o admin solta: volta pra todos');
   assert.deepStrictEqual([T.soltar({ id: a1.id, quem: 'ana' }).ok, T.soltar({ id: 'sis:mp:A-01-02-02', quem: 'bia', sistema: SIS }).ok], [true, true], 'a livre: ok; a do sistema: solta');
   assert.strictEqual(T.listar({ quem: 'ana', sistema: SIS }).tarefas.find((t) => t.id === 'sis:mp:A-01-02-02').estado, 'livre');
+  /* (Codex #1232) a do sistema que VOLTA depois de feita volta livre: a pega de antes de ela nascer de novo não vale */
+  { let r3 = Date.parse('2026-12-11T12:00:00Z'); const T3 = GT.criar({ arquivo: path.join(tmp, 'volta.json'), agora: () => r3 });
+    const rc1 = { id: 'sis:rc:A-01-01-01|P1', prioridade: 'amarela', titulo: 'Recontar P1', criada_em: '2026-12-11T11:00:00.000Z' };
+    const mp1 = { id: 'sis:mp:A-01-02-01', prioridade: 'verde', titulo: 'Responder em A-01-02-01', criada_em: '2026-12-11T10:00:00.000Z' };
+    const pg3 = () => JSON.parse(fs.readFileSync(path.join(tmp, 'volta.json'), 'utf8')).pegas;
+    assert.ok(T3.pegar({ id: rc1.id, quem: 'ana', sistema: [rc1, mp1], fontes: FONTES }).ok && T3.pegar({ id: mp1.id, quem: 'ana', sistema: [rc1, mp1], fontes: FONTES }).ok);
+    r3 += 3600000;   /* a Ana recontou (a tarefa sumiu); a separação marcou de novo às 12:30 — é outra vez */
+    const rc2 = Object.assign({}, rc1, { criada_em: '2026-12-11T12:30:00.000Z' });
+    /* a caixa master: ela respondeu a mais velha, mas sobrou produto contado ANTES de ela pegar — a mesma vez, segue dela */
+    const mp2 = Object.assign({}, mp1, { criada_em: '2026-12-11T11:30:00.000Z' });
+    const ver = (q) => T3.listar({ quem: q, sistema: [rc2, mp2] }).tarefas.map((t) => [t.id, t.estado]);
+    assert.deepStrictEqual([ver('bia'), ver('ana')], [[[rc1.id, 'livre'], [mp1.id, 'de_outro']], [[rc1.id, 'livre'], [mp1.id, 'minha']]], 'o recontar de novo: livre pra todos; a caixa da mesma vez: da Ana');
+    assert.deepStrictEqual([T3.soltar({ id: rc1.id, quem: 'carlos', sistema: [rc2, mp2], fontes: FONTES }).ok, T3.pegar({ id: mp1.id, quem: 'bia', sistema: [rc2, mp2], fontes: FONTES }).st], [true, 409], 'a pega velha não segura ninguém; a da mesma vez, sim');
+    r = T3.pegar({ id: rc1.id, quem: 'bia', sistema: [rc2, mp2], fontes: FONTES });
+    assert.deepStrictEqual([r.ok, r.tarefa.estado, pg3()[rc1.id].quem], [true, 'minha', 'bia'], 'a Bia pega a vez nova (sem o 409 da pega velha)');
+    /* a pega velha de uma que voltou sai na próxima pega (a da mesma vez fica) */
+    r3 += 60000; const mp3 = Object.assign({}, mp1, { criada_em: '2026-12-11T13:00:30.000Z' });
+    T3.soltar({ id: rc1.id, quem: 'bia', sistema: [rc2, mp2], fontes: FONTES });
+    T3.pegar({ id: rc1.id, quem: 'bia', sistema: [rc2, mp3], fontes: FONTES });
+    assert.deepStrictEqual(Object.keys(pg3()), [rc1.id], 'a pega da caixa de antes (a tarefa voltou depois) saiu'); }
   /* feito */
   assert.deepStrictEqual([T.feito({ id: 'sis:rc:A-01-01-02|P2', quem: 'bia' }).st, T.feito({ id: a3.id, quem: 'bia' }).st, T.feito({ id: a3.id }).st], [400, 409, 401]);
   r = T.feito({ id: a4.id, quem: 'bia' });
@@ -200,9 +230,13 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(x.c.tarefas.filter((t) => t.origem === 'sistema').map((t) => t.id), ['sis:mp:A-01-02-01', 'sis:sm:A-01-02-01'], 'a área de defeito fica fora');
   defeitos = new Set(['A-01-02-02']);
   /* a fonte que não lê: o aviso (e as outras continuam) */
-  { const bom = fs.readFileSync(SEPF, 'utf8'); fs.writeFileSync(SEPF, '{ quebrado');
+  { assert.strictEqual((await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rc:A-01-01-01|P1' }, 'ana')).st, 200);
+    const bom = fs.readFileSync(SEPF, 'utf8'); fs.writeFileSync(SEPF, '{ quebrado');
     x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
     assert.deepStrictEqual([x.st, x.c.avisos, x.c.tarefas.filter((t) => t.origem === 'sistema').length], [200, ['as posições pra recontar não carregaram: não consegui ler as listas de separação — nada foi mudado'], 3], 'as listas ilegíveis: o aviso');
+    /* (Codex #1232) pegar outra com o recontar sem ler: a pega da Ana no recontar fica; e o recontar responde "não sei" (503) */
+    assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:A-01-02-01' }, 'bia')).st, (await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rc:A-01-01-01|P1' }, 'bia')).st,
+      Object.keys(JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8')).pegas).sort()], [200, 503, ['sis:mp:A-01-02-01', 'sis:rc:A-01-01-01|P1']], 'a fonte que não leu não apaga a pega');
     fs.writeFileSync(SEPF, bom);
     const EF = path.join(dirE, 'galpao-estoque.json'), bomE = fs.readFileSync(EF, 'utf8'); fs.writeFileSync(EF, '{ quebrado');
     x = await pedir('GET', '/emp/galpao-tarefas', null, 'ana');
@@ -228,7 +262,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-pegar', { id: idU }, 'bia')).st, (await pedir('POST', '/emp/galpao-tarefas-soltar', { id: idU }, 'bia')).st], [409, 403], 'a de outro');
   x = await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:A-01-02-01' }, 'bia');
   assert.deepStrictEqual([x.st, x.c.tarefa.estado], [200, 'minha'], 'a do sistema: a rota monta a lista de agora');
-  assert.strictEqual((await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:B-99' }, 'bia')).st, 404, 'a do sistema que não existe mais');
+  assert.deepStrictEqual([(await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:mp:B-99' }, 'bia')).st, (await pedir('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rc:B-99|X' }, 'bia')).st], [404, 404], 'a do sistema que não existe mais (as fontes leram: "já foi feita", não 503)');
   assert.strictEqual((await pedir('POST', '/emp/galpao-tarefas-soltar', { id: 'sis:mp:A-01-02-01' }, 'bia')).st, 200);
   /* o admin solta a de outro pela rota (e ela volta pra quem era) */
   x = await pedir('POST', '/emp/galpao-tarefas-soltar', { id: idU }, 'chefe');

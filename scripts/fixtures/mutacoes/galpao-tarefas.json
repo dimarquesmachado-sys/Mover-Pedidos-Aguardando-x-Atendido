@@ -101,14 +101,14 @@
   {
    "nome": "(8a) a pega velha do sistema fica",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "for (const k of Object.keys(d.pegas)) if (!vivas.has(k)) delete d.pegas[k];",
+   "de": "        if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0) delete d.pegas[k];\n",
    "para": ""
   },
   {
    "nome": "(8a) a do sistema que sumiu pega",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "return t ? { t, sis: true } : { erro:",
-   "para": "return t || true ? { t: t || { id }, sis: true } : { erro:"
+   "de": "      if (t) return { t, sis: true };\n      if (!(Array.isArray(fontes)",
+   "para": "      return { t: t || doSistema({ id, prioridade: 'verde', titulo: id }), sis: true };\n      if (!(Array.isArray(fontes)"
   },
   {
    "nome": "(8a) qualquer um solta",
@@ -215,8 +215,8 @@
   {
    "nome": "(8a) a área de defeito no recontar",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "    else for (const x of rc.itens) {\n      if (defeito(x.endereco)) continue;",
-   "para": "    else for (const x of rc.itens) {"
+   "de": "      for (const x of rc.itens) {\n        if (defeito(x.endereco)) continue;",
+   "para": "      for (const x of rc.itens) {"
   },
   {
    "nome": "(8a) a área de defeito na caixa master",
@@ -275,8 +275,8 @@
   {
    "nome": "(8a) a do sistema sem a lista na pega",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "sistema: String(body.id || '').indexOf('sis:') === 0 ? sistema().itens : null }));\n    if (p === ROTAS[3])",
-   "para": "sistema: null }));\n    if (p === ROTAS[3])"
+   "de": "const s = String(body.id || '').indexOf('sis:') === 0 ? sistema() : { itens: null, fontes: null };",
+   "para": "const s = { itens: null, fontes: null };"
   },
   {
    "nome": "(8a) o admin não solta pela rota",
@@ -371,8 +371,8 @@
   {
    "nome": "(8a) o bipe errado fica no campo",
    "arquivo": "lib/checkout/painel/painel-tarefas.js",
-   "de": "if(i){ i.value = ''; i.focus(); }",
-   "para": "if(i){ i.focus(); }"
+   "de": "const j = document.getElementById('tfBipe'); if(j){ j.value = ''; j.focus(); }",
+   "para": "const j = document.getElementById('tfBipe'); if(j){ j.focus(); }"
   },
   {
    "nome": "(8a) o clique duplo manda duas vezes",
@@ -427,6 +427,96 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "let c = ''; try { c = decodeURIComponent(pos).trim(); } catch (e) { c = ''; }",
    "para": "let c = decodeURIComponent(pos).trim();"
+  },
+  {
+   "nome": "(#1232) a pega velha vale na vez nova",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    return nasceu > 0 && !(Date.parse(p.em || '') >= nasceu) ? null : p;",
+   "para": "    return p;"
+  },
+  {
+   "nome": "(#1232) a fila com a pega velha",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (t) fila.push(comEstado(t, pegaDoSistema(d, t), quem));",
+   "para": "if (t) fila.push(comEstado(t, d.pegas[t.id] || null, quem));"
+  },
+  {
+   "nome": "(#1232) o pegar com a pega velha",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    const atual = a.sis ? pegaDoSistema(d, a.t) : a.t.pegou;\n    if (atual && !igual(atual.quem, quem)) return",
+   "para": "    const atual = a.sis ? d.pegas[a.t.id] : a.t.pegou;\n    if (atual && !igual(atual.quem, quem)) return"
+  },
+  {
+   "nome": "(#1232) o soltar com a pega velha",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    const atual = a.sis ? pegaDoSistema(d, a.t) : a.t.pegou;\n    if (!atual) return",
+   "para": "    const atual = a.sis ? d.pegas[a.t.id] : a.t.pegou;\n    if (!atual) return"
+  },
+  {
+   "nome": "(#1232) a fonte que não leu apaga a pega",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0) delete",
+   "para": "if (v ? !pegaDoSistema(d, v) : true) delete"
+  },
+  {
+   "nome": "(#1232) a pega velha da que voltou fica",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0) delete",
+   "para": "if (v ? false : fontes.indexOf(tipoSis(k)) >= 0) delete"
+  },
+  {
+   "nome": "(#1232) a fonte que não leu diz \"já foi feita\"",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "      if (!(Array.isArray(fontes) && fontes.indexOf(tipoSis(id)) >= 0)) return { erro: { ok: false, st: 503,",
+   "para": "      if (false) return { erro: { ok: false, st: 503,"
+  },
+  {
+   "nome": "(#1232) o recontar não diz que carregou",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "      fontes.push('rc');\n",
+   "para": ""
+  },
+  {
+   "nome": "(#1232) a caixa master não diz que carregou",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "      fontes.push(tipo);\n",
+   "para": ""
+  },
+  {
+   "nome": "(#1232) a rota pega sem as fontes",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "tarefas().pegar({ id: body.id, quem, sistema: s.itens, fontes: s.fontes })",
+   "para": "tarefas().pegar({ id: body.id, quem, sistema: s.itens, fontes: ['rc', 'mp', 'sm'] })"
+  },
+  {
+   "nome": "(#1232) a atualização apaga o formulário",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "  Object.keys(rascunho).forEach(function(k){ const e = document.getElementById(k); if(e) e.value = rascunho[k]; });\n",
+   "para": ""
+  },
+  {
+   "nome": "(#1232) a atualização apaga o bipe",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(i){ if(bipeDe === _tfBipando) i.value = bipeV; i.focus(); }",
+   "para": "if(i){ i.focus(); }"
+  },
+  {
+   "nome": "(#1232) o bipe de outra tarefa vem junto",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(i){ if(bipeDe === _tfBipando) i.value = bipeV; i.focus(); }",
+   "para": "if(i){ i.value = bipeV; i.focus(); }"
+  },
+  {
+   "nome": "(#1232) o erro limpa o campo velho",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "const j = document.getElementById('tfBipe'); if(j){ j.value = ''; j.focus(); }",
+   "para": "if(i){ i.value = ''; i.focus(); }"
+  },
+  {
+   "nome": "(#1232) o levou até agora",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "' · levou ' + _tfDur(Math.round((fim - ini) / 60000))",
+   "para": "' · levou ' + _tfHa(t.criada_em).replace('há ', '')"
   }
  ]
 }

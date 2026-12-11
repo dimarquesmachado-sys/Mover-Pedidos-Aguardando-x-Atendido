@@ -130,6 +130,19 @@ const LISTA = { ok: true, novas: 2, admin: false, avisos: [], tarefas: [
   n.o.post = (u) => (/feito/.test(u) ? { ok: false, erro: 'a posição bipada (A-01-01-01) não é a da tarefa (A-02-01-01) — nada foi marcado' } : null);
   await n.f._tfFeito('Tp');
   assert.deepStrictEqual([n.obs.posts.slice(-1)[0], n.el('tfMsg').textContent, n.el('tfBipe').value, n.el('tfBipe').focos >= 1], [['/emp/galpao-tarefas-feito', { id: 'Tp', bipe: 'A-01-01-01' }], '⚠️ a posição bipada (A-01-01-01) não é a da tarefa (A-02-01-01) — nada foi marcado', '', true]);
+  /* (Codex #1232) a atualização de minuto em minuto não apaga o bipe que está sendo digitado; o de outra tarefa não vem junto */
+  n.o.post = null; n.el('tfBipe').value = 'A-02-0';
+  await n.f._tfCarregar();
+  assert.deepStrictEqual([n.el('tfBipe').value, n.el('tfBipe').focos], ['A-02-0', 1], 'a atualização: o bipe fica (e o foco nele)');
+  n.f._tfBipar('Tu'); assert.strictEqual(n.el('tfBipe').value, '', 'o bipe de outra tarefa não vem junto');
+  n.f._tfBipar('Tp'); assert.strictEqual(n.el('tfBipe').value, '');
+  /* o erro com a lista redesenhada durante a espera: limpa o campo de AGORA */
+  { let solta; n.o.seguraPost = new Promise((ok2) => { solta = ok2; });
+    n.el('tfBipe').value = 'A-09-09-09'; n.o.post = (u) => (/feito/.test(u) ? { ok: false, erro: 'x' } : null);
+    const p = n.f._tfFeito('Tp'); await folga(); await n.f._tfCarregar();
+    assert.strictEqual(n.el('tfBipe').value, 'A-09-09-09', 'redesenhou na espera: o bipe veio junto');
+    solta(); await p; n.o.seguraPost = null;
+    assert.deepStrictEqual([n.el('tfBipe').value, n.el('tfMsg').textContent], ['', '⚠️ x'], 'o erro limpa o campo de agora'); }
   n.o.post = null; n.el('tfBipe').value = 'LOC-123';
   await n.f._tfFeito('Tp'); await folga();
   assert.deepStrictEqual([n.obs.posts.slice(-1)[0], n.obs.toasts.slice(-1)[0], n.el('tfCorpo').innerHTML.includes('id="tfBipe"')], [['/emp/galpao-tarefas-feito', { id: 'Tp', bipe: 'LOC-123' }], ['✅ tarefa feita', 2500], false]);
@@ -163,12 +176,18 @@ const LISTA = { ok: true, novas: 2, admin: false, avisos: [], tarefas: [
   assert.strictEqual(n.bt.innerHTML, '📋 Tarefas<span class="tf-n">4</span>', 'o visto que deu certo: o sinal apaga');
 
   /* ═══ E — o admin ═══ */
-  const ADM = Object.assign({}, LISTA, { admin: true, feitas: [T('Tf', 'verde', null, { feita: { quem: 'bia', em: new Date(Date.now() - 600000).toISOString() } }), T('Tc', 'verde', null, { cancelada: { quem: 'chefe', em: new Date().toISOString() } })] });
+  const ADM = Object.assign({}, LISTA, { admin: true, feitas: [T('Tf', 'verde', null, { criada_em: new Date(Date.now() - 2100000).toISOString(), feita: { quem: 'bia', em: new Date(Date.now() - 600000).toISOString() } }), T('Tc', 'verde', null, { cancelada: { quem: 'chefe', em: new Date().toISOString() } })] });
   n = montar({ get: ADM }); await folga(); await n.f.abrirTarefas();
   h = n.el('tfCorpo').innerHTML;
   assert.ok(h.includes('onclick="_tfNova()">+ Nova tarefa</button>') && h.includes("_tfAcao('cancelar','Tm')") && !h.includes("_tfAcao('cancelar','sis:") && h.includes("_tfAcao('soltar','To')") && h.includes('✅ Ver as feitas (7 dias)'), 'o admin: criar, cancelar (não a do sistema), soltar a de outro');
   await n.f._tfNova(); await n.f._tfNova();
   assert.deepStrictEqual([n.obs.gets.filter((u) => u === '/emp/operadores').length, n.el('tfCorpo').innerHTML.includes('<option value="Lucas">Lucas</option>'), n.el('tfTitulo').focos], [1, true, 1], 'os nomes do login (uma consulta só)');
+  /* (Codex #1232) o que o admin está escrevendo sobrevive à atualização da lista */
+  const CAMPOS = ['tfTitulo', 'tfPrio', 'tfPara', 'tfPos', 'tfSku'];
+  CAMPOS.forEach((k, i) => { n.el(k).value = ['descer', 'vermelha', 'Lucas', 'A-0', 'P'][i]; });
+  await n.f._tfCarregar();
+  assert.deepStrictEqual(CAMPOS.map((k) => n.el(k).value), ['descer', 'vermelha', 'Lucas', 'A-0', 'P'], 'a atualização não apaga o formulário');
+  CAMPOS.forEach((k) => { n.el(k).value = ''; });
   await n.f._tfCriar();
   assert.deepStrictEqual([n.el('tfMsg').textContent, n.obs.posts.filter((p) => /criar/.test(p[0])).length], ['⚠️ escreva o que é pra fazer', 0]);
   n.el('tfTitulo').value = ' juntar '; n.el('tfPrio').value = 'vermelha'; n.el('tfPos').value = 'A-08-05-01'; n.el('tfSku').value = 'P1'; n.el('tfPara').value = 'Lucas';
@@ -184,7 +203,7 @@ const LISTA = { ok: true, novas: 2, admin: false, avisos: [], tarefas: [
   assert.deepStrictEqual(n.obs.posts.slice(-1)[0], ['/emp/galpao-tarefas-cancelar', { id: 'Tm' }]);
   n.obs.gets.length = 0; await n.f._tfVerFeitas(); await folga();
   h = n.el('tfCorpo').innerHTML;
-  assert.ok(n.obs.gets.includes('/emp/galpao-tarefas?feitas=1') && h.includes('✅ tarefa Tf') && h.includes('feita por bia há 10 min') && h.includes('🗑️ tarefa Tc') && h.includes('cancelada por chefe') && h.includes('Esconder as feitas'), h);
+  assert.ok(n.obs.gets.includes('/emp/galpao-tarefas?feitas=1') && h.includes('✅ tarefa Tf') && h.includes('feita por bia há 10 min · levou 25 min') && h.includes('🗑️ tarefa Tc') && h.includes('cancelada por chefe') && h.includes('Esconder as feitas'), h);
 
   /* ═══ F — de minuto em minuto, com a página à vista ═══ */
   n = montar({ get: LISTA }); await folga();
