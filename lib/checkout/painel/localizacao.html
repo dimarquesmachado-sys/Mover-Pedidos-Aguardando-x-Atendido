@@ -1464,13 +1464,13 @@ function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (t
    escolhido; a pessoa diz as peças dentro dela, a medida e a posição (esta, se aqui não tem o produto SEM código — as duas não se
    misturam numa posição: aí ela bipa onde a caixa fica). O servidor dá o código (CXM-…) e a etiqueta vai pra fila 🖨️ do notebook
    (🏷️ Endereços › 📦 Caixas master). Mais do que o Bling: pergunta antes, como o lançar */
-let pedidoNova = '', chaveNova = '';   /* (Codex #1225) o envio deste quadro: o mesmo nas tentativas — a resposta que se perdeu na rede não vira outra caixa; (Codex, revisão de 11/12) e guardado no aparelho: fechar e abrir o quadro não vira outro (cadastro-pendente-galpao.js) */
+let pedidoNova = '', chaveNova = '', formNova = 0;   /* (Codex #1225) o envio deste quadro: o mesmo nas tentativas — a resposta que se perdeu na rede não vira outra caixa; (Codex, revisão de 11/12) e guardado no aparelho: fechar e abrir o quadro não vira outro (cadastro-pendente-galpao.js) */
 let convNova = null;   /* (v151) o quadro abriu com as caixas master sem código daqui: { qtd } (as peças delas, como a tela viu) */
 let comCodNova = false;   /* (v151) o quadro abriu pelo lançar recusado: o servidor disse que aqui é contado pelas caixas com código */
 function abrirCaixaNova(pre){   /* (v151: `pre` — o lançar recusado porque aqui é contado pelas caixas com código: { pecas, medida, quantas }) */
   if (!escolhido || !atual) return;
-  const chA = chaveNova = Pendente.chave(atual.endereco.codigo, escolhido.sku, dono(escolhido).empresa); pedidoNova = Pendente.abrir(chA, (r) => { if (chaveNova !== chA || !$('msgNova')) return; pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos) Pendente.preencher(r.campos); });   /* (Codex, revisão de 11/12: o envio sem resposta desta caixa — o mesmo, e conferido antes) */
   const p = escolhido, cod = atual.endereco.codigo;
+  const chA = chaveNova = Pendente.chave(escolhido.sku, dono(escolhido).empresa), fA = ++formNova; pedidoNova = Pendente.abrir(chA, (r) => { if (formNova !== fA || !$('msgNova')) return;   /* (Codex #1247: a resposta é DESTA abertura do quadro — a chave é do produto, igual em duas posições; o contador não) */ pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos) Pendente.preencher(r.campos, cod); });   /* (Codex, revisão de 11/12: o envio sem resposta desta caixa — o mesmo, e conferido antes; Codex #1247: o quadro como era) */
   const ja = atual.itens.find((x) => mesmoDono(x, p) && x.sku.toUpperCase() === String(p.sku || '').toUpperCase());   /* (o deste produto, desta dona, aqui) */
   const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;
   /* 11/12 (v151) — aqui tem o produto em CAIXA MASTER sem código: elas ganham código junto (o dono: "toda caixa master na verdade tinha q
@@ -1512,7 +1512,7 @@ async function cadastrarCaixaNova(){
   if (!/^\d{1,2}$/.test(qv) || Number(qv) < 1 || Number(qv) > 50) { msg('msgNova', '⚠️ quantas caixas assim? (de 1 a 50)', 'erro'); $('fNovaQtd').focus(); return; }
   const quantas = Number(qv);
   /* (v151) as caixas master sem código daqui ganham código junto (só aqui: em outra posição, elas ficam como estão) */
-  let converter = null;
+  let converter = pos === aqui ? null : Pendente.conversao(pedidoNova, pos);   /* (Codex #1247: o envio retomado em OUTRA posição leva as de lá como era — senão a conta dos códigos reservados não fecha) */
   if (convNova && pos === aqui) {
     const n = String($('fConvN').value || '').trim(), pc = String($('fConvP').value || '').trim();
     if (!/^\d{1,2}$/.test(n) || Number(n) < 1 || !/^\d{1,4}$/.test(pc) || Number(pc) < 2) { msg('msgNova', '⚠️ as caixas que já estão aqui: quantas, e quantas peças em cada', 'erro'); $('fConvN').focus(); return; }

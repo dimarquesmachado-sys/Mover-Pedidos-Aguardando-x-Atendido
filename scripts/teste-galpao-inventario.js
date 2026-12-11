@@ -1439,8 +1439,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       return c === 'A-02-01-02' ? { ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, defeito: defeitoDe(c), itens: [{ sku: 'DISCO-115', qtd: 6, fila: {}, master: true, por_caixa: 3 }] }
         : c === 'C-01-01-01' ? { ok: true, endereco: { codigo: c, tipo: 'palete', nivel: 1, apto: 1 }, defeito: defeitoDe(c), itens: [{ sku: 'PREGO-S', qtd: 5, fila: {}, master: false }] }   /* (v151: as soltas, sem caixa master) */
         : { ok: true, endereco: { codigo: c, tipo: 'palete', nivel: 1, apto: 1 }, defeito: defeitoDe(c), itens: [] }; };
-    let saldo = 100, respNova = null;
+    let saldo = 100, respNova = null, respPed = null;
     const t = montar({ rotas: { '/localizacao-ver': verV, '/localizacao-definir': () => ({ ok: true, bling: { ok: true, localizacao: 'x' } }),
+      '/localizacao-caixa-pedido': (p) => (respPed ? respPed(p) : { ok: false, erro: 'sem rota /localizacao-caixa-pedido' }),
       '/localizacao-caixa-nova': (p) => (respNova ? respNova(p) : { ok: true, nova: 'CXM-000051', item: { qtd: 12 }, caixa: { codigo: 'CXM-000051', endereco: p.corpo.codigo }, bling: { ok: true, localizacao: 'x' } }),
       '/localizacao-saldo': () => ({ ok: true, geral: { saldo } }),
       '/localizacao-produto': () => ({ ok: true, locais: [{ endereco: 'A-02-01-02', qtd: 6 }, { endereco: 'Z-01-01-01', qtd: 50, defeito: true }] }) }, perguntas: 'manual' }); await folga();
@@ -1532,16 +1533,41 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       t.clicar({ acao: 'cxnova-ok' }); await folga();
       assert.strictEqual(novas().slice(-1)[0].pedido, semFila, 'Cadastrar: o mesmo envio (não vira outra caixa)');
       const nC = consultas().length; await abreQuadro();
-      assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)'); }
+      assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)');
+      /* (Codex #1244) o quadro aberto na C-01-01-01 manda a caixa pra A-02-01-02 (o destino bipado) e a resposta se perde: abrir o produto
+         na A-02-01-02 (o destino) acha o envio — o MESMO, perguntando antes (a chave é o produto, não a posição aberta) */
+      t.clicar({ acao: 'abrir', end: 'C-01-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
+      await abreQuadro();
+      respNova = () => { throw new Error('a rede caiu'); };
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const pB = novas().slice(-1)[0];
+      assert.deepStrictEqual([pB.codigo, vm.runInContext('atual && atual.endereco.codigo', t.caixa)], ['A-02-01-02', 'C-01-01-01'], 'aberto na C, a caixa vai pra A-02-01-02');
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+      await abreQuadro();
+      assert.ok(consultas().some((u) => u.endsWith('?pedido=' + pB.pedido)), 'aberto no destino: pergunta pelo envio de antes');
+      respNova = (p) => ({ ok: true, nova: 'CXM-000058', repetido: true, caixa: { codigo: 'CXM-000058', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.strictEqual(novas().slice(-1)[0].pedido, pB.pedido, 'o MESMO envio — não vira outra caixa'); }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
     { const modTela = /const MOD = '([^']*)'/.exec(BLOCOS.find((x) => x.includes("const MOD = '")))[1];
       /* (Codex #1244) o desta tela (o `mod` dela) é conferido; o da outra tela do mesmo endereço, não (nem consultado) */
-      const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'A-02-01-02|LIXA-80|', mod: modTela, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() },
-        { pedido: 'cxoutra0001', chave: 'A-02-01-02|LIXA-80|', mod: '/outra-empresa', rotulo: 'LIXA-80 (outra tela)', em: Date.now() }]);
+      const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'LIXA-80|', mod: modTela, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() },
+        { pedido: 'cxoutra0001', chave: 'LIXA-80|', mod: '/outra-empresa', rotulo: 'LIXA-80 (outra tela)', em: Date.now() }]);
       const pedidos2 = [];
       const t2 = montar({ guardado: { cxm_pendentes: pend }, rotas: { '/localizacao-caixa-pedido': (pq) => { pedidos2.push(pq.url); return { ok: true, estado: 'feito', nova: 'CXM-000055', novas: ['CXM-000055'] }; } } }); await folga(); await folga();
       assert.ok(/o cadastro que tinha ficado sem resposta foi gravado: CXM-000055 — LIXA-80 em A-02-01-02/.test(t2.el('msgIr').textContent), 'a tela abriu: ' + t2.el('msgIr').textContent);
-      assert.ok(pedidos2.length === 1 && /pedido=cxload00001/.test(pedidos2[0]), 'só o desta tela: ' + JSON.stringify(pedidos2)); }
+      assert.ok(pedidos2.length === 1 && /pedido=cxload00001/.test(pedidos2[0]), 'só o desta tela: ' + JSON.stringify(pedidos2));
+      /* (Codex #1247) o envio retomado traz as caixas sem código de OUTRA posição (B): no quadro aberto na A, os campos das daqui ficam com
+         as daqui (as de lá vão sozinhas, pelo converter guardado) */
+      const pend3 = JSON.stringify([{ pedido: 'cxlaconv001', chave: 'DISCO-115|', v: 2, mod: modTela, rotulo: 'DISCO-115 em B-01-01-01', em: Date.now(),
+        campos: { pecas: 4, quantas: 1, pos: 'B-01-01-01', medida: { l: 20, a: 20, p: 20 }, converter: { caixas: 5, pecas: 9, medida: { l: 9, a: 9, p: 9 } } } }]);
+      const t3 = montar({ guardado: { cxm_pendentes: pend3 }, rotas: { '/localizacao-ver': verV, '/localizacao-caixa-pedido': () => ({ ok: true, estado: 'pendente', nova: 'CXM-000080' }) } }); await folga(); await folga();
+      t3.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t3.el('detalhe') }); await folga();
+      t3.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
+      t3.el('fMaster').checked = true; t3.el('fMaster').ouvintes.change(); await folga();
+      t3.clicar({ acao: 'cxnova' }); await folga(); await folga();
+      assert.deepStrictEqual([/ficou pela metade/.test(t3.el('msgNova').textContent), t3.el('fNovaPos').value, t3.el('fNovaPecas').value, t3.el('cxNova').innerHTML.includes('fConvN'), t3.el('fConvN').value, t3.el('fConvP').value],
+        [true, 'B-01-01-01', '4', true, '', ''], 'os campos das daqui ficam com as daqui: ' + t3.el('msgNova').textContent); }
     respNova = null;
     /* (v151) o produto aqui em CAIXA MASTER sem código (DISCO-115: 6, de 3 em 3): elas ganham código junto — o quadro confere quantas,
        as peças e a medida (já preenchido), e a caixa fica AQUI (o dono: "se to com a posição aberta é pq a caixa tá la") */
@@ -1597,6 +1623,32 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* em OUTRA posição: as daqui ficam como estão (o converter não vai) */
     respNova = null; t.el('fNovaPos').value = 'B-01-01-01'; t.clicar({ acao: 'cxnova-ok' }); await folga();
     assert.ok(!('converter' in novas().slice(-1)[0]) && novas().slice(-1)[0].codigo === 'B-01-01-01', 'em outra posição, sem converter');
+    /* (Codex #1247) o cadastro COM as daqui (converter) que o servidor deixou pela metade (reservou os 3 códigos e caiu): aberto o produto em
+       OUTRA posição, o quadro volta como era (o destino, as peças) e Cadastrar manda as de lá junto — o MESMO corpo (sem elas, a conta dos
+       códigos reservados não fecha: 409, e o envio se perdia) */
+    { const DISCO = { sku: 'DISCO-115', nome: 'Disco', ean: '789' };
+      await escolhe(DISCO); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+      t.clicar({ acao: 'cxnova' }); await folga();
+      t.el('fConvN').value = '2'; t.el('fConvP').value = '3'; pora(t.el('fConvMed'), ['30', '20', '10']); t.el('fNovaQtd').value = '1'; t.el('fNovaPos').value = 'A-02-01-02';
+      t.el('fNovaPecas').value = '4'; pora(t.el('fNovaMed'), ['20', '20', '20']);
+      respNova = () => { throw new Error('a rede caiu'); };
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const meio = novas().slice(-1)[0];
+      assert.deepStrictEqual(meio.converter, { caixas: 2, pecas: 3, medida: { l: 30, a: 20, p: 10 } }, 'foi com as daqui');
+      t.clicar({ acao: 'abrir', end: 'C-01-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
+      respPed = (q) => (q.url.endsWith('?pedido=' + meio.pedido) ? { ok: true, estado: 'pendente', nova: 'CXM-000070', novas: ['CXM-000070', 'CXM-000071', 'CXM-000072'] } : { ok: false, erro: 'outro envio' });
+      await escolhe(DISCO); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+      t.clicar({ acao: 'cxnova' }); await folga(); await folga();
+      assert.deepStrictEqual([vm.runInContext('atual.endereco.codigo', t.caixa), t.el('fNovaPos').value, t.el('fNovaPecas').value, t.el('cxNova').innerHTML.includes('fConvN'),
+        /^⚠️ o cadastro de antes \(DISCO-115 em A-02-01-02, com as 2 caixas sem código de lá\) ficou pela metade/.test(t.el('msgNova').textContent)],
+        ['C-01-01-01', 'A-02-01-02', '4', false, true], 'aberto na C: o quadro como era — ' + t.el('msgNova').textContent);
+      respNova = (q) => ({ ok: true, nova: 'CXM-000070', novas: ['CXM-000070', 'CXM-000071', 'CXM-000072'], caixa: { codigo: 'CXM-000070', endereco: q.corpo.codigo }, bling: { ok: true, localizacao: 'x' } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const u = novas().slice(-1)[0];
+      assert.deepStrictEqual([u.pedido, u.codigo, u.conteudo, u.converter], [meio.pedido, 'A-02-01-02', meio.conteudo, meio.converter], 'o MESMO corpo: com as de lá');
+      assert.ok(/^✅ 3 caixas \(CXM-000070 a CXM-000072\) cadastradas em A-02-01-02/.test(t.el('msgAdd').textContent), t.el('msgAdd').textContent);
+      respPed = null; respNova = null;
+      t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga(); }
     /* peças SOLTAS sem código (não é caixa master): não viram caixa — avisa e pede outra posição (as duas não se misturam) */
     t.clicar({ acao: 'abrir', end: 'C-01-01-01' }, { dentroDe: t.el('detalhe') }); await folga();
     await escolhe({ sku: 'PREGO-S', nome: 'Prego solto', ean: '790' });
