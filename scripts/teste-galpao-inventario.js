@@ -2989,8 +2989,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
      A página pergunta a versão do WMS no ar a cada minuto (com a tela à vista) e quando volta a ficar à vista; diferente da dela:
      livre → recarrega (uma vez por versão) e a posição aberta abre de novo; ocupada → o aviso; sem resposta → nada */
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    const minha = A.versaoId(), nova = (A.VERSAO_WMS.numero + 1) + '-abcdef123456';
-    assert.ok(/^\d+-[0-9a-f]{12}$/.test(minha) && HTML.includes('const WMS_VERSAO = ' + JSON.stringify(minha) + ';'), 'a página leva a versão dela (o número e a marca): ' + minha);
+    const minha = A.versaoId(), nova = A.versaoId() === 'abcdef123456' ? 'abcdef654321' : 'abcdef123456';
+    assert.ok(/^[0-9a-f]{12}$/.test(minha) && HTML.includes('const WMS_VERSAO = ' + JSON.stringify(minha) + ';'), 'a página leva a versão dela (a marca — 11/12: automática): ' + minha);
     const comVersao = (v, extra) => montar(Object.assign({ rotas: { '/localizacao-versao': () => ({ ok: true, versao: v }) } }, extra || {}));
     const perguntar = async (t) => { await t.intervalos[0].f(); await folga(); };
     /* o relógio: um minuto, só com a tela à vista; e a volta à vista pergunta na hora */

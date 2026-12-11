@@ -2,10 +2,12 @@
 /* A VERSÃO DO WMS À VISTA (02/12/2026). O dono, depois de abrir a tela e não achar um ajuste que ainda não tinha subido:
    "começa a colocar número de versão no WMS, aí não tem mais susto, e dá pra acompanhar data, hora e número da última
    versão".
-   A. a versão: um número inteiro, o dia e a hora (dd/mm/aaaa hh:mm, uma data que existe) e a marca dos arquivos
-   B. A MARCA É A DOS ARQUIVOS COMO ESTÃO — mexeu em qualquer arquivo do WMS sem subir a versão, este teste não passa
-   C. a conta da marca: muda com qualquer letra de qualquer arquivo do WMS; NÃO muda com a linha da própria versão nem
-      com fim de linha do Windows; a lista de arquivos é a das telas do WMS e do que as serve
+   11/12 — AUTOMÁTICA (lib/galpao-versao › lib/versao-automatica): nenhum PR sobe número (o dono: "Dá pra trabalhar em mais de um PR
+   ao mesmo tempo").
+   A. a versão: a marca dos arquivos (12 letras, é a identidade), o dia e a hora (dd/mm hh:mm) — "versão 11/12 14:05"
+   B. A MARCA É A DOS ARQUIVOS COMO ESTÃO, calculada quando o servidor sobe
+   C. a conta da marca: muda com qualquer letra de qualquer arquivo do WMS; NÃO muda com fim de linha do Windows; a lista de
+      arquivos é a das telas do WMS e do que as serve
    D. aparece nas TRÊS telas das três empresas, embaixo do nome da área (uma vez, fora do <title>), e no celular no fim da
       lista do "opções" */
 const assert = require('assert');
@@ -18,13 +20,11 @@ const M = require('./galpao-versao-marca');
 
 /* ── A ── */
 const V = A.VERSAO_WMS;
-assert.deepStrictEqual(Object.keys(V), ['numero', 'quando', 'marca']);
-assert.ok(Number.isInteger(V.numero) && V.numero >= 23, 'o número da versão é inteiro e só sobe (começou no 23): ' + V.numero);
-{ const m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(V.quando);
-  assert.ok(m, 'o dia e a hora no formato dd/mm/aaaa hh:mm: ' + V.quando);
-  const [d, mes, ano, hh, mm] = m.slice(1).map(Number), dt = new Date(Date.UTC(ano, mes - 1, d, hh, mm));
-  assert.ok(dt.getUTCDate() === d && dt.getUTCMonth() === mes - 1 && hh < 24 && mm < 60 && ano >= 2026, 'uma data que existe: ' + V.quando); }
-assert.strictEqual(A.VERSAO_TEXTO, 'v' + V.numero + ' · ' + V.quando);
+assert.deepStrictEqual(Object.keys(V).sort(), ['arquivos', 'id', 'marca', 'quando', 'texto']);
+assert.ok(/^[0-9a-f]{12}$/.test(V.marca) && V.id === V.marca && A.versaoId() === V.marca, 'a identidade é a marca: ' + V.marca);
+assert.ok(/^\d\d\/\d\d \d\d:\d\d$/.test(V.texto) && !isNaN(Date.parse(V.quando)), 'o dia e a hora: ' + V.texto);
+assert.strictEqual(A.VERSAO_TEXTO, 'versão ' + V.texto);
+assert.ok(!/VERSAO_WMS = \{/.test(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'atalhos-galpao.js'), 'utf8')), 'nenhum número guardado no código');
 
 /* ── B0 (10/12) — O QUE AS TELAS DO WMS LEEM PRA MONTAR A PÁGINA ESTÁ NA CONTA. A v138 trouxe a 📏 caixa-medida-galpao.js, que
    entra no Mapeamento e no Caixa pendente — e ficou fora da marca, junto com o PDF das etiquetas (Endereços) e a impressão do
@@ -45,10 +45,10 @@ assert.strictEqual(A.VERSAO_TEXTO, 'v' + V.numero + ' · ' + V.quando);
     const nomes = f === 'painel-galpao.js' ? daImpressao : [f];
     for (const n of nomes) if (!lista.includes(P + n)) fora.push(t.slice(P.length) + ' lê ' + n);
   }
-  assert.deepStrictEqual(fora, [], '\n\n  ⚠ UMA TELA DO WMS LÊ ARQUIVO QUE NÃO ENTRA NA MARCA (mexer nele não pediria versão nova).\n  Ponha em scripts/galpao-versao-marca.js › PASTAS: ' + fora.join(' · ') + '\n'); }
+  assert.deepStrictEqual(fora, [], '\n\n  ⚠ UMA TELA DO WMS LÊ ARQUIVO QUE NÃO ENTRA NA MARCA (mexer nele não daria versão nova — a tela aberta não se atualizaria).\n  Ponha em lib/galpao-versao.js › PASTAS: ' + fora.join(' · ') + '\n'); }
 
 /* ── B ── */
-assert.strictEqual(V.marca, M.marca(), '\n\n  ⚠ ARQUIVO DO WMS MUDOU E A VERSÃO NÃO SUBIU.\n  Em lib/checkout/painel/atalhos-galpao.js › VERSAO_WMS: numero + 1, o dia e a hora de agora (Brasília) e marca: \'' + M.marca() + '\'\n');
+assert.strictEqual(V.marca, M.marca(), 'a versão das telas é a marca dos arquivos do WMS');
 
 /* ── C ── */
 { const lista = M.arquivos();
@@ -58,15 +58,12 @@ assert.strictEqual(V.marca, M.marca(), '\n\n  ⚠ ARQUIVO DO WMS MUDOU E A VERS�
   assert.ok(!lista.some((a) => /painel-galpao|dashboard|contagem/.test(a)) && lista.every((a) => fs.existsSync(path.join(raiz, a))), 'só o WMS: ' + lista.join(' '));
   assert.deepStrictEqual(lista, lista.slice().sort((x, y) => (path.dirname(x) === path.dirname(y) ? (x < y ? -1 : 1) : 0)), 'a ordem não depende do disco');
   const fonte = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'atalhos-galpao.js'), 'utf8');
-  assert.strictEqual((fonte.match(new RegExp(M.LINHA_DA_VERSAO.source, 'gm')) || []).length, 1, 'a linha da versão é UMA, inteira numa linha (é ela que sai da conta)');
-  /* numa cópia: a linha da versão e o \r\n não mexem na marca; qualquer outra letra mexe */
+  /* numa cópia: o \r\n não mexe na marca; qualquer letra mexe */
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-versao-wms-'));
   try {
     for (const a of lista) { fs.mkdirSync(path.dirname(path.join(tmp, a)), { recursive: true }); fs.copyFileSync(path.join(raiz, a), path.join(tmp, a)); }
     const base = M.marca(tmp), at = path.join(tmp, 'lib', 'checkout', 'painel', 'atalhos-galpao.js');
     assert.deepStrictEqual([base, /^[0-9a-f]{12}$/.test(base)], [M.marca(), true]);
-    fs.writeFileSync(at, fonte.replace(M.LINHA_DA_VERSAO, "const VERSAO_WMS = { numero: 999, quando: '31/12/2099 23:59', marca: 'ffffffffffff' };\n"));
-    assert.strictEqual(M.marca(tmp), base, 'subir a versão não muda a marca (senão ela nunca fecharia)');
     fs.writeFileSync(at, fonte.replace(/\n/g, '\r\n'));
     assert.strictEqual(M.marca(tmp), base, 'fim de linha do Windows não muda a marca');
     fs.writeFileSync(at, fonte.replace("const AREA = '🏭 Gestão", "const AREA = '🏭 Gestao"));
@@ -83,7 +80,7 @@ assert.strictEqual(V.marca, M.marca(), '\n\n  ⚠ ARQUIVO DO WMS MUDOU E A VERS�
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); } }
 
 /* ── D ── */
-{ const SELO = '<span class="wms-versao" title="Versão do WMS que está no ar: número · dia e hora em que foi feita">' + A.VERSAO_TEXTO + '</span>';
+{ const SELO = '<span class="wms-versao" title="Versão do WMS que está no ar: o dia e a hora em que ela subiu">' + A.VERSAO_TEXTO + '</span>';
   assert.strictEqual(A.porArea('<title>T · {{AREA}}</title><span class="wms">{{AREA}}</span><h1>x</h1>'), '<title>T · ' + A.AREA + '</title><span class="wms">' + A.AREA + '</span>' + SELO + '<h1>x</h1>', 'a versão embaixo do nome da área; no <title> só o nome');
   for (const pasta of ['girassol-backup-offline', 'good-checkout-offline', 'amb-checkout-offline']) {
     const marca = require(path.join(raiz, pasta, 'painel-marca.js'));
@@ -91,7 +88,7 @@ assert.strictEqual(V.marca, M.marca(), '\n\n  ⚠ ARQUIVO DO WMS MUDOU E A VERS�
     for (const nome of Object.keys(telas)) {
       assert.strictEqual(typeof telas[nome], 'function', nome + ': não achei o renderizar da tela');
       const h = telas[nome](marca, { admin: true });
-      assert.deepStrictEqual([h.split(SELO).length - 1, h.split('<span class="wms">' + A.AREA + '</span>' + SELO + '<h1>').length - 1, /<title>[^<]*v\d+[^<]*<\/title>/.test(h), h.includes('{{AREA}}')], [1, 1, false, false], pasta + ' ' + nome + ': a versão uma vez, embaixo do nome da área');
+      assert.deepStrictEqual([h.split(SELO).length - 1, h.split('<span class="wms">' + A.AREA + '</span>' + SELO + '<h1>').length - 1, /<title>[^<]*versão[^<]*<\/title>/.test(h), h.includes('{{AREA}}')], [1, 1, false, false], pasta + ' ' + nome + ': a versão uma vez, embaixo do nome da área');
       assert.strictEqual(h.split('<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>').length - 1, 1, pasta + ' ' + nome + ': no celular, no fim da lista do "opções"');
     }
   }
@@ -99,7 +96,8 @@ assert.strictEqual(V.marca, M.marca(), '\n\n  ⚠ ARQUIVO DO WMS MUDOU E A VERS�
   for (const r of ['.top .wms-versao{display:block;font-size:11px;font-weight:600;line-height:1.25;color:#8f9bb5;white-space:nowrap}',
     '.atalhos-cel[data-barra="galpao"]>div>small{padding:8px 12px 4px;font-size:12px;color:#8f9bb5;border-top:1px solid #273149;margin-top:3px}',
     '@media (max-width:600px){.top .wms-versao{display:none}}', '.top .wms-versao{font-size:10.5px}']) assert.ok(est.includes(r), 'falta o estilo: ' + r);
-  /* a regra está escrita pra qualquer conversa */
-  assert.ok(/VERSAO_WMS/.test(fs.readFileSync(path.join(raiz, 'CLAUDE.md'), 'utf8')), 'o CLAUDE.md manda subir a versão do WMS'); }
+  /* a regra está escrita pra qualquer conversa: a versão é automática, ninguém sobe número */
+  const cm = fs.readFileSync(path.join(raiz, 'CLAUDE.md'), 'utf8');
+  assert.ok(/versao-automatica/.test(cm) && !/numero \+ 1/.test(cm), 'o CLAUDE.md diz que a versão é automática (e não manda subir número)'); }
 
 console.log('✓ teste-galpao-versao: a versão do WMS (' + A.VERSAO_TEXTO + ') à vista nas três telas, e a marca fecha com os arquivos');
