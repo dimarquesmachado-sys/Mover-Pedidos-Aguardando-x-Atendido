@@ -132,6 +132,11 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
     await t.E.acao('etq-abrir', 0); poeMedida(t, ['46,5', '39', '29,5']);
     await t.E.acao('etq-ok');
     assert.deepStrictEqual(t.obs.msgs.slice(-1), [['msgIr', '⚠️ as caixas de G7 em A-01-02-01 NÃO foram etiquetadas: a conta não fecha', 'erro']], 'o servidor disse não: aí sim, não foram'); }
+  /* (Codex #1244) o erro do SERVIDOR (5xx — ele não conseguiu ler o recibo): não sabe se o envio de antes gravou — "sem resposta", não "não foram" */
+  { const t = montar({ atual: POS([G7]), api: () => { t.ctx.vezTela = 2; return Object.assign(new Error('não consegui ler o cadastro das caixas master'), { status: 500, resposta: { ok: false, erro: 'não consegui ler o cadastro das caixas master' } }); } }); t.card(1);
+    await t.E.acao('etq-abrir', 0); poeMedida(t, ['46,5', '39', '29,5']);
+    await t.E.acao('etq-ok');
+    assert.deepStrictEqual(t.obs.msgs.slice(-1), [['msgIr', '⚠️ as caixas de G7 em A-01-02-01 ficaram sem resposta (podem ter sido etiquetadas — confira a posição): não consegui ler o cadastro das caixas master', 'erro']]); }
   /* a da vizinha: vai pra dona */
   { const t = montar({ atual: POS([Object.assign({}, G7, { empresa: 'good', empresa_nome: 'GOOD' })]), api: () => ({ ok: true, nova: 'CXM-000030', novas: ['CXM-000030'] }) }); t.card(1);
     await t.E.acao('etq-abrir', 0); await t.E.acao('etq-ok');
@@ -215,9 +220,11 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
       'o pedido do 🏷️ Etiquetar — sem a pergunta de tirar alguém da posição');
     resp = Object.assign(new Error('sem resposta do servidor'), { semRede: true });
     assert.strictEqual(await vai(G7), ' · ⚠️ as etiquetas das caixas master: sem resposta do servidor — se o produto ainda disser "sem etiqueta", toque em 🏷️ Etiquetar', 'sem resposta: não dá pra saber');
+    resp = Object.assign(new Error('não consegui ler o cadastro das caixas master'), { status: 500, resposta: { ok: false, erro: 'não consegui ler o cadastro das caixas master' } });
+    assert.strictEqual(await vai(G7), ' · ⚠️ as etiquetas das caixas master: não consegui ler o cadastro das caixas master — se o produto ainda disser "sem etiqueta", toque em 🏷️ Etiquetar', '(Codex #1244) o 5xx: não dá pra saber');
     resp = Object.assign(new Error('CXM-000010 (deste cadastro) ainda está sendo gravada'), { resposta: { ok: false, em_andamento: true } });
     assert.strictEqual(await vai(G7), ' · ⚠️ as etiquetas das caixas master: CXM-000010 (deste cadastro) ainda está sendo gravada — se o produto ainda disser "sem etiqueta", toque em 🏷️ Etiquetar', 'ainda gravando: não dá pra saber');
-    assert.deepStrictEqual([t.obs.api.map((a) => a[1].pedido), t.obs.ultimos], [[b.pedido, b.pedido, b.pedido], []], 'o mesmo envio nas tentativas; o ↩️ Desfazer não muda');
+    assert.deepStrictEqual([t.obs.api.map((a) => a[1].pedido), t.obs.ultimos], [[b.pedido, b.pedido, b.pedido, b.pedido], []], 'o mesmo envio nas tentativas; o ↩️ Desfazer não muda');
     /* o 🏷️ Etiquetar do card manda o MESMO envio: o que já tinha chegado não ganha outro código */
     t.card(1); await t.E.acao('etq-abrir', 0); resp = { ok: true, nova: 'CXM-000010', novas: ['CXM-000010'], repetido: true };
     await t.E.acao('etq-ok');

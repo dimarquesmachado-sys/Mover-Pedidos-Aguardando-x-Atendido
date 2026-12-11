@@ -280,7 +280,8 @@ function montar(o) {
     pedidos.push(pedido);
     if (opc.segurar && opc.segurar(pedido)) await new Promise((r) => { pedido.soltar = r; });
     const f = rotas[caminho];
-    return resposta(200, f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho });
+    const corpo = f ? f(pedido) : { ok: false, erro: 'sem rota ' + caminho };
+    return resposta(corpo && corpo._st ? corpo._st : 200, corpo);   /* (`_st`: o status HTTP da resposta — 200 se não diz) */
   };
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: INV, innerWidth: opc.janela || 1280, innerHeight: opc.alturaJanela, addEventListener: (tp, f) => { const ant = ouvJan[tp]; ouvJan[tp] = ant ? (...a) => { ant(...a); return f(...a); } : f; },   /* (04/12: mais de um ouvinte do mesmo evento — o resize do mapa e o da barra grudada — rodam todos, como no navegador) */
     pageYOffset: 0, rolagens: [], scrollTo(o) { this.rolagens.push(o); }, location: { search: opc.busca || '' } };
@@ -1507,6 +1508,17 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       respNova = (p) => ({ ok: true, nova: 'CXM-000054', caixa: { codigo: 'CXM-000054', endereco: p.corpo.codigo, pecas: 12 } });
       t.clicar({ acao: 'cxnova-ok' }); await folga();
       assert.ok(novas().slice(-1)[0].pedido !== perdido, 'confirmado o de antes: o próximo quadro é outra caixa (de propósito)');
+      /* (Codex #1244) o ERRO DO SERVIDOR (5xx: não leu o recibo) ao mandar de novo: não sabe se o de antes gravou — "pode ter sido gravada",
+         e o envio fica (o quadro aberto de novo manda o MESMO; antes, era "nada foi cadastrado" e o próximo virava outra caixa) */
+      await abreQuadro();
+      respNova = () => ({ _st: 500, ok: false, erro: 'não consegui ler o cadastro das caixas master' });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      const p5 = novas().slice(-1)[0].pedido;
+      assert.ok(/pode ter sido gravada: NÃO cadastre outra/.test(t.el('msgNova').textContent) && !/nada foi cadastrado/.test(t.el('msgNova').textContent), t.el('msgNova').textContent);
+      await abreQuadro();
+      respNova = (p) => ({ ok: true, nova: 'CXM-000057', repetido: true, caixa: { codigo: 'CXM-000057', endereco: p.corpo.codigo, pecas: 12 } });
+      t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.strictEqual(novas().slice(-1)[0].pedido, p5, 'o 5xx: o quadro aberto de novo manda o MESMO envio');
       /* (Codex #1244) gravou, mas a etiqueta NÃO entrou na fila: diz, e o envio fica guardado — abrir o quadro de novo confere o MESMO (e o
          servidor tenta a fila de novo); Cadastrar manda o mesmo */
       await abreQuadro();

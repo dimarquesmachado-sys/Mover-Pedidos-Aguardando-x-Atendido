@@ -111,7 +111,7 @@
   {
    "nome": "c3 sem resposta vira certeza",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "return !!(e && (e.semRede || !e.resposta || e.resposta.ok !== false || e.resposta.em_andamento));",
+   "de": "return !!(e && (e.semRede || !e.resposta || e.resposta.ok !== false || e.resposta.em_andamento || Number(e.status) >= 500));",
    "para": "return !!(e && e.resposta && e.resposta.em_andamento);"
   },
   {
@@ -165,7 +165,7 @@
   {
    "nome": "e1 o Etiquetar sem resposta volta a dizer nada",
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
-   "de": "var andando = !(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
+   "de": "var andando = !(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento && !(Number(e.status) >= 500));",
    "para": "var andando = !!(e.resposta && e.resposta.em_andamento);"
   },
   {
@@ -275,6 +275,30 @@
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
    "de": "JSON.stringify(guardado)); soMemoria = false; }",
    "para": "JSON.stringify(guardado)); }"
+  },
+  {
+   "nome": "c19 (#1244) o 5xx vira certeza",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "|| e.resposta.em_andamento || Number(e.status) >= 500));",
+   "para": "|| e.resposta.em_andamento));"
+  },
+  {
+   "nome": "h7 (#1244) a tela não guarda o status do erro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "x.resposta = j; x.status = r.status; throw x;",
+   "para": "x.resposta = j; throw x;"
+  },
+  {
+   "nome": "e2 (#1244) o Etiquetar diz que não foram no 5xx",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var andando = !(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento && !(Number(e.status) >= 500));",
+   "para": "var andando = !(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);"
+  },
+  {
+   "nome": "e3 (#1244) o Sim da contagem diz que não ganharam no 5xx",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento && !(Number(e.status) >= 500));",
+   "para": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);"
   }
  ]
 }

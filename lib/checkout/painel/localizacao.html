@@ -1139,7 +1139,7 @@ async function api(caminho, corpo){
   /* 03/12 — a sessão cai todo dia à meia-noite (lib/checkout/sessao-operador): a tela recarrega e abre a de ENTRAR, ali mesmo
      (lib/checkout/painel/entrar-galpao) — não precisa mais passar pelo checkout */
   if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
-  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; throw x; }   /* (04/12 (2): a resposta junto — a posição com outra pessoa, apiComPosse) */
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }   /* (04/12 (2): a resposta junto — a posição com outra pessoa, apiComPosse; Codex #1244: e o status — o 5xx não diz se o de antes gravou) */
   return j;
 }
 

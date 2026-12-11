@@ -63,13 +63,13 @@
   {
    "nome": "(v154) ainda gravando vira não",
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
-   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
-   "para": "var sabe = !!(e.resposta && e.resposta.ok === false);"
+   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento && !(Number(e.status) >= 500));",
+   "para": "var sabe = !!(e.resposta && e.resposta.ok === false && !(Number(e.status) >= 500));"
   },
   {
    "nome": "(v154) sem resposta vira não",
    "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
-   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento);",
+   "de": "var sabe = !!(e.resposta && e.resposta.ok === false && !e.resposta.em_andamento && !(Number(e.status) >= 500));",
    "para": "var sabe = true;"
   },
   {

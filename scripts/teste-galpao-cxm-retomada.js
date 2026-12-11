@@ -212,8 +212,9 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
     assert.ok(visto.pedido !== 'cxnenhum0001' && /foi gravado e depois desfeito — se a caixa está aqui, cadastre/.test(visto.texto) && P.lista().length === 0, 'desfeita: um novo');
     /* a resposta que não chegou é incerta; o servidor que disse não, não */
-    assert.deepStrictEqual([P.incerto({ semRede: true }), P.incerto(new Error('x')), P.incerto({ resposta: { ok: false, em_andamento: true } }), P.incerto({ resposta: { ok: false, erro: 'kit' } }), P.incerto({ resposta: null })],
-      [true, true, true, false, true]);
+    assert.deepStrictEqual([P.incerto({ semRede: true }), P.incerto(new Error('x')), P.incerto({ resposta: { ok: false, em_andamento: true } }), P.incerto({ resposta: { ok: false, erro: 'kit' } }), P.incerto({ resposta: null }),
+      P.incerto({ status: 400, resposta: { ok: false, erro: 'kit' } }), P.incerto({ status: 409, resposta: { ok: false, desfeita: true } }), P.incerto({ status: 500, resposta: { ok: false, erro: 'não consegui ler o cadastro das caixas master' } }), P.incerto({ status: 503, resposta: { ok: false } })],
+      [true, true, true, false, true, false, false, true, true], '(Codex #1244) o 5xx não sabe se o de antes gravou: incerto');
     /* a tela abriu: confere os guardados — o feito sai (avisa), o pela metade e o que não chegou ficam (avisam — Codex #1244: o nenhum
        é o mesmo envio), o feito sem a fila fica (avisa), o desfeito sai (avisa), o em andamento fica calado */
     const outra = P.chave('B-01-01-01', 'G2', '');

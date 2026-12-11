@@ -289,7 +289,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     de guardar completa a fila 🖨️ só com as que nunca entraram (a situação de cada etiqueta: na fila / impressa); (Codex #1244) a
     caixa cadastrada e depois desfeita (↩️) nunca volta pelo mesmo envio, a consulta que chega antes do envio não troca o envio, e a
     etiqueta que não entrou na fila fica guardada no celular até entrar; o envio guardado é da tela que o mandou (o Mapeamento da
-    Girassol e o da GOOD dividem o armazenamento do navegador) e o armazenamento cheio não volta pro de antes. (galpao-lpn ›
+    Girassol e o da GOOD dividem o armazenamento do navegador) e o armazenamento cheio não volta pro de antes; o erro do servidor
+    (5xx — não leu o recibo) também não é "nada foi cadastrado": o envio fica. (galpao-lpn ›
     doPedido, marcarPedido, comecarPedido, etiqueta; rotas-galpao-local › /localizacao-caixa-nova e /localizacao-caixa-pedido;
     cadastro-pendente-galpao.js.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o

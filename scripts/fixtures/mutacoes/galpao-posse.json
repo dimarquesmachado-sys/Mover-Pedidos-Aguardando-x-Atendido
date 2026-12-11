@@ -131,8 +131,8 @@
   {
    "nome": "p22 o erro sem a resposta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "x.resposta = j; throw x; }",
-   "para": "throw x; }"
+   "de": "x.resposta = j; x.status = r.status; throw x; }",
+   "para": "x.status = r.status; throw x; }"
   },
   {
    "nome": "p23 tirou e a linha não se atualiza",
