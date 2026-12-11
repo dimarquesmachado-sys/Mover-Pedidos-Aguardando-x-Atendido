@@ -264,30 +264,6 @@
    "para": "  catch (e) { msg('msgCar', '⚠️ ' + e.message, 'erro'); }\n\n"
   },
   {
-   "nome": "h4 o segundo toque vale depois de 50 s",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "Date.now() - carArmado.em < 5000",
-   "para": "Date.now() - carArmado.em < 50000"
-  },
-  {
-   "nome": "h5 o segundo toque vale em outro carrinho",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "if (carArmado && carArmado.n === n && Date.now()",
-   "para": "if (carArmado && Date.now()"
-  },
-  {
-   "nome": "h6 o armado não é gasto",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "< 5000) { carArmado = null; return true; }",
-   "para": "< 5000) { return true; }"
-  },
-  {
-   "nome": "h7 o tirar sem o segundo toque",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (!confirmarTirar(n)) return;\n",
-   "para": ""
-  },
-  {
    "nome": "h8 a prévia do carrinho tirado fica",
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "  if (carVisto && !carrinhos.some((c) => c.numero === carVisto)) { carVisto = null; $('previaCar').innerHTML = ''; }",
@@ -616,6 +592,18 @@
    "arquivo": "lib/checkout/painel/enderecos.js",
    "de": "      <div id=\"cMedidas\"></div></div>',",
    "para": "      </div>',"
+  },
+  {
+   "nome": "(v150) o 🗑️ do carrinho tira sem perguntar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!(await confirmarWms({ titulo: '🗑️ Tirar o carrinho '",
+   "para": "  if (false && !(await confirmarWms({ titulo: '🗑️ Tirar o carrinho '"
+  },
+  {
+   "nome": "(v150) o quadro do carrinho diz outro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "sim: '🗑️ Tirar o carrinho ' + n }",
+   "para": "sim: '🗑️ Tirar' }"
   }
  ]
 }

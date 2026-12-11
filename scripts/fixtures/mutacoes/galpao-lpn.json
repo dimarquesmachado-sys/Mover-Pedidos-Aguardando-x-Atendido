@@ -199,22 +199,70 @@
    "para": "(true ? '<button onclick=\"cxmApagar("
   },
   {
-   "nome": "o lote apaga no primeiro toque",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  if (!(cxmArmado && cxmArmado.n === n && Date.now() - cxmArmado.em < 5000)) {",
-   "para": "  if (false) {"
-  },
-  {
-   "nome": "o toque armado num lote apaga outro",
-   "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "cxmArmado && cxmArmado.n === n && Date.now()",
-   "para": "cxmArmado && Date.now()"
-  },
-  {
    "nome": "a mensagem do apagar some (a lista recarrega depois)",
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "    await carregarLotes();   /* (ela limpa a mensagem: o resultado vem depois) */\n",
    "para": ""
+  },
+  {
+   "nome": "(v150) o 🗑️ do lote apaga sem perguntar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n",
+   "para": "  if (false && !(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n"
+  },
+  {
+   "nome": "(v150) o Cancelar apaga",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confNao').addEventListener('click', () => { if (confAberto) confAberto(false); });",
+   "para": "$('confNao').addEventListener('click', () => { if (confAberto) confAberto(true); });"
+  },
+  {
+   "nome": "(v150) o toque dentro do quadro fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.target === $('confFundo') && confAberto) confAberto(false);",
+   "para": "if (confAberto) confAberto(false);"
+  },
+  {
+   "nome": "(v150) o toque fora não fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confFundo').addEventListener('click', (ev) => { if (ev.target === $('confFundo') && confAberto) confAberto(false); });\n",
+   "para": ""
+  },
+  {
+   "nome": "(v150) o Esc não fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confFundo').addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && confAberto) confAberto(false); });",
+   "para": ""
+  },
+  {
+   "nome": "(v150) dois quadros ao mesmo tempo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (confAberto) return Promise.resolve(false);\n",
+   "para": ""
+  },
+  {
+   "nome": "(v150) o foco não vai pro Cancelar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "$('confFundo').hidden = false; $('confNao').focus();",
+   "para": "$('confFundo').hidden = false;"
+  },
+  {
+   "nome": "(v150) fechar não esconde o quadro",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "confAberto = null; $('confFundo').hidden = true; ok(v);",
+   "para": "confAberto = null; ok(v);"
+  },
+  {
+   "nome": "(v150) o quadro diz o lote errado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "titulo: '🗑️ Apagar o lote ' + n + '?'",
+   "para": "titulo: '🗑️ Apagar o lote?'"
+  },
+  {
+   "nome": "(v150) qualquer tecla fecha",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (ev.key === 'Escape' && confAberto) confAberto(false); });   /* (o foco",
+   "para": "if (confAberto) confAberto(false); });   /* (o foco"
   }
  ]
 }

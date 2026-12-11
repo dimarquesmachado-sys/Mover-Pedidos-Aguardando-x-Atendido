@@ -200,6 +200,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     O "acima do Bling" é pela conta da posição DA CAIXA. (lib/galpao-lpn › doPedido,
     porNaFila, fila, pegarDaFila, soltarDaFila, tirarDaFila; rota /localizacao-caixa-nova; rotas /enderecos-lpn-fila, -pegar,
     -soltar e -impressas.)
+  - (v150) **o 🗑️ confirma num quadro do WMS** (o dono, vendo o aviso de "toque de novo" só embaixo: "um pop up no mesmo
+    layout e cor do WMS, pra confirmar o apagar"): o 🗑️ Apagar do lote de caixas master e o 🗑️ Tirar do carrinho abrem um
+    quadro no meio da tela, com o fundo escurecido — o que vai acontecer, Cancelar (com o foco) e o botão vermelho. Cancelar, Esc
+    ou um toque fora não apagam. (enderecos.html › confirmarWms.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

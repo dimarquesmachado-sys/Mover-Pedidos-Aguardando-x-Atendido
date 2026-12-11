@@ -108,6 +108,7 @@ class El {
   getContext() { return this.ctx || (this.ctx = {}); }
   click() {}
   remove() {}
+  focus() { this.focado = true; }
 }
 const MARCA = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
 function montar(o) {
@@ -413,7 +414,7 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     const e = montar({ rotas: { '/enderecos-carrinhos': () => [500, { ok: false, erro: 'não consegui ler o cadastro dos carrinhos' }] } }); await folga();
     assert.deepStrictEqual([e.el('msgCar').textContent, e.el('msgCar').className], ['⚠️ não consegui ler o cadastro dos carrinhos', 'msg erro']);
     fs.writeFileSync(ARQ, salvo); }
-  /* o admin: cadastra, muda, tira (com o segundo toque) */
+  /* o admin: cadastra, muda, tira (v150: confirmado no quadro do WMS) */
   { let agora = Date.parse('2026-12-08T15:00:00Z');
     class Relogio extends Date { constructor(...a) { if (a.length) super(...a); else super(agora); } static now() { return agora; } }
     const t = montar({ admin: true, Date: Relogio }); await folga();
@@ -433,21 +434,18 @@ const linhas = (t) => [...t.el('carLista').innerHTML.matchAll(/<span><b>([^<]*)<
     /* recusado pelo servidor: o erro dele aparece */
     t.el('cCaixas').value = '99'; await t.caixa.carSalvar(); await folga();
     assert.deepStrictEqual([t.el('msgCarAdmin').textContent, t.el('msgCarAdmin').className], ['⚠️ o carrinho tem de 1 a 60 caixas', 'msg erro']);
-    /* tirar: o primeiro toque só arma */
+    /* tirar: (v150) o 🗑️ abre o quadro de confirmar do WMS — Cancelar não tira; o botão de tirar tira */
     const tirou = () => t.pedidos.filter((p) => p.caminho === '/enderecos-carrinhos-tirar').map((p) => p.corpo.numero);
-    await t.caixa.carTirar();
-    assert.deepStrictEqual([tirou(), t.el('msgCarAdmin').textContent], [[], '⚠️ toque em 🗑️ Tirar de novo pra tirar o carrinho 3 do cadastro'], 'o primeiro toque não tira');
-    /* trocou o carrinho no meio: o toque arma o outro, não tira */
-    t.el('cNum').value = '2'; await t.caixa.carTirar();
-    assert.deepStrictEqual(tirou(), [], 'o segundo toque em OUTRO carrinho não tira');
-    /* passou dos 5 s: arma de novo */
-    agora += 6000; await t.caixa.carTirar();
-    assert.deepStrictEqual(tirou(), [], 'o segundo toque depois de 5 s só arma de novo');
-    t.el('cNum').value = '3'; await t.caixa.carTirar(); agora += 4000; await t.caixa.carTirar(); await folga();
+    let pt = t.caixa.carTirar(); await folga();
+    assert.deepStrictEqual([t.el('confFundo').hidden, t.el('confTit').textContent, t.el('confTxt').textContent, t.el('confSim').textContent, t.el('confNao').focado, tirou()],
+      [false, '🗑️ Tirar o carrinho 3?', 'O carrinho 3 sai do cadastro (as etiquetas dele deixam de valer).', '🗑️ Tirar o carrinho 3', true, []], 'o 🗑️ abre o quadro e não tira');
+    t.el('confNao').ouvintes.click(); await pt;
+    assert.deepStrictEqual([t.el('confFundo').hidden, tirou()], [true, []], 'Cancelar: não tira');
+    pt = t.caixa.carTirar(); await folga(); t.el('confSim').ouvintes.click(); await pt; await folga();
     assert.deepStrictEqual([tirou(), t.el('msgCarAdmin').textContent, linhas(t)], [[3], '✅ carrinho 3 tirado do cadastro', ['🛒 Carrinho 1 · 12 caixas', '🛒 Carrinho 2 · 5 caixas']]);
     assert.deepStrictEqual([t.legendas(), vm.runInContext('carVisto', t.caixa)], [[], null], 'tirou o carrinho que estava na prévia: a prévia some');
-    /* o terceiro toque não tira de novo (o armado foi usado) */
-    await t.caixa.carTirar();
+    /* o botão de tirar com o quadro fechado não tira de novo */
+    t.el('confSim').ouvintes.click(); await folga();
     assert.deepStrictEqual(tirou(), [3]);
   }
   /* (09/12, o 1º passo das ONDAS) o cadastro com a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos */

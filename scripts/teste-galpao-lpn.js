@@ -113,6 +113,7 @@ class El {
   getContext() { return this.ctx || (this.ctx = {}); }
   click() {}
   remove() {}
+  focus() { this.focado = true; }
 }
 const MARCA = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
 function montar(o) {
@@ -384,25 +385,46 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.deepStrictEqual([x.st, fs.readFileSync(ARQ, 'utf8')], [500, '{ quebrado'], q + 'ilegível: 500, e não apaga');
     fs.writeFileSync(ARQ, antes); LPN.apagar({ lote: n });
   }
-  /* a tela: o 🗑️ só na página do admin; o primeiro toque arma, o segundo apaga */
+  /* a tela: o 🗑️ só na página do admin; (v150) ele abre o quadro de confirmar do WMS — só o botão de apagar apaga */
   fs.writeFileSync(ARQ, JSON.stringify({ ultimo: 0, lotes: [] }));
   LPN.gerar({ quantas: 3, quem: 'diego' }); LPN.gerar({ quantas: 2, quem: 'diego' }); LPN.reivindicar({ txt: 'CXM-000002', empresa: 'good' });
   { const t = montar(); await folga();
     assert.strictEqual(t.el('cxmLista').innerHTML.includes('cxmApagar('), false, 'o estoquista não tem o 🗑️'); }
   { const t = montar({ admin: true }); await folga();
     assert.deepStrictEqual([t.el('cxmLista').innerHTML.includes('onclick="cxmApagar(2)">🗑️ Apagar</button>'), t.el('cxmLista').innerHTML.includes('onclick="cxmApagar(1)">🗑️ Apagar</button>')], [true, true], 'o admin tem o 🗑️ em cada lote');
-    await t.caixa.cxmApagar(1);
-    assert.deepStrictEqual([t.pedidos.some((p) => p.caminho === '/enderecos-lpn-apagar'), t.el('msgCxm').textContent, LPN.listar().lotes.length],
-      [false, '⚠️ toque em 🗑️ Apagar de novo pra apagar o lote 1 (as etiquetas que ninguém usou deixam de valer)', 2], 'o primeiro toque só arma');
-    await t.caixa.cxmApagar(2); await t.caixa.cxmApagar(1);
-    assert.strictEqual(t.pedidos.some((p) => p.caminho === '/enderecos-lpn-apagar'), false, 'tocar em outro lote não apaga o armado (arma o outro)');
-    await t.caixa.cxmApagar(1);
-    assert.deepStrictEqual([t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-apagar').map((p) => p.corpo), t.el('msgCxm').textContent, linhas(t)],
-      [[{ numero: 1 }], '✅ lote 1: 2 etiquetas apagadas — o número volta pro próximo lote · 1 em uso ficou (CXM-000002) — essas se apagam na 🔖 Caixas com código',
-        ['📦 Lote 2 · CXM-000004 a CXM-000005 · 2 etiquetas', '📦 Lote 1 · CXM-000002 · 1 etiqueta']], 'o segundo toque apaga: a lista volta, a mensagem diz o que ficou');
-    await t.caixa.cxmApagar(2); await t.caixa.cxmApagar(2);
-    assert.deepStrictEqual([t.el('msgCxm').textContent, linhas(t), LPN.listar().ultimo], ['✅ lote 2: 2 etiquetas apagadas — o número volta pro próximo lote', ['📦 Lote 1 · CXM-000002 · 1 etiqueta'], 2], 'o lote inteiro some (e a numeração desce até a usada: o 3 apagado antes também volta)');
-    await t.caixa.cxmApagar(1); await t.caixa.cxmApagar(1);
+    assert.ok(t.html.includes('<div id="confFundo" class="conf-fundo" hidden><div class="conf-caixa" role="dialog" aria-modal="true" aria-labelledby="confTit">') && t.html.includes('<button type="button" id="confSim" class="apaga"></button>')
+      && t.html.includes('.conf-fundo{position:fixed;inset:0;z-index:50;') && t.html.includes('button.apaga{background:var(--difere);'), 'o quadro de confirmar, fechado, no fundo escurecido, com o botão vermelho');
+    const apagou = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-apagar').map((p) => p.corpo);
+    const quadro = () => [t.el('confFundo').hidden, t.el('confTit').textContent, t.el('confTxt').textContent, t.el('confSim').textContent];
+    /* Cancelar: nada */
+    let pa = t.caixa.cxmApagar(1); await folga();
+    assert.deepStrictEqual([quadro(), t.el('confNao').focado, apagou()], [[false, '🗑️ Apagar o lote 1?', 'As etiquetas que ninguém usou deixam de valer e os números voltam pro próximo lote. As que já estão em caixas ficam.', '🗑️ Apagar o lote 1'], true, []],
+      'o 🗑️ abre o quadro (o foco no Cancelar) e ainda não apagou');
+    { let feito = false; t.caixa.cxmApagar(2).then(() => { feito = true; }); await folga();
+      assert.deepStrictEqual([feito, t.el('confTit').textContent], [true, '🗑️ Apagar o lote 1?'], 'com o quadro aberto, outro 🗑️ não abre outro (nem apaga)'); }
+    t.el('confNao').ouvintes.click(); await pa; await folga();
+    assert.deepStrictEqual([t.el('confFundo').hidden, apagou(), LPN.listar().lotes.length], [true, [], 2], 'Cancelar: fecha, e nada apagado');
+    /* o toque fora do quadro, e o Esc: nada */
+    pa = t.caixa.cxmApagar(1); await folga();
+    t.el('confFundo').ouvintes.click({ target: t.el('confTit') }); await folga();
+    assert.strictEqual(t.el('confFundo').hidden, false, 'o toque DENTRO do quadro não fecha');
+    t.el('confFundo').ouvintes.click({ target: t.el('confFundo') }); await folga();
+    assert.strictEqual(t.el('confFundo').hidden, true, 'o toque fora fecha'); await pa;
+    pa = t.caixa.cxmApagar(1); await folga();
+    t.el('confFundo').ouvintes.keydown({ key: 'a' }); await folga(); assert.strictEqual(t.el('confFundo').hidden, false, 'outra tecla não fecha');
+    t.el('confFundo').ouvintes.keydown({ key: 'Escape' });
+    await folga(); assert.strictEqual(t.el('confFundo').hidden, true, 'o Esc fecha'); await pa;
+    assert.deepStrictEqual(apagou(), [], 'o toque fora e o Esc fecham sem apagar');
+    /* o botão de apagar: apaga */
+    pa = t.caixa.cxmApagar(1); await folga(); t.el('confSim').ouvintes.click(); await pa; await folga();
+    assert.deepStrictEqual([apagou(), t.el('confFundo').hidden, t.el('msgCxm').textContent, linhas(t)],
+      [[{ numero: 1 }], true, '✅ lote 1: 2 etiquetas apagadas — o número volta pro próximo lote · 1 em uso ficou (CXM-000002) — essas se apagam na 🔖 Caixas com código',
+        ['📦 Lote 2 · CXM-000004 a CXM-000005 · 2 etiquetas', '📦 Lote 1 · CXM-000002 · 1 etiqueta']], 'o botão de apagar apaga: a lista volta, a mensagem diz o que ficou');
+    t.el('confSim').ouvintes.click(); await folga();
+    assert.strictEqual(apagou().length, 1, 'o botão de apagar com o quadro fechado não apaga de novo');
+    pa = t.caixa.cxmApagar(2); await folga(); assert.strictEqual(t.el('confTit').textContent, '🗑️ Apagar o lote 2?'); t.el('confSim').ouvintes.click(); await pa; await folga();
+    assert.deepStrictEqual([t.el('msgCxm').textContent, linhas(t), LPN.listar().ultimo], ['✅ lote 2: 2 etiquetas apagadas — o número volta pro próximo lote', ['📦 Lote 1 · CXM-000002 · 1 etiqueta'], 2], 'o lote inteiro some (e a numeração desce até a usada)');
+    pa = t.caixa.cxmApagar(1); await folga(); t.el('confSim').ouvintes.click(); await pa; await folga();
     assert.deepStrictEqual(t.el('msgCxm').textContent, 'nada apagado no lote 1 · 1 em uso ficou (CXM-000002) — essas se apagam na 🔖 Caixas com código', 'só a usada: nada apagado'); }
 
   _fim = true;
