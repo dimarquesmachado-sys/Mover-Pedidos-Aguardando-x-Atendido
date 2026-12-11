@@ -245,6 +245,36 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": ": avise o admin (abrir o 🔖 de novo tenta outra vez)' :",
    "para": ": avise o admin' :"
+  },
+  {
+   "nome": "c14 (#1244) a outra tela consulta e larga o envio",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "function lista() { var m = minhaTela(); return todos().filter(function (x) { return (x.mod || '') === m; }); }",
+   "para": "function lista() { return todos(); }"
+  },
+  {
+   "nome": "c15 (#1244) a mesma chave de outra tela apaga o envio",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "!(x.chave === o.chave && (x.mod || '') === m)",
+   "para": "x.chave !== o.chave"
+  },
+  {
+   "nome": "c16 (#1244) o envio não guarda a tela",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "mod: m, rotulo:",
+   "para": "rotulo:"
+  },
+  {
+   "nome": "c17 (#1244) o armazenamento cheio lê o de antes",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (!soMemoria) { try {",
+   "para": "if (true) { try {"
+  },
+  {
+   "nome": "c18 (#1244) gravou de novo e o armazenamento não volta a valer",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "JSON.stringify(guardado)); soMemoria = false; }",
+   "para": "JSON.stringify(guardado)); }"
   }
  ]
 }

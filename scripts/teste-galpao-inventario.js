@@ -1522,9 +1522,14 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       const nC = consultas().length; await abreQuadro();
       assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)'); }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
-    { const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'A-02-01-02|LIXA-80|', rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() }]);
-      const t2 = montar({ guardado: { cxm_pendentes: pend }, rotas: { '/localizacao-caixa-pedido': () => ({ ok: true, estado: 'feito', nova: 'CXM-000055', novas: ['CXM-000055'] }) } }); await folga(); await folga();
-      assert.ok(/o cadastro que tinha ficado sem resposta foi gravado: CXM-000055 — LIXA-80 em A-02-01-02/.test(t2.el('msgIr').textContent), 'a tela abriu: ' + t2.el('msgIr').textContent); }
+    { const modTela = /const MOD = '([^']*)'/.exec(BLOCOS.find((x) => x.includes("const MOD = '")))[1];
+      /* (Codex #1244) o desta tela (o `mod` dela) é conferido; o da outra tela do mesmo endereço, não (nem consultado) */
+      const pend = JSON.stringify([{ pedido: 'cxload00001', chave: 'A-02-01-02|LIXA-80|', mod: modTela, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now() },
+        { pedido: 'cxoutra0001', chave: 'A-02-01-02|LIXA-80|', mod: '/outra-empresa', rotulo: 'LIXA-80 (outra tela)', em: Date.now() }]);
+      const pedidos2 = [];
+      const t2 = montar({ guardado: { cxm_pendentes: pend }, rotas: { '/localizacao-caixa-pedido': (pq) => { pedidos2.push(pq.url); return { ok: true, estado: 'feito', nova: 'CXM-000055', novas: ['CXM-000055'] }; } } }); await folga(); await folga();
+      assert.ok(/o cadastro que tinha ficado sem resposta foi gravado: CXM-000055 — LIXA-80 em A-02-01-02/.test(t2.el('msgIr').textContent), 'a tela abriu: ' + t2.el('msgIr').textContent);
+      assert.ok(pedidos2.length === 1 && /pedido=cxload00001/.test(pedidos2[0]), 'só o desta tela: ' + JSON.stringify(pedidos2)); }
     respNova = null;
     /* (v151) o produto aqui em CAIXA MASTER sem código (DISCO-115: 6, de 3 em 3): elas ganham código junto — o quadro confere quantas,
        as peças e a medida (já preenchido), e a caixa fica AQUI (o dono: "se to com a posição aberta é pq a caixa tá la") */

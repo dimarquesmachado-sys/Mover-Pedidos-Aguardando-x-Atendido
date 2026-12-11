@@ -214,7 +214,7 @@ export default [
   },
   { // 11/12 (Codex, revisão de 11/12): o 🔖 cadastro pendente usa a chamada e a 📏 que o 📍 Mapeamento declara; `module` só no Node (os testes)
     files: [PENDENTE_GALPAO],
-    languageOptions: { globals: { api: "readonly", MedidaCaixa: "readonly", module: "readonly" } }
+    languageOptions: { globals: { api: "readonly", MedidaCaixa: "readonly", MOD: "readonly", module: "readonly" } }
   },
   { // e a tela que injeta eles chama o Etiquetar (a linha do produto e o clique "etq-…") e, v155, o SemEan (o check, a linha e o "ean-…"); e o Pendente
     files: ["lib/checkout/painel/localizacao.html"],
