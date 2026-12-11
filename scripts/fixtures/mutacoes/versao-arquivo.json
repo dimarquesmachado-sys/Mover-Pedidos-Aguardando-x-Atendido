@@ -1,0 +1,104 @@
+{
+ "origem": "11/12/2026 — o ?v= e a versão automáticos dos arquivos que a tela carrega (lib/versao-arquivo): a barra comum nas quatro telas, o Frágil, e a versão de três servidores (magalu-oauth, good-mm-diag, ml-full)",
+ "testes": [
+  "scripts/teste-versao-arquivo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o marcador da marca não é trocado",
+   "arquivo": "lib/versao-arquivo.js",
+   "de": "(tipo === 'V' ? marca(rel) : texto(rel))",
+   "para": "(tipo === 'V' ? '{{V:' + rel + '}}' : texto(rel))"
+  },
+  {
+   "nome": "a2 a hora vira a marca",
+   "arquivo": "lib/versao-arquivo.js",
+   "de": "(tipo === 'V' ? marca(rel) : texto(rel))",
+   "para": "(tipo === 'V' ? marca(rel) : marca(rel))"
+  },
+  {
+   "nome": "a3 caminho com .. passa",
+   "arquivo": "lib/versao-arquivo.js",
+   "de": "r.split('/').some((p) => p === '..' || p === '.' || p === '')",
+   "para": "r.split('/').some((p) => p === '.' || p === '')"
+  },
+  {
+   "nome": "a4 arquivo que não existe vira ?v= vazio",
+   "arquivo": "lib/versao-arquivo.js",
+   "de": "function marca(rel) { return daquele(rel).marca; }",
+   "para": "function marca(rel) { try { return daquele(rel).marca; } catch (e) { if (/inválido/.test(e.message)) throw e; return ''; } }"
+  },
+  {
+   "nome": "b1 o painel do checkout não troca",
+   "arquivo": "lib/checkout/painel/painel-galpao.js",
+   "de": "  html = require('../../versao-arquivo').aplicar(html);   /*",
+   "para": "  html = String(html);   /*"
+  },
+  {
+   "nome": "b2 o Frágil entrega a tela sem trocar",
+   "arquivo": "fragil/index.js",
+   "de": "if (ext === '.html' || ext === '.js') { res.end(",
+   "para": "if (ext === '.js') { res.end("
+  },
+  {
+   "nome": "b3 o app.js do Frágil sai sem a hora",
+   "arquivo": "fragil/index.js",
+   "de": "if (ext === '.html' || ext === '.js') { res.end(",
+   "para": "if (ext === '.html') { res.end("
+  },
+  {
+   "nome": "b4 as Respostas rápidas sem trocar (a tela é uma só, na raiz — as pastas das lojas não têm HTML)",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "function comVersao(arquivo) { return require('../lib/versao-arquivo').aplicar(fs.readFileSync(arquivo, 'utf8')); }",
+   "para": "function comVersao(arquivo) { return fs.readFileSync(arquivo, 'utf8'); }"
+  },
+  {
+   "nome": "b5 a tela da loja (/respostas-rapidas/girassol/painel, que vem da raiz) sem trocar",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "    if (ext === '.html') return res.end(comVersao(fallbackPath));\n",
+   "para": ""
+  },
+  {
+   "nome": "b6 o admin do ponto sem trocar",
+   "arquivo": "ponto/index.js",
+   "de": "res.end(require('../lib/versao-arquivo').aplicar(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT)));",
+   "para": "res.end(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT));"
+  },
+  {
+   "nome": "c1 o painel volta pro número escrito à mão",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "<script src=\"/comum/nav.js?v={{V:public/comum/nav.js}}\" data-so-admin></script>",
+   "para": "<script src=\"/comum/nav.js?v=2026120102\" data-so-admin></script>"
+  },
+  {
+   "nome": "c2 as Respostas rápidas voltam pro número",
+   "arquivo": "public/respostas-rapidas/painel.html",
+   "de": "  <script src=\"/comum/nav.js?v={{V:public/comum/nav.js}}\"></script>",
+   "para": "  <script src=\"/comum/nav.js?v=2026120102\"></script>"
+  },
+  {
+   "nome": "c3 o magalu-oauth volta pro número",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const VERSAO = 'magalu-oauth versão ' + require(",
+   "para": "const VERSAO = 'magalu-oauth v1 b45' || require("
+  },
+  {
+   "nome": "c4 o good-mm-diag volta pro número",
+   "arquivo": "good-mm-diag/index.js",
+   "de": "const VERSAO = 'good-mm-diag versão ' + require(",
+   "para": "const VERSAO = 'good-mm-diag v11/12 a8' || require("
+  },
+  {
+   "nome": "c5 o ml-full volta pro número",
+   "arquivo": "ml-full.js",
+   "de": "const VERSAO = 'ml-full versão ' + require(",
+   "para": "const VERSAO = 'ml-full b11' || require("
+  },
+  {
+   "nome": "c6 o Frágil volta a mostrar v3.0 enquanto carrega",
+   "arquivo": "public/fragil/index.html",
+   "de": "id=\"versao-info\">versão {{T:public/fragil/app.js}} · carregando",
+   "para": "id=\"versao-info\">v3.0 · carregando"
+  }
+ ]
+}

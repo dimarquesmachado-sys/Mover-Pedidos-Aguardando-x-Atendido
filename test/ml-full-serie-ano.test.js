@@ -17,7 +17,7 @@ ok(!/>= 31 \* 86400000\) \{/.test(sem), '  o 31 cravado na validacao sumiu');
 ok(/no m.ximo ' \+ MAX_DIAS_SERIE \+ ' dias corridos na s.rie \(um ano\)/.test(sem), '  a mensagem de erro diz o teto novo');
 ok(/aviso_serie_longa/.test(sem) && /\(tAte - tDe\) >= 31 \* 86400000 \?/.test(sem), '⚠️ serie > 31 dias: a resposta traz aviso_serie_longa (deploy/reinicio interrompe; status mostra onde parou)');
 ok(/RETOMA SOZINHA/.test(sem) && /como_retomar/.test(sem), '  o aviso diz que a serie retoma sozinha apos reinicio (b6) e o status traz como_retomar');
-ok(/ml-full b([5-9]|[1-9][0-9])/.test(src), '  versao b5 ou posterior');
+ok(/const VERSAO = 'ml-full versão ' \+ require\('\.\/lib\/versao-automatica'\)/.test(src), '  versao automatica (11/12/2026: ninguem sobe numero; era "b5 ou posterior")');
 // a conta dos pedacos: um ano com passo 2 = 183 pedacos (nao estoura nada)
 {
   const DIA = 86400000;

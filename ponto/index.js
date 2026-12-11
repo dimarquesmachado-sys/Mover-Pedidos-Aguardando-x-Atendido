@@ -134,7 +134,7 @@ function servir(res, relPath){
   if (!full.startsWith(PUBLIC_DIR)) return notFound(res);
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return notFound(res);
   res.writeHead(200, { 'Content-Type': mime });
-  if (ext === '.html') { res.end(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT)); return; }   /* (11/12/2026: a versão da tela) */
+  if (ext === '.html') { res.end(require('../lib/versao-arquivo').aplicar(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT))); return; }   /* (11/12/2026: a versão da tela; e o ?v= da barra comum — lib/versao-arquivo) */
   fs.createReadStream(full).pipe(res);
 }
 

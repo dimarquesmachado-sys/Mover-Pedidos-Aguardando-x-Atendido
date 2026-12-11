@@ -63,7 +63,7 @@ assert.strictEqual(contrato.empresas.girassol.ativa_em.devolucoes, true,
 for (const pasta of ['girassol-backup-offline', 'good-checkout-offline', 'amb-checkout-offline']) {
   const html = require('./_fonte-painel').ler(raiz, pasta + '/painel.html');   /* 27/10: o painel servido (peça única) */
   /* 27/10: aceita a versão no endereço (?v=…) — o script ganhou o aviso da chave da Shopee e as telas pedem a nova */
-  assert.ok(/<script src="\/comum\/nav\.js(\?v=\d+)?" data-so-admin><\/script>/.test(html),
+  assert.ok(/<script src="\/comum\/nav\.js(\?v=[0-9a-f]+)?" data-so-admin><\/script>/.test(html),   /* (11/12/2026: o ?v= é a marca do nav.js, automática) */
     pasta + ': a nav comum perdeu o `data-so-admin` — os links de admin apareceriam pro galpão');
   /* e ninguém pode ter posto um botão à mão de novo: seriam dois links iguais na tela */
   assert.ok(!/btnDevolucoes/.test(html),

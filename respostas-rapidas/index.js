@@ -86,8 +86,11 @@ function servirArquivo(res, relPath) {
   if (!fullPath.startsWith(PUBLIC_DIR)) return notFound(res);
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return notFound(res);
   res.writeHead(200, { 'Content-Type': mime });
+  if (ext === '.html') return res.end(comVersao(fullPath));   /* (11/12/2026: o ?v= da barra comum, automático) */
   fs.createReadStream(fullPath).pipe(res);
 }
+/* 11/12/2026 — a tela leva o ?v= da barra comum automático: lib/versao-arquivo troca o marcador pela marca do nav.js */
+function comVersao(arquivo) { return require('../lib/versao-arquivo').aplicar(fs.readFileSync(arquivo, 'utf8')); }
 
 // Serve arquivos da subpasta da loja: public/respostas-rapidas/{loja}/{arquivo}
 // Fallback: se o arquivo não existir na subpasta, tenta na raiz public/respostas-rapidas/
@@ -116,6 +119,7 @@ function servirArquivoSubpasta(res, loja, relPath) {
   const fallbackPath = path.join(PUBLIC_DIR, relPath);
   if (fallbackPath.startsWith(PUBLIC_DIR) && fs.existsSync(fallbackPath) && fs.statSync(fallbackPath).isFile()) {
     res.writeHead(200, { 'Content-Type': mime });
+    if (ext === '.html') return res.end(comVersao(fallbackPath));
     return fs.createReadStream(fallbackPath).pipe(res);
   }
   return notFound(res);

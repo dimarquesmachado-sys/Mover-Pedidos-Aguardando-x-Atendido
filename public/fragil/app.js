@@ -2,7 +2,7 @@
    GOOD - Alerta Produto Frágil — Painel admin v3.0
    ===================================================================== */
 
-const VERSAO = "v3.1";
+const VERSAO = "versão {{T:public/fragil/app.js}}";   // (11/12/2026: automática — o servidor põe a hora deste arquivo ao entregar, lib/versao-arquivo)
 const $ = (id) => document.getElementById(id);
 
 // ----- Storage de sessão -----

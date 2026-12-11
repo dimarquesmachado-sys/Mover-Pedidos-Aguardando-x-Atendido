@@ -26,7 +26,7 @@ const fs   = require('fs');
 const path = require('path');
 const { json, html, readBody } = require('../lib/http');
 
-const VERSAO = 'magalu-oauth v1 b44';
+const VERSAO = 'magalu-oauth versão ' + require('../lib/versao-automatica').criar({ raiz: path.join(__dirname, '..'), pastas: [['magalu-oauth', /\.js$/]] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); ninguém sobe número */
 
 const DATA_DIR = process.env.MAGALU_DATA_DIR || '/data/magalu';
 

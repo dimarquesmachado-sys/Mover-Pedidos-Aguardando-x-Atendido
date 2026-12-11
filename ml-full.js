@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 
 const EXT_MAX_POR_ZIP = 100;   // b10: XMLs por ZIP pra extensao (~2 MB; o importador do Bling recusa acima de ~3 MB)
-const VERSAO = 'ml-full b10 (Toolbox importa sozinha no Bling: ext/estado, zip em lotes, ext/registrar)';
+const VERSAO = 'ml-full versão ' + require('./lib/versao-automatica').criar({ raiz: __dirname, arquivos: ['ml-full.js'] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); era "b10 (Toolbox importa sozinha no Bling: ext/estado, zip em lotes, ext/registrar)" */
 const ML_API = 'https://api.mercadolibre.com';
 const DIR = process.env.ML_FULL_DIR || '/data/ml-full';
 

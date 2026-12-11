@@ -7,7 +7,7 @@
   {
    "nome": "t1 a tela sai sem a versao",
    "arquivo": "ponto/index.js",
-   "de": "  if (ext === '.html') { res.end(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT)); return; }",
+   "de": "  if (ext === '.html') { res.end(require('../lib/versao-arquivo').aplicar(fs.readFileSync(full, 'utf8').split('{{VERSAO_FRONT}}').join(VERSAO_FRONT))); return; }",
    "para": "  if (false) { return; }"
   },
   {
