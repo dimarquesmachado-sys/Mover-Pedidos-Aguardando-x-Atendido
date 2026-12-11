@@ -7,31 +7,31 @@
  "mutacoes": [
   {
    "nome": "v1 a 📏 da caixa fora da conta",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "|configuracoes-galpao|caixa-medida-galpao|etiquetar-caixas-galpao|",
    "para": "|configuracoes-galpao|etiquetar-caixas-galpao|"
   },
   {
    "nome": "v2 o PDF das etiquetas fora da conta",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|etiqueta-produto|",
    "para": "|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|etiqueta-produto|"
   },
   {
    "nome": "v3 a etiqueta do produto fora da conta",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "|pdf-etiquetas|etiqueta-produto|qz-conexao-painel)",
    "para": "|pdf-etiquetas|qz-conexao-painel)"
   },
   {
    "nome": "v4 o QZ fora da conta",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "|etiqueta-produto|qz-conexao-painel)\\.js$/]",
    "para": "|etiqueta-produto)\\.js$/]"
   },
   {
    "nome": "v5 o 🏷️ Etiquetar fora da conta (11/12, v153: o Mapeamento lê o etiquetar-caixas-galpao.js)",
-   "arquivo": "scripts/galpao-versao-marca.js",
+   "arquivo": "lib/galpao-versao.js",
    "de": "|caixa-medida-galpao|etiquetar-caixas-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|",
    "para": "|caixa-medida-galpao|sem-etiqueta-ean-galpao|pdf-etiquetas|"
   }

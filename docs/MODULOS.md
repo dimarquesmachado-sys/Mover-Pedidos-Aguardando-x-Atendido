@@ -9,6 +9,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
+- `lib/versao-automatica.js` — a VERSÃO AUTOMÁTICA das telas (11/12/2026, o padrão do repositório — regra no CLAUDE.md): a marca dos arquivos de um app (impressão digital do conteúdo; a identidade que a tela aberta compara pra se atualizar sozinha) e a hora do deploy ("11/12 14:05", Brasília), calculadas quando o servidor sobe — nenhum PR sobe número de versão. `criar({ raiz, pastas, arquivos })`.
 - `lib/avisar-devolucoes.js` — avisa o serviço de Devoluções quando uma NF é anexada no checkout (não bloqueia o checkout, mas registra a falha no log).
 - `lib/backfill-fatiado.js` — motor do backfill de período longo em fatias gravadas em disco, com retomada e nova tentativa automática (cabe nos 512 MB do Render).
 - `lib/backup-cifra.js` — cifra o backup do `/data` (tokens, ponto, conferidos) antes de subir pro GitHub; a senha só está no Render (`BACKUP_CHAVE`).
@@ -39,6 +40,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/galpao-planta.js` — a planta do galpão: cada rua, cada prédio, quantos níveis e apartamentos (com o que o admin mudou pelo painel por cima).
 - `lib/galpao-planta-ajustes.js` — o que o admin mudou na planta pela tela (medidas de prédio, prédio novo no fim do lado): lê, confere e grava em /data.
 - `lib/galpao-presenca.js` — 👤 quem está em cada posição do galpão agora (04/12): a página do Mapeamento avisa ao abrir a posição e reavisa; a resposta é quem MAIS está nela. Na memória, uma só pras duas empresas; sem aviso por 2 min, sai. E a posse: a posição é de quem chegou primeiro — lançar nela pede pra tirar quem está com ela (rotas-galpao-local recusa até confirmar), e quem foi tirado recebe o aviso.
+- `lib/galpao-versao.js` — a versão do WMS (11/12/2026, automática): os arquivos que entram na conta (`PASTAS` — tela nova do WMS ou arquivo que uma tela passa a ler entra aqui) e a versão de agora, pela `lib/versao-automatica.js`.
 - `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.
 - `lib/importar-pedido-ml.js` — importa no Bling uma venda do ML que não chegou (usado pelo conserto do canário).
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.

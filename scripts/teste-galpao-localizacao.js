@@ -231,7 +231,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const M = mundo(pasta, { dir: path.join(tmp, 'versao-' + pasta) });
     let r = await M.chama('GET', '/' + pasta + '/localizacao-versao');
     assert.deepStrictEqual([r.st, r.o, M.chamadas.length], [200, { ok: true, versao: require('../lib/checkout/painel/atalhos-galpao').versaoId() }, 0], pasta + ': a versão no ar, sem o Bling');
-    assert.ok(/^\d+-[0-9a-f]{12}$/.test(r.o.versao), r.o.versao);
+    assert.ok(/^[0-9a-f]{12}$/.test(r.o.versao), r.o.versao);   /* (11/12: a marca — a versão automática) */
     r = await M.chama('GET', '/' + pasta + '/localizacao-versao', 'x');
     assert.deepStrictEqual([r.st, r.o && r.o.versao], [401, undefined], pasta + ': sem sessão, o 401 (e nada da versão)');
   }

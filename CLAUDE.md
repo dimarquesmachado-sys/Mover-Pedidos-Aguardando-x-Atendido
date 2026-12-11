@@ -91,14 +91,16 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - No notebook, o detalhe abre AO LADO do que a pessoa tocou (não embaixo, obrigando a rolar). No celular, embaixo.
 - Tudo alinhado no mesmo esquema: ou à esquerda, ou no meio — nunca título de um lado e conteúdo solto do outro.
 
-**Versão do WMS à vista (o dono — 02/12/2026)**
-- "Começa a colocar número de versão no WMS, aí não tem mais susto, e dá pra acompanhar data, hora e número da última
-  versão." As três telas do WMS mostram `v<número> · dd/mm/aaaa hh:mm` embaixo do nome da área (no celular, no fim do
-  "opções").
-- **Todo PR que mexe no WMS sobe a versão**: em `lib/checkout/painel/atalhos-galpao.js` › `VERSAO_WMS`, `numero + 1`, o
-  dia e a hora de agora (Brasília) e a `marca` nova (`node scripts/galpao-versao-marca.js`). O teste
-  `scripts/teste-galpao-versao.js` não passa com a marca velha.
-- Ao pedir o merge, dizer QUAL versão vai aparecer na tela depois dele — é assim que o dono confere se o que pediu entrou.
+**Versão das telas: AUTOMÁTICA — ninguém sobe número (o dono — 11/12/2026)**
+- "Numero aleatório de versão, não resolveria isso?" → "Dá pra trabalhar em mais de um PR ao mesmo tempo" → "vamos fazer isso
+  virar o padrão". O número subido à mão era a MESMA linha em todo PR (dois PRs abertos = conflito; o merge de um deixava o
+  outro pra trás). Agora a versão é calculada quando o servidor sobe, por `lib/versao-automatica.js`: a **marca** (impressão
+  digital dos arquivos do app — é a identidade que a tela aberta compara pra se atualizar sozinha) e a **hora do deploy**
+  (`versão 11/12 14:05`, Brasília — o que o dono olha pra saber se a atualização pegou).
+- **NÃO suba número de versão em PR nenhum.** App novo que mostra versão usa a peça (`criar({ raiz, pastas })`), com a lista
+  dos arquivos dele. O WMS: `lib/galpao-versao.js` › `PASTAS` — tela nova do WMS, ou arquivo que uma tela passa a ler, entra
+  ali (o `scripts/teste-galpao-versao.js` acusa a tela que lê arquivo fora da conta).
+- PRs do WMS podem ficar abertos juntos: não brigam mais pela linha da versão.
 
 **Medidas do galpão pra etiqueta (o dono — 02/12/2026)**
 - "a bandeja, a altura das estantes, elas tem 3cm de altura" → a etiqueta da bandeja tem no máximo **3 cm de altura**

@@ -175,7 +175,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
            Mapeamento de Estoque, com o nome da área em cima */
         assert.ok(painel.corpo.split("window.open('" + pref + "/localizacao?aba=planta','_blank')").length === 2 && painel.corpo.includes('>🏭 Gestão de Estoque (WMS)</button>') && !/\/enderecos','_blank'|>📍 Localização<|>🏷️ Endereços</.test(painel.corpo), emp + ': o painel sem o botão (único) da Gestão de Estoque');
         { const loc = (await pedir(porta, 'GET', pref + '/localizacao', lg.cookie)).corpo;
-          assert.ok(/<title>Mapeamento de Estoque · 🏭 Gestão de Estoque \(WMS\) · [^<]+<\/title>/.test(loc) && /<span class="wms">🏭 Gestão de Estoque \(WMS\)<\/span><span class="wms-versao"[^>]*>v\d+ · [^<]+<\/span><h1>📍 Mapeamento de Estoque<\/h1>/.test(loc) && !loc.includes('{{AREA}}'), emp + ': a tela do inventário sem o nome novo / o nome da área'); }
+          assert.ok(/<title>Mapeamento de Estoque · 🏭 Gestão de Estoque \(WMS\) · [^<]+<\/title>/.test(loc) && /<span class="wms">🏭 Gestão de Estoque \(WMS\)<\/span><span class="wms-versao"[^>]*>versão \d\d\/\d\d \d\d:\d\d<\/span><h1>📍 Mapeamento de Estoque<\/h1>/.test(loc) && !loc.includes('{{AREA}}'), emp + ': a tela do inventário sem o nome novo / o nome da área'); }
       } else {
         /* 01/12 — o WMS DESLIGADO (a AMB: "o estoque da ambtotal hoje não fica na good ou girassol. Precisa inutilizar pra lá
            o wms por hora"), no SERVIDOR DE VERDADE: as três telas dizem "desligado" (404, sem atalho nem tela do galpão), as
