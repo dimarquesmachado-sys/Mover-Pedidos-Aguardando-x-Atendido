@@ -353,7 +353,10 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
   assert.ok(!/\{\{[A-Z_]+\}\}/.test(HTML), 'sobrou marcador');
   assert.ok(HTML.includes("const MOD = '" + marca.PREFIXO + "';") && /<title>Caixas com código · 🏭 Gestão de Estoque \(WMS\) · /.test(HTML) && HTML.includes('<span class="wms-versao"'), 'a marca, a área e a versão');
   assert.ok(HTML.includes('<nav class="atalhos" data-barra="galpao"') && HTML.includes('data-acao="sair"') && !HTML.includes('/galpao-aprovar"') && tela.renderizar(marca, { admin: true }).includes('/galpao-aprovar"'), 'os atalhos do WMS');
-  assert.ok(HTML.includes('Só pra <b>caixa master de tamanho diferente</b> — as iguais seguem como sempre, sem etiqueta.'), 'a regra do dono, em cima');
+  /* 11/12 (o dono: "Sempre q tiver cxa master etiquetar. De tamanho igual ou não") — a regra de antes ("só a de tamanho diferente") saiu da tela */
+  assert.ok(HTML.includes('Toda <b>caixa master</b> leva o código dela (CXM-…).') && !HTML.includes('as iguais seguem como sempre, sem etiqueta.</p>'), 'a regra do dono, em cima: toda caixa master com código');
+  { const end = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'enderecos.html'), 'utf8');   /* e no 🏷️ Endereços › 📦 Caixas master */
+    assert.ok(end.includes('<div class="msg">Toda caixa master leva um código só dela:') && !end.includes('as iguais seguem como hoje'), 'o 📦 Caixas master ainda diz que só a caixa diferente leva código'); }
   assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /caixa-codigo: a marca da empresa não tem NOME/);
   { const A = require('../lib/checkout/painel/atalhos-galpao');
     assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'codigos'), ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'cel'], 'no "opções" do celular');

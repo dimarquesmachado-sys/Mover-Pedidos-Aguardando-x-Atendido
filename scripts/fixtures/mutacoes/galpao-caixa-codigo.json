@@ -474,6 +474,18 @@
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
    "de": "  if (ocupado) { dizer('⏳ guardando a caixa",
    "para": "  if (false) { dizer('⏳ guardando a caixa"
+  },
+  {
+   "nome": "(11/12) a 🔖 volta a dizer que só a caixa diferente leva código",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "Toda <b>caixa master</b> leva o código dela (CXM-…).",
+   "para": "Só pra <b>caixa master de tamanho diferente</b> — as iguais seguem como sempre, sem etiqueta."
+  },
+  {
+   "nome": "(11/12) o 📦 Caixas master volta a dizer que só a caixa diferente leva código",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "<div class=\"msg\">Toda caixa master leva um código só dela:",
+   "para": "<div class=\"msg\">Só pra caixa master de tamanho diferente — as iguais seguem como hoje, sem etiqueta. Ela leva um código só dela:"
   }
  ]
 }
