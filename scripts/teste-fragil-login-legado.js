@@ -117,7 +117,8 @@ const limpa = () => { for (const f of Object.values(ARQ)) { try { fs.unlinkSync(
     p = await painel(Object.assign({}, base, { buscaPorEmpresa: [], blingLogado: false }), null);
     assert.ok(/Bling logado: ❌ Não/.test(p.status) && !/SKUs no cache/.test(p.status) && p.alerta.style.display === 'block');
     /* mexeu no .js do front: a versão aparece e o HTML pede o arquivo novo */
-    assert.ok(/const VERSAO = "v3\.1";/.test(fonte) && fs.readFileSync(path.join(raiz, 'public/fragil/index.html'), 'utf8').includes('<script src="app.js?v=3.1"></script>'));
+    /* (11/12/2026: automáticas — o servidor põe a hora e a marca do app.js ao entregar: lib/versao-arquivo) */
+    assert.ok(/const VERSAO = "versão \{\{T:public\/fragil\/app\.js\}\}";/.test(fonte) && fs.readFileSync(path.join(raiz, 'public/fragil/index.html'), 'utf8').includes('<script src="app.js?v={{V:public/fragil/app.js}}"></script>'));
 
     /* ═══ C. ninguém consulta o índice antigo ═══ */
     assert.ok(/const empBusca = empresaAtiva\(\);\s+const data = await api\("\/fragil\/api\/buscar\?q=" \+ encodeURIComponent\(q\) \+ "&limite=100" \+\s+\(empBusca \? "&empresa=" \+ encodeURIComponent\(empBusca\) : ""\)\);/.test(fonte), 'o painel busca com a empresa ativa');

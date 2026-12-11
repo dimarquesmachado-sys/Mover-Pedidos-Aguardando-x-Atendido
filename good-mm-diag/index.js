@@ -32,7 +32,7 @@
 const https = require('https');
 const { lerChaveAdmin } = require('../lib/http/chave-admin');
 
-const VERSAO = 'good-mm-diag v01/12 a7';
+const VERSAO = 'good-mm-diag versão ' + require('../lib/versao-automatica').criar({ raiz: require('path').join(__dirname, '..'), pastas: [['good-mm-diag', /\.js$/]] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); ninguém sobe número */
 
 const MM_BASE = (process.env.GOOD_MM_BASE || 'https://marketplace.madeiramadeira.com.br').replace(/\/+$/, '');
 const MM_VERSAO = '/v1';

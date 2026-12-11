@@ -120,16 +120,16 @@
    "para": "    if (!legadoImporta) {\n      $alerta.style.display = \"block\";"
   },
   {
-   "nome": "p9 a versão do painel não muda",
+   "nome": "p9 a versão do Frágil volta a ser escrita à mão",
    "arquivo": "public/fragil/app.js",
-   "de": "const VERSAO = \"v3.1\";",
-   "para": "const VERSAO = \"v3.0\";"
+   "de": "const VERSAO = \"versão {{T:public/fragil/app.js}}\";",
+   "para": "const VERSAO = \"v3.1\";"
   },
   {
-   "nome": "p10 o HTML pede o arquivo velho",
+   "nome": "p10 o HTML pede o app.js com número escrito à mão",
    "arquivo": "public/fragil/index.html",
-   "de": "<script src=\"app.js?v=3.1\"></script>",
-   "para": "<script src=\"app.js\"></script>"
+   "de": "<script src=\"app.js?v={{V:public/fragil/app.js}}\"></script>",
+   "para": "<script src=\"app.js?v=3.1\"></script>"
   }
  ]
 }

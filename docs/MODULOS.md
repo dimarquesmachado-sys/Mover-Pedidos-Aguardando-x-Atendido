@@ -10,6 +10,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 ## `lib/` — peças gerais
 
 - `lib/versao-automatica.js` — a VERSÃO AUTOMÁTICA das telas (11/12/2026, o padrão do repositório — regra no CLAUDE.md): a marca dos arquivos de um app (impressão digital do conteúdo; a identidade que a tela aberta compara pra se atualizar sozinha) e a hora do deploy ("11/12 14:05", Brasília), calculadas quando o servidor sobe — nenhum PR sobe número de versão. `criar({ raiz, pastas, arquivos })`.
+- `lib/versao-arquivo.js` — o `?v=` e a versão AUTOMÁTICOS dos arquivos que uma tela carrega (11/12/2026): a tela escreve `{{V:caminho}}` (vira a marca do arquivo) ou `{{T:caminho}}` (a hora dele) e o servidor troca ao entregar — a barra comum (`/comum/nav.js`) nas quatro telas e o `app.js` do Frágil. `aplicar(texto)`, `marca(caminho)`, `texto(caminho)`.
 - `lib/avisar-devolucoes.js` — avisa o serviço de Devoluções quando uma NF é anexada no checkout (não bloqueia o checkout, mas registra a falha no log).
 - `lib/backfill-fatiado.js` — motor do backfill de período longo em fatias gravadas em disco, com retomada e nova tentativa automática (cabe nos 512 MB do Render).
 - `lib/backup-cifra.js` — cifra o backup do `/data` (tokens, ponto, conferidos) antes de subir pro GitHub; a senha só está no Render (`BACKUP_CHAVE`).

@@ -101,6 +101,8 @@ function servirArquivo(res, relPath) {
   if (!fullPath.startsWith(PUBLIC_DIR)) return notFound(res);
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return notFound(res);
   res.writeHead(200, { 'Content-Type': mime });
+  /* 11/12/2026: a tela e o app.js levam a versão automática (o ?v= e a hora — lib/versao-arquivo troca os marcadores) */
+  if (ext === '.html' || ext === '.js') { res.end(require('../lib/versao-arquivo').aplicar(fs.readFileSync(fullPath, 'utf8'))); return; }
   fs.createReadStream(fullPath).pipe(res);
 }
 
