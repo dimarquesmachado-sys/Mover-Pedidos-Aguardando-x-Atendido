@@ -84,7 +84,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   definir, levar, semEtiquetaEan, etiquetouEan; rota /localizacao-ean-ok; rotas-galpao-tarefas › `ea`.)
 - **Entrada pela NF de compra** (passos 4–6, 05/12): "pegar uma nota fiscal de compra entrada no bling e já conseguir
   identificar os skus, os tamanhos cadastrados no bling de cada sku, e já propor onde guardar cada coisa" — depende das
-  medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling.
+  medidas das posições (ele mede os porta-paletes e as estantes) e das do produto no Bling. A compra chega e é guardada no
+  palete de 1 × 1,2 m, na empilhadeira (11/12); a medição de cada posição (porta-paletes, estantes) o estoquista ainda vai fazer.
 - **Peso** (passos 5 e 6, 08/12): "peso tem q ser considerado no futuro no nosso WMS tambem" — dito ao estudar um galpão
   de 10 m de altura livre (porta-palete de 6 níveis, piso de 4 t/m²). Entra junto com as medidas: o peso de cada produto (o
   cadastro do Bling), quanto cada nível do porta-palete e cada bandeja da estante aguentam, e o piso; o "onde guardar" não
@@ -145,7 +146,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     posta pra um pedido que ainda está na fila do checkout fica TRAVADA (das duas empresas — as caixas são do galpão); o carrinho
     sai de novo com as outras — escolher ele pergunta "Deseja desbloquear o carrinho? … esses endereços ficam bloqueados; para
     separar os pedidos novos, usaremos os outros" (a onda pergunta igual) e a lista e a onda só usam as livres, pela medida; o
-    carrinho com todas travadas não entra. O 🔓 libera a caixa que já foi esvaziada (o pedido cancelado, por exemplo); o checkout
+    carrinho com todas travadas não entra. O 🔓 libera a caixa que já foi esvaziada (o pedido cancelado, por exemplo — o do carrinho com todas
+    travadas fica à mão sem escolher o carrinho, que não se escolhe); o checkout
     continua achando o pedido pela caixa ("🔓 já tirada da caixa"). Encerrar a lista com peça na mão que uma caixa espera: recusado.
     (galpao-separacao › caixasPresas, liberarCaixas, fechar; rotas-galpao-separacao › /separar-caixas-liberar; separar.html.)
   - ⬜ (próximo, Codex item 4 parte B) **o bipe da caixa no checkout**: o pedido que veio do carrinho pede o bipe da caixa antes dos
@@ -155,7 +157,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     o que coube também confirma); cada "não coube" vira a tarefa 🟡 "📏 Medir o produto" — a medida medida passa a valer no WMS
     (o dono: "Será que então a medida dele no Bling está desatualizado?"); gravar no Bling também, só com o OK dele.
   - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
-    vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar.
+    vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar (a devolução, o item solto). O
+    carrinho é do picking (11/12, o dono: "O carrinho é mais picking. Qdo for recebimento de compra, aí é na empilhadeira, no palete
+    aqui q a gente usa que é 1x1.2m"): a entrada da compra vai no palete de 1 × 1,2 m, na empilhadeira — não no carrinho.
   - (futuro, o dono: "Luz é mais pra frente") a luz em cada caixa do carrinho.
 - **A medida da caixa master** (passo 5a, 09/12, v138). O dono: "Não era ideal já pedir a medida da caixa mãe?"; "1x por
   produto, questao da cxa master. Qdo responde sim. Nao deixar pra depois"; "pode ter caixa master em tamanhos diferentes. Será

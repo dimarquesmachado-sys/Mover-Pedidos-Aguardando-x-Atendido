@@ -1487,7 +1487,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     const comCar = LISTA({ id: 'LQ2', carrinho: { numero: 1, caixas: 12, presas: ['CAR-1-01', 'CAR-1-03', 'CAR-1-07'] }, pedidos: [{ id: '9002', numero: '502', marketplace: 'ml', caixa: 'CAR-1-02' }] });
     const q = montar({ confirmar: 'manual', rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: { ml: 2 }, total_flex: 0 }),
       '/separar-carrinhos': () => ({ ok: true, carrinhos: carr }), '/separar-criar': () => ({ ok: true, lista: comCar }), '/separar-lista': () => ({ ok: true, lista: comCar }),
-      '/separar-caixas-liberar': (p) => { liberou = p.corpo; return { ok: true, liberou: carr[0].presas.map((x) => Object.assign({}, x)) }; },
+      '/separar-caixas-liberar': (p) => { liberou = p.corpo; return { ok: true, liberou: carr.find((c) => c.numero === p.corpo.numero).presas.map((x) => Object.assign({}, x)) }; },
       '/separar-onda': () => { onda++; return { ok: true, listas: [], volumosos: [], fora: null, esperam: 0, livres: 1 }; } } });
     await folga();
     assert.strictEqual(q.el('fCarrinho').innerHTML, '<option value="">sem carrinho</option><option value="1">🛒 1 · 12 caixas — 3 esperando o checkout</option>' +
@@ -1509,6 +1509,13 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     q.clicar({ acao: 'conf-sim' }); await folga();
     assert.deepStrictEqual([q.el('fCarrinho').value, q.el('carPresas').hidden, q.el('fPartes').disabled], ['1', false, true]);
     assert.ok(q.el('carPresas').innerHTML.startsWith('🔒 O carrinho 1 tem <b>3 caixas-endereço</b>') && q.el('carPresas').innerHTML.includes('data-acao="liberar-presas">🔓 já esvaziei, liberar</button>'), q.el('carPresas').innerHTML);
+    /* (Codex #1248) o 🔓 do 2 (todo travado), com o 1 escolhido e desbloqueado: pergunta pelo 2, libera o 2 — e o 1 segue escolhido, sem
+       perguntar de novo */
+    q.clicar({ acao: 'liberar-presas', numero: '2' }); await folga();
+    assert.ok(q.el('quadro').innerHTML.includes('🔓 Liberar as caixas do carrinho 2?') && q.el('quadro').innerHTML.includes('caixa <b>01</b> → pedido <b>201</b>'), q.el('quadro').innerHTML);
+    q.clicar({ acao: 'conf-sim' }); await folga(); await folga();
+    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.el('fCarrinho').value, q.el('quadro').hidden], [{ numero: 2 }, '🔓 a caixa 01 do carrinho 2 está livre', '1', true], 'liberou o 2; o 1 segue escolhido, sem perguntar de novo');
+    liberou = null;
     q.clicar({ acao: 'criar' }); await folga();
     assert.deepStrictEqual([q.el('quadro').hidden, q.pedidos.filter((p) => p.caminho === '/separar-criar').map((p) => p.corpo)], [true, [{ mkt: '', carrinho: 1 }]], 'o criar não pergunta de novo');
     assert.strictEqual(q.el('listaPedidos').textContent, 'Caixas do 🛒 carrinho\u00a01 (1 pedido): 02\u00a0→\u00a0502 · 🔒 bloqueadas (esperando o checkout): 01, 03, 07', 'o rodapé diz as bloqueadas');

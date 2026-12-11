@@ -175,6 +175,30 @@
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
    "de": "(c.liberada ? ' · 🔓 já tirada da caixa' : '')",
    "para": "''"
+  },
+  {
+   "nome": "t1 (#1248) o carrinho todo travado some (o 🔓 dele só com ele escolhido — e ele não se escolhe)",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "el2.hidden = !tr.length;",
+   "para": "el2.hidden = true;"
+  },
+  {
+   "nome": "t2 (#1248) o 🔓 tocado não diz de qual carrinho",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "liberarPresas(bt.dataset.numero);",
+   "para": "liberarPresas();"
+  },
+  {
+   "nome": "t3 (#1248) o liberar usa o escolhido, não o do 🔓",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(numero ? String(numero) : $('fCarrinho').value)",
+   "para": "$('fCarrinho').value"
+  },
+  {
+   "nome": "t4 (#1248) liberar outro carrinho faz o escolhido perguntar de novo",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (carDesbloqueado === String(c.numero)) carDesbloqueado = '';",
+   "para": "  carDesbloqueado = '';"
   }
  ]
 }

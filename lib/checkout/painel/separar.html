@@ -573,7 +573,8 @@ async function liberarPresas(numero){
   if (!sim) return;
   try { const r = await api('/separar-caixas-liberar', { numero: c.numero }); dizer('msgListas', '🔓 ' + (r.liberou.length === 1 ? 'a caixa ' : 'as caixas ') + juntarE(r.liberou.map((x) => String(x.caixa).slice(-2))) + ' do carrinho ' + c.numero + (r.liberou.length === 1 ? ' está livre' : ' estão livres'), 'ok'); }
   catch (e) { dizer('msgListas', 'Não liberou: ' + e.message, 'erro'); }
-  carDesbloqueado = ''; carregarCarrinhos();
+  if (carDesbloqueado === String(c.numero)) carDesbloqueado = '';   /* (o 🔓 de OUTRO carrinho — o todo travado: o escolhido, já desbloqueado, não pergunta de novo) */
+  carregarCarrinhos();
 }
 async function criarOnda(){
   /* (item 4) os carrinhos livres com caixa-endereço travada: a onda usa as outras — pergunta antes (o "desbloquear") */
