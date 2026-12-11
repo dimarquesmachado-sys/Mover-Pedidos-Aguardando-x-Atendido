@@ -581,14 +581,14 @@
   {
    "nome": "t1 a Contagem Total não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);",
-   "para": "await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : ''), vez, cod);"
+   "de": "+ lancou(j) + (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')",
+   "para": "+ (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')"
   },
   {
    "nome": "t2 o produto novo na posição não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "o admin confere na aprovação)' : '') + lancou(j), vez, cod);",
-   "para": "o admin confere na aprovação)' : ''), vez, cod);"
+   "de": "o admin confere na aprovação)' : '') + lancou(j) + (master && qtd > 0",
+   "para": "o admin confere na aprovação)' : '') + (master && qtd > 0"
   },
   {
    "nome": "t3 o Mover não leva o lançamento pra barra",

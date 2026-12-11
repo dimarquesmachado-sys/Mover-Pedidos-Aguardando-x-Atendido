@@ -54,7 +54,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   caixa master e levar pra posições mais embaixo … Pra ser inteligente e o menos redundante possível": a contagem cíclica (a
   posição sem contagem há X dias; a curva A mais vezes), a reposição (as posições de baixo que não cobrem os pedidos do dia, com
   caixa em cima) e juntar posições (de verdade com as medidas das posições); uma tarefa nunca repete outra da mesma posição.
-- **Toda caixa master com código** — ✅ (v153) o 🏷️ Etiquetar, a etiqueta com o conteúdo e a tarefa; ⬜ (v154) o Sim já com código.
+- **Toda caixa master com código** — ✅ (v153) o 🏷️ Etiquetar, a etiqueta com o conteúdo e a tarefa; ✅ (v154) o Sim já com código.
   (11/12, o dono: "Não seria melhor já começar a etiquetar todas cxa master? Sempre q tiver cxa
   master etiquetar. De tamanho igual ou não. E as q tão contadas já … entra pra fila de tarefas do estoquista pra depois q eles
   acabarem o inventário"): o Sim da contagem cadastra com código (acaba a regra da "caixa padrão"); as já contadas sem código
@@ -261,6 +261,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     mudada de lugar depois de entrar na fila — pela empresa dona); a que não deu pra conferir, ou ficou em branco, sai só com o código. A tarefa 🟢 **"Etiquetar as caixas master de X"** (abre a posição) entra no
     lugar da "Medir" (o etiquetar pede a 📏 que faltar). (etiquetar-caixas-galpao.js; galpao-estoque › caixasSemCodigo e
     guardarCaixa `sem_codigo`; rota /localizacao-caixa-semcodigo; etiqueta-endereco › desenharLpn; enderecos.html › itensDaFila.)
+  - (v154) **o "Sim" da contagem já etiqueta** (o dono: "Pro estoquista então só ir lá pegar as etiquetas no notebook"). No ✏️ lançar
+    e na ✏️ Contagem Total do 📍 Mapeamento, a contagem gravada em caixa master SEM código e pronta (as peças e a 📏 desta posição,
+    caixas inteiras, até 99 — fora a área de defeito) ganha os códigos na mesma ação, pelo pedido do 🏷️ Etiquetar: a mensagem diz
+    "· 🏷️ N etiquetas (CXM-… a CXM-…) na fila 🖨️ do notebook" e o ↩️ Desfazer fica o da etiquetagem. Sem a pergunta de tirar alguém
+    da posição (quem contou está nela); o que não deu fica com a linha 🏷️ do card e a tarefa 🟢 — o servidor que disse não: "NÃO
+    ganharam etiqueta"; sem resposta: "se o produto ainda disser sem etiqueta" (o 🏷️ Etiquetar manda o mesmo envio: nunca outro
+    código). (etiquetar-caixas-galpao › aposContar; localizacao.html › definir e gravarContei.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

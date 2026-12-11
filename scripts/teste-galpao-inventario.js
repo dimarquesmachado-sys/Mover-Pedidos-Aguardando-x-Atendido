@@ -1396,6 +1396,39 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const hp = t.el('produto').innerHTML;
     assert.ok(hp.includes('<span class="cod">A-02-01-02<span class="tag-master" title="caixa master fechada">📦 master de 3</span></span>') && hp.includes('<span class="cod">B-01-01-01</span>'), hp.slice(0, 900)); }
 
+  /* 11/12 (WMS v154) — O "SIM" DA CONTAGEM JÁ ETIQUETA AS CAIXAS (lib/checkout/painel/etiquetar-caixas-galpao › aposContar, na página de
+     verdade): a contagem grava, as caixas ganham código na mesma ação (o pedido do 🏷️ Etiquetar), a mensagem diz e o ↩️ Desfazer fica o da
+     etiquetagem — na ✏️ Contagem Total e no card de lançar; na área de defeito, não */
+  { let defeito = false;
+    const Q = '2026-12-11T15:00:00.000Z', MD = { l: 40, a: 30, p: 20 };
+    const t = montar({ rotas: {
+      '/localizacao-ver': (p) => ({ ok: true, endereco: { codigo: decodeURIComponent(p.url.split('codigo=')[1]), tipo: 'palete', nivel: 1, apto: 2 }, defeito,
+        itens: [{ sku: 'DISCO-115', qtd: 6, fila: {}, master: true, por_caixa: 3, medida: MD, contado_em: Q, contado_por: 'Adriano' }] }),
+      '/localizacao-definir': (p) => ({ ok: true, bling: { ok: true, localizacao: 'x' }, item: { endereco: p.corpo.codigo, sku: 'DISCO-115', nome: 'Disco', ean: '789', qtd: p.corpo.qtd, master: true, por_caixa: p.corpo.por_caixa, medida: p.corpo.medida },
+        lancamento: { id: 'c1', tipo: 'contagem', quando: Q, quem: 'Adriano', sku: 'DISCO-115', celulas: [{ endereco: p.corpo.codigo, antes: 6, depois: p.corpo.qtd }] } }),
+      '/localizacao-caixa-nova': (p) => ({ ok: true, nova: 'CXM-000010', novas: ['CXM-000010', 'CXM-000011'],
+        lancamento: { id: 'e1', tipo: 'etiquetar', quando: Q, quem: 'Adriano', sku: 'DISCO-115', qtd: 2, cxm: 'CXM-000010', celulas: [{ endereco: p.corpo.codigo, antes: 6, depois: 6 }] } }),
+      '/buscar-produto': () => ({ ok: true, produto: { sku: 'DISCO-115', nome: 'Disco', ean: '789' } }),
+      '/localizacao-produto': () => ({ ok: true, sku: 'DISCO-115', total: 6, locais: [{ endereco: 'A-02-01-02', qtd: 6, master: true, por_caixa: 3 }], fila: {}, por_caixa: 3, medida_caixa: MD }) } }); await folga();
+    const caminhos = () => t.pedidos.map((p) => p.caminho).filter((c) => /definir|caixa-nova/.test(c));
+    const MSG = '✅ DISCO-115: 6 em A-02-01-02 (📦 caixa master fechada — 2 caixas de 3) · 🏷️ 2 etiquetas (CXM-000010 a CXM-000011) na fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)';
+    t.clicar({ acao: 'abrir', end: 'A-02-01-02' }, { dentroDe: t.el('detalhe') }); await folga();
+    t.clicar({ acao: 'abrirc' }, itemDe(0));
+    subDe(t, 0).querySelector('.qmaster').checked = true; subDe(t, 0).querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    const cx = t.pedidos.find((p) => p.caminho === '/localizacao-caixa-nova');
+    assert.ok(cx, 'as caixas ganham código: ' + caminhos().join(', '));
+    assert.deepStrictEqual([caminhos(), cx.corpo.codigo, cx.corpo.quantas, cx.corpo.conteudo, cx.corpo.converter, /^et/.test(cx.corpo.pedido), t.el('msgAdd').textContent],
+      [['/localizacao-definir', '/localizacao-caixa-nova'], 'A-02-01-02', 0, { sku: 'DISCO-115', pecas: 3, medida: MD }, { caixas: 2, pecas: 3, medida: MD }, true, MSG], '✏️ Contagem Total: grava, etiqueta e diz');
+    const dl = t.el('desfLista').innerHTML;
+    assert.ok(dl.includes('🏷️ Etiquetou 2 caixa(s) master de DISCO-115 em A-02-01-02') && (dl.match(/data-acao="desfazer-um"/g) || []).length === 1, '↩️ Desfazer: o da etiquetagem no lugar do da contagem — ' + dl);
+    t.caixa.escolher({ sku: 'DISCO-115', nome: 'Disco', ean: '789' }); await folga();
+    t.el('fMaster').checked = true; t.el('fQtd').value = '6'; await t.caixa.lancar(); await folga();
+    assert.deepStrictEqual([caminhos().length, t.el('msgAdd').textContent], [4, MSG], 'o card de lançar também');
+    defeito = true; t.clicar({ acao: 'abrir', end: 'A-02-01-03' }, { dentroDe: t.el('detalhe') }); await folga();
+    t.clicar({ acao: 'abrirc' }, itemDe(0));
+    subDe(t, 0).querySelector('.qmaster').checked = true; subDe(t, 0).querySelector('.qc').value = '6'; t.clicar({ acao: 'salvarq' }, itemDe(0)); await folga();
+    assert.deepStrictEqual([caminhos().slice(4), t.el('msgAdd').textContent], [['/localizacao-definir'], '✅ DISCO-115: 6 em A-02-01-03 (📦 caixa master fechada — 2 caixas de 3)'], 'na área de defeito: só a contagem'); }
+
   /* 10/12 (WMS v149) — 🔖 A CAIXA DE TAMANHO DIFERENTE, CADASTRADA NO CARD DE LANÇAR (o dono: "tem q dar um jeito de ser nessa tela aí pra
      cadastrar a nova caixa e já conseguir imprimir"): com o Sim, o 🔖 aparece; o quadro pede as peças, a 📏 e a posição (esta — a não ser
      que aqui tenha o produto SEM código: aí avisa e pede outra); o código nasce no servidor e a etiqueta vai pra fila do notebook */

@@ -1684,7 +1684,7 @@ async function definir(sku, qtd, produto, onde, acima, master, porCaixa, medida)
       produto: produto ? Object.assign({ nome: produto.nome, ean: produto.ean, img: produto.img, id: produto.id }, produto.ean_bling ? { ean_bling: produto.ean_bling } : {}) : undefined },   /* (v121: o EAN do Bling vale em todas as posições — lib/galpao-estoque) */
       acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master && qtd > 0 ? Object.assign({ master: true }, porCaixa ? { por_caixa: porCaixa } : {}, medida ? { medida } : {}) : master === false && qtd > 0 ? { master: false } : {}, dono(produto)));
     mostrarBling(sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j), vez, cod);
+    await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + (j.kit_nao_conferido ? ' (não deu pra confirmar no Bling se é kit — o admin confere na aprovação)' : '') + lancou(j) + (master && qtd > 0 ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(produto)), vez) : ''), vez, cod);   /* 11/12 (v154): o Sim já etiqueta as caixas (depois do lancou: o ↩️ Desfazer fica o da etiquetagem) */
   } catch (e) {
     /* 11/12 (v151) — a caixa padrão numa posição contada pelas caixas com código (o dono cadastrou a diferente primeiro): o lançar
        é recusado (`com_codigo`) e o quadro do 🔖 abre aqui mesmo, com as peças, a medida e quantas caixas — pra estas ganharem código também */
@@ -1871,7 +1871,7 @@ async function gravarContei(i){
     try {
       const j = await apiComPosse('/localizacao-definir', Object.assign(x.ean_bling ? { produto: { ean_bling: x.ean_bling } } : {}, { codigo: cod, sku: x.sku, qtd }, acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, master ? { master: true, por_caixa: pc, medida: md } : resp === false ? { master: false } : {}, dono(x)));   /* (v121: o EAN do Bling de agora, do Contei, vale em todas as posições) */
       mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j), vez, cod);
+      await recarregar('✅ ' + x.sku + ': ' + v + ' em ' + cod + (master ? ' (📦 caixa master fechada' + caixasDe(qtd, pc) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') + lancou(j) + (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : ''), vez, cod);   /* 11/12 (v154): o Sim já etiqueta as caixas */
     } catch (e) { falhouLonge(vez, m, cod, e); }
   };
   await umEnvio(async () => {
