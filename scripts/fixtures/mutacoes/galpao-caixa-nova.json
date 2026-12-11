@@ -1,0 +1,228 @@
+{
+ "origem": "10/12 (WMS v149) — a caixa de tamanho diferente cadastrada no 📍 Mapeamento (o código nasce no servidor) e a fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)",
+ "_nota": "lib/galpao-lpn (gerar com fila, fila, tirarDaFila); rotas-galpao-local (/localizacao-caixa-nova, que guarda pelo /localizacao-caixa-guardar); rotas-enderecos (a fila); enderecos.html (imprimir todas, o sozinho); localizacao.html (o 🔖 no card de lançar)",
+ "testes": [
+  "scripts/teste-galpao-caixa-nova.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o gerar com fila não põe na fila",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (o.fila && typeof o.fila === 'object') {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "a fila sem o produto",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "sku: txt(f.sku, 120)",
+   "para": "sku: null"
+  },
+  {
+   "nome": "a impressa não sai da fila",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  d.fila = ficam;\n",
+   "para": ""
+  },
+  {
+   "nome": "tirar da fila diz que tirou sem gravar",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (!gravarCadastro(d)) return { ok: false, erro: 'não consegui gravar o cadastro das caixas master' };\n  return { ok: true, tiradas",
+   "para": "  gravarCadastro(d);\n  return { ok: true, tiradas"
+  },
+  {
+   "nome": "a apagada continua na fila",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (Array.isArray(d.fila)) d.fila = d.fila.filter((x) => sai.indexOf(x && x.numero) < 0);",
+   "para": ""
+  },
+  {
+   "nome": "a fila de trás pra frente",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": ".map((x) => Object.assign({ codigo: codigo(x.numero) }, x)) };",
+   "para": ".map((x) => Object.assign({ codigo: codigo(x.numero) }, x)).reverse() };"
+  },
+  {
+   "nome": "a recusada não volta pra numeração nem sai da fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        LPN.soltar({ txt: nova, empresa: EU }); LPN.apagar({ codigo: nova });\n",
+   "para": ""
+  },
+  {
+   "nome": "o Mapeamento passa o substituir (tira as sem código)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ c: nova, codigo: e.endereco.codigo, de: '', conteudo: c, produto: b.produto, acima: b.acima }",
+   "para": "Object.assign({}, b, { c: nova, codigo: e.endereco.codigo, de: '' })"
+  },
+  {
+   "nome": "o acima não vai pro guardar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "conteudo: c, produto: b.produto, acima: b.acima }",
+   "para": "conteudo: c, produto: b.produto }"
+  },
+  {
+   "nome": "a caixa nova sem a posse",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "'/localizacao-caixa-apagar', '/localizacao-caixa-nova'];",
+   "para": "'/localizacao-caixa-apagar'];"
+  },
+  {
+   "nome": "a caixa nova sem as posições da posse",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-caixa-nova') return [corpo.codigo].filter(Boolean);",
+   "para": ""
+  },
+  {
+   "nome": "a fila sem a empresa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "endereco: e.endereco.codigo, empresa: EU } });",
+   "para": "endereco: e.endereco.codigo, empresa: null } });"
+  },
+  {
+   "nome": "a apagada pelo admin fica na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        LPN.tirarDaFila({ codigos: [cxm] });",
+   "para": ""
+  },
+  {
+   "nome": "imprimir todas não tira da fila",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    await api('/enderecos-lpn-impressas', { codigos: vao });\n",
+   "para": ""
+  },
+  {
+   "nome": "a falha não espera (manda sem parar)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "Date.now() - filaFalhouEm >= FILA_ESPERA_MS",
+   "para": "true"
+  },
+  {
+   "nome": "o imprimir sozinho não imprime",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (filaCxm.length && $('fFilaAuto').checked && !imprimindoFila",
+   "para": "  if (false && filaCxm.length && $('fFilaAuto').checked && !imprimindoFila"
+  },
+  {
+   "nome": "o imprimir sozinho não fica lembrado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "try { $('fFilaAuto').checked = localStorage.getItem(FILA_AUTO) === '1'; }",
+   "para": "try { $('fFilaAuto').checked = false; }"
+  },
+  {
+   "nome": "a aba não confere a fila",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "carregarFila(); vigiarFila();",
+   "para": "carregarFila();"
+  },
+  {
+   "nome": "a fila imprime no tamanho errado",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "itensCxm(vao), $('fCxmTam').value, 'msgFila')",
+   "para": "itensCxm(vao), '10x15', 'msgFila')"
+  },
+  {
+   "nome": "ligar o sozinho não confere a fila na hora",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if ($('fFilaAuto').checked) { filaFalhouEm = 0; carregarFila(); }",
+   "para": ""
+  },
+  {
+   "nome": "o 🔖 sem o Sim",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('cxDifR').hidden = !($('fMaster') && $('fMaster').checked) || !!$('cxNova').innerHTML;",
+   "para": "$('cxDifR').hidden = !!$('cxNova').innerHTML;",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o Sim/Não não mexe no 🔖",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (typeof depois === 'function') depois();   /* (v149",
+   "para": "    /* (v149",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o Mapeamento cadastra caixa de 1",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Number(v) < 2) { msg('msgNova'",
+   "para": "Number(v) < 1) { msg('msgNova'",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o sem código daqui não avisa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;",
+   "para": "const semCodAqui = false;",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "a caixa nova não pergunta o acima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!a) { await vai(null); return; }\n  perguntarAcima(p, pecas,",
+   "para": "  { await vai(null); return; }\n  perguntarAcima(p, pecas,",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "a caixa nova não manda o acima",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "        acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(p)));",
+   "para": "        {}, dono(p)));",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o Enter da posição não cadastra",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  $('fNovaPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); cadastrarCaixaNova(); } });",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o sem código do servidor sem dizer o que fazer",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const t = sc ? (sc.endereco || pos) + ' tem ' + sc.qtd + ' deste produto sem código — a caixa com código fica em outra posição: bipe onde ela vai ficar' : e.message;",
+   "para": "const t = e.message;",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "o Cancelar não traz o 🔖 de volta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('cxNova').innerHTML = ''; verDif(); }",
+   "para": "$('cxNova').innerHTML = ''; }",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "a caixa nova sem a posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!pos) { msg('msgNova', '⚠️ bipe a posição onde a caixa vai ficar', 'erro'); $('fNovaPos').focus(); return; }\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  },
+  {
+   "nome": "a caixa nova sem a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const medida = MedidaCaixa.pedir($('fNovaMed'), (t) => msg('msgNova', t, 'erro'));\n  if (!medida) return;",
+   "para": "  const medida = MedidaCaixa.ler($('fNovaMed')).medida || null;",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
+  }
+ ]
+}

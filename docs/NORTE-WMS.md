@@ -186,6 +186,15 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     colado numa caixa). No 🏷️ Endereços › 📦 Caixas master, o 🗑️ de cada lote (só o admin; o toque de novo confirma): as que
     ninguém usou saem, as usadas ficam no lote. (lib/galpao-lpn › apagar; lib/galpao-estoque › apagarCaixa; rotas
     /localizacao-caixa-apagar e /enderecos-lpn-apagar, 403 pra quem não é admin.)
+  - (v149) **a caixa nasce no 📍 Mapeamento e a etiqueta sai no notebook** (o dono: "tem q dar um jeito de ser nessa tela aí pra
+    cadastrar a nova caixa e já conseguir imprimir"; "do celular, ele dar um comando, q imprima ali na zebra conectada ao notebook
+    dele? … pq ele estará quase sempre na rua contando"): no card de lançar, com o Sim, o 🔖 "Caixa de tamanho diferente?" abre o
+    quadro dela — as peças, a 📏 e a posição (esta; se aqui tem o produto SEM código, avisa e pede outra: as duas não se misturam).
+    O servidor dá o código (o que voltou primeiro, ou o próximo) e guarda a caixa pelo guardar de sempre; não guardou, o número
+    volta. A etiqueta cai na fila **🖨️ A imprimir** do 🏷️ Endereços › 📦 Caixas master (com o produto, as peças, a medida e a
+    posição): "Imprimir todas" num toque, ou "Imprimir sozinho" (com a aba aberta no notebook, confere a cada 15 s; a Zebra que
+    falha espera 1 minuto). (lib/galpao-lpn › gerar com `fila`, fila, tirarDaFila; rota /localizacao-caixa-nova; rotas
+    /enderecos-lpn-fila e /enderecos-lpn-impressas.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

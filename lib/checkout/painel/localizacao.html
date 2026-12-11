@@ -255,7 +255,14 @@
   .master-marca{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;max-width:100%;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px}
   .master-marca label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;flex:none}
   .master-marca input[type=radio]{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:var(--girassol)}
-  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}   /* (na ✏️ Contagem Total do computador: a linha de baixo — o Salvar fica do lado do campo) */
+  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}
+  /* 10/12 (v149) — 🔖 a caixa de tamanho diferente, cadastrada aqui (o código nasce no servidor; a etiqueta sai no notebook) */
+  .cx-dif{margin-top:8px} .cx-dif button{font-size:14px;min-height:38px;padding:6px 12px}
+  .lancar-prod>#cxNova{flex-basis:100%} .lancar-prod>#cxNova:empty{display:none}
+  .cx-nova{border:1px dashed var(--girassol);border-radius:10px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+  .cx-nova-tit{font-size:14px;font-weight:700;line-height:1.3} .cx-nova .linha{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;font-size:14px;white-space:nowrap}
+  .cx-nova .pecas{width:64px;text-align:center;font-weight:700} .cx-nova .med-caixa{margin-top:0} .cx-nova label.quem{display:flex;flex-direction:column;gap:4px}
+  .cx-nova .acoes{display:flex;gap:8px;flex-wrap:wrap} .cx-nova .acoes button{flex:1 1 auto}   /* (na ✏️ Contagem Total do computador: a linha de baixo — o Salvar fica do lado do campo) */
   /* 05/12 (passo 3b) — 📦 quantas peças em cada caixa master: aparece com a marca, logo embaixo dela */
   label.por-caixa{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px;white-space:nowrap}
   label.por-caixa input,.forma label.por-caixa input{width:64px;padding:7px 8px;margin:0;text-align:center;font-weight:700}   .med-caixa{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px} .med-caixa .cx-tres{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .med-caixa input,.forma .med-caixa input{width:46px;padding:7px 2px;margin:0;text-align:center;font-weight:700}   /* (09/12, v138: 📏 a medida da caixa, logo depois) */
@@ -1433,11 +1440,13 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') +
     /* 05/12 — 📦 o dono: "coloca opção caixa master fechada"; e (passo 3b) "poderia fazer obrigatório … dizer se é caixa master
        ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
-    perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN') + porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') + '</div>' +   /* (09/12, v138: e a 📏 da caixa) */
+    perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN') + porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') +   /* (09/12, v138: e a 📏 da caixa) */
+    '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>' +   /* (10/12, v149: o quadro dela na largura do card) */
     '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
   saldoDepositos(p);
-  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'), $('fMedCaixa'), ja && ja.master ? ja.medida : null);
+  /* (v149) o 🔖 da caixa de tamanho diferente aparece com o Sim (é caixa master) e some com o quadro dela aberto */
+  ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'), $('fMedCaixa'), ja && ja.master ? ja.medida : null, verDif);
   /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
      selecionar e ser substituído por um bipe (Codex #1020) */
   const q = $('fQtd');
@@ -1448,6 +1457,70 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
 }
 
 function aviso(el, t, tipo){ el.textContent = t || ''; el.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+
+/* 10/12 (WMS v149) — 🔖 A CAIXA DE TAMANHO DIFERENTE, CADASTRADA AQUI (o dono: "tem q dar um jeito de ser nessa tela aí pra cadastrar a
+   nova caixa e já conseguir imprimir"; "ele estará quase sempre na rua contando"). No card de lançar, com o Sim: o produto já está
+   escolhido; a pessoa diz as peças dentro dela, a medida e a posição (esta, se aqui não tem o produto SEM código — as duas não se
+   misturam numa posição: aí ela bipa onde a caixa fica). O servidor dá o código (CXM-…) e a etiqueta vai pra fila 🖨️ do notebook
+   (🏷️ Endereços › 📦 Caixas master). Mais do que o Bling: pergunta antes, como o lançar */
+function abrirCaixaNova(){
+  if (!escolhido || !atual) return;
+  const p = escolhido, cod = atual.endereco.codigo;
+  const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
+  const semCodAqui = !!ja && !(Array.isArray(ja.lpn) && ja.lpn.length) && Number(ja.qtd) > 0;
+  $('cxNova').innerHTML = '<div class="cx-nova"><div class="cx-nova-tit">🔖 Caixa de tamanho diferente — ganha um código (CXM-…) e a etiqueta sai no notebook</div>' +
+    (semCodAqui ? '<div class="msg alerta">Aqui já tem <b>' + esc(ja.qtd) + '</b> deste produto sem código, e a caixa com código fica numa posição só das com código: bipe abaixo onde ela vai ficar. Se as ' + esc(ja.qtd) + ' daqui contavam esta caixa, lance aqui de novo sem as peças dela.</div>' : '') +
+    '<div class="linha"><span>📦</span><input id="fNovaPecas" class="pecas" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Peças dentro da caixa"><span>peças nesta caixa</span></div>' +
+    MedidaCaixa.html('fNovaMed').replace(' hidden>', '>') +
+    '<label class="quem">Posição da caixa<input id="fNovaPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="bipe a posição" value="' + (semCodAqui ? '' : esc(cod)) + '"></label>' +
+    '<div class="acoes"><button class="principal" data-acao="cxnova-ok">🔖 Cadastrar e mandar imprimir</button><button data-acao="cxnova-nao">Cancelar</button></div><div id="msgNova" class="msg"></div></div>';
+  $('cxDifR').hidden = true;
+  $('fNovaPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); cadastrarCaixaNova(); } });   /* (bipou a posição: o leitor manda o Enter) */
+  if (typeof botaoCamera === 'function') botaoCamera($('fNovaPos'));
+  $('fNovaPecas').focus();
+}
+function verDif(){ if ($('cxDifR')) $('cxDifR').hidden = !($('fMaster') && $('fMaster').checked) || !!$('cxNova').innerHTML; }
+function fecharCaixaNova(){ if (!$('cxNova')) return; $('cxNova').innerHTML = ''; verDif(); }
+/* a caixa entra no WMS: o total do produto (fora da área de defeito) + as peças dela contra o Bling GERAL → null | { bling, total, outros } */
+async function acimaDaCaixa(p, pecas){
+  try {
+    const [bling, onde] = await Promise.all([saldoGeralDe(p), api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p))]);
+    if (bling == null) return null;
+    const outros = (onde.locais || []).filter((l) => !l.defeito).reduce((s, l) => s + (Number(l.qtd) || 0), 0);
+    return outros + pecas > bling ? { bling, total: outros + pecas, outros } : null;
+  } catch (e) { return null; }
+}
+async function cadastrarCaixaNova(){
+  if (!escolhido || !atual || !$('fNovaPecas')) return;
+  const p = escolhido, vez = vezTela, aqui = atual.endereco.codigo;
+  const v = String($('fNovaPecas').value || '').trim();
+  if (!/^\d{1,4}$/.test(v) || Number(v) < 2) { msg('msgNova', '⚠️ quantas peças tem dentro da caixa? (de 2 a 9999)', 'erro'); $('fNovaPecas').focus(); return; }
+  const medida = MedidaCaixa.pedir($('fNovaMed'), (t) => msg('msgNova', t, 'erro'));
+  if (!medida) return;
+  const pos = String($('fNovaPos').value || '').trim().toUpperCase();
+  if (!pos) { msg('msgNova', '⚠️ bipe a posição onde a caixa vai ficar', 'erro'); $('fNovaPos').focus(); return; }
+  const pecas = Number(v);
+  const vai = (acima) => umEnvio(async () => {
+    try {
+      msg('msgNova', 'cadastrando…');
+      const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, conteudo: { sku: p.sku, pecas, medida },
+        produto: Object.assign({ nome: p.nome, ean: p.ean, img: p.img, id: p.id }, p.ean_bling ? { ean_bling: p.ean_bling } : {}) },
+        acima ? { acima: { bling: acima.bling, total: acima.total } } : {}, dono(p)));
+      mostrarBling(p.sku, j.bling, j);
+      await recarregar('✅ ' + j.nova + ' cadastrada em ' + ((j.caixa && j.caixa.endereco) || pos) + ': ' + pecas + ' peças de ' + p.sku + ' — a etiqueta foi pra fila 🖨️ do notebook (🏷️ Endereços › 📦 Caixas master)' +
+        (acima ? ' (acima do Bling — confirmado)' : ''), vez, aqui);
+    } catch (e) {
+      const sc = e.resposta && e.resposta.sem_codigo;
+      const t = sc ? (sc.endereco || pos) + ' tem ' + sc.qtd + ' deste produto sem código — a caixa com código fica em outra posição: bipe onde ela vai ficar' : e.message;
+      if (vez === vezTela && $('msgNova')) { msg('msgNova', '⚠️ ' + t + ' (nada foi cadastrado)', 'erro'); if (sc) { $('fNovaPos').value = ''; $('fNovaPos').focus(); } }
+      else msg('msgIr', '⚠️ a caixa nova de ' + p.sku + ' NÃO foi cadastrada: ' + t, 'erro');
+    }
+  });
+  const a = await acimaDaCaixa(p, pecas);
+  if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
+  if (!a) { await vai(null); return; }
+  perguntarAcima(p, pecas, a, pos, () => (vez === vezTela ? vai(a) : naoFoi(p.sku, pos)));
+}
 
 /* 05/12 (passo 3b) — 📦 QUANTAS PEÇAS EM CADA CAIXA MASTER (o dono: "melhor o estoquista confirmar na contagem. Cadastra uma
    vez"; "vai q de um lote pra outro muda"): o campo aparece com a marca, já preenchido com a desta posição ou com a última
@@ -1465,11 +1538,12 @@ function respostaMaster(sim, nao, m){
 }
 const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + 'R"' : '') + ' title="quantas peças vêm em cada caixa master" hidden><input class="qpc"' + (id ? ' id="' + id + '"' : '') + ' inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>';
 const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');   /* (v144: as caixas com código da posição) */
-function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m, med, medConhecida){
+function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m, med, medConhecida, depois){
   if (!caixa || !rotulo || !campo) return;
   campo.value = conhecida ? String(conhecida) : ''; MedidaCaixa.preencher(med, medConhecida);   /* (09/12, v138: a 📏 da caixa desta posição; sem ela, a última conhecida do produto, abaixo) */
   const ver = async () => {
     rotulo.hidden = !caixa.checked; if (med) med.hidden = !caixa.checked;
+    if (typeof depois === 'function') depois();   /* (v149: o 🔖 da caixa de tamanho diferente, no card de lançar) */
     if (m && /^⚠️ responda/.test(m.textContent || '')) aviso(m, '');   /* (respondeu: o aviso de antes sai) */
     if (!caixa.checked || (campo.value && !(med && MedidaCaixa.vazia(med)))) return;
     try {
@@ -2252,6 +2326,9 @@ document.addEventListener('click', (ev) => {
   else if (a === 'escolher') escolherDaLista(Number(bt.dataset.r));
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; vezLista++; $('fAdd').focus(); }
+  else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
+  else if (a === 'cxnova-ok') cadastrarCaixaNova();
+  else if (a === 'cxnova-nao') fecharCaixaNova();
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);
