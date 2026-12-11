@@ -32,6 +32,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   mesma caixa. As escolhas (08/12): cada carrinho cadastrado com o número de caixas dele; o estoquista bipa a caixa depois do
   produto (caixa errada é recusada); a lista não passa do carrinho (um pedido por caixa); as etiquetas o sistema imprime, na
   Zebra. O código da caixa começa com CAR- (como o LOC- da posição): o leitor nunca confunde com EAN, SKU ou posição.
+  - (11/12, Codex — revisão de 11/12, item 3) **o bipe da caixa vai até o que a tela mostrou**: a tela de Ana dizia "1 peça" pra
+    caixa 01; antes do bipe dela, outra pessoa tirou mais uma da mesma linha noutra tela, e o servidor punha 2. Agora o bipe leva o
+    que a tela mostrava pra cada caixa (`mostrou`): vai só isso, e o resto fica esperando caixa; a tela que mostrava mais (ou nada)
+    pra caixa bipada: nada é posto, a lista de agora aparece e ela confere. (galpao-separacao › colocar; separar.html › caixaBipada.)
 - **Dividir a lista** (passo 9, 06/12): "E quando tiver 2 estoquistas bipando, dá pra criar lista de separação por estoquista?
   O sistema vê metade pra um, tipo rua A pro Adriano, e metade pra outro pegar na rua B e rua C?"; e, depois: "Dividir a lista
   em 1, 2 ou 3 acho legal. Pq lá são 3 estoquistas. Daria pra cada um no começo do dia ir pegando um pouco. Mas isso mais pra
