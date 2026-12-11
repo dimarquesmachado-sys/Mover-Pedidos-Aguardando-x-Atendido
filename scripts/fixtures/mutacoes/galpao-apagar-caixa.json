@@ -160,6 +160,12 @@
    "arquivo": "lib/checkout/painel/caixa-codigo.js",
    "de": "opcoes && opcoes.admin ? 'true' : 'false'",
    "para": "'false'"
+  },
+  {
+   "nome": "(Codex #1224) apagar fora de posição deixa o desfazer de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      esquecerDesfazer(d, reg.chave);\n      if (!gravar(d)) return ERRO_GRAVAR;",
+   "para": "      if (!gravar(d)) return ERRO_GRAVAR;"
   }
  ]
 }
