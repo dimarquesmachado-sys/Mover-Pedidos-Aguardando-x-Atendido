@@ -56,14 +56,14 @@
   {
    "nome": "s1 o carrinho em uso aqui entra",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const livres = cad.filter((c) => !emUso[c.numero] && !emUsoFora.has(String(c.numero)));",
-   "para": "const livres = cad.filter((c) => !emUsoFora.has(String(c.numero)));"
+   "de": "const livres = cad.filter((c) => !emUso[c.numero] && !emUsoFora.has(String(c.numero)) && temLivre(c));",
+   "para": "const livres = cad.filter((c) => !emUsoFora.has(String(c.numero)) && temLivre(c));"
   },
   {
    "nome": "s2 o carrinho em uso na vizinha entra",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const livres = cad.filter((c) => !emUso[c.numero] && !emUsoFora.has(String(c.numero)));",
-   "para": "const livres = cad.filter((c) => !emUso[c.numero]);"
+   "de": "const livres = cad.filter((c) => !emUso[c.numero] && !emUsoFora.has(String(c.numero)) && temLivre(c));",
+   "para": "const livres = cad.filter((c) => !emUso[c.numero] && temLivre(c));"
   },
   {
    "nome": "s3 o volumoso vai pro comum",
@@ -206,8 +206,8 @@
   {
    "nome": "r4 os carrinhos da vizinha não vão",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "emUsoFora: Object.keys(v.em_uso || {}) });",
-   "para": "emUsoFora: [] });"
+   "de": "emUsoFora: Object.keys(v.em_uso || {}), presasFora });",
+   "para": "emUsoFora: [], presasFora });"
   },
   {
    "nome": "r5 as listas inteiras na resposta",
