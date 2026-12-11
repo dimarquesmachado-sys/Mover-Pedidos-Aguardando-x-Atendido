@@ -392,18 +392,34 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.strictEqual(t.el('cxmLista').innerHTML.includes('cxmApagar('), false, 'o estoquista não tem o 🗑️'); }
   { const t = montar({ admin: true }); await folga();
     assert.deepStrictEqual([t.el('cxmLista').innerHTML.includes('onclick="cxmApagar(2)">🗑️ Apagar</button>'), t.el('cxmLista').innerHTML.includes('onclick="cxmApagar(1)">🗑️ Apagar</button>')], [true, true], 'o admin tem o 🗑️ em cada lote');
-    assert.ok(t.html.includes('<div id="confFundo" class="conf-fundo" hidden><div class="conf-caixa" role="dialog" aria-modal="true" aria-labelledby="confTit">') && t.html.includes('<button type="button" id="confSim" class="apaga"></button>')
-      && t.html.includes('.conf-fundo{position:fixed;inset:0;z-index:50;') && t.html.includes('button.apaga{background:var(--difere);'), 'o quadro de confirmar, fechado, no fundo escurecido, com o botão vermelho');
+    assert.ok(t.html.includes('<div id="confFundo" class="conf-fundo" hidden><div class="conf-caixa" role="dialog" aria-modal="true" aria-labelledby="confTit" tabindex="-1">') && t.html.includes('<button type="button" id="confSim" class="apaga"></button>')
+      && t.html.includes('button.apaga{background:var(--difere);'), 'o quadro de confirmar, fechado, no fundo escurecido, com o botão vermelho');
+    { const z = (sel) => Number((t.html.match(new RegExp('\\n\\s*' + sel.replace(/[.[\]]/g, '\\$&') + '\\{[^}]*z-index:(\\d+)')) || [])[1]);
+      const zs = [z('.conf-fundo'), z('.instr[open]')];
+      assert.ok(zs[0] > zs[1], 'Codex: o quadro fica POR CIMA do 📖 Instruções aberto (z-index ' + zs.join(' > ') + ')'); }
+    t.el('confNao').focado = false;
     const apagou = () => t.pedidos.filter((p) => p.caminho === '/enderecos-lpn-apagar').map((p) => p.corpo);
     const quadro = () => [t.el('confFundo').hidden, t.el('confTit').textContent, t.el('confTxt').textContent, t.el('confSim').textContent];
     /* Cancelar: nada */
     let pa = t.caixa.cxmApagar(1); await folga();
-    assert.deepStrictEqual([quadro(), t.el('confNao').focado, apagou()], [[false, '🗑️ Apagar o lote 1?', 'As etiquetas que ninguém usou deixam de valer e os números voltam pro próximo lote. As que já estão em caixas ficam.', '🗑️ Apagar o lote 1'], true, []],
-      'o 🗑️ abre o quadro (o foco no Cancelar) e ainda não apagou');
+    assert.deepStrictEqual([quadro(), t.el('confNao').focado, t.el('wmsPagina').inert, apagou()], [[false, '🗑️ Apagar o lote 1?', 'As etiquetas que ninguém usou deixam de valer e os números voltam pro próximo lote. As que já estão em caixas ficam.', '🗑️ Apagar o lote 1'], true, true, []],
+      'o 🗑️ abre o quadro (o foco no Cancelar; a tela de trás inerte) e ainda não apagou');
+    /* Codex: o Tab não sai do quadro — gira entre Cancelar e Apagar (e do texto do quadro, vai pro Cancelar; o Shift+Tab, pro Apagar) */
+    { const tab = (alvo, shiftKey) => { let barrou = 0; t.el('confNao').focado = false; t.el('confSim').focado = false;
+        t.el('confFundo').ouvintes.keydown({ key: 'Tab', shiftKey: !!shiftKey, target: alvo, preventDefault() { barrou++; } });
+        return [t.el('confNao').focado, t.el('confSim').focado, barrou]; };
+      assert.deepStrictEqual([tab(t.el('confNao')), tab(t.el('confSim')), tab(t.el('confSim'), true), tab(t.el('confNao'), true), tab(t.el('confTit')), tab(t.el('confTit'), true)],
+        [[false, true, 1], [true, false, 1], [true, false, 1], [false, true, 1], [true, false, 1], [false, true, 1]], 'o Tab e o Shift+Tab ficam entre os dois botões do quadro');
+      assert.strictEqual(t.el('confFundo').hidden, false, 'o Tab não fecha'); }
     { let feito = false; t.caixa.cxmApagar(2).then(() => { feito = true; }); await folga();
       assert.deepStrictEqual([feito, t.el('confTit').textContent], [true, '🗑️ Apagar o lote 1?'], 'com o quadro aberto, outro 🗑️ não abre outro (nem apaga)'); }
     t.el('confNao').ouvintes.click(); await pa; await folga();
-    assert.deepStrictEqual([t.el('confFundo').hidden, apagou(), LPN.listar().lotes.length], [true, [], 2], 'Cancelar: fecha, e nada apagado');
+    assert.deepStrictEqual([t.el('confFundo').hidden, t.el('wmsPagina').inert, apagou(), LPN.listar().lotes.length], [true, false, [], 2], 'Cancelar: fecha (a tela de trás volta), e nada apagado');
+    /* o foco volta no 🗑️ que abriu o quadro */
+    { const bt = t.el('confTxt'); bt.focado = false; t.caixa.document.activeElement = bt;
+      pa = t.caixa.cxmApagar(1); await folga(); bt.focado = false; t.el('confNao').ouvintes.click(); await pa;
+      delete t.caixa.document.activeElement;
+      assert.strictEqual(bt.focado, true, 'fechou: o foco volta em quem abriu o quadro'); }
     /* o toque fora do quadro, e o Esc: nada */
     pa = t.caixa.cxmApagar(1); await folga();
     t.el('confFundo').ouvintes.click({ target: t.el('confTit') }); await folga();
@@ -412,8 +428,8 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.strictEqual(t.el('confFundo').hidden, true, 'o toque fora fecha'); await pa;
     pa = t.caixa.cxmApagar(1); await folga();
     t.el('confFundo').ouvintes.keydown({ key: 'a' }); await folga(); assert.strictEqual(t.el('confFundo').hidden, false, 'outra tecla não fecha');
-    t.el('confFundo').ouvintes.keydown({ key: 'Escape' });
-    await folga(); assert.strictEqual(t.el('confFundo').hidden, true, 'o Esc fecha'); await pa;
+    { let parou = 0; t.el('confFundo').ouvintes.keydown({ key: 'Escape', stopPropagation() { parou++; } });
+      await folga(); assert.deepStrictEqual([t.el('confFundo').hidden, parou], [true, 1], 'o Esc fecha (só o quadro: não chega no 📖 Instruções)'); } await pa;
     assert.deepStrictEqual(apagou(), [], 'o toque fora e o Esc fecham sem apagar');
     /* o botão de apagar: apaga */
     pa = t.caixa.cxmApagar(1); await folga(); t.el('confSim').ouvintes.click(); await pa; await folga();
@@ -422,6 +438,8 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
         ['📦 Lote 2 · CXM-000004 a CXM-000005 · 2 etiquetas', '📦 Lote 1 · CXM-000002 · 1 etiqueta']], 'o botão de apagar apaga: a lista volta, a mensagem diz o que ficou');
     t.el('confSim').ouvintes.click(); await folga();
     assert.strictEqual(apagou().length, 1, 'o botão de apagar com o quadro fechado não apaga de novo');
+    { let barrou = 0; t.el('confFundo').ouvintes.keydown({ key: 'Tab', target: t.el('confNao'), preventDefault() { barrou++; } });
+      assert.strictEqual(barrou, 0, 'com o quadro fechado, o Tab é o de sempre'); }
     pa = t.caixa.cxmApagar(2); await folga(); assert.strictEqual(t.el('confTit').textContent, '🗑️ Apagar o lote 2?'); t.el('confSim').ouvintes.click(); await pa; await folga();
     assert.deepStrictEqual([t.el('msgCxm').textContent, linhas(t), LPN.listar().ultimo], ['✅ lote 2: 2 etiquetas apagadas — o número volta pro próximo lote', ['📦 Lote 1 · CXM-000002 · 1 etiqueta'], 2], 'o lote inteiro some (e a numeração desce até a usada)');
     pa = t.caixa.cxmApagar(1); await folga(); t.el('confSim').ouvintes.click(); await pa; await folga();
