@@ -85,8 +85,8 @@
   {
    "nome": "g15 o resumo sem quantas entraram",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "|| s.tipo === 'entrada') r.qtd",
-   "para": ") r.qtd"
+   "de": "|| s.tipo === 'entrada' || s.tipo === 'etiquetar') r.qtd",
+   "para": "|| s.tipo === 'etiquetar') r.qtd"
   },
   {
    "nome": "g16 sem o guardado",
@@ -451,8 +451,8 @@
   {
    "nome": "i1 a entrada sem o título",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": ", entrada: '📥 Entrada' };",
-   "para": " };"
+   "de": ", entrada: '📥 Entrada', etiquetar:",
+   "para": ", etiquetar:"
   },
   {
    "nome": "i2 sem a NF no histórico",

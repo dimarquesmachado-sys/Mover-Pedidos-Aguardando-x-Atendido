@@ -471,7 +471,7 @@
   {
    "nome": "o2 rotas-operacao não apresenta a peça",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "  if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio, juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes });\n",
+   "de": "  if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio, juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes, caixasAgora: _rotasGalpaoLocal.caixasAgora });\n",
    "para": ""
   },
   {

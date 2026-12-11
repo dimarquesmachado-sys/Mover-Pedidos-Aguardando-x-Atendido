@@ -144,7 +144,7 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
       seq.push(b.codigo + ' ' + b.conteudo.sku);
       if (b.conteudo.sku === 'P1') return Object.assign(new Error('A-01-01-01 está com Lucas'), { resposta: { ok: false, ocupada: [{ codigo: 'A-01-01-01', quem: 'Lucas' }] } });
       if (b.conteudo.sku === 'P0') return Object.assign(new Error('a conta não fecha'), { resposta: { ok: false } });
-      const cs = Array.from({ length: b.converter.caixas }, (_, k) => 'CXM-' + String(100 + seq.length * 10 + k).padStart(6, '0')); return { ok: true, nova: cs[0], novas: cs };
+      const cs = Array.from({ length: b.converter.caixas }, (_, k) => 'CXM-' + String(100 + seq.length * 10 + k).padStart(6, '0')); return Object.assign({ ok: true, nova: cs[0], novas: cs }, b.conteudo.sku === 'P2' ? { fila_erro: cs[1] + ': disco' } : {});
     } }); t.card(1);
     await t.E.acao('etq-abrir', 0); await t.E.acao('etq-predio'); await folga();
     let q = t.el('etqQ0').innerHTML;
@@ -158,9 +158,11 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
     assert.deepStrictEqual(seq, ['A-01-01-01 P0', 'A-01-01-01 P1', 'A-01-02-02 P2'], 'uma por vez, todas (a com outra pessoa e o erro não param)');
     const bodies = t.obs.api.filter((x) => x[0] === '/localizacao-caixa-nova').map((x) => x[1]);
     assert.deepStrictEqual(bodies.map((b) => [b.quantas, b.converter.caixas, b.converter.pecas, b.empresa || null]), [[0, 2, 4, 'good'], [0, 2, 5, null], [0, 2, 12, null]], 'pela api de sempre, a da vizinha na dona');
-    assert.deepStrictEqual(['etqS0', 'etqS1', 'etqS2'].map((s) => t.el(s).textContent), ['❌ a conta não fecha', '👤 com Lucas — ficou pra depois', '✅ 2 etiquetas (CXM-000130 a CXM-000131)'], 'o que houve em cada uma');
-    assert.strictEqual(t.el('etqMsg').textContent, '✅ 2 etiquetas de 1 posição na fila 🖨️ do notebook · ⚠️ 2 não foi(ram): A-01-01-01, A-01-01-01');
-    assert.deepStrictEqual([t.obs.tudo, t.obs.recarregou.map((r) => r[2])], [1, ['A-01-02-02']], 'os números do prédio; a posição aberta estava na lista: o card de novo, com o resumo');
+    assert.deepStrictEqual(['etqS0', 'etqS1', 'etqS2'].map((s) => t.el(s).textContent), ['❌ a conta não fecha', '👤 com Lucas — ficou pra depois', '✅ 2 etiquetas (CXM-000130 a CXM-000131) — ⚠️ fora da fila: avise o admin'], 'o que houve em cada uma');
+    /* (Codex #1233) a etiqueta que não entrou na fila fica no resumo — que é o que sobra depois que o card recarrega */
+    const RESUMO = '✅ 1 etiqueta de 1 posição na fila 🖨️ do notebook · ⚠️ etiqueta que NÃO entrou na fila do notebook — A-01-02-02 (CXM-000131: disco): avise o admin (a caixa já tem código: a etiqueta sai de novo pelo lote, em 🏷️ Endereços › 📦 Caixas master) · ⚠️ 2 não foi(ram): A-01-01-01, A-01-01-01';
+    assert.deepStrictEqual([t.el('etqMsg').textContent, t.el('etqMsg').className], [RESUMO, 'msg erro']);
+    assert.deepStrictEqual([t.obs.tudo, t.obs.recarregou.map((r) => r[2]), t.obs.recarregou.map((r) => r[0])], [1, ['A-01-02-02'], [RESUMO]], 'os números do prédio; a posição aberta estava na lista: o card de novo, com o resumo (e o aviso da fila)');
     const n = seq.length; await t.E.acao('etq-predio-ok'); assert.strictEqual(seq.length, n, 'feita: o botão não manda de novo');
     /* sem rede: para ali */
     t.card(1); seq.length = 0; lista = { ok: true, itens: [IT('A-01-01-01', 'P7', 8, 4, M2), IT('A-01-01-02', 'P8', 8, 4, M2)], vizinha: { id: 'good', nome: 'GOOD', erro: 'sem resposta' } };
@@ -180,6 +182,12 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
     await t4.E.acao('etq-abrir', 0); await t4.E.acao('etq-predio'); await folga();
     q = t4.el('etqQ0').innerHTML;
     assert.ok(q.includes('Nenhuma pronta pra etiquetar sem abrir a posição.') && !q.includes('etq-predio-ok'), q); }
+
+  /* ═══ E2 — (Codex #1233) o 🏷️ Etiquetou no 🕘 Histórico e no ↩️ Desfazer (não é uma contagem: a quantidade não muda) ═══ */
+  { const l = { tipo: 'etiquetar', qtd: 5, sku: 'G7', nome: 'Carrinho', cxm: 'CXM-000010', quando: '2026-12-11T12:00:00.000Z', quem: 'lucas', celulas: [{ endereco: 'A-01-02-01', antes: 60, depois: 60 }] };
+    const h = INV.historicoHtml([l, { tipo: 'desfazer', sku: 'G7', quando: '2026-12-11T12:01:00.000Z', quem: 'lucas', celulas: [{ endereco: 'A-01-02-01', antes: 60, depois: 60 }], desfez: { id: 'x', tipo: 'etiquetar', quando: '2026-12-11T12:00:00.000Z' } }], { semProduto: true });
+    assert.ok(h.includes('<span class="hi-tipo">🏷️ Etiquetou 5 caixas master · 📦 CXM-000010</span>') && h.includes('↩️ Desfez um etiquetar'), h);
+    assert.deepStrictEqual([INV.fraseLancamento(l), INV.rotuloDesfazer(l)], ['🏷️ Etiquetou 5 caixa(s) master de G7 em A-01-02-01', '↩️ Desfazer\nEtiquetagem']); }
 
   /* ═══ E — a tela ═══ */
   { const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));

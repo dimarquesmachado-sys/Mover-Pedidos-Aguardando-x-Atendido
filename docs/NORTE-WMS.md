@@ -253,9 +253,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     cada uma e a 📏 (já preenchido; a conta fecha com o contado) — **esta posição**, ou **🏢 o prédio todo** (a lista das do
     prédio, as das duas empresas: as prontas — as peças e a 📏 da própria posição, caixas inteiras — uma posição por vez; a com
     outra pessoa fica pra depois 👤; a que falta medir abre a posição). Nenhuma caixa chega: as que estavam ali ganham código
-    (o /localizacao-caixa-nova com `quantas: 0` e o `converter`; o servidor confere a conta de novo; o ↩️ Desfazer volta). A
+    (o /localizacao-caixa-nova com `quantas: 0` e o `converter`; o servidor confere a conta de novo; o ↩️ Desfazer volta). Etiquetar
+    NÃO é contar (Codex #1233): a hora e quem contou, a foto do Bling da aprovação e a recontagem ficam as de antes, e nada vai pro
+    Bling — no 🕘 Histórico é "🏷️ Etiquetou N caixas master". A
     etiqueta da fila 🖨️ passa a levar o **SKU, as peças e a posição** (no lugar do "CAIXA MASTER") e a fila sai **na ordem das
-    posições** — dá pra colar com o palete no chão. A tarefa 🟢 **"Etiquetar as caixas master de X"** (abre a posição) entra no
+    posições** — dá pra colar com o palete no chão. A etiqueta sai com o que a caixa tem **na hora de imprimir** (a caixa corrigida ou
+    mudada de lugar depois de entrar na fila — pela empresa dona); a que não deu pra conferir, ou ficou em branco, sai só com o código. A tarefa 🟢 **"Etiquetar as caixas master de X"** (abre a posição) entra no
     lugar da "Medir" (o etiquetar pede a 📏 que faltar). (etiquetar-caixas-galpao.js; galpao-estoque › caixasSemCodigo e
     guardarCaixa `sem_codigo`; rota /localizacao-caixa-semcodigo; etiqueta-endereco › desenharLpn; enderecos.html › itensDaFila.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o

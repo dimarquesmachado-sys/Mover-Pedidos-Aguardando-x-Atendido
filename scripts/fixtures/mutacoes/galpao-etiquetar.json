@@ -2,8 +2,9 @@
  "origem": "11/12 (WMS v153) — 🏷️ toda caixa master com etiqueta: o Etiquetar no 📍 Mapeamento (esta posição e o 🏢 prédio todo), a conversão pura (quantas 0 + converter), a lista sem código (com a vizinha), a tarefa 🟢 etiquetar, a etiqueta com o SKU, as peças e a posição e a fila na ordem das posições",
  "_nota": "etiquetar-caixas-galpao.js; galpao-estoque › caixasSemCodigo, guardarCaixa sem_codigo; rotas-galpao-local › caixa-nova quantas 0, CONVERTE, /localizacao-caixa-semcodigo; rotas-galpao-tarefas › et; etiqueta-endereco › desenharLpn; enderecos.html › itensDaFila",
  "testes": [
-  "scripts/teste-galpao-etiquetar.js",
   "scripts/teste-galpao-caixa-nova.js",
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-galpao-etiquetar.js",
   "scripts/teste-galpao-lpn.js",
   "scripts/teste-galpao-tarefas.js"
  ],
@@ -247,6 +248,90 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "const k = await imprimirLista(pegas, $('fCxmTam').value, 'msgFila'",
    "para": "const k = await imprimirLista(itensCxm(vao), $('fCxmTam').value, 'msgFila'"
+  },
+  {
+   "nome": "(#1233) etiquetar vira contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (principalSemCodigo && juntas.every((j) => j && j.sem_codigo === true)) return etiquetarSemContar(",
+   "para": "    if (false) return etiquetarSemContar("
+  },
+  {
+   "nome": "(#1233) a posição por caixas com as peças e a 📏 da sem código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    delete lugar[k].por_caixa; delete lugar[k].medida;",
+   "para": ""
+  },
+  {
+   "nome": "(#1233) o etiquetar sem o desfazer",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    guardarDesfazer(d, contaDe(o, quem), { id, tipo: 'etiquetar',",
+   "para": "    void ({ id, tipo: 'etiquetar',"
+  },
+  {
+   "nome": "(#1233) o etiquetar gasta o Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const [bling] = r.etiquetadas ? [null] : await Promise.all(",
+   "para": "const [bling] = await Promise.all("
+  },
+  {
+   "nome": "(#1233) a caixa em branco sai com o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "const c = agora[x.codigo], vale = !!(c && c.sku && !c.em_branco",
+   "para": "const c = agora[x.codigo] || x, vale = !!(c && c.sku && !c.em_branco"
+  },
+  {
+   "nome": "(#1233) a da vizinha conferida aqui",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "  const daVizinha = (x) => !!(v && x.empresa && x.empresa === v.id && x.empresa !== String(ctx.empresaId || ''));",
+   "para": "  const daVizinha = () => false;"
+  },
+  {
+   "nome": "(#1233) a que não deu pra conferir sai com o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "try { const r = f(cods); return r && r.ok === true && r.caixas && typeof r.caixas === 'object' ? r.caixas : {}; } catch (e) { return {}; }",
+   "para": "try { const r = f(cods); return r && r.ok === true && r.caixas && typeof r.caixas === 'object' ? r.caixas : {}; } catch (e) { return Object.fromEntries(cods.map((c) => [c, { sku: 'VELHO' }])); }"
+  },
+  {
+   "nome": "(#1233) a lista com o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "json(res, r.ok ? 200 : 500, r.ok ? Object.assign({}, r, { itens: comoEstaoAgora(ctx, r.itens) }) : r);",
+   "para": "json(res, r.ok ? 200 : 500, r);"
+  },
+  {
+   "nome": "(#1233) imprime o conteúdo velho",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "r.ok && Array.isArray(r.itens) ? Object.assign({}, r, { itens: comoEstaoAgora(ctx, r.itens) }) : r);",
+   "para": "r);"
+  },
+  {
+   "nome": "(#1233) os Endereços sem as caixas de agora",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    caixasAgora: (c) => _rotasGalpaoLocal.caixasAgora(c), empresaId: cfg.id,",
+   "para": "    empresaId: cfg.id,"
+  },
+  {
+   "nome": "(#1233) o resumo esquece a que ficou fora da fila",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "        (semFila.length ? ' · ⚠️ etiqueta que NÃO entrou na fila do notebook — '",
+   "para": "        (false ? ' · ⚠️ etiqueta que NÃO entrou na fila do notebook — '"
+  },
+  {
+   "nome": "(#1233) a fora da fila conta como na fila",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "(Array.isArray(j.novas) && j.novas.length ? j.novas.length : 1) - fora;",
+   "para": "(Array.isArray(j.novas) && j.novas.length ? j.novas.length : 1);"
+  },
+  {
+   "nome": "(#1233) o etiquetou sem o título",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "etiquetar: '🏷️ Etiquetou' };",
+   "para": "etiquetar: undefined };"
+  },
+  {
+   "nome": "(#1233) o desfazer do etiquetar dito contagem",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "t === 'etiquetar' ? 'Etiquetagem' : 'Contagem Total');",
+   "para": "'Contagem Total');"
   }
  ]
 }
