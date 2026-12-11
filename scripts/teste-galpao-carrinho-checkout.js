@@ -86,6 +86,11 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     assert.deepStrictEqual(R.pedidos, [marca.PREFIXO + '/separar-caixas-do-pedido?id=101'], 'pergunta pelo pedido aberto, com o prefixo da empresa');
     assert.strictEqual(R.el.innerHTML, SELO('02', 1) + SELO('01', 2, true), 'no alto do pedido: a caixa e o carrinho (a que ainda separa, dita)');
     assert.strictEqual(vm.runInContext('htmlCaixaDoCarrinho(pedidoAtual)', R.ctx), R.el.innerHTML, 'o redesenho do pedido mostra de novo (o selo fica no pedido)'); }
+  /* (Codex, revisão de 11/12 — item 4) a caixa 🔓 liberada antes do checkout: o pedido continua achado por ela, e o selo diz que as peças
+     já saíram dela (outro pedido pode estar nela agora) */
+  { const R = rodar({ resp: { ok: true, caixas: [Object.assign({}, cx1, { liberada: { em: '2026-12-11T15:40:00.000Z', quem: 'Ana <b>' } })] } });
+    await R.abrir('101').feito;
+    assert.strictEqual(R.el.innerHTML, '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border:1px solid #38bdf8;border-radius:8px;background:#10293a;color:#7dd3fc;font-weight:700;white-space:nowrap" title="separado no carrinho 1 — liberada por Ana &lt;b&gt;: as peças foram pra embalagem">🛒 caixa 02 · carrinho 1 · 🔓 já tirada da caixa</span>'); }
   /* sem o WMS: nem pergunta */
   { const R = rodar({ wms: false, resp: { ok: true, caixas: [cx1] } }); await R.abrir('101').feito;
     assert.deepStrictEqual([R.pedidos, R.el.innerHTML], [[], '']); }

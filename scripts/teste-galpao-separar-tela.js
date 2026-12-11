@@ -1477,6 +1477,68 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     vm.runInContext('mostrarLista(' + JSON.stringify(LISTA()) + ')', q.caixa);
     assert.strictEqual(q.el('listaPedidos').textContent, 'Pedidos desta lista (2): 501, 502'); }
 
+  /* ═══ Q2 — (Codex, revisão de 11/12 — item 4) AS CAIXAS-ENDEREÇO TRAVADAS: o carrinho com caixa esperando o checkout sai de novo com as
+     outras — escolher ele pergunta (o "desbloquear"; o dono escreveu o texto), Não tira a escolha; o 🔓 libera a que já foi esvaziada; a
+     onda pergunta também; o rodapé da lista diz as bloqueadas ═══ */
+  { const carr = [{ numero: 1, caixas: 12, nome: null, em_uso: null, presas: [{ caixa: 'CAR-1-01', numero: '101', pedido: '9101' }, { caixa: 'CAR-1-03', numero: '103', pedido: '9103' },
+      { caixa: 'CAR-1-07', numero: 'G7', pedido: '7', empresa: 'GOOD' }] }, { numero: 2, caixas: 1, nome: null, em_uso: null, presas: [{ caixa: 'CAR-2-01', numero: '201', pedido: '9201' }] },
+      { numero: 3, caixas: 2, nome: null, em_uso: null }];
+    let liberou = null, onda = 0;
+    const comCar = LISTA({ id: 'LQ2', carrinho: { numero: 1, caixas: 12, presas: ['CAR-1-01', 'CAR-1-03', 'CAR-1-07'] }, pedidos: [{ id: '9002', numero: '502', marketplace: 'ml', caixa: 'CAR-1-02' }] });
+    const q = montar({ confirmar: 'manual', rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: { ml: 2 }, total_flex: 0 }),
+      '/separar-carrinhos': () => ({ ok: true, carrinhos: carr }), '/separar-criar': () => ({ ok: true, lista: comCar }), '/separar-lista': () => ({ ok: true, lista: comCar }),
+      '/separar-caixas-liberar': (p) => { liberou = p.corpo; return { ok: true, liberou: carr.find((c) => c.numero === p.corpo.numero).presas.map((x) => Object.assign({}, x)) }; },
+      '/separar-onda': () => { onda++; return { ok: true, listas: [], volumosos: [], fora: null, esperam: 0, livres: 1 }; } } });
+    await folga();
+    assert.strictEqual(q.el('fCarrinho').innerHTML, '<option value="">sem carrinho</option><option value="1">🛒 1 · 12 caixas — 3 esperando o checkout</option>' +
+      '<option value="2" disabled>🛒 2 · 1 caixa — 1 esperando o checkout</option><option value="3">🛒 3 · 2 caixas</option>', 'o carrinho com caixa travada se escolhe (o com todas, não)');
+    /* (Codex, revisão de 11/12) o carrinho 2, todo travado, não se escolhe mas se libera: o 🔓 dele aparece sem escolha */
+    assert.ok(!q.el('carTravados').hidden && q.el('carTravados').innerHTML.includes('O carrinho 2 tem') && q.el('carTravados').innerHTML.includes('data-acao="liberar-presas" data-numero="2">🔓'), q.el('carTravados').innerHTML);
+    q.clicar({ acao: 'liberar-presas', numero: '2' }); await folga();
+    assert.ok(q.el('quadro').innerHTML.includes('🔓 Liberar as caixas do carrinho 2?'), q.el('quadro').innerHTML);
+    q.clicar({ acao: 'conf-nao' }); await folga();
+    /* escolheu o 1: a pergunta (o texto do dono); Não tira a escolha */
+    q.el('fCarrinho').value = '1'; q.el('fCarrinho').ouvintes.change(); await folga();
+    const quadro = q.el('quadro').innerHTML;
+    assert.ok(quadro.includes('<div class="conf-tit">Deseja desbloquear o carrinho 1?</div>') && quadro.includes('O carrinho 1 tem <b>3 caixas-endereço</b> esperando o checkout dos pedidos <b>101, 103 e G7 (GOOD)</b> (caixas 01, 03 e 07).') &&
+      quadro.includes('<li>esses endereços ficam <b>bloqueados</b></li><li>para separar os pedidos novos, usaremos os outros <b>9</b> endereços do carrinho</li>') && quadro.includes('>Sim, desbloquear</button>') && quadro.includes('>Não</button>'), quadro);
+    q.clicar({ acao: 'conf-nao' }); await folga();
+    assert.deepStrictEqual([q.el('fCarrinho').value, q.el('carPresas').hidden, q.el('fPartes').disabled], ['', true, false], 'Não: sem carrinho');
+    /* Sim: fica, e diz as bloqueadas com o 🔓; o criar não pergunta de novo */
+    q.el('fCarrinho').value = '1'; q.el('fCarrinho').ouvintes.change(); await folga();
+    q.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([q.el('fCarrinho').value, q.el('carPresas').hidden, q.el('fPartes').disabled], ['1', false, true]);
+    assert.ok(q.el('carPresas').innerHTML.startsWith('🔒 O carrinho 1 tem <b>3 caixas-endereço</b>') && q.el('carPresas').innerHTML.includes('data-acao="liberar-presas">🔓 já esvaziei, liberar</button>'), q.el('carPresas').innerHTML);
+    /* (Codex #1248) o 🔓 do 2 (todo travado), com o 1 escolhido e desbloqueado: pergunta pelo 2, libera o 2 — e o 1 segue escolhido, sem
+       perguntar de novo */
+    q.clicar({ acao: 'liberar-presas', numero: '2' }); await folga();
+    assert.ok(q.el('quadro').innerHTML.includes('🔓 Liberar as caixas do carrinho 2?') && q.el('quadro').innerHTML.includes('caixa <b>01</b> → pedido <b>201</b>'), q.el('quadro').innerHTML);
+    q.clicar({ acao: 'conf-sim' }); await folga(); await folga();
+    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.el('fCarrinho').value, q.el('quadro').hidden], [{ numero: 2, confirmadas: [{ caixa: 'CAR-2-01', pedido: '9201' }] }, '🔓 a caixa 01 do carrinho 2 está livre', '1', true], 'liberou o 2; o 1 segue escolhido, sem perguntar de novo');
+    liberou = null;
+    q.clicar({ acao: 'criar' }); await folga();
+    assert.deepStrictEqual([q.el('quadro').hidden, q.pedidos.filter((p) => p.caminho === '/separar-criar').map((p) => p.corpo)], [true, [{ mkt: '', carrinho: 1 }]], 'o criar não pergunta de novo');
+    assert.strictEqual(q.el('listaPedidos').textContent, 'Caixas do 🛒 carrinho\u00a01 (1 pedido): 02\u00a0→\u00a0502 · 🔒 bloqueadas (esperando o checkout): 01, 03, 07', 'o rodapé diz as bloqueadas');
+    /* o 🔓: pergunta (perigo), Sim libera e a escolha se atualiza */
+    vm.runInContext('voltar()', q.caixa); await folga();
+    q.el('fCarrinho').value = '1'; vm.runInContext('carDesbloqueado = "1"; mostrarPresas()', q.caixa);
+    q.clicar({ acao: 'liberar-presas' }); await folga();
+    assert.ok(q.el('quadro').innerHTML.includes('🔓 Liberar as caixas do carrinho 1?') && q.el('quadro').innerHTML.includes('caixa <b>07</b> → pedido <b>G7</b> (GOOD)') &&
+      q.el('quadro').innerHTML.includes('class="perigo" data-acao="conf-sim">Sim, liberar</button>'), q.el('quadro').innerHTML);
+    q.clicar({ acao: 'conf-nao' }); await folga();
+    assert.strictEqual(liberou, null, 'Não: nada liberado');
+    q.clicar({ acao: 'liberar-presas' }); await folga();
+    const nC = q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length;
+    q.clicar({ acao: 'conf-sim' }); await folga();
+    assert.deepStrictEqual([liberou, q.el('msgListas').textContent, q.pedidos.filter((p) => p.caminho === '/separar-carrinhos').length - nC], [{ numero: 1, confirmadas: [{ caixa: 'CAR-1-01', pedido: '9101' }, { caixa: 'CAR-1-03', pedido: '9103' }, { caixa: 'CAR-1-07', pedido: '7' }] }, '🔓 as caixas 01, 03 e 07 do carrinho 1 estão livres', 1]);
+    /* a onda: o carrinho livre com caixa travada (o 1) pergunta; Não: nada criado; Sim: cria */
+    q.clicar({ acao: 'onda' }); await folga();
+    assert.ok(q.el('quadro').innerHTML.includes('Deseja desbloquear o carrinho 1?') && q.el('quadro').innerHTML.includes('a onda usa os outros endereços de cada carrinho') && !q.el('quadro').innerHTML.includes('carrinho 2 tem'), q.el('quadro').innerHTML);
+    q.clicar({ acao: 'conf-nao' }); await folga();
+    assert.strictEqual(onda, 0, 'Não: a onda não sai');
+    q.clicar({ acao: 'onda' }); await folga(); q.clicar({ acao: 'conf-sim' }); await folga();
+    assert.strictEqual(onda, 1, 'Sim: a onda sai'); }
+
   /* ═══ R — (08/12, passo 7c) PÔR NA CAIXA DO 🛒 CARRINHO: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o
      estoquista bipa a caixa; até pôr tudo, a posição e o produto esperam; a errada é recusada; sem resposta, o mesmo bipe vai igual ═══ */
   { const cxs = { P1: [{ caixa: 'CAR-1-01', numero: '501', falta: 2 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }], P2: [{ caixa: 'CAR-1-02', numero: '502', falta: 2 }] };

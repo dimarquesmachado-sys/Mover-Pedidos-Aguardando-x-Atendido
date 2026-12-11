@@ -122,8 +122,8 @@
   {
    "nome": "g2 a lista com medida numa caixa por ordem",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      doPed.forEach((p) => { p.caixa = CAR.codigo(car.numero, dist.lugar.get(p.id) + 1); if (semMedida.has(p.id)) p.sem_medida = true; });",
-   "para": "      doPed.forEach((p, i) => { p.caixa = CAR.codigo(car.numero, i + 1); if (semMedida.has(p.id)) p.sem_medida = true; });"
+   "de": "      doPed.forEach((p) => { p.caixa = CAR.codigo(car.numero, livresDoCar[dist.lugar.get(p.id)]); if (semMedida.has(p.id)) p.sem_medida = true; });",
+   "para": "      doPed.forEach((p, i) => { p.caixa = CAR.codigo(car.numero, livresDoCar[i]); if (semMedida.has(p.id)) p.sem_medida = true; });"
   },
   {
    "nome": "g3 o sem medida sem a marca",

@@ -9,19 +9,19 @@
   {
    "nome": "l1 a lista passa do carrinho",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      } else escolhidos.splice(cx - voltam.size);\n",
+   "de": "      } else escolhidos.splice(livresCx.length - voltam.size);\n",
    "para": "      }\n"
   },
   {
    "nome": "l2 os que voltam não contam no carrinho",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      } else escolhidos.splice(cx - voltam.size);",
-   "para": "      } else escolhidos.splice(cx);"
+   "de": "      } else escolhidos.splice(livresCx.length - voltam.size);",
+   "para": "      } else escolhidos.splice(livresCx.length);"
   },
   {
    "nome": "l3 os que voltam e não cabem: cria assim mesmo",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (voltam.size > cx) return",
+   "de": "      if (voltam.size > livresCx.length) return",
    "para": "      if (false) return"
   },
   {
@@ -63,8 +63,8 @@
   {
    "nome": "l10 as caixas começam na 00",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "p.caixa = CAR.codigo(car.numero, i + 1);",
-   "para": "p.caixa = CAR.codigo(car.numero, i);"
+   "de": "p.caixa = CAR.codigo(car.numero, livresDoCar[i]);",
+   "para": "p.caixa = CAR.codigo(car.numero, livresDoCar[i] - 1);"
   },
   {
    "nome": "l11 a lista não guarda o carrinho",
@@ -87,8 +87,8 @@
   {
    "nome": "l14 carrinhosEmUso responde vazio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "return { ok: true, em_uso: carrinhosDe(lr.d) };",
-   "para": "return { ok: true, em_uso: {} };"
+   "de": "return { ok: true, em_uso: carrinhosDe(lr.d), presas: caixasPresas(lr.d, pend) };",
+   "para": "return { ok: true, em_uso: {}, presas: caixasPresas(lr.d, pend) };"
   },
   {
    "nome": "r1 o carrinho em uso na vizinha entra",
@@ -153,8 +153,8 @@
   {
    "nome": "r11 a separação responde vazio à vizinha",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "rotasGalpaoSeparacao.carrinhosEmUso = () => listas().carrinhosEmUso();",
-   "para": "rotasGalpaoSeparacao.carrinhosEmUso = () => ({ ok: true, em_uso: {} });"
+   "de": "rotasGalpaoSeparacao.carrinhosEmUso = () => listas().carrinhosEmUso({ pendentes: pendentesAgora() });",
+   "para": "rotasGalpaoSeparacao.carrinhosEmUso = () => ({ ok: true, em_uso: {}, presas: {} });"
   },
   {
    "nome": "r12 o cadastro que não lê vira sem carrinho",
@@ -183,8 +183,8 @@
   {
    "nome": "h1 o carrinho em uso se escolhe",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "(c.em_uso ? ' disabled' : '')",
-   "para": "''"
+   "de": "(c.em_uso || semLivre(c) ? ' disabled' : '')",
+   "para": "(semLivre(c) ? ' disabled' : '')"
   },
   {
    "nome": "h2 com carrinho a lista se divide",
@@ -261,7 +261,7 @@
   {
    "nome": "h14 a escolha fica no carrinho que saiu",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso) ? antes : '';",
+   "de": "sel.value = carrinhosHoje.some((c) => String(c.numero) === antes && !c.em_uso && !semLivre(c)) ? antes : '';",
    "para": "sel.value = antes;"
   },
   {

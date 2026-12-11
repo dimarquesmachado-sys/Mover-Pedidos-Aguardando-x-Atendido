@@ -20,14 +20,14 @@
   {
    "nome": "d3 as postas não contam",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "(ln && ln.postos && Number(ln.postos[pid])) || 0), 0);\n    r.push",
-   "para": "0), 0);\n    r.push"
+   "de": "(ln && ln.postos && Number(ln.postos[pid])) || 0), 0);\n    const lib = ",
+   "para": "0), 0);\n    const lib = "
   },
   {
    "nome": "d4 a lista que separa não é dita",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "aberta: l.estado === 'aberta', postos });",
-   "para": "aberta: false, postos });"
+   "de": "aberta: l.estado === 'aberta', postos }, lib ?",
+   "para": "aberta: false, postos }, lib ?"
   },
   {
    "nome": "d5 o arquivo que não lê vira nenhuma caixa",
