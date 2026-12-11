@@ -104,10 +104,10 @@ const desfaz = (corpo) => { const r = {}; corpo.split('&').forEach((par) => { co
     assert.deepStrictEqual([r.ok, r.codigo, /Nota já cancelada; outro/.test(r.erro)], [false, 'RECUSADA', true]); }
   assert.strictEqual(L(CANC(200, RET(135, 'x', false))).codigo, 'RECUSADA', 'sucesso false, mesmo com 135 no xml');
   assert.strictEqual(L(CANC(200, JSON.stringify({ sucesso: true, erros: [], xml: '' }))).codigo, 'RECUSADA', 'sucesso sem cStat não é cancelada');
-  for (const [r, nome] of [[CANC(0, '', 'rede caiu'), 'rede'], [CANC(500, ''), 'HTTP 500'], [CANC(200, '<html>'), 'ilegível'], [CANC(200, 'null'), 'nulo']]) {
+  for (const [r, nome] of [[CANC(0, '', 'rede caiu'), 'rede'], [CANC(500, ''), 'HTTP 500'], [CANC(200, '<html>'), 'ilegível'], [CANC(200, 'null'), 'nulo'], [null, 'sem o resultado da aba (Codex #1229)'], [undefined, 'sem o resultado da aba']]) {
     const x = L(r); assert.deepStrictEqual([x.ok, x.codigo, 'nada_enviado' in x], [false, 'TALVEZ', false], nome + ': o pedido saiu e não sei → o Bling confere'); }
   for (const [r, codigo, re] of [[{ etapa: 'envelope', status: 0, erro: 'rede' }, 'FALHA', /nao respondeu \(rede\)/], [{ etapa: 'envelope', status: 403 }, 'FALHA', /403/], [{ etapa: 'envelope', status: 200, estranho: true }, 'FALHA', /diferente/],
-    [{ etapa: 'envelope', status: 200, login: true }, 'NAO_LOGADO', /logado/], [{ etapa: 'envelope', status: 200, amostra: 'A nota já está cancelada' }, 'FALHA', /A nota já está cancelada/], [null, 'FALHA', /resposta/]]) {
+    [{ etapa: 'envelope', status: 200, login: true }, 'NAO_LOGADO', /logado/], [{ etapa: 'envelope', status: 200, amostra: 'A nota já está cancelada' }, 'FALHA', /A nota já está cancelada/]]) {
     const x = L(r); assert.deepStrictEqual([x.ok, x.codigo, x.nada_enviado, re.test(x.erro)], [false, codigo, true, true], JSON.stringify(r) + ' → ' + x.erro); }
 
   /* ═══ C: o fundo (a mensagem BLING_NF_CANCELAR) ═══ */
@@ -122,7 +122,8 @@ const desfaz = (corpo) => { const r = {}; corpo.split('&').forEach((par) => { co
     t = montar({ pagina: CANC(200, RET(135, 'x')) }); r = await t.pedir(p); assert.deepStrictEqual([r.ok, r.codigo, r.nada_enviado, t.exec.length], [false, 'FALHA', true, 0], JSON.stringify(p)); }
   for (const abas of [[], [{ id: 7, url: 'https://www.bling.com.br/x', discarded: true }], null]) {
     t = montar({ abas, pagina: CANC(200, RET(135, 'x')) }); r = await t.pedir({ idNota: ID, justificativa: JUST }); assert.deepStrictEqual([r.ok, r.codigo, r.nada_enviado, t.exec.length], [false, 'SEM_ABA', true, 0], JSON.stringify(abas)); }
-  t = montar({ exec: 'ESTOURA' }); r = await t.pedir({ idNota: ID, justificativa: JUST }); assert.deepStrictEqual([r.ok, r.codigo, r.nada_enviado], [false, 'FALHA', true], 'a aba não deixou rodar: nada foi pedido');
+  t = montar({ exec: 'ESTOURA' }); r = await t.pedir({ idNota: ID, justificativa: JUST }); assert.deepStrictEqual([r.ok, r.codigo, 'nada_enviado' in r, /Cannot access contents/.test(r.erro)], [false, 'TALVEZ', false, true], '(Codex #1229) a aba não devolveu o resultado (fechou ou recarregou — talvez DEPOIS do pedido): pode ter cancelado — o checkout confere');
+  t = montar({ pagina: null }); r = await t.pedir({ idNota: ID, justificativa: JUST }); assert.deepStrictEqual([r.ok, r.codigo, 'nada_enviado' in r], [false, 'TALVEZ', false], 'a aba rodou e não devolveu nada: também não sei');
   t = montar({ exec: 'MUDO' }); r = await t.pedir({ idNota: ID, justificativa: JUST }); assert.deepStrictEqual([r.ok, r.codigo, 'nada_enviado' in r], [false, 'TALVEZ', false], 'a aba não respondeu: pode ter cancelado — o checkout confere');
   t = montar({ pagina: { etapa: 'envelope', status: 200, login: true } }); r = await t.pedir({ idNota: ID, justificativa: JUST }); assert.deepStrictEqual([r.codigo, r.nada_enviado], ['NAO_LOGADO', true]);
 

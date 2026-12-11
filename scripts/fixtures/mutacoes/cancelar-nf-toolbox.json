@@ -207,6 +207,18 @@
    "arquivo": "lib/checkout/rota-cancelados-tratar.js",
    "de": "if (q('para') === 'cancelar') {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "(Codex #1229) a aba que não devolveu o resultado vira 'nada foi enviado'",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "} catch (e) { return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao devolveu o resultado (",
+   "para": "} catch (e) { return { ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'a aba do Bling nao devolveu o resultado ("
+  },
+  {
+   "nome": "(Codex #1229) sem o resultado da aba vira 'nada foi enviado'",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (!r) return { ok: false, codigo: 'TALVEZ', erro:",
+   "para": "  if (!r) return { ok: false, codigo: 'FALHA', nada_enviado: true, erro:"
   }
  ]
 }

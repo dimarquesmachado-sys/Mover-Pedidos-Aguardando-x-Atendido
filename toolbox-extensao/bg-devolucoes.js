@@ -1230,7 +1230,7 @@ async function cancelarNaPagina(p) {
 /* o que a aba contou → { ok, codigo?, erro?, cstat?, protocolo?, nada_enviado? }. "nada_enviado": parou ANTES de pedir o
    cancelamento (a nota segue como estava). Depois do pedido sem resposta clara: TALVEZ (o servidor do checkout confere). */
 function cancLerResultado(r) {
-  if (!r) return { ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'a aba do Bling nao devolveu resposta' };
+  if (!r) return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao devolveu resposta (pode ter pedido o cancelamento)' };   /* (Codex #1229: sem o resultado, nao da pra saber se o pedido saiu) */
   if (r.etapa === 'envelope') {
     const base = { ok: false, codigo: 'FALHA', nada_enviado: true };
     if (r.status === 0) return Object.assign(base, { erro: 'o Bling nao respondeu (' + (r.erro || 'sem rede') + ')' });
@@ -1262,7 +1262,7 @@ async function cancelarNF(payload) {
       chrome.scripting.executeScript({ target: { tabId: tab.id }, func: cancelarNaPagina, args: [{ urlEnvelope: CANC_ENVELOPE_URL, urlCancelar: CANC_URL, idNota, justificativa, prazoMs: CANC_PRAZO_MS }] }),
       new Promise((ok) => setTimeout(() => ok('PRAZO'), 2 * CANC_PRAZO_MS + 5000)),
     ]);
-  } catch (e) { return { ok: false, codigo: 'FALHA', nada_enviado: true, erro: 'nao consegui rodar na aba do Bling: ' + String((e && e.message) || e).slice(0, 120) }; }
+  } catch (e) { return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao devolveu o resultado (' + String((e && e.message) || e).slice(0, 120) + ') — pode ter pedido o cancelamento' }; }   /* (Codex #1229: a aba fechada ou recarregada DEPOIS do pedido tambem cai aqui: o checkout confere no Bling) */
   if (res === 'PRAZO') return { ok: false, codigo: 'TALVEZ', erro: 'a aba do Bling nao respondeu a tempo' };
   return cancLerResultado(Array.isArray(res) && res[0] ? res[0].result : null);
 }
