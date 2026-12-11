@@ -58,6 +58,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   caixa master e levar pra posições mais embaixo … Pra ser inteligente e o menos redundante possível": a contagem cíclica (a
   posição sem contagem há X dias; a curva A mais vezes), a reposição (as posições de baixo que não cobrem os pedidos do dia, com
   caixa em cima) e juntar posições (de verdade com as medidas das posições); uma tarefa nunca repete outra da mesma posição.
+  - (11/12, Codex — revisão de 11/12, item 7) **a tarefa criada não sai duas vezes**: a 🔴 pra Ana gravou, a resposta se perdeu e o
+    Criar de novo fazia outra (a mesma transferência ou recontagem feita duas vezes). Agora o formulário leva o recibo da ação
+    (`envio`): o Criar de novo depois da resposta perdida devolve a que já existe ("já tinha sido criada"); abrir o formulário de
+    novo é outra ação — a segunda tarefa com o mesmo texto continua possível. (galpao-tarefas › criarTarefa; painel-tarefas.js.)
 - **Toda caixa master com código** — ✅ (v153) o 🏷️ Etiquetar, a etiqueta com o conteúdo e a tarefa; ✅ (v154) o Sim já com código.
   (11/12, o dono: "Não seria melhor já começar a etiquetar todas cxa master? Sempre q tiver cxa
   master etiquetar. De tamanho igual ou não. E as q tão contadas já … entra pra fila de tarefas do estoquista pra depois q eles

@@ -6,7 +6,8 @@
    C. com a fila de pedidos vazia, as tarefas no lugar do "nenhum pedido" (até 5);
    D. a lista: abrir apaga o sinal (o visto); os botões de cada uma (pegar, soltar, ✅, o ↗ da do sistema); o feito da com posição
       pede o bipe (vazio não manda; o erro limpa o campo); o clique duplo manda uma vez; o erro do servidor aparece;
-   E. o admin: cria (os nomes do login, uma consulta só), cancela (com o "tem certeza"), vê as feitas;
+   E. o admin: cria (os nomes do login, uma consulta só; o recibo da ação — sem resposta, o Criar de novo manda o mesmo envio),
+      cancela (com o "tem certeza"), vê as feitas;
    F. de minuto em minuto com a página à vista; o painel das três empresas leva o trecho. */
 const assert = require('assert');
 const fs = require('fs');
@@ -193,10 +194,32 @@ const LISTA = { ok: true, novas: 2, admin: false, avisos: [], tarefas: [
   n.el('tfTitulo').value = ' juntar '; n.el('tfPrio').value = 'vermelha'; n.el('tfPos').value = 'A-08-05-01'; n.el('tfSku').value = 'P1'; n.el('tfPara').value = 'Lucas';
   n.o.post = (u) => (/criar/.test(u) ? { ok: false, erro: 'A-99 não está cadastrado' } : null);
   await n.f._tfCriar();
-  assert.deepStrictEqual([n.obs.posts.slice(-1)[0], n.el('tfMsg').textContent, !!n.el('tfTitulo')], [['/emp/galpao-tarefas-criar', { titulo: 'juntar', prioridade: 'vermelha', posicao: 'A-08-05-01', sku: 'P1', para: 'Lucas' }], '⚠️ A-99 não está cadastrado', true]);
+  const env0 = n.obs.posts.slice(-1)[0][1].envio;
+  assert.deepStrictEqual([n.obs.posts.slice(-1)[0], n.el('tfMsg').textContent, !!n.el('tfTitulo'), /^tf-[a-z0-9]+-[a-z0-9]{6,}$/.test(env0)],
+    [['/emp/galpao-tarefas-criar', { titulo: 'juntar', prioridade: 'vermelha', posicao: 'A-08-05-01', sku: 'P1', para: 'Lucas', envio: env0 }], '⚠️ A-99 não está cadastrado', true, true]);
+  /* (Codex, revisão de 11/12 — item 7) a resposta que se perdeu: "pode ter sido criada", o formulário fica, e o Criar de novo manda o
+     MESMO envio — o servidor devolve a que já tinha criado; o formulário aberto de novo (outra ação) é outro envio */
+  n.o.post = () => { throw new Error('Failed to fetch'); };
+  await n.f._tfCriar();
+  assert.deepStrictEqual([n.obs.posts.slice(-1)[0][1].envio, n.el('tfMsg').textContent, !!n.el('tfTitulo')],
+    [env0, '⚠️ ficou sem resposta — pode ter sido criada: toque Criar tarefa de novo pra conferir (não cria outra)', true], 'sem resposta: o formulário fica');
+  /* fechar o formulário (Cancelar) e abrir de novo é OUTRA ação: outro envio (o admin decidiu criar de novo) */
+  { const n2 = montar({ get: ADM }); await folga(); await n2.f.abrirTarefas(); await n2.f._tfNova();
+    n2.el('tfTitulo').value = 'juntar'; n2.o.post = () => { throw new Error('Failed to fetch'); };
+    await n2.f._tfCriar(); const e1 = n2.obs.posts.slice(-1)[0][1].envio;
+    vm.runInContext('_tfCriando=false;_tfDesenhar()', n2.f);   /* (o Cancelar do formulário) */
+    await n2.f._tfNova(); n2.el('tfTitulo').value = 'juntar'; n2.o.post = null;
+    await n2.f._tfCriar(); const e2 = n2.obs.posts.slice(-1)[0][1].envio;
+    assert.ok(/^tf-/.test(e1) && /^tf-/.test(e2) && e1 !== e2, 'o formulário aberto de novo: outro envio (' + e1 + ' / ' + e2 + ')'); }
+  n.o.post = (u) => (/criar/.test(u) ? { ok: true, repetido: true, tarefa: { id: 'Tx' } } : null);
+  await n.f._tfCriar(); await folga();
+  assert.deepStrictEqual([n.obs.posts.slice(-1)[0][1].envio, n.obs.toasts.slice(-1)[0], n.el('tfCorpo').innerHTML.includes('id="tfTitulo"')],
+    [env0, ['✅ a tarefa já tinha sido criada (não duplicou)', 2500], false], 'o mesmo envio: a que já tinha sido criada');
+  await n.f._tfNova();
   n.o.post = null; n.el('tfTitulo').value = 'juntar'; n.el('tfPrio').value = 'verde';
   await n.f._tfCriar(); await folga();
-  assert.deepStrictEqual([n.obs.toasts.slice(-1)[0], n.el('tfCorpo').innerHTML.includes('id="tfTitulo"')], [['✅ tarefa criada', 2500], false]);
+  const env1 = n.obs.posts.slice(-1)[0][1].envio;
+  assert.deepStrictEqual([n.obs.toasts.slice(-1)[0], n.el('tfCorpo').innerHTML.includes('id="tfTitulo"'), env1 !== env0 && /^tf-/.test(env1)], [['✅ tarefa criada', 2500], false, true], 'outra ação: outro envio');
   n.o.confirma = false; const nC = n.obs.posts.length; await n.f._tfAcao('cancelar', 'Tm');
   assert.deepStrictEqual([n.obs.posts.length, n.obs.confirma.slice(-1)[0]], [nC, 'Cancelar esta tarefa?'], 'o "Cancelar" do confirmar: nada');
   n.o.confirma = true; await n.f._tfAcao('cancelar', 'Tm');

@@ -1,0 +1,76 @@
+{
+ "origem": "11/12 — Codex (revisão de 11/12), item 7: o recibo da ação de criar tarefa (a 🔴 pra Ana gravou, a resposta se perdeu e o Criar de novo fazia outra — agora devolve a que já existe; outra ação com o mesmo texto continua possível)",
+ "_nota": "lib/galpao-tarefas › criarTarefa (`envio`, d.recibos); rotas-galpao-tarefas › /galpao-tarefas-criar; painel-tarefas.js › _tfNova e _tfCriar",
+ "testes": [
+  "scripts/teste-galpao-tarefas.js",
+  "scripts/teste-painel-tarefas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o mesmo envio cria outra",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (ja) return { ok: true, repetido: true, tarefa: Object.assign({}, ja) };",
+   "para": "if (false) return { ok: true, repetido: true, tarefa: Object.assign({}, ja) };"
+  },
+  {
+   "nome": "r2 o recibo não é guardado",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    if (envio) d.recibos[envio] = { id, em };\n",
+   "para": "\n"
+  },
+  {
+   "nome": "r3 o envio inválido passa",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (envio !== null && (typeof envio !== 'string' || !ENVIO_RE.test(envio))) return",
+   "para": "if (envio !== null && typeof envio !== 'string') return"
+  },
+  {
+   "nome": "r4 o recibo não sai com a tarefa",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "for (const e of Object.keys(d.recibos || {})) if (!d.recibos[e] || !d.tarefas[d.recibos[e].id]) delete d.recibos[e];",
+   "para": "for (const e of Object.keys(d.recibos || {})) if (!d.recibos[e]) delete d.recibos[e];"
+  },
+  {
+   "nome": "r5 no teto, o Criar de novo dá 409",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    const rec = envio && d.recibos[envio], ja = rec && d.tarefas[rec.id];\n    if (ja) return { ok: true, repetido: true, tarefa: Object.assign({}, ja) };\n    if (Object.values(d.tarefas)",
+   "para": "    if (Object.values(d.tarefas)"
+  },
+  {
+   "nome": "r6 a rota não passa o envio",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "para: body.para, quem, envio: body.envio });",
+   "para": "para: body.para, quem });"
+  },
+  {
+   "nome": "r7 a tela não manda o envio",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "para: v('tfPara'), envio: _tfEnvio };",
+   "para": "para: v('tfPara') };"
+  },
+  {
+   "nome": "r8 a tela manda outro envio a cada toque",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "para: v('tfPara'), envio: _tfEnvio };",
+   "para": "para: v('tfPara'), envio: 'tf-' + Math.random().toString(36).slice(2, 12) };"
+  },
+  {
+   "nome": "r9 o formulário aberto de novo usa o envio de antes",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "  _tfEnvio = 'tf-' + Date.now().toString(36)",
+   "para": "  _tfEnvio = _tfEnvio || 'tf-' + Date.now().toString(36)"
+  },
+  {
+   "nome": "r11 sem resposta diz 'sem rede — tente de novo'",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "_tfMsg('⚠️ ficou sem resposta — pode ter sido criada: toque Criar tarefa de novo pra conferir (não cria outra)')",
+   "para": "_tfMsg('⚠️ sem rede — tente de novo')"
+  },
+  {
+   "nome": "r12 a que já existia diz 'tarefa criada'",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "toast(rep ? '✅ a tarefa já tinha sido criada (não duplicou)' : '✅ tarefa criada', 2500);",
+   "para": "toast('✅ tarefa criada', 2500);"
+  }
+ ]
+}
