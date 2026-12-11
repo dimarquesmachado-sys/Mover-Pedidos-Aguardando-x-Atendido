@@ -1,0 +1,74 @@
+{
+ "origem": "11/12/2026 — a bateria do verifica, dois testes de cada vez (scripts/verifica-bateria.js)",
+ "testes": [
+  "scripts/teste-verifica-bateria.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "mais de n juntos",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "Array.from({ length: Math.min(n, testes.length) }",
+   "para": "Array.from({ length: testes.length }"
+  },
+  {
+   "nome": "a dependência que falta não é nomeada",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "const m = r.saida.match(/Cannot find module '([^'.][^']*)'/);",
+   "para": "const m = r.saida.match(/Cannot find modulo/);"
+  },
+  {
+   "nome": "o padrão é um por vez",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "Math.min(2, (os.cpus() || []).length || 1)",
+   "para": "1"
+  },
+  {
+   "nome": "sem teto",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "Math.max(1, Math.min(8, Number(n)",
+   "para": "Math.max(1, Math.min(99, Number(n)"
+  },
+  {
+   "nome": "o VERIFICA_PARALELO não vale",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "Number(n) || Number(process.env.VERIFICA_PARALELO) ||",
+   "para": "Number(n) ||"
+  },
+  {
+   "nome": "sai na ordem de quem termina",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "res[i] = await rodarUm(testes[i], prazoMs); imprimir();",
+   "para": "res[i] = await rodarUm(testes[i], prazoMs); impresso = Math.max(impresso, i); imprimir();"
+  },
+  {
+   "nome": "o vermelho sem a saída",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "else falha('teste VERMELHO: ' + t + ' — ' + r.saida.slice(-300));",
+   "para": "else falha('teste VERMELHO: ' + t);"
+  },
+  {
+   "nome": "o estourado sem o aviso",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "(estourou ? '\\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o verifica sem a peça",
+   "arquivo": "scripts/verifica.js",
+   "de": "await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });",
+   "para": ""
+  },
+  {
+   "nome": "todos na mesma pasta temporária",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "{ stdio: ['ignore', 'pipe', 'pipe'], env }",
+   "para": "{ stdio: ['ignore', 'pipe', 'pipe'] }"
+  },
+  {
+   "nome": "a pasta do teste fica pra trás",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "fs.rmSync(tmp, { recursive: true, force: true }); return '';",
+   "para": "return '';"
+  }
+ ]
+}
