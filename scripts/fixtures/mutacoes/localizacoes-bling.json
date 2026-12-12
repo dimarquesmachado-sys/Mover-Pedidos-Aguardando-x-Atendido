@@ -284,26 +284,26 @@
   {
    "nome": "x7 por localização: várias posições viram uma só",
    "arquivo": "lib/checkout/localizacoes-bling.js",
-   "de": "    return partes.length > 1 && partes.every((x) => RE_ENDERECO.test(x)) ? [...new Set(partes.map((x) => x.toUpperCase()))] : [t];",
+   "de": "    return partes.length > 1 && sem.length && sem.every((x) => RE_ENDERECO.test(x)) ? [...new Set(sem.map((x) => x.toUpperCase()))] : [t];",
    "para": "    return [t];"
   },
   {
    "nome": "x8 localização antiga com vírgula é separada",
    "arquivo": "lib/checkout/localizacoes-bling.js",
-   "de": "partes.length > 1 && partes.every((x) => RE_ENDERECO.test(x)) ?",
+   "de": "partes.length > 1 && sem.length && sem.every((x) => RE_ENDERECO.test(x)) ?",
    "para": "partes.length > 1 ?"
   },
   {
    "nome": "x9 basta uma parte ser endereço pra separar",
    "arquivo": "lib/checkout/localizacoes-bling.js",
-   "de": "partes.every((x) => RE_ENDERECO.test(x))",
-   "para": "partes.some((x) => RE_ENDERECO.test(x))"
+   "de": "sem.every((x) => RE_ENDERECO.test(x))",
+   "para": "sem.some((x) => RE_ENDERECO.test(x))"
   },
   {
    "nome": "x10 a mesma posição repetida entra duas vezes",
    "arquivo": "lib/checkout/localizacoes-bling.js",
-   "de": "[...new Set(partes.map((x) => x.toUpperCase()))]",
-   "para": "partes.map((x) => x.toUpperCase())"
+   "de": "[...new Set(sem.map((x) => x.toUpperCase()))]",
+   "para": "sem.map((x) => x.toUpperCase())"
   },
   {
    "nome": "x11 o resumo conta o texto junto como um local",
