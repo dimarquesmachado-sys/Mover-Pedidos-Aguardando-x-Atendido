@@ -492,6 +492,18 @@ const linhas = (t) => [...t.el('cxmLista').innerHTML.matchAll(/<span><b>([^<]*)<
     assert.deepStrictEqual([await apaga(c1), await apaga(c2), await apaga(c3)], ['✅ lote ' + c1 + ': 3 etiquetas apagadas — 1 já impressa (o número não volta), 2 voltam pro próximo lote',
       '✅ lote ' + c2 + ': 1 etiqueta apagada — o número volta pro próximo lote', '✅ lote ' + c3 + ': 1 etiqueta apagada — já impressa: o número não volta'], 'a mensagem: as que voltam e as que não'); }
 
+  /* (Codex #1252) a resposta da dúvida vale só pra remessa que a tela mostrou: a velha (outra aba reimprimiu depois) não mexe na nova */
+  { const g = LPN.gerar({ quantas: 1 }).codigos[0];
+    LPN.porNaFila({ codigo: g });
+    const marca = (aba, envio) => { assert.strictEqual(LPN.pegarDaFila({ aba, agora: Date.now() }).ok, true); return LPN.enviarDaFila({ codigos: [g], aba, envio, agora: Date.now() }); };
+    assert.deepStrictEqual(marca('aba-um-aaaa', 'env-velha-1').codigos, [g]);
+    const vistaVelha = { [g]: 'env-velha-1' };
+    LPN.resolverEnvio({ codigos: [g], saiu: false, envios: vistaVelha });   /* a aba A respondeu "não saíram": volta */
+    assert.deepStrictEqual(marca('aba-dois-bbbb', 'env-nova-2').codigos, [g], 'outra aba pega e manda a nova remessa');
+    assert.deepStrictEqual([LPN.resolverEnvio({ codigos: [g], saiu: false, envios: vistaVelha }).voltaram, LPN.fila().itens[0].envio.id], [0, 'env-nova-2'], 'a resposta velha "não saíram" não solta a nova remessa');
+    assert.deepStrictEqual([LPN.resolverEnvio({ codigos: [g], saiu: true, envios: vistaVelha }).tiradas, LPN.fila().itens.length], [0, 1], 'a resposta velha "saíram" não dá baixa na nova');
+    assert.strictEqual(LPN.resolverEnvio({ codigos: [g], saiu: true, envios: { [g]: 'env-nova-2' } }).tiradas, 1, 'a resposta da remessa certa vale'); }
+
   _fim = true;
   console.log('ok — o código de cada caixa master (LPN): o cadastro, a etiqueta lida de volta, as rotas nas três empresas e a tela; (v148) o admin apaga e (item 5) só o número que nunca foi impresso volta');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -35,8 +35,8 @@
   {
    "nome": "resolver mexe na remessa de outra",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "|| (o.envio != null && x.envio.id !== o.envio)) continue;",
-   "para": ") continue;"
+   "de": "|| (o.envio != null && x.envio.id !== o.envio) || !vale(x)) continue;",
+   "para": "|| !vale(x)) continue;"
   },
   {
    "nome": "a que volta fica presa na aba",
@@ -47,8 +47,8 @@
   {
    "nome": "'saíram' devolve pra fila",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "  if (o && o.saiu === true) return tirarDaFila({ codigos: o.codigos, impressas: true, agora: o.agora });\n",
-   "para": ""
+   "de": "  if (o.saiu === true) {\n",
+   "para": "  if (false) {\n"
   },
   {
    "nome": "a que volta não diz 'fila'",
@@ -113,8 +113,8 @@
   {
    "nome": "a rota não passa a remessa",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "envio: typeof b.envio === 'string' ? b.envio : null, agora: agora() })",
-   "para": "envio: null, agora: agora() })"
+   "de": "envio: typeof b.envio === 'string' ? b.envio : null, envios:",
+   "para": "envio: null, envios:"
   },
   {
    "nome": "a rota não marca o lote mostrado",
@@ -209,8 +209,8 @@
   {
    "nome": "'não saíram' dá a baixa",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "await api('/enderecos-lpn-incerta', { codigos: cods, saiu });",
-   "para": "await api('/enderecos-lpn-incerta', { codigos: cods, saiu: true });"
+   "de": "{ codigos: cods, saiu, envios }",
+   "para": "{ codigos: cods, saiu: true, envios }"
   },
   {
    "nome": "o 🔖 diz que o número volta sempre",
@@ -229,6 +229,42 @@
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
    "de": "(r.volta === true ? ', e o número volta pra próxima que for gerada' : ': jogue ela fora (o número não volta)')",
    "para": "', e o número volta pra próxima que for gerada'"
+  },
+  {
+   "nome": "a resposta velha mexe na remessa nova (não saíram)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const vale = (x) => !vistos || (!!x.envio && vistos[codigo(x.numero)] === x.envio.id);",
+   "para": "const vale = (x) => true;"
+  },
+  {
+   "nome": "a resposta velha dá a baixa na remessa nova (saíram)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const ok = vistos ? nums.filter(",
+   "para": "const ok = false ? nums.filter("
+  },
+  {
+   "nome": "a rota esquece a remessa mostrada",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "envios: b.envios && typeof b.envios",
+   "para": "envios: null && typeof b.envios"
+  },
+  {
+   "nome": "a tela não diz qual remessa mostrava",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ codigos: cods, saiu, envios }",
+   "para": "{ codigos: cods, saiu }"
+  },
+  {
+   "nome": "a baixa pendente não reabilita o imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "!(livres || baixaPendente) || imprimindoFila",
+   "para": "!livres || imprimindoFila"
+  },
+  {
+   "nome": "a baixa pendente não dispara o automático",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if ((livres || baixaPendente) && $('fFilaAuto')",
+   "para": "if (livres && $('fFilaAuto')"
   }
  ]
 }

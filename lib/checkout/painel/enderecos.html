@@ -1577,16 +1577,18 @@ async function carregarFila(){
     esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR') : '') + (pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela' + (x.pego.quem ? ' (' + x.pego.quem + ')' : '') : '')) + '</small></div></div>').join('')
     : '<div class="msg">Nenhuma etiqueta esperando — as caixas cadastradas no 📍 Mapeamento aparecem aqui.</div>');
   const livres = filaCxm.filter((x) => !pegaPorOutra(x) && !x.envio).length;   /* (item 5: a em dúvida não sai sozinha) */
-  $('btFilaImp').disabled = !livres || imprimindoFila;
-  if (livres && $('fFilaAuto').checked && !imprimindoFila && Date.now() - filaFalhouEm >= FILA_ESPERA_MS) await filaImprimir(null);
+  const baixaPendente = filaSemBaixa.some((c) => filaCxm.some((x) => x.codigo === c));   /* (Codex #1252: a baixa que falhou também reabilita o botão e o automático — o imprimir dá a baixa primeiro, sem mandar de novo) */
+  $('btFilaImp').disabled = !(livres || baixaPendente) || imprimindoFila;
+  if ((livres || baixaPendente) && $('fFilaAuto').checked && !imprimindoFila && Date.now() - filaFalhouEm >= FILA_ESPERA_MS) await filaImprimir(null);
 }
 /* (item 5) as em dúvida: numa remessa sem a baixa — fora a que esta tela está mandando agora, a que ela sabe que saiu (filaSemBaixa) e a
    de outra tela no prazo da pega (ainda imprimindo lá: ⏳ — responder "não saíram" no meio dela mandaria de novo) */
 const filaIncertasAgora = () => filaCxm.filter((x) => x.envio && filaSemBaixa.indexOf(x.codigo) < 0 && !(imprimindoFila && x.envio.aba === ABA) && !pegaPorOutra(x));
 async function filaIncertas(saiu){
-  const cods = filaIncertasAgora().map((x) => x.codigo);
+  const vistas = filaIncertasAgora(), cods = vistas.map((x) => x.codigo);
   if (!cods.length) return;
-  try { await api('/enderecos-lpn-incerta', { codigos: cods, saiu }); msg('msgFila', saiu ? '✅ ' + cods.join(', ') + ': saíram da fila (impressas)' : '🖨️ ' + cods.join(', ') + ': voltaram pra fila — saem na próxima impressão', 'ok'); }
+  const envios = {}; vistas.forEach((x) => { envios[x.codigo] = x.envio.id; });   /* (Codex #1252: a resposta vale pra remessa que está na tela — a de outra aba, depois, o servidor não deixa mexer) */
+  try { await api('/enderecos-lpn-incerta', { codigos: cods, saiu, envios }); msg('msgFila', saiu ? '✅ ' + cods.join(', ') + ': saíram da fila (impressas)' : '🖨️ ' + cods.join(', ') + ': voltaram pra fila — saem na próxima impressão', 'ok'); }
   catch (e) { msg('msgFila', '⚠️ ' + e.message, 'erro'); }
   filaFalhouEm = 0; await carregarFila();
 }
