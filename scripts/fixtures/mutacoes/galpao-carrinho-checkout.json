@@ -26,8 +26,8 @@
   {
    "nome": "d4 a lista que separa não é dita",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "aberta: l.estado === 'aberta', postos }, lib ?",
-   "para": "aberta: false, postos }, lib ?"
+   "de": "aberta: l.estado === 'aberta', postos }, p.caixa ? {} : { fora_da_caixa: true },",
+   "para": "aberta: false, postos }, p.caixa ? {} : { fora_da_caixa: true },"
   },
   {
    "nome": "d5 o arquivo que não lê vira nenhuma caixa",
@@ -92,8 +92,8 @@
   {
    "nome": "p6 a lista que separa não é dita",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(c.aberta ? ' ⏳' : '')",
-   "para": "''"
+   "de": "esc(c.carrinho) + (c.aberta ? ' ⏳' : '') +\n    (c.liberada",
+   "para": "esc(c.carrinho) + '' +\n    (c.liberada"
   },
   {
    "nome": "p7 o código inteiro no lugar do número",
@@ -146,14 +146,14 @@
   {
    "nome": "b4 (item 4B) a caixa liberada pede o bipe",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(c) => c && !c.liberada && Number(c.postos) > 0)",
-   "para": "(c) => c && Number(c.postos) > 0)"
+   "de": "(c) => c && c.caixa && !c.liberada && Number(c.postos) > 0)",
+   "para": "(c) => c && c.caixa && Number(c.postos) > 0)"
   },
   {
    "nome": "b5 (item 4B) a caixa sem peça pede o bipe",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(c) => c && !c.liberada && Number(c.postos) > 0)",
-   "para": "(c) => c && !c.liberada)"
+   "de": "(c) => c && c.caixa && !c.liberada && Number(c.postos) > 0)",
+   "para": "(c) => c && c.caixa && !c.liberada)"
   },
   {
    "nome": "b6 (item 4B) o produto passa antes da caixa",

@@ -1562,7 +1562,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.strictEqual(k.el('msgBipe').textContent, '✓ Separou 2 × P2 de A-01-01-01 · agora ponha nas caixas do 🛒 carrinho');
     assert.deepStrictEqual([k.el('colocar').hidden, k.el('campoPos').hidden, k.el('aqui').hidden, k.el('campoProd').hidden], [false, true, true, true], 'as caixas no lugar da posição e do produto');
     assert.strictEqual(k.el('colTit').innerHTML, '🛒 Ponha nas caixas do carrinho 1: <b>2</b> × P2<div class="cx-sku">Disco &lt;b&gt;</div>');
-    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 2 peças · <span class="nw">pedido 502</span></span></div>');
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx nc"><b>📦 02</b><span>← 2 peças · <span class="nw">pedido 502</span></span><button type="button" data-acao="nc" data-caixa="CAR-1-02" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button></div>');
     /* com peça na mão, a posição e o produto esperam */
     const n0 = k.pedidos.length;
     k.enter('fPos', 'B-01-01-01'); await folga();
@@ -1602,7 +1602,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     k.enter('fCaixa', 'CAR-1-02'); await folga();
     const e3 = ultimo();
     assert.deepStrictEqual([k.el('msgBipe').textContent, k.el('colCaixas').innerHTML, k.el('colocar').hidden],
-      ['⚠️ a tela mostrava 2 pra caixa 02, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)', '<div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>', false]);
+      ['⚠️ a tela mostrava 2 pra caixa 02, agora vai 1 — confira as peças na mão e bipe a caixa de novo (nada foi posto)', '<div class="col-cx nc"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span><button type="button" data-acao="nc" data-caixa="CAR-1-02" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button></div>', false]);
     /* pôs: a tela volta pro bipe (a posição continua — o resto dela) */
     colocar = () => { atual = LK({}, { linhas: atual.linhas.map((ln) => Object.assign({}, ln, { a_colocar: 0 })), a_colocar: 0 }); return { ok: true, colocou: { caixa: 'CAR-1-02', pedido: '9002', numero: '502', qtd: 2 }, lista: atual }; };
     k.enter('fCaixa', 'CAR-1-02'); await folga();
@@ -1611,12 +1611,12 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     assert.deepStrictEqual([k.pedidos[k.pedidos.length - 1].corpo.envio !== e3, k.pedidos[k.pedidos.length - 1].corpo.mostrou], [true, { 'CAR-1-02': 1 }], 'depois do "mudou": outro envio, com a tela de agora');
     /* duas caixas pro que está na mão (01 leva 2, 02 leva 1), e a que leva menos que o da mão */
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 3 })) + ')', k.caixa);
-    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 01</b><span>← 2 peças · <span class="nw">pedido 501</span></span></div><div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>');
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx nc"><b>📦 01</b><span>← 2 peças · <span class="nw">pedido 501</span></span><button type="button" data-acao="nc" data-caixa="CAR-1-01" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button></div><div class="col-cx nc"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span><button type="button" data-acao="nc" data-caixa="CAR-1-02" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button></div>');
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 1, P1_cx: [{ caixa: 'CAR-1-01', numero: '501', falta: 0 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }] })) + ')', k.caixa);
-    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span></div>', 'a caixa que já tem tudo não aparece');
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx nc"><b>📦 02</b><span>← 1 peça · <span class="nw">pedido 502</span></span><button type="button" data-acao="nc" data-caixa="CAR-1-02" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button></div>', 'a caixa que já tem tudo não aparece');
     /* (Codex #1199) a tela mostra o `vai` do servidor (não refaz a conta); nenhuma caixa espera: o que fazer */
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 2, P1_vai: [{ caixa: 'CAR-1-02', numero: '502', q: 2 }] })) + ')', k.caixa);
-    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx"><b>📦 02</b><span>← 2 peças · <span class="nw">pedido 502</span></span></div>');
+    assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="col-cx nc"><b>📦 02</b><span>← 2 peças · <span class="nw">pedido 502</span></span><button type="button" data-acao="nc" data-caixa="CAR-1-02" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button></div>');
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 2, P1_vai: [] })) + ')', k.caixa);
     assert.strictEqual(k.el('colCaixas').innerHTML, '<div class="cx-q">Nenhuma caixa espera essas peças — devolva na posição e ⏹ Encerre a lista (o que faltar volta na próxima).</div>');
     vm.runInContext('mostrarLista(' + JSON.stringify(LK({ P1: 1, P1_cx: [{ caixa: 'CAR-1-01', numero: '501', falta: 0 }, { caixa: 'CAR-1-02', numero: '502', falta: 1 }] })) + ')', k.caixa);
