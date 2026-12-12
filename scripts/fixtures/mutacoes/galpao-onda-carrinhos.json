@@ -1,6 +1,6 @@
 {
  "origem": "A onda (09/12 — o 3º passo das ONDAS, 3ª parte, v137); o dono: \"já definir quais carrinhos disponíveis pra cada onda … Se tem carrinho cadastrado no sistema e tá disponível, pode usar\"; \"tentar acertar pedidos d uma mesma rua num único carrinho … pra fazer o funcionário andar o menos possível\"",
- "_nota": "a fila na ordem de andar menos (o mais antigo, as ruas novas, o empate, o produto em duas ruas, as ruas do carrinho, o limite); uma lista por carrinho livre (o em uso aqui e na vizinha fora); o volumoso, o fora do carrinho; o quebrado; o que volta no primeiro que aceita (o retorno); as mensagens; a contagem e a planta que não leem; a rota; a tela; (12/12, Codex 11/12) a conta refeita depois de cada lista (a classe e as ruas de quem espera; a releitura que falha)",
+ "_nota": "a fila na ordem de andar menos (o mais antigo, as ruas novas, o empate, o produto em duas ruas, as ruas do carrinho, o limite); uma lista por carrinho livre (o em uso aqui e na vizinha fora); o volumoso, o fora do carrinho; o quebrado; o que volta no primeiro que aceita (o retorno); as mensagens; a contagem e a planta que não leem; a rota; a tela; (12/12, Codex 11/12) a conta refeita depois de cada lista (a classe e as ruas de quem espera — a classe só piora, Codex #1257; a releitura que falha)",
  "testes": [
   "scripts/teste-galpao-onda-carrinhos.js"
  ],
@@ -68,14 +68,14 @@
   {
    "nome": "s3 o volumoso vai pro comum",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "classe.set(idDe(p), serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora');",
-   "para": "classe.set(idDe(p), serve(comuns) || serve(vols) ? 'comum' : 'fora');"
+   "de": "const nova = serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora', antes",
+   "para": "const nova = serve(comuns) || serve(vols) ? 'comum' : 'fora', antes"
   },
   {
    "nome": "s4 o que não cabe em nenhum vai pro de volumosos",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "classe.set(idDe(p), serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora');",
-   "para": "classe.set(idDe(p), serve(comuns) ? 'comum' : 'volumoso');"
+   "de": "const nova = serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora', antes",
+   "para": "const nova = serve(comuns) ? 'comum' : 'volumoso', antes"
   },
   {
    "nome": "s5 o produto quebrado decide a rua",
@@ -370,6 +370,18 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "        ruasPed.set(idDe(p), pr.map(",
    "para": "        if (!ruasPed.has(idDe(p))) ruasPed.set(idDe(p), pr.map("
+  },
+  {
+   "nome": "r7 a conta refeita melhora a classe (Codex #1257)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "classe.set(idDe(p), antes && ORDEM_CLASSE[antes] > ORDEM_CLASSE[nova] ? antes : nova);",
+   "para": "classe.set(idDe(p), nova);"
+  },
+  {
+   "nome": "r8 a conta refeita não deixa piorar a classe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ORDEM_CLASSE[antes] > ORDEM_CLASSE[nova] ? antes : nova",
+   "para": "ORDEM_CLASSE[antes] < ORDEM_CLASSE[nova] ? antes : nova"
   }
  ]
 }

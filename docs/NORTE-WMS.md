@@ -153,8 +153,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     clique seguinte". A classe (comum, volumoso, fora) e as ruas de cada pedido eram contadas uma vez, antes da 1ª lista: o pedido que
     só servia pros comuns pela peça que a lista de antes levou ficava esperando um comum. Agora, a cada lista da onda (a do carrinho e
     a fora do carrinho), o que ela reservou sai do livre e quem ainda espera é contado de novo — ele vai pro de volumosos (ou fora do
-    carrinho) no mesmo clique, como iria no seguinte. As listas que não se leem depois de uma lista: as já criadas ficam, e a resposta
-    diz. (galpao-separacao › criarOnda: avaliar, reavaliar.)
+    carrinho) no mesmo clique, como iria no seguinte. A classe só piora (comum → volumoso → fora, a ordem em que a onda passa): o
+    produto que acabou sai da conta e "melhoraria" quem espera, mas os carrinhos daquela classe já passaram (Codex #1257). As listas
+    que não se leem depois de uma lista: as já criadas ficam, e a resposta diz. (galpao-separacao › criarOnda: avaliar, reavaliar.)
   - (11/12, Codex — revisão de 11/12, item 4) **a caixa do carrinho só volta depois do checkout**. O dono: "só liberar qdo terminar
     tudo"; "se o funcionario quiser ir pegar mais uns 5 pedidos, mesmo q tenha coisa no carrinho, ele desbloqueia, e o wms trava
     aquelas posições de endereco no carrinho, designando outras pra outros pedidos"; "checkout é qdo livra o endereco" (o

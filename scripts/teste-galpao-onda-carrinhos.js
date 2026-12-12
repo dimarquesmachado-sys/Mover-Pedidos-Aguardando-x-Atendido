@@ -265,6 +265,12 @@ const resumo = (r) => r.listas.map((l) => l.carrinho.numero + ':' + ids(l).join(
   m.pos('C-01-01-01', 'Z', 5); m.pos('A-02-01-01', 'A2', 5); m.pos('J-02-01-01', 'J2', 5);
   r = ok(onda(m, [ped('p1', [it('X', 1)]), ped('pz', [it('Z', 1)]), ped('px2', [it('X', 1)]), ped('pa2', [it('A2', 1)]), ped('pj', [it('J2', 1)])], [car(1, 1, { ruas: ['A'] }), car(2, 3)]));
   assert.deepStrictEqual([r.listas.map((l) => l.carrinho.numero + ':' + ids(l).sort().join(',')), r.esperam], [['1:p1', '2:pj,px2,pz'], 1]);
+  /* (Codex #1257) a conta refeita só PIORA a classe: o X acaba no de volumosos 5 (1 lugar) e sai da conta do pedido 2 (a linha dele sai
+     sem posição) — o 2 ficaria "comum" (o Y na A), mas o comum 1 já passou: ele continua volumoso e vai no 6, como antes */
+  m = montar('b11h');
+  m.pos('J-01-01-01', 'X', 1); m.pos('A-01-01-01', 'Y', 5);
+  r = ok(onda(m, [ped('1', [it('X', 1)]), ped('2', [it('X', 1), it('Y', 1)])], [car(1, 2, { ruas: ['A'] }), car(5, 1, { volumosos: true }), car(6, 2, { volumosos: true })]));
+  assert.deepStrictEqual([resumo(r), r.volumosos, r.esperam], [['5:1', '6:2'], [5, 6], 0]);
   /* as listas que não se leem depois de uma lista da onda (e a planta que não lê ali): a de antes fica, e a resposta diz o erro */
   for (const [nome, quebrar, erro] of [
     ['b11e', 'ler', 'não consegui ler as listas de separação depois de criar uma lista da onda — as já criadas ficaram; crie a onda de novo pro resto'],
