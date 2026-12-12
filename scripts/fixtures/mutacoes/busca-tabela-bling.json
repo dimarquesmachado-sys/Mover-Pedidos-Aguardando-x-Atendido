@@ -1,0 +1,56 @@
+{
+ "origem": "12/12 — a tabela do Bling como atalho do bipe (o dono: \"Faz tudo\"; \"E se eu atualizar algum EAN no bling?\"): lib/galpao-catalogo › acharId (o EAN, o da embalagem, o código → o ID; o EAN repetido não é atalho) e lib/checkout/rotas-catalogo (o detalhe direto, conferido no Bling de agora; o EAN trocado e o SKU renomeado: o velho não acha); as três empresas passam a pasta",
+ "testes": [
+  "scripts/teste-busca-tabela-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 o EAN da tabela sem conferir no Bling",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(det) => getPossiveisGtins(det).some((e) => String(e).replace(/\\D/g, '') === dig)",
+   "para": "() => true"
+  },
+  {
+   "nome": "e2 o código da tabela sem conferir no Bling",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(det) => String(det.codigo || '').trim().toUpperCase() === base.toUpperCase()",
+   "para": "() => true"
+  },
+  {
+   "nome": "e3 o EAN sem o atalho da tabela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (!prod) prod = await daTabela(dig, (det) => getPossiveisGtins(det).some((e) => String(e).replace(/\\D/g, '') === dig), op);\n",
+   "para": ""
+  },
+  {
+   "nome": "e4 o código sem o atalho da tabela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (t) return t;\n",
+   "para": ""
+  },
+  {
+   "nome": "e5 o EAN repetido vira atalho",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "m.set(k, x === undefined || x === id ? id : REP);",
+   "para": "m.set(k, id);"
+  },
+  {
+   "nome": "e6 o código com diferença de maiúscula",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "t._codigos.cod.get(s.toUpperCase())",
+   "para": "t._codigos.cod.get(s)"
+  },
+  {
+   "nome": "e8 sem o EAN da embalagem",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "[ch.indexOf('gtin/ean'), ch.indexOf('gtin/ean da embalagem')]",
+   "para": "[ch.indexOf('gtin/ean')]"
+  },
+  {
+   "nome": "e9 a Girassol sem a tabela na busca",
+   "arquivo": "girassol-backup-offline/gbo-app.js",
+   "de": "  CACHE_DIR,   /* (12/12: a tabela do Bling guardada — lib/galpao-catalogo — é o atalho do bipe, conferido no Bling) */\n",
+   "para": ""
+  }
+ ]
+}

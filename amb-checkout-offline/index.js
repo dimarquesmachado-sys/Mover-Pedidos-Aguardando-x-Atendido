@@ -321,6 +321,7 @@ const _rotasCatalogo = require('../lib/checkout/rotas-catalogo').criar({
   getPossiveisGtins, produtoDetalhe, primeiraImagem, locCache, localizacaoDeProduto,
   indexarCatalogoCompleto, getIdxStatus,
   primeiroEan, codigosDaEmbalagem, esquecerDetalhe,   /* (07/12, WMS v120: o EAN que a expedição aceita vai junto do produto achado; o de agora, quando pedido) */
+  CACHE_DIR,   /* (12/12: a tabela do Bling guardada — lib/galpao-catalogo — é o atalho do bipe, conferido no Bling) */
 });
 
 // ─── Rotas HTTP (namespaced) ────────────────────────────────────────────
