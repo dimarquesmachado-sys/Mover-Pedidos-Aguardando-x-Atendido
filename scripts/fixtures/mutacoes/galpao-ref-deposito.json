@@ -1,0 +1,105 @@
+{
+ "origem": "Revisão do Codex de 11/12 (pendência): a foto da contagem e a aprovação guardam o depósito do Bling — mudou o depósito, as de outro não valem (12/12)",
+ "testes": [
+  "scripts/teste-galpao-aprovar.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 a foto não guarda o depósito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    else if (texto(o.deposito, 30)) valor.deposito = texto(o.deposito, 30);   /* (12/12) DE QUAL depósito do Bling é o saldo */\n",
+   "para": ""
+  },
+  {
+   "nome": "d2 a foto sem saldo guarda o depósito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    else if (texto(o.deposito, 30)) valor.deposito",
+   "para": "    if (texto(o.deposito, 30)) valor.deposito"
+  },
+  {
+   "nome": "d3 o mover junta o mesmo saldo de outro depósito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " && String(dest.deposito || '') === String(orig.deposito || '')) {",
+   "para": ") {"
+  },
+  {
+   "nome": "d4 o aprovado não guarda o depósito",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", texto(deposito, 30) ? { deposito: texto(deposito, 30) } : {});",
+   "para": ", {});"
+  },
+  {
+   "nome": "d5 a leitura do saldo não diz o depósito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ bling: s.saldos[id], deposito: dep };",
+   "para": "{ bling: s.saldos[id] };"
+  },
+  {
+   "nome": "d6 a foto não leva o depósito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "erro: s.erro, deposito: s.deposito,",
+   "para": "erro: s.erro,"
+  },
+  {
+   "nome": "d7 a base aceita a foto de outro depósito",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (dep && r.deposito != null && String(r.deposito) !== String(dep)) return { ok: false, motivo: 'o saldo da contagem é de outro depósito do Bling (' + r.deposito + '; o desta empresa agora é ' + dep + ') — reconte' + onde };\n",
+   "para": ""
+  },
+  {
+   "nome": "d8 sem o depósito configurado vira 'outro depósito'",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (dep && r.deposito != null && ",
+   "para": "    if (r.deposito != null && "
+  },
+  {
+   "nome": "d9 a foto de antes desta versão deixa de valer",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (dep && r.deposito != null && String(r.deposito)",
+   "para": "    if (dep && String(r.deposito)"
+  },
+  {
+   "nome": "d10 o aprovado em outro depósito continua aprovado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (u.deposito && deposito() && String(u.deposito) !== String(deposito())) return 'pendente';   /* (12/12) aprovado em OUTRO depósito do Bling: neste, não */\n",
+   "para": ""
+  },
+  {
+   "nome": "d11 o aprovado de antes desta versão volta a pendente",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (u.deposito && deposito() && String(u.deposito)",
+   "para": "    if (deposito() && String(u.deposito)"
+  },
+  {
+   "nome": "d12 o registro não guarda o depósito",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "forcado: it.forcar === true || undefined, deposito: dep };",
+   "para": "forcado: it.forcar === true || undefined };"
+  },
+  {
+   "nome": "d13 o aprovado no lote não leva o depósito pra referência",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "doGeral, dep).ok ? undefined",
+   "para": "doGeral).ok ? undefined"
+  },
+  {
+   "nome": "d14 o ambíguo que entrou não leva o depósito do lançamento",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "doGeral, u.deposito)",
+   "para": "doGeral, deposito())"
+  },
+  {
+   "nome": "d15 a lista não passa o depósito de agora",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "      const ref = referenciaDe(p, dep);\n      const st = estado(p, hist, ref);",
+   "para": "      const ref = referenciaDe(p);\n      const st = estado(p, hist, ref);"
+  },
+  {
+   "nome": "d16 o aprovar não passa o depósito de agora",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        const ref = referenciaDe(p, dep);\n        const st = estado(p, ap.aprovacoes[chave], ref);",
+   "para": "        const ref = referenciaDe(p);\n        const st = estado(p, ap.aprovacoes[chave], ref);"
+  }
+ ]
+}

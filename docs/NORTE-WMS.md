@@ -538,6 +538,12 @@ voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das lis
 - A foto da conferência (referência da contagem) não guarda de qual depósito do Bling ela é — só pega se o depósito da
   empresa mudar na configuração (revisão do GPT, 05/12). A revisão de 08/12 repete: importa se o depósito ou a conta mudar na
   incorporação das empresas — as referências antigas teriam que ser invalidadas ou migradas de propósito.
+  ✅ (12/12, revisão do Codex de 11/12) a foto guarda o depósito (rotas-galpao-local › saldoDaContagem; galpao-estoque ›
+  referencia, e o aprovado em fixarReferencias), e o registro da aprovação também. Mudou o depósito da empresa: a foto de outro
+  depósito não é base ("o saldo da contagem é de outro depósito do Bling … — reconte"; contra o Bling de agora, só um a um), o
+  aprovado em outro depósito volta a pendente, e o Mover não junta o mesmo saldo de depósitos diferentes (misto). As de antes
+  desta versão não dizem o depósito: valem como até aqui. (rotas-galpao-aprovar ›
+  referenciaDe, estado.)
 - **Revisão de 08/12 (o dono trouxe; antes de passo novo, estabilizar o que já está em uso)**, um PR por ponto, nesta ordem:
   ✅ (v122) o 📥 Guardar sem resposta, fechado e aberto de novo, somava outra vez (o quadro novo nascia com outro envio) ·
   ✅ (v123) duas listas diferentes tirando da mesma 📦 caixa master antes de resolver a caixa aberta — a caixa aberta é de uma
