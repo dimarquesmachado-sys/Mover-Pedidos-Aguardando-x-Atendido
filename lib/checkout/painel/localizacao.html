@@ -535,7 +535,7 @@
     .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
     .rk-nivel{font-size:11px;height:40px}
     .pp-aptos{font-size:11px} .pp-aptos span{margin:0 4px}
-    .pp-pos{margin:0 4px} .pp-pos .pp-sel{top:4px;left:4px;right:4px;gap:2px} .pp-pos .chip{padding:0 6px 0 0;border-left-width:6px;font-size:11px} .pp-pos .pp-kg{padding:0 5px;font-size:10px}
+    .pp-pos{margin:0 4px} .pp-pos .pp-sel{top:4px;left:3px;right:3px;gap:2px} .pp-pos .chip{column-gap:.55em;padding:0 5px 0 0;border-left-width:5px;font-size:11px} .pp-pos .chip span::before{left:-.55em;width:.55em} .pp-pos .pp-kg{padding:0 5px;font-size:10px}
     .cx i{width:36px;height:22px}
     button.etq{font-size:10px;padding:4px 5px}
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
@@ -2637,7 +2637,7 @@ function desenharPredio(){
   listaDoPredio(v.lista);
   $('detalhe').style.setProperty('--niveis', String(p.niveis));   /* o desenho encolhe na altura pra caber na janela (o prédio fica parado enquanto a lateral rola) */
   $('detalhe').style.setProperty('--aptos', String(p.aptos));   /* a coluna do prédio (tela larga) é do tamanho do desenho */
-  $('predio').hidden = false;
+  $('predio').hidden = false; INV.caberResumo($('predio'));   /* (12/12, o dono: "Faz caber lado a lado, nao deixa embaixo") */
 }
 /* 01/12 (9) — ANDAR pro prédio vizinho pelo botão do card (◀ · ⇄ em frente · ▶ — 03/12: na direção do mapa). O prédio aceso
    na planta e no ☰ Mapa muda junto (o dono: "à medida que avança ou vai pra trás nos prédios, no botão, muda também ali no

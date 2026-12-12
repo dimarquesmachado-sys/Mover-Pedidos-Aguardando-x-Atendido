@@ -2143,7 +2143,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(HTML.includes('.pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}') &&
       HTML.includes('.pp-pos .chip{max-width:100%;display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;padding:0 9px 0 0;border-left:9px solid var(--confere);') &&
       HTML.includes('.pp-pos .chip span{position:relative} .pp-pos .chip span::before{content:"·";position:absolute;left:-.8em;width:.8em;text-align:center}') &&
-      HTML.includes('.pp-pos .pp-sel{top:4px;left:4px;right:4px;gap:2px} .pp-pos .chip{padding:0 6px 0 0;border-left-width:6px;font-size:11px}'), 'o resumo dentro do vão, em duas linhas quando não cabe numa');
+      HTML.includes('.pp-pos .pp-sel{top:4px;left:3px;right:3px;gap:2px} .pp-pos .chip{column-gap:.55em;padding:0 5px 0 0;border-left-width:5px;font-size:11px} .pp-pos .chip span::before{left:-.55em;width:.55em}'), 'o resumo dentro do vão, em duas linhas quando não cabe numa');
     /* na viga estreita (celular) as duas etiquetas da 1ª viga empilham com a ▲ em cima da ▼ */
     assert.ok(HTML.includes('.pp-etqs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap-reverse;min-width:0}'));
     /* a lista: o botão de expandir se VÊ (contorno amarelo); cada posição no SEU quadro ("talvez uma linha contornando") */
