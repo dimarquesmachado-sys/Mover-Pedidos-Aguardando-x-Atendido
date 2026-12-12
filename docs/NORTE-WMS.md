@@ -104,9 +104,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   noção de cada predio? Depois a gente define os limites?" (o cadastro das medidas: por prédio e nível, a posição diferente se
   corrige sozinha).
   ✅ (1ª parte) **o peso de cada produto contado** (lib/galpao-pesos): o detalhe do produto no Bling (`pesoBruto`, `pesoLiquido`, em
-  kg), de madrugada (a etapa "pesos dos produtos do galpão", antes das fotos), só os contados com peça, os nunca lidos primeiro e de
-  novo a cada 30 dias, no máximo 1.500 por noite; sem peso no Bling fica "sem peso" (nunca 0 kg); o Bling que pára no meio deixa o
-  lido gravado e a etapa diz. O admin vê o andamento em `<prefixo>/galpao-pesos` (e `?agora=1` roda na hora — fora do horário do
+  kg), de madrugada (a etapa "pesos dos produtos do galpão", antes das fotos), só os contados com peça, cada um lido UMA vez e depois
+  só o que o Bling dá como alterado (o dono: "vai pegar mta cota. A gte nao tinha feito um negócio de pegar ean de produto sku q
+  tivesse tido só alteração? Nao da pra fazer igual?" — a lista dos alterados desde a véspera, como as fotos do catálogo), no máximo
+  1.500 por noite; sem peso no Bling fica "sem peso" (nunca 0 kg); o Bling que pára no meio deixa o lido gravado e a etapa diz. E (o
+  dono, 12/12: "As duas") a planilha de produtos do Bling, subida no WMS, pra o peso na hora — ⬜ (falta ver o formato da planilha). O admin vê o andamento em `<prefixo>/galpao-pesos` (e `?agora=1` roda na hora — fora do horário do
   galpão). ⬜ (2ª parte) o peso de cada apartamento, nível e prédio no 🗺️ Mapa (o que já se sabe, e quantos produtos estão sem peso);
   ⬜ (3ª parte) os limites, quando o dono fechar os números.
 - **Quanto cada prédio está cheio, no 🗺️ Mapa** (passos 5 e 6, 11/12). O dono: "pra depois o funcionário saber onde tem espaço ou

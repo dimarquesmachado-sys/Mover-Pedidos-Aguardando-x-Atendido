@@ -1,6 +1,6 @@
 {
  "origem": "O peso de cada produto contado no galpão (12/12 — passos 5 e 6 do WMS); o dono: \"Hj ja da pra saber os pesos e termos uma noção de cada predio? Depois a gente define os limites?\"",
- "_nota": "só os contados com peça e com id; o peso do Bling em kg (sem peso nunca vira 0); o 404; a ordem (nunca lidos, os mais velhos); os 30 dias e o id que muda; o teto e a pausa; o Bling que pára; o arquivo e a contagem que não leem; duas rodadas; o andamento; a etapa da madrugada (antes das fotos, a que pára é erro) e a rota do admin",
+ "_nota": "só os contados com peça e com id; o peso do Bling em kg (sem peso nunca vira 0); o 404; a ordem (nunca lidos, os mais velhos); cada um lido uma vez e depois só o alterado no Bling (a lista, a véspera, o teto de páginas, a noite que só avança com tudo); o id que muda; o teto e a pausa; o Bling que pára; o arquivo e a contagem que não leem; duas rodadas; o andamento; a etapa da madrugada (antes das fotos, a que pára é erro) e a rota do admin",
  "testes": [
   "scripts/teste-galpao-pesos.js"
  ],
@@ -36,21 +36,21 @@
    "para": "if (!prod && false) { r.parou ="
   },
   {
-   "nome": "m6 não relê depois de 30 dias",
+   "nome": "m6 o alterado no Bling não é relido",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "!(Date.parse(d.skus[p.chave].em) > velho)",
-   "para": "false"
+   "de": "(nunca(p) || (alt && alt.has(p.chave)))",
+   "para": "nunca(p)"
   },
   {
    "nome": "m7 o id que não bate não relê",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "String(d.skus[p.chave].id) !== p.id || ",
-   "para": ""
+   "de": " || String(d.skus[p.chave].id) !== p.id;",
+   "para": ";"
   },
   {
-   "nome": "m8 o nunca lido não vem primeiro",
+   "nome": "m8 o alterado não vem primeiro",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "(d.skus[a.chave] ? Date.parse(d.skus[a.chave].em) || 0 : -1) - (d.skus[b.chave] ? Date.parse(d.skus[b.chave].em) || 0 : -1) || ",
+   "de": "(nunca(a) ? 1 : 0) - (nunca(b) ? 1 : 0) || ",
    "para": ""
   },
   {
@@ -98,7 +98,7 @@
   {
    "nome": "m16 a noite que parou no meio não é erro",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "        if (r && typeof r === 'object' && r.parou) throw new Error(G.texto(r));\n",
+   "de": "        if (r && typeof r === 'object' && (r.parou || r.alterados_parou)) throw new Error(G.texto(r));\n",
    "para": ""
   },
   {
@@ -118,6 +118,48 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "        return G.texto(r);\n      });\n    }\n    /* 07/12 — AS FOTOS DOS PRODUTOS",
    "para": "        return G.texto(r);\n      });\n    }\n    if (ctx && ctx.fotosCatalogo) await etapa('fotos do catálogo (de novo)', async () => 'ok');\n    /* 07/12 — AS FOTOS DOS PRODUTOS"
+  },
+  {
+   "nome": "m20 a noite avança sem a lista inteira nem os alterados lidos",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!altErro && r.lidos >= qAlt) d.alterados_em = hoje;",
+   "para": "d.alterados_em = hoje;"
+  },
+  {
+   "nome": "m21 a noite avança sem os alterados lidos",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!altErro && r.lidos >= qAlt)",
+   "para": "if (!altErro)"
+  },
+  {
+   "nome": "m22 a lista desde o dia da última noite, sem a véspera",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "diaSP(Date.parse(d.alterados_em + 'T12:00:00Z') - DIA_MS)",
+   "para": "diaSP(Date.parse(d.alterados_em + 'T12:00:00Z'))"
+  },
+  {
+   "nome": "m23 a lista que bate no teto vale inteira",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!a.inteira) altErro =",
+   "para": "if (false) altErro ="
+  },
+  {
+   "nome": "m24 a lista que não veio não segura a noite",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (a.erro) altErro = a.erro; else",
+   "para": "if (a.erro) altErro = null; else"
+  },
+  {
+   "nome": "m25 a etapa não acusa a lista que não veio",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.parou || r.alterados_parou)",
+   "para": "r.parou"
+  },
+  {
+   "nome": "m26 sem a pausa entre as páginas",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "      if (lista.length < POR_PAGINA) return { chaves, inteira: true };\n      await dorme(pausa);",
+   "para": "      if (lista.length < POR_PAGINA) return { chaves, inteira: true };"
   }
  ]
 }
