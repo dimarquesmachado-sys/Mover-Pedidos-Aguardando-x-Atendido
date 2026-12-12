@@ -19,7 +19,7 @@
   {
    "nome": "e3 o EAN sem o atalho da tabela",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod) prod = await daTabela(dig, 'ean', (det) => getPossiveisGtins(det).some((e) => String(e).replace(/\\D/g, '') === dig), op);\n",
+   "de": "        if (!prod) prod = await daTabela(dig, 'ean', (det) => getPossiveisGtins(det).some((e) => String(e).replace(/\\D/g, '') === dig));\n",
    "para": ""
   },
   {
@@ -69,6 +69,18 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "(tipo !== 'ean' ? t._codigos.cod.get(s) : null)",
    "para": "t._codigos.cod.get(s)"
+  },
+  {
+   "nome": "e13 o atalho confere no detalhe guardado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const det = await lerDetalhe(id, { fresco: true });",
+   "para": "const det = await lerDetalhe(id);"
+  },
+  {
+   "nome": "e14 sem o esquecerDetalhe, o atalho no guardado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "tabelaDir && esquecerDetalhe ? require('../galpao-catalogo')",
+   "para": "tabelaDir ? require('../galpao-catalogo')"
   }
  ]
 }

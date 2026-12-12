@@ -4,8 +4,9 @@
      A  lib/galpao-catalogo › acharId: o EAN, o EAN da embalagem e o código (na caixa exata) → o ID; o EAN que está em
         mais de um produto não é atalho; o que não está, o vazio, a tabela que não lê: null; refeito quando o arquivo muda;
      B  lib/checkout/rotas-catalogo › /buscar-produto: achado pela tabela = o detalhe direto (sem varrer o Bling atrás dele), e SÓ
-        se o detalhe de AGORA confere — o EAN trocado no Bling: o novo acha pelo Bling, o velho não acha (o Bling manda); o SKU
-        renomeado: não acha pelo velho; o EAN repetido e sem a tabela: a busca de sempre. */
+        se o detalhe de AGORA confere — lido no Bling, nunca o guardado (Codex #1270) — o EAN trocado no Bling: o novo acha pelo
+        Bling, o velho não acha (o Bling manda); o SKU renomeado: não acha pelo velho, nem depois de achado; o EAN repetido e sem a
+        tabela: a busca de sempre. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -52,7 +53,7 @@ const TABELA = [CAB,
     { id: 105, codigo: 'TROCADO', nome: 'EAN trocado', gtin: '7890000000555' },
     { id: 106, codigo: 'RENOMEADO-NOVO', nome: 'SKU renomeado', gtin: '7890000000106' },
     { id: 109, codigo: 'caixa', nome: 'Agora minúsculo' }, { id: 110, codigo: 'CAIXA', nome: 'O CAIXA novo, depois da planilha' }];
-  const montar = (dir) => {
+  const montar = (dir, semEsquecer) => {
     const log = [];
     const porId = (i) => BLING.find((x) => String(x.id) === String(i)) || null;
     const blingGet = async (p) => {
@@ -72,7 +73,7 @@ const TABELA = [CAB,
       getPossiveisGtins: Pr.getPossiveisGtins, produtoDetalhe: Pc.produtoDetalhe, esquecerDetalhe: Pc.esquecerDetalhe, primeiraImagem: () => '',
       locCache: () => ({}), localizacaoDeProduto: () => '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}),
       primeiroEan: Pr.primeiroEan, codigosDaEmbalagem: Pr.codigosDaEmbalagem,
-    }, dir === undefined ? {} : { CACHE_DIR: dir }));
+    }, dir === undefined ? {} : { CACHE_DIR: dir }, semEsquecer ? { esquecerDetalhe: undefined } : {}));
     const prefixo = require('../lib/checkout/config-empresa').prefixoDe('girassol');
     const pedir = async (q) => { log.length = 0; const res = {}; await h({ headers: {} }, res, new URL('http://x' + prefixo + '/buscar-produto?q=' + encodeURIComponent(q)), 'GET'); return res.corpo; };
     return { pedir, log };
@@ -83,7 +84,7 @@ const TABELA = [CAB,
   let r = await b.pedir('7890000000101');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'LIXA-120', ['/produtos/101']], 'o EAN pela tabela: o detalhe direto, nenhuma varredura no Bling');
   r = await b.pedir('17890000000108');
-  assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'LIXA-120', []], 'o EAN da embalagem pela tabela (o detalhe do 101 já estava guardado: nenhuma chamada)');
+  assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'LIXA-120', ['/produtos/101']], 'o EAN da embalagem pela tabela (o detalhe de agora: lido de novo, mesmo guardado)');
   r = await b.pedir('disco-5');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'disco-5', ['/produtos/102']], 'o código pela tabela: sem as 3 caixas do ?codigo=');
   r = await b.pedir('DISCO-5');
@@ -102,7 +103,18 @@ const TABELA = [CAB,
   assert.deepStrictEqual([r.ok, b.log[0]], [false, '/produtos/106'], 'o código velho: o detalhe de agora tem outro — não acha');
   r = await b.pedir('RENOMEADO-NOVO');
   assert.deepStrictEqual([r.ok, r.produto.sku], [true, 'RENOMEADO-NOVO'], 'o código novo: o Bling acha');
-  /* sem a tabela (sem o CACHE_DIR, ou a tabela torta): a busca de sempre */
+  /* (Codex #1270) o SKU e o EAN trocados no Bling DEPOIS de achados pela tabela (o detalhe já guardado): o velho não acha mais */
+  BLING[0].codigo = 'LIXA-NOVO'; BLING[1].gtin = '7890000000777';
+  r = await b.pedir('LIXA-120');
+  assert.deepStrictEqual([r.ok, b.log[0]], [false, '/produtos/101'], 'o SKU renomeado depois de achado: o detalhe de agora não tem mais o velho');
+  r = await b.pedir('7890000000102');
+  assert.deepStrictEqual([r.ok, b.log[0]], [false, '/produtos/102'], 'o EAN trocado depois de achado: idem');
+  r = await b.pedir('LIXA-NOVO');
+  assert.deepStrictEqual([r.ok, r.produto.sku], [true, 'LIXA-NOVO'], 'o novo: o Bling acha');
+  BLING[0].codigo = 'LIXA-120'; BLING[1].gtin = '7890000000102';
+  /* sem a tabela (sem o CACHE_DIR, ou a tabela torta) e sem como ler o detalhe de agora (sem o esquecerDetalhe): a busca de sempre */
+  { const se = montar(dB, true); r = await se.pedir('disco-5');
+    assert.deepStrictEqual([r.ok, r.produto.sku, se.log[0]], [true, 'disco-5', '/produtos?codigo=disco-5&limite=1'], 'sem o esquecerDetalhe: sem atalho (o guardado não confere nada)'); }
   for (const sem of [montar(undefined), montar(torto)]) {
     r = await sem.pedir('disco-5');
     assert.deepStrictEqual([r.ok, r.produto.sku, sem.log[0]], [true, 'disco-5', '/produtos?codigo=disco-5&limite=1'], 'sem a tabela: pelo ?codigo= do Bling');
