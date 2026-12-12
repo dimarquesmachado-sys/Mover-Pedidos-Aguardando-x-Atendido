@@ -196,6 +196,18 @@
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
    "de": "  if (p._caixasPend) {",
    "para": "  if (false) {"
+  },
+  {
+   "nome": "w1 (#1251) a pergunta das caixas nunca desiste (o pedido fica preso no conferindo)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "setTimeout(() => ac.abort(), CAIXA_ESPERA)",
+   "para": "setTimeout(() => {}, CAIXA_ESPERA)"
+  },
+  {
+   "nome": "w2 (#1251) o prazo não chega na pergunta",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "ac ? { signal: ac.signal } : undefined",
+   "para": "undefined"
   }
  ]
 }

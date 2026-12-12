@@ -172,6 +172,16 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     const F = rodar({ semRede: true }), b = F.abrir('101');
     await b.feito;
     assert.strictEqual(vm.runInContext('caixaNoBipe("7891234567890")', F.ctx), false, 'a pergunta falhou: o checkout segue como sempre'); }
+  /* (#1251) a pergunta que NÃO volta: no prazo ela desiste (o pedido não fica preso no "conferindo") — sem resposta, segue como sempre */
+  { let disparar = null, prazo = 0, abortou = false;
+    const R = rodar({ resp: { ok: true, caixas: [cx1] }, espera: new Promise(() => {}) });
+    R.ctx.setTimeout = (f, ms) => { disparar = f; prazo = ms; return 1; }; R.ctx.clearTimeout = () => {};
+    R.ctx.AbortController = function () { const sinal = { aborted: false }; this.signal = sinal; this.abort = () => { sinal.aborted = true; abortou = true; if (sinal.onabort) sinal.onabort(); }; };
+    R.ctx.api = (u, op) => new Promise((ok, falha) => { R.pedidos.push(u); if (op && op.signal) op.signal.onabort = () => falha(new Error('abortou')); });
+    const a = R.abrir('101');
+    assert.deepStrictEqual([prazo, vm.runInContext('caixaNoBipe("7891234567890")', R.ctx)], [8000, true], 'esperando: o produto espera (8 s no máximo)');
+    disparar(); for (let k = 0; k < 3; k++) await new Promise((ok) => setImmediate(ok));   /* (sem esperar o a.feito: a pergunta que não desiste nunca voltaria) */
+    assert.deepStrictEqual([abortou, vm.runInContext('caixaNoBipe("7891234567890")', R.ctx), R.el.innerHTML], [true, false, ''], 'o prazo passou: desistiu, e o checkout segue como sempre'); }
   /* duas caixas com peça: as duas pedem o bipe */
   { const R = rodar({ resp: { ok: true, caixas: [cx1, Object.assign({}, cx1, { caixa: 'CAR-2-01', carrinho: 2, postos: 1 })] } });
     await R.abrir('101').feito;
