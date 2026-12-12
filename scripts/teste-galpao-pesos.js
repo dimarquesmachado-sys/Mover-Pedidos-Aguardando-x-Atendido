@@ -259,6 +259,9 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     /* o cabeçalho que não é a 1ª linha, as colunas em outra ordem e sem acento, o ID em texto, o repetido, a linha vazia */
     const p2 = GP.daPlanilha([['Exportação de produtos'], [], ['Peso bruto (KG)', 'codigo', 'Peso Liquido (kg)', ' ID '], ['2,5', ' p1 ', '2', '111.0'], [null, ''], ['3', 'P1', '3', '111'], ['abc', 'P2', '', 'x9'], [7, 'P3', 7, 333], ['1', 'P4', '1', 3.5]]);
     assert.deepStrictEqual(p2, { ok: true, produtos: [{ chave: 'P1', id: '111', bruto: 2.5, liquido: 2 }, { chave: 'P2', id: null, bruto: null, liquido: null }, { chave: 'P3', id: '333', bruto: 7, liquido: 7 }, { chave: 'P4', id: null, bruto: 1, liquido: 1 }], linhas: 5, sem_codigo: 0, repetidos: 1 });
+    /* (12/12) as colunas do peso, pro .csv grande (lib/planilha-csv › ler(buf, { colunas })): só no cabeçalho; as que faltam ficam de fora */
+    assert.deepStrictEqual([GP.colunasDaPlanilha(['Exportação de produtos']), GP.colunasDaPlanilha(['2,5', 'p1']), GP.colunasDaPlanilha(['Peso bruto (KG)', 'codigo', 'Desc', 'Peso Liquido (kg)', ' ID ']), GP.colunasDaPlanilha(['ID', 'Código', 'X'])],
+      [null, null, [4, 1, 3, 0], [0, 1]], 'as colunas do peso');
     assert.deepStrictEqual(GP.daPlanilha([['ID', 'Código', 'Peso líquido (Kg)']]), { ok: false, erro: 'a planilha não tem a coluna "Peso bruto (Kg)" — exporte do Bling com os campos Padrão' });
     assert.deepStrictEqual(GP.daPlanilha([['SKU', 'Peso']]), { ok: false, erro: 'não achei o cabeçalho (as colunas "ID" e "Código") — é a exportação de produtos do Bling?' });
     assert.deepStrictEqual(GP.daPlanilha(null), { ok: false, erro: 'a planilha não veio' });
@@ -357,8 +360,8 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     process.env.ADMIN_KEY = process.env.ADMIN_KEY || 'adm-pesos';
     const n = NE.criar({ empresa: 'girassol', pecas: pecasFalsas({ pesosGalpao: GR, validarSessao: (c) => (c ? { nome: c } : null), ehAdmin: (s) => s.nome === 'chefe' }) });
     const FIXB = fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-xls', 'produtos-bling-teste.xls'));
-    const subir = async (corpo, q, quem) => {
-      const req = new EventEmitter(); req.method = 'POST'; req.headers = quem ? { cookie: quem } : {};
+    const subir = async (corpo, q, quem, cab) => {
+      const req = new EventEmitter(); req.method = 'POST'; req.headers = Object.assign(quem ? { cookie: quem } : {}, cab || {});
       const res = { c: 0, b: null };
       const tratou = n.rotas(req, res, new URL('http://h/girassol-backup-offline/galpao-pesos-planilha' + q));
       if (res.c === 0) { for (let p = 0; p < corpo.length; p += 65536) req.emit('data', corpo.slice(p, p + 65536)); req.emit('end'); }
@@ -397,8 +400,31 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     const semPeso = XT.planilha({ abas: [{ nome: 'A', regs: [XT.LABEL(0, 0, 'ID', false), XT.LABEL(0, 1, 'Código', true), XT.NUMBER(1, 0, 5), XT.LABEL(1, 1, 'X', false)] }] });
     x = await subir(semPeso, '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
     assert.deepStrictEqual([x[1], x[2].erro], [400, 'a planilha não tem a coluna "Peso líquido (Kg)" — exporte do Bling com os campos Padrão'], 'sem a coluna do peso');
-    x = await subir(Buffer.alloc(16 * 1024 * 1024 + 10), '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
-    assert.deepStrictEqual([x[1], x[2].erro], [413, 'o arquivo passa de 16 MB — a exportação do Bling vem em blocos de 1.000 produtos: suba um bloco por vez'], 'grande demais');
+    /* (12/12) O ARQUIVO GRANDE (o dono: "deixa eu subir arquivo grande se precisar"): o .csv do cadastro inteiro (~29 MB — 8.000
+       produtos com a descrição longa) sobe; com o tamanho dito (Content-Length) o corpo vai direto num Buffer só (sem o
+       Buffer.concat); sem ele, ou com menos que o corpo (o que já entrou no Buffer vai junto), pelos pedaços; do .csv só as colunas do peso viram texto */
+    { const desc = '"' + 'Descrição longa do anúncio, com HTML <b>e tudo</b>. '.repeat(65) + '"', ls = ['ID;Código;Descrição Curta;Peso líquido (Kg);Peso bruto (Kg)', '16359577690;LIXA-120;' + desc + ';"0,2";"0,25"'];
+      for (let i = 0; i < 8000; i++) ls.push((9000000000 + i) + ';"G' + i + '\t";' + desc + ';"1,5";"2,0"');
+      const grande = Buffer.from(ls.join('\r\n') + '\r\n');
+      assert.ok(grande.length > 25e6 && grande.length < 50 * 1024 * 1024, 'o .csv de teste tem ~29 MB: ' + grande.length);
+      const concat = Buffer.concat, colunas = GP.colunasDaPlanilha;
+      let nConcat = 0, nColunas = 0;
+      Buffer.concat = (...a) => { nConcat++; return concat.apply(Buffer, a); };
+      GP.colunasDaPlanilha = (l) => { nColunas++; return colunas(l); };
+      try {
+        for (const [cab, porPedacos] of [[{ 'content-length': String(grande.length) }, false], [{ 'content-length': String(grande.length + 100) }, false], [{}, true], [{ 'content-length': '100000' }, true], [{ 'content-length': String(60 * 1024 * 1024) }, true]]) {
+          nConcat = 0; nColunas = 0;
+          x = await subir(grande, '?nome=produtos_2026-12-12-10-31-30.csv', 'chefe', cab);
+          assert.deepStrictEqual([x[1], x[2].linhas, x[2].gravados + x[2].mais_novos, x[2].contados_na_planilha, nConcat > 0, nColunas], [200, 8001, 8001, 1, porPedacos, 1], 'o .csv grande, ' + JSON.stringify(cab) + ': ' + JSON.stringify(x[2]).slice(0, 200));
+        }
+      } finally { Buffer.concat = concat; GP.colunasDaPlanilha = colunas; }
+      assert.deepStrictEqual([pesosR()['G7999'].id, pesosR()['G7999'].bruto, pesosR()['G7999'].liquido, pesosR()['G0'].bruto], ['9000007999', 2, 1.5, 2], 'o peso do .csv grande'); }
+    x = await subir(Buffer.alloc(50 * 1024 * 1024 + 10, 0x41), '?nome=produtos_2026-12-12-10-30-24.csv', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [413, 'o arquivo passa de 50 MB — exporte do Bling em mais de um arquivo'], 'grande demais');
+    x = await subir(Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(16 * 1024 * 1024)]), '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [413, 'o .xls passa de 16 MB — o Bling exporta o .xls em blocos de 1.000 produtos; pro arquivo grande, exporte em .csv'], 'o .xls grande demais');
+    x = await subir(Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(16 * 1024 * 1024 - 8)]), '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'o .xls tem um tamanho de setor que não conheço (1)'], 'o .xls de 16 MB ainda vai pro leitor (que diz o que é)');
     let soltaR; const GL = GP.criar({ CACHE_DIR: dR, agora, dorme: async () => {}, blingGet: () => new Promise((okr) => { soltaR = () => okr({ ok: true, status: 200, data: { data: [] } }); }) });
     const n2 = NE.criar({ empresa: 'girassol', pecas: pecasFalsas({ pesosGalpao: GL, validarSessao: (c) => (c ? { nome: c } : null), ehAdmin: () => true }) });
     const prl = GL.rodar(); await new Promise((okr) => setImmediate(okr));

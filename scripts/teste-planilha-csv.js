@@ -74,6 +74,12 @@ ERRO(Buffer.alloc(0), /^não veio arquivo nenhum$/, 'o vazio'); ERRO(null, /^nã
 assert.strictEqual(C.pareceCsv(Buffer.from('d0cf11e0a1b11ae1' + '00'.repeat(600), 'hex')), false, 'o .xls (OLE) não é csv');
 assert.strictEqual(C.pareceCsv(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(60)])), false, 'o .xlsx (zip) não é csv');
 assert.strictEqual(C.pareceCsv(Buffer.from('d0cf11e0', 'hex')), true, 'o começo do OLE só (4 bytes) é texto pro csv — que diz que não é texto');
+ERRO(Buffer.from('\n'.repeat(C.MAX_CELULAS + 1)), new RegExp('^o \\.csv tem células demais'), 'células demais em linhas');
+assert.strictEqual(C.ler(Buffer.from('\n'.repeat(C.MAX_CELULAS))).linhas.length, C.MAX_CELULAS, 'linhas no teto: lê');
+/* a linha só com milhões de células para no teto, sem juntar todas antes (num heap de 100 MB) */
+{ const p = require('child_process').spawnSync(process.execPath, ['--max-old-space-size=100', '-e',
+    `const r = require(${JSON.stringify(path.join(raiz, 'lib', 'planilha-csv'))}).ler(Buffer.alloc(12e6, 59)); console.log(r.ok === false && /células demais/.test(r.erro));`], { encoding: 'utf8', timeout: 60000 });
+  assert.deepStrictEqual([p.status, String(p.stdout).trim()], [0, 'true'], 'a linha de 12 milhões de ; num heap de 100 MB: ' + String(p.stderr).slice(-300)); }
 ERRO(Buffer.from(';'.repeat(C.MAX_CELULAS)), new RegExp('^o \\.csv tem células demais \\(mais de ' + C.MAX_CELULAS + '\\) — é a exportação de produtos do Bling\\?$'), 'células demais');
 assert.strictEqual(C.ler(Buffer.from(';'.repeat(C.MAX_CELULAS - 1))).linhas[0].length, C.MAX_CELULAS, 'no teto: lê');
 /* (Codex #1265) A MEMÓRIA: um .csv de ~14 MB (1.000 produtos com Observações longas — entre aspas, com quebras de linha; e sem
@@ -93,8 +99,31 @@ assert.strictEqual(C.ler(Buffer.from(';'.repeat(C.MAX_CELULAS - 1))).linhas[0].l
     assert.ok(Number(tam) > 13e6, 'o arquivo tem ~14 MB: ' + tam);
   };
   filho('aspas'); filho('sem aspas'); }
+
+/* ═══ D — o arquivo grande: só as colunas pedidas viram texto (o dono, 12/12: "deixa eu subir arquivo grande se precisar") ═══ */
+{ const cols = (l) => (l.includes('ID') ? [3, 0, 9, 1] : null);   /* (o cabeçalho → as colunas, fora de ordem; 9 não existe) */
+  r = C.ler(Buffer.from('título do relatório;x\r\n\r\nID;Código;Desc;Peso\r\n7;"A""1";"longo\r\ntexto";"0,5"\r\n8;B\r\n'), { colunas: cols });
+  assert.deepStrictEqual(r.linhas, [['Peso', 'ID', null, 'Código'], ['0,5', '7', null, 'A"1'], [null, '8', null, 'B']],
+    'as linhas antes do cabeçalho não ficam; o cabeçalho e as seguintes só com as colunas pedidas, na ordem pedida; a que não existe vem null');
+  let chamadas = 0;
+  r = C.ler(Buffer.from('ID;Código\r\n1;A\r\n2;B\r\n'), { colunas: (l) => { chamadas++; return [1]; } });
+  assert.deepStrictEqual([r.linhas, chamadas], [[['Código'], ['A'], ['B']], 1], 'o cabeçalho achado: a função não é chamada de novo');
+  r = C.ler(Buffer.from('ID;Código\r\n1;A\r\n'), { colunas: () => [-1, 1.5, '0', 1] });
+  assert.deepStrictEqual(r.linhas, [[null, null, null, 'Código'], [null, null, null, 'A']], 'o índice torto vem null (nunca o arquivo inteiro)');
+  assert.deepStrictEqual(C.ler(Buffer.from('a;b\r\n1;2\r\n'), { colunas: () => null }).linhas, [], 'sem cabeçalho: nenhuma linha');
+  /* a memória: ~45 MB de .csv com a descrição longa, num processo com 40 MB de heap — só as colunas pedidas viram texto */
+  const { spawnSync } = require('child_process');
+  const cod = `const C = require(${JSON.stringify(path.join(raiz, 'lib', 'planilha-csv'))});
+    const desc = '"' + 'Descrição longa do anúncio, com HTML <b>e tudo</b>. '.repeat(85) + '"', l = ['ID;Código;Descrição Curta;Peso bruto (Kg)'];
+    for (let i = 0; i < 10000; i++) l.push((9000 + i) + ';P' + i + ';' + desc + ';"1,5"');
+    const b = Buffer.from(l.join('\\r\\n')), r = C.ler(b, { colunas: (x) => (x.includes('ID') ? [0, 1, 3] : null) });
+    console.log(b.length, r.ok, r.linhas.length, JSON.stringify(r.linhas[10000]));`;
+  const p = spawnSync(process.execPath, ['--max-old-space-size=40', '-e', cod], { encoding: 'utf8', timeout: 60000 });
+  const [tam, okL, nL, ult] = String(p.stdout).trim().split(' ');
+  assert.deepStrictEqual([p.status, okL, nL, ult], [0, 'true', '10001', '["18999","P9999","1,5"]'], 'o .csv de ~45 MB com 40 MB de heap: ' + String(p.stderr).slice(-300));
+  assert.ok(Number(tam) > 40e6, 'o arquivo tem ~45 MB: ' + tam); }
 assert.strictEqual(C.pareceCsv(Buffer.alloc(0)), false, 'o vazio não é csv'); assert.strictEqual(C.pareceCsv(null), false);
 /* o .xls de verdade não passa pelo leitor de csv */
 assert.strictEqual(C.pareceCsv(fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-xls', 'produtos-bling-teste.xls'))), false, 'o .xls do teste do leitor de .xls');
 
-console.log('ok — a planilha .csv sem biblioteca: a do Bling (BOM, ;, aspas, aspa dobrada, quebra de linha dentro das aspas, TAB do código) célula por célula e o peso em kg; a salva no Excel (sem aspas, Windows-1252, , ou TAB, CR, LF); o binário, o cortado e o de células demais com o erro dito; o de 14 MB num heap de 150 MB (a célula cortada do texto, não letra por letra); o .xls e o .xlsx não passam por aqui');
+console.log('ok — a planilha .csv sem biblioteca: a do Bling (BOM, ;, aspas, aspa dobrada, quebra de linha dentro das aspas, TAB do código) célula por célula e o peso em kg; a salva no Excel (sem aspas, Windows-1252, , ou TAB, CR, LF); o binário, o cortado e o de células demais com o erro dito; o de 14 MB num heap de 150 MB (a célula cortada do texto, não letra por letra); o grande só com as colunas pedidas (45 MB num heap de 40 MB); o .xls e o .xlsx não passam por aqui');
