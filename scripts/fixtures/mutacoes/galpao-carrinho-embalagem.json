@@ -211,6 +211,60 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "  if (carDesbloqueado === String(c.numero)) carDesbloqueado = '';",
    "para": "  carDesbloqueado = '';"
+  },
+  {
+   "nome": "v1 (acerto #1248) o checkout não grava a soltura (o pedido reaberto prende de novo a caixa)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        l.liberadas = Object.assign({}, l.liberadas, { [p.caixa]: { em: iso(agora), quem: null, checkout: true } });\n",
+   "para": ""
+  },
+  {
+   "nome": "v2 (acerto #1248) a tela dos carrinhos marca e não grava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (marcarEmbaladas(lr.d) && !gravar(lr.d)) return Object.assign({ st: 500 }, ERRO_GRAVAR);",
+   "para": "marcarEmbaladas(lr.d);"
+  },
+  {
+   "nome": "v3 (acerto #1248) a lista nova usa a caixa sem gravar a soltura do checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (marcarEmbaladas(d, agora) && !gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
+   "para": ""
+  },
+  {
+   "nome": "v4 (acerto #1248) a lista velha com caixa ocupada sai do arquivo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      for (const id of todas) if (!ficam.has(id) && d.listas[id].estado !== 'aberta' && caixaOcupada(d.listas[id])) ficam.add(id);\n",
+   "para": ""
+  },
+  {
+   "nome": "v5 (acerto #1248) a caixa liberada continua contando como ocupada (a lista velha nunca sai)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p && p.caixa && !(l.liberadas && l.liberadas[p.caixa]) && postosDoPedido(l, idDe(p)) > 0));",
+   "para": "p && p.caixa && postosDoPedido(l, idDe(p)) > 0));"
+  },
+  {
+   "nome": "v6 (acerto #1248) a caixa sem peça posta também é marcada pelo checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " || !fin.has(idDe(p)) || !(postosDoPedido(l, idDe(p)) > 0)) continue;",
+   "para": " || !fin.has(idDe(p))) continue;"
+  },
+  {
+   "nome": "v7 (acerto #1249) o 🔓 sem nada a liberar não grava a soltura do checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (marcou && !gravar(d, agora))",
+   "para": "if (false && !gravar(d, agora))"
+  },
+  {
+   "nome": "v8 (#1249) a lista nova marca a soltura do checkout e não grava (a que não sai, 409, perde)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (marcarEmbaladas(d, agora) && !gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n",
+   "para": "      marcarEmbaladas(d, agora);\n"
+  },
+  {
+   "nome": "v9 (#1249) o carrinhosEmUso devolve sucesso com a soltura do checkout que não gravou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (marcarEmbaladas(lr.d) && !gravar(lr.d)) return Object.assign({ st: 500 }, ERRO_GRAVAR);",
+   "para": "if (marcarEmbaladas(lr.d)) gravar(lr.d);"
   }
  ]
 }
