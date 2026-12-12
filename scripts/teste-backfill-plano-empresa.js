@@ -11,13 +11,16 @@
    · plano em andamento não é sobrescrito sem &refazer=1 (409); com &refazer=1, recomeça;
    · parar e retentar; a fatia que falha fica com erro no resumo;
    · a AMB monta a peça com o backfill, as travas e a pasta DELA, serve a rota, mostra o plano no status e só retoma
-     no boot com a empresa ligada. */
+     no boot com a empresa ligada;
+   · 12/12 — a ORIGEM do plano (quem pediu, quando não foi o dono) fica no disco e aparece no status; e UMA FATIA DE PLANO
+     POR VEZ NO PROCESSO: com a fatia de uma empresa rodando, o plano das outras espera a vez (e roda quando ela solta —
+     com erro ou sem); a mesma empresa não se espera, e a vez presa há mais de 6 h deixa de segurar. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
-const { criar } = require('../lib/checkout/backfill-plano-empresa');
+const { criar, vezDeOutra, VEZ_TETO_MS } = require('../lib/checkout/backfill-plano-empresa');
 const fundo = require('../lib/checkout/contexto-fundo');
 
 function montar(extra) {
@@ -129,6 +132,49 @@ const espera = (ms) => new Promise((s) => setTimeout(s, ms));
   for (let i = 0; i < 60; i++) { await espera(25); if (x.p.status().faltam === 0 && !x.p.status().com_erro) break; }
   assert.ok(x.p.status().faltam === 0 && !x.p.status().com_erro, 'depois de retentar o plano tinha que concluir: ' + JSON.stringify(x.p.status()));
 
+  /* ══ 12/12 — A ORIGEM DO PLANO: quem pediu, quando não foi o dono (a empresa relendo sozinha as vendas sem a fonte) ══ */
+  { const y = montar({ podeRodarAgora: () => ({ ok: false, esperaMs: 3600000, motivo: 'galpão em operação' }) });
+    assert.strictEqual(y.p.status().origem, undefined, 'sem plano não há origem');
+    await y.chamar('?k=adm&acao=criar&de=2026-06-01&ate=2026-06-25');
+    assert.strictEqual(y.p.status().origem, null, 'o plano criado pelo dono (pela rota) não tem origem');
+    const pl = y.p.criarPlano('2026-01-02', '2026-11-15', 10, 'sem_fonte');
+    assert.ok(pl.origem === 'sem_fonte' && pl.fatias.length === 32, 'criarPlano tinha que levar a origem: ' + JSON.stringify([pl.origem, pl.fatias.length]));
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(y.dir, '_backfill_plano.json'), 'utf8')).origem, 'sem_fonte', 'a origem tem que ir pro DISCO (é por ela que a empresa não recria o plano a cada subida)');
+    const st = y.p.status();
+    assert.ok(st.origem === 'sem_fonte' && st.existe && st.de === '2026-01-02' && st.ate === '2026-11-15' && st.faltam === 32 && st.parado === false, 'o status tinha que mostrar a origem e o plano: ' + JSON.stringify(st).slice(0, 200)); }
+
+  /* ══ 12/12 — UMA FATIA DE PLANO POR VEZ NO PROCESSO (as empresas dividem o mesmo servidor) ══ */
+  { let soltar; const presa = new Promise((r) => { soltar = r; });
+    const rodA = [], rodB = [];
+    const A = montar({ empresa: 'amb', rodarFatia: async (f) => { rodA.push(f.de); await presa; return { ok: true, desfecho: 'ok' }; } });
+    const B = montar({ empresa: 'good', prefixo: '/good-checkout-offline', rodarFatia: async (f) => { rodB.push(f.de); return { ok: true, desfecho: 'ok' }; } });
+    A.p.criarPlano('2026-01-01', '2026-01-20', 10);
+    for (let i = 0; i < 60 && rodA.length < 1; i++) await espera(10);
+    assert.deepStrictEqual(rodA, ['2026-01-01'], 'a 1ª fatia da AMB tinha que estar rodando');
+    assert.ok(vezDeOutra('good') === true && vezDeOutra('girassol') === true && vezDeOutra('amb') === false, 'com a fatia da AMB rodando, a vez é dela: as outras esperam, ela não se espera');
+    /* a GOOD cria o plano dela agora: NÃO roda — o motor agenda a volta (10 min) e diz por quê */
+    B.p.criarPlano('2026-02-01', '2026-02-05', 10);
+    await espera(60);
+    assert.ok(rodB.length === 0 && B.agendados.length === 1 && B.agendados[0].ms === 10 * 60000, 'com a fatia da AMB rodando, a da GOOD não podia começar: ' + JSON.stringify([rodB, B.agendados.map((x) => x.ms)]));
+    assert.ok(/outro backfill em curso/.test((B.p.status().motor.proximo || {}).motivo || ''), 'o status da GOOD tinha que dizer por que espera: ' + JSON.stringify(B.p.status().motor));
+    /* a vez presa há mais de 6 h (fatia travada) deixa de segurar */
+    assert.ok(vezDeOutra('good', Date.now() + VEZ_TETO_MS - 60000) === true && vezDeOutra('good', Date.now() + VEZ_TETO_MS + 1000) === false, 'a vez presa além do teto tinha que soltar');
+    /* a AMB solta: termina as duas fatias dela e a vez fica livre */
+    soltar();
+    for (let i = 0; i < 80 && !(A.p.status().faltam === 0 && A.p.status().motor.rodando === false); i++) await espera(15);
+    assert.deepStrictEqual(rodA, ['2026-01-01', '2026-01-11'], 'a AMB tinha que seguir com as fatias dela (ela não se espera): ' + JSON.stringify(rodA));
+    assert.strictEqual(vezDeOutra('good'), false, 'terminada a fatia, a vez tinha que ficar livre');
+    /* na volta agendada a GOOD roda */
+    B.agendados[0].fn();
+    for (let i = 0; i < 60 && rodB.length < 1; i++) await espera(15);
+    assert.deepStrictEqual(rodB, ['2026-02-01'], 'com a vez livre a fatia da GOOD tinha que rodar');
+    for (let i = 0; i < 60 && B.p.status().motor.rodando; i++) await espera(15);
+    /* a fatia que LANÇA também solta a vez (senão um erro prenderia o plano das outras) */
+    const C = montar({ empresa: 'girassol', prefixo: '/girassol-backup-offline', rodarFatia: async () => { throw new Error('quebrou'); } });
+    C.p.criarPlano('2026-03-01', '2026-03-05', 10);
+    for (let i = 0; i < 60 && !(C.p.status().com_erro === 1); i++) await espera(15);
+    assert.ok(C.p.status().com_erro === 1 && vezDeOutra('amb') === false && vezDeOutra('good') === false, 'a fatia que lançou tinha que soltar a vez: ' + JSON.stringify(C.p.status()).slice(0, 160)); }
+
   /* a AMB monta a peça com o que é DELA */
   const amb = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
   const i = amb.indexOf("require('../lib/checkout/backfill-plano-empresa').criar({"); assert.ok(i > 0, 'a AMB não monta a peça do plano');
@@ -155,6 +201,6 @@ const espera = (ms) => new Promise((s) => setTimeout(s, ms));
   assert.ok(/empresa: 'good', cacheDir: CACHE_DIR/.test(good.slice(io, io + 400)) && /const _motorPlanoGood = _planoGood\.motor;/.test(good) && !/_fatGood\.criarMotor\(/.test(good), 'a GOOD tem que montar o motor dela PELA peça (sem criar outro por fora)');
   assert.ok(/plano: \(req, res, urlObj, method, p\) => _planoGood\.rota\(req, res, urlObj, method, p\),/.test(good), 'a GOOD tem que servir o /backfill-plano pela peça');
   assert.ok(/\n  plano: _planoGood,/.test(blocoAg(good)), 'a GOOD tem que entregar o plano ao agendador (retomada no boot e preparação sozinha)');
-  console.log('ok — plano de backfill em fatias por empresa: cria, roda uma fatia por vez como fundo, espera o galpão e a vez, não sobrescreve plano em andamento, para e retenta; as três montam a mesma peça');
+  console.log('ok — plano de backfill em fatias por empresa: cria, roda uma fatia por vez como fundo, espera o galpão e a vez, não sobrescreve plano em andamento, para e retenta; a origem do plano fica no disco e no status; uma fatia por vez no processo (a vez é solta no fim e não fica presa); as três montam a mesma peça');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });

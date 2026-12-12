@@ -1,0 +1,362 @@
+{
+ "origem": "PR de 12/12 — as vendas antigas sem a fonte da comissão/frete são relidas sozinhas (o dono: \"pq fazer backfill?\" … \"pq o dashboard já não pega então os dados corretos?\"): a empresa cria o plano do período na subida, uma vez; uma fatia de plano por vez no processo",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-saude-dados-empresa.js",
+  "scripts/teste-backfill-plano-empresa.js",
+  "scripts/teste-agendador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 historico com vendas nao procura as sem fonte",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (h.primeira_do_ano) return completarFontes(empresa, d, h);",
+   "para": "  if (h.primeira_do_ano) return { feito: false, motivo: 'o histórico de ' + h.ano + ' já tem vendas (de ' + h.primeira_do_ano + ')' };",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s2 so a comissao sem fonte conta",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "'&or=(comissao_fonte.is.null,frete_fonte.is.null)&data_venda=not.is.null",
+   "para": "'&or=(comissao_fonte.is.null)&data_venda=not.is.null",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s3 linha sem data entra na leitura",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "frete_fonte.is.null)&data_venda=not.is.null&select=data_venda",
+   "para": "frete_fonte.is.null)&select=data_venda",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s4 a leitura das sem fonte de outra empresa",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "      r = await supa.req(empresa, 'GET', 'vendas_historico?empresa=eq.' + encodeURIComponent(empresa) +\n        '&or=",
+   "para": "      r = await supa.req(empresa, 'GET', 'vendas_historico?empresa=neq.' + encodeURIComponent(empresa) +\n        '&or=",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s5 banco que nao respondeu vira nada a reler",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (s.ok !== true) return { feito: false, motivo: base + ' — não sei se há venda antiga sem a fonte da comissão/frete (' + s.erro + ')' };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s6 falha na 1a leitura vira nenhuma",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (pri.erro) return { ok: null, erro: pri.erro };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s7 falha na 2a leitura vira nenhuma",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (ult.erro) return { ok: null, erro: ult.erro };\n",
+   "para": "  if (ult.erro) return { ok: true, primeira: pri.data, ultima: pri.data };\n",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s8 linhas que sumiram entre as leituras ganham plano",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (!ult.data) return { ok: true, primeira: null, ultima: null };\n",
+   "para": "  if (!ult.data) return { ok: true, primeira: pri.data, ultima: pri.data };\n",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s9 plano em andamento e atropelado",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    if (faltam > 0) return { feito: false, motivo: per + ' — ' + plano + ' está em andamento (faltam ' + faltam + ' fatia(s)): espero ele terminar' };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s10 plano parado com pendente e atropelado",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    if (faltam > 0 && st.parado) return {",
+   "para": "    if (false) return {",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s10b parado e em andamento sem a contagem",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    const faltam = Number(st.faltam) || 0;",
+   "para": "    const faltam = 0;",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s11 qualquer plano concluido vale como ja relido",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "para": "    if (String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s12 ja relido sem olhar o comeco",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "para": "    if (st.origem === SEM_FONTE && String(st.ate) >= s.ultima) {",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s13 ja relido sem olhar o fim",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "para": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira) {",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s14 periodo ja relido e relido a cada subida",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "para": "    if (false) {",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s21 sem saber do plano cria por cima",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (!st || typeof st !== 'object') return { feito: false, motivo: per + ' — não sei como está o plano em fatias: não crio outro por cima' };\n",
+   "para": "  if (!st || typeof st !== 'object') st = { existe: false };\n",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s22 planoStatus que lanca derruba a preparacao",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  try { st = d.planoStatus(); } catch (e) { st = null; }",
+   "para": "  st = d.planoStatus();",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s23 sem como criar tenta criar",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (typeof d.criarPlanoPeriodo !== 'function') return {",
+   "para": "  if (false) return {",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s25 o plano sem a origem",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  const r = await d.criarPlanoPeriodo(s.primeira, s.ultima, SEM_FONTE);",
+   "para": "  const r = await d.criarPlanoPeriodo(s.primeira, s.ultima);",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s26 o plano do ano em vez do periodo",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  const r = await d.criarPlanoPeriodo(s.primeira, s.ultima, SEM_FONTE);",
+   "para": "  const r = await d.criarPlanoPeriodo(h.primeira_do_ano, h.hoje, SEM_FONTE);",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s27 plano recusado sai como feito",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  return { feito: !!(r && r.ok !== false), motivo: per + ' — plano criado pra reler o período",
+   "para": "  return { feito: true, motivo: per + ' — plano criado pra reler o período",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s28 o plano que deu lugar some do log",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  const antes = st.existe ? ' — no lugar do plano de '",
+   "para": "  const antes = false ? ' — no lugar do plano de '",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s29 a fatia com erro do plano que deu lugar some do log",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "', já concluído' + (Number(st.com_erro) > 0 ? ' (' + st.com_erro + ' fatia(s) com erro)' : '') : '';",
+   "para": "', já concluído' : '';",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "s30 a 2a leitura mesmo sem achar nada",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "  if (!pri.data) return { ok: true, primeira: null, ultima: null };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-saude-dados-empresa.js"
+   ]
+  },
+  {
+   "nome": "p1 o plano nao olha a vez das outras",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    ocupado: () => { try { return !!o.ocupado() || vezDeOutra(empresa); } catch (e) { return true; } },",
+   "para": "    ocupado: () => { try { return !!o.ocupado(); } catch (e) { return true; } },",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "p2 a fatia nao segura a vez",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "      _vez.empresa = empresa; _vez.desde = Date.now();\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "p3 a vez nao e solta no fim",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "      finally { if (_vez.empresa === empresa) _vez.empresa = null; }\n",
+   "para": "      finally { }\n",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "p4 a empresa espera a propria vez",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !!(_vez.empresa && _vez.empresa !== empresa && (",
+   "para": "  return !!(_vez.empresa && (",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "p5 a vez presa nao tem teto",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "((agora == null ? Date.now() : agora) - _vez.desde) < VEZ_TETO_MS);",
+   "para": "((agora == null ? Date.now() : agora) - _vez.desde) < Infinity);",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "p6 a vez com teto de zero",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "const VEZ_TETO_MS = 6 * 3600 * 1000;",
+   "para": "const VEZ_TETO_MS = 0;",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "p7 criarPlano perde a origem",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    const pl = fat.criar(cacheDir, de, ate, dias || 10, origem);",
+   "para": "    const pl = fat.criar(cacheDir, de, ate, dias || 10);",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "f1 a origem nao vai pro plano",
+   "arquivo": "lib/backfill-fatiado.js",
+   "de": "  if (origem) p.origem = String(origem);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "f2 a origem nao aparece no resumo",
+   "arquivo": "lib/backfill-fatiado.js",
+   "de": "    origem: p.origem || null,   /* 12/12: quem pediu (null = o dono, pela rota) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "f3 todo plano sai com origem",
+   "arquivo": "lib/backfill-fatiado.js",
+   "de": "  if (origem) p.origem = String(origem);\n",
+   "para": "  p.origem = String(origem || 'sem_fonte');\n",
+   "testes": [
+    "scripts/teste-backfill-plano-empresa.js"
+   ]
+  },
+  {
+   "nome": "a1 o plano do periodo sem a origem",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "plano.criarPlano(de, ate, 10, origem)",
+   "para": "plano.criarPlano(de, ate, 10)",
+   "testes": [
+    "scripts/teste-agendador.js"
+   ]
+  },
+  {
+   "nome": "a2 o plano do periodo em fatias erradas",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "plano.criarPlano(de, ate, 10, origem)",
+   "para": "plano.criarPlano(de, ate, 31, origem)",
+   "testes": [
+    "scripts/teste-agendador.js"
+   ]
+  },
+  {
+   "nome": "a3 o status do plano nao chega",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "          planoStatus: (typeof plano.status === 'function') ? () => plano.status() : null,",
+   "para": "          planoStatus: null,",
+   "testes": [
+    "scripts/teste-agendador.js"
+   ]
+  },
+  {
+   "nome": "a4 o status guardado da montagem",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "          planoStatus: (typeof plano.status === 'function') ? () => plano.status() : null,",
+   "para": "          planoStatus: (typeof plano.status === 'function') ? ((v) => () => v)(plano.status()) : null,",
+   "testes": [
+    "scripts/teste-agendador.js"
+   ]
+  },
+  {
+   "nome": "a6 plano sem status vira funcao que quebra",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "          planoStatus: (typeof plano.status === 'function') ? () => plano.status() : null,",
+   "para": "          planoStatus: () => plano.status(),",
+   "testes": [
+    "scripts/teste-agendador.js"
+   ]
+  }
+ ]
+}

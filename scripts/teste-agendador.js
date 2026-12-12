@@ -12,7 +12,7 @@ require('../lib/checkout/contexto-fundo').adiarForaDoGalpao = (ms) => ms;
 /* 16/11 (montarCheckout, passo 7): o plano do ano da empresa (lib/checkout/backfill-plano-empresa) — retomado 3 min depois do
    boot, e a preparação sozinha 4 min depois (as duas eram só da GOOD, agendadas à mão; a Girassol e a AMB retomavam o plano
    no carregamento do arquivo) */
-const planoFake = (reg) => ({ motor: { tocar: async () => { (reg || []).push('tocou'); return { ok: true }; } }, criarPlano: (de, ate, dias) => { (reg || []).push(['criou', de, ate, dias]); return { fatias: [1, 2, 3] }; }, existe: () => false });
+const planoFake = (reg) => ({ motor: { tocar: async () => { (reg || []).push('tocou'); return { ok: true }; } }, criarPlano: (de, ate, dias, origem) => { (reg || []).push(origem ? ['criou', de, ate, dias, origem] : ['criou', de, ate, dias]); return { fatias: [1, 2, 3] }; }, existe: () => false });
 function montar(empresa, minuto, extra) {
   const agendados = [];
   const nada = async () => {};
@@ -96,7 +96,8 @@ for (const [empresa, minuto, horaTeste, minutoTeste, deveRodar] of [
 (async () => {
   const reg = [];
   let existeAgora = false;
-  const ags = montar('amb', 0, { plano: Object.assign(planoFake(reg), { existe: () => existeAgora }) });
+  let statusAgora = { existe: false };
+  const ags = montar('amb', 0, { plano: Object.assign(planoFake(reg), { existe: () => existeAgora, status: () => statusAgora }) });
   await ags.find((a) => a.tipo === 'timeout' && a.ms === 180000).fn();
   assert.deepStrictEqual(reg, ['tocou'], 'aos 3 min o plano da empresa tem que ser retomado');
   const rSd = require.resolve('../lib/checkout/saude-dados-empresa'); const antes = require.cache[rSd];
@@ -108,8 +109,20 @@ for (const [empresa, minuto, horaTeste, minutoTeste, deveRodar] of [
   assert.strictEqual(recebeu.d.inicioVendas, require('../lib/checkout/config-empresa').configCheckout('amb').inicioVendas, 'o início das vendas é o da empresa (a AMB começou em abril)');
   assert.strictEqual(typeof recebeu.d.supa.req, 'function'); assert.strictEqual(recebeu.d.planoExiste(), false); existeAgora = true; assert.strictEqual(recebeu.d.planoExiste(), true, 'o "já existe" é o do plano DA empresa, lido na hora');
   assert.deepStrictEqual(reg.slice(1), [['criou', '2026-04-09', '2026-11-16', 10]], 'o plano do ano é criado PELA peça do plano da empresa, em fatias de 10 dias');
+  /* 12/12: as vendas antigas sem a fonte da comissão/frete — o plano do PERÍODO delas também é o da peça da empresa (fatias
+     de 10 dias, com a origem), e o "como está o plano" é o dela, lido na hora */
+  assert.deepStrictEqual(await recebeu.d.criarPlanoPeriodo('2026-01-02', '2026-11-15', 'sem_fonte'), { ok: true, fatias: 3 });
+  assert.deepStrictEqual(reg[reg.length - 1], ['criou', '2026-01-02', '2026-11-15', 10, 'sem_fonte'], 'o plano do período tem que ser criado pela peça do plano da empresa, com a origem');
+  assert.deepStrictEqual(recebeu.d.planoStatus(), { existe: false }); statusAgora = { existe: true, faltam: 2 };
+  assert.deepStrictEqual(recebeu.d.planoStatus(), { existe: true, faltam: 2 }, 'o status é o do plano DA empresa, lido na hora');
   /* e uma falha na preparação não derruba nada (fica no log) */
   const ags2 = montar('girassol', 15, { plano: planoFake([]) });
+  /* 12/12: plano que não diz o status (montagem antiga) → a preparação recebe "sem status" e não cria às cegas (lib/checkout/saude-dados-empresa) */
+  { let d2 = null;
+    require.cache[rSd] = { id: rSd, filename: rSd, loaded: true, exports: { prepararSozinha: async (emp, d) => { d2 = d; return { motivo: 'teste' }; } } };
+    try { for (const a of ags2.filter((x) => x.tipo === 'timeout' && x.ms === 240000)) { const r = a.fn(); if (r && r.then) await r; } }
+    finally { if (antes) require.cache[rSd] = antes; else delete require.cache[rSd]; }
+    assert.ok(d2 && d2.planoStatus === null && typeof d2.criarPlanoPeriodo === 'function', 'sem status no plano, a preparação tem que receber planoStatus nulo'); }
   require.cache[rSd] = { id: rSd, filename: rSd, loaded: true, exports: { prepararSozinha: async () => { throw new Error('banco fora'); } } };
   const _e = console.error; let logou = ''; console.error = (...a) => { logou += a.join(' '); };
   try { for (const a of ags2.filter((x) => x.tipo === 'timeout' && x.ms === 240000)) { const r = a.fn(); if (r && r.then) await r; } }
