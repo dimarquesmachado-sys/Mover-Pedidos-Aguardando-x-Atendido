@@ -216,6 +216,27 @@ const cubo = (x) => ({ l: x, a: x, p: x });
   const selo = ck.htmlCaixaDoCarrinho(pf);
   assert.ok(selo.indexOf('✋ fora da caixa · carrinho 1</span>') > 0 && selo.indexOf('🛒 caixa 06 · carrinho 1 · bipe a caixa</span>') > 0, 'o selo: ' + selo);
 
+  /* (Codex #1258) a caixa que o checkout esvaziou, reusada pelo "não coube", fica com a soltura GRAVADA: o pedido reaberto não a retoma */
+  {
+    const fin = new Set();
+    const arqB = path.join(tmp, 'b', 'galpao-separacao.json');
+    const eb = GE.criar({ arquivo: path.join(tmp, 'b', 'galpao-estoque.json') });
+    const sb = GS.criar({ arquivo: arqB, estoque: eb, ehDefeito: () => false, finalizados: () => fin });
+    ok(eb.definir({ endereco: 'A-01-01-01', sku: 'P1', qtd: 50, quem: 'conta', agora: agora() }));
+    const pb = ['900', '101'];
+    const LA = ok(sb.criarLista({ pedidos: [ped('900', [{ sku: 'P1', qtd: 1 }])], pendentes: pb, carrinho: { numero: 1, caixas: 3 }, quem: 'ana', agora: agora() })).lista;
+    ok(sb.bipar({ id: LA.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: env('bip'), quem: 'ana', agora: agora() }));
+    ok(sb.colocar({ id: LA.id, sku: 'P1', caixa: 'CAR-1-01', envio: env('col'), quem: 'ana', agora: agora() }));
+    const LB = ok(sb.criarLista({ pedidos: [ped('101', [{ sku: 'P1', qtd: 1 }])], pendentes: pb, carrinho: { numero: 1, caixas: 3 }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(caixas(LB), ['101:CAR-1-02']);
+    ok(sb.bipar({ id: LB.id, endereco: 'A-01-01-01', sku: 'P1', qtd: 1, envio: env('bip'), quem: 'ana', agora: agora() }));
+    fin.add('900');   /* o checkout finalizou o 900 com a lista do 101 aberta */
+    ok(sb.trocarCaixa({ id: LB.id, pedido: '101', de: 'CAR-1-02', para: 'CAR-1-01', sku: 'P1', pendentes: ['101'], envio: env('nc'), quem: 'ana', agora: agora() }));
+    fin.clear();      /* o 900 reaberto no checkout */
+    const gravado = JSON.parse(fs.readFileSync(arqB, 'utf8')).listas[LA.id];
+    assert.ok(gravado.liberadas && gravado.liberadas['CAR-1-01'] && gravado.liberadas['CAR-1-01'].checkout === true, 'a soltura do 900 gravada antes de a 01 ir pro 101: ' + JSON.stringify(gravado.liberadas));
+  }
+
   _fim = true;
   console.log('ok — o "não coube": as caixas livres do carrinho (as maiores primeiro; nem desta lista, nem travadas aqui ou na vizinha), a troca (as recusas, a caixa de antes livre, a repetição), o fora da caixa (a peça com ele, a lista fecha, o encerrar recusado com ela na mão, o checkout acha), o que volta ganha caixa, as rotas e as telas');
 })().catch((er) => { console.error(er); process.exit(1); });
