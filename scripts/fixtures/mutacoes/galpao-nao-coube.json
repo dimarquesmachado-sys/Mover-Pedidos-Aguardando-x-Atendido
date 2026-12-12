@@ -1,6 +1,6 @@
 {
  "origem": "O \"não coube\" no 🛒 carrinho (12/12 — Codex, revisão de 11/12: \"Apresentar a capacidade como estimativa e oferecer ao estoquista a opção 'não coube' com replanejamento\"; o dono: \"O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro\" e, sem caixa livre: \"Fora da caixa, marcado\")",
- "_nota": "as caixas livres (nem desta lista, nem travadas aqui ou na vizinha; as maiores primeiro; a fila que não leu); a troca (as recusas, a mudança, a repetição, o que passar da caixa de antes, a lista fechada); o fora da caixa (o pôr sem caixa, o que a tela mostrou, o encerrar, o checkout, o que volta); as rotas; as telas",
+ "_nota": "as caixas livres (nem desta lista, nem travadas aqui ou na vizinha; as maiores primeiro; a fila que não leu); a troca (as recusas, a mudança, a repetição, o que passar da caixa de antes, a lista fechada); o fora da caixa (o pôr sem caixa, o que a tela mostrou, o encerrar, o checkout, o que volta); as rotas; as telas; a soltura do checkout gravada antes de reusar a caixa (Codex #1258)",
  "testes": [
   "scripts/teste-galpao-nao-coube.js"
  ],
@@ -208,6 +208,12 @@
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
    "de": "return cx.map((c) => !c.caixa ?",
    "para": "return cx.map((c) => false ?"
+  },
+  {
+   "nome": "n25 a troca reusa a caixa que o checkout soltou sem gravar a soltura (Codex #1258)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (marcarEmbaladas(d, agora) && !gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n    let para = null;",
+   "para": "    let para = null;"
   }
  ]
 }

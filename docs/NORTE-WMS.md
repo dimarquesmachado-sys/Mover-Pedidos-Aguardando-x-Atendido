@@ -183,7 +183,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     nova e o pedido vai pra ela (o que já estava na de antes, ela passa — a tela diz quantas); sem nenhuma, ✋ Fica fora da caixa: as
     peças desse pedido ficam com ela (o ✓ Está com o pedido, sem caixa pra bipar), a lista fecha igual, o encerrar com peça dele na mão
     é recusado, e o checkout mostra "✋ fora da caixa · carrinho 1" (sem pedir bipe de caixa). A troca fica gravada na lista (`trocas`: o
-    pedido, o produto que não coube, de qual caixa pra qual). (galpao-separacao › caixasLivres, trocarCaixa, colocar com `fora`;
+    pedido, o produto que não coube, de qual caixa pra qual). (Codex #1258) A caixa que o checkout esvaziou conta como livre: a soltura
+    fica gravada antes de outro pedido ir pra ela (como no criar a lista) — o pedido reaberto no checkout não a retoma.
+    (galpao-separacao › caixasLivres, trocarCaixa, colocar com `fora`;
     rotas /separar-caixas-livres e /separar-trocar-caixa; separar.html; painel-carrinho-caixa.js.)
     ⬜ (2ª parte) o WMS aprende: o produto que não coube deixa de confiar na medida do Bling (sem medida até medir), e o checkout pede o
     📏 dele antes de fechar o pedido — a medida medida passa a valer no WMS; gravar no Bling, só com o OK do dono.
