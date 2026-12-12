@@ -70,6 +70,18 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "    .sidebar{width:auto;flex:1 1 auto;max-height:none;border-right:0;border-bottom:0;padding:8px}\n    /* 21/11",
    "para": "    /* 21/11"
+  },
+  {
+   "nome": "c12 o campo do bipe volta a não encolher (Qtd + bipe passa da tela a 320 px)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  .scanrow #scan{flex:1;min-width:0;background:",
+   "para": "  .scanrow #scan{flex:1;background:"
+  },
+  {
+   "nome": "c13 o min-width do bipe vira auto",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  .scanrow #scan{flex:1;min-width:0;background:",
+   "para": "  .scanrow #scan{flex:1;min-width:auto;background:"
   }
  ]
 }
