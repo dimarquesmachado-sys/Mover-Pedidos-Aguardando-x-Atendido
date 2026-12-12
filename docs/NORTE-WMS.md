@@ -177,6 +177,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   caixa aberta tira; o ➡️ Mover leva (no que tinha, fica a dele); a caixa aberta pela lista que volta a ser master volta com a
   última conhecida; o ↩️ Desfazer devolve a última conhecida de antes. O que já era master antes desta versão fica sem medida até
   alguém responder de novo o Sim do produto. É o que o "onde guardar" (passo 6) vai cruzar com as medidas das posições.
+  - (11/12, Codex — revisão de 11/12, item 6) **caixas master sem código de tamanhos diferentes não se juntam**: o ➡️ Mover (e o
+    juntar do nível em chapa) levava caixas inteiras pra uma posição com o mesmo produto em caixa de outro tamanho, e as que chegavam
+    ficavam com a medida das de lá — o tamanho delas sumia. Agora é recusado, com as duas medidas e o porquê ("cada tamanho numa
+    posição": leve pra outra, ou dê código às caixas — 🔖). A mesma caixa continua juntando: as peças por caixa iguais e a medida até
+    2 cm por lado, em qualquer ordem (a regra do dono, caixa-medida-galpao › mesma). (galpao-estoque › levar.)
 - **O produto pai (grade) não se lança nem tem etiqueta** (10/12, v139). Um dia de etiquetas do pai (JZDW-5, sem EAN: as barras
   e o número eram o SKU) coladas nas caixas do filho (JZDW-5A), recusadas só na entrada na posição. O dono: "pq não bloqueia logo
   o produto pai? Já avisa antes ESTE É PRODUTO PAI, NÃO PODE TER LANÇAMENTO. E também precisa bloquear a impressão de etiqueta";
