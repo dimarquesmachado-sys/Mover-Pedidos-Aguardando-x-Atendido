@@ -382,8 +382,18 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     assert.deepStrictEqual([x[1], ok(GR.estado()).planilha.exportada_em, ok(GR.estado()).planilha.quem], [200, new Date(t - 5000).toISOString(), 'admin'], 'pela chave; sem a hora no nome: a do computador');
     x = await subir(FIXB, '?nome=planilha.xls', 'chefe');
     assert.deepStrictEqual([x[1], x[2].erro], [400, 'não sei a hora da planilha (ou ela está no futuro) — suba o arquivo como veio do Bling'], 'sem hora nenhuma');
+    /* (12/12) o .csv do Bling (o dono: "Pq nao ta deixando eu subir os csv?"): lido pela lib/planilha-csv, gravado igual */
+    x = await subir(fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-csv', 'produtos-bling-teste.csv')), '?nome=produtos_2026-12-12-10-31-05.csv', 'chefe');
+    const pesosR = () => JSON.parse(fs.readFileSync(path.join(dR, GP.ARQUIVO), 'utf8')).skus;
+    assert.deepStrictEqual([x[1], x[2].ok, x[2].arquivo, x[2].linhas, x[2].sem_codigo, x[2].repetidos, x[2].produtos, ok(GR.estado()).planilha.exportada_em],
+      [200, true, 'produtos_2026-12-12-10-31-05.csv', 7, 1, 1, 5, '2026-12-12T13:31:05.000Z'], 'o .csv: a hora do nome, os produtos');
+    assert.deepStrictEqual([pesosR()['445'].id, pesosR()['445'].bruto, pesosR()['445'].liquido, pesosR()['446'].liquido], ['7795835984', 20.5, 20.5, null], 'o .csv: o peso em kg');
     x = await subir(Buffer.from('ID;Código\n'), '?nome=produtos_2026-12-12-10-30-24.csv', 'chefe');
-    assert.deepStrictEqual([x[1], x[2].erro], [400, 'não é uma planilha .xls (o arquivo não começa como uma)'], 'o .csv');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'a planilha não tem a coluna "Peso líquido (Kg)" — exporte do Bling com os campos Padrão'], 'o .csv sem as colunas do peso');
+    x = await subir(Buffer.from([0x49, 0x44, 0x00, 0x3B]), '?nome=produtos_2026-12-12-10-30-24.csv', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'não é uma planilha .xls nem .csv (o arquivo não é texto)'], 'o que não é texto');
+    x = await subir(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(600)]), '?nome=produtos_2026-12-12-10-30-24.xlsx', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'é um .xlsx (o Excel novo) — suba o .xls ou o .csv como veio do Bling'], 'o .xlsx vai pro leitor de .xls (que diz)');
     const semPeso = XT.planilha({ abas: [{ nome: 'A', regs: [XT.LABEL(0, 0, 'ID', false), XT.LABEL(0, 1, 'Código', true), XT.NUMBER(1, 0, 5), XT.LABEL(1, 1, 'X', false)] }] });
     x = await subir(semPeso, '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
     assert.deepStrictEqual([x[1], x[2].erro], [400, 'a planilha não tem a coluna "Peso líquido (Kg)" — exporte do Bling com os campos Padrão'], 'sem a coluna do peso');

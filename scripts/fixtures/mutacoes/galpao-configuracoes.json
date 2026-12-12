@@ -303,13 +303,13 @@
   {
    "nome": "(12/12) ⚖️ os contados fora calados",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "(j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados não estão nela' + exemplos(j.exemplos_fora, j.contados_fora) : '')",
+   "de": "(j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados ' + (j.contados_fora === 1 ? 'não está' : 'não estão') + ' nela' + exemplos(j.exemplos_fora, j.contados_fora) : '')",
    "para": "''"
   },
   {
    "nome": "(12/12) ⚖️ os de outro ID calados",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "(j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + ' contados com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '')",
+   "de": "(j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + (j.contados_outro_id === 1 ? ' contado' : ' contados') + ' com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '')",
    "para": "''"
   },
   {
@@ -317,6 +317,30 @@
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
    "de": "(n > l.length ? '…' : '')",
    "para": "''"
+  },
+  {
+   "nome": "(12/12) ⚖️ o seletor sem o .csv",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "accept=\".xls,.csv,application/vnd.ms-excel,text/csv,text/comma-separated-values\"",
+   "para": "accept=\".xls,application/vnd.ms-excel\""
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela sem dizer do CSV",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "a exportação de produtos (XLS ou CSV, campos Padrão)",
+   "para": "a exportação de produtos (XLS, campos Padrão)"
+  },
+  {
+   "nome": "(12/12) ⚖️ o 1 que não está nela no plural",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(j.contados_fora === 1 ? 'não está' : 'não estão')",
+   "para": "'não estão'"
+  },
+  {
+   "nome": "(12/12) ⚖️ o 1 contado de outro ID no plural",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(j.contados_outro_id === 1 ? ' contado' : ' contados')",
+   "para": "' contados'"
   }
  ]
 }
