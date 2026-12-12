@@ -127,6 +127,11 @@ assert.deepStrictEqual([VP({ qtd: 20, caixas: [{ pecas: 12, medida: M40 }] }, 0.
   assert.deepStrictEqual(ixv.porEnd['A-02-01-01'].map((x) => x.volume), [{ m3: 0.54, falta: false }, { m3: 0.54, falta: true }], 'o índice leva o volume do lugar');
   const sv = INV.somarTabela(ixv, ['A-02-01-01', 'A-02-01-02']);
   assert.deepStrictEqual([Math.round(sv.m3 * 1e6) / 1e6, sv.semMedida, sv.semDadoM, INV.volTexto(sv, true)], [1.176, 1, 0, '1,18 m³ + 1 produto sem medida'], 'a soma: o volume de cada lugar (não quantas × a peça); o que falta, "sem medida"');
-  assert.strictEqual(INV.somarTabela(INV.indexar([pr[0]]), ['A-02-01-01']).m3, 0.54, 'a caixa master medida, sem a peça na tabela: o volume se sabe'); }
+  assert.strictEqual(INV.somarTabela(INV.indexar([pr[0]]), ['A-02-01-01']).m3, 0.54, 'a caixa master medida, sem a peça na tabela: o volume se sabe');
+  /* (Codex #1272) o 📊 de cada empresa também: o volume de cada lugar (fora a área de defeito), não quantas × a peça */
+  const comDef = pr.concat([{ sku: 'DEF', total: 12, m3: 0.005, custo: 1, locais: [{ endereco: 'A-02-02-01', qtd: 10, defeito: true, volume: { m3: 5, falta: false } }, { endereco: 'A-02-02-02', qtd: 2, volume: { m3: 0.01, falta: false } }] }]);
+  assert.strictEqual(INV.resumoEmpresas(INV.indexar(comDef), { id: 'girassol', nome: 'Girassol' }, null).replace(/ /g, ' '), 'Girassol: 4 SKUs · 761 un. · 📦 1,19 m³ + ? · 💰 R$ 7.556',
+    'o 📊: a caixa master pela 📏 (0,54 sem a peça na tabela), o que falta "+ ?", a área de defeito fora');
+  assert.strictEqual(INV.resumoEmpresas(INV.indexar([pr[0]]), { id: 'girassol', nome: 'Girassol' }, null).replace(/ /g, ' '), 'Girassol: 1 SKU · 375 un. · 📦 0,54 m³ · 💰 R$ 3.750', 'o produto só em caixa master medida: o 📊 diz o volume (não "sem medida")'); }
 
 console.log('ok — o volume e o valor no 🗺️ Mapa: o volume de uma peça na unidade do Bling (a medida errada fica sem); o custo (o 0 é sem); o índice; a soma; os textos (nunca "0", nada quando não se sabe — a tabela que não leu, o custo de quem não é admin); o prédio, cada posição e o 📊 de cada empresa; o volume do que está na posição (a caixa master pela 📏 dela, o solto pela peça)');

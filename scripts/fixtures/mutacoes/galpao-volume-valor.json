@@ -134,8 +134,8 @@
   {
    "nome": "w22 o 📊 com o produto sem o dado",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "      if (!('m3' in p)) t.semDadoM++; else",
-   "para": "      if (false) t.semDadoM++; else"
+   "de": "      } else if (!('m3' in p)) t.semDadoM++; else",
+   "para": "      } else if (false) t.semDadoM++; else"
   },
   {
    "nome": "w23 os centavos no valor grande",

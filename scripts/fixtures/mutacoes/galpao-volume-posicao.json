@@ -108,6 +108,24 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": " if (x.volume.falta && !semM[k]) { semM[k] = 1; r.semMedida++; }",
    "para": ""
+  },
+  {
+   "nome": "v18 o 📊 de cada empresa pela peça (sem o volume dos lugares)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (vols.length && vols.every(",
+   "para": "if (false && vols.every("
+  },
+  {
+   "nome": "v19 o 📊 com o volume da área de defeito",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return l && l.qtd > 0 && !l.defeito; }), falta = false;",
+   "para": "return l && l.qtd > 0; }), falta = false;"
+  },
+  {
+   "nome": "v20 o 📊 sem o que falta medir",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (falta) t.semMedida++;\n",
+   "para": "\n"
   }
  ]
 }
