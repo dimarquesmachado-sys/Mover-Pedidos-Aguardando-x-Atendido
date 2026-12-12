@@ -1,0 +1,173 @@
+{
+ "origem": "12/12 — o ⚖️ peso no 🗺️ Mapa (o dono: \"E sobre os pesos nos prédios?\"): o peso de uma peça de cada produto contado (lib/galpao-pesos › lerArquivo, kgDaPeca; a /localizacao-tudo), a soma por posição, nível, prédio e rua (inventario-galpao), o título do prédio no mapa (ocupacao-mapa-galpao) — nada quando os pesos não leram, nunca \"0 kg\"",
+ "_nota": "lib/galpao-pesos; lib/checkout/rotas-galpao-local; lib/checkout/painel/inventario-galpao, ocupacao-mapa-galpao e localizacao.html",
+ "testes": [
+  "scripts/teste-galpao-peso-mapa.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 sem arquivo vira erro",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "return e && e.code === 'ENOENT' ? { ok: true, skus: {} } : {",
+   "para": "return false ? { ok: true, skus: {} } : {"
+  },
+  {
+   "nome": "g2 o guardado não vê a mudança",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (c && c.ino === st.ino && c.mtime === st.mtimeMs && c.tam === st.size) return c.r;",
+   "para": "if (c) return c.r;"
+  },
+  {
+   "nome": "g3 sem guardar (lê a cada toque)",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (c && c.ino === st.ino && c.mtime === st.mtimeMs && c.tam === st.size) return c.r;",
+   "para": "if (false) return c.r;"
+  },
+  {
+   "nome": "g4 a lista torta vale",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!d || typeof d.skus !== 'object' || d.skus === null || Array.isArray(d.skus)) return { ok: false, erro: 'não consegui ler os pesos guardados' };\n  const r = { ok: true, skus: d.skus };",
+   "para": "if (!d || typeof d.skus !== 'object' || d.skus === null) return { ok: false, erro: 'não consegui ler os pesos guardados' };\n  const r = { ok: true, skus: d.skus };"
+  },
+  {
+   "nome": "g5 o de outro cadastro vale",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "  if (meu && x.id != null && String(x.id) !== meu) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "g6 o não achado vale",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!x || typeof x !== 'object' || x.nao_achado) return null;",
+   "para": "if (!x || typeof x !== 'object') return null;"
+  },
+  {
+   "nome": "g7 o líquido antes do bruto",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "return x.bruto > 0 ? x.bruto : x.liquido > 0 ? x.liquido : null;",
+   "para": "return x.liquido > 0 ? x.liquido : x.bruto > 0 ? x.bruto : null;"
+  },
+  {
+   "nome": "g8 os pesos que não leram viram 0",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pz.ok ? { kg: GPESOS.kgDaPeca(pz.skus[x.chave], x.id) } : {}",
+   "para": "{ kg: pz.ok ? GPESOS.kgDaPeca(pz.skus[x.chave], x.id) : 0 }"
+  },
+  {
+   "nome": "g9 o erro dos pesos calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pz.ok ? {} : { pesos_erro: pz.erro }",
+   "para": "{}"
+  },
+  {
+   "nome": "g10 o índice sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if ('kg' in p) it.kg = p.kg > 0 ? p.kg : null;",
+   "para": "        if (false) it.kg = p.kg > 0 ? p.kg : null;"
+  },
+  {
+   "nome": "g11 o sem dado conta como peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (!('kg' in x)) r.semDado++;\n        else if (x.kg > 0)",
+   "para": "        if (false) r.semDado++;\n        else if (x.kg > 0)"
+  },
+  {
+   "nome": "g12 o sem peso conta por posição",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "else if (!semP[k]) { semP[k] = 1; r.semPeso++; }",
+   "para": "else r.semPeso++;"
+  },
+  {
+   "nome": "g13 o sem dado mostra a soma dos outros",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!s || !s.unidades || s.semDado) return '';",
+   "para": "if (!s || !s.unidades) return '';"
+  },
+  {
+   "nome": "g14 o levíssimo vira 0 kg",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "  if (kg < 0.01) return '< 0,01 kg';\n",
+   "para": ""
+  },
+  {
+   "nome": "g15 o leve sem casas",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "maximumFractionDigits: kg < 1 ? 2 : kg < 10 ? 1 : 0",
+   "para": "maximumFractionDigits: 0"
+  },
+  {
+   "nome": "g16 o sem peso some da soma",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(!s.semPeso ? '' : longo ?",
+   "para": "('' ? '' : longo ?"
+  },
+  {
+   "nome": "g17 o sem peso vira 0 kg",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!(s.kg > 0)) return 'sem peso';",
+   "para": "if (!(s.kg > 0)) return '0 kg';"
+  },
+  {
+   "nome": "g18 o nível com o peso do prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "posicoesDe(p).filter(function (k) { return Number(k.slice(-5, -3)) === n; })",
+   "para": "posicoesDe(p).filter(function (k) { return true; })"
+  },
+  {
+   "nome": "g19 a posição sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g20 o prédio sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(pesoTexto(tudo) ? ' · ⚖️ ' + pesoTexto(tudo, true) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g21 a rua sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "un(s.unidades) + (pk ? ' · ⚖️ ' + pk : '')",
+   "para": "un(s.unidades)"
+  },
+  {
+   "nome": "g22 o nível sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(pn ? '<small class=\"pp-nkg\">' + esc(pn) + '</small>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g23 o botão da lista sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(pesoTexto(tem) ? ' · ⚖️ ' + pesoTexto(tem) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g24 o título do mapa sem o peso",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "    if (pk) b.title += (b.title ? ' — ' : '') + '⚖️ ' + pk;\n",
+   "para": ""
+  },
+  {
+   "nome": "g25 o pintar sem o peso quebra quem não passa",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "var pk = typeof peso === 'function' ? peso(p, indice) : '';",
+   "para": "var pk = peso(p, indice);"
+  },
+  {
+   "nome": "g26 a tela não passa o peso",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.posicoesDe, INV.pesoDoPredio);",
+   "para": "INV.posicoesDe);"
+  },
+  {
+   "nome": "g27 o peso de outra empresa não soma",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "else if (x.kg > 0) r.kg += x.qtd * x.kg;",
+   "para": "else if (x.kg > 0 && !x.empresa) r.kg += x.qtd * x.kg;"
+  }
+ ]
+}

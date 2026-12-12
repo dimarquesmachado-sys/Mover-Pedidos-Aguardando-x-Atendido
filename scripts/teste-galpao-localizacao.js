@@ -914,7 +914,22 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.ok(base.some((b) => b.total === 0) && base.some((b) => b.total > 0) && base.some((b) => b.refs && b.refs.length), 'o teste precisa de contado zero e de referência pra provar algo');
     assert.deepStrictEqual(x.o.produtos.map((p) => [p.sku, p.total, p.locais.map((l) => l.endereco + '=' + l.qtd).join(',')]),
       base.filter((b) => b.total > 0).map((b) => [b.sku, b.total, b.locais.map((l) => l.endereco + '=' + l.qtd).join(',')]), 'o mesmo da contagem, sem o contado zero');
-    assert.deepStrictEqual([...new Set(x.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais'], 'só o que a tela mostra');
+    assert.deepStrictEqual([...new Set(x.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais,kg'], 'só o que a tela mostra');
+    /* 12/12 — o PESO de uma peça (lib/galpao-pesos): sem pesos guardados, todos "sem peso" (null — nunca 0); com eles, o bruto
+       (senão o líquido); o de OUTRO cadastro (o id da contagem não bate) não vale; os pesos que não leram: sem `kg` nenhum, e o
+       erro dito (a tela não mostra peso) */
+    assert.ok(x.o.produtos.length >= 2 && x.o.produtos.every((p) => p.kg === null) && !('pesos_erro' in x.o), 'sem pesos guardados: sem peso');
+    { const arqP = path.join(tmp, 'girassol-backup-offline', 'galpao-pesos.json'), [p1, p2] = base.filter((b) => b.total > 0);
+      const skus = {}; skus[p1.chave] = { id: p1.id, bruto: 2.5, liquido: 2, em: '2026-12-12T10:00:00.000Z' }; skus[p2.chave] = { id: 'outro-cadastro', bruto: 9, liquido: 9, em: '2026-12-12T10:00:00.000Z' };
+      fs.writeFileSync(arqP, JSON.stringify({ skus }));
+      x = await M.chama('GET', P + '/localizacao-tudo');
+      const kg = (sku) => x.o.produtos.find((p) => p.sku === sku).kg;
+      assert.ok(p2.id, 'o teste precisa do id da contagem pra provar o outro cadastro');
+      assert.deepStrictEqual([kg(p1.sku), kg(p2.sku)], [2.5, null], 'o bruto; o de outro cadastro não vale');
+      fs.writeFileSync(arqP, '{ torto');
+      x = await M.chama('GET', P + '/localizacao-tudo');
+      assert.deepStrictEqual([x.o.ok, x.o.produtos.some((p) => 'kg' in p), x.o.pesos_erro], [true, false, 'não consegui ler os pesos guardados'], 'os pesos que não leram: nenhum peso, o erro dito');
+      fs.unlinkSync(arqP); }
     assert.deepStrictEqual([...new Set(x.o.produtos.flatMap((p) => p.locais.map((l) => Object.keys(l).join(','))))], ['endereco,qtd,contado_em,contado_por']);
     assert.ok(!/"refs?"|"bling"|"zerado"/.test(JSON.stringify(x.o)), 'nada da referência da aprovação');
     const amb = await mundo('amb-checkout-offline', { bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } }).chama('GET', '/amb-checkout-offline/localizacao-tudo');

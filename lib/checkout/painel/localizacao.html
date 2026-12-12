@@ -441,7 +441,7 @@
   .pp{--cor-poste:#2f5fb8;--cor-posteE:#1d3f85;--cor-viga:#f08a24;--cor-vigaE:#b9600f}
   .pp-linha{display:flex;align-items:stretch;gap:10px}
   .rk-nivel,.pp-n-vazio{flex:none;width:var(--n)}
-  .rk-nivel{padding:0;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;height:44px}
+  .rk-nivel{padding:0;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;height:44px} .rk-nivel .pp-nkg{display:block;font-size:10px;font-weight:600;line-height:1.15;color:var(--calmo)} .rk-nivel[aria-pressed="true"] .pp-nkg{color:inherit}   /* (12/12: o peso do nível) */
   .pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:1 1 0;min-width:0}
   .pp-aptos{display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));padding:0 var(--poste);margin-bottom:6px;font-size:13px;font-weight:700;color:var(--calmo);text-align:center}
   .pp-aptos span{border-bottom:2px solid var(--linha);margin:0 8px;padding-bottom:3px}
@@ -460,7 +460,7 @@
   /* 05/12 — a posição de ÁREA DE DEFEITO no card do prédio: riscada em vermelho, como o prédio no mapa (o que tem nela continua no chip) */
   .pp-pos.defeito{outline:2px dashed var(--difere);outline-offset:-4px;background-image:repeating-linear-gradient(135deg,rgba(255,107,107,.16) 0 3px,transparent 3px 8px)}
   /* o resumo não sai do vão dele: no celular, com muito SKU, corta com reticências (o número inteiro está no rótulo e na lista) */
-  .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}
+  .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}   .pp-pos .pp-kg{position:absolute;z-index:1;top:28px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.88)}   /* (12/12: o peso da posição, embaixo do chip) */
   .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
   .cx i{width:66px;height:28px;border-radius:3px;background:linear-gradient(90deg,transparent 47%,rgba(0,0,0,.18) 47% 53%,transparent 53%),#d9b98a;box-shadow:inset 0 0 0 2px #a8824d}
   .plt{flex:none;width:78%;height:9px;margin-top:3px;border-radius:2px;background:#a67c45;box-shadow:inset 0 0 0 2px #7d5a2b}
@@ -535,7 +535,7 @@
     .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
     .rk-nivel{font-size:11px;height:40px}
     .pp-aptos{font-size:11px} .pp-aptos span{margin:0 4px}
-    .pp-pos{margin:0 4px} .pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px}
+    .pp-pos{margin:0 4px} .pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px} .pp-pos .pp-kg{top:23px;left:4px;max-width:calc(100% - 8px);padding:0 5px;font-size:10px}
     .cx i{width:36px;height:22px}
     button.etq{font-size:10px;padding:4px 5px}
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
@@ -2534,7 +2534,7 @@ function marcar(){
   const acende = new Set(acesos.concat(predioAberto ? [predioAberto] : []));
   const pinta = (b) => {
     const c = b.dataset.predio;
-    b.classList.toggle('tem', !!tem[c]); OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe);   /* (sem o estoque da outra empresa do galpão, quanto o prédio está cheio não se sabe) */
+    b.classList.toggle('tem', !!tem[c]); OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe, INV.pesoDoPredio);   /* (12/12: e o ⚖️ peso no título) */   /* (sem o estoque da outra empresa do galpão, quanto o prédio está cheio não se sabe) */
     b.setAttribute('aria-pressed', String(acende.has(c)));
   };
   document.querySelectorAll('#planta .pl, #mapa .cel').forEach(pinta);

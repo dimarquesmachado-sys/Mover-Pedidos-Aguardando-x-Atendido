@@ -30,7 +30,7 @@ assert.deepStrictEqual(ix.produtos.map((p) => p.sku), ['ARRUELA', 'DISCO-115', '
 assert.deepStrictEqual(INV.indexar(null), { produtos: [], porEnd: {}, porPredio: {} });
 const A02 = P.predio('A-02'), G03 = P.predio('G-03');
 assert.deepStrictEqual(INV.posicoesDe(G03), ['G-03-01-01', 'G-03-02-01', 'G-03-03-01', 'G-03-04-01', 'G-03-05-01']);
-assert.deepStrictEqual(INV.somar(ix, INV.posicoesDe(A02)), { skus: 3, unidades: 20, posicoes: 3 }, 'o mesmo SKU em duas posições do prédio conta uma vez');
+assert.deepStrictEqual(INV.somar(ix, INV.posicoesDe(A02)), { skus: 3, unidades: 20, posicoes: 3, kg: 0, semPeso: 0, semDado: 4 }, 'o mesmo SKU em duas posições do prédio conta uma vez (12/12: e o peso — aqui sem o dado, scripts/teste-galpao-peso-mapa.js)');
 /* ═══ o PRÉDIO DE FRENTE, DESENHADO COMO A ESTRUTURA (01/12 — o dono: "tá meio feinha o layout […] será que dava pra fazer
    tipo a imagem gráfica, desenho de um porta-palete mesmo", e aprovando o modelo: "ao invés de viga cinza, faz viga
    laranja […] moldura amareladinha quando seleciona um apartamento […] se for prédio de 1 apartamento só, aí só ajustar
@@ -914,6 +914,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const t4 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-tudo': () => ({ ok: true, produtos: PRODUTOS, vizinha: { id: 'good', nome: 'GOOD', erro: 'caiu' } }) } }); await folga();
     const a4 = t4.plBotoes.find((b) => b.dataset.predio === 'A-02');
     assert.deepStrictEqual([a4.classes.has('tem'), a4.title, a4.style['--ocup']], [true, 'A-02: 6 níveis × 2 apartamentos', ''], 'sem a vizinha: tem coisa (verde), mas quanto está cheio não se sabe');
+    /* 12/12 — com o PESO de cada produto (lib/galpao-pesos, pela /localizacao-tudo): o ⚖️ do prédio no título (scripts/teste-galpao-peso-mapa.js prova a conta) */
+    const t5 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-tudo': () => ({ ok: true, produtos: PRODUTOS.map((p) => Object.assign({}, p, { kg: 2 })) }) } }); await folga();
+    const a5 = t5.plBotoes.find((b) => b.dataset.predio === 'A-02');
+    assert.ok(/^A-02: 6 níveis × 2 apartamentos — 📦 3 de 12 posições com estoque \(25% · bastante espaço\) — ⚖️ [\d.,]+ kg$/.test(a5.title), a5.title);
     /* (Codex #1254) no 🎨 Cores, o aberto / o produto buscado continua à vista no ☰ Mapa e nos acrescentados (o azul passa por cima das cores) */
     assert.ok(HTML.includes(' #mapa.ocup-cores .cel[aria-pressed="true"],#mapa.ocup-cores .cel.tem[aria-pressed="true"]{background:#5bd1ff;border-color:#5bd1ff;color:#06222e;box-shadow:none}') &&
       HTML.includes(' #plantaNovos.ocup-cores .pl-novo[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;') &&
