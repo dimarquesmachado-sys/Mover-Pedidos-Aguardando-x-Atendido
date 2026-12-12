@@ -40,6 +40,9 @@
     (lib/galpao-onda): o cabeçalho diz quantos da fila não couberam (ficam pra próxima) e o rodapé marca o pedido com produto
     sem medida ("sem medida: confira se cabe"). E com as ruas em que o carrinho entra, a lista só manda pegar nelas; o cabeçalho diz
     quantos da fila têm produto só fora delas (ficam pra próxima).
+  · (12/12, o "não coube" — a medida é estimativa) do lado de cada caixa, o ↔ Não coube: a tela mostra as caixas livres do carrinho
+    (as maiores primeiro), a pessoa bipa a nova e o pedido vai pra ela (o que já estava na de antes, ela passa); sem nenhuma, ✋ Fica
+    fora da caixa — as peças desse pedido ficam com ela (o ✓ Está com o pedido, sem caixa pra bipar) e o checkout diz.
 -->
 <script>/* (07/12) num quadro — a gaveta do 📋 Separar do checkout: sem a barra de cima (o nome, os atalhos do WMS, o 🚪 Sair) e sem o 🔎 */
 if (window.self !== window.top) document.documentElement.classList.add('embutido');</script>
@@ -154,6 +157,10 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   /* (08/12, passo 7c) o 🛒 carrinho: pra qual caixa vai cada peça na mão */
   .colocar{background:#10293a;border-color:#38bdf8} .colocar .cx-tit{color:#7dd3fc}
   .col-cx{display:flex;gap:10px;align-items:baseline;margin:6px 0 0;overflow-wrap:anywhere} .col-cx b{font-size:22px;white-space:nowrap} .col-cx .nw{white-space:nowrap}
+  /* (12/12, o "não coube": a medida é estimativa) o botão pequeno do lado da caixa; o fora da caixa, laranja */
+  .col-cx.nc{flex-wrap:wrap} .col-cx.nc span{flex:1 1 0;min-width:min-content} .col-cx button{margin-left:auto;flex:none;min-height:30px;padding:2px 8px;font-size:13px;white-space:nowrap} .col-cx.fora b{color:var(--girassol)}
+  .nc-lv{font-size:13px;color:var(--calmo);overflow-wrap:anywhere}
+  .caixa-ab .botoes.nc-bt button{flex:none;min-height:36px;padding:4px 12px}   /* (do tamanho do texto, na mesma linha) */
   .caixa-ab .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .caixa-ab .botoes button{flex:1 1 140px;white-space:nowrap}
   .caixa-ab .cx-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -319,8 +326,16 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
       <div id="colocar" class="caixa-ab colocar" hidden>
         <div class="cx-tit" id="colTit"></div>
         <div id="colCaixas"></div>
-        <label class="campo" for="fCaixa"><span>Bipe a etiqueta da caixa</span>
+        <label class="campo" for="fCaixa" id="campoCaixa"><span>Bipe a etiqueta da caixa</span>
           <div class="linha-campo"><input id="fCaixa" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CAR-1-01" enterkeyhint="go"></div></label>
+        <!-- (12/12, o "não coube") o pedido vai pra outra caixa livre do carrinho, ou fica fora da caixa -->
+        <div id="ncBox" hidden>
+          <div class="cx-q" id="ncTit"></div>
+          <div class="nc-lv" id="ncLivres"></div>
+          <label class="campo" for="fNovaCaixa"><span>Bipe a caixa nova</span>
+            <div class="linha-campo"><input id="fNovaCaixa" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CAR-1-07" enterkeyhint="go"></div></label>
+          <div class="botoes nc-bt"><button type="button" data-acao="nc-fora">✋ Fica fora da caixa</button><button type="button" data-acao="nc-cancelar">Cancelar</button></div>
+        </div>
       </div>
       <!-- (06/12) a 📦 caixa aberta pela lista, até ser fechada -->
       <div id="caixa" class="caixa-ab" hidden>
@@ -849,6 +864,7 @@ function colocarPendente(){
 function fecharColocarTela(){
   $('colocar').hidden = true; $('fCaixa').value = '';
   $('campoPos').hidden = false;
+  nc = null; $('ncBox').hidden = true; $('campoCaixa').hidden = false;   /* (12/12: o "não coube" aberto fecha junto) */
 }
 function mostrarColocar(){
   const ln = colocarPendente();
@@ -859,9 +875,15 @@ function mostrarColocar(){
     '<div class="cx-sku">' + esc(ln.descricao || '') + '</div>';
   /* (Codex #1199) pra qual caixa vai o que está na mão: o que o servidor diz (`vai`) — e o bipe da caixa põe exatamente isso */
   const vai = Array.isArray(ln.vai) ? ln.vai : [];
-  $('colCaixas').innerHTML = vai.length ? vai.map((x) => '<div class="col-cx"><b>📦 ' + esc(String(x.caixa).slice(-2)) + '</b><span>← ' + x.q + (x.q === 1 ? ' peça' : ' peças') +
-    ' · <span class="nw">pedido ' + esc(x.numero) + '</span></span></div>').join('')
+  /* (12/12, o "não coube" — a medida é estimativa) cada caixa com o ↔ Não coube; o pedido fora da caixa, com o ✓ Está com o pedido */
+  $('colCaixas').innerHTML = vai.length ? vai.map((x) => (x.fora ? '<div class="col-cx nc fora"><b>✋</b>' : '<div class="col-cx nc"><b>📦 ' + esc(String(x.caixa).slice(-2)) + '</b>') + '<span>← ' + x.q + (x.q === 1 ? ' peça' : ' peças') +
+    ' · <span class="nw">pedido ' + esc(x.numero) + '</span>' + (x.fora ? ' <span class="nw">(fora da caixa)</span>' : '') + '</span>' +
+    (x.fora ? '<button type="button" data-acao="mao" data-pedido="' + esc(x.pedido) + '">✓ Está com o pedido</button>'
+      : '<button type="button" data-acao="nc" data-caixa="' + esc(x.caixa) + '" title="a medida é uma estimativa — se a peça não coube nesta caixa, toque aqui">↔ Não coube</button>') + '</div>').join('')
     : '<div class="cx-q">Nenhuma caixa espera essas peças — devolva na posição e ⏹ Encerre a lista (o que faltar volta na próxima).</div>';
+  const donoNc = nc ? (listaAtual.pedidos || []).find((p) => p.caixa === nc.de) : null;
+  if (nc && (!vai.some((x) => x.caixa === nc.de) || !donoNc || String(donoNc.id) !== nc.pedido)) { nc = null; $('ncBox').hidden = true; }   /* (a caixa dele mudou por trás: o "não coube" aberto não vale mais) */
+  $('campoCaixa').hidden = !!nc;
   $('bipe').setAttribute('data-vez', 'carrinho');
   $('colocar').hidden = false;
   $('fCaixa').focus();
@@ -902,6 +924,83 @@ async function caixaBipada(){
     if (!semSaber) col = null;
     if (e.resposta && e.resposta.lista && listaAtual && listaAtual.id === lista) mostrarLista(e.resposta.lista);
     dizer('msgBipe', semSaber ? 'Não deu pra saber se pôs na caixa (' + e.message + ') — bipe a mesma caixa de novo: não põe duas vezes' : '⚠️ ' + e.message, 'erro');
+  } finally { ocupado = false; }
+}
+/* ═══ O "NÃO COUBE" (12/12 — Codex, revisão de 11/12: "Apresentar a capacidade como estimativa e oferecer ao estoquista a opção 'não
+   coube' com replanejamento"; o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro" e, sem caixa
+   livre: "Fora da caixa, marcado"). A medida diz se cabe — é estimativa. Não coube: a tela pergunta as caixas livres do carrinho (as
+   maiores primeiro) e quem separa bipa a nova; o pedido vai pra ela (o que já estava na de antes, ele passa pra nova). Sem nenhuma, ✋
+   fora da caixa: as peças ficam com ele, e o checkout diz. Sem resposta, o mesmo pedido vai IGUAL de novo (o mesmo envio) ═══ */
+let nc = null;   /* { pedido, numero, de, sku, envio, mandado } — o "não coube" aberto */
+async function naoCoubeAbrir(de){
+  const ln = colocarPendente(), pd = de && listaAtual ? (listaAtual.pedidos || []).find((p) => p.caixa === de) : null;   /* (o pedido da caixa: o da lista) */
+  if (!ln || !pd) return;
+  const pedido = String(pd.id);
+  nc = { pedido, numero: pd.numero || pedido, de, sku: ln.sku, envio: null, mandado: null };
+  $('ncTit').innerHTML = '↔ Não coube na caixa <b>' + esc(String(de).slice(-2)) + '</b> (pedido ' + esc(nc.numero) + '): bipe outra caixa livre do carrinho';
+  $('ncLivres').textContent = 'procurando as caixas livres…';
+  $('campoCaixa').hidden = true; $('ncBox').hidden = false; $('fNovaCaixa').value = ''; $('fNovaCaixa').focus();
+  dizer('msgBipe', '');
+  try {
+    const r = await api('/separar-caixas-livres?id=' + encodeURIComponent(listaAtual.id) + '&pedido=' + encodeURIComponent(pedido));
+    if (!nc || nc.pedido !== pedido) return;
+    const med = (m) => (m && m.l ? ' (' + [m.l, m.a, m.p].join('×') + ')' : '');
+    $('ncLivres').textContent = r.livres.length ? 'Livres: ' + r.livres.map((c) => '📦 ' + String(c.caixa).slice(-2) + med(c.medida) + (c.maior === true ? ' maior' : '')).join(' · ')
+      : 'Nenhuma caixa livre neste carrinho — toque em ✋ Fica fora da caixa';
+  } catch (e) { if (nc && nc.pedido === pedido) $('ncLivres').textContent = '⚠️ ' + e.message + ' — bipe a caixa que você vê livre'; }
+}
+function naoCoubeFechar(){ nc = null; $('ncBox').hidden = true; $('campoCaixa').hidden = false; $('fCaixa').focus(); }
+/* a caixa nova bipada (`para`) — ou null: fica fora da caixa (a pessoa confirma antes) */
+async function naoCoubeEnviar(para){
+  if (!nc || !listaAtual) return;
+  if (ocupado) return esperarResposta('fNovaCaixa');
+  $('fNovaCaixa').value = '';
+  if (para === '') return;
+  if (para === null && !(await perguntar({ tit: 'O pedido ' + nc.numero + ' fica fora da caixa?', sub: 'Nenhuma caixa livre serve pra ele.',
+    itens: ['as peças dele ficam com você — na mão ou em cima do carrinho', 'o checkout mostra que ele está fora da caixa'], sim: '✋ Fica fora da caixa' }))) return;
+  if (!nc) return;
+  const lista = listaAtual.id, ped = lista + '|' + nc.pedido + '|' + nc.de + '|' + (para === null ? 'FORA' : para.toUpperCase());
+  if (!nc.envio || nc.mandado !== ped) Object.assign(nc, { envio: 'nc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), mandado: ped });
+  ocupado = true;
+  dizer('msgBipe', 'trocando a caixa…');
+  try {
+    const r = await api('/separar-trocar-caixa', Object.assign({ id: lista, pedido: nc.pedido, de: nc.de, sku: nc.sku, envio: nc.envio }, para === null ? { fora: true } : { para }));
+    somBipe(true);
+    const t = r.trocou, mover = t.mover > 0 ? ' — passe ' + (t.mover === 1 ? 'a peça que já estava' : 'as ' + t.mover + ' peças que já estavam') + ' na caixa ' + String(t.de).slice(-2) + (t.fora ? ' pra junto dele' : ' pra ' + String(t.para).slice(-2)) : '';
+    nc = null; $('ncBox').hidden = true; $('campoCaixa').hidden = false;
+    if (r.lista && listaAtual && listaAtual.id === lista) mostrarLista(r.lista);
+    dizer('msgBipe', '✓ Pedido ' + t.numero + (t.fora ? ' fora da caixa' : ' agora na caixa ' + String(t.para).slice(-2)) + mover + (r.repetido ? ' (já tinha trocado)' : ''), 'ok');
+  } catch (e) {
+    somBipe(false);
+    const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
+    if (!semSaber && nc) nc.envio = null;
+    if (e.resposta && e.resposta.lista && listaAtual && listaAtual.id === lista) mostrarLista(e.resposta.lista);
+    dizer('msgBipe', semSaber ? 'Não deu pra saber se trocou (' + e.message + ') — ' + (para === null ? 'toque em ✋ Fica fora da caixa' : 'bipe a mesma caixa') + ' de novo: não troca duas vezes' : '⚠️ ' + e.message, 'erro');
+  } finally { ocupado = false; }
+}
+/* o ✓ Está com o pedido: as peças na mão do pedido FORA DA CAIXA ficam com ele (como o bipe da caixa, sem caixa) */
+async function colocarFora(pedido){
+  if (ocupado) return;
+  const ln = colocarPendente();
+  if (!ln || !pedido) return;
+  const postos = Object.keys(ln.postos || {}).reduce((s, k) => s + (Number(ln.postos[k]) || 0), 0);
+  const lista = listaAtual.id, ped = lista + '|' + ln.sku + '|FORA-' + pedido + '|' + postos;
+  if (!col || col.mandado !== ped) col = { envio: 'col-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), mandado: ped };
+  ocupado = true;
+  dizer('msgBipe', 'confirmando…');
+  try {
+    const r = await api('/separar-colocar', { id: lista, sku: ln.sku, fora: true, pedido, envio: col.envio, mostrou: Object.fromEntries((ln.vai || []).map((x) => [x.fora ? 'FORA-' + x.pedido : x.caixa, x.q])) });
+    somBipe(true); col = null;
+    const c = r.colocou, aviso = '✓ ' + c.qtd + ' × ' + ln.sku + ' com o pedido ' + c.numero + ' (fora da caixa)' + (r.repetido ? ' (já tinha ido)' : '');
+    if (r.lista && listaAtual && listaAtual.id === lista) mostrarLista(r.lista);
+    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista); return; }
+    dizer('msgBipe', aviso, 'ok');
+  } catch (e) {
+    somBipe(false);
+    const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));
+    if (!semSaber) col = null;
+    if (e.resposta && e.resposta.lista && listaAtual && listaAtual.id === lista) mostrarLista(e.resposta.lista);
+    dizer('msgBipe', semSaber ? 'Não deu pra saber se foi (' + e.message + ') — toque em ✓ Está com o pedido de novo: não conta duas vezes' : '⚠️ ' + e.message, 'erro');
   } finally { ocupado = false; }
 }
 
@@ -1545,6 +1644,10 @@ document.addEventListener('click', (ev) => {
   if (a === 'criar') criarLista();
   else if (a === 'onda') criarOnda();
   else if (a === 'liberar-presas') liberarPresas(bt.dataset.numero);   /* (Codex, revisão de 11/12 — item 4) */
+  else if (a === 'nc') naoCoubeAbrir(bt.dataset.caixa);   /* (12/12, o "não coube") */
+  else if (a === 'nc-fora') naoCoubeEnviar(null);
+  else if (a === 'nc-cancelar') naoCoubeFechar();
+  else if (a === 'mao') colocarFora(bt.dataset.pedido);
   else if (a === 'mkt') { mktEscolhido = bt.dataset.mkt || ''; desenharFiltro(); }
   else if (a === 'abrir') abrirLista(bt.dataset.id);
   else if (a === 'voltar') voltar();
@@ -1578,6 +1681,7 @@ document.addEventListener('click', (ev) => {
 $('fPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); posicaoBipada(); } });
 $('fProd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); produtoBipado(); } });
 $('fSolta').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); soltaBipada(); } });
+$('fNovaCaixa').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); naoCoubeEnviar(String($('fNovaCaixa').value || '').trim()); } });   /* (12/12, o "não coube") */
 $('fCaixa').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); caixaBipada(); } });   /* (08/12, passo 7c) */
 $('fContPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); contarPosBipada(); } });
 $('fContQtd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); contarEnviar(false); } });
@@ -1601,7 +1705,7 @@ function semTeclado(c){
 }
 $('fCarrinho').addEventListener('change', carrinhoMudou);   /* (08/12, passo 7b) */
 semTeclado($('fPos')); semTeclado($('fProd')); semTeclado($('fSolta')); semTeclado($('fCaixa')); semTeclado($('fContPos'));
-if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); botaoCamera($('fCaixa')); botaoCamera($('fSolta')); botaoCamera($('fContPos')); }   /* a câmera do celular como leitor (só no celular) */
+if (typeof botaoCamera === 'function') { botaoCamera($('fPos')); botaoCamera($('fProd')); botaoCamera($('fCaixa')); botaoCamera($('fNovaCaixa')); botaoCamera($('fSolta')); botaoCamera($('fContPos')); }   /* a câmera do celular como leitor (só no celular) */
 
 /* a lista que estava aberta (#lista=…, o recarregar da página) abre de novo; senão, as listas. (06/12) A entrada da tela no
    histórico é a das listas (sem o #lista): a lista que abre é o passo seguinte, e o voltar do celular volta pras listas */

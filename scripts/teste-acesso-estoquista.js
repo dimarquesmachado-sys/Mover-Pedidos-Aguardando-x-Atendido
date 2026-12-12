@@ -52,6 +52,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 08/12 (passo 7d): as caixas do 🛒 carrinho de um pedido — o checkout mostra ao abrir o pedido (a caixa, o carrinho, a lista, as
      peças postas); nada de produto, preço nem cliente */
   '/separar-caixas-do-pedido',
+  /* 12/12 (o "não coube"): as caixas livres do 🛒 carrinho da lista pro pedido que não coube (o código e a medida de cada uma, e o número
+     do pedido); é o estoquista quem separa. Nada de produto, preço nem cliente */
+  '/separar-caixas-livres',
   /* 05/12: a tela de separar pela posição (b2) — a página, com os atalhos do WMS (o ✅ Aprovar só pra admin) */
   '/separar',
   /* 05/12: a 🗃️ Caixa master pendente (passo 3b) — a página e o contado sem a resposta da caixa master (posição, produto, nome,

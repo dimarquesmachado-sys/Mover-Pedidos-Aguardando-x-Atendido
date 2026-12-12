@@ -169,10 +169,24 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     marca ✅. Bipar a caixa na busca da lista abre o pedido dela (o da fila deste checkout; dois na mesma caixa: diz, não abre). A
     caixa continua sendo liberada pelo checkout concluído. (galpao-separacao › pedidosDaCaixa; rotas-galpao-separacao ›
     /separar-pedido-da-caixa; painel-carrinho-caixa.js; o onScan e a busca do painel-galpao.html.)
-  - ⬜ **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz
+  - 🔄 **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz
     que não coube, o pedido vai pra outra caixa livre maior, e o WMS aprende (o produto fica "maior" que o cadastro naquela conta;
     o que coube também confirma); cada "não coube" vira a tarefa 🟡 "📏 Medir o produto" — a medida medida passa a valer no WMS
     (o dono: "Será que então a medida dele no Bling está desatualizado?"); gravar no Bling também, só com o OK dele.
+    A revisão do Codex de 11/12 chegou no mesmo ponto: "duas caixas rígidas de 8 × 8 × 6 cm foram aceitas em um vão de 10 × 10 × 10 cm
+    … Apresentar a capacidade como estimativa e oferecer ao estoquista a opção 'não coube' com replanejamento". O que o dono escolheu
+    (12/12): sem caixa livre maior, "Fora da caixa, marcado"; e a medida — "Ja pede pra medir ali na hora ou no checkout. Onde seria
+    melhor?" → no checkout (a peça na mão, na bancada, o mesmo pedido; na separação a pessoa está andando com o carrinho); até medir, o
+    WMS não confia na medida do Bling daquele produto (vai pro maior lugar, "confira se cabe").
+    ✅ (1ª parte) **o "não coube" na separação**: do lado de cada caixa, o ↔ Não coube — a tela mostra as caixas livres do carrinho (nem
+    desta lista, nem travadas esperando a embalagem aqui ou na vizinha; as maiores pela medida do cadastro primeiro), a pessoa bipa a
+    nova e o pedido vai pra ela (o que já estava na de antes, ela passa — a tela diz quantas); sem nenhuma, ✋ Fica fora da caixa: as
+    peças desse pedido ficam com ela (o ✓ Está com o pedido, sem caixa pra bipar), a lista fecha igual, o encerrar com peça dele na mão
+    é recusado, e o checkout mostra "✋ fora da caixa · carrinho 1" (sem pedir bipe de caixa). A troca fica gravada na lista (`trocas`: o
+    pedido, o produto que não coube, de qual caixa pra qual). (galpao-separacao › caixasLivres, trocarCaixa, colocar com `fora`;
+    rotas /separar-caixas-livres e /separar-trocar-caixa; separar.html; painel-carrinho-caixa.js.)
+    ⬜ (2ª parte) o WMS aprende: o produto que não coube deixa de confiar na medida do Bling (sem medida até medir), e o checkout pede o
+    📏 dele antes de fechar o pedido — a medida medida passa a valer no WMS; gravar no Bling, só com o OK do dono.
   - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
     vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar (a devolução, o item solto). O
     carrinho é do picking (11/12, o dono: "O carrinho é mais picking. Qdo for recebimento de compra, aí é na empilhadeira, no palete
