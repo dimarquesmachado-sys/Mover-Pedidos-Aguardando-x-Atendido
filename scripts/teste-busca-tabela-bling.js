@@ -1,7 +1,7 @@
 'use strict';
 /* 12/12 — A TABELA DO BLING COMO ATALHO DO BIPE (o dono: "Faz tudo"; e "E se eu atualizar algum EAN no bling? Vc falou q o wms so
    acha prosuto na tabela"). Prova, com as peças de produção:
-     A  lib/galpao-catalogo › acharId: o EAN, o EAN da embalagem e o código (sem diferença de maiúscula) → o ID; o EAN que está em
+     A  lib/galpao-catalogo › acharId: o EAN, o EAN da embalagem e o código (na caixa exata) → o ID; o EAN que está em
         mais de um produto não é atalho; o que não está, o vazio, a tabela que não lê: null; refeito quando o arquivo muda;
      B  lib/checkout/rotas-catalogo › /buscar-produto: achado pela tabela = o detalhe direto (sem varrer o Bling atrás dele), e SÓ
         se o detalhe de AGORA confere — o EAN trocado no Bling: o novo acha pelo Bling, o velho não acha (o Bling manda); o SKU
@@ -23,14 +23,18 @@ const TABELA = [CAB,
   ['103', 'DUP-A', 'Dup A', '7890000000999', ''],
   ['104', 'DUP-B', 'Dup B', '7890000000999', ''],
   ['105', 'TROCADO', 'EAN trocado no Bling depois da planilha', '7890000000105', ''],
-  ['106', 'RENOMEADO-VELHO', 'SKU renomeado no Bling depois da planilha', '7890000000106', '']];
+  ['106', 'RENOMEADO-VELHO', 'SKU renomeado no Bling depois da planilha', '7890000000106', ''],
+  ['108', '7890000000102', 'O código que é um número (o EAN de outro)', '', ''],
+  ['109', 'CAIXA', 'Código que passou a minúsculo no Bling (e um CAIXA novo)', '', '']];
 
 (async () => {
   /* ═══ A — acharId ═══ */
   const dA = path.join(tmp, 'a');
   assert.strictEqual(GC.importar(dA, TABELA, { quando: Date.now() - 1000 }).ok, true);
-  assert.deepStrictEqual(['7890000000101', '17890000000108', ' lixa-120 ', 'DISCO-5', '7890000000999', 'DUP-A', 'NADA', '', null].map((q) => GC.acharId(dA, q)),
-    ['101', '101', '101', '102', null, '103', null, null, null], 'o EAN, o da embalagem e o código (sem maiúscula, sem o TAB); o EAN em dois produtos não é atalho');
+  assert.deepStrictEqual(['7890000000101', '17890000000108', ' LIXA-120 ', 'disco-5', 'DISCO-5', '7890000000999', 'DUP-A', 'NADA', '', null].map((q) => GC.acharId(dA, q)),
+    ['101', '101', '101', '102', null, null, '103', null, null, null], 'o EAN, o da embalagem e o código (na caixa exata, sem o TAB); o EAN em dois produtos não é atalho');
+  assert.deepStrictEqual([GC.acharId(dA, '7890000000102'), GC.acharId(dA, '7890000000102', 'ean'), GC.acharId(dA, '7890000000102', 'codigo'), GC.acharId(dA, 'DUP-A', 'ean'), GC.acharId(dA, '7890000000101', 'codigo')],
+    ['102', '102', '108', null, null], 'o tipo: só os EANs, ou só o código');
   GC.importar(dA, [CAB, ['107', 'NOVO', '', '7890000000107', '']], { quando: Date.now() });
   assert.strictEqual(GC.acharId(dA, '7890000000107'), '107', 'o arquivo mudou: refeito');
   const torto = path.join(tmp, 'torto'); fs.mkdirSync(torto); fs.writeFileSync(path.join(torto, GC.ARQUIVO), '{');
@@ -46,7 +50,8 @@ const TABELA = [CAB,
     { id: 103, codigo: 'DUP-A', nome: 'Dup A', gtin: '7890000000999' },
     { id: 104, codigo: 'DUP-B', nome: 'Dup B', gtin: '7890000000999' },
     { id: 105, codigo: 'TROCADO', nome: 'EAN trocado', gtin: '7890000000555' },
-    { id: 106, codigo: 'RENOMEADO-NOVO', nome: 'SKU renomeado', gtin: '7890000000106' }];
+    { id: 106, codigo: 'RENOMEADO-NOVO', nome: 'SKU renomeado', gtin: '7890000000106' },
+    { id: 109, codigo: 'caixa', nome: 'Agora minúsculo' }, { id: 110, codigo: 'CAIXA', nome: 'O CAIXA novo, depois da planilha' }];
   const montar = (dir) => {
     const log = [];
     const porId = (i) => BLING.find((x) => String(x.id) === String(i)) || null;
@@ -82,7 +87,9 @@ const TABELA = [CAB,
   r = await b.pedir('disco-5');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'disco-5', ['/produtos/102']], 'o código pela tabela: sem as 3 caixas do ?codigo=');
   r = await b.pedir('DISCO-5');
-  assert.deepStrictEqual([r.ok, r.produto.sku, b.log.some((p) => /\?codigo=/.test(p))], [true, 'disco-5', false], 'o código noutra caixa: a tabela acha, o Bling confirma');
+  assert.deepStrictEqual([r.ok, r.produto.sku, b.log[0]], [true, 'disco-5', '/produtos?codigo=DISCO-5&limite=1'], 'o código noutra caixa: a busca de sempre (as 3 caixas do Bling)');
+  r = await b.pedir('CAIXA');
+  assert.deepStrictEqual([r.ok, r.produto.sku, b.log[0]], [true, 'CAIXA', '/produtos/109'], 'o da tabela virou minúsculo no Bling: não é mais este — o CAIXA de agora, pelo Bling');
   r = await b.pedir('7890000000999');
   assert.ok(r.ok && b.log.some((p) => /gtins\[\]=7890000000999/.test(p)), 'o EAN em dois produtos: a busca de sempre (o Bling)');
   /* o EAN trocado no Bling depois da planilha: o novo acha pelo Bling; o velho — que a tabela ainda tem — não acha (o Bling manda) */
