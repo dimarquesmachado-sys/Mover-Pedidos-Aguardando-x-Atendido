@@ -331,6 +331,19 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     que ganhavam código junto vão mesmo com o quadro aberto em outra posição. (galpao-lpn ›
     doPedido, marcarPedido, comecarPedido, etiqueta; rotas-galpao-local › /localizacao-caixa-nova e /localizacao-caixa-pedido;
     cadastro-pendente-galpao.js.)
+  - (11/12, Codex — revisão de 11/12, item 5) **a mesma etiqueta não sai em duas caixas**. Duas portas fechadas:
+    (a) **a remessa marcada antes da Zebra** — a tela do notebook marca no servidor as que vão (a identidade da remessa) antes do
+    qz.print; a marcada não volta pra fila sozinha (antes: a tela fechou, a resposta da baixa se perdeu ou o QZ falhou depois de
+    mandar → em 5 minutos ela saía de novo, e as duas etiquetas iguais iam pra duas caixas). O QZ fora / sem impressora (nada foi):
+    voltam na hora. O qz.print que falhou (pode ter saído): a fila pergunta **"saíram na Zebra?"** — ✅ Saíram dá a baixa; 🖨️ Não
+    saíram devolve pra fila. Nem o "Imprimir sozinho", nem outra tela mandam a em dúvida; a remessa de outra tela ainda no prazo
+    dela fica ⏳ (sem a pergunta). (b) **o número que volta** — o dono (11/12): "Faz uma nova então" (o número de etiqueta já
+    impressa não volta): apagado, o número só volta pro próximo gerar se a etiqueta **nunca foi impressa** (a do cadastro do 📍
+    Mapeamento que não chegou na fila, nem na tela do admin); a do lote do admin (impressa ao gerar) e a que foi pra fila ficam
+    **anuladas** — bipada, "foi apagada"; o número não volta e a numeração não desce (nem com os testes apagados inteiros). O
+    cadastro de antes desta versão: os apagados de antes não voltam, e o gerar pula o fim de lote que desceu. O 🗑️ do admin diz
+    quantas voltam e quantas não. (galpao-lpn › enviarDaFila, resolverEnvio, apagar/gerar com `reusar` e `anulados`, lote `marcar`;
+    rotas-enderecos › /enderecos-lpn-enviando e /enderecos-lpn-incerta; enderecos.html › filaImprimir e filaIncertas.)
 - **Caixa master na separação** (passo 3b, 05/12): o WMS diz se o estoquista precisa ABRIR uma caixa master e onde guardar o
   que sobrou, "tudo pela lógica, conforme saída de estoque"; e **nunca deixar uma caixa master semiaberta** — "Eles abrem
   uma caixa master com 10 peças, pegam 4 peças e a caixinha master lá grandona ocupando espaço". Ou seja: a separação tira

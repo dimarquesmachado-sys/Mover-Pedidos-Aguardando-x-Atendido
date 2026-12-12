@@ -1,0 +1,282 @@
+{
+ "origem": "11/12/2026 — Codex (revisão de 11/12), item 5: a etiqueta impressa em dobro — a remessa marcada antes da Zebra (a em dúvida não sai de novo sozinha; a tela pergunta) e o número que volta só se nunca foi impresso (o dono: \"Faz uma nova então\")",
+ "_nota": "lib/galpao-lpn (enviarDaFila, resolverEnvio, apagar/gerar com reusar e anulados, lote marcar); rotas-enderecos (enviando, incerta, lote); rotas-galpao-local (o cadastro marca o lote); enderecos.html (a fila do notebook)",
+ "testes": [
+  "scripts/teste-galpao-caixa-nova.js",
+  "scripts/teste-galpao-lpn.js",
+  "scripts/teste-galpao-cxm-retomada.js",
+  "scripts/teste-galpao-apagar-caixa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a em dúvida sai de novo pra quem pegar",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "Number.isInteger(x.numero) && !x.envio && (!pegaVale(x, agora)",
+   "para": "Number.isInteger(x.numero) && (!pegaVale(x, agora)"
+  },
+  {
+   "nome": "marca a que outra aba pegou",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "|| x.envio || !x.pego || x.pego.aba !== aba) continue;",
+   "para": "|| x.envio) continue;"
+  },
+  {
+   "nome": "marca de novo a que já está numa remessa",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "|| x.envio || !x.pego || x.pego.aba !== aba) continue;",
+   "para": "|| !x.pego || x.pego.aba !== aba) continue;"
+  },
+  {
+   "nome": "a marcada não diz 'enviando'",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    (d.impressao || (d.impressao = {}))[x.numero] = { estado: 'enviando', em };\n",
+   "para": ""
+  },
+  {
+   "nome": "resolver mexe na remessa de outra",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "(um == null || x.envio.id === um)",
+   "para": "true"
+  },
+  {
+   "nome": "a que volta fica presa na aba",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    delete x.envio; delete x.pego;",
+   "para": "    delete x.envio;"
+  },
+  {
+   "nome": "'saíram' devolve pra fila",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (o.saiu === true) {\n",
+   "para": "  if (false) {\n"
+  },
+  {
+   "nome": "a que volta não diz 'fila'",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    (d.impressao || (d.impressao = {}))[x.numero] = { estado: 'fila', em };\n    voltaram++;",
+   "para": "    voltaram++;"
+  },
+  {
+   "nome": "o número do lote do admin volta (a impressa sai de novo)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "d.lotes.some((l) => l && l.cadastro === true && numsDe(l).indexOf(n) >= 0)",
+   "para": "true"
+  },
+  {
+   "nome": "o cadastro não marca o lote",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (o.cadastro === true) lote.cadastro = true;",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "o lote mostrado pro admin continua voltando",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "  if (o.marcar === true && l.cadastro) { delete l.cadastro;",
+   "para": "  if (o.marcar === true && l.cadastro) {"
+  },
+  {
+   "nome": "o gerar esquece o fim do lote apagado (de quando descia)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "(l && Number.isInteger(l.ate) && l.ate > m ? l.ate : m)",
+   "para": "(m)"
+  },
+  {
+   "nome": "o buraco de antes não é anulado",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (topo > d.ultimo) d.anulados = ",
+   "para": "    if (false) d.anulados = "
+  },
+  {
+   "nome": "os livres de antes voltam a valer",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "Array.isArray(d.livres) ? d.livres : []",
+   "para": "[]"
+  },
+  {
+   "nome": "a anulada vale",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const apagadoJa = (d, n) => reusarDe(d).indexOf(n) >= 0 || anuladosDe(d).indexOf(n) >= 0;",
+   "para": "const apagadoJa = (d, n) => reusarDe(d).indexOf(n) >= 0;"
+  },
+  {
+   "nome": "o apagar não anula",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "    if (anula.length) d.anulados = (Array.isArray(d.anulados)",
+   "para": "    if (false) d.anulados = (Array.isArray(d.anulados)"
+  },
+  {
+   "nome": "a resposta não diz as anuladas",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "em_uso: fica.map(codigo), anuladas: anula.map(codigo) };",
+   "para": "em_uso: fica.map(codigo) };"
+  },
+  {
+   "nome": "a rota não passa a remessa",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "envio: typeof b.envio === 'string' ? b.envio : null, envios:",
+   "para": "envio: null, envios:"
+  },
+  {
+   "nome": "a rota não marca o lote mostrado",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "LPN.lote({ numero: body && body.numero, marcar: true });",
+   "para": "LPN.lote({ numero: body && body.numero });"
+  },
+  {
+   "nome": "a rota: 'saíram' vira 'não saíram'",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "saiu: b.saiu === true, envio",
+   "para": "saiu: false, envio"
+  },
+  {
+   "nome": "a rota: marcar vira soltar",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "LPN.enviarDaFila({ codigos: b.codigos, aba: b.aba, envio: b.envio, agora: agora() })",
+   "para": "LPN.soltarDaFila({ codigos: b.codigos, aba: b.aba })"
+  },
+  {
+   "nome": "o cadastro gera sem a marca (o recusado não volta)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pedido: b.pedido, cadastro: true });",
+   "para": "pedido: b.pedido });"
+  },
+  {
+   "nome": "o QZ fora vira dúvida",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "} catch (e) { throw antes(e); }",
+   "para": "} catch (e) { throw e; }"
+  },
+  {
+   "nome": "a falha do qz.print vira 'não foi'",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if (e && !e.naoEnviou) e.incertas = lote.length;",
+   "para": "void 0;"
+  },
+  {
+   "nome": "manda as não marcadas",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      pegas = pegas.filter((x) => marcadas.has(x.codigo));\n",
+   "para": ""
+  },
+  {
+   "nome": "a não marcada fica presa na aba",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      if (soltas.length) await api('/enderecos-lpn-soltar', { codigos: soltas, aba: ABA }).catch(() => {});",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "a marcação sem resposta não volta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      await api('/enderecos-lpn-incerta', { codigos: cods, saiu: false, envio }).catch(() => {}); ",
+   "para": "      "
+  },
+  {
+   "nome": "devolve sem a remessa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ codigos: ficam, saiu: false, envio }",
+   "para": "{ codigos: ficam, saiu: false }"
+  },
+  {
+   "nome": "pergunta da remessa de outra tela no ar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": " && !(imprimindoFila && x.envio.aba === ABA) && !pegaPorOutra(x));",
+   "para": " && !(imprimindoFila && x.envio.aba === ABA));"
+  },
+  {
+   "nome": "pergunta da que esta tela sabe que saiu",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "x.envio && filaSemBaixa.indexOf(x.codigo) < 0 && ",
+   "para": "x.envio && "
+  },
+  {
+   "nome": "pergunta da remessa desta tela no ar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "!(imprimindoFila && x.envio.aba === ABA)",
+   "para": "true"
+  },
+  {
+   "nome": "a em dúvida conta no botão",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "!pegaPorOutra(x) && !x.envio).length;",
+   "para": "!pegaPorOutra(x)).length;"
+  },
+  {
+   "nome": "sem a pergunta na fila",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  $('cxmFila').innerHTML = (incertas.length ? ",
+   "para": "  $('cxmFila').innerHTML = (false ? "
+  },
+  {
+   "nome": "'não saíram' dá a baixa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ codigos: cods, saiu, envios }",
+   "para": "{ codigos: cods, saiu: true, envios }"
+  },
+  {
+   "nome": "o 🔖 diz que o número volta sempre",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "volta: !(r.anuladas || []).length,",
+   "para": "volta: true,"
+  },
+  {
+   "nome": "o 🔖 diz que o número nunca volta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "volta: !(r.anuladas || []).length,",
+   "para": "volta: false,"
+  },
+  {
+   "nome": "a tela do 🔖 promete o número de volta",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "(r.volta === true ? ', e o número volta pra próxima que for gerada' : ': jogue ela fora (o número não volta)')",
+   "para": "', e o número volta pra próxima que for gerada'"
+  },
+  {
+   "nome": "a resposta velha mexe na remessa nova (não saíram)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "(!vistos || vistos[codigo(x.numero)] === x.envio.id)",
+   "para": "true"
+  },
+  {
+   "nome": "a resposta velha dá a baixa na remessa nova (saíram)",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "const ok = fila.filter(vale).map((x) => codigo(x.numero));",
+   "para": "const ok = nums.map(codigo);"
+  },
+  {
+   "nome": "a rota esquece a remessa mostrada",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "envios: b.envios && typeof b.envios",
+   "para": "envios: null && typeof b.envios"
+  },
+  {
+   "nome": "a tela não diz qual remessa mostrava",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ codigos: cods, saiu, envios }",
+   "para": "{ codigos: cods, saiu }"
+  },
+  {
+   "nome": "a baixa pendente não reabilita o imprimir",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "!(livres || baixaPendente) || imprimindoFila",
+   "para": "!livres || imprimindoFila"
+  },
+  {
+   "nome": "a baixa pendente não dispara o automático",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "if ((livres || baixaPendente) && $('fFilaAuto')",
+   "para": "if (livres && $('fFilaAuto')"
+  },
+  {
+    "nome": "a resposta sem a remessa vale (Codex #1252)",
+    "arquivo": "lib/galpao-lpn.js",
+    "de": "  if (!vistos && um == null) return { ok: false, erro: 'qual remessa? (o envio da pergunta)' };\n",
+    "para": ""
+  },
+  {
+    "nome": "a resposta velha diz que valeu (Codex #1252)",
+    "arquivo": "lib/checkout/painel/enderecos.html",
+    "de": "    msg('msgFila', !n ? '⚠️ essa pergunta já tinha resposta em outra tela — a lista foi atualizada' : ",
+    "para": "    msg('msgFila', false ? '' : "
+  }
+ ]
+}
