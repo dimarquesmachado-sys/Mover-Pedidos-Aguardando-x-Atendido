@@ -945,6 +945,16 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       M.ctx.souAdmin = (q) => q === 'joao';
       x = await M.chama('GET', P + '/localizacao-tudo');
       assert.deepStrictEqual([de(p1.sku).custo, de(p2.sku).custo, de(p1.sku).m3], [12.5, null, 0.024], 'o admin: o custo de uma peça');
+      /* (12/12, o dono: "Mapa de volume é o q tiver na posicao, seja caixa master ou produto unitario") cada lugar leva o volume do que
+         está nele: o solto pela peça; a 📦 caixa master pela 📏 dela (sem precisar da peça na tabela) */
+      assert.deepStrictEqual(de(p1.sku).locais.map((l) => l.volume), de(p1.sku).locais.map((l) => ({ m3: Math.round(l.qtd * 0.024 * 1e6) / 1e6, falta: false })), 'o solto: quantas × a peça');
+      assert.ok(de(p2.sku).locais.every((l) => l.volume.m3 === 0 && l.volume.falta === true), 'sem a peça (outro cadastro): falta');
+      { const arqE = path.join(dirC, 'galpao-estoque.json'), antes = fs.readFileSync(arqE);
+        { const rd = GE.criar({ arquivo: arqE }).definir({ endereco: 'A-02-05-01', sku: 'CX-MASTER-T', qtd: 375, quem: 'joao', produto: { id: '777', nome: 'Na caixa' }, master: true, por_caixa: 25, medida: { l: 40, a: 30, p: 30 } }); assert.ok(rd.ok, JSON.stringify(rd)); }
+        x = await M.chama('GET', P + '/localizacao-tudo');
+        assert.deepStrictEqual(de('CX-MASTER-T').locais.map((l) => [l.endereco, l.volume]), [['A-02-05-01', { m3: 0.54, falta: false }]], 'a caixa master: as 15 caixas pela 📏 (40 × 30 × 30 cm) — sem a peça na tabela');
+        assert.ok(!('master' in de('CX-MASTER-T').locais[0]) && !('medida' in de('CX-MASTER-T').locais[0]), 'a caixa do lugar não vai pra tela (só o volume)');
+        fs.writeFileSync(arqE, antes); }
       fs.writeFileSync(path.join(dirC, CAT.ARQUIVO), '{ torto');
       x = await M.chama('GET', P + '/localizacao-tudo');
       assert.deepStrictEqual([x.o.ok, x.o.produtos.some((p) => 'm3' in p || 'custo' in p), x.o.tabela_erro, x.o.produtos.every((p) => 'kg' in p)], [true, false, 'não consegui ler a tabela guardada', true], 'a tabela que não lê: nenhum dos dois, o erro dito (o peso fica)');

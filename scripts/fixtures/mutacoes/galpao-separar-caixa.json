@@ -85,8 +85,8 @@
   {
    "nome": "e14 o onde está sem as peças de cada caixa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "pecas: d.lpn[c] && Number.isInteger(d.lpn[c].pecas) ? d.lpn[c].pecas : null",
-   "para": "pecas: null"
+   "de": "caixas: it.lpn.map((c) => ({ codigo: c, pecas: d.lpn[c] && Number.isInteger(d.lpn[c].pecas) ? d.lpn[c].pecas : null }))",
+   "para": "caixas: it.lpn.map((c) => ({ codigo: c, pecas: null }))"
   },
   {
    "nome": "e15 o saiu sem a lista e a caixa aberta",

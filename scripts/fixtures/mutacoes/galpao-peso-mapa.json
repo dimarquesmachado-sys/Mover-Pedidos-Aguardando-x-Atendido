@@ -233,8 +233,8 @@
   {
    "nome": "v3 (12/12) a tabela torta com volume",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "tb.ok ? daTabela(x) : {}",
-   "para": "tb.ok ? daTabela(x) : { m3: null }"
+   "de": "t = tb.ok ? daTabela(x) : null",
+   "para": "t = tb.ok ? daTabela(x) : { m3: null }"
   },
   {
    "nome": "v4 (12/12) a tabela torta sem dizer",
@@ -245,8 +245,8 @@
   {
    "nome": "v5 (12/12) a vizinha fora com o volume daqui",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "for (const x of m.produtos || []) { delete x.m3; delete x.custo; }",
-   "para": "for (const x of m.produtos || []) { delete x.custo; }"
+   "de": "{ delete x.m3; delete x.custo; for (const l of x.locais",
+   "para": "{ delete x.custo; for (const l of x.locais"
   },
   {
    "nome": "v6 (12/12) o custo pro pedido da vizinha pelo nome de lá",

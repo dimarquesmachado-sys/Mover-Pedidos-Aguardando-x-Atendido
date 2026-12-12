@@ -52,8 +52,8 @@
   {
    "nome": "a9 o resumo da aprovação sem o aviso",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "contado_por: it.contado_por }, it.acima ? { acima: it.acima } : {}));",
-   "para": "contado_por: it.contado_por }, {}));"
+   "de": "contado_por: it.contado_por }, it.acima ? { acima: it.acima } : {},\n        op && op.caixas",
+   "para": "contado_por: it.contado_por }, {},\n        op && op.caixas"
   },
   {
    "nome": "a10 levar tudo no mover perde o aviso",
