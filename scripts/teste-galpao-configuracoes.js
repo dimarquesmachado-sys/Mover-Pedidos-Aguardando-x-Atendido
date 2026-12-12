@@ -169,12 +169,17 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const sw = { id: 'swCarrinho', atr: {}, disabled: true, dataset: { chave: 'carrinho' }, txt: { textContent: '' },
       setAttribute(k, v) { this.atr[k] = String(v); }, querySelector(s) { assert.strictEqual(s, '.txt'); return this.txt; } };
     els.swCarrinho = sw;
-    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', disabled: false, filhos: [], ouv: {}, cliques: 0,
-      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, click() { this.cliques++; } });
+    /* (como no navegador: trocar o textContent tira os filhos) */
+    const el = (id) => els[id] || (els[id] = Object.defineProperty({ id, _t: '', className: '', disabled: false, filhos: [], ouv: {}, cliques: 0,
+      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, click() { this.cliques++; } },
+      'textContent', { get() { return this._t; }, set(v) { this._t = v; this.filhos.length = 0; }, enumerable: true }));
     const ESTADO = { ok: true, rodando: false, contados: 1234, com_peso: 1200, sem_peso: 20, nao_achados: 0, sem_id: 3, a_ler: 11, alterados_em: '2026-12-12', ultima: { em: '2026-12-12T06:40:00.000Z' }, planilha: { em: '2026-12-12T13:50:00.000Z', quem: 'Diego' } };
     const PESOS = '/galpao-pesos';
     let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
-    const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '', filhos: [], ouv: {}, appendChild(c) { this.filhos.push(c); }, addEventListener(t, f) { this.ouv[t] = f; } }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
+    const vis = [], tela = { pedidas: [], soltas: 0 };
+    const mostrar = (estado) => { caixa.document.visibilityState = estado; vis.slice().forEach((f) => f()); };
+    const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '', filhos: [], ouv: {}, appendChild(c) { this.filhos.push(c); }, addEventListener(t, f) { this.ouv[t] = f; } }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; else if (tp === 'visibilitychange') vis.push(f); }, removeEventListener: (tp, f) => { const i = vis.indexOf(f); if (i >= 0) vis.splice(i, 1); }, visibilityState: 'visible' },
+      navigator: { wakeLock: { request: async (t) => { tela.pedidas.push(t); return { release() { tela.soltas++; } }; } } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
       fetch: async (u, op) => {
         pedidos.push([u, op && typeof op.body === 'string' ? JSON.parse(op.body) : (op && op.body) || null]);
         const c = u.startsWith(marca.PREFIXO + PESOS) ? await respostaPesos(u, op) : resposta(u, op);
@@ -257,7 +262,45 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       ['msg erro', '✗ outra coisa.csv: não é uma planilha .xls (o arquivo não começa como uma)'],
       ['msg erro', '✗ produtos_2026-12-12-10-29-18.xls: sem resposta do servidor (a internet caiu?) — tente de novo'],
       ['msg erro', '✗ produtos_2026-12-12-10-29-29.xls: a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'],
-      ['msg ok', '✓ produtos_2026-12-12-10-29-41.xls: 19 produtos gravados']], 'o resultado de cada um (sem nenhum dos contados: não diz "0")');
+      ['msg ok', '✓ produtos_2026-12-12-10-29-41.xls: 19 produtos gravados'],
+      ['msg erro', '⏸ 1 arquivo não subiu porque a conexão caiu ']], 'o resultado de cada um (sem nenhum dos contados: não diz "0"); no fim, o que caiu pela conexão');
+    assert.deepStrictEqual([tela.pedidas, tela.soltas], [['screen'], 1], '12/12: a tela acesa enquanto sobe, e solta no fim');
+    /* (12/12) o "Tentar de novo": só o que caiu pela conexão, e as linhas de antes ficam */
+    { const ult = el('pesosRes').filhos[el('pesosRes').filhos.length - 1];
+      assert.deepStrictEqual(ult.filhos.map((b) => [b.className, b.textContent, b.type]), [['bt-sec', 'Tentar de novo', 'button']]);
+      respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 7, sem_peso: 0 } : ESTADO);
+      const ini4 = pedidos.length;
+      ult.filhos[0].ouv.click();
+      for (let i = 0; i < 8; i++) await folga();
+      assert.deepStrictEqual(pedidos.slice(ini4).filter((x) => x[0].includes('-planilha')).map((x) => x[1] && x[1].name), ['produtos_2026-12-12-10-29-18.xls'], 'só o que caiu');
+      const linhas = el('pesosRes').filhos.map((f) => f.textContent);
+      assert.deepStrictEqual([linhas.length, linhas[0].slice(0, 35), linhas[5], linhas[6]], [7, '✓ produtos_2026-12-12-10-29-06.xls:', '', '✓ produtos_2026-12-12-10-29-18.xls: 7 produtos gravados'], 'as linhas de antes ficam; a do ⏸ se apaga; a nova no fim'); }
+    /* (12/12) A TELA ESCONDIDA (o dono: "nao faz sentido interromper o upload só pq fui ver outra coisa no celular"): o próximo não sai
+       com ela escondida — espera ela voltar; o que caiu porque ela se escondeu no meio sobe de novo sozinho na volta */
+    { const envios = [];
+      let derruba = true;
+      respostaPesos = async (u, op) => {
+        if (!(op && op.method === 'POST')) return ESTADO;
+        envios.push(op.body.name);
+        if (derruba) { derruba = false; mostrar('hidden'); return new Error('Failed to fetch'); }   /* (a pessoa saiu da tela no meio da 1ª) */
+        return { ok: true, gravados: 3, sem_peso: 0 };
+      };
+      vm.runInContext('subirPlanilhas([{ name: "a.csv", lastModified: 1 }, { name: "b.csv", lastModified: 2 }])', caixa);
+      for (let i = 0; i < 8; i++) await folga();
+      assert.deepStrictEqual([envios, el('pesosRes').filhos.map((f) => f.textContent)], [['a.csv'], ['a.csv: esperando — continua quando você voltar pra esta tela']], 'escondida: nada sai, a linha diz');
+      mostrar('visible');
+      for (let i = 0; i < 12; i++) await folga();
+      assert.deepStrictEqual([envios, el('pesosRes').filhos.map((f) => f.textContent)], [['a.csv', 'a.csv', 'b.csv'], ['✓ a.csv: 3 produtos gravados', '✓ b.csv: 3 produtos gravados']],
+        'na volta: o que caiu sobe de novo e o resto segue — sem escolher de novo, sem "Tentar de novo"');
+      /* escondida ANTES do próximo: espera, sem mandar */
+      envios.length = 0;
+      respostaPesos = async (u, op) => { if (!(op && op.method === 'POST')) return ESTADO; envios.push(op.body.name); if (op.body.name === 'c.csv') mostrar('hidden'); return { ok: true, gravados: 1, sem_peso: 0 }; };
+      vm.runInContext('subirPlanilhas([{ name: "c.csv", lastModified: 1 }, { name: "d.csv", lastModified: 2 }])', caixa);
+      for (let i = 0; i < 8; i++) await folga();
+      assert.deepStrictEqual(envios, ['c.csv'], 'o próximo espera a tela voltar');
+      mostrar('visible');
+      for (let i = 0; i < 8; i++) await folga();
+      assert.deepStrictEqual([envios, vis.length], [['c.csv', 'd.csv'], 1], 'na volta, segue (e quem esperou deixa de ouvir)'); }
     assert.deepStrictEqual([pedidos[pedidos.length - 1][0], el('pesosEstado').textContent.split('\n')[0]], [marca.PREFIXO + PESOS, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem'], 'no fim, o andamento de novo');
     /* (12/12) a que só PARECE de outra empresa (o dono subiu a da Girassol na tela da GOOD): o aviso com o "Subir mesmo assim" — que
        manda o mesmo arquivo de novo, forçado; e o que a planilha diz dos contados (os que não estão nela e os de outro ID, com exemplos) */
@@ -265,7 +308,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       { ok: true, gravados: 8019, sem_peso: 1, mais_novos: 0, sem_id: 0, contados: 264, contados_na_planilha: 0, contados_fora: 158, exemplos_fora: ['A1', 'B2', 'C3'], contados_outro_id: 2, exemplos_outro_id: ['D4', 'E5'] }];
     let i2 = 0;
     respostaPesos = async (u, op) => (op && op.method === 'POST' ? SAI2[i2++] : ESTADO);
-    const ini2 = pedidos.length, nAntes = el('pesosRes').filhos.length;
+    const ini2 = pedidos.length, nAntes = 0;   /* (cada subida começa a lista de novo) */
     vm.runInContext('subirPlanilhas([{ name: "produtos_2026-12-12-10-28-49 (todos).xls", lastModified: 3 }])', caixa);
     for (let i = 0; i < 6; i++) await folga();
     const li2 = el('pesosRes').filhos[nAntes];
@@ -292,7 +335,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     { const NE = require('../lib/checkout/noturna-empresa');
       assert.deepStrictEqual(JSON.parse(vm.runInContext('JSON.stringify([MAX_CSV, MAX_XLS])', caixa)), [NE.MAX_PLANILHA, NE.MAX_XLS], 'os tetos da tela são os da rota');
       respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 1, sem_peso: 0 } : ESTADO);
-      const ini3 = pedidos.length, n3 = el('pesosRes').filhos.length;
+      const ini3 = pedidos.length, n3 = 0;   /* (cada subida começa a lista de novo) */
       vm.runInContext('subirPlanilhas([{ name: "tudo.csv", size: ' + (NE.MAX_PLANILHA + 1) + ', lastModified: 3 }, { name: "bloco.xls", size: ' + (NE.MAX_XLS + 1) + ', lastModified: 3 }, { name: "cabe.csv", size: ' + NE.MAX_PLANILHA + ', lastModified: 3 }, { name: "Bloco.XLS", size: ' + NE.MAX_XLS + ', lastModified: 3 }, { name: "GRANDE.XLS", size: ' + (NE.MAX_XLS + 1) + ', lastModified: 3 }])', caixa);
       for (let i = 0; i < 12; i++) await folga();
       assert.deepStrictEqual(el('pesosRes').filhos.slice(n3).map((li) => li.textContent), [

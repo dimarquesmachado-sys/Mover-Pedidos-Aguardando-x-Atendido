@@ -231,8 +231,8 @@
   {
    "nome": "(12/12) ⚖️ o erro de um para os outros",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "    await subirUm(f, false, li);\n  }",
-   "para": "    if (!(await subirUm(f, false, li))) break;\n  }"
+   "de": "    if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);",
+   "para": "    if ((await subirEsperando(f, li)) === 'rede') { caiu.push(f); break; }"
   },
   {
    "nome": "(12/12) ⚖️ a sessão caída sem aviso",
@@ -255,8 +255,8 @@
   {
    "nome": "(12/12) ⚖️ o andamento não volta no fim",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "    await subirUm(f, false, li);\n  }\n  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
-   "para": "    await subirUm(f, false, li);\n  }\n  subindo = false; $('btPlanilha').disabled = false;"
+   "de": "  soltarTela(acesa);\n  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
+   "para": "  soltarTela(acesa);\n  subindo = false; $('btPlanilha').disabled = false;"
   },
   {
    "nome": "(12/12) ⚖️ a escolha não zera",
@@ -389,6 +389,60 @@
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
    "de": "const MAX_CSV = 50 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;",
    "para": "const MAX_CSV = 40 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela apaga no meio da subida",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  const acesa = await telaAcesa(), caiu = [];",
+   "para": "  const acesa = null, caiu = [];"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela fica acesa depois",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  soltarTela(acesa);\n  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
+   "para": "  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();"
+  },
+  {
+   "nome": "(12/12) ⚖️ o que caiu pela conexão sem o Tentar de novo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);",
+   "para": "    await subirEsperando(f, li);"
+  },
+  {
+   "nome": "(12/12) ⚖️ o Tentar de novo apaga o que já subiu",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "subirPlanilhas(caiu, true);",
+   "para": "subirPlanilhas(caiu);"
+  },
+  {
+   "nome": "(12/12) ⚖️ a conexão caída igual a outro erro",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "return e.message === SEM_REDE ? 'rede' : false; }",
+   "para": "return false; }"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela escondida não espera",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if (escondida()) { li.className = 'msg'; li.textContent = f.name + ': esperando — continua quando você voltar pra esta tela'; await voltar(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ o que caiu com a tela escondida não sobe de novo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if (r !== 'rede' || vezesEscondida === antes || vez >= 4) return r;",
+   "para": "    return r;"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela que se esconde sem contar",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "document.addEventListener('visibilitychange', () => { if (escondida()) vezesEscondida++; });\n",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ quem esperou continua ouvindo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "{ document.removeEventListener('visibilitychange', f); ok(); }",
+   "para": "{ ok(); }"
   }
  ]
 }

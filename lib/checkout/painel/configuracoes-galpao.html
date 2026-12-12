@@ -14,7 +14,10 @@
   12/12 — o .csv também (o dono: "Pq nao ta deixando eu subir os csv?" — o Bling limita a exportação em .xls): o seletor aceita
   .csv e o servidor lê pela lib/planilha-csv.
   12/12 — a tabela do Bling guardada (o dono: "Nao limite a tabela"; lib/galpao-catalogo): o andamento diz quantos produtos e
-  colunas; a subida que não guardou a tabela diz o erro na linha dela. E o tamanho de cada arquivo é conferido antes de mandar
+  colunas; a subida que não guardou a tabela diz o erro na linha dela.
+  12/12 — a saída da tela corta a subida (o dono: "se eu saio da tela, interrompe o upload"): com a tela escondida a subida
+  espera, e continua sozinha na volta (o que caiu porque ela se escondeu sobe de novo); a tela fica acesa enquanto sobe; o que caiu
+  com a tela aberta (a internet) ganha o "Tentar de novo". E o tamanho de cada arquivo é conferido antes de mandar
   (o dono: "E avisa na tela?" — o .csv até 50 MB, o .xls até 16 MB, por arquivo; a tela diz os dois).
   12/12 — o dono subiu a planilha da Girassol na tela da GOOD e a tela disse "8.019 produtos gravados" ("é bom o sistema recusar
   e falar se ver algum problema no futuro"): agora a planilha de outra empresa é recusada (ou, quando só "parece", a tela pergunta
@@ -189,7 +192,8 @@ async function carregarPesos(){
 }
 let subindo = false;
 const exemplos = (l, n) => (Array.isArray(l) && l.length ? ' (' + l.join(', ') + (n > l.length ? '…' : '') + ')' : '');
-/* um arquivo → true (gravou) | false; `forcar`: o "Subir mesmo assim" da que só parece de outra empresa */
+/* um arquivo → true (gravou) | false | 'rede' (a conexão caiu: dá pra tentar de novo); `forcar`: o "Subir mesmo assim" da que só
+   parece de outra empresa */
 async function subirUm(f, forcar, li){
   li.className = 'msg'; li.textContent = f.name + ': subindo…';
   try {
@@ -216,16 +220,50 @@ async function subirUm(f, forcar, li){
       (j.tabela_erro ? ' · ⚠️ a tabela não foi guardada: ' + j.tabela_erro : '');
     li.className = 'msg ok';
     return true;
-  } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; return false; }
+  } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; return e.message === SEM_REDE ? 'rede' : false; }
 }
-async function subirPlanilhas(arquivos){
+/* 12/12 — A SUBIDA QUE A SAÍDA DA TELA CORTA (o dono: "se eu saio da tela, interrompe o upload" e "nao faz sentido interromper o
+   upload só pq fui ver outra coisa no celular" — o celular corta a conexão da página escondida: o que subia caiu e os seguintes
+   falharam na hora). Página de navegador não sobe com a pessoa fora dela; então ela ESPERA: com a tela escondida, o próximo
+   arquivo não sai (a linha diz "continua quando você voltar"), e o que caiu porque a tela se escondeu sobe de novo sozinho na
+   volta — sem escolher os arquivos de novo. A tela fica acesa enquanto sobe (o celular não apaga sozinho no meio), e o que caiu
+   com a tela aberta (a internet mesmo) ganha o "Tentar de novo" no fim */
+const escondida = () => typeof document.visibilityState === 'string' && document.visibilityState === 'hidden';
+let vezesEscondida = 0;
+document.addEventListener('visibilitychange', () => { if (escondida()) vezesEscondida++; });
+const voltar = () => new Promise((ok) => {
+  if (!escondida()) { ok(); return; }
+  const f = () => { if (!escondida()) { document.removeEventListener('visibilitychange', f); ok(); } };
+  document.addEventListener('visibilitychange', f);
+});
+async function telaAcesa(){ try { return typeof navigator !== 'undefined' && navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { return null; } }
+function soltarTela(t){ try { if (t) t.release(); } catch (e) { /* já soltou */ } }
+/* um arquivo, esperando a tela voltar: o que caiu porque ela se escondeu no meio sobe de novo (até 5 vezes) → o de subirUm */
+async function subirEsperando(f, li){
+  for (let vez = 0; ; vez++) {
+    if (escondida()) { li.className = 'msg'; li.textContent = f.name + ': esperando — continua quando você voltar pra esta tela'; await voltar(); }
+    const antes = vezesEscondida, r = await subirUm(f, false, li);
+    if (r !== 'rede' || vezesEscondida === antes || vez >= 4) return r;
+  }
+}
+/* `manter`: o "Tentar de novo" — as linhas de antes ficam */
+async function subirPlanilhas(arquivos, manter){
   if (subindo || !arquivos.length) return;
   subindo = true; $('btPlanilha').disabled = true;
-  const caixa = $('pesosRes'); caixa.textContent = '';
+  const caixa = $('pesosRes'); if (!manter) caixa.textContent = '';
+  const acesa = await telaAcesa(), caiu = [];
   for (const f of arquivos) {
     const li = document.createElement('div'); caixa.appendChild(li);
-    await subirUm(f, false, li);
+    if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);
   }
+  if (caiu.length) {
+    const li = document.createElement('div'); li.className = 'msg erro';
+    li.textContent = '⏸ ' + caiu.length + (caiu.length === 1 ? ' arquivo não subiu' : ' arquivos não subiram') + ' porque a conexão caiu ';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-sec'; b.textContent = 'Tentar de novo';
+    b.addEventListener('click', () => { li.textContent = ''; li.className = ''; subirPlanilhas(caiu, true); });
+    li.appendChild(b); caixa.appendChild(li);
+  }
+  soltarTela(acesa);
   subindo = false; $('btPlanilha').disabled = false;
   carregarPesos();
 }
