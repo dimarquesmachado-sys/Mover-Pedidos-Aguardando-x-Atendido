@@ -7,8 +7,9 @@
      A  a medida que vale (largura × altura × profundidade, em cm; vírgula ou ponto; uma casa) e a que não vale;
      B  a contagem com o Sim: a medida fica no item (a caixa DESTA posição) e vira a última conhecida do produto (a tela traz
         preenchida); outra posição com outra caixa guarda a dela; o Não e o "0" não guardam; a torta é recusada sem gravar;
-     C  a separação e a entrada mantêm a da posição (caixas inteiras); a caixa aberta tira; o ➡️ Mover leva (no que tinha, fica a
-        dele; a origem com caixa aberta perde); a caixa aberta pela lista que volta a ser master volta com a última conhecida;
+     C  a separação e a entrada mantêm a da posição (caixas inteiras); a caixa aberta tira; o ➡️ Mover leva (no que tinha a mesma
+        caixa — até 2 cm por lado, em qualquer ordem —, fica a dele; 11/12, item 6 do Codex: no que tinha caixa de outro tamanho, e no
+        juntar do nível em chapa, recusado sem gravar; a origem com caixa aberta perde); a caixa aberta pela lista que volta a ser master volta com a última conhecida;
      D  o ↩️ Desfazer devolve a última conhecida de antes; o 🗃️ Caixa master pendente: a resposta Sim leva a medida, e a lista traz
         a última conhecida.
    A rota (o Sim sem a medida é 400) e a vizinha: teste-galpao-vizinha.js e teste-galpao-caixa-pendente.js; a tela:
@@ -78,13 +79,28 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   assert.deepStrictEqual([item('A-01-01-01', 'P').qtd, item('A-01-01-01', 'P').medida], [30, M1], 'entrou caixa inteira: a medida fica');
   ok(e.separar({ endereco: 'A-01-01-01', sku: 'P', qtd: 3, quem: 'ana', agora: agora() }));
   assert.deepStrictEqual([item('A-01-01-01', 'P').master, 'medida' in item('A-01-01-01', 'P')], [false, false], 'a caixa foi aberta: não é master, sem medida');
-  /* o ➡️ Mover: pro destino sem o produto, leva; no que tinha (master com a mesma quantidade por caixa), fica a dele; a origem com
-     caixa aberta perde */
+  /* o ➡️ Mover: pro destino sem o produto, leva; no que tinha a MESMA caixa (master com a mesma quantidade por caixa; a medida até
+     2 cm por lado, em qualquer ordem), fica a dele; (11/12, Codex — revisão de 11/12, item 6) no que tinha caixa de OUTRO tamanho:
+     recusado — cada tamanho numa posição (antes, as que chegavam ficavam com a medida das de lá); a origem com caixa aberta perde */
+  const M1q = { l: 21, a: 31.5, p: 42 };   /* (a M1 em outra ordem, a até 2 cm por lado) */
   def('B-01-01-01', 'Q', 40, { master: true, por_caixa: 10, medida: M1 });
   def('B-01-01-02', 'Q', 10, { master: true, por_caixa: 10, medida: M2 });
+  def('B-01-01-05', 'Q', 10, { master: true, por_caixa: 10, medida: M1q });
   ok(e.mover({ de: 'B-01-01-01', para: 'B-01-01-03', sku: 'Q', qtd: 10, quem: 'lucas', agora: agora() }));
-  ok(e.mover({ de: 'B-01-01-01', para: 'B-01-01-02', sku: 'Q', qtd: 10, quem: 'lucas', agora: agora() }));
-  assert.deepStrictEqual([item('B-01-01-01', 'Q').medida, item('B-01-01-03', 'Q').medida, item('B-01-01-02', 'Q').medida], [M1, M1, M2], 'leva; no que tinha, a dele');
+  { const arq = path.join(dir, 'e' + n + '.json'), antes = fs.readFileSync(arq, 'utf8');
+    const r = e.mover({ de: 'B-01-01-01', para: 'B-01-01-02', sku: 'Q', qtd: 10, quem: 'lucas', agora: agora() });
+    assert.deepStrictEqual([r.ok, r.erro, fs.readFileSync(arq, 'utf8') === antes], [false, 'em B-01-01-02 a 📦 caixa master deste produto é de outro tamanho (60 × 40 × 40 cm; a de B-01-01-01: 40 × 30 × 20 cm) — cada tamanho numa posição: leve pra outra, ou dê código às caixas (🔖)', true],
+      'no que tinha caixa de outro tamanho: recusado, nada gravado'); }
+  ok(e.mover({ de: 'B-01-01-01', para: 'B-01-01-05', sku: 'Q', qtd: 10, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual([item('B-01-01-01', 'Q').medida, item('B-01-01-03', 'Q').medida, item('B-01-01-02', 'Q').medida, item('B-01-01-02', 'Q').qtd, item('B-01-01-05', 'Q').medida, item('B-01-01-05', 'Q').qtd],
+    [M1, M1, M2, 10, M1q, 20], 'leva; no que tinha a mesma caixa, a dele; a de outro tamanho ficou como estava');
+  /* juntar o nível em chapa (o mesmo caminho): de tamanhos diferentes, recusado — nada muda */
+  { const arq = path.join(dir, 'e' + n + '.json'), antes = fs.readFileSync(arq, 'utf8');
+    const r = e.juntar({ de: ['B-01-01-02'], para: 'B-01-01-05', quem: 'lucas', agora: agora() });
+    assert.deepStrictEqual([r.ok, r.erro, fs.readFileSync(arq, 'utf8') === antes], [false, 'Q: em B-01-01-05 a 📦 caixa master deste produto é de outro tamanho (21 × 31,5 × 42 cm; a de B-01-01-02: 60 × 40 × 40 cm) — cada tamanho numa posição: leve pra outra, ou dê código às caixas (🔖)', true], 'juntar: recusado'); }
+  /* as peças soltas (caixa aberta na origem) não são caixa: chegam na posição de caixa de outro tamanho (a recusa é só de caixas inteiras) */
+  def('B-01-01-07', 'Q', 20, { master: true, por_caixa: 10, medida: M2 });
+  ok(e.mover({ de: 'B-01-01-07', para: 'B-01-01-05', sku: 'Q', qtd: 5, quem: 'lucas', agora: agora() }));
   ok(e.mover({ de: 'B-01-01-01', para: 'B-01-01-04', sku: 'Q', qtd: 5, quem: 'lucas', agora: agora() }));
   assert.deepStrictEqual([item('B-01-01-01', 'Q').master, 'medida' in item('B-01-01-01', 'Q'), 'medida' in item('B-01-01-04', 'Q')], [false, false, false], 'caixa aberta: a origem perde, o destino não ganha'); }
 /* a caixa aberta pela lista, fechada na hora: a posição volta a ser master com a medida da última conhecida */

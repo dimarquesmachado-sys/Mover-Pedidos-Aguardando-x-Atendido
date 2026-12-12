@@ -8,7 +8,7 @@
   {
    "nome": "a apagada vale no buscar",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "  if (livresDe(d).indexOf(c.numero) >= 0) return { ok: true, caixa: null, apagada: true, erro: c.codigo + ' foi apagada — esta etiqueta não vale' };   /* (v148) */\n",
+   "de": "  if (apagadoJa(d, c.numero)) return { ok: true, caixa: null, apagada: true, erro: c.codigo + ' foi apagada — esta etiqueta não vale' };   /* (v148; item 5: a anulada também) */\n",
    "para": "",
    "testes": [
     "scripts/teste-galpao-lpn.js",
@@ -18,7 +18,7 @@
   {
    "nome": "a apagada se reivindica",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "  if (livresDe(d).indexOf(c.numero) >= 0) return { ok: false, erro: c.codigo + ' foi apagada — esta etiqueta não vale' };   /* (v148) */\n",
+   "de": "  if (apagadoJa(d, c.numero)) return { ok: false, erro: c.codigo + ' foi apagada — esta etiqueta não vale' };   /* (v148; item 5: a anulada também) */\n",
    "para": "",
    "testes": [
     "scripts/teste-galpao-lpn.js",
