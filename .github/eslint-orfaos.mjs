@@ -112,6 +112,8 @@ const ETIQUETAR_GALPAO = "lib/checkout/painel/etiquetar-caixas-galpao.js";
 const SEM_EAN_GALPAO = "lib/checkout/painel/sem-etiqueta-ean-galpao.js";
 // 11/12 (Codex, revisão de 11/12): o 🔖 cadastro de caixa que ficou sem resposta — localizacao.js põe no lugar do PENDENTE_JS (e os testes, no Node)
 const PENDENTE_GALPAO = "lib/checkout/painel/cadastro-pendente-galpao.js";
+// 11/12: 🥛 / 🎨 quanto cada prédio está cheio no 🗺️ Mapa — localizacao.js põe no lugar do OCUPACAO_JS (e os testes, no Node)
+const OCUPACAO_MAPA = "lib/checkout/painel/ocupacao-mapa-galpao.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -128,14 +130,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -216,9 +218,13 @@ export default [
     files: [PENDENTE_GALPAO],
     languageOptions: { globals: { api: "readonly", MedidaCaixa: "readonly", MOD: "readonly", module: "readonly" } }
   },
+  { // 11/12: a ocupação do 🗺️ Mapa; `module` só no Node (os testes)
+    files: [OCUPACAO_MAPA],
+    languageOptions: { globals: { module: "readonly" } }
+  },
   { // e a tela que injeta eles chama o Etiquetar (a linha do produto e o clique "etq-…") e, v155, o SemEan (o check, a linha e o "ean-…"); e o Pendente
     files: ["lib/checkout/painel/localizacao.html"],
-    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly", Pendente: "readonly" } }
+    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly", Pendente: "readonly", OcupacaoMapa: "readonly" } }
   },
   { // 11/12 (passo 8 do WMS): as 📋 tarefas do estoquista usam o que o painel declara (o WMS ligado, o operador, as chamadas, o aviso)
     files: [PAINEL_TAREFAS],

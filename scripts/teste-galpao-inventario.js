@@ -445,7 +445,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
   assert.deepStrictEqual(paineis.map((p) => p.dataset.painel + ':' + p.hidden), ['planta:false', 'mapa:true', 'escolher:true', 'tudo:true', 'historico:true']);
   assert.deepStrictEqual(modos.filter((b) => b.attrs['aria-selected'] === 'true').map((b) => b.dataset.modo), ['planta']);
   assert.deepStrictEqual(plBotoes.filter((b) => b.classes.has('tem')).map((b) => b.dataset.predio).sort(), ['A-02', 'A-03', 'G-03'], 'a planta marca o que tem contado');
-  assert.deepStrictEqual([bp('A-02').title, bp('A-02').disabled, plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').length], ['A-02: 6 níveis × 2 apartamentos', false, 0]);
+  assert.deepStrictEqual([bp('A-02').title, bp('A-02').disabled, plBotoes.filter((b) => b.attrs['aria-pressed'] === 'true').length], ['A-02: 6 níveis × 2 apartamentos — 📦 3 de 12 posições com estoque (25% · bastante espaço)', false, 0]);   /* (11/12: o título diz quanto o prédio está cheio) */
   assert.ok(t1.celulas().filter((c) => c.classes.has('tem')).length === 3, 'o mapa em lista também');
   assert.ok(el('sPredio').innerHTML.includes('value="A-02"') && el('sPos').innerHTML.includes('escolha o prédio primeiro'));
   assert.ok(/^scale\(0\.82\d*\) translate\(-48px,-128px\)$/.test(el('desenho') && w.document.querySelector('#planta .pl-desenho').style.transform), 'a planta encolhida na largura');
@@ -888,6 +888,39 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(/^scale\(0\.44\)/.test(t3z.caixa.document.querySelector('#planta .pl-desenho').style.transform));
     const t4z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'lixo' } }); await folga();
     assert.ok(/^scale\(0\.55\)/.test(t4z.caixa.document.querySelector('#planta .pl-desenho').style.transform)); }
+  /* 11/12 — 🥛 / 🎨 QUANTO CADA PRÉDIO ESTÁ CHEIO (ocupacao-mapa-galpao): a planta e o ☰ Mapa pintados com o estoque contado (as
+     posições com estoque ÷ as do prédio); a barra do modo em cima do mapa; o toque troca e fica lembrado; aberto de novo, o lembrado */
+  { const t = montar({ guardado: { localizacao_modo: 'planta' } }); await folga();
+    const bt = (c) => t.plBotoes.find((b) => b.dataset.predio === c), a02 = bt('A-02'), a03 = bt('A-03'), b01 = bt('B-01');
+    assert.deepStrictEqual([a02.style['--ocup'], [...a02.classes].filter((k) => /^oc|^tem$/.test(k)).sort(), a02.title], ['25%', ['oc1', 'tem'], 'A-02: 6 níveis × 2 apartamentos — 📦 3 de 12 posições com estoque (25% · bastante espaço)'],
+      'o A-02: 3 das 12 posições com estoque — a água em 25%, e o título diz');
+    assert.deepStrictEqual([a03.style['--ocup'], a03.classes.has('oc1'), b01.style['--ocup'], b01.classes.has('oc0'), b01.classes.has('tem')], [a03.style['--ocup'], true, '0%', true, false], 'o que tem pouco e o vazio');
+    assert.ok(/^\d+%$/.test(a03.style['--ocup']) && a03.style['--ocup'] !== '0%', a03.style['--ocup']);
+    const cel = t.celulas().find((c) => c.dataset.predio === 'A-02');
+    assert.deepStrictEqual([cel.style['--ocup'], cel.classes.has('oc1')], ['25%', true], 'o ☰ Mapa também');
+    assert.ok(HTML.includes('<div class="oc-barra"><span class="oc-modo" role="group" aria-label="Como pintar quanto cada prédio está cheio"><button type="button" id="ocup-copo" data-acao="modo-ocup" data-modo-ocup="copo" aria-pressed="true">🥛 Copo d\'água</button><button type="button" id="ocup-cores" data-acao="modo-ocup" data-modo-ocup="cores" aria-pressed="false">🎨 Cores</button></span><span id="ocupLegenda" class="oc-leg"></span></div><div id="casaPlanta"><div id="plantaRolagem"'),
+      'a barra do modo em cima do mapa (fora da casa: a moldura do zoom fica a mesma)');
+    assert.deepStrictEqual([t.el('planta').classes.has('ocup-cores'), t.el('ocup-copo').attrs['aria-pressed'], t.el('ocupLegenda').innerHTML.includes('</i>¼</span>'), 'galpao_mapa_ocupacao' in t.guardado], [false, 'true', true, false], 'ao abrir: o copo (sem gravar)');
+    t.clicar({ acao: 'modo-ocup', modoOcup: 'cores' });
+    assert.deepStrictEqual([['planta', 'mapa', 'plantaNovos'].map((id) => t.el(id).classes.has('ocup-cores')), t.el('ocup-cores').attrs['aria-pressed'], t.el('ocup-copo').attrs['aria-pressed'], t.guardado.galpao_mapa_ocupacao, t.el('ocupLegenda').innerHTML.includes('</i>defeito</span>')],
+      [[true, true, true], 'true', 'false', 'cores', true], '🎨 Cores: na planta, no ☰ Mapa e nos acrescentados; lembrado');
+    const t2 = montar({ guardado: { localizacao_modo: 'planta', galpao_mapa_ocupacao: 'cores' } }); await folga();
+    assert.deepStrictEqual([t2.el('planta').classes.has('ocup-cores'), t2.el('ocup-cores').attrs['aria-pressed']], [true, 'true'], 'aberto de novo: as cores');
+    /* (Codex #1254) o estoque contado que não carregou: a planta não diz "0 posições com estoque" — não se sabe */
+    const t3 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-tudo': () => ({ _st: 500, ok: false, erro: 'o servidor caiu' }) } }); await folga();
+    const a3 = t3.plBotoes.find((b) => b.dataset.predio === 'A-02');
+    assert.deepStrictEqual([a3.title, a3.style['--ocup'], [...a3.classes].filter((k) => /^oc\d$/.test(k))], ['A-02: 6 níveis × 2 apartamentos', '', []], 'não carregou: sem a ocupação (nem "vazio")');
+    /* e sem o estoque da OUTRA empresa do galpão (o aviso diz que o mapa está só com o desta): a ocupação também não se sabe — o verde de "tem" fica */
+    const t4 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-tudo': () => ({ ok: true, produtos: PRODUTOS, vizinha: { id: 'good', nome: 'GOOD', erro: 'caiu' } }) } }); await folga();
+    const a4 = t4.plBotoes.find((b) => b.dataset.predio === 'A-02');
+    assert.deepStrictEqual([a4.classes.has('tem'), a4.title, a4.style['--ocup']], [true, 'A-02: 6 níveis × 2 apartamentos', ''], 'sem a vizinha: tem coisa (verde), mas quanto está cheio não se sabe');
+    /* (Codex #1254) no 🎨 Cores, o aberto / o produto buscado continua à vista no ☰ Mapa e nos acrescentados (o azul passa por cima das cores) */
+    assert.ok(HTML.includes(' #mapa.ocup-cores .cel[aria-pressed="true"],#mapa.ocup-cores .cel.tem[aria-pressed="true"]{background:#5bd1ff;border-color:#5bd1ff;color:#06222e;box-shadow:none}') &&
+      HTML.includes(' #plantaNovos.ocup-cores .pl-novo[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;') &&
+      HTML.indexOf('#mapa.ocup-cores .cel.tem[aria-pressed="true"]') > HTML.indexOf('#mapa.ocup-cores .cel.tem.oc4'), 'a seleção vem depois das cores (e com o #mapa / #plantaNovos, passa por cima)');
+    /* (Codex #1254) o copo d'água também nos prédios acrescentados pelo painel (fora do desenho) — com a seleção depois, por cima */
+    { const r = '.pl-novos button.tem{border-color:#3ddc84;background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%)}';
+      assert.ok(HTML.includes(r) && HTML.indexOf('.pl-novos button[aria-pressed="true"]{') > HTML.indexOf(r), 'o copo nos acrescentados'); } }
   /* a faixa do zoom anda com a planta (dentro da rolagem, parada quando rola de lado) e a lista de Escolher/destino começa do 01 */
   assert.ok(/<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" data-acao="zoom" data-zoom="(?:menos|mais|inteira)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) &&
     HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões do zoom, dentro da rolagem');
@@ -1032,7 +1065,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* a planta que vai pra tela NÃO tem mais posição nem tamanho fixos em px (senão não estica nem achata) */
     { const des = /<div class="pl-desenho"[\s\S]*?<\/button>\n<\/div>/.exec(HTML)[0];
       assert.ok(!/[\s;"](left|width|top|height): -?\d/.test(des) && des.includes('data-predio="A-20" aria-label="A-20" aria-pressed="false" style="left: calc(var(--ex, 1) * 234px); top: calc(var(--ey, 1) * 151px); width: calc(var(--ex, 1) * 57px); height: calc(var(--ey, 1) * 56px)"'), 'o desenho da tela estica (--ex) e achata (--ey)'   /* 02/12: o A-20 com a largura de todo prédio de 2 paletes */); }
-    assert.ok(HTML.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}') && HTML.includes('.pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}') &&
+    assert.ok(HTML.includes('.pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}') && HTML.includes('.pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84}') && HTML.includes(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/ocupacao-mapa-galpao.js'), 'utf8')) &&   /* (11/12: o verde é o copo d'água — sobe até a ocupação) */
       /\.pl-desenho button\.pl\[aria-pressed="true"\]\{background:rgba\(255,200,0,\.42\);border:3px solid #FFD60A;\s*box-shadow:[^}]*0 0 16px rgba\(255,214,10,\.8\)\}/.test(HTML), 'Localização: planta escura, verde e amarelo vivo');
     for (const pasta of ['amb-checkout-offline', 'good-checkout-offline']) assert.ok(tela.renderizar(require(path.join(raiz, pasta, 'painel-marca.js'))).includes('raiz.InventarioGalpao = api'), pasta);
     for (const [qual, erro] of [['mapa-galpao.js', /o mapa do galpão fecharia/], ['inventario-galpao.js', /o inventário fecharia/], ['planta-galpao.html', /o desenho da planta tem <script>/]]) {

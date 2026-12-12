@@ -453,8 +453,8 @@
   {
    "nome": "v7 o prédio comum fica vermelho",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}\n",
-   "para": "  .pl-desenho button.pl.tem{background:rgba(255,107,107,.26);border-color:#3ddc84}\n"
+   "de": "  .pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84}",
+   "para": "  .pl-desenho button.pl.tem{background:rgba(255,107,107,.26);border-color:#3ddc84}"
   }
  ]
 }
