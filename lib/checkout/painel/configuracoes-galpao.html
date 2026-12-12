@@ -8,6 +8,9 @@
   ⚙️ CONFIGURAÇÕES DO WMS (09/12/2026) — só admin. O dono: "Deixa uma opção área de configurações. Pra ativar ou desativar o
   carrinho e caixas de picking". As da empresa da tela (cada uma tem as dela). As rotas: lib/checkout/rotas-galpao-configuracoes;
   o arquivo: lib/galpao-configuracoes.
+  12/12 — ⚖️ PESOS DOS PRODUTOS (o dono: "Baixa a planilha do bling q ja vem com peso"; "As duas"): o andamento (GET
+  <prefixo>/galpao-pesos) e a subida da exportação de produtos do Bling, um arquivo por vez (POST <prefixo>/galpao-pesos-planilha,
+  lib/checkout/noturna-empresa → lib/planilha-xls e lib/galpao-pesos).
 -->
 <style>
   :root{
@@ -33,6 +36,7 @@
   .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
   .opcao{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linha)}
   .opcao .dados{min-width:0}
+  .carta>.opcao:first-child{border-top:0;padding-top:0}
   .opcao .nome{font-weight:700;font-size:16px}
   .opcao .sub{font-size:13px;color:var(--calmo)}
   .opcao .quem{font-size:12px;color:var(--calmo);margin-top:3px}
@@ -47,6 +51,10 @@
   .chave .txt{min-width:72px;text-align:left}
   .chave:disabled{opacity:.55;cursor:default}
   .chave:focus-visible{outline:2px solid var(--girassol);outline-offset:2px}
+  .bt-sec{flex:none;padding:6px 12px;border-radius:8px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
+  .bt-sec:disabled{opacity:.55;cursor:default}
+  #pesosEstado{white-space:pre-line}
+  #pesosRes .msg{min-height:0;margin-top:4px;overflow-wrap:anywhere}
   @media (max-width:600px){
     body{padding:0 10px 72px}
     .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
@@ -85,6 +93,18 @@
       </button>
     </div>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="carta">
+    <div class="opcao">
+      <div class="dados">
+        <div class="nome">⚖️ Pesos dos produtos</div>
+        <div class="sub" id="pesosEstado">carregando…</div>
+        <div class="sub">A madrugada lê do Bling o que falta. Pra ter todos na hora: no Bling, a exportação de produtos (XLS, campos Padrão) — pode escolher os arquivos todos de uma vez.</div>
+      </div>
+      <button type="button" class="bt-sec" id="btPlanilha" data-acao="planilha">📄 Subir a planilha do Bling</button><input type="file" id="arqPlanilha" accept=".xls,application/vnd.ms-excel" multiple hidden>
+    </div>
+    <div id="pesosRes" role="status" aria-live="polite"></div>
   </section>
 </div>
 <script>
@@ -136,13 +156,56 @@ async function sair(){
   if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
   dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
 }
+/* ⚖️ os pesos: o andamento e a planilha do Bling (um arquivo por vez — o servidor lê cada um e grava na hora) */
+const mil = (n) => Number(n || 0).toLocaleString('pt-BR');
+async function carregarPesos(){
+  try {
+    const r = await api('/galpao-pesos');
+    const partes = [mil(r.contados) + ' produtos contados no galpão', mil(r.com_peso) + ' com peso'];
+    if (r.sem_peso) partes.push(mil(r.sem_peso) + ' sem peso no Bling');
+    if (r.a_ler) partes.push(mil(r.a_ler) + ' a ler do Bling');
+    if (r.nao_achados) partes.push(mil(r.nao_achados) + ' não achados no Bling');
+    if (r.sem_id) partes.push(mil(r.sem_id) + ' sem o id do Bling na contagem');
+    const lin = [];
+    if (r.rodando) lin.push('lendo do Bling agora…');
+    if (r.ultima && quando(r.ultima.em)) lin.push('Última leitura do Bling: ' + quando(r.ultima.em));
+    if (r.planilha && quando(r.planilha.em)) lin.push('Última planilha: ' + quando(r.planilha.em) + (r.planilha.quem ? ' (' + r.planilha.quem + ')' : ''));
+    $('pesosEstado').textContent = partes.join(' · ') + (lin.length ? '\n' + lin.join(' · ') : '');
+  } catch (e) { $('pesosEstado').textContent = 'Não carregou: ' + e.message; }
+}
+let subindo = false;
+async function subirPlanilhas(arquivos){
+  if (subindo || !arquivos.length) return;
+  subindo = true; $('btPlanilha').disabled = true;
+  const caixa = $('pesosRes'); caixa.textContent = '';
+  for (const f of arquivos) {
+    const li = document.createElement('div'); li.className = 'msg'; li.textContent = f.name + ': subindo…'; caixa.appendChild(li);
+    try {
+      let r;
+      try { r = await fetch(MOD + '/galpao-pesos-planilha?nome=' + encodeURIComponent(f.name) + '&quando=' + encodeURIComponent(f.lastModified || ''), { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/vnd.ms-excel' }, body: f }); }
+      catch (e) { throw new Error(SEM_REDE); }
+      let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+      if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+      if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));
+      li.textContent = '✓ ' + f.name + ': ' + mil(j.gravados) + ' produtos gravados' + (j.sem_peso ? ' (' + mil(j.sem_peso) + ' sem peso no Bling)' : '') +
+        (j.mais_novos ? ' · ' + mil(j.mais_novos) + ' já tinham peso mais novo' : '') + (j.sem_id ? ' · ' + mil(j.sem_id) + ' sem o ID' : '') +
+        (j.contados_na_planilha ? ' · ' + mil(j.contados_na_planilha) + ' dos contados no galpão' : '');
+      li.className = 'msg ok';
+    } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; }
+  }
+  subindo = false; $('btPlanilha').disabled = false;
+  carregarPesos();
+}
+$('arqPlanilha').addEventListener('change', (ev) => { const l = Array.from(ev.target.files || []); ev.target.value = ''; subirPlanilhas(l); });
 document.addEventListener('click', (ev) => {
   const bt = ev.target && ev.target.closest ? ev.target.closest('button') : null;
   if (!bt || bt.disabled) return;
   if (bt.dataset.acao === 'sair') { sair(); return; }
+  if (bt.dataset.acao === 'planilha') { $('arqPlanilha').click(); return; }
   if (bt.dataset.chave) trocar(bt.dataset.chave);
 });
 carregar();
+carregarPesos();
 </script>
 </body>
 </html>

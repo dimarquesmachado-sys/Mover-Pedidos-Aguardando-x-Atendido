@@ -8,7 +8,9 @@
      C  quem usa a chave — a separação (lib/checkout/rotas-galpao-separacao): desligado, a escolha do carrinho nem aparece e a
         lista não sai com ele (409, nada criado); sem carrinho, como sempre; a lista que já está com carrinho termina; o arquivo
         que não lê (500); religado, volta
-     D  a tela rodando: a chave mostra o de agora, liga e desliga (e o erro não muda a chave)
+     D  a tela rodando: a chave mostra o de agora, liga e desliga (e o erro não muda a chave); (12/12) ⚖️ os pesos: o andamento
+        (o "sem dado" não vira número) e a planilha do Bling — os arquivos um por vez, o resultado de cada um, o erro de um não
+        para os outros, a sessão que caiu, sem rede, o botão parado enquanto sobe, e o andamento de novo no fim
      E  a ligação de verdade (lib/checkout/rotas-operacao): cada empresa com as dela (a Girassol desligada não desliga a GOOD);
         a AMB (WMS desligado) responde "desligado"; o menu do WMS: só pro admin */
 const assert = require('assert');
@@ -162,14 +164,24 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const sw = { id: 'swCarrinho', atr: {}, disabled: true, dataset: { chave: 'carrinho' }, txt: { textContent: '' },
       setAttribute(k, v) { this.atr[k] = String(v); }, querySelector(s) { assert.strictEqual(s, '.txt'); return this.txt; } };
     els.swCarrinho = sw;
-    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '' });
-    let ouvClique = null, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
-    const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error,
-      fetch: async (u, op) => { pedidos.push([u, op && op.body ? JSON.parse(op.body) : null]); const c = resposta(u, op); return { ok: c.ok !== false, status: c._st || 200, json: async () => c }; } };
+    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', disabled: false, filhos: [], ouv: {}, cliques: 0,
+      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, click() { this.cliques++; } });
+    const ESTADO = { ok: true, rodando: false, contados: 1234, com_peso: 1200, sem_peso: 20, nao_achados: 0, sem_id: 3, a_ler: 11, alterados_em: '2026-12-12', ultima: { em: '2026-12-12T06:40:00.000Z' }, planilha: { em: '2026-12-12T13:50:00.000Z', quem: 'Diego' } };
+    const PESOS = '/galpao-pesos';
+    let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
+    const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '' }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
+      fetch: async (u, op) => {
+        pedidos.push([u, op && typeof op.body === 'string' ? JSON.parse(op.body) : (op && op.body) || null]);
+        const c = u.startsWith(marca.PREFIXO + PESOS) ? await respostaPesos(u, op) : resposta(u, op);
+        if (c instanceof Error) throw c;
+        return { ok: c.ok !== false && !c._st, status: c._st || 200, json: async () => c };
+      } };
     vm.createContext(caixa); vm.runInContext(script, caixa);
     await folga();
     assert.deepStrictEqual([pedidos.map((p) => p[0]), sw.atr['aria-checked'], sw.txt.textContent, sw.disabled, /^Ligado: na 📦 Separar pela posição/.test(el('efeitoCarrinho').textContent), el('quem').textContent],
-      [[marca.PREFIXO + '/galpao-configuracoes-ler'], 'true', 'Ligado', false, true, ''], 'carregou: ligado');
+      [[marca.PREFIXO + '/galpao-configuracoes-ler', marca.PREFIXO + PESOS], 'true', 'Ligado', false, true, ''], 'carregou: ligado (e o andamento dos pesos)');
+    assert.strictEqual(el('pesosEstado').textContent, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem\nÚltima leitura do Bling: 12/12, 03:40 · Última planilha: 12/12, 10:50 (Diego)', 'o andamento dos pesos');
+    pedidos.splice(1, 1);   /* (a conta da chave, abaixo, segue a partir do ler) */
     const clicar = () => ouvClique({ target: { closest: () => sw } });
     resposta = (u, op) => ({ ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:05:00.000Z', mudou_por: 'Diego' });
     clicar(); await folga();
@@ -187,7 +199,51 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     clicar(); await folga();
     assert.deepStrictEqual([sw.disabled, sw.txt.textContent, el('msg').textContent, pedidos.length - n], [true, '…', 'Não carregou: o arquivo das ⚙️ Configurações está estragado (x)', 0], 'sem ler, a chave fica parada');
     vm.runInContext("trocar('carrinho')", caixa); await folga();
-    assert.strictEqual(pedidos.length - n, 0, 'nem chamada direto: sem ler, não manda nada'); }
+    assert.strictEqual(pedidos.length - n, 0, 'nem chamada direto: sem ler, não manda nada');
+    /* ⚖️ (12/12) o andamento que não carregou diz; o que não tem leitura nem planilha ainda não inventa hora */
+    respostaPesos = () => ({ _st: 500, ok: false, erro: 'não consegui ler os pesos guardados' });
+    vm.runInContext('carregarPesos()', caixa); await folga();
+    assert.strictEqual(el('pesosEstado').textContent, 'Não carregou: não consegui ler os pesos guardados');
+    respostaPesos = () => ({ ok: true, rodando: true, contados: 0, com_peso: 0, sem_peso: 0, a_ler: 0, ultima: null, planilha: null });
+    vm.runInContext('carregarPesos()', caixa); await folga();
+    assert.strictEqual(el('pesosEstado').textContent, '0 produtos contados no galpão · 0 com peso\nlendo do Bling agora…');
+    /* o botão abre a escolha dos arquivos */
+    const btP = el('btPlanilha'); btP.dataset = { acao: 'planilha' };
+    ouvClique({ target: { closest: () => btP } });
+    assert.strictEqual(el('arqPlanilha').cliques, 1, 'o 📄 abre a escolha');
+    /* os arquivos, UM POR VEZ: o 1º grava, o 2º não é planilha, o 3º sem rede, o 4º a sessão caiu — o erro de um não para os outros */
+    const F = (name, lastModified) => ({ name, lastModified });
+    const arqs = [F('produtos_2026-12-12-10-29-06.xls', 1797081000000), F('outra coisa.csv', 5), F('produtos_2026-12-12-10-29-18.xls', 7), F('produtos_2026-12-12-10-29-29.xls', 8), F('produtos_2026-12-12-10-29-41.xls', 9)];
+    let emVoo = 0, maxVoo = 0, botaoDurante = null;
+    const SAIDAS = [{ ok: true, gravados: 1000, sem_peso: 1, mais_novos: 2, sem_id: 0, contados: 1234, contados_na_planilha: 300 }, { _st: 400, ok: false, erro: 'não é uma planilha .xls (o arquivo não começa como uma)' }, new Error('Failed to fetch'), { _st: 401, ok: false, erro: 'precisa estar logado' }, { ok: true, gravados: 19, sem_peso: 0, mais_novos: 0, sem_id: 0, contados: 1234, contados_na_planilha: 0 }];
+    let iS = 0;
+    respostaPesos = async (u, op) => {
+      if (!(op && op.method === 'POST')) return ESTADO;
+      emVoo++; maxVoo = Math.max(maxVoo, emVoo); botaoDurante = btP.disabled;
+      await folga(); emVoo--;
+      return SAIDAS[iS++];
+    };
+    const ini = pedidos.length, inp = el('arqPlanilha'), lista = arqs.slice();
+    const alvo = { files: lista, value: 'C:\\fakepath\\x' };
+    inp.ouv.change({ target: alvo });
+    assert.strictEqual(alvo.value, '', 'a escolha zera (o mesmo arquivo de novo sobe de novo)');
+    vm.runInContext('subirPlanilhas([{ name: "outra vez.xls", lastModified: 1 }])', caixa);   /* (o 2º pedido no meio: espera) */
+    for (let i = 0; i < 12; i++) await folga();
+    const env = pedidos.slice(ini).filter((p) => p[0].includes('-planilha'));
+    assert.deepStrictEqual(env.map((p) => [p[0], p[1] && p[1].name]), [
+      [marca.PREFIXO + '/galpao-pesos-planilha?nome=produtos_2026-12-12-10-29-06.xls&quando=1797081000000', 'produtos_2026-12-12-10-29-06.xls'],
+      [marca.PREFIXO + '/galpao-pesos-planilha?nome=outra%20coisa.csv&quando=5', 'outra coisa.csv'],
+      [marca.PREFIXO + '/galpao-pesos-planilha?nome=produtos_2026-12-12-10-29-18.xls&quando=7', 'produtos_2026-12-12-10-29-18.xls'],
+      [marca.PREFIXO + '/galpao-pesos-planilha?nome=produtos_2026-12-12-10-29-29.xls&quando=8', 'produtos_2026-12-12-10-29-29.xls'],
+      [marca.PREFIXO + '/galpao-pesos-planilha?nome=produtos_2026-12-12-10-29-41.xls&quando=9', 'produtos_2026-12-12-10-29-41.xls']], 'cada arquivo, o nome e a hora dele, o próprio arquivo no corpo (o do meio da subida não entrou)');
+    assert.deepStrictEqual([maxVoo, botaoDurante, btP.disabled], [1, true, false], 'um por vez; o botão parado enquanto sobe');
+    assert.deepStrictEqual(el('pesosRes').filhos.map((f) => [f.className, f.textContent]), [
+      ['msg ok', '✓ produtos_2026-12-12-10-29-06.xls: 1.000 produtos gravados (1 sem peso no Bling) · 2 já tinham peso mais novo · 300 dos contados no galpão'],
+      ['msg erro', '✗ outra coisa.csv: não é uma planilha .xls (o arquivo não começa como uma)'],
+      ['msg erro', '✗ produtos_2026-12-12-10-29-18.xls: sem resposta do servidor (a internet caiu?) — tente de novo'],
+      ['msg erro', '✗ produtos_2026-12-12-10-29-29.xls: a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'],
+      ['msg ok', '✓ produtos_2026-12-12-10-29-41.xls: 19 produtos gravados']], 'o resultado de cada um (sem nenhum dos contados: não diz "0")');
+    assert.deepStrictEqual([pedidos[pedidos.length - 1][0], el('pesosEstado').textContent.split('\n')[0]], [marca.PREFIXO + PESOS, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem'], 'no fim, o andamento de novo'); }
 
   /* ═══ E — a ligação de verdade ═══ */
   { const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');
@@ -227,5 +283,5 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     V._limpar(); }
 
   _fim = true;
-  console.log('ok — as ⚙️ Configurações do WMS por empresa: sem arquivo, o carrinho ligado (como era); ligar e desligar (quem e quando); o arquivo que não lê nunca vira padrão; só admin; desligado, a separação não oferece nem cria lista com o 🛒 carrinho (a que já tem termina); a tela; cada empresa com as dela, a AMB desligada; o menu só pro admin');
+  console.log('ok — as ⚙️ Configurações do WMS por empresa: sem arquivo, o carrinho ligado (como era); ligar e desligar (quem e quando); o arquivo que não lê nunca vira padrão; só admin; desligado, a separação não oferece nem cria lista com o 🛒 carrinho (a que já tem termina); a tela; ⚖️ os pesos (o andamento e a planilha do Bling, um arquivo por vez); cada empresa com as dela, a AMB desligada; o menu só pro admin');
 })().catch((er) => { console.error(er); process.exit(1); });

@@ -215,6 +215,72 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "    if (e.resposta && (e.resposta.em_uso || e.resposta.desligado)) carregarCarrinhos();",
    "para": "    if (e.resposta && e.resposta.em_uso) carregarCarrinhos();"
+  },
+  {
+   "nome": "(12/12) ⚖️ duas subidas juntas",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "if (subindo || !arquivos.length) return;",
+   "para": "if (!arquivos.length) return;"
+  },
+  {
+   "nome": "(12/12) ⚖️ o botão solto enquanto sobe",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "subindo = true; $('btPlanilha').disabled = true;",
+   "para": "subindo = true;"
+  },
+  {
+   "nome": "(12/12) ⚖️ o erro de um para os outros",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; }",
+   "para": "catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; break; }"
+  },
+  {
+   "nome": "(12/12) ⚖️ a sessão caída sem aviso",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "      if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }\n      if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));",
+   "para": "      if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));"
+  },
+  {
+   "nome": "(12/12) ⚖️ o nome do arquivo no corpo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "headers: { 'Content-Type': 'application/vnd.ms-excel' }, body: f });",
+   "para": "headers: { 'Content-Type': 'application/vnd.ms-excel' }, body: f.name });"
+  },
+  {
+   "nome": "(12/12) ⚖️ o nome sem codificar",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "'/galpao-pesos-planilha?nome=' + encodeURIComponent(f.name)",
+   "para": "'/galpao-pesos-planilha?nome=' + f.name"
+  },
+  {
+   "nome": "(12/12) ⚖️ o andamento não volta no fim",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
+   "para": "  subindo = false; $('btPlanilha').disabled = false;"
+  },
+  {
+   "nome": "(12/12) ⚖️ a escolha não zera",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "ev.target.value = '';",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ a hora sem leitura vira texto",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "if (r.ultima && quando(r.ultima.em)) lin.push(",
+   "para": "if (true) lin.push("
+  },
+  {
+   "nome": "(12/12) ⚖️ o '0 dos contados'",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(j.contados_na_planilha ? ' · '",
+   "para": "(j.contados != null ? ' · '"
+  },
+  {
+   "nome": "(12/12) ⚖️ o 📄 não abre a escolha",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  if (bt.dataset.acao === 'planilha') { $('arqPlanilha').click(); return; }\n",
+   "para": ""
   }
  ]
 }
