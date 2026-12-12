@@ -402,7 +402,12 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
       x = await chama('POST', '/enderecos-lpn-incerta', 'joao', { codigos: [c[0]], saiu: false, envio: 'env-rota-01' });
       assert.deepStrictEqual([x.st, x.o, LPN.etiqueta(c[0]).estado, LPN.fila().itens.filter((i) => c.includes(i.codigo)).map((i) => [i.codigo, !!i.envio, !!i.pego])],
         [200, { ok: true, voltaram: 1 }, 'fila', [[c[0], false, false], [c[1], true, true]]], 'não saiu: volta pra fila, pra quem pegar');
-      x = await chama('POST', '/enderecos-lpn-incerta', 'joao', { codigos: [c[1]], saiu: true });
+      for (const corpo of [{ codigos: [c[1]], saiu: true }, { codigos: [c[1]], saiu: false, envio: 7 }, { codigos: [c[1]], saiu: true, envios: ['env-rota-01'] }]) {
+        x = await chama('POST', '/enderecos-lpn-incerta', 'joao', corpo);
+        assert.deepStrictEqual([x.st, x.o.erro, LPN.fila().itens.some((i) => i.codigo === c[1] && i.envio)], [400, 'qual remessa? (o envio da pergunta)', true], 'sem dizer a remessa: recusado (Codex #1252) — ' + JSON.stringify(corpo)); }
+      x = await chama('POST', '/enderecos-lpn-incerta', 'joao', { codigos: [c[1]], saiu: true, envio: 'env-outra-99' });
+      assert.deepStrictEqual([x.st, x.o, LPN.etiqueta(c[1]).estado], [200, { ok: true, tiradas: 0 }, 'enviando'], '"saiu" de outra remessa: nada');
+      x = await chama('POST', '/enderecos-lpn-incerta', 'joao', { codigos: [c[1]], saiu: true, envios: { [c[1]]: 'env-rota-01' } });
       assert.deepStrictEqual([x.st, x.o, LPN.etiqueta(c[1]).estado, LPN.fila().itens.some((i) => i.codigo === c[1])], [200, { ok: true, tiradas: 1 }, 'impressa', false], 'saiu: a baixa');
       x = await chama('POST', '/enderecos-lpn-incerta', 'joao', { codigos: [], saiu: false });
       assert.deepStrictEqual([x.st, x.o.erro], [400, 'quais etiquetas? (os códigos CXM-…)']);
@@ -527,13 +532,30 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
     await t.caixa.filaIncertas(true); await folga();
     assert.deepStrictEqual([t.saiu().length, LPN.fila().itens, LPN.etiqueta('CXM-000004').estado, t.el('msgFila').textContent, incertas(t)],
       [0, [], 'impressa', '✅ CXM-000004: saíram da fila (impressas)', [{ codigos: ['CXM-000004'], envios: ['CXM-000004'], saiu: true }]], 'saíram: a baixa, sem imprimir de novo'); }
+  /* (Codex #1252) DUAS TELAS COM A MESMA PERGUNTA: uma responde e a etiqueta já vai noutra remessa; a resposta velha da outra tela
+     não mexe nela (nem "não saíram" — que a soltaria pra uma 3ª tela imprimir de novo —, nem "saíram"), e a tela diz */
+  { const c = nasce({ quem: 'lucas', sku: 'P8', pecas: 4, medida: M1, endereco: 'B-01-01-02', empresa: 'good' });
+    LPN.pegarDaFila({ aba: 'aba-velha-01', quem: 'diego', agora: Date.now() - LPN.PEGA_MS - 60000 }); LPN.enviarDaFila({ codigos: [c], aba: 'aba-velha-01', envio: 'env-velha-01' });
+    const t1 = montar(), t2 = montar(); await folga();
+    assert.ok([t1, t2].every((t) => t.el('cxmFila').innerHTML.includes('(' + c + ') — saíram na Zebra?')), 'as duas telas perguntam');
+    await t1.caixa.filaIncertas(false); await folga();
+    const t3 = montar({ falhaQZ: () => 'trava' }); await folga();
+    t3.caixa.filaImprimir(t3.el('btFilaImp')); await folga();
+    const nova = () => { const x = LPN.fila().itens.find((i) => i.codigo === c); return x && [x.envio && x.envio.id !== 'env-velha-01', !!x.pego, LPN.etiqueta(c).estado]; };
+    assert.deepStrictEqual(nova(), [true, true, 'enviando'], 'a 3ª tela já manda de novo, noutra remessa');
+    await t2.caixa.filaIncertas(false); await folga();
+    assert.deepStrictEqual([nova(), t2.el('msgFila').textContent], [[true, true, 'enviando'], '⚠️ essa pergunta já tinha resposta em outra tela — a lista foi atualizada'], 'a resposta velha "não saíram": nada, e a tela diz');
+    t2.el('cxmFila').innerHTML = ''; await t2.caixa.carregarFila(); assert.ok(!t2.el('cxmFila').innerHTML.includes('sem a confirmação'), 'e a lista dela atualizou');
+    const t4 = montar(); await folga(); await t4.caixa.filaImprimir(t4.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([t4.saiu().length, nova()], [0, [true, true, 'enviando']], 'nenhuma outra tela manda de novo');
+    LPN.tirarDaFila({ codigos: [c] }); }
   /* o QZ fora (a Zebra recusou ANTES de mandar — nada foi): voltam pra fila na hora, sem perguntar */
-  nasce({ quem: 'lucas', sku: 'P7', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
-  { const t = montar({ foraQZ: () => true }); await folga();
+  { const c5 = nasce({ quem: 'lucas', sku: 'P7', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    const t = montar({ foraQZ: () => true }); await folga();
     await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
-    assert.deepStrictEqual([LPN.fila().itens.map((x) => [x.codigo, !!x.envio, !!x.pego]), LPN.etiqueta('CXM-000005').estado, t.el('msgFila').textContent, t.el('btFilaImp').disabled, t.el('cxmFila').innerHTML.includes('sem a confirmação')],
-      [[['CXM-000005', false, false]], 'fila', '⚠️ não imprimiu: o QZ Tray não está aberto — elas continuam na fila', false, false], 'o QZ fora: de volta na fila, sem a pergunta');
-    LPN.tirarDaFila({ codigos: ['CXM-000005'] }); }
+    assert.deepStrictEqual([LPN.fila().itens.map((x) => [x.codigo, !!x.envio, !!x.pego]), LPN.etiqueta(c5).estado, t.el('msgFila').textContent, t.el('btFilaImp').disabled, t.el('cxmFila').innerHTML.includes('sem a confirmação')],
+      [[[c5, false, false]], 'fila', '⚠️ não imprimiu: o QZ Tray não está aberto — elas continuam na fila', false, false], 'o QZ fora: de volta na fila, sem a pergunta');
+    LPN.tirarDaFila({ codigos: [c5] }); }
   /* a marcação da remessa: só as marcadas vão; a que o servidor marcou sem a resposta chegar volta (nada foi pra Zebra) */
   { const c = [nasce({ quem: 'lucas', sku: 'P6', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' }), nasce({ quem: 'lucas', sku: 'P5', pecas: 4, medida: M1, endereco: 'B-01-01-02', empresa: 'good' })];
     let t = montar({ rotas: { '/enderecos-lpn-enviando': (p) => { const r = LPN.enviarDaFila(Object.assign({}, p.corpo, { codigos: p.corpo.codigos.slice(0, 1) })); return [200, r]; } } }); await folga();
@@ -661,7 +683,13 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
     const vig = () => { const v = t.caixa.relogios.filter((x) => x.ms === 15000).slice(-1)[0]; t.caixa.relogios.length = 0; return v.f(); };
     assert.deepStrictEqual([t.saiu().length, LPN.fila().itens.map((x) => x.codigo), t.el('btFilaImp').disabled], [1, [c], false], 'a baixa falhou: a etiqueta ficou na fila e o botão continua ligado');
     falhaBaixa = false; agora += 61000; await vig(); await folga();
-    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens], [1, []], 'o sozinho dá a baixa pendente (sem mandar pra Zebra de novo)'); }
+    assert.deepStrictEqual([t.saiu().length, LPN.fila().itens], [1, []], 'o sozinho dá a baixa pendente (sem mandar pra Zebra de novo)');
+    /* a que saiu da fila por outro caminho (a baixa veio de outra tela): o botão não fica ligado esperando por ela */
+    const c2 = nasce({ quem: 'lucas', sku: 'G4', pecas: 4, medida: M1, endereco: 'B-01-01-01', empresa: 'good' });
+    falhaBaixa = true; t.el('fFilaAuto').checked = false; await t.caixa.carregarFila(); await t.caixa.filaImprimir(t.el('btFilaImp')); await folga();
+    assert.deepStrictEqual([LPN.fila().itens.map((x) => x.codigo), t.el('btFilaImp').disabled], [[c2], false]);
+    LPN.tirarDaFila({ codigos: [c2], impressas: true }); await t.caixa.carregarFila();
+    assert.deepStrictEqual([t.el('btFilaImp').disabled, t.saiu().length], [true, 2], 'a baixa veio por outro caminho: o botão desliga'); }
 
   _fim = true;
   console.log('ok — 🔖 a caixa nasce no 📍 Mapeamento (v149): o código e a fila 🖨️; recusada, o número volta; as duas empresas; a fila no notebook: imprimir todas, a falha, o imprimir sozinho; (item 5) a remessa em dúvida não sai de novo sozinha');

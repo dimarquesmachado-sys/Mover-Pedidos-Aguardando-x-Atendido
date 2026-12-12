@@ -35,8 +35,8 @@
   {
    "nome": "resolver mexe na remessa de outra",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "|| (o.envio != null && x.envio.id !== o.envio) || !vale(x)) continue;",
-   "para": "|| !vale(x)) continue;"
+   "de": "(um == null || x.envio.id === um)",
+   "para": "true"
   },
   {
    "nome": "a que volta fica presa na aba",
@@ -233,14 +233,14 @@
   {
    "nome": "a resposta velha mexe na remessa nova (não saíram)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "const vale = (x) => !vistos || (!!x.envio && vistos[codigo(x.numero)] === x.envio.id);",
-   "para": "const vale = (x) => true;"
+   "de": "(!vistos || vistos[codigo(x.numero)] === x.envio.id)",
+   "para": "true"
   },
   {
    "nome": "a resposta velha dá a baixa na remessa nova (saíram)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "const ok = vistos ? nums.filter(",
-   "para": "const ok = false ? nums.filter("
+   "de": "const ok = fila.filter(vale).map((x) => codigo(x.numero));",
+   "para": "const ok = nums.map(codigo);"
   },
   {
    "nome": "a rota esquece a remessa mostrada",
@@ -265,6 +265,18 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "if ((livres || baixaPendente) && $('fFilaAuto')",
    "para": "if (livres && $('fFilaAuto')"
+  },
+  {
+    "nome": "a resposta sem a remessa vale (Codex #1252)",
+    "arquivo": "lib/galpao-lpn.js",
+    "de": "  if (!vistos && um == null) return { ok: false, erro: 'qual remessa? (o envio da pergunta)' };\n",
+    "para": ""
+  },
+  {
+    "nome": "a resposta velha diz que valeu (Codex #1252)",
+    "arquivo": "lib/checkout/painel/enderecos.html",
+    "de": "    msg('msgFila', !n ? '⚠️ essa pergunta já tinha resposta em outra tela — a lista foi atualizada' : ",
+    "para": "    msg('msgFila', false ? '' : "
   }
  ]
 }

@@ -1588,7 +1588,9 @@ async function filaIncertas(saiu){
   const vistas = filaIncertasAgora(), cods = vistas.map((x) => x.codigo);
   if (!cods.length) return;
   const envios = {}; vistas.forEach((x) => { envios[x.codigo] = x.envio.id; });   /* (Codex #1252: a resposta vale pra remessa que está na tela — a de outra aba, depois, o servidor não deixa mexer) */
-  try { await api('/enderecos-lpn-incerta', { codigos: cods, saiu, envios }); msg('msgFila', saiu ? '✅ ' + cods.join(', ') + ': saíram da fila (impressas)' : '🖨️ ' + cods.join(', ') + ': voltaram pra fila — saem na próxima impressão', 'ok'); }
+  try { const r = await api('/enderecos-lpn-incerta', { codigos: cods, saiu, envios }), n = (saiu ? r.tiradas : r.voltaram) || 0;   /* (a que já tinha resposta em outra tela não conta) */
+    msg('msgFila', !n ? '⚠️ essa pergunta já tinha resposta em outra tela — a lista foi atualizada' : (saiu ? '✅ ' + cods.join(', ') + ': saíram da fila (impressas)' : '🖨️ ' + cods.join(', ') + ': voltaram pra fila — saem na próxima impressão') +
+      (n < cods.length ? ' (' + (cods.length - n) + ' já tinha' + (cods.length - n === 1 ? '' : 'm') + ' resposta em outra tela)' : ''), n ? 'ok' : 'erro'); }
   catch (e) { msg('msgFila', '⚠️ ' + e.message, 'erro'); }
   filaFalhouEm = 0; await carregarFila();
 }
