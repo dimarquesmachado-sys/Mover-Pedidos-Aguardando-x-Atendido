@@ -188,6 +188,37 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     vm.runInContext('caixaNoBipe("CAR-2-01")', R.ctx);
     assert.deepStrictEqual([R.avisos.slice(-1)[0], vm.runInContext('caixaNoBipe("P1")', R.ctx), R.avisos.slice(-1)[0]],
       ['✅ caixa 01 do carrinho 2 conferida — falta bipar a caixa 02 do carrinho 1', true, '🛒 bipe antes a caixa 02 do carrinho 1 (a caixa do carrinho com as peças deste pedido)']); }
+  /* (Codex #1258) a caixa da lista que AINDA SEPARA mudou com o pedido aberto aqui (o "não coube"): o bipe que não bate pergunta de
+     novo antes de recusar (uma vez a cada 5 s); ficou fora da caixa: o produto segue; a lista fechada não pergunta */
+  { let vez = 0; const ab1 = Object.assign({}, cx1, { caixa: 'CAR-1-01', aberta: true, postos: 1 });
+    const R = rodar({ resp: () => (++vez === 1 ? { ok: true, caixas: [ab1] } : { ok: true, caixas: [Object.assign({}, ab1, { caixa: 'CAR-1-02' })] }) });
+    await R.abrir('101').feito;
+    const bipe = (c) => vm.runInContext('caixaNoBipe(' + JSON.stringify(c) + ')', R.ctx);
+    assert.deepStrictEqual([bipe('CAR-1-02'), R.avisos.slice(-1)[0], R.pedidos.length], [true, '⚠️ a caixa 02 do carrinho 1 NÃO é deste pedido — a dele é a caixa 01 do carrinho 1', 1], 'acabou de perguntar: recusa como antes');
+    vm.runInContext('pedidoAtual._caixasEm -= 6000', R.ctx);
+    assert.deepStrictEqual([bipe('CAR-1-02'), R.avisos.slice(-1)[0], R.pedidos.length], [true, '⏳ conferindo de novo a caixa do carrinho deste pedido (a lista ainda separa) — bipe de novo em um instante', 2],
+      'passou o tempo: pergunta de novo antes de recusar');
+    for (let k = 0; k < 3; k++) await new Promise((ok) => setImmediate(ok));
+    assert.deepStrictEqual([bipe('CAR-1-02'), R.avisos.slice(-1)[0]], [true, '✅ caixa 02 do carrinho 1 conferida — bipe os produtos'], 'a caixa nova vale');
+    assert.ok(R.el.innerHTML.includes('🛒 caixa 02 · carrinho 1 ⏳ ✅'), 'o selo com a nova: ' + R.el.innerHTML); }
+  { let vez = 0; const ab1 = Object.assign({}, cx1, { caixa: 'CAR-1-01', aberta: true, postos: 1 });
+    const R = rodar({ resp: () => (++vez === 1 ? { ok: true, caixas: [ab1] } : { ok: true, caixas: [{ caixa: null, fora_da_caixa: true, carrinho: 1, lista: 'L1', criada_em: ab1.criada_em, aberta: true, postos: 1 }] }) });
+    await R.abrir('101').feito;
+    vm.runInContext('pedidoAtual._caixasEm -= 6000', R.ctx);
+    assert.deepStrictEqual([vm.runInContext('caixaNoBipe("P1")', R.ctx), R.pedidos.length], [true, 2], 'o produto antes da caixa: pergunta de novo');
+    for (let k = 0; k < 3; k++) await new Promise((ok) => setImmediate(ok));
+    assert.strictEqual(vm.runInContext('caixaNoBipe("P1")', R.ctx), false, 'ficou fora da caixa: o produto segue');
+    assert.ok(R.el.innerHTML.includes('✋ fora da caixa · carrinho 1 ⏳'), R.el.innerHTML); }
+  { const R = rodar({ resp: { ok: true, caixas: [cx1] } }); await R.abrir('101').feito;
+    vm.runInContext('pedidoAtual._caixasEm -= 6000', R.ctx);
+    assert.deepStrictEqual([vm.runInContext('caixaNoBipe("CAR-1-05")', R.ctx), R.pedidos.length], [true, 1], 'a lista fechada não muda: recusa sem perguntar'); }
+  { let vez = 0; const ab1 = Object.assign({}, cx1, { caixa: 'CAR-1-01', aberta: true, postos: 1 });
+    const R = rodar({ resp: () => (++vez === 1 ? { ok: true, caixas: [ab1] } : { ok: true, caixas: [] }) });
+    await R.abrir('101').feito;
+    vm.runInContext('pedidoAtual._caixasEm -= 6000', R.ctx);
+    vm.runInContext('caixaNoBipe("P1")', R.ctx);
+    for (let k = 0; k < 3; k++) await new Promise((ok) => setImmediate(ok));
+    assert.deepStrictEqual([vm.runInContext('caixaNoBipe("P1")', R.ctx), R.el.innerHTML], [false, ''], 'a lista que separa não tem mais o pedido (cancelada): sem caixa, o produto segue'); }
   /* sem caixa (sem WMS, sem carrinho, sem resposta): o produto segue; a caixa bipada não é dele */
   { const R = rodar({ resp: { ok: true, caixas: [] } }); await R.abrir('101').feito;
     assert.deepStrictEqual([vm.runInContext('caixaNoBipe("P1")', R.ctx), vm.runInContext('caixaNoBipe("CAR-1-02")', R.ctx), R.avisos.slice(-1)[0]], [false, true, '⚠️ a caixa 02 do carrinho 1 NÃO é deste pedido']); }

@@ -193,6 +193,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     é recusado, e o checkout mostra "✋ fora da caixa · carrinho 1" (sem pedir bipe de caixa). A troca fica gravada na lista (`trocas`: o
     pedido, o produto que não coube, de qual caixa pra qual). (Codex #1258) A caixa que o checkout esvaziou conta como livre: a soltura
     fica gravada antes de outro pedido ir pra ela (como no criar a lista) — o pedido reaberto no checkout não a retoma.
+    (Codex #1258, 2º) O checkout que já tinha aberto o pedido guardava a caixa de antes: o bipe que não bate (a caixa nova, ou o produto
+    do que ficou fora da caixa), com a lista dele ainda separando, pergunta de novo antes de recusar (no máximo a cada 5 s).
     (galpao-separacao › caixasLivres, trocarCaixa, colocar com `fora`;
     rotas /separar-caixas-livres e /separar-trocar-caixa; separar.html; painel-carrinho-caixa.js.)
     ⬜ (2ª parte) o WMS aprende: o produto que não coube deixa de confiar na medida do Bling (sem medida até medir), e o checkout pede o
