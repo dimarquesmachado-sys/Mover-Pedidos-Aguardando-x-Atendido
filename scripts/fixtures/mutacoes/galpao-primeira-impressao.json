@@ -242,8 +242,8 @@
   {
    "nome": "s2 imprimirZPL ignora a impressora já conferida",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "  const printer = fixa || await getImpressora(tamanho);",
-   "para": "  const printer = await getImpressora(tamanho);"
+   "de": "  try { await conectarQZ(); printer = fixa || await getImpressora(tamanho); } catch (e) { throw antes(e); }",
+   "para": "  try { await conectarQZ(); printer = await getImpressora(tamanho); } catch (e) { throw antes(e); }"
   },
   {
    "nome": "s3 pergunta as ruas do tipo desmarcado",

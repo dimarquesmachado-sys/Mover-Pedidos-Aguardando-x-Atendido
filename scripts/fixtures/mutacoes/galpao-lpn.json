@@ -21,13 +21,13 @@
   {
    "nome": "o lote novo recomeça do 1 (repete etiqueta colada)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "const de = d.ultimo + 1, ate = d.ultimo + novos;",
-   "para": "const de = 1, ate = novos;"
+   "de": "const topo = maiorJa(d), de = topo + 1, ate = topo + novos;",
+   "para": "const topo = maiorJa(d), de = 1, ate = novos;"
   },
   {
    "nome": "o último número não anda",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "  if (novos) d.ultimo = ate;\n",
+   "de": "    d.ultimo = ate;\n",
    "para": ""
   },
   {
@@ -147,14 +147,14 @@
   {
    "nome": "o reaproveitado continua livre (sai duas vezes)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "  d.livres = livres.slice(volta.length); d.lotes.push(lote);",
+   "de": "  d.reusar = livres.slice(volta.length); d.lotes.push(lote);",
    "para": "  d.lotes.push(lote);"
   },
   {
-   "nome": "a numeração não desce com os apagados do fim",
+   "nome": "a numeração desce de novo com os apagados do fim (item 5: a impressa voltaria)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "    while (lv.length && lv[lv.length - 1] === d.ultimo) { lv.pop(); d.ultimo--; }   /* (os do fim: a numeração volta) */\n",
-   "para": ""
+   "de": "    if (anula.length) d.anulados = ",
+   "para": "    while (d.ultimo > 0 && sai.indexOf(d.ultimo) >= 0) d.ultimo--;\n    if (anula.length) d.anulados = "
   },
   {
    "nome": "o apagado continua no lote (reimprime)",
@@ -181,10 +181,10 @@
    "para": "    gravarCadastro(d);"
   },
   {
-   "nome": "o apagado do meio não volta (ignora os livres de antes)",
+   "nome": "o apagado que volta esquece os que já esperavam",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "let lv = livres.concat(sai)",
-   "para": "let lv = [].concat(sai)"
+   "de": "d.reusar = reusarDe(d).concat(reusa)",
+   "para": "d.reusar = [].concat(reusa)"
   },
   {
    "nome": "o estoquista apaga lote",

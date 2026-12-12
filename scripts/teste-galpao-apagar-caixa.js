@@ -6,7 +6,7 @@
       está aqui") e o conteúdo fica `apagada` na mesma gravação — o ↩️ Desfazer traz as duas de volta; fora de posição e a que saiu
       na separação, só a marca; a apagada não se guarda de novo; a em branco desta empresa não muda nada; mudou e travado; ilegível;
    B. a rota (rotas-galpao-local), com as duas empresas do galpão: SÓ O ADMIN (403 do estoquista — e nada muda); a em branco (ninguém
-      usou): a etiqueta deixa de valer e o número volta (lib/galpao-lpn); a usada: sai da contagem, a dona continua com o número; a da
+      usou): a etiqueta deixa de valer e (11/12, item 5) o número só volta se ela nunca foi impressa — a resposta diz (lib/galpao-lpn); a usada: sai da contagem, a dona continua com o número; a da
       vizinha vai pra ela (pelo admin daqui); a posse da posição; a apagada lida pela tela; a reivindicada sem nada gravado volta;
    C. a tela (caixa-codigo.html), com um documento de mentira: o 🗑️ só pro admin; a pergunta diz o que acontece (em branco, na
       posição, fora); o apagar manda a caixa, de onde e a dona; a resposta (o número voltou, saiu da posição); a apagada não guarda
@@ -135,18 +135,22 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     r = await apagar(gira, { c: 'CXM-000001', de: 'A-01-01-01' }, '');
     assert.strictEqual(r.st, 401, 'sem sessão');
     assert.deepStrictEqual([estArq(gira) === a, lpnArq() === l], [true, true], 'nada mudou'); }
-  /* a em branco (ninguém usou): deixa de valer e o número volta */
+  /* a em branco (ninguém usou): deixa de valer — (item 5) a do lote do admin foi impressa: o número não volta */
   r = await apagar(gira, { c: 'cxm-000020', de: '' }, 'chefe');
-  assert.deepStrictEqual([r.st, r.corpo], [200, { ok: true, livre: true, caixa: { codigo: 'CXM-000020', apagada: true } }], 'a em branco');
+  assert.deepStrictEqual([r.st, r.corpo], [200, { ok: true, livre: true, volta: false, caixa: { codigo: 'CXM-000020', apagada: true } }], 'a em branco');
   r = await gira.pedir('GET', '/localizacao-caixa?c=CXM-000020');
-  assert.deepStrictEqual([r.st, r.corpo], [404, { ok: false, nao_gerada: true, erro: 'CXM-000020 ainda não foi gerada' }], 'a do fim: a numeração desceu');
+  assert.deepStrictEqual([r.st, r.corpo], [404, { ok: false, apagada: true, erro: 'CXM-000020 foi apagada — esta etiqueta não vale' }], 'a do fim: não vale (a numeração não desce mais)');
   r = await apagar(gira, { c: 'CXM-000007', de: '' }, 'chefe');
   assert.deepStrictEqual([r.st, r.corpo.livre], [200, true]);
   r = await gira.pedir('GET', '/localizacao-caixa?c=CXM-000007');
   assert.deepStrictEqual([r.st, r.corpo], [404, { ok: false, apagada: true, erro: 'CXM-000007 foi apagada — esta etiqueta não vale' }], 'a do meio: a tela diz que foi apagada');
   r = await guardar(gira, { c: 'CXM-000007', codigo: 'A-01-02-01', de: '', conteudo: { sku: 'G1', pecas: 4, medida: M1 } });
   assert.deepStrictEqual([r.st, r.corpo.apagada], [404, true], 'guardar a apagada: não');
-  assert.deepStrictEqual(LPN.gerar({ quantas: 1, quem: 'diego' }).codigos, ['CXM-000007'], 'o próximo gerar começa por ela');
+  assert.deepStrictEqual(LPN.gerar({ quantas: 1, quem: 'diego' }).codigos, ['CXM-000021'], 'a impressa não volta: o próximo gerar é outro número');
+  /* a nunca impressa (do cadastro, fora da fila): o número volta, e a resposta diz */
+  { const n = LPN.gerar({ quantas: 1, quem: 'diego', cadastro: true }).codigos[0];
+    r = await apagar(gira, { c: n, de: '' }, 'chefe');
+    assert.deepStrictEqual([r.st, r.corpo.volta, LPN.gerar({ quantas: 1, quem: 'diego' }).codigos], [200, true, [n]], 'a nunca impressa: volta'); }
   r = await apagar(gira, { c: 'CXM-000050', de: '' }, 'chefe');
   assert.deepStrictEqual([r.st, r.corpo.nao_gerada], [404, true], 'a que não foi gerada');
   r = await apagar(gira, { c: 'XYZ', de: '' }, 'chefe');
@@ -231,17 +235,20 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     for (const c of ['CXM-000001', 'CXM-000002', 'CXM-000003']) { await t.abrir(c); assert.ok(!t.card().includes('data-acao="apagar"'), 'o estoquista: sem o 🗑️ em ' + c); }
     t.clicar('apagar'); await folga();
     assert.ok(!t.card().includes('class="confirma"') && !t.pedidos.some((p) => p.rota === '/localizacao-caixa-apagar'), 'e o clique não faz nada'); }
-  /* o admin: a em branco — a pergunta diz que o número volta; o Sim apaga e a tela fica pronta pra próxima */
-  { const t = montar(ADM, rotasBase({ '/localizacao-caixa-apagar': (p) => ({ ok: true, livre: true, caixa: { codigo: p.corpo.c, apagada: true } }) }));
+  /* o admin: a em branco — a pergunta diz que a impressa vai pro lixo; o Sim apaga e a tela fica pronta pra próxima */
+  { let volta = false;
+    const t = montar(ADM, rotasBase({ '/localizacao-caixa-apagar': (p) => ({ ok: true, livre: true, volta, caixa: { codigo: p.corpo.c, apagada: true } }) }));
     await t.abrir('CXM-000001');
     assert.ok(t.card().includes('<button type="button" class="perigo" data-acao="apagar">🗑️ Apagar etiqueta (admin)</button>'), 'a em branco: 🗑️ Apagar etiqueta: ' + t.card());
     t.clicar('apagar');
-    assert.ok(t.card().includes('<b class="nw">CXM-000001</b> nunca foi usada. Apagando, a etiqueta deixa de valer e o número volta pra próxima que for gerada.') && t.card().includes('🗑️ Sim, apagar') && !t.pedidos.some((p) => p.rota === '/localizacao-caixa-apagar'), 'pergunta antes');
+    assert.ok(t.card().includes('<b class="nw">CXM-000001</b> nunca foi usada. Apagando, a etiqueta deixa de valer — a impressa vai pro lixo (o número dela não volta).') && t.card().includes('🗑️ Sim, apagar') && !t.pedidos.some((p) => p.rota === '/localizacao-caixa-apagar'), 'pergunta antes');
     t.clicar('nao');
     assert.ok(!t.card().includes('class="confirma"') && !t.pedidos.some((p) => p.rota === '/localizacao-caixa-apagar'), 'cancelou: nada');
     t.clicar('apagar'); t.clicar('sim'); await folga();
     assert.deepStrictEqual(t.pedidos.filter((p) => p.rota === '/localizacao-caixa-apagar').map((p) => p.corpo), [{ c: 'CXM-000001', de: '' }]);
-    assert.ok(t.msg() === '✓ CXM-000001 apagada — a etiqueta não vale mais, e o número volta pra próxima que for gerada' && t.el('caixa').hidden && t.el('fCaixa').focos >= 1, t.msg()); }
+    assert.ok(t.msg() === '✓ CXM-000001 apagada — a etiqueta não vale mais: jogue ela fora (o número não volta)' && t.el('caixa').hidden && t.el('fCaixa').focos >= 1, t.msg());
+    volta = true; await t.abrir('CXM-000001'); t.clicar('apagar'); t.clicar('sim'); await folga();
+    assert.strictEqual(t.msg(), '✓ CXM-000001 apagada — a etiqueta não vale mais, e o número volta pra próxima que for gerada', 'a nunca impressa: o número volta'); }
   /* o admin: a da vizinha numa posição — a pergunta diz que as peças saem; o apagar vai pra dona; a posição com outra pessoa pergunta */
   { let ocup = true;
     const t = montar(ADM, rotasBase({ '/localizacao-caixa-apagar': () => (ocup ? (ocup = false, { _st: 409, ok: false, ocupada: [{ codigo: 'A-01-01-01', quem: 'lu', empresa: 'girassol' }], erro: 'A-01-01-01 está com lu' })
@@ -266,5 +273,5 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     assert.ok(t.card().includes('apagada</span>') && !t.card().includes('data-acao=') && !t.card().includes('id="formPos"'), 'a apagada: nada a fazer: ' + t.card()); }
 
   _fim = true;
-  console.log('ok — 🗑️ o admin apaga a caixa com código (v148): na posição as peças saem (com o desfazer), a etiqueta não vale mais; a em branco volta pra numeração; só o admin, nas duas empresas; a tela pergunta e diz o que aconteceu');
+  console.log('ok — 🗑️ o admin apaga a caixa com código (v148): na posição as peças saem (com o desfazer), a etiqueta não vale mais; a em branco: o número só volta se nunca foi impressa (item 5); só o admin, nas duas empresas; a tela pergunta e diz o que aconteceu');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

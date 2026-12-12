@@ -14,7 +14,7 @@
   · caixa conhecida: mostra o que ela tem e onde está; bipar outra posição muda ela de lugar; ✏️ corrige as peças ou a medida;
     🗑️ tira ela da posição (não está mais lá).
   · (v148) o ADMIN apaga a caixa (o dono: "deixa o admin apagar caixas e o que quiser. deixa reaproveitar sim se não tiver em uso"):
-    a em branco (ninguém usou) deixa de valer e o número volta pra numeração; a usada sai da posição (as peças dela saem de lá, com o
+    a em branco (ninguém usou) deixa de valer (item 5: o número só volta se nunca foi impressa); a usada sai da posição (as peças dela saem de lá, com o
     ↩️ Desfazer) e fica marcada apagada — a etiqueta não vale mais.
   A posição com caixa com código de um produto fica SÓ com as caixas com código dele (o número da posição é a soma delas): as
   iguais sem código e as peças soltas desse produto ficam em outra posição. As rotas: lib/checkout/rotas-galpao-local
@@ -355,8 +355,8 @@ async function tirar(extra){
     tratarErro(e, (x) => tirar(Object.assign({}, extra, x)));
   } finally { ocupado = false; }
 }
-/* (v148) 🗑️ O ADMIN APAGA a caixa: a em branco deixa de valer e o número volta pra numeração; a usada sai da posição (as peças dela
-   saem de lá) e fica marcada apagada */
+/* (v148) 🗑️ O ADMIN APAGA a caixa: a em branco deixa de valer (11/12, item 5: o número só volta se a etiqueta nunca foi impressa —
+   a resposta diz, `volta`); a usada sai da posição (as peças dela saem de lá) e fica marcada apagada */
 async function apagar(extra){
   if (!cx || ocupado) return;
   const minha = vez, c = cx.codigo, de = cx.endereco || '';
@@ -364,7 +364,7 @@ async function apagar(extra){
   try {
     const r = await api('/localizacao-caixa-apagar', Object.assign({ c, de }, donoDe(cx), extra && extra.tirar ? { tirar: extra.tirar } : {}));
     if (minha !== vez) return;
-    if (r.livre) { dizer('✓ ' + c + ' apagada — a etiqueta não vale mais, e o número volta pra próxima que for gerada', 'ok'); cx = null; prod = null; pergunta = null; vez++; som(true); desenhar(); $('fCaixa').focus(); return; }
+    if (r.livre) { dizer('✓ ' + c + ' apagada — a etiqueta não vale mais' + (r.volta === true ? ', e o número volta pra próxima que for gerada' : ': jogue ela fora (o número não volta)'), 'ok'); cx = null; prod = null; pergunta = null; vez++; som(true); desenhar(); $('fCaixa').focus(); return; }
     const fica = r.item ? r.item.qtd : 0;
     dizer('✓ ' + c + ' apagada' + (de && !r.ja_apagada ? ' — saiu de ' + de + ' (lá ficou ' + (fica ? pecasTxt(fica) + ' deste produto' : 'nada deste produto') + ')' : '') + '. A etiqueta não vale mais', 'ok');
     som(true);
@@ -421,7 +421,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'corrigir') { corrigindo = true; pergunta = null; desenhar(); }
   else if (a === 'nao-corrigir') { corrigindo = false; desenhar(); }
   else if (a === 'salvar' && cx && cx.endereco) guardar(cx.endereco);
-  else if (a === 'apagar' && cx && ADMIN && !cx.apagada) perguntar('<b class="nw">' + esc(cx.codigo) + '</b>' + (cx.em_branco ? ' nunca foi usada. Apagando, a etiqueta deixa de valer e o número volta pra próxima que for gerada.'
+  else if (a === 'apagar' && cx && ADMIN && !cx.apagada) perguntar('<b class="nw">' + esc(cx.codigo) + '</b>' + (cx.em_branco ? ' nunca foi usada. Apagando, a etiqueta deixa de valer — a impressa vai pro lixo (o número dela não volta).'
     : cx.endereco ? ' está em <b class="nw">' + esc(cx.endereco) + '</b> com ' + esc(pecasTxt(cx.pecas)) + '. Apagando, as peças dela saem de lá e a etiqueta deixa de valer.' : ': apagando, a etiqueta deixa de valer.'),
     '🗑️ Sim, apagar', () => apagar());   /* (v148) */
   else if (a === 'tirar' && cx) perguntar('<b>' + esc(cx.codigo) + '</b> não está mais em <b>' + esc(cx.endereco) + '</b>? As ' + esc(pecasTxt(cx.pecas)) + ' dela saem de lá.', '🗑️ Sim, não está mais lá', () => tirar());

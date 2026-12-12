@@ -37,10 +37,10 @@
    "para": "if (false) {"
   },
   {
-   "nome": "m6 o número apagado volta com a história",
+   "nome": "m6 o número com história volta (item 5: a impressa é anulada)",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "    if (d.impressao) for (const n of sai) delete d.impressao[n];",
-   "para": "    void 0;"
+   "de": "  const nunca = (n) => !(d.impressao && d.impressao[n]) && d.lotes.some(",
+   "para": "  const nunca = (n) => d.lotes.some("
   },
   {
    "nome": "r1 a queda antes de guardar não retoma",
