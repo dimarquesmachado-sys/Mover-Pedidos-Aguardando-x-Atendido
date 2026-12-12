@@ -7,6 +7,9 @@
      B  a rota (/separar-caixas-do-pedido)
      C  o painel (lib/checkout/painel/painel-carrinho-caixa.js, executado): sem o WMS não pergunta; pergunta pelo pedido aberto e mostra
         no alto dele; o pedido trocado enquanto ela respondia não recebe a caixa do outro; sem caixa ou sem resposta, nada muda; o selo
+     E  (11/12, item 4 parte B) O BIPE DA CAIXA: a peça (pedidosDaCaixa: o pedido posto na caixa e não liberado), a rota
+        (/separar-pedido-da-caixa), o painel (o produto antes da caixa, recusado; a caixa errada, recusada, dizendo a dele; a certa ✅;
+        a liberada e a sem peça não pedem o bipe; a caixa bipada na busca abre o pedido dela, da fila deste checkout) e a ligação
      D  a ligação no painel: o trecho entra no painel das empresas com o prefixo de cada uma; o selecionar pergunta depois de abrir o
         pedido; o alto do pedido redesenha o selo; o modelo abaixo do teto de ~3.000 linhas */
 const assert = require('assert');
@@ -72,19 +75,20 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
   const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-carrinho-caixa.js'), 'utf8').split('{{PREFIXO}}').join(marca.PREFIXO);
   const cx1 = { caixa: 'CAR-1-02', carrinho: 1, lista: 'L1', criada_em: '2026-12-08T16:00:00.000Z', aberta: false, postos: 2 };
   function rodar(o) {
-    const pedidos = [], el = { innerHTML: '' };
-    const ctx = { WMS_LIGADO: o.wms !== false, $: (id) => (id === 'cxCarrinho' ? el : null),
+    const pedidos = [], el = { innerHTML: '' }, sons = [], avisos = [], abertos = [];
+    const ctx = { WMS_LIGADO: o.wms !== false, $: (id) => (id === 'cxCarrinho' ? el : null), beep: (b) => sons.push(b), toast: (m) => avisos.push(m), listaCache: o.fila || [],
+      onBusca: () => {}, selecionar: async (id) => { abertos.push(id); ctx.pedidoAtual = { bling_id: id }; },
       esc: (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
-      api: async (u) => { pedidos.push(u); if (o.espera) await o.espera; if (o.semRede) throw new Error('caiu'); return o.resp; } };
+      api: async (u) => { pedidos.push(u); if (o.espera) await o.espera; if (o.semRede) throw new Error('caiu'); return typeof o.resp === 'function' ? o.resp(u) : o.resp; } };
     vm.createContext(ctx); vm.runInContext(codigo, ctx);
-    return { ctx, el, pedidos, abrir: (id) => { const p = { bling_id: id }; ctx.pedidoAtual = p; return { p, feito: ctx.caixaDoCarrinho(p) }; } };
+    return { ctx, el, pedidos, sons, avisos, abertos, abrir: (id) => { const p = { bling_id: id }; ctx.pedidoAtual = p; return { p, feito: ctx.caixaDoCarrinho(p) }; } };
   }
-  const SELO = (c, n, extra) => '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border:1px solid #38bdf8;border-radius:8px;background:#10293a;color:#7dd3fc;font-weight:700;white-space:nowrap" title="separado no carrinho ' +
-    n + (extra ? ' — a lista ainda está separando' : '') + '">🛒 caixa ' + c + ' · carrinho ' + n + (extra ? ' ⏳' : '') + '</span>';
+  const SELO = (c, n, extra, fim) => '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border:1px solid #38bdf8;border-radius:8px;background:#10293a;color:#7dd3fc;font-weight:700;white-space:nowrap" title="separado no carrinho ' +
+    n + (extra ? ' — a lista ainda está separando' : '') + '">🛒 caixa ' + c + ' · carrinho ' + n + (extra ? ' ⏳' : '') + (fim || '') + '</span>';
   { const R = rodar({ resp: { ok: true, caixas: [cx1, Object.assign({}, cx1, { caixa: 'CAR-2-01', carrinho: 2, aberta: true, postos: 0 })] } });
     const a = R.abrir('101'); await a.feito;
     assert.deepStrictEqual(R.pedidos, [marca.PREFIXO + '/separar-caixas-do-pedido?id=101'], 'pergunta pelo pedido aberto, com o prefixo da empresa');
-    assert.strictEqual(R.el.innerHTML, SELO('02', 1) + SELO('01', 2, true), 'no alto do pedido: a caixa e o carrinho (a que ainda separa, dita)');
+    assert.strictEqual(R.el.innerHTML, SELO('02', 1, false, ' · bipe a caixa') + SELO('01', 2, true), 'no alto do pedido: a caixa e o carrinho (a que ainda separa, dita; a com peça pede o bipe)');
     assert.strictEqual(vm.runInContext('htmlCaixaDoCarrinho(pedidoAtual)', R.ctx), R.el.innerHTML, 'o redesenho do pedido mostra de novo (o selo fica no pedido)'); }
   /* (Codex, revisão de 11/12 — item 4) a caixa 🔓 liberada antes do checkout: o pedido continua achado por ela, e o selo diz que as peças
      já saíram dela (outro pedido pode estar nela agora) */
@@ -125,6 +129,75 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     const j = modelo.indexOf('function renderDetail(){'), g = modelo.indexOf('\n}\n', j);
     assert.ok(j > 0 && modelo.slice(j, g).includes("'<div class=\"cli\">'+esc(p.cliente||'')+'<span id=\"cxCarrinho\">'+htmlCaixaDoCarrinho(p)+'</span></div>'+"), 'o selo no alto do pedido (na linha do cliente: a do número já enche o celular)'); }
 
+  /* ═══ E — (11/12, item 4 parte B) O BIPE DA CAIXA ═══ */
+  /* a peça: o pedido posto na caixa e não liberado (a etiqueta lida sem o zero); a caixa sem nada, nenhum; o que não é caixa: 400 */
+  { const r1 = GS.pedidosDaCaixa(arqS, ' car-1-2 ');
+    assert.deepStrictEqual([r1.ok, r1.caixa, r1.pedidos.map((x) => [x.id, x.numero, x.postos, x.aberta])], [true, 'CAR-1-02', [['101', 'N101', 2, false]]], 'o 101 na 02');
+    assert.deepStrictEqual(GS.pedidosDaCaixa(arqS, 'CAR-1-01').pedidos.map((x) => x.id), ['100'], 'o 100 na 01');
+    assert.deepStrictEqual(GS.pedidosDaCaixa(arqS, 'CAR-2-01').pedidos, [], 'a lista cancelada (o 101 na 01 do carrinho 2) não põe ninguém na caixa');
+    /* a lista fechada sem peça posta pra ele (encerrada sem pegar): a caixa não tem nada dele; a lista ainda separando, tem */
+    const L3 = ok(s.criarLista({ pedidos: [ped('103', [{ sku: 'P1', qtd: 1 }])], carrinho: { numero: 3, caixas: 1 }, quem: 'ana', agora: agora() })).lista;
+    assert.deepStrictEqual(GS.pedidosDaCaixa(arqS, 'CAR-3-01').pedidos.map((x) => [x.id, x.aberta, x.postos]), [['103', true, 0]], 'separando: o 103');
+    ok(s.encerrar({ id: L3.id, quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual([GS.pedidosDaCaixa(arqS, 'CAR-3-01').pedidos, GS.pedidosDaCaixa(path.join(tmp, 'nada.json'), 'CAR-1-01').pedidos], [[], []], 'encerrada sem nada posto; sem arquivo');
+    assert.deepStrictEqual(GS.pedidosDaCaixa(arqS, 'P1'), { ok: false, st: 400, erro: 'não é a etiqueta de uma caixa do carrinho (ex.: CAR-1-03)' });
+    /* a 🔓 liberada: a caixa não tem mais o pedido */
+    const salvo = fs.readFileSync(arqS, 'utf8'), d = JSON.parse(salvo);
+    d.listas[L1.id].liberadas = { 'CAR-1-02': { em: '2026-12-11T15:00:00.000Z', quem: 'bia' } }; fs.writeFileSync(arqS, JSON.stringify(d));
+    assert.deepStrictEqual(GS.pedidosDaCaixa(arqS, 'CAR-1-02').pedidos, [], 'liberada: nenhum');
+    fs.writeFileSync(arqS, '{x'); assert.deepStrictEqual(GS.pedidosDaCaixa(arqS, 'CAR-1-02'), { ok: false, st: 500, erro: 'não consegui ler as listas de separação' });
+    fs.writeFileSync(arqS, salvo); }
+  /* a rota */
+  r = await pedir('/separar-pedido-da-caixa?caixa=CAR-1-02', 'ana');
+  assert.deepStrictEqual([r.st, r.corpo.pedidos.map((x) => x.id)], [200, ['101']]);
+  r = await pedir('/separar-pedido-da-caixa?caixa=P1', 'ana');
+  assert.deepStrictEqual([r.st, r.corpo], [400, { ok: false, erro: 'não é a etiqueta de uma caixa do carrinho (ex.: CAR-1-03)' }]);
+  /* o painel: o pedido com peça na 02 do carrinho 1 */
+  { const R = rodar({ resp: { ok: true, caixas: [cx1, Object.assign({}, cx1, { caixa: 'CAR-2-01', carrinho: 2, postos: 0 }), Object.assign({}, cx1, { caixa: 'CAR-3-04', carrinho: 3, liberada: { em: 'x', quem: 'bia' } })] } });
+    await R.abrir('101').feito;
+    const bipe = (c) => vm.runInContext('caixaNoBipe(' + JSON.stringify(c) + ')', R.ctx);
+    assert.deepStrictEqual([bipe('7891234567890'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, false, '🛒 bipe antes a caixa 02 do carrinho 1 (a caixa do carrinho com as peças deste pedido)'], 'o produto antes da caixa: recusado');
+    assert.deepStrictEqual([bipe('CAR-1-05'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, false, '⚠️ a caixa 05 do carrinho 1 NÃO é deste pedido — a dele é a caixa 02 do carrinho 1'], 'a caixa errada: recusada, diz a dele');
+    assert.deepStrictEqual([bipe('CAR-3-04'), R.sons.slice(-1)[0]], [true, false], 'a liberada (as peças já saíram dela) não é a dele agora');
+    assert.ok(!R.el.innerHTML.includes('✅'), 'nada conferido ainda');
+    assert.deepStrictEqual([bipe('car-1-2'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, true, '✅ caixa 02 do carrinho 1 conferida — bipe os produtos'], 'a certa (lida sem o zero)');
+    assert.ok(R.el.innerHTML.includes('🛒 caixa 02 · carrinho 1 ✅</span>') && !R.el.innerHTML.includes('bipe a caixa'), 'o selo marca a conferida: ' + R.el.innerHTML);
+    assert.strictEqual(bipe('7891234567890'), false, 'conferida: o produto segue pro bipe de sempre'); }
+  /* duas caixas com peça: as duas pedem o bipe */
+  { const R = rodar({ resp: { ok: true, caixas: [cx1, Object.assign({}, cx1, { caixa: 'CAR-2-01', carrinho: 2, postos: 1 })] } });
+    await R.abrir('101').feito;
+    vm.runInContext('caixaNoBipe("CAR-2-01")', R.ctx);
+    assert.deepStrictEqual([R.avisos.slice(-1)[0], vm.runInContext('caixaNoBipe("P1")', R.ctx), R.avisos.slice(-1)[0]],
+      ['✅ caixa 01 do carrinho 2 conferida — falta bipar a caixa 02 do carrinho 1', true, '🛒 bipe antes a caixa 02 do carrinho 1 (a caixa do carrinho com as peças deste pedido)']); }
+  /* sem caixa (sem WMS, sem carrinho, sem resposta): o produto segue; a caixa bipada não é dele */
+  { const R = rodar({ resp: { ok: true, caixas: [] } }); await R.abrir('101').feito;
+    assert.deepStrictEqual([vm.runInContext('caixaNoBipe("P1")', R.ctx), vm.runInContext('caixaNoBipe("CAR-1-02")', R.ctx), R.avisos.slice(-1)[0]], [false, true, '⚠️ a caixa 02 do carrinho 1 NÃO é deste pedido']); }
+  /* a caixa bipada na BUSCA da lista: abre o pedido dela (o da fila deste checkout), já conferida */
+  { const resp = (u) => (u.includes('/separar-pedido-da-caixa?caixa=CAR-1-02') ? { ok: true, caixa: 'CAR-1-02', pedidos: [{ id: '101', numero: 'N101' }, { id: '777', numero: 'N777' }] } : null);
+    const R = rodar({ resp, fila: [{ id: '101' }, { id: '200' }] });
+    const el = { value: 'car-1-2' };
+    assert.strictEqual(await vm.runInContext('caixaNoBusca', R.ctx)(el), true);
+    assert.deepStrictEqual([el.value, R.abertos, R.pedidos, JSON.stringify(vm.runInContext('pedidoAtual._caixasOk', R.ctx))], ['', ['101'], [marca.PREFIXO + '/separar-pedido-da-caixa?caixa=CAR-1-02'], '{"CAR-1-02":1}'],
+      'abre o 101 (o 777 não está na fila deste checkout), e a caixa vale como conferida');
+    assert.strictEqual(await vm.runInContext('caixaNoBusca', R.ctx)({ value: 'P1' }), false, 'o que não é caixa: a busca de sempre');
+    const R2 = rodar({ resp, fila: [{ id: '101' }, { id: '777' }] });
+    assert.strictEqual(await vm.runInContext('caixaNoBusca', R2.ctx)({ value: 'CAR-1-02' }), true);
+    assert.deepStrictEqual([R2.abertos, R2.avisos.slice(-1)[0]], [[], '⚠️ a caixa 02 do carrinho 1 tem 2 pedidos (N101, N777) — abra pelo número'], 'dois na fila: diz, não abre');
+    const R3 = rodar({ resp, fila: [{ id: '200' }] });
+    await vm.runInContext('caixaNoBusca', R3.ctx)({ value: 'CAR-1-02' });
+    assert.deepStrictEqual([R3.abertos, R3.avisos.slice(-1)[0]], [[], '⚠️ a caixa 02 do carrinho 1 não tem pedido na fila deste checkout']);
+    const R4 = rodar({ semRede: true, fila: [{ id: '101' }] });
+    await vm.runInContext('caixaNoBusca', R4.ctx)({ value: 'CAR-1-02' });
+    assert.deepStrictEqual([R4.abertos, R4.avisos.slice(-1)[0]], [[], '⚠️ não deu pra achar o pedido da caixa 02 do carrinho 1: caiu']);
+    const R5 = rodar({ wms: false, resp, fila: [{ id: '101' }] });
+    assert.deepStrictEqual([await vm.runInContext('caixaNoBusca', R5.ctx)({ value: 'CAR-1-02' }), R5.pedidos], [false, []], 'sem o WMS: nada'); }
+  /* a ligação: o onScan pergunta à caixa antes do produto; a busca da lista manda a caixa bipada pra ela */
+  { const modelo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
+    const i = modelo.indexOf('function onScan(code, doBling){'), f = modelo.indexOf('\n}\n', i), corpo = modelo.slice(i, f);
+    const gate = corpo.indexOf('if(!code || !pedidoAtual || caixaNoBipe(code)) return;'), produto = corpo.indexOf('let u = pedidoAtual.unidades.find(');
+    assert.ok(i > 0 && f > i && gate > 0 && produto > gate, 'o onScan: a caixa antes do produto');
+    assert.ok(modelo.includes('id="busca" placeholder="🔎 buscar: nº pedido, NF, cliente…" oninput="onBusca(this.value)" onkeydown="if(event.key===\'Enter\'&&caixaCod(this.value)&&WMS_LIGADO){event.preventDefault();caixaNoBusca(this);}"'), 'a busca da lista: a caixa bipada abre o pedido'); }
+
   _fim = true;
-  console.log('ok — a caixa do 🛒 carrinho no checkout: as caixas do pedido (a mais nova primeiro, as postas, a que ainda separa; a cancelada e a sem carrinho não), a rota, o painel (pergunta pelo pedido aberto e mostra no alto; sem WMS, sem caixa ou sem resposta, nada muda) e a ligação nas três empresas');
+  console.log('ok — a caixa do 🛒 carrinho no checkout: as caixas do pedido (a mais nova primeiro, as postas, a que ainda separa; a cancelada e a sem carrinho não), a rota, o painel (pergunta pelo pedido aberto e mostra no alto; sem WMS, sem caixa ou sem resposta, nada muda) e a ligação nas três empresas; (item 4 parte B) o bipe da caixa antes dos produtos (a errada recusada, a certa ✅) e a caixa bipada na busca abrindo o pedido dela');
 })().catch((er) => { console.error(er); process.exit(1); });

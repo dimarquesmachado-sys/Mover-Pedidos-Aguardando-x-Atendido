@@ -34,6 +34,8 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
   const onScan = corta('function onScan(code, doBling){', '\nasync function imprimirAtual(');
   const linha = (ini) => corta(ini, '\n');
   const trecho = corta('let conferindoEanPedido = null;', '\n  return true;\n}\n') + '\n  return true;\n}\n';
+  /* (11/12, item 4 parte B) o onScan pergunta antes à caixa do 🛒 carrinho (painel-carrinho-caixa.js): o pedido sem caixa segue pro produto */
+  const caixa = corta('function redesenharCaixa(p){', '/* bipar a caixa na BUSCA da lista');
 
   /* ═══ B — o bipe ═══ */
   const sons = [], avisos = [], pedidos = [], campos = { qtdConf: { value: '1' } };
@@ -41,7 +43,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
   const cx = { beep: (b) => sons.push(b), toast: (t) => avisos.push(t), renderItens() { desenhos++; }, modalAberto: () => false, setTimeout: () => 0,
     $: (id) => campos[id] || null, api: async (u) => { pedidos.push(u); const r = await responde(u); if (r instanceof Error) throw r; return r; } };
   vm.createContext(cx);
-  vm.runInContext('var pedidoAtual = null;\n' + linha('const normSku = s =>') + '\n' + linha('const norm = c =>') + '\n' + onScan + '\n' + trecho, cx);
+  vm.runInContext('var pedidoAtual = null;\n' + linha('const normSku = s =>') + '\n' + linha('const norm = c =>') + '\n' + onScan + '\n' + trecho + '\n' + caixa, cx);
   const un = (sku, ean, qtd) => ({ sku, ean, qtd: qtd || 1, bipado: 0 });
   const pedido = (...u) => { cx.pedidoAtual = { unidades: u }; sons.length = 0; avisos.length = 0; pedidos.length = 0; return cx.pedidoAtual; };
   const bipa = async (c) => { cx.onScan(c); await folga(); };
