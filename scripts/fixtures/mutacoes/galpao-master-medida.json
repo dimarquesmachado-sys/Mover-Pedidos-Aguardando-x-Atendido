@@ -1,0 +1,33 @@
+{
+ "origem": "11/12/2026 — Codex (revisão de 11/12), item 6: caixas master sem código de tamanhos diferentes não se juntam numa posição (o dono: \"cada tamanho de caixa numa posição\"; a mesma caixa: \"mm peças e medidas, em qqer ordem até 2cm cada lado diferença\")",
+ "_nota": "lib/galpao-estoque › levar (o ➡️ Mover e o juntar do nível em chapa)",
+ "testes": [
+  "scripts/teste-galpao-caixa-medida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "junta caixas de tamanhos diferentes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (mO && mD && !MedidaCaixa.mesma(mO, mD)) return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "a mesma caixa (até 2 cm, outra ordem) é recusada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "!MedidaCaixa.mesma(mO, mD)",
+   "para": "!(mO.l === mD.l && mO.a === mD.a && mO.p === mD.p)"
+  },
+  {
+   "nome": "a caixa aberta (peças soltas) também é recusada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "origem.master === true && (!pcO || q % pcO === 0) ? medidaValida(origem.medida)",
+   "para": "origem.master === true ? medidaValida(origem.medida)"
+  },
+  {
+   "nome": "a recusa troca as medidas (diz a daqui como a de lá)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "'em ' + para + ' a 📦 caixa master deste produto é de outro tamanho (' + MedidaCaixa.texto(mD) + '; a de ' + de + ': ' + MedidaCaixa.texto(mO) + ')",
+   "para": "'em ' + para + ' a 📦 caixa master deste produto é de outro tamanho (' + MedidaCaixa.texto(mO) + '; a de ' + de + ': ' + MedidaCaixa.texto(mD) + ')"
+  }
+ ]
+}
