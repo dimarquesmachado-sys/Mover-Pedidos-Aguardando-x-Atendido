@@ -38,7 +38,7 @@
   {
    "nome": "m6 o alterado no Bling não é relido",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "(nunca(p) || (alt && alt.has(p.chave)))",
+   "de": "(nunca(p) || velho(p))",
    "para": "nunca(p)"
   },
   {
@@ -50,7 +50,7 @@
   {
    "nome": "m8 o alterado não vem primeiro",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "(nunca(a) ? 1 : 0) - (nunca(b) ? 1 : 0) || ",
+   "de": "(velho(a) ? 0 : 1) - (velho(b) ? 0 : 1) || ",
    "para": ""
   },
   {
@@ -120,16 +120,40 @@
    "para": "        return G.texto(r);\n      });\n    }\n    if (ctx && ctx.fotosCatalogo) await etapa('fotos do catálogo (de novo)', async () => 'ok');\n    /* 07/12 — AS FOTOS DOS PRODUTOS"
   },
   {
-   "nome": "m20 a noite avança sem a lista inteira nem os alterados lidos",
+   "nome": "m20 a noite avança sem a lista inteira",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "if (!altErro && r.lidos >= qAlt) d.alterados_em = hoje;",
-   "para": "d.alterados_em = hoje;"
+   "de": "if (a.erro) altErro = a.erro;\n        else if",
+   "para": "if (a.erro) { altErro = a.erro; d.alterados_em = hoje; }\n        else if"
   },
   {
-   "nome": "m21 a noite avança sem os alterados lidos",
+   "nome": "m21 o cache antigo não é relido (sem a marca da noite)",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "if (!altErro && r.lidos >= qAlt)",
-   "para": "if (!altErro)"
+   "de": "        for (const k of guardados) if (d.skus[k]) d.skus[k].velho = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "m27 o alterado achado só pelo SKU, não pelo id",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "a.chaves.has(String(d.skus[k].id))",
+   "para": "a.chaves.has(k)"
+  },
+  {
+   "nome": "m28 só o contado hoje é invalidado (o sem estoque perde a alteração)",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "for (const k of guardados) if (d.skus[k] && a.chaves.has(",
+   "para": "for (const k of guardados) if (c.lista.some((p) => p.chave === k) && d.skus[k] && a.chaves.has("
+  },
+  {
+   "nome": "m29 o velho pendente some da fila do andamento",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "String(x.id) !== p.id || x.velho)",
+   "para": "String(x.id) !== p.id)"
+  },
+  {
+   "nome": "m30 o velho lido continua velho",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "d.skus[p.chave] = { id: p.id, bruto, liquido, em };",
+   "para": "d.skus[p.chave] = { id: p.id, bruto, liquido, em, velho: true };"
   },
   {
    "nome": "m22 a lista desde o dia da última noite, sem a véspera",
@@ -146,8 +170,8 @@
   {
    "nome": "m24 a lista que não veio não segura a noite",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "if (a.erro) altErro = a.erro; else",
-   "para": "if (a.erro) altErro = null; else"
+   "de": "if (a.erro) altErro = a.erro;\n        else if",
+   "para": "if (a.erro) altErro = null;\n        else if"
   },
   {
    "nome": "m25 a etapa não acusa a lista que não veio",

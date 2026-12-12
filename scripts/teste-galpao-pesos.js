@@ -35,14 +35,15 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
   conta('A-05-01-01', 'P5', 1, '555');
   const respostas = { 111: prod(12.5, '12,0'), 222: prod(0), 555: { ok: false, status: 404, data: null } };
   const pedidos = [];
+  const IDS = { P1: 111, P2: 222, P3: 333, P5: 555, P7: 777, A6: 666, P2NOVO: 222 };   /* (a lista do Bling traz o ID — o SKU pode ter mudado) */
   let falhaEm = null, pausas = 0, alterados = [], listaCai = false, listaCheia = false;
   const blingGet = async (u) => {
     pedidos.push(u);
     if (u.startsWith('/produtos?')) {   /* (a lista dos alterados) */
       if (listaCai) return { ok: false, status: 429, data: null, limite: true };
-      if (listaCheia) return { ok: true, status: 200, data: { data: Array.from({ length: 100 }, (_, i) => ({ codigo: 'X' + i })) } };
+      if (listaCheia) return { ok: true, status: 200, data: { data: Array.from({ length: 100 }, (_, i) => ({ id: 8000 + i, codigo: 'X' + i })) } };
       const pg = Number(/pagina=(\d+)/.exec(u)[1]);
-      return { ok: true, status: 200, data: { data: pg === 1 ? alterados.map((c) => ({ id: 9, codigo: c })) : [] } };
+      return { ok: true, status: 200, data: { data: pg === 1 ? alterados.map((c) => ({ id: IDS[c] || 9, codigo: c })) : [] } };
     }
     const id = u.split('/').pop();
     if (falhaEm === id) return { ok: false, status: 429, data: null, limite: true };
@@ -65,9 +66,9 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     ultima: Object.assign({ em: new Date(t).toISOString() }, r) });
   /* a noite seguinte: SÓ o que o Bling dá como alterado desde a véspera (o dono: "vai pegar mta cota … Nao da pra fazer igual?"), e
      só o que está contado no galpão; nada alterado: nada lido (só a lista) */
-  dia(1); respostas[222] = prod('2,5'); alterados = ['p2', 'XYZ']; pedidos.length = 0;
+  dia(1); respostas[222] = prod('2,5'); alterados = ['P2NOVO', 'XYZ']; pedidos.length = 0;
   r = await G.rodar();
-  assert.deepStrictEqual([r.lidos, r.alterados, pedidos], [1, 1, [lista('2026-12-11'), '/produtos/222']], 'o P2 alterado (o XYZ não está no galpão)');
+  assert.deepStrictEqual([r.lidos, r.alterados, pedidos], [1, 1, [lista('2026-12-11'), '/produtos/222']], 'o P2 alterado — achado pelo ID, mesmo com o SKU renomeado no Bling (o XYZ não está no galpão)');
   assert.deepStrictEqual([ok(G.pesos(['P2'])).pesos.P2.bruto, ok(G.estado()).alterados_em], [2.5, '2026-12-13']);
   assert.strictEqual(GP.texto(r), '1 produto(s) lido(s) (1 com peso, 0 sem peso no Bling) · 1 alterado(s) no Bling · todos os contados lidos · 1 sem o id do Bling na contagem');
   dia(1); alterados = []; pedidos.length = 0;
@@ -90,13 +91,14 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
   dia(1); alterados = []; pedidos.length = 0;
   r = await G1.rodar();
   assert.deepStrictEqual([r.lidos, pedidos.slice(1)], [1, ['/produtos/666']], 'o nunca lido vai na noite seguinte');
-  /* dois alterados e o teto de 1: a noite NÃO avança — a próxima pede desde antes e acha o que faltou */
+  /* dois alterados e o teto de 1: a noite avança, e o que faltou fica PENDENTE no arquivo (velho) — a próxima noite lê o P2 sem
+     reler o P1 (o Codex: o teto relendo sempre os mesmos primeiros e matando de fome o resto) */
   dia(1); alterados = ['P1', 'P2']; pedidos.length = 0;
   r = await G1.rodar();
-  assert.deepStrictEqual([r.lidos, r.faltam, ok(G1.estado()).alterados_em], [1, 1, '2026-12-17']);
-  dia(1); alterados = ['P2']; pedidos.length = 0;
+  assert.deepStrictEqual([r.lidos, r.faltam, ok(G1.estado()).alterados_em, ok(G1.estado()).a_ler], [1, 1, '2026-12-18', 1]);
+  dia(1); alterados = []; pedidos.length = 0;
   r = await G1.rodar();
-  assert.deepStrictEqual([pedidos, ok(G1.estado()).alterados_em], [[lista('2026-12-16'), '/produtos/222'], '2026-12-19'], 'desde a véspera da última noite que avançou');
+  assert.deepStrictEqual([pedidos, ok(G1.estado()).alterados_em], [[lista('2026-12-17'), '/produtos/222'], '2026-12-19'], 'o P2 que ficou pra trás continua pendente (gravado no cache), mesmo sem estar na lista de hoje');
   /* a lista dos alterados que NÃO VEIO (ou que bateu no teto): os nunca lidos seguem, a noite não avança, a etapa diz */
   conta('A-07-01-01', 'P7', 1, '777'); respostas[777] = prod(3);
   dia(1); listaCai = true; pedidos.length = 0;
@@ -113,12 +115,12 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
   dia(1); alterados = ['P1', 'P5']; respostas[111] = prod(13); falhaEm = '555'; pedidos.length = 0;
   r = await G.rodar();
   assert.deepStrictEqual([r.lidos, r.parou, r.faltam, pedidos.slice(1), ok(G.estado()).alterados_em],
-    [1, 'o Bling não respondeu o produto P5 (HTTP 429) — o resto fica pra próxima noite', 1, ['/produtos/111', '/produtos/555'], '2026-12-19']);
+    [1, 'o Bling não respondeu o produto P5 (HTTP 429) — o resto fica pra próxima noite', 1, ['/produtos/111', '/produtos/555'], '2026-12-21'], 'a noite avança (a lista veio inteira): o P5 fica pendente no arquivo');
   assert.deepStrictEqual(ok(G.pesos(['P1'])).pesos.P1.bruto, 13, 'o lido antes de parar ficou gravado');
   assert.ok(GP.texto(r).endsWith(' · ⚠️ o Bling não respondeu o produto P5 (HTTP 429) — o resto fica pra próxima noite'));
-  falhaEm = null; alterados = ['P5']; pedidos.length = 0;
+  falhaEm = null; alterados = []; pedidos.length = 0;
   r = await G.rodar();
-  assert.deepStrictEqual([r.lidos, r.faltam, r.parou, pedidos[0], ok(G.estado()).alterados_em], [1, 0, undefined, lista('2026-12-18'), '2026-12-21'], 'a próxima rodada lê o que faltou (e a noite avança)');
+  assert.deepStrictEqual([r.lidos, r.faltam, r.parou, pedidos[0], ok(G.estado()).alterados_em], [1, 0, undefined, lista('2026-12-20'), '2026-12-21'], 'a próxima rodada lê o que faltou, mesmo fora da lista de hoje');
   /* o que o Bling responde sem o produto também pára (não vira "sem peso") */
   dia(1); alterados = ['P1']; respostas[111] = { ok: true, status: 200, data: {} };
   r = await G.rodar();
@@ -137,12 +139,37 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
   assert.deepStrictEqual(Gq.estado(), { ok: false, erro: 'não consegui ler a contagem do galpão' });
   /* duas rodadas juntas: a segunda pula */
   let solta;
-  const Gl = GP.criar({ CACHE_DIR: dir, agora, dorme: async () => {}, blingGet: (u) => new Promise((okr) => { solta = () => okr(u.startsWith('/produtos?') ? { ok: true, status: 200, data: { data: [{ codigo: 'P1' }] } } : prod(1)); }) });
+  const Gl = GP.criar({ CACHE_DIR: dir, agora, dorme: async () => {}, blingGet: (u) => new Promise((okr) => { solta = () => okr(u.startsWith('/produtos?') ? { ok: true, status: 200, data: { data: [{ id: 111, codigo: 'P1' }] } } : prod(1)); }) });
   const p1 = Gl.rodar();
   await new Promise((okr) => setImmediate(okr));
   assert.deepStrictEqual([await Gl.rodar(), Gl.estado().rodando], ['PULADO: os pesos já estão sendo lidos', true]);
   while (Gl.estado().rodando) { solta(); await new Promise((okr) => setImmediate(okr)); }
   assert.ok((await p1).lidos > 0);
+  /* o produto SEM ESTOQUE na hora da alteração (o Codex): a invalidação fica gravada, e quando ele volta ao galpão é relido */
+  { const dirC = path.join(tmp, 'c'), eC = GE.criar({ arquivo: path.join(dirC, 'galpao-estoque.json') });
+    const contaC = (end, sku, qtd, id) => ok(eC.definir({ endereco: end, sku, qtd, quem: 'conta', agora: (t += 1000), produto: { id, nome: 'Produto ' + sku } }));
+    contaC('A-01-01-01', 'P1', 5, '111'); contaC('A-02-01-01', 'P2', 3, '222');
+    respostas[111] = prod(1); respostas[222] = prod(2);
+    const GC = GP.criar({ CACHE_DIR: dirC, blingGet, agora, dorme: async () => {}, pausaMs: 0 });
+    await GC.rodar();
+    contaC('A-02-01-01', 'P2', 0, '222');   /* (acabou o estoque) */
+    dia(1); alterados = ['P2']; respostas[222] = prod(7); pedidos.length = 0;
+    r = await GC.rodar();
+    assert.deepStrictEqual([r.lidos, pedidos.length], [0, 1], 'sem estoque: não lê (só a lista)');
+    dia(2); alterados = []; contaC('A-02-01-01', 'P2', 4, '222'); pedidos.length = 0;   /* (voltou, e já fora da janela da lista) */
+    r = await GC.rodar();
+    assert.deepStrictEqual([r.lidos, pedidos.slice(1), ok(GC.pesos(['P2'])).pesos.P2.bruto], [1, ['/produtos/222'], 7], 'o que mudou enquanto estava zerado é relido ao voltar');
+    /* o cache de ANTES da lista dos alterados (tem pesos, não tem a marca da noite): não se sabe o que mudou — todos relidos, aos poucos */
+    const arqC = path.join(dirC, GP.ARQUIVO), dd = JSON.parse(fs.readFileSync(arqC, 'utf8'));
+    delete dd.alterados_em; for (const k of Object.keys(dd.skus)) delete dd.skus[k].velho; fs.writeFileSync(arqC, JSON.stringify(dd));
+    respostas[111] = prod(9); pedidos.length = 0;
+    const GC1 = GP.criar({ CACHE_DIR: dirC, blingGet, agora, dorme: async () => {}, pausaMs: 0, maxPorNoite: 1 });
+    r = await GC1.rodar();
+    assert.deepStrictEqual([r.lidos, r.faltam, pedidos, ok(GC1.pesos(['P1'])).pesos.P1.bruto, ok(GC1.estado()).a_ler, ok(GC1.estado()).alterados_em], [1, 1, ['/produtos/111'], 9, 1, ok(GC1.estado()).alterados_em],
+      'cache antigo: relê tudo, um teto por noite, sem pedir a lista');
+    assert.ok(ok(GC1.estado()).alterados_em, 'e a marca da noite nasce já');
+    pedidos.length = 0; r = await GC1.rodar();
+    assert.deepStrictEqual([r.lidos, r.faltam, pedidos.slice(1)], [1, 0, ['/produtos/222']], 'a noite seguinte termina o resto'); }
   /* o peso do Bling */
   assert.deepStrictEqual([GP.pesoDe('12,5'), GP.pesoDe(0.0004), GP.pesoDe(-1), GP.pesoDe('abc'), GP.pesoDe(null), GP.pesoDe(7)], [12.5, 0.0004, null, null, null, 7], 'a peça leve não vira 0 kg');
   assert.throws(() => GP.criar({ blingGet }), /falta CACHE_DIR ou blingGet/);
