@@ -66,8 +66,13 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
 (async () => {
   /* ═══ A — a linha ═══ */
   { const t = montar();
-    assert.strictEqual(t.E.linha(G7, 2, false), '<div class="etq-aviso" role="status"><span>🏷️ <b>5 caixas master sem etiqueta</b></span><button type="button" data-acao="etq-abrir">🏷️ Etiquetar</button></div><div class="etq-quadro" id="etqQ2" hidden></div>');
+    assert.strictEqual(t.E.linha(G7, 2, false), '<div class="etq-aviso" role="status"><span><b>5 caixas master sem etiqueta</b></span><button type="button" data-acao="etq-abrir">🏷️ Etiquetar</button></div><div class="etq-quadro" id="etqQ2" hidden></div>');
     assert.ok(t.el('etqCss'), 'o estilo entra');
+    /* (12/12, o dono: "o card amarelo ali onde ta etiquetar, ta meio desproporcional, mto grande") a linha do tamanho do texto, o
+       🏷️ Etiquetar pequeno (ação secundária) — na mesma linha quando cabe — e a linha na largura toda do produto */
+    { const css = String(t.el('etqCss').textContent || '');
+      assert.ok(css.includes('.etq-aviso{box-sizing:border-box;width:100%;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;padding:4px 8px;') &&
+        css.includes('.etq-aviso button{margin-left:auto;min-height:0;padding:3px 9px;font-size:12px;line-height:1.3}'), 'a linha e o botão pequenos'); }
     assert.ok(t.E.linha(Object.assign({}, G7, { qtd: 12 }), 0).includes('<b>1 caixa master sem etiqueta</b>'), 'uma');
     assert.ok(t.E.linha(Object.assign({}, G7, { por_caixa: null }), 0).includes('<b>Caixa master sem etiqueta</b>') && t.E.linha(Object.assign({}, G7, { qtd: 61 }), 0).includes('<b>Caixa master sem etiqueta</b>'), 'sem as peças, ou não fecha: sem o número');
     for (const [x, def, nome] of [[Object.assign({}, G7, { lpn: ['CXM-000001'] }), false, 'com código'], [Object.assign({}, G7, { master: false }), false, 'não é caixa master'],

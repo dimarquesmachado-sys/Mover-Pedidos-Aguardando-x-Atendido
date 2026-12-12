@@ -164,8 +164,8 @@
   {
    "nome": "p28 o vão com coisa sem o resumo (SKUs · un.)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas(",
-   "para": "(s.unidades ? (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas("
+   "de": "(s.unidades ? '<span class=\"pp-sel\"><span class=\"chip\"><span>' + esc(skus(s.skus)) + '</span><span>' + esc(un(s.unidades)) + '</span></span>' + (pk ?",
+   "para": "(s.unidades ? '<span class=\"pp-sel\">' + (pk ?"
   },
   {
    "nome": "p29 o rótulo do vão sem dizer o que tem",
@@ -206,8 +206,8 @@
   {
    "nome": "p35 vão vazio também ganha caixa",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas(s.unidades, estante) : '<span class=\"vz\">' + esc(resumo) + '</span>')",
-   "para": "('<span class=\"chip\">' + esc(resumo) + '</span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas(s.unidades, estante))"
+   "de": "(s.unidades ? '<span class=\"pp-sel\"><span class=\"chip\"><span>' + esc(skus(s.skus)) + '</span><span>' + esc(un(s.unidades)) + '</span></span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + '</span>' + caixas(s.unidades, estante) : '<span class=\"vz\">' + esc(resumo) + '</span>')",
+   "para": "('<span class=\"pp-sel\"><span class=\"chip\"><span>' + esc(skus(s.skus)) + '</span><span>' + esc(un(s.unidades)) + '</span></span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + '</span>' + caixas(s.unidades, estante))"
   },
   {
    "nome": "q2 o botão da lista só abre (não recolhe)",
@@ -380,14 +380,14 @@
   {
    "nome": "c18 o resumo comprido sai do vão (sem teto de largura)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;",
-   "para": "top:6px;left:6px;padding:0 9px;"
+   "de": ".pp-pos .chip{max-width:100%;display:flex;",
+   "para": ".pp-pos .chip{display:flex;"
   },
   {
-   "nome": "c19 celular: o resumo comprido sai do vão",
+   "nome": "c19 o resumo comprido corta em vez de quebrar a linha",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px}",
-   "para": ".pp-pos .chip{top:4px;left:4px;padding:0 6px;font-size:11px}"
+   "de": "display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;",
+   "para": "display:flex;flex-wrap:nowrap;column-gap:.8em;overflow:hidden;"
   },
   {
    "nome": "q20 abrir a lista não desce até ela",
@@ -478,6 +478,30 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  atual = null; escolhido = null; $('local').innerHTML = ''; $('local').hidden = true;\n}",
    "para": "  atual = null; escolhido = null;\n}"
+  },
+  {
+   "nome": "c19b o ⚖️ por cima do resumo de duas linhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;",
+   "para": ".pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:block;flex-direction:column;"
+  },
+  {
+   "nome": "c19c o \"·\" no começo da 2ª linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "border-left:9px solid var(--confere);border-radius:10px;",
+   "para": "padding-left:9px;border-radius:10px;"
+  },
+  {
+   "nome": "c19d o resumo num pedaço só (não quebra entre os SKUs e as unidades)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "esc(skus(s.skus)) + '</span><span>' + esc(un(s.unidades))",
+   "para": "esc(skus(s.skus) + ' · ' + un(s.unidades))"
+  },
+  {
+   "nome": "c19e celular: o \"·\" no começo da 2ª linha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pp-pos .chip{padding:0 6px 0 0;border-left-width:6px;font-size:11px}",
+   "para": ".pp-pos .chip{padding:0 6px;border-left-width:0;font-size:11px}"
   }
  ]
 }

@@ -54,8 +54,10 @@ assert.deepStrictEqual([v.length, v.slice(0, 4).map((x) => x.end), v.every((x) =
 assert.deepStrictEqual(v.filter((x) => /-0[16]-/.test(x.end)).map((x) => x.rotulo), ['A-02-06-01 · apartamento 01 (esquerda) · vazio', 'A-02-06-02 · apartamento 02 (direita) · vazio', 'A-02-01-01 · apartamento 01 (esquerda) · vazio', 'A-02-01-02 · apartamento 02 (direita) · 1 SKU · 7 un.']);
 /* onde tem coisa contada: o resumo e as caixas em cima do palete; onde não tem: o vão tracejado "vazio" */
 assert.deepStrictEqual(v.filter((x) => x.classe !== 'pp-pos').map((x) => x.classe + ' ' + x.end), ['pp-pos tem A-02-05-02', 'pp-pos tem A-02-03-01', 'pp-pos tem A-02-01-02']);
+/* (12/12, o dono: "faz caber a informação de SKUs e unidades") o resumo em dois pedaços — no vão estreito, as unidades descem pra 2ª linha */
+const CH = (sk, u) => '<span class="pp-sel"><span class="chip"><span>' + sk + '</span><span>' + u + '</span></span></span>';
 const CX = (linhas) => '<span class="cx">' + linhas.map((q) => '<span class="cx-l">' + '<i></i>'.repeat(q) + '</span>').join('') + '</span><span class="plt"></span>';
-assert.deepStrictEqual(v.filter((x) => x.classe === 'pp-pos tem').map((x) => x.dentro), ['<span class="chip">1 SKU · 1 un.</span>' + CX([1]), '<span class="chip">2 SKUs · 12 un.</span>' + CX([2, 2]), '<span class="chip">1 SKU · 7 un.</span>' + CX([1, 2])]);
+assert.deepStrictEqual(v.filter((x) => x.classe === 'pp-pos tem').map((x) => x.dentro), [CH('1 SKU', '1 un.') + CX([1]), CH('2 SKUs', '12 un.') + CX([2, 2]), CH('1 SKU', '7 un.') + CX([1, 2])]);
 assert.ok(v.filter((x) => x.classe === 'pp-pos').every((x) => x.dentro === '<span class="vz">vazio</span>'));
 /* as VIGAS com a etiqueta de cada posição, como no galpão: uma embaixo de cada nível do 02 pra cima; na 1ª viga (a do
    nível 02) a ▼ do chão e a ▲ do 02, lado a lado, em cada apartamento. Cada posição tem a etiqueta dela, uma vez só */
@@ -89,7 +91,7 @@ h = INV.vistaPredio(A02, ix, { foco: 2, lista: true });
 assert.ok(h.includes('▾ Esconder os produtos do nível 02<small>nada contado</small></button></div><div class="pp-duas') && h.endsWith('<div class="pp-lista"><div class="rk-titulo">Nível 02 do A-02</div><div class="msg">Nada contado aqui ainda.</div></div></div>'), h.slice(-200));
 /* quantas caixas no desenho: 1 · 2 a 4 · 5 a 11 · 12 ou mais (é desenho, não conta). No porta-palete, empilhadas no palete */
 const SEIS = { codigo: 'X-01', tipo: 'palete', niveis: 6, aptos: 1 }, ixSeis = INV.indexar([{ sku: 'K', nome: 'K', locais: [1, 2, 4, 5, 11, 12].map((q, i) => ({ endereco: 'X-01-0' + (i + 1) + '-01', qtd: q })) }]);
-assert.deepStrictEqual(vaos(INV.vistaPredio(SEIS, ixSeis, {})).reverse().map((x) => x.dentro.replace(/^<span class="chip">[^<]+<\/span>/, '')), [CX([1]), CX([2]), CX([2]), CX([1, 2]), CX([1, 2]), CX([2, 2])]);
+assert.deepStrictEqual(vaos(INV.vistaPredio(SEIS, ixSeis, {})).reverse().map((x) => x.dentro.replace(/^<span class="pp-sel">.*?(?=<span class="cx">)/, '')), [CX([1]), CX([2]), CX([2]), CX([1, 2]), CX([1, 2]), CX([2, 2])]);
 /* 02/12 — POSIÇÃO QUE SAIU DA PLANTA (o dono, no galpão: "mudamos o estoque aqui. B-04 tem q tirar o nível 7"): o B-04
    agora tem 6 níveis; o que ficou contado no nível 07 não some do card — vem o aviso, com o botão de abrir cada posição */
 { const B04 = P.predio('B-04'), ixB = INV.indexar([
@@ -123,7 +125,7 @@ assert.deepStrictEqual([...h.matchAll(/data-nivel="(\d)"|class="(pp-viga|pp-chao
 assert.ok(h.includes('▾ Esconder os produtos do prédio<small>nada contado</small></button></div><div class="pp-duas') && h.endsWith('<div class="pp-lista"><div class="rk-titulo">Tudo no prédio G-03</div><div class="msg">Nada contado aqui ainda.</div></div></div>'));
 const EST = { codigo: 'Y-01', tipo: 'estante', niveis: 6, aptos: 1 }, ixEst = INV.indexar([{ sku: 'K', nome: 'K', locais: [1, 2, 4, 5, 11, 12].map((q, i) => ({ endereco: 'Y-01-0' + (i + 1) + '-01', qtd: q })) }]);
 const BJ = (n) => '<span class="cx">' + '<i></i>'.repeat(n) + '<i class="v"></i>'.repeat(4 - n) + '</span>';
-assert.deepStrictEqual(vaos(INV.vistaPredio(EST, ixEst, {})).reverse().map((x) => x.dentro.replace(/^<span class="chip">[^<]+<\/span>/, '')), [BJ(1), BJ(2), BJ(2), BJ(3), BJ(3), BJ(4)], 'estante: as caixas a partir da coluna da esquerda, sem palete');
+assert.deepStrictEqual(vaos(INV.vistaPredio(EST, ixEst, {})).reverse().map((x) => x.dentro.replace(/^<span class="pp-sel">.*?(?=<span class="cx">)/, '')), [BJ(1), BJ(2), BJ(2), BJ(3), BJ(3), BJ(4)], 'estante: as caixas a partir da coluna da esquerda, sem palete');
 /* o lado só onde dá pra afirmar: porta-palete de 2 paletes. Um palete só, estante, 3 paletes, sem o prédio (a planta não chegou): só o apartamento */
 assert.deepStrictEqual([INV.nomeApto(A02, 1), INV.nomeApto(A02, 2), INV.nomeApto(P.predio('D-01'), 1), INV.nomeApto(G03, 1), INV.nomeApto({ tipo: 'palete', aptos: 3 }, 1), INV.nomeApto({ tipo: 'palete', aptos: 3 }, 3), INV.nomeApto({ tipo: 'estante', aptos: 2 }, 2), INV.nomeApto(null, 7), INV.nomeApto(A02, '2')],
   ['apartamento 01 (esquerda)', 'apartamento 02 (direita)', 'apartamento 01', 'apartamento 01', 'apartamento 01', 'apartamento 03', 'apartamento 02', 'apartamento 07', 'apartamento 02 (direita)']);
@@ -2136,8 +2138,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        vão quase encosta nos montantes, e não há palete */
     assert.ok(HTML.includes('.pp-duas.estante{--poste:12px;--vao1:230px;--alt:64px}') && HTML.includes('.estante .pp-pos{margin:0 2px;') && HTML.includes('.estante .cx{flex-direction:row;gap:3px;width:100%;padding:0 3px}') &&
       HTML.includes('.estante .cx i{flex:1 1 0;width:auto;height:24px;') && HTML.includes('.estante .cx i.v{visibility:hidden}'), 'estante: as caixas de coluna a coluna');
-    /* o resumo ("12 SKUs · 1234 un.") não sai do vão dele: tem teto de largura e corta com reticências */
-    assert.ok(HTML.includes('.pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;') && HTML.includes('.pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);'), 'o resumo dentro do vão');
+    /* o resumo ("12 SKUs · 1234 un.") não sai do vão dele — e CABE (12/12, o dono: "faz caber a informação de SKUs e unidades"): os
+       dois pedaços quebram de linha no vão estreito, o "·" de quem começa a linha fica fora do recorte, e o ⚖️ vem embaixo */
+    assert.ok(HTML.includes('.pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}') &&
+      HTML.includes('.pp-pos .chip{max-width:100%;display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;padding:0 9px 0 0;border-left:9px solid var(--confere);') &&
+      HTML.includes('.pp-pos .chip span{position:relative} .pp-pos .chip span::before{content:"·";position:absolute;left:-.8em;width:.8em;text-align:center}') &&
+      HTML.includes('.pp-pos .pp-sel{top:4px;left:4px;right:4px;gap:2px} .pp-pos .chip{padding:0 6px 0 0;border-left-width:6px;font-size:11px}'), 'o resumo dentro do vão, em duas linhas quando não cabe numa');
     /* na viga estreita (celular) as duas etiquetas da 1ª viga empilham com a ▲ em cima da ▼ */
     assert.ok(HTML.includes('.pp-etqs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap-reverse;min-width:0}'));
     /* a lista: o botão de expandir se VÊ (contorno amarelo); cada posição no SEU quadro ("talvez uma linha contornando") */

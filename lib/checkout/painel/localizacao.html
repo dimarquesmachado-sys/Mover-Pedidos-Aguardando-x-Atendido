@@ -459,8 +459,8 @@
   .pp-pos.chapa{grid-column:1/-1} .pp-pos .pp-tag{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#c9a46b;white-space:nowrap}
   /* 05/12 — a posição de ÁREA DE DEFEITO no card do prédio: riscada em vermelho, como o prédio no mapa (o que tem nela continua no chip) */
   .pp-pos.defeito{outline:2px dashed var(--difere);outline-offset:-4px;background-image:repeating-linear-gradient(135deg,rgba(255,107,107,.16) 0 3px,transparent 3px 8px)}
-  /* o resumo não sai do vão dele: no celular, com muito SKU, corta com reticências (o número inteiro está no rótulo e na lista) */
-  .pp-pos .chip{position:absolute;top:6px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)}   .pp-pos .pp-kg{position:absolute;z-index:1;top:28px;left:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.88)}   /* (12/12: o peso da posição, embaixo do chip) */
+  /* o resumo não sai do vão dele — e CABE (12/12, o dono: "faz caber a informação de SKUs e unidades"): no vão estreito as unidades descem pra 2ª linha (o "·" fica fora do recorte, à esquerda) e o ⚖️ vem embaixo */
+  .pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px} .pp-pos .chip{max-width:100%;display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;padding:0 9px 0 0;border-left:9px solid var(--confere);border-radius:10px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)} .pp-pos .chip span{position:relative} .pp-pos .chip span::before{content:"·";position:absolute;left:-.8em;width:.8em;text-align:center}   .pp-pos .pp-kg{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.88)}   /* (12/12: o peso da posição, embaixo do chip) */
   .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
   .cx i{width:66px;height:28px;border-radius:3px;background:linear-gradient(90deg,transparent 47%,rgba(0,0,0,.18) 47% 53%,transparent 53%),#d9b98a;box-shadow:inset 0 0 0 2px #a8824d}
   .plt{flex:none;width:78%;height:9px;margin-top:3px;border-radius:2px;background:#a67c45;box-shadow:inset 0 0 0 2px #7d5a2b}
@@ -535,7 +535,7 @@
     .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
     .rk-nivel{font-size:11px;height:40px}
     .pp-aptos{font-size:11px} .pp-aptos span{margin:0 4px}
-    .pp-pos{margin:0 4px} .pp-pos .chip{top:4px;left:4px;max-width:calc(100% - 8px);padding:0 6px;font-size:11px} .pp-pos .pp-kg{top:23px;left:4px;max-width:calc(100% - 8px);padding:0 5px;font-size:10px}
+    .pp-pos{margin:0 4px} .pp-pos .pp-sel{top:4px;left:4px;right:4px;gap:2px} .pp-pos .chip{padding:0 6px 0 0;border-left-width:6px;font-size:11px} .pp-pos .pp-kg{padding:0 5px;font-size:10px}
     .cx i{width:36px;height:22px}
     button.etq{font-size:10px;padding:4px 5px}
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
