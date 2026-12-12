@@ -1,0 +1,165 @@
+{
+ "origem": "12/12 — ler a planilha .xls (a exportação de produtos do Bling) sem biblioteca: o contêiner OLE (a DIFAT, o mini fluxo, a cadeia que dá volta), as células (SST/CONTINUE, LABELSST, NUMBER, RK, MULRK, LABEL, FORMULA, BOOLERR), só a 1ª aba de células, e o arquivo que não é planilha sempre com o erro dito",
+ "_nota": "lib/planilha-xls; o montador dos .xls do teste é scripts/_xls-de-teste.js; a planilha de outro programa (o xlwt) em scripts/fixtures/planilha-xls",
+ "testes": [
+  "scripts/teste-planilha-xls.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 o que não é OLE passa",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (buf.length < 512 || buf.slice(0, 8).toString('hex') !== ASSINATURA) {",
+   "para": "if (buf.length < 512) {"
+  },
+  {
+   "nome": "x2 o .xlsx sem o aviso",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "    if (buf.length >= 2 && buf[0] === 0x50 && buf[1] === 0x4B) return { erro: 'é um .xlsx (o Excel novo) — suba o .xls como veio do Bling' };\n",
+   "para": ""
+  },
+  {
+   "nome": "x3 sem a corrente da DIFAT",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "while (nDif-- > 0 && dif !== FIM_CADEIA && dif !== LIVRE) {",
+   "para": "while (false) {"
+  },
+  {
+   "nome": "x4 a cadeia que dá volta passa",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "vistos.has(s) || ",
+   "para": ""
+  },
+  {
+   "nome": "x5 sem o mini fluxo",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (alvo.tam >= corte) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "x6 o RK inteiro sem o deslocamento",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (v & 2) n = v >> 2;",
+   "para": "if (v & 2) n = v;"
+  },
+  {
+   "nome": "x7 o RK sem o ÷100",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "return v & 1 ? n / 100 : n;",
+   "para": "return n;"
+  },
+  {
+   "nome": "x8 o MULRK na mesma coluna",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "por(l, c0 + j, rk(",
+   "para": "por(l, c0, rk("
+  },
+  {
+   "nome": "x9 o LABEL de 2 bytes lido como 1",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "return { s: alto ? d.slice(p, p + tam).toString('utf16le') : d.slice(p, p + tam).toString('latin1'), p: p + tam };",
+   "para": "return { s: d.slice(p, p + tam).toString('latin1'), p: p + tam };"
+  },
+  {
+   "nome": "x11 o CONTINUE sem mudar de 1 pra 2 bytes",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "alto = d[p] & 1; p += 1;",
+   "para": "p += 1;"
+  },
+  {
+   "nome": "x12 sem pular a formatação",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "p += runs * 4 + ext;",
+   "para": "p += ext;"
+  },
+  {
+   "nome": "x13 sem pular o estendido",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "p += runs * 4 + ext;",
+   "para": "p += runs * 4;"
+  },
+  {
+   "nome": "x14 as letras que começam no corte",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (x >= p && x < c) c = x;",
+   "para": "if (x > p && x < c) c = x;"
+  },
+  {
+   "nome": "x15 a aba de gráfico vale",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (tipo === 0x0085 && !aba && d[5] === 0) {",
+   "para": "if (tipo === 0x0085 && !aba) {"
+  },
+  {
+   "nome": "x16 a última aba em vez da 1ª",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (tipo === 0x0085 && !aba && d[5] === 0) {",
+   "para": "if (tipo === 0x0085 && d[5] === 0) {"
+  },
+  {
+   "nome": "x17 a senha passa",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "    if (tipo === 0x002F) return erro('a planilha está protegida com senha — tire a senha (ou suba como veio do Bling)');\n",
+   "para": ""
+  },
+  {
+   "nome": "x18 o Excel antigo passa",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "  if (regs[0][1].readUInt16LE(0) !== 0x0600) return erro(",
+   "para": "  if (false) return erro("
+  },
+  {
+   "nome": "x19 a aba sem fim vale",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "  if (semFim) return erro(",
+   "para": "  if (false) return erro("
+  },
+  {
+   "nome": "x20 o texto que não existe some calado",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (!sst || i >= sst.length) { tabelaFaltou = true; continue; }",
+   "para": "if (!sst || i >= sst.length) { continue; }"
+  },
+  {
+   "nome": "x21 o erro do BOOLERR vira sim",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (d[7] === 0) por(",
+   "para": "if (true) por("
+  },
+  {
+   "nome": "x22 o texto da fórmula some",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "else if (d[6] === 0 && k + 1 < regs.length",
+   "para": "else if (d[6] === 9 && k + 1 < regs.length"
+  },
+  {
+   "nome": "x23 o sim/não da fórmula some",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "else if (d[6] === 1) por(l, c, d[8] !== 0);",
+   "para": "else if (d[6] === 9) por(l, c, d[8] !== 0);"
+  },
+  {
+   "nome": "x24 o estragado derruba",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "try { return lerXls(buf); } catch (e) {",
+   "para": "{ return lerXls(buf); } if (0) { const e = null;"
+  },
+  {
+   "nome": "x25 o vazio vira 'não é planilha'",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (!Buffer.isBuffer(buf) || !buf.length) return erro('não veio arquivo nenhum');",
+   "para": "if (!Buffer.isBuffer(buf)) return erro('não veio arquivo nenhum');"
+  },
+  {
+   "nome": "x26 a aba que não começa num BOF",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "if (k < 0 || regs[k][0] !== 0x0809) return erro(",
+   "para": "if (k < 0) return erro("
+  },
+  {
+   "nome": "x27 a tabela de textos que acaba antes vale",
+   "arquivo": "lib/planilha-xls.js",
+   "de": "        if (p !== ate || p >= d.length) return null;   /* (acabou sem o texto inteiro) */",
+   "para": "        if (p >= d.length) break;"
+  }
+ ]
+}

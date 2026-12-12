@@ -109,7 +109,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   tivesse tido só alteração? Nao da pra fazer igual?" — a lista dos alterados desde a véspera, como as fotos do catálogo; o
   alterado ganha uma marca no peso guardado, pelo SKU ou pelo id do Bling, esteja contado ou não, e a leitura a tira — a marca guarda
   o andamento de uma noite pra outra), os nunca lidos primeiro, no máximo 1.500 por noite; sem peso no Bling fica "sem peso" (nunca 0 kg); o Bling que pára no meio deixa o lido gravado e a etapa diz. E (o
-  dono, 12/12: "As duas") a planilha de produtos do Bling, subida no WMS, pra o peso na hora — ⬜ (falta ver o formato da planilha). O admin vê o andamento em `<prefixo>/galpao-pesos` (e `?agora=1` roda na hora — fora do horário do
+  dono, 12/12: "As duas") a planilha de produtos do Bling, subida no WMS, pra o peso na hora — ✅ (12/12) na ⚙️ Configurações › ⚖️ Pesos dos produtos: o admin escolhe os .xls da exportação de produtos do Bling (XLS, campos Padrão — os 9 de uma vez), cada um lido no servidor sem biblioteca (lib/planilha-xls) e gravado na hora, de todos os produtos (o ainda não contado também). A hora da planilha é a da exportação (o nome do arquivo): o peso lido do Bling depois dela fica, e a noite volta pra véspera dela (o que mudou depois aparece na lista dos alterados). O admin vê o andamento em `<prefixo>/galpao-pesos` (e `?agora=1` roda na hora — fora do horário do
   galpão). ⬜ (2ª parte) o peso de cada apartamento, nível e prédio no 🗺️ Mapa (o que já se sabe, e quantos produtos estão sem peso);
   ⬜ (3ª parte) os limites, quando o dono fechar os números.
 - **Quanto cada prédio está cheio, no 🗺️ Mapa** (passos 5 e 6, 11/12). O dono: "pra depois o funcionário saber onde tem espaço ou

@@ -232,6 +232,162 @@
    "arquivo": "lib/galpao-pesos.js",
    "de": "' · todos os pesos guardados são relidos aos poucos (' + r.alterados_todos + ')'",
    "para": "''"
+  },
+  {
+   "nome": "p1 (planilha) grava com a madrugada rodando",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "    if (rodando) return { ok: false, status: 409, erro: 'a leitura dos pesos no Bling está rodando agora — suba a planilha quando ela terminar' };\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 (planilha) a hora no futuro vale",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!(quando > 0) || quando > agora() + 10 * 60000) return",
+   "para": "if (!(quando > 0)) return"
+  },
+  {
+   "nome": "p3 (planilha) a velha apaga o lido do Bling depois",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (x && Date.parse(x.em) > quando) { r.mais_novos++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "p4 (planilha) tira a marca alterado",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "x && x.alterado === true ? { alterado: true } : {});\n      r.gravados++;",
+   "para": "{});\n      r.gravados++;"
+  },
+  {
+   "nome": "p5 (planilha) a noite não volta",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "    if (d.alterados_em && dia < d.alterados_em) d.alterados_em = dia;\n",
+   "para": ""
+  },
+  {
+   "nome": "p6 (planilha) a noite vai pra frente",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (d.alterados_em && dia < d.alterados_em) d.alterados_em = dia;",
+   "para": "if (d.alterados_em && dia !== d.alterados_em) d.alterados_em = dia;"
+  },
+  {
+   "nome": "p7 (planilha) o sem ID entra",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!p.id) { r.sem_id++; continue; }",
+   "para": "if (false) { r.sem_id++; continue; }"
+  },
+  {
+   "nome": "p8 (planilha) o contado de outro cadastro conta",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "c.lista.filter((p) => p.id && ids.get(p.chave) === p.id).length",
+   "para": "c.lista.filter((p) => p.id && ids.has(p.chave)).length"
+  },
+  {
+   "nome": "p9 (planilha) o arquivo que não lê grava por cima",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!d) return { ok: false, status: 500, erro: 'não consegui ler os pesos guardados (' + ARQUIVO + ') — nada foi gravado' };",
+   "para": "const d0 = d;"
+  },
+  {
+   "nome": "p10 (planilha) o TAB do código fica",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "const chave = String(l[col.codigo] == null ? '' : l[col.codigo]).trim().toUpperCase();",
+   "para": "const chave = String(l[col.codigo] == null ? '' : l[col.codigo]).toUpperCase();"
+  },
+  {
+   "nome": "p11 (planilha) o repetido entra duas vezes",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (vistos.has(chave)) { repetidos++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "p12 (planilha) o cabeçalho é sempre a 1ª linha",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "const iCab = linhas.findIndex(",
+   "para": "const iCab = 0 * linhas.findIndex("
+  },
+  {
+   "nome": "p13 (planilha) o nome da coluna com acento",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')",
+   "para": ""
+  },
+  {
+   "nome": "p14 (planilha) o peso com o milhar",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "t.indexOf(',') >= 0 ? t.replace(/\\./g, '').replace(',', '.') : t",
+   "para": "t.replace(',', '.')"
+  },
+  {
+   "nome": "p15 (planilha) o ID '111.0'",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": ".trim().replace(/\\.0+$/, '');",
+   "para": ".trim();"
+  },
+  {
+   "nome": "p16 (planilha) o ID número quebrado",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "return Number.isInteger(v) && v > 0 ? String(v) : null;",
+   "para": "return String(v);"
+  },
+  {
+   "nome": "p17 (planilha) sem a coluna do peso passa",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "    if (col[k] < 0) return { ok: false, erro:",
+   "para": "    if (false) return { ok: false, erro:"
+  },
+  {
+   "nome": "p18 (planilha) a hora do nome sem Brasília",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "return Date.UTC(a, mes - 1, dia, h + 3, mi, se);",
+   "para": "return Date.UTC(a, mes - 1, dia, h, mi, se);"
+  },
+  {
+   "nome": "p19 (planilha) o mês 13 vale",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "  if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || h > 23 || mi > 59 || se > 59) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "p20 (planilha) a rota sem admin",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (method === 'POST' && p === PREFIXO + '/galpao-pesos-planilha' && ctx && ctx.pesosGalpao) {\n      if (!adm) { json(res, 404, { error: 'not found' }); return true; }\n",
+   "para": "    if (method === 'POST' && p === PREFIXO + '/galpao-pesos-planilha' && ctx && ctx.pesosGalpao) {\n"
+  },
+  {
+   "nome": "p21 (planilha) sem o teto de 16 MB",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (tam > MAX_PLANILHA) { grande = true;",
+   "para": "if (false) { grande = true;"
+  },
+  {
+   "nome": "p22 (planilha) sem a hora do computador",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const quando = G.quandoDoNome(nome) || Number(urlObj.searchParams.get('quando')) || null;",
+   "para": "const quando = G.quandoDoNome(nome) || null;"
+  },
+  {
+   "nome": "p23 (planilha) quem subiu sempre 'admin'",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const quem = (s && String(s.nome || s)) || 'admin';",
+   "para": "const quem = 'admin';"
+  },
+  {
+   "nome": "p24 (planilha) a hora do computador antes da do nome",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const quando = G.quandoDoNome(nome) || Number(urlObj.searchParams.get('quando')) || null;",
+   "para": "const quando = Number(urlObj.searchParams.get('quando')) || G.quandoDoNome(nome) || null;"
+  },
+  {
+   "nome": "p25 (planilha) a madrugada sem o importar",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": ", importar: (produtos, op) => P.pesosGalpao.importar(produtos, op) },",
+   "para": " },"
+  },
+  {
+   "nome": "p26 (planilha) o andamento sem a planilha",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": ", planilha: d.planilha || null };",
+   "para": " };"
   }
  ]
 }

@@ -9,13 +9,22 @@
         veio (não avança) ou bateu no teto (relê todos); o Bling que pára no meio (o lido fica, o resto marcado pra próxima); o arquivo e
         a contagem que não leem; duas rodadas juntas; o andamento e a linha;
      B  a madrugada (lib/checkout/noturna-empresa): a etapa antes das fotos, a que pára é erro; a rota do admin (o andamento, o "agora",
-        o "já está rodando", sem admin 404); as três empresas montam a peça. */
+        o "já está rodando", sem admin 404); as três empresas montam a peça;
+     C  a PLANILHA DO BLING (12/12 — o dono: "Baixa a planilha do bling q ja vem com peso"): as colunas pelo nome (o TAB do código,
+        o ID número, o peso "1.234,5", o zero sem peso, o cabeçalho que não é a 1ª linha, o repetido, sem código, a coluna que
+        falta); a hora pelo nome do arquivo (Brasília); importar: grava na hora, o lido do Bling depois da exportação fica, a noite
+        volta pra véspera da planilha (nunca pra frente), a marca `alterado` fica, quantos dos contados ela trouxe (a de outra
+        empresa: 0), espera a leitura da madrugada, a hora que não veio, o arquivo que não lê; a madrugada depois dela só lê o que
+        falta; a rota (o .xls no corpo — só admin, a sessão ou a chave; o que não é planilha, o tamanho, a hora do nome ou do
+        computador, sem hora). */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const GE = require('../lib/galpao-estoque');
 const GP = require('../lib/galpao-pesos');
+const XT = require('./_xls-de-teste');
+const { EventEmitter } = require('events');
 const raiz = path.join(__dirname, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-pesos-'));
 let _fim = false;
@@ -65,7 +74,7 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
   assert.deepStrictEqual(ok(G.pesos(['P1', 'P9'])).pesos, { P1: { bruto: 12.5, liquido: 12, em: new Date(t).toISOString() } }, 'só os pedidos');
   assert.strictEqual(GP.texto(r), '3 produto(s) lido(s) (1 com peso, 1 sem peso no Bling, 1 não achado(s)) · todos os contados lidos · 1 sem o id do Bling na contagem');
   assert.deepStrictEqual(ok(G.estado()), { ok: true, rodando: false, contados: 4, com_peso: 1, sem_peso: 1, nao_achados: 1, sem_id: 1, a_ler: 0, alterados_em: '2026-12-12',
-    ultima: Object.assign({ em: new Date(t).toISOString() }, r) });
+    ultima: Object.assign({ em: new Date(t).toISOString() }, r), planilha: null });
   /* a noite seguinte: SÓ o que o Bling dá como alterado desde a véspera (o dono: "vai pegar mta cota … Nao da pra fazer igual?"), e
      só o que está contado no galpão; nada alterado: nada lido (só a lista) */
   dia(1); respostas[222] = prod('2,5'); alterados = ['p2', 'XYZ']; pedidos.length = 0;
@@ -236,6 +245,121 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     const res = { c: 0, b: null };
     await nq.rotas({ method: 'GET', headers: {} }, res, new URL('http://h/amb-checkout-offline/galpao-pesos?k=' + encodeURIComponent(process.env.ADMIN_KEY)));
     assert.deepStrictEqual([res.c, res.b], [500, { ok: false, erro: 'não consegui ler os pesos guardados' }]); }
+  /* ═══ C — a planilha do Bling ═══ */
+  { /* as colunas pelo nome — da planilha gravada por outro programa (o xlwt, como a exportação do Bling) */
+    const fx = require('../lib/planilha-xls').ler(fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-xls', 'produtos-bling-teste.xls')));
+    const pl = GP.daPlanilha(fx.linhas);
+    assert.deepStrictEqual(pl.produtos.slice(0, 5), [
+      { chave: 'LIXA-120', id: '16359577690', bruto: 0.5, liquido: 0.45 },
+      { chave: 'DISCO-5POL', id: '16359577691', bruto: 6.25, liquido: 6 },
+      { chave: 'SEMPESO', id: '16359577692', bruto: null, liquido: null },
+      { chave: 'KIT-Ω', id: '16359577693', bruto: 1250.75, liquido: 1234.5 },
+      { chave: 'VELHO', id: '7772807335', bruto: 0.0004, liquido: 0.0004 }], 'o TAB do código sai; o ID sem ".0"; "1.234,5"; o zero = sem peso');
+    assert.deepStrictEqual([pl.ok, pl.sem_codigo], [true, 60], 'as linhas sem código');
+    /* o cabeçalho que não é a 1ª linha, as colunas em outra ordem e sem acento, o ID em texto, o repetido, a linha vazia */
+    const p2 = GP.daPlanilha([['Exportação de produtos'], [], ['Peso bruto (KG)', 'codigo', 'Peso Liquido (kg)', ' ID '], ['2,5', ' p1 ', '2', '111.0'], [null, ''], ['3', 'P1', '3', '111'], ['abc', 'P2', '', 'x9'], [7, 'P3', 7, 333], ['1', 'P4', '1', 3.5]]);
+    assert.deepStrictEqual(p2, { ok: true, produtos: [{ chave: 'P1', id: '111', bruto: 2.5, liquido: 2 }, { chave: 'P2', id: null, bruto: null, liquido: null }, { chave: 'P3', id: '333', bruto: 7, liquido: 7 }, { chave: 'P4', id: null, bruto: 1, liquido: 1 }], linhas: 5, sem_codigo: 0, repetidos: 1 });
+    assert.deepStrictEqual(GP.daPlanilha([['ID', 'Código', 'Peso líquido (Kg)']]), { ok: false, erro: 'a planilha não tem a coluna "Peso bruto (Kg)" — exporte do Bling com os campos Padrão' });
+    assert.deepStrictEqual(GP.daPlanilha([['SKU', 'Peso']]), { ok: false, erro: 'não achei o cabeçalho (as colunas "ID" e "Código") — é a exportação de produtos do Bling?' });
+    assert.deepStrictEqual(GP.daPlanilha(null), { ok: false, erro: 'a planilha não veio' });
+    /* a hora da exportação no nome do arquivo do Bling (Brasília) */
+    assert.deepStrictEqual([GP.quandoDoNome('produtos_2026-12-12-10-30-24.xls'), GP.quandoDoNome('6be7cdf8-produtos_2026-12-12-23-59-59 (1).xls'), GP.quandoDoNome('produtos.xls'), GP.quandoDoNome('produtos_2026-13-12-10-30-24.xls'), GP.quandoDoNome(null)],
+      [Date.UTC(2026, 11, 12, 13, 30, 24), Date.UTC(2026, 11, 13, 2, 59, 59), null, null, null]); }
+  { /* importar: os contados Q1 e Q2 (os IDs batem), Q3 (a planilha tem OUTRO cadastro com esse código), e o que não está contado */
+    const dC = path.join(tmp, 'c'), eC = GE.criar({ arquivo: path.join(dC, 'galpao-estoque.json') });
+    const cC = (end, sku, qtd, id) => ok(eC.definir({ endereco: end, sku, qtd, quem: 'conta', agora: (t += 1000), produto: { id, nome: 'Produto ' + sku } }));
+    cC('C-01-01-01', 'Q1', 2, '101'); cC('C-01-01-02', 'Q2', 2, '102'); cC('C-01-01-03', 'Q3', 1, '103');
+    const PL = [{ chave: 'Q1', id: '101', bruto: 1.5, liquido: 1.4 }, { chave: 'Q2', id: '102', bruto: null, liquido: null }, { chave: 'Q3', id: '999', bruto: 9, liquido: 9 }, { chave: 'NOVO', id: '555', bruto: 4, liquido: null }, { chave: 'SEMID', id: null, bruto: 1, liquido: 1 }];
+    const GC = GP.criar({ CACHE_DIR: dC, blingGet, agora, dorme: async () => {} });
+    const T0 = t - 3600000;   /* (a planilha exportada uma hora antes) */
+    r = GC.importar(PL, { quando: T0, quem: 'Diego' });
+    assert.deepStrictEqual(r, { ok: true, produtos: 5, gravados: 4, com_peso: 3, sem_peso: 1, mais_novos: 0, sem_id: 1, contados: 3, contados_na_planilha: 2 }, 'grava na hora (o que não está contado também); 2 dos 3 contados');
+    const e1 = ok(GC.estado());
+    assert.deepStrictEqual([e1.com_peso, e1.sem_peso, e1.a_ler, e1.alterados_em, e1.planilha], [1, 1, 1, null,
+      { em: new Date(t).toISOString(), quem: 'Diego', exportada_em: new Date(T0).toISOString(), produtos: 5, gravados: 4 }], 'o Q3 (outro cadastro) continua a ler');
+    assert.deepStrictEqual(ok(GC.pesos(['Q1', 'NOVO'])).pesos, { Q1: { bruto: 1.5, liquido: 1.4, em: new Date(T0).toISOString() }, NOVO: { bruto: 4, liquido: null, em: new Date(T0).toISOString() } });
+    /* a madrugada depois: a lista desde a véspera da planilha, e só lê o que falta (o Q3) */
+    respostas[103] = prod(3); alterados = []; pedidos.length = 0;
+    r = await GC.rodar();
+    assert.deepStrictEqual([r.lidos, pedidos, ok(GC.estado()).alterados_em], [1, [lista(diaSP(T0 - 86400000)), '/produtos/103'], diaSP(t)], 'a madrugada só lê o que a planilha não trouxe');
+    /* a planilha MAIS VELHA que a leitura do Bling: o lido do Bling fica; a noite (que andou) volta pro dia dela */
+    const tR = t;
+    dia(3); pedidos.length = 0; await GC.rodar();
+    assert.strictEqual(ok(GC.estado()).alterados_em, diaSP(t), 'a noite andou');
+    const velha = tR - 1800000;   /* (exportada meia hora antes da leitura do Q3 — e depois da 1ª planilha) */
+    r = GC.importar([{ chave: 'Q3', id: '103', bruto: 1, liquido: 1 }, { chave: 'Q1', id: '101', bruto: 2, liquido: 2 }], { quando: velha, quem: 'Diego' });
+    assert.deepStrictEqual([r.gravados, r.mais_novos, ok(GC.pesos(['Q3'])).pesos.Q3.bruto, ok(GC.pesos(['Q1'])).pesos.Q1.bruto, ok(GC.estado()).alterados_em],
+      [1, 1, 3, 2, diaSP(velha)], 'o Q3 lido do Bling depois fica; o Q1 (da planilha de antes) é trocado; a noite volta');
+    /* a MAIS NOVA não leva a noite pra frente; a marca `alterado` fica (não se sabe se a planilha é de antes da mudança) */
+    const arqC = path.join(dC, GP.ARQUIVO), dd = JSON.parse(fs.readFileSync(arqC, 'utf8'));
+    dd.skus.Q1.alterado = true; fs.writeFileSync(arqC, JSON.stringify(dd));
+    r = GC.importar([{ chave: 'Q1', id: '101', bruto: 5, liquido: 5 }], { quando: t, quem: 'Bia' });
+    assert.deepStrictEqual([r.gravados, ok(GC.pesos(['Q1'])).pesos.Q1, ok(GC.estado()).alterados_em, ok(GC.estado()).planilha.quem],
+      [1, { bruto: 5, liquido: 5, em: new Date(t).toISOString(), alterado: true }, diaSP(velha), 'Bia']);
+    /* a de outra empresa: nenhum dos contados */
+    assert.strictEqual(GC.importar([{ chave: 'Q1', id: '777', bruto: 1, liquido: 1 }], { quando: t, quem: 'x' }).contados_na_planilha, 0);
+    /* a hora que não veio ou está no futuro; o que não é lista */
+    const antes = fs.readFileSync(arqC, 'utf8');
+    for (const q of [null, 0, 'x', t + 3600000]) assert.deepStrictEqual(GC.importar(PL, { quando: q }), { ok: false, status: 400, erro: 'não sei a hora da planilha (ou ela está no futuro) — suba o arquivo como veio do Bling' }, String(q));
+    assert.deepStrictEqual(GC.importar('x', { quando: t }), { ok: false, status: 400, erro: 'a planilha não veio' });
+    /* o arquivo que não lê: nada gravado */
+    fs.writeFileSync(arqC, '{ torto');
+    assert.deepStrictEqual(GC.importar(PL, { quando: t }), { ok: false, status: 500, erro: 'não consegui ler os pesos guardados (galpao-pesos.json) — nada foi gravado' });
+    assert.strictEqual(fs.readFileSync(arqC, 'utf8'), '{ torto');
+    fs.writeFileSync(arqC, antes);
+    assert.strictEqual(fs.readFileSync(arqC, 'utf8'), antes, 'a hora errada não gravou nada');
+    /* com a leitura da madrugada rodando, a planilha espera */
+    let soltaC;
+    const GR = GP.criar({ CACHE_DIR: dC, agora, dorme: async () => {}, blingGet: () => new Promise((okr) => { soltaC = () => okr({ ok: true, status: 200, data: { data: [] } }); }) });
+    const pr = GR.rodar(); await new Promise((okr) => setImmediate(okr));
+    assert.deepStrictEqual(GR.importar(PL, { quando: t }), { ok: false, status: 409, erro: 'a leitura dos pesos no Bling está rodando agora — suba a planilha quando ela terminar' });
+    while (GR.estado().rodando) { soltaC(); await new Promise((okr) => setImmediate(okr)); }
+    await pr;
+    /* a contagem que não lê: grava, sem dizer quantos dos contados */
+    const GX = GP.criar({ CACHE_DIR: dC, blingGet, agora, estoque: { resumo: () => ({ ok: false, erro: 'x' }) } });
+    r = GX.importar(PL.slice(0, 1), { quando: t });
+    assert.deepStrictEqual([r.ok, r.gravados, 'contados' in r, 'contados_na_planilha' in r], [true, 1, false, false]); }
+  { /* a ROTA: o .xls no corpo, só admin (a sessão do admin ou a chave) */
+    const NE = require('../lib/checkout/noturna-empresa'), { pecasFalsas } = require('./_fonte-noturna');
+    const dR = path.join(tmp, 'r'), eR = GE.criar({ arquivo: path.join(dR, 'galpao-estoque.json') });
+    ok(eR.definir({ endereco: 'R-01-01-01', sku: 'LIXA-120', qtd: 3, quem: 'conta', agora: (t += 1000), produto: { id: '16359577690', nome: 'Lixa' } }));
+    const GR = GP.criar({ CACHE_DIR: dR, blingGet, agora });
+    process.env.ADMIN_KEY = process.env.ADMIN_KEY || 'adm-pesos';
+    const n = NE.criar({ empresa: 'girassol', pecas: pecasFalsas({ pesosGalpao: GR, validarSessao: (c) => (c ? { nome: c } : null), ehAdmin: (s) => s.nome === 'chefe' }) });
+    const FIXB = fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-xls', 'produtos-bling-teste.xls'));
+    const subir = async (corpo, q, quem) => {
+      const req = new EventEmitter(); req.method = 'POST'; req.headers = quem ? { cookie: quem } : {};
+      const res = { c: 0, b: null };
+      const tratou = n.rotas(req, res, new URL('http://h/girassol-backup-offline/galpao-pesos-planilha' + q));
+      if (res.c === 0) { for (let p = 0; p < corpo.length; p += 65536) req.emit('data', corpo.slice(p, p + 65536)); req.emit('end'); }
+      await new Promise((okr) => setImmediate(okr));
+      return [tratou, res.c, res.b];
+    };
+    let x = await subir(FIXB, '?nome=produtos_2026-12-12-10-30-24.xls', 'estoquista');
+    assert.deepStrictEqual([x[0], x[1]], [true, 404], 'o estoquista: 404');
+    x = await subir(FIXB, '?nome=produtos_2026-12-12-10-30-24.xls&quando=' + (t - 99000), 'chefe');   /* (com as duas horas: vale a do nome — a da exportação) */
+    assert.deepStrictEqual([x[1], x[2].ok, x[2].arquivo, x[2].linhas, x[2].sem_codigo, x[2].gravados, x[2].contados_na_planilha, ok(GR.estado()).planilha.exportada_em, ok(GR.estado()).planilha.quem],
+      [200, true, 'produtos_2026-12-12-10-30-24.xls', 66, 60, 6, 1, '2026-12-12T13:30:24.000Z', 'chefe'], 'o admin pela sessão: a hora do nome do arquivo');
+    x = await subir(FIXB, '?nome=planilha.xls&quando=' + (t - 5000) + '&k=' + encodeURIComponent(process.env.ADMIN_KEY));
+    assert.deepStrictEqual([x[1], ok(GR.estado()).planilha.exportada_em, ok(GR.estado()).planilha.quem], [200, new Date(t - 5000).toISOString(), 'admin'], 'pela chave; sem a hora no nome: a do computador');
+    x = await subir(FIXB, '?nome=planilha.xls', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'não sei a hora da planilha (ou ela está no futuro) — suba o arquivo como veio do Bling'], 'sem hora nenhuma');
+    x = await subir(Buffer.from('ID;Código\n'), '?nome=produtos_2026-12-12-10-30-24.csv', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'não é uma planilha .xls (o arquivo não começa como uma)'], 'o .csv');
+    const semPeso = XT.planilha({ abas: [{ nome: 'A', regs: [XT.LABEL(0, 0, 'ID', false), XT.LABEL(0, 1, 'Código', true), XT.NUMBER(1, 0, 5), XT.LABEL(1, 1, 'X', false)] }] });
+    x = await subir(semPeso, '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [400, 'a planilha não tem a coluna "Peso líquido (Kg)" — exporte do Bling com os campos Padrão'], 'sem a coluna do peso');
+    x = await subir(Buffer.alloc(16 * 1024 * 1024 + 10), '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
+    assert.deepStrictEqual([x[1], x[2].erro], [413, 'o arquivo passa de 16 MB — a exportação do Bling vem em blocos de 1.000 produtos: suba um bloco por vez'], 'grande demais');
+    let soltaR; const GL = GP.criar({ CACHE_DIR: dR, agora, dorme: async () => {}, blingGet: () => new Promise((okr) => { soltaR = () => okr({ ok: true, status: 200, data: { data: [] } }); }) });
+    const n2 = NE.criar({ empresa: 'girassol', pecas: pecasFalsas({ pesosGalpao: GL, validarSessao: (c) => (c ? { nome: c } : null), ehAdmin: () => true }) });
+    const prl = GL.rodar(); await new Promise((okr) => setImmediate(okr));
+    { const req = new EventEmitter(); req.method = 'POST'; req.headers = { cookie: 'chefe' }; const res = { c: 0, b: null };
+      n2.rotas(req, res, new URL('http://h/girassol-backup-offline/galpao-pesos-planilha?nome=produtos_2026-12-12-10-30-24.xls')); req.emit('data', FIXB); req.emit('end');
+      assert.deepStrictEqual([res.c, res.b.erro], [409, 'a leitura dos pesos no Bling está rodando agora — suba a planilha quando ela terminar'], 'a madrugada rodando'); }
+    while (GL.estado().rodando) { soltaR(); await new Promise((okr) => setImmediate(okr)); }
+    await prl; }
+
   /* as três empresas montam a peça, com o Bling e o CACHE_DIR delas */
   for (const f of ['girassol-backup-offline/gbo-app.js', 'good-checkout-offline/index.js', 'amb-checkout-offline/index.js']) {
     const src = fs.readFileSync(path.join(raiz, f), 'utf8');
@@ -243,6 +367,6 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
   }
 
   _fim = true;
-  console.log('ok — os pesos dos produtos do galpão: só os contados com peça, o detalhe do Bling em kg (sem peso nunca vira 0; o 404 não achado), cada um lido uma vez e depois só o alterado no Bling (pela marca no peso guardado — o andamento, o zerado, o renomeado, o arquivo de antes), o teto da noite, o Bling que pára no meio (o lido fica), o arquivo e a contagem que não leem, duas rodadas juntas; a etapa da madrugada antes das fotos e a rota do admin; as três empresas');
+  console.log('ok — os pesos dos produtos do galpão: só os contados com peça, o detalhe do Bling em kg (sem peso nunca vira 0; o 404 não achado), cada um lido uma vez e depois só o alterado no Bling (pela marca no peso guardado — o andamento, o zerado, o renomeado, o arquivo de antes), o teto da noite, o Bling que pára no meio (o lido fica), o arquivo e a contagem que não leem, duas rodadas juntas; a etapa da madrugada antes das fotos e a rota do admin; as três empresas; a planilha do Bling (as colunas pelo nome, a hora da exportação, o lido depois fica, a noite volta pra véspera dela, a marca fica, quantos dos contados, espera a madrugada) e a rota que sobe o .xls');
   process.exit(0);
 })().catch((er) => { console.error('FALHOU:', (er && er.stack) || er); process.exit(1); });
