@@ -545,6 +545,18 @@
    "arquivo": "lib/checkout/localizacoes-bling.js",
    "de": "/^\\+\\d+$/.test(partes[partes.length - 1]) ? partes.slice(0, -1) : partes",
    "para": "false ? partes.slice(0, -1) : partes"
+  },
+  {
+   "nome": "r25i (Codex #1275) o nunca contado ganha SEM ESTOQUE (a localização de antes some)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!r.locais.length && !r.zerado) return { ok: true, mantida: true };\n",
+   "para": ""
+  },
+  {
+   "nome": "r25j (Codex #1275) o zerado não se diz (o SEM ESTOQUE nunca vai)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "!locais.length && d.zerados[k] ? { zerado: true } : {}",
+   "para": "{}"
   }
  ]
 }

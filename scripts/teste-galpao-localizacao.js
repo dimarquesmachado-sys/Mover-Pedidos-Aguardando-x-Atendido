@@ -554,6 +554,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* 12/12 (o dono: "Se zerou em todos lugares, aí sim, limpa a localização no Bling … ou alguma sinalização SEM ESTOQUE"): o
        produto que ficou sem lugar contado grava "SEM ESTOQUE" (antes, o Bling ficava com a posição velha) */
     assert.deepStrictEqual([x.st, x.o.bling, M.locBling.length, M.locBling[2]], [200, { ok: true, localizacao: 'SEM ESTOQUE' }, 3, ['outro', 'SEM ESTOQUE', 'joao']], 'sem lugar contado: SEM ESTOQUE no Bling');
+    /* (Codex #1275) o que o WMS NUNCA contou (o "Tentar de novo" de um SKU qualquer): o Bling não é mexido — a localização de antes fica */
+    x = await M.chama('POST', P + '/localizacao-bling', 'ok', { sku: 'nunca-contado' });
+    assert.deepStrictEqual([x.st, x.o.bling, M.locBling.length], [200, { ok: true, mantida: true }, 3], 'nunca contado: o Bling não é mexido');
     assert.deepStrictEqual(M.kit, ['kit1', 'PAI1', 'novo'], pasta + ': a trava de kit perguntou além da 1ª vez');
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E-05-03-01', sku: 'novo', qtd: -2 });
     assert.deepStrictEqual([x.st, /quantidade inválida/.test(x.o.erro)], [400, true]);
