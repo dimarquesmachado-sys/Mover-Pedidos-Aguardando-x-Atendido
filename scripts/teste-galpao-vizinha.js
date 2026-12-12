@@ -73,7 +73,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     };
     const arquivo = () => readJson(path.join(dir, 'galpao-estoque.json'), null);
     const contado = () => { const d = arquivo(), r = {}; if (!d) return r; for (const e of Object.keys(d.itens || {})) for (const k of Object.keys(d.itens[e] || {})) if (d.itens[e][k].qtd > 0) r[e + '|' + k] = d.itens[e][k].qtd; return r; };
-    return { h, pedir, chamadas, contado, dir };
+    return { h, pedir, chamadas, contado, dir, ctx };
   };
   const gira = empresa('girassol'), good = empresa('good');
   V.registrar('girassol', 'local', { atender: gira.h.atender }); V.registrar('good', 'local', { atender: good.h.atender });
@@ -142,6 +142,24 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.corpo.produtos.map((p) => [p.sku, p.total, p.empresa]), r.corpo.vizinha], [[['GIRA-1', 5, undefined], ['GIRA-2', 1, undefined], ['GOOD-9', 3, 'good']], { id: 'good', nome: 'GOOD' }]);
   assert.deepStrictEqual([r.corpo.produtos.every((p) => 'kg' in p), 'pesos_erro' in r.corpo], [true, false], '12/12: o peso de cada um, das duas');
   assert.deepStrictEqual([r.corpo.produtos.every((p) => 'm3' in p), 'tabela_erro' in r.corpo], [true, false], '12/12: e o volume de cada um, das duas (a tabela do Bling de cada empresa)');
+  /* (12/12, Codex #1268) o CUSTO (o 💰 valor parado) só pro admin DA SESSÃO — a lista de admins de cada empresa é dela: o 'chefe' é
+     admin na Girassol e não na GOOD; a 'ana' é admin na GOOD e não na Girassol */
+  { gira.ctx.souAdmin = (q) => q === 'chefe'; good.ctx.souAdmin = (q) => q === 'ana';
+    const custos = (c) => c.produtos.map((p) => [p.sku, 'custo' in p]);
+    try {
+      r = await gira.pedir('GET', '/localizacao-tudo', null, { quem: 'chefe' });
+      assert.deepStrictEqual(custos(r.corpo), [['GIRA-1', true], ['GIRA-2', true], ['GOOD-9', true]], 'o admin daqui: o custo das duas (o da vizinha também — quem decide é a sessão daqui)');
+      r = await good.pedir('GET', '/localizacao-tudo', null, { quem: 'chefe' });
+      assert.deepStrictEqual(custos(r.corpo).map((x) => x[1]), [false, false, false], 'o funcionário da GOOD com o nome de um admin da Girassol: nenhum custo (nem o da Girassol)');
+      r = await good.pedir('GET', '/localizacao-tudo', null, { quem: 'ana' });
+      assert.deepStrictEqual(custos(r.corpo).map((x) => x[1]), [true, true, true], 'a admin da GOOD (que não está na lista da Girassol): o custo das duas');
+      r = await good.pedir('GET', '/localizacao-tudo?empresa=girassol', null, { quem: 'chefe' });
+      assert.deepStrictEqual([r.corpo.produtos.length > 0, r.corpo.produtos.some((p) => 'custo' in p)], [true, false], 'só o da vizinha (?empresa=), pedido pelo funcionário daqui: sem custo');
+      r = await good.pedir('GET', '/localizacao-tudo?empresa=girassol', null, { quem: 'ana' });
+      assert.ok(r.corpo.produtos.length > 0 && r.corpo.produtos.every((p) => 'custo' in p), 'só o da vizinha, pela admin daqui: com custo');
+      r = await gira.pedir('GET', '/localizacao-tudo', null, { quem: 'joao' });
+      assert.ok(r.corpo.produtos.every((p) => !('custo' in p)), 'o funcionário: nenhum custo');
+    } finally { delete gira.ctx.souAdmin; delete good.ctx.souAdmin; } }
 
   /* ONDE ESTÁ o produto: o da vizinha é perguntado a ela */
   r = await gira.pedir('GET', '/localizacao-produto?sku=GOOD-9&empresa=good');
