@@ -476,14 +476,68 @@
   {
    "nome": "v1 (12/12) a rota não lê o .csv",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "const x = CSV.pareceCsv(corpo) ? CSV.ler(corpo) : require('../planilha-xls').ler(corpo);",
-   "para": "const x = require('../planilha-xls').ler(corpo);"
+   "de": "const x = csv ? CSV.ler(buf, { colunas: G.colunasDaPlanilha }) : require('../planilha-xls').ler(buf);",
+   "para": "const x = require('../planilha-xls').ler(buf);"
   },
   {
    "nome": "v2 (12/12) a rota lê o .xls como .csv",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "const x = CSV.pareceCsv(corpo) ? CSV.ler(corpo) : require('../planilha-xls').ler(corpo);",
-   "para": "const x = CSV.ler(corpo);"
+   "de": "const x = csv ? CSV.ler(buf, { colunas: G.colunasDaPlanilha }) : require('../planilha-xls').ler(buf);",
+   "para": "const x = CSV.ler(buf, { colunas: G.colunasDaPlanilha });"
+  },
+  {
+   "nome": "v3 (12/12) o .csv grande sem as colunas do peso (a memória)",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "CSV.ler(buf, { colunas: G.colunasDaPlanilha })",
+   "para": "CSV.ler(buf)"
+  },
+  {
+   "nome": "v4 (12/12) o corpo sem o Buffer do tamanho dito",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        if (corpo && usado + c.length <= corpo.length) { c.copy(corpo, usado); usado += c.length; return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "v5 (12/12) o que veio além do dito perde o começo",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        if (corpo) { partes.push(corpo.subarray(0, usado)); corpo = null; }",
+   "para": "        if (corpo) { corpo = null; }"
+  },
+  {
+   "nome": "v6 (12/12) o .csv nos 16 MB",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const MAX_PLANILHA = 50 * 1024 * 1024, MAX_XLS",
+   "para": "const MAX_PLANILHA = 16 * 1024 * 1024, MAX_XLS"
+  },
+  {
+   "nome": "v7 (12/12) o .xls grande vai pro leitor",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "          if (!csv && buf.length > MAX_XLS) {",
+   "para": "          if (false) {"
+  },
+  {
+   "nome": "v8 (12/12) o tamanho dito acima do teto vira Buffer",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "Number.isInteger(dito) && dito > 0 && dito <= MAX_PLANILHA ?",
+   "para": "Number.isInteger(dito) && dito > 0 ?"
+  },
+  {
+   "nome": "v9 (12/12) o Buffer do dito inteiro, com o que não veio",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const buf = corpo ? corpo.subarray(0, usado) :",
+   "para": "const buf = corpo ? corpo :"
+  },
+  {
+   "nome": "v10 (12/12) as colunas do peso em qualquer linha",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "  if (!ehCabecalho(l)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "v11 (12/12) as colunas do peso sem o bruto",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "Object.values(COLUNAS).map((nome) => cab.indexOf(nome))",
+   "para": "Object.values(COLUNAS).slice(0, 3).map((nome) => cab.indexOf(nome))"
   }
  ]
 }

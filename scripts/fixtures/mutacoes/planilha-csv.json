@@ -1,5 +1,5 @@
 {
- "origem": "12/12 — ler a planilha .csv (a exportação de produtos do Bling, o dono: \"Pq nao ta deixando eu subir os csv?\") sem biblioteca: o BOM, o UTF-8 ou o Windows-1252 do Excel, o separador pelo cabeçalho, as aspas (a dobrada, a quebra de linha dentro), o CRLF, a última linha sem quebra, o vazio como null; a célula cortada do texto (a memória — Codex #1265) e o teto de células; o binário e o cortado com o erro dito; o .xls e o .xlsx não passam por aqui",
+ "origem": "12/12 — ler a planilha .csv (a exportação de produtos do Bling, o dono: \"Pq nao ta deixando eu subir os csv?\" e \"deixa eu subir arquivo grande se precisar\") sem biblioteca, pelos BYTES: o BOM, o UTF-8 ou o Windows-1252 do Excel, o separador pelo cabeçalho, as aspas (a dobrada, a quebra de linha dentro), o CRLF, a última linha sem quebra, o vazio como null; só as colunas pedidas viram texto (`colunas`), o teto de células (e a linha de milhões); o binário e o cortado com o erro dito; o .xls e o .xlsx não passam por aqui",
  "_nota": "lib/planilha-csv; o .csv do teste (cabeçalho de verdade do Bling, dados inventados) em scripts/fixtures/planilha-csv",
  "testes": [
   "scripts/teste-planilha-csv.js"
@@ -8,32 +8,32 @@
   {
    "nome": "c1 o BOM fica no cabeçalho",
    "arquivo": "lib/planilha-csv.js",
-   "de": "new TextDecoder('utf-8', { fatal: true })",
-   "para": "new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })"
+   "de": "let i = n >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF ? 3 : 0;",
+   "para": "let i = 0;"
   },
   {
    "nome": "c2 o Windows-1252 lido como latin1",
    "arquivo": "lib/planilha-csv.js",
-   "de": "try { return new TextDecoder('windows-1252').decode(b); } catch (e) { return b.toString('latin1'); }",
-   "para": "return b.toString('latin1');"
+   "de": "try { d = new TextDecoder('windows-1252'); } catch",
+   "para": "try { d = null; } catch"
   },
   {
-   "nome": "c3 o que não é UTF-8 vira �",
+   "nome": "c3 o que não é UTF-8 lido como UTF-8",
    "arquivo": "lib/planilha-csv.js",
-   "de": "{ fatal: true }",
-   "para": "{ fatal: false }"
+   "de": "if (isUtf8(buf)) return",
+   "para": "if (true) return"
   },
   {
    "nome": "c4 o binário passa",
    "arquivo": "lib/planilha-csv.js",
-   "de": "  if (t.indexOf('\\u0000') >= 0) return erro('não é uma planilha .xls nem .csv (o arquivo não é texto)');\n",
+   "de": "  if (buf.indexOf(0) >= 0) return erro('não é uma planilha .xls nem .csv (o arquivo não é texto)');\n",
    "para": ""
   },
   {
    "nome": "c5 o separador sempre ;",
    "arquivo": "lib/planilha-csv.js",
-   "de": "const sep = separadorDe(t),",
-   "para": "const sep = ';',"
+   "de": "const SEP = separadorDe(buf, i);",
+   "para": "const SEP = 59;"
   },
   {
    "nome": "c6 o separador entre aspas conta",
@@ -50,38 +50,44 @@
   {
    "nome": "c8 a aspa dobrada vira fim",
    "arquivo": "lib/planilha-csv.js",
-   "de": "        if (t.charCodeAt(k + 1) === ASPA) { partes.push(t.slice(ini, k + 1)); ini = k + 2; continue; }\n",
+   "de": "        if (buf[k + 1] === ASPA) { k += 2; continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c8b a aspa dobrada fica dobrada",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "      if (v.indexOf('\"\"') >= 0) v = v.replace(/\"\"/g, '\"');\n",
    "para": ""
   },
   {
    "nome": "c9 a aspa no meio corta a célula",
    "arquivo": "lib/planilha-csv.js",
-   "de": "c !== SEP && c !== CR && c !== LF;",
-   "para": "c !== SEP && c !== CR && c !== LF && c !== ASPA;"
+   "de": "if (c === SEP || c === CR || c === LF) break;",
+   "para": "if (c === SEP || c === CR || c === LF || c === ASPA) break;"
   },
   {
    "nome": "c10 o CRLF vira duas linhas",
    "arquivo": "lib/planilha-csv.js",
-   "de": "    if (t.charCodeAt(i) === CR && t.charCodeAt(i + 1) === LF) i++;\n",
+   "de": "    if (buf[i] === CR && buf[i + 1] === LF) i++;\n",
    "para": ""
   },
   {
    "nome": "c11 o cortado nas aspas passa",
    "arquivo": "lib/planilha-csv.js",
    "de": "        if (k < 0) return erro('o .csv acaba no meio de um texto entre aspas — o arquivo veio cortado? Baixe de novo do Bling');",
-   "para": "        if (k < 0) { partes.push(t.slice(ini)); i = n; break; }"
+   "para": "        if (k < 0) { k = n; break; }"
   },
   {
    "nome": "c12 a última linha sem quebra some",
    "arquivo": "lib/planilha-csv.js",
-   "de": "  if (linha.length) linhas.push(linha);\n",
+   "de": "  if (reg.length && !fechaLinha()) return demais();\n",
    "para": ""
   },
   {
    "nome": "c13 o vazio vira texto vazio",
    "arquivo": "lib/planilha-csv.js",
-   "de": "linha.push(valor === '' ? null : valor);",
-   "para": "linha.push(valor);"
+   "de": "    return v === '' ? null : v;",
+   "para": "    return v;"
   },
   {
    "nome": "c14 o .xls passa por csv",
@@ -110,44 +116,62 @@
   {
    "nome": "c18 o que vem depois das aspas some",
    "arquivo": "lib/planilha-csv.js",
-   "de": "      if (fim > i) partes.push(t.slice(i, fim));\n",
+   "de": "      if (reg[c * 4 + 3] > b + 1) v += dec(b + 1, reg[c * 4 + 3]);\n",
    "para": ""
   },
   {
    "nome": "c19 o ; no fim do arquivo sem a célula vazia",
    "arquivo": "lib/planilha-csv.js",
-   "de": "      if (i >= n) { linha.push(null); if (++celulas > MAX_CELULAS) return demais(); }",
-   "para": "      if (i >= n) { if (++celulas > MAX_CELULAS) return demais(); }"
+   "de": "      if (i >= n) reg.push(i, i, 0, 0);   /* (o separador no fim do arquivo: uma célula vazia) */\n",
+   "para": ""
   },
   {
-   "nome": "c20 sem o teto de células",
+   "nome": "c20 sem o teto de células (em linhas)",
    "arquivo": "lib/planilha-csv.js",
-   "de": "    if (++celulas > MAX_CELULAS) return demais();\n    if (i >= n) break;",
-   "para": "    if (i >= n) break;"
+   "de": "    return celulas <= MAX_CELULAS;",
+   "para": "    return true;"
   },
   {
-   "nome": "c21 o teto sem a célula vazia do fim",
+   "nome": "c21 a linha de milhões junta todas (a memória)",
    "arquivo": "lib/planilha-csv.js",
-   "de": "linha.push(null); if (++celulas > MAX_CELULAS) return demais(); }",
-   "para": "linha.push(null); }"
+   "de": "    if (reg.length > 4 * MAX_CELULAS) return demais();   /* (uma linha só com milhões de células) */\n",
+   "para": ""
   },
   {
-   "nome": "c22 entre aspas montado letra por letra (a memória)",
+   "nome": "p1 as colunas pedidas ignoradas (a memória)",
    "arquivo": "lib/planilha-csv.js",
-   "de": "        partes.push(t.slice(ini, k)); i = k + 1; break;",
-   "para": "        { let v = ''; for (let q = ini; q < k; q++) v += t[q]; partes.push(v); } i = k + 1; break;"
+   "de": "      if (colunas) {   /* (antes do cabeçalho",
+   "para": "      if (false) {   /* (antes do cabeçalho"
   },
   {
-   "nome": "c23 sem aspas montado letra por letra (a memória)",
+   "nome": "p2 as linhas antes do cabeçalho ficam",
    "arquivo": "lib/planilha-csv.js",
-   "de": "      valor = t.slice(i, fim); i = fim;",
-   "para": "      valor = ''; for (let q = i; q < fim; q++) valor += t[q]; i = fim;"
+   "de": "        if (!Array.isArray(p)) { reg.length = 0; return true; }",
+   "para": "        if (!Array.isArray(p)) { reg.length = 0; linhas.push(l); return true; }"
   },
   {
-   "nome": "c24 a aspa dobrada só no 1º pedaço",
+   "nome": "p3 o cabeçalho com todas as colunas",
    "arquivo": "lib/planilha-csv.js",
-   "de": "valor = partes.length === 1 ? partes[0] : partes.join('');",
-   "para": "valor = partes[0];"
+   "de": "        l = proj.map((k) => (k >= 0 && k < l.length ? l[k] : null));\n",
+   "para": ""
+  },
+  {
+   "nome": "p4 depois do cabeçalho, todas as colunas viram texto",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "    if (proj) l = proj.map((k) => (k >= 0 && k < nc ? cel(k) : null));",
+   "para": "    if (false) l = proj.map((k) => (k >= 0 && k < nc ? cel(k) : null));"
+  },
+  {
+   "nome": "p5 o índice torto vale",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "        proj = p.map((k) => (Number.isInteger(k) && k >= 0 ? k : -1));",
+   "para": "        proj = p.slice();"
+  },
+  {
+   "nome": "p6 o índice negativo lê o arquivo inteiro",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "(k >= 0 && k < nc ? cel(k) : null)",
+   "para": "(k < nc ? cel(k) : null)"
   }
  ]
 }
