@@ -198,7 +198,7 @@ export default [
   },
   { // 08/12: a caixa do 🛒 carrinho usa o que o painel declara (a chave do WMS, a chamada, o pedido aberto e o escape)
     files: [PAINEL_CARRINHO_CAIXA],
-    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly" } }
+    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", listaCache: "readonly", selecionar: "readonly", onBusca: "readonly" } }   /* (11/12, item 4 parte B: o bipe da caixa — o som, o aviso, a fila, abrir o pedido e a busca do painel) */
   },
   { // 11/12 (WMS v153): o 🏷️ Etiquetar usa o que o 📍 Mapeamento declara (a posição aberta, a vez da tela, as chamadas, o recarregar,
     // o um envio por vez, a dona, o inventário e a 📏); `module` só no Node (os testes)
@@ -235,7 +235,7 @@ export default [
   { // js-sha256 0.11.0 do checkout
     files: ["lib/checkout/painel/painel-galpao.html"],   /* 27/10: as três empresas servem a peça única */
     plugins: { html },
-    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", tarefasNoVazio: "readonly", abrirTarefas: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly", eanTalvezTrocado: "readonly", caixaDoCarrinho: "readonly", htmlCaixaDoCarrinho: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js; 08/12: caixaDoCarrinho e htmlCaixaDoCarrinho, de painel-carrinho-caixa.js */
+    languageOptions: { globals: { sha256: "readonly", verVersaoDoPainel: "readonly", tarefasNoVazio: "readonly", abrirTarefas: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly", eanTalvezTrocado: "readonly", caixaDoCarrinho: "readonly", htmlCaixaDoCarrinho: "readonly", caixaNoBipe: "readonly", caixaCod: "readonly", caixaNoBusca: "readonly" } }   /* 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js; 08/12: caixaDoCarrinho e htmlCaixaDoCarrinho, de painel-carrinho-caixa.js */
   },
   { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
     files: ["lib/checkout/painel/enderecos.html"],
