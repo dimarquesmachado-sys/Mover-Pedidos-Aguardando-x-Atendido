@@ -914,7 +914,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.ok(base.some((b) => b.total === 0) && base.some((b) => b.total > 0) && base.some((b) => b.refs && b.refs.length), 'o teste precisa de contado zero e de referência pra provar algo');
     assert.deepStrictEqual(x.o.produtos.map((p) => [p.sku, p.total, p.locais.map((l) => l.endereco + '=' + l.qtd).join(',')]),
       base.filter((b) => b.total > 0).map((b) => [b.sku, b.total, b.locais.map((l) => l.endereco + '=' + l.qtd).join(',')]), 'o mesmo da contagem, sem o contado zero');
-    assert.deepStrictEqual([...new Set(x.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais,kg'], 'só o que a tela mostra');
+    assert.deepStrictEqual([...new Set(x.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais,kg,m3'], 'só o que a tela mostra (o custo, só pro admin)');
     /* 12/12 — o PESO de uma peça (lib/galpao-pesos): sem pesos guardados, todos "sem peso" (null — nunca 0); com eles, o bruto
        (senão o líquido); o de OUTRO cadastro (o id da contagem não bate) não vale; os pesos que não leram: sem `kg` nenhum, e o
        erro dito (a tela não mostra peso) */
@@ -930,6 +930,25 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       x = await M.chama('GET', P + '/localizacao-tudo');
       assert.deepStrictEqual([x.o.ok, x.o.produtos.some((p) => 'kg' in p), x.o.pesos_erro], [true, false, 'não consegui ler os pesos guardados'], 'os pesos que não leram: nenhum peso, o erro dito');
       fs.unlinkSync(arqP); }
+    /* 12/12 — o VOLUME e o CUSTO de uma peça (lib/galpao-catalogo › porId — o dono: "Faz tudo"), pelo ID da contagem: sem a tabela,
+       sem medida (null); o custo só pro ADMIN; com a tabela, o volume na unidade do Bling; o de outro cadastro não vale; a tabela
+       torta: nenhum dos dois, o erro dito (o mapa não mostra volume nem valor) */
+    { const CAT = require('../lib/galpao-catalogo'), vivos = base.filter((b) => b.total > 0), p1 = vivos.find((b) => b.id), p2 = vivos.find((b) => b !== p1), dirC = path.join(tmp, 'girassol-backup-offline');
+      x = await M.chama('GET', P + '/localizacao-tudo');
+      assert.ok(x.o.produtos.every((p) => p.m3 === null && !('custo' in p)) && !('tabela_erro' in x.o), 'sem a tabela: sem medida; o custo nem vem (não é admin)');
+      assert.ok(p1 && p2, 'o teste precisa de um produto com o id da contagem e de outro');
+      assert.strictEqual(CAT.importar(dirC, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida', 'Preço de custo'],
+        [p1.id, p1.sku, '20,00', '30,00', '40,00', 'Centímetro', '12,50'], ['99999', p2.sku, '1', '1', '1', 'Metros', '5']], { quando: Date.now() - 1000 }).ok, true);
+      x = await M.chama('GET', P + '/localizacao-tudo');
+      const de = (sku) => x.o.produtos.find((p) => p.sku === sku);
+      assert.deepStrictEqual([de(p1.sku).m3, 'custo' in de(p1.sku), de(p2.sku).m3], [0.024, false, null], 'o volume (20 × 30 × 40 cm); o de outro cadastro (o ID não bate) não vale; o custo não vem');
+      M.ctx.souAdmin = (q) => q === 'joao';
+      x = await M.chama('GET', P + '/localizacao-tudo');
+      assert.deepStrictEqual([de(p1.sku).custo, de(p2.sku).custo, de(p1.sku).m3], [12.5, null, 0.024], 'o admin: o custo de uma peça');
+      fs.writeFileSync(path.join(dirC, CAT.ARQUIVO), '{ torto');
+      x = await M.chama('GET', P + '/localizacao-tudo');
+      assert.deepStrictEqual([x.o.ok, x.o.produtos.some((p) => 'm3' in p || 'custo' in p), x.o.tabela_erro, x.o.produtos.every((p) => 'kg' in p)], [true, false, 'não consegui ler a tabela guardada', true], 'a tabela que não lê: nenhum dos dois, o erro dito (o peso fica)');
+      delete M.ctx.souAdmin; fs.unlinkSync(path.join(dirC, CAT.ARQUIVO)); }
     assert.deepStrictEqual([...new Set(x.o.produtos.flatMap((p) => p.locais.map((l) => Object.keys(l).join(','))))], ['endereco,qtd,contado_em,contado_por']);
     assert.ok(!/"refs?"|"bling"|"zerado"/.test(JSON.stringify(x.o)), 'nada da referência da aprovação');
     const amb = await mundo('amb-checkout-offline', { bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) } }).chama('GET', '/amb-checkout-offline/localizacao-tudo');

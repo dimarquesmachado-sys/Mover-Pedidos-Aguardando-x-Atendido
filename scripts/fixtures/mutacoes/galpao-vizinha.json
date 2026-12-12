@@ -261,8 +261,8 @@
   {
    "nome": "l33 a vizinha responde com o status trocado",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "      const r = await daVizinha(v, quem, rota, method, params, corpo, posse);\n      json(res, r.st, respostaDaVizinha(v, r));",
-   "para": "      const r = await daVizinha(v, quem, rota, method, params, corpo, posse);\n      json(res, 200, respostaDaVizinha(v, r));"
+   "de": "      const r = await daVizinha(v, quem, rota, method, params, corpo, posse);\n      json(res, r.st, rota === '/localizacao-tudo'",
+   "para": "      const r = await daVizinha(v, quem, rota, method, params, corpo, posse);\n      json(res, 200, rota === '/localizacao-tudo'"
   },
   {
    "nome": "l34 leitura com dona desta empresa junta a vizinha",
