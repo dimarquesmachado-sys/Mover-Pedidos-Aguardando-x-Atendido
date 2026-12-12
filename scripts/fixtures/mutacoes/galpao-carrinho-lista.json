@@ -57,8 +57,8 @@
   {
    "nome": "l9 a caixa da lista de antes vem junto",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "delete q.caixa; doPed.push(q); }",
-   "para": "doPed.push(q); }"
+   "de": "delete q.caixa; delete q.fora_da_caixa; doPed.push(q); }",
+   "para": "delete q.fora_da_caixa; doPed.push(q); }"
   },
   {
    "nome": "l10 as caixas começam na 00",

@@ -15,8 +15,8 @@
   {
    "nome": "t2 a rota não passa o que a tela mostrou",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "envio: body.envio, mostrou: body.mostrou, quem",
-   "para": "envio: body.envio, quem"
+   "de": "envio: body.envio, mostrou: body.mostrou,\n      fora:",
+   "para": "envio: body.envio,\n      fora:"
   },
   {
    "nome": "t3 a tela não manda o que mostrou",
@@ -57,7 +57,7 @@
   {
    "nome": "t9 a etiqueta lida sem o zero não acha a caixa da tela",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "Number(tela[c.codigo])",
+   "de": "Number(tela[chaveTela])",
    "para": "Number(tela[o.caixa])"
   },
   {
@@ -69,8 +69,8 @@
   {
    "nome": "t11 o 'mudou' não traz a lista de agora",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "bipe a caixa de novo (nada foi posto)', lista: resumoDaLista(l, d) };",
-   "para": "bipe a caixa de novo (nada foi posto)' };"
+   "de": "' de novo (nada foi posto)', lista: resumoDaLista(l, d) };",
+   "para": "' de novo (nada foi posto)' };"
   }
  ]
 }

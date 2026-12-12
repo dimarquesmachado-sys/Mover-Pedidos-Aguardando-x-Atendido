@@ -1,0 +1,219 @@
+{
+ "origem": "O \"não coube\" no 🛒 carrinho (12/12 — Codex, revisão de 11/12: \"Apresentar a capacidade como estimativa e oferecer ao estoquista a opção 'não coube' com replanejamento\"; o dono: \"O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro\" e, sem caixa livre: \"Fora da caixa, marcado\")",
+ "_nota": "as caixas livres (nem desta lista, nem travadas aqui ou na vizinha; as maiores primeiro; a fila que não leu); a troca (as recusas, a mudança, a repetição, o que passar da caixa de antes, a lista fechada); o fora da caixa (o pôr sem caixa, o que a tela mostrou, o encerrar, o checkout, o que volta); as rotas; as telas; a soltura do checkout gravada antes de reusar a caixa (Codex #1258)",
+ "testes": [
+  "scripts/teste-galpao-nao-coube.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 o fora da caixa não recebe a peça",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!p.caixa && !p.fora_da_caixa) continue;",
+   "para": "if (!p.caixa) continue;"
+  },
+  {
+   "nome": "n2 a tela não sabe do fora da caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "x.fora ? { pedido: x.pedido, fora: true } : {}));   /* (Codex #1199",
+   "para": "{}));   /* (Codex #1199"
+  },
+  {
+   "nome": "n3 o que volta leva o fora da caixa de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "delete q.caixa; delete q.fora_da_caixa;",
+   "para": "delete q.caixa;"
+  },
+  {
+   "nome": "n4 o pôr fora aceita pedido com caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pd = l.pedidos.find((p) => p && p.fora_da_caixa && idDe(p) ===",
+   "para": "pd = l.pedidos.find((p) => p && idDe(p) ==="
+  },
+  {
+   "nome": "n5 o fora não confere o que a tela mostrou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "chaveTela = c ? c.codigo : 'FORA-' + idDe(pd)",
+   "para": "chaveTela = c ? c.codigo : idDe(pd)"
+  },
+  {
+   "nome": "n6 o registro do pôr esquece o fora",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "q, em: iso(agora) }, c ? {} : { fora: true }, o.quem ?",
+   "para": "q, em: iso(agora) }, {}, o.quem ?"
+  },
+  {
+   "nome": "n7 a livre pode ser de outro pedido da lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!usadas.has(k) && !presas.has(k))",
+   "para": "if (!presas.has(k))"
+  },
+  {
+   "nome": "n8 a livre pode estar travada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!usadas.has(k) && !presas.has(k))",
+   "para": "if (!usadas.has(k))"
+  },
+  {
+   "nome": "n9 a travada na vizinha vale como livre",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": ".map((x) => x.caixa).concat(pf.map(String)));",
+   "para": ".map((x) => x.caixa));"
+  },
+  {
+   "nome": "n10 as maiores não vêm primeiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const grupo = (c) => (c.maior === true ? 0 : c.maior === null ? 1 : 2);",
+   "para": "const grupo = (c) => (c.maior === false ? 0 : 1);"
+  },
+  {
+   "nome": "n11 as livres sem a fila do checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!pend) return { ok: false, st: 409, erro: 'não consegui ler a fila do checkout — não dá pra saber que caixa do carrinho está livre' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n12 a troca não confere a caixa que a tela mostrava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!pd.caixa || !de || de.codigo !== pd.caixa)",
+   "para": "if (!pd.caixa)"
+  },
+  {
+   "nome": "n13 a troca aceita produto que o pedido não leva",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!ln || !(ln.por_pedido && Number(ln.por_pedido[idDe(pd)]) > 0))",
+   "para": "if (!ln)"
+  },
+  {
+   "nome": "n14 a troca sem a fila do checkout",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!pend) return { ok: false, st: 409, erro: 'não consegui ler a fila do checkout — não dá pra saber que caixa do carrinho está livre (nada mudou)' };\n",
+   "para": ""
+  },
+  {
+   "nome": "n15 a troca pra mesma caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (c.codigo === pd.caixa) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "n16 a caixa que o carrinho não tem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (c.caixa > l.carrinho.caixas) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "n17 a troca pra caixa que não está livre",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!livresDoCarrinho(d, l, pend, o.presasFora, null).some((y) => y.caixa === c.codigo)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "n18 o pedido não vai pra caixa nova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (para) pd.caixa = para;",
+   "para": "if (false) pd.caixa = para;"
+  },
+  {
+   "nome": "n19 o fora da caixa fica com a caixa de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "quem ? { quem } : {}); delete pd.caixa; }",
+   "para": "quem ? { quem } : {}); }"
+  },
+  {
+   "nome": "n20 a troca repetida troca de novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const ja = (l.trocas || []).find((t) => t && t.e === envio);",
+   "para": "const ja = null;"
+  },
+  {
+   "nome": "n21 não diz o que passar da caixa de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "mover = postosDoPedido(l, pid)",
+   "para": "mover = 0"
+  },
+  {
+   "nome": "n22 a lista fechada troca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l, d) }; }\n    if (!pd) return { ok: false, st: 400, erro: 'esse pedido não está nesta lista (nada mudou)' };",
+   "para": "    if (!pd) return { ok: false, st: 400, erro: 'esse pedido não está nesta lista (nada mudou)' };"
+  },
+  {
+   "nome": "n23 o checkout não acha o fora da caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "idDe(x) === pid && (x.caixa || x.fora_da_caixa));",
+   "para": "idDe(x) === pid && x.caixa);"
+  },
+  {
+   "nome": "n24 o encerrar com o fora da caixa na mão quebra",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "x.vai.map(nomeDestino).join(', ')",
+   "para": "x.vai.map((y) => 'caixa ' + String(y.caixa).slice(-2)).join(', ')"
+  },
+  {
+   "nome": "r1 a rota do pôr não passa o fora",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "fora: body.fora === true, pedido: body.pedido, quem, agora: agora() }));   /* (12/12",
+   "para": "quem, agora: agora() }));   /* (12/12"
+  },
+  {
+   "nome": "r2 a vizinha que não responde vale como sem travadas",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!v.ok) { json(res, 409, { ok: false, erro: 'não deu pra conferir as caixas travadas na '",
+   "para": "if (false) { json(res, 409, { ok: false, erro: 'não deu pra conferir as caixas travadas na '"
+  },
+  {
+   "nome": "r3 a rota sem as travadas da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "for (const n of Object.keys(v.presas || {})) presasFora[n] = v.presas[n].map((x) => x.caixa);\n      if (method === 'POST')",
+   "para": "if (method === 'POST')"
+  },
+  {
+   "nome": "r4 a rota sem a medida do cadastro",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const medidas = {}; for (const x of c.carrinhos) medidas[x.numero] = Array.isArray(x.medidas) ? x.medidas : [];",
+   "para": "const medidas = {};"
+  },
+  {
+   "nome": "t1 a tela sem o ↔ Não coube",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "<button type=\"button\" data-acao=\"nc\" data-caixa=\"' + esc(x.caixa) + '\"",
+   "para": "<span data-caixa=\"' + esc(x.caixa) + '\""
+  },
+  {
+   "nome": "t2 a tela sem o ✓ Está com o pedido",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(x.fora ? '<button type=\"button\" data-acao=\"mao\"",
+   "para": "(x.fora ? '<button type=\"button\" data-acao=\"nc\""
+  },
+  {
+   "nome": "t3 o não coube aberto não fecha com a caixa que mudou",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "if (nc && (!vai.some((x) => x.caixa === nc.de) || !donoNc || String(donoNc.id) !== nc.pedido))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "t4 o campo da caixa fica com o não coube aberto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  $('campoCaixa').hidden = !!nc;",
+   "para": "  $('campoCaixa').hidden = false;"
+  },
+  {
+   "nome": "k1 o checkout pede bipe da caixa que não existe",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "filter((c) => c && c.caixa && !c.liberada",
+   "para": "filter((c) => c && !c.liberada"
+  },
+  {
+   "nome": "k2 o checkout sem o selo do fora da caixa",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "return cx.map((c) => !c.caixa ?",
+   "para": "return cx.map((c) => false ?"
+  },
+  {
+   "nome": "n25 a troca reusa a caixa que o checkout soltou sem gravar a soltura (Codex #1258)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (marcarEmbaladas(d, agora) && !gravar(d, agora)) return Object.assign({ st: 500 }, ERRO_GRAVAR);\n    let para = null;",
+   "para": "    let para = null;"
+  }
+ ]
+}

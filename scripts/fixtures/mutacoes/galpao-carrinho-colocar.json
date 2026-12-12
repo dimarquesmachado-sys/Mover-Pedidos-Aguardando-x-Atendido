@@ -148,8 +148,8 @@
   {
    "nome": "c14 a lista fechada recebe",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l, d) }; }\n    const c = CAR.ler",
-   "para": "    const c = CAR.ler"
+   "de": "    if (!aberta(l)) { const f = fechadaErro(l); return { ok: false, st: f.st, erro: f.erro, lista: resumoDaLista(l, d) }; }\n    /* (12/12, o \"não coube\" — o dono: \"Fora da caixa, marcado\") o pedido FORA",
+   "para": "    /* (12/12, o \"não coube\" — o dono: \"Fora da caixa, marcado\") o pedido FORA"
   },
   {
    "nome": "c15 o posto não fica guardado",
@@ -256,14 +256,14 @@
   {
    "nome": "h7 sem resposta, outro envio",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "if (!col || col.mandado !== ped) col =",
-   "para": "col ="
+   "de": "lido.toUpperCase() + '|' + postos;\n  if (!col || col.mandado !== ped) col =",
+   "para": "lido.toUpperCase() + '|' + postos;\n  col ="
   },
   {
    "nome": "h9 a última caixa não diz concluída",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista); return; }\n    dizer('msgBipe', aviso, 'ok');",
-   "para": "    dizer('msgBipe', aviso, 'ok');"
+   "de": "c.numero + ')' + (r.repetido ? ' (já tinha ido)' : '');\n    if (r.lista && listaAtual && listaAtual.id === lista) mostrarLista(r.lista);\n    if (r.lista && r.lista.estado === 'concluida') { limparBipe(); $('bipe').hidden = true; dizer('msgBipe', aviso, 'ok'); mostrarConcluida(r.lista); return; }\n    dizer('msgBipe', aviso, 'ok');",
+   "para": "c.numero + ')' + (r.repetido ? ' (já tinha ido)' : '');\n    if (r.lista && listaAtual && listaAtual.id === lista) mostrarLista(r.lista);\n    dizer('msgBipe', aviso, 'ok');"
   },
   {
    "nome": "h10 a caixa lida não vai",

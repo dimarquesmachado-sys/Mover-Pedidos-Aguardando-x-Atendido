@@ -26,8 +26,8 @@
   {
    "nome": "d4 a lista que separa não é dita",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "aberta: l.estado === 'aberta', postos }, lib ?",
-   "para": "aberta: false, postos }, lib ?"
+   "de": "aberta: l.estado === 'aberta', postos }, p.caixa ? {} : { fora_da_caixa: true },",
+   "para": "aberta: false, postos }, p.caixa ? {} : { fora_da_caixa: true },"
   },
   {
    "nome": "d5 o arquivo que não lê vira nenhuma caixa",
@@ -74,8 +74,8 @@
   {
    "nome": "p3 a resposta de erro vira caixa",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "  if (!r || !r.ok || !Array.isArray(r.caixas) || !r.caixas.length) return;",
-   "para": "  if (!r || !Array.isArray(r.caixas) || !r.caixas.length) return;"
+   "de": "  if (!r || !r.ok || !Array.isArray(r.caixas) || (!r.caixas.length && !ped._caixas)) return;",
+   "para": "  if (!r || !Array.isArray(r.caixas) || (!r.caixas.length && !ped._caixas)) return;"
   },
   {
    "nome": "p4 o selo não fica no pedido",
@@ -92,8 +92,8 @@
   {
    "nome": "p6 a lista que separa não é dita",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(c.aberta ? ' ⏳' : '')",
-   "para": "''"
+   "de": "esc(c.carrinho) + (c.aberta ? ' ⏳' : '') +\n    (c.liberada",
+   "para": "esc(c.carrinho) + '' +\n    (c.liberada"
   },
   {
    "nome": "p7 o código inteiro no lugar do número",
@@ -146,14 +146,14 @@
   {
    "nome": "b4 (item 4B) a caixa liberada pede o bipe",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(c) => c && !c.liberada && Number(c.postos) > 0)",
-   "para": "(c) => c && Number(c.postos) > 0)"
+   "de": "(c) => c && c.caixa && !c.liberada && Number(c.postos) > 0)",
+   "para": "(c) => c && c.caixa && Number(c.postos) > 0)"
   },
   {
    "nome": "b5 (item 4B) a caixa sem peça pede o bipe",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(c) => c && !c.liberada && Number(c.postos) > 0)",
-   "para": "(c) => c && !c.liberada)"
+   "de": "(c) => c && c.caixa && !c.liberada && Number(c.postos) > 0)",
+   "para": "(c) => c && c.caixa && !c.liberada)"
   },
   {
    "nome": "b6 (item 4B) o produto passa antes da caixa",
@@ -208,6 +208,36 @@
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
    "de": "ac ? { signal: ac.signal } : undefined",
    "para": "undefined"
+  },
+  {
+   "nome": "k3 o bipe da caixa não pergunta de novo a da lista que separa (Codex #1258)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "    if (todas.indexOf(cod) < 0) { if (reconferir(p)) return true; beep(false);",
+   "para": "    if (todas.indexOf(cod) < 0) { beep(false);"
+  },
+  {
+   "nome": "k4 o produto antes da caixa não pergunta de novo (Codex #1258)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (reconferir(p)) return true;   /* (Codex #1258: a caixa pode ter mudado",
+   "para": "  /* (Codex #1258: a caixa pode ter mudado"
+  },
+  {
+   "nome": "k5 pergunta de novo a caixa da lista fechada",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "!(Array.isArray(p._caixas) && p._caixas.some((c) => c && c.aberta))",
+   "para": "!(Array.isArray(p._caixas) && p._caixas.length)"
+  },
+  {
+   "nome": "k6 pergunta de novo a cada bipe",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (p._caixasEm && Date.now() - p._caixasEm < RECONFERE) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "k7 a pergunta de novo sem caixa nenhuma fica com as de antes",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(!r.caixas.length && !ped._caixas)",
+   "para": "!r.caixas.length"
   }
  ]
 }
