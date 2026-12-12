@@ -1,6 +1,6 @@
 {
  "origem": "O peso de cada produto contado no galpão (12/12 — passos 5 e 6 do WMS); o dono: \"Hj ja da pra saber os pesos e termos uma noção de cada predio? Depois a gente define os limites?\"",
- "_nota": "só os contados com peça e com id; o peso do Bling em kg (sem peso nunca vira 0); o 404; a ordem (nunca lidos, os mais velhos); os 30 dias e o id que muda; o teto e a pausa; o Bling que pára; o arquivo e a contagem que não leem; duas rodadas; o andamento; a etapa da madrugada (antes das fotos, a que pára é erro) e a rota do admin",
+ "_nota": "só os contados com peça e com id; o peso do Bling em kg (sem peso nunca vira 0); o 404; a ordem (nunca lidos, os mais velhos); cada um lido uma vez e depois só o alterado no Bling (a lista, a véspera, o teto de páginas, a noite que só avança com tudo); o id que muda; o teto e a pausa; o Bling que pára; o arquivo e a contagem que não leem; duas rodadas; o andamento; a etapa da madrugada (antes das fotos, a que pára é erro) e a rota do admin",
  "testes": [
   "scripts/teste-galpao-pesos.js"
  ],
@@ -36,22 +36,22 @@
    "para": "if (!prod && false) { r.parou ="
   },
   {
-   "nome": "m6 não relê depois de 30 dias",
+   "nome": "m6 o marcado como alterado não é relido",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "!(Date.parse(d.skus[p.chave].em) > velho)",
-   "para": "false"
+   "de": "(nunca(p) || d.skus[p.chave].alterado === true)",
+   "para": "(nunca(p))"
   },
   {
    "nome": "m7 o id que não bate não relê",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "String(d.skus[p.chave].id) !== p.id || ",
-   "para": ""
+   "de": " || String(d.skus[p.chave].id) !== p.id;",
+   "para": ";"
   },
   {
-   "nome": "m8 o nunca lido não vem primeiro",
+   "nome": "m8 o alterado antes do nunca lido",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "(d.skus[a.chave] ? Date.parse(d.skus[a.chave].em) || 0 : -1) - (d.skus[b.chave] ? Date.parse(d.skus[b.chave].em) || 0 : -1) || ",
-   "para": ""
+   "de": "(nunca(b) ? 1 : 0) - (nunca(a) ? 1 : 0) || ",
+   "para": "(nunca(a) ? 1 : 0) - (nunca(b) ? 1 : 0) || "
   },
   {
    "nome": "m9 sem o teto da noite",
@@ -98,7 +98,7 @@
   {
    "nome": "m16 a noite que parou no meio não é erro",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "        if (r && typeof r === 'object' && r.parou) throw new Error(G.texto(r));\n",
+   "de": "        if (r && typeof r === 'object' && (r.parou || r.alterados_parou)) throw new Error(G.texto(r));\n",
    "para": ""
   },
   {
@@ -118,6 +118,120 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "        return G.texto(r);\n      });\n    }\n    /* 07/12 — AS FOTOS DOS PRODUTOS",
    "para": "        return G.texto(r);\n      });\n    }\n    if (ctx && ctx.fotosCatalogo) await etapa('fotos do catálogo (de novo)', async () => 'ok');\n    /* 07/12 — AS FOTOS DOS PRODUTOS"
+  },
+  {
+   "nome": "m20 a noite avança com a lista que não veio",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!altErro) d.alterados_em = hoje;",
+   "para": "d.alterados_em = hoje;"
+  },
+  {
+   "nome": "m21 a noite não avança (a marca não basta)",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!altErro) d.alterados_em = hoje;",
+   "para": "if (!altErro && !guardados.some((k) => d.skus[k].alterado)) d.alterados_em = hoje;"
+  },
+  {
+   "nome": "m22 a lista desde o dia da última noite, sem a véspera",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "diaSP(Date.parse(d.alterados_em + 'T12:00:00Z') - DIA_MS)",
+   "para": "diaSP(Date.parse(d.alterados_em + 'T12:00:00Z'))"
+  },
+  {
+   "nome": "m23 a lista que bate no teto vale inteira",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "else if (!a.inteira) todos = 'a lista dos alterados passou de ' + (MAX_PAGINAS * POR_PAGINA) + ' produtos';\n        else guardados",
+   "para": "else guardados"
+  },
+  {
+   "nome": "m24 a lista que não veio não segura a noite",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (a.erro) altErro = a.erro;\n",
+   "para": "if (a.erro) altErro = null;\n"
+  },
+  {
+   "nome": "m25 a etapa não acusa a lista que não veio",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.parou || r.alterados_parou)",
+   "para": "r.parou"
+  },
+  {
+   "nome": "m26 sem a pausa entre as páginas",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "      if (lista.length < POR_PAGINA) return { chaves, ids, inteira: true };\n      await dorme(pausa);",
+   "para": "      if (lista.length < POR_PAGINA) return { chaves, ids, inteira: true };"
+  },
+  {
+   "nome": "m27 (Codex #1260) a leitura não tira a marca",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "d.skus[p.chave] = { id: p.id, bruto, liquido, em };",
+   "para": "d.skus[p.chave] = Object.assign({}, d.skus[p.chave], { id: p.id, bruto, liquido, em });"
+  },
+  {
+   "nome": "m28 (Codex #1260) o alterado relido em ordem de SKU (o mesmo toda noite)",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "|| (lidoEm(a) < lidoEm(b) ? -1 : lidoEm(a) > lidoEm(b) ? 1 : 0) ",
+   "para": ""
+  },
+  {
+   "nome": "m29 (Codex #1260) o renomeado no Bling não é achado pelo id",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (a.chaves.has(k) || a.ids.has(String(d.skus[k].id))) marcar(k);",
+   "para": "if (a.chaves.has(k)) marcar(k);"
+  },
+  {
+   "nome": "m30 (Codex #1260) só o contado é marcado",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "else guardados.forEach((k) => { if (a.chaves",
+   "para": "else c.lista.filter((p) => d.skus[p.chave]).map((p) => p.chave).forEach((k) => { if (a.chaves"
+  },
+  {
+   "nome": "m31 (Codex #1260) o arquivo de antes da regra não pede a lista",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "  else if (guardados.length) {\n",
+   "para": "  else if (false) {\n"
+  },
+  {
+   "nome": "m32 (Codex #1260) o arquivo de antes pede desde ontem",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "desde = diaSP(Math.min.apply(null, ems) - DIA_MS)",
+   "para": "desde = diaSP(agora() - DIA_MS)"
+  },
+  {
+   "nome": "m33 (Codex #1260) sem a hora de um, não relê todos",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (ems.every(Number.isFinite)) desde = diaSP(Math.min.apply(null, ems) - DIA_MS); else todos = 'peso guardado sem a hora da leitura';",
+   "para": "desde = diaSP(Math.min.apply(null, ems.filter(Number.isFinite)) - DIA_MS);"
+  },
+  {
+   "nome": "m34 (Codex #1260) a lista no teto não relê todos",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (todos) guardados.forEach(marcar);",
+   "para": ""
+  },
+  {
+   "nome": "m35 (Codex #1260) a entrada torta derruba",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "Object.keys(d.skus).filter((k) => d.skus[k] && typeof d.skus[k] === 'object')",
+   "para": "Object.keys(d.skus)"
+  },
+  {
+   "nome": "m36 (Codex #1260) o andamento não conta o marcado como a ler",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": " || x.alterado === true) { aLer++; continue; }",
+   "para": ") { aLer++; continue; }"
+  },
+  {
+   "nome": "m37 (Codex #1260) os pesos sem a marca",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": ", x.alterado ? { alterado: true } : {});",
+   "para": ");"
+  },
+  {
+   "nome": "m38 (Codex #1260) a linha não diz por que relê todos",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "' · todos os pesos guardados são relidos aos poucos (' + r.alterados_todos + ')'",
+   "para": "''"
   }
  ]
 }
