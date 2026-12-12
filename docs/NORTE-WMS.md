@@ -93,6 +93,16 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   E o LIMITE DA FILEIRA (08/12): "limitar uma fileira do porta paletes ate um maximo de x quilos, toneladas, caso a gte mude um
   dia de galpao" — cada fileira de porta-palete com o peso máximo dela (o que o piso e a estrutura aguentam); o WMS soma o que
   está guardado na fileira e não deixa guardar além (o "onde guardar" nem propõe, e o 📥 Guardar avisa).
+- **Quanto cada prédio está cheio, no 🗺️ Mapa** (passos 5 e 6, 11/12). O dono: "pra depois o funcionário saber onde tem espaço ou
+  posições livres"; "É mais difícil ter posições livres… usar cores pra dar a entender se está mais vazio o prédio, se na metade, ou
+  se cheio… como se fosse um copo de água pela metade"; "funcionário não marca se tá cheio ou não. Isso quem fará é o WMS"; e, vendo
+  as duas no celular: "dá para usar as duas versões e deixar lá para escolher… aquela parte de defeito a gente muda, faz uma outra
+  cor, de repente branco". ✅ O WMS calcula sozinho: a ocupação = as posições do prédio (as da planta) com estoque contado ÷ as
+  posições dele. Dois jeitos, num botão em cima do mapa (lembrado no aparelho): **🥛 Copo d'água** (o padrão — o verde sobe do pé
+  do prédio até a ocupação) e **🎨 Cores** (verde bastante espaço · amarelo metade · laranja quase cheio · vermelho cheio; a área
+  de defeito branca; o prédio tocado / onde está o produto com o contorno azul). Parar em cima do prédio diz quantas posições têm
+  estoque. O ☰ Mapa (em lista) e os prédios acrescentados também. ⬜ Depois, com as medidas das posições (passo 5): por VOLUME
+  (quanto da posição as caixas ocupam), e o "onde guardar" (passo 6) usa a mesma conta. (ocupacao-mapa-galpao.js.)
 - **Ondas com os carrinhos, pelas medidas e pelas ruas** (passos 5 e 7, 09/12). O dono: "o ideal é depois eu criar o carrinho,
   pegar as medidas de cada posição, cada caixa e informar isso dentro do sistema … Senão pode me orientar para eu colocar um
   produto muito grande num local que não vai caber"; "Tem q considerar medidas pro carrinho sim, senão não cabe, e definir o

@@ -1,0 +1,130 @@
+{
+ "origem": "11/12/2026 — 🥛 / 🎨 quanto cada prédio está cheio no 🗺️ Mapa do 📍 Mapeamento (o dono: \"usar cores pra dar a entender se está mais vazio o prédio, se na metade, ou se cheio… como se fosse um copo de água\"; \"dá para usar as duas versões e deixar lá para escolher\")",
+ "_nota": "lib/checkout/painel/ocupacao-mapa-galpao.js (a ocupação, as faixas, o botão pintado, o modo lembrado); localizacao.html (marcar, o toque, o modo ao abrir)",
+ "testes": [
+  "scripts/teste-galpao-mapa-ocupacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a faixa 1 perde o 30%",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "pct <= 30 ? 1",
+   "para": "pct < 30 ? 1"
+  },
+  {
+   "nome": "a faixa 2 perde o 60%",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "pct <= 60 ? 2",
+   "para": "pct < 60 ? 2"
+  },
+  {
+   "nome": "o 90% não é cheio",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "pct < 90 ? 3 : 4",
+   "para": "pct <= 90 ? 3 : 4"
+  },
+  {
+   "nome": "o vazio ganha cor",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "return !(pct > 0) ? 0 : ",
+   "para": "return "
+  },
+  {
+   "nome": "conta posição fora do prédio",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "var l = p ? posicoesDe(p) : []",
+   "para": "var l = p ? Object.keys((indice && indice.porEnd) || {}).filter(function (c) { return c.indexOf(p.codigo + '-') === 0; }).concat(posicoesDe(p)).filter(function (c, i, a) { return a.indexOf(c) === i; }) : []"
+  },
+  {
+   "nome": "a posição num prédio enorme some",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "    if (com && !pct) pct = 1;",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "a água não sobe",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "b.style.setProperty('--ocup', o.pct + '%');",
+   "para": "void 0;"
+  },
+  {
+   "nome": "as faixas se acumulam",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "b.classList.toggle('oc' + f, f === o.faixa);",
+   "para": "if (f === o.faixa) b.classList.toggle('oc' + f, true);"
+  },
+  {
+   "nome": "o título repete a ocupação",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": ".replace(/(^| — )📦 .*$/, '')",
+   "para": ""
+  },
+  {
+   "nome": "o título sem o de antes começa com o separador",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "(base ? base + ' — ' : '')",
+   "para": "(base + ' — ')"
+  },
+  {
+   "nome": "o título não diz quantas",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "    if (p && o.total) b.title = ",
+   "para": "    if (false) b.title = "
+  },
+  {
+   "nome": "as cores só na planta",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "['planta', 'mapa', 'plantaNovos'].forEach(",
+   "para": "['planta'].forEach("
+  },
+  {
+   "nome": "abrir a tela grava o modo",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "    if (guardar) { try {",
+   "para": "    if (true) { try {"
+  },
+  {
+   "nome": "o modo torto vale",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "return MODOS.indexOf(v) >= 0 ? v : 'copo';",
+   "para": "return v || 'copo';"
+  },
+  {
+   "nome": "a legenda das cores sem o defeito",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": " + q('oc-def', 'defeito')",
+   "para": ""
+  },
+  {
+   "nome": "o modo não é lembrado",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "return lerModo(a && a.getItem(GUARDA));",
+   "para": "return 'copo';"
+  },
+  {
+   "nome": "os botões não dizem qual está valendo",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "if (b) b.setAttribute('aria-pressed', String(x === m));",
+   "para": "void b;"
+  },
+  {
+   "nome": "a tela não pinta a ocupação",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " OC.pintar(b, porCodigo[c], indice, INV.posicoesDe);",
+   "para": ""
+  },
+  {
+   "nome": "o toque não lembra o modo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "OC.aplicar(document, bt.dataset.modoOcup, true);",
+   "para": "OC.aplicar(document, bt.dataset.modoOcup);"
+  },
+  {
+   "nome": "o modo lembrado não vale ao abrir",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " OC.aplicar(document, OC.lembrado());",
+   "para": ""
+  }
+ ]
+}

@@ -398,14 +398,14 @@
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
        border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
   /* 01/12 — a planta escura (opção 3, contorno): com coisa contada em verde; o aberto / onde está o produto em amarelo VIVO */
-  .pl-desenho button.pl.tem{background:rgba(61,220,132,.24);border-color:#3ddc84}
+  .pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84} .pl-desenho [data-rotulo]{z-index:2;pointer-events:none;text-shadow:0 1px 2px #000,0 0 3px #000}   /* (11/12: o copo d'água — o verde até a ocupação, --ocup; o nome do prédio por cima) */
   .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}
   /* 02/12 — os prédios que o painel acrescentou (fora do desenho), numa fila embaixo da planta */
   .pl-novos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--calmo)}
   .pl-novos button{padding:5px 10px;font-size:13px} .pl-novos button.tem{border-color:#3ddc84} .pl-novos button[aria-pressed="true"]{background:rgba(255,200,0,.42);border-color:#FFD60A}
   .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;
        box-shadow:0 0 0 2px rgba(255,214,10,.35),0 0 16px rgba(255,214,10,.8)}
-  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#FFD60A;outline:none}
+  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#FFD60A;outline:none} .oc-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:0 0 8px} .oc-modo{display:inline-flex;gap:4px} .oc-modo button{padding:6px 12px;font-size:14px;min-height:36px} .oc-modo button[aria-pressed="true"]{background:rgba(61,220,132,.22);border-color:#3ddc84} .oc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:13px;color:var(--calmo)} .oc-am{display:inline-block;width:16px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:2px solid #3ddc84} .oc-am.oc0{border-color:#3a4560} .oc-am.oc-c25{background:linear-gradient(to top,rgba(61,220,132,.55) 0 25%,transparent 25%)} .oc-am.oc-c50{background:linear-gradient(to top,rgba(61,220,132,.55) 0 50%,transparent 50%)} .oc-am.oc-c80{background:linear-gradient(to top,rgba(61,220,132,.55) 0 80%,transparent 80%)} .oc-am.oc-c100{background:rgba(61,220,132,.55)} .oc-am.oc1,.ocup-cores .pl-desenho button.pl.tem.oc1,#mapa.ocup-cores .cel.tem.oc1,.ocup-cores .pl-novo.tem.oc1{background:rgba(61,220,132,.55);border-color:#3ddc84} .oc-am.oc2,.ocup-cores .pl-desenho button.pl.tem.oc2,#mapa.ocup-cores .cel.tem.oc2,.ocup-cores .pl-novo.tem.oc2{background:rgba(255,214,10,.55);border-color:#FFD60A} .oc-am.oc3,.ocup-cores .pl-desenho button.pl.tem.oc3,#mapa.ocup-cores .cel.tem.oc3,.ocup-cores .pl-novo.tem.oc3{background:rgba(255,140,40,.6);border-color:#ff8c28} .oc-am.oc4,.ocup-cores .pl-desenho button.pl.tem.oc4,#mapa.ocup-cores .cel.tem.oc4,.ocup-cores .pl-novo.tem.oc4{background:rgba(235,64,64,.65);border-color:#ff5a5a} #mapa.ocup-cores .cel.tem{box-shadow:none} .oc-am.oc-def,#planta.ocup-cores .pl-desenho button.pl.pl-defeito,#planta.ocup-cores .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0} #planta.ocup-cores .pl-desenho button.pl[aria-pressed="true"],.ocup-cores .pl-novo[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;box-shadow:0 0 0 2px rgba(91,209,255,.45),0 0 16px rgba(91,209,255,.9)} #planta.ocup-cores .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{border:3px dashed #fff;box-shadow:0 0 0 2px rgba(91,209,255,.45),0 0 16px rgba(91,209,255,.9)}   /* (11/12: o modo 🎨 Cores — a área de defeito branca; o aberto, contorno azul) */
   .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
   .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
   .rua-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -419,7 +419,7 @@
   .cel{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;min-height:44px;padding:5px 6px;
        font-weight:700;font-size:13px;background:var(--carta);border-radius:7px}
   .cel small{font-size:11px;font-weight:500;color:var(--calmo)}
-  .cel.tem{border-color:#1f9d5a;box-shadow:inset 0 -3px 0 #1f9d5a}
+  .cel.tem{border-color:#1f9d5a;box-shadow:inset 0 -3px 0 #1f9d5a;background:linear-gradient(to top,rgba(61,220,132,.30) 0 var(--ocup,100%),transparent var(--ocup,100%))}
   .cel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   .cel[aria-pressed="true"] small{color:#4a3a10}
   .corredor{display:flex;align-items:center;gap:8px;margin:4px 0 4px 126px;font-size:11px;font-weight:700;color:var(--calmo)}
@@ -842,7 +842,7 @@
   </div>
   </div>
   <div class="carta" data-painel="planta" hidden>
-    <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div id="plantaNovos"></div></div>
+    <div class="oc-barra"><span class="oc-modo" role="group" aria-label="Como pintar quanto cada prédio está cheio"><button type="button" id="ocup-copo" data-acao="modo-ocup" data-modo-ocup="copo" aria-pressed="true">🥛 Copo d'água</button><button type="button" id="ocup-cores" data-acao="modo-ocup" data-modo-ocup="cores" aria-pressed="false">🎨 Cores</button></span><span id="ocupLegenda" class="oc-leg"></span></div><div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="zoomMenos" data-acao="zoom" data-zoom="menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" data-acao="zoom" data-zoom="mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" data-acao="zoom" data-zoom="inteira" aria-pressed="false" aria-label="Ver o mapa inteiro" title="Ver inteira">⤢</button></div><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div id="plantaNovos"></div></div>
     <!-- 03/12 — o dono: "Pra não ficar essa instrução de toque no prédio… o estoquista vai ler 1 ou 2x e vai aprender a mexer.
          depois nao presta mais e acaba só ocupando área" e "tem ja o submenu de instruções. Qqer coisa coloca lá": a dica do
          🗺️ Mapa e a do ☰ Locais foram pras 📖 Instruções (Vale saber) -->
@@ -911,7 +911,7 @@
         <li><b>O mesmo produto em mais de um lugar:</b> lance em cada lugar. O total do galpão é a <b>soma</b> dos lugares — é ele que o admin compara com o Bling e aprova (✅ Aprovar contagem).</li>
         <li><b>Produto que não está em lugar nenhum:</b> lance <b>0</b> — fica como "contado zero".</li>
         <li><b>🛒 em pedidos</b> = unidades vendidas e ainda não despachadas: <b>atendido</b> (na fila do checkout, ainda não conferido — pode já ter saído da prateleira pra separação) e <b>aguardando</b> (pedido sem etiqueta ainda, parado na situação Aguardando do Bling).</li>
-        <li><b>No 🗺️ Mapa:</b> toque no prédio (ou no nome da rua) pra abrir; toque de novo pra fechar. <i class="cor" style="background:#3ddc84"></i>verde: tem coisa contada · <i class="cor" style="background:#FFD60A"></i>amarelo: o aberto / onde está o produto. No canto do mapa, <b>−</b> e <b>+</b> diminuem e aumentam; <b>⤢</b> mostra o galpão inteiro.</li>
+        <li><b>No 🗺️ Mapa:</b> toque no prédio (ou no nome da rua) pra abrir; toque de novo pra fechar. <i class="cor" style="background:#3ddc84"></i>verde: tem coisa contada — em <b>🥛 Copo d'água</b> o verde sobe até onde o prédio está cheio (as posições com estoque); em <b>🎨 Cores</b>: verde bastante espaço, amarelo metade, laranja quase cheio, vermelho cheio (e a área de defeito branca) · <i class="cor" style="background:#FFD60A"></i>amarelo: o aberto / onde está o produto (nas cores, o contorno azul). Parar em cima do prédio diz quantas posições têm estoque. No canto do mapa, <b>−</b> e <b>+</b> diminuem e aumentam; <b>⤢</b> mostra o galpão inteiro.</li>
         <li><b>No ☰ Locais:</b> toque no prédio, num lado ou na rua inteira — abre ali embaixo; toque de novo pra fechar. <i class="cor" style="background:#3ddc84"></i>verde: tem coisa contada.</li>
         <li><b>No desenho do prédio:</b> toque num <b>nível</b> pra ver só ele; num <b>apartamento</b> pra contar, adicionar ou mover; <b>Prédio inteiro</b> volta a mostrar tudo.</li>
         <li><b>Andar pelos prédios:</b> no card do prédio, <b>◀</b> e <b>▶</b> vão pro vizinho do mesmo lado da rua e <b>⇄</b> pro que fica em frente.</li>
@@ -955,7 +955,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -973,7 +973,7 @@ let escolhido = null;      /* produto escolhido pra lançar na posição aberta 
 /* ── 01/12 — o INVENTÁRIO: a planta em dados (GET /enderecos-planta), o que está contado (GET /localizacao-tudo, indexado
    por posição e por prédio), o prédio aberto (com o nível em foco), os prédios acesos (onde está o produto buscado, ou a
    rua tocada) e o produto da busca (pro De → Para dele) ── */
-const M = window.MapaGalpao, INV = window.InventarioGalpao;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, OC = OcupacaoMapa;   /* (11/12: a ocupação de cada prédio — ocupacao-mapa-galpao.js) */
 let planta = null, porCodigo = {}, indice = null, predioAberto = null, focoNivel = null, acesos = [], produtoAtual = null;
 /* a lista "o que tem no prédio" nasce RECOLHIDA (o dono, 01/12: "faz um botão pra expandir […] assim fica menos coisa
    aparecendo"). Abre no botão (ou tocando num nível) e fica como está enquanto a pessoa trabalha naquele prédio; abriu
@@ -2410,7 +2410,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'nivel') { const n = Number(bt.dataset.nivel); focoNivel = focoNivel === n ? null : n; if (focoNivel != null) { listaAberta = true; fecharPosicao(); } desenharPredio(); }
   else if (a === 'lista') { listaAberta = !listaAberta; if (listaAberta) fecharPosicao(); desenharPredio(); $('predio').querySelector('.pp-ver').focus({ preventScroll: true }); descerPraLista(); }   /* (fechada, a lista está escondida: não rola) */
   else if (a === 'abrir-predio') { const fora = !$('detalhe').contains(bt); if (fora) detalheEm(null); abrirPredio(bt.dataset.predio); if (fora) descerProPredio(); }
-  else if (a === 'zoom') zoomPlanta(bt.dataset.zoom);
+  else if (a === 'zoom') zoomPlanta(bt.dataset.zoom); else if (a === 'modo-ocup') OC.aplicar(document, bt.dataset.modoOcup, true);   /* (11/12: 🥛 copo × 🎨 cores, lembrado) */
   else if (a === 'mover-prod') abrirMoverProduto(Number(bt.dataset.l));
   else if (a === 'dona-produto') { const pr = $('produto'), p = pr.ambas && pr.ambas[Number(bt.dataset.r)]; if (p) ondeEsta(pr.consulta, p).then((r) => { if (r.ok) descerProProduto(); }); }   /* 05/12 */
   else if (a === 'salvar-mp') salvarMoverProduto(Number(bt.dataset.l));
@@ -2528,13 +2528,13 @@ function redesenharVista(){
   if (predioAberto) desenharPredio();
   else if (grupoAberto) desenharGrupo();
 }
-/* prédio com coisa contada = verde; o aberto, a rua tocada e onde está o produto buscado = amarelo */
+/* prédio com coisa contada = verde (11/12: quanto ele está cheio — o copo d'água ou as cores, ocupacao-mapa-galpao); o aberto, a rua tocada e onde está o produto buscado = amarelo (nas cores, o contorno azul) */
 function marcar(){
   const tem = (indice && indice.porPredio) || {};
   const acende = new Set(acesos.concat(predioAberto ? [predioAberto] : []));
   const pinta = (b) => {
     const c = b.dataset.predio;
-    b.classList.toggle('tem', !!tem[c]);
+    b.classList.toggle('tem', !!tem[c]); OC.pintar(b, porCodigo[c], indice, INV.posicoesDe);
     b.setAttribute('aria-pressed', String(acende.has(c)));
   };
   document.querySelectorAll('#planta .pl, #mapa .cel').forEach(pinta);
@@ -2713,7 +2713,7 @@ function ajustarPlanta(){
 }
 /* o zoom escolhido (null = o automático de sempre) — guardado no navegador, o mesmo da tela de 🏷️ Endereços */
 let zoomPl = null;
-try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }
+try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ } OC.aplicar(document, OC.lembrado());   /* (11/12: o modo da ocupação lembrado no aparelho) */
 /* 02/12 — a PINÇA no celular (dois dedos no mapa aumentam e diminuem, entre o "ver inteira" e o máximo do +): a peça é a
    do mapa (mapa-galpao.ligarPinca); o zoom escolhido fica guardado como o do − e do + */
 M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); },
