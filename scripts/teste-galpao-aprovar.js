@@ -171,7 +171,7 @@ function blingFalso() {
     const conta = (end, sku, qtd, o2) => {
       o2 = o2 || {};
       const r = est.definir(Object.assign({ endereco: end, sku, qtd, produto: o2.produto, quem: o2.quem || 'joao', agora: o2.agora == null ? relogio.t : o2.agora }, typeof o2.defeito === 'boolean' ? { defeito: o2.defeito } : {}));
-      if (r.ok && o2.ref !== undefined) est.referencia({ sku, id: r.referencia.id, bling: o2.ref, fila: o2.fila });
+      if (r.ok && o2.ref !== undefined) est.referencia({ sku, id: r.referencia.id, bling: o2.ref, fila: o2.fila, deposito: o2.dep });
       return r;
     };
     return { ctx, chama, B, relogio, fila, est, cache, ganchos, conta };
@@ -713,6 +713,64 @@ function blingFalso() {
       const d3 = JSON.parse(fs.readFileSync(path.join(tmp, 'defeito-zero', 'galpao-estoque.json'), 'utf8'));
       assert.deepStrictEqual([x.o.itens[0].ok, d3.refZero['ZD-1'].map((z) => [z.defeito, !!z.aprovado]), d3.refZero['ZD-2'].map((z) => [z.defeito, !!z.aprovado])], [true, [[true, false]], [[false, true]]], 'o aprovado no GERAL ganha a conta dele; o zero de defeito fica como estava'); }
     delete process.env[ENV]; }
+
+  /* ═══ B3 — 12/12 (revisão do Codex de 11/12): a foto da contagem guarda DE QUAL depósito do Bling é o saldo. O depósito da
+     empresa mudou (a env — a incorporação das empresas): a foto e a aprovação do outro depósito não valem mais (contra o Bling
+     deste, um a um, "reconte"); as de antes desta versão (sem o depósito) valem como sempre ═══ */
+  for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    const P = '/' + pasta, M = mundo(pasta, { dir: path.join(tmp, 'deposito-' + pasta) });
+    const arqEst = path.join(M.cache, 'galpao-estoque.json'), arqAp = () => path.join(M.cache, fs.readdirSync(M.cache).find((f) => /aprov/.test(f)));
+    M.B.add(501, 'DP-1'); M.B.add(502, 'DP-2'); M.B.add(503, 'DP-3'); M.B.add(504, 'DP-4'); M.B.add(505, 'DP-5');
+    Object.assign(M.B.saldo, { 501: 4, 502: 6, 503: 2, 504: 3, 505: 1 });
+    M.conta('A-01-01-01', 'DP-1', 5, { produto: { nome: 'Dp 1', id: 501 }, ref: 4, dep: '555' });
+    M.conta('A-01-01-02', 'DP-2', 6, { produto: { nome: 'Dp 2', id: 502 }, ref: 6, dep: '555' });
+    M.conta('A-01-01-03', 'DP-3', 3, { produto: { nome: 'Dp 3', id: 503 }, ref: 2 });   /* de antes desta versão: sem o depósito */
+    M.conta('A-01-01-04', 'DP-4', 3, { produto: { nome: 'Dp 4', id: 504 }, ref: 3 });
+    M.conta('A-01-01-05', 'DP-5', 2, { produto: { nome: 'Dp 5', id: 505 }, ref: 1, dep: '555' });
+    delete process.env[ENV];
+    let x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    const ver = (k) => x.o.produtos.concat(x.o.aprovados).find((p) => p.chave === k);
+    assert.deepStrictEqual([ver('DP-1').incerta, /depósito desta empresa não configurado/.test(ver('DP-1').bloqueio)], [null, true], pasta + ': sem o depósito configurado, bloqueado por isso (não "outro depósito")');
+    process.env[ENV] = '555';
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([ver('DP-1').base, ver('DP-1').delta, ver('DP-3').base, ver('DP-3').delta], ['contagem', 1, 'contagem', 1], pasta + ': no mesmo depósito a foto vale (a sem o depósito também)');
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DP-2', contado: 6, bling: 6, base: 'contagem' }, { chave: 'DP-4', contado: 3, bling: 3, base: 'contagem' }] });
+    assert.deepStrictEqual(x.o.itens.map((i) => i.ok), [true, true]);
+    let d = JSON.parse(fs.readFileSync(arqEst, 'utf8')), ap = JSON.parse(fs.readFileSync(arqAp(), 'utf8'));
+    assert.deepStrictEqual([d.itens['A-01-01-01']['DP-1'].ref.deposito, d.itens['A-01-01-02']['DP-2'].ref.deposito, d.itens['A-01-01-02']['DP-2'].ref.aprovado, 'deposito' in d.itens['A-01-01-03']['DP-3'].ref, ap.aprovacoes['DP-2'].map((u) => u.deposito)],
+      ['555', '555', true, false, ['555']], pasta + ': a foto, a referência aprovada e o registro guardam o depósito');
+    /* o DP-4 como se tivesse sido aprovado antes desta versão: nem o registro nem a referência dizem o depósito */
+    delete d.itens['A-01-01-04']['DP-4'].ref.deposito; fs.writeFileSync(arqEst, JSON.stringify(d));
+    ap.aprovacoes['DP-4'].forEach((u) => { delete u.deposito; }); fs.writeFileSync(arqAp(), JSON.stringify(ap));
+    /* o DP-5 lançado no 556 sem resposta do Bling; o depósito muda de novo antes de resolver */
+    process.env[ENV] = '556';
+    M.B.escrita = () => ({ ok: false, status: 0 });
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DP-5', contado: 2, bling: 1, base: 'agora', um_a_um: true }] });
+    assert.strictEqual(x.o.itens[0].ambiguo, true);
+    M.B.escrita = null;
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([ver('DP-1').base, ver('DP-1').bling_contagem, ver('DP-1').incerta], ['agora', null, 'o saldo da contagem é de outro depósito do Bling (555; o desta empresa agora é 556) — reconte — A-01-01-01'], pasta + ': a foto de outro depósito não vale');
+    assert.deepStrictEqual([x.o.aprovados.map((a) => a.chave), ver('DP-2').estado, ver('DP-2').base], [['DP-4'], 'pendente', 'agora'], pasta + ': o aprovado no outro depósito volta a pendente, contra o Bling deste; o de antes desta versão fica aprovado');
+    assert.deepStrictEqual([ver('DP-3').base, ver('DP-3').delta], ['contagem', 1], pasta + ': a foto de antes desta versão (sem o depósito) vale como sempre');
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DP-1', contado: 5, bling: 4, base: 'contagem' }] });
+    assert.ok(/^a diferença deste produto não é mais contra o Bling da hora da contagem \(o saldo da contagem é de outro depósito do Bling \(555;/.test(x.o.itens[0].erro), pasta + ': com a base da foto de outro depósito, recusa: ' + x.o.itens[0].erro);
+    const n0 = M.B.lancados.length;
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'DP-1', contado: 5, bling: 4, base: 'agora', um_a_um: true }] });
+    assert.deepStrictEqual([x.o.itens[0].ok, M.B.lancados.slice(n0).map((l) => [l.corpo.deposito.id, l.corpo.operacao, l.corpo.quantidade])], [true, [[556, 'E', 1]]], pasta + ': um a um, contra o Bling de agora, NESTE depósito');
+    /* o DP-5 entrou — no 556, onde foi lançado: com o depósito já no 557, a referência é do 556 e não vale aqui */
+    process.env[ENV] = '557';
+    x = await M.chama('POST', P + '/galpao-aprovar-resolver', 'adm', { chave: 'DP-5', entrou: true });
+    assert.deepStrictEqual(x.o, { ok: true });
+    d = JSON.parse(fs.readFileSync(arqEst, 'utf8'));
+    assert.deepStrictEqual([d.itens['A-01-01-05']['DP-5'].ref.deposito, d.itens['A-01-01-05']['DP-5'].ref.aprovado], ['556', true], pasta + ': o que entrou fica com o depósito em que foi lançado');
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([ver('DP-5').estado, ver('DP-5').base], ['pendente', 'agora'], pasta + ': e no 557 não vale');
+    /* recontou no depósito de agora: a foto vale de novo */
+    M.conta('A-01-01-02', 'DP-2', 7, { ref: 6, dep: '557' });
+    x = await M.chama('GET', P + '/galpao-aprovar-lista');
+    assert.deepStrictEqual([ver('DP-2').base, ver('DP-2').delta], ['contagem', 1], pasta + ': recontado no depósito de agora, a foto vale');
+  }
+  delete process.env[ENV];
 
   /* ═══ C ═══ */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');

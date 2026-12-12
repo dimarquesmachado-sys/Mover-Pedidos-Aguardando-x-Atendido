@@ -109,8 +109,8 @@
   {
    "nome": "d15 aprovado acerta a referência da área de defeito",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "fixarReferencias(chave, p.total, agora(), doGeral)",
-   "para": "fixarReferencias(chave, p.total, agora())",
+   "de": "fixarReferencias(chave, p.total, agora(), doGeral, dep)",
+   "para": "fixarReferencias(chave, p.total, agora(), undefined, dep)",
    "testes": [
     "scripts/teste-galpao-aprovar.js"
    ]

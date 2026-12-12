@@ -160,6 +160,16 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     e.mover({ de: 'D-01-01-01', para: 'D-01-02-01', sku: 'r2', qtd: 1, agora: T0 + 11 });
     assert.deepStrictEqual(e.referencia({ sku: 'r2', id: pend, bling: 8 }).achou, 2);
     assert.deepStrictEqual(refs('R2').map((r) => [r.endereco, r.bling]), [['D-01-01-01', 8], ['D-01-02-01', 8]]);
+    /* (12/12, revisão do Codex de 11/12) a foto guarda DE QUAL depósito do Bling é o saldo (sem saldo, não); o mesmo saldo de
+       OUTRO depósito não junta no mover (misto); o aprovado guarda o depósito em que foi lançado */
+    { const c1 = e.definir({ endereco: 'F-01-01-01', sku: 'r5', qtd: 2, agora: T0 + 12 }).referencia.id; e.referencia({ sku: 'r5', id: c1, bling: 3, deposito: '555' });
+      const c2 = e.definir({ endereco: 'F-01-02-01', sku: 'r5', qtd: 1, agora: T0 + 13 }).referencia.id; e.referencia({ sku: 'r5', id: c2, bling: 3, deposito: '556' });
+      const c3 = e.definir({ endereco: 'F-01-03-01', sku: 'r5', qtd: 1, agora: T0 + 14 }).referencia.id; e.referencia({ sku: 'r5', id: c3, bling: null, erro: 'HTTP 503', deposito: '555' });
+      assert.deepStrictEqual(refs('R5').map((r) => [r.endereco, r.bling, r.deposito]), [['F-01-01-01', 3, '555'], ['F-01-02-01', 3, '556'], ['F-01-03-01', null, undefined]], 'o depósito da foto (sem o saldo, sem o depósito)');
+      e.mover({ de: 'F-01-02-01', para: 'F-01-01-01', sku: 'r5', agora: T0 + 15 });
+      assert.deepStrictEqual(refs('R5').filter((r) => r.endereco === 'F-01-01-01').map((r) => [r.misto, r.bling]), [[true, null]], 'o mesmo saldo de OUTRO depósito não junta: misto');
+      assert.deepStrictEqual(e.fixarReferencias('R5', 3, T0 + 16, null, '556'), { ok: true });
+      assert.deepStrictEqual(refs('R5').map((r) => [r.bling, r.aprovado, r.deposito]), [[3, true, '556'], [3, true, '556']], 'o aprovado guarda o depósito em que foi lançado'); }
     /* aprovado: todas viram o número aprovado; os "não está aqui" somem */
     assert.deepStrictEqual(e.fixarReferencias('R1', 6, T0 + 20), { ok: true });
     assert.deepStrictEqual(sem(refs('R1')).map((r) => [r.endereco, r.bling, r.aprovado, r.em]), [['A-01-01-01', 6, true, new Date(T0 + 20).toISOString()], ['A-01-01-02', 6, true, new Date(T0 + 20).toISOString()], ['B-01-01-01', 6, true, new Date(T0 + 20).toISOString()]]);
@@ -819,7 +829,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     process.env[ENV] = '555';
     M.relogio.t += 1000;
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
-    assert.deepStrictEqual(ref('foto-1', 'A-01-01-01'), { endereco: 'A-01-01-01', em: new Date(M.relogio.t).toISOString(), bling: 7, fila: { atendido: 2, aguardando: 0, incompleto: false } }, 'o saldo do depósito e a fila DAQUELA hora');
+    assert.deepStrictEqual(ref('foto-1', 'A-01-01-01'), { endereco: 'A-01-01-01', em: new Date(M.relogio.t).toISOString(), bling: 7, fila: { atendido: 2, aguardando: 0, incompleto: false }, deposito: '555' }, 'o saldo do depósito (e qual — 12/12) e a fila DAQUELA hora');
     assert.deepStrictEqual(saldos(), ['/estoques/saldos/555?idsProdutos[]=41'], 'com o id guardado: 1 chamada');
     /* (06/12) o que a 📦 separação pela posição já tirou pro pedido que ainda está na fila: a foto leva só o atendido que ainda
        pode estar na PRATELEIRA (a peça tirada pela lista é contagem nova — com o pedido dela na fila, o produto ficava "com

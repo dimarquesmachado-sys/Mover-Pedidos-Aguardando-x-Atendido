@@ -386,8 +386,8 @@
   {
    "nome": "e6 mover junta saldos diferentes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": " && Number(dest.bling) === Number(orig.bling)) {",
-   "para": ") {"
+   "de": " && Number(dest.bling) === Number(orig.bling) && String(dest.deposito || '') === String(orig.deposito || '')) {",
+   "para": " && String(dest.deposito || '') === String(orig.deposito || '')) {"
   },
   {
    "nome": "e7 aprovado mantém os não está aqui",
