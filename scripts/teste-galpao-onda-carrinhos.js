@@ -8,7 +8,8 @@
      B  a onda (lib/galpao-separacao › criarOnda): uma lista por carrinho livre (o em uso aqui e o da vizinha ficam de fora); os das
         mesmas ruas juntos; o volumoso no de volumosos, o que não cabe em nenhum fora do carrinho (e o volumoso sem o de volumosos
         livre espera); as ruas do carrinho; o produto quebrado não decide a rua; o que volta no primeiro carrinho que o aceita (o
-        que recusou tenta de novo depois); as mensagens; a contagem que não lê e a planta que não lê (nada gravado);
+        que recusou tenta de novo depois); as mensagens; a contagem que não lê e a planta que não lê (nada gravado); (12/12, Codex
+        11/12) a conta refeita depois de cada lista — quem espera vai no mesmo clique pro carrinho que agora serve;
      C  a rota (/separar-onda): o cadastro, a vizinha, o desligado, as listas leves;
      D  a tela (separar.html): o botão e o que ela diz da onda. */
 const assert = require('assert');
@@ -231,6 +232,52 @@ const resumo = (r) => r.listas.map((l) => l.carrinho.numero + ':' + ids(l).join(
   m = montar('b10d', { estoque: (e) => Object.assign({}, e, { contagensDeVarios: () => ({ ok: false, erro: 'não consegui ler a contagem do galpão' }) }) });
   m.pos('A-01-01-01', 'A1', 20);
   assert.deepStrictEqual([onda(m, [ped('a', [it('A1', 1)])], [car(1, 3)]), fs.existsSync(m.arq)], [{ ok: false, erro: 'não consegui ler a contagem do galpão' }, false]);
+
+  /* (Codex, revisão de 11/12 — "aproveitamento das ondas": "Um carrinho reservou a última peça disponível em uma rua. Havia saldo em
+     outra rua e um segundo carrinho livre capaz de atendê-la, mas ele só foi usado no clique seguinte") a conta refeita depois de cada
+     lista: o X tem 1 na A e 5 na J; o 1 (só A) leva o pedido 1 e a última da A — o 2 vai, no MESMO clique, pro de volumosos */
+  const filaR = () => [ped('1', [it('X', 1)]), ped('2', [it('X', 1)])];
+  const montarR = (nome, opc) => { const mm = montar(nome, opc); mm.pos('A-01-01-01', 'X', 1); mm.pos('J-01-01-01', 'X', 5); return mm; };
+  m = montarR('b11');
+  r = ok(onda(m, filaR(), [car(1, 2, { ruas: ['A'] }), car(5, 2, { volumosos: true })]));
+  assert.deepStrictEqual([resumo(r), r.volumosos, r.fora, r.esperam], [['1:1', '5:2'], [5], null, 0], 'o 2 no de volumosos, no mesmo clique');
+  /* sem o de volumosos no cadastro: o 2 não serve pra carrinho nenhum agora — fora do carrinho, no mesmo clique */
+  m = montarR('b11b');
+  r = ok(onda(m, filaR(), [car(1, 2, { ruas: ['A'] })]));
+  assert.deepStrictEqual([resumo(r), ids(r.fora), r.esperam], [['1:1'], ['2'], 0]);
+  /* o de volumosos ocupado: o 2 espera por ele (como o volumoso de sempre), não vai fora do carrinho */
+  m = montarR('b11c');
+  m.pos('C-01-01-01', 'C1', 5);
+  ok(m.s.criarLista({ pedidos: [ped('x', [it('C1', 1)])], carrinho: { numero: 5, caixas: 1 }, quem: 'bia', agora: agora() }));
+  r = ok(onda(m, filaR(), [car(1, 2, { ruas: ['A'] }), car(5, 2, { volumosos: true })]));
+  assert.deepStrictEqual([resumo(r), r.fora, r.esperam], [['1:1'], null, 1]);
+  /* depois da lista FORA DO CARRINHO também: o que volta (o V, o Z só na A) nenhum carrinho leva; a lista fora leva ele e o F (o Q só
+     na D) — e o F tira o Y da J (a que tem menos); o Y1 servia pro 1 (só J) por aquela peça: vai, no mesmo clique, pro de volumosos (só C) */
+  m = montar('b11d');
+  m.pos('A-01-01-01', 'Z', 20); m.pos('D-01-01-01', 'Q', 20); m.pos('J-01-01-01', 'Y', 1); m.pos('C-01-01-01', 'Y', 5);
+  const Lr = ok(m.s.criarLista({ pedidos: [ped('v', [it('Z', 1)])], quem: 'ana', agora: agora() })).lista;
+  ok(m.s.encerrar({ id: Lr.id, quem: 'ana', agora: agora() }));
+  r = ok(onda(m, [ped('f', [it('Q', 1), it('Y', 1)]), ped('y1', [it('Y', 1)])], [car(1, 2, { ruas: ['J'] }), car(5, 2, { ruas: ['C'], volumosos: true })], { pendentes: ['v', 'f', 'y1'] }));
+  assert.deepStrictEqual([resumo(r), ids(r.fora).sort(), r.fora.linhas.find((ln) => ln.sku === 'Y').pegar.map((p) => p.endereco), r.esperam], [['5:y1'], ['f', 'v'], ['J-01-01-01'], 0]);
+  /* as RUAS de cada pedido também são as de agora: depois do 1 (só A, 1 lugar) levar a última X da A, o X2 só tem o que pegar na J —
+     o 2 (todas as ruas, 3 lugares), depois do Z (C) e do X2, leva o da J (nenhuma rua nova), não o da A */
+  m = montarR('b11g');
+  m.pos('C-01-01-01', 'Z', 5); m.pos('A-02-01-01', 'A2', 5); m.pos('J-02-01-01', 'J2', 5);
+  r = ok(onda(m, [ped('p1', [it('X', 1)]), ped('pz', [it('Z', 1)]), ped('px2', [it('X', 1)]), ped('pa2', [it('A2', 1)]), ped('pj', [it('J2', 1)])], [car(1, 1, { ruas: ['A'] }), car(2, 3)]));
+  assert.deepStrictEqual([r.listas.map((l) => l.carrinho.numero + ':' + ids(l).sort().join(',')), r.esperam], [['1:p1', '2:pj,px2,pz'], 1]);
+  /* as listas que não se leem depois de uma lista da onda (e a planta que não lê ali): a de antes fica, e a resposta diz o erro */
+  for (const [nome, quebrar, erro] of [
+    ['b11e', 'ler', 'não consegui ler as listas de separação depois de criar uma lista da onda — as já criadas ficaram; crie a onda de novo pro resto'],
+    ['b11f', 'planta', 'a planta do galpão não pôde ser lida — sem saber o que é área de defeito, a onda não sai; chame o suporte']]) {
+    let quebrou = false;
+    m = montarR(nome, { ehDefeito: () => { if (quebrou && quebrar === 'planta') throw new Error('planta'); return false; } });
+    const rs = fs.readFileSync, rn = fs.renameSync, arq = m.arq;
+    fs.renameSync = function (de, para) { const x = rn.apply(fs, arguments); if (para === arq) quebrou = true; return x; };
+    fs.readFileSync = function (p) { if (quebrou && quebrar === 'ler' && p === arq) throw new Error('disco'); return rs.apply(fs, arguments); };
+    try { r = ok(onda(m, filaR(), [car(1, 2, { ruas: ['A'] }), car(5, 2, { volumosos: true })])); } finally { fs.readFileSync = rs; fs.renameSync = rn; }
+    assert.deepStrictEqual([resumo(r), r.esperam, r.erro], [['1:1'], 1, erro], nome);
+    assert.deepStrictEqual(Object.values(JSON.parse(fs.readFileSync(arq, 'utf8')).listas).map((l) => l.carrinho && l.carrinho.numero), [1], nome + ': a lista de antes ficou gravada');
+  }
 
   /* a contagem que não lê e a planta que não lê: a onda não sai, nada gravado */
   m = montar('b7', { estoque: (e) => Object.assign({}, e, { ondeEstao: () => ({ ok: false, erro: 'não consegui ler a contagem do galpão' }) }) });

@@ -148,6 +148,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     marcada (último caso). O que volta (o que faltou das encerradas, a diferença de quem mudou depois da lista — medidos pela
     medida de hoje) vai no primeiro carrinho que o aceita, os comuns primeiro; nenhum livre o levou, vai na lista fora do
     carrinho. O resto espera a próxima onda, e a tela diz quantos.
+  - (12/12, Codex — revisão de 11/12, "aproveitamento das ondas") **a conta refeita depois de cada lista**: "Um carrinho reservou a
+    última peça disponível em uma rua. Havia saldo em outra rua e um segundo carrinho livre capaz de atendê-la, mas ele só foi usado no
+    clique seguinte". A classe (comum, volumoso, fora) e as ruas de cada pedido eram contadas uma vez, antes da 1ª lista: o pedido que
+    só servia pros comuns pela peça que a lista de antes levou ficava esperando um comum. Agora, a cada lista da onda (a do carrinho e
+    a fora do carrinho), o que ela reservou sai do livre e quem ainda espera é contado de novo — ele vai pro de volumosos (ou fora do
+    carrinho) no mesmo clique, como iria no seguinte. As listas que não se leem depois de uma lista: as já criadas ficam, e a resposta
+    diz. (galpao-separacao › criarOnda: avaliar, reavaliar.)
   - (11/12, Codex — revisão de 11/12, item 4) **a caixa do carrinho só volta depois do checkout**. O dono: "só liberar qdo terminar
     tudo"; "se o funcionario quiser ir pegar mais uns 5 pedidos, mesmo q tenha coisa no carrinho, ele desbloqueia, e o wms trava
     aquelas posições de endereco no carrinho, designando outras pra outros pedidos"; "checkout é qdo livra o endereco" (o
