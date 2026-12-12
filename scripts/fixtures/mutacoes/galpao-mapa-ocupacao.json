@@ -45,14 +45,14 @@
   {
    "nome": "a água não sobe",
    "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
-   "de": "b.style.setProperty('--ocup', o.pct + '%');",
+   "de": "b.style.setProperty('--ocup', o ? o.pct + '%' : '');",
    "para": "void 0;"
   },
   {
    "nome": "as faixas se acumulam",
    "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
-   "de": "b.classList.toggle('oc' + f, f === o.faixa);",
-   "para": "if (f === o.faixa) b.classList.toggle('oc' + f, true);"
+   "de": "b.classList.toggle('oc' + f, !!o && f === o.faixa);",
+   "para": "if (o && f === o.faixa) b.classList.toggle('oc' + f, true);"
   },
   {
    "nome": "o título repete a ocupação",
@@ -69,8 +69,8 @@
   {
    "nome": "o título não diz quantas",
    "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
-   "de": "    if (p && o.total) b.title = ",
-   "para": "    if (false) b.title = "
+   "de": "b.title = o && p && o.total ? ",
+   "para": "b.title = false ? "
   },
   {
    "nome": "as cores só na planta",
@@ -111,7 +111,7 @@
   {
    "nome": "a tela não pinta a ocupação",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " OC.pintar(b, porCodigo[c], indice, INV.posicoesDe);",
+   "de": " OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe);",
    "para": ""
   },
   {
@@ -125,6 +125,36 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": " OC.aplicar(document, OC.lembrado());",
    "para": ""
+  },
+  {
+   "nome": "sem o índice vira vazio (Codex #1254)",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "    if (!indice || !indice.porEnd) return null;\n    var l = p ? posicoesDe(p) : [], porEnd = indice.porEnd, com = 0;",
+   "para": "    var l = p ? posicoesDe(p) : [], porEnd = (indice && indice.porEnd) || {}, com = 0;"
+  },
+  {
+   "nome": "sem o índice a água fica em 0% (Codex #1254)",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "o ? o.pct + '%' : ''",
+   "para": "o ? o.pct + '%' : '0%'"
+  },
+  {
+   "nome": "a seleção nas cores some na lista (Codex #1254)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " #mapa.ocup-cores .cel[aria-pressed=\"true\"],#mapa.ocup-cores .cel.tem[aria-pressed=\"true\"]{background:#5bd1ff;border-color:#5bd1ff;color:#06222e;box-shadow:none}",
+   "para": ""
+  },
+  {
+   "nome": "a seleção nas cores some nos acrescentados (Codex #1254)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " #plantaNovos.ocup-cores .pl-novo[aria-pressed=\"true\"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;box-shadow:0 0 0 2px rgba(91,209,255,.45),0 0 16px rgba(91,209,255,.9)}",
+   "para": ""
+  },
+  {
+   "nome": "sem a vizinha, a ocupação pela metade vale",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe);",
+   "para": "OC.pintar(b, porCodigo[c], indice, INV.posicoesDe);"
   }
  ]
 }

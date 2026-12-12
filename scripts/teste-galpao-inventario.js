@@ -905,7 +905,19 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual([['planta', 'mapa', 'plantaNovos'].map((id) => t.el(id).classes.has('ocup-cores')), t.el('ocup-cores').attrs['aria-pressed'], t.el('ocup-copo').attrs['aria-pressed'], t.guardado.galpao_mapa_ocupacao, t.el('ocupLegenda').innerHTML.includes('</i>defeito</span>')],
       [[true, true, true], 'true', 'false', 'cores', true], '🎨 Cores: na planta, no ☰ Mapa e nos acrescentados; lembrado');
     const t2 = montar({ guardado: { localizacao_modo: 'planta', galpao_mapa_ocupacao: 'cores' } }); await folga();
-    assert.deepStrictEqual([t2.el('planta').classes.has('ocup-cores'), t2.el('ocup-cores').attrs['aria-pressed']], [true, 'true'], 'aberto de novo: as cores'); }
+    assert.deepStrictEqual([t2.el('planta').classes.has('ocup-cores'), t2.el('ocup-cores').attrs['aria-pressed']], [true, 'true'], 'aberto de novo: as cores');
+    /* (Codex #1254) o estoque contado que não carregou: a planta não diz "0 posições com estoque" — não se sabe */
+    const t3 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-tudo': () => ({ _st: 500, ok: false, erro: 'o servidor caiu' }) } }); await folga();
+    const a3 = t3.plBotoes.find((b) => b.dataset.predio === 'A-02');
+    assert.deepStrictEqual([a3.title, a3.style['--ocup'], [...a3.classes].filter((k) => /^oc\d$/.test(k))], ['A-02: 6 níveis × 2 apartamentos', '', []], 'não carregou: sem a ocupação (nem "vazio")');
+    /* e sem o estoque da OUTRA empresa do galpão (o aviso diz que o mapa está só com o desta): a ocupação também não se sabe — o verde de "tem" fica */
+    const t4 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-tudo': () => ({ ok: true, produtos: PRODUTOS, vizinha: { id: 'good', nome: 'GOOD', erro: 'caiu' } }) } }); await folga();
+    const a4 = t4.plBotoes.find((b) => b.dataset.predio === 'A-02');
+    assert.deepStrictEqual([a4.classes.has('tem'), a4.title, a4.style['--ocup']], [true, 'A-02: 6 níveis × 2 apartamentos', ''], 'sem a vizinha: tem coisa (verde), mas quanto está cheio não se sabe');
+    /* (Codex #1254) no 🎨 Cores, o aberto / o produto buscado continua à vista no ☰ Mapa e nos acrescentados (o azul passa por cima das cores) */
+    assert.ok(HTML.includes(' #mapa.ocup-cores .cel[aria-pressed="true"],#mapa.ocup-cores .cel.tem[aria-pressed="true"]{background:#5bd1ff;border-color:#5bd1ff;color:#06222e;box-shadow:none}') &&
+      HTML.includes(' #plantaNovos.ocup-cores .pl-novo[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;') &&
+      HTML.indexOf('#mapa.ocup-cores .cel.tem[aria-pressed="true"]') > HTML.indexOf('#mapa.ocup-cores .cel.tem.oc4'), 'a seleção vem depois das cores (e com o #mapa / #plantaNovos, passa por cima)'); }
   /* a faixa do zoom anda com a planta (dentro da rolagem, parada quando rola de lado) e a lista de Escolher/destino começa do 01 */
   assert.ok(/<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" data-acao="zoom" data-zoom="(?:menos|mais|inteira)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) &&
     HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões do zoom, dentro da rolagem');

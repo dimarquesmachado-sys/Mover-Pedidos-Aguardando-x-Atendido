@@ -23,7 +23,8 @@ assert.strictEqual(pos.length, 12, 'A-02: 6 níveis × 2');
 assert.deepStrictEqual(OC.ocupacao(A02, indice(['A-02-01-01', 'A-02-03-02', 'A-02-09-01', 'B-01-01-01'], ['A-02-06-01']), INV.posicoesDe), { com: 2, total: 12, pct: 17, faixa: 1 },
   'só as posições da planta com quantidade: a de 0, a fora da planta e a de outro prédio não contam');
 assert.deepStrictEqual(OC.ocupacao(A02, indice(pos), INV.posicoesDe), { com: 12, total: 12, pct: 100, faixa: 4 }, 'cheio');
-assert.deepStrictEqual([OC.ocupacao(A02, null, INV.posicoesDe), OC.ocupacao(null, indice(pos), INV.posicoesDe)], [{ com: 0, total: 12, pct: 0, faixa: 0 }, { com: 0, total: 0, pct: 0, faixa: 0 }], 'sem o índice / sem o prédio: vazio');
+assert.deepStrictEqual([OC.ocupacao(A02, null, INV.posicoesDe), OC.ocupacao(A02, {}, INV.posicoesDe), OC.ocupacao(null, indice(pos), INV.posicoesDe)], [null, null, { com: 0, total: 0, pct: 0, faixa: 0 }],
+  'sem o índice (não chegou, não carregou): NÃO SE SABE — nunca "vazio" (Codex #1254); sem o prédio: nada');
 { const grande = { codigo: 'Z-01', niveis: 50, aptos: 6, tipo: 'palete' };
   assert.deepStrictEqual(OC.ocupacao(grande, indice(['Z-01-01-01']), INV.posicoesDe), { com: 1, total: 300, pct: 1, faixa: 1 }, 'uma posição em 300 (0,3%): aparece um fio (1%)'); }
 /* o nível em chapa: um lugar só (inventario-galpao › aptosNoNivel) */
@@ -50,6 +51,10 @@ class Bt {
   assert.strictEqual(s.title, '📦 12 de 12 posições com estoque (100% · cheio)', 'sem título antes: só o de agora, uma vez');
   const fora = new Bt('fora'); OC.pintar(fora, null, indice(pos), INV.posicoesDe);
   assert.deepStrictEqual([fora.style['--ocup'], [...fora.cls].sort(), fora.title], ['0%', ['oc0', 'pl', 'tem'], 'fora'], 'o prédio que não está na planta: vazio, título como estava');
+  /* (Codex #1254) o estoque contado que não carregou: o botão pintado antes volta a "não se sabe" — sem a água, sem a faixa, sem o "📦 …" */
+  const u = new Bt('A-02: 6 níveis'); OC.pintar(u, A02, indice(pos.slice(0, 6)), INV.posicoesDe);
+  assert.ok(u.title.includes('📦 6 de 12') && u.cls.has('oc2'));
+  assert.deepStrictEqual([OC.pintar(u, A02, null, INV.posicoesDe), u.style['--ocup'], [...u.cls].sort(), u.title], [null, '', ['pl', 'tem'], 'A-02: 6 níveis'], 'sem o índice: não diz vazio nem cheio');
   assert.strictEqual(OC.pintar(null, A02, null, INV.posicoesDe), null); }
 
 /* ═══ C ═══ o modo */
