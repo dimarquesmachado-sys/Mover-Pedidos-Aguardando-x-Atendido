@@ -149,6 +149,7 @@
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   button:disabled{opacity:.5;cursor:default}
   .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  .msg.alerta{flex:1 1 100%;color:var(--texto);border:1.5px solid var(--girassol);background:var(--girassol-fraco);border-radius:10px;padding:10px 12px;margin-bottom:8px}   /* (item 5: a remessa em dúvida — saíram na Zebra?) */
   /* 11/12 (v150) — a confirmação do 🗑️ apagar (o dono: "um pop up no mesmo layout e cor do WMS, pra confirmar o apagar"):
      um quadro no meio da tela, com o fundo escurecido; o botão de apagar em vermelho, o Cancelar com o foco */
   .conf-fundo{position:fixed;inset:0;z-index:90;background:rgba(5,8,18,.72);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -667,7 +668,9 @@ async function previa(){
    já foram pra Zebra — se um pedaço depois falha, quem chamou sabe quais saíram */
 async function imprimirLista(itens, tamanho, onde, aoEnviar){
   let lote = [], bytes = 0, feitas = 0;
-  const enviar = async () => { if (!lote.length) return; await imprimirZPL(lote.join('\n'), tamanho); feitas += lote.length; lote = []; bytes = 0; if (aoEnviar) aoEnviar(feitas); msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
+  const enviar = async () => { if (!lote.length) return;
+    try { await imprimirZPL(lote.join('\n'), tamanho); } catch (e) { if (e && !e.naoEnviou) e.incertas = lote.length; throw e; }   /* (item 5: as do pedaço que falhou no qz.print podem ter saído) */
+    feitas += lote.length; lote = []; bytes = 0; if (aoEnviar) aoEnviar(feitas); msg(onde, 'imprimindo… ' + feitas + ' de ' + itens.length); };
   for (const it of itens) {
     const c = canvasDe(it, tamanho);
     const z = E.zplDoCanvas(c.getContext('2d', { willReadFrequently: true }), tamanho);
@@ -1423,10 +1426,12 @@ async function escolherImpressoraPequena(){
 }
 /* `fixa` = a impressora já escolhida por quem chama (a primeira impressão confere as duas no começo e não troca no meio) */
 async function imprimirZPL(zpl, tamanho, fixa){
-  if (typeof zpl !== 'string' || zpl.indexOf('^XA') < 0) throw new Error('a etiqueta não saiu em ZPL');
-  await conectarQZ();
-  const printer = fixa || await getImpressora(tamanho);
-  if (!printer) throw new Error('nenhuma impressora encontrada no QZ');
+  /* (11/12, item 5) o erro ANTES do qz.print diz que nada foi pra Zebra (`naoEnviou`); o do qz.print, não — pode ter saído */
+  const antes = (e) => Object.assign(e && typeof e === 'object' ? e : new Error(String(e)), { naoEnviou: true });
+  if (typeof zpl !== 'string' || zpl.indexOf('^XA') < 0) throw antes(new Error('a etiqueta não saiu em ZPL'));
+  let printer;
+  try { await conectarQZ(); printer = fixa || await getImpressora(tamanho); } catch (e) { throw antes(e); }
+  if (!printer) throw antes(new Error('nenhuma impressora encontrada no QZ'));
   await qz.print(qz.configs.create(printer), [{ type: 'raw', format: 'command', flavor: 'plain', data: zpl }]);
 }
 
@@ -1549,7 +1554,12 @@ async function cxmImprimir(n, bt){
    PEGA as etiquetas no servidor (Codex #1225: duas abas com o sozinho mandavam a mesma duas vezes) — a pega por outra aba fica de fora
    (⏳) por uns minutos; não imprimiu, solta. A que JÁ FOI pra Zebra nunca volta pra Zebra (Codex #1225: a fila grande vai em pedaços;
    o 2º falhando, as do 1º já tinham saído): a Zebra parou no meio → a baixa das que saíram e solta só as outras; a baixa falhou →
-   esta tela guarda quais (filaSemBaixa) e dá a baixa ANTES de pegar de novo */
+   esta tela guarda quais (filaSemBaixa) e dá a baixa ANTES de pegar de novo.
+   11/12 (Codex, revisão de 11/12, item 5 — a etiqueta impressa em dobro): a remessa é MARCADA no servidor antes da Zebra
+   (/enderecos-lpn-enviando) — a marcada não sai pra ninguém de novo sozinha (a tela que fechou sem a baixa, o qz.print que falhou
+   depois de mandar). A Zebra que recusou ANTES de mandar (o QZ fora, sem impressora — `naoEnviou`): voltam pra fila na hora. A
+   que falhou no qz.print (pode ter saído) fica em dúvida: a tela pergunta "saíram na Zebra?" — Saíram, a baixa; Não saíram, voltam
+   pra fila (/enderecos-lpn-incerta). O "Imprimir sozinho" não manda as em dúvida */
 let filaCxm = [], imprimindoFila = false, filaFalhouEm = 0, filaSemBaixa = [];
 const FILA_AUTO = 'cxm_fila_auto', FILA_ESPERA_MS = 60000, ABA = 'aba-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const pegaPorOutra = (x) => !!(x.pego && x.pego.aba !== ABA && Date.parse(x.pego.ate) > Date.now());
@@ -1559,21 +1569,41 @@ async function carregarFila(){
   try { const j = await api('/enderecos-lpn-fila'); filaCxm = j.itens || []; }
   catch (e) { msg('msgFila', '⚠️ ' + e.message, 'erro'); return; }
   $('cxmFilaN').textContent = filaCxm.length ? '(' + filaCxm.length + ')' : '';
-  $('cxmFila').innerHTML = filaCxm.length ? filaCxm.map((x) => '<div class="carrinho"><div class="car-dados"><span><b>🔖 ' + esc(x.codigo) + '</b> · ' + esc(x.sku || '?') +
+  const incertas = filaIncertasAgora();
+  $('cxmFila').innerHTML = (incertas.length ? '<div class="msg alerta">⚠️ <b>' + incertas.length + (incertas.length === 1 ? ' etiqueta foi' : ' etiquetas foram') + ' pra Zebra sem a confirmação</b> (' +
+    esc(incertas.map((x) => x.codigo).join(', ')) + ') — saíram na Zebra? <span class="acoes"><button onclick="filaIncertas(true)">✅ Saíram</button><button onclick="filaIncertas(false)">🖨️ Não saíram — imprimir de novo</button></span></div>' : '') +
+    (filaCxm.length ? filaCxm.map((x) => '<div class="carrinho"><div class="car-dados"><span><b>🔖 ' + esc(x.codigo) + '</b> · ' + esc(x.sku || '?') +
     (x.pecas ? ' · ' + x.pecas + '&nbsp;peças' : '') + (x.medida ? ' · <span style="white-space:nowrap">' + esc(textoMedida(x.medida)) + '</span>' : '') + '</span><small class="car-info">' +
     esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR') : '') + (pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela' + (x.pego.quem ? ' (' + x.pego.quem + ')' : '') : '')) + '</small></div></div>').join('')
-    : '<div class="msg">Nenhuma etiqueta esperando — as caixas cadastradas no 📍 Mapeamento aparecem aqui.</div>';
-  const livres = filaCxm.filter((x) => !pegaPorOutra(x)).length;
+    : '<div class="msg">Nenhuma etiqueta esperando — as caixas cadastradas no 📍 Mapeamento aparecem aqui.</div>');
+  const livres = filaCxm.filter((x) => !pegaPorOutra(x) && !x.envio).length;   /* (item 5: a em dúvida não sai sozinha) */
   $('btFilaImp').disabled = !livres || imprimindoFila;
   if (livres && $('fFilaAuto').checked && !imprimindoFila && Date.now() - filaFalhouEm >= FILA_ESPERA_MS) await filaImprimir(null);
+}
+/* (item 5) as em dúvida: numa remessa sem a baixa — fora a que esta tela está mandando agora, a que ela sabe que saiu (filaSemBaixa) e a
+   de outra tela no prazo da pega (ainda imprimindo lá: ⏳ — responder "não saíram" no meio dela mandaria de novo) */
+const filaIncertasAgora = () => filaCxm.filter((x) => x.envio && filaSemBaixa.indexOf(x.codigo) < 0 && !(imprimindoFila && x.envio.aba === ABA) && !pegaPorOutra(x));
+async function filaIncertas(saiu){
+  const cods = filaIncertasAgora().map((x) => x.codigo);
+  if (!cods.length) return;
+  try { await api('/enderecos-lpn-incerta', { codigos: cods, saiu }); msg('msgFila', saiu ? '✅ ' + cods.join(', ') + ': saíram da fila (impressas)' : '🖨️ ' + cods.join(', ') + ': voltaram pra fila — saem na próxima impressão', 'ok'); }
+  catch (e) { msg('msgFila', '⚠️ ' + e.message, 'erro'); }
+  filaFalhouEm = 0; await carregarFila();
 }
 async function filaImprimir(bt){
   if (imprimindoFila || !filaCxm.length) return;
   imprimindoFila = true; $('btFilaImp').disabled = true;
-  let vao = [], foram = 0, baixa = [];
+  let vao = [], foram = 0, baixa = [], pegas = [];
+  const envio = 'env-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   /* (item 5: a identidade desta remessa) */
   try {
     if (filaSemBaixa.length) { baixa = filaSemBaixa; await api('/enderecos-lpn-impressas', { codigos: baixa }); filaSemBaixa = []; }   /* (já saíram pra Zebra: a baixa primeiro) */
-    const pegas = itensDaFila((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
+    pegas = itensDaFila((await api('/enderecos-lpn-pegar', { aba: ABA })).itens || []);   /* (as que esta tela pegou: outra aba não manda as mesmas) */
+    if (pegas.length) {   /* (item 5: a remessa marcada no servidor ANTES da Zebra — só as marcadas vão) */
+      const mk = await api('/enderecos-lpn-enviando', { codigos: pegas.map((x) => x.codigo), aba: ABA, envio });
+      const marcadas = new Set(mk.codigos || []), soltas = pegas.filter((x) => !marcadas.has(x.codigo)).map((x) => x.codigo);
+      pegas = pegas.filter((x) => marcadas.has(x.codigo));
+      if (soltas.length) await api('/enderecos-lpn-soltar', { codigos: soltas, aba: ABA }).catch(() => {});   /* (não vão: ficam pra quem pegar) */
+    }
     vao = pegas.map((x) => x.codigo);   /* (na ordem em que vão pra Zebra: a Zebra parando no meio, as primeiras `foram` saíram) */
     if (vao.length) {
       const k = await imprimirLista(pegas, $('fCxmTam').value, 'msgFila', (n) => { foram = n; });
@@ -1583,13 +1613,19 @@ async function filaImprimir(bt){
     else { filaFalhouEm = Date.now(); msg('msgFila', '⏳ as etiquetas da fila estão sendo impressas em outra tela'); }   /* (o sozinho espera, como depois de uma falha: não fica pedindo sem parar) */
   } catch (e) {
     filaFalhouEm = Date.now();
-    const sairam = vao.slice(0, foram), ficam = vao.slice(foram);
+    /* (item 5) as primeiras `foram` saíram; as do pedaço que falhou no qz.print (`incertas`) podem ter saído; as outras não foram */
+    const nInc = (e && e.incertas) || 0, sairam = vao.slice(0, foram), incertas = vao.slice(foram, foram + nInc), ficam = vao.slice(foram + nInc);
     filaSemBaixa = filaSemBaixa.concat(sairam);   /* (foram pra Zebra: só a baixa, nunca de novo) */
-    if (ficam.length) {   /* (a Zebra parou: a baixa das que saíram, agora; as outras voltam pra quem pegar) */
+    if (ficam.length || incertas.length) {   /* (a Zebra parou: a baixa das que saíram, agora; as que não foram voltam pra quem pegar) */
       if (sairam.length) { try { await api('/enderecos-lpn-impressas', { codigos: filaSemBaixa }); filaSemBaixa = []; } catch (e2) { /* (fica pra antes da próxima) */ } }
-      api('/enderecos-lpn-soltar', { codigos: ficam, aba: ABA }).catch(() => {});
+      if (ficam.length) await api('/enderecos-lpn-incerta', { codigos: ficam, saiu: false, envio }).catch(() => {});   /* (marcadas: o soltar não devolve) */
     }
-    msg('msgFila', ficam.length && sairam.length ? '⚠️ ' + sairam.length + ' de ' + vao.length + ' enviada(s) pra Zebra (' + sairam.join(', ') + '); as outras não: ' + e.message + ' — continuam na fila'
+    if (!vao.length && pegas.length) {   /* (a marcação não veio: nada foi pra Zebra — e a que o servidor marcou sem a resposta chegar, volta) */
+      const cods = pegas.map((x) => x.codigo);
+      await api('/enderecos-lpn-incerta', { codigos: cods, saiu: false, envio }).catch(() => {}); await api('/enderecos-lpn-soltar', { codigos: cods, aba: ABA }).catch(() => {});
+    }
+    msg('msgFila', incertas.length ? '⚠️ ' + (sairam.length ? sairam.length + (sairam.length === 1 ? ' saiu (' : ' saíram (') + sairam.join(', ') + '); ' : '') + 'a Zebra não confirmou ' + incertas.join(', ') + ' (' + e.message + ') — confira se saíram e responda acima (não saem de novo sozinhas)'
+      : ficam.length && sairam.length ? '⚠️ ' + sairam.length + ' de ' + vao.length + ' enviada(s) pra Zebra (' + sairam.join(', ') + '); as outras não: ' + e.message + ' — continuam na fila'
       : filaSemBaixa.length ? '⚠️ ' + filaSemBaixa.length + ' enviada(s) pra Zebra, mas não saíram da fila (' + e.message + ') — esta tela tira na próxima, sem mandar de novo'
       : '⚠️ não imprimiu: ' + e.message + ' — elas continuam na fila', 'erro');
   } finally { imprimindoFila = false; }
@@ -1598,13 +1634,13 @@ async function filaImprimir(bt){
 function vigiarFila(){ setTimeout(() => { carregarFila().finally(vigiarFila); }, 15000); }
 /* (v148) 🗑️ o admin apaga o lote — (v150) confirmado no quadro do WMS (era o toque de novo, com o aviso só embaixo) */
 async function cxmApagar(n){
-  if (!(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n + '?', texto: 'As etiquetas que ninguém usou deixam de valer e os números voltam pro próximo lote. As que já estão em caixas ficam.', sim: '🗑️ Apagar o lote ' + n }))) return;
+  if (!(await confirmarWms({ titulo: '🗑️ Apagar o lote ' + n + '?', texto: 'As etiquetas que ninguém usou deixam de valer — jogue fora as impressas: o número delas não volta (só volta o de etiqueta que nunca foi impressa). As que já estão em caixas ficam.', sim: '🗑️ Apagar o lote ' + n }))) return;
   try {
     const j = await api('/enderecos-lpn-apagar', { numero: n });
-    const a = j.apagadas.length, u = j.em_uso || [];
+    const a = j.apagadas.length, u = j.em_uso || [], an = (j.anuladas || []).length;   /* (item 5: a impressa fica anulada — o número não volta) */
     if (cxmVisto === n) { cxmVisto = null; $('previaCxm').innerHTML = ''; }
     await carregarLotes();   /* (ela limpa a mensagem: o resultado vem depois) */
-    msg('msgCxm', (a ? '✅ lote ' + n + ': ' + a + (a === 1 ? ' etiqueta apagada' : ' etiquetas apagadas') + ' — o número volta pro próximo lote' : 'nada apagado no lote ' + n) +
+    msg('msgCxm', (a ? '✅ lote ' + n + ': ' + a + (a === 1 ? ' etiqueta apagada' : ' etiquetas apagadas') + (an === a ? ' — já impressa' + (a === 1 ? '' : 's') + ': o número não volta' : an ? ' — ' + an + ' já impressa' + (an === 1 ? '' : 's') + ' (o número não volta), ' + (a - an) + ' volta' + (a - an === 1 ? '' : 'm') + ' pro próximo lote' : ' — o número volta pro próximo lote') : 'nada apagado no lote ' + n) +
       (u.length ? ' · ' + u.length + ' em uso ' + (u.length === 1 ? 'ficou' : 'ficaram') + ' (' + u.slice(0, 5).join(', ') + (u.length > 5 ? '…' : '') + ') — essas se apagam na 🔖 Caixas com código' : ''), a ? 'ok' : 'erro');
   } catch (e) { msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
 }

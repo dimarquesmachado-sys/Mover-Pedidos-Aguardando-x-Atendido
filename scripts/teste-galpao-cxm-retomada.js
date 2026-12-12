@@ -168,7 +168,11 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     const res = { writeHead() {}, end() {} };
     await criar({ headers: { cookie: 'joao' }, corpo: { codigos: [g[0]] } }, res, new URL('http://x/girassol/enderecos-lpn-impressas'), 'POST');
     assert.deepStrictEqual([res.st, LPN.etiqueta(g[0])], [200, { ok: true, estado: 'impressa', em: '2026-12-11T16:05:00.000Z' }], 'a baixa do notebook: impressa');
-    assert.deepStrictEqual([LPN.apagar({ codigo: g[1] }).ok, LPN.etiqueta(g[1]).estado], [true, null], 'apagada: o número volta sem a história'); }
+    assert.deepStrictEqual([LPN.apagar({ codigo: g[1] }), LPN.etiqueta(g[1]).estado], [{ ok: true, apagadas: [g[1]], em_uso: [], anuladas: [g[1]] }, 'fila'], 'apagada depois da fila (pode ter saído): o número não volta, e a história fica (item 5)');
+    const c = LPN.gerar({ quantas: 1, quem: 'lucas', cadastro: true }).codigos[0];
+    assert.deepStrictEqual([LPN.apagar({ codigo: c }).anuladas, LPN.etiqueta(c).estado, LPN.gerar({ quantas: 1, cadastro: true }).codigos[0], LPN.etiqueta(c).estado], [[], null, c, null], 'o que volta nunca teve história (nunca entrou na fila)');
+    LPN.porNaFila({ codigo: c, sku: 'E3' }); LPN.tirarDaFila({ codigos: [c], impressas: true });
+    assert.deepStrictEqual([LPN.apagar({ codigo: c }).anuladas, LPN.etiqueta(c).estado], [[c], 'impressa'], 'a do cadastro já impressa (fora da fila): anulada, com a história'); }
 
   /* ═══ F — o celular: cadastro-pendente-galpao.js ═══ */
   { const loja = {}; let respostas = {}; const chamadas = [];
