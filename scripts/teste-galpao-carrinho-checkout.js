@@ -163,6 +163,15 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     assert.deepStrictEqual([bipe('car-1-2'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, true, '✅ caixa 02 do carrinho 1 conferida — bipe os produtos'], 'a certa (lida sem o zero)');
     assert.ok(R.el.innerHTML.includes('🛒 caixa 02 · carrinho 1 ✅</span>') && !R.el.innerHTML.includes('bipe a caixa'), 'o selo marca a conferida: ' + R.el.innerHTML);
     assert.strictEqual(bipe('7891234567890'), false, 'conferida: o produto segue pro bipe de sempre'); }
+  /* (Codex, revisão de 11/12) a pergunta das caixas ainda não voltou: o bipe espera (nem o produto passa); voltou ou falhou, segue */
+  { const R = rodar({ resp: { ok: true, caixas: [cx1] } });
+    const a = R.abrir('101'), bipe = (c) => vm.runInContext('caixaNoBipe(' + JSON.stringify(c) + ')', R.ctx);
+    assert.deepStrictEqual([bipe('7891234567890'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, false, '⏳ conferindo a caixa do carrinho deste pedido — bipe de novo em um instante'], 'pergunta pendente: o produto espera');
+    await a.feito;
+    assert.deepStrictEqual([bipe('7891234567890'), R.avisos.slice(-1)[0].startsWith('🛒 bipe antes')], [true, true], 'voltou: pede a caixa');
+    const F = rodar({ semRede: true }), b = F.abrir('101');
+    await b.feito;
+    assert.strictEqual(vm.runInContext('caixaNoBipe("7891234567890")', F.ctx), false, 'a pergunta falhou: o checkout segue como sempre'); }
   /* duas caixas com peça: as duas pedem o bipe */
   { const R = rodar({ resp: { ok: true, caixas: [cx1, Object.assign({}, cx1, { caixa: 'CAR-2-01', carrinho: 2, postos: 1 })] } });
     await R.abrir('101').feito;

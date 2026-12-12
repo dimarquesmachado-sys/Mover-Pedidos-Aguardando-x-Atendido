@@ -190,6 +190,12 @@
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
    "de": "    if (todas.indexOf(cod) < 0) {",
    "para": "    if (false) {"
+  },
+  {
+   "nome": "b12 (Codex 11/12) o bipe não espera a pergunta das caixas",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (p._caixasPend) {",
+   "para": "  if (false) {"
   }
  ]
 }
