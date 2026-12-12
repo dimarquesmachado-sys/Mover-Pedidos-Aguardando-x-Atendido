@@ -59,6 +59,12 @@
    "para": "(det) => String(det.codigo || '').trim().toUpperCase() === base.toUpperCase()"
   },
   {
+   "nome": "e13 a tabela confere no detalhe guardado, não no de agora",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "lerDetalhe(id, Object.assign({}, op, { fresco: true }))",
+   "para": "lerDetalhe(id, op)"
+  },
+  {
    "nome": "e11 só o código, e vem pelo EAN",
    "arquivo": "lib/galpao-catalogo.js",
    "de": "tipo !== 'codigo' && ehEan(d)",

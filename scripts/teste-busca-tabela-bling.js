@@ -83,7 +83,12 @@ const TABELA = [CAB,
   let r = await b.pedir('7890000000101');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'LIXA-120', ['/produtos/101']], 'o EAN pela tabela: o detalhe direto, nenhuma varredura no Bling');
   r = await b.pedir('17890000000108');
-  assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'LIXA-120', []], 'o EAN da embalagem pela tabela (o detalhe do 101 já estava guardado: nenhuma chamada)');
+  assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'LIXA-120', ['/produtos/101']], 'o EAN da embalagem pela tabela: o detalhe de AGORA de novo (nunca o guardado)');
+  /* Codex #1270: o produto já achado (detalhe guardado) e o SKU renomeado no Bling: a tabela não vale o guardado */
+  BLING[0].codigo = 'LIXA-NOVO';
+  r = await b.pedir('LIXA-120');
+  assert.ok(!r.ok, 'o SKU renomeado depois de já achado: o velho não acha pelo detalhe guardado');
+  BLING[0].codigo = 'LIXA-120';
   r = await b.pedir('disco-5');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'disco-5', ['/produtos/102']], 'o código pela tabela: sem as 3 caixas do ?codigo=');
   r = await b.pedir('DISCO-5');
