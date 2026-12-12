@@ -86,8 +86,8 @@
   {
    "nome": "k14 o produto com as colunas vazias",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "  t.colunas.forEach((c, j) => { if (x.v[j] != null) o[c] = x.v[j]; });",
-   "para": "  t.colunas.forEach((c, j) => { o[c] = x.v[j]; });"
+   "de": "  t.colunas.forEach((c, j) => { if (x.v[j] != null && !NAO_SAI.has(semAcento(c))) o[c] = x.v[j]; });",
+   "para": "  t.colunas.forEach((c, j) => { if (!NAO_SAI.has(semAcento(c))) o[c] = x.v[j]; });"
   },
   {
    "nome": "k15 sem arquivo vira erro",
@@ -124,6 +124,12 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "    if (!Array.isArray(l) || !l.some((v) => v != null && String(v).trim() !== '')) continue;   /* (a linha vazia) */",
    "para": "    if (!Array.isArray(l)) continue;"
+  },
+  {
+   "nome": "k21 o Fornecedor sai pela consulta (dado pessoal)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (x.v[j] != null && !NAO_SAI.has(semAcento(c))) o[c] = x.v[j];",
+   "para": "if (x.v[j] != null) o[c] = x.v[j];"
   }
  ]
 }

@@ -47,8 +47,10 @@ CAT.importar(dB, [['ID', 'Código', 'Preço de custo', 'Marca'], ['10', 'X', '1,
 r = CAT.importar(dB, [['ID', 'Código', 'Preço de custo'], ['10', 'X-VELHO', '9,9']], { quando: T0 });
 assert.deepStrictEqual([r.gravados, r.mais_novos, CAT.produto(dB, '10').produto['Código']], [0, 1, 'X'], 'a planilha mais velha não apaga a mais nova');
 r = CAT.importar(dB, [['ID', 'Código', 'Preço de custo', 'Fornecedor'], ['10', 'X', '', 'Zhejiang']], { quando: T2 });
-assert.deepStrictEqual([r.gravados, CAT.produto(dB, '10').produto], [1, { ID: '10', 'Código': 'X', Marca: 'KaQi', Fornecedor: 'Zhejiang' }],
-  'a mais nova troca (o custo que ficou vazio no Bling fica vazio); a coluna que ela não tem (Marca) fica; a nova (Fornecedor) entra');
+assert.deepStrictEqual([r.gravados, CAT.produto(dB, '10').produto], [1, { ID: '10', 'Código': 'X', Marca: 'KaQi' }],
+  'a mais nova troca (o custo que ficou vazio no Bling fica vazio); a coluna que ela não tem (Marca) fica');
+{ const t = CAT.ler(dB), j = t.colunas.indexOf('Fornecedor');
+  assert.deepStrictEqual([j, t.produtos['10'].v[j]], [4, 'Zhejiang'], 'a coluna nova (Fornecedor) entra na tabela — mas não sai pela consulta (pode ser o nome de uma pessoa)'); }
 assert.deepStrictEqual([CAT.produto(dB, '11').produto, JSON.parse(fs.readFileSync(path.join(dB, CAT.ARQUIVO), 'utf8')).produtos['11'].v],
   [{ ID: '11', 'Código': 'Y', 'Preço de custo': '2,5', Marca: 'KaQi' }, ['11', 'Y', '2,5', 'KaQi']], 'o produto que a nova não tem fica inteiro (a coluna nova, que ele não tem, fica de fora — é null pra quem lê)');
 const xls = XLS.ler(fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-xls', 'produtos-bling-teste.xls')));
