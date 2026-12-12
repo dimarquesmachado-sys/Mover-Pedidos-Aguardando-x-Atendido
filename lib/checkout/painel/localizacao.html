@@ -164,17 +164,17 @@
   .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
   /* 05/12 — 📦 CAIXA MASTER FECHADA: o selo (na posição e no produto) */
   .tag-master{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#3a2f12;color:#f2d27a;vertical-align:middle;white-space:nowrap}
-  .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere);outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,107,107,.2) 0 3px,transparent 3px 8px)}
+  .pl-desenho button.pl.pl-defeito{outline:2px dashed #fff;outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px)}
   .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
   /* 05/12 — o prédio com só ALGUMAS posições de área de defeito: o 🛠️ no canto, sem o riscado do prédio inteiro */
   .pl-desenho button.pl.pl-defeito-parte::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
-  /* 04/12 — a área de defeito COM coisa contada (o dono: "o J-13 que era área defeitos, agora q colocamos produtos lá no
-     sistema, ele ficou verde como outro qualquer. deixa o entorno dele aquela linha pontilhada, ao invés da cor amarelo, usa
-     um tipo de vermelho"): no lugar do verde, vermelho com a linha pontilhada em volta; o aberto e o passar do mouse também
-     em vermelho, no lugar do amarelo (o tracejado vermelho por cima do verde parecia amarelo) */
-  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}
-  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}
-  .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}
+  /* 04/12 — a área de defeito COM coisa contada (o dono: "o J-13 … ficou verde como outro qualquer. deixa o entorno dele aquela
+     linha pontilhada"): no lugar do verde, a linha pontilhada em volta, no aberto e no mouse também. 12/12 — BRANCA, no 🥛 copo
+     d'água e nas 🎨 cores (o dono: "Tanto copo d agua qto cores, deixa o defeito em branco"): o riscado e o pontilhado brancos,
+     sem a água nem a cor da ocupação; o aberto com o brilho amarelo do copo (nas cores, o azul delas) */
+  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}
+  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}
+  .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}
   /* 03/12 — o card MAIS ENXUTO (o dono, com o desenho no paint: "deixa mais enxuto. esse botão embaixo, traz ele mais
      linha de cima, assim economiza espaço … pega de exemplo e inspiração", nas cores do WMS): a linha de cima com o 📦, a
      posição (o tipo, o nível e o Apto embaixo dela) e o campo de buscar o produto; a caixa de LANÇAR com o título e o tanto

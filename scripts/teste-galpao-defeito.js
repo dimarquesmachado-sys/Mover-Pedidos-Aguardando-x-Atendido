@@ -144,17 +144,18 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, bom); P.recarregar();
   const lh = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
   assert.ok(lh.includes("M.marcarDefeito($('planta'), planta);") && /\.pl-desenho button\.pl\.pl-defeito\{/.test(lh), 'a planta do Mapeamento marca');
   /* 04/12 — o J-13 COM produto contado (o dono: "ficou verde como outro qualquer. deixa o entorno dele aquela linha
-     pontilhada, ao invés da cor amarelo, usa um tipo de vermelho"): vermelho com a linha pontilhada em volta, no lugar do
-     verde; aberto e com o mouse em cima, vermelho no lugar do amarelo. As três regras são mais específicas que as do prédio
+     pontilhada, ao invés da cor amarelo, usa um tipo de vermelho"): a linha pontilhada em volta, no lugar do verde — 12/12
+     BRANCA (o dono: "Tanto copo d agua qto cores, deixa o defeito em branco"), sem a água; o aberto com o brilho amarelo do
+     copo. As três regras são mais específicas que as do prédio
      comum (verde .tem, amarelo [aria-pressed], amarelo :hover) — e o aberto vem DEPOIS do contado (os dois valem juntos
      no prédio aberto com produto: o aberto tem que ganhar) */
   { const css = lh.slice(lh.indexOf('<style>'), lh.indexOf('</style>'));
-    const TEM = '  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n';
-    const MOUSE = '  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n';
-    const ABERTO = '  .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n';
-    assert.deepStrictEqual([css.split(TEM).length, css.split(MOUSE).length, css.split(ABERTO).length], [2, 2, 2], 'o J-13 com produto: vermelho pontilhado; o mouse e o aberto em vermelho');
+    const TEM = '  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}\n';
+    const MOUSE = '  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}\n';
+    const ABERTO = '  .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}\n';
+    const SEM = "  .pl-desenho button.pl.pl-defeito{outline:2px dashed #fff;outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px)}\n";
+    assert.deepStrictEqual([css.split(TEM).length, css.split(MOUSE).length, css.split(ABERTO).length, css.split(SEM).length], [2, 2, 2, 2], 'a área de defeito branca (com e sem produto): riscado e pontilhado brancos, sem a água; o mouse e o aberto também');
     assert.ok(css.indexOf(TEM) < css.indexOf(ABERTO), 'o aberto vem depois do contado (o prédio aberto com produto mostra que está aberto)');
-    assert.ok(/--difere:#ff6b6b[;}]/.test(lh), 'o vermelho é o --difere da tela');
     /* e o prédio comum continua verde (contado) e amarelo (aberto/mouse) */
     assert.ok(css.includes('  .pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84}') &&   /* (11/12: o verde é o copo d'água) */ css.includes('  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}\n')
       && css.includes('  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;\n'), 'o prédio comum não mudou'); }
