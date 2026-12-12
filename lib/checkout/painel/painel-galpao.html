@@ -444,7 +444,7 @@
 
 <div class="main">
   <aside class="sidebar">
-    <input class="busca" id="busca" placeholder="🔎 buscar: nº pedido, NF, cliente…" oninput="onBusca(this.value)" autocomplete="off" />
+    <input class="busca" id="busca" placeholder="🔎 buscar: nº pedido, NF, cliente…" oninput="onBusca(this.value)" onkeydown="if(event.key==='Enter'&&caixaCod(this.value)&&WMS_LIGADO){event.preventDefault();caixaNoBusca(this);}" autocomplete="off" />
     <div id="chips" class="chips"></div>
     <div id="listaPedidos"><div class="empty">carregando…</div></div>
   </aside>
@@ -1951,7 +1951,7 @@ function modalAberto(){ const md=$('modal'); return md && md.classList.contains(
 function onScan(code, doBling){   /* (07/12: `doBling` = { q, campo } — o bipe conferido com o EAN de agora no Bling, com a quantidade DELE: painel-ean-bling.js) */
   if(modalAberto()) return;            // ignora bipada com o modal aberto
   code = norm(code);
-  if(!code || !pedidoAtual) return;
+  if(!code || !pedidoAtual || caixaNoBipe(code)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */
   let q = doBling ? doBling.q : parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;
   let u = pedidoAtual.unidades.find(x=> x.ean && norm(x.ean)===code && x.bipado<x.qtd);
   if(!u) u = pedidoAtual.unidades.find(x=> x.sku && norm(x.sku).toUpperCase()===code.toUpperCase() && x.bipado<x.qtd);

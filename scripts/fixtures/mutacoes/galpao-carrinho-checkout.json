@@ -68,8 +68,8 @@
   {
    "nome": "p2 o pedido trocado recebe a caixa do outro",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "  if (pedidoAtual === ped) { const el",
-   "para": "  if (true) { const el"
+   "de": "function redesenharCaixa(p){ if (pedidoAtual === p) {",
+   "para": "function redesenharCaixa(p){ if (true) {"
   },
   {
    "nome": "p3 a resposta de erro vira caixa",
@@ -124,6 +124,90 @@
    "arquivo": "lib/checkout/painel/painel-galpao.js",
    "de": "  fs.readFileSync(path.join(__dirname, 'painel-carrinho-caixa.js'), 'utf8') +",
    "para": "  '' +"
+  },
+  {
+   "nome": "b1 (item 4B) o pedido da caixa liberada continua nela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (l.liberadas && typeof l.liberadas === 'object' && l.liberadas[cx.codigo]) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "b2 (item 4B) a lista fechada sem peça posta conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (l.estado !== 'aberta' && !(postos > 0)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "b3 (item 4B) o onScan não pergunta à caixa",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(!code || !pedidoAtual || caixaNoBipe(code)) return;",
+   "para": "if(!code || !pedidoAtual) return;"
+  },
+  {
+   "nome": "b4 (item 4B) a caixa liberada pede o bipe",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(c) => c && !c.liberada && Number(c.postos) > 0)",
+   "para": "(c) => c && Number(c.postos) > 0)"
+  },
+  {
+   "nome": "b5 (item 4B) a caixa sem peça pede o bipe",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(c) => c && !c.liberada && Number(c.postos) > 0)",
+   "para": "(c) => c && !c.liberada)"
+  },
+  {
+   "nome": "b6 (item 4B) o produto passa antes da caixa",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (!falta.length) return false;",
+   "para": "  if (true) return false;"
+  },
+  {
+   "nome": "b7 (item 4B) a busca abre pedido de fora da fila",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": ".filter((x) => listaCache.some((y) => String(y.id) === String(x.id)))",
+   "para": ""
+  },
+  {
+   "nome": "b8 (item 4B) a caixa bipada na busca não vale como conferida",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(pedidoAtual._caixasOk || (pedidoAtual._caixasOk = {}))[cod] = 1; ",
+   "para": ""
+  },
+  {
+   "nome": "b9 (item 4B) a busca da lista não manda a caixa",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": " onkeydown=\"if(event.key==='Enter'&&caixaCod(this.value)&&WMS_LIGADO){event.preventDefault();caixaNoBusca(this);}\"",
+   "para": ""
+  },
+  {
+   "nome": "b10 (item 4B) o que não é caixa vira 500",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "json(res, r.ok ? 200 : r.st || 500, r.ok ? r : { ok: false, erro: r.erro });",
+   "para": "json(res, r.ok ? 200 : 500, r.ok ? r : { ok: false, erro: r.erro });"
+  },
+  {
+   "nome": "b11 (item 4B) a caixa errada é aceita",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "    if (todas.indexOf(cod) < 0) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "b12 (Codex 11/12) o bipe não espera a pergunta das caixas",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (p._caixasPend) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "w1 (#1251) a pergunta das caixas nunca desiste (o pedido fica preso no conferindo)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "setTimeout(() => ac.abort(), CAIXA_ESPERA)",
+   "para": "setTimeout(() => {}, CAIXA_ESPERA)"
+  },
+  {
+   "nome": "w2 (#1251) o prazo não chega na pergunta",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "ac ? { signal: ac.signal } : undefined",
+   "para": "undefined"
   }
  ]
 }

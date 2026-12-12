@@ -153,8 +153,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     Acerto (Codex #1248): a caixa que o checkout esvaziou fica liberada DE VEZ (a soltura é gravada na lista — o pedido reaberto
     no checkout não prende de novo a caixa que já tem outro pedido); e a lista fechada com caixa ocupada não sai do arquivo com
     os 30 dias (a trava sai dela). (galpao-separacao › marcarEmbaladas, caixaOcupada, gravar.)
-  - ⬜ (próximo, Codex item 4 parte B) **o bipe da caixa no checkout**: o pedido que veio do carrinho pede o bipe da caixa antes dos
-    produtos (a errada, recusada); bipar a caixa abre o pedido dela. A caixa continua sendo liberada pelo checkout concluído.
+  - (11/12, Codex item 4 parte B) **o bipe da caixa no checkout** (o dono: "acho ideal bipar a caixa do carrinho, o endereco, pra ter
+    certeza q o estoquista ta pegando os produtos corretos para o pedido"): o pedido com peça numa caixa do carrinho (não liberada) pede
+    o bipe dela ANTES dos produtos — a caixa errada é recusada (diz qual é a dele), o produto bipado antes também; bipada, o selo
+    marca ✅. Bipar a caixa na busca da lista abre o pedido dela (o da fila deste checkout; dois na mesma caixa: diz, não abre). A
+    caixa continua sendo liberada pelo checkout concluído. (galpao-separacao › pedidosDaCaixa; rotas-galpao-separacao ›
+    /separar-pedido-da-caixa; painel-carrinho-caixa.js; o onScan e a busca do painel-galpao.html.)
   - ⬜ **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz
     que não coube, o pedido vai pra outra caixa livre maior, e o WMS aprende (o produto fica "maior" que o cadastro naquela conta;
     o que coube também confirma); cada "não coube" vira a tarefa 🟡 "📏 Medir o produto" — a medida medida passa a valer no WMS
