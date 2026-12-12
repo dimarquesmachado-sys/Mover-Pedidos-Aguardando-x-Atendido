@@ -472,6 +472,18 @@
    "arquivo": "lib/galpao-pesos.js",
    "de": "String(produtos.length).replace(/\\B(?=(\\d{3})+$)/g, '.')",
    "para": "String(produtos.length)"
+  },
+  {
+   "nome": "v1 (12/12) a rota não lê o .csv",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const x = CSV.pareceCsv(corpo) ? CSV.ler(corpo) : require('../planilha-xls').ler(corpo);",
+   "para": "const x = require('../planilha-xls').ler(corpo);"
+  },
+  {
+   "nome": "v2 (12/12) a rota lê o .xls como .csv",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const x = CSV.pareceCsv(corpo) ? CSV.ler(corpo) : require('../planilha-xls').ler(corpo);",
+   "para": "const x = CSV.ler(corpo);"
   }
  ]
 }

@@ -11,6 +11,8 @@
   12/12 — ⚖️ PESOS DOS PRODUTOS (o dono: "Baixa a planilha do bling q ja vem com peso"; "As duas"): o andamento (GET
   <prefixo>/galpao-pesos) e a subida da exportação de produtos do Bling, um arquivo por vez (POST <prefixo>/galpao-pesos-planilha,
   lib/checkout/noturna-empresa → lib/planilha-xls e lib/galpao-pesos).
+  12/12 — o .csv também (o dono: "Pq nao ta deixando eu subir os csv?" — o Bling limita a exportação em .xls): o seletor aceita
+  .csv e o servidor lê pela lib/planilha-csv.
   12/12 — o dono subiu a planilha da Girassol na tela da GOOD e a tela disse "8.019 produtos gravados" ("é bom o sistema recusar
   e falar se ver algum problema no futuro"): agora a planilha de outra empresa é recusada (ou, quando só "parece", a tela pergunta
   — "Subir mesmo assim"), e cada arquivo diz quantos dos contados não estão nele e quantos têm outro ID, com exemplos.
@@ -104,9 +106,9 @@
       <div class="dados">
         <div class="nome">⚖️ Pesos dos produtos</div>
         <div class="sub" id="pesosEstado">carregando…</div>
-        <div class="sub">A madrugada lê do Bling o que falta. Pra ter todos na hora: no Bling, a exportação de produtos (XLS, campos Padrão) — pode escolher os arquivos todos de uma vez.</div>
+        <div class="sub">A madrugada lê do Bling o que falta. Pra ter todos na hora: no Bling, a exportação de produtos (XLS ou CSV, campos Padrão) — pode escolher os arquivos todos de uma vez.</div>
       </div>
-      <button type="button" class="bt-sec" id="btPlanilha" data-acao="planilha">📄 Subir a planilha do Bling</button><input type="file" id="arqPlanilha" accept=".xls,application/vnd.ms-excel" multiple hidden>
+      <button type="button" class="bt-sec" id="btPlanilha" data-acao="planilha">📄 Subir a planilha do Bling</button><input type="file" id="arqPlanilha" accept=".xls,.csv,application/vnd.ms-excel,text/csv,text/comma-separated-values" multiple hidden>
     </div>
     <div id="pesosRes" role="status" aria-live="polite"></div>
   </section>
@@ -199,8 +201,8 @@ async function subirUm(f, forcar, li){
     li.textContent = '✓ ' + f.name + ': ' + mil(j.gravados) + ' produtos gravados' + (j.sem_peso ? ' (' + mil(j.sem_peso) + ' sem peso no Bling)' : '') +
       (j.mais_novos ? ' · ' + mil(j.mais_novos) + ' já tinham peso mais novo' : '') + (j.sem_id ? ' · ' + mil(j.sem_id) + ' sem o ID' : '') +
       (j.contados_na_planilha ? ' · ' + mil(j.contados_na_planilha) + ' dos contados no galpão' : '') +
-      (j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados não estão nela' + exemplos(j.exemplos_fora, j.contados_fora) : '') +
-      (j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + ' contados com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '');
+      (j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados ' + (j.contados_fora === 1 ? 'não está' : 'não estão') + ' nela' + exemplos(j.exemplos_fora, j.contados_fora) : '') +
+      (j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + (j.contados_outro_id === 1 ? ' contado' : ' contados') + ' com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '');
     li.className = 'msg ok';
     return true;
   } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; return false; }

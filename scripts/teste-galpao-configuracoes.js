@@ -108,6 +108,11 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   assert.ok(x.st === 200 && x.h['Cache-Control'] === 'no-store' && x.html.includes('<h1>⚙️ Configurações</h1>') && x.html.includes("const MOD = '" + marca.PREFIXO + "';") && !/\{\{[A-Z_]+\}\}/.test(x.html) &&
     x.html.includes('<span aria-current="page">⚙️ Configurações</span>') && x.html.includes('data-acao="sair"') && x.html.includes('Valem só pra ' + marca.NOME + '.') && x.html.includes('id="swCarrinho"'), 'a tela');
   const telaHtml = x.html;
+  /* (12/12) a escolha dos arquivos deixa pegar o .csv (o dono: "Pq nao ta deixando eu subir os csv?") — e o .xls, vários de uma vez */
+  { const inp = /<input [^>]*id="arqPlanilha"[^>]*>/.exec(telaHtml), acc = inp && /accept="([^"]*)"/.exec(inp[0]);
+    assert.ok(acc && / multiple[ >]/.test(inp[0]), 'o seletor dos arquivos');
+    assert.deepStrictEqual(['.xls', '.csv', 'text/csv'].map((t) => acc[1].split(',').includes(t)), [true, true, true], 'aceita o .xls e o .csv: ' + acc[1]);
+    assert.ok(telaHtml.includes('a exportação de produtos (XLS ou CSV, campos Padrão)'), 'a tela diz que o CSV vale'); }
 
   /* ═══ C — quem usa a chave: a separação ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 2, nome: 'azul', quem: 'diego' }));
@@ -261,7 +266,12 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const base2 = marca.PREFIXO + '/galpao-pesos-planilha?nome=produtos_2026-12-12-10-28-49%20(todos).xls&quando=3';
     assert.deepStrictEqual(pedidos.slice(ini2).filter((p) => p[0].includes('-planilha')).map((p) => p[0]), [base2, base2 + '&forcar=1'], 'subir mesmo assim: o mesmo arquivo, forçado');
     assert.deepStrictEqual([li2.className, li2.textContent, el('pesosRes').filhos.length - nAntes],
-      ['msg ok', '✓ produtos_2026-12-12-10-28-49 (todos).xls: 8.019 produtos gravados (1 sem peso no Bling) · 158 dos contados não estão nela (A1, B2, C3…) · 2 contados com outro ID no Bling (D4, E5)', 1], 'na mesma linha: o resultado, com o que ela diz dos contados'); }
+      ['msg ok', '✓ produtos_2026-12-12-10-28-49 (todos).xls: 8.019 produtos gravados (1 sem peso no Bling) · 158 dos contados não estão nela (A1, B2, C3…) · 2 contados com outro ID no Bling (D4, E5)', 1], 'na mesma linha: o resultado, com o que ela diz dos contados');
+    /* um só: "1 dos contados não está nela", "1 contado com outro ID" */
+    respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 259, sem_peso: 0, contados: 3, contados_na_planilha: 1, contados_fora: 1, exemplos_fora: ['A1'], contados_outro_id: 1, exemplos_outro_id: ['D4'] } : ESTADO);
+    vm.runInContext('subirPlanilhas([{ name: "produtos_2026-12-12-12-54-17.csv", lastModified: 3 }])', caixa);
+    for (let i = 0; i < 6; i++) await folga();
+    assert.strictEqual(el('pesosRes').filhos[el('pesosRes').filhos.length - 1].textContent, '✓ produtos_2026-12-12-12-54-17.csv: 259 produtos gravados · 1 dos contados no galpão · 1 dos contados não está nela (A1) · 1 contado com outro ID no Bling (D4)', 'um só, no singular'); }
 
   /* ═══ E — a ligação de verdade ═══ */
   { const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');

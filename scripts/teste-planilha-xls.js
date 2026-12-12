@@ -85,7 +85,7 @@ for (let i = 0; i < 60; i++) assert.strictEqual(L[10 + i][2], ('descrição long
 /* ═══ C — o que não vira planilha ═══ */
 const ERRO = (b, re, msg) => { const x = X.ler(b); assert.ok(x && x.ok === false && re.test(x.erro), msg + ': ' + JSON.stringify(x).slice(0, 200)); };
 const boa = planilha({ abas: [{ nome: 'A', regs: [NUMBER(0, 0, 1)] }] });
-ERRO(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(600)]), /^é um \.xlsx \(o Excel novo\) — suba o \.xls como veio do Bling$/, 'o .xlsx');
+ERRO(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(600)]), /^é um \.xlsx \(o Excel novo\) — suba o \.xls ou o \.csv como veio do Bling$/, 'o .xlsx');
 ERRO(Buffer.from('ID;Código;Peso\n1;A;0,5\n'.repeat(40)), /^não é uma planilha \.xls/, 'o .csv');
 ERRO(Buffer.alloc(0), /^não veio arquivo nenhum$/, 'o vazio'); ERRO(null, /^não veio arquivo nenhum$/, 'nada');
 ERRO(planilha({ antes: [reg(0x002F, Buffer.alloc(6))], abas: [{ nome: 'A', regs: [] }] }), /protegida com senha/, 'a senha');
