@@ -225,14 +225,14 @@
   {
    "nome": "(12/12) ⚖️ o botão solto enquanto sobe",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "  if (subindo || !arquivos.length) return;\n  subindo = true; $('btPlanilha').disabled = true;",
+   "de": "  if (subindo || !arquivos.length) return;\n  ocupar(true);",
    "para": "  if (subindo || !arquivos.length) return;\n  subindo = true;"
   },
   {
    "nome": "(12/12) ⚖️ o erro de um para os outros",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "    await subirUm(f, false, li);\n  }",
-   "para": "    if (!(await subirUm(f, false, li))) break;\n  }"
+   "de": "    if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);",
+   "para": "    if ((await subirEsperando(f, li)) === 'rede') { caiu.push(f); break; }"
   },
   {
    "nome": "(12/12) ⚖️ a sessão caída sem aviso",
@@ -255,8 +255,8 @@
   {
    "nome": "(12/12) ⚖️ o andamento não volta no fim",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "    await subirUm(f, false, li);\n  }\n  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
-   "para": "    await subirUm(f, false, li);\n  }\n  subindo = false; $('btPlanilha').disabled = false;"
+   "de": "  ocupar(false); soltarTela();\n  carregarPesos();\n}\n/* o \"Subir mesmo assim\"",
+   "para": "  ocupar(false); soltarTela();\n}\n/* o \"Subir mesmo assim\""
   },
   {
    "nome": "(12/12) ⚖️ a escolha não zera",
@@ -291,13 +291,13 @@
   {
    "nome": "(12/12) ⚖️ o 'subir mesmo assim' sem forçar",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "  await subirUm(f, true, li);",
-   "para": "  await subirUm(f, false, li);"
+   "de": "subirEsperando(f, li, true)",
+   "para": "subirEsperando(f, li, false)"
   },
   {
    "nome": "(12/12) ⚖️ o 'subir mesmo assim' não manda",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "      li.appendChild(b);\n",
+   "de": "      li.appendChild(botao('Subir mesmo assim', () => { subirSo(f, li); }));\n",
    "para": ""
   },
   {
@@ -389,6 +389,138 @@
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
    "de": "const MAX_CSV = 50 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;",
    "para": "const MAX_CSV = 40 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela apaga no meio da subida",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  await telaAcesa(); const caiu = [];",
+   "para": "  const caiu = [];"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela fica acesa depois",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "caixa.appendChild(li);\n  }\n  ocupar(false); soltarTela();",
+   "para": "caixa.appendChild(li);\n  }\n  ocupar(false);"
+  },
+  {
+   "nome": "(12/12) ⚖️ o que caiu pela conexão sem o Tentar de novo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);",
+   "para": "    await subirEsperando(f, li);"
+  },
+  {
+   "nome": "(12/12) ⚖️ o Tentar de novo apaga o que já subiu",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "subirPlanilhas(caiu, true);",
+   "para": "subirPlanilhas(caiu);"
+  },
+  {
+   "nome": "(12/12) ⚖️ a conexão caída igual a outro erro",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "return e.message === SEM_REDE ? 'rede' : false; }",
+   "para": "return false; }"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela escondida não espera",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if (escondida()) { li.className = 'msg'; li.textContent = f.name + ': esperando — continua quando você voltar pra esta tela'; await voltar(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ o que caiu com a tela escondida não sobe de novo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if (r !== 'rede' || vezesEscondida === antes || vez >= 4) return r;",
+   "para": "    return r;"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tela que se esconde sem contar",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "document.addEventListener('visibilitychange', () => { if (escondida()) vezesEscondida++; });\n",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ quem esperou continua ouvindo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "{ document.removeEventListener('visibilitychange', f); ok(); }",
+   "para": "{ ok(); }"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ a tela não volta a ficar acesa na volta",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "document.addEventListener('visibilitychange', () => { if (!escondida() && subindo) telaAcesa(); });",
+   "para": "/* sem pedir na volta */"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ parada, a volta pede a tela acesa",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "if (!escondida() && subindo) telaAcesa();",
+   "para": "if (!escondida()) telaAcesa();"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ a trava que chega depois do fim fica presa",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  if (!subindo) { solta(t); return; }",
+   "para": "  if (false) { solta(t); return; }"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ a trava velha não é solta",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  solta(trava); trava = t;",
+   "para": "  trava = t;"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o botão da linha solto durante a subida",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "b.disabled = subindo;",
+   "para": "b.disabled = false;"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o clique no meio de outra subida apaga a linha",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "b.addEventListener('click', () => { if (!subindo) fn(); });",
+   "para": "b.addEventListener('click', () => { fn(); });"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ os botões das linhas não param nem soltam",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  for (const b of $('pesosRes').querySelectorAll('button')) b.disabled = sim;",
+   "para": "  /* só o 📄 */"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o forçado sem esperar a tela",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "if ((await subirEsperando(f, li, true)) === 'rede')",
+   "para": "if ((await subirUm(f, true, li)) === 'rede')"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o forçado que caiu sem o Tentar de novo",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "li.appendChild(botao('Tentar de novo', () => { subirSo(f, li); }));",
+   "para": "void 0;"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o forçado sem a tela acesa",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  ocupar(true); await telaAcesa();\n",
+   "para": "  ocupar(true);\n"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o forçado deixa a tela presa",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "() => { subirSo(f, li); }));\n  ocupar(false); soltarTela();",
+   "para": "() => { subirSo(f, li); }));\n  ocupar(false);"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o forçado deixa os botões parados",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "() => { subirSo(f, li); }));\n  ocupar(false); soltarTela();",
+   "para": "() => { subirSo(f, li); }));\n  subindo = false; soltarTela();"
+  },
+  {
+   "nome": "(Codex 12/12) ⚖️ o forçado sem forçar na volta",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "subirUm(f, !!forcar, li)",
+   "para": "subirUm(f, false, li)"
   }
  ]
 }
