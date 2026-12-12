@@ -1,0 +1,69 @@
+{
+ "origem": "12/12 — o Σ do 🔍 Buscar Pedido e Lucro (o dono: \"coloca uma linha no final, somando os totais do q tem no card … assim consigo saber a MC total, qtdade vendida, etc.\"): lib/checkout/painel/dashboard.html › _bqSoma",
+ "_nota": "cada mutação desfaz uma parte da regra; o teste tem que acusar",
+ "testes": [
+  "scripts/teste-dash-busca-soma.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o cancelado entra no Σ",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(h._cancelado) continue; T.n++;",
+   "para": "T.n++;"
+  },
+  {
+   "nome": "m2 o ainda sem itens fora da Venda NF",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "s('tot',h.valor); T.cp=true; continue;",
+   "para": "T.cp=true; continue;"
+  },
+  {
+   "nome": "m3 o pedido sem custo sem o ⚠",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(P.custoOk) s('cus',P.custo); else T.cp=true;",
+   "para": "if(P.custoOk) s('cus',P.custo);"
+  },
+  {
+   "nome": "m4 o custo parcial do histórico sem o ⚠",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(nz(h.custo)==null||h.sem_custo) T.cp=true; ",
+   "para": ""
+  },
+  {
+   "nome": "m5 o MC% sobre os produtos de todos (com e sem margem)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "T.rpMc>0?Math.round(T.mc/T.rpMc*100)",
+   "para": "T.rp>0?Math.round(T.mc/T.rp*100)"
+  },
+  {
+   "nome": "m6 sem o x/y dos sem margem",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(T.mcN<T.n?",
+   "para": "(false?"
+  },
+  {
+   "nome": "m7 sem as unidades",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "T.un+=un(h); if(h.sintetico",
+   "para": "if(h.sintetico"
+  },
+  {
+   "nome": "m8 o do histórico fora do Σ",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "for(const h of extra){ T.n++;",
+   "para": "for(const h of []){ T.n++;"
+  },
+  {
+   "nome": "m9 o card sem a linha do Σ",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "+_bqSoma(loc, extra, cel, nz)+",
+   "para": "+"
+  },
+  {
+   "nome": "m10 a M.C. negativa em verde",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "<span class=\"'+(T.mc>=0?'ok':'bad')+'\">'+BRL(T.mc)+'</span></td><td class=\"num '+(pc!=null",
+   "para": "<span class=\"ok\">'+BRL(T.mc)+'</span></td><td class=\"num '+(pc!=null"
+  }
+ ]
+}
