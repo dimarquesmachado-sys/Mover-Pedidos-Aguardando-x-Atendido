@@ -8,7 +8,10 @@
       pede o bipe (vazio não manda; o erro limpa o campo); o clique duplo manda uma vez; o erro do servidor aparece;
    E. o admin: cria (os nomes do login, uma consulta só; o recibo da ação — sem resposta, o Criar de novo manda o mesmo envio),
       cancela (com o "tem certeza"), vê as feitas;
-   F. de minuto em minuto com a página à vista; o painel das três empresas leva o trecho. */
+   F. de minuto em minuto com a página à vista; o painel das três empresas leva o trecho;
+   G. (12/12, o dono: "ve de permitir abrir as tarefas ali do lado esquerdo clicando em cima … deixa aquele marcador Vermelho … Pois o
+      funcinário abre uma vez, já some") o número do botão é vermelho enquanto houver tarefa pra mim, mesmo depois de abrir; tocar numa
+      tarefa da fila vazia abre a lista NELA (marcada, e rola até ela uma vez só). */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +24,7 @@ const folga = async () => { for (let i = 0; i < 20; i++) await new Promise((r) =
 
 function montar(o) {
   o = o || {};
-  const els = new Map(), obs = { gets: [], posts: [], toasts: [], confirma: [], timers: [], docOuv: {} };
+  const els = new Map(), obs = { gets: [], posts: [], toasts: [], confirma: [], timers: [], docOuv: {}, rolou: [] };
   class El {
     constructor(tag) { this.tag = tag; this.style = {}; this.hidden = false; this.value = ''; this._h = ''; this.focos = 0; this.ouvintes = {}; this.title = ''; }
     set innerHTML(h) { this._h = String(h); for (const m of this._h.matchAll(/id="([A-Za-z]+)"/g)) { const e = new El('x'); e.id = m[1]; els.set(m[1], e); } }
@@ -29,6 +32,14 @@ function montar(o) {
     addEventListener(k, f) { this.ouvintes[k] = f; }
     focus() { this.focos++; }
     remove() { if (els.get(this.id) === this) els.delete(this.id); this.removido = true; }
+    /* (12/12) as tarefas desenhadas, com o data-tf de cada uma (o HTML decodificado, como o navegador) e o rolar até ela */
+    querySelectorAll(sel) {
+      if (sel !== '.tf-it') throw new Error('seletor não simulado: ' + sel);
+      return [...this._h.matchAll(/<div class="tf-it[^"]*"(?: data-tf="([^"]*)")?/g)].map((m) => {
+        const tf = m[1] == null ? undefined : m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        return { dataset: tf === undefined ? {} : { tf }, scrollIntoView: (o) => obs.rolou.push([tf, JSON.parse(JSON.stringify(o))]) };   /* (o objeto é de outro contexto: a cópia compara) */
+      });
+    }
   }
   const bt = new El('button'); bt.id = 'btTarefas'; bt.style.display = 'none'; els.set('btTarefas', bt);
   const reg = (e) => { if (e.id) els.set(e.id, e); return e; };
@@ -69,7 +80,7 @@ const LISTA = { ok: true, novas: 2, admin: false, avisos: [], tarefas: [
   /* ═══ B — o botão e a faixa ═══ */
   n = montar({ get: LISTA }); await folga();
   assert.deepStrictEqual(n.obs.gets, ['/emp/galpao-tarefas']);
-  assert.deepStrictEqual([n.bt.style.display, n.bt.innerHTML], ['', '📋 Tarefas<span class="tf-n nova">4</span><span class="tf-sinal" title="2 nova(s)"></span>'], 'o número (sem a do Lucas) e o sinal');
+  assert.deepStrictEqual([n.bt.style.display, n.bt.innerHTML], ['', '📋 Tarefas<span class="tf-n">4</span><span class="tf-sinal" title="2 nova(s)"></span>'], 'o número (sem a do Lucas) e o sinal');
   assert.strictEqual(n.bt.title, '4 tarefa(s) do galpão — 2 nova(s)');
   assert.deepStrictEqual([!!n.el('tfFaixa'), n.el('tfFaixa').innerHTML], [true, '<span>🔴 Tarefa urgente: descer &lt;b&gt;a&lt;/b&gt; caixa</span><button class="btn sm" onclick="abrirTarefas()">Ver</button>'], 'a 🔴 na hora, escapada');
   assert.ok(n.el('tfCss'), 'o estilo entra');
@@ -242,6 +253,40 @@ const LISTA = { ok: true, novas: 2, admin: false, avisos: [], tarefas: [
     const html = PG.renderizar(marca);
     assert.ok(html.split('async function abrirTarefas(').length === 2 && html.includes("api('" + marca.PREFIXO + "/galpao-tarefas'") && html.includes('id="btTarefas" onclick="abrirTarefas()"') && html.includes("+tarefasNoVazio(); return; }"), emp);
   }
+
+  /* ═══ G — (12/12) o número vermelho enquanto houver; a tarefa da fila vazia abre a lista nela ═══ */
+  n = montar({ get: LISTA }); await folga();
+  const css = n.el('tfCss').textContent;
+  assert.ok(/\.tf-n\{[^}]*background:#dc2626[;}]/.test(css) && !/\.tf-n\.nova/.test(css), 'o número é vermelho por si (não por ter nova): ' + css.slice(0, 200));
+  assert.ok(n.bt.innerHTML.includes('tf-sinal'), 'antes de abrir: o sinal das novas');
+  n.o.get = Object.assign({}, LISTA, { novas: 0 });   /* (o servidor, depois do visto) */
+  await n.f.abrirTarefas(); await folga();
+  assert.strictEqual(n.bt.innerHTML, '📋 Tarefas<span class="tf-n">4</span>', 'abriu a lista: o sinal da nova apaga, o número (vermelho) fica');
+  n.f.fecharTarefas();
+  /* a fila vazia: cada tarefa abre a lista nela — pelo data-tf (o id não entra no onclick: o id do sistema tem : e |) */
+  n.o.get = Object.assign({}, LISTA, { tarefas: LISTA.tarefas.concat([T('T"q\'<', 'verde', 'livre')]) }); await n.f._tfCarregar();
+  v = n.f.tarefasNoVazio();
+  assert.ok(v.includes('<div class="tf-it tf-abre amarela" data-tf="sis:rc:A-01-01-01|P1" onclick="abrirTarefas(this.dataset.tf)" title="abrir as tarefas">') &&
+    v.includes('<div class="tf-it tf-abre verde" data-tf="T&quot;q\'&lt;" onclick="abrirTarefas(this.dataset.tf)"') && (v.match(/onclick="abrirTarefas\(this\.dataset\.tf\)"/g) || []).length === 5, v);
+  n.obs.rolou.length = 0;
+  await n.f.abrirTarefas('Tp'); await folga();
+  h = n.el('tfCorpo').innerHTML;
+  assert.ok(h.includes('<div class="tf-it verde minha alvo" data-tf="Tp">') && (h.match(/ alvo"/g) || []).length === 1, 'a tocada vem marcada (só ela)');
+  assert.deepStrictEqual(n.obs.rolou, [['Tp', { block: 'center' }]], 'rola até ela — uma vez, não a cada redesenho (abrir redesenha duas)');
+  await n.f._tfCarregar();
+  assert.deepStrictEqual([n.obs.rolou.length, n.el('tfCorpo').innerHTML.includes(' minha alvo" data-tf="Tp"')], [1, true], 'a atualização de minuto em minuto: continua marcada, não rola de novo');
+  n.f.fecharTarefas(); await n.f.abrirTarefas('T"q\'<'); await folga();
+  assert.deepStrictEqual([n.obs.rolou.slice(-1)[0], n.el('tfCorpo').innerHTML.includes('class="tf-it verde livre alvo" data-tf="T&quot;q\'&lt;"')], [['T"q\'<', { block: 'center' }], true], 'o id com aspas: acha a tarefa');
+  /* pelo botão (sem tarefa tocada): nenhuma marcada, não rola */
+  n.f.fecharTarefas(); n.obs.rolou.length = 0; await n.f.abrirTarefas(); await folga();
+  assert.deepStrictEqual([n.el('tfCorpo').innerHTML.includes(' alvo"'), n.obs.rolou], [false, []], 'pelo botão: nada marcado');
+  /* a tocada que já saiu da lista (alguém fez): não rola; e quando a lista chega depois (abriu "carregando…"), rola nela */
+  n.f.fecharTarefas(); await n.f.abrirTarefas('Tsumiu'); await folga();
+  assert.deepStrictEqual([n.obs.rolou, n.el('tfCorpo').innerHTML.includes(' alvo"')], [[], false], 'a que saiu: nada');
+  { const n3 = montar({ get: { ok: false, erro: 'x' } }); await folga();
+    n3.o.get = LISTA; await n3.f.abrirTarefas('Tm'); await folga();
+    assert.deepStrictEqual(n3.obs.rolou, [['Tm', { block: 'center' }]], 'abriu sem a lista: rola quando ela chega'); }
+
   _fim = true;
-  console.log('ok — 📋 as tarefas no checkout: só com o WMS e o operador; o botão com o número e o sinal das novas; a 🔴 na faixa na hora; as tarefas na fila vazia; pegar/soltar/✅ (o bipe da posição), o ↗ da do sistema; o admin cria, cancela e vê as feitas; de minuto em minuto à vista');
+  console.log('ok — 📋 as tarefas no checkout: só com o WMS e o operador; o botão com o número e o sinal das novas; a 🔴 na faixa na hora; as tarefas na fila vazia; pegar/soltar/✅ (o bipe da posição), o ↗ da do sistema; o admin cria, cancela e vê as feitas; de minuto em minuto à vista; o número vermelho enquanto houver; a tarefa da fila vazia abre a lista nela');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -351,7 +351,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     com nome e hora; a do sistema some sozinha quando o sistema vê que foi feita (o ↗ abre a posição no 📍 Mapeamento —
     `?pos=` — ou a 🗃️ Caixa master pendente). O admin cria, cancela e vê as feitas (quem, quando, quanto levou). A fonte que não
     lê vira aviso na lista — nunca "nenhuma tarefa" calado. (lib/galpao-tarefas; rotas-galpao-tarefas; painel-tarefas.js;
-    galpao-separacao › recontarAbertos.)
+    galpao-separacao › recontarAbertos.) (12/12, o dono: "ve de permitir abrir as tarefas ali do lado esquerdo clicando em cima … E
+    enquanto tiver tarefas pendentes, deixa aquele marcador Vermelho … Pois o funcinário abre uma vez, já some.") O número do 📋 é
+    VERMELHO enquanto houver tarefa pra mim — abrir a lista só apaga o sinal • das novas; tocar numa tarefa da fila vazia abre a
+    lista NELA (marcada; rola até ela uma vez).
   - (v153) **🏷️ toda caixa master com etiqueta** (o dono: "Sempre q tiver cxa master etiquetar. De tamanho igual ou não"; "deixa o
     funcionário escolher se ele quer fazer da posição toda ou se do prédio todo"; "onde o estoquista mexer, o sistema saber se precisa
     de caixa master, e já avisar ele"). No card da posição do 📍 Mapeamento, o produto em caixa master SEM código ganha a linha
