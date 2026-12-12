@@ -79,7 +79,7 @@ const G = require('../lib/galpao-enderecos');
       /* (07/12) e na ⏳ Caixa master pendente (o contado sem a resposta da 📦 — todos aqui) */
       const pend = await M.chama('/' + P + '/localizacao-caixa-pendentes');
       assert.deepStrictEqual([pend.st, porSku(pend.o.itens)], [200, { 'COM-FOTO': 'https://indice/com.jpg', 'SEM-FOTO': 'https://indice/sem.jpg', 'pm-1': 'https://indice/pm1.jpg', 'FORA-DO-INDICE': null }]);
-      assert.deepStrictEqual([...new Set(tudo.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais'], 'o formato da resposta não muda');
+      assert.deepStrictEqual([...new Set(tudo.o.produtos.map((p) => Object.keys(p).join(',')))], ['sku,nome,ean,img,total,locais,kg'], 'o formato da resposta não muda (12/12: e o peso de uma peça)');
       assert.strictEqual(leituras, 1, 'duas telas, UMA leitura do índice');
       assert.deepStrictEqual(M.chamadas.filter((c) => /produto/.test(c)), [], 'nenhuma chamada ao Bling por causa da foto: ' + JSON.stringify(M.chamadas));
       /* o que está guardado na contagem não é mexido (a foto do índice é só de leitura) */

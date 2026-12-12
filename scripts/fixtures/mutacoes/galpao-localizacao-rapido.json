@@ -9,8 +9,8 @@
   {
    "nome": "r1 o nível volta a ser N01",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "'\">NÍVEL ' + dois(n) + '</button><div class=\"pp-vao\">';",
-   "para": "'\">N' + dois(n) + '</button><div class=\"pp-vao\">';"
+   "de": "'>NÍVEL ' + dois(n) + (pn ?",
+   "para": "'>N' + dois(n) + (pn ?"
   },
   {
    "nome": "r2 a etiqueta volta a dizer só \"apto 01\" (sem o endereço inteiro)",
@@ -21,8 +21,8 @@
   {
    "nome": "r3 o vão sem o apartamento por extenso",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : '') + ' · ' + resumo)",
-   "para": "esc(c + (def ? ' · área de defeito' : '') + ' · ' + resumo)"
+   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : '') + ' · ' + resumo + (pk ?",
+   "para": "esc(c + (def ? ' · área de defeito' : '') + ' · ' + resumo + (pk ?"
   },
   {
    "nome": "r4 os lados trocados",

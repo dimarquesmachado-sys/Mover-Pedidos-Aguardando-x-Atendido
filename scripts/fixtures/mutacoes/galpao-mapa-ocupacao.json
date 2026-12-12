@@ -111,7 +111,7 @@
   {
    "nome": "a tela não pinta a ocupação",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe);",
+   "de": " OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe, INV.pesoDoPredio);",
    "para": ""
   },
   {
@@ -153,8 +153,8 @@
   {
    "nome": "sem a vizinha, a ocupação pela metade vale",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe);",
-   "para": "OC.pintar(b, porCodigo[c], indice, INV.posicoesDe);"
+   "de": "OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe, INV.pesoDoPredio);",
+   "para": "OC.pintar(b, porCodigo[c], indice, INV.posicoesDe, INV.pesoDoPredio);"
   },
   {
    "nome": "os acrescentados sem o copo (Codex #1254)",

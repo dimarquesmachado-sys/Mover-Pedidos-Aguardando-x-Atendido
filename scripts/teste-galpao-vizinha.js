@@ -140,6 +140,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* TODO O ESTOQUE: os produtos das duas */
   r = await gira.pedir('GET', '/localizacao-tudo');
   assert.deepStrictEqual([r.corpo.produtos.map((p) => [p.sku, p.total, p.empresa]), r.corpo.vizinha], [[['GIRA-1', 5, undefined], ['GIRA-2', 1, undefined], ['GOOD-9', 3, 'good']], { id: 'good', nome: 'GOOD' }]);
+  assert.deepStrictEqual([r.corpo.produtos.every((p) => 'kg' in p), 'pesos_erro' in r.corpo], [true, false], '12/12: o peso de cada um, das duas');
 
   /* ONDE ESTÁ o produto: o da vizinha é perguntado a ela */
   r = await gira.pedir('GET', '/localizacao-produto?sku=GOOD-9&empresa=good');
@@ -267,6 +268,8 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.st, r.corpo.itens.map((x) => x.sku), r.corpo.vizinha], [200, ['GIRA-1'], { erro: 'o WMS da GOOD não está no ar', id: 'good', nome: 'GOOD' }]);
   r = await gira.pedir('GET', '/localizacao-tudo');
   assert.deepStrictEqual([r.corpo.produtos.map((p) => p.sku), r.corpo.vizinha.erro], [['GIRA-1', 'GIRA-2', 'GIRA-3'], 'o WMS da GOOD não está no ar']);
+  /* (Codex #1263) sem o estoque dela, o peso das posições não se sabe: nenhum peso (nunca o de uma empresa só como se fosse o total) */
+  assert.deepStrictEqual([r.corpo.produtos.some((p) => 'kg' in p), r.corpo.pesos_erro], [false, 'sem o estoque contado da GOOD, o peso não se sabe']);
   r = await gira.pedir('GET', '/localizacao-historico');
   assert.deepStrictEqual([r.st, r.corpo.linhas.every((x) => !x.empresa), r.corpo.linhas.length > 0, r.corpo.vizinha.erro], [200, true, true, 'o WMS da GOOD não está no ar']);
   r = await gira.pedir('GET', '/localizacao-desfazer');
@@ -283,7 +286,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* a vizinha responde erro na leitura (o arquivo dela ilegível): o daqui continua, com o aviso */
   V.registrar('good', 'local', { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'não consegui ler a contagem do galpão' } }) });
   r = await gira.pedir('GET', '/localizacao-tudo');
-  assert.deepStrictEqual([r.st, r.corpo.produtos.length, r.corpo.vizinha.erro], [200, 3, 'não consegui ler a contagem do galpão']);
+  assert.deepStrictEqual([r.st, r.corpo.produtos.length, r.corpo.vizinha.erro, r.corpo.produtos.some((p) => 'kg' in p), r.corpo.pesos_erro], [200, 3, 'não consegui ler a contagem do galpão', false, 'sem o estoque contado da GOOD, o peso não se sabe']);
   /* e o contrário: a contagem DAQUI ilegível continua sendo erro (não vira "só o da vizinha") */
   V.registrar('good', 'local', { atender: good.h.atender });
   { const arq = path.join(gira.dir, 'galpao-estoque.json'), bom = fs.readFileSync(arq);
