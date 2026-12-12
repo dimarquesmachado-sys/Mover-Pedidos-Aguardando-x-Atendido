@@ -176,7 +176,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.st, r.corpo.ok], [400, false], 'sem a dona, o produto da GOOD não está na contagem da Girassol: não move');
   { const n = good.chamadas.loc.length, m = gira.chamadas.loc.length;
     r = await gira.pedir('POST', '/localizacao-bling', { sku: 'GOOD-9', empresa: 'good' });
-    assert.deepStrictEqual([r.st, r.corpo.bling.ok, r.corpo.empresa, good.chamadas.loc.length - n, gira.chamadas.loc.length - m, good.chamadas.loc[n][1]], [200, true, 'good', 1, 0, 'A-01-01-01, A-01-02-01']); }
+    assert.deepStrictEqual([r.st, r.corpo.bling.ok, r.corpo.empresa, good.chamadas.loc.length - n, gira.chamadas.loc.length - m, good.chamadas.loc[n][1]], [200, true, 'good', 1, 0, 'A-01-01-01/A-01-02-01']); }
 
   /* o HISTÓRICO: as duas contagens, do mais novo pro mais velho, o da vizinha com o nome dela — e em páginas */
   r = await gira.pedir('GET', '/localizacao-historico?limite=100&pular=0');

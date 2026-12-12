@@ -549,9 +549,14 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([x.o.bling, M.locBling], [{ ok: true, localizacao: 'A-01-01-01' }, [['novo', 'A-01-01-01', 'joao']]], 'a localização sobe do servidor, com quem lançou');
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'NOVO', qtd: 5 });
     assert.deepStrictEqual([x.st, 'kit_nao_conferido' in x.o, x.o.locais.map((l) => [l.endereco, l.qtd])], [200, false, [['A-01-01-01', 2], ['A-01-02-02', 5]]]);
-    assert.deepStrictEqual(M.locBling[1], ['novo', 'A-01-01-01, A-01-02-02', 'joao'], 'com o código como o Bling escreve (o do 1º lançamento) e TODOS os lugares');
+    assert.deepStrictEqual(M.locBling[1], ['novo', 'A-01-01-01/A-01-02-02', 'joao'], 'com o código como o Bling escreve (o do 1º lançamento) e TODOS os lugares, separados por "/" (12/12)');
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E-05-03-01', sku: 'outro', qtd: 0 });
-    assert.deepStrictEqual([x.st, x.o.bling, M.locBling.length], [200, { ok: true, mantida: true }, 2], 'sem lugar contado: o Bling não é mexido');
+    /* 12/12 (o dono: "Se zerou em todos lugares, aí sim, limpa a localização no Bling … ou alguma sinalização SEM ESTOQUE"): o
+       produto que ficou sem lugar contado grava "SEM ESTOQUE" (antes, o Bling ficava com a posição velha) */
+    assert.deepStrictEqual([x.st, x.o.bling, M.locBling.length, M.locBling[2]], [200, { ok: true, localizacao: 'SEM ESTOQUE' }, 3, ['outro', 'SEM ESTOQUE', 'joao']], 'sem lugar contado: SEM ESTOQUE no Bling');
+    /* (Codex #1275) o que o WMS NUNCA contou (o "Tentar de novo" de um SKU qualquer): o Bling não é mexido — a localização de antes fica */
+    x = await M.chama('POST', P + '/localizacao-bling', 'ok', { sku: 'nunca-contado' });
+    assert.deepStrictEqual([x.st, x.o.bling, M.locBling.length], [200, { ok: true, mantida: true }, 3], 'nunca contado: o Bling não é mexido');
     assert.deepStrictEqual(M.kit, ['kit1', 'PAI1', 'novo'], pasta + ': a trava de kit perguntou além da 1ª vez');
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'E-05-03-01', sku: 'novo', qtd: -2 });
     assert.deepStrictEqual([x.st, /quantidade inválida/.test(x.o.erro)], [400, true]);
@@ -574,7 +579,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-01-01', para: 'E-05-03-01', sku: 'novo', qtd: 9 });
     assert.deepStrictEqual([x.st, x.o.erro], [400, 'em A-01-01-01 estão contados 2 — não dá pra mover 9']);
     x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'LOC-A-01-01-01', para: 'e-05-03-01', sku: 'novo', qtd: 1 });
-    assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.bling], [200, { endereco: 'A-01-01-01', qtd: 1 }, { endereco: 'E-05-03-01', qtd: 1 }, { ok: true, localizacao: 'A-01-01-01, A-01-02-02, E-05-03-01' }]);
+    assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.bling], [200, { endereco: 'A-01-01-01', qtd: 1 }, { endereco: 'E-05-03-01', qtd: 1 }, { ok: true, localizacao: 'A-01-01-01/A-01-02-02/E-05-03-01' }]);
     /* 05/12 — O MOVER NÃO SE REPETE (achado da revisão do GPT: a resposta se perdeu, a tela mandou de novo e moveu outra vez).
        O mesmo `envio` com o mesmo movimento devolve o de antes (repetido) e não move; com outro movimento, recusa; vale depois
        de reiniciar (está no arquivo); sem envio, como sempre */
@@ -627,9 +632,9 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       await new Promise((ok) => setTimeout(ok, 20));
       M.gravar.atraso = null; soltar();
       const [ra, rb, rc] = await Promise.all([a, b, c]);
-      assert.deepStrictEqual(M.locBling.slice(n0).map((l) => l[1]), ['A-01-01-01, A-01-02-01, A-01-02-02, E-05-03-01', 'A-01-01-01, A-01-02-01, A-01-02-02, E-05-01-01, E-05-02-01, E-05-03-01'],
+      assert.deepStrictEqual(M.locBling.slice(n0).map((l) => l[1]), ['A-01-01-01/A-01-02-01/A-01-02-02/E-05-03-01', 'A-01-01-01/A-01-02-01/A-01-02-02/E-05-01-01/+2'],
         'uma escrita por vez; a que esperava leu o estado de agora, e o 3º pedido pegou a mesma escrita');
-      assert.deepStrictEqual([ra.o.bling.ok, rb.o.bling.localizacao, rc.o.bling.localizacao], [true, 'A-01-01-01, A-01-02-01, A-01-02-02, E-05-01-01, E-05-02-01, E-05-03-01', 'A-01-01-01, A-01-02-01, A-01-02-02, E-05-01-01, E-05-02-01, E-05-03-01']);
+      assert.deepStrictEqual([ra.o.bling.ok, rb.o.bling.localizacao, rc.o.bling.localizacao], [true, 'A-01-01-01/A-01-02-01/A-01-02-02/E-05-01-01/+2', 'A-01-01-01/A-01-02-01/A-01-02-02/E-05-01-01/+2']);
       for (const e of ['A-01-02-01', 'E-05-01-01', 'E-05-02-01']) await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: e, sku: 'novo', qtd: 0 }); }
     /* o Bling recusou / demorou: a tela fica sabendo, e "tentar de novo" sobe o estado de agora */
     M.gravar.falha = 'erro Bling 422';
@@ -641,7 +646,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.deepStrictEqual([x.st, x.o.bling.ok, x.o.bling.pendente], [200, false, true], 'Bling lento: responde e segue subindo');
       M.gravar.atraso = null; soltar(); await new Promise((ok) => setTimeout(ok, 20)); }
     x = await M.chama('POST', P + '/localizacao-bling', 'ok', { sku: 'NOVO' });
-    assert.deepStrictEqual(x.o, { ok: true, bling: { ok: true, localizacao: 'A-01-01-01, A-01-02-02, E-05-03-01' } });
+    assert.deepStrictEqual(x.o, { ok: true, bling: { ok: true, localizacao: 'A-01-01-01/A-01-02-02/E-05-03-01' } });
     x = await M.chama('POST', P + '/localizacao-bling', 'ok', {});
     assert.deepStrictEqual([x.st, x.o.erro], [400, 'falta o SKU do produto']);
     x = await M.chama('POST', P + '/localizacao-bling', null, { sku: 'NOVO' });
