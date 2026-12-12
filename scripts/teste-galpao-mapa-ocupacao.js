@@ -65,7 +65,7 @@ const doc = () => { const els = {}; const el = (id) => els[id] || (els[id] = Obj
   assert.deepStrictEqual([OC.lembrado(), OC.aplicar(d, OC.lembrado())], ['copo', 'copo'], 'nada lembrado: o copo');
   assert.deepStrictEqual([['planta', 'mapa', 'plantaNovos'].map((id) => d.els[id].cls.has('ocup-cores')), d.els['ocup-copo'].attrs['aria-pressed'], d.els['ocup-cores'].attrs['aria-pressed'], guardado],
     [[false, false, false], 'true', 'false', {}], 'o copo, sem gravar ao abrir');
-  assert.ok(d.els.ocupLegenda.innerHTML.includes('quase cheio') && !d.els.ocupLegenda.innerHTML.includes('defeito'), d.els.ocupLegenda.innerHTML);
+  assert.ok(d.els.ocupLegenda.innerHTML.includes('quase cheio') && d.els.ocupLegenda.innerHTML.includes('<i class="oc-am oc-def" aria-hidden="true"></i>defeito</span>'), '12/12 (o dono: "Tanto copo d agua qto cores, deixa o defeito em branco"): a legenda do copo com a área de defeito: ' + d.els.ocupLegenda.innerHTML);
   assert.strictEqual(OC.aplicar(d, 'cores', true), 'cores');
   assert.deepStrictEqual([['planta', 'mapa', 'plantaNovos'].map((id) => d.els[id].cls.has('ocup-cores')), d.els['ocup-copo'].attrs['aria-pressed'], d.els['ocup-cores'].attrs['aria-pressed'], guardado.galpao_mapa_ocupacao, OC.lembrado()],
     [[true, true, true], 'false', 'true', 'cores', 'cores'], 'as cores: na planta, no ☰ Mapa e nos acrescentados; lembrado');

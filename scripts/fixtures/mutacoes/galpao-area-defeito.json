@@ -417,44 +417,50 @@
   {
    "nome": "v1 o J-13 com produto volta a ficar verde",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n",
+   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}\n",
    "para": ""
   },
   {
    "nome": "v2 o J-13 com produto sem a linha pontilhada",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "border:2px dashed var(--difere);outline:0}",
-   "para": "border:2px solid var(--difere);outline:0}"
+   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff",
+   "para": "  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px solid #fff"
   },
   {
    "nome": "v3 o J-13 com produto com o fundo verde",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "{background:rgba(255,107,107,.26);border:2px dashed",
-   "para": "{background:rgba(61,220,132,.24);border:2px dashed"
+   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed",
+   "para": "  .pl-desenho button.pl.pl-defeito.tem{background:rgba(61,220,132,.24);border:2px dashed"
   },
   {
    "nome": "v4 o J-13 aberto volta ao amarelo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n",
+   "de": "  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}\n",
    "para": ""
   },
   {
    "nome": "v5 o mouse no J-13 volta ao amarelo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n",
+   "de": "  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}\n",
    "para": ""
   },
   {
    "nome": "v6 o aberto antes do contado (o aberto com produto parece fechado)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n",
-   "para": "  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,107,107,.42);border:3px dashed var(--difere);outline:0;box-shadow:0 0 0 2px rgba(255,107,107,.35),0 0 16px rgba(255,107,107,.8)}\n  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:var(--difere)}\n  .pl-desenho button.pl.pl-defeito.tem{background:rgba(255,107,107,.26);border:2px dashed var(--difere);outline:0}\n"
+   "de": "  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}\n  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}\n  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}\n",
+   "para": "  .pl-desenho button.pl.pl-defeito[aria-pressed=\"true\"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}\n  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}\n  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}\n"
   },
   {
    "nome": "v7 o prédio comum fica vermelho",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  .pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84}",
    "para": "  .pl-desenho button.pl.tem{background:rgba(255,107,107,.26);border-color:#3ddc84}"
+  },
+  {
+   "nome": "v8 (12/12) a área de defeito vermelha de novo (sem produto)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  .pl-desenho button.pl.pl-defeito{outline:2px dashed #fff;",
+   "para": "  .pl-desenho button.pl.pl-defeito{outline:2px dashed var(--difere);"
   }
  ]
 }

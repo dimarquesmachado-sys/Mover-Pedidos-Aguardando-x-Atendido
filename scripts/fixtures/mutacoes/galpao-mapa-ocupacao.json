@@ -93,8 +93,8 @@
   {
    "nome": "a legenda das cores sem o defeito",
    "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
-   "de": " + q('oc-def', 'defeito')",
-   "para": ""
+   "de": "q('oc4', 'cheio') + q('oc0', 'vazio') + q('oc-def', 'defeito')",
+   "para": "q('oc4', 'cheio') + q('oc0', 'vazio')"
   },
   {
    "nome": "o modo não é lembrado",
@@ -161,6 +161,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": ".pl-novos button.tem{border-color:#3ddc84;background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%)}",
    "para": ".pl-novos button.tem{border-color:#3ddc84}"
+  },
+  {
+   "nome": "(12/12) a legenda do copo sem o defeito",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "q('oc-c100', 'cheio') + q('oc0', 'vazio') + q('oc-def', 'defeito')",
+   "para": "q('oc-c100', 'cheio') + q('oc0', 'vazio')"
   }
  ]
 }
