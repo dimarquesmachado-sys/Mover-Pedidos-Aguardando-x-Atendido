@@ -164,14 +164,14 @@
   {
    "nome": "p28 o vão com coisa sem o resumo (SKUs · un.)",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + caixas(",
-   "para": "(s.unidades ? caixas("
+   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas(",
+   "para": "(s.unidades ? (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas("
   },
   {
    "nome": "p29 o rótulo do vão sem dizer o que tem",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : '') + ' · ' + resumo)",
-   "para": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : ''))"
+   "de": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : '') + ' · ' + resumo + (pk ? ' · ' + pesoTexto(s, true) : ''))",
+   "para": "esc(c + ' · ' + nomeApto(p, a, false, n) + (def ? ' · área de defeito' : '') + (pk ? ' · ' + pesoTexto(s, true) : ''))"
   },
   {
    "nome": "p30 o apartamento 02 desenhado à esquerda",
@@ -206,8 +206,8 @@
   {
    "nome": "p35 vão vazio também ganha caixa",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + caixas(s.unidades, estante) : '<span class=\"vz\">' + esc(resumo) + '</span>')",
-   "para": "('<span class=\"chip\">' + esc(resumo) + '</span>' + caixas(s.unidades, estante))"
+   "de": "(s.unidades ? '<span class=\"chip\">' + esc(resumo) + '</span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas(s.unidades, estante) : '<span class=\"vz\">' + esc(resumo) + '</span>')",
+   "para": "('<span class=\"chip\">' + esc(resumo) + '</span>' + (pk ? '<span class=\"pp-kg\">⚖️ ' + esc(pk) + '</span>' : '') + caixas(s.unidades, estante))"
   },
   {
    "nome": "q2 o botão da lista só abre (não recolhe)",

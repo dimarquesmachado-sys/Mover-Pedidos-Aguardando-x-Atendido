@@ -27,8 +27,8 @@
   {
    "nome": "i4 o prédio de cabeça pra baixo",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      h += '<div class=\"pp-linha\"><button type=\"button\" class=\"rk-nivel\"",
-   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      h += '<div class=\"pp-linha\"><button type=\"button\" class=\"rk-nivel\""
+   "de": "    for (var n = p.niveis; n >= 1; n--) {\n      var pn = pesoTexto(",
+   "para": "    for (var n = 1; n <= p.niveis; n++) {\n      var pn = pesoTexto("
   },
   {
    "nome": "i5 a posição aberta sem marca",
@@ -207,8 +207,8 @@
   {
    "nome": "r2 a referência da aprovação vaza",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "locais: x.locais.map((l) => Object.assign({ endereco: l.endereco, qtd: l.qtd, contado_em: l.contado_em || null, contado_por: l.contado_por || null }, ehDefeito(l.endereco) ? { defeito: true } : {})) }));",
-   "para": "locais: x.locais, refs: x.refs }));"
+   "de": "locais: x.locais.map((l) => Object.assign({ endereco: l.endereco, qtd: l.qtd, contado_em: l.contado_em || null, contado_por: l.contado_por || null }, ehDefeito(l.endereco) ? { defeito: true } : {})) },",
+   "para": "locais: x.locais, refs: x.refs },"
   },
   {
    "nome": "r3 sem a rota do inventário",

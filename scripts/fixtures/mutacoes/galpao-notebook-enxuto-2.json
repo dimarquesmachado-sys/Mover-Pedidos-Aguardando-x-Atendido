@@ -483,7 +483,7 @@
   {
    "nome": "f80 a descrição do prédio sem o que tem contado",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "      ' · ' + (!indice ? '…' : tudo.unidades ? skus(tudo.skus) + ' · ' + un(tudo.unidades) : 'nada contado ainda') + '</div>';",
+   "de": "      ' · ' + (!indice ? '…' : tudo.unidades ? skus(tudo.skus) + ' · ' + un(tudo.unidades) + (pesoTexto(tudo) ? ' · ⚖️ ' + pesoTexto(tudo, true) : '') : 'nada contado ainda') + '</div>';",
    "para": "      '</div>';"
   },
   {
