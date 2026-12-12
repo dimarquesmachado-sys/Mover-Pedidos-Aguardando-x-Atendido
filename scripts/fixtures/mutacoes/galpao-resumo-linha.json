@@ -1,0 +1,45 @@
+{
+ "origem": "12/12 — o resumo da posição numa linha só (o dono, com o print do A-08: \"Faz caber lado a lado, nao deixa embaixo\"): lib/checkout/painel/inventario-galpao › caberResumo diminui a letra do chip que não cabe até os SKUs e as unidades ficarem lado a lado; abaixo de 8 px, duas linhas como antes; a tela chama depois de desenhar o prédio",
+ "_nota": "cada mutação desfaz uma parte da regra; o teste tem que acusar",
+ "testes": [
+  "scripts/teste-galpao-resumo-linha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o resumo que não cabe não diminui",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "while (!numaLinha(ch) && f - 0.5 >= RESUMO_MIN) { f -= 0.5; ch.style.fontSize = f + 'px'; }",
+   "para": "void f;"
+  },
+  {
+   "nome": "r2 a letra diminui até sumir (sem o mínimo)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "while (!numaLinha(ch) && f - 0.5 >= RESUMO_MIN) {",
+   "para": "while (!numaLinha(ch) && f - 0.5 >= 1) {"
+  },
+  {
+   "nome": "r3 o que nem com a menor cabe fica pequeno e quebrado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!numaLinha(ch)) ch.style.fontSize = '';   /* (nem com a menor",
+   "para": "    if (false) ch.style.fontSize = '';   /* (nem com a menor"
+  },
+  {
+   "nome": "r4 refeito a partir da letra que ficou",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      ch.style.fontSize = '';\n      var f =",
+   "para": "      var f ="
+  },
+  {
+   "nome": "r6 a tela não chama depois de desenhar o prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " INV.caberResumo($('predio'));",
+   "para": ""
+  },
+  {
+   "nome": "r7 os dois pedaços na mesma linha conferidos errado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return !a || a === b || a.offsetTop === b.offsetTop;",
+   "para": "return true;"
+  }
+ ]
+}
