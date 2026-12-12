@@ -150,6 +150,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     travadas fica à mão sem escolher o carrinho, que não se escolhe); o checkout
     continua achando o pedido pela caixa ("🔓 já tirada da caixa"). Encerrar a lista com peça na mão que uma caixa espera: recusado.
     (galpao-separacao › caixasPresas, liberarCaixas, fechar; rotas-galpao-separacao › /separar-caixas-liberar; separar.html.)
+    Acerto (Codex #1248): a caixa que o checkout esvaziou fica liberada DE VEZ (a soltura é gravada na lista — o pedido reaberto
+    no checkout não prende de novo a caixa que já tem outro pedido); e a lista fechada com caixa ocupada não sai do arquivo com
+    os 30 dias (a trava sai dela). (galpao-separacao › marcarEmbaladas, caixaOcupada, gravar.)
   - ⬜ (próximo, Codex item 4 parte B) **o bipe da caixa no checkout**: o pedido que veio do carrinho pede o bipe da caixa antes dos
     produtos (a errada, recusada); bipar a caixa abre o pedido dela. A caixa continua sendo liberada pelo checkout concluído.
   - ⬜ **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz

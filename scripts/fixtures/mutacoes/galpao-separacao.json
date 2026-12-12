@@ -176,8 +176,8 @@
   {
    "nome": "g22 a lista aberta velha sai do arquivo",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "todas.filter((x) => d.listas[x].estado === 'aberta').concat(fechadas)",
-   "para": "fechadas"
+   "de": "todas.filter((x) => d.listas[x].estado === 'aberta' || ficam.has(x))",
+   "para": "todas.filter((x) => ficam.has(x))"
   },
   {
    "nome": "g23 o mover conta como recontagem (a origem)",
