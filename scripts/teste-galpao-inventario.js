@@ -917,7 +917,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* (Codex #1254) no 🎨 Cores, o aberto / o produto buscado continua à vista no ☰ Mapa e nos acrescentados (o azul passa por cima das cores) */
     assert.ok(HTML.includes(' #mapa.ocup-cores .cel[aria-pressed="true"],#mapa.ocup-cores .cel.tem[aria-pressed="true"]{background:#5bd1ff;border-color:#5bd1ff;color:#06222e;box-shadow:none}') &&
       HTML.includes(' #plantaNovos.ocup-cores .pl-novo[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;') &&
-      HTML.indexOf('#mapa.ocup-cores .cel.tem[aria-pressed="true"]') > HTML.indexOf('#mapa.ocup-cores .cel.tem.oc4'), 'a seleção vem depois das cores (e com o #mapa / #plantaNovos, passa por cima)'); }
+      HTML.indexOf('#mapa.ocup-cores .cel.tem[aria-pressed="true"]') > HTML.indexOf('#mapa.ocup-cores .cel.tem.oc4'), 'a seleção vem depois das cores (e com o #mapa / #plantaNovos, passa por cima)');
+    /* (Codex #1254) o copo d'água também nos prédios acrescentados pelo painel (fora do desenho) — com a seleção depois, por cima */
+    { const r = '.pl-novos button.tem{border-color:#3ddc84;background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%)}';
+      assert.ok(HTML.includes(r) && HTML.indexOf('.pl-novos button[aria-pressed="true"]{') > HTML.indexOf(r), 'o copo nos acrescentados'); } }
   /* a faixa do zoom anda com a planta (dentro da rolagem, parada quando rola de lado) e a lista de Escolher/destino começa do 01 */
   assert.ok(/<div id="plantaRolagem" class="pl-rolagem"><div class="pl-zoom"[^>]*>(?:<button type="button" id="zoom(?:Menos|Mais|Inteira)" data-acao="zoom" data-zoom="(?:menos|mais|inteira)"[^>]*>[^<]+<\/button>){3}<\/div><div id="planta"/.test(HTML) &&
     HTML.includes('.pl-zoom{position:sticky;left:0;'), 'os 3 botões do zoom, dentro da rolagem');

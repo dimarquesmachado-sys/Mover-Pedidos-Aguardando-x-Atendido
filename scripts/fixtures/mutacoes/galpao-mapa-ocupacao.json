@@ -155,6 +155,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe);",
    "para": "OC.pintar(b, porCodigo[c], indice, INV.posicoesDe);"
+  },
+  {
+   "nome": "os acrescentados sem o copo (Codex #1254)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".pl-novos button.tem{border-color:#3ddc84;background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%)}",
+   "para": ".pl-novos button.tem{border-color:#3ddc84}"
   }
  ]
 }
