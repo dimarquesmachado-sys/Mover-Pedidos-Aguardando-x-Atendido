@@ -517,6 +517,66 @@
    "arquivo": "lib/checkout/painel/painel-tarefas.js",
    "de": "' · levou ' + _tfDur(Math.round((fim - ini) / 60000))",
    "para": "' · levou ' + _tfHa(t.criada_em).replace('há ', '')"
+  },
+  {
+   "nome": "(12/12) o número cinza depois de abrir",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "border-radius:9px;background:#dc2626;color:#fff;font-size:11px",
+   "para": "border-radius:9px;background:#334155;color:#fff;font-size:11px"
+  },
+  {
+   "nome": "(12/12) a tarefa da fila vazia não abre",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "\" onclick=\"abrirTarefas(this.dataset.tf)\" title=\"abrir as tarefas\">",
+   "para": "\" title=\"abrir as tarefas\">"
+  },
+  {
+   "nome": "(12/12) a tarefa da fila vazia abre no topo",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "onclick=\"abrirTarefas(this.dataset.tf)\"",
+   "para": "onclick=\"abrirTarefas()\""
+  },
+  {
+   "nome": "(12/12) a fila vazia sem o id",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "'\" data-tf=\"' + esc(t.id) + '\" onclick=",
+   "para": "'\" onclick="
+  },
+  {
+   "nome": "(12/12) a fila vazia sem a mãozinha",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "'<div class=\"tf-it tf-abre ' + esc(t.prioridade)",
+   "para": "'<div class=\"tf-it ' + esc(t.prioridade)"
+  },
+  {
+   "nome": "(12/12) a tocada sem marca",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "(t.id === _tfAlvo ? ' alvo' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(12/12) a lista sem o id",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "'\" data-tf=\"' + id + '\"><div class=\"tf-tit\">'",
+   "para": "'\"><div class=\"tf-tit\">'"
+  },
+  {
+   "nome": "(12/12) não rola até a tocada",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "a.scrollIntoView({ block: 'center' });",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) rola a cada atualização",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "if(a){ _tfRolar = false; ",
+   "para": "if(a){ "
+  },
+  {
+   "nome": "(12/12) o botão abre na tocada de antes",
+   "arquivo": "lib/checkout/painel/painel-tarefas.js",
+   "de": "_tfAlvo = alvo || null; _tfRolar = !!_tfAlvo;",
+   "para": "if(alvo){ _tfAlvo = alvo; _tfRolar = true; }"
   }
  ]
 }
