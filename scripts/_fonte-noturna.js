@@ -33,6 +33,7 @@ function pecasFalsas(troca) {
     mlBilling: { mlBillingSync: nada }, vendasDia: { mlSyncFees: nada }, shopee: { pedirAoSync: nada, coletarDevolucoes: nada, coletarCarteira: nada },
     tiktokFinanceiro: nada, tiktokCompletar: nada, canarioCron: nada, podarExpedicao: null,
     fotosCatalogo: { rodar: async () => 'PULADO: fotos de mentira', estado: () => ({ rodando: false }), alteradosDesde: nada },
+    pesosGalpao: { rodar: async () => 'PULADO: pesos de mentira', estado: () => ({ ok: true, rodando: false }) },
     CACHE_DIR: null, readJson: (f, p) => p, writeJson: () => {}, VERSAO: 'v-teste', validarSessao: () => null, ehAdmin: () => false, json: (res, c, b) => { res.c = c; res.b = b; },
   }, troca || {});
 }

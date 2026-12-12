@@ -1,0 +1,123 @@
+{
+ "origem": "O peso de cada produto contado no galpão (12/12 — passos 5 e 6 do WMS); o dono: \"Hj ja da pra saber os pesos e termos uma noção de cada predio? Depois a gente define os limites?\"",
+ "_nota": "só os contados com peça e com id; o peso do Bling em kg (sem peso nunca vira 0); o 404; a ordem (nunca lidos, os mais velhos); os 30 dias e o id que muda; o teto e a pausa; o Bling que pára; o arquivo e a contagem que não leem; duas rodadas; o andamento; a etapa da madrugada (antes das fotos, a que pára é erro) e a rota do admin",
+ "testes": [
+  "scripts/teste-galpao-pesos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o zerado entra",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "r.produtos.filter((p) => p && p.total > 0)",
+   "para": "r.produtos.filter((p) => p)"
+  },
+  {
+   "nome": "m2 o zero vira peso",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "return Number.isFinite(n) && n > 0 ?",
+   "para": "return Number.isFinite(n) && n >= 0 ?"
+  },
+  {
+   "nome": "m3 a peça leve vira 0 kg",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "Math.round(n * 1e6) / 1e6",
+   "para": "Math.round(n * 1000) / 1000"
+  },
+  {
+   "nome": "m4 o 404 pára a noite",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (resp && !resp.ok && DEFINITIVO.has(resp.status)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m5 a resposta sem o produto vira sem peso",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!prod) { r.parou =",
+   "para": "if (!prod && false) { r.parou ="
+  },
+  {
+   "nome": "m6 não relê depois de 30 dias",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "!(Date.parse(d.skus[p.chave].em) > velho)",
+   "para": "false"
+  },
+  {
+   "nome": "m7 o id que não bate não relê",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "String(d.skus[p.chave].id) !== p.id || ",
+   "para": ""
+  },
+  {
+   "nome": "m8 o nunca lido não vem primeiro",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "(d.skus[a.chave] ? Date.parse(d.skus[a.chave].em) || 0 : -1) - (d.skus[b.chave] ? Date.parse(d.skus[b.chave].em) || 0 : -1) || ",
+   "para": ""
+  },
+  {
+   "nome": "m9 sem o teto da noite",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "i < fila.length && i < max",
+   "para": "i < fila.length"
+  },
+  {
+   "nome": "m10 sem a pausa entre um e outro",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (i + 1 < fila.length && i + 1 < max) await dorme(pausa);",
+   "para": ""
+  },
+  {
+   "nome": "m11 o arquivo que não lê vira vazio",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!d) throw new Error('não consegui ler os pesos guardados (' + ARQUIVO + ') — nada foi lido do Bling');",
+   "para": "if (!d) return { contados: 0, lidos: 0 };"
+  },
+  {
+   "nome": "m12 duas rodadas juntas",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (rodando) return 'PULADO: os pesos já estão sendo lidos';",
+   "para": ""
+  },
+  {
+   "nome": "m13 o sem id vai pro Bling",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "c.lista.filter((p) => p.id && (",
+   "para": "c.lista.filter((p) => ("
+  },
+  {
+   "nome": "m14 o andamento não separa o não achado",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (x.nao_achado) nao++; else if",
+   "para": "if"
+  },
+  {
+   "nome": "m15 a contagem que não lê vira nenhum",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (c.erro) throw new Error(c.erro);",
+   "para": "if (c.erro) return 'PULADO: ' + c.erro;"
+  },
+  {
+   "nome": "m16 a noite que parou no meio não é erro",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        if (r && typeof r === 'object' && r.parou) throw new Error(G.texto(r));\n",
+   "para": ""
+  },
+  {
+   "nome": "m17 a rota dos pesos sem admin",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (method === 'GET' && p === PREFIXO + '/galpao-pesos' && ctx && ctx.pesosGalpao) {\n      if (!adm) { json(res, 404, { error: 'not found' }); return true; }",
+   "para": "if (method === 'GET' && p === PREFIXO + '/galpao-pesos' && ctx && ctx.pesosGalpao) {"
+  },
+  {
+   "nome": "m18 a rota roda duas vezes junto",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (e0.ok && e0.rodando) { json(res, 409",
+   "para": "if (false) { json(res, 409"
+  },
+  {
+   "nome": "m19 a etapa dos pesos depois das fotos",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        return G.texto(r);\n      });\n    }\n    /* 07/12 — AS FOTOS DOS PRODUTOS",
+   "para": "        return G.texto(r);\n      });\n    }\n    if (ctx && ctx.fotosCatalogo) await etapa('fotos do catálogo (de novo)', async () => 'ok');\n    /* 07/12 — AS FOTOS DOS PRODUTOS"
+  }
+ ]
+}

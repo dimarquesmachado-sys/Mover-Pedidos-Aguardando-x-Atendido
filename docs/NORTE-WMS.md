@@ -93,6 +93,22 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   E o LIMITE DA FILEIRA (08/12): "limitar uma fileira do porta paletes ate um maximo de x quilos, toneladas, caso a gte mude um
   dia de galpao" — cada fileira de porta-palete com o peso máximo dela (o que o piso e a estrutura aguentam); o WMS soma o que
   está guardado na fileira e não deixa guardar além (o "onde guardar" nem propõe, e o 📥 Guardar avisa).
+  (12/12) O dono detalhou os limites, ainda a confirmar com as medidas e a placa do fabricante: no chão (nível 01 do porta-palete)
+  "não tem problema se bater 1000kg … só tem produto no palete, já q não apoia na estrutura"; nos aéreos "não deixa passar de
+  800kg"; estante "máximo 40kg por bandeja"; três limites ao mesmo tempo — "Por apartamento: peso máximo de cada palete. Por nível:
+  peso máximo suportado pelo par de longarinas … Por módulo: peso máximo suportado pela estrutura entre as duas laterais azuis.
+  Esses limites são independentes e precisam ser respeitados simultaneamente" — e a ideia (de uma tabela que ele trouxe) de 400 kg
+  por apartamento no último nível e 700 kg nos de baixo, 2.500 kg por lado e 5.000 kg por módulo, ou um teto de 3.000 kg por
+  módulo; e no mapa a barra de ocupação por peso em cada apartamento (até 70% 🟢, até 85% 🟡, até 95% 🟠, até 100% 🔴, acima ⛔
+  bloquear entrada), o peso acumulado por nível e por módulo. A ordem que ele escolheu: "Hj ja da pra saber os pesos e termos uma
+  noção de cada predio? Depois a gente define os limites?" (o cadastro das medidas: por prédio e nível, a posição diferente se
+  corrige sozinha).
+  ✅ (1ª parte) **o peso de cada produto contado** (lib/galpao-pesos): o detalhe do produto no Bling (`pesoBruto`, `pesoLiquido`, em
+  kg), de madrugada (a etapa "pesos dos produtos do galpão", antes das fotos), só os contados com peça, os nunca lidos primeiro e de
+  novo a cada 30 dias, no máximo 1.500 por noite; sem peso no Bling fica "sem peso" (nunca 0 kg); o Bling que pára no meio deixa o
+  lido gravado e a etapa diz. O admin vê o andamento em `<prefixo>/galpao-pesos` (e `?agora=1` roda na hora — fora do horário do
+  galpão). ⬜ (2ª parte) o peso de cada apartamento, nível e prédio no 🗺️ Mapa (o que já se sabe, e quantos produtos estão sem peso);
+  ⬜ (3ª parte) os limites, quando o dono fechar os números.
 - **Quanto cada prédio está cheio, no 🗺️ Mapa** (passos 5 e 6, 11/12). O dono: "pra depois o funcionário saber onde tem espaço ou
   posições livres"; "É mais difícil ter posições livres… usar cores pra dar a entender se está mais vazio o prédio, se na metade, ou
   se cheio… como se fosse um copo de água pela metade"; "funcionário não marca se tá cheio ou não. Isso quem fará é o WMS"; e, vendo

@@ -413,6 +413,7 @@ const _noturna = require('../lib/checkout/noturna-empresa').criar({
     get podarExpedicao() { return podarExpedicao; },
     /* 07/12: as fotos do catálogo (lib/checkout/fotos-catalogo) — o Bling e o índice desta empresa */
     fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet, primeiraImagem, lerIndice: lerIndiceEan, EAN_INDEX_FILE, CACHE_DIR, readJson, writeJson }),
+    pesosGalpao: require('../lib/galpao-pesos').criar({ CACHE_DIR, blingGet }),   /* 12/12: o peso de cada produto contado no galpão (a etapa da madrugada) */
     CACHE_DIR, readJson, writeJson, VERSAO, validarSessao, ehAdmin, json,
   },
 });

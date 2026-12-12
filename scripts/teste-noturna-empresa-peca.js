@@ -100,7 +100,7 @@ const raiz = path.join(__dirname, '..');
     { /* 17/11 (passo 12): a GOOD monta a madrugada pela peça com as peças dela (as mesmas das outras) e troca só o histórico */
       const bloco = require('./_fonte-noturna').montagem('good');
       const chaves = (bloco.match(/^    (?:get )?([a-zA-Z_]+)(?:\(\) \{|:)/gm) || []).map((x) => x.trim().replace(/^get /, '').replace(/(\(\) \{|:)$/, '')).sort();
-      assert.deepStrictEqual(chaves, ['backfill', 'backfillDia', 'backfillEstado', 'backfillVendas', 'canario', 'canarioCron', 'cancelados', 'fotosCatalogo', 'mlBilling', 'podarExpedicao', 'resgatarHistorico', 'shopee', 'tiktokCompletar', 'tiktokFinanceiro', 'vendasDia'].sort(),
+      assert.deepStrictEqual(chaves, ['backfill', 'backfillDia', 'backfillEstado', 'backfillVendas', 'canario', 'canarioCron', 'cancelados', 'fotosCatalogo', 'mlBilling', 'pesosGalpao', 'podarExpedicao', 'resgatarHistorico', 'shopee', 'tiktokCompletar', 'tiktokFinanceiro', 'vendasDia'].sort(),   /* (12/12: e os pesos do galpão) */
         'a GOOD não entrega à madrugada exatamente as peças dela e o histórico próprio: ' + chaves.join(','));
       assert.ok(bloco.includes('    CACHE_DIR, readJson, writeJson, VERSAO, validarSessao, ehAdmin, json,'), 'GOOD: faltou o básico da madrugada');
       const logG = [];
