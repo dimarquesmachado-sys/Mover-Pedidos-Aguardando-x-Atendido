@@ -388,6 +388,24 @@
    "arquivo": "lib/galpao-pesos.js",
    "de": ", planilha: d.planilha || null };",
    "para": " };"
+  },
+  {
+   "nome": "p27 (Codex #1262) o disco que não grava tomba",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "try { gravar(d); } catch (e) { return { ok: false, status: 500, erro: 'não consegui gravar os pesos (' + String((e && e.message) || e).slice(0, 120) + ') — nada foi gravado' }; }",
+   "para": "gravar(d);"
+  },
+  {
+   "nome": "p28 (Codex #1262) a contagem que tomba derruba",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "try { c = contados(); } catch (e) { c = { erro: String((e && e.message) || e) }; }",
+   "para": "c = contados();"
+  },
+  {
+   "nome": "p29 (Codex #1262) o tombo depois da resposta fica sem pegar",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        } catch (e) {\n          console.log('[PESOS] ✗ a planilha ' + nome + ': ' + ((e && e.message) || e));\n          if (!res.headersSent) json(res, 500,",
+   "para": "        } catch (e) { throw e;\n          console.log('[PESOS] ✗ a planilha ' + nome + ': ' + ((e && e.message) || e));\n          if (!res.headersSent) json(res, 500,"
   }
  ]
 }

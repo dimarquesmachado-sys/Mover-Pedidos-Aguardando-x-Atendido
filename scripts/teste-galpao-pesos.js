@@ -308,6 +308,12 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     assert.strictEqual(fs.readFileSync(arqC, 'utf8'), '{ torto');
     fs.writeFileSync(arqC, antes);
     assert.strictEqual(fs.readFileSync(arqC, 'utf8'), antes, 'a hora errada não gravou nada');
+    /* (Codex #1262) o disco que não grava: o erro dito, nunca um tombo; o arquivo de antes inteiro */
+    const tmpG = arqC + '.tmp-' + process.pid; fs.mkdirSync(tmpG);
+    r = GC.importar(PL, { quando: t });
+    assert.ok(r.ok === false && r.status === 500 && /^não consegui gravar os pesos \(.+\) — nada foi gravado$/.test(r.erro), JSON.stringify(r));
+    assert.strictEqual(fs.readFileSync(arqC, 'utf8'), antes, 'o de antes inteiro');
+    fs.rmdirSync(tmpG);
     /* com a leitura da madrugada rodando, a planilha espera */
     let soltaC;
     const GR = GP.criar({ CACHE_DIR: dC, agora, dorme: async () => {}, blingGet: () => new Promise((okr) => { soltaC = () => okr({ ok: true, status: 200, data: { data: [] } }); }) });
@@ -318,7 +324,10 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     /* a contagem que não lê: grava, sem dizer quantos dos contados */
     const GX = GP.criar({ CACHE_DIR: dC, blingGet, agora, estoque: { resumo: () => ({ ok: false, erro: 'x' }) } });
     r = GX.importar(PL.slice(0, 1), { quando: t });
-    assert.deepStrictEqual([r.ok, r.gravados, 'contados' in r, 'contados_na_planilha' in r], [true, 1, false, false]); }
+    assert.deepStrictEqual([r.ok, r.gravados, 'contados' in r, 'contados_na_planilha' in r], [true, 1, false, false]);
+    const GX2 = GP.criar({ CACHE_DIR: dC, blingGet, agora, estoque: { resumo: () => { throw new Error('tombou'); } } });
+    r = GX2.importar(PL.slice(0, 1), { quando: t });
+    assert.deepStrictEqual([r.ok, r.gravados, 'contados' in r], [true, 1, false], 'a contagem que tomba: a planilha gravada, sem dizer quantos'); }
   { /* a ROTA: o .xls no corpo, só admin (a sessão do admin ou a chave) */
     const NE = require('../lib/checkout/noturna-empresa'), { pecasFalsas } = require('./_fonte-noturna');
     const dR = path.join(tmp, 'r'), eR = GE.criar({ arquivo: path.join(dR, 'galpao-estoque.json') });
@@ -358,7 +367,14 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
       n2.rotas(req, res, new URL('http://h/girassol-backup-offline/galpao-pesos-planilha?nome=produtos_2026-12-12-10-30-24.xls')); req.emit('data', FIXB); req.emit('end');
       assert.deepStrictEqual([res.c, res.b.erro], [409, 'a leitura dos pesos no Bling está rodando agora — suba a planilha quando ela terminar'], 'a madrugada rodando'); }
     while (GL.estado().rodando) { soltaR(); await new Promise((okr) => setImmediate(okr)); }
-    await prl; }
+    await prl;
+    /* (Codex #1262) o que tomba depois da resposta da rota (a gravação): a resposta 500 dita, nunca o processo no chão */
+    const n3 = NE.criar({ empresa: 'girassol', pecas: pecasFalsas({ pesosGalpao: { rodar: async () => 'x', estado: () => ({ ok: true }), importar: () => { throw new Error('disco cheio'); } }, validarSessao: (c) => (c ? { nome: c } : null), ehAdmin: () => true }) });
+    { const req = new EventEmitter(); req.method = 'POST'; req.headers = { cookie: 'chefe' }; const res = { c: 0, b: null };
+      const _l = console.log; console.log = () => {};
+      try { n3.rotas(req, res, new URL('http://h/girassol-backup-offline/galpao-pesos-planilha?nome=produtos_2026-12-12-10-30-24.xls')); req.emit('data', FIXB); req.emit('end'); }
+      finally { console.log = _l; }
+      assert.deepStrictEqual([res.c, res.b], [500, { ok: false, erro: 'não consegui gravar a planilha (disco cheio)' }], 'o tombo vira 500'); } }
 
   /* as três empresas montam a peça, com o Bling e o CACHE_DIR delas */
   for (const f of ['girassol-backup-offline/gbo-app.js', 'good-checkout-offline/index.js', 'amb-checkout-offline/index.js']) {
