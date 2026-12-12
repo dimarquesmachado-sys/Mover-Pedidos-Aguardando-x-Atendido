@@ -169,7 +169,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const ESTADO = { ok: true, rodando: false, contados: 1234, com_peso: 1200, sem_peso: 20, nao_achados: 0, sem_id: 3, a_ler: 11, alterados_em: '2026-12-12', ultima: { em: '2026-12-12T06:40:00.000Z' }, planilha: { em: '2026-12-12T13:50:00.000Z', quem: 'Diego' } };
     const PESOS = '/galpao-pesos';
     let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
-    const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '' }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
+    const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '', filhos: [], ouv: {}, appendChild(c) { this.filhos.push(c); }, addEventListener(t, f) { this.ouv[t] = f; } }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
       fetch: async (u, op) => {
         pedidos.push([u, op && typeof op.body === 'string' ? JSON.parse(op.body) : (op && op.body) || null]);
         const c = u.startsWith(marca.PREFIXO + PESOS) ? await respostaPesos(u, op) : resposta(u, op);
@@ -243,7 +243,25 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       ['msg erro', '✗ produtos_2026-12-12-10-29-18.xls: sem resposta do servidor (a internet caiu?) — tente de novo'],
       ['msg erro', '✗ produtos_2026-12-12-10-29-29.xls: a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'],
       ['msg ok', '✓ produtos_2026-12-12-10-29-41.xls: 19 produtos gravados']], 'o resultado de cada um (sem nenhum dos contados: não diz "0")');
-    assert.deepStrictEqual([pedidos[pedidos.length - 1][0], el('pesosEstado').textContent.split('\n')[0]], [marca.PREFIXO + PESOS, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem'], 'no fim, o andamento de novo'); }
+    assert.deepStrictEqual([pedidos[pedidos.length - 1][0], el('pesosEstado').textContent.split('\n')[0]], [marca.PREFIXO + PESOS, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem'], 'no fim, o andamento de novo');
+    /* (12/12) a que só PARECE de outra empresa (o dono subiu a da Girassol na tela da GOOD): o aviso com o "Subir mesmo assim" — que
+       manda o mesmo arquivo de novo, forçado; e o que a planilha diz dos contados (os que não estão nela e os de outro ID, com exemplos) */
+    const SAI2 = [{ _st: 409, ok: false, confirmar: true, erro: 'nenhum dos 264 produtos contados aqui está nesta planilha de 8019 produtos — parece ser de outra empresa (nada foi gravado)' },
+      { ok: true, gravados: 8019, sem_peso: 1, mais_novos: 0, sem_id: 0, contados: 264, contados_na_planilha: 0, contados_fora: 158, exemplos_fora: ['A1', 'B2', 'C3'], contados_outro_id: 2, exemplos_outro_id: ['D4', 'E5'] }];
+    let i2 = 0;
+    respostaPesos = async (u, op) => (op && op.method === 'POST' ? SAI2[i2++] : ESTADO);
+    const ini2 = pedidos.length, nAntes = el('pesosRes').filhos.length;
+    vm.runInContext('subirPlanilhas([{ name: "produtos_2026-12-12-10-28-49 (todos).xls", lastModified: 3 }])', caixa);
+    for (let i = 0; i < 6; i++) await folga();
+    const li2 = el('pesosRes').filhos[nAntes];
+    assert.deepStrictEqual([li2.className, li2.textContent, li2.filhos.map((b) => [b.className, b.textContent, b.type])],
+      ['msg erro', '⚠️ produtos_2026-12-12-10-28-49 (todos).xls: nenhum dos 264 produtos contados aqui está nesta planilha de 8019 produtos — parece ser de outra empresa (nada foi gravado) ', [['bt-sec', 'Subir mesmo assim', 'button']]], 'parece de outra: o aviso e o botão');
+    li2.filhos[0].ouv.click();
+    for (let i = 0; i < 6; i++) await folga();
+    const base2 = marca.PREFIXO + '/galpao-pesos-planilha?nome=produtos_2026-12-12-10-28-49%20(todos).xls&quando=3';
+    assert.deepStrictEqual(pedidos.slice(ini2).filter((p) => p[0].includes('-planilha')).map((p) => p[0]), [base2, base2 + '&forcar=1'], 'subir mesmo assim: o mesmo arquivo, forçado');
+    assert.deepStrictEqual([li2.className, li2.textContent, el('pesosRes').filhos.length - nAntes],
+      ['msg ok', '✓ produtos_2026-12-12-10-28-49 (todos).xls: 8.019 produtos gravados (1 sem peso no Bling) · 158 dos contados não estão nela (A1, B2, C3…) · 2 contados com outro ID no Bling (D4, E5)', 1], 'na mesma linha: o resultado, com o que ela diz dos contados'); }
 
   /* ═══ E — a ligação de verdade ═══ */
   { const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');
