@@ -170,16 +170,21 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       setAttribute(k, v) { this.atr[k] = String(v); }, querySelector(s) { assert.strictEqual(s, '.txt'); return this.txt; } };
     els.swCarrinho = sw;
     /* (como no navegador: trocar o textContent tira os filhos) */
-    const el = (id) => els[id] || (els[id] = Object.defineProperty({ id, _t: '', className: '', disabled: false, filhos: [], ouv: {}, cliques: 0,
-      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, click() { this.cliques++; } },
-      'textContent', { get() { return this._t; }, set(v) { this._t = v; this.filhos.length = 0; }, enumerable: true }));
+    const no = (extra) => Object.defineProperty(Object.assign({ _t: '', className: '', disabled: false, filhos: [], ouv: {}, cliques: 0,
+      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, click() { this.cliques++; },
+      querySelectorAll(s) { assert.strictEqual(s, 'button'); const r = [], anda = (l) => l.forEach((c) => { if (c.tag === 'button') r.push(c); anda(c.filhos || []); }); anda(this.filhos); return r; } }, extra),
+      'textContent', { get() { return this._t; }, set(v) { this._t = v; this.filhos.length = 0; }, enumerable: true });
+    const el = (id) => els[id] || (els[id] = no({ id }));
     const ESTADO = { ok: true, rodando: false, contados: 1234, com_peso: 1200, sem_peso: 20, nao_achados: 0, sem_id: 3, a_ler: 11, alterados_em: '2026-12-12', ultima: { em: '2026-12-12T06:40:00.000Z' }, planilha: { em: '2026-12-12T13:50:00.000Z', quem: 'Diego' } };
     const PESOS = '/galpao-pesos';
     let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
-    const vis = [], tela = { pedidas: [], soltas: 0 };
-    const mostrar = (estado) => { caixa.document.visibilityState = estado; vis.slice().forEach((f) => f()); };
-    const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '', filhos: [], ouv: {}, appendChild(c) { this.filhos.push(c); }, addEventListener(t, f) { this.ouv[t] = f; } }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; else if (tp === 'visibilitychange') vis.push(f); }, removeEventListener: (tp, f) => { const i = vis.indexOf(f); if (i >= 0) vis.splice(i, 1); }, visibilityState: 'visible' },
-      navigator: { wakeLock: { request: async (t) => { tela.pedidas.push(t); return { release() { tela.soltas++; } }; } } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
+    /* (a trava da tela: `vivas` são as que seguram a tela; escondida, o navegador solta todas — como o de verdade) */
+    const vis = [], tela = { pedidas: [], soltas: 0, vivas: [], espera: null };
+    const mostrar = (estado) => { caixa.document.visibilityState = estado; if (estado === 'hidden') tela.vivas.length = 0; vis.slice().forEach((f) => f()); };
+    const caixa = { document: { getElementById: el, createElement: (tag) => no({ tag }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; else if (tp === 'visibilitychange') vis.push(f); }, removeEventListener: (tp, f) => { const i = vis.indexOf(f); if (i >= 0) vis.splice(i, 1); }, visibilityState: 'visible' },
+      navigator: { wakeLock: { request: async (t) => {
+        tela.pedidas.push(t); if (tela.espera) await tela.espera;
+        const s = { release() { tela.soltas++; const i = tela.vivas.indexOf(s); if (i >= 0) tela.vivas.splice(i, 1); } }; tela.vivas.push(s); return s; } } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
       fetch: async (u, op) => {
         pedidos.push([u, op && typeof op.body === 'string' ? JSON.parse(op.body) : (op && op.body) || null]);
         const c = u.startsWith(marca.PREFIXO + PESOS) ? await respostaPesos(u, op) : resposta(u, op);
@@ -277,30 +282,38 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       assert.deepStrictEqual([linhas.length, linhas[0].slice(0, 35), linhas[5], linhas[6]], [7, '✓ produtos_2026-12-12-10-29-06.xls:', '', '✓ produtos_2026-12-12-10-29-18.xls: 7 produtos gravados'], 'as linhas de antes ficam; a do ⏸ se apaga; a nova no fim'); }
     /* (12/12) A TELA ESCONDIDA (o dono: "nao faz sentido interromper o upload só pq fui ver outra coisa no celular"): o próximo não sai
        com ela escondida — espera ela voltar; o que caiu porque ela se escondeu no meio sobe de novo sozinho na volta */
-    { const envios = [];
+    { const envios = [], travas = [], p0 = tela.pedidas.length;
       let derruba = true;
       respostaPesos = async (u, op) => {
         if (!(op && op.method === 'POST')) return ESTADO;
-        envios.push(op.body.name);
+        envios.push(op.body.name); travas.push(tela.vivas.length);
         if (derruba) { derruba = false; mostrar('hidden'); return new Error('Failed to fetch'); }   /* (a pessoa saiu da tela no meio da 1ª) */
         return { ok: true, gravados: 3, sem_peso: 0 };
       };
       vm.runInContext('subirPlanilhas([{ name: "a.csv", lastModified: 1 }, { name: "b.csv", lastModified: 2 }])', caixa);
       for (let i = 0; i < 8; i++) await folga();
-      assert.deepStrictEqual([envios, el('pesosRes').filhos.map((f) => f.textContent)], [['a.csv'], ['a.csv: esperando — continua quando você voltar pra esta tela']], 'escondida: nada sai, a linha diz');
+      assert.deepStrictEqual([envios, el('pesosRes').filhos.map((f) => f.textContent), tela.vivas.length], [['a.csv'], ['a.csv: esperando — continua quando você voltar pra esta tela'], 0], 'escondida: nada sai, a linha diz (e o celular soltou a tela)');
       mostrar('visible');
       for (let i = 0; i < 12; i++) await folga();
       assert.deepStrictEqual([envios, el('pesosRes').filhos.map((f) => f.textContent)], [['a.csv', 'a.csv', 'b.csv'], ['✓ a.csv: 3 produtos gravados', '✓ b.csv: 3 produtos gravados']],
         'na volta: o que caiu sobe de novo e o resto segue — sem escolher de novo, sem "Tentar de novo"');
+      /* (Codex, 12/12) a trava que o celular soltou ao esconder: na volta, pedida de novo — a que sobe depois sobe com a tela acesa; no fim, solta */
+      assert.deepStrictEqual([tela.pedidas.length - p0, travas[2], tela.vivas.length], [2, 1, 0], 'na volta, a tela acesa de novo; no fim, solta');
+      /* sem subida, esconder e voltar não pede nada */
+      mostrar('hidden'); mostrar('visible'); await folga();
+      assert.strictEqual(tela.pedidas.length - p0, 2, 'parada: a volta não pede a tela acesa');
       /* escondida ANTES do próximo: espera, sem mandar */
       envios.length = 0;
       respostaPesos = async (u, op) => { if (!(op && op.method === 'POST')) return ESTADO; envios.push(op.body.name); if (op.body.name === 'c.csv') mostrar('hidden'); return { ok: true, gravados: 1, sem_peso: 0 }; };
       vm.runInContext('subirPlanilhas([{ name: "c.csv", lastModified: 1 }, { name: "d.csv", lastModified: 2 }])', caixa);
       for (let i = 0; i < 8; i++) await folga();
       assert.deepStrictEqual(envios, ['c.csv'], 'o próximo espera a tela voltar');
+      let deixa = null; tela.espera = new Promise((ok) => { deixa = ok; });   /* (a trava pedida na volta só chega depois do fim) */
       mostrar('visible');
       for (let i = 0; i < 8; i++) await folga();
-      assert.deepStrictEqual([envios, vis.length], [['c.csv', 'd.csv'], 1], 'na volta, segue (e quem esperou deixa de ouvir)'); }
+      assert.deepStrictEqual([envios, vis.length], [['c.csv', 'd.csv'], 2], 'na volta, segue (e quem esperou deixa de ouvir: ficam as duas da tela)');
+      tela.espera = null; deixa(); await folga();
+      assert.strictEqual(tela.vivas.length, 0, 'a trava que chegou depois do fim é solta na hora'); }
     assert.deepStrictEqual([pedidos[pedidos.length - 1][0], el('pesosEstado').textContent.split('\n')[0]], [marca.PREFIXO + PESOS, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem'], 'no fim, o andamento de novo');
     /* (12/12) a que só PARECE de outra empresa (o dono subiu a da Girassol na tela da GOOD): o aviso com o "Subir mesmo assim" — que
        manda o mesmo arquivo de novo, forçado; e o que a planilha diz dos contados (os que não estão nela e os de outro ID, com exemplos) */
@@ -320,6 +333,60 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     assert.deepStrictEqual(pedidos.slice(ini2).filter((p) => p[0].includes('-planilha')).map((p) => p[0]), [base2, base2 + '&forcar=1'], 'subir mesmo assim: o mesmo arquivo, forçado');
     assert.deepStrictEqual([li2.className, li2.textContent, el('pesosRes').filhos.length - nAntes],
       ['msg ok', '✓ produtos_2026-12-12-10-28-49 (todos).xls: 8.019 produtos gravados (1 sem peso no Bling) · 158 dos contados não estão nela (A1, B2, C3…) · 2 contados com outro ID no Bling (D4, E5)', 1], 'na mesma linha: o resultado, com o que ela diz dos contados');
+    /* (Codex, 12/12) o botão de uma linha no meio de outra subida: parado — o "Tentar de novo" clicado enquanto o "Subir mesmo
+       assim" sobe não se apaga nem some, e nada sai; no fim, solto, ele sobe o que caiu */
+    { const envios = [];
+      let solta = null, confDurante = null;
+      respostaPesos = async (u, op) => {
+        if (!(op && op.method === 'POST')) return ESTADO;
+        const nome = op.body.name, forc = u.includes('&forcar=1'); envios.push(nome + (forc ? '!' : ''));
+        if (nome === 'x.csv' && !forc) return { _st: 409, ok: false, confirmar: true, erro: 'parece de outra' };
+        if (nome === 'y.csv' && envios.length === 2) { confDurante = el('pesosRes').filhos[0].filhos[0].disabled; return new Error('Failed to fetch'); }
+        if (forc) await new Promise((ok) => { solta = ok; });
+        return { ok: true, gravados: nome === 'x.csv' ? 4 : 2, sem_peso: 0 };
+      };
+      vm.runInContext('subirPlanilhas([{ name: "x.csv", lastModified: 1 }, { name: "y.csv", lastModified: 2 }])', caixa);
+      for (let i = 0; i < 10; i++) await folga();
+      const [lx, , lp] = el('pesosRes').filhos, conf = lx.filhos[0], tenta = lp.filhos[0];
+      assert.deepStrictEqual([confDurante, conf.textContent, conf.disabled, tenta.textContent, tenta.disabled], [true, 'Subir mesmo assim', false, 'Tentar de novo', false], 'o botão de uma linha parado enquanto a subida anda; solto no fim');
+      const p1 = tela.pedidas.length;
+      conf.ouv.click(); for (let i = 0; i < 4; i++) await folga();
+      assert.deepStrictEqual([tenta.disabled, el('btPlanilha').disabled, tela.pedidas.length - p1, tela.vivas.length], [true, true, 1, 1], 'subindo o forçado: o Tentar de novo parado, a tela acesa');
+      tenta.ouv.click(); for (let i = 0; i < 4; i++) await folga();
+      assert.deepStrictEqual([lp.textContent, lp.filhos.length, envios], ['⏸ 1 arquivo não subiu porque a conexão caiu ', 1, ['x.csv', 'y.csv', 'x.csv!']], 'o Tentar de novo no meio de outra subida: fica, e nada sai');
+      mostrar('visible'); await folga();   /* (uma volta a mais: a trava de antes é solta, fica uma só) */
+      assert.strictEqual(tela.vivas.length, 1, 'a trava trocada: fica uma só');
+      solta(); for (let i = 0; i < 6; i++) await folga();
+      assert.deepStrictEqual([lx.textContent, tenta.disabled, el('btPlanilha').disabled, tela.vivas.length], ['✓ x.csv: 4 produtos gravados', false, false, 0], 'o forçado subiu; o Tentar de novo solto; a tela solta');
+      tenta.ouv.click(); for (let i = 0; i < 8; i++) await folga();
+      assert.deepStrictEqual([envios.slice(3), el('pesosRes').filhos[3].textContent], [['y.csv'], '✓ y.csv: 2 produtos gravados'], 'e o Tentar de novo sobe o que caiu');
+      /* o "Subir mesmo assim" espera a tela como os outros (o que caiu porque ela se escondeu sobe de novo, forçado); o que cai com
+         a tela aberta ganha o "Tentar de novo" (forçado também) */
+      envios.length = 0;
+      let vez = 0;
+      respostaPesos = async (u, op) => {
+        if (!(op && op.method === 'POST')) return ESTADO;
+        const forc = u.includes('&forcar=1'); envios.push(op.body.name + (forc ? '!' : ''));
+        if (!forc) return { _st: 409, ok: false, confirmar: true, erro: 'parece de outra' };
+        vez++;
+        if (vez === 1) { mostrar('hidden'); return new Error('Failed to fetch'); }
+        if (vez === 3) return new Error('Failed to fetch');
+        return { ok: true, gravados: 5, sem_peso: 0 };
+      };
+      vm.runInContext('subirPlanilhas([{ name: "z.csv", lastModified: 1 }])', caixa);
+      for (let i = 0; i < 6; i++) await folga();
+      const lz = el('pesosRes').filhos[0];
+      lz.filhos[0].ouv.click(); for (let i = 0; i < 6; i++) await folga();
+      assert.deepStrictEqual([envios, lz.textContent], [['z.csv', 'z.csv!'], 'z.csv: esperando — continua quando você voltar pra esta tela'], 'o forçado com a tela escondida: espera');
+      mostrar('visible'); for (let i = 0; i < 8; i++) await folga();
+      assert.deepStrictEqual([envios, lz.textContent], [['z.csv', 'z.csv!', 'z.csv!'], '✓ z.csv: 5 produtos gravados'], 'na volta, sobe de novo, forçado');
+      vm.runInContext('subirPlanilhas([{ name: "z.csv", lastModified: 1 }])', caixa);
+      for (let i = 0; i < 6; i++) await folga();
+      const lz2 = el('pesosRes').filhos[0];
+      lz2.filhos[0].ouv.click(); for (let i = 0; i < 6; i++) await folga();
+      assert.deepStrictEqual([lz2.textContent, lz2.filhos.map((b) => [b.textContent, b.disabled])], ['✗ z.csv: sem resposta do servidor (a internet caiu?) — tente de novo', [['Tentar de novo', false]]], 'o forçado que caiu pela conexão: o Tentar de novo');
+      lz2.filhos[0].ouv.click(); for (let i = 0; i < 6; i++) await folga();
+      assert.deepStrictEqual([envios.slice(3), lz2.textContent], [['z.csv', 'z.csv!', 'z.csv!'], '✓ z.csv: 5 produtos gravados'], 'e ele sobe de novo, forçado'); }
     /* um só: "1 dos contados não está nela", "1 contado com outro ID" */
     respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 259, sem_peso: 0, contados: 3, contados_na_planilha: 1, contados_fora: 1, exemplos_fora: ['A1'], contados_outro_id: 1, exemplos_outro_id: ['D4'] } : ESTADO);
     vm.runInContext('subirPlanilhas([{ name: "produtos_2026-12-12-12-54-17.csv", lastModified: 3 }])', caixa);

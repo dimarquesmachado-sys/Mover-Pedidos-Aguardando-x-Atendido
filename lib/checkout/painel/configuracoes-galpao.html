@@ -16,8 +16,9 @@
   12/12 — a tabela do Bling guardada (o dono: "Nao limite a tabela"; lib/galpao-catalogo): o andamento diz quantos produtos e
   colunas; a subida que não guardou a tabela diz o erro na linha dela.
   12/12 — a saída da tela corta a subida (o dono: "se eu saio da tela, interrompe o upload"): com a tela escondida a subida
-  espera, e continua sozinha na volta (o que caiu porque ela se escondeu sobe de novo); a tela fica acesa enquanto sobe; o que caiu
-  com a tela aberta (a internet) ganha o "Tentar de novo". E o tamanho de cada arquivo é conferido antes de mandar
+  espera, e continua sozinha na volta (o que caiu porque ela se escondeu sobe de novo — o "Subir mesmo assim" também); a tela fica
+  acesa enquanto sobe (pedida de novo na volta); o que caiu com a tela aberta (a internet) ganha o "Tentar de novo" — parado, como
+  os outros botões das linhas, enquanto outra subida anda. E o tamanho de cada arquivo é conferido antes de mandar
   (o dono: "E avisa na tela?" — o .csv até 50 MB, o .xls até 16 MB, por arquivo; a tela diz os dois).
   12/12 — o dono subiu a planilha da Girassol na tela da GOOD e a tela disse "8.019 produtos gravados" ("é bom o sistema recusar
   e falar se ver algum problema no futuro"): agora a planilha de outra empresa é recusada (ou, quando só "parece", a tela pergunta
@@ -191,6 +192,18 @@ async function carregarPesos(){
   } catch (e) { $('pesosEstado').textContent = 'Não carregou: ' + e.message; }
 }
 let subindo = false;
+/* (12/12) um botão das linhas (o "Subir mesmo assim", o "Tentar de novo"): parado enquanto outra subida anda (Codex: o "Tentar de
+   novo" clicado no meio de outra subida se apagava e não subia nada — os que caíram perdiam o botão) */
+function botao(texto, fn){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-sec'; b.textContent = texto; b.disabled = subindo;
+  b.addEventListener('click', () => { if (!subindo) fn(); });
+  return b;
+}
+/* subindo: o 📄 e os botões das linhas parados; no fim, soltos */
+function ocupar(sim){
+  subindo = sim; $('btPlanilha').disabled = sim;
+  for (const b of $('pesosRes').querySelectorAll('button')) b.disabled = sim;
+}
 const exemplos = (l, n) => (Array.isArray(l) && l.length ? ' (' + l.join(', ') + (n > l.length ? '…' : '') + ')' : '');
 /* um arquivo → true (gravou) | false | 'rede' (a conexão caiu: dá pra tentar de novo); `forcar`: o "Subir mesmo assim" da que só
    parece de outra empresa */
@@ -206,9 +219,7 @@ async function subirUm(f, forcar, li){
     if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
     if (j && j.ok === false && j.confirmar && !forcar) {   /* (parece de outra empresa: nada foi gravado — pergunta) */
       li.className = 'msg erro'; li.textContent = '⚠️ ' + f.name + ': ' + j.erro + ' ';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-sec'; b.textContent = 'Subir mesmo assim';
-      b.addEventListener('click', () => { subirSo(f, li); });
-      li.appendChild(b);
+      li.appendChild(botao('Subir mesmo assim', () => { subirSo(f, li); }));
       return false;
     }
     if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));
@@ -236,22 +247,32 @@ const voltar = () => new Promise((ok) => {
   const f = () => { if (!escondida()) { document.removeEventListener('visibilitychange', f); ok(); } };
   document.addEventListener('visibilitychange', f);
 });
-async function telaAcesa(){ try { return typeof navigator !== 'undefined' && navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { return null; } }
-function soltarTela(t){ try { if (t) t.release(); } catch (e) { /* já soltou */ } }
+/* a tela acesa: o celular SOLTA a trava quando a tela se esconde (e a solta não volta) — na volta, com a subida andando, pede
+   outra; no fim, solta a que houver (Codex, 12/12) */
+let trava = null;
+const solta = (t) => { try { if (t) Promise.resolve(t.release()).catch(() => {}); } catch (e) { /* já soltou */ } };
+async function telaAcesa(){
+  let t = null;
+  try { if (typeof navigator !== 'undefined' && navigator.wakeLock) t = await navigator.wakeLock.request('screen'); } catch (e) { /* sem a trava: sobe igual */ }
+  if (!subindo) { solta(t); return; }   /* (a subida acabou enquanto pedia) */
+  solta(trava); trava = t;
+}
+function soltarTela(){ solta(trava); trava = null; }
+document.addEventListener('visibilitychange', () => { if (!escondida() && subindo) telaAcesa(); });
 /* um arquivo, esperando a tela voltar: o que caiu porque ela se escondeu no meio sobe de novo (até 5 vezes) → o de subirUm */
-async function subirEsperando(f, li){
+async function subirEsperando(f, li, forcar){
   for (let vez = 0; ; vez++) {
     if (escondida()) { li.className = 'msg'; li.textContent = f.name + ': esperando — continua quando você voltar pra esta tela'; await voltar(); }
-    const antes = vezesEscondida, r = await subirUm(f, false, li);
+    const antes = vezesEscondida, r = await subirUm(f, !!forcar, li);
     if (r !== 'rede' || vezesEscondida === antes || vez >= 4) return r;
   }
 }
 /* `manter`: o "Tentar de novo" — as linhas de antes ficam */
 async function subirPlanilhas(arquivos, manter){
   if (subindo || !arquivos.length) return;
-  subindo = true; $('btPlanilha').disabled = true;
+  ocupar(true);
   const caixa = $('pesosRes'); if (!manter) caixa.textContent = '';
-  const acesa = await telaAcesa(), caiu = [];
+  await telaAcesa(); const caiu = [];
   for (const f of arquivos) {
     const li = document.createElement('div'); caixa.appendChild(li);
     if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);
@@ -259,20 +280,18 @@ async function subirPlanilhas(arquivos, manter){
   if (caiu.length) {
     const li = document.createElement('div'); li.className = 'msg erro';
     li.textContent = '⏸ ' + caiu.length + (caiu.length === 1 ? ' arquivo não subiu' : ' arquivos não subiram') + ' porque a conexão caiu ';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-sec'; b.textContent = 'Tentar de novo';
-    b.addEventListener('click', () => { li.textContent = ''; li.className = ''; subirPlanilhas(caiu, true); });
-    li.appendChild(b); caixa.appendChild(li);
+    li.appendChild(botao('Tentar de novo', () => { li.textContent = ''; li.className = ''; subirPlanilhas(caiu, true); })); caixa.appendChild(li);
   }
-  soltarTela(acesa);
-  subindo = false; $('btPlanilha').disabled = false;
+  ocupar(false); soltarTela();
   carregarPesos();
 }
-/* o "Subir mesmo assim": só este arquivo, de novo, forçado */
+/* o "Subir mesmo assim": só este arquivo, de novo, forçado — esperando a tela como os outros; o que cai pela conexão ganha o
+   "Tentar de novo" */
 async function subirSo(f, li){
   if (subindo) return;
-  subindo = true; $('btPlanilha').disabled = true;
-  await subirUm(f, true, li);
-  subindo = false; $('btPlanilha').disabled = false;
+  ocupar(true); await telaAcesa();
+  if ((await subirEsperando(f, li, true)) === 'rede') li.appendChild(botao('Tentar de novo', () => { subirSo(f, li); }));
+  ocupar(false); soltarTela();
   carregarPesos();
 }
 $('arqPlanilha').addEventListener('change', (ev) => { const l = Array.from(ev.target.files || []); ev.target.value = ''; subirPlanilhas(l); });
