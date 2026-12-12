@@ -273,7 +273,7 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     const GC = GP.criar({ CACHE_DIR: dC, blingGet, agora, dorme: async () => {} });
     const T0 = t - 3600000;   /* (a planilha exportada uma hora antes) */
     r = GC.importar(PL, { quando: T0, quem: 'Diego' });
-    assert.deepStrictEqual(r, { ok: true, produtos: 5, gravados: 4, com_peso: 3, sem_peso: 1, mais_novos: 0, sem_id: 1, contados: 3, contados_na_planilha: 2 }, 'grava na hora (o que não está contado também); 2 dos 3 contados');
+    assert.deepStrictEqual(r, { ok: true, produtos: 5, gravados: 4, com_peso: 3, sem_peso: 1, mais_novos: 0, sem_id: 1, contados: 3, contados_na_planilha: 2, contados_outro_id: 1, exemplos_outro_id: ['Q3'] }, 'grava na hora (o que não está contado também); 2 dos 3 contados');
     const e1 = ok(GC.estado());
     assert.deepStrictEqual([e1.com_peso, e1.sem_peso, e1.a_ler, e1.alterados_em, e1.planilha], [1, 1, 1, null,
       { em: new Date(t).toISOString(), quem: 'Diego', exportada_em: new Date(T0).toISOString(), produtos: 5, gravados: 4 }], 'o Q3 (outro cadastro) continua a ler');
@@ -296,8 +296,27 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     r = GC.importar([{ chave: 'Q1', id: '101', bruto: 5, liquido: 5 }], { quando: t, quem: 'Bia' });
     assert.deepStrictEqual([r.gravados, ok(GC.pesos(['Q1'])).pesos.Q1, ok(GC.estado()).alterados_em, ok(GC.estado()).planilha.quem],
       [1, { bruto: 5, liquido: 5, em: new Date(t).toISOString(), alterado: true }, diaSP(velha), 'Bia']);
-    /* a de outra empresa: nenhum dos contados */
-    assert.strictEqual(GC.importar([{ chave: 'Q1', id: '777', bruto: 1, liquido: 1 }], { quando: t, quem: 'x' }).contados_na_planilha, 0);
+    /* (12/12) A PLANILHA DE OUTRA EMPRESA (o dono subiu a da Girassol na tela da GOOD: "é bom o sistema recusar e falar"): os contados
+       daqui que estão nela têm todos OUTRO ID — recusa, nada gravado */
+    { const antesO = fs.readFileSync(path.join(dC, GP.ARQUIVO), 'utf8');
+      assert.deepStrictEqual(GC.importar([{ chave: 'Q1', id: '777', bruto: 1, liquido: 1 }], { quando: t, quem: 'x' }),
+        { ok: false, status: 409, erro: 'esta planilha é de OUTRA empresa: o produto contado aqui com o mesmo código tem outro ID no Bling — confira se está na tela da empresa certa (nada foi gravado)' });
+      assert.deepStrictEqual(GC.importar([{ chave: 'Q1', id: '777', bruto: 1, liquido: 1 }, { chave: 'Q2', id: '778', bruto: 1, liquido: 1 }], { quando: t, quem: 'x', forcar: true }).erro,
+        'esta planilha é de OUTRA empresa: os 2 produtos contados aqui com o mesmo código têm outro ID no Bling — confira se está na tela da empresa certa (nada foi gravado)', 'a de outra empresa não tem "subir mesmo assim"');
+      /* a GRANDE sem NENHUM dos contados daqui: parece de outra — pergunta; "subir mesmo assim" grava */
+      const grande = Array.from({ length: GP.MIN_CONFERE }, (_, i) => ({ chave: 'Z' + i, id: String(9000 + i), bruto: 1, liquido: 1 }));
+      assert.deepStrictEqual(GC.importar(grande, { quando: t, quem: 'x' }),
+        { ok: false, status: 409, confirmar: true, erro: 'nenhum dos 3 produtos contados aqui está nesta planilha de ' + GP.MIN_CONFERE + ' produtos — parece ser de outra empresa (nada foi gravado)' });
+      assert.strictEqual(fs.readFileSync(path.join(dC, GP.ARQUIVO), 'utf8'), antesO, 'recusada: nada gravado');
+      assert.match(GC.importar(Array.from({ length: 1200 }, (_, i) => ({ chave: 'Z' + i, id: String(9000 + i), bruto: 1 })), { quando: t, quem: 'x' }).erro, / nesta planilha de 1\.200 produtos — /, 'o número com o ponto do milhar, como na tela');
+      r = GC.importar(grande.slice(1), { quando: t, quem: 'x' });
+      assert.deepStrictEqual([r.ok, 'contados_fora' in r], [true, false], 'a pequena (um ou outro produto): sobe sem perguntar, e não diz que os contados não estão nela');
+      r = GC.importar(grande, { quando: t, quem: 'x', forcar: true });
+      assert.deepStrictEqual([r.ok, r.gravados, r.contados_na_planilha, r.contados_fora, r.exemplos_fora], [true, GP.MIN_CONFERE, 0, 3, ['Q1', 'Q2', 'Q3']], 'subir mesmo assim: grava, e diz que os contados não estão nela');
+      /* a grande com uns contados: diz quantos não estão nela (com exemplos) e quantos têm outro ID */
+      r = GC.importar(grande.concat([{ chave: 'Q1', id: '101', bruto: 1, liquido: 1 }, { chave: 'Q3', id: '555', bruto: 1, liquido: 1 }]), { quando: t, quem: 'x' });
+      assert.deepStrictEqual([r.ok, r.contados_na_planilha, r.contados_fora, r.exemplos_fora, r.contados_outro_id, r.exemplos_outro_id], [true, 1, 1, ['Q2'], 1, ['Q3']]);
+      fs.writeFileSync(path.join(dC, GP.ARQUIVO), antesO); }
     /* a hora que não veio ou está no futuro; o que não é lista */
     const antes = fs.readFileSync(arqC, 'utf8');
     for (const q of [null, 0, 'x', t + 3600000]) assert.deepStrictEqual(GC.importar(PL, { quando: q }), { ok: false, status: 400, erro: 'não sei a hora da planilha (ou ela está no futuro) — suba o arquivo como veio do Bling' }, String(q));
@@ -325,6 +344,8 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     const GX = GP.criar({ CACHE_DIR: dC, blingGet, agora, estoque: { resumo: () => ({ ok: false, erro: 'x' }) } });
     r = GX.importar(PL.slice(0, 1), { quando: t });
     assert.deepStrictEqual([r.ok, r.gravados, 'contados' in r, 'contados_na_planilha' in r], [true, 1, false, false]);
+    r = GX.importar(Array.from({ length: GP.MIN_CONFERE }, (_, i) => ({ chave: 'W' + i, id: String(7000 + i), bruto: 1, liquido: 1 })), { quando: t });
+    assert.deepStrictEqual([r.ok, r.gravados], [true, GP.MIN_CONFERE], 'sem a contagem não dá pra conferir: grava (o mapa só usa o peso quando o ID bate)');
     const GX2 = GP.criar({ CACHE_DIR: dC, blingGet, agora, estoque: { resumo: () => { throw new Error('tombou'); } } });
     r = GX2.importar(PL.slice(0, 1), { quando: t });
     assert.deepStrictEqual([r.ok, r.gravados, 'contados' in r], [true, 1, false], 'a contagem que tomba: a planilha gravada, sem dizer quantos'); }
@@ -349,6 +370,14 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     x = await subir(FIXB, '?nome=produtos_2026-12-12-10-30-24.xls&quando=' + (t - 99000), 'chefe');   /* (com as duas horas: vale a do nome — a da exportação) */
     assert.deepStrictEqual([x[1], x[2].ok, x[2].arquivo, x[2].linhas, x[2].sem_codigo, x[2].gravados, x[2].contados_na_planilha, ok(GR.estado()).planilha.exportada_em, ok(GR.estado()).planilha.quem],
       [200, true, 'produtos_2026-12-12-10-30-24.xls', 66, 60, 6, 1, '2026-12-12T13:30:24.000Z', 'chefe'], 'o admin pela sessão: a hora do nome do arquivo');
+    /* (12/12) a que só PARECE de outra empresa: a rota diz `confirmar`; com `forcar=1` grava */
+    { const regs = [XT.LABEL(0, 0, 'ID', false), XT.LABEL(0, 1, 'Código', true), XT.LABEL(0, 2, 'Peso líquido (Kg)', true), XT.LABEL(0, 3, 'Peso bruto (Kg)', false)];
+      for (let i = 1; i <= GP.MIN_CONFERE; i++) regs.push(XT.NUMBER(i, 0, 5000 + i), XT.LABEL(i, 1, 'OUTRA-' + i, false), XT.LABEL(i, 2, '1,5', false), XT.LABEL(i, 3, '2,0', false));
+      const outra = XT.planilha({ abas: [{ nome: 'P', regs }] });
+      x = await subir(outra, '?nome=produtos_2026-12-12-10-30-24.xls', 'chefe');
+      assert.deepStrictEqual([x[1], x[2]], [409, { ok: false, erro: 'o único produto contado aqui não está nesta planilha de ' + GP.MIN_CONFERE + ' produtos — parece ser de outra empresa (nada foi gravado)', confirmar: true }], 'parece de outra: pergunta');
+      x = await subir(outra, '?nome=produtos_2026-12-12-10-30-24.xls&forcar=1', 'chefe');
+      assert.deepStrictEqual([x[1], x[2].gravados, x[2].contados_fora, x[2].exemplos_fora], [200, GP.MIN_CONFERE, 1, ['LIXA-120']], 'subir mesmo assim'); }
     x = await subir(FIXB, '?nome=planilha.xls&quando=' + (t - 5000) + '&k=' + encodeURIComponent(process.env.ADMIN_KEY));
     assert.deepStrictEqual([x[1], ok(GR.estado()).planilha.exportada_em, ok(GR.estado()).planilha.quem], [200, new Date(t - 5000).toISOString(), 'admin'], 'pela chave; sem a hora no nome: a do computador');
     x = await subir(FIXB, '?nome=planilha.xls', 'chefe');

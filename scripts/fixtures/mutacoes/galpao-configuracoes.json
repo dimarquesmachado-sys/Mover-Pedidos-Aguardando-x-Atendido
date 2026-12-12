@@ -225,20 +225,20 @@
   {
    "nome": "(12/12) ⚖️ o botão solto enquanto sobe",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "subindo = true; $('btPlanilha').disabled = true;",
-   "para": "subindo = true;"
+   "de": "  if (subindo || !arquivos.length) return;\n  subindo = true; $('btPlanilha').disabled = true;",
+   "para": "  if (subindo || !arquivos.length) return;\n  subindo = true;"
   },
   {
    "nome": "(12/12) ⚖️ o erro de um para os outros",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; }",
-   "para": "catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; break; }"
+   "de": "    await subirUm(f, false, li);\n  }",
+   "para": "    if (!(await subirUm(f, false, li))) break;\n  }"
   },
   {
    "nome": "(12/12) ⚖️ a sessão caída sem aviso",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "      if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }\n      if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));",
-   "para": "      if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));"
+   "de": "    if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }\n    if (j && j.ok === false && j.confirmar",
+   "para": "    if (j && j.ok === false && j.confirmar"
   },
   {
    "nome": "(12/12) ⚖️ o nome do arquivo no corpo",
@@ -255,8 +255,8 @@
   {
    "nome": "(12/12) ⚖️ o andamento não volta no fim",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
-   "para": "  subindo = false; $('btPlanilha').disabled = false;"
+   "de": "    await subirUm(f, false, li);\n  }\n  subindo = false; $('btPlanilha').disabled = false;\n  carregarPesos();",
+   "para": "    await subirUm(f, false, li);\n  }\n  subindo = false; $('btPlanilha').disabled = false;"
   },
   {
    "nome": "(12/12) ⚖️ a escolha não zera",
@@ -281,6 +281,42 @@
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
    "de": "  if (bt.dataset.acao === 'planilha') { $('arqPlanilha').click(); return; }\n",
    "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ a que parece de outra empresa sem o botão",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "if (j && j.ok === false && j.confirmar && !forcar) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "(12/12) ⚖️ o 'subir mesmo assim' sem forçar",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  await subirUm(f, true, li);",
+   "para": "  await subirUm(f, false, li);"
+  },
+  {
+   "nome": "(12/12) ⚖️ o 'subir mesmo assim' não manda",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "      li.appendChild(b);\n",
+   "para": ""
+  },
+  {
+   "nome": "(12/12) ⚖️ os contados fora calados",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados não estão nela' + exemplos(j.exemplos_fora, j.contados_fora) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(12/12) ⚖️ os de outro ID calados",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + ' contados com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(12/12) ⚖️ os exemplos sem dizer que tem mais",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(n > l.length ? '…' : '')",
+   "para": "''"
   }
  ]
 }

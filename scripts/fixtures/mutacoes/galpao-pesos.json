@@ -278,8 +278,8 @@
   {
    "nome": "p8 (planilha) o contado de outro cadastro conta",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "c.lista.filter((p) => p.id && ids.get(p.chave) === p.id).length",
-   "para": "c.lista.filter((p) => p.id && ids.has(p.chave)).length"
+   "de": "if (ids.get(p.chave) === p.id) bate++; else {",
+   "para": "if (ids.has(p.chave)) bate++; else {"
   },
   {
    "nome": "p9 (planilha) o arquivo que não lê grava por cima",
@@ -406,6 +406,72 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "        } catch (e) {\n          console.log('[PESOS] ✗ a planilha ' + nome + ': ' + ((e && e.message) || e));\n          if (!res.headersSent) json(res, 500,",
    "para": "        } catch (e) { throw e;\n          console.log('[PESOS] ✗ a planilha ' + nome + ': ' + ((e && e.message) || e));\n          if (!res.headersSent) json(res, 500,"
+  },
+  {
+   "nome": "o1 (12/12) a planilha de outra empresa grava",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "    if (!c.erro && !bate && outro) return { ok: false, status: 409, erro: 'esta planilha é de OUTRA empresa: '",
+   "para": "    if (false) return { ok: false, status: 409, erro: 'esta planilha é de OUTRA empresa: '"
+  },
+  {
+   "nome": "o2 (12/12) a de outra empresa sobe com o 'mesmo assim'",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!c.erro && !bate && outro) return",
+   "para": "if (!c.erro && !bate && outro && !forcar) return"
+  },
+  {
+   "nome": "o3 (12/12) a que parece de outra não pergunta",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!c.erro && !bate && comId && produtos.length >= MIN_CONFERE && !forcar) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o4 (12/12) a pequena também pergunta",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "!bate && comId && produtos.length >= MIN_CONFERE && !forcar",
+   "para": "!bate && comId && !forcar"
+  },
+  {
+   "nome": "o5 (12/12) o 'subir mesmo assim' não sobe",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "!bate && comId && produtos.length >= MIN_CONFERE && !forcar",
+   "para": "!bate && comId && produtos.length >= MIN_CONFERE"
+  },
+  {
+   "nome": "o6 (12/12) a pergunta sem o 'confirmar'",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "status: 409, confirmar: true, erro:",
+   "para": "status: 409, erro:"
+  },
+  {
+   "nome": "o7 (12/12) os contados fora na planilha pequena",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (fora && produtos.length >= MIN_CONFERE) Object.assign(",
+   "para": "if (fora) Object.assign("
+  },
+  {
+   "nome": "o8 (12/12) sem dizer os de outro ID",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "outro ? { contados_outro_id: outro, exemplos_outro_id: exOutro } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "o9 (12/12) a rota não passa o 'mesmo assim'",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "const forcar = urlObj.searchParams.get('forcar') === '1';",
+   "para": "const forcar = false;"
+  },
+  {
+   "nome": "o10 (12/12) a rota não passa o 'confirmar'",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "r.confirmar ? { confirmar: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "o11 (12/12) o número da planilha sem o ponto do milhar",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "String(produtos.length).replace(/\\B(?=(\\d{3})+$)/g, '.')",
+   "para": "String(produtos.length)"
   }
  ]
 }

@@ -11,6 +11,9 @@
   12/12 — ⚖️ PESOS DOS PRODUTOS (o dono: "Baixa a planilha do bling q ja vem com peso"; "As duas"): o andamento (GET
   <prefixo>/galpao-pesos) e a subida da exportação de produtos do Bling, um arquivo por vez (POST <prefixo>/galpao-pesos-planilha,
   lib/checkout/noturna-empresa → lib/planilha-xls e lib/galpao-pesos).
+  12/12 — o dono subiu a planilha da Girassol na tela da GOOD e a tela disse "8.019 produtos gravados" ("é bom o sistema recusar
+  e falar se ver algum problema no futuro"): agora a planilha de outra empresa é recusada (ou, quando só "parece", a tela pergunta
+  — "Subir mesmo assim"), e cada arquivo diz quantos dos contados não estão nele e quantos têm outro ID, com exemplos.
 -->
 <style>
   :root{
@@ -54,6 +57,7 @@
   .bt-sec{flex:none;padding:6px 12px;border-radius:8px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
   .bt-sec:disabled{opacity:.55;cursor:default}
   #pesosEstado{white-space:pre-line}
+  #pesosRes .bt-sec{padding:2px 9px;margin-left:6px;font-size:13px}
   #pesosRes .msg{min-height:0;margin-top:4px;overflow-wrap:anywhere}
   @media (max-width:600px){
     body{padding:0 10px 72px}
@@ -174,25 +178,49 @@ async function carregarPesos(){
   } catch (e) { $('pesosEstado').textContent = 'Não carregou: ' + e.message; }
 }
 let subindo = false;
+const exemplos = (l, n) => (Array.isArray(l) && l.length ? ' (' + l.join(', ') + (n > l.length ? '…' : '') + ')' : '');
+/* um arquivo → true (gravou) | false; `forcar`: o "Subir mesmo assim" da que só parece de outra empresa */
+async function subirUm(f, forcar, li){
+  li.className = 'msg'; li.textContent = f.name + ': subindo…';
+  try {
+    let r;
+    try { r = await fetch(MOD + '/galpao-pesos-planilha?nome=' + encodeURIComponent(f.name) + '&quando=' + encodeURIComponent(f.lastModified || '') + (forcar ? '&forcar=1' : ''), { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/vnd.ms-excel' }, body: f }); }
+    catch (e) { throw new Error(SEM_REDE); }
+    let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+    if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+    if (j && j.ok === false && j.confirmar && !forcar) {   /* (parece de outra empresa: nada foi gravado — pergunta) */
+      li.className = 'msg erro'; li.textContent = '⚠️ ' + f.name + ': ' + j.erro + ' ';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-sec'; b.textContent = 'Subir mesmo assim';
+      b.addEventListener('click', () => { subirSo(f, li); });
+      li.appendChild(b);
+      return false;
+    }
+    if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));
+    li.textContent = '✓ ' + f.name + ': ' + mil(j.gravados) + ' produtos gravados' + (j.sem_peso ? ' (' + mil(j.sem_peso) + ' sem peso no Bling)' : '') +
+      (j.mais_novos ? ' · ' + mil(j.mais_novos) + ' já tinham peso mais novo' : '') + (j.sem_id ? ' · ' + mil(j.sem_id) + ' sem o ID' : '') +
+      (j.contados_na_planilha ? ' · ' + mil(j.contados_na_planilha) + ' dos contados no galpão' : '') +
+      (j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados não estão nela' + exemplos(j.exemplos_fora, j.contados_fora) : '') +
+      (j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + ' contados com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '');
+    li.className = 'msg ok';
+    return true;
+  } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; return false; }
+}
 async function subirPlanilhas(arquivos){
   if (subindo || !arquivos.length) return;
   subindo = true; $('btPlanilha').disabled = true;
   const caixa = $('pesosRes'); caixa.textContent = '';
   for (const f of arquivos) {
-    const li = document.createElement('div'); li.className = 'msg'; li.textContent = f.name + ': subindo…'; caixa.appendChild(li);
-    try {
-      let r;
-      try { r = await fetch(MOD + '/galpao-pesos-planilha?nome=' + encodeURIComponent(f.name) + '&quando=' + encodeURIComponent(f.lastModified || ''), { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/vnd.ms-excel' }, body: f }); }
-      catch (e) { throw new Error(SEM_REDE); }
-      let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
-      if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
-      if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.error)) || ('HTTP ' + r.status));
-      li.textContent = '✓ ' + f.name + ': ' + mil(j.gravados) + ' produtos gravados' + (j.sem_peso ? ' (' + mil(j.sem_peso) + ' sem peso no Bling)' : '') +
-        (j.mais_novos ? ' · ' + mil(j.mais_novos) + ' já tinham peso mais novo' : '') + (j.sem_id ? ' · ' + mil(j.sem_id) + ' sem o ID' : '') +
-        (j.contados_na_planilha ? ' · ' + mil(j.contados_na_planilha) + ' dos contados no galpão' : '');
-      li.className = 'msg ok';
-    } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; }
+    const li = document.createElement('div'); caixa.appendChild(li);
+    await subirUm(f, false, li);
   }
+  subindo = false; $('btPlanilha').disabled = false;
+  carregarPesos();
+}
+/* o "Subir mesmo assim": só este arquivo, de novo, forçado */
+async function subirSo(f, li){
+  if (subindo) return;
+  subindo = true; $('btPlanilha').disabled = true;
+  await subirUm(f, true, li);
   subindo = false; $('btPlanilha').disabled = false;
   carregarPesos();
 }
