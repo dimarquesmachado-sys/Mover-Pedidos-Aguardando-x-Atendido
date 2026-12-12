@@ -1567,7 +1567,28 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       t3.el('fMaster').checked = true; t3.el('fMaster').ouvintes.change(); await folga();
       t3.clicar({ acao: 'cxnova' }); await folga(); await folga();
       assert.deepStrictEqual([/ficou pela metade/.test(t3.el('msgNova').textContent), t3.el('fNovaPos').value, t3.el('fNovaPecas').value, t3.el('cxNova').innerHTML.includes('fConvN'), t3.el('fConvN').value, t3.el('fConvP').value],
-        [true, 'B-01-01-01', '4', true, '', ''], 'os campos das daqui ficam com as daqui: ' + t3.el('msgNova').textContent); }
+        [true, 'B-01-01-01', '4', true, '', ''], 'os campos das daqui ficam com as daqui: ' + t3.el('msgNova').textContent);
+      /* (Codex #1247, acerto) a conferência é da ABERTURA do quadro, não da chave do produto (igual em duas posições): o quadro aberto na
+         A pergunta e a resposta demora; aberto o mesmo produto na C, a dela chega antes (feito: um envio novo) — a resposta atrasada da A
+         (pendente) não mexe no quadro da C (não volta o envio de antes, nem os campos dele) */
+      const pend4 = JSON.stringify([{ pedido: 'cxlento0001', chave: 'LIXA-80|', v: 2, mod: modTela, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now(),
+        campos: { pecas: 12, quantas: 1, pos: 'A-02-01-02', medida: { l: 10, a: 39, p: 29.5 } } }]);
+      let segurar = false, estado4 = 'feito';
+      const t4 = montar({ guardado: { cxm_pendentes: pend4 }, segurar: (p) => { if (segurar && p.caminho === '/localizacao-caixa-pedido') { segurar = false; return true; } return false; },
+        rotas: { '/localizacao-ver': verV, '/localizacao-caixa-pedido': () => ({ ok: true, estado: estado4, nova: 'CXM-000090', novas: ['CXM-000090'] }) } });
+      estado4 = 'pendente'; await folga(); await folga();   /* (a tela abriu: a conferência de todos diz "pela metade" e o envio fica) */
+      const abre4 = async (end) => { t4.clicar({ acao: 'abrir', end }, { dentroDe: t4.el('detalhe') }); await folga();
+        t4.caixa.escolher({ sku: 'LIXA-80', nome: 'Lixa 80', ean: '789001', img: null, id: 5 }); await folga();
+        t4.el('fMaster').checked = true; t4.el('fMaster').ouvintes.change(); await folga(); t4.clicar({ acao: 'cxnova' }); await folga(); await folga(); };
+      segurar = true; await abre4('A-02-01-02');
+      const lenta = t4.pedidos.filter((p) => p.caminho === '/localizacao-caixa-pedido').slice(-1)[0];
+      assert.ok(lenta && typeof lenta.soltar === 'function', 'a conferência da A ficou segurada');
+      estado4 = 'feito'; await abre4('C-01-01-01');
+      const novo = vm.runInContext('pedidoNova', t4.caixa);
+      assert.ok(novo !== 'cxlento0001' && /foi gravado: CXM-000090/.test(t4.el('msgNova').textContent) && t4.el('fNovaPos').value !== 'A-02-01-02', 'na C: feito — um envio novo: ' + t4.el('msgNova').textContent);
+      estado4 = 'pendente'; lenta.soltar(); await folga(); await folga();
+      assert.deepStrictEqual([vm.runInContext('pedidoNova', t4.caixa), /foi gravado: CXM-000090/.test(t4.el('msgNova').textContent), t4.el('fNovaPos').value !== 'A-02-01-02'], [novo, true, true],
+        'a resposta atrasada da A não mexe no quadro da C: ' + t4.el('msgNova').textContent); }
     respNova = null;
     /* (v151) o produto aqui em CAIXA MASTER sem código (DISCO-115: 6, de 3 em 3): elas ganham código junto — o quadro confere quantas,
        as peças e a medida (já preenchido), e a caixa fica AQUI (o dono: "se to com a posição aberta é pq a caixa tá la") */

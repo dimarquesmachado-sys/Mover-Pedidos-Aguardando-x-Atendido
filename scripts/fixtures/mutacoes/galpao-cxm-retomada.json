@@ -365,6 +365,12 @@
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
    "de": "(x.mod || '') === m && !x.legado); });",
    "para": "(x.mod || '') === m); });"
+  },
+  {
+   "nome": "h11 (acerto #1247) a resposta da conferência vale pela chave do produto (a de outra abertura mexe no quadro)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (formNova !== fA || !$('msgNova')) return;",
+   "para": "if (chaveNova !== chA || !$('msgNova')) return;"
   }
  ]
 }
