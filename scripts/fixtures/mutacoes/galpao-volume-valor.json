@@ -62,8 +62,8 @@
   {
    "nome": "w10 o sem dado do volume vira zero",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "        if (!('m3' in x)) r.semDadoM++;\n        else if",
-   "para": "        if (false) r.semDadoM++;\n        else if"
+   "de": "        else if (!('m3' in x)) r.semDadoM++;\n        else if",
+   "para": "        else if (false) r.semDadoM++;\n        else if"
   },
   {
    "nome": "w11 o sem medida contado em cada posição",

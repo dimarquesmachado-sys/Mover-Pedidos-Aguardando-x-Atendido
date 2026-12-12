@@ -1,0 +1,113 @@
+{
+ "origem": "12/12 — o volume do que está na posição (o dono: \"Mapa de volume é o q tiver na posicao, seja caixa master ou produto unitario\"): lib/galpao-catalogo › volumeNaPosicao (a caixa master pela 📏 dela, as com código cada uma pela dela, o solto pela peça; o que não se sabe é \"falta\"), lib/galpao-estoque › resumo(…, { caixas: true }), a rota /localizacao-tudo (o volume de cada lugar; a vizinha fora: nenhum) e o 🗺️ Mapa (o índice e a soma)",
+ "_nota": "cada mutação desfaz uma parte da regra; o teste tem que acusar",
+ "testes": [
+  "scripts/teste-galpao-volume-valor.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-vizinha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a caixa master pela peça (não pela 📏 dela)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "} else if (l && l.master === true && l.por_caixa > 0 && m3DaCaixa(l.medida)) {",
+   "para": "} else if (false) {"
+  },
+  {
+   "nome": "v2 as caixas cheias arredondadas pra cima",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "Math.floor(qtd / l.por_caixa)",
+   "para": "Math.ceil(qtd / l.por_caixa)"
+  },
+  {
+   "nome": "v3 o resto fora das caixas master esquecido",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "m3 += cheias * m3DaCaixa(l.medida); soltas(qtd - cheias * l.por_caixa);",
+   "para": "m3 += cheias * m3DaCaixa(l.medida);"
+  },
+  {
+   "nome": "v4 a 📏 errada (125 m³) vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "return v > 0 && v <= MAX_M3_PECA ? v : null; };",
+   "para": "return v > 0 ? v : null; };"
+  },
+  {
+   "nome": "v5 sem a peça vira zero calado",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (peca) m3 += n * peca; else falta = true;",
+   "para": "if (peca) m3 += n * peca;"
+  },
+  {
+   "nome": "v6 a caixa com código sem 📏 e sem as peças some",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (v) m3 += v; else if (p != null) soltas(p); else falta = true;",
+   "para": "if (v) m3 += v; else if (p != null) soltas(p);"
+  },
+  {
+   "nome": "v7 as caixas com código pela peça",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (l && Array.isArray(l.caixas) && l.caixas.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v8 o que está fora das caixas com código esquecido",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (!semPecas) soltas(qtd - nelas);",
+   "para": "    void semPecas;"
+  },
+  {
+   "nome": "v9 a caixa sem as peças: o resto contado como se soubesse",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (p == null) semPecas = true; else nelas += p;",
+   "para": "if (p != null) nelas += p;"
+  },
+  {
+   "nome": "v10 o resumo sem a caixa do lugar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "op && op.caixas ? Object.assign(marcaMaster(it),",
+   "para": "false ? Object.assign(marcaMaster(it),"
+  },
+  {
+   "nome": "v11 a caixa com código sem a 📏 dela",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "medida: d.lpn[c] && d.lpn[c].medida ? copia(d.lpn[c].medida) : null",
+   "para": "medida: null"
+  },
+  {
+   "nome": "v12 a rota sem a caixa de cada lugar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "estoque().resumo(undefined, { caixas: true })",
+   "para": "estoque().resumo()"
+  },
+  {
+   "nome": "v13 o lugar sem o volume",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "t ? { volume: GCAT.volumeNaPosicao(l, t.m3) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "v14 a vizinha fora do ar com o volume do lugar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": " for (const l of x.locais || []) delete l.volume;",
+   "para": ""
+  },
+  {
+   "nome": "v15 o índice sem o volume do lugar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (l.volume && typeof l.volume === 'object') it.volume =",
+   "para": "if (false) it.volume ="
+  },
+  {
+   "nome": "v16 a soma pela peça mesmo com o volume do lugar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (x.volume) { r.m3 += x.volume.m3;",
+   "para": "if (false) { r.m3 += x.volume.m3;"
+  },
+  {
+   "nome": "v17 o que falta medir não conta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": " if (x.volume.falta && !semM[k]) { semM[k] = 1; r.semMedida++; }",
+   "para": ""
+  }
+ ]
+}
