@@ -13,6 +13,9 @@
   lib/checkout/noturna-empresa → lib/planilha-xls e lib/galpao-pesos).
   12/12 — o .csv também (o dono: "Pq nao ta deixando eu subir os csv?" — o Bling limita a exportação em .xls): o seletor aceita
   .csv e o servidor lê pela lib/planilha-csv.
+  12/12 — a tabela do Bling guardada (o dono: "Nao limite a tabela"; lib/galpao-catalogo): o andamento diz quantos produtos e
+  colunas; a subida que não guardou a tabela diz o erro na linha dela. E o tamanho de cada arquivo é conferido antes de mandar
+  (o dono: "E avisa na tela?" — o .csv até 50 MB, o .xls até 16 MB, por arquivo; a tela diz os dois).
   12/12 — o dono subiu a planilha da Girassol na tela da GOOD e a tela disse "8.019 produtos gravados" ("é bom o sistema recusar
   e falar se ver algum problema no futuro"): agora a planilha de outra empresa é recusada (ou, quando só "parece", a tela pergunta
   — "Subir mesmo assim"), e cada arquivo diz quantos dos contados não estão nele e quantos têm outro ID, com exemplos.
@@ -106,7 +109,7 @@
       <div class="dados">
         <div class="nome">⚖️ Pesos dos produtos</div>
         <div class="sub" id="pesosEstado">carregando…</div>
-        <div class="sub">A madrugada lê do Bling o que falta. Pra ter todos na hora: no Bling, a exportação de produtos (XLS ou CSV, campos Padrão) — pode escolher os arquivos todos de uma vez.</div>
+        <div class="sub">A madrugada lê do Bling o que falta. Pra ter todos na hora: no Bling, a exportação de produtos (CSV até 50 MB ou XLS até 16 MB por arquivo, campos Padrão) — pode escolher os arquivos todos de uma vez.</div>
       </div>
       <button type="button" class="bt-sec" id="btPlanilha" data-acao="planilha">📄 Subir a planilha do Bling</button><input type="file" id="arqPlanilha" accept=".xls,.csv,application/vnd.ms-excel,text/csv,text/comma-separated-values" multiple hidden>
     </div>
@@ -118,6 +121,9 @@
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+/* (12/12) o tamanho de cada arquivo, conferido antes de mandar (o dono: "E avisa na tela?") — os mesmos da rota
+   (lib/checkout/noturna-empresa › MAX_PLANILHA, MAX_XLS): o .csv até 50 MB, o .xls até 16 MB */
+const MAX_CSV = 50 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;
 async function api(caminho, corpo){
   let r;
   try {
@@ -176,7 +182,9 @@ async function carregarPesos(){
     if (r.rodando) lin.push('lendo do Bling agora…');
     if (r.ultima && quando(r.ultima.em)) lin.push('Última leitura do Bling: ' + quando(r.ultima.em));
     if (r.planilha && quando(r.planilha.em)) lin.push('Última planilha: ' + quando(r.planilha.em) + (r.planilha.quem ? ' (' + r.planilha.quem + ')' : ''));
-    $('pesosEstado').textContent = partes.join(' · ') + (lin.length ? '\n' + lin.join(' · ') : '');
+    /* (12/12) a tabela do Bling guardada (o dono: "Nao limite a tabela") */
+    const tab = r.tabela && r.tabela.produtos ? '📚 Tabela do Bling: ' + mil(r.tabela.produtos) + ' produtos · ' + mil(r.tabela.colunas) + ' colunas' : r.tabela_erro ? '⚠️ Tabela do Bling: ' + r.tabela_erro : '';
+    $('pesosEstado').textContent = partes.join(' · ') + (lin.length ? '\n' + lin.join(' · ') : '') + (tab ? '\n' + tab : '');
   } catch (e) { $('pesosEstado').textContent = 'Não carregou: ' + e.message; }
 }
 let subindo = false;
@@ -185,6 +193,8 @@ const exemplos = (l, n) => (Array.isArray(l) && l.length ? ' (' + l.join(', ') +
 async function subirUm(f, forcar, li){
   li.className = 'msg'; li.textContent = f.name + ': subindo…';
   try {
+    const xls = /\.xls$/i.test(f.name);
+    if (f.size > (xls ? MAX_XLS : MAX_CSV)) throw new Error(xls ? 'o .xls passa de 16 MB — o Bling exporta o .xls em blocos de 1.000 produtos; pro arquivo grande, exporte em .csv' : 'o arquivo passa de 50 MB — exporte do Bling em mais de um arquivo');
     let r;
     try { r = await fetch(MOD + '/galpao-pesos-planilha?nome=' + encodeURIComponent(f.name) + '&quando=' + encodeURIComponent(f.lastModified || '') + (forcar ? '&forcar=1' : ''), { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/vnd.ms-excel' }, body: f }); }
     catch (e) { throw new Error(SEM_REDE); }
@@ -202,7 +212,8 @@ async function subirUm(f, forcar, li){
       (j.mais_novos ? ' · ' + mil(j.mais_novos) + ' já tinham peso mais novo' : '') + (j.sem_id ? ' · ' + mil(j.sem_id) + ' sem o ID' : '') +
       (j.contados_na_planilha ? ' · ' + mil(j.contados_na_planilha) + ' dos contados no galpão' : '') +
       (j.contados_fora ? ' · ' + mil(j.contados_fora) + ' dos contados ' + (j.contados_fora === 1 ? 'não está' : 'não estão') + ' nela' + exemplos(j.exemplos_fora, j.contados_fora) : '') +
-      (j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + (j.contados_outro_id === 1 ? ' contado' : ' contados') + ' com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '');
+      (j.contados_outro_id ? ' · ' + mil(j.contados_outro_id) + (j.contados_outro_id === 1 ? ' contado' : ' contados') + ' com outro ID no Bling' + exemplos(j.exemplos_outro_id, j.contados_outro_id) : '') +
+      (j.tabela_erro ? ' · ⚠️ a tabela não foi guardada: ' + j.tabela_erro : '');
     li.className = 'msg ok';
     return true;
   } catch (e) { li.textContent = '✗ ' + f.name + ': ' + e.message; li.className = 'msg erro'; return false; }
