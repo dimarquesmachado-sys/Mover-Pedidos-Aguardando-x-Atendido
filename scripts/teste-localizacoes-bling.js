@@ -48,6 +48,23 @@ const disco = () => { const m = {}; return { m, readJson: (a, p) => (a in m ? JS
         ['A-01-01-01=X', 'A-01-01-01=Y', 'A-01-01-01, corredor=M', 'B-01-01-01=X', 'B-01-01-01=Z', 'C-02-01-01=R', 'P3, fundo=V'], 'X aparece no A e no B; o antigo e o misturado ficam inteiros; o repetido uma vez');
       assert.deepStrictEqual(w.linhas('produto').slice(1).filter((l) => l[0] === 'X' || l[0] === 'R').map((l) => l[3]), ['C-02-01-01,C-02-01-01 ,', 'A-01-01-01, b-01-01-01'], 'por produto: o texto do Bling como está');
       assert.strictEqual(w.resumo().locais, 5, 'A, B, C, o antigo e o misturado — não "A, B" como um local a mais'); }
+    /* 12/12 — O TEXTO QUE O WMS GRAVA (o dono: "Apenas coloque um / ou ; separando as posições"; o Bling aceita 50 caracteres; "Se
+       zerou em todos lugares … alguma sinalização SEM ESTOQUE"): "/" entre as posições, em ordem; o que não cabe nos 50 — ficam
+       as de mais peças e "+N"; sem posição, SEM ESTOQUE */
+    { const a = (endereco, qtd) => ({ endereco, qtd });
+      assert.deepStrictEqual([L.textoDoWms([]), L.textoDoWms(null), L.textoDoWms([a('B-01-01-01', 1), a(' a-08-05-01 ', 2), a('B-01-01-01', 3)])], ['SEM ESTOQUE', 'SEM ESTOQUE', 'A-08-05-01/B-01-01-01'],
+        'sem posição: SEM ESTOQUE; em ordem, sem repetir, como o WMS escreve');
+      const quatro = [a('D-02-01-01', 3), a('A-01-01-01', 5), a('C-01-01-01', 9), a('B-01-01-01', 1)];
+      assert.deepStrictEqual([L.textoDoWms(quatro), L.textoDoWms(quatro).length], ['A-01-01-01/B-01-01-01/C-01-01-01/D-02-01-01', 43], 'quatro cabem nos 50');
+      const cinco = quatro.concat([a('E-01-01-01', 2)]), t5 = L.textoDoWms(cinco);
+      assert.deepStrictEqual([t5, t5.length <= L.MAX_BLING, L.MAX_BLING], ['A-01-01-01/C-01-01-01/D-02-01-01/E-01-01-01/+1', true, 50], 'cinco: fica de fora a de menos peças (B, 1) e o "+1" diz');
+      const sete = [1, 2, 3, 4, 5, 6, 7].map((i) => a('AB-1' + i + '-01-01', i)), t7 = L.textoDoWms(sete);
+      assert.deepStrictEqual([t7, t7.length], ['AB-14-01-01/AB-15-01-01/AB-16-01-01/AB-17-01-01/+3', 50], 'endereço de 11 letras: quatro e "+3" — os 50 cheios');
+      /* a relação lê o formato novo (e o "+N" não é lugar); o SEM ESTOQUE fica como está */
+      const dn = disco(), wn = L.criar({ arquivo: 'n', readJson: dn.readJson, writeJson: dn.writeJson, agora: () => t });
+      wn.gravarFoto([{ sku: 'X', nome: 'Em dois', loc: 'A-01-01-01/b-01-01-01' }, { sku: 'Y', nome: 'Muitos', loc: t5 }, { sku: 'Z', nome: 'Zerado', loc: 'SEM ESTOQUE' }, { sku: 'V', nome: 'Antigo com barra', loc: 'P3/fundo' }]);
+      assert.deepStrictEqual(wn.linhas('local').slice(1).map((l) => l[0] + '=' + l[1]),
+        ['A-01-01-01=X', 'A-01-01-01=Y', 'B-01-01-01=X', 'C-01-01-01=Y', 'D-02-01-01=Y', 'E-01-01-01=Y', 'P3/fundo=V', 'SEM ESTOQUE=Z'], 'o "/" separa; o "+1" não é lugar; o antigo com barra fica inteiro'); }
     /* o que o painel grava depois: a foto acompanha (a data da foto não muda; o que a varredura não viu entra) */
     t += 3600000;
     assert.deepStrictEqual([s.anotar(' c ', 'B-1'), s.anotar('NOVO', 'B-1'), s.anotar('b-10', ''), s.anotar('', 'x'), s.anotar('__proto__', 'p')], [true, true, true, false, true]);

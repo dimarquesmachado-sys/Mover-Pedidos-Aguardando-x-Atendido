@@ -159,7 +159,7 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
   r = await apagar(gira, { c: 'CXM-000001', de: 'A-01-02-02' }, 'chefe');
   assert.deepStrictEqual([r.st, r.corpo.mudou], [409, true], 'de onde ela não está: mudou');
   r = await apagar(gira, { c: 'CXM-000001', de: 'A-01-01-01' }, 'chefe');
-  assert.deepStrictEqual([r.st, r.corpo.item, r.corpo.caixa.apagada.quem, r.corpo.lancamento.cxm, 'referencia' in r.corpo, r.corpo.bling], [200, null, 'chefe', 'CXM-000001', false, { ok: true, mantida: true }], 'saiu da contagem, com a resposta do Bling (a localização fica: o produto não está em outra posição): ' + JSON.stringify(r.corpo));
+  assert.deepStrictEqual([r.st, r.corpo.item, r.corpo.caixa.apagada.quem, r.corpo.lancamento.cxm, 'referencia' in r.corpo, r.corpo.bling], [200, null, 'chefe', 'CXM-000001', false, { ok: true, localizacao: 'SEM ESTOQUE' }], 'saiu da contagem, com a resposta do Bling (12/12: o produto não está em outra posição — SEM ESTOQUE): ' + JSON.stringify(r.corpo));
   assert.deepStrictEqual([LPN.buscar('CXM-000001').caixa.dono, gira.est.doEndereco('A-01-01-01').itens.length], ['girassol', 0], 'o número fica com a dona (a etiqueta está colada numa caixa)');
   r = await gira.pedir('GET', '/localizacao-caixa?c=CXM-000001');
   assert.deepStrictEqual([r.st, !!r.corpo.caixa.apagada, r.corpo.caixa.endereco], [200, true, null], 'a tela lê a apagada');
