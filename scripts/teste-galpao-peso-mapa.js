@@ -86,6 +86,23 @@ assert.ok(g.includes('<b>A-01</b><small>5 SKUs · 26 un. · ⚖️ 120 kg + 1 pr
 assert.strictEqual(INV.pesoDoPredio(P, idx), '120 kg + 1 produto sem peso');
 assert.deepStrictEqual([INV.pesoDoPredio(P, null), INV.pesoDoPredio(null, idx), INV.pesoDoPredio(P, idx2)], ['', '', '']);
 
+/* (Codex #1263) o que está contado em posição que SAIU da planta (o nível tirado, o apartamento que virou chapa) continua no prédio:
+   pesa no total do prédio, no do nível que ainda existe, na rua e no título — e o resumo diz que conta com elas */
+{ const Pc = { codigo: 'C-01', niveis: 2, aptos: 2, tipo: 'palete', chapas: [2] };   /* (o nível 02 em chapa: só o apartamento 01) */
+  const ix = INV.indexar([prod('X', 2, [['C-01-01-01', 10], ['C-01-03-01', 90], ['C-01-02-02', 5]]), prod('Y', 1, [['D-09-01-01', 7]])]);   /* (o nível 03 saiu; o 02-02 virou chapa; o D-09 é outro prédio) */
+  assert.deepStrictEqual(INV.enderecosDoPredio(Pc, ix), ['C-01-01-01', 'C-01-01-02', 'C-01-02-01', 'C-01-02-02', 'C-01-03-01'], 'as da planta e as que saíram, com estoque');
+  assert.deepStrictEqual([INV.enderecosDoPredio(Pc, null), INV.pesoDoPredio(Pc, ix)], [['C-01-01-01', 'C-01-01-02', 'C-01-02-01'], '210 kg'], 'o prédio: 10 + 90 + 5 peças de 2 kg');
+  const vc = INV.vistaPredio(Pc, ix, { separado: true });
+  const nv = (n) => { const i = vc.predio.indexOf('data-nivel="' + n + '"'); return vc.predio.slice(i, vc.predio.indexOf('</button>', i)); };
+  assert.ok(nv(2).includes('NÍVEL 02<small class="pp-nkg">10 kg</small>') && nv(1).includes('NÍVEL 01<small class="pp-nkg">20 kg</small>'), 'o nível 02 com o apartamento que virou chapa');
+  assert.ok(vc.predio.includes('1 SKU · 10 un. · ⚖️ 210 kg (com as posições que saíram da planta)</div>'), 'o resumo: o peso do prédio inteiro, e diz por quê');
+  assert.ok(INV.vistaGrupo('Rua C', [Pc], ix, {}).includes('<b>C-01</b><small>1 SKU · 105 un. · ⚖️ 210 kg</small>'), 'a rua: as unidades e o peso, os dois com elas');
+  const bc = { title: 'C-01', style: { setProperty() {} }, classList: { toggle() {} } };
+  OC.pintar(bc, Pc, ix, INV.posicoesDe, INV.pesoDoPredio);
+  assert.ok(bc.title.endsWith(' — ⚖️ 210 kg'), bc.title);
+  /* sem posição fora da planta: o resumo não diz nada a mais */
+  assert.ok(!/saíram da planta/.test(INV.vistaPredio(P, idx, { separado: true }).predio)); }
+
 /* ═══ C — o título do prédio no 🗺️ Mapa ═══ */
 const botao = () => { const cls = new Set(); return { title: 'A-01', style: { setProperty() {} }, classList: { toggle(c, on) { if (on) cls.add(c); else cls.delete(c); } } }; };
 const b = botao();

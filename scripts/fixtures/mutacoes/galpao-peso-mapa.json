@@ -2,9 +2,10 @@
  "origem": "12/12 — o ⚖️ peso no 🗺️ Mapa (o dono: \"E sobre os pesos nos prédios?\"): o peso de uma peça de cada produto contado (lib/galpao-pesos › lerArquivo, kgDaPeca; a /localizacao-tudo), a soma por posição, nível, prédio e rua (inventario-galpao), o título do prédio no mapa (ocupacao-mapa-galpao) — nada quando os pesos não leram, nunca \"0 kg\"",
  "_nota": "lib/galpao-pesos; lib/checkout/rotas-galpao-local; lib/checkout/painel/inventario-galpao, ocupacao-mapa-galpao e localizacao.html",
  "testes": [
-  "scripts/teste-galpao-peso-mapa.js",
+  "scripts/teste-galpao-inventario.js",
   "scripts/teste-galpao-localizacao.js",
-  "scripts/teste-galpao-inventario.js"
+  "scripts/teste-galpao-peso-mapa.js",
+  "scripts/teste-galpao-vizinha.js"
  ],
  "mutacoes": [
   {
@@ -112,8 +113,8 @@
   {
    "nome": "g18 o nível com o peso do prédio",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "posicoesDe(p).filter(function (k) { return Number(k.slice(-5, -3)) === n; })",
-   "para": "posicoesDe(p).filter(function (k) { return true; })"
+   "de": "todos.filter(function (k) { return Number(k.slice(-5, -3)) === n; })",
+   "para": "todos.filter(function (k) { return true; })"
   },
   {
    "nome": "g19 a posição sem o peso",
@@ -124,7 +125,7 @@
   {
    "nome": "g20 o prédio sem o peso",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(pesoTexto(tudo) ? ' · ⚖️ ' + pesoTexto(tudo, true) : '')",
+   "de": "(pesoTexto(pesoTodo) ? ' · ⚖️ ' + pesoTexto(pesoTodo, true) + (fora.length ? ' (com as posições que saíram da planta)' : '') : '')",
    "para": "''"
   },
   {
@@ -168,6 +169,54 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "else if (x.kg > 0) r.kg += x.qtd * x.kg;",
    "para": "else if (x.kg > 0 && !x.empresa) r.kg += x.qtd * x.kg;"
+  },
+  {
+   "nome": "g28 (Codex #1263) sem a vizinha, o peso de uma empresa só",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!okO && rota === '/localizacao-tudo') { for (const x of m.produtos || []) delete x.kg;",
+   "para": "    if (!okO && rota === '/localizacao-tudo') { for (const x of []) delete x.kg;"
+  },
+  {
+   "nome": "g29 (Codex #1263) sem a vizinha, sem dizer por que não tem peso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": " m.pesos_erro = 'sem o estoque contado da ' + (info.nome || 'outra empresa do galpão') + ', o peso não se sabe'; }",
+   "para": " }"
+  },
+  {
+   "nome": "g30 (Codex #1263) o prédio sem as posições que saíram da planta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    Object.keys(indice.porEnd).sort().forEach(function (k) { if (predioDe(k) === p.codigo && l.indexOf(k) < 0) l.push(k); });\n",
+   "para": ""
+  },
+  {
+   "nome": "g31 (Codex #1263) a posição de outro prédio entra",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (predioDe(k) === p.codigo && l.indexOf(k) < 0) l.push(k);",
+   "para": "if (l.indexOf(k) < 0) l.push(k);"
+  },
+  {
+   "nome": "g32 (Codex #1263) o nível sem o apartamento que saiu da planta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "todos.filter(function (k) { return Number(k.slice(-5, -3)) === n; })",
+   "para": "posicoesDe(p).filter(function (k) { return Number(k.slice(-5, -3)) === n; })"
+  },
+  {
+   "nome": "g33 (Codex #1263) o resumo sem as posições que saíram da planta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(pesoTexto(pesoTodo) ? ' · ⚖️ ' + pesoTexto(pesoTodo, true)",
+   "para": "(pesoTexto(tudo) ? ' · ⚖️ ' + pesoTexto(tudo, true)"
+  },
+  {
+   "nome": "g34 (Codex #1263) o resumo sem dizer que conta com elas",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(fora.length ? ' (com as posições que saíram da planta)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g35 (Codex #1263) o resumo diz sempre",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(fora.length ? ' (com as posições que saíram da planta)' : '')",
+   "para": "(true ? ' (com as posições que saíram da planta)' : '')"
   }
  ]
 }
