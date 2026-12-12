@@ -1,0 +1,129 @@
+{
+ "origem": "12/12 — a tabela de produtos do Bling de cada empresa, guardada (lib/galpao-catalogo — o dono: \"Nao limite a tabela\"): todas as colunas menos os 4 textos longos, por ID, o valor como o Bling escreveu (sem o TAB, o vazio null); a junta (a mais velha não apaga a mais nova, a coluna que falta fica, a nova entra, a mesma junta); ler guardado, estado, produto (pelo ID e pelo código); o torto nunca vira vazio por cima",
+ "_nota": "lib/galpao-catalogo; a rota (o andamento e a consulta) e a subida estão em scripts/fixtures/mutacoes/galpao-pesos.json; a tela em galpao-configuracoes.json",
+ "testes": [
+  "scripts/teste-galpao-catalogo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 os textos longos ficam (o .csv)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  l.forEach((v, k) => { const s = semAcento(v); if (s && !LONGOS.has(s)) r.push(k); });",
+   "para": "  l.forEach((v, k) => { const s = semAcento(v); if (s) r.push(k); });"
+  },
+  {
+   "nome": "k2 as colunas em qualquer linha",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  if (!ehCabecalho(l)) return null;\n  const r = [];",
+   "para": "  const r = [];"
+  },
+  {
+   "nome": "k3 os textos longos ficam (a junta)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (!s || LONGOS.has(s)) return;",
+   "para": "    if (!s) return;"
+  },
+  {
+   "nome": "k4 o valor com o TAB do Bling",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  const t = String(v).trim();",
+   "para": "  const t = String(v);"
+  },
+  {
+   "nome": "k5 o vazio vira texto vazio",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  return t === '' ? null : t;",
+   "para": "  return t;"
+  },
+  {
+   "nome": "k6 a planilha mais velha apaga a mais nova",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (x && Number(x.em) > quando) { r.mais_novos++; continue; }   /* (a guardada é de uma exportação mais nova) */\n",
+   "para": ""
+  },
+  {
+   "nome": "k7 a coluna que a planilha não tem some",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    const v = x && Array.isArray(x.v) ? x.v.slice() : [];",
+   "para": "    const v = [];"
+  },
+  {
+   "nome": "k8 o ID do .xls fica número",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    for (const [k, j] of mapa) v[j] = k === iId ? id : k < l.length ? valor(l[k]) : null;",
+   "para": "    for (const [k, j] of mapa) v[j] = k < l.length ? valor(l[k]) : null;"
+  },
+  {
+   "nome": "k9 o ID repetido troca o primeiro",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (vistos.has(id)) { r.repetidos++; continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "k10 a tabela torta vira vazia por cima",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  try { d = fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : vazia(); } catch (e) { d = null; }",
+   "para": "  try { d = fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : vazia(); } catch (e) { d = vazia(); }"
+  },
+  {
+   "nome": "k11 a tabela com produtos em lista vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "d.produtos && typeof d.produtos === 'object' && !Array.isArray(d.produtos)",
+   "para": "d.produtos && typeof d.produtos === 'object'"
+  },
+  {
+   "nome": "k12 a leitura sem guardar",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  if (c && c.ino === st.ino && c.mtime === st.mtimeMs && c.tam === st.size) return c.r;\n",
+   "para": ""
+  },
+  {
+   "nome": "k13 o código com diferença de maiúscula",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": ".toUpperCase() === K) { x = y; break; } }",
+   "para": " === k) { x = y; break; } }"
+  },
+  {
+   "nome": "k14 o produto com as colunas vazias",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  t.colunas.forEach((c, j) => { if (x.v[j] != null) o[c] = x.v[j]; });",
+   "para": "  t.colunas.forEach((c, j) => { o[c] = x.v[j]; });"
+  },
+  {
+   "nome": "k15 sem arquivo vira erro",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "return e && e.code === 'ENOENT' ? Object.assign({ ok: true, planilha: null }, vazia()) : erro('não consegui ler a tabela guardada');",
+   "para": "return erro('não consegui ler a tabela guardada');"
+  },
+  {
+   "nome": "k16 sem a hora grava",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  if (!(quando > 0)) return erro('não sei a hora da planilha — a tabela não foi guardada');\n",
+   "para": ""
+  },
+  {
+   "nome": "k17 a coluna nova não entra",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (j < 0) { j = d.colunas.length; d.colunas.push(String(nome).trim()); chaves.push(s); }",
+   "para": "    if (j < 0) return;"
+  },
+  {
+   "nome": "k18 a mesma coluna entra de novo",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    let j = chaves.indexOf(s);",
+   "para": "    let j = -1;"
+  },
+  {
+   "nome": "k19 o sem ID sem contar",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (!id) { r.sem_id++; continue; }",
+   "para": "    if (!id) continue;"
+  },
+  {
+   "nome": "k20 a linha vazia é produto",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    if (!Array.isArray(l) || !l.some((v) => v != null && String(v).trim() !== '')) continue;   /* (a linha vazia) */",
+   "para": "    if (!Array.isArray(l)) continue;"
+  }
+ ]
+}

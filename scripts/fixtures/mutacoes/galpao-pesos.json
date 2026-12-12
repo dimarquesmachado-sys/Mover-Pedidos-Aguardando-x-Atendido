@@ -476,19 +476,19 @@
   {
    "nome": "v1 (12/12) a rota não lê o .csv",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "const x = csv ? CSV.ler(buf, { colunas: G.colunasDaPlanilha }) : require('../planilha-xls').ler(buf);",
+   "de": "const x = csv ? CSV.ler(buf, { colunas: CAT.colunasGuardadas }) : require('../planilha-xls').ler(buf);",
    "para": "const x = require('../planilha-xls').ler(buf);"
   },
   {
    "nome": "v2 (12/12) a rota lê o .xls como .csv",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "const x = csv ? CSV.ler(buf, { colunas: G.colunasDaPlanilha }) : require('../planilha-xls').ler(buf);",
-   "para": "const x = CSV.ler(buf, { colunas: G.colunasDaPlanilha });"
+   "de": "const x = csv ? CSV.ler(buf, { colunas: CAT.colunasGuardadas }) : require('../planilha-xls').ler(buf);",
+   "para": "const x = CSV.ler(buf, { colunas: CAT.colunasGuardadas });"
   },
   {
-   "nome": "v3 (12/12) o .csv grande sem as colunas do peso (a memória)",
+   "nome": "v3 (12/12) o .csv grande sem as colunas da tabela (a memória)",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "CSV.ler(buf, { colunas: G.colunasDaPlanilha })",
+   "de": "CSV.ler(buf, { colunas: CAT.colunasGuardadas })",
    "para": "CSV.ler(buf)"
   },
   {
@@ -528,16 +528,34 @@
    "para": "const buf = corpo ? corpo :"
   },
   {
-   "nome": "v10 (12/12) as colunas do peso em qualquer linha",
-   "arquivo": "lib/galpao-pesos.js",
-   "de": "  if (!ehCabecalho(l)) return null;\n",
-   "para": ""
+   "nome": "t1 (12/12) a subida não guarda a tabela",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "try { t = CAT.importar(ctx.cacheDir, x.linhas, { quando, quem, arquivo: nome }); }",
+   "para": "try { t = null; }"
   },
   {
-   "nome": "v11 (12/12) as colunas do peso sem o bruto",
-   "arquivo": "lib/galpao-pesos.js",
-   "de": "Object.values(COLUNAS).map((nome) => cab.indexOf(nome))",
-   "para": "Object.values(COLUNAS).slice(0, 3).map((nome) => cab.indexOf(nome))"
+   "nome": "t2 (12/12) a tabela que não gravou sem dizer",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "!t ? {} : t.ok ? { tabela: { gravados: t.gravados, produtos: t.total, colunas: t.colunas } } : { tabela_erro: t.erro }",
+   "para": "!t ? {} : t.ok ? { tabela: { gravados: t.gravados, produtos: t.total, colunas: t.colunas } } : {}"
+  },
+  {
+   "nome": "t3 (12/12) o andamento sem a tabela",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "json(res, e0.ok ? 200 : 500, Object.assign({}, e0, !t ? {} : t.ok ? { tabela: { produtos: t.produtos, colunas: t.colunas, planilha: t.planilha } } : { tabela_erro: t.erro }));",
+   "para": "json(res, e0.ok ? 200 : 500, e0);"
+  },
+  {
+   "nome": "t4 (12/12) a tabela pra qualquer um",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "      if (!adm) { json(res, 404, { error: 'not found' }); return true; }\n      const CAT = require('../galpao-catalogo'), q",
+   "para": "      const CAT = require('../galpao-catalogo'), q"
+  },
+  {
+   "nome": "t5 (12/12) o produto que não está como 200",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "json(res, r.produto ? 200 : 404,",
+   "para": "json(res, 200,"
   }
  ]
 }

@@ -327,7 +327,7 @@
   {
    "nome": "(12/12) ⚖️ a tela sem dizer do CSV",
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
-   "de": "a exportação de produtos (XLS ou CSV, campos Padrão)",
+   "de": "a exportação de produtos (CSV até 50 MB ou XLS até 16 MB por arquivo, campos Padrão)",
    "para": "a exportação de produtos (XLS, campos Padrão)"
   },
   {
@@ -341,6 +341,54 @@
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
    "de": "(j.contados_outro_id === 1 ? ' contado' : ' contados')",
    "para": "' contados'"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tabela guardada calada",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(tab ? '\\n' + tab : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tabela vazia dita",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "const tab = r.tabela && r.tabela.produtos ?",
+   "para": "const tab = r.tabela ?"
+  },
+  {
+   "nome": "(12/12) ⚖️ a tabela que não gravou calada",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "(j.tabela_erro ? ' · ⚠️ a tabela não foi guardada: ' + j.tabela_erro : '')",
+   "para": "''"
+  },
+  {
+   "nome": "(12/12) ⚖️ o tamanho sem conferir antes",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    if (f.size > (xls ? MAX_XLS : MAX_CSV)) throw new Error(",
+   "para": "    if (false) throw new Error("
+  },
+  {
+   "nome": "(12/12) ⚖️ o .xls com o teto do .csv",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "f.size > (xls ? MAX_XLS : MAX_CSV)",
+   "para": "f.size > MAX_CSV"
+  },
+  {
+   "nome": "(12/12) ⚖️ o .XLS não é .xls",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "const xls = /\\.xls$/i.test(f.name);",
+   "para": "const xls = /\\.xls$/.test(f.name);"
+  },
+  {
+   "nome": "(12/12) ⚖️ o do tamanho do teto recusado",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "if (f.size > (xls ? MAX_XLS : MAX_CSV))",
+   "para": "if (f.size >= (xls ? MAX_XLS : MAX_CSV))"
+  },
+  {
+   "nome": "(12/12) ⚖️ o teto da tela diferente da rota",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "const MAX_CSV = 50 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;",
+   "para": "const MAX_CSV = 40 * 1024 * 1024, MAX_XLS = 16 * 1024 * 1024;"
   }
  ]
 }

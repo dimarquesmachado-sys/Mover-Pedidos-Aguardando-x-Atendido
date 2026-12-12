@@ -112,7 +112,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   { const inp = /<input [^>]*id="arqPlanilha"[^>]*>/.exec(telaHtml), acc = inp && /accept="([^"]*)"/.exec(inp[0]);
     assert.ok(acc && / multiple[ >]/.test(inp[0]), 'o seletor dos arquivos');
     assert.deepStrictEqual(['.xls', '.csv', 'text/csv'].map((t) => acc[1].split(',').includes(t)), [true, true, true], 'aceita o .xls e o .csv: ' + acc[1]);
-    assert.ok(telaHtml.includes('a exportação de produtos (XLS ou CSV, campos Padrão)'), 'a tela diz que o CSV vale'); }
+    assert.ok(telaHtml.includes('a exportação de produtos (CSV até 50 MB ou XLS até 16 MB por arquivo, campos Padrão)'), 'a tela diz que o CSV vale, e os tetos'); }
 
   /* ═══ C — quem usa a chave: a separação ═══ */
   ok(CAR.salvar({ numero: 1, caixas: 2, nome: 'azul', quem: 'diego' }));
@@ -212,6 +212,16 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     respostaPesos = () => ({ ok: true, rodando: true, contados: 0, com_peso: 0, sem_peso: 0, a_ler: 0, ultima: null, planilha: null });
     vm.runInContext('carregarPesos()', caixa); await folga();
     assert.strictEqual(el('pesosEstado').textContent, '0 produtos contados no galpão · 0 com peso\nlendo do Bling agora…');
+    /* (12/12) a tabela do Bling guardada (o dono: "Nao limite a tabela"): quantos produtos e colunas; a que não lê diz */
+    respostaPesos = () => ({ ok: true, rodando: false, contados: 2, com_peso: 2, sem_peso: 0, a_ler: 0, ultima: null, planilha: null, tabela: { produtos: 8019, colunas: 55, planilha: null } });
+    vm.runInContext('carregarPesos()', caixa); await folga();
+    assert.strictEqual(el('pesosEstado').textContent, '2 produtos contados no galpão · 2 com peso\n📚 Tabela do Bling: 8.019 produtos · 55 colunas', 'a tabela guardada');
+    respostaPesos = () => ({ ok: true, rodando: false, contados: 2, com_peso: 2, sem_peso: 0, a_ler: 0, ultima: null, planilha: null, tabela: { produtos: 0, colunas: 0, planilha: null } });
+    vm.runInContext('carregarPesos()', caixa); await folga();
+    assert.strictEqual(el('pesosEstado').textContent, '2 produtos contados no galpão · 2 com peso', 'a tabela vazia: nada a dizer');
+    respostaPesos = () => ({ ok: true, rodando: false, contados: 2, com_peso: 2, sem_peso: 0, a_ler: 0, ultima: null, planilha: null, tabela_erro: 'não consegui ler a tabela guardada' });
+    vm.runInContext('carregarPesos()', caixa); await folga();
+    assert.strictEqual(el('pesosEstado').textContent, '2 produtos contados no galpão · 2 com peso\n⚠️ Tabela do Bling: não consegui ler a tabela guardada', 'a tabela que não lê');
     /* o botão abre a escolha dos arquivos */
     const btP = el('btPlanilha'); btP.dataset = { acao: 'planilha' };
     ouvClique({ target: { closest: () => btP } });
@@ -271,7 +281,26 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 259, sem_peso: 0, contados: 3, contados_na_planilha: 1, contados_fora: 1, exemplos_fora: ['A1'], contados_outro_id: 1, exemplos_outro_id: ['D4'] } : ESTADO);
     vm.runInContext('subirPlanilhas([{ name: "produtos_2026-12-12-12-54-17.csv", lastModified: 3 }])', caixa);
     for (let i = 0; i < 6; i++) await folga();
-    assert.strictEqual(el('pesosRes').filhos[el('pesosRes').filhos.length - 1].textContent, '✓ produtos_2026-12-12-12-54-17.csv: 259 produtos gravados · 1 dos contados no galpão · 1 dos contados não está nela (A1) · 1 contado com outro ID no Bling (D4)', 'um só, no singular'); }
+    assert.strictEqual(el('pesosRes').filhos[el('pesosRes').filhos.length - 1].textContent, '✓ produtos_2026-12-12-12-54-17.csv: 259 produtos gravados · 1 dos contados no galpão · 1 dos contados não está nela (A1) · 1 contado com outro ID no Bling (D4)', 'um só, no singular');
+    /* (12/12) os pesos subiram, a tabela não: a linha diz */
+    respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 5, sem_peso: 0, tabela_erro: 'não consegui ler a tabela guardada (galpao-catalogo.json) — nada foi gravado nela' } : ESTADO);
+    vm.runInContext('subirPlanilhas([{ name: "produtos_2026-12-12-12-54-17.csv", lastModified: 3 }])', caixa);
+    for (let i = 0; i < 6; i++) await folga();
+    assert.strictEqual(el('pesosRes').filhos[el('pesosRes').filhos.length - 1].textContent, '✓ produtos_2026-12-12-12-54-17.csv: 5 produtos gravados · ⚠️ a tabela não foi guardada: não consegui ler a tabela guardada (galpao-catalogo.json) — nada foi gravado nela', 'a tabela que não gravou');
+    /* (12/12) o tamanho, antes de mandar (o dono: "E avisa na tela?"): o .csv até 50 MB, o .xls até 16 MB, por arquivo — os
+       mesmos da rota; o que passa não sobe (a linha diz) e os outros seguem */
+    { const NE = require('../lib/checkout/noturna-empresa');
+      assert.deepStrictEqual(JSON.parse(vm.runInContext('JSON.stringify([MAX_CSV, MAX_XLS])', caixa)), [NE.MAX_PLANILHA, NE.MAX_XLS], 'os tetos da tela são os da rota');
+      respostaPesos = async (u, op) => (op && op.method === 'POST' ? { ok: true, gravados: 1, sem_peso: 0 } : ESTADO);
+      const ini3 = pedidos.length, n3 = el('pesosRes').filhos.length;
+      vm.runInContext('subirPlanilhas([{ name: "tudo.csv", size: ' + (NE.MAX_PLANILHA + 1) + ', lastModified: 3 }, { name: "bloco.xls", size: ' + (NE.MAX_XLS + 1) + ', lastModified: 3 }, { name: "cabe.csv", size: ' + NE.MAX_PLANILHA + ', lastModified: 3 }, { name: "Bloco.XLS", size: ' + NE.MAX_XLS + ', lastModified: 3 }, { name: "GRANDE.XLS", size: ' + (NE.MAX_XLS + 1) + ', lastModified: 3 }])', caixa);
+      for (let i = 0; i < 12; i++) await folga();
+      assert.deepStrictEqual(el('pesosRes').filhos.slice(n3).map((li) => li.textContent), [
+        '✗ tudo.csv: o arquivo passa de 50 MB — exporte do Bling em mais de um arquivo',
+        '✗ bloco.xls: o .xls passa de 16 MB — o Bling exporta o .xls em blocos de 1.000 produtos; pro arquivo grande, exporte em .csv',
+        '✓ cabe.csv: 1 produtos gravados', '✓ Bloco.XLS: 1 produtos gravados',
+        '✗ GRANDE.XLS: o .xls passa de 16 MB — o Bling exporta o .xls em blocos de 1.000 produtos; pro arquivo grande, exporte em .csv'], 'o que passa do teto não sobe; o que cabe sobe (o .XLS também é .xls)');
+      assert.deepStrictEqual(pedidos.slice(ini3).filter((p) => p[0].includes('-planilha')).map((p) => decodeURIComponent(p[0].split('nome=')[1].split('&')[0])), ['cabe.csv', 'Bloco.XLS'], 'só os que cabem foram mandados'); } }
 
   /* ═══ E — a ligação de verdade ═══ */
   { const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');
