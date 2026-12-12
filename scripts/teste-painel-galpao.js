@@ -357,7 +357,10 @@ const SEP_WMS = [
   /* 11/12/2026 — a versão do checkout é automática (lib/checkout/versao-checkout): "good-checkout-offline versão 11/12 14:05"; o
      rodapé mostra "versão 11/12 14:05" (sem o nome da pasta) — era o último pedaço ("b29") */
   ["      const _vs  = d.versao ? String(d.versao).replace(/^\\S+\\s+/, '') : 'v?';   // (11/12/2026: \"versão 11/12 14:05\" — a versão automática, sem o nome da pasta)\n",
-   "      const _vs  = d.versao ? String(d.versao).split(' ').pop() : 'v?';\n"]
+   "      const _vs  = d.versao ? String(d.versao).split(' ').pop() : 'v?';\n"],
+  /* 11/12 — no celular de 320 px, Qtd + bipe passava 27 px da tela (o pedido aberto rolava de lado): o campo do bipe encolhe
+     (min-width:0) — provado em scripts/teste-painel-celular-rolagem.js */
+  ["  .scanrow #scan{flex:1;min-width:0;background:", "  .scanrow #scan{flex:1;background:"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */

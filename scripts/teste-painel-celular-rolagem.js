@@ -39,6 +39,11 @@ for (const emp of ['girassol-backup-offline', 'amb-checkout-offline', 'good-chec
   /* o pedido aberto segue igual: as regras novas não pegam nele, e o topo e o bipe continuam presos */
   assert.ok(/position:sticky;top:0/.test(uma('body.peddet .dhead').corpo) && /position:sticky;top:54px/.test(uma('body.peddet .scanrow').corpo), emp + ': o topo do pedido aberto continua preso');
   assert.ok(/display:none/.test(uma('body.peddet .sidebar').corpo) && regra('body.peddet .detail').some((r) => /display:block/.test(r.corpo)));
+  /* 11/12 — a 320 px, Qtd + bipe passava 27 px da tela e o pedido aberto rolava de lado: o campo do bipe (flex:1) não
+     encolhia abaixo da largura natural do <input>. Com min-width:0 ele cabe no que sobra (num Chromium de verdade, a 320 px:
+     antes o pedido rolava 27 px de lado; depois, 0 — no PR) */
+  { const r = fora.match(/\n  \.scanrow #scan\{([^}]*)\}/);
+    assert.ok(r && /(^|;)min-width:0(;|$)/.test(r[1]), emp + ': o campo do bipe encolhe no celular estreito (min-width:0) — senão Qtd + bipe passa da tela a 320 px'); }
 
   /* B. abrir e fechar o pedido: o trecho de verdade, rodado */
   const js = html.slice(html.indexOf('<script>', html.indexOf('</style>')));
