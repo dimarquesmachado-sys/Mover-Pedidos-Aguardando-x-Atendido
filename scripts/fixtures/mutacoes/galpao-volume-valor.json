@@ -1,0 +1,147 @@
+{
+ "origem": "12/12 — o volume e o valor no 🗺️ Mapa (o dono: \"Faz tudo\"): o volume de uma peça pela tabela do Bling (lib/galpao-catalogo › porId — a unidade, a medida zerada, a errada), o custo (só pro admin); o índice, a soma, os textos (nada quando não se sabe), o prédio, cada posição e o 📊 de cada empresa",
+ "_nota": "a rota (o custo só pro admin, a tabela torta, a vizinha fora) está em scripts/fixtures/mutacoes/galpao-peso-mapa.json, que roda os testes da localização e da vizinha",
+ "testes": [
+  "scripts/teste-galpao-volume-valor.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "w1 a unidade ignorada (tudo em cm)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "    const f = iU >= 0 ? UNIDADE[semAcento(v[iU])] : undefined;",
+   "para": "    const f = 0.01;"
+  },
+  {
+   "nome": "w2 a peça maior que um palete vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "m3 > 0 && m3 <= MAX_M3_PECA ? m3 : null",
+   "para": "m3 > 0 ? m3 : null"
+  },
+  {
+   "nome": "w3 a medida zerada vira volume",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "const m3 = f && L > 0 && A > 0 && P > 0 ?",
+   "para": "const m3 = f ?"
+  },
+  {
+   "nome": "w4 o custo 0,00 vira R$ 0",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "custo: c > 0 ? Math.round(c * 1e4) / 1e4 : null",
+   "para": "custo: c != null ? Math.round(c * 1e4) / 1e4 : null"
+  },
+  {
+   "nome": "w5 o volume refeito a cada toque",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  if (t._porId) return { ok: true, porId: t._porId };\n",
+   "para": ""
+  },
+  {
+   "nome": "w6 o número com vírgula lido errado",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  const n = Number(t.indexOf(',') >= 0 ? t.replace(/\\./g, '').replace(',', '.') : t);",
+   "para": "  const n = Number(t);"
+  },
+  {
+   "nome": "w7 o índice sem o volume",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if ('m3' in p) it.m3 = p.m3 > 0 ? p.m3 : null;",
+   "para": "        if (false) it.m3 = p.m3 > 0 ? p.m3 : null;"
+  },
+  {
+   "nome": "w8 o volume 0 vale",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if ('m3' in p) it.m3 = p.m3 > 0 ? p.m3 : null;",
+   "para": "        if ('m3' in p) it.m3 = p.m3;"
+  },
+  {
+   "nome": "w9 o índice sem o custo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if ('custo' in p) it.custo = p.custo > 0 ? p.custo : null;",
+   "para": "        if (false) it.custo = p.custo > 0 ? p.custo : null;"
+  },
+  {
+   "nome": "w10 o sem dado do volume vira zero",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (!('m3' in x)) r.semDadoM++;\n        else if",
+   "para": "        if (false) r.semDadoM++;\n        else if"
+  },
+  {
+   "nome": "w11 o sem medida contado em cada posição",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        else if (!semM[k]) { semM[k] = 1; r.semMedida++; }",
+   "para": "        else r.semMedida++;"
+  },
+  {
+   "nome": "w12 o custo de quem não é admin vira zero",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (!('custo' in x)) r.semDadoV++;",
+   "para": "        if (false) r.semDadoV++;"
+  },
+  {
+   "nome": "w13 o volume sem a quantidade",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        else if (x.m3 > 0) r.m3 += x.qtd * x.m3;",
+   "para": "        else if (x.m3 > 0) r.m3 += x.m3;"
+  },
+  {
+   "nome": "w14 o volume que não se sabe dito",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!s || !s.unidades || s.semDadoM) return '';",
+   "para": "    if (!s || !s.unidades) return '';"
+  },
+  {
+   "nome": "w15 o valor que não se sabe dito",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!s || !s.unidades || s.semDadoV) return '';",
+   "para": "    if (!s || !s.unidades) return '';"
+  },
+  {
+   "nome": "w16 0 m³",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "  if (m3 < 0.01) return '< 0,01 m³';\n",
+   "para": ""
+  },
+  {
+   "nome": "w17 o sem medida calado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    return m3Texto(s.m3) + (!s.semMedida ? '' : longo ? faltam(s.semMedida, 'sem medida') : ' + ?');",
+   "para": "    return m3Texto(s.m3);"
+  },
+  {
+   "nome": "w18 o sem custo calado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    return reais(s.valor) + (!s.semCusto ? '' : longo ? faltam(s.semCusto, 'sem custo') : ' + ?');",
+   "para": "    return reais(s.valor);"
+  },
+  {
+   "nome": "w19 o prédio sem volume e valor",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "+ tabelaTexto(somarTabela(indice, todos), true) : 'nada contado ainda')",
+   "para": " : 'nada contado ainda')"
+  },
+  {
+   "nome": "w20 a posição sem volume e valor",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        var tt = indice ? tabelaTexto(somarTabela(indice, [c]), true) : '';",
+   "para": "        var tt = '';"
+  },
+  {
+   "nome": "w21 o 📊 da empresa sem volume e valor",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' un.' + tabelaTexto(r.t); }",
+   "para": "' un.'; }"
+  },
+  {
+   "nome": "w22 o 📊 com o produto sem o dado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (!('m3' in p)) t.semDadoM++; else",
+   "para": "      if (false) t.semDadoM++; else"
+  },
+  {
+   "nome": "w23 os centavos no valor grande",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    var casas = v < 100 ? 2 : 0;",
+   "para": "    var casas = 2;"
+  }
+ ]
+}

@@ -217,6 +217,36 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "(fora.length ? ' (com as posições que saíram da planta)' : '')",
    "para": "(true ? ' (com as posições que saíram da planta)' : '')"
+  },
+  {
+   "nome": "v1 (12/12) o custo pra todo mundo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign({ m3: y ? y.m3 : null }, adm ? { custo: y ? y.custo : null } : {})",
+   "para": "Object.assign({ m3: y ? y.m3 : null }, { custo: y ? y.custo : null })"
+  },
+  {
+   "nome": "v2 (12/12) o volume de outro cadastro (pelo SKU)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const y = x.id != null ? tb.porId[String(x.id)] : null;",
+   "para": "const y = Object.values(tb.porId)[0] || null;"
+  },
+  {
+   "nome": "v3 (12/12) a tabela torta com volume",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "tb.ok ? daTabela(x) : {}",
+   "para": "tb.ok ? daTabela(x) : { m3: null }"
+  },
+  {
+   "nome": "v4 (12/12) a tabela torta sem dizer",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "tb.ok ? {} : { tabela_erro: tb.erro }",
+   "para": "{}"
+  },
+  {
+   "nome": "v5 (12/12) a vizinha fora com o volume daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "for (const x of m.produtos || []) { delete x.m3; delete x.custo; }",
+   "para": "for (const x of m.produtos || []) { delete x.custo; }"
   }
  ]
 }
