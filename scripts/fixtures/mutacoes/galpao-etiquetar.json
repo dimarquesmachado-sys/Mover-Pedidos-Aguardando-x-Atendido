@@ -332,6 +332,24 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "t === 'etiquetar' ? 'Etiquetagem' : 'Contagem Total');",
    "para": "'Contagem Total');"
+  },
+  {
+   "nome": "(12/12) 🏷️ o Etiquetar grande de novo",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "'.etq-aviso button{margin-left:auto;min-height:0;padding:3px 9px;font-size:12px;line-height:1.3}'",
+   "para": "'.etq-aviso button{margin-left:auto}'"
+  },
+  {
+   "nome": "(12/12) 🏷️ a linha sem a largura toda",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": ".etq-aviso{box-sizing:border-box;width:100%;display:flex;",
+   "para": ".etq-aviso{display:flex;"
+  },
+  {
+   "nome": "(12/12) 🏷️ o 🏷️ repetido na linha",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "role=\"status\"><span><b>'",
+   "para": "role=\"status\"><span>🏷️ <b>'"
   }
  ]
 }
