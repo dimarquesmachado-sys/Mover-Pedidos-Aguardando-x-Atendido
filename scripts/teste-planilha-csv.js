@@ -74,8 +74,27 @@ ERRO(Buffer.alloc(0), /^não veio arquivo nenhum$/, 'o vazio'); ERRO(null, /^nã
 assert.strictEqual(C.pareceCsv(Buffer.from('d0cf11e0a1b11ae1' + '00'.repeat(600), 'hex')), false, 'o .xls (OLE) não é csv');
 assert.strictEqual(C.pareceCsv(Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(60)])), false, 'o .xlsx (zip) não é csv');
 assert.strictEqual(C.pareceCsv(Buffer.from('d0cf11e0', 'hex')), true, 'o começo do OLE só (4 bytes) é texto pro csv — que diz que não é texto');
+ERRO(Buffer.from(';'.repeat(C.MAX_CELULAS)), new RegExp('^o \\.csv tem células demais \\(mais de ' + C.MAX_CELULAS + '\\) — é a exportação de produtos do Bling\\?$'), 'células demais');
+assert.strictEqual(C.ler(Buffer.from(';'.repeat(C.MAX_CELULAS - 1))).linhas[0].length, C.MAX_CELULAS, 'no teto: lê');
+/* (Codex #1265) A MEMÓRIA: um .csv de ~14 MB (1.000 produtos com Observações longas — entre aspas, com quebras de linha; e sem
+   aspas) num processo com 150 MB de heap — montado letra por letra ele segurava ~420 MiB (e o processo caía); cortado do texto,
+   ~o tamanho do arquivo */
+{ const { spawnSync } = require('child_process');
+  const filho = (modo) => {
+    const cod = `const C = require(${JSON.stringify(path.join(raiz, 'lib', 'planilha-csv'))});
+      const aspas = ${JSON.stringify(modo)} === 'aspas', obs = aspas ? 'Ferramenta Intercambiável: Não; Alimentação: Elétrica\\r\\n'.repeat(250) : 'Ferramenta Intercambiável Não Alimentação Elétrica '.repeat(270);
+      const l = ['ID;Código;Obs'];
+      for (let i = 0; i < 1000; i++) l.push((1000 + i) + ';P' + i + ';' + (aspas ? '"' + obs + '"' : obs));
+      const b = Buffer.from(l.join('\\r\\n')), r = C.ler(b);
+      console.log(b.length, r.ok, r.linhas.length, r.linhas[1][2].length === obs.length);`;
+    const p = spawnSync(process.execPath, ['--max-old-space-size=150', '-e', cod], { encoding: 'utf8', timeout: 60000 });
+    const [tam, okL, nL, inteira] = String(p.stdout).trim().split(' ');
+    assert.deepStrictEqual([p.status, okL, nL, inteira], [0, 'true', '1001', 'true'], 'o .csv grande (' + modo + ') com 150 MB de heap: ' + String(p.stderr).slice(-300));
+    assert.ok(Number(tam) > 13e6, 'o arquivo tem ~14 MB: ' + tam);
+  };
+  filho('aspas'); filho('sem aspas'); }
 assert.strictEqual(C.pareceCsv(Buffer.alloc(0)), false, 'o vazio não é csv'); assert.strictEqual(C.pareceCsv(null), false);
 /* o .xls de verdade não passa pelo leitor de csv */
 assert.strictEqual(C.pareceCsv(fs.readFileSync(path.join(raiz, 'scripts', 'fixtures', 'planilha-xls', 'produtos-bling-teste.xls'))), false, 'o .xls do teste do leitor de .xls');
 
-console.log('ok — a planilha .csv sem biblioteca: a do Bling (BOM, ;, aspas, aspa dobrada, quebra de linha dentro das aspas, TAB do código) célula por célula e o peso em kg; a salva no Excel (sem aspas, Windows-1252, , ou TAB, CR, LF); o binário e o cortado com o erro dito; o .xls e o .xlsx não passam por aqui');
+console.log('ok — a planilha .csv sem biblioteca: a do Bling (BOM, ;, aspas, aspa dobrada, quebra de linha dentro das aspas, TAB do código) célula por célula e o peso em kg; a salva no Excel (sem aspas, Windows-1252, , ou TAB, CR, LF); o binário, o cortado e o de células demais com o erro dito; o de 14 MB num heap de 150 MB (a célula cortada do texto, não letra por letra); o .xls e o .xlsx não passam por aqui');

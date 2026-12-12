@@ -1,5 +1,5 @@
 {
- "origem": "12/12 — ler a planilha .csv (a exportação de produtos do Bling, o dono: \"Pq nao ta deixando eu subir os csv?\") sem biblioteca: o BOM, o UTF-8 ou o Windows-1252 do Excel, o separador pelo cabeçalho, as aspas (a dobrada, a quebra de linha dentro), o CRLF, a última linha sem quebra, o vazio como null; o binário e o cortado com o erro dito; o .xls e o .xlsx não passam por aqui",
+ "origem": "12/12 — ler a planilha .csv (a exportação de produtos do Bling, o dono: \"Pq nao ta deixando eu subir os csv?\") sem biblioteca: o BOM, o UTF-8 ou o Windows-1252 do Excel, o separador pelo cabeçalho, as aspas (a dobrada, a quebra de linha dentro), o CRLF, a última linha sem quebra, o vazio como null; a célula cortada do texto (a memória — Codex #1265) e o teto de células; o binário e o cortado com o erro dito; o .xls e o .xlsx não passam por aqui",
  "_nota": "lib/planilha-csv; o .csv do teste (cabeçalho de verdade do Bling, dados inventados) em scripts/fixtures/planilha-csv",
  "testes": [
   "scripts/teste-planilha-csv.js"
@@ -32,49 +32,49 @@
   {
    "nome": "c5 o separador sempre ;",
    "arquivo": "lib/planilha-csv.js",
-   "de": "const sep = separadorDe(t);",
-   "para": "const sep = ';';"
+   "de": "const sep = separadorDe(t),",
+   "para": "const sep = ';',"
   },
   {
    "nome": "c6 o separador entre aspas conta",
    "arquivo": "lib/planilha-csv.js",
-   "de": "    if (c === '\"') aspas = !aspas;\n",
+   "de": "    if (c === ASPA) aspas = !aspas;\n",
    "para": "    if (false) aspas = !aspas;\n"
   },
   {
    "nome": "c7 o separador do arquivo inteiro",
    "arquivo": "lib/planilha-csv.js",
-   "de": "    else if (!aspas && (c === '\\n' || c === '\\r')) break;\n",
+   "de": "    else if (!aspas && (c === LF || c === CR)) break;\n",
    "para": ""
   },
   {
    "nome": "c8 a aspa dobrada vira fim",
    "arquivo": "lib/planilha-csv.js",
-   "de": "      else if (t[i + 1] === '\"') { valor += '\"'; i++; }   /* (\"\" dentro das aspas é uma aspa) */\n",
+   "de": "        if (t.charCodeAt(k + 1) === ASPA) { partes.push(t.slice(ini, k + 1)); ini = k + 2; continue; }\n",
    "para": ""
   },
   {
-   "nome": "c9 a aspa no meio abre aspas",
+   "nome": "c9 a aspa no meio corta a célula",
    "arquivo": "lib/planilha-csv.js",
-   "de": "} else if (c === '\"' && inicio) {",
-   "para": "} else if (c === '\"') {"
+   "de": "c !== SEP && c !== CR && c !== LF;",
+   "para": "c !== SEP && c !== CR && c !== LF && c !== ASPA;"
   },
   {
    "nome": "c10 o CRLF vira duas linhas",
    "arquivo": "lib/planilha-csv.js",
-   "de": "      if (c === '\\r' && t[i + 1] === '\\n') i++;\n",
+   "de": "    if (t.charCodeAt(i) === CR && t.charCodeAt(i + 1) === LF) i++;\n",
    "para": ""
   },
   {
    "nome": "c11 o cortado nas aspas passa",
    "arquivo": "lib/planilha-csv.js",
-   "de": "  if (aspas) return erro('o .csv acaba no meio de um texto entre aspas — o arquivo veio cortado? Baixe de novo do Bling');\n",
-   "para": ""
+   "de": "        if (k < 0) return erro('o .csv acaba no meio de um texto entre aspas — o arquivo veio cortado? Baixe de novo do Bling');",
+   "para": "        if (k < 0) { partes.push(t.slice(ini)); i = n; break; }"
   },
   {
    "nome": "c12 a última linha sem quebra some",
    "arquivo": "lib/planilha-csv.js",
-   "de": "  if (!inicio || valor !== '' || linha.length) { fecha(); linhas.push(linha); }\n",
+   "de": "  if (linha.length) linhas.push(linha);\n",
    "para": ""
   },
   {
@@ -108,16 +108,46 @@
    "para": ""
   },
   {
-   "nome": "c18 o texto solto não fecha o começo",
+   "nome": "c18 o que vem depois das aspas some",
    "arquivo": "lib/planilha-csv.js",
-   "de": "    } else { valor += c; inicio = false; }",
-   "para": "    } else { valor += c; }"
+   "de": "      if (fim > i) partes.push(t.slice(i, fim));\n",
+   "para": ""
   },
   {
-   "nome": "c19 o \"\" sozinho no fim some",
+   "nome": "c19 o ; no fim do arquivo sem a célula vazia",
    "arquivo": "lib/planilha-csv.js",
-   "de": "} else if (c === '\"' && inicio) { aspas = true; inicio = false; }",
-   "para": "} else if (c === '\"' && inicio) { aspas = true; }"
+   "de": "      if (i >= n) { linha.push(null); if (++celulas > MAX_CELULAS) return demais(); }",
+   "para": "      if (i >= n) { if (++celulas > MAX_CELULAS) return demais(); }"
+  },
+  {
+   "nome": "c20 sem o teto de células",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "    if (++celulas > MAX_CELULAS) return demais();\n    if (i >= n) break;",
+   "para": "    if (i >= n) break;"
+  },
+  {
+   "nome": "c21 o teto sem a célula vazia do fim",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "linha.push(null); if (++celulas > MAX_CELULAS) return demais(); }",
+   "para": "linha.push(null); }"
+  },
+  {
+   "nome": "c22 entre aspas montado letra por letra (a memória)",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "        partes.push(t.slice(ini, k)); i = k + 1; break;",
+   "para": "        { let v = ''; for (let q = ini; q < k; q++) v += t[q]; partes.push(v); } i = k + 1; break;"
+  },
+  {
+   "nome": "c23 sem aspas montado letra por letra (a memória)",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "      valor = t.slice(i, fim); i = fim;",
+   "para": "      valor = ''; for (let q = i; q < fim; q++) valor += t[q]; i = fim;"
+  },
+  {
+   "nome": "c24 a aspa dobrada só no 1º pedaço",
+   "arquivo": "lib/planilha-csv.js",
+   "de": "valor = partes.length === 1 ? partes[0] : partes.join('');",
+   "para": "valor = partes[0];"
   }
  ]
 }
