@@ -142,6 +142,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.corpo.produtos.map((p) => [p.sku, p.total, p.empresa]), r.corpo.vizinha], [[['GIRA-1', 5, undefined], ['GIRA-2', 1, undefined], ['GOOD-9', 3, 'good']], { id: 'good', nome: 'GOOD' }]);
   assert.deepStrictEqual([r.corpo.produtos.every((p) => 'kg' in p), 'pesos_erro' in r.corpo], [true, false], '12/12: o peso de cada um, das duas');
   assert.deepStrictEqual([r.corpo.produtos.every((p) => 'm3' in p), 'tabela_erro' in r.corpo], [true, false], '12/12: e o volume de cada um, das duas (a tabela do Bling de cada empresa)');
+  assert.ok(r.corpo.produtos.every((p) => p.locais.every((l) => l.volume && typeof l.volume.m3 === 'number')), '12/12: e o volume de cada lugar, das duas (a caixa master pela 📏 dela)');
   /* (12/12, Codex #1268) o CUSTO (o 💰 valor parado) só pro admin DA SESSÃO — a lista de admins de cada empresa é dela: o 'chefe' é
      admin na Girassol e não na GOOD; a 'ana' é admin na GOOD e não na Girassol */
   { gira.ctx.souAdmin = (q) => q === 'chefe'; good.ctx.souAdmin = (q) => q === 'ana';
@@ -289,7 +290,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.deepStrictEqual([r.corpo.produtos.map((p) => p.sku), r.corpo.vizinha.erro], [['GIRA-1', 'GIRA-2', 'GIRA-3'], 'o WMS da GOOD não está no ar']);
   /* (Codex #1263) sem o estoque dela, o peso das posições não se sabe: nenhum peso (nunca o de uma empresa só como se fosse o total) */
   assert.deepStrictEqual([r.corpo.produtos.some((p) => 'kg' in p), r.corpo.pesos_erro], [false, 'sem o estoque contado da GOOD, o peso não se sabe']);
-  assert.deepStrictEqual([r.corpo.produtos.some((p) => 'm3' in p || 'custo' in p), r.corpo.tabela_erro], [false, 'sem o estoque contado da GOOD, o volume e o valor não se sabem'], '12/12: nem o volume nem o valor');
+  assert.deepStrictEqual([r.corpo.produtos.some((p) => 'm3' in p || 'custo' in p || p.locais.some((l) => 'volume' in l)), r.corpo.tabela_erro], [false, 'sem o estoque contado da GOOD, o volume e o valor não se sabem'], '12/12: nem o volume (nem o de cada lugar) nem o valor');
   r = await gira.pedir('GET', '/localizacao-historico');
   assert.deepStrictEqual([r.st, r.corpo.linhas.every((x) => !x.empresa), r.corpo.linhas.length > 0, r.corpo.vizinha.erro], [200, true, true, 'o WMS da GOOD não está no ar']);
   r = await gira.pedir('GET', '/localizacao-desfazer');

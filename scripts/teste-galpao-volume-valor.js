@@ -6,13 +6,18 @@
         custo (o 0,00 é sem custo; o número do .xls); feito uma vez por versão do arquivo;
      B  lib/checkout/painel/inventario-galpao: o índice leva o volume e o custo de uma peça (sem o campo, não se sabe); somarTabela;
         os textos (m³ com casas, nunca "0 m³"; R$; "sem medida", "sem custo", "+ ?" e "+ 2 produtos sem…"; NADA quando não se sabe —
-        a tabela que não leu, o custo de quem não é admin); o prédio de frente (o resumo e cada posição) e o 📊 de cada empresa. */
+        a tabela que não leu, o custo de quem não é admin); o prédio de frente (o resumo e cada posição) e o 📊 de cada empresa;
+     C  (o dono: "Mapa de volume é o q tiver na posicao, seja caixa master ou produto unitario") lib/galpao-catalogo › volumeNaPosicao:
+        a caixa master pela 📏 dela (as cheias) e o resto solto pela peça; as caixas com código, cada uma pela dela; o que não se
+        sabe é "falta" (nunca um número a menos calado); a 📏 errada vale como sem; lib/galpao-estoque › resumo(…, { caixas: true })
+        leva a caixa de cada lugar (sem ele, como sempre); o índice e a soma do mapa usam o volume do lugar. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const CAT = require('../lib/galpao-catalogo');
 const INV = require('../lib/checkout/painel/inventario-galpao');
+const GE = require('../lib/galpao-estoque');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-vv-'));
 process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } });
 
@@ -87,4 +92,41 @@ assert.strictEqual(res.replace(/ /g, ' '), 'Girassol: 4 SKUs · 18 un. · 📦 
 assert.strictEqual(INV.resumoEmpresas(INV.indexar(semCusto), { id: 'girassol', nome: 'Girassol' }, null), 'Girassol: 4 SKUs · 18 un. · 📦 1,74 m³ + ?', 'quem não é admin: só o volume');
 assert.strictEqual(INV.resumoEmpresas(INV.indexar([produtos[0], { sku: 'V', total: 1, locais: [loc('A-02-01-01', 1)], kg: 1 }]), { id: 'girassol', nome: 'Girassol' }, null), 'Girassol: 2 SKUs · 11 un.', 'um produto sem o dado: a empresa não diz volume nem valor');
 
-console.log('ok — o volume e o valor no 🗺️ Mapa: o volume de uma peça na unidade do Bling (a medida errada fica sem); o custo (o 0 é sem); o índice; a soma; os textos (nunca "0", nada quando não se sabe — a tabela que não leu, o custo de quem não é admin); o prédio, cada posição e o 📊 de cada empresa');
+/* ═══ C — o volume do que está na posição: a caixa master pela 📏 dela ═══ */
+const VP = CAT.volumeNaPosicao, M40 = { l: 40, a: 30, p: 30 };   /* (0,036 m³) */
+assert.deepStrictEqual([VP({ qtd: 10 }, 0.024), VP({ qtd: 10 }, null), VP({ qtd: 10 }, 0)], [{ m3: 0.24, falta: false }, { m3: 0, falta: true }, { m3: 0, falta: true }], 'solto: quantas × a peça; sem a peça, falta');
+assert.deepStrictEqual(VP({ qtd: 375, master: true, por_caixa: 25, medida: M40 }, null), { m3: 0.54, falta: false }, 'a caixa master: 15 caixas × 40 × 30 × 30 cm — sem precisar da peça');
+assert.deepStrictEqual([VP({ qtd: 380, master: true, por_caixa: 25, medida: M40 }, 0.001), VP({ qtd: 380, master: true, por_caixa: 25, medida: M40 }, null)], [{ m3: 0.545, falta: false }, { m3: 0.54, falta: true }], 'as 15 cheias pela 📏; as 5 de fora, pela peça (sem ela: falta)');
+assert.deepStrictEqual([VP({ qtd: 10, master: true, por_caixa: 5 }, 0.024), VP({ qtd: 10, master: true, medida: M40 }, 0.024), VP({ qtd: 10, master: true, por_caixa: 5, medida: { l: 500, a: 500, p: 500 } }, 0.024), VP({ qtd: 10, master: false, por_caixa: 5, medida: M40 }, 0.024)],
+  [{ m3: 0.24, falta: false }, { m3: 0.24, falta: false }, { m3: 0.24, falta: false }, { m3: 0.24, falta: false }], 'sem a 📏, sem as peças por caixa, a 📏 errada (125 m³) ou não é caixa master: pela peça');
+assert.deepStrictEqual(VP({ qtd: 30, master: true, caixas: [{ pecas: 12, medida: { l: 50, a: 40, p: 30 } }, { pecas: 12, medida: null }, { pecas: 6, medida: { l: 20, a: 20, p: 20 } }] }, 0.002), { m3: 0.092, falta: false }, 'as caixas com código: cada uma pela 📏 dela (0,06 + 0,008); a sem 📏, pelas peças (12 × 0,002)');
+assert.deepStrictEqual([VP({ qtd: 20, caixas: [{ pecas: 12, medida: M40 }] }, 0.001), VP({ qtd: 20, caixas: [{ pecas: 12, medida: M40 }] }, null), VP({ qtd: 20, caixas: [{ pecas: null, medida: M40 }] }, 0.001), VP({ qtd: 20, caixas: [{ pecas: null, medida: null }] }, 0.001)],
+  [{ m3: 0.044, falta: false }, { m3: 0.036, falta: true }, { m3: 0.036, falta: false }, { m3: 0, falta: true }], 'as 8 de fora das caixas, pela peça; a caixa sem as peças: o resto não se sabe; sem 📏 e sem as peças: falta');
+/* lib/galpao-estoque › resumo(…, { caixas: true }): a caixa de cada lugar (as com código, com as peças e a 📏 de cada uma) */
+{ const arq = path.join(tmp, 'estoque', 'galpao-estoque.json'); fs.mkdirSync(path.dirname(arq), { recursive: true });
+  const e = GE.criar({ arquivo: arq });
+  assert.ok(e.definir({ endereco: 'A-02-01-01', sku: 'KP30', qtd: 375, quem: 'Adriano', produto: { id: '7', nome: 'Kit' }, master: true, por_caixa: 25, medida: M40 }).ok);
+  assert.ok(e.definir({ endereco: 'A-02-02-01', sku: 'SOLTO', qtd: 4, quem: 'Adriano', produto: { id: '8', nome: 'Solto' } }).ok);
+  assert.ok(e.definir({ endereco: 'A-02-03-01', sku: 'COD', qtd: 30, quem: 'Adriano', produto: { id: '9', nome: 'Com código' } }).ok);
+  const d = JSON.parse(fs.readFileSync(arq, 'utf8'));   /* (as 📦 caixas com código, como o cadastro delas deixa) */
+  Object.assign(d.itens['A-02-03-01'].COD, { master: true, lpn: ['CXM-000001', 'CXM-000002'] });
+  d.lpn = { 'CXM-000001': { sku: 'COD', pecas: 12, medida: { l: 50, a: 40, p: 30 } }, 'CXM-000002': { sku: 'COD', pecas: 18 } };
+  fs.writeFileSync(arq, JSON.stringify(d));
+  const lugar = (rr, sku) => rr.produtos.find((x) => x.sku === sku).locais[0];
+  const com = e.resumo(undefined, { caixas: true }), sem = e.resumo();
+  assert.deepStrictEqual([lugar(com, 'KP30').master, lugar(com, 'KP30').por_caixa, lugar(com, 'KP30').medida, 'master' in lugar(com, 'SOLTO'), lugar(com, 'COD').caixas],
+    [true, 25, M40, false, [{ pecas: 12, medida: { l: 50, a: 40, p: 30 } }, { pecas: 18, medida: null }]], 'com { caixas: true }: a caixa master e as com código (as peças e a 📏 de cada uma)');
+  assert.ok(['KP30', 'SOLTO', 'COD'].every((k) => Object.keys(lugar(sem, k)).join(',') === 'endereco,qtd,contado_em,contado_por'), 'sem: como sempre foi');
+  assert.deepStrictEqual([VP(lugar(com, 'KP30'), null), VP(lugar(com, 'COD'), 0.001)], [{ m3: 0.54, falta: false }, { m3: 0.078, falta: false }], 'o volume dos lugares de verdade'); }
+/* o mapa: o índice leva o volume do lugar; a soma usa ele (o que falta conta como "sem medida") */
+{ const pr = [
+    { sku: 'KP30', total: 375, m3: null, custo: 10, locais: [{ endereco: 'A-02-01-01', qtd: 375, volume: { m3: 0.54, falta: false } }] },
+    { sku: 'MEIO', total: 380, m3: null, custo: 10, locais: [{ endereco: 'A-02-01-01', qtd: 380, volume: { m3: 0.54, falta: true } }] },
+    { sku: 'SOLTO', total: 4, m3: 0.024, custo: 1, locais: [{ endereco: 'A-02-01-02', qtd: 4, volume: { m3: 0.096, falta: false } }] }];
+  const ixv = INV.indexar(pr);
+  assert.deepStrictEqual(ixv.porEnd['A-02-01-01'].map((x) => x.volume), [{ m3: 0.54, falta: false }, { m3: 0.54, falta: true }], 'o índice leva o volume do lugar');
+  const sv = INV.somarTabela(ixv, ['A-02-01-01', 'A-02-01-02']);
+  assert.deepStrictEqual([Math.round(sv.m3 * 1e6) / 1e6, sv.semMedida, sv.semDadoM, INV.volTexto(sv, true)], [1.176, 1, 0, '1,18 m³ + 1 produto sem medida'], 'a soma: o volume de cada lugar (não quantas × a peça); o que falta, "sem medida"');
+  assert.strictEqual(INV.somarTabela(INV.indexar([pr[0]]), ['A-02-01-01']).m3, 0.54, 'a caixa master medida, sem a peça na tabela: o volume se sabe'); }
+
+console.log('ok — o volume e o valor no 🗺️ Mapa: o volume de uma peça na unidade do Bling (a medida errada fica sem); o custo (o 0 é sem); o índice; a soma; os textos (nunca "0", nada quando não se sabe — a tabela que não leu, o custo de quem não é admin); o prédio, cada posição e o 📊 de cada empresa; o volume do que está na posição (a caixa master pela 📏 dela, o solto pela peça)');
