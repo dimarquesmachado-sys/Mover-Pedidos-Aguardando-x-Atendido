@@ -1,6 +1,6 @@
 {
  "origem": "A onda (09/12 — o 3º passo das ONDAS, 3ª parte, v137); o dono: \"já definir quais carrinhos disponíveis pra cada onda … Se tem carrinho cadastrado no sistema e tá disponível, pode usar\"; \"tentar acertar pedidos d uma mesma rua num único carrinho … pra fazer o funcionário andar o menos possível\"",
- "_nota": "a fila na ordem de andar menos (o mais antigo, as ruas novas, o empate, o produto em duas ruas, as ruas do carrinho, o limite); uma lista por carrinho livre (o em uso aqui e na vizinha fora); o volumoso, o fora do carrinho; o quebrado; o que volta no primeiro que aceita (o retorno); as mensagens; a contagem e a planta que não leem; a rota; a tela",
+ "_nota": "a fila na ordem de andar menos (o mais antigo, as ruas novas, o empate, o produto em duas ruas, as ruas do carrinho, o limite); uma lista por carrinho livre (o em uso aqui e na vizinha fora); o volumoso, o fora do carrinho; o quebrado; o que volta no primeiro que aceita (o retorno); as mensagens; a contagem e a planta que não leem; a rota; a tela; (12/12, Codex 11/12) a conta refeita depois de cada lista (a classe e as ruas de quem espera — a classe só piora, Codex #1257; a releitura que falha)",
  "testes": [
   "scripts/teste-galpao-onda-carrinhos.js"
  ],
@@ -68,14 +68,14 @@
   {
    "nome": "s3 o volumoso vai pro comum",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "classe.set(idDe(p), serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora');",
-   "para": "classe.set(idDe(p), serve(comuns) || serve(vols) ? 'comum' : 'fora');"
+   "de": "const nova = serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora', antes",
+   "para": "const nova = serve(comuns) || serve(vols) ? 'comum' : 'fora', antes"
   },
   {
    "nome": "s4 o que não cabe em nenhum vai pro de volumosos",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "classe.set(idDe(p), serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora');",
-   "para": "classe.set(idDe(p), serve(comuns) ? 'comum' : 'volumoso');"
+   "de": "const nova = serve(comuns) ? 'comum' : serve(vols) ? 'volumoso' : 'fora', antes",
+   "para": "const nova = serve(comuns) ? 'comum' : 'volumoso', antes"
   },
   {
    "nome": "s5 o produto quebrado decide a rua",
@@ -314,14 +314,14 @@
   {
    "nome": "s27 a classe conta o reservado por outra lista",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "livresDe(lr.d, k, res0, null,",
-   "para": "livresDe(lr.d, k, new Map(), null,"
+   "de": "livresDe(d, k, res, null,",
+   "para": "livresDe(d, k, new Map(), null,"
   },
   {
    "nome": "s28 a contagem sem as datas não pára a onda",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!ct.ok) return { ok: false, erro: ct.erro || 'não consegui ler quando as posições foram contadas' };\n    const res0",
-   "para": "    if (!ct.ok) ct.contagens = {};\n    const res0"
+   "de": "    if (!ct.ok) return { ok: false, erro: ct.erro || 'não consegui ler quando as posições foram contadas' };\n    /* (Codex, revisão de 11/12 — \"aproveitamento das ondas\"",
+   "para": "    if (!ct.ok) ct.contagens = {};\n    /* (Codex, revisão de 11/12 — \"aproveitamento das ondas\""
   },
   {
    "nome": "s29 a onda não vê a recontagem",
@@ -332,8 +332,56 @@
   {
    "nome": "s30 o que volta foi fora do carrinho, e a fila espera por ele",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (levou) { voltam = false; const p2 = rodar(deNovo.splice(0)); if (p2) return p2; }",
+   "de": "if (levou) { voltam = false; const e = reavaliar(); if (e) return parou(e); const p2 = rodar(deNovo.splice(0)); if (p2) return p2; }",
    "para": "if (levou) voltam = false;"
+  },
+  {
+   "nome": "r1 a conta não é refeita depois da lista do carrinho (Codex 11/12, ondas)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          const e = reavaliar(); if (e) return parou(e);\n          if (voltam) {",
+   "para": "          if (voltam) {"
+  },
+  {
+   "nome": "r2 a conta não é refeita depois da lista fora do carrinho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (levou) { voltam = false; const e = reavaliar(); if (e) return parou(e); const p2",
+   "para": "if (levou) { voltam = false; const p2"
+  },
+  {
+   "nome": "r3 o erro da conta refeita é engolido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "          const e = reavaliar(); if (e) return parou(e);\n          if (voltam) {",
+   "para": "          reavaliar();\n          if (voltam) {"
+  },
+  {
+   "nome": "r4 as listas que não se leem depois da lista não dizem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const reavaliar = () => { const d = ler(); return d ? avaliar(d) : {",
+   "para": "const reavaliar = () => { const d = ler(); return d ? avaliar(d) : null && {"
+  },
+  {
+   "nome": "r5 a conta refeita com as listas de antes da onda",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const reavaliar = () => { const d = ler(); return d ? avaliar(d) :",
+   "para": "const reavaliar = () => { const d = ler(); return d ? avaliar(lr.d) :"
+  },
+  {
+   "nome": "r6 as ruas do pedido ficam as de antes da lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "        ruasPed.set(idDe(p), pr.map(",
+   "para": "        if (!ruasPed.has(idDe(p))) ruasPed.set(idDe(p), pr.map("
+  },
+  {
+   "nome": "r7 a conta refeita melhora a classe (Codex #1257)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "classe.set(idDe(p), antes && ORDEM_CLASSE[antes] > ORDEM_CLASSE[nova] ? antes : nova);",
+   "para": "classe.set(idDe(p), nova);"
+  },
+  {
+   "nome": "r8 a conta refeita não deixa piorar a classe",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "ORDEM_CLASSE[antes] > ORDEM_CLASSE[nova] ? antes : nova",
+   "para": "ORDEM_CLASSE[antes] < ORDEM_CLASSE[nova] ? antes : nova"
   }
  ]
 }
