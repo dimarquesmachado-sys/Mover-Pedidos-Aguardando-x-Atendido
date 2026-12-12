@@ -247,6 +247,30 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "for (const x of m.produtos || []) { delete x.m3; delete x.custo; }",
    "para": "for (const x of m.produtos || []) { delete x.custo; }"
+  },
+  {
+   "nome": "v6 (12/12) o custo pro pedido da vizinha pelo nome de lá",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "adm = (!!deEmpresa && deEmpresa !== EU) || (typeof ctx.souAdmin",
+   "para": "adm = (typeof ctx.souAdmin"
+  },
+  {
+   "nome": "v7 (12/12) o custo da vizinha sem passar pela sessão daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-tudo') semCusto(m);\n",
+   "para": ""
+  },
+  {
+   "nome": "v8 (12/12) só o da vizinha sem passar pela sessão daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "rota === '/localizacao-tudo' ? semCusto(respostaDaVizinha(v, r)) : respostaDaVizinha(v, r)",
+   "para": "respostaDaVizinha(v, r)"
+  },
+  {
+   "nome": "v9 (12/12) o funcionário vê o custo junto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!admAqui && c && Array.isArray(c.produtos))",
+   "para": "if (false && c && Array.isArray(c.produtos))"
   }
  ]
 }
