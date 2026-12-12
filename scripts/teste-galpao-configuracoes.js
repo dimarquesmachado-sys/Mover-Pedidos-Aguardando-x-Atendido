@@ -177,9 +177,10 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const PESOS = '/galpao-pesos';
     let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
     const vis = [], tela = { pedidas: [], soltas: 0 };
-    const mostrar = (estado) => { caixa.document.visibilityState = estado; vis.slice().forEach((f) => f()); };
+    /* (o navegador solta a trava sozinho quando a tela se esconde) */
+    const mostrar = (estado) => { caixa.document.visibilityState = estado; if (estado === 'hidden' && tela.ultima) tela.ultima.released = true; vis.slice().forEach((f) => f()); };
     const caixa = { document: { getElementById: el, createElement: () => ({ textContent: '', className: '', filhos: [], ouv: {}, appendChild(c) { this.filhos.push(c); }, addEventListener(t, f) { this.ouv[t] = f; } }), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; else if (tp === 'visibilitychange') vis.push(f); }, removeEventListener: (tp, f) => { const i = vis.indexOf(f); if (i >= 0) vis.splice(i, 1); }, visibilityState: 'visible' },
-      navigator: { wakeLock: { request: async (t) => { tela.pedidas.push(t); return { release() { tela.soltas++; } }; } } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
+      navigator: { wakeLock: { request: async (tp) => { tela.pedidas.push(tp); const lk = { released: false, release() { tela.soltas++; lk.released = true; } }; tela.ultima = lk; return lk; } } }, location: { reload() {} }, localStorage: { removeItem() {} }, setTimeout, console, JSON, Date, String, Array, Object, Error, Number,
       fetch: async (u, op) => {
         pedidos.push([u, op && typeof op.body === 'string' ? JSON.parse(op.body) : (op && op.body) || null]);
         const c = u.startsWith(marca.PREFIXO + PESOS) ? await respostaPesos(u, op) : resposta(u, op);
@@ -275,9 +276,19 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       assert.deepStrictEqual(pedidos.slice(ini4).filter((x) => x[0].includes('-planilha')).map((x) => x[1] && x[1].name), ['produtos_2026-12-12-10-29-18.xls'], 'só o que caiu');
       const linhas = el('pesosRes').filhos.map((f) => f.textContent);
       assert.deepStrictEqual([linhas.length, linhas[0].slice(0, 35), linhas[5], linhas[6]], [7, '✓ produtos_2026-12-12-10-29-06.xls:', '', '✓ produtos_2026-12-12-10-29-18.xls: 7 produtos gravados'], 'as linhas de antes ficam; a do ⏸ se apaga; a nova no fim'); }
+    /* (12/12) o "Tentar de novo" clicado com outra subida rodando não some (a subida em curso recusaria e o botão se perderia) */
+    { respostaPesos = async (u, op) => (op && op.method === 'POST' ? new Error('Failed to fetch') : ESTADO);
+      vm.runInContext('subirPlanilhas([{ name: "z.csv", lastModified: 1 }])', caixa);
+      for (let i = 0; i < 8; i++) await folga();
+      const ult = el('pesosRes').filhos[el('pesosRes').filhos.length - 1], bt = ult.filhos[0];
+      assert.strictEqual(bt.textContent, 'Tentar de novo');
+      vm.runInContext('subindo = true', caixa);
+      const nAntes2 = pedidos.length; bt.ouv.click(); await folga();
+      assert.deepStrictEqual([ult.className, ult.filhos.length, pedidos.length - nAntes2], ['msg erro', 1, 0], 'ocupado: o botão fica, nada sai');
+      vm.runInContext('subindo = false', caixa); }
     /* (12/12) A TELA ESCONDIDA (o dono: "nao faz sentido interromper o upload só pq fui ver outra coisa no celular"): o próximo não sai
        com ela escondida — espera ela voltar; o que caiu porque ela se escondeu no meio sobe de novo sozinho na volta */
-    { const envios = [];
+    { const envios = [], pedidas0 = tela.pedidas.length;
       let derruba = true;
       respostaPesos = async (u, op) => {
         if (!(op && op.method === 'POST')) return ESTADO;
@@ -292,6 +303,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
       for (let i = 0; i < 12; i++) await folga();
       assert.deepStrictEqual([envios, el('pesosRes').filhos.map((f) => f.textContent)], [['a.csv', 'a.csv', 'b.csv'], ['✓ a.csv: 3 produtos gravados', '✓ b.csv: 3 produtos gravados']],
         'na volta: o que caiu sobe de novo e o resto segue — sem escolher de novo, sem "Tentar de novo"');
+      assert.deepStrictEqual([tela.pedidas.length - pedidas0, tela.ultima.released], [2, true], 'a trava solta pela tela escondida é pedida de novo na volta (e solta no fim)');
       /* escondida ANTES do próximo: espera, sem mandar */
       envios.length = 0;
       respostaPesos = async (u, op) => { if (!(op && op.method === 'POST')) return ESTADO; envios.push(op.body.name); if (op.body.name === 'c.csv') mostrar('hidden'); return { ok: true, gravados: 1, sem_peso: 0 }; };

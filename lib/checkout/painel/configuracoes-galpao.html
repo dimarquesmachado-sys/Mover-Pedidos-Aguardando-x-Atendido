@@ -230,14 +230,22 @@ async function subirUm(f, forcar, li){
    com a tela aberta (a internet mesmo) ganha o "Tentar de novo" no fim */
 const escondida = () => typeof document.visibilityState === 'string' && document.visibilityState === 'hidden';
 let vezesEscondida = 0;
-document.addEventListener('visibilitychange', () => { if (escondida()) vezesEscondida++; });
+document.addEventListener('visibilitychange', () => { if (escondida()) vezesEscondida++; else if (subindo) acenderTela(); });
 const voltar = () => new Promise((ok) => {
   if (!escondida()) { ok(); return; }
   const f = () => { if (!escondida()) { document.removeEventListener('visibilitychange', f); ok(); } };
   document.addEventListener('visibilitychange', f);
 });
-async function telaAcesa(){ try { return typeof navigator !== 'undefined' && navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { return null; } }
-function soltarTela(t){ try { if (t) t.release(); } catch (e) { /* já soltou */ } }
+/* o navegador solta a trava quando a tela se esconde (e ela não se reaproveita): na volta, enquanto sobe, pede outra */
+let trava = null;
+async function acenderTela(){
+  try {
+    if (typeof navigator === 'undefined' || !navigator.wakeLock || escondida() || (trava && !trava.released)) return;
+    trava = await navigator.wakeLock.request('screen');
+    if (!subindo) soltarTela();
+  } catch (e) { /* sem trava: segue sem */ }
+}
+function soltarTela(){ const t = trava; trava = null; try { if (t) t.release(); } catch (e) { /* já soltou */ } }
 /* um arquivo, esperando a tela voltar: o que caiu porque ela se escondeu no meio sobe de novo (até 5 vezes) → o de subirUm */
 async function subirEsperando(f, li){
   for (let vez = 0; ; vez++) {
@@ -251,7 +259,7 @@ async function subirPlanilhas(arquivos, manter){
   if (subindo || !arquivos.length) return;
   subindo = true; $('btPlanilha').disabled = true;
   const caixa = $('pesosRes'); if (!manter) caixa.textContent = '';
-  const acesa = await telaAcesa(), caiu = [];
+  await acenderTela(); const caiu = [];
   for (const f of arquivos) {
     const li = document.createElement('div'); caixa.appendChild(li);
     if ((await subirEsperando(f, li)) === 'rede') caiu.push(f);
@@ -260,11 +268,10 @@ async function subirPlanilhas(arquivos, manter){
     const li = document.createElement('div'); li.className = 'msg erro';
     li.textContent = '⏸ ' + caiu.length + (caiu.length === 1 ? ' arquivo não subiu' : ' arquivos não subiram') + ' porque a conexão caiu ';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'bt-sec'; b.textContent = 'Tentar de novo';
-    b.addEventListener('click', () => { li.textContent = ''; li.className = ''; subirPlanilhas(caiu, true); });
+    b.addEventListener('click', () => { if (subindo) return; li.textContent = ''; li.className = ''; subirPlanilhas(caiu, true); });
     li.appendChild(b); caixa.appendChild(li);
   }
-  soltarTela(acesa);
-  subindo = false; $('btPlanilha').disabled = false;
+  subindo = false; soltarTela(); $('btPlanilha').disabled = false;
   carregarPesos();
 }
 /* o "Subir mesmo assim": só este arquivo, de novo, forçado */
