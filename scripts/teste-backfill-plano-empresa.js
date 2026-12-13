@@ -14,13 +14,18 @@
      no boot com a empresa ligada;
    · 12/12 — a ORIGEM do plano (quem pediu, quando não foi o dono) fica no disco e aparece no status; e UMA FATIA DE PLANO
      POR VEZ NO PROCESSO: com a fatia de uma empresa rodando, o plano das outras espera a vez (e roda quando ela solta —
-     com erro ou sem); a mesma empresa não se espera, e a vez presa há mais de 6 h deixa de segurar. */
+     com erro ou sem); a mesma empresa não se espera, e a vez presa há mais de 6 h deixa de segurar;
+   · 12/12 (2) — A VEZ VAI PRO PLANO MENOR (o print do dono: a GOOD com 32 fatias na frente da AMB com 22 e da Girassol com
+     uma): entre uma fatia e outra, quem tem a vez cede ao plano de outra empresa que espera com menos fatias pela frente
+     (no empate, o nome); quem espera com mais não fura a fila; plano concluído ou parado não segura ninguém; a marca de
+     "esperando" vence em 15 min, não se renova com a trava da própria empresa ocupada e some quando a fatia volta adiada
+     sem rodar ou falha; na subida do servidor o plano menor sai na frente mesmo que o motor do maior acorde primeiro. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
-const { criar, vezDeOutra, VEZ_TETO_MS } = require('../lib/checkout/backfill-plano-empresa');
+const { criar, vezDeOutra, VEZ_TETO_MS, menorNaFrente, QUER_VALE_MS } = require('../lib/checkout/backfill-plano-empresa');
 const fundo = require('../lib/checkout/contexto-fundo');
 
 function montar(extra) {
@@ -175,6 +180,113 @@ const espera = (ms) => new Promise((s) => setTimeout(s, ms));
     for (let i = 0; i < 60 && !(C.p.status().com_erro === 1); i++) await espera(15);
     assert.ok(C.p.status().com_erro === 1 && vezDeOutra('amb') === false && vezDeOutra('good') === false, 'a fatia que lançou tinha que soltar a vez: ' + JSON.stringify(C.p.status()).slice(0, 160)); }
 
+  /* ══ 12/12 (2) — A VEZ VAI PRO PLANO MENOR ══ */
+  { const ordem = [];
+    let soltarG; const presaG = new Promise((r) => { soltarG = r; });
+    const roda = (nome, presa) => async (f) => { const primeira = !ordem.some((x) => x.startsWith(nome + ':')); ordem.push(nome + ':' + f.de.slice(5)); if (presa && primeira) await presa; return { ok: true, desfecho: 'ok' }; };
+    const G = montar({ empresa: 'girassol', prefixo: '/girassol-backup-offline', rodarFatia: roda('G', presaG) });
+    const A = montar({ empresa: 'amb', rodarFatia: roda('A') });
+    const D = montar({ empresa: 'good', prefixo: '/good-checkout-offline', rodarFatia: roda('D') });
+    const ultimo = (x) => x.agendados[x.agendados.length - 1];
+    const parado = (x) => !x.p.status().motor.rodando;
+    /* a Girassol (4 fatias) pega a vez; a AMB (2) e a GOOD (3) criam os planos delas com a fatia dela rodando: esperam */
+    G.p.criarPlano('2026-01-01', '2026-02-09', 10);
+    for (let i = 0; i < 60 && ordem.length < 1; i++) await espera(10);
+    await espera(40);
+    const tA = Date.now();   /* a marca da AMB até aqui é a de quando a peça nasceu (40 ms atrás, ou mais) */
+    A.p.criarPlano('2026-03-01', '2026-03-20', 10);
+    D.p.criarPlano('2026-04-01', '2026-04-30', 10);
+    /* o motor da AMB olhou a vez (a trava dela está livre): a marca de "esperando" é renovada nessa olhada */
+    assert.strictEqual(menorNaFrente('girassol', tA + QUER_VALE_MS - 10), true, 'olhar a vez com a trava da empresa livre tinha que renovar a marca de quem espera');
+    assert.ok(G.p.status().total === 4 && A.p.status().total === 2 && D.p.status().total === 3 && A.agendados.length === 1 && D.agendados.length === 1, 'os três planos: ' + JSON.stringify([G.p.status().total, A.p.status().total, D.p.status().total, A.agendados.length, D.agendados.length]));
+    /* a fatia da Girassol acaba: ela NÃO emenda a seguinte — cede ao plano menor que espera, e volta a olhar em 10 min */
+    soltarG();
+    for (let i = 0; i < 80 && !(parado(G) && G.agendados.length >= 1); i++) await espera(15);
+    assert.deepStrictEqual(ordem, ['G:01-01'], 'com plano menor esperando, quem tem a vez não podia emendar a fatia seguinte: ' + JSON.stringify(ordem));
+    assert.ok(ultimo(G).ms === 10 * 60000 && /outro backfill em curso/.test((G.p.status().motor.proximo || {}).motivo || '') && G.p.status().faltam === 3, 'a Girassol tinha que ceder e marcar a volta: ' + JSON.stringify(G.p.status().motor));
+    assert.ok(menorNaFrente('girassol') === true && menorNaFrente('good') === true && menorNaFrente('amb') === false, 'a AMB (2) passa na frente da GOOD (3) e da Girassol (3); ninguém passa na frente dela');
+    /* a marca de "esperando" vence em 15 min: plano que parou de olhar a vez não segura ninguém */
+    assert.ok(menorNaFrente('good', Date.now() + QUER_VALE_MS - 60000) === true && menorNaFrente('good', Date.now() + QUER_VALE_MS + 1000) === false, 'a marca de quem espera tinha que vencer no prazo');
+    /* a GOOD (3) olha a vez antes da AMB (2): não fura a fila — segue esperando */
+    const nD = D.agendados.length; ultimo(D).fn(); await espera(40);
+    assert.ok(ordem.length === 1 && D.agendados.length === nD + 1 && parado(D), 'a GOOD (plano maior) furou a fila da AMB: ' + JSON.stringify([ordem, D.agendados.length]));
+    /* a AMB olha: roda as DUAS fatias dela em seguida (ninguém menor esperando) */
+    ultimo(A).fn();
+    for (let i = 0; i < 80 && !(A.p.status().faltam === 0 && parado(A)); i++) await espera(15);
+    assert.deepStrictEqual(ordem, ['G:01-01', 'A:03-01', 'A:03-11'], 'a AMB tinha que rodar o plano dela inteiro, em seguida: ' + JSON.stringify(ordem));
+    /* plano CONCLUÍDO não segura ninguém; no empate (Girassol 3 × GOOD 3) vai o nome: a Girassol, e ela segue até o fim */
+    assert.ok(menorNaFrente('girassol') === false && menorNaFrente('good') === true, 'empate de fatias: a ordem é a do nome (girassol antes de good)');
+    ultimo(G).fn();
+    for (let i = 0; i < 100 && !(G.p.status().faltam === 0 && parado(G)); i++) await espera(15);
+    assert.deepStrictEqual(ordem.slice(3), ['G:01-11', 'G:01-21', 'G:01-31'], 'a Girassol tinha que retomar e terminar (a GOOD, do mesmo tamanho, depois dela): ' + JSON.stringify(ordem));
+    ultimo(D).fn();
+    for (let i = 0; i < 100 && !(D.p.status().faltam === 0 && parado(D)); i++) await espera(15);
+    assert.deepStrictEqual(ordem.slice(6), ['D:04-01', 'D:04-11', 'D:04-21'], 'por último a GOOD: ' + JSON.stringify(ordem));
+    assert.ok(!menorNaFrente('girassol') && !menorNaFrente('good') && !menorNaFrente('amb'), 'tudo concluído: ninguém na frente de ninguém'); }
+
+  /* plano PARADO não segura ninguém (o dono parou: não está na fila) */
+  { const D = montar({ empresa: 'good', prefixo: '/good-checkout-offline', podeRodarAgora: () => ({ ok: false, esperaMs: 3600000, motivo: 'galpão' }) });
+    D.p.criarPlano('2026-04-01', '2026-04-30', 10);
+    /* a fatia que volta ADIADA sem rodar (o canário ou o reparo da empresa, outro backfill dela, o processo encerrando) ou que
+       FALHA tira a empresa da fila na hora — com o plano dela ainda com fatia pela frente. Cada forma de "não foi" que o
+       `executar` conhece, uma de cada vez (e a fatia que lança); o respiro longo segura a 2ª fatia pendente */
+    for (const naoFoi of [{ desfecho: 'adiado' }, { desfecho: 'ja_rodando' }, { adiado: true }, { ok: false }, { desfecho: 'erro' }, { desfecho: 'abortado' }, { ok: true, desfecho: 'com_erros', erros: 2 }, 'lança']) {
+      let n = 0;
+      const A = montar({ empresa: 'amb', pausaMs: 60000, rodarFatia: async () => { n++; if (naoFoi === 'lança') throw new Error('quebrou'); return naoFoi; } });
+      A.p.criarPlano('2026-03-01', '2026-03-20', 10);
+      for (let i = 0; i < 80 && !(n >= 1 && (A.p.status().com_erro === 1 || !A.p.status().motor.rodando)); i++) await espera(10);
+      assert.ok(n === 1 && A.p.status().faltam >= 1 && menorNaFrente('good') === false, 'a empresa cuja fatia não foi (' + JSON.stringify(naoFoi) + ') não pode segurar a vez das outras: ' + JSON.stringify([n, A.p.status().faltam, A.p.status().com_erro, menorNaFrente('good')]));
+      await A.chamar('?k=adm&acao=parar');
+    }
+    /* na olhada seguinte ela volta pra fila (a trava dela está livre)… */
+    const A2 = montar({ empresa: 'amb', podeRodarAgora: () => ({ ok: false, esperaMs: 3600000, motivo: 'galpão' }) });
+    A2.p.criarPlano('2026-03-01', '2026-03-05', 10);
+    assert.strictEqual(menorNaFrente('good'), true, 'plano menor, com a marca em dia: passa na frente');
+    /* …e, PARADO, sai dela */
+    await A2.chamar('?k=adm&acao=parar');
+    assert.strictEqual(menorNaFrente('good'), false, 'plano parado não segura a vez de ninguém');
+    await D.chamar('?k=adm&acao=parar', '/good-checkout-offline/backfill-plano'); }
+
+  /* a marca NÃO se renova com a trava da própria empresa ocupada (ela não está na fila), e renova ao terminar a fatia que rodou */
+  { const D = montar({ empresa: 'good', prefixo: '/good-checkout-offline', podeRodarAgora: () => ({ ok: false, esperaMs: 3600000, motivo: 'galpão' }) });
+    D.p.criarPlano('2026-04-01', '2026-04-30', 10);
+    const S = montar({ empresa: 'amb', ocupado: () => true });
+    const t0 = Date.now();   /* a marca nasce com a peça: é de agora ou de antes */
+    await espera(40);
+    S.p.criarPlano('2026-03-01', '2026-03-05', 10);   /* o motor olha a vez (40 ms depois): a trava DELA está ocupada */
+    assert.ok(S.agendados.length === 1 && S.p.status().faltam === 1, 'a empresa ocupada espera a própria trava');
+    assert.strictEqual(menorNaFrente('good', t0 + QUER_VALE_MS + 5), false, 'olhar a vez com a trava da empresa ocupada não pode renovar a marca de "esperando"');
+    await S.chamar('?k=adm&acao=parar');
+    /* ao terminar uma fatia que DEU CERTO a marca é renovada: durante o respiro (aqui, longo) a empresa segue na fila */
+    let soltar; const presa = new Promise((r) => { soltar = r; });
+    let n = 0;
+    const R = montar({ empresa: 'amb', pausaMs: 60000, rodarFatia: async () => { n++; if (n === 1) await presa; return { ok: true, desfecho: 'ok' }; } });
+    R.p.criarPlano('2026-03-01', '2026-03-20', 10);
+    const t1 = Date.now();   /* o motor acabou de olhar a vez: a marca é de agora ou de antes */
+    for (let i = 0; i < 60 && n < 1; i++) await espera(10);
+    await espera(60); soltar();
+    for (let i = 0; i < 80 && R.p.status().concluidas < 1; i++) await espera(10);
+    assert.ok(R.p.status().concluidas === 1 && R.p.status().faltam === 1 && n === 1, 'a 1ª fatia concluída, a 2ª esperando o respiro: ' + JSON.stringify([R.p.status().concluidas, R.p.status().faltam, n]));
+    assert.strictEqual(menorNaFrente('good', t1 + QUER_VALE_MS + 20), true, 'terminar a fatia tinha que renovar a marca (a empresa segue na fila durante o respiro)');
+    await R.chamar('?k=adm&acao=parar'); await D.chamar('?k=adm&acao=parar', '/good-checkout-offline/backfill-plano'); }
+
+  /* NA SUBIDA DO SERVIDOR: os planos que ficaram pela metade já se enxergam — o menor sai na frente mesmo que o motor do maior acorde primeiro */
+  { const fatLib = require('../lib/backfill-fatiado');
+    const dG = fs.mkdtempSync(path.join(os.tmpdir(), 'plano-sub-g-')), dP = fs.mkdtempSync(path.join(os.tmpdir(), 'plano-sub-p-'));
+    fatLib.criar(dG, '2026-01-01', '2026-01-30', 10); fatLib.criar(dP, '2026-02-01', '2026-02-10', 10);
+    /* a única fatia do plano menor estava RODANDO quando o processo caiu: é fatia pela frente (o motor a refaz) */
+    { const arqP = path.join(dP, '_backfill_plano.json'); const plP = JSON.parse(fs.readFileSync(arqP, 'utf8')); plP.fatias[0].estado = 'rodando'; fs.writeFileSync(arqP, JSON.stringify(plP)); }
+    const rg = [], rp = [];
+    const Gr = montar({ empresa: 'good', prefixo: '/good-checkout-offline', cacheDir: dG, rodarFatia: async (f) => { rg.push(f.de); return { ok: true, desfecho: 'ok' }; } });
+    const Pq = montar({ empresa: 'amb', cacheDir: dP, rodarFatia: async (f) => { rp.push(f.de); return { ok: true, desfecho: 'ok' }; } });
+    await Gr.p.motor.tocar();
+    assert.ok(rg.length === 0 && Gr.agendados.length === 1 && Gr.agendados[0].ms === 10 * 60000, 'na subida o plano maior acordou primeiro e não podia passar na frente do menor: ' + JSON.stringify([rg, Gr.agendados.map((x) => x.ms)]));
+    await Pq.p.motor.tocar();
+    assert.deepStrictEqual(rp, ['2026-02-01'], 'o plano menor tinha que rodar');
+    Gr.agendados[0].fn();
+    for (let i = 0; i < 80 && rg.length < 3; i++) await espera(15);
+    assert.deepStrictEqual(rg, ['2026-01-01', '2026-01-11', '2026-01-21'], 'e, com ele concluído, o maior roda: ' + JSON.stringify(rg)); }
+
   /* a AMB monta a peça com o que é DELA */
   const amb = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
   const i = amb.indexOf("require('../lib/checkout/backfill-plano-empresa').criar({"); assert.ok(i > 0, 'a AMB não monta a peça do plano');
@@ -201,6 +313,6 @@ const espera = (ms) => new Promise((s) => setTimeout(s, ms));
   assert.ok(/empresa: 'good', cacheDir: CACHE_DIR/.test(good.slice(io, io + 400)) && /const _motorPlanoGood = _planoGood\.motor;/.test(good) && !/_fatGood\.criarMotor\(/.test(good), 'a GOOD tem que montar o motor dela PELA peça (sem criar outro por fora)');
   assert.ok(/plano: \(req, res, urlObj, method, p\) => _planoGood\.rota\(req, res, urlObj, method, p\),/.test(good), 'a GOOD tem que servir o /backfill-plano pela peça');
   assert.ok(/\n  plano: _planoGood,/.test(blocoAg(good)), 'a GOOD tem que entregar o plano ao agendador (retomada no boot e preparação sozinha)');
-  console.log('ok — plano de backfill em fatias por empresa: cria, roda uma fatia por vez como fundo, espera o galpão e a vez, não sobrescreve plano em andamento, para e retenta; a origem do plano fica no disco e no status; uma fatia por vez no processo (a vez é solta no fim e não fica presa); as três montam a mesma peça');
+  console.log('ok — plano de backfill em fatias por empresa: cria, roda uma fatia por vez como fundo, espera o galpão e a vez, não sobrescreve plano em andamento, para e retenta; a origem do plano fica no disco e no status; uma fatia por vez no processo (a vez é solta no fim e não fica presa) e a vez vai pro plano menor; as três montam a mesma peça');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });

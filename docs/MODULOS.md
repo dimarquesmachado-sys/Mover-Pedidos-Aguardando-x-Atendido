@@ -124,7 +124,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/backfill-estado.js` — o andamento e a vaga do backfill, por empresa.
 - `lib/checkout/backfill-motor.js` — o motor do histórico de vendas: percorre os pedidos do período, cruza com os marketplaces e grava no banco.
 - `lib/checkout/backfill-nf-local.js` — backfill das NFs a partir dos arquivos já baixados em disco.
-- `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada); uma fatia de plano por vez no processo (as empresas dividem o servidor).
+- `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada); uma fatia de plano por vez no processo (as empresas dividem o servidor), e a vez vai pro plano com menos fatias pela frente.
 - `lib/checkout/backfill-resgate.js` — resgata no histórico o pedido que nasce hoje com data de venda antiga.
 - `lib/checkout/backfill-rodar.js` — roda o backfill de uma empresa com o contexto dela (recusa contexto incompleto).
 - `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três.

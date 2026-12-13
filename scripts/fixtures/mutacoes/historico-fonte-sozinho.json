@@ -226,8 +226,8 @@
   {
    "nome": "p1 o plano nao olha a vez das outras",
    "arquivo": "lib/checkout/backfill-plano-empresa.js",
-   "de": "    ocupado: () => { try { return !!o.ocupado() || vezDeOutra(empresa); } catch (e) { return true; } },",
-   "para": "    ocupado: () => { try { return !!o.ocupado(); } catch (e) { return true; } },",
+   "de": "        return vezDeOutra(empresa) || menorNaFrente(empresa);",
+   "para": "        return menorNaFrente(empresa);",
    "testes": [
     "scripts/teste-backfill-plano-empresa.js"
    ]
@@ -244,8 +244,8 @@
   {
    "nome": "p3 a vez nao e solta no fim",
    "arquivo": "lib/checkout/backfill-plano-empresa.js",
-   "de": "      finally { if (_vez.empresa === empresa) _vez.empresa = null; }\n",
-   "para": "      finally { }\n",
+   "de": "        if (_vez.empresa === empresa) _vez.empresa = null;\n",
+   "para": "",
    "testes": [
     "scripts/teste-backfill-plano-empresa.js"
    ]
