@@ -326,8 +326,8 @@
   {
    "nome": "e20 o nome do produto sem escapar",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "'>' + esc(texto) + '</td>';",
-   "para": "'>' + texto + '</td>';"
+   "de": "(cru != null ? cru : esc(texto)) + '</td>';",
+   "para": "(cru != null ? cru : texto) + '</td>';"
   },
   {
    "nome": "e21 o que não se sabe sem a marca (a tela estreita mostra o traço)",

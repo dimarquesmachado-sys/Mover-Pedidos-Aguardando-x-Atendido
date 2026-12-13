@@ -21,7 +21,11 @@
         não se sabe é "—" com o porquê; o número comprido com a letra menor), as notas (cada empresa, o defeito, o que ficou de
         fora), o total em pedaços curtos (o pé da tela estreita), as quebras que a seleção tem e a de quando abre, a tabela (a ordem no
         título da coluna, o limite da tela, o que não se sabe marcado pra tela estreita esconder, tudo escapado), a lista de ordenar, o toque no título da
-        coluna e o nome do arquivo da planilha. */
+        coluna e o nome do arquivo da planilha;
+     H  (13/12) O QUE TEM NUM PRÉDIO — o dono: "Relaciona o nome e o q tem d produtos nesses lugares, qtdade, volume, etc pra nao
+        precisar sair da tela": o detalhe do prédio (os produtos dele, com a foto, as posições, as medidas — a posição de área de
+        defeito marcada, a que saiu da planta junto), o detalhe em texto (o que não se sabe não aparece) e a tabela por prédio com o
+        prédio-botão e a linha do detalhe embaixo do aberto. */
 const assert = require('assert');
 const R = require('../lib/checkout/painel/relatorio-estoque-galpao');
 const INV = require('../lib/checkout/painel/inventario-galpao');
@@ -242,10 +246,10 @@ assert.deepStrictEqual([R.milhar(1234567).replace(/ /g, ' '), R.milhar(12)], ['
   let tb = R.tabelaHtml(r, 'predios', null, 0);
   assert.deepStrictEqual([tb.total, tb.mostradas, tb.linhas.map((l) => l.codigo)], [3, 3, ['D-01', 'D-03', 'D-05']], 'sem ordem pedida: a da planta; sem limite: todas');
   assert.ok(tb.html.startsWith('<table class="rl-tab" data-quebra="predios"><thead><tr><th class="nome"><button type="button" data-ordem="codigo">Prédio</button></th><th class="num"><button type="button" data-ordem="ocupacao">Posições</button></th>') && !/aria-sort/.test(tb.html), tb.html.slice(0, 300));
-  assert.ok(tb.html.includes('<tr data-predio="D-01"><td class="nome" data-l="Prédio">D-01 🛠️ parte</td>' +
+  assert.ok(tb.html.includes('<tr data-predio="D-01"><td class="nome" data-l="Prédio"><button type="button" class="rl-ver" data-ver-predio="D-01" aria-expanded="false" title="Ver o que tem no D-01">D-01 🛠️ parte <i aria-hidden="true">▾</i></button></td>' +
     '<td class="num" data-l="Posições" data-p="pos. " data-u="">2 de 5 (40%) + 1 fora da planta</td><td class="num" data-l="SKUs" data-p="" data-u=" SKUs">3</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">17</td>' +
     '<td class="num" data-l="⚖️ Peso" data-p="⚖️ " data-u="">18 kg + ?</td><td class="num" data-l="📦 Volume" data-p="📦 " data-u="">2,2 m³ + ?</td><td class="num" data-l="💰 Custo" data-p="💰 " data-u="">R$ 500 + ?</td></tr>'), 'a linha do prédio: o código com a marca do defeito; o curto ("+ ?")');
-  assert.ok(tb.html.includes('<tr data-predio="D-03"><td class="nome" data-l="Prédio">D-03 🛠️</td>') && tb.html.includes('data-u=" SKU">1</td>'), 'o prédio todo de defeito; 1 SKU no singular');
+  assert.ok(tb.html.includes('<tr data-predio="D-03"><td class="nome" data-l="Prédio"><button type="button" class="rl-ver" data-ver-predio="D-03" aria-expanded="false" title="Ver o que tem no D-03">D-03 🛠️ <i aria-hidden="true">▾</i></button></td>') && tb.html.includes('data-u=" SKU">1</td>'), 'o prédio todo de defeito; 1 SKU no singular');
   assert.ok(tb.html.includes('<tr data-predio="D-05" class="vazio">') && tb.html.includes('<td class="num sem" data-l="⚖️ Peso" data-p="⚖️ " data-u="">—</td><td class="num sem" data-l="📦 Volume" data-p="📦 " data-u="">—</td><td class="num sem" data-l="💰 Custo" data-p="💰 " data-u="">—</td></tr>'), 'o vazio: apagado, e o que não tem marcado `sem` (a tela estreita nem mostra)');
   /* (o código do prédio é só texto: o ?pos= do 📍 Mapeamento abre POSIÇÃO, não prédio — um link aqui daria "não está cadastrado") */
   assert.ok(!/<a\b/.test(tb.html) && !/<a\b/.test(R.tabelaHtml(r, 'predios', null, 0, { linkPredio: (c) => '/g/localizacao?pos=' + c }).html), 'a tabela não tem link');
@@ -286,4 +290,55 @@ assert.deepStrictEqual([R.milhar(1234567).replace(/ /g, ' '), R.milhar(12)], ['
   assert.deepStrictEqual([R.NOMES_QUEBRA, R.ORDEM_PADRAO], [{ ruas: 'Por rua', predios: 'Por prédio', produtos: 'Por produto', empresas: 'Por empresa' }, { ruas: null, predios: null, empresas: null, produtos: { coluna: 'unidades', sentido: 'desc' } }]);
 }
 
-console.log('ok — 📊 relatório de estoque do WMS: o total do que foi marcado (os SKUs diferentes), por prédio, por rua, por empresa e por produto; a posição que saiu da planta e o que está em prédio fora dela; a área de defeito à parte; o que não se sabe sem número (contado, nunca zero); os textos, a ordem e a planilha; a tela em texto (as teclas, os números, as notas, as quebras, a tabela, a lista de ordenar, o nome do arquivo)');
+/* ═══ H — o que tem num prédio ═══ */
+{
+  const prods = [
+    { sku: 'A', nome: 'Disco 115', img: 'https://cdn.x/a.jpg', locais: [loc('D-01-01-01', 10), loc('D-03-01-01', 5), loc('D-01-03-01', 2)], kg: 1, m3: 0.02, custo: 10 },
+    { sku: 'B', nome: 'Lixa 80', img: 'javascript:alert(1)', locais: [loc('D-01-02-01', 3)], kg: 0, m3: null, custo: null },        /* sem peso, sem medida, sem custo; a "foto" que não é http */
+    { sku: 'C', nome: 'Cola <forte>', locais: [loc('D-01-09-01', 4)], kg: 2, m3: 0.5, custo: 100 },                                   /* o nível 09 saiu da planta: está no prédio, à parte */
+    { sku: 'A', nome: 'Disco da GOOD', empresa: 'good', empresa_nome: 'GOOD', locais: [loc('D-01-04-01', 6)], kg: 1, m3: 0.01, custo: 7 },   /* o mesmo SKU da outra empresa: outro produto */
+  ];
+  const comDef = JSON.parse(JSON.stringify(ruas)); R.prediosDaPlanta(comDef).find((p) => p.codigo === 'D-01').defeitoPos = ['D-01-02-01'];
+  const ixd = INV.indexar(prods), det = R.predioDetalhe(comDef, ixd, 'D-01', { casa: CASA });
+  assert.deepStrictEqual(det.fora, { 'D-01-09-01': 1 }, 'a posição que saiu da planta');
+  assert.deepStrictEqual([det.codigo, det.rua, det.defeito, det.soma.skus, det.soma.unidades, det.soma.ocupadas, det.soma.kg, det.soma.valor],
+    ['D-01', 'D', { 'D-01-02-01': 1 }, 4, 25, 5, 26, 562], 'a soma do prédio (a do 🗺️ Mapa): com a posição que saiu da planta, sem o D-03');
+  /* os produtos: o de mais unidades primeiro; cada um com AS POSIÇÕES DELE NO PRÉDIO (na ordem do endereço) e a foto */
+  assert.deepStrictEqual(det.produtos.map((x) => [x.sku, x.empresa, x.unidades, x.posicoes, x.kg, x.valor, x.img, x.onde.map((o) => o.endereco + '=' + o.qtd).join(' ')]), [
+    ['A', 'girassol', 12, 2, 12, 120, 'https://cdn.x/a.jpg', 'D-01-01-01=10 D-01-03-01=2'],
+    ['A', 'good', 6, 1, 6, 42, null, 'D-01-04-01=6'],
+    ['C', 'girassol', 4, 1, 8, 400, null, 'D-01-09-01=4'],
+    ['B', 'girassol', 3, 1, null, null, 'javascript:alert(1)', 'D-01-02-01=3']]);
+  /* o que não está na planta, ou sem o estoque contado: não se sabe (null) */
+  assert.deepStrictEqual([R.predioDetalhe(comDef, ixd, 'ZZ-99', {}), R.predioDetalhe(comDef, null, 'D-01', {}), R.predioDetalhe(comDef, {}, 'D-01', {}), R.predioDetalhe(null, ixd, 'D-01', {}), R.predioDetalhe(comDef, ixd, 'D-05', {}).produtos],
+    [null, null, null, null, []]);
+  assert.strictEqual(R.predioDetalhe(comDef, ixd, 'D-01').produtos[0].empresa, '', 'sem a empresa da tela: o produto sem carimbo fica sem dona');
+  /* em texto: o prédio e a soma (com o ✕); um produto por linha — a foto (só endereço http vira imagem), o nome escapado, o SKU e a
+     empresa, as unidades com as medidas que se sabem, as posições (🛠️ a de área de defeito) */
+  const h = R.detalheHtml(det);
+  assert.ok(h.startsWith('<div class="rl-det"><div class="rl-det-tit"><b>📦 D-01</b><span>4 SKUs · 25 un. · ⚖️ 26 kg + 1 produto sem peso · 📦 2,3 m³ + 1 produto sem medida · 💰 R$ 562 + 1 produto sem custo</span>' +
+    '<button type="button" class="rl-det-x" data-acao="ver-fechar" aria-label="Fechar o D-01" title="Fechar">✕</button></div><ul class="rl-det-lista">'), h.slice(0, 400));
+  assert.ok(h.includes('<li><div class="foto rl-det-foto" style="background-image:url(&quot;https://cdn.x/a.jpg&quot;)"></div><div><b>Disco 115</b><small>A · Girassol</small><span class="rl-det-n">12 un. · ⚖️ 12 kg · 📦 0,24 m³ · 💰 R$ 120</span><span class="rl-det-onde">📍 D-01-01-01 (10) · D-01-03-01 (2)</span></div></li>'), h);
+  assert.ok(h.includes('<b>Disco da GOOD</b><small>A · GOOD</small><span class="rl-det-n">6 un. · ⚖️ 6 kg · 📦 0,06 m³ · 💰 R$ 42,00</span>') && h.includes('<b>Cola &lt;forte&gt;</b><small>C · Girassol</small><span class="rl-det-n">4 un. · ⚖️ 8 kg · 📦 2 m³ · 💰 R$ 400</span><span class="rl-det-onde">📍 D-01-09-01 (4, fora da planta)</span>'));
+  assert.ok(h.includes('<li><div class="foto vazia rl-det-foto"></div><div><b>Lixa 80</b><small>B · Girassol</small><span class="rl-det-n">3 un.</span><span class="rl-det-onde">📍 D-01-02-01 (3) 🛠️</span></div></li></ul></div>'), 'sem as medidas que não se sabem; a posição de defeito marcada; a "foto" que não é http fica vazia');
+  assert.ok(R.detalheHtml(R.predioDetalhe(comDef, INV.indexar([{ sku: 'SN-1', locais: [loc('D-01-01-01', 2)], kg: 1, m3: 0.01, custo: 1 }]), 'D-01', { casa: CASA })).includes('<b>SN-1</b><small>SN-1 · Girassol</small>'), 'o produto sem nome: o SKU no lugar');
+  assert.deepStrictEqual([(h.match(/<li>/g) || []).length, R.detalheHtml(null), R.detalheHtml(R.predioDetalhe(comDef, ixd, 'D-05', { casa: CASA }))],
+    [4, '', '<div class="rl-det"><div class="rl-det-tit"><b>📦 D-05</b><span>nada contado neste prédio</span><button type="button" class="rl-det-x" data-acao="ver-fechar" aria-label="Fechar o D-05" title="Fechar">✕</button></div></div>']);
+  assert.ok(R.detalheHtml(R.predioDetalhe(comDef, INV.indexar([{ sku: 'M', nome: 'Milhar', locais: [loc('D-01-01-01', 1234)], kg: 0.001, m3: 0.0001, custo: 1 }]), 'D-01', { casa: CASA })).includes('<span class="rl-det-n">1.234 un. · ⚖️ 1,2 kg · 📦 0,12 m³ · 💰 R$ 1.234</span><span class="rl-det-onde">📍 D-01-01-01 (1.234)</span>'));
+  /* A TABELA por prédio: o prédio COM estoque é um botão (o aberto com a seta pra cima, aceso e com o detalhe na linha de baixo, que
+     ocupa a largura toda); o sem estoque, texto; as outras quebras não mudam */
+  const rel = R.montar(comDef, ixd, ['D-01', 'D-03', 'D-05'], { casa: CASA });
+  const tf = R.tabelaHtml(rel, 'predios', null, 0), ta = R.tabelaHtml(rel, 'predios', null, 0, { aberto: 'D-01', detalhe: '<i>DET</i>' });
+  assert.ok(tf.html.includes('<tr data-predio="D-01"><td class="nome" data-l="Prédio"><button type="button" class="rl-ver" data-ver-predio="D-01" aria-expanded="false" title="Ver o que tem no D-01">D-01 🛠️ parte <i aria-hidden="true">▾</i></button></td>') &&
+    tf.html.includes('<tr data-predio="D-05" class="vazio"><td class="nome" data-l="Prédio">D-05</td>') && !tf.html.includes('rl-det-linha'), tf.html);
+  assert.ok(ta.html.includes('<tr data-predio="D-01" data-aberto="1"><td class="nome" data-l="Prédio"><button type="button" class="rl-ver" data-ver-predio="D-01" aria-expanded="true" title="Fechar o D-01">D-01 🛠️ parte <i aria-hidden="true">▴</i></button></td>') &&
+    /<\/tr><tr class="rl-det-linha"><td colspan="7"><i>DET<\/i><\/td><\/tr><tr data-predio="D-03">/.test(ta.html) && (ta.html.match(/rl-det-linha/g) || []).length === 1 && ta.total === 3, ta.html);
+  assert.ok(!R.tabelaHtml(rel, 'predios', null, 0, { aberto: 'D-01' }).html.includes('rl-det-linha') && !R.tabelaHtml(rel, 'predios', null, 0, { aberto: 'D-09', detalhe: 'x' }).html.includes('rl-det-linha'), 'sem o detalhe, ou o aberto fora da tabela: nenhuma linha a mais');
+  assert.ok(!/rl-ver|rl-det/.test(R.tabelaHtml(rel, 'produtos', null, 0, { aberto: 'D-01', detalhe: 'x' }).html + R.tabelaHtml(rel, 'ruas', null, 0, { aberto: 'D-01', detalhe: 'x' }).html), 'só a quebra por prédio abre');
+  assert.deepStrictEqual(R.tabelaHtml(rel, 'predios', { coluna: 'codigo', sentido: 'desc' }, 0, { aberto: 'D-01', detalhe: 'x' }).linhas.map((l) => l.codigo), ['D-05', 'D-03', 'D-01'], 'a ordem continua a do título');
+  /* a coluna em HTML pronto da tabela geral: o null dela é o texto de sempre (escapado) */
+  assert.strictEqual(R.tabelaDe([['T', 't', (l) => l.t, 'nome', null, (l) => (l.b ? '<b>' + l.t + '</b>' : null)]], [{ t: 'a<b' }, { t: 'x', b: 1 }], null, 0, {}).html,
+    '<table class="rl-tab" data-quebra=""><thead><tr><th class="nome"><button type="button" data-ordem="t">T</button></th></tr></thead><tbody><tr><td class="nome" data-l="T">a&lt;b</td></tr><tr><td class="nome" data-l="T"><b>x</b></td></tr></tbody></table>');
+}
+
+console.log('ok — 📊 relatório de estoque do WMS: o total do que foi marcado (os SKUs diferentes), por prédio, por rua, por empresa e por produto; a posição que saiu da planta e o que está em prédio fora dela; a área de defeito à parte; o que não se sabe sem número (contado, nunca zero); os textos, a ordem e a planilha; a tela em texto (as teclas, os números, as notas, as quebras, a tabela, a lista de ordenar, o nome do arquivo); o que tem num prédio (os produtos, as posições, as medidas — e o prédio-botão da tabela)');
