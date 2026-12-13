@@ -79,12 +79,27 @@ const linha = (n, sku, q) => ({ sku, descricao: 'Produto ' + sku, quantidade: q,
     r = await chama('base=365');
     assert.deepStrictEqual([r.ok, r.truncado, r.base_pedida, r.base_dias, r.de, r.linhas, r.teto_linhas], [true, true, 365, 171, dia(170), 171 * 700, 120000],
       pasta + ': o teto → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })));
-    assert.strictEqual(urls.length, 120, pasta + ': leu além do teto');
+    assert.ok(urls.length === 121 && /limit=1&offset=120000/.test(urls[120]), pasta + ': leu além do teto (ou não conferiu se sobrou alguma linha)');
     const somaMedia = r.produtos.reduce((s, x) => s + x.media_dia, 0);
     assert.ok(Math.abs(somaMedia - 700) < 0.01, pasta + ': a média por dia não é a da base encurtada (700/dia) → ' + somaMedia);
     assert.strictEqual(r.produtos.reduce((s, x) => s + x.un, 0), 171 * 700, pasta + ': o dia lido pela metade entrou na conta');
     assert.ok(r.produtos.every((x) => x.tendencia === -0 || x.tendencia === 0), pasta + ': a tendência de um ritmo constante não é zero');
     assert.ok(histCache[Object.keys(histCache)[0]], pasta + ': a resposta da base encurtada (certa e dita) não foi pro cache');
+
+    /* 5a) o teto na virada do dia: 1.000 itens por dia, 120.000 lidos = 120 dias inteiros (a linha a mais é do 121º): o
+           último dia lido está inteiro e entra */
+    base = [];
+    for (let n = 0; n < 200; n++) for (let i = 0; i < 1000; i++) base.push(linha(n, 'V' + (i % 4), 1));
+    r = await chama('base=365');
+    assert.deepStrictEqual([r.ok, r.truncado, r.base_dias, r.de, r.linhas], [true, true, 120, dia(119), 120000], pasta + ': o teto na virada do dia tirou um dia inteiro → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })));
+    assert.strictEqual(r.produtos.reduce((s, x) => s + x.un, 0), 120000, pasta + ': o último dia, inteiro, não entrou na conta');
+
+    /* 5b) EXATAMENTE o teto (Codex #1295): 4.000 itens em cada um dos 30 dias = 120.000 — o período foi lido inteiro: nada
+           encurta (antes o último dia, inteiro, saía, e a base de 30 virava "não se sabe") */
+    base = [];
+    for (let n = 0; n < 30; n++) for (let i = 0; i < 4000; i++) base.push(linha(n, 'X' + (i % 3), 1));
+    r = await chama('base=30');
+    assert.deepStrictEqual([r.ok, r.truncado, r.base_dias, r.de, r.linhas, urls.length], [true, false, 30, dia(29), 120000, 121], pasta + ': o período com exatamente o teto de itens foi tratado como cortado → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })));
 
     /* 6) o teto antes de 30 dias inteiros: não se sabe — ok:false, sem número e sem cache */
     base = [];

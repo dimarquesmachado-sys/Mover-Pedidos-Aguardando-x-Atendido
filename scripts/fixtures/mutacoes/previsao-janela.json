@@ -33,26 +33,62 @@
   {
    "nome": "j5 a leitura volta do mais velho pro mais novo",
    "arquivo": "lib/checkout/historico.js",
-   "de": "&order=data_venda.desc,numero_pedido.desc,sku.desc&limit=1000&offset=' + offP",
-   "para": "&order=data_venda.asc,numero_pedido.asc,sku.asc&limit=1000&offset=' + offP"
+   "de": "&order=data_venda.desc,numero_pedido.desc,sku.desc&limit=' + lim",
+   "para": "&order=data_venda.asc,numero_pedido.asc,sku.asc&limit=' + lim"
   },
   {
    "nome": "j6 o dia lido pela metade entra na conta",
    "arquivo": "lib/checkout/historico.js",
-   "de": "if (doDia && !truncado) doDia.linhas.forEach(somarLinha);",
+   "de": "if (doDia && entraUltimo) doDia.linhas.forEach(somarLinha);",
    "para": "if (doDia) doDia.linhas.forEach(somarLinha);"
+  },
+  {
+   "nome": "j6b o último dia inteiro no teto sai",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "entraUltimo = !truncado || ultimoDiaInteiro;",
+   "para": "entraUltimo = !truncado;"
   },
   {
    "nome": "j7 a base não encurta no teto",
    "arquivo": "lib/checkout/historico.js",
-   "de": "const baseUsada = truncado ? (doDia ? diasEntre(doDia.dia, atePV) : 0) : baseDias;",
+   "de": "const baseUsada = truncado ? (doDia ? diasEntre(doDia.dia, atePV) + (ultimoDiaInteiro ? 1 : 0) : 0) : baseDias;",
    "para": "const baseUsada = baseDias;"
+  },
+  {
+   "nome": "j7b a base do teto na virada do dia sem o último dia",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "diasEntre(doDia.dia, atePV) + (ultimoDiaInteiro ? 1 : 0)",
+   "para": "diasEntre(doDia.dia, atePV)"
   },
   {
    "nome": "j8 o começo da base não encurta no teto",
    "arquivo": "lib/checkout/historico.js",
-   "de": "const deUsado = truncado ? (doDia ? diasAntes(doDia.dia, -1) : atePV) : dePV;",
+   "de": "const deUsado = truncado ? (doDia ? (ultimoDiaInteiro ? doDia.dia : diasAntes(doDia.dia, -1)) : atePV) : dePV;",
    "para": "const deUsado = dePV;"
+  },
+  {
+   "nome": "j8b o começo do teto na virada do dia sem o último dia",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "(ultimoDiaInteiro ? doDia.dia : diasAntes(doDia.dia, -1))",
+   "para": "diasAntes(doDia.dia, -1)"
+  },
+  {
+   "nome": "j20 parar no teto sem ver se sobrou (Codex #1295)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "        if (!chegouAoFim) {\n          const mais = await paginaPrev(1, offP);",
+   "para": "        if (false) {\n          const mais = await paginaPrev(1, offP);"
+  },
+  {
+   "nome": "j21 a linha a mais não diz de que dia é",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          else if (doDia && String(mais[0].data_venda || '').slice(0, 10) !== doDia.dia) ultimoDiaInteiro = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "j22 a linha a mais de qualquer dia vira o fim",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (!mais.length) chegouAoFim = true;",
+   "para": "          if (mais.length < 2) chegouAoFim = true;"
   },
   {
    "nome": "j9 o teto antes de 30 dias vira número",
