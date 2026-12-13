@@ -161,6 +161,12 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     await R.rodada({ empresa: 'amb', dir, observacoes: TRES(), margemDe, agora: AGORA + 25 * 3600e3, env: {} });
     assert.deepStrictEqual(D.lerMes(dir, '2026-12').entradas.map((l) => l.anuncio + ':' + l.codigo),
       ['MLB3:OK', 'MLB1:OK', 'MLB2:TETO_DIA', 'MLB2:OK', 'MLB3:OK', 'MLB1:TETO_DIA'], 'dia 2: MLB2 (ficou pra trás) primeiro');
+    /* Codex #1298: a mudança de 3 meses atrás (fora da janela de 2 meses do `recentes`) ainda conta na ordem: o nunca mexido passa antes */
+    const dirV = pasta('ordem-antigo', BOA);
+    D.registrar(dirV, { empresa: 'amb', sku: 'KP16', anuncio: 'MLB1', decisao: 'sombra', codigo: 'OK', efeito: 'simulada' }, { agora: Date.parse('2026-08-20T15:00:00Z') });
+    await R.rodada({ empresa: 'amb', dir: dirV, observacoes: TRES(), margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual(D.lerMes(dirV, '2026-12').entradas.map((l) => l.anuncio + ':' + l.codigo),
+      ['MLB3:OK', 'MLB2:OK', 'MLB1:TETO_DIA'], 'o mexido há 3 meses fica atrás dos nunca mexidos');
   }
   {
     /* autônomo sem mão: passou na gaiola, mas nada é mexido — e o diário diz isso */

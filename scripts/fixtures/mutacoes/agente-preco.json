@@ -207,8 +207,14 @@
   {
    "nome": "r8 a ordem de chegada volta a decidir quem passa no teto do dia",
    "arquivo": "lib/agente-preco-rodada.js",
-   "de": "for (const obs of _ordemFixa(x.observacoes, historico)) {",
+   "de": "for (const obs of _ordemFixa(x.observacoes, ultimas)) {",
    "para": "for (const obs of x.observacoes) {"
+  },
+  {
+   "nome": "r11 a ordem esquece o anúncio mexido há mais de 2 meses (igual ao nunca mexido)",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "ultimas = diario.ultimasMudancas(x.dir).ultima;",
+   "para": "ultimas = diario.recentes(x.dir).historico.reduce((m, h) => { m[h.anuncio] = Date.parse(h.em); return m; }, {});"
   },
   {
    "nome": "r9 sem o rodízio: o anúncio que ficou pra trás não passa na frente",
