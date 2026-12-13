@@ -89,8 +89,8 @@
   {
    "nome": "h14 não leu vira \"nenhum lançamento\"",
    "arquivo": "lib/galpao-historico.js",
-   "de": "if (!f) return { ok: false, erro: 'não consegui ler o histórico do galpão' };",
-   "para": "if (!f) return { ok: true, linhas: [], mais: false, inteiro: true };"
+   "de": "if (!f) return { ok: false, erro: 'não consegui ler o histórico do galpão' };\n    const limite = ",
+   "para": "if (!f) return { ok: true, linhas: [], mais: false, inteiro: true };\n    const limite = "
   },
   {
    "nome": "h15 diz que gravou sem gravar",
