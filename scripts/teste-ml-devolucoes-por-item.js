@@ -151,6 +151,8 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     r = await ML.coletarDevolucoesML(w.ctx, 60);
     assert.deepStrictEqual([r.detalhados_agora, r.sem_detalhe, w.dev('F1').detalhe_em, w.dev('F1').regra, w.dev('F1').itens, w.dev('F1').detalhe_tentativas], [1, 1, undefined, undefined, undefined, 1],
       como + ' em ' + onde + ': o detalhe NÃO é dado por feito (antes: carimbava, e a devolução ficava com valor zero pra sempre)');
+    // (Codex 13/12) a falha chega ao resultado; sendo a única tentada, a coleta não é ok (o ok_em não avança)
+    assert.deepStrictEqual([r.detalhes_falharam, r.ok, /FALHARAM/.test(ML.textoDaColeta(r))], [1, false, true], como + ' em ' + onde + ': a falha do detalhe chega ao resultado da coleta');
     s = await resumoDe(w);
     assert.deepStrictEqual([s.quantidade, s.valor_devolvido, s.na_regra_antiga, s.sem_valor], [1, 0, 1, 0], 'enquanto não detalha, a tela sabe que essa está sem o detalhe novo');
     /* a coleta seguinte tenta de novo — e agora o ML respondeu */
@@ -177,6 +179,13 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     for (let i = 0; i < 410; i++) guard.devolucoes['L' + i] = { claim_id: 'L' + i, order_id: 'OL', criado_em: AGORA };   /* (5 + 400 + as 5 que sobram) */
     w = mundo({ reclamacoes: [], retornos: {}, pedidos: {} }, guard);
     assert.deepStrictEqual([(await ML.coletarDevolucoesML(w.ctx, 60, { lote: 5 })).detalhados_agora, (await ML.coletarDevolucoesML(w.ctx, 60, { lote: 9999 })).detalhados_agora, (await ML.coletarDevolucoesML(w.ctx, 60, { lote: 'x' })).sem_detalhe], [5, 400, 0], 'o lote pedido vale, até 400; o que não é número cai nos 120 de sempre'); }
+
+  /* (Codex 13/12) o depois do antes/depois soma cada item COM valor — a devolução com um item sem valor não vira zero */
+  { const g = { devolucoes: { M1: { claim_id: 'M1', order_id: 'O1', status: 'closed', criado_em: AGORA, detalhe_em: '2026-10-01T00:00:00.000Z', sku: 'SKU-A', valor_item: 100, status_retorno: 'delivered' } }, atualizado: AGORA, ok_em: AGORA };
+    w = mundo({ reclamacoes: [], retornos: { M1: retorno([linha('O1', 'MLB1', 1, 3), linha('O5', 'MLB-OUTRO', 1, 1)]) },
+      pedidos: { O1: pedido('O1', [item('MLB1', 50, 3, 'SKU-A')]), O5: pedido('O5', [item('MLB-K', 40, 1, 'SKU-K')]) } }, g);
+    r = await ML.coletarDevolucoesML(w.ctx, 60);
+    assert.deepStrictEqual([w.dev('M1').valor_item, r.recalculo], [null, { refeitas: 1, valor_antes: 100, valor_depois: 50, ficaram_sem_valor: 1 }], 'um item com valor (R$ 50) e outro sem: o depois é R$ 50, como o painel — não R$ 0'); }
 
   /* ═══ C — O QUE ESTAVA GUARDADO PELA REGRA ANTIGA É REFEITO, COM O ANTES E O DEPOIS ═══ */
   const antigo = (id, order, sku, valor, extra) => Object.assign({ claim_id: id, order_id: order, status: 'closed', motivo: 'PDD9939', criado_em: AGORA, detalhe_em: '2026-10-01T00:00:00.000Z', sku, nome: 'x', preco_unitario: 100, valor_item: valor, qtd_devolvida: 1, qtd_comprada: 3, status_retorno: 'delivered' }, extra);

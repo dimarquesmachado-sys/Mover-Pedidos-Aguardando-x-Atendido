@@ -134,8 +134,8 @@
   {
    "nome": "f8 as tentativas que falharam não são contadas",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (falhou) d.detalhe_tentativas = (Number(d.detalhe_tentativas) || 0) + 1;",
-   "para": "    if (falhou) d.detalhe_tentativas = 0;"
+   "de": "    if (falhou) { d.detalhe_tentativas = (Number(d.detalhe_tentativas) || 0) + 1; detalhesFalharam++; }",
+   "para": "    if (falhou) { d.detalhe_tentativas = 0; detalhesFalharam++; }"
   },
   {
    "nome": "f9 quem já falhou toma a vez das novas (sem a ordem)",
@@ -194,8 +194,14 @@
   {
    "nome": "r5 a coleta não soma o depois",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        recalculo.valor_depois = _c2(recalculo.valor_depois + (d.valor_item || 0));",
+   "de": "          recalculo.valor_depois = _c2(recalculo.valor_depois + d.itens.reduce((a, x) => a + (x.valor != null ? x.valor : 0), 0));",
    "para": "        recalculo.valor_depois = 0;"
+  },
+  {
+   "nome": "r5b a coleta não propaga a falha do detalhe",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (!erro && pendentes.length && detalhesFalharam === pendentes.length) erro =",
+   "para": "if (false && pendentes.length && detalhesFalharam === pendentes.length) erro ="
   },
   {
    "nome": "r6 a coleta não conta as que refez",
