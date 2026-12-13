@@ -216,6 +216,14 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
     marca.includes('<button type="button" class="pl-novo q0" data-predio="A-22" aria-pressed="true" title="A-22"><b>A-22</b></button>') && marca.includes('data-predio="A-24" aria-pressed="false"'));
   assert.ok(PL.extrasHtml(geo, mais, { predio: () => ({}), rua: () => ({}) }).includes('class="pl-novo" data-rua="P"') && PL.extrasHtml(geo, mais, { predio: () => ({}), rua: () => ({}) }).includes('class="pl-novo q0" data-predio="A-22"'), 'sem dizer os atributos: data-predio e data-rua');
   assert.deepStrictEqual([PL.extrasHtml(geo, mais, {}), PL.extrasHtml(geo, mais), PL.extrasHtml(geo, mais, { predio: () => null, rua: () => null })], ['', '', ''], 'ninguém pra pintar: nenhuma fila vazia');
+  /* (Codex #1290) o prédio da fila leva o MESMO valor do toque que o do desenho: com `valorPredio` (no 🚶, a rua dele) o A-22 leva "A" — com
+     o código, o 🚶 filtraria uma "rua A-22" que não existe e mostraria zero viagem */
+  const daRua = { atributoPredio: 'data-onde-rua', valorPredio: (c) => c.split('-')[0], atributoRua: 'data-onde-rua', predio: (c) => (c === 'A-24' ? null : { titulo: c + ' t' }), rua: (r) => ({ titulo: 'Rua ' + r }) };
+  assert.strictEqual(PL.extrasHtml(geo, mais, daRua), '<div class="pl-novos"><span>Ainda fora do desenho:</span>' +
+    '<button type="button" class="pl-novo" data-onde-rua="P" aria-pressed="false" title="Rua P"><b>Rua P</b></button>' +
+    '<button type="button" class="pl-novo q0" data-onde-rua="A" aria-pressed="false" title="A-22 t"><b>A-22</b></button>' +
+    '<button type="button" class="pl-novo q0" data-onde-rua="P" aria-pressed="false" title="P-01 t"><b>P-01</b></button></div>');
+  assert.ok(PL.botoesHtml(geo, 0.36, daRua).includes('class="pl q0" data-onde-rua="A" aria-pressed="false" aria-label="A-01 t"'), 'igual ao botão do desenho');
 }
 
 /* ═══ F — como ver o mapa ═══ */
@@ -280,7 +288,7 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
   assert.deepStrictEqual(PL.caixaDaRua(['A', 10, 70, 150, 44], 0.279), [10, 70, 150, 44], 'a faixa que já tem lugar fica como o desenho deu');
   assert.ok(perto(PL.caixaDaRua(['G', 130, 90, 50, 16], 0.279), [130, 80.08, 50, 35.84]) && perto(PL.caixaDaRua(['A', 50, 50, 10, 60], 0.279), [36.36, 50, 37.28, 60]) && perto(PL.caixaDaRua(['G', 130, 90, 50, 16], 1), [130, 90, 50, 16]));
   /* um desenho de brinquedo, na escala 1 (a letra de 12 px): as ruas A e B a 100 px uma da outra, a C colada na A e a Z em cima da A */
-  const G = { moldura: [0, 0, 200, 120], predios: [['A-01', 0, 40, 10, 10]], ruas: [['A', 0, 0, 20, 20], ['B', 100, 0, 20, 20], ['C', 22, 0, 20, 20], ['Z', 0, 0, 20, 20]] };
+  const G = { moldura: [0, -40, 200, 160], predios: [['A-01', 0, 40, 10, 10]], ruas: [['A', 0, 0, 20, 20], ['B', 100, 0, 20, 20], ['C', 22, 0, 20, 20], ['Z', 0, 0, 20, 20]] };   /* (a moldura começa 40 px acima das ruas: o número cabe ali) */
   /* UMA seta, conferida à mão: sai da beira do nome da A (10 + 3 de folga = x 23), chega com a PONTA na beira do da B (x 97); entorta pro lado
      esquerdo de quem vai (pra cima: 18% dos 74 px = 13,32); a mais feita tem 4,5 px; a ponta mede 2,6 × a grossura; o traço para na base dela;
      o número fica no meio da curva (60; 3,34), numa caixa de 13,44 × 16 */
@@ -315,21 +323,61 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
   const dois = PL.setasHtml(G, 1, [{ de: 'A', para: 'B', chave: 'x', tom: 5, peso: 1, valor: '8' }, { de: 'A', para: 'B', chave: 'y', tom: 5, peso: 1, valor: '8' }], 'data-p');
   assert.ok(dois.includes('data-p="x" aria-pressed="false" aria-label="Rua A → Rua B" title="Rua A → Rua B" style="left:53.28px;top:-4.66px;width:13.44px;height:16px">8</button>') &&
     dois.includes('data-p="y" aria-pressed="false" aria-label="Rua A → Rua B" title="Rua A → Rua B" style="left:70.3px;top:-3.25px;width:13.44px;height:16px">8</button>'));
-  /* sem lugar livre nenhum (a seta curtinha entre dois nomes de rua): o número fica no meio mesmo */
-  assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'C', tom: 1, valor: '1' }]).includes('style="left:14.28px;top:0.02px;width:13.44px;height:16px">1</button>'));
+  /* NUNCA EM CIMA DO NOME DE UMA RUA (Codex #1290 — o número fica por cima dele: o nome sumiria, e o toque ali escolheria a passagem em vez
+     da rua). A seta curtinha entre dois nomes colados: nenhum ponto da curva serve — o número vai pra cima deles (em volta do meio da curva,
+     o mais perto que não encosta: 3 meias caixas pro lado de fora) */
+  assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'C', tom: 1, valor: '1' }]).includes('style="left:14.28px;top:-23.98px;width:13.44px;height:16px">1</button>'));
+  /* …a VOLTA (C → A) entorta pra baixo: o número dela vai pra BAIXO dos nomes (na mesma distância, o lado de fora da curva primeiro) */
+  assert.ok(PL.setasHtml(G, 1, [{ de: 'C', para: 'A', tom: 1, valor: '1' }]).includes('style="left:14.28px;top:27.98px;width:13.44px;height:16px">1</button>'));
+  /* …e pros LADOS: a seta que desce da A pra V com o nome da rua Y bem no meio da curva — o número cabe igual à esquerda e à direita do Y, e
+     vai pra direita (o lado de fora de quem desce) */
+  const G3 = { moldura: [-60, -20, 200, 160], predios: [], ruas: [['A', 0, 0, 20, 20], ['V', 0, 100, 20, 20], ['Y', 6.66, 50, 20, 20]] };
+  assert.ok(PL.setasHtml(G3, 1, [{ de: 'A', para: 'V', tom: 5, peso: 1, valor: '8' }]).includes('<path d="M10 23 Q23.32 60 13.96 85.99"') && PL.setasHtml(G3, 1, [{ de: 'A', para: 'V', tom: 5, peso: 1, valor: '8' }]).includes('style="left:30.1px;top:52px;width:13.44px;height:16px">8</button>'));
+  /* …nem FORA DA MOLDURA do galpão (sairia cortado — número cortado é número errado): no mapinha o número da A → B não cabe na curva (cobre o
+     nome da C) nem em cima (passa da moldura): vai pra baixo dos nomes */
+  assert.ok(PL.setasHtml(G, 0.279, [{ de: 'A', para: 'B', tom: 5, peso: 1, valor: '8' }]).includes('style="left:40.36px;top:49.3px;width:39.28px;height:43.01px">8</button>'));
+  /* SEM LUGAR NENHUM (a moldura mais baixa que o número): a seta é desenhada SEM o número — ele está no quadro e na tabela */
+  const apertada = PL.setasHtml({ moldura: [0, 0, 120, 14], predios: [], ruas: [['A', 0, 0, 20, 20], ['B', 100, 0, 20, 20]] }, 1, [{ de: 'A', para: 'B', chave: 'x', tom: 5, peso: 1, valor: '8' }]);
+  assert.strictEqual(apertada, '<svg class="pl-setas" width="120" height="14" viewBox="0 0 120 14" aria-hidden="true"><g class="q5"><path d="M23 10 Q60 -3.32 85.99 6.04" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><polygon points="97,10 84.01,11.54 87.97,0.53" fill="currentColor"/></g></svg>');
+  /* SEIS setas iguais numa faixa estreita (a moldura só deixa a altura da curva): a 1ª no meio; a 2ª e a 3ª na curva, nos 27% e nos 73%; a 4ª
+     e a 5ª em volta, embaixo; pra 6ª não sobra lugar livre — fica onde ENCOSTA MENOS nas outras (nunca em cima do nome de uma rua) */
+  const seis = PL.setasHtml({ moldura: [0, -6, 120, 26], predios: [], ruas: [['A', 0, 0, 20, 20], ['B', 100, 0, 20, 20]] }, 1, [0, 1, 2, 3, 4, 5].map((i) => ({ de: 'A', para: 'B', chave: 'k' + i, tom: 5, peso: 1, valor: '8' })), 'data-p');
+  assert.deepStrictEqual([...seis.matchAll(/data-p="(k\d)"[^>]*style="left:([-\d.]+)px;top:([-\d.]+)px/g)].map((m) => m.slice(1).join(' ')), ['k5 46.56 3.34', 'k4 26.4 3.34', 'k3 80.16 3.34', 'k2 70.3 -3.25', 'k1 36.26 -3.25', 'k0 53.28 -4.66']);
+  /* "encostar" é ter área em comum: o número da seta de baixo (E → F) fica no meio da curva dela, na MESMA coluna do número da de cima e
+     60 px abaixo — um não tira o lugar do outro */
+  const G4 = { moldura: [0, -40, 200, 200], predios: [], ruas: [['A', 0, 0, 20, 20], ['B', 100, 0, 20, 20], ['E', 0, 60, 20, 20], ['F', 100, 60, 20, 20]] };
+  assert.deepStrictEqual([...PL.setasHtml(G4, 1, [{ de: 'A', para: 'B', chave: 'cima', tom: 5, peso: 1, valor: '8' }, { de: 'E', para: 'F', chave: 'baixo', tom: 3, peso: 0.5, valor: '8' }], 'data-p')
+    .matchAll(/data-p="(\w+)"[^>]*style="left:([-\d.]+)px;top:([-\d.]+)px/g)].map((m) => m.slice(1).join(' ')), ['baixo 53.28 55.34', 'cima 53.28 -4.66']);
+  /* O DESENHO DE VERDADE, o caso do Codex: no celular (a escala 0,25) o "12" da L → N cobria o nome da rua M ([81, 902, 46, 40]) — agora fica
+     ao lado dele */
+  const caixasDe = (h) => [...h.matchAll(/class="pl-seta[^>]*style="left:([-\d.]+)px;top:([-\d.]+)px;width:([-\d.]+)px;height:([-\d.]+)px"/g)].map((m) => m.slice(1, 5).map(Number));
+  const emCima = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  assert.deepStrictEqual([PL.caixaDaRua(geo.ruas.filter((r) => r[0] === 'M')[0], 0.25), caixasDe(PL.setasHtml(geo, 0.25, [{ de: 'L', para: 'N', chave: 'L>N', tom: 5, peso: 1, valor: '12' }]))], [[81, 902, 46, 40], [[144.75, 898.5, 63.68, 48]]]);
+  /* …e TODA passagem que o desenho pode ter (de cada rua pra cada outra), do celular de 320 px ao zoom máximo, com o número mais curto e o
+     mais comprido: toda seta TEM o número dela, nenhum em cima do nome de uma rua, nenhum fora da moldura */
+  for (const k of [0.243, 0.279, 0.36, 0.5, 1, PL.ZOOM_MAX]) {
+    const nomes = geo.ruas.map((r) => PL.caixaDaRua(r, k)), m = geo.moldura;
+    for (const valor of ['1', '123k']) for (const a of geo.ruas) for (const b of geo.ruas) {
+      if (a[0] === b[0]) continue;
+      const cs = caixasDe(PL.setasHtml(geo, k, [{ de: a[0], para: b[0], tom: 5, peso: 1, valor }])), c = cs[0], onde = a[0] + ' → ' + b[0] + ' "' + valor + '" na escala ' + k;
+      assert.strictEqual(cs.length, 1, 'tem o número: ' + onde);
+      assert.ok(!nomes.some((n) => emCima(c, n)), 'fora do nome das ruas: ' + onde + ' ' + c);
+      assert.ok(c[0] >= m[0] && c[1] >= m[1] && c[0] + c[2] <= m[0] + m[2] && c[1] + c[3] <= m[1] + m[3], 'dentro da moldura: ' + onde + ' ' + c);
+    }
+  }
   /* o número mais comprido tem a caixa mais larga (a largura das letras × a letra + 6 de folga) */
   assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'B', tom: 5, valor: '1,2k' }]).includes('width:32.16px;height:16px">1,2k</button>') && PL.setasHtml(G, 1, [{ de: 'A', para: 'B', tom: 5 }]).includes('width:6px;height:16px"></button>'));
   /* no mapinha (a escala 0,279) tudo que é da TELA vai dividido por ela: a grossura (4,5 px → 16,13), a caixa do número (a letra de 8 px) */
   const mini = PL.setasHtml(G, 0.279, [{ de: 'A', para: 'B', tom: 5, peso: 1, valor: '8' }]);
-  assert.ok(mini.includes('stroke-width="16.13"') && mini.includes('width:39.28px;height:43.01px">8</button>'));
+  assert.ok(mini.includes('stroke-width="16.13"') && mini.includes('left:40.36px;top:49.3px;width:39.28px;height:43.01px">8</button>'));
   /* …e a folga de 3 px entre a seta e o nome da rua (3 px da tela = 10,75 do desenho: a seta sai em x 39,39, depois do nome crescido) */
   assert.ok(mini.includes('<path d="M39.39 10 Q60 2.58 61.22 3.02"') && mini.includes('<polygon points="80.61,10 '));
   /* na escala 0,5 a seta FINA: sai a 6 do nome da rua (x 26,4) e a ponta tem o mínimo de 6 px da tela (12 do desenho) */
   assert.ok(PL.setasHtml(G, 0.5, [{ de: 'A', para: 'B', tom: 1, valor: '3' }]).includes('<path d="M26.4 10 Q60 -2.1 82.31 5.94" fill="none" stroke="currentColor" stroke-width="3.72" stroke-linecap="round"/><polygon points="93.6,10 80.28,11.58 84.34,0.29"'));
-  /* OUTRO desenho de brinquedo (a moldura começa em 10, 20 — o <svg> vai até o fim dela): a X a 26 px da A (as duas folgas dão EXATAMENTE a
+  /* OUTRO desenho de brinquedo (a moldura começa em −30, −100 e tem 440 × 280 — o <svg> vai até o fim dela, 410 × 180): a X a 26 px da A (as duas folgas dão EXATAMENTE a
      distância: de meio a meio), a V embaixo da A, a W na diagonal e a L longe; a S e a T ficam na MESMA direção do número da seta A → L, mas bem
      abaixo e bem acima dele (não estão em cima: o número não sai do lugar por causa delas) */
-  const G2 = { moldura: [10, 20, 400, 160], predios: [], ruas: [['A', 0, 0, 20, 20], ['X', 26, 0, 20, 20], ['V', 0, 100, 20, 20], ['W', 100, 100, 20, 20], ['L', 300, 0, 20, 20], ['S', 150, 100, 20, 20], ['T', 150, -80, 20, 20]] };
+  const G2 = { moldura: [-30, -100, 440, 280], predios: [], ruas: [['A', 0, 0, 20, 20], ['X', 26, 0, 20, 20], ['V', 0, 100, 20, 20], ['W', 100, 100, 20, 20], ['L', 300, 0, 20, 20], ['S', 150, 100, 20, 20], ['T', 150, -80, 20, 20]] };
   const s2 = (de, para) => PL.setasHtml(G2, 1, [{ de, para, tom: 5, peso: 1, valor: '8' }]);
   assert.ok(s2('A', 'X').startsWith('<svg class="pl-setas" width="410" height="180" viewBox="0 0 410 180" aria-hidden="true"><g class="q5"><path d="M10 10 Q23 5.32 24.99 6.04"') && s2('A', 'X').includes('<polygon points="36,10 '));
   /* pra BAIXO, o lado esquerdo de quem vai é o da direita do desenho (x 23,32); na DIAGONAL, a seta sai e chega no canto do nome da rua */
@@ -349,7 +397,8 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
   assert.ok(sem.includes('<button type="button" class="pl q0" data-onde-rua="A" aria-pressed="false" aria-label="A-01" title="A-01"') && !/pl-setas|pl-seta/.test(sem));
   assert.strictEqual(com, sem.slice(0, -'</div>'.length) + PL.setasHtml(G, 1, [{ de: 'A', para: 'B', chave: 'A>B', tom: 5, peso: 1, valor: '8' }], 'data-onde-passagem') + '</div>');
   assert.strictEqual(PL.botoesHtml(G, 1, Object.assign({ setas: 'x' }, pinta)), sem);
-  assert.ok(PL.botoesHtml(G, 1, { predio: (c) => ({}), rua: () => null }).includes('class="pl q0" data-predio="A-01"'), 'sem o valorPredio, o código do prédio');
+  assert.ok(PL.botoesHtml(G, 1, { predio: (c) => ({}), rua: () => null }).includes('class="pl q0" data-predio="A-01"') && PL.botoesHtml(G, 1, { valorPredio: 'rua', predio: (c) => ({}), rua: () => null }).includes('class="pl q0" data-predio="A-01"'),
+    'sem o valorPredio (ou com um que não é função), o código do prédio');
   /* as ruas que o desenho tem */
   assert.deepStrictEqual([PL.ruasDoDesenho(G), PL.ruasDoDesenho(geo).slice().sort().join(''), PL.ruasDoDesenho(null), PL.ruasDoDesenho({})], [['A', 'B', 'C', 'Z'], 'ABCDEFGHJKLMN', [], []]);
   /* "planta | quadro": no 🚶 o outro mapa é o quadro das passagens (a escolha lembrada é a mesma: data-mapa="ruas") */

@@ -350,8 +350,8 @@
   {
    "nome": "b3 o prédio \"meio marcado\" sai marcado",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": ": cod) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label",
-   "para": ": cod) + '\" aria-pressed=\"' + Boolean(d.marcado) + '\" aria-label"
+   "de": "esc(valorDoPredio(o, cod)) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label",
+   "para": "esc(valorDoPredio(o, cod)) + '\" aria-pressed=\"' + Boolean(d.marcado) + '\" aria-label"
   },
   {
    "nome": "b4 o tom abaixo de 1 vira classe",
@@ -1169,10 +1169,26 @@
    ]
   },
   {
-   "nome": "v1 o prédio do 🚶 sem o toque da rua dele (o valorPredio não vale)",
+   "nome": "v1 o prédio do 🚶 sem o toque da rua dele (o valorPredio não vale no desenho)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "esc(typeof o.valorPredio === 'function' ? o.valorPredio(cod) : cod) + '\" aria-pressed",
-   "para": "esc(cod) + '\" aria-pressed"
+   "de": "esc(valorDoPredio(o, cod)) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label",
+   "para": "esc(cod) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label"
+  },
+  {
+   "nome": "v4 o prédio da FILA (fora do desenho) leva o código, não a rua dele (o 🚶 filtra a \"rua A-22\")",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "esc(valorDoPredio(o, cod)) + '\" aria-pressed=\"' + (d.marcado === true) + '\" title",
+   "para": "esc(cod) + '\" aria-pressed=\"' + (d.marcado === true) + '\" title",
+   "testes": [
+    "scripts/teste-galpao-relatorio-planta.js",
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "v5 o valorPredio que não é função estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "function valorDoPredio(o, cod) { return typeof o.valorPredio === 'function' ? o.valorPredio(cod) : cod; }",
+   "para": "function valorDoPredio(o, cod) { return o.valorPredio ? o.valorPredio(cod) : cod; }"
   },
   {
    "nome": "v2 os botões do desenho sem as setas",
@@ -1207,13 +1223,13 @@
   {
    "nome": "t4 o número da seta sem dizer o atributo sai com o do 🚶",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "at = atributo || 'data-seta', ocupado",
-   "para": "at = atributo || 'data-onde-passagem', ocupado"
+   "de": "at = atributo || 'data-seta', nomes",
+   "para": "at = atributo || 'data-onde-passagem', nomes"
   },
   {
-   "nome": "t5 o número da seta pode cair em cima do nome de uma rua",
+   "nome": "t5 o número da seta pode cair em cima do nome de uma rua (os nomes não são guardados)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "c[2] / 2, c[3] / 2]; ocupado.push(c); });",
+   "de": "c[2] / 2, c[3] / 2]; nomes.push(c); });",
    "para": "c[2] / 2, c[3] / 2]; });"
   },
   {
@@ -1477,8 +1493,8 @@
   {
    "nome": "t49 a caixa do número sem a folga de cima e de baixo",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "bh = (fs + 4) / k, p = x.p,",
-   "para": "bh = (fs) / k, p = x.p,"
+   "de": "bh = (fs + 4) / k;",
+   "para": "bh = (fs) / k;"
   },
   {
    "nome": "t50 a caixa do número encolhe com o desenho (largura)",
@@ -1489,56 +1505,182 @@
   {
    "nome": "t51 a caixa do número encolhe com o desenho (altura)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "bh = (fs + 4) / k, p = x.p,",
-   "para": "bh = (fs + 4), p = x.p,"
+   "de": "bh = (fs + 4) / k;",
+   "para": "bh = (fs + 4);"
   },
   {
-   "nome": "t52 o número sai do lugar (não centra na curva — x)",
+   "nome": "t52 o número sai do lugar (não centra no ponto — x)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "+ t * t * p[4] - bw / 2, u * u * p[1]",
-   "para": "+ t * t * p[4], u * u * p[1]"
+   "de": "var c = [centros[n][0] - bw / 2, centros[n][1] - bh / 2, bw, bh];",
+   "para": "var c = [centros[n][0], centros[n][1] - bh / 2, bw, bh];"
   },
   {
-   "nome": "t53 o número sai do lugar (não centra na curva — y)",
+   "nome": "t53 o número sai do lugar (não centra no ponto — y)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "+ t * t * p[5] - bh / 2, bw, bh];",
-   "para": "+ t * t * p[5], bw, bh];"
+   "de": "var c = [centros[n][0] - bw / 2, centros[n][1] - bh / 2, bw, bh];",
+   "para": "var c = [centros[n][0] - bw / 2, centros[n][1], bw, bh];"
   },
   {
-   "nome": "t54 o número na linha reta, fora da curva",
+   "nome": "t54 o número na linha reta, fora da curva (y)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "u * u * p[1] + 2 * u * t * p[3] + t * t * p[5] - bh / 2",
-   "para": "u * u * p[1] + 2 * u * t * p[1] + t * t * p[5] - bh / 2"
+   "de": "u * u * p[1] + 2 * u * t * p[3] + t * t * p[5]]; }",
+   "para": "u * u * p[1] + 2 * u * t * p[1] + t * t * p[5]]; }"
   },
   {
-   "nome": "t55 sem lugar livre o número estoura",
+   "nome": "t54b o número na linha reta, fora da curva (x)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "        if (!lugar) lugar = c;   /* (se nenhum lugar estiver livre, fica no meio) */\n",
+   "de": "return [u * u * p[0] + 2 * u * t * p[2] + t * t * p[4],",
+   "para": "return [u * u * p[0] + 2 * u * t * p[0] + t * t * p[4],"
+  },
+  {
+   "nome": "t55 sem lugar pro número a seta estoura (em vez de ficar sem ele)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (!lugar) return;   /* (sem lugar: a seta fica sem o número — nunca em cima do nome de uma rua, nem cortado na beira do desenho) */\n",
    "para": ""
   },
   {
-   "nome": "t56 os números ficam um em cima do outro (não olha o que já está posto)",
+   "nome": "t56 o número em cima do nome de uma rua (o nome some; o toque ali escolhe a passagem)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "        if (ocupado.some(function (o) { return emCima(c, o); })) return false;\n",
+   "de": "      if (ruas.some(function (o) { return emCima(c, o); })) continue;\n",
    "para": ""
+  },
+  {
+   "nome": "t56b o número fora da moldura — à esquerda (sai cortado)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c[0] < m[0] || c[1] < m[1] || c[0] + bw > m[0] + m[2] || c[1] + bh > m[1] + m[3]) continue;",
+   "para": "if (c[1] < m[1] || c[0] + bw > m[0] + m[2] || c[1] + bh > m[1] + m[3]) continue;"
+  },
+  {
+   "nome": "t56c o número fora da moldura — em cima",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c[0] < m[0] || c[1] < m[1] || c[0] + bw > m[0] + m[2] || c[1] + bh > m[1] + m[3]) continue;",
+   "para": "if (c[0] < m[0] || c[0] + bw > m[0] + m[2] || c[1] + bh > m[1] + m[3]) continue;"
+  },
+  {
+   "nome": "t56d o número fora da moldura — à direita",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c[0] < m[0] || c[1] < m[1] || c[0] + bw > m[0] + m[2] || c[1] + bh > m[1] + m[3]) continue;",
+   "para": "if (c[0] < m[0] || c[1] < m[1] || c[1] + bh > m[1] + m[3]) continue;"
+  },
+  {
+   "nome": "t56e o número fora da moldura — embaixo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c[0] < m[0] || c[1] < m[1] || c[0] + bw > m[0] + m[2] || c[1] + bh > m[1] + m[3]) continue;",
+   "para": "if (c[0] < m[0] || c[1] < m[1] || c[0] + bw > m[0] + m[2]) continue;"
+  },
+  {
+   "nome": "t56f os números ficam um em cima do outro (não soma o quanto encosta)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      for (var q = 0; q < numeros.length; q++) s += sobra(c, numeros[q]);\n",
+   "para": ""
+  },
+  {
+   "nome": "t56g sem lugar livre, o número vai pro que encosta MAIS",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (s < menos) { menos = s; melhor = c; }",
+   "para": "if (s > menos || !melhor) { menos = s; melhor = c; }"
+  },
+  {
+   "nome": "t56h o último lugar que serve, não o primeiro (o mais longe da seta)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (s < menos) { menos = s; melhor = c; }",
+   "para": "if (s <= menos) { menos = s; melhor = c; }"
+  },
+  {
+   "nome": "t56i o quanto encosta: só a largura em comum",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return w > 0 && h > 0 ? w * h : 0;",
+   "para": "return w > 0 && h > 0 ? w : 0;"
+  },
+  {
+   "nome": "t56j o quanto encosta: conta quem só está na mesma altura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return w > 0 && h > 0 ? w * h : 0;",
+   "para": "return h > 0 ? Math.abs(w) * h : 0;"
+  },
+  {
+   "nome": "t56k o quanto encosta: conta quem só está na mesma coluna",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return w > 0 && h > 0 ? w * h : 0;",
+   "para": "return w > 0 ? w * Math.abs(h) : 0;"
+  },
+  {
+   "nome": "t56l em volta do meio: do mais LONGE pro mais perto",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "volta.sort(function (a, b) { return a[2] - b[2] || b[3] - a[3]; });",
+   "para": "volta.sort(function (a, b) { return b[2] - a[2] || b[3] - a[3]; });"
+  },
+  {
+   "nome": "t56m na mesma distância, o lado de DENTRO da curva primeiro",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "volta.sort(function (a, b) { return a[2] - b[2] || b[3] - a[3]; });",
+   "para": "volta.sort(function (a, b) { return a[2] - b[2] || a[3] - b[3]; });"
+  },
+  {
+   "nome": "t56n na mesma distância, sem olhar o lado da curva",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "volta.sort(function (a, b) { return a[2] - b[2] || b[3] - a[3]; });",
+   "para": "volta.sort(function (a, b) { return a[2] - b[2]; });"
+  },
+  {
+   "nome": "t56o o lado de fora da curva sem a parte de lado (x)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var meio = naCurva(p, 0.5), fx = p[2] - meio[0], fy = p[3] - meio[1];",
+   "para": "var meio = naCurva(p, 0.5), fx = 0, fy = p[3] - meio[1];"
+  },
+  {
+   "nome": "t56p o lado de fora da curva sem a parte de cima/baixo (y)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var meio = naCurva(p, 0.5), fx = p[2] - meio[0], fy = p[3] - meio[1];",
+   "para": "var meio = naCurva(p, 0.5), fx = p[2] - meio[0], fy = 0;"
+  },
+  {
+   "nome": "t56q em volta do meio: a procura curta demais (a seta entre duas ruas coladas fica sem número)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73], SETA_VOLTA = 6;",
+   "para": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73], SETA_VOLTA = 2;"
+  },
+  {
+   "nome": "t56r em volta do meio: o passo de lado sem ser meia caixa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var dx = i * bw / 2, dy = j * bh / 2;",
+   "para": "var dx = i * bw, dy = j * bh / 2;"
+  },
+  {
+   "nome": "t56s em volta do meio: o passo de cima/baixo sem ser meia caixa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var dx = i * bw / 2, dy = j * bh / 2;",
+   "para": "var dx = i * bw / 2, dy = j * bh;"
+  },
+  {
+   "nome": "t56t em volta do meio: só os lugares da curva (sem a procura em volta)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    centros = centros.concat(volta);\n",
+   "para": ""
+  },
+  {
+   "nome": "t56u em volta de uma PONTA da seta, não do meio",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var meio = naCurva(p, 0.5), fx =",
+   "para": "var meio = naCurva(p, 0), fx ="
   },
   {
    "nome": "t57 o número posto não conta pros próximos",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "      ocupado.push(lugar);\n",
+   "de": "      numeros.push(lugar);\n",
    "para": ""
   },
   {
    "nome": "t58 o 2º lugar tentado é o do outro lado (62% antes dos 38%)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73];",
-   "para": "SETA_ONDE = [0.5, 0.62, 0.38, 0.27, 0.73];"
+   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73], SETA_VOLTA",
+   "para": "SETA_ONDE = [0.5, 0.62, 0.38, 0.27, 0.73], SETA_VOLTA"
   },
   {
-   "nome": "t59 o número só tem o meio pra ficar",
+   "nome": "t59 o número só tem o meio da curva (o resto, em volta)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73];",
-   "para": "SETA_ONDE = [0.5];"
+   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73], SETA_VOLTA",
+   "para": "SETA_ONDE = [0.5], SETA_VOLTA"
   },
   {
    "nome": "t60 \"em cima\" sem olhar a esquerda",

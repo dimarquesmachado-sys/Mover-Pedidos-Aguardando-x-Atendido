@@ -1045,6 +1045,13 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(t.el('plantaExtras').innerHTML.includes('data-filtro-predio="A-22" aria-pressed="true"') && / · só prédio A-22$/.test(t.el('sTitulo').textContent));
     await t.toque({ rel: 'estoque' });
     assert.ok(t.el('plantaExtras').innerHTML.startsWith('<div class="pl-novos marca"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-predio="A-22" aria-pressed="true" title="A-22: ') && nPl(t, /class="pl fora"/g) === 1);
+    /* (Codex #1290) …e no 🚶 o prédio da fila leva a RUA dele, como os do desenho: o toque mostra as viagens da rua A (com o código dele o
+       🚶 filtraria uma "rua A-22", que não existe, e mostraria zero viagem) */
+    await t.toque({ rel: 'caminho' }); await folga();
+    assert.strictEqual(t.el('plantaExtras').innerHTML, '<div class="pl-novos caminho"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-onde-rua="A" aria-pressed="false" title="A-22 — Rua A: as viagens que passaram nela"><b>A-22</b></button></div>');
+    await t.toque({ ondeRua: 'A' }, ['pl-novo', 'q0']);
+    assert.deepStrictEqual([t.doS('cOnde'), t.el('cTitulo').textContent.replace(/^.* · /, ''), t.cNumeros()[0], t.el('plantaExtras').innerHTML.includes('data-onde-rua="A" aria-pressed="true"'), nPl(t, /<g class="q\d/g)],
+      [{ rua: 'A' }, 'só Rua A', 'Viagens: 4', true, 2]);
   }
   /* ═══ C5 — 🚶 O CAMINHO DESENHADO NA PLANTA rodando (13/12) ═══ (o aparelho não lembra nada do mapa: a planta) */
   { /* o 🚶 abre na planta: as SETAS de uma rua pra outra (as mesmas passagens do quadro), os prédios e as ruas com o toque da rua; o quadro NÃO é desenhado */

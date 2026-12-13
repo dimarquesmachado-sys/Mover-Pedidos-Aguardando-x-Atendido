@@ -650,13 +650,18 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   - ✅ (13/12) **o caminho desenhado na planta** — no 🚶 o desenho da planta leva as SETAS de uma rua pra outra (as mesmas passagens,
     com o mesmo número, tom e título das casas do quadro): saem da beira do nome de uma rua e chegam, com a ponta, na beira do da
     outra, entortando pro lado esquerdo de quem vai (a ida e a volta não ficam uma em cima da outra); mais grossa e mais forte =
-    mais vezes; o número no meio da seta é o BOTÃO dela (os números não ficam um em cima do outro, nem do nome de uma rua).
+    mais vezes; o número da seta é o BOTÃO dela. O lugar dele: no meio da curva; se ali cobre o nome de uma rua ou outro número,
+    mais pra um lado da curva e, não achando, em volta dela (o mais perto, o lado de fora primeiro). NUNCA em cima do nome de uma rua
+    (o nome sumiria e o toque ali escolheria a passagem — Codex #1290: no celular o "12" da L → N cobria o M) nem fora da moldura
+    (sairia cortado); sem lugar nenhum, a seta fica sem o número (ele está no quadro e na tabela).
     · Quais: sem lugar escolhido, as 12 MAIS FEITAS (todas juntas viram um novelo — o quadro e a tabela têm todas); o toque na
       letra de uma rua, ou num prédio dela, mostra TODAS as dela (chegando e saindo) e acende os prédios dela; o toque no número
       de uma seta mostra só as viagens daquela passagem (ela fica branca; as outras continuam no desenho).
     · A legenda diz o que está desenhado ("as 12 mais feitas, de 31 — toque numa rua pra ver todas as dela") e o que ficou DE
       FORA: a passagem de/pra uma rua que não está no desenho é contada e dita (só no quadro e na tabela).
     · "🗺️ planta | ▦ quadro" troca pelo quadro das passagens de antes — a mesma escolha lembrada do 🔥 e do 📦.
+    · O prédio que o painel acrescentou e ainda não está no desenho (a fila embaixo dele) leva o MESMO toque dos do desenho: a rua
+      dele (Codex #1290: levava o código, e o 🚶 filtrava uma "rua A-23" que não existe).
     (`setasHtml` de lib/checkout/painel/relatorio-planta-galpao, `pintaPlanta` e `legendaPlanta` de relatorio-caminho-galpao,
     relatorios-galpao.)
   - ⬜ (10d) **o parado e o espaço**: o produto com estoque e sem saída há X dias (com o valor parado), o produto espalhado em
