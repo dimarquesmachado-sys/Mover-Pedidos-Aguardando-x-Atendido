@@ -111,7 +111,229 @@ de venda por SKU (sem dado de cliente). Pela régua do pacote isso é **C** (sem
 | 08 qualidade das decisões | não iniciada | 03 e 04 |
 | 09 placar no painel | não iniciada | 03 a 06 |
 | 10 homologação (10 SKUs) | não iniciada | autorizações da etapa 02 |
+| 11 a 20 (revisão do ChatGPT, 13/12) | **analisadas** — parecer, classificação e prioridade na seção abaixo | decisões do dono listadas no fim |
 
 **Parada de emergência (vale desde já):** o piloto não tem nada ligado; quando tiver, parar = interromper os ciclos,
 suspender a ponte, revogar o segredo do Web App. Parar o integrador **não** para campanha já ativa — isso se confere no
 Administrador de Publicidade.
+
+## Etapas 11 a 20 — a revisão do ChatGPT (13/12) e a análise crítica do Claude
+
+O dono trouxe, no mesmo dia, uma segunda revisão do ChatGPT: dois defeitos no código do pacote e dez etapas novas (11 a
+20), com o pedido de **análise crítica antes de implementar** — "não concorde automaticamente". O ChatGPT vai fazer uma
+segunda avaliação independente; por isso o parecer vem organizado pelos temas que ele pediu. Nada abaixo liga coisa
+nenhuma: tudo segue em simulação.
+
+### 1. Os dois defeitos — reproduzidos no código do pacote
+
+Rodei o `Motor.gs` do pacote (o mesmo do `simular.cjs`) com os 90 anúncios fictícios, por um script fora do repositório:
+
+- **Etapa 13 (a ordem decide a verba) — confirmado.** Invertendo as linhas: **20** anúncios com verba diferente, **19** com
+  ação diferente, o **SIM-004 vai de R$ 50 a zero** (Delta). Em 20 embaralhamentos, o pior caso mudou 16 verbas. Causa: o
+  `planoBase` anda linha a linha e cada agente gasta o saldo do dia (`livre`) com o primeiro elegível que encontra — na
+  amostra cada um tem R$ 50/dia, então o primeiro leva tudo.
+- **Etapa 14 (o placar não reage) — confirmado.** Todas as propostas em PAUSAR/REVISAR com verba zero: o placar dos cinco
+  fica **idêntico** (só `ads_proposto` cai de 50 pra 0). Causa: o `avaliar` soma a contribuição histórica da carteira
+  (`base_mc`, `ads`) e o `delta_mc` medido no preço proposto — nenhum dos dois depende da verba proposta.
+- **O mesmo tipo de defeito existia no nosso código:** nos agentes de preço (#1294), quando o teto de mudanças do dia
+  aperta, passava quem chegava primeiro na lista. Consertado em PR próprio — ordem fixa pelo conteúdo e rodízio (quem
+  ficou pra trás passa primeiro no dia seguinte), provado com 20 ordens diferentes dando as mesmas decisões.
+
+### 2. Arquitetura dos agentes e das skills
+
+- **Quem decide os números não deve ser um modelo de IA.** Os "cinco vendedores" viram cinco jogos de parâmetros do mesmo
+  otimizador determinístico: mesmo dado → mesma decisão (que é justamente o conserto da 13), testável por mutação, custo
+  zero. A IA entra onde ela é boa: escrever a avaliação periódica de cada estratégia (os itens da etapa 16), explicar
+  anomalias e propor hipóteses — que o dono aprova antes de virar parâmetro.
+- **O caminho de uma decisão:** dados agregados (servidor) → estratégia propõe → margem medida no preço/verba propostos →
+  **gaiola única no servidor** → diário → efeito (hoje: só simulado). É o desenho do #1294, que já está no ar em sombra
+  pra preço; Ads entra como a segunda ação, passando pela mesma porta.
+- **Uma gaiola só.** A do pacote mora na planilha (`Motor.gs`); a de preço, no servidor. A conferência final tem que ser
+  uma, no servidor: portar a lógica do `Motor.gs` pro `lib/` (já com o conserto da 13); a planilha vira tela e entrada.
+- **"Skill" = função testada no `lib/`** com a empresa como parâmetro (não um texto pro modelo), construída quando uma
+  decisão consumir. Das 30 da etapa 12, ~12 já existem no repositório, algumas em parte (tabela na seção 10). As etapas 11 e 12 no tamanho
+  proposto são meses; a 11 vira pesquisa curta com prazo, e nenhum código de terceiro entra sem revisão (de acordo).
+- **Gerente (etapa 18):** primeiro um auditor determinístico (regras, desperdício, comportamento fora do padrão) — barato e
+  testável; o relatório executivo escrito por IA vem depois, em cima dele. Nem ele nem os vendedores escrevem na gaiola:
+  a configuração é arquivo do dono, os agentes só leem.
+- **Etapa 20:** como princípio, sim; construir agora, não. Multiempresa já é o padrão; versionar estratégia = configuração
+  + diário; reverter = voltar a configuração anterior.
+
+### 3. Inteligência das estratégias comerciais
+
+- **Hoje as cinco diferem quase só em QUANTO gastam.** No `planoBase`, todas passam pelos mesmos filtros e usam o mesmo teto
+  diário (`limiteDia`); o que muda é a fração (`fUso` de 0,35 a 0,95) com gatilhos de limiar fixo (Beta com conversão ≥ 5%,
+  Gama com ACOS < 8%...). O campeonato acabaria medindo nível de gasto, não estratégia.
+- **Proposta:** cada estratégia é uma **função-objetivo** sobre as mesmas grandezas estimadas, com as mesmas travas —
+  contribuição incremental esperada, confiança, cobertura de estoque contra o prazo, idade do estoque, curva:
+  Alfa = mais contribuição por real; Beta = volume sob piso de margem; Gama = eficiência de Ads (ROAS objetivo com piso);
+  Delta = vender o estoque no prazo (a `cobertura` do #1294); Omega = recuperar curva C e encalhados. A decisão vira
+  "ordenar oportunidades por objetivo e distribuir a verba" — a etapa 13 já é isso.
+- **Preço e Ads são a mesma alavanca vista de dois lados** (baixar preço × anunciar mais). Com as duas ações na mesma porta,
+  a estratégia escolhe a combinação — e a gaiola mede a margem com as duas juntas.
+
+### 4. Segurança da gaiola financeira
+
+O que a gaiola do pacote já faz bem: piso de margem em % e R$, saldo diário e mensal por agente, amostra mínima (7 dias,
+3 pedidos pagos, 20 cliques), atribuição incoerente bloqueia, Ads não financiado por venda orgânica, ruptura bloqueia.
+O que falta, e o #1294 já resolve pra preço:
+
+- **Mora numa planilha** — editável por quem tiver acesso. A conferência que vale tem que estar no servidor.
+- **Tarifa como percentual único** (`taxa_pct`): a do ML tem taxa fixa por faixa de preço e por tipo de logística, e o frete
+  muda na faixa do frete grátis — o `preco_min` calculado com taxa plana erra justamente perto dessas faixas. No #1294 a
+  margem só vale com tarifa e frete medidos **no preço proposto** (senão `MARGEM_DE_OUTRO_PRECO`, adia).
+- **Sem regime tributário:** Simples (teto de receita) e Presumido (folga de imposto) mudam o piso; o #1294 trata.
+- **Sem teto da empresa** independente da tabela dos agentes: a soma dos cinco precisa de um limite próprio, no servidor.
+- **"Não sei" ≠ "pode":** no #1294 todo dado desconhecido adia (`NAO_SEI_*`); a do pacote cobre parte (atribuição), não
+  tudo (situação do anúncio, automatização, promoção, histórico de mudanças).
+- **Freio e registro:** desligar por variável de ambiente na porta da rodada; nenhum efeito sem linha no diário; intervalo
+  mínimo entre mudanças e teto por dia — precisa do equivalente pra mudança de verba/ROAS objetivo.
+
+### 5. Restrições do Mercado Livre
+
+Já mapeadas (fontes em `docs/AGENTES-PRECO.md`):
+
+- desde 18/03/2026, anúncio com **automatização de preço** tem a edição de preço por API bloqueada — a gaiola não mexe neles;
+- **baixar abaixo da oferta elimina a promoção** (o preço novo vira o normal);
+- **desconto automático do ML** em várias campanhas — a margem tem que vir da venda real, não da suposição;
+- **tarifa:** desde 02/03 a taxa fixa depende do tipo de logística — simular no preço proposto, nunca calcular;
+- **catálogo:** `price_to_win` pode diferir do que o site mostra (geolocalização, Full);
+- **Ads:** o ACOS objetivo virou **ROAS objetivo**, e a leitura traz `roas_target` desde 01/2026;
+- **Ads:** pela referência do pacote, métricas até 90 dias pra trás, atualizadas às 10h e atribuição de 14 dias após o
+  clique — o dia só fecha depois disso;
+- **caminhos:** o que a documentação lista como descontinuado é `/advertising/product_ads/ads/search`; a nossa sonda viu
+  `/marketplace/advertising/…/ads/search` responder em 15/11. A sonda só-leitura tira a dúvida antes do extrator;
+- **termos:** a cláusula 5.4 dos termos de desenvolvedor (mandar dado a terceiros: Render, Sheets, IA) ficou sem leitura
+  direta — é a pergunta pronta do anexo C, que o dono decide se envia.
+
+Sem raspagem, sem simular gente, sem endpoint inventado — de acordo com as diretrizes.
+
+### 6. Custos mensais de IA
+
+- **Servidor, banco e API do ML:** nada novo (Render e Supabase já pagos; API sem custo — o limite é de chamadas, e a
+  coleta diária agregada é pequena).
+- **IA**, pela tabela oficial (Sonnet 5.5: US$ 2 entrada / US$ 10 saída por milhão de tokens; Haiku 5.5: US$ 0,10 / 0,50;
+  em lote, metade) — os mesmos valores do `PRECO_USD_MTOK` do chat de análise. Os tamanhos abaixo são estimativa minha:
+  - **o desenho proposto aqui** (números sem IA; a IA escreve a avaliação semanal das 5 estratégias + gerente, ~40 mil
+    tokens lidos e ~3 mil escritos cada): ~US$ 0,66 por semana no Sonnet → **~US$ 3/mês**; se fosse diária, ~US$ 20/mês;
+  - **o desenho do ChatGPT** (5 agentes de IA decidindo todo dia + gerente, ~100 mil lidos e ~10 mil escritos por agente
+    por dia): ~US$ 0,30 por agente por dia → **~US$ 55/mês**, e US$ 100–160/mês com as idas e voltas de ferramenta. Com
+    R$ 50/dia de verba por agente (a amostra), a IA come uma fatia do que ele deveria acrescentar — e o próprio placar,
+    que desconta a IA, o puniria.
+- Nenhuma chamada paga sai sem orçamento aprovado pelo dono (regra do pacote, mantida).
+
+### 7. Aprendizado e evolução dos vendedores
+
+- **As três memórias que a etapa 15 pede separar:**
+  - *operacional* = o diário (situação, números, decisão, porquê, efeito) — existe; falta o **esperado × observado**;
+  - *recuperação de experiências* = consulta determinística no diário (mesmo SKU, mesma curva, situação parecida),
+    resumida pra estratégia; a IA pode resumir, não inventar;
+  - *treinamento de modelo* = **não precisa** (e não teria dado: milhares de decisões em meses ainda é pouco).
+    O que "aprende" são os **parâmetros** da estratégia.
+- **O ciclo:** hipótese → experimento com controle → efeito medido com intervalo de confiança → proposta de parâmetro →
+  **aprovação do dono** → estratégia versionada → volta atrás se piorar. Nenhum agente muda a própria gaiola nem o próprio
+  parâmetro sozinho (de acordo).
+- **"Retorno de cada real adicional" a API não dá:** ela entrega médias (ROAS, ACOS, custo por campanha e grupo). O
+  marginal só se mede variando a verba de forma controlada. Até lá: média com desconto conservador, confiança baixa, e a
+  oportunidade perde o desempate. O pacote cita `lost_impression_share_by_budget` por campanha — se a sonda confirmar, é o
+  melhor sinal de que mais verba compra alguma coisa.
+- **Orgânico × patrocinado sim; canibalização, só com experimento:** a API traz unidades orgânicas e vendas diretas e
+  indiretas, mas isso não diz se a venda patrocinada teria acontecido sem o anúncio. Só pausando num grupo de controle.
+- **Etapa 19 prova a mecânica, não o lucro:** o histórico prova que não há informação do futuro, que a gaiola e a verba
+  seguram e que a decisão é estável — mas não tem o contrafactual de decisões nunca tomadas. Lucro só em experimento
+  controlado ao vivo. E tem relógio: **dia de métrica de Ads não coletado é dia perdido** (janela de 90 dias) — a coleta
+  diária só-leitura deve começar o quanto antes.
+
+### 8. Qualidade da competição entre os agentes
+
+- **18 SKUs por uma semana mede sorte.** Pra medir o que cada um ACRESCENTOU: grupo de controle que não mexe (a estratégia
+  `controle` já existe), **rodízio das carteiras** (cada estratégia passa por cada carteira — resolve a "carteira
+  naturalmente mais rentável" melhor do que ajuste estatístico), períodos de 4 a 8 semanas e intervalo de confiança.
+  Quando os intervalos se cruzam, o placar diz **"empate técnico"** em vez de ordenar — número errado é pior que ausente.
+- **As três visões da etapa 14** (antes, projetado, observado) — sim; o indicador principal é o observado contra o
+  controle, descontados Ads, IA e devoluções; o projetado serve pra medir a calibração (quem promete e não entrega).
+- **Etapa 16: o placar não entra na decisão.** Quem está atrás perto do fim ganha arriscando mais (no último lugar, a
+  variância compensa) — mostrar a distância até o primeiro empurra pra isso. O placar vai pro painel do dono e pra
+  avaliação semanal, não pra entrada da proposta. A gaiola limita o estrago, mas não tira o incentivo.
+- **Interferência:** as estratégias dividem a mesma conta. Campanha com anúncio de duas carteiras mistura verba; produto
+  parecido em carteiras diferentes rouba venda um do outro. O pacote já exige campanha e família únicas por linha do
+  ciclo — isso tem que valer também no servidor, e a família inteira fica na mesma carteira.
+
+### 9. Onde acho que há solução melhor que a proposta
+
+1. **Otimizador determinístico + IA narradora**, no lugar de cinco IAs decidindo: reproduzível, testável e uma fração do
+   custo (seção 6).
+2. **Rodízio + controle + "empate técnico"**, no lugar de ajuste por carteira: menos modelo, menos erro de medida.
+3. **Depois do rodízio, realocar por evidência** (bandido multibraço com piso de exploração): a estratégia que prova ser
+   melhor ganha mais carteira aos poucos, em vez de um campeonato fixo em que a pior segue gastando até o fim.
+4. **Uma gaiola só, no servidor**, pras duas ações (preço e Ads), com tarifa e frete medidos no preço proposto.
+5. **Começar a coleta já** (só leitura, agregada): é o único ativo que não se recupera depois.
+6. **Reusar o que existe:** previsão, devoluções, faturamento do ML, reputação, estoque do WMS, diário, margem.
+
+### 10. As 30 habilidades da etapa 12, classificadas
+
+✅ já existe (reusar) · 🔧 dá pra fazer agora · 🔐 depende da sonda/permissão do ML · 🧪 depende de experimento · ⏳ depois
+
+| # | Habilidade | | O que já existe / do que depende |
+|---|---|---|---|
+| 01 | Gestão de Product Ads | 🔐 | leitura depois da sonda; escrita é fase futura |
+| 02 | ROAS objetivo | 🔐 | a leitura traz `roas_target` desde 01/2026; mexer nele é escrita |
+| 03 | ACOS e TACOS | 🔐 | ACOS vem da API; TACOS = Ads ÷ venda total (a venda total já está no histórico) |
+| 04 | Otimização de orçamento | 🔧 | a etapa 13 (portar + consertar), em simulação |
+| 05 | Desperdício de publicidade | 🔐 | custo sem venda depois de N cliques, depois da coleta |
+| 06 | Orgânico × patrocinado | 🔐 | campos de unidades orgânicas e vendas diretas/indiretas da API |
+| 07 | Canibalização | 🧪 | só com grupo pausado de controle |
+| 08 | Rentabilidade marginal | 🧪 | a margem por unidade ✅ (`lib/agente-preco-margem.js`, dashboard); a marginal, só variando verba |
+| 09 | Elasticidade de preço | 🧪 | experimento de preço; armadilhas do ML (automação, promoção) já mapeadas |
+| 10 | Precificação dinâmica | ✅ | gaiola + rodada em sombra (#1294); a mão vem depois, PR próprio |
+| 11 | Promoções e descontos | 🔐 | as sondas leem promoções (`lib/checkout/sondas-marketplace.js`) |
+| 12 | Competitividade de catálogo | 🔐 | `price_to_win` só-leitura, conferir permissão |
+| 13 | Conversão | 🔧 | visitas (`/items/visits`) + pedidos do histórico |
+| 14 | Impressões e cliques | 🔐 | `prints` e `clicks`, depois da coleta |
+| 15 | Oportunidades de crescimento | ⏳ | junta 03, 13 e 14 |
+| 16 | Anúncio com baixo desempenho | ⏳ | junta 13 e 14 |
+| 17 | Encalhados | ✅ | relatório 🧊 Parado e espaço do WMS + estratégia `cobertura` |
+| 18 | Previsão de demanda | ✅ | previsão de vendas por produto (`lib/checkout/painel-previsao-vendas.js`) |
+| 19 | Sazonalidade | ✅ parcial | calendário comercial do chat de análise; só um ano de histórico = sazonalidade fraca |
+| 20 | Cobertura de estoque | ✅ | estratégia `cobertura` (#1294) + WMS |
+| 21 | Prevenção de ruptura | ✅ | cobertura × prazo de reposição (pacote e #1294) |
+| 22 | Reposição com importação | ✅ parcial | o Plano de Compra / "a caminho" do dashboard |
+| 23 | Custos logísticos e Full | ✅ | `lib/checkout/ml-billing.js`, `lib/ml-fatura-cartao.js`, `ml-full.js` |
+| 24 | Devoluções e cancelamentos | ✅ | `lib/ml-devolucoes.js`, cancelados no histórico |
+| 25 | Reputação | ✅ | `lib/checkout/reputacao-ml.js` (foto por dia) |
+| 26 | Problemas operacionais | ✅ parcial | canário marketplace × Bling, sondas |
+| 27 | Anomalias comerciais | ⏳ | o auditor determinístico (seção 2) |
+| 28 | Experimentação controlada | 🔧 | é o coração da etapa 14 (controle + rodízio) |
+| 29 | Aprendizado com decisões | ✅ base | o diário; falta esperado × observado |
+| 30 | Retorno sobre capital | 🔧 | estoque × custo (relatório de estoque do WMS) + margem |
+
+### 11. Prioridade
+
+| | O quê | Precisa de |
+|---|---|---|
+| **P0** | ordem fixa no teto do dia dos agentes de preço | PR aberto |
+| **P0** | portar a gaiola e a distribuição do `Motor.gs` pro `lib/` com o conserto da 13 (20 embaralhamentos no teste) | nada |
+| **P0** | placar v2 (14): 3 visões, controle, rodízio, intervalo de confiança, "empate técnico", por curva | nada (simulação) |
+| **P0** | sonda só-leitura de Product Ads → coleta diária agregada (etapas 03/04) | **OK do dono** |
+| P1 | sombra por 4+ semanas; esperado × observado no diário (15); central de exceções (17); auditor (18, parte 1) | P0 |
+| P2 | estratégias como função-objetivo; avaliação semanal por IA (16, sem placar na decisão); relatório executivo (18); pesquisa curta (11) | P1 + orçamento de IA |
+| P3 | realocação por evidência; elasticidade e preço dinâmico com experimento; cenários históricos (19); evolução (20) | P2 |
+
+### 12. Como trabalhar junto (a proposta do ChatGPT, 13/12)
+
+De acordo: o Claude desenvolve com acesso ao repositório; o ChatGPT faz a revisão estratégica e técnica; o dono decide o
+comercial e mergeia. O Codex segue revisando cada push. **Tudo em simulação** até haver evidência de que o sistema pode
+administrar dinheiro real — e a passagem de sombra → aprovação → autônomo é decisão do dono, empresa por empresa.
+
+### 13. O que precisa do dono (além das três da etapa 02)
+
+- **OK pra sonda só-leitura** na conta de Ads da Girassol (resolve a divergência 1 e destrava a coleta).
+- **Decidir o desenho dos vendedores:** cinco estratégias determinísticas com IA só no relatório (o que eu recomendo) ou
+  cinco agentes de IA decidindo (o do ChatGPT).
+
+### Fontes
+
+- [Product Ads — leitura (métricas, `roas_target`)](https://developers.mercadolivre.com.br/product-ads-leitura)
+- [Product Ads — lista de métricas, inclusive orgânicas](https://developers.mercadolibre.com.ar/pads-read)
+- [Product Ads para catálogo e User Products — endpoints descontinuados](https://developers.mercadolivre.com.br/pt-br/product-ads-para-catalogo-e-user-products-leitura)
+- [Preços da API da Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)
