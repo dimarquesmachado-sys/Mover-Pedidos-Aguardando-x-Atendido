@@ -82,6 +82,8 @@ for (const base of PREFIXOS) {
       'não ordena por quantidade — o motivo mais comum tem que vir primeiro');
     /* a embutida da AMB/Girassol lista os SKUs que mais voltaram */
     assert.ok(/SKU que mais voltou/.test(t) && /SKU-A/.test(t) && /50%/.test(t), 'faltam os SKUs que mais voltaram');
+    /* (13/12) sem nada sem valor, nada pela conta antiga e tudo cabendo na tabela: nenhum aviso, nenhuma linha "demais" */
+    assert.ok(!/sem valor|conta antiga/.test(info) && !/dvDemais/.test(t), 'aviso ou linha "demais" sem motivo');
 
     /* CACHE: clicar de novo no mesmo período não vai à rede e desenha igual */
     els['dvCalc'].click();
@@ -139,6 +141,25 @@ for (const base of PREFIXOS) {
     assert.strictEqual(urls.length, 2, 'o período "b" nunca foi consultado depois que a consulta em voo terminou');
     assert.ok(/de=2024-02-01/.test(urls[1]));
 
+    /* 13/12 (Codex 6.1) — O VALOR É POR ITEM, e a tela DIZ o que ficou de fora: as devoluções com item sem valor (fora do
+       total) e as que ainda estão pela conta antiga (até a madrugada refazer). E a tabela FECHA com o total: o que não
+       coube nas 10 linhas (o resto da lista + os `demais_skus` da rota) vai somado na última */
+    {
+      global.PERIODO = 'novo';
+      const lista = []; for (let i = 1; i <= 12; i++) lista.push({ sku: 'S' + i, nome: 'n', qtd: 20 - i, valor: 10 * i });
+      global.fetch = async () => resp({ quantidade: 40, valor_devolvido: 880, sem_valor: 2, na_regra_antiga: 3, por_sku: lista, demais_skus: { skus: 4, qtd: 9, valor: 100 } });
+      els['dvCalc'].click(); await pausa();
+      const inf = els['dvInfo'].textContent, tab = els['dvTab'].innerHTML;
+      assert.ok(/ · 2 com item sem valor \(não deu pra casar com o pedido: fora do total\)/.test(inf), 'não diz as devoluções sem valor: ' + inf);
+      assert.ok(/ · ⚠️ 3 ainda pela conta antiga \(1º item × quantidade comprada\) — a madrugada refaz/.test(inf), 'não avisa das que ainda estão pela conta antiga: ' + inf);
+      /* as linhas do corpo da tabela dos SKUs, célula por célula */
+      const linhas = tab.slice(tab.indexOf('<tbody>', tab.indexOf('SKU que mais voltou'))).split('<tr').slice(1).map((l) => ('<tr' + l).replace(/<[^>]+>/g, '|').split('|').filter(Boolean));
+      assert.deepStrictEqual([linhas.length, linhas[9][0], linhas[10]], [11, 'S10', ['demais 6 SKU(s)', '26', 'R$ 330,00', '37.5%']],
+        'as 10 primeiras e a linha dos demais (S11 + S12 + os 4 da rota: 9 + 8 + 9 un. e R$ 110 + 120 + 100): ' + JSON.stringify(linhas[10]));
+      const brl = (txt) => Number(String(txt).replace(/[^0-9,]/g, '').replace(',', '.'));
+      assert.strictEqual(linhas.reduce((a, l) => a + brl(l[2]), 0), 880, 'a soma da tabela não bate com o total');
+    }
+
     /* AMB/Girassol expõem o período em intervalo(), não em janela(PERIODO) */
     delete global.janela; delete global.PERIODO;
     global.intervalo = () => ({ de: '2023-05-01', ate: '2023-05-31' });
@@ -153,7 +174,7 @@ for (const base of PREFIXOS) {
     await pausa();
     assert.ok(!pediu, 'pediu a rota sem período (levaria 400)');
 
-    console.log('OK: devolucoes do ML desenham, respeitam o periodo do painel, ordenam por motivo e usam cache');
+    console.log('OK: devolucoes do ML desenham, respeitam o periodo do painel, ordenam por motivo, usam cache, dizem o que ficou sem valor ou pela conta antiga e fecham a tabela com o total');
   })();
 }
 
