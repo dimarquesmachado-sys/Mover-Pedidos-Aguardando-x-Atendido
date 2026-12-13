@@ -152,8 +152,26 @@
   {
    "nome": "r4 o caminho sem as viagens da vizinha",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "C.viagens(s.partes), s.vizinha",
-   "para": "C.viagens(s.partes.slice(0, 1)), s.vizinha"
+   "de": "C.viagens(s.partes), { por_empresa: porEmpresa }",
+   "para": "C.viagens(s.partes.slice(0, 1)), { por_empresa: porEmpresa }"
+  },
+  {
+   "nome": "r4b as viagens de cada empresa são as juntadas (Codex #1297)",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "porEmpresa[p.dona ? String(p.dona.id) : EU] = C.viagens([p]).viagens;",
+   "para": "porEmpresa[p.dona ? String(p.dona.id) : EU] = C.viagens(s.partes).viagens;"
+  },
+  {
+   "nome": "r4c as viagens desta empresa sem o id dela",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "porEmpresa[p.dona ? String(p.dona.id) : EU] =",
+   "para": "porEmpresa[p.dona ? String(p.dona.id) : 'casa'] ="
+  },
+  {
+   "nome": "r4d a resposta sem as viagens de cada empresa",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "C.viagens(s.partes), { por_empresa: porEmpresa }, s.vizinha",
+   "para": "C.viagens(s.partes), {}, s.vizinha"
   },
   {
    "nome": "r5 a pausa não vai na resposta",
@@ -176,8 +194,8 @@
   {
    "nome": "r8 a vizinha que não carregou fica calada no caminho",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "C.viagens(s.partes), s.vizinha ? { vizinha: s.vizinha } : {}));",
-   "para": "C.viagens(s.partes), {}));"
+   "de": "{ por_empresa: porEmpresa }, s.vizinha ? { vizinha: s.vizinha } : {}));",
+   "para": "{ por_empresa: porEmpresa }, {}));"
   },
   {
    "nome": "r9 o histórico daqui que não leu vira \"nenhuma viagem\"",
@@ -314,8 +332,44 @@
   {
    "nome": "m13 o mapa é de todas as pessoas, mesmo com uma escolhida",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "    daPessoa.forEach(function (v) {\n      v.visitas.forEach(function (x, i) {\n        if (!naPlanta[x.rua]) extras[x.rua] = 1;",
-   "para": "    todas.forEach(function (v) {\n      v.visitas.forEach(function (x, i) {\n        if (!naPlanta[x.rua]) extras[x.rua] = 1;",
+   "de": "    daPessoa.forEach(function (v) {\n      v.quais.forEach(",
+   "para": "    todas.forEach(function (v) {\n      v.quais.forEach(",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13b os prédios parados contam o mesmo prédio duas vezes na viagem",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "quais: Object.keys(predios), trocas:",
+   "para": "quais: (Array.isArray(paradas) ? paradas : []).filter(function (p) { return Array.isArray(p) && p[0]; }).map(function (p) { return p[0]; }), trocas:",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13c os prédios parados sem o máximo",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (noPredio[c] > maxPredio) maxPredio = noPredio[c];",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13d os prédios parados contam um por viagem do galpão (sem a pessoa)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "v.quais.forEach(function (c) { noPredio[c] = (noPredio[c] || 0) + 1;",
+   "para": "v.quais.slice(0, 1).forEach(function (c) { noPredio[c] = (noPredio[c] || 0) + 1;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13e a viagem sem a lista dos prédios dela",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "predios: p.predios, quais: p.quais, trocas:",
+   "para": "predios: p.predios, quais: [], trocas:",
    "testes": [
     "scripts/teste-galpao-relatorio-caminho.js"
    ]
@@ -1286,8 +1340,8 @@
   {
    "nome": "h32 o 🚶 desenha sem a planta (as ruas viram \"fora da planta\")",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  cRel = temPlanta && cResp ? CAM.montar(ruas, cResp,",
-   "para": "  cRel = cResp ? CAM.montar(ruas, cResp,",
+   "de": "  cRel = temPlanta && respVer && !falta ? CAM.montar(ruas, respVer,",
+   "para": "  cRel = respVer && !falta ? CAM.montar(ruas, respVer,",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

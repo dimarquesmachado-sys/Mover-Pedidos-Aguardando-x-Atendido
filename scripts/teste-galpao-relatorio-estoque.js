@@ -341,4 +341,25 @@ assert.deepStrictEqual([R.milhar(1234567).replace(/ /g, ' '), R.milhar(12)], ['
     '<table class="rl-tab" data-quebra=""><thead><tr><th class="nome"><button type="button" data-ordem="t">T</button></th></tr></thead><tbody><tr><td class="nome" data-l="T">a&lt;b</td></tr><tr><td class="nome" data-l="T"><b>x</b></td></tr></tbody></table>');
 }
 
+/* ═══ I — a empresa dos relatórios (13/12 — o dono: "deixa eu escolher girassol, good uma d cada vez ou ver ambas") ═══ */
+{
+  const GD = { id: 'good', nome: 'GOOD' };
+  assert.deepStrictEqual([R.empresasDoGalpao(CASA, GD), R.empresasDoGalpao(CASA, null), R.empresasDoGalpao(null, GD), R.empresasDoGalpao(CASA, { id: 'girassol' }), R.empresasDoGalpao({ id: 'g' }, { id: 'x' })],
+    [[{ id: 'girassol', nome: 'Girassol' }, { id: 'good', nome: 'GOOD' }], [], [], [], [{ id: 'g', nome: 'g' }, { id: 'x', nome: 'x' }]], 'só no galpão dividido (a da tela primeiro); a "vizinha" que é ela mesma não conta');
+  const emps = R.empresasDoGalpao(CASA, GD);
+  assert.deepStrictEqual([R.empresaDe('good', emps), R.empresaDe('girassol', emps), R.empresaDe('', emps), R.empresaDe('xx', emps), R.empresaDe('good', []), R.empresaDe(undefined, emps)], ['good', 'girassol', '', '', '', '']);
+  assert.strictEqual(R.empresasHtml(emps, 'good'), '<button type="button" data-rel-empresa="-" aria-pressed="false">as duas</button><button type="button" data-rel-empresa="girassol" aria-pressed="false">Girassol</button><button type="button" data-rel-empresa="good" aria-pressed="true">GOOD</button>');
+  assert.deepStrictEqual([R.empresasHtml(emps, '').includes('data-rel-empresa="-" aria-pressed="true"'), R.empresasHtml([], ''), R.empresasHtml(null, 'good'), R.empresasHtml([{ id: 'a"b', nome: '<x>' }], '').includes('data-rel-empresa="a&quot;b" aria-pressed="false">&lt;x&gt;')], [true, '', '', true]);
+  assert.deepStrictEqual([R.nomeDaEmpresa('good', emps), R.nomeDaEmpresa('', emps), R.nomeDaEmpresa('xx', emps)], ['GOOD', '', '']);
+  /* só o que é de uma: o carimbado, ou — sem carimbo — o da tela */
+  const l = [{ sku: 'A' }, { sku: 'B', empresa: 'good' }, null, { sku: 'C', empresa: 'girassol' }];
+  assert.deepStrictEqual([R.daEmpresa(l, 'good', CASA).map((x) => x.sku), R.daEmpresa(l, 'girassol', CASA).map((x) => x.sku), R.daEmpresa(l, '', CASA), R.daEmpresa(null, 'good', CASA), R.daEmpresa(l, 'girassol', null).map((x) => x.sku)],
+    [['B'], ['A', 'C'], l, [], ['C']]);
+  /* o estoque de uma só: a posição sem o estoque DELA pode ter o da outra — o número das posições não diz "livre" */
+  const so = R.montar(ruas, INV.indexar(produtos.slice(0, 1)), ['D-01', 'D-03'], { casa: CASA, soEmpresa: 'Girassol' });
+  assert.deepStrictEqual([so.soEmpresa, R.montar(ruas, INV.indexar(produtos.slice(0, 1)), ['D-01'], { casa: CASA }).soEmpresa], ['Girassol', '']);
+  assert.ok(R.numerosHtml(so).includes('<small>Posições</small><b>2 de 13</b><i>15% com estoque da Girassol</i>') && !/livre/.test(R.numerosHtml(so)), R.numerosHtml(so));
+  assert.ok(/<i>\d+% com estoque · \d+ livres<\/i>/.test(R.numerosHtml(R.montar(ruas, INV.indexar(produtos.slice(0, 1)), ['D-01', 'D-03'], { casa: CASA }))), 'as duas: o livre de sempre');
+}
+
 console.log('ok — 📊 relatório de estoque do WMS: o total do que foi marcado (os SKUs diferentes), por prédio, por rua, por empresa e por produto; a posição que saiu da planta e o que está em prédio fora dela; a área de defeito à parte; o que não se sabe sem número (contado, nunca zero); os textos, a ordem e a planilha; a tela em texto (as teclas, os números, as notas, as quebras, a tabela, a lista de ordenar, o nome do arquivo); o que tem num prédio (os produtos, as posições, as medidas — e o prédio-botão da tabela)');

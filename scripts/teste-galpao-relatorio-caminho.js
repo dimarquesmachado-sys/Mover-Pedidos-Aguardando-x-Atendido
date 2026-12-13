@@ -36,10 +36,10 @@ const RESP = { ok: true, dias: 7, desde: '2026-12-07T03:00:00.000Z', ate: '2026-
 
 /* ═══ A — o percurso de uma viagem ═══ */
 assert.deepStrictEqual(R.percurso(RESP.viagens[0].paradas), { visitas: [{ rua: 'A', bipes: 3, unidades: 4, volta: false }, { rua: 'B', bipes: 1, unidades: 4, volta: false }, { rua: 'A', bipes: 1, unidades: 1, volta: true }],
-  ruas: 2, predios: 4, trocas: 2, voltas: 1, caminho: 'A → B → A' }, 'os bipes seguidos na mesma rua (A-01, A-03) são uma visita; a A de novo, depois da B, é uma VOLTA');
+  ruas: 2, predios: 4, quais: ['A-01', 'A-03', 'B-03', 'A-05'], trocas: 2, voltas: 1, caminho: 'A → B → A' }, 'os bipes seguidos na mesma rua (A-01, A-03) são uma visita; a A de novo, depois da B, é uma VOLTA');
 assert.deepStrictEqual([R.percurso([['D-21', 1, 3]]), R.percurso([]), R.percurso(null), R.percurso([null, ['', 1, 1], 'x', ['A-01', 'x', null]])],
-  [{ visitas: [{ rua: 'D', bipes: 1, unidades: 3, volta: false }], ruas: 1, predios: 1, trocas: 0, voltas: 0, caminho: 'D' }, { visitas: [], ruas: 0, predios: 0, trocas: 0, voltas: 0, caminho: '' },
-    { visitas: [], ruas: 0, predios: 0, trocas: 0, voltas: 0, caminho: '' }, { visitas: [{ rua: 'A', bipes: 0, unidades: 0, volta: false }], ruas: 1, predios: 1, trocas: 0, voltas: 0, caminho: 'A' }]);
+  [{ visitas: [{ rua: 'D', bipes: 1, unidades: 3, volta: false }], ruas: 1, predios: 1, quais: ['D-21'], trocas: 0, voltas: 0, caminho: 'D' }, { visitas: [], ruas: 0, predios: 0, quais: [], trocas: 0, voltas: 0, caminho: '' },
+    { visitas: [], ruas: 0, predios: 0, quais: [], trocas: 0, voltas: 0, caminho: '' }, { visitas: [{ rua: 'A', bipes: 0, unidades: 0, volta: false }], ruas: 1, predios: 1, quais: ['A-01'], trocas: 0, voltas: 0, caminho: 'A' }]);
 /* A → B → A → B → C → A: três voltas (a A duas vezes, a B uma); o mesmo prédio visitado de novo conta uma vez só nos prédios */
 assert.deepStrictEqual((({ ruas: r, predios, trocas, voltas, caminho }) => [r, predios, trocas, voltas, caminho])(R.percurso([['A-01', 1, 1], ['B-01', 1, 1], ['A-01', 1, 1], ['B-03', 1, 1], ['C-01', 1, 1], ['A-05', 1, 1]])), [3, 5, 5, 3, 'A → B → A → B → C → A']);
 
@@ -49,6 +49,12 @@ assert.deepStrictEqual(r.total, { viagens: 5, bipes: 15, unidades: 25, trocas: 7
 assert.deepStrictEqual([r.filtro, r.pessoasDoPeriodo, r.ordemRuas.join(''), r.foraDaPlanta, r.max, r.nPassagens],
   [{ quem: null, onde: null }, [{ quem: 'Ana', nome: 'Ana', viagens: 2 }, { quem: 'Beto', nome: 'Beto', viagens: 2 }, { quem: '', nome: '(sem nome)', viagens: 1 }], 'ABCDEFGHJKLMNZZ', ['ZZ'], 4, 7]);
 assert.deepStrictEqual(r.matriz, { 'A>B': 4, 'B>A': 1, 'B>D': 1, 'D>ZZ': 1 }, 'as passagens: quem saiu de que rua pra qual');
+/* (13/12) os prédios onde as viagens PARARAM — em quantas viagens cada um (o mesmo prédio duas vezes na mesma viagem conta uma) —
+   o desenho acende por onde a pessoa andou, mesmo na viagem que fica numa rua só (o dono: "Pq no lucas nao tem mostrando o caminho?") */
+assert.deepStrictEqual([r.noPredio, r.maxPredio], [{ 'A-01': 4, 'A-03': 1, 'B-03': 1, 'A-05': 1, 'B-01': 3, 'D-21': 1, 'D-03': 1, 'ZZ-99': 1 }, 4]);
+{ const so = R.montar(ruas, { ok: true, viagens: [V('Lucas', 'L', '2026-12-13T12:00:00.000Z', '2026-12-13T12:10:00.000Z', [['A-01', 1, 1], ['A-03', 1, 1], ['A-01', 1, 1]])] }, {});
+  assert.deepStrictEqual([so.matriz, so.max, so.noPredio, so.maxPredio, so.total.trocas], [{}, 0, { 'A-01': 1, 'A-03': 1 }, 1, 0], 'numa rua só: nenhuma passagem — e os prédios onde parou');
+  assert.deepStrictEqual(R.montar(ruas, RESP, { quem: 'Ana', onde: { rua: 'D' } }).noPredio, { 'A-01': 2, 'A-03': 1, 'B-03': 1, 'A-05': 1, 'B-01': 1 }, 'os da pessoa escolhida (o lugar não mexe no desenho)'); }
 assert.deepStrictEqual(r.passagens.map((p) => [p.chave, p.de, p.para, p.vezes, p.viagens, p.volta, Math.round(p.parte * 1000)]),
   [['A>B', 'A', 'B', 4, 4, 0, 571], ['B>A', 'B', 'A', 1, 1, 1, 143], ['B>D', 'B', 'D', 1, 1, 0, 143], ['D>ZZ', 'D', 'ZZ', 1, 1, 0, 143]], 'a mais feita primeiro; no empate, a ordem da planta (de onde, depois pra onde)');
 assert.deepStrictEqual(r.caminhos.map((c) => [c.caminho, c.viagens, c.bipes, c.unidades, c.ruas, c.trocas, c.voltas, c.parte]),
