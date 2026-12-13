@@ -867,9 +867,13 @@ function desenharCaminho(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
   $('cPeriodos').innerHTML = SAI.periodosHtml(cDias);
   desenharEmpresas();
-  /* (13/12) a empresa: as viagens só dela (a pessoa escolhida que não tem viagem dela deixa de estar escolhida) */
-  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas()), falta = emp && cResp && cResp.vizinha && String(cResp.vizinha.id) === emp && cResp.vizinha.erro;
-  const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: REL.daEmpresa(cResp.viagens, emp, CASA) }) : cResp;
+  /* (13/12) a empresa: as viagens só dela (a pessoa escolhida que não tem viagem dela deixa de estar escolhida). Codex #1297: elas vêm
+     REFEITAS pelo servidor só com os bipes dela (`por_empresa`) — a viagem que mistura as duas empresas não se separa filtrando;
+     sem elas, não se sabe (nunca as viagens juntadas no lugar) */
+  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas());
+  const viagensEmp = emp && cResp && cResp.por_empresa && Array.isArray(cResp.por_empresa[emp]) ? cResp.por_empresa[emp] : null;
+  const falta = emp && cResp && ((cResp.vizinha && String(cResp.vizinha.id) === emp && cResp.vizinha.erro) || !viagensEmp);
+  const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: viagensEmp || [] }) : cResp;
   cRel = temPlanta && respVer && !falta ? CAM.montar(ruas, respVer, { casa: CASA, quem: cQuem, onde: cOnde }) : null;
   if (cRel) cQuem = cRel.filtro.quem;   /* (a pessoa que não está neste período deixa de estar escolhida — não volta sozinha num outro) */
   $('cPessoas').innerHTML = cRel ? CAM.pessoasHtml(cRel) : '';

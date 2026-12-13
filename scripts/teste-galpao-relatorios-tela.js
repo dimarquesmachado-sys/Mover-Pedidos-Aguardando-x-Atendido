@@ -240,7 +240,10 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   function caminhoDe(u) {
     const dias = Number((/[?&]dias=(\d+)/.exec(u) || [])[1]) || null;
     const poucas = dias !== null && dias <= 7;
-    return { ok: true, dias, desde: dias ? '2026-12-07T03:00:00.000Z' : null, ate: '2026-12-13T19:30:00.000Z', completo: true, lido_desde: null, pausa_min: 30, viagens: poucas ? VIAGENS_30.slice(0, 2) : VIAGENS_30, ignoradas: 0, vizinha: { id: 'good', nome: 'GOOD' } };
+    const vs = poucas ? VIAGENS_30.slice(0, 2) : VIAGENS_30;
+    /* (Codex #1297) as de cada empresa, como a rota manda: refeitas só com os bipes dela (aqui, sem viagem misturada: as próprias) */
+    return { ok: true, dias, desde: dias ? '2026-12-07T03:00:00.000Z' : null, ate: '2026-12-13T19:30:00.000Z', completo: true, lido_desde: null, pausa_min: 30, viagens: vs, ignoradas: 0,
+      por_empresa: { girassol: vs.filter((v) => !v.empresa), good: vs.filter((v) => v.empresa === 'good') }, vizinha: { id: 'good', nome: 'GOOD' } };
   }
   /* (13/12, 10d) o relógio da tela parado numa hora (`op.agora`, em ms): o 🧊 conta os dias até HOJE — o teste não pode depender do dia em que roda */
   const relogio = (ms) => class extends Date { constructor(...a) { if (a.length) super(...a); else super(ms); } static now() { return ms; } };
@@ -1531,6 +1534,23 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual(t.doS('sFiltro'), { rua: 'D' });
     await t.toque({ relEmpresa: 'girassol' });
     assert.deepStrictEqual([t.doS('sFiltro'), t.sNumeros()[0], emp(t)], [null, 'Saídas: 13', 'girassol']);
+  }
+  { /* (Codex #1297) 🚶 a viagem que MISTURA as duas empresas (o Caio, na mesma lista, bipou 2 da Girassol e 7 da GOOD): "só GOOD" mostra a
+       viagem REFEITA pelo servidor com os bipes da GOOD — filtrar as juntadas daria nenhuma (a juntada leva a empresa do 1º bipe) */
+    const MISTA = VIAGEM('Caio', 'L5', '2026-12-13T17:00:00.000Z', '2026-12-13T17:10:00.000Z', [['A-01', 2, 2], ['D-21', 1, 7]]);
+    const SO_G = VIAGEM('Caio', 'L5', '2026-12-13T17:00:00.000Z', '2026-12-13T17:01:00.000Z', [['A-01', 2, 2]]);
+    const SO_GD = VIAGEM('Caio', 'L5', '2026-12-13T17:10:00.000Z', '2026-12-13T17:10:00.000Z', [['D-21', 1, 7]], { empresa: 'good', empresa_nome: 'GOOD' });
+    const t = abrir({ outros: { galpao_relatorio_empresa: 'good' }, caminho: (u) => Object.assign(caminhoDe(u), { viagens: [MISTA], por_empresa: { girassol: [SO_G], good: [SO_GD] } }) }); await folga();
+    await t.toque({ rel: 'caminho' });
+    assert.deepStrictEqual(t.cNumeros().slice(0, 3), ['Viagens: 1', 'Bipes: 1', 'Unidades: 7'], 'só a GOOD: a viagem dela é a refeita pelo servidor, não a juntada filtrada');
+    await t.toque({ relEmpresa: 'girassol' });
+    assert.deepStrictEqual(t.cNumeros().slice(0, 3), ['Viagens: 1', 'Bipes: 2', 'Unidades: 2'], 'só a Girassol: sem os 7 da GOOD');
+    await t.toque({ relEmpresa: '-' });
+    assert.deepStrictEqual(t.cNumeros().slice(0, 3), ['Viagens: 1', 'Bipes: 3', 'Unidades: 9'], 'as duas: a viagem inteira');
+    /* sem as viagens de cada empresa na resposta: "só GOOD" não se sabe — nunca as juntadas filtradas */
+    const t2 = abrir({ outros: { galpao_relatorio_empresa: 'good' }, caminho: (u) => Object.assign(caminhoDe(u), { por_empresa: undefined }) }); await folga();
+    await t2.toque({ rel: 'caminho' });
+    assert.deepStrictEqual([t2.cNumeros(), /As viagens da GOOD não carregaram/.test(t2.el('cTabela').innerHTML)], [[], true], 'sem as viagens refeitas, a tela filtrou as juntadas');
   }
   { /* 🧊 só a GOOD: o parado dela (o GO-1); o LIVRE continua o do galpão (é espaço — a posição com o estoque da Girassol não está livre) */
     const t = abrirP({ outros: { galpao_relatorio_empresa: 'good' } }); await folga();

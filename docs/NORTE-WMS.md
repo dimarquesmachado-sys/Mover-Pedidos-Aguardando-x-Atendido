@@ -708,7 +708,9 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
       NÃO "livres" — a posição sem o estoque dela pode ter o da outra.
     · 🔥 O que mais sai: só as saídas dela. As listas e as saídas por dia (as barrinhas) são das duas juntas — a rota não separa —:
       com uma só, saem, e a nota diz por quê (número das duas não aparece como se fosse de uma).
-    · 🚶 O caminho: só as viagens dela (a pessoa escolhida que não tem viagem dela deixa de estar escolhida).
+    · 🚶 O caminho: só as viagens dela (a pessoa escolhida que não tem viagem dela deixa de estar escolhida) — refeitas pelo servidor só
+      com os bipes dela (Codex #1297: a mesma pessoa na mesma lista bipando produto das duas empresas é uma viagem só, que leva a
+      empresa do 1º bipe; filtrar essas viagens punha os bipes da outra na escolhida).
     · 🧊 Parado e espaço: o parado, o espalhado e a cobertura só dos produtos dela; o LIVRE continua o do galpão (é espaço: a posição
       com o estoque da outra não está livre).
     · A escolhida que não carregou (a outra empresa fora do ar) diz "O estoque contado da GOOD não carregou…" — não vira zero.

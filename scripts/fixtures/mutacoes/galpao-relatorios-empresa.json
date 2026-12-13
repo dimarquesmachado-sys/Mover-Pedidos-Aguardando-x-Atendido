@@ -242,8 +242,26 @@
   {
    "nome": "h11 o 🚶 com as viagens das duas",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "viagens: REL.daEmpresa(cResp.viagens, emp, CASA) }) : cResp;",
-   "para": "viagens: cResp.viagens }) : cResp;",
+   "de": "const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: viagensEmp || [] }) : cResp;",
+   "para": "const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: cResp.viagens }) : cResp;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h11b o 🚶 filtra as viagens juntadas (Codex #1297)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: viagensEmp || [] }) : cResp;",
+   "para": "const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: REL.daEmpresa(cResp.viagens, emp, CASA) }) : cResp;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h11c sem as viagens de cada empresa, o 🚶 mostra nenhuma",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "cResp.vizinha.erro) || !viagensEmp);",
+   "para": "cResp.vizinha.erro));",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
