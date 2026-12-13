@@ -1,0 +1,20 @@
+{
+ "origem": "13/12 — 📊 Relatórios do WMS, 📦 Estoque: sem o estoque contado da outra empresa do galpão, as posições não dizem \"livres\" (anotado no #1291)",
+ "testes": [
+  "scripts/teste-galpao-relatorios-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 sem o estoque da outra empresa, o 📦 conta livres",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "const soDe = nomeEmp || (faltaEstoque && CASA && CASA.nome ? String(CASA.nome) : '');",
+   "para": "const soDe = nomeEmp;"
+  },
+  {
+   "nome": "l2 o 📦 não usa a empresa das posições",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: soDe })",
+   "para": "REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: nomeEmp })"
+  }
+ ]
+}
