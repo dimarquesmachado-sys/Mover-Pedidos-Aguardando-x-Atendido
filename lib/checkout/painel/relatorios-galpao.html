@@ -32,6 +32,9 @@
   Endereços e do 📍 Mapeamento, inteiro na largura do quadro: o mapinha), com um botão por prédio e por rua — o mesmo tom, o mesmo
   número e o mesmo toque. "🗺️ planta | ☰ ruas" troca pelo mapa em fileiras de antes (a escolha fica no aparelho); o − + ⤢ e a pinça
   aumentam. As peças são de lib/checkout/painel/relatorio-planta-galpao; quem pinta é cada relatório (`pintaPlanta`).
+  (13/12) O 🚶 CAMINHO NA PLANTA: no 3º relatório o desenho leva as SETAS de uma rua pra outra — as 12 passagens mais feitas (mais
+  grossa e mais forte = mais vezes; o número no meio da seta é o botão dela), ou todas as de uma rua, quando se toca nela (ou num
+  prédio dela). "🗺️ planta | ▦ quadro" troca pelo quadro das passagens de antes.
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -162,6 +165,18 @@
   .pl-camada .pl-rua:focus-visible{border-color:#fff;outline:none}
   .pl-camada .pl-rua[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   .pl-camada .pl-rua[aria-pressed="mixed"]{border-style:dashed;border-color:var(--girassol);color:var(--girassol)}
+  /* (13/12) o 🚶 na planta: as setas de uma rua pra outra (um <svg> por cima dos prédios, sem toque: o toque é do número no meio da
+     seta e do que está embaixo) — o tom do quanto; a passagem escolhida, branca. Os prédios da rua escolhida ficam acesos, de leve */
+  .pl-setas{position:absolute;left:0;top:0;z-index:2;overflow:visible;pointer-events:none}
+  .pl-setas .q1{color:rgba(255,128,48,.5)} .pl-setas .q2{color:rgba(255,128,48,.62)} .pl-setas .q3{color:rgba(255,128,48,.75)} .pl-setas .q4{color:rgba(255,128,48,.88)} .pl-setas .q5{color:#ff8030}
+  .pl-setas .marcada{color:#fff}
+  .pl-camada .pl-seta{z-index:5;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:700;border-radius:calc(7px / var(--k));background:#ff8030;border-color:#0b1020;color:#1a1406}
+  .pl-camada .pl-seta.q1,.pl-camada .pl-seta.q2{background:#8a5a3c;color:#fff} .pl-camada .pl-seta.q3{background:#c46a2c;color:#fff}
+  .pl-camada .pl-seta[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1a1406}
+  .pl-camada .pl-seta:focus-visible{border-color:#fff;outline:none}
+  .pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}
+  @media (hover:hover){ .pl-camada .pl-seta:hover{border-color:#fff} }
+  .cl-legenda #cLegendaTexto{white-space:normal;flex:1 1 100%}   /* (a legenda do desenho é uma frase: quebra a linha, não vaza a tela) */
   .pl-zoom{position:absolute;right:5px;bottom:5px;z-index:6;display:flex;flex-direction:column;gap:3px}
   .pl-zoom button{width:26px;height:24px;padding:0;font-size:14px;line-height:1;font-weight:700;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
   .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
@@ -344,9 +359,10 @@
     <section class="carta sel" aria-label="Por onde anda">
       <div class="tit"><h2>🚶 Por onde anda</h2><small>toque pra ver só as viagens dali</small></div>
       <div class="cl-teclas" id="cPeriodos"></div>
-      <div class="cl-teclas" id="cPessoas"></div>
+      <div class="cl-linha"><div class="cl-teclas" id="cPessoas"></div><div class="rl-modo" id="cModo" role="group" aria-label="Como ver o mapa"></div></div>
+      <div id="cPlanta"></div>
       <div id="cMatriz"></div>
-      <div class="cl-legenda" id="cLegenda" hidden><span>a linha é de onde saiu · a coluna, pra onde foi</span><span class="cl-escala"><span>menos</span><i class="cl-p q1"></i><i class="cl-p q2"></i><i class="cl-p q3"></i><i class="cl-p q4"></i><i class="cl-p q5"></i><span>mais vezes</span></span></div>
+      <div class="cl-legenda" id="cLegenda" hidden><span id="cLegendaTexto">a linha é de onde saiu · a coluna, pra onde foi</span><span class="cl-escala"><span>menos</span><i class="cl-p q1"></i><i class="cl-p q2"></i><i class="cl-p q3"></i><i class="cl-p q4"></i><i class="cl-p q5"></i><span>mais vezes</span></span></div>
       <button type="button" class="rl-pe sempre" id="cPe" data-acao="c-ver" title="Ver o resultado" hidden><span id="cPeTexto"></span><b>ver ▸</b></button>
     </section>
 
@@ -522,7 +538,7 @@ document.addEventListener('click', (ev) => {
   if (d.acao === 'atualizar') { carregar(); return; }
   if (d.acao === 'planilha') { baixarPlanilha(); return; }
   if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-  if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); return; }
+  if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); return; }
   if (d.acao === 'pl-mais' || d.acao === 'pl-menos' || d.acao === 'pl-inteira') { zoomPlanta(d.acao.slice(3)); return; }
   if (d.rel) { abrir(d.rel); return; }
   /* (as teclas do período têm o mesmo nome nos dois relatórios de saída: vale o que está aberto) */
@@ -749,8 +765,13 @@ function desenharCaminho(){
   cRel = temPlanta && cResp ? CAM.montar(ruas, cResp, { casa: CASA, quem: cQuem, onde: cOnde }) : null;
   if (cRel) cQuem = cRel.filtro.quem;   /* (a pessoa que não está neste período deixa de estar escolhida — não volta sozinha num outro) */
   $('cPessoas').innerHTML = cRel ? CAM.pessoasHtml(cRel) : '';
-  $('cMatriz').innerHTML = cRel ? CAM.matrizHtml(cRel) : '';
-  $('cLegenda').hidden = !cRel;
+  /* o mapa das passagens: as setas em cima da planta do galpão, ou o quadro (de → pra) de antes — um dos dois */
+  const naPl = modoMapa === 'planta';
+  const pintaC = naPl ? CAM.pintaPlanta(ruas, cRel, PL.ruasDoDesenho(GEO)) : null;   /* (sem relatório: nada a pintar) */
+  $('cModo').innerHTML = cRel ? PL.modosHtml(modoMapa, PL.QUADRO) : '';
+  $('cMatriz').innerHTML = naPl ? '' : CAM.matrizHtml(cRel);
+  if (aberto === 'caminho') porPlanta('cPlanta', pintaC);
+  $('cLegenda').hidden = !cRel; $('cLegendaTexto').textContent = pintaC ? CAM.legendaPlanta(pintaC) : CAM.LEGENDA_QUADRO;
   const so = cRel ? CAM.filtroTexto(cRel.filtro) : '';
   $('cTitulo').textContent = '🚶 O caminho' + (cResp ? ' — ' + CAM.periodoTexto(cResp) : '') + (so ? ' · só ' + so : '');
   $('cLido').textContent = cRel && cLido ? 'lido às ' + cLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
