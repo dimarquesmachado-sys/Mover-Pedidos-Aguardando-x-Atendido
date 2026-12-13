@@ -119,7 +119,18 @@ const sep = (hora, quem, lista, endereco, qtd, extra) => Object.assign({ id: 'x'
     assert.deepStrictEqual(x.corpo, { ok: true, dias: 7, desde: '2026-12-07T03:00:00.000Z', ate: '2026-12-13T14:30:00.000Z', completo: true, lido_desde: null, pausa_min: 30,
       viagens: [{ quem: 'lu', lista: 'L2', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:03:00.000Z', bipes: 2, unidades: 4, paradas: [['D-01', 1, 3], ['A-01', 1, 1]] },
         { quem: 'bia', lista: '', inicio: '2026-12-13T12:01:00.000Z', fim: '2026-12-13T12:01:00.000Z', bipes: 1, unidades: 7, paradas: [['D-21', 1, 7]], empresa: 'good', empresa_nome: 'GOOD' }],
-      ignoradas: 0, vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira');
+      ignoradas: 0,
+      por_empresa: { girassol: [{ quem: 'lu', lista: 'L2', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:03:00.000Z', bipes: 2, unidades: 4, paradas: [['D-01', 1, 3], ['A-01', 1, 1]] }],
+        good: [{ quem: 'bia', lista: '', inicio: '2026-12-13T12:01:00.000Z', fim: '2026-12-13T12:01:00.000Z', bipes: 1, unidades: 7, paradas: [['D-21', 1, 7]], empresa: 'good', empresa_nome: 'GOOD' }] },
+      vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira');
+    /* (13/12, Codex #1297) a MESMA pessoa na MESMA lista bipando produto das duas empresas: a viagem das duas juntas é uma (a empresa do 1º
+       bipe); a de cada empresa é refeita SÓ com os bipes dela — 2 da Girassol e 7 da GOOD não viram 9 "só Girassol" */
+    { const misto = leitor(DELA.concat([sep('12:02', 'lu', 'L2', 'B-01-01-01', 7)]));
+      const y = await chamar(criarRota({ lancamentosDesde: meu, vizinha: () => ({ id: 'good', nome: 'GOOD', local: { lancamentosDesde: misto } }) }), 'GET', '/galpao-relatorios-caminho?dias=7', 'chefe');
+      const resumo = (vs) => vs.map((v) => [v.quem, v.lista, v.bipes, v.unidades, v.paradas.map((p) => p[0]).join(' '), v.empresa || '']);
+      assert.deepStrictEqual([resumo(y.corpo.viagens), resumo(y.corpo.por_empresa.girassol), resumo(y.corpo.por_empresa.good)],
+        [[['lu', 'L2', 3, 11, 'D-01 B-01 A-01', ''], ['bia', '', 1, 7, 'D-21', 'good']], [['lu', 'L2', 2, 4, 'D-01 A-01', '']], [['bia', '', 1, 7, 'D-21', 'good'], ['lu', 'L2', 1, 7, 'B-01', 'good']]],
+        'as viagens de cada empresa não são as juntadas filtradas'); }
     /* sem os dias: desde o começo (a viagem de 06/12 entra) */
     x = await chamar(h, 'GET', '/galpao-relatorios-caminho', 'chefe');
     assert.deepStrictEqual([x.corpo.dias, x.corpo.desde, x.corpo.viagens.map((v) => v.quem + ' ' + v.lista + ' ' + v.inicio.slice(8, 10)), meu.pedidos[meu.pedidos.length - 1].desde], [null, null, ['lu L1 06', 'lu L2 13', 'bia  13'], null]);

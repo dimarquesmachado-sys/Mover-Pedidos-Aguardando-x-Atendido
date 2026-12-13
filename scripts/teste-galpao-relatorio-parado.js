@@ -166,6 +166,15 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.deepStrictEqual([R.quebrasDe(nada), (R.pintasHtml('parado', nada).match(/ disabled /g) || []).length, /aria-pressed="true"/.test(R.pintasHtml('parado', nada)), R.pintaPlanta(ruas, nada, 'parado').predio('A-01'), R.pintaPlanta(ruas, nada, 'livres').predio('A-01').tom],
     [['espalhados', 'cobertura'], 2, false, { tom: 0, valor: '', titulo: 'A-01: 10 posições', marcado: false }, 0]);
   assert.deepStrictEqual([R.pintaNaTela(nada, 'parado'), R.pintaNaTela(nada, 'livres')], ['parado', 'livres'], 'sem saber nenhum dos dois, fica a escolha (não troca por outro que também não se sabe)');
+  /* (13/12) UMA EMPRESA ("deixa eu escolher girassol, good uma d cada vez"): o parado, o espalhado e a cobertura só dos produtos dela
+     (o KJ-1 da outra é outro produto), a área de defeito só o dela; o LIVRE continua o do galpão (a posição com o estoque da outra não
+     está livre); o mapa do parado também só dela */
+  { const g = M({ empresa: 'good' }), z = M({ empresa: 'girassol' });
+    assert.deepStrictEqual([g.parados.map((r) => r.sku + ':' + r.empresa), g.espalhados, g.cobertura.map((r) => r.sku + ':' + r.empresa), g.total.produtos, g.total.livres, g.total.defeito, g.porPredio['A-01'].parado, g.porPredio['C-01'].parado, g.livres.length],
+      [['GO-1:good'], [], ['KJ-1:good'], 2, 855, { unidades: 0, posicoes: 0 }, 0, 40, 855]);
+    assert.deepStrictEqual([z.parados.map((r) => r.sku), z.espalhados.map((r) => r.sku), z.total.produtos, z.total.livres, z.total.defeito, z.total.valorParado],
+      [['FP-7', 'GD-9', 'LX-2'], ['AC-3', 'KJ-1'], 5, 855, { unidades: 6, posicoes: 1 }, 44]);
+    assert.deepStrictEqual(M({ empresa: '' }).total, M({}).total, "'' é as duas"); }
   /* a janela mais curta que o registro (a rota mandou os últimos 5 dias): o ritmo é o dela */
   assert.deepStrictEqual(M({}, null, Object.assign({}, JANELA, { desde: '2026-12-16T03:00:00.000Z' })).janela, { dias: 5, de: '2026-12-16' });
   /* a saída com a data de amanhã (o relógio adiantado) conta como de hoje: parado há 0 dia, não "−1" */

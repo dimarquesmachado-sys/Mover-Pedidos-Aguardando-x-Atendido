@@ -422,8 +422,8 @@
   {
    "nome": "h10 o detalhe sem a empresa da tela",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "REL.predioDetalhe(ruas, indice, predioAberto, { casa: CASA })",
-   "para": "REL.predioDetalhe(ruas, indice, predioAberto, {})",
+   "de": "REL.predioDetalhe(ruas, ix, predioAberto, { casa: CASA })",
+   "para": "REL.predioDetalhe(ruas, ix, predioAberto, {})",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
