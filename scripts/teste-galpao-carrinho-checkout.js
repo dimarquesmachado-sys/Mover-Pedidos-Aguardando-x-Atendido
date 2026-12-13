@@ -6,12 +6,18 @@
         não lê diz que não leu
      B  a rota (/separar-caixas-do-pedido)
      C  o painel (lib/checkout/painel/painel-carrinho-caixa.js, executado): sem o WMS não pergunta; pergunta pelo pedido aberto e mostra
-        no alto dele; o pedido trocado enquanto ela respondia não recebe a caixa do outro; sem caixa ou sem resposta, nada muda; o selo
+        no alto dele; o pedido trocado enquanto ela respondia não recebe a caixa do outro; sem caixa, nada muda; a consulta que falha
+        avisa (13/12 — o bloco F); o selo
      E  (11/12, item 4 parte B) O BIPE DA CAIXA: a peça (pedidosDaCaixa: o pedido posto na caixa e não liberado), a rota
         (/separar-pedido-da-caixa), o painel (o produto antes da caixa, recusado; a caixa errada, recusada, dizendo a dele; a certa ✅;
         a liberada e a sem peça não pedem o bipe; a caixa bipada na busca abre o pedido dela, da fila deste checkout) e a ligação
      D  a ligação no painel: o trecho entra no painel das empresas com o prefixo de cada uma; o selecionar pergunta depois de abrir o
-        pedido; o alto do pedido redesenha o selo; o modelo abaixo do teto de ~3.000 linhas */
+        pedido; o alto do pedido redesenha o selo; o modelo abaixo do teto de ~3.000 linhas
+     F  (13/12 — Codex, revisão de 13/12, item 2.5: "uma falha inicial na consulta da caixa também permite seguir pela conferência
+        tradicional sem aviso. Avisar o operador e exigir nova conferência nos pedidos que exigem CAR") A CONSULTA QUE FALHA não é "sem
+        caixa": o alto do pedido avisa; o bipe seguinte pergunta de novo antes de valer; a que voltou a responder passa a pedir a caixa
+        (o pedido aberto antes da recuperação); a que continua falhando não prende o checkout (pergunta de novo a cada 30 s); quem já
+        sabia as caixas continua com elas; o aviso não vai pro pedido errado */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -102,14 +108,81 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
   { let solta; const R = rodar({ resp: { ok: true, caixas: [cx1] }, espera: new Promise((r2) => { solta = r2; }) });
     const a = R.abrir('101'); R.ctx.pedidoAtual = { bling_id: '999' }; solta(); await a.feito;
     assert.deepStrictEqual([R.el.innerHTML, a.p._caixas.length, vm.runInContext('htmlCaixaDoCarrinho(pedidoAtual)', R.ctx)], ['', 1, ''], 'o selo fica com o pedido dele'); }
-  /* sem caixa, a resposta de erro, sem resposta: nada muda */
-  for (const o of [{ resp: { ok: true, caixas: [] } }, { resp: { ok: false, erro: 'x', caixas: [cx1] } }, { resp: null }, { semRede: true }]) {   /* (a de erro, mesmo com caixas: não vale) */
+  /* sem caixa (a resposta válida, vazia): nada muda — e nenhum aviso */
+  { const R = rodar({ resp: { ok: true, caixas: [] } }); const a = R.abrir('101'); await a.feito;
+    assert.deepStrictEqual([R.el.innerHTML, '_caixas' in a.p, a.p._caixasFalhas, R.avisos], ['', false, 0, []]); }
+  /* (13/12 — item 2.5) a consulta que FALHOU (a resposta de erro — mesmo com caixas: não vale —, a sem resposta, a sem a lista, sem rede)
+     NÃO é "sem caixa": o alto do pedido avisa, e o pedido fica marcado pra perguntar de novo no bipe (o bloco F) */
+  const AVISO_FALHA = '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border:1px solid #f59e0b;border-radius:8px;background:#2a1f0a;color:#fbbf24;font-weight:700;white-space:nowrap" ' +
+    'title="a consulta da caixa do carrinho deste pedido falhou — o sistema pergunta de novo no bipe">⚠️ caixa do carrinho não conferida</span>';
+  const TOAST_FALHA = '⚠️ não consegui conferir se este pedido está numa caixa do 🛒 carrinho — o próximo bipe confere de novo';
+  const TOAST_FALHA2 = '⚠️ a consulta da caixa do 🛒 carrinho continua falhando — o bipe segue: confira a caixa pela etiqueta (tento de novo daqui a pouco)';
+  for (const o of [{ resp: { ok: false, erro: 'x', caixas: [cx1] } }, { resp: null }, { resp: { ok: true } }, { semRede: true }]) {
     const R = rodar(o); const a = R.abrir('101'); await a.feito;
-    assert.deepStrictEqual([R.el.innerHTML, '_caixas' in a.p], ['', false], JSON.stringify(o));
+    assert.deepStrictEqual([R.el.innerHTML, '_caixas' in a.p, a.p._caixasFalhas, R.avisos, R.sons], [AVISO_FALHA, false, 1, [TOAST_FALHA], []], JSON.stringify(o));
+    assert.strictEqual(vm.runInContext('htmlCaixaDoCarrinho(pedidoAtual)', R.ctx), AVISO_FALHA, 'o redesenho do pedido mantém o aviso');
   }
   /* o que vem do servidor entra escapado */
   { const R = rodar({ resp: { ok: true, caixas: [Object.assign({}, cx1, { carrinho: '<b>' })] } }); await R.abrir('101').feito;
     assert.ok(R.el.innerHTML.includes('carrinho &lt;b&gt;') && !R.el.innerHTML.includes('<b>'), R.el.innerHTML); }
+
+  /* ═══ F — (13/12 — Codex, revisão de 13/12, item 2.5) A CONSULTA DA CAIXA QUE FALHA ═══ */
+  { const passa = async () => { for (let k = 0; k < 3; k++) await new Promise((ok2) => setImmediate(ok2)); };
+    const PRODUTO = '7891234567890', DE_NOVO = '⏳ a consulta da caixa do carrinho deste pedido tinha falhado — conferindo de novo, bipe em um instante';
+    /* abriu o pedido com a consulta falhando (as listas de separação não leram); ela continua falhando; depois volta — com a caixa */
+    { let modo = 'falha';
+      const R = rodar({ resp: () => (modo === 'falha' ? { ok: false, erro: 'não consegui ler as listas de separação' } : { ok: true, caixas: [cx1] }) });
+      const a = R.abrir('101'); await a.feito;
+      const bipe = (c) => vm.runInContext('caixaNoBipe(' + JSON.stringify(c) + ')', R.ctx);
+      assert.deepStrictEqual([R.el.innerHTML, R.avisos, R.pedidos.length], [AVISO_FALHA, [TOAST_FALHA], 1], 'abriu com a consulta falhando: o alto do pedido avisa');
+      /* o 1º bipe não vale: pergunta de novo (o produto não passa antes de saber da caixa) */
+      assert.deepStrictEqual([bipe(PRODUTO), R.sons.slice(-1)[0], R.avisos.slice(-1)[0], R.pedidos.length], [true, false, DE_NOVO, 2], 'o bipe pergunta de novo');
+      assert.deepStrictEqual([bipe(PRODUTO), R.avisos.slice(-1)[0], R.pedidos.length], [true, '⏳ conferindo a caixa do carrinho deste pedido — bipe de novo em um instante', 2], 'enquanto ela não volta, o bipe espera');
+      await passa();
+      /* falhou de novo: avisa de novo — e o bipe seguinte SEGUE, sem perguntar (a consulta que não responde não prende o checkout) */
+      assert.deepStrictEqual([a.p._caixasFalhas, R.avisos.slice(-1)[0], bipe(PRODUTO), R.pedidos.length, R.el.innerHTML], [2, TOAST_FALHA2, false, 2, AVISO_FALHA], 'a 2ª falha: diz que continua falhando, e o bipe segue, com o aviso no alto');
+      vm.runInContext('pedidoAtual._caixasFalhouEm -= 29000', R.ctx);
+      assert.deepStrictEqual([bipe(PRODUTO), R.pedidos.length], [false, 2], 'antes dos 30 s: ainda não pergunta');
+      /* 30 s depois da última falha, o bipe pergunta de novo — e a consulta VOLTOU: o pedido aberto antes da recuperação passa a pedir a caixa */
+      modo = 'caixa'; vm.runInContext('pedidoAtual._caixasFalhouEm -= 2000', R.ctx);
+      assert.deepStrictEqual([bipe(PRODUTO), R.avisos.slice(-1)[0], R.pedidos.length], [true, DE_NOVO, 3], '30 s depois: pergunta de novo');
+      await passa();
+      assert.deepStrictEqual([a.p._caixasFalhas, R.el.innerHTML.includes('🛒 caixa 02 · carrinho 1 · bipe a caixa'), R.el.innerHTML.includes('não conferida'), bipe(PRODUTO), R.avisos.slice(-1)[0]],
+        [0, true, false, true, '🛒 bipe antes a caixa 02 do carrinho 1 (a caixa do carrinho com as peças deste pedido)'], 'a consulta voltou: o aviso sai, o selo da caixa entra e o produto espera a caixa');
+      assert.deepStrictEqual([bipe('CAR-1-02'), bipe(PRODUTO), R.pedidos.length], [true, false, 3], 'a caixa certa, e o produto segue — sem perguntar mais'); }
+    /* a consulta volta dizendo "nenhuma caixa": o aviso sai e o produto segue (o pedido não é de carrinho) */
+    { let modo = 'falha';
+      const R = rodar({ resp: () => (modo === 'falha' ? null : { ok: true, caixas: [] }) });
+      const a = R.abrir('101'); await a.feito;
+      modo = 'vazio';
+      assert.strictEqual(vm.runInContext('caixaNoBipe("' + PRODUTO + '")', R.ctx), true);
+      await passa();
+      assert.deepStrictEqual([R.el.innerHTML, '_caixas' in a.p, a.p._caixasFalhas, vm.runInContext('caixaNoBipe("' + PRODUTO + '")', R.ctx), R.pedidos.length], ['', false, 0, false, 2], 'sem caixa: o aviso sai e o bipe segue'); }
+    /* a caixa bipada com a consulta falhada também pergunta de novo antes de dizer que "não é deste pedido" */
+    { let modo = 'falha';
+      const R = rodar({ resp: () => (modo === 'falha' ? null : { ok: true, caixas: [cx1] }) });
+      await R.abrir('101').feito;
+      modo = 'caixa';
+      assert.deepStrictEqual([vm.runInContext('caixaNoBipe("CAR-1-02")', R.ctx), R.avisos.slice(-1)[0]], [true, DE_NOVO]);
+      await passa();
+      assert.deepStrictEqual([vm.runInContext('caixaNoBipe("CAR-1-02")', R.ctx), R.avisos.slice(-1)[0]], [true, '✅ caixa 02 do carrinho 1 conferida — bipe os produtos']); }
+    /* quem JÁ SABIA as caixas (a reconferida da lista que ainda separa, que falha): continua com as que tinha — sem o aviso de falha */
+    { let vez = 0; const ab1 = Object.assign({}, cx1, { caixa: 'CAR-1-01', aberta: true, postos: 1 });
+      const R = rodar({ resp: () => (++vez === 1 ? { ok: true, caixas: [ab1] } : { ok: false, erro: 'x' }) });
+      const a = R.abrir('101'); await a.feito;
+      vm.runInContext('pedidoAtual._caixasEm -= 6000', R.ctx);
+      assert.strictEqual(vm.runInContext('caixaNoBipe("CAR-1-02")', R.ctx), true, 'reconfere (a lista ainda separa)');
+      await passa();
+      assert.deepStrictEqual([a.p._caixasFalhas, a.p._caixas.map((c) => c.caixa), R.el.innerHTML.includes('não conferida'), R.avisos.indexOf(TOAST_FALHA), vm.runInContext('caixaNoBipe("' + PRODUTO + '")', R.ctx), R.avisos.slice(-1)[0]],
+        [0, ['CAR-1-01'], false, -1, true, '🛒 bipe antes a caixa 01 do carrinho 1 (a caixa do carrinho com as peças deste pedido)'], 'a reconferida que falhou: valem as caixas que ele já sabia'); }
+    /* outro pedido aberto enquanto a consulta falhava: o pedido dela fica marcado, mas o aviso não vai pra tela do outro */
+    { let solta; const R = rodar({ semRede: true, espera: new Promise((r2) => { solta = r2; }) });
+      const a = R.abrir('101'); R.ctx.pedidoAtual = { bling_id: '999' }; solta(); await a.feito;
+      assert.deepStrictEqual([R.el.innerHTML, R.avisos, a.p._caixasFalhas, vm.runInContext('htmlCaixaDoCarrinho(pedidoAtual)', R.ctx), vm.runInContext('caixaNoBipe("' + PRODUTO + '")', R.ctx)], ['', [], 1, '', false],
+        'o aviso fica com o pedido dele; o outro pedido segue como estava'); }
+    /* sem o WMS: nada disso existe */
+    { const R = rodar({ wms: false, semRede: true }); const a = R.abrir('101'); await a.feito;
+      assert.deepStrictEqual([R.el.innerHTML, R.avisos, a.p._caixasFalhas, R.pedidos], ['', [], undefined, []]); } }
 
   /* ═══ D — a ligação no painel ═══ */
   { const PG = require('../lib/checkout/painel/painel-galpao');
@@ -169,9 +242,10 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     assert.deepStrictEqual([bipe('7891234567890'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, false, '⏳ conferindo a caixa do carrinho deste pedido — bipe de novo em um instante'], 'pergunta pendente: o produto espera');
     await a.feito;
     assert.deepStrictEqual([bipe('7891234567890'), R.avisos.slice(-1)[0].startsWith('🛒 bipe antes')], [true, true], 'voltou: pede a caixa');
+    /* (13/12 — item 2.5) a pergunta FALHOU: o bipe seguinte não passa direto — pergunta de novo (o bloco F) */
     const F = rodar({ semRede: true }), b = F.abrir('101');
     await b.feito;
-    assert.strictEqual(vm.runInContext('caixaNoBipe("7891234567890")', F.ctx), false, 'a pergunta falhou: o checkout segue como sempre'); }
+    assert.deepStrictEqual([vm.runInContext('caixaNoBipe("7891234567890")', F.ctx), F.pedidos.length], [true, 2], 'a pergunta falhou: o bipe pergunta de novo antes de valer'); }
   /* (#1251) a pergunta que NÃO volta: no prazo ela desiste (o pedido não fica preso no "conferindo") — sem resposta, segue como sempre */
   { let disparar = null, prazo = 0, abortou = false;
     const R = rodar({ resp: { ok: true, caixas: [cx1] }, espera: new Promise(() => {}) });
@@ -181,7 +255,14 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     const a = R.abrir('101');
     assert.deepStrictEqual([prazo, vm.runInContext('caixaNoBipe("7891234567890")', R.ctx)], [8000, true], 'esperando: o produto espera (8 s no máximo)');
     disparar(); for (let k = 0; k < 3; k++) await new Promise((ok) => setImmediate(ok));   /* (sem esperar o a.feito: a pergunta que não desiste nunca voltaria) */
-    assert.deepStrictEqual([abortou, vm.runInContext('caixaNoBipe("7891234567890")', R.ctx), R.el.innerHTML], [true, false, ''], 'o prazo passou: desistiu, e o checkout segue como sempre'); }
+    /* (13/12 — item 2.5) o prazo passou: desistiu — e isso é uma consulta que FALHOU: o alto do pedido avisa e o bipe pergunta de novo, UMA vez;
+       a que de novo não volta desiste no prazo, e aí o checkout segue (o pedido não fica preso no "conferindo") */
+    assert.deepStrictEqual([abortou, R.el.innerHTML, R.avisos.slice(-1)[0]], [true, AVISO_FALHA, TOAST_FALHA], 'o prazo passou: desistiu, e avisou');
+    disparar = null;
+    assert.deepStrictEqual([vm.runInContext('caixaNoBipe("7891234567890")', R.ctx), typeof disparar, R.pedidos.length, vm.runInContext('caixaNoBipe("7891234567890")', R.ctx), R.avisos.slice(-1)[0]],
+      [true, 'function', 2, true, '⏳ conferindo a caixa do carrinho deste pedido — bipe de novo em um instante'], 'o bipe pergunta de novo (e espera a resposta)');
+    disparar(); for (let k = 0; k < 3; k++) await new Promise((ok) => setImmediate(ok));
+    assert.deepStrictEqual([R.avisos.slice(-1)[0], vm.runInContext('caixaNoBipe("7891234567890")', R.ctx), R.pedidos.length, R.el.innerHTML], [TOAST_FALHA2, false, 2, AVISO_FALHA], 'de novo sem voltar: o checkout segue, com o aviso no alto do pedido'); }
   /* duas caixas com peça: as duas pedem o bipe */
   { const R = rodar({ resp: { ok: true, caixas: [cx1, Object.assign({}, cx1, { caixa: 'CAR-2-01', carrinho: 2, postos: 1 })] } });
     await R.abrir('101').feito;
@@ -249,5 +330,5 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     assert.ok(modelo.includes('id="busca" placeholder="🔎 buscar: nº pedido, NF, cliente…" oninput="onBusca(this.value)" onkeydown="if(event.key===\'Enter\'&&caixaCod(this.value)&&WMS_LIGADO){event.preventDefault();caixaNoBusca(this);}"'), 'a busca da lista: a caixa bipada abre o pedido'); }
 
   _fim = true;
-  console.log('ok — a caixa do 🛒 carrinho no checkout: as caixas do pedido (a mais nova primeiro, as postas, a que ainda separa; a cancelada e a sem carrinho não), a rota, o painel (pergunta pelo pedido aberto e mostra no alto; sem WMS, sem caixa ou sem resposta, nada muda) e a ligação nas três empresas; (item 4 parte B) o bipe da caixa antes dos produtos (a errada recusada, a certa ✅) e a caixa bipada na busca abrindo o pedido dela');
+  console.log('ok — a caixa do 🛒 carrinho no checkout: as caixas do pedido (a mais nova primeiro, as postas, a que ainda separa; a cancelada e a sem carrinho não), a rota, o painel (pergunta pelo pedido aberto e mostra no alto; sem WMS ou sem caixa, nada muda; a consulta que FALHA avisa no alto do pedido e o bipe pergunta de novo — sem prender o checkout) e a ligação nas três empresas; (item 4 parte B) o bipe da caixa antes dos produtos (a errada recusada, a certa ✅) e a caixa bipada na busca abrindo o pedido dela');
 })().catch((er) => { console.error(er); process.exit(1); });

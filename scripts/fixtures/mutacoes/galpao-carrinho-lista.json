@@ -87,8 +87,8 @@
   {
    "nome": "l14 carrinhosEmUso responde vazio",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "return { ok: true, em_uso: carrinhosDe(lr.d), presas: caixasPresas(lr.d, pend) };",
-   "para": "return { ok: true, em_uso: {}, presas: caixasPresas(lr.d, pend) };"
+   "de": "return Object.assign({ ok: true, em_uso: carrinhosDe(lr.d), presas }, pv.falhou",
+   "para": "return Object.assign({ ok: true, em_uso: {}, presas }, pv.falhou"
   },
   {
    "nome": "r1 o carrinho em uso na vizinha entra",
@@ -129,8 +129,8 @@
   {
    "nome": "r7 a tela não avisa da vizinha que não respondeu",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      v.ok ? {} : { aviso:",
-   "para": "      true ? {} : { aviso:"
+   "de": "      if (!v.ok) avisos.push('não deu pra conferir os carrinhos da '",
+   "para": "      if (false) avisos.push('não deu pra conferir os carrinhos da '"
   },
   {
    "nome": "r8 a tela não vê o em uso daqui",

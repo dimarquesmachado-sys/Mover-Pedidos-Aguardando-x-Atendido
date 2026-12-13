@@ -158,8 +158,8 @@
   {
    "nome": "s18 sem carrinho livre: a mensagem genérica",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!livres.length) return { ok: false, vazio: true, esperam,",
-   "para": "    if (false) return { ok: false, vazio: true, esperam,"
+   "de": "    if (!livres.length) return Object.assign({ ok: false, vazio: true, esperam },",
+   "para": "    if (false) return Object.assign({ ok: false, vazio: true, esperam },"
   },
   {
    "nome": "s19 o pedido duas vezes passa",

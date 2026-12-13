@@ -131,8 +131,12 @@ const env = (p) => p + '-' + String(++n).padStart(6, '0');
     assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), ['CAR-3-01>106'], 'sumiu sem checkout: segue travada');
     assert.deepStrictEqual(trav(ok(s.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'sem a lista dos finalizados: só a fila (como antes)');
     /* (o finalizado solta — e de vez: o bloco do acerto, abaixo, com o pedido reaberto) */
+    /* (13/12 — Codex, revisão de 13/12, item 2.5) a lista dos finalizados que NÃO LEU não é "ninguém finalizou" nem "sem lista": a caixa com
+       peça continua travada e a resposta diz que faltou a prova (antes: valia só a fila, e a caixa do cancelado soltava — o caso inteiro
+       em scripts/teste-galpao-carrinho-sem-prova.js) */
     fin = null;
-    assert.deepStrictEqual(trav(ok(s2.carrinhosEmUso({ pendentes: semFila })).presas[3]), [], 'a lista dos finalizados que não leu: só a fila');
+    r = ok(s2.carrinhosEmUso({ pendentes: semFila }));
+    assert.deepStrictEqual([trav(r.presas[3]), r.sem_prova], [['CAR-3-01>106'], true], 'a lista dos finalizados que não leu: segue travada, e a resposta diz');
     fin = new Set();
     /* (3º acerto) o 🔓 solta só o que a pessoa viu: o pedido trocado na caixa depois da confirmação continua travado */
     r = s2.liberarCaixas({ numero: 3, confirmadas: [], pendentes: semFila, quem: 'bia', agora: agora() });
