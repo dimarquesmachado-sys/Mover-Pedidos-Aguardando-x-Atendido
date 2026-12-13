@@ -1394,8 +1394,8 @@
   {
    "nome": "h8 a planta sem prédio vira \"tudo livre\"",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "pRel = temPlanta && indice && pTudo && pJanela ?",
-   "para": "pRel = indice && pTudo && pJanela ?",
+   "de": "pRel = temPlanta && indice && pTudo && pJanela && !falta ?",
+   "para": "pRel = indice && pTudo && pJanela && !falta ?",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1826,8 +1826,8 @@
   {
    "nome": "h57 a falta do estoque da outra empresa não chega ao 🧊",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "{ casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, faltaEstoque })",
-   "para": "{ casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro })",
+   "de": "{ casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, faltaEstoque, empresa: emp })",
+   "para": "{ casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, empresa: emp })",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
