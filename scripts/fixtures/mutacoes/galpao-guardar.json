@@ -223,7 +223,7 @@
   {
    "nome": "q8 a área de defeito recebe",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "    if (def) return falha(409, { defeito: true,",
+   "de": "    if (def && !dev) return falha(409, { defeito: true,",
    "para": "    if (false) return falha(409, { defeito: true,"
   },
   {
@@ -541,7 +541,7 @@
   {
    "nome": "t2 a tentativa não fica guardada antes de ir",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  gravarPend(kp, { envio: g0.envio, pos: g0.pos, qtd: n });\n",
+   "de": "  gravarPend(kp, Object.assign({ envio: g0.envio, pos: g0.pos, qtd: n }, g0.defeito ? { defeito: true } : {}));\n",
    "para": ""
   },
   {
@@ -607,7 +607,7 @@
   {
    "nome": "t31 a tentativa de outra aba não muda o quadro",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });\n",
+   "de": "    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true });\n",
    "para": ""
   },
   {

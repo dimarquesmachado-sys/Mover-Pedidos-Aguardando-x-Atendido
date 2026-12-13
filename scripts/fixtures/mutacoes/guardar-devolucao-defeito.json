@@ -1,0 +1,237 @@
+{
+ "origem": "Revisão do Codex de 13/12, item 2.1 — a devolução que voltou com defeito vai pra área de defeito: a área de defeito recusava toda nota, e a peça devolvida com defeito só tinha a posição boa pra entrar (de onde a separação tira pra vender)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-galpao-guardar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 o CFOP com ponto não é lido",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "CFOP_DEVOLUCAO.test(String(cfop).replace(/\\D/g, ''))",
+   "para": "CFOP_DEVOLUCAO.test(String(cfop))"
+  },
+  {
+   "nome": "e2 todo item é devolução",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "function ehDevolucao(cfop) { return CFOP_DEVOLUCAO.test(",
+   "para": "function ehDevolucao(cfop) { return true || CFOP_DEVOLUCAO.test("
+  },
+  {
+   "nome": "e3 nenhum item é devolução",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "function ehDevolucao(cfop) { return CFOP_DEVOLUCAO.test(",
+   "para": "function ehDevolucao(cfop) { return false && CFOP_DEVOLUCAO.test("
+  },
+  {
+   "nome": "e4 só a devolução de dentro do estado (1xxx)",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const CFOP_DEVOLUCAO = /^[12](20",
+   "para": "const CFOP_DEVOLUCAO = /^[1](20"
+  },
+  {
+   "nome": "e5 o tipo da nota perde a devolução",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "  if (cs.some((c) => CFOP_DEVOLUCAO.test(c))) return 'devolucao';",
+   "para": "  if (false) return 'devolucao';"
+  },
+  {
+   "nome": "r1 a área de defeito recebe a devolução sem a confirmação",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (def && !comDefeito) return falha(409, { defeito: true,",
+   "para": "    if (false) return falha(409, { defeito: true,"
+  },
+  {
+   "nome": "r2 a confirmação aceita qualquer coisa parecida com sim",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "comDefeito = body.defeito === true;",
+   "para": "comDefeito = !!body.defeito;"
+  },
+  {
+   "nome": "r3 a peça dita com defeito entra em posição boa",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (!def && comDefeito) return falha(409,",
+   "para": "    if (false) return falha(409,"
+  },
+  {
+   "nome": "r4 a devolução pelo tipo da nota (a mista perde o item)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    const dev = ehDevolucao(it.cfop),",
+   "para": "    const dev = n.tipo === 'devolucao',"
+  },
+  {
+   "nome": "r5 todo item passa por devolução",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    const dev = ehDevolucao(it.cfop),",
+   "para": "    const dev = true,"
+  },
+  {
+   "nome": "r6 o item de devolução não vem marcado",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "          ehDevolucao(it.cfop) ? { devolucao: true } : {})) }));",
+   "para": "          false ? { devolucao: true } : {})) }));"
+  },
+  {
+   "nome": "r7 todo item vem marcado como devolução",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "          ehDevolucao(it.cfop) ? { devolucao: true } : {})) }));",
+   "para": "          true ? { devolucao: true } : {})) }));"
+  },
+  {
+   "nome": "r8 o guardado da área de defeito não vem marcado",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "(noDefeito(g.endereco) ? Object.assign({}, g, { defeito: true }) : g)",
+   "para": "(false ? Object.assign({}, g, { defeito: true }) : g)"
+  },
+  {
+   "nome": "r9 sem a planta, a marca de defeito no escuro",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      const noDefeito = (end) => { if (ep) return false; try {",
+   "para": "      const noDefeito = (end) => { try {"
+  },
+  {
+   "nome": "r10 a planta que estoura vira defeito",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "return ehDefeito(end) === true; } catch (e) { return false; } };",
+   "para": "return ehDefeito(end) === true; } catch (e) { return true; } };"
+  },
+  {
+   "nome": "h1 a lista não diz o que foi pra área de defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(x.defeito === true ? ' (defeito)' : '')",
+   "para": "(false ? ' (defeito)' : '')"
+  },
+  {
+   "nome": "h2 o quadro não sabe que o produto é de devolução",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "dev: it.devolucao === true, defeito: false,",
+   "para": "dev: false, defeito: false,"
+  },
+  {
+   "nome": "h3 todo produto é tratado como devolução",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "dev: it.devolucao === true, defeito: false,",
+   "para": "dev: true, defeito: false,"
+  },
+  {
+   "nome": "h4 a dica da devolução nunca aparece",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  $('guDica').hidden = !gu.dev;",
+   "para": "  $('guDica').hidden = true;"
+  },
+  {
+   "nome": "h5 a dica aparece em todo produto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  $('guDica').hidden = !gu.dev;",
+   "para": "  $('guDica').hidden = false;"
+  },
+  {
+   "nome": "h6 o bipe novo não desfaz a pergunta (o Sim velho vale)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  g0.perguntaDef = null; $('guPergunta').hidden = true;   /* (outro bipe",
+   "para": "  $('guPergunta').hidden = true;   /* (outro bipe"
+  },
+  {
+   "nome": "h7 o bipe novo deixa a pergunta velha na tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  g0.perguntaDef = null; $('guPergunta').hidden = true;   /* (outro bipe",
+   "para": "  g0.perguntaDef = null;   /* (outro bipe"
+  },
+  {
+   "nome": "h8 o Sim não leva a marca",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: true });",
+   "para": "Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: false });"
+  },
+  {
+   "nome": "h9 o Sim herda a quantidade digitada antes",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "defeito: true }); $('fGuQtd').value = ''; }",
+   "para": "defeito: true }); }"
+  },
+  {
+   "nome": "h10 o Não deixa a etiqueta no campo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  else $('fGuPos').value = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "h11 o Não não devolve o foco ao bipe",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!sim) $('fGuPos').focus();\n",
+   "para": ""
+  },
+  {
+   "nome": "h12 a pergunta esquece quantas já tem na posição",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "g0.perguntaDef = { pos: cod, ja: it ? it.qtd : null };",
+   "para": "g0.perguntaDef = { pos: cod, ja: null };"
+  },
+  {
+   "nome": "h13 o envio vai sem a marca",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (g0.defeito) corpo.defeito = true;",
+   "para": "  if (false) corpo.defeito = true;"
+  },
+  {
+   "nome": "h14 todo envio vai com a marca",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (g0.defeito) corpo.defeito = true;",
+   "para": "  if (true) corpo.defeito = true;"
+  },
+  {
+   "nome": "h15 a tentativa guardada perde a marca",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "qtd: n }, g0.defeito ? { defeito: true } : {}));",
+   "para": "qtd: n }, false ? { defeito: true } : {}));"
+  },
+  {
+   "nome": "h16 a tentativa lida perde a marca",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "x.defeito === true ? { defeito: true } : {}) : null;",
+   "para": "false ? { defeito: true } : {}) : null;"
+  },
+  {
+   "nome": "h17 a tentativa que volta não traz a marca",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true });",
+   "para": "mandado: pd.pos + '|' + pd.qtd, defeito: false });"
+  },
+  {
+   "nome": "h18 a posição boa herda a marca do Sim de antes",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "ja: it ? it.qtd : null, tirar: null, defeito: false });",
+   "para": "ja: it ? it.qtd : null, tirar: null });"
+  },
+  {
+   "nome": "h19 a posição não diz que é área de defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(gu.defeito ? ' · ⚠️ área de defeito' : '')",
+   "para": "(false ? ' · ⚠️ área de defeito' : '')"
+  },
+  {
+   "nome": "h20 o aviso não diz que foi pra área de defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(g0.defeito ? ' (área de defeito)' : '')",
+   "para": "(false ? ' (área de defeito)' : '')"
+  },
+  {
+   "nome": "h21 o botão Sim responde Não",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  else if (a === 'gu-defeito-sim') guDefeito(true);",
+   "para": "  else if (a === 'gu-defeito-sim') guDefeito(false);"
+  },
+  {
+   "nome": "h22 o botão Não responde Sim",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  else if (a === 'gu-defeito-nao') guDefeito(false);",
+   "para": "  else if (a === 'gu-defeito-nao') guDefeito(true);"
+  },
+  {
+   "nome": "h23 o Sim de uma pergunta que já saiu vale",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!gu || !gu.perguntaDef) return;",
+   "para": "  if (!gu) return;"
+  }
+ ]
+}
