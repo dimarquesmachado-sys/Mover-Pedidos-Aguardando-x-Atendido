@@ -1,0 +1,153 @@
+{
+ "origem": "PR de 12/12 (2) — a vez do processo vai pro plano menor (o print do dono: a GOOD com 32 fatias na frente da AMB com 22 e da Girassol com uma): quem tem a vez cede, entre uma fatia e outra, ao plano de outra empresa que espera com menos fatias pela frente",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-backfill-plano-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 quem tem a vez nao cede ao plano menor",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "        return vezDeOutra(empresa) || menorNaFrente(empresa);",
+   "para": "        return vezDeOutra(empresa);"
+  },
+  {
+   "nome": "v2 olhar a vez nao renova a marca",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "        eu.quer = Date.now();           /* pode rodar: está na fila (é o que as outras olham pra ceder a vez ao plano menor) */\n",
+   "para": ""
+  },
+  {
+   "nome": "v3 a marca renova com a trava da empresa ocupada",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "        if (o.ocupado()) return true;   /* a trava DESTA empresa: agora ela não está na fila da vez */",
+   "para": "        eu.quer = Date.now(); if (o.ocupado()) return true;"
+  },
+  {
+   "nome": "v4 a fatia que deu certo nao renova a marca",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "        eu.quer = bem ? Date.now() : 0;",
+   "para": "        eu.quer = bem ? eu.quer : 0;"
+  },
+  {
+   "nome": "v5 a fatia que nao foi segue na fila",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "        eu.quer = bem ? Date.now() : 0;",
+   "para": "        eu.quer = Date.now();"
+  },
+  {
+   "nome": "v6 a fatia que lanca conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "      let bem = false;",
+   "para": "      let bem = true;"
+  },
+  {
+   "nome": "v7 ok false conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v8 adiado sem desfecho conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.ok === false || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v9 desfecho adiado conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.ok === false || r.adiado || ['ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v9 desfecho ja_rodando conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v9 desfecho erro conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'abortado', 'com_erros'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v9 desfecho abortado conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'com_erros'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v9 desfecho com_erros conta como certa",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado', 'com_erros'].includes(r.desfecho)));",
+   "para": "  return !(r && (r.ok === false || r.adiado || ['adiado', 'ja_rodando', 'erro', 'abortado'].includes(r.desfecho)));"
+  },
+  {
+   "nome": "v10 a peca nao nasce esperando",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    quer: Date.now(),\n",
+   "para": "    quer: 0,\n"
+  },
+  {
+   "nome": "v11 plano parado conta na fila",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "return (pl && !pl.parado) ? (pl.fatias || [])",
+   "para": "return (pl) ? (pl.fatias || [])"
+  },
+  {
+   "nome": "v12 a fatia cortada pela queda nao conta",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": ".filter((f) => f.estado === 'pendente' || f.estado === 'rodando').length : 0; },",
+   "para": ".filter((f) => f.estado === 'pendente').length : 0; },"
+  },
+  {
+   "nome": "v13 plano concluido segura a vez",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    if (n > 0 && (n < meu || (n === meu && outra < empresa))) return true;",
+   "para": "    if ((n < meu || (n === meu && outra < empresa))) return true;"
+  },
+  {
+   "nome": "v14 empate cede pros dois lados",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    if (n > 0 && (n < meu || (n === meu && outra < empresa))) return true;",
+   "para": "    if (n > 0 && (n <= meu)) return true;"
+  },
+  {
+   "nome": "v15 empate pela ordem contraria do nome",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    if (n > 0 && (n < meu || (n === meu && outra < empresa))) return true;",
+   "para": "    if (n > 0 && (n < meu || (n === meu && outra > empresa))) return true;"
+  },
+  {
+   "nome": "v16 o maior passa na frente",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    if (n > 0 && (n < meu || (n === meu && outra < empresa))) return true;",
+   "para": "    if (n > 0 && (n > meu || (n === meu && outra < empresa))) return true;"
+  },
+  {
+   "nome": "v17 a marca de quem espera nao vence",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "    if (outra === empresa || (t - p.quer) >= QUER_VALE_MS) continue;",
+   "para": "    if (outra === empresa) continue;"
+  },
+  {
+   "nome": "v18 a marca vence na hora",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "const QUER_VALE_MS = 15 * 60000;",
+   "para": "const QUER_VALE_MS = 0;"
+  },
+  {
+   "nome": "v19 a empresa nao entra na fila",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  _planos.set(empresa, eu);\n",
+   "para": ""
+  },
+  {
+   "nome": "v20 o plano de quem pergunta nao conta",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "  const meu = eu ? _faltam(eu) : 0;",
+   "para": "  const meu = 0;"
+  }
+ ]
+}
