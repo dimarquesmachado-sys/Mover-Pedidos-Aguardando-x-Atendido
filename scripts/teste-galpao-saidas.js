@@ -126,6 +126,9 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
     assert.deepStrictEqual([G.somar([L[0]], { id: 'good' }).saidas[0].empresa_nome, 'empresa' in G.somar([L[0]], {}).saidas[0], G.somar(null, null), G.somar('x', null).saidas],
       ['good', false, { saidas: [], por_dia: {}, listas: 0, sem_lista: 0, ignoradas: 0 }, []], 'sem o nome, o id; sem dona, sem carimbo; sem linhas, nada');
 
+    /* o "tudo" (sem `de`) não corta o fim da série (Codex, 13/12/2026) */
+    { const t = G.juntar([{ saidas: [], por_dia: { '2026-12-05': { vezes: 1, unidades: 1 }, '2028-01-01': { vezes: 1, unidades: 1 } } }], null, null).por_dia;
+      assert.deepStrictEqual([t[0].dia, t[t.length - 1].dia, t.length], ['2026-12-05', '2028-01-01', 393]); }
     /* a junção: mais vezes primeiro (no empate, mais unidades; depois a posição e o produto); os dias em ordem e SEM buraco */
     const j = G.juntar([a, b, null], '2026-12-10', '2026-12-14');
     assert.deepStrictEqual(j.saidas.map((s) => [s.sku, s.endereco, s.empresa || '', s.vezes, s.unidades]),

@@ -128,6 +128,9 @@ assert.strictEqual(R.montar(ruas, RESP, { casa: CASA, metrica: 'qualquer' }).met
   /* pela métrica: o prédio de onde MAIS sai muda com ela */
   const m = { saidas: [{ sku: 'X', endereco: 'D-21-01-01', vezes: 1, unidades: 90, ultima: '' }, { sku: 'X', endereco: 'D-01-01-01', vezes: 5, unidades: 5, ultima: '' }] };
   assert.deepStrictEqual([R.montar(ruas, m, {}).produtos[0].principal, R.montar(ruas, m, {}).produtos[0].fundo, R.montar(ruas, m, { metrica: 'unidades' }).produtos[0].principal, R.montar(ruas, m, { metrica: 'unidades' }).produtos[0].fundo], ['D-01-01-01', false, 'D-21-01-01', true]);
+  /* o prédio de onde mais sai é a SOMA das posições dele (Codex, 13/12/2026): 4+4 em D-21 vencem 5 em D-01 */
+  const so = R.montar(ruas, { saidas: [V('Y', 'D-21-01-01', 4), V('Y', 'D-21-02-01', 4), V('Y', 'D-01-01-01', 5)] }, {}).produtos[0];
+  assert.deepStrictEqual([so.principal, so.fundo], ['D-21-01-01', true], 'soma por prédio, não a posição isolada');
   /* na tabela a linha leva a marca (a tela diz "· fundo da rua" na célula de onde ele sai) e na planilha a coluna */
   const tb = R.tabelaHtml(f, 'produtos', null, 3).html;
   assert.ok(tb.includes('<tr data-classe="A" data-fundo="1"><td class="nome" data-l="Produto">N P1</td>') && tb.includes('<tr data-classe="A"><td class="nome" data-l="Produto">N P3</td>') && (tb.match(/data-fundo="1"/g) || []).length === 2);
