@@ -5,7 +5,8 @@
       (13/12 — Codex, revisão de 13/12, item 2.3: bipado não é entregue) o bipe num lote que o Expedição DIZ estar aberto
       (`lote_fechado: false`) é `lote_aberto` — e só o `false` dito por ele: o Expedição de antes do campo continua lido como sempre;
    C. falha de rede, resposta torta, redirecionamento, prazo: "nao_sei", nunca rejeita, a chave nunca vaza;
-   D. lotes de 20, ids tortos fora, e a guarda de 2 min só do que DECIDE;
+   D. lotes de 20, ids tortos fora, e a guarda de 2 min só do que DECIDE — e (Codex #1282) a resposta nova que não decide tira da
+      guarda a de antes (a pergunta sem resposta, não);
    E. a fábrica liga a peça pelas envs EXPEDICAO_URL_<EMPRESA> + EXPEDICAO_KEY_<EMPRESA>. */
 const assert = require('assert');
 const fs = require('fs');
@@ -61,6 +62,30 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
     estado = P({ bipado: true, lote_fechado: false });
     assert.deepStrictEqual(await m.c.consultar(['11'], { fresco: true }), { 11: 'lote_aberto' });
     assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: 'lote_aberto' }, 3], 'não devolveu o nao_expedido velho'); }
+  /* (13/12, Codex #1282) A RESPOSTA NOVA TIRA DA GUARDA A DE ANTES: a lista guardou "não saiu"; o pacote foi bipado num lote aberto e o
+     tratar (fresco) viu `lote_aberto` — a lista seguinte tem que PERGUNTAR de novo (antes: devolvia o "não saiu" guardado por até 2
+     min, sem o aviso de tirar do lote). O mesmo pra qualquer resposta do Expedição que não decide: "nunca vi" e o estado que não sei
+     ler também tiram a de antes; só a pergunta que NÃO teve resposta (falha) deixa a guarda como está */
+  for (const [depois, quer, porque] of [[P({ bipado: true, lote_fechado: false }), 'lote_aberto', 'bipado num lote aberto'], [P({ conhecido: false, status: null }), 'desconhecido', 'o Expedição não conhece mais'],
+    [P({ status: 'problema' }), 'nao_sei', 'respondeu um estado que não sei ler']]) {
+    for (const antes of [P(), P({ bipado: true })]) {   /* (guardado "não saiu", e guardado "saiu") */
+      let estado = antes; m = mundo(() => ok({ 11: estado }));
+      const guardado = (await m.c.consultar(['11']))[11];
+      estado = depois;
+      assert.deepStrictEqual([await m.c.consultar(['11']), await m.c.consultar(['11'], { fresco: true }), m.idas.length], [{ 11: guardado }, { 11: quer }, 2], porque + ': a lista usava a guarda; o fresco viu o de agora');
+      assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: quer }, 3], porque + ': a pergunta seguinte vai de novo (a guarda de antes saiu) — era ' + guardado);
+    }
+  }
+  /* a pergunta SEM resposta (rede fora, resposta torta, o id que não veio): não é notícia nova — a guarda de antes continua valendo */
+  { let resp = ok({ 11: P() }); m = mundo(() => resp); await m.c.consultar(['11']);
+    for (const semResposta of ['ESTOURA', { status: 500, json: async () => ({}) }, ok({ 12: P({ bipado: true }) })]) {
+      resp = semResposta;
+      assert.deepStrictEqual(await m.c.consultar(['11'], { fresco: true }), { 11: 'nao_sei' });
+      const n = m.idas.length; assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length - n], [{ 11: 'nao_expedido' }, 0], 'sem resposta: a lista segue com a guarda'); }
+    /* e a resposta que DECIDE troca a guarda pela nova */
+    resp = ok({ 11: P({ bipado: true }) });
+    assert.deepStrictEqual(await m.c.consultar(['11'], { fresco: true }), { 11: 'expedido' });
+    const n = m.idas.length; assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length - n], [{ 11: 'expedido' }, 0], 'a que decide: guardada no lugar da de antes'); }
   /* lotes de 20 */
   m = mundo((u) => { const ids = /ids=([\d,]+)/.exec(u)[1].split(','); const o = {}; ids.forEach((i) => { o[i] = P(); }); return ok(o); });
   r = await m.c.consultar(Array.from({ length: 45 }, (_, i) => 100 + i)); assert.deepStrictEqual([m.idas.length, Object.keys(r).length, new Set(Object.values(r)).size], [3, 45, 1]);
@@ -85,5 +110,5 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
   assert.ok(fab.includes('        expedicao: _expedicaoCanc,\n') && fab.includes("lerConferidos: () => readJson(CONFERIDOS_FILE, {}), expedicao: _expedicaoCanc || undefined,"), 'a rota e a vigia recebem a peça');
 
   _chegouAoFim = true;
-  console.log('ok — consulta ao Expedição: só "bipado/entregue", "bipado num lote ainda aberto" (quando o Expedição diz do lote) e "estava lá, pendente, sem bipe" decidem; falha, resposta torta, redirecionamento e prazo viram "não sei" (nunca rejeita, a chave não vaza); lotes de 20; guarda de 2 min só do que decide');
+  console.log('ok — consulta ao Expedição: só "bipado/entregue", "bipado num lote ainda aberto" (quando o Expedição diz do lote) e "estava lá, pendente, sem bipe" decidem; falha, resposta torta, redirecionamento e prazo viram "não sei" (nunca rejeita, a chave não vaza); lotes de 20; guarda de 2 min só do que decide, e a resposta nova que não decide tira a de antes');
 })().catch((e) => { console.error('FALHOU:', (e && e.stack) || e); process.exit(1); });

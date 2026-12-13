@@ -200,10 +200,28 @@
    "para": "if (e === 'expedido' || e === 'nao_expedido' || e === 'lote_aberto') guarda.set("
   },
   {
-   "nome": "e22 (13/12) resposta nova de lote aberto não apaga a guarda velha",
+   "nome": "e22 (#1282) a resposta nova que não decide deixa a guarda de antes respondendo",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "else if (e === 'lote_aberto' || e === 'desconhecido') guarda.delete(id);",
+   "de": "        else if (respondeu) guarda.delete(id);\n",
    "para": ""
+  },
+  {
+   "nome": "e23 (#1282) a pergunta sem resposta também apaga a guarda",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "        else if (respondeu) guarda.delete(id);",
+   "para": "        else guarda.delete(id);"
+  },
+  {
+   "nome": "e24 (#1282) o id que não veio na resposta conta como respondido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "const respondeu = !!(ped && Object.prototype.hasOwnProperty.call(ped, id));",
+   "para": "const respondeu = !!ped;"
+  },
+  {
+   "nome": "e25 (#1282) só `lote_aberto` e `desconhecido` tiram a guarda de antes (o estado que não sei ler, não)",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "        else if (respondeu) guarda.delete(id);",
+   "para": "        else if (e === 'lote_aberto' || e === 'desconhecido') guarda.delete(id);"
   }
  ]
 }
