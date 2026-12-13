@@ -683,6 +683,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     o mesmo SKU nas duas empresas são dois produtos. O prazo, o que o mapa pinta, a aba e a ordem ficam lembrados no aparelho (o
     filtro, não). Não carregou (basta uma das duas leituras) → nenhum número e o Tentar de novo; o 🔄 dele lê também o estoque e
     a planta. (lib/checkout/painel/relatorio-parado-galpao, relatorios-galpao.)
+    O que não se sabe (Codex #1291): sem o estoque contado da outra empresa, o LIVRE não se sabe (a posição dela pareceria vazia) —
+    "—", sem as abas do livre, a tecla apagada e o mapa no parado; com o histórico das saídas lido só em parte na janela (uma
+    empresa lida de mais longe que a outra), a COBERTURA não se sabe (as quantidades não são do mesmo período); as posições
+    paradas são as distintas (dois parados na mesma posição são uma).
+    Anotado: o 📦 Estoque tem o mesmo ponto do livre sem o estoque da outra empresa (o "N livres" do número de posições) — PR dele.
     Anotado (os pedidos do dono de 13/12, cada um no seu PR): escolher a empresa nos relatórios ("deixa eu escolher girassol, good
     uma d cada vez ou ver ambas"); no 🚶 na planta, a viagem que fica numa rua só não aparece (a seta é a troca de rua: "Fala 3
     viagens mas só mostra 1 caminho").

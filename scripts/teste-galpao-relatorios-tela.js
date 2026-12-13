@@ -1311,7 +1311,8 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual([t.pAba(), t.doS('pQuebra')], ['espalhados', 'parados'], '(a aba que o relatório não tem não abre)');
     /* o histórico lido só em parte: o registro vale de onde a leitura alcança — e o que faltou é dito */
     const t2 = abrirP({ saidas: (u) => saidasP(u, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z', ignoradas: 2, vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' } }) }); await folga();
-    assert.deepStrictEqual([t2.el('pTitulo').textContent, prazoP(t2), t2.pNumeros()[0]], ['🧊 Parado e espaço — sem saída há 7 dias ou mais', ['7', 4], '🧊 Parados: 4 produtos']);
+    assert.deepStrictEqual([t2.el('pTitulo').textContent, prazoP(t2), t2.pNumeros()[0], t2.pNumeros()[4], abasP(t2)], ['🧊 Parado e espaço — sem saída há 7 dias ou mais', ['7', 4], '🧊 Parados: 4 produtos', '⏳ Acabando: —', ['parados', 'espalhados', 'livresRua', 'livresPredio', 'livres']],
+      'a janela lida em parte: a cobertura não se sabe (Codex #1291)');
     assert.ok(t2.el('pNotas').innerHTML.includes('começa em 12/12 (8 dias até hoje)') && t2.el('pNotas').innerHTML.includes('<b>⚠️ Faltou a GOOD</b>') && t2.el('pNotas').innerHTML.includes('<b>⚠️ 2 saídas ilegíveis</b>'), t2.el('pNotas').innerHTML);
   }
   { /* NÃO CARREGOU: nenhum número (não se sabe), o motivo e o Tentar de novo — no quadro dele (o aviso do alto é do estoque) */
@@ -1382,6 +1383,15 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     t5.respostas.tudo = () => ({ ok: true, produtos: PRODUTOS_P });
     await t5.toque({ rel: 'parado' });
     assert.deepStrictEqual([pedTudo(t5), pedS(t5), t5.pNumeros()[0], t5.el('aviso').textContent], [2, ['', '?dias=30'], '🧊 Parados: 3 produtos', '']);
+    /* (Codex #1291) o estoque contado da outra empresa que não veio: o livre não se sabe (a posição dela pareceria vazia) — sem a aba, o
+       número "—", a tecla apagada e o mapa no parado; voltando o estoque dela, volta tudo */
+    const t6 = abrirP({ tudo: () => ({ ok: true, produtos: PRODUTOS_P, vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' } }) }); await folga();
+    await t6.toque({ paradoPinta: 'livres' });
+    assert.deepStrictEqual([t6.pNumeros()[5], abasP(t6), /data-parado-pinta="livres" aria-pressed="false" disabled/.test(t6.el('pPintas').innerHTML), t6.el('pLegendaTexto').textContent, calorP(t6, 'A-01'), /Faltou o estoque contado da GOOD/.test(t6.el('pNotas').innerHTML)],
+      ['🟩 Posições livres: —', ['parados', 'espalhados', 'cobertura'], true, 'mais peças paradas', ['false', 'A-01: 100 un. paradas', '100'], true]);
+    t6.respostas.tudo = () => ({ ok: true, produtos: PRODUTOS_P, vizinha: { id: 'good', nome: 'GOOD' } });
+    await t6.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t6.pNumeros()[5], calorP(t6, 'A-01')[2], t6.el('pLegendaTexto').textContent], ['🟩 Posições livres: 855 de 865', '8', 'mais posições livres'], 'o estoque dela voltou: o livre volta (e a escolha de pintar o livre, guardada, vale)');
     /* a planta sem prédio nenhum: dito (não é "tudo livre") */
     const t3 = abrirP({ planta: () => ({ ok: true, ruas: [] }) }); await folga();
     assert.deepStrictEqual([t3.el('pNumeros').innerHTML, t3.el('pTabela').innerHTML], ['', '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>']);

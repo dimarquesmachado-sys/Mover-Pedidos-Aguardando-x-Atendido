@@ -131,6 +131,41 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   const parte = M({}, Object.assign({}, TUDO, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }));
   assert.ok(R.notasHtml(parte, TUDO, JANELA).startsWith('<div class="rl-nota"><b>📅 O registro das saídas</b> — começa em 12/12 (8 dias até hoje). O produto que nunca saiu aparece como &quot;8+ dias&quot;'), 'a nota diz de onde a leitura alcança');
   assert.deepStrictEqual([parte.inicio, parte.alcance, parte.limiar, parte.limiares.map((l) => l.pode), parte.parados.map((r) => r.sku + ':' + r.parado), parte.janela], ['2026-12-12', 8, 7, [true, false, false, false, false], ['LX-2:12', 'GO-1:8', 'FP-7:8', 'GD-9:8'], { dias: 9, de: '2026-12-12' }]);
+  /* (Codex #1291) o histórico lido só em parte NA JANELA (uma empresa lida de mais longe que a outra): as quantidades não são do mesmo
+     período — a cobertura NÃO SE SABE (null), e o "acabando" também; o resto continua */
+  const meia = M({}, Object.assign({}, TUDO, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }), Object.assign({}, JANELA, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }));
+  assert.deepStrictEqual([meia.cobertura, meia.total.cobertura, meia.total.acabando, meia.parados.every((r) => r.porDia === null && r.cobre === null), meia.espalhados.length, meia.total.livres, R.quebrasDe(meia)],
+    [null, null, null, true, 2, 855, ['parados', 'espalhados', 'livresRua', 'livresPredio', 'livres']]);
+  assert.ok(R.numerosHtml(meia).includes('<div class="rl-n nao-sei"><small>⏳ Acabando</small><b>—</b><i>o histórico das saídas não foi lido inteiro</i></div>') &&
+    R.notasHtml(meia, TUDO, JANELA).includes('<div class="rl-nota fora"><b>⚠️ O histórico das saídas não foi lido inteiro</b> — a cobertura não se sabe (o que saiu de cada empresa não é do mesmo período).</div>') &&
+    !/não foi lido inteiro/.test(R.notasHtml(M({}), TUDO, JANELA)) && R.tabelaHtml(meia, 'cobertura', null, 50).html === '');
+  assert.deepStrictEqual(M({}, Object.assign({}, TUDO, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' })).cobertura.length, 4, 'só o histórico de sempre em parte (a janela inteira): a cobertura vale');
+  /* (Codex #1291) as posições paradas são as DISTINTAS: dois parados na mesma posição são uma posição */
+  { const r = M({}, null, null, INV.indexar([prod('P1', 1, [['A-01-01-01', 3], ['A-01-01-02', 1]]), prod('P2', 1, [['A-01-01-01', 2]])]));
+    assert.deepStrictEqual([r.parados.map((x) => x.sku + ':' + x.posicoes), r.total.posParadas, r.total.unParadas], [['P1:2', 'P2:1'], 2, 6]);
+    assert.ok(R.numerosHtml(r).includes('<small>Peças paradas</small><b>6</b><i>em 2 posições</i>')); }
+  /* (Codex #1291) SEM O ESTOQUE CONTADO DA OUTRA EMPRESA o que está livre não se sabe (a posição dela pareceria vazia): sem as listas
+     do livre, sem o ocupado/livre de prédio e de rua, "—" no número com o porquê, a tecla do livre apagada (o mapa pinta o parado),
+     a nota; o parado, o espalhado e a cobertura continuam */
+  const sv = M({ faltaEstoque: 'GOOD' });
+  assert.deepStrictEqual([sv.livres, sv.livresPredio, sv.livresRua, sv.faltaEstoque, [sv.total.livres, sv.total.ocupadas, sv.total.defeitoLivres, sv.total.posicoes], sv.porPredio['A-01'], sv.porRua.A, sv.max.livres,
+    sv.parados.length, sv.espalhados.length, sv.cobertura.length, R.quebrasDe(sv), M({}).faltaEstoque],
+  [null, null, null, 'GOOD', [null, null, null, 865], { codigo: 'A-01', rua: 'A', posicoes: 10, ocupadas: null, livres: null, parado: 100 }, { rua: 'A', predios: 19, posicoes: 168, ocupadas: null, livres: null, parado: 100 }, 0,
+    4, 2, 4, ['parados', 'espalhados', 'cobertura'], '']);
+  assert.ok(R.numerosHtml(sv).endsWith('<div class="rl-n nao-sei"><small>🟩 Posições livres</small><b>—</b><i>falta o estoque contado da GOOD</i></div>') &&
+    R.notasHtml(sv, TUDO, JANELA).includes('<div class="rl-nota fora"><b>⚠️ Faltou o estoque contado da GOOD</b> — os produtos dela não estão aqui, e o que está livre não se sabe (a posição dela pareceria vazia).</div>') &&
+    !/5 posições dela sem nada/.test(R.notasHtml(sv, TUDO, JANELA)), R.notasHtml(sv, TUDO, JANELA));
+  assert.deepStrictEqual([R.resumoCurtoHtml(sv), R.pintaNaTela(sv, 'livres'), R.pintaNaTela(sv, 'parado'), R.tabelaHtml(sv, 'livres', null, 50).html, R.tabelaHtml(sv, 'livresRua', null, 50).total],
+    ['<span>o galpão todo</span><span>4 parados</span><span>livres: —</span>', 'parado', 'parado', '', 0]);
+  assert.strictEqual(R.pintasHtml('livres', sv), '<span class="rl-por" aria-hidden="true">pintar</span><button type="button" data-parado-pinta="parado" aria-pressed="true" title="As peças paradas de cada prédio">🧊 parado</button>' +
+    '<button type="button" data-parado-pinta="livres" aria-pressed="false" disabled title="Falta o estoque contado da GOOD: não se sabe o que está livre">🟩 livre</button>');
+  const psv = R.pintaPlanta(ruas, sv, 'livres');
+  assert.deepStrictEqual([psv.predio('A-01'), psv.predio('D-01').titulo, psv.rua('A').titulo], [{ tom: 5, valor: '100', titulo: 'A-01: 100 un. paradas', marcado: false }, 'D-01: nada parado', 'Rua A: 100 un. paradas'], 'o mapa não diz o livre que não se sabe');
+  /* as duas coisas sem saber (o registro curto e o estoque da outra empresa): nenhuma tecla de pintar acesa, o mapa sem tom, o título só com as posições */
+  const nada = M({ faltaEstoque: 'GOOD', agora: Date.parse('2026-12-09T15:00:00.000Z') });
+  assert.deepStrictEqual([R.quebrasDe(nada), (R.pintasHtml('parado', nada).match(/ disabled /g) || []).length, /aria-pressed="true"/.test(R.pintasHtml('parado', nada)), R.pintaPlanta(ruas, nada, 'parado').predio('A-01'), R.pintaPlanta(ruas, nada, 'livres').predio('A-01').tom],
+    [['espalhados', 'cobertura'], 2, false, { tom: 0, valor: '', titulo: 'A-01: 10 posições', marcado: false }, 0]);
+  assert.deepStrictEqual([R.pintaNaTela(nada, 'parado'), R.pintaNaTela(nada, 'livres')], ['parado', 'livres'], 'sem saber nenhum dos dois, fica a escolha (não troca por outro que também não se sabe)');
   /* a janela mais curta que o registro (a rota mandou os últimos 5 dias): o ritmo é o dela */
   assert.deepStrictEqual(M({}, null, Object.assign({}, JANELA, { desde: '2026-12-16T03:00:00.000Z' })).janela, { dias: 5, de: '2026-12-16' });
   /* a saída com a data de amanhã (o relógio adiantado) conta como de hoje: parado há 0 dia, não "−1" */

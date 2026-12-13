@@ -467,6 +467,7 @@ function lembrar(){ try { localStorage.setItem(GUARDA, JSON.stringify({ sel, que
 
 /* ruas: a planta; indice: o estoque contado (null = não chegou: NÃO SE SABE); sel: os prédios marcados; avisos: o que o servidor disse que faltou */
 let ruas = null, indice = null, sel = null, quebra = null, ordem = null;   /* (quebra null: ninguém escolheu ainda — a tela escolhe pela seleção) */
+let faltaEstoque = '';   /* (o nome da empresa do galpão cujo estoque contado não veio — o 🧊 não diz o que está livre: Codex #1291) */
 let avisos = [], lidoEm = null, carregando = false, linhasAgora = [], relAgora = null, quebraNaTela = 'predios';
 function todosOsPredios(){ return REL.prediosDaPlanta(ruas).map((p) => p.codigo); }
 
@@ -504,6 +505,7 @@ async function carregar(){
   if (pl.j && tudo.j) {
     indice = INV.indexar(tudo.j.produtos);
     /* o que o servidor disse que faltou: a outra empresa do galpão que não carregou, os pesos, a tabela do Bling */
+    faltaEstoque = tudo.j.vizinha && tudo.j.vizinha.erro ? String(tudo.j.vizinha.nome || 'outra empresa do galpão') : '';
     avisos = [].concat(tudo.j.vizinha && tudo.j.vizinha.erro ? ['⚠️ O estoque contado da ' + (tudo.j.vizinha.nome || 'outra empresa do galpão') + ' não carregou: o relatório está SEM os produtos dela.'] : [],
       tudo.j.pesos_erro ? ['⚖️ ' + tudo.j.pesos_erro] : [], tudo.j.tabela_erro ? ['📦 ' + tudo.j.tabela_erro] : []);
     lidoEm = new Date();
@@ -911,7 +913,7 @@ async function carregarParado(deNovo){
 }
 function desenharParado(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
-  pRel = temPlanta && indice && pTudo && pJanela ? PAR.montar(ruas, indice, pTudo, pJanela, { casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro }) : null;
+  pRel = temPlanta && indice && pTudo && pJanela ? PAR.montar(ruas, indice, pTudo, pJanela, { casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, faltaEstoque }) : null;
   if (pRel) pFiltro = pRel.filtro;   /* (o prédio que saiu da planta deixa de estar filtrado) */
   $('pLimiares').innerHTML = PAR.limiaresHtml(pRel);
   $('pPintas').innerHTML = pRel ? PAR.pintasHtml(pPinta, pRel) : '';
