@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatórios · {{AREA}} · {{NOME}}</title>
+<!--
+  📊 RELATÓRIOS DO WMS (13/12/2026) — só admin. O dono: "Tem parte de relatório? Pra usar pra isso, ver qtas unidades alguns
+  prédios, todos de uma rua, todo galpao, mapa de onde as caixas q mais saem e caminho q o estoquista mais percorre, volume de um
+  ou mais prédios, da rua roda, do galpao ou 2 ruas etc, mm coisa pra dizer unidades , volumes, custo etc enfim, pense td q da pra
+  bolar e entregar de relatorio e dados e apresentar nessa tela de relatórios. Se é q talvez ja tenha, aí me diz só onde está.
+  Senao, bora criar."
+  O plano (docs/NORTE-WMS.md, passo 10), um PR por parte: 10a o ESTOQUE do que for marcado (esta) · 10b o que mais sai · 10c o
+  caminho do estoquista · 10d o parado e o espaço.
+
+  10a — 📦 O ESTOQUE DO QUE FOR MARCADO: marca-se o galpão todo, uma rua (ou várias) pelas teclas das ruas, ou prédios soltos no
+  mapa (o mesmo mapa do 🏷️ Endereços); a tela soma o que está contado ali — prédios, posições (com estoque e livres), SKUs
+  diferentes, unidades, peso, volume e custo — e quebra por rua, por prédio, por produto e por empresa, com a planilha (.csv) da
+  quebra que estiver aberta. As contas são as do 🗺️ Mapa do 📍 Mapeamento (lib/checkout/painel/relatorio-estoque-galpao →
+  inventario-galpao): o que não se sabe fica sem número ("—"), nunca zero.
+  De onde vem: GET <prefixo>/enderecos-planta (a planta) e GET <prefixo>/localizacao-tudo (o estoque contado — com o custo, que o
+  servidor só manda pra sessão de admin). A tela é servida por lib/checkout/rotas-galpao-relatorios (só admin).
+  As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
+  — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
+  no toque, fecha o mapa e mostra o resultado.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --campo-borda:#33405e;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:1500px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:0}
+  button,select{font:inherit}
+  button{font-weight:600;cursor:pointer;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--girassol);outline-offset:2px}
+  .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)}
+  #aviso:empty{display:none} #aviso{margin:4px 0 10px;white-space:pre-line}
+  #aviso button{margin-left:8px;padding:3px 10px;font-size:13px}
+  /* o notebook: o que se marca à esquerda (fica à vista ao rolar) e o resultado AO LADO; o celular: um embaixo do outro */
+  .rel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+  @media (min-width:1100px){
+    .rel{grid-template-columns:minmax(340px,440px) minmax(0,1fr)}
+    .sel{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+  }
+  .tit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  .tit h2{font-size:15px;font-weight:700;margin:0;min-width:0}
+  .tit small{font-size:12px;color:var(--calmo)}
+  .tit .fim{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .tit button{padding:4px 10px;font-size:13px}
+  /* as teclas de marcar: o galpão todo, cada rua, limpar — numa linha (quebra se não couber) */
+  .rl-atalhos{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rl-atalhos>button{padding:5px 10px;font-size:13px}
+  .rl-ruas{display:flex;gap:4px;flex-wrap:wrap;flex-basis:100%}
+  .rl-rua{min-width:32px;padding:5px 0;font-size:13px;text-align:center}
+  .rl-tudo[aria-pressed="true"],.rl-rua[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .rl-rua[aria-pressed="mixed"]{border-color:var(--girassol);color:var(--girassol);border-style:dashed}
+  details.rl-mapa{margin-top:8px}
+  details.rl-mapa>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--calmo);padding:4px 0;list-style-position:inside}
+  /* o mapa do galpão (o do 🏷️ Endereços — mapa-galpao.js): cada rua como na vista de cima; aqui mais miúdo */
+  .mapa{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .rua{border:1px solid var(--linha);border-radius:10px;padding:7px 8px;background:var(--carta2)}
+  .rua-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .rua-cab b{font-size:14px} .rua-cab span{font-size:12px;color:var(--calmo)}
+  .rua-cab .rua-bt{margin-left:auto}
+  .rua button.rua-bt,.rua button.lado-bt{padding:3px 8px;font-size:11.5px;font-weight:600;background:var(--carta)}
+  .lado{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
+  .lado .lado-bt{align-self:flex-start;white-space:nowrap}
+  .lado .vazio{font-size:12px;color:var(--calmo);padding:3px 0}
+  .cels{display:flex;gap:3px;flex-wrap:wrap;padding:2px 0;min-width:0}
+  .cel{flex:none;display:flex;flex-direction:column;align-items:center;min-width:46px;padding:3px 4px;font-weight:700;font-size:12px;background:var(--carta);border-radius:6px}
+  .cel small{font-size:10px;font-weight:500;color:var(--calmo)}
+  .cel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .cel[aria-pressed="true"] small{color:#4a3a10}
+  .corredor{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:10.5px;font-weight:700;color:var(--calmo)}
+  .corredor i{flex:1;height:2px;background:var(--linha)}
+  /* a tela estreita com o mapa ABERTO: o resultado fica embaixo do mapa (comprido). O pé gruda na beira de baixo da janela enquanto
+     se rola o mapa: diz o total do que está marcado e, no toque, fecha o mapa e mostra o resultado. Na tela larga o resultado já
+     está ao lado — sem pé */
+  .rl-pe{display:none}
+  @media (max-width:1099px){
+    #mapaBox[open] ~ .rl-pe{display:flex;align-items:center;gap:8px;position:sticky;bottom:6px;z-index:5;width:100%;margin-top:8px;padding:7px 10px;font-size:13px;line-height:1.3;text-align:left;
+      background:var(--girassol);border-color:var(--girassol);color:#1a1406;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+    .rl-pe>span{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:0 10px} .rl-pe>span>span,.rl-pe b{flex:none;white-space:nowrap}
+  }
+  /* os números do alto: um quadrinho por número, do tamanho do que dizem */
+  .rl-ns{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
+  .rl-n{display:flex;flex-direction:column;min-width:0;padding:6px 9px;border:1px solid var(--linha);border-radius:9px;background:var(--carta2)}
+  .rl-n small{font-size:11px;color:var(--calmo);white-space:nowrap}
+  .rl-n b{font-size:17px;line-height:1.25;white-space:nowrap}
+  .rl-n i{font-style:normal;font-size:11px;line-height:1.3;color:var(--calmo)}
+  .rl-n.nao-sei b{color:var(--calmo)}
+  .rl-n.g b{font-size:15px;line-height:1.42} .rl-n.gg b{font-size:13px;line-height:1.63}
+  .rl-notas{margin-top:8px;display:flex;flex-direction:column;gap:3px}
+  .rl-notas:empty{display:none}
+  .rl-nota{font-size:13px;color:var(--calmo)} .rl-nota b{color:var(--texto)}
+  .rl-nota.fora b{color:var(--pedido)}
+  /* as quebras: as abas, a ordem (no celular) e a planilha — numa linha */
+  .rl-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+  .rl-barra [role="tablist"]{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .rl-por{font-size:12px;color:var(--calmo)}
+  .rl-barra [role="tab"]{padding:5px 10px;font-size:13px}
+  .rl-barra [role="tab"] small{font-weight:500;color:var(--calmo)}
+  .rl-barra [role="tab"][aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .rl-barra [role="tab"][aria-selected="true"] small{color:#4a3a10}
+  .rl-barra .fim{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
+  .rl-barra .fim button{flex:none;padding:5px 10px;font-size:13px;white-space:nowrap}
+  #ordenar{display:none;flex:1 1 auto;min-width:0;max-width:100%;padding:5px 6px;font-size:13px;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
+  #quantas{font-size:12px;color:var(--calmo);margin-top:6px} #quantas:empty{display:none}
+  .rl-rola{overflow-x:auto}
+  .rl-tab{width:100%;border-collapse:collapse;font-size:13.5px}
+  .rl-tab th{padding:0;text-align:left;border-bottom:1px solid var(--campo-borda);white-space:nowrap}
+  .rl-tab th.num{text-align:right}
+  .rl-tab th button{width:100%;padding:5px 8px;font-size:12px;font-weight:700;color:var(--calmo);background:transparent;border:0;border-radius:0;text-align:inherit}
+  .rl-tab th button:hover,.rl-tab th[aria-sort] button{color:var(--texto)}
+  .rl-tab th i{font-style:normal;font-size:9px;margin-left:3px;color:var(--girassol)}
+  .rl-tab td{padding:5px 8px;border-top:1px solid #3b4868;vertical-align:top}
+  .rl-tab tbody tr:first-child td{border-top:0}
+  .rl-tab td.num{text-align:right;white-space:nowrap}
+  .rl-tab td.nome{font-weight:600} .rl-tab td.sku,.rl-tab td.emp{color:var(--calmo);white-space:nowrap}
+  .rl-tab tr.vazio td{color:var(--calmo)} .rl-tab tr.vazio td.nome{font-weight:500}
+  .rl-tab tbody tr:hover td{background:rgba(255,255,255,.03)}
+  /* a tela estreita: a tabela vira uma linha por item, como o quadrinho da rua no 🗺️ Mapa — o nome em cima e os números embaixo, um
+     ao lado do outro, cada um dizendo o que é ("17 un.", "⚖️ 18 kg": data-p na frente, data-u atrás); o que não se sabe nem aparece */
+  @media (max-width:760px){
+    #ordenar{display:block}
+    .rl-tab thead{display:none}
+    .rl-tab,.rl-tab tbody{display:block}
+    .rl-tab tr{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 0;border-top:1px solid #3b4868}
+    .rl-tab tbody tr:first-child{border-top:0}
+    .rl-tab td{display:block;padding:0;border:0;text-align:left;white-space:nowrap;font-size:13px;color:#c9d2e6}
+    .rl-tab td.num{text-align:left}
+    .rl-tab td.nome{flex:0 0 100%;white-space:normal;font-size:14px;color:var(--texto)}
+    .rl-tab td.sem{display:none}
+    .rl-tab td[data-p]::before{content:attr(data-p)}
+    .rl-tab td[data-u]::after{content:attr(data-u)}
+    .rl-tab td.sku,.rl-tab td.emp{color:var(--calmo);font-size:12px}
+    .rl-tab tr.vazio td{color:var(--calmo)}
+  }
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:10px}
+    /* os números em duas colunas (cabem inteiros, com a linha de baixo numa só); o último, sozinho, ocupa a linha */
+    .rl-ns{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rl-n{padding:5px 8px} .rl-n:last-child:nth-child(odd){grid-column:1/-1}
+    /* o título do resultado e o 🔄 na mesma linha (o "lido às" e o nome do botão ficam pra tela larga); as abas numa linha só */
+    .tit .so-largo{display:none}
+    .res .tit{flex-wrap:nowrap;align-items:flex-start} .res .tit h2{flex:1 1 auto}
+    .rl-por{display:none}
+    .rl-barra [role="tab"]{padding:4px 7px;font-size:12.5px}
+  }
+  @media (max-width:359px){ .rl-barra [role="tablist"]{gap:3px} .rl-barra [role="tab"]{padding:4px 5px;font-size:12px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📊 Relatórios</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+  <div id="aviso" class="msg" role="status" aria-live="polite"></div>
+
+  <div class="rel">
+    <section class="carta sel" aria-label="O que entra no relatório">
+      <div class="tit"><h2>📦 Estoque de…</h2><small>marque o que entra</small></div>
+      <div class="rl-atalhos" id="atalhos"></div>
+      <details class="rl-mapa" id="mapaBox"><summary>🗺️ Marcar prédios soltos</summary><div class="mapa" id="mapa"></div></details>
+      <button type="button" class="rl-pe" id="pe" data-acao="ver" title="Fechar o mapa e ver o resultado" hidden><span id="peTexto"></span><b>ver ▸</b></button>
+    </section>
+
+    <section class="carta res" id="resultado" aria-label="O estoque do que foi marcado">
+      <div class="tit"><h2 id="titulo">📦 Estoque</h2><small id="contadoAte" class="so-largo"></small><span class="fim"><button type="button" id="btAtualizar" data-acao="atualizar" aria-label="Atualizar" title="Ler de novo o estoque contado">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div class="rl-ns" id="numeros"></div>
+      <div class="rl-notas" id="notas"></div>
+      <div class="rl-barra">
+        <div role="tablist" id="quebras" aria-label="Como dividir"></div>
+        <span class="fim"><select id="ordenar" aria-label="Ordenar por"></select><button type="button" id="btPlanilha" data-acao="planilha" title="Baixar a planilha (.csv) do que está aberto — com todas as linhas" disabled>⬇️ Planilha</button></span>
+      </div>
+      <div class="rl-rola" id="tabela"></div>
+      <div id="quantas"></div>
+    </section>
+  </div>
+</div>
+<script>
+/*{{MAPA_JS}}*/
+</script>
+<script>
+/*{{INVENTARIO_JS}}*/
+</script>
+<script>
+/*{{RELATORIO_ESTOQUE_JS}}*/
+</script>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque;
+const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const GUARDA = 'galpao_relatorio_estoque';   /* o que estava marcado, a quebra e a ordem — lembrados neste aparelho */
+const LIMITE = 200;                          /* linhas na tela (a planilha leva todas) */
+async function api(caminho){
+  let r;
+  try { r = await fetch(MOD + caminho, { credentials: 'same-origin', cache: 'no-store' }); } catch (e) { throw new Error(SEM_REDE); }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+/* o armazenamento do navegador (sem ele — aba anônima, bloqueado —, a escolha vale só enquanto a tela está aberta) */
+function lembrado(){ try { const v = JSON.parse(localStorage.getItem(GUARDA) || 'null'); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } }
+function lembrar(){ try { localStorage.setItem(GUARDA, JSON.stringify({ sel, quebra, ordem })); } catch (e) { /* segue sem lembrar */ } }
+
+/* ruas: a planta; indice: o estoque contado (null = não chegou: NÃO SE SABE); sel: os prédios marcados; avisos: o que o servidor disse que faltou */
+let ruas = null, indice = null, sel = null, quebra = null, ordem = null;   /* (quebra null: ninguém escolheu ainda — a tela escolhe pela seleção) */
+let avisos = [], lidoEm = null, carregando = false, linhasAgora = [], relAgora = null, quebraNaTela = 'predios';
+function todosOsPredios(){ return REL.prediosDaPlanta(ruas).map((p) => p.codigo); }
+
+function avisar(texto, tipo, comBotao){
+  const a = $('aviso');
+  a.textContent = texto || ''; a.className = 'msg' + (tipo ? ' ' + tipo : '');
+  if (texto && comBotao) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'atualizar'; b.textContent = 'Tentar de novo'; a.appendChild(b); }
+}
+async function carregar(){
+  if (carregando) return;
+  carregando = true; $('btAtualizar').disabled = true;
+  if (!indice) avisar('carregando o estoque contado…');
+  try {
+    const [pl, tudo] = await Promise.all([api('/enderecos-planta'), api('/localizacao-tudo')]);
+    /* a resposta sem a planta ou sem a lista do estoque contado é resposta que não dá pra ler — NÃO é "galpão vazio" (viraria zero na tela) */
+    if (!Array.isArray(pl.ruas) || !Array.isArray(tudo.produtos)) throw new Error('o servidor respondeu sem ' + (Array.isArray(pl.ruas) ? 'o estoque contado' : 'a planta do galpão'));
+    ruas = pl.ruas;
+    indice = INV.indexar(tudo.produtos);
+    /* o que o servidor disse que faltou: a outra empresa do galpão que não carregou, os pesos, a tabela do Bling */
+    avisos = [].concat(tudo.vizinha && tudo.vizinha.erro ? ['⚠️ O estoque contado da ' + (tudo.vizinha.nome || 'outra empresa do galpão') + ' não carregou: o relatório está SEM os produtos dela.'] : [],
+      tudo.pesos_erro ? ['⚖️ ' + tudo.pesos_erro] : [], tudo.tabela_erro ? ['📦 ' + tudo.tabela_erro] : []);
+    lidoEm = new Date();
+    const existe = {};
+    todosOsPredios().forEach((c) => { existe[c] = 1; });
+    if (!sel) {   /* a 1ª vez: o que estava marcado neste aparelho (os prédios que ainda existem) — ou o galpão todo */
+      const g = lembrado();
+      sel = g && Array.isArray(g.sel) ? g.sel.filter((c) => existe[c]) : todosOsPredios();
+      if (g && typeof g.quebra === 'string' && REL.NOMES_QUEBRA[g.quebra]) quebra = g.quebra;
+      if (g && g.ordem && typeof g.ordem.coluna === 'string') ordem = { coluna: g.ordem.coluna, sentido: g.ordem.sentido === 'asc' ? 'asc' : 'desc' };
+    } else sel = sel.filter((c) => existe[c]);   /* (lendo de novo: a planta pode ter mudado — o prédio que saiu dela sai do que está marcado) */
+    avisar(avisos.join('\n'), avisos.length ? 'erro' : '');
+  } catch (e) {
+    /* não carregou: o que estava na tela pode ter mudado — os números saem (não se sabe), com o motivo e o Tentar de novo */
+    indice = null;
+    avisar('⚠️ Não carregou: ' + (e.message || 'erro'), 'erro', true);
+  }
+  carregando = false; $('btAtualizar').disabled = false;
+  desenhar();
+}
+function desenhar(){
+  const temPlanta = Array.isArray(ruas) && ruas.length > 0;
+  $('atalhos').innerHTML = temPlanta ? REL.atalhosHtml(ruas, sel || []) : '';
+  $('mapa').innerHTML = temPlanta ? M.html(ruas, sel || []) : '';
+  relAgora = temPlanta && indice ? REL.montar(ruas, indice, sel || [], { casa: CASA }) : null;
+  $('titulo').textContent = '📦 Estoque' + (temPlanta && sel ? ' de: ' + REL.tituloDaSelecao(ruas, sel) : '');
+  $('contadoAte').textContent = relAgora && lidoEm ? 'lido às ' + lidoEm.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
+  $('numeros').innerHTML = relAgora ? REL.numerosHtml(relAgora) : '';
+  $('peTexto').innerHTML = REL.resumoCurtoHtml(relAgora); $('pe').hidden = !relAgora;   /* (o pé da tela estreita, com o mapa aberto) */
+  $('notas').innerHTML = relAgora ? REL.notasHtml(relAgora) : '';
+  const quebras = REL.quebrasDe(relAgora);
+  /* a quebra na tela: a que a pessoa escolheu, se a seleção tem ela (por rua só com mais de uma rua); senão a da seleção */
+  const q = quebra && quebras.indexOf(quebra) >= 0 ? quebra : REL.quebraPadrao(relAgora);
+  quebraNaTela = q;
+  $('quebras').innerHTML = relAgora ? REL.quebrasHtml(relAgora, q) : '';
+  const ord = (quebra === q ? ordem : null) || REL.ORDEM_PADRAO[q] || null;
+  const t = relAgora && quebras.length ? REL.tabelaHtml(relAgora, q, ord, LIMITE) : null;
+  linhasAgora = t ? t.linhas : [];
+  $('tabela').innerHTML = t ? t.html : relAgora ? '<div class="msg">Nada marcado: toque no 🏭 Galpão todo, numa rua ou nos prédios.</div>'
+    : Array.isArray(ruas) && !ruas.length ? '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>' : '';
+  $('quantas').textContent = t && t.mostradas < t.total ? 'mostrando ' + REL.milhar(t.mostradas) + ' de ' + REL.milhar(t.total) + ' — a ⬇️ Planilha traz todas' : '';
+  $('ordenar').innerHTML = t ? REL.ordensHtml(q, ord) : '';
+  $('ordenar').hidden = !t;
+  $('btPlanilha').disabled = !linhasAgora.length;
+}
+function marcar(novo){ sel = novo; lembrar(); desenhar(); }
+/* a planilha da quebra aberta, com TODAS as linhas na ordem da tela (o BOM: o Excel abre os acentos certo) */
+function baixarPlanilha(){
+  if (!linhasAgora.length) return;
+  const url = URL.createObjectURL(new Blob(['\ufeff' + REL.csv(quebraNaTela, linhasAgora)], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  a.href = url; a.download = REL.nomeDaPlanilha(REL.tituloDaSelecao(ruas, sel), quebraNaTela, hoje);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  avisar('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+  if (!bt || bt.disabled) return;
+  const d = bt.dataset;
+  if (d.acao === 'sair') { sair(); return; }
+  if (d.acao === 'atualizar') { carregar(); return; }
+  if (d.acao === 'planilha') { baixarPlanilha(); return; }
+  if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (!ruas || !sel) return;
+  if (d.acao === 'tudo') { const todos = todosOsPredios(); marcar(sel.length === todos.length ? [] : todos); return; }
+  if (d.acao === 'limpar') { marcar([]); return; }
+  if (d.grupo) { const [rua, lado] = d.grupo.split(':'); marcar(M.marcarGrupo(sel, M.grupo(ruas, rua, lado))); return; }
+  if (d.predio && bt.classList.contains('cel')) { marcar(M.alternar(sel, d.predio)); return; }
+  if (d.quebra) { quebra = d.quebra; ordem = REL.ORDEM_PADRAO[quebra] || null; lembrar(); desenhar(); return; }
+  if (d.ordem) { ordem = REL.proximaOrdem(quebraNaTela, (quebra === quebraNaTela ? ordem : null) || REL.ORDEM_PADRAO[quebraNaTela] || null, d.ordem); quebra = quebraNaTela; lembrar(); desenhar(); }
+});
+$('ordenar').addEventListener('change', (ev) => {
+  const [coluna, sentido] = String(ev.target.value || '').split(':');
+  quebra = quebraNaTela;
+  ordem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : (REL.ORDEM_PADRAO[quebra] || null);
+  lembrar(); desenhar();
+});
+/* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
+if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;
+carregar();
+</script>
+</body>
+</html>

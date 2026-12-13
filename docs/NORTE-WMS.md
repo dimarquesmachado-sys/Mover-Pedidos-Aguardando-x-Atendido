@@ -23,7 +23,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ✅ (7b, v128) a lista com o carrinho (opcional, ao criar): um pedido por caixa até encher — os que voltam (o que faltou de uma encerrada, a diferença de quem mudou) primeiro, depois a fila; o resto fica pra próxima; o carrinho numa lista aberta (desta empresa ou da vizinha do galpão) não entra em outra, e a lista que fecha o solta; com carrinho a lista não se divide; a tela diz a caixa de cada pedido · ✅ (7c, v129) a separação com o carrinho: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o estoquista bipa a caixa — vai o que o pedido ainda leva (até o que está na mão); a caixa errada é recusada; até pôr tudo, a posição e o produto esperam; a lista só fecha com tudo nas caixas · ✅ (7d, v131) o checkout mostra a caixa do pedido: ao abrir o pedido, "🛒 caixa 03 · carrinho 1" no alto (a lista que ainda separa, com ⏳; o pedido em duas caixas, as duas) · ✅ (v132) a chave nas ⚙️ Configurações do WMS (só admin, por empresa): desligado, a lista sai sem carrinho · ✅ (v134) o cadastro das ondas: a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos (a onda que usa vem depois) · ✅ (v135) a lista com o carrinho põe cada pedido num lugar em que cabe, pela medida (o que não coube fica pra próxima; o sem medida, marcado) · ✅ (v136) as ruas do carrinho: a lista só manda pegar nelas, e o pedido com produto só fora delas fica pra próxima; ✅ (v137) a onda: uma lista por carrinho livre, sem escolher, com os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos e o que não cabe em nenhum fora do carrinho |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | 🔄 ✅ (8a, v152) a fila única no checkout: o 📋 com o sinal das novas, 🔴 🟡 🟢, as do admin e as do sistema (recontar, caixa master sem resposta, sem medida), pegar/soltar/feito (o bipe da posição) · ⬜ (8b) a inteligência: contagem cíclica, reposição, juntar posições |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
-| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | ⬜ (10a) o estoque por seleção · ⬜ (10b) o que mais sai · ⬜ (10c) o caminho do estoquista · ⬜ (10d) o parado e o espaço |
+| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ⬜ (10b) o que mais sai · ⬜ (10c) o caminho do estoquista · ⬜ (10d) o parado e o espaço |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
@@ -559,9 +559,27 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   bolar e entregar de relatorio e dados e apresentar nessa tela de relatórios. Se é q talvez ja tenha, aí me diz só onde está.
   Senao, bora criar." Hoje os números estão espalhados (o prédio e a rua no 🗺️ Mapa; o galpão todo, por empresa, no 📦 Todo o
   estoque; os pedidos por canal e a curva A no 📊 Relatório do checkout) e não dá pra escolher livre. O plano, um PR por parte:
-  - ⬜ (10a) **o estoque por seleção**: marcar no mapa o que quiser (prédios soltos, um lado, a rua, duas ruas, o galpão todo) e
-    ver prédios, posições ocupadas e livres, SKUs, unidades, peso, volume e custo — com a quebra por rua e por prédio e a
-    planilha pra baixar;
+  - ✅ (10a, 13/12) **o estoque por seleção**: a tela **📊 Relatórios** (`<prefixo>/galpao-relatorios`; no menu do WMS, o 📊). Marca-se
+    o 🏭 galpão todo, uma rua (ou várias) pelas teclas das ruas, ou prédios soltos no mapa (o do 🏷️ Endereços: o lado, a rua
+    inteira, o prédio); a tela soma o que está contado ali — prédios (e quantos com estoque), posições (com estoque e livres),
+    SKUs diferentes, unidades, peso, volume e custo — e quebra por rua, por prédio, por produto e por empresa, com a ordem no
+    título da coluna e a ⬇️ planilha (.csv) do que estiver aberto, com todas as linhas.
+    Abre no galpão todo, por rua; o que foi marcado fica lembrado no aparelho. No notebook o resultado fica ao lado do mapa; no
+    celular, embaixo — e, com o mapa aberto (comprido), um pé na beira de baixo da tela diz o total do que está marcado e, no toque,
+    fecha o mapa e mostra o resultado. As contas são as do 🗺️ Mapa (o que não se sabe fica "—", nunca zero).
+    O que eu decidi (o dono muda se quiser): **só o admin vê a tela** (ela soma o galpão inteiro e o custo — a regra de 11/12,
+    "pra admin só ver"; o estoquista nem recebe o link); **a área de defeito entra no total** do que foi marcado e é dita à
+    parte, numa linha (o total diz tudo o que está nos prédios; nada escondido); o contado em prédio que não está mais na planta
+    não dá pra marcar — fica fora, e a tela avisa.
+    (lib/checkout/painel/relatorio-estoque-galpao, relatorios-galpao; lib/checkout/rotas-galpao-relatorios.)
+    No menu do notebook o 📊 é só o ícone, colado na ⚙️ (sem o tracinho entre os dois), e a barra do admin ficou do tamanho que
+    tinha: medida no Chromium em todas as telas do WMS, a 1366, 1600 e 1920 px — nenhum alto de tela cresceu e nenhuma barra que
+    cabia passou a rolar; a do estoquista não mudou 1 px.
+    **Visto no caminho (anotado, não entrou neste PR):** (1) a barra do ADMIN já não cabia inteira nas telas de coluna estreita
+    (📦 Separar, 🗃️ Caixa master pendente, 🔖 Caixas com código; e 🔓 Logins abertos a partir de 1600 px): ela rola de lado e o
+    🚪 Sair fica escondido no fim — é de antes do 📊 (que não piorou: ±1 px) e pede um conserto só dela; (2) o prédio da tabela
+    ainda não abre no 📍 Mapeamento: o `?pos=` de lá abre POSIÇÃO (um prédio daria "não está cadastrado") — fica pra quando o
+    Mapeamento aceitar o prédio no endereço (vai servir também ao 10b, pra abrir o prédio que mais sai).
   - ⬜ (10b) **o que mais sai**: o mapa pintado pelas saídas da separação (as linhas `separacao` do 🕘 Histórico — existem desde
     05/12), por período; o ranking das posições e dos produtos; os que mais saem e estão guardados longe (a entrada do passo 6);
   - ⬜ (10c) **o caminho do estoquista**: pela ordem dos bipes de cada lista — as ruas mais visitadas e as passagens de uma rua
