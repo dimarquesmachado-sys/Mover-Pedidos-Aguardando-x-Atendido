@@ -1626,6 +1626,69 @@
    ]
   },
   {
+   "nome": "p49 a planta só vale com o estoque junto: o estoque fora do ar derruba o relatório do que mais sai (Codex #1287)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (pl.j) {\n    ruas = pl.j.ruas;",
+   "para": "  if (pl.j && tudo.j) {\n    ruas = pl.j.ruas;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p50 o 🔄 das saídas não pede a planta que faltou (o relatório fica sem como se montar)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!Array.isArray(ruas)) carregar();\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p51 o estoque que veio sem a planta nova vira número",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (pl.j && tudo.j) {\n    indice = INV.indexar(tudo.j.produtos);",
+   "para": "  if (tudo.j) {\n    indice = INV.indexar(tudo.j.produtos);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p52 as duas que não vieram pelo mesmo motivo: o motivo dito duas vezes",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!pl.j && !tudo.j && pl.erro === tudo.erro) return ': ' + pl.erro;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p53 o aviso sem dizer O QUE não carregou (a planta ou o estoque)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "(x.dito ? ': ' + x.erro : ' ' + x.oQue + ': ' + x.erro)",
+   "para": "(': ' + x.erro)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p54 os dois motivos grudados um no outro",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ".join(' · e');",
+   "para": ".join('');",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p55 o pedido que falha estoura o carregar (a tela fica presa em \"carregando\")",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ", (e) => ({ erro: e.message || 'erro', oQue }));",
+   "para": ");",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
    "nome": "p46 o nome do filtro sem escapar dentro da página",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
    "de": "(sRel.filtro.predio ? 'o ' : 'a ') + REL.esc(so) + ' neste período.'",

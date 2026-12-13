@@ -569,8 +569,8 @@
   {
    "nome": "h3 não carregou: os números de antes ficam na tela",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "    indice = null;\n    avisar('⚠️ Não carregou: '",
-   "para": "    avisar('⚠️ Não carregou: '",
+   "de": "    indice = null;\n    avisar('⚠️ Não carregou' + porQueNao",
+   "para": "    avisar('⚠️ Não carregou' + porQueNao",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -578,7 +578,7 @@
   {
    "nome": "h4 a outra empresa que não carregou fica calada",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "tudo.vizinha && tudo.vizinha.erro ? ['⚠️ O estoque contado da '",
+   "de": "tudo.j.vizinha && tudo.j.vizinha.erro ? ['⚠️ O estoque contado da '",
    "para": "false ? ['⚠️ O estoque contado da '",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
@@ -587,7 +587,7 @@
   {
    "nome": "h5 os pesos que faltam ficam calados",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "tudo.pesos_erro ? ['⚖️ ' + tudo.pesos_erro] : []",
+   "de": "tudo.j.pesos_erro ? ['⚖️ ' + tudo.j.pesos_erro] : []",
    "para": "[]",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
@@ -596,7 +596,7 @@
   {
    "nome": "h6 a tabela do Bling que falta fica calada",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "tudo.tabela_erro ? ['📦 ' + tudo.tabela_erro] : []);",
+   "de": "tudo.j.tabela_erro ? ['📦 ' + tudo.j.tabela_erro] : []);",
    "para": "[]);",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
@@ -767,8 +767,8 @@
   {
    "nome": "h25 a resposta sem a lista do estoque contado vira galpão vazio (zeros na tela)",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "if (!Array.isArray(pl.ruas) || !Array.isArray(tudo.produtos)) throw",
-   "para": "if (!Array.isArray(pl.ruas)) throw",
+   "de": "(Array.isArray(j[campo]) ? { j } : { erro: 'o servidor respondeu sem ' + oQue, dito: true })",
+   "para": "(Array.isArray(j[campo]) || campo === 'produtos' ? { j } : { erro: 'o servidor respondeu sem ' + oQue, dito: true })",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -776,8 +776,8 @@
   {
    "nome": "h26 a resposta sem a planta passa (a tela fica em branco, sem dizer)",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "if (!Array.isArray(pl.ruas) || !Array.isArray(tudo.produtos)) throw",
-   "para": "if (!Array.isArray(tudo.produtos)) throw",
+   "de": "(Array.isArray(j[campo]) ? { j } : { erro: 'o servidor respondeu sem ' + oQue, dito: true })",
+   "para": "(Array.isArray(j[campo]) || campo === 'ruas' ? { j } : { erro: 'o servidor respondeu sem ' + oQue, dito: true })",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -785,8 +785,8 @@
   {
    "nome": "h27 o motivo trocado (diz que faltou a planta quando faltou o estoque)",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "(Array.isArray(pl.ruas) ? 'o estoque contado' : 'a planta do galpão')",
-   "para": "(Array.isArray(pl.ruas) ? 'a planta do galpão' : 'o estoque contado')",
+   "de": "pedir('/enderecos-planta', 'ruas', 'a planta do galpão'), pedir('/localizacao-tudo', 'produtos', 'o estoque contado')",
+   "para": "pedir('/enderecos-planta', 'ruas', 'o estoque contado'), pedir('/localizacao-tudo', 'produtos', 'a planta do galpão')",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

@@ -324,20 +324,23 @@ function avisar(texto, tipo, comBotao){
   a.textContent = texto || ''; a.className = 'msg' + (tipo ? ' ' + tipo : '');
   if (texto && comBotao) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'atualizar'; b.textContent = 'Tentar de novo'; a.appendChild(b); }
 }
+/* A PLANTA e o ESTOQUE CONTADO vêm cada um por si (Codex #1287): a planta que chegou VALE mesmo com o estoque fora do ar — o relatório do
+   que mais sai (o histórico) só precisa dela, e o estoque que não leu deixava ele sem mapa, sem número e sem como tentar de novo.
+   Cada pedido devolve o que veio ({ j }) ou por que não veio ({ erro }) — nunca estoura. A resposta "ok" SEM a lista (a planta, o estoque)
+   é resposta que não dá pra ler — NÃO é "galpão vazio" (viraria zero na tela) */
+const pedir = (rota, campo, oQue) => api(rota).then((j) => (Array.isArray(j[campo]) ? { j } : { erro: 'o servidor respondeu sem ' + oQue, dito: true }), (e) => ({ erro: e.message || 'erro', oQue }));
+/* o que vai depois de "⚠️ Não carregou": o que faltou e por quê (as duas pelo mesmo motivo — sem rede, a sessão caiu —, dito uma vez só) */
+function porQueNao(pl, tudo){
+  if (!pl.j && !tudo.j && pl.erro === tudo.erro) return ': ' + pl.erro;
+  return [pl, tudo].filter((x) => !x.j).map((x) => (x.dito ? ': ' + x.erro : ' ' + x.oQue + ': ' + x.erro)).join(' · e');
+}
 async function carregar(){
   if (carregando) return;
   carregando = true; $('btAtualizar').disabled = true;
   if (!indice) avisar('carregando o estoque contado…');
-  try {
-    const [pl, tudo] = await Promise.all([api('/enderecos-planta'), api('/localizacao-tudo')]);
-    /* a resposta sem a planta ou sem a lista do estoque contado é resposta que não dá pra ler — NÃO é "galpão vazio" (viraria zero na tela) */
-    if (!Array.isArray(pl.ruas) || !Array.isArray(tudo.produtos)) throw new Error('o servidor respondeu sem ' + (Array.isArray(pl.ruas) ? 'o estoque contado' : 'a planta do galpão'));
-    ruas = pl.ruas;
-    indice = INV.indexar(tudo.produtos);
-    /* o que o servidor disse que faltou: a outra empresa do galpão que não carregou, os pesos, a tabela do Bling */
-    avisos = [].concat(tudo.vizinha && tudo.vizinha.erro ? ['⚠️ O estoque contado da ' + (tudo.vizinha.nome || 'outra empresa do galpão') + ' não carregou: o relatório está SEM os produtos dela.'] : [],
-      tudo.pesos_erro ? ['⚖️ ' + tudo.pesos_erro] : [], tudo.tabela_erro ? ['📦 ' + tudo.tabela_erro] : []);
-    lidoEm = new Date();
+  const [pl, tudo] = await Promise.all([pedir('/enderecos-planta', 'ruas', 'a planta do galpão'), pedir('/localizacao-tudo', 'produtos', 'o estoque contado')]);
+  if (pl.j) {
+    ruas = pl.j.ruas;
     const existe = {};
     todosOsPredios().forEach((c) => { existe[c] = 1; });
     if (!sel) {   /* a 1ª vez: o que estava marcado neste aparelho (os prédios que ainda existem) — ou o galpão todo */
@@ -346,11 +349,19 @@ async function carregar(){
       if (g && typeof g.quebra === 'string' && REL.NOMES_QUEBRA[g.quebra]) quebra = g.quebra;
       if (g && g.ordem && typeof g.ordem.coluna === 'string') ordem = { coluna: g.ordem.coluna, sentido: g.ordem.sentido === 'asc' ? 'asc' : 'desc' };
     } else sel = sel.filter((c) => existe[c]);   /* (lendo de novo: a planta pode ter mudado — o prédio que saiu dela sai do que está marcado) */
+  }
+  if (pl.j && tudo.j) {
+    indice = INV.indexar(tudo.j.produtos);
+    /* o que o servidor disse que faltou: a outra empresa do galpão que não carregou, os pesos, a tabela do Bling */
+    avisos = [].concat(tudo.j.vizinha && tudo.j.vizinha.erro ? ['⚠️ O estoque contado da ' + (tudo.j.vizinha.nome || 'outra empresa do galpão') + ' não carregou: o relatório está SEM os produtos dela.'] : [],
+      tudo.j.pesos_erro ? ['⚖️ ' + tudo.j.pesos_erro] : [], tudo.j.tabela_erro ? ['📦 ' + tudo.j.tabela_erro] : []);
+    lidoEm = new Date();
     avisar(avisos.join('\n'), avisos.length ? 'erro' : '');
-  } catch (e) {
-    /* não carregou: o que estava na tela pode ter mudado — os números saem (não se sabe), com o motivo e o Tentar de novo */
+  } else {
+    /* não carregou: o que estava na tela pode ter mudado — os números do estoque saem (não se sabe), com o motivo e o Tentar de novo.
+       (O estoque que veio sem a planta nova também não vira número: a conta é feita em cima dela) */
     indice = null;
-    avisar('⚠️ Não carregou: ' + (e.message || 'erro'), 'erro', true);
+    avisar('⚠️ Não carregou' + porQueNao(pl, tudo), 'erro', true);
   }
   carregando = false; $('btAtualizar').disabled = false;
   desenhar();
@@ -441,6 +452,8 @@ let sCarregando = false, sLido = null, sRel = null, sLinhas = [], sQuebraTela = 
 function lembrarSaidas(){ try { localStorage.setItem(GUARDA_S, JSON.stringify({ dias: sDias, metrica: sMetrica, quebra: sQuebra, ordem: sOrdem })); } catch (e) { /* segue sem lembrar */ } }
 async function carregarSaidas(){
   const vez = ++sVez;   /* (a resposta de um período que a pessoa já trocou não entra) */
+  /* sem a planta (ela não veio) o relatório não se monta: o 🔄 e o "Tentar de novo" daqui pedem a planta de novo também (Codex #1287) */
+  if (!Array.isArray(ruas)) carregar();
   sCarregando = true; sErro = ''; $('sAtualizar').disabled = true;
   desenharSaidas();
   try {
