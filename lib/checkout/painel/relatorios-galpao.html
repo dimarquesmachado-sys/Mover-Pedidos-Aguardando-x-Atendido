@@ -182,7 +182,8 @@
   .pl-camada .pl-seta.q1,.pl-camada .pl-seta.q2{background:#8a5a3c;color:#fff} .pl-camada .pl-seta.q3{background:#c46a2c;color:#fff}
   .pl-camada .pl-seta[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1a1406}
   .pl-camada .pl-seta:focus-visible{border-color:#fff;outline:none}
-  .pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}
+  .pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none;outline:2px solid #f2b33d;outline-offset:-2px}
+  /* (13/12) o contorno acima mantém a rua marcada visível mesmo no prédio verde (o verde abaixo vence só o fundo) */
   /* (13/12) no 🚶, o prédio onde as viagens pararam em VERDE (o laranja é das setas), do mais fraco ao mais forte */
   .pl-camada.caminho .pl.q1{background:rgba(61,196,160,.2)} .pl-camada.caminho .pl.q2{background:rgba(61,196,160,.32)} .pl-camada.caminho .pl.q3{background:rgba(61,196,160,.46);color:var(--texto)}
   .pl-camada.caminho .pl.q4{background:rgba(61,196,160,.62);color:var(--texto)} .pl-camada.caminho .pl.q5{background:rgba(61,196,160,.8);color:#0b1020}
