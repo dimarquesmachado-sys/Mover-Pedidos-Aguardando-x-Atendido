@@ -632,7 +632,7 @@
   {
    "nome": "h10 a linha da tabela marca o prédio",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "if (d.predio && bt.classList.contains('cel')) {",
+   "de": "if (d.predio && ['cel', 'pl', 'pl-novo'].some((c) => bt.classList.contains(c))) {",
    "para": "if (d.predio) {",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"

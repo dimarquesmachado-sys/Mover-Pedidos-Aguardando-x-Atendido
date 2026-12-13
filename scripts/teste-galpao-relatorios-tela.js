@@ -24,6 +24,11 @@
         no dele), quem (uma pessoa; a que não está no período novo deixa de estar escolhida), o lugar pelo toque no mapa das
         passagens (uma rua, uma passagem; de novo, volta), as quebras e a ordem, a planilha, o pé; não carregou → nenhum número e o
         Tentar de novo; a resposta sem a lista; nenhuma viagem de verdade; o que faltou dito; sem a planta (o 🔄 dele pede ela);
+     C4 (13/12) 🗺️ O MAPA NA PLANTA rodando: o 🔥 e o 📦 abrem com o desenho do galpão (um só na página: vai pra dentro do relatório
+        aberto), um botão por prédio e por rua com o mesmo toque das fileiras; o tamanho (o galpão inteiro no quadro; o teto de altura),
+        o + − ⤢ e a pinça (no meio do gesto os botões ficam), o zoom e "planta | ruas" lembrados; o quadro fora da tela; não carregou
+        → o desenho sai junto; a planta de agora diferente do desenho (o riscado, a fila do que falta desenhar). Os testes de antes
+        olham as FILEIRAS (a caixa de brinquedo deles "lembra" ruas);
      D  a ligação de verdade (lib/checkout/rotas-operacao): as três empresas — a Girassol e a GOOD (o galpão dividido) com a tela
         delas, a AMB (WMS desligado) com "desligado"; o menu do WMS (o 📊 só pro admin: o ícone na barra, o nome no celular), a
         tela de entrar quando a sessão cai e a versão do WMS com os arquivos novos na conta. */
@@ -52,8 +57,8 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', arquivo), 'utf8');
     assert.ok(!telaHtml.includes(marcador) && telaHtml.split(codigo).length === 2, arquivo + ': a peça entra INTEIRA, uma vez (o mesmo arquivo que os testes carregam)');
   }
-  assert.deepStrictEqual(T.PECAS.map((p) => p[1]), ['mapa-galpao.js', 'inventario-galpao.js', 'relatorio-estoque-galpao.js', 'relatorio-saidas-galpao.js', 'relatorio-caminho-galpao.js'],
-    'as contas dependem do inventário (ele entra antes), o relatório das saídas usa as peças do de estoque (entra depois dele) e o do caminho usa as dos dois (entra por último)');
+  assert.deepStrictEqual(T.PECAS.map((p) => p[1]), ['mapa-galpao.js', 'inventario-galpao.js', 'relatorio-estoque-galpao.js', 'relatorio-saidas-galpao.js', 'relatorio-caminho-galpao.js', 'relatorio-planta-galpao.js'],
+    'as contas dependem do inventário (ele entra antes), o relatório das saídas usa as peças do de estoque (entra depois dele), o do caminho usa as dos dois — e o mapa na planta não usa nenhuma (entra por último)');
   assert.ok(telaHtml.includes('const CASA = {"id":"girassol","nome":"Girassol"};'), 'de quem é a tela');
   assert.ok(T.renderizar(marca, {}).includes('const CASA = null;') && T.renderizar(marca).includes('const CASA = null;') && T.renderizar(marca, { casa: { id: 'x' } }).includes('const CASA = null;'), 'sem a empresa (galpão de uma só): null');
   assert.ok(T.renderizar(marca, { casa: { id: 'a</script><b>', nome: 'N' } }).includes('const CASA = {"id":"a\\u003c/script>\\u003cb>","nome":"N"};'), 'o que vai pro script não fecha o script');
@@ -61,7 +66,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   assert.throws(() => T.renderizar({ LOGO: 'x', PREFIXO: '/g' }), /relatorios-galpao: a marca da empresa não tem NOME/);
   assert.throws(() => T.renderizar(null), /relatorios-galpao: a marca da empresa não tem LOGO, PREFIXO, NOME/);
   const scripts = [...telaHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.strictEqual(scripts.length, 6, 'as cinco peças e o script da tela');
+  assert.strictEqual(scripts.length, 7, 'as seis peças e o script da tela');
   assert.ok(!telaHtml.includes('\ufeff'), 'nenhum caractere invisível no arquivo (o BOM da planilha é escrito como \\ufeff no script)');
   /* o PÉ da tela estreita: logo depois do mapa, dentro do quadro de marcar (é irmão dele: o estilo só mostra com o mapa ABERTO), escondido
      até a tela ter o que dizer; gruda na beira de baixo; só até 1099 px (acima disso o resultado já está ao lado) */
@@ -77,20 +82,47 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
        a legenda e o pé DENTRO do quadro de marcar (ele gruda na beira de baixo enquanto se rola o mapa), e o resultado com nome */
     assert.ok(/<div id="aviso"[^>]*><\/div>\s*<div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"><\/div>\s*<div class="rel" id="relEstoque">/.test(telaHtml) && (telaHtml.match(/<div class="rel" id="rel/g) || []).length === 3, 'as abas e o quadro do 📦 Estoque');
     const sai = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relSaidas" hidden>'), telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'));
-    assert.ok(sai.length > 500 && /^<div class="rel" id="relSaidas" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="sPeriodos"><\/div>\s*<div class="cl-teclas" id="sMetricas"><\/div>\s*<div class="cl-mapa" id="sCalor"><\/div>\s*<div class="cl-legenda" id="sLegenda" hidden>/.test(sai) &&
+    assert.ok(sai.length > 500 && /^<div class="rel" id="relSaidas" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="sPeriodos"><\/div>\s*<div class="cl-linha"><div class="cl-teclas" id="sMetricas"><\/div><div class="rl-modo" id="sModo" role="group" aria-label="Como ver o mapa"><\/div><\/div>\s*<div id="sPlanta"><\/div>\s*<div class="cl-mapa" id="sCalor"><\/div>\s*<div class="cl-legenda" id="sLegenda" hidden>/.test(sai) &&
       /<button type="button" class="rl-pe sempre" id="sPe" data-acao="s-ver" title="Ver o resultado" hidden><span id="sPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="sResultado"/.test(sai), 'o 2º relatório: escondido de saída; o pé no quadro do mapa');
     for (const id of ['sTitulo', 'sLido', 'sLimpar', 'sAtualizar', 'sAviso', 'sNumeros', 'sDias', 'sNotas', 'sAbc', 'sQuebras', 'sOrdenar', 'sPlanilha', 'sTabela', 'sQuantas']) assert.strictEqual(sai.split('id="' + id + '"').length, 2, 'o 2º relatório tem o ' + id + ', uma vez');
     assert.ok(/id="sLimpar" data-acao="s-limpar"[^>]* hidden>/.test(sai) && /id="sPlanilha" data-acao="s-planilha"[^>]* disabled>/.test(sai) && sai.includes('As saídas são as separações feitas pelo WMS — existem desde 05/12/2026.') && sai.includes('a entrada da rua é do lado do 01'));
     assert.deepStrictEqual((sai.match(/<i class="cl-p q(\d)"><\/i>/g) || []).map((x) => x.replace(/\D/g, '')), ['1', '2', '3', '4', '5'], 'a legenda: os cinco tons, do que sai menos pro que sai mais');
     /* (13/12, 10c) O 3º RELATÓRIO: escondido de saída; as teclas do período e de quem, o mapa das passagens, a legenda e o pé no quadro de
        marcar; o resultado com nome, o aviso dele, a frase e a explicação do que é uma viagem */
-    const cam = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'), telaHtml.indexOf('<script>'));
+    const cam = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'), telaHtml.indexOf('<!-- 🗺️ a planta do galpão'));
     assert.ok(cam.length > 500 && /^<div class="rel" id="relCaminho" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="cPeriodos"><\/div>\s*<div class="cl-teclas" id="cPessoas"><\/div>\s*<div id="cMatriz"><\/div>\s*<div class="cl-legenda" id="cLegenda" hidden>/.test(cam) &&
       /<button type="button" class="rl-pe sempre" id="cPe" data-acao="c-ver" title="Ver o resultado" hidden><span id="cPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="cResultado"/.test(cam), 'o 3º relatório: escondido de saída; o pé no quadro do mapa');
     for (const id of ['cTitulo', 'cLido', 'cLimpar', 'cAtualizar', 'cAviso', 'cNumeros', 'cNotas', 'cFrase', 'cQuebras', 'cOrdenar', 'cPlanilha', 'cTabela', 'cQuantas', 'cComo']) assert.strictEqual(cam.split('id="' + id + '"').length, 2, 'o 3º relatório tem o ' + id + ', uma vez');
     assert.ok(/id="cLimpar" data-acao="c-limpar"[^>]* hidden>/.test(cam) && /id="cPlanilha" data-acao="c-planilha"[^>]* disabled>/.test(cam) && cam.includes('a linha é de onde saiu · a coluna, pra onde foi'));
     assert.deepStrictEqual((cam.match(/<i class="cl-p q(\d)"><\/i>/g) || []).map((x) => x.replace(/\D/g, '')), ['1', '2', '3', '4', '5'], 'a legenda do 3º: os cinco tons');
     assert.ok(/<span class="cl-escala"><span>menos<\/span>(<i class="cl-p q\d"><\/i>){5}<span>mais vezes<\/span><\/span>/.test(cam) && css.includes('.cl-escala{display:inline-flex;align-items:center;gap:4px}'), 'a escala dos tons é uma peça só (não quebra no meio)');
+    /* (13/12) 🗺️ O MAPA NA PLANTA: UM desenho só na página — escondido de saída, fora dos relatórios (vai pra dentro do que abrir) —, no quadro que
+       rola e recorta, com o − + ⤢ por cima dele e, embaixo, a fila do que ainda está fora do desenho; o lugar dele no 📦 (dentro do "Marcar
+       prédios soltos") e no 🔥, sempre ANTES das fileiras; e as teclas "planta | ruas" (no 🔥 na linha do "contar": sem gastar outra) */
+    const pl = telaHtml.slice(telaHtml.indexOf('<!-- 🗺️ a planta do galpão'), telaHtml.indexOf('<script>'));
+    assert.ok(/^<!-- 🗺️ a planta do galpão[^>]*-->\s*<div class="pl-caixa" id="plantaCaixa" hidden>\s*<div class="pl-moldura">\s*<div class="pl-rolagem" id="plantaRolagem"><div class="pl-quadro" id="planta"><!-- lib\/checkout\/painel\/planta-galpao\.html/.test(pl) &&
+      /<div class="pl-botoes" id="plantaBotoes"><\/div><\/div>\n<\/div><\/div>\s*<div class="pl-zoom" role="group" aria-label="Zoom da planta">/.test(pl) && /<\/button><\/div>\s*<\/div>\s*<div id="plantaExtras"><\/div>\s*<\/div>\s*<\/div>\s*$/.test(pl), 'o desenho: escondido de saída, o quadro, o zoom por cima e a fila embaixo');
+    for (const id of ['plantaCaixa', 'plantaRolagem', 'planta', 'plantaDesenho', 'plantaBotoes', 'plantaExtras', 'plMais', 'plMenos', 'plInteira']) assert.strictEqual(pl.split('id="' + id + '"').length, 2, 'o desenho tem o ' + id + ', uma vez');
+    assert.ok(telaHtml.indexOf('<!-- 🗺️ a planta do galpão') > telaHtml.indexOf('id="cComo"') && !/id="planta/.test(telaHtml.slice(0, telaHtml.indexOf('<!-- 🗺️ a planta do galpão'))), 'fora dos três relatórios (nenhum deles nasce com o desenho dentro)');
+    assert.ok(pl.includes('<button type="button" id="plMais" data-acao="pl-mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="plMenos" data-acao="pl-menos" aria-label="Diminuir a planta" title="Diminuir">−</button>' +
+      '<button type="button" id="plInteira" data-acao="pl-inteira" aria-label="Ver o galpão inteiro" title="Ver o galpão inteiro" aria-pressed="true">⤢</button></div>'), 'o + em cima, o − embaixo dele e o ⤢ (aceso: abre inteira)');
+    assert.ok(telaHtml.includes('<details class="rl-mapa" id="mapaBox"><summary>🗺️ Marcar prédios soltos</summary><div class="cl-linha"><div class="rl-modo" id="modo" role="group" aria-label="Como ver o mapa"></div></div><div id="ePlanta"></div><div class="mapa" id="mapa"></div></details>'), 'no 📦: dentro do "Marcar prédios soltos"');
+    assert.ok(sai.includes('<span id="sLegendaRuas">· a entrada da rua é do lado do 01</span>') && sai.split('id="sPlanta"').length === 2 && sai.split('id="sModo"').length === 2);
+    /* o estilo: o quadro recorta e rola de lado; as letras do próprio desenho escondidas (não se leem no mapinha); tudo que é letra, borda e
+       canto dos botões vai dividido pela escala (--k); os tons como os das fileiras; o marcado de cada mapa; o "em cima" só onde há mouse */
+    assert.ok(css.includes('.pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}') && css.includes('.pl-quadro{position:relative;overflow:hidden;') && css.includes('.pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0;--k:1}') &&
+      css.includes('.pl-desenho [data-rotulo]>span{visibility:hidden}'), 'o quadro e o desenho');
+    assert.ok(css.includes('.pl-camada button{position:absolute;margin:0;padding:0;min-width:0;min-height:0;line-height:1.1;white-space:nowrap;border:calc(1px / var(--k)) solid transparent;border-radius:calc(3px / var(--k))}') &&
+      css.includes('.pl-camada .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;'), 'o botão no lugar que o desenho deu, com a borda da espessura da TELA; o que não cabe não vaza');
+    const tonsPl = [1, 2, 3, 4].map((q) => Number((new RegExp('\\.pl-camada \\.pl\\.q' + q + '\\{background:rgba\\(255,128,48,(\\.\\d+)\\)').exec(css) || [])[1]));
+    assert.ok(tonsPl.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tonsPl[k - 1])) && css.includes('.pl-camada .pl.q5{background:#ff8030;color:#1a1406}') && /\.pl-camada \.pl\.q4\{background:rgba\(255,128,48,\.\d+\);color:#1a1406\}/.test(css), 'os tons do desenho: ' + tonsPl);
+    assert.ok(css.includes('.pl-camada .pl[aria-pressed="true"]{z-index:3;border-color:#fff;box-shadow:0 0 0 calc(2px / var(--k)) #fff}') && css.includes('.pl-camada.marca .pl[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);box-shadow:none;color:#1a1406}') &&
+      css.includes('.pl-camada .pl-rua{z-index:4;') && css.includes('.pl-camada .pl-rua[aria-pressed="true"]{background:var(--girassol);') && css.includes('.pl-camada .pl-rua[aria-pressed="mixed"]{border-style:dashed;'),
+      'o filtrado com o aro branco (a cor do tom fica); o marcado do 📦 cheio; o nome da rua por cima dos prédios, aceso / em parte');
+    assert.ok(css.includes('@media (hover:hover){ .pl-camada .pl:hover,.pl-camada .pl-rua:hover{border-color:#fff} }') && (css.match(/\.pl-camada \.pl(-rua)?:hover/g) || []).length === 2, 'o "em cima" só onde há mouse (no toque ele gruda e parece marcado)');
+    assert.ok(css.includes('.pl-zoom{position:absolute;right:5px;bottom:5px;z-index:6;display:flex;flex-direction:column;gap:3px}') && css.includes('.pl-moldura{position:relative}') && css.includes('.pl-zoom button{width:26px;height:24px;'), 'o − + ⤢ pequeno, no canto de baixo do desenho');
+    assert.ok(css.includes('@media (max-width:359px){ .rl-modo{gap:3px} .rl-modo button{padding:4px 5px;font-size:12px} }'), 'no celular de 320 as teclas "planta | ruas" encolhem pra caber na linha do "contar"');
+    assert.ok(css.includes('.rl-modo:empty{display:none}') && css.includes('#plantaExtras:empty{display:none}') && css.includes('.cl-linha{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}'));
     /* o ✕ de tirar o filtro: na tela estreita só o ✕ (o título do resultado não fica espremido), com o nome pra quem usa leitor de tela */
     assert.ok(/id="sLimpar" data-acao="s-limpar" aria-label="Tirar o filtro" [^>]*>✕<span class="so-largo"> galpão todo<\/span><\/button>/.test(sai) && /id="cLimpar" data-acao="c-limpar" aria-label="Tirar o filtro" [^>]*>✕<span class="so-largo"> todas<\/span><\/button>/.test(cam));
     /* o mapa das passagens: uma grade de 24 px (a letra da rua) + uma coluna por rua — encolhe até caber; a casa vazia e a que não existe */
@@ -176,11 +208,20 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   function abrir(o) {
     const op = o || {};
     const els = {}, pedidos = [], baixadas = [], guardado = { v: op.guardado === undefined ? null : op.guardado };
-    const no = (extra) => Object.assign({ _t: '', innerHTML: '', className: '', hidden: false, disabled: false, open: false, dataset: {}, filhos: [], ouv: {},
-      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, remove() { this.removido = true; }, click() { if (this.download) baixadas.push({ nome: this.download, href: this.href }); } }, extra);
+    /* (13/12, o mapa na planta) o que ela usa do navegador: o estilo (com as variáveis), os atributos, quem é o pai (o desenho muda de relatório) e a
+       largura do quadro — `op.larguraPlanta` (px; 0 = fora da tela), a de um celular por padrão */
+    const estilo = () => ({ vars: {}, setProperty(k, v) { this.vars[k] = v; } });
+    const no = (extra) => Object.assign({ _t: '', innerHTML: '', className: '', hidden: false, disabled: false, open: false, dataset: {}, filhos: [], ouv: {}, attrs: {}, style: estilo(), parentNode: null, scrollLeft: 0,
+      addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { if (c.parentNode) c.parentNode.filhos = c.parentNode.filhos.filter((x) => x !== c); c.parentNode = this; this.filhos.push(c); this.postos = (this.postos || 0) + 1; },
+      setAttribute(k, v) { this.attrs[k] = String(v); }, getBoundingClientRect() { return { left: 0, top: 0 }; },
+      remove() { this.removido = true; }, click() { if (this.download) baixadas.push({ nome: this.download, href: this.href }); } }, extra);
     const comTexto = (e) => Object.defineProperty(e, 'textContent', { get() { return this._t; }, set(v) { this._t = String(v); this.filhos.length = 0; }, enumerable: true });
     const el = (id) => els[id] || (els[id] = comTexto(no({ id })));
+    const larguraPlanta = { v: op.larguraPlanta === undefined ? 340 : op.larguraPlanta };
+    Object.defineProperty(el('plantaRolagem'), 'clientWidth', { get: () => larguraPlanta.v });
+    el('plantaCaixa').hidden = true;   /* (a marcação traz o desenho escondido — conferido lá em cima, na tela montada) */
     let ouvClique = null, recarregou = 0;
+    const ouvJanela = {};
     const blobs = [];
     const respostas = { planta: op.planta || (() => ({ ok: true, ruas })), tudo: op.tudo || (() => ({ ok: true, produtos: PRODUTOS, vizinha: { id: 'good', nome: 'GOOD' } })), logout: () => ({ ok: true }),
       saidas: op.saidas || ((u) => saidasDe(u)),   /* (13/12, 10b: o que saiu — a resposta da rota, pelo período pedido na URL) */
@@ -189,9 +230,11 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const caixa = { document: { getElementById: el, createElement: (tag) => comTexto(no({ tag, dataset: {} })), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, body: no({}) },
       location: { reload() { recarregou++; }, search: op.busca || '' },
       localStorage: op.semArmazenamento ? { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); }, removeItem() { throw new Error('bloqueado'); } }
-        : { getItem: (k) => (k === 'galpao_relatorio_estoque' ? guardado.v : Object.prototype.hasOwnProperty.call(outros, k) ? outros[k] : null), setItem: (k, v) => { if (k === 'galpao_relatorio_estoque') guardado.v = v; else outros[k] = String(v); },
+        /* (o mapa: os testes de antes olham as FILEIRAS — o aparelho deles "lembra" 'ruas'; os do mapa na planta abrem com `mapa: null`, nada lembrado) */
+        : { getItem: (k) => (k === 'galpao_relatorio_estoque' ? guardado.v : Object.prototype.hasOwnProperty.call(outros, k) ? outros[k] : k === 'galpao_relatorio_mapa' ? (op.mapa === undefined ? 'ruas' : op.mapa) : null), setItem: (k, v) => { if (k === 'galpao_relatorio_estoque') guardado.v = v; else outros[k] = String(v); },
           removeItem: (k) => { if (k === 'gbkp_logado') guardado.saiu = true; } },
       matchMedia: (q) => ({ matches: op.largo === true && q === '(min-width:1100px)' }),
+      addEventListener: (tp, f) => { ouvJanela[tp] = f; }, innerHeight: op.alturaJanela === undefined ? 780 : op.alturaJanela,
       URL: { createObjectURL: (b) => { blobs.push(b); return 'blob:' + blobs.length; }, revokeObjectURL() {} },
       Blob: function (partes, opc) { this.texto = partes.join(''); this.tipo = opc && opc.type; },
       setTimeout: (f) => { f(); }, console, JSON, Date, String, Array, Object, Error, Number, Math, Promise, encodeURIComponent,
@@ -207,7 +250,11 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     for (const s of scripts) vm.runInContext(s, caixa);
     const botao = (dataset, classes) => ({ disabled: false, dataset, classList: { contains: (c) => (classes || []).indexOf(c) >= 0 } });
     const clicar = (b) => ouvClique({ target: { closest: (s) => { assert.strictEqual(s, 'button'); return b; } } });
-    return { caixa, el, pedidos, baixadas, blobs, guardado, outros, respostas, botao, clicar, recarregou: () => recarregou,
+    return { caixa, el, pedidos, baixadas, blobs, guardado, outros, respostas, botao, clicar, recarregou: () => recarregou, larguraPlanta, ouvJanela,
+      /* (13/12) a planta: os botões que estão no desenho, em que relatório ele está e de que tamanho */
+      plBotoes: () => el('plantaBotoes').innerHTML, plCasa: () => (el('plantaCaixa').parentNode ? el('plantaCaixa').parentNode.id : null),
+      plTamanho: () => [el('planta').style.width, el('planta').style.height, el('plantaDesenho').style.vars['--k'], el('plantaDesenho').style.transform],
+      plModo: (id) => (/data-mapa="([a-z]+)" aria-pressed="true"/.exec(el(id).innerHTML) || [])[1],
       mudarOrdemS: async (valor) => { el('sOrdenar').ouv.change({ target: { value: valor } }); await folga(); },
       mudarOrdemC: async (valor) => { el('cOrdenar').ouv.change({ target: { value: valor } }); await folga(); },
       cNumeros: () => [...el('cNumeros').innerHTML.matchAll(/<small>([^<]*)<\/small><b>([^<]*)<\/b>/g)].map((m) => m[1] + ': ' + m[2]),
@@ -826,6 +873,170 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     await t.toque({ rel: 'caminho' }); await t.toque({ dias: '7' }); await t.toque({ quebra: 'viagens' }); await t.toque({ ondeRua: 'B' });
     assert.deepStrictEqual([t.relAberto(), pedC(t), t.cAba(), t.doS('cOnde')], ['caminho', ['?dias=30', '?dias=7'], 'viagens', { rua: 'B' }]); }
 
+  /* ═══ C4 — 🗺️ O MAPA NA PLANTA rodando (13/12) ═══ (aqui o aparelho não lembra nada do mapa — `mapa: null` —: vale o padrão, a planta) */
+  const nPl = (t, re) => (t.plBotoes().match(re) || []).length;
+  const K340 = 340 / 1146;   /* o galpão inteiro nos 340 px do quadro do celular de brinquedo */
+  { /* o 🔥 abre na PLANTA: o desenho vai pra dentro dele, com um botão por prédio e por rua; as fileiras NÃO são desenhadas */
+    const t = abrir({ mapa: null, busca: '?r=saidas' }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, t.el('sCalor').innerHTML, t.plModo('sModo'), t.el('sLegenda').hidden, t.el('sLegendaRuas').hidden, t.outros], ['sPlanta', false, '', 'planta', false, true, {}], 'abrir não é "lembrar": nada gravado');
+    assert.deepStrictEqual([nPl(t, /class="pl q\d" data-filtro-predio="/g), nPl(t, /class="pl-rua" data-filtro-rua="/g), nPl(t, /class="pl fora"/g), nPl(t, /aria-pressed="true"/g)], [todos.length, ruas.length, 0, 0]);
+    assert.ok(t.plBotoes().startsWith('<div class="pl-camada" style="font-size:calc(8px / var(--k))">') && t.plBotoes().includes('class="pl q5" data-filtro-predio="D-01" aria-pressed="false" aria-label="D-01: 11 saídas · 160 un." title="D-01: 11 saídas · 160 un."') &&
+      /data-filtro-predio="D-01"[^>]*><small>11<\/small><\/button>/.test(t.plBotoes()) && /class="pl q0" data-filtro-predio="A-03"[^>]*><\/button>/.test(t.plBotoes()), 'o mesmo tom e o mesmo número das fileiras; no mapinha só o valor (o prédio que não saiu, só a cor)');
+    /* o tamanho: o galpão inteiro na largura do quadro, recortado na moldura; a escala vai pro desenho (--k: a letra não encolhe junto) */
+    assert.deepStrictEqual(t.plTamanho(), ['340px', '281px', String(K340), 'scale(' + K340 + ') translate(-48px,-128px)']);
+    assert.deepStrictEqual([t.el('plMenos').disabled, t.el('plMais').disabled, t.el('plInteira').attrs['aria-pressed'], t.el('plantaExtras').innerHTML], [true, false, 'true', ''], 'inteira: o − parado; nada fora do desenho');
+    /* O TOQUE no prédio e na rua do desenho filtra como o das fileiras; o mapa continua inteiro, com o marcado; de novo, volta */
+    await t.toque({ filtroPredio: 'D-01' }, ['pl', 'q5']);
+    assert.deepStrictEqual([t.el('sTitulo').textContent, t.sNumeros()[0], nPl(t, /aria-pressed="true"/g), /data-filtro-predio="D-01" aria-pressed="true"/.test(t.plBotoes()), nPl(t, /class="pl q\d"/g), t.el('sLimpar').hidden],
+      ['🔥 O que mais saiu — os últimos 30 dias (10/12 a 13/12) · só prédio D-01', 'Saídas: 11', 1, true, todos.length, false]);
+    await t.toque({ filtroRua: 'A' }, ['pl-rua']);
+    assert.deepStrictEqual([t.el('sTitulo').textContent, nPl(t, /aria-pressed="true"/g), /class="pl-rua" data-filtro-rua="A" aria-pressed="true" aria-label="Rua A: 5 saídas · 500 un\."/.test(t.plBotoes())], ['🔥 O que mais saiu — os últimos 30 dias (10/12 a 13/12) · só Rua A', 1, true]);
+    await t.toque({ filtroRua: 'A' }, ['pl-rua']);
+    assert.deepStrictEqual([t.el('sTitulo').textContent, nPl(t, /aria-pressed="true"/g)], ['🔥 O que mais saiu — os últimos 30 dias (10/12 a 13/12)', 0]);
+    /* a métrica muda o número e o tom do desenho */
+    await t.toque({ metrica: 'unidades' });
+    assert.ok(/class="pl q5" data-filtro-predio="A-01"[^>]*;font-size:calc\(7px \/ var\(--k\)\)"><small>500<\/small>/.test(t.plBotoes()) && /class="pl q3" data-filtro-predio="D-01" aria-pressed="false" aria-label="D-01: 11 saídas · 160 un\."[^>]*><\/button>/.test(t.plBotoes()),
+      'o "500" cabe na letra menor; o "160" do D-01 (um prédio mais estreito) não cabe nem nela: fica SEM número, com a cor e o título — nunca "16"');
+    await t.toque({ metrica: 'vezes' });
+    /* O ZOOM: o + (os passos do mapa dos Endereços), o − de volta ao inteiro, o ⤢; fica lembrado; com mais tamanho cabe o número do prédio */
+    await t.toque({ acao: 'pl-mais' });
+    assert.deepStrictEqual([t.doS('zoomPl'), t.outros.galpao_relatorio_planta_zoom, t.plTamanho(), t.el('plMenos').disabled, t.el('plMais').disabled, t.el('plInteira').attrs['aria-pressed']],
+      [0.37, '0.37', ['424px', '350px', '0.37', 'scale(0.37) translate(-48px,-128px)'], false, false, 'false']);
+    assert.ok(/data-filtro-predio="D-01"[^>]*><b>01<\/b><small>11<\/small><\/button>/.test(t.plBotoes()), 'os botões são refeitos no tamanho novo: agora cabem as 2 linhas');
+    await t.toque({ acao: 'pl-menos' });
+    assert.deepStrictEqual([t.doS('zoomPl'), t.outros.galpao_relatorio_planta_zoom, t.plTamanho()[0], t.el('plMenos').disabled, t.el('plInteira').attrs['aria-pressed']], [null, 'inteira', '340px', true, 'true'], 'chegando na largura do quadro volta a ser "inteira" (acompanha a tela)');
+    await t.toque({ acao: 'pl-mais' }); await t.toque({ acao: 'pl-mais' });
+    assert.deepStrictEqual([t.doS('zoomPl'), t.plTamanho()[0]], [0.46, '527px']);
+    await t.toque({ acao: 'pl-inteira' });
+    assert.deepStrictEqual([t.doS('zoomPl'), t.outros.galpao_relatorio_planta_zoom, t.plTamanho()[0]], [null, 'inteira', '340px']);
+    /* A PINÇA: no meio do gesto só o tamanho muda — os botões FICAM (trocar o que está debaixo do dedo solta o gesto); quando os dedos saem, são refeitos e o zoom fica lembrado */
+    { const r = t.el('plantaRolagem'), dedos = (d) => ({ touches: [{ clientX: 100, clientY: 100 }, { clientX: 100 + d, clientY: 100 }], preventDefault() {} }), antes = t.plBotoes();
+      r.ouv.touchstart(dedos(100)); r.ouv.touchmove(dedos(200));
+      assert.deepStrictEqual([t.doS('zoomPl'), t.plTamanho()[0], t.plTamanho()[2], t.plBotoes() === antes, t.outros.galpao_relatorio_planta_zoom, t.el('plMenos').disabled], [0.59, '676px', '0.59', true, 'inteira', false]);
+      r.ouv.touchend({ touches: [] });
+      assert.deepStrictEqual([t.outros.galpao_relatorio_planta_zoom, t.plBotoes() === antes, /data-filtro-predio="D-01"[^>]*><b>01<\/b><small>11<\/small><\/button>/.test(t.plBotoes())], ['0.59', false, true]); }
+    await t.toque({ acao: 'pl-inteira' });
+    /* PLANTA | RUAS: as fileiras de antes no lugar do desenho (um dos dois); a escolha fica lembrada e vale pro 📦 também */
+    await t.toque({ mapa: 'ruas' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, (t.el('sCalor').innerHTML.match(/class="cl-p q/g) || []).length, t.plModo('sModo'), t.plModo('modo'), t.outros.galpao_relatorio_mapa, t.el('sLegendaRuas').hidden, t.doS('plCasa')],
+      [true, todos.length, 'ruas', 'ruas', 'ruas', false, null]);
+    await t.toque({ mapa: 'planta' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('sCalor').innerHTML, t.plModo('sModo'), t.outros.galpao_relatorio_mapa, t.el('sLegendaRuas').hidden, nPl(t, /class="pl q\d" data-filtro-predio="/g)], [false, '', 'planta', 'planta', true, todos.length]);
+    await t.toque({ mapa: 'outra-coisa' });
+    assert.deepStrictEqual([t.plModo('sModo'), t.outros.galpao_relatorio_mapa], ['planta', 'planta'], 'o que não é "ruas" é a planta');
+    /* O DESENHO NÃO PASSEIA: desenhar de novo (o filtro, a métrica, o estoque lido de novo — que redesenha os três relatórios) não tira ele do lugar
+       nem põe de novo (mudar de lugar perde a rolagem de lado do zoom): entrou no 🔥 UMA vez (as fileiras só escondem ele, não tiram), nunca no 📦 */
+    await t.toque({ acao: 'atualizar' }); await t.toque({ filtroRua: 'D' }, ['pl-rua']); await t.toque({ acao: 's-limpar' });
+    assert.deepStrictEqual([t.plCasa(), t.el('sPlanta').postos, t.el('ePlanta').postos || 0, t.el('sPlanta').filhos.length], ['sPlanta', 1, 0, 1]);
+    /* NÃO CARREGOU: o desenho sai junto com os números (não fica o mapa do período de antes); o Tentar de novo traz de volta */
+    t.respostas.saidas = () => new Error('caiu');
+    await t.toque({ acao: 's-atualizar' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('sModo').innerHTML, t.el('sLegenda').hidden, t.el('sNumeros').innerHTML, t.el('sAviso').textContent, t.doS('plPinta')], [true, '', true, '', '⚠️ Não carregou: sem resposta do servidor (a internet caiu?) — tente de novo', null]);
+    t.respostas.saidas = (u) => saidasDe(u);
+    await t.toque({ acao: 's-atualizar' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.plCasa(), t.plModo('sModo'), nPl(t, /class="pl q\d" data-filtro-predio="/g)], [false, 'sPlanta', 'planta', todos.length]);
+  }
+  { /* o que estava LEMBRADO: o zoom (o que não é número, ou não é zoom, é "inteira"); as fileiras */
+    let t = abrir({ mapa: null, busca: '?r=saidas', outros: { galpao_relatorio_planta_zoom: '0.8' } }); await folga();
+    assert.deepStrictEqual([t.doS('zoomPl'), t.plTamanho(), t.el('plMenos').disabled, t.el('plInteira').attrs['aria-pressed']], [0.8, ['917px', '758px', '0.8', 'scale(0.8) translate(-48px,-128px)'], false, 'false']);
+    t = abrir({ mapa: null, busca: '?r=saidas', outros: { galpao_relatorio_planta_zoom: '9' } }); await folga();
+    assert.deepStrictEqual([t.plTamanho()[0], t.el('plMais').disabled, t.el('plMenos').disabled], ['1834px', true, false], 'nunca além do máximo (1,6): o + parado');
+    for (const z of ['inteira', 'abc', '-1', '0', '']) { t = abrir({ mapa: null, busca: '?r=saidas', outros: { galpao_relatorio_planta_zoom: z } }); await folga(); assert.deepStrictEqual([t.doS('zoomPl'), t.plTamanho()[0]], [null, '340px'], z); }
+    t = abrir({ mapa: 'ruas', busca: '?r=saidas' }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.plBotoes(), t.el('plantaCaixa').hidden, (t.el('sCalor').innerHTML.match(/class="cl-p q/g) || []).length, t.plModo('sModo')], [null, '', true, todos.length, 'ruas'], 'lembrado "ruas": o desenho nem sai do lugar');
+    /* …e, fora de uso, não é desenhado por tabela (a janela que muda de tamanho, o "Marcar prédios soltos" que abre, o + tocado por engano) */
+    t.ouvJanela.resize(); t.el('mapaBox').ouv.toggle(); await t.toque({ acao: 'pl-mais' });
+    assert.deepStrictEqual([t.plBotoes(), t.el('planta').style.width, t.el('plantaExtras').innerHTML, t.doS('zoomPl'), t.outros], ['', undefined, '', null, {}]);
+    for (const m of ['planta', 'RUAS', 'x', '']) { t = abrir({ mapa: m, busca: '?r=saidas' }); await folga(); assert.deepStrictEqual([t.plCasa(), t.el('sCalor').innerHTML, t.plModo('sModo')], ['sPlanta', '', 'planta'], m); }
+    /* a tela larga de uma coluna só (o tablet deitado): o desenho não passa de 70% da altura da janela */
+    t = abrir({ mapa: null, busca: '?r=saidas', larguraPlanta: 1000, alturaJanela: 700 }); await folga();
+    assert.deepStrictEqual(t.plTamanho().slice(0, 2), [Math.round(1146 * 490 / 947) + 'px', '490px']);
+    t = abrir({ mapa: null, busca: '?r=saidas', larguraPlanta: 1000, alturaJanela: 100 }); await folga();
+    assert.deepStrictEqual(t.plTamanho().slice(0, 2), [Math.round(1146 * 260 / 947) + 'px', '260px'], 'a janela baixinha: pelo menos 260 px de altura');
+  }
+  { /* o quadro FORA DA TELA (sem largura): nada é desenhado — e nada quebra; quando ele aparece (a janela mudou de tamanho), desenha */
+    const t = abrir({ mapa: null, busca: '?r=saidas', larguraPlanta: 0 }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.plBotoes(), t.el('planta').style.width, t.sNumeros()[0]], ['sPlanta', '', undefined, 'Saídas: 18']);
+    await t.toque({ acao: 'pl-mais' });
+    assert.deepStrictEqual([t.doS('zoomPl'), t.outros], [null, {}], 'o + sem o desenho na tela não mexe em nada');
+    t.larguraPlanta.v = 300; t.ouvJanela.resize(); await folga();
+    assert.deepStrictEqual([nPl(t, /class="pl q\d" data-filtro-predio="/g), t.plTamanho()[0]], [todos.length, '300px']);
+    t.larguraPlanta.v = 412; t.ouvJanela.resize(); await folga();
+    assert.strictEqual(t.plTamanho()[0], '412px', 'o celular deitado: o desenho acompanha');
+    /* a janela muda de tamanho SEM mudar o desenho (no celular, a barra do endereço some ao rolar): os botões FICAM — trocar o que está debaixo do
+       dedo perde o toque. Mudou a escala, ou o relatório desenhou de novo (o filtro, a métrica): aí são refeitos */
+    const marca0 = '<!-- os de antes -->';
+    t.el('plantaBotoes').innerHTML += marca0; t.ouvJanela.resize(); t.ouvJanela.resize();
+    assert.ok(t.plBotoes().endsWith(marca0), 'o mesmo tamanho: os mesmos botões');
+    await t.toque({ metrica: 'unidades' });
+    assert.ok(!t.plBotoes().includes(marca0) && /class="pl q5" data-filtro-predio="A-01"/.test(t.plBotoes()), 'o relatório desenhou de novo (a mesma escala): botões novos');
+    t.el('plantaBotoes').innerHTML += marca0; t.larguraPlanta.v = 340; t.ouvJanela.resize();
+    assert.ok(!t.plBotoes().includes(marca0) && t.plTamanho()[0] === '340px', 'a escala mudou: botões novos');
+    /* o desenho que saiu da tela e voltou (as fileiras e a planta de novo) é refeito */
+    t.el('plantaBotoes').innerHTML += marca0; await t.toque({ mapa: 'ruas' }); await t.toque({ mapa: 'planta' });
+    assert.ok(!t.plBotoes().includes(marca0) && nPl(t, /class="pl q\d" data-filtro-predio="/g) === todos.length);
+  }
+  { /* o 📦 ESTOQUE na planta: o mapa de marcar prédios — o toque no prédio marca/desmarca, no nome da rua a rua inteira; as fileiras não são desenhadas */
+    const t = abrir({ mapa: null }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, t.el('mapa').innerHTML, t.plModo('modo'), t.outros], ['ePlanta', false, '', 'planta', {}]);
+    assert.ok(t.plBotoes().startsWith('<div class="pl-camada marca" style="font-size:calc(8px / var(--k))">'));
+    assert.deepStrictEqual([nPl(t, /class="pl q0" data-predio="[^"]*" aria-pressed="true"/g), nPl(t, /class="pl-rua" data-grupo="[A-Z]:todos" aria-pressed="true"/g), /data-predio="A-01"[^>]*><b>01<\/b><\/button>/.test(t.plBotoes())], [todos.length, ruas.length, true], 'abre com o galpão todo marcado; no quadrinho, o número do prédio');
+    await t.toque({ predio: 'A-01' }, ['pl', 'q0']);
+    assert.deepStrictEqual([t.marcados().length, /data-predio="A-01" aria-pressed="false"/.test(t.plBotoes()), /data-grupo="A:todos" aria-pressed="mixed" aria-label="Rua A: 18 de 19 prédios marcados"/.test(t.plBotoes()), JSON.parse(t.guardado.v).sel.length],
+      [todos.length - 1, true, true, todos.length - 1], 'desmarca o prédio; a rua fica "em parte"; lembrado na hora');
+    await t.toque({ grupo: 'A:todos' }, ['pl-rua']);
+    assert.deepStrictEqual([t.marcados().length, /data-grupo="A:todos" aria-pressed="true"/.test(t.plBotoes())], [todos.length, true], 'o nome da rua marca a rua inteira');
+    await t.toque({ grupo: 'A:todos' }, ['pl-rua']);
+    assert.deepStrictEqual([t.marcados().length, /data-grupo="A:todos" aria-pressed="false"/.test(t.plBotoes()), t.el('titulo').textContent.indexOf('📦 Estoque de: ') === 0], [todos.length - 19, true, true], 'de novo, desmarca a rua');
+    /* o prédio que o painel acrescentou (a fila embaixo do desenho) marca igual; o que não é botão de mapa com data-predio, não */
+    await t.toque({ predio: 'A-01' }, ['pl-novo', 'q0']);
+    assert.ok(t.marcados().indexOf('A-01') >= 0);
+    const n = t.marcados().length;
+    await t.toque({ predio: 'A-03' }, ['outro']); await t.toque({ predio: 'A-03' }, []);
+    assert.strictEqual(t.marcados().length, n);
+    /* "Marcar prédios soltos" aberto: o desenho toma o tamanho do quadro que apareceu */
+    t.larguraPlanta.v = 400; t.el('mapaBox').ouv.toggle(); await folga();
+    assert.strictEqual(t.plTamanho()[0], '400px');
+    /* as fileiras no 📦 (a mesma escolha do 🔥) e de volta */
+    await t.toque({ mapa: 'ruas' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('mapa').innerHTML.length > 1000, t.plModo('modo')], [true, true, 'ruas']);
+    await t.toque({ mapa: 'planta' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('mapa').innerHTML, t.plCasa()], [false, '', 'ePlanta']);
+    /* O DESENHO É UM SÓ: vai pra dentro do relatório que abre, pintado por ele — e volta */
+    await t.toque({ rel: 'saidas' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q\d" data-filtro-predio="/g), nPl(t, /data-predio="/g), t.plBotoes().startsWith('<div class="pl-camada" style=')], ['sPlanta', todos.length, 0, true]);
+    assert.deepStrictEqual([t.el('ePlanta').filhos.length, t.el('sPlanta').filhos.length], [0, 1], 'saiu de um e entrou no outro');
+    await t.toque({ rel: 'estoque' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-predio="/g), nPl(t, /data-filtro-predio="/g), t.el('sPlanta').filhos.length], ['ePlanta', todos.length, 0, 0]);
+    /* com o 📦 aberto, ler o estoque de novo redesenha o 🔥 também (ele já tem as saídas) — e o 🔥 NÃO leva o desenho embora */
+    await t.toque({ acao: 'atualizar' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-predio="/g), t.el('sPlanta').filhos.length, t.el('plantaCaixa').hidden], ['ePlanta', todos.length, 0, false]);
+    /* o 🚶 (o mapa dele é o quadro das passagens) não mexe no desenho — nem quando o estoque é lido de novo com ele aberto */
+    await t.toque({ rel: 'caminho' });
+    const antes = t.plBotoes();
+    await t.toque({ acao: 'atualizar' });
+    assert.deepStrictEqual([t.plCasa(), t.plBotoes() === antes, t.el('cMatriz').innerHTML.length > 500], ['ePlanta', true, true]);
+  }
+  { /* sem a planta do galpão (não carregou): nem o desenho, nem as teclas "planta | ruas" — no 📦 e no 🔥 */
+    const t = abrir({ mapa: null, planta: () => new Error('planta') }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, t.el('modo').innerHTML, t.plBotoes()], [null, true, '', '']);
+    await t.toque({ rel: 'saidas' });
+    assert.deepStrictEqual([t.plCasa(), t.el('sModo').innerHTML, t.el('sCalor').innerHTML], [null, '', '']);
+    /* a planta chega depois (o Tentar de novo): o desenho aparece no relatório aberto */
+    t.respostas.planta = () => ({ ok: true, ruas });
+    await t.toque({ acao: 'atualizar' });
+    assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, nPl(t, /class="pl q\d" data-filtro-predio="/g), t.plModo('sModo')], ['sPlanta', false, todos.length, 'planta']);
+  }
+  { /* a planta de AGORA diferente do desenho: o prédio que o painel tirou sai riscado (sem toque); o que ele acrescentou vai na fila embaixo, com o mesmo toque */
+    const outra = ruas.map((r) => (r.rua === 'A' ? Object.assign({}, r, { impar: r.impar.slice(1), par: r.par.concat([Object.assign({}, r.par[0], { codigo: 'A-22', predio: 22 })]) }) : r));
+    const t = abrir({ mapa: null, busca: '?r=saidas', planta: () => ({ ok: true, ruas: outra }) }); await folga();
+    assert.deepStrictEqual([nPl(t, /class="pl fora" disabled aria-label="A-01: não está mais na planta do galpão"/g), nPl(t, /class="pl q\d" data-filtro-predio="/g), /data-filtro-predio="A-01"/.test(t.plBotoes())], [1, todos.length - 1, false]);
+    assert.strictEqual(t.el('plantaExtras').innerHTML, '<div class="pl-novos"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-filtro-predio="A-22" aria-pressed="false" title="A-22: nenhuma saída no período"><b>A-22</b></button></div>');
+    await t.toque({ filtroPredio: 'A-22' }, ['pl-novo', 'q0']);
+    assert.ok(t.el('plantaExtras').innerHTML.includes('data-filtro-predio="A-22" aria-pressed="true"') && / · só prédio A-22$/.test(t.el('sTitulo').textContent));
+    await t.toque({ rel: 'estoque' });
+    assert.ok(t.el('plantaExtras').innerHTML.startsWith('<div class="pl-novos marca"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-predio="A-22" aria-pressed="true" title="A-22: ') && nPl(t, /class="pl fora"/g) === 1);
+  }
   /* ═══ D — a ligação de verdade ═══ */
   { process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json'); process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'enderecos.json');
     const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');
@@ -870,5 +1081,5 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     V._limpar(); }
 
   _fim = true;
-  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; a ligação nas três empresas, o menu, a tela de entrar e a versão');
+  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho); a ligação nas três empresas, o menu, a tela de entrar e a versão');
 })().catch((er) => { console.error(er); process.exit(1); });
