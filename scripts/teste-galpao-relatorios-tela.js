@@ -82,6 +82,10 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(tons.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tons[k - 1])) && /\.cl-p\.q5\{background:#ff8030;color:#1a1406\}/.test(css) && /\.cl-p\.q4\{background:rgba\(255,128,48,\.\d+\);color:#1a1406\}/.test(css), 'os tons: ' + tons);
     assert.ok(css.includes('#ordenar,#sOrdenar{display:none;') && /@media \(max-width:760px\)\{\s*#ordenar,#sOrdenar\{display:block\}/.test(css), 'a lista de ordenar dos dois relatórios: só na tela estreita (lá a tabela não tem cabeçalho)');
     assert.ok(css.includes('.rl-tab tr[data-fundo] td.onde::after{content:" · fundo da rua";'), 'o produto que sai do fundo da rua: dito na célula de onde ele sai');
+    /* as barrinhas por dia: até 62 barras de 2 px (com o vão de 2) cabem na tela de 320 (246 px); o dia que o relatório não leu inteiro tem
+       a cara dele — apagado (o que se sabe) ou riscado de alto a baixo (não se sabe de nada): não é o "dia parado" do chão */
+    assert.ok(css.includes('.cl-dias{display:flex;align-items:flex-end;gap:2px;height:44px;') && css.includes('.cl-dias i{flex:1 1 0;min-width:2px;max-width:22px;') && css.includes('.cl-dias i.z{height:2px;') &&
+      css.includes('.cl-dias i.p{opacity:.45}') && /\.cl-dias i\.n\{height:100%;border-radius:0;background:repeating-linear-gradient\(/.test(css), 'as barrinhas e o dia que não foi lido');
     assert.ok(/\.cl-p\{flex:1 1 0;min-width:22px;max-width:40px;/.test(css) && css.includes('.cl-lado{display:flex;gap:3px;flex-wrap:wrap}'), 'o quadrinho do mapa encolhe até 22 px (os 11 prédios de um lado cabem no celular) e a linha quebra antes de vazar'); }
 
   /* ═══ B — a rota ═══ */

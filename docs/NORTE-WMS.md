@@ -586,15 +586,22 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     **vezes** (quantas vezes alguém foi buscar) ou por **unidades**:
     · o **mapa de calor**: cada prédio da planta com a cor do quanto sai dele (5 tons, o mais forte é o que mais sai) e o
       número; o toque num prédio ou na letra da rua mostra só o dali (de novo, volta o galpão todo);
-    · os números (saídas, unidades, produtos, posições, listas, a média e o pico por dia) e as barrinhas por dia;
+    · os números (saídas, unidades, produtos, posições, listas, a média e o pico por dia) e as barrinhas por dia (o período de
+      mais de 62 dias junta dias seguidos por barra — o pé diz de quantos —, e o que pega mais de um ano leva o ano nos dias);
     · a **curva ABC** dos produtos (os que fazem os primeiros 80% são A; até 95%, B; o resto, C) e a tabela por produto (a
       classe, de onde ele sai), por posição, por prédio e por rua, com a ordem no título da coluna e a ⬇️ planilha;
-    · **os que mais saem e estão guardados longe** (a entrada do passo 6): o produto da classe A cujo prédio de onde ele mais sai
-      fica **no fundo da rua** — da metade pra trás, contando da entrada (o 1º prédio de cada lado é o da entrada; lado de menos
-      de 4 prédios não tem "fundo") — é dito embaixo da curva e marcado na tabela e na planilha.
+    · **os que mais saem e estão guardados longe** (a entrada do passo 6): o produto da classe A cujo PRÉDIO de onde ele mais sai
+      (a soma das posições dele ali — Codex #1287: quatro saídas de cada uma de duas posições do D-21 são mais que cinco de uma
+      do D-01) fica **no fundo da rua** — da metade pra trás, contando da entrada (o 1º prédio de cada lado é o da entrada; o
+      comprimento da rua é o do lado mais comprido, porque dois prédios frente a frente estão na mesma altura dela; rua de menos
+      de 4 prédios de comprimento não tem "fundo") — é dito embaixo da curva e marcado na tabela e na planilha (que traz também o
+      prédio de onde mais sai). Com uma rua ou um prédio filtrado, a conta é só do que saiu dali.
     O que faltou é dito: a outra empresa que não carregou, o período que começa antes do que o relatório leu do histórico
-    (`completo: false`), a linha do histórico sem posição ou sem quantidade (fora da conta, contada), o que saiu de posição que
-    não está mais na planta (conta no total, fora do mapa). O nome de quem separou não vai pra tela (fica pro 10c, por pessoa).
+    (`completo: false` — e nas barrinhas o dia que não foi lido inteiro sai apagado ou riscado, nunca como "nenhuma saída"), a
+    linha do histórico sem posição ou sem quantidade (fora da conta, contada), o que saiu de posição que não está mais na planta
+    (conta no total, fora do mapa). A série dos dias nunca corta um dia que tem saída (Codex #1287: o "tudo" de mais de um ano
+    perdia os dias mais novos): a soma dela é sempre a das saídas. O nome de quem separou não vai pra tela (fica pro 10c, por
+    pessoa).
     O que eu decidi (o dono muda se quiser): **o "fundo da rua" é da metade pra trás** (não sei onde fica a bancada de embalagem
     em relação a cada rua — a regra só usa a entrada da rua, que a planta desenha); **a classe ABC é a do galpão todo** mesmo
     com uma rua ou um prédio filtrado; **o período padrão são 30 dias**.

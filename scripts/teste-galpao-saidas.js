@@ -84,8 +84,10 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
 
   /* ═══ C — a conta ═══ */
   { /* o dia de Brasília: 03:00 UTC é a meia-noite de lá */
-    assert.deepStrictEqual([G.diaDe('2026-12-13T02:59:59.999Z'), G.diaDe('2026-12-13T03:00:00.000Z'), G.diaDe('2026-01-01T01:00:00.000Z'), G.diaDe(Date.parse('2026-12-13T12:00:00.000Z')), G.diaDe('ontem'), G.diaDe(null), G.diaDe('')],
-      ['2026-12-12', '2026-12-13', '2025-12-31', '2026-12-13', '', '', '']);
+    assert.deepStrictEqual([G.diaDe('2026-12-13T02:59:59.999Z'), G.diaDe('2026-12-13T03:00:00.000Z'), G.diaDe('2026-01-01T01:00:00.000Z'), G.diaDe(Date.parse('2026-12-13T12:00:00.000Z')), G.diaDe('ontem'), G.diaDe(null), G.diaDe(''),
+      G.diaDe(8.64e15), G.diaDe(-8.64e15), G.diaDe('+275760-09-13T00:00:00.000Z'), G.diaDe('0999-06-01T12:00:00.000Z'), G.diaDe(NaN), G.diaDe(Infinity)],
+      ['2026-12-12', '2026-12-13', '2025-12-31', '2026-12-13', '', '', '', '', '', '', '0999-06-01', '', ''],
+      'o que não é data não é dia — nem a data na beira do que o relógio conta (menos 3 h não é data: não estoura) nem o ano de 6 algarismos');
     assert.deepStrictEqual([G.diasDe('7'), G.diasDe(30), G.diasDe('7.9'), G.diasDe(1), G.diasDe(0), G.diasDe('-3'), G.diasDe('x'), G.diasDe(null), G.diasDe(undefined), G.diasDe(99999), G.diasDe(G.DIAS_MAX)],
       [7, 30, 7, 1, null, null, null, null, null, G.DIAS_MAX, G.DIAS_MAX], 'os dias pedidos: de 1 ao teto; o resto é "desde o começo"');
     const agora = Date.parse('2026-12-13T14:30:00.000Z');   /* 11:30 em Brasília */
@@ -133,8 +135,26 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
     assert.deepStrictEqual(j.por_dia, [{ dia: '2026-12-10', vezes: 0, unidades: 0 }, { dia: '2026-12-11', vezes: 0, unidades: 0 }, { dia: '2026-12-12', vezes: 3, unidades: 7 }, { dia: '2026-12-13', vezes: 2, unidades: 7 }, { dia: '2026-12-14', vezes: 0, unidades: 0 }],
       'o dia parado entra com zero; o das duas empresas somado');
     assert.deepStrictEqual([j.listas, j.sem_lista, j.ignoradas], [3, 1, 5]);
-    assert.deepStrictEqual([G.juntar([a], null, null).por_dia.map((d) => d.dia), G.juntar([a], 'x', '2026-12-13').por_dia.length, G.juntar([], null, null), G.juntar(null, '2026-12-12', '2026-12-13').por_dia.length, G.juntar([a], '2026-12-14', '2026-12-10').por_dia],
-      [['2026-12-12', '2026-12-13'], 2, { saidas: [], por_dia: [], listas: 0, sem_lista: 0, ignoradas: 0 }, 2, []], 'sem o período: do 1º ao último dia com saída; o período ao contrário: nenhum dia');
+    assert.deepStrictEqual([G.juntar([a], null, null).por_dia.map((d) => d.dia), G.juntar([a], 'x', '2026-12-13').por_dia.length, G.juntar([], null, null), G.juntar(null, '2026-12-12', '2026-12-13').por_dia.length, G.juntar([], '2026-12-14', '2026-12-10').por_dia,
+      G.juntar([], '2026-13-45', '2026-12-10').por_dia, G.juntar([a], '2026-13-45', '2026-12-14').por_dia.map((d) => d.dia)],
+      [['2026-12-12', '2026-12-13'], 2, { saidas: [], por_dia: [], listas: 0, sem_lista: 0, ignoradas: 0 }, 2, [], [], ['2026-12-12', '2026-12-13', '2026-12-14']],
+      'sem o período: do 1º ao último dia com saída; o período ao contrário (e sem saída): nenhum dia; o dia que não existe não é dia (sem começo e sem saída, nenhum dia; com saída, do 1º dia dela)');
+    /* (Codex #1287) A SÉRIE NUNCA CORTA UM DIA QUE TEM SAÍDA: o "tudo" de mais de um ano vai até o último dia (o teto de 367 dias deixava
+       os mais novos de fora — a média, o pico e o período da tela não batiam com o total) */
+    { const longo = G.somar([sep('2026-12-05T15:00:00.000Z', 'A', 'A-01-01-01', 2), sep('2028-01-01T15:00:00.000Z', 'A', 'A-01-01-01', 3)], null), jl = G.juntar([longo], null, '2028-01-01');
+      const soma = (s, campo) => s.reduce((n, d) => n + d[campo], 0);
+      assert.deepStrictEqual([jl.por_dia.length, jl.por_dia[0], jl.por_dia[392], soma(jl.por_dia, 'vezes'), soma(jl.por_dia, 'unidades'), jl.por_dia[26].dia, jl.por_dia[27].dia, jl.por_dia[391].dia],
+        [393, { dia: '2026-12-05', vezes: 1, unidades: 2 }, { dia: '2028-01-01', vezes: 1, unidades: 3 }, 2, 5, '2026-12-31', '2027-01-01', '2027-12-31'], 'de 05/12/2026 a 01/01/2028: 393 dias seguidos, as duas saídas dentro');
+      /* a saída de DEPOIS do fim pedido e a de ANTES do começo pedido abrem a série — também com o período ao contrário */
+      const dd = (x) => x.por_dia.map((d) => d.dia).join(' ');
+      assert.deepStrictEqual([dd(G.juntar([a], '2026-12-13', '2026-12-13')), dd(G.juntar([a], '2026-12-10', '2026-12-12')), dd(G.juntar([a], '2026-12-14', '2026-12-10')), dd(G.juntar([a], '2026-12-13', null)), dd(G.juntar([a], null, '2026-12-12'))],
+        ['2026-12-12 2026-12-13', '2026-12-10 2026-12-11 2026-12-12 2026-12-13', '2026-12-12 2026-12-13', '2026-12-12 2026-12-13', '2026-12-12 2026-12-13']);
+      /* o dia que NÃO EXISTE não abre nem fecha o período (o mês 00 não é data — a série sairia vazia, com saída; o 31 de novembro o motor
+         lê como 1º de dezembro — a série começaria num dia que ninguém pediu): vale o 1º e o último dia com saída */
+      assert.deepStrictEqual(['2026-00-10', '2026-11-31', '2026-02-30', '2026-12-1', '12/12/2026', 20261210].map((de) => dd(G.juntar([a], de, '2026-12-13'))), Array(6).fill('2026-12-12 2026-12-13'));
+      assert.deepStrictEqual(['2026-12-32', '2027-02-30', '2026-13-01', 'amanhã'].map((ate) => dd(G.juntar([a], '2026-12-12', ate))), Array(4).fill('2026-12-12 2026-12-13'));
+      for (const x of [G.juntar([a], '2026-12-13', '2026-12-13'), G.juntar([a, b], '2026-12-14', '2026-12-10'), G.juntar([a, b], null, null)])
+        assert.deepStrictEqual([soma(x.por_dia, 'vezes'), soma(x.por_dia, 'unidades')], [soma(x.saidas, 'vezes'), soma(x.saidas, 'unidades')], 'a soma da série é a das saídas'); }
     /* quem manda na ordem são as VEZES (o de mais unidades com menos vezes vem depois) */
     assert.deepStrictEqual(G.juntar([{ saidas: [{ sku: 'POUCAS', endereco: 'A-01-01-01', vezes: 1, unidades: 100 }, { sku: 'MUITAS', endereco: 'B-01-01-01', vezes: 5, unidades: 5 }], por_dia: {} }]).saidas.map((s) => s.sku), ['MUITAS', 'POUCAS']);
     /* o empate é sempre igual (a ordem não muda de uma leitura pra outra) */
@@ -180,6 +200,21 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
     /* nada no período: é ZERO de verdade (as duas leram) */
     x = await chamar(criarRota({ lancamentosDesde: leitor([]), vizinha: () => ({ id: 'good', nome: 'GOOD', local: { lancamentosDesde: leitor([]) } }) }), 'GET', '/galpao-relatorios-saidas?dias=2', 'chefe');
     assert.deepStrictEqual([x.st, x.corpo.saidas, x.corpo.por_dia, x.corpo.completo, x.corpo.vizinha], [200, [], [{ dia: '2026-12-12', vezes: 0, unidades: 0 }, { dia: '2026-12-13', vezes: 0, unidades: 0 }], true, { id: 'good', nome: 'GOOD' }]); }
+  { /* (Codex #1287) o "tudo" de MAIS DE UM ANO: a série vai do 1º dia com saída até hoje, inteira (com o teto de 367 dias os dias mais novos
+       ficavam de fora — e a média, o pico e o período da tela não batiam com o total das saídas) */
+    const soma = (l, campo) => l.reduce((n, d) => n + d[campo], 0);
+    const velho = leitor([sep('2026-12-05T12:00:00.000Z', 'KJ-1', 'D-01-01-01', 2)]), novo = leitor([sep('2028-01-01T12:00:00.000Z', 'GD-1', 'D-01-01-01', 3)]);
+    const h = criarRota({ lancamentosDesde: velho, vizinha: () => ({ id: 'good', nome: 'GOOD', local: { lancamentosDesde: novo } }), agora: () => Date.parse('2028-01-01T18:00:00.000Z') });
+    let x = await chamar(h, 'GET', '/galpao-relatorios-saidas', 'chefe');
+    assert.deepStrictEqual([x.st, x.corpo.saidas.length, x.corpo.por_dia.length, x.corpo.por_dia[0], x.corpo.por_dia[392], soma(x.corpo.por_dia, 'vezes'), soma(x.corpo.por_dia, 'unidades'), soma(x.corpo.saidas, 'vezes'), soma(x.corpo.saidas, 'unidades')],
+      [200, 2, 393, { dia: '2026-12-05', vezes: 1, unidades: 2 }, { dia: '2028-01-01', vezes: 1, unidades: 3 }, 2, 5, 2, 5]);
+    /* o período pedido (366 dias, o teto) continua do tamanho dele */
+    x = await chamar(h, 'GET', '/galpao-relatorios-saidas?dias=99999', 'chefe');
+    assert.deepStrictEqual([x.corpo.dias, x.corpo.por_dia.length, x.corpo.por_dia[0].dia, x.corpo.por_dia[365].dia, x.corpo.saidas.map((s) => s.sku)], [366, 366, '2027-01-01', '2028-01-01', ['GD-1']]);
+    /* a saída com a data DEPOIS de agora (o relógio que andou) não fica fora da série: ela abre até o dia dela */
+    const h2 = criarRota({ lancamentosDesde: leitor([sep('2026-12-13T12:00:00.000Z', 'KJ-1', 'D-01-01-01', 2), sep('2026-12-15T12:00:00.000Z', 'KJ-1', 'D-01-01-01', 4)]) });
+    x = await chamar(h2, 'GET', '/galpao-relatorios-saidas?dias=2', 'chefe');
+    assert.deepStrictEqual([x.corpo.por_dia.map((d) => d.dia + ' ' + d.vezes), soma(x.corpo.por_dia, 'unidades'), soma(x.corpo.saidas, 'unidades')], [['2026-12-12 0', '2026-12-13 1', '2026-12-14 0', '2026-12-15 1'], 6, 6]); }
   { /* a VIZINHA fora do ar não esconde o que é daqui — e a resposta DIZ */
     const meu = leitor(MEU);
     for (const [v, erro] of [[{ id: 'good', nome: 'GOOD' }, 'o WMS da GOOD não está no ar'], [{ id: 'good', nome: 'GOOD', local: {} }, 'o WMS da GOOD não está no ar'], [{ id: 'good', local: { lancamentosDesde: () => ({ ok: false, erro: 'não consegui ler o histórico do galpão' }) } }, 'não consegui ler o histórico do galpão'],

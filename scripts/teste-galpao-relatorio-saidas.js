@@ -103,22 +103,58 @@ assert.strictEqual(R.montar(ruas, RESP, { casa: CASA, metrica: 'qualquer' }).met
 /* ═══ C2 — o que mais sai e está guardado LONGE: o produto que sai do FUNDO da rua (a entrada do passo 6 — onde guardar) ═══ */
 { const lado = (rua, qual) => ruas.find((x) => x.rua === rua)[qual].map((p) => p.codigo);
   assert.deepStrictEqual([lado('D', 'impar').length, lado('D', 'impar')[5], lado('D', 'impar')[10], lado('D', 'par')[10], lado('E', 'impar'), lado('G', 'impar')], [11, 'D-11', 'D-21', 'D-22', ['E-01', 'E-03'], ['G-01', 'G-03', 'G-05', 'G-07']], 'a planta mudou: reveja as contas deste teste');
+  assert.deepStrictEqual([lado('A', 'impar').length, lado('A', 'par').length, lado('A', 'impar')[4], lado('A', 'impar')[5], lado('B', 'impar').length, lado('B', 'par').length, lado('B', 'par')[4], lado('B', 'par')[5], lado('E', 'par'), lado('G', 'par').length],
+    [9, 10, 'A-09', 'A-11', 10, 8, 'B-10', 'B-12', ['E-02'], 4], 'a planta mudou (os lados de tamanho diferente da A e da B): reveja as contas deste teste');
   const V = (sku, endereco, vezes) => ({ sku, nome: 'N ' + sku, endereco, vezes, unidades: vezes, ultima: '' });
   const resp = { saidas: [V('P1', 'D-21-01-01', 9), V('P2', 'D-11-01-01', 8), V('P3', 'D-09-01-01', 7), V('P4', 'E-03-01-01', 6), V('P5', 'G-07-01-01', 5), V('P6', 'G-05-01-01', 5),
     V('P7', 'D-22-01-01', 4), V('P7', 'D-01-01-01', 3), V('P8', 'D-01-01-01', 2), V('P8', 'D-21-02-01', 1), V('P9', 'ZZ-99-01-01', 1), V('PA', 'G-03-01-01', 1)] };
   const f = R.montar(ruas, resp, {});
   assert.deepStrictEqual(f.produtos.map((p) => [p.sku, p.classe, p.principal, p.fundo]), [
-    ['P1', 'A', 'D-21-01-01', true],    /* o 11º de 11: o fundo */
-    ['P2', 'A', 'D-11-01-01', true],    /* o 6º de 11: passou da metade */
-    ['P3', 'A', 'D-09-01-01', false],   /* o 5º de 11: a metade da frente */
-    ['P7', 'A', 'D-22-01-01', true],    /* sai de dois prédios: vale o de onde MAIS sai (o D-22, do lado par) */
-    ['P4', 'A', 'E-03-01-01', false],   /* o último de um lado de 2 prédios: rua curta não tem "fundo" */
-    ['P5', 'A', 'G-07-01-01', true],    /* o 4º de 4 */
-    ['P6', 'B', 'G-05-01-01', true],    /* o 3º de 4 (é do fundo, mas não é classe A: não entra na frase) */
-    ['P8', 'B', 'D-01-01-01', false],   /* sai mais do D-01 (a entrada); do D-21 só uma vez */
-    ['P9', 'C', 'ZZ-99-01-01', false],  /* fora da planta: não se sabe o lugar dele na rua */
-    ['PA', 'C', 'G-03-01-01', false],   /* o 2º de 4: a metade exata ainda é a da frente */
-  ], 'o fundo da rua: da metade pra trás, contando da entrada, pelo prédio de onde o produto MAIS sai');
+    ['P1', 'A', 'D-21', true],    /* o 11º de 11: o fundo */
+    ['P2', 'A', 'D-11', true],    /* o 6º de 11: passou da metade */
+    ['P3', 'A', 'D-09', false],   /* o 5º de 11: a metade da frente */
+    ['P7', 'A', 'D-22', true],    /* sai de dois prédios: vale o de onde MAIS sai (o D-22, do lado par) */
+    ['P4', 'A', 'E-03', false],   /* o último de uma rua de 2 prédios de comprimento: rua curta não tem "fundo" */
+    ['P5', 'A', 'G-07', true],    /* o 4º de 4 */
+    ['P6', 'B', 'G-05', true],    /* o 3º de 4 (é do fundo, mas não é classe A: não entra na frase) */
+    ['P8', 'B', 'D-01', false],   /* sai mais do D-01 (a entrada); do D-21 só uma vez */
+    ['P9', 'C', 'ZZ-99', false],  /* fora da planta: não se sabe o lugar dele na rua */
+    ['PA', 'C', 'G-03', false],   /* o 2º de 4: a metade exata ainda é a da frente */
+  ], 'o fundo da rua: da metade pra trás, contando da entrada, pelo PRÉDIO de onde o produto MAIS sai');
+  /* (Codex #1287) de onde MAIS sai é o PRÉDIO — a soma das posições dele ali: 4 + 4 de duas posições do D-21 são mais que as 5 de uma do
+     D-01 (a posição mais forte sozinha apontava o D-01, e o produto ficava fora dos que saem do fundo). As posições ficam na ordem
+     disso: as do prédio de onde mais sai primeiro; dentro do prédio, a que mais sai (no empate, a ordem do endereço) */
+  { const U = (sku, endereco, vezes, unidades) => ({ sku, nome: 'N ' + sku, endereco, vezes, unidades, ultima: '' });
+    const c = R.montar(ruas, { saidas: [V('C1', 'D-21-02-01', 4), V('C1', 'D-01-01-01', 5), V('C1', 'D-21-01-01', 4)] }, {}).produtos[0];
+    assert.deepStrictEqual([c.principal, c.fundo, c.de.map((d) => d.endereco + ' ' + d.vezes), c.posicoes, c.vezes], ['D-21', true, ['D-21-01-01 4', 'D-21-02-01 4', 'D-01-01-01 5'], 3, 13]);
+    assert.strictEqual(R.fundoTexto(R.montar(ruas, { saidas: [V('C1', 'D-21-02-01', 4), V('C1', 'D-01-01-01', 5), V('C1', 'D-21-01-01', 4)] }, {})), 'Da classe A, 1 produto sai do fundo da rua (da metade pra trás): C1 (D-21)');
+    /* dentro do prédio, a posição que mais sai primeiro; e a tabela mostra nessa ordem */
+    const c2 = R.montar(ruas, { saidas: [V('C2', 'D-21-01-01', 2), V('C2', 'D-01-01-01', 6), V('C2', 'D-21-03-01', 3), V('C2', 'D-21-02-01', 2)] }, {});
+    assert.deepStrictEqual([c2.produtos[0].principal, c2.produtos[0].de.map((d) => d.endereco)], ['D-21', ['D-21-03-01', 'D-21-01-01', 'D-21-02-01', 'D-01-01-01']]);
+    assert.ok(R.tabelaHtml(c2, 'produtos', null, 0).html.includes('data-p="📍 " data-u="">D-21-03-01 (3×), D-21-01-01 (2×) e mais 2</td>'));
+    assert.ok(R.csv('produtos', c2.produtos).includes(';D-21-03-01 (3x, 3 un.) | D-21-01-01 (2x, 2 un.) | D-21-02-01 (2x, 2 un.) | D-01-01-01 (6x, 6 un.);D-21;sim;'), R.csv('produtos', c2.produtos));
+    /* o empate entre dois prédios: sempre o mesmo (a ordem do prédio) — e pela métrica: pelas unidades o D-21 (2 × 30) passa o D-01 (5 × 1 … 50) */
+    const e = [V('E1', 'D-21-01-01', 3), V('E1', 'D-01-01-01', 3)];
+    assert.deepStrictEqual([R.montar(ruas, { saidas: e }, {}).produtos[0].principal, R.montar(ruas, { saidas: e.slice().reverse() }, {}).produtos[0].principal], ['D-01', 'D-01']);
+    const pm = [U('M1', 'D-21-01-01', 1, 30), U('M1', 'D-21-02-01', 1, 30), U('M1', 'D-01-01-01', 5, 50)];
+    assert.deepStrictEqual([R.montar(ruas, { saidas: pm }, {}).produtos[0].principal, R.montar(ruas, { saidas: pm }, { metrica: 'unidades' }).produtos[0].principal, R.montar(ruas, { saidas: pm }, { metrica: 'unidades' }).produtos[0].fundo], ['D-01', 'D-21', true]);
+    /* a posição sem prédio que se leia (o endereço de outro formato): o produto não tem "de onde mais sai" — nem fundo */
+    const semPredio = R.montar(ruas, { saidas: [V('SP', 'BALCAO', 9), V('SP', 'D-21-01-01', 2)] }, {}).produtos[0];
+    assert.deepStrictEqual([semPredio.principal, semPredio.fundo, semPredio.de.map((d) => d.endereco)], ['', false, ['BALCAO', 'D-21-01-01']]);
+    /* com o filtro, a conta é só do que saiu dali: na Rua D o C3 sai do D-21 (no galpão todo, sai mais do A-01) */
+    const c3 = [V('C3', 'A-01-01-01', 9), V('C3', 'D-21-01-01', 2)];
+    assert.deepStrictEqual([R.montar(ruas, { saidas: c3 }, {}).produtos[0].principal, R.montar(ruas, { saidas: c3 }, {}).produtos[0].fundo, R.montar(ruas, { saidas: c3 }, { filtro: { rua: 'D' } }).produtos[0].principal, R.montar(ruas, { saidas: c3 }, { filtro: { rua: 'D' } }).produtos[0].fundo], ['A-01', false, 'D-21', true]); }
+  /* O COMPRIMENTO DA RUA é o do lado mais comprido — dois prédios frente a frente estão na mesma altura dela. Na A (9 de um lado, 10 do
+     outro) o A-09 é o 5º: 5 × 2 não passa de 10 (pelo lado dele, de 9, passaria); o A-11, o 6º, passa. Na B (10 e 8) o B-10 é o 5º do
+     lado de 8: não é fundo (pelo lado dele seria); o B-12, o 6º, é */
+  { const fd = (end) => R.montar(ruas, { saidas: [V('F', end, 1)] }, {}).produtos[0].fundo;
+    assert.deepStrictEqual(['A-09-01-01', 'A-10-01-01', 'A-11-01-01', 'A-12-01-01', 'B-10-01-01', 'B-09-01-01', 'B-12-01-01', 'B-11-01-01', 'E-02-01-01', 'E-03-01-01'].map(fd),
+      [false, false, true, true, false, false, true, true, false, false]);
+    /* a planta inventada: o lado de 3 prédios numa rua de 5 de comprimento — o 3º (X-05) passa da metade da RUA (3 × 2 > 5), mesmo o lado
+       dele sendo curto; numa rua de 3 de comprimento (menos de 4), ninguém é fundo */
+    const P = (c) => ({ codigo: c }), mini = [{ rua: 'X', impar: ['X-01', 'X-03', 'X-05'].map(P), par: ['X-02', 'X-04', 'X-06', 'X-08', 'X-10'].map(P) }, { rua: 'Y', impar: ['Y-01', 'Y-03', 'Y-05'].map(P), par: [] }];
+    const fm = (end) => R.montar(mini, { saidas: [V('F', end, 1)] }, {}).produtos[0].fundo;
+    assert.deepStrictEqual(['X-01-01-01', 'X-03-01-01', 'X-05-01-01', 'X-04-01-01', 'X-06-01-01', 'X-10-01-01', 'Y-05-01-01'].map(fm), [false, false, true, false, true, true, false]); }
   assert.strictEqual(R.fundoTexto(f), 'Da classe A, 4 produtos saem do fundo da rua (da metade pra trás): P1 (D-21), P2 (D-11), P7 (D-22), P5 (G-07)');
   assert.strictEqual(R.fundoTexto(R.montar(ruas, { saidas: resp.saidas.concat([V('Q1', 'D-19-01-01', 20), V('Q2', 'D-17-01-01', 19)]) }, {})), 'Da classe A, 5 produtos saem do fundo da rua (da metade pra trás): Q1 (D-19), Q2 (D-17), P1 (D-21), P2 (D-11) e mais 1', 'os 4 que mais saem e "e mais N" (com os dois campeões novos o total cresce: o P5 deixa de ser A)');
   assert.deepStrictEqual([R.fundoTexto(R.montar(ruas, { saidas: [V('S', 'D-21-01-01', 3), V('T', 'D-01-01-01', 1)] }, {})), R.fundoTexto(R.montar(ruas, RESP, { casa: CASA })), R.fundoTexto(R.montar(ruas, { saidas: [] }, {})), R.fundoTexto(null)],
@@ -127,12 +163,12 @@ assert.strictEqual(R.montar(ruas, RESP, { casa: CASA, metrica: 'qualquer' }).met
   assert.strictEqual(R.fundoTexto(R.montar(ruas, resp, { filtro: { rua: 'G' } })), 'Da classe A, 1 produto sai do fundo da rua (da metade pra trás): P5 (G-07)');
   /* pela métrica: o prédio de onde MAIS sai muda com ela */
   const m = { saidas: [{ sku: 'X', endereco: 'D-21-01-01', vezes: 1, unidades: 90, ultima: '' }, { sku: 'X', endereco: 'D-01-01-01', vezes: 5, unidades: 5, ultima: '' }] };
-  assert.deepStrictEqual([R.montar(ruas, m, {}).produtos[0].principal, R.montar(ruas, m, {}).produtos[0].fundo, R.montar(ruas, m, { metrica: 'unidades' }).produtos[0].principal, R.montar(ruas, m, { metrica: 'unidades' }).produtos[0].fundo], ['D-01-01-01', false, 'D-21-01-01', true]);
+  assert.deepStrictEqual([R.montar(ruas, m, {}).produtos[0].principal, R.montar(ruas, m, {}).produtos[0].fundo, R.montar(ruas, m, { metrica: 'unidades' }).produtos[0].principal, R.montar(ruas, m, { metrica: 'unidades' }).produtos[0].fundo], ['D-01', false, 'D-21', true]);
   /* na tabela a linha leva a marca (a tela diz "· fundo da rua" na célula de onde ele sai) e na planilha a coluna */
   const tb = R.tabelaHtml(f, 'produtos', null, 3).html;
   assert.ok(tb.includes('<tr data-classe="A" data-fundo="1"><td class="nome" data-l="Produto">N P1</td>') && tb.includes('<tr data-classe="A"><td class="nome" data-l="Produto">N P3</td>') && (tb.match(/data-fundo="1"/g) || []).length === 2);
-  assert.strictEqual(R.csv('produtos', f.produtos.slice(0, 3)), 'SKU;Produto;Empresa;Classe ABC;Saídas (vezes);Unidades;% do total;Posições de onde saiu;De onde;Sai do fundo da rua;Última saída\r\n' +
-    'P1;N P1;;A;9;9;17,31;1;D-21-01-01 (9x, 9 un.);sim;\r\nP2;N P2;;A;8;8;15,38;1;D-11-01-01 (8x, 8 un.);sim;\r\nP3;N P3;;A;7;7;13,46;1;D-09-01-01 (7x, 7 un.);;\r\n'); }
+  assert.strictEqual(R.csv('produtos', f.produtos.slice(0, 3)), 'SKU;Produto;Empresa;Classe ABC;Saídas (vezes);Unidades;% do total;Posições de onde saiu;De onde;Prédio de onde mais sai;Sai do fundo da rua;Última saída\r\n' +
+    'P1;N P1;;A;9;9;17,31;1;D-21-01-01 (9x, 9 un.);D-21;sim;\r\nP2;N P2;;A;8;8;15,38;1;D-11-01-01 (8x, 8 un.);D-11;sim;\r\nP3;N P3;;A;7;7;13,46;1;D-09-01-01 (7x, 7 un.);D-09;;\r\n'); }
 
 /* ═══ D — os textos ═══ */
 assert.deepStrictEqual([R.periodoTexto(RESP), R.periodoTexto({ dias: 1, por_dia: [{ dia: '2026-12-13' }] }), R.periodoTexto({ dias: null, por_dia: RESP.por_dia }), R.periodoTexto({ dias: null, por_dia: [] }), R.periodoTexto({ dias: 30 }), R.periodoTexto(null)],
@@ -186,6 +222,56 @@ assert.strictEqual(R.diasHtml(RESP, 'vezes'), '<div class="cl-dias" role="img" a
   '<div class="cl-dias-pe"><span>07/12</span><span>13/12</span></div>', 'as barrinhas: a altura pela métrica, o dia parado no chão');
 assert.ok(R.diasHtml(RESP, 'unidades').includes('<i style="height:4%" title="08/12: 1 saída · 1 un."></i>') && R.diasHtml(RESP, 'unidades').includes('<i style="height:24%" title="13/12: 10 saídas · 120 un."></i>'), 'por unidades; a barra de quem saiu pouco não some (4% no mínimo)');
 assert.deepStrictEqual([R.diasHtml({ por_dia: [RESP.por_dia[6]] }, 'vezes'), R.diasHtml({ por_dia: [RESP.por_dia[0], RESP.por_dia[0]] }, 'vezes'), R.diasHtml(null, 'vezes'), R.diasHtml({}, 'vezes')], ['', '', '', ''], 'um dia só, ou nenhum com saída: sem gráfico');
+/* O PERÍODO COMPRIDO (o "tudo" de meses — Codex #1287: a série vem inteira, do tamanho que for): até 62 dias, uma barra por dia; daí pra
+   cima cada barra junta dias seguidos (a tela de 320 não tem lugar pra mais barra) e o pé diz de quantos; o período que pega mais de um
+   ano leva o ano nos dias ("05/12" de que ano?) */
+{ const serie = (ini, n, f) => { const t0 = Date.parse(ini + 'T00:00:00.000Z'); return Array.from({ length: n }, (_, i) => { const v = f(i) || [0, 0]; return { dia: new Date(t0 + i * 86400000).toISOString().slice(0, 10), vezes: v[0], unidades: v[1] }; }); };
+  const barras = (h) => (h.match(/<i[ >]/g) || []).length;
+  /* 62 dias (01/10 a 01/12): uma barra por dia, sem a nota do pé */
+  const h62 = R.diasHtml({ por_dia: serie('2026-10-01', 62, () => [1, 1]) }, 'vezes');
+  assert.deepStrictEqual([barras(h62), h62.includes('cada barra'), h62.startsWith('<div class="cl-dias" role="img" aria-label="Saídas por dia, de 01/10 a 01/12"><i style="height:100%" title="01/10: 1 saída · 1 un."></i>'), h62.endsWith('<div class="cl-dias-pe"><span>01/10</span><span>01/12</span></div>')], [62, false, true, true]);
+  /* 63 dias (01/12/2026 a 01/02/2027): duas a duas → 32 barras, a última com o dia que sobrou; a 1ª soma os dois dias dela (1 + 2 saídas) */
+  const h63 = R.diasHtml({ por_dia: serie('2026-12-01', 63, (i) => (i === 0 ? [1, 2] : i === 1 ? [2, 3] : i === 62 ? [4, 8] : null)) }, 'vezes');
+  assert.deepStrictEqual([barras(h63), h63.startsWith('<div class="cl-dias" role="img" aria-label="Saídas por dia, de 01/12/26 a 01/02/27 (cada barra: 2 dias)"><i style="height:75%" title="01/12/26 a 02/12/26: 3 saídas · 5 un."></i><i class="z" title="03/12/26 a 04/12/26: nenhuma saída"></i>'),
+    h63.endsWith('<i class="z" title="30/01/27 a 31/01/27: nenhuma saída"></i><i style="height:100%" title="01/02/27: 4 saídas · 8 un."></i></div><div class="cl-dias-pe"><span>01/12/26</span><span>cada barra: 2 dias</span><span>01/02/27</span></div>')], [32, true, true]);
+  /* 400 dias (05/12/2026 a 08/01/2028), uma saída de 2 peças por dia: de 7 em 7 → 58 barras (57 cheias e a do dia que sobrou); nenhum dia
+     fica de fora — a soma das barras é a da série */
+  const h400 = R.diasHtml({ por_dia: serie('2026-12-05', 400, () => [1, 2]) }, 'unidades');
+  assert.deepStrictEqual([barras(h400), (h400.match(/: 7 saídas · 14 un\."/g) || []).length, h400.includes('<i style="height:14%" title="08/01/28: 1 saída · 2 un."></i></div>'), h400.includes('<span>cada barra: 7 dias</span>'),
+    h400.includes('title="26/12/26 a 01/01/27: 7 saídas · 14 un."')], [58, 57, true, true, true], 'a barra que atravessa o ano diz os dois');
+  assert.deepStrictEqual([barras(R.diasHtml({ por_dia: serie('2026-12-05', 124, () => [1, 1]) }, 'vezes')), barras(R.diasHtml({ por_dia: serie('2026-12-05', 125, () => [1, 1]) }, 'vezes')), barras(R.diasHtml({ por_dia: serie('2026-12-05', 3000, () => [1, 1]) }, 'vezes'))],
+    [62, 42, 62], '124 dias: de 2 em 2, 62 barras; 125: de 3 em 3, 42; 3.000 dias: de 49 em 49 — nunca mais de 62 barras');
+  /* o período e o pico com o ano, só quando pega mais de um */
+  assert.deepStrictEqual([R.periodoTexto({ dias: null, por_dia: serie('2026-12-05', 400, () => [1, 2]) }), R.periodoTexto({ dias: 30, por_dia: serie('2026-12-05', 30, () => [1, 1]) }), R.periodoTexto({ dias: 7, por_dia: serie('2026-12-25', 7, () => [1, 1]) }), R.periodoTexto({ dias: null, por_dia: serie('2026-12-31', 2, () => [1, 1]) })],
+    ['desde o começo (05/12/26 a 08/01/28)', 'os últimos 30 dias (05/12/26 a 03/01/27)', 'os últimos 7 dias (25/12 a 31/12)', 'desde o começo (31/12/26 a 01/01/27)']);
+  const doisAnos = { saidas: [S('P', 'D-01-01-01', 3, 30, '')], listas: 1, sem_lista: 0, por_dia: [{ dia: '2026-12-31', vezes: 2, unidades: 20 }, { dia: '2027-01-01', vezes: 1, unidades: 10 }] };
+  assert.ok(R.numerosHtml(R.montar(ruas, doisAnos, {}), doisAnos).endsWith('<small>Por dia</small><b>2</b><i>média de 2 dias com saída · pico 31/12/26: 2</i></div>'), R.numerosHtml(R.montar(ruas, doisAnos, {}), doisAnos));
+  /* a "última" de cada linha (na tabela e na planilha) e a nota do período incompleto também levam o ano — só quando o período pega mais de um */
+  const anos = { saidas: [S('P', 'D-01-01-01', 3, 30, '2026-12-31T15:00:00.000Z'), S('Q', 'A-01-01-01', 1, 1, '2027-01-01T15:00:00.000Z')], listas: 1, sem_lista: 0, completo: false, lido_desde: '2026-12-31T12:00:00.000Z', por_dia: doisAnos.por_dia };
+  const ra = R.montar(ruas, anos, {}), umAno = Object.assign({}, anos, { por_dia: [{ dia: '2026-12-30', vezes: 2, unidades: 20 }, { dia: '2026-12-31', vezes: 2, unidades: 11 }] }), ru = R.montar(ruas, umAno, {});
+  assert.deepStrictEqual([R.tabelaHtml(ra, 'produtos', null, 0).html.includes('data-p="última " data-u="">31/12/26 12:00</td>'), R.tabelaHtml(ra, 'ruas', null, 0).html.includes('/26 ') , R.csv('posicoes', ra.posicoes).includes(';31/12/26 12:00\r\n') && R.csv('posicoes', ra.posicoes).includes(';01/01/27 12:00\r\n'),
+    R.csv('produtos', ra.produtos).includes(';31/12/26 12:00\r\n'), R.csv('predios', ra.predios).includes(';01/01/27 12:00\r\n'), R.notasHtml(ra, anos).includes('as saídas de antes de 31/12/26 09:00 podem estar faltando.')], [true, false, true, true, true, true]);
+  assert.deepStrictEqual([R.tabelaHtml(ru, 'produtos', null, 0).html.includes('data-p="última " data-u="">31/12 12:00</td>'), R.csv('posicoes', ru.posicoes).includes(';31/12 12:00\r\n'), R.notasHtml(ru, umAno).includes('as saídas de antes de 31/12 09:00 podem estar faltando.'), ru.produtos.some((x) => 'comAno' in x)], [true, true, true, false]);
+  assert.deepStrictEqual([R.quandoCurto('2026-12-13T14:05:00.000Z'), R.quandoCurto('2026-12-13T14:05:00.000Z', true), R.quandoCurto('2027-01-01T02:59:00.000Z', true), R.quandoCurto('ontem', true), R.quandoCurto('', true), R.quandoCurto(null)],
+    ['13/12 11:05', '13/12/26 11:05', '31/12/26 23:59', '', '', ''], 'a hora é a de Brasília (o 1º de janeiro às 02:59 de lá ainda é 31/12)'); }
+/* O DIA QUE O RELATÓRIO NÃO LEU INTEIRO não vira "nenhuma saída" (sem dado não é zero): a leitura do histórico começou em 09/12 ao meio-dia
+   de Brasília (`lido_desde`) — o dia 09 e os de antes saem apagados com o que se sabe (.p) ou riscados quando não se sabe de nenhuma (.n) */
+{ const cortado = (lido, mais) => Object.assign({}, RESP, { completo: false, lido_desde: lido }, mais || {});
+  assert.strictEqual(R.diasHtml(cortado('2026-12-09T15:00:00.000Z'), 'vezes'), '<div class="cl-dias" role="img" aria-label="Saídas por dia, de 07/12 a 13/12"><i class="n" title="07/12: não se sabe (o relatório não leu o histórico até aqui)"></i>' +
+    '<i style="height:10%" class="p" title="08/12: 1 saída · 1 un. (incompleto: o relatório não leu o histórico até aqui)"></i><i style="height:10%" class="p" title="09/12: 1 saída · 2 un. (incompleto: o relatório não leu o histórico até aqui)"></i>' +
+    '<i style="height:20%" title="10/12: 2 saídas · 10 un."></i><i style="height:10%" title="11/12: 1 saída · 40 un."></i><i style="height:50%" title="12/12: 5 saídas · 500 un."></i><i style="height:100%" title="13/12: 10 saídas · 120 un."></i></div>' +
+    '<div class="cl-dias-pe"><span>07/12</span><span>13/12</span></div>');
+  /* o dia é o de BRASÍLIA: 09/12 às 02:00 UTC ainda é dia 08 lá — o 09 já está inteiro */
+  const h8 = R.diasHtml(cortado('2026-12-09T02:00:00.000Z'), 'vezes');
+  assert.ok(h8.includes('<i class="n" title="07/12: não se sabe') && h8.includes('<i style="height:10%" class="p" title="08/12: 1 saída · 1 un. (incompleto') && h8.includes('<i style="height:10%" title="09/12: 1 saída · 2 un."></i>'), h8);
+  /* sem saber de onde a leitura começou, ou com o período inteiro: as barras de sempre (a nota do alto é quem avisa) */
+  for (const x of [cortado(null), cortado(''), cortado('ontem'), Object.assign({}, RESP, { completo: true, lido_desde: '2026-12-09T15:00:00.000Z' }), Object.assign({}, RESP, { lido_desde: '2026-12-09T15:00:00.000Z' })])
+    assert.strictEqual(R.diasHtml(x, 'vezes'), R.diasHtml(RESP, 'vezes'));
+  /* com as barras juntando dias: a barra que pega o dia do corte (ou dia de antes) é a incompleta */
+  const t0 = Date.parse('2026-10-01T00:00:00.000Z'), longa = Array.from({ length: 90 }, (_, i) => ({ dia: new Date(t0 + i * 86400000).toISOString().slice(0, 10), vezes: i < 4 ? 0 : 1, unidades: i < 4 ? 0 : 1 }));
+  const hl = R.diasHtml({ por_dia: longa, completo: false, lido_desde: '2026-10-06T15:00:00.000Z' }, 'vezes');   /* de 2 em 2: 01-02/10 (nada), 03-04/10 (nada), 05-06/10 (2 saídas, pega o corte), 07-08/10 (inteira) */
+  assert.ok(hl.includes('<i class="n" title="01/10 a 02/10: não se sabe (o relatório não leu o histórico até aqui)"></i><i class="n" title="03/10 a 04/10: não se sabe (o relatório não leu o histórico até aqui)"></i>' +
+    '<i style="height:100%" class="p" title="05/10 a 06/10: 2 saídas · 2 un. (incompleto: o relatório não leu o histórico até aqui)"></i><i style="height:100%" title="07/10 a 08/10: 2 saídas · 2 un."></i>'), hl.slice(0, 700)); }
 /* as notas: o que faltou é DITO */
 assert.strictEqual(R.notasHtml(r, RESP), '<div class="rl-nota"><b>📍 Fora do mapa</b> — 1 saída (1 un.) de 1 posição que não está mais na planta: conta no total.</div>');
 assert.strictEqual(R.notasHtml(R.montar(ruas, { saidas: [S('A', 'ZZ-01-01-01', 2, 9, ''), S('B', 'ZZ-02-01-01', 1, 1, '')] }, {}), {}), '<div class="rl-nota"><b>📍 Fora do mapa</b> — 3 saídas (10 un.) de 2 posições que não estão mais na planta: contam no total.</div>');
@@ -217,10 +303,10 @@ assert.deepStrictEqual([R.quebrasHtml(null, 'produtos'), R.quebrasDe(null)], [''
     '<th class="num"><button type="button" data-ordem="unidades">Unidades</button></th><th class="num"><button type="button" data-ordem="parte">%</button></th><th class="onde"><button type="button" data-ordem="posicoes">De onde</button></th>' +
     '<th class="num"><button type="button" data-ordem="ultima">Última</button></th></tr></thead><tbody>' +
     '<tr data-classe="A"><td class="nome" data-l="Produto">Nome KJ-1</td><td class="sku" data-l="SKU" data-p="SKU " data-u="">KJ-1</td><td class="emp" data-l="Empresa">Girassol</td><td class="cls" data-l="Classe" data-p="classe " data-u="">A</td>' +
-    '<td class="num" data-l="Saídas" data-p="" data-u=" saídas">12</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">130</td><td class="num" data-l="%" data-p="" data-u="">60%</td>' +
+    '<td class="num" data-l="Saídas" data-p="" data-u=" saídas">12</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">130</td><td class="num" data-l="%" data-p="" data-u=" do total">60%</td>' +
     '<td class="onde" data-l="De onde" data-p="📍 " data-u="">D-01-01-01 (10×), D-03-01-01 (2×)</td><td class="num" data-l="Última" data-p="última " data-u="">13/12 09:00</td></tr>' +
     '<tr data-classe="A"><td class="nome" data-l="Produto">Nome GD-9</td><td class="sku" data-l="SKU" data-p="SKU " data-u="">GD-9</td><td class="emp" data-l="Empresa">GOOD</td><td class="cls" data-l="Classe" data-p="classe " data-u="">A</td>' +
-    '<td class="num" data-l="Saídas" data-p="" data-u=" saídas">5</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">500</td><td class="num" data-l="%" data-p="" data-u="">25%</td>' +
+    '<td class="num" data-l="Saídas" data-p="" data-u=" saídas">5</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">500</td><td class="num" data-l="%" data-p="" data-u=" do total">25%</td>' +
     '<td class="onde" data-l="De onde" data-p="📍 " data-u="">A-01-01-01 (5×)</td><td class="num" data-l="Última" data-p="última " data-u="">12/12 09:00</td></tr></tbody></table>');
   /* o produto de muitas posições: as duas de mais saída e "e mais N"; o nome que falta vira o SKU; a saída no singular */
   const muitas = R.montar(ruas, { saidas: [S('M', 'D-01-01-01', 5, 5, ''), S('M', 'D-03-01-01', 9, 9, ''), S('M', 'A-01-01-01', 1, 1, ''), S('M', 'B-02-01-01', 2, 2, ''), { sku: 'SEM', endereco: 'B-02-01-01', vezes: 1, unidades: 3 }] }, {});
@@ -230,13 +316,13 @@ assert.deepStrictEqual([R.quebrasHtml(null, 'produtos'), R.quebrasDe(null)], [''
   /* as outras quebras */
   tb = R.tabelaHtml(r, 'predios', null, 0);
   assert.ok(tb.html.startsWith('<table class="rl-tab" data-quebra="predios"><thead><tr><th class="nome"><button type="button" data-ordem="codigo">Prédio</button></th><th class="num"><button type="button" data-ordem="vezes">Saídas</button></th>') &&
-    tb.html.includes('<tr><td class="nome" data-l="Prédio">D-01</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">11</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">160</td><td class="num" data-l="%" data-p="" data-u="">55%</td>' +
+    tb.html.includes('<tr><td class="nome" data-l="Prédio">D-01</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">11</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">160</td><td class="num" data-l="%" data-p="" data-u=" do total">55%</td>' +
       '<td class="num" data-l="Posições" data-p="" data-u=" posições">2</td><td class="num" data-l="Produtos" data-p="" data-u=" produtos">2</td><td class="num" data-l="Última" data-p="última " data-u="">13/12 09:00</td></tr>') &&
     tb.html.includes('<td class="nome" data-l="Prédio">ZZ-99 (fora da planta)</td>') && tb.html.includes('data-u=" posição">1</td><td class="num" data-l="Produtos" data-p="" data-u=" produto">1</td>'), tb.html.slice(0, 400));
   tb = R.tabelaHtml(r, 'posicoes', null, 0);
   assert.ok(tb.html.includes('<tr><td class="nome" data-l="Posição">D-01-01-01</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">10</td>') && tb.html.includes('<td class="nome" data-l="Posição">ZZ-99-01-01 (fora da planta)</td>') && tb.linhas.length === 6);
   tb = R.tabelaHtml(r, 'ruas', null, 0);
-  assert.ok(tb.html.includes('<tr><td class="nome" data-l="Rua">Rua D</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">13</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">170</td><td class="num" data-l="%" data-p="" data-u="">65%</td>' +
+  assert.ok(tb.html.includes('<tr><td class="nome" data-l="Rua">Rua D</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">13</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">170</td><td class="num" data-l="%" data-p="" data-u=" do total">65%</td>' +
     '<td class="num" data-l="Prédios" data-p="" data-u=" prédios">2</td><td class="num" data-l="Posições" data-p="" data-u=" posições">3</td><td class="num" data-l="Produtos" data-p="" data-u=" produtos">2</td></tr>'));
   assert.deepStrictEqual([R.tabelaHtml(r, 'nao-existe', null, 0), R.tabelaHtml(null, 'produtos', null, 0).html], [{ html: '', total: 0, mostradas: 0, linhas: [] }, '<div class="msg">Nada aqui.</div>']);
   /* a ordem pelo título da coluna: o número pelo maior; o texto (o nome, a classe) pelo A; a data pela mais nova */
@@ -260,13 +346,13 @@ assert.ok(EST.tabelaDe([['T', 'x', (l) => l.x, 'nome']], [{ x: '<a>' }], null, 0
   'a tabela geral: sem lista; com linhas e sem opções (nem atributos, nem linha apagada)');
 
 /* ═══ F — a planilha ═══ */
-assert.strictEqual(R.csv('produtos', r.produtos.slice(0, 2)), 'SKU;Produto;Empresa;Classe ABC;Saídas (vezes);Unidades;% do total;Posições de onde saiu;De onde;Sai do fundo da rua;Última saída\r\n' +
-  'KJ-1;Nome KJ-1;Girassol;A;12;130;60;2;D-01-01-01 (10x, 120 un.) | D-03-01-01 (2x, 10 un.);;13/12 09:00\r\nGD-9;Nome GD-9;GOOD;A;5;500;25;1;A-01-01-01 (5x, 500 un.);;12/12 09:00\r\n', 'por produto: TODAS as posições de onde saiu (a tela mostra duas)');
+assert.strictEqual(R.csv('produtos', r.produtos.slice(0, 2)), 'SKU;Produto;Empresa;Classe ABC;Saídas (vezes);Unidades;% do total;Posições de onde saiu;De onde;Prédio de onde mais sai;Sai do fundo da rua;Última saída\r\n' +
+  'KJ-1;Nome KJ-1;Girassol;A;12;130;60;2;D-01-01-01 (10x, 120 un.) | D-03-01-01 (2x, 10 un.);D-01;;13/12 09:00\r\nGD-9;Nome GD-9;GOOD;A;5;500;25;1;A-01-01-01 (5x, 500 un.);A-01;;12/12 09:00\r\n', 'por produto: TODAS as posições de onde saiu (a tela mostra duas) e o prédio de onde mais sai');
 assert.strictEqual(R.csv('posicoes', r.posicoes.slice(0, 1)), 'Posição;Prédio;Rua;Saídas (vezes);Unidades;% do total;Produtos;Última saída\r\nD-01-01-01;D-01;D;10;120;50;1;13/12 09:00\r\n');
 assert.strictEqual(R.csv('predios', r.predios.slice(1, 2)), 'Prédio;Rua;Saídas (vezes);Unidades;% do total;Posições;Produtos;Última saída\r\nA-01;A;6;502;30;2;2;12/12 09:00\r\n');
 assert.strictEqual(R.csv('ruas', r.ruas), 'Rua;Saídas (vezes);Unidades;% do total;Prédios;Posições;Produtos\r\nD;13;170;65;2;3;2\r\nA;6;502;30;1;2;2\r\nZZ;1;1;5;1;1;1\r\n');
 assert.deepStrictEqual([R.csv('nao-existe', r.ruas), R.csv('ruas', null), R.csv('ruas', [])], ['', 'Rua;Saídas (vezes);Unidades;% do total;Prédios;Posições;Produtos\r\n', 'Rua;Saídas (vezes);Unidades;% do total;Prédios;Posições;Produtos\r\n']);
-assert.ok(R.csv('produtos', R.montar(ruas, { saidas: [{ sku: '=CMD()', nome: 'a;b "c"', endereco: 'D-01-01-01', vezes: 3, unidades: 7, ultima: '' }, S('Q', 'A-01-01-01', 1, 1, '')] }, {}).produtos).includes('\'=CMD();"a;b ""c""";;A;3;7;75;1;D-01-01-01 (3x, 7 un.);;\r\n'), 'o texto que viraria fórmula e o que tem `;` e aspas; a parte com decimal (87,5) usa vírgula');
+assert.ok(R.csv('produtos', R.montar(ruas, { saidas: [{ sku: '=CMD()', nome: 'a;b "c"', endereco: 'D-01-01-01', vezes: 3, unidades: 7, ultima: '' }, S('Q', 'A-01-01-01', 1, 1, '')] }, {}).produtos).includes('\'=CMD();"a;b ""c""";;A;3;7;75;1;D-01-01-01 (3x, 7 un.);D-01;;\r\n'), 'o texto que viraria fórmula e o que tem `;` e aspas; a parte com decimal (87,5) usa vírgula');
 assert.ok(R.csv('ruas', R.montar(ruas, { saidas: [S('A', 'D-01-01-01', 1, 1, ''), S('B', 'A-01-01-01', 2, 1, '')] }, {}).ruas).includes('D;1;1;33,33;1;1;1'), 'a vírgula no decimal');
 assert.deepStrictEqual([R.nomeDaPlanilha(RESP, R.montar(ruas, RESP, { filtro: { rua: 'D' } }), 'produtos', '2026-12-13T10:00'), R.nomeDaPlanilha({ dias: 1 }, r, 'posicoes', '2026-12-13'), R.nomeDaPlanilha({ dias: null }, R.montar(ruas, RESP, { filtro: { predio: 'D-03' } }), 'predios', ''), R.nomeDaPlanilha(null, null, 'outra', '2026-12-13')],
   ['saidas-7-dias-rua-d-por-produto-2026-12-13.csv', 'saidas-hoje-por-posicao-2026-12-13.csv', 'saidas-tudo-predio-d-03-por-predio.csv', 'saidas-tudo-outra-2026-12-13.csv']);

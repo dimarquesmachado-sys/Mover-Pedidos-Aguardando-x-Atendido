@@ -220,6 +220,48 @@
    "para": ""
   },
   {
+   "nome": "g24 a série com teto: os dias mais novos do \"tudo\" de mais de um ano ficam de fora (Codex #1287)",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "    for (let i = 0; i < n; i++) {\n",
+   "para": "    for (let i = 0; i < n && i < DIAS_MAX + 1; i++) {\n"
+  },
+  {
+   "nome": "g25 o dia com saída depois do fim pedido fica fora da série",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "fim = maior(diaValido(ate), dias[dias.length - 1] || '');",
+   "para": "fim = diaValido(ate) || dias[dias.length - 1] || '';"
+  },
+  {
+   "nome": "g26 o dia com saída antes do começo pedido fica fora da série",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "const ini = menor(diaValido(de), dias[0] || ''),",
+   "para": "const ini = diaValido(de) || dias[0] || '',"
+  },
+  {
+   "nome": "g27 o dia que não existe (31 de novembro) vale como dia: a série começa num dia que ninguém pediu",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "return isFinite(t) && new Date(t).toISOString().slice(0, 10) === s ? s : ''; };",
+   "para": "return isFinite(t) ? s : ''; };"
+  },
+  {
+   "nome": "g30 o dia que não é data (o mês 00) vale como dia: a série sai vazia, com saída",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "return isFinite(t) && new Date(t).toISOString().slice(0, 10) === s ? s : ''; };",
+   "para": "return !isFinite(t) || new Date(t).toISOString().slice(0, 10) === s ? s : ''; };"
+  },
+  {
+   "nome": "g28 a data na beira do que o relógio conta estoura a conta",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "if (!isFinite(t) || isNaN(d.getTime())) return '';",
+   "para": "if (!isFinite(t)) return '';"
+  },
+  {
+   "nome": "g29 o ano de 6 algarismos vira dia",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "return /^\\d{4}-\\d{2}-\\d{2}T/.test(s) ? s.slice(0, 10) : '';",
+   "para": "return s.slice(0, 10);"
+  },
+  {
    "nome": "r1 a rota das saídas responde sem sessão",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
    "de": "    if (p !== TELA && p !== SAIDAS) return false;\n    const sess",
@@ -459,7 +501,7 @@
   {
    "nome": "m16 de onde o produto sai, na ordem em que veio",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "    produtos.forEach(function (r) { r.de.sort(ordemDe(metrica, 'endereco')); });\n",
+   "de": "      r.de.sort(function (a, b) { return a._p === b._p ? daPosicao(a, b) : doPredio(a._p, b._p); });\n",
    "para": "",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
@@ -504,8 +546,17 @@
   {
    "nome": "m21 a hora da saída em Londres",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "var b = new Date(t - 3 * 3600000).toISOString();",
-   "para": "var b = new Date(t).toISOString();",
+   "de": "new Date(Date.parse(String(iso)) - 3 * 3600000).toISOString().slice(11, 16);",
+   "para": "new Date(Date.parse(String(iso))).toISOString().slice(11, 16);",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "m21b o dia (da saída, do corte da leitura) em Londres",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "var t = Date.parse(String(iso || '')), d = new Date(t - 3 * 3600000);",
+   "para": "var t = Date.parse(String(iso || '')), d = new Date(t);",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -630,8 +681,134 @@
   {
    "nome": "m35 a barra de quem saiu pouco some",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "var alto = d[m] ? Math.max(4, Math.round((d[m] / max) * 100)) : 0;",
-   "para": "var alto = d[m] ? Math.round((d[m] / max) * 100) : 0;",
+   "de": "var alto = b[m] ? Math.max(4, Math.round((b[m] / max) * 100)) : 0;",
+   "para": "var alto = b[m] ? Math.round((b[m] / max) * 100) : 0;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b1 o período comprido com uma barra por dia (a tela de 320 vaza)",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "var cada = Math.ceil(serie.length / MAX_BARRAS),",
+   "para": "var cada = 1,",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b2 mais barras do que cabem na tela de 320",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "var MAX_BARRAS = 62;",
+   "para": "var MAX_BARRAS = 200;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b3 a barra junta os dias mas só conta o primeiro",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "for (var j = i; j < i + cada && j < serie.length; j++) {",
+   "para": "for (var j = i; j < i + 1 && j < serie.length; j++) {",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b4 o dia que o relatório não leu vira \"nenhuma saída\"",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "b.falta = !!corte && b.de <= corte;",
+   "para": "b.falta = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b5 o dia em que a leitura começou conta como inteiro",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "b.falta = !!corte && b.de <= corte;",
+   "para": "b.falta = !!corte && b.de < corte;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b6 o dia sem nada lido com a cara do dia parado",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "(b.falta ? ' class=\"' + (alto ? 'p' : 'n') + '\"' : alto ? '' : ' class=\"z\"')",
+   "para": "(b.falta && alto ? ' class=\"p\"' : alto ? '' : ' class=\"z\"')",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b7 o período de mais de um ano sem o ano nos dias",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "return diaCurto(dia) + (comAno ? '/' + String(dia).slice(2, 4) : ''); };",
+   "para": "return diaCurto(dia); };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b8 o ano em todo período (mesmo dentro de um ano só)",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "return serie.length > 1 && String(serie[0].dia).slice(0, 4) !== String(serie[serie.length - 1].dia).slice(0, 4); };",
+   "para": "return serie.length > 1; };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b9 o pé das barras sem dizer de quantos dias é cada uma",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "(deQuantos ? '<span>' + esc(deQuantos) + '</span>' : '')",
+   "para": "''",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b10 a última saída sem o ano no período de mais de um ano",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "var COL_ULT = ['Última', 'ultima', function (l) { return quandoCurto(l.ultima, l.comAno); }",
+   "para": "var COL_ULT = ['Última', 'ultima', function (l) { return quandoCurto(l.ultima); }",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b11 as linhas não sabem que o período pega mais de um ano",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": " if (comAno) r.comAno = true; });",
+   "para": " });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b12 a nota do período incompleto sem o ano",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "quandoCurto(resp.lido_desde, maisDeUmAno(Array.isArray(resp.por_dia) ? resp.por_dia : []))",
+   "para": "quandoCurto(resp.lido_desde)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b13 a parte (%) sem dizer de quê na tela estreita",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "'num', ['', ' do total']];",
+   "para": "'num', ['', '']];",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "b14 a barra incompleta sem dizer que é incompleta",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "(b.falta ? ' (incompleto: o relatório não leu o histórico até aqui)' : '')",
+   "para": "''",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -819,16 +996,16 @@
   {
    "nome": "f1 a metade exata da rua já é \"fundo\"",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "r.fundo = !!(lg && lg.de >= MIN_LADO && lg.n * 2 > lg.de);",
-   "para": "r.fundo = !!(lg && lg.de >= MIN_LADO && lg.n * 2 >= lg.de);",
+   "de": "r.fundo = !!(lg && lg.de >= MIN_RUA && lg.n * 2 > lg.de);",
+   "para": "r.fundo = !!(lg && lg.de >= MIN_RUA && lg.n * 2 >= lg.de);",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
   },
   {
-   "nome": "f2 a rua curta (2 prédios por lado) tem \"fundo\"",
+   "nome": "f2 a rua curta (menos de 4 prédios de comprimento) tem \"fundo\"",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "r.fundo = !!(lg && lg.de >= MIN_LADO && lg.n * 2 > lg.de);",
+   "de": "r.fundo = !!(lg && lg.de >= MIN_RUA && lg.n * 2 > lg.de);",
    "para": "r.fundo = !!(lg && lg.n * 2 > lg.de);",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
@@ -837,8 +1014,53 @@
   {
    "nome": "f3 o lugar na rua contando os dois lados juntos",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "lugar[p.codigo] = { n: i + 1, de: lado.length };",
+   "de": "lugar[p.codigo] = { n: i + 1, de: comp };",
    "para": "lugar[p.codigo] = { n: i + 1, de: r.impar.length + r.par.length };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "f9 o comprimento da rua pelo lado do prédio (dois prédios frente a frente, um é fundo e o outro não)",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "lugar[p.codigo] = { n: i + 1, de: comp };",
+   "para": "lugar[p.codigo] = { n: i + 1, de: lado.length };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "f10 de onde mais sai pela posição mais forte, não pela soma do prédio (Codex #1287)",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "x.vezes += d.vezes; x.unidades += d.unidades; d._p = x;",
+   "para": "x.vezes = Math.max(x.vezes, d.vezes); x.unidades = Math.max(x.unidades, d.unidades); d._p = x;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "f11 dentro do prédio, as posições na ordem em que vieram",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "return a._p === b._p ? daPosicao(a, b) : doPredio(a._p, b._p); });",
+   "para": "return a._p === b._p ? 0 : doPredio(a._p, b._p); });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "f12 a planilha sem o prédio de onde mais sai",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "['Prédio de onde mais sai', 'principal'], ",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-saidas.js"
+   ]
+  },
+  {
+   "nome": "f13 a posição sem prédio que se leia junta com outro prédio",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "var pr = INV.predioDe(d.endereco) || '', x = por[pr]",
+   "para": "var pr = INV.predioDe(d.endereco) || 'D-21', x = por[pr]",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -855,8 +1077,8 @@
   {
    "nome": "f5 a frase do fundo da rua lista todos (a linha estoura)",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "var MIN_LADO = 4, MAX_FUNDO = 4;",
-   "para": "var MIN_LADO = 4, MAX_FUNDO = 99;",
+   "de": "var MIN_RUA = 4, MAX_FUNDO = 4;",
+   "para": "var MIN_RUA = 4, MAX_FUNDO = 99;",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -882,7 +1104,7 @@
   {
    "nome": "f8 nenhum produto é do fundo (a conta desligada)",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "r.fundo = !!(lg && lg.de >= MIN_LADO && lg.n * 2 > lg.de);",
+   "de": "r.fundo = !!(lg && lg.de >= MIN_RUA && lg.n * 2 > lg.de);",
    "para": "r.fundo = false;",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
@@ -1362,6 +1584,24 @@
    "nome": "p45 a marca \"fundo da rua\" some da tabela",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
    "de": "  .rl-tab tr[data-fundo] td.onde::after{content:\" · fundo da rua\";color:var(--pedido);white-space:nowrap}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p47 o dia lido pela metade com a cara de dia inteiro (o CSS do apagado some)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .cl-dias i.p{opacity:.45}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "p48 o dia que não foi lido sem a cara dele (o CSS do riscado some)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .cl-dias i.n{height:100%;border-radius:0;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--campo-borda) 3px 5px)}\n",
    "para": "",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
