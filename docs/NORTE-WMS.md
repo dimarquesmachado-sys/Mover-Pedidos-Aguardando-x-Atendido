@@ -23,7 +23,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ✅ (7b, v128) a lista com o carrinho (opcional, ao criar): um pedido por caixa até encher — os que voltam (o que faltou de uma encerrada, a diferença de quem mudou) primeiro, depois a fila; o resto fica pra próxima; o carrinho numa lista aberta (desta empresa ou da vizinha do galpão) não entra em outra, e a lista que fecha o solta; com carrinho a lista não se divide; a tela diz a caixa de cada pedido · ✅ (7c, v129) a separação com o carrinho: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o estoquista bipa a caixa — vai o que o pedido ainda leva (até o que está na mão); a caixa errada é recusada; até pôr tudo, a posição e o produto esperam; a lista só fecha com tudo nas caixas · ✅ (7d, v131) o checkout mostra a caixa do pedido: ao abrir o pedido, "🛒 caixa 03 · carrinho 1" no alto (a lista que ainda separa, com ⏳; o pedido em duas caixas, as duas) · ✅ (v132) a chave nas ⚙️ Configurações do WMS (só admin, por empresa): desligado, a lista sai sem carrinho · ✅ (v134) o cadastro das ondas: a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos (a onda que usa vem depois) · ✅ (v135) a lista com o carrinho põe cada pedido num lugar em que cabe, pela medida (o que não coube fica pra próxima; o sem medida, marcado) · ✅ (v136) as ruas do carrinho: a lista só manda pegar nelas, e o pedido com produto só fora delas fica pra próxima; ✅ (v137) a onda: uma lista por carrinho livre, sem escolher, com os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos e o que não cabe em nenhum fora do carrinho |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | 🔄 ✅ (8a, v152) a fila única no checkout: o 📋 com o sinal das novas, 🔴 🟡 🟢, as do admin e as do sistema (recontar, caixa master sem resposta, sem medida), pegar/soltar/feito (o bipe da posição) · ⬜ (8b) a inteligência: contagem cíclica, reposição, juntar posições |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
-| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ✅ (10b, 13/12) 🔥 o que mais sai: o mapa de calor, a curva ABC, de onde sai, quem sai do fundo da rua · ✅ (10c, 13/12) 🚶 o caminho do estoquista: as viagens, o mapa das passagens de uma rua pra outra, os caminhos mais feitos, por pessoa · ✅ (13/12) 🗺️ o mapa do 🔥 e do 📦 desenhado na planta do galpão (o mapinha) · ✅ (13/12) 🚶 o caminho desenhado na planta (as setas de uma rua pra outra) · ⬜ (10d) o parado e o espaço |
+| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ✅ (10b, 13/12) 🔥 o que mais sai: o mapa de calor, a curva ABC, de onde sai, quem sai do fundo da rua · ✅ (10c, 13/12) 🚶 o caminho do estoquista: as viagens, o mapa das passagens de uma rua pra outra, os caminhos mais feitos, por pessoa · ✅ (13/12) 🗺️ o mapa do 🔥 e do 📦 desenhado na planta do galpão (o mapinha) · ✅ (13/12) 🚶 o caminho desenhado na planta (as setas de uma rua pra outra) · ✅ (10d, 13/12) 🧊 o parado e o espaço: o sem saída há N dias (com o custo parado), o espalhado, a cobertura e as posições livres |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
@@ -664,8 +664,33 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
       dele (Codex #1290: levava o código, e o 🚶 filtrava uma "rua A-23" que não existe).
     (`setasHtml` de lib/checkout/painel/relatorio-planta-galpao, `pintaPlanta` e `legendaPlanta` de relatorio-caminho-galpao,
     relatorios-galpao.)
-  - ⬜ (10d) **o parado e o espaço**: o produto com estoque e sem saída há X dias (com o valor parado), o produto espalhado em
-    muitas posições (a entrada do 8b: juntar), onde tem posição livre.
+  - ✅ (10d, 13/12) **o parado e o espaço** — a 4ª aba da tela 📊 Relatórios (🧊 Parado e espaço; `?r=parado` abre direto nela).
+    As teclas do prazo são "7 15 30 60 90 dias sem sair" (só o número: cabem numa linha do celular); o livre é 🟩.
+    Junta o estoque contado, a planta e as saídas da separação (as mesmas do 🔥, lidas duas vezes: desde o começo e os últimos 30
+    dias). Quatro olhares, cada um uma aba da tabela, com a ⬇️ planilha:
+    · 🧊 PARADO: o produto com estoque e sem saída há 7, 15, 30, 60 ou 90 dias ou mais — as peças, as posições, o custo parado (o
+      produto sem custo fica fora da soma e é contado ao lado) e a última saída. As saídas só existem desde 05/12/2026: o prazo
+      que o registro ainda não alcança fica APAGADO (com o porquê) e vale o maior que ele alcança; o que nunca saiu aparece como
+      "15+ dias" (de antes do registro não se sabe). Com menos de 7 dias de registro o parado NÃO SE SABE: "—" e o porquê, sem a
+      aba, e o mapa não diz "nada parado" (pinta o livre).
+    · 🧩 ESPALHADO: o produto em 3 posições ou mais — quantas, em quantos prédios e ruas, e qual é a menor (a entrada do 8b: juntar).
+    · ⏳ COBERTURA: do que saiu na janela, pra quantos dias o estoque dá no ritmo dela (o estoque ÷ a saída por dia — sem conta de
+      reposição); a janela vai do começo do registro (ou dos 30 dias) até hoje e é dita; dar pra 7 dias ou menos é "acabando".
+    · 🟩 LIVRE: as posições da planta sem estoque — por rua, por prédio e uma a uma (com o nível e se é porta-palete ou estante).
+    O mapa (na planta ou em fileiras) pinta as peças paradas ou as posições livres de cada prédio; o toque numa rua ou num prédio
+    mostra só o dali (as peças, as posições e o custo de DENTRO; o espalhado e a cobertura continuam do produto inteiro) — o mapa
+    continua o galpão todo. A área de defeito fica de fora (não é estoque de venda, e posição dela não é espaço livre) e é dita;
+    o mesmo SKU nas duas empresas são dois produtos. O prazo, o que o mapa pinta, a aba e a ordem ficam lembrados no aparelho (o
+    filtro, não). Não carregou (basta uma das duas leituras) → nenhum número e o Tentar de novo; o 🔄 dele lê também o estoque e
+    a planta. (lib/checkout/painel/relatorio-parado-galpao, relatorios-galpao.)
+    O que não se sabe (Codex #1291): sem o estoque contado da outra empresa, o LIVRE não se sabe (a posição dela pareceria vazia) —
+    "—", sem as abas do livre, a tecla apagada e o mapa no parado; com o histórico das saídas lido só em parte na janela (uma
+    empresa lida de mais longe que a outra), a COBERTURA não se sabe (as quantidades não são do mesmo período); as posições
+    paradas são as distintas (dois parados na mesma posição são uma).
+    Anotado: o 📦 Estoque tem o mesmo ponto do livre sem o estoque da outra empresa (o "N livres" do número de posições) — PR dele.
+    Anotado (os pedidos do dono de 13/12, cada um no seu PR): escolher a empresa nos relatórios ("deixa eu escolher girassol, good
+    uma d cada vez ou ver ambas"); no 🚶 na planta, a viagem que fica numa rua só não aparece (a seta é a troca de rua: "Fala 3
+    viagens mas só mostra 1 caminho").
   O custo, em todos, só pro admin.
 
 ## Passos 1+2 — o desenho

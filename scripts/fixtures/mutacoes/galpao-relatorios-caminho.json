@@ -989,8 +989,8 @@
   {
    "nome": "e3 a passagem, o caminho e a hora não ordenam como texto",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "ultima: 1, chave: 1, caminho: 1, inicio: 1 };",
-   "para": "ultima: 1 };",
+   "de": "ultima: 1, chave: 1, caminho: 1, inicio: 1, predio: 1, tipo: 1 };",
+   "para": "ultima: 1, predio: 1, tipo: 1 };",
    "testes": [
     "scripts/teste-galpao-relatorio-caminho.js"
    ]
@@ -1034,8 +1034,8 @@
   {
    "nome": "h4 a tecla do período do 🚶 mexe no período do 🔥",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "if (aberto === 'caminho' ? tocarCaminho(d) : tocarSaidas(d)) return;",
-   "para": "if (tocarSaidas(d) || tocarCaminho(d)) return;",
+   "de": "if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;",
+   "para": "if (tocarSaidas(d) || tocarCaminho(d) || tocarParado(d)) return;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1358,8 +1358,8 @@
   {
    "nome": "h40 a lista de ordenar do 🚶 aparece na tela larga também",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  #ordenar,#sOrdenar,#cOrdenar{display:none;",
-   "para": "  #ordenar,#sOrdenar{display:none;",
+   "de": "  #ordenar,#sOrdenar,#cOrdenar,#pOrdenar{display:none;",
+   "para": "  #ordenar,#sOrdenar,#pOrdenar{display:none;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1367,8 +1367,8 @@
   {
    "nome": "h41 o aviso vazio do 🚶 ocupa lugar",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  #sAviso:empty,#cAviso:empty{display:none}",
-   "para": "  #sAviso:empty{display:none}",
+   "de": "  #sAviso:empty,#cAviso:empty,#pAviso:empty{display:none}",
+   "para": "  #sAviso:empty,#pAviso:empty{display:none}",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

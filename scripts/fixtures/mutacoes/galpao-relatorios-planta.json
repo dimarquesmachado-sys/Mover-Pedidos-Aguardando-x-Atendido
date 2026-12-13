@@ -1108,8 +1108,8 @@
   {
    "nome": "h43 \"planta | ruas\" não redesenha o 📦",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); return; }",
-   "para": "catch (e) { /* segue sem lembrar */ } desenharSaidas(); desenharCaminho(); return; }",
+   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); return; }",
+   "para": "catch (e) { /* segue sem lembrar */ } desenharSaidas(); desenharCaminho(); desenharParado(); return; }",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1117,8 +1117,8 @@
   {
    "nome": "h44 \"planta | ruas\" não redesenha o 🔥",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); return; }",
-   "para": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharCaminho(); return; }",
+   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); return; }",
+   "para": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharCaminho(); desenharParado(); return; }",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -2051,8 +2051,8 @@
   {
    "nome": "hc1 \"planta | quadro\" não redesenha o 🚶",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "desenhar(); desenharSaidas(); desenharCaminho(); return; }",
-   "para": "desenhar(); desenharSaidas(); return; }",
+   "de": "desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); return; }",
+   "para": "desenhar(); desenharSaidas(); desenharParado(); return; }",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
