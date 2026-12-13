@@ -1,0 +1,208 @@
+{
+ "origem": "Agentes de preço (o dono, 13/12/2026: \"ter essa gaiola aí … Qualquer errinho aí gera prejuízo\") — a configuração recusada inteira no erro, a margem só com cada parcela medida no preço novo, a gaiola, o diário e a rodada em sombra",
+ "_nota": "lib/agente-preco-config, lib/agente-preco-margem, lib/agente-preco-gaiola, lib/agente-preco-diario, lib/agente-preco-rodada, lib/agente-preco-estrategias — desenho em docs/AGENTES-PRECO.md",
+ "testes": [
+  "scripts/teste-agente-preco-gaiola.js",
+  "scripts/teste-agente-preco-rodada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o piso de margem some",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (abaixo && !melhora) return _sai('ABAIXO_DO_PISO'",
+   "para": "if (false && abaixo && !melhora) return _sai('ABAIXO_DO_PISO'"
+  },
+  {
+   "nome": "g2 a 'margem de hoje' medida em outro preço vale como melhora",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "const atualValida = !!(ma && ma.ok === true && _n(ma.preco) != null && _c(ma.preco) === _c(atual));",
+   "para": "const atualValida = !!(ma && ma.ok === true);"
+  },
+  {
+   "nome": "g3 automatização desconhecida no ML vira 'não tem'",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (typeof an.automatizado !== 'boolean') return _sai('NAO_SEI_ANUNCIO', { falta: 'automatizado' });",
+   "para": "if (an.automatizado === undefined) return _sai('NAO_SEI_ANUNCIO', { falta: 'automatizado' });"
+  },
+  {
+   "nome": "g4 a variação máxima dobra",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (variacao > cfg.variacao_max_pct) return",
+   "para": "if (variacao > cfg.variacao_max_pct * 2) return"
+  },
+  {
+   "nome": "g5 a sombra deixa de contar no intervalo e no teto do dia",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "const EFEITOS_QUE_CONTAM = ['executada', 'simulada'];",
+   "para": "const EFEITOS_QUE_CONTAM = ['executada'];"
+  },
+  {
+   "nome": "g6 o modo sombra passa a executar",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "const DECISAO_POR_MODO = { sombra: 'sombra',",
+   "para": "const DECISAO_POR_MODO = { sombra: 'executar',"
+  },
+  {
+   "nome": "g7 margem calculada em outro preço é aceita",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (_n(m.preco) == null || _c(m.preco) !== _c(novo)) return _sai('MARGEM_DE_OUTRO_PRECO'",
+   "para": "if (_n(m.preco) == null) return _sai('MARGEM_DE_OUTRO_PRECO'"
+  },
+  {
+   "nome": "g8 baixar preço com estoque desconhecido passa",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (saldo == null) return _sai('NAO_SEI_ESTOQUE');",
+   "para": "if (saldo === undefined) return _sai('NAO_SEI_ESTOQUE');"
+  },
+  {
+   "nome": "g9 subir preço de anúncio em promoção passa",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (an.promocao_ativa) return _sai('EM_PROMOCAO');",
+   "para": "if (an.promocao_ativa && baixa) return _sai('EM_PROMOCAO');"
+  },
+  {
+   "nome": "g10 o teto do dia deixa passar um a mais",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (hoje >= cfg.acoes_max_dia) return",
+   "para": "if (hoje > cfg.acoes_max_dia) return"
+  },
+  {
+   "nome": "g11 registro sem data no histórico é ignorado",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (!isFinite(t)) return _sai('NAO_SEI_HISTORICO', { registro_sem_data: true });",
+   "para": "if (!isFinite(t)) continue;"
+  },
+  {
+   "nome": "g12 o teto do Simples só vale com receita conhecida",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (rec == null || rec < 0) return _sai('NAO_SEI_RECEITA');",
+   "para": "if (rec != null && rec < 0) return _sai('NAO_SEI_RECEITA');"
+  },
+  {
+   "nome": "c1 o freio da env é ignorado",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "if (modo !== 'desligado' && freado(o.empresa, o.env))",
+   "para": "if (modo !== 'desligado' && false && freado(o.empresa, o.env))"
+  },
+  {
+   "nome": "c2 o arquivo de outra empresa é aceito",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "else if (!aqui || dono !== aqui) erros.push(",
+   "para": "else if (!aqui) erros.push("
+  },
+  {
+   "nome": "c3 campo desconhecido no arquivo passa calado",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "for (const k of Object.keys(bruto)) if (!conhecidos.has(k)) erros.push(",
+   "para": "for (const k of Object.keys(bruto)) if (false) erros.push("
+  },
+  {
+   "nome": "c4 número fora da faixa passa",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "if (n < min || n > max) { erros.push(",
+   "para": "if (false) { erros.push("
+  },
+  {
+   "nome": "c5 o Presumido liga sem folga de imposto escrita",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "if (bruto.regime === 'presumido') cfg.folga_imposto_pp = _faixa('folga_imposto_pp', bruto.folga_imposto_pp, erros, true);",
+   "para": "if (bruto.regime === 'presumido') cfg.folga_imposto_pp = _faixa('folga_imposto_pp', bruto.folga_imposto_pp, erros, false) || 0;"
+  },
+  {
+   "nome": "m1 tarifa medida em outro preço vale",
+   "arquivo": "lib/agente-preco-margem.js",
+   "de": "if (ref == null || _c(ref) !== _c(preco)) { falta.push(nome + '_neste_preco'); return null; }",
+   "para": "if (ref == null) { falta.push(nome + '_neste_preco'); return null; }"
+  },
+  {
+   "nome": "m2 a alíquota 'padrão' (não sei) vale como alíquota",
+   "arquivo": "lib/agente-preco-margem.js",
+   "de": "if (aliq == null || aliq <= 0 || !FONTES_ALIQUOTA_VALIDAS.includes(al.fonte)) falta.push('aliquota_do_mes');",
+   "para": "if (aliq == null || aliq <= 0) falta.push('aliquota_do_mes');"
+  },
+  {
+   "nome": "m3 a folga de imposto some da conta",
+   "arquivo": "lib/agente-preco-margem.js",
+   "de": "const impostoC = Math.round(pc * (aliq + folga) / 100);",
+   "para": "const impostoC = Math.round(pc * aliq / 100);"
+  },
+  {
+   "nome": "m4 custo ausente vira zero",
+   "arquivo": "lib/agente-preco-margem.js",
+   "de": "if (custo == null || custo <= 0) falta.push('custo');",
+   "para": "if (custo == null || custo < 0) falta.push('custo');"
+  },
+  {
+   "nome": "d1 qualquer campo entra no diário",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "for (const k of CAMPOS) if (k !== 'em' && e[k] !== undefined) linha[k] = e[k];",
+   "para": "for (const k of Object.keys(e)) if (k !== 'em') linha[k] = e[k];"
+  },
+  {
+   "nome": "d2 o mês do diário vira o de UTC",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "function mesSP(agora) { return diaSP(agora).slice(0, 7); }",
+   "para": "function mesSP(agora) { return new Date(agora).toISOString().slice(0, 7); }"
+  },
+  {
+   "nome": "d3 linha cortada some calada",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "try { const o = JSON.parse(l); if (o && typeof o === 'object') entradas.push(o); else ilegiveis++; } catch (e) { ilegiveis++; }",
+   "para": "try { const o = JSON.parse(l); if (o && typeof o === 'object') entradas.push(o); else ilegiveis++; } catch (e) { }"
+  },
+  {
+   "nome": "r1 diário com linha ilegível é ignorado",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "const historico = rec.ilegiveis > 0 ? null : rec.historico.slice();",
+   "para": "const historico = rec.historico.slice();"
+  },
+  {
+   "nome": "r2 a rodada segue depois que o diário falhou",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "', anúncio ' + prop.anuncio;\n          return resumo;",
+   "para": "', anúncio ' + prop.anuncio;\n          continue;"
+  },
+  {
+   "nome": "r3 a sombra não conta dentro da rodada",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (efeito === 'simulada' && historico) {",
+   "para": "if (false && historico) {"
+  },
+  {
+   "nome": "r4 autônomo sem mão registra como executada",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "else if (av.decisao === 'executar') { codigo = 'SEM_MAOS';",
+   "para": "else if (av.decisao === 'executar') { efeito = 'executada'; codigo = 'SEM_MAOS';"
+  },
+  {
+   "nome": "r5 duas rodadas juntas na mesma empresa",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (_emAndamento.has(chave)) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "e1 a cobertura baixa quando devia subir",
+   "arquivo": "lib/agente-preco-estrategias.js",
+   "de": "novo = _centavos(preco * (1 - passo)); sentido = 'baixar';",
+   "para": "novo = _centavos(preco * (1 + passo)); sentido = 'baixar';"
+  },
+  {
+   "nome": "r6 com a configuração entregue pronta, o freio da env é ignorado",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (configPeca.freado(x.empresa, x.env)) return { rodou: false, motivo: 'freio AGENTES_PRECO_DESLIGAR', erros: [] };",
+   "para": "if (!x.config && configPeca.freado(x.empresa, x.env)) return { rodou: false, motivo: 'freio AGENTES_PRECO_DESLIGAR', erros: [] };"
+  },
+  {
+   "nome": "r7 a configuração de outra empresa é aceita na rodada",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (conf.cfg.empresa !== chave) return {",
+   "para": "if (false && conf.cfg.empresa !== chave) return {"
+  },
+  {
+   "nome": "d4 a decisão nova cola no pedaço cortado",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "fs.appendFileSync(arq, (_terminaSemQuebra(arq) ? '\\n' : '') + txt + '\\n');",
+   "para": "fs.appendFileSync(arq, txt + '\\n');"
+  }
+ ]
+}
