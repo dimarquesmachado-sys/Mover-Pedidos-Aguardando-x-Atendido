@@ -180,7 +180,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/fusao-etiqueta.js` — junta a etiqueta do marketplace com o DANFE em ZPL.
 - `lib/checkout/galpao-foto-indice.js` — a foto do produto contado sem foto, lida do índice do catálogo da empresa (sem chamar o Bling).
 - `lib/checkout/galpao-vizinha.js` — a empresa VIZINHA no galpão (Girassol ↔ GOOD, pela ficha `galpaoVizinha` de `config-empresa`): o WMS de uma procura, mostra e lança também os produtos da outra, gravando na contagem (e no Bling) da empresa dona do produto.
-- `lib/checkout/historico.js` — rotas do histórico de vendas (dashboard, previsão, consultas).
+- `lib/checkout/historico.js` — rotas do histórico de vendas (dashboard, previsão, consultas). A previsão (13/12, passo 09 · 6.3): a base tem as N datas pedidas no dia de São Paulo (`janelaDaPrevisao`); passando do teto de itens lidos (`TETO_PREVISAO`), a base encurta pros dias inteiros e a resposta diz (`truncado`, `base_pedida`); todos os SKUs, sem corte.
 - `lib/checkout/id-pedido.js` — confere o id de pedido que vem de fora (só dígitos — não escapa da pasta da empresa).
 - `lib/checkout/ids-fiscais-devolucao.js` — os dois ids fiscais da NF de devolução, por empresa (pra Toolbox).
 - `lib/checkout/inferir-canal.js` — de que marketplace é um pedido, pelo número na loja.
@@ -208,7 +208,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel-ml-financeiro.js` — financeiro do ML no painel (despesas por categoria e fatura no cartão).
 - `lib/checkout/painel-nf-local.js` — seção que preenche produtos e frete pela nota já baixada (leitura local, sem API).
 - `lib/checkout/painel-plano-compra.js` — o Plano de Compra no painel.
-- `lib/checkout/painel-previsao-vendas.js` — previsão de vendas por produto no painel.
+- `lib/checkout/painel-previsao-vendas.js` — previsão de vendas por produto no painel (a tabela mostra os 400 primeiros do que a busca e a ordem escolheram — a busca, a ordem e a planilha alcançam todos —; a base da conta e o teto, ditos).
 - `lib/checkout/painel-projecao-mes.js` — projeção de como o mês deve fechar.
 - `lib/checkout/pescaria-empresa.js` — pescaria retroativa das tarifas do ML no histórico (comissão zerada vira a real).
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).

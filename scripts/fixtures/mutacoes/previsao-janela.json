@@ -1,0 +1,178 @@
+{
+ "origem": "13/12 — parecer do Codex de 13/12, passo 09 · 6.3: a previsão de vendas (a base com N datas no dia de São Paulo, o teto que encurta a base e diz, sem o corte de 400 SKUs antes da busca)",
+ "_nota": "lib/checkout/historico.js (janelaDaPrevisao e a rota /previsao-vendas) e lib/checkout/painel-previsao-vendas.js (a base da conta, o limite da tabela depois da busca, o aviso do teto)",
+ "testes": [
+  "scripts/teste-previsao-janela.js",
+  "scripts/teste-painel-previsao-vendas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 a base volta a ter uma data a mais",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "return { hoje, de: diasAntes(hoje, baseDias - 1),",
+   "para": "return { hoje, de: diasAntes(hoje, baseDias),"
+  },
+  {
+   "nome": "j2 os últimos 30 voltam a ter 31 datas",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "corte30: diasAntes(hoje, 29)",
+   "para": "corte30: diasAntes(hoje, 30)"
+  },
+  {
+   "nome": "j3 os 30 anteriores mudam de lugar",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "corte60: diasAntes(hoje, 59)",
+   "para": "corte60: diasAntes(hoje, 60)"
+  },
+  {
+   "nome": "j4 o hoje volta a ser o de UTC",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "function diaSPdaPrevisao(ms) { return new Date(ms).toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 10); }",
+   "para": "function diaSPdaPrevisao(ms) { return new Date(ms).toISOString().slice(0, 10); }"
+  },
+  {
+   "nome": "j5 a leitura volta do mais velho pro mais novo",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "&order=data_venda.desc,numero_pedido.desc,sku.desc&limit=1000&offset=' + offP",
+   "para": "&order=data_venda.asc,numero_pedido.asc,sku.asc&limit=1000&offset=' + offP"
+  },
+  {
+   "nome": "j6 o dia lido pela metade entra na conta",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (doDia && !truncado) doDia.linhas.forEach(somarLinha);",
+   "para": "if (doDia) doDia.linhas.forEach(somarLinha);"
+  },
+  {
+   "nome": "j7 a base não encurta no teto",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const baseUsada = truncado ? (doDia ? diasEntre(doDia.dia, atePV) : 0) : baseDias;",
+   "para": "const baseUsada = baseDias;"
+  },
+  {
+   "nome": "j8 o começo da base não encurta no teto",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const deUsado = truncado ? (doDia ? diasAntes(doDia.dia, -1) : atePV) : dePV;",
+   "para": "const deUsado = dePV;"
+  },
+  {
+   "nome": "j9 o teto antes de 30 dias vira número",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (truncado && baseUsada < 30) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "j10 a média por dia divide pela base pedida",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const mediaDia = o.un / baseUsada;",
+   "para": "const mediaDia = o.un / baseDias;"
+  },
+  {
+   "nome": "j11 tendência sem os 30 anteriores na base",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const temAnteriores = baseUsada >= 60;",
+   "para": "const temAnteriores = true;"
+  },
+  {
+   "nome": "j12 volta o corte de 400 SKUs",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "}).filter(x => x.un > 0).sort((a, b) => b.p365 - a.p365);",
+   "para": "}).filter(x => x.un > 0).sort((a, b) => b.p365 - a.p365).slice(0, 400);"
+  },
+  {
+   "nome": "j13 o encurtamento não é dito",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "truncado, teto_linhas: TETO_PREVISAO,",
+   "para": "truncado: false, teto_linhas: TETO_PREVISAO,"
+  },
+  {
+   "nome": "j14 a troca de dia perde o dia anterior",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (doDia) doDia.linhas.forEach(somarLinha); doDia = { dia: d, linhas: [] };",
+   "para": "doDia = { dia: d, linhas: [] };"
+  },
+  {
+   "nome": "j15 o teto muda",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "while (offP < TETO_PREVISAO) {",
+   "para": "while (offP < 60000) {"
+  },
+  {
+   "nome": "j16 os 30 anteriores sem base vão pra planilha",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "un_30_60: temAnteriores ? o.un3060 : null",
+   "para": "un_30_60: o.un3060"
+  },
+  {
+   "nome": "j17 os itens usados não são contados",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "        linhasLidas++;\n",
+   "para": ""
+  },
+  {
+   "nome": "j18 o fim da leitura vira teto",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (ln.length < 1000) { chegouAoFim = true; break; }",
+   "para": "if (ln.length < 1000) break;"
+  },
+  {
+   "nome": "j19 a base encurtada vai sem ser a usada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const dados = { ok: true, base_dias: baseUsada,",
+   "para": "const dados = { ok: true, base_dias: baseDias,"
+  },
+  {
+   "nome": "k1 a tela usa a base escolhida, não a da conta",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "function baseDe(d) { var b = Number(d && d.base_dias); return isFinite(b) && b > 0 ? b : baseDias; }",
+   "para": "function baseDe(d) { return baseDias; }"
+  },
+  {
+   "nome": "k2 a tendência pela base escolhida",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "var podeTendencia = baseConta >= 60;",
+   "para": "var podeTendencia = baseDias >= 60;"
+  },
+  {
+   "nome": "k3 a tabela sem limite",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "        itens = itens.slice(0, MOSTRA);\n",
+   "para": ""
+  },
+  {
+   "nome": "k4 o corte não é dito",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "(total > itens.length ? '<div",
+   "para": "(false ? '<div"
+  },
+  {
+   "nome": "k5 a base encurtada não é dita",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "(d.truncado ? '<span",
+   "para": "(false ? '<span"
+  },
+  {
+   "nome": "k6 o corte antes da busca",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "var itens = ordenar(filtrados(Array.isArray(d.produtos) ? d.produtos : []));",
+   "para": "var itens = ordenar(filtrados((Array.isArray(d.produtos) ? d.produtos : []).slice(0, MOSTRA)));"
+  },
+  {
+   "nome": "k7 a nota da tendência com a base escolhida",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "'com os 30 anteriores — com base de ' + baseConta + ' dias",
+   "para": "'com os 30 anteriores — com base de ' + baseDias + ' dias"
+  },
+  {
+   "nome": "k8 a planilha só com os da tela",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "var L = ordenar(filtrados((ULTIMA && ULTIMA.produtos) || []));",
+   "para": "var L = ordenar(filtrados((ULTIMA && ULTIMA.produtos) || [])).slice(0, MOSTRA);"
+  },
+  {
+   "nome": "k9 o aviso do teto aparece sempre",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "(d.truncado ? '<span",
+   "para": "(true ? '<span"
+  }
+ ]
+}
