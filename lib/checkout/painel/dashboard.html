@@ -4245,6 +4245,11 @@ function renderAnalise(){
 }
 
 // ── 📦 projeção ─────────────────────────────────────────────────────────────
+/* 13/12 (parecer do Codex de 13/12, passo 09 · 6.3): a tabela mostra os PROJ_TOP primeiros DEPOIS da busca. Antes o corte de 40
+   vinha ANTES (topSkus14 devolvia só os 40 que mais saíram) e a busca procurava dentro deles: o SKU vendido fora do topo dava
+   "nenhum SKU com esse filtro". O saldo/custo do Bling continua carregado dos 40 que mais saem (carregarSkuInfo); o que a busca
+   acha fora deles é pedido depois que a digitação para (pedirSkuInfoDaProjecao — uma vez cada); até chegar, "?" */
+const PROJ_TOP = 40;
 function topSkus14(){
   const corte = spDate(Date.now()-(projDias-1)*86400000);
   const hoje = hojeSP();
@@ -4260,7 +4265,29 @@ function topSkus14(){
       if(it.valor_total!=null){ agg[sku].fat+=Number(it.valor_total)||0; agg[sku].qtdV+=Number(it.qtd||1); }
     });
   });
-  return Object.values(agg).sort((a,b)=>b.qtd-a.qtd).slice(0,40);
+  return Object.values(agg).sort((a,b)=>b.qtd-a.qtd);   /* (todos: o corte é da tela, depois da busca) */
+}
+/* o saldo/custo do Bling dos SKUs mostrados que ainda não o têm (o achado pela busca fora dos 40 que mais saem; o ritmo trocado):
+   depois de a digitação parar, uma vez cada SKU, de 8 em 8 — nunca junto da carga dos 40 (carregarSkuInfo). Os tentados ficam
+   numa lista SÓ DESTA tabela: a da análise marca como tentado o que passa do 40º da página dela sem pedir */
+let _projSkuT = null, _projSkuLoading = false, _projTentados = {};
+function pedirSkuInfoDaProjecao(lista){
+  clearTimeout(_projSkuT);
+  _projSkuT = setTimeout(function(){
+    if(!skuInfoCarregado || _skuLoading || _projSkuLoading) return;
+    const faltam = lista.map(t=>t.sku).filter(sk=>sk && !SKUINFO[sk] && !_projTentados[sk]);
+    if(!faltam.length) return;
+    faltam.forEach(sk=>{ _projTentados[sk]=1; });
+    _projSkuLoading = true;
+    (async()=>{
+      for(let i=0;i<faltam.length;i+=8){
+        try{
+          const r=await fetch(MOD+'/sku-info',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({skus:faltam.slice(i,i+8)})});
+          const d=await r.json(); if(d&&d.skus) Object.assign(SKUINFO,d.skus);
+        }catch(e){}
+      }
+    })().finally(()=>{ _projSkuLoading=false; if(!selAtiva()) renderProjecao(); });
+  }, 900);
 }
 function sincCustos(){
   const st = $('projStatus');
@@ -4270,11 +4297,11 @@ function sincCustos(){
 }
 async function carregarSkuInfo(fresh){
   if(_skuLoading) return; _skuLoading = true;
-  if(fresh) _anTried = {};
+  if(fresh){ _anTried = {}; _projTentados = {}; }
   const st=$('projStatus'), btn=$('btnProj');
   if(st) st.textContent='⏳ consultando o Bling (saldo/preço/custo)… ~30-60s na 1ª vez';
   if(btn) btn.style.display='none';
-  const skus = topSkus14().map(t=>t.sku).filter(Boolean);
+  const skus = topSkus14().slice(0, PROJ_TOP).map(t=>t.sku).filter(Boolean);
   if(!skus.length){ _skuLoading=false; const st1=$('projStatus'); if(st1) st1.textContent='⏳ sem SKUs ainda — re-tento quando os pedidos chegarem…'; setTimeout(()=>{ if(!skuInfoCarregado) carregarSkuInfo(fresh); }, 1500); return; }
   let feitos = 0, falhas = 0, _ultResp = '—';
   for(let i=0;i<skus.length;i+=8){   // fatias de 8: cada chamada responde em ~20s (40 de uma vez estourava o timeout do servidor)
@@ -4360,8 +4387,10 @@ function renderMapaUF(porUF){
 }
 function renderProjecao(){
   const _qP = document.getElementById('qProj');
-  const base = topSkus14().filter(x=>casaBusca(_qP?_qP.value:'', x.sku, (SKUINFO[x.sku]&&SKUINFO[x.sku].nome)||x.desc||''));
-  _projBase = base;   // guardado pro Excel
+  const achados = topSkus14().filter(x=>casaBusca(_qP?_qP.value:'', x.sku, (SKUINFO[x.sku]&&SKUINFO[x.sku].nome)||x.desc||''));
+  const base = achados.slice(0, PROJ_TOP);   /* 13/12 (6.3): o corte DEPOIS da busca */
+  pedirSkuInfoDaProjecao(base);
+  _projBase = [];   // guardado pro Excel (as linhas, com as contas, logo abaixo)
   if(!base.length){ $('tProj').innerHTML='<tr><td class="dim" style="padding:14px">'+((_qP&&_qP.value)?'nenhum SKU com esse filtro':('sem vendas nos últimos '+projDias+' dias'))+'</td></tr>'; return; }
   const linhas = base.map(t=>{
     const info = SKUINFO[t.sku]||{};
@@ -4372,9 +4401,13 @@ function renderProjecao(){
     const precoMed = (t.qtdV>0) ? t.fat/t.qtdV : null;
     const custo = (info.custo!=null && isFinite(Number(info.custo))) ? Number(info.custo) : null;
     const mUn = (precoMed!=null && precoMed>0 && custo!=null) ? precoMed - custo : null;
-    return { ...t, qtd14:t.qtd, md, saldo, diasR, compra, custo, mUn };
+    const mgPct = (mUn!=null && precoMed>0) ? Math.round(mUn/precoMed*100) : null;
+    return { ...t, qtd14:t.qtd, md, saldo, diasR, compra, custo, mUn, mgPct };
   });
   linhas.sort((a,b)=>cmpNull(a[sortProj.col], b[sortProj.col], sortProj.dir));
+  /* 13/12: o Excel leva as LINHAS da tabela (na ordem dela). Antes levava a linha crua do ritmo, sem as contas — as colunas de
+     vendas, média por dia, dias de cobertura e margem % saíam em branco */
+  _projBase = linhas;
   let margemTot=0, margemCob=0;
   const AJUDA_PROJ = {
     qtd14:'quantas unidades sa\u00edram no per\u00edodo do ritmo escolhido a\u00ed em cima',
@@ -4400,7 +4433,9 @@ function renderProjecao(){
       '<td class="num">'+(t.compra!=null?(t.compra?'<b>'+N(t.compra)+'</b>':'<span class="ok">ok</span>'):'<span class="dim">—</span>')+'</td>'+
       '<td class="num">'+(t.custo!=null?BRL(t.custo):'<span class="dim">—</span>')+'</td>'+
       '<td class="num '+(t.mUn!=null?(t.mUn>0?'ok':'bad'):'dim')+'">'+(t.mUn!=null?BRL(t.mUn):'—')+'</td></tr>';
-    }).join('');
+    }).join('') +
+    /* 13/12 (6.3): o que a busca achou além dos mostrados é dito */
+    (achados.length > base.length ? '<tr><td class="dim" colspan="8" style="padding:8px">mostrando '+N(base.length)+' de '+N(achados.length)+' — a busca procura em todos</td></tr>' : '');
   if(skuInfoCarregado){
     const cob = Math.round(margemCob/linhas.length*100);
     const k = $('kMargem');

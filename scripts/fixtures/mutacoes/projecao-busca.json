@@ -1,0 +1,111 @@
+{
+ "origem": "13/12 — parecer do Codex de 13/12, passo 09 · 6.3: o 📦 Projeção do dashboard (o corte de 40 SKUs depois da busca, o saldo do Bling do achado fora dos 40, o Excel com as contas)",
+ "_nota": "lib/checkout/painel/dashboard.html: topSkus14, pedirSkuInfoDaProjecao, carregarSkuInfo e renderProjecao",
+ "testes": [
+  "scripts/teste-projecao-busca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o corte de 40 volta pra antes da busca",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return Object.values(agg).sort((a,b)=>b.qtd-a.qtd);   /* (todos:",
+   "para": "return Object.values(agg).sort((a,b)=>b.qtd-a.qtd).slice(0,40);   /* (todos:"
+  },
+  {
+   "nome": "p2 a tabela sem o corte",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const base = achados.slice(0, PROJ_TOP);",
+   "para": "const base = achados;"
+  },
+  {
+   "nome": "p3 o que ficou de fora não é dito",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(achados.length > base.length ? '<tr>",
+   "para": "(false ? '<tr>"
+  },
+  {
+   "nome": "p4 o Excel volta pra linha crua",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  _projBase = linhas;\n",
+   "para": ""
+  },
+  {
+   "nome": "p5 a margem % do Excel some",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const mgPct = (mUn!=null && precoMed>0) ? Math.round(mUn/precoMed*100) : null;",
+   "para": "const mgPct = null;"
+  },
+  {
+   "nome": "p6 a carga da abertura sem o corte",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const skus = topSkus14().slice(0, PROJ_TOP).map(t=>t.sku)",
+   "para": "const skus = topSkus14().map(t=>t.sku)"
+  },
+  {
+   "nome": "p7 o pedido ao Bling sem esperar a digitação",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "    })().finally(()=>{ _projSkuLoading=false; if(!selAtiva()) renderProjecao(); });\n  }, 900);",
+   "para": "    })().finally(()=>{ _projSkuLoading=false; if(!selAtiva()) renderProjecao(); });\n  }, 0);"
+  },
+  {
+   "nome": "p8 o pedido junto da carga dos 40",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(!skuInfoCarregado || _skuLoading || _projSkuLoading) return;",
+   "para": "if(_projSkuLoading) return;"
+  },
+  {
+   "nome": "p9 pede o que já tem",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const faltam = lista.map(t=>t.sku).filter(sk=>sk && !SKUINFO[sk] && !_projTentados[sk]);",
+   "para": "const faltam = lista.map(t=>t.sku).filter(sk=>sk);"
+  },
+  {
+   "nome": "p10 o tentado não fica marcado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "    faltam.forEach(sk=>{ _projTentados[sk]=1; });\n    _projSkuLoading = true;",
+   "para": "    _projSkuLoading = true;"
+  },
+  {
+   "nome": "p16 a lista da análise bloqueia a projeção",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const faltam = lista.map(t=>t.sku).filter(sk=>sk && !SKUINFO[sk] && !_projTentados[sk]);",
+   "para": "const faltam = lista.map(t=>t.sku).filter(sk=>sk && !SKUINFO[sk] && !_projTentados[sk] && !_anTried[sk]);"
+  },
+  {
+   "nome": "p17 o recarregar não esquece os tentados",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(fresh){ _anTried = {}; _projTentados = {}; }",
+   "para": "  if(fresh){ _anTried = {}; }"
+  },
+  {
+   "nome": "p11 de 40 em 40",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "body:JSON.stringify({skus:faltam.slice(i,i+8)})});\n          const d=await r.json(); if(d&&d.skus) Object.assign(SKUINFO,d.skus);",
+   "para": "body:JSON.stringify({skus:faltam.slice(i,i+40)})});\n          const d=await r.json(); if(d&&d.skus) Object.assign(SKUINFO,d.skus);"
+  },
+  {
+   "nome": "p12 o que veio não entra",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const d=await r.json(); if(d&&d.skus) Object.assign(SKUINFO,d.skus);\n        }catch(e){}\n      }\n    })().finally(()=>{ _projSkuLoading=false;",
+   "para": "const d=await r.json();\n        }catch(e){}\n      }\n    })().finally(()=>{ _projSkuLoading=false;"
+  },
+  {
+   "nome": "p13 a tabela não redesenha quando chega",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "    })().finally(()=>{ _projSkuLoading=false; if(!selAtiva()) renderProjecao(); });\n  }, 900);",
+   "para": "    })().finally(()=>{ _projSkuLoading=false; });\n  }, 900);"
+  },
+  {
+   "nome": "p14 a tabela não pede o que falta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  pedirSkuInfoDaProjecao(base);\n",
+   "para": ""
+  },
+  {
+   "nome": "p15 o Excel guarda a busca de antes",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  _projBase = [];   // guardado pro Excel",
+   "para": "  // guardado pro Excel"
+  }
+ ]
+}
