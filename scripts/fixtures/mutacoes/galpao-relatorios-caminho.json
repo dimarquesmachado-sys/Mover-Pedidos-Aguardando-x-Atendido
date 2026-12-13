@@ -152,8 +152,26 @@
   {
    "nome": "r4 o caminho sem as viagens da vizinha",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "C.viagens(s.partes), s.vizinha",
-   "para": "C.viagens(s.partes.slice(0, 1)), s.vizinha"
+   "de": "C.viagens(s.partes), { por_empresa: porEmpresa }",
+   "para": "C.viagens(s.partes.slice(0, 1)), { por_empresa: porEmpresa }"
+  },
+  {
+   "nome": "r4b as viagens de cada empresa são as juntadas (Codex #1297)",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "porEmpresa[p.dona ? String(p.dona.id) : EU] = C.viagens([p]).viagens;",
+   "para": "porEmpresa[p.dona ? String(p.dona.id) : EU] = C.viagens(s.partes).viagens;"
+  },
+  {
+   "nome": "r4c as viagens desta empresa sem o id dela",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "porEmpresa[p.dona ? String(p.dona.id) : EU] =",
+   "para": "porEmpresa[p.dona ? String(p.dona.id) : 'casa'] ="
+  },
+  {
+   "nome": "r4d a resposta sem as viagens de cada empresa",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "C.viagens(s.partes), { por_empresa: porEmpresa }, s.vizinha",
+   "para": "C.viagens(s.partes), {}, s.vizinha"
   },
   {
    "nome": "r5 a pausa não vai na resposta",
@@ -176,8 +194,8 @@
   {
    "nome": "r8 a vizinha que não carregou fica calada no caminho",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "C.viagens(s.partes), s.vizinha ? { vizinha: s.vizinha } : {}));",
-   "para": "C.viagens(s.partes), {}));"
+   "de": "{ por_empresa: porEmpresa }, s.vizinha ? { vizinha: s.vizinha } : {}));",
+   "para": "{ por_empresa: porEmpresa }, {}));"
   },
   {
    "nome": "r9 o histórico daqui que não leu vira \"nenhuma viagem\"",
