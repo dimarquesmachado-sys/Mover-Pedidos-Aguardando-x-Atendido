@@ -1901,20 +1901,80 @@
   {
    "nome": "c21 o prédio que não está na planta ganha botão",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "return tem[codigo] ? { tom: 0, valor: '', titulo: codigo",
-   "para": "return true ? { tom: 0, valor: '', titulo: codigo"
+   "de": "return tem[codigo] ? { tom: SAI.tomDe(n, rel.maxPredio), valor: ''",
+   "para": "return true ? { tom: SAI.tomDe(n, rel.maxPredio), valor: ''"
   },
   {
    "nome": "c22 os prédios da rua escolhida não acendem",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "titulo: codigo + ' — ' + tituloRua(rua), marcado: onde.rua === rua } : null; },",
-   "para": "titulo: codigo + ' — ' + tituloRua(rua), marcado: false } : null; },"
+   "de": "' — ' + tituloRua(rua), marcado: onde.rua === rua } : null;\n      },",
+   "para": "' — ' + tituloRua(rua), marcado: false } : null;\n      },"
   },
   {
    "nome": "c23 o título do prédio sem dizer o que o toque faz",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "titulo: codigo + ' — ' + tituloRua(rua), marcado:",
-   "para": "titulo: codigo, marcado:"
+   "de": "' pararam aqui') : 'nenhuma viagem parou aqui') + ' — ' + tituloRua(rua), marcado:",
+   "para": "' pararam aqui') : 'nenhuma viagem parou aqui'), marcado:"
+  },
+  {
+   "nome": "c23b o prédio sem o tom de onde as viagens pararam",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "tom: SAI.tomDe(n, rel.maxPredio), valor: ''",
+   "para": "tom: 0, valor: ''"
+  },
+  {
+   "nome": "c23c o prédio sem dizer quantas viagens pararam",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "titulo: codigo + ': ' + (n ? viagensTexto(n) + (n === 1 ? ' parou aqui' : ' pararam aqui') : 'nenhuma viagem parou aqui') + ' — '",
+   "para": "titulo: codigo + ' — '"
+  },
+  {
+   "nome": "c23d \"1 viagem pararam aqui\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "(n === 1 ? ' parou aqui' : ' pararam aqui')",
+   "para": "' pararam aqui'"
+  },
+  {
+   "nome": "c23e o tom dos prédios pelo máximo das setas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "SAI.tomDe(n, rel.maxPredio)",
+   "para": "SAI.tomDe(n, rel.max)"
+  },
+  {
+   "nome": "c23f a legenda sem dizer o verde",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    if (r.paradas) l.push('o prédio verde é onde pararam (mais forte, mais viagens)');\n",
+   "para": ""
+  },
+  {
+   "nome": "c23g sem troca de rua a legenda diz \"nenhuma passagem\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "l.push(r.paradas ? 'nenhuma troca de rua neste período' : 'nenhuma passagem neste período');",
+   "para": "l.push('nenhuma passagem neste período');"
+  },
+  {
+   "nome": "c23h o resumo conta o prédio que não está na planta",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "paradas: Object.keys(rel.noPredio).filter(function (c) { return tem[c]; }).length } };",
+   "para": "paradas: Object.keys(rel.noPredio).length } };"
+  },
+  {
+   "nome": "hc16 os prédios parados do 🚶 em laranja (igual às setas)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .pl-camada.caminho .pl.q1{background:rgba(61,196,160,.2)} .pl-camada.caminho .pl.q2{background:rgba(61,196,160,.32)}",
+   "para": "  .pl-camada.caminho .pl.q2{background:rgba(61,196,160,.32)}",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc17 os prédios da fila em laranja no 🚶",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .pl-novos.caminho button.q4{background:rgba(61,196,160,.62);color:var(--texto)} .pl-novos.caminho button.q5{background:rgba(61,196,160,.8);color:#0b1020}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
   },
   {
    "nome": "c24 a rua que não está na planta ganha botão",
@@ -1973,8 +2033,8 @@
   {
    "nome": "c33 o resumo sem a rua escolhida (a legenda fala das \"mais feitas\")",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "rua: onde.rua ? String(onde.rua) : '' } };",
-   "para": "rua: '' } };"
+   "de": "rua: onde.rua ? String(onde.rua) : '',\n",
+   "para": "rua: '',\n"
   },
   {
    "nome": "c34 o título da passagem sem as vezes",
@@ -2027,7 +2087,7 @@
   {
    "nome": "c42 ninguém separou e a legenda não diz",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "    else if (!r.feitas) l.push('nenhuma passagem neste período');\n",
+   "de": "    else if (!r.feitas) l.push(r.paradas ? 'nenhuma troca de rua neste período' : 'nenhuma passagem neste período');\n",
    "para": ""
   },
   {

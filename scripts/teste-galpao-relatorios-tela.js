@@ -1100,9 +1100,9 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-predio="/g), t.el('sPlanta').filhos.length, t.el('plantaCaixa').hidden], ['ePlanta', todos.length, 0, false]);
     /* …e pro 🚶 (13/12: as setas do caminho) — onde fica quando o estoque é lido de novo com ele aberto; o quadro das passagens não é desenhado */
     await t.toque({ rel: 'caminho' });
-    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-onde-rua="/g), nPl(t, /data-predio="|data-filtro-predio="/g), t.el('ePlanta').filhos.length, t.el('cMatriz').innerHTML], ['cPlanta', todos.length, 0, 0, '']);
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q\d" data-onde-rua="/g), nPl(t, /data-predio="|data-filtro-predio="/g), t.el('ePlanta').filhos.length, t.el('cMatriz').innerHTML], ['cPlanta', todos.length, 0, 0, '']);
     await t.toque({ acao: 'atualizar' });
-    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-onde-rua="/g), t.el('plantaCaixa').hidden], ['cPlanta', todos.length, false]);
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q\d" data-onde-rua="/g), t.el('plantaCaixa').hidden], ['cPlanta', todos.length, false]);
   }
   { /* sem a planta do galpão (não carregou): nem o desenho, nem as teclas "planta | ruas" — no 📦 e no 🔥 */
     const t = abrir({ mapa: null, planta: () => new Error('planta') }); await folga();
@@ -1126,7 +1126,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     /* (Codex #1290) …e no 🚶 o prédio da fila leva a RUA dele, como os do desenho: o toque mostra as viagens da rua A (com o código dele o
        🚶 filtraria uma "rua A-22", que não existe, e mostraria zero viagem) */
     await t.toque({ rel: 'caminho' }); await folga();
-    assert.strictEqual(t.el('plantaExtras').innerHTML, '<div class="pl-novos caminho"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-onde-rua="A" aria-pressed="false" title="A-22 — Rua A: as viagens que passaram nela"><b>A-22</b></button></div>');
+    assert.strictEqual(t.el('plantaExtras').innerHTML, '<div class="pl-novos caminho"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-onde-rua="A" aria-pressed="false" title="A-22: nenhuma viagem parou aqui — Rua A: as viagens que passaram nela"><b>A-22</b></button></div>');
     await t.toque({ ondeRua: 'A' }, ['pl-novo', 'q0']);
     assert.deepStrictEqual([t.doS('cOnde'), t.el('cTitulo').textContent.replace(/^.* · /, ''), t.cNumeros()[0], t.el('plantaExtras').innerHTML.includes('data-onde-rua="A" aria-pressed="true"'), nPl(t, /<g class="q\d/g)],
       [{ rua: 'A' }, 'só Rua A', 'Viagens: 4', true, 2]);
@@ -1135,18 +1135,21 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   { /* o 🚶 abre na planta: as SETAS de uma rua pra outra (as mesmas passagens do quadro), os prédios e as ruas com o toque da rua; o quadro NÃO é desenhado */
     const t = abrir({ mapa: null, busca: '?r=caminho' }); await folga();
     assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, t.el('cMatriz').innerHTML, t.plModo('cModo'), t.el('cLegenda').hidden, t.el('cLegendaTexto').textContent, t.outros],
-      ['cPlanta', false, '', 'planta', false, 'a seta vai de uma rua pra outra', {}]);
+      ['cPlanta', false, '', 'planta', false, 'a seta vai de uma rua pra outra · o prédio verde é onde pararam (mais forte, mais viagens)', {}]);
     assert.ok(t.el('cModo').innerHTML.includes('data-mapa="ruas" aria-pressed="false" title="O quadro das passagens: a linha é de onde saiu, a coluna pra onde foi">▦ quadro</button>'), 'no 🚶 o outro mapa é o QUADRO');
     assert.ok(t.plBotoes().startsWith('<div class="pl-camada caminho" style='));
-    assert.deepStrictEqual([nPl(t, /class="pl q0" data-onde-rua="[A-Z]" aria-pressed="false"/g), nPl(t, /class="pl-rua" data-onde-rua="/g), nPl(t, /<g class="q\d/g), [...t.plBotoes().matchAll(/class="pl-seta q(\d)" data-onde-passagem="([A-Z])&gt;([A-Z])" aria-pressed="(true|false)" aria-label="([^"]*)"[^>]*>([^<]*)</g)].map((m) => m.slice(1).join('|'))],
+    /* (13/12) os prédios onde as viagens pararam em tom (os 7 das 5 viagens; A-01 em 4 delas, o mais forte) — os outros sem; o toque é o da rua */
+    assert.deepStrictEqual([(t.plBotoes().match(/class="pl q[1-5]" data-onde-rua="[A-Z]" aria-pressed="false" aria-label="[A-Z]-\d\d/g) || []).map((x) => x.slice(-4)).sort(), /class="pl q5" data-onde-rua="A" aria-pressed="false" aria-label="A-01: 4 viagens pararam aqui/.test(t.plBotoes())],
+      [['A-01', 'A-03', 'A-05', 'B-01', 'B-03', 'D-03', 'D-21'], true]);
+    assert.deepStrictEqual([nPl(t, /class="pl q\d" data-onde-rua="[A-Z]" aria-pressed="false"/g), nPl(t, /class="pl-rua" data-onde-rua="/g), nPl(t, /<g class="q\d/g), [...t.plBotoes().matchAll(/class="pl-seta q(\d)" data-onde-passagem="([A-Z])&gt;([A-Z])" aria-pressed="(true|false)" aria-label="([^"]*)"[^>]*>([^<]*)</g)].map((m) => m.slice(1).join('|'))],
       [todos.length, ruas.length, 3, ['3|B|D|false|Rua B → Rua D: 1 vez|1', '3|B|A|false|Rua B → Rua A: 1 vez|1', '5|A|B|false|Rua A → Rua B: 4 vezes|4']], 'as 3 passagens das 5 viagens; a mais feita por último (por cima)');
     assert.ok(/<svg class="pl-setas" width="1194" height="1075" viewBox="0 0 1194 1075" aria-hidden="true"><g class="q3"><path d="M[-\d. ]+Q[-\d. ]+" fill="none" stroke="currentColor" stroke-width="[\d.]+" stroke-linecap="round"\/><polygon points="[-\d., ]+" fill="currentColor"\/><\/g>/.test(t.plBotoes()));
     /* O TOQUE na letra da rua, num PRÉDIO dela, e no número de uma seta — como no quadro; de novo, volta */
     await t.toque({ ondeRua: 'D' }, ['pl-rua']);
-    assert.deepStrictEqual([t.el('cTitulo').textContent, t.cNumeros()[0], t.doS('cOnde'), nPl(t, /<g class="q\d/g), /class="pl-rua" data-onde-rua="D" aria-pressed="true"/.test(t.plBotoes()), nPl(t, /class="pl q0" data-onde-rua="D" aria-pressed="true"/g), nPl(t, /class="pl q0" data-onde-rua="[^D]" aria-pressed="true"/g), t.el('cLegendaTexto').textContent],
-      ['🚶 O caminho — os últimos 30 dias (07/12 a 13/12) · só Rua D', 'Viagens: 2', { rua: 'D' }, 1, true, 22, 0, 'a seta vai de uma rua pra outra · aqui: a passagem da Rua D'], 'a rua escolhida: só as setas dela, a letra e os prédios dela acesos');
+    assert.deepStrictEqual([t.el('cTitulo').textContent, t.cNumeros()[0], t.doS('cOnde'), nPl(t, /<g class="q\d/g), /class="pl-rua" data-onde-rua="D" aria-pressed="true"/.test(t.plBotoes()), nPl(t, /class="pl q\d" data-onde-rua="D" aria-pressed="true"/g), nPl(t, /class="pl q\d" data-onde-rua="[^D]" aria-pressed="true"/g), t.el('cLegendaTexto').textContent],
+      ['🚶 O caminho — os últimos 30 dias (07/12 a 13/12) · só Rua D', 'Viagens: 2', { rua: 'D' }, 1, true, 22, 0, 'a seta vai de uma rua pra outra · aqui: a passagem da Rua D · o prédio verde é onde pararam (mais forte, mais viagens)'], 'a rua escolhida: só as setas dela, a letra e os prédios dela acesos');
     await t.toque({ ondeRua: 'A' }, ['pl', 'q0']);
-    assert.deepStrictEqual([t.doS('cOnde'), nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [{ rua: 'A' }, 2, 'a seta vai de uma rua pra outra · aqui: as 2 passagens da Rua A (chegando e saindo)'], 'o toque num prédio é o toque na rua dele');
+    assert.deepStrictEqual([t.doS('cOnde'), nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [{ rua: 'A' }, 2, 'a seta vai de uma rua pra outra · aqui: as 2 passagens da Rua A (chegando e saindo) · o prédio verde é onde pararam (mais forte, mais viagens)'], 'o toque num prédio é o toque na rua dele');
     await t.toque({ ondeRua: 'A' }, ['pl', 'q0']);
     assert.deepStrictEqual([t.doS('cOnde'), nPl(t, /<g class="q\d/g), nPl(t, /aria-pressed="true"/g)], [null, 3, 0]);
     await t.toque({ ondePassagem: 'B>D' }, ['pl-seta', 'q3']);
@@ -1162,7 +1165,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual([t.el('plantaCaixa').hidden, (t.el('cMatriz').innerHTML.match(/data-onde-passagem="/g) || []).length, t.plModo('cModo'), t.plModo('sModo') || t.plModo('modo'), t.el('cLegendaTexto').textContent, t.outros.galpao_relatorio_mapa],
       [true, 3, 'ruas', 'ruas', 'a linha é de onde saiu · a coluna, pra onde foi', 'ruas']);
     await t.toque({ mapa: 'planta' });
-    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('cMatriz').innerHTML, t.plCasa(), nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [false, '', 'cPlanta', 3, 'a seta vai de uma rua pra outra']);
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('cMatriz').innerHTML, t.plCasa(), nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [false, '', 'cPlanta', 3, 'a seta vai de uma rua pra outra · o prédio verde é onde pararam (mais forte, mais viagens)']);
     /* o desenho é um só: vai pro 🔥 (sem seta nenhuma, com o calor) e volta pro 🚶 (com as setas) */
     await t.toque({ rel: 'saidas' });
     assert.deepStrictEqual([t.plCasa(), nPl(t, /pl-seta|pl-setas/g), nPl(t, /class="pl q\d" data-filtro-predio="/g)], ['sPlanta', 0, todos.length]);
@@ -1184,8 +1187,20 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual([t.plCasa(), t.plBotoes(), (t.el('cMatriz').innerHTML.match(/data-onde-passagem="/g) || []).length, t.plModo('cModo'), t.el('cLegendaTexto').textContent], [null, '', 3, 'ruas', 'a linha é de onde saiu · a coluna, pra onde foi']);
     t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, viagens: [], ignoradas: 0 }) }); await folga();
     assert.deepStrictEqual([t.plCasa(), nPl(t, /pl-seta|pl-setas/g), nPl(t, /class="pl q0" data-onde-rua="/g), t.el('cLegendaTexto').textContent], ['cPlanta', 0, todos.length, 'a seta vai de uma rua pra outra · nenhuma passagem neste período']);
+    /* (13/12) quem NÃO TROCA DE RUA — o caso do Lucas ("Pq no lucas nao tem mostrando o caminho?"; "Fala 3 viagens mas só mostra 1
+       caminho"): nenhuma seta, mas os prédios onde ele parou acesos em verde, e a legenda dizendo que não houve troca de rua */
+    t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, ignoradas: 0, viagens: [VIAGEM('Lucas', 'L1', '2026-12-13T12:00:00.000Z', '2026-12-13T12:05:00.000Z', [['A-01', 2, 3], ['A-03', 1, 1]]),
+      VIAGEM('Lucas', 'L2', '2026-12-13T14:00:00.000Z', '2026-12-13T14:05:00.000Z', [['A-01', 1, 1]])] }) }); await folga();
+    assert.deepStrictEqual([nPl(t, /pl-seta|<g class=/g), (t.plBotoes().match(/class="pl q[1-5]" data-onde-rua="A"[^>]*aria-label="A-\d\d/g) || []).map((x) => x.slice(-4)), nPl(t, /class="pl q5" data-onde-rua="A" aria-pressed="false" aria-label="A-01: 2 viagens pararam aqui/g),
+      t.el('cLegendaTexto').textContent, t.cNumeros()[4]], [0, ['A-01', 'A-03'], 1, 'a seta vai de uma rua pra outra · nenhuma troca de rua neste período · o prédio verde é onde pararam (mais forte, mais viagens)', 'Trocas de rua: 0']);
+    /* o verde: do mais fraco ao mais forte (o laranja é das setas) — no desenho e na fila do que ainda está fora dele */
+    { const css = telaHtml.slice(telaHtml.indexOf('<style>'), telaHtml.indexOf('</style>'));
+      for (const quem of ['.pl-camada.caminho .pl', '.pl-novos.caminho button']) {
+        const tons = [1, 2, 3, 4, 5].map((q) => Number((new RegExp(quem.replace(/\./g, '\\.') + '\\.q' + q + '\\{background:rgba\\(61,196,160,(\\.\\d+)\\)').exec(css) || [])[1]));
+        assert.ok(tons.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tons[k - 1])), quem + ': ' + tons);
+      } }
     t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, ignoradas: 0, viagens: [VIAGENS_30[1], { quem: 'Ana', lista: 'L7', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:05:00.000Z', bipes: 2, unidades: 2, paradas: [['A-01', 1, 1], ['ZZ-01', 1, 1]] }] }) }); await folga();
-    assert.deepStrictEqual([nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [1, 'a seta vai de uma rua pra outra · 1 passagem de rua que não está no desenho: só no quadro e na tabela'], 'A → ZZ não dá pra desenhar: dito');
+    assert.deepStrictEqual([nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [1, 'a seta vai de uma rua pra outra · 1 passagem de rua que não está no desenho: só no quadro e na tabela · o prédio verde é onde pararam (mais forte, mais viagens)'], 'A → ZZ não dá pra desenhar: dito');
   }
   /* ═══ C6 — 🧊 PARADO E ESPAÇO rodando (13/12, 10d) ═══ (o relógio da tela parado em 20/12 ao meio-dia de Brasília — o registro das saídas,
      desde 05/12, tem 15 dias —; o aparelho "lembra" as fileiras, como nos testes de antes do mapa na planta) */
