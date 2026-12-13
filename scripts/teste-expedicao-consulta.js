@@ -55,6 +55,12 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
     assert.deepStrictEqual(await m.c.consultar(['11']), { 11: 'lote_aberto' });
     estado = P({ bipado: false, lote_fechado: null });   /* (tiraram do lote) */
     assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: 'nao_expedido' }, 2], 'perguntou de novo, sem esperar a guarda'); }
+  /* (13/12, Codex) a guarda velha (`nao_expedido`) não sobrevive a uma resposta fresca `lote_aberto`: a consulta comum seguinte pergunta de novo */
+  { let estado = P(); m = mundo(() => ok({ 11: estado }));
+    assert.deepStrictEqual(await m.c.consultar(['11']), { 11: 'nao_expedido' });
+    estado = P({ bipado: true, lote_fechado: false });
+    assert.deepStrictEqual(await m.c.consultar(['11'], { fresco: true }), { 11: 'lote_aberto' });
+    assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: 'lote_aberto' }, 3], 'não devolveu o nao_expedido velho'); }
   /* lotes de 20 */
   m = mundo((u) => { const ids = /ids=([\d,]+)/.exec(u)[1].split(','); const o = {}; ids.forEach((i) => { o[i] = P(); }); return ok(o); });
   r = await m.c.consultar(Array.from({ length: 45 }, (_, i) => 100 + i)); assert.deepStrictEqual([m.idas.length, Object.keys(r).length, new Set(Object.values(r)).size], [3, 45, 1]);

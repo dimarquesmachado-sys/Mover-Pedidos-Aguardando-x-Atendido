@@ -71,7 +71,7 @@
    "nome": "e11 guarda o não sei",
    "arquivo": "lib/checkout/expedicao-consulta.js",
    "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(id, { em: agora(), estado: e });",
-   "para": "guarda.set(id, { em: agora(), estado: e });"
+   "para": "if (true) guarda.set(id, { em: agora(), estado: e });"
   },
   {
    "nome": "e12 a guarda nunca vence",
@@ -198,6 +198,12 @@
    "arquivo": "lib/checkout/expedicao-consulta.js",
    "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(",
    "para": "if (e === 'expedido' || e === 'nao_expedido' || e === 'lote_aberto') guarda.set("
+  },
+  {
+   "nome": "e22 (13/12) resposta nova de lote aberto não apaga a guarda velha",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "else if (e === 'lote_aberto' || e === 'desconhecido') guarda.delete(id);",
+   "para": ""
   }
  ]
 }
