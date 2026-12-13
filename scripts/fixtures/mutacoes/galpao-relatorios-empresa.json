@@ -1,0 +1,387 @@
+{
+ "origem": "13/12 — 📊 Relatórios do WMS: a empresa (o dono: \"Parte relatorio, pro admin, deixa eu escolher girassol, good uma d cada vez ou ver ambas\")",
+ "_nota": "as peças puras (relatorio-estoque-galpao: empresasDoGalpao, empresaDe, daEmpresa, empresasHtml, nomeDaEmpresa, o número das posições de uma só; relatorio-parado-galpao: o montar de uma empresa) rodam com scripts/teste-galpao-relatorio-estoque.js e teste-galpao-relatorio-parado.js; a tela rodando (as teclas, os quatro relatórios, o que sai, a planilha, a que não carregou, o lembrado), com scripts/teste-galpao-relatorios-tela.js",
+ "testes": [
+  "scripts/teste-galpao-relatorio-estoque.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a escolha também no galpão de uma empresa só",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "if (!casa || !casa.id || !vizinha || !vizinha.id || String(vizinha.id) === String(casa.id)) return [];",
+   "para": "if (!casa || !casa.id) return [];",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e2 a vizinha que é a própria empresa vira escolha",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": " || String(vizinha.id) === String(casa.id)) return [];",
+   "para": ") return [];",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e3 a outra empresa primeiro",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return [{ id: String(casa.id), nome: String(casa.nome || casa.id) }, { id: String(vizinha.id), nome: String(vizinha.nome || vizinha.id) }];",
+   "para": "return [{ id: String(vizinha.id), nome: String(vizinha.nome || vizinha.id) }, { id: String(casa.id), nome: String(casa.nome || casa.id) }];",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e4 a empresa sem nome fica sem nome",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "nome: String(vizinha.nome || vizinha.id) }];",
+   "para": "nome: String(vizinha.nome || '') }];",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e5 qualquer empresa lembrada vale",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "function empresaDe(pedida, empresas) { return (empresas || []).some(function (e) { return e.id === pedida; }) ? String(pedida) : ''; }",
+   "para": "function empresaDe(pedida, empresas) { return String(pedida || ''); }",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e6 o filtro da empresa não filtra",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return !id ? (lista || []) : (lista || []).filter(function (x) { return x && donaDe(x, casa).id === id; });",
+   "para": "return lista || [];",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e7 o sem carimbo não é da empresa da tela",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return x && donaDe(x, casa).id === id; });",
+   "para": "return x && x.empresa === id; });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e8 as teclas sem o \"as duas\"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return [{ id: '', nome: 'as duas' }].concat(empresas).map(",
+   "para": "return empresas.map(",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e9 a tecla apertada é sempre a primeira",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "aria-pressed=\"' + (e.id === (sel || '')) + '\"",
+   "para": "aria-pressed=\"' + (e.id === '') + '\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e10 o nome da empresa nas teclas sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "'\">' + esc(e.nome) + '</button>';",
+   "para": "'\">' + e.nome + '</button>';",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e11 as teclas no galpão de uma empresa só",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "    if (!empresas || !empresas.length) return '';\n    return [{ id: ''",
+   "para": "    if (!empresas) return '';\n    return [{ id: ''",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e12 o nome da empresa sempre vazio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return e ? e.nome : ''; }",
+   "para": "return ''; }",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e13 a empresa só não chega ao relatório",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "soEmpresa: opc && opc.soEmpresa ? String(opc.soEmpresa) : '' };",
+   "para": "soEmpresa: '' };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "e14 com uma empresa só, o \"livre\" volta (a posição dela pode ter o da outra)",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "(rel.soEmpresa ? ' da ' + rel.soEmpresa : ' · ' + milhar(livresDe(t))",
+   "para": "(false ? ' da ' + rel.soEmpresa : ' · ' + milhar(livresDe(t))",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "p1 a empresa escolhida não filtra o parado",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "      if (o.empresa) itens = itens.filter(function (x) { return EST.donaDe(x, casa).id === o.empresa; });",
+   "para": "      if (false) itens = itens.filter(function (x) { return EST.donaDe(x, casa).id === o.empresa; });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-parado.js"
+   ]
+  },
+  {
+   "nome": "p2 o produto sem carimbo não é da empresa da tela",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "itens = itens.filter(function (x) { return EST.donaDe(x, casa).id === o.empresa; });",
+   "para": "itens = itens.filter(function (x) { return x.empresa === o.empresa; });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-parado.js"
+   ]
+  },
+  {
+   "nome": "h1 a escolha não chega ao 📦",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "relAgora = temPlanta && ix && !falta ? REL.montar(ruas, ix, sel || [],",
+   "para": "relAgora = temPlanta && indice && !falta ? REL.montar(ruas, indice, sel || [],",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h2 o 📦 da escolhida diz o livre",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: nomeEmp })",
+   "para": "REL.montar(ruas, ix, sel || [], { casa: CASA })",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h3 o título do 📦 sem a empresa",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.tituloDaSelecao(ruas, sel) : '') + (nomeEmp ? ' · só ' + nomeEmp : '');",
+   "para": "REL.tituloDaSelecao(ruas, sel) : '');",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h4 o prédio aberto com o estoque das duas",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.predioDetalhe(ruas, ix, predioAberto, { casa: CASA })",
+   "para": "REL.predioDetalhe(ruas, indice, predioAberto, { casa: CASA })",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h5 a escolhida que não carregou vira zero no 📦",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "falta = emp && vizinhaEstoque && vizinhaEstoque.id === emp && vizinhaEstoque.erro;",
+   "para": "falta = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h6 o 🔥 com as saídas das duas",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "saidas: REL.daEmpresa(sResp.saidas, emp, CASA) }) : sResp;",
+   "para": "saidas: sResp.saidas }) : sResp;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h7 as listas e as saídas por dia (das duas) no 🔥 de uma",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "SAI.numerosHtml(sRel, emp ? null : sResp)",
+   "para": "SAI.numerosHtml(sRel, sResp)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h8 as barras por dia (das duas) no 🔥 de uma",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('sDias').innerHTML = sRel && !sRel.filtro && !emp ?",
+   "para": "$('sDias').innerHTML = sRel && !sRel.filtro ?",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h9 a nota do 🔥 de uma sem dizer o que saiu",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "(emp ? '<div class=\"rl-nota\"><b>Só a ' + REL.esc(nomeEmp)",
+   "para": "(false ? '<div class=\"rl-nota\"><b>Só a ' + REL.esc(nomeEmp)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h10 o título do 🔥 sem a empresa",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "SAI.periodoTexto(sResp) : '') + (so ? ' · só ' + so : '') + (nomeEmp ? ' · só ' + nomeEmp : '');",
+   "para": "SAI.periodoTexto(sResp) : '') + (so ? ' · só ' + so : '');",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h11 o 🚶 com as viagens das duas",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "viagens: REL.daEmpresa(cResp.viagens, emp, CASA) }) : cResp;",
+   "para": "viagens: cResp.viagens }) : cResp;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h12 o 🧊 com o parado das duas",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "faltaEstoque, empresa: emp })",
+   "para": "faltaEstoque })",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h13 a escolhida que não carregou vira \"0 parados\"",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  pRel = temPlanta && indice && pTudo && pJanela && !falta ?",
+   "para": "  pRel = temPlanta && indice && pTudo && pJanela ?",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h14 o 🧊 da escolhida que não carregou sem dizer",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ": falta ? '<div class=\"msg\">' + REL.esc(semEmpresaTexto(falta, nomeEmp)) + '</div>'\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h15 o toque na empresa não escolhe",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (d.relEmpresa) { escolherEmpresa(d.relEmpresa === '-' ? '' : d.relEmpresa); return; }\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h16 \"as duas\" vira a empresa \"-\"",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "escolherEmpresa(d.relEmpresa === '-' ? '' : d.relEmpresa)",
+   "para": "escolherEmpresa(d.relEmpresa)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h17 a escolha não fica lembrada",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  try { localStorage.setItem(GUARDA_E, empresaSel); } catch (e) { /* segue sem lembrar */ }\n  desenhar();",
+   "para": "  desenhar();",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h18 a escolha lembrada não vale ao abrir",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "try { empresaSel = String(localStorage.getItem(GUARDA_E) || ''); } catch (e) { empresaSel = ''; }",
+   "para": "empresaSel = '';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h19 trocar de empresa mantém o filtro da outra",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "empresaSel = id; predioAberto = null; sFiltro = null; cQuem = null; cOnde = null; pFiltro = null;",
+   "para": "empresaSel = id; predioAberto = null;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h20 a planilha da escolhida sem o nome dela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "return e ? nome.replace(/\\.csv$/, '-' + REL.nomeDeArquivo([e]).replace(/\\.csv$/, '') + '.csv') : nome; }",
+   "para": "return nome; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h21 a vizinha só pelo estoque contado",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "for (const r of [vizinhaEstoque, sResp && sResp.vizinha, cResp && cResp.vizinha, pTudo && pTudo.vizinha]) if (r && r.id)",
+   "para": "for (const r of [vizinhaEstoque]) if (r && r.id)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h22 a vizinha do estoque não é guardada",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    vizinhaEstoque = tudo.j.vizinha && tudo.j.vizinha.id ?",
+   "para": "    vizinhaEstoque = false ?",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h23 o índice da escolhida guardado de outra leitura",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (!ixEmpresa || ixEmpresa.emp !== emp || ixEmpresa.de !== indice)",
+   "para": "if (!ixEmpresa || ixEmpresa.emp !== emp)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h24 as teclas da empresa fora da linha das abas",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "<div class=\"rl-topo\"><div class=\"rl-rels\" role=\"tablist\" aria-label=\"Relatórios\" id=\"relatorios\"></div><div class=\"rl-emp\" role=\"group\" aria-label=\"Empresa\" id=\"empresas\"></div></div>",
+   "para": "<div class=\"rl-rels\" role=\"tablist\" aria-label=\"Relatórios\" id=\"relatorios\"></div><div class=\"rl-emp\" role=\"group\" aria-label=\"Empresa\" id=\"empresas\"></div>",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h25 a escolhida apagada",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ".rl-emp button[aria-pressed=\"true\"]{background:var(--girassol);",
+   "para": ".rl-emp button[aria-pressed=\"true\"]{",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h26 as teclas vazias ocupam lugar",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": " .rl-emp:empty{display:none}",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  }
+ ]
+}

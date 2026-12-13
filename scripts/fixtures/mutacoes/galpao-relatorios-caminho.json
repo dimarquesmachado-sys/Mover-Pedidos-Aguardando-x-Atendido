@@ -1322,8 +1322,8 @@
   {
    "nome": "h32 o 🚶 desenha sem a planta (as ruas viram \"fora da planta\")",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  cRel = temPlanta && cResp ? CAM.montar(ruas, cResp,",
-   "para": "  cRel = cResp ? CAM.montar(ruas, cResp,",
+   "de": "  cRel = temPlanta && respVer && !falta ? CAM.montar(ruas, respVer,",
+   "para": "  cRel = respVer && !falta ? CAM.montar(ruas, respVer,",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
