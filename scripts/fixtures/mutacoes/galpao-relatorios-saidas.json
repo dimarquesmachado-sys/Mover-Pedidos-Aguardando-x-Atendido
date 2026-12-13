@@ -1367,8 +1367,8 @@
   {
    "nome": "p19 as barrinhas do galpão todo com o filtro",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "$('sDias').innerHTML = sRel && !sRel.filtro ? SAI.diasHtml(sResp, sMetrica) : '';",
-   "para": "$('sDias').innerHTML = sRel ? SAI.diasHtml(sResp, sMetrica) : '';",
+   "de": "$('sDias').innerHTML = sRel && !sRel.filtro && !emp ? SAI.diasHtml(sResp, sMetrica) : '';",
+   "para": "$('sDias').innerHTML = sRel && !emp ? SAI.diasHtml(sResp, sMetrica) : '';",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

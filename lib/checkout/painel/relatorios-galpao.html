@@ -38,6 +38,11 @@
   (13/12, 10d) 🧊 PARADO E ESPAÇO, o 4º relatório: o produto com estoque e sem saída há N dias (com o custo parado), o espalhado em 3
   posições ou mais, a cobertura (pra quantos dias o estoque dá) e as posições livres — as contas são de
   lib/checkout/painel/relatorio-parado-galpao; o mapa pinta as peças paradas ou as posições livres de cada prédio.
+  (13/12) A EMPRESA — o dono: "Parte relatorio, pro admin, deixa eu escolher girassol, good uma d cada vez ou ver ambas." No galpão
+  dividido, as teclas "as duas · Girassol · GOOD" ao lado das abas valem pros quatro relatórios (lembradas no aparelho): o estoque, as
+  saídas, as viagens e o parado ficam só os da escolhida. O que é das duas juntas e não se separa — as listas e as saídas por dia do 🔥,
+  o espaço LIVRE (a posição com o estoque da outra não está livre) — não aparece como se fosse de uma só: sai, ou continua do galpão.
+  A escolhida que não carregou (a outra empresa fora do ar) diz isso — não vira zero (relatorio-estoque-galpao › empresasDoGalpao…).
   (13/12) O QUE TEM NO PRÉDIO — o dono, com o print da quebra por prédio do 📦: "Relaciona o nome e o q tem d produtos nesses lugares,
   qtdade, volume, etc pra nao precisar sair da tela e ter q.consultar em outro lugar." Na quebra por prédio, o prédio com estoque é
   um botão: abre os produtos dele (a foto, o nome, o SKU, as unidades, o peso, o volume, o custo e as posições) — no notebook ao lado
@@ -120,6 +125,9 @@
     .rl-pe>span{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:0 10px} .rl-pe>span>span,.rl-pe b{flex:none;white-space:nowrap}
   }
   /* os RELATÓRIOS da tela: as abas do alto (um aberto por vez) */
+  .rl-topo{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 8px} .rl-topo .rl-rels{margin:0}
+  .rl-emp{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto} .rl-emp:empty{display:none}   /* (13/12: a empresa — no celular, na linha de baixo, à direita) */
+  .rl-emp button{padding:4px 9px;font-size:13px} .rl-emp button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   .rl-rels{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
   .rl-rels button{padding:5px 12px;font-size:14px}
   .rl-rels button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
@@ -343,7 +351,7 @@
     {{ATALHOS}}
   </div>
   <div id="aviso" class="msg" role="status" aria-live="polite"></div>
-  <div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"></div>
+  <div class="rl-topo"><div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"></div><div class="rl-emp" role="group" aria-label="Empresa" id="empresas"></div></div>
 
   <div class="rel" id="relEstoque">
     <section class="carta sel" aria-label="O que entra no relatório">
@@ -502,6 +510,11 @@ function lembrar(){ try { localStorage.setItem(GUARDA, JSON.stringify({ sel, que
 let ruas = null, indice = null, sel = null, quebra = null, ordem = null;   /* (quebra null: ninguém escolheu ainda — a tela escolhe pela seleção) */
 let predioAberto = null;   /* (13/12) o prédio da tabela que está aberto (o que tem nele) — é de cada olhada: não fica lembrado */
 let faltaEstoque = '';   /* (o nome da empresa do galpão cujo estoque contado não veio — o 🧊 não diz o que está livre: Codex #1291) */
+/* (13/12) A EMPRESA: produtosLidos = o estoque contado como veio (o índice de uma só é feito dele); vizinhaEstoque = a outra empresa do galpão
+   que o estoque contado disse ({ id, nome, erro? }); empresaSel = a escolhida ('' = as duas) — lembrada no aparelho */
+const GUARDA_E = 'galpao_relatorio_empresa';
+let produtosLidos = [], vizinhaEstoque = null, empresaSel = '', ixEmpresa = null;
+try { empresaSel = String(localStorage.getItem(GUARDA_E) || ''); } catch (e) { empresaSel = ''; }
 let avisos = [], lidoEm = null, carregando = false, linhasAgora = [], relAgora = null, quebraNaTela = 'predios';
 function todosOsPredios(){ return REL.prediosDaPlanta(ruas).map((p) => p.codigo); }
 
@@ -538,6 +551,8 @@ async function carregar(){
   }
   if (pl.j && tudo.j) {
     indice = INV.indexar(tudo.j.produtos);
+    produtosLidos = tudo.j.produtos;   /* (o índice da escolhida é refeito: ele lembra de que leitura veio) */
+    vizinhaEstoque = tudo.j.vizinha && tudo.j.vizinha.id ? { id: String(tudo.j.vizinha.id), nome: String(tudo.j.vizinha.nome || tudo.j.vizinha.id), erro: Boolean(tudo.j.vizinha.erro) } : null;
     /* o que o servidor disse que faltou: a outra empresa do galpão que não carregou, os pesos, a tabela do Bling */
     faltaEstoque = tudo.j.vizinha && tudo.j.vizinha.erro ? String(tudo.j.vizinha.nome || 'outra empresa do galpão') : '';
     avisos = [].concat(tudo.j.vizinha && tudo.j.vizinha.erro ? ['⚠️ O estoque contado da ' + (tudo.j.vizinha.nome || 'outra empresa do galpão') + ' não carregou: o relatório está SEM os produtos dela.'] : [],
@@ -564,8 +579,10 @@ function desenhar(){
   $('modo').innerHTML = temPlanta ? PL.modosHtml(modoMapa) : '';
   $('mapa').innerHTML = temPlanta && !naPl ? M.html(ruas, sel || []) : '';
   if (aberto === 'estoque') porPlanta('ePlanta', temPlanta && naPl ? REL.pintaPlanta(ruas, sel || []) : null);
-  relAgora = temPlanta && indice ? REL.montar(ruas, indice, sel || [], { casa: CASA }) : null;
-  $('titulo').textContent = '📦 Estoque' + (temPlanta && sel ? ' de: ' + REL.tituloDaSelecao(ruas, sel) : '');
+  desenharEmpresas();
+  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas()), ix = indiceVer(emp), falta = emp && vizinhaEstoque && vizinhaEstoque.id === emp && vizinhaEstoque.erro;
+  relAgora = temPlanta && ix && !falta ? REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: nomeEmp }) : null;
+  $('titulo').textContent = '📦 Estoque' + (temPlanta && sel ? ' de: ' + REL.tituloDaSelecao(ruas, sel) : '') + (nomeEmp ? ' · só ' + nomeEmp : '');
   $('contadoAte').textContent = relAgora && lidoEm ? 'lido às ' + lidoEm.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('numeros').innerHTML = relAgora ? REL.numerosHtml(relAgora) : '';
   $('peTexto').innerHTML = REL.resumoCurtoHtml(relAgora); $('pe').hidden = !relAgora;   /* (o pé da tela estreita, com o mapa aberto) */
@@ -578,11 +595,11 @@ function desenhar(){
   const ord = (quebra === q ? ordem : null) || REL.ORDEM_PADRAO[q] || null;
   /* (13/12) o prédio aberto: só na quebra por prédio e enquanto ele está na tabela, com estoque (desmarcou, mudou de aba: fecha) */
   if (!(relAgora && q === 'predios' && relAgora.predios.some((l) => l.codigo === predioAberto && l.unidades > 0))) predioAberto = null;
-  const det = predioAberto ? REL.detalheHtml(REL.predioDetalhe(ruas, indice, predioAberto, { casa: CASA })) : '';
+  const det = predioAberto ? REL.detalheHtml(REL.predioDetalhe(ruas, ix, predioAberto, { casa: CASA })) : '';
   $('eDetalhe').innerHTML = det; $('eDetalhe').hidden = !det;
   const t = relAgora && quebras.length ? REL.tabelaHtml(relAgora, q, ord, LIMITE, { aberto: predioAberto, detalhe: det }) : null;
   linhasAgora = t ? t.linhas : [];
-  $('tabela').innerHTML = t ? t.html : relAgora ? '<div class="msg">Nada marcado: toque no 🏭 Galpão todo, numa rua ou nos prédios.</div>'
+  $('tabela').innerHTML = t ? t.html : falta ? '<div class="msg">' + REL.esc(semEmpresaTexto('O estoque contado', nomeEmp)) + '</div>' : relAgora ? '<div class="msg">Nada marcado: toque no 🏭 Galpão todo, numa rua ou nos prédios.</div>'
     : Array.isArray(ruas) && !ruas.length ? '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>' : '';
   $('quantas').textContent = t && t.mostradas < t.total ? 'mostrando ' + REL.milhar(t.mostradas) + ' de ' + REL.milhar(t.total) + ' — a ⬇️ Planilha traz todas' : '';
   $('ordenar').innerHTML = t ? REL.ordensHtml(q, ord) : '';
@@ -596,7 +613,7 @@ function baixarPlanilha(){
   const url = URL.createObjectURL(new Blob(['\ufeff' + REL.csv(quebraNaTela, linhasAgora)], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-  a.href = url; a.download = REL.nomeDaPlanilha(REL.tituloDaSelecao(ruas, sel), quebraNaTela, hoje);
+  a.href = url; a.download = comEmpresa(REL.nomeDaPlanilha(REL.tituloDaSelecao(ruas, sel), quebraNaTela, hoje));
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
@@ -616,6 +633,7 @@ document.addEventListener('click', (ev) => {
   if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); return; }
   if (d.acao === 'pl-mais' || d.acao === 'pl-menos' || d.acao === 'pl-inteira') { zoomPlanta(d.acao.slice(3)); return; }
+  if (d.relEmpresa) { escolherEmpresa(d.relEmpresa === '-' ? '' : d.relEmpresa); return; }
   if (d.rel) { abrir(d.rel); return; }
   /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
   if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;
@@ -732,7 +750,11 @@ function desenharSaidas(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
   $('sPeriodos').innerHTML = SAI.periodosHtml(sDias);
   $('sMetricas').innerHTML = SAI.metricasHtml(sMetrica);
-  sRel = temPlanta && sResp ? SAI.montar(ruas, sResp, { casa: CASA, metrica: sMetrica, filtro: sFiltro }) : null;
+  desenharEmpresas();   /* (a outra empresa pode ter vindo só pelas saídas) */
+  /* (13/12) a empresa: as saídas só dela — as listas e as saídas por dia são das duas juntas (a rota não separa): com uma só, saem */
+  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas()), falta = emp && sResp && sResp.vizinha && String(sResp.vizinha.id) === emp && sResp.vizinha.erro;
+  const respVer = sResp && emp ? Object.assign({}, sResp, { saidas: REL.daEmpresa(sResp.saidas, emp, CASA) }) : sResp;
+  sRel = temPlanta && respVer && !falta ? SAI.montar(ruas, respVer, { casa: CASA, metrica: sMetrica, filtro: sFiltro }) : null;
   /* o mapa de calor: desenhado como a planta do galpão, ou as ruas em fileiras (o de antes) — um dos dois */
   const naPl = modoMapa === 'planta';
   $('sModo').innerHTML = sRel ? PL.modosHtml(modoMapa) : '';
@@ -740,15 +762,15 @@ function desenharSaidas(){
   if (aberto === 'saidas') porPlanta('sPlanta', sRel && naPl ? SAI.pintaPlanta(ruas, sRel) : null);
   $('sLegenda').hidden = !sRel; $('sLegendaRuas').hidden = naPl;   /* ("a entrada da rua é do lado do 01" é das fileiras: na planta as setas dizem) */
   const so = sRel ? SAI.filtroTexto(sRel.filtro) : '';
-  $('sTitulo').textContent = '🔥 O que mais saiu' + (sResp ? ' — ' + SAI.periodoTexto(sResp) : '') + (so ? ' · só ' + so : '');
+  $('sTitulo').textContent = '🔥 O que mais saiu' + (sResp ? ' — ' + SAI.periodoTexto(sResp) : '') + (so ? ' · só ' + so : '') + (nomeEmp ? ' · só ' + nomeEmp : '');
   $('sLido').textContent = sRel && sLido ? 'lido às ' + sLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('sLimpar').hidden = !so;
   const av = $('sAviso');
   av.textContent = sErro ? '⚠️ Não carregou: ' + sErro : '';
   if (sErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 's-atualizar'; b.textContent = 'Tentar de novo'; av.appendChild(b); }
-  $('sNumeros').innerHTML = sRel ? SAI.numerosHtml(sRel, sResp) : '';
-  $('sDias').innerHTML = sRel && !sRel.filtro ? SAI.diasHtml(sResp, sMetrica) : '';
-  $('sNotas').innerHTML = sRel ? SAI.notasHtml(sRel, sResp) : '';
+  $('sNumeros').innerHTML = sRel ? SAI.numerosHtml(sRel, emp ? null : sResp) : '';
+  $('sDias').innerHTML = sRel && !sRel.filtro && !emp ? SAI.diasHtml(sResp, sMetrica) : '';
+  $('sNotas').innerHTML = sRel ? SAI.notasHtml(sRel, sResp) + (emp ? '<div class="rl-nota"><b>Só a ' + REL.esc(nomeEmp) + '</b> — as listas e as saídas por dia são das duas empresas juntas: com uma só, não aparecem.</div>' : '') : '';
   $('sAbc').textContent = sRel ? [SAI.abcTexto(sRel), SAI.fundoTexto(sRel)].filter(Boolean).join('\n') : '';
   $('sPeTexto').innerHTML = SAI.resumoCurtoHtml(sRel); $('sPe').hidden = !sRel;
   const quebras = SAI.quebrasDe(sRel);
@@ -760,7 +782,7 @@ function desenharSaidas(){
   const t = sRel && quebras.length ? SAI.tabelaHtml(sRel, q, ord, LIMITE) : null;
   sLinhas = t ? t.linhas : [];
   /* (o nome do filtro vem do botão tocado: vai escapado pra dentro da página) */
-  $('sTabela').innerHTML = t ? t.html : sRel ? '<div class="msg">' + (so ? 'Nada saiu d' + (sRel.filtro.predio ? 'o ' : 'a ') + REL.esc(so) + ' neste período.' : 'Nenhuma saída pela separação do WMS neste período.') + '</div>'
+  $('sTabela').innerHTML = t ? t.html : falta ? '<div class="msg">' + REL.esc(semEmpresaTexto('As saídas', nomeEmp)) + '</div>' : sRel ? '<div class="msg">' + (so ? 'Nada saiu d' + (sRel.filtro.predio ? 'o ' : 'a ') + REL.esc(so) + ' neste período.' : 'Nenhuma saída pela separação do WMS neste período.') + '</div>'
     : sErro ? '' : sResp && !temPlanta && !carregando ? '<div class="msg">' + (Array.isArray(ruas) ? 'A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.'
       : 'Sem a planta do galpão não dá pra montar o relatório — o aviso no alto da tela diz por que ela não veio.') + '</div>' : '<div class="msg">carregando as saídas…</div>';
   $('sQuantas').textContent = t && t.mostradas < t.total ? 'mostrando ' + REL.milhar(t.mostradas) + ' de ' + REL.milhar(t.total) + ' — a ⬇️ Planilha traz todas' : '';
@@ -773,7 +795,7 @@ function baixarSaidas(){
   const url = URL.createObjectURL(new Blob(['\ufeff' + SAI.csv(sQuebraTela, sLinhas)], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-  a.href = url; a.download = SAI.nomeDaPlanilha(sResp, sRel, sQuebraTela, hoje);
+  a.href = url; a.download = comEmpresa(SAI.nomeDaPlanilha(sResp, sRel, sQuebraTela, hoje));
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
@@ -841,7 +863,15 @@ async function carregarCaminho(){
 function desenharCaminho(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
   $('cPeriodos').innerHTML = SAI.periodosHtml(cDias);
-  cRel = temPlanta && cResp ? CAM.montar(ruas, cResp, { casa: CASA, quem: cQuem, onde: cOnde }) : null;
+  desenharEmpresas();
+  /* (13/12) a empresa: as viagens só dela (a pessoa escolhida que não tem viagem dela deixa de estar escolhida). Codex #1297: elas vêm
+     REFEITAS pelo servidor só com os bipes dela (`por_empresa`) — a viagem que mistura as duas empresas não se separa filtrando;
+     sem elas, não se sabe (nunca as viagens juntadas no lugar) */
+  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas());
+  const viagensEmp = emp && cResp && cResp.por_empresa && Array.isArray(cResp.por_empresa[emp]) ? cResp.por_empresa[emp] : null;
+  const falta = emp && cResp && ((cResp.vizinha && String(cResp.vizinha.id) === emp && cResp.vizinha.erro) || !viagensEmp);
+  const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: viagensEmp || [] }) : cResp;
+  cRel = temPlanta && respVer && !falta ? CAM.montar(ruas, respVer, { casa: CASA, quem: cQuem, onde: cOnde }) : null;
   if (cRel) cQuem = cRel.filtro.quem;   /* (a pessoa que não está neste período deixa de estar escolhida — não volta sozinha num outro) */
   $('cPessoas').innerHTML = cRel ? CAM.pessoasHtml(cRel) : '';
   /* o mapa das passagens: as setas em cima da planta do galpão, ou o quadro (de → pra) de antes — um dos dois */
@@ -852,7 +882,7 @@ function desenharCaminho(){
   if (aberto === 'caminho') porPlanta('cPlanta', pintaC);
   $('cLegenda').hidden = !cRel; $('cLegendaTexto').textContent = pintaC ? CAM.legendaPlanta(pintaC) : CAM.LEGENDA_QUADRO;
   const so = cRel ? CAM.filtroTexto(cRel.filtro) : '';
-  $('cTitulo').textContent = '🚶 O caminho' + (cResp ? ' — ' + CAM.periodoTexto(cResp) : '') + (so ? ' · só ' + so : '');
+  $('cTitulo').textContent = '🚶 O caminho' + (cResp ? ' — ' + CAM.periodoTexto(cResp) : '') + (so ? ' · só ' + so : '') + (nomeEmp ? ' · só ' + nomeEmp : '');
   $('cLido').textContent = cRel && cLido ? 'lido às ' + cLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('cLimpar').hidden = !so;
   const av = $('cAviso');
@@ -872,7 +902,7 @@ function desenharCaminho(){
   const t = cRel && quebras.length ? CAM.tabelaHtml(cRel, q, ord, LIMITE) : null;
   cLinhas = t ? t.linhas : [];
   /* (o nome do filtro — a pessoa, a rua — vai escapado pra dentro da página) */
-  $('cTabela').innerHTML = t ? t.html : cRel ? '<div class="msg">' + (so ? 'Nenhuma viagem de ' + REL.esc(so) + ' neste período.' : 'Nenhuma separação pelo WMS neste período.') + '</div>'
+  $('cTabela').innerHTML = t ? t.html : falta ? '<div class="msg">' + REL.esc(semEmpresaTexto('As viagens', nomeEmp)) + '</div>' : cRel ? '<div class="msg">' + (so ? 'Nenhuma viagem de ' + REL.esc(so) + ' neste período.' : 'Nenhuma separação pelo WMS neste período.') + '</div>'
     : cErro ? '' : cResp && !temPlanta && !carregando ? '<div class="msg">' + (Array.isArray(ruas) ? 'A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.'
       : 'Sem a planta do galpão não dá pra montar o relatório — o aviso no alto da tela diz por que ela não veio.') + '</div>' : '<div class="msg">carregando as viagens…</div>';
   $('cQuantas').textContent = t && t.mostradas < t.total ? 'mostrando ' + REL.milhar(t.mostradas) + ' de ' + REL.milhar(t.total) + ' — a ⬇️ Planilha traz todas' : '';
@@ -885,7 +915,7 @@ function baixarCaminho(){
   const url = URL.createObjectURL(new Blob(['\ufeff' + CAM.csv(cQuebraTela, cLinhas)], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-  a.href = url; a.download = CAM.nomeDaPlanilha(cResp, cRel, cQuebraTela, hoje);
+  a.href = url; a.download = comEmpresa(CAM.nomeDaPlanilha(cResp, cRel, cQuebraTela, hoje));
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
@@ -954,7 +984,11 @@ async function carregarParado(deNovo){
 }
 function desenharParado(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
-  pRel = temPlanta && indice && pTudo && pJanela ? PAR.montar(ruas, indice, pTudo, pJanela, { casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, faltaEstoque }) : null;
+  desenharEmpresas();
+  /* (13/12) a empresa: o parado, o espalhado e a cobertura só dos produtos dela; o livre continua o do galpão (é espaço) */
+  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas());
+  const falta = emp ? (vizinhaEstoque && vizinhaEstoque.id === emp && vizinhaEstoque.erro ? 'O estoque contado' : [pTudo, pJanela].some((r) => r && r.vizinha && String(r.vizinha.id) === emp && r.vizinha.erro) ? 'As saídas' : '') : '';
+  pRel = temPlanta && indice && pTudo && pJanela && !falta ? PAR.montar(ruas, indice, pTudo, pJanela, { casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, faltaEstoque, empresa: emp }) : null;
   if (pRel) pFiltro = pRel.filtro;   /* (o prédio que saiu da planta deixa de estar filtrado) */
   $('pLimiares').innerHTML = PAR.limiaresHtml(pRel);
   $('pPintas').innerHTML = pRel ? PAR.pintasHtml(pPinta, pRel) : '';
@@ -965,7 +999,7 @@ function desenharParado(){
   if (aberto === 'parado') porPlanta('pPlanta', naPl ? PAR.pintaPlanta(ruas, pRel, pPinta) : null);
   $('pLegenda').hidden = !pRel; $('pLegendaTexto').textContent = PAR.pintaNaTela(pRel, pPinta) === 'livres' ? 'mais posições livres' : 'mais peças paradas';
   const so = pRel ? SAI.filtroTexto(pRel.filtro) : '', prazo = PAR.limiarTexto(pRel);
-  $('pTitulo').textContent = '🧊 Parado e espaço' + (prazo ? ' — ' + prazo : '') + (so ? ' · só ' + so : '');
+  $('pTitulo').textContent = '🧊 Parado e espaço' + (prazo ? ' — ' + prazo : '') + (so ? ' · só ' + so : '') + (nomeEmp ? ' · só ' + nomeEmp : '');
   $('pLido').textContent = pRel && pLido ? 'lido às ' + pLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('pLimpar').hidden = !so;
   const av = $('pAviso');
@@ -984,7 +1018,7 @@ function desenharParado(){
   const t = pRel ? PAR.tabelaHtml(pRel, q, ord, LIMITE) : null;
   pLinhas = t ? t.linhas : [];
   /* sem o relatório: o que falta — as saídas (o aviso daqui diz), a planta ou o estoque contado (o aviso do alto diz) — ou ainda carregando */
-  $('pTabela').innerHTML = t ? (t.total ? t.html : '<div class="msg">' + REL.esc(PAR.vazioTexto(pRel, q)) + '</div>')
+  $('pTabela').innerHTML = t ? (t.total ? t.html : '<div class="msg">' + REL.esc(PAR.vazioTexto(pRel, q)) + '</div>') : falta ? '<div class="msg">' + REL.esc(semEmpresaTexto(falta, nomeEmp)) + '</div>'
     : pErro ? '' : pCarregando || carregando ? '<div class="msg">carregando o estoque e as saídas…</div>'
       : Array.isArray(ruas) && !ruas.length ? '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>'
         : '<div class="msg">Sem ' + (Array.isArray(ruas) ? 'o estoque contado' : 'a planta do galpão') + ' não dá pra montar o relatório — o aviso no alto da tela diz por que não veio.</div>';
@@ -998,7 +1032,7 @@ function baixarParado(){
   const url = URL.createObjectURL(new Blob(['\ufeff' + PAR.csv(pQuebraTela, pLinhas)], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-  a.href = url; a.download = PAR.nomeDaPlanilha(pRel, pQuebraTela, hoje);
+  a.href = url; a.download = comEmpresa(PAR.nomeDaPlanilha(pRel, pQuebraTela, hoje));
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
@@ -1023,6 +1057,31 @@ $('pOrdenar').addEventListener('change', (ev) => {
   pOrdem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : null;
   lembrarParado(); desenharParado();
 });
+/* ═══════════════════════════════════ (13/12) A EMPRESA DOS RELATÓRIOS ═══════════════════════════════════ */
+/* a outra empresa do galpão: a que o estoque contado disse — ou, sem ele, a que as saídas e as viagens disseram */
+function vizinhaConhecida(){
+  for (const r of [vizinhaEstoque, sResp && sResp.vizinha, cResp && cResp.vizinha, pTudo && pTudo.vizinha]) if (r && r.id) return { id: String(r.id), nome: String(r.nome || r.id) };
+  return null;
+}
+function empresas(){ return REL.empresasDoGalpao(CASA, vizinhaConhecida()); }
+/* a escolhida que vale agora ('' = as duas): a lembrada só vale quando a empresa é deste galpão */
+function empresaVale(){ return REL.empresaDe(empresaSel, empresas()); }
+function desenharEmpresas(){ $('empresas').innerHTML = REL.empresasHtml(empresas(), empresaVale()); }
+/* o estoque contado só da escolhida (feito uma vez por leitura e por escolha) | o de sempre */
+function indiceVer(emp){
+  if (!emp || !indice) return indice;
+  if (!ixEmpresa || ixEmpresa.emp !== emp || ixEmpresa.de !== indice) ixEmpresa = { emp, de: indice, ix: INV.indexar(REL.daEmpresa(produtosLidos, emp, CASA)) };
+  return ixEmpresa.ix;
+}
+function escolherEmpresa(id){
+  empresaSel = id; predioAberto = null; sFiltro = null; cQuem = null; cOnde = null; pFiltro = null;   /* (o filtro de antes pode não existir na outra) */
+  try { localStorage.setItem(GUARDA_E, empresaSel); } catch (e) { /* segue sem lembrar */ }
+  desenhar(); desenharSaidas(); desenharCaminho(); desenharParado();
+}
+/* "O estoque contado da GOOD não carregou — …" (o que não veio não vira zero) */
+function semEmpresaTexto(oque, nome){ return oque + ' da ' + nome + ' não ' + (/^As /.test(oque) ? 'carregaram' : 'carregou') + ' — o aviso no alto da tela (ou o do relatório) diz por quê. Escolha "as duas" pra ver o resto.'; }
+/* a planilha da escolhida leva o nome dela: "parado-7-dias-2026-12-13-good.csv" */
+function comEmpresa(nome){ const e = REL.nomeDaEmpresa(empresaVale(), empresas()); return e ? nome.replace(/\.csv$/, '-' + REL.nomeDeArquivo([e]).replace(/\.csv$/, '') + '.csv') : nome; }
 /* os RELATÓRIOS da tela: um aberto por vez (o último fica lembrado; ?r=saidas, ?r=caminho e ?r=parado abrem direto neles) */
 function abrir(qual, semLembrar){
   aberto = SAI.RELATORIOS.some((r) => r[0] === qual) ? qual : 'estoque';
