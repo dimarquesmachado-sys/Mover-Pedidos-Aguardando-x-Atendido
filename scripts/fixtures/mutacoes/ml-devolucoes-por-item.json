@@ -92,50 +92,50 @@
   {
    "nome": "f1 o 404 do retorno conta como falha (nunca detalha)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      if (r1.status === 404) semRetorno = true;",
-   "para": "      if (false) semRetorno = true;"
+   "de": "        else semRetorno = true;\n      } else if (r1.ok) {",
+   "para": "        else falhou('404');\n      } else if (r1.ok) {"
   },
   {
    "nome": "f2 o retorno em 5xx é dado por lido (a regra de antes: carimbava)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      } else falhou = true;                                             // 5xx, 429…: não é resposta — tenta de novo depois",
+   "de": "      } else falhou('o retorno: HTTP ' + r1.status);",
    "para": "      } else linhas = [];"
   },
   {
    "nome": "f3 a rede que cai na leitura do retorno é dada por lida",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    } catch (e) { falhou = true; }\n    // 2) os pedidos das linhas",
-   "para": "    } catch (e) { linhas = []; }\n    // 2) os pedidos das linhas"
+   "de": "    } catch (e) { falhou('o retorno: ' + motivo(e)); }",
+   "para": "    } catch (e) { linhas = []; }"
   },
   {
    "nome": "f4 o pedido em 5xx não é falha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        else if (ro.status !== 404) falhou = true;",
-   "para": "        else if (false) falhou = true;"
+   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status);",
+   "para": "        else if (false) falhou('o pedido ' + id + ': HTTP ' + ro.status);"
   },
   {
    "nome": "f5 o pedido que não existe (404) é falha: nunca detalha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        else if (ro.status !== 404) falhou = true;",
-   "para": "        else falhou = true;"
+   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status);",
+   "para": "        else falhou('o pedido ' + id + ': HTTP ' + ro.status);"
   },
   {
    "nome": "f6 a rede que cai na leitura do pedido não é falha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      } catch (e) { falhou = true; }\n    }\n    const principal",
-   "para": "      } catch (e) { /* segue */ }\n    }\n    const principal"
+   "de": "      } catch (e) { falhou('o pedido ' + id + ': ' + motivo(e)); }",
+   "para": "      } catch (e) { /* segue */ }"
   },
   {
    "nome": "f7 o corpo do retorno que não dá pra ler é dado por lido",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (!j1 || typeof j1 !== 'object') falhou = true;\n        else {",
-   "para": "        if (false) falhou = true;\n        else {"
+   "de": "        if (!j1 || typeof j1 !== 'object') falhou('o retorno: resposta que não dá pra ler');\n        else {",
+   "para": "        if (false) falhou('o retorno: resposta que não dá pra ler');\n        else {"
   },
   {
    "nome": "f8 as tentativas que falharam não são contadas",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (falhou) { d.detalhe_tentativas = (Number(d.detalhe_tentativas) || 0) + 1; detalhesFalharam++; }",
-   "para": "    if (falhou) { d.detalhe_tentativas = 0; detalhesFalharam++; }"
+   "de": "      d.detalhe_tentativas = (Number(d.detalhe_tentativas) || 0) + 1;\n      detalhesFalharam++;",
+   "para": "      d.detalhe_tentativas = 0;\n      detalhesFalharam++;"
   },
   {
    "nome": "f9 quem já falhou toma a vez das novas (sem a ordem)",
@@ -164,8 +164,8 @@
   {
    "nome": "f11 o corpo do pedido que não dá pra ler não é falha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (ro.ok) { const jo = await ro.json().catch(() => null); if (jo && typeof jo === 'object') pedidos[id] = jo; else falhou = true; }",
-   "para": "if (ro.ok) { const jo = await ro.json().catch(() => null); if (jo && typeof jo === 'object') pedidos[id] = jo; }"
+   "de": "pedidos[id] = jo; else falhou('o pedido ' + id + ': resposta que não dá pra ler'); }",
+   "para": "pedidos[id] = jo; }"
   },
   {
    "nome": "r1 o que está pela regra antiga não é refeito",
@@ -188,20 +188,14 @@
   {
    "nome": "r4 a coleta não soma o antes",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        recalculo.valor_antes = _c2(recalculo.valor_antes + (valorDeAntes || 0));",
-   "para": "        recalculo.valor_antes = 0;"
+   "de": "          recalculo.valor_antes = _c2(recalculo.valor_antes + (antesNoPainel ? antesNoPainel.valor : 0));",
+   "para": "          recalculo.valor_antes = 0;"
   },
   {
    "nome": "r5 a coleta não soma o depois",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "          recalculo.valor_depois = _c2(recalculo.valor_depois + d.itens.reduce((a, x) => a + (x.valor != null ? x.valor : 0), 0));",
-   "para": "        recalculo.valor_depois = 0;"
-  },
-  {
-   "nome": "r5b a coleta não propaga a falha do detalhe",
-   "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (!erro && pendentes.length && detalhesFalharam === pendentes.length) erro =",
-   "para": "if (false && pendentes.length && detalhesFalharam === pendentes.length) erro ="
+   "de": "          recalculo.valor_depois = _c2(recalculo.valor_depois + (depois ? depois.valor : 0));",
+   "para": "          recalculo.valor_depois = 0;"
   },
   {
    "nome": "r6 a coleta não conta as que refez",
@@ -212,19 +206,19 @@
   {
    "nome": "r7 a reclamação sem devolução entra na comparação do antes e depois",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (!semRetorno && STATUS_SEM_EFEITO.indexOf(String(d.status_retorno || d.status || '').toLowerCase()) < 0) {\n          recalculo.valor_antes",
-   "para": "if (STATUS_SEM_EFEITO.indexOf(String(d.status_retorno || d.status || '').toLowerCase()) < 0) {\n          recalculo.valor_antes"
+   "de": "  if (!d || d.sem_retorno) return null;",
+   "para": "  if (!d) return null;"
   },
   {
    "nome": "r7b a devolução expirada entra na comparação do antes e depois",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (!semRetorno && STATUS_SEM_EFEITO.indexOf(String(d.status_retorno || d.status || '').toLowerCase()) < 0) {\n          recalculo.valor_antes",
-   "para": "if (!semRetorno) {\n          recalculo.valor_antes"
+   "de": "  if (STATUS_SEM_EFEITO.indexOf(String(d.status_retorno || d.status || '').toLowerCase()) >= 0) return null;\n  if (d.regra === REGRA) {",
+   "para": "  if (d.regra === REGRA) {"
   },
   {
    "nome": "r7c a que ficou sem valor não é contada na comparação",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "          if (d.valor_item == null) recalculo.ficaram_sem_valor++;\n",
+   "de": "        if (depois && depois.sem_valor) recalculo.ficaram_sem_valor++;\n",
    "para": ""
   },
   {
@@ -236,14 +230,14 @@
   {
    "nome": "r9 a coleta não diz quantas ainda estão na regra antiga",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "recalculo, na_regra_antiga: aindaAntigas, sem_detalhe: aindaSemDetalhe, erro };",
-   "para": "recalculo, na_regra_antiga: 0, sem_detalhe: aindaSemDetalhe, erro };"
+   "de": "recalculo, na_regra_antiga: aindaAntigas, sem_detalhe: aindaSemDetalhe, na_fila:",
+   "para": "recalculo, na_regra_antiga: 0, sem_detalhe: aindaSemDetalhe, na_fila:"
   },
   {
    "nome": "r10 a coleta não diz quantas ficaram sem detalhe",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "recalculo, na_regra_antiga: aindaAntigas, sem_detalhe: aindaSemDetalhe, erro };",
-   "para": "recalculo, na_regra_antiga: aindaAntigas, sem_detalhe: 0, erro };"
+   "de": "recalculo, na_regra_antiga: aindaAntigas, sem_detalhe: aindaSemDetalhe, na_fila:",
+   "para": "recalculo, na_regra_antiga: aindaAntigas, sem_detalhe: 0, na_fila:"
   },
   {
    "nome": "r11 a marca de refazer fica no registro depois de refeito",
@@ -344,8 +338,8 @@
   {
    "nome": "t1 o texto da madrugada não traz o antes e o depois",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "  if (rc && rc.refeitas) t +=",
-   "para": "  if (false) t +="
+   "de": "  if (rc && rc.refeitas) {\n    /* (Codex #1284)",
+   "para": "  if (false) {\n    /* (Codex #1284)"
   },
   {
    "nome": "t2 o texto da madrugada não diz quantas faltam",
@@ -505,6 +499,186 @@
    "testes": [
     "scripts/teste-devolucoes-ml-painel.js"
    ]
+  },
+  {
+   "nome": "r5b a coleta não propaga a falha do detalhe (sai como boa)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "  if (detalhesFalharam) {\n    const txt = ",
+   "para": "  if (false) {\n    const txt = "
+  },
+  {
+   "nome": "x2 (Codex #1284) a falha do detalhe apaga o erro da busca",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    erro = erro ? erro + ' | ' + txt : txt;",
+   "para": "    erro = txt;"
+  },
+  {
+   "nome": "x3 (Codex #1284) o erro da busca esconde a falha do detalhe",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    erro = erro ? erro + ' | ' + txt : txt;",
+   "para": "    erro = erro || txt;"
+  },
+  {
+   "nome": "x4 (Codex #1284) o atualizado-com-sucesso anda com a coleta que falhou",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "  if (!erro) arq.ok_em = arq.atualizado;",
+   "para": "  arq.ok_em = arq.atualizado;"
+  },
+  {
+   "nome": "x5 (Codex #1284) detalhados_agora conta as tentativas (a que falhou como detalhada)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "detalhados_agora: detalhados, detalhes_falharam:",
+   "para": "detalhados_agora: pendentes.length, detalhes_falharam:"
+  },
+  {
+   "nome": "x6 (Codex #1284) detalhes_falharam sempre zero",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "detalhes_falharam: detalhesFalharam, guardadas:",
+   "para": "detalhes_falharam: 0, guardadas:"
+  },
+  {
+   "nome": "x7 (Codex #1284) a que falhou conta como na fila (só esperando a vez)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "na_fila: aindaSemDetalhe - detalhesFalharam, erro };",
+   "para": "na_fila: aindaSemDetalhe, erro };"
+  },
+  {
+   "nome": "x8 (Codex #1284) a coleta diz a ÚLTIMA devolução que falhou, não a 1ª",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      if (!primeiraFalha) primeiraFalha = 'reclamação '",
+   "para": "      primeiraFalha = 'reclamação '"
+  },
+  {
+   "nome": "x9 (Codex #1284) o motivo é o da última leitura que falhou, não o da 1ª",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const falhou = (o) => { if (!falha) falha = o; };",
+   "para": "const falhou = (o) => { falha = o; };"
+  },
+  {
+   "nome": "x10 (Codex #1284) a falha não é contada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      detalhesFalharam++;\n",
+   "para": ""
+  },
+  {
+   "nome": "x11 (Codex #1284) o 404 do retorno apaga o retorno que estava guardado",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado');\n        else semRetorno = true;",
+   "para": "        semRetorno = true;"
+  },
+  {
+   "nome": "x12 (Codex #1284) só a da regra antiga é protegida do 404 (a nova, refeita, perde os itens)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const tinhaRetorno = Boolean(d.detalhe_em) && !d.sem_retorno;",
+   "para": "const tinhaRetorno = antiga && !d.sem_retorno;"
+  },
+  {
+   "nome": "x13 (Codex #1284) a que era sem devolução vira falha no 404 (nunca refaz)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const tinhaRetorno = Boolean(d.detalhe_em) && !d.sem_retorno;",
+   "para": "const tinhaRetorno = Boolean(d.detalhe_em);"
+  },
+  {
+   "nome": "x14 (Codex #1284) a nunca detalhada vira falha no 404 (nunca detalha)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const tinhaRetorno = Boolean(d.detalhe_em) && !d.sem_retorno;",
+   "para": "const tinhaRetorno = !d.sem_retorno;"
+  },
+  {
+   "nome": "x15 (Codex #1284) a busca com o corpo que não dá pra ler é dada por acabada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (!dc || typeof dc !== 'object') { erro = erro || ('claims/search ' + st + ': resposta que não dá pra ler'); break; }\n",
+   "para": ""
+  },
+  {
+   "nome": "x16 (Codex #1284) o objeto sem a lista vira erro da busca",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (!dc || typeof dc !== 'object') { erro = erro ||",
+   "para": "        if (!dc || !Array.isArray(dc.data)) { erro = erro ||"
+  },
+  {
+   "nome": "x17 (Codex #1284) o teto da busca calado",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (cheia && !parar) erro = erro || (",
+   "para": "    if (false) erro = erro || ("
+  },
+  {
+   "nome": "x18 (Codex #1284) o teto acusa mesmo tendo visto o fim da janela",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (cheia && !parar) erro = erro || (",
+   "para": "    if (cheia) erro = erro || ("
+  },
+  {
+   "nome": "x19 (Codex #1284) o teto acusa a busca que acabou antes dele",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      cheia = false;\n      let dc = null;",
+   "para": "      let dc = null;"
+  },
+  {
+   "nome": "x20 (Codex #1284) a página cheia não é marcada (o teto nunca acusa)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      cheia = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "x21 (Codex #1284) o custo que não deu pra ler vira zero por cima do guardado",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (j2 && typeof j2 === 'object' && j2.amount != null && isFinite(Number(j2.amount))) d.custo_retorno = _num(j2.amount); }",
+   "para": "d.custo_retorno = _num(j2 && j2.amount); }"
+  },
+  {
+   "nome": "x22 (Codex #1284) o custo zero lido não é gravado",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "j2.amount != null && isFinite(Number(j2.amount))) d.custo_retorno",
+   "para": "j2.amount > 0) d.custo_retorno"
+  },
+  {
+   "nome": "x23 (Codex #1284) o depois é o valor da devolução inteira (zero quando um item não casa)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "          recalculo.valor_depois = _c2(recalculo.valor_depois + (depois ? depois.valor : 0));",
+   "para": "          recalculo.valor_depois = _c2(recalculo.valor_depois + (depois ? (d.valor_item || 0) : 0));"
+  },
+  {
+   "nome": "x24 (Codex #1284) o antes é o valor guardado mesmo de quem não entrava no total",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "          recalculo.valor_antes = _c2(recalculo.valor_antes + (antesNoPainel ? antesNoPainel.valor : 0));",
+   "para": "          recalculo.valor_antes = _c2(recalculo.valor_antes + (valorDeAntes || 0));"
+  },
+  {
+   "nome": "x25 (Codex #1284) a que entrava e não entra mais não zera o depois",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "          recalculo.valor_depois = _c2(recalculo.valor_depois + (depois ? depois.valor : 0));",
+   "para": "          recalculo.valor_depois = _c2(recalculo.valor_depois + _c2(d.itens.reduce((a, x) => a + (x.valor || 0), 0)));"
+  },
+  {
+   "nome": "x26 (Codex #1284) a da regra antiga sem SKU usa o valor guardado (o painel usava o histórico)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "  return d.sku ? { valor: _num(d.valor_item) } : { historico: true };",
+   "para": "  return { valor: _num(d.valor_item) };"
+  },
+  {
+   "nome": "x27 (Codex #1284) a do histórico não é contada como fora da comparação",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (antesNoPainel && antesNoPainel.historico) recalculo.sem_comparacao++;",
+   "para": "        if (antesNoPainel && antesNoPainel.historico) recalculo.sem_comparacao += 0;"
+  },
+  {
+   "nome": "x28 (Codex #1284) o antes é tirado depois de refazer (o status novo)",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    const antesNoPainel = antiga ? noTotalDoPainel(d) : null; ",
+   "para": "    const antesNoPainel = antiga ? noTotalDoPainel(Object.assign({}, d, { sem_retorno: false })) : null; "
+  },
+  {
+   "nome": "x29 (Codex #1284) o texto da madrugada não diz o que ficou fora da comparação",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "rc.sem_comparacao ? [rc.sem_comparacao + ' fora da comparação: o valor de antes vinha do histórico de vendas'] : []",
+   "para": "[]"
+  },
+  {
+   "nome": "x30 (Codex #1284) o texto da madrugada não diz as sem valor",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "[].concat(rc.ficaram_sem_valor ? [rc.ficaram_sem_valor + ' sem valor'] : [], ",
+   "para": "[].concat([], "
   }
  ]
 }

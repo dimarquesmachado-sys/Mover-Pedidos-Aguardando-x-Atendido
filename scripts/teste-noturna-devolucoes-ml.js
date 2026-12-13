@@ -11,6 +11,9 @@
         Shopee, pede 60 dias, e o texto dela é o da coleta (com o antes e o depois do que refez da regra antiga);
       · a coleta que volta com `erro` (ok: false) ou que lança (sem token) → etapa em ERRO, com o que leu e o motivo, e o
         resumo acusa — não vira "✅ todas as etapas concluídas";
+      · (Codex #1284) a coleta DE VERDADE (lib/ml-devolucoes) com o ML devolvendo 500 em todo retorno: a etapa sai em ERRO,
+        dizendo quantas devoluções ficaram sem o detalhe e a 1ª delas — antes saía como boa ("N detalhadas") e o
+        "atualizado com sucesso" do painel andava;
       · a empresa sem a peça não ganha a etapa (nada muda pra quem monta a madrugada sem ela);
    2) pela peça montada (`criar`), as três empresas: a coleta usa o TOKEN do ML da empresa (do contrato) e o cache DELA — o
       mesmo arquivo que a rota do painel lê —, e pede 60 dias quando não dizem quantos. */
@@ -82,6 +85,22 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
     assert.deepStrictEqual([m.etapa(ETAPA).estado, m.etapa(ETAPA).detalhe], ['erro', 'sem token ML: refresh recusado']);
     assert.ok(m.etapa('devoluções da Shopee (45 dias)').estado === 'ok', 'a etapa seguinte tem que rodar mesmo com esta em erro');
 
+    /* (Codex #1284) a coleta DE VERDADE, com o ML devolvendo 500 em TODO retorno: a busca funciona, o detalhe de nenhuma — a etapa
+       não pode sair como boa, e o "atualizado com sucesso" que o painel mostra não pode andar */
+    { const ML = require('../lib/ml-devolucoes');
+      const guardado = { devolucoes: {}, atualizado: null, ok_em: '2026-12-01T03:00:00.000Z' };
+      for (let i = 0; i < 3; i++) guardado.devolucoes['Q' + i] = { claim_id: 'Q' + i, order_id: 'OQ' + i, criado_em: new Date().toISOString(), status: 'closed' };
+      let gravado = null;
+      const _f = global.fetch;
+      global.fetch = async (u) => (/users\/me$/.test(u) ? { ok: true, status: 200, json: async () => ({ id: 7 }) } : /claims\/search/.test(u) ? { ok: true, status: 200, json: async () => ({ data: [] }) }
+        : /\/returns$/.test(u) ? { ok: false, status: 500, json: async () => ({}) } : { ok: false, status: 404, json: async () => ({}) });
+      try { m = await madrugada((dias) => ML.coletarDevolucoesML({ CACHE_DIR: '/c', path, token: 't', readJson: () => JSON.parse(JSON.stringify(guardado)), writeJson: (f, v) => { gravado = v; } }, dias, { lote: 400 })); }
+      finally { global.fetch = _f; }
+      assert.deepStrictEqual([m.etapa(ETAPA).estado, m.etapa(ETAPA).detalhe], ['erro', 'coleta incompleta — 0 novas de 0 vistas · 0 detalhadas · 3 no total | 3 devoluções com a leitura do detalhe falhando (a 1ª: reclamação Q0 — o retorno: HTTP 500) — ficam como estavam; a próxima coleta tenta de novo']);
+      assert.ok(/1 etapa\(s\) com erro: devoluções do Mercado Livre \(60 dias\)/.test(m.st.resumo), 'o resumo não acusou: ' + m.st.resumo);
+      assert.deepStrictEqual([gravado.ok_em, Date.parse(gravado.atualizado) > 0, Object.values(gravado.devolucoes).map((d) => [d.detalhe_em, d.detalhe_tentativas])], ['2026-12-01T03:00:00.000Z', true, [[undefined, 1], [undefined, 1], [undefined, 1]]],
+        'o "atualizado com sucesso" do painel fica no da última coleta boa; nenhuma é dada por detalhada'); }
+
     /* sem a peça: sem a etapa — e o resto igual */
     m = await madrugada(null);
     assert.deepStrictEqual([m.etapa(ETAPA), m.st.resumo], [undefined, '✅ todas as etapas concluídas']);
@@ -114,7 +133,7 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
 
     _chegouAoFim = true;
     console.log = _log; console.error = _err;
-    console.log('ok — as devoluções do Mercado Livre na madrugada: a etapa roda no lugar dela, com 60 dias e o texto da coleta (o antes e o depois do que refez); a coleta com erro, sem resposta ou sem token vira ERRO e o resumo acusa; sem a peça não há etapa; e a madrugada montada das três usa o token e o cache DA EMPRESA');
+    console.log('ok — as devoluções do Mercado Livre na madrugada: a etapa roda no lugar dela, com 60 dias e o texto da coleta (o antes e o depois do que refez); a coleta com erro, sem resposta ou sem token vira ERRO e o resumo acusa — e a de verdade com o detalhe falhando (500 em todo retorno) também, dizendo quantas; sem a peça não há etapa; e a madrugada montada das três usa o token e o cache DA EMPRESA');
   } finally {
     console.log = _log; console.error = _err; global.setTimeout = _st;
     for (const [k, v] of Object.entries(salvos)) { if (v) require.cache[k] = v; else delete require.cache[k]; }

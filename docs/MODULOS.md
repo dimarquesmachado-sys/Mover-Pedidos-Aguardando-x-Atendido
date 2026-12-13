@@ -54,7 +54,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/magalu-cruzar.js` — separa a NF de produto que nunca saiu do produto perdido, nos cancelados da Magalu.
 - `lib/magalu-nf-saude.js` — saúde da rodada das notas do Magalu Full: registra cada rodada e diz quando precisa recuperar.
 - `lib/ml-billing-mapa.js` — mapa de tarifas do ML por pedido sem carregar o arquivo de faturamento inteiro na memória.
-- `lib/ml-devolucoes.js` — devoluções do Mercado Livre: qual produto voltou, por quê, quanto e com que status. (13/12: o valor é POR ITEM — o item que voltou, pelo anúncio e pela variação, × a quantidade devolvida; o que não casa fica sem valor, dito; refaz sozinho o que estava guardado pela regra antiga, com o antes e o depois; roda na madrugada.)
+- `lib/ml-devolucoes.js` — devoluções do Mercado Livre: qual produto voltou, por quê, quanto e com que status. (13/12: o valor é POR ITEM — o item que voltou, pelo anúncio e pela variação, × a quantidade devolvida; o que não casa fica sem valor, dito; refaz sozinho o que estava guardado pela regra antiga, com o antes e o depois — pela mesma conta do painel (`noTotalDoPainel`); roda na madrugada; a leitura do detalhe que falha, a busca que não dá pra ler ou que bate no teto fazem a coleta sair como NÃO boa — `detalhes_falharam`, o `erro` com a 1ª, o `ok_em` parado.)
 - `lib/ml-fatura-auditoria.js` — explica por que a fatura do ML no cartão não bate com o débito real (ciclos da fatura).
 - `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
