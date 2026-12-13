@@ -29,6 +29,8 @@
         o + − ⤢ e a pinça (no meio do gesto os botões ficam), o zoom e "planta | ruas" lembrados; o quadro fora da tela; não carregou
         → o desenho sai junto; a planta de agora diferente do desenho (o riscado, a fila do que falta desenhar). Os testes de antes
         olham as FILEIRAS (a caixa de brinquedo deles "lembra" ruas);
+     C5 (13/12) 🚶 O CAMINHO NA PLANTA rodando: as setas de uma rua pra outra (as mesmas passagens do quadro), o toque na rua, num prédio dela
+        e no número da seta; quem; "planta | quadro"; o desenho indo pro 🔥 e voltando; não carregou; ninguém separou; a rua fora do desenho;
      D  a ligação de verdade (lib/checkout/rotas-operacao): as três empresas — a Girassol e a GOOD (o galpão dividido) com a tela
         delas, a AMB (WMS desligado) com "desligado"; o menu do WMS (o 📊 só pro admin: o ícone na barra, o nome no celular), a
         tela de entrar quando a sessão cai e a versão do WMS com os arquivos novos na conta. */
@@ -90,7 +92,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     /* (13/12, 10c) O 3º RELATÓRIO: escondido de saída; as teclas do período e de quem, o mapa das passagens, a legenda e o pé no quadro de
        marcar; o resultado com nome, o aviso dele, a frase e a explicação do que é uma viagem */
     const cam = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'), telaHtml.indexOf('<!-- 🗺️ a planta do galpão'));
-    assert.ok(cam.length > 500 && /^<div class="rel" id="relCaminho" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="cPeriodos"><\/div>\s*<div class="cl-teclas" id="cPessoas"><\/div>\s*<div id="cMatriz"><\/div>\s*<div class="cl-legenda" id="cLegenda" hidden>/.test(cam) &&
+    assert.ok(cam.length > 500 && /^<div class="rel" id="relCaminho" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="cPeriodos"><\/div>\s*<div class="cl-linha"><div class="cl-teclas" id="cPessoas"><\/div><div class="rl-modo" id="cModo" role="group" aria-label="Como ver o mapa"><\/div><\/div>\s*<div id="cPlanta"><\/div>\s*<div id="cMatriz"><\/div>\s*<div class="cl-legenda" id="cLegenda" hidden><span id="cLegendaTexto">a linha é de onde saiu · a coluna, pra onde foi<\/span>/.test(cam) &&
       /<button type="button" class="rl-pe sempre" id="cPe" data-acao="c-ver" title="Ver o resultado" hidden><span id="cPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="cResultado"/.test(cam), 'o 3º relatório: escondido de saída; o pé no quadro do mapa');
     for (const id of ['cTitulo', 'cLido', 'cLimpar', 'cAtualizar', 'cAviso', 'cNumeros', 'cNotas', 'cFrase', 'cQuebras', 'cOrdenar', 'cPlanilha', 'cTabela', 'cQuantas', 'cComo']) assert.strictEqual(cam.split('id="' + id + '"').length, 2, 'o 3º relatório tem o ' + id + ', uma vez');
     assert.ok(/id="cLimpar" data-acao="c-limpar"[^>]* hidden>/.test(cam) && /id="cPlanilha" data-acao="c-planilha"[^>]* disabled>/.test(cam) && cam.includes('a linha é de onde saiu · a coluna, pra onde foi'));
@@ -119,9 +121,16 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(css.includes('.pl-camada .pl[aria-pressed="true"]{z-index:3;border-color:#fff;box-shadow:0 0 0 calc(2px / var(--k)) #fff}') && css.includes('.pl-camada.marca .pl[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);box-shadow:none;color:#1a1406}') &&
       css.includes('.pl-camada .pl-rua{z-index:4;') && css.includes('.pl-camada .pl-rua[aria-pressed="true"]{background:var(--girassol);') && css.includes('.pl-camada .pl-rua[aria-pressed="mixed"]{border-style:dashed;'),
       'o filtrado com o aro branco (a cor do tom fica); o marcado do 📦 cheio; o nome da rua por cima dos prédios, aceso / em parte');
-    assert.ok(css.includes('@media (hover:hover){ .pl-camada .pl:hover,.pl-camada .pl-rua:hover{border-color:#fff} }') && (css.match(/\.pl-camada \.pl(-rua)?:hover/g) || []).length === 2, 'o "em cima" só onde há mouse (no toque ele gruda e parece marcado)');
+    assert.ok(css.includes('@media (hover:hover){ .pl-camada .pl:hover,.pl-camada .pl-rua:hover{border-color:#fff} }') && (css.match(/\.pl-camada \.pl(-rua|-seta)?:hover/g) || []).length === 3, 'o "em cima" só onde há mouse (no toque ele gruda e parece marcado)');
     assert.ok(css.includes('.pl-zoom{position:absolute;right:5px;bottom:5px;z-index:6;display:flex;flex-direction:column;gap:3px}') && css.includes('.pl-moldura{position:relative}') && css.includes('.pl-zoom button{width:26px;height:24px;'), 'o − + ⤢ pequeno, no canto de baixo do desenho');
     assert.ok(css.includes('@media (max-width:359px){ .rl-modo{gap:3px} .rl-modo button{padding:4px 5px;font-size:12px} }'), 'no celular de 320 as teclas "planta | ruas" encolhem pra caber na linha do "contar"');
+    /* (13/12) o 🚶 na planta: as setas por cima dos prédios e SEM toque (o toque é do número da seta e do que está embaixo); os tons crescentes;
+       a escolhida branca; o número da seta por cima de tudo; os prédios da rua escolhida acesos de leve; a legenda quebra a linha (é uma frase) */
+    assert.ok(css.includes('.pl-setas{position:absolute;left:0;top:0;z-index:2;overflow:visible;pointer-events:none}') && css.includes('.pl-setas .marcada{color:#fff}') && css.includes('.pl-camada .pl-seta{z-index:5;') &&
+      css.includes('.pl-camada .pl-seta[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1a1406}') && css.includes('.pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}') &&
+      css.includes('.cl-legenda #cLegendaTexto{white-space:normal;flex:1 1 100%}') && css.includes('@media (hover:hover){ .pl-camada .pl-seta:hover{border-color:#fff} }'));
+    const tonsSeta = [1, 2, 3, 4].map((q) => Number((new RegExp('\\.pl-setas \\.q' + q + '\\{color:rgba\\(255,128,48,(\\.\\d+)\\)\\}').exec(css) || [])[1]));
+    assert.ok(tonsSeta.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tonsSeta[k - 1])) && css.includes('.pl-setas .q5{color:#ff8030}'), 'os tons das setas: ' + tonsSeta);
     assert.ok(css.includes('.rl-modo:empty{display:none}') && css.includes('#plantaExtras:empty{display:none}') && css.includes('.cl-linha{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}'));
     /* o ✕ de tirar o filtro: na tela estreita só o ✕ (o título do resultado não fica espremido), com o nome pra quem usa leitor de tela */
     assert.ok(/id="sLimpar" data-acao="s-limpar" aria-label="Tirar o filtro" [^>]*>✕<span class="so-largo"> galpão todo<\/span><\/button>/.test(sai) && /id="cLimpar" data-acao="c-limpar" aria-label="Tirar o filtro" [^>]*>✕<span class="so-largo"> todas<\/span><\/button>/.test(cam));
@@ -1011,11 +1020,11 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     /* com o 📦 aberto, ler o estoque de novo redesenha o 🔥 também (ele já tem as saídas) — e o 🔥 NÃO leva o desenho embora */
     await t.toque({ acao: 'atualizar' });
     assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-predio="/g), t.el('sPlanta').filhos.length, t.el('plantaCaixa').hidden], ['ePlanta', todos.length, 0, false]);
-    /* o 🚶 (o mapa dele é o quadro das passagens) não mexe no desenho — nem quando o estoque é lido de novo com ele aberto */
+    /* …e pro 🚶 (13/12: as setas do caminho) — onde fica quando o estoque é lido de novo com ele aberto; o quadro das passagens não é desenhado */
     await t.toque({ rel: 'caminho' });
-    const antes = t.plBotoes();
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-onde-rua="/g), nPl(t, /data-predio="|data-filtro-predio="/g), t.el('ePlanta').filhos.length, t.el('cMatriz').innerHTML], ['cPlanta', todos.length, 0, 0, '']);
     await t.toque({ acao: 'atualizar' });
-    assert.deepStrictEqual([t.plCasa(), t.plBotoes() === antes, t.el('cMatriz').innerHTML.length > 500], ['ePlanta', true, true]);
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /class="pl q0" data-onde-rua="/g), t.el('plantaCaixa').hidden], ['cPlanta', todos.length, false]);
   }
   { /* sem a planta do galpão (não carregou): nem o desenho, nem as teclas "planta | ruas" — no 📦 e no 🔥 */
     const t = abrir({ mapa: null, planta: () => new Error('planta') }); await folga();
@@ -1036,6 +1045,62 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(t.el('plantaExtras').innerHTML.includes('data-filtro-predio="A-22" aria-pressed="true"') && / · só prédio A-22$/.test(t.el('sTitulo').textContent));
     await t.toque({ rel: 'estoque' });
     assert.ok(t.el('plantaExtras').innerHTML.startsWith('<div class="pl-novos marca"><span>Ainda fora do desenho:</span><button type="button" class="pl-novo q0" data-predio="A-22" aria-pressed="true" title="A-22: ') && nPl(t, /class="pl fora"/g) === 1);
+  }
+  /* ═══ C5 — 🚶 O CAMINHO DESENHADO NA PLANTA rodando (13/12) ═══ (o aparelho não lembra nada do mapa: a planta) */
+  { /* o 🚶 abre na planta: as SETAS de uma rua pra outra (as mesmas passagens do quadro), os prédios e as ruas com o toque da rua; o quadro NÃO é desenhado */
+    const t = abrir({ mapa: null, busca: '?r=caminho' }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, t.el('cMatriz').innerHTML, t.plModo('cModo'), t.el('cLegenda').hidden, t.el('cLegendaTexto').textContent, t.outros],
+      ['cPlanta', false, '', 'planta', false, 'a seta vai de uma rua pra outra', {}]);
+    assert.ok(t.el('cModo').innerHTML.includes('data-mapa="ruas" aria-pressed="false" title="O quadro das passagens: a linha é de onde saiu, a coluna pra onde foi">▦ quadro</button>'), 'no 🚶 o outro mapa é o QUADRO');
+    assert.ok(t.plBotoes().startsWith('<div class="pl-camada caminho" style='));
+    assert.deepStrictEqual([nPl(t, /class="pl q0" data-onde-rua="[A-Z]" aria-pressed="false"/g), nPl(t, /class="pl-rua" data-onde-rua="/g), nPl(t, /<g class="q\d/g), [...t.plBotoes().matchAll(/class="pl-seta q(\d)" data-onde-passagem="([A-Z])&gt;([A-Z])" aria-pressed="(true|false)" aria-label="([^"]*)"[^>]*>([^<]*)</g)].map((m) => m.slice(1).join('|'))],
+      [todos.length, ruas.length, 3, ['3|B|D|false|Rua B → Rua D: 1 vez|1', '3|B|A|false|Rua B → Rua A: 1 vez|1', '5|A|B|false|Rua A → Rua B: 4 vezes|4']], 'as 3 passagens das 5 viagens; a mais feita por último (por cima)');
+    assert.ok(/<svg class="pl-setas" width="1194" height="1075" viewBox="0 0 1194 1075" aria-hidden="true"><g class="q3"><path d="M[-\d. ]+Q[-\d. ]+" fill="none" stroke="currentColor" stroke-width="[\d.]+" stroke-linecap="round"\/><polygon points="[-\d., ]+" fill="currentColor"\/><\/g>/.test(t.plBotoes()));
+    /* O TOQUE na letra da rua, num PRÉDIO dela, e no número de uma seta — como no quadro; de novo, volta */
+    await t.toque({ ondeRua: 'D' }, ['pl-rua']);
+    assert.deepStrictEqual([t.el('cTitulo').textContent, t.cNumeros()[0], t.doS('cOnde'), nPl(t, /<g class="q\d/g), /class="pl-rua" data-onde-rua="D" aria-pressed="true"/.test(t.plBotoes()), nPl(t, /class="pl q0" data-onde-rua="D" aria-pressed="true"/g), nPl(t, /class="pl q0" data-onde-rua="[^D]" aria-pressed="true"/g), t.el('cLegendaTexto').textContent],
+      ['🚶 O caminho — os últimos 30 dias (07/12 a 13/12) · só Rua D', 'Viagens: 2', { rua: 'D' }, 1, true, 22, 0, 'a seta vai de uma rua pra outra · aqui: a passagem da Rua D'], 'a rua escolhida: só as setas dela, a letra e os prédios dela acesos');
+    await t.toque({ ondeRua: 'A' }, ['pl', 'q0']);
+    assert.deepStrictEqual([t.doS('cOnde'), nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [{ rua: 'A' }, 2, 'a seta vai de uma rua pra outra · aqui: as 2 passagens da Rua A (chegando e saindo)'], 'o toque num prédio é o toque na rua dele');
+    await t.toque({ ondeRua: 'A' }, ['pl', 'q0']);
+    assert.deepStrictEqual([t.doS('cOnde'), nPl(t, /<g class="q\d/g), nPl(t, /aria-pressed="true"/g)], [null, 3, 0]);
+    await t.toque({ ondePassagem: 'B>D' }, ['pl-seta', 'q3']);
+    assert.deepStrictEqual([t.el('cTitulo').textContent, t.cNumeros()[0], nPl(t, /<g class="q\d/g), /<g class="q3 marcada">/.test(t.plBotoes()), /class="pl-seta q3" data-onde-passagem="B&gt;D" aria-pressed="true"/.test(t.plBotoes()), nPl(t, /aria-pressed="true"/g)],
+      ['🚶 O caminho — os últimos 30 dias (07/12 a 13/12) · só Rua B → Rua D', 'Viagens: 1', 3, true, true, 1], 'a passagem escolhida fica marcada; o desenho continua com as outras');
+    await t.toque({ acao: 'c-limpar' });
+    /* QUEM: as setas são as da pessoa */
+    await t.toque({ pessoa: 'p:Beto' });
+    assert.deepStrictEqual([...t.plBotoes().matchAll(/data-onde-passagem="([A-Z])&gt;([A-Z])"[^>]*>([^<]*)</g)].map((m) => m[1] + m[2] + '=' + m[3]), ['BD=1', 'AB=1']);
+    await t.toque({ pessoa: 'todos' });
+    /* PLANTA | QUADRO: o quadro de antes no lugar do desenho (um dos dois); a mesma escolha do 🔥 e do 📦 */
+    await t.toque({ mapa: 'ruas' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, (t.el('cMatriz').innerHTML.match(/data-onde-passagem="/g) || []).length, t.plModo('cModo'), t.plModo('sModo') || t.plModo('modo'), t.el('cLegendaTexto').textContent, t.outros.galpao_relatorio_mapa],
+      [true, 3, 'ruas', 'ruas', 'a linha é de onde saiu · a coluna, pra onde foi', 'ruas']);
+    await t.toque({ mapa: 'planta' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('cMatriz').innerHTML, t.plCasa(), nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [false, '', 'cPlanta', 3, 'a seta vai de uma rua pra outra']);
+    /* o desenho é um só: vai pro 🔥 (sem seta nenhuma, com o calor) e volta pro 🚶 (com as setas) */
+    await t.toque({ rel: 'saidas' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /pl-seta|pl-setas/g), nPl(t, /class="pl q\d" data-filtro-predio="/g)], ['sPlanta', 0, todos.length]);
+    await t.toque({ rel: 'caminho' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /<g class="q\d/g), nPl(t, /data-filtro-predio="/g), t.el('cPlanta').filhos.length, t.el('sPlanta').filhos.length], ['cPlanta', 3, 0, 1, 0]);
+    /* com o 🚶 aberto, ler o estoque de novo redesenha os três — e nem o 📦 nem o 🔥 levam o desenho embora */
+    await t.toque({ acao: 'atualizar' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /<g class="q\d/g), t.el('cPlanta').postos, t.el('plantaCaixa').hidden], ['cPlanta', 3, 2, false]);
+    /* NÃO CARREGOU: o desenho sai junto com os números; o Tentar de novo traz de volta */
+    t.respostas.caminho = () => new Error('caiu');
+    await t.toque({ acao: 'c-atualizar' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('cModo').innerHTML, t.el('cLegenda').hidden, t.el('cNumeros').innerHTML, t.doS('plPinta')], [true, '', true, '', null]);
+    t.respostas.caminho = (u) => caminhoDe(u);
+    await t.toque({ acao: 'c-atualizar' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.plCasa(), nPl(t, /<g class="q\d/g)], [false, 'cPlanta', 3]);
+  }
+  { /* lembrado "ruas": o 🚶 abre no quadro; ninguém separou: o desenho sem seta e a legenda dizendo; a rua das viagens que o desenho não tem: dita */
+    let t = abrir({ mapa: 'ruas', busca: '?r=caminho' }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.plBotoes(), (t.el('cMatriz').innerHTML.match(/data-onde-passagem="/g) || []).length, t.plModo('cModo'), t.el('cLegendaTexto').textContent], [null, '', 3, 'ruas', 'a linha é de onde saiu · a coluna, pra onde foi']);
+    t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, viagens: [], ignoradas: 0 }) }); await folga();
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /pl-seta|pl-setas/g), nPl(t, /class="pl q0" data-onde-rua="/g), t.el('cLegendaTexto').textContent], ['cPlanta', 0, todos.length, 'a seta vai de uma rua pra outra · nenhuma passagem neste período']);
+    t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, ignoradas: 0, viagens: [VIAGENS_30[1], { quem: 'Ana', lista: 'L7', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:05:00.000Z', bipes: 2, unidades: 2, paradas: [['A-01', 1, 1], ['ZZ-01', 1, 1]] }] }) }); await folga();
+    assert.deepStrictEqual([nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [1, 'a seta vai de uma rua pra outra · 1 passagem de rua que não está no desenho: só no quadro e na tabela'], 'A → ZZ não dá pra desenhar: dito');
   }
   /* ═══ D — a ligação de verdade ═══ */
   { process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json'); process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'enderecos.json');
@@ -1081,5 +1146,5 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     V._limpar(); }
 
   _fim = true;
-  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho); a ligação nas três empresas, o menu, a tela de entrar e a versão');
+  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho) e 🚶 o caminho desenhado nela (as setas, o toque, planta | quadro); a ligação nas três empresas, o menu, a tela de entrar e a versão');
 })().catch((er) => { console.error(er); process.exit(1); });

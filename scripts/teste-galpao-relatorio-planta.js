@@ -13,7 +13,11 @@
      E  o que o painel acrescentou e ainda não está no desenho: a fila embaixo
      F  como ver o mapa: planta | ruas
      G  quem pinta: o 🔥 (o mesmo tom, número e título do mapa em fileiras) e o 📦 (o marcado, a rua inteira / em parte)
-     H  a página montada: o fundo uma vez, os retângulos no script */
+     H  a página montada: o fundo uma vez, os retângulos no script
+     I  (13/12, o 🚶 caminho) as SETAS de uma rua pra outra: de beira a beira, a curva pro lado esquerdo, a ponta, a grossura, a ordem,
+        os números que não ficam um em cima do outro; o que não é seta
+     J  quem pinta o 🚶 (relatorio-caminho-galpao › pintaPlanta): as 12 mais feitas, as de uma rua, a escolhida; igual ao quadro; a
+        legenda (o que ficou de fora é dito) */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -269,6 +273,172 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
   assert.deepStrictEqual([(hE.match(/class="pl q0" data-predio="[^"]*" aria-pressed="true"/g) || []).length, (hE.match(/class="pl-rua" data-grupo="[A-Z]:todos" aria-pressed="(true|mixed)"/g) || []).length, hE.startsWith('<div class="pl-camada marca"')], [sel.length, 2, true]);
 }
 
+/* ═══ I — as SETAS de uma rua pra outra (o 🚶 caminho) ═══ */
+{
+  const perto = (a, b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 0.005);
+  /* o lugar do nome da rua: o retângulo do desenho, crescido (do meio) até a letra caber — o mesmo do botão dela */
+  assert.deepStrictEqual(PL.caixaDaRua(['A', 10, 70, 150, 44], 0.279), [10, 70, 150, 44], 'a faixa que já tem lugar fica como o desenho deu');
+  assert.ok(perto(PL.caixaDaRua(['G', 130, 90, 50, 16], 0.279), [130, 80.08, 50, 35.84]) && perto(PL.caixaDaRua(['A', 50, 50, 10, 60], 0.279), [36.36, 50, 37.28, 60]) && perto(PL.caixaDaRua(['G', 130, 90, 50, 16], 1), [130, 90, 50, 16]));
+  /* um desenho de brinquedo, na escala 1 (a letra de 12 px): as ruas A e B a 100 px uma da outra, a C colada na A e a Z em cima da A */
+  const G = { moldura: [0, 0, 200, 120], predios: [['A-01', 0, 40, 10, 10]], ruas: [['A', 0, 0, 20, 20], ['B', 100, 0, 20, 20], ['C', 22, 0, 20, 20], ['Z', 0, 0, 20, 20]] };
+  /* UMA seta, conferida à mão: sai da beira do nome da A (10 + 3 de folga = x 23), chega com a PONTA na beira do da B (x 97); entorta pro lado
+     esquerdo de quem vai (pra cima: 18% dos 74 px = 13,32); a mais feita tem 4,5 px; a ponta mede 2,6 × a grossura; o traço para na base dela;
+     o número fica no meio da curva (60; 3,34), numa caixa de 13,44 × 16 */
+  assert.strictEqual(PL.setasHtml(G, 1, [{ de: 'A', para: 'B', chave: 'A>B', tom: 5, peso: 1, valor: '8', titulo: 'Rua A → Rua B: 8 "vezes"' }], 'data-onde-passagem'),
+    '<svg class="pl-setas" width="200" height="120" viewBox="0 0 200 120" aria-hidden="true"><g class="q5"><path d="M23 10 Q60 -3.32 85.99 6.04" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><polygon points="97,10 84.01,11.54 87.97,0.53" fill="currentColor"/></g></svg>' +
+    '<button type="button" class="pl-seta q5" data-onde-passagem="A&gt;B" aria-pressed="false" aria-label="Rua A → Rua B: 8 &quot;vezes&quot;" title="Rua A → Rua B: 8 &quot;vezes&quot;" style="left:53.28px;top:-4.66px;width:13.44px;height:16px">8</button>');
+  /* a VOLTA entorta pro outro lado (as duas não ficam uma em cima da outra); a escolhida leva a marca e o botão aceso; sem `peso`, a grossura
+     vai pelo tom (2 de 5 → 2,52 px); sem a chave, "de>para"; sem o atributo, data-seta; sem título, as duas ruas */
+  assert.strictEqual(PL.setasHtml(G, 1, [{ de: 'B', para: 'A', tom: 2, valor: '3', marcado: true }]),
+    '<svg class="pl-setas" width="200" height="120" viewBox="0 0 200 120" aria-hidden="true"><g class="q2 marcada"><path d="M97 10 Q60 23.32 29.16 12.22" fill="none" stroke="currentColor" stroke-width="2.52" stroke-linecap="round"/><polygon points="23,10 30.27,9.14 28.06,15.3" fill="currentColor"/></g></svg>' +
+    '<button type="button" class="pl-seta q2" data-seta="B&gt;A" aria-pressed="true" aria-label="Rua B → Rua A" title="Rua B → Rua A" style="left:53.28px;top:8.66px;width:13.44px;height:16px">3</button>');
+  /* as duas ruas coladas (sem lugar entre os nomes): de meio a meio */
+  assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'C', tom: 1, valor: '1' }]).includes('<g class="q1"><path d="M10 10 Q21 6.04 26.35 7.97" fill="none" stroke="currentColor" stroke-width="1.86" stroke-linecap="round"/><polygon points="32,10 25.34,10.79 27.37,5.15" fill="currentColor"/></g>'));
+  /* a seta curtinha e GROSSA: a ponta não passa da metade dela */
+  assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'C', tom: 5, peso: 1, valor: '' }]).includes('<path d="M10 10 Q21 6.04 21.65 6.27" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><polygon points="32,10 19.79,11.45 23.51,1.1"'));
+  /* o "marcado" que não é SIM (1, 'sim') não marca — nem a seta, nem o botão; o número vai escapado */
+  const m1 = PL.setasHtml(G, 1, [{ de: 'A', para: 'B', tom: 5, valor: '<1', marcado: 1 }]);
+  assert.ok(m1.includes('<g class="q5"><path ') && m1.includes('aria-pressed="false" aria-label="Rua A → Rua B" title="Rua A → Rua B" style="left:49.56px;top:-4.66px;width:20.88px;height:16px">&lt;1</button>'));
+  /* a grossura: do peso (0 a 1); o peso que não é peso vale o tom; o tom que não é tom vale o mais fraco */
+  const grossuras = (l) => [...PL.setasHtml(G, 1, l.map((x, i) => Object.assign({ de: 'A', para: 'B', chave: 'k' + i, valor: '' }, x))).matchAll(/class="q(\d)[^"]*"><path [^>]*stroke-width="([\d.]+)"/g)].map((m) => m[1] + ':' + m[2]).sort();
+  assert.deepStrictEqual(grossuras([{ tom: 5, peso: 1 }, { tom: 3, peso: 0.5 }, { tom: 1, peso: 0.1 }]), ['1:1.53', '3:2.85', '5:4.5']);
+  assert.deepStrictEqual(grossuras([{ tom: 4 }, { tom: 4, peso: 0 }, { tom: 4, peso: 2 }, { tom: 4, peso: -1 }, { tom: 4, peso: NaN }, { tom: 4, peso: 'x' }]), ['4:3.84', '4:3.84', '4:3.84', '4:3.84', '4:3.84', '4:3.84']);
+  assert.deepStrictEqual(grossuras([{ tom: 0 }, { tom: 9 }, {}]), ['1:1.86', '1:1.86', '1:1.86']);
+  /* a ORDEM: a mais forte é desenhada por último (fica por cima) — no desenho e nos números; no empate, a que veio primeiro fica por cima */
+  const ordem = (l) => { const h = PL.setasHtml(G, 1, l, 'data-p'); return [[...h.matchAll(/<g class="q(\d)/g)].map((m) => m[1]).join(''), [...h.matchAll(/data-p="([^"]*)"/g)].map((m) => m[1]).join(' ')]; };
+  assert.deepStrictEqual(ordem([{ de: 'A', para: 'B', chave: 'forte', tom: 5, peso: 1, valor: '9' }, { de: 'B', para: 'A', chave: 'fraca', tom: 1, peso: 0.1, valor: '1' }, { de: 'A', para: 'C', chave: 'media', tom: 3, peso: 0.5, valor: '5' }]), ['135', 'fraca media forte']);
+  assert.deepStrictEqual(ordem([{ de: 'A', para: 'B', chave: 'a', tom: 3, peso: 0.5, valor: '5' }, { de: 'B', para: 'A', chave: 'b', tom: 3, peso: 0.5, valor: '5' }])[1], 'b a');
+  assert.deepStrictEqual(ordem([{ de: 'A', para: 'B', chave: 'tom2', tom: 2, peso: 0.5, valor: '' }, { de: 'B', para: 'A', chave: 'tom4', tom: 4, peso: 0.5, valor: '' }])[1], 'tom2 tom4', 'com o mesmo peso, o tom desempata');
+  assert.deepStrictEqual(ordem([{ de: 'A', para: 'B', chave: 'p', tom: 2, peso: 0.9, valor: '' }, { de: 'B', para: 'A', chave: 'q', tom: 4, peso: 0.3, valor: '' }]), ['42', 'q p'], 'quem manda é o peso; o tom só desempata');
+  /* OS NÚMEROS NÃO FICAM UM EM CIMA DO OUTRO: a mais forte (no empate, a 1ª) fica com o meio da curva; a outra procura lugar ao longo dela — 38% e
+     62% ainda encostam no número da 1ª, 27% cai em cima do nome da Rua C: fica nos 73% (x 77,02 → a caixa começa em 70,3) */
+  const dois = PL.setasHtml(G, 1, [{ de: 'A', para: 'B', chave: 'x', tom: 5, peso: 1, valor: '8' }, { de: 'A', para: 'B', chave: 'y', tom: 5, peso: 1, valor: '8' }], 'data-p');
+  assert.ok(dois.includes('data-p="x" aria-pressed="false" aria-label="Rua A → Rua B" title="Rua A → Rua B" style="left:53.28px;top:-4.66px;width:13.44px;height:16px">8</button>') &&
+    dois.includes('data-p="y" aria-pressed="false" aria-label="Rua A → Rua B" title="Rua A → Rua B" style="left:70.3px;top:-3.25px;width:13.44px;height:16px">8</button>'));
+  /* sem lugar livre nenhum (a seta curtinha entre dois nomes de rua): o número fica no meio mesmo */
+  assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'C', tom: 1, valor: '1' }]).includes('style="left:14.28px;top:0.02px;width:13.44px;height:16px">1</button>'));
+  /* o número mais comprido tem a caixa mais larga (a largura das letras × a letra + 6 de folga) */
+  assert.ok(PL.setasHtml(G, 1, [{ de: 'A', para: 'B', tom: 5, valor: '1,2k' }]).includes('width:32.16px;height:16px">1,2k</button>') && PL.setasHtml(G, 1, [{ de: 'A', para: 'B', tom: 5 }]).includes('width:6px;height:16px"></button>'));
+  /* no mapinha (a escala 0,279) tudo que é da TELA vai dividido por ela: a grossura (4,5 px → 16,13), a caixa do número (a letra de 8 px) */
+  const mini = PL.setasHtml(G, 0.279, [{ de: 'A', para: 'B', tom: 5, peso: 1, valor: '8' }]);
+  assert.ok(mini.includes('stroke-width="16.13"') && mini.includes('width:39.28px;height:43.01px">8</button>'));
+  /* …e a folga de 3 px entre a seta e o nome da rua (3 px da tela = 10,75 do desenho: a seta sai em x 39,39, depois do nome crescido) */
+  assert.ok(mini.includes('<path d="M39.39 10 Q60 2.58 61.22 3.02"') && mini.includes('<polygon points="80.61,10 '));
+  /* na escala 0,5 a seta FINA: sai a 6 do nome da rua (x 26,4) e a ponta tem o mínimo de 6 px da tela (12 do desenho) */
+  assert.ok(PL.setasHtml(G, 0.5, [{ de: 'A', para: 'B', tom: 1, valor: '3' }]).includes('<path d="M26.4 10 Q60 -2.1 82.31 5.94" fill="none" stroke="currentColor" stroke-width="3.72" stroke-linecap="round"/><polygon points="93.6,10 80.28,11.58 84.34,0.29"'));
+  /* OUTRO desenho de brinquedo (a moldura começa em 10, 20 — o <svg> vai até o fim dela): a X a 26 px da A (as duas folgas dão EXATAMENTE a
+     distância: de meio a meio), a V embaixo da A, a W na diagonal e a L longe; a S e a T ficam na MESMA direção do número da seta A → L, mas bem
+     abaixo e bem acima dele (não estão em cima: o número não sai do lugar por causa delas) */
+  const G2 = { moldura: [10, 20, 400, 160], predios: [], ruas: [['A', 0, 0, 20, 20], ['X', 26, 0, 20, 20], ['V', 0, 100, 20, 20], ['W', 100, 100, 20, 20], ['L', 300, 0, 20, 20], ['S', 150, 100, 20, 20], ['T', 150, -80, 20, 20]] };
+  const s2 = (de, para) => PL.setasHtml(G2, 1, [{ de, para, tom: 5, peso: 1, valor: '8' }]);
+  assert.ok(s2('A', 'X').startsWith('<svg class="pl-setas" width="410" height="180" viewBox="0 0 410 180" aria-hidden="true"><g class="q5"><path d="M10 10 Q23 5.32 24.99 6.04"') && s2('A', 'X').includes('<polygon points="36,10 '));
+  /* pra BAIXO, o lado esquerdo de quem vai é o da direita do desenho (x 23,32); na DIAGONAL, a seta sai e chega no canto do nome da rua */
+  assert.ok(s2('A', 'V').includes('<path d="M10 23 Q23.32 60 13.96 85.99" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><polygon points="10,97 8.46,84.01 19.47,87.97"'));
+  assert.ok(s2('A', 'W').includes('<path d="M22.12 22.12 Q73.64 46.36 92.9 87.29" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><polygon points="97.88,97.88 87.6,89.78 98.19,84.8"') &&
+    s2('A', 'W').includes('style="left:60.1px;top:45.18px;width:13.44px;height:16px">8</button>'));
+  /* na seta COMPRIDA o 2º número cabe logo ao lado do meio (nos 38%, antes de tentar os 62%) */
+  const longe = PL.setasHtml(G2, 1, [{ de: 'A', para: 'L', chave: 'x', tom: 5, peso: 1, valor: '8' }, { de: 'A', para: 'L', chave: 'y', tom: 5, peso: 1, valor: '8' }], 'data-p');
+  assert.ok(longe.includes('data-p="x" aria-pressed="false" aria-label="Rua A → Rua L" title="Rua A → Rua L" style="left:153.28px;top:-22.66px;') && longe.includes('data-p="y" aria-pressed="false" aria-label="Rua A → Rua L" title="Rua A → Rua L" style="left:120.4px;top:-21.24px;'));
+  /* o que NÃO é seta: a rua que o desenho não tem, a rua pra ela mesma, as duas ruas no mesmo lugar (A e Z), o que não é lista */
+  assert.deepStrictEqual([PL.setasHtml(G, 1, [{ de: 'A', para: 'Q', tom: 5 }, { de: 'Q', para: 'A', tom: 5 }, { de: 'A', para: 'A', tom: 5 }, { de: 'A', para: 'Z', tom: 5 }, null]), PL.setasHtml(G, 1, []), PL.setasHtml(G, 1, null), PL.setasHtml(G, 1, 'A>B'),
+    PL.setasHtml(null, 1, [{ de: 'A', para: 'B' }]), PL.setasHtml(G, 0, [{ de: 'A', para: 'B' }]), PL.setasHtml(G, NaN, [{ de: 'A', para: 'B' }]), PL.setasHtml(G, -1, [{ de: 'A', para: 'B', tom: 5 }])], ['', '', '', '', '', '', '', '']);
+  assert.strictEqual((PL.setasHtml(G, 1, [{ de: 'A', para: 'Q', tom: 5 }, { de: 'A', para: 'B', tom: 5, valor: '2' }]).match(/<g /g) || []).length, 1, 'a que não dá pra desenhar não leva as outras junto');
+  /* OS BOTÕES do desenho com as setas: elas entram por último (por cima dos prédios); sem `setas`, nada muda; o prédio pode ter o toque da RUA dele */
+  const pinta = { atributoPredio: 'data-onde-rua', valorPredio: (c) => c.split('-')[0], atributoRua: 'data-onde-rua', atributoSeta: 'data-onde-passagem', predio: (c) => ({ titulo: c }), rua: (r) => ({ titulo: r }) };
+  const sem = PL.botoesHtml(G, 1, pinta), com = PL.botoesHtml(G, 1, Object.assign({ setas: [{ de: 'A', para: 'B', chave: 'A>B', tom: 5, peso: 1, valor: '8' }] }, pinta));
+  assert.ok(sem.includes('<button type="button" class="pl q0" data-onde-rua="A" aria-pressed="false" aria-label="A-01" title="A-01"') && !/pl-setas|pl-seta/.test(sem));
+  assert.strictEqual(com, sem.slice(0, -'</div>'.length) + PL.setasHtml(G, 1, [{ de: 'A', para: 'B', chave: 'A>B', tom: 5, peso: 1, valor: '8' }], 'data-onde-passagem') + '</div>');
+  assert.strictEqual(PL.botoesHtml(G, 1, Object.assign({ setas: 'x' }, pinta)), sem);
+  assert.ok(PL.botoesHtml(G, 1, { predio: (c) => ({}), rua: () => null }).includes('class="pl q0" data-predio="A-01"'), 'sem o valorPredio, o código do prédio');
+  /* as ruas que o desenho tem */
+  assert.deepStrictEqual([PL.ruasDoDesenho(G), PL.ruasDoDesenho(geo).slice().sort().join(''), PL.ruasDoDesenho(null), PL.ruasDoDesenho({})], [['A', 'B', 'C', 'Z'], 'ABCDEFGHJKLMN', [], []]);
+  /* "planta | quadro": no 🚶 o outro mapa é o quadro das passagens (a escolha lembrada é a mesma: data-mapa="ruas") */
+  assert.strictEqual(PL.modosHtml('ruas', PL.QUADRO), '<button type="button" data-mapa="planta" aria-pressed="false" title="O galpão desenhado como na planta">🗺️ planta</button><button type="button" data-mapa="ruas" aria-pressed="true" title="O quadro das passagens: a linha é de onde saiu, a coluna pra onde foi">▦ quadro</button>');
+  assert.ok(PL.modosHtml('planta', PL.QUADRO).includes('data-mapa="planta" aria-pressed="true"') && PL.modosHtml('planta', ['x']) === PL.modosHtml('planta') && PL.modosHtml('planta', 'quadro') === PL.modosHtml('planta') && PL.modosHtml('planta', null) === PL.modosHtml('planta'));
+}
+
+/* ═══ J — quem pinta o 🚶: as setas, as ruas, os prédios e a legenda ═══ */
+{
+  const CAM = require('../lib/checkout/painel/relatorio-caminho-galpao');
+  const V = (quem, paradas) => ({ quem, lista: 'L', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:10:00.000Z', bipes: paradas.length, unidades: paradas.length, paradas: paradas.map((p) => [p, 1, 1]) });
+  /* A → B 4 vezes, B → A 1, B → D 1 (a Ana e o Beto) */
+  const resp = { ok: true, dias: 30, pausa_min: 30, ignoradas: 0, viagens: [V('Ana', ['A-01', 'B-03', 'A-05']), V('Ana', ['A-01', 'B-01']), V('Beto', ['A-01', 'B-01', 'D-03']), V('Beto', ['A-02', 'B-02'])] };
+  const todasAsRuas = ruas.map((r) => r.rua);
+  const rel = CAM.montar(ruas, resp, {}), p = CAM.pintaPlanta(ruas, rel, todasAsRuas);
+  assert.deepStrictEqual([rel.matriz, rel.max], [{ 'A>B': 4, 'B>A': 1, 'B>D': 1 }, 4]);
+  assert.deepStrictEqual([p.classe, p.atributoPredio, p.atributoRua, p.atributoSeta, p.valorPredio('A-01'), p.valorPredio('JJ-12'), p.numeroSozinho, p.valorRua], ['caminho', 'data-onde-rua', 'data-onde-rua', 'data-onde-passagem', 'A', 'JJ', undefined, undefined], 'o toque no prédio é o toque na RUA dele');
+  assert.deepStrictEqual(p.setas, [
+    { de: 'A', para: 'B', chave: 'A>B', tom: 5, peso: 1, valor: '4', titulo: 'Rua A → Rua B: 4 vezes', marcado: false },
+    { de: 'B', para: 'A', chave: 'B>A', tom: 3, peso: 0.25, valor: '1', titulo: 'Rua B → Rua A: 1 vez', marcado: false },
+    { de: 'B', para: 'D', chave: 'B>D', tom: 3, peso: 0.25, valor: '1', titulo: 'Rua B → Rua D: 1 vez', marcado: false }], 'as passagens da mais feita pra menos; no empate, na ordem das ruas da planta');
+  assert.deepStrictEqual([p.resumo, CAM.legendaPlanta(p)], [{ desenhadas: 3, feitas: 3, foraDoDesenho: 0, rua: '' }, 'a seta vai de uma rua pra outra'], 'todas desenhadas: a legenda só diz o que a seta é');
+  /* o mesmo número, tom e título das casas do QUADRO (e o título da rua, o da letra dele) */
+  const quadro = CAM.matrizHtml(rel);
+  for (const s of p.setas) assert.ok(quadro.includes('class="cl-p q' + s.tom + '" data-onde-passagem="' + REL.esc(s.chave) + '" aria-pressed="false" title="' + REL.esc(s.titulo) + '">' + s.valor + '</button>'), s.chave + ' igual ao quadro');
+  assert.deepStrictEqual([p.rua('A'), p.rua('Z'), p.predio('A-01'), p.predio('QQ-99'), p.predio('A-99')], [{ titulo: 'Rua A: as viagens que passaram nela', marcado: false }, null, { tom: 0, valor: '', titulo: 'A-01 — Rua A: as viagens que passaram nela', marcado: false }, null, null]);
+  assert.ok(quadro.includes('data-onde-rua="A" aria-pressed="false" title="Rua A: as viagens que passaram nela"'));
+  /* uma RUA escolhida: só as setas dela (as que chegam e as que saem), a letra e os prédios dela acesos */
+  const pd = CAM.pintaPlanta(ruas, CAM.montar(ruas, resp, { onde: { rua: 'D' } }), todasAsRuas), pa = CAM.pintaPlanta(ruas, CAM.montar(ruas, resp, { onde: { rua: 'A' } }), todasAsRuas);
+  assert.deepStrictEqual([pd.setas.map((s) => s.chave), pd.rua('D').marcado, pd.rua('A').marcado, pd.predio('D-01').marcado, pd.predio('A-01').marcado, pd.resumo, CAM.legendaPlanta(pd)],
+    [['B>D'], true, false, true, false, { desenhadas: 1, feitas: 3, foraDoDesenho: 0, rua: 'D' }, 'a seta vai de uma rua pra outra · aqui: a passagem da Rua D']);
+  assert.deepStrictEqual([pa.setas.map((s) => s.chave), CAM.legendaPlanta(pa)], [['A>B', 'B>A'], 'a seta vai de uma rua pra outra · aqui: as 2 passagens da Rua A (chegando e saindo)']);
+  const pc = CAM.pintaPlanta(ruas, CAM.montar(ruas, resp, { onde: { rua: 'C' } }), todasAsRuas);
+  assert.deepStrictEqual([pc.setas, CAM.legendaPlanta(pc)], [[], 'a seta vai de uma rua pra outra · a Rua C não tem passagem neste período']);
+  /* uma PASSAGEM escolhida: marcada; o desenho continua com as outras */
+  const pp = CAM.pintaPlanta(ruas, CAM.montar(ruas, resp, { onde: { passagem: 'B>D' } }), todasAsRuas);
+  assert.deepStrictEqual([pp.setas.map((s) => s.chave + (s.marcado ? '*' : '')), pp.rua('B').marcado, pp.predio('B-01').marcado, pp.resumo.rua], [['A>B', 'B>A', 'B>D*'], false, false, '']);
+  /* a passagem escolhida de uma rua que o DESENHO NÃO TEM continua sem seta (não dá pra desenhar) */
+  const semDp = CAM.pintaPlanta(ruas, CAM.montar(ruas, resp, { onde: { passagem: 'B>D' } }), todasAsRuas.filter((r) => r !== 'D'));
+  assert.deepStrictEqual([semDp.setas.map((s) => s.chave), semDp.resumo], [['A>B', 'B>A'], { desenhadas: 2, feitas: 3, foraDoDesenho: 1, rua: '' }]);
+  /* A ORDEM das setas: da mais feita pra menos (não a das ruas, nem a em que apareceram); no empate, a rua de onde sai e depois a pra onde vai,
+     na ordem da planta — aqui elas apareceram ao contrário: C>A, B>D, B>A e, 3 vezes, D>A */
+  const resp2 = { ok: true, viagens: [V('Ana', ['C-01', 'A-01']), V('Ana', ['B-01', 'D-01']), V('Ana', ['B-01', 'A-01']), V('Ana', ['D-01', 'A-01']), V('Ana', ['D-01', 'A-01']), V('Ana', ['D-01', 'A-01'])] };
+  assert.deepStrictEqual(CAM.pintaPlanta(ruas, CAM.montar(ruas, resp2, {}), todasAsRuas).setas.map((s) => s.chave + '=' + s.valor), ['D>A=3', 'B>A=1', 'B>D=1', 'C>A=1']);
+  /* o número curto na seta, o inteiro no título; o peso é a parte que ela é da mais feita */
+  const mil = []; for (let i = 0; i < 1200; i++) mil.push(V('Ana', ['A-01', 'B-01']));
+  assert.deepStrictEqual(CAM.pintaPlanta(ruas, CAM.montar(ruas, { ok: true, viagens: mil.concat([V('Ana', ['B-01', 'A-01'])]) }, {}), todasAsRuas).setas.map((s) => [s.chave, s.valor, s.titulo, s.tom, Math.round(s.peso * 10000)]),
+    [['A>B', '1,2k', 'Rua A → Rua B: 1.200 vezes', 5, 10000], ['B>A', '1', 'Rua B → Rua A: 1 vez', 1, 8]]);
+  /* uma PESSOA: as setas são as dela (o tom e o peso pela mais feita DELA) */
+  const pb = CAM.pintaPlanta(ruas, CAM.montar(ruas, resp, { quem: 'Beto' }), todasAsRuas);
+  assert.deepStrictEqual(pb.setas.map((s) => [s.chave, s.valor, s.tom, s.peso]), [['A>B', '2', 5, 1], ['B>D', '1', 4, 0.5]]);
+  /* a rua que NÃO ESTÁ NO DESENHO: a seta dela não dá pra desenhar — fica de fora, contada e DITA */
+  const semD = CAM.pintaPlanta(ruas, rel, todasAsRuas.filter((r) => r !== 'D'));
+  assert.deepStrictEqual([semD.setas.map((s) => s.chave), semD.resumo, CAM.legendaPlanta(semD)], [['A>B', 'B>A'], { desenhadas: 2, feitas: 3, foraDoDesenho: 1, rua: '' }, 'a seta vai de uma rua pra outra · 1 passagem de rua que não está no desenho: só no quadro e na tabela']);
+  assert.deepStrictEqual([CAM.pintaPlanta(ruas, rel, []).setas, CAM.pintaPlanta(ruas, rel).resumo, CAM.legendaPlanta(CAM.pintaPlanta(ruas, rel, null))], [[], { desenhadas: 0, feitas: 3, foraDoDesenho: 3, rua: '' }, 'a seta vai de uma rua pra outra · 3 passagens de rua que não está no desenho: só no quadro e na tabela']);
+  /* MUITAS passagens: só as 12 mais feitas (todas juntas viram um novelo) — e a legenda diz de quantas; a escolhida entra sempre, mesmo fora das 12 */
+  assert.strictEqual(CAM.MAX_SETAS, 12);
+  const letras = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], muitas = [];
+  let n = 0; for (const de of letras.slice(0, 4)) for (const para of letras.slice(4)) { n++; for (let i = 0; i < 20 - n; i++) muitas.push(V('Ana', [de + '-01', para + '-01'])); }   /* 16 passagens: A>E 19 vezes … D>H 4 */
+  const rm = CAM.montar(ruas, { ok: true, viagens: muitas }, {}), pm = CAM.pintaPlanta(ruas, rm, todasAsRuas);
+  assert.deepStrictEqual([pm.setas.length, pm.setas[0].chave + '=' + pm.setas[0].valor, pm.setas[11].chave + '=' + pm.setas[11].valor, pm.resumo, CAM.legendaPlanta(pm)],
+    [12, 'A>E=19', 'C>H=8', { desenhadas: 12, feitas: 16, foraDoDesenho: 0, rua: '' }, 'a seta vai de uma rua pra outra · aqui: as 12 mais feitas, de 16 — toque numa rua pra ver todas as dela']);
+  /* …as 12 MAIS FEITAS de verdade: com as vezes subindo na ordem das ruas (A>E 1 vez … D>H 16), ficam de fora as 4 da rua A */
+  const sobe = []; let n2 = 0; for (const de of letras.slice(0, 4)) for (const para of letras.slice(4)) { n2++; for (let i = 0; i < n2; i++) sobe.push(V('Ana', [de + '-01', para + '-01'])); }
+  const ps = CAM.pintaPlanta(ruas, CAM.montar(ruas, { ok: true, viagens: sobe }, {}), todasAsRuas);
+  assert.deepStrictEqual([ps.setas.length, ps.setas[0].chave + '=' + ps.setas[0].valor, ps.setas[11].chave + '=' + ps.setas[11].valor, ps.setas.some((s) => s.de === 'A')], [12, 'D>H=16', 'B>E=5', false]);
+  const pe = CAM.pintaPlanta(ruas, CAM.montar(ruas, { ok: true, viagens: muitas }, { onde: { passagem: 'D>H' } }), todasAsRuas);
+  assert.deepStrictEqual([pe.setas.length, pe.setas[12].chave, pe.setas[12].marcado, pe.setas.filter((s) => s.marcado).length, pe.resumo.desenhadas], [13, 'D>H', true, 1, 13]);
+  const pq = CAM.pintaPlanta(ruas, CAM.montar(ruas, { ok: true, viagens: muitas }, { onde: { passagem: 'A>E' } }), todasAsRuas);
+  assert.deepStrictEqual([pq.setas.length, pq.setas[0].marcado], [12, true], 'a escolhida que já está entre as 12 não entra de novo');
+  const ph = CAM.pintaPlanta(ruas, CAM.montar(ruas, { ok: true, viagens: muitas }, { onde: { rua: 'H' } }), todasAsRuas);
+  assert.deepStrictEqual([ph.setas.map((s) => s.chave), CAM.legendaPlanta(ph)], [['A>H', 'B>H', 'C>H', 'D>H'], 'a seta vai de uma rua pra outra · aqui: as 4 passagens da Rua H (chegando e saindo)'], 'a rua escolhida mostra TODAS as dela (as fracas também)');
+  /* as 12 do desenho com 2 ruas fora dele: as 12 saem do que DÁ pra desenhar, e a legenda diz as duas coisas */
+  const pf = CAM.pintaPlanta(ruas, rm, todasAsRuas.filter((r) => r !== 'H'));
+  assert.deepStrictEqual([pf.setas.length, pf.resumo, CAM.legendaPlanta(pf)], [12, { desenhadas: 12, feitas: 16, foraDoDesenho: 4, rua: '' }, 'a seta vai de uma rua pra outra · 4 passagens de rua que não está no desenho: só no quadro e na tabela']);
+  const pg = CAM.pintaPlanta(ruas, rm, todasAsRuas.filter((r) => r !== 'D'));
+  assert.strictEqual(CAM.legendaPlanta(pg), 'a seta vai de uma rua pra outra · 4 passagens de rua que não está no desenho: só no quadro e na tabela');
+  const pk = CAM.pintaPlanta(ruas, rm, todasAsRuas.filter((r) => r !== 'G' && r !== 'H'));
+  assert.deepStrictEqual([pk.setas.length, pk.resumo.foraDoDesenho, CAM.legendaPlanta(pk)], [8, 8, 'a seta vai de uma rua pra outra · 8 passagens de rua que não está no desenho: só no quadro e na tabela']);
+  /* ninguém separou; sem relatório */
+  const vazio = CAM.pintaPlanta(ruas, CAM.montar(ruas, { ok: true, viagens: [] }, {}), todasAsRuas);
+  assert.deepStrictEqual([vazio.setas, CAM.legendaPlanta(vazio), CAM.pintaPlanta(ruas, null, todasAsRuas), CAM.legendaPlanta(null), CAM.legendaPlanta({}), CAM.LEGENDA_QUADRO], [[], 'a seta vai de uma rua pra outra · nenhuma passagem neste período', null, '', '', 'a linha é de onde saiu · a coluna, pra onde foi']);
+  /* pintando o desenho de verdade: os prédios sem tom com o toque da rua, as 13 ruas, as 3 setas com o número delas */
+  const h = PL.botoesHtml(geo, 0.36, pp);
+  assert.deepStrictEqual([(h.match(/class="pl q0" data-onde-rua="[A-Z]"/g) || []).length, (h.match(/class="pl-rua" data-onde-rua="/g) || []).length, (h.match(/<g class="q\d/g) || []).length, (h.match(/class="pl-seta q\d" data-onde-passagem="/g) || []).length, h.startsWith('<div class="pl-camada caminho"')], [133, 13, 3, 3, true]);
+  assert.ok(h.includes('<g class="q3 marcada">') && h.includes('class="pl-seta q3" data-onde-passagem="B&gt;D" aria-pressed="true" aria-label="Rua B → Rua D: 1 vez"') && /class="pl-seta q5" data-onde-passagem="A&gt;B"[^>]*>4<\/button>/.test(h));
+  assert.ok(h.includes('<svg class="pl-setas" width="1194" height="1075" viewBox="0 0 1194 1075" aria-hidden="true">'), 'o <svg> das setas cobre o desenho até o fim da moldura (48 + 1146 por 128 + 947)');
+}
+
 /* ═══ H — a página montada ═══ */
 {
   const marca = require(path.join(__dirname, '..', 'girassol-backup-offline', 'painel-marca.js'));
@@ -282,4 +452,4 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
 }
 
 _fim = true;
-console.log('ok — 📊 Relatórios do WMS · o mapa na planta do galpão: o desenho de verdade lido (133 prédios e 13 ruas, dentro da moldura, nenhum em cima do outro) e o que não dá pra ler estoura; o fundo sem os botões; a escala (a largura, o teto de altura, o zoom); a letra no tamanho da tela e o que cabe escrito (o valor nunca cortado); os botões (o tom, o marcado, o riscado, a rua com lugar pra letra); o que está fora do desenho; planta | ruas; o 🔥 e o 📦 pintando igual às fileiras; a página montada');
+console.log('ok — 📊 Relatórios do WMS · o mapa na planta do galpão: o desenho de verdade lido (133 prédios e 13 ruas, dentro da moldura, nenhum em cima do outro) e o que não dá pra ler estoura; o fundo sem os botões; a escala (a largura, o teto de altura, o zoom); a letra no tamanho da tela e o que cabe escrito (o valor nunca cortado); os botões (o tom, o marcado, o riscado, a rua com lugar pra letra); o que está fora do desenho; planta | ruas; o 🔥 e o 📦 pintando igual às fileiras; a página montada; as setas do 🚶 caminho (a geometria conferida à mão, os números sem se cobrir) e quem pinta elas (as 12 mais feitas, as de uma rua, o que ficou de fora dito)');

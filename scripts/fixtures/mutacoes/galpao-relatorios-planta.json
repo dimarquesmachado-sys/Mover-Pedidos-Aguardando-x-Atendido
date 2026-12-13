@@ -1,6 +1,6 @@
 {
- "origem": "13/12 — 📊 Relatórios do WMS: o mapa na planta do galpão (o dono, com o print do mapa de calor em fileiras: \"Aqui me da um mapinha igual da planta pra ficar.facil tb d entender.\")",
- "_nota": "as peças puras (lib/checkout/painel/relatorio-planta-galpao, o `pintaPlanta` do 🔥 e do 📦 e a página montada) rodam com scripts/teste-galpao-relatorio-planta.js; a tela rodando (o desenho que vai pra dentro do relatório aberto, o toque, o tamanho, o zoom, a pinça, planta | ruas), com scripts/teste-galpao-relatorios-tela.js",
+ "origem": "13/12 — 📊 Relatórios do WMS: o mapa na planta do galpão (o dono, com o print do mapa de calor em fileiras: \"Aqui me da um mapinha igual da planta pra ficar.facil tb d entender.\") — e o 🚶 caminho do estoquista desenhado nela (as setas de uma rua pra outra)",
+ "_nota": "as peças puras (lib/checkout/painel/relatorio-planta-galpao, o `pintaPlanta` do 🔥, do 📦 e do 🚶 e a página montada) rodam com scripts/teste-galpao-relatorio-planta.js; a tela rodando (o desenho que vai pra dentro do relatório aberto, o toque, o tamanho, o zoom, a pinça, planta | ruas), com scripts/teste-galpao-relatorios-tela.js",
  "testes": [
   "scripts/teste-galpao-relatorio-planta.js"
  ],
@@ -350,8 +350,8 @@
   {
    "nome": "b3 o prédio \"meio marcado\" sai marcado",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "aP + '=\"' + esc(cod) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label",
-   "para": "aP + '=\"' + esc(cod) + '\" aria-pressed=\"' + Boolean(d.marcado) + '\" aria-label"
+   "de": ": cod) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label",
+   "para": ": cod) + '\" aria-pressed=\"' + Boolean(d.marcado) + '\" aria-label"
   },
   {
    "nome": "b4 o tom abaixo de 1 vira classe",
@@ -404,32 +404,32 @@
   {
    "nome": "b12 a faixa baixa da rua não cresce (a letra não cabe)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "var w = Math.max(r[3], wMin), a = Math.max(r[4], hMin), t =",
-   "para": "var w = Math.max(r[3], wMin), a = r[4], t ="
+   "de": ", a = Math.max(r[4], (fs + 2) / k);",
+   "para": ", a = r[4];"
   },
   {
    "nome": "b13 a faixa estreita da rua não cresce pros lados",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "var w = Math.max(r[3], wMin), a = Math.max(r[4], hMin), t =",
-   "para": "var w = r[3], a = Math.max(r[4], hMin), t ="
+   "de": "w = Math.max(r[3], (fs * 0.8 + 4) / k), a =",
+   "para": "w = r[3], a ="
   },
   {
    "nome": "b14 a rua que cresceu sai do lugar (pra baixo)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "caixa(r[1] - (w - r[3]) / 2, r[2] - (a - r[4]) / 2, w, a)",
-   "para": "caixa(r[1] - (w - r[3]) / 2, r[2], w, a)"
+   "de": "return [r[1] - (w - r[3]) / 2, r[2] - (a - r[4]) / 2, w, a];",
+   "para": "return [r[1] - (w - r[3]) / 2, r[2], w, a];"
   },
   {
    "nome": "b15 a rua que cresceu sai do lugar (pro lado)",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "caixa(r[1] - (w - r[3]) / 2, r[2] - (a - r[4]) / 2, w, a)",
-   "para": "caixa(r[1], r[2] - (a - r[4]) / 2, w, a)"
+   "de": "return [r[1] - (w - r[3]) / 2, r[2] - (a - r[4]) / 2, w, a];",
+   "para": "return [r[1], r[2] - (a - r[4]) / 2, w, a];"
   },
   {
    "nome": "b16 o lugar da letra da rua sem contar a escala",
    "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
-   "de": "var wMin = (fs * 0.8 + 4) / k, hMin = (fs + 2) / k;",
-   "para": "var wMin = (fs * 0.8 + 4), hMin = (fs + 2);"
+   "de": "w = Math.max(r[3], (fs * 0.8 + 4) / k), a = Math.max(r[4], (fs + 2) / k);",
+   "para": "w = Math.max(r[3], (fs * 0.8 + 4)), a = Math.max(r[4], (fs + 2));"
   },
   {
    "nome": "b17 a rua \"em parte\" sai como solta",
@@ -1108,8 +1108,8 @@
   {
    "nome": "h43 \"planta | ruas\" não redesenha o 📦",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); return; }",
-   "para": "catch (e) { /* segue sem lembrar */ } desenharSaidas(); return; }",
+   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); return; }",
+   "para": "catch (e) { /* segue sem lembrar */ } desenharSaidas(); desenharCaminho(); return; }",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1117,8 +1117,8 @@
   {
    "nome": "h44 \"planta | ruas\" não redesenha o 🔥",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); return; }",
-   "para": "catch (e) { /* segue sem lembrar */ } desenhar(); return; }",
+   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); return; }",
+   "para": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharCaminho(); return; }",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1164,6 +1164,879 @@
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
    "de": "  if (!plPinta) return null;",
    "para": "  if (false) return null;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "v1 o prédio do 🚶 sem o toque da rua dele (o valorPredio não vale)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "esc(typeof o.valorPredio === 'function' ? o.valorPredio(cod) : cod) + '\" aria-pressed",
+   "para": "esc(cod) + '\" aria-pressed"
+  },
+  {
+   "nome": "v2 os botões do desenho sem as setas",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return h + (Array.isArray(o.setas) ? setasHtml(geo, k, o.setas, o.atributoSeta) : '') + '</div>';",
+   "para": "return h + '</div>';"
+  },
+  {
+   "nome": "v3 as setas sem o toque que o relatório pediu",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "setasHtml(geo, k, o.setas, o.atributoSeta) : ''",
+   "para": "setasHtml(geo, k, o.setas) : ''"
+  },
+  {
+   "nome": "t1 as setas sem o desenho estouram",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!geo || !(k > 0) || !Array.isArray(setas)) return '';",
+   "para": "if (!(k > 0) || !Array.isArray(setas)) return '';"
+  },
+  {
+   "nome": "t2 as setas sem a escala saem (divididas por zero)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!geo || !(k > 0) || !Array.isArray(setas)) return '';",
+   "para": "if (!geo || !Array.isArray(setas)) return '';"
+  },
+  {
+   "nome": "t3 o que não é lista de setas estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!geo || !(k > 0) || !Array.isArray(setas)) return '';",
+   "para": "if (!geo || !(k > 0)) return '';"
+  },
+  {
+   "nome": "t4 o número da seta sem dizer o atributo sai com o do 🚶",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "at = atributo || 'data-seta', ocupado",
+   "para": "at = atributo || 'data-onde-passagem', ocupado"
+  },
+  {
+   "nome": "t5 o número da seta pode cair em cima do nome de uma rua",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "c[2] / 2, c[3] / 2]; ocupado.push(c); });",
+   "para": "c[2] / 2, c[3] / 2]; });"
+  },
+  {
+   "nome": "t6 o meio do nome da rua sem contar onde ele começa (x)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "meio[r[0]] = [c[0] + c[2] / 2, c[1] + c[3] / 2, c[2] / 2, c[3] / 2];",
+   "para": "meio[r[0]] = [c[2] / 2, c[1] + c[3] / 2, c[2] / 2, c[3] / 2];"
+  },
+  {
+   "nome": "t7 o meio do nome da rua sem contar onde ele começa (y)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "meio[r[0]] = [c[0] + c[2] / 2, c[1] + c[3] / 2, c[2] / 2, c[3] / 2];",
+   "para": "meio[r[0]] = [c[0] + c[2] / 2, c[3] / 2, c[2] / 2, c[3] / 2];"
+  },
+  {
+   "nome": "t8 o vazio no meio da lista de setas estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return s && meio[s.de] && meio[s.para]; }).map(",
+   "para": "return meio[s.de] && meio[s.para]; }).map("
+  },
+  {
+   "nome": "t9 a seta que sai de uma rua que o desenho não tem estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return s && meio[s.de] && meio[s.para]; }).map(",
+   "para": "return s && meio[s.para]; }).map("
+  },
+  {
+   "nome": "t10 a seta pra uma rua que o desenho não tem estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return s && meio[s.de] && meio[s.para]; }).map(",
+   "para": "return s && meio[s.de]; }).map("
+  },
+  {
+   "nome": "t11 a rua pra ela mesma vira seta (sem tamanho)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (!(d > 0)) return null;   /* (a rua pra ela mesma, ou duas ruas no mesmo lugar: não é seta) */\n",
+   "para": ""
+  },
+  {
+   "nome": "t12 a seta sem tom fica sem cor (q0)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "tom = tomDe(s) || 1, peso =",
+   "para": "tom = tomDe(s), peso ="
+  },
+  {
+   "nome": "t13 o peso zero vale (a seta some de tão fina)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "peso = s.peso > 0 && s.peso <= 1 ? Number(s.peso) : tom / 5,",
+   "para": "peso = s.peso <= 1 ? Number(s.peso) : tom / 5,"
+  },
+  {
+   "nome": "t14 o peso acima de 1 vale (a seta engorda sem limite)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "peso = s.peso > 0 && s.peso <= 1 ? Number(s.peso) : tom / 5,",
+   "para": "peso = s.peso > 0 ? Number(s.peso) : tom / 5,"
+  },
+  {
+   "nome": "t15 sem peso, toda seta é a mais grossa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "? Number(s.peso) : tom / 5, w =",
+   "para": "? Number(s.peso) : 1, w ="
+  },
+  {
+   "nome": "t16 a grossura encolhe com o desenho (some no mapinha)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "w = (SETA_FINA + (SETA_GROSSA - SETA_FINA) * peso) / k;",
+   "para": "w = (SETA_FINA + (SETA_GROSSA - SETA_FINA) * peso);"
+  },
+  {
+   "nome": "t17 a grossura não muda com o quanto",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "w = (SETA_FINA + (SETA_GROSSA - SETA_FINA) * peso) / k;",
+   "para": "w = (SETA_GROSSA) / k;"
+  },
+  {
+   "nome": "t18 a mais grossa mais grossa do que o combinado",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "SETA_FINA = 1.2, SETA_GROSSA = 4.5,",
+   "para": "SETA_FINA = 1.2, SETA_GROSSA = 6.5,"
+  },
+  {
+   "nome": "t19 a mais fina mais fina do que o combinado",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "SETA_FINA = 1.2, SETA_GROSSA = 4.5,",
+   "para": "SETA_FINA = 0.6, SETA_GROSSA = 4.5,"
+  },
+  {
+   "nome": "t20 a seta sai de dentro do nome da rua (sem a folga)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var sai = beira(a, ux, uy) + SETA_FOLGA / k, chega =",
+   "para": "var sai = beira(a, ux, uy), chega ="
+  },
+  {
+   "nome": "t21 a ponta entra no nome da rua (sem a folga)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "chega = beira(b, ux, uy) + SETA_FOLGA / k;",
+   "para": "chega = beira(b, ux, uy);"
+  },
+  {
+   "nome": "t22 a folga da saída encolhe com o desenho",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var sai = beira(a, ux, uy) + SETA_FOLGA / k, chega =",
+   "para": "var sai = beira(a, ux, uy) + SETA_FOLGA, chega ="
+  },
+  {
+   "nome": "t23 a folga da chegada encolhe com o desenho",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "chega = beira(b, ux, uy) + SETA_FOLGA / k;",
+   "para": "chega = beira(b, ux, uy) + SETA_FOLGA;"
+  },
+  {
+   "nome": "t24 a seta sai do MEIO do nome da rua",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var sai = beira(a, ux, uy) + SETA_FOLGA / k, chega =",
+   "para": "var sai = SETA_FOLGA / k, chega ="
+  },
+  {
+   "nome": "t25 a beira do nome da rua pela largura só (na vertical erra)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return Math.min(ux ? c[2] / Math.abs(ux) : Infinity, uy ? c[3] / Math.abs(uy) : Infinity); }",
+   "para": "return ux ? c[2] / Math.abs(ux) : Infinity; }"
+  },
+  {
+   "nome": "t26 a beira do nome da rua pela altura só (na horizontal erra)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return Math.min(ux ? c[2] / Math.abs(ux) : Infinity, uy ? c[3] / Math.abs(uy) : Infinity); }",
+   "para": "return uy ? c[3] / Math.abs(uy) : Infinity; }"
+  },
+  {
+   "nome": "t27 as duas ruas coladas ganham uma seta ao contrário",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (sai + chega >= d) { sai = 0; chega = 0; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t28 as folgas que dão exatamente a distância: seta sem tamanho",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (sai + chega >= d) { sai = 0; chega = 0; }",
+   "para": "if (sai + chega > d) { sai = 0; chega = 0; }"
+  },
+  {
+   "nome": "t29 a seta entorta pro lado direito (a ida em cima da volta) — y",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "cy = (y1 + y2) / 2 - ux * SETA_CURVA * comp;",
+   "para": "cy = (y1 + y2) / 2 + ux * SETA_CURVA * comp;"
+  },
+  {
+   "nome": "t30 a seta entorta pro lado direito — x",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var cx = (x1 + x2) / 2 + uy * SETA_CURVA * comp,",
+   "para": "var cx = (x1 + x2) / 2 - uy * SETA_CURVA * comp,"
+  },
+  {
+   "nome": "t31 a seta mais torta do que o combinado",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var SETA_CURVA = 0.18,",
+   "para": "var SETA_CURVA = 0.3,"
+  },
+  {
+   "nome": "t32 a seta reta (a ida e a volta uma em cima da outra)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var SETA_CURVA = 0.18,",
+   "para": "var SETA_CURVA = 0,"
+  },
+  {
+   "nome": "t33 a ponta maior que metade da seta curtinha",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "L = Math.min(comp / 2, Math.max(2.6 * w, 6 / k));",
+   "para": "L = Math.max(2.6 * w, 6 / k);"
+  },
+  {
+   "nome": "t34 a ponta da seta fina some (sem o mínimo)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "L = Math.min(comp / 2, Math.max(2.6 * w, 6 / k));",
+   "para": "L = Math.min(comp / 2, 2.6 * w);"
+  },
+  {
+   "nome": "t35 o mínimo da ponta encolhe com o desenho",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "L = Math.min(comp / 2, Math.max(2.6 * w, 6 / k));",
+   "para": "L = Math.min(comp / 2, Math.max(2.6 * w, 6));"
+  },
+  {
+   "nome": "t36 a ponta sem crescer com a grossura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "L = Math.min(comp / 2, Math.max(2.6 * w, 6 / k));",
+   "para": "L = Math.min(comp / 2, 6 / k);"
+  },
+  {
+   "nome": "t37 a ponta na direção da linha reta (torta em relação à curva)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var tx = x2 - cx, ty = y2 - cy, tl =",
+   "para": "var tx = x2 - x1, ty = y2 - y1, tl ="
+  },
+  {
+   "nome": "t38 a ponta mais larga",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "by = y2 - ty * L, hw = L * 0.5;",
+   "para": "by = y2 - ty * L, hw = L * 0.8;"
+  },
+  {
+   "nome": "t39 o traço atravessa a ponta (vai até o fim)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "' Q' + n2(cx) + ' ' + n2(cy) + ' ' + n2(bx) + ' ' + n2(by) + '\" fill=\"none\"",
+   "para": "' Q' + n2(cx) + ' ' + n2(cy) + ' ' + n2(x2) + ' ' + n2(y2) + '\" fill=\"none\""
+  },
+  {
+   "nome": "t40 a seta \"meio marcada\" sai marcada",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "(s.marcado === true ? ' marcada' : '') + '\"><path",
+   "para": "(s.marcado ? ' marcada' : '') + '\"><path"
+  },
+  {
+   "nome": "t41 a seta escolhida sem a marca",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "(s.marcado === true ? ' marcada' : '') + '\"><path",
+   "para": "'\"><path"
+  },
+  {
+   "nome": "t42 o botão da seta \"meio marcada\" sai aceso",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "'\" aria-pressed=\"' + (x.s.marcado === true) + '\" aria-label",
+   "para": "'\" aria-pressed=\"' + Boolean(x.s.marcado) + '\" aria-label"
+  },
+  {
+   "nome": "t43 a ordem das setas sem o peso (só o tom)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return a.peso - b.peso || a.tom - b.tom || b.i - a.i; };",
+   "para": "return a.tom - b.tom || b.i - a.i; };"
+  },
+  {
+   "nome": "t44 a ordem das setas sem o tom no empate",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return a.peso - b.peso || a.tom - b.tom || b.i - a.i; };",
+   "para": "return a.peso - b.peso || b.i - a.i; };"
+  },
+  {
+   "nome": "t45 no empate a 1ª fica por baixo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return a.peso - b.peso || a.tom - b.tom || b.i - a.i; };",
+   "para": "return a.peso - b.peso || a.tom - b.tom || a.i - b.i; };"
+  },
+  {
+   "nome": "t46 a mais fraca escolhe o lugar do número primeiro",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "l.slice().sort(function (a, b) { return porForca(b, a); }).forEach(",
+   "para": "l.slice().sort(function (a, b) { return porForca(a, b); }).forEach("
+  },
+  {
+   "nome": "t47 a mais forte é desenhada por baixo (as setas na ordem em que vieram)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    l.sort(porForca);\n",
+   "para": ""
+  },
+  {
+   "nome": "t48 a caixa do número sem a folga dos lados",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "bw = (largura(v) * fs + 6) / k, bh =",
+   "para": "bw = (largura(v) * fs) / k, bh ="
+  },
+  {
+   "nome": "t49 a caixa do número sem a folga de cima e de baixo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "bh = (fs + 4) / k, p = x.p,",
+   "para": "bh = (fs) / k, p = x.p,"
+  },
+  {
+   "nome": "t50 a caixa do número encolhe com o desenho (largura)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "bw = (largura(v) * fs + 6) / k, bh =",
+   "para": "bw = (largura(v) * fs + 6), bh ="
+  },
+  {
+   "nome": "t51 a caixa do número encolhe com o desenho (altura)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "bh = (fs + 4) / k, p = x.p,",
+   "para": "bh = (fs + 4), p = x.p,"
+  },
+  {
+   "nome": "t52 o número sai do lugar (não centra na curva — x)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "+ t * t * p[4] - bw / 2, u * u * p[1]",
+   "para": "+ t * t * p[4], u * u * p[1]"
+  },
+  {
+   "nome": "t53 o número sai do lugar (não centra na curva — y)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "+ t * t * p[5] - bh / 2, bw, bh];",
+   "para": "+ t * t * p[5], bw, bh];"
+  },
+  {
+   "nome": "t54 o número na linha reta, fora da curva",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "u * u * p[1] + 2 * u * t * p[3] + t * t * p[5] - bh / 2",
+   "para": "u * u * p[1] + 2 * u * t * p[1] + t * t * p[5] - bh / 2"
+  },
+  {
+   "nome": "t55 sem lugar livre o número estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "        if (!lugar) lugar = c;   /* (se nenhum lugar estiver livre, fica no meio) */\n",
+   "para": ""
+  },
+  {
+   "nome": "t56 os números ficam um em cima do outro (não olha o que já está posto)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "        if (ocupado.some(function (o) { return emCima(c, o); })) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "t57 o número posto não conta pros próximos",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      ocupado.push(lugar);\n",
+   "para": ""
+  },
+  {
+   "nome": "t58 o 2º lugar tentado é o do outro lado (62% antes dos 38%)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73];",
+   "para": "SETA_ONDE = [0.5, 0.62, 0.38, 0.27, 0.73];"
+  },
+  {
+   "nome": "t59 o número só tem o meio pra ficar",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "SETA_ONDE = [0.5, 0.38, 0.62, 0.27, 0.73];",
+   "para": "SETA_ONDE = [0.5];"
+  },
+  {
+   "nome": "t60 \"em cima\" sem olhar a esquerda",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1]",
+   "para": "return b[0] < a[0] + a[2] && a[1]"
+  },
+  {
+   "nome": "t61 \"em cima\" sem olhar a direita",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1]",
+   "para": "return a[0] < b[0] + b[2] && a[1]"
+  },
+  {
+   "nome": "t62 \"em cima\" sem olhar pra cima",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "&& a[1] < b[1] + b[3] && b[1] < a[1] + a[3]; }",
+   "para": "&& b[1] < a[1] + a[3]; }"
+  },
+  {
+   "nome": "t63 \"em cima\" sem olhar pra baixo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "&& a[1] < b[1] + b[3] && b[1] < a[1] + a[3]; }",
+   "para": "&& a[1] < b[1] + b[3]; }"
+  },
+  {
+   "nome": "t64 a seta sem chave fica sem o toque",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "esc(x.s.chave == null ? x.s.de + '>' + x.s.para : x.s.chave)",
+   "para": "esc(x.s.chave)"
+  },
+  {
+   "nome": "t65 a seta sem título fica sem nome",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var t = x.s.titulo || ('Rua ' + x.s.de + ' → Rua ' + x.s.para);",
+   "para": "var t = x.s.titulo || '';"
+  },
+  {
+   "nome": "t66 o número da seta sem o tom dela",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "class=\"pl-seta q' + x.tom + '\" '",
+   "para": "class=\"pl-seta q5\" '"
+  },
+  {
+   "nome": "t67 o número da seta sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "caixa(lugar[0], lugar[1], lugar[2], lugar[3]) + '\">' + esc(v) + '</button>';",
+   "para": "caixa(lugar[0], lugar[1], lugar[2], lugar[3]) + '\">' + v + '</button>';"
+  },
+  {
+   "nome": "t68 o título da seta sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "'\" aria-label=\"' + esc(t) + '\" title=\"' + esc(t) + '\" style=\"' +\n        caixa(lugar",
+   "para": "'\" aria-label=\"' + esc(t) + '\" title=\"' + t + '\" style=\"' +\n        caixa(lugar"
+  },
+  {
+   "nome": "t69 o <svg> das setas menor que o desenho (largura sem o começo da moldura)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "W = m[0] + m[2], H = m[1] + m[3];",
+   "para": "W = m[2], H = m[1] + m[3];"
+  },
+  {
+   "nome": "t70 o <svg> das setas menor que o desenho (altura sem o começo da moldura)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "W = m[0] + m[2], H = m[1] + m[3];",
+   "para": "W = m[0] + m[2], H = m[3];"
+  },
+  {
+   "nome": "t71 as ruas do desenho pelo lugar, não pela letra",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "function ruasDoDesenho(geo) { return ((geo && geo.ruas) || []).map(function (r) { return r[0]; }); }",
+   "para": "function ruasDoDesenho(geo) { return ((geo && geo.ruas) || []).map(function (r) { return r[1]; }); }"
+  },
+  {
+   "nome": "t72 o outro mapa que não é lista estoura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "l = Array.isArray(outro) && outro.length === 3 ? [MODOS[0]",
+   "para": "l = outro.length === 3 ? [MODOS[0]"
+  },
+  {
+   "nome": "t73 o outro mapa pela metade vai pra tecla",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "l = Array.isArray(outro) && outro.length === 3 ? [MODOS[0]",
+   "para": "l = Array.isArray(outro) ? [MODOS[0]"
+  },
+  {
+   "nome": "t74 a tecla do quadro com outro valor (a escolha não é a mesma do 🔥)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "[MODOS[0], ['ruas'].concat(outro)] : MODOS;",
+   "para": "[MODOS[0], ['quadro'].concat(outro)] : MODOS;"
+  },
+  {
+   "nome": "t75 no 🚶 a tecla continua \"ruas\"",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "? [MODOS[0], ['ruas'].concat(outro)] : MODOS;",
+   "para": "? MODOS : MODOS;"
+  },
+  {
+   "nome": "c1 sem relatório o 🚶 pinta assim mesmo (estoura)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "  function pintaPlanta(ruas, rel, noDesenho) {\n    if (!rel) return null;\n",
+   "para": "  function pintaPlanta(ruas, rel, noDesenho) {\n"
+  },
+  {
+   "nome": "c2 mais setas do que o combinado (o novelo)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var MAX_SETAS = 12, LEGENDA_QUADRO",
+   "para": "var MAX_SETAS = 13, LEGENDA_QUADRO"
+  },
+  {
+   "nome": "c3 as setas na ordem das ruas, não da mais feita",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return b.vezes - a.vezes || lugar[a.de] - lugar[b.de] || lugar[a.para] - lugar[b.para]; });",
+   "para": "return lugar[a.de] - lugar[b.de] || lugar[a.para] - lugar[b.para]; });"
+  },
+  {
+   "nome": "c4 as setas da menos feita pra mais (as 12 seriam as mais fracas)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return b.vezes - a.vezes || lugar[a.de]",
+   "para": "return a.vezes - b.vezes || lugar[a.de]"
+  },
+  {
+   "nome": "c5 no empate, sem a rua de onde sai",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return b.vezes - a.vezes || lugar[a.de] - lugar[b.de] || lugar[a.para] - lugar[b.para]; });",
+   "para": "return b.vezes - a.vezes || lugar[a.para] - lugar[b.para]; });"
+  },
+  {
+   "nome": "c6 no empate, sem a rua pra onde vai",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return b.vezes - a.vezes || lugar[a.de] - lugar[b.de] || lugar[a.para] - lugar[b.para]; });",
+   "para": "return b.vezes - a.vezes || lugar[a.de] - lugar[b.de]; });"
+  },
+  {
+   "nome": "c7 a seta que SAI de uma rua fora do desenho entra na lista",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return desenhada[s.de] && desenhada[s.para]; });",
+   "para": "return desenhada[s.para]; });"
+  },
+  {
+   "nome": "c8 a seta pra uma rua fora do desenho entra na lista",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return desenhada[s.de] && desenhada[s.para]; });",
+   "para": "return desenhada[s.de]; });"
+  },
+  {
+   "nome": "c9 a rua escolhida mostra só as setas que SAEM dela",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return s.de === onde.rua || s.para === onde.rua; }) : cabem.slice(0, MAX_SETAS);",
+   "para": "return s.de === onde.rua; }) : cabem.slice(0, MAX_SETAS);"
+  },
+  {
+   "nome": "c10 a rua escolhida mostra só as setas que CHEGAM nela",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return s.de === onde.rua || s.para === onde.rua; }) : cabem.slice(0, MAX_SETAS);",
+   "para": "return s.para === onde.rua; }) : cabem.slice(0, MAX_SETAS);"
+  },
+  {
+   "nome": "c11 sem lugar escolhido, todas as setas (o novelo)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": ": cabem.slice(0, MAX_SETAS);",
+   "para": ": cabem;"
+  },
+  {
+   "nome": "c12 a rua escolhida não filtra as setas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var escolhidas = onde.rua ? cabem.filter(",
+   "para": "var escolhidas = false ? cabem.filter("
+  },
+  {
+   "nome": "c13 a passagem escolhida fora das 12 fica sem seta",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    if (onde.passagem && !escolhidas.some(function (s) { return s.chave === onde.passagem; })) escolhidas = escolhidas.concat(cabem.filter(function (s) { return s.chave === onde.passagem; }));\n",
+   "para": ""
+  },
+  {
+   "nome": "c14 a passagem escolhida que já está entre as 12 entra de novo",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (onde.passagem && !escolhidas.some(function (s) { return s.chave === onde.passagem; })) escolhidas =",
+   "para": "if (onde.passagem) escolhidas ="
+  },
+  {
+   "nome": "c15 a passagem escolhida de rua fora do desenho ganha seta (que não dá pra desenhar)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "escolhidas = escolhidas.concat(cabem.filter(function (s) { return s.chave === onde.passagem; }));",
+   "para": "escolhidas = escolhidas.concat(todas.filter(function (s) { return s.chave === onde.passagem; }));"
+  },
+  {
+   "nome": "c16 o desenho do 🚶 sem a classe dele (os prédios da rua escolhida ficam com o aro branco)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return { classe: 'caminho', atributoPredio: 'data-onde-rua',",
+   "para": "return { classe: '', atributoPredio: 'data-onde-rua',"
+  },
+  {
+   "nome": "c17 o toque no prédio do 🚶 é outro",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return { classe: 'caminho', atributoPredio: 'data-onde-rua', valorPredio:",
+   "para": "return { classe: 'caminho', atributoPredio: 'data-predio', valorPredio:"
+  },
+  {
+   "nome": "c18 o toque no prédio leva o código dele (não filtra a rua)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "valorPredio: ruaDoPredio, atributoRua:",
+   "para": "valorPredio: null, atributoRua:"
+  },
+  {
+   "nome": "c19 o toque na rua do desenho é outro",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "atributoRua: 'data-onde-rua', atributoSeta:",
+   "para": "atributoRua: 'data-rua', atributoSeta:"
+  },
+  {
+   "nome": "c20 o toque no número da seta é outro",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "atributoSeta: 'data-onde-passagem',\n",
+   "para": "atributoSeta: 'data-seta',\n"
+  },
+  {
+   "nome": "c21 o prédio que não está na planta ganha botão",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return tem[codigo] ? { tom: 0, valor: '', titulo: codigo",
+   "para": "return true ? { tom: 0, valor: '', titulo: codigo"
+  },
+  {
+   "nome": "c22 os prédios da rua escolhida não acendem",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "titulo: codigo + ' — ' + tituloRua(rua), marcado: onde.rua === rua } : null; },",
+   "para": "titulo: codigo + ' — ' + tituloRua(rua), marcado: false } : null; },"
+  },
+  {
+   "nome": "c23 o título do prédio sem dizer o que o toque faz",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "titulo: codigo + ' — ' + tituloRua(rua), marcado:",
+   "para": "titulo: codigo, marcado:"
+  },
+  {
+   "nome": "c24 a rua que não está na planta ganha botão",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "rua: function (rua) { return temRua[rua] ? { titulo: tituloRua(rua),",
+   "para": "rua: function (rua) { return true ? { titulo: tituloRua(rua),"
+  },
+  {
+   "nome": "c25 a letra da rua escolhida não acende",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "{ titulo: tituloRua(rua), marcado: onde.rua === rua } : null; },\n      setas:",
+   "para": "{ titulo: tituloRua(rua), marcado: false } : null; },\n      setas:"
+  },
+  {
+   "nome": "c26 a seta sem o tom do quanto",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "tom: SAI.tomDe(s.vezes, rel.max), peso:",
+   "para": "tom: 5, peso:"
+  },
+  {
+   "nome": "c27 a seta sem o peso (todas grossas iguais)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "peso: s.vezes / rel.max, valor:",
+   "para": "peso: 1, valor:"
+  },
+  {
+   "nome": "c28 o número comprido inteiro na seta",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "valor: SAI.curto(s.vezes), titulo: tituloPassagem(",
+   "para": "valor: String(s.vezes), titulo: tituloPassagem("
+  },
+  {
+   "nome": "c29 a passagem escolhida não fica marcada no desenho",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "titulo: tituloPassagem(s.de, s.para, s.vezes), marcado: onde.passagem === s.chave }; }),",
+   "para": "titulo: tituloPassagem(s.de, s.para, s.vezes), marcado: false }; }),"
+  },
+  {
+   "nome": "c30 o resumo conta as que cabem, não as desenhadas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "resumo: { desenhadas: escolhidas.length, feitas:",
+   "para": "resumo: { desenhadas: cabem.length, feitas:"
+  },
+  {
+   "nome": "c31 o resumo diz que foram feitas só as que cabem no desenho",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "feitas: todas.length, foraDoDesenho:",
+   "para": "feitas: cabem.length, foraDoDesenho:"
+  },
+  {
+   "nome": "c32 o que ficou fora do desenho não é contado",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "foraDoDesenho: todas.length - cabem.length, rua:",
+   "para": "foraDoDesenho: 0, rua:"
+  },
+  {
+   "nome": "c33 o resumo sem a rua escolhida (a legenda fala das \"mais feitas\")",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "rua: onde.rua ? String(onde.rua) : '' } };",
+   "para": "rua: '' } };"
+  },
+  {
+   "nome": "c34 o título da passagem sem as vezes",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "function tituloPassagem(de, para, vezes) { return 'Rua ' + de + SETA + 'Rua ' + para + ': ' + vezesTexto(vezes); }",
+   "para": "function tituloPassagem(de, para, vezes) { return 'Rua ' + de + SETA + 'Rua ' + para; }"
+  },
+  {
+   "nome": "c35 a legenda sem pintura estoura",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    var r = pinta && pinta.resumo;\n    if (!r) return '';\n",
+   "para": "    var r = pinta.resumo;\n    if (!r) return '';\n"
+  },
+  {
+   "nome": "c36 a legenda sem resumo estoura",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    var r = pinta && pinta.resumo;\n    if (!r) return '';\n",
+   "para": "    var r = pinta && pinta.resumo;\n"
+  },
+  {
+   "nome": "c37 \"1 passagens\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "plural = function (k) { return k === 1 ? ' passagem' : ' passagens'; },",
+   "para": "plural = function (k) { return ' passagens'; },"
+  },
+  {
+   "nome": "c38 \"as 1 passagem da Rua D\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "'aqui: ' + (n === 1 ? 'a' : 'as ' + milhar(n)) + plural(n)",
+   "para": "'aqui: ' + ('as ' + milhar(n)) + plural(n)"
+  },
+  {
+   "nome": "c39 a passagem única \"chegando e saindo\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "' da Rua ' + r.rua + (n === 1 ? '' : ' (chegando e saindo)') :",
+   "para": "' da Rua ' + r.rua + ' (chegando e saindo)' :"
+  },
+  {
+   "nome": "c40 a rua sem passagem: \"as 0 passagens\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (r.rua) l.push(n ? 'aqui: '",
+   "para": "if (r.rua) l.push(true ? 'aqui: '"
+  },
+  {
+   "nome": "c41 a rua escolhida com a legenda das \"mais feitas\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    if (r.rua) l.push(n ?",
+   "para": "    if (false) l.push(n ?"
+  },
+  {
+   "nome": "c42 ninguém separou e a legenda não diz",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    else if (!r.feitas) l.push('nenhuma passagem neste período');\n",
+   "para": ""
+  },
+  {
+   "nome": "c43 todas desenhadas e a legenda diz \"as mais feitas\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "else if (n < r.feitas - r.foraDoDesenho) l.push('aqui: as '",
+   "para": "else if (n <= r.feitas - r.foraDoDesenho) l.push('aqui: as '"
+  },
+  {
+   "nome": "c44 as que ficaram fora do desenho contam como \"não desenhadas por serem fracas\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "else if (n < r.feitas - r.foraDoDesenho) l.push('aqui: as '",
+   "para": "else if (n < r.feitas) l.push('aqui: as '"
+  },
+  {
+   "nome": "c45 o que ficou fora do desenho não é dito",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    if (r.foraDoDesenho) l.push(milhar(r.foraDoDesenho) + plural(r.foraDoDesenho) + ' de rua que não está no desenho: só no quadro e na tabela');\n",
+   "para": ""
+  },
+  {
+   "nome": "hc1 \"planta | quadro\" não redesenha o 🚶",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "desenhar(); desenharSaidas(); desenharCaminho(); return; }",
+   "para": "desenhar(); desenharSaidas(); return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc2 no quadro o desenho continua na tela (os dois juntos)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "const pintaC = naPl ? CAM.pintaPlanta(ruas, cRel, PL.ruasDoDesenho(GEO)) : null;",
+   "para": "const pintaC = true ? CAM.pintaPlanta(ruas, cRel, PL.ruasDoDesenho(GEO)) : null;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc3 o 🚶 não diz quais ruas o desenho tem (nenhuma seta)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "CAM.pintaPlanta(ruas, cRel, PL.ruasDoDesenho(GEO)) : null;",
+   "para": "CAM.pintaPlanta(ruas, cRel, []) : null;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc4 as teclas \"planta | quadro\" sem o relatório",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('cModo').innerHTML = cRel ? PL.modosHtml(modoMapa, PL.QUADRO) : '';",
+   "para": "$('cModo').innerHTML = PL.modosHtml(modoMapa, PL.QUADRO);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc5 no 🚶 a tecla diz \"ruas\" (não é o quadro)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('cModo').innerHTML = cRel ? PL.modosHtml(modoMapa, PL.QUADRO) : '';",
+   "para": "$('cModo').innerHTML = cRel ? PL.modosHtml(modoMapa) : '';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc6 na planta o quadro continua na tela (os dois juntos)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('cMatriz').innerHTML = naPl ? '' : CAM.matrizHtml(cRel);",
+   "para": "$('cMatriz').innerHTML = CAM.matrizHtml(cRel);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc7 o 🚶 leva o desenho embora sem estar aberto",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'caminho') porPlanta('cPlanta', pintaC);",
+   "para": "  porPlanta('cPlanta', pintaC);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc8 o 🚶 não põe o desenho na tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'caminho') porPlanta('cPlanta', pintaC);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc9 a legenda do desenho no quadro (vazia)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('cLegendaTexto').textContent = pintaC ? CAM.legendaPlanta(pintaC) : CAM.LEGENDA_QUADRO;",
+   "para": "$('cLegendaTexto').textContent = CAM.legendaPlanta(pintaC);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc10 a legenda do quadro no desenho",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('cLegendaTexto').textContent = pintaC ? CAM.legendaPlanta(pintaC) : CAM.LEGENDA_QUADRO;",
+   "para": "$('cLegendaTexto').textContent = CAM.LEGENDA_QUADRO;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc11 as setas pegam o toque (o prédio e o número embaixo delas não respondem)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ".pl-setas{position:absolute;left:0;top:0;z-index:2;overflow:visible;pointer-events:none}",
+   "para": ".pl-setas{position:absolute;left:0;top:0;z-index:2;overflow:visible}",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc12 o número da seta fica embaixo do nome da rua",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ".pl-camada .pl-seta{z-index:5;display:flex",
+   "para": ".pl-camada .pl-seta{z-index:1;display:flex",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc13 a legenda do desenho numa linha só (vaza a tela do celular)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ".cl-legenda #cLegendaTexto{white-space:normal;flex:1 1 100%}",
+   "para": ".cl-legenda #cLegendaTexto{flex:1 1 100%}",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc14 a seta escolhida da cor das outras",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .pl-setas .marcada{color:#fff}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc15 os prédios da rua escolhida com o aro branco do 🔥 (parece filtro de prédio)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .pl-camada.caminho .pl[aria-pressed=\"true\"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}\n",
+   "para": "",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
