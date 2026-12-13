@@ -131,8 +131,8 @@
   {
    "nome": "g21 a rua sem o peso",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "un(s.unidades) + (pk ? ' · ⚖️ ' + pk : '')",
-   "para": "un(s.unidades)"
+   "de": ".concat(pk ? ['⚖️ ' + pk] : [], vol ?",
+   "para": ".concat([], vol ?"
   },
   {
    "nome": "g22 o nível sem o peso",

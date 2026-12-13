@@ -309,8 +309,8 @@
   {
    "nome": "n4 rua sem índice: vazio",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "        (!indice ? '…' : s ? esc(",
-   "para": "        (s ? esc("
+   "de": "        (!indice ? '…' : s ? pedacos.map(",
+   "para": "        (s ? pedacos.map("
   },
   {
    "nome": "n5 rua sem índice: sem aviso",

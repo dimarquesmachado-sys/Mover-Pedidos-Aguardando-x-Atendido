@@ -7,6 +7,13 @@
      B  lib/checkout/painel/inventario-galpao: o índice leva o volume e o custo de uma peça (sem o campo, não se sabe); somarTabela;
         os textos (m³ com casas, nunca "0 m³"; R$; "sem medida", "sem custo", "+ ?" e "+ 2 produtos sem…"; NADA quando não se sabe —
         a tabela que não leu, o custo de quem não é admin); o prédio de frente (o resumo e cada posição) e o 📊 de cada empresa;
+     B2 (13/12, o dono: "adicionar tb em cada predio o volume total e o custo das mercadorias nele de tro de cada quadrinho.
+        Lembrando, custo só o admin consegue ver!" e "coloca embaixo um somatório total de tudo q está selecionado de prédios,
+        volume, unidades skus, custo etc") A RUA: cada quadrinho com o 📦 volume e o 💰 custo do prédio (curtos, como o peso; por
+        extenso no título), cada pedaço num <span> com o número junto da unidade dele (o espaço que não quebra — aqui `~`); a
+        tela põe os pedaços lado a lado ou um embaixo do outro; e o TOTAL embaixo dos quadrinhos, com mais de um prédio — os SKUs diferentes
+        (o mesmo produto em dois prédios conta uma vez), as unidades, o peso, o volume e o custo de tudo, com a posição que saiu
+        da planta; quem não é admin (o custo não vem) fica sem o 💰 no quadrinho, no título e no total;
      C  (o dono: "Mapa de volume é o q tiver na posicao, seja caixa master ou produto unitario") lib/galpao-catalogo › volumeNaPosicao:
         a caixa master pela 📏 dela (as cheias) e o resto solto pela peça; as caixas com código, cada uma pela dela; o que não se
         sabe é "falta" (nunca um número a menos calado); a 📏 errada vale como sem; lib/galpao-estoque › resumo(…, { caixas: true })
@@ -86,6 +93,58 @@ assert.ok(h.includes(' · 📦 1,74 m³ + 2 produtos sem medida · 💰 R$ 3.125
 assert.ok(h.includes('aria-label="A-02-01-01 · ') && /aria-label="A-02-01-01 [^"]* · 📦 0,24 m³ \+ 1 produto sem medida · 💰 R\$ 125 \+ 1 produto sem custo"/.test(h), 'cada posição diz o dela');
 assert.ok(/title="A-02-02-01 · 📦 1,5 m³ \+ 1 produto sem medida · 💰 R\$ 3\.000 \+ 1 produto sem custo"/.test(h), 'e no título (o notebook mostra ao passar)');
 assert.ok(!/📦 [^<"]*m³|💰/.test(INV.vistaPredio(A02, INV.indexar(produtos.map((p) => ({ sku: p.sku, total: p.total, locais: p.locais, kg: p.kg }))), {})), 'sem a tabela: o prédio não diz volume nem valor');
+/* ═══ B2 — a RUA: o volume e o custo em cada quadrinho, e o total embaixo ═══ */
+{ const A03 = { codigo: 'A-03', tipo: 'porta-palete', niveis: 2, aptos: 1 }, A04 = { codigo: 'A-04', tipo: 'porta-palete', niveis: 1, aptos: 1 };
+  /* o A (o mesmo produto) também no A-03 — uma parte numa posição que SAIU da planta (o nível 05) —, e o E só lá; o A-04 vazio */
+  const naRua = produtos.map((p) => (p.sku === 'A' ? Object.assign({}, p, { total: 14, locais: p.locais.concat([loc('A-03-01-01', 3), loc('A-03-05-01', 1)]) }) : p))
+    .concat([{ sku: 'E', total: 2, locais: [loc('A-03-02-01', 2)], kg: 4, m3: 0.1, custo: 20 }]);
+  const N = (s) => s.replace(/~/g, '\u00a0');   /* (o espaço que não quebra, escrito `~` pra dar pra ler) */
+  const quadrinho = (html, cod) => { const i = html.indexOf('data-predio="' + cod + '"'); return html.slice(html.lastIndexOf('<button', i), html.indexOf('</button>', i) + 9); };
+  const total = (html) => { const i = html.indexOf('<div class="pp-resumo" id="ruaTotal">'); return i < 0 ? null : html.slice(i + 37, html.indexOf('</div>', i)); };
+  let rua = INV.vistaGrupo('Rua A', [A02, A03, A04], INV.indexar(naRua), {});
+  assert.strictEqual(quadrinho(rua, 'A-02'), '<button type="button" class="rk-pos tem" data-acao="abrir-predio" data-predio="A-02" title="A-02 · ⚖️ 28 kg · 📦 1,74 m³ + 2 produtos sem medida · 💰 R$ 3.125 + 2 produtos sem custo"><b>A-02</b><small>' +
+    N('<span>4~SKUs~· 18~un.</span><span>⚖️~28~kg</span><span>📦~1,74~m³ +~?</span><span>💰~R$~3.125 +~?</span></small></button>'), 'o quadrinho: o volume e o custo do prédio, curtos — e por extenso no título');
+  assert.strictEqual(quadrinho(rua, 'A-03'), '<button type="button" class="rk-pos tem" data-acao="abrir-predio" data-predio="A-03" title="A-03 · ⚖️ 12 kg · 📦 0,3 m³ · 💰 R$ 90,00"><b>A-03</b><small>' +
+    N('<span>2~SKUs~· 6~un.</span><span>⚖️~12~kg</span><span>📦~0,3~m³</span><span>💰~R$~90,00</span></small></button>'), 'com a posição que saiu da planta (o nível 05): 4 do A + 2 do E');
+  assert.strictEqual(quadrinho(rua, 'A-04'), '<button type="button" class="rk-pos" data-acao="abrir-predio" data-predio="A-04"><b>A-04</b><small>vazio</small></button>', 'o prédio vazio: sem volume, sem custo, sem título');
+  assert.strictEqual(total(rua), '<b>Total</b> — 3 prédios (2 com estoque) · 5 SKUs · 24 un. · ⚖️ 40 kg · 📦 2,04 m³ + 2 produtos sem medida · 💰 R$ 3.215 + 2 produtos sem custo',
+    'o total da rua: o A está em dois prédios e conta UMA vez (5 SKUs, não 4 + 2); 18 + 6 un.; 28 + 12 kg; 1,74 + 0,296 m³; R$ 3.125 + 90');
+  assert.ok(rua.indexOf('id="ruaTotal"') > rua.lastIndexOf('</button>') && rua.endsWith('</div>'), 'o total vem EMBAIXO dos quadrinhos');
+  /* quem não é admin: o custo não vem do servidor — nada de 💰 no quadrinho, no título nem no total (o volume, sim) */
+  rua = INV.vistaGrupo('Rua A', [A02, A03, A04], INV.indexar(naRua.map((p) => { const q = Object.assign({}, p); delete q.custo; return q; })), {});
+  assert.ok(!/💰|R\$/.test(rua), 'o funcionário não vê custo em lugar nenhum da rua');
+  assert.ok(quadrinho(rua, 'A-02').includes(N('title="A-02 · ⚖️ 28 kg · 📦 1,74 m³ + 2 produtos sem medida"><b>A-02</b><small><span>4~SKUs~· 18~un.</span><span>⚖️~28~kg</span><span>📦~1,74~m³ +~?</span></small>')));
+  assert.strictEqual(total(rua), '<b>Total</b> — 3 prédios (2 com estoque) · 5 SKUs · 24 un. · ⚖️ 40 kg · 📦 2,04 m³ + 2 produtos sem medida');
+  /* um produto sem o custo no meio (o da vizinha, que a borda tirou): o custo dali NÃO SE SABE — não aparece um valor a menos */
+  rua = INV.vistaGrupo('Rua A', [A02, A03], INV.indexar(naRua.map((p) => { if (p.sku !== 'E') return p; const q = Object.assign({}, p); delete q.custo; return q; })), {});
+  assert.ok(quadrinho(rua, 'A-02').includes(N('<span>💰~R$~3.125 +~?</span>')) && !/💰/.test(quadrinho(rua, 'A-03')) && !/💰/.test(total(rua)) && /📦 2,04 m³/.test(total(rua)), 'o prédio (e o total) com um item sem o dado do custo não dizem valor');
+  /* sem a tabela do Bling (nem medida nem custo): só o de sempre — e o total com o peso */
+  rua = INV.vistaGrupo('Rua A', [A02, A03], INV.indexar(naRua.map((p) => ({ sku: p.sku, total: p.total, locais: p.locais, kg: p.kg }))), {});
+  assert.ok(!/📦|💰/.test(rua) && quadrinho(rua, 'A-03').includes(N(' title="A-03 · ⚖️ 12 kg"><b>A-03</b><small><span>2~SKUs~· 6~un.</span><span>⚖️~12~kg</span></small>')));
+  /* sem peso nenhum também (os pesos não leram): o quadrinho só com os SKUs e as unidades, sem título — e o total sem o ⚖️ */
+  rua = INV.vistaGrupo('Rua A', [A02, A03], INV.indexar(naRua.map((p) => ({ sku: p.sku, total: p.total, locais: p.locais }))), {});
+  assert.ok(!/⚖️|title=/.test(rua) && quadrinho(rua, 'A-03').includes(N(' data-predio="A-03"><b>A-03</b><small><span>2~SKUs~· 6~un.</span></small>')));
+  assert.strictEqual(total(rua), '<b>Total</b> — 2 prédios · 5 SKUs · 24 un.');
+  rua = INV.vistaGrupo('Rua A', [A02, A03], INV.indexar(naRua.map((p) => ({ sku: p.sku, total: p.total, locais: p.locais, kg: p.kg }))), {});
+  assert.strictEqual(total(rua), '<b>Total</b> — 2 prédios · 5 SKUs · 24 un. · ⚖️ 40 kg', 'todos com estoque: não diz "(N com estoque)"');
+  /* um prédio só: o quadrinho já é o total — sem a linha; sem o índice (não carregou): sem total (não se sabe); tudo vazio: diz */
+  assert.strictEqual(total(INV.vistaGrupo('A-02', [A02], INV.indexar(naRua), {})), null, 'um prédio só: sem a linha do total');
+  assert.strictEqual(total(INV.vistaGrupo('Rua A', [A02, A03], null, { aviso: 'carregando…' })), null, 'sem o índice: sem total');
+  assert.strictEqual(total(INV.vistaGrupo('Rua A', [A04, { codigo: 'A-06', tipo: 'porta-palete', niveis: 1, aptos: 1 }], INV.indexar(naRua), {})), '<b>Total</b> — 2 prédios (0 com estoque) · nada contado ainda');
+  /* os números grandes do total com o ponto do milhar; e o peso por extenso (quantos produtos sem peso) */
+  rua = INV.vistaGrupo('Rua A', [A02, A03], INV.indexar([{ sku: 'G1', total: 1500, locais: [loc('A-02-01-01', 1500)], kg: 2 }, { sku: 'G2', total: 3, locais: [loc('A-03-01-01', 3)], kg: 0 }]), {});
+  assert.strictEqual(total(rua).replace(/\u00a0/g, ' '), '<b>Total</b> — 2 prédios · 2 SKUs · 1.503 un. · ⚖️ 3.000 kg + 1 produto sem peso');
+  assert.ok(quadrinho(rua, 'A-03').includes(N(' title="A-03 · ⚖️ sem peso"><b>A-03</b><small><span>1~SKU~· 3~un.</span><span>⚖️~sem~peso</span></small>')));
+  /* o peso CURTO no quadrinho (como o volume e o custo) e por extenso no título; o que tem de mais de mil unidades segue junto */
+  rua = INV.vistaGrupo('Rua A', [A02, A04], INV.indexar([{ sku: 'G1', total: 1500, locais: [loc('A-02-01-01', 1500)], kg: 2 }, { sku: 'G2', total: 3, locais: [loc('A-02-01-02', 3)], kg: 0 }, { sku: 'G"<', total: 1, locais: [loc('A-02-02-01', 1)], kg: 0 }]), {});
+  assert.ok(quadrinho(rua, 'A-02').includes(N(' title="A-02 · ⚖️ 3.000 kg + 2 produtos sem peso"><b>A-02</b><small><span>3~SKUs~· 1504~un.</span><span>⚖️~3.000~kg +~?</span></small>')), quadrinho(rua, 'A-02'));
+  /* nenhum espaço comum sobra DENTRO de um pedaço, fora o de depois do "·" e o de antes do "+ ?" (onde ele pode quebrar) */
+  { const pedacos = quadrinho(INV.vistaGrupo('Rua A', [A02, A03, A04], INV.indexar(naRua), {}), 'A-02').match(/<span>[^<]*<\/span>/g).map((x) => x.slice(6, -7));
+    assert.deepStrictEqual(pedacos.map((x) => x.split(' ').length - 1), [1, 0, 1, 1], JSON.stringify(pedacos)); }
+  /* a tela: os pedaços do quadrinho em linha, quebrando INTEIROS (um embaixo do outro quando não cabem), no meio — o CSS do <small> */
+  const regra = /\.rk-pos small\{([^}]*)\}/.exec(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8'));
+  assert.ok(regra && /(^|;)display:flex(;|$)/.test(regra[1]) && /(^|;)flex-wrap:wrap(;|$)/.test(regra[1]) && /(^|;)justify-content:center(;|$)/.test(regra[1]) && /(^|;)gap:0 8px(;|$)/.test(regra[1]), 'o CSS dos pedaços do quadrinho: ' + (regra && regra[1]));
+}
 /* o 📊 de cada empresa: o galpão todo */
 const res = INV.resumoEmpresas(INV.indexar(produtos.concat([{ sku: 'G', empresa: 'good', empresa_nome: 'GOOD', total: 2, locais: [loc('A-03-01-01', 2)], kg: 1, m3: 0.1, custo: 50 }])), { id: 'girassol', nome: 'Girassol' }, { id: 'good', nome: 'GOOD' });
 assert.strictEqual(res.replace(/ /g, ' '), 'Girassol: 4 SKUs · 18 un. · 📦 1,74 m³ + ? · 💰 R$ 3.125 + ? — GOOD: 1 SKU · 2 un. · 📦 0,2 m³ · 💰 R$ 100', 'o galpão todo, de cada empresa');
@@ -134,4 +193,4 @@ assert.deepStrictEqual([VP({ qtd: 20, caixas: [{ pecas: 12, medida: M40 }] }, 0.
     'o 📊: a caixa master pela 📏 (0,54 sem a peça na tabela), o que falta "+ ?", a área de defeito fora');
   assert.strictEqual(INV.resumoEmpresas(INV.indexar([pr[0]]), { id: 'girassol', nome: 'Girassol' }, null).replace(/ /g, ' '), 'Girassol: 1 SKU · 375 un. · 📦 0,54 m³ · 💰 R$ 3.750', 'o produto só em caixa master medida: o 📊 diz o volume (não "sem medida")'); }
 
-console.log('ok — o volume e o valor no 🗺️ Mapa: o volume de uma peça na unidade do Bling (a medida errada fica sem); o custo (o 0 é sem); o índice; a soma; os textos (nunca "0", nada quando não se sabe — a tabela que não leu, o custo de quem não é admin); o prédio, cada posição e o 📊 de cada empresa; o volume do que está na posição (a caixa master pela 📏 dela, o solto pela peça)');
+console.log('ok — o volume e o valor no 🗺️ Mapa: o volume de uma peça na unidade do Bling (a medida errada fica sem); o custo (o 0 é sem); o índice; a soma; os textos (nunca "0", nada quando não se sabe — a tabela que não leu, o custo de quem não é admin); o prédio, cada posição e o 📊 de cada empresa; a rua (cada quadrinho com o volume e o custo, e o total embaixo — o custo só de quem recebe); o volume do que está na posição (a caixa master pela 📏 dela, o solto pela peça)');
