@@ -23,6 +23,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ✅ (7b, v128) a lista com o carrinho (opcional, ao criar): um pedido por caixa até encher — os que voltam (o que faltou de uma encerrada, a diferença de quem mudou) primeiro, depois a fila; o resto fica pra próxima; o carrinho numa lista aberta (desta empresa ou da vizinha do galpão) não entra em outra, e a lista que fecha o solta; com carrinho a lista não se divide; a tela diz a caixa de cada pedido · ✅ (7c, v129) a separação com o carrinho: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o estoquista bipa a caixa — vai o que o pedido ainda leva (até o que está na mão); a caixa errada é recusada; até pôr tudo, a posição e o produto esperam; a lista só fecha com tudo nas caixas · ✅ (7d, v131) o checkout mostra a caixa do pedido: ao abrir o pedido, "🛒 caixa 03 · carrinho 1" no alto (a lista que ainda separa, com ⏳; o pedido em duas caixas, as duas) · ✅ (v132) a chave nas ⚙️ Configurações do WMS (só admin, por empresa): desligado, a lista sai sem carrinho · ✅ (v134) o cadastro das ondas: a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos (a onda que usa vem depois) · ✅ (v135) a lista com o carrinho põe cada pedido num lugar em que cabe, pela medida (o que não coube fica pra próxima; o sem medida, marcado) · ✅ (v136) as ruas do carrinho: a lista só manda pegar nelas, e o pedido com produto só fora delas fica pra próxima; ✅ (v137) a onda: uma lista por carrinho livre, sem escolher, com os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos e o que não cabe em nenhum fora do carrinho |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | 🔄 ✅ (8a, v152) a fila única no checkout: o 📋 com o sinal das novas, 🔴 🟡 🟢, as do admin e as do sistema (recontar, caixa master sem resposta, sem medida), pegar/soltar/feito (o bipe da posição) · ⬜ (8b) a inteligência: contagem cíclica, reposição, juntar posições |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
+| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | ⬜ (10a) o estoque por seleção · ⬜ (10b) o que mais sai · ⬜ (10c) o caminho do estoquista · ⬜ (10d) o parado e o espaço |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
@@ -542,6 +543,32 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   defeito):" e uma linha por empresa ("GOOD: X SKUs · Y un."); a vizinha que não carregou é dita ("não carregou"), nunca um número a
   menos calado. Quem
   não é admin não vê (a rota diz, como no ✅ Aprovar dos atalhos). (inventario-galpao › resumoEmpresas.)
+
+- 13/12 — **o volume e o custo em cada quadrinho da rua, e o total embaixo** — o dono, com o print dos prédios da Rua D ("14 SKUs ·
+  1959 un. · ⚖️ 465 kg"): "Tenta adicionar tb em cada predio o volume total e o custo das mercadorias nele de tro de cada
+  quadrinho. Lembrando, custo só o admin consegue ver!"; e: "embaixo, qdo eu seleciona tipo rua q sao mais de 1 predio, coloca
+  embaixo um somatório total de tudo q está selecionado de prédios, volume, unidades skus, custo etc... Pra dar uma visao mais
+  geral e facil de quem vê". ✅ No 🗺️ Mapa do 📍 Mapeamento, tocar na rua: cada quadrinho com "N SKUs · N un.", o ⚖️ peso, o 📦
+  volume e o 💰 custo do prédio — curtos ("+ ?" = tem produto ali sem a medida ou sem o custo; o prédio aberto e o total dizem
+  quantos) — e, embaixo dos quadrinhos, o **Total**: quantos prédios (e quantos com estoque), os SKUs diferentes, as unidades, o
+  peso, o volume e o custo de tudo. O custo só aparece pra sessão de admin (o servidor não manda pros outros).
+  (inventario-galpao › vistaGrupo.)
+- 13/12 — **a tela de 📊 Relatórios** (o passo 10) — o dono: "Tem parte de relatório? Pra usar pra isso, ver qtas unidades alguns
+  prédios, todos de uma rua, todo galpao, mapa de onde as caixas q mais saem e caminho q o estoquista mais percorre, volume de um
+  ou mais prédios, da rua roda, do galpao ou 2 ruas etc, mm coisa pra dizer unidades , volumes, custo etc enfim, pense td q da pra
+  bolar e entregar de relatorio e dados e apresentar nessa tela de relatórios. Se é q talvez ja tenha, aí me diz só onde está.
+  Senao, bora criar." Hoje os números estão espalhados (o prédio e a rua no 🗺️ Mapa; o galpão todo, por empresa, no 📦 Todo o
+  estoque; os pedidos por canal e a curva A no 📊 Relatório do checkout) e não dá pra escolher livre. O plano, um PR por parte:
+  - ⬜ (10a) **o estoque por seleção**: marcar no mapa o que quiser (prédios soltos, um lado, a rua, duas ruas, o galpão todo) e
+    ver prédios, posições ocupadas e livres, SKUs, unidades, peso, volume e custo — com a quebra por rua e por prédio e a
+    planilha pra baixar;
+  - ⬜ (10b) **o que mais sai**: o mapa pintado pelas saídas da separação (as linhas `separacao` do 🕘 Histórico — existem desde
+    05/12), por período; o ranking das posições e dos produtos; os que mais saem e estão guardados longe (a entrada do passo 6);
+  - ⬜ (10c) **o caminho do estoquista**: pela ordem dos bipes de cada lista — as ruas mais visitadas e as passagens de uma rua
+    pra outra, por lista e por pessoa;
+  - ⬜ (10d) **o parado e o espaço**: o produto com estoque e sem saída há X dias (com o valor parado), o produto espalhado em
+    muitas posições (a entrada do 8b: juntar), onde tem posição livre.
+  O custo, em todos, só pro admin.
 
 ## Passos 1+2 — o desenho
 

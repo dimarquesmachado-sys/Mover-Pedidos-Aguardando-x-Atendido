@@ -1,5 +1,5 @@
 {
- "origem": "12/12 — o volume e o valor no 🗺️ Mapa (o dono: \"Faz tudo\"): o volume de uma peça pela tabela do Bling (lib/galpao-catalogo › porId — a unidade, a medida zerada, a errada), o custo (só pro admin); o índice, a soma, os textos (nada quando não se sabe), o prédio, cada posição e o 📊 de cada empresa",
+ "origem": "12/12 — o volume e o valor no 🗺️ Mapa (o dono: \"Faz tudo\"): o volume de uma peça pela tabela do Bling (lib/galpao-catalogo › porId — a unidade, a medida zerada, a errada), o custo (só pro admin); o índice, a soma, os textos (nada quando não se sabe), o prédio, cada posição e o 📊 de cada empresa; (13/12) a RUA: o volume e o custo em cada quadrinho e o total embaixo (o dono: \"adicionar tb em cada predio o volume total e o custo… custo só o admin consegue ver!\" e \"coloca embaixo um somatório total de tudo q está selecionado\")",
  "_nota": "a rota (o custo só pro admin, a tabela torta, a vizinha fora) está em scripts/fixtures/mutacoes/galpao-peso-mapa.json, que roda os testes da localização e da vizinha",
  "testes": [
   "scripts/teste-galpao-volume-valor.js"
@@ -142,6 +142,174 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "    var casas = v < 100 ? 2 : 0;",
    "para": "    var casas = 2;"
+  },
+  {
+   "nome": "r1 a rua: o quadrinho sem o volume",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "vol ? ['📦 ' + vol] : [], val ?",
+   "para": "[], val ?"
+  },
+  {
+   "nome": "r2 a rua: o quadrinho sem o custo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "val ? ['💰 ' + val] : []);",
+   "para": "[]);"
+  },
+  {
+   "nome": "r3 a rua: o volume por extenso dentro do quadrinho",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "vol = volTexto(tb), val = valorTexto(tb), pkLongo",
+   "para": "vol = volTexto(tb, true), val = valorTexto(tb), pkLongo"
+  },
+  {
+   "nome": "r4 a rua: o custo por extenso dentro do quadrinho",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "vol = volTexto(tb), val = valorTexto(tb), pkLongo",
+   "para": "vol = volTexto(tb), val = valorTexto(tb, true), pkLongo"
+  },
+  {
+   "nome": "r5 a rua: o peso por extenso dentro do quadrinho",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var pk = pesoTexto(sm), vol = volTexto(tb)",
+   "para": "var pk = pesoTexto(sm, true), vol = volTexto(tb)"
+  },
+  {
+   "nome": "r6 a rua: o quadrinho sem o título por extenso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(extenso ? ' title=\"' + esc(p.codigo + extenso) + '\"' : '') + '><b>'",
+   "para": "'><b>'"
+  },
+  {
+   "nome": "r7 a rua: o título sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var extenso = s ? (pkLongo ? ' · ⚖️ ' + pkLongo : '') + tabelaTexto(tb, true) : '';",
+   "para": "var extenso = s ? tabelaTexto(tb, true) : '';"
+  },
+  {
+   "nome": "r8 a rua: o título com o volume e o custo curtos",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var extenso = s ? (pkLongo ? ' · ⚖️ ' + pkLongo : '') + tabelaTexto(tb, true) : '';",
+   "para": "var extenso = s ? (pkLongo ? ' · ⚖️ ' + pkLongo : '') + tabelaTexto(tb) : '';"
+  },
+  {
+   "nome": "r9 a rua: o quadrinho esquece a posição que saiu da planta",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var s = (indice && indice.porPredio[p.codigo]) || null, ends = indice ? enderecosDoPredio(p, indice) : [];",
+   "para": "var s = (indice && indice.porPredio[p.codigo]) || null, ends = indice ? posicoesDe(p) : [];"
+  },
+  {
+   "nome": "r10 a rua: o total só do último prédio",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      ends.forEach(function (c) { todas.push(c); });\n",
+   "para": "      todas = ends;\n"
+  },
+  {
+   "nome": "r11 a rua: o total com um prédio só",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (indice && predios.length > 1) {",
+   "para": "    if (indice && predios.length > 0) {"
+  },
+  {
+   "nome": "r12 a rua: o total sem o índice (zero inventado)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (indice && predios.length > 1) {",
+   "para": "    if (predios.length > 1) {"
+  },
+  {
+   "nome": "r13 a rua: (N com estoque) sempre",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(comEstoque < predios.length ? ' (' + milhar(comEstoque) + ' com estoque)' : '')",
+   "para": "(' (' + milhar(comEstoque) + ' com estoque)')"
+  },
+  {
+   "nome": "r14 a rua: o prédio vazio conta como com estoque",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "      if (s) comEstoque++;\n",
+   "para": "      comEstoque++;\n"
+  },
+  {
+   "nome": "r15 a rua: as unidades do total sem o ponto do milhar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "milhar(t.unidades) + ' un.' + (pt ?",
+   "para": "t.unidades + ' un.' + (pt ?"
+  },
+  {
+   "nome": "r16 a rua: o peso do total curto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var t = somar(indice, todas), pt = pesoTexto(t, true);",
+   "para": "var t = somar(indice, todas), pt = pesoTexto(t);"
+  },
+  {
+   "nome": "r17 a rua: o volume e o custo do total curtos",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "tabelaTexto(somarTabela(indice, todas), true) : 'nada contado ainda'",
+   "para": "tabelaTexto(somarTabela(indice, todas)) : 'nada contado ainda'"
+  },
+  {
+   "nome": "r18 a rua: o total sem o volume e o custo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(pt ? ' · ⚖️ ' + pt : '') + tabelaTexto(somarTabela(indice, todas), true) : 'nada contado ainda'",
+   "para": "(pt ? ' · ⚖️ ' + pt : '') : 'nada contado ainda'"
+  },
+  {
+   "nome": "r19 a rua vazia: zero no lugar de nada contado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(t.unidades ? milhar(t.skus) +",
+   "para": "(true ? milhar(t.skus) +"
+  },
+  {
+   "nome": "r20 a rua: o total sem o peso",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "milhar(t.unidades) + ' un.' + (pt ? ' · ⚖️ ' + pt : '') +",
+   "para": "milhar(t.unidades) + ' un.' +"
+  },
+  {
+   "nome": "r21 a rua: o número se separa da unidade (o espaço comum)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return esc(t).replace(/ /g, '\\u00a0').replace(",
+   "para": "return esc(t).replace(/ /g, ' ').replace("
+  },
+  {
+   "nome": "r22 a rua: o pedaço não quebra depois do ·",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ".replace('\\u00a0·\\u00a0', '\\u00a0· ')",
+   "para": ".replace('\\u00a0·\\u00a0', '\\u00a0·\\u00a0')"
+  },
+  {
+   "nome": "r23 a rua: o pedaço não quebra antes do + ?",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": ".replace('\\u00a0+\\u00a0?', ' +\\u00a0?')",
+   "para": ".replace('\\u00a0+\\u00a0?', '\\u00a0+\\u00a0?')"
+  },
+  {
+   "nome": "r24 a rua: o pedaço sem o <span>",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return '<span>' + junto(t) + '</span>'; }).join('')",
+   "para": "return junto(t); }).join(' · ')"
+  },
+  {
+   "nome": "r25 a rua: os SKUs e as unidades em dois pedaços",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "[skus(s.skus) + ' · ' + un(s.unidades)].concat(",
+   "para": "[skus(s.skus), un(s.unidades)].concat("
+  },
+  {
+   "nome": "r26 a rua: o total conta o SKU de cada prédio (o mesmo produto duas vezes)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(t.unidades ? milhar(t.skus) + (t.skus === 1 ? ' SKU' : ' SKUs')",
+   "para": "(t.unidades ? milhar(predios.reduce(function (a, p) { var x = indice.porPredio[p.codigo]; return a + (x ? x.skus : 0); }, 0)) + (t.skus === 1 ? ' SKU' : ' SKUs')"
+  },
+  {
+   "nome": "r27 a tela: os pedaços do quadrinho sem quebrar inteiros (o CSS)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": ".rk-pos small{font-size:12px;font-weight:500;color:var(--calmo);display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}",
+   "para": ".rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}"
+  },
+  {
+   "nome": "r28 a tela: os pedaços do quadrinho à esquerda (o CSS)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}",
+   "para": "display:flex;flex-wrap:wrap;gap:0 8px}"
   }
  ]
 }

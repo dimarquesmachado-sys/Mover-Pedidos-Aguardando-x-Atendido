@@ -138,7 +138,7 @@ assert.deepStrictEqual([INV.alvoCard([290, 890, 1390], 1390, -1, 3000), INV.alvo
 assert.deepStrictEqual([INV.alvoCard([1390, 290, 890], 300, 1, 3000), INV.alvoCard([1390, 290, 890], 1000, -1, 3000), INV.alvoCard([-40, 290], 100, -1, 3000), INV.alvoCard(null, 0, 1, undefined)], [890, 890, 0, 0], 'fora de ordem, topo negativo e sem nada');
 h = INV.vistaGrupo('Rua A', [A02, P.predio('A-04')], ix);
 assert.ok(h.indexOf('<div class="carta-tit">🛣️ Prédios da rua</div><div class="cab"><span class="cod">Rua A</span>') === 0, 'o título do card da rua');
-assert.ok(h.includes('data-predio="A-02"><b>A-02</b><small>3 SKUs · 20 un.</small>') && h.includes('data-predio="A-04"><b>A-04</b><small>vazio</small>') && /class="rk-pos tem" data-acao="abrir-predio" data-predio="A-02"/.test(h));
+assert.ok(h.includes('data-predio="A-02"><b>A-02</b><small><span>3\u00a0SKUs\u00a0· 20\u00a0un.</span></small>') && h.includes('data-predio="A-04"><b>A-04</b><small>vazio</small>') && /class="rk-pos tem" data-acao="abrir-predio" data-predio="A-02"/.test(h));
 /* sem o índice (não chegou / não carregou): desconhecido, nunca "vazio" nem "nada contado" — Codex #1034. E não há o que
    expandir: no lugar do botão da lista vai a linha dizendo por quê (com a lista pedida ou não) */
 h = INV.vistaPredio(A02, null, {});
@@ -953,7 +953,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     t.el('mapa').ouvintes.click(toque({ grupo: 'G:todos' }));
     assert.ok(t.el('predio').innerHTML.includes('<span class="cod">Rua G</span>'), 'a rua tocada por último');
     t.pedidos.find((p) => p.caminho === '/localizacao-tudo').soltar(); await folga();
-    assert.ok(t.el('predio').innerHTML.includes('data-predio="G-03"><b>G-03</b><small>1 SKU · 3 un.</small>') && t.el('predio').innerHTML.includes('<small>vazio</small>') && !t.el('predio').innerHTML.includes('carregando'), 'chegou: a rua redesenhada'); }
+    assert.ok(t.el('predio').innerHTML.includes('data-predio="G-03"><b>G-03</b><small><span>1\u00a0SKU\u00a0· 3\u00a0un.</span></small>') && t.el('predio').innerHTML.includes('<small>vazio</small>') && !t.el('predio').innerHTML.includes('carregando'), 'chegou: a rua redesenhada'); }
   /* o estoque contado não carregou: o prédio aberto diz isso (não "vazio"), com Tentar de novo; o todo o estoque também */
   { let n = 0;
     const t = montar({ rotas: { '/localizacao-tudo': () => (++n === 1 ? { ok: false, erro: 'caiu' } : { ok: true, produtos: PRODUTOS }) } }); await folga();

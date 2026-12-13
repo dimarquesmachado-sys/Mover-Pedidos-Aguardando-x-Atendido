@@ -82,7 +82,9 @@ assert.ok(!/pp-kg|pp-nkg|⚖️/.test(v.predio) && v.predio.includes('2 SKUs · 
 assert.ok(!/⚖️/.test(INV.vistaPredio(P, null, { separado: true }).predio));
 /* a rua: cada prédio com o peso */
 const g = INV.vistaGrupo('Rua A', [P, { codigo: 'A-02', niveis: 2, aptos: 1 }], idx, {});
-assert.ok(g.includes('<b>A-01</b><small>5 SKUs · 26 un. · ⚖️ 120 kg + 1 produto sem peso</small>') && g.includes('<b>A-02</b><small>vazio</small>'), g);
+/* (13/12: cada pedaço num <span>, e dentro dele o número não se separa da unidade — \u00a0, o espaço que não quebra; o peso CURTO no
+   quadrinho ("+ ?", como o volume e o custo que entraram ao lado) e por extenso no título) */
+assert.ok(g.includes(' data-predio="A-01" title="A-01 · ⚖️ 120 kg + 1 produto sem peso"><b>A-01</b><small><span>5\u00a0SKUs\u00a0· 26\u00a0un.</span><span>⚖️\u00a0120\u00a0kg +\u00a0?</span></small>') && g.includes(' data-predio="A-02"><b>A-02</b><small>vazio</small>'), g);
 assert.strictEqual(INV.pesoDoPredio(P, idx), '120 kg + 1 produto sem peso');
 assert.deepStrictEqual([INV.pesoDoPredio(P, null), INV.pesoDoPredio(null, idx), INV.pesoDoPredio(P, idx2)], ['', '', '']);
 
@@ -96,7 +98,7 @@ assert.deepStrictEqual([INV.pesoDoPredio(P, null), INV.pesoDoPredio(null, idx), 
   const nv = (n) => { const i = vc.predio.indexOf('data-nivel="' + n + '"'); return vc.predio.slice(i, vc.predio.indexOf('</button>', i)); };
   assert.ok(nv(2).includes('NÍVEL 02<small class="pp-nkg">10 kg</small>') && nv(1).includes('NÍVEL 01<small class="pp-nkg">20 kg</small>'), 'o nível 02 com o apartamento que virou chapa');
   assert.ok(vc.predio.includes('1 SKU · 10 un. · ⚖️ 210 kg (com as posições que saíram da planta)</div>'), 'o resumo: o peso do prédio inteiro, e diz por quê');
-  assert.ok(INV.vistaGrupo('Rua C', [Pc], ix, {}).includes('<b>C-01</b><small>1 SKU · 105 un. · ⚖️ 210 kg</small>'), 'a rua: as unidades e o peso, os dois com elas');
+  assert.ok(INV.vistaGrupo('Rua C', [Pc], ix, {}).includes(' title="C-01 · ⚖️ 210 kg"><b>C-01</b><small><span>1\u00a0SKU\u00a0· 105\u00a0un.</span><span>⚖️\u00a0210\u00a0kg</span></small>'), 'a rua: as unidades e o peso, os dois com elas');
   const bc = { title: 'C-01', style: { setProperty() {} }, classList: { toggle() {} } };
   OC.pintar(bc, Pc, ix, INV.posicoesDe, INV.pesoDoPredio);
   assert.ok(bc.title.endsWith(' — ⚖️ 210 kg'), bc.title);
