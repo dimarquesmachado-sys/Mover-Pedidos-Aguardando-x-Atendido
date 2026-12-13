@@ -124,7 +124,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/backfill-estado.js` — o andamento e a vaga do backfill, por empresa.
 - `lib/checkout/backfill-motor.js` — o motor do histórico de vendas: percorre os pedidos do período, cruza com os marketplaces e grava no banco.
 - `lib/checkout/backfill-nf-local.js` — backfill das NFs a partir dos arquivos já baixados em disco.
-- `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada).
+- `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada); uma fatia de plano por vez no processo (as empresas dividem o servidor).
 - `lib/checkout/backfill-resgate.js` — resgata no histórico o pedido que nasce hoje com data de venda antiga.
 - `lib/checkout/backfill-rodar.js` — roda o backfill de uma empresa com o contexto dela (recusa contexto incompleto).
 - `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três.
@@ -255,7 +255,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-separacao.js` — separação, localização do produto (gravar no Bling, log e a planilha da relação das localizações — só admin) e reservar/liberar pedido.
 - `lib/checkout/rotas-shopee-sessao.js` — as rotas da sessão da Shopee (semear o cookie, devolução).
 - `lib/checkout/rotinas-custo-empresa.js` — monta as rotinas de custo de uma empresa.
-- `lib/checkout/saude-dados-empresa.js` — saúde dos dados da empresa e a preparação automática na subida.
+- `lib/checkout/saude-dados-empresa.js` — saúde dos dados da empresa e a preparação automática na subida: o plano do ano quando o histórico está vazio e o plano que relê as vendas antigas sem a fonte da comissão/frete (uma vez por período).
 - `lib/checkout/saude-shopee.js` — saúde da conta na Shopee (leitura ao vivo e uma foto por dia).
 - `lib/checkout/separacao.js` — a lista de separação (picking) por SKU e por pedido; (v124) `itensDoPedido`: os itens do pedido com o kit nos componentes — a régua da lista pela posição e da trava da finalização.
 - `lib/checkout/sessao-operador.js` — a sessão de operador (cookie assinado).
