@@ -1350,7 +1350,7 @@ async function checarCancBling(){
       else if(t.acao === 'devolucao'){ fazer = 'gerar a <b>NF de DEVOLUÇÃO</b> (emitida há ' + _nfaHoras(t.horas_desde_a_emissao) + ' — passou das 24 h do cancelamento)'; bts = bGerar + ' ' + bDevolvi + ' ' + bCancelei; }
       else { fazer = 'cancelar a nota (até 24 h da emissão) ou devolver — não sei quando foi emitida'; bts = bCancelei + ' ' + bDevolvi; }
       const quemConfere = _cbDe[pid].confere === 'admin' ? ' <span style="opacity:.85">— antes de devolver, confira no ' + loja + ' que a venda foi cancelada <b>sem envio</b></span>' : '';
-      const semProva = t.prova_local === false ? ' <span style="opacity:.85">⚠️ pedido antigo: não tenho mais o registro de bipagem dele</span>' : '';
+      const semProva = (t.prova_local === false ? ' <span style="opacity:.85">⚠️ pedido antigo: não tenho mais o registro de bipagem dele</span>' : '') + (t.bipado_no_lote === true ? ' <b>📦 está BIPADO num lote ABERTO da Expedição — tire do lote lá (NÃO ENTREGAR) antes de tratar</b>' : '');   /* (13/12 — Codex 13/12, item 2.3: bipado não é entregue) */
       out += '<div style="margin-top:6px">• <a href="' + _blingLista('pedido', t.numero, t.data, pid) + '" target="_blank" rel="noopener" style="color:#fecaca"><b>Pedido ' + num + '</b></a>'
           + ' · ' + loja + _cbLinkVenda(t) + ' · ' + notaLink + ': ' + fazer + quemConfere + semProva + '<br>' + bts + '</div>';
     }

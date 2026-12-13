@@ -292,6 +292,48 @@
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
    "de": "if (!nlPed) return nao('sem_numero', 'o pedido está sem o número do TikTok",
    "para": "if (false) return nao('sem_numero', 'o pedido está sem o número do TikTok"
+  },
+  {
+   "nome": "t39 (13/12) o tratar aceita o bipado num lote aberto",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "if (exp[id] === 'lote_aberto') return nao('no_lote',",
+   "para": "if (false) return nao('no_lote',"
+  },
+  {
+   "nome": "t40 (13/12) a lista não marca o bipado no lote",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "exp[String(x.pedido_id)] === 'lote_aberto' ? { bipado_no_lote: true } : {}",
+   "para": "false ? { bipado_no_lote: true } : {}"
+  },
+  {
+   "nome": "t41 (13/12) todo pendente vem marcado como bipado no lote",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "exp[String(x.pedido_id)] === 'lote_aberto' ? { bipado_no_lote: true } : {}",
+   "para": "true ? { bipado_no_lote: true } : {}"
+  },
+  {
+   "nome": "t42 (13/12) o bipado num lote aberto sai do aviso como se tivesse saído",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "const ficam = lido.pendentes.filter((x) => exp[String(x.pedido_id)] !== 'expedido');",
+   "para": "const ficam = lido.pendentes.filter((x) => exp[String(x.pedido_id)] !== 'expedido' && exp[String(x.pedido_id)] !== 'lote_aberto');"
+  },
+  {
+   "nome": "t43 (13/12) o lote aberto não conta como resposta do Expedição",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "return e === 'expedido' || e === 'lote_aberto' || e === 'nao_expedido' || e === 'desconhecido'; }) },",
+   "para": "return e === 'expedido' || e === 'nao_expedido' || e === 'desconhecido'; }) },"
+  },
+  {
+   "nome": "t44 (13/12) a recusa do lote aberto sai com a etapa do postado",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "return nao('no_lote', 'o Expedição registra esse pedido como BIPADO num lote ainda ABERTO",
+   "para": "return nao('postado', 'o Expedição registra esse pedido como BIPADO num lote ainda ABERTO"
+  },
+  {
+   "nome": "t45 (13/12) o bipado num lote aberto vai pro saiu_pelo_expedicao",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "const sairam = lido.pendentes.filter((x) => exp[String(x.pedido_id)] === 'expedido')",
+   "para": "const sairam = lido.pendentes.filter((x) => exp[String(x.pedido_id)] === 'expedido' || exp[String(x.pedido_id)] === 'lote_aberto')"
   }
  ]
 }

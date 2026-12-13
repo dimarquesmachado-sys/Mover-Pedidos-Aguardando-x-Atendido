@@ -8,8 +8,8 @@
   {
    "nome": "v1 o bipado é lido e fica na lista",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "if (conf[id] || marcado || (ant && ant.estado === 'bipado')) {\n          const ficou",
-   "para": "if (false) {\n          const ficou"
+   "de": "if (conf[id] || marcado || (ant && ant.estado === 'bipado')) {\n          /* (13/12",
+   "para": "if (false) {\n          /* (13/12"
   },
   {
    "nome": "v2 nota cancelada conta como valendo",

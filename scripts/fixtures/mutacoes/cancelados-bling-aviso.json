@@ -206,8 +206,8 @@
   {
    "nome": "u36 pedido antigo sem aviso",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "const semProva = t.prova_local === false ?",
-   "para": "const semProva = false ?"
+   "de": "const semProva = (t.prova_local === false ?",
+   "para": "const semProva = (false ?"
   },
   {
    "nome": "u37 link do ML em todo marketplace",
@@ -262,6 +262,24 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": ".some((t) => t.acao !== 'cancelar')) /* 11/12:",
    "para": ".some((t) => t.acao === 'nenhuma')) /* 11/12:"
+  },
+  {
+   "nome": "u51 (13/12) o bipado num lote aberto fica sem o aviso de tirar do lote",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(t.bipado_no_lote === true ? ' <b>📦",
+   "para": "(false ? ' <b>📦"
+  },
+  {
+   "nome": "u52 (13/12) toda linha manda tirar do lote",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(t.bipado_no_lote === true ? ' <b>📦",
+   "para": "(t.bipado_no_lote ? ' <b>📦"
+  },
+  {
+   "nome": "u53 (13/12) o aviso do lote vai depois dos botões",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "+ ': ' + fazer + quemConfere + semProva + '<br>' + bts + '</div>';",
+   "para": "+ ': ' + fazer + quemConfere + '<br>' + bts + semProva + '</div>';"
   }
  ]
 }

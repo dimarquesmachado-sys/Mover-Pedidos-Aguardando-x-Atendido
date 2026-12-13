@@ -22,14 +22,14 @@
   {
    "nome": "e3 coletado não é expedido",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (p.coletado === true || p.bipado === true || p.status === 'coletado') return 'expedido';",
-   "para": "if (p.bipado === true) return 'expedido';"
+   "de": "  if (p.coletado === true || p.status === 'coletado') return 'expedido';\n",
+   "para": ""
   },
   {
    "nome": "e4 bipado não é expedido",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (p.coletado === true || p.bipado === true || p.status === 'coletado') return 'expedido';",
-   "para": "if (p.coletado === true || p.status === 'coletado') return 'expedido';"
+   "de": "if (p.bipado === true) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';",
+   "para": "if (false) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';"
   },
   {
    "nome": "e5 'problema' vira não expedido",
@@ -71,7 +71,7 @@
    "nome": "e11 guarda o não sei",
    "arquivo": "lib/checkout/expedicao-consulta.js",
    "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(id, { em: agora(), estado: e });",
-   "para": "guarda.set(id, { em: agora(), estado: e });"
+   "para": "if (true) guarda.set(id, { em: agora(), estado: e });"
   },
   {
    "nome": "e12 a guarda nunca vence",
@@ -168,6 +168,60 @@
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "lerConferidos: () => readJson(CONFERIDOS_FILE, {}), expedicao: _expedicaoCanc || undefined,",
    "para": "lerConferidos: () => readJson(CONFERIDOS_FILE, {}),"
+  },
+  {
+   "nome": "e17 (13/12) o bipe num lote aberto é lido como expedido (a regra de antes)",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "return p.lote_fechado === false ? 'lote_aberto' : 'expedido';",
+   "para": "return 'expedido';"
+  },
+  {
+   "nome": "e18 (13/12) o bipe sem o Expedição dizer do lote vira lote aberto",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "p.lote_fechado === false ? 'lote_aberto'",
+   "para": "p.lote_fechado !== true ? 'lote_aberto'"
+  },
+  {
+   "nome": "e19 (13/12) o texto \"false\" abre o estado novo",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "p.lote_fechado === false ? 'lote_aberto'",
+   "para": "(p.lote_fechado === false || p.lote_fechado === 'false') ? 'lote_aberto'"
+  },
+  {
+   "nome": "e20 (13/12) o coletado com o lote dito aberto vira lote aberto (a ordem)",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "  if (p.coletado === true || p.status === 'coletado') return 'expedido';\n  if (p.bipado === true) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';",
+   "para": "  if (p.bipado === true) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';\n  if (p.coletado === true || p.status === 'coletado') return 'expedido';"
+  },
+  {
+   "nome": "e21 (13/12) o lote aberto entra na guarda (não pergunta de novo)",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(",
+   "para": "if (e === 'expedido' || e === 'nao_expedido' || e === 'lote_aberto') guarda.set("
+  },
+  {
+   "nome": "e22 (#1282) a resposta nova que não decide deixa a guarda de antes respondendo",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "        else if (respondeu) guarda.delete(id);\n",
+   "para": ""
+  },
+  {
+   "nome": "e23 (#1282) a pergunta sem resposta também apaga a guarda",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "        else if (respondeu) guarda.delete(id);",
+   "para": "        else guarda.delete(id);"
+  },
+  {
+   "nome": "e24 (#1282) o id que não veio na resposta conta como respondido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "const respondeu = !!(ped && Object.prototype.hasOwnProperty.call(ped, id));",
+   "para": "const respondeu = !!ped;"
+  },
+  {
+   "nome": "e25 (#1282) só `lote_aberto` e `desconhecido` tiram a guarda de antes (o estado que não sei ler, não)",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "        else if (respondeu) guarda.delete(id);",
+   "para": "        else if (e === 'lote_aberto' || e === 'desconhecido') guarda.delete(id);"
   }
  ]
 }
