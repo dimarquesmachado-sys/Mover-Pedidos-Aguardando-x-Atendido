@@ -213,6 +213,19 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       c = cena({ extra: expd({ 604: 'expedido' }) }); r = await c.pedir('?preparar=604&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, /Expedição/.test(r.erro), /Devoluções/.test(r.erro)], [false, 'postado', true, true]);
       c = cena({ extra: expd({ 602: 'expedido' }) }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.etapa, c.tkIdas.length], [false, 'postado', 0], 'nem consulta o TikTok');
       c = cena({ extra: expd({ 604: 'expedido' }) }); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, c.tratados()], [false, 'postado', null]);
+      /* (13/12 — Codex, revisão de 13/12, item 2.3: bipado não é entregue) BIPADO NUM LOTE AINDA ABERTO: não é "saiu" — fica no aviso, marcado
+         (a tela manda tirar do lote lá), e NÃO vai pro saiu_pelo_expedicao; e o tratar o recusa enquanto estiver bipado, mesmo com a
+         palavra do admin e sem nem ler o marketplace — nada é gravado */
+      x = expd({ 601: 'lote_aberto', 603: 'expedido', 604: 'nao_expedido' }); c = cena({ extra: x }); r = await c.pedir('');
+      assert.deepStrictEqual([r.pendentes.map((p) => [p.pedido_id, p.confirmacao, p.bipado_no_lote]), r.saiu_pelo_expedicao.map((p) => p.pedido_id), r.total],
+        [[['601', 'admin', true], ['602', 'tiktok', undefined], ['604', 'expedicao', undefined]], ['603'], 3], 'o do lote aberto fica no aviso, marcado; só o do lote fechado sai');
+      c = cena({ extra: { expedicao: { consultar: async () => ({ 601: 'lote_aberto' }) } } }); r = await c.pedir(''); assert.deepStrictEqual(r.expedicao, { ligada: true, respondeu: true }, '"lote aberto" é resposta do Expedição');
+      c = cena({ extra: expd({ 604: 'lote_aberto' }) }); r = await c.pedir('?preparar=604&conferi=sim');
+      assert.deepStrictEqual([r.ok, r.etapa, r.erro], [false, 'no_lote', 'o Expedição registra esse pedido como BIPADO num lote ainda ABERTO (não foi entregue ao motorista por lá) — tire o pacote do lote no app de Expedição (ele avisa NÃO ENTREGAR) e trate de novo; não trato enquanto estiver bipado']);
+      c = cena({ extra: expd({ 602: 'lote_aberto' }) }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.etapa, c.tkIdas.length], [false, 'no_lote', 0], 'nem consulta o TikTok');
+      c = cena({ extra: expd({ 604: 'lote_aberto' }) }); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, c.tratados()], [false, 'no_lote', null], 'nada gravado');
+      /* tiraram do lote: o Expedição passa a dizer "não saiu" — trata, sem perguntar */
+      c = cena({ extra: expd({ 604: 'nao_expedido' }) }); r = await c.pedir('?preparar=604'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'expedicao']);
       /* onde há leitor do marketplace, "não expedido" NÃO dispensa o leitor: os dois têm que concordar */
       c = cena({ extra: expd({ 602: 'nao_expedido' }) }); c.tk.TK602 = TKCANC('TK602', { line_items: [{ display_status: 'IN_TRANSIT', package_status: 'IN_TRANSIT' }] }); r = await c.pedir('?preparar=602'); assert.strictEqual(r.ok, false, 'o TikTok mostra envio: recusa — ' + JSON.stringify(r).slice(0, 200));
       c = cena({ extra: expd({ 602: 'nao_expedido' }) }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.confirmacao, c.tkIdas.length], [true, 'tiktok', 1]);

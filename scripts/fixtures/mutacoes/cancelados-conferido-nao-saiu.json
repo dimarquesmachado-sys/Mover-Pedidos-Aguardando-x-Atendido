@@ -9,20 +9,20 @@
   {
    "nome": "v1 conferido é sempre bipado",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "const ficou = naExp[id] === 'nao_expedido' || (naExp[id] !== 'expedido' && marcado);",
+   "de": "const ficou = naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto' || (naExp[id] !== 'expedido' && marcado);",
    "para": "const ficou = false;"
   },
   {
    "nome": "v2 qualquer resposta reabre",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "const ficou = naExp[id] === 'nao_expedido' || (",
+   "de": "const ficou = naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto' || (",
    "para": "const ficou = !!naExp[id] || ("
   },
   {
    "nome": "v3 a marca some quando o Expedição esquece",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": "const ficou = naExp[id] === 'nao_expedido' || (naExp[id] !== 'expedido' && marcado);",
-   "para": "const ficou = naExp[id] === 'nao_expedido';"
+   "de": "const ficou = naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto' || (naExp[id] !== 'expedido' && marcado);",
+   "para": "const ficou = naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto';"
   },
   {
    "nome": "v4 o saiu do Expedição não desfaz",
@@ -39,7 +39,7 @@
   {
    "nome": "v6 bipado antigo não é reaberto",
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
-   "de": " && !(ant.estado === 'bipado' && !ant.tratado && naExp[id] === 'nao_expedido')) { resumo.ja_resolvidos++; continue; }",
+   "de": " && !(ant.estado === 'bipado' && !ant.tratado && (naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto'))) { resumo.ja_resolvidos++; continue; }",
    "para": ") { resumo.ja_resolvidos++; continue; }"
   },
   {
@@ -81,7 +81,7 @@
   {
    "nome": "r4 nao_sei conta como resposta",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "return e === 'expedido' || e === 'nao_expedido' || e === 'desconhecido'; }) },",
+   "de": "return e === 'expedido' || e === 'lote_aberto' || e === 'nao_expedido' || e === 'desconhecido'; }) },",
    "para": "return !!e; }) },"
   },
   {
@@ -125,6 +125,18 @@
    "arquivo": "lib/checkout/cancelados-bling-vigia.js",
    "de": "if (conf[id] || marcado || (ant && ant.estado === 'bipado')) {",
    "para": "if (conf[id] || marcado) {"
+  },
+  {
+   "nome": "v17 (13/12) o bipado num lote aberto é fechado como bipado (saiu)",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "const ficou = naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto' || (",
+   "para": "const ficou = naExp[id] === 'nao_expedido' || ("
+  },
+  {
+   "nome": "v18 (13/12) o bipado antigo não é reaberto pelo lote aberto",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "(naExp[id] === 'nao_expedido' || naExp[id] === 'lote_aberto'))) { resumo.ja_resolvidos++; continue; }",
+   "para": "(naExp[id] === 'nao_expedido'))) { resumo.ja_resolvidos++; continue; }"
   }
  ]
 }

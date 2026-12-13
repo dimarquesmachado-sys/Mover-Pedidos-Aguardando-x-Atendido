@@ -104,6 +104,13 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   assert.ok(linhas[3].includes('não sei quando foi emitida') && linhas[3].includes(': cancelar') && linhas[3].includes('<a href="https://www.bling.com.br/notas.fiscais.php?tb_busca=130500&tb_desde=2026-11-26#list" target="_blank" rel="noopener" style="color:#fecaca"><b>NF 130500</b></a>') && linhas[3].includes('pedido antigo: não tenho mais o registro de bipagem'), linhas[3]);
   assert.deepStrictEqual((linhas[3].match(/onclick="[^"]+"/g) || []).filter((x) => !/stopPropagation/.test(x) /* o ↗ do marketplace */).map((x) => /Canc\w+\('44','2004','(\w+)'/.exec(x)[1]), ['cancelada', 'devolvida']);
   assert.ok(!/pedido antigo/.test(linhas[0]) && /Se a devolução dessa nota já foi feita por fora/.test(h));
+  /* (13/12 — Codex, revisão de 13/12, item 2.3: bipado não é entregue) o pedido que está BIPADO num lote ainda ABERTO da Expedição
+     (`bipado_no_lote`): a linha dele manda tirar do lote lá; os outros não ganham o aviso; e ele convive com o "pedido antigo" */
+  { const n3 = nav({ lista: { ok: true, pendentes: [P({ bipado_no_lote: true }), P({ pedido_id: '22', numero: 2002 }), P({ pedido_id: '44', numero: 2004, prova_local: false, bipado_no_lote: true }), P({ pedido_id: '55', numero: 2005, bipado_no_lote: 'sim' })] } });
+    await n3.f.checarCancBling();
+    const l3 = n3.el.innerHTML.split('<div style="margin-top:6px">• ').slice(1), AVISO_LOTE = ' <b>📦 está BIPADO num lote ABERTO da Expedição — tire do lote lá (NÃO ENTREGAR) antes de tratar</b>';
+    assert.deepStrictEqual(l3.map((l) => l.split(AVISO_LOTE).length - 1), [1, 0, 1, 0], 'só nos marcados (e a marca tem que ser `true`)');
+    assert.ok(l3[0].indexOf(AVISO_LOTE + '<br>') > 0 && l3[2].includes('pedido antigo: não tenho mais o registro de bipagem dele</span>' + AVISO_LOTE + '<br>'), 'antes dos botões, depois do "pedido antigo": ' + l3[2].slice(-500)); }
   /* um só: singular */
   n = nav({ lista: { ok: true, pendentes: [P()] } }); await n.f.checarCancBling(); assert.ok(/^<b>🚫 1 pedido que o Bling já CANCELOU com a nota de venda ainda VALENDO<\/b> — não está mais na fila/.test(n.el.innerHTML));
   /* 11/12 (o dono, com o pedido 7851 da AMB: o texto falava de "já gerei a devolução" e o botão não estava lá) — até 24 h só "já cancelei": sem o texto */

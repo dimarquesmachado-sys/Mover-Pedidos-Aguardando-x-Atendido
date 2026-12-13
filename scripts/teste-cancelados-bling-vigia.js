@@ -254,6 +254,18 @@ process.on('exit', (cod) => { if (!_chegouAoFim && cod === 0) { console.error('F
     for (const mapa of [{ 4: 'expedido' }, { 4: 'desconhecido' }, { 4: 'nao_sei' }, {}, 'ESTOURA', { 4: 'qualquer' }]) {
       x = expd(mapa); c = cena(Object.assign(MUNDO(), { extra: { expedicao: x.expedicao } })); r = await c.vig.varrer({});
       assert.deepStrictEqual([r.bipados, r.conferidos_que_nao_sairam, c.reg().pedidos[4].estado, c.detalhes().includes('/pedidos/vendas/4')], [1, undefined, 'bipado', false], JSON.stringify(mapa)); }
+    /* (13/12 — Codex, revisão de 13/12, item 2.3: bipado não é entregue) O EXPEDIÇÃO DIZ "BIPADO NUM LOTE AINDA ABERTO": o pacote não saiu
+       por lá — o conferido entra no aviso, marcado, como o "não saiu"; o lote que FECHA com ele o tira do aviso; tirado do lote, fica */
+    x = expd({ 4: 'lote_aberto' }); c = cena(Object.assign(MUNDO(), { extra: { expedicao: x.expedicao } })); r = await c.vig.varrer({});
+    assert.deepStrictEqual([r.bipados, r.conferidos_que_nao_sairam, c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu, c.vig.pendentes().pendentes.map((p) => p.pedido_id)], [0, 1, 'nf_valendo', true, ['1', '4', '7']],
+      'no lote aberto: está no aviso');
+    x.set({ 4: 'nao_expedido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu], ['nf_valendo', true], 'tiraram do lote: continua no aviso');
+    x.set({ 4: 'lote_aberto' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, r.bipados], ['nf_valendo', 0], 'bipado de novo, lote aberto: continua');
+    x.set({ 4: 'expedido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, r.bipados, c.vig.pendentes().pendentes.map((p) => p.pedido_id)], ['bipado', 1, ['1', '7']], 'o lote fechou com ele: saiu');
+    /* e o RESGATE também: o que eu já tinha fechado como "bipado" é reaberto quando o Expedição diz que está num lote aberto */
+    { const c0 = cena(MUNDO()); await c0.vig.varrer({}); assert.strictEqual(c0.reg().pedidos[4].estado, 'bipado');
+      const y = expd({ 4: 'lote_aberto' }), c1 = cena(Object.assign(MUNDO(), { dir: c0.dir, agora: AGORA + 3600e3, extra: { expedicao: y.expedicao } })); r = await c1.vig.varrer({});
+      assert.deepStrictEqual([y.idas, c1.reg().pedidos[4].estado, c1.reg().pedidos[4].conferido_nao_saiu, r.conferidos_que_nao_sairam], [[['4']], 'nf_valendo', true, 1]); }
     /* RESGATE: o que eu já tinha fechado como "bipado" (antes desta peça) é reaberto quando o Expedição diz que não saiu */
     c = cena(MUNDO()); r = await c.vig.varrer({}); assert.strictEqual(c.reg().pedidos[4].estado, 'bipado');
     x = expd({ 4: 'nao_expedido' }); const c2 = cena(Object.assign(MUNDO(), { dir: c.dir, agora: AGORA + 3600e3, extra: { expedicao: x.expedicao } })); r = await c2.vig.varrer({});
