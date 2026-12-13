@@ -699,7 +699,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     desenho. Agora o prédio onde as viagens pararam fica VERDE (mais forte = mais viagens pararam ali; o laranja continua das setas),
     o título dele diz quantas, e a legenda diz "nenhuma troca de rua neste período" e o que é o verde. O desenho é o da pessoa
     escolhida (o lugar escolhido não mexe nele). (relatorio-caminho-galpao › noPredio, pintaPlanta, legendaPlanta.)
-    Anotado: o 📦 Estoque tem o mesmo ponto do livre sem o estoque da outra empresa (o "N livres" do número de posições) — PR dele.
+    ✅ (13/12) o 📦 Estoque tinha o mesmo ponto do livre sem o estoque da outra empresa: sem ele, as posições dizem "N% com
+      estoque da Girassol" e não contam "livres" (a posição da outra pareceria livre) — como na escolha de uma empresa só.
   - ✅ (13/12) **escolher a empresa** — o dono: "Parte relatorio, pro admin, deixa eu escolher girassol, good uma d cada vez ou ver
     ambas." No galpão dividido, ao lado das abas, as teclas "as duas · Girassol · GOOD" (a escolhida fica lembrada no aparelho) valem
     pros quatro relatórios; o título diz "· só GOOD" e a planilha leva o nome dela. No galpão de uma empresa só, as teclas não aparecem.

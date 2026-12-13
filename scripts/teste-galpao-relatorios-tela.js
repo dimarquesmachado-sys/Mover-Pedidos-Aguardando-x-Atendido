@@ -484,6 +484,8 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const t = abrir({ tudo: () => ({ ok: true, produtos: PRODUTOS.slice(0, 2), vizinha: { id: 'good', nome: 'GOOD', erro: 'fora' }, pesos_erro: 'sem o estoque contado da GOOD, o peso não fecha', tabela_erro: 'sem a tabela do Bling' }) }); await folga();
     assert.deepStrictEqual([t.el('aviso').textContent, t.el('aviso').className, t.numeros()[3]],
       ['⚠️ O estoque contado da GOOD não carregou: o relatório está SEM os produtos dela.\n⚖️ sem o estoque contado da GOOD, o peso não fecha\n📦 sem a tabela do Bling', 'msg erro', 'Unidades: 21']);
+    /* (13/12, anotado no #1291) sem o estoque da GOOD, a posição dela pareceria livre: as posições são "com estoque da Girassol", sem "livres" */
+    assert.deepStrictEqual([/% com estoque da Girassol</.test(t.el('numeros').innerHTML), /livre/.test(t.el('numeros').innerHTML)], [true, false], 'sem o estoque da outra empresa, o 📦 contou posições livres: ' + t.el('numeros').innerHTML);
     const t2 = abrir({ tudo: () => ({ ok: true, produtos: PRODUTOS, vizinha: { id: 'good', erro: 'fora' } }) }); await folga();
     assert.strictEqual(t2.el('aviso').textContent, '⚠️ O estoque contado da outra empresa do galpão não carregou: o relatório está SEM os produtos dela.'); }
   { /* o Sair que não saiu: diz (e não recarrega) */
