@@ -1,0 +1,196 @@
+'use strict';
+/* 13/12/2026 — AGENTES DE PREÇO: A ESTRATÉGIA, O DIÁRIO E A RODADA (docs/AGENTES-PRECO.md).
+   Exercita as peças DE PRODUÇÃO (lib/agente-preco-estrategias, lib/agente-preco-diario, lib/agente-preco-rodada) com
+   pastas temporárias e observações de mentira — nenhum marketplace — e prova:
+   A  a estratégia cobertura: baixa quando o estoque não acaba no prazo, sobe quando acaba antes, não mexe dentro da
+      tolerância, e sem dado não propõe nada (dizendo o que faltou); a controle nunca propõe;
+   B  o diário: uma linha por decisão no arquivo do MÊS DE SÃO PAULO; só os campos conhecidos; entrada inválida lança;
+      linha cortada contada como ilegível (nunca some calada); o que conta como mudança e o "hoje" de São Paulo;
+   C  a rodada inteira em SOMBRA: propõe, mede, julga, registra — e na rodada seguinte o intervalo segura o mesmo anúncio;
+      o teto do dia vale DENTRO da rodada; desligado/freado não roda; autônomo sem mão registra SEM_MAOS e não mexe;
+      diário com linha ilegível = tudo adiado; diário que não grava = rodada parada; duas rodadas juntas = a 2ª não roda. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const E = require('../lib/agente-preco-estrategias');
+const D = require('../lib/agente-preco-diario');
+const R = require('../lib/agente-preco-rodada');
+const CFG = require('../lib/agente-preco-config');
+const MG = require('../lib/agente-preco-margem');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agente-preco-rodada-'));
+const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
+
+(async () => {
+  /* ═══ A — estratégias ═══ */
+  const OBS = (m) => Object.assign({ empresa: 'ambtotal', sku: 'KP16', canal: 'mercado_livre', anuncio: 'MLB1', preco_atual: 100, saldo: 100, venda_dia: 1, prazo_dias: 60 }, m || {});
+  {
+    const lento = E.cobertura(OBS());              /* 100 dias de cobertura pra 60 de prazo → baixa 3% */
+    assert.strictEqual(lento.propostas.length, 1);
+    assert.deepStrictEqual([lento.propostas[0].preco_novo, lento.propostas[0].acao, lento.propostas[0].estrategia, lento.pulou], [97, 'preco', 'cobertura', null]);
+    assert.ok(/100 em estoque, 1 por dia → cobertura de 100 dias pra um prazo de 60 dias \(±20%\): baixar 3% \(100\.00 → 97\.00\)/.test(lento.propostas[0].motivo), lento.propostas[0].motivo);
+    assert.strictEqual(E.cobertura(OBS({ venda_dia: 3 })).propostas[0].preco_novo, 103, '33 dias pra 60 → sobe');
+    assert.deepStrictEqual(E.cobertura(OBS({ venda_dia: 100 / 55 })), { propostas: [], pulou: null }, 'dentro da tolerância não mexe');
+    assert.deepStrictEqual(E.cobertura(OBS({ venda_dia: 100 / 72 })), { propostas: [], pulou: null }, '72 dias = exatamente +20%: não mexe');
+    assert.strictEqual(E.cobertura(OBS({ venda_dia: 0 })).propostas[0].preco_novo, 97, 'parado com estoque → baixa');
+    assert.ok(/sem venda no período/.test(E.cobertura(OBS({ venda_dia: 0 })).propostas[0].motivo));
+    assert.deepStrictEqual(E.cobertura(OBS({ saldo: 0 })), { propostas: [], pulou: 'sem estoque' });
+    assert.deepStrictEqual(E.cobertura(OBS({ saldo: null, venda_dia: undefined })), { propostas: [], pulou: 'sem dado: estoque, venda por dia' });
+    assert.deepStrictEqual(E.cobertura(OBS({ prazo_dias: null })), { propostas: [], pulou: 'sem dado: prazo' });
+    assert.strictEqual(E.cobertura(OBS({ preco_atual: 19.9 })).propostas[0].preco_novo, 19.3, 'arredonda pros centavos');
+    assert.strictEqual(E.cobertura(OBS({ preco_atual: 0.1 })).propostas.length, 0, 'passo que não muda o centavo não vira proposta');
+    assert.strictEqual(E.cobertura(OBS(), { passo_pct: 1 }).propostas[0].preco_novo, 99);
+    assert.deepStrictEqual(E.controle(OBS()), { propostas: [], pulou: null });
+  }
+
+  /* ═══ B — diário ═══ */
+  {
+    const dir = path.join(tmp, 'diario');
+    const ent = (m) => Object.assign({ empresa: 'ambtotal', sku: 'KP16', anuncio: 'MLB1', decisao: 'sombra', codigo: 'OK', efeito: 'simulada' }, m || {});
+    D.registrar(dir, ent({ cliente: 'Fulano', token: 'segredo' }), { agora: AGORA });
+    const virada = Date.parse('2027-01-01T02:30:00Z');   /* 23h30 de 31/12 em São Paulo */
+    D.registrar(dir, ent({ anuncio: 'MLB2' }), { agora: virada });
+    assert.ok(fs.existsSync(D.arquivoDoMes(dir, '2026-12')) && !fs.existsSync(D.arquivoDoMes(dir, '2027-01')), 'o mês é o de São Paulo');
+    const lido = D.lerMes(dir, '2026-12');
+    assert.deepStrictEqual([lido.entradas.length, lido.ilegiveis], [2, 0]);
+    assert.ok(!('cliente' in lido.entradas[0]) && !('token' in lido.entradas[0]), 'campo fora da lista não entra no diário');
+    assert.strictEqual(lido.entradas[0].em, new Date(AGORA).toISOString());
+    for (const ruim of [{ decisao: 'talvez' }, { efeito: 'quase' }, { codigo: '' }, { empresa: undefined }]) assert.throws(() => D.registrar(dir, ent(ruim), { agora: AGORA }), JSON.stringify(ruim));
+    const grande = D.registrar(dir, ent({ motivo_estrategia: 'x'.repeat(40000) }), { agora: AGORA });
+    assert.ok(grande.motivo_estrategia.length < 2100, 'texto enorme é cortado, a linha fica');
+    /* processo morto no meio da escrita */
+    fs.appendFileSync(D.arquivoDoMes(dir, '2026-12'), '{"em":"2026-12-13T15:01:00.000Z","empresa":"amb');
+    const cortado = D.lerMes(dir, '2026-12');
+    assert.deepStrictEqual([cortado.entradas.length, cortado.ilegiveis], [3, 1]);
+    assert.deepStrictEqual(D.lerMes(dir, '2025-01'), { entradas: [], ilegiveis: 0 }, 'mês sem arquivo não é erro');
+
+    const dir2 = path.join(tmp, 'recentes');
+    D.registrar(dir2, ent({ anuncio: 'A' }), { agora: Date.parse('2026-11-20T15:00:00Z') });                       /* mês anterior */
+    D.registrar(dir2, ent({ anuncio: 'B', efeito: 'executada', decisao: 'executar' }), { agora: AGORA - 3600e3 });     /* hoje */
+    D.registrar(dir2, ent({ anuncio: 'C', efeito: 'pendente_aprovacao', decisao: 'aprovar' }), { agora: AGORA });     /* não conta */
+    D.registrar(dir2, ent({ anuncio: 'D' }), { agora: Date.parse('2026-12-13T02:00:00Z') });                       /* 23h de 12/12 em SP: não é hoje */
+    const rc = D.recentes(dir2, { agora: AGORA });
+    assert.deepStrictEqual([rc.historico.map((h) => h.anuncio).sort(), rc.acoes_hoje, rc.ilegiveis], [['A', 'B', 'D'], 1, 0]);
+  }
+
+  /* ═══ C — a rodada ═══ */
+  const BOA = { modo: 'sombra', empresa: 'amb', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 3, skus: ['KP16', 'LX-80', 'CX9'], prazo_dias_padrao: 60, acoes_max_dia: 2 };
+  const pasta = (nome, cfg) => { const d = path.join(tmp, nome); fs.mkdirSync(d, { recursive: true }); if (cfg) fs.writeFileSync(path.join(d, CFG.ARQUIVO), JSON.stringify(cfg)); return d; };
+  const ANUNCIO_OK = { status: 'active', automatizado: false, promocao_ativa: false };
+  const obsDe = (sku, anuncio, m) => Object.assign({ sku, canal: 'mercado_livre', anuncio, preco_atual: 100, saldo: 100, venda_dia: 1, anuncio_info: ANUNCIO_OK }, m || {});
+  const medidas = [];
+  const margemDe = async (obs, preco) => {
+    medidas.push([obs.anuncio, preco]);
+    return MG.margemUnitaria({ preco, custo: 30, tarifa: { valor: preco * 0.165, preco_ref: preco, fonte: 'teste' }, frete: { valor: 12.35, preco_ref: preco, fonte: 'teste' },
+      aliquota: { valor: 10, fonte: 'painel' }, folga_imposto_pp: 0 });
+  };
+  {
+    const dir = pasta('sombra', BOA);
+    const OBS4 = [obsDe('KP16', 'MLB1'), obsDe('LX-80', 'MLB2'), obsDe('CX9', 'MLB3'), obsDe('FORA', 'MLB9'), obsDe('KP16', 'MLB4', { saldo: null })];
+    const r1 = await R.rodada({ empresa: 'amb', dir, observacoes: OBS4, margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([r1.rodou, r1.ok, r1.modo, r1.observados, r1.fora_da_lista, r1.propostas, r1.registradas], [true, true, 'sombra', 5, 1, 3, 3]);
+    assert.deepStrictEqual(r1.decisoes, { sombra: 2, adiar: 1 }, 'o teto do dia (2) vale DENTRO da rodada: a 3ª mudança fica pra amanhã');
+    assert.deepStrictEqual(r1.pulados, [{ sku: 'KP16', anuncio: 'MLB4', motivo: 'sem dado: estoque' }]);
+    assert.deepStrictEqual(medidas.slice(0, 2), [['MLB1', 97], ['MLB1', 100]], 'mede no preço novo E no de hoje');
+    const linhas = D.lerMes(dir, '2026-12').entradas;
+    assert.deepStrictEqual(linhas.map((l) => [l.anuncio, l.decisao, l.codigo, l.efeito]),
+      [['MLB1', 'sombra', 'OK', 'simulada'], ['MLB2', 'sombra', 'OK', 'simulada'], ['MLB3', 'adiar', 'TETO_DIA', 'nenhum']]);
+    assert.ok(linhas[0].margem && linhas[0].margem.mc === 28.94 && /cobertura de 100 dias/.test(linhas[0].motivo_estrategia), 'o diário guarda os números e o porquê');
+    assert.ok(linhas.every((l) => l.rodada === linhas[0].rodada && l.empresa === 'ambtotal'));
+
+    /* rodada seguinte, 2h depois: o mesmo anúncio está no intervalo; o teto do dia segue cheio */
+    const r2 = await R.rodada({ empresa: 'ambtotal', dir, observacoes: [obsDe('KP16', 'MLB1'), obsDe('CX9', 'MLB3')], margemDe, agora: AGORA + 2 * 3600e3, env: {} });
+    assert.deepStrictEqual(r2.decisoes, { adiar: 2 });
+    const ult = D.lerMes(dir, '2026-12').entradas.slice(-2);
+    assert.deepStrictEqual(ult.map((l) => l.codigo), ['INTERVALO', 'TETO_DIA']);
+
+    /* no dia seguinte (25h depois) volta a poder */
+    const r3 = await R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA + 25 * 3600e3, env: {} });
+    assert.deepStrictEqual(r3.decisoes, { sombra: 1 });
+
+    /* freio e desligado: não roda nem grava */
+    const antes = D.lerMes(dir, '2026-12').entradas.length;
+    const fr = await R.rodada({ empresa: 'amb', dir, observacoes: OBS4, margemDe, agora: AGORA, env: { AGENTES_PRECO_DESLIGAR: '1' } });
+    assert.deepStrictEqual([fr.rodou, fr.motivo], [false, 'freio AGENTES_PRECO_DESLIGAR']);
+    const sem = await R.rodada({ empresa: 'girassol', dir: pasta('vazia'), observacoes: OBS4, margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([sem.rodou, sem.motivo], [false, 'sem configuração']);
+    const errada = await R.rodada({ empresa: 'girassol', dir, observacoes: OBS4, margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([errada.rodou, errada.motivo], [false, 'configuração recusada'], 'o arquivo da AMB na pasta da Girassol não liga a Girassol');
+    assert.strictEqual(D.lerMes(dir, '2026-12').entradas.length, antes);
+  }
+  {
+    /* autônomo sem mão: passou na gaiola, mas nada é mexido — e o diário diz isso */
+    const dir = pasta('autonomo', Object.assign({}, BOA, { modo: 'autonomo' }));
+    const r = await R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual(r.decisoes, { executar: 1 });
+    const l = D.lerMes(dir, '2026-12').entradas[0];
+    assert.deepStrictEqual([l.decisao, l.codigo, l.efeito], ['executar', 'SEM_MAOS', 'nenhum']);
+    assert.strictEqual(D.recentes(dir, { agora: AGORA }).acoes_hoje, 0, 'o que não foi feito não conta como feito');
+    /* aprovação: fica pendente e não conta no intervalo */
+    const dirA = pasta('aprovacao', Object.assign({}, BOA, { modo: 'aprovacao' }));
+    const ra = await R.rodada({ empresa: 'amb', dir: dirA, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([ra.decisoes, D.lerMes(dirA, '2026-12').entradas[0].efeito], [{ aprovar: 1 }, 'pendente_aprovacao']);
+  }
+  {
+    /* margem que não se mede: a medição que falha vira "não sei", não derruba a rodada */
+    const dir = pasta('medicao', BOA);
+    const r = await R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1')], agora: AGORA, env: {},
+      margemDe: async () => { throw new Error('ML respondeu 429'); } });
+    const l = D.lerMes(dir, '2026-12').entradas[0];
+    assert.deepStrictEqual([r.decisoes, l.codigo, l.detalhes.falta], [{ adiar: 1 }, 'MARGEM_DESCONHECIDA', ['a medição falhou: ML respondeu 429']]);
+  }
+  {
+    /* diário com linha ilegível: não sei o que já foi feito → tudo adiado */
+    const dir = pasta('ilegivel', BOA);
+    fs.mkdirSync(path.join(dir, D.PASTA), { recursive: true });
+    fs.writeFileSync(D.arquivoDoMes(dir, '2026-12'), '{"em":"2026-12-13T14:00:00.000Z","empresa":"ambtotal","anuncio":"MLB1","efeito":"execu');
+    const r = await R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1'), obsDe('LX-80', 'MLB2')], margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([r.diario_ilegivel, r.decisoes], [1, { adiar: 2 }]);
+    assert.ok(D.lerMes(dir, '2026-12').entradas.every((l) => l.codigo === 'NAO_SEI_HISTORICO'));
+  }
+  {
+    /* o diário não grava (disco cheio): a rodada PARA na primeira proposta — nenhum efeito sem registro */
+    const dir = pasta('sem-disco', BOA);
+    const orig = fs.appendFileSync;
+    let r;
+    fs.appendFileSync = () => { const e = new Error('ENOSPC: no space left on device'); e.code = 'ENOSPC'; throw e; };
+    try { r = await R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1'), obsDe('LX-80', 'MLB2')], margemDe, agora: AGORA, env: {} }); }
+    finally { fs.appendFileSync = orig; }
+    assert.deepStrictEqual([r.rodou, r.ok, r.registradas, r.propostas], [true, false, 0, 1], JSON.stringify(r));
+    assert.ok(/^o diário não gravou \(ENOSPC.*\) — rodada parada no SKU KP16, anúncio MLB1$/.test(r.parou), r.parou);
+    /* o diário que não se LÊ (algo no lugar da pasta): não roda */
+    const dir2 = pasta('sem-leitura', BOA);
+    fs.writeFileSync(path.join(dir2, D.PASTA), 'um arquivo no lugar da pasta do diário');
+    const r2 = await R.rodada({ empresa: 'amb', dir: dir2, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
+    assert.ok(r2.rodou === false && /^o diário não pôde ser lido: /.test(r2.motivo), JSON.stringify(r2));
+  }
+  {
+    /* duas rodadas juntas na mesma empresa: a segunda não roda */
+    const dir = pasta('concorrencia', BOA);
+    let soltar;
+    const trava = new Promise((ok) => { soltar = ok; });
+    const lenta = async (obs, preco) => { await trava; return margemDe(obs, preco); };
+    const p1 = R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1')], margemDe: lenta, agora: AGORA, env: {} });
+    const r2 = await R.rodada({ empresa: 'ambtotal', dir, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([r2.rodou, r2.motivo], [false, 'já tem uma rodada em andamento nesta empresa'], 'apelido e id canônico são a mesma trava');
+    soltar();
+    assert.deepStrictEqual((await p1).decisoes, { sombra: 1 });
+    const r3 = await R.rodada({ empresa: 'amb', dir, observacoes: [], margemDe, agora: AGORA, env: {} });
+    assert.strictEqual(r3.rodou, true, 'a trava solta no fim');
+  }
+  {
+    const r = await R.rodada({ empresa: 'amb', dir: pasta('sem-margem', BOA), observacoes: [], agora: AGORA, env: {} });
+    assert.deepStrictEqual([r.rodou, r.motivo], [false, 'sem a função que mede a margem']);
+    assert.deepStrictEqual(await R.rodada({}), { rodou: false, motivo: 'empresa não informada' });
+    /* configuração entregue pronta mas não conferida (objeto cru, ou recusada com modo de pé): não roda */
+    for (const config of [{ modo_efetivo: 'sombra', ok: false, cfg: null }, { modo_efetivo: 'sombra', ok: true, cfg: { modo: 'sombra' } }]) {
+      const rc = await R.rodada({ empresa: 'amb', dir: pasta('crua', null), config, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA });
+      assert.deepStrictEqual([rc.rodou, rc.motivo], [false, 'configuração recusada'], JSON.stringify(config));
+    }
+  }
+
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('ok — agentes de preço: a cobertura propõe com o porquê, o diário guarda cada decisão (mês de SP, linha cortada contada), e a rodada em sombra respeita intervalo, teto do dia, freio, "não sei" e para se o diário não grava');
+  process.exit(0);
+})().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
