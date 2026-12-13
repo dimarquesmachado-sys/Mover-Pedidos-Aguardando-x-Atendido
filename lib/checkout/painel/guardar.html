@@ -15,6 +15,11 @@
   2) quantas peças dele pôs ali — a posição soma (uma contagem dela) e a nota conta: "guardado 1.500 de 3.072". O que faltou
   continua com o 📥 Guardar (outra posição, outra hora). A nota com tudo guardado vai pra ✅ Guardadas; a que "não vem pro
   galpão" (o botão dela), pra 🚫 Não vêm pro galpão — e volta de lá com o ↩ Voltar pra lista.
+  (13/12 — revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito: a área de defeito recusava
+  toda nota, e a peça devolvida com defeito só tinha a posição boa pra entrar — de onde a separação tira pra vender. No produto
+  de devolução (o CFOP dele: `devolucao` na lista), bipar uma posição da área de defeito PERGUNTA se a peça voltou com defeito;
+  com o Sim, ela é guardada ali (`defeito: true` no envio — e na tentativa sem resposta, que volta igual) e a lista diz
+  "(defeito)" naquele guardado. O que não é devolução continua indo só pro estoque bom.
 -->
 <style>
   :root{
@@ -129,7 +134,8 @@
       <div class="q-tit">📥 Guardar</div>
       <div class="q-sub" id="guSub"></div>
       <label class="campo" for="fGuPos" id="guCampoPos"><span>1 · Bipe a etiqueta da posição onde você guardou</span>
-        <div class="linha-campo"><input id="fGuPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div></label>
+        <div class="linha-campo"><input id="fGuPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div>
+        <div class="sub" id="guDica" hidden>↩️ Devolução — voltou com defeito? Bipe uma posição da área de defeito.</div></label>
       <div id="guPos" class="q-pos" hidden></div>
       <label class="campo" for="fGuQtd" id="guCampoQtd" hidden><span>2 · Quantas peças dele você pôs aqui?</span>
         <div class="linha-campo"><input id="fGuQtd" inputmode="numeric" autocomplete="off" placeholder="quantas peças" enterkeyhint="go"></div></label>
@@ -191,7 +197,7 @@ function guHtml(n, it, i){
   const g = Number(it.guardado) || 0, falta = faltaDe(it);
   const prog = !falta ? '<div class="prog ok">✅ Tudo guardado</div>' : g ? '<div class="prog">📥 Guardado <b>' + num(g) + '</b> de ' + num(it.quantidade) + ' · faltam <b>' + num(falta) + '</b></div>' : '<div class="prog">📥 Nada guardado ainda</div>';
   const bt = falta && !n.fora ? '<button type="button" class="principal" data-acao="guardar" data-id="' + esc(n.id) + '" data-i="' + i + '">📥 Guardar</button>' : '';
-  const gs = Array.isArray(it.guardas) && it.guardas.length ? '<ul class="guardas">' + it.guardas.map((x) => '<li>' + num(x.qtd) + ' em <b>' + esc(x.endereco) + '</b> · ' + esc(x.quem || '—') + ' · ' + esc(horaDe(x.em)) + '</li>').join('') + '</ul>' : '';
+  const gs = Array.isArray(it.guardas) && it.guardas.length ? '<ul class="guardas">' + it.guardas.map((x) => '<li>' + num(x.qtd) + ' em <b>' + esc(x.endereco) + '</b>' + (x.defeito === true ? ' (defeito)' : '') + ' · ' + esc(x.quem || '—') + ' · ' + esc(horaDe(x.em)) + '</li>').join('') + '</ul>' : '';
   return '<div class="gu">' + prog + bt + gs + '</div>';
 }
 function itemHtml(n, it, i){
@@ -297,7 +303,7 @@ function lerPend(k){
   if (!semArmazem) { try { v = localStorage.getItem(chaveP(k)); } catch (e) { semArmazem = true; } }
   if (semArmazem) x = pendMem[k] || null;
   else if (v != null) { try { x = JSON.parse(v); } catch (e) { x = null; } }
-  return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string' && x.pos && Number.isInteger(x.qtd) && x.qtd > 0 ? { envio: x.envio, pos: x.pos, qtd: x.qtd } : null;
+  return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string' && x.pos && Number.isInteger(x.qtd) && x.qtd > 0 ? Object.assign({ envio: x.envio, pos: x.pos, qtd: x.qtd }, x.defeito === true ? { defeito: true } : {}) : null;   /* (13/12: a peça com defeito, na área de defeito) */
 }
 function gravarPend(k, x, soEste){
   /* (a resposta de UM envio só apaga a tentativa se ela ainda for a dele: outra aba pode ter começado outra nesse meio) */
@@ -310,7 +316,10 @@ function abrirGuardar(id, i){
   if (ocupado || gu) return;
   const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
-  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null };
+  /* (13/12) `dev`: o produto é de devolução (pode ir pra área de defeito); `defeito`: quem guarda disse que a peça voltou com
+     defeito (vai no envio); `perguntaDef`: a posição da área de defeito bipada, esperando a resposta */
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null };
+  $('guDica').hidden = !gu.dev;
   $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
   $('fGuPos').value = ''; $('fGuQtd').value = '';
   dizer('', '', 'msgGuardar');
@@ -324,14 +333,14 @@ function mostrarGuardar(){
   /* (Codex #1185) A TENTATIVA SEM RESPOSTA deste produto que não é a do quadro (a de quando ele abre, a de outra aba, a que chegou
      com o quadro já aberto): o quadro passa a ser ela — a posição, a quantidade e o código — antes de travar a quantidade */
   if (pd && (gu.envio !== pd.envio || gu.pos !== pd.pos || gu.passo !== 'qtd')) {
-    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd });
+    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true });
     $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar');
   }
   const qtd = gu.passo === 'qtd';
   $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd || !!pd;
   $('fGuQtd').readOnly = !!pd;
   $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
-  $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') : '';
+  $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.defeito ? ' · ⚠️ área de defeito' : '') + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') : '';
   $('fGuQtd').placeholder = 'até ' + gu.falta;
   if (qtd) $('fGuQtd').focus();
 }
@@ -346,6 +355,7 @@ async function guPosBipada(){
   if (!gu || !lido) return;
   if (ocupado) { $('fGuPos').value = ''; dizer('espere a resposta — depois bipe de novo', 'alerta', 'msgGuardar'); som(false); return; }
   const g0 = gu;
+  g0.perguntaDef = null; $('guPergunta').hidden = true;   /* (outro bipe com a pergunta da área de defeito aberta: ela sai) */
   ocupado = true;
   dizer('conferindo a posição…', '', 'msgGuardar');
   try {
@@ -353,15 +363,37 @@ async function guPosBipada(){
     if (gu !== g0) return;
     const cod = r.endereco ? r.endereco.codigo : null;
     if (!cod) { dizer((r.codigo || lido) + ' não está cadastrado — confira a etiqueta', 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); return; }
-    if (r.defeito === true) { dizer(cod + ' é área de defeito — o que entra pela nota vai pro estoque bom', 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); return; }
     const it = (r.itens || []).find((x) => !x.empresa && chave(x.sku) === chave(g0.sku));
-    Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null });
+    if (r.defeito === true) {
+      if (!g0.dev) { dizer(cod + ' é área de defeito — o que entra pela nota vai pro estoque bom', 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); return; }
+      /* (13/12) o produto de DEVOLUÇÃO: a área de defeito recebe a peça que voltou com defeito — e a tela PERGUNTA antes (o bipe sem
+         querer não tira peça boa das vendas). A resposta: guDefeito */
+      g0.perguntaDef = { pos: cod, ja: it ? it.qtd : null };
+      $('guPergunta').innerHTML = '⚠️ <b>' + esc(cod) + ' é área de defeito</b> — o que fica aqui não vai pra venda. Esta peça voltou com defeito?' +
+        '<div class="botoes"><button type="button" class="principal" data-acao="gu-defeito-sim">Sim, com defeito</button><button type="button" data-acao="gu-defeito-nao">Não</button></div>';
+      $('guPergunta').hidden = false;
+      dizer('', '', 'msgGuardar'); som(false);
+      return;
+    }
+    Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null, defeito: false });
     $('fGuQtd').value = '';
     dizer('', '', 'msgGuardar');
     mostrarGuardar();
     som(true);
   } catch (e) { if (gu === g0) { dizer(e.message, 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); } }
   finally { ocupado = false; }
+}
+/* (13/12) a resposta da pergunta da área de defeito. Sim: segue pra quantidade, com a marca que vai no envio. Não: volta ao bipe
+   (nada foi guardado). Toda entrada na quantidade diz a marca: esta (sim), a posição boa (não — guPosBipada) e a tentativa sem
+   resposta (a dela — mostrarGuardar) */
+function guDefeito(sim){
+  if (!gu || !gu.perguntaDef) return;
+  const pg = gu.perguntaDef;
+  gu.perguntaDef = null;
+  if (sim) { Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: true }); $('fGuQtd').value = ''; }
+  else $('fGuPos').value = '';
+  mostrarGuardar();
+  if (!sim) $('fGuPos').focus();
 }
 /* 2) quantas peças foram pra lá. `tirarPessoa`: só o botão da pergunta manda tirar quem está contando na posição */
 async function guEnviar(tirarPessoa){
@@ -376,8 +408,9 @@ async function guEnviar(tirarPessoa){
   /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
      soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
   if (!g0.envio || g0.mandado !== g0.pos + '|' + n) { g0.envio = 'gua-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); g0.mandado = g0.pos + '|' + n; }
-  gravarPend(kp, { envio: g0.envio, pos: g0.pos, qtd: n });
+  gravarPend(kp, Object.assign({ envio: g0.envio, pos: g0.pos, qtd: n }, g0.defeito ? { defeito: true } : {}));
   const corpo = { nota: g0.nota, item: g0.i, codigo: g0.pos, qtd: n, envio: g0.envio };
+  if (g0.defeito) corpo.defeito = true;   /* (13/12: quem guarda disse que a peça voltou com defeito — só assim a área de defeito recebe) */
   if (tirarPessoa === true && g0.tirar) corpo.tirar = g0.tirar;
   ocupado = true;
   dizer('guardando…', '', 'msgGuardar');
@@ -386,7 +419,7 @@ async function guEnviar(tirarPessoa){
     gravarPend(kp, null, g0.envio);
     som(true);
     fecharGuardar();
-    let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
+    let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (g0.defeito ? ' (área de defeito)' : '') + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
       (r.falta > 0 ? ' — desta nota faltam ' + num(r.falta) : ' — ' + g0.sku + ' desta nota está todo guardado');
     if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     dizer(aviso, r.bling && r.bling.ok === false ? 'alerta' : 'ok', 'msgAcao');
@@ -443,6 +476,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'guardar') abrirGuardar(bt.dataset.id, Number(bt.dataset.i));
   else if (a === 'gu-ok') guEnviar(false);
   else if (a === 'gu-tirar') guEnviar(true);
+  else if (a === 'gu-defeito-sim') guDefeito(true);
+  else if (a === 'gu-defeito-nao') guDefeito(false);
   else if (a === 'gu-esperar' && gu) { gu.tirar = null; $('guPergunta').hidden = true; dizer('Ok — nada foi guardado. Toque em ✓ Guardei quando a posição estiver livre.', '', 'msgGuardar'); }
   else if (a === 'gu-outra' && gu && !ocupado) {   /* (com a tentativa sem resposta, o mostrarGuardar volta nela) */ Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();

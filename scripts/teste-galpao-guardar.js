@@ -18,7 +18,11 @@
       (✅ Guardadas, 🚫 Não vêm pro galpão), o quadro do 📥 Guardar (a etiqueta, a área de defeito, quantas — no máximo o que
       falta —, a pessoa na posição, a resposta que não veio e o MESMO envio de novo, a nota que não gravou, o Bling que caiu), o
       "não vem pro galpão" com a pergunta antes e o voltar. (v122) O guardado sem resposta não vira outro: fechar e abrir de novo
-      (e recarregar a tela) volta nele com o MESMO envio — a mesma posição e quantidade; outra só depois da decisão do servidor. */
+      (e recarregar a tela) volta nele com o MESMO envio — a mesma posição e quantidade; outra só depois da decisão do servidor.
+   D. (13/12 — revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito (B2, na rota, nas duas
+      empresas; e na tela): o item de devolução pelo CFOP dele (a nota mista vale item por item), a confirmação de quem guarda
+      (`defeito: true`), a peça com defeito que não entra em posição boa, os dois destinos da mesma nota (2 boas e 1 com
+      defeito) e a lista de separação que só acha as boas; o que não é devolução continua recusado. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -153,18 +157,19 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       { codigo: 'CUP', descricao: 'Cúpula', unidade: 'PC', quantidade: 84, cfop: '3101', gtin: 'SEM GTIN' }, { codigo: '', descricao: 'Frete', quantidade: 1, cfop: '3101' }]),
     13: NOTA(13, [{ codigo: 'CUP', descricao: 'Cúpula', unidade: 'PC', quantidade: 10, cfop: '3101', gtin: null }]),
   };
-  const blingGet = async (c) => (/^\/nfe\?tipo=0&situacao=6&/.test(c) && /pagina=1$/.test(c) ? { ok: true, status: 200, data: { data: [12, 13].map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-03 20:26:02' })) } }
-    : /^\/nfe\/\d+$/.test(c) ? { ok: true, status: 200, data: { data: detalhes[c.split('/')[2]] } } : { ok: true, status: 200, data: { data: [] } });
+  const blingDe = (ids, det) => async (c) => (/^\/nfe\?tipo=0&situacao=6&/.test(c) && /pagina=1$/.test(c) ? { ok: true, status: 200, data: { data: ids.map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-03 20:26:02' })) } }
+    : /^\/nfe\/\d+$/.test(c) ? { ok: true, status: 200, data: { data: det[c.split('/')[2]] } } : { ok: true, status: 200, data: { data: [] } });
+  const blingGet = blingDe([12, 13], detalhes);
   let relogio = Date.parse('2026-12-07T13:00:00Z');
   const tr = () => (relogio += 1000);
   const defeitos = new Set(['K-09-01-01']), forasDaPlanta = new Set();
   let plantaErro = null, defeitoQuebra = false;
-  const empresa = async (id) => {
+  const empresa = async (id, bg) => {   /* (`bg`: o Bling de mentira dela — sem ele, o das notas 12 e 13) */
     const cache = path.join(dir, id), depois = [];
     fs.mkdirSync(cache);
     let falharDepois = false;
     const rota = RE.criar({ prefixo: '/' + id, json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => { if (req.ruim) throw new Error('json'); return req.corpo; },
-      validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet, empresaId: id, agora: tr,
+      validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet: bg || blingGet, empresaId: id, agora: tr,
       depoisDaEntrada: async (o) => { depois.push(o); if (falharDepois) throw new Error('o Bling caiu'); return o.novaPosicao ? { ok: true, localizacao: 'x' } : null; },
       ehDefeito: (c) => { if (defeitoQuebra) throw new Error('planta'); return defeitos.has(c); }, erroDaPlanta: () => plantaErro,
       posicaoNaPlanta: (c) => (forasDaPlanta.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }) });
@@ -313,6 +318,64 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     'na contagem da GOOD a posição é nova (a localização no Bling dela) — e a da Girassol não muda');
   assert.deepStrictEqual([(await go.nota(12)).itens[0].guardado, (await gi.nota(12)).itens[0].guardado], [3, 3072]);
   for (const p of ['/guardar-posicao', '/guardar-fora']) assert.strictEqual((await gi.pedir('GET', p)).st, 404, 'GET ' + p + ': não');
+
+  /* ═══ B2 — (13/12, revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito. A área de defeito
+     recusava TODA nota, e a peça devolvida com defeito só tinha a posição boa pra entrar — de onde a separação tira pra vender.
+     O caso do parecer, nas duas empresas do galpão: a devolução de 3 peças do mesmo produto, 2 boas e 1 com defeito → dois
+     destinos, e a lista de separação só acha as 2 boas ═══ */
+  assert.deepStrictEqual(['2202', '1202', '1201', '2203', '1204', '1410', '2411', '2.202', ' 1202 '].map(GEntr.ehDevolucao).concat(['3101', '1102', '2102', '1949', '5202', '6202', '1205', '1412', '202', '12021', '', 'x', null, undefined].map(GEntr.ehDevolucao)),
+    Array(9).fill(true).concat(Array(14).fill(false)), 'o item de devolução de venda pelo CFOP dele (o 5202/6202 é saída, não entrada; sem o CFOP, não é)');
+  { const detDev = {
+      21: NOTA(21, [{ codigo: 'DEV-A', descricao: 'Abajur', unidade: 'PC', quantidade: 3, cfop: '2202', gtin: '7890000000017' }]),
+      22: NOTA(22, [{ codigo: 'IMP-B', descricao: 'Importado', unidade: 'PC', quantidade: 5, cfop: '3101', gtin: null }, { codigo: 'DEV-B', descricao: 'Devolvido', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]) };
+    const GSep = require('../lib/galpao-separacao');
+    for (const id of ['girad', 'goodd']) {
+      const dv = await empresa(id, blingDe([21, 22], detDev));
+      const gd = (corpo) => dv.pedir('POST', '/guardar-posicao', Object.assign({ nota: '21', item: 0, codigo: 'K-09-01-01', qtd: 1, envio: novoEnvio() }, corpo));
+      /* a lista: o item de devolução vem marcado (o da nota mista também — o tipo dela é o do que vale mais; o importado, não) */
+      let n21 = await dv.nota(21);
+      const n22 = await dv.nota(22);
+      assert.deepStrictEqual([n21.tipo, n21.itens.map((it) => it.devolucao), n22.tipo, n22.itens.map((it) => [it.codigo, it.devolucao, 'devolucao' in it])],
+        ['devolucao', [true], 'importacao', [['IMP-B', undefined, false], ['DEV-B', true, true]]], id + ': a devolução pelo CFOP do item');
+      /* a área de defeito SEM a confirmação: recusa (a tela pergunta ao bipar a posição) — e a confirmação é `true`, nada parecido */
+      for (const d of [undefined, false, 'true', 1, 'sim']) {
+        const r = await gd(d === undefined ? {} : { defeito: d });
+        assert.deepStrictEqual([r.st, r.o], [409, { ok: false, defeito: true, erro: 'K-09-01-01 é área de defeito — só entra aqui a peça da devolução que voltou com defeito: bipe a posição de novo e confirme (nada foi guardado)' }], id + ' sem confirmar: ' + JSON.stringify(d));
+      }
+      /* disse "com defeito" e a posição é boa: recusa — a peça com defeito não entra no estoque bom */
+      x = await gd({ codigo: 'A-01-01-01', defeito: true });
+      assert.deepStrictEqual([x.st, x.o], [409, { ok: false, erro: 'A-01-01-01 não é área de defeito — a peça que voltou com defeito não entra no estoque bom: bipe uma posição da área de defeito (nada foi guardado)' }]);
+      assert.deepStrictEqual([dv.onde('DEV-A'), (await dv.nota(21)).itens[0].guardado, dv.depois.length], ['', 0, 0], id + ': nada foi guardado até aqui');
+      /* a com defeito na área de defeito e as duas boas na posição boa: dois destinos, a nota completa */
+      const eD = novoEnvio();
+      x = await gd({ defeito: true, envio: eD });
+      assert.deepStrictEqual([x.st, x.o], [200, { ok: true, endereco: 'K-09-01-01', guardado: 1, falta: 2, na_posicao: 1, bling: { ok: true, localizacao: 'x' } }], JSON.stringify(x.o));
+      x = await gd({ codigo: 'A-01-01-01', qtd: 2 });
+      assert.deepStrictEqual([x.st, x.o.falta, dv.onde('DEV-A')], [200, 0, 'A-01-01-01:2 K-09-01-01:1'], JSON.stringify(x.o));
+      n21 = await dv.nota(21);
+      assert.deepStrictEqual([n21.completa, n21.itens[0].guardado, n21.itens[0].guardas.map((g) => [g.endereco, g.qtd, g.defeito]), n21.itens[0].onde],
+        [true, 3, [['K-09-01-01', 1, true], ['A-01-01-01', 2, undefined]], [{ endereco: 'A-01-01-01', qtd: 2 }]], id + ': o guardado da área de defeito vem marcado; o "onde já está" continua sem ela');
+      /* a repetição do guardado da área de defeito (a resposta que se perdeu): o de antes, sem somar */
+      x = await gd({ defeito: true, envio: eD });
+      assert.deepStrictEqual([x.st, x.o, dv.onde('DEV-A')], [200, { ok: true, repetido: true, guardado: 3, falta: 0, bling: null }, 'A-01-01-01:2 K-09-01-01:1']);
+      /* A LISTA DE SEPARAÇÃO (o critério do parecer: "no máximo duas peças entram em uma onda"): o pedido de 3 só acha as 2 boas */
+      { const sp = GSep.criar({ arquivo: path.join(dv.cache, 'galpao-separacao.json'), estoque: dv.est, ehDefeito: (c) => defeitos.has(c) });
+        const ln = ok(sp.criarLista({ pedidos: [{ id: 900, numero: 'N900', marketplace: 'ml', itens: [{ sku: 'DEV-A', qtd: 3 }] }], quem: 'maria', agora: tr() })).lista.linhas.find((l) => l.sku === 'DEV-A');
+        assert.deepStrictEqual([ln.pegar.map((q) => q.endereco + ':' + q.qtd), ln.sem_posicao], [['A-01-01-01:2'], 1], id + ': a separação só tira as 2 boas — a com defeito não vai pra venda'); }
+      /* a NOTA MISTA vale item por item: o importado não entra na área de defeito nem com a marca; o de devolução entra */
+      x = await gd({ nota: '22', item: 0, defeito: true });
+      assert.deepStrictEqual([x.st, x.o], [409, { ok: false, defeito: true, erro: 'K-09-01-01 é área de defeito — o que entra pela nota vai pro estoque bom' }], id + ': o que não é devolução continua recusado');
+      x = await gd({ nota: '22', item: 1, defeito: true, qtd: 2 });
+      assert.deepStrictEqual([x.st, x.o.guardado, x.o.falta, dv.onde('DEV-B'), dv.onde('IMP-B')], [200, 2, 0, 'K-09-01-01:2', ''], JSON.stringify(x.o));
+      /* sem a planta não se sabe o que é defeito: o guardado vem sem a marca (e o "onde", sem resposta) — nunca no escuro */
+      plantaErro = 'planta.json ilegível';
+      n21 = await dv.nota(21);
+      assert.deepStrictEqual([n21.itens[0].guardas.map((g) => g.defeito), n21.itens[0].onde], [[undefined, undefined], null], id + ': sem a planta');
+      plantaErro = null; defeitoQuebra = true;
+      try { n21 = await dv.nota(21); } finally { defeitoQuebra = false; }
+      assert.deepStrictEqual([n21.itens[0].guardas.map((g) => g.defeito), n21.itens[0].onde], [[undefined, undefined], null], id + ': o ehDefeito que estoura');
+    }
+  }
 
   /* ═══ C — a tela ═══ */
   const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
@@ -655,11 +718,86 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     assert.deepStrictEqual([t.el('fGuQtd').readOnly, t.el('guOutra').hidden], [false, false], 'o Esperar: continua destravado (dá pra escolher outra posição)');
     decide = null;
   }
+  /* ═══ (13/12 — revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO, na tela: no produto de devolução a área de
+     defeito PERGUNTA; com o Sim a marca vai no envio (e na tentativa sem resposta, que volta igual); o Não volta ao bipe; a
+     lista diz "(defeito)" no que foi pra lá. O que não é devolução continua recusado, sem pergunta ═══ */
+  { const guardado = {};
+    const armazem = { getItem: (k) => (Object.prototype.hasOwnProperty.call(guardado, k) ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); }, removeItem: (k) => { delete guardado[k]; } };
+    const PK = 'gbkp_guardar_pendente' + marca.PREFIXO + '|', salvo = (k) => (guardado[PK + k] == null ? null : JSON.parse(guardado[PK + k]));
+    const NOTAS_D = () => [{ id: '15', numero: '000915', data_emissao: '2026-12-12 09:00:00', tipo: 'devolucao', cfops: ['2202'], completa: false, fora: null, itens: [
+      { codigo: 'DEV-A', descricao: 'Abajur', quantidade: 3, unidade: 'PC', cfop: '2202', devolucao: true, guardado: 0, guardas: [], onde: [] },
+      { codigo: 'DEV-G', descricao: 'Guardado', quantidade: 3, cfop: '2202', devolucao: true, guardado: 3, guardas: [{ endereco: 'K-09-01-01', qtd: 1, quem: 'lucas', em: EM, defeito: true }, { endereco: 'A-01-01-01', qtd: 2, quem: 'lucas', em: EM }], onde: [] }] }].concat(NOTAS());
+    const DEF = () => ({ ok: true, endereco: { codigo: 'K-09-01-01' }, defeito: true, itens: [{ sku: 'DEV-A', qtd: 9, empresa: 'GOOD' }, { sku: 'dev-a', qtd: 1 }] });
+    const BOA = () => ({ ok: true, endereco: { codigo: 'A-01-01-01' }, itens: [] });
+    let ver = null, pos = null;
+    const d = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS_D(), atualizado_em: EM, atualizando: false, leitura: null }), '/localizacao-ver': () => ver(), '/guardar-posicao': (c) => pos(c) }, armazem);
+    const bipar = async (cod, r) => { ver = r; d.el('fGuPos').value = cod; d.enter('fGuPos'); await folga(); };
+    await folga();
+    /* a lista: o que foi pra área de defeito diz "(defeito)"; o outro, não */
+    d.clicar({ acao: 'ver', id: '15' });
+    assert.ok(/<li>1 em <b>K-09-01-01<\/b> \(defeito\) · lucas · 07\/12, \d\d:03<\/li><li>2 em <b>A-01-01-01<\/b> · lucas · 07\/12, \d\d:03<\/li>/.test(d.el('notas').innerHTML), d.el('notas').innerHTML);
+    /* o produto de devolução: a dica; a área de defeito PERGUNTA (nada vai, a quantidade não aparece) */
+    d.clicar({ acao: 'guardar', id: '15', i: '0' });
+    assert.strictEqual(d.el('guDica').hidden, false, 'a dica da devolução');
+    await bipar('K-09-01-01', DEF);
+    assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('guPergunta').innerHTML, d.el('guCampoPos').hidden, d.el('guCampoQtd').hidden, d.el('msgGuardar').textContent, d.posts().length],
+      [false, '⚠️ <b>K-09-01-01 é área de defeito</b> — o que fica aqui não vai pra venda. Esta peça voltou com defeito?<div class="botoes"><button type="button" class="principal" data-acao="gu-defeito-sim">Sim, com defeito</button><button type="button" data-acao="gu-defeito-nao">Não</button></div>', false, true, '', 0], 'a pergunta');
+    /* o Não: volta ao bipe (o campo limpo, com o foco) — e o Sim de uma pergunta que já saiu não vale */
+    const focos = d.el('fGuPos').focos;
+    d.clicar({ acao: 'gu-defeito-nao' });
+    assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('fGuPos').value, d.el('fGuPos').focos, d.el('guCampoPos').hidden, d.el('guCampoQtd').hidden], [true, '', focos + 1, false, true], 'o Não');
+    d.clicar({ acao: 'gu-defeito-sim' });
+    assert.strictEqual(d.el('guCampoQtd').hidden, true, 'a pergunta já saiu: o Sim não vale');
+    /* outro bipe com a pergunta aberta (uma etiqueta que não existe): a pergunta sai — e o Sim dela não vale mais */
+    await bipar('K-09-01-01', DEF);
+    assert.strictEqual(d.el('guPergunta').hidden, false);
+    await bipar('Z-99-99-99', () => ({ ok: true, endereco: null, codigo: 'Z-99-99-99' }));
+    assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('msgGuardar').textContent], [true, 'Z-99-99-99 não está cadastrado — confira a etiqueta']);
+    d.clicar({ acao: 'gu-defeito-sim' });
+    assert.strictEqual(d.el('guCampoQtd').hidden, true, 'o bipe novo desfez a pergunta');
+    /* a quantidade digitada numa posição boa não sobra pro Sim: a boa → a quantidade → ↩ Outra posição → a área de defeito → Sim */
+    await bipar('A-01-01-01', BOA);
+    assert.strictEqual(d.el('guPos').innerHTML, '📍 <span class="nw">A-01-01-01</span>');
+    d.el('fGuQtd').value = '2';
+    d.clicar({ acao: 'gu-outra' });
+    await bipar('K-09-01-01', DEF);
+    d.clicar({ acao: 'gu-defeito-sim' });
+    assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('guCampoPos').hidden, d.el('guCampoQtd').hidden, d.el('guOk').hidden, d.el('guPos').innerHTML, d.el('fGuQtd').value],
+      [true, true, false, false, '📍 <span class="nw">K-09-01-01</span> · ⚠️ área de defeito · já tem 1 dele aqui', ''], 'o Sim: a quantidade, e a posição dizendo que é área de defeito');
+    /* o envio leva a marca — e a tentativa guardada ANTES de ir também: sem resposta, fechar e abrir de novo volta nela, com a marca */
+    pos = () => { throw new Error('Failed to fetch'); };
+    d.el('fGuQtd').value = '1'; d.clicar({ acao: 'gu-ok' }); await folga();
+    const envD = d.posts()[0].corpo.envio;
+    assert.deepStrictEqual([d.posts()[0].corpo, salvo('15|0')], [{ nota: '15', item: 0, codigo: 'K-09-01-01', qtd: 1, envio: envD, defeito: true }, { envio: envD, pos: 'K-09-01-01', qtd: 1, defeito: true }], 'a marca no envio e na tentativa guardada');
+    d.clicar({ acao: 'gu-fechar' });
+    d.clicar({ acao: 'guardar', id: '15', i: '0' });
+    assert.deepStrictEqual([d.el('guCampoQtd').hidden, d.el('guPos').innerHTML, d.el('fGuQtd').value], [false, '📍 <span class="nw">K-09-01-01</span> · ⚠️ área de defeito', '1'], 'abriu de novo: a tentativa, com a marca');
+    pos = () => ({ ok: true, repetido: true, guardado: 1, falta: 2, bling: null });
+    d.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([d.posts()[1].corpo, d.el('msgAcao').textContent, salvo('15|0')],
+      [{ nota: '15', item: 0, codigo: 'K-09-01-01', qtd: 1, envio: envD, defeito: true }, '✓ Guardou 1 × DEV-A em K-09-01-01 (área de defeito) (já tinha ido — não somou de novo) — desta nota faltam 2', null], 'o MESMO envio, com a marca; a mensagem diz que foi pra área de defeito');
+    /* depois do Sim, ↩ Outra posição e uma posição boa: o envio vai SEM a marca (a peça boa não é dita "com defeito") */
+    d.clicar({ acao: 'guardar', id: '15', i: '0' });
+    await bipar('K-09-01-01', DEF);
+    d.clicar({ acao: 'gu-defeito-sim' });
+    d.clicar({ acao: 'gu-outra' });
+    await bipar('A-01-01-01', BOA);
+    assert.strictEqual(d.el('guPos').innerHTML, '📍 <span class="nw">A-01-01-01</span>');
+    pos = () => ({ ok: true, endereco: 'A-01-01-01', guardado: 2, falta: 0, na_posicao: 2, bling: null });
+    d.el('fGuQtd').value = '2'; d.clicar({ acao: 'gu-ok' }); await folga();
+    assert.deepStrictEqual([d.posts()[2].corpo.codigo, 'defeito' in d.posts()[2].corpo, d.el('msgAcao').textContent], ['A-01-01-01', false, '✓ Guardou 2 × DEV-A em A-01-01-01 — DEV-A desta nota está todo guardado'], 'a posição boa: sem a marca');
+    /* o produto que NÃO é de devolução: sem a dica, e a área de defeito continua recusando — sem pergunta */
+    d.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.strictEqual(d.el('guDica').hidden, true);
+    await bipar('K-09-01-01', DEF);
+    assert.deepStrictEqual([d.el('msgGuardar').textContent, d.el('guPergunta').hidden, d.el('guCampoQtd').hidden], ['K-09-01-01 é área de defeito — o que entra pela nota vai pro estoque bom', true, true]);
+    d.clicar({ acao: 'gu-fechar' });
+  }
   /* tudo guardado ou fora: "nada a guardar"; as seções continuam */
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS().slice(1), atualizado_em: EM, atualizando: false, leitura: null }) });
   await folga();
   assert.ok(p.el('notas').innerHTML.startsWith('<div class="vazio">Nada a guardar agora.</div><button type="button" class="secao"'));
 
   _fim = true;
-  console.log('ok — 📥 guardar: a posição com o que tinha mais o que entrou (a foto do Bling nova, o histórico com a nota, fora do desfazer, não é recontagem), a repetição guardada até a nota confirmar, a 📦, o zero que recebe, o que não vai; a rota (a sessão, a nota, o item, a quantidade até o que falta, a posição, a planta, a área de defeito, quem está na posição, a localização no Bling só na posição nova, a repetição, a nota que não gravou, a completa, o não vem pro galpão, a trava, a outra empresa); a tela (o guardado de cada produto e da nota, as seções, o quadro: a etiqueta, quantas até o que falta, a pessoa na posição, o mesmo envio de novo, o Bling que caiu; o não vem pro galpão e o voltar)');
+  console.log('ok — 📥 guardar: a posição com o que tinha mais o que entrou (a foto do Bling nova, o histórico com a nota, fora do desfazer, não é recontagem), a repetição guardada até a nota confirmar, a 📦, o zero que recebe, o que não vai; a rota (a sessão, a nota, o item, a quantidade até o que falta, a posição, a planta, a área de defeito, quem está na posição, a localização no Bling só na posição nova, a repetição, a nota que não gravou, a completa, o não vem pro galpão, a trava, a outra empresa); a tela (o guardado de cada produto e da nota, as seções, o quadro: a etiqueta, quantas até o que falta, a pessoa na posição, o mesmo envio de novo, o Bling que caiu; o não vem pro galpão e o voltar); a devolução que voltou com defeito (o item pelo CFOP dele, a confirmação, os dois destinos da mesma nota, a separação só com as boas, a pergunta da tela e a marca no envio)');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
