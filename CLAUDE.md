@@ -11,6 +11,8 @@ faz, testa no ar e mergeia os PRs.
 - `docs/MODULOS.md` — **pra que serve cada arquivo do `lib/`** (uma linha por módulo).
 - `docs/NORTE-2026-11.md` — o rumo atual da consolidação multiempresa; `docs/embarque-empresa-nova.md` — ligar um CNPJ novo.
 - `docs/NORTE-WMS.md` — o norte do WMS do galpão: os passos, o que o dono decidiu e o desenho de cada um.
+- `docs/NORTE-2026-12.md` — **a fila de agora**: os 11 passos do parecer do Codex de 13/12 (Mover, Expedição, Devoluções e
+  dashboard), na ordem dele, com o critério de aceite e o estado de cada um. Um PR por passo; o estado é atualizado lá.
 - O cabeçalho do arquivo que você vai mexer: quase todo arquivo abre com o caso que o motivou, as palavras do dono e as
   armadilhas já encontradas. Leia o arquivo inteiro antes de escrever — trabalhe sobre o que está no repositório, nunca
   de memória.
