@@ -23,7 +23,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ✅ (7b, v128) a lista com o carrinho (opcional, ao criar): um pedido por caixa até encher — os que voltam (o que faltou de uma encerrada, a diferença de quem mudou) primeiro, depois a fila; o resto fica pra próxima; o carrinho numa lista aberta (desta empresa ou da vizinha do galpão) não entra em outra, e a lista que fecha o solta; com carrinho a lista não se divide; a tela diz a caixa de cada pedido · ✅ (7c, v129) a separação com o carrinho: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o estoquista bipa a caixa — vai o que o pedido ainda leva (até o que está na mão); a caixa errada é recusada; até pôr tudo, a posição e o produto esperam; a lista só fecha com tudo nas caixas · ✅ (7d, v131) o checkout mostra a caixa do pedido: ao abrir o pedido, "🛒 caixa 03 · carrinho 1" no alto (a lista que ainda separa, com ⏳; o pedido em duas caixas, as duas) · ✅ (v132) a chave nas ⚙️ Configurações do WMS (só admin, por empresa): desligado, a lista sai sem carrinho · ✅ (v134) o cadastro das ondas: a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos (a onda que usa vem depois) · ✅ (v135) a lista com o carrinho põe cada pedido num lugar em que cabe, pela medida (o que não coube fica pra próxima; o sem medida, marcado) · ✅ (v136) as ruas do carrinho: a lista só manda pegar nelas, e o pedido com produto só fora delas fica pra próxima; ✅ (v137) a onda: uma lista por carrinho livre, sem escolher, com os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos e o que não cabe em nenhum fora do carrinho |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | 🔄 ✅ (8a, v152) a fila única no checkout: o 📋 com o sinal das novas, 🔴 🟡 🟢, as do admin e as do sistema (recontar, caixa master sem resposta, sem medida), pegar/soltar/feito (o bipe da posição) · ⬜ (8b) a inteligência: contagem cíclica, reposição, juntar posições |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
-| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ✅ (10b, 13/12) 🔥 o que mais sai: o mapa de calor, a curva ABC, de onde sai, quem sai do fundo da rua · ⬜ (10c) o caminho do estoquista · ⬜ (10d) o parado e o espaço |
+| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ✅ (10b, 13/12) 🔥 o que mais sai: o mapa de calor, a curva ABC, de onde sai, quem sai do fundo da rua · ✅ (10c, 13/12) 🚶 o caminho do estoquista: as viagens, o mapa das passagens de uma rua pra outra, os caminhos mais feitos, por pessoa · ⬜ (10d) o parado e o espaço |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
@@ -608,8 +608,29 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     Anotado pra depois (não entrou): a cobertura (quantos dias de estoque o que mais sai ainda tem) — fica pro 10d, com o parado.
     (lib/galpao-saidas, lib/galpao-historico › varrer, lib/checkout/rotas-galpao-relatorios › /galpao-relatorios-saidas,
     lib/checkout/painel/relatorio-saidas-galpao, relatorios-galpao.)
-  - ⬜ (10c) **o caminho do estoquista**: pela ordem dos bipes de cada lista — as ruas mais visitadas e as passagens de uma rua
-    pra outra, por lista e por pessoa;
+  - ✅ (10c, 13/12) **o caminho do estoquista** — a 3ª aba da tela 📊 Relatórios (🚶 O caminho; `?r=caminho` abre direto nela). O
+    dono: "caminho q o estoquista mais percorre". O que o WMS sabe do caminho é a **ordem dos bipes** (as mesmas linhas `separacao`
+    do 🕘 Histórico das DUAS empresas, com quem separou e de que lista):
+    · uma **viagem** = os bipes seguidos da mesma pessoa na mesma lista (ou sem lista), na ordem da hora; mais de 30 minutos entre um
+      bipe e o seguinte, começa outra (a pessoa foi fazer outra coisa); o **caminho** dela são as ruas na ordem ("A → B → A");
+    · o **mapa das passagens**: a matriz das ruas da planta — a linha é de onde a pessoa saiu, a coluna pra onde foi, a casa quantas
+      vezes (no tom do quanto); o toque numa casa mostra só as viagens que fizeram aquela passagem, o toque na letra as que passaram
+      naquela rua; e **quem**: todas as pessoas ou uma (vale pra tudo, o mapa também);
+    · os números (viagens, bipes, unidades, ruas por viagem, trocas de rua, **voltas** — a viagem que entrou de novo numa rua em que
+      já tinha passado, o vai e volta), a frase do que mais se repete (o caminho mais feito, a passagem mais feita, quantas viagens
+      voltaram) e as tabelas: por passagem, por caminho, por rua (as visitas, onde as viagens começam e terminam), por pessoa e
+      viagem por viagem (a hora, quem, o caminho, o tempo entre o 1º e o último bipe), com a ordem e a ⬇️ planilha.
+    O que faltou é dito (a outra empresa que não carregou, o período que começa antes do que foi lido, a linha que não dá pra pôr no
+    caminho — contada —, a rua que não está mais na planta). Só admin: aqui o nome de quem separou VAI (é o assunto do relatório); a
+    rota das saídas continua sem ele.
+    **O que o relatório NÃO diz — e por quê:** distância. A planta não tem metro nem o lugar de uma rua em relação à outra, e o WMS não
+    sabe de onde a pessoa veio antes do 1º bipe nem pra onde foi depois do último (a bancada de embalagem): só a ordem das ruas é
+    fato. Também não entrou "bipes por hora" por pessoa: listas diferentes não se comparam (anotado; o dono pede se quiser).
+    O que eu decidi (o dono muda se quiser): **a pausa de 30 minutos** fecha a viagem; **a pessoa é o nome do login** (o mesmo nome nas
+    duas empresas é a mesma pessoa; a viagem leva a empresa do histórico do 1º bipe); o "recuo" dentro da rua (voltar pra trás no
+    mesmo corredor) NÃO é contado — entrar por um lado e sair pelo outro é caminho bom, e a conta acusaria errado.
+    (lib/galpao-caminho, lib/checkout/rotas-galpao-relatorios › /galpao-relatorios-caminho, lib/checkout/painel/relatorio-caminho-galpao,
+    relatorios-galpao.)
   - ⬜ (10d) **o parado e o espaço**: o produto com estoque e sem saída há X dias (com o valor parado), o produto espalhado em
     muitas posições (a entrada do 8b: juntar), onde tem posição livre.
   O custo, em todos, só pro admin.

@@ -143,7 +143,22 @@
   .rl-tab td.onde{color:var(--calmo);font-size:12.5px} .rl-tab th.onde button{text-align:left}
   /* (o produto que sai do fundo da rua — o que mais anda pra buscar: dito na célula de onde ele sai) */
   .rl-tab tr[data-fundo] td.onde::after{content:" · fundo da rua";color:var(--pedido);white-space:nowrap}
-  #sAviso:empty{display:none} #sAviso{margin:0 0 8px} #sAviso button{margin-left:8px;padding:3px 10px;font-size:13px}
+  #sAviso:empty,#cAviso:empty{display:none} #sAviso,#cAviso{margin:0 0 8px} #sAviso button,#cAviso button{margin-left:8px;padding:3px 10px;font-size:13px}
+  /* 🚶 o caminho — o MAPA DAS PASSAGENS: a matriz das ruas (a linha é de onde a pessoa saiu, a coluna pra onde foi); a casa leva
+     quantas vezes, no tom do quanto (os mesmos tons do mapa de calor). A rua com ela mesma não existe (riscada); a passagem que
+     ninguém fez é uma casa apagada */
+  .mz{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+  .mz-l{display:grid;grid-template-columns:24px repeat(var(--n),minmax(0,1fr));gap:2px;align-items:stretch;min-height:20px}
+  .mz-l>b{align-self:end;font-size:10.5px;font-weight:700;text-align:center;color:var(--calmo)}
+  .mz-c{font-style:normal;font-size:11px;line-height:1;text-align:center;color:var(--calmo)}
+  .mz-l>.cl-letra{flex:none;font-size:11.5px}
+  .mz-l>.cl-p{min-width:0;max-width:none;padding:0;justify-content:center;font-size:10px;font-weight:700}
+  .mz-x,.mz-0{border-radius:5px}
+  .cl-escala{display:inline-flex;align-items:center;gap:4px}   /* (a escala dos tons numa peça só: não quebra no meio) */
+  .mz-0{background:var(--carta2);opacity:.5}
+  .mz-x{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--campo-borda) 3px 4px);opacity:.6}
+  /* (a viagem — ou o caminho — que voltou a uma rua em que já tinha passado: dito na célula do caminho) */
+  .rl-tab tr[data-volta] td.onde::after,.rl-tab[data-quebra="caminhos"] tr[data-volta] td.nome::after{content:" · vai e volta";color:var(--pedido);white-space:nowrap}
   /* os números do alto: um quadrinho por número, do tamanho do que dizem */
   .rl-ns{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
   .rl-n{display:flex;flex-direction:column;min-width:0;padding:6px 9px;border:1px solid var(--linha);border-radius:9px;background:var(--carta2)}
@@ -166,7 +181,7 @@
   .rl-barra [role="tab"][aria-selected="true"] small{color:#4a3a10}
   .rl-barra .fim{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
   .rl-barra .fim button{flex:none;padding:5px 10px;font-size:13px;white-space:nowrap}
-  #ordenar,#sOrdenar{display:none;flex:1 1 auto;min-width:0;max-width:100%;padding:5px 6px;font-size:13px;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
+  #ordenar,#sOrdenar,#cOrdenar{display:none;flex:1 1 auto;min-width:0;max-width:100%;padding:5px 6px;font-size:13px;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
   #quantas,#sQuantas{font-size:12px;color:var(--calmo);margin-top:6px} #quantas:empty,#sQuantas:empty{display:none}
   .rl-rola{overflow-x:auto}
   .rl-tab{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -184,7 +199,7 @@
   /* a tela estreita: a tabela vira uma linha por item, como o quadrinho da rua no 🗺️ Mapa — o nome em cima e os números embaixo, um
      ao lado do outro, cada um dizendo o que é ("17 un.", "⚖️ 18 kg": data-p na frente, data-u atrás); o que não se sabe nem aparece */
   @media (max-width:760px){
-    #ordenar,#sOrdenar{display:block}
+    #ordenar,#sOrdenar,#cOrdenar{display:block}
     .rl-tab thead{display:none}
     .rl-tab,.rl-tab tbody{display:block}
     .rl-tab tr{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 0;border-top:1px solid #3b4868}
@@ -265,7 +280,7 @@
     </section>
 
     <section class="carta res" id="sResultado" aria-label="O que mais saiu">
-      <div class="tit"><h2 id="sTitulo">🔥 O que mais saiu</h2><small id="sLido" class="so-largo"></small><span class="fim"><button type="button" id="sLimpar" data-acao="s-limpar" title="Tirar o filtro: ver o galpão todo" hidden>✕ galpão todo</button><button type="button" id="sAtualizar" data-acao="s-atualizar" aria-label="Atualizar" title="Ler de novo as saídas">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div class="tit"><h2 id="sTitulo">🔥 O que mais saiu</h2><small id="sLido" class="so-largo"></small><span class="fim"><button type="button" id="sLimpar" data-acao="s-limpar" aria-label="Tirar o filtro" title="Tirar o filtro: ver o galpão todo" hidden>✕<span class="so-largo"> galpão todo</span></button><button type="button" id="sAtualizar" data-acao="s-atualizar" aria-label="Atualizar" title="Ler de novo as saídas">🔄<span class="so-largo"> Atualizar</span></button></span></div>
       <div id="sAviso" class="msg erro" role="status" aria-live="polite"></div>
       <div class="rl-ns" id="sNumeros"></div>
       <div id="sDias"></div>
@@ -278,6 +293,32 @@
       <div class="rl-rola" id="sTabela"></div>
       <div id="sQuantas"></div>
       <div class="rl-nota" id="sDesde">As saídas são as separações feitas pelo WMS — existem desde 05/12/2026.</div>
+    </section>
+  </div>
+
+  <div class="rel" id="relCaminho" hidden>
+    <section class="carta sel" aria-label="Por onde anda">
+      <div class="tit"><h2>🚶 Por onde anda</h2><small>toque pra ver só as viagens dali</small></div>
+      <div class="cl-teclas" id="cPeriodos"></div>
+      <div class="cl-teclas" id="cPessoas"></div>
+      <div id="cMatriz"></div>
+      <div class="cl-legenda" id="cLegenda" hidden><span>a linha é de onde saiu · a coluna, pra onde foi</span><span class="cl-escala"><span>menos</span><i class="cl-p q1"></i><i class="cl-p q2"></i><i class="cl-p q3"></i><i class="cl-p q4"></i><i class="cl-p q5"></i><span>mais vezes</span></span></div>
+      <button type="button" class="rl-pe sempre" id="cPe" data-acao="c-ver" title="Ver o resultado" hidden><span id="cPeTexto"></span><b>ver ▸</b></button>
+    </section>
+
+    <section class="carta res" id="cResultado" aria-label="O caminho do estoquista">
+      <div class="tit"><h2 id="cTitulo">🚶 O caminho</h2><small id="cLido" class="so-largo"></small><span class="fim"><button type="button" id="cLimpar" data-acao="c-limpar" aria-label="Tirar o filtro" title="Tirar o filtro: ver todas as viagens" hidden>✕<span class="so-largo"> todas</span></button><button type="button" id="cAtualizar" data-acao="c-atualizar" aria-label="Atualizar" title="Ler de novo as viagens">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div id="cAviso" class="msg erro" role="status" aria-live="polite"></div>
+      <div class="rl-ns" id="cNumeros"></div>
+      <div class="rl-notas" id="cNotas"></div>
+      <div class="rl-abc" id="cFrase"></div>
+      <div class="rl-barra">
+        <div role="tablist" id="cQuebras" aria-label="Como dividir"></div>
+        <span class="fim"><select id="cOrdenar" aria-label="Ordenar por"></select><button type="button" id="cPlanilha" data-acao="c-planilha" title="Baixar a planilha (.csv) do que está aberto — com todas as linhas" disabled>⬇️ Planilha</button></span>
+      </div>
+      <div class="rl-rola" id="cTabela"></div>
+      <div id="cQuantas"></div>
+      <div class="rl-nota" id="cComo"></div>
     </section>
   </div>
 </div>
@@ -294,9 +335,12 @@
 /*{{RELATORIO_SAIDAS_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_CAMINHO_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho;
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
@@ -366,6 +410,7 @@ async function carregar(){
   carregando = false; $('btAtualizar').disabled = false;
   desenhar();
   desenharSaidas();   /* (o mapa de calor é desenhado em cima da planta) */
+  desenharCaminho();   /* (e o mapa das passagens, na ordem das ruas dela) */
 }
 function desenhar(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
@@ -418,7 +463,8 @@ document.addEventListener('click', (ev) => {
   if (d.acao === 'planilha') { baixarPlanilha(); return; }
   if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (d.rel) { abrir(d.rel); return; }
-  if (tocarSaidas(d)) return;
+  /* (as teclas do período têm o mesmo nome nos dois relatórios de saída: vale o que está aberto) */
+  if (aberto === 'caminho' ? tocarCaminho(d) : tocarSaidas(d)) return;
   if (!ruas || !sel) return;
   if (d.acao === 'tudo') { const todos = todosOsPredios(); marcar(sel.length === todos.length ? [] : todos); return; }
   if (d.acao === 'limpar') { marcar([]); return; }
@@ -543,14 +589,122 @@ $('sOrdenar').addEventListener('change', (ev) => {
   sOrdem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : null;
   lembrarSaidas(); desenharSaidas();
 });
-/* os RELATÓRIOS da tela: um aberto por vez (o último fica lembrado; ?r=saidas abre direto nele) */
+/* ═══════════════════════════════════ 🚶 O CAMINHO DO ESTOQUISTA (10c) ═══════════════════════════════════ */
+const GUARDA_C = 'galpao_relatorio_caminho';   /* o período, a quebra e a ordem — lembrados neste aparelho (a pessoa e o lugar, não: são de cada olhada) */
+/* cResp: a resposta da rota (null = não chegou ou não carregou: NÃO SE SABE); cQuem: o nome de uma pessoa | null (todas); cOnde: { rua } | { passagem } | null */
+let cResp = null, cErro = '', cDias = SAI.PERIODO_PADRAO, cQuem = null, cOnde = null, cQuebra = null, cOrdem = null;
+let cCarregando = false, cLido = null, cRel = null, cLinhas = [], cQuebraTela = 'passagens', cVez = 0;
+(function(){
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem(GUARDA_C) || 'null'); } catch (e) { g = null; }
+  if (!g || typeof g !== 'object') return;
+  if (SAI.PERIODOS.some((p) => p[0] === g.dias)) cDias = g.dias;
+  if (typeof g.quebra === 'string' && CAM.NOMES_QUEBRA[g.quebra]) cQuebra = g.quebra;
+  if (g.ordem && typeof g.ordem.coluna === 'string') cOrdem = { coluna: g.ordem.coluna, sentido: g.ordem.sentido === 'asc' ? 'asc' : 'desc' };
+})();
+function lembrarCaminho(){ try { localStorage.setItem(GUARDA_C, JSON.stringify({ dias: cDias, quebra: cQuebra, ordem: cOrdem })); } catch (e) { /* segue sem lembrar */ } }
+async function carregarCaminho(){
+  const vez = ++cVez;   /* (a resposta de um período que a pessoa já trocou não entra) */
+  if (!Array.isArray(ruas)) carregar();   /* (sem a planta o relatório não se monta: o 🔄 daqui pede ela de novo também) */
+  cCarregando = true; cErro = ''; $('cAtualizar').disabled = true;
+  desenharCaminho();
+  try {
+    const j = await api('/galpao-relatorios-caminho' + (cDias ? '?dias=' + cDias : ''));
+    if (vez !== cVez) return;
+    /* a resposta sem a lista das viagens é resposta que não dá pra ler — NÃO é "ninguém separou" */
+    if (!Array.isArray(j.viagens)) throw new Error('o servidor respondeu sem as viagens');
+    cResp = j; cLido = new Date();
+  } catch (e) {
+    if (vez !== cVez) return;
+    /* não carregou: os números saem da tela (não se sabe), com o motivo e o Tentar de novo */
+    cResp = null; cErro = e.message || 'erro';
+  }
+  cCarregando = false; $('cAtualizar').disabled = false;
+  desenharCaminho();
+}
+function desenharCaminho(){
+  const temPlanta = Array.isArray(ruas) && ruas.length > 0;
+  $('cPeriodos').innerHTML = SAI.periodosHtml(cDias);
+  cRel = temPlanta && cResp ? CAM.montar(ruas, cResp, { casa: CASA, quem: cQuem, onde: cOnde }) : null;
+  if (cRel) cQuem = cRel.filtro.quem;   /* (a pessoa que não está neste período deixa de estar escolhida — não volta sozinha num outro) */
+  $('cPessoas').innerHTML = cRel ? CAM.pessoasHtml(cRel) : '';
+  $('cMatriz').innerHTML = cRel ? CAM.matrizHtml(cRel) : '';
+  $('cLegenda').hidden = !cRel;
+  const so = cRel ? CAM.filtroTexto(cRel.filtro) : '';
+  $('cTitulo').textContent = '🚶 O caminho' + (cResp ? ' — ' + CAM.periodoTexto(cResp) : '') + (so ? ' · só ' + so : '');
+  $('cLido').textContent = cRel && cLido ? 'lido às ' + cLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
+  $('cLimpar').hidden = !so;
+  const av = $('cAviso');
+  av.textContent = cErro ? '⚠️ Não carregou: ' + cErro : '';
+  if (cErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'c-atualizar'; b.textContent = 'Tentar de novo'; av.appendChild(b); }
+  $('cNumeros').innerHTML = cRel ? CAM.numerosHtml(cRel) : '';
+  $('cNotas').innerHTML = cRel ? CAM.notasHtml(cRel, cResp) : '';
+  $('cFrase').textContent = cRel ? CAM.fraseTexto(cRel) : '';
+  $('cPeTexto').innerHTML = CAM.resumoCurtoHtml(cRel); $('cPe').hidden = !cRel;
+  $('cComo').textContent = CAM.comoTexto(cResp);
+  const quebras = CAM.quebrasDe(cRel);
+  /* a quebra na tela: a que a pessoa escolheu, se o relatório tem ela (com uma pessoa escolhida não tem "por pessoa"); senão, a 1ª que houver */
+  const q = cQuebra && quebras.indexOf(cQuebra) >= 0 ? cQuebra : (quebras[0] || 'passagens');
+  cQuebraTela = q;
+  $('cQuebras').innerHTML = cRel ? CAM.quebrasHtml(cRel, q) : '';
+  const ord = cQuebra === q ? cOrdem : null;
+  const t = cRel && quebras.length ? CAM.tabelaHtml(cRel, q, ord, LIMITE) : null;
+  cLinhas = t ? t.linhas : [];
+  /* (o nome do filtro — a pessoa, a rua — vai escapado pra dentro da página) */
+  $('cTabela').innerHTML = t ? t.html : cRel ? '<div class="msg">' + (so ? 'Nenhuma viagem de ' + REL.esc(so) + ' neste período.' : 'Nenhuma separação pelo WMS neste período.') + '</div>'
+    : cErro ? '' : cResp && !temPlanta && !carregando ? '<div class="msg">' + (Array.isArray(ruas) ? 'A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.'
+      : 'Sem a planta do galpão não dá pra montar o relatório — o aviso no alto da tela diz por que ela não veio.') + '</div>' : '<div class="msg">carregando as viagens…</div>';
+  $('cQuantas').textContent = t && t.mostradas < t.total ? 'mostrando ' + REL.milhar(t.mostradas) + ' de ' + REL.milhar(t.total) + ' — a ⬇️ Planilha traz todas' : '';
+  $('cOrdenar').innerHTML = t ? CAM.ordensHtml(q, ord) : '';
+  $('cOrdenar').hidden = !t;
+  $('cPlanilha').disabled = !cLinhas.length;
+}
+function baixarCaminho(){
+  if (!cLinhas.length) return;
+  const url = URL.createObjectURL(new Blob(['\ufeff' + CAM.csv(cQuebraTela, cLinhas)], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  a.href = url; a.download = CAM.nomeDaPlanilha(cResp, cRel, cQuebraTela, hoje);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+/* o toque num botão do 3º relatório → true (era com ele) */
+function tocarCaminho(d){
+  if (d.acao === 'c-atualizar') { carregarCaminho(); return true; }
+  if (d.acao === 'c-planilha') { baixarCaminho(); return true; }
+  if (d.acao === 'c-limpar') { cQuem = null; cOnde = null; desenharCaminho(); return true; }
+  if (d.acao === 'c-ver') { const r = $('cResultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true; }
+  if (d.dias !== undefined) {
+    const n = Number(d.dias);
+    /* outro período: os números do de antes SAEM na hora (não ficam com o nome do período novo em cima) */
+    if (SAI.PERIODOS.some((p) => p[0] === n) && n !== cDias) { cDias = n; cResp = null; lembrarCaminho(); carregarCaminho(); }
+    return true;
+  }
+  /* quem: "todos" ou uma pessoa ('p:' + o nome — a sem nome é 'p:') */
+  if (d.pessoa !== undefined) { cQuem = d.pessoa === 'todos' ? null : String(d.pessoa).slice(2); desenharCaminho(); return true; }
+  /* o toque na letra da rua ou numa passagem do mapa: só as viagens dali; de novo no mesmo, volta tudo */
+  if (d.ondeRua) { cOnde = cOnde && cOnde.rua === d.ondeRua ? null : { rua: d.ondeRua }; desenharCaminho(); return true; }
+  if (d.ondePassagem) { cOnde = cOnde && cOnde.passagem === d.ondePassagem ? null : { passagem: d.ondePassagem }; desenharCaminho(); return true; }
+  if (d.quebra) { cQuebra = d.quebra; cOrdem = null; lembrarCaminho(); desenharCaminho(); return true; }
+  if (d.ordem) { cOrdem = CAM.proximaOrdem(cQuebraTela, cQuebra === cQuebraTela ? cOrdem : null, d.ordem); cQuebra = cQuebraTela; lembrarCaminho(); desenharCaminho(); return true; }
+  return false;
+}
+$('cOrdenar').addEventListener('change', (ev) => {
+  const [coluna, sentido] = String(ev.target.value || '').split(':');
+  cQuebra = cQuebraTela;
+  cOrdem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : null;
+  lembrarCaminho(); desenharCaminho();
+});
+/* os RELATÓRIOS da tela: um aberto por vez (o último fica lembrado; ?r=saidas e ?r=caminho abrem direto neles) */
 function abrir(qual, semLembrar){
   aberto = SAI.RELATORIOS.some((r) => r[0] === qual) ? qual : 'estoque';
   $('relatorios').innerHTML = SAI.relatoriosHtml(aberto);
   $('relEstoque').hidden = aberto !== 'estoque';
   $('relSaidas').hidden = aberto !== 'saidas';
+  $('relCaminho').hidden = aberto !== 'caminho';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
+  if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }
 }
 /* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
 if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;

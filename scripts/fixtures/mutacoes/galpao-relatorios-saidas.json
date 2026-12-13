@@ -282,8 +282,8 @@
   {
    "nome": "r1 a rota das saídas responde sem sessão",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "    if (p !== TELA && p !== SAIDAS) return false;\n    const sess",
-   "para": "    if (p !== TELA && p !== SAIDAS) return false;\n    if (p === SAIDAS) return saidas(res, urlObj);\n    const sess"
+   "de": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;\n    const sess",
+   "para": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;\n    if (p === SAIDAS) return saidas(res, urlObj);\n    const sess"
   },
   {
    "nome": "r2 o período pedido não vai pro histórico",
@@ -300,8 +300,8 @@
   {
    "nome": "r4 a saída da vizinha sem o nome dela (parece daqui)",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "partes.push(G.somar(dela.linhas, info));",
-   "para": "partes.push(G.somar(dela.linhas, null));"
+   "de": "partes.push({ linhas: dela.linhas, dona: info });",
+   "para": "partes.push({ linhas: dela.linhas, dona: null });"
   },
   {
    "nome": "r5 a vizinha que não respondeu fica calada",
@@ -312,7 +312,7 @@
   {
    "nome": "r6 o histórico daqui que não leu vira \"não saiu nada\"",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "    if (!meu.ok) { json(res, 500, { ok: false, erro: meu.erro }); return true; }\n",
+   "de": "    if (!meu.ok) { json(res, 500, { ok: false, erro: meu.erro }); return null; }\n",
    "para": ""
   },
   {
@@ -366,8 +366,8 @@
   {
    "nome": "r15 os dias do gráfico só os que têm saída (sem o período)",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "G.juntar(partes, desde ? G.diaDe(desde) : null, G.diaDe(agora))",
-   "para": "G.juntar(partes, null, null)"
+   "de": "G.juntar(s.partes.map((p) => G.somar(p.linhas, p.dona)), s.de, s.ate)",
+   "para": "G.juntar(s.partes.map((p) => G.somar(p.linhas, p.dona)), null, null)"
   },
   {
    "nome": "r16 o erro da leitura que estoura derruba a rota",
@@ -1131,8 +1131,8 @@
   {
    "nome": "e1 a classe não ordena (não é campo de texto)",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "endereco: 1, classe: 1, ultima: 1 };",
-   "para": "endereco: 1, ultima: 1 };",
+   "de": "endereco: 1, classe: 1, ultima: 1, chave: 1, caminho: 1, inicio: 1 };",
+   "para": "endereco: 1, ultima: 1, chave: 1, caminho: 1, inicio: 1 };",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -1149,8 +1149,8 @@
   {
    "nome": "e3 a data da última saída não ordena",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "classe: 1, ultima: 1 };",
-   "para": "classe: 1 };",
+   "de": "classe: 1, ultima: 1, chave: 1,",
+   "para": "classe: 1, chave: 1,",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -1529,8 +1529,8 @@
   {
    "nome": "p37 a lista de ordenar do 🔥 aparece na tela larga também",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  #ordenar,#sOrdenar{display:none;",
-   "para": "  #ordenar{display:none;",
+   "de": "  #ordenar,#sOrdenar,#cOrdenar{display:none;",
+   "para": "  #ordenar,#cOrdenar{display:none;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
