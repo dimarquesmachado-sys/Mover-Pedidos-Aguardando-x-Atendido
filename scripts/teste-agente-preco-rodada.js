@@ -63,6 +63,10 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     fs.appendFileSync(D.arquivoDoMes(dir, '2026-12'), '{"em":"2026-12-13T15:01:00.000Z","empresa":"amb');
     const cortado = D.lerMes(dir, '2026-12');
     assert.deepStrictEqual([cortado.entradas.length, cortado.ilegiveis], [3, 1]);
+    /* (Codex #1294) a decisão seguinte NÃO cola no pedaço cortado: entra na linha dela, e o pedaço segue ilegível */
+    D.registrar(dir, ent({ anuncio: 'MLB7' }), { agora: AGORA });
+    const depois = D.lerMes(dir, '2026-12');
+    assert.deepStrictEqual([depois.entradas.length, depois.ilegiveis, depois.entradas[3].anuncio], [4, 1, 'MLB7']);
     assert.deepStrictEqual(D.lerMes(dir, '2025-01'), { entradas: [], ilegiveis: 0 }, 'mês sem arquivo não é erro');
 
     const dir2 = path.join(tmp, 'recentes');
@@ -147,7 +151,9 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     fs.writeFileSync(D.arquivoDoMes(dir, '2026-12'), '{"em":"2026-12-13T14:00:00.000Z","empresa":"ambtotal","anuncio":"MLB1","efeito":"execu');
     const r = await R.rodada({ empresa: 'amb', dir, observacoes: [obsDe('KP16', 'MLB1'), obsDe('LX-80', 'MLB2')], margemDe, agora: AGORA, env: {} });
     assert.deepStrictEqual([r.diario_ilegivel, r.decisoes], [1, { adiar: 2 }]);
-    assert.ok(D.lerMes(dir, '2026-12').entradas.every((l) => l.codigo === 'NAO_SEI_HISTORICO'));
+    const lidas = D.lerMes(dir, '2026-12');
+    assert.deepStrictEqual([lidas.entradas.length, lidas.ilegiveis], [2, 1], 'as duas decisões registradas se leem de volta; o pedaço cortado segue contado');
+    assert.ok(lidas.entradas.every((l) => l.codigo === 'NAO_SEI_HISTORICO'));
   }
   {
     /* o diário não grava (disco cheio): a rodada PARA na primeira proposta — nenhum efeito sem registro */
@@ -185,9 +191,20 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     assert.deepStrictEqual(await R.rodada({}), { rodou: false, motivo: 'empresa não informada' });
     /* configuração entregue pronta mas não conferida (objeto cru, ou recusada com modo de pé): não roda */
     for (const config of [{ modo_efetivo: 'sombra', ok: false, cfg: null }, { modo_efetivo: 'sombra', ok: true, cfg: { modo: 'sombra' } }]) {
-      const rc = await R.rodada({ empresa: 'amb', dir: pasta('crua', null), config, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA });
+      const rc = await R.rodada({ empresa: 'amb', dir: pasta('crua', null), config, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
       assert.deepStrictEqual([rc.rodou, rc.motivo], [false, 'configuração recusada'], JSON.stringify(config));
     }
+    /* (Codex #1294) configuração entregue PRONTA: o freio vale igual, e ela tem que ser desta empresa */
+    const dAmb = pasta('pronta-amb', BOA), dGira = pasta('pronta-girassol', null);
+    const pronta = CFG.carregar(dAmb, { empresa: 'amb', env: {} });
+    assert.strictEqual(pronta.modo_efetivo, 'sombra');
+    const fre = await R.rodada({ empresa: 'amb', dir: dAmb, config: pronta, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: { AGENTES_PRECO_DESLIGAR: '1' } });
+    assert.deepStrictEqual([fre.rodou, fre.motivo], [false, 'freio AGENTES_PRECO_DESLIGAR']);
+    const outra = await R.rodada({ empresa: 'girassol', dir: dGira, config: pronta, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual([outra.rodou, outra.motivo], [false, 'a configuração é de outra empresa (ambtotal)']);
+    assert.deepStrictEqual([D.lerMes(dAmb, '2026-12').entradas.length, D.lerMes(dGira, '2026-12').entradas.length], [0, 0], 'nada foi gravado em diário nenhum');
+    const vale = await R.rodada({ empresa: 'ambtotal', dir: dAmb, config: pronta, observacoes: [obsDe('KP16', 'MLB1')], margemDe, agora: AGORA, env: {} });
+    assert.deepStrictEqual(vale.decisoes, { sombra: 1 }, 'a pronta e certa roda');
   }
 
   fs.rmSync(tmp, { recursive: true, force: true });

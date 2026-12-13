@@ -185,6 +185,24 @@
    "arquivo": "lib/agente-preco-estrategias.js",
    "de": "novo = _centavos(preco * (1 - passo)); sentido = 'baixar';",
    "para": "novo = _centavos(preco * (1 + passo)); sentido = 'baixar';"
+  },
+  {
+   "nome": "r6 com a configuração entregue pronta, o freio da env é ignorado",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (configPeca.freado(x.empresa, x.env)) return { rodou: false, motivo: 'freio AGENTES_PRECO_DESLIGAR', erros: [] };",
+   "para": "if (!x.config && configPeca.freado(x.empresa, x.env)) return { rodou: false, motivo: 'freio AGENTES_PRECO_DESLIGAR', erros: [] };"
+  },
+  {
+   "nome": "r7 a configuração de outra empresa é aceita na rodada",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (conf.cfg.empresa !== chave) return {",
+   "para": "if (false && conf.cfg.empresa !== chave) return {"
+  },
+  {
+   "nome": "d4 a decisão nova cola no pedaço cortado",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "fs.appendFileSync(arq, (_terminaSemQuebra(arq) ? '\\n' : '') + txt + '\\n');",
+   "para": "fs.appendFileSync(arq, txt + '\\n');"
   }
  ]
 }
