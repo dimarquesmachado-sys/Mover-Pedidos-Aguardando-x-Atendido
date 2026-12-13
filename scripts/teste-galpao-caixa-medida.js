@@ -10,6 +10,10 @@
      C  a separação e a entrada mantêm a da posição (caixas inteiras); a caixa aberta tira; o ➡️ Mover leva (no que tinha a mesma
         caixa — até 2 cm por lado, em qualquer ordem —, fica a dele; 11/12, item 6 do Codex: no que tinha caixa de outro tamanho, e no
         juntar do nível em chapa, recusado sem gravar; a origem com caixa aberta perde); a caixa aberta pela lista que volta a ser master volta com a última conhecida;
+     C2 (13/12, Codex — revisão de 13/12, §7 item 6: "Se uma medida estiver ausente, a junção ainda pode herdar a outra dimensão e
+        eliminar a tarefa de medir") a caixa MEDIDA que se junta com a SEM MEDIDA, numa direção ou na outra (➡️ Mover e juntar o
+        nível): a posição fica SEM medida — a pendência de medir (📏) continua, pra posição inteira; as peças são as mesmas; o ↩️
+        Desfazer devolve cada posição como estava; as duas medidas iguais, e o destino sem o produto, seguem como antes;
      D  o ↩️ Desfazer devolve a última conhecida de antes; o 🗃️ Caixa master pendente: a resposta Sim leva a medida, e a lista traz
         a última conhecida.
    A rota (o Sim sem a medida é 400) e a vizinha: teste-galpao-vizinha.js e teste-galpao-caixa-pendente.js; a tela:
@@ -103,6 +107,70 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   ok(e.mover({ de: 'B-01-01-07', para: 'B-01-01-05', sku: 'Q', qtd: 5, quem: 'lucas', agora: agora() }));
   ok(e.mover({ de: 'B-01-01-01', para: 'B-01-01-04', sku: 'Q', qtd: 5, quem: 'lucas', agora: agora() }));
   assert.deepStrictEqual([item('B-01-01-01', 'Q').master, 'medida' in item('B-01-01-01', 'Q'), 'medida' in item('B-01-01-04', 'Q')], [false, false, false], 'caixa aberta: a origem perde, o destino não ganha'); }
+/* ═══ C2 — (13/12, Codex — revisão de 13/12, §7 item 6) A MEDIDA NÃO PASSA PRA CAIXA QUE NINGUÉM MEDIU. O parecer: "Se uma medida estiver
+   ausente, a junção ainda pode herdar a outra dimensão e eliminar a tarefa de medir. Testado nas duas direções, com vinte peças
+   preservadas. Manter a pendência". Antes: a medida de um lado virava a da posição inteira — as caixas sem medida passavam a "ter"
+   uma que ninguém mediu, e saíam do 📏 Medir. Agora a posição que juntou medida com sem-medida fica SEM medida (número errado é
+   pior que ausente): continua no 📏 Medir, pra ser medida de verdade ═══ */
+{ const e = novo();
+  const def = (end, sku, qtd, x) => ok(e.definir(Object.assign({ endereco: end, sku, qtd, quem: 'lucas', agora: agora() }, x || {})));
+  const item = (end, sku) => (e.doEndereco(end).itens || []).find((x) => x.sku === sku);
+  const semMedida = () => ok(e.caixasSemMedida()).itens.map((x) => x.endereco + ':' + x.sku + ':' + x.qtd + ':' + x.falta.join('+')).sort();
+  /* a MEDIDA chega na SEM MEDIDA */
+  def('J-01-01-01', 'J1', 10, { master: true, por_caixa: 10, medida: M1 });
+  def('J-01-01-02', 'J1', 10, { master: true, por_caixa: 10 });
+  assert.deepStrictEqual(semMedida(), ['J-01-01-02:J1:10:medida'], 'antes: só a que ninguém mediu está no 📏');
+  let r = ok(e.mover({ de: 'J-01-01-01', para: 'J-01-01-02', sku: 'J1', qtd: 10, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual([item('J-01-01-01', 'J1'), item('J-01-01-02', 'J1').qtd, item('J-01-01-02', 'J1').master, item('J-01-01-02', 'J1').por_caixa, 'medida' in item('J-01-01-02', 'J1'), semMedida()],
+    [undefined, 20, true, 10, false, ['J-01-01-02:J1:20:medida']], 'a medida da que chegou NÃO vira a das que já estavam: as 20 peças continuam no 📏, sem medida');
+  assert.deepStrictEqual(e.caixaDe('J1').medida, M1, 'a última conhecida do produto continua (a tela traz preenchida pra quem for medir)');
+  /* o ↩️ Desfazer devolve cada posição como estava (a medida de uma, a falta da outra) */
+  ok(e.desfazer({ quem: 'lucas', id: r.lancamento.id, agora: agora() }));
+  assert.deepStrictEqual([item('J-01-01-01', 'J1').medida, 'medida' in item('J-01-01-02', 'J1'), item('J-01-01-01', 'J1').qtd, item('J-01-01-02', 'J1').qtd, semMedida()], [M1, false, 10, 10, ['J-01-01-02:J1:10:medida']], 'desfeito');
+  /* a SEM MEDIDA chega na MEDIDA: a posição inteira passa a faltar medir (as que chegaram ninguém mediu) */
+  ok(e.mover({ de: 'J-01-01-02', para: 'J-01-01-01', sku: 'J1', qtd: 10, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual([item('J-01-01-02', 'J1'), item('J-01-01-01', 'J1').qtd, item('J-01-01-01', 'J1').master, 'medida' in item('J-01-01-01', 'J1'), semMedida()],
+    [undefined, 20, true, false, ['J-01-01-01:J1:20:medida']], 'na outra direção: também fica sem medida, com as 20 peças');
+  /* uma PARTE das caixas (inteiras) sem medida chega na medida: o mesmo — e a origem continua como estava */
+  def('J-02-01-01', 'J2', 30, { master: true, por_caixa: 10 });
+  def('J-02-01-02', 'J2', 20, { master: true, por_caixa: 10, medida: M2 });
+  ok(e.mover({ de: 'J-02-01-01', para: 'J-02-01-02', sku: 'J2', qtd: 10, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual([item('J-02-01-01', 'J2').qtd, 'medida' in item('J-02-01-01', 'J2'), item('J-02-01-02', 'J2').qtd, 'medida' in item('J-02-01-02', 'J2'), semMedida().filter((x) => /J2/.test(x))],
+    [20, false, 30, false, ['J-02-01-01:J2:20:medida', 'J-02-01-02:J2:30:medida']]);
+  /* juntar o nível em chapa (o mesmo caminho): a medida com a sem medida — fica sem */
+  def('J-03-01-01', 'J3', 10, { master: true, por_caixa: 10, medida: M1 });
+  def('J-03-01-02', 'J3', 10, { master: true, por_caixa: 10 });
+  ok(e.juntar({ de: ['J-03-01-01'], para: 'J-03-01-02', quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual([item('J-03-01-02', 'J3').qtd, 'medida' in item('J-03-01-02', 'J3'), semMedida().filter((x) => /J3/.test(x))], [20, false, ['J-03-01-02:J3:20:medida']], 'juntar: idem');
+  /* e o que NÃO muda: as duas SEM medida continuam sem (uma pendência só); as duas com a MESMA medida ficam com a do destino; o
+     destino sem o produto recebe a medida da que chegou; as peças SOLTAS (caixa aberta) que chegam não mexem na medida de lá */
+  def('J-04-01-01', 'J4', 10, { master: true, por_caixa: 10 });
+  def('J-04-01-02', 'J4', 10, { master: true, por_caixa: 10 });
+  ok(e.mover({ de: 'J-04-01-01', para: 'J-04-01-02', sku: 'J4', qtd: 10, quem: 'lucas', agora: agora() }));
+  def('J-05-01-01', 'J5', 10, { master: true, por_caixa: 10, medida: M1 });
+  def('J-05-01-02', 'J5', 10, { master: true, por_caixa: 10, medida: { l: 21, a: 31.5, p: 42 } });
+  ok(e.mover({ de: 'J-05-01-01', para: 'J-05-01-02', sku: 'J5', qtd: 10, quem: 'lucas', agora: agora() }));
+  def('J-06-01-01', 'J6', 10, { master: true, por_caixa: 10, medida: M1 });
+  ok(e.mover({ de: 'J-06-01-01', para: 'J-06-01-02', sku: 'J6', qtd: 10, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual(['medida' in item('J-04-01-02', 'J4'), item('J-05-01-02', 'J5').medida, item('J-05-01-02', 'J5').qtd, item('J-06-01-02', 'J6').medida, semMedida().filter((x) => /J[456]/.test(x))],
+    [false, { l: 21, a: 31.5, p: 42 }, 20, M1, ['J-04-01-02:J4:20:medida']], 'o que não muda');
+  /* a medida TORTA guardada (arquivo de antes, mexido à mão) não é medida: junto com a medida de verdade, fica sem — nas duas direções */
+  def('J-08-01-01', 'J8', 10, { master: true, por_caixa: 10, medida: M1 });
+  def('J-08-01-02', 'J8', 10, { master: true, por_caixa: 10, medida: M1 });
+  def('J-09-01-01', 'J9', 10, { master: true, por_caixa: 10, medida: M1 });
+  def('J-09-01-02', 'J9', 10, { master: true, por_caixa: 10, medida: M1 });
+  { const arq = path.join(dir, 'e' + n + '.json'), d = JSON.parse(fs.readFileSync(arq, 'utf8'));
+    d.itens['J-08-01-02'].J8.medida = { l: 0, a: 30, p: 20 }; d.itens['J-09-01-01'].J9.medida = { l: 40, a: 30 };
+    fs.writeFileSync(arq, JSON.stringify(d)); }
+  assert.deepStrictEqual(semMedida().filter((x) => /J[89]/.test(x)), ['J-08-01-02:J8:10:medida', 'J-09-01-01:J9:10:medida']);
+  ok(e.mover({ de: 'J-08-01-01', para: 'J-08-01-02', sku: 'J8', qtd: 10, quem: 'lucas', agora: agora() }));
+  ok(e.mover({ de: 'J-09-01-01', para: 'J-09-01-02', sku: 'J9', qtd: 10, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual(['medida' in item('J-08-01-02', 'J8'), 'medida' in item('J-09-01-02', 'J9'), semMedida().filter((x) => /J[89]/.test(x))], [false, false, ['J-08-01-02:J8:20:medida', 'J-09-01-02:J9:20:medida']], 'a torta não vale como medida');
+  def('J-07-01-01', 'J7', 20, { master: true, por_caixa: 10 });
+  def('J-07-01-02', 'J7', 10, { master: true, por_caixa: 10, medida: M2 });
+  ok(e.mover({ de: 'J-07-01-01', para: 'J-07-01-02', sku: 'J7', qtd: 5, quem: 'lucas', agora: agora() }));
+  assert.deepStrictEqual([item('J-07-01-02', 'J7').master, item('J-07-01-02', 'J7').qtd], [false, 15], 'peças soltas chegando: a posição deixa de ser de caixas fechadas (como já era)'); }
+
 /* a caixa aberta pela lista, fechada na hora: a posição volta a ser master com a medida da última conhecida */
 { const ehDefeito = () => false;
   const e = novo(), s = GS.criar({ arquivo: path.join(dir, 's' + n + '.json'), estoque: e, ehDefeito });
@@ -181,4 +249,4 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   assert.strictEqual(MC.mesma(C(7, 10, 5), C(8, 10, 5), 0.5), false, 'a folga pode ser outra'); }
 
 _fim = true;
-console.log('ok — 📏 a medida da caixa master: a que vale; o Sim guarda a da posição e a última conhecida (outra posição, outra caixa); a separação, a entrada, o Mover e a caixa aberta; o Desfazer e o Caixa master pendente');
+console.log('ok — 📏 a medida da caixa master: a que vale; o Sim guarda a da posição e a última conhecida (outra posição, outra caixa); a separação, a entrada, o Mover e a caixa aberta; a medida que se junta com a sem medida não apaga a pendência de medir (nas duas direções, no Mover e no juntar); o Desfazer e o Caixa master pendente');

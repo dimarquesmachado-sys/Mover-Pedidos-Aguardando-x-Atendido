@@ -1573,6 +1573,20 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.strictEqual(novas().slice(-1)[0].pedido, semFila, 'Cadastrar: o mesmo envio (não vira outra caixa)');
       const nC = consultas().length; await abreQuadro();
       assert.strictEqual(consultas().length, nC, 'resolvido: o envio saiu (abrir de novo não consulta)');
+      /* (13/12, Codex — revisão de 13/12, §7 item 1: "Armazenamento indisponível, resposta perdida e recarga juntos voltaram a produzir
+         12 → 24 […] suspender o envio e avisar") O APARELHO QUE NÃO CONSEGUE GUARDAR O ENVIO NÃO MANDA: o armazenamento do navegador recusa
+         (cheio) → Cadastrar NÃO chama o servidor e diz por quê (antes: mandava só com o envio na memória da tela; a resposta perdida e a
+         tela recarregada, o cadastro seguinte virava outra caixa). Voltou a gravar: o mesmo quadro manda */
+      { const gravaDeVerdade = t.caixa.localStorage.setItem, n0 = novas().length;
+        await abreQuadro();
+        t.caixa.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n0, t.el('msgNova').textContent], [0, '⚠️ NADA foi enviado — este aparelho não conseguiu guardar o envio (armazenamento do navegador cheio ou bloqueado), e sem isso a caixa poderia ser cadastrada em dobro. Feche as outras abas e tente de novo, ou use outro aparelho.'],
+          'sem conseguir guardar: nada vai pro servidor, e a tela diz');
+        t.caixa.localStorage.setItem = gravaDeVerdade;
+        respNova = (p) => ({ ok: true, nova: 'CXM-000058', caixa: { codigo: 'CXM-000058', endereco: p.corpo.codigo, pecas: 12 } });
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n0, /^✅ CXM-000058 cadastrada em A-02-01-02/.test(t.el('msgAdd').textContent)], [1, true], 'voltou a gravar: o mesmo quadro manda — ' + t.el('msgAdd').textContent); }
       /* (Codex #1244) o quadro aberto na C-01-01-01 manda a caixa pra A-02-01-02 (o destino bipado) e a resposta se perde: abrir o produto
          na A-02-01-02 (o destino) acha o envio — o MESMO, perguntando antes (a chave é o produto, não a posição aberta) */
       t.clicar({ acao: 'abrir', end: 'C-01-01-01' }, { dentroDe: t.el('detalhe') }); await folga();

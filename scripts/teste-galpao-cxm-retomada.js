@@ -14,7 +14,8 @@
       MESMO envio e confere antes de oferecer um novo (feito → um novo, pra outra caixa igual de propósito — a não ser que a fila tenha
       dado erro: o mesmo, e diz; pendente e nenhum (Codex #1244: a consulta pode passar na frente do envio) → o mesmo, com o quadro como
       estava; desfeita → um novo; sem resposta → o mesmo); a resposta que não chegou é incerta (não é "nada foi cadastrado"); a tela que
-      abre confere os guardados; guardado vence em DIAS dias. */
+      abre confere os guardados; guardado vence em DIAS dias; (13/12, Codex — revisão de 13/12, §7 item 1) SEM CONSEGUIR GUARDAR O ENVIO NO
+      APARELHO, ELE NÃO VAI: `antes()` devolve false (o armazenamento recusou, gravou e não ficou, ou não existe) e não fica com o envio. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -255,10 +256,38 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     assert.strictEqual(P.abrir(P.chave('G1', ''), () => {}), 'cxgira00001', 'de volta na Girassol: o mesmo envio');
     P.fim('cxgira00001'); global.MOD = '/good-checkout-offline'; P.fim('cxgood00001'); delete global.MOD;
     /* (Codex #1244) o armazenamento que NÃO grava (cheio) e tinha uma lista de antes: vale a memória da tela, nunca a de antes */
-    loja.cxm_pendentes = '[]'; global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
-    P.antes({ pedido: 'cxcheio0001', chave: P.chave('Z', ''), rotulo: 'Z em B' });
-    respostas.cxcheio0001 = { ok: true, estado: 'andamento' };
-    assert.deepStrictEqual([P.lista().map((x) => x.pedido), P.abrir(P.chave('Z', ''), () => {})], [['cxcheio0001'], 'cxcheio0001'], 'o armazenamento cheio: o envio da memória, o mesmo ao abrir de novo');
+    loja.cxm_pendentes = JSON.stringify([{ pedido: 'cxdeantes01', chave: P.chave('Q', ''), v: 2, mod: '', rotulo: 'Q em B', em: Date.now() }]);
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido), ['cxdeantes01']);
+    global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    P.fim('cxdeantes01');
+    assert.deepStrictEqual([P.lista(), JSON.parse(loja.cxm_pendentes).length], [[], 1], 'o armazenamento cheio: o que saiu na memória não volta do que ficou lá de antes');
+    /* (13/12, Codex — revisão de 13/12, §7 item 1: "Armazenamento indisponível, resposta perdida e recarga juntos voltaram a produzir
+       12 → 24. Se não conseguir salvar o recibo […] suspender o envio e avisar") SEM CONSEGUIR GUARDAR, O ENVIO NÃO VAI: `antes()`
+       devolve false e não fica com ele nem na memória (antes: ficava só na memória da tela — a recarga o perdia, e o envio seguinte,
+       com outro `pedido`, virava outra caixa). Abrir o quadro de novo é um envio novo, sem consulta (nada foi mandado) */
+    { const nCh = chamadas.length;
+      const r0 = P.antes({ pedido: 'cxcheio0001', chave: P.chave('Z', ''), rotulo: 'Z em B', campos: { pecas: 12 } });
+      const pZ = P.abrir(P.chave('Z', ''), () => { throw new Error('não há envio guardado: não consulta'); });
+      assert.deepStrictEqual([r0, P.lista(), P.doPedido('cxcheio0001'), pZ !== 'cxcheio0001' && /^cx[a-z0-9]{8,}$/.test(pZ), chamadas.length - nCh], [false, [], null, true, 0], 'o armazenamento cheio: NÃO guardou — a tela não manda');
+      assert.ok(/não conseguiu guardar o envio/.test(P.SEM_GUARDA) && /^⚠️ NADA foi enviado/.test(P.SEM_GUARDA) && /outro aparelho/.test(P.SEM_GUARDA), 'o aviso diz o que houve, que nada foi e o que fazer: ' + P.SEM_GUARDA);
+      /* o que grava "sem erro" e não fica (a leitura de volta não acha), e o navegador sem armazenamento nenhum: também não */
+      global.localStorage.setItem = () => {};
+      assert.deepStrictEqual([P.antes({ pedido: 'cxsumiu0001', chave: P.chave('Z', ''), rotulo: 'Z em B' }), P.lista()], [false, []], 'gravou "sem erro" e não ficou: não guardou — e vale a memória da tela (o que ficou lá de antes não volta)');
+      const ls = global.localStorage; delete global.localStorage;
+      assert.deepStrictEqual([P.antes({ pedido: 'cxsemls0001', chave: P.chave('Z', ''), rotulo: 'Z em B' }), P.lista()], [false, []], 'sem armazenamento no navegador');
+      global.localStorage = ls;
+      /* o envio que JÁ estava guardado (de quando gravava), mandado de novo com o armazenamento ruim: vai — o MESMO `pedido` está lá, e é
+         ele que a recarga acha (o que protege); um envio NOVO do mesmo produto, não (o que está lá é de outro `pedido`) */
+      global.localStorage.setItem = (k, v) => { loja[k] = String(v); };
+      assert.strictEqual(P.antes({ pedido: 'cxjaestava1', chave: P.chave('K', ''), rotulo: 'K em B', campos: { pecas: 6 } }), true);
+      global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+      assert.deepStrictEqual([P.antes({ pedido: 'cxjaestava1', chave: P.chave('K', ''), rotulo: 'K em B', campos: { pecas: 6 } }), P.lista().map((x) => x.pedido), JSON.parse(loja.cxm_pendentes).map((x) => x.pedido)],
+        [true, ['cxjaestava1'], ['cxjaestava1']], 'o mesmo envio, que já estava guardado: pode ir');
+      assert.deepStrictEqual([P.antes({ pedido: 'cxoutrodok1', chave: P.chave('K', ''), rotulo: 'K em B', campos: { pecas: 6 } }), P.lista().map((x) => x.pedido)], [false, ['cxjaestava1']], 'outro envio do mesmo produto: não guardou, não vai — e o de antes continua lá');
+      global.localStorage.setItem = (k, v) => { loja[k] = String(v); };
+      P.fim('cxjaestava1');
+      /* voltou a gravar: guarda, e aí pode mandar */
+      assert.deepStrictEqual([P.antes({ pedido: 'cxcheio0001', chave: P.chave('Z', ''), rotulo: 'Z em B' }), P.lista().map((x) => x.pedido), JSON.parse(loja.cxm_pendentes).map((x) => x.pedido)], [true, ['cxcheio0001'], ['cxcheio0001']], 'voltou a gravar'); }
     global.localStorage.setItem = (k, v) => { loja[k] = String(v); };
     P.fim('cxcheio0001');
     assert.deepStrictEqual([P.lista(), JSON.parse(loja.cxm_pendentes)], [[], []], 'gravou de novo');
@@ -306,5 +335,5 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     delete global.localStorage; delete global.api; }
 
   _fim = true;
-  console.log('ok — o cadastro de caixa master não duplica nem fica pela metade: o recibo dura (depois de 205 cadastros, 12 continuam 12); a queda antes de guardar retoma com os mesmos códigos, a queda depois completa a fila sem reimprimir; o mesmo envio um por vez; a situação de cada etiqueta; e o celular guarda o envio e confere antes de oferecer outro');
+  console.log('ok — o cadastro de caixa master não duplica nem fica pela metade: o recibo dura (depois de 205 cadastros, 12 continuam 12); a queda antes de guardar retoma com os mesmos códigos, a queda depois completa a fila sem reimprimir; o mesmo envio um por vez; a situação de cada etiqueta; e o celular guarda o envio (sem conseguir guardar, não manda) e confere antes de oferecer outro');
 })().catch((e) => { console.error('FALHOU:', e.stack || e.message); process.exit(1); });
